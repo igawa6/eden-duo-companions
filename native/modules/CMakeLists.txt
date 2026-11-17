@@ -1972,4 +1972,34 @@ if(BUILD_TESTING AND NOT ANDROID)
             set_tests_properties(dsmod-mlb-load-plan PROPERTIES ENVIRONMENT "NDK=${EDEN_MLB_NDK}")
         endif()
     endif()
+# Xenoblade Chronicles 3 Ver. 2.2.0: region map pictures and areas decoded from the player's romfs
+# (bf3.arh/ard, xbc1 zstd, LAHD/LAGP Mibl), the game font (LAFT) and menu icons, and the player,
+# objective, region and party found in
+# memory (xc3_locate.h). EDEN_XC3_BUILD_PROBE compiles in the development memory
+# probe (xc3_probe.h); the release module leaves it out.
+option(EDEN_XC3_BUILD_PROBE "Include the XC3 development memory probe" OFF)
+set(XC3_ASSET_SOURCES xc3_assets.cpp xc3_assets.h
+    "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp" ${WONDER_ZSTD_SOURCES})
+set(XC3_INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder" "${WONDER_ZSTD_LIB}"
+    "${EDEN_FMT_INCLUDE_DIR}")
+set(XC3_PROBE_SOURCES)
+if (EDEN_XC3_BUILD_PROBE)
+    set(XC3_PROBE_SOURCES xc3_probe.cpp xc3_probe.h)
+endif()
+dsmod_add_module(dsmod-xc3 EXCLUDE_FROM_ALL
+    TITLE 010074F013262000
+    SOURCES 010074F013262000.cpp xc3_fog.cpp xc3_fog.h xc3_layout.h xc3_locate.cpp xc3_locate.h
+            xc3_progress.cpp xc3_progress.h ${XC3_PROBE_SOURCES}
+            ${XC3_ASSET_SOURCES}
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_data_extensions
+            eden_dsmod_get_font_extensions
+    INCLUDE_DIRECTORIES ${XC3_INCLUDE_DIRECTORIES}
+    COMPILE_DEFINITIONS FMT_HEADER_ONLY=1 XC3_PROBE=$<BOOL:${EDEN_XC3_BUILD_PROBE}>)
+if (NOT ANDROID)
+    add_executable(xc3-map-tool EXCLUDE_FROM_ALL xc3_map_tool.cpp xc3_progress.cpp xc3_fog.cpp
+        ${XC3_ASSET_SOURCES})
+    target_compile_features(xc3-map-tool PRIVATE cxx_std_20)
+    target_include_directories(xc3-map-tool PRIVATE "${CMAKE_CURRENT_LIST_DIR}" "${EDEN_SOURCE_ROOT}/src"
+        ${XC3_INCLUDE_DIRECTORIES})
+    target_compile_definitions(xc3-map-tool PRIVATE FMT_HEADER_ONLY=1)
 endif()

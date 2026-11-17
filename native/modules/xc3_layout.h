@@ -1,0 +1,97 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden DSMod fork
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// Xenoblade Chronicles 3 Ver. 2.2.0 (main 82D187FE9EF9BE921B8E1B1CDDF7BD28) memory layout.
+//
+// Movement component: vtable main+0x1B05598 (slot 2 = per-frame update at main+0xB4668C, which
+// integrates position in main+0xB470D0). Fields: +0x10 owner, +0x130 position (x, y, z, w),
+// +0x1C0 velocity, +0x1D0 acceleration. Same layout as 1.0.0 (vtable main+0x1733C60, integrator
+// main+0x89B790). The player's component is the one whose [[+0x10]+0x10] has vtable
+// main+0x1B05DA8 (party members: main+0x1B05D60).
+//
+// Map points: 0x50-byte entries, vtable main+0x1C4DDC0 at +0, position (x, y, z, 0) at +8, kind
+// u16 at +0x18. Quest objectives use 0x50x; route/landmark points use 0x2xx.
+//
+// Navmesh: one live object for the current region, vtable main+0x1B2DF68, path
+// "map/<region>.nvda" at +0x58. (Every region's menu/minimap/<region>.mi stays loaded, so those
+// do not tell the current one.)
+#pragma once
+
+#include <cstdint>
+
+namespace xc3::layout {
+
+inline constexpr std::uint64_t MoverVtable = 0x1B05598;
+inline constexpr std::uint64_t MoverOwner = 0x10;
+inline constexpr std::uint64_t MoverPosition = 0x130;
+inline constexpr std::uint64_t PlayerOwnerVtable = 0x1B05DA8;
+
+inline constexpr std::uint64_t PointVtable = 0x1C4DDC0;
+inline constexpr std::uint64_t PointPosition = 0x8;
+inline constexpr std::uint64_t PointKind = 0x18;
+// Quest points: 0x503 the main story's objective (drawn red), 0x501 the tracked side quest's
+// (teal; both stay on the game's minimap at once).
+inline constexpr std::uint16_t ObjectiveKind = 0x503;
+inline constexpr std::uint16_t TrackedKind = 0x501;
+
+inline constexpr std::uint64_t NavmeshVtable = 0x1B2DF68;
+inline constexpr std::uint64_t NavmeshPath = 0x58;
+
+// Party: one object, vtable main+0x1ACA608 (registered as type 5 by a main+0x1ACA5E0 entry),
+// holding up to 12 members of 0x3B0 bytes from +0x28; an id of 0 ends the list. Member fields:
+// +0x0 character id (1 Noah .. 6 Sena), +0x38 the current class's role (1 defender, 2 attacker,
+// 3 healer, as in btl.bdat's class table), +0x3C
+// level, +0x40 current HP, +0x44 maximum HP (live during battle). The level is not in the save
+// data, which keeps experience only.
+inline constexpr std::uint64_t PartyVtable = 0x1ACA608;
+inline constexpr std::uint64_t PartyFirst = 0x28;
+inline constexpr std::uint64_t PartyStride = 0x3B0;
+inline constexpr std::uint32_t PartyMax = 12;
+inline constexpr std::uint64_t MemberId = 0x0;
+inline constexpr std::uint64_t MemberRole = 0x38;
+inline constexpr std::uint64_t MemberLevel = 0x3C;
+inline constexpr std::uint64_t MemberHp = 0x40;
+inline constexpr std::uint64_t MemberHpMax = 0x44;
+
+// Game data: the component the gold getter at main+0xE895DC returns,
+// [[[[[[main+0x1B4B820]]+0x8]]+0x678]+0x198][type id], the type id the u32 at [main+0x1B4D508].
+// Most of the save file (bf3game*.sav) is a copy of it; the offsets differ per region.
+inline constexpr std::uint64_t GameRoot = 0x1B4B820;
+inline constexpr std::uint64_t GameTypeId = 0x1B4D508;
+inline constexpr std::uint64_t GameContext = 0x8;
+inline constexpr std::uint64_t GameComponents = 0x678;
+inline constexpr std::uint64_t GameComponentArray = 0x198;
+// 2-bit states (0 not started, 1 in progress, 2 done), four per byte from bit 0, numbered by
+// qst.bdat's flag columns: one per quest and one per quest step. Save offset 0x2710.
+inline constexpr std::uint64_t GameQuestFlags = 0x3700;
+inline constexpr std::uint64_t GameQuestFlagsSize = 0x800;
+// u32 id of the quest tracked in the quest menu, 0 when none, as of the last save or load.
+// Save offset 0x7D000.
+inline constexpr std::uint64_t GameTrackedQuest = 0x102000;
+// Explored map cells (the area map's fog): 1 bit per 4 x 4 world-unit cell, from bit 0 of each
+// byte, FogRowCells cells per row. Aetia (ma01a) only so far: cell (c, r) is the square from
+// x = FogOriginX + 4c, z = FogOriginZ + 4r. The other regions' bitmaps follow it (not mapped).
+// Save offset 0x7D010.
+inline constexpr std::uint64_t GameFog = 0x102010;
+inline constexpr std::uint32_t FogRowCells = 552, FogRows = 1200;
+inline constexpr float FogCell = 4.0f, FogOriginX = -2049.0f, FogOriginZ = -1846.0f;
+inline constexpr const char* FogRegion = "ma01a";
+
+// Quest menu state: one object, vtable main+0x1ACA548 (its owner, vtable main+0x1ACA520, points
+// to it at +0x48). +0x2C is the u32 id of the quest tracked right now; GameTrackedQuest only
+// catches up on a save or load.
+inline constexpr std::uint64_t QuestStateVtable = 0x1ACA548;
+inline constexpr std::uint64_t QuestStateTracked = 0x2C;
+// Inventory arrays of 16-byte slots {u16 item id, u16 slot, u32 type, u32 serial, u16 amount,
+// u16 flags}; an id of 0 is an empty slot. Save offsets are 0x80F58 lower.
+inline constexpr std::uint64_t ItemSlotSize = 16;
+struct ItemArray {
+    std::uint64_t offset;
+    std::uint32_t capacity, type;
+};
+inline constexpr ItemArray Cylinders{0xD4BF8, 316, 1};
+inline constexpr ItemArray Collectibles{0xD5FB8, 2300, 3};
+inline constexpr ItemArray Accessories{0xDEF78, 1500, 5};
+inline constexpr ItemArray KeyItems{0xE4D38, 296, 7};
+
+} // namespace xc3::layout

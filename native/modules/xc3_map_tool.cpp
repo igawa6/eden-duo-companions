@@ -1,0 +1,169 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden DSMod fork
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// Desktop check of the XC3 map assets against an extracted romfs:
+//   xc3-map-tool <romfs dir>                       prints the map.areas JSON
+//   xc3-map-tool <romfs dir> <floor> <out.rgba>    writes the floor picture (raw RGBA8) and its size
+//   xc3-map-tool <romfs dir> floor <region> x y z  prints the floor holding that world point
+//   xc3-map-tool <romfs dir> tex <path> <prefix>   writes every texture of a .wilay as
+//                                                  <prefix>_<i>.rgba and prints "i w h"
+//   xc3-map-tool <romfs dir> text <quest id>...    prints quest and item names, and the quests'
+//                                                  steps (state flag, objective)
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <string>
+
+#include "xc3_assets.h"
+#include "xc3_progress.h"
+
+namespace {
+std::string g_root;
+
+size_t ReadRomfs(void*, const char* path, uint64_t offset, void* out, size_t size) {
+    std::string p = path;
+    if (p.rfind("romfs:", 0) == 0)
+        p = p.substr(6);
+    std::FILE* f = std::fopen((g_root + "/" + p).c_str(), "rb");
+    if (!f)
+        return 0;
+    std::fseek(f, 0, SEEK_END);
+    const long long total = std::ftell(f);
+    size_t got = 0;
+    if (!out)
+        got = size_t(total);
+    else if (std::fseek(f, (long)offset, SEEK_SET) == 0)
+        got = std::fread(out, 1, size, f);
+    std::fclose(f);
+    return got;
+}
+} // namespace
+
+int main(int argc, char** argv) {
+    if (argc < 2) {
+        std::fprintf(stderr, "usage: %s <romfs dir> [<floor> <out.rgba> | floor <region> x y z]\n",
+                     argv[0]);
+        return 2;
+    }
+    g_root = argv[1];
+    EdenDsmodHostApi host{};
+    host.read_romfs = &ReadRomfs;
+    xc3::Assets assets;
+    if (argc < 4) {
+        const auto image = [](const xc3::Floor& f) { return "module:xc3:map/" + f.name; };
+        const auto none = [](const xc3::Floor&) { return std::string(); };
+        std::printf("%s\n", assets.AreasJson(host, image, none).c_str());
+        for (const xc3::Floor& f : assets.Floors(host))
+            std::printf("%s min %g %g level %u base %u x %u\n", f.name.c_str(), f.min_x, f.min_z,
+                        f.level, f.base_cols, f.base_rows);
+        return 0;
+    }
+    if (std::strcmp(argv[2], "font") == 0) {
+        const auto wifnt = assets.ReadFile(host, xc3::FontPath);
+        const auto font = wifnt ? xc3::ParseFont(wifnt->data(), wifnt->size()) : std::nullopt;
+        const auto atlas = wifnt ? xc3::FontAtlas(*wifnt) : std::nullopt;
+        if (!font || !atlas) {
+            std::fprintf(stderr, "no font\n");
+            return 1;
+        }
+        std::printf("atlas %u %u line_height %u first %u glyphs %zu\n", atlas->w, atlas->h,
+                    font->line_height, font->first, font->glyphs.size());
+        for (const char c : std::string_view(argv[3])) {
+            const auto& g = font->glyphs[static_cast<unsigned char>(c) - font->first];
+            std::printf("%c %u %u %u %u %d %d %u\n", c, g.x, g.y, g.w, g.h, g.bearing_x,
+                        g.bearing_y, g.advance);
+        }
+        if (argc >= 5)
+            if (std::FILE* o = std::fopen(argv[4], "wb")) {
+                std::fwrite(atlas->rgba.data(), 1, atlas->rgba.size(), o);
+                std::fclose(o);
+            }
+        return 0;
+    }
+    if (std::strcmp(argv[2], "tex") == 0 && argc >= 5) {
+        xc3::Archive archive;
+        const auto w = archive.Open(host) ? archive.Read(host, argv[3]) : std::nullopt;
+        if (!w) {
+            std::fprintf(stderr, "no file %s\n", argv[3]);
+            return 1;
+        }
+        const uint32_t count = xc3::WilayTextureCount(*w);
+        for (uint32_t i = 0; i < count; ++i) {
+            const auto img = xc3::DecodeWilay(*w, i);
+            if (!img) {
+                std::printf("%u undecodable\n", i);
+                continue;
+            }
+            const std::string out = std::string(argv[4]) + "_" + std::to_string(i) + ".rgba";
+            if (std::FILE* o = std::fopen(out.c_str(), "wb")) {
+                std::fwrite(img->rgba.data(), 1, img->rgba.size(), o);
+                std::fclose(o);
+            }
+            std::printf("%u %u %u\n", i, img->w, img->h);
+        }
+        return 0;
+    }
+    if (std::strcmp(argv[2], "text") == 0) {
+        xc3::GameText text;
+        text.Load(assets, host);
+        std::printf("%u quests; items 3:2002 \"%s\" 5:1 \"%s\" 7:16090 \"%s\" 1:6001 \"%s\"\n",
+                    text.QuestCount(), std::string(text.ItemName(3, 2002)).c_str(),
+                    std::string(text.ItemName(5, 1)).c_str(),
+                    std::string(text.ItemName(7, 16090)).c_str(),
+                    std::string(text.ItemName(1, 6001)).c_str());
+        for (int i = 3; i < argc; ++i) {
+            const xc3::QuestInfo* q = text.Quest(uint32_t(std::strtoul(argv[i], nullptr, 10)));
+            if (!q)
+                continue;
+            std::printf("%s: \"%s\" kind %u lv %u flag %u\n  summary \"%s\"\n  done \"%s\"\n",
+                        argv[i], q->name.c_str(), q->kind, q->level, q->flag, q->summary.c_str(),
+                        q->done_summary.c_str());
+            for (const auto& s : q->steps)
+                std::printf("  %u \"%s\"\n", s.flag, s.objective.c_str());
+            if (const xc3::QuestReward* r = text.Reward(q->reward)) {
+                std::printf("  reward %u: exp %u gold %u sp %u\n", q->reward, r->exp, r->gold, r->sp);
+                for (const auto& [id, n] : r->items)
+                    std::printf("    %u x%u \"%s\"\n", id, n, std::string(text.AnyItemName(id)).c_str());
+            }
+        }
+        const auto& cards = text.Cards();
+        std::printf("%zu cards\n", cards.size());
+        for (size_t c = 0; c < cards.size() && c < 3; ++c) {
+            std::printf("  %u colony %u \"%s\" reward \"%s\" request \"%s\"\n", cards[c].id,
+                        cards[c].colony, std::string(text.ColonyName(cards[c].colony)).c_str(),
+                        std::string(text.AnyItemName(cards[c].reward)).c_str(),
+                        cards[c].request.c_str());
+            for (const auto id : cards[c].items)
+                std::printf("    %u \"%s\"\n", id, std::string(text.AnyItemName(id)).c_str());
+        }
+        const auto& marks = text.Landmarks();
+        std::printf("%zu landmarks\n", marks.size());
+        const size_t step = std::getenv("XC3_ALL_LANDMARKS") ? 1 : 25;
+        for (size_t l = 0; l < marks.size(); l += step)
+            std::printf("  %s cat %u \"%s\" %.1f %.1f %.1f\n", marks[l].region.c_str(),
+                        marks[l].category, marks[l].name.c_str(), marks[l].x, marks[l].y,
+                        marks[l].z);
+        return 0;
+    }
+    if (std::strcmp(argv[2], "floor") == 0 && argc >= 7) {
+        assets.Floors(host);
+        const std::string floor(assets.FloorAt(argv[3], std::strtof(argv[4], nullptr),
+                                               std::strtof(argv[5], nullptr),
+                                               std::strtof(argv[6], nullptr)));
+        std::printf("%s \"%s\"\n", floor.empty() ? "(none)" : floor.c_str(),
+                    std::string(assets.FloorTitle(floor)).c_str());
+        return 0;
+    }
+    const auto img = assets.FloorImage(host, argv[2]);
+    if (!img) {
+        std::fprintf(stderr, "no picture for %s\n", argv[2]);
+        return 1;
+    }
+    std::FILE* o = std::fopen(argv[3], "wb");
+    if (!o)
+        return 1;
+    std::fwrite(img->rgba.data(), 1, img->rgba.size(), o);
+    std::fclose(o);
+    std::printf("%u %u\n", img->w, img->h);
+    return 0;
+}
