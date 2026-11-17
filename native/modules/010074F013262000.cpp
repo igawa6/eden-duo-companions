@@ -20,7 +20,8 @@
 // Data: module:xc3:areas (the map.areas JSON), module:xc3:font (the game font, for decode_font).
 // Actions: items_tab (the item category, xc3_progress.h order), items_sort (xc3::ItemSort),
 // quick_save (the game's autosave, through the guest helper), helper_ping, quest_tab (QuestTab),
-// quest_select (a quest row), cpd_prev / cpd_next (the colony), cpd_pick (a card row).
+// quest_select (a quest row), quest_track (activate / deactivate the selected quest, through the
+// guest helper), cpd_prev / cpd_next (the colony), cpd_pick (a card row).
 // Published: xc3.area (floor), xc3.area_title, xc3.px / xc3.py (marker, y = -z), xc3.heading
 // (degrees clockwise from north, from the movement), xc3.map_on; xc3.goal_x / _y / _icon / _on
 // (the main story's objective), xc3.tracked_x / _y / _icon / _on (the tracked side quest's);
@@ -30,8 +31,9 @@
 // xc3.party_on, xc3.p<0-5>.on / name / role / role_id / role_icon / face / lv / hp / hp_max;
 // xc3.q.on / tab / count / done / sel, xc3.q.<i>.name / lv / icon / tracked / done (the tab's
 // quests), xc3.qd.on / name / icon / lv / summary / done / cc / exp / gold / sp / rc / none,
-// xc3.qd.c.<j>.text / done (conditions), xc3.qd.r.<j>.name / n (item rewards) for the selected
-// quest; xc3.cd.on / colony / ci / cn / count / sel, xc3.cd.<i>.req / have / need / full (the
+// xc3.qd.c.<j>.text / done (conditions), xc3.qd.r.<j>.name / n (item rewards), xc3.qd.activate /
+// deactivate / busy (its Y) for the selected quest; xc3.save.can / state, xc3.notice / notice.on
+// (the last save or quest change's outcome), xc3.helper.*; xc3.cd.on / colony / ci / cn / count / sel, xc3.cd.<i>.req / have / need / full (the
 // colony's cards), xc3.cdd.on / req / reward / ic, xc3.cdd.i.<j>.name / have / need / ok (the
 // selected card); xc3.it.on / tab / sort / count / c<category>, xc3.it.<i>.name / n (the chosen
 // category's items in the chosen order, names in their rarity's colour markup).
@@ -363,8 +365,10 @@ struct Condition {
 
 struct QuestDetail {
     std::string name, icon, summary;
-    u32 level = 0, exp = 0, gold = 0, sp = 0;
+    u32 level = 0, exp = 0, gold = 0, sp = 0, id = 0;
     bool done = false;
+    bool tracked = false;
+    bool switchable = false; ///< the quest menu's Y applies: in progress, not the main story
     std::vector<Condition> conditions;
     std::vector<std::pair<std::string, u32>> rewards; ///< item name, count
 };
@@ -548,6 +552,12 @@ struct Module {
     Helper::Clock::time_point save_ticked_at{};
     std::string save_message;
     Helper::Clock::time_point save_at{};
+    // Activate / Deactivate: Requested until the quest state shows the change or the game refuses.
+    enum class Track : u8 { Idle, Requested, Refused } track = Track::Idle;
+    u32 track_answers = 0, track_id = 0;
+    bool track_on = false;
+    std::string track_message;
+    Helper::Clock::time_point track_at{};
 #if XC3_PROBE
     xc3::Probe probe{"/storage/emulated/0/Android/data/dev.igawa6.edenduo/files/xc3probe"};
 #endif
@@ -846,7 +856,10 @@ void RebuildQuests(Module& m) {
     QuestDetail& d = m.quest_detail;
     d = QuestDetail{q.name, row.icon,
                     row.done && !q.done_summary.empty() ? q.done_summary : q.summary, q.level};
+    d.id = row.id;
     d.done = row.done;
+    d.tracked = row.tracked;
+    d.switchable = !row.done && q.kind != 0;
     d.conditions = Conditions(q, m.progress, row.done);
     if (const xc3::QuestReward* r = m.text.Reward(q.reward)) {
         d.exp = r->exp;
@@ -1117,6 +1130,46 @@ void UpdateSave(Module& m, const EdenDsmodHostApi& host, Helper::Clock::time_poi
     }
 }
 
+bool CanTrack(const Module& m, Helper::Clock::time_point now) {
+    return m.has_detail && m.quest_detail.switchable && m.helper.Ready(now) &&
+           m.helper.op == xc3::helper::Op::None && m.locator.quest_state() &&
+           m.track != Module::Track::Requested;
+}
+
+/// Follows an Activate / Deactivate until the quest state shows it. The routine quietly does
+/// nothing for a quest it won't change, so an answer without the change counts as a refusal.
+void UpdateTrack(Module& m, Helper::Clock::time_point now) {
+    using T = Module::Track;
+    const auto finish = [&](T state, const char* message) {
+        m.track = state;
+        m.track_message = message;
+        m.track_at = now;
+    };
+    switch (m.track) {
+    case T::Idle:
+        break;
+    case T::Requested:
+        if ((m.progress.tracked() == m.track_id) == m.track_on) {
+            finish(T::Idle, "");
+        } else if (m.helper.answers != m.track_answers &&
+                   m.helper.result != xc3::helper::Result::Ok) {
+            finish(T::Refused, m.helper.result == xc3::helper::Result::StaleEpoch
+                                   ? "Cancelled"
+                                   : "The game didn't accept that");
+        } else if (now - m.track_at > std::chrono::seconds(3)) {
+            finish(T::Refused, m.track_on ? "Can't activate this quest now"
+                                          : "Can't deactivate this quest now");
+        }
+        break;
+    case T::Refused:
+        if (now - m.track_at > std::chrono::seconds(4)) {
+            m.track = T::Idle;
+            m.track_message.clear();
+        }
+        break;
+    }
+}
+
 void PublishHelper(const Module& m, const EdenDsmodHostApi& host) {
     const auto& h = m.helper;
     host.publish_i64(host.userdata, "xc3.helper.ready", h.Ready(Helper::Clock::now()));
@@ -1127,6 +1180,14 @@ void PublishHelper(const Module& m, const EdenDsmodHostApi& host) {
     host.publish_i64(host.userdata, "xc3.save.can", CanSave(m, Helper::Clock::now()));
     host.publish_i64(host.userdata, "xc3.save.state", s64(m.save));
     host.publish_text(host.userdata, "xc3.save.msg", m.save_message.c_str());
+    const bool tracked = m.has_detail && m.quest_detail.tracked;
+    const bool can = CanTrack(m, Helper::Clock::now());
+    host.publish_i64(host.userdata, "xc3.qd.activate", can && !tracked);
+    host.publish_i64(host.userdata, "xc3.qd.deactivate", can && tracked);
+    host.publish_i64(host.userdata, "xc3.qd.busy", m.track == Module::Track::Requested);
+    const std::string& notice = m.track_message.empty() ? m.save_message : m.track_message;
+    host.publish_i64(host.userdata, "xc3.notice.on", !notice.empty());
+    host.publish_text(host.userdata, "xc3.notice", notice.c_str());
 }
 
 /// Publishes xc3.p<i>.on / name / role / lv / hp / hp_max for the first six party members, and
@@ -1210,6 +1271,7 @@ void SampleCallback(void* p, const EdenDsmodHostApi* host) {
         UpdateFog(*m);
         m->locator.Tick(*host);
         UpdateSave(*m, *host, Helper::Clock::now());
+        UpdateTrack(*m, Helper::Clock::now());
         u64 player = m->locator.player();
         u64 goal_at = m->locator.objective() ? m->locator.objective() + xc3::layout::PointPosition : 0;
         // No tracked marker while the quest menu tracks nothing.
@@ -1274,6 +1336,19 @@ EdenDsmodBool ActionCallback(void* p, const char* action, std::int64_t argument)
         m.save_answers = m.helper.answers;
         m.save_message = "Saving...";
         m.save_at = now;
+        return EDEN_DSMOD_TRUE;
+    } else if (a == "quest_track") {
+        const auto now = Helper::Clock::now();
+        const bool on = !m.quest_detail.tracked;
+        if (!CanTrack(m, now) ||
+            !m.helper.Stage({xc3::helper::Op::SetTracked, {m.quest_detail.id, on}}, now))
+            return EDEN_DSMOD_FALSE;
+        m.track = Module::Track::Requested;
+        m.track_answers = m.helper.answers;
+        m.track_id = m.quest_detail.id;
+        m.track_on = on;
+        m.track_message.clear();
+        m.track_at = now;
         return EDEN_DSMOD_TRUE;
     } else if (a == "helper_ping") {
         return m.helper.Stage({xc3::helper::Op::Ping, {}}, Helper::Clock::now()) ? EDEN_DSMOD_TRUE

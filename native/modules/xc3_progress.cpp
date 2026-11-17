@@ -396,11 +396,12 @@ bool Progress::Read(const EdenDsmodHostApi& host, u64 quest_state) {
         !dsmod_sdk::ReadGuest<dsmod_sdk::MissingIsMapped::Reject>(
             host, block_ + layout::GameTrackedQuest, &tracked, 4))
         return false;
-    if (u32 live = 0; quest_state &&
-                      dsmod_sdk::ReadGuest<dsmod_sdk::MissingIsMapped::Reject>(
-                          host, quest_state + layout::QuestStateTracked, &live, 4) &&
-                      live < MaxQuestId)
-        tracked = live;
+    static_assert(layout::QuestStateTracked == layout::QuestStateTrackedHero + 4);
+    if (u32 live[2] = {}; quest_state &&
+                          dsmod_sdk::ReadGuest<dsmod_sdk::MissingIsMapped::Reject>(
+                              host, quest_state + layout::QuestStateTrackedHero, live, 8) &&
+                          live[0] < MaxQuestId && live[1] < MaxQuestId)
+        tracked = live[1] ? live[1] : live[0];
     bool changed = flags != flags_ || tracked != tracked_;
     flags_ = std::move(flags);
     tracked_ = tracked;

@@ -117,7 +117,7 @@ std::uint32_t ItemType(ItemCategory c);
 class Progress {
 public:
     /// `quest_state`: the quest menu state object (Locator::quest_state()), 0 when not found;
-    /// the tracked quest then comes from the game data's copy, which lags until a save.
+    /// the tracked quest then comes from the game data's copy, which can lag until a save.
     void Tick(const EdenDsmodHostApi& host, std::uint64_t quest_state);
     bool valid() const { return block_ != 0; }
     /// Counts the reads that changed something.

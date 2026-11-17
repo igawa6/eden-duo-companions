@@ -39,6 +39,8 @@ enum class Op : std::uint32_t {
     None = 0,
     Ping = 1,
     Save = 2, ///< the game's autosave request (slot 0), see xc3_layout.h AutosaveVtable
+    /// args[0] a quest id, args[1] 1 to activate it or 0 to deactivate it (the quest menu's Y)
+    SetTracked = 3,
 };
 
 /// Context slots, refreshed by the module every sample (0 = not found).

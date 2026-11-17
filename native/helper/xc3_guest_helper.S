@@ -69,6 +69,8 @@ xc3_guest_helper_entry:
     b.eq op_ping
     cmp  w11, #2
     b.eq op_save
+    cmp  w11, #3
+    b.eq op_set_tracked
     b    refuse_bad_op
 
 // PING: result_value = this tick's heartbeat.
@@ -117,10 +119,40 @@ op_save:
     str  x9, [x19, #0x68]
     b    op_success
 
+// SET_TRACKED: args[0] the quest id, args[1] 1 to activate it or 0 to deactivate it, through
+// the routine behind the quest menu's Y (main+0x643C4C). It reads only +8 (the game context,
+// [[[GameRoot]]+8]) and the u16 at +0x18 (the quest id) of the menu's quest entry, so a zeroed
+// stand-in carries just those. It activates only a quest in progress (bounds-checked by id) and
+// deactivates only the tracked one; the module confirms the change on the quest state.
+op_set_tracked:
+    ldr  x23, [x19, #0x18]
+    cbz  x23, refuse_bad_argument
+    lsr  x9, x23, #16
+    cbnz x9, refuse_bad_argument
+    ldr  x24, [x19, #0x20]
+    cmp  x24, #1
+    b.hi refuse_bad_argument
+    adrp x9, xc3_game_root
+    ldr  x9, [x9, :lo12:xc3_game_root]
+    ldr  x9, [x9]
+    cbz  x9, refuse_null_context
+    ldr  x22, [x9, #0x08]
+    cbz  x22, refuse_null_context
+    sub  sp, sp, #0x20
+    stp  xzr, x22, [sp]
+    stp  xzr, x23, [sp, #0x10]
+    mov  x0, sp
+    mov  w1, w24
+    bl   xc3_quest_set_active
+    add  sp, sp, #0x20
+    str  xzr, [x19, #0x68]
+    b    op_success
+
 refuse_not_configured: mov w0, #1; b acknowledge_refuse
 refuse_bad_op:      mov w0, #2; b acknowledge_refuse
 refuse_stale_epoch: mov w0, #3; b acknowledge_refuse
 refuse_null_context: mov w0, #5; b acknowledge_refuse
+refuse_bad_argument: mov w0, #6; b acknowledge_refuse
 refuse_game:        mov w0, #7; b acknowledge_refuse
 
 acknowledge_refuse:

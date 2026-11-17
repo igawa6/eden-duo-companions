@@ -34,7 +34,8 @@
   "cpd_next": {"kind": "module", "action": "cpd_next", "argument": 0, "haptic": "light"},
   "cpd_pick": {"kind": "module", "action": "cpd_pick", "argument": "$payload", "haptic": "light"},
   "helper_ping": {"kind": "module", "action": "helper_ping", "argument": 0, "haptic": "light"},
-  "quick_save": {"kind": "module", "action": "quick_save", "argument": 0, "haptic": "click"}
+  "quick_save": {"kind": "module", "action": "quick_save", "argument": 0, "haptic": "click"},
+  "quest_track": {"kind": "module", "action": "quest_track", "argument": 0, "haptic": "click"}
  },
  "pages": [
   {
@@ -62,7 +63,7 @@
     {"type": "button", "rect": [1030, 128, 186, 64], "text_scale": 4, "color": "#FFFFFFFF", "text": "Center", "align": "center", "pill": true, "bg": "#C80A1424", "border": 2, "on_tap": "map_center", "hide_bind": "view_custom:xc3_map", "hide_eq": 0},
     {"type": "label", "rect": [1212, 1048, 0, 0], "text_scale": 3, "color": "#FF8593A6", "text": "Module OK", "align": "right", "need_bind": "module_ready", "outline": "#B0000000", "outline_px": 3},
     {"type": "label", "rect": [1040, 1048, 0, 0], "text_scale": 3, "color": "#FF8593A6", "text": "Game link", "align": "right", "need_bind": "xc3.helper.ready", "outline": "#B0000000", "outline_px": 3},
-    {"type": "label", "rect": [900, 1048, 0, 0], "text_scale": 3, "color": "#FFEFC56B", "bind_text": "xc3.save.msg", "align": "right", "need_bind": "xc3.save.state", "outline": "#B0000000", "outline_px": 3},
+    {"type": "label", "rect": [900, 1048, 0, 0], "text_scale": 3, "color": "#FFEFC56B", "bind_text": "xc3.notice", "align": "right", "need_bind": "xc3.notice.on", "outline": "#B0000000", "outline_px": 3},
     {"type": "label", "rect": [1212, 1048, 0, 0], "text_scale": 3, "color": "#FFFF8A80", "bind_text": "module_error_message", "align": "right", "hide_bind": "module_ready", "hide_eq": 1, "outline": "#B0000000", "outline_px": 3}
    ]
   },
@@ -176,7 +177,7 @@
     {"type": "image", "rect": [640, 1036, 600, 44], "src": "module:xc3:panel", "flip_x": true},
     {"type": "label", "rect": [1212, 1048, 0, 0], "text_scale": 3, "color": "#FF8593A6", "text": "Module OK", "align": "right", "need_bind": "module_ready", "outline": "#B0000000", "outline_px": 3},
     {"type": "label", "rect": [1040, 1048, 0, 0], "text_scale": 3, "color": "#FF8593A6", "text": "Game link", "align": "right", "need_bind": "xc3.helper.ready", "outline": "#B0000000", "outline_px": 3},
-    {"type": "label", "rect": [900, 1048, 0, 0], "text_scale": 3, "color": "#FFEFC56B", "bind_text": "xc3.save.msg", "align": "right", "need_bind": "xc3.save.state", "outline": "#B0000000", "outline_px": 3},
+    {"type": "label", "rect": [900, 1048, 0, 0], "text_scale": 3, "color": "#FFEFC56B", "bind_text": "xc3.notice", "align": "right", "need_bind": "xc3.notice.on", "outline": "#B0000000", "outline_px": 3},
     {"type": "label", "rect": [1212, 1048, 0, 0], "text_scale": 3, "color": "#FFFF8A80", "bind_text": "module_error_message", "align": "right", "hide_bind": "module_ready", "hide_eq": 1, "outline": "#B0000000", "outline_px": 3}
    ]
   },
@@ -230,6 +231,9 @@
     {"type": "label", "rect": [656, 254, 0, 0], "text_scale": 3, "color": "#FF8593A6", "text": "Rec. Level", "need_bind": "xc3.qd.on", "outline": "#B0000000", "outline_px": 3},
     {"type": "value", "rect": [806, 248, 0, 0], "text_scale": 4, "color": "#FFEFC56B", "bind": "xc3.qd.lv", "need_bind": "xc3.qd.on", "outline": "#B0000000", "outline_px": 3},
     {"type": "label", "rect": [1196, 254, 0, 0], "text_scale": 3, "color": "#FF6EE7C5", "text": "Completed", "align": "right", "need_bind": "xc3.qd.done", "outline": "#B0000000", "outline_px": 3},
+    {"type": "button", "rect": [976, 236, 220, 56], "text_scale": 4, "color": "#FFFFFFFF", "text": "Activate", "align": "center", "bg": "#C01A2738", "border": 2, "on_tap": "quest_track", "need_bind": "xc3.qd.activate"},
+    {"type": "button", "rect": [976, 236, 220, 56], "text_scale": 4, "color": "#FFFFFFFF", "text": "Deactivate", "align": "center", "bg": "#C01A2738", "border": 2, "on_tap": "quest_track", "need_bind": "xc3.qd.deactivate"},
+    {"type": "label", "rect": [1086, 252, 0, 0], "text_scale": 4, "color": "#FF8593A6", "text": "...", "align": "center", "need_bind": "xc3.qd.busy"},
     {"type": "label", "rect": [656, 300, 0, 0], "text_scale": 3, "color": "#FFC3CEDB", "bind_text": "xc3.qd.summary", "wrap_width": 540, "max_lines": 4, "line_gap": 8, "need_bind": "xc3.qd.on", "outline": "#B0000000", "outline_px": 3},
     {"type": "label", "rect": [656, 464, 0, 0], "text_scale": 4, "color": "#FFC3CEDB", "text": "Conditions", "need_bind": "xc3.qd.on", "outline": "#B0000000", "outline_px": 3},
     {"type": "rect", "rect": [656, 504, 540, 1], "bg": "#5CFFFFFF", "color": "#00000000", "frame": 0, "need_bind": "xc3.qd.on"},
@@ -253,7 +257,7 @@
     {"type": "image", "rect": [640, 1036, 600, 44], "src": "module:xc3:panel", "flip_x": true},
     {"type": "label", "rect": [1212, 1048, 0, 0], "text_scale": 3, "color": "#FF8593A6", "text": "Module OK", "align": "right", "need_bind": "module_ready", "outline": "#B0000000", "outline_px": 3},
     {"type": "label", "rect": [1040, 1048, 0, 0], "text_scale": 3, "color": "#FF8593A6", "text": "Game link", "align": "right", "need_bind": "xc3.helper.ready", "outline": "#B0000000", "outline_px": 3},
-    {"type": "label", "rect": [900, 1048, 0, 0], "text_scale": 3, "color": "#FFEFC56B", "bind_text": "xc3.save.msg", "align": "right", "need_bind": "xc3.save.state", "outline": "#B0000000", "outline_px": 3},
+    {"type": "label", "rect": [900, 1048, 0, 0], "text_scale": 3, "color": "#FFEFC56B", "bind_text": "xc3.notice", "align": "right", "need_bind": "xc3.notice.on", "outline": "#B0000000", "outline_px": 3},
     {"type": "label", "rect": [1212, 1048, 0, 0], "text_scale": 3, "color": "#FFFF8A80", "bind_text": "module_error_message", "align": "right", "hide_bind": "module_ready", "hide_eq": 1, "outline": "#B0000000", "outline_px": 3}
    ]
   },
@@ -316,7 +320,7 @@
     {"type": "image", "rect": [640, 1036, 600, 44], "src": "module:xc3:panel", "flip_x": true},
     {"type": "label", "rect": [1212, 1048, 0, 0], "text_scale": 3, "color": "#FF8593A6", "text": "Module OK", "align": "right", "need_bind": "module_ready", "outline": "#B0000000", "outline_px": 3},
     {"type": "label", "rect": [1040, 1048, 0, 0], "text_scale": 3, "color": "#FF8593A6", "text": "Game link", "align": "right", "need_bind": "xc3.helper.ready", "outline": "#B0000000", "outline_px": 3},
-    {"type": "label", "rect": [900, 1048, 0, 0], "text_scale": 3, "color": "#FFEFC56B", "bind_text": "xc3.save.msg", "align": "right", "need_bind": "xc3.save.state", "outline": "#B0000000", "outline_px": 3},
+    {"type": "label", "rect": [900, 1048, 0, 0], "text_scale": 3, "color": "#FFEFC56B", "bind_text": "xc3.notice", "align": "right", "need_bind": "xc3.notice.on", "outline": "#B0000000", "outline_px": 3},
     {"type": "label", "rect": [1212, 1048, 0, 0], "text_scale": 3, "color": "#FFFF8A80", "bind_text": "module_error_message", "align": "right", "hide_bind": "module_ready", "hide_eq": 1, "outline": "#B0000000", "outline_px": 3}
    ]
   },
@@ -371,7 +375,7 @@
     {"type": "image", "rect": [640, 1036, 600, 44], "src": "module:xc3:panel", "flip_x": true},
     {"type": "label", "rect": [1212, 1048, 0, 0], "text_scale": 3, "color": "#FF8593A6", "text": "Module OK", "align": "right", "need_bind": "module_ready", "outline": "#B0000000", "outline_px": 3},
     {"type": "label", "rect": [1040, 1048, 0, 0], "text_scale": 3, "color": "#FF8593A6", "text": "Game link", "align": "right", "need_bind": "xc3.helper.ready", "outline": "#B0000000", "outline_px": 3},
-    {"type": "label", "rect": [900, 1048, 0, 0], "text_scale": 3, "color": "#FFEFC56B", "bind_text": "xc3.save.msg", "align": "right", "need_bind": "xc3.save.state", "outline": "#B0000000", "outline_px": 3},
+    {"type": "label", "rect": [900, 1048, 0, 0], "text_scale": 3, "color": "#FFEFC56B", "bind_text": "xc3.notice", "align": "right", "need_bind": "xc3.notice.on", "outline": "#B0000000", "outline_px": 3},
     {"type": "label", "rect": [1212, 1048, 0, 0], "text_scale": 3, "color": "#FFFF8A80", "bind_text": "module_error_message", "align": "right", "hide_bind": "module_ready", "hide_eq": 1, "outline": "#B0000000", "outline_px": 3}
    ]
   }

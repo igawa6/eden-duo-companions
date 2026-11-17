@@ -65,8 +65,8 @@ inline constexpr std::uint64_t GameComponentArray = 0x198;
 // qst.bdat's flag columns: one per quest and one per quest step. Save offset 0x2710.
 inline constexpr std::uint64_t GameQuestFlags = 0x3700;
 inline constexpr std::uint64_t GameQuestFlagsSize = 0x800;
-// u32 id of the quest tracked in the quest menu, 0 when none, as of the last save or load.
-// Save offset 0x7D000.
+// u32 id of the quest active in the quest menu, 0 when none (its activate routine,
+// main+0x643C4C, keeps it current). Save offset 0x7D000.
 inline constexpr std::uint64_t GameTrackedQuest = 0x102000;
 // Explored map cells (the area map's fog): 1 bit per 4 x 4 world-unit cell, from bit 0 of each
 // byte, FogRowCells cells per row. Aetia (ma01a) only so far: cell (c, r) is the square from
@@ -78,9 +78,11 @@ inline constexpr float FogCell = 4.0f, FogOriginX = -2049.0f, FogOriginZ = -1846
 inline constexpr const char* FogRegion = "ma01a";
 
 // Quest menu state: one object, vtable main+0x1ACA548 (its owner, vtable main+0x1ACA520, points
-// to it at +0x48). +0x2C is the u32 id of the quest tracked right now; GameTrackedQuest only
-// catches up on a save or load.
+// to it at +0x48). The quest menu's activate routine (main+0x643C4C) keeps the active quest's id
+// by kind: +0x20 the story chapter (always set), +0x28 a hero quest, +0x2C a side quest; at most
+// one of the last two is non-zero. The routine sets GameTrackedQuest as well.
 inline constexpr std::uint64_t QuestStateVtable = 0x1ACA548;
+inline constexpr std::uint64_t QuestStateTrackedHero = 0x28;
 inline constexpr std::uint64_t QuestStateTracked = 0x2C;
 // Autosave manager: one object in the field, vtable main+0x1B167B0 (+0x10 the per-frame update
 // main+0xD3DE48, +0x18 the event handler main+0xD3E3B0). +0x20 is its state, 0 while idle; a

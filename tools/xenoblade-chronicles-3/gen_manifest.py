@@ -127,8 +127,8 @@ def status_bar():
         w(type="image", rect=[640, 1036, 600, 44], src="module:xc3:panel", flip_x=True),
         text("label", [1212, 1048, 0, 0], 3, DIM, text="Module OK", align="right", need_bind="module_ready"),
         text("label", [1040, 1048, 0, 0], 3, DIM, text="Game link", align="right", need_bind="xc3.helper.ready"),
-        text("label", [900, 1048, 0, 0], 3, GOLD, bind_text="xc3.save.msg", align="right",
-             need_bind="xc3.save.state"),
+        text("label", [900, 1048, 0, 0], 3, GOLD, bind_text="xc3.notice", align="right",
+             need_bind="xc3.notice.on"),
         text("label", [1212, 1048, 0, 0], 3, "#FFFF8A80", bind_text="module_error_message", align="right",
              hide_bind="module_ready", hide_eq=1),
     ]
@@ -240,6 +240,7 @@ PANE_TOP, PANE_BOTTOM = 116, 1028
 LIST_TOP, LIST_ROW = 248, 76
 TEXT_X = DETAIL_X + 20
 TEXT_W = DETAIL_W - 40
+QUEST_TRACK_RECT = [TEXT_X + TEXT_W - 220, 236, 220, 56]
 
 
 def section(y, label, need):
@@ -309,6 +310,12 @@ def quests_page():
         text("label", [TEXT_X, 254, 0, 0], 3, DIM, text="Rec. Level", need_bind=on),
         text("value", [TEXT_X + 150, 248, 0, 0], 4, GOLD, bind="xc3.qd.lv", need_bind=on),
         text("label", [TEXT_X + TEXT_W, 254, 0, 0], 3, TEAL, text="Completed", align="right", need_bind="xc3.qd.done"),
+        # The quest menu's Y, for side and hero quests in progress.
+        *[text("button", QUEST_TRACK_RECT, 4, TEXT, shadow=False, text=label, align="center", bg="#C01A2738",
+               border=2, on_tap="quest_track", need_bind=bind)
+          for label, bind in (("Activate", "xc3.qd.activate"), ("Deactivate", "xc3.qd.deactivate"))],
+        text("label", [QUEST_TRACK_RECT[0] + QUEST_TRACK_RECT[2] // 2, 252, 0, 0], 4, DIM, shadow=False,
+             text="...", align="center", need_bind="xc3.qd.busy"),
         text("label", [TEXT_X, 300, 0, 0], 3, SUB, bind_text="xc3.qd.summary", wrap_width=TEXT_W, max_lines=4,
              line_gap=8, need_bind=on),
         *section(464, "Conditions", on),
@@ -489,6 +496,7 @@ manifest = {
         "cpd_pick": {"kind": "module", "action": "cpd_pick", "argument": "$payload", "haptic": "light"},
         "helper_ping": {"kind": "module", "action": "helper_ping", "argument": 0, "haptic": "light"},
         "quick_save": {"kind": "module", "action": "quick_save", "argument": 0, "haptic": "click"},
+        "quest_track": {"kind": "module", "action": "quest_track", "argument": 0, "haptic": "click"},
     },
     "pages": [map_page(), party_page(), quests_page(), items_page(), cards_page()],
 }

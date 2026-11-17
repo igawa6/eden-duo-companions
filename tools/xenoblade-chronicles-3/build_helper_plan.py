@@ -49,11 +49,16 @@ SYMBOLS: dict[str, tuple[str, int]] = {
     "xc3_autosave_on_event": ("main", 0xD3E3B0),
     "xc3_autosave_event_guard": ("main", 0x1B63CA0),
     "xc3_autosave_event_id": ("main", 0x1B63CA8),
+    # The game data root's GOT slot (xc3_layout.h GameRoot) and the quest menu's activate /
+    # deactivate routine (entry, on).
+    "xc3_game_root": ("main", 0x1B4B820),
+    "xc3_quest_set_active": ("main", 0x643C4C),
 }
 
 # Entry bytes of every main function the helper calls, so a different build fails loudly.
 CALLEE_ENTRIES = {
     0xD3E3B0: "ffc300d1",  # sub sp, sp, #0x30 (autosave manager event handler)
+    0x643C4C: "ff8301d1",  # sub sp, sp, #0x60 (quest activate / deactivate)
 }
 
 RELOC_KIND_MAP = {
