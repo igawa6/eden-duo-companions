@@ -74,7 +74,7 @@ std::string Locator::NavmeshRegion(const EdenDsmodHostApi& host, u64 n) {
 
 void Locator::Start(const EdenDsmodHostApi& host, u64 now) {
     found_player_ = found_objective_ = found_tracked_ = found_navmesh_ = found_party_ =
-        found_quest_state_ = 0;
+        found_quest_state_ = found_autosave_ = 0;
     ranges_.clear();
     quick_ = player_ && navmesh_ && party_ && quest_state_ && objective_area_ &&
              now < next_full_scan_;
@@ -121,6 +121,7 @@ void Locator::ScanStep(const EdenDsmodHostApi& host) {
     const u64 navmesh_vt = host.main_base + layout::NavmeshVtable;
     const u64 party_vt = host.main_base + layout::PartyVtable;
     const u64 quest_state_vt = host.main_base + layout::QuestStateVtable;
+    const u64 autosave_vt = host.main_base + layout::AutosaveVtable;
     for (u64 n = 0; n < ScanPagesPerTick && range_index_ < ranges_.size(); ++n) {
         const u64 a = scan_cursor_;
         if (const u8* p = host.get_read_pointer(host.userdata, a, Page)) {
@@ -141,6 +142,8 @@ void Locator::ScanStep(const EdenDsmodHostApi& host) {
                     found_party_ = a + o;
                 else if (v == quest_state_vt && !found_quest_state_)
                     found_quest_state_ = a + o;
+                else if (v == autosave_vt && !found_autosave_)
+                    found_autosave_ = a + o;
             }
         }
         scan_cursor_ += Page;
@@ -162,6 +165,8 @@ void Locator::Finish(const EdenDsmodHostApi& host, u64 now) {
         party_ = found_party_;
     if (!quest_state_)
         quest_state_ = found_quest_state_;
+    if (!autosave_)
+        autosave_ = found_autosave_;
     objective_ = found_objective_;
     tracked_ = found_tracked_;
     if (objective_ || tracked_)
@@ -190,6 +195,10 @@ void Locator::Tick(const EdenDsmodHostApi& host) {
     }
     if (quest_state_ && Read64(host, quest_state_) != host.main_base + layout::QuestStateVtable) {
         quest_state_ = 0;
+        next_scan_ = next_full_scan_ = now;
+    }
+    if (autosave_ && Read64(host, autosave_) != host.main_base + layout::AutosaveVtable) {
+        autosave_ = 0;
         next_scan_ = next_full_scan_ = now;
     }
     if (objective_ && !IsQuestPoint(host, objective_, layout::ObjectiveKind)) {

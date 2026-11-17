@@ -19,7 +19,7 @@
 // module:xc3:panel / module:xc3:shade (panel gradients).
 // Data: module:xc3:areas (the map.areas JSON), module:xc3:font (the game font, for decode_font).
 // Actions: items_tab (the item category, xc3_progress.h order), items_sort (xc3::ItemSort),
-// quest_tab (QuestTab),
+// quick_save (the game's autosave, through the guest helper), helper_ping, quest_tab (QuestTab),
 // quest_select (a quest row), cpd_prev / cpd_next (the colony), cpd_pick (a card row).
 // Published: xc3.area (floor), xc3.area_title, xc3.px / xc3.py (marker, y = -z), xc3.heading
 // (degrees clockwise from north, from the movement), xc3.map_on; xc3.goal_x / _y / _icon / _on
@@ -456,7 +456,8 @@ struct Helper {
     bool dead = false;       ///< retired for the session: the helper ticked but never answered
     bool cancelled = false;  ///< the in-flight request's epoch was bumped, so the guest refuses it
     xc3::helper::Op op = xc3::helper::Op::None;
-    u32 beat = 0, staged_beat = 0, oks = 0;
+    xc3::helper::Result result = xc3::helper::Result::NotConfigured; ///< the last answer's code
+    u32 beat = 0, staged_beat = 0, oks = 0, answers = 0;
     Clock::time_point beat_at{}, alive_at{}, staged_at{};
     std::string last = "absent";
 
@@ -488,6 +489,8 @@ struct Helper {
         const auto out = client->Poll();
         if (out.answered) {
             op = xc3::helper::Op::None;
+            result = out.code;
+            ++answers;
             last = cancelled && out.code == xc3::helper::Result::StaleEpoch
                        ? "cancelled"
                        : xc3::helper::ResultName(out.code);
@@ -497,6 +500,8 @@ struct Helper {
             op = xc3::helper::Op::None;
             dead = true;
             last = "no_answer";
+            result = xc3::helper::Result::NotConfigured;
+            ++answers;
         } else if (!cancelled && now - staged_at > std::chrono::seconds(1)) {
             // The game stopped ticking (paused or loading): never let the request land late.
             cancelled = client->Cancel();
@@ -536,6 +541,13 @@ struct Module {
     FloorExtras extras;
     BaseCache base_cache;
     Helper helper;
+    // Save button: Requested until the helper answers, Saving while the autosave manager works.
+    enum class Save : u8 { Idle, Requested, Saving, Saved, Refused } save = Save::Idle;
+    u32 save_answers = 0;
+    float save_since = 0; ///< the autosave manager's seconds-since-save, and when it last moved
+    Helper::Clock::time_point save_ticked_at{};
+    std::string save_message;
+    Helper::Clock::time_point save_at{};
 #if XC3_PROBE
     xc3::Probe probe{"/storage/emulated/0/Android/data/dev.igawa6.edenduo/files/xc3probe"};
 #endif
@@ -1027,8 +1039,84 @@ constexpr const char* MemberNames[]{"Noah", "Mio", "Eunie", "Taion", "Lanz", "Se
 constexpr const char* RoleNames[]{"Defender", "Attacker", "Healer"};
 constexpr u32 ShownMembers = 6;
 
-/// Publishes xc3.p<i>.on / name / role / lv / hp / hp_max for the first six party members, and
-/// xc3.party_on.
+bool CanSave(const Module& m, Helper::Clock::time_point now) {
+    return m.helper.Ready(now) && m.helper.op == xc3::helper::Op::None && m.locator.autosave() &&
+           m.locator.player() && m.save != Module::Save::Requested && m.save != Module::Save::Saving;
+}
+
+const char* SaveRefusal(xc3::helper::Result r) {
+    switch (r) {
+    case xc3::helper::Result::GameRefused: return "Can't save right now";
+    case xc3::helper::Result::StaleEpoch: return "Save cancelled";
+    case xc3::helper::Result::NullContext:
+    case xc3::helper::Result::NotInField: return "Can't save here";
+    default: return "Saving is unavailable";
+    }
+}
+
+/// Follows a save from the request to the autosave manager going idle again. The manager's
+/// +0x10 timer counts seconds since its last save, so a fresh one tells a written save from a
+/// request the game dropped at its second can-save check.
+void UpdateSave(Module& m, const EdenDsmodHostApi& host, Helper::Clock::time_point now) {
+    using S = Module::Save;
+    if (m.helper.client)
+        m.helper.client->SetContext(xc3::helper::ContextAutosave, m.locator.autosave());
+    const auto finish = [&](S state, const char* message) {
+        m.save = state;
+        m.save_message = message;
+        m.save_at = now;
+    };
+    switch (m.save) {
+    case S::Idle:
+        break;
+    case S::Requested:
+        if (m.helper.answers == m.save_answers)
+            break;
+        if (m.helper.result == xc3::helper::Result::Ok) {
+            finish(S::Saving, "Saving...");
+            m.save_ticked_at = now;
+        } else
+            finish(S::Refused, SaveRefusal(m.helper.result));
+        break;
+    case S::Saving: {
+        const u64 at = m.locator.autosave();
+        u32 state = 1;
+        float since = 1e30f;
+        const bool read =
+            at && dsmod_sdk::ReadGuest<dsmod_sdk::MissingIsMapped::Reject>(
+                      host, at + xc3::layout::AutosaveState, &state, 4) &&
+            dsmod_sdk::ReadGuest<dsmod_sdk::MissingIsMapped::Reject>(
+                host, at + xc3::layout::AutosaveSinceSave, &since, 4);
+        if (read && since != m.save_since) {
+            m.save_since = since;
+            m.save_ticked_at = now;
+        }
+        if (!read) {
+            finish(S::Refused, "Saving is unavailable");
+        } else if (state == 0) {
+            finish(since < 30.0f ? S::Saved : S::Refused, since < 30.0f ? "Saved" : "Can't save right now");
+        } else if (now - m.save_ticked_at > std::chrono::milliseconds(300)) {
+            // The field is paused (a menu or an event): the game keeps the request and saves on
+            // the way back, so only running time counts towards the timeout.
+            m.save_message = "Saves when play resumes";
+            m.save_at = now;
+        } else if (now - m.save_at > std::chrono::seconds(30)) {
+            finish(S::Refused, "Saving is taking too long");
+        } else {
+            m.save_message = "Saving...";
+        }
+        break;
+    }
+    case S::Saved:
+    case S::Refused:
+        if (now - m.save_at > std::chrono::seconds(4)) {
+            m.save = S::Idle;
+            m.save_message.clear();
+        }
+        break;
+    }
+}
+
 void PublishHelper(const Module& m, const EdenDsmodHostApi& host) {
     const auto& h = m.helper;
     host.publish_i64(host.userdata, "xc3.helper.ready", h.Ready(Helper::Clock::now()));
@@ -1036,8 +1124,13 @@ void PublishHelper(const Module& m, const EdenDsmodHostApi& host) {
     host.publish_i64(host.userdata, "xc3.helper.oks", h.oks);
     host.publish_i64(host.userdata, "xc3.helper.beat", h.beat);
     host.publish_text(host.userdata, "xc3.helper.last", h.last.c_str());
+    host.publish_i64(host.userdata, "xc3.save.can", CanSave(m, Helper::Clock::now()));
+    host.publish_i64(host.userdata, "xc3.save.state", s64(m.save));
+    host.publish_text(host.userdata, "xc3.save.msg", m.save_message.c_str());
 }
 
+/// Publishes xc3.p<i>.on / name / role / lv / hp / hp_max for the first six party members, and
+/// xc3.party_on.
 void PublishParty(const Module& m, const EdenDsmodHostApi& host) {
     const u64 party = m.locator.party();
     if (!party)
@@ -1116,6 +1209,7 @@ void SampleCallback(void* p, const EdenDsmodHostApi* host) {
         Rebuild(*m);
         UpdateFog(*m);
         m->locator.Tick(*host);
+        UpdateSave(*m, *host, Helper::Clock::now());
         u64 player = m->locator.player();
         u64 goal_at = m->locator.objective() ? m->locator.objective() + xc3::layout::PointPosition : 0;
         // No tracked marker while the quest menu tracks nothing.
@@ -1172,6 +1266,15 @@ EdenDsmodBool ActionCallback(void* p, const char* action, std::int64_t argument)
     const auto in = [argument](size_t n) { return argument >= 0 && u64(argument) < n; };
     if (a == "items_tab" && in(xc3::ItemCategories)) {
         m.item_tab = u32(argument);
+    } else if (a == "quick_save") {
+        const auto now = Helper::Clock::now();
+        if (!CanSave(m, now) || !m.helper.Stage({xc3::helper::Op::Save, {}}, now))
+            return EDEN_DSMOD_FALSE;
+        m.save = Module::Save::Requested;
+        m.save_answers = m.helper.answers;
+        m.save_message = "Saving...";
+        m.save_at = now;
+        return EDEN_DSMOD_TRUE;
     } else if (a == "helper_ping") {
         return m.helper.Stage({xc3::helper::Op::Ping, {}}, Helper::Clock::now()) ? EDEN_DSMOD_TRUE
                                                                                  : EDEN_DSMOD_FALSE;

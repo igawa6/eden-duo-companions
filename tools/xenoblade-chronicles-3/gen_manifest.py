@@ -94,6 +94,7 @@ def only_when(bind, value):
 
 TABS = (("main", 24, 110, "Map"), ("party", 140, 140, "Party"), ("quests", 286, 160, "Quests"),
         ("items", 452, 140, "Items"), ("cards", 598, 320, "Collectopaedia"))
+SAVE_RECT = [1112, 28, 104, 60]
 
 
 def top_bar(active):
@@ -108,10 +109,15 @@ def top_bar(active):
         if on:
             out.append(w(type="rect", rect=[x + 16, 94, width - 32, 5], bg=GOLD, color=CLEAR, frame=0))
     out += [
-        text("value", [1170, 36, 0, 0], 6, bind="xc3.gold", group=True, align="right", need_bind="xc3.ctx"),
-        text("label", [1210, 46, 0, 0], 4, GOLD, text="G", align="right", need_bind="xc3.ctx"),
+        text("value", [1052, 36, 0, 0], 6, bind="xc3.gold", group=True, align="right", need_bind="xc3.ctx"),
+        text("label", [1092, 46, 0, 0], 4, GOLD, text="G", align="right", need_bind="xc3.ctx"),
         text("label", [1210, 50, 0, 0], 3, SUB, text="No save yet", align="right",
              hide_bind="xc3.ctx", keep_max=0),
+        # The game's autosave (slot 0); dimmed while the game would refuse it or one is under way.
+        text("button", SAVE_RECT, 4, TEXT, shadow=False, text="Save", align="center", bg="#C01A2738",
+             border=2, on_tap="quick_save", need_bind="xc3.save.can"),
+        text("label", [SAVE_RECT[0] + SAVE_RECT[2] // 2, 46, 0, 0], 4, DIM, shadow=False, text="Save",
+             align="center", need_bind="xc3.ctx", hide_bind="xc3.save.can", keep_max=0),
     ]
     return out
 
@@ -121,6 +127,8 @@ def status_bar():
         w(type="image", rect=[640, 1036, 600, 44], src="module:xc3:panel", flip_x=True),
         text("label", [1212, 1048, 0, 0], 3, DIM, text="Module OK", align="right", need_bind="module_ready"),
         text("label", [1040, 1048, 0, 0], 3, DIM, text="Game link", align="right", need_bind="xc3.helper.ready"),
+        text("label", [900, 1048, 0, 0], 3, GOLD, bind_text="xc3.save.msg", align="right",
+             need_bind="xc3.save.state"),
         text("label", [1212, 1048, 0, 0], 3, "#FFFF8A80", bind_text="module_error_message", align="right",
              hide_bind="module_ready", hide_eq=1),
     ]
@@ -480,6 +488,7 @@ manifest = {
         "cpd_next": {"kind": "module", "action": "cpd_next", "argument": 0, "haptic": "light"},
         "cpd_pick": {"kind": "module", "action": "cpd_pick", "argument": "$payload", "haptic": "light"},
         "helper_ping": {"kind": "module", "action": "helper_ping", "argument": 0, "haptic": "light"},
+        "quick_save": {"kind": "module", "action": "quick_save", "argument": 0, "haptic": "click"},
     },
     "pages": [map_page(), party_page(), quests_page(), items_page(), cards_page()],
 }

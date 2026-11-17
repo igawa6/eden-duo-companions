@@ -82,6 +82,14 @@ inline constexpr const char* FogRegion = "ma01a";
 // catches up on a save or load.
 inline constexpr std::uint64_t QuestStateVtable = 0x1ACA548;
 inline constexpr std::uint64_t QuestStateTracked = 0x2C;
+// Autosave manager: one object in the field, vtable main+0x1B167B0 (+0x10 the per-frame update
+// main+0xD3DE48, +0x18 the event handler main+0xD3E3B0). +0x20 is its state, 0 while idle; a
+// request event moves it to 1 and it saves slot 0 (bf3game00a) over the next frames, checking
+// the game's can-save rules (main+0xD3E8CC on the request, main+0xD3E9AC before writing).
+inline constexpr std::uint64_t AutosaveVtable = 0x1B167B0;
+inline constexpr std::uint64_t AutosaveState = 0x20;
+// f32 seconds since its last save (counts up to a limit; FLT_MAX until the first one).
+inline constexpr std::uint64_t AutosaveSinceSave = 0x10;
 // Inventory arrays of 16-byte slots {u16 item id, u16 slot, u32 type, u32 serial, u16 amount,
 // u16 flags}; an id of 0 is an empty slot. Save offsets are 0x80F58 lower. The serial counts
 // pickups across all categories (the menu's "Chronological" order); flag 0x4 is "not checked yet".

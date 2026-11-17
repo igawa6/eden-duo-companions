@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Copyright 2026 Eden DSMod fork
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Finds the player's movement component, the quest points, the current region's
-// navmesh, the party and the quest menu state (xc3_layout.h) by scanning mapped guest memory a slice per tick, so a scan never stalls
-// a frame. Found objects are re-validated every tick. A full scan (several seconds) runs when the
+// Finds the player's movement component, the quest points, the current region's navmesh, the
+// party, the quest menu state and the autosave manager (xc3_layout.h) by scanning mapped guest
+// memory a slice per tick, so a scan never stalls a frame. Found objects are re-validated every tick. A full scan (several seconds) runs when the
 // player or the navmesh goes away and once a minute; in between, quick scans of the memory around
 // the last objective pick up a newly tracked one within a few seconds.
 #pragma once
@@ -32,6 +32,8 @@ public:
     std::uint64_t party() const { return party_; }
     /// The quest menu state object (0 = not found).
     std::uint64_t quest_state() const { return quest_state_; }
+    /// The field's autosave manager (0 = not found).
+    std::uint64_t autosave() const { return autosave_; }
 
     static bool IsPlayer(const EdenDsmodHostApi& host, std::uint64_t component);
     static bool IsQuestPoint(const EdenDsmodHostApi& host, std::uint64_t point, std::uint16_t kind);
@@ -55,9 +57,9 @@ private:
     std::uint64_t map_cursor_ = 0, scan_cursor_ = 0;
     std::size_t range_index_ = 0;
     std::uint64_t found_player_ = 0, found_objective_ = 0, found_tracked_ = 0, found_navmesh_ = 0,
-                  found_party_ = 0, found_quest_state_ = 0;
+                  found_party_ = 0, found_quest_state_ = 0, found_autosave_ = 0;
     std::uint64_t player_ = 0, objective_ = 0, tracked_ = 0, navmesh_ = 0, party_ = 0,
-                  quest_state_ = 0;
+                  quest_state_ = 0, autosave_ = 0;
     /// The 2 MiB block of the last quest point found (0 = none yet).
     std::uint64_t objective_area_ = 0;
     std::uint64_t next_scan_ = 0, next_full_scan_ = 0;

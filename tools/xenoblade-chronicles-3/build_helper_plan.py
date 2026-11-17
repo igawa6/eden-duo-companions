@@ -43,6 +43,17 @@ MAX_GUEST_CODE_BYTES = 64 * 1024
 SYMBOLS: dict[str, tuple[str, int]] = {
     "xc3_mailbox_base": ("mailbox", 0),
     "xc3_resume": ("main", HOOK_OFFSET + 4),
+    # Autosave manager (xc3_layout.h): its vtable, its event handler and the GOT slots of the
+    # autosave request event's lazily numbered type id (guard byte, id).
+    "xc3_autosave_vtable": ("main", 0x1B167B0),
+    "xc3_autosave_on_event": ("main", 0xD3E3B0),
+    "xc3_autosave_event_guard": ("main", 0x1B63CA0),
+    "xc3_autosave_event_id": ("main", 0x1B63CA8),
+}
+
+# Entry bytes of every main function the helper calls, so a different build fails loudly.
+CALLEE_ENTRIES = {
+    0xD3E3B0: "ffc300d1",  # sub sp, sp, #0x30 (autosave manager event handler)
 }
 
 RELOC_KIND_MAP = {
@@ -117,6 +128,8 @@ def main() -> int:
     image = Path(args.main_bin).read_bytes()
     assert len(image) == main_size, f"main image is {len(image)} bytes, the NSO says {main_size}"
     assert image[HOOK_OFFSET:HOOK_OFFSET + 4] == HOOK_EXPECTED, "hook bytes differ; re-check the hook"
+    for at, entry in CALLEE_ENTRIES.items():
+        assert image[at:at + 4].hex() == entry, f"main+{at:#x} is not the expected function entry"
 
     with tempfile.TemporaryDirectory() as tmp:
         code, reloc_text = compile_helper(Path(tmp), args.clang, args.objcopy, args.readelf)

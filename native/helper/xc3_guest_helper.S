@@ -67,6 +67,8 @@ xc3_guest_helper_entry:
     ldr  w11, [x19, #0x0C]
     cmp  w11, #1
     b.eq op_ping
+    cmp  w11, #2
+    b.eq op_save
     b    refuse_bad_op
 
 // PING: result_value = this tick's heartbeat.
@@ -75,8 +77,51 @@ op_ping:
     str  x9, [x19, #0x68]
     b    op_success
 
+// SAVE: send the field's autosave manager (context[0]) the game's own autosave request event,
+// {payload*, event type} with payload +8 kind 0 (request), +9 mode 0 (save the current state),
+// +0xA priority 1, +0xC flags 1 (a manual request: no minimum interval). Its handler applies
+// the game's can-save rules; it accepted the request when it left the idle state (+0x20 != 0).
+op_save:
+    ldr  x22, [x19, #0x70]
+    cbz  x22, refuse_null_context
+    ldr  x9, [x22]
+    adrp x10, xc3_autosave_vtable
+    add  x10, x10, :lo12:xc3_autosave_vtable
+    cmp  x9, x10
+    b.ne refuse_null_context
+    ldr  w9, [x22, #0x20]
+    cbnz w9, refuse_game
+    // The event type id is a lazily numbered static: [GOT] -> guard byte, [GOT] -> id.
+    adrp x9, xc3_autosave_event_guard
+    ldr  x9, [x9, :lo12:xc3_autosave_event_guard]
+    ldarb w10, [x9]
+    cbz  w10, refuse_not_configured
+    adrp x9, xc3_autosave_event_id
+    ldr  x9, [x9, :lo12:xc3_autosave_event_id]
+    ldr  w23, [x9]
+    sub  sp, sp, #0x20
+    stp  xzr, xzr, [sp]
+    mov  w9, #0x10000
+    str  w9, [sp, #0x08]
+    mov  w9, #1
+    str  w9, [sp, #0x0C]
+    mov  x9, sp
+    str  x9, [sp, #0x10]
+    str  x23, [sp, #0x18]
+    mov  x0, x22
+    add  x1, sp, #0x10
+    bl   xc3_autosave_on_event
+    add  sp, sp, #0x20
+    ldr  w9, [x22, #0x20]
+    cbz  w9, refuse_game
+    str  x9, [x19, #0x68]
+    b    op_success
+
+refuse_not_configured: mov w0, #1; b acknowledge_refuse
 refuse_bad_op:      mov w0, #2; b acknowledge_refuse
 refuse_stale_epoch: mov w0, #3; b acknowledge_refuse
+refuse_null_context: mov w0, #5; b acknowledge_refuse
+refuse_game:        mov w0, #7; b acknowledge_refuse
 
 acknowledge_refuse:
     str  xzr, [x19, #0x68]
