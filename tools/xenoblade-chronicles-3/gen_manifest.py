@@ -120,6 +120,7 @@ def status_bar():
     return [
         w(type="image", rect=[640, 1036, 600, 44], src="module:xc3:panel", flip_x=True),
         text("label", [1212, 1048, 0, 0], 3, DIM, text="Module OK", align="right", need_bind="module_ready"),
+        text("label", [1040, 1048, 0, 0], 3, DIM, text="Game link", align="right", need_bind="xc3.helper.ready"),
         text("label", [1212, 1048, 0, 0], 3, "#FFFF8A80", bind_text="module_error_message", align="right",
              hide_bind="module_ready", hide_eq=1),
     ]
@@ -140,7 +141,12 @@ PAD = [("ZL", 40, 130), ("L", 240, 130), ("Minus", 440, 130), ("Plus", 640, 130)
 def pad_page():
     out = [text("label", [40, 40, 0, 0], 5, TEXT, text="Controller (dev)"),
            text("button", [1000, 20, 200, 80], 4, TEXT, shadow=False, text="Back", align="center", bg="#FF1A2738",
-                border=2, on_tap="go_main")]
+                border=2, on_tap="go_main"),
+           text("button", [440, 20, 180, 80], 4, TEXT, shadow=False, text="Ping", align="center", bg="#FF1A2738",
+                border=2, on_tap="helper_ping"),
+           text("label", [640, 30, 0, 0], 3, SUB, bind_text="xc3.helper.last"),
+           text("value", [640, 64, 0, 0], 3, SUB, bind="xc3.helper.oks"),
+           text("value", [760, 64, 0, 0], 3, DIM, bind="xc3.helper.beat")]
     for b, x, y in PAD:
         out.append(text("button", [x, y, 180, 110], 5, TEXT, shadow=False, text=b, align="center", bg="#FF1A2738",
                         border=2, on_tap="pad_" + b))
@@ -458,6 +464,7 @@ manifest = {
     "font": "module:xc3:font",
     "font_atlas": "module:xc3:font_atlas",
     "map": {"areas_src": "module:xc3:areas", "areas": {}},
+    "load_plan": "guest/<build>/load-plan.json",
     "actions": {
         "map_center": {"kind": "view_reset", "view": "xc3_map", "haptic": "light"},
         **{"go_" + tab: {"kind": "page", "page": tab, "transition": "fade", "duration_ms": 150}
@@ -472,6 +479,7 @@ manifest = {
         "cpd_prev": {"kind": "module", "action": "cpd_prev", "argument": 0, "haptic": "light"},
         "cpd_next": {"kind": "module", "action": "cpd_next", "argument": 0, "haptic": "light"},
         "cpd_pick": {"kind": "module", "action": "cpd_pick", "argument": "$payload", "haptic": "light"},
+        "helper_ping": {"kind": "module", "action": "helper_ping", "argument": 0, "haptic": "light"},
     },
     "pages": [map_page(), party_page(), quests_page(), items_page(), cards_page()],
 }

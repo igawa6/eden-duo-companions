@@ -9,6 +9,7 @@
  "font": "module:xc3:font",
  "font_atlas": "module:xc3:font_atlas",
  "map": {"areas_src": "module:xc3:areas", "areas": {}},
+ "load_plan": "guest/<build>/load-plan.json",
  "actions": {
   "map_center": {"kind": "view_reset", "view": "xc3_map", "haptic": "light"},
   "go_main": {"kind": "page", "page": "main", "transition": "fade", "duration_ms": 150},
@@ -31,7 +32,8 @@
   "quest_select": {"kind": "module", "action": "quest_select", "argument": "$payload", "haptic": "light"},
   "cpd_prev": {"kind": "module", "action": "cpd_prev", "argument": 0, "haptic": "light"},
   "cpd_next": {"kind": "module", "action": "cpd_next", "argument": 0, "haptic": "light"},
-  "cpd_pick": {"kind": "module", "action": "cpd_pick", "argument": "$payload", "haptic": "light"}
+  "cpd_pick": {"kind": "module", "action": "cpd_pick", "argument": "$payload", "haptic": "light"},
+  "helper_ping": {"kind": "module", "action": "helper_ping", "argument": 0, "haptic": "light"}
  },
  "pages": [
   {
@@ -56,6 +58,7 @@
     {"type": "label", "rect": [52, 1016, 0, 0], "text_scale": 4, "color": "#FFC3CEDB", "text": "Locating player...", "hide_bind": "xc3.map_on", "keep_max": 0, "outline": "#B0000000", "outline_px": 3},
     {"type": "button", "rect": [1030, 128, 186, 64], "text_scale": 4, "color": "#FFFFFFFF", "text": "Center", "align": "center", "pill": true, "bg": "#C80A1424", "border": 2, "on_tap": "map_center", "hide_bind": "view_custom:xc3_map", "hide_eq": 0},
     {"type": "label", "rect": [1212, 1048, 0, 0], "text_scale": 3, "color": "#FF8593A6", "text": "Module OK", "align": "right", "need_bind": "module_ready", "outline": "#B0000000", "outline_px": 3},
+    {"type": "label", "rect": [1040, 1048, 0, 0], "text_scale": 3, "color": "#FF8593A6", "text": "Game link", "align": "right", "need_bind": "xc3.helper.ready", "outline": "#B0000000", "outline_px": 3},
     {"type": "label", "rect": [1212, 1048, 0, 0], "text_scale": 3, "color": "#FFFF8A80", "bind_text": "module_error_message", "align": "right", "hide_bind": "module_ready", "hide_eq": 1, "outline": "#B0000000", "outline_px": 3}
    ]
   },
@@ -166,6 +169,7 @@
     {"type": "label", "rect": [620, 540, 0, 0], "text_scale": 5, "color": "#FFC3CEDB", "text": "Waiting for the party...", "align": "center", "hide_bind": "xc3.party_on", "keep_max": 0, "outline": "#B0000000", "outline_px": 3},
     {"type": "image", "rect": [640, 1036, 600, 44], "src": "module:xc3:panel", "flip_x": true},
     {"type": "label", "rect": [1212, 1048, 0, 0], "text_scale": 3, "color": "#FF8593A6", "text": "Module OK", "align": "right", "need_bind": "module_ready", "outline": "#B0000000", "outline_px": 3},
+    {"type": "label", "rect": [1040, 1048, 0, 0], "text_scale": 3, "color": "#FF8593A6", "text": "Game link", "align": "right", "need_bind": "xc3.helper.ready", "outline": "#B0000000", "outline_px": 3},
     {"type": "label", "rect": [1212, 1048, 0, 0], "text_scale": 3, "color": "#FFFF8A80", "bind_text": "module_error_message", "align": "right", "hide_bind": "module_ready", "hide_eq": 1, "outline": "#B0000000", "outline_px": 3}
    ]
   },
@@ -239,6 +243,7 @@
     {"type": "label", "rect": [322, 520, 0, 0], "text_scale": 4, "color": "#FFC3CEDB", "text": "No quests here", "align": "center", "need_bind": "xc3.q.on", "hide_bind": "xc3.q.count", "keep_min": 0, "keep_max": 0, "outline": "#B0000000", "outline_px": 3},
     {"type": "image", "rect": [640, 1036, 600, 44], "src": "module:xc3:panel", "flip_x": true},
     {"type": "label", "rect": [1212, 1048, 0, 0], "text_scale": 3, "color": "#FF8593A6", "text": "Module OK", "align": "right", "need_bind": "module_ready", "outline": "#B0000000", "outline_px": 3},
+    {"type": "label", "rect": [1040, 1048, 0, 0], "text_scale": 3, "color": "#FF8593A6", "text": "Game link", "align": "right", "need_bind": "xc3.helper.ready", "outline": "#B0000000", "outline_px": 3},
     {"type": "label", "rect": [1212, 1048, 0, 0], "text_scale": 3, "color": "#FFFF8A80", "bind_text": "module_error_message", "align": "right", "hide_bind": "module_ready", "hide_eq": 1, "outline": "#B0000000", "outline_px": 3}
    ]
   },
@@ -298,6 +303,7 @@
     {"type": "label", "rect": [620, 560, 0, 0], "text_scale": 5, "color": "#FFC3CEDB", "text": "Nothing here yet", "align": "center", "need_bind": "xc3.it.on", "hide_bind": "xc3.it.count", "keep_min": 0, "keep_max": 0, "outline": "#B0000000", "outline_px": 3},
     {"type": "image", "rect": [640, 1036, 600, 44], "src": "module:xc3:panel", "flip_x": true},
     {"type": "label", "rect": [1212, 1048, 0, 0], "text_scale": 3, "color": "#FF8593A6", "text": "Module OK", "align": "right", "need_bind": "module_ready", "outline": "#B0000000", "outline_px": 3},
+    {"type": "label", "rect": [1040, 1048, 0, 0], "text_scale": 3, "color": "#FF8593A6", "text": "Game link", "align": "right", "need_bind": "xc3.helper.ready", "outline": "#B0000000", "outline_px": 3},
     {"type": "label", "rect": [1212, 1048, 0, 0], "text_scale": 3, "color": "#FFFF8A80", "bind_text": "module_error_message", "align": "right", "hide_bind": "module_ready", "hide_eq": 1, "outline": "#B0000000", "outline_px": 3}
    ]
   },
@@ -349,6 +355,7 @@
     {"type": "label", "rect": [620, 540, 0, 0], "text_scale": 5, "color": "#FFC3CEDB", "text": "Waiting for a save...", "align": "center", "hide_bind": "xc3.cd.on", "keep_max": 0, "outline": "#B0000000", "outline_px": 3},
     {"type": "image", "rect": [640, 1036, 600, 44], "src": "module:xc3:panel", "flip_x": true},
     {"type": "label", "rect": [1212, 1048, 0, 0], "text_scale": 3, "color": "#FF8593A6", "text": "Module OK", "align": "right", "need_bind": "module_ready", "outline": "#B0000000", "outline_px": 3},
+    {"type": "label", "rect": [1040, 1048, 0, 0], "text_scale": 3, "color": "#FF8593A6", "text": "Game link", "align": "right", "need_bind": "xc3.helper.ready", "outline": "#B0000000", "outline_px": 3},
     {"type": "label", "rect": [1212, 1048, 0, 0], "text_scale": 3, "color": "#FFFF8A80", "bind_text": "module_error_message", "align": "right", "hide_bind": "module_ready", "hide_eq": 1, "outline": "#B0000000", "outline_px": 3}
    ]
   }

@@ -41,6 +41,7 @@
 #include "core/mods/modules/dsmod_module_sdk.h"
 #include "xc3_assets.h"
 #include "xc3_fog.h"
+#include "xc3_helper_mailbox.h"
 #include "xc3_items.h"
 #include "xc3_layout.h"
 #include "xc3_locate.h"
@@ -60,6 +61,7 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <thread>
@@ -421,6 +423,87 @@ struct BaseCache {
     std::shared_ptr<const xc3::Image> image;
 };
 
+// The host's mailbox primitives, copied out of configure()'s extension table.
+struct HelperIo {
+    void* userdata = nullptr;
+    EdenDsmodBool (*load_u32)(void*, u32, u32*) = nullptr;
+    EdenDsmodBool (*load_u64)(void*, u32, u64*) = nullptr;
+    EdenDsmodBool (*store_u32)(void*, u32, u32) = nullptr;
+    EdenDsmodBool (*store_u64)(void*, u32, u64) = nullptr;
+};
+struct HelperLoad32 {
+    HelperIo io;
+    bool operator()(u32 o, u32* v) const { return io.load_u32(io.userdata, o, v) == EDEN_DSMOD_TRUE; }
+};
+struct HelperLoad64 {
+    HelperIo io;
+    bool operator()(u32 o, u64* v) const { return io.load_u64(io.userdata, o, v) == EDEN_DSMOD_TRUE; }
+};
+struct HelperStore32 {
+    HelperIo io;
+    bool operator()(u32 o, u32 v) const { return io.store_u32(io.userdata, o, v) == EDEN_DSMOD_TRUE; }
+};
+struct HelperStore64 {
+    HelperIo io;
+    bool operator()(u32 o, u64 v) const { return io.store_u64(io.userdata, o, v) == EDEN_DSMOD_TRUE; }
+};
+using HelperClient = xc3::helper::Client<HelperLoad32, HelperLoad64, HelperStore32, HelperStore64>;
+
+/// The guest helper's state as the module sees it. Requests are answered on the game's next frame.
+struct Helper {
+    using Clock = std::chrono::steady_clock;
+    std::optional<HelperClient> client;
+    bool dead = false;       ///< retired for the session: the helper ticked but never answered
+    bool cancelled = false;  ///< the in-flight request's epoch was bumped, so the guest refuses it
+    xc3::helper::Op op = xc3::helper::Op::None;
+    u32 beat = 0, staged_beat = 0, oks = 0;
+    Clock::time_point beat_at{}, alive_at{}, staged_at{};
+    std::string last = "absent";
+
+    bool Ready(Clock::time_point now) const {
+        return client && !dead && now - alive_at < std::chrono::milliseconds(500);
+    }
+    bool Stage(const xc3::helper::Request& q, Clock::time_point now) {
+        if (!Ready(now) || op != xc3::helper::Op::None || !client->TryStage(q))
+            return false;
+        op = q.op;
+        staged_beat = beat;
+        staged_at = now;
+        cancelled = false;
+        last = "pending";
+        return true;
+    }
+    void Upkeep(Clock::time_point now) {
+        if (!client || dead)
+            return;
+        if (now - beat_at >= std::chrono::milliseconds(100)) {
+            beat_at = now;
+            if (const u32 b = client->Heartbeat(); b != beat) {
+                beat = b;
+                alive_at = now;
+            }
+        }
+        if (op == xc3::helper::Op::None)
+            return;
+        const auto out = client->Poll();
+        if (out.answered) {
+            op = xc3::helper::Op::None;
+            last = cancelled && out.code == xc3::helper::Result::StaleEpoch
+                       ? "cancelled"
+                       : xc3::helper::ResultName(out.code);
+            oks += out.code == xc3::helper::Result::Ok;
+        } else if (beat - staged_beat > 90) {
+            client->Abandon();
+            op = xc3::helper::Op::None;
+            dead = true;
+            last = "no_answer";
+        } else if (!cancelled && now - staged_at > std::chrono::seconds(1)) {
+            // The game stopped ticking (paused or loading): never let the request land late.
+            cancelled = client->Cancel();
+        }
+    }
+};
+
 struct Module {
     xc3::Assets assets;
     Heading heading;
@@ -452,6 +535,7 @@ struct Module {
     std::chrono::steady_clock::time_point fog_at{};
     FloorExtras extras;
     BaseCache base_cache;
+    Helper helper;
 #if XC3_PROBE
     xc3::Probe probe{"/storage/emulated/0/Android/data/dev.igawa6.edenduo/files/xc3probe"};
 #endif
@@ -945,6 +1029,15 @@ constexpr u32 ShownMembers = 6;
 
 /// Publishes xc3.p<i>.on / name / role / lv / hp / hp_max for the first six party members, and
 /// xc3.party_on.
+void PublishHelper(const Module& m, const EdenDsmodHostApi& host) {
+    const auto& h = m.helper;
+    host.publish_i64(host.userdata, "xc3.helper.ready", h.Ready(Helper::Clock::now()));
+    host.publish_i64(host.userdata, "xc3.helper.busy", h.op != xc3::helper::Op::None);
+    host.publish_i64(host.userdata, "xc3.helper.oks", h.oks);
+    host.publish_i64(host.userdata, "xc3.helper.beat", h.beat);
+    host.publish_text(host.userdata, "xc3.helper.last", h.last.c_str());
+}
+
 void PublishParty(const Module& m, const EdenDsmodHostApi& host) {
     const u64 party = m.locator.party();
     if (!party)
@@ -1019,6 +1112,7 @@ void SampleCallback(void* p, const EdenDsmodHostApi* host) {
                 m->dirty = true;
             }
         }
+        m->helper.Upkeep(Helper::Clock::now());
         Rebuild(*m);
         UpdateFog(*m);
         m->locator.Tick(*host);
@@ -1044,13 +1138,32 @@ void SampleCallback(void* p, const EdenDsmodHostApi* host) {
         PublishMap(*m, *host, player, goal_at, tracked_at, tracked_icon, forced_area);
         PublishParty(*m, *host);
         PublishProgress(*m, *host);
+        PublishHelper(*m, *host);
     } catch (...) {
         if (!reported.test_and_set() && host && host->log)
             host->log(host->userdata, EDEN_DSMOD_LOG_ERROR, "XC3 DSMod sample callback failed");
     }
 }
 void TickCallback(void*, const EdenDsmodHostApi*) {}
-void ConfigureCallback(void*, const EdenDsmodHostExtensions*) {}
+void ConfigureCallback(void* p, const EdenDsmodHostExtensions* ext) {
+    if (!p)
+        return;
+    auto& h = static_cast<Module*>(p)->helper;
+    h = Helper{};
+    // The host offers a mailbox only when the package's load plan matched this build and its
+    // helper code is installed.
+    if (!ext || ext->version != EDEN_DSMOD_EXT_VERSION || ext->struct_size != sizeof(*ext) ||
+        ext->abi_hash != EDEN_DSMOD_EXT_HASH || !ext->mailbox_address ||
+        ext->mailbox_size < xc3::helper::MailboxSize || !ext->load_u32 || !ext->load_u64 ||
+        !ext->store_u32 || !ext->store_u64)
+        return;
+    const HelperIo io{ext->userdata, ext->load_u32, ext->load_u64, ext->store_u32, ext->store_u64};
+    h.client.emplace(HelperLoad32{io}, HelperLoad64{io}, HelperStore32{io}, HelperStore64{io});
+    if (h.client->Initialize())
+        h.last = "configured";
+    else
+        h.client.reset();
+}
 EdenDsmodBool ActionCallback(void* p, const char* action, std::int64_t argument) {
     if (!p || !action)
         return EDEN_DSMOD_FALSE;
@@ -1059,6 +1172,9 @@ EdenDsmodBool ActionCallback(void* p, const char* action, std::int64_t argument)
     const auto in = [argument](size_t n) { return argument >= 0 && u64(argument) < n; };
     if (a == "items_tab" && in(xc3::ItemCategories)) {
         m.item_tab = u32(argument);
+    } else if (a == "helper_ping") {
+        return m.helper.Stage({xc3::helper::Op::Ping, {}}, Helper::Clock::now()) ? EDEN_DSMOD_TRUE
+                                                                                 : EDEN_DSMOD_FALSE;
     } else if (a == "items_sort" && in(xc3::ItemSorts)) {
         m.item_sort = xc3::ItemSort(argument);
     } else if (a == "quest_tab" && in(QuestTabs)) {

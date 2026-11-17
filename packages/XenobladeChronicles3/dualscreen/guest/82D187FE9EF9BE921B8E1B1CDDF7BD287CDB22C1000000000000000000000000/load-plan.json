@@ -1,0 +1,63 @@
+{
+  "title_id": "010074F013262000",
+  "build_id": "82D187FE9EF9BE921B8E1B1CDDF7BD287CDB22C1000000000000000000000000",
+  "module": "main",
+  "format": 2,
+  "layout": {
+    "segments": [
+      {
+        "location": 0,
+        "size": 19488160
+      },
+      {
+        "location": 19488768,
+        "size": 8368552
+      },
+      {
+        "location": 27860992,
+        "size": 895168
+      }
+    ],
+    "bss_size": 8382272
+  },
+  "mailbox_size": 4096,
+  "mailbox_epoch_offset": 4092,
+  "patches": [
+    {
+      "offset": 423332,
+      "expected": "fd7bbda9",
+      "replacement": "00000014",
+      "relocations": [
+        {
+          "offset": 0,
+          "kind": "aarch64_branch26",
+          "target": "code",
+          "addend": 0
+        }
+      ]
+    }
+  ],
+  "guest_code": {
+    "bytes": "fd7bbda9ff8303d1e00700a9e20f01a9e41702a9e61f03a9e87b04a9f35305a9f55b06a9f76307a9f96b08a9fb7309a9e8270a6dea2f0b6dec370c6dee3f0d6d1300009073020091690640b929050011690600b9690240b90a6b88526a06a9723f010a6bc10300546922009134fddf88756240b99f02156b200300546c1240b969f23f912dfddf888d0100349f010d6b410100546b0e40b97f0500714000005404000014690640b9693600f907000014400080520300001460008052010000147f3600f90200001400008052606600b9690a40b96a82019149fd9f88e00740a9e20f41a9e41742a9e61f43a9e87b44a9f35345a9f55b46a9f76347a9f96b48a9fb7349a9e8274a6dea2f4b6dec374c6dee3f4d6dff83039100000014",
+    "relocations": [
+      {
+        "offset": 64,
+        "kind": "aarch64_adrp",
+        "target": "mailbox",
+        "addend": 0
+      },
+      {
+        "offset": 68,
+        "kind": "aarch64_add_lo12",
+        "target": "mailbox",
+        "addend": 0
+      },
+      {
+        "offset": 280,
+        "kind": "aarch64_branch26",
+        "target": "main",
+        "addend": 423336
+      }
+    ]
+  }
+}
