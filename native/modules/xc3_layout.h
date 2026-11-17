@@ -83,7 +83,8 @@ inline constexpr const char* FogRegion = "ma01a";
 inline constexpr std::uint64_t QuestStateVtable = 0x1ACA548;
 inline constexpr std::uint64_t QuestStateTracked = 0x2C;
 // Inventory arrays of 16-byte slots {u16 item id, u16 slot, u32 type, u32 serial, u16 amount,
-// u16 flags}; an id of 0 is an empty slot. Save offsets are 0x80F58 lower.
+// u16 flags}; an id of 0 is an empty slot. Save offsets are 0x80F58 lower. The serial counts
+// pickups across all categories (the menu's "Chronological" order); flag 0x4 is "not checked yet".
 inline constexpr std::uint64_t ItemSlotSize = 16;
 struct ItemArray {
     std::uint64_t offset;

@@ -390,7 +390,9 @@ def cards_page():
             "scrolls": scrolls}
 
 
-ITEM_TOP, ITEM_ROW, ITEM_COL = 236, 68, 596
+ITEM_TOP, ITEM_ROW, ITEM_COL = 296, 68, 596
+# The items page's sort chips, in xc3::ItemSort order.
+ITEM_SORTS = [("Most Recent", 196), ("A-Z", 92), ("Default", 140)]
 
 
 def items_page():
@@ -409,6 +411,20 @@ def items_page():
               **only_when("xc3.it.tab", c)),
         ]
     tabs.append(w(type="rect", rect=[32, 210, 1176, 1], bg=RULE, color=CLEAR, frame=0))
+    tabs.append(text("label", [44, 236, 0, 0], 4, SUB, text="Sort", need_bind="xc3.it.on"))
+    x = 132
+    for s, (label, width) in enumerate(ITEM_SORTS):
+        tabs += [
+            text("button", [x, 222, width, 56], 4, DIM, shadow=False, text="", bg=CLEAR, border=0,
+                 on_tap="items_sort_%d" % s, need_bind="xc3.it.on"),
+            text("label", [x + width // 2, 236, 0, 0], 4, DIM, text=label, align="center",
+                 need_bind="xc3.it.on"),
+            text("label", [x + width // 2, 236, 0, 0], 4, TEAL, text=label, align="center",
+                 need_bind="xc3.it.on", **only_when("xc3.it.sort", s)),
+            w(type="rect", rect=[x + 10, 274, width - 20, 3], bg=TEAL, color=CLEAR, frame=0,
+              need_bind="xc3.it.on", **only_when("xc3.it.sort", s)),
+        ]
+        x += width + 16
     rep = dict(repeat=MAX_ITEMS, repeat_bind="xc3.it.count", repeat_cols=2, repeat_dx=ITEM_COL,
                repeat_row_dy=ITEM_ROW, scroll="it_list")
     y = ITEM_TOP
@@ -448,6 +464,8 @@ manifest = {
            for tab, _, _, _ in TABS},
         **{"items_tab_%d" % c: {"kind": "module", "action": "items_tab", "argument": c, "haptic": "light"}
            for c in range(len(ITEM_TABS))},
+        **{"items_sort_%d" % s: {"kind": "module", "action": "items_sort", "argument": s, "haptic": "light"}
+           for s in range(len(ITEM_SORTS))},
         **{"quest_tab_%d" % t: {"kind": "module", "action": "quest_tab", "argument": t, "haptic": "light"}
            for t in range(len(QUEST_TABS))},
         "quest_select": {"kind": "module", "action": "quest_select", "argument": "$payload", "haptic": "light"},

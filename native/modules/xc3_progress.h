@@ -103,6 +103,7 @@ private:
 
 struct ItemStack {
     std::uint16_t id = 0, amount = 0;
+    std::uint32_t serial = 0; ///< pickup order across all categories; higher is newer
 };
 
 /// Inventory categories in page order.

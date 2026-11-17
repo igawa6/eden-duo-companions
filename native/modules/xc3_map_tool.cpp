@@ -13,8 +13,10 @@
 #include <cstdlib>
 #include <cstring>
 #include <string>
+#include <vector>
 
 #include "xc3_assets.h"
+#include "xc3_layout.h"
 #include "xc3_progress.h"
 
 namespace {
@@ -100,6 +102,29 @@ int main(int argc, char** argv) {
                 std::fclose(o);
             }
             std::printf("%u %u %u\n", i, img->w, img->h);
+        }
+        return 0;
+    }
+    if (std::strcmp(argv[2], "items") == 0 && argc >= 4) {
+        xc3::GameText text;
+        text.Load(assets, host);
+        std::FILE* f = std::fopen(argv[3], "rb");
+        if (!f)
+            return 1;
+        std::vector<unsigned char> save(4 << 20);
+        save.resize(std::fread(save.data(), 1, save.size(), f));
+        std::fclose(f);
+        const auto& a = xc3::layout::Collectibles;
+        const std::uint64_t base = a.offset - 0x80F58;
+        for (std::uint32_t i = 0; i < a.capacity && base + (i + 1) * 16 <= save.size(); ++i) {
+            const unsigned char* s = save.data() + base + i * 16;
+            const auto u16 = [s](int o) { return unsigned(s[o] | s[o + 1] << 8); };
+            const auto u32 = [s](int o) { return unsigned(s[o] | s[o + 1] << 8 | s[o + 2] << 16 | s[o + 3] << 24); };
+            if (!u16(0))
+                continue;
+            std::printf("%4u id %5u slot %5u type %u serial %6u n %3u flags %04x  %s\n", i, u16(0),
+                        u16(2), u32(4), u32(8), u16(12), u16(14),
+                        std::string(text.ItemName(u32(4), u16(0))).c_str());
         }
         return 0;
     }

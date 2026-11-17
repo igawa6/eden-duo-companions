@@ -18,7 +18,8 @@
 // module:xc3:face/<member id>, module:xc3:role/<role>, module:xc3:font_atlas,
 // module:xc3:panel / module:xc3:shade (panel gradients).
 // Data: module:xc3:areas (the map.areas JSON), module:xc3:font (the game font, for decode_font).
-// Actions: items_tab (the item category, xc3_progress.h order), quest_tab (QuestTab),
+// Actions: items_tab (the item category, xc3_progress.h order), items_sort (xc3::ItemSort),
+// quest_tab (QuestTab),
 // quest_select (a quest row), cpd_prev / cpd_next (the colony), cpd_pick (a card row).
 // Published: xc3.area (floor), xc3.area_title, xc3.px / xc3.py (marker, y = -z), xc3.heading
 // (degrees clockwise from north, from the movement), xc3.map_on; xc3.goal_x / _y / _icon / _on
@@ -32,14 +33,15 @@
 // xc3.qd.c.<j>.text / done (conditions), xc3.qd.r.<j>.name / n (item rewards) for the selected
 // quest; xc3.cd.on / colony / ci / cn / count / sel, xc3.cd.<i>.req / have / need / full (the
 // colony's cards), xc3.cdd.on / req / reward / ic, xc3.cdd.i.<j>.name / have / need / ok (the
-// selected card); xc3.it.on / tab / count / c<category>, xc3.it.<i>.name / n (the chosen
-// category's items by name).
+// selected card); xc3.it.on / tab / sort / count / c<category>, xc3.it.<i>.name / n (the chosen
+// category's items in the chosen order, names in their rarity's colour markup).
 
 #include "core/mods/dsmod_module_abi.h"
 #include "core/mods/dsmod_module_extensions.h"
 #include "core/mods/modules/dsmod_module_sdk.h"
 #include "xc3_assets.h"
 #include "xc3_fog.h"
+#include "xc3_items.h"
 #include "xc3_layout.h"
 #include "xc3_locate.h"
 #include "xc3_progress.h"
@@ -375,20 +377,7 @@ struct CardItemRow {
     u32 have = 0, need = 0;
 };
 
-struct ItemRow {
-    std::string name;
-    u32 rarity = 0, amount = 0;
-};
-
-/// The name as the items page shows it: rare and legendary collectibles get a coloured tag, since
-/// each rarity is a separate item under the same name.
-std::string ItemLabel(const ItemRow& row) {
-    switch (row.rarity) {
-    case 1: return row.name + "  {c:#FF8CC8FF}Rare{/c}";
-    case 2: return row.name + "  {c:#FFEFC56B}Legendary{/c}";
-    default: return row.name;
-    }
-}
+using xc3::ItemRow;
 
 /// The quest page's category tabs, in tab order.
 enum QuestTab : u32 { TabAll, TabStory, TabHero, TabSide, TabCompleted, QuestTabs };
@@ -454,6 +443,7 @@ struct Module {
     std::vector<CardItemRow> card_items;
     std::string card_request, card_reward;
     u32 item_tab = 0;
+    xc3::ItemSort item_sort = xc3::ItemSort::Recent;
     std::vector<ItemRow> items;
     u32 last_tracked = 0;
     // The map fog, snapshotted at most every FogMinInterval while it keeps changing.
@@ -842,14 +832,12 @@ void Rebuild(Module& m) {
     for (const xc3::ItemStack& s : m.progress.Items(category)) {
         const u32 type = xc3::ItemType(category);
         const std::string_view name = m.text.ItemName(type, s.id);
-        m.items.push_back({name.empty() ? "Item " + std::to_string(s.id) : std::string(name),
-                           m.text.ItemRarity(type, s.id), s.amount});
+        m.items.push_back({name.empty() ? "Item " + std::to_string(s.id) : std::string(name), s.id,
+                           u8(m.text.ItemRarity(type, s.id)), s.amount, s.serial});
     }
-    std::stable_sort(m.items.begin(), m.items.end(), [](const ItemRow& a, const ItemRow& b) {
-        return a.name != b.name ? a.name < b.name : a.rarity < b.rarity;
-    });
+    xc3::SortItems(m.items, m.item_sort);
     for (ItemRow& row : m.items)
-        row.name = ItemLabel(row);
+        row.name = xc3::RarityLabel(row.name, row.rarity);
 }
 
 constexpr size_t MaxQuestRows = 300, MaxItemRows = 400, MaxCardRows = 40;
@@ -939,6 +927,7 @@ void PublishProgress(const Module& m, const EdenDsmodHostApi& host) {
     const size_t items = std::min(m.items.size(), MaxItemRows);
     num("xc3.it.on", 1);
     num("xc3.it.tab", m.item_tab);
+    num("xc3.it.sort", s64(m.item_sort));
     num("xc3.it.count", s64(items));
     for (size_t c = 0; c < xc3::ItemCategories; ++c) {
         std::snprintf(key, sizeof key, "xc3.it.c%zu", c);
@@ -1070,6 +1059,8 @@ EdenDsmodBool ActionCallback(void* p, const char* action, std::int64_t argument)
     const auto in = [argument](size_t n) { return argument >= 0 && u64(argument) < n; };
     if (a == "items_tab" && in(xc3::ItemCategories)) {
         m.item_tab = u32(argument);
+    } else if (a == "items_sort" && in(xc3::ItemSorts)) {
+        m.item_sort = xc3::ItemSort(argument);
     } else if (a == "quest_tab" && in(QuestTabs)) {
         m.quest_tab = u32(argument);
     } else if (a == "quest_select" && in(m.quests.size())) {

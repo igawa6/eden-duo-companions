@@ -1988,8 +1988,8 @@ if (EDEN_XC3_BUILD_PROBE)
 endif()
 dsmod_add_module(dsmod-xc3 EXCLUDE_FROM_ALL
     TITLE 010074F013262000
-    SOURCES 010074F013262000.cpp xc3_fog.cpp xc3_fog.h xc3_layout.h xc3_locate.cpp xc3_locate.h
-            xc3_progress.cpp xc3_progress.h ${XC3_PROBE_SOURCES}
+    SOURCES 010074F013262000.cpp xc3_fog.cpp xc3_fog.h xc3_items.h xc3_layout.h xc3_locate.cpp
+            xc3_locate.h xc3_progress.cpp xc3_progress.h ${XC3_PROBE_SOURCES}
             ${XC3_ASSET_SOURCES}
     EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_data_extensions
             eden_dsmod_get_font_extensions
@@ -2002,4 +2002,7 @@ if (NOT ANDROID)
     target_include_directories(xc3-map-tool PRIVATE "${CMAKE_CURRENT_LIST_DIR}" "${EDEN_SOURCE_ROOT}/src"
         ${XC3_INCLUDE_DIRECTORIES})
     target_compile_definitions(xc3-map-tool PRIVATE FMT_HEADER_ONLY=1)
+endif()
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-xc3-items KEEP_ASSERTS SOURCES xc3_items_test.cpp)
 endif()

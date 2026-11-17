@@ -415,10 +415,10 @@ bool Progress::Read(const EdenDsmodHostApi& host, u64 quest_state) {
                 const u8* slot = &raw[s * layout::ItemSlotSize];
                 const u16 id = dsmod_sdk::Le16(slot), amount = dsmod_sdk::Le16(slot + 12);
                 if (id && amount && dsmod_sdk::Le32(slot + 4) == arr.type)
-                    items.push_back({id, amount});
+                    items.push_back({id, amount, dsmod_sdk::Le32(slot + 8)});
             }
         const auto same = [](const ItemStack& x, const ItemStack& y) {
-            return x.id == y.id && x.amount == y.amount;
+            return x.id == y.id && x.amount == y.amount && x.serial == y.serial;
         };
         if (!std::equal(items.begin(), items.end(), items_[c].begin(), items_[c].end(), same)) {
             items_[c] = std::move(items);
