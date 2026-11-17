@@ -611,17 +611,26 @@ bool IsAreaName(u8 category) {
     return category == 5 || category == 6;
 }
 
-/// Takes a new fog snapshot when the fog changed, at most every FogMinInterval.
+/// Takes a new fog snapshot when the fog changed, at most every FogMinInterval for the same floor.
 void UpdateFog(Module& m) {
     if (m.progress.fog_generation() == m.fog_generation)
         return;
     const auto now = std::chrono::steady_clock::now();
-    if (m.fog.Get() && now - m.fog_at < FogMinInterval)
+    const auto& grid = m.progress.fog_grid();
+    const auto old = m.fog.Get();
+    if (old && grid && old->floor() == grid->floor && now - m.fog_at < FogMinInterval)
         return;
     m.fog_generation = m.progress.fog_generation();
     m.fog_at = now;
-    m.fog.Set(xc3::Fog::Build(m.progress.fog()));
+    m.fog.Set(grid ? xc3::Fog::Build(*grid, m.progress.fog()) : nullptr);
     ++m.fog_stamp;
+}
+
+/// The fog snapshot if it is the floor's; null for a floor the game keeps no fog for, or while
+/// the floor's bitmap has not been read.
+std::shared_ptr<const xc3::Fog> FloorFog(Module& m, const xc3::Floor& f) {
+    auto fog = m.fog.Get();
+    return fog && fog->floor() == f.name ? fog : nullptr;
 }
 
 /// Rebuilds the map extras when the floor, the fog snapshot or the text changed.
@@ -637,8 +646,8 @@ void BuildExtras(Module& m, const std::string& area) {
     e.floor = area;
     e.fog_stamp = m.fog_stamp;
     e.with_text = with_text;
-    const bool fogged = xc3::Fog::Covers(f->region);
-    const auto fog = fogged ? m.fog.Get() : nullptr;
+    const bool fogged = xc3::Fog::Grid(*f).has_value();
+    const auto fog = FloorFog(m, *f);
     if (fogged)
         e.base = std::string(ImagePrefix) + f->name +
                  (fog ? "@" + Hex(fog->Hash(f->min_x, f->min_z, f->max_x, f->max_z)) : "");
@@ -759,6 +768,8 @@ void PublishMap(Module& m, const EdenDsmodHostApi& host, u64 player, u64 goal_at
         area = forced_area;
     if (area.empty())
         return;
+    const xc3::Floor* floor = m.assets.FindFloor(area);
+    m.progress.SetFogGrid(floor ? xc3::Fog::Grid(*floor) : std::nullopt);
     m.heading.Update(pos[0], pos[2]);
     host.publish_text(host.userdata, "xc3.area", area.c_str());
     const std::string title(m.assets.FloorTitle(area));
@@ -819,7 +830,7 @@ void RebuildQuests(Module& m) {
     for (u32 id = 1; id <= m.text.QuestCount(); ++id) {
         const xc3::QuestInfo* q = m.text.Quest(id);
         const u32 state = q ? m.progress.State(q->flag) : 0;
-        if (state == 0 || q->name.empty())
+        if (state == 0 || q->name.empty() || q->hidden)
             continue;
         const bool done = state == 2, tracked = !done && id == m.progress.tracked();
         m.quests_done += done;
@@ -1475,11 +1486,17 @@ EdenDsmodBool LoadImageCallback(void* p, const EdenDsmodHostApi* host, const cha
                 std::from_chars(s.data() + sep + 1, s.data() + s.size(), cz).ec != std::errc{})
                 return EDEN_DSMOD_FALSE;
             const std::string_view floor = s.substr(0, slash);
-            auto img = assets.DetailImage(*host, floor, cx, cz);
             const xc3::Floor* f = assets.FindFloor(floor);
-            if (!img || !f)
+            if (!f)
                 return EDEN_DSMOD_FALSE;
-            if (const auto fog = xc3::Fog::Covers(f->region) ? m.fog.Get() : nullptr) {
+            const bool fogged = xc3::Fog::Grid(*f).has_value();
+            const auto fog = fogged ? FloorFog(m, *f) : nullptr;
+            if (fogged && !fog)
+                return send(xc3::Image{1, 1, std::vector<u8>(4)});
+            auto img = assets.DetailImage(*host, floor, cx, cz);
+            if (!img)
+                return EDEN_DSMOD_FALSE;
+            if (fog) {
                 const float side = float(xc3::DetailTiles(*f)) * xc3::BaseTileUnits;
                 const float x0 = f->min_x + float(cx) * side, z0 = f->min_z + float(cz) * side;
                 fog->Apply(*img, x0, z0, x0 + side, z0 + side);
@@ -1490,10 +1507,13 @@ EdenDsmodBool LoadImageCallback(void* p, const EdenDsmodHostApi* host, const cha
             return EDEN_DSMOD_FALSE;
         const std::string floor(unhashed(k.substr(ImagePrefix.size())));
         const xc3::Floor* f = assets.FindFloor(floor);
-        if (!f || !xc3::Fog::Covers(f->region)) {
+        if (!f || !xc3::Fog::Grid(*f)) {
             const auto img = assets.FloorImage(*host, floor);
             return img ? send(*img) : EDEN_DSMOD_FALSE;
         }
+        const auto fog = FloorFog(m, *f);
+        if (!fog)
+            return send(xc3::Image{1, 1, std::vector<u8>(4)});
         std::shared_ptr<const xc3::Image> clear;
         {
             std::scoped_lock lock(m.base_cache.mutex);
@@ -1509,9 +1529,6 @@ EdenDsmodBool LoadImageCallback(void* p, const EdenDsmodHostApi* host, const cha
             m.base_cache.floor = floor;
             m.base_cache.image = clear;
         }
-        const auto fog = m.fog.Get();
-        if (!fog)
-            return send(*clear);
         xc3::Image img = *clear;
         fog->Apply(img, f->min_x, f->min_z, f->max_x, f->max_z);
         return send(img);
@@ -1541,8 +1558,7 @@ EdenDsmodBool LoadDataCallback(void* p, const EdenDsmodHostApi* host, const char
         for (int waited = 0; !m.text.ready() && waited < AreasTextWaitMs; waited += 100)
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
         const auto image = [](const xc3::Floor& f) {
-            return xc3::Fog::Covers(f.region) ? std::string(BlankKey)
-                                              : std::string(ImagePrefix) + f.name;
+            return xc3::Fog::Grid(f) ? std::string(BlankKey) : std::string(ImagePrefix) + f.name;
         };
         const auto extra = [&m](const xc3::Floor& f) { return AreaExtras(m, f); };
         const std::string json = assets.AreasJson(*host, image, extra);

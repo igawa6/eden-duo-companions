@@ -18,7 +18,7 @@ using namespace dsmod_sdk::int_types;
 // qst.bdat quest list.
 constexpr u32 QuestTable = 0x07705A00, QuestName = 0x3C433B53, QuestKind = 0x4A7DF029,
               QuestFlag = 0x9D810ADA, QuestLevel = 0x195A67F5, QuestSummary = 0xA3A34068,
-              QuestDoneSummary = 0x1D2066C9, QuestRewardRow = 0x81F47B72;
+              QuestDoneSummary = 0x1D2066C9, QuestRewardRow = 0x81F47B72, QuestHidden = 0x28947DB8;
 // sys.bdat quest rewards: four (item u16, count u8) pairs, EXP u32, gold u32, SP u16.
 constexpr u32 RewardTable = 0x49125B68, RewardExp = 0x77087444, RewardGold = 0x3948DC33,
               RewardSp = 0x03F4193A;
@@ -166,7 +166,7 @@ void GameText::Load(Assets& assets, const EdenDsmodHostApi& host) {
                    flag = list->Column(QuestFlag, 2), level = list->Column(QuestLevel, 1);
         const auto summary = list->Column(QuestSummary, 13),
                    done_summary = list->Column(QuestDoneSummary, 13),
-                   reward = list->Column(QuestRewardRow, 2);
+                   reward = list->Column(QuestRewardRow, 2), hidden = list->Column(QuestHidden, 1);
         if (name && kind && flag && level) {
             quests_.resize(list->rows);
             for (u32 r = 0; r < list->rows; ++r) {
@@ -181,6 +181,7 @@ void GameText::Load(Assets& assets, const EdenDsmodHostApi& host) {
                     q.done_summary = text(list->U16(r, *done_summary));
                 if (reward)
                     q.reward = u16(list->U16(r, *reward));
+                q.hidden = hidden && list->U8(r, *hidden);
             }
         }
     }
@@ -428,17 +429,30 @@ bool Progress::Read(const EdenDsmodHostApi& host, u64 quest_state) {
     }
     if (changed)
         ++generation_;
-    if (ticks_ % (ReadTicks * FogReads) == 1) {
-        std::vector<u8> fog(size_t(layout::FogRowCells) * layout::FogRows / 8);
-        if (!dsmod_sdk::ReadGuest<dsmod_sdk::MissingIsMapped::Reject>(host, block_ + layout::GameFog,
-                                                                      fog.data(), fog.size()))
-            fog.clear();
-        if (fog != fog_) {
-            fog_ = std::move(fog);
-            ++fog_generation_;
-        }
-    }
+    if (fog_due_ || ticks_ % (ReadTicks * FogReads) == 1)
+        ReadFog(host);
     return true;
+}
+
+void Progress::ReadFog(const EdenDsmodHostApi& host) {
+    fog_due_ = false;
+    std::vector<u8> fog(fog_grid_ ? fog_grid_->bytes() : 0);
+    if (!fog.empty() && !dsmod_sdk::ReadGuest<dsmod_sdk::MissingIsMapped::Reject>(
+                            host, block_ + fog_grid_->offset, fog.data(), fog.size()))
+        fog.clear();
+    if (fog != fog_) {
+        fog_ = std::move(fog);
+        ++fog_generation_;
+    }
+}
+
+void Progress::SetFogGrid(const std::optional<FogGrid>& grid) {
+    if (grid == fog_grid_)
+        return;
+    fog_grid_ = grid;
+    fog_.clear();
+    fog_due_ = true;
+    ++fog_generation_;
 }
 
 void Progress::Tick(const EdenDsmodHostApi& host, u64 quest_state) {

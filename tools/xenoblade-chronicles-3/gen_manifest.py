@@ -68,8 +68,6 @@ FLOORS = [
     ("ma21a_01", -262.5, -260, 633.5, 380, 0, 7, 5),
     ("ma22a_01", -565.5, -343.95483, 586.5, 424.04517, 0, 9, 6),
 ]
-# Regions whose explored-cells fog the module knows (xc3_layout.h FogRegion).
-FOGGED = ("ma01a",)
 BASE_TILE_UNITS = 128
 # On-screen size (px) of a detail chunk above which its full-resolution picture replaces the floor
 # picture's, per tile level: the floor picture shows a level-1 chunk at about 170 px, level 2 at 115.
@@ -162,13 +160,12 @@ def pad_page():
 
 
 def map_overlays():
-    """Per floor, gated on xc3.fl.<floor>: the fogged floor picture (fogged regions, whose area picture
-    is blank), then its full-resolution detail chunks, each one floor-picture tile."""
+    """Per floor, gated on xc3.fl.<floor>: the fogged floor picture (every floor has fog, so its
+    area picture is blank), then its full-resolution detail chunks, each one floor-picture tile."""
     out = []
     for name, x0, y0, x1, y1, level, cols, rows in FLOORS:
         gate = "xc3.fl." + name
-        if name[:5] in FOGGED:
-            out.append(dict(src_bind="xc3.base", x0=x0, y0=y0, x1=x1, y1=y1, show_bind=gate))
+        out.append(dict(src_bind="xc3.base", x0=x0, y0=y0, x1=x1, y1=y1, show_bind=gate))
         if not level:
             continue
         n = 1 << level

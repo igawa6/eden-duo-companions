@@ -83,6 +83,7 @@ struct Floor {
     float min_x = 0, min_z = 0, max_x = 0, max_z = 0; ///< world box of the whole tile grid
     std::uint32_t level = 0;                ///< the tile level FloorImage uses (Levels index)
     std::uint32_t base_cols = 0, base_rows = 0; ///< the base level's tile grid
+    float box_max_x = 0, box_max_z = 0; ///< the .mi box's maximum (its minimum is min_x / min_z)
 };
 
 /// Base tiles per side of a floor's detail chunk: one chunk spans one FloorImage tile.

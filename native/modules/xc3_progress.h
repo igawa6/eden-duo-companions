@@ -19,6 +19,7 @@
 #include <array>
 #include <atomic>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -26,6 +27,7 @@
 #include <vector>
 
 #include "core/mods/dsmod_module_abi.h"
+#include "xc3_fog.h"
 
 namespace xc3 {
 
@@ -43,6 +45,7 @@ struct QuestInfo {
     std::uint8_t level = 0; ///< recommended level
     std::uint16_t flag = 0;
     std::uint16_t reward = 0; ///< row of the reward table (from 1), 0 = none
+    bool hidden = false; ///< a later stage of another quest; the game's quest log leaves it out
     std::vector<QuestStep> steps; ///< in table order
 };
 
@@ -113,7 +116,7 @@ inline constexpr std::size_t ItemCategories = std::size_t(ItemCategory::Count);
 std::uint32_t ItemType(ItemCategory c);
 
 /// Quest states, the tracked quest and the inventory, re-read from the game data component
-/// twice a second; the explored-cells bitmap every two seconds.
+/// twice a second; the fog grid's explored-cells bitmap every two seconds.
 class Progress {
 public:
     /// `quest_state`: the quest menu state object (Locator::quest_state()), 0 when not found;
@@ -128,16 +131,23 @@ public:
     const std::vector<ItemStack>& Items(ItemCategory c) const { return items_[std::size_t(c)]; }
     /// The amount held of an item; 0 when none.
     std::uint32_t Amount(ItemCategory c, std::uint32_t id) const;
-    /// The explored-cells bitmap (xc3_layout.h GameFog), empty while unknown.
+    /// The floor whose explored-cells bitmap to read (Fog::Grid); none to stop. A new grid is
+    /// read on the next tick.
+    void SetFogGrid(const std::optional<FogGrid>& grid);
+    const std::optional<FogGrid>& fog_grid() const { return fog_grid_; }
+    /// The fog grid's bitmap (xc3_layout.h GameFog), empty while unknown.
     const std::vector<std::uint8_t>& fog() const { return fog_; }
-    /// Counts the fog reads that changed it.
+    /// Counts the fog reads that changed it, and the grid changes.
     std::uint64_t fog_generation() const { return fog_generation_; }
 
 private:
     bool Read(const EdenDsmodHostApi& host, std::uint64_t quest_state);
+    void ReadFog(const EdenDsmodHostApi& host);
 
     std::uint64_t ticks_ = 0, block_ = 0, generation_ = 0, fog_generation_ = 0;
     std::uint32_t tracked_ = 0;
+    std::optional<FogGrid> fog_grid_;
+    bool fog_due_ = false;
     std::vector<std::uint8_t> flags_, fog_;
     std::array<std::vector<ItemStack>, ItemCategories> items_;
 };

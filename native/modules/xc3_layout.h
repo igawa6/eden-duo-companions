@@ -66,16 +66,32 @@ inline constexpr std::uint64_t GameComponentArray = 0x198;
 inline constexpr std::uint64_t GameQuestFlags = 0x3700;
 inline constexpr std::uint64_t GameQuestFlagsSize = 0x800;
 // u32 id of the quest active in the quest menu, 0 when none (its activate routine,
-// main+0x643C4C, keeps it current). Save offset 0x7D000.
+// main+0x643C4C, keeps it current). Save offset 0x7D000, the field settings' first member.
 inline constexpr std::uint64_t GameTrackedQuest = 0x102000;
-// Explored map cells (the area map's fog): 1 bit per 4 x 4 world-unit cell, from bit 0 of each
-// byte, FogRowCells cells per row. Aetia (ma01a) only so far: cell (c, r) is the square from
-// x = FogOriginX + 4c, z = FogOriginZ + 4r. The other regions' bitmaps follow it (not mapped).
-// Save offset 0x7D010.
-inline constexpr std::uint64_t GameFog = 0x102010;
-inline constexpr std::uint32_t FogRowCells = 552, FogRows = 1200;
-inline constexpr float FogCell = 4.0f, FogOriginX = -2049.0f, FogOriginZ = -1846.0f;
-inline constexpr const char* FogRegion = "ma01a";
+// Explored map cells (the area map's fog), one bitmap per floor: 1 bit per FogCell x FogCell
+// world-unit cell, from bit 0 of each byte. Cell (c, r) is the square from the floor's .mi box
+// minimum + FogCell * (c, r); a row is the box's width in cells rounded up to whole bytes. A
+// region's bitmaps follow each other from its base in floor order (_01, _02, ..), each the size
+// the game hardcodes (FogRegions). Save offset 0x7E000.
+inline constexpr std::uint64_t GameFog = 0x103000;
+inline constexpr float FogCell = 4.0f;
+struct FogLayers {
+    const char* region;
+    std::uint32_t base;
+    std::uint32_t sizes[7]; ///< per floor; 0 past the last
+};
+inline constexpr FogLayers FogRegions[]{
+    {"ma01a", 0x00000, {0x12000, 0x6000, 0x1000}},
+    {"ma04a", 0x19000, {0x15000, 0x1000, 0x1000, 0x1000}},
+    {"ma07a", 0x31000, {0xD000, 0x1000, 0x3000, 0x1000}},
+    {"ma09a", 0x43000, {0x15000, 0x1000, 0x1000, 0x2000, 0x2000, 0x1000, 0x1000}},
+    {"ma11a", 0x60000, {0x98000, 0x1000}},
+    {"ma14a", 0xF9000, {0x1000}},
+    {"ma15a", 0xFA000, {0x1000}},
+    {"ma21a", 0xFA000, {0x1000}}, // shares ma15a's
+    {"ma17a", 0xFB000, {0x5000}},
+    {"ma22a", 0x100000, {0x2000}},
+};
 
 // Quest menu state: one object, vtable main+0x1ACA548 (its owner, vtable main+0x1ACA520, points
 // to it at +0x48). The quest menu's activate routine (main+0x643C4C) keeps the active quest's id

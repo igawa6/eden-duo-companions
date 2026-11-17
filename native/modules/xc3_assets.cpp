@@ -547,7 +547,7 @@ const std::vector<Floor>& Assets::Floors(const EdenDsmodHostApi& host) {
             floors_.push_back({e.name, map, title_of(e.name), e.box[0], e.box[2],
                                e.box[0] + level->seg.cols * TilePx * units,
                                e.box[2] + level->seg.rows * TilePx * units, u32(level->index),
-                               base ? base->cols : 0, base ? base->rows : 0});
+                               base ? base->cols : 0, base ? base->rows : 0, e.box[3], e.box[5]});
         }
         for (const Entry& e : entries) {
             // The floor itself, or the longest floor name that prefixes a _coli box.
