@@ -158,8 +158,9 @@ This block is read from `manifest.json`, not from `package.json`.
 | `libraries.<platform>.sha256` | 64 hex characters, matching the file. The Android installer additionally requires lower case |
 | `texture_readback` | Since runtime 24: `true` lets the module use the texture readback extension (MODULE_GUIDE §2.7); the host offers it only when the module exports it **and** this key is `true`. A value that is not a boolean refuses the module. Declare `"min_runtime": 24` when the companion depends on it |
 
-- **Platform names:** `linux-x86_64`, `linux-aarch64`, `android-arm64-v8a`, `android-x86_64`. The
-  package builder currently accepts only `linux-x86_64` and `android-arm64-v8a`.
+- **Platform names:** `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `android-arm64-v8a`,
+  `android-x86_64`. The package builder currently accepts only `linux-x86_64`, `macos-arm64` and
+  `android-arm64-v8a`.
 - **Missing module.** If `requires_module` is true and `module` is absent, loading fails.
 - **Failures do not stop the page.** A module that fails to load still lets the pages render. The
   host publishes `module_ready`, `module_error`, `module_error_message` and `build_match`, so a

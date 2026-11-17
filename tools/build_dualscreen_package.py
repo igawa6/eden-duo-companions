@@ -29,7 +29,7 @@ from pathlib import Path, PurePosixPath
 TITLE_ID_RE = re.compile(r"^[0-9A-Fa-f]{16}$")
 BUILD_ID_RE = re.compile(r"^(?:[0-9A-F]{16}|[0-9A-F]{64})$")
 VERSION_RE = re.compile(r"^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$")
-PLATFORMS = {"android-arm64-v8a", "linux-x86_64"}
+PLATFORMS = {"android-arm64-v8a", "linux-x86_64", "macos-arm64"}
 
 # Investigation artefacts must stay out of a portable package.  Referenced map, icon, HUD, and
 # texture assets are package content and are retained; the manifest reference check below catches
