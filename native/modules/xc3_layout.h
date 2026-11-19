@@ -63,7 +63,7 @@ inline constexpr std::uint64_t GameComponents = 0x678;
 inline constexpr std::uint64_t GameComponentArray = 0x198;
 // 2-bit states (0 not started, 1 in progress, 2 done), four per byte from bit 0, numbered by
 // qst.bdat's flag columns: one per quest and one per quest step. Save offset 0x2710.
-inline constexpr std::uint64_t GameQuestFlags = 0x3700;
+inline constexpr std::uint64_t GameQuestFlags = 0x3700; // = GameFlags2
 inline constexpr std::uint64_t GameQuestFlagsSize = 0x800;
 // u32 id of the quest active in the quest menu, 0 when none (its activate routine,
 // main+0x643C4C, keeps it current). Save offset 0x7D000, the field settings' first member.
@@ -93,6 +93,40 @@ inline constexpr FogLayers FogRegions[]{
     {"ma22a", 0x100000, {0x2000}},
 };
 
+// User markers (the area map's "Place Marker"): 400 slots of 8 bytes {s16 x, s16 z, u8 map id,
+// u8 floor id, u8 kind, u8}, one per floor: slot = region index * MarkersPerRegion + the floor's
+// place among the floors the area map lists for its region (mnu.bdat AA6D70CA's rows, the hidden
+// ones left out). A map id of 0 is an empty slot; kind 0 is a marker set at the cursor, 1 one
+// set on a map icon. The area map stores through main+0xADBD10 and clears a slot inline (its
+// hold-Y handler zeroes it between its own drawing calls). In the save, after the fog.
+// The game data block's 1-bit flags, 32-bit words. A location (map.bdat <region>_GMK_Location
+// row id, 1..3000) is discovered when flag LocationFlagBase + id is set: main+0x3036F4.
+inline constexpr std::uint64_t GameFlags1 = 0x1700;
+inline constexpr std::uint32_t LocationFlagBase = 0x4537;
+inline constexpr std::uint32_t LocationIdMax = 3000;
+// The other flag widths follow in one run: 65536 1-bit flags, 65536 2-bit (the quest flags are
+// their first ones), 8192 4-bit, 8192 8-bit, then 3072 16-bit ones. 16-bit flag ScenarioFlag is
+// the story's progress, the number fld.bdat's scenario conditions give ranges of.
+inline constexpr std::uint64_t GameFlags2 = 0x3700;
+inline constexpr std::uint64_t GameFlags16 = 0xA700;
+inline constexpr std::uint32_t Flags1Count = 65536, Flags2Count = 65536, Flags16Count = 3072;
+inline constexpr std::uint32_t ScenarioFlag = 1;
+
+inline constexpr std::uint64_t GameMarkers = 0x206000;
+inline constexpr std::uint32_t MarkerSize = 8;
+inline constexpr std::uint32_t MarkersPerRegion = 20;
+struct MarkerRegion {
+    const char* region;
+    std::uint8_t map_id; ///< the id main+0x6257C4 gives the region index, stored in the slot
+    std::uint8_t index;  ///< the region index (main+0x6256C4)
+    std::uint8_t floors; ///< how many floors the area map lists
+};
+inline constexpr MarkerRegion MarkerRegions[]{
+    {"ma01a", 18, 0, 3}, {"ma04a", 19, 1, 3}, {"ma07a", 20, 2, 3}, {"ma09a", 21, 3, 7},
+    {"ma11a", 22, 4, 2}, {"ma14a", 23, 5, 1}, {"ma15a", 24, 6, 1}, {"ma17a", 25, 7, 1},
+    {"ma21a", 28, 8, 1}, {"ma22a", 29, 6, 1},
+};
+
 // Quest menu state: one object, vtable main+0x1ACA548 (its owner, vtable main+0x1ACA520, points
 // to it at +0x48). The quest menu's activate routine (main+0x643C4C) keeps the active quest's id
 // by kind: +0x20 the story chapter (always set), +0x28 a hero quest, +0x2C a side quest; at most
@@ -116,9 +150,101 @@ struct ItemArray {
     std::uint64_t offset;
     std::uint32_t capacity, type;
 };
-inline constexpr ItemArray Cylinders{0xD4BF8, 316, 1};
+// The first array is the 16 cylinder slots; the 300 gem slots (one per gem crafted, type 2)
+// follow it.
+inline constexpr ItemArray Cylinders{0xD4BF8, 16, 1};
+inline constexpr ItemArray Gems{0xD4CF8, 300, 2};
 inline constexpr ItemArray Collectibles{0xD5FB8, 2300, 3};
 inline constexpr ItemArray Accessories{0xDEF78, 1500, 5};
 inline constexpr ItemArray KeyItems{0xE4D38, 296, 7};
+
+// Characters: 64 records in the game-data block (index = character id - 1). They hold what the
+// save's 0x115C-byte records (save offset 0xE3A0) hold, unpacked: a class record is 0xC0 bytes
+// here against 0x44 in the save, an art 4 bytes against 2, a skill 6 against 2.
+inline constexpr std::uint64_t GameCharacters = 0xF380;
+inline constexpr std::uint32_t CharacterStride = 0x3100;
+inline constexpr std::uint32_t CharacterCount = 64;
+/// u8 class id, 1 .. CharacterClassCount; the byte after it is the class to give back while
+/// the story has swapped the character's (0 otherwise).
+inline constexpr std::uint32_t CharacterSelected = 0x20;
+inline constexpr std::uint32_t CharacterClasses = 0x28;  ///< 64 class records
+inline constexpr std::uint32_t CharacterClassCount = 64;
+// The stats part after the class records: a vtable (main+CharacterStatsVtable), then u32 level,
+// u32 experience. The vtable tells a record of this layout from anything else.
+inline constexpr std::uint32_t CharacterStats = 0x3028;
+inline constexpr std::uint64_t CharacterStatsVtable = 0x1AAE098;
+inline constexpr std::uint32_t ClassRecordSize = 0xC0;
+inline constexpr std::uint32_t ClassCp = 0;    ///< u32
+inline constexpr std::uint32_t ClassLevel = 6; ///< u8 rank
+// u16: the class points the character still needs to unlock the class (rank 0), counted down
+// from btl.bdat's NeedTalentPoint<character>; it stays at the full number once unlocked.
+inline constexpr std::uint32_t ClassUnlockPoints = 4;
+// 7 x {u16 id, u8 level, u8}: the talent art, then the right-hand button group's three (the
+// menu's circles) and the left-hand group's three (its diamonds). The class's own arts are in
+// its nation's group -- the right for a Kevesi class, the left for an Agnian -- and the master
+// arts in the other. An id of 0 is an empty slot, 0xFFFF one not unlocked yet.
+inline constexpr std::uint32_t ClassArts = 0x18;
+// 8 x {u16 id, u16 level, u16}: the class's four, then three master skills (0xFFFF = locked).
+inline constexpr std::uint32_t ClassSkills = 0x34;
+inline constexpr std::uint32_t ClassSkillsOwn = 4;
+inline constexpr std::uint32_t ClassSkillsShown = 7;
+// 3 x {u16 id, u16 inventory index, u16 type}: the first six bytes of the accessory's inventory
+// slot, as the game's equip routine (main+0x58689C) copies them.
+inline constexpr std::uint32_t ClassAccessories = 0x6A;
+// The class record's gem list, an object of its own at +0x98: a vtable (main+GemListVtable),
+// +8 the character id, +0x10 a pointer to GameGemLevels, +0x18 one byte per slot -- the gem's
+// kind (ITM_Gem's Category - 1, the index into GameGemLevels) or 0xFF when empty -- and at +0x20
+// two bytes whose sum is how many slots the character's level has unlocked (the list's own
+// count method, vtable +0x48). The gem menu stores through the list's setter (vtable +0x50,
+// main+0x2D5740), which refuses a slot past that count.
+inline constexpr std::uint32_t ClassGems = 0xB0;
+inline constexpr std::uint32_t ClassGemSlots = 0xB8;
+inline constexpr std::uint32_t GemCount = 3;
+inline constexpr std::uint32_t GemKinds = 20;
+inline constexpr std::uint32_t GemEmpty = 0xFF;
+// The final numbers the Characters screen lists, in the stats part: u32 HP, f32, then u16
+// attack, healing power, dexterity, agility, physical and ether defence %, critical and block
+// rate %.
+inline constexpr std::uint32_t StatsExperience = 0xC; ///< u32, the total
+inline constexpr std::uint32_t StatsHp = 0x98;
+inline constexpr std::uint32_t StatsList = 0xA0;
+inline constexpr std::uint32_t StatsListCount = 8;
+inline constexpr std::uint32_t ArtCount = 7;
+inline constexpr std::uint32_t ArtSize = 4;
+inline constexpr std::uint32_t SkillCount = 8;
+inline constexpr std::uint32_t SkillSize = 6;
+inline constexpr std::uint32_t AccessoryCount = 3;
+inline constexpr std::uint32_t AccessorySize = 6;
+
+
+// Gems: one u16 per kind, the item id of the level crafted (ITM_Gem: 12001 + kind * 10 +
+// level - 1) or 0 while that kind has none.
+inline constexpr std::uint64_t GameGemLevels = 0xD4B48;
+inline constexpr std::uint32_t GemItemBase = 12001;
+inline constexpr std::uint32_t GemLevels = 10;
+
+// Ouroboros forms: 0x1B0-byte records, index = form id - 1 (the first six are the party's, in
+// character order). +0 u16 id; +2 five arts {u16 id, u16 level}, the first and the last its
+// talent arts; +0x16 skills {u16 id, u16 level, u16}, 0xFFFF past the last; +0x19C u32 the SP
+// left to spend; +0x1A4 u64 the Soul Tree's acquired nodes, bit = the tree table's row - 1.
+inline constexpr std::uint64_t GameOuroboros = 0xD3398;
+inline constexpr std::uint32_t OuroborosStride = 0x1B0;
+inline constexpr std::uint32_t OuroborosCount = 6;
+inline constexpr std::uint32_t OuroborosArts = 2;
+inline constexpr std::uint32_t OuroborosArtCount = 5;
+inline constexpr std::uint32_t OuroborosSkills = 0x16;
+inline constexpr std::uint32_t OuroborosSkillCount = 24;
+inline constexpr std::uint32_t OuroborosSp = 0x19C;
+inline constexpr std::uint32_t OuroborosTree = 0x1A4;
+// The 1-bit game flag that a form is in use (the Interlink menu lists it): Noah's, then the
+// other five in form order.
+inline constexpr std::uint32_t OuroborosFlagFirst = 21557, OuroborosFlagRest = 21574;
+
+// The meal in effect: u16 kind (1 one Manana cooked, 2 a canteen's), u16 the recipe's row,
+// then f32 seconds left and f32 seconds it lasts. A kind of 0 or no time left: none.
+inline constexpr std::uint64_t GameMeal = 0x16C6;
+inline constexpr std::uint64_t GameMealTime = 0x16CC;
+// Key items the main menu counts in its top bar.
+inline constexpr std::uint16_t SilverCoinItem = 16090, GoldCoinItem = 16091, EtherCylinderItem = 6001;
 
 } // namespace xc3::layout

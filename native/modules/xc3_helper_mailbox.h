@@ -41,7 +41,74 @@ enum class Op : std::uint32_t {
     Save = 2, ///< the game's autosave request (slot 0), see xc3_layout.h AutosaveVtable
     /// args[0] a quest id, args[1] 1 to activate it or 0 to deactivate it (the quest menu's Y)
     SetTracked = 3,
+    /// args[0] a character id, args[1] the accessory slot (0..2), args[2] the accessory's index
+    /// in the accessory inventory or NoAccessory to take the slot's off. Runs the accessory
+    /// menu's own equip routine; GameRefused carries an EquipRefusal in the result value.
+    EquipAccessory = 4,
+    /// args[0] the region index, args[1] the floor's place in its region's list (xc3_layout.h
+    /// MarkerRegions), args[2] / args[3] the world x / z as whole numbers (two's complement).
+    /// Runs the area map's own marker store: the floor's one marker moves there.
+    PlaceMarker = 5,
+    /// args[0] the region index, args[1] the floor's place in its region's list. Runs the area
+    /// map's own marker remove: the floor's marker goes.
+    RemoveMarker = 6,
+    /// args[0] the location's row id, args[1] its map point's map id, args[2] that point's
+    /// gimmick id, args[3] the location's condition id or 0. Asks the game whether the location
+    /// is discovered and its condition holds, then runs the routine behind the area map's
+    /// "travel here?" Yes.
+    SkipTravel = 7,
+    /// args[0] a character id (1..6), args[1] the gem slot (0..2), args[2] the gem's kind
+    /// (0..19) or NoGem to take the slot's gem out. Stores through the gem list's own setter,
+    /// as the gem menu's confirm does; a locked slot answers GameRefused with SlotLocked.
+    EquipGem = 8,
+    /// args[0] a character id (1..6), args[1] the class id. Runs the steps of the class menu's
+    /// confirm: the class, the stats, the accessories the class remembers through the equip
+    /// routine, and the game's Auto-Build for a class used for the first time. GameRefused
+    /// carries ClassLocked or ClassHeld.
+    ChangeClass = 9,
+    /// args[0] a character id (1..6), args[1] the art slot of the current class (1..6),
+    /// args[2] the art id or 0 to empty the slot, args[3] the art's level. Stores what the arts
+    /// menu's confirm stores, then asks the game's own counts of the limited kinds of art;
+    /// GameRefused carries SlotLocked or ArtLimit.
+    SetArt = 10,
+    /// args[0] a character id (1..6), args[1] the master skill slot (4..6), args[2] the skill
+    /// id or 0 to empty the slot, args[3] its level. Stores what the skills menu stores, then
+    /// runs the kit check that menu runs after a change.
+    SetSkill = 11,
+    /// args[0] the Ouroboros form (1..6), args[1] the Soul Tree node, args[2] its cost in SP.
+    /// Runs the data half of the Soul Tree menu's acquire; GameRefused carries NotEnoughSp.
+    TreeAcquire = 12,
 };
+
+inline constexpr std::uint64_t NoAccessory = ~std::uint64_t(0);
+inline constexpr std::uint64_t NoGem = ~std::uint64_t(0);
+
+/// Why a change was refused: the game's equip routine's reason word (2 .. 7), or one of the
+/// helper's own for the checks it makes as the menus do (8 and up).
+enum class EquipRefusal : std::uint32_t {
+    SameKindWorn = 2, ///< another slot holds an accessory of the same kind
+    NoneFree = 3,     ///< every copy is on someone
+    SlotLocked = 4,
+    OnlyOne = 7,      ///< a second one-per-character accessory
+    ArtLimit = 8,     ///< the kit would hold more arts of a limited kind than the class may
+    NotEnoughSp = 9,
+    ClassLocked = 10, ///< the character has not unlocked the class
+    ClassHeld = 11,   ///< the story has swapped the character's class for now
+};
+
+constexpr const char* EquipRefusalText(std::uint64_t reason) {
+    switch (EquipRefusal(reason)) {
+    case EquipRefusal::SameKindWorn: return "Already wearing one of that kind";
+    case EquipRefusal::NoneFree: return "Every copy is in use";
+    case EquipRefusal::SlotLocked: return "That slot is still locked";
+    case EquipRefusal::OnlyOne: return "Only one of those can be worn";
+    case EquipRefusal::ArtLimit: return "The class can't carry another art of that kind";
+    case EquipRefusal::NotEnoughSp: return "Not enough SP";
+    case EquipRefusal::ClassLocked: return "That class isn't unlocked yet";
+    case EquipRefusal::ClassHeld: return "The class can't be changed right now";
+    }
+    return "The game didn't accept that";
+}
 
 /// Context slots, refreshed by the module every sample (0 = not found).
 inline constexpr std::uint32_t ContextAutosave = 0;

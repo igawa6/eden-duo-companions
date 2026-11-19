@@ -8,11 +8,16 @@
 //   menu/image/<floor>[_s2|_s3]_map_<XX><ZZ>.wilay
 //                                   LAHD with one Mibl (Tegra block-linear BC7) 256x256 tile, XX the
 //                                   column (+x), ZZ the row (+z); _s2 / _s3 halve the scale again
+//   menu/image/<floor>_ex[NN][_s2|_s3]_map_<XX><ZZ>.wilay
+//                                   a variant of the floor: the tiles the story changes (a colony's
+//                                   layout once it is there), drawn in place of the floor's own.
+//                                   A tile two variants both change is <floor>_exNN_exMM...
 // The base level is 2 map px per world unit; the tile grid starts at the world box minimum.
 // A .mi entry named <floor>_coliNN is an extra box that also belongs to <floor>.
 //   bdat/mnu.bdat, bdat/gb/game/menu.bdat
 //                                   BDAT v4 tables with murmur-hashed names: the map menu's floor
-//                                   list (floor id, title message id) and its English titles
+//                                   list (floor id, title message id, up to four variants each
+//                                   with the condition it shows under) and its English titles
 //   menu/font/ascii.wifnt           LAFT: +0x0C glyph table, +0x14 glyph count, +0x24 texture
 //                                   offset, +0x28 texture size; glyph = u16 codepoint, u8 left,
 //                                   u8 advance (cell px). Texture: R8, 512 px wide, block-linear,
@@ -76,6 +81,13 @@ std::optional<FontMetrics> ParseFont(const std::uint8_t* bytes, std::size_t size
 /// A LAFT font's glyph atlas: white, alpha = the glyph body without its glow.
 std::optional<Image> FontAtlas(const std::vector<std::uint8_t>& wifnt);
 
+/// A floor's map as the story changes it: its tile set and the row id (a hash) of the
+/// fld.bdat condition list entry the game shows it under.
+struct FloorVariant {
+    std::string name; ///< "ma04a_01_ex"
+    std::uint32_t condition = 0;
+};
+
 struct Floor {
     std::string name;   ///< "ma01a_01"
     std::string region; ///< "ma01a"
@@ -84,6 +96,7 @@ struct Floor {
     std::uint32_t level = 0;                ///< the tile level FloorImage uses (Levels index)
     std::uint32_t base_cols = 0, base_rows = 0; ///< the base level's tile grid
     float box_max_x = 0, box_max_z = 0; ///< the .mi box's maximum (its minimum is min_x / min_z)
+    std::vector<FloorVariant> variants; ///< in the game's order; a later one is drawn over an earlier
 };
 
 /// Base tiles per side of a floor's detail chunk: one chunk spans one FloorImage tile.
@@ -118,6 +131,13 @@ private:
 std::uint32_t WilayTextureCount(const std::vector<std::uint8_t>& wilay);
 /// Decodes one texture of a LAHD / LAGP (.wilay) to RGBA8: BC1-BC4, BC7 and RGBA8 surfaces.
 std::optional<Image> DecodeWilay(const std::vector<std::uint8_t>& wilay, std::uint32_t index = 0);
+/// Decodes the picture of a streamed LAHD (strm_*.wilay: a JPEG) to RGBA8.
+std::optional<Image> DecodeWilayPicture(const std::vector<std::uint8_t>& wilay);
+/// One picture from a menu element's textures (empty = undecodable). The game stores a
+/// stretchable element in pieces: nine (top, bottom, left, right, centre, then the corners top
+/// left, bottom left, top right, bottom right) are put together as the whole frame, three of one
+/// height (left cap, right cap, middle) as the whole bar. Anything else gives its largest texture.
+std::optional<Image> AssembleSet(const std::vector<Image>& parts);
 
 class Assets {
 public:
@@ -128,12 +148,14 @@ public:
     std::string AreasJson(const EdenDsmodHostApi& host,
                           const std::function<std::string(const Floor&)>& image,
                           const std::function<std::string(const Floor&)>& extra);
-    /// A floor's whole map, scaled to fit the host's image limits.
-    std::optional<Image> FloorImage(const EdenDsmodHostApi& host, std::string_view floor);
+    /// A floor's whole map, scaled to fit the host's image limits. Bit i of `variants` draws
+    /// the floor's variant i.
+    std::optional<Image> FloorImage(const EdenDsmodHostApi& host, std::string_view floor,
+                                    std::uint32_t variants = 0);
     /// The detail chunk (cx, cz) of a floor: its DetailTiles() x DetailTiles() base tiles at full
     /// resolution, transparent where a tile is missing.
     std::optional<Image> DetailImage(const EdenDsmodHostApi& host, std::string_view floor,
-                                     std::uint32_t cx, std::uint32_t cz);
+                                     std::uint32_t cx, std::uint32_t cz, std::uint32_t variants = 0);
     /// A floor by name; null before Floors() has finished. Never blocks.
     const Floor* FindFloor(std::string_view floor) const;
     /// The floor of `region` whose smallest .mi box holds the point, else the region's first
@@ -144,8 +166,10 @@ public:
     /// Any archive file, e.g. FontPath.
     std::optional<std::vector<std::uint8_t>> ReadFile(const EdenDsmodHostApi& host,
                                                       std::string_view path);
-    /// The first texture of /menu/image/<name>.wilay.
+    /// The first texture of /menu/image/<name>.wilay, or its streamed picture.
     std::optional<Image> UiImage(const EdenDsmodHostApi& host, std::string_view name);
+    /// /menu/image/<name>.wilay as one picture (AssembleSet), or its streamed picture.
+    std::optional<Image> UiSet(const EdenDsmodHostApi& host, std::string_view name);
 
 private:
     struct Zone {

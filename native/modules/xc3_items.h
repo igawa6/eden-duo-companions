@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Eden DSMod fork
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// The items page's rows: sort orders and the rarity colour of a name.
+// The items page's rows and their sort orders.
 #pragma once
 
 #include <algorithm>
@@ -42,19 +42,6 @@ inline void SortItems(std::vector<ItemRow>& rows, ItemSort sort) {
         }
         return a.id < b.id;
     });
-}
-
-/// The name in its rarity's colour as `color_markup` text: the game's rarity diamonds are grey,
-/// gold and purple. Common names keep the label's own colour.
-inline std::string RarityLabel(const std::string& name, std::uint8_t rarity) {
-    switch (rarity) {
-    case 1:
-        return "{c:#FFEBC94A}" + name + "{/c}";
-    case 2:
-        return "{c:#FFC88CF5}" + name + "{/c}";
-    default:
-        return name;
-    }
 }
 
 } // namespace xc3

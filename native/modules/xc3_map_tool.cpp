@@ -3,10 +3,16 @@
 
 // Desktop check of the XC3 map assets against an extracted romfs:
 //   xc3-map-tool <romfs dir>                       prints the map.areas JSON
-//   xc3-map-tool <romfs dir> <floor> <out.rgba>    writes the floor picture (raw RGBA8) and its size
+//   xc3-map-tool <romfs dir> <floor> <out.rgba> [variants]
+//                                                  writes the floor picture (raw RGBA8) and its
+//                                                  size; variants = the bit set of the floor's
+//                                                  map variants to draw
+//   xc3-map-tool <romfs dir> variants x            prints every floor's map variants and the
+//                                                  flag tests each one shows under
 //   xc3-map-tool <romfs dir> floor <region> x y z  prints the floor holding that world point
 //   xc3-map-tool <romfs dir> tex <path> <prefix>   writes every texture of a .wilay as
 //                                                  <prefix>_<i>.rgba and prints "i w h"
+//   xc3-map-tool <romfs dir> raw <path> <out>      writes an archive file as it is
 //   xc3-map-tool <romfs dir> text <quest id>...    prints quest and item names, and the quests'
 //                                                  steps (state flag, objective)
 #include <cstdio>
@@ -56,8 +62,8 @@ int main(int argc, char** argv) {
         const auto none = [](const xc3::Floor&) { return std::string(); };
         std::printf("%s\n", assets.AreasJson(host, image, none).c_str());
         for (const xc3::Floor& f : assets.Floors(host))
-            std::printf("%s min %g %g level %u base %u x %u\n", f.name.c_str(), f.min_x, f.min_z,
-                        f.level, f.base_cols, f.base_rows);
+            std::printf("%s min %g %g level %u base %u x %u \"%s\"\n", f.name.c_str(), f.min_x,
+                        f.min_z, f.level, f.base_cols, f.base_rows, f.title.c_str());
         return 0;
     }
     if (std::strcmp(argv[2], "font") == 0) {
@@ -82,6 +88,32 @@ int main(int argc, char** argv) {
             }
         return 0;
     }
+    if (std::strcmp(argv[2], "raw") == 0 && argc >= 5) {
+        xc3::Archive archive;
+        const auto w = archive.Open(host) ? archive.Read(host, argv[3]) : std::nullopt;
+        std::FILE* o = w ? std::fopen(argv[4], "wb") : nullptr;
+        if (!o) {
+            std::fprintf(stderr, "no file %s\n", argv[3]);
+            return 1;
+        }
+        std::fwrite(w->data(), 1, w->size(), o);
+        std::fclose(o);
+        std::printf("%zu\n", w->size());
+        return 0;
+    }
+    if (std::strcmp(argv[2], "set") == 0 && argc >= 5) {
+        // A menu element as the companion draws it: its pieces put together.
+        const auto img = assets.UiSet(host, argv[3]);
+        std::FILE* o = img ? std::fopen(argv[4], "wb") : nullptr;
+        if (!o) {
+            std::fprintf(stderr, "no picture %s\n", argv[3]);
+            return 1;
+        }
+        std::fwrite(img->rgba.data(), 1, img->rgba.size(), o);
+        std::fclose(o);
+        std::printf("%u %u\n", img->w, img->h);
+        return 0;
+    }
     if (std::strcmp(argv[2], "tex") == 0 && argc >= 5) {
         xc3::Archive archive;
         const auto w = archive.Open(host) ? archive.Read(host, argv[3]) : std::nullopt;
@@ -90,8 +122,8 @@ int main(int argc, char** argv) {
             return 1;
         }
         const uint32_t count = xc3::WilayTextureCount(*w);
-        for (uint32_t i = 0; i < count; ++i) {
-            const auto img = xc3::DecodeWilay(*w, i);
+        for (uint32_t i = 0; i < (count ? count : 1); ++i) {
+            const auto img = count ? xc3::DecodeWilay(*w, i) : xc3::DecodeWilayPicture(*w);
             if (!img) {
                 std::printf("%u undecodable\n", i);
                 continue;
@@ -170,6 +202,53 @@ int main(int argc, char** argv) {
                         marks[l].z);
         return 0;
     }
+    if (std::strcmp(argv[2], "kit") == 0 && argc >= 4) {
+        // kit <character>: every class's growth for the character, and the form's Soul Tree.
+        xc3::GameText text;
+        text.Load(assets, host);
+        const uint32_t who = uint32_t(std::strtoul(argv[3], nullptr, 10));
+        for (uint32_t k = 1; k <= 64; ++k) {
+            const xc3::ClassGrowth* g = text.Growth(k, who);
+            if (!g)
+                continue;
+            std::printf("class %u \"%s\" nation %u\n", k, std::string(text.ClassName(k)).c_str(),
+                        g->nation);
+            for (const xc3::GrowthStep& s : g->steps) {
+                const bool art = s.kind == xc3::Grow::Art || s.kind == xc3::Grow::MasterArt;
+                std::printf("  rank %u kind %u id %u \"%s\"\n", s.rank, unsigned(s.kind), s.id,
+                            std::string(art ? text.ArtName(s.id) : text.SkillName(s.id)).c_str());
+            }
+        }
+        const auto tree = text.Tree(who);
+        for (size_t n = 0; n < tree.size(); ++n)
+            std::printf("node %zu kind %u id %u \"%s\" cost %u links %u %u %u %u %u\n", n + 1,
+                        tree[n].kind, tree[n].id,
+                        std::string(tree[n].kind % 2 ? text.ArtName(tree[n].id)
+                                                     : text.SkillName(tree[n].id)).c_str(),
+                        tree[n].cost, tree[n].links[0], tree[n].links[1], tree[n].links[2],
+                        tree[n].links[3], tree[n].links[4]);
+        return 0;
+    }
+    if (std::strcmp(argv[2], "variants") == 0) {
+        xc3::GameText text;
+        text.Load(assets, host);
+        for (const xc3::Floor& f : assets.Floors(host))
+            for (size_t i = 0; i < f.variants.size(); ++i) {
+                const xc3::Condition* c = text.MapCondition(f.variants[i].condition);
+                std::printf("%s bit %zu %s:", f.name.c_str(), i, f.variants[i].name.c_str());
+                if (!c || c->empty())
+                    std::printf(" (not judged)");
+                else
+                    for (const xc3::ConditionRow& row : *c) {
+                        for (const xc3::FlagTerm& t : row.terms)
+                            std::printf(" %s%u-bit flag %u in %u..%u", t.negate ? "not " : "",
+                                        t.bits, t.index, t.min, t.max);
+                        std::printf("%s", row.next == 1 ? " AND" : row.next == 2 ? " OR" : "");
+                    }
+                std::printf("\n");
+            }
+        return 0;
+    }
     if (std::strcmp(argv[2], "floor") == 0 && argc >= 7) {
         assets.Floors(host);
         const std::string floor(assets.FloorAt(argv[3], std::strtof(argv[4], nullptr),
@@ -179,7 +258,9 @@ int main(int argc, char** argv) {
                     std::string(assets.FloorTitle(floor)).c_str());
         return 0;
     }
-    const auto img = assets.FloorImage(host, argv[2]);
+    assets.Floors(host);
+    const auto img = assets.FloorImage(host, argv[2],
+                                       argc >= 5 ? std::uint32_t(std::strtoul(argv[4], nullptr, 0)) : 0);
     if (!img) {
         std::fprintf(stderr, "no picture for %s\n", argv[2]);
         return 1;

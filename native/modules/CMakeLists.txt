@@ -1980,15 +1980,15 @@ if(BUILD_TESTING AND NOT ANDROID)
 option(EDEN_XC3_BUILD_PROBE "Include the XC3 development memory probe" OFF)
 set(XC3_ASSET_SOURCES xc3_assets.cpp xc3_assets.h
     "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp" ${WONDER_ZSTD_SOURCES})
-set(XC3_INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder" "${WONDER_ZSTD_LIB}"
-    "${EDEN_FMT_INCLUDE_DIR}")
+set(XC3_INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder"
+    "${EDEN_SOURCE_ROOT}/externals/stb" "${WONDER_ZSTD_LIB}" "${EDEN_FMT_INCLUDE_DIR}")
 set(XC3_PROBE_SOURCES)
 if (EDEN_XC3_BUILD_PROBE)
     set(XC3_PROBE_SOURCES xc3_probe.cpp xc3_probe.h)
 endif()
 dsmod_add_module(dsmod-xc3 EXCLUDE_FROM_ALL
     TITLE 010074F013262000
-    SOURCES 010074F013262000.cpp xc3_fog.cpp xc3_fog.h xc3_items.h xc3_layout.h xc3_locate.cpp
+    SOURCES 010074F013262000.cpp xc3_chars.cpp xc3_chars.h xc3_fog.cpp xc3_fog.h xc3_items.h xc3_layout.h xc3_locate.cpp
             xc3_locate.h xc3_progress.cpp xc3_progress.h ${XC3_PROBE_SOURCES}
             ${XC3_ASSET_SOURCES}
     EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_data_extensions
@@ -2007,4 +2007,5 @@ if(BUILD_TESTING AND NOT ANDROID)
     dsmod_add_test(dsmod-xc3-items KEEP_ASSERTS SOURCES xc3_items_test.cpp)
     dsmod_add_test(dsmod-xc3-helper-mailbox KEEP_ASSERTS SOURCES xc3_helper_mailbox_test.cpp)
     dsmod_add_test(dsmod-xc3-fog KEEP_ASSERTS SOURCES xc3_fog_test.cpp xc3_fog.cpp)
+    dsmod_add_test(dsmod-xc3-chars KEEP_ASSERTS SOURCES xc3_chars_test.cpp xc3_chars.cpp)
 endif()

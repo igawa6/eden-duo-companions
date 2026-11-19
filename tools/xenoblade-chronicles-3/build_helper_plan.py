@@ -53,12 +53,125 @@ SYMBOLS: dict[str, tuple[str, int]] = {
     # deactivate routine (entry, on).
     "xc3_game_root": ("main", 0x1B4B820),
     "xc3_quest_set_active": ("main", 0x643C4C),
+    # The autosave manager's can-save rule (manager, request), the game data block getter
+    # (pointer to the context), the accessory menu's equip routine and the stats routine it
+    # runs on closing.
+    "xc3_autosave_can_save": ("main", 0xD3E8CC),
+    "xc3_game_block": ("main", 0xE895DC),
+    # The field clock getter (pointer to the context): +0x1B4 holds the reasons the field is
+    # paused (bit 0 the main menu), +0x1B0 its speed.
+    "xc3_field_clock": ("main", 0xE898D0),
+    # The area map's marker store (menu, float x / z pair, kind).
+    "xc3_marker_store": ("main", 0xADBD10),
+    # The area map's marker remove (menu).
+    "xc3_marker_clear": ("main", 0xADBC30),
+    # Skip travel: the map jump request (context, request), the notice the area map sends the
+    # field after it (context), and what the map asks first: is the location discovered
+    # (context, row id), does its condition hold (context, id*), is the story past the point
+    # where map 0x18 gives way to 0x1C (context).
+    "xc3_map_jump": ("main", 0xD65F00),
+    "xc3_travel_started": ("main", 0x54FCC8),
+    "xc3_location_discovered": ("main", 0x3036F4),
+    "xc3_condition": ("main", 0x3029C8),
+    "xc3_late_story": ("main", 0x59CC04),
+    "xc3_equip_accessory": ("main", 0x58689C),
+    "xc3_character_refresh": ("main", 0x310ADC),
+    # A character's classes (context, character id): the current class and the class records,
+    # each with its gem list, whose own methods the gem op calls.
+    "xc3_character_classes": ("main", 0x2FA414),
+    # Class change, as the class menu's confirm and its caller run it: the kit-changing notice,
+    # the class-changed notices (context, flag) and (context), the accessory inventory and its
+    # entry for a remembered accessory (inventory, handle), whether a class has had its first
+    # kit (context, character, class), the game's Auto-Build (context, character id*), its
+    # notice, and the mark that the class has its kit (context, character, class, on).
+    "xc3_kit_changing": ("main", 0x54FB6C),
+    "xc3_class_changed": ("main", 0x55F47C),
+    "xc3_party_changed": ("main", 0x546F50),
+    "xc3_accessory_inventory": ("main", 0x2FB78C),
+    "xc3_accessory_by_handle": ("main", 0x2EAB64),
+    "xc3_class_built": ("main", 0x2DB7B0),
+    "xc3_auto_build": ("main", 0x58B6F4),
+    "xc3_auto_built": ("main", 0x54A7A0),
+    "xc3_class_set_built": ("main", 0x2DB738),
+    # The party's field models after a class change: the field's state (pointer to the
+    # context; +0xE8 its state word), the party-models manager (pointer to the context; +0x60
+    # its step runner), the game's allocator (kind) and allocation (size, allocator, align,
+    # name, 0), the empty name the game passes, the "load the party's models again" step's
+    # constructor (step), the runner's attach (runner, step) and the list insert (node, list).
+    "xc3_field_state": ("main", 0xE89538),
+    "xc3_party_models": ("main", 0xE89624),
+    "xc3_allocator": ("main", 0x3D1AC),
+    "xc3_allocate": ("main", 0x3D250),
+    "xc3_empty_name": ("main", 0x14C6AD6),
+    "xc3_models_reload_new": ("main", 0xD2B250),
+    "xc3_step_attach": ("main", 0xD31EC0),
+    "xc3_list_add": ("main", 0xE93638),
+    # Arts and skills: the menus' kit object (object, context, character id) and its end, the
+    # limit (object, class id*) and count (object) of each limited kind of art, and the kit
+    # check the skills menu runs after a change (object, two answer bytes).
+    "xc3_kit_object": ("main", 0x63571C),
+    "xc3_kit_object_done": ("main", 0x6379E4),
+    "xc3_dir_arts_limit": ("main", 0x635F4C),
+    "xc3_dir_arts_count": ("main", 0x636254),
+    "xc3_set_arts_limit": ("main", 0x6360D0),
+    "xc3_set_arts_count": ("main", 0x63656C),
+    "xc3_kit_check": ("main", 0x636F7C),
+    # Soul Tree: an Ouroboros form's record (context, form), a node's bit (tree, node) and its
+    # setter (tree, node, on), the SP change (tree, amount) and the form's rebuild from its
+    # tree (context, form).
+    "xc3_ouroboros": ("main", 0x2FA44C),
+    "xc3_tree_has": ("main", 0x2E4964),
+    "xc3_tree_set": ("main", 0x2E492C),
+    "xc3_sp_add": ("main", 0x2E490C),
+    "xc3_form_rebuild": ("main", 0x3136D8),
 }
 
 # Entry bytes of every main function the helper calls, so a different build fails loudly.
 CALLEE_ENTRIES = {
     0xD3E3B0: "ffc300d1",  # sub sp, sp, #0x30 (autosave manager event handler)
     0x643C4C: "ff8301d1",  # sub sp, sp, #0x60 (quest activate / deactivate)
+    0xD3E8CC: "ffc300d1",  # sub sp, sp, #0x30 (autosave can-save rule)
+    0xE895DC: "080040f9",  # ldr x8, [x0] (game data block getter)
+    0xE898D0: "080040f9",  # ldr x8, [x0] (field clock getter)
+    0xADBD10: "ff0302d1",  # sub sp, sp, #0x80 (area map marker store)
+    0xADBC30: "e923bc6d",  # stp d9, d8, [sp, #-0x40]! (area map marker remove)
+    0xD65F00: "fd7bbda9",  # stp x29, x30, [sp, #-0x30]! (map jump request)
+    0x54FCC8: "ffc300d1",  # sub sp, sp, #0x30 (skip travel notice)
+    0x3036F4: "e80300aa",  # mov x8, x0 (location discovered)
+    0x3029C8: "48c200f0",  # adrp x8, ... (condition check, a jump through the game's table)
+    0x59CC04: "fd7bbfa9",  # stp x29, x30, [sp, #-0x10]! (story point test)
+    0x58689C: "ff8302d1",  # sub sp, sp, #0xa0 (equip accessory)
+    0x310ADC: "fd7bbda9",  # stp x29, x30, [sp, #-0x30]! (character stats)
+    0x2FA414: "fd7bbea9",  # stp x29, x30, [sp, #-0x20]! (a character's classes)
+    0x2D5740: "fd7bbda9",  # stp x29, x30, [sp, #-0x30]! (gem list setter, reached by its vtable)
+    0x54FB6C: "ff8300d1",  # sub sp, sp, #0x20 (kit-changing notice)
+    0x55F47C: "ffc300d1",  # sub sp, sp, #0x30 (class-changed notice)
+    0x546F50: "ff8300d1",  # sub sp, sp, #0x20 (party-changed notice)
+    0x2FB78C: "ff8300d1",  # sub sp, sp, #0x20 (accessory inventory)
+    0x2EAB64: "e80300aa",  # mov x8, x0 (inventory entry by handle)
+    0x2DB7B0: "a1020034",  # cbz w1, ... (class has its first kit)
+    0x58B6F4: "fd7bbea9",  # stp x29, x30, [sp, #-0x20]! (Auto-Build)
+    0x54A7A0: "ff8300d1",  # sub sp, sp, #0x20 (Auto-Build notice)
+    0x2DB738: "ffc300d1",  # sub sp, sp, #0x30 (mark a class's first kit)
+    0xE89538: "080040f9",  # ldr x8, [x0] (field state getter)
+    0xE89624: "080040f9",  # ldr x8, [x0] (party-models manager getter)
+    0x3D1AC: "fd7bbea9",  # stp x29, x30, [sp, #-0x20]! (allocator by kind)
+    0x3D250: "290040f9",  # ldr x9, [x1] (allocate)
+    0xD2B250: "ffc300d1",  # sub sp, sp, #0x30 (models-reload step constructor)
+    0xD31EC0: "fd7bbea9",  # stp x29, x30, [sp, #-0x20]! (step runner attach)
+    0xE93638: "280440f9",  # ldr x8, [x1, #8] (list insert)
+    0x63571C: "fd7bbda9",  # stp x29, x30, [sp, #-0x30]! (kit object)
+    0x6379E4: "e8a800d0",  # adrp x8, ... (kit object's end)
+    0x635F4C: "fd7bbba9",  # stp x29, x30, [sp, #-0x50]! (limit of the first limited kind)
+    0x636254: "ff0302d1",  # sub sp, sp, #0x80 (count of the first limited kind)
+    0x6360D0: "fd7bbba9",  # stp x29, x30, [sp, #-0x50]! (limit of the second limited kind)
+    0x63656C: "ff0302d1",  # sub sp, sp, #0x80 (count of the second limited kind)
+    0x636F7C: "ff0301d1",  # sub sp, sp, #0x40 (kit check)
+    0x2FA44C: "fd7bbea9",  # stp x29, x30, [sp, #-0x20]! (Ouroboros form record)
+    0x2E4964: "28040051",  # sub w8, w1, #1 (Soul Tree node test)
+    0x2E492C: "28040051",  # sub w8, w1, #1 (Soul Tree node set)
+    0x2E490C: "080040b9",  # ldr w8, [x0] (SP change)
+    0x3136D8: "213c0012",  # and w1, w1, #0xffff (form rebuild)
 }
 
 RELOC_KIND_MAP = {

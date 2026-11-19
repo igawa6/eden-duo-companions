@@ -42,19 +42,12 @@ void TestDefault() {
     xc3::SortItems(rows, ItemSort::Default);
     assert((Ids(rows) == std::vector<std::uint16_t>{2015, 2018, 2389, 2390}));
 }
-
-void TestRarityLabel() {
-    assert(xc3::RarityLabel("Wiltflower", 0) == "Wiltflower");
-    assert(xc3::RarityLabel("Wiltflower", 1) == "{c:#FFEBC94A}Wiltflower{/c}");
-    assert(xc3::RarityLabel("Wiltflower", 2) == "{c:#FFC88CF5}Wiltflower{/c}");
-}
 } // namespace
 
 int main() {
     TestRecent();
     TestName();
     TestDefault();
-    TestRarityLabel();
     std::puts("xc3 items: ok");
     return 0;
 }

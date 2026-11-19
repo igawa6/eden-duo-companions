@@ -15,6 +15,32 @@
 
 #include "core/mods/modules/dsmod_module_sdk.h"
 
+// stb_image for the streamed pictures (strm_*.wilay hold a JPEG).
+#if defined(__GNUC__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-function"
+#pragma GCC diagnostic ignored "-Wsign-compare"
+#pragma GCC diagnostic ignored "-Wcast-qual"
+#pragma GCC diagnostic ignored "-Wconversion"
+#pragma GCC diagnostic ignored "-Wold-style-cast"
+#pragma GCC diagnostic ignored "-Wshadow"
+#pragma GCC diagnostic ignored "-Wimplicit-fallthrough"
+#pragma GCC diagnostic ignored "-Wmissing-field-initializers"
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+#pragma GCC diagnostic ignored "-Wunused-but-set-variable"
+#endif
+#define STB_IMAGE_IMPLEMENTATION
+#define STB_IMAGE_STATIC
+#define STBI_ONLY_JPEG
+#define STBI_NO_STDIO
+#define STBI_NO_HDR
+#define STBI_NO_LINEAR
+#define STBI_MAX_DIMENSIONS 4096
+#include "stb_image.h"
+#if defined(__GNUC__)
+#pragma GCC diagnostic pop
+#endif
+
 namespace xc3 {
 namespace {
 using namespace dsmod_sdk::int_types;
@@ -48,11 +74,11 @@ size_t GobOffset(u32 x, u32 y, u32 block_h, u32 wgobs) {
            ((x % 32) / 16) * 32 + (y % 2) * 16 + (x % 16);
 }
 
+/// The block height (in GOBs) the Tegra X1 picks for a surface `rows` rows tall: the largest
+/// power of two whose GOB rows do not exceed one and a half times the surface.
 u32 BlockHeightMip0(u32 rows) {
-    u32 gobs = (rows + 7) / 8, bh = 1;
-    while (bh < 16 && bh < gobs)
-        bh <<= 1;
-    return bh;
+    const u32 tall = rows + rows / 2;
+    return tall >= 128 ? 16 : tall >= 64 ? 8 : tall >= 32 ? 4 : tall >= 16 ? 2 : 1;
 }
 
 /// Area-weighted downscale of `src` into `dw` x `dh`.
@@ -132,6 +158,64 @@ std::vector<std::pair<std::string, std::string>> ReadFloorTitles(const Archive& 
         out.emplace_back(std::string(floors->String(Le32(row + *id))), std::move(s));
     }
     return out;
+}
+
+// The floor list's variants: tile set name (string) and its condition (a row id hash).
+constexpr u32 FloorListVariant[]{0x7AFAE3E0, 0x1F4510F2, 0xF5261447, 0x411AE120};
+constexpr u32 FloorListVariantCondition[]{0x978FD389, 0xF34ECD53, 0x6EE6BBBF, 0xF363CBB5};
+
+/// Floor id -> its variants, for the floors that have any.
+std::vector<std::pair<std::string, std::vector<FloorVariant>>> ReadFloorVariants(
+    const Archive& ar, const EdenDsmodHostApi& host) {
+    std::vector<std::pair<std::string, std::vector<FloorVariant>>> out;
+    const auto list = ar.Read(host, "/bdat/mnu.bdat");
+    const auto floors = list ? FindBdatTable(*list, FloorListTable) : std::nullopt;
+    const auto id = floors ? floors->Column(FloorListId, 7) : std::nullopt;
+    if (!id)
+        return out;
+    for (u32 r = 0; r < floors->rows; ++r) {
+        const u8* row = floors->Row(r);
+        std::vector<FloorVariant> variants;
+        for (size_t i = 0; i < std::size(FloorListVariant); ++i) {
+            const auto name = floors->Column(FloorListVariant[i], 7);
+            const auto condition = floors->Column(FloorListVariantCondition[i], 9);
+            if (!name || !condition)
+                continue;
+            std::string s(floors->String(Le32(row + *name)));
+            if (!s.empty())
+                variants.push_back({std::move(s), Le32(row + *condition)});
+        }
+        if (!variants.empty())
+            out.emplace_back(std::string(floors->String(Le32(row + *id))), std::move(variants));
+    }
+    return out;
+}
+
+/// The tile (x, z) of a floor at a level. The game redraws only the tiles a variant changes:
+/// the last variant in `variants` (bit i = the floor's variant i) that has the tile gives it,
+/// two that both have it give their shared one, and the floor's own is the rest.
+std::optional<std::vector<u8>> ReadTile(const Archive& ar, const EdenDsmodHostApi& host,
+                                        std::string_view floor, const Floor* f,
+                                        std::string_view level, u32 x, u32 z, u32 variants) {
+    const auto read = [&](std::string_view set) {
+        return ar.Read(host, fmt::format("/menu/image/{}{}_map_{:02}{:02}.wilay", set, level, x, z));
+    };
+    if (f && variants) {
+        std::vector<const FloorVariant*> on;
+        for (size_t i = 0; i < f->variants.size() && i < 32; ++i)
+            if (variants >> i & 1)
+                on.push_back(&f->variants[i]);
+        const std::string prefix = f->name + "_";
+        for (size_t i = 0; i < on.size(); ++i)
+            for (size_t j = i + 1; j < on.size(); ++j)
+                if (on[j]->name.starts_with(prefix))
+                    if (auto w = read(on[i]->name + "_" + on[j]->name.substr(prefix.size())))
+                        return w;
+        for (size_t i = on.size(); i-- > 0;)
+            if (auto w = read(on[i]->name))
+                return w;
+    }
+    return read(floor);
 }
 
 /// The finest level whose full grid fits the image limit after at most a 2x reduction (the
@@ -286,11 +370,29 @@ std::optional<Image> DecodeWilay(const std::vector<u8>& w, u32 index) {
                                                                             : 0;
     if (block_bytes) {
         const u32 bw = (width + 3) / 4, bh = (height + 3) / 4, row = bw * block_bytes;
-        const u32 block_h = BlockHeightMip0(bh), wgobs = (row + 63) / 64;
+        u32 block_h = BlockHeightMip0(bh), wgobs = (row + 63) / 64;
+        // A volume (the world map's drifting cloud): its first slice. Each block holds
+        // block_depth slices, so a slice's GOBs are that many apart; the block height is the
+        // one the data size fits.
+        if (const u32 depth = Le32(f + 16); depth > 1) {
+            const u32 deep = depth + depth / 2, gob_rows = (bh + 7) / 8;
+            const u32 block_d = deep >= 16 ? 16 : deep >= 8 ? 8 : deep >= 4 ? 4 : deep >= 2 ? 2 : 1;
+            block_h = 0;
+            for (u32 h = 16; h && !block_h; h >>= 1)
+                if (u64(512) * h * block_d * wgobs * ((gob_rows + h - 1) / h) *
+                        ((depth + block_d - 1) / block_d) == Le32(f))
+                    block_h = h;
+            if (!block_h)
+                return std::nullopt;
+            wgobs *= block_d; // GobOffset strides by 512 * block_h per GOB column
+        }
         std::vector<u8> linear(size_t(row) * bh);
+        const u32 stride = wgobs / ((row + 63) / 64);
         for (u32 y = 0; y < bh; ++y)
             for (u32 x = 0; x < row; x += block_bytes) {
-                const size_t o = GobOffset(x, y, block_h, wgobs);
+                const size_t o = stride == 1 ? GobOffset(x, y, block_h, wgobs)
+                                             : GobOffset(x % 64, y, block_h, wgobs) +
+                                                   size_t(x / 64) * 512 * block_h * stride;
                 if (o + block_bytes > msize - 0x28)
                     return std::nullopt;
                 std::memcpy(&linear[size_t(y) * row + x], m + o, block_bytes);
@@ -330,6 +432,34 @@ std::optional<Image> DecodeWilay(const std::vector<u8>& w, u32 index) {
         return img;
     }
     return std::nullopt;
+}
+
+std::optional<Image> DecodeWilayPicture(const std::vector<u8>& w) {
+    // A LAHD's table at +0x44 lists its pictures: offset, size, width, height (file offsets).
+    if (w.size() < 0x48 || std::memcmp(w.data(), "LAHD", 4) != 0)
+        return std::nullopt;
+    const u32 table = Le32(&w[0x44]);
+    if (!table || u64(table) + 8 > w.size())
+        return std::nullopt;
+    const u32 list = Le32(&w[table]), count = Le32(&w[table + 4]);
+    if (!count || u64(list) + 16 > w.size())
+        return std::nullopt;
+    const u32 at = Le32(&w[list]), size = Le32(&w[list + 4]);
+    if (size < 4 || size > 0x4000000 || u64(at) + size > w.size() || w[at] != 0xFF ||
+        w[at + 1] != 0xD8)
+        return std::nullopt;
+    int width = 0, height = 0, channels = 0;
+    stbi_uc* px = stbi_load_from_memory(&w[at], int(size), &width, &height, &channels, 4);
+    if (!px)
+        return std::nullopt;
+    Image img;
+    if (width > 0 && height > 0) {
+        img.w = u32(width);
+        img.h = u32(height);
+        img.rgba.assign(px, px + size_t(width) * size_t(height) * 4);
+    }
+    stbi_image_free(px);
+    return img.w ? std::optional(std::move(img)) : std::nullopt;
 }
 
 std::optional<u32> BdatTable::Column(u32 hash, u8 type) const {
@@ -495,7 +625,65 @@ std::optional<std::vector<u8>> Assets::ReadFile(const EdenDsmodHostApi& host,
 
 std::optional<Image> Assets::UiImage(const EdenDsmodHostApi& host, std::string_view name) {
     const auto w = ReadFile(host, fmt::format("/menu/image/{}.wilay", name));
-    return w ? DecodeWilay(*w) : std::nullopt;
+    if (!w)
+        return std::nullopt;
+    auto img = DecodeWilay(*w);
+    return img ? img : DecodeWilayPicture(*w);
+}
+
+std::optional<Image> AssembleSet(const std::vector<Image>& parts) {
+    const auto paste = [](Image& dst, const Image& src, u32 x, u32 y) {
+        for (u32 r = 0; r < src.h && y + r < dst.h; ++r)
+            if (x < dst.w)
+                std::memcpy(&dst.rgba[(size_t(y + r) * dst.w + x) * 4], &src.rgba[size_t(r) * src.w * 4],
+                            size_t(std::min(src.w, dst.w - x)) * 4);
+    };
+    const auto blank = [](u32 w, u32 h) { return Image{w, h, std::vector<u8>(size_t(w) * h * 4)}; };
+    const bool whole = std::all_of(parts.begin(), parts.end(), [](const Image& p) { return p.w && p.h; });
+    if (whole && parts.size() == 9) {
+        const Image &t = parts[0], &b = parts[1], &l = parts[2], &r = parts[3], &c = parts[4],
+                    &tl = parts[5], &bl = parts[6], &tr = parts[7], &br = parts[8];
+        if (t.w == c.w && b.w == c.w && l.h == c.h && r.h == c.h && tl.h == t.h && tr.h == t.h &&
+            bl.h == b.h && br.h == b.h && tl.w == l.w && bl.w == l.w && tr.w == r.w && br.w == r.w) {
+            Image out = blank(l.w + c.w + r.w, t.h + c.h + b.h);
+            paste(out, tl, 0, 0);
+            paste(out, t, l.w, 0);
+            paste(out, tr, l.w + c.w, 0);
+            paste(out, l, 0, t.h);
+            paste(out, c, l.w, t.h);
+            paste(out, r, l.w + c.w, t.h);
+            paste(out, bl, 0, t.h + c.h);
+            paste(out, b, l.w, t.h + c.h);
+            paste(out, br, l.w + c.w, t.h + c.h);
+            return out;
+        }
+    }
+    if (whole && parts.size() == 3 && parts[0].h == parts[1].h && parts[0].h == parts[2].h) {
+        Image out = blank(parts[0].w + parts[2].w + parts[1].w, parts[0].h);
+        paste(out, parts[0], 0, 0);
+        paste(out, parts[2], parts[0].w, 0);
+        paste(out, parts[1], parts[0].w + parts[2].w, 0);
+        return out;
+    }
+    const Image* best = nullptr;
+    for (const Image& p : parts)
+        if (p.w && p.h && (!best || u64(p.w) * p.h > u64(best->w) * best->h))
+            best = &p;
+    return best ? std::optional(*best) : std::nullopt;
+}
+
+std::optional<Image> Assets::UiSet(const EdenDsmodHostApi& host, std::string_view name) {
+    const auto w = ReadFile(host, fmt::format("/menu/image/{}.wilay", name));
+    if (!w)
+        return std::nullopt;
+    const u32 count = WilayTextureCount(*w);
+    if (!count)
+        return DecodeWilayPicture(*w);
+    std::vector<Image> parts(count);
+    for (u32 i = 0; i < count; ++i)
+        if (auto img = DecodeWilay(*w, i))
+            parts[i] = std::move(*img);
+    return AssembleSet(parts);
 }
 
 bool Assets::Ready(const EdenDsmodHostApi& host) {
@@ -512,6 +700,7 @@ const std::vector<Floor>& Assets::Floors(const EdenDsmodHostApi& host) {
         return floors_;
     floors_read_ = true;
     const auto titles = ReadFloorTitles(archive_, host);
+    const auto variants = ReadFloorVariants(archive_, host);
     const auto title_of = [&](std::string_view floor) {
         for (const auto& [id, title] : titles)
             if (id == floor)
@@ -547,7 +736,11 @@ const std::vector<Floor>& Assets::Floors(const EdenDsmodHostApi& host) {
             floors_.push_back({e.name, map, title_of(e.name), e.box[0], e.box[2],
                                e.box[0] + level->seg.cols * TilePx * units,
                                e.box[2] + level->seg.rows * TilePx * units, u32(level->index),
-                               base ? base->cols : 0, base ? base->rows : 0, e.box[3], e.box[5]});
+                               base ? base->cols : 0, base ? base->rows : 0, e.box[3], e.box[5],
+                               {}});
+            for (const auto& [id, list] : variants)
+                if (id == e.name)
+                    floors_.back().variants = list;
         }
         for (const Entry& e : entries) {
             // The floor itself, or the longest floor name that prefixes a _coli box.
@@ -623,7 +816,7 @@ const Floor* Assets::FindFloor(std::string_view floor) const {
 }
 
 std::optional<Image> Assets::DetailImage(const EdenDsmodHostApi& host, std::string_view floor,
-                                         u32 cx, u32 cz) {
+                                         u32 cx, u32 cz, u32 variants) {
     const Floor* f = FindFloor(floor);
     if (!f || !f->base_cols)
         return std::nullopt;
@@ -638,8 +831,7 @@ std::optional<Image> Assets::DetailImage(const EdenDsmodHostApi& host, std::stri
             const u32 x = cx * n + tx, z = cz * n + tz;
             if (x >= f->base_cols || z >= f->base_rows)
                 continue;
-            const auto w =
-                archive_.Read(host, fmt::format("/menu/image/{}_map_{:02}{:02}.wilay", floor, x, z));
+            const auto w = ReadTile(archive_, host, floor, f, Levels[0], x, z, variants);
             const auto tile = w ? DecodeWilay(*w) : std::nullopt;
             if (!tile || tile->w != TilePx || tile->h != TilePx)
                 continue;
@@ -653,7 +845,9 @@ std::optional<Image> Assets::DetailImage(const EdenDsmodHostApi& host, std::stri
     return out;
 }
 
-std::optional<Image> Assets::FloorImage(const EdenDsmodHostApi& host, std::string_view floor) {
+std::optional<Image> Assets::FloorImage(const EdenDsmodHostApi& host, std::string_view floor,
+                                        u32 variants) {
+    const Floor* f = FindFloor(floor);
     std::scoped_lock lock(mutex_);
     if (!Ready(host))
         return std::nullopt;
@@ -665,8 +859,7 @@ std::optional<Image> Assets::FloorImage(const EdenDsmodHostApi& host, std::strin
         bool any = false;
         for (u32 x = 0; x < seg->cols; ++x)
             for (u32 z = 0; z < seg->rows; ++z) {
-                const auto w = archive_.Read(
-                    host, fmt::format("/menu/image/{}{}_map_{:02}{:02}.wilay", floor, suffix, x, z));
+                const auto w = ReadTile(archive_, host, floor, f, suffix, x, z, variants);
                 if (!w)
                     continue;
                 const auto tile = DecodeWilay(*w);
