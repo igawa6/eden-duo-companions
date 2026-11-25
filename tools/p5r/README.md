@@ -38,7 +38,10 @@ Environment for `build_pkg_af.sh`: `LINUX_SO`, `ANDROID_SO` (P5R module builds; 
 ## Guide credit
 
 Thanks to Alyookid for writing the Persona 5 Royal perfect-schedule guide on Steam Community.
-The companion's `guide_schedule.json` condenses its recommendations.
+The companion's `guide_schedule.json` stores the route as ordered `day` and `night` string arrays.
+An empty array means no activity is listed for that time. A row can cover one date (`04/18`),
+an inclusive range (`07/13-07/15`), or explicitly listed dates (`05/11 & 05/12`). Each date in a
+shared row displays the same list.
 <https://steamcommunity.com/sharedfiles/filedetails/?id=2877808380>
 
 ## Inputs

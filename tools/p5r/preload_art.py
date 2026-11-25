@@ -92,7 +92,7 @@ def art_mb(ids, table, cache):
 
 def main(dual):
     mp = Path(dual) / 'manifest.json'
-    m = json.loads(mp.read_text())
+    m = json.loads(mp.read_text(encoding='utf-8'))
     rec_ids = {l.split(' ', 1)[0] for l in (Path(dual) / 'p5r_art.rec').read_text().splitlines()[1:]
                if l and l[0] not in '@#'}
     pages = {p['id']: p for p in m['pages']}
@@ -114,7 +114,7 @@ def main(dual):
         mb = art_mb(dict.fromkeys(page_art(hp, rec_ids)), table, sizes)
         assert mb <= BUDGET_MB, f'{host}: {mb:.1f} MB of art per full draw (budget {BUDGET_MB})'
         report.append(f'{host}+{len(want)} ({mb:.0f} MB)')
-    mp.write_text(json.dumps(m, ensure_ascii=False, separators=(',', ':')) + '\n')
+    mp.write_text(json.dumps(m, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
     print('preload: ' + ', '.join(report))
 
 

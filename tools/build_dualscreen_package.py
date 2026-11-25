@@ -343,9 +343,6 @@ def build_package(
         if source_manifest_title is not None and title_id(str(source_manifest_title), "manifest title_id") != expected_title:
             raise PackageError("source dualscreen manifest title_id does not match package title")
         staged_manifest["title_id"] = expected_title
-        staged_manifest_path.write_text(
-            json.dumps(staged_manifest, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
-        )
 
         package_manifest = {
             "format": 1,
@@ -387,9 +384,12 @@ def build_package(
         # there as well as at archive level so installers and the runtime validate the same bytes.
         if "module" in package_manifest:
             staged_manifest["module"] = package_manifest["module"]
-            staged_manifest_path.write_text(
-                json.dumps(staged_manifest, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
-            )
+        # Pretty-printing large manifests can push them over the runtime's metadata size limit.
+        staged_manifest_path.write_text(
+            json.dumps(staged_manifest, ensure_ascii=False, separators=(",", ":")) + "\n",
+            encoding="utf-8",
+            newline="\n",
+        )
 
         (staged / "package.json").write_text(
             json.dumps(package_manifest, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"

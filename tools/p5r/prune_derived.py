@@ -13,7 +13,7 @@ from pathlib import Path
 
 def main(dual):
     mp = Path(dual) / 'manifest.json'
-    m = json.loads(mp.read_text())
+    m = json.loads(mp.read_text(encoding='utf-8'))
     derived = m.get('derived', [])
     names = [d['name'] for d in derived]
     lit, pats = set(), []
@@ -74,7 +74,7 @@ def main(dual):
                 todo.append(dep)
     kept = [d for d in derived if d['name'] in live]
     m['derived'] = kept
-    mp.write_text(json.dumps(m, ensure_ascii=False, separators=(',', ':')) + '\n')
+    mp.write_text(json.dumps(m, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
     print(f'prune_derived: {len(derived)} -> {len(kept)} derived values ({len(derived) - len(kept)} unread)')
 
 if __name__ == '__main__':
