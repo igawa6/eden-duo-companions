@@ -1593,7 +1593,8 @@ void InventoryTests(const EdenDsmodModuleApi* m) {
         h.texts.clear();
         m->sample(r, &h.api);
     };
-    check(ext->on_action(r, "ui_open", 1) && !ext->on_action(r, "ui_open", 12) &&
+    check(ext->on_action(r, "ui_open", 23) && ext->on_action(r, "ui_open", 1) &&
+              !ext->on_action(r, "ui_open", 12) &&
               !ext->on_action(r, "ui_open", -1),
           "ui_open validation");
     fresh_sample();
@@ -2529,6 +2530,9 @@ int main() {
     check(h.nums["party.1.level"] == 19, "selected ally Persona slot");
     check(h.texts["party.2.name"] == "Morgana", "ID name");
     check(h.texts["live.date"] == "5/13 FRI  Evening", "calendar");
+    check(h.nums["date.month"] == 5 && h.nums["date.day"] == 13 &&
+              h.nums["date.weekday"] == 5 && h.nums["date.phase"] == 5,
+          "numeric calendar");
     // Natural encounters remain scene4. Native actor lifecycle, not scene5, gates roster.
     {
         const U mgr = 0x93000000, battle = 0x93004000, bc = 0x93005000, node = 0x93006000;

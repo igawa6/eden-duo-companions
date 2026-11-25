@@ -1,0 +1,1507 @@
+[
+ {
+  "date": "04/09",
+  "day": "- Examine your room and then start cleaning",
+  "night": "- During the flashback, follow the road"
+ },
+ {
+  "date": "04/10",
+  "day": "- Go downstairs and answer the pay phone",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "04/11",
+  "day": "- There is nothing to do inside Kamoshida's Palace for now. Just follow the tutorials",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "04/12",
+  "day": "- Follow the Palace tutorials and finish the combat after the gun tutorial\n- Fool Rank 1",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "04/13",
+  "day": "- Speak with the student in front of Classroom 1B",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "04/14",
+  "day": "- Follow Ann into the Shibuya Underground Walkway and speak with her",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "04/15",
+  "day": "- Third Castle infiltration; stop before the room with three Shadows and a treasure chest\n- Magician Rank 1",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "04/16",
+  "day": "- Visit Takemi's clinic in Yongen-Jaya; do not buy anything yet",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "04/17",
+  "day": "- Enter Untouchable Airsoft Shop and speak to the Surly Manager but do not buy anything",
+  "night": "- Clean your desk and make one Lock Pick during the tutorial. Proficiency +2"
+ },
+ {
+  "date": "04/18",
+  "day": "- Takemi: Death Rank 1 Guts +1",
+  "night": "- Clean the upstairs floor; obtain Social Thought and Yoncha Walker 04"
+ },
+ {
+  "date": "04/19",
+  "day": "- Class answer: They're the same. Knowledge +1\n- Study at a school library booth. Knowledge +1; Guts +1",
+  "night": "- Read the book \"The Great Thief\""
+ },
+ {
+  "date": "04/20",
+  "day": "- Study in the school library; receive the rainy-day Knowledge bonus",
+  "night": "- Study at LeBlanc's booth; receive another rainy-day Knowledge bonus"
+ },
+ {
+  "date": "04/21",
+  "day": "- Study in the school library; receive the rainy-day Knowledge bonus",
+  "night": "- Use the DVD in your room to watch The X Folders. Guts +2"
+ },
+ {
+  "date": "04/22",
+  "day": "- Study in the school library. Knowledge +1, Guts +1",
+  "night": "- Use the DVD in your room to watch The X Folders (1/12). Guts +2 and Guts Rank 2"
+ },
+ {
+  "date": "04/23",
+  "day": "- Class answer: All of them. Knowledge +1\n- Takemi: Death Rank 2; Guts +1",
+  "night": "- Save, then craft lock picks; reload until Morgana grants a bonus lock pick\n- Make 3 this session and keep 4 total"
+ },
+ {
+  "date": "04/24",
+  "day": "- Leave the Palace after securing the route to the Treasure, fusing Berith, and getting the necessary money\n- Hierophant Rank 1",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "04/25",
+  "day": "- Class answers: You unquestionably support it; You have a duty to correct it. Charm +1\n- Read Pirate Legend on the train",
+  "night": "- Read the book Pirate Legend (2/46). Guts +3"
+ },
+ {
+  "date": "04/26",
+  "day": "- Steal Kamoshida's Heart; bring a Persona with Tarunda\n- Magician Rank 2",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "04/27",
+  "day": "- Class answer: Four Color Theorem. Knowledge +1; Knowledge Rank 2\n- Takemi: Death Rank 3; Guts +1\n- Carry Death, Hierophant, Lovers, and Chariot Personas",
+  "night": "- Crossword: \"Blossom\"\n- Use the DVD in your room to watch Wraith (2/12). Kindness +2"
+ },
+ {
+  "date": "04/28",
+  "day": "- Study in the school library. Knowledge +1 and Guts +1",
+  "night": "- Read the book Zorro the Outlaw"
+ },
+ {
+  "date": "04/29",
+  "day": "- Shibuya Central Street Movie Theater and watch the movie Tanktop Millionaire (1/18). Guts +3",
+  "night": "- Read the book Zorro the Outlaw (3/46). Kindness +3 and Kindness Rank 2"
+ },
+ {
+  "date": "04/30",
+  "day": "- Class answers: Wonder; Child; A prodigy. Knowledge +1\n- Takemi: Death Rank 4; Guts +1",
+  "night": "- Read the book Social Thought (4/46) Knowledge +3"
+ },
+ {
+  "date": "05/01",
+  "day": "- Ryuji: Chariot Rank 2",
+  "night": "- Use the DVD in your room to watch Guy McVer Proficiency +2 and Proficiency Rank 2"
+ },
+ {
+  "date": "05/02",
+  "day": "- Crossword: \"Golden\" Knowledge +1\n- Study at LeBlanc Knowledge +2",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "05/03",
+  "day": "- Study at LeBlanc Knowledge +2",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "05/04",
+  "day": "- Study at LeBlanc Knowledge +2",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "05/05",
+  "day": "- Study at LeBlanc Knowledge +2\n- Fool Rank 3",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "05/06",
+  "day": "- Takemi: Death Rank 5 Guts +1\n- Moon Rank 1",
+  "night": "- Read the book Medjed Menace at LeBlanc"
+ },
+ {
+  "date": "05/07",
+  "day": "- Class answer: Fatal woman. Knowledge +1\n- Explore Mementos and reach level 12 before leaving",
+  "night": "- Read Medjed Menace at LeBlanc (5/46) Knowledge +3"
+ },
+ {
+  "date": "05/08",
+  "day": "- Mishima: Moon Rank 2; no matching Persona is needed",
+  "night": "- Sojiro: Hierophant Rank 2 Kindness +2"
+ },
+ {
+  "date": "05/09",
+  "day": "- Takemi: Death Rank 6 Guts +1\n- Request \"The Bark and Bite of a Bully\" received",
+  "night": "- Answer the phone message to study with Ann Lovers +2 Knowledge +3"
+ },
+ {
+  "date": "05/10",
+  "day": "- Class answer: The Heian Period. Knowledge +1\n- Ann: Lovers Rank 2\n- Have 3 Tin Clasps and 3 Silk Yarn; buy any missing materials",
+  "night": "- Crossword: \"Malaise\" Knowledge +1\n- Answer the phone message to study with Ryuji Chariot +2 Knowledge +3 and Knowledge Rank 3"
+ },
+ {
+  "date": "05/11",
+  "day": "- Exams day 1: Minamoto no Yoshitsune; Minamoto no Yoritomo; Yoritomo won; The weak",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "05/12",
+  "day": "- Exams day 2: Cognition; Both",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "05/13",
+  "day": "- Exams day 3: The Devil's Dictionary; Femme Fatale\n- Maruki: Councilor Rank 2 (SP +5)",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "05/14",
+  "day": "- Use the DVD in your room to watch DVD Guy McVer (3/12) Proficiency +2",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "05/15",
+  "day": "- Buy the Allergy Relief Pack for Wide Eye Drops and a Dizzy-resist accessory\n- Save the game",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "05/16",
+  "day": "- Class answer: The placebo effect Knowledge +1\n- In this infiltration it's not possible to fully explore, just follow the path",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "05/17",
+  "day": "- Read the book The Alluring Dancer",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "05/18",
+  "day": "- Takemi: Death Rank 7 Guts +1 and Guts Rank 3",
+  "night": "- Crossword: \"Gallery\" Knowledge +1\n- Shibuya Central Street and work at the Beef Bowl Shop Proficiency +2"
+ },
+ {
+  "date": "05/19",
+  "day": "- Class answer: Hokusai Katsushika. Knowledge +1\n- Infiltrate until the story blockade; bring a Persona with Fire skills",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "05/20",
+  "day": "- Third Musem Infiltration",
+  "night": "- Use the DVD in your room to watch Bubbly Hills, 90210 Charm +2"
+ },
+ {
+  "date": "05/21",
+  "day": "- Class answer: 1:1,414 Knowledge +1\n- Ann, she is at Shibuya Underground Mall: Lovers Rank 3",
+  "night": "- Save, then work at the Beef Bowl Shop\n- Reload unless every order is correct"
+ },
+ {
+  "date": "05/22",
+  "day": "- Ryuji, he is at Shibuya Arcade: Chariot Rank 3",
+  "night": "- Shibuya Station Square and speak with the politician"
+ },
+ {
+  "date": "05/23",
+  "day": "- Class answers: Together; Senses; Senses coming together. Knowledge +1\n- Start saving toward a 100,000-yen goal\n- Give Ame-no-Uzume the Frei Skill Card; Strength Rank 2",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "05/24",
+  "day": "- Read the book The Art of Charm in the metro (7/46) Charm +3",
+  "night": "- Read the book The Gallant Rogue"
+ },
+ {
+  "date": "05/25",
+  "day": "- Steal Madarame's Heart; give Joker Fire, Ice, Electric, and Wind attacks\n- Fool Rank 4",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "05/26",
+  "day": "- Class answer: Arthur Conan Doyle Knowledge +1\n- Ann: Lovers Rank 4\n- Make sure you have Lovers, Chariot, Councilor, and Temperance Personas before proceeding",
+  "night": "- Crossword: \"Pollenosis\" Knowledge +1\n- TV quiz: \"Queen\" of evidence\n- Yoshida (The Sun is one of three Confidants that don't need a matching Persona for any rank): Sun Rank 1"
+ },
+ {
+  "date": "05/27",
+  "day": "- Maruki: Councilor Rank 3 SP +5",
+  "night": "- Shibuya Central Street and talk with Mishima"
+ },
+ {
+  "date": "05/28",
+  "day": "- Ann: Lovers Rank 5",
+  "night": "- Call Kawakami using the yellow phone in LeBlanc\n- Temperance Rank 1"
+ },
+ {
+  "date": "05/29",
+  "day": "- Accept Ryuji invitation (1/10)",
+  "night": "- Answer the text message to watch the movie The Cake Knight Rises (2/18) with Ryuji Chariot +3 Kindness +3"
+ },
+ {
+  "date": "05/30",
+  "day": "- You will automatically start a new Confidant\n- Faith Rank 1",
+  "night": "- Use the coffee siphon in LeBlanc and brew coffee Charm +1 Hierophant +1"
+ },
+ {
+  "date": "05/31",
+  "day": "- Class answer: John Silver Knowledge +1\n- Ann: Lovers Rank 6",
+  "night": "- Crossword: \"Japanese\" Knowledge +1\n- Take the Big Bang Challenge (1/3) Knowledge +1 Guts +1 Proficiency +1 Charm +1"
+ },
+ {
+  "date": "06/01",
+  "day": "- Ryuji: Chariot Rank 4",
+  "night": "- If you forgot to sell your loot from the last Palace go to the Airsoft Shop and sell it now"
+ },
+ {
+  "date": "06/02",
+  "day": "- TV quiz: Probation officers are unpaid\n- Find Jose; spend 10 stamps to raise the Items reward to x6\n- Collect every stamp during Mementos visits and prioritize Item rewards",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "06/03",
+  "day": "- Maruki: Councilor Rank 4 SP +5",
+  "night": "- Crossword: \"Master\" Knowledge +1\n- Rent the DVD \"The Running Dead\"\n- Temperance Rank 2"
+ },
+ {
+  "date": "06/04",
+  "day": "- Class answer: The halo effect Knowledge +1\n- Ryuji: Chariot Rank 5",
+  "night": "- Kawakami: Temperance Rank 3; unlock coffee-making and laundry help"
+ },
+ {
+  "date": "06/05",
+  "day": "- Play darts with Ryuji at Penguin Sniper\n- Ryuji Baton Pass Rank 2",
+  "night": "- Yoshida: Sun Rank 2 Charm +2"
+ },
+ {
+  "date": "06/06",
+  "day": "- Maruki: Councilor Rank 5 SP +5",
+  "night": "- Use Bio Nutrient on the plant in your room Kindness +2"
+ },
+ {
+  "date": "06/07",
+  "day": "- Class answer: The number of legs. Knowledge +1\n- Save, then play darts with Ann or Yusuke at Penguin Sniper",
+  "night": "- Crossword: \"Conference\" Knowledge +1\n- Solve the crossword puzzle downstairs: the answer is \"Conference\" Knowledge +1"
+ },
+ {
+  "date": "06/08",
+  "day": "- Class answer: Controlling public thought Knowledge +1\n- Kasumi: Faith Rank 2 HP +5\n- Speak to the Twins to get Strength Rank 4",
+  "night": "- Sojiro: Hierophant Rank 3\n- Listen to the two men in a Kichijoji alley to confirm the pending request"
+ },
+ {
+  "date": "06/09",
+  "day": "- Mishima: Moon Rank 3",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "06/10",
+  "day": "- You will automatically get Justice Rank 1",
+  "night": "- Call Kawakami\n- Temperance Rank 4"
+ },
+ {
+  "date": "06/11",
+  "day": "- Fool Rank 5",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "06/12",
+  "day": "- Ann: Lovers Rank 7",
+  "night": "- Yoshida: Sun Rank 3"
+ },
+ {
+  "date": "06/13",
+  "day": "- Class answer: Green. Knowledge +1; Knowledge Rank 4",
+  "night": "- Akechi, don't forget to bring a Justice Persona: Justice Rank 2"
+ },
+ {
+  "date": "06/14",
+  "day": "- Mishima: Moon Rank 4",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "06/15",
+  "day": "- Class answer: Coins Knowledge +1\n- Read the book \"Wise Men's Words\" in the metro",
+  "night": "- Call Kawakami\n- Temperance Rank 5"
+ },
+ {
+  "date": "06/16",
+  "day": "- Read the book \"Wise Men's Words\" during class (10/46) Knowledge +3",
+  "night": "- Crossword: \"Wardrobe\" Knowledge +1\n- Solve the crossword puzzle downstairs: the answer is \"Wardrobe\" Knowledge +1"
+ },
+ {
+  "date": "06/17",
+  "day": "- Call Kawakami\n- Temperance Rank 6",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "06/18",
+  "day": "- Yusuke: Emperor Rank 1; obtain a Recarm Skill Card\n- Have 8 Tin Clasps and 8 Silk Yarn; buy any missing materials\n- Listen to students outside school to confirm One Who Bullies Bullies",
+  "night": "- Use the TV in your room to watch the DVD The Running Dead Guts +2"
+ },
+ {
+  "date": "06/19",
+  "day": "- First Bank Infiltration, kind of",
+  "night": "- Use the TV in your room to watch the DVD The Running Dead (6/12) Guts +2"
+ },
+ {
+  "date": "06/20",
+  "day": "- Class answer: Smartphone. Charm +1; Lovers +2\n- Leave the Palace, save, and keep Ann in the party for Dormina",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "06/21",
+  "day": "- Ryuji: Chariot Rank 6",
+  "night": "- Enter the Bathhouse in front of LeBlanc Charm +2 Guts +1"
+ },
+ {
+  "date": "06/22",
+  "day": "- Ann: Lovers Rank 8",
+  "night": "- Crossword: \"Currency\" Knowledge +1\n- Talk with the Cheerful Fortune Teller in Shinjuku\n- Use the Mega Fertilizer on the plant Kindness +3 and Kindness Rank 3"
+ },
+ {
+  "date": "06/23",
+  "day": "- Class answer: A pope Knowledge +1\n- Yusuke, don't forget to bring an Emperor Persona: Emperor Rank 2",
+  "night": "- TV quiz: Ordering food without money\n- Shinjuku and speak with Chihaya. Buy the stone for 100,000 yen"
+ },
+ {
+  "date": "06/24",
+  "day": "- Ann: Lovers Rank 9",
+  "night": "- Call Kawakami\n- Temperance Rank 7"
+ },
+ {
+  "date": "06/25",
+  "day": "- Leave the Palace with about 150,000 yen for the next route segment",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "06/26",
+  "day": "- Save, then play darts with two teammates not used previously\n- Reload until both reach Baton Pass Rank 3",
+  "night": "- Yoshida: Sun Rank 4 Charm +2"
+ },
+ {
+  "date": "06/27",
+  "day": "- Class answer: Dogs. Knowledge +1\n- Visit Takemi's clinic and restock healing items",
+  "night": "- Use the DVD in your room to watch ICU (7/12) Kindness +3"
+ },
+ {
+  "date": "06/28",
+  "day": "- Save, then steal Kaneshiro's Heart; avoid Yusuke because Pyggitron uses Fire\n- Fool Rank 6",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "06/29",
+  "day": "- Class answer: Gold Knowledge +1\n- Kasumi: Faith Rank 3 HP +5\n- Make sure you have a Faith, Temperance, Emperor, Lovers, and Chariot Personas before proceeding",
+  "night": "- Call Kawakami\n- Temperance Rank 8"
+ },
+ {
+  "date": "06/30",
+  "day": "- Yusuke: Emperor Rank 3",
+  "night": "- Crossword: \"Front\" Knowledge +1\n- Shinjuku and buy the book \"ABC of Crafting\" from the bookstore"
+ },
+ {
+  "date": "07/01",
+  "day": "- Class answer: Barbarian's Head Knowledge +1\n- Ann: Lovers Rank 10",
+  "night": "- Claim the lottery prize when it becomes available\n- Ryuji: Chariot Rank 7"
+ },
+ {
+  "date": "07/02",
+  "day": "- Makoto, you don't need a matching Persona for this Rank: Priestess Rank 1",
+  "night": "- Shibuya Central Street and talk to the Twins (4/13) Samarecarm Skill Cards"
+ },
+ {
+  "date": "07/03",
+  "day": "- Accept Ryuji's invitation (2/10)",
+  "night": "- Yoshida: Sun Rank 5 Charm +2 and Charm Rank 3"
+ },
+ {
+  "date": "07/04",
+  "day": "- Class answer: Julius and Augustus. Knowledge +1\n- Fuse Anzu from Setanta and Koropokguru; level it to 28\n- Carry Priestess, Temperance, Faith, Justice, Star, and Emperor Personas",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "07/05",
+  "day": "- Makoto: Priestess Rank 2",
+  "night": "- Speak with Chihaya\n- Fortune Rank 1"
+ },
+ {
+  "date": "07/06",
+  "day": "- Spend time with Ann:",
+  "night": "- Call Kawakami\n- Temperance Rank 9"
+ },
+ {
+  "date": "07/07",
+  "day": "- Class answers: The Milky Way; Soumen Noodles. Charm +1; Lovers +2\n- Kasumi: Faith Rank 4; HP +5",
+  "night": "- Crossword: \"Narcotics\" Knowledge +1\n- Chihaya: Fortune Rank 2"
+ },
+ {
+  "date": "07/08",
+  "day": "- Spend time with Ann:",
+  "night": "- You can place decorations by interacting with the shelves in your room\n- Temperance Rank 10"
+ },
+ {
+  "date": "07/09",
+  "day": "- Class answer: A Triangle Knowledge +1\n- Akechi: You will automatically get Judgement Rank 1\n- Justice Rank 3",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "07/10",
+  "day": "- Use the DVD in your room to watch Jail Break (8/12) Proficiency +3\n- Save your game!\n- Request \"The Lovesick Cyberstalking Girl\" received",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "07/11",
+  "day": "- Class answers: Memories that last a long time; Infinity; Forever. Knowledge +1",
+  "night": "- Visit Kanda's priest for healing or support items\n- Hifumi: Star Rank 1; Knowledge +1"
+ },
+ {
+  "date": "07/12",
+  "day": "- Class answer: Thievery Knowledge +1\n- Yusuke: Emperor Rank 4",
+  "night": "- Crossword: \"Vacation\" Knowledge +1\n- Chihaya: Fortune Rank 3"
+ },
+ {
+  "date": "07/13",
+  "day": "- Exams day 1: 64 degrees; Zhuge Liang; Barbarian's Head; To offer them instead of heads",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "07/14",
+  "day": "- Exams day 2: Red King Crab (Paralithodes); It caused confusion in the economy",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "07/15",
+  "day": "- Exams day 3: Raining cats and dogs; Demon guts",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "07/16",
+  "day": "- Today is story events only, you can't do anything",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "07/17",
+  "day": "- Answer the text message to watch the movie Love Possibly (3/18) with Ann Lovers +3 and Charm +3",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "07/18",
+  "day": "- Save, then play Star Forneus (1/7) using the Technique\n- Reload if needed; Guts +2 and Guts Rank 4",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "07/19",
+  "day": "- Work at the Underground Mall flower shop. Kindness +2\n- Have 8 Tin Clasps and 8 Silk Yarn; buy any missing materials",
+  "night": "- Crossword: \"Finals\" Knowledge +1\n- Hifumi, don't forget to bring a Star Persona: Star Rank 2 Knowledge +1"
+ },
+ {
+  "date": "07/20",
+  "day": "- Save, then craft lock picks; aim for 8 normally plus Morgana's bonus pick",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "07/21",
+  "day": "- Read the book Learn Pro Darts (18/46)",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "07/22",
+  "day": "- Talk with everyone on the Backstreet",
+  "night": "- Read the book Flowerpedia (19/46)"
+ },
+ {
+  "date": "07/23",
+  "day": "- Enter the bathroom in LeBlanc and choose to clean Kindness +1",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "07/24",
+  "day": "- Today is story events only, you can't do anything\n- Judgement Rank 2",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "07/25",
+  "day": "- During this infiltration you won't be able to freely explore, just follow the path\n- Magician Rank 6",
+  "night": "- Enter the bathroom in LeBlanc and choose to clean, again Kindness +1"
+ },
+ {
+  "date": "07/26",
+  "day": "- Chihaya: Hang out with Chihaya. This will not be a Rank Up\n- Speak to the twins for Strength Rank 6",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "07/27",
+  "day": "- Crossword: Fireworks. Knowledge +1\n- Ohya: Devil Rank 1; Charm +2; no matching Persona needed\n- Carry Faith, Devil, Star, Priestess, Chariot, Emperor, Fortune, and Justice Personas",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "07/28",
+  "day": "- Kasumi: Faith Rank 5",
+  "night": "- Answer the text message to watch the movie Like a Dragon (4/18) with Makoto Priestess +3 and Guts +3"
+ },
+ {
+  "date": "07/29",
+  "day": "- Accept Akechi invitation (3/10)",
+  "night": "- Ohya, don't forget to bring a Devil Persona: Devil Rank 2 Charm +2"
+ },
+ {
+  "date": "07/30",
+  "day": "- Accept Makoto's invitation (4/10)",
+  "night": "- Hifumi: Star Rank 3 Knowledge +1"
+ },
+ {
+  "date": "07/31",
+  "day": "- Shibuya Central Street and work at the Convenience Store Charm +2",
+  "night": "- Yoshida: Sun Rank 6"
+ },
+ {
+  "date": "08/01",
+  "day": "- Makoto: Priestess Rank 3",
+  "night": "- Hifumi: Star Rank 4"
+ },
+ {
+  "date": "08/02",
+  "day": "- Ryuji: Chariot Rank 8\n- Request \"We Aren't Just Your Slaves\" received",
+  "night": "- Ohya: Devil Rank 3 Charm +2"
+ },
+ {
+  "date": "08/03",
+  "day": "- Yusuke: Emperor Rank 5\n- Request \"Who's Been Assaulting People?\" received",
+  "night": "- Crossword: \"Island\" Knowledge +1\n- Solve the crossword puzzle downstairs: the answer is \"Island\" Knowledge +1"
+ },
+ {
+  "date": "08/04",
+  "day": "- Shinjuku Movie Theater and watch the movie Saraemon (5/18) Knowledge +3\n- Request \"Calling for Justice for Cats\" received",
+  "night": "- TV quiz: Joyride, but return the car\n- Chihaya: Fortune Rank 4"
+ },
+ {
+  "date": "08/05",
+  "day": "- Save, then work at the Underground Mall flower shop\n- Reload unless the flower order is correct",
+  "night": "- Answer Yusuke's message and watch Le Miserable (6/18)\n- Emperor +3; Kindness +3"
+ },
+ {
+  "date": "08/06",
+  "day": "- Accept Ann's invitation (5/10)",
+  "night": "- Akechi: Justice Rank 4"
+ },
+ {
+  "date": "08/07",
+  "day": "- Work at the convenience store; reload unless the barcode answer is correct\n- Buy at least one Exorcism Water from Kanda's priest",
+  "night": "- Work at Crossroads Bar in Shinjuku. Kindness +2"
+ },
+ {
+  "date": "08/08",
+  "day": "- Takemi: Hang out with Takemi. This is not a Rank Up\n- Request \"Bad Medicine\" received",
+  "night": "- Crossword: Courage. Knowledge +1\n- Work at Crossroads Bar again. Kindness +2"
+ },
+ {
+  "date": "08/09",
+  "day": "- Ryuji: Chariot Rank 9",
+  "night": "- Chihaya: Fortune Rank 5"
+ },
+ {
+  "date": "08/10",
+  "day": "- Save, then work at the Underground Mall flower shop\n- Reload unless the flower order is correct",
+  "night": "- Use Mega Fertilizer on the plant Kindness +3\n- Hanged Man Rank 1"
+ },
+ {
+  "date": "08/11",
+  "day": "- Makoto: Priestess Rank 4",
+  "night": "- Yoshida: Sun Rank 7 Charm +2"
+ },
+ {
+  "date": "08/12",
+  "day": "- Work at the Convenience Store Charm +2",
+  "night": "- Ohya: Devil Rank 4 Charm +2"
+ },
+ {
+  "date": "08/13",
+  "day": "- Makoto: Priestess Rank 5",
+  "night": "- Akechi: Justice Rank 5"
+ },
+ {
+  "date": "08/14",
+  "day": "- Ryuji: Chariot Rank 10",
+  "night": "- Mishima, he is in Shinjuku: Moon Rank 5"
+ },
+ {
+  "date": "08/15",
+  "day": "- Accept Makoto's invitation (6/10)",
+  "night": "- Ohya: Hang out with Ohya. This is not a Rank Up"
+ },
+ {
+  "date": "08/16",
+  "day": "- Hifumi: Star Rank 5; Knowledge +1 and Knowledge Rank 5\n- Talk to the Twins for Strength Rank 7\n- Carry Death, Devil, Emperor, Star, Fortune, Hermit, and Justice Personas",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "08/17",
+  "day": "- Takemi: Death Rank 8 Guts +1",
+  "night": "- Crossword: Sunburn. Knowledge +1\n- Save, then play billiards at Penguin Sniper for a random stat bonus"
+ },
+ {
+  "date": "08/18",
+  "day": "- Sell the loot from Mementos in the Airsoft shop if you haven't yet\n- Save your game!",
+  "night": "- Ohya: Devil Rank 5"
+ },
+ {
+  "date": "08/19",
+  "day": "- Yusuke: Emperor Rank 6",
+  "night": "- Read the book Expert Billiards (20/46)"
+ },
+ {
+  "date": "08/20",
+  "day": "- Takemi: Death Rank 9",
+  "night": "- Yoshida: Sun Rank 8 Charm +3"
+ },
+ {
+  "date": "08/21",
+  "day": "- Use the DVD in your room to watch D.Housewives Charm +3",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "08/22",
+  "day": "- Hifumi: Fool Rank 7\n- Star Rank 6 Knowledge +1",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "08/23",
+  "day": "- Takemi: Death Rank 10",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "08/24",
+  "day": "- Hifumi: Star Rank 7 Knowledge +1",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "08/25",
+  "day": "- Crossword: \"Sweltering\" Knowledge +1\n- Yoshida: Sun Rank 9",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "08/26",
+  "day": "- Kichijoji and play Billiards Technical Rank 2\n- Save your game!",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "08/27",
+  "day": "- Hifumi: Hang out with Hifumi. This is not a Rank Up\n- Request \"Upstaging the Stage Mother\" received",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "08/28",
+  "day": "- Yoshida: Sun Rank 10 Charm +3",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "08/29",
+  "day": "- Ohya: Magician Rank 7\n- Devil Rank 6",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "08/30",
+  "day": "- Crossword: \"Hacking\" Knowledge +2\n- Ohya: Devil Rank 7 Charm +3",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "08/31",
+  "day": "- Use the DVD in your room to watch D.Housewives (9/12) Charm +3 and Charm Rank 5\n- Fool Rank 8",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "09/01",
+  "day": "- Ohya: Hang out with Ohya. This is not a Rank Up\n- Request \"Fighting for Truth in Journalism\" received",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "09/02",
+  "day": "- Futaba, she is in front of LeBlanc: Hermit Rank 2",
+  "night": "- Crossword: \"Typhoon\" Knowledge +1\n- Go upstairs and examine the desk that is used to craft infiltration tools"
+ },
+ {
+  "date": "09/03",
+  "day": "- Class answer: Prosperity. Knowledge +1",
+  "night": "- Akechi: Justice Rank 6\n- Examine the desk, check Shady Commodities, and buy desired items"
+ },
+ {
+  "date": "09/04",
+  "day": "- Futaba: Hermit Rank 3\n- Request \"Winners Don't Use Cheats\" received",
+  "night": "- Chihaya: Fortune Rank 6"
+ },
+ {
+  "date": "09/05",
+  "day": "- You will get the book Billiards Magician\n- Save your game\n- Play billiards Technical Rank 3",
+  "night": "- Shibuya Central Street and talk to the Twins (6/13) Tarukaja, Rakukaja, and Sukukaja Skill Cards"
+ },
+ {
+  "date": "09/06",
+  "day": "- Class answer: Chronostasis. Knowledge +1\n- Explore Mementos with four requests\n- Start Winners Don't Use Cheats, but leave its completion for later",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "09/07",
+  "day": "- Hawaii trip",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "09/08",
+  "day": "- Hawaii trip",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "09/09",
+  "day": "- Hawaii trip",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "09/10",
+  "day": "- Hawaii trip",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "09/11",
+  "day": "- Hawaii trip",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "09/12",
+  "day": "- Use Mega Fertilizer on the plant Kindness +3",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "09/13",
+  "day": "- Judgement Rank 4",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "09/14",
+  "day": "- Class answer: Money loans for collateral. Knowledge +1",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "09/15",
+  "day": "- During this infiltration, you won't be able to freely explore, just follow the path",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "09/16",
+  "day": "- You can't do anything today",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "09/17",
+  "day": "- Class answer: Cats eating human tongues. Knowledge +1",
+  "night": "- Magician Rank 8"
+ },
+ {
+  "date": "09/18",
+  "day": "- Use the DVD in your room to watch Mouse M.D. Kindness +3",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "09/19",
+  "day": "- Return to Akihabara's arcade and talk with the King\n- Tower Rank 1; Kindness +3 and Kindness Rank 5; no matching Persona needed",
+  "night": "- Crossword: \"Festival\" Knowledge +1\n- Yongen-Jaya Movie Theater and watch the movie Showtime Redemption (7/18) Charm +3"
+ },
+ {
+  "date": "09/20",
+  "day": "- Maruki: Councilor Rank 6",
+  "night": "- Sojiro: Hierophant Rank 4 Kindness +2"
+ },
+ {
+  "date": "09/21",
+  "day": "- Class answer: Central Europe Knowledge +1\n- Maruki: Councilor Rank 7 SP +5",
+  "night": "- Hifumi: Star Rank 8 Knowledge +1"
+ },
+ {
+  "date": "09/22",
+  "day": "- Accept Hifumi's invitation (7/10)",
+  "night": "- TV quiz: Ten years in prison\n- Ohya: Devil Rank 8 Charm +3"
+ },
+ {
+  "date": "09/23",
+  "day": "- Maruki: Councilor Rank 8",
+  "night": "- Ohya: Devil Rank 9"
+ },
+ {
+  "date": "09/24",
+  "day": "- Class answer: 20 white, 12 black Knowledge +1\n- Shinya (don't forget a Tower Persona): Tower Rank 2 Kindness +3",
+  "night": "- Save, then order the Sincere Omelette at Akihabara's Maid Cafe\n- If Clara makes a mistake, tell her to try harder"
+ },
+ {
+  "date": "09/25",
+  "day": "- Makoto: Priestess Rank 6",
+  "night": "- Chunky Katsu is available at the Fried Food Shop in Kichijoji"
+ },
+ {
+  "date": "09/26",
+  "day": "- Shinya: Tower Rank 3 Kindness +2",
+  "night": "- Sojiro: Hierophant Rank 5 Kindness +2"
+ },
+ {
+  "date": "09/27",
+  "day": "- Shibuya Central Street and talk to the Twins (8/13) Growth 2 Skill Card",
+  "night": "- Chihaya: Fortune Rank 7"
+ },
+ {
+  "date": "09/28",
+  "day": "- Class answers: Phantom; Vibration; Syndrome. Knowledge +1\n- Futaba: Hermit Rank 4",
+  "night": "- Crossword: \"Ranking\" Knowledge +1\n- Hifumi: Star Rank 9"
+ },
+ {
+  "date": "09/29",
+  "day": "- Class answer: Imperial Household Agency Knowledge +1\n- Futaba: Hermit Rank 5",
+  "night": "- TV quiz: Divulging someone's crimes\n- Chihaya: Hang out with Chihaya. This is not a Rank Up\n- Request \"Debunking the Psychic!\" received"
+ },
+ {
+  "date": "09/30",
+  "day": "- Yusuke: Emperor Rank 7",
+  "night": "- Ohya: Devil Rank 10"
+ },
+ {
+  "date": "10/01",
+  "day": "- Shinya: Tower Rank 4 Kindness +2",
+  "night": "- Iwai: Hanged Man Rank 2 Proficiency +2"
+ },
+ {
+  "date": "10/02",
+  "day": "- Makoto: Priestess Rank 7",
+  "night": "- Watch movie Back to the Ninja (8/18) with Futaba Hermit +3 and Knowledge +3"
+ },
+ {
+  "date": "10/03",
+  "day": "- Class answer: Stars Knowledge +1\n- Unknown Palace",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "10/04",
+  "day": "- Iwai: Hanged Man Rank 3 Proficiency +2\n- Speak to the Twins for Strength Rank 8",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "10/05",
+  "day": "- Read the book The Art of Automata during class",
+  "night": "- Watch the DVD Mouse M.D. (10/12) Kindness +3"
+ },
+ {
+  "date": "10/06",
+  "day": "- Class answer: Joseph-Ignace Guillotin Knowledge +1\n- Crossword: \"Black\" Knowledge +1\n- Sojiro: Hierophant Rank 6 Kindness +3",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "10/07",
+  "day": "- Maruki: Councilor Rank 9 SP +5",
+  "night": "- Mishima, he is in Akihabara: Moon Rank 6"
+ },
+ {
+  "date": "10/08",
+  "day": "- Shinya: Hang out with Shinya. This is not a rank up and the first requirement for his room decoration",
+  "night": "- Iwai: Hanged Man Rank 4 Proficiency +2"
+ },
+ {
+  "date": "10/09",
+  "day": "- Accept Futaba's invitation",
+  "night": "- Iwai: Hanged Man Rank 5 Proficiency +2"
+ },
+ {
+  "date": "10/10",
+  "day": "- Shinya: Tower Rank 5 Kindness +2",
+  "night": "- Crossword: \"Halloween\" Knowledge +1\n- Hifumi: Star Rank 10"
+ },
+ {
+  "date": "10/11",
+  "day": "- Class answer: Bouba. Knowledge +1",
+  "night": "- Fool Rank 9"
+ },
+ {
+  "date": "10/12",
+  "day": "- Judgement Rank 5",
+  "night": "- Use the DVD in your room to watch 31 Guts +3"
+ },
+ {
+  "date": "10/13",
+  "day": "- Use the DVD in your room to watch 31 (11/12) Guts +3 and Guts Rank 5",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "10/14",
+  "day": "- Play billiards for Technical Rank 4\n- Request \"The Killer Who Cleans Up Trash\" received",
+  "night": "- Sojiro: Hierophant Rank 7 Kindness +3"
+ },
+ {
+  "date": "10/15",
+  "day": "- Shinya: Tower Rank 6 Kindness +2",
+  "night": "- Iwai, this is not a Rank Up: Hang out with Iwai, this is not a Rank Up"
+ },
+ {
+  "date": "10/16",
+  "day": "- Futaba: Hermit Rank 6",
+  "night": "- Give Gear Girimehkala to the man in Kichijoji's alley; receive Hot Blooded Sword"
+ },
+ {
+  "date": "10/17",
+  "day": "- Exams day 1: 32 surfaces; It used to be one color; Black and white pictures",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "10/18",
+  "day": "- Exams day 2: Charles-Henri Sanson; It is a hereditary profession",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "10/19",
+  "day": "- Exams day 3: Slave labor; 3 bees in all of Europe",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "10/20",
+  "day": "- Use the DVD in your room to watch Tee Proficiency +3",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "10/21",
+  "day": "- Use the DVD in your room to watch Tee (12/12) Proficiency +3",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "10/22",
+  "day": "- Class answer: 15. Knowledge +1",
+  "night": "- Shinjuku Movie Theater and watch the movie Duhvengers (9/18) Kindness +3"
+ },
+ {
+  "date": "10/23",
+  "day": "- Return your DVD. There will be no more DVDs to watch from now on",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "10/24",
+  "day": "- Class answer: Memory bias. Knowledge +1",
+  "night": "- Mishima, this is not a Rank Up: Hang out with Mishima, this is not a Rank Up"
+ },
+ {
+  "date": "10/25",
+  "day": "- Play the game Gambla Goemom and use \"the technique\" Charm +2. If you don't win, reload\n- Save your game",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "10/26",
+  "day": "- You can't do anything today",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "10/27",
+  "day": "- Play the game Gambla Goemom (2/7) and use \"the technique\" Charm +2. If you don't win, reload\n- Save your game",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "10/28",
+  "day": "- Judgement Rank 6",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "10/29",
+  "day": "- First Casino Infiltration",
+  "night": "- Read the book Woman in the Dark (25/46) Proficiency +3"
+ },
+ {
+  "date": "10/30",
+  "day": "- Spend time with Shinya",
+  "night": "- Iwai: Hanged Man Rank 6"
+ },
+ {
+  "date": "10/31",
+  "day": "- Haru: Empress Rank 1",
+  "night": "- Crossword: \"Stalls\" Knowledge +1\n- Kichijoji and play darts, invite Akechi; You can use the Dart Set to make it easier\n- Save your game"
+ },
+ {
+  "date": "11/01",
+  "day": "- Shinya: Tower Rank 7",
+  "night": "- Ohya: While hanging out with a Rank 10 Confidant you don't need a matching Persona"
+ },
+ {
+  "date": "11/02",
+  "day": "- Class answer: A share of stolen goods Knowledge +1\n- Futaba: Hermit Rank 7\n- Request \"Daughter's Just a Meal Ticket\" received",
+  "night": "- Akechi: Justice Rank 7"
+ },
+ {
+  "date": "11/03",
+  "day": "- Accept Mishima's Invitation",
+  "night": "- Mishima: Moon Rank 7"
+ },
+ {
+  "date": "11/04",
+  "day": "- Class answer: A sword Knowledge +1\n- Crossword: \"Reward\" Knowledge +1\n- Akechi: Justice Rank 8",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "11/05",
+  "day": "- Iwai: Hanged Man Rank 7\n- Make sure you have a Hanged Man, Tower, and Priestess Personas before leaving\n- Talk to the Twins for Strength Rank 9",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "11/06",
+  "day": "- Accept Haru's invitation",
+  "night": "- Iwai: Hang out with Iwai. This is not a Rank Up\n- Request \"Shady Deal in the Shadows\" received"
+ },
+ {
+  "date": "11/07",
+  "day": "- Shinya: Tower Rank 8 Kindness +3\n- Request \"A Mother's Aggression\" received",
+  "night": "- Spend time with Hifumi"
+ },
+ {
+  "date": "11/08",
+  "day": "- Class answer: Any age Knowledge +1\n- Makoto: Priestess Rank 8",
+  "night": "- Kichijoji Penguin Sniper Lounge and play darts with Akechi to get him to Baton Pass Rank 3\n- Save your game\n- Since Morgana is already rank 3 and no one else joins you can skip the second game"
+ },
+ {
+  "date": "11/09",
+  "day": "- Explore Mementos with six requests\n- Leave with 20 Aluminum Sheets and 10 Liquid Mercury\n- Give Seth the required card; Strength Rank 10",
+  "night": "- Shibuya Central Street Movie Theater and watch the movie Admission Impossible (10/18) Proficiency +3"
+ },
+ {
+  "date": "11/10",
+  "day": "- Class answer: Crow's eyes are hard to see Knowledge +1\n- Futaba: Hermit Rank 8",
+  "night": "- TV quiz: Me in front of the TV\n- Sojiro: Hierophant Rank 8\n- Request \"The Money-Grubbing Uncle\" received"
+ },
+ {
+  "date": "11/11",
+  "day": "- Read the book Call Me Chief (29/46) during class Kindness +3",
+  "night": "- Sojiro: Hierophant Rank 9"
+ },
+ {
+  "date": "11/12",
+  "day": "- Class answer: Because the voice is synthetic Knowledge +1\n- Futaba: Hermit Rank 9",
+  "night": "- Spend time with Hifumi"
+ },
+ {
+  "date": "11/13",
+  "day": "- Futaba: Hermit Rank 10",
+  "night": "- Answer the text message to watch the movie Pach Saw (11/18) with Haru Empress +3 and Guts +3"
+ },
+ {
+  "date": "11/14",
+  "day": "- Class answer: Because of high altitude Knowledge +1\n- Haru: Empress Rank 2",
+  "night": "- Crossword: \"Bashing\" Knowledge +1\n- Sojiro: Hierophant Rank 10"
+ },
+ {
+  "date": "11/15",
+  "day": "- Class answer: His head was put on display Knowledge +1\n- Makoto: Priestess Rank 9",
+  "night": "- Chihaya: Fortune Rank 8"
+ },
+ {
+  "date": "11/16",
+  "day": "- Spend time with Ryuji",
+  "night": "- Mishima: Moon Rank 8"
+ },
+ {
+  "date": "11/17",
+  "day": "- Class answer: Cochleoid Knowledge +1\n- Makoto: Priestess Rank 10\n- Request \"Man of Many Faces and Debts\" received",
+  "night": "- Chihaya: Fortune Rank 9"
+ },
+ {
+  "date": "11/18",
+  "day": "- Councillor Rank 10",
+  "night": "- Now, play the game Featherman Seeker and use \"the Technique\" Knowledge +2. If you don't win, then reload\n- Save your game"
+ },
+ {
+  "date": "11/19",
+  "day": "- Steal Sae's Heart",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "11/20",
+  "day": "- Save your game when given the chance. By answering incorrectly to Sae, you will get the bad ending\n- Judgement Rank 10",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "11/21",
+  "day": "- You can't do anything today",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "11/22",
+  "day": "- Play the game Featherman Seeker and use \"the Technique\" Knowledge +2. If you don't win, reload\n- Save your game",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "11/23",
+  "day": "- Play the game Featherman Seeker and use \"the Technique\" Knowledge +2. If you don't win, reload\n- Save your game",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "11/24",
+  "day": "- During this infiltration you won't be able to freely explore, just follow the path",
+  "night": "- TV quiz: Speaker of the House decides\n- Play game Punch Ouch and use \"the Technique\" Charm +2. If you don't win, reload\n- Save your game"
+ },
+ {
+  "date": "11/25",
+  "day": "- Yusuke: Emperor Rank 8\n- Request \"Swindling Old Folk is Pretty Low\" received",
+  "night": "- You can go to Akihabara Retro Store and get an accessory for beating any Retro Game"
+ },
+ {
+  "date": "11/26",
+  "day": "- Shinya: Tower Rank 9 Kindness +3",
+  "night": "- Iwai: Hanged Man Rank 8 Proficiency +3"
+ },
+ {
+  "date": "11/27",
+  "day": "- Yusuke: Emperor Rank 9",
+  "night": "- Iwai: Hanged Man Rank 9"
+ },
+ {
+  "date": "11/28",
+  "day": "- Yusuke: Emperor Rank 10",
+  "night": "- Crossword: \"Charisma\" Knowledge +1\n- Yongen-Jaya Movie Theater and watch the movie Over the Pigeon's Nest (12/18) Kindness +3"
+ },
+ {
+  "date": "11/29",
+  "day": "- Haru: Empress Rank 3",
+  "night": "- Chihaya: Fortune Rank 10"
+ },
+ {
+  "date": "11/30",
+  "day": "- Spend time with Futaba",
+  "night": "- Akihabara and buy the Robot Vacuum from the Electronics Shop"
+ },
+ {
+  "date": "12/01",
+  "day": "- Haru: Empress Rank 4",
+  "night": "- Iwai: Hanged Man Rank 10 Proficiency +2"
+ },
+ {
+  "date": "12/02",
+  "day": "- Haru: Empress Rank 5",
+  "night": "- Crossword: Influenza. Knowledge +1\n- Buy the Blaring Alarm Clock from Akihabara's Electronics Store"
+ },
+ {
+  "date": "12/03",
+  "day": "- Shinya: Tower Rank 10 Kindness +1",
+  "night": "- Shibuya Central Street and talk to the Twins (12/13) Heat Riser Skill Card"
+ },
+ {
+  "date": "12/04",
+  "day": "- Spend time with Yusuke",
+  "night": "- Kichijoji and enter the Jazz Club"
+ },
+ {
+  "date": "12/05",
+  "day": "- Haru: Empress Rank 6",
+  "night": "- Buy 7 Medium Boilies Proficiency +1\n- Save your game"
+ },
+ {
+  "date": "12/06",
+  "day": "- Haru: Empress Rank 7",
+  "night": "- Spend time with Chihaya"
+ },
+ {
+  "date": "12/07",
+  "day": "- Spend time with Futaba",
+  "night": "- Crossword: Illuminate. Knowledge +1\n- Watch Clean Hard (13/18) at Shibuya's theater. Kindness +3"
+ },
+ {
+  "date": "12/08",
+  "day": "- TV quiz: Attempted murder\n- Chihaya: Justice Rank 10\n- Make sure you have an Empress Persona before leaving",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "12/09",
+  "day": "- Send the Calling Card and steal Shido's Heart\n- Bring party-wide buff, debuff, and status-recovery skills",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "12/10",
+  "day": "- Haru: Empress Rank 8\n- Request \"Lady-Killer's Ballad\" received",
+  "night": "- Order the Sincere Omelette at Akihabara's Maid Cafe; Clara's result does not matter"
+ },
+ {
+  "date": "12/11",
+  "day": "- Explore Mementos (You have 4 requests)",
+  "night": "- Kichijoji and enter the Jazz Club"
+ },
+ {
+  "date": "12/12",
+  "day": "- Haru: Empress Rank 9",
+  "night": "- Crossword: Approval. Knowledge +1\n- Mishima: Moon Rank 9"
+ },
+ {
+  "date": "12/13",
+  "day": "- Spend time with Ryuji",
+  "night": "- Save, then buy one Suspicious Boilie\n- Split remaining points between Medium and Large Boilies"
+ },
+ {
+  "date": "12/14",
+  "day": "- Spend time with Kasumi",
+  "night": "- Play the game Punch Ouch and use the Technique Charm +2. If you don't win, reload\n- Save your game"
+ },
+ {
+  "date": "12/15",
+  "day": "- TV quiz: Can't be done by wanted criminals\n- Spend time with Makoto",
+  "night": "- Mishima: Moon Rank 10"
+ },
+ {
+  "date": "12/16",
+  "day": "- Haru: Empress Rank 10",
+  "night": "- Keep fishing and give priority to fishes with Prize Tags and large, then medium, then small boilies\n- Save your game"
+ },
+ {
+  "date": "12/17",
+  "day": "- Spend time with Yusuke",
+  "night": "- Use Mega Fertilizer on the plant Kindness +3"
+ },
+ {
+  "date": "12/18",
+  "day": "- Play the game Punch Ouch (4/7) and use the Technique Charm +2. If you don't win, reload\n- Save your game",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "12/19",
+  "day": "- Studying with the team Knowledge +3",
+  "night": "- Crossword: Christmas. Knowledge +1\n- Watch Merry Christmess (14/18) at Yongen-Jaya's theater. Guts +3"
+ },
+ {
+  "date": "12/20",
+  "day": "- Exams day 1: \"D\"; Over one billion yen; Having his head displayed; Public performance",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "12/21",
+  "day": "- Exams day 2: Hearts; Attend",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "12/22",
+  "day": "- Exams day 3: Japan; Dreadnought\n- Spend the afternoon with Yusuke in Ueno",
+  "night": "- Collect the exam reward from Sojiro"
+ },
+ {
+  "date": "12/23",
+  "day": "- Play the game Train of Life and use the Technique Kindness +2. If you don't win, reload\n- Save your game\n- Magician Rank 10",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "12/24",
+  "day": "- Capture Hope Diamond and Crystal Skull if still needed\n- Refuse Igor's deal\n- Fool Rank 10",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "12/25",
+  "day": "- You can't do anything during this period",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "12/26",
+  "day": "- You can't do anything during this period",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "12/27",
+  "day": "- You can't do anything during this period",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "12/28",
+  "day": "- You can't do anything during this period",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "12/29",
+  "day": "- You can't do anything during this period",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "12/30",
+  "day": "- You can't do anything during this period",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "12/31",
+  "day": "- You can't do anything during this period",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "01/01",
+  "day": "- You can't do anything today",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "01/02",
+  "day": "- During this infiltration you won't be able to freely explore, so just follow the path",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "01/03",
+  "day": "- Visit every teammate across the city; the order does not matter",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "01/04",
+  "day": "- Go see Makoto in Shibuya Underground Walkway",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "01/05",
+  "day": "- Go see Futaba in Akihabara",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "01/06",
+  "day": "- Go see Haru in Kichijoji",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "01/07",
+  "day": "- Go see Ryuji in Shujin Academy",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "01/08",
+  "day": "- Go see Yusuke in Ueno",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "01/09",
+  "day": "- During this infiltration, you won't be able to freely explore, so just follow the path",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "01/10",
+  "day": "- Morgana's Awakening",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "01/11",
+  "day": "- Class answers: How numerous they are; The Eight Million Gods. Charm +1; Lovers +2",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "01/12",
+  "day": "- Third Laboratory infiltration; defeat the Ravenous Dragon for its Sooty Scale drop\n- Faith Arcana reborn; Faith can now advance to Rank 10",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "01/13",
+  "day": "- Spend time with Ann",
+  "night": "- Spend time with Lavenza (13/13) Enduring Soul Skill Card\n- Request \"A Small Cry for Help\" received"
+ },
+ {
+  "date": "01/14",
+  "day": "- Class answer: Iwate Knowledge +1\n- Spend time with Ryuji",
+  "night": "- Crossword: Resolution. Knowledge +1\n- Save, then watch March of the Lambs (15/18). Proficiency +3"
+ },
+ {
+  "date": "01/15",
+  "day": "- Spend time with Futaba",
+  "night": "- Kichijoji and enter the Jazz Club"
+ },
+ {
+  "date": "01/16",
+  "day": "- Spend time with Yusuke",
+  "night": "- You can purchase anything that you want from the fishing shop Proficiency +1\n- Save your game"
+ },
+ {
+  "date": "01/17",
+  "day": "- Spend time with Makoto",
+  "night": "- Kichijoji and play darts, invite Sumire\n- Save your game\n- Your entire team has Baton Pass Rank 3 Proficiency +2"
+ },
+ {
+  "date": "01/18",
+  "day": "- Class answer: Impressive Knowledge +1\n- Spend time with Haru",
+  "night": "- Shinjuku Movie Theater and watch the movie Bite Club (16/18) Guts +3"
+ },
+ {
+  "date": "01/19",
+  "day": "- Sumire: Faith Rank 6 HP +5",
+  "night": "- Crossword: Dionysus. Knowledge +1\n- Take Big Bang Challenge (2/3); gain +2 in four social stats\n- Ask Kawakami to make four Treasure Traps"
+ },
+ {
+  "date": "01/20",
+  "day": "- Leave some stamps for the final Mementos visit\n- Carry a Faith Persona before leaving",
+  "night": "- Play the game Train of Life and use the Technique Kindness +2. If you don't win, reload"
+ },
+ {
+  "date": "01/21",
+  "day": "- Class answer: A snake Knowledge +1\n- Sumire: Faith Rank 7 HP +5",
+  "night": "- Play the game Train of Life and use the Technique (5/7) Kindness +2. If you don't win, reload\n- Save your game"
+ },
+ {
+  "date": "01/22",
+  "day": "- Sumire: Faith Rank 8",
+  "night": "- Kichijoji and enter the Jazz Club"
+ },
+ {
+  "date": "01/23",
+  "day": "- Sumire: Faith Rank 9",
+  "night": "- Crossword: Lachesis. Knowledge +1\n- Take Big Bang Challenge (3/3); gain +3 in four social stats"
+ },
+ {
+  "date": "01/24",
+  "day": "- Class answer: Kind-hearted (Negative) (Resentful) Knowledge +1\n- Spend time with Haru",
+  "night": "- Save your game"
+ },
+ {
+  "date": "01/25",
+  "day": "- Sumire: Faith Rank 10",
+  "night": "- Save your game"
+ },
+ {
+  "date": "01/26",
+  "day": "- When you reach the treasure, leave the Palace\n- Save your game",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "01/27",
+  "day": "- Class answer: To friends of friends of friends Knowledge +1\n- Shibuya Central Street Movie Theater and watch the movie Finding Beemo (17/18) Charm +3\n- Request \"Fake-Man Show\" received",
+  "night": "- Save, then solve the crossword: Orochi. Knowledge +1"
+ },
+ {
+  "date": "01/28",
+  "day": "- Do not linger on one Mementos floor unless prepared to face the Reaper\n- Request An Idol and a Unicorn received",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "01/29",
+  "day": "- Spend time with Makoto",
+  "night": "- Kichijoji and enter the Jazz Club"
+ },
+ {
+  "date": "01/30",
+  "day": "- Meditate at Kichijoji's temple to increase maximum SP",
+  "night": "- Play the game Golfer Sarutahiko (7/7) and use the Technique Proficiency +2. If you don't win, reload\n- Save your game"
+ },
+ {
+  "date": "01/31",
+  "day": "- Save, then train at Protein Lovers Gym; use a Protein item if available",
+  "night": "- No scheduled activity."
+ },
+ {
+  "date": "02/01",
+  "day": "- Yongen-Jaya Movie Theater and watch the movie The Goodfather (18/18) Kindness +2",
+  "night": "- Free evening: fuse the ultimate Persona for each completed Confidant"
+ },
+ {
+  "date": "02/02",
+  "day": "- Spend time with Sumire",
+  "night": "- Maruki will stop by LeBlanc and offer you a deal again. You need to refuse"
+ },
+ {
+  "date": "02/03",
+  "day": "- The Final Battle",
+  "night": "- No scheduled activity."
+ }
+]

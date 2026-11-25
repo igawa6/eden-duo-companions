@@ -27,7 +27,7 @@ bool Reader::DispatchAction(const char* action, s64 argument) {
            UiAction(action, argument);
 }
 bool Reader::ValidPage(s64 p) {
-    return (p >= PageHub && p <= PageEquipCand) || (p >= PageField && p <= PageSocial) ||
+    return (p >= PageHub && p <= PageEquipCand) || (p >= PageField && p <= PageGuide) ||
            p == PageAll;
 }
 void Reader::OpenPage(int page) {

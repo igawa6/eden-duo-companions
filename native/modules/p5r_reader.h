@@ -176,6 +176,7 @@ struct Snapshot {
     u16 field_major{}, field_minor{}, at_dungeon{};
     u32 money{};
     std::string date;
+    u8 date_month{}, date_day{}, date_weekday{}, date_phase{};
     std::array<Member, PartySize> party{};
     Roster roster;  // 7E3970 list (SKILL / ITEM)
     Roster eroster; // 7E3BB0 list (STATS / EQUIP)
@@ -270,6 +271,7 @@ public:
         PageField = 20,
         PageBattle = 21,
         PageSocial = 22,
+        PageGuide = 23,
         PageAll = 99 // diagnostics/tests: every list published (the pre-0.8 behaviour)
     };
 

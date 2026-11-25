@@ -446,8 +446,12 @@ void Reader::ReadDate(Snapshot& out) const {
     while (index < 11 && rest >= static_cast<unsigned>(Lengths[index]))
         rest -= Lengths[index++];
     const unsigned month = (index + 3) % 12 + 1;
+    out.date_month = static_cast<u8>(month);
+    out.date_day = static_cast<u8>(rest + 1);
+    out.date_weekday = static_cast<u8>((day + 5) % 7);
+    out.date_phase = date[2];
     out.date = std::to_string(month) + "/" + std::to_string(rest + 1) + " " +
-               Weekdays[(day + 5) % 7] + "  " + Phases[date[2]];
+               Weekdays[out.date_weekday] + "  " + Phases[out.date_phase];
     out.date_ready = true;
 }
 void Reader::Publish(const Snapshot& out) const {
@@ -476,6 +480,10 @@ void Reader::Publish(const Snapshot& out) const {
     PublishMap(out, map_ready);
     PublishBattle(out);
     I64("date.ready", out.ready && out.date_ready);
+    I64("date.month", out.ready && out.date_ready ? out.date_month : 0);
+    I64("date.day", out.ready && out.date_ready ? out.date_day : 0);
+    I64("date.weekday", out.ready && out.date_ready ? out.date_weekday : 0);
+    I64("date.phase", out.ready && out.date_ready ? out.date_phase : 0);
     Text("live.date", out.ready && out.date_ready ? out.date.c_str() : "");
     constexpr std::array<const char*, 7> Status{
         "Waiting for gameplay", "TOWN / LIVE", "DUNGEON / LIVE", "BATTLE / LIVE",
