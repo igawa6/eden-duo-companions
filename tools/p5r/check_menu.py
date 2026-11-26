@@ -30,6 +30,8 @@ for p in m['pages']:
                 chk(v, p['id'])
         for s in w.get('src_names', []):
             chk(s, p['id'])
+        for threshold in w.get('src_thresholds', []):
+            chk(threshold.get('src', ''), p['id'])
         if w.get('on_tap') and w['on_tap'] not in m['actions']:
             bad.append(f"{p['id']}: on_tap {w['on_tap']} has no action")
 # v0.8: every ui.open tap names a page id with a ui.page page_bind; every module action is one the
@@ -42,7 +44,7 @@ for pid in ui_ids.values():
 MODULE_ACTIONS = {'persona_change', 'skill_use', 'persona_select', 'skill_select', 'persona_skill_select',
                   'item_tab', 'item_select', 'item_use', 'equip_select', 'equip_change', 'confidant_select',
                   'ui_open', 'equip_pick', 'item_use_sel', 'equip_change_sel', 'persona_change_sel',
-                  'skill_use_sel',
+                  'skill_use_sel', 'oled_dismiss',
                   'request_tab', 'calendar_select', 'calendar_month'}  # ui_b REQUEST tabs / CALENDAR day pick + L/R: m_data2 module
 for n, a in m['actions'].items():
     if a.get('kind') == 'module' and a.get('action') not in MODULE_ACTIONS:

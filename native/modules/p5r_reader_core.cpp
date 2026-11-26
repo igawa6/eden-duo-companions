@@ -31,6 +31,15 @@ void Reader::Sample(const EdenDsmodHostApi& api) {
     host = api;
     EnsureText();
     Snapshot next;
+    const auto now = OledProtection::Clock::now();
+    const bool was_protected = oled.Active();
+    oled.Update(now);
+    if (was_protected != oled.Active() && host.log) {
+        host.log(host.userdata, EDEN_DSMOD_LOG_INFO,
+                 oled.Active() ? "P5R OLED protection started" : "P5R OLED protection ended");
+    }
+    // Leave the first automatic route out of the waiting page armed while protection is on.
+    const bool hold_page = last_mode >= 0 && oled.Active();
     if ((resolved || Resolve()) && ReadSnapshot(next)) {
         next.ready = true;
         // Save-state values; only exposed while the gameplay gate above holds. They change
@@ -47,7 +56,7 @@ void Reader::Sample(const EdenDsmodHostApi& api) {
             }
             next.social = social_cache;
         }
-        TrackPage(next);
+        TrackPage(next, was_protected || hold_page);
         SamplePersona(next);
         SampleBattleAllies(next);
         last_party = next.party;
@@ -63,7 +72,7 @@ void Reader::Sample(const EdenDsmodHostApi& api) {
         if (dreq.pending)
             DirectFinish(false, "left gameplay");
         idrv.button = -1;
-        if (ui_page != PageNone && last_mode > 0)
+        if (ui_page != PageNone && last_mode > 0 && !was_protected && !hold_page)
             ui_page = PageNone; // the page binds send the companion to waiting
         if (last_mode >= 0)
             last_mode = 0;
@@ -83,7 +92,7 @@ void Reader::Sample(const EdenDsmodHostApi& api) {
     SampleBgm(next.ready);
     // the page status line keeps a drive's result for ~10 s (60 Hz samples), then clears
     drive_quiet = DriveBusy() ? 0 : std::min<unsigned>(drive_quiet + 1, DriveResultShown);
-    Publish(next);
+    Publish(next, hold_page);
     battle_seen = next.ready && next.battle.active && next.battle.ready;
     battle_stats_wanted = false;
     if (battle_seen)
@@ -454,10 +463,13 @@ void Reader::ReadDate(Snapshot& out) const {
                Weekdays[out.date_weekday] + "  " + Phases[out.date_phase];
     out.date_ready = true;
 }
-void Reader::Publish(const Snapshot& out) const {
+void Reader::Publish(const Snapshot& out, bool hold_page) const {
     if (host.begin_output)
         host.begin_output(host.userdata);
     I64("live.ready", out.ready);
+    I64("oled.active", oled.Active());
+    I64("oled.elapsed_ms", oled.Elapsed().count());
+    I64("oled.hold_page", hold_page);
     I64("live.money", out.ready ? out.money : 0);
     I64("state.scene", out.scene);
     // FLD_CHECK_DUNGEON tests this major-field range; +0x1fe stays zero even inside a
@@ -485,6 +497,13 @@ void Reader::Publish(const Snapshot& out) const {
     I64("date.weekday", out.ready && out.date_ready ? out.date_weekday : 0);
     I64("date.phase", out.ready && out.date_ready ? out.date_phase : 0);
     Text("live.date", out.ready && out.date_ready ? out.date.c_str() : "");
+    if (out.ready && out.date_ready && (ui_page == PageNone || ui_page == PageGuide)) {
+        // Each source GIF frame lasts 40 ms. A monotonic clock preserves its cadence even
+        // when the host samples at a different rate.
+        const auto elapsed = std::chrono::steady_clock::now().time_since_epoch();
+        I64("guide.arrow.tick", std::chrono::duration_cast<std::chrono::milliseconds>(elapsed)
+                                   .count() / 40);
+    }
     constexpr std::array<const char*, 7> Status{
         "Waiting for gameplay", "TOWN / LIVE", "DUNGEON / LIVE", "BATTLE / LIVE",
         "DIALOGUE / LIVE",      "MENU / LIVE", "ANALYZE / LIVE"};

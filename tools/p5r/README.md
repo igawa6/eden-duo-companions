@@ -44,6 +44,15 @@ an inclusive range (`07/13-07/15`), or explicitly listed dates (`05/11 & 05/12`)
 shared row displays the same list.
 <https://steamcommunity.com/sharedfiles/filedetails/?id=2877808380>
 
+The animated scroll arrow uses the white accent from Cecilia Márquez's
+[Futaba Saying TOP KEK](https://www.behance.net/gallery/156892139/Futaba-Saying-TOP-KEK-Persona-5-Royal-Fanart).
+The Guide plays the 62 × 88 px cells in `guide_scroll_arrow.png` at 31 × 44 px, in the order
+recorded in `guide_arrow_frames.json` and at 40 ms per frame.
+
+The OLED overlay uses the 46 frames from [Black and White Fire by Andrew Mark on Pinterest](https://www.pinterest.com/pin/127437864445873473/).
+The PNG frames retain the GIF's original pixel scale and 70 ms frame timing. Only the static black
+margins were cropped, and the companion's black backdrop fills that space.
+
 ## Inputs
 
 All inputs are set in `p5r_paths.py`, each through an environment variable. An unset variable
