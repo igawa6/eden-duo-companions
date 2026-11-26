@@ -654,6 +654,8 @@ if(BUILD_TESTING AND NOT ANDROID)
     dsmod_add_test(dsmod-fe3h-language KEEP_ASSERTS SOURCES fe3h_language_test.cpp fe3h_language.cpp)
     dsmod_add_test(dsmod-fe3h-labels KEEP_ASSERTS
         SOURCES fe3h_labels_test.cpp fe3h_labels.cpp fe3h_language.cpp)
+    dsmod_add_test(dsmod-fe3h-romfs KEEP_ASSERTS
+        SOURCES fe3h_romfs_test.cpp fe3h_romfs.cpp dread_mapgen_util.cpp)
 endif()
 
 
@@ -725,6 +727,28 @@ set(DQ3_OOZ_SOURCES
     third_party/ooz/ooz.h
     third_party/ooz/ooz_simd.h
     third_party/ooz/stdafx.h)
+
+dsmod_add_module(dsmod-za EXCLUDE_FROM_ALL
+    TITLE 0100F43008C44000
+    SOURCES 0100F43008C44000.cpp za_live.cpp za_save.cpp za_assets.cpp
+        ${DQ3_OOZ_SOURCES} "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+    INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder"
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_save_extensions)
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-za-save KEEP_ASSERTS SOURCES 0100F43008C44000_test.cpp za_save.cpp)
+    dsmod_add_test(dsmod-za-live KEEP_ASSERTS SOURCES za_live_test.cpp za_save.cpp)
+    dsmod_add_test(dsmod-za-mailbox KEEP_ASSERTS SOURCES za_guest_mailbox_test.cpp)
+    dsmod_add_test(dsmod-za-build KEEP_ASSERTS SOURCES za_build_test.cpp)
+    dsmod_add_test(dsmod-za-language KEEP_ASSERTS
+        SOURCES za_language_test.cpp za_assets.cpp za_save.cpp ${DQ3_OOZ_SOURCES}
+            "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+        INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
+    set_tests_properties(dsmod-za-live dsmod-za-language PROPERTIES SKIP_RETURN_CODE 77)
+    if(WIN32)
+        dsmod_add_test(dsmod-za-module-host KEEP_ASSERTS SOURCES za_module_host_test.cpp)
+        set_tests_properties(dsmod-za-module-host PROPERTIES SKIP_RETURN_CODE 77)
+    endif()
+endif()
 # ooz type-puns through pointer casts; its upstream code is kept as is (warnings off). Its LZ
 # copies read 8-byte words that overlap the bytes they write (delta literals at a small negative
 # last offset); GCC's vectorizer at -O3 reorders those and decodes wrongly (found by the
@@ -1573,4 +1597,42 @@ if(BUILD_TESTING AND NOT ANDROID)
         01002DA013484000.cpp sshd_art.cpp sshd_dpad.cpp sshd_hudhide.cpp)
     dsmod_add_test(dsmod-sshd-swipe KEEP_ASSERTS SOURCES sshd_swipe_test.cpp
         01002DA013484000.cpp sshd_art.cpp sshd_dpad.cpp sshd_hudhide.cpp)
+endif()
+
+# FINAL FANTASY RESONANCE 1.0.1 (update): party, items, quests, live map and battle panel; battle commands
+# by touch through button presses; fast travel, item use, equipment, quest tracking and menu sounds through the package's guest helper
+# (native/helper/ffr_guest_helper.S, tools/ffr/build_helper_plan.py). Art, fonts and English text are decoded at runtime from the
+# player's own FFRS-Switch.utoc/.ucas and FFRS-Switch.pak (Oodle via the vendored ooz).
+set(FFR_CORE_SOURCES
+    ffr_assets.cpp
+    ffr_assets.h
+    ffr_draw.cpp
+    ffr_draw.h
+    ffr_pages.cpp
+    ffr_pages.h
+    ffr_reader.cpp
+    ffr_reader.h
+    third_party/stb_truetype.h
+    "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+    ${DQ3_OOZ_SOURCES})
+dsmod_add_module(dsmod-ffr EXCLUDE_FROM_ALL
+    TITLE 0100606026F12000
+    SOURCES 0100606026F12000.cpp ${FFR_CORE_SOURCES}
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions
+    INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-ffr KEEP_ASSERTS
+        SOURCES 0100606026F12000_test.cpp 0100606026F12000.cpp ${FFR_CORE_SOURCES}
+        INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
+endif()
+
+# The Legend of Zelda: Tears of the Kingdom 1.4.3 (v720896): read-only status, map, items. Reads the GameData
+# manager and the player actor; art, font and text come from an art pack the player builds from their own game
+# (tools/totk/make_art.py), nothing is decoded in the module. Test: no game files needed.
+dsmod_add_module(dsmod-totk EXCLUDE_FROM_ALL
+    TITLE 0100F2C0115B6000
+    SOURCES 0100F2C0115B6000.cpp totk_gamedata.h
+    EXPORTS eden_dsmod_get_module)
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-totk KEEP_ASSERTS SOURCES 0100F2C0115B6000_test.cpp 0100F2C0115B6000.cpp)
 endif()
