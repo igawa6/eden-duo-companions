@@ -167,15 +167,12 @@ def add_derived(manifest: dict, name: str, **definition) -> str:
 
 def set_page_backgrounds(manifest: dict) -> None:
     manifest["background"] = BLACK
-    canvas = [0, 0, manifest["canvas_w"], manifest["canvas_h"]]
+    menu_backdrops = {"menu.background", "menu.backdrop.slab", "menu.backdrop.hero"}
     for page in manifest["pages"]:
-        if page["id"] == "live":
-            # The Menu hub has translucent game art over its original background.
-            widgets = page["widgets"]
-            if not any(widget.get("id") == "menu.background" for widget in widgets):
-                widgets.insert(0, box(canvas, MENU_BACKGROUND, id="menu.background"))
-            continue
-        for widget in page["widgets"]:
+        widgets = page["widgets"]
+        # Expose the black canvas under the Menu hub and submenu controls.
+        widgets[:] = [widget for widget in widgets if widget.get("id") not in menu_backdrops]
+        for widget in widgets:
             if widget.get("type") == "map" and widget.get("bg") == MENU_BACKGROUND:
                 widget["bg"] = BLACK
             if widget.get("type") == "image" and widget.get("color") in (
