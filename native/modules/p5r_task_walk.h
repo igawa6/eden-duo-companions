@@ -3,7 +3,7 @@
 #pragma once
 // One walk of the game's two registered-task lists (task manager main+2209F50, heads +0x2C40 /
 // +0x2C30, links +0x80 / +0x70) shared by every per-sample task-name lookup that used to walk
-// them on its own (field battle probe p5r_enemy::Sample, camp-menu probe CAMP_MAIN). The walk
+// them on its own (battle, camp-menu and road-map probes). The walk
 // records exactly what each reproduced lookup read (status, link, name pointer, name bytes) so
 // each lookup can replay its own stop rules over the recorded entries.
 #include <array>
@@ -18,6 +18,7 @@ using namespace dsmod_sdk::int_types;
 constexpr u64 Manager = 0x2209f50;
 constexpr std::array<u64, 2> Heads{0x2c40, 0x2c30}, Links{0x80, 0x70};
 constexpr unsigned MaxTasks = 256;
+constexpr char RoadMapName[] = "road map(FLD)";
 
 enum NameState : std::uint8_t {
     NameSkipped = 0, // status 3 (dying): no lookup reads the name
@@ -31,6 +32,7 @@ struct Entry {
     std::uint32_t status{};
     NameState name_state{};
     std::array<char, 10> name{};
+    bool road_map{};
 };
 enum End : std::uint8_t {
     EndNull = 0,   // reached a null link
@@ -111,9 +113,15 @@ void Take(Read&& read, u64 main, Walk& w) {
                 std::array<char, 7> short_name{};
                 if (!ptr_ok && !get(task, 0x18, ptr))
                     e.name_state = NamePtrFailed;
-                else if (get(ptr, 0, e.name))
+                else if (get(ptr, 0, e.name)) {
                     e.name_state = Name10;
-                else if (get(ptr, 0, short_name)) {
+                    if (std::memcmp(e.name.data(), RoadMapName, e.name.size()) == 0) {
+                        std::array<char, sizeof(RoadMapName) - 10> suffix{};
+                        e.road_map = get(ptr, e.name.size(), suffix) &&
+                                     std::memcmp(suffix.data(), RoadMapName + e.name.size(),
+                                                 suffix.size()) == 0;
+                    }
+                } else if (get(ptr, 0, short_name)) {
                     e.name_state = Name7;
                     std::memcpy(e.name.data(), short_name.data(), short_name.size());
                 } else

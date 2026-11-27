@@ -39,7 +39,7 @@ public:
 
 private:
     using Milliseconds = std::chrono::milliseconds;
-    static constexpr Milliseconds ViewTime{30'000};
+    static constexpr std::chrono::minutes ViewTime{1};
 
     std::optional<Clock::time_point> view_started;
     std::optional<Clock::time_point> protection_started;

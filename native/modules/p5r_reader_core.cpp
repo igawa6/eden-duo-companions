@@ -100,6 +100,7 @@ void Reader::Sample(const EdenDsmodHostApi& api) {
             if (m.id && !BattleStats(m.id))
                 battle_stats_wanted = true;
     ui_reopen = false;
+    opening_map = false;
 }
 // Resolve ADRP + unsigned-immediate LDR/ADD. Require the expected opcode and registers;
 // only page/offset immediates may vary. This reads the actual updated executable's globals.
@@ -354,7 +355,7 @@ bool Reader::ReadSnapshot(Snapshot& out) const {
                 NeedPersona() || NeedInventory() || DriveBusy() ||
                     (battle_seen && bally_age + 1 >= PersonaPeriod));
     ReadDate(out);
-    // One walk of the task lists serves the battle probe and the camp-menu probe below.
+    // One walk of the task lists serves the battle, camp-menu and Map probes.
     p5r_tasks::Take([&](u64 at, void* dst, size_t size) { return ReadBytes(at, dst, size); },
                     host.main_base, task_walk);
     out.battle = p5r_enemy::Sample(
@@ -369,8 +370,14 @@ bool Reader::ReadSnapshot(Snapshot& out) const {
     out.dialogue = Dialogue(out.talk);
     out.menu = p5r_tasks::HasCampMain(task_walk); // == Menu() over the same walk
     SampleBattle(out);
-    if (out.scene == 4)
-        SampleMap(out, field_context);
+    if (out.scene == 4) {
+        const char* page = host.get_text ? host.get_text(host.userdata, "__page") : nullptr;
+        // An explicit Map action can switch pages immediately after this sample. Older hosts
+        // that cannot report their current page keep receiving the live map details.
+        const bool map_details =
+            !page || !*page || std::strcmp(page, "field") == 0 || opening_map || ui_page == PageAll;
+        SampleMap(out, field_context, map_details);
+    }
     RecheckAnalysis(out);
     // Reject a torn sample if a scene transition or party change began during the reads.
     std::array<u16, RosterMax> check_ids{};

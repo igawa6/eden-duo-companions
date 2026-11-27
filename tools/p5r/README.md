@@ -24,9 +24,8 @@ game files the module will read. That is why a rebuild needs your own unpacked c
    GUIDE navigation button from `guide_schedule.json`.
 6. `prune_derived.py`: drops derived values that nothing reads.
    `preload_art.py`: the pages that open the START MENU carry its art as invisible 1x1 widgets,
-   and the hub carries the art of the eight menu pages, so the host has built those images before
-   the page opens. Without them the first open after loading a save faded in with missing tiles
-   and money digits. It replays recipes to keep one page's art under the host's image budget.
+   and the hub carries the art for SKILL, ITEM and EQUIP. The other five submenu pages load
+   their art on demand. The generator replays recipes to check each preload page's image budget.
 7. Strips the modules and copies them in. `sync_v08.py` pins their sha256 and the version.
    `set_min_runtime.py` sets `min_runtime`.
 8. `check_menu.py`: static checks. Every `module:p5r:<id>` has a recipe and every tap names an

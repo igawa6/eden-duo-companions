@@ -33,6 +33,7 @@ bool Reader::ValidPage(s64 p) {
 void Reader::OpenPage(int page) {
     ui_reopen = page == ui_page; // republish the edge: the page may have been left by hand
     ui_page = page;
+    opening_map = page == PageField;
     persona_age = PersonaPeriod;
     inv_slow_age = InvSlowPeriod;
     social_age = SocialPeriod;

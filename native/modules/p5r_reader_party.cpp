@@ -14,24 +14,40 @@ namespace p5r_module {
 
 bool Reader::ReadMember(u16 id, Member& member) const {
     member = {};
+    if (id < 1 || id > 10)
+        return false;
     const u64 unit = units + UnitStride * id;
     u16 kind{};
     u32 member_id{};
     member.id = id;
-    if (id < 1 || id > 10 || !Read(unit + 4, kind) || kind != 1 || !Read(unit + 8, member_id) ||
-        member_id != member.id || !Read(unit + 0xc, member.hp) || !Read(unit + 0x10, member.sp) ||
-        member.hp > 999 || member.sp > 999)
+    // Read the adjacent unit fields together, with the original reads for sparse mappings.
+    std::array<u32, 4> header{};
+    if (Read(unit + 4, header)) {
+        std::memcpy(&kind, header.data(), sizeof(kind));
+        member_id = header[1];
+        member.hp = header[2];
+        member.sp = header[3];
+    } else if (!Read(unit + 4, kind) || !Read(unit + 8, member_id) ||
+               !Read(unit + 0xc, member.hp) || !Read(unit + 0x10, member.sp)) {
+        return false;
+    }
+    if (kind != 1 || member_id != member.id || member.hp > 999 || member.sp > 999)
         return false;
     if (member.id == 1) {
         if (!Read(unit + 0x18, member.level))
             return false;
     } else {
         u16 slot{};
-        u8 level{}, valid{};
-        if (!Read(unit + 0x40, slot) || slot >= 12 || !Read(unit + 0x44 + 0x30 * slot, valid) ||
-            !(valid & 1) || !Read(unit + 0x48 + 0x30 * slot, level))
+        if (!Read(unit + 0x40, slot) || slot >= 12)
             return false;
-        member.level = level;
+        const u64 persona = unit + 0x44 + 0x30 * slot;
+        std::array<u8, 5> fields{};
+        if (!Read(persona, fields) &&
+            (!Read(persona, fields.front()) || !Read(persona + 4, fields.back())))
+            return false;
+        if (!(fields.front() & 1))
+            return false;
+        member.level = fields.back();
     }
     if (!member.level || member.level > 99)
         return false;

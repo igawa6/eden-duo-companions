@@ -107,10 +107,10 @@ A full bottom-screen version of the game's own start menu, with live data:
 - **Guide.** Opens by default during exploration and story scenes. Tap GUIDE from any live page
   to see day and night recommendations for the in-game date. Thanks to Alyookid for writing the
   original [Persona 5 Royal perfect-schedule guide on Steam Community](https://steamcommunity.com/sharedfiles/filedetails/?id=2877808380).
-- **OLED protection.** After 30 seconds of viewing, the companion fades to black until you tap.
+- **OLED protection.** After one minute of viewing, the companion fades to black until you tap.
   The resume message stays visible for 4 seconds and fades out. The flame animation plays twice,
   then the message fades back in.
-  Tap anywhere to return to the same page for another 30 seconds.
+  Tap anywhere to return to the same page for another minute.
 - **Battle.** Choose TACTICAL (enemy grid, selected enemy's details and affinities as in Analyze, party status) or FOLLOW, a lighter view that follows the action.
 - **Field.** Area map with your position, date, time of day and money.
 - **Dialogue.** Only choices are shown, as large buttons; tapping one selects it.

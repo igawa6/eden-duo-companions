@@ -661,7 +661,7 @@ private:
     const p5r_inventory::Member* BattleStats(u16 id) const;
     void PublishBattle2(const Snapshot& out, bool battle_ready, const std::string& hero) const;
     // ---- field map and overlay (p5r_reader_map.cpp) ----
-    void SampleMap(Snapshot& out, u64 field_context) const;
+    void SampleMap(Snapshot& out, u64 field_context, bool details) const;
     void PublishOverlay(bool ready, const p5r_map_overlay::Frame& o) const;
     void PublishMap(const Snapshot& out, bool map_ready) const;
     // ---- dialogue and choices (p5r_reader_dialogue.cpp) ----
@@ -852,6 +852,7 @@ private:
     bool direct_enabled{true}; // p5r_direct_writes (default ON)
     bool last_direct{};        // the last finished action was a direct write
     int ui_page{PageNone}, last_mode{-1};
+    bool opening_map{};
     bool ui_reopen{};
     OledProtection oled;
     unsigned drive_quiet{DriveResultShown};
