@@ -179,11 +179,6 @@
    "action": "dlatest",
    "argument": 0
   },
-  "dnoop": {
-   "kind": "module",
-   "action": "dnoop",
-   "argument": 0
-  },
   "cat0": {
    "kind": "module",
    "action": "cat",
@@ -1053,21 +1048,7 @@
      ],
      "color": "#00000000",
      "on_tap": "dlatest",
-     "need_bind": "ffr.dialog_back",
-     "on_swipe_down": "dscroll_back",
-     "on_swipe_up": "dscroll_fwd"
-    },
-    {
-     "type": "rect",
-     "rect": [
-      440,
-      112,
-      800,
-      968
-     ],
-     "color": "#00000000",
-     "on_tap": "dnoop",
-     "need_bind": "ffr.dialog&!ffr.dialog_back",
+     "need_bind": "ffr.dialog",
      "on_swipe_down": "dscroll_back",
      "on_swipe_up": "dscroll_fwd"
     },

@@ -323,12 +323,9 @@ struct Instance {
     std::string page_key;
     // The conversation log: the game's backlog merged into a log of the whole conversation (the backlog keeps only its newest
     // lines), each line with the bust its speaker showed while it was on screen
-    struct Talk {
+    struct Talk : ffr::TalkLog {        // the log itself: seen, portraits, from (ffr_reader.h)
         bool on = false;                // a conversation is shown (the Dialog page has the screen)
         uint64_t off_ms = 0;            // when the game's talk window went away (the page stays a moment: windows close between shots)
-        std::vector<ffr::TalkLine> seen;  // every backlog line seen (the log's lines are those from `from` on)
-        std::vector<std::string> portraits;
-        size_t from = 0;
         std::map<std::string, std::string> faces;  // speaker -> the last bust seen for them
         int before_tab = ffr::kTabMap, before_member = -1;
     } talk;
@@ -786,17 +783,8 @@ uint64_t ViewKey(const ffr::View& v) {
 }
 
 // ---- The conversation log ----
-// The game's backlog holds the newest lines (30); the log keeps them all. A read's backlog continues the log where its first lines
-// are the log's last ones (the longest such overlap), and its lines after that are new. Lines seen before a conversation starts
-// are not shown (the backlog may still hold the previous conversation).
-size_t TalkOverlap(const std::vector<ffr::TalkLine>& seen, const std::vector<ffr::TalkLine>& bl) {
-    for (size_t k = std::min(seen.size(), bl.size()); k > 0; --k) {
-        bool same = true;
-        for (size_t i = 0; i < k && same; ++i) same = seen[seen.size() - k + i] == bl[i];
-        if (same) return k;
-    }
-    return 0;
-}
+// The game's backlog holds the newest lines (30); the log keeps them all (ffr::MergeTalk). Lines seen before a conversation
+// starts are not shown (the backlog may still hold the previous conversation).
 
 // state_mu held. t: this read's conversation; s: the state being made (its dialog and in_dialog are filled here)
 void StepTalk(Instance* in, const ffr::TalkState& t, ffr::GameState& s) {
@@ -806,15 +794,8 @@ void StepTalk(Instance* in, const ffr::TalkState& t, ffr::GameState& s) {
     bool ok = t.valid;
     for (auto& l : t.backlog) ok = ok && !l.text.empty();  // (a text not read this time: wait for the next read)
     if (ok) {
-        const size_t keep = TalkOverlap(k.seen, t.backlog), before = k.seen.size();
-        for (size_t i = keep; i < t.backlog.size(); ++i) k.seen.push_back(t.backlog[i]), k.portraits.emplace_back();
-        if (k.on && v.dialog_scroll > 0) v.dialog_scroll += int(k.seen.size() - before);  // scrolled back: the view stays put
-        if (k.seen.size() > 600) {  // a very long scene: the oldest go
-            const size_t drop = k.seen.size() - 500;
-            k.seen.erase(k.seen.begin(), k.seen.begin() + long(drop));
-            k.portraits.erase(k.portraits.begin(), k.portraits.begin() + long(drop));
-            k.from = k.from > drop ? k.from - drop : 0;
-        }
+        const size_t added = ffr::MergeTalk(k, t.backlog);
+        if (k.on && v.dialog_scroll > 0) v.dialog_scroll += int(added);  // scrolled back: the view stays put
         // the line on screen is the newest: its speaker's bust as the game shows it now
         if (t.active && !k.seen.empty() && !t.portrait.empty() && k.seen.back().text == t.text) {
             k.portraits.back() = t.portrait;
@@ -1406,7 +1387,7 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
     } else if (a == "dscroll") {  // a swipe on the conversation log: earlier lines (up) or later ones
         if (v.tab != ffr::kTabDialog) return EDEN_DSMOD_FALSE;
         const int n = int(in->state.dialog.size());
-        const int s2 = std::max(0, std::min(v.dialog_scroll + int(arg) * 2, std::max(0, n - 1)));
+        const int s2 = ffr::ClampScroll(v.dialog_scroll, int(arg) * 2, n - 1);
         if (s2 == v.dialog_scroll) return EDEN_DSMOD_FALSE;
         v.dialog_scroll = s2;
     } else if (a == "dlatest") {
@@ -1414,7 +1395,7 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         v.dialog_scroll = 0;
         Play(in, kSndCursor);
     } else if (a == "qscroll") {  // a swipe on the chosen quest's text: a few lines at a time
-        const int t = std::max(0, std::min(v.quest_text + int(arg) * 6, v.quest_text_max));
+        const int t = ffr::ClampScroll(v.quest_text, int(arg) * 6, v.quest_text_max);
         if (t == v.quest_text) return EDEN_DSMOD_FALSE;
         v.quest_text = t;
     } else if (a == "scroll") {

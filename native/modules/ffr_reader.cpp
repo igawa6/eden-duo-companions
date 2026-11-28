@@ -1772,4 +1772,28 @@ void Reader::Update(const EdenDsmodHostApi* host, GameState& out) {
     was_battle_ = out.in_battle;
 }
 
+// ---- The conversation log ----
+// A read's backlog continues the log where its first lines are the log's last ones (the longest such overlap), and its lines after
+// that are new. No overlap (a new scene, or more than the whole backlog went by between reads): every line is new.
+size_t TalkOverlap(const std::vector<TalkLine>& seen, const std::vector<TalkLine>& backlog) {
+    for (size_t k = std::min(seen.size(), backlog.size()); k > 0; --k) {
+        bool same = true;
+        for (size_t i = 0; i < k && same; ++i) same = seen[seen.size() - k + i] == backlog[i];
+        if (same) return k;
+    }
+    return 0;
+}
+
+size_t MergeTalk(TalkLog& log, const std::vector<TalkLine>& backlog) {
+    const size_t keep = TalkOverlap(log.seen, backlog), added = backlog.size() - keep;
+    for (size_t i = keep; i < backlog.size(); ++i) log.seen.push_back(backlog[i]), log.portraits.emplace_back();
+    if (log.seen.size() > kTalkLogMax) {
+        const size_t drop = log.seen.size() - kTalkLogKeep;
+        log.seen.erase(log.seen.begin(), log.seen.begin() + long(drop));
+        log.portraits.erase(log.portraits.begin(), log.portraits.begin() + long(drop));
+        log.from = log.from > drop ? log.from - drop : 0;
+    }
+    return added;
+}
+
 } // namespace ffr

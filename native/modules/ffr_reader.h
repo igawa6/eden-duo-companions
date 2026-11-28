@@ -3,6 +3,8 @@
 // FINAL FANTASY RESONANCE companion: read-only game state (UE 5.6 object array + reflection-derived offsets).
 #pragma once
 
+#include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <map>
 #include <string>
@@ -207,6 +209,21 @@ struct TalkState {
     std::string text;            // the line in the talk window now
     std::string portrait;        // its speaker's bust (container path, FFRS/Content/Chara/Face/<id>_<emotion>_BU.uasset), "" none
 };
+
+// The companion's log of a conversation (it keeps more than the game's 30-line backlog): every backlog line seen, each one's
+// bust, and `from`, the log's first line in the conversation shown now (lines before it are past conversations)
+constexpr size_t kTalkLogMax = 600, kTalkLogKeep = 500;  // a very long scene: past kTalkLogMax lines the oldest go, down to kTalkLogKeep
+struct TalkLog {
+    std::vector<TalkLine> seen;
+    std::vector<std::string> portraits;  // one per line in `seen`, "" not known
+    size_t from = 0;
+};
+// How many of the backlog's first lines are the log's last ones (the longest such overlap)
+size_t TalkOverlap(const std::vector<TalkLine>& seen, const std::vector<TalkLine>& backlog);
+// A read of the game's backlog: its lines after the overlap are added to the log (then the cap applies). Returns how many were new.
+size_t MergeTalk(TalkLog& log, const std::vector<TalkLine>& backlog);
+// A scroll position moved by delta, kept in [0, max] (a negative max is 0)
+inline int ClampScroll(int pos, int delta, int max) { return std::max(0, std::min(pos + delta, max)); }
 
 // A line of the companion's own log of the conversation (it keeps more than the game's backlog)
 struct DialogLine {

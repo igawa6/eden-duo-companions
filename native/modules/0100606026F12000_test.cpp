@@ -10,6 +10,7 @@
 #include "core/mods/dsmod_module_abi.h"
 #include "ffr_assets.h"
 #include "ffr_pages.h"
+#include "ffr_reader.h"
 
 extern "C" const EdenDsmodModuleApi* eden_dsmod_get_module(uint32_t v, uint64_t h);
 
@@ -252,6 +253,89 @@ void ItemsAndQuests() {
     CHECK(ffr::QuestsHit(s, q, ffr::kW - 200, ffr::kQuestTrackY + 10).kind == ffr::QuestsTap::kNone);
 }
 
+// The conversation log: the game's backlog (its newest 30 lines) read again and again, merged into the companion's own log
+std::vector<ffr::TalkLine> Lines(int from, int to) {  // lines "L<from>" .. "L<to - 1>"
+    std::vector<ffr::TalkLine> v;
+    for (int i = from; i < to; ++i) v.push_back({i % 3 ? "Rain" : "", "L" + std::to_string(i)});
+    return v;
+}
+
+void TalkLogMerge() {
+    ffr::TalkLog log;
+    CHECK(ffr::MergeTalk(log, {}) == 0 && log.seen.empty());
+    CHECK(ffr::MergeTalk(log, Lines(0, 5)) == 5 && log.seen == Lines(0, 5) && log.portraits.size() == 5);
+    CHECK(ffr::MergeTalk(log, Lines(0, 5)) == 0 && log.seen.size() == 5);  // the same backlog read again: nothing new
+    CHECK(ffr::MergeTalk(log, Lines(2, 8)) == 3 && log.seen == Lines(0, 8));  // it moved on: only the lines after the overlap
+    // a full backlog that scrolled past its oldest lines
+    ffr::MergeTalk(log, Lines(0, 30));
+    CHECK(ffr::MergeTalk(log, Lines(4, 34)) == 4 && log.seen == Lines(0, 34));
+    // the longest overlap wins: a line said twice in a row is not taken for the join
+    ffr::TalkLog rep;
+    const ffr::TalkLine a{"Rain", "Hm."}, b{"Rain", "Go."};
+    ffr::MergeTalk(rep, {a, a});
+    CHECK(ffr::MergeTalk(rep, {a, a, b}) == 1 && rep.seen == std::vector<ffr::TalkLine>({a, a, b}));
+    CHECK(ffr::TalkOverlap({a, b, a}, {b, a, b}) == 2 && ffr::TalkOverlap({a}, {b}) == 0);
+    // the same text from another speaker is another line
+    CHECK(ffr::MergeTalk(rep, {a, a, b, {"Aria", "Go."}}) == 1 && rep.seen.size() == 4);
+    // no overlap (a new scene, or more than a whole backlog went by): every line is new
+    CHECK(ffr::MergeTalk(log, Lines(100, 130)) == 30 && log.seen.size() == 64 && log.seen.back().text == "L129");
+    // the cap: past kTalkLogMax lines the oldest go, down to kTalkLogKeep, and `from` (the conversation's first line) follows them
+    ffr::TalkLog big;
+    for (int i = 0; i + 30 <= int(ffr::kTalkLogMax); i += 30) ffr::MergeTalk(big, Lines(i, i + 30));
+    big.portraits[ffr::kTalkLogMax - 1] = "face";
+    big.from = 550;
+    CHECK(big.seen.size() == ffr::kTalkLogMax);  // at the cap: still whole
+    CHECK(ffr::MergeTalk(big, Lines(int(ffr::kTalkLogMax) - 29, int(ffr::kTalkLogMax) + 1)) == 1);
+    CHECK(big.seen.size() == ffr::kTalkLogKeep && big.portraits.size() == ffr::kTalkLogKeep);
+    const size_t dropped = ffr::kTalkLogMax + 1 - ffr::kTalkLogKeep;
+    CHECK(big.seen.front().text == "L" + std::to_string(dropped) && big.seen.back().text == "L" + std::to_string(ffr::kTalkLogMax));
+    CHECK(big.from == 550 - dropped && big.portraits[big.portraits.size() - 2] == "face");
+    big.from = 20;  // a conversation that began among the lines that went: it now starts at the oldest kept
+    ffr::MergeTalk(big, Lines(int(ffr::kTalkLogMax) + 1, int(ffr::kTalkLogMax) + 102));
+    CHECK(big.seen.size() == ffr::kTalkLogKeep && big.from == 0);
+    // and after the cap the merge still joins on the overlap
+    const std::string last = big.seen.back().text;
+    CHECK(ffr::MergeTalk(big, Lines(int(ffr::kTalkLogMax) + 80, int(ffr::kTalkLogMax) + 103)) == 1 && big.seen.size() == ffr::kTalkLogKeep + 1);
+    CHECK(big.seen[big.seen.size() - 2].text == last);
+}
+
+// The scrolls: the Dialog page's (lines hidden below the view, 0..n-1) and the chosen quest's text (0..the page's max)
+void Scrolls() {
+    CHECK(ffr::ClampScroll(0, 2, 10) == 2 && ffr::ClampScroll(9, 2, 10) == 10 && ffr::ClampScroll(1, -2, 10) == 0);
+    CHECK(ffr::ClampScroll(0, 6, 0) == 0 && ffr::ClampScroll(0, 2, -1) == 0 && ffr::ClampScroll(3, -6, -1) == 0);
+    // the quest page sets the max as it draws: a short text has nothing to scroll, a long one does, and a scroll past it is held
+    ffr::Font none;
+    ffr::Art art;
+    art.image = [](const std::string&) -> const ffr::Image* { return nullptr; };
+    art.text = [](const std::string&, const std::string&) { return std::string(); };
+    art.regular = art.bold = art.title = &none;
+    ffr::GameState s = Usable();
+    ffr::View q;
+    q.tab = ffr::kTabQuests, q.quest_cat = 1, q.quest_sel = 0;  // side quest 2005: no text yet
+    ffr::Canvas c(ffr::kW, ffr::kH);
+    q.quest_text_max = 99;
+    ffr::ComposePage(c, s, q, art);
+    CHECK(q.quest_text_max == 0 && ffr::ClampScroll(q.quest_text, 6, q.quest_text_max) == 0);
+    for (int i = 0; i < 60; ++i) s.quests[1].log.push_back("Entry " + std::to_string(i));
+    ffr::ComposePage(c, s, q, art);
+    const int max = q.quest_text_max;
+    CHECK(max > 0 && max < 60);
+    int pos = 0;
+    for (int i = 0; i < 40; ++i) pos = ffr::ClampScroll(pos, 6, max);
+    CHECK(pos == max);
+    q.quest_text = max + 50;  // a stale scroll (the text got shorter): the page still draws, and the max is the same
+    ffr::ComposePage(c, s, q, art);
+    CHECK(q.quest_text_max == max);
+    // the Dialog page with a scroll past its lines draws the oldest
+    ffr::GameState d = s;
+    d.in_dialog = true;
+    for (int i = 0; i < 5; ++i) d.dialog.push_back({"Rain", "Line " + std::to_string(i), ""});
+    ffr::View dv;
+    dv.tab = ffr::kTabDialog, dv.dialog_scroll = 40;
+    ffr::ComposePage(c, d, dv, art);
+    CHECK(ffr::ClampScroll(dv.dialog_scroll, 2, int(d.dialog.size()) - 1) == 4);
+}
+
 void Pages() {
     // No game files: no art and fonts that failed to load. Every page still draws, opaque.
     ffr::Font none;
@@ -314,6 +398,8 @@ int main() {
     Hash();
     Taps();
     ItemsAndQuests();
+    TalkLogMerge();
+    Scrolls();
     Pages();
     std::printf("ffr: %d checks passed\n", g_checks);
     return 0;
