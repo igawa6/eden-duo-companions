@@ -21,7 +21,7 @@ Requires runtime 25 (Eden Duo 1.4.0 or later). Tested on Peanuts Native on an AY
   stat changes in the game's stat icons, its description in the game's words (such as more EXP or gil), and the face of whoever
   wears it now. The piece in the chosen slot shows its description beside the slots. One tap equips; accessories can be removed.
   Items and equipment work with the game's menu open too (not during a scene or a save).
-- **Quests.** The journal's Main and Side tabs, each quest with its place and story so far (a swipe scrolls a long one). Track or
+- **Quests.** The journal's Main and Side tabs, each quest with its place and story so far (drag to scroll a long one; a flick glides on). Track or
   stop tracking a quest, as the journal's Track does; the story quest is always followed, as in the game.
 - **Dialog log.** Opens by itself in a conversation or a story scene and takes the whole screen; the tabs come back when it ends.
   Everything said so far, over a blurred copy of the scene: the one speaking stands on the left in the game's own portrait, each
