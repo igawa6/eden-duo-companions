@@ -224,15 +224,10 @@
    "action": "qtapd",
    "argument": "$payload"
   },
-  "qscroll_down": {
+  "qpan": {
    "kind": "module",
-   "action": "qscroll",
-   "argument": 1
-  },
-  "qscroll_up": {
-   "kind": "module",
-   "action": "qscroll",
-   "argument": -1
+   "action": "qpan",
+   "argument": "$payload"
   },
   "ffr.press.a": {
    "kind": "button",
@@ -1142,8 +1137,7 @@
      "on_tap": "qtapd",
      "need_bind": "ffr.quests",
      "payload": "$tap",
-     "on_swipe_up": "qscroll_down",
-     "on_swipe_down": "qscroll_up"
+     "on_pan": "qpan"
     },
     {
      "type": "rect",

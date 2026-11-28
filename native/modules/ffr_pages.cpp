@@ -726,7 +726,7 @@ void Quests(Canvas& c, const GameState& s, const View& v, const Art& a) {
     y += 16;
     const bool track_row = q.prog != 3;
     const int text_bottom = track_row ? kQuestTrackY - 12 : dy + dh - 16;
-    // The story so far, newest first: every line laid out, then the window the scroll shows (a swipe on the panel moves it)
+    // The story so far, newest first: every line laid out, then the window the scroll shows (a drag on the panel moves it)
     std::vector<std::string> paras(q.log.rbegin(), q.log.rend());
     if (paras.empty() && !q.desc.empty()) paras.push_back(q.desc);
     struct Line { std::string text; bool first; int gap; };
@@ -736,25 +736,27 @@ void Quests(Canvas& c, const GameState& s, const View& v, const Art& a) {
         for (auto& l : Wrap(*a.regular, paras[i], 25, float(dw - 64))) lines.push_back({l, i == 0, head && i > 0 ? 14 : 0}), head = false;
     }
     const int top = y, area = text_bottom - top;
-    auto height = [&](size_t from) { int hgt = 0; for (size_t i = from; i < lines.size(); ++i) hgt += 32 + (i > from ? lines[i].gap : 0); return hgt; };
-    int last = 0;  // the first line from which the rest still fills the panel
-    while (last < int(lines.size()) && height(size_t(last)) > area - 8) ++last;
+    // each line's baseline from the text's top (32 px a line, a gap before a new paragraph), and how far the whole text scrolls
+    std::vector<int> base(lines.size());
+    int hgt = 0;
+    for (size_t i = 0; i < lines.size(); ++i) hgt += (i ? lines[i].gap : 0) + 32, base[i] = hgt;
+    const int view = area - 8, last = std::max(0, hgt - view);
     v.quest_text_max = last;
-    const int first_line = std::max(0, std::min(v.quest_text, last));
+    const int off = std::max(0, std::min(v.quest_text, last));
     c.SetClip(dx, top, dw, area);
-    for (size_t i = size_t(first_line); i < lines.size(); ++i) {
-        if (i > size_t(first_line)) y += lines[i].gap;
-        if (y + 34 > text_bottom) break;
-        y += 32;
-        c.Text(*a.regular, lines[i].text, float(dx + 24), float(y), 25, lines[i].first ? kInk : kInkDim, Align::Left, float(dw - 64));
+    for (size_t i = 0; i < lines.size(); ++i) {
+        const int by = top + base[i] - off;  // (a line partly out of the panel is cut by the clip)
+        if (by < top || by - 32 > text_bottom) continue;
+        c.Text(*a.regular, lines[i].text, float(dx + 24), float(by), 25, lines[i].first ? kInk : kInkDim, Align::Left, float(dw - 64));
     }
     c.ResetClip();
     if (last > 0) {  // more than fits: a thin bar on the panel's right edge, and a fade where the text goes on
-        const int bx = dx + dw - 16, bh = area - 8, n = int(lines.size()), shown = std::max(1, n - last);
+        const int bx = dx + dw - 16, bh = area - 8;
         c.Fill(bx, top + 4, 4, bh, C(0x40FFFFFF));
-        const int th = std::max(40, bh * shown / n), ty = top + 4 + (bh - th) * first_line / std::max(1, last);
+        const int th = std::max(40, int(int64_t(bh) * view / hgt)), ty = top + 4 + int(int64_t(bh - th) * off / last);
         c.Fill(bx - 1, ty, 6, th, kGold);
-        if (first_line < last) c.GradientV(dx + 8, text_bottom - 30, dw - 30, 30, C(0x00213E4F), C(0xF0213E4F));
+        if (off > 0) c.GradientV(dx + 8, top, dw - 30, 30, C(0xF0213E4F), C(0x00213E4F));
+        if (off < last) c.GradientV(dx + 8, text_bottom - 30, dw - 30, 30, C(0x00213E4F), C(0xF0213E4F));
     }
     if (!track_row) return;
     // Track, as the journal's own action: the game's rule says whether this quest can be tracked

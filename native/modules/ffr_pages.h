@@ -29,8 +29,8 @@ struct View {
     int quest_cat = 0, quest_scroll = 0, quest_sel = -1;
     int battle_view = 0;             // the battle page: 0 the commands, 1 the turn order
     int dialog_scroll = 0;           // the Dialog page: lines hidden below the view (0 follows the newest)
-    int quest_text = 0;              // the chosen quest's text: the first line shown (a swipe on it scrolls it)
-    mutable int quest_text_max = 0;  // set by the page as it draws: the last first line that still fills the panel
+    int quest_text = 0;              // the chosen quest's text: how far it is scrolled, in pixels (a drag on it moves it)
+    mutable int quest_text_max = 0;  // set by the page as it draws: the farthest it scrolls, in pixels (0: it all fits)
     // Set by the module from the game, not chosen by the player:
     enum Act { kActNow = 0, kActBattle, kActBusy, kActNoHelper };
     int act = kActNoHelper;        // whether the game takes an item or an equipment change now, and why not (open menus allowed)

@@ -318,11 +318,14 @@ void Scrolls() {
     CHECK(q.quest_text_max == 0 && ffr::ClampScroll(q.quest_text, 6, q.quest_text_max) == 0);
     for (int i = 0; i < 60; ++i) s.quests[1].log.push_back("Entry " + std::to_string(i));
     ffr::ComposePage(c, s, q, art);
-    const int max = q.quest_text_max;
-    CHECK(max > 0 && max < 60);
+    const int max = q.quest_text_max;  // pixels: 60 lines of 32 px and the paragraph gaps, less the panel
+    CHECK(max > 60 * 32 - ffr::kH && max < 60 * 46);
     int pos = 0;
-    for (int i = 0; i < 40; ++i) pos = ffr::ClampScroll(pos, 6, max);
+    for (int i = 0; i < 400; ++i) pos = ffr::ClampScroll(pos, 6, max);
     CHECK(pos == max);
+    q.quest_text = max / 2;  // half way: the page still draws, and the max stays
+    ffr::ComposePage(c, s, q, art);
+    CHECK(q.quest_text_max == max);
     q.quest_text = max + 50;  // a stale scroll (the text got shorter): the page still draws, and the max is the same
     ffr::ComposePage(c, s, q, art);
     CHECK(q.quest_text_max == max);
@@ -334,6 +337,77 @@ void Scrolls() {
     dv.tab = ffr::kTabDialog, dv.dialog_scroll = 40;
     ffr::ComposePage(c, d, dv, art);
     CHECK(ffr::ClampScroll(dv.dialog_scroll, 2, int(d.dialog.size()) - 1) == 4);
+}
+
+// A quest's journal: every entry is the story so far, so the page shows each part once
+void Story() {
+    const std::string a = "In the Kingdom of Grandshelt.", b = a + "\n\nRain receives orders.", d = b + "\n\nThey set out.";
+    CHECK(ffr::StoryEntries({a, a, b, b, b, d, d}) == std::vector<std::string>({d}));  // as the game keeps it (seen live)
+    CHECK(ffr::StoryEntries({}).empty() && ffr::StoryEntries({a}) == std::vector<std::string>({a}));
+    CHECK(ffr::StoryEntries({a, "Another step."}) == std::vector<std::string>({a, "Another step."}));  // separate steps stay
+    CHECK(ffr::StoryEntries({b, a}) == std::vector<std::string>({b, a}));  // only a LATER entry that continues one replaces it
+    // and the quest page draws the story once: the long journal scrolls no further than the one entry does
+    ffr::Font none;
+    ffr::Art art;
+    art.image = [](const std::string&) -> const ffr::Image* { return nullptr; };
+    art.text = [](const std::string&, const std::string&) { return std::string(); };
+    art.regular = art.bold = art.title = &none;
+    std::string story;
+    for (int i = 0; i < 40; ++i) story += (i ? "\n" : "") + std::string("Paragraph ") + std::to_string(i);
+    ffr::GameState s = Usable(), one = s;
+    s.quests[1].log.clear();
+    for (int i = 0; i < 10; ++i) s.quests[1].log.push_back(story);
+    s.quests[1].log = ffr::StoryEntries(s.quests[1].log);
+    one.quests[1].log = {story};
+    ffr::View q, q1;
+    q.tab = q1.tab = ffr::kTabQuests, q.quest_cat = q1.quest_cat = 1, q.quest_sel = q1.quest_sel = 0;
+    ffr::Canvas c(ffr::kW, ffr::kH);
+    ffr::ComposePage(c, s, q, art);
+    ffr::ComposePage(c, one, q1, art);
+    CHECK(q.quest_text_max > 0 && q.quest_text_max == q1.quest_text_max);
+}
+
+// The quest text under the finger: a drag moves it by the finger's pixels, a flick glides on and slows down, the ends hold it
+void Drag() {
+    ffr::QuestTextDrag d;
+    int pos = 100;
+    uint64_t t = 1000;
+    CHECK(d.Drag(pos, -10, 500, t) && pos == 110);  // the finger goes up: later text comes up with it
+    CHECK(d.speed == 0);                             // (the first move of a drag: no speed yet)
+    for (int i = 0; i < 5; ++i) d.Drag(pos, -16, 500, t += 16);  // a flick: 1 px/ms
+    CHECK(pos == 190 && d.speed > 0.9 && d.speed <= 1.0);
+    CHECK(!d.Glide(pos, 500, t + 20) && pos == 190);  // the finger may still be down: no glide yet
+    int last = pos, steps = 0;
+    uint64_t now = t + d.kLiftMs;
+    double prev_step = 1e9;
+    bool slowing = true;
+    while (d.speed != 0 && steps < 1000) {
+        now += 16, ++steps;
+        d.Glide(pos, 1000, now);
+        if (pos - last > prev_step + 1) slowing = false;
+        prev_step = pos - last, last = pos;
+    }
+    CHECK(steps < 1000 && slowing && pos > 190 + 250 && pos < 190 + 340);  // it went on ~325 px and stopped by itself
+    // a flick towards the end stops there
+    ffr::QuestTextDrag e;
+    pos = 450, t = 5000;
+    for (int i = 0; i < 5; ++i) e.Drag(pos, -16, 500, t += 16);
+    for (int i = 0; i < 200 && e.speed != 0; ++i) e.Glide(pos, 500, t += 16);
+    CHECK(pos == 500 && e.speed == 0);
+    CHECK(!e.Drag(pos, -20, 500, t += 300) && pos == 500);  // at the end: nothing further
+    CHECK(e.Drag(pos, 30, 500, t += 16) && pos == 470);    // and back down
+    // a pause before the next move: a new drag, no speed carried over
+    ffr::QuestTextDrag f;
+    pos = 0, t = 9000;
+    f.Drag(pos, -40, 500, t), f.Drag(pos, -40, 500, t + 16);
+    f.Drag(pos, -2, 500, t + 16 + f.kNewGestureMs);
+    CHECK(f.speed == 0 && !f.Glide(pos, 500, t + 1000));
+    // Stop (another quest chosen, another tab): the glide ends at once
+    ffr::QuestTextDrag g;
+    pos = 0, t = 0;
+    for (int i = 0; i < 5; ++i) g.Drag(pos, -16, 500, t += 16);
+    g.Stop();
+    CHECK(!g.Glide(pos, 500, t + 100) && pos == 80);
 }
 
 void Pages() {
@@ -400,6 +474,8 @@ int main() {
     ItemsAndQuests();
     TalkLogMerge();
     Scrolls();
+    Story();
+    Drag();
     Pages();
     std::printf("ffr: %d checks passed\n", g_checks);
     return 0;

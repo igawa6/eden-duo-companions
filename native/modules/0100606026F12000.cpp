@@ -299,6 +299,8 @@ struct Instance {
     std::vector<std::pair<ffr::View::Fx, uint64_t>> fx;  // what just happened, and until when it shows
     // the game's answer for which pieces a member can wear: (unit, the ids asked) -> the ones it can
     int quest_shown = -1;          // the quest shown on the Quests tab (its id: it keeps its place as the list moves)
+    // The quest text under the finger (ffr::QuestTextDrag): the drag moves it pixel by pixel, a flick goes on gliding
+    ffr::QuestTextDrag qdrag;
     int wear_unit = -1;
     std::vector<int> wear_ids, wear_ok;
     bool wear_known = false;
@@ -1011,6 +1013,8 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
     StepTravel(in, host);
     StepJobs(in, host);
     ItemsView(in, host);
+    if (in->view.tab == ffr::kTabQuests) in->qdrag.Glide(in->view.quest_text, in->view.quest_text_max, NowMs());
+    else in->qdrag.Stop();
     NewPageIfChanged(in);
     for (int b = 0; b < kBtnCount; ++b) host->publish_i64(host->userdata, kBtnPoints[b], in->press == b);
     // Home: the host sends that map view home on this sample (its enforce rule, gated like the presses)
@@ -1364,12 +1368,12 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         switch (t.kind) {
         case ffr::QuestsTap::kCat:
             if (t.index == v.quest_cat) return EDEN_DSMOD_FALSE;
-            v.quest_cat = t.index, v.quest_scroll = 0, v.quest_sel = -1, v.quest_text = 0, in->quest_shown = -1;
+            v.quest_cat = t.index, v.quest_scroll = 0, v.quest_sel = -1, v.quest_text = 0, in->quest_shown = -1, in->qdrag.Stop();
             Play(in, kSndCursor);
             break;
         case ffr::QuestsTap::kRow:
             v.quest_sel = v.quest_sel == t.index ? -1 : t.index;
-            v.quest_text = 0;
+            v.quest_text = 0, in->qdrag.Stop();
             Play(in, v.quest_sel < 0 ? kSndCancel : kSndCursor);
             in->quest_shown = v.quest_sel >= 0 ? quests[size_t(v.quest_sel)]->id : -1;
             break;
@@ -1394,10 +1398,9 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         if (v.tab != ffr::kTabDialog || v.dialog_scroll == 0) return EDEN_DSMOD_FALSE;
         v.dialog_scroll = 0;
         Play(in, kSndCursor);
-    } else if (a == "qscroll") {  // a swipe on the chosen quest's text: a few lines at a time
-        const int t = ffr::ClampScroll(v.quest_text, int(arg) * 6, v.quest_text_max);
-        if (t == v.quest_text) return EDEN_DSMOD_FALSE;
-        v.quest_text = t;
+    } else if (a == "qpan") {  // a drag on the chosen quest's text: the move packed as dx << 32 | dy (canvas pixels)
+        const int dy = int(int32_t(uint64_t(arg) & 0xffffffffu));
+        if (!in->qdrag.Drag(v.quest_text, dy, v.quest_text_max, NowMs())) return EDEN_DSMOD_FALSE;
     } else if (a == "scroll") {
         const int n = ffr::ListCount(in->state, v), rows = ffr::ListRows(v);
         int& first = v.tab == ffr::kTabQuests ? v.quest_scroll : v.item_cat == 1 ? v.eq_scroll : v.item_scroll;

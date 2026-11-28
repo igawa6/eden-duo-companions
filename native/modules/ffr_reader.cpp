@@ -824,10 +824,11 @@ void Reader::ReadQuestList(GameState& s) {
                 if (t.q.name.empty()) StringTableSource(v + 0x18, t.q.name_ns, t.q.name_src);
                 t.q.desc = FTextString(v + 0x48, 2048);
                 t.q.log.clear();
-                for (int32_t i = 0; sum.data && i < sum.num && i < 24; ++i) {
+                for (int32_t i = std::max(0, sum.num - 24); sum.data && i < sum.num; ++i) {  // the newest 24 (the last one holds the most)
                     std::string line = FTextString(sum.data + 0x10ull * uint32_t(i), 2048);
                     if (!line.empty()) t.q.log.push_back(std::move(line));
                 }
+                t.q.log = StoryEntries(t.q.log);  // (the story so far, once)
             }
             k.name_ns = t.q.name_ns, k.name_src = t.q.name_src;
             k.name = t.q.name, k.subtitle = t.q.subtitle, k.place = t.q.place, k.desc = t.q.desc, k.log = t.q.log;
@@ -1770,6 +1771,16 @@ void Reader::Update(const EdenDsmodHostApi* host, GameState& out) {
     if (out.in_battle && !out.result.showing) ReadTimeline(out);  // (the results: the battle is won, its turns are over)
     else turn_now_.clear(), turn_next_.clear(), acting_ = {-1, -1};
     was_battle_ = out.in_battle;
+}
+
+std::vector<std::string> StoryEntries(const std::vector<std::string>& log) {
+    std::vector<std::string> out;
+    for (size_t i = 0; i < log.size(); ++i) {
+        bool later = false;
+        for (size_t j = i + 1; j < log.size() && !later; ++j) later = log[j].compare(0, log[i].size(), log[i]) == 0;
+        if (!later) out.push_back(log[i]);
+    }
+    return out;
 }
 
 // ---- The conversation log ----

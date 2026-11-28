@@ -134,15 +134,14 @@ def main():
                        on_swipe_up="scroll_down", on_swipe_down="scroll_up"))
     # The quests: the journal's tabs, its list and the chosen quest's Track, hit-tested by the module
     actions["qtap"] = {"kind": "module", "action": "qtap", "argument": "$payload"}
-    # (the list on the left scrolls with a swipe on it, the chosen quest's text with a swipe on its panel)
+    # (the list on the left scrolls with a swipe on it, the chosen quest's text with a drag on its panel)
     QX = 30 + 540 + 20
     actions["qtapd"] = {"kind": "module", "action": "qtapd", "argument": "$payload"}
-    actions["qscroll_down"] = {"kind": "module", "action": "qscroll", "argument": 1}
-    actions["qscroll_up"] = {"kind": "module", "action": "qscroll", "argument": -1}
+    # the text follows the finger (the move, packed dx << 32 | dy) and glides on after a flick (ffr::QuestTextDrag)
+    actions["qpan"] = {"kind": "module", "action": "qpan", "argument": "$payload"}
     widgets.append(tap([0, 128, QX, TAB_Y - 128], "qtap", "ffr.quests", payload="$tap",
                        on_swipe_up="scroll_down", on_swipe_down="scroll_up"))
-    widgets.append(tap([QX, 128, W - QX, TAB_Y - 128], "qtapd", "ffr.quests", payload="$tap",
-                       on_swipe_up="qscroll_down", on_swipe_down="qscroll_up"))
+    widgets.append(tap([QX, 128, W - QX, TAB_Y - 128], "qtapd", "ffr.quests", payload="$tap", on_pan="qpan"))
     # The presses a battle tap becomes: the module raises one ffr.drv.<button> gate per sample (Drive in the module)
     enforce = []
     for key, button in BUTTONS.items():
