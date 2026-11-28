@@ -4,7 +4,6 @@
 #pragma once
 
 #include <algorithm>
-#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <map>
@@ -228,48 +227,6 @@ size_t MergeTalk(TalkLog& log, const std::vector<TalkLine>& backlog);
 std::vector<std::string> StoryEntries(const std::vector<std::string>& log);
 // A scroll position moved by delta, kept in [0, max] (a negative max is 0)
 inline int ClampScroll(int pos, int delta, int max) { return std::max(0, std::min(pos + delta, max)); }
-
-// A text that follows the finger: a drag moves it by the finger's own pixels, and a flick goes on gliding, slowing down, once the
-// finger is off (no move for kLiftMs). The positions are pixels from the top, 0..max (max: what the page found it can scroll).
-struct QuestTextDrag {
-    static constexpr uint64_t kLiftMs = 40;      // the host sends a move about every frame while the finger is down
-    static constexpr uint64_t kNewGestureMs = 100;  // a longer gap: a new drag (no speed carried over)
-    static constexpr double kDecayMs = 325.0;    // the glide's speed falls by e every kDecayMs
-    static constexpr double kMinSpeed = 0.02;    // px/ms: slower than this the glide stops
-    double speed = 0;                            // px/ms, + = towards the end of the text
-    double frac = 0;                             // the glide's part of a pixel not moved yet
-    uint64_t move_ms = 0, glide_ms = 0;
-
-    // A move of the finger by dy (canvas pixels, + = down: the text follows it, so earlier text comes into view). True if it moved.
-    bool Drag(int& pos, int dy, int max, uint64_t now) {
-        const uint64_t dt = move_ms ? now - move_ms : kNewGestureMs;
-        const double v = -double(dy) / double(std::max<uint64_t>(dt, 4));
-        speed = dt < kNewGestureMs ? 0.6 * v + 0.4 * speed : 0.0;
-        move_ms = now, glide_ms = 0, frac = 0;
-        const int to = ClampScroll(pos, -dy, max);
-        if (to == pos) return false;
-        pos = to;
-        return true;
-    }
-    // Every tick: the glide after a flick. True if it moved.
-    bool Glide(int& pos, int max, uint64_t now) {
-        if (!move_ms || speed == 0 || now - move_ms < kLiftMs) return false;
-        if (!glide_ms) glide_ms = move_ms + kLiftMs;
-        const double dt = double(now - glide_ms);
-        glide_ms = now;
-        frac += speed * dt;
-        const int step = int(frac);
-        frac -= step;
-        speed *= std::exp(-dt / kDecayMs);
-        const int to = ClampScroll(pos, step, max);
-        const bool edge = step != 0 && to != pos + step;
-        const bool moved = to != pos;
-        pos = to;
-        if (edge || std::fabs(speed) < kMinSpeed) Stop();
-        return moved;
-    }
-    void Stop() { speed = 0, frac = 0, move_ms = 0, glide_ms = 0; }
-};
 
 // A line of the companion's own log of the conversation (it keeps more than the game's backlog)
 struct DialogLine {

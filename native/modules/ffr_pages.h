@@ -29,8 +29,6 @@ struct View {
     int quest_cat = 0, quest_scroll = 0, quest_sel = -1;
     int battle_view = 0;             // the battle page: 0 the commands, 1 the turn order
     int dialog_scroll = 0;           // the Dialog page: lines hidden below the view (0 follows the newest)
-    int quest_text = 0;              // the chosen quest's text: how far it is scrolled, in pixels (a drag on it moves it)
-    mutable int quest_text_max = 0;  // set by the page as it draws: the farthest it scrolls, in pixels (0: it all fits)
     // Set by the module from the game, not chosen by the player:
     enum Act { kActNow = 0, kActBattle, kActBusy, kActNoHelper };
     int act = kActNoHelper;        // whether the game takes an item or an equipment change now, and why not (open menus allowed)
@@ -89,7 +87,11 @@ ItemsTap ItemsHit(const GameState& s, const View& v, int x, int y);
 // The Quests tab: the game's journal (Main, Side), the list on the left, the chosen quest on the right with Track
 constexpr int kQuestCatY = 128, kQuestListY = 222, kQuestRowH = 88, kQuestRows = 8, kQuestListW = 540;
 constexpr int kQuestTrackY = 866, kQuestTrackH = 76;
-constexpr int kQuestTextX = 30 + kQuestListW + 20;  // the chosen quest's panel (its own swipe area)
+constexpr int kQuestTextX = 30 + kQuestListW + 20;  // the chosen quest's panel
+// The chosen quest's name, place and story: one picture (QuestDoc) the host scrolls itself, in strips of kQuestStripH, inside the
+// manifest's region over the panel (kQuestDoc*). Track stays below it, with room for its feedback line.
+constexpr int kQuestDocX = kQuestTextX, kQuestDocY = kQuestListY + 8, kQuestDocW = kW - 30 - kQuestTextX;
+constexpr int kQuestDocH = kQuestTrackY - 40 - kQuestDocY, kQuestStripH = 128, kQuestStripMax = 64;
 struct QuestsTap {
     enum Kind { kNone, kCat, kRow, kTrack } kind = kNone;
     int index = -1;  // kCat: 0 main, 1 side; kRow: index in the list
@@ -108,6 +110,9 @@ std::vector<const UnitState*> UseTargets(const GameState& s);
 bool UseTargetOk(const UnitState& u, const ConsumableInfo& c, const char** why = nullptr);
 
 void ComposePage(Canvas& c, const GameState& s, const View& v, const Art& a);
+// The quest's detail picture: kQuestDocW wide, a whole number of strips high (kQuestStripMax at most), transparent where nothing is
+// drawn. *text_h: how far its text goes (the scroll's extent).
+Canvas QuestDoc(const Quest& q, const Art& a, int* text_h);
 
 // Items of one category in display order (shared by the page and the module's selection logic).
 std::vector<ItemStack> ItemsOf(const GameState& s, int cat);

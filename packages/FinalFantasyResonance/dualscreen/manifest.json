@@ -224,11 +224,6 @@
    "action": "qtapd",
    "argument": "$payload"
   },
-  "qpan": {
-   "kind": "module",
-   "action": "qpan",
-   "argument": "$payload"
-  },
   "ffr.press.a": {
    "kind": "button",
    "button": "A",
@@ -1129,15 +1124,45 @@
      "type": "rect",
      "rect": [
       590,
-      128,
+      866,
       650,
-      840
+      76
      ],
      "color": "#00000000",
      "on_tap": "qtapd",
      "need_bind": "ffr.quests",
-     "payload": "$tap",
-     "on_pan": "qpan"
+     "payload": "$tap"
+    },
+    {
+     "type": "image",
+     "rect": [
+      590,
+      230,
+      620,
+      128
+     ],
+     "src_bind": "ffr.qtext.{i}",
+     "need_bind": "ffr.quests",
+     "repeat": 64,
+     "repeat_bind": "ffr.qtext_n",
+     "repeat_dy": 128,
+     "id": "ffr_qtext_{i}",
+     "scroll": {
+      "id": "qtext",
+      "rect": [
+       590,
+       230,
+       620,
+       596
+      ],
+      "content_h_bind": "ffr.qtext_h",
+      "show_bind": "ffr.quests",
+      "reset_bind": "ffr.qtext_id",
+      "fling": true,
+      "bar": "#FFE0B860",
+      "bar_track": "#40FFFFFF",
+      "bar_w": 6
+     }
     },
     {
      "type": "rect",

@@ -709,55 +709,8 @@ void Quests(Canvas& c, const GameState& s, const View& v, const Art& a) {
         c.Text(*a.regular, "Tap a quest to read it and track it.", float(dx + dw / 2), float(dy + dh / 2), 26, kInkFaint, Align::Center, float(dw - 40));
         return;
     }
-    const Quest& q = *list[size_t(v.quest_sel)];
-    int y = dy + 52;
-    for (const auto& line : Wrap(*a.title, q.name, 34, float(dw - 48))) {
-        c.Text(*a.title, line, float(dx + 24), float(y), 34, q.cat == 1 ? kGold : C(0xFF8CC4F5), Align::Left, float(dw - 48), kShadow);
-        y += 42;
-        if (y > dy + 140) break;
-    }
-    if (!q.subtitle.empty()) { c.Text(*a.bold, q.subtitle, float(dx + 24), float(y + 4), 26, kInk, Align::Left, float(dw - 48)); y += 38; }
-    if (!q.place.empty()) {
-        if (const Image* ic = a.image(Ui("Icon/MAP/ICON_MAP_L_Town"))) c.Blit(*ic, dx + 22, y - 18, 30, 30);
-        c.Text(*a.regular, q.place, float(dx + 60), float(y + 4), 24, kInkDim, Align::Left, float(dw - 84));
-        y += 36;
-    }
-    GlowLine(c, dx + 16, y, dw - 32, kLineDim);
-    y += 16;
+    const Quest& q = *list[size_t(v.quest_sel)];  // (its name, place and story: QuestDoc, scrolled by the host over the panel)
     const bool track_row = q.prog != 3;
-    const int text_bottom = track_row ? kQuestTrackY - 12 : dy + dh - 16;
-    // The story so far, newest first: every line laid out, then the window the scroll shows (a drag on the panel moves it)
-    std::vector<std::string> paras(q.log.rbegin(), q.log.rend());
-    if (paras.empty() && !q.desc.empty()) paras.push_back(q.desc);
-    struct Line { std::string text; bool first; int gap; };
-    std::vector<Line> lines;
-    for (size_t i = 0; i < paras.size(); ++i) {
-        bool head = true;
-        for (auto& l : Wrap(*a.regular, paras[i], 25, float(dw - 64))) lines.push_back({l, i == 0, head && i > 0 ? 14 : 0}), head = false;
-    }
-    const int top = y, area = text_bottom - top;
-    // each line's baseline from the text's top (32 px a line, a gap before a new paragraph), and how far the whole text scrolls
-    std::vector<int> base(lines.size());
-    int hgt = 0;
-    for (size_t i = 0; i < lines.size(); ++i) hgt += (i ? lines[i].gap : 0) + 32, base[i] = hgt;
-    const int view = area - 8, last = std::max(0, hgt - view);
-    v.quest_text_max = last;
-    const int off = std::max(0, std::min(v.quest_text, last));
-    c.SetClip(dx, top, dw, area);
-    for (size_t i = 0; i < lines.size(); ++i) {
-        const int by = top + base[i] - off;  // (a line partly out of the panel is cut by the clip)
-        if (by < top || by - 32 > text_bottom) continue;
-        c.Text(*a.regular, lines[i].text, float(dx + 24), float(by), 25, lines[i].first ? kInk : kInkDim, Align::Left, float(dw - 64));
-    }
-    c.ResetClip();
-    if (last > 0) {  // more than fits: a thin bar on the panel's right edge, and a fade where the text goes on
-        const int bx = dx + dw - 16, bh = area - 8;
-        c.Fill(bx, top + 4, 4, bh, C(0x40FFFFFF));
-        const int th = std::max(40, int(int64_t(bh) * view / hgt)), ty = top + 4 + int(int64_t(bh - th) * off / last);
-        c.Fill(bx - 1, ty, 6, th, kGold);
-        if (off > 0) c.GradientV(dx + 8, top, dw - 30, 30, C(0xF0213E4F), C(0x00213E4F));
-        if (off < last) c.GradientV(dx + 8, text_bottom - 30, dw - 30, 30, C(0x00213E4F), C(0xF0213E4F));
-    }
     if (!track_row) return;
     // Track, as the journal's own action: the game's rule says whether this quest can be tracked
     const int bx = dx + 20, bw = dw - 40, by = kQuestTrackY;
@@ -780,6 +733,44 @@ void Quests(Canvas& c, const GameState& s, const View& v, const Art& a) {
     else if (v.quest_act != View::kActNow && q.can_track) c.Text(*a.regular, v.quest_act == View::kActNoHelper ? "The companion's game helper is not running" : "Close the game's menu to change the tracked quest",
                                                        float(bx + bw / 2), float(by - 14), 22, kGold, Align::Center);
 }
+
+// The quest's detail, laid out from the top of its picture; draws only when c is given. Returns the text's height.
+int LayQuestDoc(Canvas* c, const Quest& q, const Art& a) {
+    const int w = kQuestDocW;
+    int y = 44;
+    const std::string name = q.name.empty() ? "Quest " + std::to_string(q.id) : q.name;
+    for (const auto& line : Wrap(*a.title, name, 34, float(w - 48))) {
+        if (c) c->Text(*a.title, line, 24, float(y), 34, q.cat == 1 ? kGold : C(0xFF8CC4F5), Align::Left, float(w - 48), kShadow);
+        y += 42;
+        if (y > 132) break;
+    }
+    if (!q.subtitle.empty()) {
+        if (c) c->Text(*a.bold, q.subtitle, 24, float(y + 4), 26, kInk, Align::Left, float(w - 48));
+        y += 38;
+    }
+    if (!q.place.empty()) {
+        if (c) {
+            if (const Image* ic = a.image(Ui("Icon/MAP/ICON_MAP_L_Town"))) c->Blit(*ic, 22, y - 18, 30, 30);
+            c->Text(*a.regular, q.place, 60, float(y + 4), 24, kInkDim, Align::Left, float(w - 84));
+        }
+        y += 36;
+    }
+    if (c) GlowLine(*c, 16, y, w - 32, kLineDim);
+    y += 16;
+    // The story so far (one entry once the journal is folded: ffr::StoryEntries), the newest first
+    std::vector<std::string> paras(q.log.rbegin(), q.log.rend());
+    if (paras.empty() && !q.desc.empty()) paras.push_back(q.desc);
+    for (size_t i = 0; i < paras.size(); ++i) {
+        bool head = true;
+        for (auto& l : Wrap(*a.regular, paras[i], 25, float(w - 48))) {
+            y += (head && i > 0 ? 14 : 0) + 32;
+            if (c) c->Text(*a.regular, l, 24, float(y), 25, i == 0 ? kInk : kInkDim, Align::Left, float(w - 48));
+            head = false;
+        }
+    }
+    return y + 20;
+}
+
 
 // ---- Map ----
 // The live map is the manifest's map widget, drawn over this frame: the page only gives it a frame and a hint.
@@ -1755,6 +1746,14 @@ std::vector<const UnitState*> Roster(const GameState& s) {
     for (auto& u : s.units)
         if (u.join == 0 && std::find(s.party.begin(), s.party.end(), u.id) == s.party.end()) out.push_back(&u);
     return out;
+}
+
+Canvas QuestDoc(const Quest& q, const Art& a, int* text_h) {
+    const int h = std::min(LayQuestDoc(nullptr, q, a), kQuestStripMax * kQuestStripH);
+    if (text_h) *text_h = h;
+    Canvas c(kQuestDocW, (h + kQuestStripH - 1) / kQuestStripH * kQuestStripH);
+    LayQuestDoc(&c, q, a);
+    return c;
 }
 
 void ComposePage(Canvas& c, const GameState& s, const View& v, const Art& a) {

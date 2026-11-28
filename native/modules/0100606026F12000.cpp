@@ -299,8 +299,16 @@ struct Instance {
     std::vector<std::pair<ffr::View::Fx, uint64_t>> fx;  // what just happened, and until when it shows
     // the game's answer for which pieces a member can wear: (unit, the ids asked) -> the ones it can
     int quest_shown = -1;          // the quest shown on the Quests tab (its id: it keeps its place as the list moves)
-    // The quest text under the finger (ffr::QuestTextDrag): the drag moves it pixel by pixel, a flick goes on gliding
-    ffr::QuestTextDrag qdrag;
+    // The chosen quest's detail picture (ffr::QuestDoc), made while the page is composed (the fonts are at hand there) and served
+    // in strips to the manifest's scroll region; the host scrolls it itself. Its own mutex: LoadImage reads it without state_mu.
+    struct QuestDocPic {
+        std::mutex mu;
+        uint64_t sig = 0;     // what it shows (the quest and its texts); 0 none
+        int quest = -1;       // the quest's id
+        int serial = 0;       // in the strips' keys: a new picture is new keys
+        int text_h = 0, w = 0, h = 0;
+        std::vector<uint8_t> px;
+    } qdoc;
     int wear_unit = -1;
     std::vector<int> wear_ids, wear_ok;
     bool wear_known = false;
@@ -777,7 +785,7 @@ uint64_t ViewKey(const ffr::View& v) {
     uint64_t k = uint64_t(v.map_ok) << 60 | uint64_t(v.tab) | uint64_t(v.member + 1) << 4 | uint64_t(v.item_cat) << 12 | uint64_t(v.item_scroll) << 16 | uint64_t(v.item_sel + 1) << 32;
     auto mix = [&](uint64_t x) { k = (k ^ x) * 1099511628211ull; };
     mix(uint64_t(v.eq_member)), mix(uint64_t(v.eq_slot)), mix(uint64_t(v.eq_scroll)), mix(uint64_t(v.act)), mix(uint64_t(v.quest_act)), mix(uint64_t(v.wearable_known));
-    mix(uint64_t(v.busy_unit + 1)), mix(uint64_t(v.busy_slot + 1)), mix(uint64_t(v.quest_cat)), mix(uint64_t(v.quest_scroll)), mix(uint64_t(v.quest_sel + 1)), mix(uint64_t(v.quest_text));
+    mix(uint64_t(v.busy_unit + 1)), mix(uint64_t(v.busy_slot + 1)), mix(uint64_t(v.quest_cat)), mix(uint64_t(v.quest_scroll)), mix(uint64_t(v.quest_sel + 1));
     mix(uint64_t(v.battle_view)), mix(uint64_t(v.dialog_scroll));
     for (int id : v.wearable) mix(uint64_t(id));
     for (auto& f : v.fx) { mix(uint64_t(f.unit)), mix(uint64_t(f.slot + 1)); for (char ch : f.text) mix(uint64_t(uint8_t(ch))); }
@@ -1013,8 +1021,6 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
     StepTravel(in, host);
     StepJobs(in, host);
     ItemsView(in, host);
-    if (in->view.tab == ffr::kTabQuests) in->qdrag.Glide(in->view.quest_text, in->view.quest_text_max, NowMs());
-    else in->qdrag.Stop();
     NewPageIfChanged(in);
     for (int b = 0; b < kBtnCount; ++b) host->publish_i64(host->userdata, kBtnPoints[b], in->press == b);
     // Home: the host sends that map view home on this sample (its enforce rule, gated like the presses)
@@ -1193,6 +1199,22 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         }
     }
     host->publish_text(host->userdata, "ffr.page", in->page_key.c_str());
+    {  // the quest's detail picture: its strips while it shows the chosen quest (ffr.qtext_id: a new quest scrolls back to the top)
+        int sel = -1;
+        if (in->view.tab == ffr::kTabQuests) {
+            const auto list = ffr::QuestsOf(in->state, in->view.quest_cat);
+            if (in->view.quest_sel >= 0 && in->view.quest_sel < int(list.size())) sel = list[size_t(in->view.quest_sel)]->id;
+        }
+        std::lock_guard<std::mutex> lk(in->qdoc.mu);
+        const auto& d = in->qdoc;
+        const int n = sel >= 0 && d.quest == sel ? d.h / ffr::kQuestStripH : 0;
+        host->publish_i64(host->userdata, "ffr.qtext_n", n);
+        host->publish_i64(host->userdata, "ffr.qtext_h", n ? d.text_h : 0);
+        host->publish_i64(host->userdata, "ffr.qtext_id", sel);
+        for (int i = 0; i < n; ++i)
+            host->publish_text(host->userdata, ("ffr.qtext." + std::to_string(i)).c_str(),
+                               (std::string(kKeys) + "qtext:" + std::to_string(d.serial) + ":" + std::to_string(i)).c_str());
+    }
     const int tab = in->view.tab;
     host->publish_i64(host->userdata, "ffr.tab", tab);
     host->publish_i64(host->userdata, "ffr.in_game", in->state.in_game && in->state.save_ok);
@@ -1362,18 +1384,17 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         }
         ++in->map_serial;
     } else if (a == "qtap" || a == "qtapd") {  // the Quests tab: the tap point packed as x << 32 | y, relative to its area
-        const int x = int(int32_t(uint64_t(arg) >> 32)) + (a == "qtapd" ? ffr::kQuestTextX : 0), y = int(int32_t(uint64_t(arg) & 0xffffffffu)) + ffr::kQuestCatY;
+        const int x = int(int32_t(uint64_t(arg) >> 32)) + (a == "qtapd" ? ffr::kQuestTextX : 0), y = int(int32_t(uint64_t(arg) & 0xffffffffu)) + (a == "qtapd" ? ffr::kQuestTrackY : ffr::kQuestCatY);
         const ffr::QuestsTap t = ffr::QuestsHit(in->state, v, x, y);
         const auto quests = ffr::QuestsOf(in->state, v.quest_cat);
         switch (t.kind) {
         case ffr::QuestsTap::kCat:
             if (t.index == v.quest_cat) return EDEN_DSMOD_FALSE;
-            v.quest_cat = t.index, v.quest_scroll = 0, v.quest_sel = -1, v.quest_text = 0, in->quest_shown = -1, in->qdrag.Stop();
+            v.quest_cat = t.index, v.quest_scroll = 0, v.quest_sel = -1, in->quest_shown = -1;
             Play(in, kSndCursor);
             break;
         case ffr::QuestsTap::kRow:
             v.quest_sel = v.quest_sel == t.index ? -1 : t.index;
-            v.quest_text = 0, in->qdrag.Stop();
             Play(in, v.quest_sel < 0 ? kSndCancel : kSndCursor);
             in->quest_shown = v.quest_sel >= 0 ? quests[size_t(v.quest_sel)]->id : -1;
             break;
@@ -1398,9 +1419,6 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         if (v.tab != ffr::kTabDialog || v.dialog_scroll == 0) return EDEN_DSMOD_FALSE;
         v.dialog_scroll = 0;
         Play(in, kSndCursor);
-    } else if (a == "qpan") {  // a drag on the chosen quest's text: the move packed as dx << 32 | dy (canvas pixels)
-        const int dy = int(int32_t(uint64_t(arg) & 0xffffffffu));
-        if (!in->qdrag.Drag(v.quest_text, dy, v.quest_text_max, NowMs())) return EDEN_DSMOD_FALSE;
     } else if (a == "scroll") {
         const int n = ffr::ListCount(in->state, v), rows = ffr::ListRows(v);
         int& first = v.tab == ffr::kTabQuests ? v.quest_scroll : v.item_cat == 1 ? v.eq_scroll : v.item_scroll;
@@ -1418,9 +1436,45 @@ constexpr ffr::Rgba kGold = ffr::C(0xFFE6C36B), kBlue = ffr::C(0xFF5AA8F0);  // 
 
 // The map's pictures: the area's capture in the game's map tone, an island padded into its marker square, a UI texture as is,
 // the objectives and their arrows, and the zoom buttons.
+// The chosen quest's detail picture, remade when what it shows changes (assets.mu held: the page is being composed)
+void MakeQuestDoc(Instance* in, const ffr::GameState& s, const ffr::View& v, const ffr::Art& a, bool art) {
+    const ffr::Quest* q = nullptr;
+    if (v.tab == ffr::kTabQuests) {
+        const auto list = ffr::QuestsOf(s, v.quest_cat);
+        if (v.quest_sel >= 0 && v.quest_sel < int(list.size())) q = list[size_t(v.quest_sel)];
+    }
+    uint64_t sig = 0;
+    if (q) {
+        sig = 1469598103934665603ull;
+        auto mix = [&](const std::string& t) { for (unsigned char ch : t) sig = (sig ^ ch) * 1099511628211ull; sig = (sig ^ 0xff) * 1099511628211ull; };
+        mix(std::to_string(q->id)), mix(q->name), mix(q->subtitle), mix(q->place), mix(q->desc), mix(art ? "a" : "-");
+        for (auto& l : q->log) mix(l);
+    }
+    {
+        std::lock_guard<std::mutex> lk(in->qdoc.mu);
+        if (sig == in->qdoc.sig) return;
+    }
+    int text_h = 0;
+    ffr::Canvas c = q ? ffr::QuestDoc(*q, a, &text_h) : ffr::Canvas(1, 1);
+    std::lock_guard<std::mutex> lk(in->qdoc.mu);
+    in->qdoc.sig = sig, in->qdoc.quest = q ? q->id : -1, ++in->qdoc.serial;
+    in->qdoc.text_h = q ? text_h : 0, in->qdoc.w = c.w(), in->qdoc.h = q ? c.h() : 0;
+    in->qdoc.px = q ? c.pixels() : std::vector<uint8_t>();
+}
+
 bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodImageSink sink) {
     auto send = [&](const ffr::Canvas& c) { sink(receiver, uint32_t(c.w()), uint32_t(c.h()), c.pixels().data(), c.pixels().size()); return true; };
     auto img = [&](const std::string& path) { return in->assets.Image(path); };
+    if (k.rfind("qtext:", 0) == 0) {  // qtext:<serial>:<strip>: a strip of the quest's detail picture
+        unsigned serial = 0, strip = 0;
+        if (std::sscanf(k.c_str() + 6, "%u:%u", &serial, &strip) != 2) return false;
+        std::lock_guard<std::mutex> lk(in->qdoc.mu);
+        const auto& d = in->qdoc;
+        if (int(serial) != d.serial || int(strip + 1) * ffr::kQuestStripH > d.h) return false;
+        const size_t row = size_t(d.w) * 4, at = size_t(strip) * ffr::kQuestStripH * row;
+        sink(receiver, uint32_t(d.w), uint32_t(ffr::kQuestStripH), d.px.data() + at, row * ffr::kQuestStripH);
+        return true;
+    }
     if (k.rfind("ui:", 0) == 0) {
         const ffr::Image* im = img("FFRS/Content/UI/Textures/" + k.substr(3) + ".uasset");
         if (!im) return false;
@@ -1694,10 +1748,7 @@ EdenDsmodBool LoadImage(void* p, const EdenDsmodHostApi* host, const char* key, 
         a.title = &in->assets.title;
         a.backdrop = backdrop.get();
         ffr::ComposePage(c, s, v, a);
-        {  // what the page found while laying out (how far the quest text scrolls)
-            std::lock_guard<std::mutex> lk(in->state_mu);
-            in->view.quest_text_max = v.quest_text_max;
-        }
+        MakeQuestDoc(in, s, v, a, art);
         sink(receiver, uint32_t(c.w()), uint32_t(c.h()), c.pixels().data(), c.pixels().size());
         return EDEN_DSMOD_TRUE;
     } catch (...) {
