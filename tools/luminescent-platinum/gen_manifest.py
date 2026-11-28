@@ -541,6 +541,11 @@ def mon_strip(x, y, w, p, own):
     out += hp_bar(x+180, y+140, w-376, 18, p)
     out.append(value([x+w-24, y+135, 0, 0], p+"hp", scale=5, color=DARK,
                      max_bind=p+"hpmax", max_sep="/", align="right"))
+    if not own:
+        # caught before: the Pokédex list's Poké Ball at the right end of the types row, as on the
+        # Foe tab (lp.bt.foe.caughtv); singles only, a double's overview has its own mark
+        out += gated_group([img([x+w-24-40, y+77, 40, 40], ui("zukan", "dex_deco_list_01_01"),
+                                need_bind=p+"caughtv")], "lp.bt.sgl")
     for widget in out:
         widget["hide_bind"] = "lp.bt.scene_revision"
         widget["hide_eq"] = -1  # revision is nonnegative; dependency keeps the header painted
@@ -571,6 +576,8 @@ def dbl_card(x, y, w, h, v):
     lvx = x+w-16-text_width("100", 5)-8
     cw = lvx-LV_RESERVE_5-12-(x+322)
     out += [img([x+24, y+2, 80, 80], src_bind=p+"icon", need_bind=p+"valid", **battle_motion(f"d{v}", 80, 80)),
+            # caught before (an opposing card): the Pokédex list's Poké Ball on the icon's corner
+            img([x+24+56, y+2+52, 28, 28], ui("zukan", "dex_deco_list_01_01"), need_bind=p+"caught"),
             label([x+112, y+6, 200, 0], bind_text=p+"name", scale=5, color=DARK, fit_text=True, text_min_scale=4,
                   wrap_width=168, max_lines=1, text_center_h=32, **on),
             img([x+286, y+6, 26, 26], src_bind=p+"gendericon", **on),
@@ -624,7 +631,121 @@ def battle_status():
         elif need in gates:
             widget["need_bind"] = gates[need]
         # the HP gauges keep their colour gates: the module clears them in a double
-    return single + double_overview()
+    # the party ball strips under the header (yours left-aligned, the opponent's right-aligned),
+    # trainer battles only; singles and doubles share the header's outer edges
+    strips = party_strip(24 + STRIP_INSET, "lp.bt.mt.o") + party_strip(W - 24 - STRIP_INSET - STRIP_W_PX, "lp.bt.mt.f")
+    return single + double_overview() + strips
+
+
+# ---- the party ball strip -------------------------------------------------------------------
+# The game's own strip from under your HP box on the top screen: the two-tone plate
+# sharedui/btl_pl_status_ball_01 (78x28, 4 px transparent margin, a darker half-ball at x 32..46 that
+# is not stretched) with one btl_ico_ball_01_* ball per Pokémon (01 healthy, 02 fainted, 03 status),
+# and the trainer intro's empty ring (btl_ico_ball_encount_04) for a slot without one. The module
+# publishes lp.bt.mt.on (a trainer battle) and each slot's sprite. Drawn in the 48 px between the
+# header cards (bottom 204) and the battle body (BODY_Y): the plate's visible part is ~35 px tall.
+STRIP_PLATE = (78, 28)
+STRIP_H = 49                      # the sprite's drawn height (visible plate ~35 px of it, y 210..246)
+STRIP_Y = 203
+STRIP_BALL, STRIP_PITCH, STRIP_PAD = 28, 34, 34
+STRIP_S = STRIP_H / STRIP_PLATE[1]
+STRIP_MARGIN = round(4 * STRIP_S)  # the transparent edge, drawn
+STRIP_W_PX = 2 * STRIP_MARGIN + 2 * STRIP_PAD + 5 * STRIP_PITCH + STRIP_BALL
+STRIP_INSET = 20 - STRIP_MARGIN   # visible plate 20 px in from the card's edge
+
+
+def party_strip(x, prefix):
+    """One side's strip at x (the sprite's left edge, transparent margin included)."""
+    src, (iw, ih) = ui("sharedui", "btl_pl_status_ball_01"), STRIP_PLATE
+    cap_l, mid_l, mid_r, cap_r = 16, 18, 28, 62  # source columns: left cap, a clean stretch column, right cap
+    lw, rw = round(cap_l * STRIP_S), round((iw - cap_r) * STRIP_S)
+    on = {"need_bind": "lp.bt.mt.on", "hide_bind": "lp.bt.scene_revision", "hide_eq": -1}
+    out = [img([x, STRIP_Y, lw, STRIP_H], src, src_rect=[0, 0, f32(cap_l / iw), 1], **on),
+           img([x + lw, STRIP_Y, STRIP_W_PX - lw - rw, STRIP_H], src,
+               src_rect=[f32(mid_l / iw), 0, f32(mid_r / iw), 1], **on),
+           img([x + STRIP_W_PX - rw, STRIP_Y, rw, STRIP_H], src, src_rect=[f32(cap_r / iw), 0, 1, 1], **on)]
+    # the balls sit on the plate's split line (source row 14 of 28: the sprite's middle)
+    by = STRIP_Y + (STRIP_H - STRIP_BALL) // 2
+    bx = x + STRIP_MARGIN + STRIP_PAD
+    out += [img([bx + k * STRIP_PITCH, by, STRIP_BALL, STRIP_BALL], src_bind=f"{prefix}{k}", **on) for k in range(6)]
+    return out
+
+
+# ---- the type chart (a shortcut left of the X Poké Ball button, an overlay over the battle) ----
+CHART_ORDER = [0, 9, 10, 12, 11, 14, 1, 3, 4, 2, 13, 6, 5, 7, 15, 16, 8, 17]  # the usual chart order, game type ids
+CHART_CELL = {4: ("2×", "#FFC83C32"), 1: ("½×", "#FF3C78C8"), 0: ("0×", "#FF30343E")}  # EFF_PILLS colours
+
+
+def type_chart_table():
+    """The module's own chart (lp_assets.cpp Effectiveness: rows attack, columns defend; 0 / 1 / 2 / 4
+    halves), so the overlay always matches the pane's Weak to / Resists lists."""
+    src = (ROOT / "native" / "modules" / "lp_assets.cpp").read_text(encoding="utf-8")
+    body = src.split("Chart[18][18] = {", 1)[1].split("};", 1)[0]
+    chart = [[int(v) for v in row.split(",")] for row in re.findall(r"\{([0-9, ]+)\}", body)]
+    assert len(chart) == 18 and all(len(row) == 18 for row in chart), "lp_assets.cpp chart not parsed"
+    return chart
+
+
+def type_chart_button(x, y, w, h):
+    """The battle page's shortcut, in the X Poké Ball button's own body: four type icons."""
+    out = sliced([x, y, w, h], ui("sharedui", "btl_bt_quickitem_01_body"), (244, 61), [18, 14, 18, 14], 1.4)
+    s, gap = 36, 6
+    ix, iy = x + (w - 2 * s - gap) // 2, y + (h - 2 * s - gap) // 2
+    for k, ty in enumerate((9, 10, 11, 12)):  # Fire, Water, Grass, Electric
+        out.append(img([ix + (k % 2) * (s + gap), iy + (k // 2) * (s + gap), s, s], f"module:lp:wz/{ty}",
+                       src_rect=WZ_ICON))
+    out.append(rect([x, y, w, h], "#00000000", on_tap="typechart_open"))
+    return out
+
+
+def type_chart_overlay():
+    """Rows: the attacking type (the game's TYPE pill); columns: the defending type (the move
+    button's type icon). Super effective red, not very effective blue, no effect dark, neutral blank.
+    A tap anywhere closes it; the module closes it when the battle ends."""
+    chart = type_chart_table()
+    gate = "lp.bt.chart"
+    on = {"need_bind": gate}
+    x0, y0, cw, ch = 16, 16, W - 32, H - 32
+    out = [rect([0, 0, W, H], OVERLAY_DIM, input_block=True, **on)]
+    out += panel([x0, y0, cw, ch], color=CREAM, band=NAVY, band_h=72, **on)
+    out += [label([x0 + 28, y0, cw - 300, 0], bind_text=t("type_chart"), scale=7, color=WHITE, fit_text=True,
+                  text_min_scale=5, wrap_width=cw - 300, max_lines=1, text_center_h=72, **on)]
+    bw, bh = 220, 52
+    out += panel([x0 + cw - 20 - bw, y0 + 10, bw, bh], color="#FF50524B", shadow=False, **on)
+    out += [label([x0 + cw - 20 - bw // 2, y0 + 10, bw - 24, 0], bind_text=t("back"), scale=6, color=WHITE,
+                  align="center", fit_text=True, text_min_scale=4, wrap_width=bw - 24, max_lines=1,
+                  text_center_h=bh, **on)]
+    pill_w, pill_h = 140, 30
+    col_w, row_h, head_h = 56, 48, 52
+    rx = x0 + 24
+    gx = rx + pill_w + 12
+    gy = y0 + 72 + 16
+    ry0 = gy + head_h
+    assert gx + 18 * col_w <= x0 + cw - 24 and ry0 + 18 * row_h + 44 <= y0 + ch, "the type chart overflows its card"
+    for c, ty in enumerate(CHART_ORDER):
+        out.append(img([gx + c * col_w + (col_w - 40) // 2, gy + (head_h - 40) // 2 - 2, 40, 40],
+                       f"module:lp:wz/{ty}", src_rect=WZ_ICON, **on))
+    for r, atk in enumerate(CHART_ORDER):
+        ry = ry0 + r * row_h
+        if r % 2 == 0:
+            out.append(rect([rx - 8, ry, gx + 18 * col_w - rx + 16, row_h], "#FFF0EBDC", **on))
+        out.append(img([rx, ry + (row_h - pill_h) // 2, pill_w, pill_h], src_bind=f"lp.chart.t{atk}", **on))
+        for c, dfn in enumerate(CHART_ORDER):
+            cell = CHART_CELL.get(chart[atk][dfn])
+            if not cell:
+                continue
+            text, colour = cell
+            cx_, cy_ = gx + c * col_w + 3, ry + 3
+            out += [rect([cx_, cy_, col_w - 6, row_h - 6], colour, **on),
+                    label([cx_ + (col_w - 6) // 2, cy_, 0, 0], text=text, scale=5, color=WHITE, align="center",
+                          text_center_h=row_h - 6, **on)]
+    # faint column rules between the defending types
+    for c in range(1, 18):
+        out.append(rect([gx + c * col_w, gy + 6, 1, head_h - 6 + 18 * row_h], "#14000000", **on))
+    out.append(label([x0 + 28, ry0 + 18 * row_h + 8, cw - 56, 0], bind_text=t("chart_axes"), scale=4,
+                     color=PANE_LABEL, fit_text=True, text_min_scale=3, wrap_width=cw - 56, max_lines=1, **on))
+    out.append(rect([0, 0, W, H], "#00000000", on_tap="typechart_close", **on))
+    return overlay_motion(out, gate, "typechart", [x0 - 16, y0 - 16, cw + 32, ch + 40])
 
 
 def brackets(r, bind, cs=44):
@@ -1777,7 +1898,9 @@ TYPE_COLORS = ["#FFA3A39F", "#FFFFA202", "#FF95C9FF", "#FF994DCF", "#FFAB7939", 
                "#FFFFDB00", "#FFFF637F", "#FF42BFFF", "#FF5462D6", "#FF504C4B", "#FFFFB1FF"]
 CMD_X = [800, 768, 768, 800]           # left edges: a gentle arc
 CMD_W, CMD_H, CMD_GAP = 410, 118, 22
-BODY_Y = 236
+# the battle body starts at 252 (it was 236) so the party ball strips fit under the header cards;
+# its bottom edge (BODY_BOTTOM) and the move page's stack stay where they were
+BODY_Y = 252
 BALL_Y, BALL_H = BODY_Y, 104
 # Keep the approved battle command positions.
 CMD_Y0 = 419
@@ -1792,9 +1915,9 @@ MOVE_EFF_GREY = "#FF3A3F4A"  # "Effective", "No effect", "1× · ½×" on the bu
 # effectiveness (5) as one block; the PP (7) on the name's line, so the A key (bottom corner) fits under it
 MOVE_NAME_Y, MOVE_EFF_Y, MOVE_PP_Y = 20, 60, 26
 BACK_W, BACK_H = 350, 88
-BODY_BOTTOM = BODY_Y + 800
+BODY_BOTTOM = 1036
 BACK_Y = BODY_BOTTOM - BACK_H
-MOVE_SHORTCUT_GAP = CMD_Y0 - (BALL_Y + BALL_H)
+MOVE_SHORTCUT_GAP = CMD_Y0 - (236 + BALL_H)  # the gap from the old body top: the move stack keeps its place
 MOVE_Y0 = BACK_Y - MOVE_SHORTCUT_GAP - (4 * CMD_H + 3 * CMD_GAP)
 # the command stack in the game's own order (its cursor index): Battle, Pokémon, Bag, Run
 COMMANDS = [("cmd_battle", 1, "go_moves"), ("cmd_pokemon", 2, "cmd_pokemon"), ("bag", 3, "cmd_bag"),
@@ -1832,7 +1955,7 @@ HIDDEN_CONT = [452, 958, 336, 80]      # Continue, directly under Run
 SAFARI_WIN_W, SAFARI_WIN_H = 535, 159
 # 16 px above the body top, so it also clears the cursor brackets (10 px out) of the pane-hidden
 # layout's big Ball button (HIDDEN_BIG starts at 396)
-SAFARI_WIN_Y = BODY_Y - 16
+SAFARI_WIN_Y = 236 - 16  # its place from the old body top (Safari has no party strips)
 SAFARI_TEXT_X = 135
 SAFARI_TEXT_W = SAFARI_WIN_W - 60 - 10 - SAFARI_TEXT_X
 # the fold arrow (hide, top-right of the card's tab row) and the folded tab (restore, the card's
@@ -1952,7 +2075,7 @@ def battle_pane(x, w, sfx):
     effects, your party, the opponent's party). Swipe left / right or tap a tab; each page scrolls
     when it is taller than the card. The command page has the move chips (tap one to see it).
     Returns (widgets, scrolls)."""
-    y, h = BODY_Y, 800
+    y, h = BODY_Y, BODY_BOTTOM - BODY_Y
     cx, cw = x+24, w-48
     cx1, cy = cx+cw, y+76+PANE_PAD
     cw_, cols, chips, field = PANE_GEOMS[sfx]
@@ -2085,19 +2208,34 @@ def battle_pane(x, w, sfx):
     # YOU -----------------------------------------------------------------------------------------
     sid, rb, p = ids[1], tabs[1], "lp.bt.own."
     yo = band(p, "#FF538ABE", "#FF4F7850")
-    yo += section(cx, cy+STATS_TOP, cw, "stats")
-    yo.append(label([cx, cy+STATS_TOP+SEC_H+6*OWN_STAT_DY+6, cw, 0], bind_text=p+"accev", scale=BODY,
-                    color=PANE_TEXT, color_markup=True, need_bind=p+"accev.on"))
+    # your Pokémon's matchups (Weak to / Resists / No effect) exactly as the Foe page draws its
+    # own, starting where the stats used to (STATS_TOP); the stats follow at the module's y3 offset
+    yo += section(cx, cy+STATS_TOP, cw, "weak_to")
+    yo.append(label([cx, cy+STATS_TOP+SEC_H+4, 0, 0], bind_text=t("nothing"), scale=BODY, color=PANE_GREY,
+                    need_bind=p+"wk.none", _avail=cw))
     out += scrolled(yo, sid, rb)
-    gs = {"repeat": 6, "repeat_bind": p+"st.count", "repeat_dy": OWN_STAT_DY, "scroll": sid}
-    sy, q = cy+STATS_TOP+SEC_H, p+"st{i}."
+    out += type_grid(cx, cy+STATS_TOP+SEC_H, cw, cols, p, "wk", sid)
+    for key, title, yb in (("rs", "resists", "y1"), ("im", "no_effect", "y2")):
+        yb = f"{p}{yb}.{sfx}"
+        sec = section(cx, cy, cw, title)
+        sec.append(label([cx, cy+SEC_H+4, 0, 0], bind_text=t("nothing"), scale=BODY, color=PANE_GREY,
+                         need_bind=p+key+".none", _avail=cw))
+        out += scrolled(sec, sid, rb, yb)
+        out += type_grid(cx, cy+SEC_H, cw, cols, p, key, sid, yb, factor=key == "rs")
+    yb = f"{p}y3.{sfx}"
+    st = section(cx, cy, cw, "stats")
+    st.append(label([cx, cy+SEC_H+6*OWN_STAT_DY+6, cw, 0], bind_text=p+"accev", scale=BODY,
+                    color=PANE_TEXT, color_markup=True, need_bind=p+"accev.on"))
+    out += scrolled(st, sid, rb, yb)
+    gs = {"repeat": 6, "repeat_bind": p+"st.count", "repeat_dy": OWN_STAT_DY, "scroll": sid, "y_bind": yb}
+    sy, q = cy+SEC_H, p+"st{i}."
     out += [label([cx, sy+12, cw-200, 0], bind_text=q+"name", scale=BODY, color=PANE_LABEL, fit_text=True,
                   text_min_scale=4, wrap_width=cw-200, max_lines=1, **gs),
             label([cx1-76, sy+8, 0, 0], bind_text=q+"v", scale=6, align="right", color=DARK, **gs),
             rect([cx, sy+49, cw, 1], "#FFE0E4EC", **gs)]
     out += stage_chip(cx1, sy+8, q, **gs)
     # the moves: chips (command page), then the picked move as the move card had it
-    ym = p+"ym"
+    ym = f"{p}ym.{sfx}"  # per pane width (the matchup grids above have 2 or 3 columns)
     out += scrolled(section(cx, cy, cw, "moves" if chips else "tab_move"), sid, "lp.bt.mv.on", ym)
     if chips:
         chw = (cw - 12) // 2
@@ -2287,7 +2425,7 @@ def battle_pane(x, w, sfx):
 # The module publishes lp.bt.bagwin while the Bag is open and lp.bt.sw.* (switch suggestions) while
 # the Pokémon list is open, also the forced one after a faint.
 BAGWIN_H, BAGWIN_TOP = BODY_BOTTOM - BODY_Y, 200  # the Bag panel beside the pane, as tall as the pane; its content block's top
-SW_HEAD, SW_CARD_H, SW_GAP, SW_LINE = 108, 222, 8, 38
+SW_HEAD, SW_CARD_H, SW_GAP, SW_LINE = 100, 222, 4, 38  # 108 / 8 before the body moved down (the panel is 784 px tall)
 OVERLAY_DIM = "#B00C1018"  # the page under a centred overlay
 
 
@@ -2533,6 +2671,8 @@ def page_battle():
     w += gated_group(busy_veil(0), "!lp.cfg.pane_card")
     w += pane
     w += gated_group(safari_ball_window(0, SAFARI_WIN_Y), "lp.bt.safari")
+    # the type chart shortcut, left of the X Poké Ball button (same body, same row)
+    w += type_chart_button(1046 - 12 - 164, BALL_Y, 164, BALL_H)
     w += battle_status()
     # the Bag/switch overlays sit beside the wide card when it is actually showing; centred (equal
     # margins) otherwise, including Safari (owner mapping: x -> centred when hidden)
@@ -2551,6 +2691,8 @@ def page_battle():
     cont += boxed_key(cx+cw-78, cy+(ch-42)//2, "A", on_tap="battlecontinue", need_bind="lp.bt.continue")
     w += gated_group(cont, "lp.cfg.pane")
     w += gated_group(hidden_continue_bar(), "!lp.cfg.pane")
+    w += type_chart_overlay()
+    gated_scrolls(scrolls, "!lp.bt.chart")  # the card's scroll bars draw over widgets; none under the chart
     return {"id": "battle", "widgets": w, "scrolls": scrolls}
 
 
@@ -2634,6 +2776,8 @@ def page_moves():
     w += gated_group(target_confirm_bar(HIDDEN_MOVES_CONFIRM), "!lp.cfg.pane")
     w += gated_group(gated_group(shortcut_back(HIDDEN_MOVES_BACK, "targetback"),
                                  "lp.bt.target.on"), "!lp.cfg.pane")
+    w += type_chart_overlay()
+    gated_scrolls(scrolls, "!lp.bt.chart")  # the card's scroll bars draw over widgets; none under the chart
     return {"id": "moves", "widgets": w, "scrolls": scrolls}
 
 
@@ -2650,8 +2794,9 @@ def ball_button(r, key, action):
 def page_balls():
     """Complete native selector border and an external upper-left B shortcut."""
     w = battle_background() + battle_status()
-    w += shortcut_back([24,BODY_Y,BACK_W,96], "ballback")
-    x, y, pw, ph = 24, BODY_Y+96+16, 1192, 712
+    by = 236  # the old body top: 712 px must fit, and wild battles have no party strips
+    w += shortcut_back([24,by,BACK_W,96], "ballback")
+    x, y, pw, ph = 24, by+96+16, 1192, 712
     pad, arrow_w, arrow_h = 48, 27, 48
     src = ui("sharedui", "btl_pl_quickitem_01")
     w += sliced([x,y,pw,ph], src, (237,109), [14,14,14,14], 2.5)
@@ -2695,6 +2840,9 @@ def actions():
         # flag write, no module involvement (same pattern as the LinksAwakening pin_panel action)
         "pane_hide": {"kind": "flag", "flag": "lp_pane_hidden", "value": 1, "haptic": "click"},
         "pane_show": {"kind": "flag", "flag": "lp_pane_hidden", "value": 0, "haptic": "click"},
+        # the type chart overlay (module state, closed again when the battle ends)
+        "typechart_open": {"kind": "module", "action": "typechart", "argument": 1, "haptic": "click"},
+        "typechart_close": {"kind": "module", "action": "typechart", "argument": 0},
 
         "targetconfirm": {"kind": "module", "action": "targetconfirm", "enabled_bind": "lp.bt.target.input"},
         "targetback": {"kind": "module", "action": "targetback", "enabled_bind": "lp.bt.target.input"},
