@@ -5990,6 +5990,7 @@ private:
         swap_game_state_ = 0;
         swap_player_state_ = 0;
         swap_pause_seen_ = false;
+        selectors_screen_blocked_ = true;
         swap_inputs_ = false;
         swap_refresh_pending_ = true;
         session_game_state_ = 0;
@@ -6395,6 +6396,7 @@ private:
     }
 
     void UpdateSwapInputs(const EdenDsmodHostApi& host, u64 game_state, u64 player_state) {
+        selectors_screen_blocked_ = true;
         if (!game_io_window_) {
             swap_refresh_pending_ = true;
             swap_pause_seen_ = false;
@@ -6411,6 +6413,8 @@ private:
 
         constexpr u32 in_game = 1, pause_game = 3, pause_log_book = 4;
         const auto [current, destination] = screens;
+        // Either side of a GUI transition can still consume controller input.
+        selectors_screen_blocked_ = current != in_game || destination != in_game;
         if (current == pause_game || current == pause_log_book ||
             destination == pause_game || destination == pause_log_book)
             swap_pause_seen_ = true;
@@ -7040,6 +7044,7 @@ private:
         const bool morphed = player_state && player_valid_ && route != player_routes_.end() &&
                              route->second.morph_state != 0;
         host.publish_i64(host.userdata, "player.morphed", morphed);
+        host.publish_i64(host.userdata, "controls.screen_blocked", selectors_screen_blocked_);
         host.publish_i64(host.userdata, "controls.swap_beam_visor", swap_inputs_);
         PublishInventory(host, player_state);
         const bool target_visible = target_log_visible_ < log_entries_.size();
@@ -7317,6 +7322,7 @@ private:
     u64 swap_player_state_{};
     bool game_preload_io_present_{};
     bool swap_pause_seen_{};
+    bool selectors_screen_blocked_{true};
     bool swap_inputs_{};
     bool swap_refresh_pending_{true};
     u64 session_game_state_{};

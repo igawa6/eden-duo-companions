@@ -32,6 +32,7 @@
   "module_outputs": [
     "menu.clock_ms",
     "player.morphed",
+    "controls.screen_blocked",
     "controls.swap_beam_visor",
     "ammo.missile_count",
     "map.catalog_state",
@@ -968,24 +969,28 @@
       "expr": "current_beam == 3"
     },
     {
+      "name": "visor_icons_unavailable",
+      "expr": "player.morphed || controls.screen_blocked"
+    },
+    {
       "name": "beam_icons_unavailable",
-      "expr": "scan_visor_selected || player.morphed"
+      "expr": "scan_visor_selected || visor_icons_unavailable"
     },
     {
       "name": "combat_visor_tint",
-      "expr": "combat_visor_selected + 2 * player.morphed"
+      "expr": "combat_visor_selected + 2 * visor_icons_unavailable"
     },
     {
       "name": "scan_visor_tint",
-      "expr": "scan_visor_selected + 2 * player.morphed"
+      "expr": "scan_visor_selected + 2 * visor_icons_unavailable"
     },
     {
       "name": "thermal_visor_tint",
-      "expr": "thermal_visor_selected + 2 * player.morphed"
+      "expr": "thermal_visor_selected + 2 * visor_icons_unavailable"
     },
     {
       "name": "xray_visor_tint",
-      "expr": "xray_visor_selected + 2 * player.morphed"
+      "expr": "xray_visor_selected + 2 * visor_icons_unavailable"
     },
     {
       "name": "power_beam_tint",
@@ -1021,35 +1026,35 @@
     },
     {
       "name": "combat_visor_owned_default",
-      "expr": "combat_visor_owned && controls.swap_beam_visor == 0 && player.morphed == 0"
+      "expr": "combat_visor_owned && controls.swap_beam_visor == 0 && visor_icons_unavailable == 0"
     },
     {
       "name": "combat_visor_owned_swapped",
-      "expr": "combat_visor_owned && controls.swap_beam_visor == 1 && player.morphed == 0"
+      "expr": "combat_visor_owned && controls.swap_beam_visor == 1 && visor_icons_unavailable == 0"
     },
     {
       "name": "scan_visor_owned_default",
-      "expr": "scan_visor_owned && controls.swap_beam_visor == 0 && player.morphed == 0"
+      "expr": "scan_visor_owned && controls.swap_beam_visor == 0 && visor_icons_unavailable == 0"
     },
     {
       "name": "scan_visor_owned_swapped",
-      "expr": "scan_visor_owned && controls.swap_beam_visor == 1 && player.morphed == 0"
+      "expr": "scan_visor_owned && controls.swap_beam_visor == 1 && visor_icons_unavailable == 0"
     },
     {
       "name": "thermal_visor_owned_default",
-      "expr": "thermal_visor_owned && controls.swap_beam_visor == 0 && player.morphed == 0"
+      "expr": "thermal_visor_owned && controls.swap_beam_visor == 0 && visor_icons_unavailable == 0"
     },
     {
       "name": "thermal_visor_owned_swapped",
-      "expr": "thermal_visor_owned && controls.swap_beam_visor == 1 && player.morphed == 0"
+      "expr": "thermal_visor_owned && controls.swap_beam_visor == 1 && visor_icons_unavailable == 0"
     },
     {
       "name": "xray_visor_owned_default",
-      "expr": "xray_visor_owned && controls.swap_beam_visor == 0 && player.morphed == 0"
+      "expr": "xray_visor_owned && controls.swap_beam_visor == 0 && visor_icons_unavailable == 0"
     },
     {
       "name": "xray_visor_owned_swapped",
-      "expr": "xray_visor_owned && controls.swap_beam_visor == 1 && player.morphed == 0"
+      "expr": "xray_visor_owned && controls.swap_beam_visor == 1 && visor_icons_unavailable == 0"
     },
     {
       "name": "power_beam_owned_default",
@@ -2688,10 +2693,56 @@
           "need_bind": "visor_seam_open",
           "color": "#FFFFFFFF"
         },
-        {"type":"image","rect":[1090,0,80,1080],"src":"file:arm-cannon/housing-beam-bevel-outer.png","need_bind":"beam_seam_open","color":"#FFFFFFFF","x_bind":"beam.seam_x"},
-        {"type":"image","rect":[1090,0,80,1080],"src":"file:arm-cannon/housing-beam-bevel-inner.png","need_bind":"beam_seam_open","color":"#FFFFFFFF"},
-        {"type":"image","rect":[67,0,80,1080],"src":"file:arm-cannon/housing-visor-bevel-outer.png","need_bind":"visor_seam_open","color":"#FFFFFFFF","x_bind":"visor.seam_x"},
-        {"type":"image","rect":[67,0,80,1080],"src":"file:arm-cannon/housing-visor-bevel-inner.png","need_bind":"visor_seam_open","color":"#FFFFFFFF"},
+        {
+          "type": "image",
+          "rect": [
+            1090,
+            0,
+            80,
+            1080
+          ],
+          "src": "file:arm-cannon/housing-beam-bevel-outer.png",
+          "need_bind": "beam_seam_open",
+          "color": "#FFFFFFFF",
+          "x_bind": "beam.seam_x"
+        },
+        {
+          "type": "image",
+          "rect": [
+            1090,
+            0,
+            80,
+            1080
+          ],
+          "src": "file:arm-cannon/housing-beam-bevel-inner.png",
+          "need_bind": "beam_seam_open",
+          "color": "#FFFFFFFF"
+        },
+        {
+          "type": "image",
+          "rect": [
+            67,
+            0,
+            80,
+            1080
+          ],
+          "src": "file:arm-cannon/housing-visor-bevel-outer.png",
+          "need_bind": "visor_seam_open",
+          "color": "#FFFFFFFF",
+          "x_bind": "visor.seam_x"
+        },
+        {
+          "type": "image",
+          "rect": [
+            67,
+            0,
+            80,
+            1080
+          ],
+          "src": "file:arm-cannon/housing-visor-bevel-inner.png",
+          "need_bind": "visor_seam_open",
+          "color": "#FFFFFFFF"
+        },
         {
           "type": "value",
           "rect": [
