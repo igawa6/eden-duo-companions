@@ -118,10 +118,8 @@ def main():
     actions["dscroll_back"] = {"kind": "module", "action": "dscroll", "argument": 1}
     actions["dscroll_fwd"] = {"kind": "module", "action": "dscroll", "argument": -1}
     actions["dlatest"] = {"kind": "module", "action": "dlatest", "argument": 0}
-    widgets.append(tap([440, HEADER_H, W - 440, H - HEADER_H], "dlatest", "ffr.dialog_back",
-                       on_swipe_down="dscroll_back", on_swipe_up="dscroll_fwd"))
-    actions["dnoop"] = {"kind": "module", "action": "dnoop", "argument": 0}
-    widgets.append(tap([440, HEADER_H, W - 440, H - HEADER_H], "dnoop", "ffr.dialog&!ffr.dialog_back",
+    # (one area for the whole log: a tap there is Latest, which the module refuses while the log already shows the newest line)
+    widgets.append(tap([440, HEADER_H, W - 440, H - HEADER_H], "dlatest", "ffr.dialog",
                        on_swipe_down="dscroll_back", on_swipe_up="dscroll_fwd"))
     tw = (W - 60) // 4
     for i in range(4):
@@ -136,15 +134,20 @@ def main():
                        on_swipe_up="scroll_down", on_swipe_down="scroll_up"))
     # The quests: the journal's tabs, its list and the chosen quest's Track, hit-tested by the module
     actions["qtap"] = {"kind": "module", "action": "qtap", "argument": "$payload"}
-    # (the list on the left scrolls with a swipe on it, the chosen quest's text with a swipe on its panel)
+    # (the list on the left scrolls with a swipe on it, the chosen quest's detail scrolls in the host's own region)
     QX = 30 + 540 + 20
     actions["qtapd"] = {"kind": "module", "action": "qtapd", "argument": "$payload"}
-    actions["qscroll_down"] = {"kind": "module", "action": "qscroll", "argument": 1}
-    actions["qscroll_up"] = {"kind": "module", "action": "qscroll", "argument": -1}
     widgets.append(tap([0, 128, QX, TAB_Y - 128], "qtap", "ffr.quests", payload="$tap",
                        on_swipe_up="scroll_down", on_swipe_down="scroll_up"))
-    widgets.append(tap([QX, 128, W - QX, TAB_Y - 128], "qtapd", "ffr.quests", payload="$tap",
-                       on_swipe_up="qscroll_down", on_swipe_down="qscroll_up"))
+    # Track, under the quest's detail (ffr_pages.h kQuestTrackY, kQuestTrackH)
+    widgets.append(tap([QX, 866, W - QX, 76], "qtapd", "ffr.quests", payload="$tap"))
+    # The quest's detail (its name, place and story): one picture in 128 px strips that the host scrolls itself, under the finger,
+    # with its own fling and bar (ffr_pages.h kQuestDoc*: x 590, y 230, w 620, h 596). A new quest starts at the top (ffr.qtext_id).
+    widgets.append({"type": "image", "rect": [590, 230, 620, 128], "src_bind": "ffr.qtext.{i}", "need_bind": "ffr.quests",
+                    "repeat": 64, "repeat_bind": "ffr.qtext_n", "repeat_dy": 128, "id": "ffr_qtext_{i}",
+                    "scroll": {"id": "qtext", "rect": [590, 230, 620, 596], "content_h_bind": "ffr.qtext_h",
+                               "show_bind": "ffr.quests", "reset_bind": "ffr.qtext_id", "fling": True,
+                               "bar": "#FFE0B860", "bar_track": "#40FFFFFF", "bar_w": 6}})
     # The presses a battle tap becomes: the module raises one ffr.drv.<button> gate per sample (Drive in the module)
     enforce = []
     for key, button in BUTTONS.items():
