@@ -21,6 +21,10 @@ pickup collection, Inventory and Log Book were tested on an AYN Thor with Eden D
 companion is fail-closed: unsupported builds do not expose memory values, and live data remains
 hidden until its complete validation route passes.
 
+Development build `1.0.4-dev` adds the game's Save Station, Missile Station, elevator, and
+directional arrow icons to the active room and visible direct neighbors. The bottom map uses
+the game's authored marker positions and visibility rules and displays a larger Samus marker.
+
 ## Package contents
 
 | Path | Purpose |

@@ -234,6 +234,41 @@ std::string_view InventoryPrompt(u16 glyph) {
 }
 
 struct Vec3 { float x{}, y{}, z{}; };
+
+struct MapIconAsset {
+    u32 type;
+    Id id;
+};
+constexpr MapIconAsset kMapIcons[] = {
+    {27, {0x99, 0xa9, 0xf3, 0x8d, 0x94, 0x57, 0x86, 0x42,
+          0xb2, 0x8c, 0x1a, 0x9a, 0xff, 0x61, 0x87, 0xa8}}, // TXTR_MapArrowDown3
+    {28, {0x8f, 0xd8, 0x5c, 0xa1, 0x2d, 0xad, 0x11, 0x4c,
+          0x83, 0xd8, 0x84, 0xec, 0x66, 0x0a, 0xe5, 0x99}}, // TXTR_MapArrowUp3
+    {29, {0xb2, 0x51, 0x48, 0xc2, 0x8f, 0xc6, 0x74, 0x4c,
+          0x81, 0xa3, 0x60, 0x29, 0x8b, 0xda, 0xb7, 0x8d}}, // TXTR_MapArrowDown1
+    {30, {0xf7, 0xe4, 0x3b, 0x0b, 0xdd, 0x07, 0x12, 0x48,
+          0xa6, 0x53, 0x9a, 0xcc, 0xb4, 0x94, 0x9a, 0x35}}, // TXTR_MapArrowUp1
+    {31, {0x3c, 0x2d, 0x92, 0x95, 0x55, 0x13, 0x4c, 0x4f,
+          0x83, 0x1d, 0x5c, 0x01, 0x70, 0x1f, 0xf0, 0x63}}, // TXTR_MapArrowDown2
+    {32, {0x8d, 0x65, 0x6d, 0x00, 0xbf, 0xcd, 0x59, 0x48,
+          0xbd, 0xc0, 0x08, 0xad, 0xe6, 0xb1, 0x12, 0xbd}}, // TXTR_MapArrowUp2
+    {33, {0xd1, 0x7b, 0x44, 0x95, 0xe9, 0x96, 0x99, 0x4d,
+          0xb9, 0xc2, 0x37, 0xcf, 0x6a, 0xb8, 0x9d, 0x62}}, // TXTR_IconE
+    {34, {0x1a, 0x53, 0x37, 0x77, 0x3a, 0x40, 0xd8, 0x49,
+          0xbf, 0x18, 0x1b, 0x91, 0x09, 0x36, 0x9d, 0x3d}}, // TXTR_IconS
+    {37, {0x7c, 0x3a, 0xd2, 0xd5, 0xf2, 0x34, 0xed, 0x4c,
+          0xa3, 0x77, 0x2e, 0xc2, 0x1a, 0x2c, 0xd0, 0xaf}}, // TXTR_IconM
+};
+constexpr u32 kMapIconSize = 36;
+constexpr u32 kMapIconScale = 2;
+constexpr u32 kMapIconDrawSize = kMapIconSize * kMapIconScale;
+struct MapIconMarker {
+    Vec3 position;
+    std::size_t icon;
+    u32 visibility;
+};
+using MapIconPixels = std::array<std::vector<u8>, std::size(kMapIcons)>;
+
 struct Tri { u32 a{}, b{}, c{}; };
 constexpr u32 kMapWidth = 800, kMapHeight = 838;
 constexpr s64 kDefaultMapFps = 15;
@@ -750,6 +785,7 @@ public:
         float live_to_map_y = 0.f;
         bool player_valid = false;
         std::vector<DoorMarker> door_markers;
+        std::vector<MapIconMarker> map_icons;
         {
             std::lock_guard lock(mutex_);
             mesh = active_area_index_ < cmap_.meshes.size()
@@ -760,16 +796,30 @@ public:
                 return surface == live_surfaces_.end()
                     ? std::shared_ptr<const AuthoredSurface>{} : surface->second;
             };
+            const auto collect_icons = [&](std::size_t index, bool visited_or_revealed) {
+                if (index >= cmap_.meshes.size()) return;
+                const auto room = room_map_icons_.find(cmap_.meshes[index].id);
+                if (room == room_map_icons_.end()) return;
+                for (const auto& marker : room->second) {
+                    if (marker.visibility == 0 ||
+                        (marker.visibility == 2 && visited_or_revealed) ||
+                        ((marker.visibility == 1 || marker.visibility == 4) &&
+                         (visited_or_revealed || neighbor_world_mapped_)))
+                        map_icons.push_back(marker);
+                }
+            };
+            collect_icons(active_area_index_, true);
             authored_faces = surface_for(active_area_index_);
             const auto outline = live_outlines_.find(active_area_index_);
             if (outline != live_outlines_.end()) authored = outline->second;
             if (neighbor_probe_area_ == active_area_index_) {
-                for (const auto& [index, visited] : neighbor_rooms_) {
+                for (const auto& [index, visited, visited_or_revealed] : neighbor_rooms_) {
                     if (index >= cmap_.meshes.size()) continue;
                     const auto lines = live_outlines_.find(index);
                     if (lines == live_outlines_.end()) continue;
                     neighbors.push_back({cmap_.meshes[index].mesh, lines->second,
                                          surface_for(index), visited});
+                    collect_icons(index, visited_or_revealed);
                 }
             }
             player = player_matrix_;
@@ -790,9 +840,11 @@ public:
             if (previous_mesh && std::none_of(neighbors.begin(), neighbors.end(),
                     [&](const NeighborDraw& n) { return n.mesh == previous_mesh; })) {
                 const auto lines = live_outlines_.find(previous_map_room_);
-                if (lines != live_outlines_.end())
+                if (lines != live_outlines_.end()) {
                     neighbors.push_back({previous_mesh, lines->second,
                                          surface_for(previous_map_room_), true});
+                    collect_icons(previous_map_room_, true);
+                }
             }
             // Catalog and learned portals describe adjacency, including open drops.
             // The live automap must confirm a door before we draw its rectangle.
@@ -1320,17 +1372,41 @@ public:
         for (const auto& [position, collected] : upgrade_positions)
             draw_pickup(position, collected);
         if (have_pickup) draw_pickup(pickup, pickup_collected);
+        for (const auto& marker : map_icons) {
+            const auto& sprite = map_icon_pixels_[marker.icon];
+            if (sprite.empty()) continue;
+            const auto [cx, cy] = world_screen(marker.position);
+            constexpr int size = kMapIconDrawSize;
+            for (int y = std::max(0, cy - size / 2); y < std::min(int(height), cy + size / 2); ++y) {
+                for (int x = std::max(0, cx - size / 2); x < std::min(int(width), cx + size / 2); ++x) {
+                    const auto src = ((y - cy + size / 2) * size + x - cx + size / 2) * 4;
+                    const u32 alpha = sprite[src + 3];
+                    if (!alpha) continue;
+                    auto* dst = pixels.data() + (std::size_t(y) * width + x) * 4;
+                    const u32 under = (u32(dst[3]) * (255 - alpha) + 127) / 255;
+                    const u32 out_alpha = alpha + under;
+                    for (u32 c = 0; c < 3; ++c)
+                        dst[c] = (u32(sprite[src + c]) * alpha + u32(dst[c]) * under + out_alpha / 2) /
+                                 out_alpha;
+                    dst[3] = out_alpha;
+                }
+            }
+        }
         if (player_valid) {
             marker_x = int(width * .5f);
             marker_y = int(height * .5f);
-            // A small upward-pointing marker. The room rotates around the live player yaw,
+            // The upward-pointing marker stays centered as the room rotates around the live player yaw,
             // so the marker direction remains screen-up like the HUD minimap.
+            constexpr int marker_scale = 2;
             for (int row = 0; row <= 20; ++row) {
                 const int half = row / 2;
                 for (int x = -half; x <= half; ++x) {
-                    dot(marker_x + x, marker_y - 12 + row, 81, 231, 123, 255);
-                    if (row == 20 || std::abs(x) == half)
-                        dot(marker_x + x, marker_y - 12 + row, 10, 74, 47, 255);
+                    const bool border = row == 20 || std::abs(x) == half;
+                    for (int dy = 0; dy < marker_scale; ++dy)
+                        for (int dx = 0; dx < marker_scale; ++dx)
+                            dot(marker_x + x * marker_scale + dx,
+                                marker_y + (row - 12) * marker_scale + dy,
+                                border ? 10 : 81, border ? 74 : 231, border ? 47 : 123, 255);
                 }
             }
         }
@@ -1644,6 +1720,129 @@ private:
             dsmod_sdk::Le64(plain.data() + 4) <= plain.size() - 32;
     }
 
+    static std::vector<MapIconMarker> DecodeRoomMapIcons(std::span<const u8> meta,
+                                                        const std::array<float, 12>& transform) {
+        using dsmod_sdk::Le32;
+        if (meta.size() < 29 || meta[0] != 0x19 || meta[1] != 0 ||
+            std::memcmp(meta.data() + 4, "MPR1", 4))
+            return {};
+        meta = meta.subspan(29);
+        const auto skip = [&](std::size_t bytes) {
+            if (bytes > meta.size()) return false;
+            meta = meta.subspan(bytes);
+            return true;
+        };
+        const auto take_u32 = [&](u32& value) {
+            if (meta.size() < 4) return false;
+            value = Le32(meta.data());
+            return skip(4);
+        };
+        const auto skip_blob = [&]() {
+            u32 size = 0;
+            return take_u32(size) && skip(size);
+        };
+        u32 count = 0;
+        if (!take_u32(count)) return {};
+        // Persistence states and their named environment variables.
+        for (u32 i = 0; i < count; ++i) {
+            u32 variables = 0;
+            if (!skip(16) || !skip_blob() || !skip(34) || !take_u32(variables)) return {};
+            for (u32 j = 0; j < variables; ++j)
+                if (!skip_blob() || !skip(4)) return {};
+        }
+        // Room bounds, load units, and environment variables.
+        if (!skip(24) || !take_u32(count)) return {};
+        for (u32 i = 0; i < count; ++i)
+            if (!skip(34) || !skip_blob()) return {};
+        if (meta.size() < 2) return {};
+        count = u32(meta[0]) | (u32(meta[1]) << 8);
+        skip(2);
+        for (u32 i = 0; i < count; ++i) {
+            u32 flags = 0;
+            if (!skip(16) || !skip_blob() || !skip_blob() || !skip(4) || !take_u32(flags) ||
+                !skip(4 * ((flags & 1) + ((flags >> 1) & 1))))
+                return {};
+        }
+        if (!take_u32(count)) return {};
+        for (u32 i = 0; i < count; ++i)
+            if (!skip(20) || !skip_blob()) return {};
+
+        // The MP1 metadata blob holds area GUID/flag pairs followed by map objects.
+        u32 length = 0;
+        if (!take_u32(length) || length > meta.size()) return {};
+        meta = meta.first(length);
+        constexpr std::size_t pair_size = 20, marker_size = 72;
+        if (!take_u32(count) || count > meta.size() / pair_size ||
+            !skip(std::size_t(count) * pair_size) || !take_u32(count) ||
+            u64(count) * marker_size != meta.size())
+            return {};
+        std::vector<MapIconMarker> markers;
+        for (u32 i = 0; i < count; ++i) {
+            const u8* record = meta.data() + std::size_t(i) * marker_size;
+            const u32 type = Le32(record + 16);
+            const u32 visibility = Le32(record + 20);
+            const auto icon = std::find_if(std::begin(kMapIcons), std::end(kMapIcons),
+                                           [type](const auto& asset) { return asset.type == type; });
+            if (icon == std::end(kMapIcons) || visibility > 4) continue;
+            const float x = LeF32(record + 36);
+            const float y = LeF32(record + 52);
+            const float z = LeF32(record + 68);
+            if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z) ||
+                std::max({std::abs(x), std::abs(y), std::abs(z)}) > 100000.f)
+                continue;
+            const Vec3 position{
+                transform[0] * x + transform[1] * y + transform[2] * z + transform[3],
+                transform[4] * x + transform[5] * y + transform[6] * z + transform[7],
+                transform[8] * x + transform[9] * y + transform[10] * z + transform[11]};
+            markers.push_back({position, static_cast<std::size_t>(icon - std::begin(kMapIcons)),
+                               visibility});
+        }
+        return markers;
+    }
+
+    std::vector<MapIconMarker> ReadRoomMapIcons(const Room& room,
+                                                const std::array<float, 12>& transform) const {
+        using dsmod_sdk::Le32;
+        using dsmod_sdk::Le64;
+        constexpr u64 header_size = 64;
+        std::array<u8, header_size> header{};
+        const auto file_size = host_.read_romfs(host_.userdata, room.path.c_str(), 0, nullptr, 0);
+        if (file_size < header_size || !ReadRomfs(room.path.c_str(), 0, header.data(), header.size()) ||
+            std::memcmp(header.data() + 52, "TOCC", 4))
+            return {};
+        const u64 table_size = Le64(header.data() + 36);
+        if (table_size > kPakReadLimit || table_size > file_size - header_size) return {};
+        const u64 end = header_size + table_size;
+        std::array<u8, 24> chunk{};
+        for (u64 pos = header_size; end - pos >= chunk.size();) {
+            if (!ReadRomfs(room.path.c_str(), pos, chunk.data(), chunk.size())) return {};
+            pos += chunk.size();
+            const u64 size = Le64(chunk.data() + 4);
+            const u64 skip = Le64(chunk.data() + 16);
+            if (skip > end - pos || size > end - pos - skip) return {};
+            pos += skip;
+            if (!std::memcmp(chunk.data(), "META", 4)) {
+                if (size < 4) return {};
+                std::vector<u8> meta(size);
+                if (!ReadRomfs(room.path.c_str(), pos, meta.data(), meta.size())) return {};
+                const u32 count = Le32(meta.data());
+                if (count > (size - 4) / 20) return {};
+                for (u32 i = 0; i < count; ++i) {
+                    const u8* entry = meta.data() + 4 + std::size_t(i) * 20;
+                    if (std::memcmp(entry, room.id.data(), room.id.size())) continue;
+                    const u32 offset = Le32(entry + 16);
+                    if (offset > size - 4) return {};
+                    const u32 length = Le32(meta.data() + offset);
+                    if (length > size - offset - 4) return {};
+                    return DecodeRoomMapIcons(std::span(meta).subspan(offset + 4, length), transform);
+                }
+                return {};
+            }
+            pos += size;
+        }
+        return {};
+    }
+
     bool ReadHudAtlasMip(const Id& atlas_id, u32 width, u32 height, std::vector<u8>& tiled) const {
         constexpr char path[] = "Preload/MPR1/GuiSysMP1.pak";
         using dsmod_sdk::Le32;
@@ -1699,7 +1898,10 @@ private:
             }
         }
 
-        const std::size_t mip_bytes = std::size_t(width) * height;
+        const u32 gobs_wide = (width + 15) / 16;
+        const u32 block_height = std::clamp(height / 32, 1u, 16u);
+        const u32 block_rows = (height + 32 * block_height - 1) / (32 * block_height);
+        const std::size_t mip_bytes = std::size_t(gobs_wide) * block_rows * block_height * 512;
         constexpr std::size_t asset_limit = 2 * 1024 * 1024;
         std::vector<u8> texture;
         if (metadata.size() < 61 || asset.stored_size > asset_limit ||
@@ -1760,8 +1962,8 @@ private:
                                            u32 left, u32 top, u32 width, u32 height) {
         std::vector<u8> pixels(std::size_t(width) * height * 4);
         constexpr u32 gob_height = 8, bytes_per_gob = 512, block_bytes = 16;
-        const u32 block_height = std::min(atlas_height / 32, 16u);
-        const u32 gobs_wide = atlas_width / 16;
+        const u32 block_height = std::clamp(atlas_height / 32, 1u, 16u);
+        const u32 gobs_wide = (atlas_width + 15) / 16;
         for (u32 py = 0; py < height; py += 4) {
             const u32 y = (top + py) / 4;
             for (u32 px = 0; px < width; px += 4) {
@@ -3912,6 +4114,28 @@ private:
                     }
                 }
             }
+            MapIconPixels map_icon_pixels;
+            for (std::size_t i = 0; i < std::size(kMapIcons); ++i) {
+                std::vector<u8> tiled;
+                if (!ReadHudAtlasMip(kMapIcons[i].id, kMapIconSize, kMapIconSize, tiled))
+                    continue;
+                const auto decoded = DecodeHudRegion(tiled, kMapIconSize, kMapIconSize,
+                                                     0, 0, kMapIconSize, kMapIconSize);
+                auto& sprite = map_icon_pixels[i];
+                sprite.resize(kMapIconDrawSize * kMapIconDrawSize * 4);
+                // The arrow textures already point in their named screen direction.
+                // The lettered elevator and station textures need a vertical flip.
+                const bool flip_vertical = kMapIcons[i].type >= 33;
+                for (u32 y = 0; y < kMapIconDrawSize; ++y) {
+                    const u32 row = y / kMapIconScale;
+                    const u32 source_y = flip_vertical ? kMapIconSize - 1 - row : row;
+                    for (u32 x = 0; x < kMapIconDrawSize; ++x) {
+                        const u32 source = (source_y * kMapIconSize + x / kMapIconScale) * 4;
+                        const u32 destination = (y * kMapIconDrawSize + x) * 4;
+                        std::memcpy(sprite.data() + destination, decoded.data() + source, 4);
+                    }
+                }
+            }
             std::vector<LogEntry> log_entries;
             log_entries.reserve(scan_assets.size());
             std::size_t decoded_text_tables = 0;
@@ -4440,7 +4664,27 @@ private:
                     host_.log(host_.userdata, EDEN_DSMOD_LOG_INFO, message.c_str());
                 }
             }
+            std::unordered_map<Id, std::vector<MapIconMarker>, IdHash> room_map_icons;
+            std::unordered_map<Id, const Room*, IdHash> rooms_by_id;
+            for (const auto& room : rooms)
+                rooms_by_id.emplace(room.id, &room);
+            std::size_t map_icon_count = 0;
+            for (const auto& area : cmap.meshes) {
+                if (stop_.load(std::memory_order_relaxed)) return;
+                const auto room = rooms_by_id.find(area.id);
+                if (!area.mesh || room == rooms_by_id.end()) continue;
+                auto markers = ReadRoomMapIcons(*room->second, area.mesh->transform);
+                if (markers.empty()) continue;
+                map_icon_count += markers.size();
+                room_map_icons.emplace(area.id, std::move(markers));
+            }
             if (host_.log) {
+                const auto sprite_count = std::count_if(map_icon_pixels.begin(), map_icon_pixels.end(),
+                                                        [](const auto& sprite) { return !sprite.empty(); });
+                const std::string message = "MPR_MAP_ICONS|textures=" + std::to_string(sprite_count) +
+                    "|rooms=" + std::to_string(room_map_icons.size()) +
+                    "|markers=" + std::to_string(map_icon_count);
+                host_.log(host_.userdata, EDEN_DSMOD_LOG_INFO, message.c_str());
                 std::string record = "MPR_CMAP_RESULT|valid=";
                 record += cmap.valid ? "1" : "0";
                 record += "|paks=" + std::to_string(paks);
@@ -4463,6 +4707,8 @@ private:
                 paks_seen_ = paks;
                 cmaps_found_ = cmaps;
                 cmap_ = std::move(cmap);
+                room_map_icons_ = std::move(room_map_icons);
+                map_icon_pixels_ = std::move(map_icon_pixels);
                 active_area_index_ = static_cast<std::size_t>(-1);
                 active_area_observed_ = false;
                 door_markers_ = std::move(static_door_markers);
@@ -5403,7 +5649,7 @@ private:
                             (mode == 2 && visited_or_revealed) ||
                             (mode < 0 && visited == 1);
                         if (visible)
-                            neighbor_rooms_.emplace_back(neighbor, visited != 0);
+                            neighbor_rooms_.push_back({neighbor, visited == 1, visited_or_revealed});
                         if (!host.log) continue;
                         char record[512]{};
                         std::snprintf(record, sizeof record,
@@ -6936,7 +7182,12 @@ private:
     CmapResult cmap_{};
     std::size_t neighbor_probe_area_{static_cast<std::size_t>(-1)};
     bool neighbor_world_mapped_{};
-    std::vector<std::pair<std::size_t, bool>> neighbor_rooms_;
+    struct MapNeighbor {
+        std::size_t index;
+        bool visited;
+        bool visited_or_revealed;
+    };
+    std::vector<MapNeighbor> neighbor_rooms_;
     std::vector<int> room_visibility_;
     std::size_t previous_map_room_{static_cast<std::size_t>(-1)};
     std::unordered_map<std::size_t, std::shared_ptr<const OutlineSegments>> live_outlines_;
@@ -6979,6 +7230,8 @@ private:
     u32 pending_area_samples_{};
     bool active_area_observed_{};
     std::vector<DoorMarker> door_markers_;
+    std::unordered_map<Id, std::vector<MapIconMarker>, IdHash> room_map_icons_;
+    MapIconPixels map_icon_pixels_;
     u32 portal_generation_{};
     std::string last_image_key_{"module:mpr:minimap/empty"};
     std::string last_map_view_key_;
