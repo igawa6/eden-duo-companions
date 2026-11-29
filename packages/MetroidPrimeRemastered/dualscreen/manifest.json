@@ -18,7 +18,6 @@
   },
   "nav": false,
   "flags": {
-    "swap_inputs": 0,
     "settings_open": 0,
     "log_open": 0,
     "show_target_popup": 1,
@@ -30,21 +29,10 @@
     "show_target_popup",
     "bottom_screen_max_fps"
   ],
-  "settings": [
-    {
-      "flag": "swap_inputs",
-      "label": "Match in-game Swap Beam and Visor",
-      "type": "toggle",
-      "choices": [
-        "Off",
-        "On"
-      ],
-      "default": false
-    }
-  ],
   "module_outputs": [
     "menu.clock_ms",
     "player.morphed",
+    "controls.swap_beam_visor",
     "ammo.missile_count",
     "map.catalog_state",
     "map.paks_seen",
@@ -948,14 +936,6 @@
       "expr": "abs(((menu.clock_ms + 16323) % 17913) * 22 / 17913 - 11) - 5.5"
     },
     {
-      "name": "settings_swap_off",
-      "expr": "@flag:settings_open && @flag:swap_inputs == 0"
-    },
-    {
-      "name": "settings_swap_on",
-      "expr": "@flag:settings_open && @flag:swap_inputs == 1"
-    },
-    {
       "name": "combat_visor_selected",
       "expr": "current_visor == 0"
     },
@@ -1041,67 +1021,67 @@
     },
     {
       "name": "combat_visor_owned_default",
-      "expr": "combat_visor_owned && @flag:swap_inputs == 0 && player.morphed == 0"
+      "expr": "combat_visor_owned && controls.swap_beam_visor == 0 && player.morphed == 0"
     },
     {
       "name": "combat_visor_owned_swapped",
-      "expr": "combat_visor_owned && @flag:swap_inputs == 1 && player.morphed == 0"
+      "expr": "combat_visor_owned && controls.swap_beam_visor == 1 && player.morphed == 0"
     },
     {
       "name": "scan_visor_owned_default",
-      "expr": "scan_visor_owned && @flag:swap_inputs == 0 && player.morphed == 0"
+      "expr": "scan_visor_owned && controls.swap_beam_visor == 0 && player.morphed == 0"
     },
     {
       "name": "scan_visor_owned_swapped",
-      "expr": "scan_visor_owned && @flag:swap_inputs == 1 && player.morphed == 0"
+      "expr": "scan_visor_owned && controls.swap_beam_visor == 1 && player.morphed == 0"
     },
     {
       "name": "thermal_visor_owned_default",
-      "expr": "thermal_visor_owned && @flag:swap_inputs == 0 && player.morphed == 0"
+      "expr": "thermal_visor_owned && controls.swap_beam_visor == 0 && player.morphed == 0"
     },
     {
       "name": "thermal_visor_owned_swapped",
-      "expr": "thermal_visor_owned && @flag:swap_inputs == 1 && player.morphed == 0"
+      "expr": "thermal_visor_owned && controls.swap_beam_visor == 1 && player.morphed == 0"
     },
     {
       "name": "xray_visor_owned_default",
-      "expr": "xray_visor_owned && @flag:swap_inputs == 0 && player.morphed == 0"
+      "expr": "xray_visor_owned && controls.swap_beam_visor == 0 && player.morphed == 0"
     },
     {
       "name": "xray_visor_owned_swapped",
-      "expr": "xray_visor_owned && @flag:swap_inputs == 1 && player.morphed == 0"
+      "expr": "xray_visor_owned && controls.swap_beam_visor == 1 && player.morphed == 0"
     },
     {
       "name": "power_beam_owned_default",
-      "expr": "power_beam_owned && @flag:swap_inputs == 0 && beam_icons_unavailable == 0"
+      "expr": "power_beam_owned && controls.swap_beam_visor == 0 && beam_icons_unavailable == 0"
     },
     {
       "name": "power_beam_owned_swapped",
-      "expr": "power_beam_owned && @flag:swap_inputs == 1 && beam_icons_unavailable == 0"
+      "expr": "power_beam_owned && controls.swap_beam_visor == 1 && beam_icons_unavailable == 0"
     },
     {
       "name": "wave_beam_owned_default",
-      "expr": "wave_beam_owned && @flag:swap_inputs == 0 && beam_icons_unavailable == 0"
+      "expr": "wave_beam_owned && controls.swap_beam_visor == 0 && beam_icons_unavailable == 0"
     },
     {
       "name": "wave_beam_owned_swapped",
-      "expr": "wave_beam_owned && @flag:swap_inputs == 1 && beam_icons_unavailable == 0"
+      "expr": "wave_beam_owned && controls.swap_beam_visor == 1 && beam_icons_unavailable == 0"
     },
     {
       "name": "ice_beam_owned_default",
-      "expr": "ice_beam_owned && @flag:swap_inputs == 0 && beam_icons_unavailable == 0"
+      "expr": "ice_beam_owned && controls.swap_beam_visor == 0 && beam_icons_unavailable == 0"
     },
     {
       "name": "ice_beam_owned_swapped",
-      "expr": "ice_beam_owned && @flag:swap_inputs == 1 && beam_icons_unavailable == 0"
+      "expr": "ice_beam_owned && controls.swap_beam_visor == 1 && beam_icons_unavailable == 0"
     },
     {
       "name": "plasma_beam_owned_default",
-      "expr": "plasma_beam_owned && @flag:swap_inputs == 0 && beam_icons_unavailable == 0"
+      "expr": "plasma_beam_owned && controls.swap_beam_visor == 0 && beam_icons_unavailable == 0"
     },
     {
       "name": "plasma_beam_owned_swapped",
-      "expr": "plasma_beam_owned && @flag:swap_inputs == 1 && beam_icons_unavailable == 0"
+      "expr": "plasma_beam_owned && controls.swap_beam_visor == 1 && beam_icons_unavailable == 0"
     },
     {
       "name": "energy_max",
@@ -1190,11 +1170,6 @@
     "toggle_settings": {
       "kind": "flag",
       "flag": "settings_open",
-      "cycle": 2
-    },
-    "toggle_swap_inputs": {
-      "kind": "flag",
-      "flag": "swap_inputs",
       "cycle": 2
     },
     "open_log_book": {
@@ -4020,53 +3995,6 @@
             0,
             0
           ],
-          "text": "Match in-game Swap Beam and Visor",
-          "text_scale": 3,
-          "color": "#FFFFFFFF",
-          "need_bind": "@flag:settings_open"
-        },
-        {
-          "type": "button",
-          "rect": [
-            838,
-            140,
-            148,
-            60
-          ],
-          "text": "OFF",
-          "text_scale": 3,
-          "align": "center",
-          "border": 2,
-          "bg": "#FF345240",
-          "color": "#FFABD1B7",
-          "on_tap": "toggle_swap_inputs",
-          "need_bind": "settings_swap_off"
-        },
-        {
-          "type": "button",
-          "rect": [
-            838,
-            140,
-            148,
-            60
-          ],
-          "text": "ON",
-          "text_scale": 3,
-          "align": "center",
-          "border": 2,
-          "bg": "#FF3C5B49",
-          "color": "#FFABD1B7",
-          "on_tap": "toggle_swap_inputs",
-          "need_bind": "settings_swap_on"
-        },
-        {
-          "type": "label",
-          "rect": [
-            254,
-            243,
-            0,
-            0
-          ],
           "text": "Show item pickups",
           "text_scale": 3,
           "color": "#FFFFFFFF",
@@ -4076,7 +4004,7 @@
           "type": "button",
           "rect": [
             476,
-            222,
+            140,
             166,
             60
           ],
@@ -4093,7 +4021,7 @@
           "type": "rect",
           "rect": [
             476,
-            222,
+            140,
             166,
             60
           ],
@@ -4106,7 +4034,7 @@
           "type": "button",
           "rect": [
             648,
-            222,
+            140,
             166,
             60
           ],
@@ -4123,7 +4051,7 @@
           "type": "rect",
           "rect": [
             648,
-            222,
+            140,
             166,
             60
           ],
@@ -4136,7 +4064,7 @@
           "type": "button",
           "rect": [
             820,
-            222,
+            140,
             166,
             60
           ],
@@ -4153,7 +4081,7 @@
           "type": "rect",
           "rect": [
             820,
-            222,
+            140,
             166,
             60
           ],
@@ -4166,7 +4094,7 @@
           "type": "label",
           "rect": [
             254,
-            325,
+            243,
             0,
             0
           ],
@@ -4179,7 +4107,7 @@
           "type": "button",
           "rect": [
             838,
-            304,
+            222,
             148,
             60
           ],
@@ -4196,7 +4124,7 @@
           "type": "button",
           "rect": [
             838,
-            304,
+            222,
             148,
             60
           ],
@@ -4213,7 +4141,7 @@
           "type": "label",
           "rect": [
             254,
-            407,
+            325,
             0,
             0
           ],
@@ -4226,7 +4154,7 @@
           "type": "button",
           "rect": [
             642,
-            386,
+            304,
             80,
             60
           ],
@@ -4243,7 +4171,7 @@
           "type": "rect",
           "rect": [
             642,
-            386,
+            304,
             80,
             60
           ],
@@ -4256,7 +4184,7 @@
           "type": "button",
           "rect": [
             730,
-            386,
+            304,
             80,
             60
           ],
@@ -4273,7 +4201,7 @@
           "type": "rect",
           "rect": [
             730,
-            386,
+            304,
             80,
             60
           ],
@@ -4286,7 +4214,7 @@
           "type": "button",
           "rect": [
             818,
-            386,
+            304,
             80,
             60
           ],
@@ -4303,7 +4231,7 @@
           "type": "rect",
           "rect": [
             818,
-            386,
+            304,
             80,
             60
           ],
@@ -4316,7 +4244,7 @@
           "type": "button",
           "rect": [
             906,
-            386,
+            304,
             80,
             60
           ],
@@ -4333,7 +4261,7 @@
           "type": "rect",
           "rect": [
             906,
-            386,
+            304,
             80,
             60
           ],

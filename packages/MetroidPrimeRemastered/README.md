@@ -10,8 +10,8 @@ The companion provides:
 - a live, player-centred map built at runtime from the player's own CMAP and ROOM data, including
   room geometry, adjacent rooms, doors, pickups and Chozo Artifacts;
 - energy, energy tanks, missiles and power bombs;
-- touch selectors for acquired beams and visors, with an option matching the game's swapped input
-  setting;
+- touch selectors for acquired beams and visors that follow the game's **Swap Beam and Visor**
+  setting automatically when a save loads and when the pause menu closes;
 - an Inventory browser for upgrades, equipment and ammo capacities;
 - a Log Book browser for completed scans and their text;
 - configurable pickup visibility and a target-information popup.

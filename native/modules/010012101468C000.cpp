@@ -60,7 +60,8 @@ constexpr u64 kStateManagerGameLogic = 0x4e0150;
 // player scanner. IOWin vtables use a distinct runtime-relative symbol mapping;
 // do not generalize that mapping across sections.
 constexpr u64 kGameLogicVtable = 0x20e7380; // hardware-proven _ZTV25CStateManagerGameLogicMP1 + 0x10
-constexpr u64 kGameIoWinVtable = 0x20a0128; // runtime _ZTV13CGameIOWinMP1 + 0x10
+constexpr u64 kGamePreloadIoWinVtable = 0x20a0128;
+constexpr u64 kGameIoWinVtable = 0x20f6298; // _ZTV13CGameIOWinMP1 + 0x10
 constexpr u64 kStateManagerContainer = 0x459de10; // fixed CCameraManagerMP1 storage
 constexpr std::size_t kPakReadLimit = 8 * 1024 * 1024;
 constexpr std::size_t kAssetReadLimit = 64 * 1024 * 1024;
@@ -5264,7 +5265,8 @@ private:
     }
 
     bool DiscoverPlayerFromArchitecture(const EdenDsmodHostApi& host) {
-        game_io_present_ = false;
+        game_io_window_ = 0;
+        game_preload_io_present_ = false;
         if (!host.main_base ||
             host.main_size <= kStateManagerContainer + sizeof(u64) ||
             !heap_begin_ || heap_end_ <= heap_begin_)
@@ -5307,7 +5309,10 @@ private:
                     GuestRead(host, window, &window_vtable, sizeof(window_vtable));
                 const bool is_game_io = has_window_vtable &&
                                         window_vtable == host.main_base + kGameIoWinVtable;
-                if (is_game_io) game_io_present_ = true;
+                const bool is_preload_io = has_window_vtable &&
+                    window_vtable == host.main_base + kGamePreloadIoWinVtable;
+                if (is_game_io) game_io_window_ = window;
+                if (is_preload_io) game_preload_io_present_ = true;
                 if (trace_windows && host.log) {
                     u64 pointer48 = 0, pointer48_vtable = 0, pointer_a8 = 0;
                     GuestRead(host, window + 0x48, &pointer48, sizeof(pointer48));
@@ -5379,7 +5384,7 @@ private:
                 // object to +0x20. CGameIOWinMP1 retains it at +0x38; TimerTick's
                 // direct load independently confirms that class-specific offset.
                 u64 state_manager = 0;
-                if (!GuestRead(host, window + (is_game_io ? 0x38 : 0x20), &state_manager,
+                if (!GuestRead(host, window + ((is_game_io || is_preload_io) ? 0x38 : 0x20), &state_manager,
                                sizeof(state_manager)) ||
                     !state_manager || (state_manager & 7) ||
                     state_manager < heap_begin_ || state_manager >= heap_end_ ||
@@ -5940,8 +5945,14 @@ private:
         player_routes_.clear();
         game_logic_vtable_ = host.main_base ? host.main_base + kGameLogicVtable : 0;
         architecture_miss_samples_ = 0;
-        game_io_present_ = false;
+        game_io_window_ = 0;
+        game_preload_io_present_ = false;
         route_missing_since_ = {};
+        swap_game_state_ = 0;
+        swap_player_state_ = 0;
+        swap_pause_seen_ = false;
+        swap_inputs_ = false;
+        swap_refresh_pending_ = true;
         session_game_state_ = 0;
         session_player_state_ = 0;
         architecture_windows_traced_ = false;
@@ -6344,6 +6355,57 @@ private:
             pickup_probe_attempts_ = 3;
     }
 
+    void UpdateSwapInputs(const EdenDsmodHostApi& host, u64 game_state, u64 player_state) {
+        if (!game_io_window_) {
+            swap_refresh_pending_ = true;
+            swap_pause_seen_ = false;
+            return;
+        }
+        // primerecomp game.c: CGameIOWinMP1 owns the GUI at +0x48.
+        // The GUI stores the previous and destination screens at +0x2e0 and +0x2e4.
+        u64 gui = 0;
+        std::array<u32, 2> screens{};
+        if (!game_state || !player_state ||
+            !GuestRead(host, game_io_window_ + 0x48, &gui, sizeof(gui)) ||
+            !gui || !GuestRead(host, gui + 0x2e0, screens.data(), sizeof(screens)))
+            return;
+
+        constexpr u32 in_game = 1, pause_game = 3, pause_log_book = 4;
+        const auto [current, destination] = screens;
+        if (current == pause_game || current == pause_log_book ||
+            destination == pause_game || destination == pause_log_book)
+            swap_pause_seen_ = true;
+        if (destination == 0 || swap_pause_seen_ ||
+            game_state != swap_game_state_ || player_state != swap_player_state_)
+            swap_refresh_pending_ = true;
+        // TryCompleteStateTransition copies the destination into the current
+        // state. Wait until both report gameplay so option changes are applied.
+        if (!swap_refresh_pending_ || current != in_game || destination != in_game)
+            return;
+
+        // primerecomp playlog.c: CGameOptionsMP1 is embedded at +0x40.
+        // GetIsSwitchVisorBeamControls selects one bit per control scheme.
+        const u64 options = game_state + 0x40;
+        u32 scheme = 0, word = 0;
+        u64 bits = 0;
+        if (!GuestRead(host, options + 0x11c, &scheme, sizeof(scheme)) || scheme >= 64 ||
+            !GuestRead(host, options + 0x130, &bits, sizeof(bits)) || !bits || (bits & 3) ||
+            !GuestRead(host, bits + sizeof(word) * (scheme / 32), &word, sizeof(word)))
+            return;
+        swap_inputs_ = ((word >> (scheme % 32)) & 1u) != 0;
+        swap_game_state_ = game_state;
+        swap_player_state_ = player_state;
+        swap_refresh_pending_ = false;
+        if (host.log) {
+            char message[96]{};
+            std::snprintf(message, sizeof(message), "MPR_SWAP_INPUTS|refresh=%s|scheme=%u|swapped=%u",
+                          swap_pause_seen_ ? "pause-dismissed" : "load", scheme,
+                          static_cast<unsigned>(swap_inputs_));
+            host.log(host.userdata, EDEN_DSMOD_LOG_INFO, message);
+        }
+        swap_pause_seen_ = false;
+    }
+
     void ScanHeap(const EdenDsmodHostApi& host, u64 game_state, u64 player_state) {
         if (!host.get_heap_begin || !host.get_heap_end)
             return;
@@ -6374,8 +6436,9 @@ private:
         // gameplay IOWins exist, so it also serves as the requested player-control/
         // loaded-game gate and cannot select title-screen telemetry snapshots.
         DiscoverPlayerFromArchitecture(host);
+        UpdateSwapInputs(host, game_state, player_state);
         const bool direct_had_player = player_valid_;
-        if (game_io_present_ && player_state)
+        if ((game_io_window_ || game_preload_io_present_) && player_state)
             RefreshPlayer(host);
         else
             player_valid_ = false;
@@ -6397,7 +6460,7 @@ private:
                 return;
             }
         }
-        if (!game_io_present_ || !player_state)
+        if ((!game_io_window_ && !game_preload_io_present_) || !player_state)
             return;
 
         // Do not spend the bounded fast passes while the title screen or save loader
@@ -6938,6 +7001,7 @@ private:
         const bool morphed = player_state && player_valid_ && route != player_routes_.end() &&
                              route->second.morph_state != 0;
         host.publish_i64(host.userdata, "player.morphed", morphed);
+        host.publish_i64(host.userdata, "controls.swap_beam_visor", swap_inputs_);
         PublishInventory(host, player_state);
         const bool target_visible = target_log_visible_ < log_entries_.size();
         host.publish_i64(host.userdata, "target.visible", target_visible);
@@ -7209,7 +7273,13 @@ private:
     u64 provisional_scan_source_{};
     u64 game_logic_vtable_{};
     u32 architecture_miss_samples_{};
-    bool game_io_present_{};
+    u64 game_io_window_{};
+    u64 swap_game_state_{};
+    u64 swap_player_state_{};
+    bool game_preload_io_present_{};
+    bool swap_pause_seen_{};
+    bool swap_inputs_{};
+    bool swap_refresh_pending_{true};
     u64 session_game_state_{};
     u64 session_player_state_{};
     std::chrono::steady_clock::time_point route_missing_since_{};
