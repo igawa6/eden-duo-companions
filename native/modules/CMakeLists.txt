@@ -36,12 +36,15 @@ endforeach()
 set(EDEN_CPM_CACHE "${EDEN_SOURCE_ROOT}/.cache/cpm" CACHE PATH
     "Eden CPM cache containing header-only module dependencies")
 
-find_path(EDEN_FMT_INCLUDE_DIR fmt/format.h
-    HINTS "${EDEN_CPM_CACHE}/fmt/12.1.0/include"
-    NO_CMAKE_FIND_ROOT_PATH REQUIRED)
-find_path(EDEN_NLOHMANN_JSON_INCLUDE_DIR nlohmann/json.hpp
-    HINTS "${EDEN_CPM_CACHE}/nlohmann_json/v3.12.0/include"
-    NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+option(EDEN_MPR_STANDALONE "Configure only the Metroid Prime Remastered module" OFF)
+if(NOT EDEN_MPR_STANDALONE)
+    find_path(EDEN_FMT_INCLUDE_DIR fmt/format.h
+        HINTS "${EDEN_CPM_CACHE}/fmt/12.1.0/include"
+        NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+    find_path(EDEN_NLOHMANN_JSON_INCLUDE_DIR nlohmann/json.hpp
+        HINTS "${EDEN_CPM_CACHE}/nlohmann_json/v3.12.0/include"
+        NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+endif()
 
 # dsmod_add_module(<target> TITLE <title id> SOURCES <file>... EXPORTS <symbol>...
 #                  [EXCLUDE_FROM_ALL] [INCLUDE_DIRECTORIES <dir>...] [COMPILE_DEFINITIONS <def>...])
@@ -142,6 +145,18 @@ dsmod_add_module(dsmod-dread EXCLUDE_FROM_ALL
         eden_dsmod_get_data_extensions
     INCLUDE_DIRECTORIES "${EDEN_FMT_INCLUDE_DIR}" "${EDEN_NLOHMANN_JSON_INCLUDE_DIR}"
     COMPILE_DEFINITIONS FMT_HEADER_ONLY=1)
+
+# Metroid Prime Remastered 1.0.0: live status, Inventory and Log Book readers, plus a map and
+# selector art decoded from the player's own PAK files. mpr_pak_paths.inc contains paths only.
+dsmod_add_module(dsmod-mpr EXCLUDE_FROM_ALL
+    TITLE 010012101468C000
+    SOURCES 010012101468C000.cpp mpr_pak_paths.inc
+        "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions
+    INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
+if(EDEN_MPR_STANDALONE)
+    return()
+endif()
 
 # MK8D: ABI glue (0100152000022000.cpp), the reader (mk8d_reader + its generated code pins:
 # mk8d_pins.inc for 4.0.0, mk8d_pins401.inc for 4.0.1, mk8d_pins303.inc + mk8d_pins303_ctgp.inc for 3.0.3 and CTGP-DX), the

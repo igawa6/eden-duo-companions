@@ -58,6 +58,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 38 | [Digimon Story Time Stranger](#digimon-story-time-stranger) | `010062E01FE0C000` | 1.2.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/digimon-story-time-stranger-1.0.0) | ⭐<br><a href="https://github.com/TorchicIsla"><img src="https://img.shields.io/badge/TorchicIsla-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="TorchicIsla"></a> |
 | 39 | [Pokémon Legends: Arceus](#pokemon-legends-arceus) | `01001F5010DFA000` | 1.1.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/pokemon-legends-arceus-1.0.0) | 🗳️<br><a href="https://ko-fi.com/polls/5th-Poll-Next-Switch-Game-on-Eden-Duo-Y2S729BJ48"><img src="https://img.shields.io/badge/Poll_Winner-1ABC9C?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Poll Winner"></a> |
 | 40 | [Xenoblade Chronicles X: Definitive Edition](#xenoblade-chronicles-x-definitive-edition) | `0100453019AA8000` | 1.0.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/xenoblade-chronicles-x-definitive-edition-1.0.0) | 🥇<br><a href="https://ko-fi.com/Q5X32A9KIV"><img src="https://img.shields.io/badge/Pokemonlover-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Pokemonlover"></a> |
+| 41 | [Metroid Prime Remastered](#metroid-prime-remastered) | `010012101468C000` | 1.0.0 (base game) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/metroid-prime-remastered-1.0.0) | ⭐<br><a href="https://github.com/dhjohn0"><img src="https://img.shields.io/badge/dhjohn0-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="dhjohn0"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1321,6 +1322,48 @@ Code: GPL-3.0-or-later.
 
 ---
 
+<a id="metroid-prime-remastered"></a>
+
+## Metroid Prime Remastered
+
+⭐ <a href="https://github.com/dhjohn0"><img src="https://img.shields.io/badge/dhjohn0-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="dhjohn0"></a>
+
+<details>
+<summary>Screenshots and details</summary>
+
+`010012101468C000` · base game version 1.0.0 (build `67C9CA1428222752`) · companion 1.0.0
+
+| Live map |
+|:---:|
+| <img src="screenshots/metroid-prime-remastered/map.png" width="300" alt="Metroid Prime Remastered: live Tallon Overworld map"> |
+
+Keep Samus's status and a live map beside the action, with touch access to beams, visors, the
+Inventory and the Log Book. Requires Eden Duo 1.1.0 or newer (runtime 17).
+
+- **Map.** A player-centred view decoded from the game's own CMAP and ROOM data, with the current
+  room, nearby rooms, doors, pickups and Chozo Artifacts. It follows Samus through room transitions
+  and counter-rotates with her heading.
+- **Status and selectors.** Energy tanks, energy, missiles and power bombs, plus acquired beam and
+  visor selectors. The input layout can match the game's Swap Beam and Visor setting.
+- **Inventory.** Browse acquired upgrades, equipped gear, capacities and live ammo or tank counts.
+- **Log Book.** Browse completed scans by category and read their game-owned text.
+- **Settings.** Choose which pickups appear, show or hide the target-information popup, and cap the
+  bottom-screen map frame rate.
+- **Limits.** Base game version 1.0.0 only. On other builds the companion refuses to expose live
+  values. Tested on an AYN Thor with Eden Duo 1.4.0.
+
+Touching a beam, visor or map shortcut sends the same controller button presses the player would
+send. The companion does not patch game code or write game memory.
+
+The package ships no game assets: map geometry, HUD icons and scan text are read from the player's
+own game files. The packaged frames and controls are companion-authored UI art.
+Code and authored package assets: GPL-3.0-or-later. The generated PAK path list retains
+PrimeRecomp's MIT license; its notice is included with the module source.
+
+</details>
+
+---
+
 ## Contribute to Another Game
 
 Anyone can write a companion for another game, without rebuilding Eden Duo. Start with [**Contribute to Another Game**](docs/CONTRIBUTE.md): what a companion is, what the runtime offers, the reverse-engineering tools, which documents to read in which order, and how to share your companion.
@@ -1335,10 +1378,11 @@ Anyone can write a companion for another game, without rebuilding Eden Duo. Star
 | [`docs/`](docs/) | How the companion runtime works, the package format, writing a native module and porting a new game. Start with [`docs/CONTRIBUTE.md`](docs/CONTRIBUTE.md). |
 | [`screenshots/`](screenshots/) | Captures of both screens for each game. |
 
-The native modules for Persona 5 Royal, Metroid Dread, Mario Kart 8 Deluxe, Super Mario Bros. Wonder, Animal Crossing: New Horizons, Fire Emblem: Three Houses and The Binding of Isaac are C++ and live in this repository under [`native/modules`](https://github.com/igawa6/eden-duo-companions/tree/main/native/modules). Build them here using [the native build guide](native/README.md), strip them, and pass them to the release script:
+The native modules for Persona 5 Royal, Metroid Dread, Metroid Prime Remastered, Mario Kart 8 Deluxe, Super Mario Bros. Wonder, Animal Crossing: New Horizons, Fire Emblem: Three Houses and The Binding of Isaac are C++ and live in this repository under [`native/modules`](https://github.com/igawa6/eden-duo-companions/tree/main/native/modules). Build them here using [the native build guide](native/README.md), strip them, and pass them to the release script:
 
 ```sh
 P5R_LINUX_SO=... P5R_ANDROID_SO=... DREAD_LINUX_SO=... DREAD_ANDROID_SO=... \
+MPR_LINUX_SO=... MPR_ANDROID_SO=... \
 MK8D_LINUX_SO=... MK8D_ANDROID_SO=... WONDER_LINUX_SO=... WONDER_ANDROID_SO=... \
 ACNH_LINUX_SO=... ACNH_ANDROID_SO=... FE3H_LINUX_SO=... FE3H_ANDROID_SO=... \
 ISAAC_LINUX_SO=... ISAAC_ANDROID_SO=... tools/build_release.sh dist
@@ -1369,4 +1413,4 @@ These companions were developed with AI assistance. The companion modules, the r
 
 ## License
 
-Companion packages and tools are free software, released under the [GNU General Public License v3.0](LICENSE). They are not affiliated with or endorsed by Nintendo, HAL Laboratory, Atlus, SEGA, Sukeban Games, Ysbryd Games, the CTGP-DX team, or the Eden project. All trademarks belong to their respective owners.
+Companion packages and tools are free software, released under the [GNU General Public License v3.0](LICENSE). They are not affiliated with or endorsed by Nintendo, Retro Studios, HAL Laboratory, Atlus, SEGA, Sukeban Games, Ysbryd Games, the CTGP-DX team, or the Eden project. All trademarks belong to their respective owners.

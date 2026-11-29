@@ -4,7 +4,7 @@
 |------|--------------|
 | `build_dualscreen_package.py` | Packs a `packages/<Game>/` directory plus optional native modules into a reproducible `<TITLEID>.dsmod.zip`. It validates the package first: `file:` references, module sha256 pins, build IDs and JSON. |
 | `compact_zip.py` | Rewrites `dualscreen/manifest.json` inside an archive without whitespace. The Android installer caps that file at 4 MiB. |
-| `build_release.sh` | Builds all fourteen release archives with their release names, `<TITLEID>-<Name>DS-<version>.dsmod.zip`. `GAMES` picks a subset. |
+| `build_release.sh` | Builds release archives with their release names, `<TITLEID>-<Name>DS-<version>.dsmod.zip`. `GAMES` picks a subset. |
 | `p5r/` | Persona 5 Royal page generators: manifest, art recipe table and package directory. See [`p5r/README.md`](p5r/README.md). |
 | `cotl/` | Cult of the Lamb manifest and table generators. See [`cotl/README.md`](cotl/README.md). |
 | `p3p/` | Persona 3 Portable manifest and code-fingerprint generators, plus bounded NSO, save and archive readers. See [`p3p/README.md`](p3p/README.md). |
@@ -35,9 +35,10 @@ The native modules are built from this repository’s `native/modules` source tr
 ```sh
 cmake -S native/modules -B build-mods -G Ninja -DCMAKE_BUILD_TYPE=Release \
   -DEDEN_SOURCE_ROOT="/absolute/path/to/eden-duo"
-ninja -C build-mods dsmod-p5r dsmod-dread dsmod-mk8d dsmod-wonder dsmod-acnh dsmod-fe3h dsmod-isaac
+ninja -C build-mods dsmod-p5r dsmod-dread dsmod-mpr dsmod-mk8d dsmod-wonder dsmod-acnh dsmod-fe3h dsmod-isaac
 llvm-strip --strip-all -o p5r-linux.so build-mods/01005CA01580E000.so
 llvm-strip --strip-all -o dread-linux.so build-mods/010093801237C000.so
+llvm-strip --strip-all -o mpr-linux.so build-mods/010012101468C000.so
 llvm-strip --strip-all -o mk8d-linux.so build-mods/0100152000022000.so
 llvm-strip --strip-all -o wonder-linux.so build-mods/010015100B514000.so
 llvm-strip --strip-all -o acnh-linux.so build-mods/01006F8002326000.so
@@ -54,12 +55,13 @@ tests and Android commands. Then, from this repository:
 ```sh
 P5R_LINUX_SO=p5r-linux.so P5R_ANDROID_SO=p5r-android.so \
 DREAD_LINUX_SO=dread-linux.so DREAD_ANDROID_SO=dread-android.so \
+MPR_LINUX_SO=mpr-linux.so MPR_ANDROID_SO=mpr-android.so \
 MK8D_LINUX_SO=mk8d-linux.so MK8D_ANDROID_SO=mk8d-android.so \
 WONDER_LINUX_SO=wonder-linux.so WONDER_ANDROID_SO=wonder-android.so \
 ACNH_LINUX_SO=acnh-linux.so ACNH_ANDROID_SO=acnh-android.so \
 FE3H_LINUX_SO=fe3h-linux.so FE3H_ANDROID_SO=fe3h-android.so \
 ISAAC_LINUX_SO=isaac-linux.so ISAAC_ANDROID_SO=isaac-android.so \
-GAMES="p5r dread la mk8d wonder acnh fe3h isaac" \
+GAMES="p5r dread mpr la mk8d wonder acnh fe3h isaac" \
 tools/build_release.sh dist
 ```
 
@@ -67,6 +69,20 @@ tools/build_release.sh dist
 in `package.json` and `dualscreen/manifest.json`. The archives are reproducible: the same inputs
 give byte-identical zips. To build only some archives, list them in `GAMES`, for example
 `GAMES="mk8d" MK8D_LINUX_SO=... MK8D_ANDROID_SO=... tools/build_release.sh dist`.
+
+## Metroid Prime Remastered
+
+Build `dsmod-mpr` for Linux and Android arm64, strip each platform's library, and package only
+this companion with:
+
+```sh
+GAMES="mpr" MPR_LINUX_SO=mpr-linux.so MPR_ANDROID_SO=mpr-android.so \
+  tools/build_release.sh dist
+```
+
+`MPR_VERSION` overrides the companion version (default `1.0.0`). The package declares runtime 17
+and supports only the base-game 1.0.0 build listed in its manifest. See
+[`../packages/MetroidPrimeRemastered/README.md`](../packages/MetroidPrimeRemastered/README.md).
 
 ## Game files
 

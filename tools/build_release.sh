@@ -26,6 +26,8 @@
 #   P5R_ANDROID_SO   android-arm64-v8a build of the Persona 5 Royal module
 #   DREAD_LINUX_SO   linux-x86_64 build of the Metroid Dread module
 #   DREAD_ANDROID_SO android-arm64-v8a build of the Metroid Dread module
+#   MPR_LINUX_SO     linux-x86_64 build of the Metroid Prime Remastered module
+#   MPR_ANDROID_SO   android-arm64-v8a build of the Metroid Prime Remastered module
 #   MK8D_LINUX_SO    linux-x86_64 build of the Mario Kart 8 Deluxe module
 #   MK8D_ANDROID_SO  android-arm64-v8a build of the Mario Kart 8 Deluxe module
 #   WONDER_LINUX_SO   linux-x86_64 build of the Super Mario Bros. Wonder module
@@ -45,7 +47,7 @@
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
 # LA_VERSION, MK8D_VERSION, WONDER_VERSION, LP_VERSION, LP_PEARL_VERSION, CTR_VERSION, DQ3_VERSION,
 # CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.0
-# FFR_VERSION to 1.0.2, TOTK_VERSION to 1.0.0 and DSTS_VERSION to 1.0.0.
+# FFR_VERSION to 1.0.2, TOTK_VERSION to 1.0.0, DSTS_VERSION to 1.0.0 and MPR_VERSION to 1.0.0.
 # GAMES selects which archives to build (default: "p5r dread la mk8d wonder acnh fe3h isaac
 # lp lp-pearl ctr dq3 ce p3p"); only the selected
 # games' modules are required.
@@ -61,6 +63,9 @@ if want p5r; then
 fi
 if want dread; then
   : "${DREAD_LINUX_SO:?set DREAD_LINUX_SO}" "${DREAD_ANDROID_SO:?set DREAD_ANDROID_SO}"
+fi
+if want mpr; then
+  : "${MPR_LINUX_SO:?set MPR_LINUX_SO}" "${MPR_ANDROID_SO:?set MPR_ANDROID_SO}"
 fi
 if want mk8d; then
   : "${MK8D_LINUX_SO:?set MK8D_LINUX_SO}" "${MK8D_ANDROID_SO:?set MK8D_ANDROID_SO}"
@@ -148,6 +153,11 @@ if want dread; then
   pkg MetroidDread MetroidDreadDS "${DREAD_VERSION:-1.0.0}" \
     --module "android-arm64-v8a=$DREAD_ANDROID_SO" --module "linux-x86_64=$DREAD_LINUX_SO" \
     $(build_ids MetroidDread)
+fi
+if want mpr; then
+  pkg MetroidPrimeRemastered MetroidPrimeRemasteredDS "${MPR_VERSION:-1.0.0}" --min-runtime 17 \
+    --module "android-arm64-v8a=$MPR_ANDROID_SO" --module "linux-x86_64=$MPR_LINUX_SO" \
+    --build-id 67C9CA1428222752F951021464A7B3597EB98FEC000000000000000000000000
 fi
 if want la; then
   pkg LinksAwakening LinkAwakeningDS "${LA_VERSION:-1.0.0}"
