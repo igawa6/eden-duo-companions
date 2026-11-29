@@ -662,7 +662,7 @@ bool Reader::ReadUi(const EdenDsmodHostApi* host, UiState& u) {
 // keeps the newest 30 lines; the line in the talk window is its newest. A talk window is up when the Event layer holds a talk layout
 // (a CPP_WBP_Talk: WindowManager +0x598) with its window (+0x190, a CPP_WBP_TalkWindow).
 constexpr uint64_t kBacklogList = 0x30, kBacklogStride = 0x48, kTalkWm = 0x598, kWmWindow = 0x190;
-bool Reader::ReadTalk(const EdenDsmodHostApi* host, TalkState& t) {
+bool Reader::ReadTalk(const EdenDsmodHostApi* host, TalkState& t, bool scan) {
     g_.Set(host);
     t = TalkState{};
     UiState u;
@@ -682,7 +682,7 @@ bool Reader::ReadTalk(const EdenDsmodHostApi* host, TalkState& t) {
         }
     if (!Alive(backlog_)) {
         const uint64_t now = NowMs();
-        if (now - last_wm_scan_ms_ > 1500) { last_wm_scan_ms_ = now; Scan(); last_scan_ms_ = now; }
+        if (scan && now - last_wm_scan_ms_ > 1500) { last_wm_scan_ms_ = now; Scan(); last_scan_ms_ = now; }
         if (!Alive(backlog_)) return false;
     }
     const TArr bl = g_.Get<TArr>(backlog_.addr + kBacklogList);
@@ -1783,6 +1783,8 @@ const char* const kTalkGap = "- some lines were not captured -";
 
 size_t MergeTalk(TalkLog& log, const std::vector<TalkLine>& backlog) {
     if (backlog.empty()) return 0;
+    // a shorter read that is the start of the last window is a partial read (a window never shrinks): nothing new, the window stays
+    if (backlog.size() < log.window.size() && std::equal(backlog.begin(), backlog.end(), log.window.begin())) return 0;
     const std::vector<TalkLine> before = std::move(log.window);
     log.window = backlog;
     // against the last window read (a log with no window yet: against its own last lines)
@@ -1799,6 +1801,8 @@ size_t MergeTalk(TalkLog& log, const std::vector<TalkLine>& backlog) {
     for (size_t i = keep; i < backlog.size(); ++i) log.seen.push_back(backlog[i]);
     return added;
 }
+
+void SeedTalk(TalkLog& log, const std::vector<TalkLine>& backlog) { log.window = backlog; }
 
 bool NewGame(TalkLog& log, bool loaded, float play_time) {
     const bool other = loaded || (play_time > 0 && play_time < log.play_time - 1.f);  // (0: not read this time)

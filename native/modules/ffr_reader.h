@@ -243,6 +243,8 @@ size_t TalkOverlap(const std::vector<TalkLine>& seen, const std::vector<TalkLine
 // line (speaker "", text kTalkGap) when a window that did not shrink shows lines were missed. Returns how many lines were added.
 size_t MergeTalk(TalkLog& log, const std::vector<TalkLine>& backlog);
 extern const char* const kTalkGap;
+// The first read after another game was loaded: the backlog still holds the last game's lines, so it only becomes the window
+void SeedTalk(TalkLog& log, const std::vector<TalkLine>& backlog);
 // A game was loaded (loaded: in game again after the title) or the play time went back: another game, the log is cleared. True when it was.
 bool NewGame(TalkLog& log, bool loaded, float play_time);
 // A quest's journal (its SummaryList): each entry is the story so far, so a later one repeats the earlier ones and goes on (and the
@@ -330,7 +332,7 @@ public:
     bool QuestSystem(const EdenDsmodHostApi* host, uint64_t& sub, uint64_t& cls);
     bool ReadUi(const EdenDsmodHostApi* host, UiState& u);  // a dozen reads; false when the layout is not found
     // The conversation: the backlog and the talk window (calls ReadUi). False when the backlog is not found.
-    bool ReadTalk(const EdenDsmodHostApi* host, TalkState& t);
+    bool ReadTalk(const EdenDsmodHostApi* host, TalkState& t, bool scan);
     std::string Name(uint32_t id);
     // The FNames of these strings (0: not in the pool), looked up a block of the name pool per call (128 KiB); true when done
     // (all found, or the pool searched). want must stay the same between calls.

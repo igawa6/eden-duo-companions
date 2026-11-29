@@ -287,7 +287,12 @@ void TalkLogMerge() {
     // no overlap: a window that did not shrink with nothing in common with the last one means lines went unread, said so in the log
     CHECK(ffr::MergeTalk(log, Lines(100, 130)) == 31 && log.seen.size() == 34 + 31);
     CHECK(log.seen[34].text == ffr::kTalkGap && log.seen[34].speaker.empty() && log.seen.back().text == "L129");
-    // a window that shrank (the game's backlog restarted) is all new, with no marker
+    // a partial read (the start of the last window, fewer entries) adds nothing, and the next full read adds only what is new
+    ffr::TalkLog part;
+    ffr::MergeTalk(part, Lines(100, 130));
+    CHECK(ffr::MergeTalk(part, Lines(100, 110)) == 0 && part.seen == Lines(100, 130));
+    CHECK(ffr::MergeTalk(part, Lines(100, 130)) == 0 && ffr::MergeTalk(part, Lines(101, 131)) == 1 && part.seen == Lines(100, 131));
+    // a window that shrank with other content (the game's backlog restarted) is all new, with no marker
     ffr::MergeTalk(log, Lines(200, 203));
     CHECK(log.seen.size() == 65 + 3 && log.seen[65].text == "L200");
     // two scenes, 700 lines in all, read as the game's sliding 30-line window: the log keeps every one (no cap), in order
@@ -315,6 +320,13 @@ void TalkLogMerge() {
     CHECK(ffr::NewGame(whole, false, 40.f) && whole.seen.empty() && whole.window.empty() && whole.play_time == 40.f);
     ffr::MergeTalk(whole, Lines(0, 3));
     CHECK(ffr::NewGame(whole, true, 400.f) && whole.seen.empty() && ffr::MergeTalk(whole, Lines(0, 3)) == 3);
+    // a second game: the backlog still holds the first one's last lines; they seed the window, and only new lines are the game's own
+    ffr::TalkLog two;
+    ffr::MergeTalk(two, Lines(0, 30));
+    CHECK(ffr::NewGame(two, true, 10.f) && two.seen.empty());
+    ffr::SeedTalk(two, Lines(0, 30));
+    CHECK(ffr::MergeTalk(two, Lines(0, 30)) == 0 && two.seen.empty());
+    CHECK(ffr::MergeTalk(two, Lines(1, 31)) == 1 && two.seen.size() == 1 && two.seen[0].text == "L30");
 }
 
 // The page's lines: the log's tail ending at the view's line (never the whole log), and the scroll over the whole of it
@@ -420,7 +432,7 @@ void Bestiary() {
     ffr::ComposePage(c, s, v, art);
     s.bestiary.insert(s.bestiary.begin(), {99, 1, 1, 1, 1, 1, 0, false});  // the list grew above it: still the same enemy
     ffr::ComposePage(c, s, v, art);
-    CHECK(s.bestiary[size_t(ffr::BestiaryHit(s, v, 100, ffr::kDexY + 8 + 5))].id != 99 || v.dex_scroll == 10);
+    CHECK(s.bestiary[size_t(ffr::BestiaryHit(s, v, 100, ffr::kDexY + 8 + 5))].id == 10 && v.dex_sel == 12);
     // five tabs: the bar's tabs are 0..kTabCount-1 and the battle and the conversation are apart from them
     CHECK(ffr::kTabCount == 5 && ffr::kTabBestiary == ffr::kTabCount - 1 && ffr::kTabBattle == ffr::kTabCount && ffr::kTabDialog > ffr::kTabBattle);
     for (int tab = 0; tab < ffr::kTabCount; ++tab) {

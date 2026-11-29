@@ -816,10 +816,13 @@ void StepTalk(Instance* in, const ffr::TalkState& t, ffr::GameState& s) {
     const uint64_t now = NowMs();
     // another game (loaded from the title, or an earlier save): its own log
     const bool loaded = s.in_game && s.save_ok && !(in->state.in_game && in->state.save_ok);
-    if (s.in_game && s.save_ok && ffr::NewGame(k, loaded, s.play_time)) v.dialog_scroll = 0, in->dex = ffr::BestiaryLog{}, v.dex_sel = -1, v.dex_scroll = 0;
+    const bool had_lines = !k.seen.empty();
+    const bool fresh = s.in_game && s.save_ok && ffr::NewGame(k, loaded, s.play_time);
+    if (fresh) v.dialog_scroll = 0, in->dex = ffr::BestiaryLog{}, v.dex_sel = -1, v.dex_scroll = 0;
     bool ok = t.valid;
     for (auto& l : t.backlog) ok = ok && !l.text.empty();  // (a text not read this time: wait for the next read)
-    if (ok) {
+    if (ok && fresh && had_lines) ffr::SeedTalk(k, t.backlog);  // a second game this launch: the backlog still holds the last game's lines
+    else if (ok) {
         const size_t added = ffr::MergeTalk(k, t.backlog);
         if (k.on && v.dialog_scroll > 0) v.dialog_scroll += int(added);  // scrolled back: the view stays put
     }
@@ -958,7 +961,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         if (in->reader_ok) in->reader.Update(host, s);
         else s.status = "Unsupported game version";
         ffr::TalkState talk;
-        if (in->reader_ok && s.in_game) in->reader.ReadTalk(host, talk);  // (also in a battle: the log keeps its lines)
+        if (in->reader_ok && s.in_game) in->reader.ReadTalk(host, talk, !s.in_battle);  // (also in a battle, without the object rescan: the log keeps its lines)
         std::lock_guard<std::mutex> lk(in->state_mu);
         ffr::View& v = in->view;
         if (s.in_game && s.save_ok && !(in->state.in_game && in->state.save_ok)) v = ffr::View{};  // a game was loaded: start on Party
