@@ -21,7 +21,7 @@
     "settings_open": 0,
     "log_open": 0,
     "show_target_popup": 1,
-    "show_pickups": 2,
+    "show_pickups": 1,
     "bottom_screen_max_fps": 15
   },
   "persist_flags": [
@@ -2688,6 +2688,10 @@
           "need_bind": "visor_seam_open",
           "color": "#FFFFFFFF"
         },
+        {"type":"image","rect":[1090,0,80,1080],"src":"file:arm-cannon/housing-beam-bevel-outer.png","need_bind":"beam_seam_open","color":"#FFFFFFFF","x_bind":"beam.seam_x"},
+        {"type":"image","rect":[1090,0,80,1080],"src":"file:arm-cannon/housing-beam-bevel-inner.png","need_bind":"beam_seam_open","color":"#FFFFFFFF"},
+        {"type":"image","rect":[67,0,80,1080],"src":"file:arm-cannon/housing-visor-bevel-outer.png","need_bind":"visor_seam_open","color":"#FFFFFFFF","x_bind":"visor.seam_x"},
+        {"type":"image","rect":[67,0,80,1080],"src":"file:arm-cannon/housing-visor-bevel-inner.png","need_bind":"visor_seam_open","color":"#FFFFFFFF"},
         {
           "type": "value",
           "rect": [

@@ -63,6 +63,7 @@ constexpr u64 kGameLogicVtable = 0x20e7380; // hardware-proven _ZTV25CStateManag
 constexpr u64 kGamePreloadIoWinVtable = 0x20a0128;
 constexpr u64 kGameIoWinVtable = 0x20f6298; // _ZTV13CGameIOWinMP1 + 0x10
 constexpr u64 kStateManagerContainer = 0x459de10; // fixed CCameraManagerMP1 storage
+constexpr u64 kBallCameraVtable = 0x20e9b98;
 constexpr std::size_t kPakReadLimit = 8 * 1024 * 1024;
 constexpr std::size_t kAssetReadLimit = 64 * 1024 * 1024;
 constexpr std::size_t kScanChunk = 1024 * 1024;
@@ -409,7 +410,7 @@ using OutlineSegments = std::vector<std::pair<Vec3, Vec3>>;
 struct AuthoredSurface {
     std::vector<Vec3> vertices;
     std::array<std::vector<Tri>, 2> triangles;
-    std::array<std::vector<bool>, 2> floor;
+    std::array<std::vector<Vec3>, 2> normals;
 };
 using RoomSurfaces = std::unordered_map<u32, std::shared_ptr<const AuthoredSurface>>;
 using RoomOutlines = std::unordered_map<u32, std::shared_ptr<const OutlineSegments>>;
@@ -681,19 +682,12 @@ public:
                 // Match the different diagonal heights of the closed visor and beam seams.
                 const int center = left ? 17 + std::clamp(y - 515, 0, 48)
                                         : 65 - std::clamp(y - 304, 0, 48);
-                for (int dx = first - 2; dx <= last + 2; ++dx) {
-                    const int edge = std::min(dx - first, last - dx);
+                for (int dx = first; dx <= last; ++dx) {
                     const auto pixel = (std::size_t(y) * width + center + dx) * 4;
                     for (std::size_t channel = 0; channel < color.size(); ++channel) {
-                        if (edge < 0) {
-                            constexpr std::array<u8, 3> trim{180, 207, 186};
-                            constexpr std::array<u8, 3> shadow{32, 44, 36};
-                            pixels[pixel + channel] = edge == -1 ? trim[channel] : shadow[channel];
-                        } else {
-                            pixels[pixel + channel] = static_cast<u8>(
-                                color[channel] *
-                                (100 - std::abs(2 * dx - first - last) * 5) / 100);
-                        }
+                        pixels[pixel + channel] = static_cast<u8>(
+                            color[channel] *
+                            (100 - std::abs(2 * dx - first - last) * 5) / 100);
                     }
                     pixels[pixel + 3] = 255;
                 }
@@ -946,7 +940,7 @@ public:
             // Give a surface's own outline room for pixel rounding.
             const float depth_bias = 2.f / scale;
             const std::array<u8, 4> color = blue ? std::array<u8, 4>{120, 170, 199, 255}
-                                                : std::array<u8, 4>{255, 177, 30, 255};
+                                                : std::array<u8, 4>{235, 169, 12, 255};
             int err=dx+dy;
             for (int step = 0;; ++step) {
                 const float z = z0 + step * dz;
@@ -977,7 +971,10 @@ public:
                                   sin_yaw * (v.z - player_z);
             vertex_depth[i] = .58f * (v.y - player_y) - .90f * forward;
         }
-        auto fill_face = [&](const Tri& t, bool floor, bool blue = false) {
+        // Follow map yaw with a steeper light angle than the viewing angle.
+        // This keeps level floors brighter than vertical walls at every heading.
+        const Vec3 light_direction{-.415f * cos_yaw, .91f, -.415f * sin_yaw};
+        auto fill_face = [&](const Tri& t, const Vec3& normal, bool blue) {
             const auto [ax, ay] = screen(t.a);
             const auto [bx, by] = screen(t.b);
             const auto [cx, cy] = screen(t.c);
@@ -1006,11 +1003,18 @@ public:
             const float za = vertex_depth[t.a];
             const float zb = vertex_depth[t.b] - za;
             const float zc = vertex_depth[t.c] - za;
-            constexpr std::array<std::array<u8, 4>, 4> palette{{
-                {105, 45, 8, 255}, {158, 78, 11, 255},
-                {35, 62, 80, 255}, {54, 93, 115, 255},
+            // Use a more saturated HUD-style orange for visited room faces.
+            constexpr std::array<std::array<u8, 4>, 2> palette{{
+                {205, 106, 8, 255}, {57, 98, 121, 255},
             }};
-            const auto& color = palette[2 * unsigned(blue) + unsigned(floor)];
+            const float facing = normal.x * light_direction.x +
+                                 normal.y * light_direction.y +
+                                 normal.z * light_direction.z;
+            // Orient the normal toward the viewer for two-sided map faces.
+            const float brightness = .56f + .44f * std::min(std::abs(facing), 1.f);
+            auto color = palette[unsigned(blue)];
+            for (std::size_t channel = 0; channel < 3; ++channel)
+                color[channel] = static_cast<u8>(color[channel] * brightness + .5f);
             for (int y = top; y <= bottom; ++y) {
                 float u = du * (left - ax) - (cx - ax) * (y - ay) / determinant;
                 float v = dv * (left - ax) + (bx - ax) * (y - ay) / determinant;
@@ -1177,7 +1181,8 @@ public:
             const float ux=b.x-a.x, uy=b.y-a.y, uz=b.z-a.z, vx=c.x-a.x, vy=c.y-a.y, vz=c.z-a.z;
             Vec3 n{uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx};
             const float len=std::sqrt(n.x*n.x+n.y*n.y+n.z*n.z);
-            if (len<=1e-6f) continue; n.x/=len; n.y/=len; n.z/=len;
+            if (len <= 1e-6f || !std::isfinite(len)) continue;
+            n.x /= len; n.y /= len; n.z /= len;
             const Vec3 face_center{(a.x + b.x + c.x) / 3.f,
                                    (a.y + b.y + c.y) / 3.f,
                                    (a.z + b.z + c.z) / 3.f};
@@ -1213,7 +1218,7 @@ public:
             // A yaw-only test disagrees with the projection on slanted faces.
             const float view_facing = .58f * n.y - .90f * facing;
             if (floor || (wall && view_facing * inward >= 0.f))
-                fill_face({base + t.a, base + t.b, base + t.c}, floor, blue);
+                fill_face({base + t.a, base + t.b, base + t.c}, n, blue);
             if (active && !authored) {
                 add_edge(t.a,t.b,n); add_edge(t.b,t.c,n); add_edge(t.c,t.a,n);
             }
@@ -1239,7 +1244,7 @@ public:
                     const float winding = (px[b] - px[a]) * (py[c] - py[a]) -
                                           (py[b] - py[a]) * (px[c] - px[a]);
                     if (type == 0 && winding >= 0.f) continue;
-                    fill_face({a, b, c}, faces.floor[type][index], blue);
+                    fill_face({a, b, c}, faces.normals[type][index], blue);
                 }
             }
         };
@@ -1300,7 +1305,7 @@ public:
                 }
                 break;
             case 2: case 7: case 8: case 13: // Ice variants
-                door_r = 215; door_g = 246; door_b = 255;
+                door_r = 255; door_g = 255; door_b = 255;
                 break;
             case 3: case 9: case 10: case 14: // Wave variants
                 door_r = 174; door_g = 82; door_b = 255;
@@ -2773,7 +2778,7 @@ private:
                                 faces->triangles[type].push_back({vertex(t[0]), vertex(t[1]), vertex(t[2])});
                         }
                         for (u32 type = 0; type < 2; ++type) {
-                            faces->floor[type].reserve(faces->triangles[type].size());
+                            faces->normals[type].reserve(faces->triangles[type].size());
                             for (const auto& t : faces->triangles[type]) {
                                 const auto& a = faces->vertices[t.a];
                                 const auto& b = faces->vertices[t.b];
@@ -2782,8 +2787,11 @@ private:
                                 const Vec3 v{c.x-a.x, c.y-a.y, c.z-a.z};
                                 const Vec3 n{u.y*v.z-u.z*v.y, u.z*v.x-u.x*v.z,
                                              u.x*v.y-u.y*v.x};
-                                faces->floor[type].push_back(
-                                    std::abs(n.y) > .55f * std::hypot(n.x, n.y, n.z));
+                                const float length = std::hypot(n.x, n.y, n.z);
+                                faces->normals[type].push_back(
+                                    length > 0.f && std::isfinite(length)
+                                        ? Vec3{n.x / length, n.y / length, n.z / length}
+                                        : Vec3{});
                             }
                         }
                         if (finite && rooms.try_emplace(area.index, std::move(faces)).second)
@@ -4730,16 +4738,16 @@ private:
         return dsmod_sdk::ReadGuest<dsmod_sdk::MissingIsMapped::Reject>(host, at, out, size);
     }
 
-    bool ValidatePlayer(const EdenDsmodHostApi& host, u64 player, std::array<float, 12>& matrix,
-                        const char** reason = nullptr, u32* morph_state = nullptr) const {
+    bool ReadActorMatrix(const EdenDsmodHostApi& host, u64 actor, std::array<float, 12>& matrix,
+                         const char** reason = nullptr) const {
         const auto fail = [&](const char* why) {
             if (reason) *reason = why;
             return false;
         };
-        if (!player || (player & 7))
-            return fail("player-pointer");
+        if (!actor || (actor & 7))
+            return fail("actor-pointer");
         u64 entity = 0, transform = 0, matrix_at = 0;
-        if (!GuestRead(host, player + 0x08, &entity, sizeof(entity)) || !entity)
+        if (!GuestRead(host, actor + 0x08, &entity, sizeof(entity)) || !entity)
             return fail("entity-chain");
         if (!GuestRead(host, entity + 0x20, &transform, sizeof(transform)) || !transform)
             return fail("transform-chain");
@@ -4765,6 +4773,36 @@ private:
         if (std::abs(dot(0, 1)) > .15f || std::abs(dot(0, 2)) > .15f ||
             std::abs(dot(1, 2)) > .15f)
             return fail("matrix-orthogonal");
+        return true;
+    }
+
+    bool ReadBallCameraHeading(const EdenDsmodHostApi& host, float& heading) const {
+        // CCameraManagerMP1::IsInBallCamera reads the dedicated CBallCameraMP1 at +0x88.
+        const u64 manager = host.main_base + kStateManagerContainer;
+        u64 camera = 0, vtable = 0;
+        std::array<float, 12> matrix{};
+        if (!GuestRead(host, manager + 0x88, &camera, sizeof(camera)) ||
+            !camera || (camera & 7) ||
+            !GuestRead(host, camera, &vtable, sizeof(vtable)) ||
+            vtable != host.main_base + kBallCameraVtable ||
+            !ReadActorMatrix(host, camera, matrix))
+            return false;
+        // CTransform4f::LookAt puts forward in column Z. Project onto XZ
+        // before extracting yaw so camera pitch and roll do not drive the map.
+        if (std::hypot(matrix[2], matrix[10]) < .05f)
+            return false;
+        heading = std::atan2(matrix[2], matrix[10]);
+        return true;
+    }
+
+    bool ValidatePlayer(const EdenDsmodHostApi& host, u64 player, std::array<float, 12>& matrix,
+                        const char** reason = nullptr, u32* morph_state = nullptr) const {
+        const auto fail = [&](const char* why) {
+            if (reason) *reason = why;
+            return false;
+        };
+        if (!ReadActorMatrix(host, player, matrix, reason))
+            return false;
         u32 morph = 0, orbit = 0;
         if (!GuestRead(host, player + 0x4d4, &morph, sizeof(morph)) ||
             !GuestRead(host, player + 0x4e0, &orbit, sizeof(orbit)))
@@ -5198,10 +5236,11 @@ private:
         game_logic_ = best->logic;
         player_ = best->player;
         player_matrix_ = best->matrix;
-        // Keep the last upright heading through Morph Ball and both transitions.
-        // The actor basis can roll even when the gameplay camera barely turns.
+        // During Morph Ball, a missing or nearly vertical camera keeps the last heading.
         if (best->morph_state == 0)
             player_heading_ = std::atan2(player_matrix_[2], player_matrix_[0]);
+        else
+            ReadBallCameraHeading(host, player_heading_);
         player_valid_ = true;
         const bool player_route_changed = selected_game_logic_ != best->logic;
         SelectActiveArea(host, player_route_changed);
