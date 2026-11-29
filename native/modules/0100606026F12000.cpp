@@ -333,10 +333,9 @@ struct Instance {
     std::string page_key;
     // The conversation log: the game's backlog merged into a log of the whole conversation (the backlog keeps only its newest
     // lines), each line with the bust its speaker showed while it was on screen
-    struct Talk : ffr::TalkLog {        // the log itself: seen, portraits, window (ffr_reader.h)
+    struct Talk : ffr::TalkLog {        // the log itself: seen, window (ffr_reader.h)
         bool on = false;                // a conversation is shown (the Dialog page has the screen)
         uint64_t off_ms = 0;            // when the game's talk window went away (the page stays a moment: windows close between shots)
-        std::map<std::string, std::string> faces;  // speaker -> the last bust seen for them
         int before_tab = ffr::kTabMap, before_member = -1;
     } talk;
     // The game's frame behind the Dialog and Turn Order pages (texture readback): the size that answers, the request in flight,
@@ -799,7 +798,7 @@ uint64_t ViewKey(const ffr::View& v) {
 // state_mu held. The page's lines for the view's scroll
 void FillDialog(Instance* in, ffr::GameState& s) {
     s.dialog_total = int(in->talk.seen.size());
-    if (in->talk.on) ffr::TalkTail(in->talk, in->view.dialog_scroll, in->talk.faces, s.dialog);
+    if (in->talk.on) ffr::TalkTail(in->talk, in->view.dialog_scroll, s.dialog);
     else s.dialog.clear();
 }
 
@@ -810,17 +809,12 @@ void StepTalk(Instance* in, const ffr::TalkState& t, ffr::GameState& s) {
     const uint64_t now = NowMs();
     // another game (loaded from the title, or an earlier save): its own log
     const bool loaded = s.in_game && s.save_ok && !(in->state.in_game && in->state.save_ok);
-    if (s.in_game && s.save_ok && ffr::NewGame(k, loaded, s.play_time)) k.faces.clear(), v.dialog_scroll = 0;
+    if (s.in_game && s.save_ok && ffr::NewGame(k, loaded, s.play_time)) v.dialog_scroll = 0;
     bool ok = t.valid;
     for (auto& l : t.backlog) ok = ok && !l.text.empty();  // (a text not read this time: wait for the next read)
     if (ok) {
         const size_t added = ffr::MergeTalk(k, t.backlog);
         if (k.on && v.dialog_scroll > 0) v.dialog_scroll += int(added);  // scrolled back: the view stays put
-        // the line on screen is the newest: its speaker's bust as the game shows it now
-        if (t.active && !k.seen.empty() && !t.portrait.empty() && k.seen.back().text == t.text) {
-            k.portraits.back() = t.portrait;
-            if (!k.seen.back().speaker.empty()) k.faces[k.seen.back().speaker] = t.portrait;
-        }
     }
     const bool talking = t.active && !s.in_battle && s.in_game && s.save_ok;
     if (talking) k.off_ms = 0;

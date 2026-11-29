@@ -265,7 +265,7 @@ std::vector<ffr::TalkLine> Lines(int from, int to) {  // lines "L<from>" .. "L<t
 void TalkLogMerge() {
     ffr::TalkLog log;
     CHECK(ffr::MergeTalk(log, {}) == 0 && log.seen.empty());
-    CHECK(ffr::MergeTalk(log, Lines(0, 5)) == 5 && log.seen == Lines(0, 5) && log.portraits.size() == 5);
+    CHECK(ffr::MergeTalk(log, Lines(0, 5)) == 5 && log.seen == Lines(0, 5));
     CHECK(ffr::MergeTalk(log, Lines(0, 5)) == 0 && log.seen.size() == 5);  // the same backlog read again: nothing new
     CHECK(ffr::MergeTalk(log, Lines(2, 8)) == 3 && log.seen == Lines(0, 8));  // it moved on: only the lines after the overlap
     // a full backlog that scrolled past its oldest lines
@@ -294,7 +294,7 @@ void TalkLogMerge() {
     ffr::TalkLog whole;
     size_t total = 0;
     for (int end = 1; end <= 700; ++end) total += ffr::MergeTalk(whole, Lines(std::max(0, end - 30), end));
-    CHECK(total == 700 && whole.seen == Lines(0, 700) && whole.portraits.size() == 700);
+    CHECK(total == 700 && whole.seen == Lines(0, 700));
     // a read now and then (every 10 lines): the same
     ffr::TalkLog sparse;
     for (int end = 10; end <= 700; end += 10) ffr::MergeTalk(sparse, Lines(std::max(0, end - 30), end));
@@ -323,36 +323,31 @@ void Scrolls() {
     CHECK(ffr::ClampScroll(0, 6, 0) == 0 && ffr::ClampScroll(0, 2, -1) == 0 && ffr::ClampScroll(3, -6, -1) == 0);
     ffr::TalkLog log;
     for (int i = 0; i < 700; ++i) ffr::MergeTalk(log, Lines(std::max(0, i + 1 - 30), i + 1));
-    std::map<std::string, std::string> faces;
     std::vector<ffr::DialogLine> tail;
-    ffr::TalkTail(log, 0, faces, tail);  // open: the newest lines
+    ffr::TalkTail(log, 0, tail);  // open: the newest lines
     CHECK(tail.size() == ffr::kTalkTail && tail.back().text == "L699" && tail.front().text == "L" + std::to_string(700 - ffr::kTalkTail));
-    ffr::TalkTail(log, 10, faces, tail);  // scrolled back: the page ends 10 lines before the newest
+    ffr::TalkTail(log, 10, tail);  // scrolled back: the page ends 10 lines before the newest
     CHECK(tail.size() == ffr::kTalkTail && tail.back().text == "L689");
-    ffr::TalkTail(log, 699, faces, tail);  // all the way back (Latest is scroll 0 again): the first line of the game, alone
+    ffr::TalkTail(log, 699, tail);  // all the way back (Latest is scroll 0 again): the first line of the game, alone
     CHECK(tail.size() == 1 && tail.back().text == "L0");
-    ffr::TalkTail(log, 5000, faces, tail);  // (a scroll past the log is held at its first line)
+    ffr::TalkTail(log, 5000, tail);  // (a scroll past the log is held at its first line)
     CHECK(tail.back().text == "L0");
     // new lines while scrolled back: the module adds them to the scroll, so the page keeps its last line
     const int scroll = 10;
     const size_t added = ffr::MergeTalk(log, Lines(700 - 29, 703));
     CHECK(added == 3);
-    ffr::TalkTail(log, scroll + int(added), faces, tail);
+    ffr::TalkTail(log, scroll + int(added), tail);
     CHECK(tail.back().text == "L689");
-    ffr::TalkTail(log, 0, faces, tail);  // Latest
+    ffr::TalkTail(log, 0, tail);  // Latest
     CHECK(tail.back().text == "L702");
     // an empty log: no lines
     ffr::TalkLog none;
-    ffr::TalkTail(none, 3, faces, tail);
+    ffr::TalkTail(none, 3, tail);
     CHECK(tail.empty());
-    // a speaker's bust: its own, else the last one seen for the speaker
-    log.portraits[702] = "own";
-    faces["Rain"] = "face";
-    ffr::TalkTail(log, 0, faces, tail);
-    CHECK(tail.back().portrait == "own" && tail[tail.size() - 2].portrait == (tail[tail.size() - 2].speaker.empty() ? "" : "face"));
     ffr::Font none_font;
     ffr::Art art;
-    art.image = [](const std::string&) -> const ffr::Image* { return nullptr; };
+    int busts = 0;  // the Dialog page asks for no portrait (Chara/Face/...)
+    art.image = [&busts](const std::string& name) -> const ffr::Image* { busts += name.find("Chara/Face") != std::string::npos; return nullptr; };
     art.text = [](const std::string&, const std::string&) { return std::string(); };
     art.regular = art.bold = art.title = &none_font;
     ffr::GameState s = Usable();
@@ -367,6 +362,7 @@ void Scrolls() {
     ffr::ComposePage(c, d, dv, art);
     d.dialog.clear(), d.dialog_total = 0;
     ffr::ComposePage(c, d, dv, art);
+    CHECK(busts == 0);
 }
 
 // A quest's journal: every entry is the story so far, so the page shows each part once

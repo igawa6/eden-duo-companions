@@ -119,7 +119,7 @@ def main():
     actions["dscroll_fwd"] = {"kind": "module", "action": "dscroll", "argument": -1}
     actions["dlatest"] = {"kind": "module", "action": "dlatest", "argument": 0}
     # (one area for the whole log: a tap there is Latest, which the module refuses while the log already shows the newest line)
-    widgets.append(tap([440, HEADER_H, W - 440, H - HEADER_H], "dlatest", "ffr.dialog",
+    widgets.append(tap([0, HEADER_H, W, H - HEADER_H], "dlatest", "ffr.dialog",
                        on_swipe_down="dscroll_back", on_swipe_up="dscroll_fwd"))
     tw = (W - 60) // 4
     for i in range(4):

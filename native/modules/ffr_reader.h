@@ -206,17 +206,14 @@ struct TalkState {
     bool valid = false;          // the backlog was read
     bool active = false;         // a talk window is up on the Event layer
     std::vector<TalkLine> backlog;  // the game's backlog (its newest lines, oldest first; the newest is the one on screen)
-    std::string text;            // the line in the talk window now
-    std::string portrait;        // its speaker's bust (container path, FFRS/Content/Chara/Face/<id>_<emotion>_BU.uasset), "" none
 };
 
 // The companion's log of the whole game's talk (it keeps every line, the game's backlog only its newest 30): every backlog line
-// seen in order, each one's bust, and the last backlog merged (`window`), which tells a window read again or slid on from a line
+// seen in order, and the last backlog merged (`window`), which tells a window read again or slid on from a line
 // said twice. It lasts as long as the game that is running (NewGame clears it); nothing is stored between two launches.
 constexpr size_t kTalkTail = 40;  // the lines the Dialog page gets (GameState::dialog): the newest it can draw, ending at the view's line
 struct TalkLog {
     std::vector<TalkLine> seen;
-    std::vector<std::string> portraits;  // one per line in `seen`, "" not known
     std::vector<TalkLine> window;        // the last valid backlog (the game's window: it only grows to 30, then slides)
     float play_time = 0;                 // the last play time seen: it going back means another save was loaded
 };
@@ -238,10 +235,10 @@ inline int ClampScroll(int pos, int delta, int max) { return std::max(0, std::mi
 
 // A line of the companion's own log of the conversation (it keeps more than the game's backlog)
 struct DialogLine {
-    std::string speaker, text, portrait;
+    std::string speaker, text;
 };
 // The page's lines from the log: up to kTalkTail ending `scroll` lines before the newest (the newest shown last)
-void TalkTail(const TalkLog& log, int scroll, const std::map<std::string, std::string>& faces, std::vector<DialogLine>& out);
+void TalkTail(const TalkLog& log, int scroll, std::vector<DialogLine>& out);
 
 struct GameState {
     bool in_game = false;  // a field (or card game) game mode is running: not the title or boot screens
@@ -351,7 +348,6 @@ private:
     std::vector<std::pair<int, int>> turn_now_, turn_next_;
     std::pair<int, int> acting_{-1, -1};
     Obj backlog_;      // CPP_BacklogSubsystem
-    std::string ObjectPackage(uint64_t obj);  // the package path of an object (its outermost outer's name): /Game/Chara/Face/0010_00_BU
     Obj finish_vm_;  // CPP_VM_FinishCmd (made when the resonance wheel first opens)
     std::unordered_map<uint64_t, bool> finish_class_;
     uint64_t last_finish_find_ms_ = 0;

@@ -62,8 +62,8 @@ constexpr int kMapX = 30, kMapY = kHeaderH + 16, kMapW = kW - 60, kMapH = kTabBa
 constexpr int kBattleY = kHeaderH, kBattleH = kH - kHeaderH;
 // The battle header's switch between the commands and the turn order (two taps in the manifest)
 constexpr int kViewSwitchX = 640, kViewSwitchY = 20, kViewSwitchW = 286, kViewSwitchH = 72;
-// The Dialog page's log (a swipe scrolls it; Latest jumps back to the newest line)
-constexpr int kDialogLogX = 440, kDialogLatestY = 980, kDialogLatestH = 76;
+// The Dialog page's log, the whole width (a swipe scrolls it; Latest jumps back to the newest line)
+constexpr int kDialogLogX = 0, kDialogLatestY = 980, kDialogLatestH = 76;
 
 // What a tap on the battle page landed on, from the same layout the page draws
 struct BattleTap {

@@ -1140,45 +1140,6 @@ void SceneBackdrop(Canvas& c, const Art& a, float dim) {
 }
 
 // ---- The conversation ----
-// A bust (Chara/Face/<id>_<emotion>_BU, 1024 square, the figure standing on the foot): where the figure is, and where its face is
-// (from the top of the figure: the head's middle, a square of about a third of the figure's height), worked out once per picture
-struct BustBox { int x0 = 0, y0 = 0, x1 = 0, y1 = 0, fx = 0, fy = 0, fs = 0; bool ok = false; };
-BustBox BustOf(const Image& im) {
-    static std::unordered_map<const Image*, BustBox> cache;
-    auto it = cache.find(&im);
-    if (it != cache.end()) return it->second;
-    if (cache.size() > 64) cache.clear();
-    BustBox b;
-    auto alpha = [&](int x, int y) { return im.rgba[(size_t(y) * im.w + x) * 4 + 3]; };
-    int top = -1, bot = -1, left = im.w, right = -1;
-    for (int y = 0; y < im.h; y += 2)
-        for (int x = 0; x < im.w; x += 4)
-            if (alpha(x, y) > 40) {
-                if (top < 0) top = y;
-                bot = y, left = std::min(left, x), right = std::max(right, x);
-            }
-    if (top >= 0) {
-        const int bh = std::max(1, bot - top), band = top + bh * 12 / 100;
-        long sum = 0, n = 0;
-        for (int y = top; y < band; y += 2)
-            for (int x = 0; x < im.w; x += 2)
-                if (alpha(x, y) > 40) sum += x, ++n;
-        b = {left, top, right + 4, std::min(im.h, bot + 2), n ? int(sum / n) : (left + right) / 2, top + bh * 4 / 100, bh * 36 / 100, true};
-    }
-    return cache[&im] = b;
-}
-// The face of a bust in a square (dx, dy, d), framed in col
-void BustFace(Canvas& c, const Image& im, int dx, int dy, int d, Rgba col, float alpha = 1.f) {
-    const BustBox b = BustOf(im);
-    c.Fill(dx, dy, d, d, C(0xFF101C26));
-    if (b.ok) {
-        int sx = b.fx - b.fs / 2, sy = b.fy, ss = b.fs;
-        sx = std::clamp(sx, 0, im.w - ss), sy = std::clamp(sy, 0, im.h - ss);
-        c.GradientV(dx, dy, d, d, C(0xFF2A4656), C(0xFF101C26));
-        c.Blit(im, dx, dy, d, d, alpha, {255, 255, 255, 255}, sx, sy, ss, ss);
-    }
-    c.Frame(dx, dy, d, d, 2, col);
-}
 // A speaker's colour in the log: the same for a name every time
 Rgba SpeakerColor(const std::string& name) {
     static const Rgba kHues[] = {C(0xFF7FD3F0), C(0xFFF2A9C4), C(0xFFA8E07A), C(0xFFF5BE73), C(0xFFB9A6F7), C(0xFF7ED9C8), C(0xFFF09A86)};
@@ -1197,31 +1158,9 @@ void Dialog(Canvas& c, const GameState& s, const View& v, const Art& a) {
     GlowLine(c, 0, kHeaderH - 2, kW, kLine);
     const int n = int(s.dialog.size());  // the page's lines (the log's tail ending at the view's line); the log holds dialog_total
     if (n) c.Text(*a.regular, std::to_string(s.dialog_total) + (s.dialog_total == 1 ? " line" : " lines"), kW - 34, 72, 26, kInkDim, Align::Right, 0, kShadow);
-    // The one speaking (the newest line shown), standing on the left as in the game's own talk scenes
     const int newest = n - 1;
-    const DialogLine* cur = n ? &s.dialog[size_t(newest)] : nullptr;
-    const Image* bust = cur && !cur->portrait.empty() ? a.image(cur->portrait) : nullptr;
-    if (bust) {
-        const BustBox b = BustOf(*bust);
-        if (b.ok) {
-            const int top = kHeaderH + 30, h = kH - top;
-            const int sh = b.y1 - b.y0, sw = std::min(bust->w - b.x0, b.x1 - b.x0);
-            const int dw = sw * h / std::max(1, sh), cx = 230;
-            c.SetClip(0, kHeaderH, kDialogLogX + 60, kH - kHeaderH);
-            c.Blit(*bust, cx - (b.fx - b.x0) * h / std::max(1, sh), top, dw, h, 1.f, {255, 255, 255, 255}, b.x0, b.y0, sw, sh);
-            c.ResetClip();
-        }
-        c.GradientV(0, kH - 260, kDialogLogX + 60, 260, C(0x000A131B), C(0xE80A131B));
-    }
-    if (cur && !cur->speaker.empty()) {  // the name plate, at the bust's feet
-        const Rgba col = SpeakerColor(cur->speaker);
-        c.GradientH(0, kH - 132, kDialogLogX + 20, 72, C(0xD0101E28), C(0x00101E28));
-        c.Text(*a.title, cur->speaker, 40, kH - 80, 48, kInk, Align::Left, float(kDialogLogX - 40), kShadow);
-        c.GradientH(40, kH - 62, 300, 3, col, Rgba{col.r, col.g, col.b, 0});
-    }
     // The log: the newest line at the foot, earlier ones above it; a swipe goes back through them
-    const int lx = kDialogLogX, lw = kW - 24 - lx;
-    c.GradientH(lx - 80, kHeaderH, 80, kH - kHeaderH, C(0x000A131B), C(0x900A131B));
+    const int lx = kDialogLogX, lw = kW - 24 - lx;  // (the log has the whole width: no portrait)
     c.Fill(lx, kHeaderH, kW - lx, kH - kHeaderH, C(0x900A131B));
     if (!n) {
         c.Text(*a.regular, "The conversation will appear here as it is spoken.", lx + lw / 2, 560, 28, kInkDim, Align::Center, float(lw - 40), kShadow);
@@ -1229,8 +1168,8 @@ void Dialog(Canvas& c, const GameState& s, const View& v, const Art& a) {
     }
     const bool back = v.dialog_scroll > 0;
     const int bottom = back ? kDialogLatestY - 16 : kH - 28;
-    constexpr int kFace = 76, kTextPx = 29, kLineH = 38;
-    const int tx = lx + 18 + kFace + 18, tw = kW - 40 - tx;
+    constexpr int kTextPx = 29, kLineH = 38;
+    const int tx = lx + 48, tw = kW - 40 - tx;
     c.SetClip(lx, kHeaderH + 6, kW - lx, bottom - kHeaderH - 6);
     int y = bottom;
     for (int i = newest; i >= 0 && y > kHeaderH; --i) {
@@ -1256,13 +1195,6 @@ void Dialog(Canvas& c, const GameState& s, const View& v, const Art& a) {
             continue;
         }
         const Rgba col = SpeakerColor(d.speaker);
-        const Image* face = d.portrait.empty() ? nullptr : a.image(d.portrait);
-        if (face) BustFace(c, *face, lx + 22, y + 18, kFace, latest ? kGold : col, latest ? 1.f : 1.f - age * 0.4f);
-        else {
-            c.Fill(lx + 22, y + 18, kFace, kFace, C(0xFF182C3A));
-            c.Frame(lx + 22, y + 18, kFace, kFace, 2, col);
-            c.Text(*a.title, d.speaker.substr(0, 1), lx + 22 + kFace / 2, y + 18 + kFace / 2 + 16, 44, col, Align::Center);
-        }
         c.Text(*a.bold, d.speaker, tx, y + 48, 27, latest ? col : Rgba{col.r, col.g, col.b, uint8_t(255 - age * 90)}, Align::Left, float(tw), kShadow);
         int ly = y + 56;
         for (auto& l : lines) c.Text(*a.regular, l, tx, float(ly += kLineH) - 6, kTextPx, ink, Align::Left, 0, kShadow);

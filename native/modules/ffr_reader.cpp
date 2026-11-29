@@ -96,7 +96,7 @@ uint64_t GameState::Hash() const {
     for (auto& w : result.visions) mix(&w, sizeof w);
     for (auto& i : result.items) mix(&i, sizeof i);
     mix(&in_dialog, 1), mix(&dialog_total, 4);
-    for (auto& d : dialog) mix(d.speaker.data(), d.speaker.size()), mix(d.text.data(), d.text.size()), mix(d.portrait.data(), d.portrait.size());
+    for (auto& d : dialog) mix(d.speaker.data(), d.speaker.size()), mix(d.text.data(), d.text.size());
     return h;
 }
 
@@ -657,22 +657,10 @@ bool Reader::ReadUi(const EdenDsmodHostApi* host, UiState& u) {
     return true;
 }
 
-std::string Reader::ObjectPackage(uint64_t obj) {
-    uint64_t o = obj;
-    for (int i = 0; i < 8 && o; ++i) {
-        const uint64_t outer = g_.Get<uint64_t>(o + 0x20);
-        if (!outer) return Name(g_.Get<uint32_t>(o + 0x18));
-        o = outer;
-    }
-    return "";
-}
-
 // The conversation. The game's backlog (CPP_BacklogSubsystem +0x30: TArray<BacklogData 0x48>, SpeakerName FText +0, Text FText +0x10)
-// keeps the newest 30 lines; the line in the talk window is its newest. The talk window: the Event layer's talk layout
-// (a CPP_WBP_Talk: WindowManager +0x598) -> m_pWindow (+0x190, a CPP_WBP_TalkWindow) -> m_pTextBlock (+0x558, text FText +0x188) and
-// m_pSpeaker (+0x5a0, a CPP_WBP_TalkSpeaker) -> m_pTexture (+0x348): the speaker's bust, /Game/Chara/Face/<id>_<emotion>_BU.
-constexpr uint64_t kBacklogList = 0x30, kBacklogStride = 0x48, kTalkWm = 0x598, kWmWindow = 0x190, kWinText = 0x558, kWinSpeaker = 0x5a0,
-                   kSpeakerTex = 0x348, kTextBlockText = 0x188;
+// keeps the newest 30 lines; the line in the talk window is its newest. A talk window is up when the Event layer holds a talk layout
+// (a CPP_WBP_Talk: WindowManager +0x598) with its window (+0x190, a CPP_WBP_TalkWindow).
+constexpr uint64_t kBacklogList = 0x30, kBacklogStride = 0x48, kTalkWm = 0x598, kWmWindow = 0x190;
 bool Reader::ReadTalk(const EdenDsmodHostApi* host, TalkState& t) {
     g_.Set(host);
     t = TalkState{};
@@ -689,12 +677,6 @@ bool Reader::ReadTalk(const EdenDsmodHostApi* host, TalkState& t) {
                 const uint64_t win = wm ? g_.Get<uint64_t>(wm + kWmWindow) : 0;
                 if (!win) continue;
                 t.active = true;
-                const uint64_t tb = g_.Get<uint64_t>(win + kWinText);
-                if (tb) t.text = FTextString(tb + kTextBlockText, 1024);
-                const uint64_t sp = g_.Get<uint64_t>(win + kWinSpeaker);
-                const uint64_t tex = sp ? g_.Get<uint64_t>(sp + kSpeakerTex) : 0;
-                const std::string pkg = tex ? ObjectPackage(tex) : "";
-                if (pkg.rfind("/Game/Chara/Face/", 0) == 0) t.portrait = "FFRS/Content" + pkg.substr(5) + ".uasset";
             }
         }
     if (!Alive(backlog_)) {
@@ -1811,8 +1793,8 @@ size_t MergeTalk(TalkLog& log, const std::vector<TalkLine>& backlog) {
         gap = !keep && !log.seen.empty();
     }
     size_t added = backlog.size() - keep;
-    if (gap) log.seen.push_back({"", kTalkGap}), log.portraits.emplace_back(), ++added;
-    for (size_t i = keep; i < backlog.size(); ++i) log.seen.push_back(backlog[i]), log.portraits.emplace_back();
+    if (gap) log.seen.push_back({"", kTalkGap}), ++added;
+    for (size_t i = keep; i < backlog.size(); ++i) log.seen.push_back(backlog[i]);
     return added;
 }
 
@@ -1823,18 +1805,12 @@ bool NewGame(TalkLog& log, bool loaded, float play_time) {
     return other;
 }
 
-void TalkTail(const TalkLog& log, int scroll, const std::map<std::string, std::string>& faces, std::vector<DialogLine>& out) {
+void TalkTail(const TalkLog& log, int scroll, std::vector<DialogLine>& out) {
     out.clear();
     const int n = int(log.seen.size());
     const int last = n - 1 - std::max(0, std::min(scroll, n - 1));
     for (int i = std::max(0, last - int(kTalkTail) + 1); i <= last; ++i) {
-        const TalkLine& l = log.seen[size_t(i)];
-        std::string face = log.portraits[size_t(i)];
-        if (face.empty() && !l.speaker.empty()) {
-            auto f = faces.find(l.speaker);
-            if (f != faces.end()) face = f->second;
-        }
-        out.push_back({l.speaker, l.text, face});
+        out.push_back({log.seen[size_t(i)].speaker, log.seen[size_t(i)].text});
     }
 }
 
