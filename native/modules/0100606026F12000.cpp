@@ -338,6 +338,7 @@ struct Instance {
         uint64_t off_ms = 0;            // when the game's talk window went away (the page stays a moment: windows close between shots)
         int before_tab = ffr::kTabMap, before_member = -1;
     } talk;
+    ffr::BestiaryLog dex;               // the enemies met in this game (cleared with the dialog log when another game is loaded)
     // The game's frame behind the Dialog and Turn Order pages (texture readback): the size that answers, the request in flight,
     // and the last frame made into a backdrop (scaled, blurred and toned)
     struct Backdrop {
@@ -777,6 +778,12 @@ void ItemsView(Instance* in, const EdenDsmodHostApi* host) {
         v.quest_sel = at;
     }
     if (v.quest_sel >= int(quests.size())) v.quest_sel = -1;
+    // Bestiary: the shown enemy is kept by its id; the scroll stays inside the list
+    {
+        const auto& dex = in->dex.entries;
+        if (std::none_of(dex.begin(), dex.end(), [&](const ffr::BestiaryEntry& e) { return e.id == v.dex_sel; })) v.dex_sel = -1;
+        v.dex_scroll = std::max(0, std::min(v.dex_scroll, int(dex.size()) - ffr::kDexRows));
+    }
     v.quest_scroll = std::max(0, std::min(v.quest_scroll, int(quests.size()) - ffr::kQuestRows));
 }
 
@@ -785,7 +792,7 @@ uint64_t ViewKey(const ffr::View& v) {
     auto mix = [&](uint64_t x) { k = (k ^ x) * 1099511628211ull; };
     mix(uint64_t(v.eq_member)), mix(uint64_t(v.eq_slot)), mix(uint64_t(v.eq_scroll)), mix(uint64_t(v.act)), mix(uint64_t(v.quest_act)), mix(uint64_t(v.wearable_known));
     mix(uint64_t(v.busy_unit + 1)), mix(uint64_t(v.busy_slot + 1)), mix(uint64_t(v.quest_cat)), mix(uint64_t(v.quest_scroll)), mix(uint64_t(v.quest_sel + 1));
-    mix(uint64_t(v.battle_view)), mix(uint64_t(v.dialog_scroll));
+    mix(uint64_t(v.battle_view)), mix(uint64_t(v.dialog_scroll)), mix(uint64_t(v.dex_scroll)), mix(uint64_t(v.dex_sel + 1));
     for (int id : v.wearable) mix(uint64_t(id));
     for (auto& f : v.fx) { mix(uint64_t(f.unit)), mix(uint64_t(f.slot + 1)); for (char ch : f.text) mix(uint64_t(uint8_t(ch))); }
     return k;
@@ -809,7 +816,7 @@ void StepTalk(Instance* in, const ffr::TalkState& t, ffr::GameState& s) {
     const uint64_t now = NowMs();
     // another game (loaded from the title, or an earlier save): its own log
     const bool loaded = s.in_game && s.save_ok && !(in->state.in_game && in->state.save_ok);
-    if (s.in_game && s.save_ok && ffr::NewGame(k, loaded, s.play_time)) v.dialog_scroll = 0;
+    if (s.in_game && s.save_ok && ffr::NewGame(k, loaded, s.play_time)) v.dialog_scroll = 0, in->dex = ffr::BestiaryLog{}, v.dex_sel = -1, v.dex_scroll = 0;
     bool ok = t.valid;
     for (auto& l : t.backlog) ok = ok && !l.text.empty();  // (a text not read this time: wait for the next read)
     if (ok) {
@@ -980,6 +987,8 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         if (s.map.map_id != in->state.map.map_id) in->world_view = false, in->card = -1;  // a new place: its own map first
         if (in->wframe.mode != 2 || in->frame.mode == 2) in->world_view = false;
         StepTalk(in, talk, s);
+        ffr::NoteEnemies(in->dex, s.battle, s.in_battle);
+        s.bestiary = in->dex.entries;
         in->state = std::move(s);
         NewPageIfChanged(in);
     } else if (in->ticks % 2 == 1 && in->reader_ok) {  // in a battle, HP, MP and the command cursor in between: ~30 times a second
@@ -1217,6 +1226,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
     host->publish_i64(host->userdata, "ffr.party_detail", tab == ffr::kTabParty && in->view.member >= 0);
     host->publish_i64(host->userdata, "ffr.items", tab == ffr::kTabItems && in->state.save_ok);
     host->publish_i64(host->userdata, "ffr.quests", tab == ffr::kTabQuests && in->state.save_ok);
+    host->publish_i64(host->userdata, "ffr.bestiary", tab == ffr::kTabBestiary && in->state.save_ok);
     host->publish_i64(host->userdata, "ffr.tabs", in->state.in_game && !in->state.in_battle && tab != ffr::kTabDialog);  // a battle or a conversation takes the whole screen
     host->publish_i64(host->userdata, "ffr.dialog", tab == ffr::kTabDialog);
     host->publish_i64(host->userdata, "ffr.dialog_back", tab == ffr::kTabDialog && in->view.dialog_scroll > 0);
@@ -1414,9 +1424,16 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         v.dialog_scroll = 0;
         FillDialog(in, in->state);
         Play(in, kSndCursor);
+    } else if (a == "dtap") {  // the Bestiary tab: the tap point packed as x << 32 | y, relative to the area (from the list's top)
+        const int x = int(int32_t(uint64_t(arg) >> 32)), y = int(int32_t(uint64_t(arg) & 0xffffffffu)) + ffr::kDexY;
+        const int i = ffr::BestiaryHit(in->state, v, x, y);
+        if (v.tab != ffr::kTabBestiary || i < 0) return EDEN_DSMOD_FALSE;
+        const int id = in->state.bestiary[size_t(i)].id;
+        v.dex_sel = v.dex_sel == id ? -1 : id;
+        Play(in, v.dex_sel < 0 ? kSndCancel : kSndCursor);
     } else if (a == "scroll") {
         const int n = ffr::ListCount(in->state, v), rows = ffr::ListRows(v);
-        int& first = v.tab == ffr::kTabQuests ? v.quest_scroll : v.item_cat == 1 ? v.eq_scroll : v.item_scroll;
+        int& first = v.tab == ffr::kTabBestiary ? v.dex_scroll : v.tab == ffr::kTabQuests ? v.quest_scroll : v.item_cat == 1 ? v.eq_scroll : v.item_scroll;
         const int s = std::max(0, std::min(first + int(arg) * (rows - 1), n - rows));
         if (s == first) return EDEN_DSMOD_FALSE;
         first = s;

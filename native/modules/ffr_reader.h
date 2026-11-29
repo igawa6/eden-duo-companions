@@ -175,7 +175,25 @@ struct BattleUnit {
                          // real id), -1 unknown
     int face = 0;        // UNIT_PARAMETER.FaceIconId: its timeline face (Icon/Unit_Face_Timeline), 0 none
     bool boss = false;   // UNIT_PARAMETER.IsBoss
+    int level = -1;      // the unit's level (CPP_UnitParameter, with the id), -1 not read
 };
+
+// The enemies the party has met in this game (this launch): what the battle shows of each, from the unit's own parameters. The page
+// names an enemy from its id (ST_UnitName). Not readable on this version yet: weaknesses, resistances, Libra (see tools/ffr/NOTES.md).
+struct BestiaryEntry {
+    int id = 0;       // the unit id: the entry's key
+    int seen = 0;     // battles it was in
+    int level = -1, max_hp = -1, max_mp = -1, max_bp = -1;  // the last values read (-1 none)
+    int face = 0;     // FaceIconId (the timeline face), 0 none
+    bool boss = false;
+};
+struct BestiaryLog {
+    std::vector<BestiaryEntry> entries;  // in the order they were met
+    std::vector<int> counted;            // the ids already counted in the battle running now
+};
+// One read of the battle: every enemy in it (not an ally, a guest, or a vision) is entered, once per battle in its count, also when it
+// joins the fight later (a summon, a new phase). Out of a battle it only readies the next count.
+void NoteEnemies(BestiaryLog& b, const std::vector<BattleUnit>& battle, bool in_battle);
 
 // The battle's results while the game shows them (CPP_VM_BattleResult.BtlResultData, BTL_RESULT_DATA)
 struct BattleResult {
@@ -260,6 +278,7 @@ struct GameState {
     int acting_phase = 0;          // its entry's phase (1 an extra action); 2 with acting -1: the resonance finish (the visions)
     // A conversation (filled by the module from TalkState: its own log of this conversation, oldest first)
     bool in_dialog = false;
+    std::vector<BestiaryEntry> bestiary;  // the enemies met (the module's Bestiary, copied here for the page)
     std::vector<DialogLine> dialog;  // the page's lines (TalkTail), the one shown last
     int dialog_total = 0;            // every line the log holds (the page's scroll runs over them)
     std::string status;  // diagnostic

@@ -32,10 +32,11 @@ def tap(rect, action, need=None, **extra):
 def main():
     resets = []  # the map views' home resets, run by the module (enforce)
     actions, widgets = {}, [{"type": "image", "rect": [0, 0, W, H], "src_bind": "ffr.page", "src_hold": True}]
-    for i in range(4):
+    TABS = 5  # kTabCount
+    for i in range(TABS):
         actions[f"tab{i}"] = {"kind": "module", "action": "tab", "argument": i}
-        # Map, Party, Items, Quests; none in a battle (it takes the whole screen). Map: only with a map picture
-        widgets.append(tap([i * W // 4, TAB_Y, W // 4, H - TAB_Y], f"tab{i}", "ffr.map_tab" if i == 0 else "ffr.tabs"))
+        # Map, Party, Items, Quests, Bestiary; none in a battle (it takes the whole screen). Map: only with a map picture
+        widgets.append(tap([i * W // TABS, TAB_Y, W // TABS, H - TAB_Y], f"tab{i}", "ffr.map_tab" if i == 0 else "ffr.tabs"))
     for i in range(4):
         actions[f"member{i}"] = {"kind": "module", "action": "member", "argument": i}
         widgets.append(tap([30, CARD_Y + i * (CARD_H + CARD_GAP), W - 60, CARD_H], f"member{i}", "ffr.party_list"))
@@ -131,6 +132,11 @@ def main():
     # the equipment's members, slots and choices); a swipe scrolls the list
     actions["itap"] = {"kind": "module", "action": "itap", "argument": "$payload"}
     widgets.append(tap([0, ROW_Y, W, TAB_Y - ROW_Y], "itap", "ffr.items", payload="$tap",
+                       on_swipe_up="scroll_down", on_swipe_down="scroll_up"))
+    # The bestiary: the enemy list on the left (ffr_pages.h kDexX, kDexY, kDexW), hit-tested by the module; a swipe on it scrolls
+    DEX_Y = 132
+    actions["dtap"] = {"kind": "module", "action": "dtap", "argument": "$payload"}
+    widgets.append(tap([0, DEX_Y, 30 + 500 + 10, TAB_Y - DEX_Y], "dtap", "ffr.bestiary", payload="$tap",
                        on_swipe_up="scroll_down", on_swipe_down="scroll_up"))
     # The quests: the journal's tabs, its list and the chosen quest's Track, hit-tested by the module
     actions["qtap"] = {"kind": "module", "action": "qtap", "argument": "$payload"}

@@ -14,7 +14,8 @@ namespace ffr {
 
 // The tab bar's tabs, and the battle page: it takes the whole screen while a battle runs (no tab bar)
 // The Dialog page is the same for a conversation or a story scene: it takes the screen while one runs (no tab bar)
-enum Tab { kTabMap = 0, kTabParty = 1, kTabItems = 2, kTabQuests = 3, kTabCount = 4, kTabBattle = 4, kTabDialog = 5 };
+// (the first kTabCount are the tab bar's, in its order)
+enum Tab { kTabMap = 0, kTabParty = 1, kTabItems = 2, kTabQuests = 3, kTabBestiary = 4, kTabCount = 5, kTabBattle = 5, kTabDialog = 6 };
 
 struct View {
     int tab = kTabMap;
@@ -27,6 +28,8 @@ struct View {
     int eq_member = 0, eq_slot = 0, eq_scroll = 0;
     // Quests: 0 main story, 1 side quests; the list's scroll and the quest shown (index in the list, -1 none)
     int quest_cat = 0, quest_scroll = 0, quest_sel = -1;
+    // Bestiary: the list's scroll and the enemy shown (its unit id, -1 none: the choice stays with the enemy as the list grows)
+    int dex_scroll = 0, dex_sel = -1;
     int battle_view = 0;             // the battle page: 0 the commands, 1 the turn order
     int dialog_scroll = 0;           // the Dialog page: lines hidden below the view (0 follows the newest)
     // Set by the module from the game, not chosen by the player:
@@ -64,6 +67,11 @@ constexpr int kBattleY = kHeaderH, kBattleH = kH - kHeaderH;
 constexpr int kViewSwitchX = 640, kViewSwitchY = 20, kViewSwitchW = 286, kViewSwitchH = 72;
 // The Dialog page's log, the whole width (a swipe scrolls it; Latest jumps back to the newest line)
 constexpr int kDialogLogX = 0, kDialogLatestY = 980, kDialogLatestH = 76;
+
+// The Bestiary tab: the enemy list on the left (one tap area from the top of the list, the module hit-tests it), the card on the right
+constexpr int kDexX = 30, kDexY = 132, kDexW = 500, kDexRowH = 84, kDexRows = 9;
+// The list's entry (index in GameState::bestiary) at the point, -1 none
+int BestiaryHit(const GameState& s, const View& v, int x, int y);
 
 // What a tap on the battle page landed on, from the same layout the page draws
 struct BattleTap {

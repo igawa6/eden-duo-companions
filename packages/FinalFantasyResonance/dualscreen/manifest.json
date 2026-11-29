@@ -34,6 +34,11 @@
    "action": "tab",
    "argument": 3
   },
+  "tab4": {
+   "kind": "module",
+   "action": "tab",
+   "argument": 4
+  },
   "member0": {
    "kind": "module",
    "action": "member",
@@ -212,6 +217,11 @@
   "itap": {
    "kind": "module",
    "action": "itap",
+   "argument": "$payload"
+  },
+  "dtap": {
+   "kind": "module",
+   "action": "dtap",
    "argument": "$payload"
   },
   "qtap": {
@@ -492,7 +502,7 @@
      "rect": [
       0,
       968,
-      310,
+      248,
       112
      ],
      "color": "#00000000",
@@ -502,9 +512,9 @@
     {
      "type": "rect",
      "rect": [
-      310,
+      248,
       968,
-      310,
+      248,
       112
      ],
      "color": "#00000000",
@@ -514,9 +524,9 @@
     {
      "type": "rect",
      "rect": [
-      620,
+      496,
       968,
-      310,
+      248,
       112
      ],
      "color": "#00000000",
@@ -526,13 +536,25 @@
     {
      "type": "rect",
      "rect": [
-      930,
+      744,
       968,
-      310,
+      248,
       112
      ],
      "color": "#00000000",
      "on_tap": "tab3",
+     "need_bind": "ffr.tabs"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      992,
+      968,
+      248,
+      112
+     ],
+     "color": "#00000000",
+     "on_tap": "tab4",
      "need_bind": "ffr.tabs"
     },
     {
@@ -1101,6 +1123,21 @@
      "color": "#00000000",
      "on_tap": "itap",
      "need_bind": "ffr.items",
+     "payload": "$tap",
+     "on_swipe_up": "scroll_down",
+     "on_swipe_down": "scroll_up"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      132,
+      540,
+      836
+     ],
+     "color": "#00000000",
+     "on_tap": "dtap",
+     "need_bind": "ffr.bestiary",
      "payload": "$tap",
      "on_swipe_up": "scroll_down",
      "on_swipe_down": "scroll_up"

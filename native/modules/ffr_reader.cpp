@@ -95,6 +95,7 @@ uint64_t GameState::Hash() const {
     for (auto& u : result.units) mix(&u.id, sizeof(int) * 6), mix(&u.dead, 1);  // (field by field: the struct has padding)
     for (auto& w : result.visions) mix(&w, sizeof w);
     for (auto& i : result.items) mix(&i, sizeof i);
+    for (auto& e : bestiary) mix(&e.id, 4), mix(&e.seen, 4), mix(&e.level, 4), mix(&e.max_hp, 4);
     mix(&in_dialog, 1), mix(&dialog_total, 4);
     for (auto& d : dialog) mix(d.speaker.data(), d.speaker.size()), mix(d.text.data(), d.text.size());
     return h;
@@ -955,6 +956,7 @@ void Reader::ReadBattle(GameState& s) {
         b.face = g_.Get<int32_t>(param + kUpFaceIcon);
         if (b.face < 0 || b.face > 99999) b.face = 0;
         b.boss = g_.Get<uint8_t>(param + kUpIsBoss) & 1;
+        b.level = hd.level > 0 && hd.level < 1000 ? hd.level : -1;
         b.enemy = !(s.guest && b.id == s.guest);  // a guest (a temporary ally) is not in the save's unit list
         for (auto& x : s.units)
             if (x.id == b.id) {
@@ -1811,6 +1813,32 @@ void TalkTail(const TalkLog& log, int scroll, std::vector<DialogLine>& out) {
     const int last = n - 1 - std::max(0, std::min(scroll, n - 1));
     for (int i = std::max(0, last - int(kTalkTail) + 1); i <= last; ++i) {
         out.push_back({log.seen[size_t(i)].speaker, log.seen[size_t(i)].text});
+    }
+}
+
+void NoteEnemies(BestiaryLog& b, const std::vector<BattleUnit>& battle, bool in_battle) {
+    if (!in_battle) {
+        b.counted.clear();
+        return;
+    }
+    for (const BattleUnit& u : battle) {
+        const bool vision = u.id >= 10000 && u.id < 14000;  // (the summons' ids: an enemy's own vision is not a monster)
+        if (!u.enemy || vision || u.id <= 0) continue;
+
+        // the entry for this id
+        auto it = std::find_if(b.entries.begin(), b.entries.end(), [&](const BestiaryEntry& e) { return e.id == u.id; });
+        if (it == b.entries.end()) it = b.entries.insert(b.entries.end(), BestiaryEntry{u.id});
+
+        // what the battle shows of it now
+        if (u.level > 0) it->level = u.level;
+        if (u.max_hp > 0) it->max_hp = u.max_hp;
+        if (u.max_mp > 0) it->max_mp = u.max_mp;
+        if (u.max_bp > 0) it->max_bp = u.max_bp;
+        if (u.face > 0) it->face = u.face;
+        it->boss = it->boss || u.boss;
+
+        // once per battle
+        if (std::find(b.counted.begin(), b.counted.end(), u.id) == b.counted.end()) b.counted.push_back(u.id), ++it->seen;
     }
 }
 

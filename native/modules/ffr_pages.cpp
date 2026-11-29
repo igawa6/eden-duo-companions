@@ -162,9 +162,9 @@ void Header(Canvas& c, const GameState& s, const Art& a, const std::string& titl
 void TabBar(Canvas& c, const Art& a, int tab, bool map_ok) {
     c.GradientV(0, kTabBarY, kW, kH - kTabBarY, C(0xC0101E28), C(0xF8081118));
     GlowLine(c, 0, kTabBarY, kW, kLineDim);
-    const char* names[kTabCount] = {"Map", "Party", "Items", "Quests"};
+    const char* names[kTabCount] = {"Map", "Party", "Items", "Quests", "Bestiary"};
     const std::string icons[kTabCount] = {Ui("Icon/MAP/ICON_MAP_L_Town"), Ui("Icon/Menu/ICON_Battle_Fight"), Ui("Icon/Menu/ICON_Battle_Item"),
-                                         Ui("Icon/MAP/ICON_MAP_L_Check")};
+                                         Ui("Icon/MAP/ICON_MAP_L_Check"), Ui("Icon/Menu/ICON_Battle_Libra")};  // (an icon the game lacks is just not drawn)
     const int tw = kW / kTabCount;
     for (int i = 0; i < kTabCount; ++i) {
         const int x = i * tw;
@@ -174,8 +174,8 @@ void TabBar(Canvas& c, const Art& a, int tab, bool map_ok) {
             GlowLine(c, x + 20, kH - 14, tw - 40, kLine);
         }
         const bool off = i == kTabMap && !map_ok;  // no map picture for this area: shown dimmed, its tap is off (the manifest's ffr.map_tab)
-        if (const Image* ic = a.image(icons[i])) c.Blit(*ic, x + 34, kTabBarY + 26, 60, 60, i == tab ? 1.f : off ? 0.22f : 0.6f);
-        c.Text(*a.bold, names[i], x + 108, kTabBarY + 70, 34, i == tab ? kInk : off ? kInkFaint : kInkDim, Align::Left, tw - 116, kShadow);
+        if (const Image* ic = a.image(icons[i])) c.Blit(*ic, x + 16, kTabBarY + 26, 52, 52, i == tab ? 1.f : off ? 0.22f : 0.6f);
+        c.Text(*a.bold, names[i], x + 76, kTabBarY + 70, 32, i == tab ? kInk : off ? kInkFaint : kInkDim, Align::Left, tw - 84, kShadow);
     }
 }
 
@@ -1583,9 +1583,10 @@ bool UseTargetOk(const UnitState& u, const ConsumableInfo& c, const char** why) 
     return true;
 }
 
-int ListRows(const View& v) { return v.tab == kTabQuests ? kQuestRows : v.item_cat == 0 ? kUseRows : v.item_cat == 1 ? kEqRows : kItemRows; }
+int ListRows(const View& v) { return v.tab == kTabBestiary ? kDexRows : v.tab == kTabQuests ? kQuestRows : v.item_cat == 0 ? kUseRows : v.item_cat == 1 ? kEqRows : kItemRows; }
 
 int ListCount(const GameState& s, const View& v) {
+    if (v.tab == kTabBestiary) return int(s.bestiary.size());
     if (v.tab == kTabQuests) return int(QuestsOf(s, v.quest_cat).size());
     if (v.item_cat != 1) return int(ItemsOf(s, v.item_cat).size());
     const auto roster = Roster(s);
@@ -1688,10 +1689,84 @@ Canvas QuestDoc(const Quest& q, const Art& a, int* text_h) {
     return c;
 }
 
+// ---- The Bestiary ----
+// The enemies met, in the order they were met: a list on the left, the chosen enemy's card on the right. The card shows what a battle
+// reads of an enemy; weaknesses, resistances and Libra are not readable on this version yet, and say so.
+namespace {
+void BestiaryTab(Canvas& c, const GameState& s, const View& v, const Art& a) {
+    const auto& dex = s.bestiary;
+    const int n = int(dex.size()), listh = kDexRows * kDexRowH + 16;
+    Panel(c, a, kDexX, kDexY, kDexW, listh);
+    if (!n) {
+        c.Text(*a.bold, "No enemy met yet", kW / 2, 430, 40, kInkDim, Align::Center, kW - 120, kShadow);
+        c.Text(*a.regular, "Enemies you fight are listed here.", kW / 2, 490, 28, kInkFaint, Align::Center, kW - 120, kShadow);
+        return;
+    }
+    // the list
+    for (int r = 0; r < kDexRows; ++r) {
+        const int i = v.dex_scroll + r;
+        if (i >= n) break;
+        const BestiaryEntry& e = dex[size_t(i)];
+        const int y = kDexY + 8 + r * kDexRowH, x = kDexX + 8, w = kDexW - 16;
+        const bool sel = e.id == v.dex_sel;
+        if (sel) {
+            c.Fill(x, y, w, kDexRowH - 6, C(0xE02A5568));
+            c.Frame(x, y, w, kDexRowH - 6, 2, kLine);
+        }
+        BattleUnit face;
+        face.enemy = true, face.id = e.id, face.face = e.face;
+        if (const Image* f = TimelineFace(a, face)) c.BlitFit(*f, x + 8, y + 6, 60, 60, 1.f);
+        c.Text(*a.bold, UnitName(a, e.id), x + 80, y + 38, 30, sel ? kInk : kInkDim, Align::Left, float(w - 200), kShadow);
+        const std::string lv = e.level > 0 ? "Lv " + std::to_string(e.level) : std::string();
+        if (!lv.empty()) c.Text(*a.regular, lv, x + w - 14, y + 38, 26, kInkFaint, Align::Right, 0, kShadow);
+        if (e.boss) c.Text(*a.bold, "Boss", x + 80, y + 66, 20, kGold);
+    }
+    c.Text(*a.regular, std::to_string(n) + (n == 1 ? " enemy" : " enemies"), kDexX + kDexW / 2, kDexY + listh + 26, 22, kInkFaint, Align::Center);
+
+    // the card
+    const int cx = kDexX + kDexW + 20, cw = kW - 30 - cx;
+    Panel(c, a, cx, kDexY, cw, listh);
+    const BestiaryEntry* sel = nullptr;
+    for (auto& e : dex) if (e.id == v.dex_sel) sel = &e;
+    if (!sel) {
+        c.Text(*a.regular, "Tap an enemy for its card", cx + cw / 2, kDexY + listh / 2, 28, kInkFaint, Align::Center, float(cw - 40), kShadow);
+        return;
+    }
+    BattleUnit face;
+    face.enemy = true, face.id = sel->id, face.face = sel->face;
+    if (const Image* f = TimelineFace(a, face)) c.BlitFit(*f, cx + 24, kDexY + 24, 120, 120, 1.f);
+    c.Text(*a.title, UnitName(a, sel->id), cx + 164, kDexY + 84, 44, kInk, Align::Left, float(cw - 190), kShadow);
+    if (sel->boss) c.Text(*a.bold, "Boss", cx + 164, kDexY + 124, 26, kGold);
+    int y = kDexY + 190;
+    auto row = [&](const char* label, const std::string& value, bool known) {
+        c.Text(*a.bold, label, cx + 28, y, 28, kInkDim, Align::Left, 240, kShadow);
+        c.Text(*a.regular, value, cx + 270, y, 28, known ? kInk : kInkFaint, Align::Left, float(cw - 290), kShadow);
+        GlowLine(c, cx + 24, y + 18, cw - 48, kLineDim);
+        y += 62;
+    };
+    auto num = [](int x) { return x > 0 ? std::to_string(x) : std::string("-"); };
+    row("Level", num(sel->level), sel->level > 0);
+    row("HP", num(sel->max_hp), sel->max_hp > 0);
+    row("MP", num(sel->max_mp), sel->max_mp > 0);
+    row("Break gauge", num(sel->max_bp), sel->max_bp > 0);
+    row("Battles", std::to_string(sel->seen), true);
+    const char* kNo = "Not readable yet";
+    row("Weaknesses", kNo, false);
+    row("Resistances", kNo, false);
+    row("Libra", kNo, false);
+}
+} // namespace
+
+int BestiaryHit(const GameState& s, const View& v, int x, int y) {
+    if (x < kDexX || x >= kDexX + kDexW || y < kDexY + 8) return -1;
+    const int i = v.dex_scroll + (y - kDexY - 8) / kDexRowH;
+    return i >= 0 && i < int(s.bestiary.size()) && i < v.dex_scroll + kDexRows ? i : -1;
+}
+
 void ComposePage(Canvas& c, const GameState& s, const View& v, const Art& a) {
     g_icon_state = &s;
     Background(c, a);
-    static const char* kTitles[kTabCount + 1] = {"Map", "Party", "Items", "Quests", "Battle"};
+    static const char* kTitles[kTabCount + 1] = {"Map", "Party", "Items", "Quests", "Bestiary", "Battle"};
     if (!s.in_game || !s.save_ok) {  // title screen, boot or loading: the game's logo until a game is loaded
         c.GradientV(0, 0, kW, kH, C(0x600A131B), C(0xB00A131B));
         const Image* emblem = a.image(Ui("Title/T_TitleLogoImageRGB"));
@@ -1731,6 +1806,7 @@ void ComposePage(Canvas& c, const GameState& s, const View& v, const Art& a) {
     }
     case kTabItems: Items(c, s, v, a); break;
     case kTabQuests: Quests(c, s, v, a); break;
+    case kTabBestiary: BestiaryTab(c, s, v, a); break;
     default: Battle(c, s, a); return;  // a battle has the whole screen
     }
     TabBar(c, a, v.tab, v.map_ok);

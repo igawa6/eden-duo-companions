@@ -365,6 +365,71 @@ void Scrolls() {
     CHECK(busts == 0);
 }
 
+// The Bestiary: the enemies met, counted once per battle; allies, a guest and the party's visions are not enemies
+ffr::BattleUnit Foe(int id, int level = 10, bool boss = false) {
+    ffr::BattleUnit b;
+    b.id = id, b.enemy = true, b.level = level, b.max_hp = 100 * id, b.max_mp = 5, b.max_bp = 30, b.face = id, b.boss = boss;
+    return b;
+}
+
+void Bestiary() {
+    ffr::BestiaryLog log;
+    ffr::BattleUnit ally;
+    ally.id = 1, ally.enemy = false, ally.level = 50;
+    ffr::BattleUnit guest = ally;  // a guest fights beside the party: not an enemy for the reader
+    guest.id = 1016;
+    ffr::BattleUnit vision = Foe(10003);  // a vision's id range: not a monster
+    // the first battle: two of the same kind count once, the party is left out
+    ffr::NoteEnemies(log, {Foe(5), Foe(5), Foe(7, 20, true), ally, guest, vision}, true);
+    CHECK(log.entries.size() == 2 && log.entries[0].id == 5 && log.entries[0].seen == 1 && log.entries[1].id == 7);
+    CHECK(log.entries[1].boss && log.entries[1].level == 20 && log.entries[0].max_hp == 500 && log.entries[0].face == 5);
+    // read again in the same battle, with a third enemy joining it later (a summon, a new phase)
+    ffr::NoteEnemies(log, {Foe(5), Foe(7, 20, true), Foe(9)}, true);
+    CHECK(log.entries.size() == 3 && log.entries[0].seen == 1 && log.entries[2].id == 9 && log.entries[2].seen == 1);
+    // the battle ends, another begins: each enemy in it is one more battle
+    ffr::NoteEnemies(log, {}, false);
+    ffr::NoteEnemies(log, {Foe(5, 12)}, true);
+    CHECK(log.entries.size() == 3 && log.entries[0].seen == 2 && log.entries[0].level == 12 && log.entries[1].seen == 1);
+    // a read with no values (-1) keeps what was known
+    ffr::BattleUnit blank = Foe(5);
+    blank.level = blank.max_hp = -1;
+    ffr::NoteEnemies(log, {blank}, true);
+    CHECK(log.entries[0].level == 12 && log.entries[0].max_hp == 500 && log.entries[0].seen == 2);
+
+    // the page: empty state, a list longer than its rows, the card of the chosen one, the tap and the scroll
+    ffr::Font none_font;
+    ffr::Art art;
+    art.image = [](const std::string&) -> const ffr::Image* { return nullptr; };
+    art.text = [](const std::string&, const std::string&) { return std::string(); };
+    art.regular = art.bold = art.title = &none_font;
+    ffr::GameState s = Usable();
+    ffr::Canvas c(ffr::kW, ffr::kH);
+    ffr::View v;
+    v.tab = ffr::kTabBestiary;
+    ffr::ComposePage(c, s, v, art);  // empty
+    CHECK(ffr::BestiaryHit(s, v, 100, 200) == -1 && ffr::ListCount(s, v) == 0);
+    for (int id = 1; id <= 15; ++id) s.bestiary.push_back({id, 1, 10, 100, 5, 30, id, false});
+    CHECK(ffr::ListCount(s, v) == 15 && ffr::ListRows(v) == ffr::kDexRows);
+    CHECK(ffr::BestiaryHit(s, v, 100, ffr::kDexY + 8 + 5) == 0 && ffr::BestiaryHit(s, v, 100, ffr::kDexY + 8 + ffr::kDexRowH + 5) == 1);
+    CHECK(ffr::BestiaryHit(s, v, 100, ffr::kDexY + 4) == -1 && ffr::BestiaryHit(s, v, ffr::kDexX + ffr::kDexW + 5, 200) == -1);
+    v.dex_scroll = 6;  // the list scrolled: the tap lands on the entry shown there; the last rows are past the 15 entries
+    CHECK(ffr::BestiaryHit(s, v, 100, ffr::kDexY + 8 + 5) == 6 && ffr::BestiaryHit(s, v, 100, ffr::kDexY + 8 + 8 * ffr::kDexRowH + 5) == 14);
+    v.dex_scroll = 10;
+    CHECK(ffr::BestiaryHit(s, v, 100, ffr::kDexY + 8 + 5 * ffr::kDexRowH + 5) == -1);
+    v.dex_sel = 12;  // the card follows the id, not the row
+    ffr::ComposePage(c, s, v, art);
+    s.bestiary.insert(s.bestiary.begin(), {99, 1, 1, 1, 1, 1, 0, false});  // the list grew above it: still the same enemy
+    ffr::ComposePage(c, s, v, art);
+    CHECK(s.bestiary[size_t(ffr::BestiaryHit(s, v, 100, ffr::kDexY + 8 + 5))].id != 99 || v.dex_scroll == 10);
+    // five tabs: the bar's tabs are 0..kTabCount-1 and the battle and the conversation are apart from them
+    CHECK(ffr::kTabCount == 5 && ffr::kTabBestiary == ffr::kTabCount - 1 && ffr::kTabBattle == ffr::kTabCount && ffr::kTabDialog > ffr::kTabBattle);
+    for (int tab = 0; tab < ffr::kTabCount; ++tab) {
+        ffr::View tv;
+        tv.tab = tab;
+        ffr::ComposePage(c, s, tv, art);
+    }
+}
+
 // A quest's journal: every entry is the story so far, so the page shows each part once
 void Story() {
     const std::string a = "In the Kingdom of Grandshelt.", b = a + "\n\nRain receives orders.", d = b + "\n\nThey set out.";
@@ -463,6 +528,7 @@ int main() {
     ItemsAndQuests();
     TalkLogMerge();
     Scrolls();
+    Bestiary();
     Story();
     Pages();
     std::printf("ffr: %d checks passed\n", g_checks);
