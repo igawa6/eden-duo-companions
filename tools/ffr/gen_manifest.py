@@ -151,6 +151,9 @@ def main():
     actions["qtapd"] = {"kind": "module", "action": "qtapd", "argument": "$payload"}
     widgets.append(tap([0, 128, QX, TAB_Y - 128], "qtap", "ffr.quests", payload="$tap",
                        on_swipe_up="scroll_down", on_swipe_down="scroll_up"))
+    # the right part of the journal's tabs (Side, from x 590): its own area, as the detail region below takes the rest of that side
+    actions["qtapc"] = {"kind": "module", "action": "qtapc", "argument": "$payload"}
+    widgets.append(tap([QX, 128, W - QX, 76], "qtapc", "ffr.quests", payload="$tap"))
     # Track, under the quest's detail (ffr_pages.h kQuestTrackY, kQuestTrackH)
     widgets.append(tap([QX, 866, W - QX, 76], "qtapd", "ffr.quests", payload="$tap"))
     # The quest's detail (its name, place and story): one picture in 128 px strips that the host scrolls itself, under the finger,
@@ -198,6 +201,10 @@ def main():
                     "align": "center", "text_scale": 3, "color": "#FFC4B795", "need_bind": "!module_ready"})
     widgets.append({"type": "label", "rect": [120, 640, 1000, 120], "bind_text": "module_error_message", "text_scale": 3,
                     "color": "#FFC4B795", "wrap_width": 1000, "max_lines": 3, "need_bind": "module_error"})
+    # every place the Quests tab hit-tests (ffr_pages.cpp QuestsHit) has a tap area: both journal tabs, the list, Track
+    quest_areas = [w["rect"] for w in widgets if w.get("on_tap", "").startswith("qtap")]
+    for px, py in [(325, 166), (915, 166), (100, 300), (W - 100, 900)]:
+        assert any(x <= px < x + w and y <= py < y + h for x, y, w, h in quest_areas), f"no Quests tap area at {px},{py}"
     manifest = {
         "format": 1,
         "title_id": "0100606026F12000",

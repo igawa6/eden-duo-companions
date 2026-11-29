@@ -246,6 +246,11 @@
    "action": "qtapd",
    "argument": "$payload"
   },
+  "qtapc": {
+   "kind": "module",
+   "action": "qtapc",
+   "argument": "$payload"
+  },
   "ffr.press.a": {
    "kind": "button",
    "button": "A",
@@ -1201,6 +1206,19 @@
      "payload": "$tap",
      "on_swipe_up": "scroll_down",
      "on_swipe_down": "scroll_up"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      590,
+      128,
+      650,
+      76
+     ],
+     "color": "#00000000",
+     "on_tap": "qtapc",
+     "need_bind": "ffr.quests",
+     "payload": "$tap"
     },
     {
      "type": "rect",
