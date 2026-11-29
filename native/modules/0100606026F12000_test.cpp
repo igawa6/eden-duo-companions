@@ -2019,6 +2019,32 @@ void Experience() {
 void SessionChecks();
 #endif
 
+// The map's objectives: the tracked quest's marker is kept when there are more than the map can draw, and one spot is one marker
+void Goals() {
+    using G = ffr::MapState::Goal;
+    std::vector<G> g;
+    for (int i = 0; i < 20; ++i) ffr::AddGoal(g, 1000.0 * i, 0, 2, false);  // twenty side quests' places
+    ffr::AddGoal(g, 0, 5000, 1, false);                                    // the story's
+    ffr::AddGoal(g, 0, 9000, 2, true);                                     // the tracked side quest's, read last
+    CHECK(g.size() == 22);
+    ffr::RankGoals(g, 16);
+    CHECK(g.size() == 16);
+    int tracked = 0, main = 0;
+    for (auto& x : g) tracked += x.tracked && x.side && x.y == 9000, main += x.main;
+    CHECK(tracked == 1 && main == 1);
+    CHECK(g.front().main);  // the story's first (drawn over the others)
+    // a place the story and the tracked side quest share: one marker, both colours
+    std::vector<G> h;
+    ffr::AddGoal(h, 100, 100, 1, false);
+    ffr::AddGoal(h, 120, 90, 2, true);
+    CHECK(h.size() == 1 && h[0].main && h[0].side && h[0].tracked);
+    // the world view from a town: a town's kept entry and its table row, a few hundred units apart, are one place
+    std::vector<G> w;
+    ffr::AddGoal(w, 15000, -12775, 2, true, 600);
+    ffr::AddGoal(w, 15300, -12500, 2, false, 600);
+    CHECK(w.size() == 1 && w[0].tracked);
+}
+
 int main() {
 #ifdef FFR_INTEGRATION_TESTS
     SessionChecks();
@@ -2035,6 +2061,7 @@ int main() {
     Bestiary();
     BattleLocations();
     QuestNpcHeads();
+    Goals();
     Story();
     Pages();
     Descriptions();

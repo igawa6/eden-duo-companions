@@ -101,6 +101,14 @@ bool WorldInto(MapFrame& f, const std::vector<ffr::Island>& isl) {
     return true;
 }
 
+void GoalsInto(MapFrame& f, const std::vector<ffr::MapState::Goal>& goals) {  // the objectives, gold over blue
+    for (auto& g : goals) {
+        const double x = f.X(g.x), y = f.Y(g.y);
+        if (x < 0 || y < 0 || x > f.n || y > f.n || int(f.goal.size()) >= kMaxGoals) continue;
+        f.goal.push_back({x, y, std::string(kKeys) + (g.main && g.side ? "goal:both" : g.main ? "goal" : "goal:side"), g.side ? 1 : 0, g.main});
+    }
+}
+
 void MarksInto(MapFrame& f, const ffr::MapState& m) {  // the world map's places
     for (auto& l : m.landmarks) {
         const double x = f.X(l.x), y = f.Y(l.y);
@@ -126,11 +134,7 @@ MapFrame Frame(const ffr::MapState& m) {
     } else {
         return f;
     }
-    for (auto& g : m.goals) {  // the objectives in this map
-        const double x = f.X(g.x), y = f.Y(g.y);
-        if (x < 0 || y < 0 || x > f.n || y > f.n || int(f.goal.size()) >= kMaxGoals) continue;
-        f.goal.push_back({x, y, std::string(kKeys) + (g.main && g.side ? "goal:both" : g.main ? "goal" : "goal:side"), g.side ? 1 : 0, g.main});
-    }
+    GoalsInto(f, m.goals);  // the objectives in this map
     for (auto& ic : m.icons) {  // (the reader leaves the world map's empty)
         const double x = f.X(ic.x), y = f.Y(ic.y);
         if (x < 0 || y < 0 || x > f.n || y > f.n || int(f.icons.size()) >= kMaxIcons) continue;
@@ -150,6 +154,7 @@ MapFrame WorldFrame(const ffr::MapState& m) {
     MapFrame f;
     if (!m.valid || !WorldInto(f, m.world_islands)) return MapFrame{};
     MarksInto(f, m);
+    GoalsInto(f, m.world_goals);  // the quests' places out in the world, the tracked one's among them
     return f;
 }
 
@@ -1077,12 +1082,11 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
                 host->publish_text(host->userdata, keys[i][2].c_str(), v[i].src.c_str());
             }
         };
-        if (!show_world) {  // (a town's own icons and objectives are in its coordinates)
-            pins(f.icons, in->icon_keys, "icon", kMaxIcons);
-            std::vector<MapFrame::Pin> goals(f.goal.rbegin(), f.goal.rend());  // the gold ones (first) drawn last
-            pins(goals, in->goal_keys, "goal", kMaxGoals);
-            pins(arrows, in->arrow_keys, "arrow", kMaxGoals);
-        }
+        if (!show_world) pins(f.icons, in->icon_keys, "icon", kMaxIcons);  // (a town's own icons are in its coordinates)
+        // the objectives: the town's own, or, in the world view from it, the world's (each frame holds its own)
+        std::vector<MapFrame::Pin> goals(f.goal.rbegin(), f.goal.rend());  // the gold ones (first) drawn last
+        pins(goals, in->goal_keys, "goal", kMaxGoals);
+        pins(arrows, in->arrow_keys, "arrow", kMaxGoals);
         if (f.mode == 2) {  // the places: where the player is (gold), where they can travel (bright), the others (dim)
             std::vector<MapFrame::Pin> marks = f.marks;
             for (size_t i = 0; i < marks.size(); ++i) {

@@ -297,9 +297,16 @@ struct MapState {
     struct Goal {
         double x = 0, y = 0;
         bool main = true, side = false;
+        bool tracked = false;  // the quest the player tracks (PreferredQuestId) leads here
     };
     std::vector<Goal> goals;
+    std::vector<Goal> world_goals;  // the world map's objectives (land coordinates), read in any map (the world view from a town)
 };
+
+// An objective into the list (kind bits: 1 main, 2 side), merged with one already within near land units of it
+void AddGoal(std::vector<MapState::Goal>& goals, double x, double y, int kind, bool tracked, double near = 50);
+// At most max of them: the tracked quest's kept first, then the story's, the others after; the story's first in the result
+void RankGoals(std::vector<MapState::Goal>& goals, size_t max);
 
 // The battle command menu as the game shows it (CPP_VM_BtlCmd): the open list and its cursor, or the target choice.
 struct ActionRef {
@@ -591,6 +598,7 @@ private:
     void ReadFinish(GameState& s);
     void ReadIcons(MapState& m);
     void ReadLandmarks(MapState& m);
+    void ReadWorldGoals(MapState& m);
     struct MapRow {
         std::string name;
         std::string name_ns, name_src;  // the name's string table and source text, while the game has not looked it up
@@ -622,6 +630,16 @@ private:
     };
     void ReadQuests();
     std::unordered_map<int, QuestInfo> quests_;
+    int preferred_quest_ = -1;  // CPP_QuestSubsystem.PreferredQuestId (read with the quests)
+    // An entry's quests and the game's mark -> what kind of objective it is (0 none); tracked: the tracked quest is one of them
+    int GoalKind(const int32_t* ids, int n, bool marked, bool& tracked) const;
+    // The world map's quest places, kept from the last time the player was out on it (its entries are not loaded in a town)
+    struct WorldSpot {
+        double x = 0, y = 0;
+        std::vector<int32_t> ids;
+        bool marked = false;
+    };
+    std::vector<WorldSpot> world_spots_;
     uint64_t last_quest_ms_ = 0;
     void Heading(MapState& m, double yaw_fallback);
     uint64_t Resolve(int32_t index, int32_t serial);  // FWeakObjectPtr -> UObject*
