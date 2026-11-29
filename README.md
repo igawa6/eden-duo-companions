@@ -1333,9 +1333,17 @@ Code: GPL-3.0-or-later.
 
 `010012101468C000` · base game version 1.0.0 (build `67C9CA1428222752`) · companion 1.0.0
 
-| Gameplay and live map | Title screen |
-|:---:|:---:|
-| <img src="screenshots/metroid-prime-remastered/map.png" width="300" alt="Gameplay above the live companion map on AYN Thor"> | <img src="screenshots/metroid-prime-remastered/title.png" width="300" alt="Game title screen above the companion idle screen on AYN Thor"> |
+| Main Menu | Log Book | Inventory |
+| :---: | :---: | :---: |
+| <img src="screenshots/metroid-prime-remastered/title.png" width="300" alt="Main Menu on AYN Thor"> | <img src="screenshots/metroid-prime-remastered/log-book.png" width="300" alt="Log Book on AYN Thor"> | <img src="screenshots/metroid-prime-remastered/inventory.png" width="300" alt="Inventory on AYN Thor"> |
+
+| Settings | Morph Ball | Lock-on Popup |
+| :---: | :---: | :---: |
+| <img src="screenshots/metroid-prime-remastered/settings.png" width="300" alt="Settings on AYN Thor"> | <img src="screenshots/metroid-prime-remastered/morph-ball.png" width="300" alt="Morph Ball on AYN Thor"> | <img src="screenshots/metroid-prime-remastered/lock-on-popup.png" width="300" alt="Lock-on Popup on AYN Thor"> |
+
+| Minimum Equipment |
+| :---: |
+| <img src="screenshots/metroid-prime-remastered/minimum-equipment.png" width="300" alt="Minimum Equipment on AYN Thor"> |
 
 Keep Samus's status and a live map beside the action, with touch access to beams, visors, the
 Inventory and the Log Book. Requires Eden Duo 1.1.0 or newer (runtime 17).
@@ -1344,7 +1352,7 @@ Inventory and the Log Book. Requires Eden Duo 1.1.0 or newer (runtime 17).
   room, nearby rooms, doors, pickups and Chozo Artifacts. It follows Samus through room transitions
   and counter-rotates with her heading.
 - **Status and selectors.** Energy tanks, energy, missiles and power bombs, plus acquired beam and
-  visor selectors. The input layout can match the game's Swap Beam and Visor setting.
+  visor selectors. The selectors follow the game's Swap Beam and Visor setting automatically.
 - **Inventory.** Browse acquired upgrades, equipped gear, capacities and live ammo or tank counts.
 - **Log Book.** Browse completed scans by category and read their game-owned text.
 - **Settings.** Choose which pickups appear, show or hide the target-information popup, and cap the
