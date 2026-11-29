@@ -280,6 +280,7 @@ void TalkLogMerge() {
     // no overlap (a new scene, or more than a whole backlog went by): every line is new
     CHECK(ffr::MergeTalk(log, Lines(100, 130)) == 30 && log.seen.size() == 64 && log.seen.back().text == "L129");
     // the cap: past kTalkLogMax lines the oldest go, down to kTalkLogKeep, and `from` (the conversation's first line) follows them
+    CHECK(ffr::kTalkLogMax == 600 && ffr::kTalkLogKeep == 500);  // the values themselves, not only the names
     ffr::TalkLog big;
     for (int i = 0; i + 30 <= int(ffr::kTalkLogMax); i += 30) ffr::MergeTalk(big, Lines(i, i + 30));
     big.portraits[ffr::kTalkLogMax - 1] = "face";
@@ -310,7 +311,7 @@ void Scrolls() {
     art.regular = art.bold = art.title = &none;
     ffr::GameState s = Usable();
     ffr::Canvas c(ffr::kW, ffr::kH);
-    // the Dialog page with a scroll past its lines draws the oldest
+    // the Dialog page with a scroll past its lines still draws, and the scroll clamps to the oldest line (n-1)
     ffr::GameState d = s;
     d.in_dialog = true;
     for (int i = 0; i < 5; ++i) d.dialog.push_back({"Rain", "Line " + std::to_string(i), ""});

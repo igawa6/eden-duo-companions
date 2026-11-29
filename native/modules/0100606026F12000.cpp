@@ -1383,8 +1383,10 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
             return EDEN_DSMOD_FALSE;
         }
         ++in->map_serial;
-    } else if (a == "qtap" || a == "qtapd") {  // the Quests tab: the tap point packed as x << 32 | y, relative to its area
-        const int x = int(int32_t(uint64_t(arg) >> 32)) + (a == "qtapd" ? ffr::kQuestTextX : 0), y = int(int32_t(uint64_t(arg) & 0xffffffffu)) + (a == "qtapd" ? ffr::kQuestTrackY : ffr::kQuestCatY);
+    } else if (a == "qtap" || a == "qtapc" || a == "qtapd") {  // the Quests tab: the tap point packed as x << 32 | y, relative to its area
+        // the areas' corners: qtap the tabs and the list (from the left), qtapc the tabs' right part, qtapd Track
+        const int ox = a == "qtap" ? 0 : ffr::kQuestTextX, oy = a == "qtapd" ? ffr::kQuestTrackY : ffr::kQuestCatY;
+        const int x = int(int32_t(uint64_t(arg) >> 32)) + ox, y = int(int32_t(uint64_t(arg) & 0xffffffffu)) + oy;
         const ffr::QuestsTap t = ffr::QuestsHit(in->state, v, x, y);
         const auto quests = ffr::QuestsOf(in->state, v.quest_cat);
         switch (t.kind) {
