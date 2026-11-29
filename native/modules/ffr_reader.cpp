@@ -824,10 +824,11 @@ void Reader::ReadQuestList(GameState& s) {
                 if (t.q.name.empty()) StringTableSource(v + 0x18, t.q.name_ns, t.q.name_src);
                 t.q.desc = FTextString(v + 0x48, 2048);
                 t.q.log.clear();
-                for (int32_t i = 0; sum.data && i < sum.num && i < 24; ++i) {
+                for (int32_t i = std::max(0, sum.num - 24); sum.data && i < sum.num; ++i) {  // the newest 24 (the last one holds the most)
                     std::string line = FTextString(sum.data + 0x10ull * uint32_t(i), 2048);
                     if (!line.empty()) t.q.log.push_back(std::move(line));
                 }
+                t.q.log = StoryEntries(t.q.log);  // (the story so far, once)
             }
             k.name_ns = t.q.name_ns, k.name_src = t.q.name_src;
             k.name = t.q.name, k.subtitle = t.q.subtitle, k.place = t.q.place, k.desc = t.q.desc, k.log = t.q.log;
@@ -1770,6 +1771,40 @@ void Reader::Update(const EdenDsmodHostApi* host, GameState& out) {
     if (out.in_battle && !out.result.showing) ReadTimeline(out);  // (the results: the battle is won, its turns are over)
     else turn_now_.clear(), turn_next_.clear(), acting_ = {-1, -1};
     was_battle_ = out.in_battle;
+}
+
+std::vector<std::string> StoryEntries(const std::vector<std::string>& log) {
+    std::vector<std::string> out;
+    for (size_t i = 0; i < log.size(); ++i) {
+        bool later = false;
+        for (size_t j = i + 1; j < log.size() && !later; ++j) later = log[j].compare(0, log[i].size(), log[i]) == 0;
+        if (!later) out.push_back(log[i]);
+    }
+    return out;
+}
+
+// ---- The conversation log ----
+// A read's backlog continues the log where its first lines are the log's last ones (the longest such overlap), and its lines after
+// that are new. No overlap (a new scene, or more than the whole backlog went by between reads): every line is new.
+size_t TalkOverlap(const std::vector<TalkLine>& seen, const std::vector<TalkLine>& backlog) {
+    for (size_t k = std::min(seen.size(), backlog.size()); k > 0; --k) {
+        bool same = true;
+        for (size_t i = 0; i < k && same; ++i) same = seen[seen.size() - k + i] == backlog[i];
+        if (same) return k;
+    }
+    return 0;
+}
+
+size_t MergeTalk(TalkLog& log, const std::vector<TalkLine>& backlog) {
+    const size_t keep = TalkOverlap(log.seen, backlog), added = backlog.size() - keep;
+    for (size_t i = keep; i < backlog.size(); ++i) log.seen.push_back(backlog[i]), log.portraits.emplace_back();
+    if (log.seen.size() > kTalkLogMax) {
+        const size_t drop = log.seen.size() - kTalkLogKeep;
+        log.seen.erase(log.seen.begin(), log.seen.begin() + long(drop));
+        log.portraits.erase(log.portraits.begin(), log.portraits.begin() + long(drop));
+        log.from = log.from > drop ? log.from - drop : 0;
+    }
+    return added;
 }
 
 } // namespace ffr
