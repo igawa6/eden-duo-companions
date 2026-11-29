@@ -210,18 +210,26 @@ struct TalkState {
     std::string portrait;        // its speaker's bust (container path, FFRS/Content/Chara/Face/<id>_<emotion>_BU.uasset), "" none
 };
 
-// The companion's log of a conversation (it keeps more than the game's 30-line backlog): every backlog line seen, each one's
-// bust, and `from`, the log's first line in the conversation shown now (lines before it are past conversations)
-constexpr size_t kTalkLogMax = 600, kTalkLogKeep = 500;  // a very long scene: past kTalkLogMax lines the oldest go, down to kTalkLogKeep
+// The companion's log of the whole game's talk (it keeps every line, the game's backlog only its newest 30): every backlog line
+// seen in order, each one's bust, and the last backlog merged (`window`), which tells a window read again or slid on from a line
+// said twice. It lasts as long as the game that is running (NewGame clears it); nothing is stored between two launches.
+constexpr size_t kTalkTail = 40;  // the lines the Dialog page gets (GameState::dialog): the newest it can draw, ending at the view's line
 struct TalkLog {
     std::vector<TalkLine> seen;
     std::vector<std::string> portraits;  // one per line in `seen`, "" not known
-    size_t from = 0;
+    std::vector<TalkLine> window;        // the last valid backlog (the game's window: it only grows to 30, then slides)
+    float play_time = 0;                 // the last play time seen: it going back means another save was loaded
 };
 // How many of the backlog's first lines are the log's last ones (the longest such overlap)
 size_t TalkOverlap(const std::vector<TalkLine>& seen, const std::vector<TalkLine>& backlog);
-// A read of the game's backlog: its lines after the overlap are added to the log (then the cap applies). Returns how many were new.
+// A read of the game's backlog (every line text read): its lines after the overlap with the last window read are added. A window
+// read again adds nothing; one that grew or slid adds its new lines, even if they repeat the last ones. No overlap with the last
+// window (more than 30 lines went by between reads): the log's recent lines are tried, else every line is new, after a marker
+// line (speaker "", text kTalkGap) when a window that did not shrink shows lines were missed. Returns how many lines were added.
 size_t MergeTalk(TalkLog& log, const std::vector<TalkLine>& backlog);
+extern const char* const kTalkGap;
+// A game was loaded (loaded: in game again after the title) or the play time went back: another game, the log is cleared. True when it was.
+bool NewGame(TalkLog& log, bool loaded, float play_time);
 // A quest's journal (its SummaryList): each entry is the story so far, so a later one repeats the earlier ones and goes on (and the
 // same entry is often there several times). Drops every entry that a later entry equals or continues; the rest keep their order.
 std::vector<std::string> StoryEntries(const std::vector<std::string>& log);
@@ -232,6 +240,8 @@ inline int ClampScroll(int pos, int delta, int max) { return std::max(0, std::mi
 struct DialogLine {
     std::string speaker, text, portrait;
 };
+// The page's lines from the log: up to kTalkTail ending `scroll` lines before the newest (the newest shown last)
+void TalkTail(const TalkLog& log, int scroll, const std::map<std::string, std::string>& faces, std::vector<DialogLine>& out);
 
 struct GameState {
     bool in_game = false;  // a field (or card game) game mode is running: not the title or boot screens
@@ -253,7 +263,8 @@ struct GameState {
     int acting_phase = 0;          // its entry's phase (1 an extra action); 2 with acting -1: the resonance finish (the visions)
     // A conversation (filled by the module from TalkState: its own log of this conversation, oldest first)
     bool in_dialog = false;
-    std::vector<DialogLine> dialog;
+    std::vector<DialogLine> dialog;  // the page's lines (TalkTail), the one shown last
+    int dialog_total = 0;            // every line the log holds (the page's scroll runs over them)
     std::string status;  // diagnostic
     std::unordered_map<int, EquipInfo> equipment;  // from the game's equipment table (static)
     std::unordered_map<int, ConsumableInfo> consumables;  // from the game's consumables and skill tables (static)

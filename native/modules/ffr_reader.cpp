@@ -95,7 +95,7 @@ uint64_t GameState::Hash() const {
     for (auto& u : result.units) mix(&u.id, sizeof(int) * 6), mix(&u.dead, 1);  // (field by field: the struct has padding)
     for (auto& w : result.visions) mix(&w, sizeof w);
     for (auto& i : result.items) mix(&i, sizeof i);
-    mix(&in_dialog, 1);
+    mix(&in_dialog, 1), mix(&dialog_total, 4);
     for (auto& d : dialog) mix(d.speaker.data(), d.speaker.size()), mix(d.text.data(), d.text.size()), mix(d.portrait.data(), d.portrait.size());
     return h;
 }
@@ -1795,16 +1795,47 @@ size_t TalkOverlap(const std::vector<TalkLine>& seen, const std::vector<TalkLine
     return 0;
 }
 
+const char* const kTalkGap = "- some lines were not captured -";
+
 size_t MergeTalk(TalkLog& log, const std::vector<TalkLine>& backlog) {
-    const size_t keep = TalkOverlap(log.seen, backlog), added = backlog.size() - keep;
-    for (size_t i = keep; i < backlog.size(); ++i) log.seen.push_back(backlog[i]), log.portraits.emplace_back();
-    if (log.seen.size() > kTalkLogMax) {
-        const size_t drop = log.seen.size() - kTalkLogKeep;
-        log.seen.erase(log.seen.begin(), log.seen.begin() + long(drop));
-        log.portraits.erase(log.portraits.begin(), log.portraits.begin() + long(drop));
-        log.from = log.from > drop ? log.from - drop : 0;
+    if (backlog.empty()) return 0;
+    const std::vector<TalkLine> before = std::move(log.window);
+    log.window = backlog;
+    // against the last window read (a log with no window yet: against its own last lines)
+    size_t keep = TalkOverlap(before.empty() ? log.seen : before, backlog);
+    bool gap = false;
+    if (!keep && !before.empty() && backlog.size() >= before.size()) {  // a window never shrinks: lines went by unread
+        const size_t recent = std::min<size_t>(log.seen.size(), 64);  // (a bad read in between: the log's recent lines still join it)
+        const std::vector<TalkLine> tail(log.seen.end() - long(recent), log.seen.end());
+        keep = TalkOverlap(tail, backlog);
+        gap = !keep && !log.seen.empty();
     }
+    size_t added = backlog.size() - keep;
+    if (gap) log.seen.push_back({"", kTalkGap}), log.portraits.emplace_back(), ++added;
+    for (size_t i = keep; i < backlog.size(); ++i) log.seen.push_back(backlog[i]), log.portraits.emplace_back();
     return added;
+}
+
+bool NewGame(TalkLog& log, bool loaded, float play_time) {
+    const bool other = loaded || (play_time > 0 && play_time < log.play_time - 1.f);  // (0: not read this time)
+    if (other) log = TalkLog{};
+    if (play_time > 0) log.play_time = play_time;
+    return other;
+}
+
+void TalkTail(const TalkLog& log, int scroll, const std::map<std::string, std::string>& faces, std::vector<DialogLine>& out) {
+    out.clear();
+    const int n = int(log.seen.size());
+    const int last = n - 1 - std::max(0, std::min(scroll, n - 1));
+    for (int i = std::max(0, last - int(kTalkTail) + 1); i <= last; ++i) {
+        const TalkLine& l = log.seen[size_t(i)];
+        std::string face = log.portraits[size_t(i)];
+        if (face.empty() && !l.speaker.empty()) {
+            auto f = faces.find(l.speaker);
+            if (f != faces.end()) face = f->second;
+        }
+        out.push_back({l.speaker, l.text, face});
+    }
 }
 
 } // namespace ffr

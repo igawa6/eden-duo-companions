@@ -1195,10 +1195,10 @@ void Dialog(Canvas& c, const GameState& s, const View& v, const Art& a) {
     c.Text(*a.bold, "CONVERSATION", 94, 44, 20, kGold);
     c.Text(*a.title, s.map.name.empty() ? std::string("Dialog Log") : s.map.name, 92, 92, 46, kInk, Align::Left, 760, kShadow);
     GlowLine(c, 0, kHeaderH - 2, kW, kLine);
-    const int n = int(s.dialog.size());
-    if (n) c.Text(*a.regular, std::to_string(n) + (n == 1 ? " line" : " lines"), kW - 34, 72, 26, kInkDim, Align::Right, 0, kShadow);
+    const int n = int(s.dialog.size());  // the page's lines (the log's tail ending at the view's line); the log holds dialog_total
+    if (n) c.Text(*a.regular, std::to_string(s.dialog_total) + (s.dialog_total == 1 ? " line" : " lines"), kW - 34, 72, 26, kInkDim, Align::Right, 0, kShadow);
     // The one speaking (the newest line shown), standing on the left as in the game's own talk scenes
-    const int newest = n - 1 - std::min(v.dialog_scroll, std::max(0, n - 1));
+    const int newest = n - 1;
     const DialogLine* cur = n ? &s.dialog[size_t(newest)] : nullptr;
     const Image* bust = cur && !cur->portrait.empty() ? a.image(cur->portrait) : nullptr;
     if (bust) {

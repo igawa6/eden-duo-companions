@@ -333,7 +333,7 @@ struct Instance {
     std::string page_key;
     // The conversation log: the game's backlog merged into a log of the whole conversation (the backlog keeps only its newest
     // lines), each line with the bust its speaker showed while it was on screen
-    struct Talk : ffr::TalkLog {        // the log itself: seen, portraits, from (ffr_reader.h)
+    struct Talk : ffr::TalkLog {        // the log itself: seen, portraits, window (ffr_reader.h)
         bool on = false;                // a conversation is shown (the Dialog page has the screen)
         uint64_t off_ms = 0;            // when the game's talk window went away (the page stays a moment: windows close between shots)
         std::map<std::string, std::string> faces;  // speaker -> the last bust seen for them
@@ -793,14 +793,24 @@ uint64_t ViewKey(const ffr::View& v) {
 }
 
 // ---- The conversation log ----
-// The game's backlog holds the newest lines (30); the log keeps them all (ffr::MergeTalk). Lines seen before a conversation
-// starts are not shown (the backlog may still hold the previous conversation).
+// The game's backlog holds the newest lines (30); the log keeps all of this game's (ffr::MergeTalk), also those read in a battle
+// (the page only opens outside one). The page gets the tail ending at the view's line (ffr::TalkTail), never the whole log.
+
+// state_mu held. The page's lines for the view's scroll
+void FillDialog(Instance* in, ffr::GameState& s) {
+    s.dialog_total = int(in->talk.seen.size());
+    if (in->talk.on) ffr::TalkTail(in->talk, in->view.dialog_scroll, in->talk.faces, s.dialog);
+    else s.dialog.clear();
+}
 
 // state_mu held. t: this read's conversation; s: the state being made (its dialog and in_dialog are filled here)
 void StepTalk(Instance* in, const ffr::TalkState& t, ffr::GameState& s) {
     Instance::Talk& k = in->talk;
     ffr::View& v = in->view;
     const uint64_t now = NowMs();
+    // another game (loaded from the title, or an earlier save): its own log
+    const bool loaded = s.in_game && s.save_ok && !(in->state.in_game && in->state.save_ok);
+    if (s.in_game && s.save_ok && ffr::NewGame(k, loaded, s.play_time)) k.faces.clear(), v.dialog_scroll = 0;
     bool ok = t.valid;
     for (auto& l : t.backlog) ok = ok && !l.text.empty();  // (a text not read this time: wait for the next read)
     if (ok) {
@@ -814,7 +824,7 @@ void StepTalk(Instance* in, const ffr::TalkState& t, ffr::GameState& s) {
     }
     const bool talking = t.active && !s.in_battle && s.in_game && s.save_ok;
     if (talking) k.off_ms = 0;
-    if (talking && !k.on) {  // a conversation starts: the Dialog page takes the screen
+    if (talking && !k.on) {  // a conversation starts: the Dialog page takes the screen, at the newest line
         k.on = true;
         k.before_tab = v.tab == ffr::kTabDialog ? ffr::kTabMap : v.tab, k.before_member = v.member;
         v.tab = ffr::kTabDialog, v.member = -1, v.dialog_scroll = 0;
@@ -825,21 +835,11 @@ void StepTalk(Instance* in, const ffr::TalkState& t, ffr::GameState& s) {
         if (s.in_battle || now - k.off_ms > 900) {  // over (the window also closes for a moment between shots)
             k.on = false;
             if (v.tab == ffr::kTabDialog) v.tab = k.before_tab, v.member = k.before_member;
-            k.from = k.seen.size();
         }
     }
-    if (!k.on) k.from = k.seen.size();  // between conversations everything read is the past
     s.in_dialog = k.on;
-    s.dialog.clear();
-    if (k.on)
-        for (size_t i = k.from; i < k.seen.size(); ++i) {
-            std::string face = k.portraits[i];
-            if (face.empty() && !k.seen[i].speaker.empty()) {
-                auto f = k.faces.find(k.seen[i].speaker);
-                if (f != k.faces.end()) face = f->second;
-            }
-            s.dialog.push_back({k.seen[i].speaker, k.seen[i].text, face});
-        }
+    v.dialog_scroll = std::min(v.dialog_scroll, std::max(0, int(k.seen.size()) - 1));
+    FillDialog(in, s);
 }
 
 // ---- The backdrop: the game's own frame ----
@@ -957,7 +957,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         if (in->reader_ok) in->reader.Update(host, s);
         else s.status = "Unsupported game version";
         ffr::TalkState talk;
-        if (in->reader_ok && s.in_game && !s.in_battle) in->reader.ReadTalk(host, talk);
+        if (in->reader_ok && s.in_game) in->reader.ReadTalk(host, talk);  // (also in a battle: the log keeps its lines)
         std::lock_guard<std::mutex> lk(in->state_mu);
         ffr::View& v = in->view;
         if (s.in_game && s.save_ok && !(in->state.in_game && in->state.save_ok)) v = ffr::View{};  // a game was loaded: start on Party
@@ -1411,13 +1411,14 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         ++in->map_serial;
     } else if (a == "dscroll") {  // a swipe on the conversation log: earlier lines (up) or later ones
         if (v.tab != ffr::kTabDialog) return EDEN_DSMOD_FALSE;
-        const int n = int(in->state.dialog.size());
-        const int s2 = ffr::ClampScroll(v.dialog_scroll, int(arg) * 2, n - 1);
+        const int s2 = ffr::ClampScroll(v.dialog_scroll, int(arg) * 2, in->state.dialog_total - 1);
         if (s2 == v.dialog_scroll) return EDEN_DSMOD_FALSE;
         v.dialog_scroll = s2;
+        FillDialog(in, in->state);
     } else if (a == "dlatest") {
         if (v.tab != ffr::kTabDialog || v.dialog_scroll == 0) return EDEN_DSMOD_FALSE;
         v.dialog_scroll = 0;
+        FillDialog(in, in->state);
         Play(in, kSndCursor);
     } else if (a == "scroll") {
         const int n = ffr::ListCount(in->state, v), rows = ffr::ListRows(v);
