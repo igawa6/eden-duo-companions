@@ -1004,6 +1004,91 @@ void Statuses() {
     CHECK(b.pixels() == c.pixels());
 }
 
+// A synthetic battle view model and its gauges (VM_UnitParamPoint_C): ParamPointVMMap +0xb0 keyed by eUnitParameterType (made-up
+// raw values, named HitPoint and LimitBurstPoint), each gauge's CurrentPoint +0xb8, MaxPoint +0xbc, ParamType +0xd8, its levels
+struct GaugeImage {
+    Image m;
+    uint64_t params = 0, vm_cls = 0, point_cls = 0, pred_cls = 0;
+    uint64_t enum_prop(const std::string& n, int at, uint64_t e) { const uint64_t f = m.prop("EnumProperty", n, at, 1); m.put(f + 0x78, e, 8); return f; }
+    explicit GaugeImage(int cur_at = 0xb8, int uid_at = 0x198) {
+        params = m.uenum({{"eUnitParameterType::None", 0}, {"eUnitParameterType::HitPoint", 3}, {"eUnitParameterType::MagicPoint", 5},
+                          {"eUnitParameterType::LimitBurstPoint", 7}});
+        m.put(params + 0x18, m.id("eUnitParameterType"), 4);
+        const uint64_t map = m.prop("MapProperty", "ParamPointVMMap", 0xb0, 0x50);
+        m.put(map + 0x70, enum_prop("k", 0, params), 8), m.put(map + 0x78, m.prop("ObjectProperty", "v", 0, 8), 8);
+        vm_cls = m.ustruct("CPP_VM_BtlUnitParam", {m.prop("IntProperty", "UniqueID", uid_at, 4), enum_prop("TargetSelectState", 0x1ba, params), map});
+        point_cls = m.ustruct("VM_UnitParamPoint_C", {m.prop("IntProperty", "CurrentLevel", 0xa8, 4), m.prop("IntProperty", "MaxLevel", 0xac, 4),
+                                                       m.prop("IntProperty", "CurrentPoint", cur_at, 4), m.prop("IntProperty", "MaxPoint", 0xbc, 4),
+                                                       m.prop("ObjectProperty", "PredictPointVM", 0xc0, 8), m.boolean("bEnablePredict", 0xc8, 0, 0x01),
+                                                       enum_prop("ParamType", 0xd8, params)});
+        pred_cls = m.ustruct("CPP_VM_Point", {m.prop("IntProperty", "MaxPoint", 0x30, 4), m.prop("IntProperty", "Point", 0x34, 4)});
+    }
+    // a gauge object: its class, values and prediction (a CPP_VM_Point holding `predicted`, or none)
+    uint64_t gauge(int type, int cur, int max, int level, int max_level, bool predict = false, int predicted = -1) {
+        const uint64_t g = m.alloc(0x100);
+        m.put(g + 0x10, point_cls, 8), m.put(g + 0xa8, uint64_t(level), 4), m.put(g + 0xac, uint64_t(max_level), 4);
+        m.put(g + 0xb8, uint64_t(uint32_t(cur)), 4), m.put(g + 0xbc, uint64_t(max), 4), m.put(g + 0xd8, uint64_t(type), 1), m.put(g + 0xc8, predict ? 1 : 0, 1);
+        if (predicted >= 0) {
+            const uint64_t p = m.alloc(0x40);
+            m.put(p + 0x10, pred_cls, 8), m.put(p + 0x30, uint64_t(max), 4), m.put(p + 0x34, uint64_t(uint32_t(predicted)), 4);
+            m.put(g + 0xc0, p, 8);
+        }
+        return g;
+    }
+    // a view model whose map holds these gauges (type -> object)
+    uint64_t vm(const std::vector<std::pair<int64_t, int64_t>>& gauges) {
+        const uint64_t at = m.alloc(0x200);
+        m.put(at + 0x10, vm_cls, 8);
+        m.tmap(at + 0xb0, ffr::MapStride(1, 8), 8, gauges, 1, 8);
+        return at;
+    }
+};
+
+// Battle: an ally's Limit Burst gauge (ParamPoint[LimitBurstPoint], diagnostic 5: 51 / 100, MaxLevel 1, CurrentLevel 0), a small bar
+// under its MP, gold once full
+void LimitBurst() {
+    GaugeImage gi;
+    const auto read = gi.m.read();
+    const auto name = gi.m.name();
+    const ffr::PointLayout l = ffr::PointLayoutOf(gi.vm_cls, gi.point_cls, read, name);
+    CHECK(l.ok && l.hp == 3 && l.lb == 7 && l.level == 0xa8 && l.max_level == 0xac && l.stride == 0x18);
+    ffr::Gauge g;
+    CHECK(ffr::ReadGauge(gi.vm({{3, int64_t(gi.gauge(3, 300, 500, 0, 0))}, {7, int64_t(gi.gauge(7, 51, 100, 0, 1))}}), l.lb, l, read, g));
+    CHECK(g.cur == 51 && g.max == 100 && g.level == 0 && g.max_level == 1 && !g.Full());
+    CHECK(ffr::ReadGauge(gi.vm({{7, int64_t(gi.gauge(7, 100, 100, 0, 1))}}), l.lb, l, read, g) && g.Full());  // full by its points
+    CHECK(ffr::ReadGauge(gi.vm({{7, int64_t(gi.gauge(7, 0, 100, 1, 1))}}), l.lb, l, read, g) && g.Full());    // or by its level
+    CHECK(!ffr::ReadGauge(gi.vm({{3, int64_t(gi.gauge(3, 300, 500, 0, 0))}}), l.lb, l, read, g) && g.cur == -1);  // no LB gauge
+    CHECK(!ffr::ReadGauge(gi.vm({{7, int64_t(gi.gauge(3, 51, 100, 0, 1))}}), l.lb, l, read, g));  // the gauge says it is another type
+    CHECK(!ffr::ReadGauge(gi.vm({{7, 0}}), l.lb, l, read, g) && !ffr::ReadGauge(gi.vm({}), l.lb, l, read, g));
+    CHECK(!ffr::ReadGauge(gi.vm({{7, int64_t(gi.gauge(7, 51, 100, 0, 1))}}), l.lb, ffr::PointLayout{}, read, g));
+    // refused: a caution elsewhere (the gauge's CurrentPoint, the view model's UniqueID)
+    GaugeImage moved(0xb4), uid(0xb8, 0x190);
+    CHECK(!ffr::PointLayoutOf(moved.vm_cls, moved.point_cls, moved.m.read(), moved.m.name()).ok);
+    CHECK(!ffr::PointLayoutOf(uid.vm_cls, uid.point_cls, uid.m.read(), uid.m.name()).ok);
+
+    // the card: a small LB bar under the MP, gold when full; the card's place and tap area unchanged; the state's key follows it
+    ffr::GameState t = Battle();
+    t.battle[2].mp = 40, t.battle[2].max_mp = 80;
+    const auto before = Boxes(t);
+    const auto key = t.Hash();
+    ffr::Font none;
+    ffr::Art art;
+    art.image = [](const std::string&) -> const ffr::Image* { return nullptr; };
+    art.text = [](const std::string&, const std::string&) { return std::string(); };
+    art.regular = art.bold = art.title = &none;
+    ffr::View v;
+    v.tab = ffr::kTabBattle;
+    auto page = [&] { ffr::Canvas c(ffr::kW, ffr::kH); ffr::ComposePage(c, t, v, art); return c.pixels(); };
+    const auto without = page();
+    t.battle[2].lb = {51, 100, 0, 1};
+    CHECK(t.Hash() != key && page() != without);
+    const auto partial = page();
+    t.battle[2].lb = {100, 100, 0, 1};
+    CHECK(page() != partial);
+    const auto after = Boxes(t);
+    for (size_t i = 0; i < before.size(); ++i) CHECK(after[i].x0 == before[i].x0 && after[i].y0 == before[i].y0 && after[i].x1 == before[i].x1 && after[i].y1 == before[i].y1);
+}
+
 // Battle: the statuses a unit carries (ailments, buffs and debuffs are all eUnitStatusCondition), from its CPP_BtlUnitParameter's
 // list at +0x2b0 (diagnostic 4: the element's first int32). The element's size is unknown: chosen by fit, refused when in doubt.
 // Named by the enum UNIT_STATUSCONDITION_DETAIL_DATA's statusCondition names, each value's kind from its isBadStatus and isDebuff.
@@ -1665,6 +1750,7 @@ int main() {
     BattleAffinities();
     Statuses();
     StatusList();
+    LimitBurst();
     TargetCard();
     SavedBestiary();
     ExpCurves();

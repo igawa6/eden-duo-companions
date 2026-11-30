@@ -108,6 +108,7 @@ uint64_t GameState::Hash() const {
         mix(v, sizeof v), mix(&b.enemy, 1), mix(&b.staggered, 1), mix(&b.owner, 8), mix(&b.uid, 4), mix(&b.face, 4);
         mix(&b.aff.ok, 1), mix(b.aff.of, sizeof b.aff.of), mix(&b.status_ok, 1);
         for (auto& t : b.status) mix(t.name.data(), t.name.size()), mix(&t.kind, 4);
+        mix(&b.lb, sizeof b.lb);
     }
     mix(&records_ok, 1);
     for (auto& [id, r] : records) mix(&id, 4), mix(&r.analyzed, 1), mix(&r.defeats, 4), mix(&r.revealed, 2);
@@ -1270,12 +1271,30 @@ void Reader::FindUnitVms(const GameState& s) {
 // DuplicateCount +4, BelongTimeline +8, BelongPhaseType +9) and bDisplay (+0xc9). The units' unique ids come from their view models
 // (CPP_VM_BtlUnitParam.UniqueID +0x198).
 constexpr uint64_t kTlTurnMap = 0xd8, kTurnEntries = 0xa8;
+// A view model's gauges layout (PointLayoutOf), once per class; its class of gauge from its first one (none yet: not kept)
+const PointLayout& Reader::Points(uint64_t vm) {
+    static const PointLayout none;
+    const uint64_t cls = g_.Get<uint64_t>(vm + 0x10);
+    const auto it = point_layout_.find(cls);
+    if (it != point_layout_.end()) return it->second;
+    uint64_t gauge = 0;
+    ForEachMap(g_, vm + 0xb0, 0x18, [&](uint64_t e) { gauge = g_.Get<uint64_t>(e + 8); return !gauge; });
+    if (!gauge) return none;
+    const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
+    const NameOf name = [&](uint32_t id) { return Name(id); };
+
+    return point_layout_[cls] = PointLayoutOf(cls, g_.Get<uint64_t>(gauge + 0x10), read, name);
+}
+
 void Reader::ReadTimeline(GameState& s) {
+    const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
     bool missing = false;
     for (auto& b : s.battle) {
         auto it = unit_vms_.find(b.param);
         if (it == unit_vms_.end() || g_.Get<uint64_t>(it->second + kUnitVmParam) != b.param) { missing = true; continue; }
         b.uid = g_.Get<int32_t>(it->second + 0x198);  // UniqueID
+        const PointLayout& points = Points(it->second);
+        if (!b.enemy) ReadGauge(it->second, points.lb, points, read, b.lb);
     }
     const uint64_t now = NowMs();
     if ((missing || !Alive(timeline_vm_)) && now - last_vm_find_ms_ > 1000) last_vm_find_ms_ = now, FindUnitVms(s);
@@ -2002,6 +2021,53 @@ bool ReadStatusList(uint64_t param, const StatusInfo& info, int& stride, const M
         const auto kind = info.kind.find(raw);
         if (!info.names.at(raw).empty()) out.push_back({info.names.at(raw), kind == info.kind.end() ? kStatusUnknown : kind->second});
     }
+
+    return true;
+}
+
+PointLayout PointLayoutOf(uint64_t vm_cls, uint64_t point_cls, const MemRead& read, const NameOf& name) {
+    PointLayout l;
+
+    // the cautions: the view model's and the gauge's offsets read on a device, the map keyed by eUnitParameterType
+    const Property map = FindProperty(vm_cls, "ParamPointVMMap", read, name), type = FindProperty(point_cls, "ParamType", read, name);
+    const auto [key, value] = MapTypes(map, read, name);
+    const bool vouched = FindProperty(vm_cls, "UniqueID", read, name).offset == 0x198 && FindProperty(vm_cls, "TargetSelectState", read, name).offset == 0x1ba &&
+                         map.offset == 0xb0 && EnumName(key, read, name) == "eUnitParameterType" && Primitive(key.size) && value.cls == "ObjectProperty" &&
+                         FindProperty(point_cls, "CurrentPoint", read, name).offset == 0xb8 && FindProperty(point_cls, "MaxPoint", read, name).offset == 0xbc &&
+                         type.offset == 0xd8 && Primitive(type.size) && EnumName(type, read, name) == "eUnitParameterType";
+    if (!vouched) return l;
+
+    // the gauges' types by name, the levels where the walk finds them (none: no level read)
+    for (const auto& [raw, entry] : EnumNames(EnumOf(key, read), read, name)) {
+        if (entry == "HitPoint") l.hp = raw;
+        if (entry == "LimitBurstPoint") l.lb = raw;
+    }
+    const Property level = FindProperty(point_cls, "CurrentLevel", read, name), max_level = FindProperty(point_cls, "MaxLevel", read, name);
+    l.level = level.cls == "IntProperty" ? level.offset : -1, l.max_level = max_level.cls == "IntProperty" ? max_level.offset : -1;
+    l.key_size = key.size, l.stride = MapStride(key.size, 8), l.type_size = type.size;
+    l.ok = true;
+
+    return l;
+}
+
+bool ReadGauge(uint64_t vm, int64_t type, const PointLayout& l, const MemRead& read, Gauge& out) {
+    out = {};
+    if (!l.ok || type < 0) return false;
+
+    // the gauge of that type in the view model's map, and its own ParamType the same
+    uint64_t gauge = 0;
+    ForEachMap(ReadFn{read}, vm + 0xb0, size_t(l.stride), [&](uint64_t e) {
+        int64_t key = 0;
+        if (read(e, &key, size_t(l.key_size)) && key == type) read(e + uint64_t(MapValueOffset(l.key_size, 8)), &gauge, 8);
+        return !gauge;
+    });
+    int32_t points[2] = {};  // CurrentPoint, MaxPoint
+    int64_t own = 0;
+    if (!gauge || !read(gauge + 0xb8, points, 8) || !read(gauge + 0xd8, &own, size_t(l.type_size)) || own != type || points[1] <= 0) return false;
+
+    out.cur = points[0], out.max = points[1];
+    if (l.level >= 0) read(gauge + uint64_t(l.level), &out.level, 4);
+    if (l.max_level >= 0) read(gauge + uint64_t(l.max_level), &out.max_level, 4);
 
     return true;
 }

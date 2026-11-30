@@ -140,6 +140,23 @@ StatusInfo StatusInfoOf(uint64_t detail_table, const MemRead& read, const NameOf
 // same list. `stride` keeps the size for the launch once one alone fits (0: not yet). False, and none, when a value has no name,
 // past 16 elements, or when the sizes leave a doubt.
 bool ReadStatusList(uint64_t param, const StatusInfo& info, int& stride, const MemRead& read, std::vector<UnitStatus>& out);
+// A unit view model's gauges: CPP_VM_BtlUnitParam.ParamPointVMMap (+0xb0, Map<eUnitParameterType, VM_UnitParamPoint_C*>),
+// each gauge's CurrentPoint +0xb8, MaxPoint +0xbc, ParamType +0xd8 and its CurrentLevel and MaxLevel (diagnostics 2 and 5). Found by
+// name, vouched by the walks giving UniqueID +0x198 and TargetSelectState +0x1ba (the view model) and the gauge's three offsets;
+// the gauge types by their entry names (HitPoint, LimitBurstPoint), -1 when the enum has no such entry.
+struct PointLayout {
+    bool ok = false;
+    int key_size = 0, stride = 0;   // the map's key and element size
+    int64_t hp = -1, lb = -1;       // HitPoint's and LimitBurstPoint's raw values
+    int type_size = 0, level = -1, max_level = -1;
+};
+PointLayout PointLayoutOf(uint64_t vm_cls, uint64_t point_cls, const MemRead& read, const NameOf& name);
+// One gauge of a unit view model, its type checked against the gauge's own ParamType; false when there is none or a read fails
+struct Gauge {
+    int cur = -1, max = -1, level = -1, max_level = -1;
+    bool Full() const { return (max > 0 && cur >= max) || (max_level > 0 && level >= max_level); }
+};
+bool ReadGauge(uint64_t vm, int64_t type, const PointLayout& l, const MemRead& read, Gauge& out);
 // A character's own EXP curve ([L-1] = the total EXP level L needs; empty when anything is off). Its row of the UNIT_PARAMETER table
 // (by its ID) holds LevelParamId; the UNIT_LEVEL_PARAMETER_LIST row of that ID holds a DataTable (one per character, outside the
 // game's table map) whose UNIT_LEVEL_PARAMETER rows give each Level's RequiredExperience, the step from the level before. Columns
@@ -294,6 +311,7 @@ struct BattleUnit {
     Affinities aff;      // an enemy's reactions to the elements (its UNIT_PARAMETER row, held at +0xc8)
     std::vector<UnitStatus> status;  // its ailments and stat changes (its view model), empty when none or not read
     bool status_ok = false;          // read and vouched (else the card shows none rather than a guess)
+    Gauge lb;                        // an ally's Limit Burst gauge (its view model's LimitBurstPoint), -1s when not read
 };
 
 // The enemies the party has met in this game (this launch): what the battle shows of each, from the unit's own parameters. The page
@@ -497,6 +515,8 @@ private:
     void FindUnitVms(const GameState& s);
     Obj timeline_vm_;  // CPP_VM_BtlTimeLine (made with the battle's UI)
     void ReadTimeline(GameState& s);
+    const PointLayout& Points(uint64_t vm);
+    std::unordered_map<uint64_t, PointLayout> point_layout_;  // per view model class (its gauges)
     void PhaseActor(GameState& s);  // the command's unit in an extra action or the finish (from the last timeline read)
     void ReadResult(GameState& s);  // the results, while the game shows them
     // the last read's lists (unique id, phase): who left this turn's list is the one acting
