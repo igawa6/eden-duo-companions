@@ -77,6 +77,8 @@ float Font::Measure(const std::string& s, float px) const {
     return w;
 }
 
+bool Font::Has(uint32_t cp) const { return ok_ && stbtt_FindGlyphIndex(&impl_->info, int(cp)) != 0; }
+
 void Canvas::SetClip(int x, int y, int w, int h) {
     cx0_ = std::max(0, x);
     cy0_ = std::max(0, y);

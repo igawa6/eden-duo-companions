@@ -123,6 +123,9 @@ ExpLine SynchroProgress(const UnitState& u);
 // An enemy card's affinities: only what the player has revealed (scanned, or seen in a battle: the save's record), "?" for the
 // rest; "Not analyzed" before anything is, "Affinities n/a" when the reads were refused
 std::string AffinityLine(const Affinities& a, const GameState& s, int id);
+// A card's status row: an ailment by its name, a stat change by its name and an arrow (↑ ↓); at most `room` pills, the last of
+// them "+n" for the n not shown
+std::vector<std::string> StatusPills(const std::vector<UnitStatus>& st, int room);
 // The Bestiary card's rows (label, value) for an enemy: "Not readable yet" where nothing is read
 std::vector<std::pair<std::string, std::string>> BestiaryCard(const BestiaryEntry& e, const GameState& s);
 // The Map page's text under the live map widget ("" over a map)

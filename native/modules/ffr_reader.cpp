@@ -104,7 +104,8 @@ uint64_t GameState::Hash() const {
     for (auto& b : battle) {
         const int v[] = {b.id, b.hp, b.max_hp, b.mp, b.max_mp, b.bp, b.max_bp};
         mix(v, sizeof v), mix(&b.enemy, 1), mix(&b.staggered, 1), mix(&b.owner, 8), mix(&b.uid, 4), mix(&b.face, 4);
-        mix(&b.aff.ok, 1), mix(b.aff.of, sizeof b.aff.of);
+        mix(&b.aff.ok, 1), mix(b.aff.of, sizeof b.aff.of), mix(&b.status_ok, 1);
+        for (auto& t : b.status) mix(t.name.data(), t.name.size()), mix(&t.sign, 4);
     }
     mix(&records_ok, 1);
     for (auto& [id, r] : records) mix(&id, 4), mix(&r.analyzed, 1), mix(&r.defeats, 4), mix(&r.revealed, 2);
@@ -1240,6 +1241,16 @@ void Reader::FindUnitVms(const GameState& s) {
     }
 }
 
+// A unit's ailments and stat changes from its view model (StatusLayoutOf, once per class): none when refused
+void Reader::ReadUnitStatus(BattleUnit& b, uint64_t vm) {
+    const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
+    const NameOf name = [&](uint32_t id) { return Name(id); };
+    const uint64_t cls = g_.Get<uint64_t>(vm + 0x10);
+    auto it = status_layout_.find(cls);
+    if (it == status_layout_.end()) it = status_layout_.emplace(cls, StatusLayoutOf(cls, read, name)).first;
+    b.status_ok = ReadStatuses(vm, it->second, read, b.status);
+}
+
 // The turn order: CPP_VM_BtlTimeLine.TurnVMMap (+0xd8, Map<EUIBtlTurnTimeLine, CPP_VM_BtlTurn*>, element 0x18) holds a view model per
 // line (0 this turn, 1 the next, 2 an additional one), each with its EntryDataList (+0xa8, BtlTimelineEntryData 0x14: UnitUniqueId +0,
 // DuplicateCount +4, BelongTimeline +8, BelongPhaseType +9) and bDisplay (+0xc9). The units' unique ids come from their view models
@@ -1251,6 +1262,7 @@ void Reader::ReadTimeline(GameState& s) {
         auto it = unit_vms_.find(b.param);
         if (it == unit_vms_.end() || g_.Get<uint64_t>(it->second + kUnitVmParam) != b.param) { missing = true; continue; }
         b.uid = g_.Get<int32_t>(it->second + 0x198);  // UniqueID
+        ReadUnitStatus(b, it->second);
     }
     const uint64_t now = NowMs();
     if ((missing || !Alive(timeline_vm_)) && now - last_vm_find_ms_ > 1000) last_vm_find_ms_ = now, FindUnitVms(s);
@@ -1729,6 +1741,121 @@ std::pair<Property, Property> MapTypes(const Property& p, const MemRead& read, c
     return {PropertyAt(key, read, name), PropertyAt(value, read, name)};
 }
 } // namespace
+
+namespace {
+// An enum's raw values and their entry names (after "::"): None as "" (nothing), the _MAX entry left out (no name)
+std::map<int64_t, std::string> EnumNames(uint64_t uenum, const MemRead& read, const NameOf& name) {
+    struct { uint64_t data; int32_t num, max; } names{};
+    std::map<int64_t, std::string> out;
+    if (!uenum || !read(uenum + 0x40, &names, sizeof names) || names.num <= 0 || names.num > 256) return out;
+    for (int32_t i = 0; i < names.num; ++i) {
+        uint32_t n = 0;
+        int64_t value = 0;
+        if (!read(names.data + 0x10ull * size_t(i), &n, 4) || !read(names.data + 0x10ull * size_t(i) + 8, &value, 8)) return {};
+        const std::string full = name(n);
+        const size_t colons = full.rfind("::");
+        const std::string label = colons == std::string::npos ? full : full.substr(colons + 2);
+        const bool max = label.size() >= 3 && label.compare(label.size() - 3, 3, "MAX") == 0;
+        if (!label.empty() && !max) out[value] = label == "None" ? "" : label;
+    }
+
+    return out;
+}
+
+// The name of an enum-typed property's enum (UEnum name +0x18), "" for any other property
+std::string EnumName(const Property& p, const MemRead& read, const NameOf& name) {
+    const uint64_t e = EnumOf(p, read);
+    uint32_t n = 0;
+    return e && read(e + 0x18, &n, 4) ? name(n) : std::string();
+}
+} // namespace
+
+StatusLayout StatusLayoutOf(uint64_t vm_cls, const MemRead& read, const NameOf& name) {
+    StatusLayout l;
+    auto ptr = [&](uint64_t at) { uint64_t v = 0; return at && read(at, &v, 8) ? v : 0; };
+    if (FindProperty(vm_cls, "UniqueID", read, name).offset != 0x198 || FindProperty(vm_cls, "TargetSelectState", read, name).offset != 0x1ba)
+        return l;
+
+    // the containers of the two enums, by type: the ailments (an array, or a map's keys), the stat changes (a map named like "buff")
+    struct Found { Property list, key, value; };
+    std::vector<Found> ailments, changes;
+    WalkProperties(vm_cls, read, name, [&](uint64_t field, const std::string& cls, auto&, auto& fname) {
+        const Property p = PropertyAt(field, read, name);
+        std::string n = fname(field + 0x20);
+        std::transform(n.begin(), n.end(), n.begin(), [](unsigned char c) { return char(std::tolower(c)); });
+        const bool resist = n.find("resist") != std::string::npos || n.find("invalid") != std::string::npos;  // (the Libra's)
+        if (cls == "ArrayProperty" && !resist) {
+            const Property inner = PropertyAt(ptr(field + 0x78), read, name);
+            if (EnumName(inner, read, name) == "eUnitStatusCondition") ailments.push_back({p, inner, {}});
+        } else if (cls == "MapProperty" && !resist) {
+            const auto [key, value] = MapTypes(p, read, name);
+            if (EnumName(key, read, name) == "eUnitStatusCondition") ailments.push_back({p, key, value});
+            else if (EnumName(key, read, name) == "eUnitParameterType" && value.cls == "IntProperty" && n.find("buff") != std::string::npos)
+                changes.push_back({p, key, value});
+        }
+        return false;  // (every field)
+    });
+    if (ailments.size() != 1 || !Primitive(ailments[0].key.size)) return l;
+    const Found& a = ailments[0];
+    l.list_map = a.list.cls == "MapProperty";
+    if (l.list_map && !Primitive(a.value.size)) return l;
+    l.condition = EnumNames(EnumOf(a.key, read), read, name);
+    if (l.condition.empty()) return l;
+    l.list = a.list.offset, l.list_size = a.key.size;
+    l.list_stride = l.list_map ? MapStride(a.key.size, a.value.size) : a.key.size;
+
+    // the stat changes, when there is one such map
+    if (changes.size() == 1 && Primitive(changes[0].key.size)) {
+        const Found& c = changes[0];
+        l.stat = EnumNames(EnumOf(c.key, read), read, name);
+        l.buffs = l.stat.empty() ? -1 : c.list.offset;
+        l.buff_key = c.key.size, l.buff_value_at = MapValueOffset(c.key.size, 4), l.buff_stride = MapStride(c.key.size, 4);
+    }
+    l.ok = true;
+
+    return l;
+}
+
+bool ReadStatuses(uint64_t vm, const StatusLayout& l, const MemRead& read, std::vector<UnitStatus>& out) {
+    out.clear();
+    if (!l.ok || !vm) return false;
+
+    // a raw value's name ("" None: nothing); a value without a name refuses the whole read
+    bool named = true;
+    auto add = [&](const std::map<int64_t, std::string>& names, int64_t raw, int sign) {
+        const auto it = names.find(raw);
+        named = named && it != names.end();
+        if (named && !it->second.empty()) out.push_back({it->second, sign});
+        return named;
+    };
+
+    // the ailments: an array's elements, or a map's keys
+    if (l.list_map) {
+        ForEachMap(ReadFn{read}, vm + uint64_t(l.list), size_t(l.list_stride), [&](uint64_t p) {
+            int64_t key = 0;
+            return read(p, &key, size_t(l.list_size)) ? add(l.condition, key, 0) : (named = false);
+        });
+    } else {
+        struct { uint64_t data; int32_t num, max; } a{};
+        named = read(vm + uint64_t(l.list), &a, sizeof a) && a.num >= 0 && a.num <= 64;
+        for (int32_t i = 0; named && i < a.num; ++i) {
+            int64_t raw = 0;
+            named = read(a.data + uint64_t(i) * uint64_t(l.list_stride), &raw, size_t(l.list_size)) && add(l.condition, raw, 0);
+        }
+    }
+
+    // the stat changes: each non-zero one, raised or lowered
+    if (named && l.buffs >= 0)
+        ForEachMap(ReadFn{read}, vm + uint64_t(l.buffs), size_t(l.buff_stride), [&](uint64_t p) {
+            int64_t key = 0;
+            int32_t value = 0;
+            if (!read(p, &key, size_t(l.buff_key)) || !read(p + uint64_t(l.buff_value_at), &value, 4)) return named = false;
+            return value == 0 || add(l.stat, key, value > 0 ? 1 : -1);
+        });
+    if (!named) out.clear();
+
+    return named;
+}
 
 int MapStride(int key_size, int value_size) {
     const int pair_align = std::max(key_size, value_size);

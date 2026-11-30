@@ -77,6 +77,14 @@ struct EnemyRecord {
     uint16_t revealed = 0;
 };
 
+// A unit's ailment or stat change as its battle view model (CPP_VM_BtlUnitParam) holds it: the game's own enum entry name
+// (eUnitStatusCondition, eUnitParameterType), sign 0 for an ailment, +1 a raised stat, -1 a lowered one
+struct UnitStatus {
+    std::string name;
+    int sign = 0;
+    bool operator==(const UnitStatus& o) const { return name == o.name && sign == o.sign; }
+};
+
 // The game's reflection, read through callbacks (the reader's guest memory; a synthetic image in the tests): the offset of a
 // reflected struct's first TArray of `inner` structs, among its properties and then its parents', -1 when there is none.
 // UStruct: name +0x18, SuperStruct +0x40, ChildProperties +0x50; FField: class +0x8 (its name at +0), Next +0x18; FProperty:
@@ -116,6 +124,20 @@ struct AffinityLayout {
 };
 AffinityLayout AffinityLayoutOf(uint64_t unit_param, const MemRead& read, const NameOf& name);
 Affinities ReadAffinities(uint64_t row, const AffinityLayout& l, const MemRead& read);
+// Where a unit's statuses are in its view model, found by type (no field is named locally) and vouched by the same walk giving
+// UniqueID +0x198 and TargetSelectState +0x1ba: the one TArray of eUnitStatusCondition, or the one TMap keyed by it (the
+// ailments; a container named like "resist" or "invalid" is the Libra's resistances, never read as ailments), and the one TMap from eUnitParameterType to an int named like "buff" (the stat changes, by their sign; none: ailments
+// only). The enums' raw values are named by their entries (None left out).
+struct StatusLayout {
+    bool ok = false;
+    int list = -1, list_size = 0, list_stride = 0;  // the ailments: an array's elements, or a map's keys (its stride)
+    bool list_map = false;
+    int buffs = -1, buff_key = 0, buff_value_at = 0, buff_stride = 0;
+    std::map<int64_t, std::string> condition, stat;
+};
+StatusLayout StatusLayoutOf(uint64_t vm_cls, const MemRead& read, const NameOf& name);
+// A unit's statuses, its ailments then its stat changes; false (and none) when a value has no name in its enum or a read fails
+bool ReadStatuses(uint64_t vm, const StatusLayout& l, const MemRead& read, std::vector<UnitStatus>& out);
 // The EXP per level (exp_table: [L-1] = the total EXP level L needs). No table is named for it in the local sources, so it is the
 // one int column of these DataTables (RowStruct +0x28, RowMap +0x30) that brackets every member's (level, EXP): rows by a column
 // named like "level" or by their names' number, levels 1..N (N >= 10); each column read as totals or as steps, its row L for level
@@ -266,6 +288,8 @@ struct BattleUnit {
     bool boss = false;   // UNIT_PARAMETER.IsBoss
     int level = -1;      // the unit's level (CPP_UnitParameter, with the id), -1 not read
     Affinities aff;      // an enemy's reactions to the elements (its UNIT_PARAMETER row, held at +0xc8)
+    std::vector<UnitStatus> status;  // its ailments and stat changes (its view model), empty when none or not read
+    bool status_ok = false;          // read and vouched (else the card shows none rather than a guess)
 };
 
 // The enemies the party has met in this game (this launch): what the battle shows of each, from the unit's own parameters. The page
@@ -467,11 +491,13 @@ private:
     std::unordered_map<uint64_t, bool> list_class_;
     std::unordered_map<uint64_t, uint64_t> unit_vms_;  // CPP_BtlUnitParameter -> its CPP_VM_BtlUnitParam
     std::unordered_map<uint64_t, bool> unit_vm_class_, timeline_class_;
+    std::unordered_map<uint64_t, StatusLayout> status_layout_;  // per view model class (its statuses, by type)
     uint64_t last_result_find_ms_ = 0;
     uint64_t last_vm_find_ms_ = 0;
     void FindUnitVms(const GameState& s);
     Obj timeline_vm_;  // CPP_VM_BtlTimeLine (made with the battle's UI)
     void ReadTimeline(GameState& s);
+    void ReadUnitStatus(BattleUnit& b, uint64_t vm);
     void PhaseActor(GameState& s);  // the command's unit in an extra action or the finish (from the last timeline read)
     void ReadResult(GameState& s);  // the results, while the game shows them
     // the last read's lists (unique id, phase): who left this turn's list is the one acting

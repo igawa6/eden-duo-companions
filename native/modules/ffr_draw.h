@@ -26,6 +26,7 @@ public:
     bool ok() const { return ok_; }
     // Width in px of UTF-8 text at pixel height px.
     float Measure(const std::string& s, float px) const;
+    bool Has(uint32_t cp) const;  // the font has a glyph for this code point
     struct Impl;
 
 private:

@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <tuple>
 
 namespace ffr {
 namespace {
@@ -265,7 +266,25 @@ std::string AffinityLine(const Affinities& a, const GameState& s, int id) {
     return text.empty() ? "No weakness" : text;
 }
 
+std::vector<std::string> StatusPills(const std::vector<UnitStatus>& st, int room) {
+    std::vector<std::string> out;
+    const size_t shown = st.size() <= size_t(std::max(room, 0)) ? st.size() : size_t(std::max(room - 1, 0));
+    for (size_t i = 0; i < shown; ++i)
+        out.push_back(st[i].name + (st[i].sign > 0 ? "\xE2\x86\x91" : st[i].sign < 0 ? "\xE2\x86\x93" : ""));
+    if (shown < st.size() && room > 0) out.push_back("+" + std::to_string(st.size() - shown));
+
+    return out;
+}
+
 namespace {
+// A pill's text as the font can draw it: the arrows become + and - in a font without them
+std::string Drawable(const Font& f, std::string s) {
+    for (const auto& [arrow, cp, plain] : {std::tuple<const char*, uint32_t, const char*>{"\xE2\x86\x91", 0x2191, "+"}, {"\xE2\x86\x93", 0x2193, "-"}})
+        for (size_t at = s.find(arrow); !f.Has(cp) && at != std::string::npos; at = s.find(arrow)) s.replace(at, 3, plain);
+
+    return s;
+}
+
 // whether an AffinityLine reveals anything
 bool Revealed(const std::string& affinities) { return affinities != "Not analyzed" && affinities != "Affinities n/a"; }
 } // namespace
@@ -1080,9 +1099,32 @@ void UnitCard(Canvas& c, const GameState& s, const Art& a, const Geom::Card& cd,
     const int tx = x + 8, tw = w - 16;
     const std::string status = down ? "KO" : b.staggered ? "Staggered" : "";
     const int sw = status.empty() ? 0 : std::min(tw / 2, int(a.bold->Measure(status, 20)) + 10);
-    const int nw = std::max(1, tw - sw);
+    // the ailments and stat changes: a row of pills at the top right, left of the state, in half the line at most ("+n" for the rest)
+    std::vector<std::string> pills;
+    std::vector<int> pill_w;
+    int pills_w = 0;
+    if (b.status_ok)
+        for (int room = int(b.status.size()); room > 0 && pills.empty(); --room) {
+            auto row = StatusPills(b.status, room);
+            for (auto& p : row) p = Drawable(*a.regular, p);
+            std::vector<int> widths;
+            int total = 0;
+            for (auto& p : row) widths.push_back(int(a.regular->Measure(p, 15)) + 12), total += widths.back() + 4;
+            if (total <= (tw - sw) / 2) pills = std::move(row), pill_w = std::move(widths), pills_w = total;
+        }
+    const int nw = std::max(1, tw - sw - pills_w);
     c.Text(*a.bold, name, tx, y + 25, w < 250 ? 20 : 28, foe ? kFoeInk : kInk, Align::Left, nw);
     if (sw) c.Text(*a.bold, status, x + w - 8, y + 25, 20, kGold, Align::Right, sw);
+    int px = x + w - 8 - sw - (sw ? 4 : 0);
+    for (size_t i = pills.size(); i-- > 0;) {
+        const bool more = pills[i][0] == '+';
+        const int sign = more || i >= b.status.size() ? 0 : b.status[i].sign;
+        px -= pill_w[i];
+        c.Fill(px, y + 7, pill_w[i], 20, more ? C(0xA0303A44) : sign > 0 ? C(0xD0285A78) : sign < 0 ? C(0xD0782C30) : C(0xD05A3070));
+        c.Frame(px, y + 7, pill_w[i], 20, 1, C(0x60FFFFFF));
+        c.Text(*a.regular, pills[i], px + pill_w[i] / 2, y + 22, 15, kInk, Align::Center, pill_w[i] - 4);
+        px -= 4;
+    }
     const std::string hp = "HP " + Num(b.hp) + (b.max_hp > 0 ? " / " + Num(b.max_hp) : "");
     c.Text(*a.regular, hp, tx, y + 47, 20, kInkDim, Align::Left, foe && w >= 245 ? tw * 0.50f : tw);
     Bar(c, tx, y + 51, tw, 8, b.hp, b.max_hp, foe ? kFoe : kHp, foe ? kFoeBack : kHpBack);
