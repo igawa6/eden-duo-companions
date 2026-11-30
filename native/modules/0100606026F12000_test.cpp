@@ -121,6 +121,8 @@ void Hash() {
     CHECK(changed([](ffr::GameState& t) { t.units[0].stats[2] = 50; }));
     CHECK(changed([](ffr::GameState& t) { t.inventory[1].num = 3; }));
     CHECK(changed([](ffr::GameState& t) { t.guest = 1016; }));
+    CHECK(changed([](ffr::GameState& t) { t.units[0].sync_points = 11; }));
+    CHECK(changed([](ffr::GameState& t) { t.units[0].sync_next = 20; }));
 }
 
 ffr::BattleUnit Unit(int id, bool enemy, uint64_t unit) {

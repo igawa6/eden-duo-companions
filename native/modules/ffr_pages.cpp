@@ -217,6 +217,20 @@ void PartyList(Canvas& c, const GameState& s, const Art& a) {
         }
         Stat(c, a, 520, y + 96, "HP", u.hp, u.max_hp, kHp, kHpBack, 330);
         Stat(c, a, 520, y + 146, "MP", u.mp, u.max_mp, kMp, kMpBack, 330);
+        // Two progression rows over the lower part of the party art.
+        c.Fill(44, y + 88, 444, 94, C(0xDC101E28));
+        c.Text(*a.bold, "EXP  " + Num(u.xp) + "  /  next level unknown", 56, y + 113, 23, kInk, Align::Left, 418);
+        c.Frame(56, y + 120, 418, 6, 1, kLineDim);
+        std::string sync = "No Vision equipped";
+        if (u.vision > 0) {
+            sync = "Synchro  ";
+            sync += u.sync_points >= 0 ? Num(u.sync_points) + " pts" : "unknown";
+            sync += u.sync_next > 0 ? "  /  mastery " + Num(u.sync_next) : "  /  next rank unknown";
+        }
+        c.Text(*a.bold, sync, 56, y + 154, 23, kGold, Align::Left, 418);
+        if (u.sync_next > u.sync_floor)
+            Bar(c, 56, y + 163, 418, 8, u.sync_points - u.sync_floor, u.sync_next - u.sync_floor, kGold, kMpBack);
+        else c.Frame(56, y + 163, 418, 8, 1, kLineDim);
         // equipment: weapon, armor, and the vision equipped to this member (a face in a gold ring, its name in gold)
         const int ex = 900;
         int ey = y + 70;
@@ -234,7 +248,7 @@ void PartyList(Canvas& c, const GameState& s, const Art& a) {
         }
     }
     if (roster.empty()) c.Text(*a.regular, "No party data yet.", kW / 2, 500, 36, kInkDim, Align::Center);
-    else c.Text(*a.regular, "Tap a member for details", kW / 2, kTabBarY - 18, 24, kInkFaint, Align::Center);
+    else if (roster.size() < 4) c.Text(*a.regular, "Tap a member for details", kW / 2, kTabBarY - 18, 24, kInkFaint, Align::Center);
 }
 
 void PartyDetail(Canvas& c, const GameState& s, const Art& a, const UnitState& u) {

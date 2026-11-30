@@ -8,7 +8,7 @@ import json
 import os
 
 W, H, TAB_Y, HEADER_H = 1240, 1080, 968, 112
-CARD_Y, CARD_H, CARD_GAP = 132, 200, 14
+CARD_Y, CARD_H, CARD_GAP = 132, 192, 14
 ROW_Y, ROW_H, ROWS = 222, 84, 7
 MAP = [30, HEADER_H + 16, W - 60, TAB_Y - (HEADER_H + 16) - 16]  # kMapX, kMapY, kMapW, kMapH
 TOWN_N, WORLD_N, MAX_ICONS, MAX_GOALS = 4096, 4096, 64, 16

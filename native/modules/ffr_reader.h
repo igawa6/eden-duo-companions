@@ -17,6 +17,7 @@ namespace ffr {
 
 struct UnitState {
     int id = 0, xp = 0, hp = 0, mp = 0, vision = -1, weapon = -1, armor = -1, join = 0;
+    int sync_points = -1, sync_floor = 0, sync_next = -1;  // equipped duo, bounding mastery milestones
     bool usable = false;
     std::vector<int> accessories;
     std::vector<int> skills;  // equipped skills (SaveData_UnitParameter.equipSkillList), -1 = empty slot

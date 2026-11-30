@@ -56,7 +56,7 @@ struct Art {
 
 // Layout shared with the manifest's tap areas (tools/ffr/gen_manifest.py).
 constexpr int kW = 1240, kH = 1080, kHeaderH = 112, kTabBarY = 968, kItemRowH = 84, kItemRows = 7, kItemListY = 222;
-constexpr int kPartyCardY = 132, kPartyCardH = 200, kPartyCardGap = 14;
+constexpr int kPartyCardY = 132, kPartyCardH = 192, kPartyCardGap = 14;
 // The Map tab's live map (the manifest's map widgets draw inside this frame; the page draws the frame around it)
 constexpr int kMapX = 30, kMapY = kHeaderH + 16, kMapW = kW - 60, kMapH = kTabBarY - kMapY - 16;
 // The battle page's content, down to the foot of the screen (one tap area, the module hit-tests the tap point: BattleHit)

@@ -71,6 +71,9 @@ uint64_t GameState::Hash() const {
     mix(&guest, 4);
     for (auto& u : units) {
         mix(&u.id, sizeof(int) * 8), mix(&u.level, sizeof(int) * 3), mix(u.stats, sizeof u.stats);
+        mix(&u.sync_points, sizeof u.sync_points);
+        mix(&u.sync_floor, sizeof u.sync_floor);
+        mix(&u.sync_next, sizeof u.sync_next);
         for (int a : u.accessories) mix(&a, 4);
     }
     for (auto& i : inventory) mix(&i, sizeof i);
@@ -1687,6 +1690,19 @@ void Reader::ReadUnitParams(GameState& s) {
     for (const Obj& o : unit_params_)
         if (Alive(o)) by_id[g_.Get<int32_t>(o.addr + kUpId)] = o.addr;
     for (UnitState& u : s.units) {
+        // The save's points belong to this specific wearer and equipped Vision.
+        const auto vp = vision_points_.find(u.vision);
+        if (vp != vision_points_.end()) {
+            const auto sp = vp->second.synchro.find(u.id);
+            if (sp != vp->second.synchro.end()) u.sync_points = sp->second;
+        }
+        const auto mastery = synchro_.find(u.vision);
+        if (u.sync_points >= 0 && mastery != synchro_.end()) {
+            for (const auto& row : mastery->second) {
+                if (row.pts <= u.sync_points) u.sync_floor = std::max(u.sync_floor, row.pts);
+                else if (u.sync_next < 0 || row.pts < u.sync_next) u.sync_next = row.pts;
+            }
+        }
         auto it = by_id.find(u.id);
         if (it == by_id.end()) continue;
         const uint64_t a = it->second;
