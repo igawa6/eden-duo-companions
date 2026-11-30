@@ -49,8 +49,13 @@ struct ConsumableInfo {
     bool party = false;  // TargetType Group: the whole party at once
 };
 
-// What the descriptions' {{EffectNParamM}} tokens name: a skill's effects (SKILL_EFFECT_DATA, table 29), in order, each its ParamList
-using EffectParams = std::vector<std::vector<int>>;
+// What the descriptions' tokens name: a skill's effects (SKILL_EFFECT_DATA, table 29), in order, each its ParamList
+// ({{EffectNParamM}}) and its duration in turns ({EffectNTurn}; -1 not read)
+struct Effect {
+    std::vector<int> params;
+    int turn = -1;
+};
+using EffectParams = std::vector<Effect>;
 struct SkillEffects {
     std::unordered_map<int, EffectParams> skills;    // SKILL_DATA (table 25) id
     std::unordered_map<int, EffectParams> passives;  // PASSIVE_SKILL_DATA (table 26) id
@@ -87,6 +92,9 @@ struct Property {
     int offset = -1, size = 0;
 };
 Property FindProperty(uint64_t ustruct, const std::string& prop, const MemRead& read, const NameOf& name);
+// SKILL_EFFECT_DATA's duration in turns: the one int field named like "turn" (no name is known locally), vouched by the same walk
+// giving ParamList +0x38; -1 when there is none, more than one, or the caution fails
+int EffectTurnOffset(uint64_t effect_row, const MemRead& read, const NameOf& name);
 // A TMap's element stride for primitive keys and values of these sizes (TPair, then the set's HashNextId and HashIndex)
 int MapStride(int key_size, int value_size);
 // Where the save's records are (unitList, found by name), vouched by the same walk giving the checked offsets: the manager's

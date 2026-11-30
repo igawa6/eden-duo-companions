@@ -40,23 +40,37 @@ std::string ItemName(const Art& a, int id) {
 }
 }  // namespace
 
+namespace {
+// A token's value: EffectNParamM the effect's parameter, EffectNTurn its turns, anything else (or what the data lacks) the mark
+std::string TokenValue(const std::string& token, const EffectParams* effects) {
+    int n = 0, m = 0, used = 0;
+    const bool param = std::sscanf(token.c_str(), "Effect%dParam%d%n", &n, &m, &used) == 2 && size_t(used) == token.size();
+    if (!param) used = 0;
+    const bool turn = !param && std::sscanf(token.c_str(), "Effect%dTurn%n", &n, &used) == 1 && used > 0 && size_t(used) == token.size();
+    if (!effects || (!param && !turn) || n < kTokenBase || size_t(n - kTokenBase) >= effects->size()) return kTokenUnknown;
+    const Effect& e = (*effects)[size_t(n - kTokenBase)];
+
+    if (param && m >= kTokenBase && size_t(m - kTokenBase) < e.params.size()) return std::to_string(e.params[size_t(m - kTokenBase)]);
+    if (turn && e.turn >= 0) return std::to_string(e.turn);
+    return kTokenUnknown;
+}
+}  // namespace
+
 std::string ResolveTokens(const std::string& text, const EffectParams* effects) {
     std::string out;
     size_t at = 0;
     while (at < text.size()) {
-        const size_t open = text.find("{{", at);
+        const size_t open = text.find('{', at);
         if (open == std::string::npos) break;
         out.append(text, at, open - at);
-        const size_t close = text.find("}}", open + 2);
-        const std::string token = text.substr(open + 2, close == std::string::npos ? std::string::npos : close - open - 2);
-        at = close == std::string::npos ? text.size() : close + 2;
 
-        // {{EffectNParamM}} -> the effect's parameter, anything else -> the mark
-        int n = 0, m = 0, used = 0;
-        const bool parsed = std::sscanf(token.c_str(), "Effect%dParam%d%n", &n, &m, &used) == 2 && size_t(used) == token.size();
-        const size_t e = size_t(n - kTokenBase), p = size_t(m - kTokenBase);
-        const bool held = parsed && effects && n >= kTokenBase && m >= kTokenBase && e < effects->size() && p < (*effects)[e].size();
-        out += held ? std::to_string((*effects)[e][p]) : kTokenUnknown;
+        // {{token}} or {token}: its value, never the braces (an unclosed one runs to the end)
+        const bool twice = text.compare(open, 2, "{{") == 0;
+        const size_t start = open + (twice ? 2 : 1);
+        const size_t close = text.find(twice ? "}}" : "}", start);
+        const std::string token = text.substr(start, close == std::string::npos ? std::string::npos : close - start);
+        at = close == std::string::npos ? text.size() : close + (twice ? 2 : 1);
+        out += TokenValue(token, effects);
     }
     out.append(text, at);
 

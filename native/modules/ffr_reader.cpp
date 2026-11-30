@@ -1653,6 +1653,22 @@ Property FindProperty(uint64_t ustruct, const std::string& prop, const MemRead& 
     return WalkProperties(ustruct, read, name, [&](uint64_t field, const std::string&, auto&, auto& fname) { return fname(field + 0x20) == prop; });
 }
 
+int EffectTurnOffset(uint64_t effect_row, const MemRead& read, const NameOf& name) {
+    if (FindProperty(effect_row, "ParamList", read, name).offset != 0x38) return -1;
+
+    // the int fields named like "turn" ("return" is not one)
+    std::vector<int> found;
+    WalkProperties(effect_row, read, name, [&](uint64_t field, const std::string& cls, auto&, auto& fname) {
+        std::string n = fname(field + 0x20);
+        std::transform(n.begin(), n.end(), n.begin(), [](unsigned char c) { return char(std::tolower(c)); });
+        const bool turn = n.find("turn") != std::string::npos && n.find("return") == std::string::npos;
+        if (turn && cls == "IntProperty") found.push_back(PropertyAt(field, read, name).offset);
+        return false;  // (every field)
+    });
+
+    return found.size() == 1 ? found[0] : -1;
+}
+
 namespace {
 int Align(int x, int a) { return (x + a - 1) / a * a; }
 bool Primitive(int size) { return size == 1 || size == 2 || size == 4 || size == 8; }
@@ -2007,19 +2023,25 @@ void Reader::LoadSkillTables() {
     skills_loaded_ = !passive_pct_.empty() && !awakening_.empty();
 }
 
-// The effects the descriptions' {{EffectNParamM}} name: every SKILL_EFFECT_DATA's ParamList (+0x38), and each passive's and skill's
+// The effects the descriptions' tokens name: every SKILL_EFFECT_DATA's ParamList (+0x38) and turns, and each passive's and skill's
 // effects in order (their SKILL_EFFECT_BUNDLE list: effectId +0, 0x18 each). The passives' list is at the checked +0x50; the skills'
 // offset comes from the game's reflection (UDataTable.RowStruct +0x28), trusted only when the same walk gives the passives' +0x50
 // and the row structs carry the names they should. Anything else leaves the skills without effects: their tokens show the mark.
 void Reader::LoadEffects(uint64_t effects, uint64_t passives, uint64_t skills) {
-    // every effect's parameters
-    std::unordered_map<int, std::vector<int>> params;
+    const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
+    const NameOf name = [&](uint32_t id) { return Name(id); };
+
+    // every effect's parameters, and its turns where the reflection names them
+    const int turn_at = EffectTurnOffset(g_.Get<uint64_t>(effects + 0x28), read, name);
+    std::unordered_map<int, Effect> params;
     ForEachMap(g_, effects + kDataTableRows, 0x18, [&](uint64_t e) {
         const uint64_t row = g_.Get<uint64_t>(e + 8);
         TArr pl = row ? g_.Get<TArr>(row + 0x38) : TArr{};
         if (!row || pl.num < 0 || pl.num > 16) return true;
-        std::vector<int> p(size_t(pl.num));
-        if (p.empty() || g_.Read(pl.data, p.data(), p.size() * 4)) params[g_.Get<int32_t>(row + 8)] = std::move(p);
+        Effect fx{std::vector<int>(size_t(pl.num))};
+        const int turn = turn_at > 0 ? g_.Get<int32_t>(row + uint64_t(turn_at), -1) : -1;
+        fx.turn = turn >= 0 && turn < 100 ? turn : -1;
+        if (fx.params.empty() || g_.Read(pl.data, fx.params.data(), fx.params.size() * 4)) params[g_.Get<int32_t>(row + 8)] = std::move(fx);
         return true;
     });
 
@@ -2032,7 +2054,7 @@ void Reader::LoadEffects(uint64_t effects, uint64_t passives, uint64_t skills) {
             EffectParams fx;
             for (int k = 0; k < bl.num; ++k) {
                 auto it = params.find(g_.Get<int32_t>(bl.data + 0x18ull * size_t(k)));
-                fx.push_back(it == params.end() ? std::vector<int>{} : it->second);
+                fx.push_back(it == params.end() ? Effect{} : it->second);
             }
             out[g_.Get<int32_t>(row + 8)] = std::move(fx);
             return true;
@@ -2042,8 +2064,6 @@ void Reader::LoadEffects(uint64_t effects, uint64_t passives, uint64_t skills) {
     rows(passives, 0x50, table->passives);
 
     // the skills' list, through the reflection the passives' checked offset vouches for
-    const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
-    const NameOf name = [&](uint32_t id) { return Name(id); };
     const uint64_t passive_row = g_.Get<uint64_t>(passives + 0x28), skill_row = skills ? g_.Get<uint64_t>(skills + 0x28) : 0;
     const bool vouched = Name(g_.Get<uint32_t>(passive_row + 0x18)) == "PASSIVE_SKILL_DATA" &&
                          StructArrayOffset(passive_row, "SKILL_EFFECT_BUNDLE", read, name) == 0x50 &&

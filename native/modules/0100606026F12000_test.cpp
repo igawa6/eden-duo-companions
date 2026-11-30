@@ -667,9 +667,9 @@ void Pages() {
 // The descriptions' {{EffectNParamM}} tokens take the skill's effect parameters; nothing between braces ever shows raw.
 void Descriptions() {
     using ffr::ResolveTokens;
-    const ffr::EffectParams ferocity = {{1, 40, 2}};  // synthetic: Effect1Param2 = 40
+    const ffr::EffectParams ferocity = {{{1, 40, 2}}};  // synthetic: Effect1Param2 = 40
     CHECK(ResolveTokens("Raises ATK by {{Effect1Param2}}%.", &ferocity) == "Raises ATK by 40%.");
-    const ffr::EffectParams two = {{5, -15}, {3, 25}};
+    const ffr::EffectParams two = {{{5, -15}}, {{3, 25}, 2}};  // the second lasts 2 turns, the first's turns are not read
     CHECK(ResolveTokens("{{Effect1Param2}} DEF, {{Effect2Param2}}% MAG for {{Effect2Param1}} turns", &two) == "-15 DEF, 25% MAG for 3 turns");
     const std::string mark = ffr::kTokenUnknown;
     CHECK(ResolveTokens("Up {{Effect3Param1}}%", &two) == "Up " + mark + "%");  // no third effect
@@ -677,18 +677,30 @@ void Descriptions() {
     CHECK(ResolveTokens("{{Turn}} turns", &two) == mark + " turns");             // a token of another kind
     CHECK(ResolveTokens("{{Effect1Param1}}", nullptr) == mark);                    // a skill without effects
     CHECK(ResolveTokens("{{Effect0Param1}}", &two) == mark);
-    CHECK(ResolveTokens("Plain text, {braces} kept.", nullptr) == "Plain text, {braces} kept.");
+    CHECK(ResolveTokens("Plain text, {braces} hidden.", nullptr) == "Plain text, " + mark + " hidden.");  // (changed: braces never show)
     CHECK(ResolveTokens("Cut {{Effect1Par", &two) == "Cut " + mark);               // an unclosed token
     CHECK(ResolveTokens("", &two).empty());
+    // {EffectNTurn}, in single or double braces, and either family in single braces: the effect's turns
+    CHECK(ResolveTokens("Poison for {Effect2Turn} turns", &two) == "Poison for 2 turns");
+    CHECK(ResolveTokens("Poison for {{Effect2Turn}} turns", &two) == "Poison for 2 turns");
+    CHECK(ResolveTokens("{{Effect1Param2}} DEF, {Effect2Param2}% MAG for {Effect2Turn} turns", &two) == "-15 DEF, 25% MAG for 2 turns");
+    CHECK(ResolveTokens("{Effect1Turn} turns", &two) == mark + " turns");  // turns not read for this effect
+    CHECK(ResolveTokens("{Effect3Turn} turns", &two) == mark + " turns");  // no third effect
+    CHECK(ResolveTokens("{Effect2Turn} turns", nullptr) == mark + " turns");
+    CHECK(ResolveTokens("{Effect2Turns} / {Effect2Rate} / {Turn}", &two) == mark + " / " + mark + " / " + mark);  // other families
+    CHECK(ResolveTokens("Cut {Effect2Tu", &two) == "Cut " + mark);
 
     // one resolver for the battle banner and the item pages: a skill, a consumable (its skill), a piece of gear (its passives)
     ffr::GameState s;
     auto fx = std::make_shared<ffr::SkillEffects>();
     fx->skills[400110] = ferocity;
-    fx->skills[100010] = {{1, 120}};
-    fx->passives[900] = {{30, 1, 2}};
+    fx->skills[100010] = {{{1, 120}}};
+    fx->skills[100020] = {{{1, 30}, 3}};
+    fx->skills[400130] = {{{1, 10}, 4}};
+    fx->passives[900] = {{{30, 1, 2}}};
     s.effects = fx;
     s.consumables[1].skill = 100010;
+    s.consumables[2].skill = 100020;
     s.equipment[10001].passives = {900};
     ffr::Art art;
     const std::string long_text = "Steels the user's resolve, raising ATK by {{Effect1Param2}}% until the end of the battle; "
@@ -696,7 +708,9 @@ void Descriptions() {
     art.text = [&](const std::string& ns, const std::string& key) {
         if (ns == "ST_SkillDescription" && key == "SkillDescription400110") return long_text;
         if (ns == "ST_SkillDescription" && key == "SkillDescription400120") return std::string("Hits {{Effect1Param1}} times");
+        if (ns == "ST_SkillDescription" && key == "SkillDescription400130") return std::string("Poisons for {Effect1Turn} turns.");
         if (ns == "ST_ConsumablesDescription" && key == "ConsumablesDescription1") return std::string("Restores {{Effect1Param2}} HP.");
+        if (ns == "ST_ConsumablesDescription" && key == "ConsumablesDescription2") return std::string("Regen {Effect1Param2} for {Effect1Turn} turns.");
         if (ns == "ST_EquipmentDescription" && key == "EquipmentDescription10001") return std::string("Max HP +{{Effect1Param1}}%");
         if (ns == "ST_VisionDescription") return std::string("A vision.");
         return std::string();
@@ -709,8 +723,11 @@ void Descriptions() {
     CHECK(banner.size() == long_text.size() - std::string("{{Effect1Param2}}").size() + 2);  // the whole long text, nothing cut
     s.menu.path = {{1, 400120}};  // a skill the tables do not hold
     CHECK(ffr::ActionDescription(art, s) == "Hits " + mark + " times");
+    s.menu.path = {{1, 400130}};
+    CHECK(ffr::ActionDescription(art, s) == "Poisons for 4 turns.");
     s.menu.path = {{2, 1}};
     CHECK(ffr::ActionDescription(art, s) == "Restores 120 HP.");
+    CHECK(ffr::ItemDesc(art, s, 2) == "Regen 30 for 3 turns.");
     CHECK(ffr::ItemDesc(art, s, 1) == "Restores 120 HP.");
     CHECK(ffr::ItemDesc(art, s, 10001) == "Max HP +30%");
     CHECK(ffr::ItemDesc(art, s, 13001) == "A vision.");
@@ -923,6 +940,27 @@ struct Image {
     }
     ffr::NameOf name() { return [this](uint32_t i) { return i < names.size() ? names[i] : std::string(); }; }
 };
+
+// SKILL_EFFECT_DATA's turns: the one int field named like "turn", found when the same walk gives ParamList at +0x38
+void EffectTurns() {
+    Image m;
+    auto row = [&](const std::vector<std::pair<std::string, int>>& ints, int params_at) {
+        std::vector<uint64_t> fields = {m.prop("IntProperty", "ID", 8, 4), m.prop("ArrayProperty", "ParamList", params_at, 0x10)};
+        for (const auto& [n, at] : ints) fields.push_back(m.prop("IntProperty", n, at, 4));
+        return m.ustruct("SKILL_EFFECT_DATA", fields);
+    };
+    const auto read = m.read();
+    const auto name = m.name();
+    CHECK(ffr::EffectTurnOffset(row({{"Turn", 0x48}}, 0x38), read, name) == 0x48);
+    CHECK(ffr::EffectTurnOffset(row({{"Rate", 0x4c}, {"ContinueTurnNum", 0x50}}, 0x38), read, name) == 0x50);
+    CHECK(ffr::EffectTurnOffset(row({{"Turn", 0x48}}, 0x40), read, name) == -1);                 // the caution fails
+    CHECK(ffr::EffectTurnOffset(row({{"Rate", 0x48}}, 0x38), read, name) == -1);                 // no such field
+    CHECK(ffr::EffectTurnOffset(row({{"MinTurn", 0x48}, {"MaxTurn", 0x4c}}, 0x38), read, name) == -1);  // two: refused
+    CHECK(ffr::EffectTurnOffset(row({{"ReturnRate", 0x48}}, 0x38), read, name) == -1);         // "return" is not a turn
+    const uint64_t bytes = m.ustruct("SKILL_EFFECT_DATA", {m.prop("ArrayProperty", "ParamList", 0x38, 0x10), m.prop("ByteProperty", "Turn", 0x48, 1)});
+    CHECK(ffr::EffectTurnOffset(bytes, read, name) == -1);                                       // not an int
+    CHECK(ffr::EffectTurnOffset(0, read, name) == -1);
+}
 
 // The enemies' affinities and the save's records of them, found by name in the game's reflection (no checked offsets for them)
 // and read only when the same walk gives offsets checked on a device. The enums' raw values are matched by their names.
@@ -1309,6 +1347,7 @@ int main() {
     Story();
     Pages();
     Descriptions();
+    EffectTurns();
     Visions();
     TabIcons();
     MapHints();

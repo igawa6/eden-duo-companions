@@ -145,8 +145,8 @@ std::vector<const UnitState*> Roster(const GameState& s);
 std::string ActionDescription(const Art& a, const GameState& s);
 // An item's description, as the game words it (its tokens filled from its skill or its passives)
 std::string ItemDesc(const Art& a, const GameState& s, int id);
-// A description's {{EffectNParamM}}: the Mth parameter of the Nth effect (both counted from kTokenBase). Any other token, or one
-// the effects do not hold, becomes kTokenUnknown: a token never shows raw.
+// A description's tokens, in single or double braces: {{EffectNParamM}} the Mth parameter of the Nth effect, {EffectNTurn} its
+// turns (both counted from kTokenBase). Any other token, or one the effects do not hold, becomes kTokenUnknown: braces never show.
 constexpr int kTokenBase = 1;  // TODO: confirm on Switch 1.0.1 (HUMAN-TODO: Ferocity must read 40%)
 constexpr const char* kTokenUnknown = "?";
 std::string ResolveTokens(const std::string& text, const EffectParams* effects);
