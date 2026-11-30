@@ -135,7 +135,7 @@ int TargetedEnemy(const GameState& s);
 // boss, HP, break gauge or "Staggered", revealed affinities (as its card), statuses, and the others an area action reaches
 struct TargetSheet {
     const Image* picture = nullptr;
-    std::string name, level, hp, gauge, affinities, others;
+    std::string name, level, hp, gauge, affinities, others, reaction;
     std::vector<std::string> status;
     std::vector<int> kinds;  // each status's StatusKind (its pill's colour)
 };

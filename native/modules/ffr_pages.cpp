@@ -244,12 +244,19 @@ ExpLine SynchroProgress(const UnitState& u) {
     return {rank + Num(u.sync_next - u.sync_points) + " PRM remaining", u.sync_points - u.sync_floor, u.sync_next - u.sync_floor};
 }
 
+static constexpr uint16_t kAllElements = 0x1fe;
+
+static uint16_t SeenElements(const GameState& s, int id) {
+    if (!s.records_ok) return 0;
+    const auto r = s.records.find(id);
+
+    return r == s.records.end() ? 0 : r->second.analyzed ? kAllElements : r->second.revealed & kAllElements;
+}
+
 std::string AffinityLine(const Affinities& a, const GameState& s, int id) {
     static const char* const kShort[6] = {"", "Weak", "Res", "Null", "Abs", "Refl"};  // kReactions, as the card has room for
-    constexpr uint16_t kAll = 0x1fe;  // kElements 1..8
     if (!a.ok || !s.records_ok) return "Affinities n/a";
-    const auto r = s.records.find(id);
-    const uint16_t seen = r == s.records.end() ? 0 : r->second.analyzed ? kAll : r->second.revealed & kAll;
+    const uint16_t seen = SeenElements(s, id);
     if (!seen) return "Not analyzed";
 
     // one group per reaction (weaknesses first), its elements in the game's order; "?" while some are not revealed
@@ -260,7 +267,7 @@ std::string AffinityLine(const Affinities& a, const GameState& s, int id) {
             if (seen >> e & 1 && a.of[e] == k) group += std::string(" ") + kElements[e];
         if (!group.empty()) text += (text.empty() ? "" : " · ") + std::string(kShort[k]) + group;
     }
-    if (seen != kAll) text += text.empty() ? "Weak ?" : " · ?";
+    if (seen != kAllElements) text += text.empty() ? "Weak ?" : " · ?";
 
     return text.empty() ? "No weakness" : text;
 }
@@ -1068,6 +1075,24 @@ std::string ActionIcon(const ActionRef& r) {
     return Ui("Icon/Menu/ICON_Battle_Fight");
 }
 
+std::string TargetReaction(const GameState& s, int index) {
+    if (!s.skill_details || s.menu.path.empty() || TargetedEnemy(s) != index || index < 0) return {};
+    const ActionRef& action = s.menu.path.back();
+    if (action.cat != 1) return {};
+    const auto skill = s.skill_details->find(action.id);
+    if (skill == s.skill_details->end()) return {};
+
+    // the same revealed-element mask as the affinity line
+    const int element = skill->second.element;
+    const BattleUnit& target = s.battle[size_t(index)];
+    if (element < 1 || element >= 9 || !(SeenElements(s, target.id) & (1u << element))) return {};
+    const Affinities affinity = EnemyAffinities(target.aff, s, target.id);
+    const char* labels[] = {"", "Weak", "Resist", "Null", "Absorb"};
+    const unsigned reaction = affinity.of[element];
+
+    return affinity.ok && reaction < std::size(labels) ? labels[reaction] : "";
+}
+
 void UnitCard(Canvas& c, const GameState& s, const Art& a, const Geom::Card& cd, const std::string& name) {
     const BattleUnit& b = s.battle[size_t(cd.unit)];
     const int x = cd.x, y = cd.y, w = cd.w, h = cd.h;
@@ -1121,7 +1146,7 @@ void UnitCard(Canvas& c, const GameState& s, const Art& a, const Geom::Card& cd,
         px -= 4;
     }
     const std::string hp = "HP " + Num(b.hp) + (b.max_hp > 0 ? " / " + Num(b.max_hp) : "");
-    c.Text(*a.regular, hp, tx, y + 47, 20, kInkDim, Align::Left, foe && w >= 245 ? tw * 0.50f : tw);
+    c.Text(*a.regular, hp, tx, y + 47, 20, kInkDim, Align::Left, foe && (w >= 245 || targeted) ? tw * 0.55f : tw);
     Bar(c, tx, y + 51, tw, 8, b.hp, b.max_hp, foe ? kFoe : kHp, foe ? kFoeBack : kHpBack);
     const int value = foe ? b.bp : b.mp, max = foe ? b.max_bp : b.max_mp;
     if (value >= 0 && max > 0 && h >= 90) {  // (a fifth row is too short for it)
@@ -1134,9 +1159,14 @@ void UnitCard(Canvas& c, const GameState& s, const Art& a, const Geom::Card& cd,
         c.Text(*a.regular, "LB", x + w - 8, y + 79, 16, full ? kGold : kInkDim, Align::Right);
         Bar(c, tx, y + 91, tw, 4, full ? b.lb.max : b.lb.cur, b.lb.max, full ? kGold : C(0xFFB8D8E8), kMpBack);
     }
-    if (foe && w >= 245) {  // (what is revealed in a lighter ink than what is not)
-        const std::string affinities = AffinityLine(EnemyAffinities(b.aff, s, b.id), s, b.id);  // (as its Bestiary card)
-        c.Text(*a.regular, affinities, x + w - 8, y + 47, 18, Revealed(affinities) ? kInkDim : kInkFaint, Align::Right, tw * 0.48f);
+    if (foe) {
+        const std::string reaction = targeted ? TargetReaction(s, cd.unit) : "";
+        if (!reaction.empty()) {
+            c.Text(*a.bold, reaction, x + w - 8, y + 47, 18, kGold, Align::Right, tw * 0.42f);
+        } else if (w >= 245) {
+            const std::string affinities = AffinityLine(EnemyAffinities(b.aff, s, b.id), s, b.id);
+            c.Text(*a.regular, affinities, x + w - 8, y + 47, 18, Revealed(affinities) ? kInkDim : kInkFaint, Align::Right, tw * 0.48f);
+        }
     }
 }
 
@@ -1184,6 +1214,7 @@ void CommandWindow(Canvas& c, const GameState& s, const Art& a, const Geom& g) {
         c.Text(*a.title, t.name, tx, y0 + 40, 34, kFoeInk, Align::Left, px + pw - 10 - tx, kShadow);
         if (!t.level.empty()) c.Text(*a.bold, t.level, tx, y0 + 76, 24, b.boss ? kGold : kInkDim, Align::Left, px + pw - 10 - tx);
         if (!t.others.empty()) c.Text(*a.regular, t.others, tx, y0 + 106, 22, kInkDim, Align::Left, px + pw - 10 - tx);
+        if (!t.reaction.empty()) c.Text(*a.bold, t.reaction, px + pw - 10, y0 + 106, 22, kGold, Align::Right, pw / 3);
         const int y1 = y0 + std::max(pic, 112) + 34;
         c.Text(*a.regular, t.hp, px + 10, y1, 22, kInkDim, Align::Left, pw - 24);
         Bar(c, px + 10, y1 + 6, pw - 24, 10, b.hp, b.max_hp, kFoe, kFoeBack);
@@ -1452,6 +1483,7 @@ TargetSheet TargetOf(const Art& a, const GameState& s, int i) {
     t.hp = "HP " + Num(b.hp) + (b.max_hp > 0 ? " / " + Num(b.max_hp) : "");
     t.gauge = b.staggered ? "Staggered" : b.bp >= 0 && b.max_bp > 0 ? "BP " + Num(b.bp) + " / " + Num(b.max_bp) : "";
     t.affinities = AffinityLine(EnemyAffinities(b.aff, s, b.id), s, b.id);
+    t.reaction = TargetReaction(s, i);
     if (b.status_ok) t.status = StatusPills(b.status, int(b.status.size()));
     for (size_t k = 0; k < t.status.size() && t.status[k][0] != '+'; ++k) t.kinds.push_back(b.status[k].kind);
     const size_t more = s.menu.sub.size();

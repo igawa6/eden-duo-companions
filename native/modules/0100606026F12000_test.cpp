@@ -941,6 +941,44 @@ struct Image {
     ffr::NameOf name() { return [this](uint32_t i) { return i < names.size() ? names[i] : std::string(); }; }
 };
 
+void TargetReaction() {
+    ffr::GameState s;
+    ffr::Art a;
+    a.text = [](const std::string&, const std::string&) { return std::string(); };
+    a.image = [](const std::string&) -> const ffr::Image* { return nullptr; };
+    s.battle.resize(1);
+    auto& enemy = s.battle.front();
+    enemy.id = 71;
+    enemy.unit = 0x1000;
+    enemy.enemy = true;
+    enemy.aff.ok = true;
+    enemy.aff.of[2] = 1;
+    s.records_ok = true;
+    s.menu.valid = s.menu.open = true;
+    s.menu.state = 1;
+    s.menu.path = {{1, 43210}};
+    s.menu.targets = {enemy.unit};
+    auto details = std::make_shared<ffr::SkillDetails>();
+    (*details)[43210].element = 2;
+    s.skill_details = details;
+    auto reaction = [&]() { return ffr::TargetOf(a, s, 0).reaction; };
+    CHECK(reaction().empty());
+    s.records[71].revealed = 1 << 2;
+    CHECK(reaction() == "Weak");
+    s.records[71].revealed = 0;
+    s.records[71].analyzed = true;
+    enemy.aff.of[2] = 2;
+    CHECK(reaction() == "Resist");
+    enemy.aff.of[2] = 3;
+    CHECK(reaction() == "Null");
+    enemy.aff.of[2] = 4;
+    CHECK(reaction() == "Absorb");
+    enemy.aff.of[2] = 5;
+    CHECK(reaction().empty());
+    (*details)[43210].element = 0;
+    CHECK(reaction().empty());
+}
+
 void SkillDescriptionDetails() {
     Image m;
     const auto fire = m.uenum({{"eElement::None", 0}, {"eElement::Fire", 33}});
@@ -1849,6 +1887,7 @@ int main() {
     LimitBurst();
     BattleResists();
     TargetCard();
+    TargetReaction();
     SavedBestiary();
     ExpCurves();
     Reflection();
