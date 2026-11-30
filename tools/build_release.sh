@@ -16,6 +16,7 @@
 #   0100606026F12000-FinalFantasyResonance-<ver>.dsmod.zip (opt-in GAMES=ffr)
 #   0100F2C0115B6000-TearsOfTheKingdom-<ver>.dsmod.zip (opt-in GAMES=totk)
 #   010062E01FE0C000-TimeStrangerFieldGuide-<ver>.dsmod.zip (opt-in GAMES=dsts)
+#   01003D200BAA2000-ExplorersJournal-<ver>.dsmod.zip (opt-in GAMES=rtdx)
 #
 # usage: tools/build_release.sh [out dir]            (default: dist)
 #
@@ -42,10 +43,11 @@
 #   FFR_LINUX_SO / FFR_ANDROID_SO       FINAL FANTASY RESONANCE (dsmod-ffr, opt-in GAMES=ffr)
 #   TOTK_LINUX_SO / TOTK_ANDROID_SO     The Legend of Zelda: Tears of the Kingdom (dsmod-totk, opt-in GAMES=totk)
 #   DSTS_LINUX_SO / DSTS_ANDROID_SO     Digimon Story Time Stranger (dsmod-dsts, opt-in GAMES=dsts)
+#   RTDX_LINUX_SO / RTDX_ANDROID_SO     Pokemon Mystery Dungeon: Rescue Team DX (dsmod-rtdx, opt-in GAMES=rtdx)
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
 # LA_VERSION, MK8D_VERSION, WONDER_VERSION, LP_VERSION, LP_PEARL_VERSION, CTR_VERSION, DQ3_VERSION,
 # CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.0
-# FFR_VERSION to 1.0.4, TOTK_VERSION to 1.0.0 and DSTS_VERSION to 1.0.0.
+# FFR_VERSION to 1.0.4, TOTK_VERSION to 1.0.0, DSTS_VERSION to 1.0.0 and RTDX_VERSION to 1.0.0.
 # GAMES selects which archives to build (default: "p5r dread la mk8d wonder acnh fe3h isaac
 # lp lp-pearl ctr dq3 ce p3p"); only the selected
 # games' modules are required.
@@ -112,6 +114,9 @@ if want totk; then
 fi
 if want dsts; then
   : "${DSTS_LINUX_SO:?set DSTS_LINUX_SO}" "${DSTS_ANDROID_SO:?set DSTS_ANDROID_SO}"
+fi
+if want rtdx; then
+  : "${RTDX_LINUX_SO:?set RTDX_LINUX_SO}" "${RTDX_ANDROID_SO:?set RTDX_ANDROID_SO}"
 fi
 PY=${PYTHON:-python3}
 export PYTHONDONTWRITEBYTECODE=1
@@ -258,5 +263,13 @@ if want dsts; then
   pkg TimeStrangerFieldGuide TimeStrangerFieldGuide "${DSTS_VERSION:-1.0.0}" --min-runtime 19 \
     --module "linux-x86_64=$DSTS_LINUX_SO" --module "android-arm64-v8a=$DSTS_ANDROID_SO" \
     --build-id 135C83CDEA06AEC2
+fi
+if want rtdx; then
+  # Game 1.0.0: Eden Duo build 9DDA1EFEEF70DE46... and Peanuts Native build CA19D0695861144B... in one package
+  # (one module, the build id picks the pins); other builds are refused and the pages say so.
+  pkg ExplorersJournal ExplorersJournal "${RTDX_VERSION:-1.0.0}" --min-runtime 18 \
+    --module "linux-x86_64=$RTDX_LINUX_SO" --module "android-arm64-v8a=$RTDX_ANDROID_SO" \
+    --build-id 9DDA1EFEEF70DE46821AEA8429CA22CF00000000000000000000000000000000 \
+    --build-id CA19D0695861144B8A0FD0C438264A7600000000000000000000000000000000
 fi
 (cd "$OUT" && sha256sum ./*.dsmod.zip)

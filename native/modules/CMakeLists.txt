@@ -1650,6 +1650,23 @@ if(BUILD_TESTING AND NOT ANDROID)
     dsmod_add_test(dsmod-dsts KEEP_ASSERTS SOURCES 010062E01FE0C000_test.cpp 010062E01FE0C000.cpp)
 endif()
 
+# Pokemon Mystery Dungeon: Rescue Team DX 1.0.0 (builds 9DDA1EFEEF70DE46 and CA19D0695861144B): Explorer's Journal.
+# Pictures, the game's font, text and the guide's game data (camps, dungeons, items, Wonder Mail) are read at
+# runtime from the player's own romfs and asset bundles; the package ships identifiers, offsets and hashes only
+# (tools/rescue-team-dx). Test: synthetic tables, no game files needed.
+dsmod_add_module(dsmod-rtdx EXCLUDE_FROM_ALL
+    TITLE 01003D200BAA2000
+    SOURCES 01003D200BAA2000.cpp rtdx_art.cpp rtdx_db.cpp rtdx_ui.cpp
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions)
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-rtdx KEEP_ASSERTS SOURCES 01003D200BAA2000_test.cpp 01003D200BAA2000.cpp rtdx_art.cpp rtdx_ui.cpp)
+endif()
+if(BUILD_TESTING AND NOT ANDROID AND Python3_Interpreter_FOUND)
+    add_test(NAME dsmod-rtdx-package
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/rescue-team-dx/check_package.py")
+    set_tests_properties(dsmod-rtdx-package PROPERTIES SKIP_RETURN_CODE 77)
+endif()
+
 # Pokemon Legends: Arceus 1.1.1: map and guarded native throw selector; reuse the companion BNTX decoder.
 set(PLA_SOURCES 01001F5010DFA000.cpp pla_font.cpp pla_packed_ui.cpp ${DQ3_OOZ_SOURCES} acnh_tex.cpp
     "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp")

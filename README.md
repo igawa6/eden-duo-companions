@@ -58,6 +58,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 38 | [Digimon Story Time Stranger](#digimon-story-time-stranger) | `010062E01FE0C000` | 1.2.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/digimon-story-time-stranger-1.0.0) | ⭐<br><a href="https://github.com/TorchicIsla"><img src="https://img.shields.io/badge/TorchicIsla-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="TorchicIsla"></a> |
 | 39 | [Pokémon Legends: Arceus](#pokemon-legends-arceus) | `01001F5010DFA000` | 1.1.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/pokemon-legends-arceus-1.0.0) | 🗳️<br><a href="https://ko-fi.com/polls/5th-Poll-Next-Switch-Game-on-Eden-Duo-Y2S729BJ48"><img src="https://img.shields.io/badge/Poll_Winner-1ABC9C?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Poll Winner"></a> |
 | 40 | [Xenoblade Chronicles X: Definitive Edition](#xenoblade-chronicles-x-definitive-edition) | `0100453019AA8000` | 1.0.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/xenoblade-chronicles-x-definitive-edition-1.0.0) | 🥇<br><a href="https://ko-fi.com/Q5X32A9KIV"><img src="https://img.shields.io/badge/Pokemonlover-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Pokemonlover"></a> |
+| 41 | [Pokémon Mystery Dungeon: Rescue Team DX](#pokemon-mystery-dungeon-rescue-team-dx) | `01003D200BAA2000` | 1.0.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/pokemon-mystery-dungeon-rescue-team-dx-1.0.0) | ⭐<br><a href="https://github.com/TorchicIsla"><img src="https://img.shields.io/badge/TorchicIsla-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="TorchicIsla"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1320,6 +1321,40 @@ The FrontierNav map, your party and your Skell on the second screen, so the top 
 
 The companion ships no game art: the map, UI frames, icons, fonts, portraits, names and the Skell model are read from your own game files.
 Code: GPL-3.0-or-later.
+
+</details>
+
+---
+
+<a id="pokemon-mystery-dungeon-rescue-team-dx"></a>
+
+## Pokémon Mystery Dungeon: Rescue Team DX
+
+⭐ <a href="https://github.com/TorchicIsla"><img src="https://img.shields.io/badge/TorchicIsla-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="TorchicIsla"></a>
+
+<details>
+<summary>Screenshots and details</summary>
+
+`01003D200BAA2000` · game version 1.0.0 (Eden Duo build `9DDA1EFEEF70DE46821AEA8429CA22CF`, Peanuts Native build `CA19D0695861144B8A0FD0C438264A76`) · companion 1.0.0 (Explorer's Journal) · runtime 18
+
+| Home | Bag | Wonder Mail |
+|:---:|:---:|:---:|
+| <img src="screenshots/pokemon-mystery-dungeon-rescue-team-dx/home.png" width="300" alt="Rescue Team DX: the home page with your team, bag and rescue camps"> | <img src="screenshots/pokemon-mystery-dungeon-rescue-team-dx/bag.png" width="300" alt="Rescue Team DX: the bag with item icons and category tabs"> | <img src="screenshots/pokemon-mystery-dungeon-rescue-team-dx/wondermail.png" width="300" alt="Rescue Team DX: a Wonder Mail code page with reward icons (code blurred)"> |
+
+An explorer's journal on the second screen. It reads the running game and never changes it.
+
+- **Home.** Your team, your bag and the dungeon you are in, always one glance away.
+- **Rescue camps.** Every camp, its residents, what you own and what is left to unlock. Tap a resident to mark it recruited, or hold for its profile, moves and where to find it.
+- **Dungeon guide.** The Pokémon on each floor with their levels, the items you can find, and whether their camp is ready.
+- **Recruit log.** Your collection by generation, filtered by recruited or missing.
+- **Your bag.** Read from your save, duplicates merged into counts. Tap an item for what it does and which dungeons drop it.
+- **Wonder Mail.** All 74 Wonder Mails with their name, reward icons and code, ready to type in at the counter. Filter by what is left to claim.
+- **From your game files.** The package ships no game pictures, text or data. Portraits, item and mail icons, backdrops, the menu font, names, descriptions, mail titles, codes and rewards are read from your own game at run time.
+- **Limits.** English text only. Game version 1.0.0 only; on any other version every page says "Needs Rescue Team DX 1.0.0". Recruited Pokémon can follow your game or be ticked by hand (a setting); claimed Wonder Mail is ticked by hand, because the game's own record of used codes is not read. Tested on Eden Duo and Peanuts Native on an AYN Thor.
+
+Requires Eden Duo 1.1.0 or newer (runtime 18), or Peanuts Native.
+
+Contributed by [TorchicIsla](https://github.com/TorchicIsla). Code: GPL-3.0-or-later. [Build and test](tools/rescue-team-dx/README.md)
 
 </details>
 
