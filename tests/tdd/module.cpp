@@ -178,4 +178,13 @@ void SessionChecks() {
     assert(OnAction(&roster, "member", 1) == EDEN_DSMOD_TRUE && roster.view.member == 5);
     assert(OnAction(&roster, "back", 0) == EDEN_DSMOD_TRUE && roster.view.party_page == 1);
     assert(OnAction(&roster, "party_page", -1) == EDEN_DSMOD_TRUE && roster.view.party_page == 0);
+
+    // the quest pin follows the same map projection as the game's other markers
+    ffr::MapState town;
+    town.valid = true;
+    town.texture = "Test";
+    town.bw = town.bh = 100;
+    town.icons = {{0, 0, "!"}, {0, 0, "!"}};
+    const auto frame = Frame(town);
+    assert(frame.icons.size() == 1 && frame.icons[0].src == "module:ffr:goal:available");
 }

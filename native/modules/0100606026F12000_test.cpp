@@ -941,6 +941,46 @@ struct Image {
     ffr::NameOf name() { return [this](uint32_t i) { return i < names.size() ? names[i] : std::string(); }; }
 };
 
+void QuestNpcHeads() {
+    Image m;
+    const auto tag_struct = m.ustruct("GameplayTag", {m.prop("NameProperty", "TagName", 0, 8)});
+    const auto tag = m.prop("StructProperty", "IconTag", 8, 8);
+    m.put(tag + 0x70, tag_struct, 8);
+    const auto head_struct = m.ustruct("UIObjectHeadData", {tag});
+    const auto head_data = m.prop("StructProperty", "HeadData", 0x60, 0x20);
+    m.put(head_data + 0x70, head_struct, 8);
+    const auto field_struct = m.ustruct("FieldObjectData", {m.prop("SoftObjectProperty", "ReferenceActor", 0x30, 0x18)});
+    const auto field_data = m.prop("StructProperty", "ObjectData", 0x58, 0x58);
+    m.put(field_data + 0x70, field_struct, 8);
+    const auto field_cls = m.ustruct("CPP_VM_FieldObject", {m.prop("IntProperty", "ObjectId", 0x30, 4), field_data});
+    const auto field_vm = m.prop("ObjectProperty", "FieldObjectVM", 0x40, 8);
+    m.put(field_vm + 0x70, field_cls, 8);
+    const auto head_cls = m.ustruct("VM_ObjectHead_C", {m.prop("IntProperty", "ObjectId", 0x38, 4), field_vm, head_data,
+                                                          m.boolean("bIsDisplay", 0x80, 0, 2)});
+    const auto field = m.alloc(0xb0);
+    const auto head = m.alloc(0x88);
+    m.put(head + 0x38, 51, 4);
+    m.put(head + 0x40, field, 8);
+    m.put(head + 0x68, m.id("UI.NPC.QuestAvailable"), 4);
+    m.put(head + 0x80, 3, 1);
+    m.put(field + 0x10, field_cls, 8);
+    m.put(field + 0x30, 51, 4);
+    m.put(field + 0x58 + 0x30, 211, 4);
+    m.put(field + 0x58 + 0x34, 431, 4);
+    const auto layout = ffr::QuestHeadLayoutOf(head_cls, m.read(), m.name());
+    auto observed = [&]() { return ffr::ReadQuestHead(head, layout, m.read(), m.name()); };
+    const ffr::QuestHead shown = observed();
+    CHECK(shown.id == 51 && shown.index == 211 && shown.serial == 431);
+    m.put(field + 0x30, 52, 4);
+    CHECK(observed().id == -1);
+    m.put(field + 0x30, 51, 4);
+    m.put(head + 0x80, 1, 1);
+    CHECK(observed().id == -1);
+    m.put(head + 0x80, 3, 1);
+    m.put(head + 0x68, m.id("UI.NPC.Talk"), 4);
+    CHECK(observed().id == -1);
+}
+
 void BattleLocations() {
     ffr::BestiaryLog dex;
     ffr::MapState map;
@@ -1994,6 +2034,7 @@ int main() {
     Scrolls();
     Bestiary();
     BattleLocations();
+    QuestNpcHeads();
     Story();
     Pages();
     Descriptions();

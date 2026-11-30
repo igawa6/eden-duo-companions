@@ -134,7 +134,7 @@ MapFrame Frame(const ffr::MapState& m) {
     for (auto& ic : m.icons) {  // (the reader leaves the world map's empty)
         const double x = f.X(ic.x), y = f.Y(ic.y);
         if (x < 0 || y < 0 || x > f.n || y > f.n || int(f.icons.size()) >= kMaxIcons) continue;
-        const std::string src = std::string(kKeys) + "ui:Icon/MAP/" + ic.icon;
+        const std::string src = std::string(kKeys) + (ic.icon == "!" ? "goal:available" : "ui:Icon/MAP/" + ic.icon);
         const bool duplicate = std::any_of(f.icons.begin(), f.icons.end(), [&](const MapFrame::Pin& p) {
             return p.x == x && p.y == y && p.src == src;
         });
@@ -1504,7 +1504,7 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         c.Fill(int(cx - r * 0.12f), int(cy - r * 0.5f), int(r * 0.24f) + 1, int(r * 0.55f), ffr::C(0xFFF2F5F7));
         c.Fill(int(cx - r * 0.12f), int(cy + r * 0.18f), int(r * 0.24f) + 1, int(r * 0.24f) + 1, ffr::C(0xFFF2F5F7));
     };
-    if (k == "goal" || k == "goal:side" || k == "goal:both") {  // an objective: the game's quest map icon on a gold (side quests: blue) badge
+    if (k == "goal" || k == "goal:side" || k == "goal:both" || k == "goal:available") {  // an objective: the game's quest map icon on a gold (side quests: blue) badge
         ffr::Canvas c(128, 128);
         const bool both = k == "goal:both";
         const float r = both ? 46.f : 54.f, cx = both ? 56.f : 64.f;
@@ -1512,7 +1512,8 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         c.Disc(cx, cx, r, k == "goal:side" ? kBlue : kGold);
         c.Disc(cx, cx, r - 7, ffr::C(0xF0182C3A));
         const int is = int(r * 1.48f);
-        if (const ffr::Image* ic = img("FFRS/Content/UI/Textures/Icon/MAP/ICON_MAP_L_Check.uasset")) c.Blit(*ic, int(cx) - is / 2, int(cx) - is / 2, is, is);
+        const ffr::Image* icon = k != "goal:available" ? img("FFRS/Content/UI/Textures/Icon/MAP/ICON_MAP_L_Check.uasset") : nullptr;
+        if (icon) c.Blit(*icon, int(cx) - is / 2, int(cx) - is / 2, is, is);
         else c.Fill(int(cx) - 6, int(cx) - 30, 12, 40, ffr::C(0xFFF2F5F7)), c.Fill(int(cx) - 6, int(cx) + 18, 12, 12, ffr::C(0xFFF2F5F7));
         if (both) side_badge(c, 100, 100, 22);
         return send(c);
