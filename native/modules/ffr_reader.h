@@ -102,10 +102,18 @@ std::map<int, EnemyRecord> ReadRecords(uint64_t save, const RecordLayout& l, con
 struct AffinityLayout {
     bool ok = false;
     int offset = -1, stride = 0, value_offset = 0, key_size = 0, value_size = 0;
+    uint8_t boss_mask = 0;  // IsBoss's mask in its byte (+0x150)
     std::map<int64_t, int> element_of, reaction_of;  // raw values -> kElements / kReactions index (-1: a name not known)
 };
 AffinityLayout AffinityLayoutOf(uint64_t unit_param, const MemRead& read, const NameOf& name);
 Affinities ReadAffinities(uint64_t row, const AffinityLayout& l, const MemRead& read);
+struct BestiaryEntry;
+// Whether a live unit's row (its CPP_UnitParameter +0xc8) copies this unit table row: id (+0x30: the live id +0xf8), Level (+0x38),
+// FaceIconId (+0x188) and IsBoss (under its mask)
+bool RowMatches(uint64_t live_row, uint64_t table_row, const AffinityLayout& l, const MemRead& read);
+// What a unit table row gives the Bestiary: level, face, boss, affinities, and its HP (MaxHitPoint +0x58) only when hp_ok (the
+// reflection puts it there) on Normal difficulty (1: the battle scales the table's HP by the difficulty)
+BestiaryEntry TableEnemy(int id, uint64_t row, const AffinityLayout& l, bool hp_ok, int difficulty, const MemRead& read);
 // A member's synchro milestones from its Vision's mastery table (each row's masteryPoint): the last reached and the next
 void SynchroMilestones(const std::vector<int>& milestones, UnitState& u);
 
@@ -523,6 +531,7 @@ private:
     std::unordered_map<int, uint64_t> unit_rows_;           // the unit table's rows by id
     std::unordered_map<int, BestiaryEntry> table_cache_;    // what a row holds for the Bestiary, read once
     bool table_vouched_ = false, table_refused_ = false, table_hp_ok_ = false;
+    int table_difficulty_ = -1;
     uint64_t record_cls_ = 0, records_save_ = 0, records_ms_ = 0, unit_table_ms_ = 0;
     RecordLayout record_layout_;
     std::map<int, EnemyRecord> records_;

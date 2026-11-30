@@ -1063,10 +1063,11 @@ void Reader::ReadBattle(GameState& s) {
 }
 
 // The unit table's stats of the save's monsters, for the Bestiary. A row's id is at +0x30 (the live unit's id +0xf8 and its row held
-// at +0xc8); the rows are trusted once a live enemy's row matches its table row (id, level, FaceIconId, IsBoss), and refused for
-// this launch at the first that does not. The HP only on Normal difficulty (the battle scales the table's by the difficulty).
+// at +0xc8); the rows are trusted once a live enemy's row matches its table row (RowMatches), and refused for this launch at the
+// first that does not.
 void Reader::ReadTableEnemies(GameState& s) {
-    constexpr uint64_t kRowId = kUpId - kUpRow, kRowLevel = kUpLevel - kUpRow, kRowMaxHp = kUpMaxHp - kUpRow;
+    constexpr uint64_t kRowId = kUpId - kUpRow;
+    static_assert(kRowId == 0x30 && kUpLevel - kUpRow == 0x38 && kUpMaxHp - kUpRow == 0x58);  // (RowMatches, TableEnemy)
     if (!unit_table_ || !s.records_ok || table_refused_) return;
 
     // the rows by id, once
@@ -1077,39 +1078,27 @@ void Reader::ReadTableEnemies(GameState& s) {
         });
 
     // the vouch: a live enemy's row is a copy of its table row
+    const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
     for (const BattleUnit& b : s.battle) {
         const auto r = unit_rows_.find(b.id);
         if (table_vouched_ || !b.enemy || r == unit_rows_.end()) continue;
-        auto same = [&](uint64_t at, size_t n) {
-            uint8_t live[4] = {}, row[4] = {};
-            return g_.Read(b.param + kUpRow + at, live, n) && g_.Read(r->second + at, row, n) && std::memcmp(live, row, n) == 0;
-        };
-        const bool match = same(kRowId, 4) && same(kRowLevel, 4) && same(0x188, 4) && same(0x150, 1);
+        const bool match = RowMatches(b.param + kUpRow, r->second, affinity_layout_, read);
         (match ? table_vouched_ : table_refused_) = true;
         if (!match) return;
     }
     if (!table_vouched_) return;
 
-    // each monster the save knows, read once
-    const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
+    // each monster the save knows, read once (again when the difficulty changes)
+    if (s.difficulty != table_difficulty_) table_cache_.clear(), table_difficulty_ = s.difficulty;
     for (const auto& [id, rec] : s.records) {
         if (!rec.analyzed && rec.defeats <= 0) continue;
         auto c = table_cache_.find(id);
         if (c == table_cache_.end()) {
-            BestiaryEntry e{id};
             const auto r = unit_rows_.find(id);
-            if (r != unit_rows_.end()) {
-                const int level = g_.Get<int32_t>(r->second + kRowLevel), hp = g_.Get<int32_t>(r->second + kRowMaxHp);
-                e.level = level > 0 && level < 1000 ? level : -1;
-                e.max_hp = table_hp_ok_ && hp > 0 && hp < 100000000 ? hp : -1;
-                e.face = std::clamp(g_.Get<int32_t>(r->second + 0x188), 0, 99999);
-                e.boss = g_.Get<uint8_t>(r->second + 0x150) & 1;
-                e.aff = ReadAffinities(r->second, affinity_layout_, read);
-            }
-            c = table_cache_.emplace(id, e).first;
+            const uint64_t row = r == unit_rows_.end() ? 0 : r->second;
+            c = table_cache_.emplace(id, TableEnemy(id, row, affinity_layout_, table_hp_ok_, s.difficulty, read)).first;
         }
         s.table_enemies[id] = c->second;
-        if (s.difficulty != 1) s.table_enemies[id].max_hp = -1;  // (eGameDifficulty: 0 Easy, 1 Normal, 2 Expert)
     }
 }
 
@@ -1785,11 +1774,37 @@ AffinityLayout AffinityLayoutOf(uint64_t unit_param, const MemRead& read, const 
     l.reaction_of = EnumIndex(EnumOf(value, read), kReactions, read, name);
     if (l.element_of.empty() || l.reaction_of.empty()) return l;
 
-    l.offset = list.offset, l.key_size = key.size, l.value_size = value.size;
+    l.offset = list.offset, l.key_size = key.size, l.value_size = value.size, l.boss_mask = boss_mask;
     l.stride = MapStride(key.size, value.size), l.value_offset = MapValueOffset(key.size, value.size);
     l.ok = true;
 
     return l;
+}
+
+bool RowMatches(uint64_t live_row, uint64_t table_row, const AffinityLayout& l, const MemRead& read) {
+    struct Head { int32_t id, pad, level; } live{}, row{};
+    int32_t faces[2] = {};
+    uint8_t boss[2] = {};
+    const bool ok = l.boss_mask && read(live_row + 0x30, &live, sizeof live) && read(table_row + 0x30, &row, sizeof row) &&
+                    read(live_row + 0x188, &faces[0], 4) && read(table_row + 0x188, &faces[1], 4) &&
+                    read(live_row + 0x150, &boss[0], 1) && read(table_row + 0x150, &boss[1], 1);
+
+    return ok && live.id == row.id && live.level == row.level && faces[0] == faces[1] && (boss[0] & l.boss_mask) == (boss[1] & l.boss_mask);
+}
+
+BestiaryEntry TableEnemy(int id, uint64_t row, const AffinityLayout& l, bool hp_ok, int difficulty, const MemRead& read) {
+    BestiaryEntry e{id};
+    int32_t level = 0, hp = 0, face = 0;
+    uint8_t boss = 0;
+    if (!row || !read(row + 0x38, &level, 4) || !read(row + 0x58, &hp, 4) || !read(row + 0x188, &face, 4) || !read(row + 0x150, &boss, 1))
+        return e;
+    e.level = level > 0 && level < 1000 ? level : -1;
+    e.max_hp = hp_ok && difficulty == 1 && hp > 0 && hp < 100000000 ? hp : -1;  // (eGameDifficulty: 0 Easy, 1 Normal, 2 Expert)
+    e.face = std::clamp(face, 0, 99999);
+    e.boss = boss & l.boss_mask;
+    e.aff = ReadAffinities(row, l, read);
+
+    return e;
 }
 
 Affinities ReadAffinities(uint64_t row, const AffinityLayout& l, const MemRead& read) {

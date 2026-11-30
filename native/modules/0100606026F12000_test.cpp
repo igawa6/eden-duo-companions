@@ -990,7 +990,7 @@ void SaveAffinities() {
     // UNIT_PARAMETER: its ElementResistanceList Map<eElement, eResistance>, vouched by FaceIconId +0x188 and IsBoss +0x150
     auto unit_param = [&](int face_at, const std::string& list_cls) {
         const uint64_t list = map_prop(list_cls, "ElementResistanceList", 0x1a0, enum_prop("EnumProperty", elements), enum_prop("ByteProperty", reactions));
-        return m.ustruct("UNIT_PARAMETER", {m.prop("IntProperty", "Level", 0x38, 4), m.boolean("IsBoss", 0x150, 0, 0xff),
+        return m.ustruct("UNIT_PARAMETER", {m.prop("IntProperty", "Level", 0x38, 4), m.boolean("IsBoss", 0x150, 0, 0x01),
                                             m.prop("IntProperty", "FaceIconId", face_at, 4), list});
     };
     const ffr::AffinityLayout al = ffr::AffinityLayoutOf(unit_param(0x188, "MapProperty"), m.read(), m.name());
@@ -1008,6 +1008,27 @@ void SaveAffinities() {
     CHECK(!ffr::ReadAffinities(row, ffr::AffinityLayout{}, m.read()).ok);
     CHECK(!ffr::AffinityLayoutOf(unit_param(0x18c, "MapProperty"), m.read(), m.name()).ok);  // FaceIconId elsewhere
     CHECK(!ffr::AffinityLayoutOf(unit_param(0x188, "ArrayProperty"), m.read(), m.name()).ok);  // not a map
+
+    // the Bestiary's table rows: trusted when a live unit's row copies its table row; HP on Normal only, where it was found
+    auto unit_row = [&](int id, int level, int face, uint8_t boss) {
+        const uint64_t at = m.alloc(0x200);
+        m.put(at + 0x30, uint64_t(id), 4), m.put(at + 0x38, uint64_t(level), 4), m.put(at + 0x58, 1200, 4);
+        m.put(at + 0x188, uint64_t(face), 4), m.put(at + 0x150, boss, 1);
+        m.tmap(at + 0x1a0, 0xc, 1, {{2, 2}}, 1, 1);  // Fire weak
+        return at;
+    };
+    const uint64_t table_row = unit_row(5, 12, 33, 0x01);
+    CHECK(ffr::RowMatches(unit_row(5, 12, 33, 0x01), table_row, al, m.read()));
+    CHECK(ffr::RowMatches(unit_row(5, 12, 33, 0x81), table_row, al, m.read()));  // another bit in IsBoss's byte
+    CHECK(!ffr::RowMatches(unit_row(5, 13, 33, 0x01), table_row, al, m.read()));  // another level
+    CHECK(!ffr::RowMatches(unit_row(6, 12, 33, 0x01), table_row, al, m.read()));  // another unit
+    CHECK(!ffr::RowMatches(unit_row(5, 12, 34, 0x01), table_row, al, m.read()) && !ffr::RowMatches(unit_row(5, 12, 33, 0), table_row, al, m.read()));
+    auto e = ffr::TableEnemy(5, table_row, al, true, 1, m.read());
+    CHECK(e.id == 5 && e.level == 12 && e.face == 33 && e.boss && e.max_hp == 1200 && e.aff.ok && e.aff.of[1] == 1 && e.seen == 0);
+    CHECK(ffr::TableEnemy(5, table_row, al, true, 2, m.read()).max_hp == -1);   // Expert: the battle's HP is not the table's
+    CHECK(ffr::TableEnemy(5, table_row, al, false, 1, m.read()).max_hp == -1);  // MaxHitPoint not where it should be
+    e = ffr::TableEnemy(7, 0, al, true, 1, m.read());  // no row for this id
+    CHECK(e.id == 7 && e.level == -1 && e.max_hp == -1 && !e.aff.ok);
 }
 
 // Battle: an enemy card shows only the affinities the player has revealed (scanned, or seen in a battle: the save's record) and "?"
