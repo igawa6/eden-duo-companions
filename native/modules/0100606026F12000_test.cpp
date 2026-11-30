@@ -824,6 +824,52 @@ void Reflection() {
     CHECK(ffr::StructArrayOffset(0, "SKILL_EFFECT_BUNDLE", read, name) == -1);
 }
 
+// Party: a member's EXP against the game's table (cumulative EXP per level), its bar between this level's and the next's
+void Experience() {
+    const std::vector<int> table = {0, 100, 250, 13579, 20000};  // synthetic: levels 1-5, 5 the last
+    ffr::UnitState u;
+    u.level = 3, u.xp = 250;  // exactly this level's threshold
+    auto e = ffr::ExpProgress(u, table);
+    CHECK(e.text == "EXP  250 / 13,579" && e.fill == 0 && e.span == 13329);
+    u.xp = 13578;  // just under the next
+    e = ffr::ExpProgress(u, table);
+    CHECK(e.fill == 13328 && e.span == 13329);
+    u.xp = 14000;  // the EXP went past it before the level was read again: the bar stays full
+    e = ffr::ExpProgress(u, table);
+    CHECK(e.fill == e.span && e.text == "EXP  14,000 / 13,579");
+    u.level = 4;  // the level is up: the next step
+    e = ffr::ExpProgress(u, table);
+    CHECK(e.text == "EXP  14,000 / 20,000" && e.fill == 421 && e.span == 6421);
+    u.level = 5, u.xp = 21000;  // the last level
+    e = ffr::ExpProgress(u, table);
+    CHECK(e.text == "EXP  21,000  MAX" && e.fill == 1 && e.span == 1);
+    u.level = 99;
+    CHECK(ffr::ExpProgress(u, table).text == "EXP  21,000  MAX");
+    e = ffr::ExpProgress(u, {});  // no table: no threshold made up
+    CHECK(e.text == "EXP  21,000  /  next level unknown" && e.span == 0);
+    u.level = -1;  // level not read
+    CHECK(ffr::ExpProgress(u, table).span == 0);
+    u.level = 2, u.xp = 1234567890;  // long numbers stay one short line
+    CHECK(ffr::ExpProgress(u, {0, 100, 2000000000}).text == "EXP  1,234,567,890 / 2,000,000,000");
+
+    // four members on the Party page, with and without the table, draw
+    ffr::GameState s = Sample();
+    ffr::Font none;
+    ffr::Art art;
+    art.image = [](const std::string&) -> const ffr::Image* { return nullptr; };
+    art.text = [](const std::string&, const std::string&) { return std::string(); };
+    art.regular = art.bold = art.title = &none;
+    ffr::View v;
+    v.tab = ffr::kTabParty;
+    ffr::Canvas c(ffr::kW, ffr::kH);
+    ffr::ComposePage(c, s, v, art);
+    s.exp_table = table;
+    ffr::ComposePage(c, s, v, art);
+    const auto h = s.Hash();
+    s.exp_table.clear();
+    CHECK(s.Hash() != h);  // the table being read draws a new page
+}
+
 }  // namespace
 
 #ifdef FFR_INTEGRATION_TESTS
@@ -851,6 +897,7 @@ int main() {
     TabIcons();
     MapHints();
     Reflection();
+    Experience();
     std::printf("ffr: %d checks passed\n", g_checks);
     return 0;
 }

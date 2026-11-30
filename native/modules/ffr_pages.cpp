@@ -208,6 +208,18 @@ void Header(Canvas& c, const GameState& s, const Art& a, const std::string& titl
 
 }  // namespace
 
+ExpLine ExpProgress(const UnitState& u, const std::vector<int>& table) {
+    const std::string now = "EXP  " + Num(u.xp);
+    if (table.empty() || u.level < 1) return {now + "  /  next level unknown"};
+    if (size_t(u.level) >= table.size()) return {now + "  MAX", 1, 1};
+
+    // between this level's threshold and the next (full once the EXP is past it, before the level is read again)
+    const int floor = table[size_t(u.level) - 1], next = table[size_t(u.level)];
+    const int span = std::max(1, next - floor);
+
+    return {now + " / " + Num(next), std::clamp(u.xp - floor, 0, span), span};
+}
+
 std::string MapHint(const MapState& m) {
     return !m.valid || (m.texture.empty() && !m.world) ? "No map for this place." : "";
 }
@@ -311,8 +323,10 @@ void PartyList(Canvas& c, const GameState& s, const Art& a) {
         Stat(c, a, 520, y + 146, "MP", u.mp, u.max_mp, kMp, kMpBack, 330);
         // Two progression rows over the lower part of the party art.
         c.Fill(44, y + 88, 444, 94, C(0xDC101E28));
-        c.Text(*a.bold, "EXP  " + Num(u.xp) + "  /  next level unknown", 56, y + 113, 23, kInk, Align::Left, 418);
-        c.Frame(56, y + 120, 418, 6, 1, kLineDim);
+        const ExpLine exp = ExpProgress(u, s.exp_table);
+        c.Text(*a.bold, exp.text, 56, y + 113, 23, kInk, Align::Left, 418);
+        if (exp.span > 0) Bar(c, 56, y + 120, 418, 6, exp.fill, exp.span, kInk, kMpBack);
+        else c.Frame(56, y + 120, 418, 6, 1, kLineDim);
         std::string sync = "No Vision equipped";
         if (u.vision > 0) {
             sync = "Synchro  ";

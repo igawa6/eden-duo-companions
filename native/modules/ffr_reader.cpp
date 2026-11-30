@@ -111,6 +111,8 @@ uint64_t GameState::Hash() const {
     mix(&in_dialog, 1), mix(&dialog_total, 4);
     const bool effects_read = effects != nullptr;  // the descriptions' tokens fill in once the tables are read
     mix(&effects_read, 1);
+    const size_t levels = exp_table.size();
+    mix(&levels, sizeof levels);
     for (auto& d : dialog) mix(d.speaker.data(), d.speaker.size()), mix(d.text.data(), d.text.size());
     return h;
 }

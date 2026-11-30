@@ -310,6 +310,9 @@ struct GameState {
     std::unordered_map<int, EquipInfo> equipment;  // from the game's equipment table (static)
     std::unordered_map<int, ConsumableInfo> consumables;  // from the game's consumables and skill tables (static)
     std::shared_ptr<const SkillEffects> effects;  // from the game's skill and effect tables (static), null until read
+    // The EXP a member needs in all to reach each level, from level 1 (0); the last level is the table's size. Empty: the game's
+    // table is not identified on this version yet (HUMAN-TODO), and no threshold is shown rather than a made-up one.
+    std::vector<int> exp_table;
     std::vector<Quest> quests;  // the journal: the game's quests (read about once a second)
     int tracked_quest = -1;     // CPP_QuestSubsystem.PreferredQuestId
     uint64_t Hash() const;

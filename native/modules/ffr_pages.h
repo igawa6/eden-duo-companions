@@ -115,6 +115,9 @@ std::vector<int> EquipChoices(const GameState& s, const View& v);
 std::vector<const UnitState*> UseTargets(const GameState& s);
 bool UseTargetOk(const UnitState& u, const ConsumableInfo& c, const char** why = nullptr);
 
+// A member's EXP line on the Party page and its bar: fill of span between this level's threshold and the next (span 0: no bar)
+struct ExpLine { std::string text; int fill = 0, span = 0; };
+ExpLine ExpProgress(const UnitState& u, const std::vector<int>& table);
 // The Map page's text under the live map widget ("" over a map)
 std::string MapHint(const MapState& m);
 // A tab's game icon (a texture path), empty for a tab drawn with its own pictogram only
