@@ -236,6 +236,11 @@
    "action": "dtap",
    "argument": "$payload"
   },
+  "dsort": {
+   "kind": "module",
+   "action": "dsort",
+   "argument": 0
+  },
   "qtap": {
    "kind": "module",
    "action": "qtap",
@@ -1183,7 +1188,7 @@
       0,
       132,
       540,
-      836
+      772
      ],
      "color": "#00000000",
      "on_tap": "dtap",
@@ -1191,6 +1196,18 @@
      "payload": "$tap",
      "on_swipe_up": "scroll_down",
      "on_swipe_down": "scroll_up"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      30,
+      912,
+      500,
+      48
+     ],
+     "color": "#00000000",
+     "on_tap": "dsort",
+     "need_bind": "ffr.bestiary"
     },
     {
      "type": "rect",

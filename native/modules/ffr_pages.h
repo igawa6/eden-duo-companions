@@ -30,6 +30,7 @@ struct View {
     int quest_cat = 0, quest_scroll = 0, quest_sel = -1;
     // Bestiary: the list's scroll and the enemy shown (its unit id, -1 none: the choice stays with the enemy as the list grows)
     int dex_scroll = 0, dex_sel = -1;
+    int dex_sort = 0;  // DexSort, kept for the launch (another game keeps it)
     int battle_view = 0;             // the battle page: 0 the commands, 1 the turn order
     int dialog_scroll = 0;           // the Dialog page: lines hidden below the view (0 follows the newest)
     // Set by the module from the game, not chosen by the player:
@@ -79,6 +80,14 @@ struct DexRow {
     bool header = false;
 };
 std::vector<DexRow> DexRows(const std::vector<BestiaryEntry>& dex);
+// The Bestiary's sorts (View::dex_sort), cycled by the selector under the list: the order met, the name, the level (lowest first),
+// the wins (most first); the groups stay, and the bosses lead their group in each. The list is sorted by the module, which has the
+// names (GameState::bestiary is in the page's order).
+enum DexSort { kDexByEncounter = 0, kDexByName, kDexByLevel, kDexByWins, kDexSortCount };
+constexpr const char* kDexSortNames[kDexSortCount] = {"Encounter", "Name", "Level", "Wins"};
+// The selector, under the list (one tap area: the manifest's dsort)
+constexpr int kDexSortY = kDexY + kDexRows * kDexRowH + 16 + 8, kDexSortH = 48;
+std::vector<BestiaryEntry> SortBestiary(std::vector<BestiaryEntry> list, int sort, const Art& a);
 // A race's name as the game words it (ST_UI_Libra UI_Libra_Race_<entry>), else its entry name; "Other" without a race
 std::string RaceLabel(const Art& a, const Race& r);
 

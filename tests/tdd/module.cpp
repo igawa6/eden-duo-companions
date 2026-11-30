@@ -187,4 +187,37 @@ void SessionChecks() {
     town.icons = {{0, 0, "!"}, {0, 0, "!"}};
     const auto frame = Frame(town);
     assert(frame.icons.size() == 1 && frame.icons[0].src == "module:ffr:goal:available");
+
+    // the Bestiary's sort: the selector cycles it, the list follows at once (in its groups), the choice stays with the enemy's id,
+    // the scroll goes back to the top, and the sort is kept when another game starts (for the launch)
+    Instance dex;
+    dex.view.tab = ffr::kTabBestiary;
+    for (int id : {30, 10, 20}) {
+        ffr::BestiaryEntry e{id};
+        e.level = 40 - id;  // 30: 10, 10: 30, 20: 20
+        dex.dex.entries.push_back(e);
+    }
+    dex.state.bestiary = dex.dex.entries;
+    dex.view.dex_sel = 10, dex.view.dex_scroll = 1;
+    auto order = [&] { std::vector<int> o; for (auto& e : dex.state.bestiary) o.push_back(e.id); return o; };
+    const auto unsorted = ViewKey(dex.view);
+    assert(OnAction(&dex, "dsort", 0) == EDEN_DSMOD_TRUE && dex.view.dex_sort == ffr::kDexByName);
+    assert(ViewKey(dex.view) != unsorted && dex.view.dex_sel == 10 && dex.view.dex_scroll == 0);
+    assert(OnAction(&dex, "dsort", 0) == EDEN_DSMOD_TRUE && dex.view.dex_sort == ffr::kDexByLevel);
+    assert((order() == std::vector<int>{30, 20, 10}) && dex.view.dex_sel == 10);
+    assert(OnAction(&dex, "dsort", 0) == EDEN_DSMOD_TRUE && OnAction(&dex, "dsort", 0) == EDEN_DSMOD_TRUE);
+    assert(dex.view.dex_sort == ffr::kDexByEncounter && (order() == std::vector<int>{30, 10, 20}));
+    // a tap on the header chooses nothing; off the Bestiary, the selector does nothing
+    const int64_t header = int64_t(100) << 32 | 10;
+    assert(OnAction(&dex, "dtap", header) == EDEN_DSMOD_FALSE && dex.view.dex_sel == 10);
+    dex.view.tab = ffr::kTabParty;
+    assert(OnAction(&dex, "dsort", 0) == EDEN_DSMOD_FALSE && dex.view.dex_sort == ffr::kDexByEncounter);
+    dex.view.dex_sort = ffr::kDexByWins;
+    ffr::GameState again;
+    again.in_game = again.save_ok = true, again.play_time = 120;
+    ffr::TalkState quiet{true, false, {}};
+    StepTalk(&dex, quiet, again);
+    again.play_time = 3;  // (an earlier play time: another game)
+    StepTalk(&dex, quiet, again);
+    assert(dex.dex.entries.empty() && dex.view.tab == ffr::kTabMap && dex.view.dex_sort == ffr::kDexByWins);
 }

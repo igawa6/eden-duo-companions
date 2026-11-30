@@ -791,12 +791,24 @@ void ItemsView(Instance* in, const EdenDsmodHostApi* host) {
     v.quest_scroll = std::max(0, std::min(v.quest_scroll, int(quests.size()) - ffr::kQuestRows));
 }
 
+// The game's texts (no pictures, no fonts): what the module needs to sort by name; "" while the game files are not read
+ffr::Art Words(Instance* in) {
+    ffr::Art a;
+    a.text = [in](const std::string& ns, const std::string& k) {
+        if (!in->assets.ready) return std::string();
+        auto it = in->assets.loc.find(ns + '\x1f' + k);
+        return it == in->assets.loc.end() ? std::string() : it->second;
+    };
+
+    return a;
+}
+
 uint64_t ViewKey(const ffr::View& v) {
     uint64_t k = uint64_t(v.map_ok) << 60 | uint64_t(v.tab) | uint64_t(v.member + 1) << 4 | uint64_t(v.item_cat) << 12 | uint64_t(v.item_scroll) << 16 | uint64_t(v.item_sel + 1) << 32;
     auto mix = [&](uint64_t x) { k = (k ^ x) * 1099511628211ull; };
     mix(uint64_t(v.eq_member)), mix(uint64_t(v.eq_slot)), mix(uint64_t(v.eq_scroll)), mix(uint64_t(v.act)), mix(uint64_t(v.quest_act)), mix(uint64_t(v.wearable_known));
     mix(uint64_t(v.busy_unit + 1)), mix(uint64_t(v.busy_slot + 1)), mix(uint64_t(v.quest_cat)), mix(uint64_t(v.quest_scroll)), mix(uint64_t(v.quest_sel + 1));
-    mix(uint64_t(v.party_page)), mix(uint64_t(v.battle_view)), mix(uint64_t(v.dialog_scroll)), mix(uint64_t(v.dex_scroll)), mix(uint64_t(v.dex_sel + 1));
+    mix(uint64_t(v.party_page)), mix(uint64_t(v.battle_view)), mix(uint64_t(v.dialog_scroll)), mix(uint64_t(v.dex_scroll)), mix(uint64_t(v.dex_sel + 1)), mix(uint64_t(v.dex_sort));
     for (int id : v.wearable) mix(uint64_t(id));
     for (auto& f : v.fx) { mix(uint64_t(f.unit)), mix(uint64_t(f.slot + 1)); for (char ch : f.text) mix(uint64_t(uint8_t(ch))); }
     return k;
@@ -831,7 +843,9 @@ void StepTalk(Instance* in, const ffr::TalkState& t, ffr::GameState& s) {
         k.seed_pending = true;
         k.on = k.automatic = false;
         k.off_ms = 0;
+        const int sort = v.dex_sort;  // (the Bestiary's sort holds for the launch)
         v = ffr::View{};
+        v.dex_sort = sort;
         in->dex = {};
         in->battle_changes = {};
     }
@@ -940,7 +954,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         if (in->wframe.mode != 2 || in->frame.mode == 2) in->world_view = false;
         StepTalk(in, talk, s);
         ffr::NoteEnemies(in->dex, s.battle, s.in_battle, s.map);
-        s.bestiary = ffr::GroupBestiary(ffr::MergeBestiary(in->dex.entries, s));
+        s.bestiary = ffr::SortBestiary(ffr::MergeBestiary(in->dex.entries, s), in->view.dex_sort, Words(in));
         ffr::NoteBattleChanges(in->battle_changes, s);
         in->state = std::move(s);
     } else if (in->ticks % 2 == 1 && in->reader_ok) {  // in a battle, HP, MP and the command cursor in between: ~30 times a second
@@ -1402,6 +1416,12 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         const int id = in->state.bestiary[size_t(i)].id;
         v.dex_sel = v.dex_sel == id ? -1 : id;
         Play(in, v.dex_sel < 0 ? kSndCancel : kSndCursor);
+    } else if (a == "dsort") {  // the Bestiary's sort selector: the next sort, the list in its order at once, from its top
+        if (v.tab != ffr::kTabBestiary) return EDEN_DSMOD_FALSE;
+        v.dex_sort = (v.dex_sort + 1) % ffr::kDexSortCount;
+        v.dex_scroll = 0;
+        in->state.bestiary = ffr::SortBestiary(ffr::MergeBestiary(in->dex.entries, in->state), v.dex_sort, Words(in));
+        Play(in, kSndCursor);
     } else if (a == "scroll") {
         const int n = ffr::ListCount(in->state, v), rows = ffr::ListRows(v);
         int& first = v.tab == ffr::kTabBestiary ? v.dex_scroll : v.tab == ffr::kTabQuests ? v.quest_scroll : v.item_cat == 1 ? v.eq_scroll : v.item_scroll;
@@ -1709,12 +1729,8 @@ EdenDsmodBool LoadImage(void* p, const EdenDsmodHostApi* host, const char* key, 
             sink(receiver, uint32_t(c.w()), uint32_t(c.h()), c.pixels().data(), c.pixels().size());
             return EDEN_DSMOD_TRUE;
         }
-        ffr::Art a;
+        ffr::Art a = Words(in);
         a.image = [&](const std::string& path) { return in->assets.Image(path); };
-        a.text = [&](const std::string& ns, const std::string& k) {
-            auto it = in->assets.loc.find(ns + '\x1f' + k);
-            return it == in->assets.loc.end() ? std::string() : it->second;
-        };
         a.regular = &in->assets.regular;
         a.bold = &in->assets.bold;
         a.title = &in->assets.title;

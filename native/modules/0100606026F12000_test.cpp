@@ -1703,6 +1703,68 @@ void BestiaryRaces() {
     CHECK(t.Hash() != key);
 }
 
+// The Bestiary's sorts, cycled by the selector under the list: the order met, the name, the level (lowest first), the wins (most
+// first); in each, the groups stay by race and the bosses lead their group
+void BestiarySorts() {
+    auto entry = [](int id, int race, int level, int wins, bool boss) {
+        ffr::BestiaryEntry e{id};
+        e.race = {race, race ? "Race" + std::to_string(race) : ""};
+        e.level = level, e.defeats = wins, e.boss = boss;
+        return e;
+    };
+    // met in this order: two Animals (a boss among them), three Demons, one without a race
+    const std::vector<ffr::BestiaryEntry> met = {entry(30, 4, 20, 2, false), entry(10, 1, 5, -1, false), entry(20, 4, -1, 7, false),
+                                                 entry(40, 0, 9, 1, false), entry(50, 1, 40, 0, true), entry(60, 4, 12, 0, true)};
+    ffr::Font none;
+    ffr::Art art;
+    art.image = [](const std::string&) -> const ffr::Image* { return nullptr; };
+    art.text = [](const std::string& ns, const std::string& key) {  // names: 10 Zu, 20 Bomb, 30 Ahriman, 40 Goblin, 50 Behemoth (60 none)
+        static const std::map<std::string, std::string> names = {{"UnitName10", "Zu"}, {"UnitName20", "Bomb"}, {"UnitName30", "Ahriman"},
+                                                                 {"UnitName40", "Goblin"}, {"UnitName50", "Behemoth"}};
+        const auto it = names.find(key);
+        return ns == "ST_UnitName" && it != names.end() ? it->second : std::string();
+    };
+    art.regular = art.bold = art.title = &none;
+    auto ids = [&](int sort) {
+        std::vector<int> out;
+        for (auto& e : ffr::SortBestiary(met, sort, art)) out.push_back(e.id);
+        return out;
+    };
+    CHECK(ffr::kDexSortCount == 4 && std::string(ffr::kDexSortNames[ffr::kDexByEncounter]) == "Encounter");
+    CHECK(ids(ffr::kDexByEncounter) == std::vector<int>({50, 10, 60, 30, 20, 40}));
+    CHECK(ids(ffr::kDexByName) == std::vector<int>({50, 10, 60, 30, 20, 40}));  // Behemoth, Zu | (boss "Unit 60"), Ahriman, Bomb | Goblin
+    CHECK(ids(ffr::kDexByLevel) == std::vector<int>({50, 10, 60, 30, 20, 40}));  // 40, 5 | 12, 20, (unknown last) | 9
+    CHECK(ids(ffr::kDexByWins) == std::vector<int>({50, 10, 60, 20, 30, 40}));   // 0, (no record last) | 0, 7, 2 | 1
+    // the same list without a boss: each sort's own order shows
+    std::vector<ffr::BestiaryEntry> plain = met;
+    for (auto& e : plain) e.boss = false;
+    auto plain_ids = [&](int sort) {
+        std::vector<int> out;
+        for (auto& e : ffr::SortBestiary(plain, sort, art)) out.push_back(e.id);
+        return out;
+    };
+    CHECK(plain_ids(ffr::kDexByEncounter) == std::vector<int>({10, 50, 30, 20, 60, 40}));
+    CHECK(plain_ids(ffr::kDexByName) == std::vector<int>({50, 10, 30, 20, 60, 40}));
+    CHECK(plain_ids(ffr::kDexByLevel) == std::vector<int>({10, 50, 60, 30, 20, 40}));
+    CHECK(plain_ids(ffr::kDexByWins) == std::vector<int>({50, 10, 20, 30, 60, 40}));
+    // an unknown sort is the order met
+    CHECK(plain_ids(9) == plain_ids(ffr::kDexByEncounter));
+
+    // the selector sits under the list, inside the page, clear of the list's rows and of the tab bar; the page draws each sort
+    CHECK(ffr::kDexSortY >= ffr::kDexY + ffr::kDexRows * ffr::kDexRowH + 16 && ffr::kDexSortY + ffr::kDexSortH <= ffr::kTabBarY);
+    ffr::GameState t = Usable();
+    t.bestiary = ffr::SortBestiary(met, ffr::kDexByName, art);
+    ffr::View v;
+    v.tab = ffr::kTabBestiary;
+    CHECK(ffr::BestiaryHit(t, v, 100, ffr::kDexSortY + 10) == -1);  // the selector is not a row
+    for (int sort = 0; sort < ffr::kDexSortCount; ++sort) {
+        v.dex_sort = sort;
+        ffr::Canvas c(ffr::kW, ffr::kH);
+        ffr::ComposePage(c, t, v, art);
+        CHECK(c.pixels()[3] == 255);
+    }
+}
+
 // Battle: an enemy card shows only the affinities the player has revealed (scanned, or seen in a battle: the save's record) and "?"
 // for the rest, as the game does; "Not analyzed" before any, a mark when a read was refused. The cards keep their places.
 void Weaknesses() {
@@ -2190,6 +2252,7 @@ int main() {
     Synchro();
     SaveAffinities();
     BestiaryRaces();
+    BestiarySorts();
     Weaknesses();
     BattleAffinities();
     Statuses();

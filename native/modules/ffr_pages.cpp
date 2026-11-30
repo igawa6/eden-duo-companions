@@ -2108,7 +2108,12 @@ void BestiaryTab(Canvas& c, const GameState& s, const View& v, const Art& a) {
         if (!lv.empty()) c.Text(*a.regular, lv, x + w - 14, y + 38, 26, kInkFaint, Align::Right, 0, kShadow);
         if (e.boss) c.Text(*a.bold, "Boss", x + 80, y + 66, 20, kGold);
     }
-    c.Text(*a.regular, std::to_string(n) + (n == 1 ? " enemy" : " enemies"), kDexX + kDexW / 2, kDexY + listh + 26, 22, kInkFaint, Align::Center);
+    // the sort's selector under the list (a tap cycles it), with the count
+    const std::string sort = kDexSortNames[v.dex_sort >= 0 && v.dex_sort < kDexSortCount ? v.dex_sort : 0];
+    c.Fill(kDexX, kDexSortY, kDexW, kDexSortH, C(0xA0142836));
+    c.Frame(kDexX, kDexSortY, kDexW, kDexSortH, 2, kLineDim);
+    c.Text(*a.bold, "Sort: " + sort, kDexX + 18, kDexSortY + 34, 24, kInk, Align::Left, float(kDexW / 2), kShadow);
+    c.Text(*a.regular, std::to_string(n) + (n == 1 ? " enemy" : " enemies"), kDexX + kDexW - 18, kDexSortY + 34, 22, kInkFaint, Align::Right);
 
     // the card
     const int cx = kDexX + kDexW + 20, cw = kW - 30 - cx;
@@ -2171,6 +2176,26 @@ std::vector<BestiaryEntry> GroupBestiary(std::vector<BestiaryEntry> list) {
     std::stable_sort(list.begin(), list.end(), [&](const BestiaryEntry& a, const BestiaryEntry& b) { return group(a) < group(b); });
 
     return list;
+}
+
+std::vector<BestiaryEntry> SortBestiary(std::vector<BestiaryEntry> list, int sort, const Art& a) {
+    // each entry's key for the sort (the order met: none, the sort is stable)
+    auto level = [](const BestiaryEntry& e) { return e.level > 0 ? e.level : 1 << 30; };  // (unknown last)
+    auto wins = [](const BestiaryEntry& e) { return -e.defeats; };                       // (most first, no record last)
+    std::map<int, std::string> names;
+    if (sort == kDexByName)
+        for (const BestiaryEntry& e : list) names[e.id] = UnitName(a, e.id);
+
+    // the bosses first, then the sort's key; then the groups by race, the order within each kept
+    std::stable_sort(list.begin(), list.end(), [&](const BestiaryEntry& x, const BestiaryEntry& y) {
+        if (x.boss != y.boss) return x.boss;
+        if (sort == kDexByName) return names[x.id] < names[y.id];
+        if (sort == kDexByLevel) return level(x) < level(y);
+        if (sort == kDexByWins) return wins(x) < wins(y);
+        return false;
+    });
+
+    return GroupBestiary(std::move(list));
 }
 
 std::vector<DexRow> DexRows(const std::vector<BestiaryEntry>& dex) {

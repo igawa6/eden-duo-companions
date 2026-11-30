@@ -139,11 +139,14 @@ def main():
     actions["itap"] = {"kind": "module", "action": "itap", "argument": "$payload"}
     widgets.append(tap([0, ROW_Y, W, TAB_Y - ROW_Y], "itap", "ffr.items", payload="$tap",
                        on_swipe_up="scroll_down", on_swipe_down="scroll_up"))
-    # The bestiary: the enemy list on the left (ffr_pages.h kDexX, kDexY, kDexW), hit-tested by the module; a swipe on it scrolls
-    DEX_Y = 132
+    # The bestiary: the enemy list on the left (ffr_pages.h kDexX, kDexY, kDexW), hit-tested by the module; a swipe on it scrolls.
+    # Under it, the sort's selector (kDexSortY, kDexSortH): a tap cycles the sort
+    DEX_Y, DEX_LIST_H, DEX_SORT_Y, DEX_SORT_H = 132, 9 * 84 + 16, 132 + 9 * 84 + 16 + 8, 48
     actions["dtap"] = {"kind": "module", "action": "dtap", "argument": "$payload"}
-    widgets.append(tap([0, DEX_Y, 30 + 500 + 10, TAB_Y - DEX_Y], "dtap", "ffr.bestiary", payload="$tap",
+    widgets.append(tap([0, DEX_Y, 30 + 500 + 10, DEX_LIST_H], "dtap", "ffr.bestiary", payload="$tap",
                        on_swipe_up="scroll_down", on_swipe_down="scroll_up"))
+    actions["dsort"] = {"kind": "module", "action": "dsort", "argument": 0}
+    widgets.append(tap([30, DEX_SORT_Y, 500, DEX_SORT_H], "dsort", "ffr.bestiary"))
     # The quests: the journal's tabs, its list and the chosen quest's Track, hit-tested by the module
     actions["qtap"] = {"kind": "module", "action": "qtap", "argument": "$payload"}
     # (the list on the left scrolls with a swipe on it, the chosen quest's detail scrolls in the host's own region)
