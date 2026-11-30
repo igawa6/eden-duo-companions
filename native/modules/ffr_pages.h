@@ -135,6 +135,7 @@ struct TargetSheet {
     const Image* picture = nullptr;
     std::string name, level, hp, gauge, affinities, others;
     std::vector<std::string> status;
+    std::vector<int> kinds;  // each status's StatusKind (its pill's colour)
 };
 TargetSheet TargetOf(const Art& a, const GameState& s, int i);
 // The Bestiary card's rows (label, value) for an enemy: "Not readable yet" where nothing is read

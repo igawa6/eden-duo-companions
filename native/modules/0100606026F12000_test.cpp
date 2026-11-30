@@ -1076,6 +1076,104 @@ void Statuses() {
     CHECK(b.pixels() == c.pixels());
 }
 
+// Battle: the statuses a unit carries (ailments, buffs and debuffs are all eUnitStatusCondition), from its CPP_BtlUnitParameter's
+// list at +0x2b0 (diagnostic 4: the element's first int32). The element's size is unknown: chosen by fit, refused when in doubt.
+// Named by the enum UNIT_STATUSCONDITION_DETAIL_DATA's statusCondition names, each value's kind from its isBadStatus and isDebuff.
+void StatusList() {
+    Image m;
+    const uint64_t cond = m.uenum({{"eUnitStatusCondition::None", 0}, {"eUnitStatusCondition::Poison", 1}, {"eUnitStatusCondition::Sleep", 2},
+                                   {"eUnitStatusCondition::AttackDown", 5}, {"eUnitStatusCondition::MindUp", 7}, {"eUnitStatusCondition::Taunt", 9},
+                                   {"eUnitStatusCondition::Shell", 11}, {"eUnitStatusCondition::eUnitStatusCondition_MAX", 12}});
+    m.put(cond + 0x18, m.id("eUnitStatusCondition"), 4);
+    const uint64_t other = m.uenum({{"eElement::Fire", 1}});
+    m.put(other + 0x18, m.id("eElement"), 4);
+    // UNIT_STATUSCONDITION_DETAIL_DATA: statusCondition (a byte enum), isBadStatus, isDebuff (bitfield bools); one row per value
+    auto detail = [&](int cond_at, int bad_at, int debuff_at, uint64_t e, const std::string& st = "UNIT_STATUSCONDITION_DETAIL_DATA") {
+        const uint64_t c = m.prop("EnumProperty", "statusCondition", cond_at, 1);
+        m.put(c + 0x78, e, 8);
+        const uint64_t dt = m.alloc(0x80), rs = m.ustruct(st, {c, m.boolean("isBadStatus", bad_at, 0, 0x01), m.boolean("isDebuff", debuff_at, 0, 0x01)});
+        m.put(dt + 0x28, rs, 8);
+        // Poison an ailment; AttackDown flagged bad and debuff (a debuff); MindUp, Shell bonuses; Taunt a debuff; Sleep no row
+        const std::vector<std::array<int, 3>> rows = {{1, 1, 0}, {5, 1, 1}, {7, 0, 0}, {9, 0, 1}, {11, 0, 0}};
+        const uint64_t data = m.alloc(0x18 * rows.size());
+        for (size_t i = 0; i < rows.size(); ++i) {
+            const uint64_t row = m.alloc(0x20);
+            m.put(row + 8, uint64_t(rows[i][0]), 1), m.put(row + 9, uint64_t(rows[i][1] | 0x80), 1), m.put(row + 0xa, uint64_t(rows[i][2] | 0x40), 1);
+            m.put(data + 0x18 * i, m.id("s" + std::to_string(i)), 4), m.put(data + 0x18 * i + 8, row, 8);
+        }
+        m.put(dt + 0x30, data, 8), m.put(dt + 0x38, rows.size(), 4), m.put(dt + 0x3c, rows.size(), 4);
+        return dt;
+    };
+    const auto read = m.read();
+    const auto name = m.name();
+    const ffr::StatusInfo info = ffr::StatusInfoOf(detail(8, 9, 0xa, cond), read, name);
+    CHECK(info.names.size() == 7 && info.names.at(0).empty() && info.names.at(7) == "MindUp" && !info.names.count(12));
+    CHECK(info.kind.at(1) == ffr::kStatusBad && info.kind.at(5) == ffr::kStatusDebuff && info.kind.at(7) == ffr::kStatusBonus &&
+          info.kind.at(9) == ffr::kStatusDebuff && !info.kind.count(2));
+    // the table's cautions: its columns where the diagnostics read them, its enum, its name
+    for (const ffr::StatusInfo& bad : {ffr::StatusInfoOf(detail(0xc, 9, 0xa, cond), read, name), ffr::StatusInfoOf(detail(8, 0xa, 0xb, cond), read, name),
+                                       ffr::StatusInfoOf(detail(8, 9, 0xb, cond), read, name), ffr::StatusInfoOf(detail(8, 9, 0xa, other), read, name),
+                                       ffr::StatusInfoOf(detail(8, 9, 0xa, cond, "OTHER"), read, name), ffr::StatusInfoOf(0, read, name)})
+        CHECK(bad.names.empty() && bad.kind.empty());
+
+    // a unit's parameter object: its list at +0x2b0 (data, num, max), the elements' words as given
+    auto unit = [&](int num, const std::vector<int32_t>& words, int max = 4) {
+        const uint64_t at = m.alloc(0x300), data = m.alloc(4 * words.size() + 0x40);
+        for (size_t i = 0; i < words.size(); ++i) m.put(data + 4 * i, uint64_t(uint32_t(words[i])), 4);
+        m.put(at + 0x2b0, data, 8), m.put(at + 0x2b8, uint64_t(num), 4), m.put(at + 0x2bc, uint64_t(max), 4);
+        return at;
+    };
+    using St = std::vector<ffr::UnitStatus>;
+    std::vector<ffr::UnitStatus> st;
+    int stride = 0;
+    CHECK(ffr::ReadStatusList(unit(0, {}), info, stride, read, st) && st.empty());  // none
+    CHECK(ffr::ReadStatusList(unit(1, {7, 20, -1, 0, 30, 31, 32, 33}), info, stride, read, st) && st == St({{"MindUp", 0, ffr::kStatusBonus}}));
+    CHECK(stride == 0);  // (one element: its size not known yet)
+    CHECK(ffr::ReadStatusList(unit(1, {2, 20, -1, 0}), info, stride, read, st) && st == St({{"Sleep", 0, ffr::kStatusUnknown}}));  // no row
+    // two elements of 0xc: only that size reads two names; then it stays for the launch
+    CHECK(ffr::ReadStatusList(unit(2, {1, 40, -1, 9, 40, -1}), info, stride, read, st) &&
+          st == St({{"Poison", 0, ffr::kStatusBad}, {"Taunt", 0, ffr::kStatusDebuff}}) && stride == 0xc);
+    CHECK(ffr::ReadStatusList(unit(3, {7, 40, -1, 5, 40, -1, 11, 40, -1}), info, stride, read, st) &&
+          st == St({{"MindUp", 0, ffr::kStatusBonus}, {"AttackDown", 0, ffr::kStatusDebuff}, {"Shell", 0, ffr::kStatusBonus}}));
+    CHECK(!ffr::ReadStatusList(unit(2, {7, 40, -1, 3, 40, -1}), info, stride, read, st) && st.empty());  // a value without a name
+    // two elements of 0x20 (a launch of its own)
+    int s20 = 0;
+    CHECK(ffr::ReadStatusList(unit(2, {7, 20, -1, 0, 30, 31, 32, 33, 9, 15, -1, 0, 30, 31, 32, 33}), info, s20, read, st) &&
+          st == St({{"MindUp", 0, ffr::kStatusBonus}, {"Taunt", 0, ffr::kStatusDebuff}}) && s20 == 0x20);
+    // a doubt: sizes 0x10, 0x18 and 0x20 all read names, three lists: refused, no size kept
+    int sd = 0;
+    CHECK(!ffr::ReadStatusList(unit(2, {7, 20, -1, 0, 2, 5, 1, 9, 9, 15, -1, 0, 2, 5, 1, 9}), info, sd, read, st) && st.empty() && sd == 0);
+    // two sizes reading the same list: shown, the size still unknown
+    CHECK(ffr::ReadStatusList(unit(2, {7, 20, -1, 0, 9, 31, 32, 33, 9, 15, -1, 0}), info, sd, read, st) &&
+          st == St({{"MindUp", 0, ffr::kStatusBonus}, {"Taunt", 0, ffr::kStatusDebuff}}) && sd == 0);
+    // refused: no size fits, a value without a name, -1 alone, past 16 elements, more than the list holds, no names read
+    int sn = 0;
+    CHECK(!ffr::ReadStatusList(unit(2, {7, 0, 0, 0, 0, 0, 0, 0, 0, 0}), info, sn, read, st) && sn == 0);
+    CHECK(!ffr::ReadStatusList(unit(1, {3, 20, -1, 0}), info, sn, read, st) && !ffr::ReadStatusList(unit(1, {-1, 20, -1, 0}), info, sn, read, st));
+    CHECK(!ffr::ReadStatusList(unit(17, std::vector<int32_t>(17 * 8, 7), 32), info, sn, read, st) && st.empty());
+    CHECK(!ffr::ReadStatusList(unit(3, {7, 7, 7}, 2), info, sn, read, st));
+    CHECK(!ffr::ReadStatusList(unit(1, {7}), ffr::StatusInfo{}, sn, read, st) && st.empty());
+
+    // the cards: a pill's colour tells a bonus, an ailment and a debuff apart; the state's key follows the kind
+    ffr::GameState t = Battle();
+    t.battle[0].status = {{"Shell", 0, ffr::kStatusBonus}}, t.battle[0].status_ok = true;
+    const auto key = t.Hash();
+    ffr::Font none;
+    ffr::Art art;
+    art.image = [](const std::string&) -> const ffr::Image* { return nullptr; };
+    art.text = [](const std::string&, const std::string&) { return std::string(); };
+    art.regular = art.bold = art.title = &none;
+    ffr::View v;
+    v.tab = ffr::kTabBattle;
+    auto page = [&] { ffr::Canvas c(ffr::kW, ffr::kH); ffr::ComposePage(c, t, v, art); return c.pixels(); };
+    const auto bonus = page();
+    t.battle[0].status[0].kind = ffr::kStatusDebuff;
+    CHECK(t.Hash() != key && page() != bonus);
+    const auto debuff = page();
+    t.battle[0].status[0].kind = ffr::kStatusBad;
+    CHECK(page() != bonus && page() != debuff);
+}
+
 // The enemies' affinities and the save's records of them, found by name in the game's reflection (no checked offsets for them)
 // and read only when the same walk gives offsets checked on a device. The enums' raw values are matched by their names.
 void SaveAffinities() {
@@ -1638,6 +1736,7 @@ int main() {
     Weaknesses();
     BattleAffinities();
     Statuses();
+    StatusList();
     TargetCard();
     SavedBestiary();
     ExpCurves();

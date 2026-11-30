@@ -285,6 +285,11 @@ std::string Drawable(const Font& f, std::string s) {
     return s;
 }
 
+// A status pill's colour by its kind: a bonus blue, an ailment purple, a debuff red, unknown grey
+Rgba PillColor(int kind) {
+    return kind == kStatusBonus ? C(0xD0285A78) : kind == kStatusBad ? C(0xD05A3070) : kind == kStatusDebuff ? C(0xD0782C30) : C(0xD0404A54);
+}
+
 // whether an AffinityLine reveals anything
 bool Revealed(const std::string& affinities) { return affinities != "Not analyzed" && affinities != "Affinities n/a"; }
 } // namespace
@@ -1118,9 +1123,8 @@ void UnitCard(Canvas& c, const GameState& s, const Art& a, const Geom::Card& cd,
     int px = x + w - 8 - sw - (sw ? 4 : 0);
     for (size_t i = pills.size(); i-- > 0;) {
         const bool more = pills[i][0] == '+';
-        const int sign = more || i >= b.status.size() ? 0 : b.status[i].sign;
         px -= pill_w[i];
-        c.Fill(px, y + 7, pill_w[i], 20, more ? C(0xA0303A44) : sign > 0 ? C(0xD0285A78) : sign < 0 ? C(0xD0782C30) : C(0xD05A3070));
+        c.Fill(px, y + 7, pill_w[i], 20, more || i >= b.status.size() ? C(0xA0303A44) : PillColor(b.status[i].kind));
         c.Frame(px, y + 7, pill_w[i], 20, 1, C(0x60FFFFFF));
         c.Text(*a.regular, pills[i], px + pill_w[i] / 2, y + 22, 15, kInk, Align::Center, pill_w[i] - 4);
         px -= 4;
@@ -1193,11 +1197,11 @@ void CommandWindow(Canvas& c, const GameState& s, const Art& a, const Geom& g) {
         }
         c.Text(*a.regular, t.affinities, px + 10, y1 + 92, 22, Revealed(t.affinities) ? kInk : kInkFaint, Align::Left, pw - 24);
         int sx = px + 10;
-        for (const std::string& status : t.status) {  // the statuses, as on its card (those that fit)
-            const std::string p = Drawable(*a.regular, status);
+        for (size_t k = 0; k < t.status.size(); ++k) {  // the statuses, as on its card (those that fit)
+            const std::string p = Drawable(*a.regular, t.status[k]);
             const int w = int(a.regular->Measure(p, 18)) + 14;
             if (sx + w > px + pw - 10) break;
-            c.Fill(sx, y1 + 112, w, 26, C(0xD05A3070));
+            c.Fill(sx, y1 + 112, w, 26, k < t.kinds.size() ? PillColor(t.kinds[k]) : C(0xA0303A44));
             c.Frame(sx, y1 + 112, w, 26, 1, C(0x60FFFFFF));
             c.Text(*a.regular, p, sx + w / 2, y1 + 131, 18, kInk, Align::Center, w - 4);
             sx += w + 6;
@@ -1448,6 +1452,7 @@ TargetSheet TargetOf(const Art& a, const GameState& s, int i) {
     t.gauge = b.staggered ? "Staggered" : b.bp >= 0 && b.max_bp > 0 ? "BP " + Num(b.bp) + " / " + Num(b.max_bp) : "";
     t.affinities = AffinityLine(EnemyAffinities(b.aff, s, b.id), s, b.id);
     if (b.status_ok) t.status = StatusPills(b.status, int(b.status.size()));
+    for (size_t k = 0; k < t.status.size(); ++k) t.kinds.push_back(b.status[k].kind);
     const size_t more = s.menu.sub.size();
     if (more) t.others = "+" + std::to_string(more) + (more == 1 ? " other target" : " other targets");
 

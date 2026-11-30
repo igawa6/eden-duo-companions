@@ -107,7 +107,7 @@ uint64_t GameState::Hash() const {
         const int v[] = {b.id, b.hp, b.max_hp, b.mp, b.max_mp, b.bp, b.max_bp};
         mix(v, sizeof v), mix(&b.enemy, 1), mix(&b.staggered, 1), mix(&b.owner, 8), mix(&b.uid, 4), mix(&b.face, 4);
         mix(&b.aff.ok, 1), mix(b.aff.of, sizeof b.aff.of), mix(&b.status_ok, 1);
-        for (auto& t : b.status) mix(t.name.data(), t.name.size()), mix(&t.sign, 4);
+        for (auto& t : b.status) mix(t.name.data(), t.name.size()), mix(&t.sign, 4), mix(&t.kind, 4);
     }
     mix(&records_ok, 1);
     for (auto& [id, r] : records) mix(&id, 4), mix(&r.analyzed, 1), mix(&r.defeats, 4), mix(&r.revealed, 2);
@@ -461,6 +461,28 @@ void Reader::ReadEnemyRecords(GameState& s, uint64_t save) {
     s.records_ok = record_layout_.ok;
 }
 
+// A loaded DataTable (CPP_AppAssetManager.m_DataTableMap) by its row struct's name (UDataTable.RowStruct +0x28), 0 when none
+uint64_t Reader::TableNamed(const std::string& row_struct) {
+    uint64_t found = 0;
+    ForEachMap(g_, assets_.addr + kAssetDataTables, 0x18, [&](uint64_t e) {
+        const uint64_t dt = g_.Get<uint64_t>(e + 8), row = dt ? g_.Get<uint64_t>(dt + 0x28) : 0;
+        if (row && Name(g_.Get<uint32_t>(row + 0x18)) == row_struct) found = dt;
+        return !found;
+    });
+
+    return found;
+}
+
+// The status conditions' names and kinds (StatusInfoOf), from their detail table once it is loaded (looked for at most every 3 s)
+void Reader::LoadStatusInfo() {
+    const uint64_t now = NowMs();
+    if (!status_info_.names.empty() || !assets_.addr || now - status_info_ms_ < 3000) return;
+    status_info_ms_ = now;
+    const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
+    const NameOf name = [&](uint32_t id) { return Name(id); };
+    status_info_ = StatusInfoOf(TableNamed("UNIT_STATUSCONDITION_DETAIL_DATA"), read, name);
+}
+
 // Each member's own EXP curve (ExpCurve; static data, kept once found, a missing one looked for again at most every 3 s), given to
 // the member only while it brackets its level and EXP
 void Reader::LoadExpCurves(GameState& s) {
@@ -470,12 +492,7 @@ void Reader::LoadExpCurves(GameState& s) {
     const bool missing = std::any_of(s.units.begin(), s.units.end(), [&](const UnitState& u) { return !exp_curves_.count(u.id); });
     if (missing && unit_table_ && assets_.addr && now - exp_curves_ms_ > 3000) {
         exp_curves_ms_ = now;
-        if (!level_lists_)  // the list's table: its row struct is named UNIT_LEVEL_PARAMETER_LIST
-            ForEachMap(g_, assets_.addr + kAssetDataTables, 0x18, [&](uint64_t e) {
-                const uint64_t dt = g_.Get<uint64_t>(e + 8), row = dt ? g_.Get<uint64_t>(dt + 0x28) : 0;
-                if (row && Name(g_.Get<uint32_t>(row + 0x18)) == "UNIT_LEVEL_PARAMETER_LIST") level_lists_ = dt;
-                return !level_lists_;
-            });
+        if (!level_lists_) level_lists_ = TableNamed("UNIT_LEVEL_PARAMETER_LIST");
         for (const UnitState& u : s.units)
             if (!exp_curves_.count(u.id))
                 if (std::vector<int> c = ExpCurve(unit_table_, u.id, level_lists_, read, name); !c.empty()) exp_curves_[u.id] = std::move(c);
@@ -1086,6 +1103,8 @@ void Reader::ReadBattle(GameState& s) {
     });
     const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
     for (auto& e : enemies) e.aff = ReadAffinities(e.param + kUpRow, affinity_layout_, read);
+    for (auto* side : {&enemies, &allies})
+        for (BattleUnit& b : *side) b.status_ok = ReadStatusList(b.param, status_info_, status_stride_, read, b.status);
     s.battle = std::move(enemies);
     s.battle.insert(s.battle.end(), allies.begin(), allies.end());
     s.in_battle = !s.battle.empty();
@@ -1267,7 +1286,6 @@ void Reader::ReadTimeline(GameState& s) {
         auto it = unit_vms_.find(b.param);
         if (it == unit_vms_.end() || g_.Get<uint64_t>(it->second + kUnitVmParam) != b.param) { missing = true; continue; }
         b.uid = g_.Get<int32_t>(it->second + 0x198);  // UniqueID
-        ReadUnitStatus(b, it->second);
     }
     const uint64_t now = NowMs();
     if ((missing || !Alive(timeline_vm_)) && now - last_vm_find_ms_ > 1000) last_vm_find_ms_ = now, FindUnitVms(s);
@@ -2017,6 +2035,74 @@ std::vector<int> ExpCurve(uint64_t unit_table, int unit_id, uint64_t list_table,
     return total;
 }
 
+StatusInfo StatusInfoOf(uint64_t detail_table, const MemRead& read, const NameOf& name) {
+    StatusInfo info;
+
+    // the columns, where the diagnostics read them
+    const uint64_t rs = RowStruct(detail_table, "UNIT_STATUSCONDITION_DETAIL_DATA", read, name);
+    const Property cond = FindProperty(rs, "statusCondition", read, name);
+    int bad_at = -1, debuff_at = -1;
+    uint8_t bad_mask = 0, debuff_mask = 0;
+    const bool vouched = rs && cond.offset == 8 && Primitive(cond.size) && EnumName(cond, read, name) == "eUnitStatusCondition" &&
+                         BoolBits(FindProperty(rs, "isBadStatus", read, name), read, bad_at, bad_mask) && bad_at == 9 &&
+                         BoolBits(FindProperty(rs, "isDebuff", read, name), read, debuff_at, debuff_mask) && debuff_at == 0xa;
+    if (!vouched) return info;
+
+    // the enum's names, and each row's kind
+    info.names = EnumNames(EnumOf(cond, read), read, name);
+    ForEachMap(ReadFn{read}, detail_table + 0x30, 0x18, [&](uint64_t e) {
+        uint64_t row = 0;
+        int64_t value = 0;
+        uint8_t flags[2] = {};  // isBadStatus, isDebuff
+        if (read(e + 8, &row, 8) && row && read(row + 8, &value, size_t(cond.size)) && read(row + 9, flags, 2))
+            info.kind[value] = flags[1] & debuff_mask ? kStatusDebuff : flags[0] & bad_mask ? kStatusBad : kStatusBonus;
+        return true;
+    });
+
+    return info;
+}
+
+bool ReadStatusList(uint64_t param, const StatusInfo& info, int& stride, const MemRead& read, std::vector<UnitStatus>& out) {
+    out.clear();
+    struct { uint64_t data; int32_t num, max; } list{};
+    if (info.names.empty() || !read(param + 0x2b0, &list, sizeof list) || list.num < 0 || list.num > 16 || list.num > list.max) return false;
+
+    // the values one element size reads: each must be named (and, to choose the size, neither -1 nor 0)
+    auto values = [&](int size, bool choosing, std::vector<int64_t>& v) {
+        v.clear();
+        for (int32_t i = 0; i < list.num; ++i) {
+            int32_t raw = 0;
+            if (!read(list.data + uint64_t(i) * uint64_t(size), &raw, 4) || !info.names.count(raw) || (choosing && (raw == 0 || raw == -1))) return false;
+            v.push_back(raw);
+        }
+        return true;
+    };
+
+    // the size: none needed for one element, the launch's once known, else the sizes that fit must agree
+    std::vector<int64_t> found;
+    if (list.num <= 1 || stride) {
+        if (!values(stride ? stride : 4, false, found)) return false;
+    } else {
+        std::vector<int> fits;
+        std::vector<int64_t> v;
+        for (int size : {0xc, 0x10, 0x18, 0x20}) {
+            if (!values(size, true, v)) continue;
+            if (!fits.empty() && v != found) return false;  // two sizes, two lists: a doubt
+            found = v, fits.push_back(size);
+        }
+        if (fits.empty()) return false;
+        if (fits.size() == 1) stride = fits[0];
+    }
+
+    // each named one (None is nothing), with its kind
+    for (int64_t raw : found) {
+        const auto kind = info.kind.find(raw);
+        if (!info.names.at(raw).empty()) out.push_back({info.names.at(raw), 0, kind == info.kind.end() ? kStatusUnknown : kind->second});
+    }
+
+    return true;
+}
+
 bool Brackets(const std::vector<int>& curve, int level, int xp) {
     const size_t l = size_t(level);
     return level >= 1 && l <= curve.size() && xp >= curve[l - 1] && (l == curve.size() || xp < curve[l]);
@@ -2410,6 +2496,7 @@ void Reader::Update(const EdenDsmodHostApi* host, GameState& out) {
     LoadSkillTables();
     LoadConsumables();
     LoadUnitTable();
+    LoadStatusInfo();
     out.equipment = equipment_;
     out.consumables = consumables_;
     out.effects = effects_;

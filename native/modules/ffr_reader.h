@@ -80,10 +80,13 @@ struct EnemyRecord {
 
 // A unit's ailment or stat change as its battle view model (CPP_VM_BtlUnitParam) holds it: the game's own enum entry name
 // (eUnitStatusCondition, eUnitParameterType), sign 0 for an ailment, +1 a raised stat, -1 a lowered one
+// kind: what UNIT_STATUSCONDITION_DETAIL_DATA says of it (isDebuff a lowered stat, else isBadStatus an ailment, else a bonus), -1 unknown
+enum StatusKind { kStatusUnknown = -1, kStatusBonus = 0, kStatusBad = 1, kStatusDebuff = 2 };
 struct UnitStatus {
     std::string name;
     int sign = 0;
-    bool operator==(const UnitStatus& o) const { return name == o.name && sign == o.sign; }
+    int kind = kStatusUnknown;
+    bool operator==(const UnitStatus& o) const { return name == o.name && sign == o.sign && kind == o.kind; }
 };
 
 // The game's reflection, read through callbacks (the reader's guest memory; a synthetic image in the tests): the offset of a
@@ -139,6 +142,20 @@ struct StatusLayout {
 StatusLayout StatusLayoutOf(uint64_t vm_cls, const MemRead& read, const NameOf& name);
 // A unit's statuses, its ailments then its stat changes; false (and none) when a value has no name in its enum or a read fails
 bool ReadStatuses(uint64_t vm, const StatusLayout& l, const MemRead& read, std::vector<UnitStatus>& out);
+// The status conditions as the game's UNIT_STATUSCONDITION_DETAIL_DATA table holds them: the enum its statusCondition names
+// (eUnitStatusCondition: every entry's name, None "", _MAX left out) and each listed value's kind. Columns found by name where
+// the diagnostics read them: statusCondition +8, isBadStatus +9, isDebuff +0xa (bools under their masks). Empty when off.
+struct StatusInfo {
+    std::map<int64_t, std::string> names;
+    std::map<int64_t, int> kind;  // StatusKind
+};
+StatusInfo StatusInfoOf(uint64_t detail_table, const MemRead& read, const NameOf& name);
+// A unit's statuses (ailments, buffs and debuffs alike): CPP_BtlUnitParameter's TArray at +0x2b0 (diagnostic 4), each element's
+// first int32 an eUnitStatusCondition. The element's size is not known: one element needs none; with more, a size (0xc, 0x10, 0x18,
+// 0x20) fits when every element it reads has a name, neither -1 nor 0, and the read stands only when every size that fits reads the
+// same list. `stride` keeps the size for the launch once one alone fits (0: not yet). False, and none, when a value has no name,
+// past 16 elements, or when the sizes leave a doubt.
+bool ReadStatusList(uint64_t param, const StatusInfo& info, int& stride, const MemRead& read, std::vector<UnitStatus>& out);
 // A character's own EXP curve ([L-1] = the total EXP level L needs; empty when anything is off). Its row of the UNIT_PARAMETER table
 // (by its ID) holds LevelParamId; the UNIT_LEVEL_PARAMETER_LIST row of that ID holds a DataTable (one per character, outside the
 // game's table map) whose UNIT_LEVEL_PARAMETER rows give each Level's RequiredExperience, the step from the level before. Columns
@@ -570,6 +587,11 @@ private:
     // the save's records (RecordLayoutOf) and the unit table's affinities (AffinityLayoutOf), found by name in the reflection
     void ReadEnemyRecords(GameState& s, uint64_t save);
     void LoadUnitTable();
+    uint64_t TableNamed(const std::string& row_struct);
+    void LoadStatusInfo();
+    StatusInfo status_info_;   // eUnitStatusCondition's names and kinds
+    int status_stride_ = 0;    // the status list's element size, once a read tells it (kept for the launch)
+    uint64_t status_info_ms_ = 0;
     void LoadExpCurves(GameState& s);
     uint64_t level_lists_ = 0, exp_curves_ms_ = 0;          // the UNIT_LEVEL_PARAMETER_LIST DataTable
     std::unordered_map<int, std::vector<int>> exp_curves_;  // each character's curve (ExpCurve), by unit id
