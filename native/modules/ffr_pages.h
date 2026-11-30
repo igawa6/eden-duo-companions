@@ -120,6 +120,8 @@ struct ExpLine { std::string text; int fill = 0, span = 0; };
 ExpLine ExpProgress(const UnitState& u, const std::vector<int>& table);
 // The Map page's text under the live map widget ("" over a map)
 std::string MapHint(const MapState& m);
+// The Logs page's header texts, top to bottom (the place's name, "Dialog Log" without one)
+std::vector<std::string> DialogHeading(const GameState& s);
 // A tab's game icon (a texture path), empty for a tab drawn with its own pictogram only
 std::string TabIcon(int tab);
 void Background(Canvas& c, bool logo);  // the companion's backdrop: its tint, and the logo once a game is loaded

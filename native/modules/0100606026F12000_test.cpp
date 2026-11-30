@@ -776,6 +776,14 @@ void MapHints() {
     CHECK(ffr::MapHint(m).empty());
 }
 
+// The Logs page's header: the place's name, or "Dialog Log" without one, and no overline above it
+void LogsHeading() {
+    ffr::GameState s;
+    CHECK(ffr::DialogHeading(s) == std::vector<std::string>{"Dialog Log"});
+    s.map.name = "Kol";
+    CHECK(ffr::DialogHeading(s) == std::vector<std::string>{"Kol"});
+}
+
 // The offset of a reflected struct's array of another struct, found through the game's reflection (a synthetic memory image):
 // by the property's type, in the struct or its parents, -1 when there is none
 void Reflection() {
@@ -896,6 +904,7 @@ int main() {
     Visions();
     TabIcons();
     MapHints();
+    LogsHeading();
     Reflection();
     Experience();
     std::printf("ffr: %d checks passed\n", g_checks);
