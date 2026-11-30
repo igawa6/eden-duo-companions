@@ -251,6 +251,11 @@ std::string AffinityLine(const Affinities& a, const GameState& s, int id) {
     return text.empty() ? "No weakness" : text;
 }
 
+namespace {
+// whether an AffinityLine reveals anything
+bool Revealed(const std::string& affinities) { return affinities != "Not analyzed" && affinities != "Affinities n/a"; }
+} // namespace
+
 std::string MapHint(const MapState& m) {
     return !m.valid || (m.texture.empty() && !m.world) ? "No map for this place." : "";
 }
@@ -1075,8 +1080,7 @@ void UnitCard(Canvas& c, const GameState& s, const Art& a, const Geom::Card& cd,
     }
     if (foe && w >= 245) {  // (what is revealed in a lighter ink than what is not)
         const std::string affinities = AffinityLine(b.aff, s, b.id);
-        const bool known = affinities != "Not analyzed" && affinities != "Affinities n/a";
-        c.Text(*a.regular, affinities, x + w - 8, y + 47, 18, known ? kInkDim : kInkFaint, Align::Right, tw * 0.48f);
+        c.Text(*a.regular, affinities, x + w - 8, y + 47, 18, Revealed(affinities) ? kInkDim : kInkFaint, Align::Right, tw * 0.48f);
     }
 }
 
@@ -1820,6 +1824,7 @@ Canvas QuestDoc(const Quest& q, const Art& a, int* text_h) {
 }
 
 // ---- The Bestiary ----
+constexpr const char* kNotRead = "Not readable yet";
 // The enemies met, in the order they were met: a list on the left, the chosen enemy's card on the right. The card shows what a battle
 // reads of an enemy; weaknesses, resistances and Libra are not readable on this version yet, and say so.
 namespace {
@@ -1874,18 +1879,23 @@ void BestiaryTab(Canvas& c, const GameState& s, const View& v, const Art& a) {
         GlowLine(c, cx + 24, y + 18, cw - 48, kLineDim);
         y += 62;
     };
-    auto num = [](int x) { return x > 0 ? std::to_string(x) : std::string("-"); };
-    row("Level", num(sel->level), sel->level > 0);
-    row("HP", num(sel->max_hp), sel->max_hp > 0);
-    row("MP", num(sel->max_mp), sel->max_mp > 0);
-    row("Break gauge", num(sel->max_bp), sel->max_bp > 0);
-    row("Battles", std::to_string(sel->seen), true);
-    const char* kNo = "Not readable yet";
-    row("Weaknesses", kNo, false);
-    row("Resistances", kNo, false);
-    row("Libra", kNo, false);
+    for (const auto& [label, value] : BestiaryCard(*sel, s)) row(label.c_str(), value, value != "-" && value != kNotRead && Revealed(value));
 }
 } // namespace
+
+std::vector<std::pair<std::string, std::string>> BestiaryCard(const BestiaryEntry& e, const GameState& s) {
+    auto num = [](int x) { return x > 0 ? std::to_string(x) : std::string("-"); };
+
+    return {{"Level", num(e.level)},
+            {"HP", num(e.max_hp)},
+            {"MP", num(e.max_mp)},
+            {"Break gauge", num(e.max_bp)},
+            {"Battles", std::to_string(e.seen)},  // (in this launch)
+            {"Defeated", e.defeats >= 0 ? std::to_string(e.defeats) : "-"},
+            {"Affinities", AffinityLine(e.aff, s, e.id)},
+            {"Gil", kNotRead},  // (no field named for an enemy's gil or EXP in the local sources)
+            {"EXP", kNotRead}};
+}
 
 int BestiaryHit(const GameState& s, const View& v, int x, int y) {
     if (x < kDexX || x >= kDexX + kDexW || y < kDexY + 8) return -1;

@@ -778,7 +778,7 @@ void ItemsView(Instance* in, const EdenDsmodHostApi* host) {
     if (v.quest_sel >= int(quests.size())) v.quest_sel = -1;
     // Bestiary: the shown enemy is kept by its id; the scroll stays inside the list
     {
-        const auto& dex = in->dex.entries;
+        const auto& dex = in->state.bestiary;  // (the enemies met and the save's monsters)
         if (std::none_of(dex.begin(), dex.end(), [&](const ffr::BestiaryEntry& e) { return e.id == v.dex_sel; })) v.dex_sel = -1;
         v.dex_scroll = std::max(0, std::min(v.dex_scroll, int(dex.size()) - ffr::kDexRows));
     }
@@ -931,7 +931,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         if (in->wframe.mode != 2 || in->frame.mode == 2) in->world_view = false;
         StepTalk(in, talk, s);
         ffr::NoteEnemies(in->dex, s.battle, s.in_battle);
-        s.bestiary = in->dex.entries;
+        s.bestiary = ffr::MergeBestiary(in->dex.entries, s);
         in->state = std::move(s);
     } else if (in->ticks % 2 == 1 && in->reader_ok) {  // in a battle, HP, MP and the command cursor in between: ~30 times a second
         std::lock_guard<std::mutex> lk(in->state_mu);

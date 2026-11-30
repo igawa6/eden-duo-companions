@@ -123,6 +123,8 @@ ExpLine SynchroProgress(const UnitState& u);
 // An enemy card's affinities: only what the player has revealed (scanned, or seen in a battle: the save's record), "?" for the
 // rest; "Not analyzed" before anything is, "Affinities n/a" when the reads were refused
 std::string AffinityLine(const Affinities& a, const GameState& s, int id);
+// The Bestiary card's rows (label, value) for an enemy: "Not readable yet" where nothing is read
+std::vector<std::pair<std::string, std::string>> BestiaryCard(const BestiaryEntry& e, const GameState& s);
 // The Map page's text under the live map widget ("" over a map)
 std::string MapHint(const MapState& m);
 // The Logs page's header texts, top to bottom (the place's name, "Dialog Log" without one)

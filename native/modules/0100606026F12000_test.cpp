@@ -1062,6 +1062,70 @@ void Weaknesses() {
     }
 }
 
+// The Bestiary from the save: every monster the save knows (scanned, or won against) besides the enemies met in this launch, one
+// entry per id, the save being the source (nothing kept between launches); its card shows the record's wins and what it reveals.
+void SavedBestiary() {
+    auto ids = [](const std::vector<ffr::BestiaryEntry>& d) { std::vector<int> v; for (auto& e : d) v.push_back(e.id); return v; };
+    ffr::GameState s;
+    s.units.resize(1), s.units[0].id = 1001, s.guest = 1016;
+    s.records_ok = true;
+    s.records[5].defeats = 3;
+    s.records[7].analyzed = true;
+    s.records[8] = {};  // listed, neither scanned nor won against: not met
+    s.records[1001].defeats = 1, s.records[1016].defeats = 1, s.records[10003].analyzed = true;  // an ally, the guest, a vision
+    s.records[20].defeats = 1, s.records[20].revealed = 1u << 1;
+    ffr::BestiaryEntry t5{5}, t20{20};
+    t5.level = 10, t5.max_hp = 500, t5.face = 5;
+    t20.level = 30, t20.aff.ok = true, t20.aff.of[1] = 1;  // Fire weak
+    s.table_enemies = {{5, t5}, {20, t20}};
+
+    // a save with three monsters, nothing met yet in this launch
+    auto d = ffr::MergeBestiary({}, s);
+    CHECK(ids(d) == std::vector<int>({5, 7, 20}));
+    CHECK(d[0].level == 10 && d[0].max_hp == 500 && d[0].defeats == 3 && d[0].seen == 0 && d[1].level == -1 && d[1].defeats == 0);
+    // with enemies met: those first, in that order, no id twice; the record's wins on them too
+    ffr::BestiaryEntry m7{7}, m9{9};
+    m7.seen = 2, m7.level = 12, m9.seen = 1;
+    d = ffr::MergeBestiary({m7, m9}, s);
+    CHECK(ids(d) == std::vector<int>({7, 9, 5, 20}));
+    CHECK(d[0].seen == 2 && d[0].level == 12 && d[0].defeats == 0 && d[1].defeats == -1);
+    // the records not readable: the enemies met alone; another save: its own monsters
+    ffr::GameState other = s;
+    other.records_ok = false;
+    CHECK(ids(ffr::MergeBestiary({m9}, other)) == std::vector<int>({9}));
+    other.records_ok = true, other.records = {{30, {true, 0, 0}}}, other.table_enemies.clear();
+    CHECK(ids(ffr::MergeBestiary({}, other)) == std::vector<int>({30}));
+
+    // the card: the record's wins, the affinities it reveals, gil and EXP not readable
+    auto card = [&](const ffr::BestiaryEntry& e) {
+        std::map<std::string, std::string> rows;
+        for (auto& [k, v] : ffr::BestiaryCard(e, s)) rows[k] = v;
+        return rows;
+    };
+    auto c20 = card(ffr::MergeBestiary({}, s)[2]);
+    CHECK(c20["Level"] == "30" && c20["HP"] == "-" && c20["Defeated"] == "1" && c20["Affinities"] == "Weak Fire · ?");
+    CHECK(c20["Gil"] == "Not readable yet" && c20["EXP"] == "Not readable yet" && !c20.count("Libra"));
+    auto c9 = card(m9);  // met in this launch, no record in the save
+    CHECK(c9["Defeated"] == "-" && c9["Battles"] == "1" && c9["Affinities"] == "Affinities n/a");
+    CHECK(card(ffr::MergeBestiary({}, s)[1])["Affinities"] == "Affinities n/a");  // scanned, but the row was not read
+
+    // a long list scrolls and draws; the card follows the id
+    for (int id = 100; id < 160; ++id) s.records[id].defeats = 1;
+    s.bestiary = ffr::MergeBestiary({m7}, s);
+    CHECK(s.bestiary.size() == 63 && s.bestiary[0].id == 7);
+    ffr::Font none;
+    ffr::Art art;
+    art.image = [](const std::string&) -> const ffr::Image* { return nullptr; };
+    art.text = [](const std::string&, const std::string&) { return std::string(); };
+    art.regular = art.bold = art.title = &none;
+    ffr::View v;
+    v.tab = ffr::kTabBestiary, v.dex_scroll = 54, v.dex_sel = 159;
+    CHECK(ffr::ListCount(s, v) == 63 && s.bestiary[size_t(ffr::BestiaryHit(s, v, 100, ffr::kDexY + 8 + 8 * ffr::kDexRowH + 5))].id == 159);
+    ffr::Canvas c(ffr::kW, ffr::kH);
+    ffr::ComposePage(c, s, v, art);
+    CHECK(c.pixels()[3] == 255);
+}
+
 // Party: a Vision's synchro rank and the points to its next milestone, as the game words it ("RM1, 19 PRM to the next level").
 // The rank is 1 + the distinct milestones (masteryPoint > 0) reached: the recette's 16 points before a first milestone at 35 is RM1.
 void Synchro() {
@@ -1179,6 +1243,7 @@ int main() {
     Synchro();
     SaveAffinities();
     Weaknesses();
+    SavedBestiary();
     Reflection();
     Experience();
     std::printf("ffr: %d checks passed\n", g_checks);

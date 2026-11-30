@@ -111,7 +111,7 @@ uint64_t GameState::Hash() const {
     for (auto& u : result.units) mix(&u.id, sizeof(int) * 6), mix(&u.dead, 1);  // (field by field: the struct has padding)
     for (auto& w : result.visions) mix(&w, sizeof w);
     for (auto& i : result.items) mix(&i, sizeof i);
-    for (auto& e : bestiary) mix(&e.id, 4), mix(&e.seen, 4), mix(&e.level, 4), mix(&e.max_hp, 4);
+    for (auto& e : bestiary) mix(&e.id, 4), mix(&e.seen, 4), mix(&e.level, 4), mix(&e.max_hp, 4), mix(&e.defeats, 4), mix(&e.aff.ok, 1), mix(e.aff.of, 9);
     mix(&in_dialog, 1), mix(&dialog_total, 4);
     const bool effects_read = effects != nullptr;  // the descriptions' tokens fill in once the tables are read
     mix(&effects_read, 1);
@@ -471,7 +471,9 @@ void Reader::LoadUnitTable() {
     });
     const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
     const NameOf name = [&](uint32_t id) { return Name(id); };
-    if (unit_table_) affinity_layout_ = AffinityLayoutOf(unit_row_, read, name);
+    if (!unit_table_) return;
+    affinity_layout_ = AffinityLayoutOf(unit_row_, read, name);
+    table_hp_ok_ = FindProperty(unit_row_, "MaxHitPoint", read, name).offset == 0x58;  // (the live max HP +0x120, 0xc8 on)
 }
 
 std::string Reader::SoftPath(uint64_t soft) {
@@ -1058,6 +1060,57 @@ void Reader::ReadBattle(GameState& s) {
     s.battle = std::move(enemies);
     s.battle.insert(s.battle.end(), allies.begin(), allies.end());
     s.in_battle = !s.battle.empty();
+}
+
+// The unit table's stats of the save's monsters, for the Bestiary. A row's id is at +0x30 (the live unit's id +0xf8 and its row held
+// at +0xc8); the rows are trusted once a live enemy's row matches its table row (id, level, FaceIconId, IsBoss), and refused for
+// this launch at the first that does not. The HP only on Normal difficulty (the battle scales the table's by the difficulty).
+void Reader::ReadTableEnemies(GameState& s) {
+    constexpr uint64_t kRowId = kUpId - kUpRow, kRowLevel = kUpLevel - kUpRow, kRowMaxHp = kUpMaxHp - kUpRow;
+    if (!unit_table_ || !s.records_ok || table_refused_) return;
+
+    // the rows by id, once
+    if (unit_rows_.empty())
+        ForEachMap(g_, unit_table_ + kDataTableRows, 0x18, [&](uint64_t e) {
+            if (const uint64_t row = g_.Get<uint64_t>(e + 8)) unit_rows_[g_.Get<int32_t>(row + kRowId)] = row;
+            return unit_rows_.size() < 16384;
+        });
+
+    // the vouch: a live enemy's row is a copy of its table row
+    for (const BattleUnit& b : s.battle) {
+        const auto r = unit_rows_.find(b.id);
+        if (table_vouched_ || !b.enemy || r == unit_rows_.end()) continue;
+        auto same = [&](uint64_t at, size_t n) {
+            uint8_t live[4] = {}, row[4] = {};
+            return g_.Read(b.param + kUpRow + at, live, n) && g_.Read(r->second + at, row, n) && std::memcmp(live, row, n) == 0;
+        };
+        const bool match = same(kRowId, 4) && same(kRowLevel, 4) && same(0x188, 4) && same(0x150, 1);
+        (match ? table_vouched_ : table_refused_) = true;
+        if (!match) return;
+    }
+    if (!table_vouched_) return;
+
+    // each monster the save knows, read once
+    const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
+    for (const auto& [id, rec] : s.records) {
+        if (!rec.analyzed && rec.defeats <= 0) continue;
+        auto c = table_cache_.find(id);
+        if (c == table_cache_.end()) {
+            BestiaryEntry e{id};
+            const auto r = unit_rows_.find(id);
+            if (r != unit_rows_.end()) {
+                const int level = g_.Get<int32_t>(r->second + kRowLevel), hp = g_.Get<int32_t>(r->second + kRowMaxHp);
+                e.level = level > 0 && level < 1000 ? level : -1;
+                e.max_hp = table_hp_ok_ && hp > 0 && hp < 100000000 ? hp : -1;
+                e.face = std::clamp(g_.Get<int32_t>(r->second + 0x188), 0, 99999);
+                e.boss = g_.Get<uint8_t>(r->second + 0x150) & 1;
+                e.aff = ReadAffinities(r->second, affinity_layout_, read);
+            }
+            c = table_cache_.emplace(id, e).first;
+        }
+        s.table_enemies[id] = c->second;
+        if (s.difficulty != 1) s.table_enemies[id].max_hp = -1;  // (eGameDifficulty: 0 Easy, 1 Normal, 2 Expert)
+    }
 }
 
 bool Reader::RefreshBattle(const EdenDsmodHostApi* host, GameState& s) {
@@ -2104,6 +2157,7 @@ void Reader::Update(const EdenDsmodHostApi* host, GameState& out) {
     if (out.save_ok) ReadUnitParams(out);
     if (minimap_.addr) ReadMap(out);
     if (battle_.addr) ReadBattle(out);
+    if (out.save_ok) ReadTableEnemies(out);
     if (out.in_battle) ReadMenu(out);
     if (out.in_battle) ReadResult(out);
     if (out.in_battle && !out.result.showing) ReadTimeline(out);  // (the results: the battle is won, its turns are over)
@@ -2174,6 +2228,32 @@ void TalkTail(const TalkLog& log, int scroll, std::vector<DialogLine>& out) {
     }
 }
 
+std::vector<BestiaryEntry> MergeBestiary(const std::vector<BestiaryEntry>& met, const GameState& s) {
+    if (!s.records_ok) return met;
+    auto table = [&](int id) { const auto t = s.table_enemies.find(id); return t == s.table_enemies.end() ? nullptr : &t->second; };
+
+    // the enemies met: the record's wins, the table's affinities when the battle did not read them
+    std::vector<BestiaryEntry> out = met;
+    for (BestiaryEntry& e : out) {
+        const auto r = s.records.find(e.id);
+        if (r != s.records.end()) e.defeats = r->second.defeats;
+        if (!e.aff.ok && table(e.id)) e.aff = table(e.id)->aff;
+    }
+
+    // then the save's other monsters, by id (allies, the guest and visions are not monsters)
+    for (const auto& [id, r] : s.records) {
+        const bool monster = id > 0 && !(id >= 10000 && id < 14000) && id != s.guest &&
+                             std::none_of(s.units.begin(), s.units.end(), [&](const UnitState& u) { return u.id == id; });
+        const bool known = r.analyzed || r.defeats > 0;  // (the PC mods' rule: scanned, or won against)
+        if (!monster || !known || std::any_of(met.begin(), met.end(), [&](const BestiaryEntry& e) { return e.id == id; })) continue;
+        BestiaryEntry e = table(id) ? *table(id) : BestiaryEntry{};
+        e.id = id, e.seen = 0, e.defeats = r.defeats;
+        out.push_back(e);
+    }
+
+    return out;
+}
+
 void NoteEnemies(BestiaryLog& b, const std::vector<BattleUnit>& battle, bool in_battle) {
     if (!in_battle) {
         b.counted.clear();
@@ -2194,6 +2274,7 @@ void NoteEnemies(BestiaryLog& b, const std::vector<BattleUnit>& battle, bool in_
         if (u.max_bp > 0) it->max_bp = u.max_bp;
         if (u.face > 0) it->face = u.face;
         it->boss = it->boss || u.boss;
+        if (u.aff.ok) it->aff = u.aff;
 
         // once per battle
         if (std::find(b.counted.begin(), b.counted.end(), u.id) == b.counted.end()) b.counted.push_back(u.id), ++it->seen;

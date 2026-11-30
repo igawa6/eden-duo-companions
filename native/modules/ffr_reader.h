@@ -253,6 +253,8 @@ struct BestiaryEntry {
     int level = -1, max_hp = -1, max_mp = -1, max_bp = -1;  // the last values read (-1 none)
     int face = 0;     // FaceIconId (the timeline face), 0 none
     bool boss = false;
+    int defeats = -1;  // won against it (the save's record), -1 no record
+    Affinities aff;    // its reactions to the elements (shown as far as the save's record reveals them)
 };
 struct BestiaryLog {
     std::vector<BestiaryEntry> entries;  // in the order they were met
@@ -354,6 +356,7 @@ struct GameState {
     std::vector<BestiaryEntry> bestiary;  // the enemies met (the module's Bestiary, copied here for the page)
     std::map<int, EnemyRecord> records;   // the save's per-unit records by SaveId (what the player has scanned or seen)
     bool records_ok = false;              // their layout was found and vouched (else nothing is revealed: a mark shows)
+    std::map<int, BestiaryEntry> table_enemies;  // the unit table's stats of the save's monsters, by id (when vouched)
     std::vector<DialogLine> dialog;  // the page's lines (TalkTail), the one shown last
     int dialog_total = 0;            // every line the log holds (the page's scroll runs over them)
     std::string status;  // diagnostic
@@ -367,6 +370,10 @@ struct GameState {
     int tracked_quest = -1;     // CPP_QuestSubsystem.PreferredQuestId
     uint64_t Hash() const;
 };
+// The Bestiary's list: the enemies met in this launch (in that order), then every other monster the save knows (scanned, or won
+// against: its records, by id), each with its record's wins and the unit table's stats when they were read (s.table_enemies).
+// Allies, the guest and visions are left out. Without readable records, the enemies met alone.
+std::vector<BestiaryEntry> MergeBestiary(const std::vector<BestiaryEntry>& met, const GameState& s);
 
 class Guest {
 public:
@@ -512,6 +519,10 @@ private:
     // the save's records (RecordLayoutOf) and the unit table's affinities (AffinityLayoutOf), found by name in the reflection
     void ReadEnemyRecords(GameState& s, uint64_t save);
     void LoadUnitTable();
+    void ReadTableEnemies(GameState& s);
+    std::unordered_map<int, uint64_t> unit_rows_;           // the unit table's rows by id
+    std::unordered_map<int, BestiaryEntry> table_cache_;    // what a row holds for the Bestiary, read once
+    bool table_vouched_ = false, table_refused_ = false, table_hp_ok_ = false;
     uint64_t record_cls_ = 0, records_save_ = 0, records_ms_ = 0, unit_table_ms_ = 0;
     RecordLayout record_layout_;
     std::map<int, EnemyRecord> records_;
