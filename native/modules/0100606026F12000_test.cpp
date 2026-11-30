@@ -530,7 +530,14 @@ void Pages() {
 
 }  // namespace
 
+#ifdef FFR_INTEGRATION_TESTS
+void SessionChecks();
+#endif
+
 int main() {
+#ifdef FFR_INTEGRATION_TESTS
+    SessionChecks();
+#endif
     Abi();
     Strings();
     Locres();

@@ -157,9 +157,16 @@ dsmod_add_module(dsmod-ffr EXCLUDE_FROM_ALL
     EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_texture_extensions
     INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
 if(BUILD_TESTING AND NOT ANDROID)
+    set(ffr_test_module 0100606026F12000.cpp)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../../tests/tdd/module.cpp")
+        set(ffr_test_module ../../tests/tdd/module.cpp)
+    endif()
     dsmod_add_test(dsmod-ffr KEEP_ASSERTS
-        SOURCES 0100606026F12000_test.cpp 0100606026F12000.cpp ${FFR_CORE_SOURCES}
+        SOURCES 0100606026F12000_test.cpp ${ffr_test_module} ${FFR_CORE_SOURCES}
         INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
+    if(NOT ffr_test_module STREQUAL "0100606026F12000.cpp")
+        target_compile_definitions(dsmod-ffr-test PRIVATE FFR_INTEGRATION_TESTS)
+    endif()
 endif()
 
 option(EDEN_FFR_STANDALONE "Configure only the FFR module and its host tests" OFF)

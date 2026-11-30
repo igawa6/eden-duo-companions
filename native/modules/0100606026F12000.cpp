@@ -133,7 +133,11 @@ MapFrame Frame(const ffr::MapState& m) {
     for (auto& ic : m.icons) {  // (the reader leaves the world map's empty)
         const double x = f.X(ic.x), y = f.Y(ic.y);
         if (x < 0 || y < 0 || x > f.n || y > f.n || int(f.icons.size()) >= kMaxIcons) continue;
-        f.icons.push_back({x, y, std::string(kKeys) + "ui:Icon/MAP/" + ic.icon});
+        const std::string src = std::string(kKeys) + "ui:Icon/MAP/" + ic.icon;
+        const bool duplicate = std::any_of(f.icons.begin(), f.icons.end(), [&](const MapFrame::Pin& p) {
+            return p.x == x && p.y == y && p.src == src;
+        });
+        if (!duplicate) f.icons.push_back({x, y, src});
     }
     return f;
 }
