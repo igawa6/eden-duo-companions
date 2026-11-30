@@ -56,23 +56,139 @@ std::string TokenValue(const std::string& token, const EffectParams* effects) {
 }
 }  // namespace
 
+namespace {
+bool Letter(char c) { return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z'); }
+bool Word(char c) { return Letter(c) || (c >= '0' && c <= '9') || c == '_'; }
+
+// Where a rich text tag that starts at `at` ends (just past its '>'), 0 when it is not one: </>, </name>, or <name attr="v" ...>
+// and <name attr="v" .../> (a "<" in plain text, as "HP < 50%" or "a<b c>d", is not one)
+size_t TagEnd(const std::string& t, size_t at) {
+    size_t i = at + 1;
+    const bool closing = i < t.size() && t[i] == '/';
+    if (closing) ++i;
+    while (i < t.size() && Word(t[i])) ++i;
+    if (closing) return i < t.size() && t[i] == '>' ? i + 1 : 0;
+    if (i == at + 1) return 0;
+    for (;;) {  // the attributes: name="value"
+        while (i < t.size() && t[i] == ' ') ++i;
+        if (t.compare(i, 2, "/>") == 0) return i + 2;
+        if (i < t.size() && t[i] == '>') return i + 1;
+        const size_t name = i;
+        while (i < t.size() && Word(t[i])) ++i;
+        if (i == name || t.compare(i, 2, "=\"") != 0) return 0;
+        const size_t quote = t.find('"', i + 2);
+        if (quote == std::string::npos) return 0;
+        i = quote + 1;
+    }
+}
+
+// A modifier after a token, at `at`: |name(args). args run to the matching ')' (quotes, a backtick's character and nested
+// parentheses or braces do not close it) or to the end of the text. `at` moves past it. False, and nothing moves, without one.
+bool ModifierAt(const std::string& t, size_t& at, std::string& name, std::string& args) {
+    size_t i = at + 1;
+    while (i < t.size() && Letter(t[i])) ++i;
+    if (at >= t.size() || t[at] != '|' || i == at + 1 || i >= t.size() || t[i] != '(') return false;
+    name = t.substr(at + 1, i - at - 1);
+    int depth = 0;
+    bool quoted = false;
+    size_t j = i + 1;
+    for (; j < t.size(); ++j) {
+        const char c = t[j];
+        if (c == '`') { ++j; continue; }
+        if (c == '"') quoted = !quoted;
+        if (quoted) continue;
+        if (c == '(' || c == '{') ++depth;
+        if ((c == ')' || c == '}') && depth > 0) { --depth; continue; }
+        if (c == ')') break;
+    }
+    args = t.substr(i + 1, std::min(j, t.size()) - i - 1);
+    at = std::min(j + 1, t.size());
+
+    return true;
+}
+
+// The form a plural modifier's value picks, among its "category=form" pairs (English: one for 1, zero for 0 and two for 2 when
+// given, other else; other when the value is not a number). A quoted form loses its quotes; "" when no form fits.
+std::string PluralForm(const std::string& args, const std::string& value) {
+    // the pairs, split at the commas outside quotes, parentheses and braces
+    std::map<std::string, std::string> forms;
+    int depth = 0;
+    bool quoted = false;
+    size_t start = 0;
+    for (size_t i = 0; i <= args.size(); ++i) {
+        const char c = i < args.size() ? args[i] : ',';
+        if (c == '`' && i + 1 < args.size()) { ++i; continue; }
+        if (c == '"') quoted = !quoted;
+        if (quoted || (c != ',' && c != '(' && c != ')' && c != '{' && c != '}')) continue;
+        if (c == '(' || c == '{') { ++depth; continue; }
+        if (c == ')' || c == '}') { depth = std::max(0, depth - 1); continue; }
+        if (depth > 0 && i < args.size()) continue;
+        const std::string pair = args.substr(start, i - start);
+        start = i + 1;
+        const size_t eq = pair.find('=');
+        if (eq == std::string::npos) continue;
+        auto trim = [](std::string x) {
+            x.erase(0, x.find_first_not_of(' '));
+            x.erase(x.find_last_not_of(' ') + 1);
+            return x;
+        };
+        std::string form = trim(pair.substr(eq + 1));
+        if (form.size() >= 2 && form.front() == '"' && form.back() == '"') form = form.substr(1, form.size() - 2);
+        forms[trim(pair.substr(0, eq))] = form;
+    }
+
+    // the category of the value
+    int n = -1, used = 0;
+    const bool number = std::sscanf(value.c_str(), "%d%n", &n, &used) == 1 && size_t(used) == value.size();
+    std::string category = "other";
+    if (number && n == 1) category = "one";
+    if (number && n == 0 && forms.count("zero")) category = "zero";
+    if (number && n == 2 && forms.count("two")) category = "two";
+    const auto it = forms.find(category);
+
+    return it == forms.end() ? std::string() : it->second;
+}
+}  // namespace
+
 std::string ResolveTokens(const std::string& text, const EffectParams* effects) {
     std::string out;
     size_t at = 0;
     while (at < text.size()) {
-        const size_t open = text.find('{', at);
-        if (open == std::string::npos) break;
-        out.append(text, at, open - at);
+        const char c = text[at];
+
+        // a backtick: the character after it as it is (the game's own text)
+        if (c == '`') {
+            if (at + 1 < text.size()) out += text[at + 1];
+            at += 2;
+            continue;
+        }
+
+        // a rich text tag (<text style="...">, </>, an inline image <IA .../>): gone, the text it styles kept
+        if (const size_t end = c == '<' ? TagEnd(text, at) : 0) {
+            if (text[end - 2] == '/' && !out.empty() && out.back() == ' ' && end < text.size() && text[end] == ' ') out.pop_back();
+            at = end;
+            continue;
+        }
+        if (c != '{') {
+            out += c;
+            ++at;
+            continue;
+        }
 
         // {{token}} or {token}: its value, never the braces (an unclosed one runs to the end)
-        const bool twice = text.compare(open, 2, "{{") == 0;
-        const size_t start = open + (twice ? 2 : 1);
+        const bool twice = text.compare(at, 2, "{{") == 0;
+        const size_t start = at + (twice ? 2 : 1);
         const size_t close = text.find(twice ? "}}" : "}", start);
         const std::string token = text.substr(start, close == std::string::npos ? std::string::npos : close - start);
         at = close == std::string::npos ? text.size() : close + (twice ? 2 : 1);
-        out += TokenValue(token, effects);
+        const std::string value = TokenValue(token, effects);
+
+        // a modifier after it: |plural(...) shows the form the value picks (its own tokens resolved), another goes and the value stays
+        std::string name, args;
+        if (!ModifierAt(text, at, name, args)) out += value;
+        else if (name == "plural") out += ResolveTokens(PluralForm(args, value), effects);
+        else out += value;
     }
-    out.append(text, at);
 
     return out;
 }

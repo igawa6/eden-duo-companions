@@ -739,6 +739,78 @@ void Descriptions() {
     CHECK(s.Hash() != before);
 }
 
+// Every form the game's descriptions use (diagnostic 6, English locres) resolves or goes: never a brace, a "|" or a modifier's name on
+// screen. {Arg}|plural(...) shows the form its value picks (English: one for 1, zero and two when given, other else; other when the
+// value is unknown); another modifier goes and its argument stays; rich text tags go, their text stays; a backtick escapes a character.
+void DescriptionForms() {
+    using ffr::ResolveTokens;
+    const std::string mark = ffr::kTokenUnknown;
+    auto turns = [](int n) { return ffr::EffectParams{{{40, 10}, n}}; };  // synthetic: Param1 40, Param2 10, the effect's turns n
+    const auto one = turns(1), three = turns(3), unread = turns(-1);
+    const std::string lasting = "Lasts {Effect1Turn} {Effect1Turn}|plural(one=turn,other=turns).";
+    CHECK(ResolveTokens(lasting, &one) == "Lasts 1 turn.");
+    CHECK(ResolveTokens(lasting, &three) == "Lasts 3 turns.");
+    CHECK(ResolveTokens(lasting, &unread) == "Lasts " + mark + " turns.");
+    CHECK(ResolveTokens(lasting, nullptr) == "Lasts " + mark + " turns.");
+    CHECK(ResolveTokens("{{Effect1Turn}} {{Effect1Turn}}|plural(one=turn,other=turns)", &three) == "3 turns");
+    // the forms: quoted, with a token inside, zero and two when given, spaces around
+    const std::string quoted = "{Effect1Turn}|plural(one=\"a single turn\", other=\"{Effect1Turn} turns, then \")";
+    CHECK(ResolveTokens(quoted, &one) == "a single turn" && ResolveTokens(quoted, &three) == "3 turns, then ");
+    const std::string forms = "{Effect1Turn}|plural(zero=none,one=one,two=a pair,few=few,many=many,other=lots)";
+    CHECK(ResolveTokens(forms, &one) == "one" && ResolveTokens(forms, &three) == "lots" && ResolveTokens(forms, &unread) == "lots");
+    const auto none = turns(0), pair = turns(2);
+    CHECK(ResolveTokens(forms, &none) == "none" && ResolveTokens(forms, &pair) == "a pair");
+    CHECK(ResolveTokens("{Effect1Turn}|plural(one=turn)", &three).empty());  // no form for it: nothing
+    // the Rate family: no known rule, the mark (never the raw parameter)
+    CHECK(ResolveTokens("Up to {Effect1Param1Rate}%", &three) == "Up to " + mark + "%");
+    // named tokens of the interface and events, with or without a modifier
+    CHECK(ResolveTokens("{name} joins the party.", &three) == mark + " joins the party.");
+    CHECK(ResolveTokens("{Num} {Num}|plural(one=item,other=items)", nullptr) == mark + " items");
+    // another modifier goes, its argument stays
+    CHECK(ResolveTokens("{Effect1Param1}|gender(m,f) and {name}|hpp(a,b)", &three) == "40 and " + mark);
+    // a modifier left open runs to the end of the text, a parenthesis inside quotes or after a backtick does not close it
+    CHECK(ResolveTokens("Lasts {Effect1Turn}|plural(one=turn,other=turns", &three) == "Lasts turns");
+    CHECK(ResolveTokens("{Effect1Turn}|plural(one=\"(1)\",other=`) turns) left", &three) == ") turns left");
+    // tags: style tags go and keep their text, an inline image goes; a "<" that is not a tag stays
+    CHECK(ResolveTokens("<text style=\"italic\">Holy</> light, <text style=\"bold\">{Effect1Param1}</> times.", &three) == "Holy light, 40 times.");
+    CHECK(ResolveTokens("Ride <IA tag=\"Unit_Ride\"/> now", &three) == "Ride now");
+    CHECK(ResolveTokens("HP < 50% and a<b c>d", &three) == "HP < 50% and a<b c>d");
+    // escapes: the backtick goes, the character after it stays as the game's own text
+    CHECK(ResolveTokens("Press `{A`} or ``", &three) == "Press {A} or `");
+    // tokens one after the other, and a "|" that starts no modifier
+    CHECK(ResolveTokens("{Effect1Param1}{Effect1Param2}|x", &three) == "4010|x");
+    // nothing raw is left, whatever the form
+    for (const std::string& t : {lasting, quoted, forms, std::string("{a}|plural(one={b}|plural(one=x,other=y),other=z)"),
+                                 std::string("{{Effect9Turn}}|ordinal(one=st,other=th)"), std::string("<text style=\"italic\">{X}|plural(")}) {
+        const std::string r = ResolveTokens(t, &three);
+        CHECK(r.find('{') == std::string::npos && r.find('}') == std::string::npos && r.find('|') == std::string::npos);
+        CHECK(r.find("plural") == std::string::npos && r.find("ordinal") == std::string::npos && r.find('<') == std::string::npos);
+    }
+
+    // one resolver for every description: a skill, a passive (through a piece of gear), a consumable, a piece of gear
+    ffr::GameState s;
+    auto fx = std::make_shared<ffr::SkillEffects>();
+    fx->skills[400140] = three;
+    fx->skills[100030] = one;
+    fx->passives[910] = {{{25}, 2}};
+    s.effects = fx;
+    s.consumables[3].skill = 100030;
+    s.equipment[10002].passives = {910};
+    ffr::Art art;
+    art.text = [](const std::string& ns, const std::string& key) {
+        if (ns == "ST_SkillDescription" && key == "SkillDescription400140") return std::string("<text style=\"italic\">Slow</> for {Effect1Turn} {Effect1Turn}|plural(one=turn,other=turns).");
+        if (ns == "ST_ConsumablesDescription" && key == "ConsumablesDescription3") return std::string("Haste for {Effect1Turn} {Effect1Turn}|plural(one=turn,other=turns).");
+        if (ns == "ST_EquipmentDescription" && key == "EquipmentDescription10002") return std::string("Regen {Effect1Param1} for {Effect1Turn} {Effect1Turn}|plural(one=turn,other=turns).");
+        return std::string();
+    };
+    s.menu.valid = s.menu.open = true;
+    s.menu.state = 1;
+    s.menu.path = {{1, 400140}};
+    CHECK(ffr::ActionDescription(art, s) == "Slow for 3 turns.");
+    CHECK(ffr::ItemDesc(art, s, 3) == "Haste for 1 turn.");
+    CHECK(ffr::ItemDesc(art, s, 10002) == "Regen 25 for 2 turns.");
+}
+
 // The tab bar: six different game icons (Logs: the game's talk bubble), and each tab's own pictogram while its picture is missing
 // (or refused by the decoder), whether the tab is the open one, another, or off (no map here)
 void TabIcons() {
@@ -2310,6 +2382,7 @@ int main() {
     Story();
     Pages();
     Descriptions();
+    DescriptionForms();
     EffectTurns();
     SkillDescriptionDetails();
     Visions();

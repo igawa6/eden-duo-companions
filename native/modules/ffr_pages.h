@@ -187,6 +187,8 @@ std::string ActionDetails(const GameState& s);
 std::string ItemDesc(const Art& a, const GameState& s, int id);
 // A description's tokens, in single or double braces: {{EffectNParamM}} the Mth parameter of the Nth effect, {EffectNTurn} its
 // turns (both counted from kTokenBase). Any other token, or one the effects do not hold, becomes kTokenUnknown: braces never show.
+// {Arg}|plural(...) shows the form the value picks, any other modifier goes (the value stays); rich text tags go, their text stays;
+// a backtick escapes a character.
 constexpr int kTokenBase = 1;  // TODO: confirm on Switch 1.0.1 (HUMAN-TODO: Ferocity must read 40%)
 constexpr const char* kTokenUnknown = "?";
 std::string ResolveTokens(const std::string& text, const EffectParams* effects);
