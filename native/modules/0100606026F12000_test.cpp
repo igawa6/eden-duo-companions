@@ -1010,6 +1010,58 @@ void SaveAffinities() {
     CHECK(!ffr::AffinityLayoutOf(unit_param(0x188, "ArrayProperty"), m.read(), m.name()).ok);  // not a map
 }
 
+// Battle: an enemy card shows only the affinities the player has revealed (scanned, or seen in a battle: the save's record) and "?"
+// for the rest, as the game does; "Not analyzed" before any, a mark when a read was refused. The cards keep their places.
+void Weaknesses() {
+    ffr::Affinities a;
+    a.ok = true, a.of[1] = 1, a.of[2] = 4, a.of[8] = 2;  // Fire weak, Ice absorbed, Dark halved
+    ffr::GameState s;
+    s.records_ok = true;
+    s.records[101].analyzed = true, s.records[101].defeats = 3;
+    CHECK(ffr::AffinityLine(a, s, 101) == "Weak Fire · Res Dark · Abs Ice");  // scanned: every element
+    s.records[102] = {};  // a record, nothing seen
+    CHECK(ffr::AffinityLine(a, s, 102) == "Not analyzed");
+    CHECK(ffr::AffinityLine(a, s, 103) == "Not analyzed");  // no record in the save
+    s.records[104].revealed = 1u << 1 | 1u << 3;  // Fire and Wind seen
+    CHECK(ffr::AffinityLine(a, s, 104) == "Weak Fire · ?");
+    s.records[105].revealed = 1u << 3;  // only Wind seen, a normal reaction
+    CHECK(ffr::AffinityLine(a, s, 105) == "Weak ?");
+    s.records[106].revealed = 1u << 2 | 1u << 8;  // Ice and Dark
+    CHECK(ffr::AffinityLine(a, s, 106) == "Res Dark · Abs Ice · ?");
+    ffr::Affinities plain;
+    plain.ok = true;
+    CHECK(ffr::AffinityLine(plain, s, 101) == "No weakness");
+    CHECK(ffr::AffinityLine(ffr::Affinities{}, s, 101) == "Affinities n/a");  // the row's read refused
+    s.records_ok = false;
+    CHECK(ffr::AffinityLine(a, s, 101) == "Affinities n/a");  // the save's records refused
+
+    // narrow cards (two and three subcolumns): the same places and tap areas, and the page draws
+    ffr::Font none;
+    ffr::Art art;
+    art.image = [](const std::string&) -> const ffr::Image* { return nullptr; };
+    art.text = [](const std::string&, const std::string&) { return std::string(); };
+    art.regular = art.bold = art.title = &none;
+    for (int n : {5, 9}) {
+        ffr::GameState t = Battle();
+        t.battle.clear();
+        for (int i = 0; i < n; ++i) t.battle.push_back(Unit(100 + i, true, uint64_t(10 + i)));
+        t.battle.push_back(Unit(1001, false, 1));
+        t.menu.state = 1, t.menu.path = {{1, 400010}};
+        const auto before = Boxes(t);
+        t.records_ok = true;
+        for (auto& b : t.battle)
+            if (b.enemy) b.aff = a, t.records[b.id].analyzed = true;
+        const auto after = Boxes(t);
+        for (size_t i = 0; i < before.size(); ++i)
+            CHECK(after[i].x0 == before[i].x0 && after[i].y0 == before[i].y0 && after[i].x1 == before[i].x1 && after[i].y1 == before[i].y1 && after[i].x1 > 0);
+        ffr::View v;
+        v.tab = ffr::kTabBattle;
+        ffr::Canvas c(ffr::kW, ffr::kH);
+        ffr::ComposePage(c, t, v, art);
+        CHECK(c.pixels()[3] == 255);
+    }
+}
+
 // Party: a Vision's synchro rank and the points to its next milestone, as the game words it ("RM1, 19 PRM to the next level").
 // The rank is 1 + the distinct milestones (masteryPoint > 0) reached: the recette's 16 points before a first milestone at 35 is RM1.
 void Synchro() {
@@ -1126,6 +1178,7 @@ int main() {
     LogsHeading();
     Synchro();
     SaveAffinities();
+    Weaknesses();
     Reflection();
     Experience();
     std::printf("ffr: %d checks passed\n", g_checks);

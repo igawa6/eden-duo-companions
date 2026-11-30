@@ -120,6 +120,9 @@ struct ExpLine { std::string text; int fill = 0, span = 0; };
 ExpLine ExpProgress(const UnitState& u, const std::vector<int>& table);
 // A member's Vision line on the Party page: its synchro rank and the points to the next milestone, with the bar between them
 ExpLine SynchroProgress(const UnitState& u);
+// An enemy card's affinities: only what the player has revealed (scanned, or seen in a battle: the save's record), "?" for the
+// rest; "Not analyzed" before anything is, "Affinities n/a" when the reads were refused
+std::string AffinityLine(const Affinities& a, const GameState& s, int id);
 // The Map page's text under the live map widget ("" over a map)
 std::string MapHint(const MapState& m);
 // The Logs page's header texts, top to bottom (the place's name, "Dialog Log" without one)

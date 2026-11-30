@@ -230,6 +230,27 @@ ExpLine SynchroProgress(const UnitState& u) {
     return {rank + Num(u.sync_next - u.sync_points) + " to next", u.sync_points - u.sync_floor, u.sync_next - u.sync_floor};
 }
 
+std::string AffinityLine(const Affinities& a, const GameState& s, int id) {
+    static const char* const kShort[6] = {"", "Weak", "Res", "Null", "Abs", "Refl"};  // kReactions, as the card has room for
+    constexpr uint16_t kAll = 0x1fe;  // kElements 1..8
+    if (!a.ok || !s.records_ok) return "Affinities n/a";
+    const auto r = s.records.find(id);
+    const uint16_t seen = r == s.records.end() ? 0 : r->second.analyzed ? kAll : r->second.revealed & kAll;
+    if (!seen) return "Not analyzed";
+
+    // one group per reaction (weaknesses first), its elements in the game's order; "?" while some are not revealed
+    std::string text;
+    for (int k = 1; k < 6; ++k) {
+        std::string group;
+        for (int e = 1; e < 9; ++e)
+            if (seen >> e & 1 && a.of[e] == k) group += std::string(" ") + kElements[e];
+        if (!group.empty()) text += (text.empty() ? "" : " · ") + std::string(kShort[k]) + group;
+    }
+    if (seen != kAll) text += text.empty() ? "Weak ?" : " · ?";
+
+    return text.empty() ? "No weakness" : text;
+}
+
 std::string MapHint(const MapState& m) {
     return !m.valid || (m.texture.empty() && !m.world) ? "No map for this place." : "";
 }
@@ -1052,8 +1073,11 @@ void UnitCard(Canvas& c, const GameState& s, const Art& a, const Geom::Card& cd,
         c.Text(*a.regular, gauge, tx, y + 79, 19, kInkDim, Align::Left, tw);
         Bar(c, tx, y + 83, tw, 6, value, max, foe ? C(0xFFED963E) : kMp, foe ? kFoeBack : kMpBack);
     }
-    if (foe && w >= 245)
-        c.Text(*a.regular, "Weakness unknown", x + w - 8, y + 47, 18, kInkFaint, Align::Right, tw * 0.48f);
+    if (foe && w >= 245) {  // (what is revealed in a lighter ink than what is not)
+        const std::string affinities = AffinityLine(b.aff, s, b.id);
+        const bool known = affinities != "Not analyzed" && affinities != "Affinities n/a";
+        c.Text(*a.regular, affinities, x + w - 8, y + 47, 18, known ? kInkDim : kInkFaint, Align::Right, tw * 0.48f);
+    }
 }
 
 void Button(Canvas& c, const Art& a, int x, int y, int w, int h, const std::string& label, bool lit, int px = 28) {
