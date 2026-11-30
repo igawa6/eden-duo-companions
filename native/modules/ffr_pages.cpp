@@ -88,18 +88,6 @@ std::string UnitName(const Art& a, int id) {
     return s.empty() ? "Unit " + std::to_string(id) : s;
 }
 
-void Background(Canvas& c, const Art& a) {
-    // The same picture behind every page: drawn once (the menu art scaled to the page is most of a page's cost), then copied
-    static std::vector<uint8_t> cached;
-    if (cached.size() == c.pixels().size()) { c.CopyFrom(cached); return; }
-    c.Clear(kNavy);
-    const Image* bg = a.image(std::string("FFRS/Content/UI/MainMenu/Common/BG/Textures/T_MenuBG001.uasset"));
-    if (bg) c.BlitFit(*bg, 0, 0, kW, kH, 0.55f, true);
-    c.GradientV(0, 0, kW, kH / 2, C(0x700A131B), C(0xC00A131B));
-    c.GradientV(0, kH / 2, kW, kH / 2, C(0xC00A131B), C(0xF00A131B));
-    if (bg) cached = c.pixels();
-}
-
 // Words of s that fit maxw at px, line by line (explicit newlines kept)
 std::vector<std::string> Wrap(const Font& f, const std::string& s, float px, float maxw) {
     std::vector<std::string> out;
@@ -776,7 +764,6 @@ int LayQuestDoc(Canvas* c, const Quest& q, const Art& a) {
 // The live map is the manifest's map widget, drawn over this frame: the page only gives it a frame and a hint.
 void Map(Canvas& c, const GameState& s, const Art& a) {
     const MapState& m = s.map;
-    c.Fill(kMapX - 4, kMapY - 4, kMapW + 8, kMapH + 8, C(0xE0101E28));
     c.Frame(kMapX - 4, kMapY - 4, kMapW + 8, kMapH + 8, 2, kLineDim);
     if (!m.valid || (m.texture.empty() && !m.world)) {
         c.Text(*a.regular, "No map for this place.", kW / 2, kMapY + kMapH / 2, 36, kInkDim, Align::Center);
@@ -1129,16 +1116,6 @@ void Battle(Canvas& c, const GameState& s, const Art& a) {
     CommandWindow(c, s, a, g);
 }
 
-// ---- The game's own frame behind a page ----
-// The backdrop (Art::backdrop) over the whole page, toned so text stays legible; without one, the menu art the page already has
-void SceneBackdrop(Canvas& c, const Art& a, float dim) {
-    if (!a.backdrop) return;
-    c.BlitFit(*a.backdrop, 0, 0, kW, kH, 1.f, true);
-    c.Fill(0, 0, kW, kH, Rgba{10, 19, 27, uint8_t(255 * dim)});
-    c.GradientV(0, 0, kW, 260, C(0xA00A131B), C(0x000A131B));
-    c.GradientV(0, kH - 300, kW, 300, C(0x000A131B), C(0xC00A131B));
-}
-
 // ---- The conversation ----
 // A speaker's colour in the log: the same for a name every time
 Rgba SpeakerColor(const std::string& name) {
@@ -1149,7 +1126,6 @@ Rgba SpeakerColor(const std::string& name) {
 }
 
 void Dialog(Canvas& c, const GameState& s, const View& v, const Art& a) {
-    SceneBackdrop(c, a, 0.42f);
     // The header: where it happens
     c.GradientV(0, 0, kW, kHeaderH, C(0xE0101E28), C(0x80101E28));
     if (const Image* star = a.image(Ui("Menu/T_HeaderStarIcon"))) c.Blit(*star, 34, 34, 44, 44);
@@ -1763,9 +1739,28 @@ int BestiaryHit(const GameState& s, const View& v, int x, int y) {
     return i >= 0 && i < int(s.bestiary.size()) && i < v.dex_scroll + kDexRows ? i : -1;
 }
 
+void Background(Canvas& c) {
+    // The mask is included in both native libraries. Transparent texels keep the base color.
+    static const Canvas page = [] {
+        Canvas result(kW, kH);
+        result.Clear(kNavy);
+#if __has_include("ffr_logo.inc")
+#include "ffr_logo.inc"
+        Image logo{kLogoW, kLogoH, {}};
+        for (unsigned char pair : kLogoMask) {
+            for (int value : {pair >> 4, pair & 15})
+                logo.rgba.insert(logo.rgba.end(), {189, 201, 206, uint8_t(value * 3)});
+        }
+        result.BlitFit(logo, 160, 170, kW - 320, kH - 350);
+#endif
+        return result;
+    }();
+    c.CopyFrom(page.pixels());
+}
+
 void ComposePage(Canvas& c, const GameState& s, const View& v, const Art& a) {
     g_icon_state = &s;
-    Background(c, a);
+    Background(c);
     static const char* kTitles[kTabCount + 1] = {"Map", "Party", "Items", "Quests", "Bestiary", "Logs", "Battle"};
     if (!s.in_game || !s.save_ok) {  // title screen, boot or loading: the game's logo until a game is loaded
         c.GradientV(0, 0, kW, kH, C(0x600A131B), C(0xB00A131B));
@@ -1782,13 +1777,11 @@ void ComposePage(Canvas& c, const GameState& s, const View& v, const Art& a) {
     }
     if (v.tab == kTabDialog) { Dialog(c, s, v, a); TabBar(c, a, v.tab, v.map_ok); return; }
     if (v.tab == kTabBattle && s.in_battle && s.result.showing) {  // the battle is won: what it brought
-        SceneBackdrop(c, a, 0.40f);
         Header(c, s, a, "Victory", false);
         Results(c, s, a);
         return;
     }
     if (v.tab == kTabBattle && s.in_battle && v.battle_view == 1) {
-        SceneBackdrop(c, a, 0.30f);
         Header(c, s, a, "Battle", false);
         ViewSwitch(c, a, 1);
         TurnOrder(c, s, a);

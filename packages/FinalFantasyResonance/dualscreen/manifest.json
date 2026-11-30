@@ -4,9 +4,6 @@
  "name": "FINAL FANTASY RESONANCE dual screen",
  "min_runtime": 25,
  "requires_module": true,
- "module": {
-  "texture_readback": true
- },
  "load_plan": "guest/<build>/load-plan.json",
  "canvas_w": 1240,
  "canvas_h": 1080,
@@ -633,17 +630,6 @@
      "color": "#00000000",
      "on_tap": "back",
      "need_bind": "ffr.party_detail"
-    },
-    {
-     "type": "image",
-     "rect": [
-      30,
-      128,
-      1180,
-      824
-     ],
-     "src": "module:ffr:bg:1180x824",
-     "need_bind": "ffr.map.town"
     },
     {
      "type": "map",

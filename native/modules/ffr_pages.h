@@ -52,7 +52,6 @@ struct Art {
     const Font* regular = nullptr;
     const Font* bold = nullptr;
     const Font* title = nullptr;
-    const Image* backdrop = nullptr;  // the game's own frame, scaled, blurred and toned (behind the Dialog and Turn Order pages)
 };
 
 // Layout shared with the manifest's tap areas (tools/ffr/gen_manifest.py).
@@ -116,6 +115,7 @@ std::vector<int> EquipChoices(const GameState& s, const View& v);
 std::vector<const UnitState*> UseTargets(const GameState& s);
 bool UseTargetOk(const UnitState& u, const ConsumableInfo& c, const char** why = nullptr);
 
+void Background(Canvas& c);
 void ComposePage(Canvas& c, const GameState& s, const View& v, const Art& a);
 // The quest's detail picture: kQuestDocW wide, a whole number of strips high (kQuestStripMax at most), transparent where nothing is
 // drawn. *text_h: how far its text goes (the scroll's extent).

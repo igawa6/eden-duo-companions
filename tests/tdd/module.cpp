@@ -79,4 +79,12 @@ void SessionChecks() {
     talk.backlog.push_back({"B", "other save"});
     StepTalk(&saves, talk, game);
     assert(saves.talk.seen.size() == 1 && saves.talk.seen.front().text == "other save");
+
+    // the common background carries the derived logo (ffr_logo.inc), not only the base color
+    ffr::Canvas page(ffr::kW, ffr::kH);
+    ffr::Background(page);
+    const auto& px = page.pixels();
+    size_t marked = 0;
+    for (size_t i = 0; i < px.size(); i += 4) marked += px[i] != px[0] || px[i + 1] != px[1] || px[i + 2] != px[2];
+    assert(marked > 10000);
 }

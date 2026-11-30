@@ -59,7 +59,6 @@ def main():
             # The game's menu art fixed behind the map (the capture picture is transparent around the area): only the map moves
             # when it follows the player, and the art always fills the widget. A see-through bg keeps the host drawing it.
             w["bg"] = "#00000000"
-            widgets.append({"type": "image", "rect": MAP, "src": f"module:ffr:bg:{MAP[2]}x{MAP[3]}", "need_bind": gate})
         else:
             # The world's ocean fixed behind the map the same way: only the islands and markers move and zoom, and the ocean
             # stays sharp at any zoom
@@ -198,8 +197,6 @@ def main():
         "name": "FINAL FANTASY RESONANCE dual screen",
         "min_runtime": 25,
         "requires_module": True,
-        # The scene behind the conversation log and the turn order: a copy of the game's own frame (texture readback)
-        "module": {"texture_readback": True},
         # The guest helper (native/helper/ffr_guest_helper.S, tools/ffr/build_helper_plan.py): fast travel through the game's own code
         "load_plan": "guest/<build>/load-plan.json",
         "canvas_w": W,

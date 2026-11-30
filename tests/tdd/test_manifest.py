@@ -25,3 +25,10 @@ class Manifest(unittest.TestCase):
         self.assertEqual(tabs[-1][0] + tabs[-1][2], 1240)
         swipe = next(w for w in widgets if "dscroll_back" == w.get("on_swipe_down"))
         self.assertLessEqual(swipe["rect"][1] + swipe["rect"][3], tabs[0][1])
+
+    def test_static_background(self):
+        manifest = json.loads(MANIFEST.read_text())
+        self.assertNotIn("texture_readback", manifest.get("module", {}))
+        sources = [w.get("src", "") for w in manifest["pages"][0]["widgets"]]
+        self.assertFalse(any(s.startswith("module:ffr:bg:") for s in sources))
+        self.assertTrue(any(s.startswith("module:ffr:sea:") for s in sources))
