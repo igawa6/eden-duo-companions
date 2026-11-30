@@ -933,11 +933,11 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         ffr::NoteEnemies(in->dex, s.battle, s.in_battle);
         s.bestiary = in->dex.entries;
         in->state = std::move(s);
-        NewPageIfChanged(in);
     } else if (in->ticks % 2 == 1 && in->reader_ok) {  // in a battle, HP, MP and the command cursor in between: ~30 times a second
         std::lock_guard<std::mutex> lk(in->state_mu);
-        if (in->state.in_battle && in->reader.RefreshBattle(host, in->state) && in->reader.RefreshMenu(host, in->state)) NewPageIfChanged(in);
+        if (in->state.in_battle && in->reader.RefreshBattle(host, in->state)) in->reader.RefreshMenu(host, in->state);
     }
+    // (the page key is computed once, below, before ffr.page is published)
     std::lock_guard<std::mutex> lk(in->state_mu);
     {  // the battle view the player chose (a persisted flag the header's switch sets): kept for every battle and session
         const int tv = host->get_i64 && host->get_i64(host->userdata, "@flag:ffr.turn_view", 0) == 1 ? 1 : 0;
