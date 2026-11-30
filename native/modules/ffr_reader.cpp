@@ -1288,6 +1288,7 @@ const PointLayout& Reader::Points(uint64_t vm) {
 
 void Reader::ReadTimeline(GameState& s) {
     const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
+    const NameOf name = [&](uint32_t id) { return Name(id); };
     bool missing = false;
     for (auto& b : s.battle) {
         auto it = unit_vms_.find(b.param);
@@ -1295,6 +1296,13 @@ void Reader::ReadTimeline(GameState& s) {
         b.uid = g_.Get<int32_t>(it->second + 0x198);  // UniqueID
         const PointLayout& points = Points(it->second);
         if (!b.enemy) ReadGauge(it->second, points.lb, points, read, b.lb);
+        // the elements the battle shows as seen: revealed on the card and in the Bestiary, as the save's own record would
+        if (b.enemy && s.records_ok) {
+            const uint64_t cls = g_.Get<uint64_t>(it->second + 0x10);
+            auto r = resist_layout_.find(cls);
+            if (r == resist_layout_.end()) r = resist_layout_.emplace(cls, ResistLayoutOf(cls, read, name)).first;
+            if (const uint16_t seen = ReadRevealed(it->second, r->second, read)) s.records[b.id].revealed |= seen;
+        }
     }
     const uint64_t now = NowMs();
     if ((missing || !Alive(timeline_vm_)) && now - last_vm_find_ms_ > 1000) last_vm_find_ms_ = now, FindUnitVms(s);
@@ -2070,6 +2078,49 @@ bool ReadGauge(uint64_t vm, int64_t type, const PointLayout& l, const MemRead& r
     if (l.max_level >= 0) read(gauge + uint64_t(l.max_level), &out.max_level, 4);
 
     return true;
+}
+
+ResistLayout ResistLayoutOf(uint64_t vm_cls, const MemRead& read, const NameOf& name) {
+    ResistLayout l;
+    auto ptr = [&](uint64_t at) { uint64_t v = 0; return at && read(at, &v, 8) ? v : 0; };
+
+    // the list where the diagnostic read it, in the view model the checked offsets vouch for
+    const Property list = FindProperty(vm_cls, "ElemResistDataList", read, name);
+    const Property inner = list.cls == "ArrayProperty" ? PropertyAt(ptr(list.field + 0x78), read, name) : Property{};
+    const bool vouched = FindProperty(vm_cls, "UniqueID", read, name).offset == 0x198 && FindProperty(vm_cls, "TargetSelectState", read, name).offset == 0x1ba &&
+                         list.offset == 0x100 && inner.cls == "StructProperty" && inner.size > 0 && inner.size <= 0x40;
+    if (!vouched) return l;
+
+    // its element's fields: the element (by its enum's names) and whether it is analyzed
+    const uint64_t data = ptr(inner.field + 0x70);
+    const Property element = FindProperty(data, "element", read, name);
+    if (!BoolBits(FindProperty(data, "bIsAnalyzed", read, name), read, l.analyzed, l.analyzed_mask) || l.analyzed >= inner.size ||
+        !Primitive(element.size) || element.offset < 0 || element.offset + element.size > inner.size)
+        return l;
+    l.element_of = EnumIndex(EnumOf(element, read), kElements, read, name);
+    if (l.element_of.empty()) return l;
+    l.stride = inner.size, l.element = element.offset, l.element_size = element.size;
+    l.ok = true;
+
+    return l;
+}
+
+uint16_t ReadRevealed(uint64_t vm, const ResistLayout& l, const MemRead& read) {
+    struct { uint64_t data; int32_t num, max; } list{};
+    if (!l.ok || !read(vm + 0x100, &list, sizeof list) || list.num <= 0 || list.num > 16) return 0;
+
+    // each element marked analyzed (an element the enum does not name is left out)
+    uint16_t seen = 0;
+    for (int32_t i = 0; i < list.num; ++i) {
+        const uint64_t at = list.data + uint64_t(i) * uint64_t(l.stride);
+        int64_t raw = 0;
+        uint8_t flag = 0;
+        if (!read(at + uint64_t(l.element), &raw, size_t(l.element_size)) || !read(at + uint64_t(l.analyzed), &flag, 1)) return 0;
+        const auto e = l.element_of.find(raw);
+        if ((flag & l.analyzed_mask) && e != l.element_of.end() && e->second > 0) seen |= uint16_t(1u << e->second);
+    }
+
+    return seen;
 }
 
 bool Brackets(const std::vector<int>& curve, int level, int xp) {

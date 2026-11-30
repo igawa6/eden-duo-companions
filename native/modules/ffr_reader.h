@@ -157,6 +157,18 @@ struct Gauge {
     bool Full() const { return (max > 0 && cur >= max) || (max_level > 0 && level >= max_level); }
 };
 bool ReadGauge(uint64_t vm, int64_t type, const PointLayout& l, const MemRead& read, Gauge& out);
+// What a battle shows of an enemy's affinities: CPP_VM_BtlUnitParam.ElemResistDataList (+0x100, diagnostic 1), an array of
+// UIUnitElemResistData {element, resistance, bIsAnalyzed}, found by name and vouched by UniqueID +0x198 and TargetSelectState
+// +0x1ba. The elements are named by their enum's entries (kElements).
+struct ResistLayout {
+    bool ok = false;
+    int stride = 0, element = -1, element_size = 0, analyzed = -1;
+    uint8_t analyzed_mask = 0;
+    std::map<int64_t, int> element_of;  // eElement raw value -> kElements index
+};
+ResistLayout ResistLayoutOf(uint64_t vm_cls, const MemRead& read, const NameOf& name);
+// The elements the game marks analyzed on this enemy (bit e for kElements[e]), 0 when none or not read
+uint16_t ReadRevealed(uint64_t vm, const ResistLayout& l, const MemRead& read);
 // A character's own EXP curve ([L-1] = the total EXP level L needs; empty when anything is off). Its row of the UNIT_PARAMETER table
 // (by its ID) holds LevelParamId; the UNIT_LEVEL_PARAMETER_LIST row of that ID holds a DataTable (one per character, outside the
 // game's table map) whose UNIT_LEVEL_PARAMETER rows give each Level's RequiredExperience, the step from the level before. Columns
@@ -517,6 +529,7 @@ private:
     void ReadTimeline(GameState& s);
     const PointLayout& Points(uint64_t vm);
     std::unordered_map<uint64_t, PointLayout> point_layout_;  // per view model class (its gauges)
+    std::unordered_map<uint64_t, ResistLayout> resist_layout_;  // per view model class (the affinities it shows)
     void PhaseActor(GameState& s);  // the command's unit in an extra action or the finish (from the last timeline read)
     void ReadResult(GameState& s);  // the results, while the game shows them
     // the last read's lists (unique id, phase): who left this turn's list is the one acting

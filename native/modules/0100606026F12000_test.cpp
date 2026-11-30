@@ -1096,6 +1096,48 @@ void LimitBurst() {
     for (size_t i = 0; i < before.size(); ++i) CHECK(after[i].x0 == before[i].x0 && after[i].y0 == before[i].y0 && after[i].x1 == before[i].x1 && after[i].y1 == before[i].y1);
 }
 
+// Battle: the affinities as the game shows them. Its view model's ElemResistDataList marks the elements the player has seen
+// (bIsAnalyzed, diagnostic 1: Wind weak not seen, Ice weak seen): a second source that reveals them on the card and in the Bestiary.
+void BattleResists() {
+    Image m;
+    const uint64_t elements = m.uenum({{"eElement::None", 0}, {"eElement::Fire", 1}, {"eElement::Ice", 2}, {"eElement::Wind", 3},
+                                       {"eElement::Earth", 4}, {"eElement::Dark", 8}});
+    const uint64_t reactions = m.uenum({{"eResistance::None", 0}, {"eResistance::Weakness", 1}, {"eResistance::Halved", 2}});
+    auto enum_prop = [&](const std::string& n, int at, uint64_t e) { const uint64_t f = m.prop("EnumProperty", n, at, 1); m.put(f + 0x78, e, 8); return f; };
+    // the view model: UniqueID, TargetSelectState, then the list (each element: element +0, resistance +1, bIsAnalyzed +2)
+    auto vm_cls = [&](int list_at, int uid_at, const std::string& analyzed = "bIsAnalyzed") {
+        const uint64_t data = m.ustruct("UIUnitElemResistData", {enum_prop("element", 0, elements), enum_prop("resistance", 1, reactions), m.boolean(analyzed, 2, 0, 0x01)});
+        return m.ustruct("CPP_VM_BtlUnitParam", {m.prop("IntProperty", "UniqueID", uid_at, 4), enum_prop("TargetSelectState", 0x1ba, reactions),
+                                                 m.array("ElemResistDataList", list_at, data, 3)});
+    };
+    const auto read = m.read();
+    const auto name = m.name();
+    const ffr::ResistLayout l = ffr::ResistLayoutOf(vm_cls(0x100, 0x198), read, name);
+    CHECK(l.ok && l.stride == 3 && l.element == 0 && l.analyzed == 2 && l.analyzed_mask == 0x01);
+    auto vm = [&](const std::vector<std::array<int, 3>>& list) {  // {element, resistance, analyzed}
+        const uint64_t at = m.alloc(0x200), data = m.alloc(3 * list.size() + 8);
+        for (size_t i = 0; i < list.size(); ++i)
+            m.put(data + 3 * i, uint64_t(list[i][0]), 1), m.put(data + 3 * i + 1, uint64_t(list[i][1]), 1), m.put(data + 3 * i + 2, uint64_t(list[i][2] | 0x10), 1);
+        m.put(at + 0x100, data, 8), m.put(at + 0x108, list.size(), 4), m.put(at + 0x10c, list.size(), 4);
+        return at;
+    };
+    CHECK(ffr::ReadRevealed(vm({{3, 1, 0}, {2, 1, 1}}), l, read) == 1u << 2);  // Ice seen, Wind not
+    CHECK(ffr::ReadRevealed(vm({{1, 2, 1}, {8, 0, 1}, {5, 1, 1}}), l, read) == (1u << 1 | 1u << 8));  // (5: no such entry, left out)
+    CHECK(ffr::ReadRevealed(vm({}), l, read) == 0 && ffr::ReadRevealed(vm({{2, 1, 1}}), ffr::ResistLayout{}, read) == 0);
+    // refused: the list elsewhere, a caution elsewhere, no bIsAnalyzed
+    CHECK(!ffr::ResistLayoutOf(vm_cls(0x108, 0x198), read, name).ok && !ffr::ResistLayoutOf(vm_cls(0x100, 0x190), read, name).ok);
+    CHECK(!ffr::ResistLayoutOf(vm_cls(0x100, 0x198, "bSeen"), read, name).ok);
+
+    // the card and the Bestiary: what the game marks seen is revealed, the rest stays "?"
+    ffr::Affinities table;
+    table.ok = true, table.of[2] = 1, table.of[3] = 1;  // Ice and Wind weak
+    ffr::GameState s = Battle();
+    s.records_ok = true, s.table_enemies[5].aff = table;
+    CHECK(ffr::AffinityLine(ffr::EnemyAffinities(s.battle[0].aff, s, 5), s, 5) == "Not analyzed");
+    s.records[5].revealed |= ffr::ReadRevealed(vm({{3, 1, 0}, {2, 1, 1}}), l, read);
+    CHECK(ffr::AffinityLine(ffr::EnemyAffinities(s.battle[0].aff, s, 5), s, 5) == "Weak Ice · ?");
+}
+
 // Battle: the statuses a unit carries (ailments, buffs and debuffs are all eUnitStatusCondition), from its CPP_BtlUnitParameter's
 // list at +0x2b0 (diagnostic 4: the element's first int32). The element's size is unknown: chosen by fit, refused when in doubt.
 // Named by the enum UNIT_STATUSCONDITION_DETAIL_DATA's statusCondition names, each value's kind from its isBadStatus and isDebuff.
@@ -1762,6 +1804,7 @@ int main() {
     Statuses();
     StatusList();
     LimitBurst();
+    BattleResists();
     TargetCard();
     SavedBestiary();
     ExpCurves();
