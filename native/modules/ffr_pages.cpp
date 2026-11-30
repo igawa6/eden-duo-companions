@@ -304,9 +304,11 @@ std::vector<std::string> DialogHeading(const GameState& s) {
 std::string TabIcon(int tab) {
     static const std::string kIcons[kTabCount] = {Ui("Icon/MAP/ICON_MAP_L_Town"), Ui("Icon/Menu/ICON_Battle_Fight"),
                                                   Ui("Icon/Menu/ICON_Battle_Item"), Ui("Icon/MAP/ICON_MAP_L_Check"),
-                                                  Ui("Icon/MAP/ICON_MAP_L_Beast"), ""};  // Logs: the game has no talk icon we know
+                                                  Ui("Icon/MAP/ICON_MAP_L_Beast"), Ui("Icon/HUD/ICON_HUD_Talk")};  // Logs: the field's talk bubble
     return tab >= 0 && tab < kTabCount ? kIcons[tab] : "";
 }
+
+int TabIconSize(int tab) { return tab == kTabDialog ? 104 : 52; }
 
 namespace {
 // A tab's own pictogram in its icon's 52 px square, for a tab without a game icon or while its picture is missing
@@ -350,10 +352,15 @@ void TabBar(Canvas& c, const Art& a, int tab, bool map_ok) {
         }
         const bool off = i == kTabMap && !map_ok;  // no map picture for this area: shown dimmed, its tap is off (the manifest's ffr.map_tab)
         const float alpha = i == tab ? 1.f : off ? 0.22f : 0.6f;
+        // the picture in its square (the Logs bubble's, twice as large, fills the bar's height), else the pictogram; the name after it
         const std::string icon = TabIcon(i);
-        if (const Image* ic = icon.empty() ? nullptr : a.image(icon)) c.Blit(*ic, x + 16, kTabBarY + 26, 52, 52, alpha);
+        const Image* ic = icon.empty() ? nullptr : a.image(icon);
+        const int side = ic ? TabIconSize(i) : 52;
+        const int ix = side > 52 ? x + 6 : x + 16, iy = side > 52 ? kTabBarY + 4 : kTabBarY + 26;
+        if (ic) c.Blit(*ic, ix, iy, side, side, alpha);
         else TabGlyph(c, i, x + 16, kTabBarY + 26, alpha);
-        c.Text(*a.bold, names[i], x + 68, kTabBarY + 70, 28, i == tab ? kInk : off ? kInkFaint : kInkDim, Align::Left, tw - 72, kShadow);
+        const int name_x = ix + side;
+        c.Text(*a.bold, names[i], name_x, kTabBarY + 70, 28, i == tab ? kInk : off ? kInkFaint : kInkDim, Align::Left, tw - (name_x - x) - 4, kShadow);
     }
 }
 

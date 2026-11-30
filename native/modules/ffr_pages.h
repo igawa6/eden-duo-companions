@@ -147,8 +147,10 @@ std::vector<std::pair<std::string, std::string>> BestiaryCard(const BestiaryEntr
 std::string MapHint(const MapState& m);
 // The Logs page's header texts, top to bottom (the place's name, "Dialog Log" without one)
 std::vector<std::string> DialogHeading(const GameState& s);
-// A tab's game icon (a texture path), empty for a tab drawn with its own pictogram only
+// A tab's game icon (a texture path; its own pictogram is drawn while the picture is missing), empty out of range
 std::string TabIcon(int tab);
+// The side of a tab's picture: 52 px, the Logs talk bubble twice that (recette 30:11); a pictogram always takes 52
+int TabIconSize(int tab);
 void Background(Canvas& c, bool logo);  // the companion's backdrop: its tint, and the logo once a game is loaded
 void ComposePage(Canvas& c, const GameState& s, const View& v, const Art& a);
 // The quest's detail picture: kQuestDocW wide, a whole number of strips high (kQuestStripMax at most), transparent where nothing is

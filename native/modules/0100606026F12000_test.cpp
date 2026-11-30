@@ -738,8 +738,8 @@ void Descriptions() {
     CHECK(s.Hash() != before);
 }
 
-// The tab bar: six different game icons where the game has one, and each tab's own pictogram where it has not (or its
-// picture is missing), whether the tab is the open one, another, or off (no map here)
+// The tab bar: six different game icons (Logs: the game's talk bubble), and each tab's own pictogram while its picture is missing
+// (or refused by the decoder), whether the tab is the open one, another, or off (no map here)
 void TabIcons() {
     ffr::Font none;
     ffr::Art art;
@@ -772,8 +772,29 @@ void TabIcons() {
     for (int i = 0; i < ffr::kTabCount; ++i)
         if (!ffr::TabIcon(i).empty()) paths.push_back(ffr::TabIcon(i));
     std::sort(paths.begin(), paths.end());
-    CHECK(paths.size() >= 5 && std::adjacent_find(paths.begin(), paths.end()) == paths.end());  // no two tabs share a game icon
+    CHECK(paths.size() == size_t(ffr::kTabCount) && std::adjacent_find(paths.begin(), paths.end()) == paths.end());  // no two tabs share a game icon
+    CHECK(ffr::TabIcon(ffr::kTabDialog) == "FFRS/Content/UI/Textures/Icon/HUD/ICON_HUD_Talk.uasset");  // (diagnostic 6)
     CHECK(std::find(paths.begin(), paths.end(), "FFRS/Content/UI/Textures/Icon/Menu/ICON_Battle_Libra.uasset") == paths.end());
+    // the Logs talk bubble twice the others' size (recette 30:11): with its picture it reaches below their square, the others do
+    // not; its pictogram, without the picture, keeps the usual square
+    CHECK(ffr::TabIconSize(ffr::kTabDialog) == 2 * ffr::TabIconSize(ffr::kTabMap));
+    for (int i = 0; i < ffr::kTabCount; ++i) CHECK(i == ffr::kTabDialog || ffr::TabIconSize(i) == 52);
+    auto page = [&](bool with_art) {
+        have = with_art;
+        ffr::View v;
+        v.tab = ffr::kTabMap;
+        ffr::Canvas c(ffr::kW, ffr::kH);
+        ffr::ComposePage(c, s, v, art);
+        return c.pixels();
+    };
+    const auto pictures = page(true), glyphs = page(false);
+    for (int i = 0; i < ffr::kTabCount; ++i) {
+        const int x = i * ffr::kW / ffr::kTabCount;
+        int below = 0;  // pixels under the usual square that the picture changes
+        for (int y = ffr::kTabBarY + 84; y < ffr::kTabBarY + 100; ++y)
+            for (int px = x + 20; px < x + 60; ++px) below += std::memcmp(&pictures[(size_t(y) * ffr::kW + size_t(px)) * 4], &glyphs[(size_t(y) * ffr::kW + size_t(px)) * 4], 3) != 0;
+        CHECK((below > 100) == (i == ffr::kTabDialog));
+    }
     for (bool with_art : {true, false}) {
         have = with_art;
         for (int tab : {ffr::kTabMap, ffr::kTabBestiary, ffr::kTabDialog})
