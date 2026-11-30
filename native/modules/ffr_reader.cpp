@@ -1062,9 +1062,9 @@ void Reader::ReadBattle(GameState& s) {
     s.in_battle = !s.battle.empty();
 }
 
-// The unit table's stats of the save's monsters, for the Bestiary. A row's id is at +0x30 (the live unit's id +0xf8 and its row held
-// at +0xc8); the rows are trusted once a live enemy's row matches its table row (RowMatches), and refused for this launch at the
-// first that does not.
+// The unit table's stats of the save's monsters, for the Bestiary, from the save's load on. A row's id is at +0x30 (the live unit's
+// id +0xf8 and its row held at +0xc8; checked live, 30:11). Each live enemy's row is still compared with its table row
+// (RowMatches): the table is refused for this launch at the first that does not match.
 void Reader::ReadTableEnemies(GameState& s) {
     constexpr uint64_t kRowId = kUpId - kUpRow;
     static_assert(kRowId == 0x30 && kUpLevel - kUpRow == 0x38 && kUpMaxHp - kUpRow == 0x58);  // (RowMatches, TableEnemy)
@@ -1077,16 +1077,14 @@ void Reader::ReadTableEnemies(GameState& s) {
             return unit_rows_.size() < 16384;
         });
 
-    // the vouch: a live enemy's row is a copy of its table row
+    // the guard: a live enemy's row is a copy of its table row (each enemy checked once)
     const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
     for (const BattleUnit& b : s.battle) {
         const auto r = unit_rows_.find(b.id);
-        if (table_vouched_ || !b.enemy || r == unit_rows_.end()) continue;
-        const bool match = RowMatches(b.param + kUpRow, r->second, affinity_layout_, read);
-        (match ? table_vouched_ : table_refused_) = true;
-        if (!match) return;
+        if (!b.enemy || r == unit_rows_.end() || !table_checked_.insert(b.id).second) continue;
+        table_refused_ = !RowMatches(b.param + kUpRow, r->second, affinity_layout_, read);
+        if (table_refused_) return;
     }
-    if (!table_vouched_) return;
 
     // each monster the save knows, read once (again when the difficulty changes)
     if (s.difficulty != table_difficulty_) table_cache_.clear(), table_difficulty_ = s.difficulty;

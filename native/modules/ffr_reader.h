@@ -11,6 +11,7 @@
 #include <memory>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 #include "core/mods/dsmod_module_abi.h"
@@ -530,7 +531,8 @@ private:
     void ReadTableEnemies(GameState& s);
     std::unordered_map<int, uint64_t> unit_rows_;           // the unit table's rows by id
     std::unordered_map<int, BestiaryEntry> table_cache_;    // what a row holds for the Bestiary, read once
-    bool table_vouched_ = false, table_refused_ = false, table_hp_ok_ = false;
+    bool table_refused_ = false, table_hp_ok_ = false;
+    std::unordered_set<int> table_checked_;  // the enemies whose live row was compared with their table row
     int table_difficulty_ = -1;
     uint64_t record_cls_ = 0, records_save_ = 0, records_ms_ = 0, unit_table_ms_ = 0;
     RecordLayout record_layout_;
