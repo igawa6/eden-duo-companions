@@ -122,6 +122,8 @@ uint64_t GameState::Hash() const {
     mix(&in_dialog, 1), mix(&dialog_total, 4);
     const bool effects_read = effects != nullptr;  // the descriptions' tokens fill in once the tables are read
     mix(&effects_read, 1);
+    const bool skill_details_read = skill_details != nullptr;
+    mix(&skill_details_read, 1);
     for (auto& d : dialog) mix(d.speaker.data(), d.speaker.size()), mix(d.text.data(), d.text.size());
     return h;
 }
@@ -1922,6 +1924,57 @@ uint64_t RowWith(uint64_t dt, int key_at, int key, const MemRead& read) {
 }
 } // namespace
 
+SkillDetails ReadSkillDetails(uint64_t table, const MemRead& read, const NameOf& name) {
+    SkillDetails details;
+    const uint64_t row_struct = RowStruct(table, "SKILL_DATA", read, name);
+    const Property bundles = FindProperty(row_struct, "effectBundleList", read, name);
+    if (!row_struct || bundles.cls != "ArrayProperty" || bundles.offset != 0xc8) return details;
+
+    // columns and enum names from the vouched row struct
+    const std::pair<const char*, int SkillDetail::*> numbers[] = {
+        {"Cost", &SkillDetail::cost}, {"magnification", &SkillDetail::power},
+        {"hitCount", &SkillDetail::hits}, {"accuracy", &SkillDetail::accuracy},
+        {"criticalHitRate", &SkillDetail::critical},
+    };
+    std::vector<std::pair<int, int SkillDetail::*>> columns;
+    for (const auto& [label, member] : numbers) {
+        const Property p = FindProperty(row_struct, label, read, name);
+        if (p.cls == "IntProperty" && p.size == 4 && p.offset >= 8) columns.emplace_back(p.offset, member);
+    }
+    const Property element = FindProperty(row_struct, "element", read, name);
+    const Property status = FindProperty(row_struct, "statusCondition", read, name);
+    const auto elements = Primitive(element.size) && EnumName(element, read, name) == "eElement"
+                              ? EnumIndex(EnumOf(element, read), kElements, read, name) : std::map<int64_t, int>{};
+    const auto statuses = Primitive(status.size) && EnumName(status, read, name) == "eUnitStatusCondition"
+                              ? EnumNames(EnumOf(status, read), read, name) : std::map<int64_t, std::string>{};
+
+    // values present on each skill
+    ForEachMap(ReadFn{read}, table + kDataTableRows, 0x18, [&](uint64_t entry) {
+        uint64_t row = 0;
+        int32_t id = 0;
+        if (!read(entry + 8, &row, 8) || !row || !read(row + 8, &id, 4) || id <= 0) return true;
+        SkillDetail detail;
+        for (const auto& [offset, member] : columns) {
+            int32_t value = -1;
+            if (read(row + uint64_t(offset), &value, 4) && value >= 0) detail.*member = value;
+        }
+        int64_t value = 0;
+        if (!elements.empty() && element.offset >= 8 && read(row + uint64_t(element.offset), &value, size_t(element.size))) {
+            const auto found = elements.find(value);
+            if (found != elements.end()) detail.element = found->second;
+        }
+        value = 0;
+        if (!statuses.empty() && status.offset >= 8 && read(row + uint64_t(status.offset), &value, size_t(status.size))) {
+            const auto found = statuses.find(value);
+            if (found != statuses.end()) detail.status = found->second;
+        }
+        details.emplace(id, std::move(detail));
+        return true;
+    });
+
+    return details;
+}
+
 std::vector<int> ExpCurve(uint64_t unit_table, int unit_id, uint64_t list_table, const MemRead& read, const NameOf& name) {
     auto is_int = [&](uint64_t rs, const char* n, int at) { const Property p = FindProperty(rs, n, read, name); return p.cls == "IntProperty" && p.offset == at; };
 
@@ -2202,6 +2255,11 @@ void Reader::LoadSkillTables() {
     };
     const uint64_t effects = table(kDtSkillEffect), passives = table(kDtPassiveSkill), awaken = table(kDtVisionAwakening),
                    synchro = table(kDtVisionSynchro), skills = table(kDtSkillData);
+    if (skills && !skill_details_) {
+        const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
+        const NameOf name = [&](uint32_t id) { return Name(id); };
+        skill_details_ = std::make_shared<SkillDetails>(ReadSkillDetails(skills, read, name));
+    }
     if (!effects || !passives || !awaken || !synchro) return;
     LoadEffects(effects, passives, skills);
     // SKILL_EFFECT_DATA: ID +8, EffectType +0xc, ParamList +0x38. A lasting parameter change (ParameterContinuousVariation, 3)
@@ -2519,6 +2577,7 @@ void Reader::Update(const EdenDsmodHostApi* host, GameState& out) {
     LoadStatusInfo();
     out.equipment = equipment_;
     out.consumables = consumables_;
+    out.skill_details = skill_details_;
     out.effects = effects_;
     ReadQuestList(out);
     if (out.save_ok) ReadUnitParams(out);

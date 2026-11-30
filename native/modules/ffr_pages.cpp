@@ -1334,11 +1334,16 @@ void Battle(Canvas& c, const GameState& s, const Art& a) {
     for (auto& cd : g.cards) UnitCard(c, s, a, cd, BattleName(s, a, cd.unit));
     CommandWindow(c, s, a, g);
     const std::string description = ActionDescription(a, s);
-    if (!description.empty()) {
+    const std::string details = ActionDetails(s);
+    if (!description.empty() || !details.empty()) {
         Panel(c, a, 24, kWinB + 8, kW - 48, kH - kWinB - 22);
         const auto lines = Wrap(*a.regular, description, 26, kW - 96);
+        const int baseline = details.empty() ? 43 : 32;
+        const int line_step = details.empty() ? 31 : 25;
         for (size_t i = 0; i < std::min<size_t>(2, lines.size()); ++i)
-            c.Text(*a.regular, lines[i], 48, kWinB + 43 + 31 * int(i), 26, kInk, Align::Left, kW - 96);
+            c.Text(*a.regular, lines[i], 48, kWinB + baseline + line_step * int(i), 26, kInk, Align::Left, kW - 96);
+        if (!details.empty())
+            c.Text(*a.regular, details, 48, kWinB + 82, 22, kInkDim, Align::Left, kW - 96);
     }
 }
 
@@ -1749,8 +1754,7 @@ std::string ActionName(const Art& a, const ActionRef& r) {
     return n.empty() ? "#" + id : n;
 }
 
-std::string ActionDescription(const Art& a, const GameState& s) {
-    const BattleMenu& menu = s.menu;
+static ActionRef DescribedAction(const BattleMenu& menu) {
     if (!menu.valid || !menu.open) return {};
     ActionRef selected;
     if (menu.state == 1 && !menu.path.empty()) selected = menu.path.back();
@@ -1758,6 +1762,11 @@ std::string ActionDescription(const Art& a, const GameState& s) {
         selected = menu.entries[size_t(menu.cursor)];
         if (!(selected == menu.focus)) return {};
     } else return {};
+    return selected;
+}
+
+std::string ActionDescription(const Art& a, const GameState& s) {
+    const ActionRef selected = DescribedAction(s.menu);
     if (selected.id <= 0) return {};
     if (selected.cat == 2) return ItemDesc(a, s, selected.id);
     if (selected.cat != 1 || selected.id < 1000) return {};
@@ -1765,6 +1774,30 @@ std::string ActionDescription(const Art& a, const GameState& s) {
     const EffectParams* effects = s.effects ? Effects(s.effects->skills, selected.id) : nullptr;
 
     return desc == "None" ? "" : ResolveTokens(desc, effects);
+}
+
+std::string ActionDetails(const GameState& s) {
+    const ActionRef selected = DescribedAction(s.menu);
+    if (!s.skill_details || selected.cat != 1 || selected.id < 1000) return {};
+    const auto it = s.skill_details->find(selected.id);
+    if (it == s.skill_details->end()) return {};
+    const SkillDetail& skill = it->second;
+
+    // only values read from the table
+    std::string line;
+    auto append = [&](const std::string& part) {
+        if (!line.empty()) line += " · ";
+        line += part;
+    };
+    if (skill.cost >= 0) append("MP " + std::to_string(skill.cost));
+    if (skill.power > 0) append("Power " + std::to_string(skill.power));
+    if (skill.hits > 0) append("Hits " + std::to_string(skill.hits));
+    if (skill.accuracy >= 0) append("Acc " + std::to_string(skill.accuracy));
+    if (skill.critical >= 0) append("Crit " + std::to_string(skill.critical));
+    if (skill.element > 0 && skill.element < 9) append(kElements[skill.element]);
+    if (!skill.status.empty()) append(skill.status);
+
+    return line;
 }
 
 BattleTap BattleHit(const GameState& s, int x, int y) {

@@ -62,6 +62,13 @@ struct SkillEffects {
     std::unordered_map<int, EffectParams> passives;  // PASSIVE_SKILL_DATA (table 26) id
 };
 
+struct SkillDetail {
+    int cost = -1, power = -1, hits = -1, accuracy = -1, critical = -1;
+    int element = 0;
+    std::string status;
+};
+using SkillDetails = std::unordered_map<int, SkillDetail>;
+
 // An enemy's reaction to each element (UNIT_PARAMETER.ElementResistanceList), indexed by kElements (1 Fire .. 8 Dark): 0 normal,
 // then kReactions' order (1 Weakness, 2 Halved, 3 Invalid, 4 Absorb, 5 Reflect). ok: read and vouched (else nothing is shown).
 constexpr const char* kElements[9] = {"", "Fire", "Ice", "Wind", "Earth", "Thunder", "Water", "Light", "Dark"};
@@ -101,6 +108,7 @@ struct Property {
     std::string cls;
     int offset = -1, size = 0;
 };
+SkillDetails ReadSkillDetails(uint64_t table, const MemRead& read, const NameOf& name);
 Property FindProperty(uint64_t ustruct, const std::string& prop, const MemRead& read, const NameOf& name);
 // SKILL_EFFECT_DATA's duration in turns: the one int field named like "turn" (no name is known locally), vouched by the same walk
 // giving ParamList +0x38; -1 when there is none, more than one, or the caution fails
@@ -443,6 +451,7 @@ struct GameState {
     std::string status;  // diagnostic
     std::unordered_map<int, EquipInfo> equipment;  // from the game's equipment table (static)
     std::unordered_map<int, ConsumableInfo> consumables;  // from the game's consumables and skill tables (static)
+    std::shared_ptr<const SkillDetails> skill_details;
     std::shared_ptr<const SkillEffects> effects;  // from the game's skill and effect tables (static), null until read
     std::vector<Quest> quests;  // the journal: the game's quests (read about once a second)
     int tracked_quest = -1;     // CPP_QuestSubsystem.PreferredQuestId
@@ -621,6 +630,7 @@ private:
     std::map<int, EnemyRecord> records_;
     uint64_t unit_table_ = 0, unit_row_ = 0;  // the UNIT_PARAMETER DataTable and its row struct
     AffinityLayout affinity_layout_;
+    std::shared_ptr<const SkillDetails> skill_details_;
     std::shared_ptr<const SkillEffects> effects_;
     bool skills_loaded_ = false;
     std::unordered_map<int, std::vector<MasteryRow>> awakening_, synchro_;    // vision id -> rows

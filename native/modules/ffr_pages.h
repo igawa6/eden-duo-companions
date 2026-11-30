@@ -160,6 +160,7 @@ std::vector<ItemStack> ItemsOf(const GameState& s, int cat);
 std::vector<const UnitState*> Roster(const GameState& s);
 // The name the game shows for a battle command entry (a command list, a skill or an item).
 std::string ActionDescription(const Art& a, const GameState& s);
+std::string ActionDetails(const GameState& s);
 // An item's description, as the game words it (its tokens filled from its skill or its passives)
 std::string ItemDesc(const Art& a, const GameState& s, int id);
 // A description's tokens, in single or double braces: {{EffectNParamM}} the Mth parameter of the Nth effect, {EffectNTurn} its

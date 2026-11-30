@@ -941,6 +941,48 @@ struct Image {
     ffr::NameOf name() { return [this](uint32_t i) { return i < names.size() ? names[i] : std::string(); }; }
 };
 
+void SkillDescriptionDetails() {
+    Image m;
+    const auto fire = m.uenum({{"eElement::None", 0}, {"eElement::Fire", 33}});
+    const auto status = m.uenum({{"eUnitStatusCondition::Poison", 12}});
+    m.put(fire + 0x18, m.id("eElement"), 4);
+    m.put(status + 0x18, m.id("eUnitStatusCondition"), 4);
+    const auto element = m.prop("ByteProperty", "element", 0x7e, 1);
+    const auto condition = m.prop("ByteProperty", "statusCondition", 0x9c, 1);
+    m.put(element + 0x70, fire, 8);
+    m.put(condition + 0x70, status, 8);
+    const auto effects = m.array("effectBundleList", 0xc8, m.ustruct("SKILL_EFFECT_BUNDLE", {}), 0x18);
+    const auto cost = m.prop("IntProperty", "Cost", 0x88, 4);
+    const auto hits = m.prop("IntProperty", "hitCount", 0xa0, 4);
+    const auto row_class = m.ustruct("SKILL_DATA", {effects, cost, hits, element, condition});
+    const auto table = m.alloc(0x80);
+    const auto row = m.alloc(0xe0);
+    m.put(table + 0x28, row_class, 8);
+    m.tmap(table + 0x30, 0x18, 8, {{0, row}}, 8, 8);
+    m.put(row + 8, 43210, 4);
+    m.put(row + 0x88, 17, 4);
+    m.put(row + 0xa0, 2, 4);
+    m.put(row + 0x7e, 33, 1);
+    m.put(row + 0x9c, 12, 1);
+    const auto details = ffr::ReadSkillDetails(table, m.read(), m.name());
+    CHECK(details.count(43210) == 1);
+    const auto& skill = details.at(43210);
+    CHECK(skill.cost == 17 && skill.hits == 2 && skill.element == 1 && skill.status == "Poison");
+    CHECK(skill.power == -1 && skill.critical == -1 && skill.accuracy == -1);
+    ffr::GameState s;
+    s.menu.valid = s.menu.open = true;
+    s.menu.state = 1;
+    s.menu.path = {{1, 43210}};
+    const auto before = s.Hash();
+    s.skill_details = std::make_shared<ffr::SkillDetails>(details);
+    CHECK(ffr::ActionDetails(s) == "MP 17 · Hits 2 · Fire · Poison");
+    CHECK(s.Hash() != before);
+    s.menu.path = {{2, 43210}};
+    CHECK(ffr::ActionDetails(s).empty());
+    m.put(effects + 0x44, 0xc4, 4);
+    CHECK(ffr::ReadSkillDetails(table, m.read(), m.name()).empty());
+}
+
 // SKILL_EFFECT_DATA's turns: the one int field named like "turn", found when the same walk gives ParamList at +0x38
 void EffectTurns() {
     Image m;
@@ -1793,6 +1835,7 @@ int main() {
     Pages();
     Descriptions();
     EffectTurns();
+    SkillDescriptionDetails();
     Visions();
     TabIcons();
     MapHints();
