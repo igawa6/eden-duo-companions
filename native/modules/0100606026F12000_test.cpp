@@ -776,6 +776,54 @@ void MapHints() {
     CHECK(ffr::MapHint(m).empty());
 }
 
+// The offset of a reflected struct's array of another struct, found through the game's reflection (a synthetic memory image):
+// by the property's type, in the struct or its parents, -1 when there is none
+void Reflection() {
+    std::map<uint64_t, uint8_t> mem;
+    auto put = [&](uint64_t at, uint64_t v, int n) { for (int i = 0; i < n; ++i) mem[at + uint64_t(i)] = uint8_t(v >> (8 * i)); };
+    const std::vector<std::string> names = {"None", "IntProperty", "ArrayProperty", "StructProperty", "SKILL_EFFECT_BUNDLE",
+                                            "PASSIVE_SKILL_DATA", "SKILL_DATA", "OTHER", "SKILL_BASE"};
+    auto id = [&](const std::string& n) { return uint64_t(std::find(names.begin(), names.end(), n) - names.begin()); };
+    auto cls = [&](uint64_t at, const std::string& n) { put(at, id(n), 4); return at; };
+    const uint64_t int_c = cls(0x100, "IntProperty"), arr_c = cls(0x110, "ArrayProperty"), st_c = cls(0x120, "StructProperty");
+    auto ustruct = [&](uint64_t at, const std::string& n, uint64_t super, uint64_t first) {
+        put(at + 0x18, id(n), 4), put(at + 0x40, super, 8), put(at + 0x50, first, 8);
+        return at;
+    };
+    auto field = [&](uint64_t at, uint64_t c, uint64_t next, int offset) { put(at + 8, c, 8), put(at + 0x18, next, 8), put(at + 0x44, uint64_t(uint32_t(offset)), 4); return at; };
+    const uint64_t bundle = ustruct(0x1000, "SKILL_EFFECT_BUNDLE", 0, 0), other = ustruct(0x1100, "OTHER", 0, 0);
+    // PASSIVE_SKILL_DATA: an int, an array of OTHER, then effectBundleList (an array of SKILL_EFFECT_BUNDLE) at 0x50
+    const uint64_t in1 = field(0x2300, st_c, 0, 0), in2 = field(0x2400, st_c, 0, 0);
+    put(in1 + 0x70, other, 8), put(in2 + 0x70, bundle, 8);
+    const uint64_t f3 = field(0x2200, arr_c, 0, 0x50), f2 = field(0x2100, arr_c, f3, 0x20), f1 = field(0x2000, int_c, f2, 8);
+    put(f2 + 0x78, in1, 8), put(f3 + 0x78, in2, 8);
+    const uint64_t passive = ustruct(0x3000, "PASSIVE_SKILL_DATA", 0, f1);
+    // SKILL_DATA: its own int only, the array in its parent SKILL_BASE (at 0x88)
+    const uint64_t in3 = field(0x2600, st_c, 0, 0);
+    put(in3 + 0x70, bundle, 8);
+    const uint64_t g1 = field(0x2500, arr_c, 0, 0x88);
+    put(g1 + 0x78, in3, 8);
+    const uint64_t base = ustruct(0x3100, "SKILL_BASE", 0, g1);
+    const uint64_t skill = ustruct(0x3200, "SKILL_DATA", base, field(0x2700, int_c, 0, 8));
+    const uint64_t loop = ustruct(0x3300, "OTHER", 0, 0x2800);
+    field(0x2800, int_c, 0x2800, 4);  // a field list that points back at itself: the walk still ends
+
+    const ffr::MemRead read = [&](uint64_t at, void* out, size_t n) {
+        for (size_t i = 0; i < n; ++i) {
+            auto it = mem.find(at + i);
+            static_cast<uint8_t*>(out)[i] = it == mem.end() ? 0 : it->second;
+        }
+        return at != 0;
+    };
+    const ffr::NameOf name = [&](uint32_t i) { return i < names.size() ? names[i] : std::string(); };
+    CHECK(ffr::StructArrayOffset(passive, "SKILL_EFFECT_BUNDLE", read, name) == 0x50);
+    CHECK(ffr::StructArrayOffset(passive, "OTHER", read, name) == 0x20);
+    CHECK(ffr::StructArrayOffset(skill, "SKILL_EFFECT_BUNDLE", read, name) == 0x88);
+    CHECK(ffr::StructArrayOffset(skill, "NOT_THERE", read, name) == -1);
+    CHECK(ffr::StructArrayOffset(loop, "SKILL_EFFECT_BUNDLE", read, name) == -1);
+    CHECK(ffr::StructArrayOffset(0, "SKILL_EFFECT_BUNDLE", read, name) == -1);
+}
+
 }  // namespace
 
 #ifdef FFR_INTEGRATION_TESTS
@@ -802,6 +850,7 @@ int main() {
     Visions();
     TabIcons();
     MapHints();
+    Reflection();
     std::printf("ffr: %d checks passed\n", g_checks);
     return 0;
 }

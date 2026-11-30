@@ -1510,6 +1510,26 @@ void Reader::LoadConsumables() {
     consumables_loaded_ = consumables_.size() > 10;
 }
 
+int StructArrayOffset(uint64_t ustruct, const std::string& inner, const MemRead& read, const NameOf& name) {
+    auto ptr = [&](uint64_t at) { uint64_t v = 0; return at && read(at, &v, 8) ? v : 0; };
+    auto fname = [&](uint64_t at) { uint32_t v = 0; return at && read(at, &v, 4) ? name(v) : std::string(); };
+
+    // the struct, then its parents (a bounded walk: a broken list cannot loop)
+    for (int depth = 0; ustruct && depth < 8; ++depth, ustruct = ptr(ustruct + 0x40)) {
+        uint64_t field = ptr(ustruct + 0x50);
+        for (int k = 0; field && k < 512; ++k, field = ptr(field + 0x18)) {
+            if (fname(ptr(field + 8)) != "ArrayProperty") continue;
+            const uint64_t element = ptr(field + 0x78);
+            if (fname(ptr(element + 8)) != "StructProperty" || fname(ptr(element + 0x70) + 0x18) != inner) continue;
+            int32_t offset = -1;
+
+            return read(field + 0x44, &offset, 4) ? offset : -1;
+        }
+    }
+
+    return -1;
+}
+
 void Reader::LoadSkillTables() {
     if (skills_loaded_ || !assets_.addr) return;
     auto table = [&](uint8_t type) {
@@ -1522,8 +1542,9 @@ void Reader::LoadSkillTables() {
         return dt;
     };
     const uint64_t effects = table(kDtSkillEffect), passives = table(kDtPassiveSkill), awaken = table(kDtVisionAwakening),
-                   synchro = table(kDtVisionSynchro);
+                   synchro = table(kDtVisionSynchro), skills = table(kDtSkillData);
     if (!effects || !passives || !awaken || !synchro) return;
+    LoadEffects(effects, passives, skills);
     // SKILL_EFFECT_DATA: ID +8, EffectType +0xc, ParamList +0x38. A lasting parameter change (ParameterContinuousVariation, 3)
     // holds {value, eUnitParameterType, 2 = percent}: Tronn's "+10% MP" turns a base max MP of 68 into the 74 the game shows.
     std::unordered_map<int, std::pair<int, int>> pct_effects;
@@ -1574,6 +1595,53 @@ void Reader::LoadSkillTables() {
     mastery(synchro, synchro_);
     passive_pct_ = std::move(pct);
     skills_loaded_ = !passive_pct_.empty() && !awakening_.empty();
+}
+
+// The effects the descriptions' {{EffectNParamM}} name: every SKILL_EFFECT_DATA's ParamList (+0x38), and each passive's and skill's
+// effects in order (their SKILL_EFFECT_BUNDLE list: effectId +0, 0x18 each). The passives' list is at the checked +0x50; the skills'
+// offset comes from the game's reflection (UDataTable.RowStruct +0x28), trusted only when the same walk gives the passives' +0x50
+// and the row structs carry the names they should. Anything else leaves the skills without effects: their tokens show the mark.
+void Reader::LoadEffects(uint64_t effects, uint64_t passives, uint64_t skills) {
+    // every effect's parameters
+    std::unordered_map<int, std::vector<int>> params;
+    ForEachMap(g_, effects + kDataTableRows, 0x18, [&](uint64_t e) {
+        const uint64_t row = g_.Get<uint64_t>(e + 8);
+        TArr pl = row ? g_.Get<TArr>(row + 0x38) : TArr{};
+        if (!row || pl.num < 0 || pl.num > 16) return true;
+        std::vector<int> p(size_t(pl.num));
+        if (p.empty() || g_.Read(pl.data, p.data(), p.size() * 4)) params[g_.Get<int32_t>(row + 8)] = std::move(p);
+        return true;
+    });
+
+    // a table's rows: id -> its effects' parameters, from the bundle list at `list`
+    auto rows = [&](uint64_t dt, int list, std::unordered_map<int, EffectParams>& out) {
+        ForEachMap(g_, dt + kDataTableRows, 0x18, [&](uint64_t e) {
+            const uint64_t row = g_.Get<uint64_t>(e + 8);
+            TArr bl = row ? g_.Get<TArr>(row + uint64_t(list)) : TArr{};
+            if (!row || bl.num <= 0 || bl.num > 8) return true;
+            EffectParams fx;
+            for (int k = 0; k < bl.num; ++k) {
+                auto it = params.find(g_.Get<int32_t>(bl.data + 0x18ull * size_t(k)));
+                fx.push_back(it == params.end() ? std::vector<int>{} : it->second);
+            }
+            out[g_.Get<int32_t>(row + 8)] = std::move(fx);
+            return true;
+        });
+    };
+    auto table = std::make_shared<SkillEffects>();
+    rows(passives, 0x50, table->passives);
+
+    // the skills' list, through the reflection the passives' checked offset vouches for
+    const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
+    const NameOf name = [&](uint32_t id) { return Name(id); };
+    const uint64_t passive_row = g_.Get<uint64_t>(passives + 0x28), skill_row = skills ? g_.Get<uint64_t>(skills + 0x28) : 0;
+    const bool vouched = Name(g_.Get<uint32_t>(passive_row + 0x18)) == "PASSIVE_SKILL_DATA" &&
+                         StructArrayOffset(passive_row, "SKILL_EFFECT_BUNDLE", read, name) == 0x50 &&
+                         Name(g_.Get<uint32_t>(skill_row + 0x18)) == "SKILL_DATA";
+    const int list = vouched ? StructArrayOffset(skill_row, "SKILL_EFFECT_BUNDLE", read, name) : -1;
+    if (list > 0) rows(skills, list, table->skills);
+
+    effects_ = std::move(table);
 }
 
 // An FText from a string table, as displayed: TextData -> string table history (+0x20) -> shared display string (+0x40),
@@ -1787,6 +1855,7 @@ void Reader::Update(const EdenDsmodHostApi* host, GameState& out) {
     LoadConsumables();
     out.equipment = equipment_;
     out.consumables = consumables_;
+    out.effects = effects_;
     ReadQuestList(out);
     if (out.save_ok) ReadUnitParams(out);
     if (minimap_.addr) ReadMap(out);

@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <memory>
 #include <string>
@@ -52,6 +53,14 @@ struct SkillEffects {
     std::unordered_map<int, EffectParams> skills;    // SKILL_DATA (table 25) id
     std::unordered_map<int, EffectParams> passives;  // PASSIVE_SKILL_DATA (table 26) id
 };
+
+// The game's reflection, read through callbacks (the reader's guest memory; a synthetic image in the tests): the offset of a
+// reflected struct's first TArray of `inner` structs, among its properties and then its parents', -1 when there is none.
+// UStruct: name +0x18, SuperStruct +0x40, ChildProperties +0x50; FField: class +0x8 (its name at +0), Next +0x18; FProperty:
+// Offset +0x44; ArrayProperty inner +0x78; StructProperty struct +0x70 (tools/ffr/NOTES.md, UE 5.6 layout).
+using MemRead = std::function<bool(uint64_t at, void* out, size_t n)>;
+using NameOf = std::function<std::string(uint32_t)>;
+int StructArrayOffset(uint64_t ustruct, const std::string& inner, const MemRead& read, const NameOf& name);
 
 // A quest as the game's journal shows it (CPP_QuestSubsystem.QuestDataMap: QuestData)
 struct Quest {
@@ -446,6 +455,8 @@ private:
         std::unordered_map<int, int> synchro;  // unit id -> points
     };
     void LoadSkillTables();
+    void LoadEffects(uint64_t effects, uint64_t passives, uint64_t skills);
+    std::shared_ptr<const SkillEffects> effects_;
     bool skills_loaded_ = false;
     std::unordered_map<int, std::vector<MasteryRow>> awakening_, synchro_;    // vision id -> rows
     std::unordered_map<int, std::vector<std::pair<int, int>>> passive_pct_;  // passive id -> (eUnitParameterType, percent)
