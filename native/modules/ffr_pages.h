@@ -115,6 +115,8 @@ std::vector<int> EquipChoices(const GameState& s, const View& v);
 std::vector<const UnitState*> UseTargets(const GameState& s);
 bool UseTargetOk(const UnitState& u, const ConsumableInfo& c, const char** why = nullptr);
 
+// The Map page's text under the live map widget ("" over a map)
+std::string MapHint(const MapState& m);
 // A tab's game icon (a texture path), empty for a tab drawn with its own pictogram only
 std::string TabIcon(int tab);
 void Background(Canvas& c, bool logo);  // the companion's backdrop: its tint, and the logo once a game is loaded

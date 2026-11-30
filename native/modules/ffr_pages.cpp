@@ -208,6 +208,10 @@ void Header(Canvas& c, const GameState& s, const Art& a, const std::string& titl
 
 }  // namespace
 
+std::string MapHint(const MapState& m) {
+    return !m.valid || (m.texture.empty() && !m.world) ? "No map for this place." : "";
+}
+
 std::string TabIcon(int tab) {
     static const std::string kIcons[kTabCount] = {Ui("Icon/MAP/ICON_MAP_L_Town"), Ui("Icon/Menu/ICON_Battle_Fight"),
                                                   Ui("Icon/Menu/ICON_Battle_Item"), Ui("Icon/MAP/ICON_MAP_L_Check"),
@@ -874,13 +878,8 @@ int LayQuestDoc(Canvas* c, const Quest& q, const Art& a) {
 // ---- Map ----
 // The live map is the manifest's map widget, drawn over this frame: the page only gives it a frame and a hint.
 void Map(Canvas& c, const GameState& s, const Art& a) {
-    const MapState& m = s.map;
     c.Frame(kMapX - 4, kMapY - 4, kMapW + 8, kMapH + 8, 2, kLineDim);
-    if (!m.valid || (m.texture.empty() && !m.world)) {
-        c.Text(*a.regular, "No map for this place.", kW / 2, kMapY + kMapH / 2, 36, kInkDim, Align::Center);
-        return;
-    }
-    c.Text(*a.regular, "Loading map...", kW / 2, kMapY + kMapH / 2, 30, kInkFaint, Align::Center);
+    c.Text(*a.regular, MapHint(s.map), kW / 2, kMapY + kMapH / 2, 36, kInkDim, Align::Center);
 }
 
 // ---- Battle ----

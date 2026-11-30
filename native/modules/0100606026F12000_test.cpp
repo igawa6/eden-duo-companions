@@ -763,6 +763,19 @@ void TabIcons() {
     }
 }
 
+// The Map page's own text under the live map widget: none over a map (the widget's capture is transparent around its picture, so
+// a "Loading" line showed through it, and no host state tells the picture is drawn), "No map" where there is none
+void MapHints() {
+    ffr::MapState m;
+    CHECK(ffr::MapHint(m) == "No map for this place.");  // not read yet
+    m.valid = true;
+    CHECK(ffr::MapHint(m) == "No map for this place.");  // a place without a capture
+    m.texture = "Town_01Gra_22_5";
+    CHECK(ffr::MapHint(m).empty());
+    m.texture.clear(), m.world = true;
+    CHECK(ffr::MapHint(m).empty());
+}
+
 }  // namespace
 
 #ifdef FFR_INTEGRATION_TESTS
@@ -788,6 +801,7 @@ int main() {
     Descriptions();
     Visions();
     TabIcons();
+    MapHints();
     std::printf("ffr: %d checks passed\n", g_checks);
     return 0;
 }
