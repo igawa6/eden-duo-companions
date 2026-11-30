@@ -252,6 +252,13 @@ if want totk; then
     --module "linux-x86_64=$TOTK_LINUX_SO" --module "android-arm64-v8a=$TOTK_ANDROID_SO" \
     --build-id 277178B7DBA1B6D4
 fi
+if want totk-purahpad; then
+  # Game versions 1.0.0-1.2.1 (Purah Pad edition 1.0.0-sickops).
+  # shellcheck disable=SC2046
+  pkg TearsOfTheKingdomPurahPad TearsOfTheKingdomPurahPad "${TOTK_PURAHPAD_VERSION:-1.0.0-sickops}" --min-runtime 22 \
+    --module "linux-x86_64=$TOTK_PURAHPAD_LINUX_SO" --module "android-arm64-v8a=$TOTK_PURAHPAD_ANDROID_SO" \
+    $(build_ids TearsOfTheKingdomPurahPad)
+fi
 if want dsts; then
   # Update 1.2.2 (main build 135C83CDEA06AEC2); other builds are refused and the pages say so.
   # min_runtime 19: the manifest is over 1 MiB.

@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "type": "dual-screen-mod",
+  "title_id": "0100F2C0115B6000",
+  "name": "Tears of the Kingdom companion",
+  "version": "1.0.0-sickops",
+  "min_runtime": 22,
+  "requires_module": true,
+  "module": {
+    "abi": 1,
+    "build_ids": [
+      "082CE09B06E33A12",
+      "D5AD6AC71EF53E3E",
+      "B424BE150A8E7D78",
+      "9A10ED9435C06733",
+      "6F32C68DD3BC7D77",
+      "9B4E43650501A4D4"
+    ],
+    "libraries": {
+      "android-arm64-v8a": {
+        "path": "modules/android-arm64-v8a/0100F2C0115B6000.so",
+        "sha256": "574c404f493b77c72aa19a2ae613c6fc945d7147bf1b7c9e56fc9c6132025773"
+      }
+    }
+  },
+  "module_sha256": "eedd14a51b837df777625cb16a0d1b1b92298150588ffb47ece8eb84fc9f92b0"
+}
