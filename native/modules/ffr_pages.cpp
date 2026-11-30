@@ -874,22 +874,35 @@ Geom Layout(const GameState& s) {
     g.colw = (kW - 72) / 2, g.xr = 24 + g.colw + 24;
     constexpr int y0 = kFieldY + 46, gap = 8;
     constexpr int height = (kWinY - 14 - y0 - 3 * gap) / 4;
-    std::vector<int> sides[2];
-    const bool targets = s.menu.valid && s.menu.state == 1;
+
+    // enemies on the left; allies on the right, one row each, its vision (by its owner) beside it on that row
+    std::vector<int> enemies, allies;
+    std::unordered_map<uint64_t, int> vision_of;
     for (int i = 0; i < int(s.battle.size()); ++i) {
         const auto& unit = s.battle[size_t(i)];
-        if (!targets && IsVision(s, unit)) continue;
-        sides[unit.enemy ? 0 : 1].push_back(i);
+        if (IsVision(s, unit) && !vision_of.count(unit.owner)) vision_of[unit.owner] = i;
+        else (unit.enemy ? enemies : allies).push_back(i);  // (a vision without its owner here: a row of its own)
     }
-    for (int side = 0; side < 2; ++side) {
-        const int columns = std::max(1, (int(sides[side].size()) + 3) / 4);
-        const int width = (g.colw - gap * (columns - 1)) / columns;
-        for (size_t i = 0; i < sides[side].size(); ++i) {
-            const int x = (side == 0 ? 24 : g.xr) + int(i / 4) * (width + gap);
-            const int y = y0 + int(i % 4) * (height + gap);
-            g.cards.push_back({x, y, width, height, sides[side][i], side == 0});
-        }
+
+    // the enemies: four aligned rows, then another subcolumn
+    const int columns = std::max(1, (int(enemies.size()) + 3) / 4);
+    const int width = (g.colw - gap * (columns - 1)) / columns;
+    for (size_t i = 0; i < enemies.size(); ++i) {
+        const int x = 24 + int(i / 4) * (width + gap), y = y0 + int(i % 4) * (height + gap);
+        g.cards.push_back({x, y, width, height, enemies[i], true});
     }
+
+    // the allies: the same four rows (more when more fight), each vision a narrower card on its owner's row
+    const int rows = std::max(4, int(allies.size()));
+    const int row_h = (kWinY - 14 - y0 - (rows - 1) * gap) / rows;
+    const int vision_w = g.colw * 3 / 8, ally_w = g.colw - gap - vision_w;
+    for (size_t i = 0; i < allies.size(); ++i) {
+        const int y = y0 + int(i) * (row_h + gap);
+        g.cards.push_back({g.xr, y, ally_w, row_h, allies[i], false});
+        const auto v = vision_of.find(s.battle[size_t(allies[i])].unit);
+        if (v != vision_of.end()) g.cards.push_back({g.xr + ally_w + gap, y, vision_w, row_h, v->second, false});
+    }
+
     g.lx = 404, g.ly = kWinY + 74, g.lw = kW - 24 - 20 - g.lx;
     g.rows = (kWinB - 14 - g.ly) / g.row_h;
     const int n = int(s.menu.entries.size());
@@ -975,7 +988,7 @@ void UnitCard(Canvas& c, const GameState& s, const Art& a, const Geom::Card& cd,
     c.Text(*a.regular, hp, tx, y + 47, 20, kInkDim, Align::Left, foe && w >= 245 ? tw * 0.50f : tw);
     Bar(c, tx, y + 51, tw, 8, b.hp, b.max_hp, foe ? kFoe : kHp, foe ? kFoeBack : kHpBack);
     const int value = foe ? b.bp : b.mp, max = foe ? b.max_bp : b.max_mp;
-    if (value >= 0 && max > 0) {
+    if (value >= 0 && max > 0 && h >= 90) {  // (a fifth row is too short for it)
         const std::string gauge = std::string(foe ? "BP " : "MP ") + Num(value) + " / " + Num(max);
         c.Text(*a.regular, gauge, tx, y + 79, 19, kInkDim, Align::Left, tw);
         Bar(c, tx, y + 83, tw, 6, value, max, foe ? C(0xFFED963E) : kMp, foe ? kFoeBack : kMpBack);
@@ -1136,7 +1149,7 @@ void Battle(Canvas& c, const GameState& s, const Art& a) {
     }
     const Geom g = Layout(s);
     int count[2] = {};
-    for (auto& b : s.battle) count[b.enemy ? 0 : 1] += (s.menu.valid && s.menu.state == 1) || !IsVision(s, b);
+    for (auto& b : s.battle) count[b.enemy ? 0 : 1] += !IsVision(s, b);  // the fighters (the visions are beside them)
     for (int k = 0; k < 2; ++k) {
         const int x = k == 0 ? 24 : g.xr;
         const Rgba accent = k == 0 ? kFoe : kLine;
@@ -1570,8 +1583,10 @@ BattleTap BattleHit(const GameState& s, int x, int y) {
                 if (In(x, y, g.lx + col * (g.colw_list + 16), g.ly + row * g.row_h, g.colw_list, g.row_h)) return t.kind = BattleTap::kEntry, t.index = g.first + k, t;
             }
     }
-    for (auto& cd : g.cards)
+    for (auto& cd : g.cards) {
+        if (mn.state != 1 && IsVision(s, s.battle[size_t(cd.unit)])) continue;  // a vision is only ever a target
         if (In(x, y, cd.x, cd.y - 4, cd.w, cd.h + 8)) return t.kind = BattleTap::kUnit, t.index = cd.unit, t;
+    }
     return t;
 }
 

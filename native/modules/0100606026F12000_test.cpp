@@ -186,10 +186,10 @@ void Taps() {
     CHECK(ffr::BattleHit(s, 330, 180).index == 7);
     CHECK(ffr::BattleHit(s, 650, 180).index == 2);
     s.battle.back().enemy = false;
-    s.battle.back().owner = 1;
-    CHECK(ffr::BattleHit(s, 640, 497).kind == ffr::BattleTap::kNone);
+    s.battle.back().owner = 1;  // 1001's vision: beside it on its row (loop 3; it was below the allies)
+    CHECK(ffr::BattleHit(s, 1100, 180).kind == ffr::BattleTap::kNone);
     s.menu.state = 1;
-    CHECK(ffr::BattleHit(s, 640, 497).index == 7);
+    CHECK(ffr::BattleHit(s, 1100, 180).index == 7);
     s = Battle();
     auto seen = Reach(s);
     for (size_t i = 0; i < s.menu.entries.size(); ++i) CHECK(seen[ffr::BattleTap::kEntry][i]);
@@ -204,6 +204,103 @@ void Taps() {
     CHECK(!seen[ffr::BattleTap::kEntry][0]);
     s.in_battle = false;  // nothing on the page reacts outside a battle
     CHECK(ffr::BattleHit(s, ffr::kW / 2, ffr::kBattleY + ffr::kBattleH / 2).kind == ffr::BattleTap::kNone);
+}
+
+// Each unit's tappable box on the battle page (x0, y0, x1, y1; x0 > x1 when it is not reachable), from one scan of the page
+struct Box { int x0 = 1 << 20, y0 = 1 << 20, x1 = -1, y1 = -1; int cx() const { return (x0 + x1) / 2; } int cy() const { return (y0 + y1) / 2; } };
+std::vector<Box> Boxes(const ffr::GameState& s) {
+    std::vector<Box> out(s.battle.size());
+    for (int y = ffr::kBattleY; y < ffr::kBattleY + ffr::kBattleH; y += 4)
+        for (int x = 0; x < ffr::kW; x += 4) {
+            const ffr::BattleTap t = ffr::BattleHit(s, x, y);
+            if (t.kind != ffr::BattleTap::kUnit) continue;
+            Box& b = out[size_t(t.index)];
+            b.x0 = std::min(b.x0, x), b.y0 = std::min(b.y0, y), b.x1 = std::max(b.x1, x), b.y1 = std::max(b.y1, y);
+        }
+    return out;
+}
+
+// Visions: always on the page, each a smaller card right of its owner on the owner's row; tappable only as a target.
+void Visions() {
+    auto vision = [](int id, uint64_t unit, uint64_t owner) { ffr::BattleUnit v = Unit(id, false, unit); v.owner = owner; return v; };
+    ffr::GameState s = Battle();  // the recipe's case: three allies, each with a vision (the reader puts a vision after its owner)
+    s.battle = {Unit(5, true, 10), Unit(6, true, 11), Unit(1001, false, 1), vision(13001, 21, 1), Unit(1002, false, 2),
+                vision(13002, 22, 2), Unit(1003, false, 3), vision(13003, 23, 3)};
+    s.menu.path = {{1, 400010}};  // (a target is chosen for an action: the reader's state 1 always ends its path in one)
+    auto beside = [](const Box& ally, const Box& v) {
+        return v.x0 > ally.x1 && v.y0 == ally.y0 && v.y1 == ally.y1 && v.x1 - v.x0 < ally.x1 - ally.x0;
+    };
+    s.menu.state = 0;  // choosing an action: the visions are drawn, but a tap on one asks nothing of the game
+    for (int k = 0; k < 3; ++k) {
+        const Box ally = Boxes([&] { ffr::GameState t = s; t.menu.state = 1; return t; }())[size_t(2 + 2 * k)];
+        CHECK(ffr::BattleHit(s, ally.cx() + (ally.x1 - ally.x0) / 2 + 60, ally.cy()).kind == ffr::BattleTap::kNone);
+    }
+    s.menu.state = 1;  // choosing a target: each vision is tappable where it is drawn, beside its owner
+    auto box = Boxes(s);
+    for (int k = 0; k < 3; ++k) {
+        CHECK(beside(box[size_t(2 + 2 * k)], box[size_t(3 + 2 * k)]));
+        CHECK(ffr::BattleHit(s, box[size_t(3 + 2 * k)].cx(), box[size_t(3 + 2 * k)].cy()).index == 3 + 2 * k);
+    }
+    CHECK(box[2].y0 < box[4].y0 && box[4].y0 < box[6].y0);  // one row per ally, in the party's order
+    CHECK(box[0].y0 == box[2].y0 && box[1].y0 == box[4].y0);  // the enemies' rows line up with the allies'
+    // the page draws each vision in both states: its card is there while an action is chosen, as while a target is
+    ffr::Font none;
+    ffr::Art art;
+    art.image = [](const std::string&) -> const ffr::Image* { return nullptr; };
+    art.text = [](const std::string&, const std::string&) { return std::string(); };
+    art.regular = art.bold = art.title = &none;
+    auto pixel = [&](const ffr::GameState& t, int x, int y) {
+        ffr::View v;
+        v.tab = ffr::kTabBattle;
+        ffr::Canvas c(ffr::kW, ffr::kH);
+        ffr::ComposePage(c, t, v, art);
+        uint32_t p;
+        std::memcpy(&p, &c.pixels()[(size_t(y) * ffr::kW + size_t(x)) * 4], 4);
+        return p;
+    };
+    ffr::GameState action = s, alone = s;
+    action.menu.state = 0;
+    alone.menu.state = 0;
+    alone.battle.pop_back();
+    const Box& last = box[7];
+    CHECK(pixel(action, last.cx(), last.y0 + 6) == pixel(s, last.cx(), last.y0 + 6));
+    CHECK(pixel(action, last.cx(), last.y0 + 6) != pixel(alone, last.cx(), last.y0 + 6));
+
+    // four allies with four visions, the vision of the first given before the others; an ally without a vision, a guest, a KO ally
+    s.battle = {Unit(5, true, 10), vision(13004, 24, 4), Unit(1001, false, 1), vision(13001, 21, 1), Unit(1002, false, 2),
+                Unit(1003, false, 3), vision(13003, 23, 3), Unit(1004, false, 4), Unit(1016, false, 6)};
+    s.battle[5].hp = 0;  // 1003 is KO: its vision stays beside it
+    box = Boxes(s);
+    CHECK(beside(box[2], box[3]) && beside(box[5], box[6]) && beside(box[7], box[1]));  // attached by owner, not by order
+    CHECK(box[4].x0 < box[4].x1 && box[8].x0 < box[8].x1);           // 1002 (no vision) and the guest keep their rows
+    CHECK(box[4].x1 == box[2].x1 && box[8].x1 == box[2].x1);         // and the vision's place stays empty
+    CHECK(ffr::BattleHit(s, box[3].cx(), box[4].cy()).kind == ffr::BattleTap::kNone);
+    for (size_t i = 0; i < s.battle.size(); ++i) CHECK(box[i].x0 < box[i].x1);  // five rows: everyone reachable
+    CHECK(box[0].y0 == box[2].y0);
+
+    // a vision whose owner is not in the battle: on the party's side, it takes a row of its own as an ally would; the reader's
+    // shape for it (an owner not among the allies: an enemy) stands with the enemies
+    s.battle = {Unit(5, true, 10), Unit(1001, false, 1), vision(13009, 29, 99)};
+    box = Boxes(s);
+    CHECK(box[2].x1 == box[1].x1 && box[2].y0 > box[1].y0);
+    s.battle[2].enemy = true, s.battle[2].owner = 0;
+    box = Boxes(s);
+    CHECK(box[2].x0 == box[0].x0 && box[2].y0 > box[0].y0);
+
+    // enemies from one to six: four aligned rows, then a second subcolumn; every card reachable up to its edges
+    for (int n = 1; n <= 6; ++n) {
+        s = Battle();
+        s.battle = {Unit(1001, false, 1), vision(13001, 21, 1)};
+        for (int i = 0; i < n; ++i) s.battle.push_back(Unit(10 + i, true, 100 + uint64_t(i)));
+        s.menu.state = 1;
+        box = Boxes(s);
+        for (size_t i = 0; i < s.battle.size(); ++i) {
+            CHECK(box[i].x0 < box[i].x1);
+            CHECK(ffr::BattleHit(s, box[i].x0, box[i].y0).index == int(i) && ffr::BattleHit(s, box[i].x1, box[i].y1).index == int(i));
+        }
+        CHECK(box[2].y0 == box[0].y0 && beside(box[0], box[1]));
+        if (n >= 5) CHECK(box[6].y0 == box[2].y0 && box[6].x0 > box[2].x1);
+    }
 }
 
 // The Items tab's use page and equipment manager, and the Quests tab: the game's rules as the pages apply them, and every tap
@@ -643,6 +740,7 @@ int main() {
     Story();
     Pages();
     Descriptions();
+    Visions();
     std::printf("ffr: %d checks passed\n", g_checks);
     return 0;
 }
