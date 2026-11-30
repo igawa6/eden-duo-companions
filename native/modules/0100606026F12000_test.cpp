@@ -1344,6 +1344,73 @@ void BattleAffinities() {
     CHECK(card(s.battle[1]) == "Affinities n/a");
 }
 
+// Choosing a target: when the pointer is on an enemy, the command window's left side shows that enemy (its face, else text only)
+// instead of the acting character; an ally target, or no target choice, keeps the character's view.
+void TargetCard() {
+    ffr::GameState s = Battle();  // enemies 5 (unit 10) and 6 (unit 11), allies 1001, 1002, 1016
+    s.records_ok = true, s.records[5].analyzed = true;
+    s.battle[0].level = 12, s.battle[0].boss = true, s.battle[0].hp = 300, s.battle[0].max_hp = 500, s.battle[0].bp = 3, s.battle[0].max_bp = 10;
+    s.battle[0].face = 42, s.battle[0].aff.ok = true, s.battle[0].aff.of[1] = 1;
+    s.battle[0].status = {{"Poison", 0}, {"Attack", -1}}, s.battle[0].status_ok = true;
+    s.battle[1].staggered = true;
+    s.menu.path = {{1, 400010}};
+    CHECK(ffr::TargetedEnemy(s) == -1);                // a list: the character's view
+    s.menu.state = 1;
+    CHECK(ffr::TargetedEnemy(s) == -1);                // no pointer yet
+    s.menu.targets = {10};
+    CHECK(ffr::TargetedEnemy(s) == 0);
+    s.menu.targets = {11};                             // the pointer moves: the sheet follows
+    CHECK(ffr::TargetedEnemy(s) == 1);
+    s.menu.targets = {1};                              // an ally (a heal, an item): the character's view
+    CHECK(ffr::TargetedEnemy(s) == -1);
+    s.menu.targets = {10}, s.menu.open = false;        // the window closes: nothing to choose
+    CHECK(ffr::TargetedEnemy(s) == -1);
+    s.menu.open = true;
+
+    static const ffr::Image dot{1, 1, {200, 220, 230, 255}};
+    ffr::Font none;
+    ffr::Art art;
+    std::string face_path;
+    art.image = [&](const std::string& p) -> const ffr::Image* { return p == face_path ? &dot : nullptr; };
+    art.text = [](const std::string& ns, const std::string& key) { return ns == "ST_UnitName" && key == "UnitName5" ? std::string("Goblin") : std::string(); };
+    art.regular = art.bold = art.title = &none;
+    face_path = "FFRS/Content/UI/Textures/Icon/Unit_Face_Timeline/ICON_UnitFace_mons0042.uasset";
+    auto t = ffr::TargetOf(art, s, 0);
+    CHECK(t.picture == &dot && t.name == "Goblin" && t.level == "Lv 12 · Boss" && t.hp == "HP 300 / 500" && t.gauge == "BP 3 / 10");
+    CHECK(t.affinities == "Weak Fire" && t.status == std::vector<std::string>({"Poison", "Attack↓"}) && t.others.empty());
+    face_path.clear();                                 // no face either: text only
+    t = ffr::TargetOf(art, s, 1);
+    CHECK(!t.picture && t.gauge == "Staggered" && t.level.empty() && t.affinities == "Affinities n/a" && t.status.empty());
+    s.records_ok = true, s.battle[1].aff.ok = true;
+    CHECK(ffr::TargetOf(art, s, 1).affinities == "Not analyzed");  // not scanned: nothing revealed
+    s.menu.sub = {11, 1};                              // an area action: the main target and how many more
+    CHECK(ffr::TargetOf(art, s, 0).others == "+2 other targets");
+    s.menu.sub = {11};
+    CHECK(ffr::TargetOf(art, s, 0).others == "+1 other target");
+
+    // the page: taps as before, the sheet redraws as the pointer moves, and an ally target draws as without a sheet
+    s.menu.sub.clear();
+    auto draw = [&](const ffr::GameState& t) {  // the window's left side (the portrait or the sheet)
+        ffr::View v;
+        v.tab = ffr::kTabBattle;
+        ffr::Canvas c(ffr::kW, ffr::kH);
+        ffr::ComposePage(c, t, v, art);
+        std::vector<uint8_t> side;
+        for (int y = 612; y < ffr::kH - 120; ++y)
+            side.insert(side.end(), c.pixels().begin() + (y * ffr::kW + 40) * 4, c.pixels().begin() + (y * ffr::kW + 380) * 4);
+        return side;
+    };
+    ffr::GameState ally = s, enemy = s, other = s;
+    ally.menu.targets = {1}, other.menu.targets = {11};
+    CHECK(Reach(ally) == Reach(enemy));
+    CHECK(enemy.Hash() != other.Hash() && enemy.Hash() != ally.Hash());
+    face_path = "FFRS/Content/UI/Textures/Icon/Unit_Face_Timeline/ICON_UnitFace_mons0042.uasset";
+    CHECK(draw(enemy) != draw(ally));
+    ffr::GameState list = ally;                        // the list again: the character's view, the same as with an ally target
+    list.menu.state = 0, list.menu.targets.clear(), list.menu.path = {{1, 1}};
+    CHECK(draw(ally) == draw(list) && draw(enemy) != draw(other));
+}
+
 // The EXP per level, found among the game's tables by its fit with the members' levels and EXP (no table is named for it locally).
 // The recette's case: 2,412 EXP at level 12, the game shows 727 remaining (level 13 at 3,139).
 void ExpTableSearch() {
@@ -1516,6 +1583,7 @@ int main() {
     Weaknesses();
     BattleAffinities();
     Statuses();
+    TargetCard();
     SavedBestiary();
     ExpTableSearch();
     Reflection();

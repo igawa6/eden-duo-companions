@@ -126,6 +126,17 @@ std::string AffinityLine(const Affinities& a, const GameState& s, int id);
 // A card's status row: an ailment by its name, a stat change by its name and an arrow (↑ ↓); at most `room` pills, the last of
 // them "+n" for the n not shown
 std::vector<std::string> StatusPills(const std::vector<UnitStatus>& st, int room);
+// The command window's left side while a target is chosen: the enemy under the game's pointer (index in GameState::battle), -1 when
+// no target is chosen or it is not an enemy (the acting character's view stays)
+int TargetedEnemy(const GameState& s);
+// What that side shows of the enemy: its picture (its timeline face; no larger one is known: null for text only), name, level and
+// boss, HP, break gauge or "Staggered", revealed affinities (as its card), statuses, and the others an area action reaches
+struct TargetSheet {
+    const Image* picture = nullptr;
+    std::string name, level, hp, gauge, affinities, others;
+    std::vector<std::string> status;
+};
+TargetSheet TargetOf(const Art& a, const GameState& s, int i);
 // The Bestiary card's rows (label, value) for an enemy: "Not readable yet" where nothing is read
 std::vector<std::pair<std::string, std::string>> BestiaryCard(const BestiaryEntry& e, const GameState& s);
 // The Map page's text under the live map widget ("" over a map)

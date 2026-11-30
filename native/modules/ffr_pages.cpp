@@ -1171,7 +1171,38 @@ void CommandWindow(Canvas& c, const GameState& s, const Art& a, const Geom& g) {
     for (auto& b : s.battle)
         if (!b.enemy && b.id == mn.actor) actor = &b;
     const int px = wx + 16, pw = g.lx - 20 - px;
-    if (actor && mn.open) {
+    const int target = TargetedEnemy(s);
+    if (target >= 0) {  // choosing a target: the enemy under the pointer, as the game's Libra shows it
+        const TargetSheet t = TargetOf(a, s, target);
+        const BattleUnit& b = s.battle[size_t(target)];
+        const int pic = t.picture ? 112 : 0, tx = px + 10 + (pic ? pic + 14 : 0), y0 = kWinY + 18;
+        if (t.picture) {
+            c.Fill(px + 10, y0, pic, pic, C(0xC0101E28));
+            c.BlitFit(*t.picture, px + 10, y0, pic, pic, 1.f);
+            c.Frame(px + 10, y0, pic, pic, 2, b.boss ? kGold : kFoe);
+        }
+        c.Text(*a.title, t.name, tx, y0 + 40, 34, kFoeInk, Align::Left, px + pw - 10 - tx, kShadow);
+        if (!t.level.empty()) c.Text(*a.bold, t.level, tx, y0 + 76, 24, b.boss ? kGold : kInkDim, Align::Left, px + pw - 10 - tx);
+        if (!t.others.empty()) c.Text(*a.regular, t.others, tx, y0 + 106, 22, kInkDim, Align::Left, px + pw - 10 - tx);
+        const int y1 = y0 + std::max(pic, 112) + 34;
+        c.Text(*a.regular, t.hp, px + 10, y1, 22, kInkDim, Align::Left, pw - 24);
+        Bar(c, px + 10, y1 + 6, pw - 24, 10, b.hp, b.max_hp, kFoe, kFoeBack);
+        if (!t.gauge.empty()) {
+            c.Text(*a.regular, t.gauge, px + 10, y1 + 44, 22, b.staggered ? kGold : kInkDim, Align::Left, pw - 24);
+            if (!b.staggered) Bar(c, px + 10, y1 + 50, pw - 24, 8, b.bp, b.max_bp, C(0xFFED963E), kFoeBack);
+        }
+        c.Text(*a.regular, t.affinities, px + 10, y1 + 92, 22, Revealed(t.affinities) ? kInk : kInkFaint, Align::Left, pw - 24);
+        int sx = px + 10;
+        for (const std::string& status : t.status) {  // the statuses, as on its card (those that fit)
+            const std::string p = Drawable(*a.regular, status);
+            const int w = int(a.regular->Measure(p, 18)) + 14;
+            if (sx + w > px + pw - 10) break;
+            c.Fill(sx, y1 + 112, w, 26, C(0xD05A3070));
+            c.Frame(sx, y1 + 112, w, 26, 1, C(0x60FFFFFF));
+            c.Text(*a.regular, p, sx + w / 2, y1 + 131, 18, kInk, Align::Center, w - 4);
+            sx += w + 6;
+        }
+    } else if (actor && mn.open) {
         if (const Image* art = a.image(Ui("Picture/Char/T_Chara_Button_" + std::to_string(actor->id)))) {
             c.SetClip(px, kWinY + 10, pw, wh - 20);
             c.SetFadeH(px + pw - 40, px + pw);
@@ -1396,6 +1427,34 @@ const Image* TimelineFace(const Art& a, const BattleUnit& b) {
     return nullptr;
 }
 
+} // namespace
+
+int TargetedEnemy(const GameState& s) {
+    const BattleMenu& mn = s.menu;
+    if (!mn.valid || !mn.open || mn.state != 1 || mn.targets.empty()) return -1;
+    for (int i = 0; i < int(s.battle.size()); ++i)
+        if (s.battle[size_t(i)].unit == mn.targets.front()) return s.battle[size_t(i)].enemy ? i : -1;
+
+    return -1;
+}
+
+TargetSheet TargetOf(const Art& a, const GameState& s, int i) {
+    const BattleUnit& b = s.battle[size_t(i)];
+    TargetSheet t;
+    t.picture = TimelineFace(a, b);
+    t.name = BattleName(s, a, i);
+    t.level = (b.level > 0 ? "Lv " + std::to_string(b.level) : "") + (b.boss ? (b.level > 0 ? " · Boss" : "Boss") : "");
+    t.hp = "HP " + Num(b.hp) + (b.max_hp > 0 ? " / " + Num(b.max_hp) : "");
+    t.gauge = b.staggered ? "Staggered" : b.bp >= 0 && b.max_bp > 0 ? "BP " + Num(b.bp) + " / " + Num(b.max_bp) : "";
+    t.affinities = AffinityLine(EnemyAffinities(b.aff, s, b.id), s, b.id);
+    if (b.status_ok) t.status = StatusPills(b.status, int(b.status.size()));
+    const size_t more = s.menu.sub.size();
+    if (more) t.others = "+" + std::to_string(more) + (more == 1 ? " other target" : " other targets");
+
+    return t;
+}
+
+namespace {
 void ViewSwitch(Canvas& c, const Art& a, int view) {
     const char* names[2] = {"Commands", "Turn Order"};
     for (int i = 0; i < 2; ++i) {
