@@ -85,6 +85,7 @@ not require a separately distributed `libc++_shared.so`. ACNH diagnostics defaul
 | `dsmod-totk` (runtime 22, opt-in) | `0100F2C0115B6000.so` |
 | `dsmod-rtdx` (runtime 18) | `01003D200BAA2000.so` |
 | `dsmod-kirby` (runtime 17; research tools with `-DEDEN_KIRBY_BUILD_DEV=ON`, off by default) | `01006B601380E000.so` |
+| `dsmod-mlb` (runtime 22; research tools with `-DEDEN_MLB_BUILD_DEV=ON`, off by default) | `01006D0017F7A000.so` |
 
 Strip each platform's library with the matching toolchain's `llvm-strip --strip-all` and pass
 only those libraries to [`tools/build_release.sh`](../tools/build_release.sh), as documented in

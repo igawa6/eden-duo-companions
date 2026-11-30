@@ -17,6 +17,7 @@
 #   0100F2C0115B6000-TearsOfTheKingdom-<ver>.dsmod.zip (opt-in GAMES=totk)
 #   010062E01FE0C000-TimeStrangerFieldGuide-<ver>.dsmod.zip (opt-in GAMES=dsts)
 #   01003D200BAA2000-ExplorersJournal-<ver>.dsmod.zip (opt-in GAMES=rtdx)
+#   01006D0017F7A000-MarioAndLuigiBrothership-<ver>.dsmod.zip (opt-in GAMES=mlb)
 #
 # usage: tools/build_release.sh [out dir]            (default: dist)
 #
@@ -44,10 +45,11 @@
 #   TOTK_LINUX_SO / TOTK_ANDROID_SO     The Legend of Zelda: Tears of the Kingdom (dsmod-totk, opt-in GAMES=totk)
 #   DSTS_LINUX_SO / DSTS_ANDROID_SO     Digimon Story Time Stranger (dsmod-dsts, opt-in GAMES=dsts)
 #   RTDX_LINUX_SO / RTDX_ANDROID_SO     Pokemon Mystery Dungeon: Rescue Team DX (dsmod-rtdx, opt-in GAMES=rtdx)
+#   MLB_LINUX_SO / MLB_ANDROID_SO       Mario & Luigi: Brothership (dsmod-mlb, opt-in GAMES=mlb)
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
 # LA_VERSION, MK8D_VERSION, WONDER_VERSION, LP_VERSION, LP_PEARL_VERSION, CTR_VERSION, DQ3_VERSION,
 # CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.0
-# FFR_VERSION to 1.0.4, TOTK_VERSION to 1.0.0, DSTS_VERSION to 1.0.0 and RTDX_VERSION to 1.0.0.
+# FFR_VERSION to 1.0.4, TOTK_VERSION to 1.0.0, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.0 and MLB_VERSION to 1.0.0.
 # GAMES selects which archives to build (default: "p5r dread la mk8d wonder acnh fe3h isaac
 # lp lp-pearl ctr dq3 ce p3p"); only the selected
 # games' modules are required.
@@ -117,6 +119,9 @@ if want dsts; then
 fi
 if want rtdx; then
   : "${RTDX_LINUX_SO:?set RTDX_LINUX_SO}" "${RTDX_ANDROID_SO:?set RTDX_ANDROID_SO}"
+fi
+if want mlb; then
+  : "${MLB_LINUX_SO:?set MLB_LINUX_SO}" "${MLB_ANDROID_SO:?set MLB_ANDROID_SO}"
 fi
 PY=${PYTHON:-python3}
 export PYTHONDONTWRITEBYTECODE=1
@@ -271,5 +276,13 @@ if want rtdx; then
     --module "linux-x86_64=$RTDX_LINUX_SO" --module "android-arm64-v8a=$RTDX_ANDROID_SO" \
     --build-id 9DDA1EFEEF70DE46821AEA8429CA22CF00000000000000000000000000000000 \
     --build-id CA19D0695861144B8A0FD0C438264A7600000000000000000000000000000000
+fi
+if want mlb; then
+  # Game version 1.0.1 (main build BF0607AC795B593A...); other builds are refused and the page says so. The load plan
+  # (dualscreen/loadplan/<build>.json, from tools/mlb/gen_load_plan.py) is packaged with the manifest.
+  # shellcheck disable=SC2046
+  pkg MarioAndLuigiBrothership MarioAndLuigiBrothership "${MLB_VERSION:-1.0.0}" --min-runtime 22 \
+    --module "linux-x86_64=$MLB_LINUX_SO" --module "android-arm64-v8a=$MLB_ANDROID_SO" \
+    $(build_ids MarioAndLuigiBrothership)
 fi
 (cd "$OUT" && sha256sum ./*.dsmod.zip)

@@ -59,6 +59,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 39 | [Pokémon Legends: Arceus](#pokemon-legends-arceus) | `01001F5010DFA000` | 1.1.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/pokemon-legends-arceus-1.0.0) | 🗳️<br><a href="https://ko-fi.com/polls/5th-Poll-Next-Switch-Game-on-Eden-Duo-Y2S729BJ48"><img src="https://img.shields.io/badge/Poll_Winner-1ABC9C?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Poll Winner"></a> |
 | 40 | [Xenoblade Chronicles X: Definitive Edition](#xenoblade-chronicles-x-definitive-edition) | `0100453019AA8000` | 1.0.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/xenoblade-chronicles-x-definitive-edition-1.0.0) | 🥇<br><a href="https://ko-fi.com/Q5X32A9KIV"><img src="https://img.shields.io/badge/Pokemonlover-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Pokemonlover"></a> |
 | 41 | [Pokémon Mystery Dungeon: Rescue Team DX](#pokemon-mystery-dungeon-rescue-team-dx) | `01003D200BAA2000` | 1.0.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/pokemon-mystery-dungeon-rescue-team-dx-1.0.0) | ⭐<br><a href="https://github.com/TorchicIsla"><img src="https://img.shields.io/badge/TorchicIsla-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="TorchicIsla"></a> |
+| 42 | [Mario & Luigi: Brothership](#mario--luigi-brothership) | `01006D0017F7A000` | 1.0.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/mario-and-luigi-brothership-1.0.0) | ⭐<br><img src="https://img.shields.io/badge/fabvx-5865F2?style=flat-square&logo=discord&logoColor=white" style="vertical-align: middle;" alt="fabvx"> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1356,6 +1357,41 @@ Contributed by [TorchicIsla](https://github.com/TorchicIsla). Code: GPL-3.0-or-l
 
 ---
 
+<a id="mario--luigi-brothership"></a>
+
+## Mario & Luigi: Brothership
+
+⭐ Contributed by Fab (fabvx on Discord).
+
+<details>
+<summary>Screenshots and details</summary>
+
+`01006D0017F7A000` · game version 1.0.1 · companion 1.0.0
+
+| Map | Ocean Map | Battle |
+|:---:|:---:|:---:|
+| <img src="screenshots/mario-and-luigi-brothership/map.png" width="300" alt="Mario & Luigi: Brothership: Map"> | <img src="screenshots/mario-and-luigi-brothership/ocean.png" width="300" alt="Mario & Luigi: Brothership: Ocean Map"> | <img src="screenshots/mario-and-luigi-brothership/battle.png" width="300" alt="Mario & Luigi: Brothership: Battle"> |
+
+The island map, the Ocean Map, your items and gear and the brothers' battle logbooks on the second screen, drawn with the game's own art and fonts. Requires Eden Duo 1.3.0 or newer (runtime 22).
+
+**This companion changes your game.** Using items, changing gear and Battle Plugs, and setting sail or warping from the second screen act in the game as if you did them in its menus, and the game saves those changes as usual. The game runs at 60 fps, with the Bros. Attack timing and sound adjusted to match. Hard Mode (off until you turn it on) raises enemy damage and defence and the BP cost of Bros. Attacks. Keep a backup of your save.
+
+- **Title.** The title's sea and island, the game's logo in your language, and Resume and New Game buttons. The autosave notice gets an OK button.
+- **Map.** The island's guide map with the brothers and the current objective. It zooms and holds up to 100 pins per save file.
+- **Ocean Map.** The sea chart with the currents and the ship. Tap a current to see the route and tap again to set sail; fast sailing and, once the game unlocks it, warping.
+- **Items, Gear and Battle Plugs.** Drag an item onto a brother to use it, a piece of gear to equip it (with the stat changes) or a plug into an outlet.
+- **Challenges, Side Quests and the Gold Pipe.** The challenge board, the quest list with each quest's details, and a Gold Pipe button.
+- **Battle.** Both brothers' logbooks with their stats, a sticky note over a stat a battle effect changed, the status ailment and its chance to wear off, the buttons that work at that moment and a Battle Plugs button.
+- **Settings.** Rumble, Luigi uses B, and Hard Mode. Luigi uses B and Hard Mode are kept per save file.
+- **Limits.** Game version 1.0.1 only; other builds are refused. Tested on Eden Duo 1.3.0 on desktop and by beta testers on an AYN Thor.
+
+The companion ships no game art: pictures, fonts and text are read from your own game files.
+Code: GPL-3.0-or-later.
+
+</details>
+
+---
+
 ## Contribute to Another Game
 
 Anyone can write a companion for another game, without rebuilding Eden Duo. Start with [**Contribute to Another Game**](docs/CONTRIBUTE.md): what a companion is, what the runtime offers, the reverse-engineering tools, which documents to read in which order, and how to share your companion.
@@ -1404,4 +1440,4 @@ These companions were developed with AI assistance. The companion modules, the r
 
 ## License
 
-Companion packages and tools are free software, released under the [GNU General Public License v3.0](LICENSE). They are not affiliated with or endorsed by Nintendo, HAL Laboratory, Atlus, SEGA, Sukeban Games, Ysbryd Games, the CTGP-DX team, or the Eden project. All trademarks belong to their respective owners.
+Companion packages and tools are free software, released under the [GNU General Public License v3.0](LICENSE). They are not affiliated with or endorsed by Nintendo, HAL Laboratory, Acquire, Atlus, SEGA, Sukeban Games, Ysbryd Games, the CTGP-DX team, or the Eden project. All trademarks belong to their respective owners.

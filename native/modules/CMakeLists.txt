@@ -1859,3 +1859,65 @@ if(NOT ANDROID)
     target_compile_features(xcx-still-tool PRIVATE cxx_std_20)
     target_link_libraries(xcx-still-tool PRIVATE xcx-model-data)
 endif()
+
+# Mario & Luigi: Brothership 1.0.1 (main build BF0607AC795B593A): every picture, font and text decoded at runtime from
+# the player's own IoStore and pak files (Oodle through the vendored ooz above, BC textures, stb_truetype).
+# mlb_hook.s is not built here: tools/mlb/gen_load_plan.py assembles it into the package's load plan.
+file(READ "${CMAKE_CURRENT_LIST_DIR}/../../packages/MarioAndLuigiBrothership/package.json" MLB_PACKAGE)
+string(JSON MLB_VERSION GET "${MLB_PACKAGE}" version)
+set(MLB_MODULE_SOURCES
+    mlb_art.cpp mlb_art.h mlb_assets.cpp mlb_assets.h mlb_assets_battle.cpp mlb_assets_challenges.cpp
+    mlb_assets_chart.cpp mlb_assets_field.cpp mlb_assets_items.cpp mlb_assets_missions.cpp
+    mlb_assets_plugs.cpp mlb_assets_settings.cpp mlb_battle_art.cpp mlb_battle_art.h mlb_battle_layout.h
+    mlb_battle_page.cpp mlb_battle_page.h mlb_challenge_art.cpp mlb_challenge_art.h mlb_challenge_page.cpp
+    mlb_challenge_page.h mlb_chart.cpp mlb_chart.h mlb_field_art.cpp mlb_field_art.h mlb_field_page.cpp
+    mlb_field_page.h mlb_fps.cpp mlb_fps.h mlb_game.cpp mlb_game.h mlb_game_battle.cpp mlb_game_challenges.cpp
+    mlb_game_damage.cpp mlb_game_field.cpp mlb_game_gear.cpp mlb_game_items.cpp mlb_game_missions.cpp
+    mlb_game_ocean.cpp mlb_game_plugs.cpp mlb_game_settings.cpp mlb_gear_page.cpp mlb_gear_page.h
+    mlb_iostore.cpp mlb_iostore.h mlb_item_art.cpp mlb_item_art.h mlb_item_page.cpp mlb_item_page.h
+    mlb_locres.cpp mlb_locres.h mlb_map_pins.cpp mlb_map_pins.h mlb_mission_art.cpp mlb_mission_art.h
+    mlb_mission_page.cpp mlb_mission_page.h mlb_ocean_page.cpp mlb_ocean_page.h mlb_pak.cpp mlb_pak.h
+    mlb_pin.cpp mlb_pin.h mlb_plug_art.cpp mlb_plug_art.h mlb_plug_page.cpp mlb_plug_page.h mlb_research.cpp
+    mlb_research.h mlb_save_settings.cpp mlb_save_settings.h mlb_settings_page.cpp mlb_settings_page.h
+    mlb_ship_art.cpp mlb_ship_art.h mlb_stats.cpp mlb_stats.h mlb_tables.cpp mlb_tables.h mlb_texture.cpp
+    mlb_texture.h mlb_title.cpp mlb_title.h mlb_ue.cpp mlb_ue.h)
+# EDEN_MLB_BUILD_DEV compiles in the research tools (the ue_* actions bound by gen_manifest.py --dev and
+# user:ue_query.txt); the release module leaves them out.
+option(EDEN_MLB_BUILD_DEV "Include the Mario & Luigi: Brothership research tools" OFF)
+dsmod_add_module(dsmod-mlb EXCLUDE_FROM_ALL
+    TITLE 01006D0017F7A000
+    SOURCES 01006D0017F7A000.cpp ${MLB_MODULE_SOURCES} ${DQ3_OOZ_SOURCES}
+        "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions
+    INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder" "${CMAKE_CURRENT_LIST_DIR}/third_party"
+    COMPILE_DEFINITIONS MLB_VERSION="${MLB_VERSION}" MLB_DEV=$<BOOL:${EDEN_MLB_BUILD_DEV}>)
+if(BUILD_TESTING AND NOT ANDROID)
+    # the module table, the build gate and the actions it accepts, without a game; the -dev build (MLB_DEV, the
+    # research tools) must keep compiling and accept the research actions the release build refuses
+    dsmod_add_test(dsmod-mlb-module KEEP_ASSERTS
+        SOURCES mlb_module_test.cpp 01006D0017F7A000.cpp ${MLB_MODULE_SOURCES} ${DQ3_OOZ_SOURCES}
+            "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+        INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder" "${CMAKE_CURRENT_LIST_DIR}/third_party"
+        COMPILE_DEFINITIONS MLB_VERSION="${MLB_VERSION}" MLB_DEV=0)
+    dsmod_add_test(dsmod-mlb-module-dev KEEP_ASSERTS
+        SOURCES mlb_module_test.cpp 01006D0017F7A000.cpp ${MLB_MODULE_SOURCES} ${DQ3_OOZ_SOURCES}
+            "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+        INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder" "${CMAKE_CURRENT_LIST_DIR}/third_party"
+        COMPILE_DEFINITIONS MLB_VERSION="${MLB_VERSION}" MLB_DEV=1)
+endif()
+if(BUILD_TESTING AND NOT ANDROID)
+    find_package(Python3 COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+        # the committed manifest and load plan are what tools/mlb/gen_manifest.py and gen_load_plan.py make; the load
+        # plan's check assembles mlb_hook.s with the Android NDK's clang (EDEN_MLB_NDK or $NDK) and is skipped without it
+        add_test(NAME dsmod-mlb-manifest
+            COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/mlb/gen_manifest.py" --check)
+        set(EDEN_MLB_NDK "$ENV{NDK}" CACHE PATH "Android NDK root for the Brothership load plan check")
+        add_test(NAME dsmod-mlb-load-plan
+            COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/mlb/gen_load_plan.py" --check)
+        set_tests_properties(dsmod-mlb-load-plan PROPERTIES SKIP_RETURN_CODE 77)
+        if(EDEN_MLB_NDK)
+            set_tests_properties(dsmod-mlb-load-plan PROPERTIES ENVIRONMENT "NDK=${EDEN_MLB_NDK}")
+        endif()
+    endif()
+endif()
