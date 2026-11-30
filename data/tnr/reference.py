@@ -29,6 +29,7 @@ def baseline():
     replay = Path("tests/tnr/replay.cpp")
     (dest / replay.parent).mkdir(parents=True, exist_ok=True)
     shutil.copy(ROOT / replay, dest / replay)
+    shutil.copy(ROOT / "tests/tnr/profile.h", dest / replay.parent)
 
     sdk = Path(os.getenv("EDEN_SOURCE_ROOT", ROOT.parent / "sdk/eden-duo-1.4.0")).resolve()
     build = dest / "build"

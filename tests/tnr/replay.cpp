@@ -3,6 +3,9 @@
 #include <iostream>
 #include <sstream>
 #include <fstream>
+#ifdef FFR_PROFILE
+#include "profile.h"
+#endif
 
 namespace {
 struct Host {
@@ -38,6 +41,9 @@ struct Host {
 };
 
 void Replay(int id, const std::string& mutation) {
+#ifdef FFR_PROFILE
+    profile = {};
+#endif
     Host host;
     Instance in;
     in.host = host.api;
@@ -149,6 +155,21 @@ void Replay(int id, const std::string& mutation) {
         std::ofstream out(std::string(dir) + "/" + std::to_string(id) + ".rgba", std::ios::binary);
         out.write(reinterpret_cast<const char*>(px.data()), px.size());
     }
+#ifdef FFR_PROFILE
+    // Exercise the ABI's image request, followed by 12 ticks of unavailable guest reads during loading.
+    int loads = 0;
+    auto receive = [](void* p, uint32_t, uint32_t, const uint8_t*, size_t) { ++*static_cast<int*>(p); };
+    in.assets.tried = true;
+    LoadImage(&in, &host.api, "module:ffr:page:1", &loads, receive);
+    in.reader_ok = true;
+    in.ticks = 0;
+    for (int tick = 0; tick < 12; ++tick) Sample(&in, &host.api);
+    const auto measured = profile;
+    const auto scans = in.reader.Debug();
+    std::cerr << id << " " << host.reads << " " << host.bytes << " " << host.publications
+              << " " << in.serial << " " << host.images << " " << loads << " " << measured.hashes
+              << " " << measured.allocations << " " << measured.bytes << " " << scans << "\n";
+#endif
     std::cout << id << ' ' << trace.str() << ' ' << host.reads << ' ' << host.bytes << ' '
               << host.publications << ' ' << in.serial << ' ' << host.images << '\n';
 }
