@@ -1093,7 +1093,7 @@ void UnitCard(Canvas& c, const GameState& s, const Art& a, const Geom::Card& cd,
         Bar(c, tx, y + 83, tw, 6, value, max, foe ? C(0xFFED963E) : kMp, foe ? kFoeBack : kMpBack);
     }
     if (foe && w >= 245) {  // (what is revealed in a lighter ink than what is not)
-        const std::string affinities = AffinityLine(b.aff, s, b.id);
+        const std::string affinities = AffinityLine(EnemyAffinities(b.aff, s, b.id), s, b.id);  // (as its Bestiary card)
         c.Text(*a.regular, affinities, x + w - 8, y + 47, 18, Revealed(affinities) ? kInkDim : kInkFaint, Align::Right, tw * 0.48f);
     }
 }

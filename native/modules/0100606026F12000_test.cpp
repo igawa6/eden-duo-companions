@@ -1185,6 +1185,51 @@ void SavedBestiary() {
     CHECK(c.pixels()[3] == 255);
 }
 
+// The enemy cards in a battle show the same revealed affinities as the Bestiary card of the same id. Diagnosis of the recette (no
+// affinities on the cards while the Bestiary showed them): the cards are wide enough for the line with 1 to 8 enemies, and the
+// save's records are read in a battle as out of one; the cards took only the live row's read, the Bestiary fell back on the table.
+void BattleAffinities() {
+    // the width: the line shows on cards of 245 px and more, 1 to 6 enemies included
+    for (int n = 1; n <= 6; ++n) {
+        ffr::GameState t = Battle();
+        t.battle.clear();
+        for (int i = 0; i < n; ++i) t.battle.push_back(Unit(100 + i, true, uint64_t(10 + i)));
+        t.battle.push_back(Unit(1001, false, 1));
+        t.menu.state = 1, t.menu.path = {{1, 400010}};
+        const auto box = Boxes(t);
+        for (int i = 0; i < n; ++i) CHECK(box[size_t(i)].x1 - box[size_t(i)].x0 + 4 >= 245);
+    }
+
+    // the same text as the Bestiary card: live row read, refused (the table's then), scanned, partly seen, not seen
+    ffr::Affinities table;
+    table.ok = true, table.of[1] = 1, table.of[2] = 4;  // Fire weak, Ice absorbed
+    ffr::GameState s = Battle();
+    s.records_ok = true;
+    s.records[5].analyzed = true;                       // scanned
+    s.records[6].revealed = 1u << 1;                    // Fire seen
+    for (int id : {5, 6, 7}) s.table_enemies[id].aff = table;
+    s.battle = {Unit(5, true, 10), Unit(6, true, 11), Unit(7, true, 12), Unit(8, true, 13), Unit(1001, false, 1)};
+    s.battle[2].aff = table;                            // 7: its live row read, nothing seen
+    ffr::BestiaryLog log;
+    ffr::NoteEnemies(log, s.battle, true);
+    const auto dex = ffr::MergeBestiary(log.entries, s);
+    auto bestiary = [&](int id) {
+        for (const auto& e : dex)
+            if (e.id == id)
+                for (auto& [k, v] : ffr::BestiaryCard(e, s)) if (k == "Affinities") return v;
+        return std::string("none");
+    };
+    auto card = [&](const ffr::BattleUnit& b) { return ffr::AffinityLine(ffr::EnemyAffinities(b.aff, s, b.id), s, b.id); };
+    CHECK(card(s.battle[0]) == "Weak Fire · Abs Ice" && card(s.battle[0]) == bestiary(5));
+    CHECK(card(s.battle[1]) == "Weak Fire · ?" && card(s.battle[1]) == bestiary(6));
+    CHECK(card(s.battle[2]) == "Not analyzed" && card(s.battle[2]) == bestiary(7));
+    CHECK(card(s.battle[3]) == "Affinities n/a" && card(s.battle[3]) == bestiary(8));  // no read, no table row
+    s.battle[0].aff.ok = true;                          // a live read wins over the table
+    CHECK(card(s.battle[0]) == "No weakness");
+    s.records_ok = false;                               // the records refused: nothing revealed
+    CHECK(card(s.battle[1]) == "Affinities n/a");
+}
+
 // The EXP per level, found among the game's tables by its fit with the members' levels and EXP (no table is named for it locally).
 // The recette's case: 2,412 EXP at level 12, the game shows 727 remaining (level 13 at 3,139).
 void ExpTableSearch() {
@@ -1355,6 +1400,7 @@ int main() {
     Synchro();
     SaveAffinities();
     Weaknesses();
+    BattleAffinities();
     SavedBestiary();
     ExpTableSearch();
     Reflection();

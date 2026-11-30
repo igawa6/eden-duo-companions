@@ -1085,9 +1085,10 @@ void Reader::ReadBattle(GameState& s) {
     s.in_battle = !s.battle.empty();
 }
 
-// The unit table's stats of the save's monsters, for the Bestiary, from the save's load on. A row's id is at +0x30 (the live unit's
-// id +0xf8 and its row held at +0xc8; checked live, 30:11). Each live enemy's row is still compared with its table row
-// (RowMatches): the table is refused for this launch at the first that does not match.
+// The unit table's stats of the save's monsters (and of the enemies fought now), for the Bestiary and the battle cards, from the
+// save's load on. A row's id is at +0x30 (the live unit's id +0xf8 and its row held at +0xc8; checked live, 30:11). Each live
+// enemy's row is still compared with its table row (RowMatches): the table is refused for this launch at the first that does not
+// match.
 void Reader::ReadTableEnemies(GameState& s) {
     constexpr uint64_t kRowId = kUpId - kUpRow;
     static_assert(kRowId == 0x30 && kUpLevel - kUpRow == 0x38 && kUpMaxHp - kUpRow == 0x58);  // (RowMatches, TableEnemy)
@@ -1112,7 +1113,8 @@ void Reader::ReadTableEnemies(GameState& s) {
     // each monster the save knows, read once (again when the difficulty changes)
     if (s.difficulty != table_difficulty_) table_cache_.clear(), table_difficulty_ = s.difficulty;
     for (const auto& [id, rec] : s.records) {
-        if (!rec.analyzed && rec.defeats <= 0) continue;
+        const bool fighting = std::any_of(s.battle.begin(), s.battle.end(), [&](const BattleUnit& b) { return b.enemy && b.id == id; });
+        if (!rec.analyzed && rec.defeats <= 0 && !fighting) continue;
         auto c = table_cache_.find(id);
         if (c == table_cache_.end()) {
             const auto r = unit_rows_.find(id);
@@ -2362,6 +2364,11 @@ void TalkTail(const TalkLog& log, int scroll, std::vector<DialogLine>& out) {
     }
 }
 
+Affinities EnemyAffinities(const Affinities& live, const GameState& s, int id) {
+    const auto t = s.table_enemies.find(id);
+    return live.ok || t == s.table_enemies.end() ? live : t->second.aff;
+}
+
 std::vector<BestiaryEntry> MergeBestiary(const std::vector<BestiaryEntry>& met, const GameState& s) {
     if (!s.records_ok) return met;
     auto table = [&](int id) { const auto t = s.table_enemies.find(id); return t == s.table_enemies.end() ? nullptr : &t->second; };
@@ -2371,7 +2378,7 @@ std::vector<BestiaryEntry> MergeBestiary(const std::vector<BestiaryEntry>& met, 
     for (BestiaryEntry& e : out) {
         const auto r = s.records.find(e.id);
         if (r != s.records.end()) e.defeats = r->second.defeats;
-        if (!e.aff.ok && table(e.id)) e.aff = table(e.id)->aff;
+        e.aff = EnemyAffinities(e.aff, s, e.id);
     }
 
     // then the save's other monsters, by id (allies, the guest and visions are not monsters)
