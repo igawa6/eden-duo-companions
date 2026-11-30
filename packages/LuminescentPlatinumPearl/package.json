@@ -3,7 +3,7 @@
  "type": "dual-screen-mod",
  "title_id": "010018E011D92000",
  "name": "Pokémon Shining Pearl / Luminescent Platinum dual screen",
- "version": "1.0.2",
+ "version": "1.0.3",
  "requires_module": true,
  "module": {
   "abi": 1,
@@ -13,11 +13,11 @@
   "libraries": {
    "linux-x86_64": {
     "path": "modules/linux-x86_64/010018E011D92000.so",
-    "sha256": "aea9e8cb54d0d0580caed9037fc1be49ed82e19ae9702ef2e07d8be56e7bd611"
+    "sha256": "7bb3d94a9d3883b573af76047a6a435548fef0380119086096e647a4939ec43b"
    },
    "android-arm64-v8a": {
     "path": "modules/android-arm64-v8a/010018E011D92000.so",
-    "sha256": "de1f3f5e216872b3cfe62e7c1818c5ef9ece1399579747c5f804c029e1bd0c78"
+    "sha256": "2382fc87d8ef3f35d4eb97342a56789d576d4826b0f3c13d9ffebfbe80407daa"
    }
   }
  },

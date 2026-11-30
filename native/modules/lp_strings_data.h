@@ -192,6 +192,8 @@ enum class Key : std::uint16_t {
     party_touch_hint,
     party_reordered,
     party_popup_close,
+    type_chart,
+    chart_axes,
     hp,
     pp,
     nav_party,
@@ -285,7 +287,7 @@ enum class Key : std::uint16_t {
 
 // key, game table, label, flags, variants reading the label (bit = lp_lang::Variant), text per
 // variant (en, pt-BR, fr, de, es-ES, es-419, ko, zh-Hans, zh-Hant, ja, it; "" = English)
-inline constexpr std::array<Row, 269> Rows{{
+inline constexpr std::array<Row, 271> Rows{{
     {"start_starting", "", "", 0, 0x000,
      {"Starting Luminescent Platinum…", "Iniciando Luminescent Platinum…", "Lancement de Luminescent Platinum…", "Luminescent Platinum wird gestartet…", "Iniciando Luminescent Platinum…", "Iniciando Luminescent Platinum…", "Luminescent Platinum을 시작하는 중…", "正在启动 Luminescent Platinum……", "正在啟動 Luminescent Platinum……", "Luminescent Platinumを起動中…", "Avvio di Luminescent Platinum…"}},
     {"start_starting_bd", "", "", 0, 0x000,
@@ -648,6 +650,10 @@ inline constexpr std::array<Row, 269> Rows{{
      {"Party positions swapped.", "", "", "", "", "", "", "", "", "", ""}},
     {"party_popup_close", "", "", 0, 0x000,
      {"Close", "", "", "", "", "", "", "", "", "", ""}},
+    {"type_chart", "", "", 0, 0x000,
+     {"Type chart", "Tabela de tipos", "Table des types", "Typentabelle", "Tabla de tipos", "Tabla de tipos", "타입 상성표", "属性相克表", "屬性相剋表", "", ""}},
+    {"chart_axes", "", "", 0, 0x000,
+     {"Rows: attacking type · Columns: defending type", "Linhas: tipo do golpe · Colunas: tipo do alvo", "Lignes : type de l’attaque · Colonnes : type de la cible", "Zeilen: Typ der Attacke · Spalten: Typ des Ziels", "Filas: tipo del ataque · Columnas: tipo del objetivo", "Filas: tipo del ataque · Columnas: tipo del objetivo", "행: 기술 타입 · 열: 받는 쪽 타입", "行：招式属性 · 列：受招方属性", "行：招式屬性 · 列：受招方屬性", "", ""}},
     {"hp", "ss_status", "SS_status_28", 0, 0x7FF,
      {"HP", "", "", "", "", "", "", "", "", "", ""}},
     {"pp", "ss_status", "SS_status_42", 0, 0x7FF,
@@ -872,7 +878,7 @@ inline constexpr std::array<SumSpec, 12> Sums{{
 
 // Where the manifest draws each string (the dev fit report, lp-unity-tool fit): scale, smallest
 // scale (fit_text), width available (0 = unbounded), lines allowed (0 = any), and the page.
-inline constexpr std::array<FitSpec, 479> Fits{{
+inline constexpr std::array<FitSpec, 485> Fits{{
     {static_cast<std::uint16_t>(Key::start_starting), 7, 4, 580, 1, "wait"},
     {static_cast<std::uint16_t>(Key::start_starting_bd), 7, 4, 580, 1, "wait"},
     {static_cast<std::uint16_t>(Key::start_starting_sp), 7, 4, 580, 1, "wait"},
@@ -1269,6 +1275,9 @@ inline constexpr std::array<FitSpec, 479> Fits{{
     {static_cast<std::uint16_t>(Key::switch_even), 6, 5, 1120, 1, "battle"},
     {static_cast<std::uint16_t>(Key::cmd_continue), 6, 4, 302, 1, "battle"},
     {static_cast<std::uint16_t>(Key::cmd_continue), 6, 4, 228, 1, "battle"},
+    {static_cast<std::uint16_t>(Key::type_chart), 7, 5, 908, 1, "battle"},
+    {static_cast<std::uint16_t>(Key::back), 6, 4, 196, 1, "battle"},
+    {static_cast<std::uint16_t>(Key::chart_axes), 5, 4, 1152, 1, "battle"},
     {static_cast<std::uint16_t>(Key::eff_super), 5, 4, 317, 1, "moves"},
     {static_cast<std::uint16_t>(Key::eff_neutral), 5, 4, 317, 1, "moves"},
     {static_cast<std::uint16_t>(Key::eff_not_very), 5, 4, 317, 1, "moves"},
@@ -1346,6 +1355,9 @@ inline constexpr std::array<FitSpec, 479> Fits{{
     {static_cast<std::uint16_t>(Key::switch_even), 6, 5, 1120, 1, "moves"},
     {static_cast<std::uint16_t>(Key::cmd_continue), 6, 4, 242, 1, "moves"},
     {static_cast<std::uint16_t>(Key::cmd_continue), 6, 4, 492, 1, "moves"},
+    {static_cast<std::uint16_t>(Key::type_chart), 7, 5, 908, 1, "moves"},
+    {static_cast<std::uint16_t>(Key::back), 6, 4, 196, 1, "moves"},
+    {static_cast<std::uint16_t>(Key::chart_axes), 5, 4, 1152, 1, "moves"},
     {static_cast<std::uint16_t>(Key::level_prefix), 6, 6, 56, 1, "balls"},
     {static_cast<std::uint16_t>(Key::hp), 5, 4, 42, 1, "balls"},
     {static_cast<std::uint16_t>(Key::level_prefix), 5, 5, 48, 1, "balls"},
