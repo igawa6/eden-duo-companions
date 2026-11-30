@@ -109,6 +109,7 @@ struct Property {
     int offset = -1, size = 0;
 };
 SkillDetails ReadSkillDetails(uint64_t table, const MemRead& read, const NameOf& name);
+Property MapDangerProperty(uint64_t row_struct, const MemRead& read, const NameOf& name);
 Property FindProperty(uint64_t ustruct, const std::string& prop, const MemRead& read, const NameOf& name);
 // SKILL_EFFECT_DATA's duration in turns: the one int field named like "turn" (no name is known locally), vouched by the same walk
 // giving ParamList +0x38; -1 when there is none, more than one, or the caution fails
@@ -267,7 +268,7 @@ struct UiState {
 
 struct MapState {
     bool valid = false;
-    int map_id = -1, area_id = -1;
+    int map_id = -1, area_id = -1, danger = -1;
     double px = 0, py = 0, pz = 0, yaw = 0;
     std::string name;     // the map's English name, from the game's map table
     std::string texture;  // container path of the area's capture, "" when unknown
@@ -349,14 +350,18 @@ struct BestiaryEntry {
     bool boss = false;
     int defeats = -1;  // won against it (the save's record), -1 no record
     Affinities aff;    // its reactions to the elements (shown as far as the save's record reveals them)
+    std::map<int, std::string> locations;  // map ids observed in this launch, with the name when available
 };
 struct BestiaryLog {
     std::vector<BestiaryEntry> entries;  // in the order they were met
     std::vector<int> counted;            // the ids already counted in the battle running now
+    int field_map = -1, battle_map = -1;
+    std::string field_name, battle_name;
+    bool in_battle = false;
 };
 // One read of the battle: every enemy in it (not an ally, a guest, or a vision) is entered, once per battle in its count, also when it
 // joins the fight later (a summon, a new phase). Out of a battle it only readies the next count.
-void NoteEnemies(BestiaryLog& b, const std::vector<BattleUnit>& battle, bool in_battle);
+void NoteEnemies(BestiaryLog& b, const std::vector<BattleUnit>& battle, bool in_battle, const MapState& map = {});
 
 // The battle's results while the game shows them (CPP_VM_BattleResult.BtlResultData, BTL_RESULT_DATA)
 struct BattleResult {
@@ -578,7 +583,7 @@ private:
     struct MapRow {
         std::string name;
         std::string name_ns, name_src;  // the name's string table and source text, while the game has not looked it up
-        int type = -1, group = -1, same = -1;
+        int type = -1, group = -1, same = -1, danger = -1;
         bool found = false;
         uint64_t name_ms = 0;  // when the name was last looked up (the game resolves some texts late)
         uint64_t row = 0;

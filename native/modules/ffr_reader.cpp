@@ -102,6 +102,7 @@ uint64_t GameState::Hash() const {
         const int v[5] = {f.enable, f.skill, f.vision, f.uid, f.dir};
         mix(v, sizeof v), mix(&f.unit, 8);
     }
+    mix(&map.danger, sizeof map.danger);
     for (auto& g : map.goals) mix(&g.main, 1), mix(&g.side, 1);  // (how many and which kind; their positions go out every tick)
     for (auto& b : battle) {
         const int v[] = {b.id, b.hp, b.max_hp, b.mp, b.max_mp, b.bp, b.max_bp};
@@ -122,7 +123,13 @@ uint64_t GameState::Hash() const {
     for (auto& u : result.units) mix(&u.id, sizeof(int) * 6), mix(&u.dead, 1);  // (field by field: the struct has padding)
     for (auto& w : result.visions) mix(&w, sizeof w);
     for (auto& i : result.items) mix(&i, sizeof i);
-    for (auto& e : bestiary) mix(&e.id, 4), mix(&e.seen, 4), mix(&e.level, 4), mix(&e.max_hp, 4), mix(&e.defeats, 4), mix(&e.aff.ok, 1), mix(e.aff.of, 9);
+    for (const auto& e : bestiary) {
+        mix(&e.id, 4), mix(&e.seen, 4), mix(&e.level, 4), mix(&e.max_hp, 4), mix(&e.defeats, 4), mix(&e.aff.ok, 1), mix(e.aff.of, 9);
+        for (const auto& [id, label] : e.locations) {
+            mix(&id, 4);
+            mix(label.data(), label.size());
+        }
+    }
     mix(&in_dialog, 1), mix(&dialog_total, 4);
     const bool effects_read = effects != nullptr;  // the descriptions' tokens fill in once the tables are read
     mix(&effects_read, 1);
@@ -655,7 +662,11 @@ void Reader::ReadMap(GameState& s) {
     m.world = !m.islands.empty();
     if (m.world) m.world_islands = m.islands;
     m.valid = m.map_id > 0;
-    if (m.valid) m.name = MapName(m.map_id);
+    if (m.valid) {
+        const MapRow& row = MapInfo(m.map_id);
+        m.name = row.name;
+        m.danger = row.danger;
+    }
     if (m.valid) ReadIcons(m);  // (on the world map only the objectives: its other icons are dozens of towns)
     if (m.valid) ReadLandmarks(m);
     if (m.valid && m.world) last_here_ = -1;  // out on the world map: no town to remember
@@ -2490,11 +2501,25 @@ bool Reader::StringTableSource(uint64_t ftext, std::string& ns, std::string& src
     return false;
 }
 
+Property MapDangerProperty(uint64_t row_struct, const MemRead& read, const NameOf& name) {
+    const Property id = FindProperty(row_struct, "ID", read, name);
+    const Property map_type = FindProperty(row_struct, "MapType", read, name);
+    if (id.offset != 8 || id.cls != "IntProperty" || map_type.offset != 0x101) return {};
+    const Property danger = FindProperty(row_struct, "DangerLevel", read, name);
+    if (danger.offset < 8 || (danger.cls != "IntProperty" && danger.cls != "ByteProperty" && danger.cls != "EnumProperty")) return {};
+
+    return danger.size == 1 || danger.size == 4 ? danger : Property{};
+}
+
 void Reader::LoadMapRows() {
     if (rows_loaded_) return;
     size_t n = 0;
+    const MemRead read = [&](uint64_t at, void* out, size_t count) { return g_.Read(at, out, count); };
+    const NameOf name = [&](uint32_t id) { return Name(id); };
     for (const Obj& t : map_tables_) {
         if (!Alive(t)) continue;
+        const uint64_t row_struct = RowStruct(t.addr, "MAP_DATA", read, name);
+        const Property danger = MapDangerProperty(row_struct, read, name);
         ForEachMap(g_, t.addr + kDataTableRows, 0x18, [&](uint64_t e) {
             const uint64_t row = g_.Get<uint64_t>(e + 8);
             if (!row) return true;
@@ -2503,6 +2528,8 @@ void Reader::LoadMapRows() {
             r.group = g_.Get<int32_t>(row + 0x10);  // GroupId (a dungeon's floors share one)
             r.same = g_.Get<int32_t>(row + 0x18);   // sameMapId
             r.type = g_.Get<uint8_t>(row + 0x101);  // MapType
+            int32_t value = 0;
+            r.danger = danger.offset >= 0 && read(row + uint64_t(danger.offset), &value, size_t(danger.size)) && value >= 0 ? value : -1;
             ++n;
             return true;
         });
@@ -2797,11 +2824,22 @@ std::vector<BestiaryEntry> MergeBestiary(const std::vector<BestiaryEntry>& met, 
     return out;
 }
 
-void NoteEnemies(BestiaryLog& b, const std::vector<BattleUnit>& battle, bool in_battle) {
+void NoteEnemies(BestiaryLog& b, const std::vector<BattleUnit>& battle, bool in_battle, const MapState& map) {
     if (!in_battle) {
+        b.in_battle = false;
         b.counted.clear();
+        if (map.map_id > 0) {
+            b.field_map = map.map_id;
+            b.field_name = map.name;
+        }
         return;
     }
+    if (!b.in_battle) {
+        b.in_battle = true;
+        b.battle_map = map.map_id > 0 ? map.map_id : b.field_map;
+        b.battle_name = map.map_id > 0 ? map.name : b.field_name;
+    }
+    if (map.map_id == b.battle_map && !map.name.empty()) b.battle_name = map.name;
     for (const BattleUnit& u : battle) {
         const bool vision = u.id >= 10000 && u.id < 14000;  // (the summons' ids: an enemy's own vision is not a monster)
         if (!u.enemy || vision || u.id <= 0) continue;
@@ -2818,6 +2856,12 @@ void NoteEnemies(BestiaryLog& b, const std::vector<BattleUnit>& battle, bool in_
         if (u.face > 0) it->face = u.face;
         it->boss = it->boss || u.boss;
         if (u.aff.ok) it->aff = u.aff;
+
+        // keep the place captured at battle start, including for units that join later
+        if (b.battle_map > 0) {
+            auto& label = it->locations[b.battle_map];
+            if (label.empty()) label = b.battle_name;
+        }
 
         // once per battle
         if (std::find(b.counted.begin(), b.counted.end(), u.id) == b.counted.end()) b.counted.push_back(u.id), ++it->seen;

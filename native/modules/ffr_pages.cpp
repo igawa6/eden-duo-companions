@@ -976,6 +976,22 @@ int LayQuestDoc(Canvas* c, const Quest& q, const Art& a) {
 void Map(Canvas& c, const GameState& s, const Art& a) {
     c.Frame(kMapX - 4, kMapY - 4, kMapW + 8, kMapH + 8, 2, kLineDim);
     c.Text(*a.regular, MapHint(s.map), kW / 2, kMapY + kMapH / 2, 36, kInkDim, Align::Center);
+    if (!s.map.valid) return;
+
+    // the header is above the host's map widget
+    std::string info;
+    if (s.map.danger >= 0) info = "Danger " + std::to_string(s.map.danger);
+    std::string monsters;
+    for (const BestiaryEntry& entry : s.bestiary) {
+        if (!entry.locations.count(s.map.map_id)) continue;
+        if (!monsters.empty()) monsters += ", ";
+        monsters += UnitName(a, entry.id);
+    }
+    if (!monsters.empty()) {
+        if (!info.empty()) info += " · ";
+        info += "Encountered here: " + monsters;
+    }
+    if (!info.empty()) c.Text(*a.regular, info, 92, 102, 22, kInkDim, Align::Left, kW - 122);
 }
 
 // ---- Battle ----
@@ -2100,14 +2116,23 @@ void BestiaryTab(Canvas& c, const GameState& s, const View& v, const Art& a) {
         GlowLine(c, cx + 24, y + 18, cw - 48, kLineDim);
         y += 62;
     };
-    for (const auto& [label, value] : BestiaryCard(*sel, s)) row(label.c_str(), value, value != "-" && value != kNotRead && Revealed(value));
+    for (const auto& [label, value] : BestiaryCard(*sel, s)) {
+        if (label == "Seen in") {
+            c.Text(*a.bold, label, cx + 28, y, 26, kInkDim, Align::Left, 110);
+            const auto lines = Wrap(*a.regular, value, 23, cw - 160);
+            for (size_t i = 0; i < std::min<size_t>(2, lines.size()); ++i)
+                c.Text(*a.regular, lines[i], cx + 134, y + 24 * int(i), 23, kInk, Align::Left, cw - 160);
+        } else {
+            row(label.c_str(), value, value != "-" && value != kNotRead && Revealed(value));
+        }
+    }
 }
 } // namespace
 
 std::vector<std::pair<std::string, std::string>> BestiaryCard(const BestiaryEntry& e, const GameState& s) {
     auto num = [](int x) { return x > 0 ? std::to_string(x) : std::string("-"); };
 
-    return {{"Level", num(e.level)},
+    std::vector<std::pair<std::string, std::string>> rows{{"Level", num(e.level)},
             {"HP", num(e.max_hp)},
             {"MP", num(e.max_mp)},
             {"Break gauge", num(e.max_bp)},
@@ -2116,6 +2141,14 @@ std::vector<std::pair<std::string, std::string>> BestiaryCard(const BestiaryEntr
             {"Affinities", AffinityLine(e.aff, s, e.id)},
             {"Gil", kNotRead},  // (no field named for an enemy's gil or EXP in the local sources)
             {"EXP", kNotRead}};
+    std::string places;
+    for (const auto& [id, name] : e.locations) {
+        if (!places.empty()) places += " · ";
+        places += name.empty() ? "#" + std::to_string(id) : name;
+    }
+    if (!places.empty()) rows.emplace_back("Seen in", std::move(places));
+
+    return rows;
 }
 
 int BestiaryHit(const GameState& s, const View& v, int x, int y) {

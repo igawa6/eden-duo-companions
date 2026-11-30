@@ -934,7 +934,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         if (s.map.map_id != in->state.map.map_id) in->world_view = false, in->card = -1;  // a new place: its own map first
         if (in->wframe.mode != 2 || in->frame.mode == 2) in->world_view = false;
         StepTalk(in, talk, s);
-        ffr::NoteEnemies(in->dex, s.battle, s.in_battle);
+        ffr::NoteEnemies(in->dex, s.battle, s.in_battle, s.map);
         s.bestiary = ffr::MergeBestiary(in->dex.entries, s);
         ffr::NoteBattleChanges(in->battle_changes, s);
         in->state = std::move(s);

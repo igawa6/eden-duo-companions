@@ -941,6 +941,40 @@ struct Image {
     ffr::NameOf name() { return [this](uint32_t i) { return i < names.size() ? names[i] : std::string(); }; }
 };
 
+void BattleLocations() {
+    ffr::BestiaryLog dex;
+    ffr::MapState map;
+    map.map_id = 12;
+    map.name = "Cave";
+    ffr::BattleUnit wolf;
+    wolf.id = 42;
+    wolf.enemy = true;
+    ffr::BattleUnit bat;
+    bat.id = 43;
+    bat.enemy = true;
+    ffr::NoteEnemies(dex, {}, false, map);
+    ffr::NoteEnemies(dex, {wolf}, true);
+    CHECK(dex.entries[0].locations.count(12) == 1);
+    CHECK(dex.entries[0].locations.at(12) == "Cave");
+    map.map_id = 13;
+    map.name = "Hill";
+    ffr::NoteEnemies(dex, {wolf, bat}, true, map);
+    CHECK(dex.entries[1].locations.count(12) == 1 && dex.entries[1].locations.count(13) == 0);
+    ffr::NoteEnemies(dex, {}, false, map);
+    ffr::NoteEnemies(dex, {wolf, wolf}, true, map);
+    CHECK(dex.entries[0].locations.size() == 2 && dex.entries[0].seen == 2);
+    ffr::GameState state;
+    const auto card = ffr::BestiaryCard(dex.entries[0], state);
+    CHECK(card.back().first == "Seen in" && card.back().second == "Cave · Hill");
+    Image m;
+    const auto kind = m.prop("ByteProperty", "MapType", 0x101, 1);
+    const auto rs = m.ustruct("MAP_DATA", {m.prop("IntProperty", "ID", 8, 4), kind,
+                                           m.prop("IntProperty", "DangerLevel", 0xf0, 4)});
+    CHECK(ffr::MapDangerProperty(rs, m.read(), m.name()).offset == 0xf0);
+    m.put(kind + 0x44, 0x102, 4);
+    CHECK(ffr::MapDangerProperty(rs, m.read(), m.name()).offset == -1);
+}
+
 void BattleDamageLog() {
     ffr::BattleChanges log;
     ffr::GameState s;
@@ -1959,6 +1993,7 @@ int main() {
     TalkLogMerge();
     Scrolls();
     Bestiary();
+    BattleLocations();
     Story();
     Pages();
     Descriptions();
