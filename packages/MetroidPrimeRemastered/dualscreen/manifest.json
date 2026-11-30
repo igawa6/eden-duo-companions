@@ -4392,10 +4392,9 @@
           "text": "MAP",
           "text_scale": 3,
           "align": "center",
-          "border": 0,
+          "border": 2,
           "bg": "#FF56391E",
           "color": "#FFFFC477",
-          "on_tap": "open_game_map",
           "need_bind": "!@flag:log_open"
         },
         {
