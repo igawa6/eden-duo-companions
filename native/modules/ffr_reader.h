@@ -62,6 +62,14 @@ struct SkillEffects {
 using MemRead = std::function<bool(uint64_t at, void* out, size_t n)>;
 using NameOf = std::function<std::string(uint32_t)>;
 int StructArrayOffset(uint64_t ustruct, const std::string& inner, const MemRead& read, const NameOf& name);
+// The same walk by the property's name (FField Name +0x20): the property, its class name, Offset and ElementSize (+0x30); field 0
+// and offset -1 when there is none.
+struct Property {
+    uint64_t field = 0;
+    std::string cls;
+    int offset = -1, size = 0;
+};
+Property FindProperty(uint64_t ustruct, const std::string& prop, const MemRead& read, const NameOf& name);
 // A member's synchro milestones from its Vision's mastery table (each row's masteryPoint): the last reached and the next
 void SynchroMilestones(const std::vector<int>& milestones, UnitState& u);
 

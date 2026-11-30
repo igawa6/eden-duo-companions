@@ -791,7 +791,8 @@ void Reflection() {
     std::map<uint64_t, uint8_t> mem;
     auto put = [&](uint64_t at, uint64_t v, int n) { for (int i = 0; i < n; ++i) mem[at + uint64_t(i)] = uint8_t(v >> (8 * i)); };
     const std::vector<std::string> names = {"None", "IntProperty", "ArrayProperty", "StructProperty", "SKILL_EFFECT_BUNDLE",
-                                            "PASSIVE_SKILL_DATA", "SKILL_DATA", "OTHER", "SKILL_BASE"};
+                                            "PASSIVE_SKILL_DATA", "SKILL_DATA", "OTHER", "SKILL_BASE", "effectBundleList",
+                                            "skillId", "otherList", "IsAnalyzed", "BoolProperty"};
     auto id = [&](const std::string& n) { return uint64_t(std::find(names.begin(), names.end(), n) - names.begin()); };
     auto cls = [&](uint64_t at, const std::string& n) { put(at, id(n), 4); return at; };
     const uint64_t int_c = cls(0x100, "IntProperty"), arr_c = cls(0x110, "ArrayProperty"), st_c = cls(0x120, "StructProperty");
@@ -816,6 +817,12 @@ void Reflection() {
     const uint64_t skill = ustruct(0x3200, "SKILL_DATA", base, field(0x2700, int_c, 0, 8));
     const uint64_t loop = ustruct(0x3300, "OTHER", 0, 0x2800);
     field(0x2800, int_c, 0x2800, 4);  // a field list that points back at itself: the walk still ends
+    // the fields' names and sizes (FField Name +0x20, ElementSize +0x30)
+    auto named = [&](uint64_t f, const std::string& n, int size) { put(f + 0x20, id(n), 4), put(f + 0x30, uint64_t(size), 4); };
+    named(f2, "otherList", 0x10), named(f3, "effectBundleList", 0x10), named(g1, "effectBundleList", 0x10), named(0x2700, "skillId", 4);
+    // a bool after the int in SKILL_DATA (a bitfield bool shares its byte)
+    const uint64_t b1 = field(0x2900, cls(0x130, "BoolProperty"), 0, 0xc);
+    put(0x2700 + 0x18, b1, 8), named(b1, "IsAnalyzed", 1);
 
     const ffr::MemRead read = [&](uint64_t at, void* out, size_t n) {
         for (size_t i = 0; i < n; ++i) {
@@ -831,6 +838,20 @@ void Reflection() {
     CHECK(ffr::StructArrayOffset(skill, "NOT_THERE", read, name) == -1);
     CHECK(ffr::StructArrayOffset(loop, "SKILL_EFFECT_BUNDLE", read, name) == -1);
     CHECK(ffr::StructArrayOffset(0, "SKILL_EFFECT_BUNDLE", read, name) == -1);
+
+    // by name: in the struct, then its parents
+    auto p = ffr::FindProperty(skill, "skillId", read, name);
+    CHECK(p.field == 0x2700 && p.cls == "IntProperty" && p.offset == 8 && p.size == 4);
+    p = ffr::FindProperty(skill, "effectBundleList", read, name);
+    CHECK(p.field == g1 && p.cls == "ArrayProperty" && p.offset == 0x88 && p.size == 0x10);
+    p = ffr::FindProperty(skill, "IsAnalyzed", read, name);
+    CHECK(p.field == b1 && p.cls == "BoolProperty" && p.offset == 0xc && p.size == 1);
+    CHECK(ffr::FindProperty(passive, "effectBundleList", read, name).offset == 0x50);
+    CHECK(ffr::FindProperty(passive, "skillId", read, name).field == 0);  // not in this struct
+    p = ffr::FindProperty(skill, "NOT_THERE", read, name);
+    CHECK(p.field == 0 && p.offset == -1 && p.cls.empty());
+    CHECK(ffr::FindProperty(loop, "skillId", read, name).offset == -1);
+    CHECK(ffr::FindProperty(0, "skillId", read, name).offset == -1);
 }
 
 // Party: a Vision's synchro rank and the points to its next milestone, as the game words it ("RM1, 19 PRM to the next level").

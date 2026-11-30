@@ -1513,24 +1513,37 @@ void Reader::LoadConsumables() {
     consumables_loaded_ = consumables_.size() > 10;
 }
 
-int StructArrayOffset(uint64_t ustruct, const std::string& inner, const MemRead& read, const NameOf& name) {
+namespace {
+// The reflection walk: a struct's properties, then its parents' (bounded: a broken list cannot loop); the first that `match` takes
+template <class F> Property WalkProperties(uint64_t ustruct, const MemRead& read, const NameOf& name, F match) {
     auto ptr = [&](uint64_t at) { uint64_t v = 0; return at && read(at, &v, 8) ? v : 0; };
     auto fname = [&](uint64_t at) { uint32_t v = 0; return at && read(at, &v, 4) ? name(v) : std::string(); };
 
-    // the struct, then its parents (a bounded walk: a broken list cannot loop)
     for (int depth = 0; ustruct && depth < 8; ++depth, ustruct = ptr(ustruct + 0x40)) {
         uint64_t field = ptr(ustruct + 0x50);
         for (int k = 0; field && k < 512; ++k, field = ptr(field + 0x18)) {
-            if (fname(ptr(field + 8)) != "ArrayProperty") continue;
-            const uint64_t element = ptr(field + 0x78);
-            if (fname(ptr(element + 8)) != "StructProperty" || fname(ptr(element + 0x70) + 0x18) != inner) continue;
-            int32_t offset = -1;
+            const std::string cls = fname(ptr(field + 8));
+            if (!match(field, cls, ptr, fname)) continue;
+            Property p{field, cls};
+            if (!read(field + 0x44, &p.offset, 4) || !read(field + 0x30, &p.size, 4)) return {};
 
-            return read(field + 0x44, &offset, 4) ? offset : -1;
+            return p;
         }
     }
 
-    return -1;
+    return {};
+}
+} // namespace
+
+int StructArrayOffset(uint64_t ustruct, const std::string& inner, const MemRead& read, const NameOf& name) {
+    return WalkProperties(ustruct, read, name, [&](uint64_t field, const std::string& cls, auto& ptr, auto& fname) {
+               const uint64_t element = ptr(field + 0x78);
+               return cls == "ArrayProperty" && fname(ptr(element + 8)) == "StructProperty" && fname(ptr(element + 0x70) + 0x18) == inner;
+           }).offset;
+}
+
+Property FindProperty(uint64_t ustruct, const std::string& prop, const MemRead& read, const NameOf& name) {
+    return WalkProperties(ustruct, read, name, [&](uint64_t field, const std::string&, auto&, auto& fname) { return fname(field + 0x20) == prop; });
 }
 
 void SynchroMilestones(const std::vector<int>& milestones, UnitState& u) {
