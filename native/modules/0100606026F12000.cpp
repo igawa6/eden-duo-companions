@@ -338,7 +338,9 @@ struct Instance {
     // The conversation log: the game's backlog merged into a log of the whole conversation (the backlog keeps only its newest
     // lines), each line with the bust its speaker showed while it was on screen
     struct Talk : ffr::TalkLog {        // the log itself: seen, window (ffr_reader.h)
-        bool on = false;                // a conversation is shown (the Dialog page has the screen)
+        bool on = false;                // scene latch, including brief cuts between shots
+        bool automatic = false, seed_pending = false, loading = false;
+        uint64_t save_object = 0;
         uint64_t off_ms = 0;            // when the game's talk window went away (the page stays a moment: windows close between shots)
         int before_tab = ffr::kTabMap, before_member = -1;
     } talk;
@@ -809,7 +811,7 @@ uint64_t ViewKey(const ffr::View& v) {
 // state_mu held. The page's lines for the view's scroll
 void FillDialog(Instance* in, ffr::GameState& s) {
     s.dialog_total = int(in->talk.seen.size());
-    if (in->talk.on) ffr::TalkTail(in->talk, in->view.dialog_scroll, s.dialog);
+    if (in->view.tab == ffr::kTabDialog) ffr::TalkTail(in->talk, in->view.dialog_scroll, s.dialog);
     else s.dialog.clear();
 }
 
@@ -818,31 +820,50 @@ void StepTalk(Instance* in, const ffr::TalkState& t, ffr::GameState& s) {
     Instance::Talk& k = in->talk;
     ffr::View& v = in->view;
     const uint64_t now = NowMs();
-    // another game (loaded from the title, or an earlier save): its own log
-    const bool loaded = s.in_game && s.save_ok && !(in->state.in_game && in->state.save_ok);
-    const bool had_lines = !k.seen.empty();
-    const bool fresh = s.in_game && s.save_ok && ffr::NewGame(k, loaded, s.play_time);
-    if (fresh) v.dialog_scroll = 0, in->dex = ffr::BestiaryLog{}, v.dex_sel = -1, v.dex_scroll = 0;
-    bool ok = t.valid;
-    for (auto& l : t.backlog) ok = ok && !l.text.empty();  // (a text not read this time: wait for the next read)
-    if (ok && fresh && had_lines) ffr::SeedTalk(k, t.backlog);  // a second game this launch: the backlog still holds the last game's lines
-    else if (ok) {
+    // A failed read also occurs at zone boundaries. Only compare valid saves.
+    const bool valid = s.in_game && s.save_ok;
+    if (t.load_menu) k.loading = true;
+    const bool replaced = k.save_object && s.save_object && k.save_object != s.save_object;
+    const bool fresh = valid && ffr::NewGame(k, k.loading && replaced, s.play_time);
+    if (valid) {
+        if (s.save_object) k.save_object = s.save_object;
+        if (!t.load_menu) k.loading = false;
+    }
+    if (fresh) {
+        k.seed_pending = true;
+        k.on = k.automatic = false;
+        k.off_ms = 0;
+        v = ffr::View{};
+        in->dex = {};
+    }
+    bool ok = valid && t.valid;
+    for (auto& line : t.backlog) ok = ok && !line.text.empty();
+    if (ok && k.seed_pending) {
+        ffr::SeedTalk(k, t.backlog);
+        k.seed_pending = false;
+    } else if (ok) {
         const size_t added = ffr::MergeTalk(k, t.backlog);
-        if (k.on && v.dialog_scroll > 0) v.dialog_scroll += int(added);  // scrolled back: the view stays put
+        if (v.dialog_scroll > 0) v.dialog_scroll += int(added);
     }
     const bool talking = t.active && !s.in_battle && s.in_game && s.save_ok;
     if (talking) k.off_ms = 0;
     if (talking && !k.on) {  // a conversation starts: the Dialog page takes the screen, at the newest line
         k.on = true;
-        k.before_tab = v.tab == ffr::kTabDialog ? ffr::kTabMap : v.tab, k.before_member = v.member;
-        v.tab = ffr::kTabDialog, v.member = -1, v.dialog_scroll = 0;
-        in->bd.image.reset(), ++in->map_serial;  // (the last scene's picture is not this one)
+        k.automatic = v.tab != ffr::kTabDialog;
+        if (k.automatic) {
+            k.before_tab = v.tab;
+            k.before_member = v.member;
+            v.tab = ffr::kTabDialog;
+            v.member = -1;
+            v.dialog_scroll = 0;
+        }
     }
     if (k.on && !talking) {
         if (!k.off_ms) k.off_ms = now;
         if (s.in_battle || now - k.off_ms > 900) {  // over (the window also closes for a moment between shots)
             k.on = false;
-            if (v.tab == ffr::kTabDialog) v.tab = k.before_tab, v.member = k.before_member;
+            if (k.automatic && v.tab == ffr::kTabDialog) v.tab = k.before_tab, v.member = k.before_member;
+            k.automatic = false;
         }
     }
     s.in_dialog = k.on;
@@ -968,10 +989,9 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         if (in->reader_ok && s.in_game) in->reader.ReadTalk(host, talk, !s.in_battle);  // (also in a battle, without the object rescan: the log keeps its lines)
         std::lock_guard<std::mutex> lk(in->state_mu);
         ffr::View& v = in->view;
-        if (s.in_game && s.save_ok && !(in->state.in_game && in->state.save_ok)) v = ffr::View{};  // a game was loaded: start on Party
         if (s.in_battle && !in->state.in_battle) {  // battle starts: follow it, and remember what was open
             in->before_tab = v.tab, in->before_member = v.member;
-            if (v.tab == ffr::kTabDialog) in->before_tab = in->talk.before_tab, in->before_member = in->talk.before_member;
+            if (v.tab == ffr::kTabDialog && in->talk.automatic) in->before_tab = in->talk.before_tab, in->before_member = in->talk.before_member;
             v.tab = ffr::kTabBattle;
             v.member = -1;
         }
@@ -981,7 +1001,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         }
         // keep the selection valid as the data changes
         auto roster = ffr::Roster(s);
-        if (v.member >= int(roster.size())) v.member = -1;
+        if (s.save_ok && v.member >= int(roster.size())) v.member = -1;
         const int n = int(ffr::ItemsOf(s, v.item_cat).size());
         if (v.item_sel >= n) v.item_sel = -1;
         v.item_scroll = std::max(0, std::min(v.item_scroll, n - ffr::kItemRows));
@@ -1234,7 +1254,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
     host->publish_i64(host->userdata, "ffr.items", tab == ffr::kTabItems && in->state.save_ok);
     host->publish_i64(host->userdata, "ffr.quests", tab == ffr::kTabQuests && in->state.save_ok);
     host->publish_i64(host->userdata, "ffr.bestiary", tab == ffr::kTabBestiary && in->state.save_ok);
-    host->publish_i64(host->userdata, "ffr.tabs", in->state.in_game && !in->state.in_battle && tab != ffr::kTabDialog);  // a battle or a conversation takes the whole screen
+    host->publish_i64(host->userdata, "ffr.tabs", in->state.in_game && in->state.save_ok && !in->state.in_battle);
     host->publish_i64(host->userdata, "ffr.dialog", tab == ffr::kTabDialog);
     host->publish_i64(host->userdata, "ffr.dialog_back", tab == ffr::kTabDialog && in->view.dialog_scroll > 0);
     host->publish_i64(host->userdata, "ffr.in_battle", in->state.in_battle && !in->state.result.showing);  // (the view switch: not over the results)
@@ -1248,10 +1268,12 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
     ffr::View& v = in->view;
     const std::string a = action ? action : "";
     if (a == "tab") {
-        if (arg < 0 || arg >= ffr::kTabCount) return EDEN_DSMOD_FALSE;
+        if (in->state.in_battle || arg < 0 || arg >= ffr::kTabCount) return EDEN_DSMOD_FALSE;
         if (arg == ffr::kTabMap && !v.map_ok) return EDEN_DSMOD_FALSE;  // no map picture here (MapAvailable)
         if (int(arg) != v.tab) Play(in, kSndCursor);
+        in->talk.automatic = false;
         v.tab = int(arg);
+        FillDialog(in, in->state);
         v.member = -1;
         in->map_fallback = false;
     } else if (a == "btap") {  // the battle page: the tap point packed as x << 32 | y, relative to the page's content

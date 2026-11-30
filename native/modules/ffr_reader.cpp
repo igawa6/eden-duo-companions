@@ -353,6 +353,7 @@ template <class F> void ForEachMap(const Guest& g, uint64_t map, size_t stride, 
 void Reader::ReadSave(GameState& s) {
     const uint64_t save = g_.Get<uint64_t>(save_mgr_.addr + kSaveMgrGameSave);
     if (!save) { s.status = "no save object"; return; }
+    s.save_object = save;
     s.money = g_.Get<int32_t>(save + kSavePlayer);
     s.play_time = g_.Get<float>(save + kSavePlayer + 0x10);
     if (!std::isfinite(s.play_time) || s.play_time < 0 || s.play_time > 1e10f) s.play_time = 0;
@@ -651,7 +652,14 @@ bool Reader::ReadUi(const EdenDsmodHostApi* host, UiState& u) {
     const uint64_t cur = g_.Get<uint64_t>(lay + 0x540);  // CurrentInputTargetLayer
     for (auto& [tag, stack] : layers_) {
         const int32_t n = g_.Get<int32_t>(stack + 0x190 + 8);  // WidgetList.Num
-        if (stack == cur) u.input = tag;
+        if (stack == cur) {
+            u.input = tag;
+            if (n > 0 && n <= 32) {
+                const uint64_t list = g_.Get<uint64_t>(stack + 0x190);
+                const uint64_t top = list ? g_.Get<uint64_t>(list + 8ull * (n - 1)) : 0;
+                u.load_menu = top && ClassName(g_.Get<uint64_t>(top + 0x10)) == "WBP_LoadLayout_C";
+            }
+        }
         if (tag == "UI.Layer.Event") u.event = n > 0;
         if (tag == "UI.Layer.Save") u.save = n > 0;
     }
@@ -668,7 +676,9 @@ bool Reader::ReadTalk(const EdenDsmodHostApi* host, TalkState& t, bool scan) {
     g_.Set(host);
     t = TalkState{};
     UiState u;
-    if (ReadUi(host, u) && u.event)
+    ReadUi(host, u);
+    t.load_menu = u.valid && u.load_menu;
+    if (u.valid && u.event)
         for (auto& [tag, stack] : layers_) {
             if (tag != "UI.Layer.Event") continue;
             const TArr wl = g_.Get<TArr>(stack + 0x190);

@@ -162,12 +162,12 @@ void Header(Canvas& c, const GameState& s, const Art& a, const std::string& titl
 void TabBar(Canvas& c, const Art& a, int tab, bool map_ok) {
     c.GradientV(0, kTabBarY, kW, kH - kTabBarY, C(0xC0101E28), C(0xF8081118));
     GlowLine(c, 0, kTabBarY, kW, kLineDim);
-    const char* names[kTabCount] = {"Map", "Party", "Items", "Quests", "Bestiary"};
+    const char* names[kTabCount] = {"Map", "Party", "Items", "Quests", "Bestiary", "Logs"};
     const std::string icons[kTabCount] = {Ui("Icon/MAP/ICON_MAP_L_Town"), Ui("Icon/Menu/ICON_Battle_Fight"), Ui("Icon/Menu/ICON_Battle_Item"),
-                                         Ui("Icon/MAP/ICON_MAP_L_Check"), Ui("Icon/Menu/ICON_Battle_Libra")};  // (an icon the game lacks is just not drawn)
-    const int tw = kW / kTabCount;
+                                         Ui("Icon/MAP/ICON_MAP_L_Check"), Ui("Icon/Menu/ICON_Battle_Libra"), Ui("Icon/MAP/ICON_MAP_L_Check")};  // (an icon the game lacks is just not drawn)
     for (int i = 0; i < kTabCount; ++i) {
-        const int x = i * tw;
+        const int x = i * kW / kTabCount;
+        const int tw = (i + 1) * kW / kTabCount - x;
         if (i == tab) {
             if (const Image* sel = a.image(Ui("Menu/T_CommonListSelect"))) c.Blit(*sel, x + 8, kTabBarY + 10, tw - 16, kH - kTabBarY - 20, 0.9f);
             else c.Fill(x + 8, kTabBarY + 10, tw - 16, kH - kTabBarY - 20, C(0x605EC4E6));
@@ -175,7 +175,7 @@ void TabBar(Canvas& c, const Art& a, int tab, bool map_ok) {
         }
         const bool off = i == kTabMap && !map_ok;  // no map picture for this area: shown dimmed, its tap is off (the manifest's ffr.map_tab)
         if (const Image* ic = a.image(icons[i])) c.Blit(*ic, x + 16, kTabBarY + 26, 52, 52, i == tab ? 1.f : off ? 0.22f : 0.6f);
-        c.Text(*a.bold, names[i], x + 76, kTabBarY + 70, 32, i == tab ? kInk : off ? kInkFaint : kInkDim, Align::Left, tw - 84, kShadow);
+        c.Text(*a.bold, names[i], x + 68, kTabBarY + 70, 28, i == tab ? kInk : off ? kInkFaint : kInkDim, Align::Left, tw - 72, kShadow);
     }
 }
 
@@ -1161,13 +1161,13 @@ void Dialog(Canvas& c, const GameState& s, const View& v, const Art& a) {
     const int newest = n - 1;
     // The log: the newest line at the foot, earlier ones above it; a swipe goes back through them
     const int lx = kDialogLogX, lw = kW - 24 - lx;  // (the log has the whole width: no portrait)
-    c.Fill(lx, kHeaderH, kW - lx, kH - kHeaderH, C(0x900A131B));
+    c.Fill(lx, kHeaderH, kW - lx, kTabBarY - kHeaderH, C(0x900A131B));
     if (!n) {
         c.Text(*a.regular, "The conversation will appear here as it is spoken.", lx + lw / 2, 560, 28, kInkDim, Align::Center, float(lw - 40), kShadow);
         return;
     }
     const bool back = v.dialog_scroll > 0;
-    const int bottom = back ? kDialogLatestY - 16 : kH - 28;
+    const int bottom = back ? kDialogLatestY - 16 : kTabBarY - 16;
     constexpr int kTextPx = 29, kLineH = 38;
     const int tx = lx + 48, tw = kW - 40 - tx;
     c.SetClip(lx, kHeaderH + 6, kW - lx, bottom - kHeaderH - 6);
@@ -1766,7 +1766,7 @@ int BestiaryHit(const GameState& s, const View& v, int x, int y) {
 void ComposePage(Canvas& c, const GameState& s, const View& v, const Art& a) {
     g_icon_state = &s;
     Background(c, a);
-    static const char* kTitles[kTabCount + 1] = {"Map", "Party", "Items", "Quests", "Bestiary", "Battle"};
+    static const char* kTitles[kTabCount + 1] = {"Map", "Party", "Items", "Quests", "Bestiary", "Logs", "Battle"};
     if (!s.in_game || !s.save_ok) {  // title screen, boot or loading: the game's logo until a game is loaded
         c.GradientV(0, 0, kW, kH, C(0x600A131B), C(0xB00A131B));
         const Image* emblem = a.image(Ui("Title/T_TitleLogoImageRGB"));
@@ -1780,7 +1780,7 @@ void ComposePage(Canvas& c, const GameState& s, const View& v, const Art& a) {
         c.Text(*a.regular, msg, kW / 2, 900, 30, kInkDim, Align::Center, 0, kShadow);
         return;
     }
-    if (v.tab == kTabDialog) { Dialog(c, s, v, a); return; }  // a conversation has the whole screen
+    if (v.tab == kTabDialog) { Dialog(c, s, v, a); TabBar(c, a, v.tab, v.map_ok); return; }
     if (v.tab == kTabBattle && s.in_battle && s.result.showing) {  // the battle is won: what it brought
         SceneBackdrop(c, a, 0.40f);
         Header(c, s, a, "Victory", false);

@@ -32,11 +32,11 @@ def tap(rect, action, need=None, **extra):
 def main():
     resets = []  # the map views' home resets, run by the module (enforce)
     actions, widgets = {}, [{"type": "image", "rect": [0, 0, W, H], "src_bind": "ffr.page", "src_hold": True}]
-    TABS = 5  # kTabCount
+    TABS = 6  # kTabCount
     for i in range(TABS):
         actions[f"tab{i}"] = {"kind": "module", "action": "tab", "argument": i}
         # Map, Party, Items, Quests, Bestiary; none in a battle (it takes the whole screen). Map: only with a map picture
-        widgets.append(tap([i * W // TABS, TAB_Y, W // TABS, H - TAB_Y], f"tab{i}", "ffr.map_tab" if i == 0 else "ffr.tabs"))
+        widgets.append(tap([i * W // TABS, TAB_Y, (i + 1) * W // TABS - i * W // TABS, H - TAB_Y], f"tab{i}", "ffr.map_tab" if i == 0 else "ffr.tabs"))
     for i in range(4):
         actions[f"member{i}"] = {"kind": "module", "action": "member", "argument": i}
         widgets.append(tap([30, CARD_Y + i * (CARD_H + CARD_GAP), W - 60, CARD_H], f"member{i}", "ffr.party_list"))
@@ -120,7 +120,7 @@ def main():
     actions["dscroll_fwd"] = {"kind": "module", "action": "dscroll", "argument": -1}
     actions["dlatest"] = {"kind": "module", "action": "dlatest", "argument": 0}
     # (one area for the whole log: a tap there is Latest, which the module refuses while the log already shows the newest line)
-    widgets.append(tap([0, HEADER_H, W, H - HEADER_H], "dlatest", "ffr.dialog",
+    widgets.append(tap([0, HEADER_H, W, TAB_Y - HEADER_H], "dlatest", "ffr.dialog",
                        on_swipe_down="dscroll_back", on_swipe_up="dscroll_fwd"))
     tw = (W - 60) // 4
     for i in range(4):

@@ -14,3 +14,14 @@ class Manifest(unittest.TestCase):
         self.assertEqual(manifest["min_runtime"], 25)
         self.assertTrue(manifest["requires_module"])
         self.assertEqual(manifest["load_plan"], "guest/<build>/load-plan.json")
+
+    def test_journal_navigation(self):
+        widgets = json.loads(MANIFEST.read_text())["pages"][0]["widgets"]
+        tabs = [w["rect"] for w in widgets if w.get("on_tap", "").startswith("tab")]
+        self.assertEqual(len(tabs), 6)
+        self.assertEqual(tabs[0][0], 0)
+        for left, right in zip(tabs, tabs[1:]):
+            self.assertEqual(left[0] + left[2], right[0])
+        self.assertEqual(tabs[-1][0] + tabs[-1][2], 1240)
+        swipe = next(w for w in widgets if "dscroll_back" == w.get("on_swipe_down"))
+        self.assertLessEqual(swipe["rect"][1] + swipe["rect"][3], tabs[0][1])

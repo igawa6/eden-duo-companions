@@ -433,8 +433,8 @@ void Bestiary() {
     s.bestiary.insert(s.bestiary.begin(), {99, 1, 1, 1, 1, 1, 0, false});  // the list grew above it: still the same enemy
     ffr::ComposePage(c, s, v, art);
     CHECK(s.bestiary[size_t(ffr::BestiaryHit(s, v, 100, ffr::kDexY + 8 + 5))].id == 10 && v.dex_sel == 12);
-    // five tabs: the bar's tabs are 0..kTabCount-1 and the battle and the conversation are apart from them
-    CHECK(ffr::kTabCount == 5 && ffr::kTabBestiary == ffr::kTabCount - 1 && ffr::kTabBattle == ffr::kTabCount && ffr::kTabDialog > ffr::kTabBattle);
+    // Logs is the sixth tab. Battle takes the whole screen.
+    CHECK(ffr::kTabCount == 6 && ffr::kTabBestiary == 4 && ffr::kTabDialog == 5 && ffr::kTabBattle == ffr::kTabCount);
     for (int tab = 0; tab < ffr::kTabCount; ++tab) {
         ffr::View tv;
         tv.tab = tab;

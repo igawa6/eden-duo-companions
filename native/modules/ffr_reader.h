@@ -103,6 +103,7 @@ struct WorldMenu {
 struct UiState {
     bool valid = false;
     std::string input;      // the layer with input ("" none: the field), e.g. "UI.Layer.System"
+    bool load_menu = false;  // the observed load layout is on the active input layer
     bool event = false;     // the Event layer holds something (a conversation, a story scene)
     bool save = false;      // the Save layer holds something
     bool Free() const { return valid && input.empty() && !event && !save; }
@@ -224,6 +225,7 @@ struct TalkState {
     bool valid = false;          // the backlog was read
     bool active = false;         // a talk window is up on the Event layer
     std::vector<TalkLine> backlog;  // the game's backlog (its newest lines, oldest first; the newest is the one on screen)
+    bool load_menu = false;
 };
 
 // The companion's log of the whole game's talk (it keeps every line, the game's backlog only its newest 30): every backlog line
@@ -263,6 +265,7 @@ void TalkTail(const TalkLog& log, int scroll, std::vector<DialogLine>& out);
 struct GameState {
     bool in_game = false;  // a field (or card game) game mode is running: not the title or boot screens
     bool save_ok = false;
+    uint64_t save_object = 0;
     int money = 0, difficulty = 0;
     float play_time = 0;
     std::vector<int> party;

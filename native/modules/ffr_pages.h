@@ -13,9 +13,8 @@
 namespace ffr {
 
 // The tab bar's tabs, and the battle page: it takes the whole screen while a battle runs (no tab bar)
-// The Dialog page is the same for a conversation or a story scene: it takes the screen while one runs (no tab bar)
 // (the first kTabCount are the tab bar's, in its order)
-enum Tab { kTabMap = 0, kTabParty = 1, kTabItems = 2, kTabQuests = 3, kTabBestiary = 4, kTabCount = 5, kTabBattle = 5, kTabDialog = 6 };
+enum Tab { kTabMap = 0, kTabParty = 1, kTabItems = 2, kTabQuests = 3, kTabBestiary = 4, kTabDialog = 5, kTabCount = 6, kTabBattle = 6 };
 
 struct View {
     int tab = kTabMap;
@@ -66,7 +65,7 @@ constexpr int kBattleY = kHeaderH, kBattleH = kH - kHeaderH;
 // The battle header's switch between the commands and the turn order (two taps in the manifest)
 constexpr int kViewSwitchX = 640, kViewSwitchY = 20, kViewSwitchW = 286, kViewSwitchH = 72;
 // The Dialog page's log, the whole width (a swipe scrolls it; Latest jumps back to the newest line)
-constexpr int kDialogLogX = 0, kDialogLatestY = 980, kDialogLatestH = 76;
+constexpr int kDialogLogX = 0, kDialogLatestY = kTabBarY - 86, kDialogLatestH = 76;
 
 // The Bestiary tab: the enemy list on the left (one tap area from the top of the list, the module hit-tests it), the card on the right
 constexpr int kDexX = 30, kDexY = 132, kDexW = 500, kDexRowH = 84, kDexRows = 9;
