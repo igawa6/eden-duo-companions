@@ -962,87 +962,15 @@ void EffectTurns() {
     CHECK(ffr::EffectTurnOffset(0, read, name) == -1);
 }
 
-// A unit's ailments and stat changes, found by type in its view model's reflection (no field is named locally), vouched by the
-// checked UniqueID +0x198 and TargetSelectState +0x1ba, named by the enums' own entries; anything unsure shows nothing.
+// A card's status row: the statuses by name (their pills coloured by kind), "+n" when the room runs out; the cards keep their places.
 void Statuses() {
-    Image m;
-    auto named_enum = [&](const std::string& n, const std::vector<std::pair<std::string, int64_t>>& entries) {
-        const uint64_t e = m.uenum(entries);
-        m.put(e + 0x18, m.id(n), 4);
-        return e;
-    };
-    const uint64_t cond = named_enum("eUnitStatusCondition", {{"eUnitStatusCondition::None", 0}, {"eUnitStatusCondition::Poison", 1},
-                                                              {"eUnitStatusCondition::Sleep", 2}, {"eUnitStatusCondition::Blind", 3},
-                                                              {"eUnitStatusCondition::eUnitStatusCondition_MAX", 22}});
-    const uint64_t stat = named_enum("eUnitParameterType", {{"eUnitParameterType::None", 0}, {"eUnitParameterType::Attack", 5},
-                                                            {"eUnitParameterType::Defence", 6}});
-    const uint64_t other = named_enum("eElement", {{"eElement::Fire", 1}});
-    auto enum_prop = [&](const std::string& n, int at, uint64_t e) { const uint64_t f = m.prop("EnumProperty", n, at, 1); m.put(f + 0x78, e, 8); return f; };
-    auto array = [&](const std::string& n, int at, uint64_t e) {
-        const uint64_t f = m.prop("ArrayProperty", n, at, 0x10);
-        m.put(f + 0x78, enum_prop(n, 0, e), 8);
-        return f;
-    };
-    auto tmap = [&](const std::string& n, int at, uint64_t key, uint64_t value) {
-        const uint64_t f = m.prop("MapProperty", n, at, 0x50);
-        m.put(f + 0x70, key, 8), m.put(f + 0x78, value, 8);
-        return f;
-    };
-    auto vm_cls = [&](std::vector<uint64_t> extra, int uid_at = 0x198) {
-        std::vector<uint64_t> f = {m.prop("IntProperty", "UniqueID", uid_at, 4), enum_prop("TargetSelectState", 0x1ba, other)};
-        f.insert(f.end(), extra.begin(), extra.end());
-        return m.ustruct("CPP_VM_BtlUnitParam", f);
-    };
-    const auto read = m.read();
-    const auto name = m.name();
-    // the view model: an array of ailments at 0x200, a map of stat changes at 0x210 (a value of 0 is no change)
-    const uint64_t cls = vm_cls({array("ConditionList", 0x200, cond), array("Elements", 0x220, other),
-                                 tmap("ParamBuffMap", 0x260, enum_prop("k", 0, stat), m.prop("IntProperty", "v", 0, 4))});
-    auto vm = [&](const std::vector<uint8_t>& ailments, const std::vector<std::pair<int64_t, int64_t>>& changes) {
-        const uint64_t at = m.alloc(0x300), data = m.alloc(16 + ailments.size());
-        for (size_t i = 0; i < ailments.size(); ++i) m.put(data + i, ailments[i], 1);
-        m.put(at + 0x200, data, 8), m.put(at + 0x208, ailments.size(), 4), m.put(at + 0x20c, ailments.size(), 4);
-        m.tmap(at + 0x260, ffr::MapStride(1, 4), 4, changes, 1, 4);
-        return at;
-    };
-    const ffr::StatusLayout l = ffr::StatusLayoutOf(cls, read, name);
-    CHECK(l.ok && l.list == 0x200 && !l.list_map && l.buffs == 0x260);
-    std::vector<ffr::UnitStatus> st;
-    CHECK(ffr::ReadStatuses(vm({}, {}), l, read, st) && st.empty());                       // none
-    CHECK(ffr::ReadStatuses(vm({1}, {}), l, read, st) && st == std::vector<ffr::UnitStatus>({{"Poison", 0}}));
-    CHECK(ffr::ReadStatuses(vm({1, 2}, {{5, 20}, {6, -10}, {7, 0}}), l, read, st) &&  // (7: not in the enum, but no change)
-          st == std::vector<ffr::UnitStatus>({{"Poison", 0}, {"Sleep", 0}, {"Attack", 1}, {"Defence", -1}}));
-    CHECK(!ffr::ReadStatuses(vm({1, 9}, {}), l, read, st) && st.empty());                // a value without a name: refused
-    CHECK(!ffr::ReadStatuses(vm({22}, {}), l, read, st) && st.empty());                  // the enum's _MAX is no ailment
-    CHECK(ffr::ReadStatuses(vm({0, 3}, {}), l, read, st) && st == std::vector<ffr::UnitStatus>({{"Blind", 0}}));  // None: nothing
-    CHECK(!ffr::ReadStatuses(vm({1}, {{8, 5}}), l, read, st));                           // a change to a stat without a name
-    CHECK(!ffr::ReadStatuses(vm({1}, {}), ffr::StatusLayout{}, read, st) && st.empty());  // no layout
-    // ailments as a map keyed by the condition (its turns): the keys
-    const uint64_t cls2 = vm_cls({tmap("ConditionTurnMap", 0x200, enum_prop("k", 0, cond), m.prop("IntProperty", "v", 0, 4))});
-    const ffr::StatusLayout l2 = ffr::StatusLayoutOf(cls2, read, name);
-    CHECK(l2.ok && l2.list_map && l2.buffs == -1);
-    const uint64_t v2 = m.alloc(0x300);
-    m.tmap(v2 + 0x200, ffr::MapStride(1, 4), 4, {{2, 3}}, 1, 4);
-    CHECK(ffr::ReadStatuses(v2, l2, read, st) && st == std::vector<ffr::UnitStatus>({{"Sleep", 0}}));
-    // refused layouts: the caution fails, two lists of ailments, none; a stat map not named like a buff is not read
-    CHECK(!ffr::StatusLayoutOf(vm_cls({array("ConditionList", 0x200, cond)}, 0x190), read, name).ok);
-    CHECK(!ffr::StatusLayoutOf(vm_cls({array("A", 0x200, cond), array("B", 0x210, cond)}), read, name).ok);
-    CHECK(!ffr::StatusLayoutOf(vm_cls({array("Elements", 0x220, other)}), read, name).ok);
-    const auto l3 = ffr::StatusLayoutOf(vm_cls({array("ConditionList", 0x200, cond), tmap("ParamMap", 0x260, enum_prop("k", 0, stat), m.prop("IntProperty", "v", 0, 4))}), read, name);
-    CHECK(l3.ok && l3.buffs == -1);
-    // the Libra's resistances (StatusConditionResistanceList, as the PC mods name it) are never taken for ailments
-    auto resist = [&] { return tmap("StatusConditionResistanceList", 0x280, enum_prop("k", 0, cond), m.prop("IntProperty", "v", 0, 4)); };
-    CHECK(!ffr::StatusLayoutOf(vm_cls({resist()}), read, name).ok);
-    const auto l4 = ffr::StatusLayoutOf(vm_cls({resist(), array("ConditionList", 0x200, cond)}), read, name);
-    CHECK(l4.ok && l4.list == 0x200 && !l4.list_map);
-    CHECK(!ffr::StatusLayoutOf(vm_cls({array("InvalidConditionList", 0x200, cond)}), read, name).ok);
-
-    // the card's row: names, arrows, then "+n" when the room runs out
+    // the card's row: names, then "+n" when the room runs out
     using ffr::StatusPills;
-    const std::vector<ffr::UnitStatus> many = {{"Poison", 0}, {"Sleep", 0}, {"Attack", 1}, {"Attack", -1}, {"Defence", -1}};
+    const std::vector<ffr::UnitStatus> many = {{"Poison", ffr::kStatusBad}, {"Sleep", ffr::kStatusBad}, {"AttackUp", ffr::kStatusBonus},
+                                               {"AttackDown", ffr::kStatusDebuff}, {"DefenceDown", ffr::kStatusDebuff}};
     CHECK(StatusPills({}, 4).empty());
-    CHECK(StatusPills({{"Poison", 0}}, 4) == std::vector<std::string>({"Poison"}));
-    CHECK(StatusPills(many, 5) == std::vector<std::string>({"Poison", "Sleep", "Attack↑", "Attack↓", "Defence↓"}));
+    CHECK(StatusPills({{"Poison", ffr::kStatusBad}}, 4) == std::vector<std::string>({"Poison"}));
+    CHECK(StatusPills(many, 5) == std::vector<std::string>({"Poison", "Sleep", "AttackUp", "AttackDown", "DefenceDown"}));
     CHECK(StatusPills(many, 3) == std::vector<std::string>({"Poison", "Sleep", "+3"}));
     CHECK(StatusPills(many, 1) == std::vector<std::string>({"+5"}));
     CHECK(StatusPills(many, 0).empty());
@@ -1053,7 +981,7 @@ void Statuses() {
     const auto before = Boxes(t);
     const auto key = t.Hash();
     t.battle[0].status = many, t.battle[0].status_ok = true;
-    t.battle[2].status = {{"Poison", 0}}, t.battle[2].status_ok = true;
+    t.battle[2].status = {{"Poison", ffr::kStatusBad}}, t.battle[2].status_ok = true;
     CHECK(t.Hash() != key);
     const auto after = Boxes(t);
     for (size_t i = 0; i < before.size(); ++i) CHECK(after[i].x0 == before[i].x0 && after[i].y0 == before[i].y0 && after[i].x1 == before[i].x1);
@@ -1127,25 +1055,25 @@ void StatusList() {
     std::vector<ffr::UnitStatus> st;
     int stride = 0;
     CHECK(ffr::ReadStatusList(unit(0, {}), info, stride, read, st) && st.empty());  // none
-    CHECK(ffr::ReadStatusList(unit(1, {7, 20, -1, 0, 30, 31, 32, 33}), info, stride, read, st) && st == St({{"MindUp", 0, ffr::kStatusBonus}}));
+    CHECK(ffr::ReadStatusList(unit(1, {7, 20, -1, 0, 30, 31, 32, 33}), info, stride, read, st) && st == St({{"MindUp", ffr::kStatusBonus}}));
     CHECK(stride == 0);  // (one element: its size not known yet)
-    CHECK(ffr::ReadStatusList(unit(1, {2, 20, -1, 0}), info, stride, read, st) && st == St({{"Sleep", 0, ffr::kStatusUnknown}}));  // no row
+    CHECK(ffr::ReadStatusList(unit(1, {2, 20, -1, 0}), info, stride, read, st) && st == St({{"Sleep", ffr::kStatusUnknown}}));  // no row
     // two elements of 0xc: only that size reads two names; then it stays for the launch
     CHECK(ffr::ReadStatusList(unit(2, {1, 40, -1, 9, 40, -1}), info, stride, read, st) &&
-          st == St({{"Poison", 0, ffr::kStatusBad}, {"Taunt", 0, ffr::kStatusDebuff}}) && stride == 0xc);
+          st == St({{"Poison", ffr::kStatusBad}, {"Taunt", ffr::kStatusDebuff}}) && stride == 0xc);
     CHECK(ffr::ReadStatusList(unit(3, {7, 40, -1, 5, 40, -1, 11, 40, -1}), info, stride, read, st) &&
-          st == St({{"MindUp", 0, ffr::kStatusBonus}, {"AttackDown", 0, ffr::kStatusDebuff}, {"Shell", 0, ffr::kStatusBonus}}));
+          st == St({{"MindUp", ffr::kStatusBonus}, {"AttackDown", ffr::kStatusDebuff}, {"Shell", ffr::kStatusBonus}}));
     CHECK(!ffr::ReadStatusList(unit(2, {7, 40, -1, 3, 40, -1}), info, stride, read, st) && st.empty());  // a value without a name
     // two elements of 0x20 (a launch of its own)
     int s20 = 0;
     CHECK(ffr::ReadStatusList(unit(2, {7, 20, -1, 0, 30, 31, 32, 33, 9, 15, -1, 0, 30, 31, 32, 33}), info, s20, read, st) &&
-          st == St({{"MindUp", 0, ffr::kStatusBonus}, {"Taunt", 0, ffr::kStatusDebuff}}) && s20 == 0x20);
+          st == St({{"MindUp", ffr::kStatusBonus}, {"Taunt", ffr::kStatusDebuff}}) && s20 == 0x20);
     // a doubt: sizes 0x10, 0x18 and 0x20 all read names, three lists: refused, no size kept
     int sd = 0;
     CHECK(!ffr::ReadStatusList(unit(2, {7, 20, -1, 0, 2, 5, 1, 9, 9, 15, -1, 0, 2, 5, 1, 9}), info, sd, read, st) && st.empty() && sd == 0);
     // two sizes reading the same list: shown, the size still unknown
     CHECK(ffr::ReadStatusList(unit(2, {7, 20, -1, 0, 9, 31, 32, 33, 9, 15, -1, 0}), info, sd, read, st) &&
-          st == St({{"MindUp", 0, ffr::kStatusBonus}, {"Taunt", 0, ffr::kStatusDebuff}}) && sd == 0);
+          st == St({{"MindUp", ffr::kStatusBonus}, {"Taunt", ffr::kStatusDebuff}}) && sd == 0);
     // refused: no size fits, a value without a name, -1 alone, past 16 elements, more than the list holds, no names read
     int sn = 0;
     CHECK(!ffr::ReadStatusList(unit(2, {7, 0, 0, 0, 0, 0, 0, 0, 0, 0}), info, sn, read, st) && sn == 0);
@@ -1156,7 +1084,7 @@ void StatusList() {
 
     // the cards: a pill's colour tells a bonus, an ailment and a debuff apart; the state's key follows the kind
     ffr::GameState t = Battle();
-    t.battle[0].status = {{"Shell", 0, ffr::kStatusBonus}}, t.battle[0].status_ok = true;
+    t.battle[0].status = {{"Shell", ffr::kStatusBonus}}, t.battle[0].status_ok = true;
     const auto key = t.Hash();
     ffr::Font none;
     ffr::Art art;
@@ -1449,7 +1377,7 @@ void TargetCard() {
     s.records_ok = true, s.records[5].analyzed = true;
     s.battle[0].level = 12, s.battle[0].boss = true, s.battle[0].hp = 300, s.battle[0].max_hp = 500, s.battle[0].bp = 3, s.battle[0].max_bp = 10;
     s.battle[0].face = 42, s.battle[0].aff.ok = true, s.battle[0].aff.of[1] = 1;
-    s.battle[0].status = {{"Poison", 0}, {"Attack", -1}}, s.battle[0].status_ok = true;
+    s.battle[0].status = {{"Poison", ffr::kStatusBad}, {"AttackDown", ffr::kStatusDebuff}}, s.battle[0].status_ok = true;
     s.battle[1].staggered = true;
     s.menu.path = {{1, 400010}};
     CHECK(ffr::TargetedEnemy(s) == -1);                // a list: the character's view
@@ -1475,7 +1403,7 @@ void TargetCard() {
     face_path = "FFRS/Content/UI/Textures/Icon/Unit_Face_Timeline/ICON_UnitFace_mons0042.uasset";
     auto t = ffr::TargetOf(art, s, 0);
     CHECK(t.picture == &dot && t.name == "Goblin" && t.level == "Lv 12 · Boss" && t.hp == "HP 300 / 500" && t.gauge == "BP 3 / 10");
-    CHECK(t.affinities == "Weak Fire" && t.status == std::vector<std::string>({"Poison", "Attack↓"}) && t.others.empty());
+    CHECK(t.affinities == "Weak Fire" && t.status == std::vector<std::string>({"Poison", "AttackDown"}) && t.others.empty());
     face_path.clear();                                 // no face either: text only
     t = ffr::TargetOf(art, s, 1);
     CHECK(!t.picture && t.gauge == "Staggered" && t.level.empty() && t.affinities == "Affinities n/a" && t.status.empty());

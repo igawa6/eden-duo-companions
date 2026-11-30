@@ -5,7 +5,6 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
-#include <tuple>
 
 namespace ffr {
 namespace {
@@ -270,21 +269,13 @@ std::vector<std::string> StatusPills(const std::vector<UnitStatus>& st, int room
     std::vector<std::string> out;
     const size_t shown = st.size() <= size_t(std::max(room, 0)) ? st.size() : size_t(std::max(room - 1, 0));
     for (size_t i = 0; i < shown; ++i)
-        out.push_back(st[i].name + (st[i].sign > 0 ? "\xE2\x86\x91" : st[i].sign < 0 ? "\xE2\x86\x93" : ""));
+        out.push_back(st[i].name);
     if (shown < st.size() && room > 0) out.push_back("+" + std::to_string(st.size() - shown));
 
     return out;
 }
 
 namespace {
-// A pill's text as the font can draw it: the arrows become + and - in a font without them
-std::string Drawable(const Font& f, std::string s) {
-    for (const auto& [arrow, cp, plain] : {std::tuple<const char*, uint32_t, const char*>{"\xE2\x86\x91", 0x2191, "+"}, {"\xE2\x86\x93", 0x2193, "-"}})
-        for (size_t at = s.find(arrow); !f.Has(cp) && at != std::string::npos; at = s.find(arrow)) s.replace(at, 3, plain);
-
-    return s;
-}
-
 // A status pill's colour by its kind: a bonus blue, an ailment purple, a debuff red, unknown grey
 Rgba PillColor(int kind) {
     return kind == kStatusBonus ? C(0xD0285A78) : kind == kStatusBad ? C(0xD05A3070) : kind == kStatusDebuff ? C(0xD0782C30) : C(0xD0404A54);
@@ -1111,7 +1102,6 @@ void UnitCard(Canvas& c, const GameState& s, const Art& a, const Geom::Card& cd,
     if (b.status_ok)
         for (int room = int(b.status.size()); room > 0 && pills.empty(); --room) {
             auto row = StatusPills(b.status, room);
-            for (auto& p : row) p = Drawable(*a.regular, p);
             std::vector<int> widths;
             int total = 0;
             for (auto& p : row) widths.push_back(int(a.regular->Measure(p, 15)) + 12), total += widths.back() + 4;
@@ -1198,7 +1188,7 @@ void CommandWindow(Canvas& c, const GameState& s, const Art& a, const Geom& g) {
         c.Text(*a.regular, t.affinities, px + 10, y1 + 92, 22, Revealed(t.affinities) ? kInk : kInkFaint, Align::Left, pw - 24);
         int sx = px + 10;
         for (size_t k = 0; k < t.status.size(); ++k) {  // the statuses, as on its card (those that fit)
-            const std::string p = Drawable(*a.regular, t.status[k]);
+            const std::string& p = t.status[k];
             const int w = int(a.regular->Measure(p, 18)) + 14;
             if (sx + w > px + pw - 10) break;
             c.Fill(sx, y1 + 112, w, 26, k < t.kinds.size() ? PillColor(t.kinds[k]) : C(0xA0303A44));

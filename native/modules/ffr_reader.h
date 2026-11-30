@@ -78,15 +78,13 @@ struct EnemyRecord {
     uint16_t revealed = 0;
 };
 
-// A unit's ailment or stat change as its battle view model (CPP_VM_BtlUnitParam) holds it: the game's own enum entry name
-// (eUnitStatusCondition, eUnitParameterType), sign 0 for an ailment, +1 a raised stat, -1 a lowered one
-// kind: what UNIT_STATUSCONDITION_DETAIL_DATA says of it (isDebuff a lowered stat, else isBadStatus an ailment, else a bonus), -1 unknown
+// A unit's status (an ailment, a buff or a debuff: an eUnitStatusCondition), by the game's own enum entry name, and its kind: what
+// UNIT_STATUSCONDITION_DETAIL_DATA says of it (isDebuff a lowered stat, else isBadStatus an ailment, else a bonus), -1 unknown
 enum StatusKind { kStatusUnknown = -1, kStatusBonus = 0, kStatusBad = 1, kStatusDebuff = 2 };
 struct UnitStatus {
     std::string name;
-    int sign = 0;
     int kind = kStatusUnknown;
-    bool operator==(const UnitStatus& o) const { return name == o.name && sign == o.sign && kind == o.kind; }
+    bool operator==(const UnitStatus& o) const { return name == o.name && kind == o.kind; }
 };
 
 // The game's reflection, read through callbacks (the reader's guest memory; a synthetic image in the tests): the offset of a
@@ -128,20 +126,6 @@ struct AffinityLayout {
 };
 AffinityLayout AffinityLayoutOf(uint64_t unit_param, const MemRead& read, const NameOf& name);
 Affinities ReadAffinities(uint64_t row, const AffinityLayout& l, const MemRead& read);
-// Where a unit's statuses are in its view model, found by type (no field is named locally) and vouched by the same walk giving
-// UniqueID +0x198 and TargetSelectState +0x1ba: the one TArray of eUnitStatusCondition, or the one TMap keyed by it (the
-// ailments; a container named like "resist" or "invalid" is the Libra's resistances, never read as ailments), and the one TMap from eUnitParameterType to an int named like "buff" (the stat changes, by their sign; none: ailments
-// only). The enums' raw values are named by their entries (None left out).
-struct StatusLayout {
-    bool ok = false;
-    int list = -1, list_size = 0, list_stride = 0;  // the ailments: an array's elements, or a map's keys (its stride)
-    bool list_map = false;
-    int buffs = -1, buff_key = 0, buff_value_at = 0, buff_stride = 0;
-    std::map<int64_t, std::string> condition, stat;
-};
-StatusLayout StatusLayoutOf(uint64_t vm_cls, const MemRead& read, const NameOf& name);
-// A unit's statuses, its ailments then its stat changes; false (and none) when a value has no name in its enum or a read fails
-bool ReadStatuses(uint64_t vm, const StatusLayout& l, const MemRead& read, std::vector<UnitStatus>& out);
 // The status conditions as the game's UNIT_STATUSCONDITION_DETAIL_DATA table holds them: the enum its statusCondition names
 // (eUnitStatusCondition: every entry's name, None "", _MAX left out) and each listed value's kind. Columns found by name where
 // the diagnostics read them: statusCondition +8, isBadStatus +9, isDebuff +0xa (bools under their masks). Empty when off.
@@ -508,13 +492,11 @@ private:
     std::unordered_map<uint64_t, bool> list_class_;
     std::unordered_map<uint64_t, uint64_t> unit_vms_;  // CPP_BtlUnitParameter -> its CPP_VM_BtlUnitParam
     std::unordered_map<uint64_t, bool> unit_vm_class_, timeline_class_;
-    std::unordered_map<uint64_t, StatusLayout> status_layout_;  // per view model class (its statuses, by type)
     uint64_t last_result_find_ms_ = 0;
     uint64_t last_vm_find_ms_ = 0;
     void FindUnitVms(const GameState& s);
     Obj timeline_vm_;  // CPP_VM_BtlTimeLine (made with the battle's UI)
     void ReadTimeline(GameState& s);
-    void ReadUnitStatus(BattleUnit& b, uint64_t vm);
     void PhaseActor(GameState& s);  // the command's unit in an extra action or the finish (from the last timeline read)
     void ReadResult(GameState& s);  // the results, while the game shows them
     // the last read's lists (unique id, phase): who left this turn's list is the one acting

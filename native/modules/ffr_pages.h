@@ -123,8 +123,7 @@ ExpLine SynchroProgress(const UnitState& u);
 // An enemy card's affinities: only what the player has revealed (scanned, or seen in a battle: the save's record), "?" for the
 // rest; "Not analyzed" before anything is, "Affinities n/a" when the reads were refused
 std::string AffinityLine(const Affinities& a, const GameState& s, int id);
-// A card's status row: an ailment by its name, a stat change by its name and an arrow (↑ ↓); at most `room` pills, the last of
-// them "+n" for the n not shown
+// A card's status row: each status by its name; at most `room` pills, the last of them "+n" for the n not shown
 std::vector<std::string> StatusPills(const std::vector<UnitStatus>& st, int room);
 // The command window's left side while a target is chosen: the enemy under the game's pointer (index in GameState::battle), -1 when
 // no target is chosen or it is not an enemy (the acting character's view stays)
