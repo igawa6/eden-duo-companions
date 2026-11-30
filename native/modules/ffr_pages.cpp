@@ -206,12 +206,47 @@ void Header(Canvas& c, const GameState& s, const Art& a, const std::string& titl
     }
 }
 
+}  // namespace
+
+std::string TabIcon(int tab) {
+    static const std::string kIcons[kTabCount] = {Ui("Icon/MAP/ICON_MAP_L_Town"), Ui("Icon/Menu/ICON_Battle_Fight"),
+                                                  Ui("Icon/Menu/ICON_Battle_Item"), Ui("Icon/MAP/ICON_MAP_L_Check"),
+                                                  Ui("Icon/MAP/ICON_MAP_L_Beast"), ""};  // Logs: the game has no talk icon we know
+    return tab >= 0 && tab < kTabCount ? kIcons[tab] : "";
+}
+
+namespace {
+// A tab's own pictogram in its icon's 52 px square, for a tab without a game icon or while its picture is missing
+void TabGlyph(Canvas& c, int tab, int x, int y, float alpha) {
+    const Rgba ink{kInk.r, kInk.g, kInk.b, uint8_t(255 * alpha)}, cut{0x10, 0x1E, 0x28, uint8_t(255 * alpha)};
+    const float cx = x + 26.f;
+    switch (tab) {
+    case kTabMap:  // a pin
+        c.Disc(cx, y + 18.f, 14, ink), c.Triangle(cx - 12, y + 25.f, cx + 12, y + 25.f, cx, y + 48.f, ink), c.Disc(cx, y + 18.f, 5, cut);
+        break;
+    case kTabParty:  // a figure
+        c.Disc(cx, y + 15.f, 10, ink), c.Fill(x + 10, y + 30, 32, 18, ink);
+        break;
+    case kTabItems:  // a flask
+        c.Fill(x + 21, y + 6, 10, 14, ink), c.Disc(cx, y + 33.f, 15, ink);
+        break;
+    case kTabQuests:  // a page with lines
+        c.Frame(x + 10, y + 4, 32, 44, 3, ink);
+        for (int k = 0; k < 3; ++k) c.Fill(x + 16, y + 14 + 10 * k, 20, 3, ink);
+        break;
+    case kTabBestiary:  // a paw
+        c.Disc(cx, y + 34.f, 11, ink), c.Disc(cx - 14, y + 20.f, 5, ink), c.Disc(cx, y + 14.f, 5, ink), c.Disc(cx + 14, y + 20.f, 5, ink);
+        break;
+    default:  // the log: a speech bubble with its lines
+        c.Fill(x + 4, y + 8, 44, 28, ink), c.Triangle(x + 12.f, y + 35.f, x + 24.f, y + 35.f, x + 10.f, y + 46.f, ink);
+        c.Fill(x + 10, y + 15, 32, 3, cut), c.Fill(x + 10, y + 25, 22, 3, cut);
+    }
+}
+
 void TabBar(Canvas& c, const Art& a, int tab, bool map_ok) {
     c.GradientV(0, kTabBarY, kW, kH - kTabBarY, C(0xC0101E28), C(0xF8081118));
     GlowLine(c, 0, kTabBarY, kW, kLineDim);
     const char* names[kTabCount] = {"Map", "Party", "Items", "Quests", "Bestiary", "Logs"};
-    const std::string icons[kTabCount] = {Ui("Icon/MAP/ICON_MAP_L_Town"), Ui("Icon/Menu/ICON_Battle_Fight"), Ui("Icon/Menu/ICON_Battle_Item"),
-                                         Ui("Icon/MAP/ICON_MAP_L_Check"), Ui("Icon/Menu/ICON_Battle_Libra"), Ui("Icon/MAP/ICON_MAP_L_Check")};  // (an icon the game lacks is just not drawn)
     for (int i = 0; i < kTabCount; ++i) {
         const int x = i * kW / kTabCount;
         const int tw = (i + 1) * kW / kTabCount - x;
@@ -221,7 +256,10 @@ void TabBar(Canvas& c, const Art& a, int tab, bool map_ok) {
             GlowLine(c, x + 20, kH - 14, tw - 40, kLine);
         }
         const bool off = i == kTabMap && !map_ok;  // no map picture for this area: shown dimmed, its tap is off (the manifest's ffr.map_tab)
-        if (const Image* ic = a.image(icons[i])) c.Blit(*ic, x + 16, kTabBarY + 26, 52, 52, i == tab ? 1.f : off ? 0.22f : 0.6f);
+        const float alpha = i == tab ? 1.f : off ? 0.22f : 0.6f;
+        const std::string icon = TabIcon(i);
+        if (const Image* ic = icon.empty() ? nullptr : a.image(icon)) c.Blit(*ic, x + 16, kTabBarY + 26, 52, 52, alpha);
+        else TabGlyph(c, i, x + 16, kTabBarY + 26, alpha);
         c.Text(*a.bold, names[i], x + 68, kTabBarY + 70, 28, i == tab ? kInk : off ? kInkFaint : kInkDim, Align::Left, tw - 72, kShadow);
     }
 }

@@ -717,6 +717,52 @@ void Descriptions() {
     CHECK(s.Hash() != before);
 }
 
+// The tab bar: six different game icons where the game has one, and each tab's own pictogram where it has not (or its
+// picture is missing), whether the tab is the open one, another, or off (no map here)
+void TabIcons() {
+    ffr::Font none;
+    ffr::Art art;
+    static const ffr::Image dot{1, 1, {200, 220, 230, 255}};
+    bool have = true;
+    art.image = [&](const std::string& path) -> const ffr::Image* {
+        return have && path.find("/Icon/") != std::string::npos ? &dot : nullptr;
+    };
+    art.text = [](const std::string&, const std::string&) { return std::string(); };
+    art.regular = art.bold = art.title = &none;
+    const ffr::GameState s = Sample();
+    auto drawn = [&](int tab, bool map_ok) {  // for each tab: whether something is drawn in its icon's square
+        ffr::View v;
+        v.tab = tab, v.map_ok = map_ok;
+        ffr::Canvas c(ffr::kW, ffr::kH);
+        ffr::ComposePage(c, s, v, art);
+        std::vector<bool> out;
+        for (int i = 0; i < ffr::kTabCount; ++i) {
+            const int x = i * ffr::kW / ffr::kTabCount;
+            int marks = 0;
+            for (int y = ffr::kTabBarY + 26; y < ffr::kTabBarY + 78; ++y) {
+                const uint8_t* ref = &c.pixels()[(size_t(y) * ffr::kW + size_t(x + 12)) * 4];
+                for (int px = x + 16; px < x + 68; ++px) marks += std::memcmp(&c.pixels()[(size_t(y) * ffr::kW + size_t(px)) * 4], ref, 3) != 0;
+            }
+            out.push_back(marks > 100);
+        }
+        return out;
+    };
+    std::vector<std::string> paths;
+    for (int i = 0; i < ffr::kTabCount; ++i)
+        if (!ffr::TabIcon(i).empty()) paths.push_back(ffr::TabIcon(i));
+    std::sort(paths.begin(), paths.end());
+    CHECK(paths.size() >= 5 && std::adjacent_find(paths.begin(), paths.end()) == paths.end());  // no two tabs share a game icon
+    CHECK(std::find(paths.begin(), paths.end(), "FFRS/Content/UI/Textures/Icon/Menu/ICON_Battle_Libra.uasset") == paths.end());
+    for (bool with_art : {true, false}) {
+        have = with_art;
+        for (int tab : {ffr::kTabMap, ffr::kTabBestiary, ffr::kTabDialog})
+            for (bool map_ok : {true, false}) {
+                const auto d = drawn(tab, map_ok);
+                CHECK(std::count(d.begin(), d.end(), true) == ffr::kTabCount);
+            }
+    }
+}
+
 }  // namespace
 
 #ifdef FFR_INTEGRATION_TESTS
@@ -741,6 +787,7 @@ int main() {
     Pages();
     Descriptions();
     Visions();
+    TabIcons();
     std::printf("ffr: %d checks passed\n", g_checks);
     return 0;
 }
