@@ -355,6 +355,7 @@ void Reader::ReadSave(GameState& s) {
     if (!save) { s.status = "no save object"; return; }
     s.money = g_.Get<int32_t>(save + kSavePlayer);
     s.play_time = g_.Get<float>(save + kSavePlayer + 0x10);
+    if (!std::isfinite(s.play_time) || s.play_time < 0 || s.play_time > 1e10f) s.play_time = 0;
     s.difficulty = g_.Get<uint8_t>(save + kSavePlayer + 0x20);
     TArr party = g_.Get<TArr>(save + kSaveParty);
     const int32_t guest = g_.Get<int32_t>(save + kSaveParty + 0x10);  // SaveData_Party.guestUnitId (-1 or 0: none)
@@ -406,7 +407,8 @@ void Reader::ReadSave(GameState& s) {
                 VisionPoints& vp = vision_points_[id];
                 vp.awakening = awk;
                 ForEachMap(g_, vis.data + 0x58ull * size_t(i) + 8, 0x10, [&](uint64_t p) {
-                    vp.synchro[g_.Get<int32_t>(p)] = g_.Get<int32_t>(p + 4);
+                    int32_t pair[2]{};
+                    if (g_.Read(p, pair, sizeof pair)) vp.synchro[pair[0]] = pair[1];
                     return true;
                 });
             }
@@ -685,8 +687,9 @@ bool Reader::ReadTalk(const EdenDsmodHostApi* host, TalkState& t, bool scan) {
         if (scan && now - last_wm_scan_ms_ > 1500) { last_wm_scan_ms_ = now; Scan(); last_scan_ms_ = now; }
         if (!Alive(backlog_)) return false;
     }
-    const TArr bl = g_.Get<TArr>(backlog_.addr + kBacklogList);
-    if (bl.num < 0 || bl.num > 256) return false;
+    TArr bl{};
+    if (!g_.Read(backlog_.addr + kBacklogList, &bl, sizeof bl)) return false;
+    if (bl.num < 0 || bl.num > 30 || (bl.num && !bl.data)) return false;
     for (int i = 0; i < bl.num; ++i) {
         const uint64_t e = bl.data + kBacklogStride * uint64_t(i);
         t.backlog.push_back({FTextString(e, 128), FTextString(e + 0x10, 1024)});
@@ -861,7 +864,7 @@ void Reader::ReadIcons(MapState& m) {
     ForEachMap(g_, minimap_.addr + 0xc0, 0xe8, [&](uint64_t e) {
         const uint64_t v = e + 8;
         struct { int32_t area; uint8_t goal; } tail{};
-        g_.Read(v + 0xb8, &tail, 5);
+        if (!g_.Read(v + 0xb8, &tail, 5)) return true;
         // its quests in progress: the main story's, side quests' (Sub, Mini); the marked one with unknown quests counts as the story's
         bool main_on = false, side_on = false, known = false;
         TArr rel = g_.Get<TArr>(v + 0x60 + 0x20);
@@ -885,7 +888,7 @@ void Reader::ReadIcons(MapState& m) {
         if (!icon && !goal) return true;
         if (!m.world && tail.area > 0 && m.area_id > 0 && tail.area != m.area_id) return true;
         struct { int32_t index, serial; } weak{};
-        g_.Read(v + 0x60 + 0x30, &weak, sizeof weak);
+        if (!g_.Read(v + 0x60 + 0x30, &weak, sizeof weak)) return true;
         const uint64_t actor = Resolve(weak.index, weak.serial);
         const uint64_t root = actor ? g_.Get<uint64_t>(actor + kActorRoot) : 0;
         struct { double x, y, z; } loc{};
