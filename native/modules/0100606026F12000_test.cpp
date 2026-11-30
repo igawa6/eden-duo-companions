@@ -125,6 +125,9 @@ void Hash() {
     CHECK(changed([](ffr::GameState& t) { t.units[0].sync_points = 11; }));
     CHECK(changed([](ffr::GameState& t) { t.units[0].sync_next = 20; }));
     CHECK(changed([](ffr::GameState& t) { t.units[0].sync_rank = 2; }));
+    CHECK(changed([](ffr::GameState& t) { t.records_ok = true; }));
+    CHECK(changed([](ffr::GameState& t) { t.records[101].revealed = 2; }));
+    CHECK(changed([](ffr::GameState& t) { t.records[101].analyzed = true; }));
 }
 
 ffr::BattleUnit Unit(int id, bool enemy, uint64_t unit) {
@@ -854,6 +857,159 @@ void Reflection() {
     CHECK(ffr::FindProperty(0, "skillId", read, name).offset == -1);
 }
 
+// A synthetic memory image of the game's reflection and data (the UE 5.6 layout of tools/ffr/NOTES.md)
+struct Image {
+    std::map<uint64_t, uint8_t> mem;
+    std::vector<std::string> names = {"None"};
+    std::map<std::string, uint64_t> classes;
+    uint64_t next = 0x10000;
+
+    void put(uint64_t at, uint64_t v, int n) { for (int i = 0; i < n; ++i) mem[at + uint64_t(i)] = uint8_t(v >> (8 * i)); }
+    uint64_t id(const std::string& n) {
+        const auto it = std::find(names.begin(), names.end(), n);
+        if (it != names.end()) return uint64_t(it - names.begin());
+        names.push_back(n);
+        return names.size() - 1;
+    }
+    uint64_t alloc(size_t n) {
+        const uint64_t at = next;
+        next += (n + 0xf) & ~size_t(0xf);
+        return at;
+    }
+    // a property: its class (an FFieldClass named so), name, Offset and ElementSize
+    uint64_t prop(const std::string& cls, const std::string& n, int offset, int size) {
+        if (!classes.count(cls)) classes[cls] = alloc(0x10), put(classes[cls], id(cls), 4);
+        const uint64_t f = alloc(0x80);
+        put(f + 8, classes[cls], 8), put(f + 0x20, id(n), 4), put(f + 0x30, uint64_t(size), 4), put(f + 0x44, uint64_t(offset), 4);
+        return f;
+    }
+    uint64_t ustruct(const std::string& n, const std::vector<uint64_t>& fields) {
+        const uint64_t at = alloc(0x60);
+        put(at + 0x18, id(n), 4), put(at + 0x50, fields.empty() ? 0 : fields[0], 8);
+        for (size_t i = 0; i + 1 < fields.size(); ++i) put(fields[i] + 0x18, fields[i + 1], 8);
+        return at;
+    }
+    uint64_t uenum(const std::vector<std::pair<std::string, int64_t>>& entries) {
+        const uint64_t data = alloc(16 * entries.size()), at = alloc(0x50);
+        for (size_t i = 0; i < entries.size(); ++i) put(data + 16 * i, id(entries[i].first), 4), put(data + 16 * i + 8, uint64_t(entries[i].second), 8);
+        put(at + 0x40, data, 8), put(at + 0x48, entries.size(), 4), put(at + 0x4c, entries.size(), 4);
+        return at;
+    }
+    uint64_t array(const std::string& n, int offset, uint64_t element, int element_size) {  // a TArray of structs
+        const uint64_t inner = prop("StructProperty", n, 0, element_size), f = prop("ArrayProperty", n, offset, 0x10);
+        put(inner + 0x70, element, 8), put(f + 0x78, inner, 8);
+        return f;
+    }
+    uint64_t boolean(const std::string& n, int offset, int byte, uint8_t mask) {  // size, byte offset, byte mask, field mask
+        const uint64_t f = prop("BoolProperty", n, offset, 1);
+        put(f + 0x70, 1u | uint64_t(byte) << 8 | uint64_t(mask) << 16 | uint64_t(mask) << 24, 4);
+        return f;
+    }
+    // a TMap of elements of `stride` bytes, the key at +0 and the value at value_at, without holes
+    void tmap(uint64_t at, int stride, int value_at, const std::vector<std::pair<int64_t, int64_t>>& kv, int key_size, int value_size) {
+        const uint64_t data = alloc(size_t(stride) * kv.size());
+        for (size_t i = 0; i < kv.size(); ++i)
+            put(data + stride * i, uint64_t(kv[i].first), key_size), put(data + stride * i + value_at, uint64_t(kv[i].second), value_size);
+        put(at, data, 8), put(at + 8, kv.size(), 4), put(at + 0xc, kv.size(), 4);
+    }
+    ffr::MemRead read() {
+        return [this](uint64_t at, void* out, size_t n) {
+            for (size_t i = 0; i < n; ++i) {
+                const auto it = mem.find(at + i);
+                static_cast<uint8_t*>(out)[i] = it == mem.end() ? 0 : it->second;
+            }
+            return at != 0;
+        };
+    }
+    ffr::NameOf name() { return [this](uint32_t i) { return i < names.size() ? names[i] : std::string(); }; }
+};
+
+// The enemies' affinities and the save's records of them, found by name in the game's reflection (no checked offsets for them)
+// and read only when the same walk gives offsets checked on a device. The enums' raw values are matched by their names.
+void SaveAffinities() {
+    CHECK(ffr::MapStride(1, 1) == 0xc && ffr::MapStride(1, 4) == 0x10 && ffr::MapStride(1, 8) == 0x18 && ffr::MapStride(4, 4) == 0x10);
+
+    Image m;
+    const uint64_t elements = m.uenum({{"eElement::None", 0}, {"eElement::Ice", 1}, {"eElement::Fire", 2}, {"eElement::Wind", 3},
+                                       {"eElement::Earth", 4}, {"eElement::Thunder", 5}, {"eElement::Water", 6}, {"eElement::Light", 7},
+                                       {"eElement::Dark", 8}, {"eElement::MAX", 9}});
+    const uint64_t reactions = m.uenum({{"eResistance::None", 0}, {"eResistance::Absorb", 1}, {"eResistance::Weakness", 2},
+                                        {"eResistance::Halved", 3}, {"eResistance::Invalid", 4}, {"eResistance::Reflect", 5},
+                                        {"eResistance::Strange", 6}});
+    auto enum_prop = [&](const std::string& cls, uint64_t e) {  // an enum key or value (EnumProperty: +0x78, ByteProperty: +0x70)
+        const uint64_t f = m.prop(cls, "", 0, 1);
+        m.put(f + (cls == "EnumProperty" ? 0x78 : 0x70), e, 8);
+        return f;
+    };
+    auto map_prop = [&](const std::string& cls, const std::string& n, int offset, uint64_t key, uint64_t value) {
+        const uint64_t f = m.prop(cls, n, offset, 0x50);
+        m.put(f + 0x70, key, 8), m.put(f + 0x78, value, 8);
+        return f;
+    };
+
+    // the manager and the save object's classes; each argument moves one checked offset (or the map's value type) to break it
+    struct Classes { uint64_t manager, save; };
+    auto classes = [&](int save_at, int player_at, int difficulty_at, int units_at, const std::string& seen_cls) {
+        const uint64_t manager = m.ustruct("CPP_MuchaSaveDataManager", {m.prop("ObjectProperty", "m_pGameSaveData", save_at, 8)});
+        const uint64_t player = m.ustruct("SaveData_Player", {m.prop("IntProperty", "currentMoney", 0, 4), m.prop("ByteProperty", "GameDifficulty", difficulty_at, 1)});
+        const uint64_t player_f = m.prop("StructProperty", "Player", player_at, 0x38);
+        m.put(player_f + 0x70, player, 8);
+        // a record: SaveId, IsAnalyzed (a bitfield: mask 0x02 of the byte at +4), defeatNum, analyzedElments Map<eElement, bool>
+        const uint64_t seen = map_prop("MapProperty", "analyzedElments", 0x10, enum_prop("EnumProperty", elements), m.boolean("", 0, 0, 0xff));
+        if (seen_cls != "BoolProperty") m.put(seen + 0x78, m.prop(seen_cls, "", 0, 1), 8);  // another value type
+        const uint64_t record = m.ustruct("SaveData_Unit", {m.prop("IntProperty", "SaveId", 0, 4), m.boolean("IsAnalyzed", 4, 0, 0x02),
+                                                            m.prop("IntProperty", "defeatNum", 8, 4), seen});
+        const uint64_t save = m.ustruct("CPP_MuchaGameSaveData", {player_f, m.array("UnitParameterList", units_at, m.ustruct("SaveData_UnitParameter", {}), 0xa0),
+                                                                  m.array("unitList", 0x1f0, record, 0x68)});
+        return Classes{manager, save};
+    };
+    const Classes c = classes(0x60, 0x28, 0x20, 0x60, "BoolProperty");
+    const ffr::RecordLayout l = ffr::RecordLayoutOf(c.manager, c.save, m.read(), m.name());
+    CHECK(l.ok && l.list == 0x1f0 && l.stride == 0x68 && l.id == 0 && l.analyzed == 4 && l.analyzed_mask == 0x02 && l.defeats == 8 &&
+          l.elements == 0x10 && l.map_stride == 0xc);
+
+    // a save with three records: an enemy scanned (and won against twice), one with Fire seen (Ice listed, not seen), a party member
+    const uint64_t save = m.alloc(0x400), data = m.alloc(3 * 0x68);
+    m.put(save + 0x1f0, data, 8), m.put(save + 0x1f8, 3, 4), m.put(save + 0x1fc, 3, 4);
+    m.put(data, 101, 4), m.put(data + 4, 0x03, 1), m.put(data + 8, 2, 4);
+    m.put(data + 0x68, 102, 4), m.put(data + 0x68 + 4, 0x01, 1);  // (another bitfield in IsAnalyzed's byte: still not scanned)
+    m.tmap(data + 0x68 + 0x10, 0xc, 1, {{2, 1}, {1, 0}}, 1, 1);
+    m.put(data + 0xd0, 1001, 4);
+    auto r = ffr::ReadRecords(save, l, m.read());
+    CHECK(r.size() == 3 && r.at(101).analyzed && r.at(101).defeats == 2 && r.at(101).revealed == 0);
+    CHECK(!r.at(102).analyzed && r.at(102).defeats == 0 && r.at(102).revealed == 1u << 1);  // Fire: kElements[1], whatever its raw value
+    CHECK(!r.at(1001).analyzed && r.at(1001).revealed == 0);
+    // refused when a checked offset is not where the walk finds it, or the record is not the shape read
+    for (const Classes& bad : {classes(0x68, 0x28, 0x20, 0x60, "BoolProperty"), classes(0x60, 0x30, 0x20, 0x60, "BoolProperty"),
+                               classes(0x60, 0x28, 0x21, 0x60, "BoolProperty"), classes(0x60, 0x28, 0x20, 0x70, "BoolProperty"),
+                               classes(0x60, 0x28, 0x20, 0x60, "IntProperty")})
+        CHECK(!ffr::RecordLayoutOf(bad.manager, bad.save, m.read(), m.name()).ok);
+    CHECK(!ffr::RecordLayoutOf(c.manager, m.ustruct("CPP_MuchaGameSaveData", {}), m.read(), m.name()).ok);
+    CHECK(ffr::ReadRecords(save, ffr::RecordLayout{}, m.read()).empty());
+
+    // UNIT_PARAMETER: its ElementResistanceList Map<eElement, eResistance>, vouched by FaceIconId +0x188 and IsBoss +0x150
+    auto unit_param = [&](int face_at, const std::string& list_cls) {
+        const uint64_t list = map_prop(list_cls, "ElementResistanceList", 0x1a0, enum_prop("EnumProperty", elements), enum_prop("ByteProperty", reactions));
+        return m.ustruct("UNIT_PARAMETER", {m.prop("IntProperty", "Level", 0x38, 4), m.boolean("IsBoss", 0x150, 0, 0xff),
+                                            m.prop("IntProperty", "FaceIconId", face_at, 4), list});
+    };
+    const ffr::AffinityLayout al = ffr::AffinityLayoutOf(unit_param(0x188, "MapProperty"), m.read(), m.name());
+    CHECK(al.ok && al.offset == 0x1a0 && al.stride == 0xc && al.value_offset == 1);
+    const uint64_t row = m.alloc(0x200);  // Fire weak, Ice absorbed, Dark halved, Wind normal
+    m.tmap(row + 0x1a0, 0xc, 1, {{2, 2}, {1, 1}, {8, 3}, {3, 0}}, 1, 1);
+    auto a = ffr::ReadAffinities(row, al, m.read());
+    CHECK(a.ok && a.of[1] == 1 && a.of[2] == 4 && a.of[8] == 2 && a.of[3] == 0 && a.of[4] == 0 && a.of[5] == 0);
+    const uint64_t none = m.alloc(0x200);  // no entries: every element normal
+    a = ffr::ReadAffinities(none, al, m.read());
+    CHECK(a.ok && std::count(std::begin(a.of), std::end(a.of), 0) == 9);
+    const uint64_t odd = m.alloc(0x200);  // a reaction this screen does not know: nothing shown rather than a guess
+    m.tmap(odd + 0x1a0, 0xc, 1, {{2, 2}, {1, 6}}, 1, 1);
+    CHECK(!ffr::ReadAffinities(odd, al, m.read()).ok);
+    CHECK(!ffr::ReadAffinities(row, ffr::AffinityLayout{}, m.read()).ok);
+    CHECK(!ffr::AffinityLayoutOf(unit_param(0x18c, "MapProperty"), m.read(), m.name()).ok);  // FaceIconId elsewhere
+    CHECK(!ffr::AffinityLayoutOf(unit_param(0x188, "ArrayProperty"), m.read(), m.name()).ok);  // not a map
+}
+
 // Party: a Vision's synchro rank and the points to its next milestone, as the game words it ("RM1, 19 PRM to the next level").
 // The rank is 1 + the distinct milestones (masteryPoint > 0) reached: the recette's 16 points before a first milestone at 35 is RM1.
 void Synchro() {
@@ -969,6 +1125,7 @@ int main() {
     MapHints();
     LogsHeading();
     Synchro();
+    SaveAffinities();
     Reflection();
     Experience();
     std::printf("ffr: %d checks passed\n", g_checks);

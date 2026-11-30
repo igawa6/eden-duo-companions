@@ -101,7 +101,10 @@ uint64_t GameState::Hash() const {
     for (auto& b : battle) {
         const int v[] = {b.id, b.hp, b.max_hp, b.mp, b.max_mp, b.bp, b.max_bp};
         mix(v, sizeof v), mix(&b.enemy, 1), mix(&b.staggered, 1), mix(&b.owner, 8), mix(&b.uid, 4), mix(&b.face, 4);
+        mix(&b.aff.ok, 1), mix(b.aff.of, sizeof b.aff.of);
     }
+    mix(&records_ok, 1);
+    for (auto& [id, r] : records) mix(&id, 4), mix(&r.analyzed, 1), mix(&r.defeats, 4), mix(&r.revealed, 2);
     mix(&turns_valid, 1), mix(&acting, 4), mix(&acting_phase, 4);
     for (auto& t : turns) mix(&t, sizeof t);
     mix(&result.showing, 1), mix(&result.exp, 4), mix(&result.gil, 4), mix(&result.ap, 4);
@@ -352,16 +355,18 @@ uint64_t Reader::Resolve(int32_t index, int32_t serial) {
 
 namespace {
 // TMap element walk (TSparseArray + TBitArray<TInlineAllocator<4>>), stride = element size including the hash links.
-template <class F> void ForEachMap(const Guest& g, uint64_t map, size_t stride, F f) {
-    const uint64_t data = g.Get<uint64_t>(map);
-    const int32_t num = g.Get<int32_t>(map + 8);
+// g: the guest, or any reader with Read(at, out, n).
+template <class G, class F> void ForEachMap(const G& g, uint64_t map, size_t stride, F f) {
+    auto get = [&](uint64_t at, auto v) { return g.Read(at, &v, sizeof v) ? v : decltype(v){}; };
+    const uint64_t data = get(map, uint64_t{});
+    const int32_t num = get(map + 8, int32_t{});
     if (!data || num <= 0 || num > 100000) return;
-    const int32_t nfree = g.Get<int32_t>(map + 0x34);
-    const uint64_t secondary = g.Get<uint64_t>(map + 0x20);
-    const int32_t maxbits = g.Get<int32_t>(map + 0x2c);
+    const int32_t nfree = get(map + 0x34, int32_t{});
+    const uint64_t secondary = get(map + 0x20, uint64_t{});
+    const int32_t maxbits = get(map + 0x2c, int32_t{});
     const uint64_t words = secondary && maxbits > 128 ? secondary : map + 0x10;
     for (int32_t i = 0; i < num; ++i) {
-        if (nfree > 0 && !((g.Get<uint32_t>(words + 4ull * (i / 32)) >> (i % 32)) & 1)) continue;
+        if (nfree > 0 && !((get(words + 4ull * (i / 32), uint32_t{}) >> (i % 32)) & 1)) continue;
         if (!f(data + stride * size_t(i))) return;
     }
 }
@@ -437,6 +442,36 @@ void Reader::ReadSave(GameState& s) {
         g_.Read(inv.data, s.inventory.data(), s.inventory.size() * sizeof(ItemStack));
     }
     s.save_ok = !s.units.empty();
+    ReadEnemyRecords(s, save);
+}
+
+// The save's per-unit records: read again when another save object shows, and at most every 2 s (a scan made in a battle shows then)
+void Reader::ReadEnemyRecords(GameState& s, uint64_t save) {
+    const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
+    const NameOf name = [&](uint32_t id) { return Name(id); };
+    const uint64_t cls = g_.Get<uint64_t>(save + 0x10);
+    if (cls != record_cls_) record_cls_ = cls, record_layout_ = RecordLayoutOf(save_mgr_.cls, cls, read, name), records_save_ = 0;
+    const uint64_t now = NowMs();
+    if (save != records_save_ || now - records_ms_ > 2000) records_ = ReadRecords(save, record_layout_, read), records_save_ = save, records_ms_ = now;
+    s.records = records_;
+    s.records_ok = record_layout_.ok;
+}
+
+// The unit table: its eDataTableType is not known, so it is the table whose row struct (UDataTable.RowStruct +0x28) is named
+// UNIT_PARAMETER (looked for at most every 3 s until found)
+void Reader::LoadUnitTable() {
+    const uint64_t now = NowMs();
+    if (unit_table_ || !assets_.addr || now - unit_table_ms_ < 3000) return;
+    unit_table_ms_ = now;
+    ForEachMap(g_, assets_.addr + kAssetDataTables, 0x18, [&](uint64_t e) {
+        const uint64_t dt = g_.Get<uint64_t>(e + 8), row = dt ? g_.Get<uint64_t>(dt + 0x28) : 0;
+        if (!row || Name(g_.Get<uint32_t>(row + 0x18)) != "UNIT_PARAMETER") return true;
+        unit_table_ = dt, unit_row_ = row;
+        return false;
+    });
+    const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
+    const NameOf name = [&](uint32_t id) { return Name(id); };
+    if (unit_table_) affinity_layout_ = AffinityLayoutOf(unit_row_, read, name);
 }
 
 std::string Reader::SoftPath(uint64_t soft) {
@@ -1018,6 +1053,8 @@ void Reader::ReadBattle(GameState& s) {
         };
         return rank(a) < rank(b);
     });
+    const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
+    for (auto& e : enemies) e.aff = ReadAffinities(e.param + kUpRow, affinity_layout_, read);
     s.battle = std::move(enemies);
     s.battle.insert(s.battle.end(), allies.begin(), allies.end());
     s.in_battle = !s.battle.empty();
@@ -1514,6 +1551,18 @@ void Reader::LoadConsumables() {
 }
 
 namespace {
+// An FProperty: its class name, Offset and ElementSize (field 0 when it cannot be read)
+Property PropertyAt(uint64_t field, const MemRead& read, const NameOf& name) {
+    uint64_t cls = 0;
+    uint32_t cls_name = 0;
+    Property p{field};
+    if (!field || !read(field + 8, &cls, 8) || !read(cls, &cls_name, 4) || !read(field + 0x44, &p.offset, 4) || !read(field + 0x30, &p.size, 4))
+        return {};
+    p.cls = name(cls_name);
+
+    return p;
+}
+
 // The reflection walk: a struct's properties, then its parents' (bounded: a broken list cannot loop); the first that `match` takes
 template <class F> Property WalkProperties(uint64_t ustruct, const MemRead& read, const NameOf& name, F match) {
     auto ptr = [&](uint64_t at) { uint64_t v = 0; return at && read(at, &v, 8) ? v : 0; };
@@ -1522,12 +1571,7 @@ template <class F> Property WalkProperties(uint64_t ustruct, const MemRead& read
     for (int depth = 0; ustruct && depth < 8; ++depth, ustruct = ptr(ustruct + 0x40)) {
         uint64_t field = ptr(ustruct + 0x50);
         for (int k = 0; field && k < 512; ++k, field = ptr(field + 0x18)) {
-            const std::string cls = fname(ptr(field + 8));
-            if (!match(field, cls, ptr, fname)) continue;
-            Property p{field, cls};
-            if (!read(field + 0x44, &p.offset, 4) || !read(field + 0x30, &p.size, 4)) return {};
-
-            return p;
+            if (match(field, fname(ptr(field + 8)), ptr, fname)) return PropertyAt(field, read, name);
         }
     }
 
@@ -1544,6 +1588,175 @@ int StructArrayOffset(uint64_t ustruct, const std::string& inner, const MemRead&
 
 Property FindProperty(uint64_t ustruct, const std::string& prop, const MemRead& read, const NameOf& name) {
     return WalkProperties(ustruct, read, name, [&](uint64_t field, const std::string&, auto&, auto& fname) { return fname(field + 0x20) == prop; });
+}
+
+namespace {
+int Align(int x, int a) { return (x + a - 1) / a * a; }
+bool Primitive(int size) { return size == 1 || size == 2 || size == 4 || size == 8; }
+// where a TMap's value sits in its pair (primitives align on their size)
+int MapValueOffset(int key_size, int value_size) { return Align(key_size, value_size); }
+
+struct ReadFn {  // a MemRead as ForEachMap's reader
+    const MemRead& f;
+    bool Read(uint64_t at, void* out, size_t n) const { return f(at, out, n); }
+};
+
+// An enum's raw values and the index of their names (after "::") in `known` (kElements, kReactions): 0 for None or Normal, -1 for
+// any other name. UEnum Names +0x40: {FName, int64} 0x10 each.
+template <size_t N> std::map<int64_t, int> EnumIndex(uint64_t uenum, const char* const (&known)[N], const MemRead& read, const NameOf& name) {
+    struct { uint64_t data; int32_t num, max; } names{};
+    std::map<int64_t, int> out;
+    if (!uenum || !read(uenum + 0x40, &names, sizeof names) || names.num <= 0 || names.num > 256) return out;
+    for (int32_t i = 0; i < names.num; ++i) {
+        uint32_t n = 0;
+        int64_t value = 0;
+        if (!read(names.data + 0x10ull * size_t(i), &n, 4) || !read(names.data + 0x10ull * size_t(i) + 8, &value, 8)) return {};
+        std::string full = name(n);
+        const size_t colons = full.rfind("::");
+        const std::string label = colons == std::string::npos ? full : full.substr(colons + 2);
+        int index = label == "None" || label == "Normal" ? 0 : -1;
+        for (size_t k = 1; k < N; ++k)
+            if (label == known[k]) index = int(k);
+        out[value] = index;
+    }
+
+    return out;
+}
+
+// The enum of an enum-typed property: a ByteProperty's at +0x70, an EnumProperty's at +0x78 (0 for any other)
+uint64_t EnumOf(const Property& p, const MemRead& read) {
+    uint64_t e = 0;
+    const int at = p.cls == "ByteProperty" ? 0x70 : p.cls == "EnumProperty" ? 0x78 : 0;
+
+    return at && read(p.field + uint64_t(at), &e, 8) ? e : 0;
+}
+
+// A BoolProperty's byte (Offset + its byte offset) and field mask (+0x71, +0x73)
+bool BoolBits(const Property& p, const MemRead& read, int& at, uint8_t& mask) {
+    uint8_t b[4] = {};
+    if (p.cls != "BoolProperty" || !read(p.field + 0x70, b, 4) || !b[3]) return false;
+    at = p.offset + b[1], mask = b[3];
+
+    return true;
+}
+
+// A map property's key and value properties (+0x70, +0x78)
+std::pair<Property, Property> MapTypes(const Property& p, const MemRead& read, const NameOf& name) {
+    uint64_t key = 0, value = 0;
+    if (p.cls != "MapProperty" || !read(p.field + 0x70, &key, 8) || !read(p.field + 0x78, &value, 8)) return {};
+
+    return {PropertyAt(key, read, name), PropertyAt(value, read, name)};
+}
+} // namespace
+
+int MapStride(int key_size, int value_size) {
+    const int pair_align = std::max(key_size, value_size);
+    const int pair = Align(MapValueOffset(key_size, value_size) + value_size, pair_align);
+
+    return Align(Align(pair, 4) + 8, std::max(pair_align, 4));  // then the set's HashNextId and HashIndex
+}
+
+RecordLayout RecordLayoutOf(uint64_t manager_cls, uint64_t save_cls, const MemRead& read, const NameOf& name) {
+    RecordLayout l;
+    auto ptr = [&](uint64_t at) { uint64_t v = 0; return at && read(at, &v, 8) ? v : 0; };
+
+    // the cautions: the walk finds the offsets checked on a device
+    const Property player = FindProperty(save_cls, "Player", read, name);
+    const bool vouched = FindProperty(manager_cls, "m_pGameSaveData", read, name).offset == 0x60 && player.cls == "StructProperty" &&
+                         player.offset == 0x28 && FindProperty(ptr(player.field + 0x70), "GameDifficulty", read, name).offset == 0x20 &&
+                         StructArrayOffset(save_cls, "SaveData_UnitParameter", read, name) == 0x60;
+    const Property list = vouched ? FindProperty(save_cls, "unitList", read, name) : Property{};
+    const Property inner = list.cls == "ArrayProperty" ? PropertyAt(ptr(list.field + 0x78), read, name) : Property{};
+    if (inner.cls != "StructProperty" || inner.size <= 0 || inner.size > 0x400) return l;
+
+    // the record's fields, of the types read
+    const uint64_t record = ptr(inner.field + 0x70);
+    const Property id = FindProperty(record, "SaveId", read, name), defeats = FindProperty(record, "defeatNum", read, name);
+    const Property analyzed = FindProperty(record, "IsAnalyzed", read, name), seen = FindProperty(record, "analyzedElments", read, name);
+    const auto [key, value] = MapTypes(seen, read, name);
+    if (id.cls != "IntProperty" || defeats.cls != "IntProperty" || !BoolBits(analyzed, read, l.analyzed, l.analyzed_mask) ||
+        value.cls != "BoolProperty" || value.size != 1 || !Primitive(key.size))
+        return l;
+    l.element_of = EnumIndex(EnumOf(key, read), kElements, read, name);
+    const bool inside = id.offset >= 0 && id.offset + 4 <= inner.size && defeats.offset >= 0 && defeats.offset + 4 <= inner.size &&
+                        l.analyzed >= 0 && l.analyzed < inner.size && seen.offset >= 0 && seen.offset + 0x50 <= inner.size;
+    if (l.element_of.empty() || !inside) return l;
+
+    l.list = list.offset, l.stride = inner.size, l.id = id.offset, l.defeats = defeats.offset, l.elements = seen.offset;
+    l.key_size = key.size, l.map_stride = MapStride(key.size, 1);
+    l.ok = true;
+
+    return l;
+}
+
+std::map<int, EnemyRecord> ReadRecords(uint64_t save, const RecordLayout& l, const MemRead& read) {
+    struct { uint64_t data; int32_t num, max; } list{};
+    std::map<int, EnemyRecord> out;
+    if (!l.ok || !read(save + uint64_t(l.list), &list, sizeof list) || list.num <= 0 || list.num > 8192) return out;
+    std::vector<uint8_t> b(size_t(list.num) * size_t(l.stride));
+    if (!read(list.data, b.data(), b.size())) return out;
+
+    // one record each: its id, scan, wins, and the elements seen (analyzedElments' entries set)
+    for (int32_t i = 0; i < list.num; ++i) {
+        const uint8_t* e = &b[size_t(i) * size_t(l.stride)];
+        int32_t id = 0;
+        EnemyRecord r;
+        std::memcpy(&id, e + l.id, 4), std::memcpy(&r.defeats, e + l.defeats, 4);
+        r.analyzed = e[l.analyzed] & l.analyzed_mask;
+        ForEachMap(ReadFn{read}, list.data + size_t(i) * size_t(l.stride) + size_t(l.elements), size_t(l.map_stride), [&](uint64_t p) {
+            int64_t key = 0;
+            uint8_t on = 0;
+            if (!read(p, &key, size_t(l.key_size)) || !read(p + uint64_t(l.key_size), &on, 1)) return false;
+            const auto it = l.element_of.find(key);
+            if (on && it != l.element_of.end() && it->second > 0) r.revealed |= uint16_t(1u << it->second);
+            return true;
+        });
+        out[id] = r;
+    }
+
+    return out;
+}
+
+AffinityLayout AffinityLayoutOf(uint64_t unit_param, const MemRead& read, const NameOf& name) {
+    AffinityLayout l;
+
+    // the cautions: FaceIconId and IsBoss where they were checked on a device
+    int boss_at = -1;
+    uint8_t boss_mask = 0;
+    const bool vouched = FindProperty(unit_param, "FaceIconId", read, name).offset == 0x188 &&
+                         BoolBits(FindProperty(unit_param, "IsBoss", read, name), read, boss_at, boss_mask) && boss_at == 0x150;
+    const Property list = vouched ? FindProperty(unit_param, "ElementResistanceList", read, name) : Property{};
+    const auto [key, value] = MapTypes(list, read, name);  // (another shape, such as an array of pairs, is not read)
+    if (!Primitive(key.size) || !Primitive(value.size)) return l;
+    l.element_of = EnumIndex(EnumOf(key, read), kElements, read, name);
+    l.reaction_of = EnumIndex(EnumOf(value, read), kReactions, read, name);
+    if (l.element_of.empty() || l.reaction_of.empty()) return l;
+
+    l.offset = list.offset, l.key_size = key.size, l.value_size = value.size;
+    l.stride = MapStride(key.size, value.size), l.value_offset = MapValueOffset(key.size, value.size);
+    l.ok = true;
+
+    return l;
+}
+
+Affinities ReadAffinities(uint64_t row, const AffinityLayout& l, const MemRead& read) {
+    Affinities a;
+    int32_t num = 0;
+    if (!l.ok || !row || !read(row + uint64_t(l.offset) + 8, &num, 4) || num < 0 || num > 64) return a;
+
+    // each entry: a known element's reaction (an element not listed shows nothing; a reaction not known refuses the whole read)
+    bool known = true;
+    ForEachMap(ReadFn{read}, row + uint64_t(l.offset), size_t(l.stride), [&](uint64_t p) {
+        int64_t key = 0, value = 0;
+        known = read(p, &key, size_t(l.key_size)) && read(p + uint64_t(l.value_offset), &value, size_t(l.value_size));
+        const auto e = l.element_of.find(key), r = l.reaction_of.find(value);
+        known = known && e != l.element_of.end() && r != l.reaction_of.end() && r->second >= 0;
+        if (known && e->second > 0) a.of[e->second] = uint8_t(r->second);
+        return known;
+    });
+    a.ok = known;
+
+    return a;
 }
 
 void SynchroMilestones(const std::vector<int>& milestones, UnitState& u) {
@@ -1883,6 +2096,7 @@ void Reader::Update(const EdenDsmodHostApi* host, GameState& out) {
     LoadEquipment();
     LoadSkillTables();
     LoadConsumables();
+    LoadUnitTable();
     out.equipment = equipment_;
     out.consumables = consumables_;
     out.effects = effects_;

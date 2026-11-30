@@ -55,6 +55,22 @@ struct SkillEffects {
     std::unordered_map<int, EffectParams> passives;  // PASSIVE_SKILL_DATA (table 26) id
 };
 
+// An enemy's reaction to each element (UNIT_PARAMETER.ElementResistanceList), indexed by kElements (1 Fire .. 8 Dark): 0 normal,
+// then kReactions' order (1 Weakness, 2 Halved, 3 Invalid, 4 Absorb, 5 Reflect). ok: read and vouched (else nothing is shown).
+constexpr const char* kElements[9] = {"", "Fire", "Ice", "Wind", "Earth", "Thunder", "Water", "Light", "Dark"};
+constexpr const char* kReactions[6] = {"", "Weakness", "Halved", "Invalid", "Absorb", "Reflect"};
+struct Affinities {
+    bool ok = false;
+    uint8_t of[9] = {};
+};
+// The save's record of a unit (CPP_MuchaGameSaveData.unitList, keyed by SaveId = the unit id for an enemy): scanned (Libra, the
+// analysis), battles won against it, and the elements whose reaction the player has seen (bit e for kElements[e])
+struct EnemyRecord {
+    bool analyzed = false;
+    int defeats = 0;
+    uint16_t revealed = 0;
+};
+
 // The game's reflection, read through callbacks (the reader's guest memory; a synthetic image in the tests): the offset of a
 // reflected struct's first TArray of `inner` structs, among its properties and then its parents', -1 when there is none.
 // UStruct: name +0x18, SuperStruct +0x40, ChildProperties +0x50; FField: class +0x8 (its name at +0), Next +0x18; FProperty:
@@ -70,6 +86,26 @@ struct Property {
     int offset = -1, size = 0;
 };
 Property FindProperty(uint64_t ustruct, const std::string& prop, const MemRead& read, const NameOf& name);
+// A TMap's element stride for primitive keys and values of these sizes (TPair, then the set's HashNextId and HashIndex)
+int MapStride(int key_size, int value_size);
+// Where the save's records are (unitList, found by name), vouched by the same walk giving the checked offsets: the manager's
+// m_pGameSaveData +0x60, the save's Player +0x28 (its GameDifficulty +0x20) and its SaveData_UnitParameter array +0x60
+struct RecordLayout {
+    bool ok = false;
+    int list = -1, stride = 0, id = -1, defeats = -1, analyzed = -1, elements = -1, map_stride = 0, key_size = 0;
+    uint8_t analyzed_mask = 0;
+    std::map<int64_t, int> element_of;  // eElement raw value -> kElements index
+};
+RecordLayout RecordLayoutOf(uint64_t manager_cls, uint64_t save_cls, const MemRead& read, const NameOf& name);
+std::map<int, EnemyRecord> ReadRecords(uint64_t save, const RecordLayout& l, const MemRead& read);
+// Where UNIT_PARAMETER's ElementResistanceList is (by name), vouched by the walk giving FaceIconId +0x188 and IsBoss +0x150
+struct AffinityLayout {
+    bool ok = false;
+    int offset = -1, stride = 0, value_offset = 0, key_size = 0, value_size = 0;
+    std::map<int64_t, int> element_of, reaction_of;  // raw values -> kElements / kReactions index (-1: a name not known)
+};
+AffinityLayout AffinityLayoutOf(uint64_t unit_param, const MemRead& read, const NameOf& name);
+Affinities ReadAffinities(uint64_t row, const AffinityLayout& l, const MemRead& read);
 // A member's synchro milestones from its Vision's mastery table (each row's masteryPoint): the last reached and the next
 void SynchroMilestones(const std::vector<int>& milestones, UnitState& u);
 
@@ -206,6 +242,7 @@ struct BattleUnit {
     int face = 0;        // UNIT_PARAMETER.FaceIconId: its timeline face (Icon/Unit_Face_Timeline), 0 none
     bool boss = false;   // UNIT_PARAMETER.IsBoss
     int level = -1;      // the unit's level (CPP_UnitParameter, with the id), -1 not read
+    Affinities aff;      // an enemy's reactions to the elements (its UNIT_PARAMETER row, held at +0xc8)
 };
 
 // The enemies the party has met in this game (this launch): what the battle shows of each, from the unit's own parameters. The page
@@ -315,6 +352,8 @@ struct GameState {
     // A conversation (filled by the module from TalkState: its own log of this conversation, oldest first)
     bool in_dialog = false;
     std::vector<BestiaryEntry> bestiary;  // the enemies met (the module's Bestiary, copied here for the page)
+    std::map<int, EnemyRecord> records;   // the save's per-unit records by SaveId (what the player has scanned or seen)
+    bool records_ok = false;              // their layout was found and vouched (else nothing is revealed: a mark shows)
     std::vector<DialogLine> dialog;  // the page's lines (TalkTail), the one shown last
     int dialog_total = 0;            // every line the log holds (the page's scroll runs over them)
     std::string status;  // diagnostic
@@ -470,6 +509,14 @@ private:
     };
     void LoadSkillTables();
     void LoadEffects(uint64_t effects, uint64_t passives, uint64_t skills);
+    // the save's records (RecordLayoutOf) and the unit table's affinities (AffinityLayoutOf), found by name in the reflection
+    void ReadEnemyRecords(GameState& s, uint64_t save);
+    void LoadUnitTable();
+    uint64_t record_cls_ = 0, records_save_ = 0, records_ms_ = 0, unit_table_ms_ = 0;
+    RecordLayout record_layout_;
+    std::map<int, EnemyRecord> records_;
+    uint64_t unit_table_ = 0, unit_row_ = 0;  // the UNIT_PARAMETER DataTable and its row struct
+    AffinityLayout affinity_layout_;
     std::shared_ptr<const SkillEffects> effects_;
     bool skills_loaded_ = false;
     std::unordered_map<int, std::vector<MasteryRow>> awakening_, synchro_;    // vision id -> rows
