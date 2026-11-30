@@ -164,6 +164,11 @@ endif()
 
 option(EDEN_FFR_STANDALONE "Configure only the FFR module and its host tests" OFF)
 if(EDEN_FFR_STANDALONE)
+    if(BUILD_TESTING AND NOT ANDROID)
+        add_executable(ffr-replay EXCLUDE_FROM_ALL ../../tests/tnr/replay.cpp ${FFR_CORE_SOURCES})
+        target_compile_features(ffr-replay PRIVATE cxx_std_20)
+        target_include_directories(ffr-replay PRIVATE . "${EDEN_SOURCE_ROOT}/src" "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
+    endif()
     return()
 endif()
 
