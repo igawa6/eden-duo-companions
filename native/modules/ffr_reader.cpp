@@ -125,6 +125,7 @@ uint64_t GameState::Hash() const {
     for (auto& i : result.items) mix(&i, sizeof i);
     for (const auto& e : bestiary) {
         mix(&e.id, 4), mix(&e.seen, 4), mix(&e.level, 4), mix(&e.max_hp, 4), mix(&e.defeats, 4), mix(&e.aff.ok, 1), mix(e.aff.of, 9);
+        mix(&e.race.value, 4), mix(e.race.name.data(), e.race.name.size());
         for (const auto& [id, label] : e.locations) {
             mix(&id, 4);
             mix(label.data(), label.size());
@@ -1219,7 +1220,7 @@ void Reader::ReadBattle(GameState& s) {
         return rank(a) < rank(b);
     });
     const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
-    for (auto& e : enemies) e.aff = ReadAffinities(e.param + kUpRow, affinity_layout_, read);
+    for (auto& e : enemies) e.aff = ReadAffinities(e.param + kUpRow, affinity_layout_, read), e.race = ReadRace(e.param + kUpRow, affinity_layout_, read);
     for (auto* side : {&enemies, &allies})
         for (BattleUnit& b : *side) b.status_ok = ReadStatusList(b.param, status_info_, status_stride_, read, b.status);
     s.battle = std::move(enemies);
@@ -2005,7 +2006,13 @@ AffinityLayout AffinityLayoutOf(uint64_t unit_param, const MemRead& read, const 
     uint8_t boss_mask = 0;
     const bool vouched = FindProperty(unit_param, "FaceIconId", read, name).offset == 0x188 &&
                          BoolBits(FindProperty(unit_param, "IsBoss", read, name), read, boss_at, boss_mask) && boss_at == 0x150;
-    const Property list = vouched ? FindProperty(unit_param, "ElementResistanceList", read, name) : Property{};
+    if (!vouched) return l;
+
+    // the race: one byte where diagnostic 6 read it, named by its enum
+    const Property race = FindProperty(unit_param, "Race", read, name);
+    if (race.offset == 0x41 && race.size == 1) l.race_names = EnumNames(EnumOf(race, read), read, name);
+
+    const Property list = FindProperty(unit_param, "ElementResistanceList", read, name);
     const auto [key, value] = MapTypes(list, read, name);  // (another shape, such as an array of pairs, is not read)
     if (!Primitive(key.size) || !Primitive(value.size)) return l;
     l.element_of = EnumIndex(EnumOf(key, read), kElements, read, name);
@@ -2435,8 +2442,17 @@ BestiaryEntry TableEnemy(int id, uint64_t row, const AffinityLayout& l, bool hp_
     e.face = std::clamp(face, 0, 99999);
     e.boss = boss & l.boss_mask;
     e.aff = ReadAffinities(row, l, read);
+    e.race = ReadRace(row, l, read);
 
     return e;
+}
+
+Race ReadRace(uint64_t row, const AffinityLayout& l, const MemRead& read) {
+    uint8_t v = 0;
+    if (l.race_names.empty() || !row || !read(row + 0x41, &v, 1)) return {};
+    const auto it = l.race_names.find(v);
+
+    return it == l.race_names.end() || it->second.empty() ? Race{} : Race{v, it->second};
 }
 
 Affinities ReadAffinities(uint64_t row, const AffinityLayout& l, const MemRead& read) {
@@ -2974,6 +2990,7 @@ std::vector<BestiaryEntry> MergeBestiary(const std::vector<BestiaryEntry>& met, 
         const auto r = s.records.find(e.id);
         if (r != s.records.end()) e.defeats = r->second.defeats;
         e.aff = EnemyAffinities(e.aff, s, e.id);
+        if (e.race.value == 0 && table(e.id)) e.race = table(e.id)->race;
     }
 
     // then the save's other monsters, by id (allies, the guest and visions are not monsters)
@@ -3022,6 +3039,7 @@ void NoteEnemies(BestiaryLog& b, const std::vector<BattleUnit>& battle, bool in_
         if (u.face > 0) it->face = u.face;
         it->boss = it->boss || u.boss;
         if (u.aff.ok) it->aff = u.aff;
+        if (u.race.value > 0) it->race = u.race;
 
         // keep the place captured at battle start, including for units that join later
         if (b.battle_map > 0) {

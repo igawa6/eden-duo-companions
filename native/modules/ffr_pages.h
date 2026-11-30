@@ -69,8 +69,18 @@ constexpr int kDialogLogX = 0, kDialogLatestY = kTabBarY - 86, kDialogLatestH = 
 
 // The Bestiary tab: the enemy list on the left (one tap area from the top of the list, the module hit-tests it), the card on the right
 constexpr int kDexX = 30, kDexY = 132, kDexW = 500, kDexRowH = 84, kDexRows = 9;
-// The list's entry (index in GameState::bestiary) at the point, -1 none
+// The list's entry (index in GameState::bestiary) at the point, -1 none (a header chooses nothing)
 int BestiaryHit(const GameState& s, const View& v, int x, int y);
+// The list in its groups: by race, in the enum's order, "Other" (no race) last; the order within a group kept
+std::vector<BestiaryEntry> GroupBestiary(std::vector<BestiaryEntry> list);
+// The list's rows: a header above each group (entry: the group's first), then the group's entries (entry: index in the list)
+struct DexRow {
+    int entry = -1;
+    bool header = false;
+};
+std::vector<DexRow> DexRows(const std::vector<BestiaryEntry>& dex);
+// A race's name as the game words it (ST_UI_Libra UI_Libra_Race_<entry>), else its entry name; "Other" without a race
+std::string RaceLabel(const Art& a, const Race& r);
 
 // What a tap on the battle page landed on, from the same layout the page draws
 struct BattleTap {

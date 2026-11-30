@@ -786,7 +786,7 @@ void ItemsView(Instance* in, const EdenDsmodHostApi* host) {
     {
         const auto& dex = in->state.bestiary;  // (the enemies met and the save's monsters)
         if (std::none_of(dex.begin(), dex.end(), [&](const ffr::BestiaryEntry& e) { return e.id == v.dex_sel; })) v.dex_sel = -1;
-        v.dex_scroll = std::max(0, std::min(v.dex_scroll, int(dex.size()) - ffr::kDexRows));
+        v.dex_scroll = std::max(0, std::min(v.dex_scroll, int(ffr::DexRows(dex).size()) - ffr::kDexRows));
     }
     v.quest_scroll = std::max(0, std::min(v.quest_scroll, int(quests.size()) - ffr::kQuestRows));
 }
@@ -940,7 +940,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         if (in->wframe.mode != 2 || in->frame.mode == 2) in->world_view = false;
         StepTalk(in, talk, s);
         ffr::NoteEnemies(in->dex, s.battle, s.in_battle, s.map);
-        s.bestiary = ffr::MergeBestiary(in->dex.entries, s);
+        s.bestiary = ffr::GroupBestiary(ffr::MergeBestiary(in->dex.entries, s));
         ffr::NoteBattleChanges(in->battle_changes, s);
         in->state = std::move(s);
     } else if (in->ticks % 2 == 1 && in->reader_ok) {  // in a battle, HP, MP and the command cursor in between: ~30 times a second

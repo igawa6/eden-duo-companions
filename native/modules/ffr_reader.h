@@ -77,6 +77,11 @@ struct Affinities {
     bool ok = false;
     uint8_t of[9] = {};
 };
+// A monster's race (UNIT_PARAMETER.Race, an eRace): its raw value and its enum entry name; {0, ""} for None or when not read
+struct Race {
+    int value = 0;
+    std::string name;
+};
 // The save's record of a unit (CPP_MuchaGameSaveData.unitList, keyed by SaveId = the unit id for an enemy): scanned (Libra, the
 // analysis), battles won against it, and the elements whose reaction the player has seen (bit e for kElements[e])
 struct EnemyRecord {
@@ -137,15 +142,19 @@ struct RecordLayout {
 };
 RecordLayout RecordLayoutOf(uint64_t manager_cls, uint64_t save_cls, const MemRead& read, const NameOf& name);
 std::map<int, EnemyRecord> ReadRecords(uint64_t save, const RecordLayout& l, const MemRead& read);
-// Where UNIT_PARAMETER's ElementResistanceList is (by name), vouched by the walk giving FaceIconId +0x188 and IsBoss +0x150
+// Where UNIT_PARAMETER's ElementResistanceList is (by name), vouched by the walk giving FaceIconId +0x188 and IsBoss +0x150. The
+// same walk finds Race where diagnostic 6 read it (+0x41, one byte, eRace); its names stand apart from ok (no race: affinities still).
 struct AffinityLayout {
     bool ok = false;
     int offset = -1, stride = 0, value_offset = 0, key_size = 0, value_size = 0;
     uint8_t boss_mask = 0;  // IsBoss's mask in its byte (+0x150)
     std::map<int64_t, int> element_of, reaction_of;  // raw values -> kElements / kReactions index (-1: a name not known)
+    std::map<int64_t, std::string> race_names;       // eRace raw value -> entry name ("" None); empty: Race not read
 };
 AffinityLayout AffinityLayoutOf(uint64_t unit_param, const MemRead& read, const NameOf& name);
 Affinities ReadAffinities(uint64_t row, const AffinityLayout& l, const MemRead& read);
+// A UNIT_PARAMETER row's race (a live unit's row copy too): {0, ""} when Race was not found, or for a value its enum does not name
+Race ReadRace(uint64_t row, const AffinityLayout& l, const MemRead& read);
 // The status conditions as the game's UNIT_STATUSCONDITION_DETAIL_DATA table holds them: the enum its statusCondition names
 // (eUnitStatusCondition: every entry's name, None "", _MAX left out) and each listed value's kind. Columns found by name where
 // the diagnostics read them: statusCondition +8, isBadStatus +9, isDebuff +0xa (bools under their masks). Empty when off.
@@ -352,6 +361,7 @@ struct BattleUnit {
     bool boss = false;   // UNIT_PARAMETER.IsBoss
     int level = -1;      // the unit's level (CPP_UnitParameter, with the id), -1 not read
     Affinities aff;      // an enemy's reactions to the elements (its UNIT_PARAMETER row, held at +0xc8)
+    Race race;           // an enemy's race (the same row)
     std::vector<UnitStatus> status;  // its ailments and stat changes (its view model), empty when none or not read
     bool status_ok = false;          // read and vouched (else the card shows none rather than a guess)
     int predicted_hp = -1;
@@ -369,6 +379,7 @@ struct BestiaryEntry {
     int defeats = -1;  // won against it (the save's record), -1 no record
     Affinities aff;    // its reactions to the elements (shown as far as the save's record reveals them)
     std::map<int, std::string> locations;  // map ids observed in this launch, with the name when available
+    Race race;         // its race (its unit table row, or the battle's copy of it)
 };
 struct BestiaryLog {
     std::vector<BestiaryEntry> entries;  // in the order they were met

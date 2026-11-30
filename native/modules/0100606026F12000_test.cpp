@@ -557,12 +557,13 @@ void Bestiary() {
     ffr::ComposePage(c, s, v, art);  // empty
     CHECK(ffr::BestiaryHit(s, v, 100, 200) == -1 && ffr::ListCount(s, v) == 0);
     for (int id = 1; id <= 15; ++id) s.bestiary.push_back({id, 1, 10, 100, 5, 30, id, false});
-    CHECK(ffr::ListCount(s, v) == 15 && ffr::ListRows(v) == ffr::kDexRows);
-    CHECK(ffr::BestiaryHit(s, v, 100, ffr::kDexY + 8 + 5) == 0 && ffr::BestiaryHit(s, v, 100, ffr::kDexY + 8 + ffr::kDexRowH + 5) == 1);
+    // (changed: no race read, one "Other" group, its header the list's first row)
+    CHECK(ffr::ListCount(s, v) == 16 && ffr::ListRows(v) == ffr::kDexRows);
+    CHECK(ffr::BestiaryHit(s, v, 100, ffr::kDexY + 8 + 5) == -1 && ffr::BestiaryHit(s, v, 100, ffr::kDexY + 8 + ffr::kDexRowH + 5) == 0);
     CHECK(ffr::BestiaryHit(s, v, 100, ffr::kDexY + 4) == -1 && ffr::BestiaryHit(s, v, ffr::kDexX + ffr::kDexW + 5, 200) == -1);
-    v.dex_scroll = 6;  // the list scrolled: the tap lands on the entry shown there; the last rows are past the 15 entries
+    v.dex_scroll = 7;  // the list scrolled: the tap lands on the entry shown there; the last rows are past the 15 entries
     CHECK(ffr::BestiaryHit(s, v, 100, ffr::kDexY + 8 + 5) == 6 && ffr::BestiaryHit(s, v, 100, ffr::kDexY + 8 + 8 * ffr::kDexRowH + 5) == 14);
-    v.dex_scroll = 10;
+    v.dex_scroll = 11;
     CHECK(ffr::BestiaryHit(s, v, 100, ffr::kDexY + 8 + 5 * ffr::kDexRowH + 5) == -1);
     v.dex_sel = 12;  // the card follows the id, not the row
     ffr::ComposePage(c, s, v, art);
@@ -1608,6 +1609,100 @@ void SaveAffinities() {
     CHECK(e.id == 7 && e.level == -1 && e.max_hp == -1 && !e.aff.ok);
 }
 
+// The Bestiary by race: UNIT_PARAMETER.Race (+0x41, one byte, eRace: diagnostic 6) found by name under the affinities' cautions,
+// named by its enum; the list grouped under a header per race (by the enum's order, "Other" last), the met order kept in a group
+void BestiaryRaces() {
+    Image m;
+    const uint64_t elements = m.uenum({{"eElement::None", 0}, {"eElement::Fire", 1}, {"eElement::MAX", 2}});
+    const uint64_t reactions = m.uenum({{"eResistance::None", 0}, {"eResistance::Weakness", 1}});
+    const uint64_t races = m.uenum({{"eRace::None", 0}, {"eRace::Animal", 1}, {"eRace::Avian", 2}, {"eRace::Demon", 4}, {"eRace::MAX", 16}});
+    auto enum_prop = [&](const std::string& cls, const std::string& n, int offset, uint64_t e) {
+        const uint64_t f = m.prop(cls, n, offset, 1);
+        m.put(f + (cls == "EnumProperty" ? 0x78 : 0x70), e, 8);
+        return f;
+    };
+    auto unit_param = [&](int race_at, int face_at) {
+        const uint64_t list = m.prop("MapProperty", "ElementResistanceList", 0x80, 0x50);
+        m.put(list + 0x70, enum_prop("EnumProperty", "", 0, elements), 8), m.put(list + 0x78, enum_prop("ByteProperty", "", 0, reactions), 8);
+        return m.ustruct("UNIT_PARAMETER", {m.prop("IntProperty", "Level", 0x38, 4), enum_prop("EnumProperty", "Race", race_at, races),
+                                            m.boolean("IsBoss", 0x150, 0, 0x01), m.prop("IntProperty", "FaceIconId", face_at, 4), list});
+    };
+    const ffr::AffinityLayout l = ffr::AffinityLayoutOf(unit_param(0x41, 0x188), m.read(), m.name());
+    CHECK(l.ok && l.race_names.size() == 4 && l.race_names.at(1) == "Animal" && l.race_names.at(0).empty());
+    const ffr::AffinityLayout moved = ffr::AffinityLayoutOf(unit_param(0x42, 0x188), m.read(), m.name());
+    CHECK(moved.ok && moved.race_names.empty());  // Race elsewhere: no race, the affinities still read
+    CHECK(ffr::AffinityLayoutOf(unit_param(0x41, 0x18c), m.read(), m.name()).race_names.empty());  // a caution broken: nothing
+    auto row = [&](int race) {
+        const uint64_t at = m.alloc(0x200);
+        m.put(at + 0x30, 5, 4), m.put(at + 0x38, 12, 4), m.put(at + 0x41, uint64_t(race), 1);
+        return at;
+    };
+    auto race = ffr::ReadRace(row(4), l, m.read());
+    CHECK(race.value == 4 && race.name == "Demon");
+    race = ffr::ReadRace(row(0), l, m.read());
+    CHECK(race.value == 0 && race.name.empty());  // None: no race
+    race = ffr::ReadRace(row(9), l, m.read());
+    CHECK(race.value == 0 && race.name.empty());  // a value without a name: not read
+    CHECK(ffr::ReadRace(row(4), moved, m.read()).name.empty());
+    CHECK(ffr::TableEnemy(5, row(2), l, true, 1, m.read()).race.name == "Avian");
+
+    // the race of an enemy met then fled (no record, gone from the table's list after the battle) stays with its entry
+    ffr::BestiaryLog log;
+    ffr::BattleUnit wolf = Foe(5);
+    wolf.race = {1, "Animal"};
+    ffr::NoteEnemies(log, {wolf}, true);
+    ffr::NoteEnemies(log, {}, false);
+    ffr::GameState s;
+    CHECK(ffr::MergeBestiary(log.entries, s)[0].race.name == "Animal");
+    // a met enemy whose battle did not read its race takes the table's
+    s.records_ok = true;
+    s.table_enemies[7].race = {4, "Demon"};
+    ffr::BestiaryEntry m7{7};
+    CHECK(ffr::MergeBestiary({m7}, s)[0].race.name == "Demon");
+
+    // the groups: by the enum's order, "Other" (None or not read) last, the met order kept within each
+    auto entry = [](int id, int value, const std::string& name) { ffr::BestiaryEntry e{id}; e.race = {value, name}; return e; };
+    const std::vector<ffr::BestiaryEntry> met = {entry(1, 4, "Demon"), entry(2, 0, ""), entry(3, 1, "Animal"), entry(4, 4, "Demon"), entry(5, 1, "Animal")};
+    const auto grouped = ffr::GroupBestiary(met);
+    std::vector<int> order;
+    for (auto& e : grouped) order.push_back(e.id);
+    CHECK(order == std::vector<int>({3, 5, 1, 4, 2}));
+    const auto rows = ffr::DexRows(grouped);  // a header above each group
+    CHECK(rows.size() == 8 && rows[0].header && rows[0].entry == 0 && !rows[1].header && rows[1].entry == 0 && rows[3].header &&
+          rows[3].entry == 2 && rows[6].header && rows[6].entry == 4 && rows[7].entry == 4 && !rows[7].header);
+    CHECK(ffr::DexRows({}).empty());
+
+    // the labels: the game's text (ST_UI_Libra), else the entry's name, "Other" without a race
+    ffr::Font none;
+    ffr::Art art;
+    art.image = [](const std::string&) -> const ffr::Image* { return nullptr; };
+    art.text = [](const std::string& ns, const std::string& key) {
+        return std::string(ns == "ST_UI_Libra" && key == "UI_Libra_Race_Animal" ? "Beasts of the field" : key == "UI_Libra_Race_Avian" ? "None" : "");
+    };
+    art.regular = art.bold = art.title = &none;
+    CHECK(ffr::RaceLabel(art, {1, "Animal"}) == "Beasts of the field");
+    CHECK(ffr::RaceLabel(art, {4, "Demon"}) == "Demon" && ffr::RaceLabel(art, {2, "Avian"}) == "Avian" && ffr::RaceLabel(art, {}) == "Other");
+
+    // the page: a tap on a header chooses nothing, a tap on a row its entry; the scroll counts the headers; the key follows the race
+    ffr::GameState t = Usable();
+    t.bestiary = grouped;
+    ffr::View v;
+    v.tab = ffr::kTabBestiary;
+    CHECK(ffr::ListCount(t, v) == 8);
+    auto at_row = [](int r) { return ffr::kDexY + 8 + r * ffr::kDexRowH + 5; };
+    CHECK(ffr::BestiaryHit(t, v, 100, at_row(0)) == -1 && ffr::BestiaryHit(t, v, 100, at_row(1)) == 0 && ffr::BestiaryHit(t, v, 100, at_row(3)) == -1);
+    CHECK(ffr::BestiaryHit(t, v, 100, at_row(7)) == 4 && ffr::BestiaryHit(t, v, 100, at_row(8)) == -1);
+    v.dex_scroll = 3;
+    CHECK(ffr::BestiaryHit(t, v, 100, at_row(0)) == -1 && ffr::BestiaryHit(t, v, 100, at_row(1)) == 2);
+    v.dex_sel = 4;
+    ffr::Canvas c(ffr::kW, ffr::kH);
+    ffr::ComposePage(c, t, v, art);
+    CHECK(c.pixels()[3] == 255);
+    const auto key = t.Hash();
+    t.bestiary[0].race = {2, "Avian"};
+    CHECK(t.Hash() != key);
+}
+
 // Battle: an enemy card shows only the affinities the player has revealed (scanned, or seen in a battle: the save's record) and "?"
 // for the rest, as the game does; "Not analyzed" before any, a mark when a read was refused. The cards keep their places.
 void Weaknesses() {
@@ -1717,8 +1812,8 @@ void SavedBestiary() {
     art.text = [](const std::string&, const std::string&) { return std::string(); };
     art.regular = art.bold = art.title = &none;
     ffr::View v;
-    v.tab = ffr::kTabBestiary, v.dex_scroll = 54, v.dex_sel = 159;
-    CHECK(ffr::ListCount(s, v) == 63 && s.bestiary[size_t(ffr::BestiaryHit(s, v, 100, ffr::kDexY + 8 + 8 * ffr::kDexRowH + 5))].id == 159);
+    v.tab = ffr::kTabBestiary, v.dex_scroll = 55, v.dex_sel = 159;  // (the "Other" header above them)
+    CHECK(ffr::ListCount(s, v) == 64 && s.bestiary[size_t(ffr::BestiaryHit(s, v, 100, ffr::kDexY + 8 + 8 * ffr::kDexRowH + 5))].id == 159);
     ffr::Canvas c(ffr::kW, ffr::kH);
     ffr::ComposePage(c, s, v, art);
     CHECK(c.pixels()[3] == 255);
@@ -2094,6 +2189,7 @@ int main() {
     LogsHeading();
     Synchro();
     SaveAffinities();
+    BestiaryRaces();
     Weaknesses();
     BattleAffinities();
     Statuses();

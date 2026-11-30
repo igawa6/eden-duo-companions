@@ -1964,7 +1964,7 @@ bool UseTargetOk(const UnitState& u, const ConsumableInfo& c, const char** why) 
 int ListRows(const View& v) { return v.tab == kTabBestiary ? kDexRows : v.tab == kTabQuests ? kQuestRows : v.item_cat == 0 ? kUseRows : v.item_cat == 1 ? kEqRows : kItemRows; }
 
 int ListCount(const GameState& s, const View& v) {
-    if (v.tab == kTabBestiary) return int(s.bestiary.size());
+    if (v.tab == kTabBestiary) return int(DexRows(s.bestiary).size());
     if (v.tab == kTabQuests) return int(QuestsOf(s, v.quest_cat).size());
     if (v.item_cat != 1) return int(ItemsOf(s, v.item_cat).size());
     const auto roster = Roster(s);
@@ -2081,12 +2081,20 @@ void BestiaryTab(Canvas& c, const GameState& s, const View& v, const Art& a) {
         c.Text(*a.regular, "Enemies you fight are listed here.", kW / 2, 490, 28, kInkFaint, Align::Center, kW - 120, kShadow);
         return;
     }
-    // the list
+    // the list: each race's header, then its enemies
+    const auto rows = DexRows(dex);
     for (int r = 0; r < kDexRows; ++r) {
         const int i = v.dex_scroll + r;
-        if (i >= n) break;
-        const BestiaryEntry& e = dex[size_t(i)];
+        if (i >= int(rows.size())) break;
+        const BestiaryEntry& e = dex[size_t(rows[size_t(i)].entry)];
         const int y = kDexY + 8 + r * kDexRowH, x = kDexX + 8, w = kDexW - 16;
+        if (rows[size_t(i)].header) {
+            const int members = int(std::count_if(dex.begin(), dex.end(), [&](const BestiaryEntry& o) { return o.race.value == e.race.value; }));
+            c.Text(*a.bold, RaceLabel(a, e.race), x + 8, y + 52, 30, kGold, Align::Left, float(w - 80), kShadow);
+            c.Text(*a.regular, std::to_string(members), x + w - 14, y + 52, 24, kInkFaint, Align::Right, 0, kShadow);
+            GlowLine(c, x + 4, y + kDexRowH - 14, w - 8, kLineDim);
+            continue;
+        }
         const bool sel = e.id == v.dex_sel;
         if (sel) {
             c.Fill(x, y, w, kDexRowH - 6, C(0xE02A5568));
@@ -2158,10 +2166,37 @@ std::vector<std::pair<std::string, std::string>> BestiaryCard(const BestiaryEntr
     return rows;
 }
 
+std::vector<BestiaryEntry> GroupBestiary(std::vector<BestiaryEntry> list) {
+    auto group = [](const BestiaryEntry& e) { return e.race.value > 0 ? e.race.value : 256; };  // ("Other" last: eRace is one byte)
+    std::stable_sort(list.begin(), list.end(), [&](const BestiaryEntry& a, const BestiaryEntry& b) { return group(a) < group(b); });
+
+    return list;
+}
+
+std::vector<DexRow> DexRows(const std::vector<BestiaryEntry>& dex) {
+    std::vector<DexRow> rows;
+    for (size_t i = 0; i < dex.size(); ++i) {
+        if (i == 0 || dex[i].race.value != dex[i - 1].race.value) rows.push_back({int(i), true});
+        rows.push_back({int(i), false});
+    }
+
+    return rows;
+}
+
+std::string RaceLabel(const Art& a, const Race& r) {
+    if (r.name.empty()) return "Other";
+    const std::string text = a.text("ST_UI_Libra", "UI_Libra_Race_" + r.name);
+
+    return text.empty() || text == "None" ? r.name : text;
+}
+
 int BestiaryHit(const GameState& s, const View& v, int x, int y) {
     if (x < kDexX || x >= kDexX + kDexW || y < kDexY + 8) return -1;
+    const auto rows = DexRows(s.bestiary);
     const int i = v.dex_scroll + (y - kDexY - 8) / kDexRowH;
-    return i >= 0 && i < int(s.bestiary.size()) && i < v.dex_scroll + kDexRows ? i : -1;
+    const bool entry = i >= 0 && i < int(rows.size()) && i < v.dex_scroll + kDexRows && !rows[size_t(i)].header;
+
+    return entry ? rows[size_t(i)].entry : -1;
 }
 
 void Background(Canvas& c, bool logo) {
