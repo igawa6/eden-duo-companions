@@ -1268,7 +1268,7 @@ void Dialog(Canvas& c, const GameState& s, const View& v, const Art& a) {
     // The header: where it happens
     c.GradientV(0, 0, kW, kHeaderH, C(0xE0101E28), C(0x80101E28));
     if (const Image* star = a.image(Ui("Menu/T_HeaderStarIcon"))) c.Blit(*star, 34, 34, 44, 44);
-    c.Text(*a.title, DialogHeading(s).front(), 92, 92, 46, kInk, Align::Left, 760, kShadow);
+    c.Text(*a.title, DialogHeading(s).front(), 92, 74, 54, kInk, Align::Left, 760, kShadow);  // (as the other pages: beside the star)
     GlowLine(c, 0, kHeaderH - 2, kW, kLine);
     const int n = int(s.dialog.size());  // the page's lines (the log's tail ending at the view's line); the log holds dialog_total
     if (n) c.Text(*a.regular, std::to_string(s.dialog_total) + (s.dialog_total == 1 ? " line" : " lines"), kW - 34, 72, 26, kInkDim, Align::Right, 0, kShadow);
