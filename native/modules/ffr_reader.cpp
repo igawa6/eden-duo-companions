@@ -121,8 +121,6 @@ uint64_t GameState::Hash() const {
     mix(&in_dialog, 1), mix(&dialog_total, 4);
     const bool effects_read = effects != nullptr;  // the descriptions' tokens fill in once the tables are read
     mix(&effects_read, 1);
-    const size_t levels = exp_table.size();
-    mix(&levels, sizeof levels);
     for (auto& d : dialog) mix(d.speaker.data(), d.speaker.size()), mix(d.text.data(), d.text.size());
     return h;
 }
@@ -461,26 +459,6 @@ void Reader::ReadEnemyRecords(GameState& s, uint64_t save) {
     if (save != records_save_ || now - records_ms_ > 2000) records_ = ReadRecords(save, record_layout_, read), records_save_ = save, records_ms_ = now;
     s.records = records_;
     s.records_ok = record_layout_.ok;
-}
-
-// The EXP per level (FindExpTable over every loaded table), looked for at most every 30 s until found, then kept
-void Reader::LoadExpTable(GameState& s) {
-    const uint64_t now = NowMs();
-    std::vector<std::pair<int, int>> members;
-    for (const UnitState& u : s.units)
-        if (u.level > 0 && u.xp >= 0) members.emplace_back(u.level, u.xp);
-    if (exp_table_.empty() && assets_.addr && members.size() >= 2 && now - exp_table_ms_ > 30000) {
-        exp_table_ms_ = now;
-        std::vector<uint64_t> tables;
-        ForEachMap(g_, assets_.addr + kAssetDataTables, 0x18, [&](uint64_t e) {
-            if (const uint64_t dt = g_.Get<uint64_t>(e + 8)) tables.push_back(dt);
-            return tables.size() < 256;
-        });
-        const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
-        const NameOf name = [&](uint32_t id) { return Name(id); };
-        exp_table_ = FindExpTable(tables, members, read, name);
-    }
-    s.exp_table = exp_table_;
 }
 
 // Each member's own EXP curve (ExpCurve; static data, kept once found, a missing one looked for again at most every 3 s), given to
@@ -1974,87 +1952,6 @@ AffinityLayout AffinityLayoutOf(uint64_t unit_param, const MemRead& read, const 
     return l;
 }
 
-std::vector<int> FindExpTable(const std::vector<uint64_t>& tables, const std::vector<std::pair<int, int>>& members, const MemRead& read,
-                              const NameOf& name) {
-    std::vector<std::vector<int>> found;
-    if (members.size() < 2) return {};
-
-    // whether totals per level ([L-1]: what level L needs) rise and bracket every member's EXP
-    auto fits = [&](const std::vector<int>& total) {
-        for (size_t i = 0; i + 1 < total.size(); ++i)
-            if (total[i] < 0 || total[i] >= total[i + 1]) return false;
-        for (const auto& [level, exp] : members)
-            if (level < 1 || size_t(level) > total.size() || exp < total[size_t(level) - 1] || (size_t(level) < total.size() && exp >= total[size_t(level)]))
-                return false;
-        return true;
-    };
-
-    for (uint64_t dt : tables) {
-        // the row struct's int and float columns, one of them (an int) the level when it is named so
-        uint64_t row_struct = 0;
-        if (!read(dt + 0x28, &row_struct, 8) || !row_struct) continue;
-        std::vector<Property> columns;
-        int level_at = -1;
-        WalkProperties(row_struct, read, name, [&](uint64_t field, const std::string& cls, auto&, auto& fname) {
-            std::string n = fname(field + 0x20);
-            std::transform(n.begin(), n.end(), n.begin(), [](unsigned char c) { return char(std::tolower(c)); });
-            const Property p = PropertyAt(field, read, name);
-            if ((cls != "IntProperty" && cls != "FloatProperty") || p.size != 4) return false;
-            if (level_at < 0 && cls == "IntProperty" && (n == "lv" || n.find("level") != std::string::npos)) level_at = p.offset;
-            else columns.push_back(p);
-            return false;  // (every field)
-        });
-        if (columns.empty()) continue;
-
-        // its rows by level: the level column, else the row name's number (FName "1", or a number suffix)
-        std::map<int, uint64_t> rows;
-        bool bad = false;  // (a row without a level, or a level twice: not a table by level)
-        ForEachMap(ReadFn{read}, dt + 0x30, 0x18, [&](uint64_t e) {
-            uint32_t key[2] = {};
-            uint64_t row = 0;
-            int32_t level = -1;
-            if (!read(e, key, 8) || !read(e + 8, &row, 8) || !row) return !(bad = true);
-            if (level_at >= 0) read(row + uint64_t(level_at), &level, 4);
-            else if (key[1] > 0) level = int32_t(key[1]) - 1;
-            else {
-                const std::string n = name(key[0]);
-                const size_t digits = n.find_last_not_of("0123456789") + 1;
-                if (digits < n.size() && n.size() - digits <= 3) level = std::stoi(n.substr(digits));
-            }
-            bad = bad || level < 0 || level > 999 || !rows.emplace(level, row).second;
-            return !bad && rows.size() < 1000;
-        });
-        const int first = rows.empty() ? -1 : rows.begin()->first;  // (levels from 1, or from 0: then row k is level k + 1's)
-        if (bad || rows.size() < 10 || first > 1 || rows.rbegin()->first != first + int(rows.size()) - 1) continue;
-
-        // each column, read four ways: totals or steps, its row L for level L or for level L+1
-        for (const Property& c : columns) {
-            std::vector<int> v;
-            for (const auto& [level, row] : rows) {
-                int32_t x = 0;
-                float f = 0;
-                if (!read(row + uint64_t(c.offset), &x, 4)) break;
-                std::memcpy(&f, &x, 4);
-                if (c.cls == "FloatProperty" && !(f >= 0 && f < 2e9f && f == std::floor(f))) break;  // (a whole number of EXP)
-                v.push_back(c.cls == "FloatProperty" ? int(f) : x);
-            }
-            if (v.size() != rows.size()) continue;
-            std::vector<int> shifted = {0}, steps = {0}, sums;
-            int64_t sum = 0;
-            for (int x : v) {
-                shifted.push_back(x);
-                sum += x;
-                sums.push_back(int(std::min<int64_t>(sum, INT32_MAX)));
-                steps.push_back(int(std::min<int64_t>(int64_t(steps.back()) + x, INT32_MAX)));
-            }
-            for (const auto* total : {&v, &shifted, &steps, &sums})
-                if (fits(*total) && std::find(found.begin(), found.end(), *total) == found.end()) found.push_back(*total);
-        }
-    }
-
-    return found.size() == 1 ? found[0] : std::vector<int>{};
-}
-
 namespace {
 // A DataTable's row struct (UDataTable.RowStruct +0x28) when it is named `want`, else 0
 uint64_t RowStruct(uint64_t dt, const std::string& want, const MemRead& read, const NameOf& name) {
@@ -2518,7 +2415,6 @@ void Reader::Update(const EdenDsmodHostApi* host, GameState& out) {
     out.effects = effects_;
     ReadQuestList(out);
     if (out.save_ok) ReadUnitParams(out);
-    if (out.save_ok) LoadExpTable(out);
     if (out.save_ok) LoadExpCurves(out);
     if (minimap_.addr) ReadMap(out);
     if (battle_.addr) ReadBattle(out);

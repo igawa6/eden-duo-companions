@@ -139,12 +139,6 @@ struct StatusLayout {
 StatusLayout StatusLayoutOf(uint64_t vm_cls, const MemRead& read, const NameOf& name);
 // A unit's statuses, its ailments then its stat changes; false (and none) when a value has no name in its enum or a read fails
 bool ReadStatuses(uint64_t vm, const StatusLayout& l, const MemRead& read, std::vector<UnitStatus>& out);
-// The EXP per level (exp_table: [L-1] = the total EXP level L needs). No table is named for it in the local sources, so it is the
-// one int or float column of these DataTables (RowStruct +0x28, RowMap +0x30) that brackets every member's (level, EXP): rows by a
-// column named like "level" or by their names' number, levels 1..N or 0..N-1 (N >= 10); each column read as totals or as steps,
-// its row L for level L or L+1. At least two members; no column, or more than one, gives none.
-std::vector<int> FindExpTable(const std::vector<uint64_t>& tables, const std::vector<std::pair<int, int>>& members, const MemRead& read,
-                              const NameOf& name);
 // A character's own EXP curve ([L-1] = the total EXP level L needs; empty when anything is off). Its row of the UNIT_PARAMETER table
 // (by its ID) holds LevelParamId; the UNIT_LEVEL_PARAMETER_LIST row of that ID holds a DataTable (one per character, outside the
 // game's table map) whose UNIT_LEVEL_PARAMETER rows give each Level's RequiredExperience, the step from the level before. Columns
@@ -419,9 +413,6 @@ struct GameState {
     std::unordered_map<int, EquipInfo> equipment;  // from the game's equipment table (static)
     std::unordered_map<int, ConsumableInfo> consumables;  // from the game's consumables and skill tables (static)
     std::shared_ptr<const SkillEffects> effects;  // from the game's skill and effect tables (static), null until read
-    // The EXP a member needs in all to reach each level, from level 1 (0); the last level is the table's size. Empty: the game's
-    // table is not identified on this version yet (HUMAN-TODO), and no threshold is shown rather than a made-up one.
-    std::vector<int> exp_table;
     std::vector<Quest> quests;  // the journal: the game's quests (read about once a second)
     int tracked_quest = -1;     // CPP_QuestSubsystem.PreferredQuestId
     uint64_t Hash() const;
@@ -579,9 +570,6 @@ private:
     // the save's records (RecordLayoutOf) and the unit table's affinities (AffinityLayoutOf), found by name in the reflection
     void ReadEnemyRecords(GameState& s, uint64_t save);
     void LoadUnitTable();
-    void LoadExpTable(GameState& s);
-    std::vector<int> exp_table_;  // FindExpTable's answer, kept once found
-    uint64_t exp_table_ms_ = 0;
     void LoadExpCurves(GameState& s);
     uint64_t level_lists_ = 0, exp_curves_ms_ = 0;          // the UNIT_LEVEL_PARAMETER_LIST DataTable
     std::unordered_map<int, std::vector<int>> exp_curves_;  // each character's curve (ExpCurve), by unit id

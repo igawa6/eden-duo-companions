@@ -396,7 +396,7 @@ void PartyList(Canvas& c, const GameState& s, const Art& a) {
         Stat(c, a, 520, y + 146, "MP", u.mp, u.max_mp, kMp, kMpBack, 330);
         // Two progression rows over the lower part of the party art.
         c.Fill(44, y + 88, 444, 94, C(0xDC101E28));
-        const ExpLine exp = ExpProgress(u, u.exp_curve.empty() ? s.exp_table : u.exp_curve);  // (its own curve, else the table found)
+        const ExpLine exp = ExpProgress(u, u.exp_curve);
         c.Text(*a.bold, exp.text, 56, y + 113, 23, kInk, Align::Left, 418);
         if (exp.span > 0) Bar(c, 56, y + 120, 418, 6, exp.fill, exp.span, kInk, kMpBack);
         else c.Frame(56, y + 120, 418, 6, 1, kLineDim);
