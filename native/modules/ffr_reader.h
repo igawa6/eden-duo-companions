@@ -127,9 +127,10 @@ struct QuestHead {
 QuestHeadLayout QuestHeadLayoutOf(uint64_t cls, const MemRead& read, const NameOf& name);
 QuestHead ReadQuestHead(uint64_t head, const QuestHeadLayout& layout, const MemRead& read, const NameOf& name);
 Property FindProperty(uint64_t ustruct, const std::string& prop, const MemRead& read, const NameOf& name);
-// SKILL_EFFECT_DATA's duration in turns: the one int field named like "turn" (no name is known locally), vouched by the same walk
-// giving ParamList +0x38; -1 when there is none, more than one, or the caution fails
-int EffectTurnOffset(uint64_t effect_row, const MemRead& read, const NameOf& name);
+// SKILL_EFFECT_DATA's duration ({EffectNTurn}): effectEndActionNum, an Int at +0x10 (diagnostic 6: the effect that sets a status
+// holds 2 or 3 on the spells whose description names turns), found by name and vouched by the same walk giving ParamList +0x38; -1
+// when it is not there, not an Int, or the caution fails
+int EffectDurationOffset(uint64_t effect_row, const MemRead& read, const NameOf& name);
 // A TMap's element stride for primitive keys and values of these sizes (TPair, then the set's HashNextId and HashIndex)
 int MapStride(int key_size, int value_size);
 // Where the save's records are (unitList, found by name), vouched by the same walk giving the checked offsets: the manager's

@@ -1226,25 +1226,23 @@ void SkillDescriptionDetails() {
     CHECK(ffr::ReadSkillDetails(table, m.read(), m.name()).empty());
 }
 
-// SKILL_EFFECT_DATA's turns: the one int field named like "turn", found when the same walk gives ParamList at +0x38
-void EffectTurns() {
+// SKILL_EFFECT_DATA's duration: effectEndActionNum (Int, +0x10, diagnostic 6: no field is named like "turn"), found by name when the
+// same walk gives ParamList at +0x38; refused elsewhere, of another type, or when the caution fails
+void EffectDuration() {
     Image m;
-    auto row = [&](const std::vector<std::pair<std::string, int>>& ints, int params_at) {
-        std::vector<uint64_t> fields = {m.prop("IntProperty", "ID", 8, 4), m.prop("ArrayProperty", "ParamList", params_at, 0x10)};
-        for (const auto& [n, at] : ints) fields.push_back(m.prop("IntProperty", n, at, 4));
-        return m.ustruct("SKILL_EFFECT_DATA", fields);
+    auto row = [&](const std::string& cls, int end_at, int params_at) {
+        return m.ustruct("SKILL_EFFECT_DATA", {m.prop("IntProperty", "ID", 8, 4), m.prop(cls, "effectEndActionNum", end_at, 4),
+                                               m.prop("IntProperty", "isUnremovable", 0x14, 4), m.prop("ArrayProperty", "ParamList", params_at, 0x10)});
     };
     const auto read = m.read();
     const auto name = m.name();
-    CHECK(ffr::EffectTurnOffset(row({{"Turn", 0x48}}, 0x38), read, name) == 0x48);
-    CHECK(ffr::EffectTurnOffset(row({{"Rate", 0x4c}, {"ContinueTurnNum", 0x50}}, 0x38), read, name) == 0x50);
-    CHECK(ffr::EffectTurnOffset(row({{"Turn", 0x48}}, 0x40), read, name) == -1);                 // the caution fails
-    CHECK(ffr::EffectTurnOffset(row({{"Rate", 0x48}}, 0x38), read, name) == -1);                 // no such field
-    CHECK(ffr::EffectTurnOffset(row({{"MinTurn", 0x48}, {"MaxTurn", 0x4c}}, 0x38), read, name) == -1);  // two: refused
-    CHECK(ffr::EffectTurnOffset(row({{"ReturnRate", 0x48}}, 0x38), read, name) == -1);         // "return" is not a turn
-    const uint64_t bytes = m.ustruct("SKILL_EFFECT_DATA", {m.prop("ArrayProperty", "ParamList", 0x38, 0x10), m.prop("ByteProperty", "Turn", 0x48, 1)});
-    CHECK(ffr::EffectTurnOffset(bytes, read, name) == -1);                                       // not an int
-    CHECK(ffr::EffectTurnOffset(0, read, name) == -1);
+    CHECK(ffr::EffectDurationOffset(row("IntProperty", 0x10, 0x38), read, name) == 0x10);
+    CHECK(ffr::EffectDurationOffset(row("IntProperty", 0x10, 0x40), read, name) == -1);   // the caution fails
+    CHECK(ffr::EffectDurationOffset(row("IntProperty", 0x14, 0x38), read, name) == -1);   // not where it was read
+    CHECK(ffr::EffectDurationOffset(row("ByteProperty", 0x10, 0x38), read, name) == -1);  // not an Int
+    const uint64_t turn = m.ustruct("SKILL_EFFECT_DATA", {m.prop("IntProperty", "ContinueTurn", 0x10, 4), m.prop("ArrayProperty", "ParamList", 0x38, 0x10)});
+    CHECK(ffr::EffectDurationOffset(turn, read, name) == -1);  // another name, even at +0x10
+    CHECK(ffr::EffectDurationOffset(0, read, name) == -1);
 }
 
 // A card's status row: the statuses by name (their pills coloured by kind), "+n" when the room runs out; the cards keep their places.
@@ -2383,7 +2381,7 @@ int main() {
     Pages();
     Descriptions();
     DescriptionForms();
-    EffectTurns();
+    EffectDuration();
     SkillDescriptionDetails();
     Visions();
     TabIcons();

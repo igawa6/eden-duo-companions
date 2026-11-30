@@ -1833,20 +1833,11 @@ Property FindProperty(uint64_t ustruct, const std::string& prop, const MemRead& 
     return WalkProperties(ustruct, read, name, [&](uint64_t field, const std::string&, auto&, auto& fname) { return fname(field + 0x20) == prop; });
 }
 
-int EffectTurnOffset(uint64_t effect_row, const MemRead& read, const NameOf& name) {
+int EffectDurationOffset(uint64_t effect_row, const MemRead& read, const NameOf& name) {
     if (FindProperty(effect_row, "ParamList", read, name).offset != 0x38) return -1;
+    const Property end = FindProperty(effect_row, "effectEndActionNum", read, name);
 
-    // the int fields named like "turn" ("return" is not one)
-    std::vector<int> found;
-    WalkProperties(effect_row, read, name, [&](uint64_t field, const std::string& cls, auto&, auto& fname) {
-        std::string n = fname(field + 0x20);
-        std::transform(n.begin(), n.end(), n.begin(), [](unsigned char c) { return char(std::tolower(c)); });
-        const bool turn = n.find("turn") != std::string::npos && n.find("return") == std::string::npos;
-        if (turn && cls == "IntProperty") found.push_back(PropertyAt(field, read, name).offset);
-        return false;  // (every field)
-    });
-
-    return found.size() == 1 ? found[0] : -1;
+    return end.cls == "IntProperty" && end.offset == 0x10 ? end.offset : -1;
 }
 
 namespace {
@@ -2582,8 +2573,8 @@ void Reader::LoadEffects(uint64_t effects, uint64_t passives, uint64_t skills) {
     const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
     const NameOf name = [&](uint32_t id) { return Name(id); };
 
-    // every effect's parameters, and its turns where the reflection names them
-    const int turn_at = EffectTurnOffset(g_.Get<uint64_t>(effects + 0x28), read, name);
+    // every effect's parameters, and its duration (effectEndActionNum) where the reflection vouches for it
+    const int turn_at = EffectDurationOffset(g_.Get<uint64_t>(effects + 0x28), read, name);
     std::unordered_map<int, Effect> params;
     ForEachMap(g_, effects + kDataTableRows, 0x18, [&](uint64_t e) {
         const uint64_t row = g_.Get<uint64_t>(e + 8);
