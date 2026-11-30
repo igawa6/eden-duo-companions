@@ -60,6 +60,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 40 | [Xenoblade Chronicles X: Definitive Edition](#xenoblade-chronicles-x-definitive-edition) | `0100453019AA8000` | 1.0.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/xenoblade-chronicles-x-definitive-edition-1.0.0) | 🥇<br><a href="https://ko-fi.com/Q5X32A9KIV"><img src="https://img.shields.io/badge/Pokemonlover-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Pokemonlover"></a> |
 | 41 | [Pokémon Mystery Dungeon: Rescue Team DX](#pokemon-mystery-dungeon-rescue-team-dx) | `01003D200BAA2000` | 1.0.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/pokemon-mystery-dungeon-rescue-team-dx-1.0.0) | ⭐<br><a href="https://github.com/TorchicIsla"><img src="https://img.shields.io/badge/TorchicIsla-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="TorchicIsla"></a> |
 | 42 | [Mario & Luigi: Brothership](#mario--luigi-brothership) | `01006D0017F7A000` | 1.0.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/mario-and-luigi-brothership-1.0.0) | ⭐<br><a href="https://ko-fi.com/fabvx"><img src="https://img.shields.io/badge/fabvx-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Support fabvx on Ko-fi"></a> |
+| 43 | [FINAL FANTASY VI (Pixel Remaster)](#final-fantasy-vi-pixel-remaster) | `0100AA001415E000` | update v458752 | | |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1386,6 +1387,29 @@ The island map, the Ocean Map, your items and gear and the brothers' battle logb
 - **Limits.** Game version 1.0.1 only; other builds are refused. Tested on Eden Duo 1.3.0 on desktop and by beta testers on an AYN Thor.
 
 The companion ships no game art: pictures, fonts and text are read from your own game files.
+
+Code: GPL-3.0-or-later.
+
+</details>
+
+---
+
+<a id="final-fantasy-vi-pixel-remaster"></a>
+
+## FINAL FANTASY VI (Pixel Remaster)
+
+<details>
+<summary>Details</summary>
+
+`0100AA001415E000` · game update v458752 (build `E77331AA7883B588`) · companion 0.9.1 (not released yet) · runtime 25
+
+A status page for the second screen (with battle input: tap a command, spell, item or target and the game's own cursor walks there): play time, gil and the current place, the four party slots with name, level, row (Front or Back), HP and MP bars and status effects, and quick buttons for Menu (X), Map (Y), Encounters (R3) and, in battle, Auto-battle (Y). In a fight the screen switches by itself to a battle page with the enemies (HP, status), the party (HP, MP, status, ATB gauge, the character choosing a command highlighted) and the Auto button, and back afterwards. A Lists page shows items, key items, espers and each party member's magic as paged lists. A Minimap button opens a Map page that shows the game's own field minimap (read back from the GPU with the runtime's texture readback, refreshed several times a second outside battle; the game's minimap stays on the first screen too). A Records and settings page holds the step, battle, defeated, escape, chest and save counters and a Theme choice (Charcoal, Classic blue or Parchment; Charcoal is the default and the choice is kept). One option, **Hide battle menu on top** (a switch on the battle page, off by default), hides the game's own battle menu windows on the first screen while the second screen shows them; the party HP/ATB window and the enemy names stay. **This companion changes your game:** while that option is on, a guest helper keeps those windows at a scale too small to see, and gives them back when the option is turned off, the companion closes or the game quits. Hold Minus and press ZR to move focus with the D-pad. Until a game is loaded it shows a waiting page. No screenshots yet.
+
+- **How it works.** The module reads the game's own `UserDataManager` and writes nothing to the game, except for the hide option above: its guest helper (a format-2 load plan, `native/helper/FF6-HELPER.md`) writes only the scale of eight battle menu windows, never gameplay values or the save. Update v458752 only; on other builds the module does not load and no helper is installed.
+- **Names.** The page uses the bundled Fira Sans font (SIL OFL 1.1), so names and places are shown in Latin letters only.
+- **Maximum HP and MP.** Computed without the percentage bonus of learned esper abilities, so a member with one can show a lower maximum than the game does.
+
+The companion ships no game art or text; its Fira Sans font is under the SIL OFL 1.1.
 Code: GPL-3.0-or-later.
 
 </details>

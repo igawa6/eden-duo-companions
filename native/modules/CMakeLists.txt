@@ -1110,7 +1110,7 @@ include("${CMAKE_CURRENT_LIST_DIR}/va11_hall_a.cmake")
 # plan installs is native/helper/botw/ (rebuilt by tools/botw/build_helper_plan.py).
 dsmod_add_module(dsmod-breath-of-the-wild EXCLUDE_FROM_ALL TITLE 01007EF00011E000
     SOURCES 01007EF00011E000.cpp
-    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions)
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_texture_extensions)
 target_compile_options(dsmod-breath-of-the-wild PRIVATE -Wall -Wextra -Werror)
 if(NOT ANDROID AND BUILD_TESTING)
     # Every botw_*_test.cpp is a standalone executable. A few bridge tests use the real steady
@@ -1565,7 +1565,7 @@ endif()
 # GX TPL, RFNT, LZ11 stage archives + KCL area maps). The game values are declarative points.
 dsmod_add_module(dsmod-sshd EXCLUDE_FROM_ALL TITLE 01002DA013484000
     SOURCES 01002DA013484000.cpp sshd_art.cpp sshd_dpad.cpp sshd_hudhide.cpp
-    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions)
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_texture_extensions)
 if(BUILD_TESTING AND NOT ANDROID)
     dsmod_add_test(dsmod-sshd-art KEEP_ASSERTS SOURCES sshd_art_test.cpp sshd_art.cpp sshd_dpad.cpp)
     dsmod_add_test(dsmod-sshd-dungeon-map KEEP_ASSERTS SOURCES sshd_dungeon_map_test.cpp
@@ -1632,7 +1632,7 @@ endif()
 dsmod_add_module(dsmod-totk EXCLUDE_FROM_ALL
     TITLE 0100F2C0115B6000
     SOURCES 0100F2C0115B6000.cpp totk_gamedata.h
-    EXPORTS eden_dsmod_get_module)
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_texture_extensions)
 if(BUILD_TESTING AND NOT ANDROID)
     dsmod_add_test(dsmod-totk KEEP_ASSERTS SOURCES 0100F2C0115B6000_test.cpp 0100F2C0115B6000.cpp)
 endif()
@@ -1921,3 +1921,14 @@ if(BUILD_TESTING AND NOT ANDROID)
         endif()
     endif()
 endif()
+
+# FINAL FANTASY VI (Pixel Remaster) update v458752 (build E77331AA7883B588): party, gil, play time, counters and battle read from
+# the game's UserDataManager (Unity IL2CPP); the one option that changes the game, "Hide battle menu on top" (0.7.0), goes through the
+# package's guest helper, native/helper/ff6_guest_helper.S. The helper is not built here: tools/ff6/build_helper_plan.py assembles
+# it (clang, aarch64-none-elf) from the player's own main and writes packages/FinalFantasyVI/dualscreen/guest/<build>/load-plan.json,
+# the same way tools/monster-sanctuary/build_helper_plan.py does for ms_guest_helper.S. No game assets are read or shipped.
+# Test: none yet (needs a running game).
+dsmod_add_module(dsmod-ff6 EXCLUDE_FROM_ALL
+    TITLE 0100AA001415E000
+    SOURCES 0100AA001415E000.cpp
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_texture_extensions)
