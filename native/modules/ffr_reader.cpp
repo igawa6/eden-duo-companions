@@ -114,6 +114,10 @@ uint64_t GameState::Hash() const {
     for (auto& [id, r] : records) mix(&id, 4), mix(&r.analyzed, 1), mix(&r.defeats, 4), mix(&r.revealed, 2);
     mix(&turns_valid, 1), mix(&acting, 4), mix(&acting_phase, 4);
     for (auto& t : turns) mix(&t, sizeof t);
+    for (const auto& change : changes) {
+        const int values[] = {change.actor_id, change.target_id, change.hp, change.mp, change.ko};
+        mix(values, sizeof values);
+    }
     mix(&result.showing, 1), mix(&result.exp, 4), mix(&result.gil, 4), mix(&result.ap, 4);
     for (auto& u : result.units) mix(&u.id, sizeof(int) * 6), mix(&u.dead, 1);  // (field by field: the struct has padding)
     for (auto& w : result.visions) mix(&w, sizeof w);
@@ -2590,6 +2594,62 @@ void Reader::Update(const EdenDsmodHostApi* host, GameState& out) {
     if (out.in_battle && !out.result.showing) ReadTimeline(out);  // (the results: the battle is won, its turns are over)
     else turn_now_.clear(), turn_next_.clear(), acting_ = {-1, -1};
     was_battle_ = out.in_battle;
+}
+
+void NoteBattleChanges(BattleChanges& log, GameState& s) {
+    if (!s.in_battle) {
+        log = {};
+        s.changes.clear();
+        return;
+    }
+    if (s.result.showing) {
+        log.previous.clear();
+        s.changes = log.rows;
+        return;
+    }
+
+    // the timeline identifies the active unit; a returning command menu starts a new group
+    const auto* actor = s.acting >= 0 && s.acting < int(s.battle.size()) ? &s.battle[size_t(s.acting)] : nullptr;
+    const uint64_t active = actor ? actor->unit : 0;
+    const bool choosing = s.menu.open;
+    if (active != log.actor || s.acting_phase != log.phase || choosing != log.choosing) {
+        log.actor = active;
+        log.phase = s.acting_phase;
+        log.choosing = choosing;
+        log.turn_start = log.rows.size();
+    }
+
+    // compare successive observations of the same battle unit
+    std::unordered_map<uint64_t, BattleChanges::Points> current;
+    for (const BattleUnit& unit : s.battle) {
+        if (!unit.unit) continue;
+        current.emplace(unit.unit, BattleChanges::Points{unit.id, unit.hp, unit.mp});
+        const auto old = log.previous.find(unit.unit);
+        if (old == log.previous.end() || old->second.id != unit.id) continue;
+        const int hp = unit.hp >= 0 && old->second.hp >= 0 ? unit.hp - old->second.hp : 0;
+        const int mp = unit.mp >= 0 && old->second.mp >= 0 ? unit.mp - old->second.mp : 0;
+        if (!hp && !mp) continue;
+        const bool ko = hp < 0 && unit.hp == 0;
+        auto& rows = log.rows;
+        auto match = std::find_if(rows.rbegin(), rows.rend() - log.turn_start, [&](const BattleChange& change) {
+            return change.target == unit.unit && change.target_id == unit.id;
+        });
+        if (match != rows.rend() - log.turn_start &&
+            (!hp || !match->hp || (hp > 0) == (match->hp > 0)) &&
+            (!mp || !match->mp || (mp > 0) == (match->mp > 0))) {
+            match->hp += hp;
+            match->mp += mp;
+            match->ko |= ko;
+        } else {
+            rows.push_back({unit.unit, actor ? actor->id : 0, unit.id, hp, mp, ko});
+            if (rows.size() > kBattleChangeRows) {
+                rows.erase(rows.begin());
+                if (log.turn_start) --log.turn_start;
+            }
+        }
+    }
+    log.previous = std::move(current);
+    s.changes = log.rows;
 }
 
 std::vector<std::string> StoryEntries(const std::vector<std::string>& log) {

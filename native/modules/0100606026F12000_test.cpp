@@ -941,6 +941,43 @@ struct Image {
     ffr::NameOf name() { return [this](uint32_t i) { return i < names.size() ? names[i] : std::string(); }; }
 };
 
+void BattleDamageLog() {
+    ffr::BattleChanges log;
+    ffr::GameState s;
+    s.in_battle = true;
+    s.acting = 0;
+    s.battle.resize(2);
+    s.battle[0].unit = 0x1000;
+    s.battle[0].id = 41;
+    auto& target = s.battle[1];
+    target.unit = 0x2000;
+    target.id = 42;
+    target.hp = 80;
+    target.mp = 20;
+    ffr::NoteBattleChanges(log, s);
+    CHECK(s.changes.empty());
+    const auto key = s.Hash();
+    target.hp = 5;
+    target.mp = 12;
+    ffr::NoteBattleChanges(log, s);
+    CHECK(s.changes.size() == 1 && s.changes[0].hp == -75 && s.changes[0].mp == -8);
+    CHECK(s.changes[0].actor_id == 41 && s.changes[0].target_id == 42 && s.Hash() != key);
+    target.hp = 0;
+    ffr::NoteBattleChanges(log, s);
+    ffr::NoteBattleChanges(log, s);
+    CHECK(s.changes.size() == 1 && s.changes[0].hp == -80 && s.changes[0].ko);
+    target.hp = 30;
+    ffr::NoteBattleChanges(log, s);
+    CHECK(s.changes.size() == 2 && s.changes[1].hp == 30 && !s.changes[1].ko);
+    s.acting_phase = 1;
+    target.hp = 50;
+    ffr::NoteBattleChanges(log, s);
+    CHECK(s.changes.size() == 3 && s.changes[2].hp == 20);
+    s.in_battle = false;
+    ffr::NoteBattleChanges(log, s);
+    CHECK(log.rows.empty() && s.changes.empty());
+}
+
 void TargetReaction() {
     ffr::GameState s;
     ffr::Art a;
@@ -1888,6 +1925,7 @@ int main() {
     BattleResists();
     TargetCard();
     TargetReaction();
+    BattleDamageLog();
     SavedBestiary();
     ExpCurves();
     Reflection();

@@ -271,6 +271,7 @@ struct Instance {
     Assets assets;
     std::mutex state_mu;
     ffr::GameState state;  // latest, read on the tick thread
+    ffr::BattleChanges battle_changes;
     ffr::View view;
     int before_tab = ffr::kTabMap, before_member = -1;  // what was open when the battle took over the screen
     bool map_fallback = false;  // Map was open but this place has no map: Party is shown, and Map comes back with one
@@ -827,6 +828,7 @@ void StepTalk(Instance* in, const ffr::TalkState& t, ffr::GameState& s) {
         k.off_ms = 0;
         v = ffr::View{};
         in->dex = {};
+        in->battle_changes = {};
     }
     bool ok = valid && t.valid;
     for (auto& line : t.backlog) ok = ok && !line.text.empty();
@@ -932,10 +934,18 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         StepTalk(in, talk, s);
         ffr::NoteEnemies(in->dex, s.battle, s.in_battle);
         s.bestiary = ffr::MergeBestiary(in->dex.entries, s);
+        ffr::NoteBattleChanges(in->battle_changes, s);
         in->state = std::move(s);
     } else if (in->ticks % 2 == 1 && in->reader_ok) {  // in a battle, HP, MP and the command cursor in between: ~30 times a second
         std::lock_guard<std::mutex> lk(in->state_mu);
-        if (in->state.in_battle && in->reader.RefreshBattle(host, in->state)) in->reader.RefreshMenu(host, in->state);
+        if (in->state.in_battle) {
+            if (in->reader.RefreshBattle(host, in->state)) {
+                in->reader.RefreshMenu(host, in->state);
+                ffr::NoteBattleChanges(in->battle_changes, in->state);
+            } else {
+                in->battle_changes.previous.clear();
+            }
+        }
     }
     // (the page key is computed once, below, before ffr.page is published)
     std::lock_guard<std::mutex> lk(in->state_mu);

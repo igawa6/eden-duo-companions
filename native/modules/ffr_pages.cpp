@@ -1563,6 +1563,25 @@ void TurnRow(Canvas& c, const GameState& s, const Art& a, int x, int y, int w, i
 }
 
 void TurnOrder(Canvas& c, const GameState& s, const Art& a) {
+    const int bottom = s.changes.empty() ? kH - 16 : kH - 184;
+    if (!s.changes.empty()) {
+        Panel(c, a, 30, bottom + 6, kW - 60, kH - bottom - 22);
+        c.Text(*a.title, "Damage log", 48, bottom + 32, 25, kInk);
+        int y = bottom + 58;
+        for (const BattleChange& change : s.changes) {
+            auto delta = [&](int value, const char* stat) {
+                return std::string(value > 0 ? "+" : "-") + Num(std::abs(value)) + stat;
+            };
+            const char* arrow = a.regular->Has(0x2192) ? " → " : " > ";
+            std::string line = (change.actor_id > 0 ? UnitName(a, change.actor_id) : "?") + arrow +
+                               UnitName(a, change.target_id) + "  ";
+            if (change.hp) line += delta(change.hp, " HP");
+            if (change.mp) line += (change.hp ? " · " : "") + delta(change.mp, " MP");
+            if (change.ko) line += " · KO";
+            c.Text(*a.regular, line, 48, y, 21, kInkDim, Align::Left, kW - 96);
+            y += 22;
+        }
+    }
     if (!s.turns_valid || s.turns.empty()) {
         Panel(c, a, 200, 420, kW - 400, 160);
         c.Text(*a.title, "Reading the turn order...", kW / 2, 494, 40, kInk, Align::Center, 0, kShadow);
@@ -1621,7 +1640,7 @@ void TurnOrder(Canvas& c, const GameState& s, const Art& a) {
         }
     }
     // Up next: the rest of this turn in order, then the next turn's order after a divider; two columns, top to bottom
-    const int rows_per_col = std::max(1, (kH - 16 - (top + ch + 26 + 66)) / 80);
+    const int rows_per_col = std::max(1, (bottom - (top + ch + 26 + 66)) / 80);
     struct Item { int unit, phase; bool divider, next; };
     std::vector<Item> items;
     bool skipped = false;  // (the one acting now, if the game still lists it: shown above, once)
@@ -1645,7 +1664,7 @@ void TurnOrder(Canvas& c, const GameState& s, const Art& a) {
     const int ly = top + ch + 26;
     c.Text(*a.title, "Up Next", 34, ly + 34, 36, kInk, Align::Left, 0, kShadow);
     GlowLine(c, 30, ly + 50, kW - 60, kLine);
-    const int y0 = ly + 66, rh = 80, rows = std::max(1, (kH - 16 - y0) / rh), colw = (kW - 60 - 20) / 2;
+    const int y0 = ly + 66, rh = 80, rows = std::max(1, (bottom - y0) / rh), colw = (kW - 60 - 20) / 2;
     int number = 0;
     for (size_t i = 0; i < items.size() && int(i) < rows * 2; ++i) {
         const int col = int(i) / rows, row = int(i) % rows;

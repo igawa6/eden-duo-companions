@@ -419,6 +419,23 @@ struct DialogLine {
 // The page's lines from the log: up to kTalkTail ending `scroll` lines before the newest (the newest shown last)
 void TalkTail(const TalkLog& log, int scroll, std::vector<DialogLine>& out);
 
+constexpr size_t kBattleChangeRows = 5;
+struct BattleChange {
+    uint64_t target = 0;
+    int actor_id = 0, target_id = 0;
+    int hp = 0, mp = 0;
+    bool ko = false;
+};
+struct BattleChanges {
+    struct Points { int id, hp, mp; };
+    std::unordered_map<uint64_t, Points> previous;
+    std::vector<BattleChange> rows;
+    uint64_t actor = 0;
+    int phase = 0;
+    bool choosing = false;
+    size_t turn_start = 0;
+};
+
 struct GameState {
     bool in_game = false;  // a field (or card game) game mode is running: not the title or boot screens
     bool save_ok = false;
@@ -435,6 +452,7 @@ struct GameState {
     bool in_battle = false;
     std::vector<BattleUnit> battle;
     BattleMenu menu;
+    std::vector<BattleChange> changes;  // the latest observed HP and MP changes in this battle
     std::vector<TurnEntry> turns;  // the timeline: who is still to act this turn (in order), then the next turn's order
     bool turns_valid = false;
     BattleResult result;
@@ -457,6 +475,7 @@ struct GameState {
     int tracked_quest = -1;     // CPP_QuestSubsystem.PreferredQuestId
     uint64_t Hash() const;
 };
+void NoteBattleChanges(BattleChanges& log, GameState& s);
 // The Bestiary's list: the enemies met in this launch (in that order), then every other monster the save knows (scanned, or won
 // against: its records, by id), each with its record's wins and the unit table's stats when they were read (s.table_enemies).
 // Allies, the guest and visions are left out. Without readable records, the enemies met alone.
