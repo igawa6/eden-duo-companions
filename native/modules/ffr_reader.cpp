@@ -926,8 +926,8 @@ void Reader::ReadIcons(MapState& m) {
                 if (std::abs(g.x - x) < 50 && std::abs(g.y - y) < 50) dup = true, g.main = g.main || (kind & 1), g.side = g.side || (kind & 2);
             if (!dup) m.goals.push_back({x, y, (kind & 1) != 0, (kind & 2) != 0});
         }
-        if (icon) m.icons.push_back({x, y, icon});
-        return m.icons.size() < 96;
+        if (icon) m.icons.push_back({x, y, icon});  // (Frame drops the duplicates, then keeps the manifest's 64 markers)
+        return true;  // every entry: a dense town's icons must not cut off the objectives after them
     });
     // the main story's first, so the gold one is drawn over the others
     std::stable_sort(m.goals.begin(), m.goals.end(), [](const MapState::Goal& a, const MapState::Goal& b) { return a.main > b.main; });

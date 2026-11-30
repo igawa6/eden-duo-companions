@@ -11,6 +11,19 @@ void SessionChecks() {
     assert(Frame(map).icons.size() == 2);
     map.icons.clear();
     assert(Frame(map).icons.empty());
+    // a dense town: more raw entries than the manifest's markers, many of them the same marker read twice; the frame keeps
+    // kMaxIcons distinct ones and every objective
+    for (int i = 0; i < 90; ++i) {
+        map.icons.push_back({double(i % 10), double(i / 10), "shop"});
+        map.icons.push_back({double(i % 10), double(i / 10), "shop"});
+    }
+    map.goals = {{5, 5, true, false}, {1, 9, false, true}};
+    const MapFrame dense = Frame(map);
+    assert(int(dense.icons.size()) == kMaxIcons && dense.goal.size() == 2);
+    for (size_t i = 0; i < dense.icons.size(); ++i)
+        for (size_t j = i + 1; j < dense.icons.size(); ++j)
+            assert(dense.icons[i].x != dense.icons[j].x || dense.icons[i].y != dense.icons[j].y);
+    map.icons.clear(), map.goals.clear();
     map.valid = false;
     assert(Frame(map).mode == 0);
     Instance in;
