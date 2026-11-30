@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <map>
+#include <memory>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -43,6 +44,13 @@ struct ConsumableInfo {
     int skill = -1;
     int kind = kOther;   // the skill's parameterType (HitPoint, MagicPoint), or a revive (its defaultTargetState Dead)
     bool party = false;  // TargetType Group: the whole party at once
+};
+
+// What the descriptions' {{EffectNParamM}} tokens name: a skill's effects (SKILL_EFFECT_DATA, table 29), in order, each its ParamList
+using EffectParams = std::vector<std::vector<int>>;
+struct SkillEffects {
+    std::unordered_map<int, EffectParams> skills;    // SKILL_DATA (table 25) id
+    std::unordered_map<int, EffectParams> passives;  // PASSIVE_SKILL_DATA (table 26) id
 };
 
 // A quest as the game's journal shows it (CPP_QuestSubsystem.QuestDataMap: QuestData)
@@ -292,6 +300,7 @@ struct GameState {
     std::string status;  // diagnostic
     std::unordered_map<int, EquipInfo> equipment;  // from the game's equipment table (static)
     std::unordered_map<int, ConsumableInfo> consumables;  // from the game's consumables and skill tables (static)
+    std::shared_ptr<const SkillEffects> effects;  // from the game's skill and effect tables (static), null until read
     std::vector<Quest> quests;  // the journal: the game's quests (read about once a second)
     int tracked_quest = -1;     // CPP_QuestSubsystem.PreferredQuestId
     uint64_t Hash() const;

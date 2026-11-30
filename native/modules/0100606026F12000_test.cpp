@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <cstring>
 #include <map>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -169,16 +170,16 @@ void Taps() {
     };
     s.menu.cursor = 1;
     s.menu.focus = s.menu.entries[1];
-    CHECK(ffr::ActionDescription(art, s.menu) == "Guard");
+    CHECK(ffr::ActionDescription(art, s) == "Guard");
     s.menu.cursor = 3;
-    CHECK(ffr::ActionDescription(art, s.menu).empty());
+    CHECK(ffr::ActionDescription(art, s).empty());
     s.menu.focus = s.menu.entries[3];
-    CHECK(ffr::ActionDescription(art, s.menu) == "Heal");
+    CHECK(ffr::ActionDescription(art, s) == "Heal");
     s.menu.state = 1;
     s.menu.path = {{1, 7}, {2, 1}};
-    CHECK(ffr::ActionDescription(art, s.menu) == "Heal");
+    CHECK(ffr::ActionDescription(art, s) == "Heal");
     s.menu.open = false;
-    CHECK(ffr::ActionDescription(art, s.menu).empty());
+    CHECK(ffr::ActionDescription(art, s).empty());
     s = Battle();
     // A second subcolumn keeps a fifth enemy reachable on the first of four aligned rows.
     for (int i = 0; i < 3; ++i) s.battle.push_back(Unit(7 + i, true, 12 + i));
@@ -562,6 +563,63 @@ void Pages() {
     }
 }
 
+// The descriptions' {{EffectNParamM}} tokens take the skill's effect parameters; nothing between braces ever shows raw.
+void Descriptions() {
+    using ffr::ResolveTokens;
+    const ffr::EffectParams ferocity = {{1, 40, 2}};  // synthetic: Effect1Param2 = 40
+    CHECK(ResolveTokens("Raises ATK by {{Effect1Param2}}%.", &ferocity) == "Raises ATK by 40%.");
+    const ffr::EffectParams two = {{5, -15}, {3, 25}};
+    CHECK(ResolveTokens("{{Effect1Param2}} DEF, {{Effect2Param2}}% MAG for {{Effect2Param1}} turns", &two) == "-15 DEF, 25% MAG for 3 turns");
+    const std::string mark = ffr::kTokenUnknown;
+    CHECK(ResolveTokens("Up {{Effect3Param1}}%", &two) == "Up " + mark + "%");  // no third effect
+    CHECK(ResolveTokens("{{Effect1Param9}}", &two) == mark);                     // no ninth parameter
+    CHECK(ResolveTokens("{{Turn}} turns", &two) == mark + " turns");             // a token of another kind
+    CHECK(ResolveTokens("{{Effect1Param1}}", nullptr) == mark);                    // a skill without effects
+    CHECK(ResolveTokens("{{Effect0Param1}}", &two) == mark);
+    CHECK(ResolveTokens("Plain text, {braces} kept.", nullptr) == "Plain text, {braces} kept.");
+    CHECK(ResolveTokens("Cut {{Effect1Par", &two) == "Cut " + mark);               // an unclosed token
+    CHECK(ResolveTokens("", &two).empty());
+
+    // one resolver for the battle banner and the item pages: a skill, a consumable (its skill), a piece of gear (its passives)
+    ffr::GameState s;
+    auto fx = std::make_shared<ffr::SkillEffects>();
+    fx->skills[400110] = ferocity;
+    fx->skills[100010] = {{1, 120}};
+    fx->passives[900] = {{30, 1, 2}};
+    s.effects = fx;
+    s.consumables[1].skill = 100010;
+    s.equipment[10001].passives = {900};
+    ffr::Art art;
+    const std::string long_text = "Steels the user's resolve, raising ATK by {{Effect1Param2}}% until the end of the battle; "
+                                  "the effect stacks with other buffs and cannot be dispelled by the enemy.";
+    art.text = [&](const std::string& ns, const std::string& key) {
+        if (ns == "ST_SkillDescription" && key == "SkillDescription400110") return long_text;
+        if (ns == "ST_SkillDescription" && key == "SkillDescription400120") return std::string("Hits {{Effect1Param1}} times");
+        if (ns == "ST_ConsumablesDescription" && key == "ConsumablesDescription1") return std::string("Restores {{Effect1Param2}} HP.");
+        if (ns == "ST_EquipmentDescription" && key == "EquipmentDescription10001") return std::string("Max HP +{{Effect1Param1}}%");
+        if (ns == "ST_VisionDescription") return std::string("A vision.");
+        return std::string();
+    };
+    s.menu.valid = s.menu.open = true;
+    s.menu.state = 1;
+    s.menu.path = {{1, 400110}};
+    const std::string banner = ffr::ActionDescription(art, s);
+    CHECK(banner.find("raising ATK by 40% until") != std::string::npos && banner.find("{{") == std::string::npos);
+    CHECK(banner.size() == long_text.size() - std::string("{{Effect1Param2}}").size() + 2);  // the whole long text, nothing cut
+    s.menu.path = {{1, 400120}};  // a skill the tables do not hold
+    CHECK(ffr::ActionDescription(art, s) == "Hits " + mark + " times");
+    s.menu.path = {{2, 1}};
+    CHECK(ffr::ActionDescription(art, s) == "Restores 120 HP.");
+    CHECK(ffr::ItemDesc(art, s, 1) == "Restores 120 HP.");
+    CHECK(ffr::ItemDesc(art, s, 10001) == "Max HP +30%");
+    CHECK(ffr::ItemDesc(art, s, 13001) == "A vision.");
+    s.effects.reset();  // the tables are not read yet: the mark, and the page redraws once they are
+    const auto before = s.Hash();
+    CHECK(ffr::ItemDesc(art, s, 1) == "Restores " + mark + " HP.");
+    s.effects = fx;
+    CHECK(s.Hash() != before);
+}
+
 }  // namespace
 
 #ifdef FFR_INTEGRATION_TESTS
@@ -584,6 +642,7 @@ int main() {
     Bestiary();
     Story();
     Pages();
+    Descriptions();
     std::printf("ffr: %d checks passed\n", g_checks);
     return 0;
 }

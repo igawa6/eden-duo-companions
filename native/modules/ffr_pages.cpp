@@ -38,15 +38,65 @@ std::string ItemName(const Art& a, int id) {
     else s = a.text("ST_ArtifactName", "ArtifactName" + std::to_string(id));
     return s.empty() ? "#" + std::to_string(id) : s;
 }
-std::string ItemDesc(const Art& a, int id) {
+}  // namespace
+
+std::string ResolveTokens(const std::string& text, const EffectParams* effects) {
+    std::string out;
+    size_t at = 0;
+    while (at < text.size()) {
+        const size_t open = text.find("{{", at);
+        if (open == std::string::npos) break;
+        out.append(text, at, open - at);
+        const size_t close = text.find("}}", open + 2);
+        const std::string token = text.substr(open + 2, close == std::string::npos ? std::string::npos : close - open - 2);
+        at = close == std::string::npos ? text.size() : close + 2;
+
+        // {{EffectNParamM}} -> the effect's parameter, anything else -> the mark
+        int n = 0, m = 0, used = 0;
+        const bool parsed = std::sscanf(token.c_str(), "Effect%dParam%d%n", &n, &m, &used) == 2 && size_t(used) == token.size();
+        const size_t e = size_t(n - kTokenBase), p = size_t(m - kTokenBase);
+        const bool held = parsed && effects && n >= kTokenBase && m >= kTokenBase && e < effects->size() && p < (*effects)[e].size();
+        out += held ? std::to_string((*effects)[e][p]) : kTokenUnknown;
+    }
+    out.append(text, at);
+
+    return out;
+}
+
+namespace {
+// The effects a description's tokens name: a skill's, or the passives of a piece of gear, one after the other
+const EffectParams* Effects(const std::unordered_map<int, EffectParams>& table, int id) {
+    auto it = table.find(id);
+    return it == table.end() ? nullptr : &it->second;
+}
+}  // namespace
+
+std::string ItemDesc(const Art& a, const GameState& state, int id) {
+    // the item's effects: a consumable's skill, a piece of gear's passives
+    const EffectParams* effects = nullptr;
+    EffectParams gear;
+    if (state.effects && id < 10000) {
+        auto it = state.consumables.find(id);
+        if (it != state.consumables.end()) effects = Effects(state.effects->skills, it->second.skill);
+    } else if (state.effects && id < 13000) {
+        auto it = state.equipment.find(id);
+        if (it != state.equipment.end())
+            for (int p : it->second.passives)
+                if (const EffectParams* e = Effects(state.effects->passives, p)) gear.insert(gear.end(), e->begin(), e->end());
+        effects = &gear;
+    }
+
     std::string s;
     if (id < 10000) s = a.text("ST_ConsumablesDescription", "ConsumablesDescription" + std::to_string(id));
     else if (id < 13000) s = a.text("ST_EquipmentDescription", "EquipmentDescription" + std::to_string(id));
     else if (id < 14000) s = a.text("ST_VisionDescription", "VisionDescription" + std::to_string(id));
     else if (id < 30000) s = a.text("ST_ValuableDescription", "ValuableDescription" + std::to_string(id));
     else s = a.text("ST_ArtifactDescription", "ArtifactDescription" + std::to_string(id));
-    return s == "None" ? "" : s;
+
+    return s == "None" ? "" : ResolveTokens(s, effects);
 }
+
+namespace {
 int Category(int id) {
     if (id < 10000) return 0;
     if (id < 14000) return 1;
@@ -393,7 +443,7 @@ void ItemList(Canvas& c, const GameState& s, const View& v, const Art& a) {
     ScrollBar(c, kW - 18, top, kItemRows, kItemRowH, v.item_scroll, int(items.size()));
     const int dy = top + kItemRows * kItemRowH + 6;
     Description(c, a, 30, dy, kW - 60, kTabBarY - dy - 14,
-                v.item_sel >= 0 && v.item_sel < int(items.size()) ? ItemDesc(a, items[size_t(v.item_sel)].id) : "",
+                v.item_sel >= 0 && v.item_sel < int(items.size()) ? ItemDesc(a, s, items[size_t(v.item_sel)].id) : "",
                 "Tap an item to read its description. Swipe to scroll.");
 }
 
@@ -458,7 +508,7 @@ void ItemsUse(Canvas& c, const GameState& s, const View& v, const Art& a) {
     const std::string why = ActWhy(v.act, false);
     if (!why.empty() && (!has_sel || sel.field)) hint = why;
     const bool show_desc = has_sel && sel.field && v.act == View::kActNow;
-    Description(c, a, 30, dy, kW - 60, dh, show_desc ? ItemDesc(a, items[size_t(v.item_sel)].id) : "", hint);
+    Description(c, a, 30, dy, kW - 60, dh, show_desc ? ItemDesc(a, s, items[size_t(v.item_sel)].id) : "", hint);
     // The party: each member's HP and MP, lit when the selected item can be used on them
     const auto members = UseTargets(s);
     const auto boxes = UseCards(members.size());
@@ -575,7 +625,7 @@ void Equip(Canvas& c, const GameState& s, const View& v, const Art& a) {
         Panel(c, a, 30, dy, kEqSlotW, dh);
         c.SetClip(30, dy, kEqSlotW, dh);
         const int worn = SlotItem(u, v.eq_slot);
-        const std::string d = worn > 0 ? ItemDesc(a, worn) : "";
+        const std::string d = worn > 0 ? ItemDesc(a, s, worn) : "";
         if (!d.empty()) {
             const auto lines = Wrap(*a.regular, d, 23, float(kEqSlotW - 40));
             for (int i = 0; i < int(lines.size()) && i < 3; ++i) {
@@ -652,7 +702,7 @@ void Equip(Canvas& c, const GameState& s, const View& v, const Art& a) {
         // its stat changes against what is worn (none for the worn piece, or a piece that changes nothing), then what it does in
         // the game's words: on the line below the changes, or on both lines when there are none
         const int changes = worn ? 0 : Deltas(c, s, a, now_id, id, lx + 92, y + 66, 4);
-        const std::string d = ItemDesc(a, id);
+        const std::string d = ItemDesc(a, s, id);
         const float dw = float(lw - 92 - 40);
         if (changes) {
             c.Text(*a.regular, d, float(lx + 92), float(y + 94), 20, kInkFaint, Align::Left, dw);
@@ -1096,7 +1146,7 @@ void Battle(Canvas& c, const GameState& s, const Art& a) {
     }
     for (auto& cd : g.cards) UnitCard(c, s, a, cd, BattleName(s, a, cd.unit));
     CommandWindow(c, s, a, g);
-    const std::string description = ActionDescription(a, s.menu);
+    const std::string description = ActionDescription(a, s);
     if (!description.empty()) {
         Panel(c, a, 24, kWinB + 8, kW - 48, kH - kWinB - 22);
         const auto lines = Wrap(*a.regular, description, 26, kW - 96);
@@ -1484,7 +1534,8 @@ std::string ActionName(const Art& a, const ActionRef& r) {
     return n.empty() ? "#" + id : n;
 }
 
-std::string ActionDescription(const Art& a, const BattleMenu& menu) {
+std::string ActionDescription(const Art& a, const GameState& s) {
+    const BattleMenu& menu = s.menu;
     if (!menu.valid || !menu.open) return {};
     ActionRef selected;
     if (menu.state == 1 && !menu.path.empty()) selected = menu.path.back();
@@ -1493,10 +1544,12 @@ std::string ActionDescription(const Art& a, const BattleMenu& menu) {
         if (!(selected == menu.focus)) return {};
     } else return {};
     if (selected.id <= 0) return {};
-    if (selected.cat == 2) return ItemDesc(a, selected.id);
+    if (selected.cat == 2) return ItemDesc(a, s, selected.id);
     if (selected.cat != 1 || selected.id < 1000) return {};
     const auto desc = a.text("ST_SkillDescription", "SkillDescription" + std::to_string(selected.id));
-    return desc == "None" ? "" : desc;
+    const EffectParams* effects = s.effects ? Effects(s.effects->skills, selected.id) : nullptr;
+
+    return desc == "None" ? "" : ResolveTokens(desc, effects);
 }
 
 BattleTap BattleHit(const GameState& s, int x, int y) {

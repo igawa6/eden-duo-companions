@@ -109,6 +109,8 @@ uint64_t GameState::Hash() const {
     for (auto& i : result.items) mix(&i, sizeof i);
     for (auto& e : bestiary) mix(&e.id, 4), mix(&e.seen, 4), mix(&e.level, 4), mix(&e.max_hp, 4);
     mix(&in_dialog, 1), mix(&dialog_total, 4);
+    const bool effects_read = effects != nullptr;  // the descriptions' tokens fill in once the tables are read
+    mix(&effects_read, 1);
     for (auto& d : dialog) mix(d.speaker.data(), d.speaker.size()), mix(d.text.data(), d.text.size());
     return h;
 }
