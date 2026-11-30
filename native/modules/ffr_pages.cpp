@@ -138,12 +138,21 @@ void Header(Canvas& c, const GameState& s, const Art& a, const std::string& titl
         if (const Image* gi = a.image(Ui("Icon/Menu/ICON_Menu_GILL"))) c.Blit(*gi, int(950 - gw - 54), 34, 44, 44);
         c.Text(*a.bold, gil, 950, 72, 38, kInk, Align::Right, 0, kShadow);
         c.Text(*a.regular, "Gil", 958, 72, 24, kGold);
-        const int t = int(s.play_time);
-        char buf[32];
-        std::snprintf(buf, sizeof buf, "%d:%02d", t / 3600, (t / 60) % 60);
-        c.Fill(1010, 34, 2, 44, kLineDim);
-        c.Text(*a.regular, "Time", 1030, 72, 24, kInkDim);
-        c.Text(*a.bold, buf, 1208, 72, 38, kInk, Align::Right, 0, kShadow);
+        c.Fill(1004, 18, 2, 76, kLineDim);
+        std::string device;
+        char buf[48];
+        if (s.clock_minute >= 0) {
+            std::snprintf(buf, sizeof buf, "%02d:%02d", s.clock_minute / 60, s.clock_minute % 60);
+            device = buf;
+        }
+        if (s.battery_pct >= 0) {
+            if (!device.empty()) device += "   ";
+            device += (s.charging ? "+" : "") + std::to_string(s.battery_pct) + "%";
+        }
+        c.Text(*a.bold, device, 1210, 50, 32, kInk, Align::Right, 192, kShadow);
+        const int minutes = int(s.play_time / 60);
+        std::snprintf(buf, sizeof buf, "Play %d:%02d", minutes / 60, minutes % 60);
+        c.Text(*a.regular, buf, 1210, 86, 23, kInkDim, Align::Right, 192, kShadow);
     }
 }
 

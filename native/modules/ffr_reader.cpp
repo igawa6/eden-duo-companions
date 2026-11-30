@@ -60,6 +60,13 @@ uint64_t GameState::Hash() const {
     mix(&save_ok, 1);
     mix(&in_game, 1);
     mix(&money, 4);
+    if (!in_battle) {
+        const int minutes = int(play_time / 60);
+        mix(&minutes, sizeof minutes);
+        mix(&clock_minute, sizeof clock_minute);
+        mix(&battery_pct, sizeof battery_pct);
+        mix(&charging, sizeof charging);
+    }
     for (int p : party) mix(&p, 4);
     mix(&guest, 4);
     for (auto& u : units) {

@@ -16,6 +16,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <ctime>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -333,6 +334,8 @@ struct Instance {
     double view_zoom[2] = {1.0, 1.0};  // the host's own view zoom on top (a pinch), as last read
     int reset = -1;               // Home: the map view the host is to send home on this sample (enforce), -1 none
     uint64_t serial = 0, last_key = 0, map_serial = 0;
+    std::time_t wall_minute = -1;
+    int local_minute = -1;
     uint32_t ticks = 0;
     std::string page_key;
     // The conversation log: the game's backlog merged into a log of the whole conversation (the backlog keeps only its newest
@@ -868,6 +871,27 @@ void NewPageIfChanged(Instance* in) {  // state_mu held
     }
 }
 
+void UpdateHeader(Instance* in, const EdenDsmodHostApi* host, std::time_t now, ffr::GameState& s) {
+    if (now >= 0 && in->wall_minute != now / 60) {
+        std::tm local{};
+#ifdef _WIN32
+        const bool ok = localtime_s(&local, &now) == 0;
+#else
+        const bool ok = localtime_r(&now, &local) != nullptr;
+#endif
+        in->local_minute = ok ? 60 * local.tm_hour + local.tm_min : -1;
+        in->wall_minute = now / 60;
+    }
+    s.clock_minute = in->local_minute;
+    s.battery_pct = -1;
+    s.charging = false;
+    if (host->get_i64 && host->get_i64(host->userdata, "@device.battery_present", 0) == 1) {
+        const auto pct = host->get_i64(host->userdata, "@device.battery_pct", -1);
+        if (pct >= 0 && pct <= 100) s.battery_pct = int(pct);
+        s.charging = host->get_i64(host->userdata, "@device.charging", 0) == 1;
+    }
+}
+
 void Sample(void* p, const EdenDsmodHostApi* host) {
     auto* in = static_cast<Instance*>(p);
     in->host.userdata = host->userdata;
@@ -876,6 +900,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         ffr::GameState s;
         if (in->reader_ok) in->reader.Update(host, s);
         else s.status = "Unsupported game version";
+        if (s.save_ok && !s.in_battle) UpdateHeader(in, host, std::time(nullptr), s);
         ffr::TalkState talk;
         if (in->reader_ok && s.in_game) in->reader.ReadTalk(host, talk, !s.in_battle);  // (also in a battle, without the object rescan: the log keeps its lines)
         std::lock_guard<std::mutex> lk(in->state_mu);

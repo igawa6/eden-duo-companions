@@ -266,6 +266,8 @@ struct GameState {
     bool in_game = false;  // a field (or card game) game mode is running: not the title or boot screens
     bool save_ok = false;
     uint64_t save_object = 0;
+    int clock_minute = -1, battery_pct = -1;
+    bool charging = false;
     int money = 0, difficulty = 0;
     float play_time = 0;
     std::vector<int> party;
