@@ -157,6 +157,8 @@ struct PointLayout {
     int key_size = 0, stride = 0;   // the map's key and element size
     int64_t hp = -1, lb = -1;       // HitPoint's and LimitBurstPoint's raw values
     int type_size = 0, level = -1, max_level = -1;
+    int predict_enabled = -1;
+    uint8_t predict_mask = 0;
 };
 PointLayout PointLayoutOf(uint64_t vm_cls, uint64_t point_cls, const MemRead& read, const NameOf& name);
 // One gauge of a unit view model, its type checked against the gauge's own ParamType; false when there is none or a read fails
@@ -165,6 +167,7 @@ struct Gauge {
     bool Full() const { return (max > 0 && cur >= max) || (max_level > 0 && level >= max_level); }
 };
 bool ReadGauge(uint64_t vm, int64_t type, const PointLayout& l, const MemRead& read, Gauge& out);
+int PredictedHp(uint64_t vm, const PointLayout& layout, const MemRead& read, const NameOf& name);
 // What a battle shows of an enemy's affinities: CPP_VM_BtlUnitParam.ElemResistDataList (+0x100, diagnostic 1), an array of
 // UIUnitElemResistData {element, resistance, bIsAnalyzed}, found by name and vouched by UniqueID +0x198 and TargetSelectState
 // +0x1ba. The elements are named by their enum's entries (kElements).
@@ -331,6 +334,7 @@ struct BattleUnit {
     Affinities aff;      // an enemy's reactions to the elements (its UNIT_PARAMETER row, held at +0xc8)
     std::vector<UnitStatus> status;  // its ailments and stat changes (its view model), empty when none or not read
     bool status_ok = false;          // read and vouched (else the card shows none rather than a guess)
+    int predicted_hp = -1;
     Gauge lb;                        // an ally's Limit Burst gauge (its view model's LimitBurstPoint), -1s when not read
 };
 

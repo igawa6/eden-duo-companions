@@ -1168,6 +1168,45 @@ struct GaugeImage {
     }
 };
 
+void TargetHpPreview() {
+    GaugeImage gi;
+    const auto read = gi.m.read();
+    const auto name = gi.m.name();
+    const auto layout = ffr::PointLayoutOf(gi.vm_cls, gi.point_cls, read, name);
+    auto predicted = [&](bool enabled, int hp) {
+        const auto gauge = gi.gauge(3, 300, 500, 0, 0, enabled, hp);
+        return ffr::PredictedHp(gi.vm({{3, gauge}}), layout, read, name);
+    };
+    CHECK(predicted(true, 161) == 161);
+    CHECK(predicted(true, 0) == 0);
+    CHECK(predicted(true, 501) == -1);
+    CHECK(predicted(false, 161) == -1);
+    CHECK(predicted(true, -1) == -1);
+    ffr::GameState s;
+    ffr::Art a;
+    a.text = [](const std::string&, const std::string&) { return std::string(); };
+    a.image = [](const std::string&) -> const ffr::Image* { return nullptr; };
+    s.battle.resize(1);
+    auto& enemy = s.battle.front();
+    enemy.id = 71;
+    enemy.unit = 0x1000;
+    enemy.enemy = true;
+    enemy.hp = 300;
+    enemy.max_hp = 500;
+    s.menu.valid = s.menu.open = true;
+    s.menu.state = 1;
+    s.menu.targets = {enemy.unit};
+    const auto key = s.Hash();
+    enemy.predicted_hp = 161;
+    CHECK(ffr::TargetOf(a, s, 0).hp == "HP 300 > 161" && s.Hash() != key);
+    s.menu.targets.clear();
+    CHECK(ffr::TargetOf(a, s, 0).hp == "HP 300 / 500");
+    const auto point = ffr::FindProperty(gi.pred_cls, "Point", read, name);
+    const auto other = gi.m.prop("IntProperty", "OtherPoint", 0x38, 4);
+    gi.m.put(point.field + 0x18, other, 8);
+    CHECK(predicted(true, 161) == -1);
+}
+
 // Battle: an ally's Limit Burst gauge (ParamPoint[LimitBurstPoint], diagnostic 5: 51 / 100, MaxLevel 1, CurrentLevel 0), a small bar
 // under its MP, gold once full
 void LimitBurst() {
@@ -1922,6 +1961,7 @@ int main() {
     Statuses();
     StatusList();
     LimitBurst();
+    TargetHpPreview();
     BattleResists();
     TargetCard();
     TargetReaction();

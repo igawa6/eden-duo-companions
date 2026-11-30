@@ -108,7 +108,7 @@ uint64_t GameState::Hash() const {
         mix(v, sizeof v), mix(&b.enemy, 1), mix(&b.staggered, 1), mix(&b.owner, 8), mix(&b.uid, 4), mix(&b.face, 4);
         mix(&b.aff.ok, 1), mix(b.aff.of, sizeof b.aff.of), mix(&b.status_ok, 1);
         for (auto& t : b.status) mix(t.name.data(), t.name.size()), mix(&t.kind, 4);
-        mix(&b.lb, sizeof b.lb);
+        mix(&b.lb, sizeof b.lb), mix(&b.predicted_hp, sizeof b.predicted_hp);
     }
     mix(&records_ok, 1);
     for (auto& [id, r] : records) mix(&id, 4), mix(&r.analyzed, 1), mix(&r.defeats, 4), mix(&r.revealed, 2);
@@ -1302,6 +1302,9 @@ void Reader::ReadTimeline(GameState& s) {
         b.uid = g_.Get<int32_t>(it->second + 0x198);  // UniqueID
         const PointLayout& points = Points(it->second);
         if (!b.enemy) ReadGauge(it->second, points.lb, points, read, b.lb);
+        if (s.menu.valid && s.menu.open && s.menu.state == 1 && !s.menu.targets.empty() &&
+            b.unit && b.unit == s.menu.targets.front())
+            b.predicted_hp = PredictedHp(it->second, points, read, name);
         // the elements the battle shows as seen: revealed on the card and in the Bestiary, as the save's own record would
         if (b.enemy && s.records_ok) {
             const uint64_t cls = g_.Get<uint64_t>(it->second + 0x10);
@@ -2109,15 +2112,18 @@ PointLayout PointLayoutOf(uint64_t vm_cls, uint64_t point_cls, const MemRead& re
     }
     const Property level = FindProperty(point_cls, "CurrentLevel", read, name), max_level = FindProperty(point_cls, "MaxLevel", read, name);
     l.level = level.cls == "IntProperty" ? level.offset : -1, l.max_level = max_level.cls == "IntProperty" ? max_level.offset : -1;
+    const Property predict = FindProperty(point_cls, "PredictPointVM", read, name);
+    const Property enabled = FindProperty(point_cls, "bEnablePredict", read, name);
+    if (predict.cls == "ObjectProperty" && predict.offset == 0xc0 && enabled.offset == 0xc8)
+        BoolBits(enabled, read, l.predict_enabled, l.predict_mask);
     l.key_size = key.size, l.stride = MapStride(key.size, 8), l.type_size = type.size;
     l.ok = true;
 
     return l;
 }
 
-bool ReadGauge(uint64_t vm, int64_t type, const PointLayout& l, const MemRead& read, Gauge& out) {
-    out = {};
-    if (!l.ok || type < 0) return false;
+static uint64_t GaugeObject(uint64_t vm, int64_t type, const PointLayout& l, const MemRead& read) {
+    if (!l.ok || type < 0) return 0;
 
     // the gauge of that type in the view model's map, and its own ParamType the same
     uint64_t gauge = 0;
@@ -2126,15 +2132,51 @@ bool ReadGauge(uint64_t vm, int64_t type, const PointLayout& l, const MemRead& r
         if (read(e, &key, size_t(l.key_size)) && key == type) read(e + uint64_t(MapValueOffset(l.key_size, 8)), &gauge, 8);
         return !gauge;
     });
-    int32_t points[2] = {};  // CurrentPoint, MaxPoint
     int64_t own = 0;
-    if (!gauge || !read(gauge + 0xb8, points, 8) || !read(gauge + 0xd8, &own, size_t(l.type_size)) || own != type || points[1] <= 0) return false;
+
+    return gauge && read(gauge + 0xd8, &own, size_t(l.type_size)) && own == type ? gauge : 0;
+}
+
+bool ReadGauge(uint64_t vm, int64_t type, const PointLayout& l, const MemRead& read, Gauge& out) {
+    out = {};
+    const uint64_t gauge = GaugeObject(vm, type, l, read);
+    int32_t points[2] = {};  // CurrentPoint, MaxPoint
+    if (!gauge || !read(gauge + 0xb8, points, 8) || points[1] <= 0) return false;
 
     out.cur = points[0], out.max = points[1];
     if (l.level >= 0) read(gauge + uint64_t(l.level), &out.level, 4);
     if (l.max_level >= 0) read(gauge + uint64_t(l.max_level), &out.max_level, 4);
 
     return true;
+}
+
+int PredictedHp(uint64_t vm, const PointLayout& l, const MemRead& read, const NameOf& name) {
+    if (l.predict_enabled < 0 || !l.predict_mask) return -1;
+    const uint64_t gauge = GaugeObject(vm, l.hp, l, read);
+    uint8_t flags = 0;
+    int32_t max = 0;
+    uint64_t prediction = 0, cls = 0;
+    uint32_t cls_name = 0;
+    if (!gauge || !read(gauge + uint64_t(l.predict_enabled), &flags, 1) || !(flags & l.predict_mask) ||
+        !read(gauge + 0xbc, &max, 4) || max <= 0 ||
+        !read(gauge + 0xc0, &prediction, 8) || !prediction ||
+        !read(prediction + 0x10, &cls, 8) || !cls ||
+        !read(cls + 0x18, &cls_name, 4) || name(cls_name) != "CPP_VM_Point") return -1;
+
+    // require a unique integer point in the prediction object
+    std::vector<int> offsets;
+    WalkProperties(cls, read, name, [&](uint64_t field, const std::string& kind, auto&, auto& fname) {
+        if (kind != "IntProperty") return false;
+        const std::string label = fname(field + 0x20);
+        if (label.find("Point") != std::string::npos && label.find("Max") == std::string::npos) {
+            const Property p = PropertyAt(field, read, name);
+            if (p.size == 4 && p.offset >= 0x28) offsets.push_back(p.offset);
+        }
+        return false;
+    });
+    int32_t hp = -1;
+
+    return offsets.size() == 1 && read(prediction + uint64_t(offsets[0]), &hp, 4) && hp >= 0 && hp <= max ? hp : -1;
 }
 
 ResistLayout ResistLayoutOf(uint64_t vm_cls, const MemRead& read, const NameOf& name) {

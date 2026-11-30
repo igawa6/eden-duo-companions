@@ -1093,6 +1093,16 @@ std::string TargetReaction(const GameState& s, int index) {
     return affinity.ok && reaction < std::size(labels) ? labels[reaction] : "";
 }
 
+std::string BattleHp(const BattleUnit& unit, int prediction, const Font* font) {
+    const std::string hp = "HP " + Num(unit.hp);
+    if (prediction >= 0) {
+        const char* arrow = font && font->Has(0x2192) ? " → " : " > ";
+        return hp + arrow + Num(prediction);
+    }
+
+    return hp + (unit.max_hp > 0 ? " / " + Num(unit.max_hp) : "");
+}
+
 void UnitCard(Canvas& c, const GameState& s, const Art& a, const Geom::Card& cd, const std::string& name) {
     const BattleUnit& b = s.battle[size_t(cd.unit)];
     const int x = cd.x, y = cd.y, w = cd.w, h = cd.h;
@@ -1145,7 +1155,7 @@ void UnitCard(Canvas& c, const GameState& s, const Art& a, const Geom::Card& cd,
         c.Text(*a.regular, pills[i], px + pill_w[i] / 2, y + 22, 15, kInk, Align::Center, pill_w[i] - 4);
         px -= 4;
     }
-    const std::string hp = "HP " + Num(b.hp) + (b.max_hp > 0 ? " / " + Num(b.max_hp) : "");
+    const std::string hp = BattleHp(b, targeted ? b.predicted_hp : -1, a.regular);
     c.Text(*a.regular, hp, tx, y + 47, 20, kInkDim, Align::Left, foe && (w >= 245 || targeted) ? tw * 0.55f : tw);
     Bar(c, tx, y + 51, tw, 8, b.hp, b.max_hp, foe ? kFoe : kHp, foe ? kFoeBack : kHpBack);
     const int value = foe ? b.bp : b.mp, max = foe ? b.max_bp : b.max_mp;
@@ -1480,7 +1490,7 @@ TargetSheet TargetOf(const Art& a, const GameState& s, int i) {
     t.picture = TimelineFace(a, b);
     t.name = BattleName(s, a, i);
     t.level = (b.level > 0 ? "Lv " + std::to_string(b.level) : "") + (b.boss ? (b.level > 0 ? " · Boss" : "Boss") : "");
-    t.hp = "HP " + Num(b.hp) + (b.max_hp > 0 ? " / " + Num(b.max_hp) : "");
+    t.hp = BattleHp(b, TargetedEnemy(s) == i ? b.predicted_hp : -1, a.regular);
     t.gauge = b.staggered ? "Staggered" : b.bp >= 0 && b.max_bp > 0 ? "BP " + Num(b.bp) + " / " + Num(b.max_bp) : "";
     t.affinities = AffinityLine(EnemyAffinities(b.aff, s, b.id), s, b.id);
     t.reaction = TargetReaction(s, i);
