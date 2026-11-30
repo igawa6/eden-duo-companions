@@ -61,6 +61,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 41 | [Pokémon Mystery Dungeon: Rescue Team DX](#pokemon-mystery-dungeon-rescue-team-dx) | `01003D200BAA2000` | 1.0.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/pokemon-mystery-dungeon-rescue-team-dx-1.0.0) | ⭐<br><a href="https://github.com/TorchicIsla"><img src="https://img.shields.io/badge/TorchicIsla-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="TorchicIsla"></a> |
 | 42 | [Mario & Luigi: Brothership](#mario--luigi-brothership) | `01006D0017F7A000` | 1.0.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/mario-and-luigi-brothership-1.0.0) | ⭐<br><a href="https://ko-fi.com/fabvx"><img src="https://img.shields.io/badge/fabvx-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Support fabvx on Ko-fi"></a> |
 | 43 | [Metroid Prime Remastered](#metroid-prime-remastered) | `010012101468C000` | 1.0.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/metroid-prime-remastered-1.0.0) | ⭐<br><a href="https://github.com/dhjohn0"><img src="https://img.shields.io/badge/dhjohn0-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="dhjohn0"></a> |
+| 44 | [The Legend of Zelda: Tears of the Kingdom Purah Pad](#the-legend-of-zelda-tears-of-the-kingdom-purah-pad) | `0100F2C0115B6000` | 1.0.0 – 1.2.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/tears-of-the-kingdom-purah-pad-1.0.0-sickops) | ⭐<br><a href="https://ko-fi.com/sickops"><img src="https://img.shields.io/badge/Sickops-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Support Sickops on Ko-fi"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1216,6 +1217,46 @@ A read-only second screen in the game's own look. It reads the running game and 
 Tested on Peanuts Native on an AYN Thor; not yet verified on Eden Duo. Parts of the reader are ported from [TotK Native](https://github.com/AurelioB/totk-android) (MIT, see `packages/TearsOfTheKingdom/dualscreen/NOTICE-TotKNative.txt`).
 
 Contributed by [aldotms89](https://github.com/aldotms89). Code: GPL-3.0-or-later, with the MIT-licensed parts noted above.
+
+</details>
+
+---
+
+<a id="the-legend-of-zelda-tears-of-the-kingdom-purah-pad"></a>
+
+## The Legend of Zelda: Tears of the Kingdom Purah Pad
+
+⭐ <a href="https://ko-fi.com/sickops"><img src="https://img.shields.io/badge/Sickops-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Support Sickops on Ko-fi"></a>
+
+<details>
+<summary>Screenshots and details</summary>
+
+`0100F2C0115B6000` · game versions 1.0.0 to 1.2.0 · companion 1.0.0-sickops · runtime 22
+
+| Purah Pad (HUD) | Hyrule Map (3 Layers) | Pouch & Gear |
+|:---:|:---:|:---:|
+| <img src="screenshots/tears-of-the-kingdom-purah-pad/01-tablette.png" width="300" alt="The Legend of Zelda: Tears of the Kingdom Purah Pad: HUD"> | <img src="screenshots/tears-of-the-kingdom-purah-pad/02-carte.png" width="300" alt="The Legend of Zelda: Tears of the Kingdom Purah Pad: Map"> | <img src="screenshots/tears-of-the-kingdom-purah-pad/03-sac.png" width="300" alt="The Legend of Zelda: Tears of the Kingdom Purah Pad: Pouch"> |
+
+| Compendium | Adventure Log | Armor Sets |
+|:---:|:---:|:---:|
+| <img src="screenshots/tears-of-the-kingdom-purah-pad/04-encyclopedie.png" width="300" alt="The Legend of Zelda: Tears of the Kingdom Purah Pad: Compendium"> | <img src="screenshots/tears-of-the-kingdom-purah-pad/05-journal.png" width="300" alt="The Legend of Zelda: Tears of the Kingdom Purah Pad: Adventure Log"> | <img src="screenshots/tears-of-the-kingdom-purah-pad/06-sets-armures.png" width="300" alt="The Legend of Zelda: Tears of the Kingdom Purah Pad: Armor Sets"> |
+
+| Recipe Grimoire | Fuse Simulator |
+|:---:|:---:|
+| <img src="screenshots/tears-of-the-kingdom-purah-pad/07-grimoire.png" width="300" alt="The Legend of Zelda: Tears of the Kingdom Purah Pad: Recipe Grimoire"> | <img src="screenshots/tears-of-the-kingdom-purah-pad/08-amalgame.png" width="300" alt="The Legend of Zelda: Tears of the Kingdom Purah Pad: Fuse Simulator"> |
+
+The Purah Pad by Sickops: an interactive second screen for game versions 1.0.0 to 1.2.0, designed for 4:3 handhelds (tested on Pocket DS with Eden Duo). Icons, map tiles, game font, and localized text (shrines, quests, bosses, items, and recipes) are decoded at runtime directly from the player's own RomFS — no external art pack required.
+
+**This companion changes your game.** Equip, fuse, pouch edits, meals and fast travel act directly on the running game. On game version 1.2.0 it also patches the game's code when the game loads, and for some actions it presses buttons for you. Keep a backup of your save.
+
+Players on game version 1.4.3: use the [other Tears of the Kingdom companion](#the-legend-of-zelda-tears-of-the-kingdom) by aldotms89. Both use the same title, so installing one replaces the other. Other game versions are refused, and the companion says so.
+
+- **Purah Pad (HUD).** Live mini-map centered on Link with `-`/`+` zoom, hearts with quarter-heart and gloom-broken precision (+ yellow bonus hearts), stamina wheel, Zonai battery (`X / 16`), weather forecast, active food buff, Sage Vow toggles, 1-tap Purah Pad abilities, and equipped Weapon/Bow/Shield cards with Fuse info and durability gauges.
+- **Map (3-Layer Hyrule Map).** Switch between Sky, Surface, and Depths with real-time completion tracking (152 Shrines, 120 Lightroots, 15 Skyview Towers, 900 Koroks, 260 Major Bosses), To-Do / All filter, custom pins (`0/8`), Purah Sensor+, and 1-tap Fast Travel.
+- **Pouch & Crafting.** Browse all 8 pouch categories (Weapons, Bows, Shields, Armor, Materials, Meals/Elixirs, Zonai Devices, Key Items) with real RomFS icons, equip gear, save custom outfit sets, inspect Great Fairy upgrade materials & set bonus requirements (`2*`), simulate weapon fusions, hold/fuse items, and browse the Recipe Grimoire.
+- **Compendium & Adventure Log.** Track all 509 Compendium entries with missing/acquired filters and 1-tap Sensor+, and all 285 Quests across 4 categories with map pinning.
+
+[Full feature list and build instructions](packages/TearsOfTheKingdomPurahPad/README.md) · Contributed by [Sickops](https://ko-fi.com/sickops). Code: GPL-3.0-or-later.
 
 </details>
 

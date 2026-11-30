@@ -15,6 +15,7 @@
 #   01008CF01BAAC000-EchoesOfWisdom-<ver>.dsmod.zip
 #   0100606026F12000-FinalFantasyResonance-<ver>.dsmod.zip (opt-in GAMES=ffr)
 #   0100F2C0115B6000-TearsOfTheKingdom-<ver>.dsmod.zip (opt-in GAMES=totk)
+#   0100F2C0115B6000-TearsOfTheKingdomPurahPad-<ver>.dsmod.zip (opt-in GAMES=totk-purahpad)
 #   010062E01FE0C000-TimeStrangerFieldGuide-<ver>.dsmod.zip (opt-in GAMES=dsts)
 #   01003D200BAA2000-ExplorersJournal-<ver>.dsmod.zip (opt-in GAMES=rtdx)
 #   01006D0017F7A000-MarioAndLuigiBrothership-<ver>.dsmod.zip (opt-in GAMES=mlb)
@@ -44,6 +45,8 @@
 #   ECHOES_LINUX_SO / ECHOES_ANDROID_SO The Legend of Zelda: Echoes of Wisdom (dsmod-echoes, opt-in GAMES=echoes)
 #   FFR_LINUX_SO / FFR_ANDROID_SO       FINAL FANTASY RESONANCE (dsmod-ffr, opt-in GAMES=ffr)
 #   TOTK_LINUX_SO / TOTK_ANDROID_SO     The Legend of Zelda: Tears of the Kingdom (dsmod-totk, opt-in GAMES=totk)
+#   TOTK_PURAHPAD_LINUX_SO / TOTK_PURAHPAD_ANDROID_SO
+#                                       Tears of the Kingdom Purah Pad (dsmod-totk-purahpad, opt-in GAMES=totk-purahpad)
 #   DSTS_LINUX_SO / DSTS_ANDROID_SO     Digimon Story Time Stranger (dsmod-dsts, opt-in GAMES=dsts)
 #   RTDX_LINUX_SO / RTDX_ANDROID_SO     Pokemon Mystery Dungeon: Rescue Team DX (dsmod-rtdx, opt-in GAMES=rtdx)
 #   MLB_LINUX_SO / MLB_ANDROID_SO       Mario & Luigi: Brothership (dsmod-mlb, opt-in GAMES=mlb)
@@ -118,6 +121,9 @@ if want ffr; then
 fi
 if want totk; then
   : "${TOTK_LINUX_SO:?set TOTK_LINUX_SO}" "${TOTK_ANDROID_SO:?set TOTK_ANDROID_SO}"
+fi
+if want totk-purahpad; then
+  : "${TOTK_PURAHPAD_LINUX_SO:?set TOTK_PURAHPAD_LINUX_SO}" "${TOTK_PURAHPAD_ANDROID_SO:?set TOTK_PURAHPAD_ANDROID_SO}"
 fi
 if want dsts; then
   : "${DSTS_LINUX_SO:?set DSTS_LINUX_SO}" "${DSTS_ANDROID_SO:?set DSTS_ANDROID_SO}"
@@ -273,6 +279,13 @@ if want totk; then
   pkg TearsOfTheKingdom TearsOfTheKingdom "${TOTK_VERSION:-1.0.0}" --min-runtime 22 \
     --module "linux-x86_64=$TOTK_LINUX_SO" --module "android-arm64-v8a=$TOTK_ANDROID_SO" \
     --build-id 277178B7DBA1B6D4
+fi
+if want totk-purahpad; then
+  # Game versions 1.0.0-1.2.0 (Purah Pad edition by Sickops); 1.4.3 is refused (that build uses GAMES=totk).
+  # shellcheck disable=SC2046
+  pkg TearsOfTheKingdomPurahPad TearsOfTheKingdomPurahPad "${TOTK_PURAHPAD_VERSION:-1.0.0-sickops}" --min-runtime 22 \
+    --module "linux-x86_64=$TOTK_PURAHPAD_LINUX_SO" --module "android-arm64-v8a=$TOTK_PURAHPAD_ANDROID_SO" \
+    $(build_ids TearsOfTheKingdomPurahPad)
 fi
 if want dsts; then
   # Update 1.2.2 (main build 135C83CDEA06AEC2); other builds are refused and the pages say so.
