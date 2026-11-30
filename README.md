@@ -40,7 +40,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 20 | [Super Mario Odyssey](#super-mario-odyssey) | `0100000000010000` | 1.4.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/super-mario-odyssey-1.0.0) | 🥈<br><a href="https://ko-fi.com/s/9e92af191b"><img src="https://img.shields.io/badge/Chip_In-C0C0C0?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Chip In"></a> |
 | 21 | [The Legend of Zelda: Echoes of Wisdom](#the-legend-of-zelda-echoes-of-wisdom) | `01008CF01BAAC000` | 1.1.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/echoes-of-wisdom-1.0.2) | 🗳️<br><a href="https://ko-fi.com/polls/3rd-Poll-Next-Switch-Game-on-Eden-Duo-C7J128KB48"><img src="https://img.shields.io/badge/Poll_Winner-1ABC9C?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Poll Winner"></a> |
 | 22 | [Dave the Diver](#dave-the-diver) | `010097F018538000` | 1.0.6.1267 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dave-the-diver-1.0.1) | ⭐<br><a href="https://discord.gg/r6vBWKAqCK"><img src="https://img.shields.io/badge/jadesigns.-5865F2?style=flat-square&logo=discord&logoColor=white" style="vertical-align: middle;" alt="jadesigns."></a> |
-| 23 | [Persona 3 Portable](#persona-3-portable) | `0100DCD01525A000` | 1.0.0 (base game) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/persona-3-portable-1.0.1) | ⭐<br><a href="https://github.com/jschroeder1"><img src="https://img.shields.io/badge/jschroeder1-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="jschroeder1"></a> |
+| 23 | [Persona 3 Portable](#persona-3-portable) | `0100DCD01525A000` | 1.0.0 (base game) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/persona-3-portable-1.1.0) | ⭐<br><a href="https://github.com/jschroeder1"><img src="https://img.shields.io/badge/jschroeder1-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="jschroeder1"></a><br><a href="https://github.com/speerit1"><img src="https://img.shields.io/badge/speerit1-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="speerit1"></a> |
 | 24 | [Fire Emblem Engage](#fire-emblem-engage) | `0100A6301214E000` | 2.0.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/fire-emblem-engage-1.0.0) | 🥇<br><a href="https://ko-fi.com/igawa6/commissions"><img src="https://img.shields.io/badge/Anon.-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Anon."></a> |
 | 25 | [Octopath Traveler 0](#octopath-traveler-0) | `01005270232F2000` | 1.0.5 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/octopath-traveler-0-1.0.0) | 🥇<br><a href="https://ko-fi.com/W7W1DAK7T"><img src="https://img.shields.io/badge/TwoBitSprite-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="TwoBitSprite"></a> |
 | 26 | [Pokémon Sword](#pokemon-sword) | `0100ABF008968000` | 1.3.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/pokemon-sword-1.0.2) | 🥇<br><a href="https://ko-fi.com/Y1Q8291E0L"><img src="https://img.shields.io/badge/Khaz_Otter-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Khaz Otter"></a> |
@@ -722,26 +722,20 @@ Requires Eden Duo 1.1.0 or newer.
 
 ## Persona 3 Portable
 
-⭐ <a href="https://github.com/jschroeder1"><img src="https://img.shields.io/badge/jschroeder1-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="jschroeder1"></a>
+⭐ <a href="https://github.com/jschroeder1"><img src="https://img.shields.io/badge/jschroeder1-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="jschroeder1"></a> <a href="https://github.com/speerit1"><img src="https://img.shields.io/badge/speerit1-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="speerit1"></a>
+
+Community companion by [jschroeder1](https://github.com/jschroeder1), redesigned by [speerit1](https://github.com/speerit1).
 
 <details>
 <summary>Screenshots and details</summary>
 
-`0100DCD01525A000` · game version 1.0.0 (base game) · companion 1.0.1
+`0100DCD01525A000` · game version 1.0.0 (base game) · companion 1.1.0 · needs Eden Duo 1.3.0 or later (runtime 22)
 
-Tested on **AYN Thor with Eden Duo 1.3.2.2**. Declares runtime 19 as its minimum;
-older Eden Duo versions have not been validated. The UI font and help text use English
-game resources; full multilingual support is not claimed.
-
-| Menu | Battle | Tartarus |
+| Start | Main | Battle |
 |:---:|:---:|:---:|
-| <img src="screenshots/persona3portable/hub.png" width="300" alt="Persona 3 Portable: Menu"> | <img src="screenshots/persona3portable/battle.png" width="300" alt="Persona 3 Portable: Battle"> | <img src="screenshots/persona3portable/map.png" width="300" alt="Persona 3 Portable: Tartarus map"> |
+| <img src="screenshots/persona3portable/start.png" width="300" alt="Persona 3 Portable: Start"> | <img src="screenshots/persona3portable/hub.png" width="300" alt="Persona 3 Portable: Main"> | <img src="screenshots/persona3portable/battle.png" width="300" alt="Persona 3 Portable: Battle"> |
 
-| Dialogue | Persona | Social Links |
-|:---:|:---:|:---:|
-| <img src="screenshots/persona3portable/talk.png" width="300" alt="Persona 3 Portable: Dialogue"> | <img src="screenshots/persona3portable/persona.png" width="300" alt="Persona 3 Portable: Persona"> | <img src="screenshots/persona3portable/social_links.png" width="300" alt="Persona 3 Portable: Social Links"> |
-
-A bottom-screen version of the camp menu, in blue or pink to match the protagonist:
+A bottom-screen version of the camp menu, in blue or pink to match the protagonist. Companion 1.0.1 was tested on AYN Thor with Eden Duo 1.3.2.2; the 1.1.0 redesign was checked on AYN Thor on the Start, Main and Battle pages (male route). The screenshots are bottom-screen captures from an AYN Thor. The UI font and help text use English game resources; full multilingual support is not claimed.
 
 - **Skill, Item, Persona, Equip, Status, S.Link, Calendar.** Laid out like the native camp menu, with the game's own descriptions for items, equipment and skills.
   - Persona shows stats, affinities, skills, skill card and the next skill to learn.
@@ -754,7 +748,9 @@ A bottom-screen version of the camp menu, in blue or pink to match the protagoni
 
 The companion ships no game art: menus, fonts, portraits and text are read from your own game files.
 
-Requires Eden Duo 1.2.0 or newer. Contributed by [jschroeder1](https://github.com/jschroeder1).
+Other game versions are refused, and the companion says so.
+
+[Package details](packages/Persona3Portable/README.md) · [Tools and build](tools/p3p/README.md)
 
 </details>
 
