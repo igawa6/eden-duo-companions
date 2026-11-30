@@ -108,6 +108,12 @@ struct AffinityLayout {
 };
 AffinityLayout AffinityLayoutOf(uint64_t unit_param, const MemRead& read, const NameOf& name);
 Affinities ReadAffinities(uint64_t row, const AffinityLayout& l, const MemRead& read);
+// The EXP per level (exp_table: [L-1] = the total EXP level L needs). No table is named for it in the local sources, so it is the
+// one int column of these DataTables (RowStruct +0x28, RowMap +0x30) that brackets every member's (level, EXP): rows by a column
+// named like "level" or by their names' number, levels 1..N (N >= 10); each column read as totals or as steps, its row L for level
+// L or L+1. At least two members; no column, or more than one, gives none.
+std::vector<int> FindExpTable(const std::vector<uint64_t>& tables, const std::vector<std::pair<int, int>>& members, const MemRead& read,
+                              const NameOf& name);
 struct BestiaryEntry;
 // Whether a live unit's row (its CPP_UnitParameter +0xc8) copies this unit table row: id (+0x30: the live id +0xf8), Level (+0x38),
 // FaceIconId (+0x188) and IsBoss (under its mask)
@@ -528,6 +534,9 @@ private:
     // the save's records (RecordLayoutOf) and the unit table's affinities (AffinityLayoutOf), found by name in the reflection
     void ReadEnemyRecords(GameState& s, uint64_t save);
     void LoadUnitTable();
+    void LoadExpTable(GameState& s);
+    std::vector<int> exp_table_;  // FindExpTable's answer, kept once found
+    uint64_t exp_table_ms_ = 0;
     void ReadTableEnemies(GameState& s);
     std::unordered_map<int, uint64_t> unit_rows_;           // the unit table's rows by id
     std::unordered_map<int, BestiaryEntry> table_cache_;    // what a row holds for the Bestiary, read once

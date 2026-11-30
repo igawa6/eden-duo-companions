@@ -1147,6 +1147,58 @@ void SavedBestiary() {
     CHECK(c.pixels()[3] == 255);
 }
 
+// The EXP per level, found among the game's tables by its fit with the members' levels and EXP (no table is named for it locally).
+// The recette's case: 2,412 EXP at level 12, the game shows 727 remaining (level 13 at 3,139).
+void ExpTableSearch() {
+    const std::vector<int> totals = {0, 50, 120, 210, 320, 450, 600, 770, 960, 1170, 1400, 1650, 3139, 3600, 4100, 4650, 5250, 5900, 6600, 7350};
+    const std::vector<std::pair<int, int>> party = {{12, 2412}, {5, 330}, {12, 1700}};
+    Image m;
+    // a DataTable: its row struct (+0x28) and its rows (+0x30: FName -> row), each row's ints at 8, 0xc, 0x10
+    auto table = [&](const std::vector<std::string>& cols, const std::vector<std::vector<int>>& rows, const std::vector<std::string>& names) {
+        std::vector<uint64_t> fields;
+        for (size_t k = 0; k < cols.size(); ++k) fields.push_back(m.prop("IntProperty", cols[k], int(8 + 4 * k), 4));
+        const uint64_t dt = m.alloc(0x80), data = m.alloc(0x18 * rows.size());
+        m.put(dt + 0x28, m.ustruct("ROW", fields), 8);
+        for (size_t i = 0; i < rows.size(); ++i) {
+            const uint64_t row = m.alloc(0x20);
+            for (size_t k = 0; k < rows[i].size(); ++k) m.put(row + 8 + 4 * k, uint64_t(uint32_t(rows[i][k])), 4);
+            m.put(data + 0x18 * i, m.id(names[i]), 4), m.put(data + 0x18 * i + 8, row, 8);
+        }
+        m.put(dt + 0x30, data, 8), m.put(dt + 0x38, rows.size(), 4), m.put(dt + 0x3c, rows.size(), 4);
+        return dt;
+    };
+    auto by_level = [&](const std::vector<int>& col, int first = 1) {  // rows: {level, the column, an unrelated rising column}
+        std::vector<std::vector<int>> rows;
+        std::vector<std::string> names;
+        for (size_t i = 0; i < col.size(); ++i) rows.push_back({int(i) + first, col[i], 10 * (int(i) + first)}), names.push_back("r" + std::to_string(i));
+        return table({"Level", "NeedExp", "Gil"}, rows, names);
+    };
+    auto find = [&](const std::vector<uint64_t>& t, const std::vector<std::pair<int, int>>& who) { return ffr::FindExpTable(t, who, m.read(), m.name()); };
+
+    const uint64_t items = table({"ItemId", "Price"}, {{1, 50}, {2, 80}}, {"a", "b"});  // another table: no levels
+    const uint64_t cumulative = by_level(totals);
+    CHECK(find({items, cumulative}, party) == totals);
+    std::vector<int> steps;  // the same curve as steps: row L holds what level L+1 needs beyond L
+    for (size_t i = 0; i + 1 < totals.size(); ++i) steps.push_back(totals[i + 1] - totals[i]);
+    CHECK(find({items, by_level(steps)}, party) == totals);
+    std::vector<std::vector<int>> named_rows;  // rows by their names ("1".."20"), no level column
+    std::vector<std::string> names;
+    for (size_t i = 0; i < totals.size(); ++i) named_rows.push_back({totals[i], int(i)}), names.push_back(std::to_string(i + 1));
+    CHECK(find({table({"Total", "Other"}, named_rows, names)}, party) == totals);
+    // nothing made up: a member that does not fit, one member only, two tables that both fit, too few levels
+    CHECK(find({cumulative}, {{12, 2412}, {5, 600}}).empty());
+    CHECK(find({cumulative}, {{12, 2412}}).empty());
+    CHECK(find({cumulative, by_level(totals)}, party) == totals);  // (the same curve twice is one answer)
+    std::vector<int> other = totals;
+    other.back() += 1;
+    CHECK(find({cumulative, by_level(other)}, party).empty());
+    CHECK(find({by_level(std::vector<int>(totals.begin(), totals.begin() + 9))}, {{5, 330}, {3, 130}}).empty());
+    std::vector<std::vector<int>> broken = named_rows;  // a row without a number in its name: no table by level
+    std::vector<std::string> broken_names = names;
+    broken.push_back({9999, 0}), broken_names.push_back("extra");
+    CHECK(find({table({"Total", "Other"}, broken, broken_names)}, party).empty());
+}
+
 // Party: a Vision's synchro rank and the points to its next milestone, as the game words it ("RM1, 19 PRM to the next level").
 // The rank is 1 + the distinct milestones (masteryPoint > 0) reached: the recette's 16 points before a first milestone at 35 is RM1.
 void Synchro() {
@@ -1265,6 +1317,7 @@ int main() {
     SaveAffinities();
     Weaknesses();
     SavedBestiary();
+    ExpTableSearch();
     Reflection();
     Experience();
     std::printf("ffr: %d checks passed\n", g_checks);
