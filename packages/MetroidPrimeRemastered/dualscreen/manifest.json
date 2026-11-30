@@ -1112,6 +1112,7 @@
   "page_binds": [
     {
       "point": "map.player_resolved",
+      "ready_bind": "build_supported",
       "equals": 1,
       "when_equal": {
         "page": "status",
@@ -2451,8 +2452,13 @@
           "border": 0,
           "bg": "#00000000",
           "color": "#00000000",
-          "on_tap": "show_companion"
-        }
+          "on_tap": "show_companion",
+          "need_bind": "build_supported"
+        },
+        {"type":"image","rect":[0,0,1240,1080],"src":"file:menu/background.png","color":"#FFFFFFFF","need_bind":"!build_supported","input_block":true},
+        {"type":"label","rect":[620,411,0,0],"text":"UNSUPPORTED GAME VERSION","text_scale":7,"align":"center","color":"#FFFFB27A","need_bind":"!build_supported"},
+        {"type":"label","rect":[620,516,0,0],"text":"This companion requires Metroid Prime Remastered v1.0.0.","text_scale":4,"align":"center","color":"#FFFFF8E3","need_bind":"!build_supported"},
+        {"type":"label","rect":[620,581,0,0],"text":"The game can still be played without the companion.","text_scale":3,"align":"center","color":"#FFE2C4AA","need_bind":"!build_supported"}
       ]
     },
     {
@@ -5381,47 +5387,6 @@
           "align": "right",
           "color": "#FFFFFFFF",
           "need_bind": "power_bomb_ammo_visible"
-        },
-        {
-          "type": "rect",
-          "rect": [
-            0,
-            0,
-            1240,
-            1080
-          ],
-          "bg": "#FA05080C",
-          "color": "#FFFF675F",
-          "frame": 6,
-          "need_bind": "!build_supported"
-        },
-        {
-          "type": "label",
-          "rect": [
-            620,
-            450,
-            0,
-            0
-          ],
-          "text": "UNSUPPORTED GAME BUILD",
-          "text_scale": 7,
-          "align": "center",
-          "color": "#FFFF6F66",
-          "need_bind": "!build_supported"
-        },
-        {
-          "type": "label",
-          "rect": [
-            620,
-            540,
-            0,
-            0
-          ],
-          "text": "This package supports only the recorded v1.0.0 build profile.",
-          "text_scale": 3,
-          "align": "center",
-          "color": "#FFFFFFFF",
-          "need_bind": "!build_supported"
         }
       ]
     }
