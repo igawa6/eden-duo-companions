@@ -974,6 +974,13 @@ void Statuses() {
     CHECK(StatusPills(many, 3) == std::vector<std::string>({"Poison", "Sleep", "+3"}));
     CHECK(StatusPills(many, 1) == std::vector<std::string>({"+5"}));
     CHECK(StatusPills(many, 0).empty());
+    // the game shows 5 at most (CPP_DA_UI_StatusCondition.MaxNumDisplay): then "+n", however wide the row
+    std::vector<ffr::UnitStatus> seven = many;
+    seven.push_back({"Shell", ffr::kStatusBonus}), seven.push_back({"Protect", ffr::kStatusBonus});
+    CHECK(StatusPills(seven, 9) == std::vector<std::string>({"Poison", "Sleep", "AttackUp", "AttackDown", "DefenceDown", "+2"}));
+    CHECK(StatusPills(seven, 6) == std::vector<std::string>({"Poison", "Sleep", "AttackUp", "AttackDown", "DefenceDown", "+2"}));
+    CHECK(StatusPills(seven, 3) == std::vector<std::string>({"Poison", "Sleep", "+5"}));
+    CHECK(StatusPills(many, 9).size() == 5);
 
     // the page: the row changes no card's place or tap area, and the state's key follows it
     ffr::GameState t = Battle();
@@ -1494,6 +1501,10 @@ void TargetCard() {
     CHECK(!t.picture && t.gauge == "Staggered" && t.level.empty() && t.affinities == "Affinities n/a" && t.status.empty());
     s.records_ok = true, s.battle[1].aff.ok = true;
     CHECK(ffr::TargetOf(art, s, 1).affinities == "Not analyzed");  // not scanned: nothing revealed
+    s.battle[0].status.resize(7, {"Shell", ffr::kStatusBonus});  // past the game's 5: "+n", which has no kind
+    t = ffr::TargetOf(art, s, 0);
+    CHECK(t.status.size() == 6 && t.status.back() == "+2" && t.kinds.size() == 5 && t.kinds[0] == ffr::kStatusBad);
+    s.battle[0].status.resize(2);
     s.menu.sub = {11, 1};                              // an area action: the main target and how many more
     CHECK(ffr::TargetOf(art, s, 0).others == "+2 other targets");
     s.menu.sub = {11};

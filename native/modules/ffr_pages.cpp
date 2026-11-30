@@ -267,7 +267,8 @@ std::string AffinityLine(const Affinities& a, const GameState& s, int id) {
 
 std::vector<std::string> StatusPills(const std::vector<UnitStatus>& st, int room) {
     std::vector<std::string> out;
-    const size_t shown = st.size() <= size_t(std::max(room, 0)) ? st.size() : size_t(std::max(room - 1, 0));
+    const size_t fit = std::min(st.size(), size_t(kMaxStatusPills));
+    const size_t shown = st.size() <= size_t(std::max(room, 0)) && st.size() == fit ? fit : std::min(fit, size_t(std::max(room - 1, 0)));
     for (size_t i = 0; i < shown; ++i)
         out.push_back(st[i].name);
     if (shown < st.size() && room > 0) out.push_back("+" + std::to_string(st.size() - shown));
@@ -1447,7 +1448,7 @@ TargetSheet TargetOf(const Art& a, const GameState& s, int i) {
     t.gauge = b.staggered ? "Staggered" : b.bp >= 0 && b.max_bp > 0 ? "BP " + Num(b.bp) + " / " + Num(b.max_bp) : "";
     t.affinities = AffinityLine(EnemyAffinities(b.aff, s, b.id), s, b.id);
     if (b.status_ok) t.status = StatusPills(b.status, int(b.status.size()));
-    for (size_t k = 0; k < t.status.size(); ++k) t.kinds.push_back(b.status[k].kind);
+    for (size_t k = 0; k < t.status.size() && t.status[k][0] != '+'; ++k) t.kinds.push_back(b.status[k].kind);
     const size_t more = s.menu.sub.size();
     if (more) t.others = "+" + std::to_string(more) + (more == 1 ? " other target" : " other targets");
 
