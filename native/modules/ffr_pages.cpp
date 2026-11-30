@@ -217,7 +217,7 @@ ExpLine ExpProgress(const UnitState& u, const std::vector<int>& table) {
     const int floor = table[size_t(u.level) - 1], next = table[size_t(u.level)];
     const int span = std::max(1, next - floor);
 
-    return {Num(std::max(0, next - u.xp)) + " EXP to next", std::clamp(u.xp - floor, 0, span), span};
+    return {Num(std::max(0, next - u.xp)) + " EXP remaining", std::clamp(u.xp - floor, 0, span), span};
 }
 
 ExpLine SynchroProgress(const UnitState& u) {
@@ -227,7 +227,7 @@ ExpLine SynchroProgress(const UnitState& u) {
     const std::string rank = "RM" + std::to_string(u.sync_rank) + " · ";
     if (u.sync_next <= u.sync_floor) return {rank + "MAX", 1, 1};
 
-    return {rank + Num(u.sync_next - u.sync_points) + " to next", u.sync_points - u.sync_floor, u.sync_next - u.sync_floor};
+    return {rank + Num(u.sync_next - u.sync_points) + " PRM remaining", u.sync_points - u.sync_floor, u.sync_next - u.sync_floor};
 }
 
 std::string AffinityLine(const Affinities& a, const GameState& s, int id) {
