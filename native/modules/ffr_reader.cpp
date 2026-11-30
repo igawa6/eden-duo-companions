@@ -672,9 +672,22 @@ void Reader::ReadMap(GameState& s) {
         m.name = row.name;
         m.danger = row.danger;
     }
-    if (m.valid) ReadIcons(m);  // (on the world map only the objectives: its other icons are dozens of towns)
-    if (m.valid) ReadLandmarks(m);
-    if (m.valid) ReadWorldGoals(m);
+    if (m.valid) {
+        ReadQuests();
+        const uint64_t now = NowMs();
+        const bool walk = now - walk_.ms >= 1000 || walk_.map_id != m.map_id || walk_.area_id != m.area_id || walk_.world != m.world ||
+                          walk_.preferred != preferred_quest_;
+        if (walk) {
+            ReadIcons(m);  // (on the world map only the objectives: its other icons are dozens of towns)
+            walk_.ms = now, walk_.map_id = m.map_id, walk_.area_id = m.area_id, walk_.world = m.world, walk_.preferred = preferred_quest_;
+            walk_.icons = m.icons, walk_.goals = m.goals;
+        } else {
+            m.icons = walk_.icons, m.goals = walk_.goals;
+        }
+        ReadLandmarks(m);
+        if (walk) ReadWorldGoals(m), walk_.world_goals = m.world_goals;
+        else m.world_goals = walk_.world_goals;
+    }
     if (m.valid && m.world) last_here_ = -1;  // out on the world map: no town to remember
 }
 
@@ -1036,7 +1049,6 @@ void Reader::ReadIcons(MapState& m) {
     // bIsMarkedQuestTarget +0xbc.
     constexpr size_t kMaxGoals = 16;
     m.goals.clear();
-    ReadQuests();
     std::vector<QuestHead> quest_heads;
     if (!m.world && !object_heads_.empty()) {
         const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };

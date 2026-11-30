@@ -599,6 +599,16 @@ private:
     void ReadIcons(MapState& m);
     void ReadLandmarks(MapState& m);
     void ReadWorldGoals(MapState& m);
+    // The minimap entries and the world map's quest places, walked about once a second (both are long lists, and the quests they
+    // are checked against change only that often); between walks the last results are given again. A new map, area or tracked
+    // quest walks at once.
+    struct MapWalk {
+        uint64_t ms = 0;
+        int map_id = -1, area_id = -1, preferred = -1;
+        bool world = false;
+        std::vector<MapIcon> icons;
+        std::vector<MapState::Goal> goals, world_goals;
+    } walk_;
     struct MapRow {
         std::string name;
         std::string name_ns, name_src;  // the name's string table and source text, while the game has not looked it up
