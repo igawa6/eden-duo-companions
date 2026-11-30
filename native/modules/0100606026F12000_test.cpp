@@ -158,6 +158,38 @@ std::vector<std::vector<bool>> Reach(const ffr::GameState& s) {
 
 void Taps() {
     ffr::GameState s = Battle();
+    auto old_hash = s.Hash();
+    s.battle[0].bp = 7;
+    CHECK(s.Hash() != old_hash);  // BP alone must invalidate the image
+    ffr::Art art;
+    art.text = [](const std::string& ns, const std::string& key) {
+        if (ns == "ST_ConsumablesDescription" && key == "ConsumablesDescription1") return std::string("Heal");
+        if (ns == "ST_SkillDescription" && key == "SkillDescription400010") return std::string("Guard");
+        return std::string();
+    };
+    s.menu.cursor = 1;
+    s.menu.focus = s.menu.entries[1];
+    CHECK(ffr::ActionDescription(art, s.menu) == "Guard");
+    s.menu.cursor = 3;
+    CHECK(ffr::ActionDescription(art, s.menu).empty());
+    s.menu.focus = s.menu.entries[3];
+    CHECK(ffr::ActionDescription(art, s.menu) == "Heal");
+    s.menu.state = 1;
+    s.menu.path = {{1, 7}, {2, 1}};
+    CHECK(ffr::ActionDescription(art, s.menu) == "Heal");
+    s.menu.open = false;
+    CHECK(ffr::ActionDescription(art, s.menu).empty());
+    s = Battle();
+    // A second subcolumn keeps a fifth enemy reachable on the first of four aligned rows.
+    for (int i = 0; i < 3; ++i) s.battle.push_back(Unit(7 + i, true, 12 + i));
+    CHECK(ffr::BattleHit(s, 330, 180).index == 7);
+    CHECK(ffr::BattleHit(s, 650, 180).index == 2);
+    s.battle.back().enemy = false;
+    s.battle.back().owner = 1;
+    CHECK(ffr::BattleHit(s, 640, 497).kind == ffr::BattleTap::kNone);
+    s.menu.state = 1;
+    CHECK(ffr::BattleHit(s, 640, 497).index == 7);
+    s = Battle();
     auto seen = Reach(s);
     for (size_t i = 0; i < s.menu.entries.size(); ++i) CHECK(seen[ffr::BattleTap::kEntry][i]);
     for (size_t i = 0; i < s.battle.size(); ++i) CHECK(seen[ffr::BattleTap::kUnit][i]);

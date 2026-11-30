@@ -126,6 +126,7 @@ std::vector<ItemStack> ItemsOf(const GameState& s, int cat);
 // The roster shown on the party page: party first, then the others who have joined.
 std::vector<const UnitState*> Roster(const GameState& s);
 // The name the game shows for a battle command entry (a command list, a skill or an item).
+std::string ActionDescription(const Art& a, const BattleMenu& menu);
 std::string ActionName(const Art& a, const ActionRef& r);
 
 } // namespace ffr

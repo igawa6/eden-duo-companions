@@ -86,6 +86,8 @@ uint64_t GameState::Hash() const {
     mix(&tracked_quest, 4);
     for (auto& k : quests) { mix(&k.id, 4), mix(&k.prog, 4), mix(&k.can_track, 1); const size_t n = k.log.size(), nm = k.name.size() + k.name_src.size(); mix(&n, sizeof n), mix(&nm, sizeof nm); }
     mix(&menu.valid, 1), mix(&menu.open, 1), mix(&menu.state, 4), mix(&menu.cursor, 4), mix(&menu.actor, 4);
+    mix(&menu.focus.cat, sizeof menu.focus.cat);
+    mix(&menu.focus.id, sizeof menu.focus.id);
     for (auto& e : menu.entries) mix(&e, sizeof e);
     for (auto& e : menu.path) mix(&e, sizeof e);
     for (uint64_t t : menu.targets) mix(&t, 8);
@@ -96,7 +98,7 @@ uint64_t GameState::Hash() const {
     }
     for (auto& g : map.goals) mix(&g.main, 1), mix(&g.side, 1);  // (how many and which kind; their positions go out every tick)
     for (auto& b : battle) {
-        const int v[5] = {b.id, b.hp, b.max_hp, b.mp, b.max_mp};
+        const int v[] = {b.id, b.hp, b.max_hp, b.mp, b.max_mp, b.bp, b.max_bp};
         mix(v, sizeof v), mix(&b.enemy, 1), mix(&b.staggered, 1), mix(&b.owner, 8), mix(&b.uid, 4), mix(&b.face, 4);
     }
     mix(&turns_valid, 1), mix(&acting, 4), mix(&acting_phase, 4);
@@ -1368,6 +1370,7 @@ void Reader::FindList(BattleMenu& mn) {
 
 void Reader::ReadMenu(GameState& s) {
     BattleMenu& mn = s.menu;
+    mn = BattleMenu{};
     if (!Alive(cmd_vm_)) return;
     mn.vm = cmd_vm_.addr;
     mn.units = g_.Get<uint64_t>(battle_.addr + kBtlUnitMgr);

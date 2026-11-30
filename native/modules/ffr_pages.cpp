@@ -799,9 +799,9 @@ void Map(Canvas& c, const GameState& s, const Art& a) {
 // The top half is the battlefield as the game lays it out (enemies left, the party right); the bottom half is the game's
 // command window, always in the same place: lit on the player's turn, dimmed while the battle plays out. One layout serves
 // drawing and taps (BattleHit).
-constexpr int kFieldY = kHeaderH + 10, kWinY = 600, kWinB = kH - 14;  // the whole screen below the header
+constexpr int kFieldY = kHeaderH + 10, kWinY = 600, kWinB = kH - 108;  // the whole screen below the header
 struct Geom {
-    struct Card { int x, y, w, h, unit; bool foe, vision = false; };
+    struct Card { int x, y, w, h, unit; bool foe; };
     std::vector<Card> cards;
     int colw = 0, xr = 0;
     int lx = 0, ly = 0, lw = 0;           // the list area
@@ -811,7 +811,7 @@ struct Geom {
     std::vector<Slot> finish;             // the resonance wheel's choices (menu.finish order)
 };
 
-// A vision equipped to a party member: drawn as a slim card hanging under its owner's, not as another member
+// An equipped Vision belongs to an ally.
 bool IsVision(const GameState& s, const BattleUnit& b) {
     if (b.enemy || !b.owner) return false;
     for (auto& o : s.battle)
@@ -819,33 +819,25 @@ bool IsVision(const GameState& s, const BattleUnit& b) {
     return false;
 }
 
-constexpr int kVisionIndent = 40;
-
 Geom Layout(const GameState& s) {
     Geom g;
     g.colw = (kW - 72) / 2, g.xr = 24 + g.colw + 24;
-    const int y0 = kFieldY + 46, bottom = kWinY - 14, gap = 8, vgap = 4;
-    std::vector<int> side[2];
-    for (int i = 0; i < int(s.battle.size()); ++i) side[s.battle[size_t(i)].enemy ? 0 : 1].push_back(i);
-    for (int k = 0; k < 2; ++k) {
-        const int n = int(side[k].size());
-        if (!n) continue;
-        int nv = 0;
-        for (int i : side[k]) nv += IsVision(s, s.battle[size_t(i)]);
-        const int nm = n - nv;
-        const int h = std::clamp(int((bottom - y0 - gap * std::max(0, nm - 1) - vgap * nv) / (nm + 0.5 * nv)), 40, 100);
-        const int hv = std::clamp(h / 2, 34, 50);
-        int y = y0;
-        bool first = true;
-        for (int i : side[k]) {
-            const bool vis = IsVision(s, s.battle[size_t(i)]);
-            y += first ? 0 : vis ? vgap : gap;
-            const int ch = vis ? hv : h;
-            if (y + ch > bottom) break;
-            const int x = k == 0 ? 24 : g.xr;
-            g.cards.push_back({vis ? x + kVisionIndent : x, y, vis ? g.colw - kVisionIndent : g.colw, ch, i, k == 0, vis});
-            y += ch;
-            first = false;
+    constexpr int y0 = kFieldY + 46, gap = 8;
+    constexpr int height = (kWinY - 14 - y0 - 3 * gap) / 4;
+    std::vector<int> sides[2];
+    const bool targets = s.menu.valid && s.menu.state == 1;
+    for (int i = 0; i < int(s.battle.size()); ++i) {
+        const auto& unit = s.battle[size_t(i)];
+        if (!targets && IsVision(s, unit)) continue;
+        sides[unit.enemy ? 0 : 1].push_back(i);
+    }
+    for (int side = 0; side < 2; ++side) {
+        const int columns = std::max(1, (int(sides[side].size()) + 3) / 4);
+        const int width = (g.colw - gap * (columns - 1)) / columns;
+        for (size_t i = 0; i < sides[side].size(); ++i) {
+            const int x = (side == 0 ? 24 : g.xr) + int(i / 4) * (width + gap);
+            const int y = y0 + int(i % 4) * (height + gap);
+            g.cards.push_back({x, y, width, height, sides[side][i], side == 0});
         }
     }
     g.lx = 404, g.ly = kWinY + 74, g.lw = kW - 24 - 20 - g.lx;
@@ -908,35 +900,9 @@ void UnitCard(Canvas& c, const GameState& s, const Art& a, const Geom::Card& cd,
     const bool reached = choosing && !targeted && has(s.menu.sub);  // also hit (an area action)
     const bool acting = !foe && s.menu.open && b.id == s.menu.actor;
     const Rgba accent = foe ? kFoe : kLine;
-    if (cd.vision) {  // a vision: hangs under its owner's card, joined by a line
-        const int lx = x - kVisionIndent / 2;
-        c.Fill(lx, y - 6, 2, h / 2 + 6, kGold);
-        c.Fill(lx, y + h / 2 - 1, kVisionIndent / 2, 2, kGold);
-        c.Fill(x, y, w, h, targeted ? C(0xE0305868) : reached ? C(0xD0382E3C) : C(0xB0101C26));
-        c.Fill(x, y, 3, h, down ? kInkFaint : kGold);
-        if (targeted) c.Frame(x - 3, y - 3, w + 6, h + 6, 2, C(0x80FFFFFF));
-        c.Frame(x, y, w, h, targeted ? 3 : reached ? 2 : 1, targeted ? kInk : reached ? kLine : C(0x60E6C36B));
-        int tx = x + 14;
-        if (targeted || reached) {
-            if (const Image* rt = a.image(Ui("Menu/T_Btl_Libra_Targeting"))) c.BlitFit(*rt, x + 4, y + h / 2 - 18, 36, 36, targeted ? 1.f : 0.45f);
-            tx = x + 44;
-        }
-        const float tagw = a.bold->Measure("VISION", 17) + 14;
-        c.Fill(tx, y + h / 2 - 13, int(tagw), 24, C(0xC0302410));
-        c.Frame(tx, y + h / 2 - 13, int(tagw), 24, 1, kGold);
-        c.Text(*a.bold, "VISION", tx + tagw / 2, y + h / 2 + 5, 17, kGold, Align::Center);
-        const int nx = tx + int(tagw) + 12, right = x + w - 14;
-        const std::string val = down ? "KO" : Num(b.hp) + (b.max_hp > 0 ? " / " + Num(b.max_hp) : "");
-        const float vw = a.bold->Measure(val, 22);
-        const int base = y + h / 2 + (h >= 44 ? 2 : 8);
-        c.Text(*a.bold, name, nx, base, 24, down ? kInkFaint : kInk, Align::Left, right - nx - vw - 12, kShadow);
-        c.Text(*a.bold, val, right, base, 22, down ? kInkFaint : kInkDim, Align::Right, 0, kShadow);
-        if (h >= 44) Bar(c, nx, base + 7, right - nx, 5, b.hp, b.max_hp > 0 ? b.max_hp : b.hp, kHp, kHpBack);
-        return;
-    }
     c.Fill(x, y, w, h, targeted ? (foe ? C(0xE0503040) : C(0xE0305868)) : reached ? C(0xD0382E3C) : acting ? C(0xE02A5568) : C(0xC0182C3A));
     c.GradientV(x, y, w, h / 2, C(0x22FFFFFF), C(0x00FFFFFF));
-    if (!foe) {  // the character's art, fading in from the right
+    if (!foe && w > 350) {  // the character's art, fading in from the right
         if (const Image* art = a.image(Ui("Picture/Char/T_Chara_Button_" + std::to_string(b.id)))) {
             c.SetClip(x + 1, y + 1, w - 2, h - 2);
             c.SetFadeH(x + w - 60, x + w - 300);
@@ -948,31 +914,24 @@ void UnitCard(Canvas& c, const GameState& s, const Art& a, const Geom::Card& cd,
     c.Fill(x, y, 4, h, down ? kInkFaint : acting ? kGold : accent);
     if (targeted) c.Frame(x - 3, y - 3, w + 6, h + 6, 2, C(0x80FFFFFF));  // the pointer's glow
     c.Frame(x, y, w, h, targeted || acting ? 3 : reached ? 2 : 1, targeted ? kInk : reached ? (foe ? kFoe : kLine) : acting ? kGold : C(0x405EC4E6));
-    int tx = x + 18;
-    if (targeted || reached) {  // the game's targeting reticle
-        if (const Image* rt = a.image(Ui("Menu/T_Btl_Libra_Targeting"))) c.BlitFit(*rt, x + 6, y + h / 2 - 26, 52, 52, targeted ? 1.f : 0.45f);
-        tx = x + 64;
+    // Keep the state beside the name and both gauges within the same hit rectangle.
+    const int tx = x + 8, tw = w - 16;
+    const std::string status = down ? "KO" : b.staggered ? "Staggered" : "";
+    const int sw = status.empty() ? 0 : std::min(tw / 2, int(a.bold->Measure(status, 20)) + 10);
+    const int nw = std::max(1, tw - sw);
+    c.Text(*a.bold, name, tx, y + 25, w < 250 ? 20 : 28, foe ? kFoeInk : kInk, Align::Left, nw);
+    if (sw) c.Text(*a.bold, status, x + w - 8, y + 25, 20, kGold, Align::Right, sw);
+    const std::string hp = "HP " + Num(b.hp) + (b.max_hp > 0 ? " / " + Num(b.max_hp) : "");
+    c.Text(*a.regular, hp, tx, y + 47, 20, kInkDim, Align::Left, foe && w >= 245 ? tw * 0.50f : tw);
+    Bar(c, tx, y + 51, tw, 8, b.hp, b.max_hp, foe ? kFoe : kHp, foe ? kFoeBack : kHpBack);
+    const int value = foe ? b.bp : b.mp, max = foe ? b.max_bp : b.max_mp;
+    if (value >= 0 && max > 0) {
+        const std::string gauge = std::string(foe ? "BP " : "MP ") + Num(value) + " / " + Num(max);
+        c.Text(*a.regular, gauge, tx, y + 79, 19, kInkDim, Align::Left, tw);
+        Bar(c, tx, y + 83, tw, 6, value, max, foe ? C(0xFFED963E) : kMp, foe ? kFoeBack : kMpBack);
     }
-    const int tw = x + w - (foe ? 18 : 150) - tx;
-    const bool mp_bar = !foe && b.mp >= 0 && b.max_mp > 0 && h >= 62;
-    const int fs = h >= 80 ? 32 : 28;
-    const int base = y + (h - (mp_bar ? 52 : 38)) / 2 + fs - 6;
-    const std::string val = down ? "KO" : Num(b.hp) + (b.max_hp > 0 && !foe ? " / " + Num(b.max_hp) : "");
-    const float vw = (down ? a.regular : a.bold)->Measure(val, 26);
-    // Staggered (the break gauge emptied): the game's tag, after the name
-    const bool stag = foe && b.staggered && !down;
-    const float sw = stag ? a.bold->Measure("STAGGERED", 18) + 16 : 0;
-    const float nmax = tw - vw - 14 - (stag ? sw + 10 : 0);
-    c.Text(*a.bold, name, tx, base, fs, down ? kInkFaint : foe ? kFoeInk : kInk, Align::Left, nmax, kShadow);
-    if (stag) {
-        const int sx = tx + int(std::min(a.bold->Measure(name, float(fs)), nmax)) + 10, sy = base - 24;
-        c.Fill(sx, sy, int(sw), 28, C(0xD0201810));
-        c.Frame(sx, sy, int(sw), 28, 2, kGold);
-        c.Text(*a.bold, "STAGGERED", sx + sw / 2, sy + 21, 18, kGold, Align::Center);
-    }
-    c.Text(down ? *a.regular : *a.bold, val, tx + tw, base, 26, down ? kInkFaint : kInk, Align::Right, 0, kShadow);
-    Bar(c, tx, base + 9, tw, 9, b.hp, b.max_hp > 0 ? b.max_hp : b.hp, foe ? kFoe : kHp, foe ? kFoeBack : kHpBack);
-    if (mp_bar) Bar(c, tx, base + 22, tw, 6, b.mp, b.max_mp, kMp, kMpBack);
+    if (foe && w >= 245)
+        c.Text(*a.regular, "Weakness unknown", x + w - 8, y + 47, 18, kInkFaint, Align::Right, tw * 0.48f);
 }
 
 void Button(Canvas& c, const Art& a, int x, int y, int w, int h, const std::string& label, bool lit, int px = 28) {
@@ -1127,7 +1086,7 @@ void Battle(Canvas& c, const GameState& s, const Art& a) {
     }
     const Geom g = Layout(s);
     int count[2] = {};
-    for (auto& b : s.battle) count[b.enemy ? 0 : 1] += !IsVision(s, b);
+    for (auto& b : s.battle) count[b.enemy ? 0 : 1] += (s.menu.valid && s.menu.state == 1) || !IsVision(s, b);
     for (int k = 0; k < 2; ++k) {
         const int x = k == 0 ? 24 : g.xr;
         const Rgba accent = k == 0 ? kFoe : kLine;
@@ -1137,6 +1096,13 @@ void Battle(Canvas& c, const GameState& s, const Art& a) {
     }
     for (auto& cd : g.cards) UnitCard(c, s, a, cd, BattleName(s, a, cd.unit));
     CommandWindow(c, s, a, g);
+    const std::string description = ActionDescription(a, s.menu);
+    if (!description.empty()) {
+        Panel(c, a, 24, kWinB + 8, kW - 48, kH - kWinB - 22);
+        const auto lines = Wrap(*a.regular, description, 26, kW - 96);
+        for (size_t i = 0; i < std::min<size_t>(2, lines.size()); ++i)
+            c.Text(*a.regular, lines[i], 48, kWinB + 43 + 31 * int(i), 26, kInk, Align::Left, kW - 96);
+    }
 }
 
 // ---- The conversation ----
@@ -1516,6 +1482,21 @@ std::string ActionName(const Art& a, const ActionRef& r) {
     if (n.empty()) n = a.text("ST_CommandSkillName", "CommandSkillName" + id);
     if (n.empty() && r.cat == 0) n = a.text("ST_SkillName", "SkillName" + id);
     return n.empty() ? "#" + id : n;
+}
+
+std::string ActionDescription(const Art& a, const BattleMenu& menu) {
+    if (!menu.valid || !menu.open) return {};
+    ActionRef selected;
+    if (menu.state == 1 && !menu.path.empty()) selected = menu.path.back();
+    else if (menu.state == 0 && menu.cursor >= 0 && menu.cursor < int(menu.entries.size())) {
+        selected = menu.entries[size_t(menu.cursor)];
+        if (!(selected == menu.focus)) return {};
+    } else return {};
+    if (selected.id <= 0) return {};
+    if (selected.cat == 2) return ItemDesc(a, selected.id);
+    if (selected.cat != 1 || selected.id < 1000) return {};
+    const auto desc = a.text("ST_SkillDescription", "SkillDescription" + std::to_string(selected.id));
+    return desc == "None" ? "" : desc;
 }
 
 BattleTap BattleHit(const GameState& s, int x, int y) {
