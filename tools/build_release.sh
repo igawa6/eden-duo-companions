@@ -18,6 +18,7 @@
 #   010062E01FE0C000-TimeStrangerFieldGuide-<ver>.dsmod.zip (opt-in GAMES=dsts)
 #   01003D200BAA2000-ExplorersJournal-<ver>.dsmod.zip (opt-in GAMES=rtdx)
 #   01006D0017F7A000-MarioAndLuigiBrothership-<ver>.dsmod.zip (opt-in GAMES=mlb)
+#   010012101468C000-MetroidPrimeRemasteredDS-<ver>.dsmod.zip (opt-in GAMES=mpr)
 #
 # usage: tools/build_release.sh [out dir]            (default: dist)
 #
@@ -46,10 +47,11 @@
 #   DSTS_LINUX_SO / DSTS_ANDROID_SO     Digimon Story Time Stranger (dsmod-dsts, opt-in GAMES=dsts)
 #   RTDX_LINUX_SO / RTDX_ANDROID_SO     Pokemon Mystery Dungeon: Rescue Team DX (dsmod-rtdx, opt-in GAMES=rtdx)
 #   MLB_LINUX_SO / MLB_ANDROID_SO       Mario & Luigi: Brothership (dsmod-mlb, opt-in GAMES=mlb)
+#   MPR_LINUX_SO / MPR_ANDROID_SO       Metroid Prime Remastered (dsmod-mpr, opt-in GAMES=mpr)
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
 # LA_VERSION, MK8D_VERSION, WONDER_VERSION, LP_VERSION, LP_PEARL_VERSION, CTR_VERSION, DQ3_VERSION,
 # CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.0
-# FFR_VERSION to 1.0.5, TOTK_VERSION to 1.0.0, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.0 and MLB_VERSION to 1.0.0.
+# FFR_VERSION to 1.0.5, TOTK_VERSION to 1.0.0, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.0, MLB_VERSION to 1.0.0 and MPR_VERSION to 1.0.0.
 # GAMES selects which archives to build (default: "p5r dread la mk8d wonder acnh fe3h isaac
 # lp lp-pearl ctr dq3 ce p3p"); only the selected
 # games' modules are required.
@@ -65,6 +67,9 @@ if want p5r; then
 fi
 if want dread; then
   : "${DREAD_LINUX_SO:?set DREAD_LINUX_SO}" "${DREAD_ANDROID_SO:?set DREAD_ANDROID_SO}"
+fi
+if want mpr; then
+  : "${MPR_LINUX_SO:?set MPR_LINUX_SO}" "${MPR_ANDROID_SO:?set MPR_ANDROID_SO}"
 fi
 if want mk8d; then
   : "${MK8D_LINUX_SO:?set MK8D_LINUX_SO}" "${MK8D_ANDROID_SO:?set MK8D_ANDROID_SO}"
@@ -158,6 +163,13 @@ if want dread; then
   pkg MetroidDread MetroidDreadDS "${DREAD_VERSION:-1.0.0}" \
     --module "android-arm64-v8a=$DREAD_ANDROID_SO" --module "linux-x86_64=$DREAD_LINUX_SO" \
     $(build_ids MetroidDread)
+fi
+if want mpr; then
+  # Game version 1.0.0 (main build 67C9CA1428222752...); other builds are refused and the pages say so.
+  # shellcheck disable=SC2046
+  pkg MetroidPrimeRemastered MetroidPrimeRemasteredDS "${MPR_VERSION:-1.0.0}" --min-runtime 17 \
+    --module "android-arm64-v8a=$MPR_ANDROID_SO" --module "linux-x86_64=$MPR_LINUX_SO" \
+    $(build_ids MetroidPrimeRemastered)
 fi
 if want la; then
   pkg LinksAwakening LinkAwakeningDS "${LA_VERSION:-1.0.0}"

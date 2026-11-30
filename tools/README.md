@@ -4,7 +4,7 @@
 |------|--------------|
 | `build_dualscreen_package.py` | Packs a `packages/<Game>/` directory plus optional native modules into a reproducible `<TITLEID>.dsmod.zip`. It validates the package first: `file:` references, module sha256 pins, build IDs and JSON. |
 | `compact_zip.py` | Rewrites `dualscreen/manifest.json` inside an archive without whitespace. The Android installer caps that file at 4 MiB. |
-| `build_release.sh` | Builds all fourteen release archives with their release names, `<TITLEID>-<Name>DS-<version>.dsmod.zip`. `GAMES` picks a subset. |
+| `build_release.sh` | Builds release archives with their release names, `<TITLEID>-<Name>DS-<version>.dsmod.zip`. `GAMES` picks a subset. |
 | `p5r/` | Persona 5 Royal page generators: manifest, art recipe table and package directory. See [`p5r/README.md`](p5r/README.md). |
 | `cotl/` | Cult of the Lamb manifest and table generators. See [`cotl/README.md`](cotl/README.md). |
 | `p3p/` | Persona 3 Portable manifest and code-fingerprint generators, plus bounded NSO, save and archive readers. See [`p3p/README.md`](p3p/README.md). |
@@ -67,6 +67,21 @@ tools/build_release.sh dist
 in `package.json` and `dualscreen/manifest.json`. The archives are reproducible: the same inputs
 give byte-identical zips. To build only some archives, list them in `GAMES`, for example
 `GAMES="mk8d" MK8D_LINUX_SO=... MK8D_ANDROID_SO=... tools/build_release.sh dist`.
+
+## Metroid Prime Remastered
+
+Build `dsmod-mpr` for Linux and Android arm64, strip each platform's library, and package only
+this companion with:
+
+```sh
+GAMES="mpr" MPR_LINUX_SO=mpr-linux.so MPR_ANDROID_SO=mpr-android.so \
+  tools/build_release.sh dist
+```
+
+`MPR_VERSION` overrides the companion version (default `1.0.0`). The package declares runtime 17
+and supports only the game version 1.0.0 build listed in its manifest; it is not in the default
+`GAMES` list. See
+[`../packages/MetroidPrimeRemastered/README.md`](../packages/MetroidPrimeRemastered/README.md).
 
 ## Game files
 

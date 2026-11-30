@@ -60,6 +60,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 40 | [Xenoblade Chronicles X: Definitive Edition](#xenoblade-chronicles-x-definitive-edition) | `0100453019AA8000` | 1.0.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/xenoblade-chronicles-x-definitive-edition-1.0.0) | 🥇<br><a href="https://ko-fi.com/Q5X32A9KIV"><img src="https://img.shields.io/badge/Pokemonlover-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Pokemonlover"></a> |
 | 41 | [Pokémon Mystery Dungeon: Rescue Team DX](#pokemon-mystery-dungeon-rescue-team-dx) | `01003D200BAA2000` | 1.0.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/pokemon-mystery-dungeon-rescue-team-dx-1.0.0) | ⭐<br><a href="https://github.com/TorchicIsla"><img src="https://img.shields.io/badge/TorchicIsla-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="TorchicIsla"></a> |
 | 42 | [Mario & Luigi: Brothership](#mario--luigi-brothership) | `01006D0017F7A000` | 1.0.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/mario-and-luigi-brothership-1.0.0) | ⭐<br><a href="https://ko-fi.com/fabvx"><img src="https://img.shields.io/badge/fabvx-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Support fabvx on Ko-fi"></a> |
+| 43 | [Metroid Prime Remastered](#metroid-prime-remastered) | `010012101468C000` | 1.0.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/metroid-prime-remastered-1.0.0) | ⭐<br><a href="https://github.com/dhjohn0"><img src="https://img.shields.io/badge/dhjohn0-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="dhjohn0"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1392,6 +1393,52 @@ Code: GPL-3.0-or-later.
 
 ---
 
+<a id="metroid-prime-remastered"></a>
+
+## Metroid Prime Remastered
+
+⭐ <a href="https://github.com/dhjohn0"><img src="https://img.shields.io/badge/dhjohn0-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="dhjohn0"></a>
+
+<details>
+<summary>Screenshots and details</summary>
+
+`010012101468C000` · game version 1.0.0 (build `67C9CA1428222752`) · companion 1.0.0 · runtime 17
+
+| Map | Morph Ball | Lock-on |
+|:---:|:---:|:---:|
+| <img src="screenshots/metroid-prime-remastered/minimum-equipment.png" width="300" alt="Metroid Prime Remastered: the live map with a Save Station icon"> | <img src="screenshots/metroid-prime-remastered/morph-ball.png" width="300" alt="Metroid Prime Remastered: the map turning with Samus in Morph Ball"> | <img src="screenshots/metroid-prime-remastered/lock-on-popup.png" width="300" alt="Metroid Prime Remastered: the Log Book popup for a locked-on Space Pirate"> |
+
+| Inventory | Log Book | Settings |
+|:---:|:---:|:---:|
+| <img src="screenshots/metroid-prime-remastered/inventory.png" width="300" alt="Metroid Prime Remastered: the Inventory with the Power Beam description"> | <img src="screenshots/metroid-prime-remastered/log-book.png" width="300" alt="Metroid Prime Remastered: the Log Book with a Space Pirate Data entry"> | <img src="screenshots/metroid-prime-remastered/settings.png" width="300" alt="Metroid Prime Remastered: the settings page"> |
+
+Samus's status and a live map beside the action, with touch buttons for beams and visors, the
+Inventory and the Log Book. It reads the running game and never changes it.
+
+- **Map.** The room you are in and the rooms around it, built from your own game files, with
+  doors, pickups, Chozo Artifacts and the game's map icons. It turns with Samus, also in Morph Ball.
+- **Status.** Energy, energy tanks, missiles and power bombs.
+- **Beams and visors.** Touch buttons for the ones you have. They follow the game's Swap Beam and
+  Visor setting and send the same buttons you would press.
+- **Inventory.** Your upgrades, suits, visors, movement and Chozo Artifacts with the game's own
+  descriptions.
+- **Log Book.** Your completed scans by category with their text, and an optional popup when you
+  lock on to something you have scanned.
+- **Settings.** Which pickups the map shows, the lock-on popup, and a frame rate cap for the map.
+- **Limits.** Game version 1.0.0 only; on any other version the companion says so. Tested on an
+  AYN Thor with Eden Duo 1.4.0.
+
+The map, icons and text are read from your own game files. The companion's own pictures are
+original art ([ASSETS.md](packages/MetroidPrimeRemastered/ASSETS.md)).
+
+Requires Eden Duo 1.1.0 or newer (runtime 17).
+
+Contributed by [dhjohn0](https://github.com/dhjohn0). Code: GPL-3.0-or-later. [Build and test](packages/MetroidPrimeRemastered/README.md)
+
+</details>
+
+---
+
 ## Contribute to Another Game
 
 Anyone can write a companion for another game, without rebuilding Eden Duo. Start with [**Contribute to Another Game**](docs/CONTRIBUTE.md): what a companion is, what the runtime offers, the reverse-engineering tools, which documents to read in which order, and how to share your companion.
@@ -1440,4 +1487,4 @@ These companions were developed with AI assistance. The companion modules, the r
 
 ## License
 
-Companion packages and tools are free software, released under the [GNU General Public License v3.0](LICENSE). They are not affiliated with or endorsed by Nintendo, HAL Laboratory, Acquire, Atlus, SEGA, Sukeban Games, Ysbryd Games, the CTGP-DX team, or the Eden project. All trademarks belong to their respective owners.
+Companion packages and tools are free software, released under the [GNU General Public License v3.0](LICENSE). They are not affiliated with or endorsed by Nintendo, Retro Studios, HAL Laboratory, Acquire, Atlus, SEGA, Sukeban Games, Ysbryd Games, the CTGP-DX team, or the Eden project. All trademarks belong to their respective owners.
