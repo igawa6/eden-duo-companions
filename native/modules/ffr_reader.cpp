@@ -544,6 +544,7 @@ void Reader::ReadMap(GameState& s) {
     if (m.valid) m.name = MapName(m.map_id);
     if (m.valid) ReadIcons(m);  // (on the world map only the objectives: its other icons are dozens of towns)
     if (m.valid) ReadLandmarks(m);
+    if (m.valid) ReadWorldGoals(m);
     if (m.valid && m.world) last_here_ = -1;  // out on the world map: no town to remember
 }
 
@@ -849,6 +850,7 @@ bool Reader::QuestSystem(const EdenDsmodHostApi* host, uint64_t& sub, uint64_t& 
 }
 
 void Reader::ReadQuests() {
+    preferred_quest_ = quest_sub_.addr ? g_.Get<int32_t>(quest_sub_.addr + 0x9c, -1) : -1;  // PreferredQuestId (it can change any time)
     const uint64_t now = NowMs();
     if (now - last_quest_ms_ < 1000 && !quests_.empty()) return;
     last_quest_ms_ = now;
@@ -864,63 +866,118 @@ void Reader::ReadQuests() {
     });
 }
 
+int Reader::GoalKind(const int32_t* ids, int n, bool marked, bool& tracked) const {
+    // its quests in progress: the main story's, side quests' (Sub, Mini); the marked one with unknown quests counts as the story's
+    bool main_on = false, side_on = false, known = false;
+    tracked = false;
+    for (int i = 0; i < n; ++i) {
+        auto it = quests_.find(ids[i]);
+        if (it == quests_.end()) continue;
+        const QuestInfo q = it->second;
+        const bool on = q.prog == 1 || q.prog == 2;
+        known = true;
+        if (q.cat == 1) main_on = main_on || on;
+        else if (q.cat == 2 || q.cat == 3) side_on = side_on || on;
+        if (on && ids[i] == preferred_quest_) tracked = true;
+    }
+    if (marked && !known) main_on = true;
+    return (main_on ? 1 : 0) | (side_on ? 2 : 0);  // bits: 1 main, 2 side
+}
+
+// One marker per spot (an NPC can be both a main and a side quest's), at most max: the tracked quest's first, then the story's
+// (gold, drawn over the others), then the other side quests'
+void AddGoal(std::vector<MapState::Goal>& goals, double x, double y, int kind, bool tracked, double near) {
+    for (auto& g : goals)
+        if (std::abs(g.x - x) < near && std::abs(g.y - y) < near) {
+            g.main = g.main || (kind & 1), g.side = g.side || (kind & 2), g.tracked = g.tracked || tracked;
+            return;
+        }
+    goals.push_back({x, y, (kind & 1) != 0, (kind & 2) != 0, tracked});
+}
+void RankGoals(std::vector<MapState::Goal>& goals, size_t max) {
+    std::stable_sort(goals.begin(), goals.end(), [](const MapState::Goal& a, const MapState::Goal& b) {
+        return a.tracked != b.tracked ? a.tracked : a.main > b.main;
+    });
+    if (goals.size() > max) goals.resize(max);
+    // the story's first among the kept ones, so the gold one is drawn over the others
+    std::stable_sort(goals.begin(), goals.end(), [](const MapState::Goal& a, const MapState::Goal& b) { return a.main > b.main; });
+}
+
 // The minimap's entries (CPP_MiniMapSubsystem.EntryDataMap): the interact tag says what it is, the reference actor where it is.
 // Only the current area's (indoors, the town's entries stay in the map), and never treasure: the game's map does not show it.
 // An entry is an objective when the game marks it as the quest target, or when one of its quests (FieldObjectCoreData
-// RelatedQuestIdList) is a side quest in progress.
+// RelatedQuestIdList) is a quest in progress. Every entry is looked at (the cap applies after ranking, so the tracked quest's
+// marker is never the one left out).
 void Reader::ReadIcons(MapState& m) {
     // Map<int, MiniMapEntryData(0xd8)>: value +8, element 0xe8. In the value: ObjectData +0x60 (FieldObjectData: InteractTag +0x10,
     // RelatedQuestIdList +0x20, ReferenceActor soft pointer +0x30, whose FWeakObjectPtr is {index, serial}), BelongAreaId +0xb8,
     // bIsMarkedQuestTarget +0xbc.
-    constexpr size_t kMaxGoals = 16;
+    constexpr size_t kMaxGoals = 16, kMaxIcons = 96;
     m.goals.clear();
     ReadQuests();
+    std::vector<WorldSpot> spots;
+    int seen = 0;
     ForEachMap(g_, minimap_.addr + 0xc0, 0xe8, [&](uint64_t e) {
         const uint64_t v = e + 8;
         struct { int32_t area; uint8_t goal; } tail{};
         g_.Read(v + 0xb8, &tail, 5);
-        // its quests in progress: the main story's, side quests' (Sub, Mini); the marked one with unknown quests counts as the story's
-        bool main_on = false, side_on = false, known = false;
+        int32_t ids[16];
+        int nids = 0;
         TArr rel = g_.Get<TArr>(v + 0x60 + 0x20);
-        if (rel.data && rel.num > 0 && rel.num <= 16) {
-            int32_t ids[16];
-            if (g_.Read(rel.data, ids, 4ull * size_t(rel.num)))
-                for (int i = 0; i < rel.num; ++i) {
-                    auto it = quests_.find(ids[i]);
-                    if (it == quests_.end()) continue;
-                    const QuestInfo q = it->second;
-                    const bool on = q.prog == 1 || q.prog == 2;
-                    known = true;
-                    if (q.cat == 1) main_on = main_on || on;
-                    else if (q.cat == 2 || q.cat == 3) side_on = side_on || on;
-                }
-        }
-        if ((tail.goal & 1) && !known) main_on = true;
-        const int kind = (main_on ? 1 : 0) | (side_on ? 2 : 0);  // bits: 1 main, 2 side
-        const bool goal = kind && m.goals.size() < kMaxGoals;
-        const char* icon = m.world ? nullptr : IconForTag(Name(g_.Get<uint32_t>(v + 0x60 + 0x10)));
-        if (!icon && !goal) return true;
-        if (!m.world && tail.area > 0 && m.area_id > 0 && tail.area != m.area_id) return true;
+        if (rel.data && rel.num > 0 && rel.num <= 16 && g_.Read(rel.data, ids, 4ull * size_t(rel.num))) nids = rel.num;
+        bool tracked = false;
+        const int kind = GoalKind(ids, nids, tail.goal & 1, tracked);
+        const char* icon = m.world || m.icons.size() >= kMaxIcons ? nullptr : IconForTag(Name(g_.Get<uint32_t>(v + 0x60 + 0x10)));
+        const bool quest_place = m.world && (nids > 0 || (tail.goal & 1));  // (kept for the world view from a town)
+        if (!icon && !kind && !quest_place) return ++seen < 4096;
+        if (!m.world && tail.area > 0 && m.area_id > 0 && tail.area != m.area_id) return ++seen < 4096;
         struct { int32_t index, serial; } weak{};
         g_.Read(v + 0x60 + 0x30, &weak, sizeof weak);
         const uint64_t actor = Resolve(weak.index, weak.serial);
         const uint64_t root = actor ? g_.Get<uint64_t>(actor + kActorRoot) : 0;
         struct { double x, y, z; } loc{};
-        if (!root || !g_.Read(root + kSceneLoc, &loc, sizeof loc) || !std::isfinite(loc.x) || !std::isfinite(loc.y)) return true;
+        if (!root || !g_.Read(root + kSceneLoc, &loc, sizeof loc) || !std::isfinite(loc.x) || !std::isfinite(loc.y)) return ++seen < 4096;
         const double x = loc.y, y = -loc.x;
         // an entry without an area: keep it when it lies in the current area's box
-        if (!m.world && tail.area <= 0 && m.bw > 0 && (std::abs(x - m.wx) > m.bw / 2 || std::abs(y - m.wy) > m.bh / 2)) return true;
-        if (goal) {
-            bool dup = false;  // one marker per spot (an NPC can be both a main and a side quest's)
-            for (auto& g : m.goals)
-                if (std::abs(g.x - x) < 50 && std::abs(g.y - y) < 50) dup = true, g.main = g.main || (kind & 1), g.side = g.side || (kind & 2);
-            if (!dup) m.goals.push_back({x, y, (kind & 1) != 0, (kind & 2) != 0});
-        }
+        if (!m.world && tail.area <= 0 && m.bw > 0 && (std::abs(x - m.wx) > m.bw / 2 || std::abs(y - m.wy) > m.bh / 2)) return ++seen < 4096;
+        if (kind) AddGoal(m.goals, x, y, kind, tracked);
+        if (quest_place) spots.push_back({x, y, std::vector<int32_t>(ids, ids + nids), (tail.goal & 1) != 0});
         if (icon) m.icons.push_back({x, y, icon});
-        return m.icons.size() < 96;
+        return ++seen < 4096;
     });
-    // the main story's first, so the gold one is drawn over the others
-    std::stable_sort(m.goals.begin(), m.goals.end(), [](const MapState::Goal& a, const MapState::Goal& b) { return a.main > b.main; });
+    RankGoals(m.goals, kMaxGoals);
+    if (m.world) world_spots_ = std::move(spots);
+}
+
+// The world map's objectives in any map. Out on it, its own entries; in a town or dungeon, the places kept from the last time on
+// it, and the world map's table of places (StaticFieldObjectData: RelatedQuestIdList +0x20, as FieldObjectCoreData's), each
+// looked at again against the quests as they are now.
+void Reader::ReadWorldGoals(MapState& m) {
+    constexpr size_t kMaxGoals = 16;
+    m.world_goals.clear();
+    if (m.world) {
+        m.world_goals = m.goals;
+        return;
+    }
+    for (const WorldSpot& sp : world_spots_) {
+        bool tracked = false;
+        const int kind = GoalKind(sp.ids.data(), int(sp.ids.size()), sp.marked, tracked);
+        if (kind) AddGoal(m.world_goals, sp.x, sp.y, kind, tracked, 600);
+    }
+    if (Alive(wld_sub_))
+        ForEachMap(g_, wld_sub_.addr + 0x48, 0x60, [&](uint64_t e) {
+            const uint64_t v = e + 8;
+            TArr rel = g_.Get<TArr>(v + 0x20);
+            int32_t ids[16];
+            struct { double x, y, z; } loc{};
+            if (!rel.data || rel.num <= 0 || rel.num > 16 || !g_.Read(rel.data, ids, 4ull * size_t(rel.num))) return true;
+            if (!g_.Read(v + 0x30, &loc, sizeof loc) || !std::isfinite(loc.x) || !std::isfinite(loc.y)) return true;
+            bool tracked = false;
+            const int kind = GoalKind(ids, rel.num, false, tracked);  // (only ids the quest table knows count)
+            if (kind) AddGoal(m.world_goals, loc.y, -loc.x, kind, tracked, 600);  // (the same town as a kept entry: one marker)
+            return true;
+        });
+    RankGoals(m.world_goals, kMaxGoals);
 }
 
 namespace {

@@ -280,6 +280,7 @@ void TalkLogMerge() {
     // no overlap (a new scene, or more than a whole backlog went by): every line is new
     CHECK(ffr::MergeTalk(log, Lines(100, 130)) == 30 && log.seen.size() == 64 && log.seen.back().text == "L129");
     // the cap: past kTalkLogMax lines the oldest go, down to kTalkLogKeep, and `from` (the conversation's first line) follows them
+    CHECK(ffr::kTalkLogMax == 600 && ffr::kTalkLogKeep == 500);  // the values themselves, not only the names
     ffr::TalkLog big;
     for (int i = 0; i + 30 <= int(ffr::kTalkLogMax); i += 30) ffr::MergeTalk(big, Lines(i, i + 30));
     big.portraits[ffr::kTalkLogMax - 1] = "face";
@@ -310,7 +311,7 @@ void Scrolls() {
     art.regular = art.bold = art.title = &none;
     ffr::GameState s = Usable();
     ffr::Canvas c(ffr::kW, ffr::kH);
-    // the Dialog page with a scroll past its lines draws the oldest
+    // the Dialog page with a scroll past its lines still draws, and the scroll clamps to the oldest line (n-1)
     ffr::GameState d = s;
     d.in_dialog = true;
     for (int i = 0; i < 5; ++i) d.dialog.push_back({"Rain", "Line " + std::to_string(i), ""});
@@ -408,6 +409,32 @@ void Pages() {
 
 }  // namespace
 
+// The map's objectives: the tracked quest's marker is kept when there are more than the map can draw, and one spot is one marker
+void Goals() {
+    using G = ffr::MapState::Goal;
+    std::vector<G> g;
+    for (int i = 0; i < 20; ++i) ffr::AddGoal(g, 1000.0 * i, 0, 2, false);  // twenty side quests' places
+    ffr::AddGoal(g, 0, 5000, 1, false);                                    // the story's
+    ffr::AddGoal(g, 0, 9000, 2, true);                                     // the tracked side quest's, read last
+    CHECK(g.size() == 22);
+    ffr::RankGoals(g, 16);
+    CHECK(g.size() == 16);
+    int tracked = 0, main = 0;
+    for (auto& x : g) tracked += x.tracked && x.side && x.y == 9000, main += x.main;
+    CHECK(tracked == 1 && main == 1);
+    CHECK(g.front().main);  // the story's first (drawn over the others)
+    // a place the story and the tracked side quest share: one marker, both colours
+    std::vector<G> h;
+    ffr::AddGoal(h, 100, 100, 1, false);
+    ffr::AddGoal(h, 120, 90, 2, true);
+    CHECK(h.size() == 1 && h[0].main && h[0].side && h[0].tracked);
+    // the world view from a town: a town's kept entry and its table row, a few hundred units apart, are one place
+    std::vector<G> w;
+    ffr::AddGoal(w, 15000, -12775, 2, true, 600);
+    ffr::AddGoal(w, 15300, -12500, 2, false, 600);
+    CHECK(w.size() == 1 && w[0].tracked);
+}
+
 int main() {
     Abi();
     Strings();
@@ -418,6 +445,7 @@ int main() {
     ItemsAndQuests();
     TalkLogMerge();
     Scrolls();
+    Goals();
     Story();
     Pages();
     std::printf("ffr: %d checks passed\n", g_checks);
