@@ -79,6 +79,8 @@ uint64_t GameState::Hash() const {
         mix(&u.sync_next, sizeof u.sync_next);
         mix(&u.sync_rank, sizeof u.sync_rank);
         for (int a : u.accessories) mix(&a, 4);
+        const size_t levels = u.exp_curve.size();
+        mix(&levels, sizeof levels), mix(u.exp_curve.data(), levels * sizeof(int));
     }
     for (auto& i : inventory) mix(&i, sizeof i);
     mix(&map.valid, 1);
@@ -479,6 +481,31 @@ void Reader::LoadExpTable(GameState& s) {
         exp_table_ = FindExpTable(tables, members, read, name);
     }
     s.exp_table = exp_table_;
+}
+
+// Each member's own EXP curve (ExpCurve; static data, kept once found, a missing one looked for again at most every 3 s), given to
+// the member only while it brackets its level and EXP
+void Reader::LoadExpCurves(GameState& s) {
+    const uint64_t now = NowMs();
+    const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
+    const NameOf name = [&](uint32_t id) { return Name(id); };
+    const bool missing = std::any_of(s.units.begin(), s.units.end(), [&](const UnitState& u) { return !exp_curves_.count(u.id); });
+    if (missing && unit_table_ && assets_.addr && now - exp_curves_ms_ > 3000) {
+        exp_curves_ms_ = now;
+        if (!level_lists_)  // the list's table: its row struct is named UNIT_LEVEL_PARAMETER_LIST
+            ForEachMap(g_, assets_.addr + kAssetDataTables, 0x18, [&](uint64_t e) {
+                const uint64_t dt = g_.Get<uint64_t>(e + 8), row = dt ? g_.Get<uint64_t>(dt + 0x28) : 0;
+                if (row && Name(g_.Get<uint32_t>(row + 0x18)) == "UNIT_LEVEL_PARAMETER_LIST") level_lists_ = dt;
+                return !level_lists_;
+            });
+        for (const UnitState& u : s.units)
+            if (!exp_curves_.count(u.id))
+                if (std::vector<int> c = ExpCurve(unit_table_, u.id, level_lists_, read, name); !c.empty()) exp_curves_[u.id] = std::move(c);
+    }
+    for (UnitState& u : s.units) {
+        const auto c = exp_curves_.find(u.id);
+        if (c != exp_curves_.end() && Brackets(c->second, u.level, u.xp)) u.exp_curve = c->second;
+    }
 }
 
 // The unit table: its eDataTableType is not known, so it is the table whose row struct (UDataTable.RowStruct +0x28) is named
@@ -2028,6 +2055,76 @@ std::vector<int> FindExpTable(const std::vector<uint64_t>& tables, const std::ve
     return found.size() == 1 ? found[0] : std::vector<int>{};
 }
 
+namespace {
+// A DataTable's row struct (UDataTable.RowStruct +0x28) when it is named `want`, else 0
+uint64_t RowStruct(uint64_t dt, const std::string& want, const MemRead& read, const NameOf& name) {
+    uint64_t rs = 0;
+    uint32_t n = 0;
+    return dt && read(dt + 0x28, &rs, 8) && rs && read(rs + 0x18, &n, 4) && name(n) == want ? rs : 0;
+}
+
+// A DataTable's first row (RowMap +0x30, 0x18 per element) whose int at key_at is key, 0 when none
+uint64_t RowWith(uint64_t dt, int key_at, int key, const MemRead& read) {
+    uint64_t found = 0;
+    ForEachMap(ReadFn{read}, dt + 0x30, 0x18, [&](uint64_t e) {
+        uint64_t row = 0;
+        int32_t v = 0;
+        if (read(e + 8, &row, 8) && row && read(row + uint64_t(key_at), &v, 4) && v == key) found = row;
+        return !found;
+    });
+
+    return found;
+}
+} // namespace
+
+std::vector<int> ExpCurve(uint64_t unit_table, int unit_id, uint64_t list_table, const MemRead& read, const NameOf& name) {
+    auto is_int = [&](uint64_t rs, const char* n, int at) { const Property p = FindProperty(rs, n, read, name); return p.cls == "IntProperty" && p.offset == at; };
+
+    // the character's row and its LevelParamId (the walk vouched by ID +8 and Level +0x38)
+    const uint64_t units = RowStruct(unit_table, "UNIT_PARAMETER", read, name);
+    const Property param = FindProperty(units, "LevelParamId", read, name);
+    if (!units || !is_int(units, "ID", 8) || !is_int(units, "Level", 0x38) || param.cls != "IntProperty") return {};
+    const uint64_t row = RowWith(unit_table, 8, unit_id, read);
+    int32_t list_id = 0;
+    if (!row || !read(row + uint64_t(param.offset), &list_id, 4)) return {};
+
+    // its level table: the DataTable of the list's row of that ID (ID +8, DataTable +0x10)
+    const uint64_t lists = RowStruct(list_table, "UNIT_LEVEL_PARAMETER_LIST", read, name);
+    const Property table = FindProperty(lists, "DataTable", read, name);
+    if (!lists || !is_int(lists, "ID", 8) || table.cls != "ObjectProperty" || table.offset != 0x10) return {};
+    const uint64_t list_row = RowWith(list_table, 8, list_id, read);
+    uint64_t levels = 0;
+    if (!list_row || !read(list_row + 0x10, &levels, 8)) return {};
+    const uint64_t steps = RowStruct(levels, "UNIT_LEVEL_PARAMETER", read, name);
+    if (!steps || !is_int(steps, "Level", 8) || !is_int(steps, "RequiredExperience", 0xc)) return {};
+
+    // each level's step, by the Level column (a row not read, or a level twice: no curve)
+    std::map<int, int> step;
+    bool bad = false;
+    ForEachMap(ReadFn{read}, levels + 0x30, 0x18, [&](uint64_t e) {
+        uint64_t r = 0;
+        int32_t lv[2] = {};  // Level, RequiredExperience
+        bad = !read(e + 8, &r, 8) || !r || !read(r + 8, lv, 8) || lv[0] < 1 || lv[0] > 999 || !step.emplace(lv[0], lv[1]).second;
+        return !bad;
+    });
+    if (bad || step.size() < 2 || step.rbegin()->first != int(step.size())) return {};
+
+    // the totals: level 1 needs nothing, each later level more than the one before
+    std::vector<int> total;
+    int64_t sum = 0;
+    for (const auto& [level, need] : step) {
+        if ((level == 1) != (need == 0) || need < 0 || (sum += need) > INT32_MAX) return {};
+        total.push_back(int(sum));
+    }
+
+    return total;
+}
+
+bool Brackets(const std::vector<int>& curve, int level, int xp) {
+    const size_t l = size_t(level);
+    return level >= 1 && l <= curve.size() && xp >= curve[l - 1] && (l == curve.size() || xp < curve[l]);
+}
+
 bool RowMatches(uint64_t live_row, uint64_t table_row, const AffinityLayout& l, const MemRead& read) {
     struct Head { int32_t id, pad, level; } live{}, row{};
     int32_t faces[2] = {};
@@ -2422,6 +2519,7 @@ void Reader::Update(const EdenDsmodHostApi* host, GameState& out) {
     ReadQuestList(out);
     if (out.save_ok) ReadUnitParams(out);
     if (out.save_ok) LoadExpTable(out);
+    if (out.save_ok) LoadExpCurves(out);
     if (minimap_.addr) ReadMap(out);
     if (battle_.addr) ReadBattle(out);
     if (out.save_ok) ReadTableEnemies(out);

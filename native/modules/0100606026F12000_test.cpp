@@ -1494,6 +1494,113 @@ void ExpTableSearch() {
     CHECK(find({items, floats}, party) == totals);
 }
 
+// Party: each character's own EXP curve (diagnostics 2 and 3): its UNIT_PARAMETER row's LevelParamId, the UNIT_LEVEL_PARAMETER_LIST
+// row of that ID, that row's DataTable of steps (RequiredExperience from the level before). Made-up steps; the recette's points only:
+// 2,412 EXP at level 9 with level 10 at 3,139 is 727 remaining, 2,472 is 667.
+void ExpCurves() {
+    Image m;
+    // a DataTable: its row struct (+0x28) of int columns (or an object column) and its rows (+0x30: FName -> row)
+    struct Col { std::string cls, name; int at; };
+    auto table = [&](const std::string& row_struct, const std::vector<Col>& cols, const std::vector<std::vector<uint64_t>>& rows) {
+        std::vector<uint64_t> fields;
+        for (const Col& c : cols) fields.push_back(m.prop(c.cls, c.name, c.at, c.cls == "ObjectProperty" ? 8 : 4));
+        const uint64_t dt = m.alloc(0x80), data = m.alloc(0x18 * rows.size());
+        m.put(dt + 0x28, m.ustruct(row_struct, fields), 8);
+        for (size_t i = 0; i < rows.size(); ++i) {
+            const uint64_t row = m.alloc(0x80);
+            for (size_t k = 0; k < cols.size(); ++k) m.put(row + uint64_t(cols[k].at), rows[i][k], cols[k].cls == "ObjectProperty" ? 8 : 4);
+            m.put(data + 0x18 * i, m.id("r" + std::to_string(i)), 4), m.put(data + 0x18 * i + 8, row, 8);
+        }
+        m.put(dt + 0x30, data, 8), m.put(dt + 0x38, rows.size(), 4), m.put(dt + 0x3c, rows.size(), 4);
+        return dt;
+    };
+    // a character's level table: (level, step) rows, here in another order than the levels
+    auto rows_of = [&](const std::vector<std::pair<int, int>>& lv, int step_at = 0xc, const std::string& st = "UNIT_LEVEL_PARAMETER") {
+        std::vector<std::vector<uint64_t>> rows;
+        for (size_t i = lv.size(); i-- > 0;) rows.push_back({uint64_t(lv[i].first), uint64_t(uint32_t(lv[i].second))});
+        return table(st, {{"IntProperty", "Level", 8}, {"IntProperty", "RequiredExperience", step_at}}, rows);
+    };
+    auto levels = [&](const std::vector<int>& steps) {  // from level 1 on
+        std::vector<std::pair<int, int>> lv;
+        for (size_t i = 0; i < steps.size(); ++i) lv.push_back({int(i) + 1, steps[i]});
+        return rows_of(lv);
+    };
+    const std::vector<int> rain = {0, 100, 150, 200, 250, 300, 350, 300, 450, 1039, 1200, 1500};  // level 9 at 2,100, level 10 at 3,139
+    const std::vector<int> lasswell = {0, 60, 80, 120, 160, 400, 900};
+    const uint64_t rain_t = levels(rain), lasswell_t = levels(lasswell);
+    auto list = [&](int id_at, int table_at, const std::string& st = "UNIT_LEVEL_PARAMETER_LIST") {
+        return table(st, {{"IntProperty", "ID", id_at}, {"ObjectProperty", "DataTable", table_at}},
+                     {{1, rain_t}, {2, lasswell_t}, {3, 0},
+                      {4, rows_of({{1, 0}, {2, 50}, {2, 60}, {3, 70}})},           // a level twice
+                      {5, rows_of({{1, 0}, {2, 50}, {3, 70}}, 0x10)},              // RequiredExperience elsewhere
+                      {6, rows_of({{1, 0}, {2, 50}, {4, 70}})},                    // a level missing
+                      {7, rows_of({{1, 0}, {2, 50}, {3, 70}}, 0xc, "OTHER")},      // another row struct
+                      {8, rows_of({{1, 30}, {2, 50}, {3, 70}})},                   // level 1 needing EXP
+                      {10, rows_of({{1, 0}, {2, 0}, {3, 70}})}});                  // a level needing nothing more
+    };
+    const uint64_t lists = list(8, 0x10);
+    auto units = [&](int id_at, int level_at) {  // UNIT_PARAMETER: 1001 -> list 1, 1002 -> 2, 1003 -> 3 (no table), 1004 -> 9 (no list row)
+        return table("UNIT_PARAMETER", {{"IntProperty", "ID", id_at}, {"IntProperty", "Level", level_at}, {"IntProperty", "LevelParamId", 0x3c}},
+                     {{1001, 1, 1}, {1002, 1, 2}, {1003, 1, 3}, {1004, 1, 9}, {1005, 1, 4}, {1006, 1, 5}, {1007, 1, 6}, {1008, 1, 7},
+                      {1009, 1, 8}, {1010, 1, 10}});
+    };
+    const uint64_t unit_t = units(8, 0x38);
+    const auto read = m.read();
+    const auto name = m.name();
+    auto curve = [&](uint64_t u, int id, uint64_t l) { return ffr::ExpCurve(u, id, l, read, name); };
+
+    // the recette: Rain at level 9, 2,412 then 2,472 EXP
+    const std::vector<int> rain_totals = curve(unit_t, 1001, lists);
+    CHECK(rain_totals == std::vector<int>({0, 100, 250, 450, 700, 1000, 1350, 1650, 2100, 3139, 4339, 5839}));
+    ffr::UnitState u;
+    u.level = 9, u.xp = 2412;
+    CHECK(ffr::Brackets(rain_totals, 9, 2412) && ffr::ExpProgress(u, rain_totals).text == "727 EXP remaining");
+    u.xp = 2472;
+    const auto e = ffr::ExpProgress(u, rain_totals);
+    CHECK(e.text == "667 EXP remaining" && e.fill == 372 && e.span == 1039);
+    // two characters, two curves
+    const std::vector<int> lasswell_totals = curve(unit_t, 1002, lists);
+    CHECK(lasswell_totals == std::vector<int>({0, 60, 140, 260, 420, 820, 1720}) && lasswell_totals != rain_totals);
+    u.level = 5, u.xp = 500;
+    CHECK(ffr::Brackets(lasswell_totals, 5, 500) && ffr::ExpProgress(u, lasswell_totals).text == "320 EXP remaining");
+    // the last level: bracketed from its own threshold on, shown as MAX
+    u.level = 7, u.xp = 9999;
+    CHECK(ffr::Brackets(lasswell_totals, 7, 9999) && ffr::ExpProgress(u, lasswell_totals).text == "EXP 9,999 · MAX");
+    // a level and EXP its curve does not bracket: refused (nothing shown rather than a wrong rest)
+    CHECK(!ffr::Brackets(rain_totals, 9, 3139) && !ffr::Brackets(rain_totals, 9, 2099) && !ffr::Brackets(rain_totals, 13, 9000));
+    CHECK(!ffr::Brackets(rain_totals, 0, 0) && !ffr::Brackets({}, 1, 0));
+    // no table, no list row, no unit row, no list table: no curve
+    CHECK(curve(unit_t, 1003, lists).empty() && curve(unit_t, 1004, lists).empty() && curve(unit_t, 4242, lists).empty());
+    CHECK(curve(unit_t, 1001, 0).empty() && curve(0, 1001, lists).empty());
+    // a broken level table: a level twice, a column elsewhere, a level missing, another row struct, level 1 or a later one not rising
+    for (int id : {1005, 1006, 1007, 1008, 1009, 1010}) CHECK(curve(unit_t, id, lists).empty());
+    // the walks' cautions: UNIT_PARAMETER's ID or Level elsewhere, the list's columns elsewhere, another struct name
+    CHECK(curve(units(0xc, 0x38), 1001, lists).empty() && curve(units(8, 0x40), 1001, lists).empty());
+    CHECK(curve(unit_t, 1001, list(0xc, 0x10)).empty() && curve(unit_t, 1001, list(8, 0x18)).empty());
+    CHECK(curve(unit_t, 1001, list(8, 0x10, "OTHER")).empty());
+
+    // the Party page: each member's own curve, the state's key follows it
+    ffr::GameState s = Sample();
+    const auto key = s.Hash();
+    s.units[0].level = 9, s.units[0].xp = 2412, s.units[0].exp_curve = rain_totals;
+    CHECK(s.Hash() != key);
+    const auto with = s.Hash();
+    s.units[0].exp_curve = lasswell_totals;
+    CHECK(s.Hash() != with);
+    ffr::Font none;  // (no font: the bar alone tells the pages apart)
+    ffr::Art art;
+    art.image = [](const std::string&) -> const ffr::Image* { return nullptr; };
+    art.text = [](const std::string&, const std::string&) { return std::string(); };
+    art.regular = art.bold = art.title = &none;
+    ffr::View v;
+    v.tab = ffr::kTabParty;
+    auto page = [&](const ffr::GameState& t) { ffr::Canvas c(ffr::kW, ffr::kH); ffr::ComposePage(c, t, v, art); return c.pixels(); };
+    s.units[0].exp_curve = rain_totals;
+    const auto drawn = page(s);
+    s.units[0].exp_curve.clear();
+    CHECK(page(s) != drawn);  // the member's own curve draws its bar
+}
+
 // Party: a Vision's synchro rank and the points to its next milestone, as the game words it ("RM1, 19 PRM to the next level").
 // The rank is 1 + the distinct milestones (masteryPoint > 0) reached: the recette's 16 points before a first milestone at 35 is RM1.
 void Synchro() {
@@ -1617,6 +1724,7 @@ int main() {
     TargetCard();
     SavedBestiary();
     ExpTableSearch();
+    ExpCurves();
     Reflection();
     Experience();
     std::printf("ffr: %d checks passed\n", g_checks);

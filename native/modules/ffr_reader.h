@@ -28,6 +28,7 @@ struct UnitState {
     // From the live unit parameter object when one is found (-1 = unknown).
     int level = -1, max_hp = -1, max_mp = -1;
     int stats[8] = {-1, -1, -1, -1, -1, -1, -1, -1};  // atk def int mnd div agi (+2 spare)
+    std::vector<int> exp_curve;  // its own EXP curve (ExpCurve), kept only when it brackets its level and EXP; empty: unknown
 };
 
 struct EquipInfo {
@@ -144,6 +145,14 @@ bool ReadStatuses(uint64_t vm, const StatusLayout& l, const MemRead& read, std::
 // its row L for level L or L+1. At least two members; no column, or more than one, gives none.
 std::vector<int> FindExpTable(const std::vector<uint64_t>& tables, const std::vector<std::pair<int, int>>& members, const MemRead& read,
                               const NameOf& name);
+// A character's own EXP curve ([L-1] = the total EXP level L needs; empty when anything is off). Its row of the UNIT_PARAMETER table
+// (by its ID) holds LevelParamId; the UNIT_LEVEL_PARAMETER_LIST row of that ID holds a DataTable (one per character, outside the
+// game's table map) whose UNIT_LEVEL_PARAMETER rows give each Level's RequiredExperience, the step from the level before. Columns
+// are found by name, each table's walk vouched by the offsets the diagnostics read: UNIT_PARAMETER ID +8 and Level +0x38
+// (LevelParamId +0x3c), the list's ID +8 and DataTable +0x10, the level table's Level +8 and RequiredExperience +0xc. Levels 1..N.
+std::vector<int> ExpCurve(uint64_t unit_table, int unit_id, uint64_t list_table, const MemRead& read, const NameOf& name);
+// Whether a member's (level, EXP) sits in its curve: from its level's threshold to the next one's (the last level: from its own)
+bool Brackets(const std::vector<int>& curve, int level, int xp);
 struct BestiaryEntry;
 // Whether a live unit's row (its CPP_UnitParameter +0xc8) copies this unit table row: id (+0x30: the live id +0xf8), Level (+0x38),
 // FaceIconId (+0x188) and IsBoss (under its mask)
@@ -573,6 +582,9 @@ private:
     void LoadExpTable(GameState& s);
     std::vector<int> exp_table_;  // FindExpTable's answer, kept once found
     uint64_t exp_table_ms_ = 0;
+    void LoadExpCurves(GameState& s);
+    uint64_t level_lists_ = 0, exp_curves_ms_ = 0;          // the UNIT_LEVEL_PARAMETER_LIST DataTable
+    std::unordered_map<int, std::vector<int>> exp_curves_;  // each character's curve (ExpCurve), by unit id
     void ReadTableEnemies(GameState& s);
     std::unordered_map<int, uint64_t> unit_rows_;           // the unit table's rows by id
     std::unordered_map<int, BestiaryEntry> table_cache_;    // what a row holds for the Bestiary, read once
