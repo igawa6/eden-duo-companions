@@ -115,7 +115,7 @@ std::vector<int> EquipChoices(const GameState& s, const View& v);
 std::vector<const UnitState*> UseTargets(const GameState& s);
 bool UseTargetOk(const UnitState& u, const ConsumableInfo& c, const char** why = nullptr);
 
-void Background(Canvas& c);
+void Background(Canvas& c, bool logo);  // the companion's backdrop: its tint, and the logo once a game is loaded
 void ComposePage(Canvas& c, const GameState& s, const View& v, const Art& a);
 // The quest's detail picture: kQuestDocW wide, a whole number of strips high (kQuestStripMax at most), transparent where nothing is
 // drawn. *text_h: how far its text goes (the scroll's extent).

@@ -109,11 +109,42 @@ void SessionChecks() {
     StepTalk(&saves, talk, game);
     assert(saves.talk.seen.size() == 1 && saves.talk.seen.front().text == "other save");
 
-    // the common background carries the derived logo (ffr_logo.inc), not only the base color
+    // the common background carries the derived logo (ffr_logo.inc) once a game is loaded, not only the base color
+    auto marks = [](const ffr::Canvas& page) {
+        const auto& px = page.pixels();
+        size_t marked = 0;
+        for (size_t i = 0; i < px.size(); i += 4) marked += px[i] != px[0] || px[i + 1] != px[1] || px[i + 2] != px[2];
+        return marked;
+    };
     ffr::Canvas page(ffr::kW, ffr::kH);
-    ffr::Background(page);
-    const auto& px = page.pixels();
-    size_t marked = 0;
-    for (size_t i = 0; i < px.size(); i += 4) marked += px[i] != px[0] || px[i + 1] != px[1] || px[i + 2] != px[2];
-    assert(marked > 10000);
+    ffr::Background(page, true);
+    assert(marks(page) > 10000);
+    ffr::Background(page, false);  // before a game is loaded the game shows its own logo: the same tint, no logo
+    assert(marks(page) == 0);
+
+    // the title page (no game loaded, no game files): rows of one color each, no logo; then a game, then the title again
+    ffr::Font none;
+    ffr::Art art;
+    art.image = [](const std::string&) -> const ffr::Image* { return nullptr; };
+    art.text = [](const std::string&, const std::string&) { return std::string(); };
+    art.regular = art.bold = art.title = &none;
+    auto plain_rows = [](const ffr::Canvas& c) {
+        const auto& px = c.pixels();
+        for (int y = 0; y < ffr::kH; ++y)
+            for (int x = 1; x < ffr::kW; ++x)
+                if (std::memcmp(&px[(size_t(y) * ffr::kW + size_t(x)) * 4], &px[size_t(y) * ffr::kW * 4], 4) != 0) return false;
+        return true;
+    };
+    ffr::GameState title, loaded;
+    loaded.in_game = loaded.save_ok = true;
+    ffr::Canvas c(ffr::kW, ffr::kH);
+    ffr::ComposePage(c, title, ffr::View{}, art);
+    assert(plain_rows(c));
+    loaded.in_game = true, loaded.save_ok = false;  // booting into a game: still not loaded
+    ffr::ComposePage(c, loaded, ffr::View{}, art);
+    assert(plain_rows(c));
+    loaded.save_ok = true;
+    assert(title.Hash() != loaded.Hash());  // loading a game and going back to the title both draw a new page
+    ffr::ComposePage(c, title, ffr::View{}, art);
+    assert(plain_rows(c));
 }

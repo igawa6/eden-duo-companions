@@ -1811,9 +1811,14 @@ int BestiaryHit(const GameState& s, const View& v, int x, int y) {
     return i >= 0 && i < int(s.bestiary.size()) && i < v.dex_scroll + kDexRows ? i : -1;
 }
 
-void Background(Canvas& c) {
+void Background(Canvas& c, bool logo) {
+    static const Canvas plain = [] {
+        Canvas result(kW, kH);
+        result.Clear(kNavy);
+        return result;
+    }();
     // The mask is included in both native libraries. Transparent texels keep the base color.
-    static const Canvas page = [] {
+    static const Canvas marked = [] {
         Canvas result(kW, kH);
         result.Clear(kNavy);
 #if __has_include("ffr_logo.inc")
@@ -1827,12 +1832,12 @@ void Background(Canvas& c) {
 #endif
         return result;
     }();
-    c.CopyFrom(page.pixels());
+    c.CopyFrom(logo ? marked.pixels() : plain.pixels());
 }
 
 void ComposePage(Canvas& c, const GameState& s, const View& v, const Art& a) {
     g_icon_state = &s;
-    Background(c);
+    Background(c, s.in_game && s.save_ok);  // (no logo before a game is loaded: the game shows its own then)
     static const char* kTitles[kTabCount + 1] = {"Map", "Party", "Items", "Quests", "Bestiary", "Logs", "Battle"};
     if (!s.in_game || !s.save_ok) {  // title screen, boot or loading: the game's logo until a game is loaded
         c.GradientV(0, 0, kW, kH, C(0x600A131B), C(0xB00A131B));

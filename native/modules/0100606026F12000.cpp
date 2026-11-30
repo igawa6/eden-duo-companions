@@ -1676,7 +1676,7 @@ EdenDsmodBool LoadImage(void* p, const EdenDsmodHostApi* host, const char* key, 
             }
         ffr::Canvas c(ffr::kW, ffr::kH);
         if (!art) {
-            ffr::Background(c);
+            ffr::Background(c, s.in_game && s.save_ok);
             Log(host, EDEN_DSMOD_LOG_WARNING, "game files: " + in->assets.why);
             sink(receiver, uint32_t(c.w()), uint32_t(c.h()), c.pixels().data(), c.pixels().size());
             return EDEN_DSMOD_TRUE;
