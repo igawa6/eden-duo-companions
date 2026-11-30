@@ -220,6 +220,16 @@ ExpLine ExpProgress(const UnitState& u, const std::vector<int>& table) {
     return {now + " / " + Num(next), std::clamp(u.xp - floor, 0, span), span};
 }
 
+ExpLine SynchroProgress(const UnitState& u) {
+    if (u.vision <= 0) return {"No Vision equipped"};
+    if (u.sync_points < 0) return {"Synchro points unknown"};
+    if (u.sync_rank < 1) return {"Synchro  " + Num(u.sync_points) + " pts  /  rank unknown"};  // the mastery table is not read
+    const std::string rank = "RM" + std::to_string(u.sync_rank) + " · ";
+    if (u.sync_next <= u.sync_floor) return {rank + "MAX", 1, 1};
+
+    return {rank + Num(u.sync_next - u.sync_points) + " to next", u.sync_points - u.sync_floor, u.sync_next - u.sync_floor};
+}
+
 std::string MapHint(const MapState& m) {
     return !m.valid || (m.texture.empty() && !m.world) ? "No map for this place." : "";
 }
@@ -331,15 +341,9 @@ void PartyList(Canvas& c, const GameState& s, const Art& a) {
         c.Text(*a.bold, exp.text, 56, y + 113, 23, kInk, Align::Left, 418);
         if (exp.span > 0) Bar(c, 56, y + 120, 418, 6, exp.fill, exp.span, kInk, kMpBack);
         else c.Frame(56, y + 120, 418, 6, 1, kLineDim);
-        std::string sync = "No Vision equipped";
-        if (u.vision > 0) {
-            sync = "Synchro  ";
-            sync += u.sync_points >= 0 ? Num(u.sync_points) + " pts" : "unknown";
-            sync += u.sync_next > 0 ? "  /  mastery " + Num(u.sync_next) : "  /  next rank unknown";
-        }
-        c.Text(*a.bold, sync, 56, y + 154, 23, kGold, Align::Left, 418);
-        if (u.sync_next > u.sync_floor)
-            Bar(c, 56, y + 163, 418, 8, u.sync_points - u.sync_floor, u.sync_next - u.sync_floor, kGold, kMpBack);
+        const ExpLine sync = SynchroProgress(u);
+        c.Text(*a.bold, sync.text, 56, y + 154, 23, kGold, Align::Left, 418);
+        if (sync.span > 0) Bar(c, 56, y + 163, 418, 8, sync.fill, sync.span, kGold, kMpBack);
         else c.Frame(56, y + 163, 418, 8, 1, kLineDim);
         // equipment: weapon, armor, and the vision equipped to this member (a face in a gold ring, its name in gold)
         const int ex = 900;

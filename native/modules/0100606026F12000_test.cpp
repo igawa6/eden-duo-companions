@@ -124,6 +124,7 @@ void Hash() {
     CHECK(changed([](ffr::GameState& t) { t.guest = 1016; }));
     CHECK(changed([](ffr::GameState& t) { t.units[0].sync_points = 11; }));
     CHECK(changed([](ffr::GameState& t) { t.units[0].sync_next = 20; }));
+    CHECK(changed([](ffr::GameState& t) { t.units[0].sync_rank = 2; }));
 }
 
 ffr::BattleUnit Unit(int id, bool enemy, uint64_t unit) {
@@ -832,6 +833,44 @@ void Reflection() {
     CHECK(ffr::StructArrayOffset(0, "SKILL_EFFECT_BUNDLE", read, name) == -1);
 }
 
+// Party: a Vision's synchro rank and the points to its next milestone, as the game words it ("RM1, 19 PRM to the next level").
+// The rank is 1 + the distinct milestones (masteryPoint > 0) reached: the recette's 16 points before a first milestone at 35 is RM1.
+void Synchro() {
+    const std::vector<int> table = {35, 80, 150};  // synthetic milestones
+    auto at = [](int pts, const std::vector<int>& t) {
+        ffr::UnitState u;
+        u.vision = 13001, u.sync_points = pts;
+        ffr::SynchroMilestones(t, u);
+        return u;
+    };
+    ffr::UnitState u = at(16, table);  // the recette's case
+    CHECK(u.sync_rank == 1 && u.sync_floor == 0 && u.sync_next == 35);
+    auto e = ffr::SynchroProgress(u);
+    CHECK(e.text == "RM1 · 19 to next" && e.fill == 16 && e.span == 35);
+    CHECK(ffr::SynchroProgress(at(16, {0, 35, 80, 150})).text == "RM1 · 19 to next");  // a 0-point row is no milestone
+    e = ffr::SynchroProgress(at(34, table));  // just under
+    CHECK(e.text == "RM1 · 1 to next" && e.fill == 34 && e.span == 35);
+    u = at(35, table);  // exactly on a milestone: the next rank, its bar empty
+    e = ffr::SynchroProgress(u);
+    CHECK(u.sync_rank == 2 && e.text == "RM2 · 45 to next" && e.fill == 0 && e.span == 45);
+    CHECK(at(80, {35, 35, 80, 150}).sync_rank == 3);  // repeated rows count once
+    u = at(150, table);  // the last milestone
+    e = ffr::SynchroProgress(u);
+    CHECK(u.sync_rank == 4 && e.text == "RM4 · MAX" && e.span > 0 && e.fill == e.span);
+    CHECK(ffr::SynchroProgress(at(9999, table)).text == "RM4 · MAX");
+    CHECK(ffr::SynchroProgress(at(1234567, {35, 2000000})).text == "RM2 · 765,433 to next");  // long numbers
+
+    // points known, the Vision's table not read: no rank and no MAX made up
+    ffr::UnitState k;
+    k.vision = 13001, k.sync_points = 16;
+    e = ffr::SynchroProgress(k);
+    CHECK(e.text == "Synchro  16 pts  /  rank unknown" && e.span == 0);
+    k.sync_points = -1;  // points unknown
+    e = ffr::SynchroProgress(k);
+    CHECK(e.text == "Synchro points unknown" && e.span == 0);
+    CHECK(ffr::SynchroProgress(ffr::UnitState{}).text == "No Vision equipped");
+}
+
 // Party: a member's EXP against the game's table (cumulative EXP per level), its bar between this level's and the next's
 void Experience() {
     const std::vector<int> table = {0, 100, 250, 13579, 20000};  // synthetic: levels 1-5, 5 the last
@@ -905,6 +944,7 @@ int main() {
     TabIcons();
     MapHints();
     LogsHeading();
+    Synchro();
     Reflection();
     Experience();
     std::printf("ffr: %d checks passed\n", g_checks);

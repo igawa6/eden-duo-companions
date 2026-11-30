@@ -118,6 +118,8 @@ bool UseTargetOk(const UnitState& u, const ConsumableInfo& c, const char** why =
 // A member's EXP line on the Party page and its bar: fill of span between this level's threshold and the next (span 0: no bar)
 struct ExpLine { std::string text; int fill = 0, span = 0; };
 ExpLine ExpProgress(const UnitState& u, const std::vector<int>& table);
+// A member's Vision line on the Party page: its synchro rank and the points to the next milestone, with the bar between them
+ExpLine SynchroProgress(const UnitState& u);
 // The Map page's text under the live map widget ("" over a map)
 std::string MapHint(const MapState& m);
 // The Logs page's header texts, top to bottom (the place's name, "Dialog Log" without one)

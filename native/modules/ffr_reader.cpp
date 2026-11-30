@@ -74,6 +74,7 @@ uint64_t GameState::Hash() const {
         mix(&u.sync_points, sizeof u.sync_points);
         mix(&u.sync_floor, sizeof u.sync_floor);
         mix(&u.sync_next, sizeof u.sync_next);
+        mix(&u.sync_rank, sizeof u.sync_rank);
         for (int a : u.accessories) mix(&a, 4);
     }
     for (auto& i : inventory) mix(&i, sizeof i);
@@ -1532,6 +1533,21 @@ int StructArrayOffset(uint64_t ustruct, const std::string& inner, const MemRead&
     return -1;
 }
 
+void SynchroMilestones(const std::vector<int>& milestones, UnitState& u) {
+    // the last milestone reached and the next one
+    for (int pts : milestones) {
+        if (pts <= u.sync_points) u.sync_floor = std::max(u.sync_floor, pts);
+        else if (u.sync_next < 0 || pts < u.sync_next) u.sync_next = pts;
+    }
+
+    // the rank: 1 + the distinct milestones above 0 points reached (TODO: confirm on Switch 1.0.1, HUMAN-TODO: 16 pts -> RM1)
+    std::vector<int> reached;
+    for (int pts : milestones)
+        if (pts > 0 && pts <= u.sync_points) reached.push_back(pts);
+    std::sort(reached.begin(), reached.end());
+    u.sync_rank = 1 + int(std::unique(reached.begin(), reached.end()) - reached.begin());
+}
+
 void Reader::LoadSkillTables() {
     if (skills_loaded_ || !assets_.addr) return;
     auto table = [&](uint8_t type) {
@@ -1773,10 +1789,9 @@ void Reader::ReadUnitParams(GameState& s) {
         }
         const auto mastery = synchro_.find(u.vision);
         if (u.sync_points >= 0 && mastery != synchro_.end()) {
-            for (const auto& row : mastery->second) {
-                if (row.pts <= u.sync_points) u.sync_floor = std::max(u.sync_floor, row.pts);
-                else if (u.sync_next < 0 || row.pts < u.sync_next) u.sync_next = row.pts;
-            }
+            std::vector<int> milestones;
+            for (const auto& row : mastery->second) milestones.push_back(row.pts);
+            SynchroMilestones(milestones, u);
         }
         auto it = by_id.find(u.id);
         if (it == by_id.end()) continue;

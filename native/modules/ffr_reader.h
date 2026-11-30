@@ -20,6 +20,7 @@ namespace ffr {
 struct UnitState {
     int id = 0, xp = 0, hp = 0, mp = 0, vision = -1, weapon = -1, armor = -1, join = 0;
     int sync_points = -1, sync_floor = 0, sync_next = -1;  // equipped duo, bounding mastery milestones
+    int sync_rank = -1;  // its synchro rank (RM), -1 while the Vision's mastery table is unknown
     bool usable = false;
     std::vector<int> accessories;
     std::vector<int> skills;  // equipped skills (SaveData_UnitParameter.equipSkillList), -1 = empty slot
@@ -61,6 +62,8 @@ struct SkillEffects {
 using MemRead = std::function<bool(uint64_t at, void* out, size_t n)>;
 using NameOf = std::function<std::string(uint32_t)>;
 int StructArrayOffset(uint64_t ustruct, const std::string& inner, const MemRead& read, const NameOf& name);
+// A member's synchro milestones from its Vision's mastery table (each row's masteryPoint): the last reached and the next
+void SynchroMilestones(const std::vector<int>& milestones, UnitState& u);
 
 // A quest as the game's journal shows it (CPP_QuestSubsystem.QuestDataMap: QuestData)
 struct Quest {
