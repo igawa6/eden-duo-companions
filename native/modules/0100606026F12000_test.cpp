@@ -1168,6 +1168,20 @@ struct GaugeImage {
     }
 };
 
+void ReserveExperience() {
+    const std::vector<int> curve = {0, 100, 260, 500};
+    ffr::UnitState reserve;
+    reserve.xp = 192;
+    reserve.level = ffr::SavedExpLevel(reserve.xp, curve);
+    CHECK(reserve.level == 2 && ffr::ExpProgress(reserve, curve).text == "68 EXP remaining");
+    reserve.xp = 515;
+    reserve.level = ffr::SavedExpLevel(reserve.xp, curve);
+    CHECK(reserve.level == 4 && ffr::ExpProgress(reserve, curve).text == "EXP 515 · MAX");
+    CHECK(ffr::SavedExpLevel(-1, curve) == -1);
+    CHECK(ffr::SavedExpLevel(500, {}) == -1);
+    CHECK(ffr::SavedExpLevel(260, curve) == 3);
+}
+
 void TargetHpPreview() {
     GaugeImage gi;
     const auto read = gi.m.read();
@@ -1970,6 +1984,7 @@ int main() {
     ExpCurves();
     Reflection();
     Experience();
+    ReserveExperience();
     std::printf("ffr: %d checks passed\n", g_checks);
     return 0;
 }

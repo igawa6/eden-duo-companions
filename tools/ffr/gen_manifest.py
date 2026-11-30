@@ -37,9 +37,16 @@ def main():
         actions[f"tab{i}"] = {"kind": "module", "action": "tab", "argument": i}
         # Map, Party, Items, Quests, Bestiary; none in a battle (it takes the whole screen). Map: only with a map picture
         widgets.append(tap([i * W // TABS, TAB_Y, (i + 1) * W // TABS - i * W // TABS, H - TAB_Y], f"tab{i}", "ffr.map_tab" if i == 0 else "ffr.tabs"))
-    for i in range(4):
+    party_cards = 4
+    actions["party_next"] = {"kind": "module", "action": "party_page", "argument": 1}
+    actions["party_previous"] = {"kind": "module", "action": "party_page", "argument": -1}
+    for i in range(party_cards):
         actions[f"member{i}"] = {"kind": "module", "action": "member", "argument": i}
-        widgets.append(tap([30, CARD_Y + i * (CARD_H + CARD_GAP), W - 60, CARD_H], f"member{i}", "ffr.party_list"))
+        widgets.append(tap([30, CARD_Y + i * (CARD_H + CARD_GAP), W - 60, CARD_H], f"member{i}", "ffr.party_list",
+                           on_swipe_up="party_next", on_swipe_down="party_previous"))
+    footer = CARD_Y + (party_cards - 1) * (CARD_H + CARD_GAP) + CARD_H
+    widgets.append(tap([30, footer, 200, TAB_Y - footer], "party_previous", "ffr.party_list"))
+    widgets.append(tap([W - 230, footer, 200, TAB_Y - footer], "party_next", "ffr.party_list"))
     actions["back"] = {"kind": "module", "action": "back", "argument": 0}
     widgets.append(tap([0, 112, W, TAB_Y - 112], "back", "ffr.party_detail"))
     # The live map: one widget for a town or dungeon capture, one for the world map's islands. The module publishes the

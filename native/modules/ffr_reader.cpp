@@ -506,7 +506,10 @@ void Reader::LoadExpCurves(GameState& s) {
     }
     for (UnitState& u : s.units) {
         const auto c = exp_curves_.find(u.id);
-        if (c != exp_curves_.end() && Brackets(c->second, u.level, u.xp)) u.exp_curve = c->second;
+        if (c == exp_curves_.end()) continue;
+        const bool reserve = u.join == 0 && std::find(s.party.begin(), s.party.end(), u.id) == s.party.end();
+        if (u.level < 1 && reserve) u.level = SavedExpLevel(u.xp, c->second);
+        if (Brackets(c->second, u.level, u.xp)) u.exp_curve = c->second;
     }
 }
 
@@ -2225,6 +2228,12 @@ uint16_t ReadRevealed(uint64_t vm, const ResistLayout& l, const MemRead& read) {
 bool Brackets(const std::vector<int>& curve, int level, int xp) {
     const size_t l = size_t(level);
     return level >= 1 && l <= curve.size() && xp >= curve[l - 1] && (l == curve.size() || xp < curve[l]);
+}
+
+int SavedExpLevel(int xp, const std::vector<int>& curve) {
+    if (curve.empty() || xp < curve.front()) return -1;
+
+    return int(std::upper_bound(curve.begin(), curve.end(), xp) - curve.begin());
 }
 
 bool RowMatches(uint64_t live_row, uint64_t table_row, const AffinityLayout& l, const MemRead& read) {

@@ -375,10 +375,11 @@ void Stat(Canvas& c, const Art& a, int x, int y, const char* label, int hp, int 
 }
 
 // ---- Party ----
-void PartyList(Canvas& c, const GameState& s, const Art& a) {
+void PartyList(Canvas& c, const GameState& s, const View& v, const Art& a) {
     auto roster = Roster(s);
     int y = kPartyCardY;
-    for (size_t i = 0; i < roster.size() && i < 4; ++i, y += kPartyCardH + kPartyCardGap) {
+    const size_t first = size_t(v.party_page) * kPartyCards;
+    for (size_t i = first; i < roster.size() && i < first + kPartyCards; ++i, y += kPartyCardH + kPartyCardGap) {
         const UnitState& u = *roster[i];
         const bool in_party = std::find(s.party.begin(), s.party.end(), u.id) != s.party.end();
         Panel(c, a, 30, y, kW - 60, kPartyCardH, in_party);
@@ -425,7 +426,17 @@ void PartyList(Canvas& c, const GameState& s, const Art& a) {
         }
     }
     if (roster.empty()) c.Text(*a.regular, "No party data yet.", kW / 2, 500, 36, kInkDim, Align::Center);
-    else if (roster.size() < 4) c.Text(*a.regular, "Tap a member for details", kW / 2, kTabBarY - 18, 24, kInkFaint, Align::Center);
+    else if (roster.size() <= kPartyCards) {
+        if (roster.size() < kPartyCards)
+            c.Text(*a.regular, "Tap a member for details", kW / 2, kTabBarY - 18, 24, kInkFaint, Align::Center);
+    } else {
+        const int baseline = kTabBarY - 6;
+        if (v.party_page > 0) c.Text(*a.bold, "Previous", 48, baseline, 20, kInk);
+        if (first + kPartyCards < roster.size()) c.Text(*a.bold, "Next", kW - 48, baseline, 20, kInk, Align::Right);
+        const size_t pages = (roster.size() + kPartyCards - 1) / kPartyCards;
+        const std::string pager = std::to_string(v.party_page + 1) + " / " + std::to_string(pages);
+        c.Text(*a.regular, pager, kW / 2, baseline, 20, kInkDim, Align::Center);
+    }
 }
 
 void PartyDetail(Canvas& c, const GameState& s, const Art& a, const UnitState& u) {
@@ -2173,7 +2184,7 @@ void ComposePage(Canvas& c, const GameState& s, const View& v, const Art& a) {
     case kTabParty: {
         auto roster = Roster(s);
         if (v.member >= 0 && v.member < int(roster.size())) PartyDetail(c, s, a, *roster[size_t(v.member)]);
-        else PartyList(c, s, a);
+        else PartyList(c, s, v, a);
         break;
     }
     case kTabItems: Items(c, s, v, a); break;

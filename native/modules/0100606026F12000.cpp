@@ -791,7 +791,7 @@ uint64_t ViewKey(const ffr::View& v) {
     auto mix = [&](uint64_t x) { k = (k ^ x) * 1099511628211ull; };
     mix(uint64_t(v.eq_member)), mix(uint64_t(v.eq_slot)), mix(uint64_t(v.eq_scroll)), mix(uint64_t(v.act)), mix(uint64_t(v.quest_act)), mix(uint64_t(v.wearable_known));
     mix(uint64_t(v.busy_unit + 1)), mix(uint64_t(v.busy_slot + 1)), mix(uint64_t(v.quest_cat)), mix(uint64_t(v.quest_scroll)), mix(uint64_t(v.quest_sel + 1));
-    mix(uint64_t(v.battle_view)), mix(uint64_t(v.dialog_scroll)), mix(uint64_t(v.dex_scroll)), mix(uint64_t(v.dex_sel + 1));
+    mix(uint64_t(v.party_page)), mix(uint64_t(v.battle_view)), mix(uint64_t(v.dialog_scroll)), mix(uint64_t(v.dex_scroll)), mix(uint64_t(v.dex_sel + 1));
     for (int id : v.wearable) mix(uint64_t(id));
     for (auto& f : v.fx) { mix(uint64_t(f.unit)), mix(uint64_t(f.slot + 1)); for (char ch : f.text) mix(uint64_t(uint8_t(ch))); }
     return k;
@@ -920,6 +920,8 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         // keep the selection valid as the data changes
         auto roster = ffr::Roster(s);
         if (s.save_ok && v.member >= int(roster.size())) v.member = -1;
+        if (s.save_ok && !roster.empty())
+            v.party_page = std::min(v.party_page, (int(roster.size()) - 1) / ffr::kPartyCards);
         const int n = int(ffr::ItemsOf(s, v.item_cat).size());
         if (v.item_sel >= n) v.item_sel = -1;
         v.item_scroll = std::max(0, std::min(v.item_scroll, n - ffr::kItemRows));
@@ -1271,9 +1273,18 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         in->zoom[kind] = std::clamp(in->zoom[kind] * in->view_zoom[kind], kZoomMin[kind], kZoomMax[kind]);
         in->reset = kind;
         ++in->map_serial;
+    } else if (a == "party_page") {
+        if (v.tab != ffr::kTabParty || v.member >= 0 || (arg != -1 && arg != 1)) return EDEN_DSMOD_FALSE;
+        const int next = v.party_page + int(arg);
+        const int count = int(ffr::Roster(in->state).size());
+        if (next < 0 || next * ffr::kPartyCards >= count) return EDEN_DSMOD_FALSE;
+        v.party_page = next;
+        Play(in, kSndCursor);
     } else if (a == "member") {
-        if (arg < 0 || arg >= int(ffr::Roster(in->state).size())) return EDEN_DSMOD_FALSE;
-        v.member = int(arg);
+        if (arg < 0 || arg >= ffr::kPartyCards) return EDEN_DSMOD_FALSE;
+        const int next = v.party_page * ffr::kPartyCards + int(arg);
+        if (next >= int(ffr::Roster(in->state).size())) return EDEN_DSMOD_FALSE;
+        v.member = next;
         Play(in, kSndCursor);
     } else if (a == "back") {
         v.member = -1;

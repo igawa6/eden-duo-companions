@@ -160,4 +160,22 @@ void SessionChecks() {
     assert(title.Hash() != loaded.Hash());  // loading a game and going back to the title both draw a new page
     ffr::ComposePage(c, title, ffr::View{}, art);
     assert(plain_rows(c));
+
+    // the second Party page reaches the reserve members and keeps their detail selection
+    Instance roster;
+    roster.view.tab = ffr::kTabParty;
+    roster.state.save_ok = true;
+    for (int id = 1001; id <= 1006; ++id) {
+        ffr::UnitState member;
+        member.id = id;
+        roster.state.units.push_back(member);
+    }
+    const auto first_page = ViewKey(roster.view);
+    assert(OnAction(&roster, "party_page", 1) == EDEN_DSMOD_TRUE);
+    assert(roster.view.party_page == 1 && ViewKey(roster.view) != first_page);
+    assert(OnAction(&roster, "party_page", 1) == EDEN_DSMOD_FALSE);
+    assert(OnAction(&roster, "member", 2) == EDEN_DSMOD_FALSE);
+    assert(OnAction(&roster, "member", 1) == EDEN_DSMOD_TRUE && roster.view.member == 5);
+    assert(OnAction(&roster, "back", 0) == EDEN_DSMOD_TRUE && roster.view.party_page == 1);
+    assert(OnAction(&roster, "party_page", -1) == EDEN_DSMOD_TRUE && roster.view.party_page == 0);
 }

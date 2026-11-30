@@ -41,6 +41,16 @@
    "action": "tab",
    "argument": 5
   },
+  "party_next": {
+   "kind": "module",
+   "action": "party_page",
+   "argument": 1
+  },
+  "party_previous": {
+   "kind": "module",
+   "action": "party_page",
+   "argument": -1
+  },
   "member0": {
    "kind": "module",
    "action": "member",
@@ -581,7 +591,9 @@
      ],
      "color": "#00000000",
      "on_tap": "member0",
-     "need_bind": "ffr.party_list"
+     "need_bind": "ffr.party_list",
+     "on_swipe_up": "party_next",
+     "on_swipe_down": "party_previous"
     },
     {
      "type": "rect",
@@ -593,7 +605,9 @@
      ],
      "color": "#00000000",
      "on_tap": "member1",
-     "need_bind": "ffr.party_list"
+     "need_bind": "ffr.party_list",
+     "on_swipe_up": "party_next",
+     "on_swipe_down": "party_previous"
     },
     {
      "type": "rect",
@@ -605,7 +619,9 @@
      ],
      "color": "#00000000",
      "on_tap": "member2",
-     "need_bind": "ffr.party_list"
+     "need_bind": "ffr.party_list",
+     "on_swipe_up": "party_next",
+     "on_swipe_down": "party_previous"
     },
     {
      "type": "rect",
@@ -617,6 +633,32 @@
      ],
      "color": "#00000000",
      "on_tap": "member3",
+     "need_bind": "ffr.party_list",
+     "on_swipe_up": "party_next",
+     "on_swipe_down": "party_previous"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      30,
+      942,
+      200,
+      26
+     ],
+     "color": "#00000000",
+     "on_tap": "party_previous",
+     "need_bind": "ffr.party_list"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1010,
+      942,
+      200,
+      26
+     ],
+     "color": "#00000000",
+     "on_tap": "party_next",
      "need_bind": "ffr.party_list"
     },
     {

@@ -188,6 +188,7 @@ uint16_t ReadRevealed(uint64_t vm, const ResistLayout& l, const MemRead& read);
 std::vector<int> ExpCurve(uint64_t unit_table, int unit_id, uint64_t list_table, const MemRead& read, const NameOf& name);
 // Whether a member's (level, EXP) sits in its curve: from its level's threshold to the next one's (the last level: from its own)
 bool Brackets(const std::vector<int>& curve, int level, int xp);
+int SavedExpLevel(int xp, const std::vector<int>& curve);
 struct BestiaryEntry;
 // Whether a live unit's row (its CPP_UnitParameter +0xc8) copies this unit table row: id (+0x30: the live id +0xf8), Level (+0x38),
 // FaceIconId (+0x188) and IsBoss (under its mask)
