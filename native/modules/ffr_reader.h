@@ -139,9 +139,9 @@ StatusLayout StatusLayoutOf(uint64_t vm_cls, const MemRead& read, const NameOf& 
 // A unit's statuses, its ailments then its stat changes; false (and none) when a value has no name in its enum or a read fails
 bool ReadStatuses(uint64_t vm, const StatusLayout& l, const MemRead& read, std::vector<UnitStatus>& out);
 // The EXP per level (exp_table: [L-1] = the total EXP level L needs). No table is named for it in the local sources, so it is the
-// one int column of these DataTables (RowStruct +0x28, RowMap +0x30) that brackets every member's (level, EXP): rows by a column
-// named like "level" or by their names' number, levels 1..N (N >= 10); each column read as totals or as steps, its row L for level
-// L or L+1. At least two members; no column, or more than one, gives none.
+// one int or float column of these DataTables (RowStruct +0x28, RowMap +0x30) that brackets every member's (level, EXP): rows by a
+// column named like "level" or by their names' number, levels 1..N or 0..N-1 (N >= 10); each column read as totals or as steps,
+// its row L for level L or L+1. At least two members; no column, or more than one, gives none.
 std::vector<int> FindExpTable(const std::vector<uint64_t>& tables, const std::vector<std::pair<int, int>>& members, const MemRead& read,
                               const NameOf& name);
 struct BestiaryEntry;

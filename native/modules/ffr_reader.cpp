@@ -1963,7 +1963,7 @@ std::vector<int> FindExpTable(const std::vector<uint64_t>& tables, const std::ve
     };
 
     for (uint64_t dt : tables) {
-        // the row struct's int columns, one of them the level when it is named so
+        // the row struct's int and float columns, one of them (an int) the level when it is named so
         uint64_t row_struct = 0;
         if (!read(dt + 0x28, &row_struct, 8) || !row_struct) continue;
         std::vector<Property> columns;
@@ -1972,8 +1972,8 @@ std::vector<int> FindExpTable(const std::vector<uint64_t>& tables, const std::ve
             std::string n = fname(field + 0x20);
             std::transform(n.begin(), n.end(), n.begin(), [](unsigned char c) { return char(std::tolower(c)); });
             const Property p = PropertyAt(field, read, name);
-            if (cls != "IntProperty" || p.size != 4) return false;
-            if (level_at < 0 && (n == "lv" || n.find("level") != std::string::npos)) level_at = p.offset;
+            if ((cls != "IntProperty" && cls != "FloatProperty") || p.size != 4) return false;
+            if (level_at < 0 && cls == "IntProperty" && (n == "lv" || n.find("level") != std::string::npos)) level_at = p.offset;
             else columns.push_back(p);
             return false;  // (every field)
         });
@@ -1994,18 +1994,22 @@ std::vector<int> FindExpTable(const std::vector<uint64_t>& tables, const std::ve
                 const size_t digits = n.find_last_not_of("0123456789") + 1;
                 if (digits < n.size() && n.size() - digits <= 3) level = std::stoi(n.substr(digits));
             }
-            bad = bad || level < 1 || level > 999 || !rows.emplace(level, row).second;
+            bad = bad || level < 0 || level > 999 || !rows.emplace(level, row).second;
             return !bad && rows.size() < 1000;
         });
-        if (bad || rows.size() < 10 || rows.begin()->first != 1 || rows.rbegin()->first != int(rows.size())) continue;
+        const int first = rows.empty() ? -1 : rows.begin()->first;  // (levels from 1, or from 0: then row k is level k + 1's)
+        if (bad || rows.size() < 10 || first > 1 || rows.rbegin()->first != first + int(rows.size()) - 1) continue;
 
         // each column, read four ways: totals or steps, its row L for level L or for level L+1
         for (const Property& c : columns) {
             std::vector<int> v;
             for (const auto& [level, row] : rows) {
                 int32_t x = 0;
+                float f = 0;
                 if (!read(row + uint64_t(c.offset), &x, 4)) break;
-                v.push_back(x);
+                std::memcpy(&f, &x, 4);
+                if (c.cls == "FloatProperty" && !(f >= 0 && f < 2e9f && f == std::floor(f))) break;  // (a whole number of EXP)
+                v.push_back(c.cls == "FloatProperty" ? int(f) : x);
             }
             if (v.size() != rows.size()) continue;
             std::vector<int> shifted = {0}, steps = {0}, sums;

@@ -1461,6 +1461,37 @@ void ExpTableSearch() {
     std::vector<std::string> broken_names = names;
     broken.push_back({9999, 0}), broken_names.push_back("extra");
     CHECK(find({table({"Total", "Other"}, broken, broken_names)}, party).empty());
+
+    // loop 5, the recette's EXP 2,412 at level 12 still without a table: each hypothesis on its own
+    // - row keys "Lv<n>" (no level column): already read by the names' number
+    std::vector<std::string> lv_names;
+    for (size_t i = 0; i < totals.size(); ++i) lv_names.push_back("Lv" + std::to_string(i + 1));
+    CHECK(find({table({"Total", "Other"}, named_rows, lv_names)}, party) == totals);
+    // - four members, one at the last level: one answer
+    CHECK(find({items, cumulative}, {{12, 2412}, {5, 330}, {12, 1700}, {20, 9000}}) == totals);
+    // - a curve per character (a column each, none bracketing both): refused, nothing made up
+    std::vector<std::vector<int>> per_unit;
+    std::vector<std::string> per_names;
+    for (size_t i = 0; i < totals.size(); ++i) per_unit.push_back({int(i) + 1, totals[i], totals[i] * 2}), per_names.push_back("r" + std::to_string(i));
+    CHECK(find({table({"Level", "Exp1001", "Exp1002"}, per_unit, per_names)}, {{12, 2412}, {12, 5000}}).empty());
+    // - levels counted from 0 (row k: what level k+1 needs)
+    CHECK(find({items, by_level(totals, 0)}, party) == totals);
+    // - float values
+    const uint64_t floats = [&] {
+        const uint64_t dt = m.alloc(0x80), data = m.alloc(0x18 * totals.size());
+        m.put(dt + 0x28, m.ustruct("ROW", {m.prop("IntProperty", "Level", 8, 4), m.prop("FloatProperty", "NeedExp", 0xc, 4)}), 8);
+        for (size_t i = 0; i < totals.size(); ++i) {
+            const uint64_t row = m.alloc(0x20);
+            float f = float(totals[i]);
+            uint32_t bits = 0;
+            std::memcpy(&bits, &f, 4);
+            m.put(row + 8, uint64_t(i + 1), 4), m.put(row + 0xc, bits, 4);
+            m.put(data + 0x18 * i, m.id("f" + std::to_string(i)), 4), m.put(data + 0x18 * i + 8, row, 8);
+        }
+        m.put(dt + 0x30, data, 8), m.put(dt + 0x38, totals.size(), 4), m.put(dt + 0x3c, totals.size(), 4);
+        return dt;
+    }();
+    CHECK(find({items, floats}, party) == totals);
 }
 
 // Party: a Vision's synchro rank and the points to its next milestone, as the game words it ("RM1, 19 PRM to the next level").
