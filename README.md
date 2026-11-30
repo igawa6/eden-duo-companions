@@ -58,7 +58,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 38 | [Digimon Story Time Stranger](#digimon-story-time-stranger) | `010062E01FE0C000` | 1.2.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/digimon-story-time-stranger-1.0.0) | ⭐<br><a href="https://github.com/TorchicIsla"><img src="https://img.shields.io/badge/TorchicIsla-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="TorchicIsla"></a> |
 | 39 | [Pokémon Legends: Arceus](#pokemon-legends-arceus) | `01001F5010DFA000` | 1.1.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/pokemon-legends-arceus-1.0.0) | 🗳️<br><a href="https://ko-fi.com/polls/5th-Poll-Next-Switch-Game-on-Eden-Duo-Y2S729BJ48"><img src="https://img.shields.io/badge/Poll_Winner-1ABC9C?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Poll Winner"></a> |
 | 40 | [Xenoblade Chronicles X: Definitive Edition](#xenoblade-chronicles-x-definitive-edition) | `0100453019AA8000` | 1.0.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/xenoblade-chronicles-x-definitive-edition-1.0.0) | 🥇<br><a href="https://ko-fi.com/Q5X32A9KIV"><img src="https://img.shields.io/badge/Pokemonlover-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Pokemonlover"></a> |
-| 41 | [The Legend of Zelda: Tears of the Kingdom (Purah Pad)](#the-legend-of-zelda-tears-of-the-kingdom-purah-pad) | `0100F2C0115B6000` | 1.0.0 – 1.2.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/tears-of-the-kingdom-purah-pad-1.0.0-sickops) | ⭐<br><a href="https://ko-fi.com/sickops"><img src="https://img.shields.io/badge/Sickops-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Support Sickops on Ko-fi"></a> |
+| 41 | [The Legend of Zelda: Tears of the Kingdom (Purah Pad)](#the-legend-of-zelda-tears-of-the-kingdom-purah-pad) | `0100F2C0115B6000` | 1.0.0 – 1.2.0, 1.4.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/tears-of-the-kingdom-purah-pad-1.0.0-sickops) | ⭐<br><a href="https://ko-fi.com/sickops"><img src="https://img.shields.io/badge/Sickops-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Support Sickops on Ko-fi"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1232,7 +1232,7 @@ Contributed by [aldotms89](https://github.com/aldotms89). Code: GPL-3.0-or-later
 <details>
 <summary>Screenshots and details</summary>
 
-`0100F2C0115B6000` · game versions **1.0.0 – 1.2.1** · companion **1.0.0-sickops** · runtime 22
+`0100F2C0115B6000` · game versions **1.0.0 – 1.2.0, 1.4.3** · companion **1.0.0-sickops** · runtime 22
 
 | Purah Pad (HUD) | Hyrule Map (3 Layers) | Pouch & Gear |
 |:---:|:---:|:---:|

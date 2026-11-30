@@ -1251,9 +1251,9 @@ def main():
 
     unsupported_overlay = [
         {"type": "rect", "rect": [0, 0, 1240, 1080], "bg": "#F4090F13", "color": GOLD_BORDER, "frame": 2, "need_bind": "!module_ready"},
-        {"type": "label", "rect": [620, 390, 1060, 0], "text": "Requires game version 1.0.0 to 1.2.1", "text_scale": 6, "align": "center", "color": GOLD_BORDER, "outline": OUTLINE_COL, "outline_px": 3, "wrap_width": 1060, "need_bind": "!module_ready"},
+        {"type": "label", "rect": [620, 390, 1060, 0], "text": "Requires game version 1.0.0 - 1.2.0 or 1.4.3", "text_scale": 6, "align": "center", "color": GOLD_BORDER, "outline": OUTLINE_COL, "outline_px": 3, "wrap_width": 1060, "need_bind": "!module_ready"},
         {"type": "label", "rect": [620, 490, 1040, 0], "bind_text": "module_error", "text_scale": 3, "align": "center", "color": SUB_TEXT, "wrap_width": 1040, "need_bind": "!module_ready"},
-        {"type": "label", "rect": [620, 580, 1040, 0], "text": "For game version 1.4.3, use Tears of the Kingdom companion 1.0.0.", "text_scale": 3, "align": "center", "color": ZONAI_TEAL, "wrap_width": 1040, "need_bind": "!module_ready"},
+        {"type": "label", "rect": [620, 580, 1040, 0], "text": "Supported: 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 1.4.3", "text_scale": 3, "align": "center", "color": ZONAI_TEAL, "wrap_width": 1040, "need_bind": "!module_ready"},
     ]
     for p in d["pages"]:
         p["widgets"].extend(unsupported_overlay)

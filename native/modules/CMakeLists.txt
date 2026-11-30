@@ -1637,7 +1637,7 @@ if(BUILD_TESTING AND NOT ANDROID)
     dsmod_add_test(dsmod-totk KEEP_ASSERTS SOURCES 0100F2C0115B6000_test.cpp 0100F2C0115B6000.cpp)
 endif()
 
-# The Legend of Zelda: Tears of the Kingdom 1.0.0-1.2.1 (title 0100F2C0115B6000): Purah Pad edition (Sickops).
+# The Legend of Zelda: Tears of the Kingdom 1.0.0-1.2.0 and 1.4.3 (title 0100F2C0115B6000): Purah Pad edition (Sickops).
 # Icons, map tiles, game font and localized text are decoded at runtime from the player's own RomFS.
 dsmod_add_module(dsmod-totk-purahpad EXCLUDE_FROM_ALL
     TITLE 0100F2C0115B6000

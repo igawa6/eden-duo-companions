@@ -4,7 +4,7 @@
   "title_id": "0100F2C0115B6000",
   "name": "Tears of the Kingdom - Tablette Pru'ha",
   "min_runtime": 22,
-  "load_plan": "load-plans/6F32C68DD3BC7D77AA714B80E92A096A737CDA77000000000000000000000000.json",
+  "load_plan": "load-plans/<build>.json",
   "load_plan_module": "main",
   "font": "file:totk_font.txt",
   "font_atlas": "module:totk:font/ninP_RodinNTLG-B_DH_003_subset:16",
@@ -12,17 +12,17 @@
   "module": {
     "abi": 1,
     "build_ids": [
+      "277178B7DBA1B6D4",
       "082CE09B06E33A12",
       "D5AD6AC71EF53E3E",
       "B424BE150A8E7D78",
       "9A10ED9435C06733",
-      "6F32C68DD3BC7D77",
-      "9B4E43650501A4D4"
+      "6F32C68DD3BC7D77"
     ],
     "libraries": {
       "android-arm64-v8a": {
         "path": "modules/android-arm64-v8a/0100F2C0115B6000.so",
-        "sha256": "3204bfb6ece297adebce7eddcafa852374788f14dc52ec6ed9b994bcb2958092"
+        "sha256": "ae07035a3b6f63999847847a99b0eb3edb87dd1b670b4e7436bb792fb1e69bf6"
       }
     }
   },
@@ -4116,7 +4116,7 @@
             1060,
             0
           ],
-          "text": "Requires game version 1.0.0 to 1.2.1",
+          "text": "Requires game version 1.0.0 - 1.2.0 or 1.4.3",
           "text_scale": 6,
           "align": "center",
           "color": "#FFD4B872",
@@ -4148,7 +4148,7 @@
             1040,
             0
           ],
-          "text": "For game version 1.4.3, use Tears of the Kingdom companion 1.0.0.",
+          "text": "Supported: 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 1.4.3",
           "text_scale": 3,
           "align": "center",
           "color": "#FF3CE8B5",
@@ -7183,7 +7183,7 @@
             1060,
             0
           ],
-          "text": "Requires game version 1.0.0 to 1.2.1",
+          "text": "Requires game version 1.0.0 - 1.2.0 or 1.4.3",
           "text_scale": 6,
           "align": "center",
           "color": "#FFD4B872",
@@ -7215,7 +7215,7 @@
             1040,
             0
           ],
-          "text": "For game version 1.4.3, use Tears of the Kingdom companion 1.0.0.",
+          "text": "Supported: 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 1.4.3",
           "text_scale": 3,
           "align": "center",
           "color": "#FF3CE8B5",
@@ -17303,7 +17303,7 @@
             1060,
             0
           ],
-          "text": "Requires game version 1.0.0 to 1.2.1",
+          "text": "Requires game version 1.0.0 - 1.2.0 or 1.4.3",
           "text_scale": 6,
           "align": "center",
           "color": "#FFD4B872",
@@ -17335,7 +17335,7 @@
             1040,
             0
           ],
-          "text": "For game version 1.4.3, use Tears of the Kingdom companion 1.0.0.",
+          "text": "Supported: 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 1.4.3",
           "text_scale": 3,
           "align": "center",
           "color": "#FF3CE8B5",
@@ -18424,7 +18424,7 @@
             1060,
             0
           ],
-          "text": "Requires game version 1.0.0 to 1.2.1",
+          "text": "Requires game version 1.0.0 - 1.2.0 or 1.4.3",
           "text_scale": 6,
           "align": "center",
           "color": "#FFD4B872",
@@ -18456,7 +18456,7 @@
             1040,
             0
           ],
-          "text": "For game version 1.4.3, use Tears of the Kingdom companion 1.0.0.",
+          "text": "Supported: 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 1.4.3",
           "text_scale": 3,
           "align": "center",
           "color": "#FF3CE8B5",
@@ -19752,7 +19752,7 @@
             1060,
             0
           ],
-          "text": "Requires game version 1.0.0 to 1.2.1",
+          "text": "Requires game version 1.0.0 - 1.2.0 or 1.4.3",
           "text_scale": 6,
           "align": "center",
           "color": "#FFD4B872",
@@ -19784,7 +19784,7 @@
             1040,
             0
           ],
-          "text": "For game version 1.4.3, use Tears of the Kingdom companion 1.0.0.",
+          "text": "Supported: 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 1.4.3",
           "text_scale": 3,
           "align": "center",
           "color": "#FF3CE8B5",

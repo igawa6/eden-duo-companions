@@ -1,11 +1,11 @@
 # The Legend of Zelda: Tears of the Kingdom companion (Purah Pad)
 
-Title `0100F2C0115B6000`, supported game versions **1.0.0 – 1.2.1** (`082CE09B06E33A12`, `D5AD6AC71EF53E3E`, `B424BE150A8E7D78`, `9A10ED9435C06733`, `6F32C68DD3BC7D77`, `9B4E43650501A4D4`).
+Title `0100F2C0115B6000`, supported game versions **1.0.0 – 1.2.0** and **1.4.3** (`082CE09B06E33A12`, `D5AD6AC71EF53E3E`, `B424BE150A8E7D78`, `9A10ED9435C06733`, `6F32C68DD3BC7D77`, `277178B7DBA1B6D4`).
 Companion `1.0.0-sickops` for Eden Duo (`min_runtime: 22` or newer).
 
 > **Save backup warning:** This companion writes directly to the running game when using interactive actions (equip, fuse, pouch edits, meals/elixirs, and fast travel). Keep a backup of your save file before using it.
 
-> For game version **1.4.3**, use the read-only [Tears of the Kingdom companion 1.0.0 by aldotms89](https://github.com/igawa6/eden-duo-companions/releases/tag/tears-of-the-kingdom-1.0.0).
+> On game version **1.4.3**, you can choose between this interactive Purah Pad edition (`1.0.0-sickops`) and the read-only [Tears of the Kingdom companion 1.0.0 by aldotms89](https://github.com/igawa6/eden-duo-companions/releases/tag/tears-of-the-kingdom-1.0.0) (built on [AurelioB](https://github.com/AurelioB)'s TotK Native, kept untouched in `packages/TearsOfTheKingdom/`). Installing one replaces the other for title `0100F2C0115B6000`.
 
 ## Features
 
@@ -22,8 +22,8 @@ The package ships **no game assets**: icons, map tiles, game font (`Font/Font.Ni
 |---|---|
 | `dualscreen/manifest.json` | Pages, widgets, actions, page binds, and derived state. |
 | `dualscreen/totk_font.txt` | Font selector (`nintendo_NTLG-DB_DH_002:30`) decoded at runtime from RomFS. |
-| `dualscreen/<BUILD16>.json` | Per-build metadata for TotK v1.0.0 – v1.2.1. |
-| `dualscreen/load-plans/` | Guest helper load plan for v1.2.0 (`min_runtime >= 19`). |
+| `dualscreen/<BUILD16>.json` | Per-build metadata for TotK v1.0.0 – v1.2.0 and v1.4.3. |
+| `dualscreen/load-plans/` | Guest helper load plans for v1.2.0 and v1.4.3 (`min_runtime >= 19`). |
 | `native/modules/totk_purahpad.cpp` | Native companion module (`DecodeFont`, `LoadImage`, live memory sampling & actions). |
 | `native/modules/totk_assets.cpp` | Runtime RomFS BNTX/ASTC/BFOTF decoder and procedural Purah Pad UI renderer. |
 
@@ -37,4 +37,4 @@ python tools/totk-purahpad/build_package.py
 
 ## Credits and feedback
 
-Written from scratch by [Sickops](https://ko-fi.com/sickops) for igawa6's Eden Duo. Code: GPL-3.0-or-later.
+Written from scratch by [Sickops](https://ko-fi.com/sickops) for igawa6's Eden Duo (with no code copied from TotK Native or `packages/TearsOfTheKingdom/`, which remains untouched). Code: GPL-3.0-or-later.

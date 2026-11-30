@@ -154,16 +154,22 @@ inline bool LoadMalsLocale(const totk_assets::RomfsReader& read, const char* lan
     if (out.loaded && out.lang_code == lang_code) return true;
     out.Clear();
 
-    static constexpr const char* kVers[] = {"121", "120", "112", "111", "110", "100"};
+    static constexpr const char* kVers[] = {"143", "142", "141", "140", "130", "121", "120", "112", "111", "110", "100"};
     bool ok = false;
     for (const char* ver : kVers) {
         const std::string path = std::string("Mals/") + lang_code + ".Product." + ver + ".sarc.zs";
         ok = totk_assets::WalkSarcArchive(read, path, [&](std::string_view name, std::span<const uint8_t> bytes) {
             const bool is_pb = (name == "ActorMsg/PictureBook.msbt");
             const bool is_actor = (!is_pb && name.starts_with("ActorMsg/") && name.ends_with(".msbt"));
-            const bool is_ch = (name == "ChallengeMsg/Challenge.msbt");
+            const bool is_ch = (name.starts_with("ChallengeMsg/Info_") && name.ends_with(".msbt") && name.size() > 23);
             const bool is_loc = (name == "StaticMsg/LocationMarker.msbt" || name == "StaticMsg/Dungeon.msbt");
             if (!is_actor && !is_pb && !is_ch && !is_loc) return;
+
+            std::string ch_qid;
+            std::string ch_order, ch_step, ch_complete;
+            if (is_ch) {
+                ch_qid = std::string(name.substr(18, name.size() - 23));
+            }
 
             ParseMsbt(bytes, [&](std::string_view label, const std::string& val) {
                 if (is_actor) {
@@ -178,10 +184,14 @@ inline bool LoadMalsLocale(const totk_assets::RomfsReader& read, const char* lan
                         out.pb_names.emplace(std::string(label.substr(0, label.size() - 5)), val);
                     }
                 } else if (is_ch) {
-                    if (label.ends_with("_Name")) {
-                        out.quest_names.emplace(std::string(label.substr(0, label.size() - 5)), val);
-                    } else if (label.ends_with("_Desc")) {
-                        out.quest_descs.emplace(std::string(label.substr(0, label.size() - 5)), val);
+                    if (label == "Name") {
+                        out.quest_names.emplace(ch_qid, val);
+                    } else if (label == "Order") {
+                        if (ch_order.empty()) ch_order = val;
+                    } else if (label == "Complete") {
+                        if (ch_complete.empty()) ch_complete = val;
+                    } else if (ch_step.empty()) {
+                        ch_step = val;
                     }
                 } else if (is_loc) {
                     if (label.ends_with("_sub") || label.ends_with("_Sub")) {
@@ -195,6 +205,16 @@ inline bool LoadMalsLocale(const totk_assets::RomfsReader& read, const char* lan
                     }
                 }
             });
+
+            if (is_ch) {
+                if (!ch_order.empty()) {
+                    out.quest_descs.emplace(ch_qid, std::move(ch_order));
+                } else if (!ch_step.empty()) {
+                    out.quest_descs.emplace(ch_qid, std::move(ch_step));
+                } else if (!ch_complete.empty()) {
+                    out.quest_descs.emplace(ch_qid, std::move(ch_complete));
+                }
+            }
         });
         if (ok) break;
     }

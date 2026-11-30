@@ -1400,7 +1400,11 @@ struct Decoder::Impl {
         if (common_bntx_tried) return;
         common_bntx_tried = true;
         static const char* const kCandidates[] = {
-            "UI/LayoutArchive/Common.Product.121.Nin_NX_NVN.blarc.zs",
+            "UI/LayoutArchive/Common.Product.143.Nin_NX_NVN.blarc.zs",
+            "UI/LayoutArchive/Common.Product.142.Nin_NX_NVN.blarc.zs",
+            "UI/LayoutArchive/Common.Product.141.Nin_NX_NVN.blarc.zs",
+            "UI/LayoutArchive/Common.Product.140.Nin_NX_NVN.blarc.zs",
+            "UI/LayoutArchive/Common.Product.130.Nin_NX_NVN.blarc.zs",
             "UI/LayoutArchive/Common.Product.120.Nin_NX_NVN.blarc.zs",
             "UI/LayoutArchive/Common.Product.112.Nin_NX_NVN.blarc.zs",
             "UI/LayoutArchive/Common.Product.111.Nin_NX_NVN.blarc.zs",

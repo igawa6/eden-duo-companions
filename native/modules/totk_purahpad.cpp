@@ -3,11 +3,11 @@
 
 // The Legend of Zelda: Tears of the Kingdom (Title 0100F2C0115B6000)
 // Real-time Purah Pad Dual Screen Companion module:
-//   - Connects to gmd::GameDataMgr -> gmd::ChangeableDataStore across 1.0.0, 1.1.0, 1.2.0+
+//   - Connects to gmd::GameDataMgr -> gmd::ChangeableDataStore across 1.0.0 - 1.2.0 and 1.4.3
 //   - Live PlayerStatus: Position (X, Y, Z), Hearts, MaxHearts, ExtraHearts, Gloom BreakHearts,
 //     Stamina, MaxStamina, Zonai Battery Energy, Rupees
 //   - Live Equipped Gear & Full Pouch Inventory (Weapons, Bows, Arrows, Shields, Armor,
-//     Materials, Food, Zonai Devices, Key Items) with real TOTK French names & icons
+//     Materials, Food, Zonai Devices, Key Items) with RomFS MSBT localized names & icons
 //   - Live 3-Layer Interactive Map (Surface, Sky, Depths) with real extracted TOTK markers
 //   - Zero bundled assets: all maps, ability icons, UI icons and item textures are decoded
 //     at runtime directly from the running game's RomFS via LoadImageCallback!
@@ -94,7 +94,7 @@ EdenDsmodBool SupportsBuild(const char* build_id) {
         "B424BE150A8E7D78", // 1.1.1
         "9A10ED9435C06733", // 1.1.2
         "6F32C68DD3BC7D77", // 1.2.0
-        "9B4E43650501A4D4", // 1.2.1
+        "277178B7DBA1B6D4", // 1.4.3
     };
     const std::string_view prefix(build_id, 16);
     for (const auto known : kKnownBuilds) {
@@ -406,7 +406,7 @@ const char* GetMarkerKindLabel(uint8_t kind) {
 // ============================================================================
 namespace totk_mem {
 
-[[maybe_unused]] constexpr std::array<u64, 7> kGameDataMgrOffsets = {
+[[maybe_unused]] constexpr std::array<u64, 8> kGameDataMgrOffsets = {
     0x4557b20ULL, // 1.0.0
     0x4630cc8ULL, // 1.1.0
     0x4631cc8ULL, // 1.1.1
@@ -414,6 +414,7 @@ namespace totk_mem {
     0x461f3e8ULL, // 1.2.0
     0x46223e8ULL, // 1.2.1
     0x45f76f8ULL, // 1.2.0 alt
+    0x3ad66b0ULL, // 1.4.3
 };
 
 // TOTK ChangeableDataStore variable hashes (primary Murmur3 target hashes from GameDataList)
@@ -578,13 +579,14 @@ inline u64 FindDataStore(const EdenDsmodHostApi& h, u64& cached_mgr_addr) {
         }
         cached_mgr_addr = 0;
     }
-    constexpr std::array<u64, 10> all_offsets = {
+    constexpr std::array<u64, 11> all_offsets = {
         0x4557b20ULL, 0x4557b40ULL, // 1.0.0
         0x4630cc8ULL, 0x4630aa0ULL, // 1.1.0
         0x4631cc8ULL, 0x4630e98ULL, // 1.1.1, 1.1.2
         0x461f3e8ULL, 0x461f1c8ULL, // 1.2.0
         0x46223e8ULL,               // 1.2.1
-        0x45f76f8ULL                // 1.2.0 alt
+        0x45f76f8ULL,               // 1.2.0 alt
+        0x3ad66b0ULL                // 1.4.3
     };
     for (u64 off : all_offsets) {
         const u64 addr = h.main_base + off;
@@ -1388,16 +1390,36 @@ inline bool ReadEnumArray(const EdenDsmodHostApi& h, u64 ds, u32 hash, std::vect
     return false;
 }
 
+inline std::atomic<bool>& IsBuild143Ref() {
+    static std::atomic<bool> is_143{false};
+    return is_143;
+}
+
+inline bool IsBuild143() {
+    return IsBuild143Ref().load(std::memory_order_relaxed);
+}
+
 inline u64 GetPouchMgrAddr(const EdenDsmodHostApi& h) {
     if (!h.main_base || !h.read_memory) return 0;
-    static constexpr u64 kPouchMgrOffsets[] = {
-        0x4624028ULL, // 1.2.1
-        0x4621028ULL, // 1.2.0
-        0x455db58ULL, // 1.0.0
+    struct PouchSlot { u64 off; bool direct; };
+    static constexpr PouchSlot kPouchMgrOffsets[] = {
+        {0x4621028ULL, false}, // 1.2.0 (.got -> sInstance)
+        {0x455db58ULL, false}, // 1.0.0 (.got -> sInstance)
+        {0x3a81678ULL, true},  // 1.4.3 (direct sInstance)
     };
-    for (u64 off : kPouchMgrOffsets) {
+    for (const auto& slot : kPouchMgrOffsets) {
         u64 sinst_ptr = 0;
-        if (!ReadGuest(h, h.main_base + off, sinst_ptr) || sinst_ptr < 0x100000 || (sinst_ptr & 7ULL)) {
+        if (!ReadGuest(h, h.main_base + slot.off, sinst_ptr) || sinst_ptr < 0x100000 || (sinst_ptr & 7ULL)) {
+            continue;
+        }
+        if (slot.direct) {
+            u32 buf_idx = 0;
+            u64 pm1f0 = 0;
+            if (sinst_ptr > h.main_base + 0x5000000ULL &&
+                ReadGuest(h, sinst_ptr + 0x188ULL, buf_idx) && buf_idx < 2 &&
+                ReadGuest(h, sinst_ptr + 0x1f0ULL, pm1f0)) {
+                return sinst_ptr;
+            }
             continue;
         }
         u64 pm = 0;
@@ -2176,35 +2198,54 @@ inline bool LookupStructFieldHash(const EdenDsmodHostApi& h, u64 struct_desc, u3
     return ok;
 }
 
-[[maybe_unused]] inline u64 FindCompanionMgr(const EdenDsmodHostApi& h,
-                            u64* out_slot0 = nullptr,
-                            u64* out_stride = nullptr,
-                            u64* out_flags_rel = nullptr) {
+[[maybe_unused]] inline u64 ResolveSceneCompsArray(const EdenDsmodHostApi& h, u32 min_cnt = 0x13) {
     if (!h.main_base || !h.read_memory) return 0;
-    // Verified: 1.0.0 0x4557a20 -> slot0=0x150, stride=0x100; 1.2.0/1.2.1 0x461f190/0x4622190 -> slot0=0x168, stride=0x120
     for (u64 gs_got : {0x4557a20ULL, 0x461f190ULL, 0x4622190ULL}) {
-        u64 sinst = 0, scene = 0, comp_mgr = 0, arr = 0, cm = 0;
+        u64 sinst = 0, scene = 0, comp_mgr = 0, arr = 0;
         u32 mgr_cnt = 0;
         if (ReadGuest(h, h.main_base + gs_got, sinst) && sinst >= 0x100000 && (sinst & 7ULL) == 0 &&
             ReadGuest(h, sinst, scene) && scene >= 0x100000 && (scene & 7ULL) == 0 &&
             ReadGuest(h, scene + 0x1e8ULL, comp_mgr) && comp_mgr >= 0x100000 && (comp_mgr & 7ULL) == 0 &&
-            ReadGuest(h, comp_mgr + 0x50ULL, mgr_cnt) && mgr_cnt >= 0x17 && mgr_cnt < 0x400 &&
-            ReadGuest(h, comp_mgr + 0x58ULL, arr) && arr >= 0x100000 && (arr & 7ULL) == 0 &&
-            ReadGuest(h, arr + 0xb0ULL, cm) && cm >= 0x100000 && (cm & 7ULL) == 0) {
-            struct CmLayout { u64 slot0; u64 stride; u64 flags_rel; };
-            static constexpr CmLayout kLayouts[] = {
-                {0x168ULL, 0x120ULL, 0x118ULL}, // 1.2.0 / 1.2.1 (desc at cm+0x1e0)
-                {0x150ULL, 0x100ULL, 0x0f8ULL}, // 1.0.0         (desc at cm+0x1c8)
-            };
-            for (const auto& lay : kLayouts) {
-                u32 eh = 0;
-                if (LookupStructFieldHash(h, cm + lay.slot0 + 0x78ULL, 0xdcfdbbfdU, eh) ||
-                    LookupStructFieldHash(h, cm + lay.slot0 + 0x78ULL, 0x01f9c7f5U, eh)) {
-                    if (out_slot0) *out_slot0 = lay.slot0;
-                    if (out_stride) *out_stride = lay.stride;
-                    if (out_flags_rel) *out_flags_rel = lay.flags_rel;
-                    return cm;
-                }
+            ReadGuest(h, comp_mgr + 0x50ULL, mgr_cnt) && mgr_cnt >= min_cnt && mgr_cnt < 0x400 &&
+            ReadGuest(h, comp_mgr + 0x58ULL, arr) && arr >= 0x100000 && (arr & 7ULL) == 0) {
+            return arr;
+        }
+    }
+    // 1.4.3: kSceneSlot (0x3ADD238) -> module -> +0x1e8 scene -> +0x50 cnt / +0x58 comps arr
+    {
+        u64 mod = 0, scene = 0, arr = 0;
+        u32 mgr_cnt = 0;
+        if (ReadGuest(h, h.main_base + 0x3add238ULL, mod) && mod >= 0x100000 && (mod & 7ULL) == 0 &&
+            ReadGuest(h, mod + 0x1e8ULL, scene) && scene >= 0x100000 && (scene & 7ULL) == 0 &&
+            ReadGuest(h, scene + 0x50ULL, mgr_cnt) && mgr_cnt >= min_cnt && mgr_cnt < 0x400 &&
+            ReadGuest(h, scene + 0x58ULL, arr) && arr >= 0x100000 && (arr & 7ULL) == 0) {
+            return arr;
+        }
+    }
+    return 0;
+}
+
+[[maybe_unused]] inline u64 FindCompanionMgr(const EdenDsmodHostApi& h,
+                            u64* out_slot0 = nullptr,
+                            u64* out_stride = nullptr,
+                            u64* out_flags_rel = nullptr) {
+    const u64 arr = ResolveSceneCompsArray(h, 0x17);
+    if (!arr) return 0;
+    u64 cm = 0;
+    if (ReadGuest(h, arr + 0xb0ULL, cm) && cm >= 0x100000 && (cm & 7ULL) == 0) {
+        struct CmLayout { u64 slot0; u64 stride; u64 flags_rel; };
+        static constexpr CmLayout kLayouts[] = {
+            {0x168ULL, 0x120ULL, 0x118ULL}, // 1.2.0 / 1.4.3 (desc at cm+0x1e0)
+            {0x150ULL, 0x100ULL, 0x0f8ULL}, // 1.0.0         (desc at cm+0x1c8)
+        };
+        for (const auto& lay : kLayouts) {
+            u32 eh = 0;
+            if (LookupStructFieldHash(h, cm + lay.slot0 + 0x78ULL, 0xdcfdbbfdU, eh) ||
+                LookupStructFieldHash(h, cm + lay.slot0 + 0x78ULL, 0x01f9c7f5U, eh)) {
+                if (out_slot0) *out_slot0 = lay.slot0;
+                if (out_stride) *out_stride = lay.stride;
+                if (out_flags_rel) *out_flags_rel = lay.flags_rel;
+                return cm;
             }
         }
     }
@@ -2227,22 +2268,14 @@ inline bool LookupStructFieldHash(const EdenDsmodHostApi& h, u64 struct_desc, u3
 }
 
 inline u64 FindAvatarMgr(const EdenDsmodHostApi& h) {
-    if (!h.main_base || !h.read_memory) return 0;
-    // Verified in 1.2.0 (0x01b07954): scene + 0x1e8 -> +0x58 arr -> arr[0x12] (+0x90) = AvatarMgr
-    for (u64 gs_got : {0x4557a20ULL, 0x461f190ULL, 0x4622190ULL}) {
-        u64 sinst = 0, scene = 0, sub_mgrs = 0, arr = 0, am = 0;
-        u32 mgr_cnt = 0;
-        if (ReadGuest(h, h.main_base + gs_got, sinst) && sinst >= 0x100000 && (sinst & 7ULL) == 0 &&
-            ReadGuest(h, sinst, scene) && scene >= 0x100000 && (scene & 7ULL) == 0 &&
-            ReadGuest(h, scene + 0x1e8ULL, sub_mgrs) && sub_mgrs >= 0x100000 && (sub_mgrs & 7ULL) == 0 &&
-            ReadGuest(h, sub_mgrs + 0x50ULL, mgr_cnt) && mgr_cnt >= 0x13 && mgr_cnt < 0x400 &&
-            ReadGuest(h, sub_mgrs + 0x58ULL, arr) && arr >= 0x100000 && (arr & 7ULL) == 0 &&
-            ReadGuest(h, arr + 0x90ULL, am) && am >= 0x100000 && (am & 7ULL) == 0) {
-            u32 gh = 0;
-            if (LookupStructFieldHash(h, am + 0xb8ULL, 0x28cab8beU, gh) ||
-                LookupStructFieldHash(h, am + 0xb8ULL, 0xe2d35fd8U, gh)) {
-                return am;
-            }
+    const u64 arr = ResolveSceneCompsArray(h, 0x13);
+    if (!arr) return 0;
+    u64 am = 0;
+    if (ReadGuest(h, arr + 0x90ULL, am) && am >= 0x100000 && (am & 7ULL) == 0) {
+        u32 gh = 0;
+        if (LookupStructFieldHash(h, am + 0xb8ULL, 0x28cab8beU, gh) ||
+            LookupStructFieldHash(h, am + 0xb8ULL, 0xe2d35fd8U, gh)) {
+            return am;
         }
     }
     return 0;
@@ -2572,6 +2605,32 @@ inline u64 ResolvePlayerActorFromGameScene(const EdenDsmodHostApi& h,
             }
         }
     }
+    // 1.4.3: kSceneSlot (0x3ADD238) -> module -> +0x1e8 scene -> +0x58 comps -> comps[13] resident
+    {
+        const u64 arr = ResolveSceneCompsArray(h, 14);
+        if (arr) {
+            u64 wm = 0;
+            if (ReadGuest(h, arr + 0x100ULL, wm) && wm >= 0x100000 && (wm & 7ULL) == 0) {
+                if (out_warp_mgr && !*out_warp_mgr) *out_warp_mgr = wm;
+            }
+            u64 resident = 0, links = 0;
+            u32 count = 0;
+            if (ReadGuest(h, arr + 0x68ULL, resident) && resident >= 0x100000 && (resident & 7ULL) == 0 &&
+                ReadGuest(h, resident + 0x20ULL, count) && count >= 1 && count <= 64 &&
+                ReadGuest(h, resident + 0x28ULL, links) && links >= 0x100000 && (links & 7ULL) == 0) {
+                for (u32 i = 0; i < count; ++i) {
+                    u64 data = 0, actor = 0, name_ptr = 0;
+                    if (!ReadGuest(h, links + static_cast<u64>(i) * 0x70ULL + 8ULL, data) || data < 0x100000) continue;
+                    if (!ReadGuest(h, data + 0x40ULL, actor) || actor < 0x100000 || (actor & 7ULL)) continue;
+                    if (!ReadGuest(h, actor + 0x218ULL, name_ptr) || name_ptr < 0x100000) continue;
+                    char text[7] = {};
+                    if (h.read_memory(h.userdata, name_ptr, text, sizeof(text)) && std::memcmp(text, "Player", 7) == 0) {
+                        return actor;
+                    }
+                }
+            }
+        }
+    }
     return 0;
 }
 
@@ -2799,7 +2858,25 @@ inline bool ResolvePlayerActor(const EdenDsmodHostApi& h,
 }
 
 inline u64 ResolveWarpMgrAddr(const EdenDsmodHostApi& h) {
-    if (!h.main_base || !h.read_memory) {
+    const bool is_143 = IsBuild143();
+    const u64 arr = ResolveSceneCompsArray(h, 0x21);
+    if (arr) {
+        if (is_143 && h.main_base) {
+            const u64 expected_vt = h.main_base + 0x036d8f38ULL;
+            for (u64 off = 0xd0ULL; off <= 0x128ULL; off += 8ULL) {
+                u64 cand = 0, vt = 0;
+                if (ReadGuest(h, arr + off, cand) && cand >= 0x100000 && (cand & 7ULL) == 0 &&
+                    ReadGuest(h, cand, vt) && vt == expected_vt) {
+                    return cand;
+                }
+            }
+        }
+        u64 warp_mgr = 0;
+        if (ReadGuest(h, arr + 0x100ULL, warp_mgr) && warp_mgr >= 0x100000 && (warp_mgr & 7ULL) == 0) {
+            return warp_mgr;
+        }
+    }
+    if (is_143 || !h.main_base || !h.read_memory) {
         return 0;
     }
     for (u64 got_off : {0x461f190ULL, 0x4622190ULL}) {
@@ -2858,13 +2935,20 @@ inline bool TriggerNativeWarpEvent(const EdenDsmodHostApi& h,
     const std::string ev_208 = read_safe_str(0x208ULL);
     const std::string event_name = !ev_168.empty() ? ev_168 : (!ev_208.empty() ? ev_208 : "WarpOutEvent");
 
+    const bool is_143 = IsBuild143();
     std::array<float, 3> cur_from_xyz = from_xyz;
-    for (u64 pi_got : {0x461fc90ULL, 0x4622c90ULL}) {
+    const u64 pi_coord_off = is_143 ? 0x660ULL : 0x618ULL;
+    const std::array<u64, 2> pi_gots_legacy = {0x461fc90ULL, 0x4622c90ULL};
+    const u64 pi_gots_143[1] = {0x0395ea40ULL};
+    const u64* pi_ptr_begin = is_143 ? pi_gots_143 : pi_gots_legacy.data();
+    const size_t pi_ptr_count = is_143 ? 1 : pi_gots_legacy.size();
+    for (size_t i = 0; i < pi_ptr_count; ++i) {
+        const u64 pi_got = pi_ptr_begin[i];
         u64 pi_ptr = 0, pi_inst = 0;
         std::array<float, 3> pcoords{};
         if (ReadGuest(h, h.main_base + pi_got, pi_ptr) && pi_ptr >= 0x100000 && (pi_ptr & 7ULL) == 0 &&
             ReadGuest(h, pi_ptr, pi_inst) && pi_inst >= 0x100000 && (pi_inst & 7ULL) == 0 &&
-            ReadGuest(h, pi_inst + 0x618ULL, pcoords) &&
+            ReadGuest(h, pi_inst + pi_coord_off, pcoords) &&
             std::isfinite(pcoords[0]) && std::isfinite(pcoords[1]) && std::isfinite(pcoords[2]) &&
             std::fabs(pcoords[0]) < 15000.0f && std::fabs(pcoords[1]) < 15000.0f && std::fabs(pcoords[2]) < 15000.0f) {
             cur_from_xyz = pcoords;
@@ -2885,12 +2969,19 @@ inline bool TriggerNativeWarpEvent(const EdenDsmodHostApi& h,
     }
 
     u64 event_mgr = 0;
-    for (u64 em_got : {0x461f3f8ULL, 0x46223f8ULL}) {
-        u64 em_ptr = 0, cand = 0;
-        if (ReadGuest(h, h.main_base + em_got, em_ptr) && em_ptr >= 0x100000 && (em_ptr & 7ULL) == 0 &&
-            ReadGuest(h, em_ptr, cand) && cand >= 0x100000 && (cand & 7ULL) == 0) {
+    if (is_143) {
+        u64 cand = 0;
+        if (ReadGuest(h, h.main_base + 0x03ada558ULL, cand) && cand >= 0x100000 && (cand & 7ULL) == 0) {
             event_mgr = cand;
-            break;
+        }
+    } else {
+        for (u64 em_got : {0x461f3f8ULL, 0x46223f8ULL}) {
+            u64 em_ptr = 0, cand = 0;
+            if (ReadGuest(h, h.main_base + em_got, em_ptr) && em_ptr >= 0x100000 && (em_ptr & 7ULL) == 0 &&
+                ReadGuest(h, em_ptr, cand) && cand >= 0x100000 && (cand & 7ULL) == 0) {
+                event_mgr = cand;
+                break;
+            }
         }
     }
 
@@ -2924,9 +3015,13 @@ inline bool TriggerNativeWarpEvent(const EdenDsmodHostApi& h,
 
     u32 prio_idx = 0;
     {
-        u64 pt_ptr = 0, parr = 0;
+        u64 pt_ptr = is_143 ? (h.main_base + 0x03ada218ULL) : 0ULL;
+        u64 parr = 0;
         u32 pcnt = 0;
-        if (ReadGuest(h, h.main_base + 0x4631a30ULL, pt_ptr) && pt_ptr >= 0x100000 && (pt_ptr & 7ULL) == 0 &&
+        const bool have_pt = is_143
+            ? true
+            : (ReadGuest(h, h.main_base + 0x4631a30ULL, pt_ptr) && pt_ptr >= 0x100000 && (pt_ptr & 7ULL) == 0);
+        if (have_pt &&
             ReadGuest(h, pt_ptr + 0x00ULL, pcnt) &&
             ReadGuest(h, pt_ptr + 0x08ULL, parr) &&
             pcnt > 0 && pcnt <= 256U && parr >= 0x100000 && (parr & 7ULL) == 0) {
@@ -2943,7 +3038,8 @@ inline bool TriggerNativeWarpEvent(const EdenDsmodHostApi& h,
     u64 sub_vt = h.main_base + 0x42cd750ULL;
     {
         u64 got_vt = 0;
-        if (ReadGuest(h, h.main_base + 0x46209d8ULL, got_vt) && got_vt >= 0x100000 && (got_vt & 7ULL) == 0) {
+        const u64 sub_vt_got = is_143 ? 0x0395eb00ULL : 0x46209d8ULL;
+        if (ReadGuest(h, h.main_base + sub_vt_got, got_vt) && got_vt >= 0x100000 && (got_vt & 7ULL) == 0) {
             sub_vt = got_vt + 0x10ULL;
         }
     }
@@ -2962,7 +3058,7 @@ inline bool TriggerNativeWarpEvent(const EdenDsmodHostApi& h,
             buf[off + n] = 0;
         };
 
-        put(0x000, u64(h.main_base + 0x45f64d8ULL));
+        put(0x000, u64(h.main_base + (is_143 ? 0x0394d820ULL : 0x45f64d8ULL)));
         put(0x008, u64(node + 0x14ULL));
         put(0x010, int32_t(0x80));
         put_cstr(0x014, event_name, 0x80);
@@ -3079,20 +3175,27 @@ inline void ApplyPlayerTeleportInRam(const EdenDsmodHostApi& h, u64 ds, u64 /*ca
                (std::abs(v[0]) > 0.1f || std::abs(v[1]) > 0.1f || std::abs(v[2]) > 0.1f);
     };
 
-    // Update PlayerInfoMgr live coordinate (+0x618) independently of actor resolution
+    // Update PlayerInfoMgr live coordinate (+0x618 / +0x660 in 1.4.3) independently of actor resolution
+    const bool is_143 = IsBuild143();
     if (h.main_base) {
-        for (u64 pi_got : {0x461fc90ULL, 0x4622c90ULL}) {
+        const u64 pi_coord_off = is_143 ? 0x660ULL : 0x618ULL;
+        const std::array<u64, 2> pi_gots_legacy = {0x461fc90ULL, 0x4622c90ULL};
+        const u64 pi_gots_143[1] = {0x0395ea40ULL};
+        const u64* pi_ptr_begin = is_143 ? pi_gots_143 : pi_gots_legacy.data();
+        const size_t pi_ptr_count = is_143 ? 1 : pi_gots_legacy.size();
+        for (size_t i = 0; i < pi_ptr_count; ++i) {
+            const u64 pi_got = pi_ptr_begin[i];
             u64 pi_ptr = 0, pi_inst = 0;
             if (ReadGuest(h, h.main_base + pi_got, pi_ptr) && pi_ptr >= 0x100000 && (pi_ptr & 7ULL) == 0 &&
                 ReadGuest(h, pi_ptr, pi_inst) && pi_inst >= 0x100000 && (pi_inst & 7ULL) == 0) {
                 std::array<float, 3> pcoords{};
-                if (ReadGuest(h, pi_inst + 0x618ULL, pcoords) &&
+                if (ReadGuest(h, pi_inst + pi_coord_off, pcoords) &&
                     std::isfinite(pcoords[0]) && std::isfinite(pcoords[1]) && std::isfinite(pcoords[2]) &&
                     std::abs(pcoords[0]) <= 20000.0f && std::abs(pcoords[1]) <= 20000.0f && std::abs(pcoords[2]) <= 20000.0f) {
                     pinfo = pi_inst;
                     pinfo_pre = pcoords;
                     has_pinfo_pre = true;
-                    WriteGuest(h, pi_inst + 0x618ULL, target_xyz);
+                    WriteGuest(h, pi_inst + pi_coord_off, target_xyz);
                     break;
                 }
             }
@@ -3378,15 +3481,56 @@ inline void TriggerEquipmentRefresh(const EdenDsmodHostApi& h, int category, int
     u64 pm = GetPouchMgrAddr(h);
     if (pm < 0x100000) return;
 
+    u64 player_actor = 0, tr = 0, po = 0, apo = 0, cb = 0;
+    std::array<float, 3> zero_xyz{0.0f, 0.0f, 0.0f};
+    const bool has_pa = ResolvePlayerActor(h, zero_xyz, player_actor, tr, po, apo, cb) && player_actor >= 0x100000;
+
     u64 eq_updater = 0;
+    const char* eq_src = "none";
     // 1. Known offsets in PouchMgr
     for (u64 eq_off : {0x480ULL, 0x478ULL, 0x488ULL, 0x470ULL, 0x490ULL, 0x4a0ULL}) {
         u64 cand = 0;
         if (ReadGuest(h, pm + eq_off, cand) && cand >= 0x100000 && (cand & 7ULL) == 0) {
             u64 act = 0;
-            if (ReadGuest(h, cand + 0x18ULL, act) && act >= 0x100000 && (act & 7ULL) == 0) {
+            if (ReadGuest(h, cand + 0x18ULL, act) && act >= 0x100000 && (act & 7ULL) == 0 &&
+                (!has_pa || act == player_actor)) {
                 eq_updater = cand;
+                eq_src = "pm_known";
                 break;
+            }
+        }
+    }
+    // 1b. 1.4.3: scan for EquipmentUpdater by its exact vtable (0x03672c18 / 0x03672c50) in PouchMgr, PlayerActor, and ComponentList
+    if (!eq_updater && h.main_base) {
+        const u64 kEquipVtbl143a = h.main_base + 0x03672c18ULL;
+        const u64 kEquipVtbl143b = h.main_base + 0x03672c50ULL;
+        auto check_vtbl = [&](u64 cand) -> bool {
+            if (cand < 0x100000 || (cand & 7ULL)) return false;
+            u64 vtbl = 0;
+            return ReadGuest(h, cand, vtbl) && (vtbl == kEquipVtbl143a || vtbl == kEquipVtbl143b);
+        };
+        for (u64 off = 0x10ULL; off < 0x600ULL && !eq_updater; off += 8) {
+            u64 cand = 0;
+            if (ReadGuest(h, pm + off, cand) && check_vtbl(cand)) { eq_updater = cand; eq_src = "pm_vtbl"; }
+        }
+        if (!eq_updater && has_pa) {
+            for (u64 off = 0x20ULL; off < 0xc00ULL && !eq_updater; off += 8) {
+                u64 cand = 0;
+                if (ReadGuest(h, player_actor + off, cand) && check_vtbl(cand)) { eq_updater = cand; eq_src = "pa_vtbl"; }
+            }
+            u64 comp_list = 0;
+            if (!eq_updater && ReadGuest(h, player_actor + 0x228ULL, comp_list) && comp_list >= 0x100000) {
+                for (u64 off = 0x0ULL; off < 0x400ULL && !eq_updater; off += 8) {
+                    u64 cand = 0;
+                    if (ReadGuest(h, comp_list + off, cand) && check_vtbl(cand)) { eq_updater = cand; eq_src = "cl_vtbl"; }
+                }
+                u64 comp_arr = 0;
+                if (!eq_updater && ReadGuest(h, comp_list + 0x50ULL, comp_arr) && comp_arr >= 0x100000) {
+                    for (u64 off = 0x0ULL; off < 0x300ULL && !eq_updater; off += 8) {
+                        u64 cand = 0;
+                        if (ReadGuest(h, comp_arr + off, cand) && check_vtbl(cand)) { eq_updater = cand; eq_src = "carr_vtbl"; }
+                    }
+                }
             }
         }
     }
@@ -3396,10 +3540,12 @@ inline void TriggerEquipmentRefresh(const EdenDsmodHostApi& h, int category, int
             u64 cand = 0;
             if (ReadGuest(h, pm + off, cand) && cand >= 0x100000 && (cand & 7ULL) == 0) {
                 u64 act = 0;
-                if (ReadGuest(h, cand + 0x18ULL, act) && act >= 0x100000 && (act & 7ULL) == 0) {
-                    u64 tr = 0;
-                    if (ReadGuest(h, act + 0x228ULL, tr) && tr >= 0x100000) {
+                if (ReadGuest(h, cand + 0x18ULL, act) && act >= 0x100000 && (act & 7ULL) == 0 &&
+                    (!has_pa || act == player_actor)) {
+                    u64 tr_c = 0;
+                    if (ReadGuest(h, act + 0x228ULL, tr_c) && tr_c >= 0x100000) {
                         eq_updater = cand;
+                        eq_src = "pm_scan";
                         break;
                     }
                 }
@@ -3407,23 +3553,19 @@ inline void TriggerEquipmentRefresh(const EdenDsmodHostApi& h, int category, int
         }
     }
     // 3. Circular reference from PlayerActor: (cand + 0x18 == player_actor)
-    if (!eq_updater) {
-        u64 player_actor = 0, tr = 0, po = 0, apo = 0, cb = 0;
-        std::array<float, 3> zero_xyz{0.0f, 0.0f, 0.0f};
-        if (ResolvePlayerActor(h, zero_xyz, player_actor, tr, po, apo, cb) && player_actor >= 0x100000) {
-            for (u64 off = 0x20ULL; off < 0xa00ULL; off += 8) {
-                u64 cand = 0;
-                if (ReadGuest(h, player_actor + off, cand) && cand >= 0x100000 && (cand & 7ULL) == 0) {
-                    u64 back = 0;
-                    if (ReadGuest(h, cand + 0x18ULL, back) && back == player_actor) {
-                        eq_updater = cand;
-                        break;
-                    }
+    if (!eq_updater && has_pa) {
+        for (u64 off = 0x20ULL; off < 0xa00ULL; off += 8) {
+            u64 cand = 0;
+            if (ReadGuest(h, player_actor + off, cand) && cand >= 0x100000 && (cand & 7ULL) == 0) {
+                u64 back = 0;
+                if (ReadGuest(h, cand + 0x18ULL, back) && back == player_actor) {
+                    eq_updater = cand;
+                    eq_src = "pa_circ";
+                    break;
                 }
             }
         }
     }
-
     // Map companion tab category (0=Weapon, 1=Bow, 2=Shield, 3=Armor) to engine PouchCategory:
     // 0 = Weapon, 1 = Bow, 3 = Shield (2 is Arrow), 4 = Armor
     const u32 pouch_cat = (category == 0) ? 0U : ((category == 1) ? 1U : ((category == 2) ? 3U : 4U));
@@ -4092,7 +4234,7 @@ public:
             {"B424BE150A8E7D78", "1.1.1"},
             {"9A10ED9435C06733", "1.1.2"},
             {"6F32C68DD3BC7D77", "1.2.0"},
-            {"9B4E43650501A4D4", "1.2.1"},
+            {"277178B7DBA1B6D4", "1.4.3"},
         };
         state_.version_ok = host_build_match;
         state_.game_version = host_build_match ? "COMPATIBLE" : "INCONNUE";
@@ -4103,6 +4245,7 @@ public:
                 break;
             }
         }
+        totk_mem::IsBuild143Ref().store(state_.build_id == "277178B7DBA1B6D4", std::memory_order_relaxed);
     }
 
     void SetAstcDecoder(totk_assets::AstcDecoder decoder) {
@@ -4229,6 +4372,14 @@ public:
             }
         }
         return (fallback && fallback[0]) ? fallback : "";
+    }
+
+    bool ShouldShowQuest(const totk_data::QuestInfo& q) const {
+        if (!q.id || q.id[0] == '\0') return false;
+        if (state_.locale_texts.loaded) {
+            return LocalizedQuestDesc(q.id, q.desc_fr)[0] != '\0';
+        }
+        return true;
     }
 
     const char* LocalizedMarkerName(const char* id, uint8_t kind) const {
@@ -4439,20 +4590,20 @@ public:
         const char* ver_sub = "";
         if (state_.version_ok) {
             ver_status = "[OK] VERSION COMPATIBLE AVEC LE COMPAGNON";
-            ver_sub = "Versions supportées : 1.0.0 · 1.1.0 · 1.1.1 · 1.1.2 · 1.2.0 · 1.2.1";
-            if (is_en) { ver_status = "[OK] GAME VERSION MATCHES COMPANION"; ver_sub = "Supported versions: 1.0.0 · 1.1.0 · 1.1.1 · 1.1.2 · 1.2.0 · 1.2.1"; }
-            else if (is_de) { ver_status = "[OK] SPIELVERSION KOMPATIBEL"; ver_sub = "Unterstützte Versionen: 1.0.0 - 1.2.1"; }
-            else if (is_es) { ver_status = "[OK] VERSIÓN COMPATIBLE CON EL COMPAÑERO"; ver_sub = "Versiones compatibles: 1.0.0 - 1.2.1"; }
-            else if (is_it) { ver_status = "[OK] VERSIONE COMPATIBILE CON IL COMPAGNO"; ver_sub = "Versioni supportate: 1.0.0 - 1.2.1"; }
-            else if (is_nl) { ver_status = "[OK] SPELVERSIE KOMT OVEREEN"; ver_sub = "Ondersteunde versies: 1.0.0 - 1.2.1"; }
+            ver_sub = "Versions supportées : 1.0.0 - 1.2.0 · 1.4.3";
+            if (is_en) { ver_status = "[OK] GAME VERSION MATCHES COMPANION"; ver_sub = "Supported versions: 1.0.0 - 1.2.0 · 1.4.3"; }
+            else if (is_de) { ver_status = "[OK] SPIELVERSION KOMPATIBEL"; ver_sub = "Unterstützte Versionen: 1.0.0 - 1.2.0 · 1.4.3"; }
+            else if (is_es) { ver_status = "[OK] VERSIÓN COMPATIBLE CON EL COMPAÑERO"; ver_sub = "Versiones compatibles: 1.0.0 - 1.2.0 · 1.4.3"; }
+            else if (is_it) { ver_status = "[OK] VERSIONE COMPATIBILE CON IL COMPAGNO"; ver_sub = "Versioni supportate: 1.0.0 - 1.2.0 · 1.4.3"; }
+            else if (is_nl) { ver_status = "[OK] SPELVERSIE KOMT OVEREEN"; ver_sub = "Ondersteunde versies: 1.0.0 - 1.2.0 · 1.4.3"; }
         } else {
             ver_status = "[!] VERSION NON RECONNUE / INCOMPATIBLE";
-            ver_sub = "Veuillez utiliser Tears of the Kingdom 1.0.0 à 1.2.1";
-            if (is_en) { ver_status = "[!] UNSUPPORTED GAME VERSION"; ver_sub = "Please use Tears of the Kingdom 1.0.0 to 1.2.1"; }
-            else if (is_de) { ver_status = "[!] NICHT UNTERSTÜTZTE VERSION"; ver_sub = "Bitte Tears of the Kingdom 1.0.0 bis 1.2.1 nutzen"; }
-            else if (is_es) { ver_status = "[!] VERSIÓN NO COMPATIBLE"; ver_sub = "Usa Tears of the Kingdom 1.0.0 a 1.2.1"; }
-            else if (is_it) { ver_status = "[!] VERSIONE NON SUPPORTATA"; ver_sub = "Usa Tears of the Kingdom 1.0.0 - 1.2.1"; }
-            else if (is_nl) { ver_status = "[!] NIET ONDERSTEUNDE VERSIE"; ver_sub = "Gebruik Tears of the Kingdom 1.0.0 t/m 1.2.1"; }
+            ver_sub = "Versions supportées : 1.0.0 - 1.2.0 · 1.4.3";
+            if (is_en) { ver_status = "[!] UNSUPPORTED GAME VERSION"; ver_sub = "Supported: Tears of the Kingdom 1.0.0 - 1.2.0 or 1.4.3"; }
+            else if (is_de) { ver_status = "[!] NICHT UNTERSTÜTZTE VERSION"; ver_sub = "Unterstützt: Tears of the Kingdom 1.0.0 - 1.2.0, 1.4.3"; }
+            else if (is_es) { ver_status = "[!] VERSIÓN NO COMPATIBLE"; ver_sub = "Compatible con Tears of the Kingdom 1.0.0 - 1.2.0, 1.4.3"; }
+            else if (is_it) { ver_status = "[!] VERSIONE NON SUPPORTATA"; ver_sub = "Supporta Tears of the Kingdom 1.0.0 - 1.2.0, 1.4.3"; }
+            else if (is_nl) { ver_status = "[!] NIET ONDERSTEUNDE VERSIE"; ver_sub = "Ondersteunt Tears of the Kingdom 1.0.0 - 1.2.0, 1.4.3"; }
         }
         h.publish_text(h.userdata, "totk.boot.ver_status", ver_status);
         h.publish_text(h.userdata, "totk.boot.ver_sub", ver_sub);
@@ -5752,7 +5903,8 @@ public:
         auto vis = state_.recipes_state.visible_indices(stock);
         const auto& cat = totk_recipes::recipe_catalog();
         std::stable_partition(vis.begin(), vis.end(), [&](size_t idx) {
-            return idx < cat.size() && IsFavRecipe(cat[idx].name_fr);
+            if (idx >= cat.size()) return false;
+            return IsFavRecipe(cat[idx].result) || IsFavRecipe(cat[idx].name_fr);
         });
         return vis;
     }
@@ -5930,12 +6082,12 @@ public:
             state_.map_sensor_feedback = std::string(Tr("Capteur Pru'ha : ", "Purah Sensor: ", "Purah-Sensor: ", "Sensor Prunia: ", "Sensore Pruna: ", "Purah-sensor: ")) + lbl;
             state_.map_sensor_feedback_ticks = 120;
         } else {
-            state_.map_sensor_feedback = Tr("Bridge inactif (vérifiez v1.2.0 + load_plan)",
-                                            "Bridge inactive (check v1.2.0 + load_plan)",
-                                            "Bridge inaktiv (v1.2.0 + load_plan prüfen)",
-                                            "Bridge inactivo (revisa v1.2.0 + load_plan)",
-                                            "Bridge inattivo (controlla v1.2.0 + load_plan)",
-                                            "Bridge inactief (controleer v1.2.0 + load_plan)");
+            state_.map_sensor_feedback = Tr("Bridge inactif (vérifiez v1.2.0/v1.4.3 + load_plan)",
+                                            "Bridge inactive (check v1.2.0/v1.4.3 + load_plan)",
+                                            "Bridge inaktiv (v1.2.0/v1.4.3 + load_plan prüfen)",
+                                            "Bridge inactivo (revisa v1.2.0/v1.4.3 + load_plan)",
+                                            "Bridge inattivo (controlla v1.2.0/v1.4.3 + load_plan)",
+                                            "Bridge inactief (controleer v1.2.0/v1.4.3 + load_plan)");
             state_.map_sensor_feedback_ticks = 120;
         }
     }
@@ -5993,7 +6145,7 @@ public:
         if (mat.slot_idx < 0 || mat.value <= 0) return;
         if (!state_.bridge.send_cmd(host_ext_, totk_bridge::CMD_HOLD_MATERIALS, 1U, 0U, &mat.slot_idx, 1)) {
             LogBridgeDiag(h, "hold_fail");
-            state_.inv_feedback_text = "Bridge inactif (redémarrez en v1.2.0 + load_plan)";
+            state_.inv_feedback_text = "Bridge inactif (redémarrez en v1.2.0/v1.4.3 + load_plan)";
             state_.inv_feedback_ticks = 110;
             return;
         }
@@ -6007,7 +6159,7 @@ public:
     void PutAwayHeldItems(const EdenDsmodHostApi& h) {
         if (!state_.bridge.send_cmd(host_ext_, totk_bridge::CMD_PUT_AWAY_ALL, 0U, 0U)) {
             LogBridgeDiag(h, "putaway_fail");
-            state_.inv_feedback_text = "Bridge inactif (redémarrez en v1.2.0 + load_plan)";
+            state_.inv_feedback_text = "Bridge inactif (redémarrez en v1.2.0/v1.4.3 + load_plan)";
             state_.inv_feedback_ticks = 110;
             return;
         }
@@ -6025,7 +6177,7 @@ public:
         if (z.slot_idx < 0 || z.value <= 0) return;
         if (!state_.bridge.send_cmd(host_ext_, totk_bridge::CMD_EXTRACT_ZONAI, static_cast<u32>(z.slot_idx), 1U)) {
             LogBridgeDiag(h, "zonai_fail");
-            state_.inv_feedback_text = "Bridge inactif (redémarrez en v1.2.0 + load_plan)";
+            state_.inv_feedback_text = "Bridge inactif (redémarrez en v1.2.0/v1.4.3 + load_plan)";
             state_.inv_feedback_ticks = 110;
             return;
         }
@@ -6100,7 +6252,7 @@ public:
         }
         if (!state_.bridge.send_cmd(host_ext_, totk_bridge::CMD_HOLD_MATERIALS, static_cast<u32>(slots.size()), 1U,
                                     slots.data(), static_cast<int>(slots.size()))) {
-            state_.inv_feedback_text = "Bridge inactif (redémarrez en v1.2.0 + load_plan)";
+            state_.inv_feedback_text = "Bridge inactif (redémarrez en v1.2.0/v1.4.3 + load_plan)";
             state_.inv_feedback_ticks = 110;
             return;
         }
@@ -7098,8 +7250,34 @@ public:
                     }
                 }
             } else {
-                state_.sage_skill_rem.fill(0.0f);
-                state_.sage_skill_max.fill(0.0f);
+                // Fallback: read Sage UI recharge timers directly from GameDataMgr flags (works on 1.4.3+ even if CompanionMgr layout differs)
+                static const char* const kSageFlagKeys[5] = {"Wind", "Fire", "Water", "Electric", "Soul"};
+                for (int s = 0; s < 5; ++s) {
+                    if (state_.sage_got[s] && state_.sage_summon[s]) {
+                        char min_key[64], sec_key[64];
+                        std::snprintf(min_key, sizeof(min_key), "PlayerStatus.Companion.%s.ForUI.RemainingMinute", kSageFlagKeys[s]);
+                        std::snprintf(sec_key, sizeof(sec_key), "PlayerStatus.Companion.%s.ForUI.RemainingSecond", kSageFlagKeys[s]);
+                        s32 mn = 0, sc = 0;
+                        const bool ok_m = totk_mem::ReadInt(h, ds, totk_mem::MurmurHash3_32(min_key), 0, mn);
+                        const bool ok_s = totk_mem::ReadInt(h, ds, totk_mem::MurmurHash3_32(sec_key), 0, sc);
+                        const float rem_f = (ok_m && ok_s && mn >= 0 && sc >= 0) ? static_cast<float>(mn * 60 + sc) : 0.0f;
+                        if (rem_f > 0.05f && rem_f <= 3600.0f) {
+                            const float prev_rem = state_.sage_skill_rem[s];
+                            if (prev_rem <= 0.05f || rem_f > prev_rem + 1.0f) {
+                                state_.sage_skill_max[s] = rem_f;
+                            } else {
+                                state_.sage_skill_max[s] = std::max(state_.sage_skill_max[s], rem_f);
+                            }
+                            state_.sage_skill_rem[s] = rem_f;
+                        } else {
+                            state_.sage_skill_rem[s] = 0.0f;
+                            state_.sage_skill_max[s] = 0.0f;
+                        }
+                    } else {
+                        state_.sage_skill_rem[s] = 0.0f;
+                        state_.sage_skill_max[s] = 0.0f;
+                    }
+                }
             }
         }
         {
@@ -9051,12 +9229,12 @@ public:
                     const auto wit = totk_recipes::recipe_witness(rr, stock);
                     const bool is_rdy = !wit.empty();
                     const bool is_sel = (state_.custom_rec_selected < 0 && ridx == state_.recipes_state.selected_idx);
-                    const bool is_fav = IsFavRecipe(rr.name_fr);
+                    const std::string rtitle = LocalizedItemName(rr.result, FindItemInfo(rr.result));
+                    const bool is_fav = IsFavRecipe(rr.result) || IsFavRecipe(rtitle.c_str());
                     h.publish_i64(h.userdata, rk.vis, 1);
                     h.publish_i64(h.userdata, rk.ready, (is_rdy && !is_sel) ? 1 : 0);
                     h.publish_i64(h.userdata, rk.sel, is_sel ? 1 : 0);
                     h.publish_i64(h.userdata, rk.is_fav, is_fav ? 1 : 0);
-                    const std::string rtitle = LocalizedItemName(rr.result, FindItemInfo(rr.result));
                     h.publish_text(h.userdata, rk.title, rtitle.c_str());
                     const char* kstr = (rr.kind == 1) ? "Remède" : ((rr.kind == 2) ? "Spécial" : "Plat");
                     char sub[64];
@@ -10121,7 +10299,7 @@ public:
         for (size_t i = 0; i < totk_data::kQuestCount; ++i) {
             if (totk_data::kQuests[i].category != qcat) continue;
             const auto& q = totk_data::kQuests[i];
-            if (q.desc_fr[0] == '\0') continue;
+            if (!ShouldShowQuest(q)) continue;
 
             const auto& qc = state_.quest_cache[i];
             if (qsf == 1 && qc.priority != 0) continue; // En cours
@@ -10203,7 +10381,7 @@ public:
                 const auto& se = sorted_quests[qi];
                 const auto& q = totk_data::kQuests[se.idx];
                 h.publish_i64(h.userdata, k.vis, 1);
-                h.publish_text(h.userdata, k.name, q.name_fr);
+                h.publish_text(h.userdata, k.name, LocalizedQuestName(q.id, q.name_fr));
                 h.publish_text(h.userdata, k.name_col, se.name_col);
                 h.publish_text(h.userdata, k.status, se.status_label);
                 h.publish_text(h.userdata, k.color, se.status_col);
@@ -10243,7 +10421,7 @@ public:
                 const auto& se = sorted_quests[qi];
                 const auto& q = totk_data::kQuests[se.idx];
                 h.publish_i64(h.userdata, kvis, 1);
-                h.publish_text(h.userdata, kname, q.name_fr);
+                h.publish_text(h.userdata, kname, LocalizedQuestName(q.id, q.name_fr));
                 h.publish_text(h.userdata, kncol, se.name_col);
                 h.publish_text(h.userdata, kstat, se.status_label);
                 h.publish_text(h.userdata, kcol, se.status_col);
@@ -10270,11 +10448,12 @@ public:
         if (qsel_idx < sorted_quests.size()) {
             const auto& se = sorted_quests[qsel_idx];
             const auto& q = totk_data::kQuests[se.idx];
+            const char* q_desc = LocalizedQuestDesc(q.id, q.desc_fr);
             h.publish_text(h.userdata, "totk.quest.detail.name", LocalizedQuestName(q.id, q.name_fr));
-            h.publish_text(h.userdata, "totk.quest.detail.desc", LocalizedQuestDesc(q.id, q.desc_fr));
+            h.publish_text(h.userdata, "totk.quest.detail.desc", q_desc);
             int q_lines = 1;
             int cur_col = 0;
-            for (const char* p = q.desc_fr; *p; ++p) {
+            for (const char* p = q_desc; *p; ++p) {
                 if (*p == '\n') { ++q_lines; cur_col = 0; }
                 else { ++cur_col; if (cur_col >= 28) { ++q_lines; cur_col = 0; } }
             }
@@ -11199,14 +11378,16 @@ public:
             }
             const auto& cat = totk_recipes::recipe_catalog();
             if (state_.recipes_state.selected_idx < cat.size()) {
-                const char* rname = cat[state_.recipes_state.selected_idx].name_fr;
-                auto it_fav = std::find(state_.fav_recipes.begin(), state_.fav_recipes.end(), std::string(rname));
+                const auto& sel_r = cat[state_.recipes_state.selected_idx];
+                const char* rkey = sel_r.result;
+                const std::string rlabel = LocalizedItemName(sel_r.result, FindItemInfo(sel_r.result));
+                auto it_fav = std::find(state_.fav_recipes.begin(), state_.fav_recipes.end(), std::string(rkey));
                 if (it_fav != state_.fav_recipes.end()) {
                     state_.fav_recipes.erase(it_fav);
-                    state_.inv_feedback_text = std::string("Retiré des favoris : ") + rname;
+                    state_.inv_feedback_text = std::string("Retiré des favoris : ") + rlabel;
                 } else if (state_.fav_recipes.size() < 20) {
-                    state_.fav_recipes.push_back(rname);
-                    state_.inv_feedback_text = std::string("Épinglé aux favoris : ") + rname;
+                    state_.fav_recipes.push_back(rkey);
+                    state_.inv_feedback_text = std::string("Épinglé aux favoris : ") + rlabel;
                 } else {
                     state_.inv_feedback_text = "Max 20 recettes épinglées (désépinglez-en une)";
                 }
@@ -11545,6 +11726,7 @@ public:
             std::vector<QItem> sq;
             for (size_t i = 0; i < totk_data::kQuestCount; ++i) {
                 if (totk_data::kQuests[i].category != qcat) continue;
+                if (!ShouldShowQuest(totk_data::kQuests[i])) continue;
                 const int pr = state_.quest_cache[i].priority;
                 if (qflt == 1 && pr != 0) continue;
                 if (qflt == 2 && pr != 1) continue;
@@ -11562,7 +11744,7 @@ public:
                     state_.quest_pin_x = qc->map_x;
                     state_.quest_pin_y = qc->map_y;
                     state_.quest_pin_layer = qc->layer;
-                    state_.quest_pin_name = q.name_fr;
+                    state_.quest_pin_name = LocalizedQuestName(q.id, q.name_fr);
                     state_.map_layer = qc->layer;
                     state_.manual_layer = true;
                     state_.map_focus_active = true;
@@ -11612,7 +11794,7 @@ public:
             const auto cvis = BuildCompendiumIndices();
             if (static_cast<size_t>(state_.comp_selected) < cvis.size()) {
                 const auto& ce = totk_extra::kCompendium[cvis[static_cast<size_t>(state_.comp_selected)]];
-                ApplyPurahSensorDirect(kValSensorActor, ce.actor, ce.name_fr);
+                ApplyPurahSensorDirect(kValSensorActor, ce.actor, LocalizedPbName(ce.actor, ce.name_fr));
             }
             if (has_host_) PublishAll(last_host_);
             return true;
