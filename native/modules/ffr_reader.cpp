@@ -125,7 +125,7 @@ uint64_t GameState::Hash() const {
     for (auto& i : result.items) mix(&i, sizeof i);
     for (const auto& e : bestiary) {
         mix(&e.id, 4), mix(&e.seen, 4), mix(&e.level, 4), mix(&e.max_hp, 4), mix(&e.defeats, 4), mix(&e.aff.ok, 1), mix(e.aff.of, 9);
-        mix(&e.race.value, 4), mix(e.race.name.data(), e.race.name.size());
+        mix(&e.race.value, 4), mix(e.race.name.data(), e.race.name.size()), mix(&e.exp, 4), mix(&e.gil, 4);
         for (const auto& [id, label] : e.locations) {
             mix(&id, 4);
             mix(label.data(), label.size());
@@ -1266,6 +1266,12 @@ void Reader::ReadTableEnemies(GameState& s) {
         }
         s.table_enemies[id] = c->second;
     }
+
+    // the enemies fought now: their base EXP and gil from the table (the Bestiary keeps them after the battle)
+    for (BattleUnit& b : s.battle) {
+        const auto t = s.table_enemies.find(b.id);
+        if (b.enemy && t != s.table_enemies.end()) b.exp = t->second.exp, b.gil = t->second.gil;
+    }
 }
 
 bool Reader::RefreshBattle(const EdenDsmodHostApi* host, GameState& s) {
@@ -2012,6 +2018,10 @@ AffinityLayout AffinityLayoutOf(uint64_t unit_param, const MemRead& read, const 
     const Property race = FindProperty(unit_param, "Race", read, name);
     if (race.offset == 0x41 && race.size == 1) l.race_names = EnumNames(EnumOf(race, read), read, name);
 
+    // the base EXP and gil: two Int where diagnostic 6 read them
+    const Property exp = FindProperty(unit_param, "Experience", read, name), gil = FindProperty(unit_param, "Money", read, name);
+    l.rewards = exp.cls == "IntProperty" && exp.offset == 0x154 && gil.cls == "IntProperty" && gil.offset == 0x158;
+
     const Property list = FindProperty(unit_param, "ElementResistanceList", read, name);
     const auto [key, value] = MapTypes(list, read, name);  // (another shape, such as an array of pairs, is not read)
     if (!Primitive(key.size) || !Primitive(value.size)) return l;
@@ -2443,6 +2453,8 @@ BestiaryEntry TableEnemy(int id, uint64_t row, const AffinityLayout& l, bool hp_
     e.boss = boss & l.boss_mask;
     e.aff = ReadAffinities(row, l, read);
     e.race = ReadRace(row, l, read);
+    int32_t reward[2] = {-1, -1};  // Experience +0x154, Money +0x158: the table's values (the difficulty's effect is not known)
+    if (l.rewards && read(row + 0x154, reward, sizeof reward)) e.exp = std::max(reward[0], -1), e.gil = std::max(reward[1], -1);
 
     return e;
 }
@@ -2991,6 +3003,8 @@ std::vector<BestiaryEntry> MergeBestiary(const std::vector<BestiaryEntry>& met, 
         if (r != s.records.end()) e.defeats = r->second.defeats;
         e.aff = EnemyAffinities(e.aff, s, e.id);
         if (e.race.value == 0 && table(e.id)) e.race = table(e.id)->race;
+        if (e.exp < 0 && table(e.id)) e.exp = table(e.id)->exp;
+        if (e.gil < 0 && table(e.id)) e.gil = table(e.id)->gil;
     }
 
     // then the save's other monsters, by id (allies, the guest and visions are not monsters)
@@ -3040,6 +3054,8 @@ void NoteEnemies(BestiaryLog& b, const std::vector<BattleUnit>& battle, bool in_
         it->boss = it->boss || u.boss;
         if (u.aff.ok) it->aff = u.aff;
         if (u.race.value > 0) it->race = u.race;
+        if (u.exp >= 0) it->exp = u.exp;
+        if (u.gil >= 0) it->gil = u.gil;
 
         // keep the place captured at battle start, including for units that join later
         if (b.battle_map > 0) {

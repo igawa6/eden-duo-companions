@@ -1765,6 +1765,73 @@ void BestiarySorts() {
     }
 }
 
+// An enemy's gil and EXP: UNIT_PARAMETER.Experience (+0x154) and Money (+0x158), two Int (diagnostic 6), found by name under the
+// affinities' cautions, from the unit table's row only (the table's values: "(base)"); refused, or negative, "Not readable yet"
+void BestiaryRewards() {
+    Image m;
+    const uint64_t elements = m.uenum({{"eElement::None", 0}, {"eElement::Fire", 1}});
+    const uint64_t reactions = m.uenum({{"eResistance::None", 0}, {"eResistance::Weakness", 1}});
+    auto enum_prop = [&](const std::string& cls, uint64_t e) {
+        const uint64_t f = m.prop(cls, "", 0, 1);
+        m.put(f + (cls == "EnumProperty" ? 0x78 : 0x70), e, 8);
+        return f;
+    };
+    auto unit_param = [&](int exp_at, int gil_at, const std::string& exp_cls) {
+        const uint64_t list = m.prop("MapProperty", "ElementResistanceList", 0x80, 0x50);
+        m.put(list + 0x70, enum_prop("EnumProperty", elements), 8), m.put(list + 0x78, enum_prop("ByteProperty", reactions), 8);
+        return m.ustruct("UNIT_PARAMETER", {m.boolean("IsBoss", 0x150, 0, 0x01), m.prop(exp_cls, "Experience", exp_at, 4),
+                                            m.prop("IntProperty", "Money", gil_at, 4), m.prop("IntProperty", "FaceIconId", 0x188, 4), list});
+    };
+    const ffr::AffinityLayout l = ffr::AffinityLayoutOf(unit_param(0x154, 0x158, "IntProperty"), m.read(), m.name());
+    CHECK(l.ok && l.rewards);
+    CHECK(!ffr::AffinityLayoutOf(unit_param(0x154, 0x15c, "IntProperty"), m.read(), m.name()).rewards);   // Money elsewhere
+    CHECK(!ffr::AffinityLayoutOf(unit_param(0x154, 0x158, "FloatProperty"), m.read(), m.name()).rewards);  // not an Int
+    CHECK(ffr::AffinityLayoutOf(unit_param(0x154, 0x15c, "IntProperty"), m.read(), m.name()).ok);  // the affinities still read
+    auto row = [&](int exp, int gil) {
+        const uint64_t at = m.alloc(0x200);
+        m.put(at + 0x38, 9, 4), m.put(at + 0x154, uint64_t(uint32_t(exp)), 4), m.put(at + 0x158, uint64_t(uint32_t(gil)), 4);
+        return at;
+    };
+    auto e = ffr::TableEnemy(5, row(35, 80), l, true, 1, m.read());
+    CHECK(e.exp == 35 && e.gil == 80);
+    e = ffr::TableEnemy(5, row(35, 80), l, true, 2, m.read());  // (the table's values, whatever the difficulty)
+    CHECK(e.exp == 35 && e.gil == 80);
+    e = ffr::TableEnemy(5, row(0, -4), l, true, 1, m.read());
+    CHECK(e.exp == 0 && e.gil == -1);  // 0 is a value; a negative one is not read
+    CHECK(ffr::TableEnemy(5, row(35, 80), ffr::AffinityLayout{}, true, 1, m.read()).exp == -1);
+
+    // an enemy met then fled keeps the values its battle gave it; a met enemy without them takes the table's
+    ffr::BestiaryLog log;
+    ffr::BattleUnit foe = Foe(5);
+    foe.exp = 35, foe.gil = 80;
+    ffr::NoteEnemies(log, {foe}, true);
+    ffr::NoteEnemies(log, {Foe(5)}, true);  // (a read without them keeps them)
+    ffr::NoteEnemies(log, {}, false);
+    ffr::GameState s;
+    CHECK(log.entries[0].exp == 35 && log.entries[0].gil == 80);
+    s.records_ok = true;
+    s.table_enemies[7].exp = 12, s.table_enemies[7].gil = 0;
+    ffr::BestiaryEntry m7{7};
+    const auto merged = ffr::MergeBestiary({m7}, s);
+    CHECK(merged[0].exp == 12 && merged[0].gil == 0);
+
+    // the card: base values, 0 shown as 0, unread as unread; the state's key follows them
+    auto card = [&](const ffr::BestiaryEntry& x) {
+        std::map<std::string, std::string> rows;
+        for (auto& [k, v] : ffr::BestiaryCard(x, s)) rows[k] = v;
+        return rows;
+    };
+    auto c7 = card(merged[0]);
+    CHECK(c7["EXP (base)"] == "12" && c7["Gil (base)"] == "0" && !c7.count("Gil") && !c7.count("EXP"));
+    auto c9 = card(ffr::BestiaryEntry{9});
+    CHECK(c9["EXP (base)"] == "Not readable yet" && c9["Gil (base)"] == "Not readable yet");
+    ffr::GameState t;
+    t.bestiary = merged;
+    const auto key = t.Hash();
+    t.bestiary[0].gil = 5;
+    CHECK(t.Hash() != key);
+}
+
 // Battle: an enemy card shows only the affinities the player has revealed (scanned, or seen in a battle: the save's record) and "?"
 // for the rest, as the game does; "Not analyzed" before any, a mark when a read was refused. The cards keep their places.
 void Weaknesses() {
@@ -1859,7 +1926,7 @@ void SavedBestiary() {
     };
     auto c20 = card(ffr::MergeBestiary({}, s)[2]);
     CHECK(c20["Level"] == "30" && c20["HP"] == "-" && c20["Defeated"] == "1" && c20["Affinities"] == "Weak Fire · ?");
-    CHECK(c20["Gil"] == "Not readable yet" && c20["EXP"] == "Not readable yet" && !c20.count("Libra"));
+    CHECK(c20["Gil (base)"] == "Not readable yet" && c20["EXP (base)"] == "Not readable yet" && !c20.count("Libra"));
     auto c9 = card(m9);  // met in this launch, no record in the save
     CHECK(c9["Defeated"] == "-" && c9["Battles"] == "1" && c9["Affinities"] == "Affinities n/a");
     CHECK(card(ffr::MergeBestiary({}, s)[1])["Affinities"] == "Affinities n/a");  // scanned, but the row was not read
@@ -2253,6 +2320,7 @@ int main() {
     SaveAffinities();
     BestiaryRaces();
     BestiarySorts();
+    BestiaryRewards();
     Weaknesses();
     BattleAffinities();
     Statuses();

@@ -2159,8 +2159,8 @@ std::vector<std::pair<std::string, std::string>> BestiaryCard(const BestiaryEntr
             {"Battles", std::to_string(e.seen)},  // (in this launch)
             {"Defeated", e.defeats >= 0 ? std::to_string(e.defeats) : "-"},
             {"Affinities", AffinityLine(e.aff, s, e.id)},
-            {"Gil", kNotRead},  // (no field named for an enemy's gil or EXP in the local sources)
-            {"EXP", kNotRead}};
+            {"Gil (base)", e.gil >= 0 ? Num(e.gil) : kNotRead},  // (the unit table's: the difficulty's and bonuses' effect not known)
+            {"EXP (base)", e.exp >= 0 ? Num(e.exp) : kNotRead}};
     std::string places;
     for (const auto& [id, name] : e.locations) {
         if (!places.empty()) places += " · ";

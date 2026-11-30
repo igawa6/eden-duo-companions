@@ -150,6 +150,7 @@ struct AffinityLayout {
     uint8_t boss_mask = 0;  // IsBoss's mask in its byte (+0x150)
     std::map<int64_t, int> element_of, reaction_of;  // raw values -> kElements / kReactions index (-1: a name not known)
     std::map<int64_t, std::string> race_names;       // eRace raw value -> entry name ("" None); empty: Race not read
+    bool rewards = false;                            // Experience +0x154 and Money +0x158 found (Int), apart from ok too
 };
 AffinityLayout AffinityLayoutOf(uint64_t unit_param, const MemRead& read, const NameOf& name);
 Affinities ReadAffinities(uint64_t row, const AffinityLayout& l, const MemRead& read);
@@ -362,6 +363,7 @@ struct BattleUnit {
     int level = -1;      // the unit's level (CPP_UnitParameter, with the id), -1 not read
     Affinities aff;      // an enemy's reactions to the elements (its UNIT_PARAMETER row, held at +0xc8)
     Race race;           // an enemy's race (the same row)
+    int exp = -1, gil = -1;  // an enemy's base EXP and gil (its unit table row: s.table_enemies), -1 not read
     std::vector<UnitStatus> status;  // its ailments and stat changes (its view model), empty when none or not read
     bool status_ok = false;          // read and vouched (else the card shows none rather than a guess)
     int predicted_hp = -1;
@@ -380,6 +382,7 @@ struct BestiaryEntry {
     Affinities aff;    // its reactions to the elements (shown as far as the save's record reveals them)
     std::map<int, std::string> locations;  // map ids observed in this launch, with the name when available
     Race race;         // its race (its unit table row, or the battle's copy of it)
+    int exp = -1, gil = -1;  // its unit table row's Experience and Money (the base values), -1 not read
 };
 struct BestiaryLog {
     std::vector<BestiaryEntry> entries;  // in the order they were met
