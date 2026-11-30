@@ -209,15 +209,15 @@ void Header(Canvas& c, const GameState& s, const Art& a, const std::string& titl
 }  // namespace
 
 ExpLine ExpProgress(const UnitState& u, const std::vector<int>& table) {
-    const std::string now = "EXP  " + Num(u.xp);
-    if (table.empty() || u.level < 1) return {now + "  /  next level unknown"};
-    if (size_t(u.level) >= table.size()) return {now + "  MAX", 1, 1};
+    const std::string now = "EXP " + Num(u.xp);
+    if (table.empty() || u.level < 1) return {now};
+    if (size_t(u.level) >= table.size()) return {now + " · MAX", 1, 1};
 
     // between this level's threshold and the next (full once the EXP is past it, before the level is read again)
     const int floor = table[size_t(u.level) - 1], next = table[size_t(u.level)];
     const int span = std::max(1, next - floor);
 
-    return {now + " / " + Num(next), std::clamp(u.xp - floor, 0, span), span};
+    return {Num(std::max(0, next - u.xp)) + " EXP to next", std::clamp(u.xp - floor, 0, span), span};
 }
 
 ExpLine SynchroProgress(const UnitState& u) {

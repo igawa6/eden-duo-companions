@@ -871,33 +871,36 @@ void Synchro() {
     CHECK(ffr::SynchroProgress(ffr::UnitState{}).text == "No Vision equipped");
 }
 
-// Party: a member's EXP against the game's table (cumulative EXP per level), its bar between this level's and the next's
+// Party: a member's EXP to the next level from the game's table (cumulative EXP per level), its bar between this level's threshold
+// and the next's; without the table the EXP alone, no bar
 void Experience() {
     const std::vector<int> table = {0, 100, 250, 13579, 20000};  // synthetic: levels 1-5, 5 the last
     ffr::UnitState u;
     u.level = 3, u.xp = 250;  // exactly this level's threshold
     auto e = ffr::ExpProgress(u, table);
-    CHECK(e.text == "EXP  250 / 13,579" && e.fill == 0 && e.span == 13329);
+    CHECK(e.text == "13,329 EXP to next" && e.fill == 0 && e.span == 13329);
     u.xp = 13578;  // just under the next
     e = ffr::ExpProgress(u, table);
-    CHECK(e.fill == 13328 && e.span == 13329);
-    u.xp = 14000;  // the EXP went past it before the level was read again: the bar stays full
+    CHECK(e.text == "1 EXP to next" && e.fill == 13328 && e.span == 13329);
+    u.xp = 14000;  // the EXP went past it before the level was read again: nothing left, the bar full
     e = ffr::ExpProgress(u, table);
-    CHECK(e.fill == e.span && e.text == "EXP  14,000 / 13,579");
+    CHECK(e.fill == e.span && e.text == "0 EXP to next");
     u.level = 4;  // the level is up: the next step
     e = ffr::ExpProgress(u, table);
-    CHECK(e.text == "EXP  14,000 / 20,000" && e.fill == 421 && e.span == 6421);
+    CHECK(e.text == "6,000 EXP to next" && e.fill == 421 && e.span == 6421);
     u.level = 5, u.xp = 21000;  // the last level
     e = ffr::ExpProgress(u, table);
-    CHECK(e.text == "EXP  21,000  MAX" && e.fill == 1 && e.span == 1);
+    CHECK(e.text == "EXP 21,000 · MAX" && e.fill == 1 && e.span == 1);
     u.level = 99;
-    CHECK(ffr::ExpProgress(u, table).text == "EXP  21,000  MAX");
-    e = ffr::ExpProgress(u, {});  // no table: no threshold made up
-    CHECK(e.text == "EXP  21,000  /  next level unknown" && e.span == 0);
+    CHECK(ffr::ExpProgress(u, table).text == "EXP 21,000 · MAX");
+    e = ffr::ExpProgress(u, {});  // no table: the EXP alone, no threshold made up
+    CHECK(e.text == "EXP 21,000" && e.span == 0);
     u.level = -1;  // level not read
-    CHECK(ffr::ExpProgress(u, table).span == 0);
+    e = ffr::ExpProgress(u, table);
+    CHECK(e.text == "EXP 21,000" && e.span == 0);
     u.level = 2, u.xp = 1234567890;  // long numbers stay one short line
-    CHECK(ffr::ExpProgress(u, {0, 100, 2000000000}).text == "EXP  1,234,567,890 / 2,000,000,000");
+    CHECK(ffr::ExpProgress(u, {0, 100, 2000000000}).text == "765,432,110 EXP to next");
+    CHECK(ffr::ExpProgress(u, {}).text == "EXP 1,234,567,890");
 
     // four members on the Party page, with and without the table, draw
     ffr::GameState s = Sample();
