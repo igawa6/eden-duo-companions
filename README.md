@@ -1152,7 +1152,7 @@ The companion reads Pokémon artwork, UI icons, map art, font, and game text fro
 <details>
 <summary>Screenshots and details</summary>
 
-`0100606026F12000` · game version 1.0.1 · companion 1.0.4
+`0100606026F12000` · game version 1.0.1 · companion 1.0.5
 
 | Map | Equipment | Battle |
 |:---:|:---:|:---:|
