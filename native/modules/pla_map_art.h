@@ -7,8 +7,8 @@
 #include <string_view>
 
 namespace pla {
-// Exact 1.1.1 native filename selection (121BD9C), not a live work reader.
-// Unknown WPHA_STORY must stay unknown; a save/baseline is not current evidence.
+// Exact 1.1.1 native filename selection (121BD9C). The story value comes from the save's
+// WPHA_STORY block (pla::ReadStory); unknown stays unknown here and MapArtKey picks the fallback.
 inline std::optional<unsigned> VillageMapVariant(std::optional<uint32_t> story) {
     if (!story) return {};
     if (*story < 10000) return 0;
@@ -40,6 +40,18 @@ inline std::optional<MapArtSelection> ParseMapArtKey(std::string_view key) {
     if (key.size() != 18 || key[16] != ':' || key[17] < '0' || key[17] > '5') return {};
     result.village_variant = unsigned(key[17] - '0');
     return result;
+}
+// The village growth stage drawn when the story phase can't be read: the fully grown village
+// (owner decision for 1.0.1, issue #56), so the map never goes blank.
+inline constexpr unsigned VillageFallbackVariant = 5;
+// The map picture key the module publishes for a texture index (pla.map_image). Every key it
+// returns is accepted by ParseMapArtKey; the village always carries its growth stage.
+inline std::string MapArtKey(unsigned area, std::optional<uint32_t> story) {
+    if (area > 5) return {};
+    auto key = "module:pla:map:" + std::to_string(area);
+    if (area == 5)
+        key += ":" + std::to_string(VillageMapVariant(story).value_or(VillageFallbackVariant));
+    return key;
 }
 inline std::string MapArtPath(const MapArtSelection &s) {
     if (s.area > 5 || (s.area == 5) != s.village_variant.has_value() ||

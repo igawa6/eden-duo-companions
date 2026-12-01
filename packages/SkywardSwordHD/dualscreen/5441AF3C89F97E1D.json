@@ -31,9 +31,21 @@
    "type": "u8",
    "addr": "main+0x5aeb7b6"
   },
-  "stage.id": {
-   "type": "u64",
+  "stage.id4": {
+   "type": "u32",
    "addr": "main+0x5af0070"
+  },
+  "stage.b4": {
+   "type": "u8",
+   "addr": "main+0x5af0074"
+  },
+  "stage.b5": {
+   "type": "u8",
+   "addr": "main+0x5af0075"
+  },
+  "stage.b6": {
+   "type": "u8",
+   "addr": "main+0x5af0076"
   },
   "dfl.11": {
    "type": "u16",

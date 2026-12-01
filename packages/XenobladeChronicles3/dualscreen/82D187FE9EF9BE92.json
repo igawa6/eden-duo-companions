@@ -1,0 +1,13 @@
+{
+ "_game": "Xenoblade Chronicles 3",
+ "_build": "Ver. 2.2.0, main build ID 82D187FE9EF9BE921B8E1B1CDDF7BD287CDB22C1",
+ "_note": "Gold is the u32 at +0x1010 of the party-resources component. The game reaches it through the getter at main+0xE895DC: (*ctx)->[0x678]->[0x198][type id], where ctx sits at +0x8 of the instance behind main+0x1B4B820 and the type id behind main+0x1B4D508. The writer at main+0x2FA700 clamps it at zero.",
+ "points": {
+  "xc3.gold_tid": {"type": "s32", "ptr": ["main+0x1B4D508", "0x0"]},
+  "xc3.ctx": {"type": "u64", "ptr": ["main+0x1B4B820", "0x0", "0x8"]},
+  "xc3.gold": {
+   "type": "u32",
+   "ptr": ["main+0x1B4B820", "0x0", "0x8", "0x0", "0x678", "0x198", {"stride": 8, "index_bind": "xc3.gold_tid"}, "0x1010"]
+  }
+ }
+}

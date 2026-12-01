@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Eden DSMod fork
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Battle page art for Dragon Quest III HD-2D Remake 1.1.0.0. Keys and chain: dq3_battle_art.h.
+// Battle page art for Dragon Quest III HD-2D Remake 1.1.0.0 and 1.1.2. Keys and chain: dq3_battle_art.h.
 
 #include "dq3_battle_art.h"
 
@@ -18,7 +18,14 @@
 namespace dq3 {
 namespace {
 
+namespace v110 {
 #include "dq3_battle_pins.inc"
+} // namespace v110
+namespace v112 {
+#include "dq3_battle_pins_112.inc"
+} // namespace v112
+using v110::MonsterRowsTable; // the same in both builds
+using v110::UiTravelInfoBgLayout, v110::UiSelectLayout, v110::UiMonsterShadowLayout, v110::UiSpellIconLayout;
 
 using art_util::Blank, art_util::InRound, art_util::ParseInt, art_util::RoundShape, art_util::Split;
 
@@ -40,8 +47,8 @@ std::shared_ptr<const Image> UiTexture(const RangeReader& read, Ui id, std::stri
         if (ui_cache[i])
             return ui_cache[i];
     }
-    static const PakMember* members[] = {&UiTravelInfoBgMember, &UiSelectMember,
-                                         &UiMonsterShadowMember, &UiSpellIconMember};
+    const PakMember* members[] = {&DQ3_BY_BUILD(UiTravelInfoBgMember), &DQ3_BY_BUILD(UiSelectMember),
+                                  &DQ3_BY_BUILD(UiMonsterShadowMember), &DQ3_BY_BUILD(UiSpellIconMember)};
     static const TexturePin layouts[] = {UiTravelInfoBgLayout, UiSelectLayout,
                                          UiMonsterShadowLayout, UiSpellIconLayout};
     const auto bytes = ReadMember(read, *members[i], why);
@@ -379,7 +386,7 @@ int MonsterScale(u32 w, u32 h, u32 max_w, u32 max_h) {
 }
 
 std::span<const SpritePin> MonsterSpritePins() {
-    return MonsterSpritePinsTable;
+    return DQ3_BY_BUILD(MonsterSpritePinsTable);
 }
 
 std::optional<u32> FindMonsterSprite(std::string_view unit_master) {
@@ -394,31 +401,31 @@ std::optional<u32> FindMonsterSprite(std::string_view unit_master) {
 const PakMember& BattleTableMember(BattleTable id) {
     switch (id) {
     case BattleTable::MonsterAsset:
-        return GopMonsterUasset;
+        return DQ3_BY_BUILD(GopMonsterUasset);
     case BattleTable::MonsterExp:
-        return GopMonsterUexp;
+        return DQ3_BY_BUILD(GopMonsterUexp);
     case BattleTable::ResistAsset:
-        return GopBattle_ResistUasset;
+        return DQ3_BY_BUILD(GopBattle_ResistUasset);
     case BattleTable::ResistExp:
-        return GopBattle_ResistUexp;
+        return DQ3_BY_BUILD(GopBattle_ResistUexp);
     case BattleTable::MagicAsset:
-        return GopMagicUasset;
+        return DQ3_BY_BUILD(GopMagicUasset);
     case BattleTable::MagicExp:
-        return GopMagicUexp;
+        return DQ3_BY_BUILD(GopMagicUexp);
     case BattleTable::ItemAsset:
-        return GopItemUasset;
+        return DQ3_BY_BUILD(GopItemUasset);
     case BattleTable::ItemExp:
-        return GopItemUexp;
+        return DQ3_BY_BUILD(GopItemUexp);
     case BattleTable::ActionAsset:
-        return GopBattle_Monster_ActionUasset;
+        return DQ3_BY_BUILD(GopBattle_Monster_ActionUasset);
     case BattleTable::ActionExp:
-        return GopBattle_Monster_ActionUexp;
+        return DQ3_BY_BUILD(GopBattle_Monster_ActionUexp);
     case BattleTable::ActionListAsset:
-        return GopBattle_Monster_ActionListUasset;
+        return DQ3_BY_BUILD(GopBattle_Monster_ActionListUasset);
     case BattleTable::ActionListExp:
-        return GopBattle_Monster_ActionListUexp;
+        return DQ3_BY_BUILD(GopBattle_Monster_ActionListUexp);
     default:
-        return GopItemUexp;
+        return DQ3_BY_BUILD(GopItemUexp);
     }
 }
 
@@ -440,6 +447,14 @@ std::optional<Image> ComposeBattleArt(const RangeReader& read, std::string_view 
             *why = "battle art exception";
         return std::nullopt;
     }
+}
+
+/// Drops this file's process-wide caches of archive data (dq3_build.h ResetArchiveCaches).
+void ResetBattleArtCaches() {
+    std::scoped_lock lock{art_mutex};
+    for (auto& e : ui_cache)
+        e = nullptr;
+    frame_cache = {};
 }
 
 } // namespace dq3

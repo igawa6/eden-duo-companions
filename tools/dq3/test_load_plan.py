@@ -217,4 +217,9 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    rc = 0
+    for build in plan.BUILDS:  # every supported build's plan (gen_load_plan.PROFILES)
+        plan.use(build)
+        print(build[:16], end=": ")
+        rc |= main()
+    sys.exit(rc)

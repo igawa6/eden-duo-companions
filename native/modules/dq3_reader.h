@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // Read-only field party reader for Dragon Quest III HD-2D Remake, Switch 1.1.0.0
-// (build 4F41309B39EEBE5E).
+// (build 4F41309B39EEBE5E) and 1.1.2 (build A6BD61CFB142E663). Offsets below are 1.1.0.0's; each
+// build has its own profile (dq3_build.h, the 1.1.2 values in dq3_reader.cpp).
 //
 // Routes (main-relative code offsets; every word below is checked before anything is read):
 //   0x87437c  GD accessor:  adrp x8,G@page; add x8,x8,G@off; ldr x8,[x8]; ldr x8,[x8,#0x528];

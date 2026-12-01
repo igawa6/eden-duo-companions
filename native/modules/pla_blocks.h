@@ -7,6 +7,7 @@
 #include "pla_text.h"
 #include <span>
 #include <bit>
+#include <optional>
 #include <vector>
 #include <string>
 
@@ -318,6 +319,17 @@ inline int ReadArea(const EdenDsmodHostApi &h, const Blocks &store) {
         std::memcmp(name, "ha_area0", 8) || name[8] < '0' || name[8] > '5' || name[9])
         return -1;
     return name[8] - '0';
+}
+// Story phase WPHA_STORY (save block 0x23AA6AE3, UInt32), which picks the Jubilife Village
+// growth stage of the village map (NATIVE-MAP-ART-VARIANT.md). Read twice; unknown when the
+// block is missing, malformed or the two reads disagree.
+inline std::optional<uint32_t> ReadStory(const EdenDsmodHostApi &h, const Blocks &store) {
+    constexpr uint32_t key = 0x23AA6AE3;
+    const auto a = ReadBlock(h, store, key, 5);
+    if (a.type != 10 || a.payload.size() != 4) return {};
+    const auto b = ReadBlock(h, store, key, 5);
+    if (b.type != 10 || b.payload != a.payload) return {};
+    return U32(a.payload, 0);
 }
 struct Item {
     uint16_t id = 0, count = 0, flag = 0;

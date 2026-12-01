@@ -3,7 +3,7 @@
  "title_id": "01002DA013484000",
  "name": "Skyward Sword HD companion",
  "_about": "The Legend of Zelda: Skyward Sword HD (1.0.1) dual-screen companion: Ready, flight, maps, gear, and a bag with pouch, collection and settings, with title standby and a right-stick guide/slash helper. Every picture is decoded at runtime from the player's own romfs; the package ships no game art.",
- "version": "1.0.0",
+ "version": "1.0.1",
  "min_runtime": 23,
  "requires_module": true,
  "module": {
@@ -4374,101 +4374,99 @@
   },
   {
    "name": "stage.is_F401",
-   "expr": "stage.id == 825242694 || stage.id == 842019910"
+   "expr": "(stage.id4 == 825242694 && stage.b4 == 0) || (stage.id4 == 842019910 && stage.b4 == 0)"
   },
   {
    "name": "stage.is_F000",
-   "expr": "stage.id == 808464454"
+   "expr": "stage.id4 == 808464454 && stage.b4 == 0"
   },
   {
    "name": "stage.is_F100",
-   "expr": "stage.id == 808464710"
+   "expr": "stage.id4 == 808464710 && stage.b4 == 0"
   },
   {
    "name": "stage.is_F200",
-   "expr": "stage.id == 808464966"
+   "expr": "stage.id4 == 808464966 && stage.b4 == 0"
   },
   {
    "name": "stage.is_F300",
-   "expr": "stage.id == 808465222"
+   "expr": "stage.id4 == 808465222 && stage.b4 == 0"
   },
   {
    "name": "stage.is_F301",
-   "expr": "stage.id == 825242438"
+   "expr": "stage.id4 == 825242438 && stage.b4 == 0"
   },
   {
    "name": "stage.is_F302",
-   "expr": "stage.id == 842019654"
+   "expr": "stage.id4 == 842019654 && stage.b4 == 0"
   },
   {
    "name": "stage.is_F303",
-   "expr": "stage.id == 858796870"
+   "expr": "stage.id4 == 858796870 && stage.b4 == 0"
   },
   {
    "name": "stage.is_F301_4",
-   "expr": "stage.id == 57583451779910"
+   "expr": "stage.id4 == 825242438 && stage.b4 == 95 && stage.b5 == 52 && stage.b6 == 0"
   },
   {
    "name": "stage.is_F301_1",
-   "expr": "stage.id == 54284916896582"
+   "expr": "stage.id4 == 825242438 && stage.b4 == 95 && stage.b5 == 49 && stage.b6 == 0"
   },
   {
    "name": "stage.is_D100",
-   "expr": "stage.id == 808464708"
+   "expr": "stage.id4 == 808464708 && stage.b4 == 0"
   },
   {
    "name": "stage.is_D200",
-   "expr": "stage.id == 808464964"
+   "expr": "stage.id4 == 808464964 && stage.b4 == 0"
   },
   {
    "name": "stage.is_D101",
-   "expr": "stage.id == 825241924"
+   "expr": "stage.id4 == 825241924 && stage.b4 == 0"
   },
   {
    "name": "stage.is_D201",
-   "expr": "stage.id == 825242180 || stage.id == 54284916896324"
+   "expr": "(stage.id4 == 825242180 && stage.b4 == 0) || (stage.id4 == 825242180 && stage.b4 == 95 && stage.b5 == 49 && stage.b6 == 0)"
   },
   {
    "name": "stage.is_D300",
-   "expr": "stage.id == 808465220 || stage.id == 54284900119364"
+   "expr": "(stage.id4 == 808465220 && stage.b4 == 0) || (stage.id4 == 808465220 && stage.b4 == 95 && stage.b5 == 49 && stage.b6 == 0)"
   },
   {
    "name": "stage.is_D301",
-   "expr": "stage.id == 825242436 || stage.id == 54284916896580"
+   "expr": "(stage.id4 == 825242436 && stage.b4 == 0) || (stage.id4 == 825242436 && stage.b4 == 95 && stage.b5 == 49 && stage.b6 == 0)"
   },
   {
    "name": "stage.is_D003",
-   "expr": "stage.id == 858796100 || stage.id == 53185438822468 || stage.id == 54284950450244 || stage.id == 55384462078020 || stage.id == 56483973705796 || stage.id == 57583485333572 || stage.id == 58682996961348 || stage.id == 59782508589124 || stage.id == 60882020216900 || stage.id == 61981531844676"
+   "expr": "(stage.id4 == 858796100 && stage.b4 == 0) || (stage.id4 == 858796100 && stage.b4 == 95 && stage.b5 == 48 && stage.b6 == 0) || (stage.id4 == 858796100 && stage.b4 == 95 && stage.b5 == 49 && stage.b6 == 0) || (stage.id4 == 858796100 && stage.b4 == 95 && stage.b5 == 50 && stage.b6 == 0) || (stage.id4 == 858796100 && stage.b4 == 95 && stage.b5 == 51 && stage.b6 == 0) || (stage.id4 == 858796100 && stage.b4 == 95 && stage.b5 == 52 && stage.b6 == 0) || (stage.id4 == 858796100 && stage.b4 == 95 && stage.b5 == 53 && stage.b6 == 0) || (stage.id4 == 858796100 && stage.b4 == 95 && stage.b5 == 54 && stage.b6 == 0) || (stage.id4 == 858796100 && stage.b4 == 95 && stage.b5 == 55 && stage.b6 == 0) || (stage.id4 == 858796100 && stage.b4 == 95 && stage.b5 == 56 && stage.b6 == 0)"
   },
   {
    "name": "stage.is_F010r",
-   "expr": "stage.id == 490434801734"
+   "expr": "stage.id4 == 808529990 && stage.b4 == 114 && stage.b5 == 0"
   },
   {
    "name": "stage.is_S000",
-   "expr": "stage.id == 808464467"
+   "expr": "stage.id4 == 808464467 && stage.b4 == 0"
   },
   {
    "name": "stage.is_S100",
-   "expr": "stage.id == 808464723"
+   "expr": "stage.id4 == 808464723 && stage.b4 == 0"
   },
   {
    "name": "stage.is_S200",
-   "expr": "stage.id == 808464979"
+   "expr": "stage.id4 == 808464979 && stage.b4 == 0"
   },
   {
    "name": "stage.is_S300",
-   "expr": "stage.id == 808465235"
+   "expr": "stage.id4 == 808465235 && stage.b4 == 0"
   },
   {
    "name": "stage.unknown",
-   "expr": "stage.id != 825242694 && stage.id != 808464454 && stage.id != 808464710 && stage.id != 808464966 && stage.id != 808465222 && stage.id != 825242438 && stage.id != 842019654 && stage.id != 858796870 && stage.id != 57583451779910 && stage.id != 54284916896582 && stage.id != 808464708 && stage.id != 808464964 && stage.id != 825241924 && stage.id != 825242180 && stage.id != 808465220 && stage.id != 825242436 && stage.id != 858796100 && stage.id != 490434801734 && stage.id != 808464467 && stage.id != 808464723 && stage.id != 808464979 && stage.id != 808465235 && stage.id != 808595526 && stage.id != 858927174 && stage.id != 842019910 && stage.id != 54284916896324 && stage.id != 54284900119364 && stage.id != 54284916896580 && stage.id != 53185438822468 && stage.id != 54284950450244 && stage.id != 55384462078020 && stage.id != 56483973705796 && stage.id != 57583485333572 && stage.id != 58682996961348 && stage.id != 59782508589124 && stage.id != 60882020216900 && stage.id != 61981531844676"
+   "expr": "!(stage.is_F401 || stage.is_F000 || stage.is_F100 || stage.is_F200 || stage.is_F300 || stage.is_F301 || stage.is_F302 || stage.is_F303 || stage.is_F301_4 || stage.is_F301_1 || stage.is_D100 || stage.is_D200 || stage.is_D101 || stage.is_D201 || stage.is_D300 || stage.is_D301 || stage.is_D003 || stage.is_F010r || stage.is_S000 || stage.is_S100 || stage.is_S200 || stage.is_S300 || stage.is_F020 || stage.is_F023)"
   },
   {
    "name": "stage.is_F023",
-   "cmp": "eq",
-   "a": "stage.id",
-   "b": 858927174
+   "expr": "stage.id4 == 858927174 && stage.b4 == 0"
   },
   {
    "name": "dmap.on",
@@ -4819,7 +4817,7 @@
   },
   {
    "name": "page.mode",
-   "expr": "(scene.title || stage.id == 0 || abs(link.x) + abs(link.z) < 1) ? 0 : (stage.is_F020 ? 2 : 1)"
+   "expr": "(scene.title || stage.id4 == 0 || abs(link.x) + abs(link.z) < 1) ? 0 : (stage.is_F020 ? 2 : 1)"
   },
   {
    "name": "sky.u",
@@ -4847,9 +4845,7 @@
   },
   {
    "name": "stage.is_F020",
-   "cmp": "eq",
-   "a": "stage.id",
-   "b": 808595526
+   "expr": "stage.id4 == 808595526 && stage.b4 == 0"
   },
   {
    "name": "alt.dy",

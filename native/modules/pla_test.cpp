@@ -279,11 +279,114 @@ void MessageHashTests() {
     assert(pla::MessageByHash(dat,tbl,hashes[0]).empty());
 }
 #include "pla_blocks_test.h"
+std::vector<uint8_t> UInt32Blob(uint32_t value, uint32_t key, uint8_t type = 10) {
+    std::vector<uint8_t> blob{type, uint8_t(value), uint8_t(value >> 8), uint8_t(value >> 16),
+                              uint8_t(value >> 24)};
+    pla::CryptBlock(blob, key);
+    return blob;
+}
+// Issue #56: the village map key carries the growth stage from the save's story phase, falls
+// back to the fully grown village, and every key the package or module can request loads.
+void VillageMapTests() {
+    for (unsigned area = 0; area < 5; ++area)
+        for (std::optional<uint32_t> story : {std::optional<uint32_t>{}, std::optional<uint32_t>{0},
+                                              std::optional<uint32_t>{108000}})
+            assert(pla::MapArtKey(area, story) == "module:pla:map:" + std::to_string(area));
+    assert(pla::MapArtKey(5, {}) == "module:pla:map:5:5");
+    assert(pla::MapArtKey(5, 40400) == "module:pla:map:5:3");   // PLA-F03
+    assert(pla::MapArtKey(5, 108000) == "module:pla:map:5:5");  // PLA-F14
+    assert(pla::MapArtKey(5, 0) == "module:pla:map:5:0");
+    assert(pla::MapArtKey(6, 0).empty());
+    for (uint32_t story : {0u, 9999u, 10000u, 19999u, 20000u, 40400u, 59999u, 60000u, 69999u,
+                           70000u, UINT32_MAX})
+        for (unsigned area = 0; area < 6; ++area) {
+            const auto parsed = pla::ParseMapArtKey(pla::MapArtKey(area, story));
+            assert(parsed && parsed->area == area && !pla::MapArtPath(*parsed).empty());
+            if (area == 5) assert(parsed->village_variant == pla::VillageMapVariant(story));
+        }
+    // Every map picture key in the shipped manifest must be one ParseMapArtKey accepts.
+    {
+        const auto path = std::filesystem::path(__FILE__).parent_path() /
+                          "../../packages/PokemonLegendsArceus/dualscreen/manifest.json";
+        std::ifstream in(path);
+        assert(in);
+        const std::string text((std::istreambuf_iterator<char>(in)), {});
+        const std::string needle = "\"module:pla:map:";
+        unsigned keys = 0;
+        for (auto at = text.find(needle); at != std::string::npos; at = text.find(needle, at + 1)) {
+            const auto end = text.find('"', at + 1);
+            assert(end != std::string::npos);
+            const auto key = text.substr(at + 1, end - at - 1);
+            const auto parsed = pla::ParseMapArtKey(key);
+            assert(parsed && !pla::MapArtPath(*parsed).empty());
+            ++keys;
+        }
+        assert(keys == 6);
+        assert(text.find("\"image_bind\": \"pla.map_image\"") != std::string::npos);
+    }
+    // Story block: UInt32, read twice.
+    Fake f;
+    auto h = Host(f);
+    const uint64_t s = 0x200000, t = 0x201000, b = 0x300000, n = 1000;
+    f.Put(h.main_base + 0x42a6ed8, s);
+    f.Put(s + 0x100, t);
+    f.Put(t + 8, b);
+    f.Put(t + 16, b + n * 0x30);
+    // Sorted table: the story key at 400, the coordinates (area) key at 600.
+    for (uint64_t j = 0; j < n; ++j)
+        f.Put(b + j * 0x30, j < 400 ? uint64_t(0x23AA6AE3 - 400 + j)
+                            : j < 600 ? uint64_t(0x23AA6AE3 + (j - 400))
+                                      : uint64_t(0x267dd9da + (j - 600)));
+    f.Put(b + 400 * 0x30 + 8, uint64_t(0x600000));
+    f.Put(b + 400 * 0x30 + 0x18, uint64_t(5));
+    f.Put(b + 600 * 0x30 + 8, uint64_t(0x700000));
+    f.Put(b + 600 * 0x30 + 0x18, uint64_t(117));
+    const auto blocks = pla::Blocks::Resolve(h);
+    assert(blocks.begin == b);
+    const auto put_area = [&](char digit) {
+        std::array<uint8_t, 112> payload{};
+        char name[10] = "ha_area00";
+        name[8] = digit;
+        std::memcpy(payload.data() + 8, name, sizeof name);
+        PutBlob(f, 0x700000, ObjectBlob(payload, 0x267dd9da));
+    };
+    PutBlob(f, 0x600000, UInt32Blob(40400, 0x23AA6AE3));
+    assert(pla::ReadStory(h, blocks) == 40400u);
+    PutBlob(f, 0x600000, UInt32Blob(40400, 0x23AA6AE3, 14)); // Int32: not the story block
+    assert(!pla::ReadStory(h, blocks));
+    PutBlob(f, 0x600000, UInt32Blob(40400, 0x23AA6AE3));
+    f.mutate_address = 0x600000; // changes between the two reads
+    assert(!pla::ReadStory(h, blocks));
+    f.mutate_address = 0;
+    // Sample: the village publishes its growth stage, other areas leave the picture alone.
+    const auto *api =
+        eden_dsmod_get_module(EDEN_DSMOD_MODULE_ABI_VERSION, EDEN_DSMOD_MODULE_ABI_HASH);
+    void *instance = api->create(&h, "{}");
+    assert(instance);
+    put_area('0');
+    PutBlob(f, 0x600000, UInt32Blob(40400, 0x23AA6AE3));
+    api->sample(instance, &h);
+    assert(f.output["pla.area"] == 5 && f.output["pla.story_valid"] == 1);
+    assert(f.texts["pla.map_image"] == "module:pla:map:5:3");
+    assert(f.texts["pla.area_title"] == "module:pla:area_title:5");
+    PutBlob(f, 0x600000, UInt32Blob(108000, 0x23AA6AE3));
+    api->sample(instance, &h);
+    assert(f.texts["pla.map_image"] == "module:pla:map:5:5");
+    f.memory.erase(0x600000); // unreadable story: the fully grown village, never a blank pane
+    api->sample(instance, &h);
+    assert(f.output["pla.story_valid"] == 0 && f.texts["pla.map_image"] == "module:pla:map:5:5");
+    put_area('5'); // ha_area05 = texture 4
+    api->sample(instance, &h);
+    assert(f.output["pla.area"] == 4 && f.texts["pla.map_image"].empty());
+    assert(f.texts["pla.area_title"] == "module:pla:area_title:4");
+    api->destroy(instance);
+}
 } // namespace
 int main(int argc, char **argv) {
     MessageHashTests();
     BlocksTests();
     BlockDecodeTests();
+    VillageMapTests();
     {
         assert(!pla::VillageMapVariant({}));
         // Independently compare every threshold-side value with the exact
@@ -1404,9 +1507,17 @@ int main(int argc, char **argv) {
     h = Host(f);
     h.read_memory = nullptr;
     assert(!pla::ReadPosition(h).valid);
-    for (unsigned i = 0; i < pla::Transforms.size(); ++i) {
+    for (unsigned i = 0; i < 5; ++i) {
         auto xy = pla::MapPixel(i, 12, -3);
         assert(xy[0] == 24 && xy[1] == -6);
+    }
+    // Jubilife Village: three desktop places where the game's own map cursor sat (PLA-F03),
+    // in texture pixels of map_lmap_pic_l_05_03; each within 2 px.
+    for (const auto [x, z, px, py] : {std::array<float, 4>{527.012f, 545.312f, 1336.1f, 1044.3f},
+                                      std::array<float, 4>{506.715f, 490.312f, 1195.1f, 668.9f},
+                                      std::array<float, 4>{489.561f, 483.202f, 1078.7f, 619.7f}}) {
+        const auto xy = pla::MapPixel(5, x, z);
+        assert(std::abs(xy[0] - px) < 2 && std::abs(xy[1] - py) < 2);
     }
     pla::Font font;
     assert(!pla::BuildFont({}, font));

@@ -3,7 +3,7 @@
  "type": "dual-screen-mod",
  "title_id": "0100000011D90000",
  "name": "Pokémon Brilliant Diamond / Luminescent Platinum dual screen",
- "version": "1.0.2",
+ "version": "1.0.3",
  "requires_module": true,
  "module": {
   "abi": 1,
@@ -13,11 +13,11 @@
   "libraries": {
    "linux-x86_64": {
     "path": "modules/linux-x86_64/0100000011D90000.so",
-    "sha256": "b4caf2b0d29c8b22ac3cdb1e35b675c0bd961828acf9aa6294c956cd2d98ebec"
+    "sha256": "c076975d66edc6f30a5b405221ef18d0a91ca17e83a36e161d60cec9724450b5"
    },
    "android-arm64-v8a": {
     "path": "modules/android-arm64-v8a/0100000011D90000.so",
-    "sha256": "b1b5011551c0f906c0c524ea2a8a08007d3c6b085c3d2f9a6b4ee28748c93703"
+    "sha256": "2d05d78b676b74cf0d36eaae2834ed14622fc4b0194ca1299e5dd9bda3c7c4b3"
    }
   }
  },

@@ -729,6 +729,10 @@ void Reader::ReadGauges(u64 ui, Snapshot& s) const {
         apply(m);
     for (auto& m : s.foe)
         apply(m);
+    // the opponents list (a copy of the foe party, or both parties in a multi battle) is made before
+    // this runs: give it the gauge too, so the ball strip and the Field tab follow the top screen
+    for (auto& m : s.opponents)
+        apply(m);
     for (auto& v : s.dbl.view)
         apply(v.mon);
 }
@@ -816,13 +820,16 @@ bool Reader::CanContinueExperience(u64 window) const {
 }
 
 void Reader::ReadSwitchFoe(u64 vs, Snapshot& s) const {
-    if (s.battle_window != off::WindowIdPokemonBattle) return;
+    // read for the whole prompt, not only once the Pokémon list is open (sequence 3), so the
+    // bottom screen can show the announced Pokémon while the game asks whether to switch
     const u64 client = vs ? Ptr(vs + off::VsClient) : 0;
     const u64 proc = client ? Ptr(client + 0x200) : 0;
-    // SubProc_UI_ConfirmIrekae keeps the announced native PokeID in strParam.args[1]
-    // while sequence3 waits for the player's replacement. Never infer trainer team order.
-    if (!proc || Ptr(proc + 0x10) != guest.main_base + lp_profile::Active.ConfirmIrekae ||
-        Rd<int32_t>(client + 0x208).value_or(-1) != 3) return;
+    // SubProc_UI_ConfirmIrekae keeps the announced native PokeID in strParam.args[1] from its
+    // message to sequence 3, which waits for the player's replacement. Never infer trainer team order.
+    if (!proc || Ptr(proc + 0x10) != guest.main_base + lp_profile::Active.ConfirmIrekae) return;
+    const int seq = Rd<int32_t>(client + 0x208).value_or(-1);
+    // sequence 3 (waiting for the replacement) as before: only with the Pokémon list open
+    if (seq < 0 || (seq == 3 && s.battle_window != off::WindowIdPokemonBattle)) return;
     const u64 message = Ptr(client + 0x220);
     if (!message || Rd<u16>(message + 0x10).value_or(0) != 22 ||
         Rd<u8>(message + 0x13).value_or(0) != 1 || Rd<u8>(message + 0x14).value_or(0) != 2) return;
@@ -831,7 +838,11 @@ void Reader::ReadSwitchFoe(u64 vs, Snapshot& s) const {
     const int id = Rd<int32_t>(args + 4).value_or(-1);
     if (id < 0 || id >= 31) return;
     for (const auto& mon : s.opponents)
-        if (mon.valid && !mon.is_egg && mon.hp > 0 && mon.id == id) { s.switch_foe = mon; break; }
+        if (mon.valid && !mon.is_egg && mon.hp > 0 && mon.id == id) {
+            s.switch_foe = mon;
+            s.switch_prompt = true;
+            break;
+        }
 }
 
 void Reader::ReadBattleWindow(u64 ui, Snapshot& s) const {

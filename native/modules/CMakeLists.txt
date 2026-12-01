@@ -36,12 +36,15 @@ endforeach()
 set(EDEN_CPM_CACHE "${EDEN_SOURCE_ROOT}/.cache/cpm" CACHE PATH
     "Eden CPM cache containing header-only module dependencies")
 
-find_path(EDEN_FMT_INCLUDE_DIR fmt/format.h
-    HINTS "${EDEN_CPM_CACHE}/fmt/12.1.0/include"
-    NO_CMAKE_FIND_ROOT_PATH REQUIRED)
-find_path(EDEN_NLOHMANN_JSON_INCLUDE_DIR nlohmann/json.hpp
-    HINTS "${EDEN_CPM_CACHE}/nlohmann_json/v3.12.0/include"
-    NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+option(EDEN_MPR_STANDALONE "Configure only the Metroid Prime Remastered module" OFF)
+if(NOT EDEN_MPR_STANDALONE)
+    find_path(EDEN_FMT_INCLUDE_DIR fmt/format.h
+        HINTS "${EDEN_CPM_CACHE}/fmt/12.1.0/include"
+        NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+    find_path(EDEN_NLOHMANN_JSON_INCLUDE_DIR nlohmann/json.hpp
+        HINTS "${EDEN_CPM_CACHE}/nlohmann_json/v3.12.0/include"
+        NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+endif()
 
 # dsmod_add_module(<target> TITLE <title id> SOURCES <file>... EXPORTS <symbol>...
 #                  [EXCLUDE_FROM_ALL] [INCLUDE_DIRECTORIES <dir>...] [COMPILE_DEFINITIONS <def>...])
@@ -142,6 +145,27 @@ dsmod_add_module(dsmod-dread EXCLUDE_FROM_ALL
         eden_dsmod_get_data_extensions
     INCLUDE_DIRECTORIES "${EDEN_FMT_INCLUDE_DIR}" "${EDEN_NLOHMANN_JSON_INCLUDE_DIR}"
     COMPILE_DEFINITIONS FMT_HEADER_ONLY=1)
+
+# Metroid Prime Remastered 1.0.0: live status, Inventory and Log Book readers, plus a map and
+# selector art decoded from the player's own PAK files. mpr_pak_paths.inc contains paths only.
+dsmod_add_module(dsmod-mpr EXCLUDE_FROM_ALL
+    TITLE 010012101468C000
+    SOURCES 010012101468C000.cpp mpr_pak_paths.inc
+        "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions
+    INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
+# Module table, exact build gate and a start with no game files, linked against the built module.
+if(BUILD_TESTING AND NOT ANDROID)
+    add_executable(mpr-module-test 010012101468C000_test.cpp)
+    target_compile_features(mpr-module-test PRIVATE cxx_std_20)
+    target_include_directories(mpr-module-test PRIVATE "${EDEN_SOURCE_ROOT}/src")
+    target_compile_options(mpr-module-test PRIVATE -UNDEBUG)
+    target_link_libraries(mpr-module-test PRIVATE dsmod-mpr)
+    add_test(NAME dsmod-mpr COMMAND mpr-module-test)
+endif()
+if(EDEN_MPR_STANDALONE)
+    return()
+endif()
 
 # MK8D: ABI glue (0100152000022000.cpp), the reader (mk8d_reader + its generated code pins:
 # mk8d_pins.inc for 4.0.0, mk8d_pins401.inc for 4.0.1, mk8d_pins303.inc + mk8d_pins303_ctgp.inc for 3.0.3 and CTGP-DX), the
@@ -1637,6 +1661,34 @@ if(BUILD_TESTING AND NOT ANDROID)
     dsmod_add_test(dsmod-totk KEEP_ASSERTS SOURCES 0100F2C0115B6000_test.cpp 0100F2C0115B6000.cpp)
 endif()
 
+# The Legend of Zelda: Tears of the Kingdom 1.0.0-1.2.0 (title 0100F2C0115B6000): Purah Pad edition (Sickops).
+# Icons, map tiles, game font and localized text are decoded at runtime from the player's own RomFS.
+# Same title as dsmod-totk, so the library goes to its own folder (totk-purahpad/0100F2C0115B6000.so)
+# and both targets can be built in one tree.
+dsmod_add_module(dsmod-totk-purahpad EXCLUDE_FROM_ALL
+    TITLE 0100F2C0115B6000
+    SOURCES totk_purahpad.cpp totk_assets.cpp totk_assets.h
+        totk_bonus_data.h totk_boss_data.h totk_bridge.h totk_combat_data.h
+        totk_data.h totk_extra_data.h totk_i18n.h totk_icon_aliases.h
+        totk_korok_hashes.h totk_msbt.h totk_quest_coords.h
+        totk_recipes.h totk_recipes_catalog.h totk_warp_unlock.h
+        ${WONDER_ZSTD_SOURCES}
+        "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions
+    INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder" "${WONDER_ZSTD_LIB}" "${WONDER_ZSTD_LIB}/common")
+set_target_properties(dsmod-totk-purahpad PROPERTIES
+    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/totk-purahpad")
+if(ANDROID)
+    target_link_libraries(dsmod-totk-purahpad PRIVATE log)
+endif()
+if(BUILD_TESTING AND NOT ANDROID)
+    add_executable(dsmod-totk-purahpad-test totk_purahpad_test.cpp)
+    target_compile_features(dsmod-totk-purahpad-test PRIVATE cxx_std_20)
+    target_include_directories(dsmod-totk-purahpad-test PRIVATE "${EDEN_SOURCE_ROOT}/src")
+    target_link_libraries(dsmod-totk-purahpad-test PRIVATE dsmod-totk-purahpad)
+    add_test(NAME dsmod-totk-purahpad COMMAND dsmod-totk-purahpad-test)
+endif()
+
 # Digimon Story Time Stranger 1.2.2 (build 135C83CDEA06AEC2): the Time Stranger Field Guide. Game pictures,
 # the game's menu font, game text and the guide's game data (prices, item descriptions, chests, wild Digimon,
 # side-quest rewards) are read at runtime from the player's own app_0 / app_text01 archives; the package ships
@@ -1920,6 +1972,44 @@ if(BUILD_TESTING AND NOT ANDROID)
             set_tests_properties(dsmod-mlb-load-plan PROPERTIES ENVIRONMENT "NDK=${EDEN_MLB_NDK}")
         endif()
     endif()
+endif()
+
+# Xenoblade Chronicles 3 Ver. 2.2.0: region map pictures and areas decoded from the player's romfs
+# (bf3.arh/ard, xbc1 zstd, LAHD/LAGP Mibl), the game font (LAFT) and menu icons, and the player,
+# objective, region and party found in
+# memory (xc3_locate.h). EDEN_XC3_BUILD_PROBE compiles in the development memory
+# probe (xc3_probe.h); the release module leaves it out.
+option(EDEN_XC3_BUILD_PROBE "Include the XC3 development memory probe" OFF)
+set(XC3_ASSET_SOURCES xc3_assets.cpp xc3_assets.h
+    "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp" ${WONDER_ZSTD_SOURCES})
+set(XC3_INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder"
+    "${EDEN_SOURCE_ROOT}/externals/stb" "${WONDER_ZSTD_LIB}" "${EDEN_FMT_INCLUDE_DIR}")
+set(XC3_PROBE_SOURCES)
+if (EDEN_XC3_BUILD_PROBE)
+    set(XC3_PROBE_SOURCES xc3_probe.cpp xc3_probe.h)
+endif()
+dsmod_add_module(dsmod-xc3 EXCLUDE_FROM_ALL
+    TITLE 010074F013262000
+    SOURCES 010074F013262000.cpp xc3_chars.cpp xc3_chars.h xc3_fog.cpp xc3_fog.h xc3_items.h xc3_layout.h xc3_locate.cpp
+            xc3_locate.h xc3_progress.cpp xc3_progress.h ${XC3_PROBE_SOURCES}
+            ${XC3_ASSET_SOURCES}
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_data_extensions
+            eden_dsmod_get_font_extensions
+    INCLUDE_DIRECTORIES ${XC3_INCLUDE_DIRECTORIES}
+    COMPILE_DEFINITIONS FMT_HEADER_ONLY=1 XC3_PROBE=$<BOOL:${EDEN_XC3_BUILD_PROBE}>)
+if (NOT ANDROID)
+    add_executable(xc3-map-tool EXCLUDE_FROM_ALL xc3_map_tool.cpp xc3_progress.cpp xc3_fog.cpp
+        ${XC3_ASSET_SOURCES})
+    target_compile_features(xc3-map-tool PRIVATE cxx_std_20)
+    target_include_directories(xc3-map-tool PRIVATE "${CMAKE_CURRENT_LIST_DIR}" "${EDEN_SOURCE_ROOT}/src"
+        ${XC3_INCLUDE_DIRECTORIES})
+    target_compile_definitions(xc3-map-tool PRIVATE FMT_HEADER_ONLY=1)
+endif()
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-xc3-items KEEP_ASSERTS SOURCES xc3_items_test.cpp)
+    dsmod_add_test(dsmod-xc3-helper-mailbox KEEP_ASSERTS SOURCES xc3_helper_mailbox_test.cpp)
+    dsmod_add_test(dsmod-xc3-fog KEEP_ASSERTS SOURCES xc3_fog_test.cpp xc3_fog.cpp)
+    dsmod_add_test(dsmod-xc3-chars KEEP_ASSERTS SOURCES xc3_chars_test.cpp xc3_chars.cpp)
 endif()
 
 # FINAL FANTASY VI (Pixel Remaster) update v458752 (build E77331AA7883B588): party, gil, play time, counters and battle read from

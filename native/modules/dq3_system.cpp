@@ -22,7 +22,12 @@
 namespace dq3 {
 namespace {
 
+namespace v110 {
 #include "dq3_system_pins.inc"
+} // namespace v110
+namespace v112 {
+#include "dq3_system_pins_112.inc"
+} // namespace v112
 
 enum class SysUi : u32 { TitleFrame, TitleLogo, ControlButton, WindowDark, Count };
 
@@ -42,7 +47,7 @@ std::shared_ptr<const Image> Ui(const RangeReader& read, SysUi id, std::string* 
         if (ui_cache[i])
             return ui_cache[i];
     }
-    const MapTexturePin& pin = SystemUiPinsTable[i];
+    const MapTexturePin& pin = DQ3_BY_BUILD(SystemUiPinsTable)[i];
     std::string reason;
     const auto bytes = ReadMember(read, pin.member, &reason);
     std::optional<Image> img;
@@ -194,7 +199,7 @@ bool Logo(Image& im, const RangeReader& read, u32 w, int y, std::string* why) {
 /// march(): Mage, Priest, Warrior, Hero, Slime as silhouettes, feet on foot_y, centred.
 bool March(Image& im, const RangeReader& read, u32 scale, int gap, int foot_y, std::string* why) {
     std::vector<Image> figs;
-    for (const SpritePin& pin : MarchSpritePinsTable) {
+    for (const SpritePin& pin : DQ3_BY_BUILD(MarchSpritePinsTable)) {
         auto f = Frame(read, pin, why);
         if (!f)
             return false;
@@ -339,7 +344,7 @@ std::optional<Image> Wrong(const RangeReader& read, std::string* why) {
     if (!Text(*im, read, WrongTitle, 42, true, GoldRgb, tx, ty, 'l', 'a', 2, why))
         return std::nullopt;
     for (int k = 0; k < 3; ++k)
-        if (!Text(*im, read, WrongLines[k], 30, false, Cream, tx, ty + 76 + k * 46 + (k == 2 ? 14 : 0), 'l', 'a', 2, why))
+        if (!Text(*im, read, WrongLine(k), 30, false, Cream, tx, ty + 76 + k * 46 + (k == 2 ? 14 : 0), 'l', 'a', 2, why))
             return std::nullopt;
     // ok_button(cx = tx + 110, y = by + 316): 220 x 72, Window_Base_09 nine 18 -> 18, A glyph 54 px, "OK"
     const auto dark = Ui(read, SysUi::WindowDark, why);
@@ -350,7 +355,7 @@ std::optional<Image> Wrong(const RangeReader& read, std::string* why) {
     Nine(*dark, 18, 18, SysOkX, SysOkY, SysOkW, SysOkH, *im);
     Over(*im, Resize(*buttons, 0, 0, 60, 60, 54, 54), SysOkX + 30, SysOkY + 9);
     if (!Text(*im, read, U"OK", 36, true, Cream, SysOkX + 150, SysOkY + SysOkH / 2 + 2, 'm', 'm', 2, why) ||
-        !Text(*im, read, WrongFooter, 22, false, Ink2, SysW / 2, 960, 'm', 'a', 0, why))
+        !Text(*im, read, ActiveWrongFooter(), 22, false, Ink2, SysW / 2, 960, 'm', 'a', 0, why))
         return std::nullopt;
     return im;
 }
@@ -362,7 +367,7 @@ std::optional<Image> Quiet(const RangeReader& read, std::string* why) {
         return std::nullopt;
     if (!Text(*im, read, QuietLines[0], 36, true, Ink, SysW / 2, 560, 'm', 'a', 0, why) ||
         !Text(*im, read, QuietLines[1], 26, false, Ink2, SysW / 2, 616, 'm', 'a', 0, why) ||
-        !Text(*im, read, WrongFooter, 22, false, Ink2, SysW / 2, 960, 'm', 'a', 0, why))
+        !Text(*im, read, ActiveWrongFooter(), 22, false, Ink2, SysW / 2, 960, 'm', 'a', 0, why))
         return std::nullopt;
     return im;
 }
@@ -488,6 +493,13 @@ std::optional<Image> ComposeSystemArt(const RangeReader& read, std::string_view 
     if (why)
         *why = "bad key";
     return std::nullopt;
+}
+
+/// Drops this file's process-wide caches of archive data (dq3_build.h ResetArchiveCaches).
+void ResetSystemCaches() {
+    std::scoped_lock lock{sys_mutex};
+    for (auto& e : ui_cache)
+        e = nullptr;
 }
 
 } // namespace dq3
