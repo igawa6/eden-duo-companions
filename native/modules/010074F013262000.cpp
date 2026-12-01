@@ -528,16 +528,21 @@ enum QuestTab : u32 { TabAll, TabStory, TabHero, TabSide, TabCompleted, TabCards
 
 /// The map page's chips, in chip order. Each gates one marker group (quests gate both quest
 /// markers). Landmark category 1-4 is the same order, one earlier.
-enum MapFilter : u32 { FiltSecret, FiltLandmark, FiltColony, FiltLocation, FiltQuest, MapFilters };
+enum MapFilter : u32 {
+    FiltSecret, FiltLandmark, FiltColony, FiltLocation, FiltQuest, FiltContainer, MapFilters
+};
 constexpr const char* FilterPoint[]{"xc3.filt.secret", "xc3.filt.landmark", "xc3.filt.colony",
-                                    "xc3.filt.location", "xc3.filt.quest"};
-constexpr const char* MarkGroup[]{"secret", "landmark", "colony", "location"};
-constexpr size_t MaxPerGroup = 80;
+                                    "xc3.filt.location", "xc3.filt.quest", "xc3.filt.container"};
+static_assert(std::size(FilterPoint) == MapFilters);
+constexpr const char* MarkGroup[]{"secret", "landmark", "colony", "location", "container"};
+constexpr size_t MaxPerGroup = 120;
+// Rows the skip-travel and maps panels show at once. gen_manifest.py: (TV_BOTTOM - TV_TOP) / TV_ROW.
+constexpr s64 PanelRows = 10;
 
 /// The map page's extras for the floor shown and the fog they were made with.
 struct FloorExtras {
     std::string floor;
-    u64 fog_stamp = ~u64(0), found_stamp = ~u64(0);
+    u64 fog_stamp = ~u64(0), found_stamp = ~u64(0), opened_stamp = ~u64(0);
     bool with_text = false;
     u32 variants = 0; ///< the floor's map variants drawn (bit i = xc3::Floor::variants[i])
     std::string base; ///< xc3.base; "" for an unfogged floor without variants
@@ -545,7 +550,8 @@ struct FloorExtras {
     struct Mark {
         float x, y;
         std::string icon;
-        u8 category = 0; ///< its MarkGroup + 1: 1 secret, 2 landmark or rest spot, 3 colony, 4 location
+        u8 category = 0; ///< its MarkGroup + 1: 1 secret, 2 landmark or rest spot, 3 colony,
+                         ///< 4 location, 5 container
     };
     std::vector<Mark> marks;
     std::vector<std::string> labels; ///< the xc3.ar.* points that are on
@@ -720,7 +726,7 @@ struct Module {
     bool tree_open = false;
     std::vector<u32> tree_rows;
     u32 tree_sel = 0;
-    size_t mark_shown[4]{};                  ///< slots last given an icon, per MarkGroup
+    size_t mark_shown[std::size(MarkGroup)]{}; ///< slots last given an icon, per MarkGroup
     std::vector<ItemRow> items;
     u32 last_tracked = 0;
     // The map fog, snapshotted at most every FogMinInterval while it keeps changing.
@@ -778,6 +784,10 @@ struct Module {
     // and a stamp that moves when they change.
     std::vector<u8> found;
     u64 found_stamp = 0;
+    // The container opened flags (2-bit, value 2 = taken), one snapshot of the words that hold
+    // ContainerFlagBase .. ContainerFlagBase + ContainerSeqMax. Empty until the first read.
+    std::vector<u8> opened;
+    u64 opened_stamp = 0;
     std::string variants_floor; ///< the floor `variants` is of
     u32 variants = 0;           ///< its map variants whose conditions hold
     // Skip travel: the list of the region's discovered travel points while it is open, the
@@ -863,6 +873,8 @@ std::string Hex(u64 v) {
 // The minimap icon of each location category (xc3::Landmark): 0 rest spot (handshake), 1 secret
 // area (swirl), 2 landmark (tower), 3 colony (ferronis), 4 location (peaks).
 constexpr std::pair<u32, u32> LandmarkIcons[]{{4, 0}, {8, 0}, {2, 0}, {7, 0}, {3, 0}};
+// icon_map_mini cell of a container (the area map's box).
+constexpr std::pair<u32, u32> ContainerIcon{2, 3};
 // How near an explored cell must be for a location (or an area's name) to count as discovered:
 // the game discovers a landmark from a distance, so its own cell is often unexplored.
 constexpr float DiscoverRadius = 60.0f, LabelRadius = 120.0f;
@@ -919,6 +931,39 @@ bool Found(const Module& m, u32 id) {
     return bit / 8 < m.found.size() && (m.found[bit / 8] >> (bit % 8) & 1);
 }
 
+/// Reads the opened flags for every container sequential id; keeps the last ones while the
+/// game data is out of reach.
+void UpdateOpened(Module& m, const EdenDsmodHostApi& host) {
+    using namespace xc3::layout;
+    constexpr u32 first = ContainerFlagBase >> 4;
+    constexpr u32 last = (ContainerFlagBase + ContainerSeqMax) >> 4;
+    std::vector<u8> now((last - first + 1) * 4);
+    const u64 block = m.progress.block();
+    if (!block || !dsmod_sdk::ReadGuest<dsmod_sdk::MissingIsMapped::Reject>(
+                      host, block + GameFlags2 + u64(first) * 4, now.data(), now.size()))
+        return;
+    if (now != m.opened) {
+        m.opened = std::move(now);
+        ++m.opened_stamp;
+    }
+}
+
+/// The game's own answer to "has this container been opened" (its 2-bit flag is 2). False
+/// before the flags are read, and for a box with no sequential id, so nothing is hidden on a guess.
+bool Opened(const Module& m, u16 seq) {
+    using namespace xc3::layout;
+    if (!seq || seq > ContainerSeqMax || m.opened.empty())
+        return false;
+    constexpr u32 first = ContainerFlagBase >> 4;
+    const u32 index = ContainerFlagBase + seq;
+    const u32 word = (index >> 4) - first;
+    if (word * 4 + 3 >= m.opened.size())
+        return false;
+    const u32 value = u32(m.opened[word * 4]) | u32(m.opened[word * 4 + 1]) << 8 |
+                      u32(m.opened[word * 4 + 2]) << 16 | u32(m.opened[word * 4 + 3]) << 24;
+    return ((value >> ((index & 15) * 2)) & 3) == 2;
+}
+
 /// Works out which of a floor's map variants the game shows now (a colony's layout once the
 /// story has put it there). A flag that cannot be read leaves the floor's last answer.
 void UpdateVariants(Module& m, const EdenDsmodHostApi& host, const xc3::Floor& f) {
@@ -947,7 +992,7 @@ void BuildExtras(Module& m, const std::string& area) {
     const bool with_text = m.text.ready();
     const u32 variants = m.variants_floor == area ? m.variants : 0;
     if (e.floor == area && e.fog_stamp == m.fog_stamp && e.found_stamp == m.found_stamp &&
-        e.with_text == with_text && e.variants == variants)
+        e.opened_stamp == m.opened_stamp && e.with_text == with_text && e.variants == variants)
         return;
     const xc3::Floor* f = m.assets.FindFloor(area);
     e = FloorExtras{};
@@ -956,6 +1001,7 @@ void BuildExtras(Module& m, const std::string& area) {
     e.floor = area;
     e.fog_stamp = m.fog_stamp;
     e.found_stamp = m.found_stamp;
+    e.opened_stamp = m.opened_stamp;
     e.with_text = with_text;
     e.variants = variants;
     const bool fogged = xc3::Fog::Grid(*f).has_value();
@@ -1001,6 +1047,20 @@ void BuildExtras(Module& m, const std::string& area) {
                                    std::to_string(row),
                                u8(l.category ? l.category : 2)});
         }
+    }
+    // Containers on ground the player has opened up, except the ones already taken. A floor
+    // without fog shows all of its own that are still closed.
+    for (const xc3::Container& c : m.text.Containers()) {
+        if (c.region != f->region || m.assets.FloorAt(c.region, c.x, c.y, c.z) != f->name)
+            continue;
+        if (Opened(m, c.index))
+            continue;
+        if (fogged && (!fog || !fog->Near(c.x, c.z, DiscoverRadius)))
+            continue;
+        const auto [col, row] = ContainerIcon;
+        e.marks.push_back({c.x, -c.z,
+                           std::string(RingPrefix) + std::to_string(col) + "_" + std::to_string(row),
+                           u8(std::size(MarkGroup))});
     }
 }
 
@@ -2607,6 +2667,10 @@ void UpdateFloors(Module& m, const EdenDsmodHostApi& host) {
                      !m.world_open && (m.floor_rows.size() > 1 || m.floors_open));
     host.publish_i64(host.userdata, "xc3.fv.on", m.floors_open);
     host.publish_i64(host.userdata, "xc3.fv.count", m.floors_open ? s64(m.floor_rows.size()) : 0);
+    // While every row fits, the list blocks the map under it. Past that, the block lifts so a
+    // drag scrolls (PanelRows is the manifest's (TV_BOTTOM - TV_TOP) / TV_ROW).
+    host.publish_i64(host.userdata, "xc3.fv.fit",
+                     m.floors_open && s64(m.floor_rows.size()) <= PanelRows);
     if (!m.floors_open)
         return;
     char key[40];
@@ -2784,6 +2848,8 @@ void UpdateTravel(Module& m, const EdenDsmodHostApi& host, Helper::Clock::time_p
     host.publish_i64(host.userdata, "xc3.tv.on", m.travel_open);
     host.publish_i64(host.userdata, "xc3.tv.count", m.travel_open ? s64(m.travel_rows.size()) : 0);
     host.publish_i64(host.userdata, "xc3.tv.sel", m.travel_open ? m.travel_sel : -1);
+    host.publish_i64(host.userdata, "xc3.tv.fit",
+                     m.travel_open && s64(m.travel_rows.size()) <= PanelRows);
     if (!m.travel_open)
         return;
     char key[40];
@@ -2831,6 +2897,7 @@ void SampleCallback(void* p, const EdenDsmodHostApi* host) {
         Rebuild(*m);
         UpdateFog(*m);
         UpdateFound(*m, *host);
+        UpdateOpened(*m, *host);
         m->locator.Tick(*host);
         UpdateSave(*m, *host, Helper::Clock::now());
         UpdateTrack(*m, Helper::Clock::now());

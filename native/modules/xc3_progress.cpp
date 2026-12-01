@@ -44,7 +44,7 @@ constexpr u32 LocationId = 0xDBEA0DF4, LocationName = 0x32558214, LocationCatego
 constexpr u32 MapPointTable = 0x7D09789D, MapPointGimmick = 0xF324975C, MapPointMap = 0xF96161CE;
 constexpr u32 LocationCondition = 0x591E3B51;
 constexpr u32 GimmickTable = 0xCB74AC0D, GimmickLocation = 0xCE48890E, GimmickX = 0x2814D70C,
-              GimmickY = 0xDD29F651, GimmickZ = 0x3DBAC09D;
+              GimmickY = 0xDD29F651, GimmickZ = 0x3DBAC09D, GimmickSequential = 0x61EB3803;
 constexpr const char* Regions[]{"ma01a", "ma04a", "ma07a", "ma09a", "ma11a",
                                 "ma14a", "ma15a", "ma17a", "ma21a", "ma22a"};
 // map.bdat <region>_GMK_Collection: ten collectible ids. The leading u16 is not an item.
@@ -449,6 +449,7 @@ void GameText::Load(Assets& assets, const EdenDsmodHostApi& host) {
         const auto names = table(stext, LocationTextTable);
         const auto loc = g->Column(GimmickLocation, HashType), x = g->Column(GimmickX, FloatType),
                    y = g->Column(GimmickY, FloatType), z = g->Column(GimmickZ, FloatType);
+        const auto sequential = g->Column(GimmickSequential, 2);
         std::unordered_map<u32, u32> row_of; // gimmick id hash -> first gimmick row
         if (loc && x && y && z)
             for (u32 r = 0; r < g->rows; ++r)
@@ -492,6 +493,23 @@ void GameText::Load(Assets& assets, const EdenDsmodHostApi& host) {
                     l.jump = jump;
                     l.jump_map = u16(jump_map);
                 }
+            }
+        }
+        // Containers: the same gimmick positions, from each region's treasure table. The row's
+        // first column is the gimmick id, as a location's is.
+        for (const char* region : Regions) {
+            const auto t = table(map, Murmur3(std::string(region) + "_GMK_TreasureBox"));
+            const auto id = t ? t->Column(LocationId, HashType) : std::nullopt;
+            if (!id)
+                continue;
+            for (u32 r = 0; r < t->rows; ++r) {
+                const auto at = row_of.find(U32(*t, r, *id));
+                if (at == row_of.end())
+                    continue;
+                containers_.push_back(
+                    {region, F32(*g, at->second, *x), F32(*g, at->second, *y),
+                     F32(*g, at->second, *z),
+                     sequential ? u16(g->U16(at->second, *sequential)) : u16(0)});
             }
         }
     }
@@ -831,6 +849,11 @@ std::string_view GameText::SkillName(u32 id) const {
 const std::vector<Landmark>& GameText::Landmarks() const {
     static const std::vector<Landmark> none;
     return ready() ? landmarks_ : none;
+}
+
+const std::vector<Container>& GameText::Containers() const {
+    static const std::vector<Container> none;
+    return ready() ? containers_ : none;
 }
 
 const QuestInfo* GameText::Quest(u32 id) const {

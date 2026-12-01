@@ -111,6 +111,11 @@ inline constexpr std::uint64_t GameFlags2 = 0x3700;
 inline constexpr std::uint64_t GameFlags16 = 0xA700;
 inline constexpr std::uint32_t Flags1Count = 65536, Flags2Count = 65536, Flags16Count = 3072;
 inline constexpr std::uint32_t ScenarioFlag = 1;
+// A container's opened state is the 2-bit flag GameFlags2[ContainerFlagBase + sequential id],
+// where the id is SYS_GimmickLocation's SequentialID (the gimmick's u16 at +0x35). The game
+// treats 2 as opened. The ids it counts as containers fall in 0 .. ContainerSeqMax.
+inline constexpr std::uint32_t ContainerFlagBase = 0x11CC;
+inline constexpr std::uint32_t ContainerSeqMax = 0x190;
 
 inline constexpr std::uint64_t GameMarkers = 0x206000;
 inline constexpr std::uint32_t MarkerSize = 8;

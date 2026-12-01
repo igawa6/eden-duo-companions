@@ -301,7 +301,8 @@ def map_overlays():
 # Map chips in MapFilter order: the point suffix, the label, the chip width. They sit behind a
 # Filters button (flag xc3.filters, 0 until tapped) so the map starts clear.
 MAP_FILTERS = [("secret", "Secrets", 132), ("landmark", "Landmarks", 164),
-               ("colony", "Colonies", 148), ("location", "Locations", 156), ("quest", "Quests", 124)]
+               ("colony", "Colonies", 148), ("location", "Locations", 156), ("quest", "Quests", 124),
+               ("container", "Containers", 176)]
 FILTER_FLAG = "@flag:xc3.filters"
 
 
@@ -338,26 +339,41 @@ TRAVEL_RECT = [1030, 262, 182, 54]
 WORLD_RECT = [1030, 334, 182, 54]
 FLOORS_RECT = [1030, 406, 182, 54]
 CENTER_RECT = [1030, 962, 182, 54]
-# The skip travel list: the module's row limit (MaxTravelRows) and the panel's place, under the
+# The skip travel list: the module's row limit (MaxTravelRows) and the panel's place, over the
 # buttons.
 MAX_TRAVEL = 80
-TV_X, TV_W, TV_TOP, TV_ROW, TV_BOTTOM = 756, 448, 566, 60, 866
-TV_PANEL = [744, 486, 472, 462]
+TV_X, TV_W, TV_TOP, TV_ROW, TV_BOTTOM = 756, 448, 262, 60, 862
+TV_PANEL = [744, 180, 472, 780]  # over the buttons column: ten rows, like the game's own list
+# Rows on screen at once. The module publishes xc3.tv.fit / xc3.fv.fit from this same count
+# (PanelRows in 010074F013262000.cpp).
+TV_VISIBLE = (TV_BOTTOM - TV_TOP) // TV_ROW
+assert TV_VISIBLE == 10
 TV_HEAD = TV_PANEL[1] + 12
 MAX_FLOORS = 40
 WORLD_W, WORLD_H = 1200, 720  # the game's world picture; the "world" area is its pixels, y up
 
 
 def side_panel(on, title, close):
-    """A list window over the map. It takes every touch on it, so the map under it neither pans
-    nor zooms."""
+    """A list window over the map. The frame around the rows takes the touch, so the map under
+    the title and the button neither pans nor zooms. The rows themselves are not blocked: a
+    block there swallows the drag, and the list cannot scroll."""
+    head_h = TV_TOP - TV_PANEL[1]
+    foot_h = (TV_PANEL[1] + TV_PANEL[3]) - TV_BOTTOM
+    frame = dict(bg=CLEAR, color=CLEAR, frame=0, input_block=True, need_bind=on)
     return [
-        w(type="rect", rect=TV_PANEL, bg=CLEAR, color=CLEAR, frame=0, input_block=True, need_bind=on),
+        w(type="rect", rect=[TV_PANEL[0], TV_PANEL[1], TV_PANEL[2], head_h], **frame),
+        w(type="rect", rect=[TV_PANEL[0], TV_BOTTOM, TV_PANEL[2], foot_h], **frame),
         *window(TV_PANEL, need_bind=on),
         text("label", [TV_X + 8, TV_HEAD + 10, 0, 0], 4, PEACH, text=title, need_bind=on),
         *pill([TV_X + TV_W - 128, TV_HEAD + 2, 120, 46], "Close", close, need_bind=on),
         rule(TV_X - 4, TV_HEAD + 58, TV_W + 8, need_bind=on),
     ]
+
+
+def list_fit_block(point):
+    """Covers the rows only while they all fit. A longer list drops it, so a drag scrolls."""
+    return w(type="rect", rect=[TV_PANEL[0], TV_TOP, TV_PANEL[2], TV_BOTTOM - TV_TOP], bg=CLEAR,
+             color=CLEAR, frame=0, input_block=True, need_bind=point + ".fit")
 
 
 def travel_panel():
@@ -368,6 +384,7 @@ def travel_panel():
     row = [TV_X, TV_TOP, TV_W, TV_ROW - 8]
     go = [TV_X + 60, TV_BOTTOM + 20, TV_W - 120, 50]
     return side_panel(on, "Skip Travel", "travel_open") + [
+        list_fit_block("xc3.tv"),
         row_box(row, **rep),
         cursor(row, **rep, **only_when("xc3.tv.sel", "{i}")),
         text("label", [TV_X + 16, TV_TOP + 12, 0, 0], 4, bind_text="xc3.tv.{i}.name", wrap_width=290,
@@ -390,6 +407,7 @@ def floors_panel():
     rep = dict(repeat=MAX_FLOORS, repeat_bind="xc3.fv.count", repeat_dy=TV_ROW, scroll="fv_list")
     row = [TV_X, TV_TOP, TV_W, TV_ROW - 8]
     return side_panel(on, "Maps", "floors_open") + [
+        list_fit_block("xc3.fv"),
         row_box(row, **rep),
         cursor(row, **rep, **only_when("xc3.fv.sel", "{i}")),
         text("label", [TV_X + 16, TV_TOP + 12, 0, 0], 4, bind_text="xc3.fv.{i}.name", wrap_width=270,

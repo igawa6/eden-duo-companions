@@ -76,6 +76,15 @@ struct Landmark {
     std::uint32_t jump = 0;
 };
 
+/// A container (map.bdat `<region>_GMK_TreasureBox`): the gimmick the area map draws as a box.
+struct Container {
+    std::string region;
+    float x = 0, y = 0, z = 0;
+    /// SYS_GimmickLocation SequentialID. The opened flag is ContainerFlagBase + index; 0 when
+    /// the row had none, and such a box stays drawn.
+    std::uint16_t index = 0;
+};
+
 /// Quest and item names, read once from the romfs.
 /// One test of a game flag (xc3_layout.h GameFlags*): the `bits`-wide flag `index` lies in
 /// min .. max, or outside it when `negate`.
@@ -169,6 +178,8 @@ public:
     const Meal* MealOf(std::uint32_t kind, std::uint32_t id) const;
     /// Every region's named locations that have a position (empty before ready()).
     const std::vector<Landmark>& Landmarks() const;
+    /// Every region's containers that have a position (empty before ready()).
+    const std::vector<Container>& Containers() const;
     /// The condition a floor's map variant shows under (FloorVariant::condition); null before
     /// ready() or when it is not one of those.
     const Condition* MapCondition(std::uint32_t id) const;
@@ -178,6 +189,7 @@ private:
     std::vector<QuestReward> rewards_;
     std::vector<CardInfo> cards_;
     std::vector<Landmark> landmarks_;
+    std::vector<Container> containers_;
     std::unordered_map<std::uint32_t, std::string> colonies_;
     std::unordered_map<std::uint32_t, std::string> collect_where_; ///< collectible id -> region label
     std::vector<std::string> classes_, arts_, skills_; ///< index = id, 0 unused
