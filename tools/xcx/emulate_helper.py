@@ -100,6 +100,7 @@ class Game:
             a = HEAP + 0x400000 + sl * 0x1000
             self.rec_addr.append(a)
         self.stage_calls = []
+        self.can_return_actor = None
         self.tmp_calls = []
         self.w64(CTRL_OBJECT, GATE_OBJ)
         self.w64(INPUT_GLOBAL, INPUT_OBJ)
@@ -172,6 +173,14 @@ class Game:
         self.set_foot_flag(slot, not piloting)
         return self
 
+    def leader_actor(self):
+        """The actor 0xf16b0 dereferences: 0x17573c (first record with byte +9 set, else 0), 0x175c08
+        (character handle when byte +10 is set, else the Skell handle), 0x1a2dc."""
+        idx = next((s for s in range(4) if bytes(self.uc.mem_read(PARTY + 0xC + 0x14 * s + 9, 1))[0]), 0)
+        rec = PARTY + 0xC + 0x14 * idx
+        handle = self.r32(rec if bytes(self.uc.mem_read(rec + 10, 1))[0] else rec + 4)
+        return self.handles.get(handle, 0) if handle & 0x7FFFF else 0
+
     # --- emulation
     def _write(self, uc, access, address, size, value, user):
         self.writes.append((address, size))
@@ -222,6 +231,12 @@ class Game:
         elif name == "resolve":
             handle = self.r32(x0)
             ret = self.handles.get(handle, 0) if handle & 0x7FFFF else 0
+        elif name == "can_return":
+            # 0xf16b0 resolves the controlled member itself and reads actor+0x28e unchecked
+            # (main+0xf170c): a null actor there is the game's SIGSEGV.
+            self.can_return_actor = self.leader_actor()
+            assert self.can_return_actor, "0xf16b0 called without a leader: the game faults at main+0xf170c"
+            ret = self.returns[name]
         else:
             ret = self.returns[name]
         for r in list(range(1, 18)):                      # caller-saved garbage
@@ -350,7 +365,7 @@ def run_all():
     for s in range(4):
         g.set_record(s, 0x100 + s, 0x200 + s, False)
     calls = g.hook_call()
-    check(names(calls) == [] and st(g) == S_HUD | S_GATE, "no controlled record")
+    check([n_ for n_ in names(calls) if n_ != "resolve"] == [] and st(g) == S_HUD | S_GATE, "no controlled record")
     # transition: neither actor carries bit5 -> not valid, transitioning, no call
     g = new().scene(transition=True)
     calls = g.hook_call()
@@ -773,6 +788,55 @@ def run_all():
         g.hook_call()
         pending = label == "a request already pending"
         check(g.mb("code") == code and ret_byte(g) == (1 if pending else 0) and g.mb("ack") == 7, f"return refused: {label}")
+    # ---- 0xf16b0 only with a leader (it reads the controlled member's actor+0x28e unchecked) ------
+    # Title screen, Continue / New Game, loading, party changes: field_ok and input pass, no leader.
+    def leaderless(label, setup, asked=False):
+        g = new().scene()
+        setup(g)
+        raw = [x[0] for x in g.hook_call()]
+        check(("can_return" in raw) == asked and g.mb("state") & S_FIELDOK and g.mb("state") & S_INPUT
+              and bool(g.mb("state") & S_CANRET) == asked and g.mb("poll_beat") == 1, f"leader gate: {label}")
+
+    def zero_party(g):
+        for s in range(4):
+            g.set_record(s, 0, 0, False)
+            g.set_foot_flag(s, False)
+    leaderless("party records empty (title)", zero_party)
+
+    def no_controlled_stale(g):
+        for s in range(4):
+            g.set_record(s, 0x100 + s, 0x200 + s, False)
+        g.handles.clear()
+    leaderless("no controlled record, record 0 stale", no_controlled_stale)
+
+    def foot_flag_skell_unset(g):            # the game picks the Skell handle when byte +10 is 0
+        g.set_foot_flag(0, False)
+        g.set_record(0, 0x100, 0, True)
+    leaderless("byte +10 clear, Skell handle unset", foot_flag_skell_unset)
+
+    def leader_stale(g):
+        g.handles.pop(0x100)
+    leaderless("controlled handle stale", leader_stale)
+
+    def other_slot(g):                        # 0x17573c: the first controlled record, not record 0
+        g.set_record(0, 0x999, 0x998, False)
+        g.set_record(2, 0x102, 0x202, True)
+        g.set_foot_flag(2, True)
+        g.actor(0x102, 2, 0x2F)
+    leaderless("leader in slot 2, record 0 stale", other_slot, asked=True)
+
+    def no_controlled_rec0_ok(g):             # 0x17573c answers 0: record 0's actor is read, and resolves
+        g.set_record(0, 0x100, 0x200, False)
+    leaderless("no controlled record, record 0 resolves", no_controlled_rec0_ok, asked=True)
+    g = new().scene()
+    ret_request(g)
+    calls = [x[0] for x in g.hook_call()]
+    i = calls.index("can_return")
+    check(calls[i - 1] == "resolve" and g.can_return_actor == g.pc and ret_byte(g) == 1,
+          "return: the leader is resolved right before 0xf16b0")
+    g = new().scene(piloting=True)
+    calls = [x[0] for x in g.hook_call()]
+    check("can_return" in calls and g.can_return_actor == g.sk, "piloting: 0xf16b0 reads the Skell (byte +10 clear)")
     g = new().scene()
     ret_request(g)
     g.hook_call(hud=HUD_OBJ + 8)

@@ -3,7 +3,7 @@
 Title `0100453019AA8000`, game version 1.0.2 (update v131072, main build
 `2A720C7CE5C84905C1C6847211F670FBB31842B6`). Requires Eden Duo 1.4.0 or newer (runtime 25). The
 module refuses other builds; the companion then shows a "Companion not available" notice and reads
-nothing. Current package: `1.0.0`.
+nothing. Current package: `1.0.1`.
 
 The bottom screen has five tabs:
 
@@ -75,7 +75,7 @@ cmake --build build-xcx
 ctest --test-dir build-xcx -R xcx --output-on-failure
 llvm-strip --strip-unneeded build-xcx/0100453019AA8000.so
 python3 tools/build_dualscreen_package.py --package packages/XenobladeChroniclesXDefinitiveEdition --output dist \
-  --title-id 0100453019AA8000 --version 1.0.0 --min-runtime 25 \
+  --title-id 0100453019AA8000 --version 1.0.1 --min-runtime 25 \
   --module linux-x86_64=build-xcx/0100453019AA8000.so \
   --build-id 2A720C7CE5C84905C1C6847211F670FBB31842B6000000000000000000000000
 ```

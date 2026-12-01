@@ -2,7 +2,7 @@
   "format": 1,
   "title_id": "0100453019AA8000",
   "name": "Xenoblade Chronicles X: Definitive Edition companion",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "min_runtime": 25,
   "load_plan": "guest/2A720C7CE5C84905C1C6847211F670FBB31842B6000000000000000000000000/load-plan.json",
   "load_plan_module": "main",

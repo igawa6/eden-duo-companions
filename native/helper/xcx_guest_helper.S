@@ -161,7 +161,7 @@ req_return:
     ldr  w10, [x9, #0x10]
     tst  w10, #0x4                      // world change already in progress
     b.ne res_notready
-    bl   xcx_can_return                 // the consumer's own predicate, asked first so we never store a doomed request
+    bl   xcx_can_return_safe            // the consumer's own predicate, asked first so we never store a doomed request
     tbz  w0, #0, res_cannotreturn
     mov  w9, #0x63a5
     movk w9, #0x2, lsl #16
@@ -545,6 +545,7 @@ xcx_switch_probe:
 // ones the game makes itself every frame from the HUD update (0xf16b0 from 0x4162ec; 0xf0b44 from
 // 0x562cb4 and inside 0xf16b0); 0xf0b44 takes a lock and may lazily create the fade object, as the
 // game does each frame, so it is called here on the game thread. Every pointer is null-checked.
+// 0xf16b0 goes through xcx_can_return_safe: the game calls it only with a resolvable leader.
 xcx_return_probe:
     stp  x29, x30, [sp, #-0x20]!
     tbnz w25, #15, 1f
@@ -553,7 +554,7 @@ xcx_return_probe:
     orr  w25, w25, #0x8000
 1:
     tbz  w25, #13, 2f
-    bl   xcx_can_return                 // only under the field_ok and input gates
+    bl   xcx_can_return_safe            // only under the field_ok and input gates, and with a leader
     tbz  w0, #0, 2f
     orr  w25, w25, #0x4000
 2:
@@ -646,5 +647,48 @@ xcx_return_probe:
     movk w9, #0x2, lsl #16
     ldrb w10, [x20, x9]
     str  w10, [x19, #0xb0]
+    ldp  x29, x30, [sp], #0x20
+    ret
+
+// ---------------------------------------------------------------------------
+// xcx_can_return_safe: 0xf16b0() only when the member it reads exists; w0 bit0, 0 otherwise.
+// 0xf16b0 resolves the controlled member's actor itself and reads actor+0x28e with no null check
+// (main+0xf170c): index = 0x17573c() (the first party record with byte +9 set, record 0 when none),
+// handle = 0x175c08() (that record's character handle +0 when its byte +10 is set, else its Skell
+// handle +4), actor = 0x1a2dc(0x15af8(handle)). The game asks it only after its caller has used that
+// actor (0x414db4, then 0x4162a8); the title screen, Continue / New Game, loading and party changes
+// pass field_ok and the input bit with the handle still unset. Same lookup first: plain reads plus the
+// game's resolver (0x15af8 clears exactly the handles 0x1a2dc resolves to null), on the game thread
+// right before the call. Clobbers x0-x18.
+xcx_can_return_safe:
+    stp  x29, x30, [sp, #-0x20]!
+    adrp x12, xcx_party_manager
+    add  x12, x12, :lo12:xcx_party_manager
+    add  x12, x12, #0xc                 // record 0
+    mov  w10, wzr
+    mov  w11, #0x14
+1:
+    umaddl x13, w10, w11, x12           // record i
+    ldrb w9, [x13, #9]                  // is controlled
+    cbnz w9, 2f
+    add  w10, w10, #1
+    cmp  w10, #4
+    b.lo 1b
+    mov  x13, x12                       // none: 0x17573c answers 0
+2:
+    ldrb w9, [x13, #10]
+    ldr  w10, [x13, #0]                 // character handle
+    ldr  w11, [x13, #4]                 // Skell handle
+    cmp  w9, #0
+    csel w9, w10, w11, ne
+    str  w9, [sp, #0x10]
+    add  x0, sp, #0x10
+    bl   xcx_resolve
+    cbz  x0, 3f                         // no member actor: 0xf16b0 would fault, the answer is no
+    bl   xcx_can_return
+    b    4f
+3:
+    mov  w0, wzr
+4:
     ldp  x29, x30, [sp], #0x20
     ret
