@@ -82,6 +82,9 @@ struct ExtraSnapshot {
         int no = -1;
         std::u16string name;
         int days = -1;
+        /// the CharaMake look bytes (P::Look) for the Residents face icon (icon/player/<hex>)
+        std::array<uint8_t, P::LookSize> look{};
+        bool look_ok = false;
     };
     std::vector<MapPlayer> players;
     /// facility stages for the map name plates (0x2ff51a8): Land.Shop.ShopLevel,

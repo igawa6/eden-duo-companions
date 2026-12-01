@@ -26,6 +26,7 @@
 #include "acnh_map.h"
 #include "acnh_msbt.h"
 #include "acnh_romfs.h"
+#include "acnh_ui_art.h"
 
 namespace acnh {
 using namespace pub;
@@ -284,11 +285,14 @@ void Publisher::BuildMap(const live::LiveSnapshot& s) {
             Entry e;
             e.name = Utf16ToUtf8(pl.no == s.player_no && !s.player_name.empty() ? s.player_name
                                                                                 : pl.name);
-            // the local player's passport photo; another player's face is a runtime render in the
-            // game (LPlayerIcon): its house icon stands in (LEAD, no multi-player save to check)
-            e.icon = pl.no == s.player_no
-                         ? std::string{Key} + "photo/passport?d=76&disc=1"
-                         : std::string{Key} + "map/icon/playerhouse?w=60&h=42&s=86";
+            // every player's face as the game's LPlayerIcon composes it, in the villager icons'
+            // style (owner 12-01). Fallback when the look bytes are not read or out of range: the
+            // local player's passport photo, another player's house icon.
+            const std::string face_key =
+                pl.look_ok ? PlayerFaceKey(pl.look.data(), pl.look.size()) : std::string{};
+            e.icon = !face_key.empty()      ? std::string{Key} + face_key + "?s=86"
+                     : pl.no == s.player_no ? std::string{Key} + "photo/passport?d=76&mask=1"
+                                            : std::string{Key} + "map/icon/playerhouse?w=60&h=42&s=86";
             e.selkey = std::string{Key} + "map/ressel?n=" + enc(e.name) + "&f=" + face + "&h=1";
             if (const auto h = player_house.find(pl.no); h != player_house.end()) {
                 world(h->second, e);
@@ -336,8 +340,30 @@ void Publisher::BuildMap(const live::LiveSnapshot& s) {
             const std::string p = "mres." + std::to_string(e) + ".";
             o_map.T(p + "name", en.name);
             o_map.T(p + "icon", en.icon);
+            // exact-size copies for the denser layouts (the runtime samples nearest-neighbour, so
+            // ?s= must equal the drawn rect: 86 / 74 / 65)
+            for (const int sz : {74, 65}) {
+                std::string ic = en.icon;
+                const size_t at = ic.rfind("s=86");
+                if (at != std::string::npos)
+                    ic.replace(at, 4, "s=" + std::to_string(sz));
+                o_map.T(p + "icon" + std::to_string(sz), ic);
+            }
+            // T9d: the plot under the house, acre row letter (A = top) + column number; acres are
+            // world 160..1280 x 160..1120 (acnh_map.h). mres.<e>.hp = 1 while a plot reads (a
+            // houseless player, framed on Resident Services, has none)
+            const bool plot = en.house && en.fac_head.empty();
+            o_map.I(p + "hp", plot ? 1 : 0);
+            if (!plot)
+                o_map.T(p + "plot", "");
             if (!en.house)
                 continue;
+            if (plot) {
+                const int row = std::clamp(static_cast<int>(std::floor((en.wz - 160.f) / 160.f)), 0, 5);
+                const int col = std::clamp(static_cast<int>(std::floor((en.wx - 160.f) / 160.f)), 0, 6);
+                o_map.T(p + "plot", std::string(1, static_cast<char>('A' + row)) + "-" +
+                                        std::to_string(col + 1));
+            }
             const std::string q = "map.sel." + std::to_string(e) + ".";
             o_map.I(q + "x", std::lround(en.wx * 10.f));
             o_map.I(q + "y", std::lround(en.wz * 10.f));
@@ -351,7 +377,10 @@ void Publisher::BuildMap(const live::LiveSnapshot& s) {
                             : en.fac_head + "&w=" + std::to_string(std::lround(en.fw * f)) +
                                   "&h=" + std::to_string(std::lround(en.fh * f)) + "&part=1");
             }
-            o_map.T(q + "pk", en.selkey + "&part=2&cap=0");
+            // T2 (map a1): residents are named in the face column, so a selected house carries no
+            // name balloon on the map (it covered row B and the next pin); facilities keep theirs
+            o_map.T(q + "pk", en.fac_head.empty() ? std::string{Key} + "map/none"
+                                                  : en.selkey + "&part=2&cap=0");
             const double half = en.fac_head.empty() ? 36 * kZoomPpu / 0.8 * 1.3 / 2 : en.fh / 2;
             o_map.I(q + "py", std::lround((en.wz - half / kZoomPpu) * 10));
             o_map.I("map.hit." + std::to_string(e) + ".x", std::lround(en.wx * 10));

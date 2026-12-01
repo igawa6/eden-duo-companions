@@ -30,6 +30,8 @@ inline const Pin PinActorList{"ActorList", 0x838c4c, {0xd0021e08, 0x9138c108, 0x
 inline const Pin PinActorListComp{"ActorListComp", 0x8387b0, {0x9001ff95, 0x913482b5, 0xf9000015, 0xaa0003f3, 0x910a4014, 0x97f73523, 0xb9426268, 0xf9013e74}};
 // PlayerActor vtable slot 2: returns "PlayerActor"
 inline const Pin PinPlayerActorName{"PlayerActorName", 0x2229a54, {0xf000ec00, 0x9109c400, 0xd65f03c0}};
+// NpcActor vtable (0x495d200) slot 2: returns "NpcActor" (villagers and special NPCs alike)
+inline const Pin PinNpcActorName{"NpcActorName", 0x1d47f20, {0xb0011220, 0x91391800, 0xd65f03c0}};
 // player action state machine: [actor+0x70]+0x278
 inline const Pin PinPlayerSm{"PlayerSm", 0x2287068, {0xf0014149, 0xf9403808, 0xaa0003f3, 0xf9401129, 0x910003e2, 0x2a1f03e1, 0x9109e100}};
 // camera component: camera object at +0x298

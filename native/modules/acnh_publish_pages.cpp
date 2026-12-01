@@ -186,6 +186,10 @@ uint32_t ActiveHours(Catalog& cat, int kind, uint16_t item, int mo, int hemi) {
 
 } // namespace
 
+uint32_t CritterHours(Catalog& cat, int kind, uint16_t item, int mo, int hemi) {
+    return ActiveHours(cat, kind, item, mo, hemi);
+}
+
 // ---- bag page --------------------------------------------------------------------------------
 void Publisher::BuildBag(const live::LiveSnapshot& s) {
     Catalog* cat = services.catalog;
@@ -194,11 +198,21 @@ void Publisher::BuildBag(const live::LiveSnapshot& s) {
     key = Mix(key, static_cast<uint64_t>(s.pocket_slots));
     key = Mix(key, static_cast<uint64_t>(s.miles + 2));
     key = Mix(key, static_cast<uint64_t>(s.bank + 2));
+    key = Mix(key, static_cast<uint64_t>(s.wallet + 2));
     // the Pockets page keeps its own selection: while the game's pocket menu is open the page is
     // covered by the blocking card anyway (owner 2026-10-02: no following the game's cursor)
     key = Mix(key, static_cast<uint64_t>(bag_sel + 1));
     key = Mix(key, s.personal_ok);
     key = Mix(key, s.case_table != nullptr);
+    // T9d details / stats rows: storage, recipes (craftable count), museum, turnips, native fruit
+    key = Mix(key, static_cast<uint64_t>(s.chest_hash) ^ (s.chest.empty() ? 0 : 1));
+    key = MixBytes(key, s.recipe_collect.data(), 0x100);
+    key = Mix(key, static_cast<uint64_t>(PlayerFlag(s, "HasLookMyHouseExplain") + 2));
+    key = Mix(key, (uint64_t(s.donated.size()) << 32) | s.fruit);
+    for (uint16_t id : s.donated)
+        key = Mix(key, id);
+    key = Mix(key, (uint64_t(s.kabu_sun) << 8) | uint64_t(s.clock_ok ? s.wday * 2 + (s.h >= 12) : 99));
+    key = MixBytes(key, reinterpret_cast<const uint8_t*>(s.kabu.data()), sizeof s.kabu);
     if (o_bag.key == key)
         return;
     o_bag.Clear();
@@ -220,7 +234,7 @@ void Publisher::BuildBag(const live::LiveSnapshot& s) {
         if (count > 0)
             ++used;
         o_bag.T(p + "icon", count > 0
-                                ? std::string{Key} + "icon/item/" + std::to_string(it.id) + "?s=101"
+                                ? std::string{Key} + "icon/item/" + std::to_string(it.id) + "?s=70&trim=1"
                                 : "");
         // the pocket balloon: LayoutMsg/MainScreen 0101 ("{50:3}{item}": "Golden shovel"); a stack
         // shows the plural form (LIVE: 50 x iron fence = "Iron fencing"; LEAD: the tag's count
@@ -237,6 +251,15 @@ void Publisher::BuildBag(const live::LiveSnapshot& s) {
     // r9 (owner 2026-10-03, reverses "always a selection"): nothing is selected until an item is
     // tapped; a tap on anything that is not an item (an empty slot, the page around the bag)
     // clears it, and an item that leaves its slot takes the selection with it
+    // owner 11:00 PM Nov 30 (reverses r9's empty entry): on entry (-2) the first item is selected so
+    // the details card shows something; the player's own pick (a tap) is kept from then on
+    if (bag_sel == -2) {
+        for (int i = 0; i < slots && bag_sel == -2; ++i)
+            if (!s.pockets[i].Empty() && StackCount(*cat, s.pockets[i]) > 0)
+                bag_sel = i;
+        if (bag_sel == -2)
+            bag_sel = -1;
+    }
     if (bag_sel >= slots || bag_sel < 0 || s.pockets[bag_sel].Empty())
         bag_sel = -1;
     o_bag.I("bag.sel", bag_sel);
@@ -246,6 +269,116 @@ void Publisher::BuildBag(const live::LiveSnapshot& s) {
         o_bag.T("miles.txt", Num(s.miles));
     if (s.bank >= 0)
         o_bag.T("bank.txt", Num(s.bank));
+    // T9d stats card: the Bells in the pockets wallet
+    if (s.wallet >= 0)
+        o_bag.T("wallet.txt", Num(s.wallet));
+    BagRows(s, *cat);
+}
+
+// T9d Pockets rows (t9d-R notes: selected-item details card + island stats card). Each row shows
+// only when its value is read; bag.<d|s>.<row>.on / .k (its slot in the card) / .txt, and
+// bag.<d|s>.n rows shown, so the rows below a hidden one close up. No new save reads: the catalog,
+// the museum, recipes, storage and turnip reads the other pages already make (WhatToRead page 2).
+// Not shown (nothing reads them): the hot-item day (2x) and "catalogued".
+void Publisher::BagRows(const live::LiveSnapshot& s, Catalog& cat) {
+    const bool de = lang == static_cast<int>(Lang::EUde);
+    const std::string bells = de ? " Sternis" : " Bells";
+    int nd = 0, ns = 0;
+    const auto row = [&](const char* card, int& n, const char* name, const std::string& txt) {
+        const std::string p = std::string{"bag."} + card + "." + name + ".";
+        o_bag.I(p + "on", 1);
+        o_bag.I(p + "k", n++);
+        o_bag.T(p + "txt", txt);
+    };
+    if (bag_sel >= 0) {
+        const live::Item& it = s.pockets[bag_sel];
+        // sell price: ItemParam.Price / 4 (net 400 -> 100, LIVE); the island's own fruit sells
+        // for a fifth of the foreign price (apple Price 2000: 500 foreign, 100 native: LEAD)
+        const auto* ci = cat.FindItem(it.id);
+        if (ci && ci->price > 0) {
+            const int64_t v = it.id == s.fruit ? ci->price / 20 : ci->price / 4;
+            if (v > 0)
+                row("d", nd, "sell", Num(v) + bells);
+        }
+        // museum: a critter (the critterpedia item ids) donated or not; fossils / art are not
+        // matched here, so their row stays hidden
+        bool critter = false;
+        for (int k = 0; k < 3 && !critter; ++k)
+            for (const auto& c : cat.Critters(k))
+                if (c.item == it.id) {
+                    critter = true;
+                    break;
+                }
+        if (critter) {
+            const bool got =
+                std::find(s.donated.begin(), s.donated.end(), it.id) != s.donated.end();
+            row("d", nd, "museum",
+                got ? (de ? "Gespendet" : "Donated") : (de ? "Nicht gespendet" : "Not donated"));
+        }
+        // the item's DIY recipe: learned or not (RecipeCollect bits); no recipe = "None"
+        const Catalog::Recipe* rec = nullptr;
+        for (const auto& r : cat.Recipes())
+            if (r.item == it.id) {
+                rec = &r;
+                break;
+            }
+        const auto bit = [&](unsigned u) {
+            return u < 2048 && (s.recipe_collect[u >> 3] >> (u & 7)) & 1;
+        };
+        row("d", nd, "recipe",
+            !rec ? (de ? "Keine" : "None")
+                 : bit(rec->uid) ? (de ? "Gelernt" : "Learned") : (de ? "Nicht gelernt" : "Not learned"));
+    }
+    o_bag.I("bag.d.n", nd);
+    if (s.wallet >= 0)
+        row("s", ns, "wallet", Num(s.wallet));
+    if (s.bank >= 0)
+        row("s", ns, "bank", Num(s.bank));
+    int stored = 0;
+    for (const auto& c : s.chest)
+        stored += c.Empty() ? 0 : 1;
+    if (!s.chest.empty())
+        row("s", ns, "storage", Num(stored));
+    // turnips today: Daisy Mae's Sunday price, else this half-day's Nook's Cranny price
+    if (s.clock_ok) {
+        const int64_t v = s.wday == 0 ? s.kabu_sun
+                          : s.wday >= 1 && s.wday <= 6
+                              ? s.kabu[2 + (s.wday - 1) * 2 + (s.h >= 12 ? 1 : 0)]
+                              : 0;
+        if (v > 0)
+            row("s", ns, "turnip", Num(v) + bells);
+    }
+    o_bag.I("bag.s.n", ns);
+    // the DIY pill: known recipes craftable from the pockets (+ storage once the app has it), the
+    // DIY page's Craftable rule (CanCraft)
+    std::unordered_map<uint16_t, int> have_p, have_s;
+    for (int i = 0; i < s.pocket_slots && i < 40; ++i)
+        if (!s.pockets[i].Empty())
+            have_p[s.pockets[i].id] += StackCount(cat, s.pockets[i]);
+    for (const auto& it : s.chest)
+        if (!it.Empty())
+            have_s[it.id] += StackCount(cat, it);
+    const bool storage = PlayerFlag(s, "HasLookMyHouseExplain") > 0;
+    int n = 0;
+    for (const auto& r : cat.Recipes())
+        if (r.uid < 2048 && (s.recipe_collect[r.uid >> 3] >> (r.uid & 7)) & 1 &&
+            CanCraft(r, have_p, have_s, storage))
+            ++n;
+    o_bag.I("bag.craft.n", n);
+    o_bag.T("bag.craft.txt", std::to_string(n) + (de ? " herstellbar" : " craftable now"));
+}
+
+// The game's "can craft" (BuildDiy notes): the pockets (+ storage when the app's storage flag is
+// set) reach every material amount.
+bool Publisher::CanCraft(const Catalog::Recipe& r, std::unordered_map<uint16_t, int>& have_p,
+                         std::unordered_map<uint16_t, int>& have_s, bool storage) {
+    for (const auto& [m, n] : r.materials) {
+        const int h = (have_p.contains(m) ? have_p[m] : 0) +
+                      (storage && have_s.contains(m) ? have_s[m] : 0);
+        if (h < n)
+            return false;
+    }
+    return true;
 }
 
 // ---- critters page ---------------------------------------------------------------------------
@@ -436,6 +569,19 @@ void Publisher::BuildCritters(const live::LiveSnapshot& s) {
         for (int h = 0; h < 24; ++h)
             o_crit.I("crit.sel.hr." + std::to_string(h), (hours >> h) & 1);
         o_crit.I("crit.now.h", s.clock_ok ? s.h : -1);
+        // T2 (Critterpedia a1): the selected entry's months (any slot in that month, island
+        // hemisphere) under the game's own short month names (MenuBookDetail 0201..0212)
+        static const char* const MoEn[] = {"Jan.", "Feb.", "Mar.", "Apr.", "May", "June",
+                                           "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec."};
+        char mlab[8];
+        for (int mo = 1; mo <= 12; ++mo) {
+            const bool on = crit_sel >= 0 && s.hemi >= 0 &&
+                            ActiveHours(*cat, k, all[crit_rows[crit_sel]].item, mo, s.hemi) != 0;
+            o_crit.I("crit.sel.mo." + std::to_string(mo), on ? 1 : 0);
+            std::snprintf(mlab, sizeof mlab, "%04d", 200 + mo);
+            o_crit.T("txt.crit.mo." + std::to_string(mo),
+                     Msg("LayoutMsg/MenuBookDetail", mlab, MoEn[mo - 1]));
+        }
     }
     if (crit_sel < 0) {
         o_crit.T("crit.sel.name", "");
@@ -447,7 +593,7 @@ void Publisher::BuildCritters(const live::LiveSnapshot& s) {
         const std::string name =
             caught.contains(c.item)
                 ? GameCase(s, "LayoutMsg/Parts/PARTS_NameWindow", "001", cat->ItemName(l, c.item))
-                : "???";
+                : std::string{}; // not caught: no "???" placeholder (no silhouette route), name left empty
         o_crit.T("crit.sel.name", name);
         o_crit.I("crit.sel.name.w", widths.Measure(name));
     }
@@ -519,13 +665,7 @@ void Publisher::BuildDiy(const live::LiveSnapshot& s) {
     // 0x257f5b0, e.g. Money / Turnip rows: LEAD) are counted here as stacks.
     const bool storage = PlayerFlag(s, "HasLookMyHouseExplain") > 0;
     const auto can = [&](const Catalog::Recipe& r, bool with_storage) {
-        for (const auto& [m, n] : r.materials) {
-            const int h = (have_p.contains(m) ? have_p[m] : 0) +
-                          (with_storage && storage && have_s.contains(m) ? have_s[m] : 0);
-            if (h < n)
-                return false;
-        }
-        return true;
+        return CanCraft(r, have_p, have_s, with_storage && storage);
     };
     // the app's category list and membership (see DiyCats); the v2 app (DIY Recipes+, player flag
     // MainmenuRecipe_v2) swaps Craftable for Craftable + storage and adds the cooking categories
@@ -639,7 +779,7 @@ void Publisher::BuildDiy(const live::LiveSnapshot& s) {
     o_diy.I("diy.sel", diy_sel);
     for (size_t j = 0; j < diy_rows.size(); ++j) {
         const auto& r = recipes[diy_rows[j]];
-        std::string card = std::string{Key} + "ui/diy/card/" + std::to_string(r.uid) + "?w=114";
+        std::string card = std::string{Key} + "ui/diy/card/" + std::to_string(r.uid) + "?w=144";
         if (bit(s.recipe_fav, r.uid))
             card += "&fav=1";
         if (bit(s.recipe_made, r.uid))
@@ -714,7 +854,7 @@ void Publisher::BuildDiy(const live::LiveSnapshot& s) {
         for (int j = 0; j < n && j < 6; ++j) {
             const auto [m, need] = r.materials[j];
             const std::string p = "diy.sel.m" + std::to_string(j) + ".";
-            o_diy.T(p + "icon", std::string{Key} + "icon/item/" + std::to_string(m) + "?s=56");
+            o_diy.T(p + "icon", std::string{Key} + "icon/item/" + std::to_string(m) + "?s=46");
             o_diy.T(p + "name", GameCase(s, "LayoutMsg/MenuRecipe", "1201", cat->ItemName(l, m)));
             o_diy.I(p + "have", have_p.contains(m) ? have_p[m] : 0);
             o_diy.I(p + "need", need);

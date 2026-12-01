@@ -289,7 +289,98 @@ bool WeatherIcon(Art& art, int pattern, double size, Image& out) {
 // (GetWeatherType's mWeatherType enum: 0 clear, 1 fine, 2 cloudy, 3 rain clouds, 4 rain, 5 heavy
 // rain, 6 snow, 7 heavy snow) picks the programme by the enum's own words: 0/1 -> F, 2/3 -> C,
 // 4/5 -> R, 6/7 -> S (the forecast letter the code picks from mReport is not decoded: LEAD).
-// The symbol is shown as the TV shows it (its screen square, rounded): no matting.
+// Owner, Nov 30 (twice): no blue box behind the icon. The TV screen's sky (blue with halftone
+// dots and lavender clouds) was the box, so the symbol is keyed out of it here: the symbol is one
+// flat colour (sampled at the crop centre, inside all four symbols); background = the texels
+// reached from the crop border through colours farther than kIn from it; what the flood cannot
+// reach (snowman's eyes) stays opaque; edge texels get a soft alpha (kIn..kOut) in the symbol
+// colour; specks under 6 texels are dropped. The result is cropped to its alpha and fitted to the
+// s x s box (centred), so the symbol fills the box.
+// Keys a flat-colour symbol out of a textured backdrop (see WeatherTv).
+static Image KeyFlatSymbol(Image& sq) {
+    const int W = sq.w, H = sq.h;
+    if (W < 4 || H < 4)
+        return {};
+    int cr[9], cg[9], cb[9], n = 0;
+    for (int y = H / 2 - 1; y <= H / 2 + 1; ++y)
+        for (int x = W / 2 - 1; x <= W / 2 + 1; ++x, ++n) {
+            const uint8_t* p = sq.At(x, y);
+            cr[n] = p[0], cg[n] = p[1], cb[n] = p[2];
+        }
+    std::sort(cr, cr + 9), std::sort(cg, cg + 9), std::sort(cb, cb + 9);
+    const int rr = cr[4], rg = cg[4], rb = cb[4];
+    constexpr double kIn = 28, kOut = 48;
+    std::vector<double> dist(static_cast<size_t>(W) * H);
+    for (int y = 0; y < H; ++y)
+        for (int x = 0; x < W; ++x) {
+            const uint8_t* p = sq.At(x, y);
+            const double dr = p[0] - rr, dg = p[1] - rg, db = p[2] - rb;
+            dist[static_cast<size_t>(y) * W + x] = std::sqrt(dr * dr + dg * dg + db * db);
+        }
+    std::vector<uint8_t> bg(static_cast<size_t>(W) * H, 0);
+    std::vector<int> stack;
+    for (int x = 0; x < W; ++x)
+        stack.push_back(x), stack.push_back((H - 1) * W + x);
+    for (int y = 0; y < H; ++y)
+        stack.push_back(y * W), stack.push_back(y * W + W - 1);
+    while (!stack.empty()) {
+        const int i = stack.back();
+        stack.pop_back();
+        if (bg[i] || dist[i] < kIn)
+            continue;
+        bg[i] = 1;
+        const int x = i % W, y = i / W;
+        if (x > 0)
+            stack.push_back(i - 1);
+        if (x < W - 1)
+            stack.push_back(i + 1);
+        if (y > 0)
+            stack.push_back(i - W);
+        if (y < H - 1)
+            stack.push_back(i + W);
+    }
+    std::vector<uint8_t> seen(bg);
+    for (int s0 = 0; s0 < W * H; ++s0) {
+        if (seen[s0])
+            continue;
+        std::vector<int> comp{s0};
+        seen[s0] = 1;
+        for (size_t k = 0; k < comp.size(); ++k) {
+            const int x = comp[k] % W, y = comp[k] / W;
+            for (int dy = -1; dy <= 1; ++dy)
+                for (int dx = -1; dx <= 1; ++dx) {
+                    const int nx = x + dx, ny = y + dy;
+                    if (nx < 0 || ny < 0 || nx >= W || ny >= H || seen[ny * W + nx])
+                        continue;
+                    seen[ny * W + nx] = 1;
+                    comp.push_back(ny * W + nx);
+                }
+        }
+        if (comp.size() < 6)
+            for (int i : comp)
+                bg[i] = 2; // speck: transparent, no soft edge
+    }
+    Image keyed{W, H};
+    for (int y = 0; y < H; ++y)
+        for (int x = 0; x < W; ++x) {
+            const int i = y * W + x;
+            uint8_t* q = keyed.At(x, y);
+            const uint8_t* p = sq.At(x, y);
+            if (!bg[i]) {
+                q[0] = p[0], q[1] = p[1], q[2] = p[2], q[3] = 255;
+                continue;
+            }
+            if (bg[i] == 2)
+                continue;
+            const bool edge = (x > 0 && !bg[i - 1]) || (x < W - 1 && !bg[i + 1]) ||
+                              (y > 0 && !bg[i - W]) || (y < H - 1 && !bg[i + W]);
+            const double a = edge ? std::clamp((kOut - dist[i]) / (kOut - kIn), 0.0, 1.0) : 0.0;
+            q[0] = static_cast<uint8_t>(rr), q[1] = static_cast<uint8_t>(rg);
+            q[2] = static_cast<uint8_t>(rb), q[3] = static_cast<uint8_t>(std::lround(a * 255));
+        }
+    return draw::CropAlpha(keyed, 0);
+}
+
 bool WeatherTv(Art& art, int type, double size, Image& out) {
     static constexpr const char* prog[8] = {"FF", "FF", "CC", "CC", "RR", "RR", "SS", "SS"};
     if (type < 0 || type > 7)
@@ -303,10 +394,12 @@ bool WeatherTv(Art& art, int type, double size, Image& out) {
             break;
     if (tv.Empty() || tv.w < 64 || tv.h < 50)
         return false;
-    const Image sq = draw::Resize(draw::Crop(tv, 26, 13, 62, 49), R(size), R(size));
-    Image mask = Blank(size, size);
-    draw::FillRoundRect(mask, 0, 0, size, size, size * 0.2, C("ffffff"));
-    out = draw::Masked(sq, mask);
+    Image sq = draw::Crop(tv, 26, 13, 62, 49);
+    const Image sym = KeyFlatSymbol(sq);
+    if (sym.Empty())
+        return false;
+    out = Blank(size, size);
+    draw::PasteC(out, draw::Fit(sym, size, size), size / 2, size / 2);
     return true;
 }
 
@@ -619,6 +712,19 @@ bool PhoneFrame(Art& art, const ArtKey& key, Image& out) {
     Image clip{900, 880};
     draw::Composite(clip, Card(art, 870, 840, C("ffffff"), 120), 15, 20);
     phone = draw::Masked(phone, clip);
+    {
+        // T3 home d1 / phone-apps d3 (owner 2026-11-27): the waves and pin status glyphs sit low
+        // enough to crowd the first icon row. Lift them into the top of the body, waves at 80%,
+        // pin at 31 px, so both clear the icon tops; the old spots are refilled with the body.
+        const uint8_t* b = phone.At(300, 88);
+        const Rgba body{b[0], b[1], b[2], 255};
+        const Image waves = draw::Crop(phone, 258, 105, 346, 135);
+        const Image pin = draw::Crop(phone, 580, 100, 620, 138);
+        draw::FillRect(phone, 256, 100, 348, 140, body);
+        draw::FillRect(phone, 576, 96, 622, 140, body);
+        draw::Composite(phone, draw::Resize(waves, 70, 24), 267, 82);
+        draw::Composite(phone, draw::Resize(pin, 32, 31), 585, 82);
+    }
     const int w = key.Int("w", 900), h = key.Int("h", 880);
     if (w == 900 && h == 880) {
         out = phone;
@@ -755,6 +861,26 @@ bool Recipe(Art& art, const ArtKey& key, Image& out) {
         const int d = key.Int("d", 110);
         out = draw::MaskTint(draw::Resize(art.Tex("MenuDevice", "Maru192blur^s"), d, d),
                              key.Col("c", C("ffbb00e0")));
+        return true;
+    }
+    if (g == "sparkle") { // checklist slice 4: the 4-point catch sparkle (astroid, 4x4 AA)
+        const int d = std::clamp(key.Int("d", 24), 4, 256);
+        const Rgba c = key.Col("c", C("fff3b0"));
+        out = Image{d, d};
+        const double r = d / 2.0;
+        for (int y = 0; y < d; ++y)
+            for (int x = 0; x < d; ++x) {
+                int hit = 0;
+                for (int sy = 0; sy < 4; ++sy)
+                    for (int sx = 0; sx < 4; ++sx) {
+                        const double u = std::abs((x + (sx + 0.5) / 4 - r) / r);
+                        const double v = std::abs((y + (sy + 0.5) / 4 - r) / r);
+                        hit += std::pow(u, 0.6) + std::pow(v, 0.6) <= 1.0;
+                    }
+                uint8_t* px = out.At(x, y);
+                px[0] = c.r, px[1] = c.g, px[2] = c.b;
+                px[3] = static_cast<uint8_t>(c.a * hit / 16);
+            }
         return true;
     }
     if (g == "cursor") { // LCursor#Cursor_00^w hand
@@ -1010,8 +1136,10 @@ bool Recipe(Art& art, const ArtKey& key, Image& out) {
                 return v ? static_cast<double>(*v) : 0.0;
             };
             Image grid(60, 60);
-            draw::FillRect(grid, 8.5, 51.5 - extent("MenuRecipe_SizeH", 9, key.Num("z", 0)),
-                           8.5 + extent("MenuRecipe_SizeW", 8, key.Num("x", 0)), 51.5, C("ff6600"));
+            // Whole-pixel edges: the native 8.5 / 51.5 half-pixel edges left a half-alpha column that
+            // Fit() turned into a faint hairline beside the "1 x 1" label (T9d check, x ~60).
+            draw::FillRect(grid, 9.0, std::round(51.5 - extent("MenuRecipe_SizeH", 9, key.Num("z", 0))),
+                           std::round(8.5 + extent("MenuRecipe_SizeW", 8, key.Num("x", 0))), 51.0, C("ff6600"));
             draw::Composite(
                 grid,
                 draw::Resize(draw::Tint(art.Tex("MenuRecipe", "WorkBenchUnitSizeMark^s"),
@@ -1197,11 +1325,11 @@ bool Recipe(Art& art, const ArtKey& key, Image& out) {
     }
     // ---------------- MAP chrome (page_map; the island itself is module:acnh/map/...)
     if (g == "mapui") {
-        if (n == "panel") { // residents panel: MapBtnBase^s (top half, mirrored) #1e857740 x
-                            // MapBasePattern^r
+        if (n == "panel") { // residents panel: real-size rounded rect #1e857740 x
+                            // MapBasePattern^r (stretching MapBtnBase^s squashed its corners)
             const double w = key.Num("w", 318), h = key.Num("h", 912);
-            const Image shape =
-                draw::Resize(draw::MirrorV(art.Tex("MenuMapFull", "MapBtnBase^s")), R(w), R(h));
+            Image shape{std::max(1, R(w)), std::max(1, R(h))};
+            draw::FillRoundRect(shape, 0, 0, R(w), R(h), 40, C("ffffff"));
             out = draw::MaskTint(shape, C("1e857740"));
             const Image pat = draw::Tint(
                 draw::Tile(R(w), R(h),
@@ -1238,6 +1366,27 @@ bool Recipe(Art& art, const ArtKey& key, Image& out) {
             } else {
                 draw::PasteC(out, draw::MaskTint(hb, C("04554f64")), 65 * sx, 52 * sy);
             }
+            return true;
+        }
+        if (n == "house") { // T9d map plots: the 20 px house outline before a resident's plot
+                            // (build.py house_glyph: roof (0,9)-(10,0)-(20,9), body 3..17 x 8..19,
+                            // door 8..12 x 12..19 cut out), drawn 4x and area-reduced; ?c= colour
+            const int S = 4, n20 = 20 * S;
+            const Rgba c = key.Col("c", C("e2f4ec"));
+            Image big{n20, n20};
+            for (int y = 0; y < n20; ++y)
+                for (int x = 0; x < n20; ++x) {
+                    const double px = (x + 0.5) / S, py = (y + 0.5) / S;
+                    const bool roof = py <= 9 && py >= 9 - 0.9 * std::min(px, 20 - px);
+                    const bool body = px >= 3 && px <= 17 && py >= 8;
+                    const bool door = px >= 8 && px <= 12 && py >= 12;
+                    if ((roof || body) && !door) {
+                        uint8_t* q = big.At(x, y);
+                        q[0] = c.r; q[1] = c.g; q[2] = c.b; q[3] = c.a;
+                    }
+                }
+            const int s = std::clamp(key.Int("s", 20), 4, 200);
+            out = draw::ResizeArea(big, s, s);
             return true;
         }
         if (n == "bannerend") { // W_TopFrame_01 MapFullBase^t ribbon end b #6d4e11 w #ffcf11
@@ -1438,6 +1587,72 @@ bool Recipe(Art& art, const ArtKey& key, Image& out) {
                                   px(150), px(107)),
                      px(150), px(60), C("13110a30"), px(10));
         return true;
+    }
+    // ---------------- T9d tabs band (piece 1): the panel texture sheet and its picker tiles
+    if (g == "nav" && (n == "sheet" || n == "panel")) {
+        // tex: 0 Dots (LCmnBg), 1 Paper (the DIY paper panel), 2 Light (theme 3, TexPaper),
+        // 3 Clear (a 33% cream veil over the wallpaper)
+        const int tex = std::clamp(key.Int("tex", 0), 0, 3);
+        const auto texture = [&](int w, int h) -> Image {
+            if (tex == 1)
+                return ui::PanelPaper(art, w, h);
+            if (tex == 2) {
+                Image o;
+                ArtKey k;
+                if (ArtKey::Parse("bg/3/all?w=" + std::to_string(w) + "&h=" + std::to_string(h), k) &&
+                    BuildBackground(art, k, o))
+                    return o;
+                return {};
+            }
+            if (tex == 3) {
+                Image o{w, h};
+                draw::FillRect(o, 0, 0, w, h, C("fff9e555"));
+                return o;
+            }
+            return ui::LcmnBg(art, w, h);
+        };
+        const Rgba white = C("ffffffff");
+        if (n == "panel") { // ui/nav/panel?tex&w&h&r: a picker tile
+            const int w = std::clamp(key.Int("w", 262), 16, 1240), h = std::clamp(key.Int("h", 112), 16, 1080);
+            Image mask{w, h};
+            draw::FillRoundRect(mask, 0, 0, w, h, key.Num("r", 22), white);
+            const Image t = texture(w, h);
+            if (t.Empty())
+                return false;
+            out = draw::Masked(t, mask);
+            return !out.Empty();
+        }
+        // ui/nav/sheet?tab=0..2&tex: the page sheet (0..964, r28) plus the current tab hanging from
+        // it to y 1068 in its 394 px slot (x 14 + 409 tab), with 12 px concave fillets at the joins
+        constexpr int W = 1240, H = 1068, SY1 = 964, FIL = 12;
+        const int tab = key.Int("tab", -1);
+        Image mask{W, H};
+        draw::FillRoundRect(mask, 0, 0, W, SY1, 28, white);
+        if (tab >= 0 && tab <= 2) {
+            const int x0 = 14 + 409 * tab, x1 = x0 + 394;
+            draw::FillRoundRect(mask, x0, SY1 - 60, x1, H, 44, white);
+            for (const int side : {0, 1}) {
+                const int fx0 = side == 0 ? x0 - FIL : x1; // fillet box, outside the tab edge
+                const double cx = side == 0 ? x0 - FIL : x1 + FIL, cy = SY1 + FIL;
+                for (int y = SY1; y < SY1 + FIL; ++y)
+                    for (int x = fx0; x < fx0 + FIL; ++x) {
+                        if (x < 0 || x >= W)
+                            continue;
+                        const double d = std::hypot(x + 0.5 - cx, y + 0.5 - cy);
+                        const int a = static_cast<int>(std::clamp(d - FIL + 0.5, 0.0, 1.0) * 255);
+                        uint8_t* px = mask.At(x, y);
+                        if (a > px[3]) {
+                            px[0] = px[1] = px[2] = 255;
+                            px[3] = static_cast<uint8_t>(a);
+                        }
+                    }
+            }
+        }
+        const Image t = texture(W, H);
+        if (t.Empty())
+            return false;
+        out = draw::Masked(t, mask);
+        return !out.Empty();
     }
     // ---------------- THEME sheet (page_theme)
     if (g ==

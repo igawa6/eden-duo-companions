@@ -1115,7 +1115,7 @@ void Writer::Sample(const EdenDsmodHostApi& host, const live::Guest& g, const li
         I("equip.can", can_equip ? 1 : 0);
         I("equip.drive", can_drive ? 1 : 0);
         T("equip.icon",
-          held ? "module:acnh/icon/item/" + std::to_string(ItemId(v.p.tool)) + "?s=104" : "");
+          held ? "module:acnh/icon/item/" + std::to_string(ItemId(v.p.tool)) + "?s=62" : "");
         // the tool ring: bag.{i}.fok = the star button for slot i (the menu's Favorite offer: item
         // rule, ItemRingEnable, scene bit 0x19); ring.{p}.* = the 8 positions (clockwise from the
         // top) with their current tool; ring.open / .slot / .cur / .icon = the picker for the

@@ -33,7 +33,7 @@ using Pin = CodePin; // the generated .inc names the type Pin
 const Pin* const AllPins[] = {
     &PinSaveMgr,        &PinSaveSlotData, &PinSaveSlotTree, &PinGetPersonal,   &PinLocalPlayerNo,
     &PinClock,          &PinLang,         &PinLangTable,    &PinPlayerPos,     &PinDeviceSeq,
-    &PinSmNames,        &PinSmChange,     &PinActorList,    &PinActorListComp, &PinPlayerActorName,
+    &PinSmNames,        &PinSmChange,     &PinActorList,    &PinActorListComp, &PinPlayerActorName, &PinNpcActorName,
     &PinPlayerSm,       &PinCameraComp,   &PinCameraSm,     &PinAppTable,      &PinAppOrder,
     &PinAppInstalled,   &PinFlagRead,     &PinAppFrame,     &PinPhoneRoot,     &PinPhoneSeqSlot,
     &PinPhoneSeqVt,     &PinPhoneCursor,  &PinPhoneList,    &PinResOrderCall,  &PinResOrderKey,
@@ -196,6 +196,7 @@ bool Reader::Resolve(const Guest& g, std::string& diag) {
     roots.save_vt_slot2 = b + PinSaveSlotData.offset;
     roots.save_vt_slot7 = b + PinSaveSlotTree.offset;
     roots.player_actor_name = b + PinPlayerActorName.offset;
+    roots.npc_actor_name = b + PinNpcActorName.offset;
     roots.camera_slot = b + PinCameraComp.offset;
     roots.app_table = at(PinAppTable, 0, 1);
     roots.app_order = at(PinAppOrder, 0, 1);
@@ -555,6 +556,57 @@ uint64_t Reader::FindCamera(const Guest& g, uint64_t actor) const {
     return 0;
 }
 
+std::string Reader::FindTalkPartner(const Guest& g, uint64_t player) const {
+    // No pointer links the talking player and the NPC (LIVE t1/t2, Dec 1: player 0x800 bytes, its
+    // components and one deref, the NPC's 0x800 bytes and every other actor were scanned). The
+    // partner is the nearest visible NpcActor: actors keep their world position at +0x160 (3
+    // floats; the player's matches the position record, LIVE t2) and an NpcActor its label inline
+    // at +0x3f4 ("dod" Orville, "doc" Wilbur, "seo" a hidden one at the origin). Hidden NPCs
+    // (state cInvisible) and ones past TalkReach are skipped, so a talk-state door prompt names
+    // nobody. Orville across his counter: 20.4 (LIVE t2).
+    constexpr float TalkReach = 40.f;
+    float pp[3] = {};
+    uint64_t mgr = 0, node = 0;
+    int32_t count = 0, nodeoff = 0;
+    if (!roots.npc_actor_name || !g.Read(player + 0x160, pp, sizeof pp) || !roots.actor_list ||
+        !g.Get(roots.actor_list, mgr) || !IsHeapPtr(mgr) || !g.Get(mgr + 0x10, node) ||
+        !g.Get(mgr + 0x20, count) || !g.Get(mgr + 0x24, nodeoff) || count < 0 || count > 512 ||
+        nodeoff < 0 || nodeoff > 0x1000)
+        return {};
+    const uint64_t want_vt = PinData(g, PinActorListComp, 0, 1);
+    std::string best;
+    float best_d = TalkReach;
+    for (int k = 0; k <= count && IsHeapPtr(node); ++k) {
+        const uint64_t obj = node - nodeoff, comp = obj - 0x290;
+        uint64_t vt = 0, back = 0, npc = 0, avt = 0, name_fn = 0, holder = 0, next = 0;
+        StateName sm;
+        float q[3] = {};
+        char lab[9] = {};
+        if (g.Get(comp, vt) && vt == want_vt && g.Get(comp + 0x278, back) && back == obj &&
+            g.Get(comp + 0x48, npc) && IsHeapPtr(npc) && g.Get(npc, avt) &&
+            g.InMain(avt, 0x18) && g.Get(avt + 0x10, name_fn) &&
+            name_fn == roots.npc_actor_name && g.Get(npc + 0x70, holder) && IsHeapPtr(holder) &&
+            StateOf(g, holder + 0x278, sm) && sm.name != "cInvisible" &&
+            g.Read(npc + 0x160, q, sizeof q) && g.Read(npc + 0x3f4, lab, 8)) {
+            const float dx = q[0] - pp[0], dz = q[2] - pp[2];
+            const float d = std::sqrt(dx * dx + dz * dz);
+            const size_t n = strnlen(lab, 8);
+            const bool word = n >= 3 && n < 8 && std::all_of(lab, lab + n, [](char c) {
+                                  return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+                                         (c >= '0' && c <= '9');
+                              });
+            if (word && d < best_d) {
+                best_d = d;
+                best.assign(lab, n);
+            }
+        }
+        if (!g.Get(node, next))
+            break;
+        node = next;
+    }
+    return best;
+}
+
 void Reader::ReadScene(const Guest& g, LiveSnapshot& out) {
     // NookPhone: device manager [g], sequence machine at +0x440 (pin reads +0x448 = its +8).
     uint64_t dev = 0;
@@ -562,6 +614,7 @@ void Reader::ReadScene(const Guest& g, LiveSnapshot& out) {
                    IsHeapPtr(dev) && StateOf(g, dev + 0x440, out.phone);
     out.player_ok = out.camera_ok = false;
     out.actor_at = 0;
+    out.talk_label.clear();
     if (!(dead_domains & DPlayer)) {
         std::string why;
         const uint64_t actor = FindPlayerActor(g, why);
@@ -575,6 +628,8 @@ void Reader::ReadScene(const Guest& g, LiveSnapshot& out) {
             const uint64_t cam = FindCamera(g, actor);
             out.camera_ok = cam && StateOf(g, cam + 0x408, out.camera);
         }
+        if (actor && out.player_ok && out.player.name.find("Talk") != std::string::npos)
+            out.talk_label = FindTalkPartner(g, actor);
     }
     const auto is = [](const StateName& s, std::initializer_list<std::string_view> names) {
         return std::any_of(names.begin(), names.end(),
@@ -826,12 +881,14 @@ void Reader::Sample(const Guest& g, const Need& need, LiveSnapshot& out) {
         }
         if (need.island)
             ReadIsland(g, main_dat, out);
-        if (need.today) {
+        if (need.today || need.kabu) {
             uint8_t kabu[0x44];
             if (g.Read(main_dat + M::ShopKabu, kabu, sizeof kabu)) {
                 std::memcpy(&out.kabu_sun, kabu, 4);
                 std::memcpy(out.kabu.data(), kabu + 4, 14 * 4);
             }
+        }
+        if (need.today) {
             int32_t wt = -1;
             out.weather_today = g.Get(main_dat + M::WeatherToday, wt) ? wt : -1;
             ReadVisitor(g, out);

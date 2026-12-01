@@ -15,6 +15,7 @@ namespace {
 constexpr uint32_t ColItemKind = 0x5270eb75;   // ItemParam "ItemKind"
 constexpr uint32_t ColItemMenu = 0x348d7b06;   // ItemParam "ItemMenu"
 constexpr uint32_t ColItemUi = 0x28297660;     // ItemParam "ItemUICategory"
+constexpr uint32_t ColPrice = 0x718b024d;      // ItemParam "Price s32" (net 400, cap 980)
 constexpr uint32_t ColRecipeType = 0xffe9b35b; // RecipeCraftParam "RecipeDataType" (u32 enum cell)
 
 uint32_t K(std::string_view name, std::string_view type) {
@@ -118,6 +119,7 @@ bool Catalog::LoadLocked() {
         it.kind = ip->U(r, ColItemKind);
         it.menu = ip->U(r, ColItemMenu);
         it.ui = ip->U(r, ColItemUi);
+        it.price = ip->Has(ColPrice) ? ip->S(r, ColPrice) : -1;
         const uint32_t size = ip->U(r, 0xe06fb090);
         if (const auto f = dimensions.find(size); f != dimensions.end()) {
             it.width2 = f->second.first;

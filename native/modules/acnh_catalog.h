@@ -51,6 +51,7 @@ public:
         int width2 = 0, height2 = 0; ///< ItemSize footprint, in half-grid units
         int stack_max = 0;           ///< ItemKind.MultiHoldMaxNum (0 = unknown kind)
         int16_t remake = -1;         ///< RemakeID (-1 = none)
+        int32_t price = -1;          ///< ItemParam.Price (the buy price; Nook's pays a quarter)
         std::string label, res_name;
         std::string menu_icon; ///< "Layout_MenuIcon_<res>" or empty
     };

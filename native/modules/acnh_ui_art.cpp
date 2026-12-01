@@ -8,6 +8,7 @@
 #include "acnh_ui_art.h"
 
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <charconv>
 #include <cmath>
@@ -47,7 +48,133 @@ std::optional<int> Number(std::string_view s) {
         return std::nullopt;
     return v;
 }
+
+// ---- icon/player/<hex>: a player's face as the game's LPlayerIcon composes it ----------------
+// DATA (romfs + main 3.0.3): the loader 0x301f5c0 picks one Model/Layout_PlayerIcon_PlayerIcon
+// <Part><NN> texture per pic pane under N_Scale_00 (Face00 always; Hair = look[0], Eye and Pupil =
+// the number in eye type look[2]'s label (CharaMakeEyeTypeParam: Eye0..25, EyeBite0..25 share it),
+// Nose = look[4], Mouth = look[5], Cheek = look[6]); 0x301ff40 sets the colour anims' frames:
+// HairColor = look[1], FaceColor (skin) = look[8], CheekColor = look[7], EyeColor = look[3].
+// Each pane draws its texture with its material tint at those frames and its alpha
+// (FaceColor also keys P_Cheek_00's pane alpha); P_FaceLine_00 keeps its layout texture.
+constexpr int LookParts = 9;
+constexpr uint8_t LookLimit[LookParts] = {48, 16, 52, 12, 3, 4, 3, 2, 12};
+
+int EyeIcon(int eye_type) {
+    if (eye_type < 21)
+        return eye_type; // Eye0..20
+    if (eye_type < 42)
+        return eye_type - 21; // EyeBite0..20
+    if (eye_type < 46)
+        return eye_type - 21; // Eye21..24
+    if (eye_type < 50)
+        return eye_type - 25; // EyeBite21..24
+    return 25;                // Eye25, EyeBite25
+}
+
+bool ParseLook(std::string_view hex, std::array<uint8_t, LookParts>& look) {
+    if (hex.size() != LookParts * 2)
+        return false;
+    for (int i = 0; i < LookParts; ++i) {
+        unsigned v = 0;
+        const auto [p, ec] = std::from_chars(hex.data() + i * 2, hex.data() + i * 2 + 2, v, 16);
+        if (ec != std::errc{} || p != hex.data() + i * 2 + 2 || v >= LookLimit[i])
+            return false;
+        look[static_cast<size_t>(i)] = static_cast<uint8_t>(v);
+    }
+    return true;
+}
+
+bool PlayerFace(Art& art, const std::array<uint8_t, LookParts>& look, Image& out) {
+    const auto lyt = art.Lyt("LPlayerIcon");
+    if (!lyt)
+        return false;
+    const Bflyt& tree = lyt->Tree();
+    const int scale = tree.Find("N_Scale_00");
+    if (scale < 0)
+        return false;
+    struct Anim {
+        const char* name;
+        int frame;
+    };
+    const Anim anims[] = {{"LPlayerIcon_HairColor", look[1]},
+                          {"LPlayerIcon_FaceColor", look[8]},
+                          {"LPlayerIcon_CheekColor", look[7]},
+                          {"LPlayerIcon_EyeColor", look[3]}};
+    const int eye = EyeIcon(look[2]);
+    const std::pair<const char*, int> parts[] = {{"P_Face_00", -1},       {"P_Hair_00", look[0]},
+                                                 {"P_Eye_00", eye},       {"P_Pupil_00", eye},
+                                                 {"P_Nose_00", look[4]},  {"P_Mouth_00", look[5]},
+                                                 {"P_Cheek_00", look[6]}, {"P_FaceLine_00", -2}};
+    Image canvas;
+    bool face = false;
+    for (const int ci : tree.panes[static_cast<size_t>(scale)].children) {
+        const LytPane& pane = tree.panes[static_cast<size_t>(ci)];
+        const auto part = std::find_if(std::begin(parts), std::end(parts),
+                                       [&](const auto& pr) { return pane.name == pr.first; });
+        if (part == std::end(parts) || pane.material < 0 ||
+            pane.material >= static_cast<int>(tree.materials.size()))
+            continue;
+        const LytMaterial& mat = tree.materials[static_cast<size_t>(pane.material)];
+        Image tex;
+        if (part->second == -2) { // the outline: the layout's own texture
+            if (!mat.tex.empty())
+                if (const auto t = lyt->Texture(mat.tex[0]))
+                    tex = *t;
+        } else {
+            // "P_Hair_00" -> "Hair": the model name's part
+            const std::string_view n{pane.name};
+            const std::string base{n.substr(2, n.size() - 5)};
+            char num[8];
+            std::snprintf(num, sizeof num, "%02d", part->second < 0 ? 0 : part->second);
+            tex = art.ModelIcon("Layout_PlayerIcon_PlayerIcon" + base + num);
+        }
+        if (tex.Empty())
+            continue;
+        if (canvas.Empty())
+            canvas = Image{std::max(1, static_cast<int>(std::lround(pane.w))),
+                           std::max(1, static_cast<int>(std::lround(pane.h)))};
+        if (tex.w != canvas.w || tex.h != canvas.h)
+            tex = draw::Resize(tex, canvas.w, canvas.h);
+        Rgba black = mat.black, white = mat.white;
+        float alpha = pane.alpha;
+        for (const auto& a : anims) {
+            lyt->AnimMaterial(a.name, static_cast<float>(a.frame), mat.name, black, white);
+            if (const Bflan* an = lyt->Anim(a.name))
+                if (const auto v = an->At(pane.name, "FLVC", 0, 16, static_cast<float>(a.frame)))
+                    alpha = *v;
+        }
+        float vtx[4] = {0, 0, 0, 0};
+        for (const Rgba& c : pane.vtx) {
+            vtx[0] += c.r / 1020.0f, vtx[1] += c.g / 1020.0f;
+            vtx[2] += c.b / 1020.0f, vtx[3] += c.a / 1020.0f;
+        }
+        tex = draw::TintVtx(tex, black, white, vtx);
+        if (alpha < 255)
+            tex = draw::Fade(tex, std::clamp(alpha, 0.0f, 255.0f) / 255.0);
+        draw::Composite(canvas, tex, 0, 0);
+        face = face || part->second == -1;
+    }
+    if (!face)
+        return false;
+    out = std::move(canvas);
+    return true;
+}
 } // namespace
+
+std::string PlayerFaceKey(const uint8_t* look, size_t n) {
+    if (!look || n < static_cast<size_t>(LookParts))
+        return {};
+    std::string hex;
+    for (int i = 0; i < LookParts; ++i) {
+        if (look[i] >= LookLimit[i])
+            return {};
+        char b[3];
+        std::snprintf(b, sizeof b, "%02x", look[i]);
+        hex += b;
+    }
+    return "icon/player/" + hex;
+}
 
 bool ArtKey::Parse(std::string_view key, ArtKey& out) {
     out = {};
@@ -175,6 +302,7 @@ std::vector<std::string> Art::Keys() {
                                   "icon/crit/1/24",
                                   "icon/critbook/1/24",
                                   "icon/npc/ant00",
+                                  "icon/player/000000000000000000",
                                   "icon/quest/3",
                                   "num/outline/33",
                                   "font/ui:30",
@@ -221,7 +349,7 @@ std::vector<std::string> Art::Keys() {
                                   "ui/diy/star?d=72&on=1",
                                   "ui/diy/star?d=72",
                                   "ui/diy/dotline?w=400",
-                                  "ui/today/clockcard?w=600&h=250",
+                                  "ui/today/clockcard?w=594&h=244",
                                   "ui/today/colon?s=18",
                                   "ui/today/weekpill?w=120&h=58",
                                   "ui/today/weather/6?s=110",
@@ -231,7 +359,7 @@ std::vector<std::string> Art::Keys() {
                                   "ui/today/wx/4?s=110",
                                   "ui/today/wx/6?s=110",
                                   "ui/today/five?w=220",
-                                  "ui/today/passport?w=604&h=250&m=9&d=25",
+                                  "ui/today/passport?w=594&h=244&m=9&d=25",
                                   "ui/today/sign?m=9&d=25&s=38",
                                   "ui/today/photoframe?d=166",
                                   "ui/today/fruit/2286?s=38",
@@ -277,7 +405,8 @@ std::vector<std::string> Art::Keys() {
                                   "icon/app/3?s=132",
                                   "num/outline/33?h=25&w=71",
                                   "ui/today/photoframe?d=166&c=2e2b1c40",
-                                  "ui/gear?d=96&sc=74614450"};
+                                  "ui/gear?d=96&sc=74614450",
+                                  "ui/tex/CmnDialog/CmnDialogWinBase^s?m=h&w=400&h=200"};
     for (int k = 0; k < 6; ++k)
         keys.push_back("ui/tabicon/" + std::to_string(k) + "?s=58");
     for (int k = 0; k < 3; ++k) {
@@ -375,6 +504,13 @@ bool Art::Build(const ArtKey& key, Image& out) {
         Image raw;
         if (!Build(base, raw) || raw.Empty())
             return false;
+        // trim=1: drop the texture's empty margin first, so the item fills its slot the way the
+        // T9d mock draws it (owner 11:00 PM Nov 30: Pockets icons were 45-50 px in 70 px boxes)
+        if (key.Num("trim", 0) > 0) {
+            Image t = draw::CropAlpha(raw, 8);
+            if (!t.Empty())
+                raw = std::move(t);
+        }
         out = draw::SizeTo(raw, key.Num("s", 0), key.Num("w", 0), key.Num("h", 0));
         return !out.Empty();
     }
@@ -412,6 +548,18 @@ bool Art::Build(const ArtKey& key, Image& out) {
         }
         if (kind == "npc") {
             out = ModelIcon("Layout_NpcIcon_" + std::string{p[2]});
+            return !out.Empty();
+        }
+        if (kind == "player") {
+            std::array<uint8_t, LookParts> look{};
+            return ParseLook(p[2], look) && PlayerFace(*this, look, out);
+        }
+        if (kind == "menu") {
+            // Checklist art: an item menu icon by its texture name (OreStone, Fossil, ...),
+            // falling back to an NPC face (boc, skk, ...). Read-only romfs textures.
+            out = ModelIcon("Layout_MenuIcon_" + std::string{p[2]});
+            if (out.Empty())
+                out = ModelIcon("Layout_NpcIcon_" + std::string{p[2]});
             return !out.Empty();
         }
         if (kind == "app") {
@@ -483,6 +631,36 @@ bool Art::Build(const ArtKey& key, Image& out) {
     }
     if (family == "bg")
         return BuildBackground(*this, key, out);
+    if (family == "ui" && p.size() == 4 && p[1] == "tex") {
+        // ui/tex/<Layout>/<Tex>?w&h&m=h|v|4&c=&k=&fill=stretch|fit|tile|pill|nine&b=&r=: any
+        // layout texture. m mirrors first (texture = left half / top half / top-left quarter);
+        // c alone = MaskTint (^s masks), c + k = Tint(black k, white c); then the fill at w x h.
+        Image t = Tex(p[2], p[3]);
+        if (t.Empty())
+            return false;
+        const std::string m = key.Str("m");
+        t = m == "h" ? draw::MirrorH(t) : m == "v" ? draw::MirrorV(t) : m == "4" ? draw::Mirror4(t) : t;
+        if (key.params.contains("c"))
+            t = key.params.contains("k")
+                    ? draw::Tint(t, key.Col("k", {}), key.Col("c", {}))
+                    : draw::MaskTint(t, key.Col("c", {}));
+        const int w = key.Int("w", 0) > 0 ? key.Int("w", 0) : t.w;
+        const int h = key.Int("h", 0) > 0 ? key.Int("h", 0) : t.h;
+        const std::string fill = key.Str("fill", "stretch");
+        if (fill == "tile")
+            out = draw::Tile(w, h, t, key.Int("ox", 0), key.Int("oy", 0));
+        else if (fill == "pill")
+            out = draw::Pill(t, w, h);
+        else if (fill == "nine")
+            out = draw::Nine(t, std::clamp(key.Int("b", std::min(t.w, t.h) / 3), 1, std::min(t.w, t.h) / 2),
+                             w, h, key.Num("r", key.Int("b", std::min(t.w, t.h) / 3)));
+        else if (fill == "fit") {
+            out = Image{w, h};
+            draw::PasteC(out, draw::Fit(t, w, h), w / 2.0, h / 2.0);
+        } else
+            out = (w == t.w && h == t.h) ? t : draw::Resize(t, w, h);
+        return !out.Empty();
+    }
     if (family == "ui")
         return BuildUi(*this, key, out);
     return false;

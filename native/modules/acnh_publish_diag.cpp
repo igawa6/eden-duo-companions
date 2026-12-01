@@ -74,16 +74,16 @@ void Publisher::BuildDiag(const EdenDsmodHostApi& host, const live::LiveSnapshot
     l.push_back(Fmt("save %s  personal %s  clock %s  lang %s %s  pos %s  player %d", Yn(s.save_ok),
                     Yn(s.personal_ok), Yn(s.clock_ok), Yn(s.lang_ok), s.lang_folder.c_str(),
                     Yn(s.pos_ok), s.player_no));
-    l.push_back(Fmt("scene: phone %s %s  player %s %s  camera %s %s", Yn(s.phone_ok),
+    l.push_back(Fmt("scene: phone %s %s  player %s %s  camera %s %s  talk %s", Yn(s.phone_ok),
                     s.phone.name.c_str(), Yn(s.player_ok), s.player.name.c_str(), Yn(s.camera_ok),
-                    s.camera.name.c_str()));
+                    s.camera.name.c_str(), s.talk_label.empty() ? "-" : s.talk_label.c_str()));
     l.push_back(Fmt("apps: defs %zu  flags %s  grid %s (n %d cursor %d)  shown %zu (page %d)",
                     s.app_defs.size(), Yn(s.flags_ok), Yn(s.phone_ui.ok), s.phone_ui.count,
                     s.phone_ui.cursor, apps.size(), page));
     l.push_back("err: " + (s.diag.empty() ? std::string{"-"} : s.diag));
     // the log line: once per change of everything above but the scene states (they move with
-    // every step the player takes), at most every 5 s
-    uint64_t key = 0xd1a9;
+    // every step the player takes) and per talk partner, at most every 5 s
+    uint64_t key = MixBytes(0xd1a9, s.talk_label.data(), s.talk_label.size());
     for (size_t i = 0; i < l.size(); ++i)
         if (i != 4)
             key = MixBytes(key, l[i].data(), l[i].size());

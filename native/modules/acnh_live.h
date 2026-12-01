@@ -61,6 +61,10 @@ inline constexpr uint32_t LifeSupport = 0xD280; // FlagsDaily u16[512] ...
 inline constexpr uint32_t EntryDaily = 0xD680, RewardDaily = 0xDA80, BonusDaily = 0xDEC0;
 inline constexpr uint32_t DailyOrder = 0xE0C4; // u16[8] (unresolved name, LEAD)
 inline constexpr uint32_t MilesNow = 0x12718, MilesTotal = 0x12720;
+// CharaMake look u8[12] (Smmh field e93442c6 at the head of the CharaMake struct): hair style, hair
+// colour, eye type, eye colour, nose, mouth, cheek type, cheek colour, skin colour, as the
+// LPlayerIcon loader 0x301f5c0 and its colour setter 0x301ff40 read them (bytes 9-11 unused there).
+inline constexpr uint32_t Look = 0x1E28, LookSize = 12;
 inline constexpr uint32_t JpegSize = 0x13550, Jpeg = 0x13554, JpegMax = 0x23000;
 inline constexpr uint32_t ProfileBirthday = 0x36598, ProfileFruit = 0x3659C, ProfileStamp = 0x3660C;
 inline constexpr uint32_t ItemBag = 0x37BF0, ItemPocket = 0x37CA8; // Item[20] + u32 count each
@@ -199,6 +203,9 @@ struct LiveSnapshot {
 
     // ---- scene ----
     StateName phone, player, camera;
+    /// The NPC the player is talking to, as its label ("dod" Orville, "cat07" a villager), read
+    /// while the player's state is a talk (cDemoTalk); empty for none or unknown (FindTalkPartner).
+    std::string talk_label;
     bool scene_ok = false;
     bool free = false, phone_open = false, bag_open = false, loading = false;
 };
@@ -207,7 +214,7 @@ struct LiveSnapshot {
 struct Need {
     bool pockets = true, money = true, critters = false, recipes = false, today = false,
          island = true, residents = true, scene = true, profile = false, chest = false,
-         phone = false;
+         phone = false, kabu = false; ///< kabu: the turnip prices alone (T9d Pockets stats)
 };
 
 /// Guest memory over the host API (bounded, fail-closed reads).
@@ -264,6 +271,7 @@ public:
         uint64_t actor_list = 0; ///< address of the actor list manager pointer
         uint64_t save_vt_slot2 = 0, save_vt_slot7 = 0;
         uint64_t player_actor_name = 0;
+        uint64_t npc_actor_name = 0; ///< NpcActor vtable slot 2 (talk partner)
         uint64_t camera_slot = 0; ///< code of the camera component accessor (vtable identity)
         uint64_t app_table = 0, app_order = 0, app_frames = 0; ///< NookPhone app tables
         uint64_t phone_root = 0;   ///< address of the UI root pointer (home seq at +0x90)
@@ -287,6 +295,7 @@ private:
     bool StateOf(const Guest& g, uint64_t sm, StateName& out) const;
     uint64_t FindPlayerActor(const Guest& g, std::string& why) const;
     uint64_t FindCamera(const Guest& g, uint64_t actor) const;
+    std::string FindTalkPartner(const Guest& g, uint64_t player) const;
     void ReadIsland(const Guest& g, uint64_t main_dat, LiveSnapshot& out);
     void ReadPhone(const Guest& g, LiveSnapshot& out);
     void ReadVisitor(const Guest& g, LiveSnapshot& out) const;

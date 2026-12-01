@@ -25,9 +25,14 @@
 #include "acnh_catalog.h"
 #include "acnh_live.h"
 #include "acnh_live_extra.h"
+#include "acnh_sheet_gate.h"
 #include "acnh_types.h"
 
 namespace acnh {
+
+/// Clock hours (bit h) critter `item` of `kind` (0 insect, 1 fish, 2 sea) appears in month `mo`
+/// (1-12), hemisphere `hemi`: 0 = not this month (acnh_publish_pages.cpp ActiveHours)
+uint32_t CritterHours(Catalog& cat, int kind, uint16_t item, int mo, int hemi);
 
 /// Width the runtime measures for `text` at text_scale 10 with the package font ("ui:40":
 /// Seurat-B + ParkExt from the player's romfs), i.e. Canvas::MeasureText(text, 10).
@@ -88,10 +93,38 @@ private:
     /// The map pin (player.x / player.z): the position outdoors, the building's icon indoors.
     void PublishPin(const EdenDsmodHostApi& host, const live::LiveSnapshot& s);
     void BuildBag(const live::LiveSnapshot& s);
+    void BagRows(const live::LiveSnapshot& s, Catalog& cat);
+    static bool CanCraft(const Catalog::Recipe& r, std::unordered_map<uint16_t, int>& have_p,
+                         std::unordered_map<uint16_t, int>& have_s, bool storage);
     void BuildCritters(const live::LiveSnapshot& s);
     void BuildDiy(const live::LiveSnapshot& s);
     void BuildToday(const live::LiveSnapshot& s);
+    void BuildEvents(const live::LiveSnapshot& s);
+    int EventSheet(const live::LiveSnapshot& s) const;
+    // EV: event sheets (acnh_publish_events.cpp). BuildEvents caches the auto-picked sheet (0 or
+    // 2-9) and its epoch; a tab tap (ui_open) dismisses it until the epoch changes.
+    Out o_events;
+    int ev_live = 0;            ///< sheet BuildEvents picked from the live state
+    uint64_t ev_key = 0;        ///< (sheet, game day, state) of ev_live
+    int64_t ev_don_n = -1;      ///< museum donations last read (-1 unread)
+    uint64_t ev_don_ms = 0;     ///< steady ms of the last donation rise (0 none)
+    int ev_don_add = 0;         ///< donations added in that rise
+    // owner rule (Nov 30, 10:30 PM): a sheet rises only on its Today chip tap (ev_open, shown
+    // EvShowMs) or while the player talks to its NPC (TalkPartner); never on its own. A tab or
+    // backdrop tap closes it (ev_gate.Dismiss).
+    static constexpr uint64_t EvShowMs = 8000;
+    int ev_show = 0;             ///< sheet shown or closing (2-9), 0 none
+    int ev_tap = 0;              ///< sheet the last chip tap opened (0 none)
+    uint64_t ev_tap_ms = 0;      ///< steady ms of that tap
+    SheetGate ev_gate;           ///< debounced open / close + epoch (acnh_sheet_gate.h)
+    int ev_talk = 0;             ///< sheet whose NPC the player talks to now, before the debounce (0 none)
+    /// Talk-partner hook: the NPC label the player is talking to ("owl", "ows", a villager label),
+    /// empty when none or unknown (LiveSnapshot::talk_label, Reader::FindTalkPartner).
+    std::string TalkPartner(const live::LiveSnapshot& s) const;
+    std::vector<int> ev_live_list;  ///< live sheets in priority order (ev_open checks it)
     void BuildPhone(const live::LiveSnapshot& s);
+    /// T10 sheet selector (scene.sheet) + Conversation v4 binds (conv.*), acnh_publish_scene.cpp
+    void BuildScene(const live::LiveSnapshot& s, bool ready, Out& o);
     void DrivePhone(const live::LiveSnapshot& s, Out& o);
     /// acnh.diag.* (hidden overlay ui.diag, 5 taps on the phone clock) + one log line per change
     void BuildDiag(const EdenDsmodHostApi& host, const live::LiveSnapshot& s, int64_t sample_us);
@@ -135,6 +168,19 @@ private:
 
     // UI state (module actions)
     int page = 1; ///< 1 map .. 6 phone
+    // checklist: ui.nav counts ui_open calls (from 1), so a checklist opened under one count closes
+    // when any tab is tapped; chk_day mirrors chk.day for chk.stamp (day * 1e8 + ms clock)
+    int64_t ui_nav = 1;
+    int64_t chk_day = 0;
+    // checklist slice 4: when an auto item (Nook Miles+ task, turnip slot) turned done, in the
+    // chk.ms clock (mod 1e8), so the page pops its check once; first sight = no pop (NoPopMs)
+    struct ChkAuto {
+        bool on = false;
+        int64_t ms = 0;
+    };
+    std::unordered_map<std::string, ChkAuto> chk_auto;
+    int64_t chk_auto_day = 0;
+    int64_t ChkAutoMs(const std::string& key, bool on);
     // r9 pop, picture prewarm: from the first sample with the island read (acnh.ready) every
     // page's values are published while ui.page stays 0, so the waiting page (whose hidden copies
     // of the six pages' pictures are gated on ui.prewarm) makes the runtime load each page's
@@ -143,14 +189,21 @@ private:
     static constexpr uint64_t PrewarmMinMs = 800, PrewarmIdleMs = 400, PrewarmMaxMs = 6000;
     bool prewarm_done = false;
     uint64_t prewarm_start_ms = 0;
+    // acnh.ready hold (door flashing, 2026-11-26): the raw signal drops for a few samples at a
+    // door (player actor gone, cWaitAfterWarp, a torn read) and each edge was a 160 ms page fade
+    // to and from "waiting". The published value changes only once the raw one has held the new
+    // state for ReadyDownMs (to not-ready) or ReadyUpMs (back to ready).
+    static constexpr uint64_t ReadyDownMs = 400, ReadyUpMs = 150;
+    bool ready_shown = false;
+    uint64_t ready_edge_ms = 0;
     bool Prewarming() const {
         return services.image_activity_ms && !prewarm_done;
     }
-    int bag_sel = -1, crit_kind = 0, crit_filter = 0, crit_sel = 0; ///< bag: none selected (r9)
+    int bag_sel = -2, crit_kind = 0, crit_filter = 0, crit_sel = 0; ///< bag: -2 = first item at next publish
     int diy_cat = 0, diy_filter = 0, diy_sel = 0;
     int app_sel = -1;
     bool phone_available = false;
-    // NookPhone pager (round 7): the page shown (0 = apps 1-9, 1 = apps 10-18) and when it last
+    // NookPhone pager (round 7): the page shown (0 = companion apps, 1 = apps 1-12, 2 = 13-24) and when it last
     // changed. The page's slide is a 250 ms anim group, and runtime 15 hit-tests the incoming
     // page at its final rects from the first frame (no "group moving" value, anim groups do not
     // hold input like page transitions do), so the module times the slide: ui.phone.pg drives the
@@ -179,6 +232,15 @@ private:
     int diag_taps = 0;
     uint64_t diag_tap_ms = 0, diag_log_key = 0, diag_log_ms = 0;
 
+    // T10 Conversation v4 (acnh_publish_scene.cpp): the detected kind (0 none, 1 chat, 2 load,
+    // 3 in use) holds 2 samples before it changes; each rise is a new epoch, and a tab or pill tap
+    // while the sheet shows dismisses that epoch (ui.sheet.dismissed) until the next rise.
+    int conv_raw = 0, conv_kind = 0, conv_hold = 0, conv_sheet = 0;
+    SheetGate conv_gate;
+    /// A5: scene.title / scene.phone / scene.loading publish through the same debounce
+    /// (2 samples on, 600 ms off), so one stray "Title" sample cannot flip ui.pg
+    SheetGate g_title, g_phone, g_load; ///< debounced open / close: one epoch per talk (acnh_sheet_gate.h)
+    std::array<int, 2> conv_pill{}; ///< page (ui_open argument) each pill opens, 0 = none
     Out o_static, o_clock, o_map, o_bag, o_crit, o_diy, o_today, o_phone, o_status;
     std::vector<int> crit_rows; ///< catalog critter indices shown (kind crit_kind, filtered)
     std::array<std::vector<uint16_t>, 3>

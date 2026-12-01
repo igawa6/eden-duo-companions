@@ -178,9 +178,11 @@ void ExtraReader::Sample(const Guest& g, const LiveSnapshot& s, const Need& need
                     if (slots[i * 2 + 1] == 1 && slots[i * 2] == static_cast<uint32_t>(k)) {
                         uint64_t pobj = 0, per = 0;
                         uint16_t days = 0;
-                        if (q(set + 0x60 + i * 8, pobj) && q(pobj + 0x10, per) &&
-                            g.Get(per + 0x1352e, days))
-                            pl.days = days;
+                        if (q(set + 0x60 + i * 8, pobj) && q(pobj + 0x10, per)) {
+                            if (g.Get(per + 0x1352e, days))
+                                pl.days = days;
+                            pl.look_ok = g.Read(per + P::Look, pl.look.data(), pl.look.size());
+                        }
                         break;
                     }
                 out.players.push_back(std::move(pl));

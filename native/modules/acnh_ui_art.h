@@ -24,6 +24,7 @@
 //   size (?w=1240&h=1080); theme 0 =
 //                               "Original" (round-2 per-page look), 1.. = the round-3 swatches
 //   ui/<recipe>                 chrome elements (acnh_ui_pages.cpp)
+//   icon/player/<18 hex>        a player's face (LPlayerIcon parts from the CharaMake look bytes)
 //
 // Display size (the runtime draws images nearest-neighbour, so keys ask for the widget size):
 // icon/* and map/icon/* take ?s=<px> (fit, centred on an s x s square) or ?w=/?h= (exact; one
@@ -121,6 +122,10 @@ private:
 bool BuildUi(Art& art, const ArtKey& key, Image& out);
 bool BuildBackground(Art& art, const ArtKey& key, Image& out);
 bool BuildAppButton(Art& art, int frame, Image& out);
+/// "icon/player/<18 hex>" for a player's CharaMake look bytes (acnh_live.h P::Look, n >= 9): the
+/// face the game's LPlayerIcon composes, as acnh_ui_art.cpp draws it. "" when an index is out of
+/// the game's tables (the caller keeps its fallback picture).
+std::string PlayerFaceKey(const uint8_t* look, size_t n);
 /// The theme list: index -> BACKGROUNDS.tsv catalog number (0 = Original, not a catalog row).
 const std::vector<int>& ThemeCatalogNumbers();
 

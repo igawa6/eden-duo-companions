@@ -80,6 +80,7 @@ USen|card.5.t|Island Business in Progress
 USen|card.5.s|Wait for the chat to wrap up!
 USen|card.9.t|Special Event Underway
 USen|card.9.s|Items can't move right now!
+USen|err.s|This module hit an error. Close it and open it again.
 USen|card.6.t|Hmm, That Won't Work
 USen|card.6.s|Try a different item!
 EUen|wait.0.t|Paving the Island Path
@@ -105,6 +106,7 @@ EUen|card.5.t|Island Business in Progress
 EUen|card.5.s|Wait for the chat to wrap up!
 EUen|card.9.t|Special Event Underway
 EUen|card.9.s|Items can't move right now!
+EUen|err.s|This module hit an error. Close it and open it again.
 EUen|card.6.t|Hmm, That Won't Work
 EUen|card.6.s|Try a different item!
 USes|wait.0.t|Pavimentando caminos isleños
@@ -130,6 +132,7 @@ USes|card.5.t|Asuntos de la isla en curso
 USes|card.5.s|¡Espera a que termine la charla!
 USes|card.9.t|Evento especial en marcha
 USes|card.9.s|¡Ahora no se pueden mover objetos!
+USes|err.s|Este módulo ha tenido un error. Ciérralo y vuelve a abrirlo.
 USes|card.6.t|Mmm, eso no va a funcionar
 USes|card.6.s|¡Prueba con otro objeto!
 EUes|wait.0.t|Pavimentando caminos isleños
@@ -155,6 +158,7 @@ EUes|card.5.t|Asuntos de la isla en curso
 EUes|card.5.s|¡Espera a que termine la charla!
 EUes|card.9.t|Evento especial en marcha
 EUes|card.9.s|¡Ahora no se pueden mover objetos!
+EUes|err.s|Este módulo ha tenido un error. Ciérralo y vuelve a abrirlo.
 EUes|card.6.t|Mmm, eso no va a funcionar
 EUes|card.6.s|¡Prueba con otro objeto!
 USfr|wait.0.t|Pavage des chemins de l'île
@@ -180,6 +184,7 @@ USfr|card.5.t|Affaires de l'île en cours
 USfr|card.5.s|Attendez la fin de la conversation!
 USfr|card.9.t|Évènement spécial en cours
 USfr|card.9.s|Les objets ne peuvent pas bouger pour l'instant!
+USfr|err.s|Ce module a rencontré une erreur. Ferme-le, puis rouvre-le.
 USfr|card.6.t|Hum, ça ne marchera pas
 USfr|card.6.s|Essayez un autre objet!
 EUfr|wait.0.t|Pavage des chemins de l'île
@@ -205,6 +210,7 @@ EUfr|card.5.t|Affaires de l'île en cours
 EUfr|card.5.s|Attendez la fin de la conversation\_!
 EUfr|card.9.t|Évènement spécial en cours
 EUfr|card.9.s|Les objets ne peuvent pas bouger\npour l'instant\_!
+EUfr|err.s|Ce module a rencontré une erreur. Ferme-le, puis rouvre-le.
 EUfr|card.6.t|Hum, ça ne marchera pas
 EUfr|card.6.s|Essayez un autre objet\_!
 EUde|wait.0.t|Inselwege werden gepflastert
@@ -230,6 +236,7 @@ EUde|card.5.t|Inselgeschäfte im Gange
 EUde|card.5.s|Warte, bis das Gespräch vorbei ist!
 EUde|card.9.t|Sonderevent im Gange
 EUde|card.9.s|Gegenstände können gerade\nnicht bewegt werden!
+EUde|err.s|Dieses Modul hatte einen Fehler. Schließe es und öffne es erneut.
 EUde|card.6.t|Hm, das klappt nicht
 EUde|card.6.s|Versuch es mit einem anderen Gegenstand!
 EUit|wait.0.t|Lavori sui sentieri dell'isola
@@ -255,6 +262,7 @@ EUit|card.5.t|Faccende isolane in corso
 EUit|card.5.s|Aspetta che la chiacchierata finisca!
 EUit|card.9.t|Evento speciale in corso
 EUit|card.9.s|Ora non si possono spostare gli oggetti!
+EUit|err.s|Questo modulo ha avuto un errore. Chiudilo e riaprilo.
 EUit|card.6.t|Mmm, così non va
 EUit|card.6.s|Prova con un altro oggetto!
 EUnl|wait.0.t|Eilandpaden worden aangelegd
@@ -280,6 +288,7 @@ EUnl|card.5.t|Eilandzaken in volle gang
 EUnl|card.5.s|Wacht tot het gesprek is afgelopen!
 EUnl|card.9.t|Speciaal evenement bezig
 EUnl|card.9.s|Voorwerpen kunnen nu niet verplaatst worden!
+EUnl|err.s|Deze module had een fout. Sluit hem en open hem opnieuw.
 EUnl|card.6.t|Hmm, dat gaat niet
 EUnl|card.6.s|Probeer een ander voorwerp!
 EUru|wait.0.t|Мостим островные тропинки
@@ -305,6 +314,7 @@ EUru|card.5.t|Островные дела в разгаре
 EUru|card.5.s|Подожди, пока закончится разговор!
 EUru|card.9.t|Идет особое событие
 EUru|card.9.s|Сейчас предметы перемещать нельзя!
+EUru|err.s|В этом модуле произошла ошибка. Закрой его и открой снова.
 EUru|card.6.t|Хм, так не выйдет
 EUru|card.6.s|Попробуй другой предмет!
 JPja|wait.0.t|島の道を整備中
@@ -330,6 +340,7 @@ JPja|card.5.t|島のお仕事中
 JPja|card.5.s|おしゃべりが終わるまで待ってね！
 JPja|card.9.t|特別なイベント開催中
 JPja|card.9.s|今はアイテムを動かせません！
+JPja|err.s|モジュールでエラーが起きました。いったん閉じて、もう一度開いてね。
 JPja|card.6.t|うーん、それはできないみたい
 JPja|card.6.s|別のアイテムを試してね！
 KRko|wait.0.t|섬의 길을 정비하는 중
@@ -355,6 +366,7 @@ KRko|card.5.t|섬 업무 진행 중
 KRko|card.5.s|대화가 끝날 때까지 기다려 주세요!
 KRko|card.9.t|특별 이벤트 진행 중
 KRko|card.9.s|지금은 물건을 옮길 수 없어요!
+KRko|err.s|모듈에 오류가 생겼어요. 닫았다가 다시 열어 주세요.
 KRko|card.6.t|음, 그건 안 되겠어요
 KRko|card.6.s|다른 물건을 골라 보세요!
 CNzh|wait.0.t|正在铺设岛上的道路
@@ -380,6 +392,7 @@ CNzh|card.5.t|岛上事务进行中
 CNzh|card.5.s|请等待对话结束！
 CNzh|card.9.t|特别活动进行中
 CNzh|card.9.s|现在无法移动物品！
+CNzh|err.s|模块出错了。请关闭后重新打开。
 CNzh|card.6.t|嗯，这样不行呢
 CNzh|card.6.s|试试别的物品吧！
 TWzh|wait.0.t|正在鋪設島上的道路
@@ -405,6 +418,7 @@ TWzh|card.5.t|島上事務進行中
 TWzh|card.5.s|請等待對話結束！
 TWzh|card.9.t|特別活動進行中
 TWzh|card.9.s|現在無法移動物品！
+TWzh|err.s|模組出錯了。請關閉後重新開啟。
 TWzh|card.6.t|嗯，這樣不行呢
 TWzh|card.6.s|試試別的物品吧！
 USen|phone.lock.t|Your Phone Is on Its Way

@@ -105,6 +105,64 @@ const TxtDef Txt[] = {
     {"tab.phone", "String/STR_Common", "900", "NookPhone", true},
     {"theme.title", "String/STR_CategoryName", "0021", "Wallpaper"},
     {"today.nmp", "LayoutMsg/MenuPointTopBar", "0001", "Nook Miles+"},
+    // daily checklist (piece 2): NPC names from the game's own name table (DE included)
+    {"chk.boc", "String/Npc/STR_SNpcName", "boc", "Daisy Mae", true},
+    {"chk.skk", "String/Npc/STR_SNpcName", "skk", "Kicks", true},
+    {"chk.fox", "String/Npc/STR_SNpcName", "fox", "Redd", true},
+};
+
+// T9d: words the game has no known message label for (companion-side, EN / DE; other languages
+// take the English word). Game msbt first wherever a label is known (Txt above), this table second.
+struct OwnWord {
+    const char* key;
+    const char* en;
+    const char* de;
+};
+const OwnWord Own[] = {
+    {"bag.wallet", "Bells", "Sternis"},
+    {"bag.sell", "Sell price", "Verkaufspreis"},
+    {"bag.museum", "Museum", "Museum"},
+    {"bag.recipe", "DIY recipe", "DIY-Anleitung"},
+    {"bag.storage", "Storage", "Lager"},
+    {"bag.turnip", "Turnips today", "Rüben heute"},
+    {"today.new", "New", "Neu"},
+    {"today.leaving", "Leaving", "Bald weg"},
+    {"today.word", "Today", "Heute"},
+    {"theme.panels", "Panels", "Felder"},
+    {"theme.hint", "Hold a tab to change", "Tab halten zum Wechseln"},
+    {"chk.entry", "Checklist", "Checkliste"},
+    {"chk.title", "Daily checklist", "Tages-Checkliste"},
+    {"chk.resets", "New day at 5:00 AM", "Neuer Tag um 5:00 Uhr"},
+    {"chk.left", "left", "offen"},
+    {"chk.turn", "Turnips", "Rüben"},
+    {"chk.dig", "Fossils, tree, bottle", "Fossilien & Co."},
+    {"chk.rocks", "Hit rocks", "Steine schlagen"},
+    {"chk.talk", "Talk to residents", "Mit Bewohnern reden"},
+    {"chk.extra", "Around the island", "Rund um die Insel"},
+    {"chk.todo", "My to-dos", "Meine Aufgaben"},
+    {"chk.done1", "All done for today!", "Alles erledigt!"},
+    {"chk.done2", "See you at 5:00 AM.", "Bis morgen um 5:00 Uhr."},
+    {"chk.back", "Back", "Zurück"},
+    // to-dos (companion-side only): the add sheet and the 12 preset to-dos
+    {"chk.add", "Add a to-do", "Aufgabe hinzufügen"},
+    {"chk.ok", "Add", "Hinzufügen"},
+    {"chk.icon", "Pick one", "Auswählen"},
+    {"chk.repeat", "Repeats", "Wiederholen"},
+    {"chk.every", "Every day", "Jeden Tag"},
+    {"chk.once", "Once", "Einmal"},
+    {"chk.hold", "Hold to remove", "Halten zum Löschen"},
+    {"chk.td.1", "Breed flowers", "Blumen züchten"},
+    {"chk.td.2", "Shake the trees", "Bäume schütteln"},
+    {"chk.td.3", "Buy a rug", "Teppich kaufen"},
+    {"chk.td.4", "Shooting stars", "Sternschnuppen"},
+    {"chk.td.5", "Water flowers", "Blumen gießen"},
+    {"chk.td.6", "Plant and dig", "Pflanzen & graben"},
+    {"chk.td.7", "Plant a tree", "Baum pflanzen"},
+    {"chk.td.8", "Gold roses", "Goldrosen"},
+    {"chk.td.9", "Island trip", "Inselausflug"},
+    {"chk.td.10", "Buy tickets", "Tickets kaufen"},
+    {"chk.td.11", "Send a gift", "Geschenk senden"},
+    {"chk.td.12", "Craft a DIY", "Anleitung basteln"},
 };
 
 const char* const MonthFull[] = {"January",   "February", "March",    "April",
@@ -126,13 +184,17 @@ live::Need Publisher::WhatToRead() const {
     }
     n.pockets = page == 2 || page == 4;
     n.money = page == 2 || page == 5;
-    n.critters = page == 3;
-    n.recipes = page == 4;
-    n.chest = page == 4; // craftable badges count storage too (throttled 2 s in the reader)
-    n.today = page == 5;
-    n.profile = page == 5 || page == 1;
+    // T9d Pockets (page 2): the details / stats rows read what the other pages already read: the
+    // museum (critter donations), recipes + flags (DIY craftable count), storage, turnip prices and
+    // the profile's native fruit (sell price)
+    n.critters = page == 3 || page == 2;
+    n.recipes = page == 4 || page == 2;
+    n.chest = page == 4 || page == 2; // craftable counts storage too (throttled 2 s in the reader)
+    n.today = page == 5 || page == 1 || page == 2; // EV: visitor (e-1) on map / pockets
+    n.kabu = page == 2;
+    n.profile = page == 5 || page == 1 || page == 2;
     n.island = page == 1;
-    n.residents = page == 1 || page == 5;
+    n.residents = page == 1 || page == 5 || page == 2; // EV: birthdays (e-8) on pockets
     n.scene = true;
     n.phone = page == 4 || page == 6 || pdrv_target >= 0;
     n.recipes = n.recipes || n.phone;
@@ -533,6 +595,12 @@ void Publisher::BuildStatic(const live::LiveSnapshot& s) {
         if (t.width)
             o_static.I(std::string{"txt."} + t.key + ".w", widths.Measure(v));
     }
+    const bool de = lang == static_cast<int>(Lang::EUde);
+    for (const auto& t : Own) {
+        const std::string v = de ? t.de : t.en;
+        o_static.T(std::string{"txt."} + t.key, v);
+        o_static.I(std::string{"txt."} + t.key + ".w", widths.Measure(v));
+    }
     for (int k = 0; k < 7; ++k) {
         char lab[8];
         std::snprintf(lab, sizeof lab, "%04d", 501 + k);
@@ -662,8 +730,22 @@ void Publisher::Publish(const EdenDsmodHostApi& host, const live::LiveSnapshot& 
     // Save data exists during the title attract scene. The current stage is read from the
     // game's SafeString, not inferred from save availability or the position of a title actor.
     const bool data_ready = s.save_ok && s.personal_ok;
-    const bool ready = data_ready && !s.stage_name.empty() &&
-                       s.stage_name != "Title" && !s.loading;
+    const bool raw_ready = data_ready && !s.stage_name.empty() &&
+                           s.stage_name != "Title" && !s.loading;
+    if (raw_ready == ready_shown) {
+        ready_edge_ms = 0;
+    } else {
+        const uint64_t now = live::NowMs();
+        if (!ready_edge_ms)
+            ready_edge_ms = now;
+        // the title goes straight through (ui.pg takes scene.title first anyway)
+        if (s.stage_name == "Title" ||
+            now - ready_edge_ms >= (raw_ready ? ReadyUpMs : ReadyDownMs)) {
+            ready_shown = raw_ready;
+            ready_edge_ms = 0;
+        }
+    }
+    const bool ready = ready_shown;
     // r9 pop: the picture prewarm window (Prewarming, acnh_publish.h)
     bool warm = false;
     if (Prewarming()) {
@@ -682,12 +764,19 @@ void Publisher::Publish(const EdenDsmodHostApi& host, const live::LiveSnapshot& 
         }
     }
     Out status;
-    phone_available = ready && PlayerFlag(s, "PlayerMainUImenuEnable") > 0;
+    phone_available = raw_ready && PlayerFlag(s, "PlayerMainUImenuEnable") > 0;
     status.I("phone.available", phone_available);
     status.I("phone.locked", !phone_available);
     status.I("acnh.ready", ready ? 1 : 0);
     status.I("ui.page", warm ? 0 : page);
     status.I("ui.prewarm", warm ? 1 : 0);
+    status.I("ui.nav", ui_nav);
+    // checklist pops: a 60 Hz ms clock (mod 1e8, about 27.7 h) and the tick stamp a manual tick stores
+    {
+        const int64_t ms = static_cast<int64_t>(live::NowMs() % 100000000ULL);
+        status.I("chk.ms", ms);
+        status.I("chk.stamp", chk_day > 0 ? chk_day * 100000000LL + ms : 0);
+    }
     status.T("acnh.lang", s.lang_ok ? s.lang_folder : "");
     status.T("acnh.err", s.diag);
 #if EDEN_ACNH_DIAGNOSTICS
@@ -700,7 +789,8 @@ void Publisher::Publish(const EdenDsmodHostApi& host, const live::LiveSnapshot& 
     status.I("live.slot", s.personal_slot);
     // scene
     status.I("equip.visible", ready && live::SceneStructure(s.stage_name) == 0);
-    status.I("scene.title", s.stage_name == "Title");
+    const uint64_t scene_now = live::NowMs();
+    status.I("scene.title", g_title.Step(s.stage_name == "Title", scene_now));
     const int native_app = s.phone_ui.ok && s.phone_ui.cursor >= 0 &&
                                    s.phone_ui.cursor < static_cast<int>(s.phone_ui.ids.size())
                                ? s.phone_ui.ids[s.phone_ui.cursor] : -1;
@@ -708,10 +798,10 @@ void Publisher::Publish(const EdenDsmodHostApi& host, const live::LiveSnapshot& 
                               (native_app == 3 || native_app == 4));
     status.I("scene.ok", s.scene_ok);
     status.I("scene.free", s.free);
-    status.I("scene.phone", s.phone_open);
+    status.I("scene.phone", g_phone.Step(s.phone_open, scene_now));
     status.I("scene.bag", s.bag_open);
     status.I("scene.bag.cursor", s.bag_cursor);
-    status.I("scene.loading", s.loading);
+    status.I("scene.loading", g_load.Step(s.loading, scene_now));
     status.I("scene.id", s.scene_id);
     status.T("scene.name", s.stage_name);
     status.T("scene.phone.state", s.phone_ok ? s.phone.name : "");
@@ -736,12 +826,25 @@ void Publisher::Publish(const EdenDsmodHostApi& host, const live::LiveSnapshot& 
     Emit(host, o_static);
     BuildClock(s);
     Emit(host, o_clock);
-    if (!data_ready)
+    if (!data_ready) { // A6: no data, no sheet: close it (fade) rather than keep stale binds
+        const uint64_t now = live::NowMs();
+        conv_gate.Step(false, now);
+        ev_gate.Step(false, now);
+        if (!ev_gate.open)
+            ev_show = 0;
+        conv_sheet = 0;
+        conv_pill = {};
+        Out off;
+        off.I("scene.sheet", 0);
+        for (const char* k : {"conv.kind", "conv.tl", "conv.fl", "conv.bl"})
+            off.I(k, 0);
+        Emit(host, off);
         return;
+    }
     {
         live::ExtraReader::Need xn;
         xn.book = page == 3 || warm;
-        xn.today = page == 5 || warm;
+        xn.today = page == 5 || page == 1 || page == 2 || warm; // EV: sheets on map / pockets
         xn.map = page == 1 || warm;
         if (xn.book || xn.today || xn.map) {
             if (extra.land_hotel_built < 0)
@@ -768,6 +871,13 @@ void Publisher::Publish(const EdenDsmodHostApi& host, const live::LiveSnapshot& 
             const live::Guest g{host};
             extra.Sample(g, s, xn, xs);
         }
+    }
+    { // T10 overlay sheet (acnh_publish_scene.cpp): scene.sheet + conv.*, and BuildEvents' ev.*;
+      // after the extras, which the event sheets read
+        Out sc;
+        BuildScene(s, ready && !warm, sc);
+        Emit(host, sc);
+        Emit(host, o_events);
     }
     if (warm) { // every page, so the waiting page's hidden copies request every page's pictures
         BuildMap(s);
@@ -830,18 +940,55 @@ bool Publisher::Action(const char* action, int64_t a) {
     const int v = static_cast<int>(std::clamp<int64_t>(a, -1, 100000));
     if (n == "diag_tap" || n == "diag_off")
         return DiagAction(n);
+    if (n == "conv_pill") { // T10: a Conversation pill opens its page and drops the sheet
+        if (v < 0 || v > 1 || !conv_pill[v])
+            return false;
+        conv_gate.Dismiss();
+        return Action("ui_open", conv_pill[v]);
+    }
+    if (n == "ev_open") { // EV: the Today line reopens a live event's sheet for 8 s (2-9)
+        if (std::find(ev_live_list.begin(), ev_live_list.end(), v) == ev_live_list.end())
+            return false;
+        ev_show = ev_tap = static_cast<int>(v);
+        ev_tap_ms = static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(
+                                              std::chrono::steady_clock::now().time_since_epoch())
+                                              .count());
+        ev_gate.Force(); // a tap opens at once, as a new epoch
+        o_events.key = ~uint64_t{0};
+        return true;
+    }
+    if (n == "ev_open_slot") { // EV: Today line slot i (ev.live.<i>) reopens its sheet
+        if (v < 0 || v >= static_cast<int>(ev_live_list.size()))
+            return false;
+        return Action("ev_open", ev_live_list[static_cast<size_t>(v)]);
+    }
+    if (n == "ev_close") { // EV: a tap on the sheet closes it
+        ev_gate.Dismiss(); // EV: the backdrop tap closes it; the next tap is a new epoch
+        conv_gate.Dismiss(); // the same backdrop closes the conversation sheet
+        ev_tap = 0;
+        return true;
+    }
+    if (n == "ui_open" && conv_sheet == 1)
+        conv_gate.Dismiss(); // a tab tap drops the sheet until the next one rises
     if (n == "ui_open") {
         if (v < 1 || v > 6)
             return false;
+        ++ui_nav;
         if (v != page) { // a page opens on its first entry, as the game's menus do
             if (v == 2)
-                bag_sel = -1; // r9 (owner): the Pockets page opens with nothing selected
-            if (v == 3)
+                bag_sel = -2; // owner 11:00 PM Nov 30: Pockets opens on its first item (-2 = pick at publish)
+            if (v == 3) { // A4: kind and filter reset too, as the game's Critterpedia opens
+                crit_kind = 0;
+                crit_filter = 0;
                 crit_sel = 0;
+                ++crit_list;
+            }
             if (v == 4)
                 diy_sel = 0;
         }
         page = v;
+        ev_gate.Dismiss(); // EV: a tab tap closes the event sheet; only a new epoch shows again
+        ev_tap = 0;
         return true;
     }
     if (n ==
@@ -885,8 +1032,8 @@ bool Publisher::Action(const char* action, int64_t a) {
         diy_sel = std::max(v, 0);
         return true;
     }
-    if (n == "phone_pg") { // the pager: 0 / 1, the slide window starts now
-        const int pg = std::clamp(v, 0, 1);
+    if (n == "phone_pg") { // the pager: 0 companion apps / 1-2 game apps, the slide window starts now
+        const int pg = std::clamp(v, 0, 2);
         if (pg != phone_pg) {
             phone_pg = pg;
             phone_pg_ms = live::NowMs();
