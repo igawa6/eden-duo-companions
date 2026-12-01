@@ -14,7 +14,7 @@ OVERLAPS = {
         "Back and the place card share 2 px (x 470-472) in the world view from a town: layout kept from the recette",
 }
 # Actions whose tap areas are new or moved since loop 9: at least 64 px on each side
-MIN_SIDE, SIZED = 64, {"bview0", "bview1", "vview0", "vview1", "drawer0", "drawer1", "mtap"}
+MIN_SIDE, SIZED = 64, {"bview0", "bview1", "vview0", "vview1", "drawer0", "drawer1", "mtap", "markers"}
 
 
 def gate_open(gate, values):
@@ -127,3 +127,11 @@ class Manifest(unittest.TestCase):
         maps = [i for i, w in enumerate(widgets) if w["type"] == "map"]
         self.assertTrue(all(widgets.index(p) > max(maps) for p in panels))
         self.assertEqual(manifest["actions"]["mtap"], {"kind": "module", "action": "mtap", "argument": "$payload"})
+
+    def test_markers_box(self):
+        manifest = json.loads(MANIFEST.read_text())
+        self.assertEqual(manifest["actions"]["markers"], {"kind": "flag", "flag": "ffr.markers"})  # (no value: a toggle)
+        self.assertEqual(manifest["flags"]["ffr.markers"], 1)  # ticked at first
+        self.assertIn("ffr.markers", manifest["persist_flags"])  # kept from one session to the next
+        box = next(w for w in manifest["pages"][0]["widgets"] if w.get("on_tap") == "markers")
+        self.assertEqual(box["need_bind"], "ffr.map.markers")

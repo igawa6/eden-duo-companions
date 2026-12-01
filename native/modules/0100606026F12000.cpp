@@ -827,7 +827,7 @@ uint64_t ViewKey(const ffr::View& v) {
     auto mix = [&](uint64_t x) { k = (k ^ x) * 1099511628211ull; };
     mix(uint64_t(v.eq_member)), mix(uint64_t(v.eq_slot)), mix(uint64_t(v.eq_scroll)), mix(uint64_t(v.act)), mix(uint64_t(v.quest_act)), mix(uint64_t(v.wearable_known));
     mix(uint64_t(v.busy_unit + 1)), mix(uint64_t(v.busy_slot + 1)), mix(uint64_t(v.quest_cat)), mix(uint64_t(v.quest_scroll)), mix(uint64_t(v.quest_sel + 1));
-    mix(uint64_t(v.party_page)), mix(uint64_t(v.battle_view)), mix(uint64_t(v.victory_view)), mix(uint64_t(v.drawer_monsters)), mix(uint64_t(v.drawer_loot) + 2), mix(uint64_t(v.dialog_scroll)), mix(uint64_t(v.dex_scroll)), mix(uint64_t(v.dex_sel + 1)), mix(uint64_t(v.dex_sort));
+    mix(uint64_t(v.party_page)), mix(uint64_t(v.battle_view)), mix(uint64_t(v.victory_view)), mix(uint64_t(v.drawer_monsters)), mix(uint64_t(v.drawer_loot) + 2), mix(uint64_t(v.markers) + 4), mix(uint64_t(v.dialog_scroll)), mix(uint64_t(v.dex_scroll)), mix(uint64_t(v.dex_sel + 1)), mix(uint64_t(v.dex_sort));
     for (int id : v.wearable) mix(uint64_t(id));
     for (auto& f : v.fx) { mix(uint64_t(f.unit)), mix(uint64_t(f.slot + 1)); for (char ch : f.text) mix(uint64_t(uint8_t(ch))); }
     return k;
@@ -1006,6 +1006,8 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
             if (in->state.in_battle) Play(in, kSndCursor);
             in->view.battle_view = tv;
         }
+        // the Markers box (a persisted flag too, ticked unless unticked)
+        in->view.markers = !host->get_i64 || host->get_i64(host->userdata, "@flag:ffr.markers", 1) != 0;
     }
     StepDrive(in);
     if (in->helper.Bound()) {  // the guest helper ticks with the game: its heartbeat says it runs
@@ -1126,12 +1128,13 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
                 host->publish_text(host->userdata, keys[i][2].c_str(), v[i].src.c_str());
             }
         };
-        if (!show_world) pins(f.icons, in->icon_keys, "icon", kMaxIcons);  // (a town's own icons are in its coordinates)
+        // the markers, unless the Markers box is unticked (then nothing is published: the host keeps none between samples)
+        const bool markers = in->view.markers;
+        if (!show_world && markers) pins(f.icons, in->icon_keys, "icon", kMaxIcons);  // (a town's own icons are in its coordinates)
         // the objectives: the town's own, or, in the world view from it, the world's (each frame holds its own)
         std::vector<MapFrame::Pin> goals(f.goal.rbegin(), f.goal.rend());  // the gold ones (first) drawn last
-        pins(goals, in->goal_keys, "goal", kMaxGoals);
-        pins(arrows, in->arrow_keys, "arrow", kMaxGoals);
-        if (f.mode == 2) {  // the places: where the player is (gold), where they can travel (bright), the others (dim)
+        if (markers) pins(goals, in->goal_keys, "goal", kMaxGoals), pins(arrows, in->arrow_keys, "arrow", kMaxGoals);
+        if (f.mode == 2 && markers) {  // the places: where the player is (gold), where they can travel (bright), the others (dim)
             std::vector<MapFrame::Pin> marks = f.marks;
             for (size_t i = 0; i < marks.size(); ++i) {
                 const int id = f.mark_ids[i];
@@ -1203,6 +1206,8 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
             host->publish_text(host->userdata, "ffr.map.card_src", (std::string(kKeys) + "card:" + st + (st == 'R' ? std::string(1, why ? why : '?') : "") + ":" + kind + ":" + PlaceName(in, *cl)).c_str());
         }
     }
+    host->publish_i64(host->userdata, "ffr.map.markers", on_map);
+    if (on_map) host->publish_text(host->userdata, "ffr.map.markers_src", (std::string(kKeys) + "chk:" + (in->view.markers ? "1" : "0")).c_str());
     {  // the drawers: the monsters met on the map shown and their loot, each handle only with something in it
         const int shown = ShownMap(in);
         const bool monsters = on_map && !ffr::DrawerMonsters(in->state, shown).empty();
@@ -1780,6 +1785,7 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         const ffr::Art a = PageArt(in);
         return send(k[4] == 'm' ? ffr::MonsterDrawer(s, map_id, a) : ffr::LootDrawer(s, map_id, a));
     }
+    if (k.rfind("chk:", 0) == 0 && k.size() >= 5) return send(ffr::MarkersBox(k[4] == '1', in->assets.bold));  // chk:<ticked>
     if (k.rfind("dh:", 0) == 0 && k.size() >= 6) return send(ffr::DrawerHandle(k[3] == 'm', k[5] == '1'));  // dh:<m | l>:<open>
     if (k == "blank") return send(ffr::Canvas(4, 4));  // transparent
     return false;

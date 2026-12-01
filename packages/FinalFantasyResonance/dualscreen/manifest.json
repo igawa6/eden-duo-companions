@@ -176,6 +176,10 @@
    "action": "drawer",
    "argument": 1
   },
+  "markers": {
+   "kind": "flag",
+   "flag": "ffr.markers"
+  },
   "mtap": {
    "kind": "module",
    "action": "mtap",
@@ -383,10 +387,12 @@
   }
  ],
  "flags": {
-  "ffr.turn_view": 0
+  "ffr.turn_view": 0,
+  "ffr.markers": 1
  },
  "persist_flags": [
-  "ffr.turn_view"
+  "ffr.turn_view",
+  "ffr.markers"
  ],
  "enforce_gate": {
   "point": "ffr.drv.pending",
@@ -1161,6 +1167,30 @@
      "color": "#00000000",
      "on_tap": "drawer1",
      "need_bind": "ffr.map.dl",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1106,
+      750,
+      88,
+      88
+     ],
+     "src_bind": "ffr.map.markers_src",
+     "need_bind": "ffr.map.markers"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1100,
+      744,
+      100,
+      92
+     ],
+     "color": "#00000000",
+     "on_tap": "markers",
+     "need_bind": "ffr.map.markers",
      "haptic": "light"
     },
     {

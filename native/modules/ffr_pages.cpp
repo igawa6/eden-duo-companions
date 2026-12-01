@@ -1325,6 +1325,16 @@ Canvas LootDrawer(const GameState& s, int map_id, const Art& a) {
     return c;
 }
 
+Canvas MarkersBox(bool on, const Font& f) {
+    Canvas c(kMarkersSide, kMarkersSide);
+    c.Disc(44, 44, 43, C(0xF0101E28));
+    c.Frame(24, 12, 40, 40, 3, on ? kGold : kInkDim);
+    if (on) c.Triangle(30, 32, 38, 44, 40, 38, kGold), c.Triangle(38, 44, 58, 20, 40, 38, kGold);  // the tick
+    c.Text(f, "Markers", 44, 76, 18, on ? kInk : kInkDim, Align::Center, kMarkersSide - 6);
+
+    return c;
+}
+
 Canvas DrawerHandle(bool left, bool open) {
     Canvas c(kHandleW, kHandleH);
     c.Fill(0, 0, kHandleW, kHandleH, C(0xF00E1A23));

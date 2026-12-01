@@ -1,6 +1,7 @@
 // Compile the native callback implementation into this host-only test translation unit.
 #include "0100606026F12000.cpp"
 #include <cassert>
+#include <set>
 
 // ---- The gates per state ----
 // What the module publishes in each representative state, from its own Sample: tests/tdd/test_manifest.py runs
@@ -9,19 +10,31 @@ namespace {
 struct GateHost {
     EdenDsmodHostApi api{};
     std::map<std::string, int64_t> ints;
-    int64_t turn_view = 0;
+    std::map<std::string, std::string> texts;
+    std::set<std::string> floats;
+    int64_t turn_view = 0, markers = 1;
 
     GateHost() {
         api.userdata = this;
         api.publish_i64 = [](void* p, const char* k, int64_t v) { static_cast<GateHost*>(p)->ints[k] = v; };
-        api.publish_f64 = [](void*, const char*, double) {};
-        api.publish_text = [](void*, const char*, const char*) {};
+        api.publish_f64 = [](void* p, const char* k, double) { static_cast<GateHost*>(p)->floats.insert(k); };
+        api.publish_text = [](void* p, const char* k, const char* v) { static_cast<GateHost*>(p)->texts[k] = v; };
         api.read_memory = [](void*, uint64_t, void*, size_t) -> EdenDsmodBool { return EDEN_DSMOD_FALSE; };
         api.get_i64 = [](void* p, const char* k, int64_t fallback) -> int64_t {
-            return std::strcmp(k, "@flag:ffr.turn_view") == 0 ? static_cast<GateHost*>(p)->turn_view : fallback;
+            const auto* h = static_cast<GateHost*>(p);
+            return std::strcmp(k, "@flag:ffr.turn_view") == 0 ? h->turn_view : std::strcmp(k, "@flag:ffr.markers") == 0 ? h->markers : fallback;
         };
     }
 };
+
+// Everything one sample publishes, with the Markers box as given
+GateHost Published(Instance& in, int64_t markers) {
+    GateHost h;
+    h.markers = markers;
+    in.ticks = 1;
+    Sample(&in, &h.api);
+    return h;
+}
 
 std::map<std::string, int64_t> Gates(Instance& in, int64_t turn_view = 0) {
     GateHost h;
@@ -321,6 +334,26 @@ void SessionChecks() {
     maps.view.tab = ffr::kTabMap;
     OnAction(&maps, "drawer", 0);
     assert(!maps.view.drawer_monsters && OnAction(&maps, "mtap", second) == EDEN_DSMOD_FALSE);  // (closed: nothing to tap)
+
+    // the Markers box unticked: every marker goes but the player (icons and NPC marks, objectives, edge arrows, the world's pins and
+    // their names), the islands stay; the box's own picture says it, and the page key follows it
+    Instance marked;
+    MapState(marked, false, false, -1);
+    marked.state.map.icons = {{1, 1, "ICON_MAP_L_Shop"}, {2, 2, "!"}};
+    marked.state.map.goals = {{1, 2, true, false}};
+    marked.frame = Frame(marked.state.map);
+    auto on = Published(marked, 1);
+    assert(on.texts.count("ffr.map.icon0.src") && on.texts.count("ffr.map.icon1.src") && on.texts.count("ffr.map.goal0.src"));
+    assert(on.ints["ffr.map.markers"] == 1 && on.texts["ffr.map.markers_src"] == "module:ffr:chk:1" && marked.view.markers);
+    const auto shown = ViewKey(marked.view);
+    auto off = Published(marked, 0);
+    assert(!off.texts.count("ffr.map.icon0.src") && !off.texts.count("ffr.map.goal0.src") && off.floats.count("ffr.map.px") == on.floats.count("ffr.map.px"));
+    assert(off.texts["ffr.map.markers_src"] == "module:ffr:chk:0" && !marked.view.markers && ViewKey(marked.view) != shown);
+    Instance world;
+    MapState(world, true, false, -1);
+    on = Published(world, 1), off = Published(world, 0);
+    assert(on.texts.count("ffr.map.lm0.src") && !off.texts.count("ffr.map.lm0.src") && !off.texts.count("ffr.map.lmn0.src"));
+    assert(on.texts.count("ffr.map.isl0_0.src") && off.texts.count("ffr.map.isl0_0.src"));
 
     // the victory's Rewards / Report: the switch over the results only, a new page key, and each victory opens on the Rewards
     Instance won;
