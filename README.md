@@ -175,7 +175,7 @@ The companion ships no game art: it uses your own game files.
 <details>
 <summary>Screenshots and details</summary>
 
-`0100152000022000` · game version 4.0.1, 4.0.0 or 3.0.3 (CTGP-DX v1.1.1 on 3.0.3) · companion 1.0.1
+`0100152000022000` · game version 4.0.1, 4.0.0 or 3.0.3 (CTGP-DX v1.1.1 on 3.0.3) · companion 1.0.2
 
 Game version 4.0.1 support by [AntonyKor](https://github.com/AntonyKor).
 

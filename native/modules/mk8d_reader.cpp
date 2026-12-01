@@ -552,9 +552,9 @@ constexpr u64 DriverRecordSize = 0x244, RecordFlags = 0x60;
 constexpr int RacePhaseInitialized = 1;
 constexpr int CupNameEntries = 0x18;
 /// A mod's extra cups (ParseCupsTable): cup indices follow the game's 25 cups (the last is the
-/// battle cup), course ids its 123; there are at most 7.
+/// battle cup), course ids its 123. How many there are is the host's business.
 constexpr int FirstExtraCup = 25, FirstExtraCourse = Mk8dIds::MaxCourseRaw + 1;
-constexpr std::size_t MaxExtraCups = 7, MaxCupsTable = 64 * 1024;
+constexpr std::size_t MaxCupsTable = 64 * 1024;
 // Horn (PinPlayerInput, PinHornEvent, PinHornFill ... PinHornPlay): the horn is action bit 8
 // (0x100) of the player's action word. No button maps it (4.0.0: action 8 mask 0; 3.0.3: the
 // hard-coded mapper never sets it); the game raises it from the one-shot request byte
@@ -1033,10 +1033,10 @@ Reader::CtEntry Reader::ReadCtEntry(int raw) const {
 /// reads the same table and hands out the ids). Tab-separated rows, the cups in order:
 ///   cup    <name label> <icon name> <4 track folders>
 ///   track  <folder> <name label> <prefix label or -> <sound bank track>
-/// Other rows are not the reader's. Empty when a row cannot be used, as the host then takes none.
+/// Other rows and further columns are not the reader's. Empty when a row cannot be used.
 std::vector<Reader::CtEntry> Reader::ParseCupsTable(std::string_view text) {
     const auto name_ok = [](std::string_view s) {
-        return !s.empty() && s.size() < 32 && std::all_of(s.begin(), s.end(), [](char c) {
+        return !s.empty() && std::all_of(s.begin(), s.end(), [](char c) {
             return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') ||
                    c == '_';
         });
@@ -1061,8 +1061,7 @@ std::vector<Reader::CtEntry> Reader::ParseCupsTable(std::string_view text) {
             at = tab + 1;
         }
         if (f[0] == "cup") {
-            if (f.size() != 7 || label_of(f[1]) < 0 || !name_ok(f[2]) ||
-                courses.size() == 4 * MaxExtraCups)
+            if (f.size() < 7 || label_of(f[1]) < 0 || !name_ok(f[2]))
                 return {};
             const int cup = FirstExtraCup + static_cast<int>(courses.size() / 4);
             for (std::size_t k = 3; k < 7; ++k) {
@@ -1079,7 +1078,7 @@ std::vector<Reader::CtEntry> Reader::ParseCupsTable(std::string_view text) {
                 courses.push_back(std::move(e));
             }
         } else if (f[0] == "track") {
-            if (f.size() != 5 || !name_ok(f[1]) || label_of(f[2]) < 0)
+            if (f.size() < 3 || !name_ok(f[1]) || label_of(f[2]) < 0)
                 return {};
             name_labels.emplace(f[1], label_of(f[2]));
         }
@@ -1506,7 +1505,7 @@ Snapshot Reader::ReadSnapshot() {
     s.course = course <= static_cast<u32>(Mk8dIds::MaxCourseRaw) ? static_cast<int>(course) : -1;
     if (s.course < 0 && (ct_ok || !extra_courses.empty()) && course <= ctgp::MaxEntries) {
         // CTGP-DX course ids (123..186): the plugin's own table entry names folder, cup, text.
-        // 4.0.1 with a mod's extra cups (123..150): the mod's cups table does.
+        // 4.0.1 with a mod's extra cups (123 and up): the mod's cups table does.
         if (ct_entry.raw != static_cast<int>(course) || !ct_entry.ok)
             ct_entry = ReadCtEntry(static_cast<int>(course));
         if (ct_entry.ok) {

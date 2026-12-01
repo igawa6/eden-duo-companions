@@ -1085,7 +1085,38 @@ void TestExtraCups() {
     m.destroy(inst);
 }
 
-/// No table, one the host refuses, or another build: the extra ids stay unknown.
+/// As many cups as CTGP Deluxe has, with columns and rows the reader does not know.
+void TestManyCups() {
+    Host h;
+    BuildGame401(h);
+    std::string& table = h.romfs["Peanuts/cups.tsv"];
+    for (int c = 0; c < 16; ++c) {
+        std::string tracks;
+        for (int k = 0; k < 4; ++k) {
+            const std::string folder = "CT_" + std::to_string(4 * c + k);
+            tracks += "\t" + folder;
+            table += "track\t" + folder + "\t" + std::to_string(12401 + 4 * c + k) +
+                     "\t-\tGu_City\tlater\n";
+        }
+        table += "cup\t" + std::to_string(12301 + c) + "\tIcon" + std::to_string(c) + tracks + "\n";
+    }
+    table += "later\tx\n";
+    const auto api = v401::Api(h);
+    const auto& m = Module();
+    void* inst = m.create(&api, "{}");
+    assert(inst);
+    for (const int i : {0, 27, 28, 63}) {
+        Race(m, inst, h, api, static_cast<u32>(123 + i));
+        assert(h.ints["mk.course"] == 123 + i && h.ints["mk.cup"] == 25 + i / 4);
+        assert(h.texts["mk.course_folder"] == "CT_" + std::to_string(i));
+        assert(h.texts["mk.cup_key"] == "module:mk8d:cup/Icon" + std::to_string(i / 4));
+    }
+    Race(m, inst, h, api, 123 + 64);
+    assert(h.ints["mk.course"] == -1);
+    m.destroy(inst);
+}
+
+/// No table, one that cannot be used, or another build: the extra ids stay unknown.
 void TestNoExtraCups() {
     const auto course = [](const std::string& table, bool v400) {
         Host h;
@@ -1118,10 +1149,6 @@ void TestNoExtraCups() {
     assert(course(edited("track\tCT_36", "track\t../x"), false) == -1);
     assert(course(edited("12301", "12301x"), false) == -1);
     assert(course(edited("\tCT_33\n", "\n"), false) == -1);
-    std::string eight = Cups + "\n";
-    for (int i = 0; i < 6; ++i)
-        eight += "cup\t12303\tCoin\tCT_30\tCT_31\tCT_32\tCT_33\n";
-    assert(course(eight, false) == -1);
 }
 } // namespace v401
 
@@ -1139,6 +1166,7 @@ int main() {
     v303::TestHorn();
     v303::TestCtgpWindow();
     v401::TestExtraCups();
+    v401::TestManyCups();
     v401::TestNoExtraCups();
     std::puts("dsmod-mk8d-reader: passed");
     return 0;
