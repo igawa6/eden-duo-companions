@@ -62,6 +62,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 42 | [Mario & Luigi: Brothership](#mario--luigi-brothership) | `01006D0017F7A000` | 1.0.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/mario-and-luigi-brothership-1.0.0) | ⭐<br><a href="https://ko-fi.com/fabvx"><img src="https://img.shields.io/badge/fabvx-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Support fabvx on Ko-fi"></a> |
 | 43 | [Metroid Prime Remastered](#metroid-prime-remastered) | `010012101468C000` | 1.0.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/metroid-prime-remastered-1.0.0) | ⭐<br><a href="https://github.com/dhjohn0"><img src="https://img.shields.io/badge/dhjohn0-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="dhjohn0"></a> |
 | 44 | [The Legend of Zelda: Tears of the Kingdom Purah Pad](#the-legend-of-zelda-tears-of-the-kingdom-purah-pad) | `0100F2C0115B6000` | 1.0.0 – 1.2.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/tears-of-the-kingdom-purah-pad-1.0.0-sickops) | ⭐<br><a href="https://ko-fi.com/sickops"><img src="https://img.shields.io/badge/Sickops-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Support Sickops on Ko-fi"></a> |
+| 45 | [Xenoblade Chronicles 3](#xenoblade-chronicles-3) | `010074F013262000` | 2.2.0 | | ⭐<br><a href="https://github.com/arlomonroe"><img src="https://img.shields.io/badge/arlomonroe-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="arlomonroe"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1475,6 +1476,47 @@ original art ([ASSETS.md](packages/MetroidPrimeRemastered/ASSETS.md)).
 Requires Eden Duo 1.1.0 or newer (runtime 17).
 
 Contributed by [dhjohn0](https://github.com/dhjohn0). Code: GPL-3.0-or-later. [Build and test](packages/MetroidPrimeRemastered/README.md)
+
+</details>
+
+---
+
+<a id="xenoblade-chronicles-3"></a>
+
+## Xenoblade Chronicles 3
+
+⭐ <a href="https://github.com/arlomonroe"><img src="https://img.shields.io/badge/arlomonroe-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="arlomonroe"></a>
+
+<details>
+<summary>Screenshots and details</summary>
+
+`010074F013262000` · game version 2.2.0 (main `82D187FE9EF9BE92`) · runtime 25
+
+| Map | Party | Character |
+|:---:|:---:|:---:|
+| <img src="screenshots/xenoblade-chronicles-3/map.png" width="300" alt="Xenoblade Chronicles 3: area map"> | <img src="screenshots/xenoblade-chronicles-3/party.png" width="300" alt="Xenoblade Chronicles 3: party"> | <img src="screenshots/xenoblade-chronicles-3/character.png" width="300" alt="Xenoblade Chronicles 3: character"> |
+
+| Quests | Items |
+|:---:|:---:|
+| <img src="screenshots/xenoblade-chronicles-3/quests.png" width="300" alt="Xenoblade Chronicles 3: quests"> | <img src="screenshots/xenoblade-chronicles-3/items.png" width="300" alt="Xenoblade Chronicles 3: items"> |
+
+The area map, the party, quests and items on the second screen, drawn with the game's own menu art. Requires Eden Duo 1.4.0 or newer (runtime 25).
+
+**This companion changes your game.** Skip travel, placing and removing the user marker, equipping accessories and gems, changing class, setting arts and master skills, acquiring Soul Tree nodes, activating a quest and quick save all run the game's own routines, as if you had done them in its menus. The game saves those changes as usual. Keep a backup of your save.
+
+- **Map.** The area map of the floor you are on, with your arrow, the explored fog, and the region and floor name. Discovered landmarks, colonies, locations, secrets and rest spots, and the main story and tracked quest markers. Gimmick icons from the game's own area-map sheet: containers, ether channels, named graves, doors, elevators, ladders, climbable walls, grapple points, fabricators, supply drops and points of interest. Opened containers stay hidden. Filter chips for each group. Drag to pan and pinch to zoom.
+- **Marker.** Place, move and remove your own marker on the floor.
+- **Skip travel.** A list of the region's discovered landmarks and rest spots.
+- **World map.** The game's world painting. Discovered regions can be tapped to open that region's map, and a region with more than one floor has a Regions list.
+- **Party.** The six members with portrait, class, role, rank, level and HP, plus the meal effect and its time left, Nopon coins and ether cylinders.
+- **Character.** Class, CP, talent art, class arts, master arts, skills, gems, accessories and stats. Open another class to change to it. Interlink shows its arts and skills, SP and Soul Tree progress, and a Soul Tree node can be acquired. Gems and accessories can be equipped or removed, and class arts and master skills can be set.
+- **Quests.** Story, standard, hero and completed quests, with the summary, conditions, rewards and an Activate button for a quest that is not tracked. Colony cards list what a colony still needs and where it grows.
+- **Items.** Key items, collectibles, accessories, gems, precious items and pouch items, with rarity, value, how many you own and, for collectibles, where they are found. The list can be sorted.
+- **Gold and quick save.** Shown on every page. Quick save runs the game's own autosave.
+- **Limits.** Game version 2.2.0 only; on any other version the companion does not load. Soldier's husks are not shown. A gimmick is hidden by the fog and, for a container, once it is opened; the game's other show conditions are not applied. Tested on an AYN Thor.
+
+The companion ships no game art: the maps, icons, portraits, fonts and text are read from your own game files.
+Code: GPL-3.0-or-later.
 
 </details>
 
