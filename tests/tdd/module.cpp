@@ -2,6 +2,74 @@
 #include "0100606026F12000.cpp"
 #include <cassert>
 
+// ---- The gates per state ----
+// What the module publishes in each representative state, from its own Sample: tests/tdd/test_manifest.py runs
+// `dsmod-ffr-test gates` and checks the manifest's tap areas against them, state by state.
+namespace {
+struct GateHost {
+    EdenDsmodHostApi api{};
+    std::map<std::string, int64_t> ints;
+    int64_t turn_view = 0;
+
+    GateHost() {
+        api.userdata = this;
+        api.publish_i64 = [](void* p, const char* k, int64_t v) { static_cast<GateHost*>(p)->ints[k] = v; };
+        api.publish_f64 = [](void*, const char*, double) {};
+        api.publish_text = [](void*, const char*, const char*) {};
+        api.read_memory = [](void*, uint64_t, void*, size_t) -> EdenDsmodBool { return EDEN_DSMOD_FALSE; };
+        api.get_i64 = [](void* p, const char* k, int64_t fallback) -> int64_t {
+            return std::strcmp(k, "@flag:ffr.turn_view") == 0 ? static_cast<GateHost*>(p)->turn_view : fallback;
+        };
+    }
+};
+
+std::map<std::string, int64_t> Gates(Instance& in, int64_t turn_view = 0) {
+    GateHost h;
+    h.turn_view = turn_view;
+    in.ticks = 1;  // (not a full read: the state set here is published as it is)
+    Sample(&in, &h.api);
+    return h.ints;
+}
+
+ffr::GameState Loaded() {
+    ffr::GameState s;
+    s.in_game = s.save_ok = true;
+    s.party = {1001};
+    ffr::UnitState u;
+    u.id = 1001, u.hp = 100;
+    s.units.push_back(u);
+    return s;
+}
+
+// a town with the world behind it (the scope switch), or the world map itself; a place card open or not
+void MapState(Instance& in, bool world, bool world_view, int card) {
+    in.state = Loaded();
+    auto& m = in.state.map;
+    m.valid = true, m.world = world, m.map_id = world ? 1000 : 2010;
+    const ffr::Island island{1, "FFRS/Content/UI/Textures/MapCapture/Wld/Wld_1.uasset", 0, 0, 500, 500};
+    (world ? m.islands : m.world_islands) = {island};
+    if (!world) m.texture = "town", m.bw = m.bh = 100;
+    ffr::Landmark place;
+    place.map_id = 3000, place.visited = true;
+    m.landmarks = {place};
+    in.frame = Frame(m), in.wframe = WorldFrame(m);
+    in.view.tab = ffr::kTabMap, in.view.map_ok = true;
+    in.world_view = world_view, in.card = card;
+}
+
+void Battle(Instance& in, bool won) {
+    in.state = Loaded();
+    in.state.in_battle = true;
+    ffr::BattleUnit foe;
+    foe.id = 40, foe.enemy = true, foe.hp = foe.max_hp = 100, foe.unit = 1;
+    in.state.battle = {foe};
+    in.state.result.showing = won;
+    if (won) in.state.result.units = {{1001, 10, 20, 1, 1, 0, false}};
+    in.view.tab = ffr::kTabBattle;
+}
+}  // namespace
+
+
 void SessionChecks() {
     ffr::MapState map;
     map.valid = true;
@@ -221,6 +289,39 @@ void SessionChecks() {
     StepTalk(&dex, quiet, again);
     assert(dex.dex.entries.empty() && dex.view.tab == ffr::kTabMap && dex.view.dex_sort == ffr::kDexByWins);
 
+    // the map's drawers: a handle only with something in it, toggled on the Map tab, the panel's gate and a new page key; a monster
+    // tapped in it opens the Bestiary on that monster, its row in view
+    Instance maps;
+    MapState(maps, false, false, -1);
+    assert(Gates(maps)["ffr.map.dm"] == 0 && OnAction(&maps, "drawer", 0) == EDEN_DSMOD_FALSE);  // (nothing met here)
+    ffr::BestiaryEntry goblin{5}, bat{6}, crab{9};
+    goblin.locations = {{2010, "Kol"}}, bat.locations = {{2010, "Kol"}}, crab.locations = {{1000, ""}};
+    goblin.drops.item[0] = 101, goblin.drops.rate[0] = 25;
+    for (int id : {20, 21, 22, 23, 24, 25, 26, 27, 28, 29}) maps.state.bestiary.push_back(ffr::BestiaryEntry{id});  // (others, elsewhere)
+    maps.state.bestiary.insert(maps.state.bestiary.end(), {goblin, bat, crab});
+    auto gates = Gates(maps);
+    assert(gates["ffr.map.dm"] == 1 && gates["ffr.map.dm_open"] == 0 && gates["ffr.map.dl"] == 1 && gates["ffr.map.dl_open"] == 0);
+    const auto closed = ViewKey(maps.view);
+    assert(OnAction(&maps, "drawer", 0) == EDEN_DSMOD_TRUE && maps.view.drawer_monsters && ViewKey(maps.view) != closed);
+    const auto monsters = ViewKey(maps.view);
+    assert(OnAction(&maps, "drawer", 1) == EDEN_DSMOD_TRUE && maps.view.drawer_loot && ViewKey(maps.view) != monsters);
+    gates = Gates(maps);
+    assert(gates["ffr.map.dm_open"] == 1 && gates["ffr.map.dl_open"] == 1);
+    maps.world_view = true;  // the world seen from the town: its own monsters
+    gates = Gates(maps);
+    assert(gates["ffr.map.dm"] == 1 && gates["ffr.map.dl"] == 0);
+    maps.world_view = false;
+    const int64_t second = int64_t(ffr::kDrawerHeadH + ffr::kDrawerRowH + 10);  // (the bat's row; x 0 in the panel)
+    assert(OnAction(&maps, "mtap", int64_t(ffr::kDrawerHeadH - 10)) == EDEN_DSMOD_FALSE);  // (its header)
+    assert(OnAction(&maps, "mtap", second) == EDEN_DSMOD_TRUE && maps.view.tab == ffr::kTabBestiary && maps.view.dex_sel == 6);
+    const auto rows = ffr::DexRows(maps.state.bestiary);
+    int bat_row = -1;
+    for (int i = 0; i < int(rows.size()); ++i) if (!rows[size_t(i)].header && maps.state.bestiary[size_t(rows[size_t(i)].entry)].id == 6) bat_row = i;
+    assert(bat_row >= maps.view.dex_scroll && bat_row < maps.view.dex_scroll + ffr::kDexRows);
+    maps.view.tab = ffr::kTabMap;
+    OnAction(&maps, "drawer", 0);
+    assert(!maps.view.drawer_monsters && OnAction(&maps, "mtap", second) == EDEN_DSMOD_FALSE);  // (closed: nothing to tap)
+
     // the victory's Rewards / Report: the switch over the results only, a new page key, and each victory opens on the Rewards
     Instance won;
     won.view.tab = ffr::kTabBattle;
@@ -243,72 +344,6 @@ void SessionChecks() {
     assert(won.view.victory_view == 0);
 }
 
-// ---- The gates per state ----
-// What the module publishes in each representative state, from its own Sample: tests/tdd/test_manifest.py runs
-// `dsmod-ffr-test gates` and checks the manifest's tap areas against them, state by state.
-namespace {
-struct GateHost {
-    EdenDsmodHostApi api{};
-    std::map<std::string, int64_t> ints;
-    int64_t turn_view = 0;
-
-    GateHost() {
-        api.userdata = this;
-        api.publish_i64 = [](void* p, const char* k, int64_t v) { static_cast<GateHost*>(p)->ints[k] = v; };
-        api.publish_f64 = [](void*, const char*, double) {};
-        api.publish_text = [](void*, const char*, const char*) {};
-        api.read_memory = [](void*, uint64_t, void*, size_t) -> EdenDsmodBool { return EDEN_DSMOD_FALSE; };
-        api.get_i64 = [](void* p, const char* k, int64_t fallback) -> int64_t {
-            return std::strcmp(k, "@flag:ffr.turn_view") == 0 ? static_cast<GateHost*>(p)->turn_view : fallback;
-        };
-    }
-};
-
-std::map<std::string, int64_t> Gates(Instance& in, int64_t turn_view = 0) {
-    GateHost h;
-    h.turn_view = turn_view;
-    in.ticks = 1;  // (not a full read: the state set here is published as it is)
-    Sample(&in, &h.api);
-    return h.ints;
-}
-
-ffr::GameState Loaded() {
-    ffr::GameState s;
-    s.in_game = s.save_ok = true;
-    s.party = {1001};
-    ffr::UnitState u;
-    u.id = 1001, u.hp = 100;
-    s.units.push_back(u);
-    return s;
-}
-
-// a town with the world behind it (the scope switch), or the world map itself; a place card open or not
-void MapState(Instance& in, bool world, bool world_view, int card) {
-    in.state = Loaded();
-    auto& m = in.state.map;
-    m.valid = true, m.world = world, m.map_id = world ? 1000 : 2010;
-    const ffr::Island island{1, "FFRS/Content/UI/Textures/MapCapture/Wld/Wld_1.uasset", 0, 0, 500, 500};
-    (world ? m.islands : m.world_islands) = {island};
-    if (!world) m.texture = "town", m.bw = m.bh = 100;
-    ffr::Landmark place;
-    place.map_id = 3000, place.visited = true;
-    m.landmarks = {place};
-    in.frame = Frame(m), in.wframe = WorldFrame(m);
-    in.view.tab = ffr::kTabMap, in.view.map_ok = true;
-    in.world_view = world_view, in.card = card;
-}
-
-void Battle(Instance& in, bool won) {
-    in.state = Loaded();
-    in.state.in_battle = true;
-    ffr::BattleUnit foe;
-    foe.id = 40, foe.enemy = true, foe.hp = foe.max_hp = 100, foe.unit = 1;
-    in.state.battle = {foe};
-    in.state.result.showing = won;
-    if (won) in.state.result.units = {{1001, 10, 20, 1, 1, 0, false}};
-    in.view.tab = ffr::kTabBattle;
-}
-}  // namespace
 
 void PrintGates() {
     std::vector<std::pair<std::string, std::map<std::string, int64_t>>> states;
@@ -339,6 +374,15 @@ void PrintGates() {
         Instance in;
         MapState(in, false, true, 3000);
         states.push_back({"map_world_from_town_card", Gates(in)});
+    }
+    {
+        Instance in;
+        MapState(in, false, false, -1);
+        ffr::BestiaryEntry goblin{5};
+        goblin.locations = {{2010, "Kol"}}, goblin.drops.item[0] = 101;
+        in.state.bestiary = {goblin};
+        in.view.drawer_monsters = in.view.drawer_loot = true;
+        states.push_back({"map_town_drawers", Gates(in)});
     }
     {
         Instance in;

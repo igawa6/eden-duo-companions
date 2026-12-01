@@ -166,6 +166,21 @@
    "action": "travel_cancel",
    "argument": 0
   },
+  "drawer0": {
+   "kind": "module",
+   "action": "drawer",
+   "argument": 0
+  },
+  "drawer1": {
+   "kind": "module",
+   "action": "drawer",
+   "argument": 1
+  },
+  "mtap": {
+   "kind": "module",
+   "action": "mtap",
+   "argument": "$payload"
+  },
   "btap": {
    "kind": "module",
    "action": "btap",
@@ -1075,6 +1090,91 @@
      "on_tap": "travel_cancel",
      "need_bind": "ffr.map.card_cancel",
      "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      108,
+      236,
+      440,
+      564
+     ],
+     "src_bind": "ffr.map.dm_src",
+     "need_bind": "ffr.map.dm_open",
+     "input_block": true
+    },
+    {
+     "type": "image",
+     "rect": [
+      30,
+      476,
+      72,
+      128
+     ],
+     "src_bind": "ffr.map.dmh_src",
+     "need_bind": "ffr.map.dm"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      30,
+      472,
+      76,
+      136
+     ],
+     "color": "#00000000",
+     "on_tap": "drawer0",
+     "need_bind": "ffr.map.dm",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      652,
+      236,
+      440,
+      564
+     ],
+     "src_bind": "ffr.map.dl_src",
+     "need_bind": "ffr.map.dl_open",
+     "input_block": true
+    },
+    {
+     "type": "image",
+     "rect": [
+      1138,
+      476,
+      72,
+      128
+     ],
+     "src_bind": "ffr.map.dlh_src",
+     "need_bind": "ffr.map.dl"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1134,
+      472,
+      76,
+      136
+     ],
+     "color": "#00000000",
+     "on_tap": "drawer1",
+     "need_bind": "ffr.map.dl",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      108,
+      236,
+      440,
+      564
+     ],
+     "color": "#00000000",
+     "on_tap": "mtap",
+     "need_bind": "ffr.map.dm_open",
+     "payload": "$tap"
     },
     {
      "type": "rect",

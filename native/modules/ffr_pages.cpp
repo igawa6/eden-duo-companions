@@ -1226,21 +1226,121 @@ void Map(Canvas& c, const GameState& s, const Art& a) {
     c.Text(*a.regular, MapHint(s.map), kW / 2, kMapY + kMapH / 2, 36, kInkDim, Align::Center);
     if (!s.map.valid) return;
 
-    // the header is above the host's map widget
-    std::string info;
-    if (s.map.danger >= 0) info = "Danger " + std::to_string(s.map.danger);
-    std::string monsters;
-    for (const BestiaryEntry& entry : s.bestiary) {
-        if (!entry.locations.count(s.map.map_id)) continue;
-        if (!monsters.empty()) monsters += ", ";
-        monsters += UnitName(a, entry.id);
-    }
-    if (!monsters.empty()) {
-        if (!info.empty()) info += " · ";
-        info += "Encountered here: " + monsters;
-    }
-    if (!info.empty()) c.Text(*a.regular, info, 92, 102, 22, kInkDim, Align::Left, kW - 122);
+    // the header is above the host's map widget (the monsters met here: the left drawer)
+    if (s.map.danger >= 0) c.Text(*a.regular, "Danger " + std::to_string(s.map.danger), 92, 102, 22, kInkDim, Align::Left, kW - 122);
 }
+
+} // namespace
+
+// ---- The map's drawers ----
+std::vector<const BestiaryEntry*> DrawerMonsters(const GameState& s, int map_id) {
+    std::vector<const BestiaryEntry*> out;
+    for (const BestiaryEntry& e : s.bestiary)
+        if (e.locations.count(map_id)) out.push_back(&e);
+
+    return out;
+}
+
+std::vector<LootRow> DrawerLoot(const GameState& s, int map_id) {
+    std::vector<LootRow> rows;
+    for (const BestiaryEntry* e : DrawerMonsters(s, map_id))
+        for (int k = 0; k < 2; ++k) {
+            const int item = e->drops.item[k];
+            if (item <= 0) continue;
+            auto it = std::find_if(rows.begin(), rows.end(), [&](const LootRow& r) { return r.item == item; });
+            if (it == rows.end()) it = rows.insert(rows.end(), LootRow{item});
+            it->from.push_back({e->id, k == 1, e->drops.rate[k]});
+        }
+
+    return rows;
+}
+
+std::string LootLine(const LootDrop& d, const Art& a) {
+    return UnitName(a, d.monster) + " · " + (d.rare ? "Rare" : "Normal") + " · rate " + (d.rate >= 0 ? std::to_string(d.rate) : "?");
+}
+
+int DrawerHit(int y) { return y < kDrawerHeadH ? -1 : (y - kDrawerHeadH) / kDrawerRowH; }
+
+namespace {
+const Image* TimelineFace(const Art& a, const BattleUnit& b);  // (the turn order's, below)
+
+// A drawer's panel: its frame and title, then rows of kDrawerRowH (as many as fit; "+n more" for the rest)
+Canvas DrawerPanel(const Art& a, const std::string& title, int rows, int n) {
+    Canvas c(kDrawerW, kDrawerH);
+    c.Fill(0, 0, kDrawerW, kDrawerH, C(0xF00E1A23));
+    c.GradientV(0, 0, kDrawerW, kDrawerHeadH, C(0xFF1B2C38), C(0xFF0E1A23));
+    c.Frame(0, 0, kDrawerW, kDrawerH, 2, kLine);
+    c.Text(*a.title, title, 20, 38, 30, kGold, Align::Left, kDrawerW - 120);
+    c.Text(*a.regular, std::to_string(n), kDrawerW - 20, 38, 24, kInkDim, Align::Right);
+    GlowLine(c, 10, kDrawerHeadH - 4, kDrawerW - 20, kLineDim);
+    if (n > rows) c.Text(*a.regular, "+" + std::to_string(n - rows) + " more", kDrawerW - 20, kDrawerH - 12, 20, kInkDim, Align::Right);
+    return c;
+}
+} // namespace
+
+Canvas MonsterDrawer(const GameState& s, int map_id, const Art& a) {
+    const auto monsters = DrawerMonsters(s, map_id);
+    const int rows = (kDrawerH - kDrawerHeadH - 24) / kDrawerRowH;
+    Canvas c = DrawerPanel(a, "Monsters here", rows, int(monsters.size()));
+
+    // each monster: its face, name, level, boss and wins, the weaknesses revealed
+    for (int i = 0; i < int(monsters.size()) && i < rows; ++i) {
+        const BestiaryEntry& e = *monsters[size_t(i)];
+        const int y = kDrawerHeadH + i * kDrawerRowH;
+        BattleUnit face;
+        face.enemy = true, face.id = e.id, face.face = e.face;
+        c.Fill(8, y + 6, 72, 72, kFoeBack);
+        if (const Image* f = TimelineFace(a, face)) c.BlitFit(*f, 8, y + 6, 72, 72);
+        c.Text(*a.bold, UnitName(a, e.id), 94, y + 32, 26, kInk, Align::Left, kDrawerW - 110);
+        std::string about = e.level > 0 ? "Lv " + std::to_string(e.level) : "";
+        if (e.boss) about += (about.empty() ? "" : " · ") + std::string("Boss");
+        if (e.defeats > 0) about += (about.empty() ? "" : " · ") + std::string("Won x") + std::to_string(e.defeats);
+        c.Text(*a.regular, about, 94, y + 58, 20, kInkDim, Align::Left, kDrawerW - 110);
+        c.Text(*a.regular, AffinityLine(e.aff, s, e.id), 94, y + 82, 18, kGold, Align::Left, kDrawerW - 110);
+        GlowLine(c, 10, y + kDrawerRowH - 2, kDrawerW - 20, kLineDim);
+    }
+
+    return c;
+}
+
+Canvas LootDrawer(const GameState& s, int map_id, const Art& a) {
+    g_icon_state = &s;  // (the equipment's icons by their detail type)
+    const auto loot = DrawerLoot(s, map_id);
+    const int rows = (kDrawerH - kDrawerHeadH - 24) / kDrawerRowH;
+    Canvas c = DrawerPanel(a, "Loot", rows, int(loot.size()));
+
+    // each item: its icon and name, then who drops it (two at most)
+    for (int i = 0; i < int(loot.size()) && i < rows; ++i) {
+        const LootRow& r = loot[size_t(i)];
+        const int y = kDrawerHeadH + i * kDrawerRowH;
+        if (const Image* ic = a.image(ItemIcon(r.item))) c.Blit(*ic, 12, y + 10, 48, 48);
+        c.Text(*a.bold, ItemName(a, r.item), 72, y + 32, 26, kInk, Align::Left, kDrawerW - 90);
+        for (size_t k = 0; k < r.from.size() && k < 2; ++k) {
+            const std::string more = k == 1 && r.from.size() > 2 ? "  +" + std::to_string(r.from.size() - 2) : "";
+            c.Text(*a.regular, LootLine(r.from[k], a) + more, 72, y + 58 + 24 * int(k), 19, r.from[k].rare ? kGold : kInkDim, Align::Left, kDrawerW - 90);
+        }
+        GlowLine(c, 10, y + kDrawerRowH - 2, kDrawerW - 20, kLineDim);
+    }
+
+    return c;
+}
+
+Canvas DrawerHandle(bool left, bool open) {
+    Canvas c(kHandleW, kHandleH);
+    c.Fill(0, 0, kHandleW, kHandleH, C(0xF00E1A23));
+    c.Frame(0, 0, kHandleW, kHandleH, 2, open ? kGold : kLine);
+    TabGlyph(c, left ? kTabBestiary : kTabItems, (kHandleW - 52) / 2, 14, 1.f);
+
+    // the arrow: out of the map's edge to open, back to it to close
+    const bool right = left != open;
+    const float cx = kHandleW / 2.f, cy = kHandleH - 32.f;
+    if (right) c.Triangle(cx - 9, cy - 14, cx - 9, cy + 14, cx + 11, cy, open ? kGold : kInk);
+    else c.Triangle(cx + 9, cy - 14, cx + 9, cy + 14, cx - 11, cy, open ? kGold : kInk);
+
+    return c;
+}
+
+namespace {
 
 // ---- Battle ----
 // The top half is the battlefield as the game lays it out (enemies left, the party right); the bottom half is the game's

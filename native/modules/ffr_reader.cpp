@@ -29,7 +29,6 @@ constexpr BuildRoots kBuilds[] = {
 // Reflection offsets (UE 5.6 dump of /Script/mucha, tools/ffr/NOTES.md)
 constexpr uint64_t kSaveMgrGameSave = 0x60;
 constexpr uint64_t kSaveMap = 0x1a8, kSavePerMap = 0x1c8;  // CPP_MuchaGameSaveData.Map, SaveData_Map.perMapSaveDataMap
-constexpr int32_t kWorldMapId = 1000;  // the world map (DA_WldMapParameter.WldMapId)
 constexpr uint64_t kSavePlayer = 0x28, kSaveUnitParams = 0x60, kSaveParty = 0x90, kSaveInventory = 0xa8, kSaveVisions = 0x118;
 constexpr size_t kUnitParamSize = 0xa0;
 constexpr uint64_t kMiniAreaMgr = 0x80, kMiniPropKey = 0x88, kMiniPlayerLoc = 0x170;
@@ -131,7 +130,7 @@ uint64_t GameState::Hash() const {
     for (auto& [id, wins] : stats.wins_before) mix(&id, 4), mix(&wins, 4);
     for (const auto& e : bestiary) {
         mix(&e.id, 4), mix(&e.seen, 4), mix(&e.level, 4), mix(&e.max_hp, 4), mix(&e.defeats, 4), mix(&e.aff.ok, 1), mix(e.aff.of, 9);
-        mix(&e.race.value, 4), mix(e.race.name.data(), e.race.name.size()), mix(&e.exp, 4), mix(&e.gil, 4);
+        mix(&e.race.value, 4), mix(e.race.name.data(), e.race.name.size()), mix(&e.exp, 4), mix(&e.gil, 4), mix(&e.drops, sizeof e.drops);
         for (const auto& [id, label] : e.locations) {
             mix(&id, 4);
             mix(label.data(), label.size());
@@ -1281,7 +1280,7 @@ void Reader::ReadTableEnemies(GameState& s) {
     // the enemies fought now: their base EXP and gil from the table (the Bestiary keeps them after the battle)
     for (BattleUnit& b : s.battle) {
         const auto t = s.table_enemies.find(b.id);
-        if (b.enemy && t != s.table_enemies.end()) b.exp = t->second.exp, b.gil = t->second.gil;
+        if (b.enemy && t != s.table_enemies.end()) b.exp = t->second.exp, b.gil = t->second.gil, b.drops = t->second.drops;
     }
 }
 
@@ -2048,6 +2047,13 @@ AffinityLayout AffinityLayoutOf(uint64_t unit_param, const MemRead& read, const 
     const Property exp = FindProperty(unit_param, "Experience", read, name), gil = FindProperty(unit_param, "Money", read, name);
     l.rewards = exp.cls == "IntProperty" && exp.offset == 0x154 && gil.cls == "IntProperty" && gil.offset == 0x158;
 
+    // the drops: four Int where diagnostic 6 read them, each on its own
+    static const char* const kDrops[4] = {"DropNormalItem", "DropNormalItemRate", "DropRareItem", "DropRareItemRate"};
+    for (int k = 0; k < 4; ++k) {
+        const Property p = FindProperty(unit_param, kDrops[k], read, name);
+        l.drops[k] = p.cls == "IntProperty" && p.offset == 0x15c + 4 * k;
+    }
+
     const Property list = FindProperty(unit_param, "ElementResistanceList", read, name);
     const auto [key, value] = MapTypes(list, read, name);  // (another shape, such as an array of pairs, is not read)
     if (!Primitive(key.size) || !Primitive(value.size)) return l;
@@ -2536,6 +2542,12 @@ BestiaryEntry TableEnemy(int id, uint64_t row, const AffinityLayout& l, bool hp_
     e.race = ReadRace(row, l, read);
     int32_t reward[2] = {-1, -1};  // Experience +0x154, Money +0x158: the table's values (the difficulty's effect is not known)
     if (l.rewards && read(row + 0x154, reward, sizeof reward)) e.exp = std::max(reward[0], -1), e.gil = std::max(reward[1], -1);
+    int32_t drops[4] = {-1, -1, -1, -1};  // DropNormalItem, its rate, DropRareItem, its rate (+0x15c on)
+    if (read(row + 0x15c, drops, sizeof drops))
+        for (int k = 0; k < 2; ++k) {
+            if (l.drops[2 * k]) e.drops.item[k] = std::max(drops[2 * k], -1);
+            if (l.drops[2 * k + 1]) e.drops.rate[k] = std::max(drops[2 * k + 1], -1);
+        }
 
     return e;
 }
@@ -3129,6 +3141,7 @@ std::vector<BestiaryEntry> MergeBestiary(const std::vector<BestiaryEntry>& met, 
         if (e.race.value == 0 && table(e.id)) e.race = table(e.id)->race;
         if (e.exp < 0 && table(e.id)) e.exp = table(e.id)->exp;
         if (e.gil < 0 && table(e.id)) e.gil = table(e.id)->gil;
+        if (e.drops.item[0] < 0 && e.drops.item[1] < 0 && table(e.id)) e.drops = table(e.id)->drops;
     }
 
     // then the save's other monsters, by id (allies, the guest and visions are not monsters)
@@ -3180,6 +3193,7 @@ void NoteEnemies(BestiaryLog& b, const std::vector<BattleUnit>& battle, bool in_
         if (u.race.value > 0) it->race = u.race;
         if (u.exp >= 0) it->exp = u.exp;
         if (u.gil >= 0) it->gil = u.gil;
+        if (u.drops.item[0] >= 0 || u.drops.item[1] >= 0) it->drops = u.drops;
 
         // keep the place captured at battle start, including for units that join later
         if (b.battle_map > 0) {

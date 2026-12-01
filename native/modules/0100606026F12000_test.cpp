@@ -1942,6 +1942,77 @@ void BestiaryRewards() {
     CHECK(t.Hash() != key);
 }
 
+// The map's drawers: the monsters met on the map shown (this launch's battles: their locations), and what they drop (UNIT_PARAMETER's
+// DropNormalItem +0x15c, DropNormalItemRate +0x160, DropRareItem +0x164, DropRareItemRate +0x168, read by name column by column,
+// diagnostic 6), grouped by item: an item 0 is none, an item not read is left out, a rate not read says so, a rate has no unit
+void MapDrawers() {
+    Image m;
+    auto unit_param = [&](int rare_at) {
+        return m.ustruct("UNIT_PARAMETER", {m.boolean("IsBoss", 0x150, 0, 0x01), m.prop("IntProperty", "FaceIconId", 0x188, 4),
+                                            m.prop("IntProperty", "DropNormalItem", 0x15c, 4), m.prop("IntProperty", "DropNormalItemRate", 0x160, 4),
+                                            m.prop("IntProperty", "DropRareItem", rare_at, 4), m.prop("IntProperty", "DropRareItemRate", 0x168, 4)});
+    };
+    const ffr::AffinityLayout l = ffr::AffinityLayoutOf(unit_param(0x164), m.read(), m.name());
+    CHECK(l.drops[0] && l.drops[1] && l.drops[2] && l.drops[3] && !l.ok);  // (no affinities in this struct: the drops stand apart)
+    const ffr::AffinityLayout moved = ffr::AffinityLayoutOf(unit_param(0x16c), m.read(), m.name());
+    CHECK(moved.drops[0] && moved.drops[1] && !moved.drops[2] && moved.drops[3]);
+    auto row = [&](int normal, int normal_rate, int rare, int rare_rate) {
+        const uint64_t at = m.alloc(0x200);
+        m.put(at + 0x38, 9, 4), m.put(at + 0x15c, uint64_t(normal), 4), m.put(at + 0x160, uint64_t(normal_rate), 4);
+        m.put(at + 0x164, uint64_t(rare), 4), m.put(at + 0x168, uint64_t(rare_rate), 4);
+        return at;
+    };
+    auto e = ffr::TableEnemy(5, row(101, 25, 102, 5), l, true, 1, m.read());
+    CHECK(e.drops.item[0] == 101 && e.drops.rate[0] == 25 && e.drops.item[1] == 102 && e.drops.rate[1] == 5);
+    e = ffr::TableEnemy(5, row(101, 25, 102, 5), moved, true, 1, m.read());
+    CHECK(e.drops.item[0] == 101 && e.drops.item[1] == -1 && e.drops.rate[1] == 5);  // (the rare item's column refused alone)
+    CHECK(ffr::TableEnemy(5, row(101, 25, 102, 5), ffr::AffinityLayout{}, true, 1, m.read()).drops.item[0] == -1);
+    // a met enemy keeps the drops its battle gave it; the Bestiary takes the table's for one without them
+    ffr::BestiaryLog log;
+    ffr::BattleUnit foe = Foe(5);
+    foe.drops = e.drops;
+    ffr::NoteEnemies(log, {foe}, true);
+    CHECK(log.entries[0].drops.item[0] == 101);
+    ffr::GameState t;
+    t.records_ok = true;
+    t.table_enemies[7].drops.item[0] = 103;
+    CHECK(ffr::MergeBestiary({ffr::BestiaryEntry{7}}, t)[0].drops.item[0] == 103);
+
+    // the drawers on map 2010: 5 and 6 met there (and 8, whose drops are not read), 7 only out in the world
+    ffr::GameState s;
+    ffr::BestiaryEntry a{5}, b{6}, c{7}, d{8};
+    a.locations = {{2010, "Kol"}}, b.locations = {{2010, "Kol"}, {1000, ""}}, c.locations = {{1000, ""}}, d.locations = {{2010, "Kol"}};
+    a.drops.item[0] = 101, a.drops.rate[0] = 25, a.drops.item[1] = 102, a.drops.rate[1] = 5;
+    b.drops.item[0] = 101, b.drops.rate[0] = 40, b.drops.item[1] = 0, b.drops.rate[1] = 0;  // (no rare item)
+    c.drops.item[0] = 103, c.drops.rate[0] = -1;
+    s.bestiary = {a, b, c, d};
+    const auto here = ffr::DrawerMonsters(s, 2010);
+    CHECK(here.size() == 3 && here[0]->id == 5 && here[1]->id == 6 && here[2]->id == 8);
+    const auto loot = ffr::DrawerLoot(s, 2010);
+    CHECK(loot.size() == 2 && loot[0].item == 101 && loot[0].from.size() == 2 && loot[1].item == 102 && loot[1].from.size() == 1);
+    CHECK(loot[0].from[1].monster == 6 && !loot[0].from[1].rare && loot[0].from[1].rate == 40 && loot[1].from[0].rare);
+    const auto world = ffr::DrawerLoot(s, 1000);
+    CHECK(world.size() == 2 && world[0].item == 101 && world[1].item == 103);
+    CHECK(ffr::DrawerMonsters(s, 3000).empty() && ffr::DrawerLoot(s, 3000).empty());
+    ffr::Art art;
+    art.text = [](const std::string& ns, const std::string& k) { return ns == "ST_UnitName" && k == "UnitName5" ? std::string("Goblin") : std::string(); };
+    CHECK(ffr::LootLine(loot[1].from[0], art) == "Goblin · Rare · rate 5");
+    CHECK(ffr::LootLine(world[1].from[0], art) == "Unit 7 · Normal · rate ?");  // (no unit: never a % before the recette)
+    // a row of the monsters' drawer at its height, none in its header
+    CHECK(ffr::DrawerHit(ffr::kDrawerHeadH - 1) == -1 && ffr::DrawerHit(ffr::kDrawerHeadH) == 0 && ffr::DrawerHit(ffr::kDrawerHeadH + ffr::kDrawerRowH) == 1);
+    // the panels and the handles draw; the drops are part of the page's key
+    ffr::Font none;
+    art.image = [](const std::string&) -> const ffr::Image* { return nullptr; };
+    art.regular = art.bold = art.title = &none;
+    CHECK(ffr::MonsterDrawer(s, 2010, art).w() == ffr::kDrawerW && ffr::LootDrawer(s, 2010, art).h() == ffr::kDrawerH);
+    CHECK(ffr::DrawerHandle(true, false).w() == ffr::kHandleW);
+    const uint64_t key = s.Hash();
+    s.bestiary[0].drops.rate[0] = 30;
+    CHECK(s.Hash() != key);
+    // the handles at the middle of the map's edges, the panels clear of the map's other controls
+    CHECK(ffr::kHandleY + ffr::kHandleH / 2 == ffr::kMapY + ffr::kMapH / 2 && ffr::kDrawerLeftX + ffr::kDrawerW < ffr::kDrawerRightX);
+}
+
 // Battle: an enemy card shows only the affinities the player has revealed (scanned, or seen in a battle: the save's record) and "?"
 // for the rest, as the game does; "Not analyzed" before any, a mark when a read was refused. The cards keep their places.
 void Weaknesses() {
@@ -2661,6 +2732,7 @@ int main(int argc, char** argv) {
     BestiaryRaces();
     BestiarySorts();
     BestiaryRewards();
+    MapDrawers();
     Weaknesses();
     BattleAffinities();
     Statuses();

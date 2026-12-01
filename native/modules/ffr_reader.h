@@ -83,6 +83,11 @@ struct Race {
     int value = 0;
     std::string name;
 };
+// What a monster drops (its UNIT_PARAMETER row): [0] the normal item and its rate, [1] the rare one; -1 not read, item 0 none. The rate is
+// the table's raw number (its unit is not known).
+struct Drops {
+    int item[2] = {-1, -1}, rate[2] = {-1, -1};
+};
 // The save's record of a unit (CPP_MuchaGameSaveData.unitList, keyed by SaveId = the unit id for an enemy): scanned (Libra, the
 // analysis), battles won against it, and the elements whose reaction the player has seen (bit e for kElements[e])
 struct EnemyRecord {
@@ -153,6 +158,7 @@ struct AffinityLayout {
     std::map<int64_t, int> element_of, reaction_of;  // raw values -> kElements / kReactions index (-1: a name not known)
     std::map<int64_t, std::string> race_names;       // eRace raw value -> entry name ("" None); empty: Race not read
     bool rewards = false;                            // Experience +0x154 and Money +0x158 found (Int), apart from ok too
+    bool drops[4] = {};  // DropNormalItem +0x15c, DropNormalItemRate +0x160, DropRareItem +0x164, DropRareItemRate +0x168 (Int), each
 };
 AffinityLayout AffinityLayoutOf(uint64_t unit_param, const MemRead& read, const NameOf& name);
 Affinities ReadAffinities(uint64_t row, const AffinityLayout& l, const MemRead& read);
@@ -225,6 +231,7 @@ LevelGains ReadLevelGains(uint64_t unit_table, int unit_id, uint64_t list_table,
 bool Brackets(const std::vector<int>& curve, int level, int xp);
 int SavedExpLevel(int xp, const std::vector<int>& curve);
 struct BestiaryEntry;
+constexpr int kWorldMapId = 1000;  // the world map's id (DA_WldMapParameter.WldMapId): its battles' place
 // Whether a live unit's row (its CPP_UnitParameter +0xc8) copies this unit table row: id (+0x30: the live id +0xf8), Level (+0x38),
 // FaceIconId (+0x188) and IsBoss (under its mask)
 bool RowMatches(uint64_t live_row, uint64_t table_row, const AffinityLayout& l, const MemRead& read);
@@ -377,6 +384,7 @@ struct BattleUnit {
     Affinities aff;      // an enemy's reactions to the elements (its UNIT_PARAMETER row, held at +0xc8)
     Race race;           // an enemy's race (the same row)
     int exp = -1, gil = -1;  // an enemy's base EXP and gil (its unit table row: s.table_enemies), -1 not read
+    Drops drops;             // and what it drops (the same row)
     std::vector<UnitStatus> status;  // its ailments and stat changes (its view model), empty when none or not read
     bool status_ok = false;          // read and vouched (else the card shows none rather than a guess)
     int predicted_hp = -1;
@@ -396,6 +404,7 @@ struct BestiaryEntry {
     std::map<int, std::string> locations;  // map ids observed in this launch, with the name when available
     Race race;         // its race (its unit table row, or the battle's copy of it)
     int exp = -1, gil = -1;  // its unit table row's Experience and Money (the base values), -1 not read
+    Drops drops;             // its unit table row's drops
 };
 struct BestiaryLog {
     std::vector<BestiaryEntry> entries;  // in the order they were met

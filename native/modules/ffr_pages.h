@@ -31,6 +31,7 @@ struct View {
     // Bestiary: the list's scroll and the enemy shown (its unit id, -1 none: the choice stays with the enemy as the list grows)
     int dex_scroll = 0, dex_sel = -1;
     int dex_sort = 0;  // DexSort, kept for the launch (another game keeps it)
+    bool drawer_monsters = false, drawer_loot = false;  // the Map tab's drawers, open (closed at each launch and game)
     int battle_view = 0;             // the battle page: 0 the commands, 1 the turn order
     int victory_view = 0;            // the victory: 0 its Rewards, 1 its Report (each victory opens on the Rewards)
     int dialog_scroll = 0;           // the Dialog page: lines hidden below the view (0 follows the newest)
@@ -62,6 +63,11 @@ constexpr int kW = 1240, kH = 1080, kHeaderH = 112, kTabBarY = 968, kItemRowH = 
 constexpr int kPartyCardY = 132, kPartyCardH = 192, kPartyCardGap = 14, kPartyCards = 4;
 // The Map tab's live map (the manifest's map widgets draw inside this frame; the page draws the frame around it)
 constexpr int kMapX = 30, kMapY = kHeaderH + 16, kMapW = kW - 60, kMapH = kTabBarY - kMapY - 16;
+// The Map tab's drawers over the live map: the monsters met on the map shown (left) and what they drop (right), each behind a handle at
+// the middle of the map's edge, its panel beside it, clear of the breadcrumb, Back, the place card and the buttons on the right
+constexpr int kHandleW = 72, kHandleH = 128, kHandleY = kMapY + kMapH / 2 - kHandleH / 2;
+constexpr int kDrawerW = 440, kDrawerY = kMapY + 108, kDrawerH = 564, kDrawerRowH = 92, kDrawerHeadH = 56;
+constexpr int kDrawerLeftX = kMapX + kHandleW + 6, kDrawerRightX = kMapX + kMapW - 118 - kDrawerW;
 // The battle page's content, down to the foot of the screen (one tap area, the module hit-tests the tap point: BattleHit)
 constexpr int kBattleY = kHeaderH, kBattleH = kH - kHeaderH;
 // The battle header's switch between the commands and the turn order (two taps in the manifest), ending before the separator
@@ -200,6 +206,25 @@ struct TargetSheet {
 TargetSheet TargetOf(const Art& a, const GameState& s, int i);
 // The Bestiary card's rows (label, value) for an enemy: "Not readable yet" where nothing is read
 std::vector<std::pair<std::string, std::string>> BestiaryCard(const BestiaryEntry& e, const GameState& s);
+// The monsters met on a map (this launch's battles there), in the Bestiary's order
+std::vector<const BestiaryEntry*> DrawerMonsters(const GameState& s, int map_id);
+// What they drop, by item in the order first met (an item not read or 0 is left out): each monster, normal or rare, its raw rate
+struct LootDrop {
+    int monster = 0;
+    bool rare = false;
+    int rate = -1;
+};
+struct LootRow {
+    int item = 0;
+    std::vector<LootDrop> from;
+};
+std::vector<LootRow> DrawerLoot(const GameState& s, int map_id);
+std::string LootLine(const LootDrop& d, const Art& a);  // "Goblin · Rare · rate 5" ("rate ?" not read; no unit before the recette)
+int DrawerHit(int y);  // the monsters' panel: the row at y from its top, -1 for its header
+// The panels (kDrawerW x kDrawerH) and a handle (kHandleW x kHandleH: an arrow out, or in once open)
+Canvas MonsterDrawer(const GameState& s, int map_id, const Art& a);
+Canvas LootDrawer(const GameState& s, int map_id, const Art& a);
+Canvas DrawerHandle(bool left, bool open);
 // The Map page's text under the live map widget ("" over a map)
 std::string MapHint(const MapState& m);
 // The Logs page's header texts, top to bottom (the place's name, "Dialog Log" without one)

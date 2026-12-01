@@ -14,7 +14,7 @@ OVERLAPS = {
         "Back and the place card share 2 px (x 470-472) in the world view from a town: layout kept from the recette",
 }
 # Actions whose tap areas are new or moved since loop 9: at least 64 px on each side
-MIN_SIDE, SIZED = 64, {"bview0", "bview1", "vview0", "vview1"}
+MIN_SIDE, SIZED = 64, {"bview0", "bview1", "vview0", "vview1", "drawer0", "drawer1", "mtap"}
 
 
 def gate_open(gate, values):
@@ -114,3 +114,16 @@ class Manifest(unittest.TestCase):
         for w in widgets:
             if w.get("on_tap") in SIZED:
                 self.assertGreaterEqual(min(w["rect"][2], w["rect"][3]), MIN_SIDE, w["on_tap"])
+
+    def test_map_drawers(self):
+        manifest = json.loads(MANIFEST.read_text())
+        widgets = manifest["pages"][0]["widgets"]
+        panel = next(w for w in widgets if w.get("on_tap") == "mtap")
+        self.assertEqual(panel["rect"], [108, 236, 440, 564])  # ffr_pages.h kDrawerLeftX, kDrawerY, kDrawerW, kDrawerH
+        panels = [w for w in widgets if w.get("src_bind") in ("ffr.map.dm_src", "ffr.map.dl_src")]
+        self.assertEqual([p["rect"][0] for p in panels], [108, 652])  # kDrawerLeftX, kDrawerRightX
+        self.assertTrue(all(p["input_block"] for p in panels))
+        # the panels and handles come after the map widgets: the host draws them over the map
+        maps = [i for i, w in enumerate(widgets) if w["type"] == "map"]
+        self.assertTrue(all(widgets.index(p) > max(maps) for p in panels))
+        self.assertEqual(manifest["actions"]["mtap"], {"kind": "module", "action": "mtap", "argument": "$payload"})

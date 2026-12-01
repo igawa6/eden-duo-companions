@@ -410,6 +410,12 @@ bool MapAvailable(Instance* in, const ffr::GameState& s) {  // the Map tab has a
     return !m.texture.empty() && m.bw > 0 && m.bh > 0 && !in->assets.Failed(m.texture);
 }
 
+// The world from a town or dungeon (the scope switch) shows instead of the place's own map
+bool ShowWorld(const Instance* in) { return in->world_view && in->frame.mode == 1 && in->wframe.mode == 2; }
+
+// The map the Map tab shows: the one the player is in (the world map too: its battles keep its id), or the world seen from a town
+int ShownMap(const Instance* in) { return ShowWorld(in) ? ffr::kWorldMapId : in->state.map.map_id; }
+
 // One step of a tap's drive; called every tick while one runs (state_mu held)
 void StepDrive(Instance* in) {
     Drive& d = in->drive;
@@ -805,12 +811,23 @@ ffr::Art Words(Instance* in) {
     return a;
 }
 
+// What the module's pictures draw with: the game's texts, pictures and fonts (assets.mu held, the game files read)
+ffr::Art PageArt(Instance* in) {
+    ffr::Art a = Words(in);
+    a.image = [in](const std::string& path) { return in->assets.Image(path); };
+    a.regular = &in->assets.regular;
+    a.bold = &in->assets.bold;
+    a.title = &in->assets.title;
+
+    return a;
+}
+
 uint64_t ViewKey(const ffr::View& v) {
     uint64_t k = uint64_t(v.map_ok) << 60 | uint64_t(v.tab) | uint64_t(v.member + 1) << 4 | uint64_t(v.item_cat) << 12 | uint64_t(v.item_scroll) << 16 | uint64_t(v.item_sel + 1) << 32;
     auto mix = [&](uint64_t x) { k = (k ^ x) * 1099511628211ull; };
     mix(uint64_t(v.eq_member)), mix(uint64_t(v.eq_slot)), mix(uint64_t(v.eq_scroll)), mix(uint64_t(v.act)), mix(uint64_t(v.quest_act)), mix(uint64_t(v.wearable_known));
     mix(uint64_t(v.busy_unit + 1)), mix(uint64_t(v.busy_slot + 1)), mix(uint64_t(v.quest_cat)), mix(uint64_t(v.quest_scroll)), mix(uint64_t(v.quest_sel + 1));
-    mix(uint64_t(v.party_page)), mix(uint64_t(v.battle_view)), mix(uint64_t(v.victory_view)), mix(uint64_t(v.dialog_scroll)), mix(uint64_t(v.dex_scroll)), mix(uint64_t(v.dex_sel + 1)), mix(uint64_t(v.dex_sort));
+    mix(uint64_t(v.party_page)), mix(uint64_t(v.battle_view)), mix(uint64_t(v.victory_view)), mix(uint64_t(v.drawer_monsters)), mix(uint64_t(v.drawer_loot) + 2), mix(uint64_t(v.dialog_scroll)), mix(uint64_t(v.dex_scroll)), mix(uint64_t(v.dex_sel + 1)), mix(uint64_t(v.dex_sort));
     for (int id : v.wearable) mix(uint64_t(id));
     for (auto& f : v.fx) { mix(uint64_t(f.unit)), mix(uint64_t(f.slot + 1)); for (char ch : f.text) mix(uint64_t(uint8_t(ch))); }
     return k;
@@ -1020,7 +1037,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
     host->publish_i64(host->userdata, "ffr.battle_menu", in->view.tab == ffr::kTabBattle && in->state.in_battle && !in->state.result.showing && in->view.battle_view == 0);
     // The live map: the frame's statics and the player, every tick (the host keeps nothing between samples)
     // In a town or dungeon the scope switch may show the world instead (its own frame, the player at the place they are in)
-    const bool show_world = in->world_view && in->frame.mode == 1 && in->wframe.mode == 2;
+    const bool show_world = ShowWorld(in);
     const MapFrame& f = show_world ? in->wframe : in->frame;
     const ffr::MapState& ms = in->state.map;
     const ffr::Landmark* here = ms.here >= 0 && ms.here < int(ms.landmarks.size()) ? &ms.landmarks[size_t(ms.here)] : nullptr;
@@ -1186,6 +1203,24 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
             host->publish_text(host->userdata, "ffr.map.card_src", (std::string(kKeys) + "card:" + st + (st == 'R' ? std::string(1, why ? why : '?') : "") + ":" + kind + ":" + PlaceName(in, *cl)).c_str());
         }
     }
+    {  // the drawers: the monsters met on the map shown and their loot, each handle only with something in it
+        const int shown = ShownMap(in);
+        const bool monsters = on_map && !ffr::DrawerMonsters(in->state, shown).empty();
+        const bool loot = on_map && !ffr::DrawerLoot(in->state, shown).empty();
+        host->publish_i64(host->userdata, "ffr.map.dm", monsters);
+        host->publish_i64(host->userdata, "ffr.map.dm_open", monsters && in->view.drawer_monsters);
+        host->publish_i64(host->userdata, "ffr.map.dl", loot);
+        host->publish_i64(host->userdata, "ffr.map.dl_open", loot && in->view.drawer_loot);
+        const std::string panel = std::to_string(shown) + ":" + std::to_string(in->serial);  // (a new page: drawn again)
+        if (monsters) {
+            host->publish_text(host->userdata, "ffr.map.dm_src", (std::string(kKeys) + "drw:m:" + panel).c_str());
+            host->publish_text(host->userdata, "ffr.map.dmh_src", (std::string(kKeys) + "dh:m:" + (in->view.drawer_monsters ? "1" : "0")).c_str());
+        }
+        if (loot) {
+            host->publish_text(host->userdata, "ffr.map.dl_src", (std::string(kKeys) + "drw:l:" + panel).c_str());
+            host->publish_text(host->userdata, "ffr.map.dlh_src", (std::string(kKeys) + "dh:l:" + (in->view.drawer_loot ? "1" : "0")).c_str());
+        }
+    }
     host->publish_text(host->userdata, "ffr.page", in->page_key.c_str());
     {  // the quest's detail picture: its strips while it shows the chosen quest (ffr.qtext_id: a new quest scrolls back to the top)
         int sel = -1;
@@ -1221,6 +1256,17 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
 
 void Tick(void*, const EdenDsmodHostApi*) {}
 
+// state_mu held. The Bestiary on this monster, its row in view (its group's header just above it)
+void OpenBestiary(Instance* in, int id) {
+    ffr::View& v = in->view;
+    v.tab = ffr::kTabBestiary, v.member = -1, v.dex_sel = id;
+    in->talk.automatic = false, in->map_fallback = false;
+    const auto rows = ffr::DexRows(in->state.bestiary);
+    for (int i = 0; i < int(rows.size()); ++i)
+        if (!rows[size_t(i)].header && in->state.bestiary[size_t(rows[size_t(i)].entry)].id == id)
+            v.dex_scroll = std::max(0, std::min(i - 1, int(rows.size()) - ffr::kDexRows));
+}
+
 EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
     auto* in = static_cast<Instance*>(p);
     std::lock_guard<std::mutex> lk(in->state_mu);
@@ -1253,6 +1299,19 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         const bool won = v.tab == ffr::kTabBattle && in->state.in_battle && in->state.result.showing;
         if (!won || (arg != 0 && arg != 1) || arg == v.victory_view) return EDEN_DSMOD_FALSE;
         v.victory_view = int(arg);
+        Play(in, kSndCursor);
+    } else if (a == "drawer") {  // a drawer's handle on the Map tab: 0 the monsters, 1 their loot (open or closed)
+        const bool on_map = v.tab == ffr::kTabMap && v.map_ok && in->frame.mode;
+        const bool full = arg == 0 ? !ffr::DrawerMonsters(in->state, ShownMap(in)).empty() : !ffr::DrawerLoot(in->state, ShownMap(in)).empty();
+        if (!on_map || (arg != 0 && arg != 1) || !full) return EDEN_DSMOD_FALSE;
+        bool& open = arg == 0 ? v.drawer_monsters : v.drawer_loot;
+        open = !open;
+        Play(in, open ? kSndCursor : kSndCancel);
+    } else if (a == "mtap") {  // a monster in the drawer: its Bestiary card (the tap point packed as x << 32 | y, from the panel's top)
+        const int y = int(int32_t(uint64_t(arg) & 0xffffffffu)), row = ffr::DrawerHit(y);
+        const auto monsters = ffr::DrawerMonsters(in->state, ShownMap(in));
+        if (v.tab != ffr::kTabMap || !v.drawer_monsters || row < 0 || row >= int(monsters.size())) return EDEN_DSMOD_FALSE;
+        OpenBestiary(in, monsters[size_t(row)]->id);
         Play(in, kSndCursor);
     } else if (a == "zoom") {  // the map's following zoom: in (> 0) or out, refused at the limit
         const int kind = in->frame.mode == 2 || (in->world_view && in->frame.mode == 1) ? 1 : 0;
@@ -1711,6 +1770,17 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         if (im) c.BlitFit(*im, 0, 0, w, h, 1.f, true);
         return send(c);
     }
+    if (k.rfind("drw:", 0) == 0 && k.size() > 6) {  // drw:<m monsters | l loot>:<map id>:<page serial>: a drawer's panel
+        ffr::GameState s;
+        {
+            std::lock_guard<std::mutex> lk(in->state_mu);
+            s = in->state;
+        }
+        const int map_id = std::atoi(k.c_str() + 6);
+        const ffr::Art a = PageArt(in);
+        return send(k[4] == 'm' ? ffr::MonsterDrawer(s, map_id, a) : ffr::LootDrawer(s, map_id, a));
+    }
+    if (k.rfind("dh:", 0) == 0 && k.size() >= 6) return send(ffr::DrawerHandle(k[3] == 'm', k[5] == '1'));  // dh:<m | l>:<open>
     if (k == "blank") return send(ffr::Canvas(4, 4));  // transparent
     return false;
 }
@@ -1748,11 +1818,7 @@ EdenDsmodBool LoadImage(void* p, const EdenDsmodHostApi* host, const char* key, 
             sink(receiver, uint32_t(c.w()), uint32_t(c.h()), c.pixels().data(), c.pixels().size());
             return EDEN_DSMOD_TRUE;
         }
-        ffr::Art a = Words(in);
-        a.image = [&](const std::string& path) { return in->assets.Image(path); };
-        a.regular = &in->assets.regular;
-        a.bold = &in->assets.bold;
-        a.title = &in->assets.title;
+        const ffr::Art a = PageArt(in);
         ffr::ComposePage(c, s, v, a);
         MakeQuestDoc(in, s, v, a, art);
         sink(receiver, uint32_t(c.w()), uint32_t(c.h()), c.pixels().data(), c.pixels().size());

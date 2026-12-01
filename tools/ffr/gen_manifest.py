@@ -112,6 +112,20 @@ def main():
     widgets.append(tap([cx, cy, cw - 224, ch], "mark_close", "ffr.map.card"))
     widgets.append(tap([cx + cw - 224, cy, 224, ch], "travel", "ffr.map.card_go", haptic="light"))
     widgets.append(tap([cx + cw - 224, cy, 224, ch], "travel_cancel", "ffr.map.card_cancel", haptic="light"))
+    # The drawers over the live map (ffr_pages.h kHandle*, kDrawer*): a handle at the middle of each edge, only with something in it,
+    # opens or closes its panel; the monsters met on the map shown (left: a tap opens one's Bestiary card), their loot (right). The
+    # panels block the map's drags under them.
+    HW, HH, HY = 72, 128, MAP[1] + MAP[3] // 2 - 64
+    DW, DY, DH = 440, MAP[1] + 108, 564
+    DLX, DRX = MAP[0] + HW + 6, MAP[0] + MAP[2] - 118 - DW
+    for i, (key, hx, dx) in enumerate((("dm", MAP[0], DLX), ("dl", MAP[0] + MAP[2] - HW, DRX))):
+        actions[f"drawer{i}"] = {"kind": "module", "action": "drawer", "argument": i}
+        widgets.append({"type": "image", "rect": [dx, DY, DW, DH], "src_bind": f"ffr.map.{key}_src", "need_bind": f"ffr.map.{key}_open",
+                        "input_block": True})
+        widgets.append({"type": "image", "rect": [hx, HY, HW, HH], "src_bind": f"ffr.map.{key}h_src", "need_bind": f"ffr.map.{key}"})
+        widgets.append(tap([hx - 4 if i else hx, HY - 4, HW + 4, HH + 8], f"drawer{i}", f"ffr.map.{key}", haptic="light"))
+    actions["mtap"] = {"kind": "module", "action": "mtap", "argument": "$payload"}
+    widgets.append(tap([DLX, DY, DW, DH], "mtap", "ffr.map.dm_open", payload="$tap"))
     # The battle page (the whole screen below the header): the module hit-tests the tap point against the layout it drew
     actions["btap"] = {"kind": "module", "action": "btap", "argument": "$payload"}
     widgets.append(tap([0, HEADER_H, W, H - HEADER_H], "btap", "ffr.battle_menu", payload="$tap"))
