@@ -767,11 +767,18 @@ void SampleImpl(void *instance, const EdenDsmodHostApi *host) {
     const int saved_area = pla::ReadArea(*host, blocks);
     const auto override_area =
         host->get_i64 ? host->get_i64(host->userdata, "@flag:pla.area_override", 0) : 0;
-    // Existing image IDs are texture indices; 5 is the village. Its growth
-    // variant needs an owned current phase observation before map integration.
+    // Existing image IDs are texture indices; 5 is the village.
     const int area_number =
         override_area >= 1 && override_area <= 6 ? override_area - 1 : saved_area;
     const unsigned area = area_number == 0 ? 5 : area_number > 0 ? area_number - 1 : 0;
+    // The village map has six growth stages picked by the story phase; the map widget's
+    // image_bind draws that picture. Other areas publish nothing and keep their own image.
+    if (host->publish_text) {
+        const auto story = area == 5 ? pla::ReadStory(*host, blocks) : std::nullopt;
+        host->publish_i64(host->userdata, "pla.story_valid", story.has_value());
+        host->publish_text(host->userdata, "pla.map_image",
+                           area == 5 ? pla::MapArtKey(area, story).c_str() : "");
+    }
     host->publish_i64(host->userdata, "pla.area_valid", area_number >= 0);
     host->publish_i64(host->userdata, "pla.saved_area", saved_area);
     host->publish_i64(host->userdata, "pla.map_valid", p.valid && area_number >= 0);

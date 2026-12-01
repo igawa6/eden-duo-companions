@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "type": "dual-screen-mod",
+  "title_id": "0100F2C0115B6000",
+  "name": "Tears of the Kingdom Purah Pad",
+  "version": "1.0.0-sickops",
+  "min_runtime": 22,
+  "requires_module": true,
+  "module": {
+    "abi": 1,
+    "build_ids": [
+      "082CE09B06E33A12",
+      "D5AD6AC71EF53E3E",
+      "B424BE150A8E7D78",
+      "9A10ED9435C06733",
+      "6F32C68DD3BC7D77"
+    ],
+    "libraries": {
+      "android-arm64-v8a": {
+        "path": "modules/android-arm64-v8a/0100F2C0115B6000.so",
+        "sha256": "ae07035a3b6f63999847847a99b0eb3edb87dd1b670b4e7436bb792fb1e69bf6"
+      }
+    }
+  }
+}

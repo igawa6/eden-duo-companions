@@ -45,7 +45,9 @@ twice, keeping the last good copy when the two reads disagree.
 - **Position and heading:** the active player object; the heading comes from the change in
   position, so it shows the direction of travel.
 - **Area, Pokédex, Satchel, Missions, Recipes:** the game's save blocks (encrypted SCBlock
-  entries, decoded with the SCXorShift32 scheme also described by PKHeX/pkNX).
+  entries, decoded with the SCXorShift32 scheme also described by PKHeX/pkNX). The Jubilife
+  Village map has six growth stages; the story phase block picks the one the game itself would
+  draw, and the fully grown village is shown if that block can't be read.
 - **Party and throw selector:** the in-use party buffers and the throw selector state, so
   values change as soon as the game shows them.
 - **Battle:** the battle roster (species, form, level, HP, moves, PP, status) and the action

@@ -32,7 +32,7 @@ cmake -S native/modules -B build-native-linux -G Ninja \
   -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
 cmake --build build-native-linux --parallel 4 --target \
   dsmod-p5r dsmod-dread dsmod-mk8d dsmod-wonder dsmod-acnh dsmod-fe3h dsmod-isaac \
-  dsmod-lp dsmod-lp-pearl dsmod-ctr dsmod-dq3 dsmod-ce dsmod-p3p dsmod-fee
+  dsmod-lp dsmod-lp-pearl dsmod-ctr dsmod-dq3 dsmod-ce dsmod-p3p dsmod-fee dsmod-mpr
 ```
 
 To run the existing synthetic tests, configure another build with `-DBUILD_TESTING=ON`, build
@@ -46,6 +46,8 @@ passed to the release package script.
 Persona 3 Portable can also be configured on its own with `-DEDEN_P3P_STANDALONE=ON`.
 With `-DBUILD_TESTING=ON`, the default build includes `p3p-module-test` and CTest registers it
 as `dsmod-p3p`. See [the P3P tools](../tools/p3p/README.md) for standalone commands and compatibility.
+Metroid Prime Remastered can be configured without the unrelated modules' CPM dependencies with
+`-DEDEN_MPR_STANDALONE=ON`; build its `dsmod-mpr` target.
 
 ## Android arm64
 
@@ -57,7 +59,7 @@ cmake -S native/modules -B build-native-android -G Ninja \
   -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DEDEN_ACNH_BUILD_DIAGNOSTICS=OFF
 cmake --build build-native-android --parallel 4 --target \
   dsmod-p5r dsmod-dread dsmod-mk8d dsmod-wonder dsmod-acnh dsmod-fe3h dsmod-isaac \
-  dsmod-lp dsmod-lp-pearl dsmod-ctr dsmod-dq3 dsmod-ce dsmod-p3p dsmod-fee
+  dsmod-lp dsmod-lp-pearl dsmod-ctr dsmod-dq3 dsmod-ce dsmod-p3p dsmod-fee dsmod-mpr
 ```
 
 Keep this build outside Gradle's `.cxx` directories. Use `c++_static` so the installed module does
@@ -68,6 +70,7 @@ not require a separately distributed `libc++_shared.so`. ACNH diagnostics defaul
 | `dsmod-p5r` | `01005CA01580E000.so` |
 | `dsmod-p3p` | `0100DCD01525A000.so` |
 | `dsmod-dread` | `010093801237C000.so` |
+| `dsmod-mpr` | `010012101468C000.so` |
 | `dsmod-mk8d` | `0100152000022000.so` |
 | `dsmod-wonder` | `010015100B514000.so` |
 | `dsmod-acnh` | `01006F8002326000.so` |
@@ -83,7 +86,10 @@ not require a separately distributed `libc++_shared.so`. ACNH diagnostics defaul
 | `dsmod-cotl` (runtime 22) | `01002E7016C46000.so` |
 | `dsmod-ffr` (runtime 25) | `0100606026F12000.so` |
 | `dsmod-totk` (runtime 22, opt-in) | `0100F2C0115B6000.so` |
+| `dsmod-rtdx` (runtime 18) | `01003D200BAA2000.so` |
 | `dsmod-kirby` (runtime 17; research tools with `-DEDEN_KIRBY_BUILD_DEV=ON`, off by default) | `01006B601380E000.so` |
+| `dsmod-mlb` (runtime 22; research tools with `-DEDEN_MLB_BUILD_DEV=ON`, off by default) | `01006D0017F7A000.so` |
+| `dsmod-xc3` (runtime 25; the memory probe with `-DEDEN_XC3_BUILD_PROBE=ON`, off by default) | `010074F013262000.so` |
 
 Strip each platform's library with the matching toolchain's `llvm-strip --strip-all` and pass
 only those libraries to [`tools/build_release.sh`](../tools/build_release.sh), as documented in
@@ -111,6 +117,15 @@ from the player's own exefs `main`; the script checks every word of main the pla
 The opt-in `dsmod-totk` target is The Legend of Zelda: Tears of the Kingdom 1.4.3. It is read-only and needs no
 game files to test: `ctest --test-dir <build-directory> -R '^dsmod-totk$' --output-on-failure`. Package it with
 `GAMES=totk TOTK_LINUX_SO=… TOTK_ANDROID_SO=… tools/build_release.sh`; see [`../packages/TearsOfTheKingdom/README.md`](../packages/TearsOfTheKingdom/README.md).
+
+The opt-in `dsmod-xc3` target is the Xenoblade Chronicles 3 companion for version 2.2.0. Its tests need no game
+files: `ctest --test-dir <build-directory> -R '^dsmod-xc3-' --output-on-failure`. The release module leaves out
+the memory probe (`-DEDEN_XC3_BUILD_PROBE=ON` builds it in). Package it with `GAMES=xc3`, `XC3_LINUX_SO` and
+`XC3_ANDROID_SO`; see [`../packages/XenobladeChronicles3/README.md`](../packages/XenobladeChronicles3/README.md).
+Its skip travel, marker, class, art, skill, gem, accessory, Soul Tree, quest and quick-save actions use a
+format-2 guest helper, [`helper/xc3_guest_helper.S`](helper/xc3_guest_helper.S). The committed
+`packages/XenobladeChronicles3/dualscreen/guest/<build>/load-plan.json` is built from it by
+`tools/xenoblade-chronicles-3/build_helper_plan.py`, from the player's own exefs `main`.
 
 ## Source provenance
 

@@ -26,9 +26,12 @@ inline float ZoomWidth(int64_t level) {
 struct Transform {
     float x_scale, z_scale, x_offset, z_offset;
 };
-// Community lead: image pixels = 2 * (x,z). Keep each area's calibration here.
+// Community lead: image pixels = 2 * (x,z) for the five wild areas. Keep each area's
+// calibration here. Jubilife Village (texture 5) is drawn at a larger scale: fitted on desktop
+// 2026-12-01 against the game's own map cursor at three places (PLA-F03), residual about 1 px.
 inline constexpr std::array<Transform, 6> Transforms{
-    {{2, 2, 0, 0}, {2, 2, 0, 0}, {2, 2, 0, 0}, {2, 2, 0, 0}, {2, 2, 0, 0}, {2, 2, 0, 0}}};
+    {{2, 2, 0, 0}, {2, 2, 0, 0}, {2, 2, 0, 0}, {2, 2, 0, 0}, {2, 2, 0, 0},
+     {6.8533f, 6.8533f, -2276.2f, -2692.4f}}};
 inline std::array<float, 2> MapPixel(unsigned area, float x, float z) {
     const auto &t = Transforms.at(area);
     return {x * t.x_scale + t.x_offset, z * t.z_scale + t.z_offset};

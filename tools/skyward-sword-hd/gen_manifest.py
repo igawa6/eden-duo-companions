@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 PKG = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'packages', 'SkywardSwordHD')
 TITLE = '01002DA013484000'
-VERSION = '1.0.0'
+VERSION = '1.0.1'
 BUILD = '5441AF3C89F97E1D25A8CCF14C742BF82336D8A8'
 W, H = 1240, 1080
 # dev.46 (owner pick 2026-11-15: "use alt A, but top bar like bag pouch and gear use alt B", from
@@ -199,6 +199,8 @@ SKY_FOLLOW = 380000
 # picture with Link at (x, -z): the Ready minimap and the Map page's near view around Link, the far
 # view the whole Sky like the native.
 THUNDERHEAD_STAGE, THUNDERHEAD_NAME_ID, THUNDERHEAD_WINDOW = 'F023', 57, 150000
+# Every stage name the manifest compares against (stage_match), for the byte reads it needs.
+ALL_STAGE_NAMES = [a[0] for a in AREAS] + sum(ALIASES.values(), []) + [SKY[0], THUNDERHEAD_STAGE]
 # Altitude gauge: Link y mapped linearly between the native gauge's cloud (bottom) and sun (top).
 # Fitted live 2026-11-07 (owner label, three readings against the HUD gauge): about -31000 at
 # the cloud and +33000 at the sun. MEDIUM: three points, linearity not proven.
@@ -367,9 +369,31 @@ CONE_PREFETCH = {'group': 'conepf', 'count': 1, 'x': 'sshd.cone.pfu', 'y': 'sshd
 SLOT = 0x5AEAD54
 
 
-def stage_u64(name):
-    b = name.encode('ascii').ljust(8, b'\0')
-    return struct.unpack('<Q', b)[0]
+# The stage name is a char[8] at slot+0x531C. The game writes a new name with its NUL but does not
+# clear the bytes after it, so "F300" entered from "F300_4" reads F 3 0 0 \0 4 \0 \0 (issue #59):
+# the bytes after the terminator are garbage. The name is read as stage.id4 (u32, the first four
+# characters) plus one u8 per later byte (stage.b4 ...), and each stage is matched up to its NUL.
+STAGE_NAME_LEN = 8
+
+
+def stage_u32(name):
+    return struct.unpack('<I', name.encode('ascii')[:4].ljust(4, b'\0'))[0]
+
+
+def stage_match(name):
+    """Expression true when the live stage name is exactly `name` (bytes up to and including its NUL)."""
+    b = name.encode('ascii')
+    assert 0 < len(b) <= STAGE_NAME_LEN, name
+    terms = [f'stage.id4 == {stage_u32(name)}']
+    for i in range(4, min(len(b) + 1, STAGE_NAME_LEN)):
+        terms.append(f'stage.b{i} == {b[i] if i < len(b) else 0}')
+    return ' && '.join(terms)
+
+
+def stage_byte_points(names):
+    """Byte offsets (>= 4) any stage_match over `names` reads."""
+    top = min(max(len(n) for n in names) + 1, STAGE_NAME_LEN)
+    return list(range(4, top))
 
 
 def f32(x):
@@ -887,12 +911,12 @@ def build():
             cases.append(f'ru.n == {k} ? floor(rupees / {10 ** (k - 1 - i)}) % 10')
         digits.append({'name': f'ru.d{i}', 'expr': ' : '.join(cases) + ' : 0'})
         digits.append({'name': f'ru.show{i}', 'cmp': 'gt', 'a': 'ru.n', 'b': i})
-    stage_derived = [{'name': 'stage.is_' + st, 'expr': ' || '.join(
-        f'stage.id == {stage_u64(s)}' for s in [st] + ALIASES.get(st, []))} for st, *_ in AREAS]
-    stage_derived.append({'name': 'stage.unknown', 'expr': ' && '.join(
-        f'stage.id != {stage_u64(st)}' for st in [a[0] for a in AREAS] + ['F020', THUNDERHEAD_STAGE] +
-        sum(ALIASES.values(), []))})
-    stage_derived.append({'name': 'stage.is_F023', 'cmp': 'eq', 'a': 'stage.id', 'b': stage_u64(THUNDERHEAD_STAGE)})
+    stage_derived = [{'name': 'stage.is_' + st, 'expr': stage_match(st) if st not in ALIASES else ' || '.join(
+        f'({stage_match(s)})' for s in [st] + ALIASES[st])} for st, *_ in AREAS]
+    # unknown = none of the dedicated stages (each stage.is_<area> already covers its aliases)
+    stage_derived.append({'name': 'stage.unknown', 'expr': '!(' + ' || '.join(
+        'stage.is_' + st for st in [a[0] for a in AREAS] + ['F020', THUNDERHEAD_STAGE]) + ')'})
+    stage_derived.append({'name': 'stage.is_F023', 'expr': stage_match(THUNDERHEAD_STAGE)})
     # dungeon layout spoiler gate: the Dungeon Map flag is not found; the layout is shown only when
     # the player turns "Dungeon layout before the Map" on in Settings (default off: blank paper)
     stage_derived.append({'name': 'dmap.on', 'cmp': 'ne', 'a': '@flag:dmap.layout', 'b': 0})
@@ -981,7 +1005,9 @@ def build():
             'hearts.base_q': {'type': 'u16', 'addr': f'main+{SLOT + 0x5302:#x}'},
             # main+0x5AEB51C = slot+0x7C8 (a cheat list's prose says +0x6C8; its address is +0x7C8)
             'arrows': {'type': 'u8', 'addr': f'main+{SLOT + 0xA62:#x}'},
-            'stage.id': {'type': 'u64', 'addr': f'main+{SLOT + 0x531C:#x}'},
+            'stage.id4': {'type': 'u32', 'addr': f'main+{SLOT + 0x531C:#x}'},
+            **{f'stage.b{i}': {'type': 'u8', 'addr': f'main+{SLOT + 0x531C + i:#x}'}
+               for i in stage_byte_points(ALL_STAGE_NAMES)},
             **{f'dfl.{i}': {'type': 'u16', 'addr': f'main+{SLOT + 0xA64 + 16 * i:#x}'} for i in sorted(set(DUNGEON_INDEX.values()))},
             'wings': {'type': 'u16', 'addr': 'main+0x6186B32'},
             'stamina': {'type': 'u32', 'addr': 'main+0x6244B58'},
@@ -1092,7 +1118,7 @@ def build():
     manifest['derived'] += [
         {'name': 'scene.title', 'expr': 'scene.name4 == 1399221364'},
         {'name': 'sword.none', 'expr': '!sshd.sword.has'},
-        {'name': 'page.mode', 'expr': '(scene.title || stage.id == 0 || abs(link.x) + abs(link.z) < 1) ? 0 : (stage.is_F020 ? 2 : 1)'}]
+        {'name': 'page.mode', 'expr': '(scene.title || stage.id4 == 0 || abs(link.x) + abs(link.z) < 1) ? 0 : (stage.is_F020 ? 2 : 1)'}]
     for act in ('spin_h', 'spin_v'):
         manifest['actions'][act] = {'kind': 'module', 'action': act, 'argument': 0}
     manifest['page_binds'] = [
@@ -1105,7 +1131,7 @@ def build():
         {'name': 'wing.on1', 'expr': 'wings > 1'},
         {'name': 'wing.on2', 'expr': 'wings > 2'},
         {'name': 'sky.v', 'expr': '-link.z'},
-        {'name': 'stage.is_F020', 'cmp': 'eq', 'a': 'stage.id', 'b': stage_u64('F020')},
+        {'name': 'stage.is_F020', 'expr': stage_match('F020')},
         # 0 at the cloud, -(GH-110) px at the sun
         {'name': 'alt.dy', 'expr': f'-clamp((link.y - ({ALT_LO})) / ({ALT_HI - ALT_LO}), 0, 1) * {GH - 110}',
          'floor': True},

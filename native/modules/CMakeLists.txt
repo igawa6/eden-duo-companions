@@ -36,6 +36,16 @@ endforeach()
 set(EDEN_CPM_CACHE "${EDEN_SOURCE_ROOT}/.cache/cpm" CACHE PATH
     "Eden CPM cache containing header-only module dependencies")
 
+option(EDEN_MPR_STANDALONE "Configure only the Metroid Prime Remastered module" OFF)
+if(NOT EDEN_MPR_STANDALONE AND NOT EDEN_FFR_STANDALONE)  # (each standalone build configures its own module only)
+    find_path(EDEN_FMT_INCLUDE_DIR fmt/format.h
+        HINTS "${EDEN_CPM_CACHE}/fmt/12.1.0/include"
+        NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+    find_path(EDEN_NLOHMANN_JSON_INCLUDE_DIR nlohmann/json.hpp
+        HINTS "${EDEN_CPM_CACHE}/nlohmann_json/v3.12.0/include"
+        NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+endif()
+
 # dsmod_add_module(<target> TITLE <title id> SOURCES <file>... EXPORTS <symbol>...
 #                  [EXCLUDE_FROM_ALL] [INCLUDE_DIRECTORIES <dir>...] [COMPILE_DEFINITIONS <def>...])
 # One title module: <title id>.so with hidden visibility, C++20, the ABI headers and the module
@@ -239,6 +249,27 @@ dsmod_add_module(dsmod-dread EXCLUDE_FROM_ALL
         eden_dsmod_get_data_extensions
     INCLUDE_DIRECTORIES "${EDEN_FMT_INCLUDE_DIR}" "${EDEN_NLOHMANN_JSON_INCLUDE_DIR}"
     COMPILE_DEFINITIONS FMT_HEADER_ONLY=1)
+
+# Metroid Prime Remastered 1.0.0: live status, Inventory and Log Book readers, plus a map and
+# selector art decoded from the player's own PAK files. mpr_pak_paths.inc contains paths only.
+dsmod_add_module(dsmod-mpr EXCLUDE_FROM_ALL
+    TITLE 010012101468C000
+    SOURCES 010012101468C000.cpp mpr_pak_paths.inc
+        "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions
+    INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
+# Module table, exact build gate and a start with no game files, linked against the built module.
+if(BUILD_TESTING AND NOT ANDROID)
+    add_executable(mpr-module-test 010012101468C000_test.cpp)
+    target_compile_features(mpr-module-test PRIVATE cxx_std_20)
+    target_include_directories(mpr-module-test PRIVATE "${EDEN_SOURCE_ROOT}/src")
+    target_compile_options(mpr-module-test PRIVATE -UNDEBUG)
+    target_link_libraries(mpr-module-test PRIVATE dsmod-mpr)
+    add_test(NAME dsmod-mpr COMMAND mpr-module-test)
+endif()
+if(EDEN_MPR_STANDALONE)
+    return()
+endif()
 
 # MK8D: ABI glue (0100152000022000.cpp), the reader (mk8d_reader + its generated code pins:
 # mk8d_pins.inc for 4.0.0, mk8d_pins401.inc for 4.0.1, mk8d_pins303.inc + mk8d_pins303_ctgp.inc for 3.0.3 and CTGP-DX), the
@@ -1662,6 +1693,34 @@ if(BUILD_TESTING AND NOT ANDROID)
     dsmod_add_test(dsmod-totk KEEP_ASSERTS SOURCES 0100F2C0115B6000_test.cpp 0100F2C0115B6000.cpp)
 endif()
 
+# The Legend of Zelda: Tears of the Kingdom 1.0.0-1.2.0 (title 0100F2C0115B6000): Purah Pad edition (Sickops).
+# Icons, map tiles, game font and localized text are decoded at runtime from the player's own RomFS.
+# Same title as dsmod-totk, so the library goes to its own folder (totk-purahpad/0100F2C0115B6000.so)
+# and both targets can be built in one tree.
+dsmod_add_module(dsmod-totk-purahpad EXCLUDE_FROM_ALL
+    TITLE 0100F2C0115B6000
+    SOURCES totk_purahpad.cpp totk_assets.cpp totk_assets.h
+        totk_bonus_data.h totk_boss_data.h totk_bridge.h totk_combat_data.h
+        totk_data.h totk_extra_data.h totk_i18n.h totk_icon_aliases.h
+        totk_korok_hashes.h totk_msbt.h totk_quest_coords.h
+        totk_recipes.h totk_recipes_catalog.h totk_warp_unlock.h
+        ${WONDER_ZSTD_SOURCES}
+        "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions
+    INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder" "${WONDER_ZSTD_LIB}" "${WONDER_ZSTD_LIB}/common")
+set_target_properties(dsmod-totk-purahpad PROPERTIES
+    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/totk-purahpad")
+if(ANDROID)
+    target_link_libraries(dsmod-totk-purahpad PRIVATE log)
+endif()
+if(BUILD_TESTING AND NOT ANDROID)
+    add_executable(dsmod-totk-purahpad-test totk_purahpad_test.cpp)
+    target_compile_features(dsmod-totk-purahpad-test PRIVATE cxx_std_20)
+    target_include_directories(dsmod-totk-purahpad-test PRIVATE "${EDEN_SOURCE_ROOT}/src")
+    target_link_libraries(dsmod-totk-purahpad-test PRIVATE dsmod-totk-purahpad)
+    add_test(NAME dsmod-totk-purahpad COMMAND dsmod-totk-purahpad-test)
+endif()
+
 # Digimon Story Time Stranger 1.2.2 (build 135C83CDEA06AEC2): the Time Stranger Field Guide. Game pictures,
 # the game's menu font, game text and the guide's game data (prices, item descriptions, chests, wild Digimon,
 # side-quest rewards) are read at runtime from the player's own app_0 / app_text01 archives; the package ships
@@ -1673,6 +1732,23 @@ dsmod_add_module(dsmod-dsts EXCLUDE_FROM_ALL
     EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions)
 if(BUILD_TESTING AND NOT ANDROID)
     dsmod_add_test(dsmod-dsts KEEP_ASSERTS SOURCES 010062E01FE0C000_test.cpp 010062E01FE0C000.cpp)
+endif()
+
+# Pokemon Mystery Dungeon: Rescue Team DX 1.0.0 (builds 9DDA1EFEEF70DE46 and CA19D0695861144B): Explorer's Journal.
+# Pictures, the game's font, text and the guide's game data (camps, dungeons, items, Wonder Mail) are read at
+# runtime from the player's own romfs and asset bundles; the package ships identifiers, offsets and hashes only
+# (tools/rescue-team-dx). Test: synthetic tables, no game files needed.
+dsmod_add_module(dsmod-rtdx EXCLUDE_FROM_ALL
+    TITLE 01003D200BAA2000
+    SOURCES 01003D200BAA2000.cpp rtdx_art.cpp rtdx_db.cpp rtdx_ui.cpp
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions)
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-rtdx KEEP_ASSERTS SOURCES 01003D200BAA2000_test.cpp 01003D200BAA2000.cpp rtdx_art.cpp rtdx_ui.cpp)
+endif()
+if(BUILD_TESTING AND NOT ANDROID AND Python3_Interpreter_FOUND)
+    add_test(NAME dsmod-rtdx-package
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/rescue-team-dx/check_package.py")
+    set_tests_properties(dsmod-rtdx-package PROPERTIES SKIP_RETURN_CODE 77)
 endif()
 
 # Pokemon Legends: Arceus 1.1.1: map and guarded native throw selector; reuse the companion BNTX decoder.
@@ -1866,4 +1942,103 @@ if(NOT ANDROID)
     add_executable(xcx-still-tool EXCLUDE_FROM_ALL ../../tools/xcx/still_tool.cpp)
     target_compile_features(xcx-still-tool PRIVATE cxx_std_20)
     target_link_libraries(xcx-still-tool PRIVATE xcx-model-data)
+endif()
+
+# Mario & Luigi: Brothership 1.0.1 (main build BF0607AC795B593A): every picture, font and text decoded at runtime from
+# the player's own IoStore and pak files (Oodle through the vendored ooz above, BC textures, stb_truetype).
+# mlb_hook.s is not built here: tools/mlb/gen_load_plan.py assembles it into the package's load plan.
+file(READ "${CMAKE_CURRENT_LIST_DIR}/../../packages/MarioAndLuigiBrothership/package.json" MLB_PACKAGE)
+string(JSON MLB_VERSION GET "${MLB_PACKAGE}" version)
+set(MLB_MODULE_SOURCES
+    mlb_art.cpp mlb_art.h mlb_assets.cpp mlb_assets.h mlb_assets_battle.cpp mlb_assets_challenges.cpp
+    mlb_assets_chart.cpp mlb_assets_field.cpp mlb_assets_items.cpp mlb_assets_missions.cpp
+    mlb_assets_plugs.cpp mlb_assets_settings.cpp mlb_battle_art.cpp mlb_battle_art.h mlb_battle_layout.h
+    mlb_battle_page.cpp mlb_battle_page.h mlb_challenge_art.cpp mlb_challenge_art.h mlb_challenge_page.cpp
+    mlb_challenge_page.h mlb_chart.cpp mlb_chart.h mlb_field_art.cpp mlb_field_art.h mlb_field_page.cpp
+    mlb_field_page.h mlb_fps.cpp mlb_fps.h mlb_game.cpp mlb_game.h mlb_game_battle.cpp mlb_game_challenges.cpp
+    mlb_game_damage.cpp mlb_game_field.cpp mlb_game_gear.cpp mlb_game_items.cpp mlb_game_missions.cpp
+    mlb_game_ocean.cpp mlb_game_plugs.cpp mlb_game_settings.cpp mlb_gear_page.cpp mlb_gear_page.h
+    mlb_iostore.cpp mlb_iostore.h mlb_item_art.cpp mlb_item_art.h mlb_item_page.cpp mlb_item_page.h
+    mlb_locres.cpp mlb_locres.h mlb_map_pins.cpp mlb_map_pins.h mlb_mission_art.cpp mlb_mission_art.h
+    mlb_mission_page.cpp mlb_mission_page.h mlb_ocean_page.cpp mlb_ocean_page.h mlb_pak.cpp mlb_pak.h
+    mlb_pin.cpp mlb_pin.h mlb_plug_art.cpp mlb_plug_art.h mlb_plug_page.cpp mlb_plug_page.h mlb_research.cpp
+    mlb_research.h mlb_save_settings.cpp mlb_save_settings.h mlb_settings_page.cpp mlb_settings_page.h
+    mlb_ship_art.cpp mlb_ship_art.h mlb_stats.cpp mlb_stats.h mlb_tables.cpp mlb_tables.h mlb_texture.cpp
+    mlb_texture.h mlb_title.cpp mlb_title.h mlb_ue.cpp mlb_ue.h)
+# EDEN_MLB_BUILD_DEV compiles in the research tools (the ue_* actions bound by gen_manifest.py --dev and
+# user:ue_query.txt); the release module leaves them out.
+option(EDEN_MLB_BUILD_DEV "Include the Mario & Luigi: Brothership research tools" OFF)
+dsmod_add_module(dsmod-mlb EXCLUDE_FROM_ALL
+    TITLE 01006D0017F7A000
+    SOURCES 01006D0017F7A000.cpp ${MLB_MODULE_SOURCES} ${DQ3_OOZ_SOURCES}
+        "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions
+    INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder" "${CMAKE_CURRENT_LIST_DIR}/third_party"
+    COMPILE_DEFINITIONS MLB_VERSION="${MLB_VERSION}" MLB_DEV=$<BOOL:${EDEN_MLB_BUILD_DEV}>)
+if(BUILD_TESTING AND NOT ANDROID)
+    # the module table, the build gate and the actions it accepts, without a game; the -dev build (MLB_DEV, the
+    # research tools) must keep compiling and accept the research actions the release build refuses
+    dsmod_add_test(dsmod-mlb-module KEEP_ASSERTS
+        SOURCES mlb_module_test.cpp 01006D0017F7A000.cpp ${MLB_MODULE_SOURCES} ${DQ3_OOZ_SOURCES}
+            "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+        INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder" "${CMAKE_CURRENT_LIST_DIR}/third_party"
+        COMPILE_DEFINITIONS MLB_VERSION="${MLB_VERSION}" MLB_DEV=0)
+    dsmod_add_test(dsmod-mlb-module-dev KEEP_ASSERTS
+        SOURCES mlb_module_test.cpp 01006D0017F7A000.cpp ${MLB_MODULE_SOURCES} ${DQ3_OOZ_SOURCES}
+            "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+        INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder" "${CMAKE_CURRENT_LIST_DIR}/third_party"
+        COMPILE_DEFINITIONS MLB_VERSION="${MLB_VERSION}" MLB_DEV=1)
+endif()
+if(BUILD_TESTING AND NOT ANDROID)
+    find_package(Python3 COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+        # the committed manifest and load plan are what tools/mlb/gen_manifest.py and gen_load_plan.py make; the load
+        # plan's check assembles mlb_hook.s with the Android NDK's clang (EDEN_MLB_NDK or $NDK) and is skipped without it
+        add_test(NAME dsmod-mlb-manifest
+            COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/mlb/gen_manifest.py" --check)
+        set(EDEN_MLB_NDK "$ENV{NDK}" CACHE PATH "Android NDK root for the Brothership load plan check")
+        add_test(NAME dsmod-mlb-load-plan
+            COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/mlb/gen_load_plan.py" --check)
+        set_tests_properties(dsmod-mlb-load-plan PROPERTIES SKIP_RETURN_CODE 77)
+        if(EDEN_MLB_NDK)
+            set_tests_properties(dsmod-mlb-load-plan PROPERTIES ENVIRONMENT "NDK=${EDEN_MLB_NDK}")
+        endif()
+    endif()
+endif()
+# Xenoblade Chronicles 3 Ver. 2.2.0: region map pictures and areas decoded from the player's romfs
+# (bf3.arh/ard, xbc1 zstd, LAHD/LAGP Mibl), the game font (LAFT) and menu icons, and the player,
+# objective, region and party found in
+# memory (xc3_locate.h). EDEN_XC3_BUILD_PROBE compiles in the development memory
+# probe (xc3_probe.h); the release module leaves it out.
+option(EDEN_XC3_BUILD_PROBE "Include the XC3 development memory probe" OFF)
+set(XC3_ASSET_SOURCES xc3_assets.cpp xc3_assets.h
+    "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp" ${WONDER_ZSTD_SOURCES})
+set(XC3_INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder"
+    "${EDEN_SOURCE_ROOT}/externals/stb" "${WONDER_ZSTD_LIB}" "${EDEN_FMT_INCLUDE_DIR}")
+set(XC3_PROBE_SOURCES)
+if (EDEN_XC3_BUILD_PROBE)
+    set(XC3_PROBE_SOURCES xc3_probe.cpp xc3_probe.h)
+endif()
+dsmod_add_module(dsmod-xc3 EXCLUDE_FROM_ALL
+    TITLE 010074F013262000
+    SOURCES 010074F013262000.cpp xc3_chars.cpp xc3_chars.h xc3_fog.cpp xc3_fog.h xc3_items.h xc3_layout.h xc3_locate.cpp
+            xc3_locate.h xc3_progress.cpp xc3_progress.h ${XC3_PROBE_SOURCES}
+            ${XC3_ASSET_SOURCES}
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_data_extensions
+            eden_dsmod_get_font_extensions
+    INCLUDE_DIRECTORIES ${XC3_INCLUDE_DIRECTORIES}
+    COMPILE_DEFINITIONS FMT_HEADER_ONLY=1 XC3_PROBE=$<BOOL:${EDEN_XC3_BUILD_PROBE}>)
+if (NOT ANDROID)
+    add_executable(xc3-map-tool EXCLUDE_FROM_ALL xc3_map_tool.cpp xc3_progress.cpp xc3_fog.cpp
+        ${XC3_ASSET_SOURCES})
+    target_compile_features(xc3-map-tool PRIVATE cxx_std_20)
+    target_include_directories(xc3-map-tool PRIVATE "${CMAKE_CURRENT_LIST_DIR}" "${EDEN_SOURCE_ROOT}/src"
+        ${XC3_INCLUDE_DIRECTORIES})
+    target_compile_definitions(xc3-map-tool PRIVATE FMT_HEADER_ONLY=1)
+endif()
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-xc3-items KEEP_ASSERTS SOURCES xc3_items_test.cpp)
+    dsmod_add_test(dsmod-xc3-helper-mailbox KEEP_ASSERTS SOURCES xc3_helper_mailbox_test.cpp)
+    dsmod_add_test(dsmod-xc3-fog KEEP_ASSERTS SOURCES xc3_fog_test.cpp xc3_fog.cpp)
+    dsmod_add_test(dsmod-xc3-chars KEEP_ASSERTS SOURCES xc3_chars_test.cpp xc3_chars.cpp)
 endif()

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Eden DSMod fork
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Field party reader for Dragon Quest III HD-2D Remake 1.1.0.0. Routes and rules: dq3_reader.h.
+// Field party reader for Dragon Quest III HD-2D Remake 1.1.0.0 and 1.1.2. Routes and rules: dq3_reader.h.
 
 #include "dq3_reader.h"
 
@@ -11,6 +11,7 @@
 #include <mutex>
 #include <unordered_map>
 
+#include "dq3_build.h"
 #include "dq3_font.h"
 #include "dq3_layout.h"
 #include "dq3_sprites.h"
@@ -23,8 +24,25 @@ using u32 = std::uint32_t;
 using u64 = std::uint64_t;
 using s64 = std::int64_t;
 
+// Per build (dq3_build.h): 1.1.0.0 and 1.1.2 (eden-duo-companions #62).
+namespace v110 {
 constexpr u64 AccessorGd = 0x87437c;
 constexpr u64 AccessorNames = 0x112d84c;
+constexpr u64 LooksCode = 0x8d0398, JobCode = 0xce274c;
+constexpr u64 JobTargetBase = 0xce2774, JobRoto = 0xce2784;
+} // namespace v110
+namespace v112 {
+constexpr u64 AccessorGd = 0x87441c;
+constexpr u64 AccessorNames = 0x112d8ec;
+constexpr u64 LooksCode = 0x8d0438, JobCode = 0xce27ec;
+constexpr u64 JobTargetBase = 0xce2814, JobRoto = 0xce2824;
+} // namespace v112
+u64 AccessorGd() { return ByBuild(v110::AccessorGd, v112::AccessorGd); }
+u64 AccessorNames() { return ByBuild(v110::AccessorNames, v112::AccessorNames); }
+u64 LooksCode() { return ByBuild(v110::LooksCode, v112::LooksCode); }
+u64 JobCode() { return ByBuild(v110::JobCode, v112::JobCode); }
+u64 JobTargetBase() { return ByBuild(v110::JobTargetBase, v112::JobTargetBase); }
+u64 JobRoto() { return ByBuild(v110::JobRoto, v112::JobRoto); }
 constexpr u32 AdrpX23 = 0x90000017, AddX23X23 = 0x910002f7;
 constexpr u64 PoolBlocks = 0x28;
 // UE4 reflection layout (verified live by class/object names, contracts/LOCATION.md).
@@ -35,9 +53,8 @@ constexpr u64 LlmLoading = 0x1b1;
 constexpr u32 AdrpMask = 0x9f00001f, AdrpX8 = 0x90000008;
 constexpr u32 AddImmMask = 0xffc003ff, AddX8X8 = 0x91000108;
 constexpr u32 AdrpX9 = 0x90000009, AddX9X9 = 0x91000129;
-constexpr u64 LooksCode = 0x8d0398, JobCode = 0xce274c;
 constexpr u64 ClassTableOff = 0xe08; // ldr x9,[x9,#0xe08] / ldr w10,[x9,#0xe10]
-constexpr u64 JobTable = 0x4909fba, JobTargetBase = 0xce2774, JobRoto = 0xce2784;
+constexpr u64 JobTable = 0x4909fba; // the same in both builds
 constexpr u64 CBag = 0x78, BagElems = 0x38, BagNum = 0x40, BagBits = 0x48, BagBitsHeap = 0x58,
               BagNumFree = 0x6c;
 constexpr u64 PFlags = layout::PProgress, RotoFlag = 0x8b; // P+0x128+0xC8
@@ -100,13 +117,13 @@ std::string CheckPins(const GuestRead& read, u64 main_base, u64 main_size, std::
 }
 
 const std::vector<CodePin>& Pins() {
-    static const std::vector<CodePin> pins{
+    static const std::vector<CodePin> pins_110{
         // GD accessor; ADRP page and ADD offset immediates vary (masked), the rest is exact.
-        {AccessorGd,
+        {v110::AccessorGd,
          {AdrpX8, AddX8X8, 0xf9400108, 0xf9429508, 0x91006100, 0xd65f03c0},
          {AdrpMask, AddImmMask, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff}},
         // FName::ToString: pool page/offset masked; blocks at +0x28, index >> 16 / & 0xffff.
-        {AccessorNames,
+        {v110::AccessorNames,
          {AdrpX23, AddX23X23, 0xaa1503e1, 0xaa1703e0, 0xaa1403e2, 0x97ffe5ac, 0x53107c08,
           0x531f3c09, 0x8b284ee8, 0x2a0003f6, 0xaa1503e1, 0xf9401508},
          {AdrpMask, AddImmMask, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
@@ -137,7 +154,7 @@ const std::vector<CodePin>& Pins() {
         {0x716624, {0xb9402d08}, {}},
         {0x7165fc, {0xb9403508}, {}},
         // GetLooksId: vocation, class FString table (ADRP/ADD masked), coffin test, looks, +0xe08/+0xe10
-        {LooksCode,
+        {v110::LooksCode,
          {0x3942a808, 0x1280000a, 0x2a0203f5, 0xaa0003f4, AdrpX9, AddX9X9, 0x8b0a010a, 0x9001f548,
           0x9120e108, 0x360000a1, 0xf9402e8b, 0xb400006b, 0x3942316b, 0x370004cb, 0x8b2a5129,
           0xb940ba82, 0x9001f780, 0x91296800, 0xb94e112a, 0xf9470529, 0x7100015f, 0x9a890101},
@@ -165,7 +182,7 @@ const std::vector<CodePin>& Pins() {
           0x9ac12508, 0x12000100},
          {}},
         // GetJobTextId (vocation 1..10 jump table) and its byte table in rodata
-        {JobCode,
+        {v110::JobCode,
          {0x12001c08, 0x51000508, 0x7100251f, 0x54000428, 0xf001e129, 0x913ee929, 0x1000008a,
           0x3868692b, 0x8b0b094a, 0xd61f0140, 0x9001da73, 0x9127f273, 0x360000c1, 0x97eda036,
           0xb001d288, 0x9114d908, 0x7200001f, 0x9a931113},
@@ -178,6 +195,86 @@ const std::vector<CodePin>& Pins() {
           0x910003fd, 0x97ffeae9, 0x52800048, 0x3906c408, 0xa8c17bfd, 0xd65f03c0},
          {}},
     };
+    // 1.1.2 (eden-duo-companions #62)
+    static const std::vector<CodePin> pins_112{
+        // GD accessor; ADRP page and ADD offset immediates vary (masked), the rest is exact.
+        {v112::AccessorGd,
+         {AdrpX8, AddX8X8, 0xf9400108, 0xf9429508, 0x91006100, 0xd65f03c0},
+         {AdrpMask, AddImmMask, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff}},
+        // FName::ToString: pool page/offset masked; blocks at +0x28, index >> 16 / & 0xffff.
+        {v112::AccessorNames,
+         {AdrpX23, AddX23X23, 0xaa1503e1, 0xaa1703e0, 0xaa1403e2, 0x97ffe5ac, 0x53107c08,
+          0x531f3c09, 0x8b284ee8, 0x2a0003f6, 0xaa1503e1, 0xf9401508},
+         {AdrpMask, AddImmMask, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
+          0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff}},
+        {0x112b9d8,
+         {0xb9400288, 0x531f7909, 0xd34dfd08, 0x927d3d08, 0x927f3d29, 0x8b0802a8, 0xf9401508,
+          0x8b090115, 0x794002a8, 0x37000548},
+         {}},
+        {0x112ba10, {0x794002aa, 0xd346fd42}, {}},
+        {0x8bc268, {0xf9411100, 0xf9411515}, {}},
+        {0x8b1180, {0xf8410edb, 0xb9800ac8}, {}},
+        {0x8b11ec, {0xf9400368, 0x39427109, 0x34000309}, {}},
+        {0x8b1254, {0x39430109, 0x51000529, 0x1ac926a9, 0x3607fc09}, {}},
+        {0x8b1274, {0xb940c519}, {}},
+        {0x8d0970,
+         {0xf9402ea8, 0xb4000148, 0xb9408d08, 0x370000c8, 0x121e0109, 0xb9006be9, 0x360800a8,
+          0x321f0128},
+         {}},
+        {0x89d3ac,
+         {0xb9402818, 0xaa0003f4, 0x36000121, 0xb9406a88, 0x52807ce9, 0x0b180108, 0x710f9d1f,
+          0x1a89b108, 0x7100011f, 0x1a9fc100},
+         {}},
+        {0x89d64c,
+         {0xb9403018, 0xaa0003f4, 0x36000121, 0xb9406e88, 0x52807ce9, 0x0b180108, 0x710f9d1f,
+          0x1a89b108, 0x7100011f, 0x1a9fc100},
+         {}},
+        {0x7240fc, {0xb841cd00}, {}},
+        {0x716624, {0xb9402d08}, {}},
+        {0x7165fc, {0xb9403508}, {}},
+        // GetLooksId: vocation, class FString table (ADRP/ADD masked), coffin test, looks, +0xe08/+0xe10
+        {v112::LooksCode,
+         {0x3942a808, 0x1280000a, 0x2a0203f5, 0xaa0003f4, AdrpX9, AddX9X9, 0x8b0a010a, 0x9001f548,
+          0x9120f908, 0x360000a1, 0xf9402e8b, 0xb400006b, 0x3942316b, 0x370004cb, 0x8b2a5129,
+          0xb940ba82, 0x9001f780, 0x91298000, 0xb94e112a, 0xf9470529, 0x7100015f, 0x9a890101},
+         {0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, AdrpMask, AddImmMask, 0xffffffff,
+          0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
+          0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
+          0xffffffff}},
+        // GetLooksId: equipped armour (bag C+0x78, map elements B+0x38, 32-byte stride, key 4)
+        {0x8d049c,
+         {0xf9403e88, 0xb4001bc8, 0xb9404109, 0xb9406d0a, 0x6b0a013f, 0x54001b40, 0xf9403d0a,
+          0x9101c109, 0xf100015f, 0x9a8a0129, 0xb940810a, 0x5100054a, 0x121e014a, 0xb86a5929,
+          0x3100053f, 0x54001a00, 0xf9401d08, 0x93407d29, 0x8b091509, 0x3940012a, 0x7100115f},
+         {}},
+        // HP state thresholds: HP < 1, max < 1, r = HP / max, 0.5f (fmov), 0.3f (0x3e99999a)
+        {0xce25cc,
+         {0xb9402e88, 0x7100051f, 0x5400036b, 0xaa1403e0, 0x2a1f03e1, 0x52800022, 0x97eeeb6b,
+          0x7100041f, 0x540006ab, 0xbd402e80, 0xaa1403e0, 0x2a1f03e1, 0x52800022, 0x5e21d808,
+          0x97eeeb63, 0x1e220000, 0x1e2c1001, 0x52933349, 0x72a7d329, 0x1e201900, 0x1e212000,
+          0x1e270121, 0x52800069, 0x1a9f87e8, 0x531e7508, 0x1e212000, 0x1a898114},
+         {}},
+        // Erdrick title flag: GD accessor, flag 0x8b, bitset P+0x128; bit test with +0xc8
+        {0x84a8f8, {0xa9bf7bfd, 0x910003fd, 0x9400a6c7, 0xf9400008, 0x52801161, 0x9104a100}, {}},
+        {0x877610,
+         {0x12003c28, 0x7102b11f, 0x54000108, 0x53037c28, 0x927d2508, 0x8b080008, 0xf9406508,
+          0x9ac12508, 0x12000100},
+         {}},
+        // GetJobTextId (vocation 1..10 jump table) and its byte table in rodata
+        {v112::JobCode,
+         {0x12001c08, 0x51000508, 0x7100251f, 0x54000428, 0xf001e129, 0x913ee929, 0x1000008a,
+          0x3868692b, 0x8b0b094a, 0xd61f0140, 0x9001da73, 0x9127aa73, 0x360000c1, 0x97eda036,
+          0xb001d288, 0x9114f108, 0x7200001f, 0x9a931113},
+         {}},
+        {0x4909fb8, {0x1f000000, 0x22110e0b, 0x17281425}, {0xffff0000, 0xffffffff, 0xffffffff}},
+        // LevelLoadingManager load-state byte +0x1B1: clear / set 1 / set 2 via the LLM getter 0x9181b4
+        {0x91d674,
+         {0xa9bf7bfd, 0x910003fd, 0x97ffeaf6, 0x3906c41f, 0xa8c17bfd, 0x140f4592, 0xa9bf7bfd,
+          0x910003fd, 0x97ffeaf0, 0x52800028, 0x3906c408, 0xa8c17bfd, 0xd65f03c0, 0xa9bf7bfd,
+          0x910003fd, 0x97ffeae9, 0x52800048, 0x3906c408, 0xa8c17bfd, 0xd65f03c0},
+         {}},
+    };
+    const std::vector<CodePin>& pins = ByBuild(pins_110, pins_112);
     return pins;
 }
 
@@ -188,11 +285,11 @@ std::string Resolve(const GuestRead& read, u64 main_base, u64 main_size, Roots& 
     std::array<u32, 2> gd{}, names{}, classes{};
     const std::string bad =
         CheckPins(read, main_base, main_size, Pins(), "code pin", [&](const CodePin& pin, std::span<const u32> words) {
-            if (pin.offset == AccessorGd)
+            if (pin.offset == AccessorGd())
                 gd = {words[0], words[1]};
-            if (pin.offset == AccessorNames)
+            if (pin.offset == AccessorNames())
                 names = {words[0], words[1]};
-            if (pin.offset == LooksCode)
+            if (pin.offset == LooksCode())
                 classes = {words[4], words[5]};
         });
     if (!bad.empty())
@@ -201,13 +298,13 @@ std::string Resolve(const GuestRead& read, u64 main_base, u64 main_size, Roots& 
     const auto target = [main_base](u64 at, u32 adrp, u32 add) {
         return AdrpPage(main_base + at, adrp) + ((add >> 10) & 0xfff);
     };
-    const u64 slot = target(AccessorGd, gd[0], gd[1]);
-    const u64 pool = target(AccessorNames, names[0], names[1]);
+    const u64 slot = target(AccessorGd(), gd[0], gd[1]);
+    const u64 pool = target(AccessorNames(), names[0], names[1]);
     if (slot < main_base || slot + 8 > main_base + main_size)
         return "G slot outside main";
     if (pool < main_base || pool + PoolBlocks + 8 > main_base + main_size)
         return "name pool outside main";
-    const u64 table = target(LooksCode + 16, classes[0], classes[1]) + ClassTableOff;
+    const u64 table = target(LooksCode() + 16, classes[0], classes[1]) + ClassTableOff;
     if (table < main_base || table + 16 * 10 > main_base + main_size)
         return "class table outside main";
     roots.g_slot = slot;
@@ -239,11 +336,11 @@ std::string Resolve(const GuestRead& read, u64 main_base, u64 main_size, Roots& 
         return std::nullopt;
     };
     for (u8 v = 1; v <= 10 && roots.job_ids_ok; ++v) {
-        const auto got = job_string(JobTargetBase + u64{jump[v - 1]} * 4);
+        const auto got = job_string(JobTargetBase() + u64{jump[v - 1]} * 4);
         roots.job_ids_ok = got && *got == *JobTextId(v, false);
     }
     if (roots.job_ids_ok) {
-        const auto roto = job_string(JobRoto);
+        const auto roto = job_string(JobRoto());
         roots.job_ids_ok = roto && *roto == *JobTextId(1, true);
     }
     return {};

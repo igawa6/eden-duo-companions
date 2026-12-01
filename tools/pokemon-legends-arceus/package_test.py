@@ -242,6 +242,17 @@ class PackageTest(unittest.TestCase):
         self.assertEqual(set(self.m['map']['areas']),set('012345'))
         self.assertIn('pla.area_override',self.m['persist_flags'])
 
+    def test_map_pictures(self):
+        # Issue #56: area 5 (Jubilife Village) needs a growth stage, module:pla:map:5:<0-5>; a
+        # bare module:pla:map:5 never loads. The module publishes the stage through image_bind
+        # and the area's own picture is the fully grown village. dsmod-pokemon-legends-arceus
+        # checks every module:pla:map: key in this manifest against ParseMapArtKey.
+        maps=[w for w in self.raw['pages'][0]['widgets'] if w['type']=='map']
+        self.assertTrue(maps and all(w['image_bind']=='pla.map_image' for w in maps))
+        self.assertEqual({k:a['image'] for k,a in self.m['map']['areas'].items()},
+                         {**{str(i):f'module:pla:map:{i}' for i in range(5)},'5':'module:pla:map:5:5'})
+        self.assertEqual(self.m['map']['zone_area'],{str(i):str(i) for i in range(6)})
+
     def test_native_sources_and_build(self):
         self.assertEqual(len(BUILD),64);self.assertEqual(self.m['module']['build_ids'],[BUILD[:16]])
         self.assertEqual(self.m['min_runtime'],25)
