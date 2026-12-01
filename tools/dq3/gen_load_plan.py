@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""gen_load_plan.py [--verify <main NSO>] - Dragon Quest III HD-2D Remake guest load plan (Switch 1.1.0.0,
-main build 4F41309B39EEBE5E).
+"""gen_load_plan.py [--verify <main NSO>] - Dragon Quest III HD-2D Remake guest load plan (Switch 1.1.2,
+main build A6BD61CFB142E663).
 
 Heal All and Handy Heal All run the game's own field-menu routine on the game thread, with no input and
 no menu. The plan (format 1, runtime 18+) patches one `bl` in the engine main loop to a stub in the zero
@@ -15,17 +15,17 @@ mailbox, then continues to the original callee with every argument register (x0-
           +0x18 u64 result     (stub)   the helper's return value (below)
           +0x20 ...            (helper) scratch: FName, map context, the two outcome bytes, SE FName
 
-The helper repeats the Misc menu's own Heal All / Handy Heal All case (main+0xBA0130 / +0xBA0174 and
-their continuations +0xBA04A8 / +0xBA0514), minus the message window:
+The helper repeats the Misc menu's own Heal All / Handy Heal All case (main+0xBA01D0 / +0xBA0214 and
+their continuations +0xBA0548 / +0xBA05B4), minus the message window:
 
-  1. IsLuaFlag(FName "FE169") (+0x9CE070; the Romaria throne): set -> return 0x20 | royal kind << 8
-     (+0xBA08A0, its low byte: 1 King, 2 Queen); the menu only shows the King / Queen line, heals nobody.
-  2. +0xA058A0 -> context, +0x66A7B8(&context, 0) -> area info; info && byte +0x43 == 0 -> return 0x30
+  1. IsLuaFlag(FName "FE169") (+0x9CE110; the Romaria throne): set -> return 0x20 | royal kind << 8
+     (+0xBA0940, its low byte: 1 King, 2 Queen); the menu only shows the King / Queen line, heals nobody.
+  2. +0xA05940 -> context, +0x66A7B8(&context, 0) -> area info; info && byte +0x43 == 0 -> return 0x30
      (the menu's Txt_Magic_Battle_Invalid_Common: no spells here).
-  3. +0x8B9A00(mode, &a, &b): the game's whole Heal All (Kazing / Tingle / Squelch passes, then
+  3. +0x8B9AA0(mode, &a, &b): the game's whole Heal All (Kazing / Tingle / Squelch passes, then
      Heal ... Omniheal by caster and MP, the MP cost, the Info statistics counter). Both bytes in 4..6 is
      the menu's failure (6 / 6 "Nothing happens", else "the magic couldn't be cast"); otherwise it
-     healed and the helper plays SYSSE_HEAL (+0xA57328) as the menu does. Return 0x10000 | a | b << 8.
+     healed and the helper plays SYSSE_HEAL (+0xA573C8) as the menu does. Return 0x10000 | a | b << 8.
 
 usage: gen_load_plan.py [--verify NSO]   (checks layout, the hook, the cave and every callee's
 call site in the menu routine against the NSO or the decompressed image)
@@ -38,32 +38,32 @@ import struct
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 PKG = ROOT / "packages/DragonQuest3HD2D/dualscreen"
 TITLE = "01003E601E324000"
-BUILD = "4F41309B39EEBE5E1B8F2729B8105C35" + "0" * 32
-SEGMENTS = [(0x0, 0x44FE090), (0x44FF000, 0x7B5E48), (0x4CB5000, 0x92F4E8)]
+BUILD = "A6BD61CFB142E663F59F4D92B4ED0474" + "0" * 32
+SEGMENTS = [(0x0, 0x44FE130), (0x44FF000, 0x7B5E48), (0x4CB5000, 0x92F4E8)]
 BSS = 0x2450B18
-# The engine main loop (GameThread, once per frame): `bl 0x33BE740` with x0 = &global+0x450, w1 = flag.
-HOOK, CALLEE = 0xCF90, 0x33BE740
-CAVE = 0x44FE090  # .text ends at 0x44FE090; .rodata starts at 0x44FF000 (zero padding, executable)
+# The engine main loop (GameThread, once per frame): `bl 0x33BE7E0` with x0 = &global+0x450, w1 = flag.
+HOOK, CALLEE = 0xCF90, 0x33BE7E0
+CAVE = 0x44FE130  # .text ends at 0x44FE130; .rodata starts at 0x44FF000 (zero padding, executable)
 MAILBOX_SIZE = 0x1000
 
-FNAME_CTOR = 0x1129B70     # FName(this, const TCHAR*, EFindName = 1)
-IS_LUA_FLAG = 0x9CE070     # bool (FName)
-ROYAL_KIND = 0xBA08A0      # 1 King, 2 Queen (Misc menu King/Queen message choice)
-AREA_CONTEXT = 0xA058A0    # -> object whose first qword the area query takes
+FNAME_CTOR = 0x1129C10     # FName(this, const TCHAR*, EFindName = 1)
+IS_LUA_FLAG = 0x9CE110     # bool (FName)
+ROYAL_KIND = 0xBA0940      # 1 King, 2 Queen (Misc menu King/Queen message choice)
+AREA_CONTEXT = 0xA05940    # -> object whose first qword the area query takes
 AREA_INFO = 0x66A7B8       # (&context, 0) -> info; byte +0x43 = spells usable
-HEAL_ALL = 0x8B9A00        # (mode, u8* a, u8* b)
-PLAY_SE = 0xA57328         # (FName*)
-TXT_FE169 = 0x46FD2F6      # L"FE169"
-TXT_SYSSE_HEAL = 0x48D0640  # L"SYSSE_HEAL"
+HEAL_ALL = 0x8B9AA0        # (mode, u8* a, u8* b)
+PLAY_SE = 0xA573C8         # (FName*)
+TXT_FE169 = 0x46FD2E4      # L"FE169"
+TXT_SYSSE_HEAL = 0x48D062E  # L"SYSSE_HEAL"
 
 # The Misc menu routine's own uses (call site -> callee; ADRP/ADD site -> string): --verify checks them,
 # so the helper calls exactly what the menu calls.
-MENU_CALLS = [(0xBA0140, FNAME_CTOR), (0xBA0148, IS_LUA_FLAG), (0xBA0150, ROYAL_KIND),
-              (0xBA0174 + 0x10, FNAME_CTOR), (0xBA018C, IS_LUA_FLAG), (0xBA0194, ROYAL_KIND),
-              (0xBA04A8, AREA_CONTEXT), (0xBA04C0, AREA_INFO), (0xBA04DC, HEAL_ALL),
-              (0xBA0514, AREA_CONTEXT), (0xBA052C, AREA_INFO), (0xBA0548, HEAL_ALL),
-              (0xBA0868, FNAME_CTOR), (0xBA0870, PLAY_SE)]
-MENU_STRINGS = [(0xBA0130, TXT_FE169), (0xBA0858, TXT_SYSSE_HEAL)]
+MENU_CALLS = [(0xBA01E0, FNAME_CTOR), (0xBA01E8, IS_LUA_FLAG), (0xBA01F0, ROYAL_KIND),
+              (0xBA0214 + 0x10, FNAME_CTOR), (0xBA022C, IS_LUA_FLAG), (0xBA0234, ROYAL_KIND),
+              (0xBA0548, AREA_CONTEXT), (0xBA0560, AREA_INFO), (0xBA057C, HEAL_ALL),
+              (0xBA05B4, AREA_CONTEXT), (0xBA05CC, AREA_INFO), (0xBA05E8, HEAL_ALL),
+              (0xBA0908, FNAME_CTOR), (0xBA0910, PLAY_SE)]
+MENU_STRINGS = [(0xBA01D0, TXT_FE169), (0xBA08F8, TXT_SYSSE_HEAL)]
 
 # llvm-mc -triple=aarch64 of the stub and the helper; zero words / placeholders are filled by fixups().
 STUB = [

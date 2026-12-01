@@ -54,8 +54,8 @@ inline u64 Le64(const u8* p) {
 }
 
 /// romfs path of the archive and its pinned size (merged base + update, Switch 1.1.0.0).
-inline constexpr std::string_view PakPath = "romfs:Nicola/Content/Paks/Nicola-Switch.pak";
-inline constexpr u64 PakSize = 7392078816ULL;
+inline constexpr std::string_view PakPath = "romfs:Nicola/Content/Paks/Nicola-Switch_0_P.pak";
+inline constexpr u64 PakSize = 7392407840ULL;
 
 struct Block {
     u64 start; ///< relative to the member offset

@@ -17,7 +17,7 @@ using u32 = std::uint32_t;
 using u64 = std::uint64_t;
 using s64 = std::int64_t;
 
-constexpr u64 GetUnitById = 0x6e5834, GetG = 0x712a28, ClassSlotCode = 0xd23a1c;
+constexpr u64 GetUnitById = 0x6e5834, GetG = 0x712a28, ClassSlotCode = 0xd23abc;
 constexpr u32 AdrpMask = 0x9f00001f, AdrpX8 = 0x90000008;
 constexpr u32 AddImmMask = 0xffc003ff, AddX8X8 = 0x91000108;
 constexpr u32 LdrX0X8Mask = 0xffc003ff, LdrX0X8 = 0xf9400100; // ldr x0,[x8,#imm]
@@ -41,7 +41,7 @@ const std::vector<CodePin>& BattlePins() {
         {GetUnitById, {0x9400b47a, 0xf9401c08, 0xf940a908, 0xf9401508, 0x8b33d108, 0xa9402109}, {}},
         // GetG: G slot (masked page/offset), then the GameInstance subsystem map at G+0xE0
         {GetG, {AdrpX8, AddX8X8, 0xf9400114, 0xb40003f4}, {AdrpMask, AddImmMask, 0xffffffff, 0xffffffff}},
-        {0x712aa0, {0x91038280, 0xa9414ff4, 0xa8c27bfd, 0x14b15485}, {}},
+        {0x712aa0, {0x91038280, 0xa9414ff4, 0xa8c27bfd, 0x14b154ad}, {}},
         // the subsystem class getter: adrp x8, page; ldr x0,[x8,#off]; cbz x0
         {ClassSlotCode, {AdrpX8, LdrX0X8, 0xb40000a0}, {AdrpMask, LdrX0X8Mask, 0xffffffff}},
     };
@@ -342,9 +342,9 @@ std::string RecordKey(std::string_view master) {
 }
 
 std::string ResolveRecord(const GuestRead& read, u64 main_base, u64 main_size) {
-    static const std::vector<CodePin> pins{{0x877c8c, {0x910a0315, 0xb9428b08, 0xb942b709}, {}},
-                                           {0x877ce4, {0x52800289}, {}},
-                                           {0x877e04, {0xb9400909, 0x11000529, 0xb9000909}, {}}};
+    static const std::vector<CodePin> pins{{0x877d2c, {0x910a0315, 0xb9428b08, 0xb942b709}, {}},
+                                           {0x877d84, {0x52800289}, {}},
+                                           {0x877ea4, {0xb9400909, 0x11000529, 0xb9000909}, {}}};
     return CheckPins(read, main_base, main_size, pins, "record pin");
 }
 
@@ -449,21 +449,21 @@ std::string ResolveBattleMenu(const GuestRead& read, u64 main_base, u64 main_siz
     static const std::vector<CodePin> pins{
         // the member in control: ldr x9,[x23,#0x78]; strb w8,[x23,#0xe0]; ldr w8,[x23,#0x130];
         // str w8,[x23,#0x100]; ldrsw x8,[x23,#0xa0]; add x8,x9,x8,lsl #4
-        {0xae8f10, {0xf9403ee9, 0x390382e8, 0xb94132e8, 0xb90102e8, 0xb980a2e8, 0x8b081128}, {}},
+        {0xae8fb0, {0xf9403ee9, 0x390382e8, 0xb94132e8, 0xb90102e8, 0xb980a2e8, 0x8b081128}, {}},
         // the record being built at C+0xE0 (command byte +0xE1)
-        {0xae8dcc, {0x910382f5}, {}},
-        {0xae8ddc, {0x390386e8}, {}},
+        {0xae8e6c, {0x910382f5}, {}},
+        {0xae8e7c, {0x390386e8}, {}},
         // enemy target cursor: ldrsw x9,[x19,#0x98]; mov w10,#0x28; mul; ldr x8,[x19,#0x30];
         // ldr x8,[x8,#0x150]; ...; ldr w1,[x8,x9] (the entry's group)
-        {0xaeb2d4, {0xb9809a69, 0x5280050a, 0x9b0a7d29, 0xf9401a68, 0xf940a908, 0xf9400bf3, 0xb8696901}, {}},
+        {0xaeb374, {0xb9809a69, 0x5280050a, 0x9b0a7d29, 0xf9401a68, 0xf940a908, 0xf9400bf3, 0xb8696901}, {}},
         // enemy target decide: ... ldr w8,[x9,x8]; orr w8,w8,#0x20 (target = group | 0x20)
-        {0xaeb338, {0xb9809a68, 0x5280050a, 0x9b0a7d08, 0xf9401a75, 0xf940aaa9, 0xb8686928, 0x321b0108}, {}},
+        {0xaeb3d8, {0xb9809a68, 0x5280050a, 0x9b0a7d08, 0xf9401a75, 0xf940aaa9, 0xb8686928, 0x321b0108}, {}},
         // ally target decide: ldr x21,[x20,#0x30]; ldrsw x8,[x20,#0x98]; ldr x9,[x21,#0x120]; add x8,x9,x8,lsl #4
-        {0xaec628, {0xf9401a95, 0xb9809a88, 0xf94092a9, 0x8b081128}, {}},
+        {0xaec6c8, {0xf9401a95, 0xb9809a88, 0xf94092a9, 0x8b081128}, {}},
         // controller state +0x88: AddController stores 1, a child list 2, closing 3
-        {0xaa54d8, {0x52800028, 0xaa1303e0, 0xf9400bf5, 0xb9008a68}, {}},
-        {0xae9010, {0x52800048, 0xb9008a68}, {}},
-        {0xaa5520, {0x52800068, 0xaa1303e0, 0xb9008a68}, {}},
+        {0xaa5578, {0x52800028, 0xaa1303e0, 0xf9400bf5, 0xb9008a68}, {}},
+        {0xae90b0, {0x52800048, 0xb9008a68}, {}},
+        {0xaa55c0, {0x52800068, 0xaa1303e0, 0xb9008a68}, {}},
     };
     return CheckPins(read, main_base, main_size, pins, "battle menu pin");
 }

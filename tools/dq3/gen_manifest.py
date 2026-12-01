@@ -35,7 +35,7 @@ HP_INK, MP_INK = '#FF18500E', '#FF0E3C82'
 TARGET_INK, NEW_INK = '#FF682E00', '#FF782200'
 STROKE = '#FF100E0A'
 DIM = SOFT
-BUILD = '4F41309B39EEBE5E1B8F2729B8105C3500000000000000000000000000000000'
+BUILD = 'A6BD61CFB142E663F59F4D92B4ED047400000000000000000000000000000000'
 
 # ---------------------------------------------------------------------------- geometry (render.py)
 X0, Y0, X1, Y1 = 36, 32, 1204, 1048    # content box (0.9.1: 60 / 56 / 1180 / 1024)
@@ -729,7 +729,7 @@ def system_widgets():
             brect([64, 64, W - 128, H - 128], on, color=FB_LINE, frame=3),
             blabel(W // 2, 130, 'DRAGON QUEST III', 12, FB_INK, on),
             blabel(W // 2, 230, 'HD-2D REMAKE - EDEN DUO COMPANION', 5, FB_INK2, on),
-            blabel(W // 2, 940, 'SUPPORTED: VER. 1.1.0.0 - BUILD 4F41309B39EEBE5E', 4, FB_INK2, on)]
+            blabel(W // 2, 940, 'SUPPORTED: VER. 1.1.2 - BUILD A6BD61CFB142E663', 4, FB_INK2, on)]
     bx, by, bw, bh = 110, 340, 1020, 520
     out += [brect([bx, by, bw, bh], notice, bg=FB_BOX, color=FB_CREAM, frame=4),
             brect([bx + 70, by + 110, 180, 180], notice, color=FB_CREAM, frame=5)]
@@ -742,7 +742,7 @@ def system_widgets():
     # host's 3 x 5 cells
     out += [blabel(tx, by + 60, 'THIS VERSION IS NOT SUPPORTED', 4, FB_GOLD, notice, 'left'),
             blabel(tx, by + 130, 'THIS COMPANION IS MADE FOR', 4, FB_CREAM, notice, 'left'),
-            blabel(tx, by + 166, 'VER. 1.1.0.0.', 4, FB_CREAM, notice, 'left'),
+            blabel(tx, by + 166, 'VER. 1.1.2.', 4, FB_CREAM, notice, 'left'),
             blabel(tx, by + 216, 'UPDATE THE GAME TO USE IT.', 4, FB_CREAM, notice, 'left'),
             # the host's own reason (module_error_message), drawn by the host: verifiable, never invented
             {'type': 'label', 'rect': [tx, by + 270, 0, 0], 'bind_text': 'module_error_message', 'text_scale': 3,

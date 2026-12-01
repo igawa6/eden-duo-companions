@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // Dragon Quest III HD-2D Remake (01003E601E324000) companion module, Switch 1.1.0.0 only
-// (build 4F41309B39EEBE5E1B8F2729B8105C35): the field top cards, the field tabs (Map, Party, Bag,
+// (build A6BD61CFB142E663F59F4D92B4ED0474): the field top cards, the field tabs (Map, Party, Bag,
 // Journal), the battle page, the native Heal All / Handy Heal All (the game's own field-menu routine,
 // run on the game thread by the guest load plan: no input, no menu, dq3_heal.h), and one native drive
 // that presses ordinary buttons (the top-card party reorder through the native Line-Up).
@@ -98,7 +98,7 @@ namespace keys = dq3::keys;
 
 constexpr u64 TitleId = 0x01003E601E324000ULL;
 constexpr std::string_view BuildId =
-    "4F41309B39EEBE5E1B8F2729B8105C3500000000000000000000000000000000";
+    "A6BD61CFB142E663F59F4D92B4ED047400000000000000000000000000000000";
 constexpr std::string_view KeyPrefix = "module:dq3:";
 constexpr int ReadEvery = 6;       // samples between party reads (10 Hz at 60 Hz)
 constexpr int HoldInvalid = 30;    // samples a rejected read may reuse the last good snapshot

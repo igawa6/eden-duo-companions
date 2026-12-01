@@ -8,7 +8,7 @@
  "module": {
   "abi": 1,
   "build_ids": [
-   "4F41309B39EEBE5E1B8F2729B8105C3500000000000000000000000000000000"
+   "A6BD61CFB142E663F59F4D92B4ED047400000000000000000000000000000000"
   ]
  },
  "load_plan": "guest/<build>/load-plan.json",
@@ -6908,7 +6908,7 @@
       0,
       0
      ],
-     "text": "SUPPORTED: VER. 1.1.0.0 - BUILD 4F41309B39EEBE5E",
+     "text": "SUPPORTED: VER. 1.1.2 - BUILD A6BD61CFB142E663",
      "text_scale": 4,
      "color": "#FF5A462A",
      "need_bind": "dq3.fb.on",
@@ -7026,7 +7026,7 @@
       0,
       0
      ],
-     "text": "VER. 1.1.0.0.",
+     "text": "VER. 1.1.2.",
      "text_scale": 4,
      "color": "#FFECE8DC",
      "need_bind": "dq3.fb.notice"
