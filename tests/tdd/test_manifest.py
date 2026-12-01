@@ -14,7 +14,7 @@ OVERLAPS = {
         "Back and the place card share 2 px (x 470-472) in the world view from a town: layout kept from the recette",
 }
 # Actions whose tap areas are new or moved since loop 9: at least 64 px on each side
-MIN_SIDE, SIZED = 64, {"bview0", "bview1", "vview0", "vview1", "drawer0", "drawer1", "mtap", "markers", "dsort0", "dsort1", "dsort2", "dsort3", "dfilter0", "dfilter1", "dfilter2"}
+MIN_SIDE, SIZED = 64, {"bview0", "bview1", "vview0", "vview1", "drawer0", "drawer1", "mtap", "markers", "dsort0", "dsort1", "dsort2", "dsort3", "dfilter0", "dfilter1", "dfilter2", "drow", "drail"}
 
 
 def gate_open(gate, values):
@@ -146,7 +146,7 @@ class Manifest(unittest.TestCase):
         self.assertEqual({k: region[k] for k in ("row_h", "count_bind", "follow_bind", "reset_bind", "show_bind", "fling")},
                          {"row_h": 1, "count_bind": "ffr.dex.h", "follow_bind": "ffr.dex.follow", "reset_bind": "ffr.dex.reset",
                           "show_bind": "ffr.bestiary", "fling": True})
-        self.assertEqual(region["rect"], [30, 276, 500, 676])  # ffr_pages.h kDexX, kDexListY, kDexW, kDexListH
+        self.assertEqual(region["rect"], [126, 276, 404, 676])  # ffr_pages.h kDexListX, kDexListY, kDexListW, kDexListH
         self.assertGreater(region.get("bar", 0), "")
         # one picture per row (kDexRowH), as many as kDexMaxRows, each tap naming its row; no swipe left on the list
         self.assertEqual((row["repeat"], row["repeat_bind"], row["repeat_dy"], row["payload"]), (640, "ffr.dex.n", 84, "{i}"))
@@ -164,3 +164,14 @@ class Manifest(unittest.TestCase):
             self.assertEqual(manifest["actions"][f"dfilter{i}"], {"kind": "module", "action": "dfilter", "argument": i})
             area = next(w for w in widgets if w.get("on_tap") == f"dfilter{i}")
             self.assertEqual((area["need_bind"], area["rect"]), ("ffr.bestiary", [x, 204, w, 64]))
+
+    def test_bestiary_rail(self):
+        manifest = json.loads(MANIFEST.read_text())
+        cell = next(w for w in manifest["pages"][0]["widgets"] if w.get("on_tap") == "drail")
+        region = cell["scroll"]
+        # a cell per group, in a column of its own that scrolls when the groups outgrow it (ffr_pages.h kDexRailW, kDexRailH)
+        self.assertEqual(region["rect"], [30, 276, 88, 676])
+        self.assertEqual((region["row_h"], region["count_bind"], region["show_bind"]), (68, "ffr.dex.rails", "ffr.bestiary"))
+        self.assertEqual((cell["rect"], cell["repeat_dy"], cell["payload"], cell["src_bind"]), ([30, 276, 88, 68], 68, "{i}", "ffr.dex.rail{i}"))
+        self.assertGreaterEqual(cell["repeat"], 16)
+        self.assertEqual(manifest["actions"]["drail"], {"kind": "module", "action": "drail", "argument": "$payload"})

@@ -2658,6 +2658,37 @@ std::vector<DexRow> DexList(const GameState& s, const View& v) {
     return rows;
 }
 
+std::vector<Race> DexRaces(const GameState& s, const View& v) {
+    std::vector<Race> races;
+    for (const DexRow& r : DexList(s, v))
+        if (r.header) races.push_back(s.bestiary[size_t(r.entry)].race);
+
+    return races;
+}
+
+std::string RailKey(const Race& r, const View& v) {
+    return "rl:" + std::to_string(r.value == v.dex_rail) + ":" + std::to_string(r.value) + ":" + r.name;
+}
+
+std::string RailLabel(const Art& a, const Race& r) {
+    const std::string label = RaceLabel(a, r);
+    if (label.size() <= 7 || r.name.empty()) return label;
+
+    return r.name.substr(0, 4) + ".";
+}
+
+Canvas RailPicture(const std::string& key, const Art& a) {
+    Canvas c(kDexRailW, kDexRailH);
+    int lit = 0, value = 0;
+    char name[64] = {};
+    if (key.rfind("rl:", 0) != 0 || std::sscanf(key.c_str() + 3, "%d:%d:%63[^\n]", &lit, &value, name) < 2) return c;
+    c.Fill(2, 2, kDexRailW - 4, kDexRailH - 6, lit ? C(0xE02A5568) : C(0xA0142836));
+    c.Frame(2, 2, kDexRailW - 4, kDexRailH - 6, 2, lit ? kGold : kLineDim);
+    c.Text(*a.bold, RailLabel(a, {value, name}), kDexRailW / 2, 42, 18, lit ? kInk : kGold, Align::Center, kDexRailW - 10);
+
+    return c;
+}
+
 int DexEntryAt(const GameState& s, const View& v, int row) {
     const auto rows = DexList(s, v);
     const bool entry = row >= 0 && row < int(rows.size()) && !rows[size_t(row)].header;
@@ -2679,8 +2710,8 @@ std::string DexRowKey(const GameState& s, const View& v, const DexRow& r) {
 }
 
 Canvas DexRowPicture(const std::string& key, const Art& a) {
-    Canvas c(kDexW, kDexRowH);
-    const int x = 8, w = kDexW - 16;
+    Canvas c(kDexListW, kDexRowH);
+    const int x = 4, w = kDexListW - 8;
     int n[5] = {};
     char name[64] = {};
     if (key.rfind("dx:h:", 0) == 0 && std::sscanf(key.c_str() + 5, "%d:%d:%63[^\n]", &n[0], &n[1], name) >= 2) {  // a race's header
@@ -2700,7 +2731,7 @@ Canvas DexRowPicture(const std::string& key, const Art& a) {
     BattleUnit face;
     face.enemy = true, face.id = n[4], face.face = n[3];
     if (const Image* f = TimelineFace(a, face)) c.BlitFit(*f, x + 8, 6, 60, 60, 1.f);
-    c.Text(*a.bold, UnitName(a, n[4]), x + 80, 38, 30, sel ? kInk : kInkDim, Align::Left, float(w - 200), kShadow);
+    c.Text(*a.bold, UnitName(a, n[4]), x + 80, 38, 28, sel ? kInk : kInkDim, Align::Left, float(w - 170), kShadow);
     if (n[2] > 0) c.Text(*a.regular, "Lv " + std::to_string(n[2]), x + w - 14, 38, 26, kInkFaint, Align::Right, 0, kShadow);
     if (n[1]) c.Text(*a.bold, "Boss", x + 80, 66, 20, kGold);
 

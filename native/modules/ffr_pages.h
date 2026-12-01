@@ -32,6 +32,7 @@ struct View {
     int dex_sel = -1;
     int dex_sort = 0;  // DexSort, kept for the launch (another game keeps it)
     int dex_filters = 0;  // DexFilter bits, kept for the launch too
+    int dex_rail = -1;    // the group the rail jumped to last (its race value; -1 none): its cell lit
     bool drawer_monsters = false, drawer_loot = false;  // the Map tab's drawers, open (closed at each launch and game)
     bool markers = true;  // the Map tab's markers shown (the Markers box: a persisted flag the module reads)
     int battle_view = 0;             // the battle page: 0 the commands, 1 the turn order
@@ -99,6 +100,8 @@ constexpr int kDexX = 30, kDexY = 132, kDexW = 500, kDexRowH = 84;
 // Above the list: a tab per sort (kDexTab*), then a row of filters and the count (kDexInfo*)
 constexpr int kDexTabY = kDexY, kDexTabH = 64, kDexTabW = kDexW / 4, kDexInfoY = kDexTabY + kDexTabH + 8, kDexInfoH = 64;
 constexpr int kDexListY = kDexInfoY + kDexInfoH + 8, kDexListH = kTabBarY - 16 - kDexListY;
+// Beside the list, on its left, the rail of the groups shown (its own scroll region: a cell each, kDexRailH tall), the list right of it
+constexpr int kDexRailW = 88, kDexRailH = 68, kDexListX = kDexX + kDexRailW + 8, kDexListW = kDexW - kDexRailW - 8;
 constexpr int kDexMaxRows = 640;  // the manifest's repeat (rows past it are not shown): 300 monsters in 16 groups fit
 struct DexRow;
 // The entry (index in GameState::bestiary) of the list's row `row`, -1 for a header or a row the list does not have
@@ -113,6 +116,12 @@ bool DexHereKnown(const GameState& s);
 int DexHiding(const BestiaryEntry& e, const GameState& s, int filters);  // the filters that leave it out (0: shown)
 // The list as it shows: the entries the filters keep, in their groups, a header above each (none for a group with nothing shown)
 std::vector<DexRow> DexList(const GameState& s, const View& v);
+// The rail: the groups the list shows, in its order; a cell's key (rl:<lit>:<value>:<name>) and picture (kDexRailW x kDexRailH); its
+// label, the game's own when it is short (7 letters at most), else the entry name cut to 4 letters ("Plan."), "Other" without a race
+std::vector<Race> DexRaces(const GameState& s, const View& v);
+std::string RailKey(const Race& r, const View& v);
+Canvas RailPicture(const std::string& key, const Art& a);
+std::string RailLabel(const Art& a, const Race& r);
 // A row's picture: its key ("dx:..." under module:ffr:) names what it shows (a header: its race and count; an entry: chosen, boss,
 // level, face, id), so a new choice re-keys two rows alone; the picture is drawn from the key (kDexW x kDexRowH)
 std::string DexRowKey(const GameState& s, const View& v, const DexRow& r);

@@ -1980,9 +1980,25 @@ void DexScroll() {
     art.regular = art.bold = art.title = &none;
     for (const std::string& key : {after[0], after[41]}) {
         const ffr::Canvas c = ffr::DexRowPicture(key, art);
-        CHECK(c.w() == ffr::kDexW && c.h() == ffr::kDexRowH);
+        CHECK(c.w() == ffr::kDexListW && c.h() == ffr::kDexRowH);
     }
-    CHECK(ffr::DexRowPicture("dx:?", art).w() == ffr::kDexW);  // (a key it cannot read: a blank row)
+    CHECK(ffr::DexRowPicture("dx:?", art).w() == ffr::kDexListW);  // (a key it cannot read: a blank row)
+
+    // the rail: a cell per group shown (16 here, more than its height holds: the rail scrolls), the one jumped to lit; a cell's label
+    // is the game's own when short, else the entry name cut short
+    const auto races = ffr::DexRaces(s, v);
+    CHECK(races.size() == 16 && races[0].value == 1 && races[15].value == 0 && 16 * ffr::kDexRailH > ffr::kDexListH);
+    v.dex_rail = 1;
+    CHECK(ffr::RailKey(races[0], v) != ffr::RailKey(races[0], ffr::View{}) && ffr::RailKey(races[1], v) == ffr::RailKey(races[1], ffr::View{}));
+    CHECK(ffr::RailPicture(ffr::RailKey(races[0], v), art).w() == ffr::kDexRailW);
+    ffr::Art words = art;
+    words.text = [](const std::string& ns, const std::string& k) {
+        return ns == "ST_UI_Libra" && k == "UI_Libra_Race_Animal" ? std::string("Beasts of the field") : k == "UI_Libra_Race_Avian" ? std::string("Birds") : std::string();
+    };
+    CHECK(ffr::RailLabel(words, {1, "Animal"}) == "Anim." && ffr::RailLabel(words, {2, "Avian"}) == "Birds");
+    CHECK(ffr::RailLabel(words, {11, "Plantoid"}) == "Plan." && ffr::RailLabel(words, {7, "Dragon"}) == "Dragon" && ffr::RailLabel(words, {}) == "Other");
+    // the rail and the list side by side in the left column, the rail's cells at least 64 px
+    CHECK(ffr::kDexRailW >= 64 && ffr::kDexRailH >= 64 && ffr::kDexX + ffr::kDexRailW < ffr::kDexListX && ffr::kDexListX + ffr::kDexListW == ffr::kDexX + ffr::kDexW);
 }
 
 // The Bestiary's filters, combined: the bosses, the monsters met on the player's map (no effect while it is not known), those never won

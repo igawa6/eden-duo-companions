@@ -383,6 +383,16 @@ void SessionChecks() {
     assert(OnAction(&list, "drow", 1) == EDEN_DSMOD_TRUE && list.view.dex_sel == first);
     assert(OnAction(&list, "drow", 1) == EDEN_DSMOD_TRUE && list.view.dex_sel == -1);
     assert(OnAction(&list, "drow", 0) == EDEN_DSMOD_FALSE && OnAction(&list, "drow", 316) == EDEN_DSMOD_FALSE);
+    // the rail: a cell per group (all of them published, the rail scrolls), a tap jumps to its group's header and lights its cell
+    listed = Published(list, 1);
+    assert(listed.ints["ffr.dex.rails"] == 16 && listed.texts.count("ffr.dex.rail15") && listed.texts["ffr.dex.rail0"].rfind("module:ffr:rl:", 0) == 0);
+    const auto before_rail = ViewKey(list.view);
+    assert(OnAction(&list, "drail", 2) == EDEN_DSMOD_TRUE && list.view.dex_rail == 3 && ViewKey(list.view) != before_rail);
+    const auto list_rows = ffr::DexList(list.state, list.view);
+    int third = -1;
+    for (int i = 0; i < int(list_rows.size()) && third < 0; ++i) if (list_rows[size_t(i)].header && list.state.bestiary[size_t(list_rows[size_t(i)].entry)].race.value == 3) third = i;
+    assert(Published(list, 1).ints["ffr.dex.follow"] == ffr::DexJumpTarget(list_rows, third));
+    assert(OnAction(&list, "drail", 16) == EDEN_DSMOD_FALSE);
 
     // the filters: each one toggled by its tap, a new page key and the list at its top; the choice moves to the first monster shown
     // when the one chosen is hidden; Here only on a known map; kept when another game starts

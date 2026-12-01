@@ -172,10 +172,20 @@ def main():
     DEX_LIST_Y = DEX_TAB_Y + DEX_TAB_H + 8 + DEX_INFO_H + 8
     DEX_LIST_H, DEX_ROW_H, DEX_MAX_ROWS = TAB_Y - 16 - DEX_LIST_Y, 84, 640
     actions["drow"] = {"kind": "module", "action": "drow", "argument": "$payload"}
-    widgets.append({"type": "image", "rect": [DEX_X, DEX_LIST_Y, DEX_W, DEX_ROW_H], "src_bind": "ffr.dex.row{i}", "src_hold": False,
+    # Its rail on the left (kDexRailW, kDexRailH): a cell per group shown, in its own scroll region (the groups may outgrow it); a tap
+    # jumps the list to the group's header (the module's follow, as above), then the finger has the list again
+    RAIL_W, RAIL_H = 88, 68
+    actions["drail"] = {"kind": "module", "action": "drail", "argument": "$payload"}
+    widgets.append({"type": "image", "rect": [DEX_X, DEX_LIST_Y, RAIL_W, RAIL_H], "src_bind": "ffr.dex.rail{i}", "src_hold": False,
+                    "need_bind": "ffr.bestiary", "repeat": 32, "repeat_bind": "ffr.dex.rails", "repeat_dy": RAIL_H,
+                    "on_tap": "drail", "payload": "{i}", "id": "ffr_rail_{i}",
+                    "scroll": {"id": "ffr.rail", "rect": [DEX_X, DEX_LIST_Y, RAIL_W, DEX_LIST_H], "row_h": RAIL_H,
+                               "count_bind": "ffr.dex.rails", "show_bind": "ffr.bestiary", "fling": True}})
+    DEX_LIST_X, DEX_LIST_W = DEX_X + RAIL_W + 8, DEX_W - RAIL_W - 8
+    widgets.append({"type": "image", "rect": [DEX_LIST_X, DEX_LIST_Y, DEX_LIST_W, DEX_ROW_H], "src_bind": "ffr.dex.row{i}", "src_hold": False,
                     "need_bind": "ffr.bestiary", "repeat": DEX_MAX_ROWS, "repeat_bind": "ffr.dex.n", "repeat_dy": DEX_ROW_H,
                     "on_tap": "drow", "payload": "{i}", "id": "ffr_dex_{i}",
-                    "scroll": {"id": "ffr.dex", "rect": [DEX_X, DEX_LIST_Y, DEX_W, DEX_LIST_H], "row_h": 1, "count_bind": "ffr.dex.h",
+                    "scroll": {"id": "ffr.dex", "rect": [DEX_LIST_X, DEX_LIST_Y, DEX_LIST_W, DEX_LIST_H], "row_h": 1, "count_bind": "ffr.dex.h",
                                "follow_bind": "ffr.dex.follow", "reset_bind": "ffr.dex.reset", "show_bind": "ffr.bestiary",
                                "fling": True, "bar": "#FFE0B860", "bar_track": "#40FFFFFF", "bar_w": 6}})
     for i, (fx, fw) in enumerate(((DEX_X, 120), (DEX_X + 124, 120), (DEX_X + 248, 160))):  # the filters (kDexFilterX, kDexFilterW)

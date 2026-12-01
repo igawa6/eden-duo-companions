@@ -265,6 +265,11 @@
    "action": "drow",
    "argument": "$payload"
   },
+  "drail": {
+   "kind": "module",
+   "action": "drail",
+   "argument": "$payload"
+  },
   "dfilter0": {
    "kind": "module",
    "action": "dfilter",
@@ -1383,7 +1388,38 @@
      "rect": [
       30,
       276,
-      500,
+      88,
+      68
+     ],
+     "src_bind": "ffr.dex.rail{i}",
+     "src_hold": false,
+     "need_bind": "ffr.bestiary",
+     "repeat": 32,
+     "repeat_bind": "ffr.dex.rails",
+     "repeat_dy": 68,
+     "on_tap": "drail",
+     "payload": "{i}",
+     "id": "ffr_rail_{i}",
+     "scroll": {
+      "id": "ffr.rail",
+      "rect": [
+       30,
+       276,
+       88,
+       676
+      ],
+      "row_h": 68,
+      "count_bind": "ffr.dex.rails",
+      "show_bind": "ffr.bestiary",
+      "fling": true
+     }
+    },
+    {
+     "type": "image",
+     "rect": [
+      126,
+      276,
+      404,
       84
      ],
      "src_bind": "ffr.dex.row{i}",
@@ -1398,9 +1434,9 @@
      "scroll": {
       "id": "ffr.dex",
       "rect": [
-       30,
+       126,
        276,
-       500,
+       404,
        676
       ],
       "row_h": 1,
