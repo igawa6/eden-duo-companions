@@ -1972,6 +1972,7 @@ if(BUILD_TESTING AND NOT ANDROID)
             set_tests_properties(dsmod-mlb-load-plan PROPERTIES ENVIRONMENT "NDK=${EDEN_MLB_NDK}")
         endif()
     endif()
+endif()
 # Xenoblade Chronicles 3 Ver. 2.2.0: region map pictures and areas decoded from the player's romfs
 # (bf3.arh/ard, xbc1 zstd, LAHD/LAGP Mibl), the game font (LAFT) and menu icons, and the player,
 # objective, region and party found in
