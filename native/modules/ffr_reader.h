@@ -4,6 +4,7 @@
 #pragma once
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -209,6 +210,17 @@ uint16_t ReadRevealed(uint64_t vm, const ResistLayout& l, const MemRead& read);
 // are found by name, each table's walk vouched by the offsets the diagnostics read: UNIT_PARAMETER ID +8 and Level +0x38
 // (LevelParamId +0x3c), the list's ID +8 and DataTable +0x10, the level table's Level +8 and RequiredExperience +0xc. Levels 1..N.
 std::vector<int> ExpCurve(uint64_t unit_table, int unit_id, uint64_t list_table, const MemRead& read, const NameOf& name);
+// What each level adds to a character: its level table's (the curve's) Add* columns, [L-1] for level L. Each column is read only where
+// diagnostics 2-3 read it, by name: AddMaxHitPoint +0x10, AddMaxMagicPoint +0x14, AddAttack +0x18, AddDefence +0x1c, AddIntelligence
+// +0x20, AddMind +0x24, AddAgility +0x28, AddSkillEquipCost +0x2c (Int) and AddSkills +0x30 (Array<int>); a column that is not there
+// is -1 in every level (the skills: skills_ok false). Empty when the level table is off (as for the curve).
+constexpr int kGainStats = 8;
+struct LevelGains {
+    std::vector<std::array<int, kGainStats>> stats;
+    std::vector<std::vector<int>> skills;
+    bool skills_ok = false;
+};
+LevelGains ReadLevelGains(uint64_t unit_table, int unit_id, uint64_t list_table, const MemRead& read, const NameOf& name);
 // Whether a member's (level, EXP) sits in its curve: from its level's threshold to the next one's (the last level: from its own)
 bool Brackets(const std::vector<int>& curve, int level, int xp);
 int SavedExpLevel(int xp, const std::vector<int>& curve);
@@ -507,6 +519,8 @@ struct GameState {
     std::map<int, EnemyRecord> records;   // the save's per-unit records by SaveId (what the player has scanned or seen)
     bool records_ok = false;              // their layout was found and vouched (else nothing is revealed: a mark shows)
     std::map<int, BestiaryEntry> table_enemies;  // the unit table's stats of the save's monsters, by id (when vouched)
+    std::map<int, std::vector<int>> exp_curves;  // each member's own EXP curve (ExpCurve), by unit id, whatever its level and EXP
+    std::map<int, LevelGains> level_gains;       // what each level adds to each member (ReadLevelGains), by unit id
     std::vector<DialogLine> dialog;  // the page's lines (TalkTail), the one shown last
     int dialog_total = 0;            // every line the log holds (the page's scroll runs over them)
     std::string status;  // diagnostic
@@ -702,6 +716,7 @@ private:
     void LoadExpCurves(GameState& s);
     uint64_t level_lists_ = 0, exp_curves_ms_ = 0;          // the UNIT_LEVEL_PARAMETER_LIST DataTable
     std::unordered_map<int, std::vector<int>> exp_curves_;  // each character's curve (ExpCurve), by unit id
+    std::unordered_map<int, LevelGains> level_gains_;       // and what its levels add (ReadLevelGains)
     void ReadTableEnemies(GameState& s);
     std::unordered_map<int, uint64_t> unit_rows_;           // the unit table's rows by id
     std::unordered_map<int, BestiaryEntry> table_cache_;    // what a row holds for the Bestiary, read once

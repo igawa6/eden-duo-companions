@@ -80,6 +80,8 @@ uint64_t GameState::Hash() const {
         const size_t levels = u.exp_curve.size();
         mix(&levels, sizeof levels), mix(u.exp_curve.data(), levels * sizeof(int));
     }
+    for (auto& [id, curve] : exp_curves) mix(&id, 4), mix(curve.data(), curve.size() * sizeof(int));  // (the victory's bars)
+    for (auto& [id, g] : level_gains) mix(&id, 4), mix(g.stats.data(), g.stats.size() * sizeof g.stats[0]), mix(&g.skills_ok, 1);
     for (auto& i : inventory) mix(&i, sizeof i);
     mix(&map.valid, 1);
     mix(&map.map_id, 4);
@@ -513,8 +515,13 @@ void Reader::LoadExpCurves(GameState& s) {
         if (!level_lists_) level_lists_ = TableNamed("UNIT_LEVEL_PARAMETER_LIST");
         for (const UnitState& u : s.units)
             if (!exp_curves_.count(u.id))
-                if (std::vector<int> c = ExpCurve(unit_table_, u.id, level_lists_, read, name); !c.empty()) exp_curves_[u.id] = std::move(c);
+                if (std::vector<int> c = ExpCurve(unit_table_, u.id, level_lists_, read, name); !c.empty()) {
+                    exp_curves_[u.id] = std::move(c);
+                    level_gains_[u.id] = ReadLevelGains(unit_table_, u.id, level_lists_, read, name);
+                }
     }
+    s.exp_curves.insert(exp_curves_.begin(), exp_curves_.end());
+    s.level_gains.insert(level_gains_.begin(), level_gains_.end());
     for (UnitState& u : s.units) {
         const auto c = exp_curves_.find(u.id);
         if (c == exp_curves_.end()) continue;
@@ -2168,47 +2175,102 @@ QuestHead ReadQuestHead(uint64_t head, const QuestHeadLayout& layout, const MemR
     return found;
 }
 
-std::vector<int> ExpCurve(uint64_t unit_table, int unit_id, uint64_t list_table, const MemRead& read, const NameOf& name) {
-    auto is_int = [&](uint64_t rs, const char* n, int at) { const Property p = FindProperty(rs, n, read, name); return p.cls == "IntProperty" && p.offset == at; };
+namespace {
+bool IntAt(uint64_t rs, const char* n, int at, const MemRead& read, const NameOf& name) {
+    const Property p = FindProperty(rs, n, read, name);
+    return p.cls == "IntProperty" && p.offset == at;
+}
 
-    // the character's row and its LevelParamId (the walk vouched by ID +8 and Level +0x38)
+// A character's level table (one DataTable of UNIT_LEVEL_PARAMETER rows, Level +8 and RequiredExperience +0xc): its UNIT_PARAMETER row
+// (by its ID) holds LevelParamId (the walk vouched by ID +8 and Level +0x38), and the UNIT_LEVEL_PARAMETER_LIST row of that ID (ID +8)
+// the table (DataTable +0x10). 0 when anything is off.
+uint64_t LevelTable(uint64_t unit_table, int unit_id, uint64_t list_table, const MemRead& read, const NameOf& name) {
+    // the character's row and its LevelParamId
     const uint64_t units = RowStruct(unit_table, "UNIT_PARAMETER", read, name);
     const Property param = FindProperty(units, "LevelParamId", read, name);
-    if (!units || !is_int(units, "ID", 8) || !is_int(units, "Level", 0x38) || param.cls != "IntProperty") return {};
+    if (!units || !IntAt(units, "ID", 8, read, name) || !IntAt(units, "Level", 0x38, read, name) || param.cls != "IntProperty") return 0;
     const uint64_t row = RowWith(unit_table, 8, unit_id, read);
     int32_t list_id = 0;
-    if (!row || !read(row + uint64_t(param.offset), &list_id, 4)) return {};
+    if (!row || !read(row + uint64_t(param.offset), &list_id, 4)) return 0;
 
-    // its level table: the DataTable of the list's row of that ID (ID +8, DataTable +0x10)
+    // its level table: the DataTable of the list's row of that ID
     const uint64_t lists = RowStruct(list_table, "UNIT_LEVEL_PARAMETER_LIST", read, name);
     const Property table = FindProperty(lists, "DataTable", read, name);
-    if (!lists || !is_int(lists, "ID", 8) || table.cls != "ObjectProperty" || table.offset != 0x10) return {};
+    if (!lists || !IntAt(lists, "ID", 8, read, name) || table.cls != "ObjectProperty" || table.offset != 0x10) return 0;
     const uint64_t list_row = RowWith(list_table, 8, list_id, read);
     uint64_t levels = 0;
-    if (!list_row || !read(list_row + 0x10, &levels, 8)) return {};
+    if (!list_row || !read(list_row + 0x10, &levels, 8)) return 0;
     const uint64_t steps = RowStruct(levels, "UNIT_LEVEL_PARAMETER", read, name);
-    if (!steps || !is_int(steps, "Level", 8) || !is_int(steps, "RequiredExperience", 0xc)) return {};
 
-    // each level's step, by the Level column (a row not read, or a level twice: no curve)
-    std::map<int, int> step;
+    return steps && IntAt(steps, "Level", 8, read, name) && IntAt(steps, "RequiredExperience", 0xc, read, name) ? levels : 0;
+}
+
+// A level table's rows by their Level, levels 1..N each once (empty when a row is not read, a level is there twice or one is missing)
+std::map<int, uint64_t> LevelRows(uint64_t levels, const MemRead& read) {
+    std::map<int, uint64_t> rows;
     bool bad = false;
     ForEachMap(ReadFn{read}, levels + 0x30, 0x18, [&](uint64_t e) {
         uint64_t r = 0;
-        int32_t lv[2] = {};  // Level, RequiredExperience
-        bad = !read(e + 8, &r, 8) || !r || !read(r + 8, lv, 8) || lv[0] < 1 || lv[0] > 999 || !step.emplace(lv[0], lv[1]).second;
+        int32_t level = 0;
+        bad = !read(e + 8, &r, 8) || !r || !read(r + 8, &level, 4) || level < 1 || level > 999 || !rows.emplace(level, r).second;
         return !bad;
     });
-    if (bad || step.size() < 2 || step.rbegin()->first != int(step.size())) return {};
+    if (bad || rows.size() < 2 || rows.rbegin()->first != int(rows.size())) return {};
 
-    // the totals: level 1 needs nothing, each later level more than the one before
+    return rows;
+}
+} // namespace
+
+std::vector<int> ExpCurve(uint64_t unit_table, int unit_id, uint64_t list_table, const MemRead& read, const NameOf& name) {
+    const uint64_t levels = LevelTable(unit_table, unit_id, list_table, read, name);
+    const std::map<int, uint64_t> rows = levels ? LevelRows(levels, read) : std::map<int, uint64_t>{};
+
+    // the totals: level 1 needs nothing, each later level more than the one before (the steps: RequiredExperience)
     std::vector<int> total;
     int64_t sum = 0;
-    for (const auto& [level, need] : step) {
-        if ((level == 1) != (need == 0) || need < 0 || (sum += need) > INT32_MAX) return {};
+    for (const auto& [level, row] : rows) {
+        int32_t need = 0;
+        if (!read(row + 0xc, &need, 4) || (level == 1) != (need == 0) || need < 0 || (sum += need) > INT32_MAX) return {};
         total.push_back(int(sum));
     }
 
     return total;
+}
+
+LevelGains ReadLevelGains(uint64_t unit_table, int unit_id, uint64_t list_table, const MemRead& read, const NameOf& name) {
+    static const char* const kColumns[kGainStats] = {"AddMaxHitPoint", "AddMaxMagicPoint", "AddAttack", "AddDefence",
+                                                     "AddIntelligence", "AddMind", "AddAgility", "AddSkillEquipCost"};
+    auto ptr = [&](uint64_t at) { uint64_t v = 0; return at && read(at, &v, 8) ? v : 0; };
+    LevelGains g;
+    const uint64_t levels = LevelTable(unit_table, unit_id, list_table, read, name);
+    const std::map<int, uint64_t> rows = levels ? LevelRows(levels, read) : std::map<int, uint64_t>{};
+    if (rows.empty()) return g;
+
+    // each column where the diagnostics read it, on its own
+    const uint64_t rs = RowStruct(levels, "UNIT_LEVEL_PARAMETER", read, name);
+    bool column[kGainStats];
+    for (int k = 0; k < kGainStats; ++k) column[k] = IntAt(rs, kColumns[k], 0x10 + 4 * k, read, name);
+    const Property skills = FindProperty(rs, "AddSkills", read, name);
+    const Property inner = skills.cls == "ArrayProperty" ? PropertyAt(ptr(skills.field + 0x78), read, name) : Property{};
+    g.skills_ok = skills.offset == 0x30 && inner.cls == "IntProperty" && inner.size == 4;
+
+    // each level's gains
+    for (const auto& [level, row] : rows) {
+        int32_t v[kGainStats] = {};
+        std::array<int, kGainStats> stats;
+        const bool ok = read(row + 0x10, v, sizeof v);
+        for (int k = 0; k < kGainStats; ++k) stats[size_t(k)] = ok && column[k] ? v[k] : -1;
+        g.stats.push_back(stats);
+        struct { uint64_t data; int32_t num, max; } list{};
+        std::vector<int> learnt;
+        if (g.skills_ok && read(row + 0x30, &list, sizeof list) && list.num > 0 && list.num <= 64) {
+            learnt.resize(size_t(list.num));
+            if (!read(list.data, learnt.data(), learnt.size() * 4)) learnt.clear();
+        }
+        g.skills.push_back(std::move(learnt));
+    }
+
+    return g;
 }
 
 StatusInfo StatusInfoOf(uint64_t detail_table, const MemRead& read, const NameOf& name) {

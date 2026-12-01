@@ -2368,6 +2368,135 @@ void Experience() {
     CHECK(s.Hash() != h);  // the curves being read draw a new page
 }
 
+// What each level adds (UNIT_LEVEL_PARAMETER's Add* columns, beside the EXP steps), read column by column where the diagnostics read
+// them; and what the victory's Rewards make of it: the sum over the levels gained, the skills by name or counted
+void LevelGains() {
+    Image m;
+    auto ints = [&](const std::vector<int>& v) {  // a TArray<int>'s data
+        const uint64_t at = m.alloc(4 * v.size() + 4);
+        for (size_t i = 0; i < v.size(); ++i) m.put(at + 4 * i, uint64_t(uint32_t(v[i])), 4);
+        return at;
+    };
+    static const char* const kCols[8] = {"AddMaxHitPoint", "AddMaxMagicPoint", "AddAttack", "AddDefence",
+                                         "AddIntelligence", "AddMind", "AddAgility", "AddSkillEquipCost"};
+    // a level table: levels 1-4 (invented gains), AddAttack at attack_at, AddSkills' element of inner class
+    auto level_table = [&](int attack_at, const std::string& inner) {
+        std::vector<uint64_t> fields = {m.prop("IntProperty", "Level", 8, 4), m.prop("IntProperty", "RequiredExperience", 0xc, 4)};
+        for (int k = 0; k < 8; ++k) fields.push_back(m.prop("IntProperty", kCols[k], k == 2 ? attack_at : 0x10 + 4 * k, 4));
+        const uint64_t element = m.prop(inner, "AddSkills", 0, 4), skills = m.prop("ArrayProperty", "AddSkills", 0x30, 0x10);
+        m.put(skills + 0x78, element, 8);
+        fields.push_back(skills);
+        const uint64_t dt = m.alloc(0x80), data = m.alloc(0x18 * 4);
+        m.put(dt + 0x28, m.ustruct("UNIT_LEVEL_PARAMETER", fields), 8);
+        const std::vector<std::vector<int>> learnt = {{}, {}, {700}, {701, 702}};
+        for (int i = 0; i < 4; ++i) {
+            const uint64_t row = m.alloc(0x80);
+            m.put(row + 8, uint64_t(i + 1), 4), m.put(row + 0xc, uint64_t(i ? 100 : 0), 4);
+            for (int k = 0; k < 8; ++k) m.put(row + 0x10 + 4 * uint64_t(k), uint64_t(10 * (k + 1) + i), 4);
+            m.put(row + 0x30, ints(learnt[size_t(i)]), 8), m.put(row + 0x38, learnt[size_t(i)].size(), 4);
+            m.put(data + 0x18 * uint64_t(i), m.id("r" + std::to_string(i)), 4), m.put(data + 0x18 * uint64_t(i) + 8, row, 8);
+        }
+        m.put(dt + 0x30, data, 8), m.put(dt + 0x38, 4, 4), m.put(dt + 0x3c, 4, 4);
+        return dt;
+    };
+    // UNIT_PARAMETER (1001 -> list 1, 1002 -> 2, 1003 -> 3) and UNIT_LEVEL_PARAMETER_LIST (1, 2: a column moved, 3: skills of floats)
+    auto table = [&](const std::string& rs, const std::vector<std::pair<std::string, int>>& cols, const std::vector<std::vector<uint64_t>>& rows) {
+        std::vector<uint64_t> fields;
+        for (auto& [n, at] : cols) fields.push_back(m.prop(n == "DataTable" ? "ObjectProperty" : "IntProperty", n, at, n == "DataTable" ? 8 : 4));
+        const uint64_t dt = m.alloc(0x80), data = m.alloc(0x18 * rows.size());
+        m.put(dt + 0x28, m.ustruct(rs, fields), 8);
+        for (size_t i = 0; i < rows.size(); ++i) {
+            const uint64_t row = m.alloc(0x80);
+            for (size_t k = 0; k < cols.size(); ++k) m.put(row + uint64_t(cols[k].second), rows[i][k], cols[k].first == "DataTable" ? 8 : 4);
+            m.put(data + 0x18 * i, m.id("u" + std::to_string(i)), 4), m.put(data + 0x18 * i + 8, row, 8);
+        }
+        m.put(dt + 0x30, data, 8), m.put(dt + 0x38, rows.size(), 4), m.put(dt + 0x3c, rows.size(), 4);
+        return dt;
+    };
+    const uint64_t units = table("UNIT_PARAMETER", {{"ID", 8}, {"Level", 0x38}, {"LevelParamId", 0x3c}}, {{1001, 1, 1}, {1002, 1, 2}, {1003, 1, 3}});
+    const uint64_t lists = table("UNIT_LEVEL_PARAMETER_LIST", {{"ID", 8}, {"DataTable", 0x10}},
+                                 {{1, level_table(0x18, "IntProperty")}, {2, level_table(0x40, "IntProperty")}, {3, level_table(0x18, "FloatProperty")}});
+    const auto read = m.read();
+    const auto name = m.name();
+    const ffr::LevelGains g = ffr::ReadLevelGains(units, 1001, lists, read, name);
+    CHECK(g.stats.size() == 4 && g.skills_ok && g.skills.size() == 4);
+    CHECK((g.stats[2] == std::array<int, 8>{12, 22, 32, 42, 52, 62, 72, 82}) && (g.skills[3] == std::vector<int>{701, 702}));
+    // AddAttack where it was not read: that column alone refused; AddSkills of another element type: the skills not read
+    const ffr::LevelGains moved = ffr::ReadLevelGains(units, 1002, lists, read, name);
+    CHECK(moved.stats.size() == 4 && moved.stats[1][2] == -1 && moved.stats[1][0] == 11 && moved.skills_ok);
+    const ffr::LevelGains floats = ffr::ReadLevelGains(units, 1003, lists, read, name);
+    CHECK(floats.stats.size() == 4 && floats.stats[3][6] == 73 && !floats.skills_ok);
+    CHECK(ffr::ReadLevelGains(units, 4242, lists, read, name).stats.empty());  // no row: nothing
+
+    // the Rewards line: levels 2 to 4 gained (2 + 3 + 4), a refused column left out, skills by name, a name not found counted
+    ffr::Art art;
+    art.text = [](const std::string& ns, const std::string& k) { return ns == "ST_SkillName" && k == "SkillName701" ? std::string("Firaga") : std::string(); };
+    CHECK(ffr::LevelUpGains(g, 1, 4, art) == "HP +36 · MP +66 · ATK +96 · DEF +126 · MAG +156 · SPR +186 · AGI +216 · Skill Cost +246 · Firaga · +2 skills");
+    CHECK(ffr::LevelUpGains(moved, 1, 2, art) == "HP +11 · MP +21 · DEF +41 · MAG +51 · SPR +61 · AGI +71 · Skill Cost +81");
+    CHECK(ffr::LevelUpGains(floats, 2, 3, art) == "HP +12 · MP +22 · ATK +32 · DEF +42 · MAG +52 · SPR +62 · AGI +72 · Skill Cost +82");
+    CHECK(ffr::LevelUpGains(g, 3, 3, art).empty() && ffr::LevelUpGains(g, 3, 9, art).empty() && ffr::LevelUpGains({}, 1, 2, art).empty());
+    ffr::LevelGains zero = g;
+    for (auto& st : zero.stats) st.fill(0);
+    CHECK(ffr::LevelUpGains(zero, 1, 2, art).empty());  // (nothing gained: no line)
+}
+
+// The victory's Rewards: each member's bar on its own curve (the part held before, the part the battle brought, the rest), several
+// levels at once on the final level's bar, none without a curve that brackets the EXP before and after; the Visions' rank bar only
+// when the member's synchro agrees with the results; and the page holds four members, six Visions and the items
+void Rewards() {
+    const std::vector<int> curve = {0, 100, 250, 450, 700};  // synthetic: levels 1-5
+    ffr::BattleResult::Unit u{1001, 120, 180, 2, 2, 5, false};
+    auto bar = ffr::RewardBarOf(u, curve);
+    CHECK(bar.before == 20 && bar.gained == 60 && bar.span == 150 && bar.text == "70 EXP remaining");
+    u = {1001, 120, 500, 2, 4, 5, false};  // two levels at once: the level 4 bar, all of it this battle's
+    bar = ffr::RewardBarOf(u, curve);
+    CHECK(bar.before == 0 && bar.gained == 50 && bar.span == 250 && bar.text == "200 EXP remaining");
+    u = {1001, 650, 900, 4, 5, 5, false};  // the last level
+    bar = ffr::RewardBarOf(u, curve);
+    CHECK(bar.span == 1 && bar.text == "MAX");
+    u = {1001, 120, 180, 2, 2, 5, false};
+    CHECK(ffr::RewardBarOf(u, {}).span == 0);                              // no curve
+    CHECK(ffr::RewardBarOf({1001, 120, 180, 3, 3, 5, false}, curve).span == 0);  // a level its EXP does not reach: refused
+    CHECK(ffr::RewardBarOf({1001, 120, 260, 2, 2, 5, false}, curve).span == 0);  // the EXP after past the level: refused
+
+    ffr::GameState s = Sample();
+    s.units[0].vision = 13017, s.units[0].sync_points = 16, s.units[0].sync_floor = 0, s.units[0].sync_next = 35, s.units[0].sync_rank = 1;
+    const ffr::BattleResult::Vision w{13017, 1001, 4, 1, 1};
+    CHECK(ffr::VisionRankBar(s, w).span == 35);
+    CHECK(ffr::VisionRankBar(s, {13017, 1001, 4, 1, 2}).span == 0);  // a rank the member's synchro does not show: no bar
+    CHECK(ffr::VisionRankBar(s, {13024, 1001, 4, 1, 1}).span == 0);  // another Vision than the member's
+
+    ffr::BattleResult r;
+    r.units.assign(4, {1001, 0, 10, 1, 1, 0, false});
+    r.visions.assign(6, w);
+    r.items = {{1, 2}};
+    const ffr::RewardsGeom geo = ffr::RewardsLayout(r);
+    CHECK(geo.items_y + ffr::kRewardsItemH <= ffr::kH && geo.visions_y > geo.party_y && geo.items_y > geo.visions_y);
+    // the curves and the gains are part of the page
+    const uint64_t h = s.Hash();
+    s.exp_curves[1001] = curve;
+    CHECK(s.Hash() != h);
+    const uint64_t with = s.Hash();
+    s.level_gains[1001].stats = {{1, 2, 3, 4, 5, 6, 7, 8}};
+    CHECK(s.Hash() != with);
+    // the page draws, a level up with its gains, a KO, no curve for the others
+    s.in_battle = s.result.showing = true;
+    s.result = r;
+    s.result.showing = true;
+    s.result.units[0] = {1001, 20, 120, 1, 2, 5, false}, s.result.units[1].dead = true;
+    s.level_gains[1001].stats.push_back({1, 2, 3, 4, 5, 6, 7, 8});
+    ffr::Font none;
+    ffr::Art art;
+    art.image = [](const std::string&) -> const ffr::Image* { return nullptr; };
+    art.text = [](const std::string&, const std::string&) { return std::string(); };
+    art.regular = art.bold = art.title = &none;
+    ffr::View v;
+    v.tab = ffr::kTabBattle;
+    ffr::Canvas c(ffr::kW, ffr::kH);
+    ffr::ComposePage(c, s, v, art);
+    CHECK(c.pixels()[3] == 255);
+}
+
 }  // namespace
 
 #ifdef FFR_INTEGRATION_TESTS
@@ -2452,6 +2581,8 @@ int main(int argc, char** argv) {
     ExpCurves();
     Reflection();
     Experience();
+    LevelGains();
+    Rewards();
     ReserveExperience();
     std::printf("ffr: %d checks passed\n", g_checks);
     return 0;

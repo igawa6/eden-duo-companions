@@ -153,6 +153,20 @@ struct ExpLine { std::string text; int fill = 0, span = 0; };
 ExpLine ExpProgress(const UnitState& u, const std::vector<int>& table);
 // A member's Vision line on the Party page: its synchro rank and the points to the next milestone, with the bar between them
 ExpLine SynchroProgress(const UnitState& u);
+// The victory's Rewards: a member's EXP bar on its own curve, the final level's (several levels at once: that one): the part held
+// before the battle, the part it brought (the rest in its text, "N EXP remaining" or "MAX"); span 0, no bar, when the curve does
+// not bracket the level and EXP both before and after
+struct RewardBar { int before = 0, gained = 0, span = 0; std::string text; };
+RewardBar RewardBarOf(const BattleResult::Unit& u, const std::vector<int>& curve);
+// A Vision's rank bar: its member's synchro (SynchroProgress) when the member wears it and shows the rank the results give; span 0 else
+ExpLine VisionRankBar(const GameState& s, const BattleResult::Vision& w);
+// What the levels after `from` up to `to` added, summed: "HP +12 · ATK +3 · Firaga · +1 skill" (the gains that are not 0, a column
+// not read left out; a skill by its name, else only counted: never an id); "" for nothing
+std::string LevelUpGains(const LevelGains& g, int from, int to, const Art& a);
+// Where the Rewards' sections sit: the party's cards (their height), the Visions, the items' first row (kRewardsItemH tall)
+constexpr int kRewardsItemH = 44;
+struct RewardsGeom { int party_y = 0, card_h = 0, visions_y = 0, items_y = 0; };
+RewardsGeom RewardsLayout(const BattleResult& r);
 // An enemy card's affinities: only what the player has revealed (scanned, or seen in a battle: the save's record), "?" for the
 // rest; "Not analyzed" before anything is, "Affinities n/a" when the reads were refused
 std::string AffinityLine(const Affinities& a, const GameState& s, int id);

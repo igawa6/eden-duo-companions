@@ -389,6 +389,62 @@ ExpLine SynchroProgress(const UnitState& u) {
     return {rank + Num(u.sync_next - u.sync_points) + " PRM remaining", u.sync_points - u.sync_floor, u.sync_next - u.sync_floor};
 }
 
+RewardBar RewardBarOf(const BattleResult::Unit& u, const std::vector<int>& curve) {
+    const bool sits = Brackets(curve, u.level_before, u.exp_before) && Brackets(curve, u.level_after, u.exp_after);
+    if (!sits || u.level_after < u.level_before) return {};
+    const size_t l = size_t(u.level_after);
+    if (l >= curve.size()) return {0, 1, 1, "MAX"};
+
+    // the final level's bar: what was held of it before the battle (none after a level up), then what the battle brought
+    const int floor = curve[l - 1], next = curve[l];
+    const int before = u.level_before == u.level_after ? u.exp_before - floor : 0;
+
+    return {before, u.exp_after - floor - before, next - floor, Num(next - u.exp_after) + " EXP remaining"};
+}
+
+ExpLine VisionRankBar(const GameState& s, const BattleResult::Vision& w) {
+    for (const UnitState& u : s.units)
+        if (u.id == w.unit && u.vision == w.id && u.sync_rank == w.rank_after) return SynchroProgress(u);
+
+    return {};
+}
+
+std::string LevelUpGains(const LevelGains& g, int from, int to, const Art& a) {
+    static const char* const kLabels[kGainStats] = {"HP", "MP", "ATK", "DEF", "MAG", "SPR", "AGI", "Skill Cost"};
+    if (from < 1 || to <= from || size_t(to) > g.stats.size()) return {};
+
+    // the stats: each column summed over the levels gained (-1: a column not read)
+    std::string text;
+    for (int k = 0; k < kGainStats; ++k) {
+        int sum = 0;
+        for (int level = from + 1; level <= to && sum >= 0; ++level) sum = g.stats[size_t(level) - 1][size_t(k)] < 0 ? -1 : sum + g.stats[size_t(level) - 1][size_t(k)];
+        if (sum > 0) text += (text.empty() ? "" : " · ") + std::string(kLabels[k]) + " +" + Num(sum);
+    }
+
+    // the skills learnt: by name, those without one counted
+    int unnamed = 0;
+    for (int level = from + 1; level <= to && g.skills_ok && size_t(level) <= g.skills.size(); ++level)
+        for (int id : g.skills[size_t(level) - 1]) {
+            const std::string name = a.text("ST_SkillName", "SkillName" + std::to_string(id));
+            if (name.empty()) ++unnamed;
+            else text += (text.empty() ? "" : " · ") + name;
+        }
+    if (unnamed) text += (text.empty() ? "+" : " · +") + std::to_string(unnamed) + (unnamed == 1 ? " skill" : " skills");
+
+    return text;
+}
+
+RewardsGeom RewardsLayout(const BattleResult& r) {
+    RewardsGeom g;
+    g.party_y = kHeaderH + 16 + 100 + 16 + 52;  // (under the totals' tiles and the Party title)
+    g.card_h = r.units.size() > 3 ? 100 : 108;
+    g.visions_y = g.party_y + int(r.units.size()) * (g.card_h + 8) + 4 + 52;
+    const int vision_rows = (int(std::min<size_t>(r.visions.size(), 6)) + 2) / 3;
+    g.items_y = (r.visions.empty() ? g.visions_y - 52 : g.visions_y + vision_rows * 78 + 4) + 52;
+
+    return g;
+}
+
 static constexpr uint16_t kAllElements = 0x1fe;
 
 static uint16_t SeenElements(const GameState& s, int id) {
@@ -1867,12 +1923,14 @@ void TurnOrder(Canvas& c, const GameState& s, const Art& a) {
     }
 }
 
-// The battle's results while the game shows them: what the party gained (EXP, gil, AP), each member's EXP and level, the visions'
-// AP and rank, the items found
-void Results(Canvas& c, const GameState& s, const Art& a) {
+// The victory's Rewards: what the party gained (EXP, gil, AP); each member's EXP on its own curve (the part held before, the part the
+// battle brought, the rest), its level and what the level up added; the Visions' AP and rank; the items found
+void Rewards(Canvas& c, const GameState& s, const Art& a) {
     const BattleResult& r = s.result;
+    const RewardsGeom geo = RewardsLayout(r);
+
     // the totals: three tiles
-    const int ty = kHeaderH + 20, th = 132, tw = (kW - 60 - 2 * 16) / 3;
+    const int ty = kHeaderH + 16, th = 100, tw = (kW - 60 - 2 * 16) / 3;
     struct Tile { const char* label; int value, bonus; std::string sub; };
     const Tile tiles[3] = {{"EXP", r.exp, r.bonus_exp, ""},
                            {"GIL", r.gil, r.bonus_gil, "Now " + Num(r.gil_before + r.gil)},
@@ -1882,17 +1940,17 @@ void Results(Canvas& c, const GameState& s, const Art& a) {
         c.Fill(x, ty, tw, th, C(0xE0142632));
         c.GradientV(x, ty, tw, th, C(0x50E6C36B), C(0x00E6C36B));
         c.Frame(x, ty, tw, th, 2, kGold);
-        c.Text(*a.bold, tiles[i].label, x + 20, ty + 36, 24, kGold);
-        if (tiles[i].bonus > 0) c.Text(*a.bold, "+" + Num(tiles[i].bonus) + " BONUS", x + tw - 16, ty + 36, 18, kGold, Align::Right);
-        c.Text(*a.title, "+" + Num(tiles[i].value), x + tw / 2, ty + 92, 52, kInk, Align::Center, float(tw - 20), kShadow);
-        if (!tiles[i].sub.empty()) c.Text(*a.regular, tiles[i].sub, x + tw / 2, ty + 122, 20, kInkDim, Align::Center);
+        c.Text(*a.bold, tiles[i].label, x + 20, ty + 32, 24, kGold);
+        if (tiles[i].bonus > 0) c.Text(*a.bold, "+" + Num(tiles[i].bonus) + " BONUS", x + tw - 16, ty + 32, 18, kGold, Align::Right);
+        c.Text(*a.title, "+" + Num(tiles[i].value), x + tw / 2, ty + 76, 46, kInk, Align::Center, float(tw - 20), kShadow);
+        if (!tiles[i].sub.empty()) c.Text(*a.regular, tiles[i].sub, x + tw / 2, ty + 96, 18, kInkDim, Align::Center);
     }
+
     // the party: a card each
-    int y = ty + th + 22;
-    c.Text(*a.title, "Party", 34, y + 30, 34, kInk, Align::Left, 0, kShadow);
-    GlowLine(c, 30, y + 44, kW - 60, kLine);
-    y += 60;
-    const int n = int(r.units.size()), ch = n > 3 ? 88 : 104;
+    c.Text(*a.title, "Party", 34, geo.party_y - 22, 34, kInk, Align::Left, 0, kShadow);
+    GlowLine(c, 30, geo.party_y - 8, kW - 60, kLine);
+    int y = geo.party_y;
+    const int ch = geo.card_h;
     for (const auto& u : r.units) {
         const bool up = u.level_after > u.level_before;
         Panel(c, a, 30, y, kW - 60, ch, up);
@@ -1901,52 +1959,63 @@ void Results(Canvas& c, const GameState& s, const Art& a) {
             c.BlitFit(*art, 32, y + 2, 480, ch - 4, u.dead ? 0.45f : 1.f, true);
             c.SetFadeH(0, 0);
         }
+        // the name, the level, what the level up added
         const int nx = 400;
-        c.Text(*a.bold, UnitName(a, u.id), nx, y + ch / 2 - 4, 38, u.dead ? kInkDim : kInk, Align::Left, 330, kShadow);
-        std::string lv = "Lv " + std::to_string(u.level_after);
-        if (up) lv = "Lv " + std::to_string(u.level_before) + "  >  " + std::to_string(u.level_after);
-        c.Text(*a.regular, lv, nx, y + ch / 2 + 34, 26, up ? kGold : kInkDim);
+        c.Text(*a.bold, UnitName(a, u.id), nx, y + 38, 34, u.dead ? kInkDim : kInk, Align::Left, 300, kShadow);
+        if (u.dead) c.Text(*a.bold, "KO", nx + std::min(300.f, a.bold->Measure(UnitName(a, u.id), 34)) + 14, y + 36, 22, kFoe);
+        const std::string lv = up ? "Lv " + std::to_string(u.level_before) + "  >  " + std::to_string(u.level_after) : "Lv " + std::to_string(u.level_after);
+        c.Text(*a.regular, lv, nx, y + 68, 24, up ? kGold : kInkDim);
         if (up) {
-            const float lw = a.regular->Measure(lv, 26);
-            const int bx = nx + int(lw) + 18, bw = int(a.bold->Measure("LEVEL UP", 18)) + 20;
-            c.Fill(bx, y + ch / 2 + 12, bw, 28, C(0xFFE6C36B));
-            c.Text(*a.bold, "LEVEL UP", bx + bw / 2, y + ch / 2 + 33, 18, C(0xFF14202A), Align::Center);
+            const int bx = nx + int(a.regular->Measure(lv, 24)) + 16, bw = int(a.bold->Measure("LEVEL UP", 18)) + 20;
+            c.Fill(bx, y + 48, bw, 26, C(0xFFE6C36B));
+            c.Text(*a.bold, "LEVEL UP", bx + bw / 2, y + 67, 18, C(0xFF14202A), Align::Center);
+            const auto g = s.level_gains.find(u.id);
+            if (g != s.level_gains.end()) c.Text(*a.regular, LevelUpGains(g->second, u.level_before, u.level_after, a), nx, y + 93, 20, kGold, Align::Left, 590);  // (to the rest's text)
         }
-        if (u.dead) c.Text(*a.bold, "KO", nx + std::min(330.f, a.bold->Measure(UnitName(a, u.id), 38)) + 16, y + ch / 2 - 6, 22, kFoe);
-        const int rx = kW - 60;
-        c.Text(*a.title, "+" + Num(u.exp_after - u.exp_before) + " EXP", rx, y + ch / 2 - 4, 40, kInk, Align::Right, 0, kShadow);
-        c.Text(*a.bold, "+" + Num(u.ap) + " AP", rx, y + ch / 2 + 34, 24, kInkDim, Align::Right);
-        y += ch + 10;
+        // the EXP gained and its bar on the member's own curve (none without one)
+        const int rx = 820, rw = kW - 60 - rx;
+        c.Text(*a.title, "+" + Num(u.exp_after - u.exp_before) + " EXP", kW - 60, y + 38, 34, kInk, Align::Right, 0, kShadow);
+        c.Text(*a.bold, "+" + Num(u.ap) + " AP", rx, y + 38, 22, kInkDim);
+        const auto curve = s.exp_curves.find(u.id);
+        const RewardBar bar = RewardBarOf(u, curve == s.exp_curves.end() ? std::vector<int>{} : curve->second);
+        if (bar.span > 0) {
+            c.Fill(rx, y + 52, rw, 12, kMpBack);
+            const int held = rw * bar.before / bar.span, got = rw * (bar.before + bar.gained) / bar.span - held;
+            c.Fill(rx, y + 52, held, 12, kLine);
+            c.Fill(rx + held, y + 52, got, 12, kGold);
+            c.Frame(rx, y + 52, rw, 12, 1, C(0x60FFFFFF));
+            c.Text(*a.regular, bar.text, kW - 60, y + 88, 20, kInkDim, Align::Right);
+        }
+        y += ch + 8;
     }
-    // the visions: a row of three
+
+    // the visions: rows of three
     if (!r.visions.empty()) {
-        y += 8;
-        c.Text(*a.title, "Visions", 34, y + 30, 34, kInk, Align::Left, 0, kShadow);
-        GlowLine(c, 30, y + 44, kW - 60, kGold);
-        y += 60;
-        const int cols = std::min<int>(3, int(r.visions.size())), vw = (kW - 60 - (cols - 1) * 16) / std::max(1, cols), vh = 84;
+        c.Text(*a.title, "Visions", 34, geo.visions_y - 22, 34, kInk, Align::Left, 0, kShadow);
+        GlowLine(c, 30, geo.visions_y - 8, kW - 60, kGold);
+        const int cols = std::min<int>(3, int(r.visions.size())), vw = (kW - 60 - (cols - 1) * 16) / std::max(1, cols), vh = 70;
         for (size_t i = 0; i < r.visions.size() && i < 6; ++i) {
             const auto& w = r.visions[i];
-            const int x = 30 + int(i % 3) * (vw + 16), vy = y + int(i / 3) * (vh + 10);
+            const int x = 30 + int(i % 3) * (vw + 16), vy = geo.visions_y + int(i / 3) * (vh + 8);
             const bool rank_up = w.rank_after > w.rank_before;
             c.Fill(x, vy, vw, vh, C(0xD0182430));
             c.Frame(x, vy, vw, vh, rank_up ? 2 : 1, rank_up ? kGold : C(0x80E6C36B));
-            VisionBadge(c, a, w.id, x + 12, vy + 13, vh - 26);
-            const int tx = x + vh + 4, tw2 = x + vw - 14 - tx;
-            c.Text(*a.bold, ItemName(a, w.id), tx, vy + 36, 24, kGold, Align::Left, float(tw2 - 90));
-            c.Text(*a.bold, "+" + Num(w.ap) + " AP", x + vw - 14, vy + 36, 22, kInk, Align::Right);
+            VisionBadge(c, a, w.id, x + 10, vy + 10, vh - 20);
+            const int tx = x + vh + 2, tw2 = x + vw - 14 - tx;
+            c.Text(*a.bold, ItemName(a, w.id), tx, vy + 30, 22, kGold, Align::Left, float(tw2 - 90));
+            c.Text(*a.bold, "+" + Num(w.ap) + " AP", x + vw - 14, vy + 30, 20, kInk, Align::Right);
             const std::string sub = rank_up ? "Rank " + std::to_string(w.rank_before) + "  >  " + std::to_string(w.rank_after) + "  -  RANK UP"
                                             : UnitName(a, w.unit);
-            c.Text(*a.regular, sub, tx, vy + 70, 20, rank_up ? kGold : kInkDim, Align::Left, float(tw2));
+            c.Text(*a.regular, sub, tx, vy + 54, 18, rank_up ? kGold : kInkDim, Align::Left, float(tw2));
+            const ExpLine rank = VisionRankBar(s, w);  // (its mastery, only when it agrees with the results)
+            if (rank.span > 0) Bar(c, tx, vy + vh - 10, tw2, 5, rank.fill, rank.span, kGold, C(0xFF2A2210));
         }
-        y += ((int(std::min<size_t>(r.visions.size(), 6)) + 2) / 3) * (vh + 10);
     }
+
     // the items found: icon, name and count, flowing in rows
-    y += 8;
-    if (y + 100 > kH) return;
-    c.Text(*a.title, "Items", 34, y + 30, 34, kInk, Align::Left, 0, kShadow);
-    GlowLine(c, 30, y + 44, kW - 60, kLine);
-    y += 58;
+    y = geo.items_y;
+    c.Text(*a.title, "Items", 34, y - 22, 34, kInk, Align::Left, 0, kShadow);
+    GlowLine(c, 30, y - 8, kW - 60, kLine);
     if (r.items.empty()) {
         c.Text(*a.regular, "Nothing found this time", 34, y + 30, 24, kInkFaint);
         return;
@@ -1955,12 +2024,12 @@ void Results(Canvas& c, const GameState& s, const Art& a) {
     for (size_t i = 0; i < r.items.size(); ++i) {
         const std::string name = ItemName(a, r.items[i].id), count = "x" + std::to_string(r.items[i].num);
         const int w = 52 + int(a.regular->Measure(name, 24)) + 12 + int(a.bold->Measure(count, 22)) + 18;
-        if (x + w > kW - 30 && x > 30) x = 30, y += 50;
-        if (y + 46 > kH - 6) {
-            c.Text(*a.regular, "+" + std::to_string(r.items.size() - i) + " more", kW - 34, y - 50 + 32, 22, kInkDim, Align::Right);
+        if (x + w > kW - 30 && x > 30) x = 30, y += kRewardsItemH + 6;
+        if (y + kRewardsItemH > kH - 6) {
+            c.Text(*a.regular, "+" + std::to_string(r.items.size() - i) + " more", kW - 34, y - 18, 22, kInkDim, Align::Right);
             break;
         }
-        c.Fill(x, y, w, 44, C(0xC0182430));
+        c.Fill(x, y, w, kRewardsItemH, C(0xC0182430));
         if (const Image* ic = a.image(ItemIcon(r.items[i].id))) c.Blit(*ic, x + 6, y + 4, 36, 36);
         c.Text(*a.regular, name, x + 52, y + 31, 24, kInk);
         c.Text(*a.bold, count, x + w - 12, y + 31, 22, kGold, Align::Right);
@@ -2406,7 +2475,7 @@ void ComposePage(Canvas& c, const GameState& s, const View& v, const Art& a) {
     Header(c, s, a, HeaderOf(s, v));
     if (v.tab == kTabDialog) { Dialog(c, s, v, a); TabBar(c, a, v.tab, v.map_ok); return; }
     if (v.tab == kTabBattle && s.in_battle && s.result.showing) {  // the battle is won: what it brought
-        Results(c, s, a);
+        Rewards(c, s, a);
         return;
     }
     if (v.tab == kTabBattle && s.in_battle && v.battle_view == 1) {
