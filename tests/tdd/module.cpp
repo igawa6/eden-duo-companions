@@ -282,16 +282,18 @@ void SessionChecks() {
     dex.view.dex_sel = 10;
     auto order = [&] { std::vector<int> o; for (auto& e : dex.state.bestiary) o.push_back(e.id); return o; };
     const auto unsorted = ViewKey(dex.view);
-    assert(OnAction(&dex, "dsort", 0) == EDEN_DSMOD_TRUE && dex.view.dex_sort == ffr::kDexByName);
+    // (a tab per sort: a tap applies its sort; the one shown, or one that is not, does nothing)
+    assert(OnAction(&dex, "dsort", ffr::kDexByName) == EDEN_DSMOD_TRUE && dex.view.dex_sort == ffr::kDexByName);
     assert(ViewKey(dex.view) != unsorted && dex.view.dex_sel == 10 && dex.dex_reset == 1);  // (the list back at its top)
-    assert(OnAction(&dex, "dsort", 0) == EDEN_DSMOD_TRUE && dex.view.dex_sort == ffr::kDexByLevel);
+    assert(OnAction(&dex, "dsort", ffr::kDexByName) == EDEN_DSMOD_FALSE && OnAction(&dex, "dsort", ffr::kDexSortCount) == EDEN_DSMOD_FALSE);
+    assert(OnAction(&dex, "dsort", ffr::kDexByLevel) == EDEN_DSMOD_TRUE && dex.view.dex_sort == ffr::kDexByLevel);
     assert((order() == std::vector<int>{30, 20, 10}) && dex.view.dex_sel == 10);
-    assert(OnAction(&dex, "dsort", 0) == EDEN_DSMOD_TRUE && OnAction(&dex, "dsort", 0) == EDEN_DSMOD_TRUE);
+    assert(OnAction(&dex, "dsort", ffr::kDexByEncounter) == EDEN_DSMOD_TRUE);
     assert(dex.view.dex_sort == ffr::kDexByEncounter && (order() == std::vector<int>{30, 10, 20}));
-    // a tap on the header chooses nothing; off the Bestiary, the selector does nothing
+    // a tap on the header chooses nothing; off the Bestiary, the tabs do nothing
     assert(OnAction(&dex, "drow", 0) == EDEN_DSMOD_FALSE && dex.view.dex_sel == 10);
     dex.view.tab = ffr::kTabParty;
-    assert(OnAction(&dex, "dsort", 0) == EDEN_DSMOD_FALSE && dex.view.dex_sort == ffr::kDexByEncounter);
+    assert(OnAction(&dex, "dsort", ffr::kDexByWins) == EDEN_DSMOD_FALSE && dex.view.dex_sort == ffr::kDexByEncounter);
     dex.view.dex_sort = ffr::kDexByWins;
     ffr::GameState again;
     again.in_game = again.save_ok = true, again.play_time = 120;

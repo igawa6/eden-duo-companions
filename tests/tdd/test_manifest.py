@@ -14,7 +14,7 @@ OVERLAPS = {
         "Back and the place card share 2 px (x 470-472) in the world view from a town: layout kept from the recette",
 }
 # Actions whose tap areas are new or moved since loop 9: at least 64 px on each side
-MIN_SIDE, SIZED = 64, {"bview0", "bview1", "vview0", "vview1", "drawer0", "drawer1", "mtap", "markers"}
+MIN_SIDE, SIZED = 64, {"bview0", "bview1", "vview0", "vview1", "drawer0", "drawer1", "mtap", "markers", "dsort0", "dsort1", "dsort2", "dsort3"}
 
 
 def gate_open(gate, values):
@@ -73,13 +73,15 @@ class Manifest(unittest.TestCase):
     def test_bestiary_sort(self):
         manifest = json.loads(MANIFEST.read_text())
         widgets = manifest["pages"][0]["widgets"]
-        self.assertEqual(manifest["actions"]["dsort"], {"kind": "module", "action": "dsort", "argument": 0})
-        sort = next(w for w in widgets if w.get("on_tap") == "dsort")
+        # a tab per sort above the list (ffr_pages.h kDexX + i * kDexTabW, kDexTabY, kDexTabW, kDexTabH), no cycling selector
+        self.assertNotIn("dsort", manifest["actions"])
         rows = next(w for w in widgets if w.get("on_tap") == "drow")["scroll"]
-        self.assertEqual(sort["need_bind"], "ffr.bestiary")
-        self.assertEqual(sort["rect"], [30, 912, 500, 48])  # ffr_pages.h kDexX, kDexSortY, kDexW, kDexSortH
-        self.assertLessEqual(rows["rect"][1] + rows["rect"][3], sort["rect"][1])  # the list's region stops above it
-        self.assertLessEqual(sort["rect"][1] + sort["rect"][3], 968)  # above the tab bar
+        for i in range(4):
+            self.assertEqual(manifest["actions"][f"dsort{i}"], {"kind": "module", "action": "dsort", "argument": i})
+            tab = next(w for w in widgets if w.get("on_tap") == f"dsort{i}")
+            self.assertEqual((tab["need_bind"], tab["rect"]), ("ffr.bestiary", [30 + i * 125, 132, 125, 64]))
+            self.assertLessEqual(tab["rect"][1] + tab["rect"][3], rows["rect"][1])  # the list's region starts below them
+        self.assertLessEqual(rows["rect"][1] + rows["rect"][3], 968)  # above the tab bar
 
     def test_static_background(self):
         manifest = json.loads(MANIFEST.read_text())
@@ -144,7 +146,7 @@ class Manifest(unittest.TestCase):
         self.assertEqual({k: region[k] for k in ("row_h", "count_bind", "follow_bind", "reset_bind", "show_bind", "fling")},
                          {"row_h": 1, "count_bind": "ffr.dex.h", "follow_bind": "ffr.dex.follow", "reset_bind": "ffr.dex.reset",
                           "show_bind": "ffr.bestiary", "fling": True})
-        self.assertEqual(region["rect"], [30, 140, 500, 756])  # ffr_pages.h kDexX, kDexListY, kDexW, kDexListH
+        self.assertEqual(region["rect"], [30, 276, 500, 676])  # ffr_pages.h kDexX, kDexListY, kDexW, kDexListH
         self.assertGreater(region.get("bar", 0), "")
         # one picture per row (kDexRowH), as many as kDexMaxRows, each tap naming its row; no swipe left on the list
         self.assertEqual((row["repeat"], row["repeat_bind"], row["repeat_dy"], row["payload"]), (640, "ffr.dex.n", 84, "{i}"))

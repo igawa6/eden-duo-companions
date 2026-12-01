@@ -265,10 +265,25 @@
    "action": "drow",
    "argument": "$payload"
   },
-  "dsort": {
+  "dsort0": {
    "kind": "module",
    "action": "dsort",
    "argument": 0
+  },
+  "dsort1": {
+   "kind": "module",
+   "action": "dsort",
+   "argument": 1
+  },
+  "dsort2": {
+   "kind": "module",
+   "action": "dsort",
+   "argument": 2
+  },
+  "dsort3": {
+   "kind": "module",
+   "action": "dsort",
+   "argument": 3
   },
   "qtap": {
    "kind": "module",
@@ -1352,7 +1367,7 @@
      "type": "image",
      "rect": [
       30,
-      140,
+      276,
       500,
       84
      ],
@@ -1369,9 +1384,9 @@
       "id": "ffr.dex",
       "rect": [
        30,
-       140,
+       276,
        500,
-       756
+       676
       ],
       "row_h": 1,
       "count_bind": "ffr.dex.h",
@@ -1388,13 +1403,53 @@
      "type": "rect",
      "rect": [
       30,
-      912,
-      500,
-      48
+      132,
+      125,
+      64
      ],
      "color": "#00000000",
-     "on_tap": "dsort",
-     "need_bind": "ffr.bestiary"
+     "on_tap": "dsort0",
+     "need_bind": "ffr.bestiary",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      155,
+      132,
+      125,
+      64
+     ],
+     "color": "#00000000",
+     "on_tap": "dsort1",
+     "need_bind": "ffr.bestiary",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      280,
+      132,
+      125,
+      64
+     ],
+     "color": "#00000000",
+     "on_tap": "dsort2",
+     "need_bind": "ffr.bestiary",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      405,
+      132,
+      125,
+      64
+     ],
+     "color": "#00000000",
+     "on_tap": "dsort3",
+     "need_bind": "ffr.bestiary",
+     "haptic": "light"
     },
     {
      "type": "rect",

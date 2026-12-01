@@ -167,9 +167,10 @@ def main():
     # The bestiary: the enemy list on the left, in the host's own scroll region (ffr_pages.h kDexX, kDexListY, kDexW, kDexListH):
     # one module picture per row (kDexRowH), its tap naming its row; the region's rows are 1 px (ffr.dex.h: its height), so that a
     # jump (a reset of the region, then the follow target, the module's DexJumpTarget) sets its exact offset; fling and a bar.
-    # Under it, the sort's selector (kDexSortY, kDexSortH): a tap cycles the sort
-    DEX_X, DEX_LIST_Y, DEX_W, DEX_LIST_H, DEX_ROW_H, DEX_MAX_ROWS = 30, 140, 500, 9 * 84, 84, 640
-    DEX_SORT_Y, DEX_SORT_H = DEX_LIST_Y + DEX_LIST_H + 16, 48
+    # Above it, a tab per sort (kDexTabY, kDexTabW, kDexTabH), then the filters and the count (kDexInfoY, kDexInfoH)
+    DEX_X, DEX_W, DEX_TAB_Y, DEX_TAB_W, DEX_TAB_H, DEX_INFO_H = 30, 500, 132, 125, 64, 64
+    DEX_LIST_Y = DEX_TAB_Y + DEX_TAB_H + 8 + DEX_INFO_H + 8
+    DEX_LIST_H, DEX_ROW_H, DEX_MAX_ROWS = TAB_Y - 16 - DEX_LIST_Y, 84, 640
     actions["drow"] = {"kind": "module", "action": "drow", "argument": "$payload"}
     widgets.append({"type": "image", "rect": [DEX_X, DEX_LIST_Y, DEX_W, DEX_ROW_H], "src_bind": "ffr.dex.row{i}", "src_hold": False,
                     "need_bind": "ffr.bestiary", "repeat": DEX_MAX_ROWS, "repeat_bind": "ffr.dex.n", "repeat_dy": DEX_ROW_H,
@@ -177,8 +178,9 @@ def main():
                     "scroll": {"id": "ffr.dex", "rect": [DEX_X, DEX_LIST_Y, DEX_W, DEX_LIST_H], "row_h": 1, "count_bind": "ffr.dex.h",
                                "follow_bind": "ffr.dex.follow", "reset_bind": "ffr.dex.reset", "show_bind": "ffr.bestiary",
                                "fling": True, "bar": "#FFE0B860", "bar_track": "#40FFFFFF", "bar_w": 6}})
-    actions["dsort"] = {"kind": "module", "action": "dsort", "argument": 0}
-    widgets.append(tap([30, DEX_SORT_Y, 500, DEX_SORT_H], "dsort", "ffr.bestiary"))
+    for i in range(4):  # (kDexSortCount)
+        actions[f"dsort{i}"] = {"kind": "module", "action": "dsort", "argument": i}
+        widgets.append(tap([DEX_X + i * DEX_TAB_W, DEX_TAB_Y, DEX_TAB_W, DEX_TAB_H], f"dsort{i}", "ffr.bestiary", haptic="light"))
     # The quests: the journal's tabs, its list and the chosen quest's Track, hit-tested by the module
     actions["qtap"] = {"kind": "module", "action": "qtap", "argument": "$payload"}
     # (the list on the left scrolls with a swipe on it, the chosen quest's detail scrolls in the host's own region)

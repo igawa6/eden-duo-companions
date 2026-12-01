@@ -2505,19 +2505,23 @@ constexpr const char* kNotRead = "Not readable yet";
 namespace {
 void BestiaryTab(Canvas& c, const GameState& s, const View& v, const Art& a) {
     const auto& dex = s.bestiary;
-    const int n = int(dex.size()), listh = kDexListH + 16;
-    Panel(c, a, kDexX, kDexY, kDexW, listh);  // (the host draws the rows over it, in its scroll region)
+    const int n = int(dex.size()), listh = kTabBarY - 16 - kDexY;
+    Panel(c, a, kDexX, kDexListY - 8, kDexW, kDexListH + 16);  // (the host draws the rows over it, in its scroll region)
     if (!n) {
         c.Text(*a.bold, "No enemy met yet", kW / 2, 430, 40, kInkDim, Align::Center, kW - 120, kShadow);
         c.Text(*a.regular, "Enemies you fight are listed here.", kW / 2, 490, 28, kInkFaint, Align::Center, kW - 120, kShadow);
         return;
     }
-    // the sort's selector under the list (a tap cycles it), with the count
-    const std::string sort = kDexSortNames[v.dex_sort >= 0 && v.dex_sort < kDexSortCount ? v.dex_sort : 0];
-    c.Fill(kDexX, kDexSortY, kDexW, kDexSortH, C(0xA0142836));
-    c.Frame(kDexX, kDexSortY, kDexW, kDexSortH, 2, kLineDim);
-    c.Text(*a.bold, "Sort: " + sort, kDexX + 18, kDexSortY + 34, 24, kInk, Align::Left, float(kDexW / 2), kShadow);
-    c.Text(*a.regular, std::to_string(n) + (n == 1 ? " enemy" : " enemies"), kDexX + kDexW - 18, kDexSortY + 34, 22, kInkFaint, Align::Right);
+    // a tab per sort, the one applied lit; under them the count
+    for (int i = 0; i < kDexSortCount; ++i) {
+        const int x = kDexX + i * kDexTabW;
+        const bool on = i == v.dex_sort;
+        c.Fill(x + 2, kDexTabY, kDexTabW - 4, kDexTabH, on ? C(0xE02A5568) : C(0xA0142836));
+        c.Frame(x + 2, kDexTabY, kDexTabW - 4, kDexTabH, 2, on ? kGold : kLineDim);
+        if (on) c.Fill(x + 14, kDexTabY + kDexTabH - 6, kDexTabW - 28, 3, kGold);
+        c.Text(*a.bold, kDexSortNames[i], x + kDexTabW / 2, kDexTabY + 42, 24, on ? kInk : kInkDim, Align::Center, float(kDexTabW - 12), kShadow);
+    }
+    c.Text(*a.regular, std::to_string(n) + (n == 1 ? " enemy" : " enemies"), kDexX + kDexW - 14, kDexInfoY + 42, 22, kInkFaint, Align::Right);
 
     // the card
     const int cx = kDexX + kDexW + 20, cw = kW - 30 - cx;

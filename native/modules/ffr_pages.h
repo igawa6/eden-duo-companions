@@ -95,7 +95,9 @@ constexpr int kDialogLogX = 0, kDialogLatestY = kTabBarY - 86, kDialogLatestH = 
 // The Bestiary tab: the enemy list on the left, the card on the right. The list is the host's own scroll region (kDexList*): one
 // module picture per row, kDexRowH tall, a tap naming its row; the region's rows are 1 px, so that a jump sets its exact offset.
 constexpr int kDexX = 30, kDexY = 132, kDexW = 500, kDexRowH = 84;
-constexpr int kDexListY = kDexY + 8, kDexListH = 9 * kDexRowH;
+// Above the list: a tab per sort (kDexTab*), then a row of filters and the count (kDexInfo*)
+constexpr int kDexTabY = kDexY, kDexTabH = 64, kDexTabW = kDexW / 4, kDexInfoY = kDexTabY + kDexTabH + 8, kDexInfoH = 64;
+constexpr int kDexListY = kDexInfoY + kDexInfoH + 8, kDexListH = kTabBarY - 16 - kDexListY;
 constexpr int kDexMaxRows = 640;  // the manifest's repeat (rows past it are not shown): 300 monsters in 16 groups fit
 struct DexRow;
 // The entry (index in GameState::bestiary) of the list's row `row`, -1 for a header or a row the list does not have
@@ -115,13 +117,11 @@ struct DexRow {
     bool header = false;
 };
 std::vector<DexRow> DexRows(const std::vector<BestiaryEntry>& dex);
-// The Bestiary's sorts (View::dex_sort), cycled by the selector under the list: the order met, the name, the level (lowest first),
+// The Bestiary's sorts (View::dex_sort), a tab each above the list: the order met, the name, the level (lowest first),
 // the wins (most first); the groups stay, and the bosses lead their group in each. The list is sorted by the module, which has the
 // names (GameState::bestiary is in the page's order).
 enum DexSort { kDexByEncounter = 0, kDexByName, kDexByLevel, kDexByWins, kDexSortCount };
 constexpr const char* kDexSortNames[kDexSortCount] = {"Encounter", "Name", "Level", "Wins"};
-// The selector, under the list (one tap area: the manifest's dsort)
-constexpr int kDexSortY = kDexListY + kDexListH + 16, kDexSortH = 48;
 std::vector<BestiaryEntry> SortBestiary(std::vector<BestiaryEntry> list, int sort, const Art& a);
 // A race's name as the game words it (ST_UI_Libra UI_Libra_Race_<entry>), else its entry name; "Other" without a race
 std::string RaceLabel(const Art& a, const Race& r);

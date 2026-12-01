@@ -1858,12 +1858,13 @@ void BestiarySorts() {
     CHECK(plain_ids(9) == plain_ids(ffr::kDexByEncounter));
 
     // the selector sits under the list, inside the page, clear of the list's rows and of the tab bar; the page draws each sort
-    CHECK(ffr::kDexSortY >= ffr::kDexListY + ffr::kDexListH + 8 && ffr::kDexSortY + ffr::kDexSortH <= ffr::kTabBarY);
+    // (four tabs above the list, each at least 64 px, clear of the list's region; the list above the tab bar)
+    CHECK(ffr::kDexTabW * ffr::kDexSortCount == ffr::kDexW && ffr::kDexTabW >= 64 && ffr::kDexTabH >= 64);
+    CHECK(ffr::kDexTabY + ffr::kDexTabH <= ffr::kDexInfoY && ffr::kDexInfoY + ffr::kDexInfoH <= ffr::kDexListY && ffr::kDexListY + ffr::kDexListH <= ffr::kTabBarY);
     ffr::GameState t = Usable();
     t.bestiary = ffr::SortBestiary(met, ffr::kDexByName, art);
     ffr::View v;
     v.tab = ffr::kTabBestiary;
-    CHECK(ffr::kDexListY + ffr::kDexListH <= ffr::kDexSortY);  // the selector is not in the list's region
     for (int sort = 0; sort < ffr::kDexSortCount; ++sort) {
         v.dex_sort = sort;
         ffr::Canvas c(ffr::kW, ffr::kH);

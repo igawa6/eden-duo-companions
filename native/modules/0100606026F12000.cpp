@@ -1525,9 +1525,9 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         const int id = in->state.bestiary[size_t(i)].id;
         v.dex_sel = v.dex_sel == id ? -1 : id;
         Play(in, v.dex_sel < 0 ? kSndCancel : kSndCursor);
-    } else if (a == "dsort") {  // the Bestiary's sort selector: the next sort, the list in its order at once, from its top
-        if (v.tab != ffr::kTabBestiary) return EDEN_DSMOD_FALSE;
-        v.dex_sort = (v.dex_sort + 1) % ffr::kDexSortCount;
+    } else if (a == "dsort") {  // a tab of the Bestiary's sorts: its sort, the list in its order at once, from its top
+        if (v.tab != ffr::kTabBestiary || arg < 0 || arg >= ffr::kDexSortCount || arg == v.dex_sort) return EDEN_DSMOD_FALSE;
+        v.dex_sort = int(arg);
         ++in->dex_reset;  // (the list from its top)
         in->state.bestiary = ffr::SortBestiary(ffr::MergeBestiary(in->dex.entries, in->state), v.dex_sort, Words(in));
         Play(in, kSndCursor);
