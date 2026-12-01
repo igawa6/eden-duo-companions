@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Daniel Vergara
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ffr_pages.h"
+#include "ffr_rich.h"
 
 #include <algorithm>
 #include <cmath>
@@ -36,7 +37,7 @@ std::string ItemName(const Art& a, int id) {
     else if (id < 14000) s = a.text("ST_VisionName", "VisionName" + std::to_string(id));
     else if (id < 30000) s = a.text("ST_ValuableName", "ValuableName" + std::to_string(id));
     else s = a.text("ST_ArtifactName", "ArtifactName" + std::to_string(id));
-    return s.empty() ? "#" + std::to_string(id) : s;
+    return s.empty() ? "#" + std::to_string(id) : PlainText(s);
 }
 std::string ItemDesc(const Art& a, int id) {
     std::string s;
@@ -125,6 +126,81 @@ std::vector<std::string> Wrap(const Font& f, const std::string& s, float px, flo
         start = nl + 1;
     }
     return out;
+}
+
+// ---- The game's rich text (ffr_rich.h): a line is runs of one look each ----
+using RichLine = std::vector<RichRun>;
+constexpr float kSlant = 0.2f;  // the lean of an italic run (the game's fonts have no italic face)
+
+const Font& RunFont(const Font& base, const Art& a, uint8_t style) { return (style & kRichBold) && a.bold ? *a.bold : base; }
+
+float RichWidth(const Font& base, const Art& a, const RichLine& l, float px) {
+    float w = 0;
+    for (auto& r : l) w += RunFont(base, a, r.style).Measure(r.text, px);
+    return w;
+}
+
+// The marked-up text s in lines that fit maxw at px (explicit newlines kept). A word may change its look part-way ("told</>,").
+std::vector<RichLine> RichWrap(const Font& base, const Art& a, const std::string& s, float px, float maxw) {
+    std::vector<RichLine> out;
+    RichLine line, word;
+    float line_w = 0;
+    auto add = [](RichLine& l, const RichRun& r) {
+        if (r.text.empty()) return;
+        if (!l.empty() && l.back().style == r.style && l.back().argb == r.argb) l.back().text += r.text;
+        else l.push_back(r);
+    };
+    auto flush_word = [&] {
+        if (word.empty()) return;
+        const float ww = RichWidth(base, a, word, px);
+        const RichRun space{" ", line.empty() ? uint8_t(0) : line.back().style, line.empty() ? 0u : line.back().argb};
+        const float sw = line.empty() ? 0 : RunFont(base, a, space.style).Measure(" ", px);
+        if (!line.empty() && line_w + sw + ww > maxw) {
+            out.push_back(std::move(line)), line.clear(), line_w = 0;
+        } else if (!line.empty()) {
+            add(line, space), line_w += sw;
+        }
+        for (auto& r : word) add(line, r);
+        line_w += ww;
+        word.clear();
+    };
+    for (const RichRun& r : ParseRich(s)) {
+        RichRun piece{"", r.style, r.argb};
+        for (char ch : r.text) {
+            if (ch == ' ' || ch == '\n') {
+                add(word, piece), piece.text.clear();
+                flush_word();
+                if (ch == '\n') out.push_back(std::move(line)), line.clear(), line_w = 0;
+            } else if (ch != '\r') {
+                piece.text += ch;
+            }
+        }
+        add(word, piece);
+    }
+    flush_word();
+    out.push_back(std::move(line));
+    return out;
+}
+
+// A rich line with its baseline at y, each run in its look (ink unless the markup tints it)
+void RichText(Canvas& c, const Font& base, const Art& a, const RichLine& l, float x, float y, float px, Rgba ink, Align al = Align::Left,
+              Rgba shadow = {0, 0, 0, 0}) {
+    float pen = x;
+    if (al != Align::Left) {
+        const float w = RichWidth(base, a, l, px);
+        pen -= al == Align::Center ? w / 2 : w;
+    }
+    for (auto& r : l) {
+        Rgba col = ink;
+        if (r.argb) col = {uint8_t(r.argb >> 16), uint8_t(r.argb >> 8), uint8_t(r.argb), uint8_t((r.argb >> 24) * ink.a / 255)};
+        const Font& f = RunFont(base, a, r.style);
+        pen += c.Text(f, r.text, pen, y, px, col, Align::Left, 0, shadow, (r.style & kRichItalic) ? kSlant : 0.f);
+    }
+}
+// The same line with " ..." after it (a text cut short)
+RichLine WithEllipsis(RichLine l) {
+    l.push_back({" ...", l.empty() ? uint8_t(0) : l.back().style, l.empty() ? 0u : l.back().argb});
+    return l;
 }
 
 void GlowLine(Canvas& c, int x, int y, int w, Rgba col) {
@@ -334,11 +410,11 @@ void Description(Canvas& c, const Art& a, int x, int y, int w, int h, const std:
     Panel(c, a, x, y, w, h);
     c.SetClip(x, y, w, h);  // nothing spills onto what is below
     if (!text.empty()) {
-        const auto lines = Wrap(*a.regular, text, 27, float(w - 44));
+        const auto lines = RichWrap(*a.regular, a, text, 27, float(w - 44));
         const int max_lines = std::max(1, (h - 16) / 34);
         for (int i = 0; i < int(lines.size()) && i < max_lines; ++i) {
             const bool last = i == max_lines - 1 && int(lines.size()) > max_lines;
-            c.Text(*a.regular, last ? lines[size_t(i)] + " ..." : lines[size_t(i)], x + 22, y + 38 + 34 * i, 27, kInk, Align::Left, float(w - 44));
+            RichText(c, *a.regular, a, last ? WithEllipsis(lines[size_t(i)]) : lines[size_t(i)], float(x + 22), float(y + 38 + 34 * i), 27, kInk);
         }
     } else {
         c.Text(*a.regular, hint, x + 22, y + h / 2 + 10, 26, kInkFaint, Align::Left, float(w - 44));
@@ -566,10 +642,10 @@ void Equip(Canvas& c, const GameState& s, const View& v, const Art& a) {
         const int worn = SlotItem(u, v.eq_slot);
         const std::string d = worn > 0 ? ItemDesc(a, worn) : "";
         if (!d.empty()) {
-            const auto lines = Wrap(*a.regular, d, 23, float(kEqSlotW - 40));
+            const auto lines = RichWrap(*a.regular, a, d, 23, float(kEqSlotW - 40));
             for (int i = 0; i < int(lines.size()) && i < 3; ++i) {
                 const bool last = i == 2 && lines.size() > 3;
-                c.Text(*a.regular, last ? lines[size_t(i)] + " ..." : lines[size_t(i)], 50, float(dy + 32 + 29 * i), 23, kInk, Align::Left, float(kEqSlotW - 40));
+                RichText(c, *a.regular, a, last ? WithEllipsis(lines[size_t(i)]) : lines[size_t(i)], 50, float(dy + 32 + 29 * i), 23, kInk);
             }
         } else {
             c.Text(*a.regular, worn > 0 ? "" : std::string("Nothing in the ") + kSlotNames[v.eq_slot] + " slot", 50, float(dy + dh / 2 + 9), 23, kInkFaint, Align::Left, float(kEqSlotW - 40));
@@ -644,11 +720,11 @@ void Equip(Canvas& c, const GameState& s, const View& v, const Art& a) {
         const std::string d = ItemDesc(a, id);
         const float dw = float(lw - 92 - 40);
         if (changes) {
-            c.Text(*a.regular, d, float(lx + 92), float(y + 94), 20, kInkFaint, Align::Left, dw);
+            c.Text(*a.regular, PlainText(d), float(lx + 92), float(y + 94), 20, kInkFaint, Align::Left, dw);
         } else {
-            const auto lines = Wrap(*a.regular, d.empty() ? (worn ? "" : "No stat change") : d, 20, dw);
+            const auto lines = RichWrap(*a.regular, a, d.empty() ? (worn ? "" : "No stat change") : d, 20, dw);
             for (int i = 0; i < int(lines.size()) && i < 2; ++i)
-                c.Text(*a.regular, i == 1 && lines.size() > 2 ? lines[1] + " ..." : lines[size_t(i)], float(lx + 92), float(y + 66 + 26 * i), 20, kInkFaint, Align::Left, dw);
+                RichText(c, *a.regular, a, i == 1 && lines.size() > 2 ? WithEllipsis(lines[1]) : lines[size_t(i)], float(lx + 92), float(y + 66 + 26 * i), 20, kInkFaint);
         }
     }
     if (rows.empty()) c.Text(*a.regular, v.wearable_known ? "Nothing this member can wear here" : "", float(lx + lw / 2), float(kEqListY + 120), 26, kInkDim, Align::Center);
@@ -738,20 +814,20 @@ void Quests(Canvas& c, const GameState& s, const View& v, const Art& a) {
 int LayQuestDoc(Canvas* c, const Quest& q, const Art& a) {
     const int w = kQuestDocW;
     int y = 44;
-    const std::string name = q.name.empty() ? "Quest " + std::to_string(q.id) : q.name;
+    const std::string name = q.name.empty() ? "Quest " + std::to_string(q.id) : PlainText(q.name);
     for (const auto& line : Wrap(*a.title, name, 34, float(w - 48))) {
         if (c) c->Text(*a.title, line, 24, float(y), 34, q.cat == 1 ? kGold : C(0xFF8CC4F5), Align::Left, float(w - 48), kShadow);
         y += 42;
         if (y > 132) break;
     }
     if (!q.subtitle.empty()) {
-        if (c) c->Text(*a.bold, q.subtitle, 24, float(y + 4), 26, kInk, Align::Left, float(w - 48));
+        if (c) c->Text(*a.bold, PlainText(q.subtitle), 24, float(y + 4), 26, kInk, Align::Left, float(w - 48));
         y += 38;
     }
     if (!q.place.empty()) {
         if (c) {
             if (const Image* ic = a.image(Ui("Icon/MAP/ICON_MAP_L_Town"))) c->Blit(*ic, 22, y - 18, 30, 30);
-            c->Text(*a.regular, q.place, 60, float(y + 4), 24, kInkDim, Align::Left, float(w - 84));
+            c->Text(*a.regular, PlainText(q.place), 60, float(y + 4), 24, kInkDim, Align::Left, float(w - 84));
         }
         y += 36;
     }
@@ -762,9 +838,9 @@ int LayQuestDoc(Canvas* c, const Quest& q, const Art& a) {
     if (paras.empty() && !q.desc.empty()) paras.push_back(q.desc);
     for (size_t i = 0; i < paras.size(); ++i) {
         bool head = true;
-        for (auto& l : Wrap(*a.regular, paras[i], 25, float(w - 48))) {
+        for (auto& l : RichWrap(*a.regular, a, paras[i], 25, float(w - 48))) {
             y += (head && i > 0 ? 14 : 0) + 32;
-            if (c) c->Text(*a.regular, l, 24, float(y), 25, i == 0 ? kInk : kInkDim, Align::Left, float(w - 48));
+            if (c) RichText(*c, *a.regular, a, l, 24, float(y), 25, i == 0 ? kInk : kInkDim);
             head = false;
         }
     }
@@ -1237,7 +1313,7 @@ void Dialog(Canvas& c, const GameState& s, const View& v, const Art& a) {
         const DialogLine& d = s.dialog[size_t(i)];
         const bool latest = i == newest;
         const bool narration = d.speaker.empty();
-        const auto lines = Wrap(*a.regular, d.text, kTextPx, float(narration ? lw - 60 : tw));
+        const auto lines = RichWrap(*a.regular, a, d.text, kTextPx, float(narration ? lw - 60 : tw));
         const int h = 20 + (narration ? 0 : 36) + int(lines.size()) * kLineH + 16;
         y -= h;
         const float age = std::min(1.f, float(newest - i) / 7.f);  // the older, the fainter
@@ -1252,7 +1328,7 @@ void Dialog(Canvas& c, const GameState& s, const View& v, const Art& a) {
         }
         if (narration) {
             int ly = y + 20;
-            for (auto& l : lines) c.Text(*a.regular, l, lx + lw / 2 + 4, float(ly += kLineH) - 8, kTextPx, latest ? kGold : Rgba{230, 205, 140, uint8_t(255 - age * 120)}, Align::Center, 0, kShadow);
+            for (auto& l : lines) RichText(c, *a.regular, a, l, float(lx + lw / 2 + 4), float(ly += kLineH) - 8, kTextPx, latest ? kGold : Rgba{230, 205, 140, uint8_t(255 - age * 120)}, Align::Center, kShadow);
             continue;
         }
         const Rgba col = SpeakerColor(d.speaker);
@@ -1265,7 +1341,7 @@ void Dialog(Canvas& c, const GameState& s, const View& v, const Art& a) {
         }
         c.Text(*a.bold, d.speaker, tx, y + 48, 27, latest ? col : Rgba{col.r, col.g, col.b, uint8_t(255 - age * 90)}, Align::Left, float(tw), kShadow);
         int ly = y + 56;
-        for (auto& l : lines) c.Text(*a.regular, l, tx, float(ly += kLineH) - 6, kTextPx, ink, Align::Left, 0, kShadow);
+        for (auto& l : lines) RichText(c, *a.regular, a, l, float(tx), float(ly += kLineH) - 6, kTextPx, ink, Align::Left, kShadow);
     }
     c.ResetClip();
     if (y > kHeaderH + 40) {}  // (fewer lines than the page holds: they sit at the foot, the newest last)

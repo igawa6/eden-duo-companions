@@ -27,6 +27,7 @@
 #include "ffr_helper_mailbox.h"
 #include "ffr_pages.h"
 #include "ffr_reader.h"
+#include "ffr_rich.h"
 
 
 namespace {
@@ -49,6 +50,7 @@ constexpr double kIslandSizes[] = {1024, 724, 512, 362, 256, 181};
 constexpr int kTownPad = 904;
 constexpr int kIslandClasses = 6, kIslandsPerClass = 12, kMaxIcons = 64, kMaxGoals = 16;  // (the manifest's MAX_GOALS)
 constexpr int kMaxMarks = 64;  // the world map's places (the manifest's MAX_MARKS)
+constexpr int kMaxDwellings = 8;  // the espers' dwellings (the manifest's MAX_DWELLINGS; the game's list has five)
 // The map's own zoom (the +/- buttons; the map always follows the player at it; 1 = a town's whole picture, the world's usual window), kept
 // per kind of map for the next visit
 constexpr double kZoomStep = 1.25, kZoomMin[2] = {0.5, 0.2}, kZoomMax[2] = {40.0, 40.0};
@@ -61,6 +63,7 @@ struct MapFrame {
     double v[4] = {};                         // the default view: x0 y0 x1 y1
     struct Pin { double x, y; std::string src; int cls = 0; bool main = true; };
     std::vector<Pin> islands, icons, goal;
+    std::vector<Pin> dwellings;  // the espers' dwellings the game marks (the world map only)
     std::vector<Pin> marks;     // the world map's places (the reader's landmarks), their picture chosen when published
     std::vector<int> mark_ids;  // each one's map id
     double X(double lx) const { return (lx - ox) * k; }
@@ -117,12 +120,21 @@ void MarksInto(MapFrame& f, const ffr::MapState& m) {  // the world map's places
     }
 }
 
+void DwellingsInto(MapFrame& f, const ffr::MapState& m) {  // the espers' dwellings, in the game's own icon
+    for (auto& d : m.dwellings) {
+        const double x = f.X(d.x), y = f.Y(d.y);
+        if (x < 0 || y < 0 || x > f.n || y > f.n || int(f.dwellings.size()) >= kMaxDwellings) continue;
+        f.dwellings.push_back({x, y, std::string(kKeys) + "ui:Icon/MAP/ICON_MAP_L_Beast"});
+    }
+}
+
 MapFrame Frame(const ffr::MapState& m) {
     MapFrame f;
     if (!m.valid) return f;
     if (m.world) {
         if (!WorldInto(f, m.islands)) return f;
         MarksInto(f, m);
+        DwellingsInto(f, m);
         // The default view follows the player (Sample), about as close as the game's own map opens
     } else if (!m.texture.empty() && m.bw > 0 && m.bh > 0) {
         const double side = std::max(m.bw, m.bh);
@@ -149,6 +161,7 @@ MapFrame WorldFrame(const ffr::MapState& m) {
     MapFrame f;
     if (!m.valid || !WorldInto(f, m.world_islands)) return MapFrame{};
     MarksInto(f, m);
+    DwellingsInto(f, m);
     GoalsInto(f, m.world_goals);  // the quests' places out in the world, the tracked one's among them
     return f;
 }
@@ -194,6 +207,8 @@ struct Assets {
     bool tried = false, ok = false;
     std::atomic<bool> ready{false};  // loaded: loc and text_keys are read without the lock from here on (they no longer change)
     std::string why;
+    std::string markup;  // the tags in the game's English texts, with counts (logged once)
+    bool markup_logged = false;
     ffr::IoStore io;
     ffr::Pak pak;
     std::unordered_map<std::string, std::string> loc;
@@ -214,6 +229,11 @@ struct Assets {
         if (!pak.Open(rd, "romfs:/FFRS/Content/Paks/FFRS-Switch.pak", err)) { why = "pak: " + err; return false; }
         std::vector<uint8_t> b, t;
         if (pak.Read("FFRS/Content/Localization/Game/en/Game.locres", b)) ffr::ParseLocres(b, loc);
+        {  // the markup the game's texts use (ffr_rich.h draws italic, bold, colour and line breaks; any other tag only drops out)
+            std::map<std::string, int> tags;
+            for (auto& [k, text] : loc) ffr::CollectTags(text, tags);
+            for (auto& [t, n] : tags) markup += (markup.empty() ? "" : ", ") + ("<" + t + "> x" + std::to_string(n));
+        }
         // A text the game has not looked up yet (a quest's name, a place's) comes as its Japanese source text
         // (Reader::StringTableSource): the game's ja locres gives its key, and en its English
         std::unordered_map<std::string, std::string> ja;
@@ -329,7 +349,7 @@ struct Instance {
     ffr::WorldMenu wm;
     ffr::UiState ui;              // who has the game's controls (read while a card shows or a travel runs)
     uint64_t ui_ms = 0;
-    std::vector<std::array<std::string, 3>> icon_keys, goal_keys, arrow_keys, mark_keys, name_keys, island_keys[kIslandClasses];
+    std::vector<std::array<std::string, 3>> icon_keys, goal_keys, arrow_keys, mark_keys, name_keys, dwelling_keys, island_keys[kIslandClasses];
     double zoom[2] = {1.0, 1.0};  // the following zoom: town, world
     double view_zoom[2] = {1.0, 1.0};  // the host's own view zoom on top (a pinch), as last read
     int reset = -1;               // Home: the map view the host is to send home on this sample (enforce), -1 none
@@ -843,7 +863,7 @@ void StepTalk(Instance* in, const ffr::TalkState& t, ffr::GameState& s) {
                 auto f = k.faces.find(k.seen[i].speaker);
                 if (f != k.faces.end()) face = f->second;
             }
-            s.dialog.push_back({k.seen[i].speaker, k.seen[i].text, face});
+            s.dialog.push_back({ffr::PlainText(k.seen[i].speaker), k.seen[i].text, face});  // (the line's markup is drawn: ffr_rich.h)
         }
 }
 
@@ -1130,6 +1150,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         std::vector<MapFrame::Pin> goals(f.goal.rbegin(), f.goal.rend());  // the gold ones (first) drawn last
         pins(goals, in->goal_keys, "goal", kMaxGoals);
         pins(arrows, in->arrow_keys, "arrow", kMaxGoals);
+        if (f.mode == 2) pins(f.dwellings, in->dwelling_keys, "esp", kMaxDwellings);  // (drawn under the places' pins)
         if (f.mode == 2) {  // the places: where the player is (gold), where they can travel (bright), the others (dim)
             std::vector<MapFrame::Pin> marks = f.marks;
             for (size_t i = 0; i < marks.size(); ++i) {
@@ -1722,6 +1743,10 @@ EdenDsmodBool LoadImage(void* p, const EdenDsmodHostApi* host, const char* key, 
     try {
         std::lock_guard<std::mutex> alk(in->assets.mu);
         const bool art = in->assets.Ensure(host);
+        if (art && !in->assets.markup_logged) {
+            in->assets.markup_logged = true;
+            Log(host, EDEN_DSMOD_LOG_INFO, "text markup: " + (in->assets.markup.empty() ? std::string("none") : in->assets.markup));
+        }
         ffr::GameState s;
         ffr::View v;
         std::shared_ptr<ffr::Image> backdrop;

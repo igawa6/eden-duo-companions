@@ -11,6 +11,7 @@
 #include "ffr_assets.h"
 #include "ffr_pages.h"
 #include "ffr_reader.h"
+#include "ffr_rich.h"
 
 extern "C" const EdenDsmodModuleApi* eden_dsmod_get_module(uint32_t v, uint64_t h);
 
@@ -435,6 +436,53 @@ void Goals() {
     CHECK(w.size() == 1 && w[0].tracked);
 }
 
+// The field objects' visibility conditions (as the game's list writes them; the five dwellings' and the other shapes in it)
+void Conditions() {
+    auto prog = [](int i) { return i == 13 ? 10 : i == 45 ? 50 : i == 16 ? 30 : 0; };
+    auto flag = [](int i) { return i == 326; };
+    auto ev = [&](const std::string& e, bool& ok) { return ffr::EvalCondition(e, prog, flag, ok); };
+    bool ok = false;
+    CHECK(ev("{progress:13}==10", ok) && ok);
+    CHECK(!ev("{progress:12}==10", ok) && ok);
+    CHECK(!ev("{flag:326}&{progress:45}!=50", ok) && ok);
+    CHECK(ev("{flag:326}&{progress:45}>=50", ok) && ok);
+    CHECK(ev("{progress:16}==30&!{flag:219}", ok) && ok);
+    CHECK(!ev("!{flag:326}&{progress:16}>=10&{progress:16}<40", ok) && ok);
+    CHECK(ev("(!{flag:1}&{progress:16}==10)|(!{flag:2}&{progress:16}>=20)", ok) && ok);  // (& before |)
+    CHECK(ev("{progress:1}==0|{progress:13}==10&{flag:326}", ok) && ok);
+    CHECK(ev("", ok) && ok);  // no condition: always
+    CHECK(!ev("{progress:13}=10", ok) && !ok);  // what does not parse shows nothing
+    CHECK(!ev("{progress:13", ok) && !ok);
+    CHECK(!ev("({flag:326}", ok) && !ok);
+}
+
+// The markup in the game's texts (seen live: I <text style="italic">told</> you)
+void Rich() {
+    using R = std::vector<ffr::RichRun>;
+    const uint8_t I = ffr::kRichItalic, B = ffr::kRichBold;
+    CHECK(ffr::ParseRich("I <text style=\"italic\">told</> you;") == R({{"I ", 0, 0}, {"told", I, 0}, {" you;", 0, 0}}));
+    CHECK(ffr::PlainText("A knight? With <text style=\"italic\">that</> flashy hat") == "A knight? With that flashy hat");
+    CHECK(ffr::ParseRich("plain") == R({{"plain", 0, 0}}) && ffr::ParseRich("").empty());
+    // bold, both, nesting, named closers, Unreal-style names
+    CHECK(ffr::ParseRich("<text style=\"bold\">a</>b") == R({{"a", B, 0}, {"b", 0, 0}}));
+    CHECK(ffr::ParseRich("<text style=\"BoldItalic\">x</>") == R({{"x", B | I, 0}}));
+    CHECK(ffr::ParseRich("<b>a<i>b</i>c</b>d") == R({{"a", B, 0}, {"b", B | I, 0}, {"c", B, 0}, {"d", 0, 0}}));
+    CHECK(ffr::ParseRich("<Emphasis>e</>") == R({{"e", I, 0}}) && ffr::ParseRich("<RichText.Bold>w</>") == R({{"w", B, 0}}));
+    // colour, unknown tags and lone tags drop out, line breaks, escapes, a '<' that is not a tag
+    CHECK(ffr::ParseRich("<text color=\"#FF8000\">hot</>") == R({{"hot", 0, 0xFFFF8000u}}));
+    CHECK(ffr::ParseRich("<text color=\"#11223380\">c</>") == R({{"c", 0, 0x80112233u}}));
+    CHECK(ffr::PlainText("<text style=\"Default\">a</><img id=\"Button_B\"/>b<br/>c") == "ab\nc");
+    CHECK(ffr::ParseRich("<img id=\"Button_B\"/>x") == R({{"x", 0, 0}}));  // (an image's id is not a look)
+    CHECK(ffr::PlainText("1 &lt; 2 &amp;&amp; 3 &gt; 2") == "1 < 2 && 3 > 2");
+    CHECK(ffr::PlainText("a < b, c<d") == "a < b, c<d");
+    CHECK(ffr::PlainText("</>stray</> close") == "stray close");  // (more closers than tags: ignored)
+    CHECK(ffr::PlainText("<text style=\"italic\">unclosed") == "unclosed");
+    CHECK(ffr::PlainText("Press <IA tag=\"Unit_Ride\"/> to ride. <IA tag=\"UI_MainMenu\"/>") == "Press [Ride] to ride. [Main Menu]");
+    std::map<std::string, int> tags;
+    ffr::CollectTags("I <text style=\"italic\">x</> <text style=\"italic\">y</><br/>", tags);
+    CHECK(tags.size() == 2 && tags["text style=italic"] == 2 && tags["br/"] == 1);
+}
+
 int main() {
     Abi();
     Strings();
@@ -447,6 +495,8 @@ int main() {
     Scrolls();
     Goals();
     Story();
+    Rich();
+    Conditions();
     Pages();
     std::printf("ffr: %d checks passed\n", g_checks);
     return 0;

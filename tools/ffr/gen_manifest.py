@@ -19,6 +19,7 @@ ISLAND_SIZES, ISLANDS_PER_CLASS = [1024, 724, 512, 362, 256, 181], 12  # kIsland
 BUTTONS = {"a": "A", "b": "B", "up": "DUp", "down": "DDown", "left": "DLeft", "right": "DRight",
            "minus": "Minus", "zl": "ZL", "r": "R"}  # (Minus, ZL, R: a fast travel through the game's world map)
 MAX_MARKS = 64  # the world map's places (kMaxMarks)
+MAX_DWELLINGS = 8  # the espers' dwellings the game marks on its world map (kMaxDwellings)
 
 
 def tap(rect, action, need=None, **extra):
@@ -170,13 +171,16 @@ def main():
     # each place's name, in a tag under its pin (a square picture centred on the pin; drawn before the pins, never tapped)
     names = {"group": "lmn", "count": MAX_MARKS, "x": "ffr.map.lmn{i}.x", "y": "ffr.map.lmn{i}.y",
              "icon_src_bind": "ffr.map.lmn{i}.src", "size": 320}
+    # the espers' dwellings the game marks on its world map (a rumour heard), in the game's own icon, under the places' pins
+    dwellings = {"group": "esp", "count": MAX_DWELLINGS, "x": "ffr.map.esp{i}.x", "y": "ffr.map.esp{i}.y",
+                 "icon_src_bind": "ffr.map.esp{i}.src", "size": 60}
     arrow = {"group": "arrow", "count": MAX_GOALS, "x": "ffr.map.arrow{i}.x", "y": "ffr.map.arrow{i}.y",
              "icon_src_bind": "ffr.map.arrow{i}.src", "size": 76}
     map_cfg = {"style": {"background": "#FF0A131B"}, "areas": {
         "ffr_town": {"min": [-TOWN_PAD, 0], "max": [TOWN_N + TOWN_PAD, TOWN_N], "image": "module:ffr:blank",
                      "dynamic_markers": [icons, goal, arrow]},
         "ffr_world": {"min": [0, 0], "max": [WORLD_N, WORLD_N], "image": "module:ffr:blank",
-                      "dynamic_markers": islands + [names, marks, goal, arrow]},
+                      "dynamic_markers": islands + [dwellings, names, marks, goal, arrow]},
     }}
     # No module instance (another game build, a missing or failed library): a notice over the whole page, since the host
     # publishes module_ready / module_error and the module's own picture never arrives

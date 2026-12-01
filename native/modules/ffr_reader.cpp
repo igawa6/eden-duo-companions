@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: Copyright 2026 Daniel Vergara
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ffr_reader.h"
+#include "ffr_rich.h"
 
+#include <cctype>
 #include <cmath>
 
 #include <algorithm>
@@ -26,6 +28,8 @@ constexpr BuildRoots kBuilds[] = {
 // Reflection offsets (UE 5.6 dump of /Script/mucha, tools/ffr/NOTES.md)
 constexpr uint64_t kSaveMgrGameSave = 0x60;
 constexpr uint64_t kSaveMap = 0x1a8, kSavePerMap = 0x1c8;  // CPP_MuchaGameSaveData.Map, SaveData_Map.perMapSaveDataMap
+// CPP_MuchaGameSaveData.Progress (SaveData_Progress): Progress TArray<int32> +0, eventFlag TArray<bool> +0x10 (200 and 2048 long)
+constexpr uint64_t kSaveProgress = 0x178;
 constexpr int32_t kWorldMapId = 1000;  // the world map (DA_WldMapParameter.WldMapId)
 constexpr uint64_t kSavePlayer = 0x28, kSaveUnitParams = 0x60, kSaveParty = 0x90, kSaveInventory = 0xa8, kSaveVisions = 0x118;
 constexpr size_t kUnitParamSize = 0xa0;
@@ -543,22 +547,58 @@ void Reader::ReadMap(GameState& s) {
     m.valid = m.map_id > 0;
     if (m.valid) m.name = MapName(m.map_id);
     if (m.valid) {
-        ReadQuests();
-        const uint64_t now = NowMs();
-        const bool walk = now - walk_.ms >= 1000 || walk_.map_id != m.map_id || walk_.area_id != m.area_id || walk_.world != m.world ||
+        // (the walks run on the quest list's clock: a quest change reaches the markers in the same tick it is read)
+        const bool fresh = ReadQuests();
+        const bool walk = fresh || walk_.map_id != m.map_id || walk_.area_id != m.area_id || walk_.world != m.world ||
                           walk_.preferred != preferred_quest_;
         if (walk) {
             ReadIcons(m);  // (on the world map only the objectives: its other icons are dozens of towns)
-            walk_.ms = now, walk_.map_id = m.map_id, walk_.area_id = m.area_id, walk_.world = m.world, walk_.preferred = preferred_quest_;
+            walk_.map_id = m.map_id, walk_.area_id = m.area_id, walk_.world = m.world, walk_.preferred = preferred_quest_;
             walk_.icons = m.icons, walk_.goals = m.goals;
         } else {
             m.icons = walk_.icons, m.goals = walk_.goals;
         }
         ReadLandmarks(m);
-        if (walk) ReadWorldGoals(m), walk_.world_goals = m.world_goals;
-        else m.world_goals = walk_.world_goals;
+        if (walk) ReadWorldGoals(m), walk_.world_goals = m.world_goals, ReadDwellings(m), walk_.dwellings = m.dwellings;
+        else m.world_goals = walk_.world_goals, m.dwellings = walk_.dwellings;
     }
     if (m.valid && m.world) last_here_ = -1;  // out on the world map: no town to remember
+}
+
+// The espers' dwellings (CPP_UI_WldMapSubsystem.FieldObjectListDA +0x38: DA_CollectedFiedObject, CPP_DA_CollectedFieldObjectList.
+// DataList +0x30: TArray<CollectedFieldObjectData 0x60>: InteractTag +0x10, Location +0x18, VisibleCondition FString +0x30).
+// A dwelling is a row tagged Field.Object.Interact.Type.MythicalBeast; the game's map shows it while its condition holds
+// (checked live: five rows, conditions such as {progress:13}==10; the world map's own FldObjDataMap held exactly the row whose
+// condition held). Its icon is the minimap's for that tag (ICON_MAP_L_Beast), its name "Esper's Dwelling".
+void Reader::ReadDwellings(MapState& m) {
+    m.dwellings.clear();
+    const uint64_t list = Alive(wld_sub_) ? g_.Get<uint64_t>(wld_sub_.addr + 0x38) : 0;
+    if (list && list != dwelling_list_) {  // (static data: read again only when it is another list)
+        std::vector<DwellingRow> rows;
+        const TArr dl = g_.Get<TArr>(list + 0x30);
+        for (int32_t i = 0; dl.data && i < dl.num && i < 4096; ++i) {
+            const uint64_t e = dl.data + 0x60ull * uint32_t(i);
+            if (Name(g_.Get<uint32_t>(e + 0x10)) != "Field.Object.Interact.Type.MythicalBeast") continue;
+            struct { double x, y, z; } loc{};
+            if (!g_.Read(e + 0x18, &loc, sizeof loc) || !std::isfinite(loc.x) || !std::isfinite(loc.y)) continue;
+            rows.push_back({loc.y, -loc.x, FStringAt(e + 0x30, 256)});  // land = (world Y, -world X)
+        }
+        if (dl.num > 0) dwelling_list_ = list, dwelling_rows_ = std::move(rows);
+    }
+    if (dwelling_rows_.empty()) return;
+    const uint64_t save = Alive(save_mgr_) ? g_.Get<uint64_t>(save_mgr_.addr + kSaveMgrGameSave) : 0;
+    if (!save) return;
+    const TArr pg = g_.Get<TArr>(save + kSaveProgress), fl = g_.Get<TArr>(save + kSaveProgress + 0x10);
+    if (!pg.data || pg.num <= 0 || pg.num > 4096 || !fl.data || fl.num <= 0 || fl.num > 65536) return;
+    std::vector<int32_t> progress(size_t(pg.num));
+    std::vector<uint8_t> flags(size_t(fl.num));
+    if (!g_.Read(pg.data, progress.data(), progress.size() * 4) || !g_.Read(fl.data, flags.data(), flags.size())) return;
+    auto prog = [&](int i) { return i >= 0 && i < int(progress.size()) ? progress[size_t(i)] : 0; };
+    auto flag = [&](int i) { return i >= 0 && i < int(flags.size()) && flags[size_t(i)] != 0; };
+    for (auto& r : dwelling_rows_) {
+        bool ok = false;
+        if (EvalCondition(r.cond, prog, flag, ok) && ok) m.dwellings.push_back({r.x, r.y});
+    }
 }
 
 // The places the world map shows, whether each was visited, and the one the player is in.
@@ -833,7 +873,8 @@ void Reader::ReadQuestList(GameState& s) {
             // (read again while the name is missing: the game loads a quest's texts some time after the quest itself)
             if (t.prog != k.prog || t.summaries != sum.num || (t.q.name.empty() && now - t.read_ms >= 3000)) {
                 t.prog = k.prog, t.summaries = sum.num, t.read_ms = now;
-                t.q.name = FTextString(v + 0x18), t.q.subtitle = FTextString(v + 0x28), t.q.place = FTextString(v + 0x38);
+                // (names are drawn plain: their markup, if any, is dropped; the story keeps it for the page to draw)
+                t.q.name = PlainText(FTextString(v + 0x18)), t.q.subtitle = PlainText(FTextString(v + 0x28)), t.q.place = PlainText(FTextString(v + 0x38));
                 t.q.name_ns.clear(), t.q.name_src.clear();
                 if (t.q.name.empty()) StringTableSource(v + 0x18, t.q.name_ns, t.q.name_src);
                 t.q.desc = FTextString(v + 0x48, 2048);
@@ -862,13 +903,14 @@ bool Reader::QuestSystem(const EdenDsmodHostApi* host, uint64_t& sub, uint64_t& 
     return true;
 }
 
-void Reader::ReadQuests() {
+bool Reader::ReadQuests() {
     preferred_quest_ = quest_sub_.addr ? g_.Get<int32_t>(quest_sub_.addr + 0x9c, -1) : -1;  // PreferredQuestId (it can change any time)
     const uint64_t now = NowMs();
-    if (now - last_quest_ms_ < 1000 && !quests_.empty()) return;
-    last_quest_ms_ = now;
+    const bool due = now - last_quest_ms_ >= 1000;  // (an empty list is read again every tick, but only the clock counts as fresh)
+    if (!due && !quests_.empty()) return false;
+    if (due) last_quest_ms_ = now;
     quests_.clear();
-    if (!quest_sub_.addr) return;
+    if (!quest_sub_.addr) return due;
     ForEachMap(g_, quest_sub_.addr + 0x38, 0xa8, [&](uint64_t e) {
         uint8_t q[0x70];
         if (!g_.Read(e + 8, q, sizeof q)) return true;
@@ -877,6 +919,7 @@ void Reader::ReadQuests() {
         if (id > 0 && q[0x14] <= 3 && q[0x68] <= 3) quests_[id] = {q[0x14], q[0x68]};
         return quests_.size() < 4096;
     });
+    return due;
 }
 
 int Reader::GoalKind(const int32_t* ids, int n, bool marked, bool& tracked) const {
@@ -1874,6 +1917,76 @@ size_t MergeTalk(TalkLog& log, const std::vector<TalkLine>& backlog) {
         log.from = log.from > drop ? log.from - drop : 0;
     }
     return added;
+}
+
+
+namespace {
+struct CondParser {
+    const std::string& s;
+    const std::function<int(int)>& progress;
+    const std::function<bool(int)>& flag;
+    size_t p = 0;
+    bool ok = true;
+    void Skip() { while (p < s.size() && s[p] == ' ') ++p; }
+    bool Eat(const char* t) {
+        Skip();
+        const size_t n = std::strlen(t);
+        if (s.compare(p, n, t) != 0) return false;
+        p += n;
+        return true;
+    }
+    long Number() {
+        Skip();
+        long v = 0;
+        const bool neg = p < s.size() && s[p] == '-';
+        if (neg) ++p;
+        if (p >= s.size() || !std::isdigit(uint8_t(s[p]))) { ok = false; return 0; }
+        while (p < s.size() && std::isdigit(uint8_t(s[p]))) v = v * 10 + (s[p++] - '0');
+        return neg ? -v : v;
+    }
+    long Primary() {
+        Skip();
+        if (Eat("!")) return !Primary();
+        if (Eat("(")) {
+            const long v = Or();
+            if (!Eat(")")) ok = false;
+            return v;
+        }
+        if (Eat("{progress:")) { const long n = Number(); if (!Eat("}")) ok = false; return progress(int(n)); }
+        if (Eat("{flag:")) { const long n = Number(); if (!Eat("}")) ok = false; return flag(int(n)) ? 1 : 0; }
+        return Number();
+    }
+    long Compare() {
+        const long a = Primary();
+        if (Eat("==")) return a == Primary();
+        if (Eat("!=")) return a != Primary();
+        if (Eat(">=")) return a >= Primary();
+        if (Eat("<=")) return a <= Primary();
+        if (Eat(">")) return a > Primary();
+        if (Eat("<")) return a < Primary();
+        return a;
+    }
+    long And() {
+        long v = Compare();
+        while (ok && (Eat("&&") || Eat("&"))) { const long w = Compare(); v = v && w; }
+        return v;
+    }
+    long Or() {
+        long v = And();
+        while (ok && (Eat("||") || Eat("|"))) { const long w = And(); v = v || w; }
+        return v;
+    }
+};
+} // namespace
+
+bool EvalCondition(const std::string& expr, const std::function<int(int)>& progress, const std::function<bool(int)>& flag, bool& ok) {
+    CondParser c{expr, progress, flag};
+    c.Skip();
+    if (c.p >= expr.size()) return ok = true;
+    const long v = c.Or();
+    c.Skip();
+    ok = c.ok && c.p == expr.size();
+    return ok && v != 0;
 }
 
 } // namespace ffr

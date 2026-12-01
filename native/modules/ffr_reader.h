@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <string>
 #include <unordered_map>
@@ -133,6 +134,11 @@ struct MapState {
     };
     std::vector<Goal> goals;
     std::vector<Goal> world_goals;  // the world map's objectives (land coordinates), read in any map (the world view from a town)
+    // The espers' dwellings the game marks on its world map (land coordinates), read in any map: a rumour heard puts one there
+    struct Dwelling {
+        double x = 0, y = 0;
+    };
+    std::vector<Dwelling> dwellings;
 };
 
 // An objective into the list (kind bits: 1 main, 2 side), merged with one already within near land units of it
@@ -232,6 +238,11 @@ size_t MergeTalk(TalkLog& log, const std::vector<TalkLine>& backlog);
 // A quest's journal (its SummaryList): each entry is the story so far, so a later one repeats the earlier ones and goes on (and the
 // same entry is often there several times). Drops every entry that a later entry equals or continues; the rest keep their order.
 std::vector<std::string> StoryEntries(const std::vector<std::string>& log);
+
+// A field object's visibility condition as the game writes it (CollectedFieldObjectData.VisibleCondition), e.g.
+// "!{flag:326}&{progress:45}>=10": {progress:N} is the save's progress counter N, {flag:N} its event flag N, then numbers,
+// == != < > <= >=, ! & | (& before |) and parentheses. Empty: always. ok is false (and the answer false) when it does not parse.
+bool EvalCondition(const std::string& expr, const std::function<int(int)>& progress, const std::function<bool(int)>& flag, bool& ok);
 // A scroll position moved by delta, kept in [0, max] (a negative max is 0)
 inline int ClampScroll(int pos, int delta, int max) { return std::max(0, std::min(pos + delta, max)); }
 
@@ -355,16 +366,24 @@ private:
     void ReadIcons(MapState& m);
     void ReadLandmarks(MapState& m);
     void ReadWorldGoals(MapState& m);
-    // The minimap entries and the world map's quest places, walked about once a second (both are long lists, and the quests they
-    // are checked against change only that often); between walks the last results are given again. A new map, area or tracked
-    // quest walks at once.
+    void ReadDwellings(MapState& m);
+    // The minimap entries and the world map's quest places, walked each time the quest list is read again (about once a second:
+    // both are long lists, and the quests they are checked against change only that often); between walks the last results are
+    // given again. A new map, area or tracked quest walks at once.
     struct MapWalk {
-        uint64_t ms = 0;
         int map_id = -1, area_id = -1, preferred = -1;
         bool world = false;
         std::vector<MapIcon> icons;
         std::vector<MapState::Goal> goals, world_goals;
+        std::vector<MapState::Dwelling> dwellings;
     } walk_;
+    // The field object list's dwelling rows (static data, read once): where each is and the condition that shows it
+    struct DwellingRow {
+        double x = 0, y = 0;
+        std::string cond;
+    };
+    uint64_t dwelling_list_ = 0;  // the list they were read from (CPP_UI_WldMapSubsystem.FieldObjectListDA)
+    std::vector<DwellingRow> dwelling_rows_;
     struct MapRow {
         std::string name;
         std::string name_ns, name_src;  // the name's string table and source text, while the game has not looked it up
@@ -394,7 +413,7 @@ private:
     struct QuestInfo {
         uint8_t cat = 0, prog = 0;
     };
-    void ReadQuests();
+    bool ReadQuests();  // true when the list was read again on its clock (about once a second)
     std::unordered_map<int, QuestInfo> quests_;
     int preferred_quest_ = -1;  // CPP_QuestSubsystem.PreferredQuestId (read with the quests)
     // An entry's quests and the game's mark -> what kind of objective it is (0 none); tracked: the tracked quest is one of them

@@ -442,6 +442,14 @@
       "size_world": 181
      },
      {
+      "group": "esp",
+      "count": 8,
+      "x": "ffr.map.esp{i}.x",
+      "y": "ffr.map.esp{i}.y",
+      "icon_src_bind": "ffr.map.esp{i}.src",
+      "size": 60
+     },
+     {
       "group": "lmn",
       "count": 64,
       "x": "ffr.map.lmn{i}.x",
