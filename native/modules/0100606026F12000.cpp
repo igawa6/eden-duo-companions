@@ -921,7 +921,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         ffr::GameState s;
         if (in->reader_ok) in->reader.Update(host, s);
         else s.status = "Unsupported game version";
-        if (s.save_ok && !s.in_battle) UpdateHeader(in, host, std::time(nullptr), s);
+        if (s.save_ok) UpdateHeader(in, host, std::time(nullptr), s);  // (the header's device block, in a battle too)
         ffr::TalkState talk;
         if (in->reader_ok && s.in_game) in->reader.ReadTalk(host, talk, !s.in_battle);  // (also in a battle, without the object rescan: the log keeps its lines)
         std::lock_guard<std::mutex> lk(in->state_mu);

@@ -63,8 +63,21 @@ constexpr int kPartyCardY = 132, kPartyCardH = 192, kPartyCardGap = 14, kPartyCa
 constexpr int kMapX = 30, kMapY = kHeaderH + 16, kMapW = kW - 60, kMapH = kTabBarY - kMapY - 16;
 // The battle page's content, down to the foot of the screen (one tap area, the module hit-tests the tap point: BattleHit)
 constexpr int kBattleY = kHeaderH, kBattleH = kH - kHeaderH;
-// The battle header's switch between the commands and the turn order (two taps in the manifest)
-constexpr int kViewSwitchX = 640, kViewSwitchY = 20, kViewSwitchW = 286, kViewSwitchH = 72;
+// The battle header's switch between the commands and the turn order (two taps in the manifest), ending before the separator
+constexpr int kViewSwitchX = 420, kViewSwitchY = 20, kViewSwitchW = 280, kViewSwitchH = 72;
+// The header's right side: the separator, the Logs line count's right edge left of it, the device block right of it
+constexpr int kHeaderSepX = 1004, kHeaderCountRight = kHeaderSepX - 18, kDeviceRight = 1210, kDeviceW = 192;
+// The device block: the time and the battery, then the Playtime (an absent time or battery is left out)
+std::vector<std::string> DeviceLines(const GameState& s);
+// What a page's header shows: its title and the title's room, the gil (the tab bar's pages), the Logs line count, the device block
+struct HeaderSpec {
+    std::string title;
+    int title_w = 640;
+    bool gil = false;
+    std::string count;
+    std::vector<std::string> device;
+};
+HeaderSpec HeaderOf(const GameState& s, const View& v);
 // The Dialog page's log, the whole width (a swipe scrolls it; Latest jumps back to the newest line)
 constexpr int kDialogLogX = 0, kDialogLatestY = kTabBarY - 86, kDialogLatestH = 76;
 

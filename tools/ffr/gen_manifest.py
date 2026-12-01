@@ -116,7 +116,7 @@ def main():
     actions["btap"] = {"kind": "module", "action": "btap", "argument": "$payload"}
     widgets.append(tap([0, HEADER_H, W, H - HEADER_H], "btap", "ffr.battle_menu", payload="$tap"))
     # The battle header's switch: the commands or the turn order (ffr_pages.h kViewSwitch*)
-    VSX, VSY, VSW, VSH = 640, 20, 286, 72
+    VSX, VSY, VSW, VSH = 420, 20, 280, 72
     # The choice is a persisted flag (ffr.turn_view): the next battle, and the next session, open in the view last chosen
     for i in range(2):
         actions[f"bview{i}"] = {"kind": "flag", "flag": "ffr.turn_view", "value": i}

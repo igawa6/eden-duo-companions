@@ -307,36 +307,65 @@ void Panel(Canvas& c, const Art& a, int x, int y, int w, int h, bool lit = false
     (void)a;
 }
 
-void Header(Canvas& c, const GameState& s, const Art& a, const std::string& title, bool stats = true) {
+void Header(Canvas& c, const GameState& s, const Art& a, const HeaderSpec& h) {
     c.GradientV(0, 0, kW, kHeaderH, C(0xF0101E28), C(0xA0101E28));
     if (const Image* star = a.image(Ui("Menu/T_HeaderStarIcon"))) c.Blit(*star, 34, 34, 44, 44);
-    c.Text(*a.title, title, 92, 74, 54, kInk, Align::Left, stats ? 640 : 520, kShadow);
+    c.Text(*a.title, h.title, 92, 74, 54, kInk, Align::Left, float(h.title_w), kShadow);
     GlowLine(c, 0, kHeaderH - 2, kW, kLine);
-    if (s.save_ok && stats) {
+
+    // the gil, or the log's line count, left of the separator
+    if (h.gil) {
         const std::string gil = Num(s.money);
         const float gw = a.bold->Measure(gil, 38);
         if (const Image* gi = a.image(Ui("Icon/Menu/ICON_Menu_GILL"))) c.Blit(*gi, int(950 - gw - 54), 34, 44, 44);
         c.Text(*a.bold, gil, 950, 72, 38, kInk, Align::Right, 0, kShadow);
         c.Text(*a.regular, "Gil", 958, 72, 24, kGold);
-        c.Fill(1004, 18, 2, 76, kLineDim);
-        std::string device;
-        char buf[48];
-        if (s.clock_minute >= 0) {
-            std::snprintf(buf, sizeof buf, "%02d:%02d", s.clock_minute / 60, s.clock_minute % 60);
-            device = buf;
-        }
-        if (s.battery_pct >= 0) {
-            if (!device.empty()) device += "   ";
-            device += (s.charging ? "+" : "") + std::to_string(s.battery_pct) + "%";
-        }
-        c.Text(*a.bold, device, 1210, 50, 32, kInk, Align::Right, 192, kShadow);
-        const int minutes = int(s.play_time / 60);
-        std::snprintf(buf, sizeof buf, "Play %d:%02d", minutes / 60, minutes % 60);
-        c.Text(*a.regular, buf, 1210, 86, 23, kInkDim, Align::Right, 192, kShadow);
     }
+    if (!h.count.empty()) c.Text(*a.regular, h.count, kHeaderCountRight, 72, 26, kInkDim, Align::Right, 0, kShadow);
+    c.Fill(kHeaderSepX, 18, 2, 76, kLineDim);
+
+    // the device block
+    c.Text(*a.bold, h.device[0], kDeviceRight, 50, 32, kInk, Align::Right, kDeviceW, kShadow);
+    c.Text(*a.regular, h.device[1], kDeviceRight, 86, 23, kInkDim, Align::Right, kDeviceW, kShadow);
 }
 
 }  // namespace
+
+std::vector<std::string> DeviceLines(const GameState& s) {
+    char buf[48];
+    std::string device;
+    if (s.clock_minute >= 0) {
+        std::snprintf(buf, sizeof buf, "%02d:%02d", s.clock_minute / 60, s.clock_minute % 60);
+        device = buf;
+    }
+    if (s.battery_pct >= 0) {
+        if (!device.empty()) device += "   ";
+        device += (s.charging ? "+" : "") + std::to_string(s.battery_pct) + "%";
+    }
+    const int minutes = int(s.play_time / 60);
+    std::snprintf(buf, sizeof buf, "Playtime %d:%02d", minutes / 60, minutes % 60);
+
+    return {device, buf};
+}
+
+HeaderSpec HeaderOf(const GameState& s, const View& v) {
+    static const char* kTitles[kTabCount] = {"Map", "Party", "Items", "Quests", "Bestiary", "Logs"};
+    HeaderSpec h;
+    h.device = DeviceLines(s);
+    if (v.tab == kTabBattle && s.in_battle) {  // (the battle's switch on the right of the title)
+        h.title = s.result.showing ? "Victory" : "Battle";
+        h.title_w = kViewSwitchX - 92 - 16;
+    } else if (v.tab == kTabDialog) {
+        h.title = DialogHeading(s).front();
+        const int n = s.dialog_total;
+        if (!s.dialog.empty()) h.count = std::to_string(n) + (n == 1 ? " line" : " lines");
+    } else {
+        h.title = v.tab == kTabMap && !s.map.name.empty() ? s.map.name : v.tab >= 0 && v.tab < kTabCount ? kTitles[v.tab] : "Battle";
+        h.gil = true;
+    }
+
+    return h;
+}
 
 ExpLine ExpProgress(const UnitState& u, const std::vector<int>& table) {
     const std::string now = "EXP " + Num(u.xp);
@@ -1548,13 +1577,7 @@ Rgba SpeakerColor(const std::string& name) {
 }
 
 void Dialog(Canvas& c, const GameState& s, const View& v, const Art& a) {
-    // The header: where it happens
-    c.GradientV(0, 0, kW, kHeaderH, C(0xE0101E28), C(0x80101E28));
-    if (const Image* star = a.image(Ui("Menu/T_HeaderStarIcon"))) c.Blit(*star, 34, 34, 44, 44);
-    c.Text(*a.title, DialogHeading(s).front(), 92, 74, 54, kInk, Align::Left, 760, kShadow);  // (as the other pages: beside the star)
-    GlowLine(c, 0, kHeaderH - 2, kW, kLine);
     const int n = int(s.dialog.size());  // the page's lines (the log's tail ending at the view's line); the log holds dialog_total
-    if (n) c.Text(*a.regular, std::to_string(s.dialog_total) + (s.dialog_total == 1 ? " line" : " lines"), kW - 34, 72, 26, kInkDim, Align::Right, 0, kShadow);
     const int newest = n - 1;
     // The log: the newest line at the foot, earlier ones above it; a swipe goes back through them
     const int lx = kDialogLogX, lw = kW - 24 - lx;  // (the log has the whole width: no portrait)
@@ -2367,7 +2390,6 @@ void Background(Canvas& c, bool logo) {
 void ComposePage(Canvas& c, const GameState& s, const View& v, const Art& a) {
     g_icon_state = &s;
     Background(c, s.in_game && s.save_ok);  // (no logo before a game is loaded: the game shows its own then)
-    static const char* kTitles[kTabCount + 1] = {"Map", "Party", "Items", "Quests", "Bestiary", "Logs", "Battle"};
     if (!s.in_game || !s.save_ok) {  // title screen, boot or loading: the game's logo until a game is loaded
         c.GradientV(0, 0, kW, kH, C(0x600A131B), C(0xB00A131B));
         const Image* emblem = a.image(Ui("Title/T_TitleLogoImageRGB"));
@@ -2381,19 +2403,17 @@ void ComposePage(Canvas& c, const GameState& s, const View& v, const Art& a) {
         c.Text(*a.regular, msg, kW / 2, 900, 30, kInkDim, Align::Center, 0, kShadow);
         return;
     }
+    Header(c, s, a, HeaderOf(s, v));
     if (v.tab == kTabDialog) { Dialog(c, s, v, a); TabBar(c, a, v.tab, v.map_ok); return; }
     if (v.tab == kTabBattle && s.in_battle && s.result.showing) {  // the battle is won: what it brought
-        Header(c, s, a, "Victory", false);
         Results(c, s, a);
         return;
     }
     if (v.tab == kTabBattle && s.in_battle && v.battle_view == 1) {
-        Header(c, s, a, "Battle", false);
         ViewSwitch(c, a, 1);
         TurnOrder(c, s, a);
         return;
     }
-    Header(c, s, a, v.tab == kTabMap && !s.map.name.empty() ? s.map.name : kTitles[v.tab], !(v.tab == kTabBattle && s.in_battle));
     if (v.tab == kTabBattle && s.in_battle) ViewSwitch(c, a, 0);
     switch (v.tab) {
     case kTabMap: Map(c, s, a); break;

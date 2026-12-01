@@ -14,7 +14,7 @@ OVERLAPS = {
         "Back and the place card share 2 px (x 470-472) in the world view from a town: layout kept from the recette",
 }
 # Actions whose tap areas are new or moved since loop 9: at least 64 px on each side
-MIN_SIDE, SIZED = 64, set()
+MIN_SIDE, SIZED = 64, {"bview0", "bview1"}
 
 
 def gate_open(gate, values):

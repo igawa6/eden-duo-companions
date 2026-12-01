@@ -899,6 +899,46 @@ void LogsHeading() {
     CHECK(ffr::DialogHeading(s) == std::vector<std::string>{"Kol"});
 }
 
+// Every page of a loaded game shows the device block (the time and battery, then the Playtime) at the right of its header, the
+// tab bar's pages their gil too; Logs its line count left of the separator; and in a battle the minute still changes the page
+void HeaderBlocks() {
+    ffr::GameState s = Sample();
+    s.clock_minute = 9 * 60 + 5, s.battery_pct = 80, s.charging = true, s.play_time = 3930;  // 1 h 5 min 30 s
+    CHECK(ffr::DeviceLines(s) == std::vector<std::string>({"09:05   +80%", "Playtime 1:05"}));
+    ffr::GameState unknown = s;
+    unknown.clock_minute = -1, unknown.battery_pct = -1;
+    CHECK(ffr::DeviceLines(unknown) == std::vector<std::string>({"", "Playtime 1:05"}));  // (an absent value draws nothing)
+    s.dialog = {{"A", "line"}}, s.dialog_total = 12;
+    for (int tab = 0; tab < ffr::kTabCount; ++tab) {
+        ffr::View v;
+        v.tab = tab;
+        const ffr::HeaderSpec h = ffr::HeaderOf(s, v);
+        CHECK(h.device == ffr::DeviceLines(s) && h.gil == (tab != ffr::kTabDialog));
+        CHECK(h.count == (tab == ffr::kTabDialog ? "12 lines" : ""));
+    }
+    ffr::GameState b = Battle();
+    b.clock_minute = s.clock_minute, b.play_time = s.play_time;
+    ffr::View battle;
+    battle.tab = ffr::kTabBattle;
+    for (int view = 0; view < 3; ++view) {  // the commands, the turn order, the victory
+        battle.battle_view = view == 1;
+        b.result.showing = view == 2;
+        const ffr::HeaderSpec h = ffr::HeaderOf(b, battle);
+        CHECK(h.device == ffr::DeviceLines(b) && !h.gil && h.count.empty());
+        CHECK(h.title == (view == 2 ? "Victory" : "Battle") && h.title_w >= 300);  // (the title keeps its room beside the switch)
+    }
+    // "N lines" ends left of the separator and the device block starts right of it; the battle's switch ends before it
+    CHECK(ffr::kHeaderCountRight < ffr::kHeaderSepX && ffr::kHeaderSepX < ffr::kDeviceRight - ffr::kDeviceW);
+    CHECK(ffr::kViewSwitchX + 2 * ffr::kViewSwitchW + 8 < ffr::kHeaderSepX);
+    // in a battle, the Playtime's minute, the time and the battery change the page (one more page a minute at most)
+    const uint64_t h = b.Hash();
+    auto changed = [&](auto edit) { ffr::GameState t = b; edit(t); return t.Hash() != h; };
+    CHECK(changed([](ffr::GameState& t) { t.play_time += 60; }));
+    CHECK(changed([](ffr::GameState& t) { t.clock_minute += 1; }));
+    CHECK(changed([](ffr::GameState& t) { t.battery_pct -= 1; }));
+    CHECK(!changed([](ffr::GameState& t) { t.play_time += 10; }));  // (seconds: not drawn)
+}
+
 // The offset of a reflected struct's array of another struct, found through the game's reflection (a synthetic memory image):
 // by the property's type, in the struct or its parents, -1 when there is none
 void Reflection() {
@@ -2392,6 +2432,7 @@ int main(int argc, char** argv) {
     TabIcons();
     MapHints();
     LogsHeading();
+    HeaderBlocks();
     Synchro();
     SaveAffinities();
     BestiaryRaces();
