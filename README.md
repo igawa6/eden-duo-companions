@@ -194,6 +194,7 @@ The race screen of the Wii U GamePad, on your second screen:
 - **Two row formats and two themes.** Hold the rank bar to switch between short rows (icon and items) and long rows (with names). Hold the horn or the map to switch between the light and the dark theme. Both changes are animated, and taps and holds give haptic feedback.
 - **Next race, loading and idle screens** on the game's own loading-screen art, with the course picture, cup and class.
 - **CTGP-DX v1.1.1** on game version 3.0.3: custom tracks show their own maps, pictures and names. Install CTGP-DX in Eden Duo as a normal game mod (**Add-ons**, **Install**, **Mods**), next to the companion.
+- **CTGP Deluxe's extra cups in Peanuts Native** on game version 4.0.1: their tracks show their own maps, pictures and names too. CTGP Deluxe support in Peanuts Native: davdxpx.
 - **Other versions.** On an unsupported game version the companion shows which version it found and which ones it supports, and reads nothing.
 
 The companion ships no game art: icons, maps, emblems, backgrounds, the font and all text are read from your own game files.
@@ -203,7 +204,7 @@ Limitations:
 - One local player only. Local multiplayer (split screen) is not supported.
 - Tested in Grand Prix races. VS races and Time Trials are untested.
 - An item that is being used, such as an active Bullet Bill, is not shown in the rank bar.
-- CTGP-DX is supported on game version 3.0.3 only, not on 4.0.0.
+- In Eden Duo, CTGP-DX is supported on game version 3.0.3 only, not on 4.0.0.
 
 </details>
 

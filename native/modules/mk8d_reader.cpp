@@ -9,11 +9,13 @@
 #include "mk8d_reader.h"
 
 #include <algorithm>
+#include <charconv>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <map>
 #include <string_view>
 
 #include "mk8d_assets.h"
@@ -48,6 +50,7 @@ struct Profile {
     /// Code ranges a known companion plugin (CTGP-DX 1.1.1 on 3.0.3) rewrites with a jump.
     std::span<const u64> patch_windows;
     bool ctgp_plugin; ///< look for the CTGP-DX 1.1.1 plugin's course table (3.0.3 only)
+    bool cups_table;  ///< look for a mod's extra cups, romfs/Peanuts/cups.tsv (4.0.1 only)
     GlobalSpec root, yscale, ui, tokens, cups, cup_msgs, param_db, string_pool, frames;
     // Framework root and race info (RaceInfoHolder, RaceInfo, ActiveScene, SceneKind).
     u64 root_scene_holder, scene_holder_scene, scene_flags, scene_kind;
@@ -134,6 +137,7 @@ constexpr Profile Build{
     .horn_pins = HornPins,
     .patch_windows = {},
     .ctgp_plugin = false,
+    .cups_table = false,
     .root = {&PinRaceInfoHolder, 0x7f7a90, 0x7f7a94, Decode::AdrpLdrX},
     .yscale = {&PinMapYScaleMul, 0x508ac4, 0x508ac8, Decode::AdrpLdrS},
     .ui = {&PinUiRoot, 0x8c43a4, 0x8c43a8, Decode::AdrpLdrX},
@@ -259,6 +263,7 @@ constexpr Profile Build{
     .horn_pins = HornPins,
     .patch_windows = {},
     .ctgp_plugin = false,
+    .cups_table = true,
     .root = {&PinRaceInfoHolder, 0x7e7404, 0x7e7408, Decode::AdrpLdrX},
     .yscale = {&PinMapYScaleMul, 0x508c4c, 0x508c50, Decode::AdrpLdrS},
     .ui = {&PinUiRoot, 0x8b3e90, 0x8b3e94, Decode::AdrpLdrX},
@@ -390,6 +395,7 @@ constexpr Profile Build{
     .horn_pins = HornPins,
     .patch_windows = PatchWindows,
     .ctgp_plugin = true,
+    .cups_table = false,
     // root cell: 0x87a144 `ldr r0,[pc,#0x10]` (literal at 0x87a15c) + 0x87a148 `ldr r0,[pc,r0]`
     .root = {&PinRaceInfoHolder, 0x87a144, 0x87a148, Decode::A32Got},
     // Luigi's Mansion Y scale: 0x5537bc `vldr s4,[pc,#0x1c4]` -> 0x553988 (MapYScaleConst)
@@ -545,6 +551,10 @@ constexpr u64 DriverRecordSize = 0x244, RecordFlags = 0x60;
 /// 2 course fly-by, 3 intro end, 4 grid banner, 5 countdown, 6 racing, 7 local player finished.
 constexpr int RacePhaseInitialized = 1;
 constexpr int CupNameEntries = 0x18;
+/// A mod's extra cups (ParseCupsTable): cup indices follow the game's 25 cups (the last is the
+/// battle cup), course ids its 123; there are at most 7.
+constexpr int FirstExtraCup = 25, FirstExtraCourse = Mk8dIds::MaxCourseRaw + 1;
+constexpr std::size_t MaxExtraCups = 7, MaxCupsTable = 64 * 1024;
 // Horn (PinPlayerInput, PinHornEvent, PinHornFill ... PinHornPlay): the horn is action bit 8
 // (0x100) of the player's action word. No button maps it (4.0.0: action 8 mask 0; 3.0.3: the
 // hard-coded mapper never sets it); the game raises it from the one-shot request byte
@@ -958,8 +968,14 @@ void Reader::ResolvePlugin() {
 Reader::CtEntry Reader::ReadCtEntry(int raw) const {
     CtEntry e;
     e.raw = raw;
-    if (!ct_ok || raw < 0)
+    if (raw < 0)
         return e;
+    if (!ct_ok) { // no plugin: a mod's cups table
+        const int i = raw - FirstExtraCourse;
+        return i >= 0 && static_cast<std::size_t>(i) < extra_courses.size()
+                   ? extra_courses[static_cast<std::size_t>(i)]
+                   : e;
+    }
     // CtCourseLookup / CtListCount / CtListIndex: L = [[ctx+0xc]]; i = raw + 1 < u32 [L];
     // vec = [L+4] = {begin, end}; i < (end - begin) / 4; entry = [begin + 4i].
     const auto lp = Ptr(ct_ctx + ctgp::CtxCourses);
@@ -1011,6 +1027,70 @@ Reader::CtEntry Reader::ReadCtEntry(int raw) const {
     }
     e.ok = true;
     return e;
+}
+
+/// A mod's cups table (romfs/Peanuts/cups.tsv): the extra cups Peanuts Native gives 4.0.1 (its host
+/// reads the same table and hands out the ids). Tab-separated rows, the cups in order:
+///   cup    <name label> <icon name> <4 track folders>
+///   track  <folder> <name label> <prefix label or -> <sound bank track>
+/// Other rows are not the reader's. Empty when a row cannot be used, as the host then takes none.
+std::vector<Reader::CtEntry> Reader::ParseCupsTable(std::string_view text) {
+    const auto name_ok = [](std::string_view s) {
+        return !s.empty() && s.size() < 32 && std::all_of(s.begin(), s.end(), [](char c) {
+            return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') ||
+                   c == '_';
+        });
+    };
+    const auto label_of = [](std::string_view s) {
+        int v{};
+        const auto [end, error] = std::from_chars(s.data(), s.data() + s.size(), v);
+        return error == std::errc{} && end == s.data() + s.size() ? v : -1;
+    };
+    std::vector<CtEntry> courses; // four a cup
+    std::map<std::string, int, std::less<>> name_labels;
+    while (!text.empty()) {
+        const std::size_t eol = std::min(text.find('\n'), text.size());
+        std::string_view line = text.substr(0, eol);
+        text.remove_prefix(std::min(eol + 1, text.size()));
+        if (line.ends_with('\r'))
+            line.remove_suffix(1);
+        std::vector<std::string_view> f;
+        for (std::size_t at = 0; at <= line.size();) {
+            const std::size_t tab = std::min(line.find('\t', at), line.size());
+            f.push_back(line.substr(at, tab - at));
+            at = tab + 1;
+        }
+        if (f[0] == "cup") {
+            if (f.size() != 7 || label_of(f[1]) < 0 || !name_ok(f[2]) ||
+                courses.size() == 4 * MaxExtraCups)
+                return {};
+            const int cup = FirstExtraCup + static_cast<int>(courses.size() / 4);
+            for (std::size_t k = 3; k < 7; ++k) {
+                if (!name_ok(f[k]))
+                    return {};
+                CtEntry e;
+                e.ok = true;
+                e.raw = FirstExtraCourse + static_cast<int>(courses.size());
+                e.folder = f[k];
+                e.pict = e.folder + "_00";
+                e.cup = cup;
+                e.cup_label = label_of(f[1]);
+                e.cup_icon = f[2];
+                courses.push_back(std::move(e));
+            }
+        } else if (f[0] == "track") {
+            if (f.size() != 5 || !name_ok(f[1]) || label_of(f[2]) < 0)
+                return {};
+            name_labels.emplace(f[1], label_of(f[2]));
+        }
+    }
+    for (auto& e : courses) {
+        const auto label = name_labels.find(e.folder);
+        if (label == name_labels.end())
+            return {};
+        e.name_label = label->second;
+    }
+    return courses;
 }
 
 const std::string* Reader::LabelText(int label) const {
@@ -1424,8 +1504,9 @@ Snapshot Reader::ReadSnapshot() {
     s.dbg_ri = key.ri;
     const u32 course = u32at(RiCourse);
     s.course = course <= static_cast<u32>(Mk8dIds::MaxCourseRaw) ? static_cast<int>(course) : -1;
-    if (s.course < 0 && ct_ok && course <= ctgp::MaxEntries) {
+    if (s.course < 0 && (ct_ok || !extra_courses.empty()) && course <= ctgp::MaxEntries) {
         // CTGP-DX course ids (123..186): the plugin's own table entry names folder, cup, text.
+        // 4.0.1 with a mod's extra cups (123..150): the mod's cups table does.
         if (ct_entry.raw != static_cast<int>(course) || !ct_entry.ok)
             ct_entry = ReadCtEntry(static_cast<int>(course));
         if (ct_entry.ok) {
@@ -1534,8 +1615,9 @@ void Reader::LoadCourseAssets(int course) {
         return;
     }
     if (ct_entry.ok && ct_entry.raw == course && course > Mk8dIds::MaxCourseRaw) {
-        // CTGP-DX course: folder and picture base from the plugin's table entry (+0, +4); the
-        // picture base carries the same "_00" the game's own table does (CT_00_00).
+        // CTGP-DX course: folder and picture base from the plugin's table entry (+0, +4) or the
+        // mod's cups table; the picture base carries the same "_00" the game's own table does
+        // (CT_00_00).
         course_folder = ct_entry.folder;
         map_key = Mk8dAssets::Library::MapKey(course_folder);
         const std::string& p = ct_entry.pict;
@@ -1924,24 +2006,30 @@ void Reader::PollPreload() {
         preload_started = true;
         const EdenDsmodHostApi api = host;
         Mk8dAssets::Library* lib = &assets;
-        const bool names_wanted = want_names;
-        preload_job = std::async(std::launch::async, [api, lib, names_wanted] {
+        const bool names_wanted = want_names, cups_wanted = prof && prof->cups_table;
+        preload_job = std::async(std::launch::async, [api, lib, names_wanted, cups_wanted] {
+            const auto read = [&api](const char* path, std::size_t max) {
+                const std::size_t n =
+                    api.read_romfs ? api.read_romfs(api.userdata, path, 0, nullptr, 0) : 0;
+                std::vector<u8> file(n < max ? n : 0);
+                if (!file.empty() && api.read_romfs(api.userdata, path, 0, file.data(), n) != n)
+                    file.clear();
+                return file;
+            };
             Preload out;
             if (names_wanted)
                 out.common = lib->LoadMessages(api, "USen", "Common");
+            if (cups_wanted) {
+                const auto cups = read("Peanuts/cups.tsv", MaxCupsTable);
+                out.extra_courses =
+                    ParseCupsTable({reinterpret_cast<const char*>(cups.data()), cups.size()});
+            }
             // rc_L_ItemBox_00.szs (a Yaz0 SARC without names): member
             // anim/rc_L_ItemBox_00_ItemPtn.bflan, found by its SFAT hash.
-            const char* path = "UI/cmn/race.sarc#rc_L_ItemBox_00.szs";
-            const std::size_t n =
-                api.read_romfs ? api.read_romfs(api.userdata, path, 0, nullptr, 0) : 0;
-            if (n > 0 && n < (8u << 20)) {
-                std::vector<u8> szs(n);
-                if (api.read_romfs(api.userdata, path, 0, szs.data(), szs.size()) == n)
-                    if (auto sarc = Mk8dAssets::Yaz0Decompress(szs))
-                        if (auto m =
-                                Mk8dAssets::SarcMember(*sarc, "anim/rc_L_ItemBox_00_ItemPtn.bflan"))
-                            out.pattern = Mk8dIds::ParseItemPattern(m->data(), m->size());
-            }
+            if (auto sarc = Mk8dAssets::Yaz0Decompress(
+                    read("UI/cmn/race.sarc#rc_L_ItemBox_00.szs", 8u << 20)))
+                if (auto m = Mk8dAssets::SarcMember(*sarc, "anim/rc_L_ItemBox_00_ItemPtn.bflan"))
+                    out.pattern = Mk8dIds::ParseItemPattern(m->data(), m->size());
             return out;
         });
     }
@@ -1950,6 +2038,7 @@ void Reader::PollPreload() {
         Preload p = preload_job.get();
         common = std::move(p.common);
         item_pattern = std::move(p.pattern);
+        extra_courses = std::move(p.extra_courses);
         preload_done = true;
         item_keys_ready = false;    // rebuild with the pattern
         racer_icon_driver.fill(-2); // re-resolve names now that the text is here
@@ -2051,7 +2140,7 @@ void Reader::Publish() {
     std::string cup;
     const bool ct = s.ct_course && ct_entry.ok && ct_entry.raw == s.course;
     if (ct) {
-        // CTGP-DX cup: icon name from the plugin's cup object (+8), e.g. "Boo".
+        // CTGP-DX cup: icon name from the plugin's cup object (+8) or the cups table, e.g. "Boo".
         if (!ct_entry.cup_icon.empty())
             cup = Mk8dAssets::Library::CupKey(ct_entry.cup_icon);
     } else if (s.cup >= 0 && tables.ok) {
@@ -2081,7 +2170,7 @@ void Reader::Publish() {
             cname = *text;
     T("mk.course_name", cname);
     // Cup name: main+0x41fc00 = rodata u32[cup] (24 entries, -1 for a negative cup id); CTGP-DX
-    // cups: the plugin's cup object label (+4).
+    // cups: the plugin's cup object label (+4) or the cups table's.
     std::string cupname;
     if (ct) {
         if (const auto* text = LabelText(ct_entry.cup_label))

@@ -5,7 +5,8 @@
 // Mario Kart 8 Deluxe game-memory reader, build-parametric:
 //   4.0.0 (build 2C336A9BCF79C304, AArch64, 8-byte pointers): pins mk8d_pins.inc
 //   4.0.1 (build 158C0C7399AABD7B, AArch64): pins mk8d_pins401.inc (the 4.0.0 pins at their 4.0.1
-//         addresses; every layout offset is the 4.0.0 one)
+//         addresses; every layout offset is the 4.0.0 one), and a mod's extra cups in Peanuts
+//         Native (CTGP Deluxe support in Peanuts Native: davdxpx)
 //   3.0.3 (build 6A85262F21B90364, AArch32 ARM, 4-byte pointers; also with the CTGP-DX plugin):
 //         pins mk8d_pins303.inc (+ mk8d_pins303_ctgp.inc for the plugin)
 // One Profile per build (mk8d_reader.cpp) holds the pins, the global decoders and every offset;
@@ -40,6 +41,7 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "core/mods/dsmod_module_abi.h"
@@ -101,7 +103,7 @@ struct Snapshot {
     u32 scene{};   ///< scene kind (0 when no active scene)
     int phase{-1}; ///< u32 SEQ+0x38 in a race scene, else -1
     int course{-1};
-    bool ct_course{}; ///< course comes from the CTGP-DX plugin's table (raw > 0x7a)
+    bool ct_course{}; ///< course comes from the CTGP-DX plugin's or a mod's table (raw > 0x7a)
     int cup{-1};
     int course_msg{-1};
     int cc{};
@@ -188,8 +190,11 @@ private:
         std::string folder, pict, cup_icon;
         int name_label{-1}, cup{-1}, cup_label{-1};
     };
-    /// The plugin's course-table entry for course raw (index raw + 1) and its cup.
+    /// The plugin's course-table entry for course raw (index raw + 1) and its cup; without the
+    /// plugin, the extra course of a mod's cups table.
     CtEntry ReadCtEntry(int raw) const;
+    static std::vector<CtEntry> ParseCupsTable(std::string_view text);
+    std::vector<CtEntry> extra_courses; ///< 4.0.1 with a mod's cups table: raw 123 and up
     bool ct_ok{};
     u64 ct_base{}, ct_ctx{};
     std::string ct_diag;
@@ -248,10 +253,12 @@ private:
     std::string map_fit_key;
     std::string camera_folder;     ///< course folder of camera / map_fit
     std::string camera_job_folder; ///< course folder of camera_job
-    /// One-time romfs loads (Common.msbt, the ItemPtn animation) on a worker thread.
+    /// One-time romfs loads (Common.msbt, the ItemPtn animation, a mod's cups table) on a worker
+    /// thread.
     struct Preload {
         std::shared_ptr<const Mk8dAssets::MessageTable> common;
         std::optional<Mk8dIds::ItemPattern> pattern;
+        std::vector<CtEntry> extra_courses;
     };
     std::future<Preload> preload_job;
     bool preload_started{}, preload_done{};

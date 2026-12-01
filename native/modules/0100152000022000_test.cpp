@@ -13,11 +13,13 @@
 
 #include <array>
 #include <cassert>
+#include <chrono>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
 #include <map>
 #include <string>
+#include <thread>
 #include <unordered_map>
 #include <vector>
 
@@ -107,6 +109,7 @@ struct Host {
     std::unordered_map<std::string, std::int64_t> ints;
     std::unordered_map<std::string, double> floats;
     std::unordered_map<std::string, std::string> texts;
+    std::unordered_map<std::string, std::string> romfs; ///< path without a leading '/' -> bytes
     u64 tick{};
     u64 reads{};
     // Torn-read simulation: after `mutate_after` reads, write mutate_value at mutate_at.
@@ -963,6 +966,165 @@ void TestCtgpWindow() {
 }
 } // namespace v303
 
+// ---- 4.0.1: the 4.0.0 race (same heap layout) through the 4.0.1 pins, and a mod's extra cups ---
+namespace v401 {
+#include "mk8d_pins401.inc"
+constexpr std::array<const Pin*, 70> AllPins{
+    &PinRaceInfoHolder, &PinRaceInfo, &PinActiveScene, &PinSceneKind, &PinPhase, &PinEngineClass,
+    &PinMirror, &PinMapYScale, &PinMapYScaleMul, &PinRaceCount, &PinRaceRule, &PinLapsTotal,
+    &PinTimer, &PinTimerMin, &PinTimerSec, &PinTimerMs, &PinCheckers, &PinCheckerRank,
+    &PinCheckerCoins, &PinCheckerLap, &PinDriverEntry, &PinDriverVariant, &PinKartDirector,
+    &PinKartUnit, &PinKartUnitPlayer, &PinKartUnitPos, &PinKartUnitMove, &PinItemDirector,
+    &PinItemSlotItem, &PinItemSlotState, &PinItemSlotEmpty, &PinItemSlotCount, &PinItemFrame,
+    &PinCoinKind, &PinAnimalCourse, &PinSystemEngine, &PinPlayerManager, &PinLocalPlayerObj,
+    &PinRacerPlayerObj, &PinUiRoot, &PinUiResource, &PinUiTypeCheck, &PinDriverTableInit,
+    &PinDriverName, &PinDriverMsg, &PinDriverSuffix, &PinCoursePict, &PinCupOfCourse,
+    &PinCourseTokens, &PinCourseTokenIndex, &PinCupMsg, &PinDriverParamDb, &PinDriverParamRecord,
+    &PinEmblemFlag, &PinEmblemCode, &PinEmblemName, &PinEmblemSuffix, &PinItemOwnerCreate,
+    &PinItemOwnerCtor, &PinItemTripleFrame, &PinCheckerGoalCheck, &PinCheckerGoalSet,
+    &PinCheckerGoalDone, &PinPlayerInput, &PinHornEvent, &PinHornFill, &PinHornBit,
+    &PinHornRequest, &PinHornLatch, &PinHornPlay};
+
+constexpr u8 Build[16] = {0x15, 0x8C, 0x0C, 0x73, 0x99, 0xAA, 0xBD, 0x7B,
+                          0xF8, 0x37, 0x95, 0xC2, 0xEF, 0x34, 0x84, 0xC7};
+
+size_t Romfs(void* p, const char* path, u64 offset, void* out, size_t size) {
+    const auto& files = static_cast<Host*>(p)->romfs;
+    const auto file = files.find(path[0] == '/' ? path + 1 : path);
+    if (file == files.end() || offset > file->second.size())
+        return 0;
+    if (!out)
+        return file->second.size();
+    return file->second.copy(static_cast<char*>(out), size, offset);
+}
+
+EdenDsmodHostApi Api(Host& h) {
+    EdenDsmodHostApi api = ::Api(h);
+    std::memcpy(api.build_id, Build, sizeof(Build));
+    api.read_romfs = Romfs;
+    return api;
+}
+
+void BuildGame401(Host& h) {
+    BuildGame(h, 12);
+    for (const Pin* p : AllPins)
+        h.Bytes(Base + p->offset, p->words.data(), p->words.size() * 4);
+    // The same cells and tables at the static 4.0.1 addresses (the cup name pointers did not move).
+    h.Put(Base + 0x12fb388, Base + 0x135b170); // root GOT slot
+    h.Put(Base + 0x1306e70, Base + 0x1360000); // ui GOT slot
+    h.Put(Base + 0x12f9d98, Base + 0x1361000); // driver param DB GOT slot
+    h.Put(Base + 0x130f6a8, Base + 0x1362000); // string pool GOT slot
+    std::string tokens = "Invalid ";
+    for (int i = 0; i < 0x1b; ++i)
+        tokens += ",Reserved ";
+    h.Str(Base + 0xed765d, tokens + ",Gu_FirstCircuit");
+    h.Bytes(Base + 0xf26ccc, std::array<u8, 23>{}.data(), 23);
+    h.Put(Base + 0xf26c44, std::array<s32, 24>{});
+    h.Put(Base + 0xed6714, 6.2f);
+}
+
+const std::string Cups = "# a mod's extra cups\n"
+                         "cup\t12301\tExtraMushroom\tCT_30\tCT_31\tCT_32\tCT_33\n"
+                         "cup\t12302\tIceFlower\tCT_34\tCT_35\tCT_36\tCT_37\r\n"
+                         "track\tCT_30\t12401\t-\tGu_MarioCircuit\n"
+                         "track\tCT_31\t12402\t-\tGu_WaterPark\n"
+                         "track\tCT_32\t12403\t-\tG64_PeachCircuit\n"
+                         "track\tCT_33\t12404\t-\tGu_BowserCastle\n"
+                         "track\tCT_34\t12405\t-\tGu_MarioCircuit\n"
+                         "track\tCT_35\t12406\t-\tCnsw_37\n"
+                         "track\tCT_36\t12407\t-\tGu_BowserCastle\n"
+                         "menutext\tT_PortBy_00\t12600\n"
+                         "track\tCT_37\t12408\t-\tDsfc_RainbowRoad";
+
+/// Samples a race on `course` until the worker's romfs loads are in (or ~200 ms have passed).
+void Race(const EdenDsmodModuleApi& m, void* inst, Host& h, const EdenDsmodHostApi& api,
+          u32 course) {
+    h.Put(Ri + 0x1a0, course);
+    for (int i = 0; i < 100; ++i) {
+        Step(m, inst, h, api);
+        if (h.ints["mk.course"] >= 0 && h.ints["r0.map_ok"] == 1)
+            break;
+        std::this_thread::sleep_for(std::chrono::milliseconds(2));
+    }
+}
+
+void TestExtraCups() {
+    Host h;
+    BuildGame401(h);
+    h.romfs["Peanuts/cups.tsv"] = Cups;
+    // course_mapcamera.bin: from (0, 100, 0) down to the origin, up -z, 1000 x 1000 units.
+    const std::array<float, 11> camera{0, 100, 0, 0, 0, 0, 0, 0, -1, 1000, 1000};
+    std::string file(sizeof(camera), '\0');
+    std::memcpy(file.data(), camera.data(), sizeof(camera));
+    h.romfs["Course/CT_30/course_mapcamera.bin"] = file + "\n";
+    const auto api = v401::Api(h);
+    const auto& m = Module();
+    void* inst = m.create(&api, "{}");
+    assert(inst);
+    Race(m, inst, h, api, 123);
+    if (h.ints["mk.course"] != 123 || h.ints["r0.map_ok"] != 1)
+        std::fprintf(stderr, "401 diag: %s\n", h.texts["mk.diag"].c_str());
+    assert(h.texts["mk.diag"].find("mismatch") == std::string::npos);
+    assert(h.ints["mk.course"] == 123 && h.ints["mk.cup"] == 25);
+    assert(h.texts["mk.course_folder"] == "CT_30");
+    assert(h.texts["mk.map_key"] == "module:mk8d:map/CT_30");
+    assert(h.texts["mk.pict_key"] == "module:mk8d:coursepict/CT_30");
+    assert(h.texts["mk.cup_key"] == "module:mk8d:cup/ExtraMushroom");
+    assert(h.ints["racers.count"] == 12 && h.ints["r0.map_ok"] == 1);
+    Race(m, inst, h, api, 123 + 7); // the last one
+    assert(h.ints["mk.course"] == 130 && h.ints["mk.cup"] == 26);
+    assert(h.texts["mk.course_folder"] == "CT_37");
+    assert(h.texts["mk.cup_key"] == "module:mk8d:cup/IceFlower");
+    Race(m, inst, h, api, 123 + 8); // past the table
+    assert(h.ints["mk.course"] == -1 && h.ints["mk.cup"] == -1);
+    assert(h.texts["mk.course_folder"].empty() && h.texts["mk.cup_key"].empty());
+    Race(m, inst, h, api, 0x1b); // the game's own courses as before
+    assert(h.ints["mk.course"] == 0x1b && h.ints["mk.cup"] == 0);
+    assert(h.texts["mk.course_folder"] == "Gu_FirstCircuit");
+    assert(h.texts["mk.cup_key"] == "module:mk8d:cup/Mushroom");
+    m.destroy(inst);
+}
+
+/// No table, one the host refuses, or another build: the extra ids stay unknown.
+void TestNoExtraCups() {
+    const auto course = [](const std::string& table, bool v400) {
+        Host h;
+        if (v400)
+            BuildGame(h, 12);
+        else
+            BuildGame401(h);
+        if (!table.empty())
+            h.romfs["Peanuts/cups.tsv"] = table;
+        auto api = v401::Api(h);
+        if (v400)
+            std::memcpy(api.build_id, ::Build, sizeof(::Build));
+        const auto& m = Module();
+        void* inst = m.create(&api, "{}");
+        assert(inst);
+        Race(m, inst, h, api, 123);
+        assert(h.ints["mk.ready"] == 1 && h.ints["racers.count"] == 12);
+        m.destroy(inst);
+        return h.ints["mk.course"];
+    };
+    const auto edited = [](const std::string& from, const std::string& to) {
+        std::string t = Cups;
+        t.replace(t.find(from), from.size(), to);
+        return t;
+    };
+    assert(course(Cups, false) == 123);
+    assert(course({}, false) == -1);
+    assert(course(Cups, true) == -1);
+    assert(course(edited("track\tCT_36", "track\tCT_99"), false) == -1); // a cup's track has no row
+    assert(course(edited("track\tCT_36", "track\t../x"), false) == -1);
+    assert(course(edited("12301", "12301x"), false) == -1);
+    assert(course(edited("\tCT_33\n", "\n"), false) == -1);
+    std::string eight = Cups + "\n";
+    for (int i = 0; i < 6; ++i)
+        eight += "cup\t12303\tCoin\tCT_30\tCT_31\tCT_32\tCT_33\n";
+    assert(course(eight, false) == -1);
+}
+} // namespace v401
+
 } // namespace
 
 int main() {
@@ -976,6 +1138,8 @@ int main() {
     v303::TestRace();
     v303::TestHorn();
     v303::TestCtgpWindow();
+    v401::TestExtraCups();
+    v401::TestNoExtraCups();
     std::puts("dsmod-mk8d-reader: passed");
     return 0;
 }
