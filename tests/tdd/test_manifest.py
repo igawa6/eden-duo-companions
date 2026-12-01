@@ -1,10 +1,54 @@
 """Check the generated touch and native-module contract offline."""
 import json
 from pathlib import Path
+import subprocess
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "packages/FinalFantasyResonance/dualscreen/manifest.json"
+TESTS = ROOT / "build-ffr/dsmod-ffr-test"  # (make test builds it first)
+
+# Tap areas that overlap in a state on purpose (both actions, the state, why); any other overlap fails
+OVERLAPS = {
+    ("mark_close", "scope_here", "map_world_from_town_card"):
+        "Back and the place card share 2 px (x 470-472) in the world view from a town: layout kept from the recette",
+}
+# Actions whose tap areas are new or moved since loop 9: at least 64 px on each side
+MIN_SIDE, SIZED = 64, set()
+
+
+def gate_open(gate, values):
+    """A need_bind as the host reads it: a name is open while its value is non-zero, "!name" while it is not."""
+
+    on = values.get(gate.lstrip("!"), 0) != 0
+    return not on if gate.startswith("!") else on
+
+
+def tap_areas(manifest, values):
+    """The tap areas open in one state: (action, rect); a template in a scroll region may sit anywhere in its region."""
+
+    page = manifest["pages"][0]
+    regions = {}
+    for w in page["widgets"]:
+        scroll = w.get("scroll")
+        if isinstance(scroll, dict):
+            regions[scroll["id"]] = scroll["rect"]
+    regions.update({r["id"]: r["rect"] for r in page.get("scrolls", [])})
+    areas = []
+    for w in page["widgets"]:
+        closed = "need_bind" in w and not gate_open(w["need_bind"], values)
+        if "on_tap" not in w or closed:
+            continue
+        scroll = w.get("scroll")
+        rect = regions[scroll if isinstance(scroll, str) else scroll["id"]] if scroll else w["rect"]
+        areas.append((w["on_tap"], rect))
+    return areas
+
+
+def overlap(a, b):
+    ax, ay, aw, ah = a
+    bx, by, bw, bh = b
+    return min(ax + aw, bx + bw) > max(ax, bx) and min(ay + ah, by + bh) > max(ay, by)
 
 
 class Manifest(unittest.TestCase):
@@ -43,3 +87,26 @@ class Manifest(unittest.TestCase):
         sources = [w.get("src", "") for w in manifest["pages"][0]["widgets"]]
         self.assertFalse(any(s.startswith("module:ffr:bg:") for s in sources))
         self.assertTrue(any(s.startswith("module:ffr:sea:") for s in sources))
+
+    def test_tap_areas_per_state(self):
+        manifest = json.loads(MANIFEST.read_text())
+        states = json.loads(subprocess.run([TESTS, "gates"], capture_output=True, text=True, check=True).stdout)
+        self.assertGreaterEqual(len(states), 12)
+        seen = set()
+        for state, values in states.items():
+            areas = tap_areas(manifest, values)
+            for i, (a, ra) in enumerate(areas):
+                for b, rb in areas[i + 1:]:
+                    if overlap(ra, rb) and a != b:
+                        key = tuple(sorted((a, b))) + (state,)
+                        self.assertIn(key, OVERLAPS, f"{state}: {a} {ra} over {b} {rb}")
+                        seen.add(key)
+        self.assertEqual(seen, set(OVERLAPS))  # (an exception no state shows any more goes)
+        # the battle's view switch is off over the victory (ffr.in_battle is published without the results)
+        self.assertFalse(any(a.startswith("bview") for a, _ in tap_areas(manifest, states["victory"])))
+
+    def test_new_tap_areas_size(self):
+        widgets = json.loads(MANIFEST.read_text())["pages"][0]["widgets"]
+        for w in widgets:
+            if w.get("on_tap") in SIZED:
+                self.assertGreaterEqual(min(w["rect"][2], w["rect"][3]), MIN_SIDE, w["on_tap"])

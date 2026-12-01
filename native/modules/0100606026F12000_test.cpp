@@ -2332,6 +2332,7 @@ void Experience() {
 
 #ifdef FFR_INTEGRATION_TESTS
 void SessionChecks();
+void PrintGates();
 #endif
 
 // The map's objectives: the tracked quest's marker is kept when there are more than the map can draw, and one spot is one marker
@@ -2360,8 +2361,12 @@ void Goals() {
     CHECK(w.size() == 1 && w[0].tracked);
 }
 
-int main() {
+int main(int argc, char** argv) {
 #ifdef FFR_INTEGRATION_TESTS
+    if (argc > 1 && std::strcmp(argv[1], "gates") == 0) {  // the gates per state, for tests/tdd/test_manifest.py
+        PrintGates();
+        return 0;
+    }
     SessionChecks();
 #endif
     Abi();

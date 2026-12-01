@@ -221,3 +221,121 @@ void SessionChecks() {
     StepTalk(&dex, quiet, again);
     assert(dex.dex.entries.empty() && dex.view.tab == ffr::kTabMap && dex.view.dex_sort == ffr::kDexByWins);
 }
+
+// ---- The gates per state ----
+// What the module publishes in each representative state, from its own Sample: tests/tdd/test_manifest.py runs
+// `dsmod-ffr-test gates` and checks the manifest's tap areas against them, state by state.
+namespace {
+struct GateHost {
+    EdenDsmodHostApi api{};
+    std::map<std::string, int64_t> ints;
+    int64_t turn_view = 0;
+
+    GateHost() {
+        api.userdata = this;
+        api.publish_i64 = [](void* p, const char* k, int64_t v) { static_cast<GateHost*>(p)->ints[k] = v; };
+        api.publish_f64 = [](void*, const char*, double) {};
+        api.publish_text = [](void*, const char*, const char*) {};
+        api.read_memory = [](void*, uint64_t, void*, size_t) -> EdenDsmodBool { return EDEN_DSMOD_FALSE; };
+        api.get_i64 = [](void* p, const char* k, int64_t fallback) -> int64_t {
+            return std::strcmp(k, "@flag:ffr.turn_view") == 0 ? static_cast<GateHost*>(p)->turn_view : fallback;
+        };
+    }
+};
+
+std::map<std::string, int64_t> Gates(Instance& in, int64_t turn_view = 0) {
+    GateHost h;
+    h.turn_view = turn_view;
+    in.ticks = 1;  // (not a full read: the state set here is published as it is)
+    Sample(&in, &h.api);
+    return h.ints;
+}
+
+ffr::GameState Loaded() {
+    ffr::GameState s;
+    s.in_game = s.save_ok = true;
+    s.party = {1001};
+    ffr::UnitState u;
+    u.id = 1001, u.hp = 100;
+    s.units.push_back(u);
+    return s;
+}
+
+// a town with the world behind it (the scope switch), or the world map itself; a place card open or not
+void MapState(Instance& in, bool world, bool world_view, int card) {
+    in.state = Loaded();
+    auto& m = in.state.map;
+    m.valid = true, m.world = world, m.map_id = world ? 1000 : 2010;
+    const ffr::Island island{1, "FFRS/Content/UI/Textures/MapCapture/Wld/Wld_1.uasset", 0, 0, 500, 500};
+    (world ? m.islands : m.world_islands) = {island};
+    if (!world) m.texture = "town", m.bw = m.bh = 100;
+    ffr::Landmark place;
+    place.map_id = 3000, place.visited = true;
+    m.landmarks = {place};
+    in.frame = Frame(m), in.wframe = WorldFrame(m);
+    in.view.tab = ffr::kTabMap, in.view.map_ok = true;
+    in.world_view = world_view, in.card = card;
+}
+
+void Battle(Instance& in, bool won) {
+    in.state = Loaded();
+    in.state.in_battle = true;
+    ffr::BattleUnit foe;
+    foe.id = 40, foe.enemy = true, foe.hp = foe.max_hp = 100, foe.unit = 1;
+    in.state.battle = {foe};
+    in.state.result.showing = won;
+    if (won) in.state.result.units = {{1001, 10, 20, 1, 1, 0, false}};
+    in.view.tab = ffr::kTabBattle;
+}
+}  // namespace
+
+void PrintGates() {
+    std::vector<std::pair<std::string, std::map<std::string, int64_t>>> states;
+    auto tab = [&](const char* name, int t, int member = -1) {
+        Instance in;
+        in.state = Loaded();
+        in.view.tab = t, in.view.member = member;
+        states.push_back({name, Gates(in)});
+    };
+    tab("party", ffr::kTabParty), tab("party_detail", ffr::kTabParty, 0), tab("items", ffr::kTabItems), tab("quests", ffr::kTabQuests);
+    tab("bestiary", ffr::kTabBestiary), tab("logs", ffr::kTabDialog);
+    {
+        Instance in;
+        MapState(in, false, false, -1);
+        states.push_back({"map_town", Gates(in)});
+    }
+    {
+        Instance in;
+        MapState(in, true, false, -1);
+        states.push_back({"map_world", Gates(in)});
+    }
+    {
+        Instance in;
+        MapState(in, true, false, 3000);
+        states.push_back({"map_world_card", Gates(in)});
+    }
+    {
+        Instance in;
+        MapState(in, false, true, 3000);
+        states.push_back({"map_world_from_town_card", Gates(in)});
+    }
+    {
+        Instance in;
+        Battle(in, false);
+        states.push_back({"commands", Gates(in)});
+        states.push_back({"turn_order", Gates(in, 1)});
+    }
+    {
+        Instance in;
+        Battle(in, true);
+        states.push_back({"victory", Gates(in)});
+    }
+    std::printf("{");
+    for (size_t i = 0; i < states.size(); ++i) {
+        std::printf("%s\n\"%s\": {", i ? "," : "", states[i].first.c_str());
+        bool first = true;
+        for (const auto& [k, v] : states[i].second) std::printf("%s\"%s\": %lld", first ? "" : ", ", k.c_str(), (long long)v), first = false;
+        std::printf("}");
+    }
+    std::printf("\n}\n");
+}
