@@ -71,6 +71,11 @@ void Publisher::BuildScene(const live::LiveSnapshot& s, bool ready, Out& o) {
     const int ev = EventSheet(s);
     conv_sheet = ev ? ev : conv ? 1 : 0; // a talk to an event's NPC shows that event's sheet
     o.I("scene.sheet", conv_sheet);
+    // the sheet widgets' hide_bind: the runtime never applies a hide on the group's own gate
+    // point, so they read this copy, which keeps the closing sheet's id through its fade
+    if (conv_sheet != 0)
+        sheet_held = conv_sheet;
+    o.I("scene.sheet_held", sheet_held);
     o.I("ui.sheet.dismissed", conv_gate.dismissed);
     o.I("conv.epoch", conv_gate.epoch);
     if (!conv || ev) {
@@ -90,12 +95,17 @@ void Publisher::BuildScene(const live::LiveSnapshot& s, bool ready, Out& o) {
     std::vector<Row> tiles, facts; // no filler: nothing goes here (stats are not about the talk)
     std::vector<Pill> pills;       // no pills: the tabs sit right below the sheet
     switch (conv_kind) {
-    case 1: // uchat
-        name = L("Chatting", "Im Gespräch");
-        kicker = L("NOT KNOWN YET", "NOCH UNBEKANNT");
-        lead = L("A chat on your island", "Ein Gespräch auf deiner Insel");
-        sub = L("who it is shows when known", "wer es ist, steht hier, sobald bekannt");
-        break;
+    case 1: { // uchat: the speaker's name (a special NPC such as "owl", else a villager label)
+        const std::string who = TalkPartner(s);
+        name = Msg("String/Npc/STR_SNpcName", who);
+        if (name.empty() && services.catalog)
+            name = services.catalog->VillagerName(static_cast<Lang>(std::max(lang, 0)), who);
+        if (name.empty())
+            name = L("Chatting", "Im Gespräch");
+        else
+            kicker = L("CHATTING", "IM GESPRÄCH");
+        break; // no lead or sub: nothing else on this sheet is about the talk (card 1 is 146 high)
+    }
     case 2: // uload
         name = L("On the way", "Unterwegs");
         load = name;
@@ -125,8 +135,8 @@ void Publisher::BuildScene(const live::LiveSnapshot& s, bool ready, Out& o) {
 
     o.I("conv.kind", conv_kind);
     o.T("conv.name", name);
-    // nameplate: text at scale 12 with 24 px each side (>= 12 px rule) on the narrowest bucket plate
-    const int name_w = widths.Measure(name) * 12 / 10 + 48;
+    // nameplate: text at scale 10 with 24 px each side (>= 12 px rule) on the narrowest bucket plate
+    const int name_w = widths.Measure(name) + 48;
     int wb = static_cast<int>(std::size(NameBuckets)) - 1;
     for (int k = 0; k < static_cast<int>(std::size(NameBuckets)); ++k)
         if (name_w <= NameBuckets[k]) {

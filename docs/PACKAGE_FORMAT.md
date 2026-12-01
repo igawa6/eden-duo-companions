@@ -253,7 +253,7 @@ any widget.
 | `hide_bind`, `keep_min`, `keep_max`, `hide_eq`, `need_bind` | — | | Visibility. `hide_eq` must be an integer; a string there **throws** |
 | `tap_block`, `input_block` | false | | Absorb touches |
 | `x_bind`, `y_bind`, `x_scale`, `y_scale` | — | | Offset the widget by a published value |
-| `anim` | — | | Animation (`ParseWidgetAnim`): `bind` (required gate), `group`, `from` (right/left/top/bottom/fade/`widget:<id>`), `ms` (≤5000), `easing`, `box` |
+| `anim` | — | | Animation (`ParseWidgetAnim`): `bind` (required gate), `group`, `from` (right/left/top/bottom/fade/`widget:<id>`), `ms` (≤5000), `easing`, `box`. A group opens and closes on the `bind` of its first widget on the page, so give each gate its own group. While a widget's group is shown, its `hide_bind` and `need_bind` on that gate point are never applied (that keeps a closing group's content up through the fade): to pick one variant inside a group, hide on another point that keeps its value through the close |
 | `haptic` | — | | Per-widget haptic override |
 | `outline`, `outline_px` | none, 2 | 15 | Game-font text: an outline ring of `outline_px` px (0–12) in the `outline` colour (§3.14) |
 | `rise` | 0 | 15 | Game-font text: digit *i* is drawn *i* × `rise` px higher (−8 to 8) (§3.14) |

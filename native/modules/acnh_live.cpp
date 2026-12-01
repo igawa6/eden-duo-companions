@@ -10,6 +10,7 @@
 #include <atomic>
 #include <chrono>
 #include <cmath>
+#include <cstdio>
 #include <cstring>
 #include <initializer_list>
 #include <limits>
@@ -556,7 +557,7 @@ uint64_t Reader::FindCamera(const Guest& g, uint64_t actor) const {
     return 0;
 }
 
-std::string Reader::FindTalkPartner(const Guest& g, uint64_t player) const {
+std::string Reader::FindTalkPartner(const Guest& g, uint64_t player, std::string* probe) const {
     // No pointer links the talking player and the NPC (LIVE t1/t2, Dec 1: player 0x800 bytes, its
     // components and one deref, the NPC's 0x800 bytes and every other actor were scanned). The
     // partner is the nearest visible NpcActor: actors keep their world position at +0x160 (3
@@ -574,6 +575,7 @@ std::string Reader::FindTalkPartner(const Guest& g, uint64_t player) const {
         nodeoff < 0 || nodeoff > 0x1000)
         return {};
     const uint64_t want_vt = PinData(g, PinActorListComp, 0, 1);
+    std::vector<std::pair<float, std::string>> seen; // probe only
     std::string best;
     float best_d = TalkReach;
     for (int k = 0; k <= count && IsHeapPtr(node); ++k) {
@@ -600,9 +602,38 @@ std::string Reader::FindTalkPartner(const Guest& g, uint64_t player) const {
                 best.assign(lab, n);
             }
         }
+        else if (probe && vt == want_vt && back == obj && IsHeapPtr(npc) &&
+                 g.Read(npc + 0x160, q, sizeof q)) {
+            // the probe: an actor-list NPC entry that failed a check above (class, state, label)
+            const float dx = q[0] - pp[0], dz = q[2] - pp[2];
+            const float d = std::sqrt(dx * dx + dz * dz);
+            if (d < 120.f) {
+                char l2[9] = {};
+                g.Read(npc + 0x3f4, l2, 8);
+                for (char& c : l2)
+                    if (c && (c < 0x21 || c > 0x7e))
+                        c = '?';
+                StateName s2;
+                const bool st = g.Get(npc + 0x70, holder) && IsHeapPtr(holder) &&
+                                StateOf(g, holder + 0x278, s2);
+                char buf[96];
+                std::snprintf(buf, sizeof buf, "%s d=%.1f fn=%s st=%s", l2, d,
+                              name_fn == roots.npc_actor_name ? "y" : "n",
+                              st ? s2.name.c_str() : "?");
+                seen.emplace_back(d, buf);
+            }
+        }
         if (!g.Get(node, next))
             break;
         node = next;
+    }
+    if (probe) {
+        std::sort(seen.begin(), seen.end());
+        probe->clear();
+        for (size_t i = 0; i < seen.size() && i < 5; ++i)
+            *probe += (i ? "; " : "") + seen[i].second;
+        if (!best.empty())
+            *probe = "best " + best + " d=" + std::to_string(best_d) + (probe->empty() ? "" : "; ") + *probe;
     }
     return best;
 }
@@ -630,6 +661,11 @@ void Reader::ReadScene(const Guest& g, LiveSnapshot& out) {
         }
         if (actor && out.player_ok && out.player.name.find("Talk") != std::string::npos)
             out.talk_label = FindTalkPartner(g, actor);
+#if EDEN_ACNH_DIAGNOSTICS
+        out.talk_probe.clear();
+        if (actor)
+            (void)FindTalkPartner(g, actor, &out.talk_probe);
+#endif
     }
     const auto is = [](const StateName& s, std::initializer_list<std::string_view> names) {
         return std::any_of(names.begin(), names.end(),

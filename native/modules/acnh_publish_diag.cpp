@@ -81,9 +81,11 @@ void Publisher::BuildDiag(const EdenDsmodHostApi& host, const live::LiveSnapshot
                     s.app_defs.size(), Yn(s.flags_ok), Yn(s.phone_ui.ok), s.phone_ui.count,
                     s.phone_ui.cursor, apps.size(), page));
     l.push_back("err: " + (s.diag.empty() ? std::string{"-"} : s.diag));
+    l.push_back("npcs: " + (s.talk_probe.empty() ? std::string{"-"} : s.talk_probe));
     // the log line: once per change of everything above but the scene states (they move with
     // every step the player takes) and per talk partner, at most every 5 s
     uint64_t key = MixBytes(0xd1a9, s.talk_label.data(), s.talk_label.size());
+    key = MixBytes(key, s.player.name.data(), s.player.name.size()); // the probe round reads it
     for (size_t i = 0; i < l.size(); ++i)
         if (i != 4)
             key = MixBytes(key, l[i].data(), l[i].size());

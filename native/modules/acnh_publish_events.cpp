@@ -263,6 +263,9 @@ void Publisher::BuildEvents(const live::LiveSnapshot& s) {
     o.I("ev.epoch", ev_gate.epoch);
     o.I("ev.live", sheet);
     o.I("ev.live.n", static_cast<int64_t>(live.size())); // Today line: ev.live.<i> = sheet id
+    if (!live.empty())
+        ev_live_n_held = static_cast<int>(live.size());
+    o.I("ev.live.n_held", ev_live_n_held); // the chips' hide_bind (ev.live.n is their anim gate)
     for (size_t i = 0; i < live.size(); ++i)
         o.I("ev.live." + std::to_string(i), live[i]);
     if (!cat)
@@ -633,10 +636,10 @@ void Publisher::BuildEvents(const live::LiveSnapshot& s) {
     o.T("ev.l2", l2);
     o.T("ev.hero", hero);
     o.T("ev.name", name);
-    // nameplate: s12 text + 24 px each side (>= 12 px pad in EN and DE), in conv's width buckets
+    // nameplate: s10 text + 24 px each side (>= 12 px pad in EN and DE), in conv's width buckets
     // (CV_NAMEW / NameBuckets); ev.name.wb -1 = no plate
     static constexpr int NameW[] = {240, 300, 360, 420, 480, 540, 600, 660};
-    const int name_w = name.empty() ? 0 : widths.Measure(name) * 12 / 10 + 48;
+    const int name_w = name.empty() ? 0 : widths.Measure(name) + 48;
     int wb = -1;
     if (name_w > 0) {
         wb = 7;

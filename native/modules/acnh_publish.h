@@ -118,6 +118,7 @@ private:
     uint64_t ev_tap_ms = 0;      ///< steady ms of that tap
     SheetGate ev_gate;           ///< debounced open / close + epoch (acnh_sheet_gate.h)
     int ev_talk = 0;             ///< sheet whose NPC the player talks to now, before the debounce (0 none)
+    int ev_live_n_held = 0;      ///< last nonzero ev.live.n: the Today chips hide on it (kept through their fade)
     /// Talk-partner hook: the NPC label the player is talking to ("owl", "ows", a villager label),
     /// empty when none or unknown (LiveSnapshot::talk_label, Reader::FindTalkPartner).
     std::string TalkPartner(const live::LiveSnapshot& s) const;
@@ -236,6 +237,7 @@ private:
     // 3 in use) holds 2 samples before it changes; each rise is a new epoch, and a tab or pill tap
     // while the sheet shows dismisses that epoch (ui.sheet.dismissed) until the next rise.
     int conv_raw = 0, conv_kind = 0, conv_hold = 0, conv_sheet = 0;
+    int sheet_held = 0; // last nonzero scene.sheet: the sheet widgets hide on it, so a closing sheet fades whole
     SheetGate conv_gate;
     /// A5: scene.title / scene.phone / scene.loading publish through the same debounce
     /// (2 samples on, 600 ms off), so one stray "Title" sample cannot flip ui.pg
