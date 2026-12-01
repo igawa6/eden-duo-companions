@@ -158,9 +158,11 @@ public:
                                      std::uint32_t cx, std::uint32_t cz, std::uint32_t variants = 0);
     /// A floor by name; null before Floors() has finished. Never blocks.
     const Floor* FindFloor(std::string_view floor) const;
-    /// The floor of `region` whose smallest .mi box holds the point, else the region's first
-    /// floor; "" before Floors() has finished. Never blocks or reads the romfs.
-    std::string_view FloorAt(std::string_view region, float x, float y, float z) const;
+    /// The floor of `region` whose smallest .mi box holds the point, else `keep` when it is one
+    /// of the region's (the player walking past a box's edge stays on its floor), else the
+    /// region's first floor; "" before Floors() has finished. Never blocks or reads the romfs.
+    std::string_view FloorAt(std::string_view region, float x, float y, float z,
+                             std::string_view keep = {}) const;
     /// A floor's title; "" before Floors() has finished or when the game has none.
     std::string_view FloorTitle(std::string_view floor) const;
     /// Any archive file, e.g. FontPath.

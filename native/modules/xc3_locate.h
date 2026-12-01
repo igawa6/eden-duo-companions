@@ -3,9 +3,11 @@
 
 // Finds the player's movement component, the quest points, the current region's navmesh, the
 // party, the quest menu state and the autosave manager (xc3_layout.h) by scanning mapped guest
-// memory a slice per tick, so a scan never stalls a frame. Found objects are re-validated every tick. A full scan (several seconds) runs when the
-// player or the navmesh goes away and once a minute; in between, quick scans of the memory around
-// the last objective pick up a newly tracked one within a few seconds.
+// memory a slice per tick, so a scan never stalls a frame. Found objects are re-validated every
+// tick. A lost player is looked for first in the memory around where it was (a fraction of a
+// second); a full scan (a few seconds) runs when that misses, when the navmesh goes away and once
+// a minute; in between, quick scans of the memory around the last objective pick up a newly
+// tracked one within a few seconds.
 #pragma once
 
 #include <cstdint>
@@ -26,7 +28,8 @@ public:
     std::uint64_t player() const { return player_; }
     std::uint64_t objective() const { return objective_; }
     std::uint64_t tracked() const { return tracked_; }
-    /// The current region ("ma01a"), "" until found.
+    /// The current region ("ma01a"), "" until found; the last one found while its navmesh is
+    /// looked for again.
     const std::string& region() const { return region_; }
     /// The party object (0 = not found).
     std::uint64_t party() const { return party_; }
@@ -53,6 +56,9 @@ private:
 
     Phase phase_ = Phase::Idle;
     bool quick_ = false;
+    bool near_ = false; ///< the scan under way looks for a lost player where it was
+    /// Where the player was before it went away; 0 once looked for there.
+    std::uint64_t lost_player_ = 0;
     std::vector<Range> ranges_;
     std::uint64_t map_cursor_ = 0, scan_cursor_ = 0;
     std::size_t range_index_ = 0;

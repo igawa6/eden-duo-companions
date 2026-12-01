@@ -1164,7 +1164,7 @@ void PublishMap(Module& m, const EdenDsmodHostApi& host, u64 player, u64 goal_at
             host, player + xc3::layout::MoverPosition, pos, sizeof pos) ||
         !std::isfinite(pos[0]) || !std::isfinite(pos[1]) || !std::isfinite(pos[2]))
         return;
-    m.here = m.assets.FloorAt(m.locator.region(), pos[0], pos[1], pos[2]);
+    m.here = m.assets.FloorAt(m.locator.region(), pos[0], pos[1], pos[2], m.here);
     if (m.world_open) {
         m.area.clear();
         host.publish_text(host.userdata, "xc3.area_title", "World Map");

@@ -760,7 +760,8 @@ const std::vector<Floor>& Assets::Floors(const EdenDsmodHostApi& host) {
     return floors_;
 }
 
-std::string_view Assets::FloorAt(std::string_view region, float x, float y, float z) const {
+std::string_view Assets::FloorAt(std::string_view region, float x, float y, float z,
+                                 std::string_view keep) const {
     if (!floors_ready_.load(std::memory_order_acquire))
         return {};
     std::string_view best;
@@ -777,11 +778,17 @@ std::string_view Assets::FloorAt(std::string_view region, float x, float y, floa
             best_volume = volume;
         }
     }
-    if (best.empty())
-        for (const Floor& f : floors_)
-            if (f.region == region)
+    if (!best.empty())
+        return best;
+    std::string_view first;
+    for (const Floor& f : floors_)
+        if (f.region == region) {
+            if (f.name == keep)
                 return f.name;
-    return best;
+            if (first.empty())
+                first = f.name;
+        }
+    return first;
 }
 
 std::string_view Assets::FloorTitle(std::string_view floor) const {
