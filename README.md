@@ -62,7 +62,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 42 | [Mario & Luigi: Brothership](#mario--luigi-brothership) | `01006D0017F7A000` | 1.0.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/mario-and-luigi-brothership-1.0.0) | ⭐<br><a href="https://ko-fi.com/fabvx"><img src="https://img.shields.io/badge/fabvx-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Support fabvx on Ko-fi"></a> |
 | 43 | [Metroid Prime Remastered](#metroid-prime-remastered) | `010012101468C000` | 1.0.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/metroid-prime-remastered-1.0.0) | ⭐<br><a href="https://github.com/dhjohn0"><img src="https://img.shields.io/badge/dhjohn0-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="dhjohn0"></a> |
 | 44 | [The Legend of Zelda: Tears of the Kingdom Purah Pad](#the-legend-of-zelda-tears-of-the-kingdom-purah-pad) | `0100F2C0115B6000` | 1.0.0 – 1.2.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/tears-of-the-kingdom-purah-pad-1.0.0-sickops) | ⭐<br><a href="https://ko-fi.com/sickops"><img src="https://img.shields.io/badge/Sickops-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Support Sickops on Ko-fi"></a> |
-| 45 | [Xenoblade Chronicles 3](#xenoblade-chronicles-3) | `010074F013262000` | 2.2.0 | | ⭐<br><a href="https://github.com/arlomonroe"><img src="https://img.shields.io/badge/arlomonroe-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="arlomonroe"></a> |
+| 45 | [Xenoblade Chronicles 3](#xenoblade-chronicles-3) | `010074F013262000` | 2.2.0 | — | ⭐<br><a href="https://github.com/arlomonroe"><img src="https://img.shields.io/badge/arlomonroe-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="arlomonroe"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1490,7 +1490,7 @@ Contributed by [dhjohn0](https://github.com/dhjohn0). Code: GPL-3.0-or-later. [B
 <details>
 <summary>Screenshots and details</summary>
 
-`010074F013262000` · game version 2.2.0 (main `82D187FE9EF9BE92`) · runtime 25
+`010074F013262000` · game version 2.2.0 (main `82D187FE9EF9BE92`) · companion 0.5.26 · runtime 25
 
 | Map | Party | Character |
 |:---:|:---:|:---:|
@@ -1516,7 +1516,7 @@ The area map, the party, quests and items on the second screen, drawn with the g
 - **Limits.** Game version 2.2.0 only; on any other version the companion does not load. Soldier's husks are not shown. A gimmick is hidden by the fog and, for a container, once it is opened; the game's other show conditions are not applied. Tested on an AYN Thor.
 
 The companion ships no game art: the maps, icons, portraits, fonts and text are read from your own game files.
-Code: GPL-3.0-or-later.
+Code: GPL-3.0-or-later. [Build and test](packages/XenobladeChronicles3/README.md)
 
 </details>
 

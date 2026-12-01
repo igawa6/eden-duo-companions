@@ -20,6 +20,7 @@
 #   01003D200BAA2000-ExplorersJournal-<ver>.dsmod.zip (opt-in GAMES=rtdx)
 #   01006D0017F7A000-MarioAndLuigiBrothership-<ver>.dsmod.zip (opt-in GAMES=mlb)
 #   010012101468C000-MetroidPrimeRemasteredDS-<ver>.dsmod.zip (opt-in GAMES=mpr)
+#   010074F013262000-XenobladeChronicles3-<ver>.dsmod.zip (opt-in GAMES=xc3)
 #
 # usage: tools/build_release.sh [out dir]            (default: dist)
 #
@@ -51,10 +52,11 @@
 #   RTDX_LINUX_SO / RTDX_ANDROID_SO     Pokemon Mystery Dungeon: Rescue Team DX (dsmod-rtdx, opt-in GAMES=rtdx)
 #   MLB_LINUX_SO / MLB_ANDROID_SO       Mario & Luigi: Brothership (dsmod-mlb, opt-in GAMES=mlb)
 #   MPR_LINUX_SO / MPR_ANDROID_SO       Metroid Prime Remastered (dsmod-mpr, opt-in GAMES=mpr)
+#   XC3_LINUX_SO / XC3_ANDROID_SO       Xenoblade Chronicles 3 (dsmod-xc3, opt-in GAMES=xc3)
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
 # LA_VERSION, MK8D_VERSION, WONDER_VERSION, LP_VERSION, LP_PEARL_VERSION, CTR_VERSION, DQ3_VERSION,
 # CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.0
-# FFR_VERSION to 1.0.5, TOTK_VERSION to 1.0.0, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.0, MLB_VERSION to 1.0.0 and MPR_VERSION to 1.0.0.
+# FFR_VERSION to 1.0.5, TOTK_VERSION to 1.0.0, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.0, MLB_VERSION to 1.0.0, MPR_VERSION to 1.0.0 and XC3_VERSION to 0.5.26.
 # GAMES selects which archives to build (default: "p5r dread la mk8d wonder acnh fe3h isaac
 # lp lp-pearl ctr dq3 ce p3p"); only the selected
 # games' modules are required.
@@ -133,6 +135,9 @@ if want rtdx; then
 fi
 if want mlb; then
   : "${MLB_LINUX_SO:?set MLB_LINUX_SO}" "${MLB_ANDROID_SO:?set MLB_ANDROID_SO}"
+fi
+if want xc3; then
+  : "${XC3_LINUX_SO:?set XC3_LINUX_SO}" "${XC3_ANDROID_SO:?set XC3_ANDROID_SO}"
 fi
 PY=${PYTHON:-python3}
 export PYTHONDONTWRITEBYTECODE=1
@@ -309,5 +314,13 @@ if want mlb; then
   pkg MarioAndLuigiBrothership MarioAndLuigiBrothership "${MLB_VERSION:-1.0.0}" --min-runtime 22 \
     --module "linux-x86_64=$MLB_LINUX_SO" --module "android-arm64-v8a=$MLB_ANDROID_SO" \
     $(build_ids MarioAndLuigiBrothership)
+fi
+if want xc3; then
+  # Game version 2.2.0 (main build 82D187FE9EF9BE92...). min_runtime 25: image src_hold and a format-2 guest helper.
+  # The load plan (dualscreen/guest/<build>/load-plan.json) comes from tools/xenoblade-chronicles-3/build_helper_plan.py.
+  # shellcheck disable=SC2046
+  pkg XenobladeChronicles3 XenobladeChronicles3 "${XC3_VERSION:-0.5.26}" --min-runtime 25 \
+    --module "linux-x86_64=$XC3_LINUX_SO" --module "android-arm64-v8a=$XC3_ANDROID_SO" \
+    $(build_ids XenobladeChronicles3)
 fi
 (cd "$OUT" && sha256sum ./*.dsmod.zip)

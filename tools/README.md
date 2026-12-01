@@ -17,6 +17,7 @@
 | `dq3/` | Dragon Quest III HD-2D Remake page and guest load-plan generators, with the load-plan test. |
 | `za/` | Pokémon Legends: Z-A manifest, Android package, and guest load-plan generators. See [the build guide](za/README.md). |
 | `chained-echoes/` | Chained Echoes page generator. |
+| `xenoblade-chronicles-3/` | Xenoblade Chronicles 3 manifest generator and format-2 guest load-plan builder. See [`packages/XenobladeChronicles3/README.md`](../packages/XenobladeChronicles3/README.md). |
 
 ## Requirements
 

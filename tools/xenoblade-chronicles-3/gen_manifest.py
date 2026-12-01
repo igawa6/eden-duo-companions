@@ -1366,6 +1366,11 @@ manifest = {
     "title_id": "010074F013262000",
     "name": "Xenoblade Chronicles 3 dual screen",
     "min_runtime": 25,
+    "requires_module": True,
+    "module": {
+        "abi": 1,
+        "build_ids": ["82D187FE9EF9BE921B8E1B1CDDF7BD287CDB22C1000000000000000000000000"],
+    },
     "canvas_w": 1240,
     "canvas_h": 1080,
     "background": "#FF07032A",
