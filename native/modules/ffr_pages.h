@@ -13,11 +13,12 @@
 namespace ffr {
 
 // The tab bar's tabs, and the battle page: it takes the whole screen while a battle runs (no tab bar)
-// The Dialog page is the same for a conversation or a story scene: it takes the screen while one runs (no tab bar)
-enum Tab { kTabMap = 0, kTabParty = 1, kTabItems = 2, kTabQuests = 3, kTabCount = 4, kTabBattle = 4, kTabDialog = 5 };
+// (the first kTabCount are the tab bar's, in its order)
+enum Tab { kTabMap = 0, kTabParty = 1, kTabItems = 2, kTabQuests = 3, kTabBestiary = 4, kTabDialog = 5, kTabCount = 6, kTabBattle = 6 };
 
 struct View {
     int tab = kTabMap;
+    int party_page = 0;
     int member = -1;    // party detail (index into the shown roster), -1 = list
     int item_cat = 0;   // 0 consumables, 1 equipment, 2 valuables, 3 artifacts
     int item_scroll = 0;
@@ -27,7 +28,16 @@ struct View {
     int eq_member = 0, eq_slot = 0, eq_scroll = 0;
     // Quests: 0 main story, 1 side quests; the list's scroll and the quest shown (index in the list, -1 none)
     int quest_cat = 0, quest_scroll = 0, quest_sel = -1;
+    // Bestiary: the enemy shown (its unit id, -1 none: the choice stays with the enemy as the list grows; the host scrolls the list)
+    int dex_sel = -1;
+    int dex_sort = 0;  // DexSort, kept for the launch (another game keeps it)
+    int dex_filters = 0;  // DexFilter bits, kept for the launch too
+    int dex_rail = -1;    // the group the rail jumped to last (its race value; -1 none): its cell lit
+    std::vector<int> dex_folded;  // the groups folded to their header (race values), kept for the launch
+    bool drawer_monsters = false, drawer_loot = false;  // the Map tab's drawers, open (closed at each launch and game)
+    bool markers = true;  // the Map tab's markers shown (the Markers box: a persisted flag the module reads)
     int battle_view = 0;             // the battle page: 0 the commands, 1 the turn order
+    int victory_view = 0;            // the victory: 0 its Rewards, 1 its Report (each victory opens on the Rewards)
     int dialog_scroll = 0;           // the Dialog page: lines hidden below the view (0 follows the newest)
     // Set by the module from the game, not chosen by the player:
     enum Act { kActNow = 0, kActBattle, kActBusy, kActNoHelper };
@@ -50,20 +60,93 @@ struct Art {
     const Font* regular = nullptr;
     const Font* bold = nullptr;
     const Font* title = nullptr;
-    const Image* backdrop = nullptr;  // the game's own frame, scaled, blurred and toned (behind the Dialog and Turn Order pages)
 };
 
 // Layout shared with the manifest's tap areas (tools/ffr/gen_manifest.py).
 constexpr int kW = 1240, kH = 1080, kHeaderH = 112, kTabBarY = 968, kItemRowH = 84, kItemRows = 7, kItemListY = 222;
-constexpr int kPartyCardY = 132, kPartyCardH = 200, kPartyCardGap = 14;
+constexpr int kPartyCardY = 132, kPartyCardH = 192, kPartyCardGap = 14, kPartyCards = 4;
 // The Map tab's live map (the manifest's map widgets draw inside this frame; the page draws the frame around it)
 constexpr int kMapX = 30, kMapY = kHeaderH + 16, kMapW = kW - 60, kMapH = kTabBarY - kMapY - 16;
+// The Map tab's drawers over the live map: the monsters met on the map shown (left) and what they drop (right), each behind a handle at
+// the middle of the map's edge, its panel beside it, clear of the breadcrumb, Back, the place card and the buttons on the right
+constexpr int kHandleW = 72, kHandleH = 128, kHandleY = kMapY + kMapH / 2 - kHandleH / 2;
+constexpr int kDrawerW = 440, kDrawerY = kMapY + 108, kDrawerH = 564, kDrawerRowH = 92, kDrawerHeadH = 56;
+constexpr int kDrawerLeftX = kMapX + kHandleW + 6, kDrawerRightX = kMapX + kMapW - 118 - kDrawerW;
+// The Markers box: above Home, on the map's right (ticked: every marker shows; unticked: the player alone, and the world's islands)
+constexpr int kMarkersSide = 88, kMarkersX = kMapX + kMapW - 16 - kMarkersSide, kMarkersY = kMapY + kMapH - 104 - 98;
+Canvas MarkersBox(bool on, const Font& f);
 // The battle page's content, down to the foot of the screen (one tap area, the module hit-tests the tap point: BattleHit)
 constexpr int kBattleY = kHeaderH, kBattleH = kH - kHeaderH;
-// The battle header's switch between the commands and the turn order (two taps in the manifest)
-constexpr int kViewSwitchX = 640, kViewSwitchY = 20, kViewSwitchW = 286, kViewSwitchH = 72;
-// The Dialog page's log (a swipe scrolls it; Latest jumps back to the newest line)
-constexpr int kDialogLogX = 440, kDialogLatestY = 980, kDialogLatestH = 76;
+// The battle header's switch between the commands and the turn order (two taps in the manifest), ending before the separator
+constexpr int kViewSwitchX = 420, kViewSwitchY = 20, kViewSwitchW = 280, kViewSwitchH = 72;
+// The header's right side: the separator, the Logs line count's right edge left of it, the device block right of it
+constexpr int kHeaderSepX = 1004, kHeaderCountRight = kHeaderSepX - 18, kDeviceRight = 1210, kDeviceW = 192;
+// The device block: the time and the battery, then the Playtime (an absent time or battery is left out)
+std::vector<std::string> DeviceLines(const GameState& s);
+// What a page's header shows: its title and the title's room, the gil (the tab bar's pages), the Logs line count, the device block
+struct HeaderSpec {
+    std::string title;
+    int title_w = 640;
+    bool gil = false;
+    std::string count;
+    std::vector<std::string> device;
+};
+HeaderSpec HeaderOf(const GameState& s, const View& v);
+// The Dialog page's log, the whole width (a swipe scrolls it; Latest jumps back to the newest line)
+constexpr int kDialogLogX = 0, kDialogLatestY = kTabBarY - 86, kDialogLatestH = 76;
+
+// The Bestiary tab: the enemy list on the left, the card on the right. The list is the host's own scroll region (kDexList*): one
+// module picture per row, kDexRowH tall, a tap naming its row; the region's rows are 1 px, so that a jump sets its exact offset.
+constexpr int kDexX = 30, kDexY = 132, kDexW = 500, kDexRowH = 84;
+// Above the list: a tab per sort (kDexTab*), then a row of filters and the count (kDexInfo*)
+constexpr int kDexTabY = kDexY, kDexTabH = 64, kDexTabW = kDexW / 4, kDexInfoY = kDexTabY + kDexTabH + 8, kDexInfoH = 64;
+constexpr int kDexListY = kDexInfoY + kDexInfoH + 8, kDexListH = kTabBarY - 16 - kDexListY;
+// Beside the list, on its left, the rail of the groups shown (its own scroll region: a cell each, kDexRailH tall), the list right of it
+constexpr int kDexRailW = 88, kDexRailH = 68, kDexListX = kDexX + kDexRailW + 8, kDexListW = kDexW - kDexRailW - 8;
+constexpr int kDexMaxRows = 640;  // the manifest's repeat (rows past it are not shown): 300 monsters in 16 groups fit
+struct DexRow;
+// The entry (index in GameState::bestiary) of the list's row `row`, -1 for a header or a row the list does not have
+int DexEntryAt(const GameState& s, const View& v, int row);
+// The Bestiary's filters (View::dex_filters, bits), combined in the list: the bosses; the monsters met on the player's map (this
+// launch's battles; no effect while the map is not known); those never won against (no record included). Each a tap in the row
+// under the tabs (kDexFilter*, kDexInfoY).
+enum DexFilter { kDexBoss = 1, kDexHere = 2, kDexUndefeated = 4 };
+constexpr const char* kDexFilterNames[3] = {"Boss", "Here", "Undefeated"};
+constexpr int kDexFilterX[3] = {kDexX, kDexX + 124, kDexX + 248}, kDexFilterW[3] = {120, 120, 160};
+bool DexHereKnown(const GameState& s);
+int DexHiding(const BestiaryEntry& e, const GameState& s, int filters);  // the filters that leave it out (0: shown)
+// The list as it shows: the entries the filters keep, in their groups, a header above each (none for a group with nothing shown); a
+// folded group (View::dex_folded) shows its header alone
+std::vector<DexRow> DexList(const GameState& s, const View& v);
+// The rail: the groups the list shows, in its order; a cell's key (rl:<lit>:<value>:<name>) and picture (kDexRailW x kDexRailH); its
+// label, the game's own when it is short (7 letters at most), else the entry name cut to 4 letters ("Plan."), "Other" without a race
+std::vector<Race> DexRaces(const GameState& s, const View& v);
+std::string RailKey(const Race& r, const View& v);
+Canvas RailPicture(const std::string& key, const Art& a);
+std::string RailLabel(const Art& a, const Race& r);
+// A row's picture: its key ("dx:..." under module:ffr:) names what it shows (a header: its race and count; an entry: chosen, boss,
+// level, face, id), so a new choice re-keys two rows alone; the picture is drawn from the key (kDexW x kDexRowH)
+std::string DexRowKey(const GameState& s, const View& v, const DexRow& r);
+Canvas DexRowPicture(const std::string& key, const Art& a);
+// A jump to row `row`: the follow target (a pixel of the region's content, applied right after its reset, offset 0) that shows the row
+// at the top, its group's header with it when both fit in the view, the list's end at most; -1 for a row the list does not have
+int DexJumpTarget(const std::vector<DexRow>& rows, int row);
+// The list in its groups: by race, in the enum's order, "Other" (no race) last; the order within a group kept
+std::vector<BestiaryEntry> GroupBestiary(std::vector<BestiaryEntry> list);
+// The list's rows: a header above each group (entry: the group's first), then the group's entries (entry: index in the list)
+struct DexRow {
+    int entry = -1;
+    bool header = false;
+};
+std::vector<DexRow> DexRows(const std::vector<BestiaryEntry>& dex);
+// The Bestiary's sorts (View::dex_sort), a tab each above the list: the order met, the name, the level (lowest first),
+// the wins (most first); the groups stay, and the bosses lead their group in each. The list is sorted by the module, which has the
+// names (GameState::bestiary is in the page's order).
+enum DexSort { kDexByEncounter = 0, kDexByName, kDexByLevel, kDexByWins, kDexSortCount };
+constexpr const char* kDexSortNames[kDexSortCount] = {"Encounter", "Name", "Level", "Wins"};
+std::vector<BestiaryEntry> SortBestiary(std::vector<BestiaryEntry> list, int sort, const Art& a);
+// A race's name as the game words it (ST_UI_Libra UI_Libra_Race_<entry>), else its entry name; "Other" without a race
+std::string RaceLabel(const Art& a, const Race& r);
 
 // What a tap on the battle page landed on, from the same layout the page draws
 struct BattleTap {
@@ -109,6 +192,85 @@ std::vector<int> EquipChoices(const GameState& s, const View& v);
 std::vector<const UnitState*> UseTargets(const GameState& s);
 bool UseTargetOk(const UnitState& u, const ConsumableInfo& c, const char** why = nullptr);
 
+// A member's EXP line on the Party page and its bar: fill of span between this level's threshold and the next (span 0: no bar)
+struct ExpLine { std::string text; int fill = 0, span = 0; };
+ExpLine ExpProgress(const UnitState& u, const std::vector<int>& table);
+// A member's Vision line on the Party page: its synchro rank and the points to the next milestone, with the bar between them
+ExpLine SynchroProgress(const UnitState& u);
+// The victory's Rewards: a member's EXP bar on its own curve, the final level's (several levels at once: that one): the part held
+// before the battle, the part it brought (the rest in its text, "N EXP remaining" or "MAX"); span 0, no bar, when the curve does
+// not bracket the level and EXP both before and after
+struct RewardBar { int before = 0, gained = 0, span = 0; std::string text; };
+RewardBar RewardBarOf(const BattleResult::Unit& u, const std::vector<int>& curve);
+// A Vision's rank bar: its member's synchro (SynchroProgress) when the member wears it and shows the rank the results give; span 0 else
+ExpLine VisionRankBar(const GameState& s, const BattleResult::Vision& w);
+// What the levels after `from` up to `to` added, summed: "HP +12 · ATK +3 · Firaga · +1 skill" (the gains that are not 0, a column
+// not read left out; a skill by its name, else only counted: never an id); "" for nothing
+std::string LevelUpGains(const LevelGains& g, int from, int to, const Art& a);
+// The victory's Report: the enemies defeated, by id in the order the game lists them (enemyDataList; refused, the battle's own enemies,
+// each unit once), with their face, boss and base gil and EXP (the Bestiary's, else the unit table's, -1 not read), and NEW for a first
+// win: no record, or none won, as the battle started (nothing is NEW when the records were not read then)
+struct ReportFoe {
+    int id = 0, count = 0, face = 0, exp = -1, gil = -1;
+    bool boss = false, fresh = false;
+};
+std::vector<ReportFoe> ReportFoes(const GameState& s);
+// Their base EXP and gil summed (each times its count): -1 for a sum with a value not read
+std::pair<int, int> BaseTotals(const std::vector<ReportFoe>& foes);
+// Where the Rewards' sections sit: the party's cards (their height), the Visions, the items' first row (kRewardsItemH tall)
+constexpr int kRewardsItemH = 44;
+struct RewardsGeom { int party_y = 0, card_h = 0, visions_y = 0, items_y = 0; };
+RewardsGeom RewardsLayout(const BattleResult& r);
+// An enemy card's affinities: only what the player has revealed (scanned, or seen in a battle: the save's record), "?" for the
+// rest; "Not analyzed" before anything is, "Affinities n/a" when the reads were refused
+std::string AffinityLine(const Affinities& a, const GameState& s, int id);
+// A card's status row: each status by its name, kMaxStatusPills at most as the game (CPP_DA_UI_StatusCondition.MaxNumDisplay, 5 on
+// 1.0.1: diagnostic 4); at most `room` pills, the last of them "+n" for the n not shown. No texture is known for the game's status
+// icons (they go by GameplayTag), so the pills are text.
+constexpr int kMaxStatusPills = 5;
+std::vector<std::string> StatusPills(const std::vector<UnitStatus>& st, int room);
+// The command window's left side while a target is chosen: the enemy under the game's pointer (index in GameState::battle), -1 when
+// no target is chosen or it is not an enemy (the acting character's view stays)
+int TargetedEnemy(const GameState& s);
+// What that side shows of the enemy: its picture (its timeline face; no larger one is known: null for text only), name, level and
+// boss, HP, break gauge or "Staggered", revealed affinities (as its card), statuses, and the others an area action reaches
+struct TargetSheet {
+    const Image* picture = nullptr;
+    std::string name, level, hp, gauge, affinities, others, reaction;
+    std::vector<std::string> status;
+    std::vector<int> kinds;  // each status's StatusKind (its pill's colour)
+};
+TargetSheet TargetOf(const Art& a, const GameState& s, int i);
+// The Bestiary card's rows (label, value) for an enemy: "Not readable yet" where nothing is read
+std::vector<std::pair<std::string, std::string>> BestiaryCard(const BestiaryEntry& e, const GameState& s);
+// The monsters met on a map (this launch's battles there), in the Bestiary's order
+std::vector<const BestiaryEntry*> DrawerMonsters(const GameState& s, int map_id);
+// What they drop, by item in the order first met (an item not read or 0 is left out): each monster, normal or rare, its raw rate
+struct LootDrop {
+    int monster = 0;
+    bool rare = false;
+    int rate = -1;
+};
+struct LootRow {
+    int item = 0;
+    std::vector<LootDrop> from;
+};
+std::vector<LootRow> DrawerLoot(const GameState& s, int map_id);
+std::string LootLine(const LootDrop& d, const Art& a);  // "Goblin · Rare · rate 5" ("rate ?" not read; no unit before the recette)
+int DrawerHit(int y);  // the monsters' panel: the row at y from its top, -1 for its header
+// The panels (kDrawerW x kDrawerH) and a handle (kHandleW x kHandleH: an arrow out, or in once open)
+Canvas MonsterDrawer(const GameState& s, int map_id, const Art& a);
+Canvas LootDrawer(const GameState& s, int map_id, const Art& a);
+Canvas DrawerHandle(bool left, bool open);
+// The Map page's text under the live map widget ("" over a map)
+std::string MapHint(const MapState& m);
+// The Logs page's header texts, top to bottom (the place's name, "Dialog Log" without one)
+std::vector<std::string> DialogHeading(const GameState& s);
+// A tab's game icon (a texture path; its own pictogram is drawn while the picture is missing), empty out of range
+std::string TabIcon(int tab);
+// The side of a tab's picture: 52 px, the Logs talk bubble twice that (recette 30:11); a pictogram always takes 52
+int TabIconSize(int tab);
+void Background(Canvas& c, bool logo);  // the companion's backdrop: its tint, and the logo once a game is loaded
 void ComposePage(Canvas& c, const GameState& s, const View& v, const Art& a);
 // The quest's detail picture: kQuestDocW wide, a whole number of strips high (kQuestStripMax at most), transparent where nothing is
 // drawn. *text_h: how far its text goes (the scroll's extent).
@@ -119,6 +281,17 @@ std::vector<ItemStack> ItemsOf(const GameState& s, int cat);
 // The roster shown on the party page: party first, then the others who have joined.
 std::vector<const UnitState*> Roster(const GameState& s);
 // The name the game shows for a battle command entry (a command list, a skill or an item).
+std::string ActionDescription(const Art& a, const GameState& s);
+std::string ActionDetails(const GameState& s);
+// An item's description, as the game words it (its tokens filled from its skill or its passives)
+std::string ItemDesc(const Art& a, const GameState& s, int id);
+// A description's tokens, in single or double braces: {{EffectNParamM}} the Mth parameter of the Nth effect, {EffectNTurn} its
+// turns (both counted from kTokenBase). Any other token, or one the effects do not hold, becomes kTokenUnknown: braces never show.
+// {Arg}|plural(...) shows the form the value picks, any other modifier goes (the value stays); rich text tags go, their text stays;
+// a backtick escapes a character.
+constexpr int kTokenBase = 1;  // TODO: confirm on Switch 1.0.1 (HUMAN-TODO: Ferocity must read 40%)
+constexpr const char* kTokenUnknown = "?";
+std::string ResolveTokens(const std::string& text, const EffectParams* effects);
 std::string ActionName(const Art& a, const ActionRef& r);
 
 } // namespace ffr

@@ -37,7 +37,7 @@ set(EDEN_CPM_CACHE "${EDEN_SOURCE_ROOT}/.cache/cpm" CACHE PATH
     "Eden CPM cache containing header-only module dependencies")
 
 option(EDEN_MPR_STANDALONE "Configure only the Metroid Prime Remastered module" OFF)
-if(NOT EDEN_MPR_STANDALONE)
+if(NOT EDEN_MPR_STANDALONE AND NOT EDEN_FFR_STANDALONE)  # (each standalone build configures its own module only)
     find_path(EDEN_FMT_INCLUDE_DIR fmt/format.h
         HINTS "${EDEN_CPM_CACHE}/fmt/12.1.0/include"
         NO_CMAKE_FIND_ROOT_PATH REQUIRED)
@@ -98,6 +98,110 @@ endfunction()
 
 option(BUILD_TESTING "Build companion test executables" OFF)
 include(CTest)
+
+# keeps assert() live in Release builds (those tests assert calls with side effects).
+function(dsmod_add_test name)
+    cmake_parse_arguments(PARSE_ARGV 1 ARG "KEEP_ASSERTS" ""
+        "SOURCES;INCLUDE_DIRECTORIES;COMPILE_OPTIONS;COMPILE_DEFINITIONS")
+    if(NOT ARG_SOURCES OR ARG_UNPARSED_ARGUMENTS)
+        message(FATAL_ERROR "dsmod_add_test(${name}): SOURCES is required "
+            "(unparsed: ${ARG_UNPARSED_ARGUMENTS})")
+    endif()
+    add_executable(${name}-test ${ARG_SOURCES})
+    target_compile_features(${name}-test PRIVATE cxx_std_20)
+    target_include_directories(${name}-test PRIVATE "${CMAKE_CURRENT_LIST_DIR}" "${EDEN_SOURCE_ROOT}/src"
+        ${ARG_INCLUDE_DIRECTORIES})
+    if(ARG_COMPILE_DEFINITIONS)
+        target_compile_definitions(${name}-test PRIVATE ${ARG_COMPILE_DEFINITIONS})
+    endif()
+    if(ARG_COMPILE_OPTIONS)
+        target_compile_options(${name}-test PRIVATE ${ARG_COMPILE_OPTIONS})
+    endif()
+    if(ARG_KEEP_ASSERTS)
+        if(MSVC)
+            target_compile_options(${name}-test PRIVATE /UNDEBUG)
+        else()
+            target_compile_options(${name}-test PRIVATE -UNDEBUG)
+        endif()
+    endif()
+    add_test(NAME ${name} COMMAND ${name}-test)
+endfunction()
+
+set(DQ3_OOZ_SOURCES
+    third_party/ooz/kraken.cpp
+    third_party/ooz/lzna.cpp
+    third_party/ooz/bitknit.cpp
+    third_party/ooz/oozlib.cpp
+    third_party/ooz/ooz.h
+    third_party/ooz/ooz_simd.h
+    third_party/ooz/stdafx.h)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    set(DQ3_OOZ_NOVEC "-fno-vectorize;-fno-slp-vectorize")
+else()
+    set(DQ3_OOZ_NOVEC "-fno-tree-vectorize")
+endif()
+set_source_files_properties(third_party/ooz/kraken.cpp third_party/ooz/lzna.cpp
+    third_party/ooz/bitknit.cpp third_party/ooz/oozlib.cpp
+    PROPERTIES COMPILE_OPTIONS "-fno-strict-aliasing;${DQ3_OOZ_NOVEC};-w")
+
+# FINAL FANTASY RESONANCE 1.0.1 (update): party, items, quests, live map and battle panel; battle commands
+# by touch through button presses; fast travel, item use, equipment, quest tracking and menu sounds through the package's guest helper
+# (native/helper/ffr_guest_helper.S, tools/ffr/build_helper_plan.py). Art, fonts and English text are decoded at runtime from the
+# player's own FFRS-Switch.utoc/.ucas and FFRS-Switch.pak (Oodle via the vendored ooz).
+set(FFR_CORE_SOURCES
+    ffr_assets.cpp
+    ffr_assets.h
+    ffr_draw.cpp
+    ffr_draw.h
+    ffr_pages.cpp
+    ffr_pages.h
+    ffr_reader.cpp
+    ffr_reader.h
+    third_party/stb_truetype.h
+    "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+    ${DQ3_OOZ_SOURCES})
+dsmod_add_module(dsmod-ffr EXCLUDE_FROM_ALL
+    TITLE 0100606026F12000
+    SOURCES 0100606026F12000.cpp ${FFR_CORE_SOURCES}
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions
+    INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
+if(BUILD_TESTING AND NOT ANDROID)
+    set(ffr_test_module 0100606026F12000.cpp)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../../tests/tdd/module.cpp")
+        set(ffr_test_module ../../tests/tdd/module.cpp)
+    endif()
+    dsmod_add_test(dsmod-ffr KEEP_ASSERTS
+        SOURCES 0100606026F12000_test.cpp ${ffr_test_module} ${FFR_CORE_SOURCES}
+        INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
+    if(NOT ffr_test_module STREQUAL "0100606026F12000.cpp")
+        target_compile_definitions(dsmod-ffr-test PRIVATE FFR_INTEGRATION_TESTS)
+    endif()
+endif()
+
+option(EDEN_FFR_STANDALONE "Configure only the FFR module and its host tests" OFF)
+if(EDEN_FFR_STANDALONE)
+    if(BUILD_TESTING AND NOT ANDROID)
+        add_executable(ffr-replay EXCLUDE_FROM_ALL ../../tests/tnr/replay.cpp ${FFR_CORE_SOURCES})
+        target_compile_features(ffr-replay PRIVATE cxx_std_20)
+        target_include_directories(ffr-replay PRIVATE . "${EDEN_SOURCE_ROOT}/src" "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
+        if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+            add_executable(ffr-profile EXCLUDE_FROM_ALL ../../tests/tnr/replay.cpp ${FFR_CORE_SOURCES})
+            target_compile_features(ffr-profile PRIVATE cxx_std_20)
+            target_include_directories(ffr-profile PRIVATE . "${EDEN_SOURCE_ROOT}/src" "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
+            target_compile_definitions(ffr-profile PRIVATE FFR_PROFILE)
+            target_link_options(ffr-profile PRIVATE "-Wl,--wrap=_ZNK3ffr9GameState4HashEv")
+        endif()
+    endif()
+    return()
+endif()
+
+find_path(EDEN_FMT_INCLUDE_DIR fmt/format.h
+    HINTS "${EDEN_CPM_CACHE}/fmt/12.1.0/include"
+    NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+find_path(EDEN_NLOHMANN_JSON_INCLUDE_DIR nlohmann/json.hpp
+    HINTS "${EDEN_CPM_CACHE}/nlohmann_json/v3.12.0/include"
+    NO_CMAKE_FIND_ROOT_PATH REQUIRED)
 
 # Persona 3 Portable (base game build): camp menu, battle, Tartarus map, dialogue and native-menu drives.
 dsmod_add_module(dsmod-p3p EXCLUDE_FROM_ALL
@@ -321,34 +425,6 @@ dsmod_add_module(dsmod-p5r EXCLUDE_FROM_ALL
 # dsmod_add_test(<name> SOURCES <file>... [KEEP_ASSERTS] [INCLUDE_DIRECTORIES <dir>...]
 #                [COMPILE_OPTIONS <opt>...] [COMPILE_DEFINITIONS <def>...])
 # A standalone unit test: executable <name>-test, registered with CTest as <name>. KEEP_ASSERTS
-# keeps assert() live in Release builds (those tests assert calls with side effects).
-function(dsmod_add_test name)
-    cmake_parse_arguments(PARSE_ARGV 1 ARG "KEEP_ASSERTS" ""
-        "SOURCES;INCLUDE_DIRECTORIES;COMPILE_OPTIONS;COMPILE_DEFINITIONS")
-    if(NOT ARG_SOURCES OR ARG_UNPARSED_ARGUMENTS)
-        message(FATAL_ERROR "dsmod_add_test(${name}): SOURCES is required "
-            "(unparsed: ${ARG_UNPARSED_ARGUMENTS})")
-    endif()
-    add_executable(${name}-test ${ARG_SOURCES})
-    target_compile_features(${name}-test PRIVATE cxx_std_20)
-    target_include_directories(${name}-test PRIVATE "${CMAKE_CURRENT_LIST_DIR}" "${EDEN_SOURCE_ROOT}/src"
-        ${ARG_INCLUDE_DIRECTORIES})
-    if(ARG_COMPILE_DEFINITIONS)
-        target_compile_definitions(${name}-test PRIVATE ${ARG_COMPILE_DEFINITIONS})
-    endif()
-    if(ARG_COMPILE_OPTIONS)
-        target_compile_options(${name}-test PRIVATE ${ARG_COMPILE_OPTIONS})
-    endif()
-    if(ARG_KEEP_ASSERTS)
-        if(MSVC)
-            target_compile_options(${name}-test PRIVATE /UNDEBUG)
-        else()
-            target_compile_options(${name}-test PRIVATE -UNDEBUG)
-        endif()
-    endif()
-    add_test(NAME ${name} COMMAND ${name}-test)
-endfunction()
-
 # Echoes of Wisdom 1.1.0: native resources and read-only companion state.
 set(ECHOES_TEXTURE_SOURCES acnh_tex.cpp
     "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp")
@@ -743,15 +819,6 @@ endif()
 # Dragon Quest III HD-2D Remake 1.1.0.0: read-only field party reader with code-pinned routes;
 # art and font decoded at runtime from the player's own Nicola-Switch.pak (pinned members,
 # hash-checked, Oodle via the vendored ooz in third_party/ooz, GPLv3+), BC7 and stb_truetype.
-set(DQ3_OOZ_SOURCES
-    third_party/ooz/kraken.cpp
-    third_party/ooz/lzna.cpp
-    third_party/ooz/bitknit.cpp
-    third_party/ooz/oozlib.cpp
-    third_party/ooz/ooz.h
-    third_party/ooz/ooz_simd.h
-    third_party/ooz/stdafx.h)
-
 dsmod_add_module(dsmod-za EXCLUDE_FROM_ALL
     TITLE 0100F43008C44000
     SOURCES 0100F43008C44000.cpp za_live.cpp za_save.cpp za_assets.cpp za_font.cpp
@@ -779,14 +846,6 @@ endif()
 # decoded-hash check on the B8G8R8A8 sprite atlases), so vectorization is off for these files.
 # GCC's -fno-tree-vectorize turns off both the loop and the SLP vectorizer; in Clang (Android NDK)
 # it only aliases -fno-vectorize, so Clang also gets -fno-slp-vectorize.
-if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-    set(DQ3_OOZ_NOVEC "-fno-vectorize;-fno-slp-vectorize")
-else()
-    set(DQ3_OOZ_NOVEC "-fno-tree-vectorize")
-endif()
-set_source_files_properties(third_party/ooz/kraken.cpp third_party/ooz/lzna.cpp
-    third_party/ooz/bitknit.cpp third_party/ooz/oozlib.cpp
-    PROPERTIES COMPILE_OPTIONS "-fno-strict-aliasing;${DQ3_OOZ_NOVEC};-w")
 set(DQ3_CORE_SOURCES
     dq3_pak.cpp
     dq3_pak.h
@@ -1621,33 +1680,6 @@ if(BUILD_TESTING AND NOT ANDROID)
         01002DA013484000.cpp sshd_art.cpp sshd_dpad.cpp sshd_hudhide.cpp)
     dsmod_add_test(dsmod-sshd-swipe KEEP_ASSERTS SOURCES sshd_swipe_test.cpp
         01002DA013484000.cpp sshd_art.cpp sshd_dpad.cpp sshd_hudhide.cpp)
-endif()
-
-# FINAL FANTASY RESONANCE 1.0.1 (update): party, items, quests, live map and battle panel; battle commands
-# by touch through button presses; fast travel, item use, equipment, quest tracking and menu sounds through the package's guest helper
-# (native/helper/ffr_guest_helper.S, tools/ffr/build_helper_plan.py). Art, fonts and English text are decoded at runtime from the
-# player's own FFRS-Switch.utoc/.ucas and FFRS-Switch.pak (Oodle via the vendored ooz).
-set(FFR_CORE_SOURCES
-    ffr_assets.cpp
-    ffr_assets.h
-    ffr_draw.cpp
-    ffr_draw.h
-    ffr_pages.cpp
-    ffr_pages.h
-    ffr_reader.cpp
-    ffr_reader.h
-    third_party/stb_truetype.h
-    "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
-    ${DQ3_OOZ_SOURCES})
-dsmod_add_module(dsmod-ffr EXCLUDE_FROM_ALL
-    TITLE 0100606026F12000
-    SOURCES 0100606026F12000.cpp ${FFR_CORE_SOURCES}
-    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_texture_extensions
-    INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
-if(BUILD_TESTING AND NOT ANDROID)
-    dsmod_add_test(dsmod-ffr KEEP_ASSERTS
-        SOURCES 0100606026F12000_test.cpp 0100606026F12000.cpp ${FFR_CORE_SOURCES}
-        INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
 endif()
 
 # The Legend of Zelda: Tears of the Kingdom 1.4.3 (v720896): read-only status, map, items. Reads the GameData

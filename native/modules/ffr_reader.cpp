@@ -5,6 +5,9 @@
 #include <cmath>
 
 #include <algorithm>
+#include <cstdint>
+#include <climits>
+#include <cctype>
 #include <chrono>
 #include <cstddef>
 #include <cstdio>
@@ -26,7 +29,6 @@ constexpr BuildRoots kBuilds[] = {
 // Reflection offsets (UE 5.6 dump of /Script/mucha, tools/ffr/NOTES.md)
 constexpr uint64_t kSaveMgrGameSave = 0x60;
 constexpr uint64_t kSaveMap = 0x1a8, kSavePerMap = 0x1c8;  // CPP_MuchaGameSaveData.Map, SaveData_Map.perMapSaveDataMap
-constexpr int32_t kWorldMapId = 1000;  // the world map (DA_WldMapParameter.WldMapId)
 constexpr uint64_t kSavePlayer = 0x28, kSaveUnitParams = 0x60, kSaveParty = 0x90, kSaveInventory = 0xa8, kSaveVisions = 0x118;
 constexpr size_t kUnitParamSize = 0xa0;
 constexpr uint64_t kMiniAreaMgr = 0x80, kMiniPropKey = 0x88, kMiniPlayerLoc = 0x170;
@@ -60,12 +62,25 @@ uint64_t GameState::Hash() const {
     mix(&save_ok, 1);
     mix(&in_game, 1);
     mix(&money, 4);
+    const int minutes = int(play_time / 60);  // (the header's device block, in a battle too)
+    mix(&minutes, sizeof minutes);
+    mix(&clock_minute, sizeof clock_minute);
+    mix(&battery_pct, sizeof battery_pct);
+    mix(&charging, sizeof charging);
     for (int p : party) mix(&p, 4);
     mix(&guest, 4);
     for (auto& u : units) {
         mix(&u.id, sizeof(int) * 8), mix(&u.level, sizeof(int) * 3), mix(u.stats, sizeof u.stats);
+        mix(&u.sync_points, sizeof u.sync_points);
+        mix(&u.sync_floor, sizeof u.sync_floor);
+        mix(&u.sync_next, sizeof u.sync_next);
+        mix(&u.sync_rank, sizeof u.sync_rank);
         for (int a : u.accessories) mix(&a, 4);
+        const size_t levels = u.exp_curve.size();
+        mix(&levels, sizeof levels), mix(u.exp_curve.data(), levels * sizeof(int));
     }
+    for (auto& [id, curve] : exp_curves) mix(&id, 4), mix(curve.data(), curve.size() * sizeof(int));  // (the victory's bars)
+    for (auto& [id, g] : level_gains) mix(&id, 4), mix(g.stats.data(), g.stats.size() * sizeof g.stats[0]), mix(&g.skills_ok, 1);
     for (auto& i : inventory) mix(&i, sizeof i);
     mix(&map.valid, 1);
     mix(&map.map_id, 4);
@@ -76,6 +91,8 @@ uint64_t GameState::Hash() const {
     mix(&tracked_quest, 4);
     for (auto& k : quests) { mix(&k.id, 4), mix(&k.prog, 4), mix(&k.can_track, 1); const size_t n = k.log.size(), nm = k.name.size() + k.name_src.size(); mix(&n, sizeof n), mix(&nm, sizeof nm); }
     mix(&menu.valid, 1), mix(&menu.open, 1), mix(&menu.state, 4), mix(&menu.cursor, 4), mix(&menu.actor, 4);
+    mix(&menu.focus.cat, sizeof menu.focus.cat);
+    mix(&menu.focus.id, sizeof menu.focus.id);
     for (auto& e : menu.entries) mix(&e, sizeof e);
     for (auto& e : menu.path) mix(&e, sizeof e);
     for (uint64_t t : menu.targets) mix(&t, 8);
@@ -84,19 +101,47 @@ uint64_t GameState::Hash() const {
         const int v[5] = {f.enable, f.skill, f.vision, f.uid, f.dir};
         mix(v, sizeof v), mix(&f.unit, 8);
     }
+    mix(&map.danger, sizeof map.danger);
     for (auto& g : map.goals) mix(&g.main, 1), mix(&g.side, 1);  // (how many and which kind; their positions go out every tick)
     for (auto& b : battle) {
-        const int v[5] = {b.id, b.hp, b.max_hp, b.mp, b.max_mp};
+        const int v[] = {b.id, b.hp, b.max_hp, b.mp, b.max_mp, b.bp, b.max_bp};
         mix(v, sizeof v), mix(&b.enemy, 1), mix(&b.staggered, 1), mix(&b.owner, 8), mix(&b.uid, 4), mix(&b.face, 4);
+        mix(&b.aff.ok, 1), mix(b.aff.of, sizeof b.aff.of), mix(&b.status_ok, 1);
+        for (auto& t : b.status) mix(t.name.data(), t.name.size()), mix(&t.kind, 4);
+        mix(&b.lb, sizeof b.lb), mix(&b.predicted_hp, sizeof b.predicted_hp);
     }
+    mix(&records_ok, 1);
+    for (auto& [id, r] : records) mix(&id, 4), mix(&r.analyzed, 1), mix(&r.defeats, 4), mix(&r.revealed, 2);
     mix(&turns_valid, 1), mix(&acting, 4), mix(&acting_phase, 4);
     for (auto& t : turns) mix(&t, sizeof t);
+    for (const auto& change : changes) {
+        const int values[] = {change.actor_id, change.target_id, change.hp, change.mp, change.ko};
+        mix(values, sizeof values);
+    }
     mix(&result.showing, 1), mix(&result.exp, 4), mix(&result.gil, 4), mix(&result.ap, 4);
     for (auto& u : result.units) mix(&u.id, sizeof(int) * 6), mix(&u.dead, 1);  // (field by field: the struct has padding)
     for (auto& w : result.visions) mix(&w, sizeof w);
     for (auto& i : result.items) mix(&i, sizeof i);
-    mix(&in_dialog, 1);
-    for (auto& d : dialog) mix(d.speaker.data(), d.speaker.size()), mix(d.text.data(), d.text.size()), mix(d.portrait.data(), d.portrait.size());
+    mix(&result.enemies_ok, 1), mix(result.enemies.data(), result.enemies.size() * sizeof(int));
+    mix(&stats.on, 1), mix(&stats.partial, 1), mix(&stats.records_ok, 1);
+    const uint64_t took = stats.end_ms ? stats.end_ms - stats.start_ms : 0;  // (fixed once the results show)
+    mix(&took, sizeof took);
+    for (auto& m : stats.members) mix(&m, sizeof m);
+    for (auto& [id, wins] : stats.wins_before) mix(&id, 4), mix(&wins, 4);
+    for (const auto& e : bestiary) {
+        mix(&e.id, 4), mix(&e.seen, 4), mix(&e.level, 4), mix(&e.max_hp, 4), mix(&e.defeats, 4), mix(&e.aff.ok, 1), mix(e.aff.of, 9);
+        mix(&e.race.value, 4), mix(e.race.name.data(), e.race.name.size()), mix(&e.exp, 4), mix(&e.gil, 4), mix(&e.drops, sizeof e.drops);
+        for (const auto& [id, label] : e.locations) {
+            mix(&id, 4);
+            mix(label.data(), label.size());
+        }
+    }
+    mix(&in_dialog, 1), mix(&dialog_total, 4);
+    const bool effects_read = effects != nullptr;  // the descriptions' tokens fill in once the tables are read
+    mix(&effects_read, 1);
+    const bool skill_details_read = skill_details != nullptr;
+    mix(&skill_details_read, 1);
+    for (auto& d : dialog) mix(d.speaker.data(), d.speaker.size()), mix(d.text.data(), d.text.size());
     return h;
 }
 
@@ -202,7 +247,7 @@ void Reader::Scan() {
     const int32_t num = g_.Get<int32_t>(objarr_ + 20), nchunks = g_.Get<int32_t>(objarr_ + 28);
     if (!objs || num <= 0 || nchunks <= 0 || nchunks > 64) return;
     Obj save, quest, mini, btl, pc, am, mode, vm, mgr, wsub, wvm, wlist, dlg, mmvm, gwm, wpar, sact, stgt, backlog, rvm, rlay;
-    std::vector<Obj> ups, maps, lists;
+    std::vector<Obj> ups, maps, lists, heads;
     std::unordered_map<std::string, Obj> tables;
     std::vector<uint8_t> items;
     for (int32_t c = 0; c < nchunks; ++c) {
@@ -224,6 +269,10 @@ void Reader::Scan() {
             }
             if (cn == "DataTable") {
                 if (Name(h.name).rfind("DT_MapData_", 0) == 0) maps.push_back({a, h.cls, uint32_t(h.index)});
+                continue;
+            }
+            if (cn == "VM_ObjectHead_C") {
+                if (Name(h.name).rfind("Default__", 0) != 0) heads.push_back({a, h.cls, uint32_t(h.index)});
                 continue;
             }
             if (cn.find("BtlCmd") != std::string::npos) {  // the battle command menu (CPP_VM_BtlCmd, its lists, the manager)
@@ -294,6 +343,7 @@ void Reader::Scan() {
     assets_ = am;
     unit_params_ = std::move(ups);
     map_tables_ = std::move(maps);
+    object_heads_ = std::move(heads);
     game_mode_ = mode;
     cmd_vm_ = vm;
     cmd_mgr_ = mgr;
@@ -334,16 +384,18 @@ uint64_t Reader::Resolve(int32_t index, int32_t serial) {
 
 namespace {
 // TMap element walk (TSparseArray + TBitArray<TInlineAllocator<4>>), stride = element size including the hash links.
-template <class F> void ForEachMap(const Guest& g, uint64_t map, size_t stride, F f) {
-    const uint64_t data = g.Get<uint64_t>(map);
-    const int32_t num = g.Get<int32_t>(map + 8);
+// g: the guest, or any reader with Read(at, out, n).
+template <class G, class F> void ForEachMap(const G& g, uint64_t map, size_t stride, F f) {
+    auto get = [&](uint64_t at, auto v) { return g.Read(at, &v, sizeof v) ? v : decltype(v){}; };
+    const uint64_t data = get(map, uint64_t{});
+    const int32_t num = get(map + 8, int32_t{});
     if (!data || num <= 0 || num > 100000) return;
-    const int32_t nfree = g.Get<int32_t>(map + 0x34);
-    const uint64_t secondary = g.Get<uint64_t>(map + 0x20);
-    const int32_t maxbits = g.Get<int32_t>(map + 0x2c);
+    const int32_t nfree = get(map + 0x34, int32_t{});
+    const uint64_t secondary = get(map + 0x20, uint64_t{});
+    const int32_t maxbits = get(map + 0x2c, int32_t{});
     const uint64_t words = secondary && maxbits > 128 ? secondary : map + 0x10;
     for (int32_t i = 0; i < num; ++i) {
-        if (nfree > 0 && !((g.Get<uint32_t>(words + 4ull * (i / 32)) >> (i % 32)) & 1)) continue;
+        if (nfree > 0 && !((get(words + 4ull * (i / 32), uint32_t{}) >> (i % 32)) & 1)) continue;
         if (!f(data + stride * size_t(i))) return;
     }
 }
@@ -352,8 +404,10 @@ template <class F> void ForEachMap(const Guest& g, uint64_t map, size_t stride, 
 void Reader::ReadSave(GameState& s) {
     const uint64_t save = g_.Get<uint64_t>(save_mgr_.addr + kSaveMgrGameSave);
     if (!save) { s.status = "no save object"; return; }
+    s.save_object = save;
     s.money = g_.Get<int32_t>(save + kSavePlayer);
     s.play_time = g_.Get<float>(save + kSavePlayer + 0x10);
+    if (!std::isfinite(s.play_time) || s.play_time < 0 || s.play_time > 1e10f) s.play_time = 0;
     s.difficulty = g_.Get<uint8_t>(save + kSavePlayer + 0x20);
     TArr party = g_.Get<TArr>(save + kSaveParty);
     const int32_t guest = g_.Get<int32_t>(save + kSaveParty + 0x10);  // SaveData_Party.guestUnitId (-1 or 0: none)
@@ -405,7 +459,8 @@ void Reader::ReadSave(GameState& s) {
                 VisionPoints& vp = vision_points_[id];
                 vp.awakening = awk;
                 ForEachMap(g_, vis.data + 0x58ull * size_t(i) + 8, 0x10, [&](uint64_t p) {
-                    vp.synchro[g_.Get<int32_t>(p)] = g_.Get<int32_t>(p + 4);
+                    int32_t pair[2]{};
+                    if (g_.Read(p, pair, sizeof pair)) vp.synchro[pair[0]] = pair[1];
                     return true;
                 });
             }
@@ -416,6 +471,88 @@ void Reader::ReadSave(GameState& s) {
         g_.Read(inv.data, s.inventory.data(), s.inventory.size() * sizeof(ItemStack));
     }
     s.save_ok = !s.units.empty();
+    ReadEnemyRecords(s, save);
+}
+
+// The save's per-unit records: read again when another save object shows, and at most every 2 s (a scan made in a battle shows then)
+void Reader::ReadEnemyRecords(GameState& s, uint64_t save) {
+    const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
+    const NameOf name = [&](uint32_t id) { return Name(id); };
+    const uint64_t cls = g_.Get<uint64_t>(save + 0x10);
+    if (cls != record_cls_) record_cls_ = cls, record_layout_ = RecordLayoutOf(save_mgr_.cls, cls, read, name), records_save_ = 0;
+    const uint64_t now = NowMs();
+    if (save != records_save_ || now - records_ms_ > 2000) records_ = ReadRecords(save, record_layout_, read), records_save_ = save, records_ms_ = now;
+    s.records = records_;
+    s.records_ok = record_layout_.ok;
+}
+
+// A loaded DataTable (CPP_AppAssetManager.m_DataTableMap) by its row struct's name (UDataTable.RowStruct +0x28), 0 when none
+uint64_t Reader::TableNamed(const std::string& row_struct) {
+    uint64_t found = 0;
+    ForEachMap(g_, assets_.addr + kAssetDataTables, 0x18, [&](uint64_t e) {
+        const uint64_t dt = g_.Get<uint64_t>(e + 8), row = dt ? g_.Get<uint64_t>(dt + 0x28) : 0;
+        if (row && Name(g_.Get<uint32_t>(row + 0x18)) == row_struct) found = dt;
+        return !found;
+    });
+
+    return found;
+}
+
+// The status conditions' names and kinds (StatusInfoOf), from their detail table once it is loaded (looked for at most every 3 s)
+void Reader::LoadStatusInfo() {
+    const uint64_t now = NowMs();
+    if (!status_info_.names.empty() || !assets_.addr || now - status_info_ms_ < 3000) return;
+    status_info_ms_ = now;
+    const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
+    const NameOf name = [&](uint32_t id) { return Name(id); };
+    status_info_ = StatusInfoOf(TableNamed("UNIT_STATUSCONDITION_DETAIL_DATA"), read, name);
+}
+
+// Each member's own EXP curve (ExpCurve; static data, kept once found, a missing one looked for again at most every 3 s), given to
+// the member only while it brackets its level and EXP
+void Reader::LoadExpCurves(GameState& s) {
+    const uint64_t now = NowMs();
+    const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
+    const NameOf name = [&](uint32_t id) { return Name(id); };
+    const bool missing = std::any_of(s.units.begin(), s.units.end(), [&](const UnitState& u) { return !exp_curves_.count(u.id); });
+    if (missing && unit_table_ && assets_.addr && now - exp_curves_ms_ > 3000) {
+        exp_curves_ms_ = now;
+        if (!level_lists_) level_lists_ = TableNamed("UNIT_LEVEL_PARAMETER_LIST");
+        for (const UnitState& u : s.units)
+            if (!exp_curves_.count(u.id))
+                if (std::vector<int> c = ExpCurve(unit_table_, u.id, level_lists_, read, name); !c.empty()) {
+                    exp_curves_[u.id] = std::move(c);
+                    level_gains_[u.id] = ReadLevelGains(unit_table_, u.id, level_lists_, read, name);
+                }
+    }
+    s.exp_curves.insert(exp_curves_.begin(), exp_curves_.end());
+    s.level_gains.insert(level_gains_.begin(), level_gains_.end());
+    for (UnitState& u : s.units) {
+        const auto c = exp_curves_.find(u.id);
+        if (c == exp_curves_.end()) continue;
+        const bool reserve = u.join == 0 && std::find(s.party.begin(), s.party.end(), u.id) == s.party.end();
+        if (u.level < 1 && reserve) u.level = SavedExpLevel(u.xp, c->second);
+        if (Brackets(c->second, u.level, u.xp)) u.exp_curve = c->second;
+    }
+}
+
+// The unit table: its eDataTableType is not known, so it is the table whose row struct (UDataTable.RowStruct +0x28) is named
+// UNIT_PARAMETER (looked for at most every 3 s until found)
+void Reader::LoadUnitTable() {
+    const uint64_t now = NowMs();
+    if (unit_table_ || !assets_.addr || now - unit_table_ms_ < 3000) return;
+    unit_table_ms_ = now;
+    ForEachMap(g_, assets_.addr + kAssetDataTables, 0x18, [&](uint64_t e) {
+        const uint64_t dt = g_.Get<uint64_t>(e + 8), row = dt ? g_.Get<uint64_t>(dt + 0x28) : 0;
+        if (!row || Name(g_.Get<uint32_t>(row + 0x18)) != "UNIT_PARAMETER") return true;
+        unit_table_ = dt, unit_row_ = row;
+        return false;
+    });
+    const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
+    const NameOf name = [&](uint32_t id) { return Name(id); };
+    if (!unit_table_) return;
+    affinity_layout_ = AffinityLayoutOf(unit_row_, read, name);
+    table_hp_ok_ = FindProperty(unit_row_, "MaxHitPoint", read, name).offset == 0x58;  // (the live max HP +0x120, 0xc8 on)
 }
 
 std::string Reader::SoftPath(uint64_t soft) {
@@ -541,7 +678,11 @@ void Reader::ReadMap(GameState& s) {
     m.world = !m.islands.empty();
     if (m.world) m.world_islands = m.islands;
     m.valid = m.map_id > 0;
-    if (m.valid) m.name = MapName(m.map_id);
+    if (m.valid) {
+        const MapRow& row = MapInfo(m.map_id);
+        m.name = row.name;
+        m.danger = row.danger;
+    }
     if (m.valid) {
         ReadQuests();
         const uint64_t now = NowMs();
@@ -662,7 +803,14 @@ bool Reader::ReadUi(const EdenDsmodHostApi* host, UiState& u) {
     const uint64_t cur = g_.Get<uint64_t>(lay + 0x540);  // CurrentInputTargetLayer
     for (auto& [tag, stack] : layers_) {
         const int32_t n = g_.Get<int32_t>(stack + 0x190 + 8);  // WidgetList.Num
-        if (stack == cur) u.input = tag;
+        if (stack == cur) {
+            u.input = tag;
+            if (n > 0 && n <= 32) {
+                const uint64_t list = g_.Get<uint64_t>(stack + 0x190);
+                const uint64_t top = list ? g_.Get<uint64_t>(list + 8ull * (n - 1)) : 0;
+                u.load_menu = top && ClassName(g_.Get<uint64_t>(top + 0x10)) == "WBP_LoadLayout_C";
+            }
+        }
         if (tag == "UI.Layer.Event") u.event = n > 0;
         if (tag == "UI.Layer.Save") u.save = n > 0;
     }
@@ -671,27 +819,17 @@ bool Reader::ReadUi(const EdenDsmodHostApi* host, UiState& u) {
     return true;
 }
 
-std::string Reader::ObjectPackage(uint64_t obj) {
-    uint64_t o = obj;
-    for (int i = 0; i < 8 && o; ++i) {
-        const uint64_t outer = g_.Get<uint64_t>(o + 0x20);
-        if (!outer) return Name(g_.Get<uint32_t>(o + 0x18));
-        o = outer;
-    }
-    return "";
-}
-
 // The conversation. The game's backlog (CPP_BacklogSubsystem +0x30: TArray<BacklogData 0x48>, SpeakerName FText +0, Text FText +0x10)
-// keeps the newest 30 lines; the line in the talk window is its newest. The talk window: the Event layer's talk layout
-// (a CPP_WBP_Talk: WindowManager +0x598) -> m_pWindow (+0x190, a CPP_WBP_TalkWindow) -> m_pTextBlock (+0x558, text FText +0x188) and
-// m_pSpeaker (+0x5a0, a CPP_WBP_TalkSpeaker) -> m_pTexture (+0x348): the speaker's bust, /Game/Chara/Face/<id>_<emotion>_BU.
-constexpr uint64_t kBacklogList = 0x30, kBacklogStride = 0x48, kTalkWm = 0x598, kWmWindow = 0x190, kWinText = 0x558, kWinSpeaker = 0x5a0,
-                   kSpeakerTex = 0x348, kTextBlockText = 0x188;
-bool Reader::ReadTalk(const EdenDsmodHostApi* host, TalkState& t) {
+// keeps the newest 30 lines; the line in the talk window is its newest. A talk window is up when the Event layer holds a talk layout
+// (a CPP_WBP_Talk: WindowManager +0x598) with its window (+0x190, a CPP_WBP_TalkWindow).
+constexpr uint64_t kBacklogList = 0x30, kBacklogStride = 0x48, kTalkWm = 0x598, kWmWindow = 0x190;
+bool Reader::ReadTalk(const EdenDsmodHostApi* host, TalkState& t, bool scan) {
     g_.Set(host);
     t = TalkState{};
     UiState u;
-    if (ReadUi(host, u) && u.event)
+    ReadUi(host, u);
+    t.load_menu = u.valid && u.load_menu;
+    if (u.valid && u.event)
         for (auto& [tag, stack] : layers_) {
             if (tag != "UI.Layer.Event") continue;
             const TArr wl = g_.Get<TArr>(stack + 0x190);
@@ -703,21 +841,16 @@ bool Reader::ReadTalk(const EdenDsmodHostApi* host, TalkState& t) {
                 const uint64_t win = wm ? g_.Get<uint64_t>(wm + kWmWindow) : 0;
                 if (!win) continue;
                 t.active = true;
-                const uint64_t tb = g_.Get<uint64_t>(win + kWinText);
-                if (tb) t.text = FTextString(tb + kTextBlockText, 1024);
-                const uint64_t sp = g_.Get<uint64_t>(win + kWinSpeaker);
-                const uint64_t tex = sp ? g_.Get<uint64_t>(sp + kSpeakerTex) : 0;
-                const std::string pkg = tex ? ObjectPackage(tex) : "";
-                if (pkg.rfind("/Game/Chara/Face/", 0) == 0) t.portrait = "FFRS/Content" + pkg.substr(5) + ".uasset";
             }
         }
     if (!Alive(backlog_)) {
         const uint64_t now = NowMs();
-        if (now - last_wm_scan_ms_ > 1500) { last_wm_scan_ms_ = now; Scan(); last_scan_ms_ = now; }
+        if (scan && now - last_wm_scan_ms_ > 1500) { last_wm_scan_ms_ = now; Scan(); last_scan_ms_ = now; }
         if (!Alive(backlog_)) return false;
     }
-    const TArr bl = g_.Get<TArr>(backlog_.addr + kBacklogList);
-    if (bl.num < 0 || bl.num > 256) return false;
+    TArr bl{};
+    if (!g_.Read(backlog_.addr + kBacklogList, &bl, sizeof bl)) return false;
+    if (bl.num < 0 || bl.num > 30 || (bl.num && !bl.data)) return false;
     for (int i = 0; i < bl.num; ++i) {
         const uint64_t e = bl.data + kBacklogStride * uint64_t(i);
         t.backlog.push_back({FTextString(e, 128), FTextString(e + 0x10, 1024)});
@@ -925,37 +1058,59 @@ void Reader::ReadIcons(MapState& m) {
     // Map<int, MiniMapEntryData(0xd8)>: value +8, element 0xe8. In the value: ObjectData +0x60 (FieldObjectData: InteractTag +0x10,
     // RelatedQuestIdList +0x20, ReferenceActor soft pointer +0x30, whose FWeakObjectPtr is {index, serial}), BelongAreaId +0xb8,
     // bIsMarkedQuestTarget +0xbc.
-    constexpr size_t kMaxGoals = 16, kMaxIcons = 96;
+    constexpr size_t kMaxGoals = 16;
     m.goals.clear();
+    std::vector<QuestHead> quest_heads;
+    if (!m.world && !object_heads_.empty()) {
+        const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
+        const NameOf name = [&](uint32_t id) { return Name(id); };
+        for (const Obj& head : object_heads_) {
+            if (!Alive(head)) continue;
+            auto layout = quest_head_layouts_.find(head.cls);
+            if (layout == quest_head_layouts_.end())
+                layout = quest_head_layouts_.emplace(head.cls, QuestHeadLayoutOf(head.cls, read, name)).first;
+            const QuestHead seen = ReadQuestHead(head.addr, layout->second, read, name);
+            if (seen.id > 0) quest_heads.push_back(seen);
+        }
+    }
+
     std::vector<WorldSpot> spots;
-    int seen = 0;
     ForEachMap(g_, minimap_.addr + 0xc0, 0xe8, [&](uint64_t e) {
         const uint64_t v = e + 8;
         struct { int32_t area; uint8_t goal; } tail{};
-        g_.Read(v + 0xb8, &tail, 5);
+        if (!g_.Read(v + 0xb8, &tail, 5)) return true;
         int32_t ids[16];
         int nids = 0;
         TArr rel = g_.Get<TArr>(v + 0x60 + 0x20);
         if (rel.data && rel.num > 0 && rel.num <= 16 && g_.Read(rel.data, ids, 4ull * size_t(rel.num))) nids = rel.num;
         bool tracked = false;
         const int kind = GoalKind(ids, nids, tail.goal & 1, tracked);
-        const char* icon = m.world || m.icons.size() >= kMaxIcons ? nullptr : IconForTag(Name(g_.Get<uint32_t>(v + 0x60 + 0x10)));
+        const char* icon = m.world ? nullptr : IconForTag(Name(g_.Get<uint32_t>(v + 0x60 + 0x10)));
         const bool quest_place = m.world && (nids > 0 || (tail.goal & 1));  // (kept for the world view from a town)
-        if (!icon && !kind && !quest_place) return ++seen < 4096;
-        if (!m.world && tail.area > 0 && m.area_id > 0 && tail.area != m.area_id) return ++seen < 4096;
+        int32_t object_id = -1;
+        if (!quest_heads.empty()) g_.Read(e, &object_id, 4);
+        const bool candidate = std::any_of(quest_heads.begin(), quest_heads.end(),
+                                           [&](const QuestHead& head) { return head.id == object_id; });
+        if (!icon && !kind && !quest_place && !candidate) return true;
+        if (!m.world && tail.area > 0 && m.area_id > 0 && tail.area != m.area_id) return true;
         struct { int32_t index, serial; } weak{};
-        g_.Read(v + 0x60 + 0x30, &weak, sizeof weak);
+        if (!g_.Read(v + 0x60 + 0x30, &weak, sizeof weak)) return true;
+        const bool quest_npc = candidate && std::any_of(quest_heads.begin(), quest_heads.end(), [&](const QuestHead& head) {
+            return head.id == object_id && head.index == weak.index && head.serial == weak.serial;
+        });
+        if (!icon && !kind && !quest_place && !quest_npc) return true;
         const uint64_t actor = Resolve(weak.index, weak.serial);
         const uint64_t root = actor ? g_.Get<uint64_t>(actor + kActorRoot) : 0;
         struct { double x, y, z; } loc{};
-        if (!root || !g_.Read(root + kSceneLoc, &loc, sizeof loc) || !std::isfinite(loc.x) || !std::isfinite(loc.y)) return ++seen < 4096;
+        if (!root || !g_.Read(root + kSceneLoc, &loc, sizeof loc) || !std::isfinite(loc.x) || !std::isfinite(loc.y)) return true;
         const double x = loc.y, y = -loc.x;
         // an entry without an area: keep it when it lies in the current area's box
-        if (!m.world && tail.area <= 0 && m.bw > 0 && (std::abs(x - m.wx) > m.bw / 2 || std::abs(y - m.wy) > m.bh / 2)) return ++seen < 4096;
+        if (!m.world && tail.area <= 0 && m.bw > 0 && (std::abs(x - m.wx) > m.bw / 2 || std::abs(y - m.wy) > m.bh / 2)) return true;
         if (kind) AddGoal(m.goals, x, y, kind, tracked);
         if (quest_place) spots.push_back({x, y, std::vector<int32_t>(ids, ids + nids), (tail.goal & 1) != 0});
-        if (icon) m.icons.push_back({x, y, icon});
-        return ++seen < 4096;
+        if (quest_npc && !kind) m.icons.push_back({x, y, "!"});
+        else if (icon) m.icons.push_back({x, y, icon});  // (Frame drops the duplicates, then keeps the manifest's 64 markers)
+        return true;  // every entry: a dense town's icons must not cut off the objectives after them
     });
     RankGoals(m.goals, kMaxGoals);
     if (m.world) world_spots_ = std::move(spots);
@@ -1042,6 +1197,7 @@ void Reader::ReadBattle(GameState& s) {
         b.face = g_.Get<int32_t>(param + kUpFaceIcon);
         if (b.face < 0 || b.face > 99999) b.face = 0;
         b.boss = g_.Get<uint8_t>(param + kUpIsBoss) & 1;
+        b.level = hd.level > 0 && hd.level < 1000 ? hd.level : -1;
         b.enemy = !(s.guest && b.id == s.guest);  // a guest (a temporary ally) is not in the save's unit list
         for (auto& x : s.units)
             if (x.id == b.id) {
@@ -1073,9 +1229,59 @@ void Reader::ReadBattle(GameState& s) {
         };
         return rank(a) < rank(b);
     });
+    const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
+    for (auto& e : enemies) e.aff = ReadAffinities(e.param + kUpRow, affinity_layout_, read), e.race = ReadRace(e.param + kUpRow, affinity_layout_, read);
+    for (auto* side : {&enemies, &allies})
+        for (BattleUnit& b : *side) b.status_ok = ReadStatusList(b.param, status_info_, status_stride_, read, b.status);
     s.battle = std::move(enemies);
     s.battle.insert(s.battle.end(), allies.begin(), allies.end());
     s.in_battle = !s.battle.empty();
+}
+
+// The unit table's stats of the save's monsters (and of the enemies fought now), for the Bestiary and the battle cards, from the
+// save's load on. A row's id is at +0x30 (the live unit's id +0xf8 and its row held at +0xc8; checked live, 30:11). Each live
+// enemy's row is still compared with its table row (RowMatches): the table is refused for this launch at the first that does not
+// match.
+void Reader::ReadTableEnemies(GameState& s) {
+    constexpr uint64_t kRowId = kUpId - kUpRow;
+    static_assert(kRowId == 0x30 && kUpLevel - kUpRow == 0x38 && kUpMaxHp - kUpRow == 0x58);  // (RowMatches, TableEnemy)
+    if (!unit_table_ || !s.records_ok || table_refused_) return;
+
+    // the rows by id, once
+    if (unit_rows_.empty())
+        ForEachMap(g_, unit_table_ + kDataTableRows, 0x18, [&](uint64_t e) {
+            if (const uint64_t row = g_.Get<uint64_t>(e + 8)) unit_rows_[g_.Get<int32_t>(row + kRowId)] = row;
+            return unit_rows_.size() < 16384;
+        });
+
+    // the guard: a live enemy's row is a copy of its table row (each enemy checked once)
+    const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
+    for (const BattleUnit& b : s.battle) {
+        const auto r = unit_rows_.find(b.id);
+        if (!b.enemy || r == unit_rows_.end() || !table_checked_.insert(b.id).second) continue;
+        table_refused_ = !RowMatches(b.param + kUpRow, r->second, affinity_layout_, read);
+        if (table_refused_) return;
+    }
+
+    // each monster the save knows, read once (again when the difficulty changes)
+    if (s.difficulty != table_difficulty_) table_cache_.clear(), table_difficulty_ = s.difficulty;
+    for (const auto& [id, rec] : s.records) {
+        const bool fighting = std::any_of(s.battle.begin(), s.battle.end(), [&](const BattleUnit& b) { return b.enemy && b.id == id; });
+        if (!rec.analyzed && rec.defeats <= 0 && !fighting) continue;
+        auto c = table_cache_.find(id);
+        if (c == table_cache_.end()) {
+            const auto r = unit_rows_.find(id);
+            const uint64_t row = r == unit_rows_.end() ? 0 : r->second;
+            c = table_cache_.emplace(id, TableEnemy(id, row, affinity_layout_, table_hp_ok_, s.difficulty, read)).first;
+        }
+        s.table_enemies[id] = c->second;
+    }
+
+    // the enemies fought now: their base EXP and gil from the table (the Bestiary keeps them after the battle)
+    for (BattleUnit& b : s.battle) {
+        const auto t = s.table_enemies.find(b.id);
+        if (b.enemy && t != s.table_enemies.end()) b.exp = t->second.exp, b.gil = t->second.gil, b.drops = t->second.drops;
+    }
 }
 
 bool Reader::RefreshBattle(const EdenDsmodHostApi* host, GameState& s) {
@@ -1198,12 +1404,41 @@ void Reader::FindUnitVms(const GameState& s) {
 // DuplicateCount +4, BelongTimeline +8, BelongPhaseType +9) and bDisplay (+0xc9). The units' unique ids come from their view models
 // (CPP_VM_BtlUnitParam.UniqueID +0x198).
 constexpr uint64_t kTlTurnMap = 0xd8, kTurnEntries = 0xa8;
+// A view model's gauges layout (PointLayoutOf), once per class; its class of gauge from its first one (none yet: not kept)
+const PointLayout& Reader::Points(uint64_t vm) {
+    static const PointLayout none;
+    const uint64_t cls = g_.Get<uint64_t>(vm + 0x10);
+    const auto it = point_layout_.find(cls);
+    if (it != point_layout_.end()) return it->second;
+    uint64_t gauge = 0;
+    ForEachMap(g_, vm + 0xb0, 0x18, [&](uint64_t e) { gauge = g_.Get<uint64_t>(e + 8); return !gauge; });
+    if (!gauge) return none;
+    const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
+    const NameOf name = [&](uint32_t id) { return Name(id); };
+
+    return point_layout_[cls] = PointLayoutOf(cls, g_.Get<uint64_t>(gauge + 0x10), read, name);
+}
+
 void Reader::ReadTimeline(GameState& s) {
+    const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
+    const NameOf name = [&](uint32_t id) { return Name(id); };
     bool missing = false;
     for (auto& b : s.battle) {
         auto it = unit_vms_.find(b.param);
         if (it == unit_vms_.end() || g_.Get<uint64_t>(it->second + kUnitVmParam) != b.param) { missing = true; continue; }
         b.uid = g_.Get<int32_t>(it->second + 0x198);  // UniqueID
+        const PointLayout& points = Points(it->second);
+        if (!b.enemy) ReadGauge(it->second, points.lb, points, read, b.lb);
+        if (s.menu.valid && s.menu.open && s.menu.state == 1 && !s.menu.targets.empty() &&
+            b.unit && b.unit == s.menu.targets.front())
+            b.predicted_hp = PredictedHp(it->second, points, read, name);
+        // the elements the battle shows as seen: revealed on the card and in the Bestiary, as the save's own record would
+        if (b.enemy && s.records_ok) {
+            const uint64_t cls = g_.Get<uint64_t>(it->second + 0x10);
+            auto r = resist_layout_.find(cls);
+            if (r == resist_layout_.end()) r = resist_layout_.emplace(cls, ResistLayoutOf(cls, read, name)).first;
+            if (const uint16_t seen = ReadRevealed(it->second, r->second, read)) s.records[b.id].revealed |= seen;
+        }
     }
     const uint64_t now = NowMs();
     if ((missing || !Alive(timeline_vm_)) && now - last_vm_find_ms_ > 1000) last_vm_find_ms_ = now, FindUnitVms(s);
@@ -1313,6 +1548,19 @@ void Reader::ReadResult(GameState& s) {
         if (w.id > 0) r.visions.push_back(w);
     });
     r.showing = !r.units.empty();
+
+    // the enemies defeated, where the reflection vouches for the list (once per class)
+    if (result_vm_.cls != result_cls_) {
+        const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
+        const NameOf name = [&](uint32_t id) { return Name(id); };
+        result_cls_ = result_vm_.cls, enemy_list_ = EnemyListOffset(result_vm_.cls, read, name);
+    }
+    const TArr enemies = enemy_list_ == 0x88 ? g_.Get<TArr>(result_vm_.addr + 0x88) : TArr{};
+    if (enemies.num >= 0 && enemies.num <= 64 && (enemies.num == 0 || enemies.data)) {
+        r.enemies.resize(size_t(enemies.num));
+        r.enemies_ok = enemy_list_ == 0x88 && (r.enemies.empty() || g_.Read(enemies.data, r.enemies.data(), r.enemies.size() * 4));
+        if (!r.enemies_ok) r.enemies.clear();
+    }
 }
 
 // The resonance wheel (the game's Finish command). CPP_UI_BtlCmdManager.CmdType +0x30 (eBtlCmdType: Normal 0, Additional 1,
@@ -1430,6 +1678,7 @@ void Reader::FindList(BattleMenu& mn) {
 
 void Reader::ReadMenu(GameState& s) {
     BattleMenu& mn = s.menu;
+    mn = BattleMenu{};
     if (!Alive(cmd_vm_)) return;
     mn.vm = cmd_vm_.addr;
     mn.units = g_.Get<uint64_t>(battle_.addr + kBtlUnitMgr);
@@ -1567,6 +1816,785 @@ void Reader::LoadConsumables() {
     consumables_loaded_ = consumables_.size() > 10;
 }
 
+namespace {
+// An FProperty: its class name, Offset and ElementSize (field 0 when it cannot be read)
+Property PropertyAt(uint64_t field, const MemRead& read, const NameOf& name) {
+    uint64_t cls = 0;
+    uint32_t cls_name = 0;
+    Property p{field};
+    if (!field || !read(field + 8, &cls, 8) || !read(cls, &cls_name, 4) || !read(field + 0x44, &p.offset, 4) || !read(field + 0x30, &p.size, 4))
+        return {};
+    p.cls = name(cls_name);
+
+    return p;
+}
+
+// The reflection walk: a struct's properties, then its parents' (bounded: a broken list cannot loop); the first that `match` takes
+template <class F> Property WalkProperties(uint64_t ustruct, const MemRead& read, const NameOf& name, F match) {
+    auto ptr = [&](uint64_t at) { uint64_t v = 0; return at && read(at, &v, 8) ? v : 0; };
+    auto fname = [&](uint64_t at) { uint32_t v = 0; return at && read(at, &v, 4) ? name(v) : std::string(); };
+
+    for (int depth = 0; ustruct && depth < 8; ++depth, ustruct = ptr(ustruct + 0x40)) {
+        uint64_t field = ptr(ustruct + 0x50);
+        for (int k = 0; field && k < 512; ++k, field = ptr(field + 0x18)) {
+            if (match(field, fname(ptr(field + 8)), ptr, fname)) return PropertyAt(field, read, name);
+        }
+    }
+
+    return {};
+}
+} // namespace
+
+int StructArrayOffset(uint64_t ustruct, const std::string& inner, const MemRead& read, const NameOf& name) {
+    return WalkProperties(ustruct, read, name, [&](uint64_t field, const std::string& cls, auto& ptr, auto& fname) {
+               const uint64_t element = ptr(field + 0x78);
+               return cls == "ArrayProperty" && fname(ptr(element + 8)) == "StructProperty" && fname(ptr(element + 0x70) + 0x18) == inner;
+           }).offset;
+}
+
+Property FindProperty(uint64_t ustruct, const std::string& prop, const MemRead& read, const NameOf& name) {
+    return WalkProperties(ustruct, read, name, [&](uint64_t field, const std::string&, auto&, auto& fname) { return fname(field + 0x20) == prop; });
+}
+
+int EnemyListOffset(uint64_t vm_cls, const MemRead& read, const NameOf& name) {
+    auto ptr = [&](uint64_t at) { uint64_t v = 0; return at && read(at, &v, 8) ? v : 0; };
+    const Property data = FindProperty(vm_cls, "BtlResultData", read, name);
+    const uint64_t rs = data.cls == "StructProperty" && data.offset == 0x68 ? ptr(data.field + 0x70) : 0;
+    const Property list = FindProperty(rs, "enemyDataList", read, name);
+    const Property inner = list.cls == "ArrayProperty" ? PropertyAt(ptr(list.field + 0x78), read, name) : Property{};
+    const bool vouched = rs && FindProperty(rs, "unitDataList", read, name).offset == 0x10 && FindProperty(rs, "baseExperience", read, name).offset == 0x40;
+
+    return vouched && list.offset == 0x20 && inner.cls == "IntProperty" && inner.size == 4 ? data.offset + list.offset : -1;
+}
+
+int EffectDurationOffset(uint64_t effect_row, const MemRead& read, const NameOf& name) {
+    if (FindProperty(effect_row, "ParamList", read, name).offset != 0x38) return -1;
+    const Property end = FindProperty(effect_row, "effectEndActionNum", read, name);
+
+    return end.cls == "IntProperty" && end.offset == 0x10 ? end.offset : -1;
+}
+
+namespace {
+int Align(int x, int a) { return (x + a - 1) / a * a; }
+bool Primitive(int size) { return size == 1 || size == 2 || size == 4 || size == 8; }
+// where a TMap's value sits in its pair (primitives align on their size)
+int MapValueOffset(int key_size, int value_size) { return Align(key_size, value_size); }
+
+struct ReadFn {  // a MemRead as ForEachMap's reader
+    const MemRead& f;
+    bool Read(uint64_t at, void* out, size_t n) const { return f(at, out, n); }
+};
+
+// An enum's raw values and the index of their names (after "::") in `known` (kElements, kReactions): 0 for None or Normal, -1 for
+// any other name. UEnum Names +0x40: {FName, int64} 0x10 each.
+template <size_t N> std::map<int64_t, int> EnumIndex(uint64_t uenum, const char* const (&known)[N], const MemRead& read, const NameOf& name) {
+    struct { uint64_t data; int32_t num, max; } names{};
+    std::map<int64_t, int> out;
+    if (!uenum || !read(uenum + 0x40, &names, sizeof names) || names.num <= 0 || names.num > 256) return out;
+    for (int32_t i = 0; i < names.num; ++i) {
+        uint32_t n = 0;
+        int64_t value = 0;
+        if (!read(names.data + 0x10ull * size_t(i), &n, 4) || !read(names.data + 0x10ull * size_t(i) + 8, &value, 8)) return {};
+        std::string full = name(n);
+        const size_t colons = full.rfind("::");
+        const std::string label = colons == std::string::npos ? full : full.substr(colons + 2);
+        int index = label == "None" || label == "Normal" ? 0 : -1;
+        for (size_t k = 1; k < N; ++k)
+            if (label == known[k]) index = int(k);
+        out[value] = index;
+    }
+
+    return out;
+}
+
+// The enum of an enum-typed property: a ByteProperty's at +0x70, an EnumProperty's at +0x78 (0 for any other)
+uint64_t EnumOf(const Property& p, const MemRead& read) {
+    uint64_t e = 0;
+    const int at = p.cls == "ByteProperty" ? 0x70 : p.cls == "EnumProperty" ? 0x78 : 0;
+
+    return at && read(p.field + uint64_t(at), &e, 8) ? e : 0;
+}
+
+// A BoolProperty's byte (Offset + its byte offset) and field mask (+0x71, +0x73)
+bool BoolBits(const Property& p, const MemRead& read, int& at, uint8_t& mask) {
+    uint8_t b[4] = {};
+    if (p.cls != "BoolProperty" || !read(p.field + 0x70, b, 4) || !b[3]) return false;
+    at = p.offset + b[1], mask = b[3];
+
+    return true;
+}
+
+// A map property's key and value properties (+0x70, +0x78)
+std::pair<Property, Property> MapTypes(const Property& p, const MemRead& read, const NameOf& name) {
+    uint64_t key = 0, value = 0;
+    if (p.cls != "MapProperty" || !read(p.field + 0x70, &key, 8) || !read(p.field + 0x78, &value, 8)) return {};
+
+    return {PropertyAt(key, read, name), PropertyAt(value, read, name)};
+}
+} // namespace
+
+namespace {
+// An enum's raw values and their entry names (after "::"): None as "" (nothing), the _MAX entry left out (no name)
+std::map<int64_t, std::string> EnumNames(uint64_t uenum, const MemRead& read, const NameOf& name) {
+    struct { uint64_t data; int32_t num, max; } names{};
+    std::map<int64_t, std::string> out;
+    if (!uenum || !read(uenum + 0x40, &names, sizeof names) || names.num <= 0 || names.num > 256) return out;
+    for (int32_t i = 0; i < names.num; ++i) {
+        uint32_t n = 0;
+        int64_t value = 0;
+        if (!read(names.data + 0x10ull * size_t(i), &n, 4) || !read(names.data + 0x10ull * size_t(i) + 8, &value, 8)) return {};
+        const std::string full = name(n);
+        const size_t colons = full.rfind("::");
+        const std::string label = colons == std::string::npos ? full : full.substr(colons + 2);
+        const bool max = label.size() >= 3 && label.compare(label.size() - 3, 3, "MAX") == 0;
+        if (!label.empty() && !max) out[value] = label == "None" ? "" : label;
+    }
+
+    return out;
+}
+
+// The name of an enum-typed property's enum (UEnum name +0x18), "" for any other property
+std::string EnumName(const Property& p, const MemRead& read, const NameOf& name) {
+    const uint64_t e = EnumOf(p, read);
+    uint32_t n = 0;
+    return e && read(e + 0x18, &n, 4) ? name(n) : std::string();
+}
+} // namespace
+
+int MapStride(int key_size, int value_size) {
+    const int pair_align = std::max(key_size, value_size);
+    const int pair = Align(MapValueOffset(key_size, value_size) + value_size, pair_align);
+
+    return Align(Align(pair, 4) + 8, std::max(pair_align, 4));  // then the set's HashNextId and HashIndex
+}
+
+RecordLayout RecordLayoutOf(uint64_t manager_cls, uint64_t save_cls, const MemRead& read, const NameOf& name) {
+    RecordLayout l;
+    auto ptr = [&](uint64_t at) { uint64_t v = 0; return at && read(at, &v, 8) ? v : 0; };
+
+    // the cautions: the walk finds the offsets checked on a device
+    const Property player = FindProperty(save_cls, "Player", read, name);
+    const bool vouched = FindProperty(manager_cls, "m_pGameSaveData", read, name).offset == 0x60 && player.cls == "StructProperty" &&
+                         player.offset == 0x28 && FindProperty(ptr(player.field + 0x70), "GameDifficulty", read, name).offset == 0x20 &&
+                         StructArrayOffset(save_cls, "SaveData_UnitParameter", read, name) == 0x60;
+    const Property list = vouched ? FindProperty(save_cls, "unitList", read, name) : Property{};
+    const Property inner = list.cls == "ArrayProperty" ? PropertyAt(ptr(list.field + 0x78), read, name) : Property{};
+    if (inner.cls != "StructProperty" || inner.size <= 0 || inner.size > 0x400) return l;
+
+    // the record's fields, of the types read
+    const uint64_t record = ptr(inner.field + 0x70);
+    const Property id = FindProperty(record, "SaveId", read, name), defeats = FindProperty(record, "defeatNum", read, name);
+    const Property analyzed = FindProperty(record, "IsAnalyzed", read, name), seen = FindProperty(record, "analyzedElments", read, name);
+    const auto [key, value] = MapTypes(seen, read, name);
+    if (id.cls != "IntProperty" || defeats.cls != "IntProperty" || !BoolBits(analyzed, read, l.analyzed, l.analyzed_mask) ||
+        value.cls != "BoolProperty" || value.size != 1 || !Primitive(key.size))
+        return l;
+    l.element_of = EnumIndex(EnumOf(key, read), kElements, read, name);
+    const bool inside = id.offset >= 0 && id.offset + 4 <= inner.size && defeats.offset >= 0 && defeats.offset + 4 <= inner.size &&
+                        l.analyzed >= 0 && l.analyzed < inner.size && seen.offset >= 0 && seen.offset + 0x50 <= inner.size;
+    if (l.element_of.empty() || !inside) return l;
+
+    l.list = list.offset, l.stride = inner.size, l.id = id.offset, l.defeats = defeats.offset, l.elements = seen.offset;
+    l.key_size = key.size, l.map_stride = MapStride(key.size, 1);
+    l.ok = true;
+
+    return l;
+}
+
+std::map<int, EnemyRecord> ReadRecords(uint64_t save, const RecordLayout& l, const MemRead& read) {
+    struct { uint64_t data; int32_t num, max; } list{};
+    std::map<int, EnemyRecord> out;
+    if (!l.ok || !read(save + uint64_t(l.list), &list, sizeof list) || list.num <= 0 || list.num > 8192) return out;
+    std::vector<uint8_t> b(size_t(list.num) * size_t(l.stride));
+    if (!read(list.data, b.data(), b.size())) return out;
+
+    // one record each: its id, scan, wins, and the elements seen (analyzedElments' entries set)
+    for (int32_t i = 0; i < list.num; ++i) {
+        const uint8_t* e = &b[size_t(i) * size_t(l.stride)];
+        int32_t id = 0;
+        EnemyRecord r;
+        std::memcpy(&id, e + l.id, 4), std::memcpy(&r.defeats, e + l.defeats, 4);
+        r.analyzed = e[l.analyzed] & l.analyzed_mask;
+        ForEachMap(ReadFn{read}, list.data + size_t(i) * size_t(l.stride) + size_t(l.elements), size_t(l.map_stride), [&](uint64_t p) {
+            int64_t key = 0;
+            uint8_t on = 0;
+            if (!read(p, &key, size_t(l.key_size)) || !read(p + uint64_t(l.key_size), &on, 1)) return false;
+            const auto it = l.element_of.find(key);
+            if (on && it != l.element_of.end() && it->second > 0) r.revealed |= uint16_t(1u << it->second);
+            return true;
+        });
+        out[id] = r;
+    }
+
+    return out;
+}
+
+AffinityLayout AffinityLayoutOf(uint64_t unit_param, const MemRead& read, const NameOf& name) {
+    AffinityLayout l;
+
+    // the cautions: FaceIconId and IsBoss where they were checked on a device
+    int boss_at = -1;
+    uint8_t boss_mask = 0;
+    const bool vouched = FindProperty(unit_param, "FaceIconId", read, name).offset == 0x188 &&
+                         BoolBits(FindProperty(unit_param, "IsBoss", read, name), read, boss_at, boss_mask) && boss_at == 0x150;
+    if (!vouched) return l;
+
+    // the race: one byte where diagnostic 6 read it, named by its enum
+    const Property race = FindProperty(unit_param, "Race", read, name);
+    if (race.offset == 0x41 && race.size == 1) l.race_names = EnumNames(EnumOf(race, read), read, name);
+
+    // the base EXP and gil: two Int where diagnostic 6 read them
+    const Property exp = FindProperty(unit_param, "Experience", read, name), gil = FindProperty(unit_param, "Money", read, name);
+    l.rewards = exp.cls == "IntProperty" && exp.offset == 0x154 && gil.cls == "IntProperty" && gil.offset == 0x158;
+
+    // the drops: four Int where diagnostic 6 read them, each on its own
+    static const char* const kDrops[4] = {"DropNormalItem", "DropNormalItemRate", "DropRareItem", "DropRareItemRate"};
+    for (int k = 0; k < 4; ++k) {
+        const Property p = FindProperty(unit_param, kDrops[k], read, name);
+        l.drops[k] = p.cls == "IntProperty" && p.offset == 0x15c + 4 * k;
+    }
+
+    const Property list = FindProperty(unit_param, "ElementResistanceList", read, name);
+    const auto [key, value] = MapTypes(list, read, name);  // (another shape, such as an array of pairs, is not read)
+    if (!Primitive(key.size) || !Primitive(value.size)) return l;
+    l.element_of = EnumIndex(EnumOf(key, read), kElements, read, name);
+    l.reaction_of = EnumIndex(EnumOf(value, read), kReactions, read, name);
+    if (l.element_of.empty() || l.reaction_of.empty()) return l;
+
+    l.offset = list.offset, l.key_size = key.size, l.value_size = value.size, l.boss_mask = boss_mask;
+    l.stride = MapStride(key.size, value.size), l.value_offset = MapValueOffset(key.size, value.size);
+    l.ok = true;
+
+    return l;
+}
+
+namespace {
+// A DataTable's row struct (UDataTable.RowStruct +0x28) when it is named `want`, else 0
+uint64_t RowStruct(uint64_t dt, const std::string& want, const MemRead& read, const NameOf& name) {
+    uint64_t rs = 0;
+    uint32_t n = 0;
+    return dt && read(dt + 0x28, &rs, 8) && rs && read(rs + 0x18, &n, 4) && name(n) == want ? rs : 0;
+}
+
+// A DataTable's first row (RowMap +0x30, 0x18 per element) whose int at key_at is key, 0 when none
+uint64_t RowWith(uint64_t dt, int key_at, int key, const MemRead& read) {
+    uint64_t found = 0;
+    ForEachMap(ReadFn{read}, dt + 0x30, 0x18, [&](uint64_t e) {
+        uint64_t row = 0;
+        int32_t v = 0;
+        if (read(e + 8, &row, 8) && row && read(row + uint64_t(key_at), &v, 4) && v == key) found = row;
+        return !found;
+    });
+
+    return found;
+}
+} // namespace
+
+SkillDetails ReadSkillDetails(uint64_t table, const MemRead& read, const NameOf& name) {
+    SkillDetails details;
+    const uint64_t row_struct = RowStruct(table, "SKILL_DATA", read, name);
+    const Property bundles = FindProperty(row_struct, "effectBundleList", read, name);
+    if (!row_struct || bundles.cls != "ArrayProperty" || bundles.offset != 0xc8) return details;
+
+    // columns and enum names from the vouched row struct
+    const std::pair<const char*, int SkillDetail::*> numbers[] = {
+        {"Cost", &SkillDetail::cost}, {"magnification", &SkillDetail::power},
+        {"hitCount", &SkillDetail::hits}, {"accuracy", &SkillDetail::accuracy},
+        {"criticalHitRate", &SkillDetail::critical},
+    };
+    std::vector<std::pair<int, int SkillDetail::*>> columns;
+    for (const auto& [label, member] : numbers) {
+        const Property p = FindProperty(row_struct, label, read, name);
+        if (p.cls == "IntProperty" && p.size == 4 && p.offset >= 8) columns.emplace_back(p.offset, member);
+    }
+    const Property element = FindProperty(row_struct, "element", read, name);
+    const Property status = FindProperty(row_struct, "statusCondition", read, name);
+    const auto elements = Primitive(element.size) && EnumName(element, read, name) == "eElement"
+                              ? EnumIndex(EnumOf(element, read), kElements, read, name) : std::map<int64_t, int>{};
+    const auto statuses = Primitive(status.size) && EnumName(status, read, name) == "eUnitStatusCondition"
+                              ? EnumNames(EnumOf(status, read), read, name) : std::map<int64_t, std::string>{};
+
+    // values present on each skill
+    ForEachMap(ReadFn{read}, table + kDataTableRows, 0x18, [&](uint64_t entry) {
+        uint64_t row = 0;
+        int32_t id = 0;
+        if (!read(entry + 8, &row, 8) || !row || !read(row + 8, &id, 4) || id <= 0) return true;
+        SkillDetail detail;
+        for (const auto& [offset, member] : columns) {
+            int32_t value = -1;
+            if (read(row + uint64_t(offset), &value, 4) && value >= 0) detail.*member = value;
+        }
+        int64_t value = 0;
+        if (!elements.empty() && element.offset >= 8 && read(row + uint64_t(element.offset), &value, size_t(element.size))) {
+            const auto found = elements.find(value);
+            if (found != elements.end()) detail.element = found->second;
+        }
+        value = 0;
+        if (!statuses.empty() && status.offset >= 8 && read(row + uint64_t(status.offset), &value, size_t(status.size))) {
+            const auto found = statuses.find(value);
+            if (found != statuses.end()) detail.status = found->second;
+        }
+        details.emplace(id, std::move(detail));
+        return true;
+    });
+
+    return details;
+}
+
+QuestHeadLayout QuestHeadLayoutOf(uint64_t cls, const MemRead& read, const NameOf& name) {
+    auto field_type = [&](const Property& property, const char* kind, const char* type) {
+        uint64_t ptr = 0;
+        uint32_t index = 0;
+        return property.offset >= 0 && property.cls == kind &&
+               read(property.field + 0x70, &ptr, 8) && ptr && read(ptr + 0x18, &index, 4) &&
+               name(index) == type ? ptr : 0;
+    };
+
+    // identify the head, displayed flag, and independently identifiable field object
+    QuestHeadLayout layout;
+    const Property object_id = FindProperty(cls, "ObjectId", read, name);
+    const Property vm = FindProperty(cls, "FieldObjectVM", read, name);
+    const Property head = FindProperty(cls, "HeadData", read, name);
+    const uint64_t head_type = field_type(head, "StructProperty", "UIObjectHeadData");
+    layout.field_cls = field_type(vm, "ObjectProperty", "CPP_VM_FieldObject");
+    if (object_id.offset < 0 || object_id.cls != "IntProperty" || object_id.size != 4 ||
+        !layout.field_cls || !head_type ||
+        !BoolBits(FindProperty(cls, "bIsDisplay", read, name), read, layout.display, layout.display_mask)) return {};
+    const Property field_id = FindProperty(layout.field_cls, "ObjectId", read, name);
+    const Property object_data = FindProperty(layout.field_cls, "ObjectData", read, name);
+    const uint64_t data_type = field_type(object_data, "StructProperty", "FieldObjectData");
+    const Property actor = FindProperty(data_type, "ReferenceActor", read, name);
+    if (field_id.offset < 0 || field_id.cls != "IntProperty" || field_id.size != 4 ||
+        actor.cls != "SoftObjectProperty" || actor.offset != 0x30 || actor.offset + 8 > object_data.size) return {};
+    layout.id = object_id.offset;
+    layout.object_vm = vm.offset;
+    layout.field_id = field_id.offset;
+    layout.reference = object_data.offset + actor.offset;
+
+    // each direct GameplayTag in HeadData, using its reflected FName
+    WalkProperties(head_type, read, name, [&](uint64_t field, const std::string& kind, auto&, auto&) {
+        if (kind != "StructProperty") return false;
+        const Property property = PropertyAt(field, read, name);
+        const uint64_t tag_type = field_type(property, "StructProperty", "GameplayTag");
+        const Property tag_name = FindProperty(tag_type, "TagName", read, name);
+        if (tag_name.cls == "NameProperty" && tag_name.offset >= 0 && tag_name.offset + 4 <= property.size &&
+            property.offset >= 0 && property.offset + property.size <= head.size)
+            layout.tags.push_back(head.offset + property.offset + tag_name.offset);
+        return false;
+    });
+
+    return layout;
+}
+
+QuestHead ReadQuestHead(uint64_t head, const QuestHeadLayout& layout, const MemRead& read, const NameOf& name) {
+    if (layout.tags.empty() || !head) return {};
+    uint8_t flags = 0;
+    if (!read(head + uint64_t(layout.display), &flags, 1) || !(flags & layout.display_mask)) return {};
+    const bool quest = std::any_of(layout.tags.begin(), layout.tags.end(), [&](int tag) {
+        uint32_t index = 0;
+        return read(head + uint64_t(tag), &index, 4) && name(index).find("Quest") != std::string::npos;
+    });
+    if (!quest) return {};
+
+    // match the head and the field object, then carry forward the actor's weak identity
+    QuestHead found;
+    uint64_t vm = 0, cls = 0;
+    int32_t field_id = 0, weak[2] = {};
+    if (!read(head + uint64_t(layout.id), &found.id, 4) || found.id <= 0 ||
+        !read(head + uint64_t(layout.object_vm), &vm, 8) || !vm ||
+        !read(vm + 0x10, &cls, 8) || cls != layout.field_cls ||
+        !read(vm + uint64_t(layout.field_id), &field_id, 4) || field_id != found.id ||
+        !read(vm + uint64_t(layout.reference), weak, sizeof weak) || weak[0] < 0 || weak[1] <= 0) return {};
+    found.index = weak[0];
+    found.serial = weak[1];
+
+    return found;
+}
+
+namespace {
+bool IntAt(uint64_t rs, const char* n, int at, const MemRead& read, const NameOf& name) {
+    const Property p = FindProperty(rs, n, read, name);
+    return p.cls == "IntProperty" && p.offset == at;
+}
+
+// A character's level table (one DataTable of UNIT_LEVEL_PARAMETER rows, Level +8 and RequiredExperience +0xc): its UNIT_PARAMETER row
+// (by its ID) holds LevelParamId (the walk vouched by ID +8 and Level +0x38), and the UNIT_LEVEL_PARAMETER_LIST row of that ID (ID +8)
+// the table (DataTable +0x10). 0 when anything is off.
+uint64_t LevelTable(uint64_t unit_table, int unit_id, uint64_t list_table, const MemRead& read, const NameOf& name) {
+    // the character's row and its LevelParamId
+    const uint64_t units = RowStruct(unit_table, "UNIT_PARAMETER", read, name);
+    const Property param = FindProperty(units, "LevelParamId", read, name);
+    if (!units || !IntAt(units, "ID", 8, read, name) || !IntAt(units, "Level", 0x38, read, name) || param.cls != "IntProperty") return 0;
+    const uint64_t row = RowWith(unit_table, 8, unit_id, read);
+    int32_t list_id = 0;
+    if (!row || !read(row + uint64_t(param.offset), &list_id, 4)) return 0;
+
+    // its level table: the DataTable of the list's row of that ID
+    const uint64_t lists = RowStruct(list_table, "UNIT_LEVEL_PARAMETER_LIST", read, name);
+    const Property table = FindProperty(lists, "DataTable", read, name);
+    if (!lists || !IntAt(lists, "ID", 8, read, name) || table.cls != "ObjectProperty" || table.offset != 0x10) return 0;
+    const uint64_t list_row = RowWith(list_table, 8, list_id, read);
+    uint64_t levels = 0;
+    if (!list_row || !read(list_row + 0x10, &levels, 8)) return 0;
+    const uint64_t steps = RowStruct(levels, "UNIT_LEVEL_PARAMETER", read, name);
+
+    return steps && IntAt(steps, "Level", 8, read, name) && IntAt(steps, "RequiredExperience", 0xc, read, name) ? levels : 0;
+}
+
+// A level table's rows by their Level, levels 1..N each once (empty when a row is not read, a level is there twice or one is missing)
+std::map<int, uint64_t> LevelRows(uint64_t levels, const MemRead& read) {
+    std::map<int, uint64_t> rows;
+    bool bad = false;
+    ForEachMap(ReadFn{read}, levels + 0x30, 0x18, [&](uint64_t e) {
+        uint64_t r = 0;
+        int32_t level = 0;
+        bad = !read(e + 8, &r, 8) || !r || !read(r + 8, &level, 4) || level < 1 || level > 999 || !rows.emplace(level, r).second;
+        return !bad;
+    });
+    if (bad || rows.size() < 2 || rows.rbegin()->first != int(rows.size())) return {};
+
+    return rows;
+}
+} // namespace
+
+std::vector<int> ExpCurve(uint64_t unit_table, int unit_id, uint64_t list_table, const MemRead& read, const NameOf& name) {
+    const uint64_t levels = LevelTable(unit_table, unit_id, list_table, read, name);
+    const std::map<int, uint64_t> rows = levels ? LevelRows(levels, read) : std::map<int, uint64_t>{};
+
+    // the totals: level 1 needs nothing, each later level more than the one before (the steps: RequiredExperience)
+    std::vector<int> total;
+    int64_t sum = 0;
+    for (const auto& [level, row] : rows) {
+        int32_t need = 0;
+        if (!read(row + 0xc, &need, 4) || (level == 1) != (need == 0) || need < 0 || (sum += need) > INT32_MAX) return {};
+        total.push_back(int(sum));
+    }
+
+    return total;
+}
+
+LevelGains ReadLevelGains(uint64_t unit_table, int unit_id, uint64_t list_table, const MemRead& read, const NameOf& name) {
+    static const char* const kColumns[kGainStats] = {"AddMaxHitPoint", "AddMaxMagicPoint", "AddAttack", "AddDefence",
+                                                     "AddIntelligence", "AddMind", "AddAgility", "AddSkillEquipCost"};
+    auto ptr = [&](uint64_t at) { uint64_t v = 0; return at && read(at, &v, 8) ? v : 0; };
+    LevelGains g;
+    const uint64_t levels = LevelTable(unit_table, unit_id, list_table, read, name);
+    const std::map<int, uint64_t> rows = levels ? LevelRows(levels, read) : std::map<int, uint64_t>{};
+    if (rows.empty()) return g;
+
+    // each column where the diagnostics read it, on its own
+    const uint64_t rs = RowStruct(levels, "UNIT_LEVEL_PARAMETER", read, name);
+    bool column[kGainStats];
+    for (int k = 0; k < kGainStats; ++k) column[k] = IntAt(rs, kColumns[k], 0x10 + 4 * k, read, name);
+    const Property skills = FindProperty(rs, "AddSkills", read, name);
+    const Property inner = skills.cls == "ArrayProperty" ? PropertyAt(ptr(skills.field + 0x78), read, name) : Property{};
+    g.skills_ok = skills.offset == 0x30 && inner.cls == "IntProperty" && inner.size == 4;
+
+    // each level's gains
+    for (const auto& [level, row] : rows) {
+        int32_t v[kGainStats] = {};
+        std::array<int, kGainStats> stats;
+        const bool ok = read(row + 0x10, v, sizeof v);
+        for (int k = 0; k < kGainStats; ++k) stats[size_t(k)] = ok && column[k] ? v[k] : -1;
+        g.stats.push_back(stats);
+        struct { uint64_t data; int32_t num, max; } list{};
+        std::vector<int> learnt;
+        if (g.skills_ok && read(row + 0x30, &list, sizeof list) && list.num > 0 && list.num <= 64) {
+            learnt.resize(size_t(list.num));
+            if (!read(list.data, learnt.data(), learnt.size() * 4)) learnt.clear();
+        }
+        g.skills.push_back(std::move(learnt));
+    }
+
+    return g;
+}
+
+StatusInfo StatusInfoOf(uint64_t detail_table, const MemRead& read, const NameOf& name) {
+    StatusInfo info;
+
+    // the columns, where the diagnostics read them
+    const uint64_t rs = RowStruct(detail_table, "UNIT_STATUSCONDITION_DETAIL_DATA", read, name);
+    const Property cond = FindProperty(rs, "statusCondition", read, name);
+    int bad_at = -1, debuff_at = -1;
+    uint8_t bad_mask = 0, debuff_mask = 0;
+    const bool vouched = rs && cond.offset == 8 && Primitive(cond.size) && EnumName(cond, read, name) == "eUnitStatusCondition" &&
+                         BoolBits(FindProperty(rs, "isBadStatus", read, name), read, bad_at, bad_mask) && bad_at == 9 &&
+                         BoolBits(FindProperty(rs, "isDebuff", read, name), read, debuff_at, debuff_mask) && debuff_at == 0xa;
+    if (!vouched) return info;
+
+    // the enum's names, and each row's kind
+    info.names = EnumNames(EnumOf(cond, read), read, name);
+    ForEachMap(ReadFn{read}, detail_table + 0x30, 0x18, [&](uint64_t e) {
+        uint64_t row = 0;
+        int64_t value = 0;
+        uint8_t flags[2] = {};  // isBadStatus, isDebuff
+        if (read(e + 8, &row, 8) && row && read(row + 8, &value, size_t(cond.size)) && read(row + 9, flags, 2))
+            info.kind[value] = flags[1] & debuff_mask ? kStatusDebuff : flags[0] & bad_mask ? kStatusBad : kStatusBonus;
+        return true;
+    });
+
+    return info;
+}
+
+bool ReadStatusList(uint64_t param, const StatusInfo& info, int& stride, const MemRead& read, std::vector<UnitStatus>& out) {
+    out.clear();
+    struct { uint64_t data; int32_t num, max; } list{};
+    if (info.names.empty() || !read(param + 0x2b0, &list, sizeof list) || list.num < 0 || list.num > 16 || list.num > list.max) return false;
+
+    // the values one element size reads: each must be named (and, to choose the size, neither -1 nor 0)
+    auto values = [&](int size, bool choosing, std::vector<int64_t>& v) {
+        v.clear();
+        for (int32_t i = 0; i < list.num; ++i) {
+            int32_t raw = 0;
+            if (!read(list.data + uint64_t(i) * uint64_t(size), &raw, 4) || !info.names.count(raw) || (choosing && (raw == 0 || raw == -1))) return false;
+            v.push_back(raw);
+        }
+        return true;
+    };
+
+    // the size: none needed for one element, the launch's once known, else the sizes that fit must agree
+    std::vector<int64_t> found;
+    if (list.num <= 1 || stride) {
+        if (!values(stride ? stride : 4, false, found)) return false;
+    } else {
+        std::vector<int> fits;
+        std::vector<int64_t> v;
+        for (int size : {0xc, 0x10, 0x18, 0x20}) {
+            if (!values(size, true, v)) continue;
+            if (!fits.empty() && v != found) return false;  // two sizes, two lists: a doubt
+            found = v, fits.push_back(size);
+        }
+        if (fits.empty()) return false;
+        if (fits.size() == 1) stride = fits[0];
+    }
+
+    // each named one (None is nothing), with its kind
+    for (int64_t raw : found) {
+        const auto kind = info.kind.find(raw);
+        if (!info.names.at(raw).empty()) out.push_back({info.names.at(raw), kind == info.kind.end() ? kStatusUnknown : kind->second});
+    }
+
+    return true;
+}
+
+PointLayout PointLayoutOf(uint64_t vm_cls, uint64_t point_cls, const MemRead& read, const NameOf& name) {
+    PointLayout l;
+
+    // the cautions: the view model's and the gauge's offsets read on a device, the map keyed by eUnitParameterType
+    const Property map = FindProperty(vm_cls, "ParamPointVMMap", read, name), type = FindProperty(point_cls, "ParamType", read, name);
+    const auto [key, value] = MapTypes(map, read, name);
+    const bool vouched = FindProperty(vm_cls, "UniqueID", read, name).offset == 0x198 && FindProperty(vm_cls, "TargetSelectState", read, name).offset == 0x1ba &&
+                         map.offset == 0xb0 && EnumName(key, read, name) == "eUnitParameterType" && Primitive(key.size) && value.cls == "ObjectProperty" &&
+                         FindProperty(point_cls, "CurrentPoint", read, name).offset == 0xb8 && FindProperty(point_cls, "MaxPoint", read, name).offset == 0xbc &&
+                         type.offset == 0xd8 && Primitive(type.size) && EnumName(type, read, name) == "eUnitParameterType";
+    if (!vouched) return l;
+
+    // the gauges' types by name, the levels where the walk finds them (none: no level read)
+    for (const auto& [raw, entry] : EnumNames(EnumOf(key, read), read, name)) {
+        if (entry == "HitPoint") l.hp = raw;
+        if (entry == "LimitBurstPoint") l.lb = raw;
+    }
+    const Property level = FindProperty(point_cls, "CurrentLevel", read, name), max_level = FindProperty(point_cls, "MaxLevel", read, name);
+    l.level = level.cls == "IntProperty" ? level.offset : -1, l.max_level = max_level.cls == "IntProperty" ? max_level.offset : -1;
+    const Property predict = FindProperty(point_cls, "PredictPointVM", read, name);
+    const Property enabled = FindProperty(point_cls, "bEnablePredict", read, name);
+    if (predict.cls == "ObjectProperty" && predict.offset == 0xc0 && enabled.offset == 0xc8)
+        BoolBits(enabled, read, l.predict_enabled, l.predict_mask);
+    l.key_size = key.size, l.stride = MapStride(key.size, 8), l.type_size = type.size;
+    l.ok = true;
+
+    return l;
+}
+
+static uint64_t GaugeObject(uint64_t vm, int64_t type, const PointLayout& l, const MemRead& read) {
+    if (!l.ok || type < 0) return 0;
+
+    // the gauge of that type in the view model's map, and its own ParamType the same
+    uint64_t gauge = 0;
+    ForEachMap(ReadFn{read}, vm + 0xb0, size_t(l.stride), [&](uint64_t e) {
+        int64_t key = 0;
+        if (read(e, &key, size_t(l.key_size)) && key == type) read(e + uint64_t(MapValueOffset(l.key_size, 8)), &gauge, 8);
+        return !gauge;
+    });
+    int64_t own = 0;
+
+    return gauge && read(gauge + 0xd8, &own, size_t(l.type_size)) && own == type ? gauge : 0;
+}
+
+bool ReadGauge(uint64_t vm, int64_t type, const PointLayout& l, const MemRead& read, Gauge& out) {
+    out = {};
+    const uint64_t gauge = GaugeObject(vm, type, l, read);
+    int32_t points[2] = {};  // CurrentPoint, MaxPoint
+    if (!gauge || !read(gauge + 0xb8, points, 8) || points[1] <= 0) return false;
+
+    out.cur = points[0], out.max = points[1];
+    if (l.level >= 0) read(gauge + uint64_t(l.level), &out.level, 4);
+    if (l.max_level >= 0) read(gauge + uint64_t(l.max_level), &out.max_level, 4);
+
+    return true;
+}
+
+int PredictedHp(uint64_t vm, const PointLayout& l, const MemRead& read, const NameOf& name) {
+    if (l.predict_enabled < 0 || !l.predict_mask) return -1;
+    const uint64_t gauge = GaugeObject(vm, l.hp, l, read);
+    uint8_t flags = 0;
+    int32_t max = 0;
+    uint64_t prediction = 0, cls = 0;
+    uint32_t cls_name = 0;
+    if (!gauge || !read(gauge + uint64_t(l.predict_enabled), &flags, 1) || !(flags & l.predict_mask) ||
+        !read(gauge + 0xbc, &max, 4) || max <= 0 ||
+        !read(gauge + 0xc0, &prediction, 8) || !prediction ||
+        !read(prediction + 0x10, &cls, 8) || !cls ||
+        !read(cls + 0x18, &cls_name, 4) || name(cls_name) != "CPP_VM_Point") return -1;
+
+    // require a unique integer point in the prediction object
+    std::vector<int> offsets;
+    WalkProperties(cls, read, name, [&](uint64_t field, const std::string& kind, auto&, auto& fname) {
+        if (kind != "IntProperty") return false;
+        const std::string label = fname(field + 0x20);
+        if (label.find("Point") != std::string::npos && label.find("Max") == std::string::npos) {
+            const Property p = PropertyAt(field, read, name);
+            if (p.size == 4 && p.offset >= 0x28) offsets.push_back(p.offset);
+        }
+        return false;
+    });
+    int32_t hp = -1;
+
+    return offsets.size() == 1 && read(prediction + uint64_t(offsets[0]), &hp, 4) && hp >= 0 && hp <= max ? hp : -1;
+}
+
+ResistLayout ResistLayoutOf(uint64_t vm_cls, const MemRead& read, const NameOf& name) {
+    ResistLayout l;
+    auto ptr = [&](uint64_t at) { uint64_t v = 0; return at && read(at, &v, 8) ? v : 0; };
+
+    // the list where the diagnostic read it, in the view model the checked offsets vouch for
+    const Property list = FindProperty(vm_cls, "ElemResistDataList", read, name);
+    const Property inner = list.cls == "ArrayProperty" ? PropertyAt(ptr(list.field + 0x78), read, name) : Property{};
+    const bool vouched = FindProperty(vm_cls, "UniqueID", read, name).offset == 0x198 && FindProperty(vm_cls, "TargetSelectState", read, name).offset == 0x1ba &&
+                         list.offset == 0x100 && inner.cls == "StructProperty" && inner.size > 0 && inner.size <= 0x40;
+    if (!vouched) return l;
+
+    // its element's fields: the element (by its enum's names) and whether it is analyzed
+    const uint64_t data = ptr(inner.field + 0x70);
+    const Property element = FindProperty(data, "element", read, name);
+    if (!BoolBits(FindProperty(data, "bIsAnalyzed", read, name), read, l.analyzed, l.analyzed_mask) || l.analyzed >= inner.size ||
+        !Primitive(element.size) || element.offset < 0 || element.offset + element.size > inner.size)
+        return l;
+    l.element_of = EnumIndex(EnumOf(element, read), kElements, read, name);
+    if (l.element_of.empty()) return l;
+    l.stride = inner.size, l.element = element.offset, l.element_size = element.size;
+    l.ok = true;
+
+    return l;
+}
+
+uint16_t ReadRevealed(uint64_t vm, const ResistLayout& l, const MemRead& read) {
+    struct { uint64_t data; int32_t num, max; } list{};
+    if (!l.ok || !read(vm + 0x100, &list, sizeof list) || list.num <= 0 || list.num > 16) return 0;
+
+    // each element marked analyzed (an element the enum does not name is left out)
+    uint16_t seen = 0;
+    for (int32_t i = 0; i < list.num; ++i) {
+        const uint64_t at = list.data + uint64_t(i) * uint64_t(l.stride);
+        int64_t raw = 0;
+        uint8_t flag = 0;
+        if (!read(at + uint64_t(l.element), &raw, size_t(l.element_size)) || !read(at + uint64_t(l.analyzed), &flag, 1)) return 0;
+        const auto e = l.element_of.find(raw);
+        if ((flag & l.analyzed_mask) && e != l.element_of.end() && e->second > 0) seen |= uint16_t(1u << e->second);
+    }
+
+    return seen;
+}
+
+bool Brackets(const std::vector<int>& curve, int level, int xp) {
+    const size_t l = size_t(level);
+    return level >= 1 && l <= curve.size() && xp >= curve[l - 1] && (l == curve.size() || xp < curve[l]);
+}
+
+int SavedExpLevel(int xp, const std::vector<int>& curve) {
+    if (curve.empty() || xp < curve.front()) return -1;
+
+    return int(std::upper_bound(curve.begin(), curve.end(), xp) - curve.begin());
+}
+
+bool RowMatches(uint64_t live_row, uint64_t table_row, const AffinityLayout& l, const MemRead& read) {
+    struct Head { int32_t id, pad, level; } live{}, row{};
+    int32_t faces[2] = {};
+    uint8_t boss[2] = {};
+    const bool ok = l.boss_mask && read(live_row + 0x30, &live, sizeof live) && read(table_row + 0x30, &row, sizeof row) &&
+                    read(live_row + 0x188, &faces[0], 4) && read(table_row + 0x188, &faces[1], 4) &&
+                    read(live_row + 0x150, &boss[0], 1) && read(table_row + 0x150, &boss[1], 1);
+
+    return ok && live.id == row.id && live.level == row.level && faces[0] == faces[1] && (boss[0] & l.boss_mask) == (boss[1] & l.boss_mask);
+}
+
+BestiaryEntry TableEnemy(int id, uint64_t row, const AffinityLayout& l, bool hp_ok, int difficulty, const MemRead& read) {
+    BestiaryEntry e{id};
+    int32_t level = 0, hp = 0, face = 0;
+    uint8_t boss = 0;
+    if (!row || !read(row + 0x38, &level, 4) || !read(row + 0x58, &hp, 4) || !read(row + 0x188, &face, 4) || !read(row + 0x150, &boss, 1))
+        return e;
+    e.level = level > 0 && level < 1000 ? level : -1;
+    e.max_hp = hp_ok && difficulty == 1 && hp > 0 && hp < 100000000 ? hp : -1;  // (eGameDifficulty: 0 Easy, 1 Normal, 2 Expert)
+    e.face = std::clamp(face, 0, 99999);
+    e.boss = boss & l.boss_mask;
+    e.aff = ReadAffinities(row, l, read);
+    e.race = ReadRace(row, l, read);
+    int32_t reward[2] = {-1, -1};  // Experience +0x154, Money +0x158: the table's values (the difficulty's effect is not known)
+    if (l.rewards && read(row + 0x154, reward, sizeof reward)) e.exp = std::max(reward[0], -1), e.gil = std::max(reward[1], -1);
+    int32_t drops[4] = {-1, -1, -1, -1};  // DropNormalItem, its rate, DropRareItem, its rate (+0x15c on)
+    if (read(row + 0x15c, drops, sizeof drops))
+        for (int k = 0; k < 2; ++k) {
+            if (l.drops[2 * k]) e.drops.item[k] = std::max(drops[2 * k], -1);
+            if (l.drops[2 * k + 1]) e.drops.rate[k] = std::max(drops[2 * k + 1], -1);
+        }
+
+    return e;
+}
+
+Race ReadRace(uint64_t row, const AffinityLayout& l, const MemRead& read) {
+    uint8_t v = 0;
+    if (l.race_names.empty() || !row || !read(row + 0x41, &v, 1)) return {};
+    const auto it = l.race_names.find(v);
+
+    return it == l.race_names.end() || it->second.empty() ? Race{} : Race{v, it->second};
+}
+
+Affinities ReadAffinities(uint64_t row, const AffinityLayout& l, const MemRead& read) {
+    Affinities a;
+    int32_t num = 0;
+    if (!l.ok || !row || !read(row + uint64_t(l.offset) + 8, &num, 4) || num < 0 || num > 64) return a;
+
+    // each entry: a known element's reaction (an element not listed shows nothing; a reaction not known refuses the whole read)
+    bool known = true;
+    ForEachMap(ReadFn{read}, row + uint64_t(l.offset), size_t(l.stride), [&](uint64_t p) {
+        int64_t key = 0, value = 0;
+        known = read(p, &key, size_t(l.key_size)) && read(p + uint64_t(l.value_offset), &value, size_t(l.value_size));
+        const auto e = l.element_of.find(key), r = l.reaction_of.find(value);
+        known = known && e != l.element_of.end() && r != l.reaction_of.end() && r->second >= 0;
+        if (known && e->second > 0) a.of[e->second] = uint8_t(r->second);
+        return known;
+    });
+    a.ok = known;
+
+    return a;
+}
+
+void SynchroMilestones(const std::vector<int>& milestones, UnitState& u) {
+    // the last milestone reached and the next one
+    for (int pts : milestones) {
+        if (pts <= u.sync_points) u.sync_floor = std::max(u.sync_floor, pts);
+        else if (u.sync_next < 0 || pts < u.sync_next) u.sync_next = pts;
+    }
+
+    // the rank: 1 + the distinct milestones above 0 points reached (TODO: confirm on Switch 1.0.1, HUMAN-TODO: 16 pts -> RM1)
+    std::vector<int> reached;
+    for (int pts : milestones)
+        if (pts > 0 && pts <= u.sync_points) reached.push_back(pts);
+    std::sort(reached.begin(), reached.end());
+    u.sync_rank = 1 + int(std::unique(reached.begin(), reached.end()) - reached.begin());
+}
+
 void Reader::LoadSkillTables() {
     if (skills_loaded_ || !assets_.addr) return;
     auto table = [&](uint8_t type) {
@@ -1579,8 +2607,14 @@ void Reader::LoadSkillTables() {
         return dt;
     };
     const uint64_t effects = table(kDtSkillEffect), passives = table(kDtPassiveSkill), awaken = table(kDtVisionAwakening),
-                   synchro = table(kDtVisionSynchro);
+                   synchro = table(kDtVisionSynchro), skills = table(kDtSkillData);
+    if (skills && !skill_details_) {
+        const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
+        const NameOf name = [&](uint32_t id) { return Name(id); };
+        skill_details_ = std::make_shared<SkillDetails>(ReadSkillDetails(skills, read, name));
+    }
     if (!effects || !passives || !awaken || !synchro) return;
+    LoadEffects(effects, passives, skills);
     // SKILL_EFFECT_DATA: ID +8, EffectType +0xc, ParamList +0x38. A lasting parameter change (ParameterContinuousVariation, 3)
     // holds {value, eUnitParameterType, 2 = percent}: Tronn's "+10% MP" turns a base max MP of 68 into the 74 the game shows.
     std::unordered_map<int, std::pair<int, int>> pct_effects;
@@ -1631,6 +2665,57 @@ void Reader::LoadSkillTables() {
     mastery(synchro, synchro_);
     passive_pct_ = std::move(pct);
     skills_loaded_ = !passive_pct_.empty() && !awakening_.empty();
+}
+
+// The effects the descriptions' tokens name: every SKILL_EFFECT_DATA's ParamList (+0x38) and turns, and each passive's and skill's
+// effects in order (their SKILL_EFFECT_BUNDLE list: effectId +0, 0x18 each). The passives' list is at the checked +0x50; the skills'
+// offset comes from the game's reflection (UDataTable.RowStruct +0x28), trusted only when the same walk gives the passives' +0x50
+// and the row structs carry the names they should. Anything else leaves the skills without effects: their tokens show the mark.
+void Reader::LoadEffects(uint64_t effects, uint64_t passives, uint64_t skills) {
+    const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
+    const NameOf name = [&](uint32_t id) { return Name(id); };
+
+    // every effect's parameters, and its duration (effectEndActionNum) where the reflection vouches for it
+    const int turn_at = EffectDurationOffset(g_.Get<uint64_t>(effects + 0x28), read, name);
+    std::unordered_map<int, Effect> params;
+    ForEachMap(g_, effects + kDataTableRows, 0x18, [&](uint64_t e) {
+        const uint64_t row = g_.Get<uint64_t>(e + 8);
+        TArr pl = row ? g_.Get<TArr>(row + 0x38) : TArr{};
+        if (!row || pl.num < 0 || pl.num > 16) return true;
+        Effect fx{std::vector<int>(size_t(pl.num))};
+        const int turn = turn_at > 0 ? g_.Get<int32_t>(row + uint64_t(turn_at), -1) : -1;
+        fx.turn = turn >= 0 && turn < 100 ? turn : -1;
+        if (fx.params.empty() || g_.Read(pl.data, fx.params.data(), fx.params.size() * 4)) params[g_.Get<int32_t>(row + 8)] = std::move(fx);
+        return true;
+    });
+
+    // a table's rows: id -> its effects' parameters, from the bundle list at `list`
+    auto rows = [&](uint64_t dt, int list, std::unordered_map<int, EffectParams>& out) {
+        ForEachMap(g_, dt + kDataTableRows, 0x18, [&](uint64_t e) {
+            const uint64_t row = g_.Get<uint64_t>(e + 8);
+            TArr bl = row ? g_.Get<TArr>(row + uint64_t(list)) : TArr{};
+            if (!row || bl.num <= 0 || bl.num > 8) return true;
+            EffectParams fx;
+            for (int k = 0; k < bl.num; ++k) {
+                auto it = params.find(g_.Get<int32_t>(bl.data + 0x18ull * size_t(k)));
+                fx.push_back(it == params.end() ? Effect{} : it->second);
+            }
+            out[g_.Get<int32_t>(row + 8)] = std::move(fx);
+            return true;
+        });
+    };
+    auto table = std::make_shared<SkillEffects>();
+    rows(passives, 0x50, table->passives);
+
+    // the skills' list, through the reflection the passives' checked offset vouches for
+    const uint64_t passive_row = g_.Get<uint64_t>(passives + 0x28), skill_row = skills ? g_.Get<uint64_t>(skills + 0x28) : 0;
+    const bool vouched = Name(g_.Get<uint32_t>(passive_row + 0x18)) == "PASSIVE_SKILL_DATA" &&
+                         StructArrayOffset(passive_row, "SKILL_EFFECT_BUNDLE", read, name) == 0x50 &&
+                         Name(g_.Get<uint32_t>(skill_row + 0x18)) == "SKILL_DATA";
+    const int list = vouched ? StructArrayOffset(skill_row, "SKILL_EFFECT_BUNDLE", read, name) : -1;
+    if (list > 0) rows(skills, list, table->skills);
+
+    effects_ = std::move(table);
 }
 
 // An FText from a string table, as displayed: TextData -> string table history (+0x20) -> shared display string (+0x40),
@@ -1703,11 +2788,25 @@ bool Reader::StringTableSource(uint64_t ftext, std::string& ns, std::string& src
     return false;
 }
 
+Property MapDangerProperty(uint64_t row_struct, const MemRead& read, const NameOf& name) {
+    const Property id = FindProperty(row_struct, "ID", read, name);
+    const Property map_type = FindProperty(row_struct, "MapType", read, name);
+    if (id.offset != 8 || id.cls != "IntProperty" || map_type.offset != 0x101) return {};
+    const Property danger = FindProperty(row_struct, "DangerLevel", read, name);
+    if (danger.offset < 8 || (danger.cls != "IntProperty" && danger.cls != "ByteProperty" && danger.cls != "EnumProperty")) return {};
+
+    return danger.size == 1 || danger.size == 4 ? danger : Property{};
+}
+
 void Reader::LoadMapRows() {
     if (rows_loaded_) return;
     size_t n = 0;
+    const MemRead read = [&](uint64_t at, void* out, size_t count) { return g_.Read(at, out, count); };
+    const NameOf name = [&](uint32_t id) { return Name(id); };
     for (const Obj& t : map_tables_) {
         if (!Alive(t)) continue;
+        const uint64_t row_struct = RowStruct(t.addr, "MAP_DATA", read, name);
+        const Property danger = MapDangerProperty(row_struct, read, name);
         ForEachMap(g_, t.addr + kDataTableRows, 0x18, [&](uint64_t e) {
             const uint64_t row = g_.Get<uint64_t>(e + 8);
             if (!row) return true;
@@ -1716,6 +2815,8 @@ void Reader::LoadMapRows() {
             r.group = g_.Get<int32_t>(row + 0x10);  // GroupId (a dungeon's floors share one)
             r.same = g_.Get<int32_t>(row + 0x18);   // sameMapId
             r.type = g_.Get<uint8_t>(row + 0x101);  // MapType
+            int32_t value = 0;
+            r.danger = danger.offset >= 0 && read(row + uint64_t(danger.offset), &value, size_t(danger.size)) && value >= 0 ? value : -1;
             ++n;
             return true;
         });
@@ -1752,6 +2853,18 @@ void Reader::ReadUnitParams(GameState& s) {
     for (const Obj& o : unit_params_)
         if (Alive(o)) by_id[g_.Get<int32_t>(o.addr + kUpId)] = o.addr;
     for (UnitState& u : s.units) {
+        // The save's points belong to this specific wearer and equipped Vision.
+        const auto vp = vision_points_.find(u.vision);
+        if (vp != vision_points_.end()) {
+            const auto sp = vp->second.synchro.find(u.id);
+            if (sp != vp->second.synchro.end()) u.sync_points = sp->second;
+        }
+        const auto mastery = synchro_.find(u.vision);
+        if (u.sync_points >= 0 && mastery != synchro_.end()) {
+            std::vector<int> milestones;
+            for (const auto& row : mastery->second) milestones.push_back(row.pts);
+            SynchroMilestones(milestones, u);
+        }
         auto it = by_id.find(u.id);
         if (it == by_id.end()) continue;
         const uint64_t a = it->second;
@@ -1829,17 +2942,122 @@ void Reader::Update(const EdenDsmodHostApi* host, GameState& out) {
     LoadEquipment();
     LoadSkillTables();
     LoadConsumables();
+    LoadUnitTable();
+    LoadStatusInfo();
     out.equipment = equipment_;
     out.consumables = consumables_;
+    out.skill_details = skill_details_;
+    out.effects = effects_;
     ReadQuestList(out);
     if (out.save_ok) ReadUnitParams(out);
+    if (out.save_ok) LoadExpCurves(out);
     if (minimap_.addr) ReadMap(out);
     if (battle_.addr) ReadBattle(out);
+    if (out.save_ok) ReadTableEnemies(out);
     if (out.in_battle) ReadMenu(out);
     if (out.in_battle) ReadResult(out);
     if (out.in_battle && !out.result.showing) ReadTimeline(out);  // (the results: the battle is won, its turns are over)
     else turn_now_.clear(), turn_next_.clear(), acting_ = {-1, -1};
     was_battle_ = out.in_battle;
+}
+
+void NoteBattleChanges(BattleChanges& log, GameState& s) {
+    if (!s.in_battle) {
+        log = {};
+        s.changes.clear();
+        return;
+    }
+    if (s.result.showing) {
+        log.previous.clear();
+        s.changes = log.rows;
+        return;
+    }
+
+    // the timeline identifies the active unit; a returning command menu starts a new group
+    const auto* actor = s.acting >= 0 && s.acting < int(s.battle.size()) ? &s.battle[size_t(s.acting)] : nullptr;
+    const uint64_t active = actor ? actor->unit : 0;
+    const bool choosing = s.menu.open;
+    if (active != log.actor || s.acting_phase != log.phase || choosing != log.choosing) {
+        log.actor = active;
+        log.phase = s.acting_phase;
+        log.choosing = choosing;
+        log.turn_start = log.rows.size();
+    }
+
+    // compare successive observations of the same battle unit
+    std::unordered_map<uint64_t, BattleChanges::Points> current;
+    for (const BattleUnit& unit : s.battle) {
+        if (!unit.unit) continue;
+        current.emplace(unit.unit, BattleChanges::Points{unit.id, unit.hp, unit.mp});
+        const auto old = log.previous.find(unit.unit);
+        if (old == log.previous.end() || old->second.id != unit.id) continue;
+        const int hp = unit.hp >= 0 && old->second.hp >= 0 ? unit.hp - old->second.hp : 0;
+        const int mp = unit.mp >= 0 && old->second.mp >= 0 ? unit.mp - old->second.mp : 0;
+        if (!hp && !mp) continue;
+        const bool ko = hp < 0 && unit.hp == 0;
+        auto& rows = log.rows;
+        auto match = std::find_if(rows.rbegin(), rows.rend() - log.turn_start, [&](const BattleChange& change) {
+            return change.target == unit.unit && change.target_id == unit.id;
+        });
+        if (match != rows.rend() - log.turn_start &&
+            (!hp || !match->hp || (hp > 0) == (match->hp > 0)) &&
+            (!mp || !match->mp || (mp > 0) == (match->mp > 0))) {
+            match->hp += hp;
+            match->mp += mp;
+            match->ko |= ko;
+        } else {
+            rows.push_back({unit.unit, actor ? actor->id : 0, unit.id, hp, mp, ko});
+            if (rows.size() > kBattleChangeRows) {
+                rows.erase(rows.begin());
+                if (log.turn_start) --log.turn_start;
+            }
+        }
+    }
+    log.previous = std::move(current);
+    s.changes = log.rows;
+}
+
+void NoteBattleStats(BattleStats& st, const GameState& s, uint64_t now_ms, bool start_seen) {
+    if (!s.in_battle) {
+        st = {};
+        return;
+    }
+    if (!st.on) {  // the battle starts (or the companion finds it under way)
+        st.on = true, st.partial = !start_seen, st.start_ms = now_ms;
+        st.records_ok = s.records_ok;
+        for (const auto& [id, r] : s.records) st.wins_before[id] = r.defeats;
+    }
+    if (st.end_ms) return;  // (the results: the record is complete)
+    if (s.result.showing) {
+        st.end_ms = now_ms;
+        return;
+    }
+
+    // the party's members (a Vision counts for its member), and the one acting
+    auto member = [&](const BattleUnit& u) -> BattleStats::Member* {
+        uint64_t unit = u.owner ? u.owner : u.unit;
+        for (const BattleUnit& o : s.battle)
+            if (o.unit == unit && !o.enemy && !o.owner)
+                for (auto& m : st.members) if (m.id == o.id) return &m;
+        return nullptr;
+    };
+    for (const BattleUnit& u : s.battle)
+        if (!u.enemy && !u.owner && std::none_of(st.members.begin(), st.members.end(), [&](const auto& m) { return m.id == u.id; }))
+            st.members.push_back({u.id});
+    const BattleUnit* actor = s.acting >= 0 && s.acting < int(s.battle.size()) ? &s.battle[size_t(s.acting)] : nullptr;
+    BattleStats::Member* acting = actor && !actor->enemy ? member(*actor) : nullptr;
+
+    // each unit's HP change since the last read
+    for (const BattleUnit& u : s.battle) {
+        if (!u.unit || u.hp < 0) continue;
+        const auto last = st.hp.find(u.unit);
+        const int change = last != st.hp.end() && last->second.first == u.id ? u.hp - last->second.second : 0;
+        st.hp[u.unit] = {u.id, u.hp};
+        BattleStats::Member* m = !u.enemy && !u.owner ? member(u) : nullptr;
+        if (m && change < 0) m->taken -= change;
+        if (m && change > 0) m->healed += change;
+        if (u.enemy && change < 0 && acting) acting->dealt -= change, acting->kos += u.hp == 0;
+    }
 }
 
 std::vector<std::string> StoryEntries(const std::vector<std::string>& log) {
@@ -1864,16 +3082,128 @@ size_t TalkOverlap(const std::vector<TalkLine>& seen, const std::vector<TalkLine
     return 0;
 }
 
+const char* const kTalkGap = "- some lines were not captured -";
+
 size_t MergeTalk(TalkLog& log, const std::vector<TalkLine>& backlog) {
-    const size_t keep = TalkOverlap(log.seen, backlog), added = backlog.size() - keep;
-    for (size_t i = keep; i < backlog.size(); ++i) log.seen.push_back(backlog[i]), log.portraits.emplace_back();
-    if (log.seen.size() > kTalkLogMax) {
-        const size_t drop = log.seen.size() - kTalkLogKeep;
-        log.seen.erase(log.seen.begin(), log.seen.begin() + long(drop));
-        log.portraits.erase(log.portraits.begin(), log.portraits.begin() + long(drop));
-        log.from = log.from > drop ? log.from - drop : 0;
+    if (backlog.empty()) return 0;
+    // a shorter read that is the start of the last window is a partial read (a window never shrinks): nothing new, the window stays
+    if (backlog.size() < log.window.size() && std::equal(backlog.begin(), backlog.end(), log.window.begin())) return 0;
+    const std::vector<TalkLine> before = std::move(log.window);
+    log.window = backlog;
+    // against the last window read (a log with no window yet: against its own last lines)
+    size_t keep = TalkOverlap(before.empty() ? log.seen : before, backlog);
+    bool gap = false;
+    if (!keep && !before.empty() && backlog.size() >= before.size()) {  // a window never shrinks: lines went by unread
+        const size_t recent = std::min<size_t>(log.seen.size(), 64);  // (a bad read in between: the log's recent lines still join it)
+        const std::vector<TalkLine> tail(log.seen.end() - long(recent), log.seen.end());
+        keep = TalkOverlap(tail, backlog);
+        gap = !keep && !log.seen.empty();
     }
+    size_t added = backlog.size() - keep;
+    if (gap) log.seen.push_back({"", kTalkGap}), ++added;
+    for (size_t i = keep; i < backlog.size(); ++i) log.seen.push_back(backlog[i]);
     return added;
+}
+
+void SeedTalk(TalkLog& log, const std::vector<TalkLine>& backlog) { log.window = backlog; }
+
+bool NewGame(TalkLog& log, bool loaded, float play_time) {
+    const bool other = loaded || (play_time > 0 && play_time < log.play_time - 1.f);  // (0: not read this time)
+    if (other) log = TalkLog{};
+    if (play_time > 0) log.play_time = play_time;
+    return other;
+}
+
+void TalkTail(const TalkLog& log, int scroll, std::vector<DialogLine>& out) {
+    out.clear();
+    const int n = int(log.seen.size());
+    const int last = n - 1 - std::max(0, std::min(scroll, n - 1));
+    for (int i = std::max(0, last - int(kTalkTail) + 1); i <= last; ++i) {
+        out.push_back({log.seen[size_t(i)].speaker, log.seen[size_t(i)].text});
+    }
+}
+
+Affinities EnemyAffinities(const Affinities& live, const GameState& s, int id) {
+    const auto t = s.table_enemies.find(id);
+    return live.ok || t == s.table_enemies.end() ? live : t->second.aff;
+}
+
+std::vector<BestiaryEntry> MergeBestiary(const std::vector<BestiaryEntry>& met, const GameState& s) {
+    if (!s.records_ok) return met;
+    auto table = [&](int id) { const auto t = s.table_enemies.find(id); return t == s.table_enemies.end() ? nullptr : &t->second; };
+
+    // the enemies met: the record's wins, the table's affinities when the battle did not read them
+    std::vector<BestiaryEntry> out = met;
+    for (BestiaryEntry& e : out) {
+        const auto r = s.records.find(e.id);
+        if (r != s.records.end()) e.defeats = r->second.defeats;
+        e.aff = EnemyAffinities(e.aff, s, e.id);
+        if (e.race.value == 0 && table(e.id)) e.race = table(e.id)->race;
+        if (e.exp < 0 && table(e.id)) e.exp = table(e.id)->exp;
+        if (e.gil < 0 && table(e.id)) e.gil = table(e.id)->gil;
+        if (e.drops.item[0] < 0 && e.drops.item[1] < 0 && table(e.id)) e.drops = table(e.id)->drops;
+    }
+
+    // then the save's other monsters, by id (allies, the guest and visions are not monsters)
+    for (const auto& [id, r] : s.records) {
+        const bool monster = id > 0 && !(id >= 10000 && id < 14000) && id != s.guest &&
+                             std::none_of(s.units.begin(), s.units.end(), [&](const UnitState& u) { return u.id == id; });
+        const bool known = r.analyzed || r.defeats > 0;  // (the PC mods' rule: scanned, or won against)
+        if (!monster || !known || std::any_of(met.begin(), met.end(), [&](const BestiaryEntry& e) { return e.id == id; })) continue;
+        BestiaryEntry e = table(id) ? *table(id) : BestiaryEntry{};
+        e.id = id, e.seen = 0, e.defeats = r.defeats;
+        out.push_back(e);
+    }
+
+    return out;
+}
+
+void NoteEnemies(BestiaryLog& b, const std::vector<BattleUnit>& battle, bool in_battle, const MapState& map) {
+    if (!in_battle) {
+        b.in_battle = false;
+        b.counted.clear();
+        if (map.map_id > 0) {
+            b.field_map = map.map_id;
+            b.field_name = map.name;
+        }
+        return;
+    }
+    if (!b.in_battle) {
+        b.in_battle = true;
+        b.battle_map = map.map_id > 0 ? map.map_id : b.field_map;
+        b.battle_name = map.map_id > 0 ? map.name : b.field_name;
+    }
+    if (map.map_id == b.battle_map && !map.name.empty()) b.battle_name = map.name;
+    for (const BattleUnit& u : battle) {
+        const bool vision = u.id >= 10000 && u.id < 14000;  // (the summons' ids: an enemy's own vision is not a monster)
+        if (!u.enemy || vision || u.id <= 0) continue;
+
+        // the entry for this id
+        auto it = std::find_if(b.entries.begin(), b.entries.end(), [&](const BestiaryEntry& e) { return e.id == u.id; });
+        if (it == b.entries.end()) it = b.entries.insert(b.entries.end(), BestiaryEntry{u.id});
+
+        // what the battle shows of it now
+        if (u.level > 0) it->level = u.level;
+        if (u.max_hp > 0) it->max_hp = u.max_hp;
+        if (u.max_mp > 0) it->max_mp = u.max_mp;
+        if (u.max_bp > 0) it->max_bp = u.max_bp;
+        if (u.face > 0) it->face = u.face;
+        it->boss = it->boss || u.boss;
+        if (u.aff.ok) it->aff = u.aff;
+        if (u.race.value > 0) it->race = u.race;
+        if (u.exp >= 0) it->exp = u.exp;
+        if (u.gil >= 0) it->gil = u.gil;
+        if (u.drops.item[0] >= 0 || u.drops.item[1] >= 0) it->drops = u.drops;
+
+        // keep the place captured at battle start, including for units that join later
+        if (b.battle_map > 0) {
+            auto& label = it->locations[b.battle_map];
+            if (label.empty()) label = b.battle_name;
+        }
+
+        // once per battle
+        if (std::find(b.counted.begin(), b.counted.end(), u.id) == b.counted.end()) b.counted.push_back(u.id), ++it->seen;
+    }
 }
 
 } // namespace ffr

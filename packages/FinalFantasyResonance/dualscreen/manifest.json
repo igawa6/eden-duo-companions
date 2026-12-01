@@ -4,9 +4,6 @@
  "name": "FINAL FANTASY RESONANCE dual screen",
  "min_runtime": 25,
  "requires_module": true,
- "module": {
-  "texture_readback": true
- },
  "load_plan": "guest/<build>/load-plan.json",
  "canvas_w": 1240,
  "canvas_h": 1080,
@@ -33,6 +30,26 @@
    "kind": "module",
    "action": "tab",
    "argument": 3
+  },
+  "tab4": {
+   "kind": "module",
+   "action": "tab",
+   "argument": 4
+  },
+  "tab5": {
+   "kind": "module",
+   "action": "tab",
+   "argument": 5
+  },
+  "party_next": {
+   "kind": "module",
+   "action": "party_page",
+   "argument": 1
+  },
+  "party_previous": {
+   "kind": "module",
+   "action": "party_page",
+   "argument": -1
   },
   "member0": {
    "kind": "module",
@@ -149,6 +166,25 @@
    "action": "travel_cancel",
    "argument": 0
   },
+  "drawer0": {
+   "kind": "module",
+   "action": "drawer",
+   "argument": 0
+  },
+  "drawer1": {
+   "kind": "module",
+   "action": "drawer",
+   "argument": 1
+  },
+  "markers": {
+   "kind": "flag",
+   "flag": "ffr.markers"
+  },
+  "mtap": {
+   "kind": "module",
+   "action": "mtap",
+   "argument": "$payload"
+  },
   "btap": {
    "kind": "module",
    "action": "btap",
@@ -163,6 +199,16 @@
    "kind": "flag",
    "flag": "ffr.turn_view",
    "value": 1
+  },
+  "vview0": {
+   "kind": "module",
+   "action": "vview",
+   "argument": 0
+  },
+  "vview1": {
+   "kind": "module",
+   "action": "vview",
+   "argument": 1
   },
   "dscroll_back": {
    "kind": "module",
@@ -213,6 +259,51 @@
    "kind": "module",
    "action": "itap",
    "argument": "$payload"
+  },
+  "drow": {
+   "kind": "module",
+   "action": "drow",
+   "argument": "$payload"
+  },
+  "drail": {
+   "kind": "module",
+   "action": "drail",
+   "argument": "$payload"
+  },
+  "dfilter0": {
+   "kind": "module",
+   "action": "dfilter",
+   "argument": 0
+  },
+  "dfilter1": {
+   "kind": "module",
+   "action": "dfilter",
+   "argument": 1
+  },
+  "dfilter2": {
+   "kind": "module",
+   "action": "dfilter",
+   "argument": 2
+  },
+  "dsort0": {
+   "kind": "module",
+   "action": "dsort",
+   "argument": 0
+  },
+  "dsort1": {
+   "kind": "module",
+   "action": "dsort",
+   "argument": 1
+  },
+  "dsort2": {
+   "kind": "module",
+   "action": "dsort",
+   "argument": 2
+  },
+  "dsort3": {
+   "kind": "module",
+   "action": "dsort",
+   "argument": 3
   },
   "qtap": {
    "kind": "module",
@@ -331,10 +422,12 @@
   }
  ],
  "flags": {
-  "ffr.turn_view": 0
+  "ffr.turn_view": 0,
+  "ffr.markers": 1
  },
  "persist_flags": [
-  "ffr.turn_view"
+  "ffr.turn_view",
+  "ffr.markers"
  ],
  "enforce_gate": {
   "point": "ffr.drv.pending",
@@ -497,7 +590,7 @@
      "rect": [
       0,
       968,
-      310,
+      206,
       112
      ],
      "color": "#00000000",
@@ -507,9 +600,9 @@
     {
      "type": "rect",
      "rect": [
-      310,
+      206,
       968,
-      310,
+      207,
       112
      ],
      "color": "#00000000",
@@ -519,9 +612,9 @@
     {
      "type": "rect",
      "rect": [
-      620,
+      413,
       968,
-      310,
+      207,
       112
      ],
      "color": "#00000000",
@@ -531,9 +624,9 @@
     {
      "type": "rect",
      "rect": [
-      930,
+      620,
       968,
-      310,
+      206,
       112
      ],
      "color": "#00000000",
@@ -543,49 +636,105 @@
     {
      "type": "rect",
      "rect": [
+      826,
+      968,
+      207,
+      112
+     ],
+     "color": "#00000000",
+     "on_tap": "tab4",
+     "need_bind": "ffr.tabs"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1033,
+      968,
+      207,
+      112
+     ],
+     "color": "#00000000",
+     "on_tap": "tab5",
+     "need_bind": "ffr.tabs"
+    },
+    {
+     "type": "rect",
+     "rect": [
       30,
       132,
       1180,
-      200
+      192
      ],
      "color": "#00000000",
      "on_tap": "member0",
-     "need_bind": "ffr.party_list"
+     "need_bind": "ffr.party_list",
+     "on_swipe_up": "party_next",
+     "on_swipe_down": "party_previous"
     },
     {
      "type": "rect",
      "rect": [
       30,
-      346,
+      338,
       1180,
-      200
+      192
      ],
      "color": "#00000000",
      "on_tap": "member1",
-     "need_bind": "ffr.party_list"
+     "need_bind": "ffr.party_list",
+     "on_swipe_up": "party_next",
+     "on_swipe_down": "party_previous"
     },
     {
      "type": "rect",
      "rect": [
       30,
-      560,
+      544,
       1180,
-      200
+      192
      ],
      "color": "#00000000",
      "on_tap": "member2",
-     "need_bind": "ffr.party_list"
+     "need_bind": "ffr.party_list",
+     "on_swipe_up": "party_next",
+     "on_swipe_down": "party_previous"
     },
     {
      "type": "rect",
      "rect": [
       30,
-      774,
+      750,
       1180,
-      200
+      192
      ],
      "color": "#00000000",
      "on_tap": "member3",
+     "need_bind": "ffr.party_list",
+     "on_swipe_up": "party_next",
+     "on_swipe_down": "party_previous"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      30,
+      942,
+      200,
+      26
+     ],
+     "color": "#00000000",
+     "on_tap": "party_previous",
+     "need_bind": "ffr.party_list"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1010,
+      942,
+      200,
+      26
+     ],
+     "color": "#00000000",
+     "on_tap": "party_next",
      "need_bind": "ffr.party_list"
     },
     {
@@ -599,17 +748,6 @@
      "color": "#00000000",
      "on_tap": "back",
      "need_bind": "ffr.party_detail"
-    },
-    {
-     "type": "image",
-     "rect": [
-      30,
-      128,
-      1180,
-      824
-     ],
-     "src": "module:ffr:bg:1180x824",
-     "need_bind": "ffr.map.town"
     },
     {
      "type": "map",
@@ -995,6 +1133,115 @@
      "haptic": "light"
     },
     {
+     "type": "image",
+     "rect": [
+      108,
+      236,
+      440,
+      564
+     ],
+     "src_bind": "ffr.map.dm_src",
+     "need_bind": "ffr.map.dm_open",
+     "input_block": true
+    },
+    {
+     "type": "image",
+     "rect": [
+      30,
+      476,
+      72,
+      128
+     ],
+     "src_bind": "ffr.map.dmh_src",
+     "need_bind": "ffr.map.dm"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      30,
+      472,
+      76,
+      136
+     ],
+     "color": "#00000000",
+     "on_tap": "drawer0",
+     "need_bind": "ffr.map.dm",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      652,
+      236,
+      440,
+      564
+     ],
+     "src_bind": "ffr.map.dl_src",
+     "need_bind": "ffr.map.dl_open",
+     "input_block": true
+    },
+    {
+     "type": "image",
+     "rect": [
+      1138,
+      476,
+      72,
+      128
+     ],
+     "src_bind": "ffr.map.dlh_src",
+     "need_bind": "ffr.map.dl"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1134,
+      472,
+      76,
+      136
+     ],
+     "color": "#00000000",
+     "on_tap": "drawer1",
+     "need_bind": "ffr.map.dl",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1106,
+      750,
+      88,
+      88
+     ],
+     "src_bind": "ffr.map.markers_src",
+     "need_bind": "ffr.map.markers"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1100,
+      744,
+      100,
+      92
+     ],
+     "color": "#00000000",
+     "on_tap": "markers",
+     "need_bind": "ffr.map.markers",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      108,
+      236,
+      440,
+      564
+     ],
+     "color": "#00000000",
+     "on_tap": "mtap",
+     "need_bind": "ffr.map.dm_open",
+     "payload": "$tap"
+    },
+    {
      "type": "rect",
      "rect": [
       0,
@@ -1010,9 +1257,9 @@
     {
      "type": "rect",
      "rect": [
-      640,
+      420,
       12,
-      286,
+      280,
       88
      ],
      "color": "#00000000",
@@ -1023,9 +1270,9 @@
     {
      "type": "rect",
      "rect": [
-      934,
+      708,
       12,
-      286,
+      280,
       88
      ],
      "color": "#00000000",
@@ -1036,10 +1283,36 @@
     {
      "type": "rect",
      "rect": [
-      440,
+      420,
+      12,
+      280,
+      88
+     ],
+     "color": "#00000000",
+     "on_tap": "vview0",
+     "need_bind": "ffr.victory",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      708,
+      12,
+      280,
+      88
+     ],
+     "color": "#00000000",
+     "on_tap": "vview1",
+     "need_bind": "ffr.victory",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
       112,
-      800,
-      968
+      1240,
+      856
      ],
      "color": "#00000000",
      "on_tap": "dlatest",
@@ -1109,6 +1382,164 @@
      "payload": "$tap",
      "on_swipe_up": "scroll_down",
      "on_swipe_down": "scroll_up"
+    },
+    {
+     "type": "image",
+     "rect": [
+      30,
+      276,
+      88,
+      68
+     ],
+     "src_bind": "ffr.dex.rail{i}",
+     "src_hold": false,
+     "need_bind": "ffr.bestiary",
+     "repeat": 32,
+     "repeat_bind": "ffr.dex.rails",
+     "repeat_dy": 68,
+     "on_tap": "drail",
+     "payload": "{i}",
+     "id": "ffr_rail_{i}",
+     "scroll": {
+      "id": "ffr.rail",
+      "rect": [
+       30,
+       276,
+       88,
+       676
+      ],
+      "row_h": 68,
+      "count_bind": "ffr.dex.rails",
+      "show_bind": "ffr.bestiary",
+      "fling": true
+     }
+    },
+    {
+     "type": "image",
+     "rect": [
+      126,
+      276,
+      404,
+      84
+     ],
+     "src_bind": "ffr.dex.row{i}",
+     "src_hold": false,
+     "need_bind": "ffr.bestiary",
+     "repeat": 640,
+     "repeat_bind": "ffr.dex.n",
+     "repeat_dy": 84,
+     "on_tap": "drow",
+     "payload": "{i}",
+     "id": "ffr_dex_{i}",
+     "scroll": {
+      "id": "ffr.dex",
+      "rect": [
+       126,
+       276,
+       404,
+       676
+      ],
+      "row_h": 1,
+      "count_bind": "ffr.dex.h",
+      "follow_bind": "ffr.dex.follow",
+      "reset_bind": "ffr.dex.reset",
+      "show_bind": "ffr.bestiary",
+      "fling": true,
+      "bar": "#FFE0B860",
+      "bar_track": "#40FFFFFF",
+      "bar_w": 6
+     }
+    },
+    {
+     "type": "rect",
+     "rect": [
+      30,
+      204,
+      120,
+      64
+     ],
+     "color": "#00000000",
+     "on_tap": "dfilter0",
+     "need_bind": "ffr.bestiary",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      154,
+      204,
+      120,
+      64
+     ],
+     "color": "#00000000",
+     "on_tap": "dfilter1",
+     "need_bind": "ffr.bestiary",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      278,
+      204,
+      160,
+      64
+     ],
+     "color": "#00000000",
+     "on_tap": "dfilter2",
+     "need_bind": "ffr.bestiary",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      30,
+      132,
+      125,
+      64
+     ],
+     "color": "#00000000",
+     "on_tap": "dsort0",
+     "need_bind": "ffr.bestiary",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      155,
+      132,
+      125,
+      64
+     ],
+     "color": "#00000000",
+     "on_tap": "dsort1",
+     "need_bind": "ffr.bestiary",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      280,
+      132,
+      125,
+      64
+     ],
+     "color": "#00000000",
+     "on_tap": "dsort2",
+     "need_bind": "ffr.bestiary",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      405,
+      132,
+      125,
+      64
+     ],
+     "color": "#00000000",
+     "on_tap": "dsort3",
+     "need_bind": "ffr.bestiary",
+     "haptic": "light"
     },
     {
      "type": "rect",

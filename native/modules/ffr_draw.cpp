@@ -60,6 +60,8 @@ bool Font::Load(std::vector<uint8_t> ttf) {
     return ok_;
 }
 
+bool Font::Has(uint32_t cp) const { return ok_ && stbtt_FindGlyphIndex(&impl_->info, int(cp)) != 0; }
+
 float Font::Measure(const std::string& s, float px) const {
     if (!ok_) return 0;
     const float sc = stbtt_ScaleForPixelHeight(&impl_->info, px);
@@ -76,6 +78,7 @@ float Font::Measure(const std::string& s, float px) const {
     }
     return w;
 }
+
 
 void Canvas::SetClip(int x, int y, int w, int h) {
     cx0_ = std::max(0, x);
