@@ -2034,7 +2034,19 @@ void DexFilters() {
     s.map.valid = true;
     v.dex_filters = ffr::kDexUndefeated;
     CHECK(ffr::DexEntryAt(s, v, 1) == 1 && ffr::DexEntryAt(s, v, 3) == 2);
-    CHECK(ffr::DexRowKey(s, v, ffr::DexList(s, v)[2]).rfind("dx:h:2:", 0) == 0);
+    CHECK(ffr::DexRowKey(s, v, ffr::DexList(s, v)[2]).rfind("dx:h:0:2:", 0) == 0);
+    // a folded group shows its header alone (▶, its count), and its key says so
+    const std::string open_key = ffr::DexRowKey(s, v, ffr::DexList(s, v)[2]);
+    v.dex_folded = {2};
+    const auto folded = ffr::DexList(s, v);
+    CHECK(folded.size() == 3 && folded[2].header && ffr::DexEntryAt(s, v, 2) == -1);
+    CHECK(ffr::DexRowKey(s, v, folded[2]).rfind("dx:h:1:2:", 0) == 0 && ffr::DexRowKey(s, v, folded[2]) != open_key);
+    ffr::Font none;
+    ffr::Art art;
+    art.image = [](const std::string&) -> const ffr::Image* { return nullptr; };
+    art.text = [](const std::string&, const std::string&) { return std::string(); };
+    art.regular = art.bold = art.title = &none;
+    CHECK(ffr::DexRowPicture(ffr::DexRowKey(s, v, folded[2]), art).pixels() != ffr::DexRowPicture(open_key, art).pixels());  // (▶ / ▼)
 }
 
 // The map's drawers: the monsters met on the map shown (this launch's battles: their locations), and what they drop (UNIT_PARAMETER's

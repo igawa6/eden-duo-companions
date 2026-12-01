@@ -290,8 +290,11 @@ void SessionChecks() {
     assert((order() == std::vector<int>{30, 20, 10}) && dex.view.dex_sel == 10);
     assert(OnAction(&dex, "dsort", ffr::kDexByEncounter) == EDEN_DSMOD_TRUE);
     assert(dex.view.dex_sort == ffr::kDexByEncounter && (order() == std::vector<int>{30, 10, 20}));
-    // a tap on the header chooses nothing; off the Bestiary, the tabs do nothing
-    assert(OnAction(&dex, "drow", 0) == EDEN_DSMOD_FALSE && dex.view.dex_sel == 10);
+    // a tap on the header folds its group (the choice stays), again unfolds it; off the Bestiary, the tabs do nothing
+    const auto unfolded = ViewKey(dex.view);
+    assert(OnAction(&dex, "drow", 0) == EDEN_DSMOD_TRUE && dex.view.dex_folded == std::vector<int>{0} && dex.view.dex_sel == 10);
+    assert(ViewKey(dex.view) != unfolded && ffr::DexList(dex.state, dex.view).size() == 1);
+    assert(OnAction(&dex, "drow", 0) == EDEN_DSMOD_TRUE && dex.view.dex_folded.empty());
     dex.view.tab = ffr::kTabParty;
     assert(OnAction(&dex, "dsort", ffr::kDexByWins) == EDEN_DSMOD_FALSE && dex.view.dex_sort == ffr::kDexByEncounter);
     dex.view.dex_sort = ffr::kDexByWins;
@@ -382,7 +385,7 @@ void SessionChecks() {
     const int first = list.state.bestiary[0].id;
     assert(OnAction(&list, "drow", 1) == EDEN_DSMOD_TRUE && list.view.dex_sel == first);
     assert(OnAction(&list, "drow", 1) == EDEN_DSMOD_TRUE && list.view.dex_sel == -1);
-    assert(OnAction(&list, "drow", 0) == EDEN_DSMOD_FALSE && OnAction(&list, "drow", 316) == EDEN_DSMOD_FALSE);
+    assert(OnAction(&list, "drow", 316) == EDEN_DSMOD_FALSE);
     // the rail: a cell per group (all of them published, the rail scrolls), a tap jumps to its group's header and lights its cell
     listed = Published(list, 1);
     assert(listed.ints["ffr.dex.rails"] == 16 && listed.texts.count("ffr.dex.rail15") && listed.texts["ffr.dex.rail0"].rfind("module:ffr:rl:", 0) == 0);
@@ -393,6 +396,9 @@ void SessionChecks() {
     for (int i = 0; i < int(list_rows.size()) && third < 0; ++i) if (list_rows[size_t(i)].header && list.state.bestiary[size_t(list_rows[size_t(i)].entry)].race.value == 3) third = i;
     assert(Published(list, 1).ints["ffr.dex.follow"] == ffr::DexJumpTarget(list_rows, third));
     assert(OnAction(&list, "drail", 16) == EDEN_DSMOD_FALSE);
+    // a jump to a folded group unfolds it; another game keeps the folds (with the sort and the filters)
+    list.view.dex_folded = {3, 4};
+    assert(OnAction(&list, "drail", 2) == EDEN_DSMOD_TRUE && list.view.dex_folded == std::vector<int>{4});
 
     // the filters: each one toggled by its tap, a new page key and the list at its top; the choice moves to the first monster shown
     // when the one chosen is hidden; Here only on a known map; kept when another game starts
@@ -418,16 +424,17 @@ void SessionChecks() {
     // a monster opened from the map's drawer: the filters that hide it are lifted
     filt.state.bestiary[1].defeats = 2;
     filt.view.tab = ffr::kTabMap;
+    filt.view.dex_folded = {0};  // (7 has no race: "Other", folded)
     OpenBestiary(&filt, 7);
-    assert(filt.view.dex_filters == 0 && filt.view.dex_sel == 7);
-    filt.view.dex_filters = ffr::kDexBoss;
+    assert(filt.view.dex_filters == 0 && filt.view.dex_sel == 7 && filt.view.dex_folded.empty());
+    filt.view.dex_filters = ffr::kDexBoss, filt.view.dex_folded = {5};
     ffr::GameState later;
     later.in_game = later.save_ok = true, later.play_time = 120;
     ffr::TalkState none_said{true, false, {}};
     StepTalk(&filt, none_said, later);
     later.play_time = 3;
     StepTalk(&filt, none_said, later);
-    assert(filt.view.dex_filters == ffr::kDexBoss);  // (kept for the launch)
+    assert(filt.view.dex_filters == ffr::kDexBoss && filt.view.dex_folded == std::vector<int>{5});  // (kept for the launch)
 
     // the victory's Rewards / Report: the switch over the results only, a new page key, and each victory opens on the Rewards
     Instance won;

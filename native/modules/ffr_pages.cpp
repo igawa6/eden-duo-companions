@@ -2651,7 +2651,7 @@ std::vector<DexRow> DexList(const GameState& s, const View& v) {
         const BestiaryEntry& e = s.bestiary[i];
         if (DexHiding(e, s, v.dex_filters)) continue;
         if (!last || e.race.value != last->race.value) rows.push_back({int(i), true});
-        rows.push_back({int(i), false});
+        if (std::find(v.dex_folded.begin(), v.dex_folded.end(), e.race.value) == v.dex_folded.end()) rows.push_back({int(i), false});
         last = &e;
     }
 
@@ -2702,7 +2702,8 @@ std::string DexRowKey(const GameState& s, const View& v, const DexRow& r) {
         const int members = int(std::count_if(s.bestiary.begin(), s.bestiary.end(), [&](const BestiaryEntry& o) {
             return o.race.value == e.race.value && !DexHiding(o, s, v.dex_filters);
         }));
-        return "dx:h:" + std::to_string(members) + ":" + std::to_string(e.race.value) + ":" + e.race.name;
+        const bool folded = std::find(v.dex_folded.begin(), v.dex_folded.end(), e.race.value) != v.dex_folded.end();
+        return "dx:h:" + std::to_string(folded) + ":" + std::to_string(members) + ":" + std::to_string(e.race.value) + ":" + e.race.name;
     }
 
     return "dx:e:" + std::to_string(e.id == v.dex_sel) + ":" + std::to_string(e.boss) + ":" + std::to_string(e.level) + ":" +
@@ -2714,9 +2715,12 @@ Canvas DexRowPicture(const std::string& key, const Art& a) {
     const int x = 4, w = kDexListW - 8;
     int n[5] = {};
     char name[64] = {};
-    if (key.rfind("dx:h:", 0) == 0 && std::sscanf(key.c_str() + 5, "%d:%d:%63[^\n]", &n[0], &n[1], name) >= 2) {  // a race's header
-        c.Text(*a.bold, RaceLabel(a, {n[1], name}), x + 8, 52, 30, kGold, Align::Left, float(w - 80), kShadow);
-        c.Text(*a.regular, std::to_string(n[0]), x + w - 14, 52, 24, kInkFaint, Align::Right, 0, kShadow);
+    if (key.rfind("dx:h:", 0) == 0 && std::sscanf(key.c_str() + 5, "%d:%d:%d:%63[^\n]", &n[0], &n[1], &n[2], name) >= 3) {  // a header
+        // ▼ open, ▶ folded; the group's name and how many it shows
+        if (n[0]) c.Triangle(x + 8, 30, x + 8, 50, x + 24, 40, kGold);
+        else c.Triangle(x + 6, 32, x + 26, 32, x + 16, 48, kGold);
+        c.Text(*a.bold, RaceLabel(a, {n[2], name}), x + 36, 52, 30, kGold, Align::Left, float(w - 100), kShadow);
+        c.Text(*a.regular, std::to_string(n[1]), x + w - 14, 52, 24, kInkFaint, Align::Right, 0, kShadow);
         GlowLine(c, x + 4, kDexRowH - 14, w - 8, kLineDim);
         return c;
     }

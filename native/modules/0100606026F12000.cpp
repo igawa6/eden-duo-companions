@@ -833,6 +833,7 @@ uint64_t ViewKey(const ffr::View& v) {
     mix(uint64_t(v.eq_member)), mix(uint64_t(v.eq_slot)), mix(uint64_t(v.eq_scroll)), mix(uint64_t(v.act)), mix(uint64_t(v.quest_act)), mix(uint64_t(v.wearable_known));
     mix(uint64_t(v.busy_unit + 1)), mix(uint64_t(v.busy_slot + 1)), mix(uint64_t(v.quest_cat)), mix(uint64_t(v.quest_scroll)), mix(uint64_t(v.quest_sel + 1));
     mix(uint64_t(v.party_page)), mix(uint64_t(v.battle_view)), mix(uint64_t(v.victory_view)), mix(uint64_t(v.drawer_monsters)), mix(uint64_t(v.drawer_loot) + 2), mix(uint64_t(v.markers) + 4), mix(uint64_t(v.dialog_scroll)), mix(uint64_t(v.dex_sel + 1)), mix(uint64_t(v.dex_sort)), mix(uint64_t(v.dex_filters) + 8), mix(uint64_t(v.dex_rail + 1) + 16);
+    for (int race : v.dex_folded) mix(uint64_t(race) + 32);
     for (int id : v.wearable) mix(uint64_t(id));
     for (auto& f : v.fx) { mix(uint64_t(f.unit)), mix(uint64_t(f.slot + 1)); for (char ch : f.text) mix(uint64_t(uint8_t(ch))); }
     return k;
@@ -869,7 +870,7 @@ void StepTalk(Instance* in, const ffr::TalkState& t, ffr::GameState& s) {
         k.off_ms = 0;
         const ffr::View kept = v;  // (the Bestiary's sort and filters hold for the launch)
         v = ffr::View{};
-        v.dex_sort = kept.dex_sort, v.dex_filters = kept.dex_filters;
+        v.dex_sort = kept.dex_sort, v.dex_filters = kept.dex_filters, v.dex_folded = kept.dex_folded;
         in->dex = {};
         in->battle_changes = {};
     }
@@ -1302,7 +1303,10 @@ void OpenBestiary(Instance* in, int id) {
     v.tab = ffr::kTabBestiary, v.member = -1, v.dex_sel = id;
     in->talk.automatic = false, in->map_fallback = false;
     for (const ffr::BestiaryEntry& e : in->state.bestiary)
-        if (e.id == id) v.dex_filters &= ~ffr::DexHiding(e, in->state, v.dex_filters);
+        if (e.id == id) {  // (its group unfolded too)
+            v.dex_filters &= ~ffr::DexHiding(e, in->state, v.dex_filters);
+            v.dex_folded.erase(std::remove(v.dex_folded.begin(), v.dex_folded.end(), e.race.value), v.dex_folded.end());
+        }
     const auto rows = ffr::DexList(in->state, v);
     for (int i = 0; i < int(rows.size()); ++i)
         if (!rows[size_t(i)].header && in->state.bestiary[size_t(rows[size_t(i)].entry)].id == id) JumpDex(in, i);
@@ -1528,12 +1532,19 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         v.dialog_scroll = 0;
         FillDialog(in, in->state);
         Play(in, kSndCursor);
-    } else if (a == "drow") {  // a row of the Bestiary's list (the host names it): an entry is chosen (again: none), a header nothing
-        const int i = arg >= 0 && arg < ffr::kDexMaxRows ? ffr::DexEntryAt(in->state, v, int(arg)) : -1;
-        if (v.tab != ffr::kTabBestiary || i < 0) return EDEN_DSMOD_FALSE;
-        const int id = in->state.bestiary[size_t(i)].id;
-        v.dex_sel = v.dex_sel == id ? -1 : id;
-        Play(in, v.dex_sel < 0 ? kSndCancel : kSndCursor);
+    } else if (a == "drow") {  // a row of the Bestiary's list (the host names it): an entry is chosen (again: none), a header folds
+        const auto rows = ffr::DexList(in->state, v);
+        if (v.tab != ffr::kTabBestiary || arg < 0 || arg >= int64_t(rows.size())) return EDEN_DSMOD_FALSE;
+        const ffr::BestiaryEntry& e = in->state.bestiary[size_t(rows[size_t(arg)].entry)];
+        if (rows[size_t(arg)].header) {  // its group folded to it, or unfolded
+            const auto at = std::find(v.dex_folded.begin(), v.dex_folded.end(), e.race.value);
+            if (at == v.dex_folded.end()) v.dex_folded.push_back(e.race.value);
+            else v.dex_folded.erase(at);
+            Play(in, kSndCursor);
+        } else {
+            v.dex_sel = v.dex_sel == e.id ? -1 : e.id;
+            Play(in, v.dex_sel < 0 ? kSndCancel : kSndCursor);
+        }
     } else if (a == "dsort") {  // a tab of the Bestiary's sorts: its sort, the list in its order at once, from its top
         if (v.tab != ffr::kTabBestiary || arg < 0 || arg >= ffr::kDexSortCount || arg == v.dex_sort) return EDEN_DSMOD_FALSE;
         v.dex_sort = int(arg);
@@ -1544,6 +1555,7 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         const auto races = ffr::DexRaces(in->state, v);
         if (v.tab != ffr::kTabBestiary || arg < 0 || arg >= int64_t(races.size())) return EDEN_DSMOD_FALSE;
         v.dex_rail = races[size_t(arg)].value;
+        v.dex_folded.erase(std::remove(v.dex_folded.begin(), v.dex_folded.end(), v.dex_rail), v.dex_folded.end());  // (unfolded)
         const auto rows = ffr::DexList(in->state, v);
         for (int i = 0; i < int(rows.size()); ++i)
             if (rows[size_t(i)].header && in->state.bestiary[size_t(rows[size_t(i)].entry)].race.value == v.dex_rail) {

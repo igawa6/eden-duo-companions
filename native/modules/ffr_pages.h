@@ -33,6 +33,7 @@ struct View {
     int dex_sort = 0;  // DexSort, kept for the launch (another game keeps it)
     int dex_filters = 0;  // DexFilter bits, kept for the launch too
     int dex_rail = -1;    // the group the rail jumped to last (its race value; -1 none): its cell lit
+    std::vector<int> dex_folded;  // the groups folded to their header (race values), kept for the launch
     bool drawer_monsters = false, drawer_loot = false;  // the Map tab's drawers, open (closed at each launch and game)
     bool markers = true;  // the Map tab's markers shown (the Markers box: a persisted flag the module reads)
     int battle_view = 0;             // the battle page: 0 the commands, 1 the turn order
@@ -114,7 +115,8 @@ constexpr const char* kDexFilterNames[3] = {"Boss", "Here", "Undefeated"};
 constexpr int kDexFilterX[3] = {kDexX, kDexX + 124, kDexX + 248}, kDexFilterW[3] = {120, 120, 160};
 bool DexHereKnown(const GameState& s);
 int DexHiding(const BestiaryEntry& e, const GameState& s, int filters);  // the filters that leave it out (0: shown)
-// The list as it shows: the entries the filters keep, in their groups, a header above each (none for a group with nothing shown)
+// The list as it shows: the entries the filters keep, in their groups, a header above each (none for a group with nothing shown); a
+// folded group (View::dex_folded) shows its header alone
 std::vector<DexRow> DexList(const GameState& s, const View& v);
 // The rail: the groups the list shows, in its order; a cell's key (rl:<lit>:<value>:<name>) and picture (kDexRailW x kDexRailH); its
 // label, the game's own when it is short (7 letters at most), else the entry name cut to 4 letters ("Plan."), "Other" without a race
