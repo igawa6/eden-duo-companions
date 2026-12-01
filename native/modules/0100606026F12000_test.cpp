@@ -7,6 +7,7 @@
 #include <cstring>
 #include <map>
 #include <memory>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -555,21 +556,19 @@ void Bestiary() {
     ffr::View v;
     v.tab = ffr::kTabBestiary;
     ffr::ComposePage(c, s, v, art);  // empty
-    CHECK(ffr::BestiaryHit(s, v, 100, 200) == -1 && ffr::ListCount(s, v) == 0);
+    CHECK(ffr::DexEntryAt(s, 0) == -1 && ffr::DexRows(s.bestiary).empty());
     for (int id = 1; id <= 15; ++id) s.bestiary.push_back({id, 1, 10, 100, 5, 30, id, false});
     // (changed: no race read, one "Other" group, its header the list's first row)
-    CHECK(ffr::ListCount(s, v) == 16 && ffr::ListRows(v) == ffr::kDexRows);
-    CHECK(ffr::BestiaryHit(s, v, 100, ffr::kDexY + 8 + 5) == -1 && ffr::BestiaryHit(s, v, 100, ffr::kDexY + 8 + ffr::kDexRowH + 5) == 0);
-    CHECK(ffr::BestiaryHit(s, v, 100, ffr::kDexY + 4) == -1 && ffr::BestiaryHit(s, v, ffr::kDexX + ffr::kDexW + 5, 200) == -1);
-    v.dex_scroll = 7;  // the list scrolled: the tap lands on the entry shown there; the last rows are past the 15 entries
-    CHECK(ffr::BestiaryHit(s, v, 100, ffr::kDexY + 8 + 5) == 6 && ffr::BestiaryHit(s, v, 100, ffr::kDexY + 8 + 8 * ffr::kDexRowH + 5) == 14);
-    v.dex_scroll = 11;
-    CHECK(ffr::BestiaryHit(s, v, 100, ffr::kDexY + 8 + 5 * ffr::kDexRowH + 5) == -1);
+    CHECK(ffr::DexRows(s.bestiary).size() == 16);
+    CHECK(ffr::DexEntryAt(s, 0) == -1 && ffr::DexEntryAt(s, 1) == 0);
+    CHECK(ffr::DexEntryAt(s, -1) == -1 && ffr::DexEntryAt(s, 16) == -1);  // (a row the list does not have)
+    // the host scrolls the list: a tap names its row, whatever the offset; the last rows hold the last entries
+    CHECK(ffr::DexEntryAt(s, 7) == 6 && ffr::DexEntryAt(s, 15) == 14);
     v.dex_sel = 12;  // the card follows the id, not the row
     ffr::ComposePage(c, s, v, art);
     s.bestiary.insert(s.bestiary.begin(), {99, 1, 1, 1, 1, 1, 0, false});  // the list grew above it: still the same enemy
     ffr::ComposePage(c, s, v, art);
-    CHECK(s.bestiary[size_t(ffr::BestiaryHit(s, v, 100, ffr::kDexY + 8 + 5))].id == 10 && v.dex_sel == 12);
+    CHECK(s.bestiary[size_t(ffr::DexEntryAt(s, 13))].id == 12 && v.dex_sel == 12);
     // Logs is the sixth tab. Battle takes the whole screen.
     CHECK(ffr::kTabCount == 6 && ffr::kTabBestiary == 4 && ffr::kTabDialog == 5 && ffr::kTabBattle == ffr::kTabCount);
     for (int tab = 0; tab < ffr::kTabCount; ++tab) {
@@ -1798,12 +1797,10 @@ void BestiaryRaces() {
     t.bestiary = grouped;
     ffr::View v;
     v.tab = ffr::kTabBestiary;
-    CHECK(ffr::ListCount(t, v) == 8);
-    auto at_row = [](int r) { return ffr::kDexY + 8 + r * ffr::kDexRowH + 5; };
-    CHECK(ffr::BestiaryHit(t, v, 100, at_row(0)) == -1 && ffr::BestiaryHit(t, v, 100, at_row(1)) == 0 && ffr::BestiaryHit(t, v, 100, at_row(3)) == -1);
-    CHECK(ffr::BestiaryHit(t, v, 100, at_row(7)) == 4 && ffr::BestiaryHit(t, v, 100, at_row(8)) == -1);
-    v.dex_scroll = 3;
-    CHECK(ffr::BestiaryHit(t, v, 100, at_row(0)) == -1 && ffr::BestiaryHit(t, v, 100, at_row(1)) == 2);
+    CHECK(ffr::DexRows(t.bestiary).size() == 8);
+    CHECK(ffr::DexEntryAt(t, 0) == -1 && ffr::DexEntryAt(t, 1) == 0 && ffr::DexEntryAt(t, 3) == -1);
+    CHECK(ffr::DexEntryAt(t, 7) == 4 && ffr::DexEntryAt(t, 8) == -1);
+    CHECK(ffr::DexEntryAt(t, 3) == -1 && ffr::DexEntryAt(t, 4) == 2);
     v.dex_sel = 4;
     ffr::Canvas c(ffr::kW, ffr::kH);
     ffr::ComposePage(c, t, v, art);
@@ -1861,12 +1858,12 @@ void BestiarySorts() {
     CHECK(plain_ids(9) == plain_ids(ffr::kDexByEncounter));
 
     // the selector sits under the list, inside the page, clear of the list's rows and of the tab bar; the page draws each sort
-    CHECK(ffr::kDexSortY >= ffr::kDexY + ffr::kDexRows * ffr::kDexRowH + 16 && ffr::kDexSortY + ffr::kDexSortH <= ffr::kTabBarY);
+    CHECK(ffr::kDexSortY >= ffr::kDexListY + ffr::kDexListH + 8 && ffr::kDexSortY + ffr::kDexSortH <= ffr::kTabBarY);
     ffr::GameState t = Usable();
     t.bestiary = ffr::SortBestiary(met, ffr::kDexByName, art);
     ffr::View v;
     v.tab = ffr::kTabBestiary;
-    CHECK(ffr::BestiaryHit(t, v, 100, ffr::kDexSortY + 10) == -1);  // the selector is not a row
+    CHECK(ffr::kDexListY + ffr::kDexListH <= ffr::kDexSortY);  // the selector is not in the list's region
     for (int sort = 0; sort < ffr::kDexSortCount; ++sort) {
         v.dex_sort = sort;
         ffr::Canvas c(ffr::kW, ffr::kH);
@@ -1940,6 +1937,51 @@ void BestiaryRewards() {
     const auto key = t.Hash();
     t.bestiary[0].gil = 5;
     CHECK(t.Hash() != key);
+}
+
+// The Bestiary's list in the host's scroll region: one picture per row (a header or an entry), keyed by what it shows, so a new choice
+// changes two rows' keys alone; a tap names its row; a jump's target (a pixel of the region's 1 px rows, applied right after a reset)
+// puts a row at the top, its group's header with it when both fit, and stops at the list's end
+void DexScroll() {
+    // 300 monsters in 16 groups (15 races and "Other"): 316 rows, within the manifest's repeat
+    std::vector<ffr::BestiaryEntry> big;
+    for (int i = 0; i < 300; ++i) {
+        ffr::BestiaryEntry e{i + 1};
+        if (i % 16) e.race = {i % 16, "Race" + std::to_string(i % 16)};
+        big.push_back(e);
+    }
+    ffr::GameState s;
+    s.bestiary = ffr::GroupBestiary(big);
+    const auto rows = ffr::DexRows(s.bestiary);
+    CHECK(rows.size() == 316 && int(rows.size()) <= ffr::kDexMaxRows);
+    ffr::View v;
+    v.dex_sel = s.bestiary[5].id;
+    std::vector<std::string> before, after;
+    for (const auto& r : rows) before.push_back(ffr::DexRowKey(s, v, r));
+    v.dex_sel = s.bestiary[40].id;
+    for (const auto& r : rows) after.push_back(ffr::DexRowKey(s, v, r));
+    int changed = 0;
+    for (size_t i = 0; i < rows.size(); ++i) changed += before[i] != after[i];
+    CHECK(changed == 2 && std::set<std::string>(after.begin(), after.end()).size() == rows.size());
+    CHECK(ffr::DexEntryAt(s, 0) == -1 && ffr::DexEntryAt(s, 1) == 0 && ffr::DexEntryAt(s, 315) == 299 && ffr::DexEntryAt(s, 316) == -1);
+    // the jump: a row in its header's first view brings the header to the top; one further down comes to the top itself; the end
+    constexpr int rh = ffr::kDexRowH, view = ffr::kDexListH, end = 316 * rh - 1;
+    CHECK(ffr::DexJumpTarget(rows, 3) == view - 1);                    // (the first group's header, row 0, at the top)
+    CHECK(ffr::DexJumpTarget(rows, 20) == 20 * rh + view - 1);         // (row 20: the second group's header)
+    CHECK(ffr::DexJumpTarget(rows, 36) == 36 * rh + view - 1);         // (16 rows below its header: itself at the top)
+    CHECK(ffr::DexJumpTarget(rows, 315) == end && ffr::DexJumpTarget(rows, 310) == end);  // (the last view: the end)
+    CHECK(ffr::DexJumpTarget(rows, 400) == -1 && ffr::DexJumpTarget({}, 0) == -1);
+    // the rows' pictures draw at the row's size
+    ffr::Font none;
+    ffr::Art art;
+    art.image = [](const std::string&) -> const ffr::Image* { return nullptr; };
+    art.text = [](const std::string&, const std::string&) { return std::string(); };
+    art.regular = art.bold = art.title = &none;
+    for (const std::string& key : {after[0], after[41]}) {
+        const ffr::Canvas c = ffr::DexRowPicture(key, art);
+        CHECK(c.w() == ffr::kDexW && c.h() == ffr::kDexRowH);
+    }
+    CHECK(ffr::DexRowPicture("dx:?", art).w() == ffr::kDexW);  // (a key it cannot read: a blank row)
 }
 
 // The map's drawers: the monsters met on the map shown (this launch's battles: their locations), and what they drop (UNIT_PARAMETER's
@@ -2122,8 +2164,8 @@ void SavedBestiary() {
     art.text = [](const std::string&, const std::string&) { return std::string(); };
     art.regular = art.bold = art.title = &none;
     ffr::View v;
-    v.tab = ffr::kTabBestiary, v.dex_scroll = 55, v.dex_sel = 159;  // (the "Other" header above them)
-    CHECK(ffr::ListCount(s, v) == 64 && s.bestiary[size_t(ffr::BestiaryHit(s, v, 100, ffr::kDexY + 8 + 8 * ffr::kDexRowH + 5))].id == 159);
+    v.tab = ffr::kTabBestiary, v.dex_sel = 159;  // (the "Other" header above them)
+    CHECK(ffr::DexRows(s.bestiary).size() == 64 && s.bestiary[size_t(ffr::DexEntryAt(s, 63))].id == 159);
     ffr::Canvas c(ffr::kW, ffr::kH);
     ffr::ComposePage(c, s, v, art);
     CHECK(c.pixels()[3] == 255);
@@ -2733,6 +2775,7 @@ int main(int argc, char** argv) {
     BestiarySorts();
     BestiaryRewards();
     MapDrawers();
+    DexScroll();
     Weaknesses();
     BattleAffinities();
     Statuses();

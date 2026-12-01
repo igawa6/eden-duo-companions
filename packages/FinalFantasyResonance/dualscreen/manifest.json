@@ -260,9 +260,9 @@
    "action": "itap",
    "argument": "$payload"
   },
-  "dtap": {
+  "drow": {
    "kind": "module",
-   "action": "dtap",
+   "action": "drow",
    "argument": "$payload"
   },
   "dsort": {
@@ -1349,19 +1349,40 @@
      "on_swipe_down": "scroll_up"
     },
     {
-     "type": "rect",
+     "type": "image",
      "rect": [
-      0,
-      132,
-      540,
-      772
+      30,
+      140,
+      500,
+      84
      ],
-     "color": "#00000000",
-     "on_tap": "dtap",
+     "src_bind": "ffr.dex.row{i}",
+     "src_hold": false,
      "need_bind": "ffr.bestiary",
-     "payload": "$tap",
-     "on_swipe_up": "scroll_down",
-     "on_swipe_down": "scroll_up"
+     "repeat": 640,
+     "repeat_bind": "ffr.dex.n",
+     "repeat_dy": 84,
+     "on_tap": "drow",
+     "payload": "{i}",
+     "id": "ffr_dex_{i}",
+     "scroll": {
+      "id": "ffr.dex",
+      "rect": [
+       30,
+       140,
+       500,
+       756
+      ],
+      "row_h": 1,
+      "count_bind": "ffr.dex.h",
+      "follow_bind": "ffr.dex.follow",
+      "reset_bind": "ffr.dex.reset",
+      "show_bind": "ffr.bestiary",
+      "fling": true,
+      "bar": "#FFE0B860",
+      "bar_track": "#40FFFFFF",
+      "bar_w": 6
+     }
     },
     {
      "type": "rect",

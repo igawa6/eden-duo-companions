@@ -75,10 +75,10 @@ class Manifest(unittest.TestCase):
         widgets = manifest["pages"][0]["widgets"]
         self.assertEqual(manifest["actions"]["dsort"], {"kind": "module", "action": "dsort", "argument": 0})
         sort = next(w for w in widgets if w.get("on_tap") == "dsort")
-        rows = next(w for w in widgets if w.get("on_tap") == "dtap")
+        rows = next(w for w in widgets if w.get("on_tap") == "drow")["scroll"]
         self.assertEqual(sort["need_bind"], "ffr.bestiary")
         self.assertEqual(sort["rect"], [30, 912, 500, 48])  # ffr_pages.h kDexX, kDexSortY, kDexW, kDexSortH
-        self.assertLessEqual(rows["rect"][1] + rows["rect"][3], sort["rect"][1])  # the list's area stops above it
+        self.assertLessEqual(rows["rect"][1] + rows["rect"][3], sort["rect"][1])  # the list's region stops above it
         self.assertLessEqual(sort["rect"][1] + sort["rect"][3], 968)  # above the tab bar
 
     def test_static_background(self):
@@ -135,3 +135,21 @@ class Manifest(unittest.TestCase):
         self.assertIn("ffr.markers", manifest["persist_flags"])  # kept from one session to the next
         box = next(w for w in manifest["pages"][0]["widgets"] if w.get("on_tap") == "markers")
         self.assertEqual(box["need_bind"], "ffr.map.markers")
+
+    def test_bestiary_list(self):
+        manifest = json.loads(MANIFEST.read_text())
+        row = next(w for w in manifest["pages"][0]["widgets"] if w.get("on_tap") == "drow")
+        region = row["scroll"]
+        # the host scrolls it: 1 px rows (its height as the count), the module's jump (reset, then follow), fling and a bar
+        self.assertEqual({k: region[k] for k in ("row_h", "count_bind", "follow_bind", "reset_bind", "show_bind", "fling")},
+                         {"row_h": 1, "count_bind": "ffr.dex.h", "follow_bind": "ffr.dex.follow", "reset_bind": "ffr.dex.reset",
+                          "show_bind": "ffr.bestiary", "fling": True})
+        self.assertEqual(region["rect"], [30, 140, 500, 756])  # ffr_pages.h kDexX, kDexListY, kDexW, kDexListH
+        self.assertGreater(region.get("bar", 0), "")
+        # one picture per row (kDexRowH), as many as kDexMaxRows, each tap naming its row; no swipe left on the list
+        self.assertEqual((row["repeat"], row["repeat_bind"], row["repeat_dy"], row["payload"]), (640, "ffr.dex.n", 84, "{i}"))
+        self.assertEqual((row["rect"][3], row["src_bind"], row["src_hold"]), (84, "ffr.dex.row{i}", False))
+        self.assertEqual(manifest["actions"]["drow"], {"kind": "module", "action": "drow", "argument": "$payload"})
+        self.assertNotIn("dtap", manifest["actions"])
+        on_list = [w for w in manifest["pages"][0]["widgets"] if w.get("need_bind") == "ffr.bestiary"]
+        self.assertFalse(any("on_swipe_up" in w or "on_swipe_down" in w for w in on_list))

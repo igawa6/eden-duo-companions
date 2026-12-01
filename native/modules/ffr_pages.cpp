@@ -2393,10 +2393,9 @@ bool UseTargetOk(const UnitState& u, const ConsumableInfo& c, const char** why) 
     return true;
 }
 
-int ListRows(const View& v) { return v.tab == kTabBestiary ? kDexRows : v.tab == kTabQuests ? kQuestRows : v.item_cat == 0 ? kUseRows : v.item_cat == 1 ? kEqRows : kItemRows; }
+int ListRows(const View& v) { return v.tab == kTabQuests ? kQuestRows : v.item_cat == 0 ? kUseRows : v.item_cat == 1 ? kEqRows : kItemRows; }
 
 int ListCount(const GameState& s, const View& v) {
-    if (v.tab == kTabBestiary) return int(DexRows(s.bestiary).size());
     if (v.tab == kTabQuests) return int(QuestsOf(s, v.quest_cat).size());
     if (v.item_cat != 1) return int(ItemsOf(s, v.item_cat).size());
     const auto roster = Roster(s);
@@ -2506,39 +2505,12 @@ constexpr const char* kNotRead = "Not readable yet";
 namespace {
 void BestiaryTab(Canvas& c, const GameState& s, const View& v, const Art& a) {
     const auto& dex = s.bestiary;
-    const int n = int(dex.size()), listh = kDexRows * kDexRowH + 16;
-    Panel(c, a, kDexX, kDexY, kDexW, listh);
+    const int n = int(dex.size()), listh = kDexListH + 16;
+    Panel(c, a, kDexX, kDexY, kDexW, listh);  // (the host draws the rows over it, in its scroll region)
     if (!n) {
         c.Text(*a.bold, "No enemy met yet", kW / 2, 430, 40, kInkDim, Align::Center, kW - 120, kShadow);
         c.Text(*a.regular, "Enemies you fight are listed here.", kW / 2, 490, 28, kInkFaint, Align::Center, kW - 120, kShadow);
         return;
-    }
-    // the list: each race's header, then its enemies
-    const auto rows = DexRows(dex);
-    for (int r = 0; r < kDexRows; ++r) {
-        const int i = v.dex_scroll + r;
-        if (i >= int(rows.size())) break;
-        const BestiaryEntry& e = dex[size_t(rows[size_t(i)].entry)];
-        const int y = kDexY + 8 + r * kDexRowH, x = kDexX + 8, w = kDexW - 16;
-        if (rows[size_t(i)].header) {
-            const int members = int(std::count_if(dex.begin(), dex.end(), [&](const BestiaryEntry& o) { return o.race.value == e.race.value; }));
-            c.Text(*a.bold, RaceLabel(a, e.race), x + 8, y + 52, 30, kGold, Align::Left, float(w - 80), kShadow);
-            c.Text(*a.regular, std::to_string(members), x + w - 14, y + 52, 24, kInkFaint, Align::Right, 0, kShadow);
-            GlowLine(c, x + 4, y + kDexRowH - 14, w - 8, kLineDim);
-            continue;
-        }
-        const bool sel = e.id == v.dex_sel;
-        if (sel) {
-            c.Fill(x, y, w, kDexRowH - 6, C(0xE02A5568));
-            c.Frame(x, y, w, kDexRowH - 6, 2, kLine);
-        }
-        BattleUnit face;
-        face.enemy = true, face.id = e.id, face.face = e.face;
-        if (const Image* f = TimelineFace(a, face)) c.BlitFit(*f, x + 8, y + 6, 60, 60, 1.f);
-        c.Text(*a.bold, UnitName(a, e.id), x + 80, y + 38, 30, sel ? kInk : kInkDim, Align::Left, float(w - 200), kShadow);
-        const std::string lv = e.level > 0 ? "Lv " + std::to_string(e.level) : std::string();
-        if (!lv.empty()) c.Text(*a.regular, lv, x + w - 14, y + 38, 26, kInkFaint, Align::Right, 0, kShadow);
-        if (e.boss) c.Text(*a.bold, "Boss", x + 80, y + 66, 20, kGold);
     }
     // the sort's selector under the list (a tap cycles it), with the count
     const std::string sort = kDexSortNames[v.dex_sort >= 0 && v.dex_sort < kDexSortCount ? v.dex_sort : 0];
@@ -2647,13 +2619,62 @@ std::string RaceLabel(const Art& a, const Race& r) {
     return text.empty() || text == "None" ? r.name : text;
 }
 
-int BestiaryHit(const GameState& s, const View& v, int x, int y) {
-    if (x < kDexX || x >= kDexX + kDexW || y < kDexY + 8) return -1;
+int DexEntryAt(const GameState& s, int row) {
     const auto rows = DexRows(s.bestiary);
-    const int i = v.dex_scroll + (y - kDexY - 8) / kDexRowH;
-    const bool entry = i >= 0 && i < int(rows.size()) && i < v.dex_scroll + kDexRows && !rows[size_t(i)].header;
+    const bool entry = row >= 0 && row < int(rows.size()) && !rows[size_t(row)].header;
 
-    return entry ? rows[size_t(i)].entry : -1;
+    return entry ? rows[size_t(row)].entry : -1;
+}
+
+std::string DexRowKey(const GameState& s, const View& v, const DexRow& r) {
+    const BestiaryEntry& e = s.bestiary[size_t(r.entry)];
+    if (r.header) {
+        const int members = int(std::count_if(s.bestiary.begin(), s.bestiary.end(), [&](const BestiaryEntry& o) { return o.race.value == e.race.value; }));
+        return "dx:h:" + std::to_string(members) + ":" + std::to_string(e.race.value) + ":" + e.race.name;
+    }
+
+    return "dx:e:" + std::to_string(e.id == v.dex_sel) + ":" + std::to_string(e.boss) + ":" + std::to_string(e.level) + ":" +
+           std::to_string(e.face) + ":" + std::to_string(e.id);
+}
+
+Canvas DexRowPicture(const std::string& key, const Art& a) {
+    Canvas c(kDexW, kDexRowH);
+    const int x = 8, w = kDexW - 16;
+    int n[5] = {};
+    char name[64] = {};
+    if (key.rfind("dx:h:", 0) == 0 && std::sscanf(key.c_str() + 5, "%d:%d:%63[^\n]", &n[0], &n[1], name) >= 2) {  // a race's header
+        c.Text(*a.bold, RaceLabel(a, {n[1], name}), x + 8, 52, 30, kGold, Align::Left, float(w - 80), kShadow);
+        c.Text(*a.regular, std::to_string(n[0]), x + w - 14, 52, 24, kInkFaint, Align::Right, 0, kShadow);
+        GlowLine(c, x + 4, kDexRowH - 14, w - 8, kLineDim);
+        return c;
+    }
+    if (key.rfind("dx:e:", 0) != 0 || std::sscanf(key.c_str() + 5, "%d:%d:%d:%d:%d", &n[0], &n[1], &n[2], &n[3], &n[4]) != 5) return c;
+
+    // an entry: chosen, boss, level, face, id
+    const bool sel = n[0];
+    if (sel) {
+        c.Fill(x, 0, w, kDexRowH - 6, C(0xE02A5568));
+        c.Frame(x, 0, w, kDexRowH - 6, 2, kLine);
+    }
+    BattleUnit face;
+    face.enemy = true, face.id = n[4], face.face = n[3];
+    if (const Image* f = TimelineFace(a, face)) c.BlitFit(*f, x + 8, 6, 60, 60, 1.f);
+    c.Text(*a.bold, UnitName(a, n[4]), x + 80, 38, 30, sel ? kInk : kInkDim, Align::Left, float(w - 200), kShadow);
+    if (n[2] > 0) c.Text(*a.regular, "Lv " + std::to_string(n[2]), x + w - 14, 38, 26, kInkFaint, Align::Right, 0, kShadow);
+    if (n[1]) c.Text(*a.bold, "Boss", x + 80, 66, 20, kGold);
+
+    return c;
+}
+
+int DexJumpTarget(const std::vector<DexRow>& rows, int row) {
+    if (row < 0 || row >= int(rows.size())) return -1;
+    int header = row;
+    while (header > 0 && !rows[size_t(header)].header) --header;
+
+    // the header too when the row fits below it in one view; then the view's last pixel, from the top (the list's end at most)
+    const int top = (row - header + 1) * kDexRowH <= kDexListH ? header * kDexRowH : row * kDexRowH;
+
+    return std::min(top + kDexListH - 1, int(rows.size()) * kDexRowH - 1);
 }
 
 void Background(Canvas& c, bool logo) {

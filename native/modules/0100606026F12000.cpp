@@ -355,6 +355,12 @@ struct Instance {
     } talk;
     ffr::BestiaryLog dex;               // the enemies met in this game (cleared with the dialog log when another game is loaded)
     ffr::BattleStats stats;             // the battle's own record (the victory's Report)
+    // The Bestiary's list, scrolled by the host: its rows' keys (made again with a new page), a jump (a reset of the region, then
+    // its follow target, held a moment so that it lands, then let go: -1, the finger's again)
+    std::vector<std::string> dex_keys, dex_names;
+    std::string dex_keys_page;
+    int dex_reset = 0, dex_follow = -1;
+    uint64_t dex_follow_until = 0;
     bool field_seen = false;            // the last full read was out of a battle: the next battle's start is seen
 
 };
@@ -794,7 +800,6 @@ void ItemsView(Instance* in, const EdenDsmodHostApi* host) {
     {
         const auto& dex = in->state.bestiary;  // (the enemies met and the save's monsters)
         if (std::none_of(dex.begin(), dex.end(), [&](const ffr::BestiaryEntry& e) { return e.id == v.dex_sel; })) v.dex_sel = -1;
-        v.dex_scroll = std::max(0, std::min(v.dex_scroll, int(ffr::DexRows(dex).size()) - ffr::kDexRows));
     }
     v.quest_scroll = std::max(0, std::min(v.quest_scroll, int(quests.size()) - ffr::kQuestRows));
 }
@@ -827,7 +832,7 @@ uint64_t ViewKey(const ffr::View& v) {
     auto mix = [&](uint64_t x) { k = (k ^ x) * 1099511628211ull; };
     mix(uint64_t(v.eq_member)), mix(uint64_t(v.eq_slot)), mix(uint64_t(v.eq_scroll)), mix(uint64_t(v.act)), mix(uint64_t(v.quest_act)), mix(uint64_t(v.wearable_known));
     mix(uint64_t(v.busy_unit + 1)), mix(uint64_t(v.busy_slot + 1)), mix(uint64_t(v.quest_cat)), mix(uint64_t(v.quest_scroll)), mix(uint64_t(v.quest_sel + 1));
-    mix(uint64_t(v.party_page)), mix(uint64_t(v.battle_view)), mix(uint64_t(v.victory_view)), mix(uint64_t(v.drawer_monsters)), mix(uint64_t(v.drawer_loot) + 2), mix(uint64_t(v.markers) + 4), mix(uint64_t(v.dialog_scroll)), mix(uint64_t(v.dex_scroll)), mix(uint64_t(v.dex_sel + 1)), mix(uint64_t(v.dex_sort));
+    mix(uint64_t(v.party_page)), mix(uint64_t(v.battle_view)), mix(uint64_t(v.victory_view)), mix(uint64_t(v.drawer_monsters)), mix(uint64_t(v.drawer_loot) + 2), mix(uint64_t(v.markers) + 4), mix(uint64_t(v.dialog_scroll)), mix(uint64_t(v.dex_sel + 1)), mix(uint64_t(v.dex_sort));
     for (int id : v.wearable) mix(uint64_t(id));
     for (auto& f : v.fx) { mix(uint64_t(f.unit)), mix(uint64_t(f.slot + 1)); for (char ch : f.text) mix(uint64_t(uint8_t(ch))); }
     return k;
@@ -1226,6 +1231,22 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
             host->publish_text(host->userdata, "ffr.map.dlh_src", (std::string(kKeys) + "dh:l:" + (in->view.drawer_loot ? "1" : "0")).c_str());
         }
     }
+    {  // the Bestiary's list: its rows' keys while it shows (made again with each new page), its size and its jump always
+        const auto rows = ffr::DexRows(in->state.bestiary);
+        const int n = std::min(int(rows.size()), ffr::kDexMaxRows);
+        if (in->dex_keys_page != in->page_key) {
+            in->dex_keys_page = in->page_key;
+            in->dex_keys.clear();
+            for (int i = 0; i < n; ++i) in->dex_keys.push_back(std::string(kKeys) + ffr::DexRowKey(in->state, in->view, rows[size_t(i)]));
+        }
+        while (int(in->dex_names.size()) < n) in->dex_names.push_back("ffr.dex.row" + std::to_string(in->dex_names.size()));
+        host->publish_i64(host->userdata, "ffr.dex.n", n);
+        host->publish_i64(host->userdata, "ffr.dex.h", int64_t(n) * ffr::kDexRowH);
+        host->publish_i64(host->userdata, "ffr.dex.reset", in->dex_reset);
+        host->publish_i64(host->userdata, "ffr.dex.follow", NowMs() < in->dex_follow_until ? in->dex_follow : -1);
+        if (in->view.tab == ffr::kTabBestiary)
+            for (int i = 0; i < n && i < int(in->dex_keys.size()); ++i) host->publish_text(host->userdata, in->dex_names[size_t(i)].c_str(), in->dex_keys[size_t(i)].c_str());
+    }
     host->publish_text(host->userdata, "ffr.page", in->page_key.c_str());
     {  // the quest's detail picture: its strips while it shows the chosen quest (ffr.qtext_id: a new quest scrolls back to the top)
         int sel = -1;
@@ -1261,15 +1282,21 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
 
 void Tick(void*, const EdenDsmodHostApi*) {}
 
-// state_mu held. The Bestiary on this monster, its row in view (its group's header just above it)
+// state_mu held. The Bestiary's list to this row (ffr::DexJumpTarget): the region resets, then follows the target a moment
+void JumpDex(Instance* in, int row) {
+    in->dex_follow = ffr::DexJumpTarget(ffr::DexRows(in->state.bestiary), row);
+    in->dex_follow_until = NowMs() + 500;
+    ++in->dex_reset;
+}
+
+// state_mu held. The Bestiary on this monster, its row in view (its group's header with it when both fit)
 void OpenBestiary(Instance* in, int id) {
     ffr::View& v = in->view;
     v.tab = ffr::kTabBestiary, v.member = -1, v.dex_sel = id;
     in->talk.automatic = false, in->map_fallback = false;
     const auto rows = ffr::DexRows(in->state.bestiary);
     for (int i = 0; i < int(rows.size()); ++i)
-        if (!rows[size_t(i)].header && in->state.bestiary[size_t(rows[size_t(i)].entry)].id == id)
-            v.dex_scroll = std::max(0, std::min(i - 1, int(rows.size()) - ffr::kDexRows));
+        if (!rows[size_t(i)].header && in->state.bestiary[size_t(rows[size_t(i)].entry)].id == id) JumpDex(in, i);
 }
 
 EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
@@ -1492,9 +1519,8 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         v.dialog_scroll = 0;
         FillDialog(in, in->state);
         Play(in, kSndCursor);
-    } else if (a == "dtap") {  // the Bestiary tab: the tap point packed as x << 32 | y, relative to the area (from the list's top)
-        const int x = int(int32_t(uint64_t(arg) >> 32)), y = int(int32_t(uint64_t(arg) & 0xffffffffu)) + ffr::kDexY;
-        const int i = ffr::BestiaryHit(in->state, v, x, y);
+    } else if (a == "drow") {  // a row of the Bestiary's list (the host names it): an entry is chosen (again: none), a header nothing
+        const int i = arg >= 0 && arg < ffr::kDexMaxRows ? ffr::DexEntryAt(in->state, int(arg)) : -1;
         if (v.tab != ffr::kTabBestiary || i < 0) return EDEN_DSMOD_FALSE;
         const int id = in->state.bestiary[size_t(i)].id;
         v.dex_sel = v.dex_sel == id ? -1 : id;
@@ -1502,12 +1528,13 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
     } else if (a == "dsort") {  // the Bestiary's sort selector: the next sort, the list in its order at once, from its top
         if (v.tab != ffr::kTabBestiary) return EDEN_DSMOD_FALSE;
         v.dex_sort = (v.dex_sort + 1) % ffr::kDexSortCount;
-        v.dex_scroll = 0;
+        ++in->dex_reset;  // (the list from its top)
         in->state.bestiary = ffr::SortBestiary(ffr::MergeBestiary(in->dex.entries, in->state), v.dex_sort, Words(in));
         Play(in, kSndCursor);
     } else if (a == "scroll") {
+        if (v.tab == ffr::kTabBestiary) return EDEN_DSMOD_FALSE;  // (the host scrolls the Bestiary's list)
         const int n = ffr::ListCount(in->state, v), rows = ffr::ListRows(v);
-        int& first = v.tab == ffr::kTabBestiary ? v.dex_scroll : v.tab == ffr::kTabQuests ? v.quest_scroll : v.item_cat == 1 ? v.eq_scroll : v.item_scroll;
+        int& first = v.tab == ffr::kTabQuests ? v.quest_scroll : v.item_cat == 1 ? v.eq_scroll : v.item_scroll;
         const int s = std::max(0, std::min(first + int(arg) * (rows - 1), n - rows));
         if (s == first) return EDEN_DSMOD_FALSE;
         first = s;
@@ -1785,6 +1812,7 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         const ffr::Art a = PageArt(in);
         return send(k[4] == 'm' ? ffr::MonsterDrawer(s, map_id, a) : ffr::LootDrawer(s, map_id, a));
     }
+    if (k.rfind("dx:", 0) == 0) return send(ffr::DexRowPicture(k, PageArt(in)));  // a row of the Bestiary's list
     if (k.rfind("chk:", 0) == 0 && k.size() >= 5) return send(ffr::MarkersBox(k[4] == '1', in->assets.bold));  // chk:<ticked>
     if (k.rfind("dh:", 0) == 0 && k.size() >= 6) return send(ffr::DrawerHandle(k[3] == 'm', k[5] == '1'));  // dh:<m | l>:<open>
     if (k == "blank") return send(ffr::Canvas(4, 4));  // transparent

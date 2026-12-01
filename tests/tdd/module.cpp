@@ -279,18 +279,17 @@ void SessionChecks() {
         dex.dex.entries.push_back(e);
     }
     dex.state.bestiary = dex.dex.entries;
-    dex.view.dex_sel = 10, dex.view.dex_scroll = 1;
+    dex.view.dex_sel = 10;
     auto order = [&] { std::vector<int> o; for (auto& e : dex.state.bestiary) o.push_back(e.id); return o; };
     const auto unsorted = ViewKey(dex.view);
     assert(OnAction(&dex, "dsort", 0) == EDEN_DSMOD_TRUE && dex.view.dex_sort == ffr::kDexByName);
-    assert(ViewKey(dex.view) != unsorted && dex.view.dex_sel == 10 && dex.view.dex_scroll == 0);
+    assert(ViewKey(dex.view) != unsorted && dex.view.dex_sel == 10 && dex.dex_reset == 1);  // (the list back at its top)
     assert(OnAction(&dex, "dsort", 0) == EDEN_DSMOD_TRUE && dex.view.dex_sort == ffr::kDexByLevel);
     assert((order() == std::vector<int>{30, 20, 10}) && dex.view.dex_sel == 10);
     assert(OnAction(&dex, "dsort", 0) == EDEN_DSMOD_TRUE && OnAction(&dex, "dsort", 0) == EDEN_DSMOD_TRUE);
     assert(dex.view.dex_sort == ffr::kDexByEncounter && (order() == std::vector<int>{30, 10, 20}));
     // a tap on the header chooses nothing; off the Bestiary, the selector does nothing
-    const int64_t header = int64_t(100) << 32 | 10;
-    assert(OnAction(&dex, "dtap", header) == EDEN_DSMOD_FALSE && dex.view.dex_sel == 10);
+    assert(OnAction(&dex, "drow", 0) == EDEN_DSMOD_FALSE && dex.view.dex_sel == 10);
     dex.view.tab = ffr::kTabParty;
     assert(OnAction(&dex, "dsort", 0) == EDEN_DSMOD_FALSE && dex.view.dex_sort == ffr::kDexByEncounter);
     dex.view.dex_sort = ffr::kDexByWins;
@@ -330,7 +329,11 @@ void SessionChecks() {
     const auto rows = ffr::DexRows(maps.state.bestiary);
     int bat_row = -1;
     for (int i = 0; i < int(rows.size()); ++i) if (!rows[size_t(i)].header && maps.state.bestiary[size_t(rows[size_t(i)].entry)].id == 6) bat_row = i;
-    assert(bat_row >= maps.view.dex_scroll && bat_row < maps.view.dex_scroll + ffr::kDexRows);
+    auto jumped = Published(maps, 1);  // (the list scrolls to its row: a reset, then the follow target, held a moment)
+    assert(jumped.ints["ffr.dex.follow"] == ffr::DexJumpTarget(rows, bat_row) && jumped.ints["ffr.dex.reset"] == 1);
+    assert(Published(maps, 1).ints["ffr.dex.follow"] == ffr::DexJumpTarget(rows, bat_row));
+    maps.dex_follow_until = 0;  // (the moment past: the list is the finger's again)
+    assert(Published(maps, 1).ints["ffr.dex.follow"] == -1);
     maps.view.tab = ffr::kTabMap;
     OnAction(&maps, "drawer", 0);
     assert(!maps.view.drawer_monsters && OnAction(&maps, "mtap", second) == EDEN_DSMOD_FALSE);  // (closed: nothing to tap)
@@ -354,6 +357,30 @@ void SessionChecks() {
     on = Published(world, 1), off = Published(world, 0);
     assert(on.texts.count("ffr.map.lm0.src") && !off.texts.count("ffr.map.lm0.src") && !off.texts.count("ffr.map.lmn0.src"));
     assert(on.texts.count("ffr.map.isl0_0.src") && off.texts.count("ffr.map.isl0_0.src"));
+
+    // the Bestiary's list: the module publishes its rows' keys while it shows (with their count and height, always); a tap on a row
+    // chooses its entry (again: none), on a header nothing
+    Instance list;
+    std::vector<ffr::BestiaryEntry> many;
+    for (int i = 0; i < 300; ++i) {
+        ffr::BestiaryEntry e{i + 1};
+        if (i % 16) e.race = {i % 16, "Race" + std::to_string(i % 16)};
+        many.push_back(e);
+    }
+    list.state = Loaded();
+    list.state.bestiary = ffr::GroupBestiary(many);
+    list.view.tab = ffr::kTabBestiary;
+    auto listed = Published(list, 1);
+    assert(listed.ints["ffr.dex.n"] == 316 && listed.ints["ffr.dex.h"] == 316 * ffr::kDexRowH && listed.texts.count("ffr.dex.row315"));
+    assert(listed.texts["ffr.dex.row1"].rfind("module:ffr:dx:", 0) == 0 && listed.ints["ffr.dex.follow"] == -1);
+    list.view.tab = ffr::kTabMap;
+    listed = Published(list, 1);
+    assert(!listed.texts.count("ffr.dex.row0") && listed.ints["ffr.dex.h"] == 316 * ffr::kDexRowH);
+    list.view.tab = ffr::kTabBestiary;
+    const int first = list.state.bestiary[0].id;
+    assert(OnAction(&list, "drow", 1) == EDEN_DSMOD_TRUE && list.view.dex_sel == first);
+    assert(OnAction(&list, "drow", 1) == EDEN_DSMOD_TRUE && list.view.dex_sel == -1);
+    assert(OnAction(&list, "drow", 0) == EDEN_DSMOD_FALSE && OnAction(&list, "drow", 316) == EDEN_DSMOD_FALSE);
 
     // the victory's Rewards / Report: the switch over the results only, a new page key, and each victory opens on the Rewards
     Instance won;

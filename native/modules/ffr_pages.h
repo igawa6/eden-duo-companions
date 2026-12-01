@@ -28,8 +28,8 @@ struct View {
     int eq_member = 0, eq_slot = 0, eq_scroll = 0;
     // Quests: 0 main story, 1 side quests; the list's scroll and the quest shown (index in the list, -1 none)
     int quest_cat = 0, quest_scroll = 0, quest_sel = -1;
-    // Bestiary: the list's scroll and the enemy shown (its unit id, -1 none: the choice stays with the enemy as the list grows)
-    int dex_scroll = 0, dex_sel = -1;
+    // Bestiary: the enemy shown (its unit id, -1 none: the choice stays with the enemy as the list grows; the host scrolls the list)
+    int dex_sel = -1;
     int dex_sort = 0;  // DexSort, kept for the launch (another game keeps it)
     bool drawer_monsters = false, drawer_loot = false;  // the Map tab's drawers, open (closed at each launch and game)
     bool markers = true;  // the Map tab's markers shown (the Markers box: a persisted flag the module reads)
@@ -92,10 +92,21 @@ HeaderSpec HeaderOf(const GameState& s, const View& v);
 // The Dialog page's log, the whole width (a swipe scrolls it; Latest jumps back to the newest line)
 constexpr int kDialogLogX = 0, kDialogLatestY = kTabBarY - 86, kDialogLatestH = 76;
 
-// The Bestiary tab: the enemy list on the left (one tap area from the top of the list, the module hit-tests it), the card on the right
-constexpr int kDexX = 30, kDexY = 132, kDexW = 500, kDexRowH = 84, kDexRows = 9;
-// The list's entry (index in GameState::bestiary) at the point, -1 none (a header chooses nothing)
-int BestiaryHit(const GameState& s, const View& v, int x, int y);
+// The Bestiary tab: the enemy list on the left, the card on the right. The list is the host's own scroll region (kDexList*): one
+// module picture per row, kDexRowH tall, a tap naming its row; the region's rows are 1 px, so that a jump sets its exact offset.
+constexpr int kDexX = 30, kDexY = 132, kDexW = 500, kDexRowH = 84;
+constexpr int kDexListY = kDexY + 8, kDexListH = 9 * kDexRowH;
+constexpr int kDexMaxRows = 640;  // the manifest's repeat (rows past it are not shown): 300 monsters in 16 groups fit
+struct DexRow;
+// The entry (index in GameState::bestiary) of the list's row `row`, -1 for a header or a row the list does not have
+int DexEntryAt(const GameState& s, int row);
+// A row's picture: its key ("dx:..." under module:ffr:) names what it shows (a header: its race and count; an entry: chosen, boss,
+// level, face, id), so a new choice re-keys two rows alone; the picture is drawn from the key (kDexW x kDexRowH)
+std::string DexRowKey(const GameState& s, const View& v, const DexRow& r);
+Canvas DexRowPicture(const std::string& key, const Art& a);
+// A jump to row `row`: the follow target (a pixel of the region's content, applied right after its reset, offset 0) that shows the row
+// at the top, its group's header with it when both fit in the view, the list's end at most; -1 for a row the list does not have
+int DexJumpTarget(const std::vector<DexRow>& rows, int row);
 // The list in its groups: by race, in the enum's order, "Other" (no race) last; the order within a group kept
 std::vector<BestiaryEntry> GroupBestiary(std::vector<BestiaryEntry> list);
 // The list's rows: a header above each group (entry: the group's first), then the group's entries (entry: index in the list)
@@ -110,7 +121,7 @@ std::vector<DexRow> DexRows(const std::vector<BestiaryEntry>& dex);
 enum DexSort { kDexByEncounter = 0, kDexByName, kDexByLevel, kDexByWins, kDexSortCount };
 constexpr const char* kDexSortNames[kDexSortCount] = {"Encounter", "Name", "Level", "Wins"};
 // The selector, under the list (one tap area: the manifest's dsort)
-constexpr int kDexSortY = kDexY + kDexRows * kDexRowH + 16 + 8, kDexSortH = 48;
+constexpr int kDexSortY = kDexListY + kDexListH + 16, kDexSortH = 48;
 std::vector<BestiaryEntry> SortBestiary(std::vector<BestiaryEntry> list, int sort, const Art& a);
 // A race's name as the game words it (ST_UI_Libra UI_Libra_Race_<entry>), else its entry name; "Other" without a race
 std::string RaceLabel(const Art& a, const Race& r);
