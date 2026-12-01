@@ -5,8 +5,11 @@
 // member table, the FPakEntry header check, the ooz wrapper's hash guard (synthetic Kraken
 // blocks), texture/art helpers, font styling and the party reader on canned guest memory.
 //
-// Real-data checks run when DQ3_PAK names your own merged Nicola-Switch.pak (Switch 1.1.0.0):
-// every pinned member is read, hash-checked, Oodle-decoded and decoded (textures, font atlas).
+// Both build profiles (dq3_build.h): every check runs on the 1.1.0.0 profile; the build gating, the
+// member table and the code-pinned readers are checked again on the 1.1.2 profile (TestBuildProfiles).
+//
+// Real-data checks (1.1.0.0 profile) run when DQ3_PAK names your own merged Nicola-Switch.pak (Switch
+// 1.1.0.0): every pinned member is read, hash-checked, Oodle-decoded and decoded (textures, font atlas).
 // Nothing from the game is stored in this repository.
 
 #include <algorithm>
@@ -106,9 +109,10 @@ void TestMemberTable() {
         CHECK(total == m.compressed_size);
         CHECK(m.block_size >= (m.blocks.size() == 1 ? m.size : 1));
         CHECK(static_cast<u64>(m.block_size) * m.blocks.size() >= m.size);
-        CHECK(m.offset + m.header_bytes + m.compressed_size <= dq3::PakSize);
+        CHECK(m.offset + m.header_bytes + m.compressed_size <= dq3::ActivePak().size);
     }
     CHECK(dq3::Member(dq3::MemberId::MapWindowBase).blocks.size() == 8);
+    CHECK(dq3::Member(dq3::MemberId::MapWindowBase).offset == (dq3::IsV112() ? 26836306 : 26725330));
     CHECK(dq3::TextureLayout(dq3::MemberId::FontBold) == std::nullopt);
     CHECK(dq3::TextureLayout(dq3::MemberId::StatusIcon)->width == 192);
 }
@@ -436,16 +440,19 @@ struct FakeGuest {
 constexpr u64 MainBase = 0x80000000ULL, MainSize = 0x5c00000ULL;
 
 void PutPins(FakeGuest& g) {
-    // The accessors with the real 1.1.0 ADRP/ADD words (page and offset are image-relative).
+    // The accessors with the real 1.1.0 ADRP/ADD words (page and offset are image-relative). On 1.1.2
+    // both accessors sit 0xA0 later in the same 4 KiB page, so the same words reach the same slots.
+    const u64 acc_at = dq3::IsV112() ? 0x87441c : 0x87437c, names_at = dq3::IsV112() ? 0x112d8ec : 0x112d84c;
     const u32 acc[] = {0xd0026d88, 0x910ba108, 0xf9400108, 0xf9429508, 0x91006100, 0xd65f03c0};
-    g.Put(MainBase + 0x87437c, acc, sizeof(acc));
+    CHECK(dq3::Pins()[0].offset == acc_at);
+    g.Put(MainBase + acc_at, acc, sizeof(acc));
     std::vector<u32> names = dq3::Pins()[1].words;
-    CHECK(dq3::Pins()[1].offset == 0x112d84c);
+    CHECK(dq3::Pins()[1].offset == names_at);
     names[0] = 0xf0024eb7;
     names[1] = 0x912502f7;
-    g.Put(MainBase + 0x112d84c, names.data(), names.size() * 4);
+    g.Put(MainBase + names_at, names.data(), names.size() * 4);
     for (const auto& pin : dq3::Pins())
-        if (pin.offset != 0x87437c && pin.offset != 0x112d84c)
+        if (pin.offset != acc_at && pin.offset != names_at)
             g.Put(MainBase + pin.offset, pin.words.data(), pin.words.size() * 4);
 }
 
@@ -514,10 +521,12 @@ void TestReader() {
     CHECK(roots.g_slot == MainBase + 0x56262e8 && roots.name_pool == MainBase + 0x5b04940);
     const u64 slot = roots.g_slot;
 
-    // A changed pinned word fails closed with the location.
-    g.At(MainBase + 0x8d08d8)[0] ^= 4;
-    CHECK(dq3::Resolve(read, MainBase, MainSize, roots).starts_with("code pin main+0x8d08d0 word 2"));
-    g.At(MainBase + 0x8d08d8)[0] ^= 4;
+    // A changed pinned word fails closed with the location (the status builder: 1.1.2 is +0xA0).
+    const u64 status_pin = dq3::IsV112() ? 0x8d0970 : 0x8d08d0;
+    g.At(MainBase + status_pin + 8)[0] ^= 4;
+    CHECK(dq3::Resolve(read, MainBase, MainSize, roots)
+              .starts_with(dq3::IsV112() ? "code pin main+0x8d0970 word 2" : "code pin main+0x8d08d0 word 2"));
+    g.At(MainBase + status_pin + 8)[0] ^= 4;
     CHECK(dq3::Resolve(read, MainBase, MainSize, roots).empty());
 
     dq3::PartySnapshot snap;
@@ -3920,6 +3929,92 @@ void TestMapImageSwap() {
     }
 }
 
+// The build gating and the per-build profiles (dq3_build.h): the module accepts exactly the 1.1.0.0 and
+// 1.1.2 build ids (SupportsBuild / Create use BuildFromId), and each profile carries its own archive,
+// member table and code pins (1.1.2 values from eden-duo-companions #62).
+void PutWords(FakeGuest& g, u64 at, std::initializer_list<u32> words) {
+    const std::vector<u32> v{words};
+    g.Put(MainBase + at, v.data(), v.size() * 4);
+}
+void PutRecordAndMenuPins(FakeGuest& g, bool v112) {
+    const u64 d = v112 ? 0xa0 : 0; // every pin of these two routes moved by +0xA0 in 1.1.2
+    PutWords(g, 0x877c8c + d, {0x910a0315, 0xb9428b08, 0xb942b709});
+    PutWords(g, 0x877ce4 + d, {0x52800289});
+    PutWords(g, 0x877e04 + d, {0xb9400909, 0x11000529, 0xb9000909});
+    PutWords(g, 0xae8f10 + d, {0xf9403ee9, 0x390382e8, 0xb94132e8, 0xb90102e8, 0xb980a2e8, 0x8b081128});
+    PutWords(g, 0xae8dcc + d, {0x910382f5});
+    PutWords(g, 0xae8ddc + d, {0x390386e8});
+    PutWords(g, 0xaeb2d4 + d, {0xb9809a69, 0x5280050a, 0x9b0a7d29, 0xf9401a68, 0xf940a908, 0xf9400bf3, 0xb8696901});
+    PutWords(g, 0xaeb338 + d, {0xb9809a68, 0x5280050a, 0x9b0a7d08, 0xf9401a75, 0xf940aaa9, 0xb8686928, 0x321b0108});
+    PutWords(g, 0xaec628 + d, {0xf9401a95, 0xb9809a88, 0xf94092a9, 0x8b081128});
+    PutWords(g, 0xaa54d8 + d, {0x52800028, 0xaa1303e0, 0xf9400bf5, 0xb9008a68});
+    PutWords(g, 0xae9010 + d, {0x52800048, 0xb9008a68});
+    PutWords(g, 0xaa5520 + d, {0x52800068, 0xaa1303e0, 0xb9008a68});
+}
+
+void TestBuildProfiles() {
+    using dq3::GameBuild;
+    // gating: both full ids, nothing else (short ids, lower case, the base game, empty)
+    CHECK(dq3::BuildFromId("4F41309B39EEBE5E1B8F2729B8105C3500000000000000000000000000000000") == GameBuild::V110);
+    CHECK(dq3::BuildFromId("A6BD61CFB142E663F59F4D92B4ED047400000000000000000000000000000000") == GameBuild::V112);
+    CHECK(!dq3::BuildFromId("4F41309B39EEBE5E"));
+    CHECK(!dq3::BuildFromId("A6BD61CFB142E663"));
+    CHECK(!dq3::BuildFromId("a6bd61cfb142e663f59f4d92b4ed047400000000000000000000000000000000"));
+    CHECK(!dq3::BuildFromId("0000000000000000000000000000000000000000000000000000000000000000"));
+    CHECK(!dq3::BuildFromId(""));
+
+    const auto offsets = [] {
+        std::vector<u64> v;
+        for (u32 i = 0; i < static_cast<u32>(dq3::MemberId::Count); ++i)
+            v.push_back(dq3::Member(static_cast<dq3::MemberId>(i)).offset);
+        return v;
+    };
+    dq3::SetActiveBuild(GameBuild::V110);
+    CHECK(dq3::ActivePak().path == "romfs:Nicola/Content/Paks/Nicola-Switch.pak");
+    CHECK(dq3::ActivePak().size == 7392078816ULL);
+    CHECK(dq3::Pins()[0].offset == 0x87437c && dq3::Pins()[1].offset == 0x112d84c);
+    CHECK(dq3::MapImagePins()[0].member.offset == 513401157);
+    CHECK(dq3::WrongLine(0) == U"This companion is made for Ver. 1.1.0.0.");
+    CHECK(dq3::ActiveWrongFooter().find(U"4F41309B39EEBE5E") != std::u32string_view::npos);
+    const auto off110 = offsets();
+    const std::size_t sizes110[] = {dq3::Pins().size(), dq3::MapImagePins().size(), dq3::SpritePins().size(),
+                                    dq3::MonsterSpritePins().size(), dq3::ElementTexturePins().size()};
+    {
+        FakeGuest g;
+        PutRecordAndMenuPins(g, false);
+        const dq3::GuestRead read = [&g](u64 at, void* out, std::size_t n) { return g.Read(at, out, n); };
+        CHECK(dq3::ResolveRecord(read, MainBase, MainSize).empty());
+        CHECK(dq3::ResolveBattleMenu(read, MainBase, MainSize).empty());
+        dq3::SetActiveBuild(GameBuild::V112); // a 1.1.0.0 image on the 1.1.2 profile fails closed
+        CHECK(!dq3::ResolveRecord(read, MainBase, MainSize).empty());
+        CHECK(!dq3::ResolveBattleMenu(read, MainBase, MainSize).empty());
+    }
+
+    dq3::SetActiveBuild(GameBuild::V112);
+    CHECK(dq3::ActivePak().path == "romfs:Nicola/Content/Paks/Nicola-Switch_0_P.pak");
+    CHECK(dq3::ActivePak().size == 7392407840ULL);
+    CHECK(dq3::Pins()[0].offset == 0x87441c && dq3::Pins()[1].offset == 0x112d8ec);
+    CHECK(dq3::MapImagePins()[0].member.offset == 513461413);
+    CHECK(dq3::WrongLine(0) == U"This companion is made for Ver. 1.1.2.");
+    CHECK(dq3::ActiveWrongFooter().find(U"A6BD61CFB142E663") != std::u32string_view::npos);
+    const auto off112 = offsets();
+    const std::size_t sizes112[] = {dq3::Pins().size(), dq3::MapImagePins().size(), dq3::SpritePins().size(),
+                                    dq3::MonsterSpritePins().size(), dq3::ElementTexturePins().size()};
+    CHECK(std::equal(std::begin(sizes110), std::end(sizes110), std::begin(sizes112)));
+    CHECK(off110 != off112);
+    {
+        FakeGuest g;
+        PutRecordAndMenuPins(g, true);
+        const dq3::GuestRead read = [&g](u64 at, void* out, std::size_t n) { return g.Read(at, out, n); };
+        CHECK(dq3::ResolveRecord(read, MainBase, MainSize).empty());
+        CHECK(dq3::ResolveBattleMenu(read, MainBase, MainSize).empty());
+        dq3::SetActiveBuild(GameBuild::V110); // and a 1.1.2 image on the 1.1.0.0 profile
+        CHECK(!dq3::ResolveRecord(read, MainBase, MainSize).empty());
+        CHECK(!dq3::ResolveBattleMenu(read, MainBase, MainSize).empty());
+    }
+    dq3::SetActiveBuild(GameBuild::V110);
+}
+
 int main() {
     // Debug/test build: a rejected non-ASCII byte string is counted as a failure (see TestAsciiTextPath)
     // instead of stopping at the assert, so every view and helper check below also proves its call sites ASCII.
@@ -3959,8 +4054,21 @@ int main() {
     run(TestJournalView);
     run(TestSharedHelpers);
     run(TestAsciiTextPath);
+    run(TestBuildProfiles);
+    // the 1.1.2 profile: the member table and the code-pinned party reader again
+    dq3::SetActiveBuild(dq3::GameBuild::V112);
+    run(TestMemberTable);
+    run(TestReader);
+    dq3::SetActiveBuild(dq3::GameBuild::V110);
     dq3::ClearFNameCache();
     const bool real = TestRealArchive();
+    if (real) {
+        // the archive caches filled from the 1.1.0.0 archive go when the process switches to 1.1.2
+        CHECK(dq3::CachedMapData() && dq3::CachedInfoData() && dq3::CachedGameText());
+        dq3::SelectBuild(dq3::GameBuild::V112);
+        CHECK(!dq3::CachedMapData() && !dq3::CachedInfoData() && !dq3::CachedGameText() && !dq3::CachedBattleData());
+        dq3::SelectBuild(dq3::GameBuild::V110);
+    }
     CHECK(unexpected_non_ascii == 0);
     if (failures) {
         std::fprintf(stderr, "%d check(s) failed\n", failures);

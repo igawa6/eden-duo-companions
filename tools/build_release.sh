@@ -241,9 +241,9 @@ if want ctr; then
     --build-id D614A20DDE59E4D7 --build-id DFCFAFF44673EF2B
 fi
 if want dq3; then
-  pkg DragonQuest3HD2D DragonQuest3HD2DDS "${DQ3_VERSION:-1.0.0}" --min-runtime 18 \
+  pkg DragonQuest3HD2D DragonQuest3HD2DDS "${DQ3_VERSION:-1.1.0}" --min-runtime 18 \
     --module "linux-x86_64=$DQ3_LINUX_SO" --module "android-arm64-v8a=$DQ3_ANDROID_SO" \
-    --build-id 4F41309B39EEBE5E
+    --build-id 4F41309B39EEBE5E --build-id A6BD61CFB142E663
 fi
 if want ce; then
   pkg ChainedEchoes ChainedEchoesDS "${CE_VERSION:-1.0.0}" --min-runtime 18 \

@@ -40,14 +40,24 @@ bool IsSystemArtKey(std::string_view key);
 /// Composes a system key (nullopt when the key is not one or a member failed its checks).
 std::optional<Image> ComposeSystemArt(const RangeReader& read, std::string_view key, std::string* why = nullptr);
 
-/// The refusal copy of sys/wrong (module case: the build is the supported one, the code pins are not).
+/// The refusal copy of sys/wrong (module case: the build is a supported one, the code pins are not), per
+/// build profile (dq3_build.h): it names the running version.
 inline constexpr std::u32string_view WrongTitle = U"This version isn't supported";
-inline constexpr std::u32string_view WrongLines[3] = {U"This companion is made for Ver. 1.1.0.0.",
-                                                      U"Your game's code does not match it.",
-                                                      U"Remove game mods or patches to use it."};
+inline constexpr std::u32string_view WrongLines[BuildCount][3] = {
+    {U"This companion is made for Ver. 1.1.0.0.", U"Your game's code does not match it.",
+     U"Remove game mods or patches to use it."},
+    {U"This companion is made for Ver. 1.1.2.", U"Your game's code does not match it.",
+     U"Remove game mods or patches to use it."}};
 /// sys/quiet: the wrong-patch screen after OK (frame, logo, this note, the footer).
 inline constexpr std::u32string_view QuietLines[2] = {U"The companion is off for this game.",
                                                       U"Tap anywhere to show the notice again."};
-inline constexpr std::u32string_view WrongFooter = U"Supported: Ver. 1.1.0.0 \u00b7 build 4F41309B39EEBE5E";
+inline constexpr std::u32string_view WrongFooter[BuildCount] = {
+    U"Supported: Ver. 1.1.0.0 \u00b7 build 4F41309B39EEBE5E", U"Supported: Ver. 1.1.2 \u00b7 build A6BD61CFB142E663"};
+inline std::u32string_view WrongLine(int k) {
+    return WrongLines[static_cast<int>(ActiveBuild())][k];
+}
+inline std::u32string_view ActiveWrongFooter() {
+    return WrongFooter[static_cast<int>(ActiveBuild())];
+}
 
 } // namespace dq3
