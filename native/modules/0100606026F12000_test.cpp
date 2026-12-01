@@ -556,19 +556,19 @@ void Bestiary() {
     ffr::View v;
     v.tab = ffr::kTabBestiary;
     ffr::ComposePage(c, s, v, art);  // empty
-    CHECK(ffr::DexEntryAt(s, 0) == -1 && ffr::DexRows(s.bestiary).empty());
+    CHECK(ffr::DexEntryAt(s, v, 0) == -1 && ffr::DexRows(s.bestiary).empty());
     for (int id = 1; id <= 15; ++id) s.bestiary.push_back({id, 1, 10, 100, 5, 30, id, false});
     // (changed: no race read, one "Other" group, its header the list's first row)
     CHECK(ffr::DexRows(s.bestiary).size() == 16);
-    CHECK(ffr::DexEntryAt(s, 0) == -1 && ffr::DexEntryAt(s, 1) == 0);
-    CHECK(ffr::DexEntryAt(s, -1) == -1 && ffr::DexEntryAt(s, 16) == -1);  // (a row the list does not have)
+    CHECK(ffr::DexEntryAt(s, v, 0) == -1 && ffr::DexEntryAt(s, v, 1) == 0);
+    CHECK(ffr::DexEntryAt(s, v, -1) == -1 && ffr::DexEntryAt(s, v, 16) == -1);  // (a row the list does not have)
     // the host scrolls the list: a tap names its row, whatever the offset; the last rows hold the last entries
-    CHECK(ffr::DexEntryAt(s, 7) == 6 && ffr::DexEntryAt(s, 15) == 14);
+    CHECK(ffr::DexEntryAt(s, v, 7) == 6 && ffr::DexEntryAt(s, v, 15) == 14);
     v.dex_sel = 12;  // the card follows the id, not the row
     ffr::ComposePage(c, s, v, art);
     s.bestiary.insert(s.bestiary.begin(), {99, 1, 1, 1, 1, 1, 0, false});  // the list grew above it: still the same enemy
     ffr::ComposePage(c, s, v, art);
-    CHECK(s.bestiary[size_t(ffr::DexEntryAt(s, 13))].id == 12 && v.dex_sel == 12);
+    CHECK(s.bestiary[size_t(ffr::DexEntryAt(s, v, 13))].id == 12 && v.dex_sel == 12);
     // Logs is the sixth tab. Battle takes the whole screen.
     CHECK(ffr::kTabCount == 6 && ffr::kTabBestiary == 4 && ffr::kTabDialog == 5 && ffr::kTabBattle == ffr::kTabCount);
     for (int tab = 0; tab < ffr::kTabCount; ++tab) {
@@ -1798,9 +1798,9 @@ void BestiaryRaces() {
     ffr::View v;
     v.tab = ffr::kTabBestiary;
     CHECK(ffr::DexRows(t.bestiary).size() == 8);
-    CHECK(ffr::DexEntryAt(t, 0) == -1 && ffr::DexEntryAt(t, 1) == 0 && ffr::DexEntryAt(t, 3) == -1);
-    CHECK(ffr::DexEntryAt(t, 7) == 4 && ffr::DexEntryAt(t, 8) == -1);
-    CHECK(ffr::DexEntryAt(t, 3) == -1 && ffr::DexEntryAt(t, 4) == 2);
+    CHECK(ffr::DexEntryAt(t, v, 0) == -1 && ffr::DexEntryAt(t, v, 1) == 0 && ffr::DexEntryAt(t, v, 3) == -1);
+    CHECK(ffr::DexEntryAt(t, v, 7) == 4 && ffr::DexEntryAt(t, v, 8) == -1);
+    CHECK(ffr::DexEntryAt(t, v, 3) == -1 && ffr::DexEntryAt(t, v, 4) == 2);
     v.dex_sel = 4;
     ffr::Canvas c(ffr::kW, ffr::kH);
     ffr::ComposePage(c, t, v, art);
@@ -1964,7 +1964,7 @@ void DexScroll() {
     int changed = 0;
     for (size_t i = 0; i < rows.size(); ++i) changed += before[i] != after[i];
     CHECK(changed == 2 && std::set<std::string>(after.begin(), after.end()).size() == rows.size());
-    CHECK(ffr::DexEntryAt(s, 0) == -1 && ffr::DexEntryAt(s, 1) == 0 && ffr::DexEntryAt(s, 315) == 299 && ffr::DexEntryAt(s, 316) == -1);
+    CHECK(ffr::DexEntryAt(s, v, 0) == -1 && ffr::DexEntryAt(s, v, 1) == 0 && ffr::DexEntryAt(s, v, 315) == 299 && ffr::DexEntryAt(s, v, 316) == -1);
     // the jump: a row in its header's first view brings the header to the top; one further down comes to the top itself; the end
     constexpr int rh = ffr::kDexRowH, view = ffr::kDexListH, end = 316 * rh - 1;
     CHECK(ffr::DexJumpTarget(rows, 3) == view - 1);                    // (the first group's header, row 0, at the top)
@@ -1983,6 +1983,42 @@ void DexScroll() {
         CHECK(c.w() == ffr::kDexW && c.h() == ffr::kDexRowH);
     }
     CHECK(ffr::DexRowPicture("dx:?", art).w() == ffr::kDexW);  // (a key it cannot read: a blank row)
+}
+
+// The Bestiary's filters, combined: the bosses, the monsters met on the player's map (no effect while it is not known), those never won
+// against (no record included); the list keeps its groups, a group with nothing shown has no header
+void DexFilters() {
+    ffr::GameState s;
+    s.map.valid = true, s.map.map_id = 2010;
+    auto entry = [](int id, int race, bool boss, int defeats, int map) {
+        ffr::BestiaryEntry e{id};
+        e.race = {race, "R" + std::to_string(race)}, e.boss = boss, e.defeats = defeats;
+        if (map) e.locations[map] = "";
+        return e;
+    };
+    s.bestiary = {entry(1, 1, true, 3, 2010), entry(2, 1, false, 0, 2010), entry(3, 2, false, -1, 0), entry(4, 2, true, 0, 1000)};
+    ffr::View v;
+    CHECK(ffr::DexList(s, v).size() == 6 && ffr::DexHiding(s.bestiary[0], s, 0) == 0);
+    auto ids = [&](int filters) {
+        v.dex_filters = filters;
+        std::vector<int> out;
+        for (const auto& r : ffr::DexList(s, v)) out.push_back(r.header ? -s.bestiary[size_t(r.entry)].race.value : s.bestiary[size_t(r.entry)].id);
+        return out;
+    };
+    CHECK(ids(ffr::kDexBoss) == std::vector<int>({-1, 1, -2, 4}));
+    CHECK(ids(ffr::kDexHere) == std::vector<int>({-1, 1, 2}));               // (race 2's header goes with its monsters)
+    CHECK(ids(ffr::kDexUndefeated) == std::vector<int>({-1, 2, -2, 3, 4}));  // (no record counts as undefeated)
+    CHECK(ids(ffr::kDexBoss | ffr::kDexUndefeated) == std::vector<int>({-2, 4}));
+    CHECK(ids(ffr::kDexBoss | ffr::kDexHere | ffr::kDexUndefeated).empty());
+    CHECK(ffr::DexHiding(s.bestiary[1], s, ffr::kDexBoss | ffr::kDexHere) == ffr::kDexBoss);
+    // the map not known: Here does nothing
+    s.map.valid = false;
+    CHECK(ids(ffr::kDexHere).size() == 6 && !ffr::DexHereKnown(s));
+    // a tap names the row of the list as it shows; the header counts what it shows
+    s.map.valid = true;
+    v.dex_filters = ffr::kDexUndefeated;
+    CHECK(ffr::DexEntryAt(s, v, 1) == 1 && ffr::DexEntryAt(s, v, 3) == 2);
+    CHECK(ffr::DexRowKey(s, v, ffr::DexList(s, v)[2]).rfind("dx:h:2:", 0) == 0);
 }
 
 // The map's drawers: the monsters met on the map shown (this launch's battles: their locations), and what they drop (UNIT_PARAMETER's
@@ -2166,7 +2202,7 @@ void SavedBestiary() {
     art.regular = art.bold = art.title = &none;
     ffr::View v;
     v.tab = ffr::kTabBestiary, v.dex_sel = 159;  // (the "Other" header above them)
-    CHECK(ffr::DexRows(s.bestiary).size() == 64 && s.bestiary[size_t(ffr::DexEntryAt(s, 63))].id == 159);
+    CHECK(ffr::DexRows(s.bestiary).size() == 64 && s.bestiary[size_t(ffr::DexEntryAt(s, v, 63))].id == 159);
     ffr::Canvas c(ffr::kW, ffr::kH);
     ffr::ComposePage(c, s, v, art);
     CHECK(c.pixels()[3] == 255);
@@ -2777,6 +2813,7 @@ int main(int argc, char** argv) {
     BestiaryRewards();
     MapDrawers();
     DexScroll();
+    DexFilters();
     Weaknesses();
     BattleAffinities();
     Statuses();

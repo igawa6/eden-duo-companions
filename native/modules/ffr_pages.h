@@ -31,6 +31,7 @@ struct View {
     // Bestiary: the enemy shown (its unit id, -1 none: the choice stays with the enemy as the list grows; the host scrolls the list)
     int dex_sel = -1;
     int dex_sort = 0;  // DexSort, kept for the launch (another game keeps it)
+    int dex_filters = 0;  // DexFilter bits, kept for the launch too
     bool drawer_monsters = false, drawer_loot = false;  // the Map tab's drawers, open (closed at each launch and game)
     bool markers = true;  // the Map tab's markers shown (the Markers box: a persisted flag the module reads)
     int battle_view = 0;             // the battle page: 0 the commands, 1 the turn order
@@ -101,7 +102,17 @@ constexpr int kDexListY = kDexInfoY + kDexInfoH + 8, kDexListH = kTabBarY - 16 -
 constexpr int kDexMaxRows = 640;  // the manifest's repeat (rows past it are not shown): 300 monsters in 16 groups fit
 struct DexRow;
 // The entry (index in GameState::bestiary) of the list's row `row`, -1 for a header or a row the list does not have
-int DexEntryAt(const GameState& s, int row);
+int DexEntryAt(const GameState& s, const View& v, int row);
+// The Bestiary's filters (View::dex_filters, bits), combined in the list: the bosses; the monsters met on the player's map (this
+// launch's battles; no effect while the map is not known); those never won against (no record included). Each a tap in the row
+// under the tabs (kDexFilter*, kDexInfoY).
+enum DexFilter { kDexBoss = 1, kDexHere = 2, kDexUndefeated = 4 };
+constexpr const char* kDexFilterNames[3] = {"Boss", "Here", "Undefeated"};
+constexpr int kDexFilterX[3] = {kDexX, kDexX + 124, kDexX + 248}, kDexFilterW[3] = {120, 120, 160};
+bool DexHereKnown(const GameState& s);
+int DexHiding(const BestiaryEntry& e, const GameState& s, int filters);  // the filters that leave it out (0: shown)
+// The list as it shows: the entries the filters keep, in their groups, a header above each (none for a group with nothing shown)
+std::vector<DexRow> DexList(const GameState& s, const View& v);
 // A row's picture: its key ("dx:..." under module:ffr:) names what it shows (a header: its race and count; an entry: chosen, boss,
 // level, face, id), so a new choice re-keys two rows alone; the picture is drawn from the key (kDexW x kDexRowH)
 std::string DexRowKey(const GameState& s, const View& v, const DexRow& r);

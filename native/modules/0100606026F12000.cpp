@@ -832,7 +832,7 @@ uint64_t ViewKey(const ffr::View& v) {
     auto mix = [&](uint64_t x) { k = (k ^ x) * 1099511628211ull; };
     mix(uint64_t(v.eq_member)), mix(uint64_t(v.eq_slot)), mix(uint64_t(v.eq_scroll)), mix(uint64_t(v.act)), mix(uint64_t(v.quest_act)), mix(uint64_t(v.wearable_known));
     mix(uint64_t(v.busy_unit + 1)), mix(uint64_t(v.busy_slot + 1)), mix(uint64_t(v.quest_cat)), mix(uint64_t(v.quest_scroll)), mix(uint64_t(v.quest_sel + 1));
-    mix(uint64_t(v.party_page)), mix(uint64_t(v.battle_view)), mix(uint64_t(v.victory_view)), mix(uint64_t(v.drawer_monsters)), mix(uint64_t(v.drawer_loot) + 2), mix(uint64_t(v.markers) + 4), mix(uint64_t(v.dialog_scroll)), mix(uint64_t(v.dex_sel + 1)), mix(uint64_t(v.dex_sort));
+    mix(uint64_t(v.party_page)), mix(uint64_t(v.battle_view)), mix(uint64_t(v.victory_view)), mix(uint64_t(v.drawer_monsters)), mix(uint64_t(v.drawer_loot) + 2), mix(uint64_t(v.markers) + 4), mix(uint64_t(v.dialog_scroll)), mix(uint64_t(v.dex_sel + 1)), mix(uint64_t(v.dex_sort)), mix(uint64_t(v.dex_filters) + 8);
     for (int id : v.wearable) mix(uint64_t(id));
     for (auto& f : v.fx) { mix(uint64_t(f.unit)), mix(uint64_t(f.slot + 1)); for (char ch : f.text) mix(uint64_t(uint8_t(ch))); }
     return k;
@@ -867,9 +867,9 @@ void StepTalk(Instance* in, const ffr::TalkState& t, ffr::GameState& s) {
         k.seed_pending = true;
         k.on = k.automatic = false;
         k.off_ms = 0;
-        const int sort = v.dex_sort;  // (the Bestiary's sort holds for the launch)
+        const ffr::View kept = v;  // (the Bestiary's sort and filters hold for the launch)
         v = ffr::View{};
-        v.dex_sort = sort;
+        v.dex_sort = kept.dex_sort, v.dex_filters = kept.dex_filters;
         in->dex = {};
         in->battle_changes = {};
     }
@@ -1232,7 +1232,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         }
     }
     {  // the Bestiary's list: its rows' keys while it shows (made again with each new page), its size and its jump always
-        const auto rows = ffr::DexRows(in->state.bestiary);
+        const auto rows = ffr::DexList(in->state, in->view);
         const int n = std::min(int(rows.size()), ffr::kDexMaxRows);
         if (in->dex_keys_page != in->page_key) {
             in->dex_keys_page = in->page_key;
@@ -1284,17 +1284,20 @@ void Tick(void*, const EdenDsmodHostApi*) {}
 
 // state_mu held. The Bestiary's list to this row (ffr::DexJumpTarget): the region resets, then follows the target a moment
 void JumpDex(Instance* in, int row) {
-    in->dex_follow = ffr::DexJumpTarget(ffr::DexRows(in->state.bestiary), row);
+    in->dex_follow = ffr::DexJumpTarget(ffr::DexList(in->state, in->view), row);
     in->dex_follow_until = NowMs() + 500;
     ++in->dex_reset;
 }
 
-// state_mu held. The Bestiary on this monster, its row in view (its group's header with it when both fit)
+// state_mu held. The Bestiary on this monster, its row in view (its group's header with it when both fit): the filters that hide it
+// are lifted
 void OpenBestiary(Instance* in, int id) {
     ffr::View& v = in->view;
     v.tab = ffr::kTabBestiary, v.member = -1, v.dex_sel = id;
     in->talk.automatic = false, in->map_fallback = false;
-    const auto rows = ffr::DexRows(in->state.bestiary);
+    for (const ffr::BestiaryEntry& e : in->state.bestiary)
+        if (e.id == id) v.dex_filters &= ~ffr::DexHiding(e, in->state, v.dex_filters);
+    const auto rows = ffr::DexList(in->state, v);
     for (int i = 0; i < int(rows.size()); ++i)
         if (!rows[size_t(i)].header && in->state.bestiary[size_t(rows[size_t(i)].entry)].id == id) JumpDex(in, i);
 }
@@ -1520,7 +1523,7 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         FillDialog(in, in->state);
         Play(in, kSndCursor);
     } else if (a == "drow") {  // a row of the Bestiary's list (the host names it): an entry is chosen (again: none), a header nothing
-        const int i = arg >= 0 && arg < ffr::kDexMaxRows ? ffr::DexEntryAt(in->state, int(arg)) : -1;
+        const int i = arg >= 0 && arg < ffr::kDexMaxRows ? ffr::DexEntryAt(in->state, v, int(arg)) : -1;
         if (v.tab != ffr::kTabBestiary || i < 0) return EDEN_DSMOD_FALSE;
         const int id = in->state.bestiary[size_t(i)].id;
         v.dex_sel = v.dex_sel == id ? -1 : id;
@@ -1530,6 +1533,19 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         v.dex_sort = int(arg);
         ++in->dex_reset;  // (the list from its top)
         in->state.bestiary = ffr::SortBestiary(ffr::MergeBestiary(in->dex.entries, in->state), v.dex_sort, Words(in));
+        Play(in, kSndCursor);
+    } else if (a == "dfilter") {  // a filter of the Bestiary (0 Boss, 1 Here, 2 Undefeated): on or off, the list from its top
+        const bool here_off = arg == 1 && !ffr::DexHereKnown(in->state) && !(v.dex_filters & ffr::kDexHere);
+        if (v.tab != ffr::kTabBestiary || arg < 0 || arg > 2 || here_off) return EDEN_DSMOD_FALSE;
+        v.dex_filters ^= 1 << arg;
+        ++in->dex_reset;
+        // the choice stays on a monster still shown, else goes to the first one shown
+        const auto& dex = in->state.bestiary;
+        const auto chosen = std::find_if(dex.begin(), dex.end(), [&](const ffr::BestiaryEntry& e) { return e.id == v.dex_sel; });
+        if (chosen != dex.end() && ffr::DexHiding(*chosen, in->state, v.dex_filters)) {
+            const auto first = std::find_if(dex.begin(), dex.end(), [&](const ffr::BestiaryEntry& e) { return !ffr::DexHiding(e, in->state, v.dex_filters); });
+            v.dex_sel = first == dex.end() ? -1 : first->id;
+        }
         Play(in, kSndCursor);
     } else if (a == "scroll") {
         if (v.tab == ffr::kTabBestiary) return EDEN_DSMOD_FALSE;  // (the host scrolls the Bestiary's list)

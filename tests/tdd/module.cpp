@@ -384,6 +384,41 @@ void SessionChecks() {
     assert(OnAction(&list, "drow", 1) == EDEN_DSMOD_TRUE && list.view.dex_sel == -1);
     assert(OnAction(&list, "drow", 0) == EDEN_DSMOD_FALSE && OnAction(&list, "drow", 316) == EDEN_DSMOD_FALSE);
 
+    // the filters: each one toggled by its tap, a new page key and the list at its top; the choice moves to the first monster shown
+    // when the one chosen is hidden; Here only on a known map; kept when another game starts
+    Instance filt;
+    filt.state = Loaded();
+    filt.state.map.valid = true, filt.state.map.map_id = 2010;
+    filt.view.tab = ffr::kTabBestiary;
+    ffr::BestiaryEntry boss{7}, small{8};
+    boss.boss = true, small.locations[2010] = "";
+    filt.state.bestiary = {small, boss};
+    filt.view.dex_sel = 8;
+    const auto plain = ViewKey(filt.view);
+    const int resets = filt.dex_reset;
+    assert(OnAction(&filt, "dfilter", 0) == EDEN_DSMOD_TRUE && filt.view.dex_filters == ffr::kDexBoss && ViewKey(filt.view) != plain);
+    assert(filt.view.dex_sel == 7 && filt.dex_reset == resets + 1);  // (8 hidden: the first shown)
+    assert(OnAction(&filt, "dfilter", 0) == EDEN_DSMOD_TRUE && filt.view.dex_filters == 0 && filt.view.dex_sel == 7);
+    assert(OnAction(&filt, "dfilter", 3) == EDEN_DSMOD_FALSE);
+    filt.state.map.valid = false;
+    assert(OnAction(&filt, "dfilter", 1) == EDEN_DSMOD_FALSE);  // (Here: the map not known)
+    filt.state.map.valid = true;
+    assert(OnAction(&filt, "dfilter", 2) == EDEN_DSMOD_TRUE && OnAction(&filt, "dfilter", 1) == EDEN_DSMOD_TRUE);
+    assert(filt.view.dex_filters == (ffr::kDexHere | ffr::kDexUndefeated));
+    // a monster opened from the map's drawer: the filters that hide it are lifted
+    filt.state.bestiary[1].defeats = 2;
+    filt.view.tab = ffr::kTabMap;
+    OpenBestiary(&filt, 7);
+    assert(filt.view.dex_filters == 0 && filt.view.dex_sel == 7);
+    filt.view.dex_filters = ffr::kDexBoss;
+    ffr::GameState later;
+    later.in_game = later.save_ok = true, later.play_time = 120;
+    ffr::TalkState none_said{true, false, {}};
+    StepTalk(&filt, none_said, later);
+    later.play_time = 3;
+    StepTalk(&filt, none_said, later);
+    assert(filt.view.dex_filters == ffr::kDexBoss);  // (kept for the launch)
+
     // the victory's Rewards / Report: the switch over the results only, a new page key, and each victory opens on the Rewards
     Instance won;
     won.view.tab = ffr::kTabBattle;

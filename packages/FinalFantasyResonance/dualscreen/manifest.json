@@ -265,6 +265,21 @@
    "action": "drow",
    "argument": "$payload"
   },
+  "dfilter0": {
+   "kind": "module",
+   "action": "dfilter",
+   "argument": 0
+  },
+  "dfilter1": {
+   "kind": "module",
+   "action": "dfilter",
+   "argument": 1
+  },
+  "dfilter2": {
+   "kind": "module",
+   "action": "dfilter",
+   "argument": 2
+  },
   "dsort0": {
    "kind": "module",
    "action": "dsort",
@@ -1398,6 +1413,45 @@
       "bar_track": "#40FFFFFF",
       "bar_w": 6
      }
+    },
+    {
+     "type": "rect",
+     "rect": [
+      30,
+      204,
+      120,
+      64
+     ],
+     "color": "#00000000",
+     "on_tap": "dfilter0",
+     "need_bind": "ffr.bestiary",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      154,
+      204,
+      120,
+      64
+     ],
+     "color": "#00000000",
+     "on_tap": "dfilter1",
+     "need_bind": "ffr.bestiary",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      278,
+      204,
+      160,
+      64
+     ],
+     "color": "#00000000",
+     "on_tap": "dfilter2",
+     "need_bind": "ffr.bestiary",
+     "haptic": "light"
     },
     {
      "type": "rect",

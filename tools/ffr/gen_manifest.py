@@ -178,6 +178,9 @@ def main():
                     "scroll": {"id": "ffr.dex", "rect": [DEX_X, DEX_LIST_Y, DEX_W, DEX_LIST_H], "row_h": 1, "count_bind": "ffr.dex.h",
                                "follow_bind": "ffr.dex.follow", "reset_bind": "ffr.dex.reset", "show_bind": "ffr.bestiary",
                                "fling": True, "bar": "#FFE0B860", "bar_track": "#40FFFFFF", "bar_w": 6}})
+    for i, (fx, fw) in enumerate(((DEX_X, 120), (DEX_X + 124, 120), (DEX_X + 248, 160))):  # the filters (kDexFilterX, kDexFilterW)
+        actions[f"dfilter{i}"] = {"kind": "module", "action": "dfilter", "argument": i}
+        widgets.append(tap([fx, DEX_TAB_Y + DEX_TAB_H + 8, fw, DEX_INFO_H], f"dfilter{i}", "ffr.bestiary", haptic="light"))
     for i in range(4):  # (kDexSortCount)
         actions[f"dsort{i}"] = {"kind": "module", "action": "dsort", "argument": i}
         widgets.append(tap([DEX_X + i * DEX_TAB_W, DEX_TAB_Y, DEX_TAB_W, DEX_TAB_H], f"dsort{i}", "ffr.bestiary", haptic="light"))

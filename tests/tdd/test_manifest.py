@@ -14,7 +14,7 @@ OVERLAPS = {
         "Back and the place card share 2 px (x 470-472) in the world view from a town: layout kept from the recette",
 }
 # Actions whose tap areas are new or moved since loop 9: at least 64 px on each side
-MIN_SIDE, SIZED = 64, {"bview0", "bview1", "vview0", "vview1", "drawer0", "drawer1", "mtap", "markers", "dsort0", "dsort1", "dsort2", "dsort3"}
+MIN_SIDE, SIZED = 64, {"bview0", "bview1", "vview0", "vview1", "drawer0", "drawer1", "mtap", "markers", "dsort0", "dsort1", "dsort2", "dsort3", "dfilter0", "dfilter1", "dfilter2"}
 
 
 def gate_open(gate, values):
@@ -155,3 +155,12 @@ class Manifest(unittest.TestCase):
         self.assertNotIn("dtap", manifest["actions"])
         on_list = [w for w in manifest["pages"][0]["widgets"] if w.get("need_bind") == "ffr.bestiary"]
         self.assertFalse(any("on_swipe_up" in w or "on_swipe_down" in w for w in on_list))
+
+    def test_bestiary_filters(self):
+        manifest = json.loads(MANIFEST.read_text())
+        widgets = manifest["pages"][0]["widgets"]
+        rects = []
+        for i, (x, w) in enumerate(((30, 120), (154, 120), (278, 160))):  # ffr_pages.h kDexFilterX, kDexFilterW, kDexInfoY
+            self.assertEqual(manifest["actions"][f"dfilter{i}"], {"kind": "module", "action": "dfilter", "argument": i})
+            area = next(w for w in widgets if w.get("on_tap") == f"dfilter{i}")
+            self.assertEqual((area["need_bind"], area["rect"]), ("ffr.bestiary", [x, 204, w, 64]))

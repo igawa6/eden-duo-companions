@@ -2521,7 +2521,17 @@ void BestiaryTab(Canvas& c, const GameState& s, const View& v, const Art& a) {
         if (on) c.Fill(x + 14, kDexTabY + kDexTabH - 6, kDexTabW - 28, 3, kGold);
         c.Text(*a.bold, kDexSortNames[i], x + kDexTabW / 2, kDexTabY + 42, 24, on ? kInk : kInkDim, Align::Center, float(kDexTabW - 12), kShadow);
     }
-    c.Text(*a.regular, std::to_string(n) + (n == 1 ? " enemy" : " enemies"), kDexX + kDexW - 14, kDexInfoY + 42, 22, kInkFaint, Align::Right);
+    // the filters, lit when on (Here dim while the map is not known), and the count shown / met
+    for (int i = 0; i < 3; ++i) {
+        const bool on = v.dex_filters >> i & 1, off = i == 1 && !DexHereKnown(s);
+        const int x = kDexFilterX[i], w = kDexFilterW[i];
+        c.Fill(x, kDexInfoY, w - 4, kDexInfoH, on && !off ? C(0xE02A5568) : C(0xA0142836));
+        c.Frame(x, kDexInfoY, w - 4, kDexInfoH, 2, on && !off ? kGold : kLineDim);
+        c.Text(*a.bold, kDexFilterNames[i], x + (w - 4) / 2, kDexInfoY + 41, 22, off ? kInkFaint : on ? kInk : kInkDim, Align::Center, float(w - 12));
+    }
+    const int shown = int(std::count_if(dex.begin(), dex.end(), [&](const BestiaryEntry& e) { return !DexHiding(e, s, v.dex_filters); }));
+    c.Text(*a.bold, std::to_string(shown) + " / " + std::to_string(n), kDexX + kDexW - 8, kDexInfoY + 42, 22, kInk, Align::Right);
+    if (!shown) c.Text(*a.regular, "No monster matches", kDexX + kDexW / 2, kDexListY + 80, 26, kInkFaint, Align::Center, kDexW - 40);
 
     // the card
     const int cx = kDexX + kDexW + 20, cw = kW - 30 - cx;
@@ -2623,8 +2633,33 @@ std::string RaceLabel(const Art& a, const Race& r) {
     return text.empty() || text == "None" ? r.name : text;
 }
 
-int DexEntryAt(const GameState& s, int row) {
-    const auto rows = DexRows(s.bestiary);
+bool DexHereKnown(const GameState& s) { return s.map.valid && s.map.map_id > 0; }
+
+int DexHiding(const BestiaryEntry& e, const GameState& s, int filters) {
+    int hiding = 0;
+    if (filters & kDexBoss && !e.boss) hiding |= kDexBoss;
+    if (filters & kDexHere && DexHereKnown(s) && !e.locations.count(s.map.map_id)) hiding |= kDexHere;
+    if (filters & kDexUndefeated && e.defeats > 0) hiding |= kDexUndefeated;
+
+    return hiding;
+}
+
+std::vector<DexRow> DexList(const GameState& s, const View& v) {
+    std::vector<DexRow> rows;
+    const BestiaryEntry* last = nullptr;
+    for (size_t i = 0; i < s.bestiary.size(); ++i) {
+        const BestiaryEntry& e = s.bestiary[i];
+        if (DexHiding(e, s, v.dex_filters)) continue;
+        if (!last || e.race.value != last->race.value) rows.push_back({int(i), true});
+        rows.push_back({int(i), false});
+        last = &e;
+    }
+
+    return rows;
+}
+
+int DexEntryAt(const GameState& s, const View& v, int row) {
+    const auto rows = DexList(s, v);
     const bool entry = row >= 0 && row < int(rows.size()) && !rows[size_t(row)].header;
 
     return entry ? rows[size_t(row)].entry : -1;
@@ -2633,7 +2668,9 @@ int DexEntryAt(const GameState& s, int row) {
 std::string DexRowKey(const GameState& s, const View& v, const DexRow& r) {
     const BestiaryEntry& e = s.bestiary[size_t(r.entry)];
     if (r.header) {
-        const int members = int(std::count_if(s.bestiary.begin(), s.bestiary.end(), [&](const BestiaryEntry& o) { return o.race.value == e.race.value; }));
+        const int members = int(std::count_if(s.bestiary.begin(), s.bestiary.end(), [&](const BestiaryEntry& o) {
+            return o.race.value == e.race.value && !DexHiding(o, s, v.dex_filters);
+        }));
         return "dx:h:" + std::to_string(members) + ":" + std::to_string(e.race.value) + ":" + e.race.name;
     }
 
