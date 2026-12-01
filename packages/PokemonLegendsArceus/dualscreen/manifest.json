@@ -2,7 +2,7 @@
   "format": 1,
   "title_id": "01001F5010DFA000",
   "name": "Pokemon Legends Arceus companion",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "min_runtime": 25,
   "requires_module": true,
   "canvas_w": 1240,
@@ -249,7 +249,7 @@
           2048
         ],
         "clamp_view": true,
-        "image": "module:pla:map:5"
+        "image": "module:pla:map:5:5"
       }
     }
   },
@@ -324,6 +324,7 @@
           ],
           "area_bind": "pla.area",
           "area_label": false,
+          "image_bind": "pla.map_image",
           "marker_x_bind": "pla.map_x",
           "marker_y_bind": "pla.map_y",
           "marker_src": "module:pla:marker",

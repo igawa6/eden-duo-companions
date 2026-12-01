@@ -7,6 +7,8 @@ ROOT = Path(__file__).resolve().parents[2]
 PKG = ROOT / 'packages/PokemonLegendsArceus'
 BUILD = 'AEE8F150DDA1B5A838806E1A5EA6827AD9F3C51E000000000000000000000000'
 WHOLE_ZOOM = 740 / 1080 / 3
+# Map picture per texture index (0-4 the wild areas, 5 Jubilife Village, fully grown).
+MAP_IMAGES = [f'module:pla:map:{i}' for i in range(5)] + ['module:pla:map:5:5']
 INK, PAPER, SLATE, GOLD = '#FF334D67', '#FFF1EBD0', '#FF2E343D', '#FFC8B460'
 
 MARKER = 'module:pla:marker'
@@ -155,6 +157,8 @@ def manifest():
                dict(type='rect', rect=[12,12,1080,740], color=PAPER),
         dict(type='map', id='pla_map', rect=[12,12,1080,740],
             area_bind='pla.area', area_label=False,
+            # The village's growth-stage picture (module:pla:map:5:<stage>); empty in other areas.
+            image_bind='pla.map_image',
             marker_x_bind='pla.map_x', marker_y_bind='pla.map_y',
             marker_src=MARKER, marker_size=[64,64], marker_anchor=[.5,.5], marker_rotate_bind='pla.heading',
             pan_zoom=True, min_zoom=WHOLE_ZOOM, max_zoom=9, view_idle_ms=0,
@@ -410,7 +414,7 @@ def manifest():
     for page_widgets in [widgets, settings, satchel, pokemon, pokedex, missions, battle]:
         page_widgets[:] = haptic_twins(page_widgets, derived)
     return dict(format=1, title_id='01001F5010DFA000', name='Pokemon Legends Arceus companion',
-        version='1.0.0', min_runtime=25, requires_module=True, canvas_w=1240, canvas_h=1080,
+        version='1.0.1', min_runtime=25, requires_module=True, canvas_w=1240, canvas_h=1080,
         background=PAPER, nav=False, module_tick_hidden=True,
         load_plan='guest/<build>/load-plan.json',load_plan_module='main',
         module=dict(abi=1, build_ids=[BUILD[:16]], libraries={}),
@@ -434,8 +438,10 @@ def manifest():
         # while pla.haptics is on and an "off" twin otherwise (swipes stay silent).
         haptics=dict(enabled=True, respect_system=True, **{k: 'off' for k in
             ['tap','write','select','drag','drop','marker','refused','hold','swipe']}),
+        # Area 5 is Jubilife Village: its own picture is the fully grown village, shown until the
+        # module publishes the growth stage through the map widget's image_bind (issue #56).
         map=dict(zone_area={str(i):str(i) for i in [0,1,2,3,4,5]}, areas={str(i): dict(min=[0,0], max=[2048,2048], clamp_view=True,
-                                    image=f'module:pla:map:{i}') for i in [0,1,2,3,4,5]}),
+                                    image=MAP_IMAGES[i]) for i in [0,1,2,3,4,5]}),
         page_binds=[dict(point='module_error', equals=1, when_equal=dict(page='version')),
                     # A turn battle takes over the Map tab and gives it back when it ends.
                     dict(point='pla.battle.active', equals=1,
@@ -455,5 +461,5 @@ def manifest():
 if __name__ == '__main__':
     PKG.joinpath('dualscreen/manifest.json').write_text(json.dumps(manifest(), indent=2)+'\n')
     PKG.joinpath('package.json').write_text(json.dumps(dict(format=1, type='dual-screen-mod',
-        title_id='01001F5010DFA000', name='Pokemon Legends Arceus companion', version='1.0.0',
+        title_id='01001F5010DFA000', name='Pokemon Legends Arceus companion', version='1.0.1',
         requires_module=True, min_runtime=25, module=dict(abi=1,build_ids=[BUILD[:16]],libraries={})), indent=2)+'\n')
