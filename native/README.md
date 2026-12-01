@@ -89,6 +89,7 @@ not require a separately distributed `libc++_shared.so`. ACNH diagnostics defaul
 | `dsmod-rtdx` (runtime 18) | `01003D200BAA2000.so` |
 | `dsmod-kirby` (runtime 17; research tools with `-DEDEN_KIRBY_BUILD_DEV=ON`, off by default) | `01006B601380E000.so` |
 | `dsmod-mlb` (runtime 22; research tools with `-DEDEN_MLB_BUILD_DEV=ON`, off by default) | `01006D0017F7A000.so` |
+| `dsmod-xc3` (runtime 25; the memory probe with `-DEDEN_XC3_BUILD_PROBE=ON`, off by default) | `010074F013262000.so` |
 
 Strip each platform's library with the matching toolchain's `llvm-strip --strip-all` and pass
 only those libraries to [`tools/build_release.sh`](../tools/build_release.sh), as documented in
@@ -116,6 +117,15 @@ from the player's own exefs `main`; the script checks every word of main the pla
 The opt-in `dsmod-totk` target is The Legend of Zelda: Tears of the Kingdom 1.4.3. It is read-only and needs no
 game files to test: `ctest --test-dir <build-directory> -R '^dsmod-totk$' --output-on-failure`. Package it with
 `GAMES=totk TOTK_LINUX_SO=… TOTK_ANDROID_SO=… tools/build_release.sh`; see [`../packages/TearsOfTheKingdom/README.md`](../packages/TearsOfTheKingdom/README.md).
+
+The opt-in `dsmod-xc3` target is the Xenoblade Chronicles 3 companion for version 2.2.0. Its tests need no game
+files: `ctest --test-dir <build-directory> -R '^dsmod-xc3-' --output-on-failure`. The release module leaves out
+the memory probe (`-DEDEN_XC3_BUILD_PROBE=ON` builds it in). Package it with `GAMES=xc3`, `XC3_LINUX_SO` and
+`XC3_ANDROID_SO`; see [`../packages/XenobladeChronicles3/README.md`](../packages/XenobladeChronicles3/README.md).
+Its skip travel, marker, class, art, skill, gem, accessory, Soul Tree, quest and quick-save actions use a
+format-2 guest helper, [`helper/xc3_guest_helper.S`](helper/xc3_guest_helper.S). The committed
+`packages/XenobladeChronicles3/dualscreen/guest/<build>/load-plan.json` is built from it by
+`tools/xenoblade-chronicles-3/build_helper_plan.py`, from the player's own exefs `main`.
 
 ## Source provenance
 
