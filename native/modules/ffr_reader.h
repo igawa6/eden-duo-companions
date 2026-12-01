@@ -58,7 +58,7 @@ struct Quest {
 
 // A point of interest the game's minimap shows (a shop, the inn, a save point), in land coordinates.
 struct MapIcon {
-    double x = 0, y = 0;
+    double x = 0, y = 0, z = 0;
     std::string icon;  // UI texture under Icon/MAP/, e.g. "ICON_MAP_L_Shop"
 };
 
@@ -110,6 +110,22 @@ struct UiState {
     bool Quiet() const { return valid && !event && !save; }  // a menu may be open, but no event or save runs
 };
 
+// The field HUD's minimap (WBP_FieldLayout_C.WBP_MiniMapLayout, a WBP_MiniMapLayout_C) and what the guest helper needs to hide it:
+// UWidget's SetVisibility (a UFunction) and its class. vis: the widget's Visibility (ESlateVisibility: 1 Collapsed, 4 its own).
+struct Minimap {
+    uint64_t widget = 0, cls = 0, fn = 0, fn_cls = 0;
+    uint8_t vis = 0;
+};
+
+// The minimap's encounter sensor (WBP_EncountSensor): the pulse around the player that turns from green to yellow to red as a
+// random battle comes closer. level -1: not shown (a town, an option turned off, no encounters on this map or way of moving).
+// The look of the level, from DA_EncountSensor.EncountLevelDataList: its colour (RGBA, 0..1), blink speed and size.
+struct EncounterSensor {
+    int level = -1;
+    float progress = 0;  // 0 just after a battle .. 1 a battle any moment
+    float r = 0, g = 0, b = 0, a = 0, speed = 0, size = 0;
+};
+
 struct MapState {
     bool valid = false;
     int map_id = -1, area_id = -1;
@@ -128,21 +144,31 @@ struct MapState {
     // the quest target. main: a main-story quest's (or the marked one when its quests are unknown); side: a side quest's. One
     // place can be both (a town the story and a side quest both lead to).
     struct Goal {
-        double x = 0, y = 0;
+        double x = 0, y = 0, z = 0;
         bool main = true, side = false;
         bool tracked = false;  // the quest the player tracks (PreferredQuestId) leads here
+        bool avail = false;    // a side quest the player can take here and has not yet (the game's NoOrderStory icon)
     };
     std::vector<Goal> goals;
     std::vector<Goal> world_goals;  // the world map's objectives (land coordinates), read in any map (the world view from a town)
     // The espers' dwellings the game marks on its world map (land coordinates), read in any map: a rumour heard puts one there
+    // The world map's own spots besides its places: the espers' dwellings, the story's marked points and doors (rows of the game's
+    // field object list whose condition holds, in the icon the game binds to their interact type), and the airship once it is out
     struct Dwelling {
         double x = 0, y = 0;
+        std::string icon = "ICON_MAP_L_Beast";  // UI texture under Icon/MAP/
     };
     std::vector<Dwelling> dwellings;
+    // The areas the world map circles around some of its spots (where an esper's dwelling may be, a story search spot): the
+    // field object list's AreaDataMap (row -> AreaObjectData.Size), shown while the row's condition holds. d: across, land units.
+    struct Area {
+        double x = 0, y = 0, d = 0;
+    };
+    std::vector<Area> areas;
 };
 
 // An objective into the list (kind bits: 1 main, 2 side), merged with one already within near land units of it
-void AddGoal(std::vector<MapState::Goal>& goals, double x, double y, int kind, bool tracked, double near = 50);
+void AddGoal(std::vector<MapState::Goal>& goals, double x, double y, int kind, bool tracked, double near = 50, double z = 0);
 // At most max of them: the tracked quest's kept first, then the story's, the others after; the story's first in the result
 void RankGoals(std::vector<MapState::Goal>& goals, size_t max);
 
@@ -320,6 +346,9 @@ public:
     // CPP_QuestSubsystem and its class, for the guest helper's quest tracking
     bool QuestSystem(const EdenDsmodHostApi* host, uint64_t& sub, uint64_t& cls);
     bool ReadUi(const EdenDsmodHostApi* host, UiState& u);  // a dozen reads; false when the layout is not found
+    // The field's minimap widget, from the Game layer (calls ReadUi; a few reads). False when there is no field layout.
+    bool ReadMinimap(const EdenDsmodHostApi* host, Minimap& m);
+    bool ReadSensor(const EdenDsmodHostApi* host, EncounterSensor& e);
     // The conversation: the backlog and the talk window (calls ReadUi). False when the backlog is not found.
     bool ReadTalk(const EdenDsmodHostApi* host, TalkState& t);
     std::string Name(uint32_t id);
@@ -376,11 +405,13 @@ private:
         std::vector<MapIcon> icons;
         std::vector<MapState::Goal> goals, world_goals;
         std::vector<MapState::Dwelling> dwellings;
+        std::vector<MapState::Area> areas;
     } walk_;
     // The field object list's dwelling rows (static data, read once): where each is and the condition that shows it
     struct DwellingRow {
         double x = 0, y = 0;
-        std::string cond;
+        std::string cond, icon;  // (icon "": a row with only an area)
+        double area = 0;         // the circle around it, across (AreaDataMap's Size.X), 0 none
     };
     uint64_t dwelling_list_ = 0;  // the list they were read from (CPP_UI_WldMapSubsystem.FieldObjectListDA)
     std::vector<DwellingRow> dwelling_rows_;
@@ -401,6 +432,9 @@ private:
     std::unordered_map<int, MapRow> map_rows_;
     Obj wld_sub_, wld_vm_, wld_list_, dialogs_, main_vm_;  // (main_vm_: CPP_VM_MainMenu)
     Obj widgets_;                                          // CPP_GameWidgetManagerSubsystem (its PrimaryGameLayout +0x30)
+    Obj set_visibility_;                                   // UWidget's SetVisibility (a UFunction), found once
+    Obj map_mgr_, sensor_vm_;                              // CPP_MapManager (the map's), VM_EncountSensor_C (the minimap's)
+    uint64_t last_sensor_scan_ms_ = 0;
     Obj wld_param_;                                        // DA_WldMapParameter (always loaded)
     Obj skill_action_, skill_targeting_;                   // DA_UI_SkillAction, DA_UI_SkillTargeting (always loaded)
     void LoadConsumables();

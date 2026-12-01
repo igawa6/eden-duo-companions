@@ -18,14 +18,15 @@ inline constexpr uint32_t kMailboxSize = 8192, kEpoch = 4092, kMagic = 0x3252464
 inline constexpr uint32_t kMagicOff = 0x000, kHeartbeat = 0x004, kReqSeq = 0x008, kReqOp = 0x00C, kReqEpoch = 0x010,
                           kPtrA = 0x018, kPtrB = 0x020, kPtrC = 0x028, kPtrD = 0x040, kArgA = 0x030, kArgB = 0x034, kArgC = 0x038,
                           kResSeq = 0x060, kResCode = 0x064, kResValue = 0x068, kSndSeq = 0x078, kSndAck = 0x07C,
-                          kSndTag = 0x080, kIds = 0x1800, kBits = 0x1C00;
+                          kSndTag = 0x080, kVisSeq = 0x0A0, kVisAck = 0x0A4, kVisDone = 0x0A8, kVisObj = 0x0B0, kVisCls = 0x0B8,
+                          kVisFn = 0x0C0, kVisFnCls = 0x0C8, kVisParms = 0x0D0, kIds = 0x1800, kBits = 0x1C00;
 inline constexpr uint32_t kMaxIds = 256;
 
 // Travel/Check: a = map id, b = landing point, objects DA_WldMapParameter. Item: a = item id, b = target unit, objects
 // DA_UI_SkillAction (+ DA_UI_SkillTargeting). Equip: a = unit, b = item, c = slot. Unequip: a = unit, b = item.
 // Equippable: a = unit, b = count, the ids in the mailbox (Stage's ids), the answer in Bits.
 // Track: a = quest id, object CPP_QuestSubsystem (the tracked quest again untracks it).
-// Sounds have their own channel (Client::Sound): no request, no answer.
+// Sounds and a widget's visibility have their own channels (Client::Sound, Client::Visibility): no request, no answer.
 enum class Op : uint32_t { Check = 1, Travel = 2, Item = 3, Equip = 4, Unequip = 5, Equippable = 6, Track = 7 };
 
 struct Request {
@@ -58,6 +59,7 @@ public:
         if (!L32(kResSeq, seq)) return false;
         seq_ = seq;
         if (!L32(kSndSeq, snd_)) return false;
+        if (!L32(kVisSeq, vis_)) return false;
         return bound_ = S32(kMagicOff, kMagic);
     }
     bool Bound() const { return bound_; }
@@ -107,6 +109,15 @@ public:
     bool Sound(uint64_t tag) {
         return bound_ && tag && S64(kSndTag, tag) && S32(kSndSeq, ++snd_);
     }
+    // A widget's visibility (UWidget::SetVisibility: fn, ESlateVisibility vis) on its own channel: the helper calls it at its next
+    // tick when both objects are still of their classes. The last one asked between two ticks is the one made.
+    bool Visibility(uint64_t widget, uint64_t widget_cls, uint64_t fn, uint64_t fn_cls, uint8_t vis) {
+        return bound_ && widget && widget_cls && fn && fn_cls && S64(kVisObj, widget) && S64(kVisCls, widget_cls) && S64(kVisFn, fn) &&
+               S64(kVisFnCls, fn_cls) && S64(kVisParms, vis) && S64(kVisParms + 8, 0) && S32(kVisSeq, ++vis_);
+    }
+    // Served: the helper has taken the last one (made, or refused for a dead object); and how many it made
+    bool VisibilityServed() const { uint32_t v = 0; return L32(kVisAck, v) && v == vis_; }
+    uint32_t VisibilityCalls() const { uint32_t v = 0; return L32(kVisDone, v) ? v : 0; }
     // Gives up on the request in flight: a new epoch, so a helper that reads it later refuses it as stale.
     void Abandon() {
         if (!busy_) return;
@@ -124,7 +135,7 @@ private:
     bool S64(uint32_t o, uint64_t v) const { return io_.store_u64(io_.userdata, o, v) == EDEN_DSMOD_TRUE; }
     EdenDsmodHostExtensions io_{};
     bool bound_ = false, busy_ = false;
-    uint32_t seq_ = 0, snd_ = 0;
+    uint32_t seq_ = 0, snd_ = 0, vis_ = 0;
 };
 
 }  // namespace ffr_helper

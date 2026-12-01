@@ -119,6 +119,16 @@
    "view": "ffr_world_map",
    "enabled_bind": "ffr.map.world_reset"
   },
+  "hud_hide": {
+   "kind": "flag",
+   "flag": "ffr.hide_minimap",
+   "value": 1
+  },
+  "hud_show": {
+   "kind": "flag",
+   "flag": "ffr.hide_minimap",
+   "value": 0
+  },
   "mark": {
    "kind": "module",
    "action": "mark",
@@ -331,10 +341,12 @@
   }
  ],
  "flags": {
-  "ffr.turn_view": 0
+  "ffr.turn_view": 0,
+  "ffr.hide_minimap": 0
  },
  "persist_flags": [
-  "ffr.turn_view"
+  "ffr.turn_view",
+  "ffr.hide_minimap"
  ],
  "enforce_gate": {
   "point": "ffr.drv.pending",
@@ -356,6 +368,69 @@
     ],
     "image": "module:ffr:blank",
     "dynamic_markers": [
+     {
+      "group": "pulse_g",
+      "count": 1,
+      "x": "ffr.map.pulse_g{i}.x",
+      "y": "ffr.map.pulse_g{i}.y",
+      "icon_src_bind": "ffr.map.pulse_g{i}.src",
+      "size": 190,
+      "show_bind": "ffr.map.pulse_g",
+      "pulse": {
+       "period_ms": 2000,
+       "mode": "grow",
+       "alpha": [
+        0.75,
+        0.75
+       ],
+       "scale": [
+        0.28,
+        1.0
+       ]
+      }
+     },
+     {
+      "group": "pulse_y",
+      "count": 1,
+      "x": "ffr.map.pulse_y{i}.x",
+      "y": "ffr.map.pulse_y{i}.y",
+      "icon_src_bind": "ffr.map.pulse_y{i}.src",
+      "size": 224,
+      "show_bind": "ffr.map.pulse_y",
+      "pulse": {
+       "period_ms": 1000,
+       "mode": "grow",
+       "alpha": [
+        0.85,
+        0.85
+       ],
+       "scale": [
+        0.24,
+        1.0
+       ]
+      }
+     },
+     {
+      "group": "pulse_r",
+      "count": 1,
+      "x": "ffr.map.pulse_r{i}.x",
+      "y": "ffr.map.pulse_r{i}.y",
+      "icon_src_bind": "ffr.map.pulse_r{i}.src",
+      "size": 256,
+      "show_bind": "ffr.map.pulse_r",
+      "pulse": {
+       "period_ms": 500,
+       "mode": "grow",
+       "alpha": [
+        1.0,
+        1.0
+       ],
+       "scale": [
+        0.21,
+        1.0
+       ]
+      }
+     },
      {
       "group": "icon",
       "count": 64,
@@ -442,8 +517,95 @@
       "size_world": 181
      },
      {
+      "group": "area0_",
+      "count": 6,
+      "x": "ffr.map.area0_{i}.x",
+      "y": "ffr.map.area0_{i}.y",
+      "icon_src_bind": "ffr.map.area0_{i}.src",
+      "size_world": 1024
+     },
+     {
+      "group": "area1_",
+      "count": 6,
+      "x": "ffr.map.area1_{i}.x",
+      "y": "ffr.map.area1_{i}.y",
+      "icon_src_bind": "ffr.map.area1_{i}.src",
+      "size_world": 512
+     },
+     {
+      "group": "area2_",
+      "count": 6,
+      "x": "ffr.map.area2_{i}.x",
+      "y": "ffr.map.area2_{i}.y",
+      "icon_src_bind": "ffr.map.area2_{i}.src",
+      "size_world": 256
+     },
+     {
+      "group": "pulse_g",
+      "count": 1,
+      "x": "ffr.map.pulse_g{i}.x",
+      "y": "ffr.map.pulse_g{i}.y",
+      "icon_src_bind": "ffr.map.pulse_g{i}.src",
+      "size": 190,
+      "show_bind": "ffr.map.pulse_g",
+      "pulse": {
+       "period_ms": 2000,
+       "mode": "grow",
+       "alpha": [
+        0.75,
+        0.75
+       ],
+       "scale": [
+        0.28,
+        1.0
+       ]
+      }
+     },
+     {
+      "group": "pulse_y",
+      "count": 1,
+      "x": "ffr.map.pulse_y{i}.x",
+      "y": "ffr.map.pulse_y{i}.y",
+      "icon_src_bind": "ffr.map.pulse_y{i}.src",
+      "size": 224,
+      "show_bind": "ffr.map.pulse_y",
+      "pulse": {
+       "period_ms": 1000,
+       "mode": "grow",
+       "alpha": [
+        0.85,
+        0.85
+       ],
+       "scale": [
+        0.24,
+        1.0
+       ]
+      }
+     },
+     {
+      "group": "pulse_r",
+      "count": 1,
+      "x": "ffr.map.pulse_r{i}.x",
+      "y": "ffr.map.pulse_r{i}.y",
+      "icon_src_bind": "ffr.map.pulse_r{i}.src",
+      "size": 256,
+      "show_bind": "ffr.map.pulse_r",
+      "pulse": {
+       "period_ms": 500,
+       "mode": "grow",
+       "alpha": [
+        1.0,
+        1.0
+       ],
+       "scale": [
+        0.21,
+        1.0
+       ]
+      }
+     },
+     {
       "group": "esp",
-      "count": 8,
+      "count": 24,
       "x": "ffr.map.esp{i}.x",
       "y": "ffr.map.esp{i}.y",
       "icon_src_bind": "ffr.map.esp{i}.src",
@@ -732,8 +894,19 @@
       88,
       88
      ],
+     "src": "module:ffr:btn:home_on",
+     "need_bind": "ffr.map.town_follow"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1106,
+      848,
+      88,
+      88
+     ],
      "src": "module:ffr:btn:home",
-     "need_bind": "ffr.map.town"
+     "need_bind": "ffr.map.town_look"
     },
     {
      "type": "rect",
@@ -876,8 +1049,19 @@
       88,
       88
      ],
+     "src": "module:ffr:btn:home_on",
+     "need_bind": "ffr.map.world_follow"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1106,
+      848,
+      88,
+      88
+     ],
      "src": "module:ffr:btn:home",
-     "need_bind": "ffr.map.world"
+     "need_bind": "ffr.map.world_look"
     },
     {
      "type": "rect",
@@ -890,6 +1074,43 @@
      "color": "#00000000",
      "on_tap": "ffr_world_map_home",
      "need_bind": "ffr.map.world",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1106,
+      368,
+      88,
+      88
+     ],
+     "src_bind": "ffr.map.hud_src",
+     "need_bind": "ffr.map.hud"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1100,
+      362,
+      100,
+      100
+     ],
+     "color": "#00000000",
+     "on_tap": "hud_hide",
+     "need_bind": "ffr.map.hud_on",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1100,
+      362,
+      100,
+      100
+     ],
+     "color": "#00000000",
+     "on_tap": "hud_show",
+     "need_bind": "ffr.map.hud_off",
      "haptic": "light"
     },
     {

@@ -12,7 +12,9 @@
 //     Sound.UI.Item.Equip, ...); it finds the game's sound subsystem itself and does nothing without one. Its own channel in
 //     the mailbox (sound_seq, sound_ack, the tag's FName), served every tick before a request, so it never waits on one;
 //   * quest tracking: CPP_QuestSubsystem::SetPreferredQuestId, the journal's Track (the game's own check; the tracked quest again
-//     untracks it), which saves it and tells the minimap and the quest notices.
+//     untracks it), which saves it and tells the minimap and the quest notices;
+//   * the field's minimap hidden or shown again: UWidget::SetVisibility (its UFunction, through UObject::ProcessEvent), on its
+//     own channel in the mailbox like the sounds.
 //
 // Hooked site: CPP_TaskManager's FTickableGameObject::Tick (main+0x42d630c, the only vtable slot that names it), entry
 // instruction `ldr x8, [x0, #0x8]` (f9400408). The task manager drives the game's root task (m_pTask) and ticks every frame
@@ -60,6 +62,14 @@
 .equ MB_SND_SEQ,   0x078   // a sound: the module writes the tag, then bumps sound_seq (release)
 .equ MB_SND_ACK,   0x07C   // the last sound_seq played
 .equ MB_SND_TAG,   0x080   // the gameplay tag (an FName: comparison index, number)
+.equ MB_VIS_SEQ,   0x0A0   // a widget's visibility: the module writes the fields below, then bumps vis_seq (release)
+.equ MB_VIS_ACK,   0x0A4   // the last vis_seq served
+.equ MB_VIS_DONE,  0x0A8   // the calls made (a refused one, a dead widget or function, is not counted)
+.equ MB_VIS_OBJ,   0x0B0   // the widget (a UWidget), and its class, compared with its own
+.equ MB_VIS_CLS,   0x0B8
+.equ MB_VIS_FN,    0x0C0   // UWidget's SetVisibility (a UFunction), and its class
+.equ MB_VIS_FNCLS, 0x0C8
+.equ MB_VIS_PARMS, 0x0D0   // its parameters (16 bytes): the ESlateVisibility at +0
 .equ MB_FAKE_VM,   0x400   // the world map's view model handed to the game (0x420 bytes)
 .equ MB_FAKE_VT,   0x900   // its vtable (0x190 bytes)
 .equ MB_EPOCH,     0xFFC
@@ -87,6 +97,8 @@
 .equ SA_TARGET,     0x268
 .equ VT_NOTIFY,     0x2e8
 .equ CAT_ITEM, 2
+
+.equ VT_PROCESS_EVENT, 0x268 // UObject::ProcessEvent (main+0x472d10): the same slot in UObject and the widgets
 
 .equ UOBJ_FLAGS, 0x8
 .equ UOBJ_CLASS, 0x10
@@ -152,6 +164,27 @@ ffr_guest_helper_entry:
     cbz  x0, 1f
     bl   ffr_play_sound
 1:
+
+    // A widget's visibility on its own channel (the minimap hidden or shown again): UWidget::SetVisibility through
+    // ProcessEvent, as a blueprint calls it, so the game's Slate widget follows. Both objects must still be what the module saw.
+    add  x9, x19, #MB_VIS_SEQ
+    ldar w10, [x9]
+    ldr  w11, [x19, #MB_VIS_ACK]
+    cmp  w10, w11
+    b.eq 2f
+    str  w10, [x19, #MB_VIS_ACK]
+    CHECK_OBJECT MB_VIS_OBJ, MB_VIS_CLS, 2f
+    CHECK_OBJECT MB_VIS_FN, MB_VIS_FNCLS, 2f
+    ldr  x0, [x19, #MB_VIS_OBJ]
+    ldr  x1, [x19, #MB_VIS_FN]
+    add  x2, x19, #MB_VIS_PARMS
+    ldr  x9, [x0]
+    ldr  x9, [x9, #VT_PROCESS_EVENT]
+    blr  x9
+    ldr  w9, [x19, #MB_VIS_DONE]
+    add  w9, w9, #1
+    str  w9, [x19, #MB_VIS_DONE]
+2:
 
     add  x9, x19, #MB_REQ_SEQ
     ldar w20, [x9]
