@@ -579,7 +579,7 @@
     {
       "point": "battle.active",
       "equals": 1,
-      "ready_bind": "ff6.ready",
+      "ready_bind": "ff6.ret_party",
       "when_equal": {
         "page": "battle",
         "transition": "fade",
@@ -587,6 +587,51 @@
       },
       "when_not_equal": {
         "page": "status",
+        "transition": "fade",
+        "duration_ms": 200
+      }
+    },
+    {
+      "point": "battle.active",
+      "equals": 1,
+      "ready_bind": "ff6.ret_map",
+      "when_equal": {
+        "page": "battle",
+        "transition": "fade",
+        "duration_ms": 200
+      },
+      "when_not_equal": {
+        "page": "map",
+        "transition": "fade",
+        "duration_ms": 200
+      }
+    },
+    {
+      "point": "battle.active",
+      "equals": 1,
+      "ready_bind": "ff6.ret_lists",
+      "when_equal": {
+        "page": "battle",
+        "transition": "fade",
+        "duration_ms": 200
+      },
+      "when_not_equal": {
+        "page": "lists",
+        "transition": "fade",
+        "duration_ms": 200
+      }
+    },
+    {
+      "point": "battle.active",
+      "equals": 1,
+      "ready_bind": "ff6.ret_records",
+      "when_equal": {
+        "page": "battle",
+        "transition": "fade",
+        "duration_ms": 200
+      },
+      "when_not_equal": {
+        "page": "records",
         "transition": "fade",
         "duration_ms": 200
       }
@@ -623,5 +668,27 @@
   },
   "persist_flags": [
     "ff6.hide_menu"
+  ],
+  "derived": [
+    {
+      "name": "ff6.ret_party",
+      "expr": "ff6.ready && @flag:ff6.tab == 1"
+    },
+    {
+      "name": "ff6.ret_map",
+      "expr": "ff6.ready && @flag:ff6.tab == 2"
+    },
+    {
+      "name": "ff6.ret_lists",
+      "expr": "ff6.ready && @flag:ff6.tab == 3"
+    },
+    {
+      "name": "ff6.ret_records",
+      "expr": "ff6.ready && @flag:ff6.tab == 4"
+    },
+    {
+      "name": "ff6.can_set",
+      "expr": "bc.back == 0 && @flag:ff6.tab != 4"
+    }
   ]
 }

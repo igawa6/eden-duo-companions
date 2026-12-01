@@ -29,7 +29,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(REPO, 'packages', 'FinalFantasyVI', 'dualscreen')
-VERSION = '0.9.1'
+VERSION = '1.0.0'
 
 W, H = 1240, 1080
 M, G, P = 32, 16, 24            # margin, gutter, window padding
@@ -319,6 +319,9 @@ TABS = [('party', 'Party', 'go.status'), ('map', 'Minimap', 'go.map'), ('lists',
 TAB_Y, TAB_H = 968, 80
 
 
+TAB_PAYLOAD = {'party': 1, 'map': 2, 'lists': 3, 'records': 4}
+
+
 def tab_bar(pg, active):
     pg.add(glass(M, TAB_Y, CW, TAB_H, r=10, fill='#73000000', edge='#26FFFFFF'))
     tw = (CW - 16 - 3 * 8) // 4     # 284
@@ -328,7 +331,11 @@ def tab_bar(pg, active):
             pg.add(shape(x, y, tw, h, 8, (GOLD_TOP, GOLD_BOT), band=6))
             pg.add(label(x + tw // 2, y + (h - 25) // 2, BODY, ON_GOLD, text=text, align='center'))
         else:
-            pg.add(hit('%s_tab_%s' % (pg.id, key), x, y, tw, h, action, text, color=TEXT3))
+            # The tap sets the flag ff6.tab (1 Party, 2 Minimap, 3 Lists, 4 Settings) and a page_bind on that flag
+            # opens the page (see main). A flag survives the page change; a tap selection (select_group) does not: the runtime
+            # clears selections when the page changes (ResetInteraction), which is what broke the first tab memory build.
+            # The page_binds that end a battle read the flag (derived ff6.ret_*) to put the screen back on the tab the player left.
+            pg.add(hit('%s_tab_%s' % (pg.id, key), x, y, tw, h, 'tab.%d' % TAB_PAYLOAD[key], text, color=TEXT3))
             pg.tap('%s_tab_%s' % (pg.id, key))
 
 
@@ -530,18 +537,33 @@ def page_map():
     wx, wy = (W - s - 2 * pad) // 2, M
     pg.add(window(wx, wy, s + 2 * pad, s + 2 * pad))
     pg.add(solid(wx + pad, wy + pad, s, s, '#FF000000'))
-    pg.add({"type": "image", "rect": [wx + pad, wy + pad, s, s], "src_bind": "map.key", "src_hold": True})
+    # The picture is the game's frame at the last copy (592 texels, a few times a second); the window onto it, 512 texels
+    # (a little less than the game's own minimap), is bound each tick to where the game's camera is now: map.vz is the zoom (592 / 512),
+    # map.vx / map.vy the window's centre in 0..1 of the picture. The 40 texels on each side are what it slides over. The
+    # view glides back to the bound centre one second after a finger moved it.
+    pg.add({"type": "image", "id": "minimap", "rect": [wx + pad, wy + pad, s, s], "src_bind": "map.key", "src_hold": True, "need_bind": "map.marker",
+            "pan_zoom": True, "min_zoom": 1.15, "max_zoom": 1.16, "view_zoom_bind": "map.vz", "view_cx_bind": "map.vx",
+            "view_cy_bind": "map.vy", "view_idle_ms": 1000})
+    # The world map (1.0.0): on the world map the game shows a static 800 x 800 picture with the party's dot on it. The module reads the picture once
+    # (the host decodes the game's compressed texture) and publishes the dot's offset from the picture's centre in the picture's own 800 units
+    # (map.wx / map.wy), so the page places the arrow with a scale of s / 800. Where the host cannot decode it the page says "No map here".
+    pg.add({"type": "image", "id": "worldmap", "rect": [wx + pad, wy + pad, s, s], "src_bind": "map.wkey", "src_hold": True, "need_bind": "map.wmarker"})
     pg.add(label(W // 2, wy + pad + s // 2 - 12, BODY, TEXT2, bind='map.label', align='center'))
     # The party's marker: the game's own minimap draws a red chevron pointing the way the party faces and moving off the
     # centre near the map's edge. The runtime cannot rotate a shape, so there is one pixel-art chevron per direction,
     # each shown only while map.dir (0 up, 1 right, 2 down, 3 left) is its own; map.mx / map.my are the marker's offset
-    # from the picture's centre in texels (the picture's 592 texels are s canvas pixels).
+    # from the window's centre in texels (the window's 512 texels are s canvas pixels).
     cx, cy = W // 2, wy + pad + s // 2
     for d in range(4):
         for (x, y, w, h, col) in ARROW[d]:
             pg.add({"type": "rect", "rect": [cx + x, cy + y, w, h], "bg": col, "color": 0,
                     "need_bind": "map.marker", "hide_bind": "map.dir", "keep_min": d, "keep_max": d,
-                    "x_bind": "map.mx", "y_bind": "map.my", "x_scale": s / 592.0, "y_scale": s / 592.0})
+                    "x_bind": "map.mx", "y_bind": "map.my", "x_scale": s / 512.0, "y_scale": s / 512.0})
+    for d in range(4):
+        for (x, y, w, h, col) in ARROW[d]:
+            pg.add({"type": "rect", "rect": [cx + x, cy + y, w, h], "bg": col, "color": 0,
+                    "need_bind": "map.wmarker", "hide_bind": "map.dir", "keep_min": d, "keep_max": d,
+                    "x_bind": "map.wx", "y_bind": "map.wy", "x_scale": s / 800.0, "y_scale": s / 800.0})
     tab_bar(pg, 'map')
     return pg.json()
 
@@ -747,7 +769,7 @@ def page_battle():
     pg.add(label(hx_ + hw_ - P, by + (bh - 20) // 2, CAP, FAINT, text='Not available', align='right', extra=na))
     rx = RIGHT - rw
     small_button(pg, 'bc_back', rx, by, rw, bh, 'Back', 'bc_back', gate(need='bc.back'), color=WHITE)
-    small_button(pg, 'b_records', rx, by, rw, bh, 'Settings', 'go.records', gate(hide='bc.back', hi=0))
+    small_button(pg, 'b_records', rx, by, rw, bh, 'Settings', 'tab.4', gate(need='ff6.can_set'))
     return pg.json()
 
 
@@ -760,6 +782,13 @@ def main():
     for k in range(len(THEMES)):
         m['actions']['theme.%d' % k] = {"kind": "flag", "flag": "ff6.theme", "value": k, "haptic": "light"}
     m['flags']['ff6.theme'] = 0
+    m['flags']['ff6.tab'] = 1
+    for key, text, action in TABS:
+        n = TAB_PAYLOAD[key]
+        m['actions']['tab.%d' % n] = {"kind": "flag", "flag": "ff6.tab", "value": n, "haptic": "click"}
+        m['page_binds'].append({"point": "@flag:ff6.tab", "equals": n, "ready_bind": "ff6.ready",
+                                "when_equal": {"page": {'party': 'status', 'map': 'map', 'lists': 'lists', 'records': 'records'}[key],
+                                               "transition": "fade", "duration_ms": 150}})
     m['persist_flags'] = ['ff6.hide_menu', 'ff6.theme']
     m['pages'] = [page_waiting(), page_status(), page_battle(), page_lists(), page_records(), page_map()]
     for p in m['pages']:

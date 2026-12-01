@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 blocker-3
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// FINAL FANTASY VI (Pixel Remaster) dual-screen companion module, title 0100AA001415E000, version 0.9.1.
+// FINAL FANTASY VI (Pixel Remaster) dual-screen companion module, title 0100AA001415E000, version 1.0.0.
 //
 // Reads the game's own singletons (Unity 2020.3 IL2CPP, metadata v27) and publishes the party, gil,
 // play time, counters, the current place, status effects and maximum HP/MP for the package's pages, and
@@ -85,7 +85,7 @@ constexpr uint64_t kMessageManagerClassSlot = 0x44DEF68;
 constexpr uint64_t kMasterManagerClassSlot = 0x44DEF50;
 constexpr uint64_t kBattlePlugManagerClassSlot = 0x44E0700;
 constexpr uint64_t kBattleUiManagerClassSlot = 0x44DEE38;
-// Field minimap marker (0.9.1): SingletonMonoBehaviour<MapUIManager> slot main+0x44DEF48 (same layout as BattleUIManager's),
+// Field minimap marker: SingletonMonoBehaviour<MapUIManager> slot main+0x44DEF48 (same layout as BattleUIManager's),
 // MapUIManager +0x1D0 playerMonitor (GpsPlayerMonitor : GpsEntityMonitor), whose +0x18 is the player's FieldEntity and
 // +0x20 / +0x24 the marker's UI position (floats x, y; y grows downwards on the screen, checked on the phone) that GetMinimapPosition (0x1c59210) last stored: the player's
 // position minus the minimap camera's, which the game clamps at the map's edge, so the marker leaves the centre there.
@@ -96,6 +96,19 @@ constexpr uint64_t kMapUiManagerClassSlot = 0x44DEF48;
 constexpr uint32_t kMapUiPlayerMonitor = 0x1D0;
 constexpr uint32_t kMonitorEntity = 0x18;
 constexpr uint32_t kMonitorUiPos = 0x20;
+// Scrolling the picture between copies. The minimap camera sits at the player's position plus a constant,
+// clamped at the map's edge, so its place is (player - uiPos.x, player + uiPos.y) (GetMinimapPosition 0x1c59210 stores
+// uiPos = (player.x - cam.x, cam.y - player.y)). The player's position is a Transform value (native memory), but the
+// main camera keeps a managed copy: monitor +0x10 (Handle: the Last.Map.FieldController) +0x138 cameraFollowing, whose
+// +0x50 targetPosition (Vector3) = target entity position + mapScrollOffset + offsetPosition, written every frame by
+// CameraFollowing.UpdateController (0x250a370); +0x70 is its TargetEntity, +0x2C (CameraController) offsetPosition
+// (screen shake) and FieldController +0x1D0 mapScrollOffset (Vector2, the argument of UpdateController).
+constexpr uint32_t kMonitorHandle = 0x10;
+constexpr uint32_t kFieldCameraFollowing = 0x138;
+constexpr uint32_t kFieldMapScroll = 0x1D0;
+constexpr uint32_t kCamTargetPosition = 0x50;
+constexpr uint32_t kCamOffsetPosition = 0x2C;
+constexpr uint32_t kCamTargetEntity = 0x70;
 constexpr uint32_t kEntityDirection = 0x58;
 constexpr uint64_t kClassStaticFields = 0xB8;
 
@@ -871,7 +884,6 @@ struct BattleInput {
     std::vector<EnemyPos> enemies;
     int party_tidx[kMaxParty] = {-1, -1, -1, -1};
     int party_n = 0;
-    std::string dbg;
 };
 
 struct Drive {
@@ -951,9 +963,26 @@ struct RefState {
 constexpr uint32_t kMapTexSide = 1024;
 constexpr uint32_t kMapTexBytes = kMapTexSide * kMapTexSide * 4;
 constexpr uint32_t kMapView = 592;  // the square the game renders, in texels
+constexpr uint32_t kMapShown = 512;  // the part of it the page shows; the rest (40 texels a side) is the margin the picture slides over
 constexpr uint32_t kMapSelector = EDEN_DSMOD_TEXTURE_REQUIRE_RENDER_TARGET | EDEN_DSMOD_TEXTURE_REQUIRE_REDRAWN;
-constexpr uint32_t kMapIntervalMs = 200;
-constexpr int kMapWaiting = 0, kMapOk = 1, kMapNotFound = 2, kMapUnsupported = 3;
+constexpr uint32_t kMapIntervalMs = 150;
+constexpr int kMapWaiting = 0, kMapOk = 1, kMapNotFound = 2, kMapUnsupported = 3, kMapNone = 4;
+constexpr int32_t kAreaWorldMap = 0;  // MapConstants.AreaType.WorldMap (UserDataManager.CurrentAreaType); the field minimap is not drawn there
+constexpr uint64_t kMapSettleMs = 4000;
+// The world map (1.0.0). On the world map the game shows no render texture but GpsOverlayController's static 800 x 800 sprite
+// (GpsOverlayController.GpsUiSize; BC3 on the Switch, so a plain readback cannot name it) and a player dot at GpsEntityMonitor.GetGpsPosition(),
+// which the game keeps in the monitor's uiPositoin (+0x20 / +0x24), in that 800 unit space (notes-minimap.md section 9). The picture is read
+// once a session with the Peanuts extension flag that decodes block-compressed textures; a host that does not know it (Eden's own runtime)
+// answers INVALID and the page keeps "No map here" on the world map.
+constexpr uint32_t kWorldSide = 800;
+constexpr uint32_t kWorldBytes = kWorldSide * kWorldSide * 4;
+// EDEN_DSMOD_TEXTURE_DECODE_BLOCKS (bit 4): a Peanuts Native extension to the texture readback flags. It is not in Eden's
+// dsmod_module_extensions.h, so it is defined here and the module builds against Eden's own headers; Eden Duo rejects the unknown
+// flag with INVALID and the module then stops asking and the page keeps "No map here" on the world map.
+constexpr uint32_t kTexDecodeBlocks = 1u << 4;
+constexpr int kMapWorld = 5;
+constexpr uint64_t kWorldRetryMs = 1000;
+constexpr uint32_t kWorldFailuresBeforeNone = 6;
 
 struct MapView {
     EdenDsmodHostTextureApi api{};
@@ -969,6 +998,31 @@ struct MapView {
     uint64_t key_n = 0;
     int dir = 0;                   // the arrow the game draws: 0 up, 1 right, 2 down, 3 left (the last one read)
     float mark_x = 0, mark_y = 0;  // the marker's offset from the picture's centre in texels, y down
+    // The minimap camera's place in world units (x right, y up), this sample; not ok when it cannot be derived.
+    bool cam_ok = false;
+    double cam_x = 0, cam_y = 0;
+    bool req_ok = false;           // the camera when the pending request was issued (the copy is taken at the next present)
+    double req_x = 0, req_y = 0;
+    bool shown_ok = false;         // the camera of the pixels of `shown`: the camera sampled when its request was issued (guarded by `mutex` with shown)
+    double shown_x = 0, shown_y = 0;
+    bool served_ok = false;        // the same for the picture LoadImage last handed to the page: the page slides that one
+    double served_x = 0, served_y = 0;
+    double view_x = 0.5, view_y = 0.5;  // the window's centre last published, as fractions of the picture
+    // Scene changes: the game keeps its field minimap render target resident after it stops drawing it (on the world map,
+    // in the airship), and the host's REDRAWN flag is sticky, so a copy of it is the last town's picture. A new scene's copies are
+    // taken only once they differ from the last picture shown (or after kMapSettleMs).
+    int64_t scene = -1;
+    bool settling = false;
+    uint64_t settle_until = 0, pre_hash = 0;
+    // The world map's picture (guarded by `mutex` with `world`): read once, the same for the whole session.
+    uint64_t wticket = 0, wnext_ms = 0;
+    uint32_t wfailures = 0;
+    bool world_ok = false;         // `world` holds the picture
+    bool world_denied = false;     // the host refused the request outright (INVALID: no block decoding): never asked again
+    std::vector<uint8_t> world;    // kWorldSide^2 RGBA, rows top down as the picture is drawn
+    std::vector<uint8_t> wtmp;     // poll target
+    float world_x = 0, world_y = 0;  // the game's dot on it, in its 800 unit space (the monitor's uiPositoin)
+    bool world_pos_ok = false;
 };
 
 struct Instance {
@@ -983,10 +1037,10 @@ struct Instance {
     int page = 0, last_cursor = -2, last_mode = 0;  // the list page shown
     RefState ref;
     bool in_battle = false;
+    int32_t area_type = -1, map_id_now = -1;  // this sample's; -1 without a game
     bool ready = false;  // a game with a party is loaded
     MapView map;
     uint64_t udm = 0, master_list = 0; // this sample; 0 when no game is loaded
-    char last_pick[48] = "";  // TEMPORARY DEBUG: the last target confirmed (wanted, cursor, presses)
     // The guest helper's mailbox (Configure); not ok when the plan was not installed for this build.
     struct HelperIo {
         void* userdata = nullptr;
@@ -1103,9 +1157,6 @@ void PublishBattleNone(const EdenDsmodHostApi* host) {
     PublishInt(host, "battle.sub", 0);
     PublishInt(host, "battle.atb_max", 100);
     PublishText(host, "battle.active_name", "");
-    PublishText(host, "battle.dbg_enemy", ""); // TEMPORARY DEBUG, see SampleBattle
-    PublishInt(host, "battle.dbg_enemy_n", 0);
-    PublishInt(host, "battle.dbg_enemy_skip", 0);
     for (int k = 0; k < kMaxEnemies; ++k) {
         snprintf(key, sizeof(key), "enemy%d.present", k);
         PublishInt(host, key, 0);
@@ -1181,11 +1232,6 @@ void ReadWindow(const Reader& r, Messages& m, uint32_t now, uint64_t info, Battl
                 const uint64_t arow = r.Ptr(owned + kOwnedAbilityRow);
                 const bool got = r.RowInt(arow, kAbilityUseValueInt, cost);
                 if (got && cost > 0) e.cost = cost;  // no tag for a free ability (Magitek)
-                if (i == b.first) {
-                    char d[64];
-                    snprintf(d, sizeof(d), " a%llx g%d c%d", static_cast<unsigned long long>(arow & 0xFFFFFF), got, cost);
-                    b.dbg += d;
-                }
             }
             const uint64_t content = ListAt(r, r.Ptr(ac + kAbilityContents), i);
             e.enabled = content ? FlagAt(r, content + kAbilityContentEnabled, true) : true;
@@ -1241,8 +1287,6 @@ void ReadInput(Instance& self, const Reader& r, uint32_t now, uint64_t menu, int
         snprintf(buf, sizeof(buf), "%s  %s", active_name.c_str(),
                  tab == 1 ? "Change" : tab == 3 ? "Defend" : tab == 4 ? "Control" : "Commands");
         b.title = buf;
-        snprintf(buf, sizeof(buf), "C tab%d n%d cur%d", tab, b.count, cur);
-        b.dbg = buf;
         break;
     }
     case 4: {
@@ -1260,8 +1304,6 @@ void ReadInput(Instance& self, const Reader& r, uint32_t now, uint64_t menu, int
         if (!cursor || !r.S32(cursor + kCursorIndex, cur)) cur = -1;
         b.cursor = cur;
         b.title = active_name + "  " + RowName(r, self.messages, now, r.Ptr(ac + kAbilityCommand));
-        snprintf(buf, sizeof(buf), "M n%d cur%d sel%d", b.count, cur, sel);
-        b.dbg = buf;
         break;
     }
     case 2: {
@@ -1279,8 +1321,6 @@ void ReadInput(Instance& self, const Reader& r, uint32_t now, uint64_t menu, int
         if (!cursor || !r.S32(cursor + kCursorIndex, cur)) cur = -1;
         b.cursor = cur;
         b.title = active_name + "  Items";
-        snprintf(buf, sizeof(buf), "I n%d cur%d cols%d", b.count, cur, b.cols);
-        b.dbg = buf;
         break;
     }
     case 3:
@@ -1317,14 +1357,10 @@ void ReadInput(Instance& self, const Reader& r, uint32_t now, uint64_t menu, int
         }
         for (const auto& row : rows) b.enemies.push_back(EnemyPos{row.uid, row.x, row.y});
         b.title = active_name + "  Target";
-        snprintf(buf, sizeof(buf), "T s%d c%d id%d pl%d%s", ts, cur, b.cur_uid, nl, known ? "" : "?");
-        b.dbg = buf;
         break;
     }
     default:
         b.mode = 5;
-        snprintf(buf, sizeof(buf), "S sub%d", sub_state);
-        b.dbg = buf;
         break;
     }
     // The page shown is the one the game's cursor is on, and it follows the cursor whenever the cursor moves (a turned page
@@ -1428,7 +1464,6 @@ void StepDrive(Instance& self) {
             return;
         }
         if (b.cur_uid == d.uid) {
-            snprintf(self.last_pick, sizeof(self.last_pick), "P e want%d cur%d n%d", d.uid, b.cur_uid, d.presses);
             finish(kBtnA);
             return;
         }
@@ -1493,10 +1528,6 @@ void PublishInput(const Instance& self, const EdenDsmodHostApi* host) {
     PublishInt(host, "bc.paged", pages > 1);
     PublishInt(host, "bc.empty", (b.mode == 2 || b.mode == 3) && b.count == 0 ? 1 : 0);
     PublishText(host, "bc.title", b.title.c_str());
-    {
-        const std::string dbg = b.dbg + " " + self.last_pick;  // (last_pick: TEMPORARY DEBUG)
-        PublishText(host, "bc.dbg", dbg.c_str());
-    }
     for (int k = 0; k < kCmdSlots; ++k) {
         const bool have = b.mode == 1 && k < static_cast<int>(b.cmds.size());
         snprintf(key, sizeof(key), "cmd%d.present", k); PublishInt(host, key, have);
@@ -1697,13 +1728,7 @@ void SampleBattle(Instance& self, const EdenDsmodHostApi* host, const Reader& r,
     if (shown == 0) WarnOnce(self, host, 1u << 5, "FF6 companion: no battle party member readable (first time)");
 
     // The enemies still in the fight (not removed, HP above 0); several of one kind get A, B, ...
-    // TEMPORARY DEBUG (remove before release): battle.dbg_enemy_n is the raw enemy list size,
-    // battle.dbg_enemy_skip a bitmask of why a unit was skipped (1 null unit, 2 IsRemove, 4 no
-    // parameter, 8 HP below 1 or unreadable), battle.dbg_enemy the same as text with the raw values.
     std::vector<EnemyRow> rows;
-    int skip_mask = 0, n_null = 0, n_removed = 0, n_param = 0, n_hp = 0;
-    int raw_remove = -1, raw_hp = -1;
-    int via_units = 0;
     uint64_t candidates[kMaxAllUnits];
     int nc = 0;
     for (int k = 0; k < ne; ++k) candidates[nc++] = enemies[k];
@@ -1718,23 +1743,21 @@ void SampleBattle(Instance& self, const EdenDsmodHostApi* host, const Reader& r,
             for (int j = 0; j < np; ++j) is_player = is_player || players[j] == all[k];
             if (!is_player) {
                 candidates[nc++] = all[k];
-                ++via_units;
             }
         }
     }
     for (int k = 0; k < nc && static_cast<int>(rows.size()) < kMaxEnemies; ++k) {
         const uint64_t unit = candidates[k];
-        if (!unit) { skip_mask |= 1; ++n_null; continue; }
+        if (!unit) continue;
         uint8_t removed = 0;
-        if (ByteAt(r, unit + kUnitIsRemove, removed)) raw_remove = removed;
-        if (removed != 0) { skip_mask |= 2; ++n_removed; continue; }
+        ByteAt(r, unit + kUnitIsRemove, removed);
+        if (removed != 0) continue;
         const uint64_t unit_info = r.Ptr(unit + kUnitInfo);
         const uint64_t param = unit_info ? r.Ptr(unit_info + kUnitInfoParam) : 0;
-        if (!param) { skip_mask |= 4; ++n_param; continue; }
+        if (!param) continue;
         int32_t hp = 0, base = 0, temp = 0;
         const bool have_hp = r.S32(param + kParamHp, hp);
-        if (have_hp) raw_hp = hp;
-        if (!have_hp || hp < 1) { skip_mask |= 8; ++n_hp; continue; }
+        if (!have_hp || hp < 1) continue;
         r.S32(param + kParamBaseMaxHp, base);
         r.S32(param + kParamTempMaxHp, temp);
         EnemyRow row;
@@ -1752,14 +1775,6 @@ void SampleBattle(Instance& self, const EdenDsmodHostApi* host, const Reader& r,
         r.RowInt(r.Ptr(unit + kUnitOwned), kMonsterCursorX, row.x);
         r.RowInt(r.Ptr(unit + kUnitOwned), kMonsterCursorY, row.y);
         rows.push_back(std::move(row));
-    }
-    PublishInt(host, "battle.dbg_enemy_n", enemy_size);
-    PublishInt(host, "battle.dbg_enemy_skip", skip_mask);
-    {
-        char dbg[96];
-        snprintf(dbg, sizeof(dbg), "E n:%d got:%d nul:%d rm:%d par:%d hp:%d rb:%d h:%d u:%d", enemy_size,
-                 static_cast<int>(rows.size()), n_null, n_removed, n_param, n_hp, raw_remove, raw_hp, via_units);
-        PublishText(host, "battle.dbg_enemy", dbg);
     }
     for (size_t i = 0; i < rows.size(); ++i) {
         int same = 0, before = 0;
@@ -2108,6 +2123,7 @@ void Sample(Instance& self, const EdenDsmodHostApi* host) {
 
     const uint64_t udm = r.Singleton(kUserDataManagerClassSlot);
     const uint64_t save = udm ? r.Ptr(udm + kUdmSaveData) : 0;
+    self.area_type = self.map_id_now = -1;
     if (!udm || !save) {
         PublishInt(host, "ff6.ready", 0);
         PublishInt(host, "party.count", 0);
@@ -2125,10 +2141,12 @@ void Sample(Instance& self, const EdenDsmodHostApi* host) {
     PublishInt(host, "kills", r.S32(save + kSaveKills, v) ? v : 0);
     PublishInt(host, "saves", r.S32(save + kSaveSaves, v) ? v : 0);
     PublishInt(host, "area.type", r.S32(udm + kUdmAreaType, v) ? v : 0);
+    self.area_type = r.S32(udm + kUdmAreaType, v) ? v : -1;
     PublishInt(host, "area.id", r.S32(udm + kUdmAreaId, v) ? v : 0);
     int32_t map_id = 0;
     const bool have_map = r.S32(udm + kUdmMapId, map_id);
     PublishInt(host, "map.id", have_map ? map_id : 0);
+    self.map_id_now = have_map ? map_id : -1;
 
     double seconds = 0;
     if (!r.F64(save + kSavePlayTime, seconds) || !(seconds >= 0) || seconds > 1e9) seconds = 0;
@@ -2301,7 +2319,7 @@ void MapLog(Instance& self, const EdenDsmodHostApi* host, uint32_t bit, const ch
 // does not turn the image). Unity renders a RenderTexture upside down on every API that is not OpenGL (its projection
 // is flipped so that the texture's v = 0 is the picture's bottom), so row 0 of the minimap texture is the bottom of
 // the picture: without this the Map page scrolled the wrong way vertically (walking north moved the map up).
-// Horizontal order is already right. Verified on the phone against the game's own minimap (0.9.1).
+// Horizontal order is already right. Verified on the phone against the game's own minimap.
 void MapFlipRows(uint8_t* rgba) {
     const size_t row = size_t{kMapTexSide} * 4;
     std::vector<uint8_t> tmp(row);
@@ -2315,7 +2333,8 @@ void MapFlipRows(uint8_t* rgba) {
 }
 
 // The first and last texel column / row of the rendered area (anything that is not the black clear), sampled
-// every second texel. False when the texture shows nothing (an unused render target of the same size).
+// every second texel. False when the texture shows nothing (an unused render target of the same size). Only a
+// presence test: where the box lies says nothing about the camera (see MapCut).
 bool MapContent(const uint8_t* rgba, uint32_t& x0, uint32_t& x1, uint32_t& y0, uint32_t& y1) {
     x0 = y0 = kMapTexSide;
     x1 = y1 = 0;
@@ -2333,17 +2352,20 @@ bool MapContent(const uint8_t* rgba, uint32_t& x0, uint32_t& x1, uint32_t& y0, u
     return x1 >= x0 && y1 >= y0 && x1 - x0 > 64 && y1 - y0 > 64;
 }
 
-// The kMapView^2 square of the texture around the rendered area's centre, opaque, in `out`.
-void MapCut(const uint8_t* rgba, uint32_t x0, uint32_t x1, uint32_t y0, uint32_t y1, std::vector<uint8_t>& out) {
-    // An area that fills its square (the game clips the view at the map's edge, which makes it smaller)
-    // is centred on the party; otherwise the square is centred on the texture.
-    const uint32_t cx = x1 - x0 + 3 >= kMapView - 8 ? (x0 + x1) / 2 : kMapTexSide / 2;
-    const uint32_t cy = y1 - y0 + 3 >= kMapView - 8 ? (y0 + y1) / 2 : kMapTexSide / 2;
-    const uint32_t ox = std::min(cx > kMapView / 2 ? cx - kMapView / 2 : 0, kMapTexSide - kMapView);
-    const uint32_t oy = std::min(cy > kMapView / 2 ? cy - kMapView / 2 : 0, kMapTexSide - kMapView);
+// The kMapView^2 square at the texture's centre, opaque, in `out`.
+// The game's minimap camera sits at the texture's centre, so this square is the world around the camera and nothing else
+// has to be measured: two copies taken a camera move apart differ by exactly that move (checked on the phone, runs/comp24:
+// about 50 copies walking in Narshe, shift of the centre square minus the camera move within 1 texel). The box that the drawn
+// area covers is not the camera's: the game draws whole tiles, so the box's edges snap to the tile grid of the world (its
+// top edge walks over 16 rows) while the camera moves a texel at a time. Cutting the square around that box's centre, as
+// the first 0.9.x builds did, made the picture jump a tile at a time against the camera: the window that pairs a picture
+// with its camera was then wrong by 0 to 16 texels, and the map stepped back about 10 texels every third copy (see
+// notes-minimap.md section 7). The rows the game left undrawn at one edge (up to 24) lie inside the margin the page hides.
+void MapCut(const uint8_t* rgba, std::vector<uint8_t>& out) {
+    const uint32_t o = (kMapTexSide - kMapView) / 2;
     out.resize(size_t{kMapView} * kMapView * 4);
     for (uint32_t y = 0; y < kMapView; ++y) {
-        const uint8_t* src = rgba + (size_t{oy + y} * kMapTexSide + ox) * 4;
+        const uint8_t* src = rgba + (size_t{o + y} * kMapTexSide + o) * 4;
         uint8_t* dst = out.data() + size_t{y} * kMapView * 4;
         memcpy(dst, src, size_t{kMapView} * 4);
         for (uint32_t x = 0; x < kMapView; ++x) dst[x * 4 + 3] = 255;
@@ -2357,14 +2379,38 @@ void ReadMarker(Instance& self, const EdenDsmodHostApi* host) {
     const Reader r{host};
     const uint64_t ui = r.Singleton(kMapUiManagerClassSlot);
     const uint64_t monitor = ui ? r.Ptr(ui + kMapUiPlayerMonitor) : 0;
+    m.cam_ok = false;
     if (!monitor) return;
     float pos[2] = {0, 0};
-    if (r.Read(monitor + kMonitorUiPos, pos, sizeof(pos)) && std::isfinite(pos[0]) && std::isfinite(pos[1]) &&
-        std::fabs(pos[0]) < 600 && std::fabs(pos[1]) < 600) {
+    const bool pos_ok = r.Read(monitor + kMonitorUiPos, pos, sizeof(pos)) && std::isfinite(pos[0]) && std::isfinite(pos[1]) &&
+                        std::fabs(pos[0]) < 600 && std::fabs(pos[1]) < 600;
+    if (pos_ok) {
         m.mark_x = pos[0];
         m.mark_y = pos[1];
     }
+    // On the world map the same field holds the dot's place on the 800 x 800 picture.
+    m.world_pos_ok = r.Read(monitor + kMonitorUiPos, pos, sizeof(pos)) && std::isfinite(pos[0]) && std::isfinite(pos[1]) &&
+                     pos[0] > -100 && pos[0] < kWorldSide + 100 && pos[1] > -100 && pos[1] < kWorldSide + 100;
+    if (m.world_pos_ok) {
+        m.world_x = pos[0];
+        m.world_y = pos[1];
+    }
     const uint64_t entity = r.Ptr(monitor + kMonitorEntity);
+    if (pos_ok && entity) {
+        // The minimap camera's place: the main camera's managed target (see kMonitorHandle) gives the player's position,
+        // used only while that camera follows the player itself.
+        const uint64_t field = r.Ptr(monitor + kMonitorHandle);
+        const uint64_t follow = field ? r.Ptr(field + kFieldCameraFollowing) : 0;
+        float target[2] = {0, 0}, shake[2] = {0, 0}, scroll[2] = {0, 0};
+        if (follow && r.Ptr(follow + kCamTargetEntity) == entity && r.Read(follow + kCamTargetPosition, target, sizeof(target)) &&
+            r.Read(follow + kCamOffsetPosition, shake, sizeof(shake)) && r.Read(field + kFieldMapScroll, scroll, sizeof(scroll)) &&
+            std::isfinite(target[0]) && std::isfinite(target[1]) && std::isfinite(shake[0]) && std::isfinite(shake[1]) &&
+            std::isfinite(scroll[0]) && std::isfinite(scroll[1]) && std::fabs(target[0]) < 1e5f && std::fabs(target[1]) < 1e5f) {
+            m.cam_x = double(target[0]) - shake[0] - scroll[0] - pos[0];  // player.x - uiPos.x
+            m.cam_y = double(target[1]) - shake[1] - scroll[1] + pos[1];  // player.y + uiPos.y
+            m.cam_ok = true;
+        }
+    }
     float v[2] = {0, 0};
     if (entity && r.Read(entity + kEntityDirection, v, sizeof(v)) && std::isfinite(v[0]) && std::isfinite(v[1])) {
         m.dir = v[0] < 0 ? 3 : v[1] < 0 ? 2 : v[0] > 0 ? 1 : 0;
@@ -2381,15 +2427,118 @@ void PublishMap(Instance& self, const EdenDsmodHostApi* host) {
     PublishInt(host, "map.dir", m.dir);
     PublishInt(host, "map.mx", static_cast<int64_t>(std::lround(m.mark_x)));
     PublishInt(host, "map.my", static_cast<int64_t>(std::lround(m.mark_y)));
+    // The window onto the picture the page shows: the picture is the game's frame at the last copy, the window
+    // is where the camera is now, as fractions of the picture's side, so the map slides between copies. Published every
+    // sample: the snapshot is cleared each tick.
+    // The lock is the asset worker's while it hands the picture over (a copy of 1.4 MB): never wait for it on the tick thread,
+    // publish the last window again instead.
+    {
+        std::unique_lock lock{m.mutex, std::try_to_lock};
+        if (lock.owns_lock()) {
+            m.view_x = m.view_y = 0.5;
+            if (m.state == kMapOk && m.cam_ok && m.served_ok) {
+                const double dx = m.cam_x - m.served_x, dy = m.cam_y - m.served_y;  // world units = texels; y up, the picture's y is down
+                if (std::fabs(dx) < kMapView / 2.0 && std::fabs(dy) < kMapView / 2.0) {
+                    m.view_x = 0.5 + dx / kMapView;
+                    m.view_y = 0.5 - dy / kMapView;
+                }
+            }
+        }
+    }
+    if (host->publish_f64) {
+        host->publish_f64(host->userdata, "map.vx", m.view_x);
+        host->publish_f64(host->userdata, "map.vy", m.view_y);
+        host->publish_f64(host->userdata, "map.vz", double(kMapView) / kMapShown);
+    }
     PublishText(host, "map.key", m.state == kMapOk ? key : "");
+    // The world map: the picture's key and the dot's offset from its centre in the picture's own 800 units (the page scales them).
+    PublishInt(host, "map.wmarker", m.state == kMapWorld ? 1 : 0);
+    PublishText(host, "map.wkey", m.state == kMapWorld ? "module:ff6world:1" : "");
+    PublishInt(host, "map.wx", static_cast<int64_t>(std::lround(m.world_x - kWorldSide / 2.0)));
+    PublishInt(host, "map.wy", static_cast<int64_t>(std::lround(m.world_y - kWorldSide / 2.0)));
     const char* label = "";
     switch (m.state) {
+    case kMapNone: label = "No map here"; break;
     case kMapNotFound: label = "The map is not available here"; break;
     case kMapUnsupported: label = "This host cannot show the game's minimap"; break;
-    case kMapOk: break;
+    case kMapOk: case kMapWorld: break;
     default: label = "Loading the map"; break;
     }
     PublishText(host, "map.label", label);
+}
+
+uint64_t MapHash(const std::vector<uint8_t>& v) {
+    uint64_t h = 1469598103934665603ull;
+    for (size_t i = 0; i < v.size(); i += 12) h = (h ^ v[i]) * 1099511628211ull;
+    return h;
+}
+
+// The world map's picture, once per session (see kWorldSide). Reads the game's block-compressed texture through the host's decode flag, flips its rows (a Unity texture is
+// stored bottom row first, like its render textures: MapFlipRows) and keeps it. The dot comes from ReadMarker each sample.
+void StepWorld(Instance& self, const EdenDsmodHostApi* host) {
+    MapView& m = self.map;
+    m.cam_ok = false;
+    if (m.ticket) {  // a field request left over
+        m.api.cancel(m.api.userdata, m.ticket);
+        m.ticket = 0;
+    }
+    if (m.world_ok) {
+        PublishMapState(self, host, kMapWorld);
+        PublishMap(self, host);
+        return;
+    }
+    PublishMapState(self, host, m.world_denied || m.wfailures >= kWorldFailuresBeforeNone ? kMapNone : kMapWaiting);
+    PublishMap(self, host);
+    if (m.world_denied) return;
+    const uint64_t now = NowMs();
+    const auto fail = [&](int status, const EdenDsmodTextureInfo& info) {
+        ++m.wfailures;
+        if (status == EDEN_DSMOD_TEXTURE_INVALID) m.world_denied = true;  // this host does not know the flag: Eden's runtime
+        if (!(m.logged & 16u)) {
+            m.logged |= 16u;
+            char line[200];
+            snprintf(line, sizeof(line), "FF6 companion: world map readback failed (status %d, %u candidates%s)", status, info.candidates,
+                     m.world_denied ? "; this host cannot decode the game's compressed texture" : "");
+            if (host && host->log) host->log(host->userdata, EDEN_DSMOD_LOG_WARNING, line);
+        }
+    };
+    EdenDsmodTextureInfo info{};
+    info.struct_size = sizeof(info);
+    if (m.wticket) {
+        if (m.wtmp.size() != kWorldBytes) m.wtmp.assign(kWorldBytes, 0);
+        const int status = m.api.poll(m.api.userdata, m.wticket, m.wtmp.data(), m.wtmp.size(), &info);
+        if (status == EDEN_DSMOD_TEXTURE_PENDING) return;
+        m.wticket = 0;
+        bool drawn = false;
+        if (status == EDEN_DSMOD_TEXTURE_READY && info.width == kWorldSide && info.height == kWorldSide && info.size == kWorldBytes) {
+            for (size_t i = 0; i < m.wtmp.size() && !drawn; i += 4 * 61) drawn = m.wtmp[i] || m.wtmp[i + 1] || m.wtmp[i + 2];  // not all black
+        }
+        if (drawn) {
+            const size_t row = size_t{kWorldSide} * 4;
+            for (uint32_t y = 0; y < kWorldSide / 2; ++y) std::swap_ranges(m.wtmp.begin() + y * row, m.wtmp.begin() + (y + 1) * row, m.wtmp.begin() + (kWorldSide - 1 - y) * row);
+            for (size_t i = 3; i < m.wtmp.size(); i += 4) m.wtmp[i] = 255;
+            {
+                std::lock_guard lock{m.mutex};
+                m.world.swap(m.wtmp);
+                m.world_ok = true;
+            }
+            char line[160];
+            snprintf(line, sizeof(line), "FF6 companion: world map read (%ux%u at %#llx, %u candidates)", info.width, info.height,
+                     static_cast<unsigned long long>(info.gpu_address), info.candidates);
+            if (host && host->log) host->log(host->userdata, EDEN_DSMOD_LOG_INFO, line);
+            PublishMapState(self, host, kMapWorld);
+            PublishMap(self, host);
+            return;
+        }
+        fail(status, info);
+        if (m.world_denied) return;
+    }
+    if (now < m.wnext_ms) return;
+    m.wnext_ms = now + kWorldRetryMs;
+    EdenDsmodTextureRequest request{sizeof(request), EDEN_DSMOD_TEXTURE_RGBA8, 0, kWorldSide, kWorldSide, kTexDecodeBlocks, 0};
+    int32_t status = 0;
+    m.wticket = m.api.request(m.api.userdata, &request, &status);
+    if (!m.wticket && status != EDEN_DSMOD_TEXTURE_RATE_LIMITED && status != EDEN_DSMOD_TEXTURE_BUSY) fail(status, info);
 }
 
 // Called each sample after Sample(). One request at a time, every kMapIntervalMs, only with a game loaded and no fight.
@@ -2401,9 +2550,30 @@ void StepMap(Instance& self, const EdenDsmodHostApi* host) {
         return;
     }
     if (m.state < 0) PublishMapState(self, host, kMapWaiting);
-    PublishMap(self, host);
-    const bool active = self.ready && !self.in_battle;
+    // Not while the game is still loading (no map yet): the first request also starts the host's write tracking, and a request has nothing to find.
+    const bool active = self.ready && !self.in_battle && self.map_id_now > 0;
     if (active) ReadMarker(self, host);
+    else m.cam_ok = false;
+    {
+        const int64_t scene = (int64_t{self.area_type} << 32) ^ self.map_id_now;
+        if (active && scene != m.scene) {
+            m.pre_hash = MapHash(m.shown);
+            m.settling = true;
+            m.settle_until = NowMs() + kMapSettleMs;
+            if (self.area_type != kAreaWorldMap) PublishMapState(self, host, kMapWaiting);
+            m.scene = scene;
+        }
+    }
+    if (active && self.area_type == kAreaWorldMap) {
+        StepWorld(self, host);
+        return;
+    }
+    if (m.state == kMapWorld) PublishMapState(self, host, kMapWaiting);  // left the world map: the page waits for the town's picture
+    if (m.wticket) {
+        m.api.cancel(m.api.userdata, m.wticket);
+        m.wticket = 0;
+    }
+    PublishMap(self, host);
     if (!active) {
         if (m.ticket) {
             m.api.cancel(m.api.userdata, m.ticket);
@@ -2426,15 +2596,28 @@ void StepMap(Instance& self, const EdenDsmodHostApi* host) {
             MapContent(m.buffer.data(), x0, x1, y0, y1)) {
             m.failures = 0;
             std::vector<uint8_t> cut;
-            MapCut(m.buffer.data(), x0, x1, y0, y1, cut);
-            bool changed;
-            {
-                std::lock_guard lock{m.mutex};
-                changed = m.shown != cut;
-                if (changed) {
-                    m.shown.swap(cut);
-                    ++m.key_n;
+            MapCut(m.buffer.data(), cut);
+            if (m.settling) {
+                if (MapHash(cut) == m.pre_hash && now < m.settle_until) {
+                    m.next_ms = now + kMapIntervalMs;
+                    return;  // still the last scene's picture
                 }
+                m.settling = false;
+            }
+            // The copy shows the texture as of the present that took it, one to two frames after the request, and the camera sampled
+            // when the request was issued is that frame's within a texel or two (measured on the phone, runs/comp23 and comp24).
+            // So a picture is paired with its request's camera and nothing is measured from the pixels: correlating two pictures
+            // finds the 16 texel period of a town's tiles (a shift of 16 looks like 0) and nothing at all on a flat dark map (Narshe
+            // Mines). What made the first 0.9.x builds jump was the cut (MapCut), not the copy or the page.
+            // m.shown is only written here, so reading it without the lock is fine.
+            const bool changed = m.shown != cut;
+            if (changed) {
+                std::lock_guard lock{m.mutex};
+                m.shown.swap(cut);
+                ++m.key_n;
+                m.shown_ok = m.req_ok;
+                m.shown_x = m.req_x;
+                m.shown_y = m.req_y;
             }
             if (m.state != kMapOk) {
                 PublishMapState(self, host, kMapOk);
@@ -2459,6 +2642,9 @@ void StepMap(Instance& self, const EdenDsmodHostApi* host) {
     }
     if (m.ticket || now < m.next_ms) return;
     m.next_ms = now + kMapIntervalMs;
+    m.req_ok = m.cam_ok;  // the host copies the texture at the next present, a frame from now
+    m.req_x = m.cam_x;
+    m.req_y = m.cam_y;
     // By size and flags each time: the host answers with the newest resident render target of that size that the game keeps drawing into.
     EdenDsmodTextureRequest request{sizeof(request), EDEN_DSMOD_TEXTURE_RGBA8, 0, kMapTexSide, kMapTexSide, kMapSelector, 0};
     int32_t status = 0;
@@ -2474,11 +2660,21 @@ EdenDsmodBool LoadImage(void* p, const EdenDsmodHostApi*, const char* key, void*
     try {
         auto* in = static_cast<Instance*>(p);
         if (!in || !key || !sink) return EDEN_DSMOD_FALSE;
+        static constexpr char kWorldKey[] = "module:ff6world:";
+        if (strncmp(key, kWorldKey, sizeof(kWorldKey) - 1) == 0) {  // the world map's picture, read once (StepWorld)
+            std::lock_guard lock{in->map.mutex};
+            if (!in->map.world_ok || in->map.world.size() != kWorldBytes) return EDEN_DSMOD_FALSE;
+            sink(receiver, kWorldSide, kWorldSide, in->map.world.data(), in->map.world.size());
+            return EDEN_DSMOD_TRUE;
+        }
         static constexpr char kPrefix[] = "module:ff6map:";
         if (strncmp(key, kPrefix, sizeof(kPrefix) - 1) != 0) return EDEN_DSMOD_FALSE;
         MapView& m = in->map;
         std::lock_guard lock{m.mutex};
         if (m.shown.size() != size_t{kMapView} * kMapView * 4) return EDEN_DSMOD_FALSE;
+        m.served_ok = m.shown_ok;
+        m.served_x = m.shown_x;
+        m.served_y = m.shown_y;
         sink(receiver, kMapView, kMapView, m.shown.data(), m.shown.size());
         return EDEN_DSMOD_TRUE;
     } catch (...) {
@@ -2499,7 +2695,7 @@ EdenDsmodBool SupportsBuild(const char* build_id) {
 void* Create(const EdenDsmodHostApi* host, const char*) {
     static Instance instance{};
     try {
-        if (host && host->log) host->log(host->userdata, EDEN_DSMOD_LOG_INFO, "FF6 companion module 0.9.1 ready");
+        if (host && host->log) host->log(host->userdata, EDEN_DSMOD_LOG_INFO, "FF6 companion module 1.0.0 ready");
     } catch (...) {
     }
     return &instance;

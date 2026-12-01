@@ -1401,13 +1401,26 @@ Code: GPL-3.0-or-later.
 <details>
 <summary>Details</summary>
 
-`0100AA001415E000` · game update v458752 (build `E77331AA7883B588`) · companion 0.9.1 (not released yet) · runtime 25
+`0100AA001415E000` · game update v458752 (build `E77331AA7883B588`) · companion 1.0.0 · runtime 25
 
-A status page for the second screen (with battle input: tap a command, spell, item or target and the game's own cursor walks there): play time, gil and the current place, the four party slots with name, level, row (Front or Back), HP and MP bars and status effects, and quick buttons for Menu (X), Map (Y), Encounters (R3) and, in battle, Auto-battle (Y). In a fight the screen switches by itself to a battle page with the enemies (HP, status), the party (HP, MP, status, ATB gauge, the character choosing a command highlighted) and the Auto button, and back afterwards. A Lists page shows items, key items, espers and each party member's magic as paged lists. A Minimap button opens a Map page that shows the game's own field minimap (read back from the GPU with the runtime's texture readback, refreshed several times a second outside battle; the game's minimap stays on the first screen too). A Records and settings page holds the step, battle, defeated, escape, chest and save counters and a Theme choice (Charcoal, Classic blue or Parchment; Charcoal is the default and the choice is kept). One option, **Hide battle menu on top** (a switch on the battle page, off by default), hides the game's own battle menu windows on the first screen while the second screen shows them; the party HP/ATB window and the enemy names stay. **This companion changes your game:** while that option is on, a guest helper keeps those windows at a scale too small to see, and gives them back when the option is turned off, the companion closes or the game quits. Hold Minus and press ZR to move focus with the D-pad. Until a game is loaded it shows a waiting page. No screenshots yet.
+| Party | Minimap | Battle |
+|:---:|:---:|:---:|
+| <img src="screenshots/final-fantasy-vi/status.png" width="300" alt="FINAL FANTASY VI: Party"> | <img src="screenshots/final-fantasy-vi/minimap.png" width="300" alt="FINAL FANTASY VI: Minimap"> | <img src="screenshots/final-fantasy-vi/battle.png" width="300" alt="FINAL FANTASY VI: Battle"> |
+
+| Magitek list | Lists | World map |
+|:---:|:---:|:---:|
+| <img src="screenshots/final-fantasy-vi/battle-magic.png" width="300" alt="FINAL FANTASY VI: Battle, Magitek list"> | <img src="screenshots/final-fantasy-vi/lists.png" width="300" alt="FINAL FANTASY VI: Lists"> | <img src="screenshots/final-fantasy-vi/world-map.png" width="300" alt="FINAL FANTASY VI: World map"> |
+
+| Themes |
+|:---:|
+| <img src="screenshots/final-fantasy-vi/themes.png" width="640" alt="FINAL FANTASY VI: Themes"> |
+
+A status page for the second screen (with battle input: tap a command, spell, item or target and the game's own cursor walks there): play time, gil and the current place, the four party slots with name, level, row (Front or Back), HP and MP bars and status effects, and quick buttons for Menu (X), Map (Y), Encounters (R3) and, in battle, Auto-battle (Y). In a fight the screen switches by itself to a battle page with the enemies (HP, status), the party (HP, MP, status, ATB gauge, the character choosing a command highlighted) and the Auto button, and back afterwards. A Lists page shows items, key items, espers and each party member's magic as paged lists. A Minimap button opens a Map page that shows the game's own field minimap (read back from the GPU with the runtime's texture readback; it scrolls smoothly with the party and a red arrow shows the way the party faces; the game's minimap stays on the first screen too). On the world map the page shows the world-map picture with the same arrow, but only on Peanuts Native: that needs a block-compressed texture readback that Eden Duo does not offer, so on Eden Duo the world map shows "No map here". The tab you had open comes back after a battle. A Records and settings page holds the step, battle, defeated, escape, chest and save counters and a Theme choice (Charcoal, Classic blue or Parchment; Charcoal is the default and the choice is kept). One option, **Hide battle menu on top** (a switch on the battle page, off by default), hides the game's own battle menu windows on the first screen while the second screen shows them; the party HP/ATB window and the enemy names stay. **This companion changes your game:** while that option is on, a guest helper keeps those windows at a scale too small to see, and gives them back when the option is turned off, the companion closes or the game quits. Hold Minus and press ZR to move focus with the D-pad. Until a game is loaded it shows a waiting page.
 
 - **How it works.** The module reads the game's own `UserDataManager` and writes nothing to the game, except for the hide option above: its guest helper (a format-2 load plan, `native/helper/FF6-HELPER.md`) writes only the scale of eight battle menu windows, never gameplay values or the save. Update v458752 only; on other builds the module does not load and no helper is installed.
 - **Names.** The page uses the bundled Fira Sans font (SIL OFL 1.1), so names and places are shown in Latin letters only.
 - **Maximum HP and MP.** Computed without the percentage bonus of learned esper abilities, so a member with one can show a lower maximum than the game does.
+- **Compatibility.** Tested on Peanuts Native on a Retroid Pocket Duo; not tested on Eden Duo.
 
 The companion ships no game art or text; its Fira Sans font is under the SIL OFL 1.1.
 Code: GPL-3.0-or-later.

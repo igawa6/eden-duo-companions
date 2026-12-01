@@ -1,7 +1,7 @@
 # FINAL FANTASY VI (Pixel Remaster) companion
 
 Title `0100AA001415E000`, game update v458752, main NSO build id `E77331AA7883B5886F853491D38D61EF`
-(package gate: first 8 bytes `E77331AA7883B588`). Companion 0.9.1, runtime 25 or newer. Includes an
+(package gate: first 8 bytes `E77331AA7883B588`). Companion 1.0.0, runtime 25 or newer. Includes an
 Android arm64-v8a module. On any other game version the module does not load and nothing is read.
 
 A status page for the second screen. Its quick buttons and the battle input press controller buttons for you.
@@ -13,6 +13,8 @@ close the companion or quit the game. Nothing else is written: no save data, no 
 windows keep working (they take input and move their cursors as always) and the party's HP/ATB window and the enemy
 names stay on the first screen. Everything else in this companion only reads the game. Details under "Hide battle
 menu on top" below.
+
+Tested on Peanuts Native on a Retroid Pocket Duo; not tested on Eden Duo.
 
 * **Header.** Play time and gil, and below them where you are: the area and map name, such as the town
   and the building in it. The line is hidden while the game gives no place.
@@ -62,10 +64,11 @@ menu on top" below.
   be tapped.
 * **Map.** The Minimap button opens a page with the game's own field minimap (the picture the game draws for its
   minimap, without its frame), copied from the GPU with the runtime's texture readback (`"module": {"texture_readback": true}`),
-  about five times a second while no fight runs. The page switches to the battle page when a fight starts, as every page does. The
+  about seven times a second while no fight runs (between copies the picture slides with the game's camera). The page switches to the battle page when a fight starts, as every page does. The
   game keeps drawing its own minimap on the first screen (ZR hides it there; the companion's copy keeps working). Without readback
-  support in the host the page says so. The map is as large as the page allows, with the party's marker: a red arrow pointing the way the party faces, as in the game's own minimap, which moves off the centre near the edge of a map. (0.9.1 turned the picture the right way up and added the arrow; before, walking north moved the map up.)
-  Tap the Party tab to go back.
+  support in the host the page says so. The map is as large as the page allows, with the party's marker: a red arrow pointing the way the party faces, as in the game's own minimap, which moves off the centre near the edge of a map. The picture slides every frame between the copies, following the game's camera, and shows the middle 512 x 512 texels of the game's 592 x 592 minimap picture (a little less than the 544 x 544 the game's own minimap shows, so the picture has room to slide).
+  On the world map the tab shows the game's world-map picture (the 800 x 800 sprite its GPS shows, read once a session) with the same red arrow at the party's place, turning as the party does. That read needs Peanuts Native, whose texture readback can decode the game's block-compressed texture (`EDEN_DSMOD_TEXTURE_DECODE_BLOCKS`); Eden Duo's runtime answers INVALID, the module stops asking and the page says "No map here" on the world map.
+  Tap the Party tab to go back. The tab you had open (Party, Minimap, Lists or Records) comes back when a fight ends.
 * **Hide battle menu on top.** The battle page's bottom row has a "Hide menu" switch (Off / On) (the setting is kept
   between sessions; it starts Off). While it is On, the game's own battle menu windows disappear from the first
   screen and the second screen's battle page is the menu: the command list (Attack, Magic, Item ...), the magic /
