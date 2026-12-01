@@ -32,6 +32,7 @@ struct View {
     int dex_scroll = 0, dex_sel = -1;
     int dex_sort = 0;  // DexSort, kept for the launch (another game keeps it)
     int battle_view = 0;             // the battle page: 0 the commands, 1 the turn order
+    int victory_view = 0;            // the victory: 0 its Rewards, 1 its Report (each victory opens on the Rewards)
     int dialog_scroll = 0;           // the Dialog page: lines hidden below the view (0 follows the newest)
     // Set by the module from the game, not chosen by the player:
     enum Act { kActNow = 0, kActBattle, kActBusy, kActNoHelper };
@@ -163,6 +164,16 @@ ExpLine VisionRankBar(const GameState& s, const BattleResult::Vision& w);
 // What the levels after `from` up to `to` added, summed: "HP +12 · ATK +3 · Firaga · +1 skill" (the gains that are not 0, a column
 // not read left out; a skill by its name, else only counted: never an id); "" for nothing
 std::string LevelUpGains(const LevelGains& g, int from, int to, const Art& a);
+// The victory's Report: the enemies defeated, by id in the order the game lists them (enemyDataList; refused, the battle's own enemies,
+// each unit once), with their face, boss and base gil and EXP (the Bestiary's, else the unit table's, -1 not read), and NEW for a first
+// win: no record, or none won, as the battle started (nothing is NEW when the records were not read then)
+struct ReportFoe {
+    int id = 0, count = 0, face = 0, exp = -1, gil = -1;
+    bool boss = false, fresh = false;
+};
+std::vector<ReportFoe> ReportFoes(const GameState& s);
+// Their base EXP and gil summed (each times its count): -1 for a sum with a value not read
+std::pair<int, int> BaseTotals(const std::vector<ReportFoe>& foes);
 // Where the Rewards' sections sit: the party's cards (their height), the Visions, the items' first row (kRewardsItemH tall)
 constexpr int kRewardsItemH = 44;
 struct RewardsGeom { int party_y = 0, card_h = 0, visions_y = 0, items_y = 0; };

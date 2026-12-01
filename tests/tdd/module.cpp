@@ -220,6 +220,27 @@ void SessionChecks() {
     again.play_time = 3;  // (an earlier play time: another game)
     StepTalk(&dex, quiet, again);
     assert(dex.dex.entries.empty() && dex.view.tab == ffr::kTabMap && dex.view.dex_sort == ffr::kDexByWins);
+
+    // the victory's Rewards / Report: the switch over the results only, a new page key, and each victory opens on the Rewards
+    Instance won;
+    won.view.tab = ffr::kTabBattle;
+    won.state.in_battle = true;
+    assert(OnAction(&won, "vview", 1) == EDEN_DSMOD_FALSE);  // (no results yet)
+    ffr::GameState results = won.state;
+    results.result.showing = true;
+    StepResults(&won, results);
+    won.state = results;
+    const auto rewards = ViewKey(won.view);
+    assert(OnAction(&won, "vview", 1) == EDEN_DSMOD_TRUE && won.view.victory_view == 1 && ViewKey(won.view) != rewards);
+    assert(OnAction(&won, "vview", 1) == EDEN_DSMOD_FALSE && OnAction(&won, "vview", 2) == EDEN_DSMOD_FALSE);
+    StepResults(&won, results);  // (the same results: the choice stays)
+    assert(won.view.victory_view == 1);
+    ffr::GameState fighting = results;
+    fighting.result.showing = false;
+    StepResults(&won, fighting);
+    won.state = fighting;
+    StepResults(&won, results);  // the next victory: the Rewards again
+    assert(won.view.victory_view == 0);
 }
 
 // ---- The gates per state ----
@@ -328,7 +349,9 @@ void PrintGates() {
     {
         Instance in;
         Battle(in, true);
-        states.push_back({"victory", Gates(in)});
+        states.push_back({"victory_rewards", Gates(in)});
+        in.view.victory_view = 1;
+        states.push_back({"victory_report", Gates(in)});
     }
     std::printf("{");
     for (size_t i = 0; i < states.size(); ++i) {

@@ -14,7 +14,7 @@ OVERLAPS = {
         "Back and the place card share 2 px (x 470-472) in the world view from a town: layout kept from the recette",
 }
 # Actions whose tap areas are new or moved since loop 9: at least 64 px on each side
-MIN_SIDE, SIZED = 64, {"bview0", "bview1"}
+MIN_SIDE, SIZED = 64, {"bview0", "bview1", "vview0", "vview1"}
 
 
 def gate_open(gate, values):
@@ -102,8 +102,12 @@ class Manifest(unittest.TestCase):
                         self.assertIn(key, OVERLAPS, f"{state}: {a} {ra} over {b} {rb}")
                         seen.add(key)
         self.assertEqual(seen, set(OVERLAPS))  # (an exception no state shows any more goes)
-        # the battle's view switch is off over the victory (ffr.in_battle is published without the results)
-        self.assertFalse(any(a.startswith("bview") for a, _ in tap_areas(manifest, states["victory"])))
+        # the battle's view switch is off over the victory (ffr.in_battle is published without the results), the victory's is on
+        for state in ("victory_rewards", "victory_report"):
+            actions = {a for a, _ in tap_areas(manifest, states[state])}
+            self.assertFalse(any(a.startswith("bview") for a in actions), state)
+            self.assertTrue({"vview0", "vview1"} <= actions, state)
+        self.assertFalse(any(a.startswith("vview") for a, _ in tap_areas(manifest, states["commands"])))
 
     def test_new_tap_areas_size(self):
         widgets = json.loads(MANIFEST.read_text())["pages"][0]["widgets"]

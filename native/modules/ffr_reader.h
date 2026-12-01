@@ -418,7 +418,12 @@ struct BattleResult {
     std::vector<Unit> units;
     std::vector<Vision> visions;
     std::vector<Item> items;
+    std::vector<int> enemies;  // the enemies defeated (enemyDataList: their unit ids), when enemies_ok
+    bool enemies_ok = false;
 };
+// Where BtlResultData.enemyDataList sits in CPP_VM_BattleResult (BtlResultData +0x68, the list +0x20, diagnostic 6): found by name, an
+// array of Int, vouched by the same walk giving BtlResultData +0x68, its unitDataList +0x10 and baseExperience +0x40; -1 when not
+int EnemyListOffset(uint64_t vm_cls, const MemRead& read, const NameOf& name);
 
 // The battle's turn order as the game's timeline shows it (CPP_VM_BtlTimeLine.TurnVMMap: CPP_VM_BtlTurn.EntryDataList)
 struct TurnEntry {
@@ -491,6 +496,19 @@ struct BattleChanges {
     size_t turn_start = 0;
 };
 
+// The battle's own record, from its start to the results' close (apart from the damage log's last rows): each party member's damage
+// taken and healing received (exact: its HP's changes), damage dealt and KOs (approximate: given to the unit acting when an enemy's HP
+// is seen to drop; a Vision's to its member), the time from the start to the results, the save's wins against each enemy as it started
+// (absent: no record). partial: the companion did not see the battle start.
+struct BattleStats {
+    struct Member { int id = 0, dealt = 0, taken = 0, healed = 0, kos = 0; };
+    bool on = false, partial = false, records_ok = false;
+    uint64_t start_ms = 0, end_ms = 0;
+    std::vector<Member> members;
+    std::map<int, int> wins_before;
+    std::unordered_map<uint64_t, std::pair<int, int>> hp;  // the last HP seen of each CPP_BtlUnit, with its unit id
+};
+
 struct GameState {
     bool in_game = false;  // a field (or card game) game mode is running: not the title or boot screens
     bool save_ok = false;
@@ -511,6 +529,7 @@ struct GameState {
     std::vector<TurnEntry> turns;  // the timeline: who is still to act this turn (in order), then the next turn's order
     bool turns_valid = false;
     BattleResult result;
+    BattleStats stats;             // the battle's own record (the module's, for the victory's Report)
     int acting = -1;               // the unit acting now (index in battle): the game's list drops a unit when its turn begins
     int acting_phase = 0;          // its entry's phase (1 an extra action); 2 with acting -1: the resonance finish (the visions)
     // A conversation (filled by the module from TalkState: its own log of this conversation, oldest first)
@@ -533,6 +552,8 @@ struct GameState {
     uint64_t Hash() const;
 };
 void NoteBattleChanges(BattleChanges& log, GameState& s);
+// One read of the battle (start_seen: the read before it was out of a battle); out of a battle it clears the record
+void NoteBattleStats(BattleStats& st, const GameState& s, uint64_t now_ms, bool start_seen);
 // The Bestiary's list: the enemies met in this launch (in that order), then every other monster the save knows (scanned, or won
 // against: its records, by id), each with its record's wins and the unit table's stats when they were read (s.table_enemies).
 // Allies, the guest and visions are left out. Without readable records, the enemies met alone.
@@ -608,6 +629,8 @@ private:
     std::unordered_map<uint64_t, uint64_t> unit_vms_;  // CPP_BtlUnitParameter -> its CPP_VM_BtlUnitParam
     std::unordered_map<uint64_t, bool> unit_vm_class_, timeline_class_;
     uint64_t last_result_find_ms_ = 0;
+    uint64_t result_cls_ = 0;
+    int enemy_list_ = -1;  // EnemyListOffset of the results' view model class
     uint64_t last_vm_find_ms_ = 0;
     void FindUnitVms(const GameState& s);
     Obj timeline_vm_;  // CPP_VM_BtlTimeLine (made with the battle's UI)

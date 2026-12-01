@@ -181,6 +181,16 @@
    "flag": "ffr.turn_view",
    "value": 1
   },
+  "vview0": {
+   "kind": "module",
+   "action": "vview",
+   "argument": 0
+  },
+  "vview1": {
+   "kind": "module",
+   "action": "vview",
+   "argument": 1
+  },
   "dscroll_back": {
    "kind": "module",
    "action": "dscroll",
@@ -1103,6 +1113,32 @@
      "color": "#00000000",
      "on_tap": "bview1",
      "need_bind": "ffr.in_battle",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      420,
+      12,
+      280,
+      88
+     ],
+     "color": "#00000000",
+     "on_tap": "vview0",
+     "need_bind": "ffr.victory",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      708,
+      12,
+      280,
+      88
+     ],
+     "color": "#00000000",
+     "on_tap": "vview1",
+     "need_bind": "ffr.victory",
      "haptic": "light"
     },
     {

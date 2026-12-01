@@ -121,6 +121,10 @@ def main():
     for i in range(2):
         actions[f"bview{i}"] = {"kind": "flag", "flag": "ffr.turn_view", "value": i}
         widgets.append(tap([VSX + i * (VSW + 8), VSY - 8, VSW, VSH + 16], f"bview{i}", "ffr.in_battle", haptic="light"))
+    # The victory's own switch in the same place: its Rewards or its Report (each victory opens on the Rewards)
+    for i in range(2):
+        actions[f"vview{i}"] = {"kind": "module", "action": "vview", "argument": i}
+        widgets.append(tap([VSX + i * (VSW + 8), VSY - 8, VSW, VSH + 16], f"vview{i}", "ffr.victory", haptic="light"))
     # The conversation log: a swipe goes back through it (down: earlier lines), Latest jumps to the newest (kDialog*)
     actions["dscroll_back"] = {"kind": "module", "action": "dscroll", "argument": 1}
     actions["dscroll_fwd"] = {"kind": "module", "action": "dscroll", "argument": -1}

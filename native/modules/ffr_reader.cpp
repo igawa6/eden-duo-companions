@@ -123,6 +123,12 @@ uint64_t GameState::Hash() const {
     for (auto& u : result.units) mix(&u.id, sizeof(int) * 6), mix(&u.dead, 1);  // (field by field: the struct has padding)
     for (auto& w : result.visions) mix(&w, sizeof w);
     for (auto& i : result.items) mix(&i, sizeof i);
+    mix(&result.enemies_ok, 1), mix(result.enemies.data(), result.enemies.size() * sizeof(int));
+    mix(&stats.on, 1), mix(&stats.partial, 1), mix(&stats.records_ok, 1);
+    const uint64_t took = stats.end_ms ? stats.end_ms - stats.start_ms : 0;  // (fixed once the results show)
+    mix(&took, sizeof took);
+    for (auto& m : stats.members) mix(&m, sizeof m);
+    for (auto& [id, wins] : stats.wins_before) mix(&id, 4), mix(&wins, 4);
     for (const auto& e : bestiary) {
         mix(&e.id, 4), mix(&e.seen, 4), mix(&e.level, 4), mix(&e.max_hp, 4), mix(&e.defeats, 4), mix(&e.aff.ok, 1), mix(e.aff.of, 9);
         mix(&e.race.value, 4), mix(e.race.name.data(), e.race.name.size()), mix(&e.exp, 4), mix(&e.gil, 4);
@@ -1543,6 +1549,19 @@ void Reader::ReadResult(GameState& s) {
         if (w.id > 0) r.visions.push_back(w);
     });
     r.showing = !r.units.empty();
+
+    // the enemies defeated, where the reflection vouches for the list (once per class)
+    if (result_vm_.cls != result_cls_) {
+        const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
+        const NameOf name = [&](uint32_t id) { return Name(id); };
+        result_cls_ = result_vm_.cls, enemy_list_ = EnemyListOffset(result_vm_.cls, read, name);
+    }
+    const TArr enemies = enemy_list_ == 0x88 ? g_.Get<TArr>(result_vm_.addr + 0x88) : TArr{};
+    if (enemies.num >= 0 && enemies.num <= 64 && (enemies.num == 0 || enemies.data)) {
+        r.enemies.resize(size_t(enemies.num));
+        r.enemies_ok = enemy_list_ == 0x88 && (r.enemies.empty() || g_.Read(enemies.data, r.enemies.data(), r.enemies.size() * 4));
+        if (!r.enemies_ok) r.enemies.clear();
+    }
 }
 
 // The resonance wheel (the game's Finish command). CPP_UI_BtlCmdManager.CmdType +0x30 (eBtlCmdType: Normal 0, Additional 1,
@@ -1836,6 +1855,17 @@ int StructArrayOffset(uint64_t ustruct, const std::string& inner, const MemRead&
 
 Property FindProperty(uint64_t ustruct, const std::string& prop, const MemRead& read, const NameOf& name) {
     return WalkProperties(ustruct, read, name, [&](uint64_t field, const std::string&, auto&, auto& fname) { return fname(field + 0x20) == prop; });
+}
+
+int EnemyListOffset(uint64_t vm_cls, const MemRead& read, const NameOf& name) {
+    auto ptr = [&](uint64_t at) { uint64_t v = 0; return at && read(at, &v, 8) ? v : 0; };
+    const Property data = FindProperty(vm_cls, "BtlResultData", read, name);
+    const uint64_t rs = data.cls == "StructProperty" && data.offset == 0x68 ? ptr(data.field + 0x70) : 0;
+    const Property list = FindProperty(rs, "enemyDataList", read, name);
+    const Property inner = list.cls == "ArrayProperty" ? PropertyAt(ptr(list.field + 0x78), read, name) : Property{};
+    const bool vouched = rs && FindProperty(rs, "unitDataList", read, name).offset == 0x10 && FindProperty(rs, "baseExperience", read, name).offset == 0x40;
+
+    return vouched && list.offset == 0x20 && inner.cls == "IntProperty" && inner.size == 4 ? data.offset + list.offset : -1;
 }
 
 int EffectDurationOffset(uint64_t effect_row, const MemRead& read, const NameOf& name) {
@@ -2973,6 +3003,49 @@ void NoteBattleChanges(BattleChanges& log, GameState& s) {
     }
     log.previous = std::move(current);
     s.changes = log.rows;
+}
+
+void NoteBattleStats(BattleStats& st, const GameState& s, uint64_t now_ms, bool start_seen) {
+    if (!s.in_battle) {
+        st = {};
+        return;
+    }
+    if (!st.on) {  // the battle starts (or the companion finds it under way)
+        st.on = true, st.partial = !start_seen, st.start_ms = now_ms;
+        st.records_ok = s.records_ok;
+        for (const auto& [id, r] : s.records) st.wins_before[id] = r.defeats;
+    }
+    if (st.end_ms) return;  // (the results: the record is complete)
+    if (s.result.showing) {
+        st.end_ms = now_ms;
+        return;
+    }
+
+    // the party's members (a Vision counts for its member), and the one acting
+    auto member = [&](const BattleUnit& u) -> BattleStats::Member* {
+        uint64_t unit = u.owner ? u.owner : u.unit;
+        for (const BattleUnit& o : s.battle)
+            if (o.unit == unit && !o.enemy && !o.owner)
+                for (auto& m : st.members) if (m.id == o.id) return &m;
+        return nullptr;
+    };
+    for (const BattleUnit& u : s.battle)
+        if (!u.enemy && !u.owner && std::none_of(st.members.begin(), st.members.end(), [&](const auto& m) { return m.id == u.id; }))
+            st.members.push_back({u.id});
+    const BattleUnit* actor = s.acting >= 0 && s.acting < int(s.battle.size()) ? &s.battle[size_t(s.acting)] : nullptr;
+    BattleStats::Member* acting = actor && !actor->enemy ? member(*actor) : nullptr;
+
+    // each unit's HP change since the last read
+    for (const BattleUnit& u : s.battle) {
+        if (!u.unit || u.hp < 0) continue;
+        const auto last = st.hp.find(u.unit);
+        const int change = last != st.hp.end() && last->second.first == u.id ? u.hp - last->second.second : 0;
+        st.hp[u.unit] = {u.id, u.hp};
+        BattleStats::Member* m = !u.enemy && !u.owner ? member(u) : nullptr;
+        if (m && change < 0) m->taken -= change;
+        if (m && change > 0) m->healed += change;
+        if (u.enemy && change < 0 && acting) acting->dealt -= change, acting->kos += u.hp == 0;
+    }
 }
 
 std::vector<std::string> StoryEntries(const std::vector<std::string>& log) {

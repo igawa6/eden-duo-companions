@@ -434,6 +434,46 @@ std::string LevelUpGains(const LevelGains& g, int from, int to, const Art& a) {
     return text;
 }
 
+std::vector<ReportFoe> ReportFoes(const GameState& s) {
+    std::vector<int> ids = s.result.enemies;
+    if (!s.result.enemies_ok) {
+        ids.clear();
+        for (const BattleUnit& b : s.battle)
+            if (b.enemy && !(b.id >= 10000 && b.id < 14000)) ids.push_back(b.id);  // (an enemy's Vision is not a monster)
+    }
+
+    // one row per id, in the order listed
+    std::vector<ReportFoe> foes;
+    for (int id : ids) {
+        auto it = std::find_if(foes.begin(), foes.end(), [&](const ReportFoe& f) { return f.id == id; });
+        if (it == foes.end()) it = foes.insert(foes.end(), ReportFoe{id});
+        ++it->count;
+    }
+
+    // what is known of each: the Bestiary's, else the unit table's; NEW from the save's wins as the battle started
+    for (ReportFoe& f : foes) {
+        const BestiaryEntry* e = nullptr;
+        for (const BestiaryEntry& b : s.bestiary) if (b.id == f.id) e = &b;
+        const auto t = s.table_enemies.find(f.id);
+        if (!e && t != s.table_enemies.end()) e = &t->second;
+        if (e) f.face = e->face, f.boss = e->boss, f.exp = e->exp, f.gil = e->gil;
+        const auto won = s.stats.wins_before.find(f.id);
+        f.fresh = s.stats.records_ok && (won == s.stats.wins_before.end() || won->second <= 0);
+    }
+
+    return foes;
+}
+
+std::pair<int, int> BaseTotals(const std::vector<ReportFoe>& foes) {
+    int exp = 0, gil = 0;
+    for (const ReportFoe& f : foes) {
+        exp = exp < 0 || f.exp < 0 ? -1 : exp + f.exp * f.count;
+        gil = gil < 0 || f.gil < 0 ? -1 : gil + f.gil * f.count;
+    }
+
+    return {exp, gil};
+}
+
 RewardsGeom RewardsLayout(const BattleResult& r) {
     RewardsGeom g;
     g.party_y = kHeaderH + 16 + 100 + 16 + 52;  // (under the totals' tiles and the Party title)
@@ -1732,8 +1772,8 @@ TargetSheet TargetOf(const Art& a, const GameState& s, int i) {
 }
 
 namespace {
-void ViewSwitch(Canvas& c, const Art& a, int view) {
-    const char* names[2] = {"Commands", "Turn Order"};
+// The header's two-way switch (the battle's Commands / Turn Order, the victory's Rewards / Report): each half with its icon
+void ViewSwitch(Canvas& c, const Art& a, const char* const (&names)[2], const char* const (&icons)[2], int view) {
     for (int i = 0; i < 2; ++i) {
         const int x = kViewSwitchX + i * (kViewSwitchW + 8), y = kViewSwitchY;
         const bool on = i == view;
@@ -1741,12 +1781,15 @@ void ViewSwitch(Canvas& c, const Art& a, int view) {
         if (on) c.GradientV(x, y, kViewSwitchW, kViewSwitchH / 2, C(0x30FFFFFF), C(0x00FFFFFF));
         c.Frame(x, y, kViewSwitchW, kViewSwitchH, 2, on ? kGold : kLineDim);
         if (on) c.Fill(x + 16, y + kViewSwitchH - 6, kViewSwitchW - 32, 3, kGold);
-        const std::string icon = i == 0 ? Ui("Icon/Menu/ICON_Battle_Fight") : Ui("Menu/T_Btl_TimelineMoreIcon");
         int tx = x + kViewSwitchW / 2;
-        if (const Image* ic = a.image(icon)) { c.BlitFit(*ic, x + 16, y + 14, 44, 44, on ? 1.f : 0.5f); tx += 22; }
+        if (const Image* ic = a.image(Ui(icons[i]))) { c.BlitFit(*ic, x + 16, y + 14, 44, 44, on ? 1.f : 0.5f); tx += 22; }
         c.Text(*a.bold, names[i], tx, y + 47, 28, on ? kInk : kInkDim, Align::Center, float(kViewSwitchW - 70), kShadow);
     }
 }
+constexpr const char* kBattleViews[2] = {"Commands", "Turn Order"};
+constexpr const char* kBattleIcons[2] = {"Icon/Menu/ICON_Battle_Fight", "Menu/T_Btl_TimelineMoreIcon"};
+constexpr const char* kVictoryViews[2] = {"Rewards", "Report"};
+constexpr const char* kVictoryIcons[2] = {"Icon/Menu/ICON_Menu_GILL", "Icon/Menu/ICON_Battle_Fight"};
 
 // The party's visions (their timeline faces): the resonance finish is theirs
 std::vector<const Image*> VisionFaces(const GameState& s, const Art& a) {
@@ -2035,6 +2078,77 @@ void Rewards(Canvas& c, const GameState& s, const Art& a) {
         c.Text(*a.bold, count, x + w - 12, y + 31, 22, kGold, Align::Right);
         x += w + 10;
     }
+}
+
+// The victory's Report: the enemies defeated (face, name, count, NEW, base gil and EXP) with their sum beside the victory's totals, then
+// the battle's own record per member (damage dealt and KOs approximate) and its time
+void Report(Canvas& c, const GameState& s, const Art& a) {
+    const BattleResult& r = s.result;
+    const auto foes = ReportFoes(s);
+    int y = kHeaderH + 16;
+    c.Text(*a.title, "Enemies defeated", 34, y + 30, 34, kInk, Align::Left, 0, kShadow);
+    if (!r.enemies_ok) c.Text(*a.regular, "(the battle's enemies)", kW - 34, y + 30, 20, kInkFaint, Align::Right);
+    GlowLine(c, 30, y + 44, kW - 60, kFoe);
+    y += 56;
+    const int rh = 64, shown = std::min<int>(int(foes.size()), 6);
+    for (int i = 0; i < shown; ++i) {
+        const ReportFoe& f = foes[size_t(i)];
+        c.Fill(30, y, kW - 60, rh - 6, C(0xC02A1A1C));
+        BattleUnit face;
+        face.enemy = true, face.id = f.id, face.face = f.face;
+        if (const Image* im = TimelineFace(a, face)) c.BlitFit(*im, 38, y + 3, 52, 52);
+        const std::string name = UnitName(a, f.id);
+        c.Text(*a.bold, name, 104, y + 38, 28, kInk, Align::Left, 420, kShadow);
+        float nx = 104 + std::min(420.f, a.bold->Measure(name, 28)) + 14;
+        c.Text(*a.bold, "x" + std::to_string(f.count), nx, y + 38, 24, kGold);
+        nx += a.bold->Measure("x" + std::to_string(f.count), 24) + 14;
+        if (f.boss) nx += c.Text(*a.bold, "Boss", nx, y + 38, 20, kGold) + 12;
+        if (f.fresh) {
+            const int bw = int(a.bold->Measure("NEW", 18)) + 18;
+            c.Fill(int(nx), y + 18, bw, 26, kGold);
+            c.Text(*a.bold, "NEW", nx + bw / 2.f, y + 37, 18, C(0xFF14202A), Align::Center);
+        }
+        const std::string base = "Gil " + (f.gil >= 0 ? Num(f.gil) : "?") + "  ·  EXP " + (f.exp >= 0 ? Num(f.exp) : "?") + "  (base)";
+        c.Text(*a.regular, base, kW - 48, y + 38, 22, kInkDim, Align::Right);
+        y += rh;
+    }
+    if (int(foes.size()) > shown) c.Text(*a.regular, "+" + std::to_string(foes.size() - size_t(shown)) + " more", kW - 48, y + 22, 20, kInkDim, Align::Right), y += 30;
+    if (foes.empty()) c.Text(*a.regular, "No enemy read", 34, y + 30, 24, kInkFaint), y += 44;
+
+    // the base values against the victory's totals
+    const auto [exp, gil] = BaseTotals(foes);
+    auto sum = [](int v) { return v >= 0 ? Num(v) : std::string("?"); };
+    c.Text(*a.bold, "Base  Gil " + sum(gil) + "  ·  EXP " + sum(exp), 34, y + 34, 24, kInk);
+    c.Text(*a.bold, "Victory  Gil " + Num(r.gil) + "  ·  EXP " + Num(r.exp), kW - 48, y + 34, 24, kGold, Align::Right);
+    y += 64;
+
+    // the battle's own record
+    const BattleStats& st = s.stats;
+    c.Text(*a.title, "This battle", 34, y + 30, 34, kInk, Align::Left, 0, kShadow);
+    std::string when;
+    if (st.end_ms > st.start_ms) {
+        const uint64_t secs = (st.end_ms - st.start_ms) / 1000;
+        char buf[32];
+        std::snprintf(buf, sizeof buf, "%d:%02d", int(secs / 60), int(secs % 60));
+        when = std::string("Time ") + buf;
+    }
+    if (st.partial) when += (when.empty() ? "" : "  ·  ") + std::string("partial (joined under way)");
+    c.Text(*a.regular, when, kW - 34, y + 30, 22, kInkDim, Align::Right);
+    GlowLine(c, 30, y + 44, kW - 60, kLine);
+    y += 60;
+    static const char* const kCols[4] = {"Dealt (approx.)", "KOs (approx.)", "Taken", "Healed"};
+    const int cx[4] = {520, 730, 920, 1100};
+    for (int k = 0; k < 4; ++k) c.Text(*a.regular, kCols[k], cx[k], y + 20, 18, kInkFaint, Align::Right);
+    y += 28;
+    for (const auto& m : st.members) {
+        if (y + 50 > kH - 8) break;
+        c.Fill(30, y, kW - 60, 46, C(0xC0182C3A));
+        c.Text(*a.bold, UnitName(a, m.id), 48, y + 32, 26, kInk, Align::Left, 300, kShadow);
+        const int v[4] = {m.dealt, m.kos, m.taken, m.healed};
+        for (int k = 0; k < 4; ++k) c.Text(*a.bold, Num(v[k]), cx[k], y + 32, 26, k < 2 ? kGold : kInk, Align::Right);
+        y += 52;
+    }
+    if (st.members.empty()) c.Text(*a.regular, "Nothing was recorded for this battle", 34, y + 30, 24, kInkFaint);
 }
 
 } // namespace
@@ -2474,16 +2588,18 @@ void ComposePage(Canvas& c, const GameState& s, const View& v, const Art& a) {
     }
     Header(c, s, a, HeaderOf(s, v));
     if (v.tab == kTabDialog) { Dialog(c, s, v, a); TabBar(c, a, v.tab, v.map_ok); return; }
-    if (v.tab == kTabBattle && s.in_battle && s.result.showing) {  // the battle is won: what it brought
-        Rewards(c, s, a);
+    if (v.tab == kTabBattle && s.in_battle && s.result.showing) {  // the battle is won: what it brought, or how it went
+        ViewSwitch(c, a, kVictoryViews, kVictoryIcons, v.victory_view);
+        if (v.victory_view == 1) Report(c, s, a);
+        else Rewards(c, s, a);
         return;
     }
     if (v.tab == kTabBattle && s.in_battle && v.battle_view == 1) {
-        ViewSwitch(c, a, 1);
+        ViewSwitch(c, a, kBattleViews, kBattleIcons, 1);
         TurnOrder(c, s, a);
         return;
     }
-    if (v.tab == kTabBattle && s.in_battle) ViewSwitch(c, a, 0);
+    if (v.tab == kTabBattle && s.in_battle) ViewSwitch(c, a, kBattleViews, kBattleIcons, 0);
     switch (v.tab) {
     case kTabMap: Map(c, s, a); break;
     case kTabParty: {

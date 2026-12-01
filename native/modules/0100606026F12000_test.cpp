@@ -2497,6 +2497,100 @@ void Rewards() {
     CHECK(c.pixels()[3] == 255);
 }
 
+// The victory's Report: the enemies defeated (BtlResultData.enemyDataList, an array of ids found through the reflection, else the
+// battle's own enemies), each counted, NEW for a first win (no record, or none won, as the battle started), their base gil and EXP
+// summed; and the battle's own record: damage taken and healing received per member (exact), damage dealt and KOs (given to the unit
+// acting), from the battle's start to the results, partial when its start was not seen
+void BattleReport() {
+    Image m;
+    auto result_vm = [&](int enemies_at, const std::string& inner, int base_at) {
+        const uint64_t element = m.prop(inner, "enemyDataList", 0, 4), enemies = m.prop("ArrayProperty", "enemyDataList", enemies_at, 0x10);
+        m.put(enemies + 0x78, element, 8);
+        const uint64_t data = m.ustruct("BTL_RESULT_DATA", {m.prop("ArrayProperty", "unitDataList", 0x10, 0x10), enemies,
+                                                            m.prop("IntProperty", "baseExperience", base_at, 4)});
+        const uint64_t field = m.prop("StructProperty", "BtlResultData", 0x68, 0x78);
+        m.put(field + 0x70, data, 8);
+        return m.ustruct("CPP_VM_BattleResult", {field});
+    };
+    const auto read = m.read();
+    const auto name = m.name();
+    CHECK(ffr::EnemyListOffset(result_vm(0x20, "IntProperty", 0x40), read, name) == 0x88);
+    CHECK(ffr::EnemyListOffset(result_vm(0x20, "StructProperty", 0x40), read, name) == -1);  // another element type: refused
+    CHECK(ffr::EnemyListOffset(result_vm(0x28, "IntProperty", 0x40), read, name) == -1);     // not where it was read
+    CHECK(ffr::EnemyListOffset(result_vm(0x20, "IntProperty", 0x44), read, name) == -1);     // the caution fails
+
+    // the enemies: counted by id in the order met, NEW where the save had no win as the battle started, their base values
+    ffr::GameState s = Battle();  // (enemies 5 and 6 in the battle)
+    s.result.showing = true;
+    s.result.enemies = {6, 5, 6}, s.result.enemies_ok = true;
+    s.result.exp = 50, s.result.gil = 70;
+    ffr::BestiaryEntry five{5}, six{6};
+    five.exp = 10, five.gil = 20, five.face = 12, six.exp = 7, six.gil = 9, six.boss = true;
+    s.bestiary = {five, six};
+    s.stats.records_ok = true, s.stats.wins_before = {{5, 3}, {6, 0}};
+    auto foes = ffr::ReportFoes(s);
+    CHECK(foes.size() == 2 && foes[0].id == 6 && foes[0].count == 2 && foes[0].fresh && foes[0].boss);
+    CHECK(foes[1].id == 5 && foes[1].count == 1 && !foes[1].fresh && foes[1].face == 12 && foes[1].exp == 10 && foes[1].gil == 20);
+    CHECK((ffr::BaseTotals(foes) == std::pair<int, int>{24, 38}));  // (2 x 7 + 10 EXP, 2 x 9 + 20 gil)
+    s.stats.wins_before.erase(5);
+    CHECK(ffr::ReportFoes(s)[1].fresh);   // no record as it started: NEW
+    s.stats.records_ok = false;
+    CHECK(!ffr::ReportFoes(s)[0].fresh);  // the records not read: nothing NEW
+    s.bestiary[1].exp = -1;
+    CHECK(ffr::BaseTotals(ffr::ReportFoes(s)).first == -1);  // a base not read: no sum
+    // the list refused: the battle's own enemies (each unit once)
+    s.result.enemies_ok = false;
+    foes = ffr::ReportFoes(s);
+    CHECK(foes.size() == 2 && foes[0].id == 5 && foes[0].count == 1 && foes[1].id == 6);
+
+    // the battle's record
+    ffr::GameState b = Battle();
+    b.battle[1].hp = 50;  // (unit 11, enemy 6)
+    b.acting = 2;         // 1001 acts
+    ffr::BattleStats st;
+    ffr::NoteBattleStats(st, b, 1000, true);
+    CHECK(st.on && !st.partial && st.start_ms == 1000 && st.members.size() == 3);  // (1001, 1002 and the guest 1016)
+    b.battle[0].hp = 70;           // enemy 5: -30, dealt by 1001
+    b.battle[1].hp = 0;            // enemy 6: -50 and a KO
+    b.battle[2].hp = 60;           // 1001 takes 40
+    ffr::NoteBattleStats(st, b, 1500, true);
+    ffr::NoteBattleStats(st, b, 1600, true);  // (the same read again counts nothing)
+    b.battle[2].hp = 90;           // healed 30
+    b.acting = 0;                  // an enemy acts: its damage is nobody's
+    b.battle[0].hp = 60;
+    ffr::NoteBattleStats(st, b, 2000, true);
+    const auto& me = st.members[0];
+    CHECK(me.id == 1001 && me.dealt == 80 && me.kos == 1 && me.taken == 40 && me.healed == 30);
+    b.result.showing = true;
+    ffr::NoteBattleStats(st, b, 5000, true);
+    b.battle[2].hp = 10;
+    ffr::NoteBattleStats(st, b, 6000, true);  // (the results: nothing more counts)
+    CHECK(st.end_ms == 5000 && st.members[0].taken == 40);
+    b.in_battle = false;
+    ffr::NoteBattleStats(st, b, 7000, true);
+    CHECK(!st.on && st.members.empty());  // the results closed: the next battle starts over
+    b.in_battle = true, b.result.showing = false;
+    ffr::NoteBattleStats(st, b, 8000, false);
+    CHECK(st.on && st.partial && st.members[0].taken == 0);  // its start not seen
+    // the page's key follows the record
+    const uint64_t h = b.Hash();
+    b.stats = st;
+    b.stats.members[0].dealt = 5;
+    CHECK(b.Hash() != h);
+    // the Report draws (the list given, then the battle's own enemies)
+    ffr::Font none;
+    ffr::Art art;
+    art.image = [](const std::string&) -> const ffr::Image* { return nullptr; };
+    art.text = [](const std::string&, const std::string&) { return std::string(); };
+    art.regular = art.bold = art.title = &none;
+    ffr::View v;
+    v.tab = ffr::kTabBattle, v.victory_view = 1;
+    s.stats = b.stats, s.result.units = {{1001, 0, 10, 1, 1, 0, false}};
+    ffr::Canvas c(ffr::kW, ffr::kH);
+    ffr::ComposePage(c, s, v, art);
+    CHECK(c.pixels()[3] == 255);
+}
+
 }  // namespace
 
 #ifdef FFR_INTEGRATION_TESTS
@@ -2583,6 +2677,7 @@ int main(int argc, char** argv) {
     Experience();
     LevelGains();
     Rewards();
+    BattleReport();
     ReserveExperience();
     std::printf("ffr: %d checks passed\n", g_checks);
     return 0;

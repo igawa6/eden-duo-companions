@@ -354,6 +354,8 @@ struct Instance {
         int before_tab = ffr::kTabMap, before_member = -1;
     } talk;
     ffr::BestiaryLog dex;               // the enemies met in this game (cleared with the dialog log when another game is loaded)
+    ffr::BattleStats stats;             // the battle's own record (the victory's Report)
+    bool field_seen = false;            // the last full read was out of a battle: the next battle's start is seen
 
 };
 
@@ -808,7 +810,7 @@ uint64_t ViewKey(const ffr::View& v) {
     auto mix = [&](uint64_t x) { k = (k ^ x) * 1099511628211ull; };
     mix(uint64_t(v.eq_member)), mix(uint64_t(v.eq_slot)), mix(uint64_t(v.eq_scroll)), mix(uint64_t(v.act)), mix(uint64_t(v.quest_act)), mix(uint64_t(v.wearable_known));
     mix(uint64_t(v.busy_unit + 1)), mix(uint64_t(v.busy_slot + 1)), mix(uint64_t(v.quest_cat)), mix(uint64_t(v.quest_scroll)), mix(uint64_t(v.quest_sel + 1));
-    mix(uint64_t(v.party_page)), mix(uint64_t(v.battle_view)), mix(uint64_t(v.dialog_scroll)), mix(uint64_t(v.dex_scroll)), mix(uint64_t(v.dex_sel + 1)), mix(uint64_t(v.dex_sort));
+    mix(uint64_t(v.party_page)), mix(uint64_t(v.battle_view)), mix(uint64_t(v.victory_view)), mix(uint64_t(v.dialog_scroll)), mix(uint64_t(v.dex_scroll)), mix(uint64_t(v.dex_sel + 1)), mix(uint64_t(v.dex_sort));
     for (int id : v.wearable) mix(uint64_t(id));
     for (auto& f : v.fx) { mix(uint64_t(f.unit)), mix(uint64_t(f.slot + 1)); for (char ch : f.text) mix(uint64_t(uint8_t(ch))); }
     return k;
@@ -884,6 +886,11 @@ void StepTalk(Instance* in, const ffr::TalkState& t, ffr::GameState& s) {
     FillDialog(in, s);
 }
 
+// state_mu held. s: the new read. Each victory opens on its Rewards (the results showing again after a battle).
+void StepResults(Instance* in, const ffr::GameState& s) {
+    if (s.result.showing && !in->state.result.showing) in->view.victory_view = 0;
+}
+
 void NewPageIfChanged(Instance* in) {  // state_mu held
     const uint64_t key = (in->state.Hash() * 31 + ViewKey(in->view)) * 31 + in->map_serial;
     if (key != in->last_key || in->page_key.empty()) {
@@ -956,6 +963,10 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         ffr::NoteEnemies(in->dex, s.battle, s.in_battle, s.map);
         s.bestiary = ffr::SortBestiary(ffr::MergeBestiary(in->dex.entries, s), in->view.dex_sort, Words(in));
         ffr::NoteBattleChanges(in->battle_changes, s);
+        ffr::NoteBattleStats(in->stats, s, NowMs(), in->field_seen);
+        in->field_seen = s.in_game && s.save_ok && !s.in_battle;
+        s.stats = in->stats;
+        StepResults(in, s);
         in->state = std::move(s);
     } else if (in->ticks % 2 == 1 && in->reader_ok) {  // in a battle, HP, MP and the command cursor in between: ~30 times a second
         std::lock_guard<std::mutex> lk(in->state_mu);
@@ -963,6 +974,8 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
             if (in->reader.RefreshBattle(host, in->state)) {
                 in->reader.RefreshMenu(host, in->state);
                 ffr::NoteBattleChanges(in->battle_changes, in->state);
+                ffr::NoteBattleStats(in->stats, in->state, NowMs(), in->field_seen);
+                in->state.stats = in->stats;
             } else {
                 in->battle_changes.previous.clear();
             }
@@ -1203,6 +1216,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
     host->publish_i64(host->userdata, "ffr.dialog", tab == ffr::kTabDialog);
     host->publish_i64(host->userdata, "ffr.dialog_back", tab == ffr::kTabDialog && in->view.dialog_scroll > 0);
     host->publish_i64(host->userdata, "ffr.in_battle", in->state.in_battle && !in->state.result.showing);  // (the view switch: not over the results)
+    host->publish_i64(host->userdata, "ffr.victory", tab == ffr::kTabBattle && in->state.in_battle && in->state.result.showing);  // (its own)
 }
 
 void Tick(void*, const EdenDsmodHostApi*) {}
@@ -1235,6 +1249,11 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         else return EDEN_DSMOD_FALSE;  // nothing the game would take now
         in->drive = d;
         return EDEN_DSMOD_TRUE;
+    } else if (a == "vview") {  // the victory's switch: 0 its Rewards, 1 its Report
+        const bool won = v.tab == ffr::kTabBattle && in->state.in_battle && in->state.result.showing;
+        if (!won || (arg != 0 && arg != 1) || arg == v.victory_view) return EDEN_DSMOD_FALSE;
+        v.victory_view = int(arg);
+        Play(in, kSndCursor);
     } else if (a == "zoom") {  // the map's following zoom: in (> 0) or out, refused at the limit
         const int kind = in->frame.mode == 2 || (in->world_view && in->frame.mode == 1) ? 1 : 0;
         const double z = std::clamp(in->zoom[kind] * (arg > 0 ? kZoomStep : 1 / kZoomStep), kZoomMin[kind], kZoomMax[kind]);
