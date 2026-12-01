@@ -299,10 +299,13 @@ def map_overlays():
 
 
 # Map chips in MapFilter order: the point suffix, the label, the chip width. They sit behind a
-# Filters button (flag xc3.filters, 0 until tapped) so the map starts clear.
+# Filters button (flag xc3.filters, 0 until tapped) so the map starts clear. The chips from
+# FILTER_WRAP on take a second row, clear of the buttons down the right.
 MAP_FILTERS = [("secret", "Secrets", 132), ("landmark", "Landmarks", 164),
                ("colony", "Colonies", 148), ("location", "Locations", 156), ("quest", "Quests", 124),
-               ("container", "Containers", 176)]
+               ("container", "Containers", 176), ("ether", "Ether Channels", 224),
+               ("traversal", "Traversal", 156), ("other", "Other", 112)]
+FILTER_WRAP = 6
 FILTER_FLAG = "@flag:xc3.filters"
 
 
@@ -312,7 +315,9 @@ def map_filters():
     out = toggle([28, 120, 148, 50], "Filters", "map_filters", FILTER_FLAG)
     x = 196
     for arg, (point, label, width) in enumerate(MAP_FILTERS):
-        rect = [x, 120, width, 50]
+        if arg == FILTER_WRAP:
+            x = 196
+        rect = [x, 120 if arg < FILTER_WRAP else 184, width, 50]
         action = "map_filter_%d" % arg
         out += pill(rect, label, action, color=SUB, **only_when("xc3.chip." + point + ".off", 1))
         out += [cursor(rect, **only_when("xc3.chip." + point + ".on", 1)),

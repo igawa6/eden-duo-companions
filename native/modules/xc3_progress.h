@@ -11,7 +11,9 @@
 //                             (colony, request text, up to ten collectibles, an accessory)
 //   bdat/fld.bdat             the colony list (name)
 //   bdat/map.bdat             per region, <region>_GMK_Location: name, category
+//                             and the gimmick tables the area map draws icons for
 //   bdat/prg.bdat             SYS_GimmickLocation: the locations' world positions
+//   bdat/mnu.bdat             the map gimmick kinds' icons
 //   bdat/gb/game/system.bdat  item, colony, location names and the cards' requests
 // The live states come from the game data component (xc3_layout.h).
 #pragma once
@@ -76,13 +78,25 @@ struct Landmark {
     std::uint32_t jump = 0;
 };
 
-/// A container (map.bdat `<region>_GMK_TreasureBox`): the gimmick the area map draws as a box.
-struct Container {
+/// The area map's gimmick kinds (mnu.bdat map gimmick table rows) the companion tells apart.
+enum class GimmickKind : std::uint8_t {
+    Container = 8,
+    EtherChannel = 12,
+    Ladder = 14,
+    ClimbableWall = 15,
+    Grapple = 16,
+};
+
+/// A gimmick the area map draws an icon for: a container (map.bdat `<region>_GMK_TreasureBox`),
+/// an ether channel, a grave, a door, an elevator, a traversal point or a field object.
+struct Gimmick {
     std::string region;
     float x = 0, y = 0, z = 0;
-    /// SYS_GimmickLocation SequentialID. The opened flag is ContainerFlagBase + index; 0 when
-    /// the row had none, and such a box stays drawn.
+    /// SYS_GimmickLocation SequentialID. A container's opened flag is ContainerFlagBase + index;
+    /// 0 when the row had none, and such a box stays drawn.
     std::uint16_t index = 0;
+    std::uint8_t kind = 0; ///< its row of the map gimmick table (GimmickKind)
+    std::uint8_t icon = 0; ///< its cell on /menu/image/icon_field (72 px cells, six a row)
 };
 
 /// Quest and item names, read once from the romfs.
@@ -178,8 +192,9 @@ public:
     const Meal* MealOf(std::uint32_t kind, std::uint32_t id) const;
     /// Every region's named locations that have a position (empty before ready()).
     const std::vector<Landmark>& Landmarks() const;
-    /// Every region's containers that have a position (empty before ready()).
-    const std::vector<Container>& Containers() const;
+    /// Every region's map gimmicks that have a position, one per gimmick location (empty
+    /// before ready()).
+    const std::vector<Gimmick>& Gimmicks() const;
     /// The condition a floor's map variant shows under (FloorVariant::condition); null before
     /// ready() or when it is not one of those.
     const Condition* MapCondition(std::uint32_t id) const;
@@ -189,7 +204,7 @@ private:
     std::vector<QuestReward> rewards_;
     std::vector<CardInfo> cards_;
     std::vector<Landmark> landmarks_;
-    std::vector<Container> containers_;
+    std::vector<Gimmick> gimmicks_;
     std::unordered_map<std::uint32_t, std::string> colonies_;
     std::unordered_map<std::uint32_t, std::string> collect_where_; ///< collectible id -> region label
     std::vector<std::string> classes_, arts_, skills_; ///< index = id, 0 unused

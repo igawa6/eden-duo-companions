@@ -45,6 +45,29 @@ constexpr u32 MapPointTable = 0x7D09789D, MapPointGimmick = 0xF324975C, MapPoint
 constexpr u32 LocationCondition = 0x591E3B51;
 constexpr u32 GimmickTable = 0xCB74AC0D, GimmickLocation = 0xCE48890E, GimmickX = 0x2814D70C,
               GimmickY = 0xDD29F651, GimmickZ = 0x3DBAC09D, GimmickSequential = 0x61EB3803;
+// SYS_GimmickLocation also names each location's type (Murmur3 of its map.bdat table's suffix)
+// and its group, the id of the table row it belongs to.
+constexpr u32 GimmickType = 0x28D3A8B7, GimmickGroup = 0x6C50B44E;
+// mnu.bdat map gimmick kinds: the area map's icon (a cell of icon_field) per kind.
+constexpr u32 GimmickKindTable = 0xF9349351, GimmickKindIcon = 0x76DDA449;
+// map.bdat <region>_GMK_Object: its object type, a row of fld.bdat's object types, whose map
+// kind is 0 for an object the map leaves out. <region>_GMK_IconLocator: its kind.
+constexpr u32 ObjectType = 0x5BA4BC44, ObjectTypeTable = 0xE44BEAA2, ObjectTypeKind = 0xC23E4D83;
+constexpr u32 IconLocatorKind = 0x7FDAC4D9;
+// The gimmick tables the area map draws, and their kind: fixed, or read from a column.
+struct GimmickSource {
+    const char* table;
+    u32 kind = 0, kind_column = 0;
+};
+constexpr GimmickSource GimmickSources[]{
+    {"TreasureBox", u32(GimmickKind::Container)},
+    {"EtherPoint", u32(GimmickKind::EtherChannel)},
+    {"Grave", 13},
+    {"Door", 1},
+    {"Elevator", 2},
+    {"IconLocator", 0, IconLocatorKind},
+    {"Object", 0, ObjectType},
+};
 constexpr const char* Regions[]{"ma01a", "ma04a", "ma07a", "ma09a", "ma11a",
                                 "ma14a", "ma15a", "ma17a", "ma21a", "ma22a"};
 // map.bdat <region>_GMK_Collection: ten collectible ids. The leading u16 is not an item.
@@ -445,6 +468,7 @@ void GameText::Load(Assets& assets, const EdenDsmodHostApi& host) {
     }
     const auto map = assets.ReadFile(host, "/bdat/map.bdat");
     const auto prg = assets.ReadFile(host, "/bdat/prg.bdat");
+    const auto mnu = assets.ReadFile(host, "/bdat/mnu.bdat");
     if (const auto g = table(prg, GimmickTable)) {
         const auto names = table(stext, LocationTextTable);
         const auto loc = g->Column(GimmickLocation, HashType), x = g->Column(GimmickX, FloatType),
@@ -495,26 +519,50 @@ void GameText::Load(Assets& assets, const EdenDsmodHostApi& host) {
                 }
             }
         }
-        // Containers: the same gimmick positions, from each region's treasure table. The row's
-        // first column is the gimmick id, as a location's is.
-        for (const char* region : Regions) {
-            const auto t = table(map, Murmur3(std::string(region) + "_GMK_TreasureBox"));
-            const auto id = t ? t->Column(LocationId, HashType) : std::nullopt;
-            if (!id)
-                continue;
-            for (u32 r = 0; r < t->rows; ++r) {
-                const auto at = row_of.find(U32(*t, r, *id));
-                if (at == row_of.end())
+        // Map gimmicks: the same gimmick positions, from each region's gimmick tables. A row's
+        // first column is its id; every location of that type whose group is the id is one of
+        // its icons (a ladder's rungs, a channel's vents).
+        const auto fld_kinds = table(fld, ObjectTypeTable);
+        const auto kinds = table(mnu, GimmickKindTable);
+        const auto kind_icon = kinds ? AnyColumn(*kinds, GimmickKindIcon) : std::nullopt;
+        const auto type = g->Column(GimmickType, HashType);
+        const auto group = AnyColumn(*g, GimmickGroup);
+        std::unordered_multimap<u64, u32> at_group; // type hash << 32 | group id -> gimmick row
+        if (type && group && x && y && z)
+            for (u32 r = 0; r < g->rows; ++r)
+                at_group.emplace(u64(U32(*g, r, *type)) << 32 | u32(Num(*g, r, group)), r);
+        const auto object_kind = fld_kinds ? AnyColumn(*fld_kinds, ObjectTypeKind) : std::nullopt;
+        for (const char* region : Regions)
+            for (const GimmickSource& src : GimmickSources) {
+                const auto t = table(map, Murmur3(std::string(region) + "_GMK_" + src.table));
+                const auto id = t ? AnyColumn(*t, LocationId) : std::nullopt;
+                const auto kind_at = t && src.kind_column ? AnyColumn(*t, src.kind_column) : std::nullopt;
+                if (!id || (src.kind_column && !kind_at))
                     continue;
-                containers_.push_back(
-                    {region, F32(*g, at->second, *x), F32(*g, at->second, *y),
-                     F32(*g, at->second, *z),
-                     sequential ? u16(g->U16(at->second, *sequential)) : u16(0)});
+                const u64 type_hash = u64(Murmur3(src.table)) << 32;
+                for (u32 r = 0; r < t->rows; ++r) {
+                    u32 kind = src.kind;
+                    if (kind_at) {
+                        kind = u32(Num(*t, r, kind_at));
+                        if (src.kind_column == ObjectType)
+                            kind = fld_kinds && kind >= fld_kinds->base
+                                       ? u32(Num(*fld_kinds, kind - fld_kinds->base, object_kind))
+                                       : 0;
+                    }
+                    if (!kinds || kind < kinds->base || kind - kinds->base >= kinds->rows)
+                        continue;
+                    const u8 icon = u8(Num(*kinds, kind - kinds->base, kind_icon));
+                    const auto [first, last] = at_group.equal_range(type_hash | u32(Num(*t, r, id)));
+                    for (auto it = first; it != last; ++it)
+                        gimmicks_.push_back(
+                            {region, F32(*g, it->second, *x), F32(*g, it->second, *y),
+                             F32(*g, it->second, *z),
+                             sequential ? u16(g->U16(it->second, *sequential)) : u16(0), u8(kind),
+                             icon});
+                }
             }
-        }
     }
     std::unordered_map<std::string, std::string> region_name;
-    const auto mnu = assets.ReadFile(host, "/bdat/mnu.bdat");
     const auto menu = assets.ReadFile(host, "/bdat/gb/game/menu.bdat");
     if (const auto floors = table(mnu, FloorListTable)) {
         const auto titles = table(menu, FloorTitleTable);
@@ -851,9 +899,9 @@ const std::vector<Landmark>& GameText::Landmarks() const {
     return ready() ? landmarks_ : none;
 }
 
-const std::vector<Container>& GameText::Containers() const {
-    static const std::vector<Container> none;
-    return ready() ? containers_ : none;
+const std::vector<Gimmick>& GameText::Gimmicks() const {
+    static const std::vector<Gimmick> none;
+    return ready() ? gimmicks_ : none;
 }
 
 const QuestInfo* GameText::Quest(u32 id) const {

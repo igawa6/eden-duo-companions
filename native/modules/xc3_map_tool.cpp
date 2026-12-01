@@ -15,9 +15,11 @@
 //   xc3-map-tool <romfs dir> raw <path> <out>      writes an archive file as it is
 //   xc3-map-tool <romfs dir> text <quest id>...    prints quest and item names, and the quests'
 //                                                  steps (state flag, objective)
+//   xc3-map-tool <romfs dir> gimmicks [region]     counts the map gimmicks per kind and icon
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -200,6 +202,22 @@ int main(int argc, char** argv) {
             std::printf("  %s cat %u \"%s\" %.1f %.1f %.1f\n", marks[l].region.c_str(),
                         marks[l].category, marks[l].name.c_str(), marks[l].x, marks[l].y,
                         marks[l].z);
+        return 0;
+    }
+    if (std::strcmp(argv[2], "gimmicks") == 0) {
+        // gimmicks [region]: how many map gimmicks of each kind and icon, and every one of the
+        // region's.
+        xc3::GameText text;
+        text.Load(assets, host);
+        std::map<std::pair<unsigned, unsigned>, size_t> count;
+        for (const xc3::Gimmick& g : text.Gimmicks()) {
+            ++count[{g.kind, g.icon}];
+            if (argc >= 4 && g.region == argv[3])
+                std::printf("  %s kind %u icon %u seq %u %.1f %.1f %.1f\n", g.region.c_str(),
+                            g.kind, g.icon, g.index, g.x, g.y, g.z);
+        }
+        for (const auto& [k, n] : count)
+            std::printf("kind %u icon %u: %zu\n", k.first, k.second, n);
         return 0;
     }
     if (std::strcmp(argv[2], "kit") == 0 && argc >= 4) {

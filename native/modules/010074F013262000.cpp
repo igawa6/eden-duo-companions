@@ -145,6 +145,9 @@ constexpr std::string_view BlankKey = "module:xc3:blank";
 constexpr std::string_view MapBgKey = "module:xc3:mapbg";
 constexpr std::string_view CheckKey = "module:xc3:check";
 constexpr std::string_view RingPrefix = "module:xc3:lmicon/";
+// "module:xc3:gmk/<n>": the n-th cell of icon_field, the area map's gimmick icons.
+constexpr std::string_view GimmickPrefix = "module:xc3:gmk/";
+constexpr u32 FieldCell = 72, FieldCols = 6;
 constexpr std::string_view DetailPrefix = "module:xc3:hd/";
 constexpr std::string_view PinKey = "module:xc3:pin";
 // The world map picture: "module:xc3:world/<discovered regions, hex>_<the player's region>".
@@ -529,12 +532,16 @@ enum QuestTab : u32 { TabAll, TabStory, TabHero, TabSide, TabCompleted, TabCards
 /// The map page's chips, in chip order. Each gates one marker group (quests gate both quest
 /// markers). Landmark category 1-4 is the same order, one earlier.
 enum MapFilter : u32 {
-    FiltSecret, FiltLandmark, FiltColony, FiltLocation, FiltQuest, FiltContainer, MapFilters
+    FiltSecret, FiltLandmark, FiltColony, FiltLocation, FiltQuest, FiltContainer, FiltEther,
+    FiltTraversal, FiltOther, MapFilters
 };
-constexpr const char* FilterPoint[]{"xc3.filt.secret", "xc3.filt.landmark", "xc3.filt.colony",
-                                    "xc3.filt.location", "xc3.filt.quest", "xc3.filt.container"};
+constexpr const char* FilterPoint[]{"xc3.filt.secret",    "xc3.filt.landmark", "xc3.filt.colony",
+                                    "xc3.filt.location",  "xc3.filt.quest",    "xc3.filt.container",
+                                    "xc3.filt.ether",     "xc3.filt.traversal", "xc3.filt.other"};
 static_assert(std::size(FilterPoint) == MapFilters);
-constexpr const char* MarkGroup[]{"secret", "landmark", "colony", "location", "container"};
+constexpr const char* MarkGroup[]{"secret",    "landmark", "colony",    "location",
+                                  "container", "ether",    "traversal", "other"};
+enum : u8 { GroupContainer = 5, GroupEther, GroupTraversal, GroupOther };
 constexpr size_t MaxPerGroup = 120;
 // Rows the skip-travel and maps panels show at once. gen_manifest.py: (TV_BOTTOM - TV_TOP) / TV_ROW.
 constexpr s64 PanelRows = 10;
@@ -551,7 +558,7 @@ struct FloorExtras {
         float x, y;
         std::string icon;
         u8 category = 0; ///< its MarkGroup + 1: 1 secret, 2 landmark or rest spot, 3 colony,
-                         ///< 4 location, 5 container
+                         ///< 4 location, 5 container, 6 ether channel, 7 traversal, 8 other
     };
     std::vector<Mark> marks;
     std::vector<std::string> labels; ///< the xc3.ar.* points that are on
@@ -870,11 +877,25 @@ std::string Hex(u64 v) {
     return s;
 }
 
-// The minimap icon of each location category (xc3::Landmark): 0 rest spot (handshake), 1 secret
+// The minimap icon of each location category (xc3::Landmark): 0 rest spot (campfire), 1 secret
 // area (swirl), 2 landmark (tower), 3 colony (ferronis), 4 location (peaks).
-constexpr std::pair<u32, u32> LandmarkIcons[]{{4, 0}, {8, 0}, {2, 0}, {7, 0}, {3, 0}};
-// icon_map_mini cell of a container (the area map's box).
-constexpr std::pair<u32, u32> ContainerIcon{2, 3};
+constexpr std::pair<u32, u32> LandmarkIcons[]{{6, 0}, {8, 0}, {2, 0}, {7, 0}, {3, 0}};
+
+/// The marker group (MarkGroup + 1) a map gimmick's kind is drawn in.
+u8 GimmickGroup(u8 kind) {
+    using K = xc3::GimmickKind;
+    switch (K(kind)) {
+    case K::Container:
+        return GroupContainer;
+    case K::EtherChannel:
+        return GroupEther;
+    case K::Ladder:
+    case K::ClimbableWall:
+    case K::Grapple:
+        return GroupTraversal;
+    }
+    return GroupOther;
+}
 // How near an explored cell must be for a location (or an area's name) to count as discovered:
 // the game discovers a landmark from a distance, so its own cell is often unexplored.
 constexpr float DiscoverRadius = 60.0f, LabelRadius = 120.0f;
@@ -1048,19 +1069,17 @@ void BuildExtras(Module& m, const std::string& area) {
                                u8(l.category ? l.category : 2)});
         }
     }
-    // Containers on ground the player has opened up, except the ones already taken. A floor
-    // without fog shows all of its own that are still closed.
-    for (const xc3::Container& c : m.text.Containers()) {
+    // Gimmicks on ground the player has opened up, except the containers already taken. A floor
+    // without fog shows all of its own.
+    for (const xc3::Gimmick& c : m.text.Gimmicks()) {
         if (c.region != f->region || m.assets.FloorAt(c.region, c.x, c.y, c.z) != f->name)
             continue;
-        if (Opened(m, c.index))
+        const u8 group = GimmickGroup(c.kind);
+        if (group == GroupContainer && Opened(m, c.index))
             continue;
         if (fogged && (!fog || !fog->Near(c.x, c.z, DiscoverRadius)))
             continue;
-        const auto [col, row] = ContainerIcon;
-        e.marks.push_back({c.x, -c.z,
-                           std::string(RingPrefix) + std::to_string(col) + "_" + std::to_string(row),
-                           u8(std::size(MarkGroup))});
+        e.marks.push_back({c.x, -c.z, std::string(GimmickPrefix) + std::to_string(c.icon), group});
     }
 }
 
@@ -3426,6 +3445,15 @@ EdenDsmodBool LoadImageCallback(void* p, const EdenDsmodHostApi* host, const cha
                                   ? cell("icon_map_mini", MiniCell, col, row)
                                   : std::nullopt;
             return icon ? send(MakeRingIcon(*icon)) : EDEN_DSMOD_FALSE;
+        }
+        if (k.starts_with(GimmickPrefix)) {
+            const auto s = k.substr(GimmickPrefix.size());
+            u32 n = 0;
+            const auto [end, ec] = std::from_chars(s.data(), s.data() + s.size(), n);
+            const auto icon = !s.empty() && ec == std::errc{} && end == s.data() + s.size()
+                                  ? cell("icon_field", FieldCell, n % FieldCols, n / FieldCols)
+                                  : std::nullopt;
+            return icon ? send(*icon) : EDEN_DSMOD_FALSE;
         }
         // The fog hash after '@' only names the version; the current snapshot is applied.
         const auto unhashed = [](std::string_view s) { return s.substr(0, s.find('@')); };
