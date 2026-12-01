@@ -3,9 +3,7 @@
 
 // The Legend of Zelda: Tears of the Kingdom (Title 0100F2C0115B6000)
 // Real-time Purah Pad Dual Screen Companion module:
-//   - Connects to gmd::GameDataMgr -> gmd::ChangeableDataStore across 1.0.0 - 1.2.0
-//     (game version 1.4.3 is refused: players on 1.4.3 use the other Tears of the Kingdom companion;
-//     the 1.4.3 offsets left in the tables below are unused)
+//   - Connects to gmd::GameDataMgr -> gmd::ChangeableDataStore on game versions 1.2.0 and 1.4.3
 //   - Live PlayerStatus: Position (X, Y, Z), Hearts, MaxHearts, ExtraHearts, Gloom BreakHearts,
 //     Stamina, MaxStamina, Zonai Battery Energy, Rupees
 //   - Live Equipped Gear & Full Pouch Inventory (Weapons, Bows, Arrows, Shields, Armor,
@@ -90,13 +88,9 @@ EdenDsmodBool SupportsBuild(const char* build_id) {
     if (!build_id || std::strlen(build_id) < 16) {
         return EDEN_DSMOD_FALSE;
     }
-    // 1.4.3 (277178B7DBA1B6D4) is not supported by this package.
-    static constexpr std::array<std::string_view, 5> kKnownBuilds = {
-        "082CE09B06E33A12", // 1.0.0
-        "D5AD6AC71EF53E3E", // 1.1.0
-        "B424BE150A8E7D78", // 1.1.1
-        "9A10ED9435C06733", // 1.1.2
+    static constexpr std::array<std::string_view, 2> kKnownBuilds = {
         "6F32C68DD3BC7D77", // 1.2.0
+        "277178B7DBA1B6D4", // 1.4.3
     };
     const std::string_view prefix(build_id, 16);
     for (const auto known : kKnownBuilds) {
@@ -233,6 +227,7 @@ inline std::string ToLowerAsciiOrUtf8(const char* s) {
 }
 
 struct ArmorSetBonusMeta {
+    const char* buff_key;
     const char* bonus_fr;
     bool needs_fairy_2star;
 };
@@ -240,34 +235,37 @@ struct ArmorSetBonusMeta {
 inline ArmorSetBonusMeta GetArmorSetBonusMeta(u16 set_id) {
     switch (set_id) {
         case 2: case 25: case 62: case 63: case 64: case 65: case 68:
-            return {"Rayon épée +", true};
-        case 3:  return {"Nage dash éco", true};
-        case 4:  return {"Anti-élec", true};
-        case 5:  return {"Anti-gel", true};
-        case 6:  return {"Anti-feu", true};
-        case 7: case 45: return {"Vitesse nuit +", true};
-        case 8:  return {"Escalade éco", true};
-        case 9:  return {"Maître des os", true};
-        case 19: return {"Anti-foudre", true};
-        case 20: case 40: case 67: return {"Att. chargée éco", true};
-        case 24: return {"Chute sans dégâts", true};
-        case 28: return {"Anti-glisse", true};
-        case 29: return {"Halo lumineux", true};
-        case 30: return {"Att. chaleur", true};
-        case 31: return {"Att. orage", true};
-        case 32: return {"Att. froid", true};
-        case 34: return {"Garde rubis", false};
-        case 35: return {"Rech. batterie +", true};
-        case 36: return {"Attaque +", true};
-        case 39: return {"Anti-miasmes +", true};
-        case 48: case 53: return {"Vitesse nuit +", false};
-        case 58: return {"Maître des os", false};
-        default: return {nullptr, false};
+            return {"SwordBeamUp", "Rayon épée +", true};
+        case 3:  return {"DecreaseSwimStamina", "Nage dash éco", true};
+        case 4:  return {"SetBonus_ResistElectric", "Anti-élec", true};
+        case 5:  return {"ResistFreeze", "Anti-gel", true};
+        case 6:  return {"ResistBurn", "Anti-feu", true};
+        case 7: case 45: return {"NightMoveSpeedUp", "Vitesse nuit +", true};
+        case 8:  return {"DecreaseWallJumpStamina", "Escalade éco", true};
+        case 9:  return {"StalDisguise", "Maître des os", true};
+        case 19: return {"ResitLightning", "Anti-foudre", true};
+        case 20: case 40: case 67: return {"DecreaseChargeAttackStamina", "Att. chargée éco", true};
+        case 24: return {"NoFallDamage", "Chute sans dégâts", true};
+        case 28: return {"NoSlip", "Anti-glisse", true};
+        case 29: return {"LightFootprint", "Halo lumineux", true};
+        case 30: return {"ChargePowerUpHot", "Att. chaleur", true};
+        case 31: return {"ChargePowerUpThunderstorm", "Att. orage", true};
+        case 32: return {"ChargePowerUpCold", "Att. froid", true};
+        case 34: return {"RupeeGuard", "Garde rubis", false};
+        case 35: return {"ZonauEnergyHealUp", "Rech. batterie +", true};
+        case 36: return {"AttackUp", "Attaque +", true};
+        case 39: return {"MiasmaDefenseUp", "Anti-miasmes +", true};
+        case 48: case 53: return {"NightMoveSpeedUp", "Vitesse nuit +", false};
+        case 58: return {"StalDisguise", "Maître des os", false};
+        default: return {nullptr, nullptr, false};
     }
 }
 
 inline void FormatFoodBonus(bool has_bonus, const std::string& label, u32 eff_hash, s32 eff_level, s32 eff_time,
-                            char* out, size_t out_sz) {
+                            char* out, size_t out_sz,
+                            const char* lv_pfx = "Nv.",
+                            const char* wheel_word = "roue",
+                            const char* yellow_hearts_pfx = "Coeurs jaunes") {
     if (!out || out_sz == 0) return;
     out[0] = '\0';
     if (!has_bonus || label.empty()) return;
@@ -275,8 +273,8 @@ inline void FormatFoodBonus(bool has_bonus, const std::string& label, u32 eff_ha
     if (bm && std::strcmp(bm->key, "LifeMaxUp") == 0 && eff_level > 0) {
         const int h_whole = eff_level / 4;
         const int h_rem = eff_level % 4;
-        if (h_rem == 0) std::snprintf(out, out_sz, "Coeurs jaunes +%d", h_whole);
-        else std::snprintf(out, out_sz, "Coeurs jaunes +%d.%d", h_whole, h_rem * 25 / 10);
+        if (h_rem == 0) std::snprintf(out, out_sz, "%s +%d", yellow_hearts_pfx, h_whole);
+        else std::snprintf(out, out_sz, "%s +%d.%d", yellow_hearts_pfx, h_whole, h_rem * 25 / 10);
         return;
     }
     if (bm && std::strcmp(bm->key, "LifeRepair") == 0 && eff_level > 0) {
@@ -285,64 +283,18 @@ inline void FormatFoodBonus(bool has_bonus, const std::string& label, u32 eff_ha
     }
     if (bm && (std::strcmp(bm->key, "StaminaRecover") == 0 || std::strcmp(bm->key, "ExStaminaMaxUp") == 0) && eff_level > 0) {
         const int tenths = (eff_level <= 25) ? (eff_level * 2) : (eff_level / 100);
-        std::snprintf(out, out_sz, "%s +%d.%d roue", label.c_str(), tenths / 10, tenths % 10);
+        std::snprintf(out, out_sz, "%s +%d.%d %s", label.c_str(), tenths / 10, tenths % 10, wheel_word);
         return;
     }
     if (eff_level > 0 && eff_time > 0) {
-        std::snprintf(out, out_sz, "%s Nv.%d · %02d:%02d", label.c_str(), eff_level, eff_time / 60, eff_time % 60);
+        std::snprintf(out, out_sz, "%s %s%d · %02d:%02d", label.c_str(), lv_pfx, eff_level, eff_time / 60, eff_time % 60);
     } else if (eff_level > 0) {
-        std::snprintf(out, out_sz, "%s Nv.%d", label.c_str(), eff_level);
+        std::snprintf(out, out_sz, "%s %s%d", label.c_str(), lv_pfx, eff_level);
     } else if (eff_time > 0) {
         std::snprintf(out, out_sz, "%s · %02d:%02d", label.c_str(), eff_time / 60, eff_time % 60);
     } else {
         std::snprintf(out, out_sz, "%s", label.c_str());
     }
-}
-
-const char* GetArmorBonusFr(const std::string& actor, const totk_data::ItemInfo* info) {
-    const std::string n = ToLowerAsciiOrUtf8(info ? info->name_fr : "");
-    const std::string d = ToLowerAsciiOrUtf8(info ? info->desc_fr : "");
-    if (n.find("furtif") != std::string::npos || n.find("yiga") != std::string::npos || d.find("discrétion") != std::string::npos)
-        return "Discrétion +";
-    if (n.find("duveteu") != std::string::npos || n.find("chausses doubl") != std::string::npos || n.find("rubis") != std::string::npos || d.find("résister au froid") != std::string::npos)
-        return "Froid +";
-    if (n.find("sablons") != std::string::npos || n.find("saphir") != std::string::npos || d.find("chaleur") != std::string::npos)
-        return "Chaleur +";
-    if (n.find("pierre") != std::string::npos || n.find("ignifug") != std::string::npos || d.find("flammes") != std::string::npos || d.find("brûlure") != std::string::npos)
-        return "Anti-feu";
-    if (n.find("isolant") != std::string::npos || n.find("topaze") != std::string::npos || n.find("tonnerre") != std::string::npos || d.find("électricité") != std::string::npos || d.find("foudre") != std::string::npos)
-        return "Anti-foudre";
-    if (n.find("zora") != std::string::npos || n.find("opale") != std::string::npos || d.find("nager plus vite") != std::string::npos)
-        return "Nage +";
-    if (n.find("escalade") != std::string::npos || d.find("escalade") != std::string::npos)
-        return "Escalade +";
-    if (n.find("barbare") != std::string::npos || n.find("dieu démon") != std::string::npos || n.find("spectral") != std::string::npos || d.find("puissance d'attaque") != std::string::npos)
-        return "Attaque +";
-    if (n.find("batracien") != std::string::npos || d.find("glisser") != std::string::npos)
-        return "Anti-glisse";
-    if (n.find("chute libre") != std::string::npos || d.find("chute libre") != std::string::npos)
-        return "Glisse +";
-    if (n.find("mineur") != std::string::npos || d.find("illumin") != std::string::npos)
-        return "Lumière";
-    if (n.find("profondeurs") != std::string::npos || d.find("miasmes") != std::string::npos)
-        return "Anti-miasmes";
-    if (n.find("soneau") != std::string::npos || d.find("batterie") != std::string::npos || d.find("énergie soneau") != std::string::npos)
-        return "Batterie +";
-    if (n.find("nox") != std::string::npos)
-        return "Os / Lumière";
-    if (n.find("soldat") != std::string::npos || n.find("prodige") != std::string::npos || n.find("chevalier") != std::string::npos)
-        return "Défense +";
-    if (n.find("ténèbres") != std::string::npos)
-        return "Vitesse nuit";
-    if (n.find("sables") != std::string::npos || n.find("neiges") != std::string::npos)
-        return "Vitesse sable/neige";
-    if (n.find("korogu") != std::string::npos)
-        return "Détect. Korogu";
-    if (actor.find("Armor_001_") != std::string::npos || actor.find("Armor_002_") != std::string::npos ||
-        actor.find("Armor_003_") != std::string::npos || actor.find("Armor_004_") != std::string::npos ||
-        actor.find("Armor_015_") != std::string::npos)
-        return "Classique";
-    return "Standard";
 }
 
 std::string ResolveFuseActorName(const std::string& actor) {
@@ -384,22 +336,6 @@ const char* GetMarkerIconPath(uint8_t kind) {
         case totk_data::KIND_KOROK:     return "module:totk:ui/marker_korok";
         case KIND_BOSS_MARKER:          return "module:totk:ui/marker_boss";
         default:                        return "module:totk:ui/marker_pin";
-    }
-}
-
-const char* GetMarkerKindLabel(uint8_t kind) {
-    switch (kind) {
-        case totk_data::KIND_SHRINE:    return "Sanctuaire de lumière";
-        case totk_data::KIND_LIGHTROOT: return "Racine des Profondeurs";
-        case totk_data::KIND_TOWER:     return "Tour de reconnaissance";
-        case totk_data::KIND_TEAR:      return "Larme du dragon (Géoglyphe)";
-        case totk_data::KIND_DUNGEON:   return "Temple / Donjon majeur";
-        case totk_data::KIND_CITY:      return "Village / Cité d'Hyrule";
-        case totk_data::KIND_STABLE:    return "Relais d'Hyrule";
-        case totk_data::KIND_CAVE:      return "Entrée de grotte";
-        case totk_data::KIND_KOROK:     return "Noix Korogu";
-        case KIND_BOSS_MARKER:          return "Boss majeur";
-        default:                        return "Point d'intérêt";
     }
 }
 
@@ -1403,6 +1339,10 @@ inline bool IsBuild143() {
 
 inline u64 GetPouchMgrAddr(const EdenDsmodHostApi& h) {
     if (!h.main_base || !h.read_memory) return 0;
+    const u64 main_span = std::max<u64>(h.main_size, 0x5000000ULL);
+    auto is_outside_main = [&](u64 ptr) -> bool {
+        return ptr < h.main_base || ptr >= h.main_base + main_span;
+    };
     struct PouchSlot { u64 off; bool direct; };
     static constexpr PouchSlot kPouchMgrOffsets[] = {
         {0x4621028ULL, false}, // 1.2.0 (.got -> sInstance)
@@ -1417,7 +1357,7 @@ inline u64 GetPouchMgrAddr(const EdenDsmodHostApi& h) {
         if (slot.direct) {
             u32 buf_idx = 0;
             u64 pm1f0 = 0;
-            if (sinst_ptr > h.main_base + 0x5000000ULL &&
+            if (is_outside_main(sinst_ptr) &&
                 ReadGuest(h, sinst_ptr + 0x188ULL, buf_idx) && buf_idx < 2 &&
                 ReadGuest(h, sinst_ptr + 0x1f0ULL, pm1f0)) {
                 return sinst_ptr;
@@ -1434,7 +1374,7 @@ inline u64 GetPouchMgrAddr(const EdenDsmodHostApi& h) {
         // Fallback if off points directly to sInstance
         u64 vtbl_direct = 0;
         if (ReadGuest(h, sinst_ptr + 0x0ULL, vtbl_direct) && vtbl_direct >= 0x100000 && (vtbl_direct & 7ULL) == 0 &&
-            sinst_ptr > h.main_base + 0x5000000ULL) {
+            is_outside_main(sinst_ptr)) {
             return sinst_ptr;
         }
     }
@@ -2328,12 +2268,39 @@ inline int ReadArm64SimpleGetter(const EdenDsmodHostApi& h, u64 fn_addr, bool is
 
 inline bool IsWorldLoaded(const EdenDsmodHostApi& h, u64* out_wm = nullptr, u64* out_tw = nullptr) {
     if (!h.main_base || !h.read_memory) return false;
-    // Verified: 1.0.0 0x45579e8, 1.2.0 0x461f158 (0x00e4d8b8), 1.2.1 0x4622158
-    for (u64 wm_got : {0x45579e8ULL, 0x461f158ULL, 0x4622158ULL}) {
+    struct WmSlot { u64 off; bool direct; };
+    // Verified: 1.0.0 0x45579e8, 1.2.0 0x461f158 (0x00e4d8b8), 1.2.1 0x4622158,
+    //           1.4.3 BSS 0x3a83968 / GOT 0x395dc20
+    static constexpr WmSlot kSlots143[] = {
+        {0x3a83968ULL, true},
+        {0x395dc20ULL, false},
+        {0x45579e8ULL, false},
+        {0x461f158ULL, false},
+        {0x4622158ULL, false},
+    };
+    static constexpr WmSlot kSlotsLegacy[] = {
+        {0x45579e8ULL, false},
+        {0x461f158ULL, false},
+        {0x4622158ULL, false},
+        {0x3a83968ULL, true},
+        {0x395dc20ULL, false},
+    };
+    const WmSlot* slots = IsBuild143() ? kSlots143 : kSlotsLegacy;
+    const size_t nslots = 5;
+    for (size_t i = 0; i < nslots; ++i) {
+        const auto& slot = slots[i];
         u64 sinst = 0, wm = 0, tw = 0;
-        if (ReadGuest(h, h.main_base + wm_got, sinst) && sinst >= 0x100000 && (sinst & 7ULL) == 0 &&
-            ReadGuest(h, sinst, wm) && wm >= 0x100000 && (wm & 7ULL) == 0 &&
-            ReadGuest(h, wm + 0xd0ULL, tw) && tw >= 0x100000 && (tw & 7ULL) == 0) {
+        if (!ReadGuest(h, h.main_base + slot.off, sinst) || sinst < 0x100000 || (sinst & 7ULL)) {
+            continue;
+        }
+        if (slot.direct) {
+            wm = sinst;
+        } else {
+            if (!ReadGuest(h, sinst, wm) || wm < 0x100000 || (wm & 7ULL)) {
+                continue;
+            }
+        }
+        if (ReadGuest(h, wm + 0xd0ULL, tw) && tw >= 0x100000 && (tw & 7ULL) == 0) {
             if (out_wm) *out_wm = wm;
             if (out_tw) *out_tw = tw;
             return true;
@@ -3678,6 +3645,7 @@ struct PouchEntry {
     std::string fuse_name;
     std::string fuse_icon;
     std::string bonus_icon;
+    std::string bonus_key;
     std::string bonus_label;
     s32 value{0};
     s32 base_power{0};
@@ -3832,33 +3800,33 @@ struct TotkState {
     std::string eq_weapon_actor;
     std::string eq_weapon_fuse_actor;
     std::string eq_weapon_fuse_icon;
-    std::string eq_weapon_name{"Épée de légende"};
-    std::string eq_weapon_icon{"module:totk:icon/Weapon_Sword_070"};
-    s64 eq_weapon_life{40};
-    s64 eq_weapon_max_life{40};
-    s64 eq_weapon_dur_pct{100};
+    std::string eq_weapon_name{"Aucune arme"};
+    std::string eq_weapon_icon;
+    s64 eq_weapon_life{0};
+    s64 eq_weapon_max_life{0};
+    s64 eq_weapon_dur_pct{0};
     s64 eq_weapon_is_breaking{0};
-    s64 eq_weapon_power{30};
+    s64 eq_weapon_power{0};
 
     std::string eq_bow_actor;
-    std::string eq_bow_name{"Arc de l'aigle"};
-    std::string eq_bow_icon{"module:totk:icon/Weapon_Bow_038"};
-    s64 eq_bow_life{60};
-    s64 eq_bow_max_life{60};
-    s64 eq_bow_dur_pct{100};
+    std::string eq_bow_name{"Aucun arc"};
+    std::string eq_bow_icon;
+    s64 eq_bow_life{0};
+    s64 eq_bow_max_life{0};
+    s64 eq_bow_dur_pct{0};
     s64 eq_bow_is_breaking{0};
-    s64 eq_bow_power{28};
+    s64 eq_bow_power{0};
 
     std::string eq_shield_actor;
     std::string eq_shield_fuse_actor;
     std::string eq_shield_fuse_icon;
-    std::string eq_shield_name{"Bouclier d'Hylia"};
-    std::string eq_shield_icon{"module:totk:icon/Weapon_Shield_030"};
-    s64 eq_shield_life{800};
-    s64 eq_shield_max_life{800};
-    s64 eq_shield_dur_pct{100};
+    std::string eq_shield_name{"Aucun bouclier"};
+    std::string eq_shield_icon;
+    s64 eq_shield_life{0};
+    s64 eq_shield_max_life{0};
+    s64 eq_shield_dur_pct{0};
     s64 eq_shield_is_breaking{0};
-    s64 eq_shield_guard{90};
+    s64 eq_shield_guard{0};
 
     // Equip Selection State
     std::string companion_equipped_weapon;
@@ -3882,7 +3850,7 @@ struct TotkState {
     s32 teleport_hold_ticks{0};
     std::array<float, 3> teleport_origin_xyz{0.0f, 0.0f, 0.0f};
     std::array<float, 3> teleport_target_xyz{0.0f, 0.0f, 0.0f};
-    std::string teleport_status_text{"SÉLECTIONNEZ UN POINT"};
+    std::string teleport_status_text{};
 
     // Inventory UI state
     s64 inv_tab{0};
@@ -4106,6 +4074,24 @@ struct TotkState {
     std::array<CachedQuest, totk_data::kQuestCount> quest_cache{};
     size_t quest_poll_cursor{0};
     uint32_t pouch_poll_tick{0};
+    bool pouch_polled_once{false};
+    std::array<bool, 6> ability_unlocked{false, false, false, false, false, false};
+
+    bool IsInvTabUnlocked(int cat) const {
+        return cat >= 0 && cat < 8 && !pouch[static_cast<size_t>(cat)].empty();
+    }
+
+    int FirstUnlockedInvTab() const {
+        for (int c = 0; c < 8; ++c) {
+            if (IsInvTabUnlocked(c)) return c;
+        }
+        return 0;
+    }
+
+    bool IsAbilityUnlocked(int a) const {
+        if (a < 0 || a >= 6) return false;
+        return ability_unlocked[static_cast<size_t>(a)];
+    }
 
     TotkState() {
         for (size_t i = 0; i < totk_data::kQuestCount; ++i) {
@@ -4114,72 +4100,40 @@ struct TotkState {
             quest_cache[i].status_col = "#FF9E8A60";
             quest_cache[i].name_col = "#FFB8B09C";
         }
-        if (totk_data::kQuestCount > 0) {
-            quest_cache[0].priority = 0;
-            quest_cache[0].status_label = "[>] EN COURS";
-            quest_cache[0].status_col = "#FFFFD43F";
-            quest_cache[0].name_col = "#FFFFF8E7";
-        }
-        if (totk_data::kQuestCount > 1) {
-            quest_cache[1].priority = 2;
-            quest_cache[1].status_label = "[X] TERMINEE";
-            quest_cache[1].status_col = "#FF505860";
-            quest_cache[1].name_col = "#FF657078";
-        }
-        const auto add_item = [&](int cat, const char* actor, int val) {
-            const auto* info = FindItemInfo(actor);
-            PouchEntry e;
-            e.actor = actor;
-            e.name_fr = (info && info->name_fr[0]) ? info->name_fr : actor;
-            e.desc_fr = (info && info->desc_fr[0]) ? info->desc_fr : "Objet du sac de Link.";
-            e.icon = GetItemIconPath(actor, info, cat);
-            e.value = val;
-            e.equipped = false;
-            pouch[cat].push_back(std::move(e));
-        };
-        add_item(0, "Weapon_Sword_070", 30);
-        add_item(0, "Weapon_Sword_002", 15);
-        add_item(0, "Weapon_Sword_024", 24);
-        add_item(0, "Weapon_Lsword_003", 20);
-        add_item(1, "Weapon_Bow_024", 28);
-        add_item(1, "Weapon_Bow_028", 20);
-        add_item(2, "Weapon_Shield_030", 90);
-        add_item(2, "Weapon_Shield_003", 40);
-        add_item(3, "Armor_001_Head", 3);
-        add_item(3, "Armor_001_Upper", 3);
-        add_item(3, "Armor_001_Lower", 3);
-        add_item(4, "Item_Ore_L", 45);
-        add_item(4, "Item_Enemy_57", 12);
-        add_item(4, "Item_Plant_O", 15);
-        add_item(4, "Item_Plant_Q", 80);
-        add_item(5, "Item_Cook_C_01", 3);
-        add_item(5, "Item_Cook_C_02", 2);
-        add_item(6, "SpObj_Fan", 10);
-        add_item(6, "SpObj_Wing", 5);
-        add_item(6, "SpObj_ControlStick", 4);
-        add_item(6, "SpObj_Rocket", 6);
     }
 };
 
-const char* GetRegionNameFr(double x, double z, s64 layer) {
+const char* GetRegionNameLocalized(double x, double z, s64 layer, const totk_msbt::LocaleTexts& msbt, int lang) {
+    auto pick = [&](const char* loc_key, const char* fr, const char* en) -> const char* {
+        if (msbt.loaded && loc_key) {
+            if (auto it = msbt.marker_names.find(loc_key); it != msbt.marker_names.end() && !it->second.empty()) {
+                return it->second.c_str();
+            }
+        }
+        return (lang == totk_i18n::LANG_FR) ? fr : en;
+    };
     if (layer == 1) {
-        if (x > -800 && x < 800 && z > 200 && z < 1800) return "Île Céleste du Prélude";
-        if (z < -1800 && x < -1500) return "Archipel Céleste d'Hébra";
-        if (z < -1500 && x > 1500) return "Archipel Céleste d'Ordinn / Akkala";
-        if (z > 1500 && x < -1500) return "Archipel Céleste Gerudo";
-        return "Archipel Céleste d'Hyrule";
+        if (x > -800 && x < 800 && z > 200 && z < 1800) return pick("BeginningIsland", "Île céleste du Prélude", "Great Sky Island");
+        if (z < -1800 && x < -1500) return pick("MapRegion_Hebura_Sky", "Espace aérien d'Hébra", "Hebra Sky");
+        if (z < -1500 && x > 1500) return pick("MapRegion_Eldin_Sky", "Espace aérien d'Ordinn", "Eldin Sky");
+        if (z > 1500 && x < -1500) return pick("MapRegion_Gerudo_Sky", "Espace aérien Gerudo", "Gerudo Sky");
+        return pick("HyruleSkyIsland", "Îles célestes d'Hyrule", "Hyrule Sky Islands");
     }
     if (layer == 2) {
-        return "Profondeurs d'Hyrule";
+        if (x > -900 && x < 700 && z > -1400 && z < 600) {
+            return pick("MapRegion_HyrulePrairie_Underground", "Sous le centre d'Hyrule", "Central Hyrule Depths");
+        }
+        return pick("HyruleUnderground", "Profondeurs d'Hyrule", "The Depths");
     }
-    if (x > -900 && x < 700 && z > -1400 && z < 600) return "Centre d'Hyrule - Fort de Guet";
-    if (x < -1600 && z < -1200) return "Hébra - Village Piaf";
-    if (x > 1200 && z < -1200) return "Ordinn - Montagne de la Mort";
-    if (x > 2200 && z > -1200 && z < 1200) return "Domaine Zora - Lanelle";
-    if (x < -1400 && z > 1200) return "Contrée Gerudo - Désert";
-    if (x > 1200 && z > 1400) return "Necluda - Village d'Écaraille";
-    if (z > 1600) return "Firone - Lac Hylia";
-    return "Royaume d'Hyrule";
+    if (x > -900 && x < 700 && z > -1400 && z < 600) return pick("MapRegion_HyrulePrairie", "Centre d'Hyrule", "Central Hyrule");
+    if (x < -1600 && z < -1200) return pick("MapRegion_Hebura", "Hébra", "Hebra");
+    if (x > 2200 && z < -1000) return pick("MapRegion_Tamul", "Akkala", "Akkala");
+    if (x > 1200 && z < -1200) return pick("MapRegion_Eldin", "Ordinn", "Eldin");
+    if (x > 2200 && z > -1200 && z < 1200) return pick("MapRegion_Lanayru", "Lanelle", "Lanayru");
+    if (x < -1400 && z > 1200) return pick("MapRegion_Gerudo", "Contrées Gerudos", "Gerudo");
+    if (x > 1200 && z > 1400) return pick("MapRegion_Hateru", "Necluda", "Necluda");
+    if (z > 1600) return pick("MapRegion_Firone", "Firone", "Faron");
+    return pick("HyruleGround", "Royaume d'Hyrule", "Hyrule Kingdom");
 }
 
 totk_assets::RomfsReader MakeRomfsReader(const EdenDsmodHostApi& h) {
@@ -4195,9 +4149,7 @@ totk_assets::RomfsReader MakeRomfsReader(const EdenDsmodHostApi& h) {
 
 class Module {
 public:
-    Module() {
-        InitFallbackPouch();
-    }
+    Module() = default;
 
     void SetBuildId(const char* config_json) {
         state_.build_id.clear();
@@ -4231,11 +4183,8 @@ public:
         }
         struct KnownBuild { const char* id; const char* ver; };
         static constexpr KnownBuild kKnown[] = {
-            {"082CE09B06E33A12", "1.0.0"},
-            {"D5AD6AC71EF53E3E", "1.1.0"},
-            {"B424BE150A8E7D78", "1.1.1"},
-            {"9A10ED9435C06733", "1.1.2"},
             {"6F32C68DD3BC7D77", "1.2.0"},
+            {"277178B7DBA1B6D4", "1.4.3"},
         };
         state_.version_ok = host_build_match;
         state_.game_version = host_build_match ? "COMPATIBLE" : "INCONNUE";
@@ -4311,7 +4260,8 @@ public:
             state_.ui_lang = detected;
             state_.locale_texts.Clear();
             state_.last_published_lang = -1;
-            state_.pouch_poll_tick = 59;
+            state_.pouch_polled_once = false;
+            state_.pouch_poll_tick = 0;
         }
     }
 
@@ -4334,6 +4284,13 @@ public:
         if (state_.locale_texts.loaded) {
             if (auto it = state_.locale_texts.item_names.find(actor); it != state_.locale_texts.item_names.end() && !it->second.empty()) {
                 return it->second;
+            }
+            if (const auto pos = actor.find("Get_"); pos != std::string::npos) {
+                std::string stripped = actor;
+                stripped.erase(pos, 3);
+                if (auto it = state_.locale_texts.item_names.find(stripped); it != state_.locale_texts.item_names.end() && !it->second.empty()) {
+                    return it->second;
+                }
             }
         }
         return GetFriendlyActorNameFr(actor, info);
@@ -4375,12 +4332,157 @@ public:
         return (fallback && fallback[0]) ? fallback : "";
     }
 
+    const char* LocalizedBuffLabel(const char* bonus_key, const char* fallback = nullptr) const {
+        if (state_.locale_texts.loaded && bonus_key && bonus_key[0]) {
+            const auto lookup = [&](const char* k) -> const char* {
+                if (auto it = state_.locale_texts.buff_names.find(k); it != state_.locale_texts.buff_names.end() && !it->second.empty()) {
+                    return it->second.c_str();
+                }
+                if (auto it = state_.locale_texts.cook_effect_names.find(k); it != state_.locale_texts.cook_effect_names.end() && !it->second.empty()) {
+                    return it->second.c_str();
+                }
+                return nullptr;
+            };
+            if (const char* v = lookup(bonus_key)) return v;
+            if (std::strcmp(bonus_key, "AttackUpDark") == 0 || std::strcmp(bonus_key, "AttackUpBone") == 0 ||
+                std::strncmp(bonus_key, "Mask", 4) == 0) {
+                if (const char* v = lookup("StalDisguise")) return v;
+            } else if (std::strcmp(bonus_key, "NightGlow") == 0) {
+                if (const char* v = lookup("LightEmission")) return v;
+            } else if (std::strcmp(bonus_key, "EnableUseSwordBeam") == 0) {
+                if (const char* v = lookup("SwordBeamUp")) return v;
+            } else if (std::strcmp(bonus_key, "ClimbSpeedUpOnlyHorizontaly") == 0) {
+                if (const char* v = lookup("ClimbSpeedUp")) return v;
+            } else if (std::strcmp(bonus_key, "LifeRecover") == 0) {
+                return Tr("Soin", "Heal", "Heilung", "Curación", "Cura", "Herstel");
+            }
+        }
+        if (fallback && fallback[0]) return fallback;
+        return (bonus_key && bonus_key[0]) ? bonus_key : "";
+    }
+
+    const char* LocalizedCookEffLabel(uint8_t id) const {
+        static constexpr std::array<const char*, 21> kEffKeys = {{
+            "", "LifeRecover", "LifeMaxUp", "LifeRepair", "MiasmaGuard",
+            "StaminaRecover", "ExStaminaMaxUp", "ResistCold", "ResistHot",
+            "ResistElectric", "ResistBurn", "AllSpeed", "AttackUp",
+            "DefenseUp", "QuietnessUp", "NotSlippy", "SwimSpeedUp",
+            "LightEmission", "ChargePowerUpCold", "ChargePowerUpHot",
+            "ChargePowerUpThunderstorm"
+        }};
+        if (id >= kEffKeys.size()) id = 0;
+        const char* fb = totk_recipes::effect_label_fr(id);
+        return (id == 0) ? Tr("Aucun", "None", "Keine", "Ninguno", "Nessuno", "Geen")
+                         : LocalizedBuffLabel(kEffKeys[id], fb);
+    }
+
+    const char* GetArmorBonusLabel(const std::string& actor, const totk_data::ItemInfo* info) const {
+        const std::string n = ToLowerAsciiOrUtf8(info ? info->name_fr : "");
+        const std::string d = ToLowerAsciiOrUtf8(info ? info->desc_fr : "");
+        if (n.find("furtif") != std::string::npos || n.find("yiga") != std::string::npos || d.find("discrétion") != std::string::npos)
+            return LocalizedBuffLabel("QuietnessUp", Tr("Discrétion +", "Stealth Up", "Schleichtempo +", "Sigilo +", "Furtività +", "Sluipen +"));
+        if (n.find("duveteu") != std::string::npos || n.find("chausses doubl") != std::string::npos || n.find("rubis") != std::string::npos || d.find("résister au froid") != std::string::npos)
+            return LocalizedBuffLabel("ResistCold", Tr("Froid +", "Cold Guard", "Kälteschutz", "Frío +", "Antigelo", "Koudewerend"));
+        if (n.find("sablons") != std::string::npos || n.find("saphir") != std::string::npos || d.find("chaleur") != std::string::npos)
+            return LocalizedBuffLabel("ResistHot", Tr("Chaleur +", "Heat Guard", "Hitzeschutz", "Calor +", "Anticaldo", "Hittewerend"));
+        if (n.find("pierre") != std::string::npos || n.find("ignifug") != std::string::npos || d.find("flammes") != std::string::npos || d.find("brûlure") != std::string::npos)
+            return LocalizedBuffLabel("ResistBurn", Tr("Anti-feu", "Flame Guard", "Brandschutz", "Ignífugo", "Antifuoco", "Vuurwerend"));
+        if (n.find("isolant") != std::string::npos || n.find("topaze") != std::string::npos || n.find("tonnerre") != std::string::npos || d.find("électricité") != std::string::npos || d.find("foudre") != std::string::npos)
+            return LocalizedBuffLabel("ResistElectric", Tr("Anti-foudre", "Shock Guard", "Elektroschutz", "Antieléctrico", "Antielettricità", "Schokwerend"));
+        if (n.find("zora") != std::string::npos || n.find("opale") != std::string::npos || d.find("nager plus vite") != std::string::npos)
+            return LocalizedBuffLabel("SwimSpeedUp", Tr("Nage +", "Swim Speed +", "Schwimmtempo +", "Nado +", "Nuoto +", "Zwemsnelheid +"));
+        if (n.find("escalade") != std::string::npos || d.find("escalade") != std::string::npos)
+            return LocalizedBuffLabel("ClimbSpeedUp", Tr("Escalade +", "Climb Speed +", "Klettertempo +", "Escalada +", "Scalata +", "Klimmen +"));
+        if (n.find("barbare") != std::string::npos || n.find("dieu démon") != std::string::npos || n.find("spectral") != std::string::npos || d.find("puissance d'attaque") != std::string::npos)
+            return LocalizedBuffLabel("AttackUp", Tr("Attaque +", "Attack Up", "Angriff +", "Ataque +", "Attacco +", "Aanval +"));
+        if (n.find("batracien") != std::string::npos || d.find("glisser") != std::string::npos)
+            return LocalizedBuffLabel("NotSlippy", Tr("Anti-glisse", "Slip Proof", "Rutschfest", "Antidesliz.", "Antiscivolo", "Antislip"));
+        if (n.find("chute libre") != std::string::npos || d.find("chute libre") != std::string::npos)
+            return LocalizedBuffLabel("DivingMobilityUp", Tr("Glisse +", "Glide +", "Gleitfähigkeit +", "Planeo +", "Planata +", "Zweven +"));
+        if (n.find("mineur") != std::string::npos || d.find("illumin") != std::string::npos)
+            return LocalizedBuffLabel("LightEmission", Tr("Lumière", "Glow", "Leuchten", "Luz", "Luce", "Licht"));
+        if (n.find("profondeurs") != std::string::npos || d.find("miasmes") != std::string::npos)
+            return LocalizedBuffLabel("MiasmaGuard", Tr("Anti-miasmes", "Gloom Resist", "Miasmaschutz", "Anti-aura", "Antimiasma", "Miasmawerend"));
+        if (n.find("soneau") != std::string::npos || d.find("batterie") != std::string::npos || d.find("énergie soneau") != std::string::npos)
+            return LocalizedBuffLabel("DecreaseZonauEnergy", Tr("Batterie +", "Energy Saver", "Batterie +", "Batería +", "Batteria +", "Batterij +"));
+        if (n.find("nox") != std::string::npos)
+            return Tr("Os / Lumière", "Bone / Glow", "Knochen / Licht", "Hueso / Luz", "Ossa / Luce", "Bot / Licht");
+        if (n.find("soldat") != std::string::npos || n.find("prodige") != std::string::npos || n.find("chevalier") != std::string::npos)
+            return LocalizedBuffLabel("DefenseUp", Tr("Défense +", "Defense Up", "Abwehr +", "Defensa +", "Difesa +", "Verdediging +"));
+        if (n.find("ténèbres") != std::string::npos)
+            return LocalizedBuffLabel("NightMoveSpeedUp", Tr("Vitesse nuit", "Night Speed +", "Nachttempo +", "Vel. nocturna", "Vel. notte", "Nachtsnelheid"));
+        if (n.find("sables") != std::string::npos || n.find("neiges") != std::string::npos)
+            return LocalizedBuffLabel("SandMoveUp", Tr("Vitesse sable/neige", "Sand/Snow Speed", "Sand/Schneetempo", "Vel. arena/nieve", "Vel. sabbia/neve", "Zand/Sneeuw +"));
+        if (n.find("korogu") != std::string::npos)
+            return Tr("Détect. Korogu", "Korok Detect", "Krog-Sensor", "Sensor Kolog", "Sensore Korogu", "Korok-detectie");
+        if (actor.find("Armor_001_") != std::string::npos || actor.find("Armor_002_") != std::string::npos ||
+            actor.find("Armor_003_") != std::string::npos || actor.find("Armor_004_") != std::string::npos ||
+            actor.find("Armor_015_") != std::string::npos)
+            return Tr("Classique", "Classic", "Klassisch", "Clásico", "Classico", "Klassiek");
+        return Tr("Standard", "Standard", "Standard", "Estándar", "Standard", "Standaard");
+    }
+
+    const char* LocalizedBossLabel(const char* actor, const char* fallback = nullptr) const {
+        if (state_.locale_texts.loaded && actor && actor[0]) {
+            if (auto it = state_.locale_texts.item_names.find(actor); it != state_.locale_texts.item_names.end() && !it->second.empty()) {
+                return it->second.c_str();
+            }
+            if (auto it = state_.locale_texts.pb_names.find(actor); it != state_.locale_texts.pb_names.end() && !it->second.empty()) {
+                return it->second.c_str();
+            }
+        }
+        return (fallback && fallback[0]) ? fallback : (actor ? actor : "");
+    }
+
+    const char* LocalizedBossKind(int kind, const totk_i18n::UiStrings& ui) const {
+        static constexpr std::array<const char*, 7> kKindActors = {{
+            "Enemy_Golem_Junior",            // BOSS_TALUS
+            "Enemy_Giant_Junior",            // BOSS_HINOX
+            "Enemy_Sandworm",                // BOSS_MOLDUGA
+            "Enemy_Mogurudo_Junior",         // BOSS_FROX
+            "Enemy_Zonau_BlockMaster_Junior",// BOSS_FLUX
+            "Enemy_Drake_Fire",              // BOSS_GLEEOK
+            "Enemy_PhantomGanon",            // BOSS_PHANTOM
+        }};
+        const int k = std::clamp(kind, 0, 6);
+        const char* fb = ui.map_boss_short_names[k];
+        if (state_.locale_texts.loaded) {
+            return LocalizedBossLabel(kKindActors[static_cast<size_t>(k)], fb);
+        }
+        return fb;
+    }
+
+    const char* LocalizedRegionKey(const char* loc_key, const char* fallback) const {
+        if (state_.locale_texts.loaded && loc_key && loc_key[0]) {
+            if (auto it = state_.locale_texts.marker_names.find(loc_key); it != state_.locale_texts.marker_names.end() && !it->second.empty()) {
+                return it->second.c_str();
+            }
+        }
+        return fallback ? fallback : "";
+    }
+
     bool ShouldShowQuest(const totk_data::QuestInfo& q) const {
         if (!q.id || q.id[0] == '\0') return false;
         if (state_.locale_texts.loaded) {
             return LocalizedQuestDesc(q.id, q.desc_fr)[0] != '\0';
         }
         return true;
+    }
+
+    const char* GetMarkerKindLabel(uint8_t kind) const {
+        switch (kind) {
+            case totk_data::KIND_SHRINE:    return Tr("Sanctuaire de lumière", "Shrine of Light", "Schrein des Lichts", "Santuario de la luz", "Sacrario della luce", "Tempel van het licht");
+            case totk_data::KIND_LIGHTROOT: return Tr("Racine des Profondeurs", "Lightroot", "Wurzel", "Raíz", "Radice", "Lichtwortel");
+            case totk_data::KIND_TOWER:     return Tr("Tour de reconnaissance", "Skyview Tower", "Kartografierturm", "Atalaya", "Torre topografica", "Uitkijktoren");
+            case totk_data::KIND_TEAR:      return Tr("Larme du dragon (Géoglyphe)", "Dragon's Tear (Geoglyph)", "Drachenträne (Geoglyphe)", "Lágrima de dragón", "Lacrima di drago", "Drakentraan (Geoglief)");
+            case totk_data::KIND_DUNGEON:   return Tr("Temple / Donjon majeur", "Temple / Main Dungeon", "Tempel / Hauptdungeon", "Templo / Mazmorra", "Tempio / Dungeon", "Tempel / Hoofdkerker");
+            case totk_data::KIND_CITY:      return Tr("Village / Cité d'Hyrule", "Town / Settlement", "Dorf / Siedlung", "Poblado / Ciudad", "Villaggio / Città", "Dorp / Stad");
+            case totk_data::KIND_STABLE:    return Tr("Relais d'Hyrule", "Stable", "Stall", "Posta", "Stallaggio", "Stal");
+            case totk_data::KIND_CAVE:      return Tr("Entrée de grotte", "Cave Entrance", "Höhleneingang", "Entrada de cueva", "Ingresso grotta", "Grotingang");
+            case totk_data::KIND_KOROK:     return Tr("Noix Korogu", "Korok Seed", "Krog-Samen", "Semilla de kolog", "Seme Korogu", "Korok-zaadje");
+            case KIND_BOSS_MARKER:          return Tr("Boss majeur", "Field Boss", "Oberwelt-Boss", "Jefe de zona", "Boss di zona", "Eindbaas");
+            default:                        return Tr("Point d'intérêt", "Point of Interest", "Ort von Interesse", "Punto de interés", "Punto d'interesse", "Bezienswaardigheid");
+        }
     }
 
     const char* LocalizedMarkerName(const char* id, uint8_t kind) const {
@@ -4513,7 +4615,7 @@ public:
         h.publish_text(h.userdata, "totk.ui.map.todo_mode_sub", ui.map_todo_mode_sub);
         for (int i = 0; i < 7; ++i) {
             char k[32]; std::snprintf(k, sizeof(k), "totk.ui.map.boss_sp.%d", i);
-            h.publish_text(h.userdata, k, ui.map_boss_species_names[i]);
+            h.publish_text(h.userdata, k, LocalizedBossKind(i, ui));
         }
         for (int i = 0; i < 4; ++i) {
             char k[32]; std::snprintf(k, sizeof(k), "totk.ui.map.sensor_mode.%d", i);
@@ -4591,20 +4693,20 @@ public:
         const char* ver_sub = "";
         if (state_.version_ok) {
             ver_status = "[OK] VERSION COMPATIBLE AVEC LE COMPAGNON";
-            ver_sub = "Versions supportées : 1.0.0 - 1.2.0";
-            if (is_en) { ver_status = "[OK] GAME VERSION MATCHES COMPANION"; ver_sub = "Supported versions: 1.0.0 - 1.2.0"; }
-            else if (is_de) { ver_status = "[OK] SPIELVERSION KOMPATIBEL"; ver_sub = "Unterstützte Versionen: 1.0.0 - 1.2.0"; }
-            else if (is_es) { ver_status = "[OK] VERSIÓN COMPATIBLE CON EL COMPAÑERO"; ver_sub = "Versiones compatibles: 1.0.0 - 1.2.0"; }
-            else if (is_it) { ver_status = "[OK] VERSIONE COMPATIBILE CON IL COMPAGNO"; ver_sub = "Versioni supportate: 1.0.0 - 1.2.0"; }
-            else if (is_nl) { ver_status = "[OK] SPELVERSIE KOMT OVEREEN"; ver_sub = "Ondersteunde versies: 1.0.0 - 1.2.0"; }
+            ver_sub = "Versions supportées : 1.2.0 · 1.4.3";
+            if (is_en) { ver_status = "[OK] GAME VERSION MATCHES COMPANION"; ver_sub = "Supported versions: 1.2.0 · 1.4.3"; }
+            else if (is_de) { ver_status = "[OK] SPIELVERSION KOMPATIBEL"; ver_sub = "Unterstützte Versionen: 1.2.0 · 1.4.3"; }
+            else if (is_es) { ver_status = "[OK] VERSIÓN COMPATIBLE CON EL COMPAÑERO"; ver_sub = "Versiones compatibles: 1.2.0 · 1.4.3"; }
+            else if (is_it) { ver_status = "[OK] VERSIONE COMPATIBILE CON IL COMPAGNO"; ver_sub = "Versioni supportate: 1.2.0 · 1.4.3"; }
+            else if (is_nl) { ver_status = "[OK] SPELVERSIE KOMT OVEREEN"; ver_sub = "Ondersteunde versies: 1.2.0 · 1.4.3"; }
         } else {
             ver_status = "[!] VERSION NON RECONNUE / INCOMPATIBLE";
-            ver_sub = "Versions supportées : 1.0.0 - 1.2.0";
-            if (is_en) { ver_status = "[!] UNSUPPORTED GAME VERSION"; ver_sub = "Supported: Tears of the Kingdom 1.0.0 - 1.2.0"; }
-            else if (is_de) { ver_status = "[!] NICHT UNTERSTÜTZTE VERSION"; ver_sub = "Unterstützt: Tears of the Kingdom 1.0.0 - 1.2.0"; }
-            else if (is_es) { ver_status = "[!] VERSIÓN NO COMPATIBLE"; ver_sub = "Compatible con Tears of the Kingdom 1.0.0 - 1.2.0"; }
-            else if (is_it) { ver_status = "[!] VERSIONE NON SUPPORTATA"; ver_sub = "Supporta Tears of the Kingdom 1.0.0 - 1.2.0"; }
-            else if (is_nl) { ver_status = "[!] NIET ONDERSTEUNDE VERSIE"; ver_sub = "Ondersteunt Tears of the Kingdom 1.0.0 - 1.2.0"; }
+            ver_sub = "Versions supportées : 1.2.0 · 1.4.3";
+            if (is_en) { ver_status = "[!] UNSUPPORTED GAME VERSION"; ver_sub = "Supported: Tears of the Kingdom 1.2.0 or 1.4.3"; }
+            else if (is_de) { ver_status = "[!] NICHT UNTERSTÜTZTE VERSION"; ver_sub = "Unterstützt: Tears of the Kingdom 1.2.0, 1.4.3"; }
+            else if (is_es) { ver_status = "[!] VERSIÓN NO COMPATIBLE"; ver_sub = "Compatible con Tears of the Kingdom 1.2.0, 1.4.3"; }
+            else if (is_it) { ver_status = "[!] VERSIONE NON SUPPORTATA"; ver_sub = "Supporta Tears of the Kingdom 1.2.0, 1.4.3"; }
+            else if (is_nl) { ver_status = "[!] NIET ONDERSTEUNDE VERSIE"; ver_sub = "Ondersteunt Tears of the Kingdom 1.2.0, 1.4.3"; }
         }
         h.publish_text(h.userdata, "totk.boot.ver_status", ver_status);
         h.publish_text(h.userdata, "totk.boot.ver_sub", ver_sub);
@@ -4639,51 +4741,7 @@ public:
     }
 
     void InitFallbackPouch() {
-        static const char* const kDefaults[7][8] = {
-            {"Weapon_Sword_070", "Weapon_Sword_047", "Weapon_Sword_024", "Weapon_Lsword_051", "Weapon_Spear_038", "Weapon_Sword_058", "Weapon_Lsword_060", "Weapon_Spear_050"},
-            {"Weapon_Bow_038", "Weapon_Bow_036", "Weapon_Bow_040", "Weapon_Bow_032", "Weapon_Bow_028", "NormalArrow", nullptr, nullptr},
-            {"Weapon_Shield_030", "Weapon_Shield_037", "Weapon_Shield_035", "Weapon_Shield_022", "Weapon_Shield_040", "Weapon_Shield_042", nullptr, nullptr},
-            {"Armor_001_Head", "Armor_001_Upper", "Armor_001_Lower", "Armor_046_Head", "Armor_046_Upper", "Armor_046_Lower", "Armor_1300_Head", "Armor_1300_Upper"},
-            {"Item_Ore_L", "Item_Enemy_15", "Item_Enemy_130", "Item_Fruit_J", "Item_Mushroom_N", "Item_PlantGet_Q", "Item_Ore_A", "Item_Ore_B"},
-            {"Item_Cook_A_01", "Item_Cook_A_02", "Item_Cook_A_03", "Item_Cook_B_01", "Item_Cook_C_17", "Item_Cook_G_02", nullptr, nullptr},
-            {"SpObj_WindGenerator_Capsule_A_01", "SpObj_Rocket_Capsule_A_01", "SpObj_ControlStick_Capsule_A_01", "SpObj_EnergyBank_Capsule_A_01", "SpObj_HoverStone_Capsule_A_01", "SpObj_FlameThrower_Capsule_A_01", nullptr, nullptr},
-        };
-        for (int cat = 0; cat < 7; ++cat) {
-            state_.pouch[cat].clear();
-            for (int i = 0; i < 8 && kDefaults[cat][i]; ++i) {
-                const char* actor = kDefaults[cat][i];
-                const auto* info = FindItemInfo(actor);
-                PouchEntry e;
-                e.actor = actor;
-                e.name_fr = (info && info->name_fr[0]) ? info->name_fr : actor;
-                e.desc_fr = (info && info->desc_fr[0]) ? info->desc_fr : "Objet du sac de Link.";
-                e.icon = GetItemIconPath(actor, info, cat);
-                e.value = (cat <= 2) ? ((info && info->life > 0) ? info->life : 40) : (10 + i * 5);
-                e.base_power = (cat <= 2) ? totk_combat::GetEquipBasePerformance(actor) : 0;
-                e.total_power = e.base_power;
-                s32 blife = (cat <= 2) ? totk_combat::GetEquipBaseLife(actor) : 30;
-                if (blife <= 0) blife = 30;
-                e.max_life = blife;
-                e.cur_life = (cat <= 2) ? e.value : 1;
-                e.dur_pct = (e.max_life > 0) ? std::clamp<s32>((e.cur_life * 100) / e.max_life, 0, 100) : 100;
-                if (cat == 3) {
-                    if (const auto* am = totk_bonus::FindArmorMeta(actor)) {
-                        e.defense = am->defense;
-                        e.set_id = am->set_id;
-                        e.armor_part = am->part;
-                    }
-                    if (const auto* bmeta = totk_bonus::FindBonusByActor(actor)) {
-                        e.has_bonus = true;
-                        e.bonus_icon = std::string("module:totk:bonus/") + bmeta->key;
-                        e.bonus_label = bmeta->label_fr;
-                    }
-                }
-                e.recover = info ? info->recover : 0;
-                e.price = (cat == 5 && std::strncmp(actor, "Item_Cook_", 10) == 0) ? 0 : (info ? info->price : 0);
-                e.equipped = (i == 0 && cat <= 3);
-                state_.pouch[cat].push_back(std::move(e));
-            }
-        }
+        // Keep pouch empty until real GameData RAM arrays are read.
     }
 
     static inline bool IsValidFuseActor(const std::string& s) {
@@ -4724,6 +4782,7 @@ public:
         const u32 arr_max = (cat == 3 || cat == 4) ? 260U : 120U;
         std::vector<std::string> names;
         if (!totk_mem::ReadString64Array(h, ds, name_hash, name_alt, names, arr_max, name_schema_idx, prefix)) {
+            state_.pouch[cat].clear();
             return;
         }
         std::vector<s32> vals;
@@ -4782,7 +4841,7 @@ public:
             if (i < fuses.size() && !fuses[i].empty() && IsValidFuseActor(fuses[i])) {
                 e.fuse_actor = fuses[i];
                 const auto* finfo = FindItemInfo(fuses[i].c_str());
-                e.fuse_name = GetFriendlyActorNameFr(fuses[i], finfo);
+                e.fuse_name = LocalizedItemName(fuses[i], finfo);
                 e.fuse_power = totk_combat::GetAttachmentDamage(fuses[i].c_str());
             } else {
                 e.fuse_actor.clear();
@@ -4858,7 +4917,8 @@ public:
                 if (const auto* bmeta = totk_bonus::FindBonusByActor(actor.c_str())) {
                     e.has_bonus = true;
                     e.bonus_icon = std::string("module:totk:bonus/") + bmeta->key;
-                    e.bonus_label = bmeta->label_fr;
+                    e.bonus_key = bmeta->key;
+                    e.bonus_label = LocalizedBuffLabel(bmeta->key, bmeta->label_fr);
                 }
             } else if (cat == 5) {
                 const bool is_cooked = (actor.rfind("Item_Cook_", 0) == 0);
@@ -4885,12 +4945,13 @@ public:
                 if (bmeta) {
                     e.has_bonus = true;
                     e.bonus_icon = std::string("module:totk:bonus/") + bmeta->key;
-                    e.bonus_label = bmeta->label_fr;
+                    e.bonus_key = bmeta->key;
+                    e.bonus_label = LocalizedBuffLabel(bmeta->key, bmeta->label_fr);
                     if (actor == "Item_Cook_C_17") {
                         if (bmeta->elixir_suffix[0]) {
                             e.icon = std::string("module:totk:icon/Item_Cook_C_17_") + bmeta->elixir_suffix;
                         }
-                        e.name_fr = std::string("Remède · ") + bmeta->label_fr;
+                        e.name_fr = LocalizedItemName(actor, info) + " · " + e.bonus_label;
                     }
                 }
                 e.has_heart_rec = (e.recover > 0);
@@ -5122,8 +5183,8 @@ public:
         PouchEntry cooked;
         const auto* cinfo = FindItemInfo(rec.result_actor);
         cooked.actor = rec.result_actor;
-        cooked.name_fr = rec.title;
-        cooked.desc_fr = (cinfo && cinfo->desc_fr[0]) ? cinfo->desc_fr : rec.effect_text;
+        cooked.name_fr = LocalizedItemName(rec.result_actor, cinfo);
+        cooked.desc_fr = LocalizedItemDesc(rec.result_actor, cinfo);
         cooked.icon = GetItemIconPath(rec.result_actor, cinfo, 5);
         cooked.value = 1;
         cooked.recover = rec.result_recover;
@@ -5132,11 +5193,13 @@ public:
         cooked.eff_time = rec.eff_time;
         cooked.has_bonus = true;
         cooked.bonus_icon = std::string("module:totk:bonus/") + rec.bonus_key;
-        cooked.bonus_label = rec.effect_text;
+        cooked.bonus_key = rec.bonus_key;
+        cooked.bonus_label = LocalizedBuffLabel(rec.bonus_key, rec.effect_text);
         cooked.slot_idx = target_slot;
         cooked.price = 0;
         state_.pouch[5].push_back(std::move(cooked));
-        state_.inv_feedback_text = std::string("Cuisiné : ") + rec.title + " (" + rec.effect_text + ") !";
+        state_.inv_feedback_text = std::string(Tr("Cuisiné : ", "Cooked: ", "Gekocht: ", "Cocinado: ", "Cucinato: ", "Gekookt: ")) +
+                                   LocalizedItemName(rec.result_actor, cinfo) + " (" + cooked.bonus_label + ") !";
         state_.inv_feedback_ticks = 110;
         state_.recipes_open = false;
     }
@@ -5160,7 +5223,8 @@ public:
 
         target.fuse_actor = fuse_actor;
         target.has_fuse = true;
-        target.fuse_name = (finfo && finfo->name_fr[0]) ? finfo->name_fr : ((minfo && minfo->name_fr[0]) ? minfo->name_fr : mat.name_fr);
+        target.fuse_name = LocalizedItemName(fuse_actor, finfo ? finfo : minfo);
+        if (target.fuse_name == fuse_actor && !mat.name_fr.empty()) target.fuse_name = mat.name_fr;
         target.fuse_icon = GetItemIconPath(fuse_actor.c_str(), finfo ? finfo : minfo, 4);
         target.fuse_power = totk_combat::GetAttachmentDamage(fuse_actor.c_str());
         if (target.fuse_power <= 0) target.fuse_power = totk_combat::GetAttachmentDamage(mat.actor.c_str());
@@ -5564,14 +5628,14 @@ public:
 
     struct PresetDef { const char* b1; const char* b2; const char* title; const char* bonus_icon; };
     static constexpr std::array<PresetDef, 8> kPresets = {{
-        {"Attaque +", nullptr, "SET ATTAQUE", "module:totk:bonus/AttackUp"},
-        {"Discrétion +", nullptr, "SET FURTIF", "module:totk:bonus/QuietnessUp"},
-        {"Froid +", nullptr, "SET FROID", "module:totk:bonus/ResistCold"},
-        {"Anti-feu", nullptr, "SET ANTI-FEU", "module:totk:bonus/ResistBurn"},
-        {"Chaleur +", nullptr, "SET CHALEUR", "module:totk:bonus/ResistHot"},
-        {"Nage +", nullptr, "SET NAGE (ZORA)", "module:totk:bonus/SwimSpeedUp"},
-        {"Chute libre +", nullptr, "SET VOL (GLIDE)", "module:totk:bonus/AllSpeed"},
-        {"Escalade +", nullptr, "SET GRIMPEUR", "module:totk:bonus/ClimbSpeedUp"},
+        {"AttackUp", nullptr, "SET ATTAQUE", "module:totk:bonus/AttackUp"},
+        {"QuietnessUp", nullptr, "SET FURTIF", "module:totk:bonus/QuietnessUp"},
+        {"ResistCold", nullptr, "SET FROID", "module:totk:bonus/ResistCold"},
+        {"ResistBurn", nullptr, "SET ANTI-FEU", "module:totk:bonus/ResistBurn"},
+        {"ResistHot", nullptr, "SET CHALEUR", "module:totk:bonus/ResistHot"},
+        {"SwimSpeedUp", nullptr, "SET NAGE (ZORA)", "module:totk:bonus/SwimSpeedUp"},
+        {"DivingMobilityUp", "AllSpeed", "SET VOL (GLIDE)", "module:totk:bonus/AllSpeed"},
+        {"ClimbSpeedUp", "ClimbSpeedUpOnlyHorizontaly", "SET GRIMPEUR", "module:totk:bonus/ClimbSpeedUp"},
     }};
 
     void ResolvePresetArmorIndices(int kind, std::array<int, 3>& best_idx, bool& has_override) const {
@@ -5606,8 +5670,8 @@ public:
         for (size_t i = 0; i < armors.size(); ++i) {
             const auto* info = FindItemInfo(armors[i].actor.c_str());
             const int part = GetArmorSlotKind(armors[i].actor, info);
-            const char* bonus = armors[i].has_bonus ? armors[i].bonus_label.c_str() : GetArmorBonusFr(armors[i].actor, info);
-            const bool match = (std::strcmp(bonus, pr.b1) == 0) || (pr.b2 && std::strcmp(bonus, pr.b2) == 0);
+            const char* bkey = armors[i].bonus_key.c_str();
+            const bool match = (bkey[0] && ((std::strcmp(bkey, pr.b1) == 0) || (pr.b2 && std::strcmp(bkey, pr.b2) == 0)));
             if (!match) continue;
             const u16 sid = armors[i].set_id;
             if (sid > 0 && sid < 9000) {
@@ -5646,8 +5710,8 @@ public:
             const auto* info = FindItemInfo(armors[i].actor.c_str());
             const int part = GetArmorSlotKind(armors[i].actor, info);
             if (best_idx[part] >= 0 && fallback_def[part] < 0) continue;
-            const char* bonus = armors[i].has_bonus ? armors[i].bonus_label.c_str() : GetArmorBonusFr(armors[i].actor, info);
-            const bool match = (std::strcmp(bonus, pr.b1) == 0) || (pr.b2 && std::strcmp(bonus, pr.b2) == 0);
+            const char* bkey = armors[i].bonus_key.c_str();
+            const bool match = (bkey[0] && ((std::strcmp(bkey, pr.b1) == 0) || (pr.b2 && std::strcmp(bkey, pr.b2) == 0)));
             if (match && armors[i].defense > fallback_def[part]) {
                 best_idx[part] = static_cast<int>(i);
                 fallback_def[part] = armors[i].defense;
@@ -5723,7 +5787,9 @@ public:
             state_.set_save_mode = false;
             SavePrefs();
             char fbuf[96];
-            std::snprintf(fbuf, sizeof(fbuf), "%s mémorisé (%d/3 pièces) !", pr.title, saved_cnt);
+            const char* ptitle = LocalizedBuffLabel(pr.b1, pr.title);
+            std::snprintf(fbuf, sizeof(fbuf), "%s %s (%d/3) !", ptitle,
+                          Tr("mémorisé", "saved", "gespeichert", "guardado", "salvato", "opgeslagen"), saved_cnt);
             state_.inv_feedback_text = fbuf;
             state_.inv_feedback_ticks = 110;
             return;
@@ -5733,7 +5799,7 @@ public:
         bool has_ov = false;
         ResolvePresetArmorIndices(k, best_idx, has_ov);
         state_.armor_sets_open = false;
-        QueueArmorPiecesAndFeedback(h, best_idx, pr.title);
+        QueueArmorPiecesAndFeedback(h, best_idx, LocalizedBuffLabel(pr.b1, pr.title));
     }
 
     void TriggerMaterialOrZonaiAction(const EdenDsmodHostApi& h, int tab, const PouchEntry& item, s32 action_type) {
@@ -5820,6 +5886,14 @@ public:
 
     std::string ResolvePurahTargetNameFr(const std::string& actor) const {
         if (actor.empty()) return Tr("Aucune cible", "No target", "Kein Ziel", "Sin objetivo", "Nessun bersaglio", "Geen doel");
+        if (state_.locale_texts.loaded) {
+            if (auto it = state_.locale_texts.pb_names.find(actor); it != state_.locale_texts.pb_names.end() && !it->second.empty()) {
+                return it->second;
+            }
+            if (auto it = state_.locale_texts.item_names.find(actor); it != state_.locale_texts.item_names.end() && !it->second.empty()) {
+                return it->second;
+            }
+        }
         if (state_.ui_lang == totk_i18n::LANG_FR) {
             for (const auto& sp : kSensorPresets) {
                 if (sp.actor[0] && actor == sp.actor) return sp.label_fr;
@@ -6083,12 +6157,12 @@ public:
             state_.map_sensor_feedback = std::string(Tr("Capteur Pru'ha : ", "Purah Sensor: ", "Purah-Sensor: ", "Sensor Prunia: ", "Sensore Pruna: ", "Purah-sensor: ")) + lbl;
             state_.map_sensor_feedback_ticks = 120;
         } else {
-            state_.map_sensor_feedback = Tr("Bridge inactif (vérifiez v1.2.0 + load_plan)",
-                                            "Bridge inactive (check v1.2.0 + load_plan)",
-                                            "Bridge inaktiv (v1.2.0 + load_plan prüfen)",
-                                            "Bridge inactivo (revisa v1.2.0 + load_plan)",
-                                            "Bridge inattivo (controlla v1.2.0 + load_plan)",
-                                            "Bridge inactief (controleer v1.2.0 + load_plan)");
+            state_.map_sensor_feedback = Tr("Bridge inactif (vérifiez v1.2.0/v1.4.3 + load_plan)",
+                                            "Bridge inactive (check v1.2.0/v1.4.3 + load_plan)",
+                                            "Bridge inaktiv (v1.2.0/v1.4.3 + load_plan prüfen)",
+                                            "Bridge inactivo (revisa v1.2.0/v1.4.3 + load_plan)",
+                                            "Bridge inattivo (controlla v1.2.0/v1.4.3 + load_plan)",
+                                            "Bridge inactief (controleer v1.2.0/v1.4.3 + load_plan)");
             state_.map_sensor_feedback_ticks = 120;
         }
     }
@@ -6146,7 +6220,7 @@ public:
         if (mat.slot_idx < 0 || mat.value <= 0) return;
         if (!state_.bridge.send_cmd(host_ext_, totk_bridge::CMD_HOLD_MATERIALS, 1U, 0U, &mat.slot_idx, 1)) {
             LogBridgeDiag(h, "hold_fail");
-            state_.inv_feedback_text = "Bridge inactif (redémarrez en v1.2.0 + load_plan)";
+            state_.inv_feedback_text = "Bridge inactif (redémarrez en v1.2.0/v1.4.3 + load_plan)";
             state_.inv_feedback_ticks = 110;
             return;
         }
@@ -6160,7 +6234,7 @@ public:
     void PutAwayHeldItems(const EdenDsmodHostApi& h) {
         if (!state_.bridge.send_cmd(host_ext_, totk_bridge::CMD_PUT_AWAY_ALL, 0U, 0U)) {
             LogBridgeDiag(h, "putaway_fail");
-            state_.inv_feedback_text = "Bridge inactif (redémarrez en v1.2.0 + load_plan)";
+            state_.inv_feedback_text = "Bridge inactif (redémarrez en v1.2.0/v1.4.3 + load_plan)";
             state_.inv_feedback_ticks = 110;
             return;
         }
@@ -6178,7 +6252,7 @@ public:
         if (z.slot_idx < 0 || z.value <= 0) return;
         if (!state_.bridge.send_cmd(host_ext_, totk_bridge::CMD_EXTRACT_ZONAI, static_cast<u32>(z.slot_idx), 1U)) {
             LogBridgeDiag(h, "zonai_fail");
-            state_.inv_feedback_text = "Bridge inactif (redémarrez en v1.2.0 + load_plan)";
+            state_.inv_feedback_text = "Bridge inactif (redémarrez en v1.2.0/v1.4.3 + load_plan)";
             state_.inv_feedback_ticks = 110;
             return;
         }
@@ -6253,7 +6327,7 @@ public:
         }
         if (!state_.bridge.send_cmd(host_ext_, totk_bridge::CMD_HOLD_MATERIALS, static_cast<u32>(slots.size()), 1U,
                                     slots.data(), static_cast<int>(slots.size()))) {
-            state_.inv_feedback_text = "Bridge inactif (redémarrez en v1.2.0 + load_plan)";
+            state_.inv_feedback_text = "Bridge inactif (redémarrez en v1.2.0/v1.4.3 + load_plan)";
             state_.inv_feedback_ticks = 110;
             return;
         }
@@ -6585,8 +6659,9 @@ public:
             state_.arrows = total_arrows;
         }
 
-        // 6. Pouch Inventory Arrays (rate-limited to 1Hz, or immediate if empty)
-        if (state_.pouch[0].empty() || (state_.pouch_poll_tick++ % 60) == 0) {
+        // 6. Pouch Inventory Arrays (rate-limited to 1Hz, or immediate on first poll)
+        if (!state_.pouch_polled_once || (state_.pouch_poll_tick++ % 60) == 0) {
+            state_.pouch_polled_once = true;
             PopulatePouchCategory(h, ds, 0,
                                   totk_mem::kHashPouchWeaponName,   totk_mem::kHashPouchWeaponNameAlt, 22, "Weapon_",
                                   totk_mem::kHashPouchWeaponLife,   totk_mem::kHashPouchWeaponLifeAlt, 78,
@@ -6676,7 +6751,52 @@ public:
                         }
                         state_.korok_total_live = std::clamp<s32>(bag_seeds + spent, 0, 1000);
                     }
+                } else {
+                    state_.pouch[7].clear();
                 }
+            }
+            // Right-arm ability & Camera unlock status via direct IsGet.<Actor> GameData Bool flags + KeyItem fallback
+            static constexpr const char* kAbilityKeyActors[6] = {
+                "Obj_UltraHand",
+                "Obj_OneTouchBond",
+                "Obj_Tooreroof",
+                "Obj_ReverseRecorder",
+                "Obj_AutoBuilder",
+                "Obj_Camera",
+            };
+            static constexpr u32 kAbilityIsGetHashes[6] = {
+                0x8816dc32U, // IsGet.Obj_UltraHand
+                0xa2e3b2aaU, // IsGet.Obj_OneTouchBond
+                0xfcd13c80U, // IsGet.Obj_Tooreroof
+                0x21eededeU, // IsGet.Obj_ReverseRecorder
+                0x51330f2bU, // IsGet.Obj_AutoBuilder
+                0xb8a1847fU, // IsGet.Obj_Camera
+            };
+            static u32 s_last_abil_mask = 0xFFFFFFFFU;
+            u32 abil_mask = 0;
+            for (int a = 0; a < 6; ++a) {
+                bool is_get = false;
+                if (!totk_mem::ReadBool(h, ds, kAbilityIsGetHashes[a], is_get) || !is_get) {
+                    const char* req = kAbilityKeyActors[a];
+                    for (const auto& ke : state_.pouch[7]) {
+                        if (ke.actor == req) {
+                            is_get = true;
+                            break;
+                        }
+                    }
+                }
+                state_.ability_unlocked[static_cast<size_t>(a)] = is_get;
+                if (is_get) abil_mask |= (1U << a);
+            }
+            if (abil_mask != s_last_abil_mask) {
+                s_last_abil_mask = abil_mask;
+                TOTK_LOG("[TOTK_ABIL_UNLOCK] mask=0x%02x [%d,%d,%d,%d,%d,%d]", abil_mask,
+                         state_.ability_unlocked[0] ? 1 : 0,
+                         state_.ability_unlocked[1] ? 1 : 0,
+                         state_.ability_unlocked[2] ? 1 : 0,
+                         state_.ability_unlocked[3] ? 1 : 0,
+                         state_.ability_unlocked[4] ? 1 : 0,
+                         state_.ability_unlocked[5] ? 1 : 0);
             }
         }
 
@@ -6730,7 +6850,7 @@ public:
         } else if (active_wi < 0) {
             state_.eq_weapon_actor.clear();
             state_.eq_weapon_name = "Aucune arme";
-            state_.eq_weapon_icon = "module:totk:icon/Weapon_Sword_070";
+            state_.eq_weapon_icon.clear();
             state_.eq_weapon_life = 0;
             state_.eq_weapon_max_life = 0;
             state_.eq_weapon_dur_pct = 0;
@@ -6802,7 +6922,7 @@ public:
         } else if (active_bi < 0) {
             state_.eq_bow_actor.clear();
             state_.eq_bow_name = "Aucun arc";
-            state_.eq_bow_icon = "module:totk:icon/Weapon_Bow_038";
+            state_.eq_bow_icon.clear();
             state_.eq_bow_life = 0;
             state_.eq_bow_max_life = 0;
             state_.eq_bow_dur_pct = 0;
@@ -6876,7 +6996,7 @@ public:
         } else if (active_si < 0) {
             state_.eq_shield_actor.clear();
             state_.eq_shield_name = "Aucun bouclier";
-            state_.eq_shield_icon = "module:totk:icon/Weapon_Shield_030";
+            state_.eq_shield_icon.clear();
             state_.eq_shield_life = 0;
             state_.eq_shield_max_life = 0;
             state_.eq_shield_dur_pct = 0;
@@ -7474,14 +7594,14 @@ public:
                 return 7; // Firone / Sud
             };
             const char* reg_names[8] = {
-                Tr("Centre d'Hyrule",  "Central Hyrule",    "Inneres Hyrule",     "Centro de Hyrule",  "Hyrule centrale",  "Centraal Hyrule"),
-                Tr("Hébra / Piaf",     "Hebra / Rito",      "Hebra / Orni",       "Hebra / Orni",      "Hebra / Rito",     "Hebra / Rito"),
-                Tr("Ordinn / Goron",   "Eldin / Goron",     "Eldin / Gorone",     "Eldin / Goron",     "Oldin / Goron",    "Eldin / Goron"),
-                "Akkala",
-                Tr("Lanelle / Zora",   "Lanayru / Zora",    "Ranelle / Zora",     "Lanayru / Zora",    "Ranel / Zora",     "Lanayru / Zora"),
-                Tr("Gerudo / Désert",  "Gerudo / Desert",   "Gerudo / Wüste",     "Gerudo / Desierto", "Gerudo / Deserto", "Gerudo / Woestijn"),
-                "Necluda",
-                Tr("Firone / Hylia",   "Faron / Hylia",     "Phirone / Hylia",    "Farone / Hylia",    "Firone / Hylia",   "Faron / Hylia"),
+                LocalizedRegionKey("MapRegion_HyrulePrairie", Tr("Centre d'Hyrule",  "Central Hyrule",    "Inneres Hyrule",     "Centro de Hyrule",  "Hyrule centrale",  "Centraal Hyrule")),
+                LocalizedRegionKey("MapRegion_Hebura",        Tr("Hébra / Piaf",     "Hebra / Rito",      "Hebra / Orni",       "Hebra / Orni",      "Hebra / Rito",     "Hebra / Rito")),
+                LocalizedRegionKey("MapRegion_Eldin",         Tr("Ordinn / Goron",   "Eldin / Goron",     "Eldin / Gorone",     "Eldin / Goron",     "Oldin / Goron",    "Eldin / Goron")),
+                LocalizedRegionKey("MapRegion_Tamul",         "Akkala"),
+                LocalizedRegionKey("MapRegion_Lanayru",       Tr("Lanelle / Zora",   "Lanayru / Zora",    "Ranelle / Zora",     "Lanayru / Zora",    "Ranel / Zora",     "Lanayru / Zora")),
+                LocalizedRegionKey("MapRegion_Gerudo",        Tr("Gerudo / Désert",  "Gerudo / Desert",   "Gerudo / Wüste",     "Gerudo / Desierto", "Gerudo / Deserto", "Gerudo / Woestijn")),
+                LocalizedRegionKey("MapRegion_Hateru",        "Necluda"),
+                LocalizedRegionKey("MapRegion_Firone",        Tr("Firone / Hylia",   "Faron / Hylia",     "Phirone / Hylia",    "Farone / Hylia",    "Firone / Hylia",   "Faron / Hylia")),
             };
             int sh_t[8]{}, sh_d[8]{}, rt_t[8]{}, rt_d[8]{}, cv_t[8]{}, ko_t[8]{}, ko_d[8]{}, bs_t[8]{}, bs_d[8]{};
             for (size_t i = 0; i < totk_data::kMarkerCount; ++i) {
@@ -7568,7 +7688,7 @@ public:
                 std::snprintf(kc, sizeof(kc), "totk.map.btrk.%d.count", k);
                 std::snprintf(kp, sizeof(kp), "totk.map.btrk.%d.pct", k);
                 const int pct = bt[k] > 0 ? std::clamp((bd[k] * 100) / bt[k], 0, 100) : 0;
-                h.publish_text(h.userdata, kn, ui_map.map_boss_short_names[k]);
+                h.publish_text(h.userdata, kn, LocalizedBossKind(k, ui_map));
                 std::snprintf(buf, sizeof(buf), "%d / %d (%d%%)", bd[k], bt[k], pct);
                 h.publish_text(h.userdata, kc, buf);
                 h.publish_i64(h.userdata, kp, pct);
@@ -7605,11 +7725,11 @@ public:
         h.publish_text(h.userdata, "totk.map.layer_tex", kLayerTex[clamped_layer]);
         h.publish_text(h.userdata, "totk.map.layer_name", ui_map.map_layer_names[clamped_layer]);
         h.publish_text(h.userdata, "totk.map.layer_short", ui_map.map_layer_short[clamped_layer]);
-        h.publish_text(h.userdata, "totk.map.region_name", GetRegionNameFr(state_.pos_x, state_.pos_z, state_.map_layer));
+        h.publish_text(h.userdata, "totk.map.region_name", GetRegionNameLocalized(state_.pos_x, state_.pos_z, state_.map_layer, state_.locale_texts, state_.ui_lang));
         h.publish_text(h.userdata, "totk.map.player_layer_tex", kLayerTex[clamped_player_layer]);
         h.publish_text(h.userdata, "totk.map.player_layer_name", ui_map.map_layer_names[clamped_player_layer]);
         h.publish_text(h.userdata, "totk.map.player_layer_short", ui_map.map_layer_short[clamped_player_layer]);
-        h.publish_text(h.userdata, "totk.map.player_region_name", GetRegionNameFr(state_.pos_x, state_.pos_z, state_.player_layer));
+        h.publish_text(h.userdata, "totk.map.player_region_name", GetRegionNameLocalized(state_.pos_x, state_.pos_z, state_.player_layer, state_.locale_texts, state_.ui_lang));
         std::snprintf(buf, sizeof(buf), "X: %.0f  ·  Y: %.0f  ·  Alt: %.0f", state_.pos_x, -state_.pos_z, state_.pos_y);
         h.publish_text(h.userdata, "totk.map.coords", buf);
 
@@ -7897,8 +8017,8 @@ public:
                 pr.z = bs.z;
                 pr.kind = KIND_BOSS_MARKER;
                 pr.can_warp = false;
-                pr.name = LocalizedPbName(bs.actor, (bs.kind < 7) ? boss_kind_labels[bs.kind] : "Boss");
-                const char* fam = (bs.kind < 7) ? boss_kind_labels[bs.kind] : "Boss";
+                const char* fam = (bs.kind < 7) ? LocalizedBossKind(bs.kind, ui_map) : "Boss";
+                pr.name = LocalizedBossLabel(bs.actor, fam);
                 char bsub[96], bico[48];
                 std::snprintf(bsub, sizeof(bsub), "[%s] · %s", fam,
                               def ? Tr("Boss déjà vaincu", "Boss already defeated", "Boss bereits besiegt", "Jefe ya vencido", "Boss già sconfitto", "Baas al verslagen")
@@ -8074,13 +8194,16 @@ public:
             h.publish_i64(h.userdata, "totk.map.sel.can_warp", sp.can_warp ? 1 : 0);
         } else {
             h.publish_text(h.userdata, "totk.map.sel.icon", "module:totk:ui/marker_tower");
-            h.publish_text(h.userdata, "totk.map.sel.name", "Touchez un marqueur");
-            h.publish_text(h.userdata, "totk.map.sel.sub", "Sélectionnez un point sur la carte");
+            h.publish_text(h.userdata, "totk.map.sel.name", Tr("Touchez un marqueur", "Tap a marker", "Marker antippen", "Toca un marcador", "Tocca un indicatore", "Tik op een markering"));
+            h.publish_text(h.userdata, "totk.map.sel.sub", Tr("Sélectionnez un point sur la carte", "Select a point on the map", "Punkt auf der Karte wählen", "Selecciona un punto en el mapa", "Seleziona un punto sulla mappa", "Selecteer een punt op de kaart"));
             h.publish_text(h.userdata, "totk.map.sel.coords", "");
             h.publish_i64(h.userdata, "totk.map.sel.has_target", 0);
             h.publish_i64(h.userdata, "totk.map.sel.can_warp", 0);
         }
-        h.publish_text(h.userdata, "totk.map.teleport_status", state_.teleport_status_text.c_str());
+        h.publish_text(h.userdata, "totk.map.teleport_status",
+                       state_.teleport_status_text.empty()
+                           ? Tr("SÉLECTIONNEZ UN POINT", "SELECT A POINT", "PUNKT WÄHLEN", "SELECCIONE UN PUNTO", "SELEZIONA UN PUNTO", "SELECTEER EEN PUNT")
+                           : state_.teleport_status_text.c_str());
 
         // Player Vitals
         h.publish_i64(h.userdata, "totk.hearts", state_.hearts);
@@ -8246,13 +8369,21 @@ public:
         }
         h.publish_text(h.userdata, "totk.eq.shield.dur_text", buf);
 
-        h.publish_i64(h.userdata, "totk.ability", state_.active_ability);
-        h.publish_text(h.userdata, "totk.ability_name", ui_map.abilities[std::clamp<size_t>(static_cast<size_t>(state_.active_ability), 0, 5)]);
+        bool any_ability = false;
         for (int a = 0; a < 6; ++a) {
-            char ksel[32];
+            const bool unl = state_.IsAbilityUnlocked(a);
+            if (unl) any_ability = true;
+            char kvis[32], ksel[32];
+            std::snprintf(kvis, sizeof(kvis), "totk.ability.%d.vis", a);
             std::snprintf(ksel, sizeof(ksel), "totk.ability.%d.sel", a);
-            h.publish_i64(h.userdata, ksel, (state_.active_ability == a) ? 1 : 0);
+            h.publish_i64(h.userdata, kvis, unl ? 1 : 0);
+            h.publish_i64(h.userdata, ksel, (unl && state_.active_ability == a) ? 1 : 0);
         }
+        const bool cur_ability_unl = state_.IsAbilityUnlocked(static_cast<int>(state_.active_ability));
+        h.publish_i64(h.userdata, "totk.ability", cur_ability_unl ? state_.active_ability : -1);
+        h.publish_text(h.userdata, "totk.ability_name",
+                       cur_ability_unl ? ui_map.abilities[std::clamp<size_t>(static_cast<size_t>(state_.active_ability), 0, 5)]
+                                       : (any_ability ? "---" : ""));
 
         // Dashboard: Sages à la carte (0..4) + 1.8s activation/dismissal cooldown state
         const int sage_cd_rem = state_.SageCooldownRemMs();
@@ -8446,18 +8577,20 @@ public:
                 h.publish_i64(h.userdata, "totk.env.has_buff", 1);
                 std::snprintf(buf, sizeof(buf), "module:totk:bonus/%s", bmeta->key);
                 h.publish_text(h.userdata, "totk.env.buff_icon", buf);
+                const char* blbl = LocalizedBuffLabel(bmeta->key, bmeta->label_fr);
                 const int b_min = state_.active_buff_time / 60;
                 const int b_sec = state_.active_buff_time % 60;
                 if (state_.active_buff_lvl > 0) {
-                    std::snprintf(buf, sizeof(buf), "%s Nv.%d · %02d:%02d", bmeta->label_fr, state_.active_buff_lvl, b_min, b_sec);
+                    std::snprintf(buf, sizeof(buf), "%s %s%d · %02d:%02d", blbl,
+                                  Tr("Nv.", "Lv.", "St.", "Nv.", "Liv.", "Niv."), state_.active_buff_lvl, b_min, b_sec);
                 } else {
-                    std::snprintf(buf, sizeof(buf), "%s · %02d:%02d", bmeta->label_fr, b_min, b_sec);
+                    std::snprintf(buf, sizeof(buf), "%s · %02d:%02d", blbl, b_min, b_sec);
                 }
                 h.publish_text(h.userdata, "totk.env.buff_text", buf);
             } else {
                 h.publish_i64(h.userdata, "totk.env.has_buff", 0);
                 h.publish_text(h.userdata, "totk.env.buff_icon", "module:totk:ui/icon_heart");
-                h.publish_text(h.userdata, "totk.env.buff_text", "Aucun effet actif");
+                h.publish_text(h.userdata, "totk.env.buff_text", ui_map.ready_no_effect);
             }
         }
 
@@ -8566,14 +8699,21 @@ public:
             return arr;
         }();
 
-        const int tab = static_cast<int>(std::clamp<s64>(state_.inv_tab, 0, 7));
+        int tab = static_cast<int>(std::clamp<s64>(state_.inv_tab, 0, 7));
+        if (!state_.IsInvTabUnlocked(tab)) {
+            tab = state_.FirstUnlockedInvTab();
+            state_.inv_tab = tab;
+        }
         const auto& items = state_.pouch[tab];
         const auto filtered_idx = state_.GetFilteredInvIndices(tab);
         h.publish_i64(h.userdata, "totk.inv.tab", tab);
         for (int itab = 0; itab < 8; ++itab) {
-            char kt[32];
+            const bool tvis = state_.IsInvTabUnlocked(itab);
+            char kt[32], kv[32];
             std::snprintf(kt, sizeof(kt), "totk.inv.tab.%d.sel", itab);
-            h.publish_i64(h.userdata, kt, (tab == itab) ? 1 : 0);
+            std::snprintf(kv, sizeof(kv), "totk.inv.tab.%d.vis", itab);
+            h.publish_i64(h.userdata, kv, tvis ? 1 : 0);
+            h.publish_i64(h.userdata, kt, (tvis && tab == itab) ? 1 : 0);
         }
         h.publish_i64(h.userdata, "totk.inv.is_weapons", (tab == 0) ? 1 : 0);
         h.publish_i64(h.userdata, "totk.inv.is_gear", (tab <= 2) ? 1 : 0);
@@ -8632,19 +8772,23 @@ public:
             }
             const bool full_set = (eq_cnt == 3 && set_ids[0] > 0 && set_ids[0] < 9000 &&
                                    set_ids[0] == set_ids[1] && set_ids[1] == set_ids[2]);
-            const auto eq_sb = full_set ? GetArmorSetBonusMeta(set_ids[0]) : ArmorSetBonusMeta{nullptr, false};
+            const auto eq_sb = full_set ? GetArmorSetBonusMeta(set_ids[0]) : ArmorSetBonusMeta{nullptr, nullptr, false};
             const bool all_rank2_ok = (!eq_sb.needs_fairy_2star) ||
                 ((eq_can_upg[0] == 0 || eq_ranks[0] >= 2) &&
                  (eq_can_upg[1] == 0 || eq_ranks[1] >= 2) &&
                  (eq_can_upg[2] == 0 || eq_ranks[2] >= 2));
-            const bool set_bonus_on = (full_set && eq_sb.bonus_fr != nullptr && all_rank2_ok);
+            const char* eq_sb_lbl = eq_sb.bonus_fr ? LocalizedBuffLabel(eq_sb.buff_key, eq_sb.bonus_fr) : nullptr;
+            const bool set_bonus_on = (full_set && eq_sb_lbl != nullptr && all_rank2_ok);
             h.publish_i64(h.userdata, "totk.inv.armor_set_bonus_active", (tab == 3 && set_bonus_on && !state_.armor_sets_open) ? 1 : 0);
             if (set_bonus_on) {
-                std::snprintf(buf, sizeof(buf), "DEF TOTALE : %d  ·  SET ACTIF : %s (3/3)",
-                              eq_def_sum, eq_sb.bonus_fr);
-            } else if (full_set && eq_sb.bonus_fr != nullptr) {
-                std::snprintf(buf, sizeof(buf), "DEF TOTALE : %d  ·  Set %s (Fée 2* requis)",
-                              eq_def_sum, eq_sb.bonus_fr);
+                std::snprintf(buf, sizeof(buf), "%s : %d  ·  SET : %s (3/3)",
+                              Tr("DEF TOTALE", "TOTAL DEF", "GESAMT-ABW.", "DEF TOTAL", "DIF TOTALE", "TOTALE VERD."),
+                              eq_def_sum, eq_sb_lbl);
+            } else if (full_set && eq_sb_lbl != nullptr) {
+                std::snprintf(buf, sizeof(buf), "%s : %d  ·  Set %s (%s)",
+                              Tr("DEF TOTALE", "TOTAL DEF", "GESAMT-ABW.", "DEF TOTAL", "DIF TOTALE", "TOTALE VERD."),
+                              eq_def_sum, eq_sb_lbl,
+                              Tr("Fée 2* requis", "2* Fairy req.", "Fee 2* nötig", "Hada 2* req.", "Fata 2* ric.", "Fee 2* vereist"));
             } else {
                 std::snprintf(buf, sizeof(buf), "%s : %d  (%d/3 %s)",
                               Tr("DEF TOTALE ÉQUIPÉE", "EQUIPPED DEF", "ANGELEGTER SCHUTZ", "DEF EQUIPADA", "DIF EQUIP.", "AANGELEGDE VERD."),
@@ -8671,11 +8815,12 @@ public:
                 char kpt[40], kpb[40];
                 std::snprintf(kpt, sizeof(kpt), "totk.inv.preset.%d.title", pk);
                 std::snprintf(kpb, sizeof(kpb), "totk.inv.preset.%d.bicon", pk);
+                const char* ptitle = LocalizedBuffLabel(kPresets[pk].b1, kPresets[pk].title);
                 if (has_ov) {
-                    std::snprintf(buf, sizeof(buf), "%s *", kPresets[pk].title);
+                    std::snprintf(buf, sizeof(buf), "%s *", ptitle);
                     h.publish_text(h.userdata, kpt, buf);
                 } else {
-                    h.publish_text(h.userdata, kpt, kPresets[pk].title);
+                    h.publish_text(h.userdata, kpt, ptitle);
                 }
                 h.publish_text(h.userdata, kpb, kPresets[pk].bonus_icon);
                 for (int p = 0; p < 3; ++p) {
@@ -8710,7 +8855,9 @@ public:
                         h.publish_text(h.userdata, kci, "");
                     }
                 }
-                std::snprintf(buf, sizeof(buf), "SET PERSO %d (%d/3)", cs + 1, ccnt);
+                std::snprintf(buf, sizeof(buf), "%s %d (%d/3)",
+                              Tr("SET PERSO", "CUSTOM SET", "EIGENES SET", "SET PROPIO", "SET PERS.", "EIGEN SET"),
+                              cs + 1, ccnt);
                 h.publish_text(h.userdata, kl, buf);
             }
         }
@@ -9015,16 +9162,25 @@ public:
                 state_.recipes_state.select_recipe(vis.front(), stock);
             }
             h.publish_text(h.userdata, "totk.inv.custom_rec_btn",
-                           state_.custom_rec_builder_open ? "RETOUR" : "+ PERSO");
+                           state_.custom_rec_builder_open
+                               ? Tr("RETOUR", "BACK", "ZURÜCK", "VOLVER", "INDIETRO", "TERUG")
+                               : Tr("+ PERSO", "+ CUSTOM", "+ EIGEN", "+ PROPIA", "+ PERS.", "+ EIGEN"));
 
             for (int kf = 0; kf < 4; ++kf) {
                 char kfs[36];
                 std::snprintf(kfs, sizeof(kfs), "totk.inv.rec_kfilter.%d.sel", kf);
                 h.publish_i64(h.userdata, kfs, (!state_.custom_rec_builder_open && state_.recipes_state.kind_filter == kf) ? 1 : 0);
             }
-            h.publish_text(h.userdata, "totk.inv.rec_eff_label",
-                           state_.custom_rec_builder_open ? "SAC MATÉRIAUX"
-                           : totk_recipes::RecipesState::eff_filter_label(state_.recipes_state.eff_filter));
+            const char* eff_lbl = nullptr;
+            if (state_.custom_rec_builder_open) {
+                eff_lbl = Tr("SAC MATÉRIAUX", "MATERIALS BAG", "MATERIAL-TASCHE", "MATERIALES", "MATERIALI", "MATERIALENTAS");
+            } else if (state_.recipes_state.eff_filter == totk_recipes::EFF_None) {
+                eff_lbl = Tr("EFFET : TOUS", "EFFECT: ALL", "EFFEKT: ALLE", "EFECTO: TODOS", "EFFETTO: TUTTI", "EFFECT: ALLE");
+            } else {
+                const uint8_t ef = state_.recipes_state.eff_filter;
+                eff_lbl = LocalizedCookEffLabel(ef);
+            }
+            h.publish_text(h.userdata, "totk.inv.rec_eff_label", eff_lbl);
 
             auto sim_actors_summary = [&](const std::vector<std::string>& actors, uint8_t& out_eff,
                                           char* eff_txt, size_t eff_n, char* line_txt, size_t line_n) {
@@ -9216,9 +9372,12 @@ public:
                     h.publish_i64(h.userdata, rk.is_fav, 1);
                     h.publish_text(h.userdata, rk.title, cr.name.c_str());
                     char sub[64];
-                    std::snprintf(sub, sizeof(sub), "PERSO · %zu ingr.", cr.actors.size());
+                    std::snprintf(sub, sizeof(sub), "%s · %zu ingr.",
+                                  Tr("PERSO", "CUSTOM", "EIGEN", "PROPIA", "PERS.", "EIGEN"), cr.actors.size());
                     h.publish_text(h.userdata, rk.kind, sub);
-                    h.publish_text(h.userdata, rk.status, is_rdy ? "PRÊT" : "MANQUE");
+                    h.publish_text(h.userdata, rk.status,
+                                   is_rdy ? Tr("PRÊT", "READY", "BEREIT", "LISTO", "PRONTO", "KLAAR")
+                                          : Tr("MANQUE", "MISSING", "FEHLT", "FALTA", "MANCA", "MIST"));
                     const std::string iico = std::string("module:totk:icon/") + cr.actors[0];
                     h.publish_text(h.userdata, rk.icon, iico.c_str());
                     h.publish_text(h.userdata, rk.ing1, iico.c_str());
@@ -9237,7 +9396,10 @@ public:
                     h.publish_i64(h.userdata, rk.sel, is_sel ? 1 : 0);
                     h.publish_i64(h.userdata, rk.is_fav, is_fav ? 1 : 0);
                     h.publish_text(h.userdata, rk.title, rtitle.c_str());
-                    const char* kstr = (rr.kind == 1) ? "Remède" : ((rr.kind == 2) ? "Spécial" : "Plat");
+                    const char* kstr = (rr.kind == 1)
+                        ? Tr("Remède", "Elixir", "Medizin", "Elixir", "Pozione", "Elixer")
+                        : ((rr.kind == 2) ? Tr("Spécial", "Special", "Spezial", "Especial", "Speciale", "Speciaal")
+                                          : Tr("Plat", "Meal", "Gericht", "Plato", "Piatto", "Gerecht"));
                     char sub[64];
                     if (is_fav) {
                         std::snprintf(sub, sizeof(sub), "FAV · %s · %zu ingr.", kstr, rr.groups.size());
@@ -9245,7 +9407,9 @@ public:
                         std::snprintf(sub, sizeof(sub), "%s · %zu ingr.", kstr, rr.groups.size());
                     }
                     h.publish_text(h.userdata, rk.kind, sub);
-                    h.publish_text(h.userdata, rk.status, is_rdy ? "PRÊT" : "MANQUE");
+                    h.publish_text(h.userdata, rk.status,
+                                   is_rdy ? Tr("PRÊT", "READY", "BEREIT", "LISTO", "PRONTO", "KLAAR")
+                                          : Tr("MANQUE", "MISSING", "FEHLT", "FALTA", "MANCA", "MIST"));
                     const std::string rico = std::string("module:totk:icon/") + rr.result;
                     h.publish_text(h.userdata, rk.icon, rico.c_str());
                     const std::string& first_a = is_rdy ? wit[0] : rr.groups[0][0];
@@ -9358,29 +9522,37 @@ public:
                 else if ((sim_hp_q % 4) == 0) std::snprintf(sim_hp_txt, sizeof(sim_hp_txt), "%dc", sim_hp_q / 4);
                 else if ((sim_hp_q % 2) == 0) std::snprintf(sim_hp_txt, sizeof(sim_hp_txt), "%d.5c", sim_hp_q / 4);
                 else std::snprintf(sim_hp_txt, sizeof(sim_hp_txt), "%d.%dc", sim_hp_q / 4, (sim_hp_q % 4) * 25);
+                const char* se_lbl = LocalizedCookEffLabel(sim_eff);
                 if (sim_eff == totk_recipes::EFF_LifeRecover) {
-                    std::snprintf(sim_eff_txt, sizeof(sim_eff_txt), "Soin · %s", sim_hp_q >= 120 ? "SOIN COMPLET" : sim_hp_txt);
+                    std::snprintf(sim_eff_txt, sizeof(sim_eff_txt), "%s · %s",
+                                  Tr("Soin", "Heal", "Heilung", "Curación", "Cura", "Herstel"),
+                                  sim_hp_q >= 120 ? Tr("SOIN COMPLET", "FULL HEAL", "VOLLHEILUNG", "CURA TOTAL", "CURA TOTALE", "VOLLEDIG HERSTEL") : sim_hp_txt);
                 } else if (sim_eff == totk_recipes::EFF_LifeMaxUp) {
                     int yq = std::clamp<int>((sim_pot * static_cast<int>(rule.rate_x100)) / 100, rule.min_lv, rule.max_lv);
-                    std::snprintf(sim_eff_txt, sizeof(sim_eff_txt), "Max +%d.%d Coeurs Jaunes", yq / 4, (yq % 4) * 25 / 10);
+                    std::snprintf(sim_eff_txt, sizeof(sim_eff_txt), "Max +%d.%d %s", yq / 4, (yq % 4) * 25 / 10,
+                                  Tr("Coeurs Jaunes", "Yellow Hearts", "Gelbe Herzen", "Cor. extra", "Cuori gialli", "Gele harten"));
                 } else if (sim_eff == totk_recipes::EFF_LifeRepair) {
                     int rq = std::clamp<int>((sim_pot * static_cast<int>(rule.rate_x100)) / 100, rule.min_lv, rule.max_lv);
-                    std::snprintf(sim_eff_txt, sizeof(sim_eff_txt), "Soin Miasmes +%d Coeurs", std::max(1, rq / 4));
+                    std::snprintf(sim_eff_txt, sizeof(sim_eff_txt), "%s +%d",
+                                  LocalizedBuffLabel("LifeRepair", "Gloom"), std::max(1, rq / 4));
                 } else if (sim_eff == totk_recipes::EFF_StaminaRecover || sim_eff == totk_recipes::EFF_ExStaminaMaxUp) {
                     int sv = std::clamp<int>((sim_pot * static_cast<int>(rule.rate_x100)) / 100, rule.min_lv, rule.max_lv);
-                    std::snprintf(sim_eff_txt, sizeof(sim_eff_txt), "%s +%d.%d roue(s)",
-                                  totk_recipes::effect_label_fr(sim_eff), sv / 5, (sv % 5) * 2);
+                    std::snprintf(sim_eff_txt, sizeof(sim_eff_txt), "%s +%d.%d %s",
+                                  se_lbl, sv / 5, (sv % 5) * 2,
+                                  Tr("roue(s)", "wheel(s)", "Rad", "rueda(s)", "ruota", "wiel"));
                 } else {
                     int lv = std::clamp<int>((sim_pot * static_cast<int>(rule.rate_x100)) / 100, rule.min_lv, rule.max_lv);
-                    std::snprintf(sim_eff_txt, sizeof(sim_eff_txt), "%s Nv.%d · %02d:%02d",
-                                  totk_recipes::effect_label_fr(sim_eff), lv, sim_dur_s / 60, sim_dur_s % 60);
+                    std::snprintf(sim_eff_txt, sizeof(sim_eff_txt), "%s %s%d · %02d:%02d",
+                                  se_lbl, Tr("Nv.", "Lv.", "St.", "Nv.", "Liv.", "Niv."), lv, sim_dur_s / 60, sim_dur_s % 60);
                 }
                 char sim_line_txt[96]{};
                 if (sim_eff == totk_recipes::EFF_LifeMaxUp) {
-                    std::snprintf(sim_line_txt, sizeof(sim_line_txt), "Soin complet + bonus selon votre sac");
+                    std::snprintf(sim_line_txt, sizeof(sim_line_txt), "%s",
+                                  Tr("Soin complet + bonus selon votre sac", "Full heal + bonus from your bag", "Vollheilung + Tasche-Bonus", "Cura total + extra", "Cura totale + extra", "Volledig + bonus"));
                 } else {
-                    std::snprintf(sim_line_txt, sizeof(sim_line_txt), "Soin: %s · %d ingr. (Crit: +3c/+05:00)",
-                                  sim_hp_q > 0 ? sim_hp_txt : "0c", sim_ing_cnt);
+                    std::snprintf(sim_line_txt, sizeof(sim_line_txt), "%s: %s · %d ingr. (Crit: +3/+05:00)",
+                                  Tr("Soin", "Heal", "Heilung", "Curación", "Cura", "Herstel"),
+                                  sim_hp_q > 0 ? sim_hp_txt : "0", sim_ing_cnt);
                 }
 
                 const std::string sel_rname = LocalizedItemName(sel_r->result, FindItemInfo(sel_r->result));
@@ -9420,7 +9592,7 @@ public:
                         const auto st_it = stock.find(act);
                         const int32_t qty = (st_it != stock.end()) ? st_it->second.total_qty : 0;
                         const auto* info = FindItemInfo(act.c_str());
-                        const std::string nm = GetFriendlyActorNameFr(act, info);
+                        const std::string nm = LocalizedItemName(act, info);
                         const std::string ico = std::string("module:totk:icon/") + act;
                         h.publish_i64(h.userdata, kg_vis, 1);
                         h.publish_i64(h.userdata, kg_ok, (qty > 0) ? 1 : 0);
@@ -9688,7 +9860,10 @@ public:
                     if (it.recover > 0) {
                         std::snprintf(sbuf, sizeof(sbuf), "%s", hbuf);
                     } else if (tab == 5 && it.has_bonus) {
-                        FormatFoodBonus(it.has_bonus, it.bonus_label, it.eff_hash, it.eff_level, it.eff_time, sbuf, sizeof(sbuf));
+                        FormatFoodBonus(it.has_bonus, it.bonus_label, it.eff_hash, it.eff_level, it.eff_time, sbuf, sizeof(sbuf),
+                                        Tr("Nv.", "Lv.", "St.", "Nv.", "Liv.", "Niv."),
+                                        Tr("roue", "wheel", "Rad", "rueda", "ruota", "wiel"),
+                                        Tr("Coeurs jaunes", "Yellow hearts", "Gelbe Herzen", "Cor. extra", "Cuori gialli", "Gele harten"));
                     }
                     if (it.recover > 0 && it.value > 1) {
                         std::snprintf(buf, sizeof(buf), "%s (x%d)", hbuf, it.value);
@@ -9756,12 +9931,15 @@ public:
                     }
                 } else if (tab == 3) {
                     const auto* ainfo = FindItemInfo(it.actor.c_str());
-                    const char* bonus = it.has_bonus ? it.bonus_label.c_str() : GetArmorBonusFr(it.actor, ainfo);
+                    const char* bonus = it.has_bonus ? it.bonus_label.c_str() : GetArmorBonusLabel(it.actor, ainfo);
                     std::snprintf(dur_buf, sizeof(dur_buf), "%s", bonus);
                 } else if (tab == 5 && it.has_bonus) {
-                    FormatFoodBonus(it.has_bonus, it.bonus_label, it.eff_hash, it.eff_level, it.eff_time, dur_buf, sizeof(dur_buf));
+                    FormatFoodBonus(it.has_bonus, it.bonus_label, it.eff_hash, it.eff_level, it.eff_time, dur_buf, sizeof(dur_buf),
+                                    Tr("Nv.", "Lv.", "St.", "Nv.", "Liv.", "Niv."),
+                                    Tr("roue", "wheel", "Rad", "rueda", "ruota", "wiel"),
+                                    Tr("Coeurs jaunes", "Yellow hearts", "Gelbe Herzen", "Cor. extra", "Cuori gialli", "Gele harten"));
                 } else if (tab == 5 && it.value > 1) {
-                    std::snprintf(dur_buf, sizeof(dur_buf), "Qté : x%d", it.value);
+                    std::snprintf(dur_buf, sizeof(dur_buf), "%s : x%d", Tr("Qté", "Qty", "Anz.", "Cant.", "Qtà", "Aant."), it.value);
                 }
                 h.publish_text(h.userdata, k.dur_text, dur_buf);
             } else {
@@ -9853,8 +10031,9 @@ public:
                 const auto* upg_st = totk_extra::FindArmorUpgrade(it.actor.c_str());
                 const auto* rk_st = totk_extra::FindArmorRank(it.actor.c_str());
                 const auto sb_sel = GetArmorSetBonusMeta(it.set_id);
+                const char* sb_lbl = sb_sel.bonus_fr ? LocalizedBuffLabel(sb_sel.buff_key, sb_sel.bonus_fr) : nullptr;
                 char sb_buf[96]{};
-                if (sb_sel.bonus_fr) {
+                if (sb_lbl) {
                     int same_eq = 0;
                     bool all_r2 = true;
                     for (const auto& ar : state_.pouch[3]) {
@@ -9868,11 +10047,13 @@ public:
                     const bool is_on = (same_eq == 3 && all_r2);
                     const bool sel_needs_2 = (sb_sel.needs_fairy_2star && rk_st && rk_st->can_upgrade && rk_st->rank < 2);
                     if (is_on) {
-                        std::snprintf(sb_buf, sizeof(sb_buf), " · Set: %s [ACTIF]", sb_sel.bonus_fr);
+                        std::snprintf(sb_buf, sizeof(sb_buf), " · Set: %s [%s]", sb_lbl,
+                                      Tr("ACTIF", "ON", "AKTIV", "ACTIVO", "ATTIVO", "AAN"));
                     } else if (sel_needs_2) {
-                        std::snprintf(sb_buf, sizeof(sb_buf), " · Set: %s (Fée 2* requis)", sb_sel.bonus_fr);
+                        std::snprintf(sb_buf, sizeof(sb_buf), " · Set: %s (%s)", sb_lbl,
+                                      Tr("Fée 2* requis", "2* Fairy req.", "Fee 2* nötig", "Hada 2* req.", "Fata 2* ric.", "Fee 2* vereist"));
                     } else {
-                        std::snprintf(sb_buf, sizeof(sb_buf), " · Set: %s (%d/3)", sb_sel.bonus_fr, same_eq);
+                        std::snprintf(sb_buf, sizeof(sb_buf), " · Set: %s (%d/3)", sb_lbl, same_eq);
                     }
                 }
                 if (upg_st) {
@@ -9882,7 +10063,7 @@ public:
                     detail_price = static_cast<s32>(upg_st->rupees);
                 } else {
                     const auto* ainfo = FindItemInfo(it.actor.c_str());
-                    const char* bonus = it.has_bonus ? it.bonus_label.c_str() : GetArmorBonusFr(it.actor, ainfo);
+                    const char* bonus = it.has_bonus ? it.bonus_label.c_str() : GetArmorBonusLabel(it.actor, ainfo);
                     if (rk_st && rk_st->rank >= 4) {
                         std::snprintf(buf, sizeof(buf), "DEF %d · MAX 4/4 · %s%s", it.defense, bonus, sb_buf);
                     } else if (it.defense > 0) {
@@ -9898,37 +10079,45 @@ public:
                 char hbuf[24]{};
                 format_hearts(mat_q, hbuf, sizeof(hbuf));
                 detail_heart = (mat_q > 0);
+                const char* heal_lbl = Tr("Soin", "Heal", "Heilung", "Curación", "Cura", "Herstel");
+                const char* qty_lbl = Tr("Qté", "Qty", "Anz.", "Cant.", "Qtà", "Aant.");
+                const char* fuse_lbl = Tr("Amalgame", "Fuse", "Synthese", "Combinar", "Compos.", "Hechten");
                 if (mat_q > 0 && mat_fuse > 0) {
-                    std::snprintf(buf, sizeof(buf), "Soin %s  ·  Qté x%d  ·  Amalgame +%d", hbuf, it.value, mat_fuse);
+                    std::snprintf(buf, sizeof(buf), "%s %s  ·  %s x%d  ·  %s +%d", heal_lbl, hbuf, qty_lbl, it.value, fuse_lbl, mat_fuse);
                 } else if (mat_q > 0) {
-                    std::snprintf(buf, sizeof(buf), "Soin %s  ·  Qté x%d", hbuf, it.value);
+                    std::snprintf(buf, sizeof(buf), "%s %s  ·  %s x%d", heal_lbl, hbuf, qty_lbl, it.value);
                 } else if (mat_fuse > 0) {
-                    std::snprintf(buf, sizeof(buf), "Qté x%d  ·  Amalgame +%d", it.value, mat_fuse);
+                    std::snprintf(buf, sizeof(buf), "%s x%d  ·  %s +%d", qty_lbl, it.value, fuse_lbl, mat_fuse);
                 } else {
-                    std::snprintf(buf, sizeof(buf), "Qté x%d", it.value);
+                    std::snprintf(buf, sizeof(buf), "%s x%d", qty_lbl, it.value);
                 }
                 detail_price = it.price;
             } else if (tab == 5) {
                 char hbuf[24]{};
                 format_hearts(it.recover, hbuf, sizeof(hbuf));
                 char fbbuf[96]{};
-                FormatFoodBonus(it.has_bonus, it.bonus_label, it.eff_hash, it.eff_level, it.eff_time, fbbuf, sizeof(fbbuf));
+                FormatFoodBonus(it.has_bonus, it.bonus_label, it.eff_hash, it.eff_level, it.eff_time, fbbuf, sizeof(fbbuf),
+                                Tr("Nv.", "Lv.", "St.", "Nv.", "Liv.", "Niv."),
+                                Tr("roue", "wheel", "Rad", "rueda", "ruota", "wiel"),
+                                Tr("Coeurs jaunes", "Yellow hearts", "Gelbe Herzen", "Cor. extra", "Cuori gialli", "Gele harten"));
+                const char* heal_lbl = Tr("Soin", "Heal", "Heilung", "Curación", "Cura", "Herstel");
+                const char* qty_lbl = Tr("Qté", "Qty", "Anz.", "Cant.", "Qtà", "Aant.");
                 if (it.has_bonus && it.recover > 0) {
-                    std::snprintf(buf, sizeof(buf), "Soin %s  ·  %s  ·  x%d",
-                                  hbuf, fbbuf, it.value);
+                    std::snprintf(buf, sizeof(buf), "%s %s  ·  %s  ·  x%d",
+                                  heal_lbl, hbuf, fbbuf, it.value);
                 } else if (it.has_bonus) {
                     std::snprintf(buf, sizeof(buf), "%s  ·  x%d",
                                   fbbuf, it.value);
                 } else if (it.recover > 0) {
-                    std::snprintf(buf, sizeof(buf), "Soin %s  ·  x%d",
-                                  hbuf, it.value);
+                    std::snprintf(buf, sizeof(buf), "%s %s  ·  x%d",
+                                  heal_lbl, hbuf, it.value);
                 } else {
-                    std::snprintf(buf, sizeof(buf), "Qté x%d", it.value);
+                    std::snprintf(buf, sizeof(buf), "%s x%d", qty_lbl, it.value);
                 }
                 detail_heart = (it.recover > 0);
                 detail_price = it.price;
             } else {
-                std::snprintf(buf, sizeof(buf), "Qté x%d", it.value);
+                std::snprintf(buf, sizeof(buf), "%s x%d", Tr("Qté", "Qty", "Anz.", "Cant.", "Qtà", "Aant."), it.value);
                 detail_price = it.price;
             }
             h.publish_text(h.userdata, "totk.inv.detail.stat", buf);
@@ -10053,31 +10242,31 @@ public:
                 if ((wtr & totk_extra::WT_ZONAI) && wt && wt->zonai_add > 0) {
                     char zn[32];
                     if (af & 1) std::snprintf(zn, sizeof(zn), "Soneau +%d ACTIF", wt->zonai_add);
-                    else std::snprintf(zn, sizeof(zn), "+%d si mat.Soneau", wt->zonai_add);
+                    else std::snprintf(zn, sizeof(zn), Tr("+%d si mat.Soneau", "+%d w/ Zonai mat", "+%d mit Sonau", "+%d mat. Zonnan", "+%d con Zonau", "+%d Zonai-mat."), wt->zonai_add);
                     append_tag(zn);
                 }
                 if (wtr & totk_extra::WT_ROYAL_RUSH_2X) {
                     char rb[32];
-                    std::snprintf(rb, sizeof(rb), "Esquive x2=%ld", static_cast<long>(std::lround(it.total_power * live_mult * 2.0)));
+                    std::snprintf(rb, sizeof(rb), Tr("Esquive x2=%ld", "Flurry x2=%ld", "Ausweich x2=%ld", "Esquiva x2=%ld", "Schivata x2=%ld", "Ontwijk x2=%ld"), static_cast<long>(std::lround(it.total_power * live_mult * 2.0)));
                     append_tag(rb);
                 }
                 if (wtr & totk_extra::WT_SNEAK_16X) {
                     char sb[32];
-                    std::snprintf(sb, sizeof(sb), "Surprise x16=%ld", static_cast<long>(std::lround(it.total_power * live_mult * 16.0)));
+                    std::snprintf(sb, sizeof(sb), Tr("Surprise x16=%ld", "Sneak x16=%ld", "Schleich x16=%ld", "Sigilo x16=%ld", "Furtivo x16=%ld", "Sluip x16=%ld"), static_cast<long>(std::lround(it.total_power * live_mult * 16.0)));
                     append_tag(sb);
                 }
-                if (wtr & totk_extra::WT_MIASMA_BANE) append_tag("+15 vs Miasmes");
-                if (wtr & totk_extra::WT_SHATTER) append_tag("Brise-roche");
-                if (wtr & totk_extra::WT_REUSE) append_tag("Réutilisable");
-                if (wtr & totk_extra::WT_BOOMERANG) append_tag("Lancer x1.5");
-                if (wtr & totk_extra::WT_WIND) append_tag("Rafale");
-                if (wtr & totk_extra::WT_MIASMA) append_tag("Miasme");
+                if (wtr & totk_extra::WT_MIASMA_BANE) append_tag(Tr("+15 vs Miasmes", "+15 vs Gloom", "+15 geg. Miasma", "+15 vs Aura", "+15 vs Miasma", "+15 vs Miasma"));
+                if (wtr & totk_extra::WT_SHATTER) append_tag(Tr("Brise-roche", "Rock Crusher", "Felsbrecher", "Romperrocas", "Spaccaroccia", "Steenbreker"));
+                if (wtr & totk_extra::WT_REUSE) append_tag(Tr("Réutilisable", "Reusable", "Wiederverwendb.", "Reutilizable", "Riutilizzabile", "Herbruikbaar"));
+                if (wtr & totk_extra::WT_BOOMERANG) append_tag(Tr("Lancer x1.5", "Throw x1.5", "Wurf x1.5", "Lanzar x1.5", "Lancio x1.5", "Gooi x1.5"));
+                if (wtr & totk_extra::WT_WIND) append_tag(Tr("Rafale", "Gust", "Windstoß", "Ráfaga", "Raffica", "Windvlaag"));
+                if (wtr & totk_extra::WT_MIASMA) append_tag(Tr("Miasme", "Gloom", "Miasma", "Aura", "Miasma", "Miasma"));
 
                 if (tab == 1 && it.bow_multi > 1) {
                     live_mult *= static_cast<double>(it.bow_multi);
                     live_boost = true;
                     char mb[24];
-                    std::snprintf(mb, sizeof(mb), "Tir x%d", it.bow_multi);
+                    std::snprintf(mb, sizeof(mb), Tr("Tir x%d", "Shot x%d", "Schuss x%d", "Tiro x%d", "Tiro x%d", "Schot x%d"), it.bow_multi);
                     append_tag(mb);
                 }
                 const long real_dmg = std::lround(it.total_power * live_mult);
@@ -10229,7 +10418,9 @@ public:
                 h.publish_i64(h.userdata, "totk.inv.detail.is_equipped", it.equipped ? 1 : 0);
                 h.publish_i64(h.userdata, "totk.inv.detail.non_equip", 0);
                 h.publish_text(h.userdata, "totk.inv.detail.equip_label",
-                               it.equipped ? "ÉQUIPÉ EN JEU [OK]" : "ÉQUIPER CET OBJET");
+                               it.equipped
+                                   ? Tr("ÉQUIPÉ EN JEU [OK]", "EQUIPPED IN GAME [OK]", "AUSGERÜSTET [OK]", "EQUIPADO [OK]", "EQUIPAGGIATO [OK]", "UITGERUST [OK]")
+                                   : Tr("ÉQUIPER CET OBJET", "EQUIP THIS ITEM", "AUSRÜSTEN", "EQUIPAR OBJETO", "EQUIPAGGIA", "UITRUSTEN"));
             } else {
                 h.publish_i64(h.userdata, "totk.inv.detail.can_equip", 0);
                 h.publish_i64(h.userdata, "totk.inv.detail.is_equipped", 0);
@@ -10238,7 +10429,9 @@ public:
             }
             if (tab == 5) {
                 const bool is_elix = (it.actor.rfind("Item_Cook_C_17", 0) == 0);
-                h.publish_text(h.userdata, "totk.inv.detail.eat_label", is_elix ? "BOIRE" : "MANGER");
+                h.publish_text(h.userdata, "totk.inv.detail.eat_label",
+                               is_elix ? Tr("BOIRE", "DRINK", "TRINKEN", "BEBER", "BEVI", "DRINKEN")
+                                       : Tr("MANGER", "EAT", "ESSEN", "COMER", "MANGIA", "ETEN"));
             } else {
                 h.publish_text(h.userdata, "totk.inv.detail.eat_label", "");
             }
@@ -10250,7 +10443,7 @@ public:
             h.publish_i64(h.userdata, "totk.inv.detail.can_equip", 0);
             h.publish_i64(h.userdata, "totk.inv.detail.is_equipped", 0);
             h.publish_i64(h.userdata, "totk.inv.detail.non_equip", 1);
-            h.publish_text(h.userdata, "totk.inv.detail.name", "Aucun objet");
+            h.publish_text(h.userdata, "totk.inv.detail.name", Tr("Aucun objet", "No item", "Kein Objekt", "Sin objeto", "Nessun oggetto", "Geen item"));
             h.publish_text(h.userdata, "totk.inv.detail.stat", "");
             h.publish_text(h.userdata, "totk.inv.detail.desc", "");
             h.publish_i64(h.userdata, "totk.inv.detail.desc_h", 126);
@@ -10276,7 +10469,7 @@ public:
             }
             h.publish_i64(h.userdata, "totk.inv.selected", 0);
             h.publish_text(h.userdata, "totk.inv.detail.icon", "");
-            h.publish_text(h.userdata, "totk.inv.detail.equip_label", "SAC VIDE");
+            h.publish_text(h.userdata, "totk.inv.detail.equip_label", Tr("SAC VIDE", "EMPTY BAG", "TASCHE LEER", "ALFORJA VACÍA", "BORSA VUOTA", "TAS LEEG"));
         }
 
         const uint8_t qcat = static_cast<uint8_t>(std::clamp<s64>(state_.quest_tab, 0, 3));
@@ -10568,7 +10761,13 @@ public:
                 std::snprintf(cb, sizeof(cb), "%s %zu/%zu", ui_c.comp_cats[c], cat_acq[c], cat_tot[c]);
                 h.publish_text(h.userdata, kcl, cb);
             }
-            std::snprintf(buf, sizeof(buf), "Encyclopédie : %zu / %zu  (%zu manquantes)",
+            std::snprintf(buf, sizeof(buf),
+                          Tr("Encyclopédie : %zu / %zu  (%zu manquantes)",
+                             "Compendium: %zu / %zu  (%zu missing)",
+                             "Handbuch: %zu / %zu  (%zu fehlen)",
+                             "Enciclopedia: %zu / %zu  (%zu faltan)",
+                             "Compendio: %zu / %zu  (%zu mancanti)",
+                             "Encyclopedie: %zu / %zu  (%zu ontbr.)"),
                           tot_acq, totk_extra::kCompendiumCount, tot_miss);
             h.publish_text(h.userdata, "totk.comp.header", buf);
 
@@ -10691,10 +10890,10 @@ public:
             }
             state_.locale_texts.Clear();
             state_.last_published_lang = -1;
-            state_.pouch_poll_tick = 59;
+            state_.pouch_polled_once = false;
+            state_.pouch_poll_tick = 0;
             if (has_host_) {
                 EnsureLocaleLoaded(last_host_);
-                InitFallbackPouch();
                 SavePrefs();
                 PublishAll(last_host_);
             }
@@ -11090,10 +11289,10 @@ public:
                 const double dist = std::sqrt(dx * dx + dz * dz);
                 char tbuf[96];
                 if (sp.can_warp) {
-                    std::snprintf(tbuf, sizeof(tbuf), "CIBLE: %s (%.0f m)", sp.name.c_str(), dist);
+                    std::snprintf(tbuf, sizeof(tbuf), "%s: %s (%.0f m)", Tr("CIBLE", "TARGET", "ZIEL", "OBJETIVO", "BERSAGLIO", "DOEL"), sp.name.c_str(), dist);
                     state_.teleport_status_text = tbuf;
                 } else {
-                    state_.teleport_status_text = "POINT NON DÉBLOQUÉ";
+                    state_.teleport_status_text = Tr("POINT NON DÉBLOQUÉ", "POINT NOT UNLOCKED", "PUNKT GESPERRT", "PUNTO BLOQUEADO", "PUNTO BLOCCATO", "PUNT VERGRENDELD");
                 }
             }
             if (has_host_) PublishAll(last_host_);
@@ -11103,7 +11302,7 @@ public:
             if (state_.selected_marker_idx >= 0 && static_cast<size_t>(state_.selected_marker_idx) < state_.visible_pois.size()) {
                 const auto& sp = state_.visible_pois[static_cast<size_t>(state_.selected_marker_idx)];
                 if (!sp.can_warp) {
-                    state_.teleport_status_text = "POINT NON DÉBLOQUÉ";
+                    state_.teleport_status_text = Tr("POINT NON DÉBLOQUÉ", "POINT NOT UNLOCKED", "PUNKT GESPERRT", "PUNTO BLOQUEADO", "PUNTO BLOCCATO", "PUNT VERGRENDELD");
                     if (has_host_) PublishAll(last_host_);
                     return true;
                 }
@@ -11121,7 +11320,7 @@ public:
                 }
 
                 char tbuf[96];
-                std::snprintf(tbuf, sizeof(tbuf), "T\xc3\x89L\xc3\x89PORTATION: %s", sp.name.c_str());
+                std::snprintf(tbuf, sizeof(tbuf), "%s: %s", Tr("TÉLÉPORTATION", "WARPING", "TELEPORT", "TELETRANSP.", "TELETRASP.", "TELEPORTEREN"), sp.name.c_str());
                 state_.teleport_status_text = tbuf;
                 state_.teleport_origin_xyz = old_xyz;
                 state_.teleport_target_xyz = target_xyz;
@@ -11139,6 +11338,9 @@ public:
         }
         if (std::strcmp(action, "set_ability") == 0) {
             const s64 next_ability = std::clamp<s64>(arg, 0, 5);
+            if (!state_.IsAbilityUnlocked(static_cast<int>(next_ability))) {
+                return true;
+            }
             if (next_ability == state_.active_ability) {
                 // 2nd tap on already-selected ability launches it in-game via L button pulse
                 state_.ability_launch_ticks = 3;
@@ -11160,7 +11362,11 @@ public:
             return true;
         }
         if (std::strcmp(action, "inv_tab") == 0) {
-            state_.inv_tab = std::clamp<s64>(arg, 0, 7);
+            const int target_tab = static_cast<int>(std::clamp<s64>(arg, 0, 7));
+            if (!state_.IsInvTabUnlocked(target_tab)) {
+                return true;
+            }
+            state_.inv_tab = target_tab;
             state_.inv_scroll = 0;
             state_.inv_page = 0;
             state_.inv_selected = 0;
@@ -11172,7 +11378,14 @@ public:
         }
         if (std::strcmp(action, "inv_tab_prev") == 0 || std::strcmp(action, "inv_tab_next") == 0) {
             const s64 dir = (std::strcmp(action, "inv_tab_next") == 0) ? 1 : 7;
-            state_.inv_tab = (std::clamp<s64>(state_.inv_tab, 0, 7) + dir) % 8;
+            s64 cur = std::clamp<s64>(state_.inv_tab, 0, 7);
+            for (int step = 0; step < 8; ++step) {
+                cur = (cur + dir) % 8;
+                if (state_.IsInvTabUnlocked(static_cast<int>(cur))) {
+                    state_.inv_tab = cur;
+                    break;
+                }
+            }
             state_.inv_scroll = 0;
             state_.inv_page = 0;
             state_.inv_selected = 0;

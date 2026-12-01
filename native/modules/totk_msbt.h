@@ -24,6 +24,8 @@ struct LocaleTexts {
     std::unordered_map<std::string, std::string> quest_descs;
     std::unordered_map<std::string, std::string> marker_names;
     std::unordered_map<std::string, std::string> marker_subs;
+    std::unordered_map<std::string, std::string> buff_names;
+    std::unordered_map<std::string, std::string> cook_effect_names;
 
     void Clear() {
         lang_code.clear();
@@ -35,6 +37,8 @@ struct LocaleTexts {
         quest_descs.clear();
         marker_names.clear();
         marker_subs.clear();
+        buff_names.clear();
+        cook_effect_names.clear();
     }
 };
 
@@ -162,8 +166,11 @@ inline bool LoadMalsLocale(const totk_assets::RomfsReader& read, const char* lan
             const bool is_pb = (name == "ActorMsg/PictureBook.msbt");
             const bool is_actor = (!is_pb && name.starts_with("ActorMsg/") && name.ends_with(".msbt"));
             const bool is_ch = (name.starts_with("ChallengeMsg/Info_") && name.ends_with(".msbt") && name.size() > 23);
-            const bool is_loc = (name == "StaticMsg/LocationMarker.msbt" || name == "StaticMsg/Dungeon.msbt");
-            if (!is_actor && !is_pb && !is_ch && !is_loc) return;
+            const bool is_loc = (name == "StaticMsg/LocationMarker.msbt" || name == "StaticMsg/Dungeon.msbt" ||
+                                 name == "LocationMsg/Location.msbt" || name == "LocationMsg/Dungeon.msbt");
+            const bool is_buff = (name == "StaticMsg/Buff.msbt");
+            const bool is_cook_eff = (name == "StaticMsg/CookEffect.msbt");
+            if (!is_actor && !is_pb && !is_ch && !is_loc && !is_buff && !is_cook_eff) return;
 
             std::string ch_qid;
             std::string ch_order, ch_step, ch_complete;
@@ -202,6 +209,12 @@ inline bool LoadMalsLocale(const totk_assets::RomfsReader& read, const char* lan
                         std::string k(label);
                         if (label.ends_with("_Name")) k = std::string(label.substr(0, label.size() - 5));
                         out.marker_names.emplace(std::move(k), val);
+                    }
+                } else if (is_buff) {
+                    out.buff_names.emplace(std::string(label), val);
+                } else if (is_cook_eff) {
+                    if (label.ends_with("_Name")) {
+                        out.cook_effect_names.emplace(std::string(label.substr(0, label.size() - 5)), val);
                     }
                 }
             });

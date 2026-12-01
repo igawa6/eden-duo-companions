@@ -286,9 +286,9 @@ if want totk; then
     --build-id 277178B7DBA1B6D4
 fi
 if want totk-purahpad; then
-  # Game versions 1.0.0-1.2.0 (Purah Pad edition by Sickops); 1.4.3 is refused (that build uses GAMES=totk).
+  # Game versions 1.2.0 and 1.4.3 (Purah Pad edition by Sickops); older builds (1.0.0-1.1.2) are refused.
   # shellcheck disable=SC2046
-  pkg TearsOfTheKingdomPurahPad TearsOfTheKingdomPurahPad "${TOTK_PURAHPAD_VERSION:-1.0.0-sickops}" --min-runtime 22 \
+  pkg TearsOfTheKingdomPurahPad TearsOfTheKingdomPurahPad "${TOTK_PURAHPAD_VERSION:-1.1.0-sickops}" --min-runtime 22 \
     --module "linux-x86_64=$TOTK_PURAHPAD_LINUX_SO" --module "android-arm64-v8a=$TOTK_PURAHPAD_ANDROID_SO" \
     $(build_ids TearsOfTheKingdomPurahPad)
 fi
