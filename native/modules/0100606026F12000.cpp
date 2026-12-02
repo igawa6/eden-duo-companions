@@ -427,6 +427,11 @@ struct Instance {
     } hud;
     // The minimap's encounter sensor, read 10 times a second while the map is up: the pulse around the player on our map
     ffr::EncounterSensor sensor;
+    // The game starts the count over the moment a random battle triggers, a second or so before the battle shows: a fall from
+    // near the top (sensor_prev, the last progress read) hides the pulse until that battle is over (or a few seconds, if none
+    // comes), so it never flashes green on the way into the battle
+    float sensor_prev = 0;
+    uint64_t pulse_hold_until = 0;
     std::vector<uint32_t> snd_ids;  // the game's UI sound tags (FNames, kSndNames), looked up once the helper runs
     bool snd_done = false;
     uint64_t snd_retry_ms = 0;
@@ -1208,10 +1213,19 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         // colour (green, yellow, red as a battle comes closer). The host animates it on its own clock (the manifest's pulse
         // groups, one per level with the game's blink speed and size), so the ring moves smoothly from one still picture; only
         // the shown level's group is open, and with none the map is a still picture again.
-        if (in->ticks % 3 == 0 && in->reader_ok && !in->reader.ReadSensor(host, in->sensor)) in->sensor = ffr::EncounterSensor{};
+        if (in->ticks % 3 == 0 && in->reader_ok) {
+            if (!in->reader.ReadSensor(host, in->sensor)) in->sensor = ffr::EncounterSensor{};
+            const ffr::EncounterSensor& e = in->sensor;
+            if (e.level >= 0) {
+                if (in->sensor_prev >= 0.7f && e.progress < in->sensor_prev - 0.5f) in->pulse_hold_until = NowMs() + 5000;
+                in->sensor_prev = e.progress;
+            }
+        }
+        if (in->pulse_hold_until && in->state.in_battle) in->pulse_hold_until = NowMs() + 300;  // (the battle came: until it ends)
+        if (in->pulse_hold_until && NowMs() >= in->pulse_hold_until) in->pulse_hold_until = 0;
         {
             const ffr::EncounterSensor& e = in->sensor;
-            const int lv = !show_world && in->have_live && e.level >= 0 ? std::min(e.level, 2) : -1;
+            const int lv = !show_world && in->have_live && e.level >= 0 && !in->pulse_hold_until ? std::min(e.level, 2) : -1;
             static const char* kGate[3] = {"ffr.map.pulse_g", "ffr.map.pulse_y", "ffr.map.pulse_r"};
             for (int i = 0; i < 3; ++i) host->publish_i64(host->userdata, kGate[i], lv == i);
             if (lv >= 0) {
