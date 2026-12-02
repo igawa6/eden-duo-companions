@@ -62,7 +62,12 @@ const char* kMapArea[2] = {"ffr_town", "ffr_world"};
 struct MapFrame {
     int mode = 0;  // 0 none, 1 an area's capture, 2 the world
     double ox = 0, oy = 0, k = 1, n = kTownN;  // map = (land - origin) * k, y flipped
-    std::string base;                         // mode 1: the capture picture's key
+    std::string base;                         // mode 1: the capture picture's key ("caps:<hash>", its layers in caps)
+    // mode 1: the areas the game's minimap draws, in picture units (0..1 of the frame's square, y down), in its order;
+    // cap_px: the picture's side for the square
+    struct Cap { std::string tex; double x0 = 0, y0 = 0, w = 0, h = 0; float shade = 1, alpha = 1; };
+    std::vector<Cap> caps;
+    int cap_px = 1024;
     double v[4] = {};                         // the default view: x0 y0 x1 y1
     struct Pin { double x, y; std::string src; int cls = 0; bool main = true; double z = 0; };
     std::vector<Pin> islands, icons, goal;
@@ -160,14 +165,43 @@ MapFrame Frame(const ffr::MapState& m) {
         if (!WorldInto(f, m.islands)) return f;
         MarksInto(f, m);
         DwellingsInto(f, m);
-    AreasInto(f, m);
         AreasInto(f, m);
         // The default view follows the player (Sample), about as close as the game's own map opens
     } else if (!m.texture.empty() && m.bw > 0 && m.bh > 0) {
-        const double side = std::max(m.bw, m.bh);
+        // The square holds every area the game's minimap draws here (a dungeon's other floors and rooms, faint), each capture
+        // covering a square of side max(bw, bh) around its location; the view's zoom stays the current area's (f.v)
+        std::vector<ffr::MapState::Layer> ls = m.layers;
+        if (ls.empty()) ls.push_back({m.texture, m.wx, m.wy, m.bw, m.bh, 1.f, 1.f, true});
+        const double cur = std::max(m.bw, m.bh);
+        double x0 = m.wx - cur / 2, x1 = m.wx + cur / 2, y0 = m.wy - cur / 2, y1 = m.wy + cur / 2;
+        for (auto& l : ls) {
+            const double sd = std::max(l.bw, l.bh);
+            if (!(sd > 0 && sd < 1e8)) continue;
+            x0 = std::min(x0, l.wx - sd / 2), x1 = std::max(x1, l.wx + sd / 2);
+            y0 = std::min(y0, l.wy - sd / 2), y1 = std::max(y1, l.wy + sd / 2);
+        }
+        const double side = std::max(x1 - x0, y1 - y0);
         f.mode = 1, f.n = kTownN, f.k = kTownN / side;
-        f.ox = m.wx - side / 2, f.oy = m.wy - side / 2;
-        f.base = std::string(kKeys) + "cap:" + m.texture;
+        f.ox = (x0 + x1) / 2 - side / 2, f.oy = (y0 + y1) / 2 - side / 2;
+        // more pixels when the others widen the square, so the current area keeps its detail (within the host's picture memory)
+        f.cap_px = std::clamp(int(std::lround(1024 * side / cur / 128)) * 128, 1024, 1536);
+        uint64_t h = 1469598103934665603ull;
+        auto mix = [&](const void* d, size_t n) { for (size_t i = 0; i < n; ++i) h = (h ^ static_cast<const uint8_t*>(d)[i]) * 1099511628211ull; };
+        for (auto& l : ls) {
+            const double sd = std::max(l.bw, l.bh);
+            if (!(sd > 0 && sd < 1e8)) continue;
+            MapFrame::Cap c;
+            c.tex = l.texture, c.shade = l.shade, c.alpha = l.alpha;
+            c.x0 = (l.wx - sd / 2 - f.ox) / side, c.y0 = (l.wy - sd / 2 - f.oy) / side, c.w = c.h = sd / side;  // (land y runs down the picture)
+            mix(c.tex.data(), c.tex.size());
+            const int q[5] = {int(std::lround(c.x0 * 1e5)), int(std::lround(c.y0 * 1e5)), int(std::lround(c.w * 1e5)), int(std::lround(c.shade * 100)), int(std::lround(c.alpha * 100))};
+            mix(q, sizeof q);
+            f.caps.push_back(std::move(c));
+        }
+        mix(&f.cap_px, sizeof f.cap_px);
+        char key[40];
+        std::snprintf(key, sizeof key, "caps:%016llx", static_cast<unsigned long long>(h));
+        f.base = std::string(kKeys) + key;
         f.v[0] = f.X(m.wx - m.bw / 2), f.v[2] = f.X(m.wx + m.bw / 2), f.v[1] = f.Y(m.wy + m.bh / 2), f.v[3] = f.Y(m.wy - m.bh / 2);
     } else {
         return f;
@@ -182,11 +216,17 @@ MapFrame Frame(const ffr::MapState& m) {
              : dz < -600 ? std::string(kKeys) + "alt:d:" + key.substr(std::strlen(kKeys)) : key;
     };
     for (auto& g : f.goal) g.src = alt(g.z, g.src);
-    for (auto& ic : m.icons) {  // (the reader leaves the world map's empty)
+    // (the reader leaves the world map's empty). People's dots go under the other icons (drawn first) and only in the room those
+    // leave: a busy town keeps its shops and doors.
+    std::vector<MapFrame::Pin> dots;
+    for (auto& ic : m.icons) {
         const double x = f.X(ic.x), y = f.Y(ic.y);
-        if (x < 0 || y < 0 || x > f.n || y > f.n || int(f.icons.size()) >= kMaxIcons) continue;
-        f.icons.push_back({x, y, alt(ic.z, std::string(kKeys) + "ui:Icon/MAP/" + ic.icon)});
+        if (x < 0 || y < 0 || x > f.n || y > f.n) continue;
+        if (ic.icon == ffr::kDotIcon) dots.push_back({x, y, std::string(kKeys) + "dot"});
+        else if (int(f.icons.size()) < kMaxIcons) f.icons.push_back({x, y, alt(ic.z, std::string(kKeys) + "ui:Icon/MAP/" + ic.icon)});
     }
+    dots.resize(std::min(dots.size(), size_t(kMaxIcons) - f.icons.size()));
+    f.icons.insert(f.icons.begin(), dots.begin(), dots.end());
     return f;
 }
 
@@ -204,9 +244,9 @@ MapFrame WorldFrame(const ffr::MapState& m) {
 
 // Taps on the command window become the presses a player would make. One press at a time; the next only once the game's
 // cursor has had time to move, and A only when the cursor (or the target) is the one tapped.
-enum Btn { kBtnNone = -1, kBtnA, kBtnB, kBtnUp, kBtnDown, kBtnLeft, kBtnRight, kBtnMinus, kBtnZL, kBtnR, kBtnCount };
+enum Btn { kBtnNone = -1, kBtnA, kBtnB, kBtnUp, kBtnDown, kBtnLeft, kBtnRight, kBtnMinus, kBtnZL, kBtnR, kBtnRS, kBtnCount };
 const char* kBtnPoints[kBtnCount] = {"ffr.drv.a", "ffr.drv.b", "ffr.drv.up", "ffr.drv.down", "ffr.drv.left", "ffr.drv.right",
-                                     "ffr.drv.minus", "ffr.drv.zl", "ffr.drv.r"};
+                                     "ffr.drv.minus", "ffr.drv.zl", "ffr.drv.r", "ffr.drv.rs"};
 struct Drive {
     int kind = 0;       // 0 idle, 1 choose an entry, 2 choose a target, 3 back, 4 a resonance (want: its EUINavigation direction)
     int want = -1;      // the entry index
@@ -331,6 +371,8 @@ struct Instance {
     int before_tab = ffr::kTabMap, before_member = -1;  // what was open when the battle took over the screen
     bool map_fallback = false;  // Map was open but this place has no map: Party is shown, and Map comes back with one
     MapFrame frame;             // the map widgets' coordinates for the current place (full read)
+    std::mutex caps_mu;         // the town and dungeon pictures' layers by key ("caps:<hash>"), for the picture thread
+    std::map<std::string, std::pair<int, std::vector<MapFrame::Cap>>> caps;
     ffr::MapState live;         // the player, read 30 times a second
     bool have_live = false;
     Drive drive;
@@ -377,12 +419,11 @@ struct Instance {
     uint64_t helper_beat_ms = 0;
     bool helper_logged = false;
     bool HelperAlive(uint64_t now) const { return helper.Bound() && helper_beat_ms && now - helper_beat_ms < 1000; }
-    // The game's minimap hidden from the top screen (the Map tab's switch, a persisted flag): the widget it was done to, its
-    // Visibility before (given back when the switch is turned off), and the clock of the checks and of the last call asked
+    // The game's minimap on the top screen, as its own switch (RS in the field) leaves it: known (there is a field HUD), hidden. A
+    // tap on the Map tab's switch asks for that same RS press (toggle), sent once the field is free; pressed_ms paces them.
     struct Hud {
-        bool want = false, hidden = false, logged = false, read = false;
-        uint64_t widget = 0, check_ms = 0, sent_ms = 0;
-        uint8_t before = 4;  // ESlateVisibility::SelfHitTestInvisible, the game's own
+        bool known = false, hidden = false, field = false, toggle = false;
+        uint64_t check_ms = 0, pressed_ms = 0, toggle_ms = 0;
     } hud;
     // The minimap's encounter sensor, read 10 times a second while the map is up: the pulse around the player on our map
     ffr::EncounterSensor sensor;
@@ -788,40 +829,31 @@ void StepJobs(Instance* in, const EdenDsmodHostApi* host) {
     ++in->map_serial;
 }
 
-// The game's minimap on the top screen (state_mu held, every tick). While the switch hides it, the field HUD's minimap widget is
-// collapsed through the guest helper (UWidget::SetVisibility, so the game's Slate widget follows), and collapsed again whenever
-// the game shows it or builds a new HUD (a new map, after a scene). Turned off: the Visibility it had is given back.
+// The game's minimap on the top screen (state_mu held, every tick): whether the game's own switch (RS, the right stick's click, in the field) has it hidden,
+// read 5 times a second (WBP_MiniMap's Visibility: Collapsed while hidden). The Map tab's switch shows that and, tapped, presses RS
+// for the player, only in the field with nothing else on (no menu, talk, battle, fast travel or battle drive), so the two never
+// disagree.
 constexpr uint8_t kCollapsed = 1;
 void StepMinimap(Instance* in, const EdenDsmodHostApi* host) {
     Instance::Hud& h = in->hud;
-    const bool want = host->get_i64 && host->get_i64(host->userdata, "@flag:ffr.hide_minimap", 0) == 1;
-    if (want != h.want || !h.read) {
-        if (h.read) Play(in, kSndCursor);  // (not for the choice a session starts with)
-        h.want = want, h.read = true;
+    const uint64_t now = NowMs();
+    if (h.toggle && now - h.toggle_ms > 1500) h.toggle = false;  // (not free in time: dropped, the switch stays as the game has it)
+    if (!in->reader_ok || (!h.toggle && now - h.check_ms < 200)) return;
+    h.check_ms = now;
+    ffr::Minimap mm;
+    ffr::UiState ui;
+    const bool ok = in->reader.ReadMinimap(host, mm, &ui) && mm.inner && mm.inner_vis;
+    const bool hidden = ok && mm.inner_vis == kCollapsed;
+    const bool field = ok && ui.Free() && !in->state.in_battle && !in->travel.Busy() && !in->drive.kind;
+    if (ok != h.known || hidden != h.hidden || field != h.field) {
+        if (h.known && ok && hidden != h.hidden) Log(host, EDEN_DSMOD_LOG_INFO, std::string("minimap: ") + (hidden ? "hidden" : "shown") + " by the game's switch");
+        h.known = ok, h.hidden = hidden, h.field = field;
         ++in->map_serial;
     }
-    const uint64_t now = NowMs();
-    if ((!want && !h.hidden) || now - h.check_ms < 200 || !in->reader_ok || !in->HelperAlive(now)) return;
-    h.check_ms = now;
-    ffr::Minimap m;
-    if (!in->reader.ReadMinimap(host, m)) return;  // no field HUD (the title, a map loading)
-    if (m.widget != h.widget) h.widget = m.widget, h.hidden = false, h.before = m.vis == kCollapsed ? 4 : m.vis;  // a new HUD
-    auto ask = [&](uint8_t vis) {
-        if (now - h.sent_ms < 400) return;  // (the helper serves it at the game's next frame; the read follows a little later)
-        if (in->helper.Visibility(m.widget, m.cls, m.fn, m.fn_cls, vis)) h.sent_ms = now;
-    };
-    if (want) {
-        if (m.vis != kCollapsed) {
-            h.before = m.vis;  // (the game may change it itself: hidden for a scene, its own again after)
-            ask(kCollapsed);
-            if (!h.logged) h.logged = true, Log(host, EDEN_DSMOD_LOG_INFO, "minimap: hidden on the top screen (was " + std::to_string(m.vis) + ")");
-        }
-        h.hidden = true;
-    } else if (m.vis == kCollapsed) {
-        ask(h.before);
-    } else {
-        h.hidden = false, h.logged = false;
-        Log(host, EDEN_DSMOD_LOG_INFO, "minimap: shown again (" + std::to_string(m.vis) + ")");
+    if (h.toggle && field && in->press == kBtnNone && now - h.pressed_ms > 600) {
+        in->press = kBtnRS;
+        h.toggle = false, h.pressed_ms = now;
+        Play(in, kSndCursor);
     }
 }
 
@@ -1090,6 +1122,14 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         if (v.map_ok && in->map_fallback && v.tab == ffr::kTabParty && v.member < 0) v.tab = ffr::kTabMap, in->map_fallback = false;
         in->frame = Frame(s.map);
         in->wframe = WorldFrame(s.map);
+        if (in->frame.mode == 1) {
+            std::lock_guard<std::mutex> lk(in->caps_mu);
+            const std::string k = in->frame.base.substr(std::strlen(kKeys));
+            if (!in->caps.count(k)) {
+                if (in->caps.size() >= 8) in->caps.clear();  // (a few places' worth; a key no longer known just reloads)
+                in->caps[k] = {in->frame.cap_px, in->frame.caps};
+            }
+        }
         if (s.map.map_id != in->state.map.map_id) in->world_view = false, in->card = -1;  // a new place: its own map first
         if (in->wframe.mode != 2 || in->frame.mode == 2) in->world_view = false;
         StepTalk(in, talk, s);
@@ -1146,12 +1186,11 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
     const bool on_map = in->view.tab == ffr::kTabMap && in->view.map_ok && in->state.in_game && in->state.save_ok && f.mode;
     host->publish_i64(host->userdata, "ffr.map.town", on_map && f.mode == 1);
     host->publish_i64(host->userdata, "ffr.map.world", on_map && f.mode == 2);
-    {  // the minimap switch under the zoom buttons: hide or show the game's minimap (dimmed while the guest helper is not running)
-        const bool alive = in->HelperAlive(NowMs());
+    {  // the minimap switch under the zoom buttons: the game's own minimap switch, as it stands (dimmed while it can't be pressed)
+        const auto& h = in->hud;
         host->publish_i64(host->userdata, "ffr.map.hud", on_map);
-        host->publish_i64(host->userdata, "ffr.map.hud_on", on_map && alive && !in->hud.want);
-        host->publish_i64(host->userdata, "ffr.map.hud_off", on_map && alive && in->hud.want);
-        if (on_map) host->publish_text(host->userdata, "ffr.map.hud_src", (std::string(kKeys) + (!alive ? "btn:hud_na" : in->hud.want ? "btn:hud_off" : "btn:hud")).c_str());
+        host->publish_i64(host->userdata, "ffr.map.hud_tap", on_map && h.known && h.field);
+        if (on_map) host->publish_text(host->userdata, "ffr.map.hud_src", (std::string(kKeys) + (!h.known ? "btn:hud_na" : h.hidden ? "btn:hud_off" : "btn:hud") + (h.known && !h.field ? ":dim" : "")).c_str());
     }
     if (on_map) {
         // The player 30 times a second; the last position is published on every tick, as the host keeps nothing between samples
@@ -1403,6 +1442,9 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         else return EDEN_DSMOD_FALSE;  // nothing the game would take now
         in->drive = d;
         return EDEN_DSMOD_TRUE;
+    } else if (a == "hud") {  // the minimap switch: the game's own RS press, sent by StepMinimap once the field is free
+        if (!in->hud.known || !in->hud.field || in->hud.toggle) return EDEN_DSMOD_FALSE;
+        in->hud.toggle = true, in->hud.toggle_ms = NowMs();
     } else if (a == "zoom") {  // the map's following zoom: in (> 0) or out, refused at the limit
         const int kind = in->frame.mode == 2 || (in->world_view && in->frame.mode == 1) ? 1 : 0;
         const double z = std::clamp(in->zoom[kind] * (arg > 0 ? kZoomStep : 1 / kZoomStep), kZoomMin[kind], kZoomMax[kind]);
@@ -1631,14 +1673,40 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         sink(receiver, uint32_t(im->w), uint32_t(im->h), im->rgba.data(), im->rgba.size());
         return true;
     }
-    if (k.rfind("cap:", 0) == 0) {
-        const ffr::Image* im = img(k.substr(4));
-        if (!im) return false;
-        // The capture in the middle square, transparent around it: the menu art ("bg:map") sits fixed behind the widget, so only
-        // the map moves when it follows the player
-        const int n = 1024, pad = int(std::lround(double(n) * kTownPad / kTownN)), w = n + 2 * pad;
+    if (k == "dot") {  // a person to talk to: the game's dot (12 of its 64-px icon square, white at 0.8), a faint rim to read on any map
+        ffr::Canvas c(64, 64);
+        c.Disc(32, 32, 7.2f, ffr::C(0x70000000));
+        c.Disc(32, 32, 6.f, ffr::C(0xCCFFFFFF));
+        return send(c);
+    }
+    if (k.rfind("caps:", 0) == 0) {
+        // A town's or dungeon's areas in the middle square, transparent around it (the menu art, "bg:", sits fixed behind the
+        // widget, so only the map moves when it follows the player): each capture in the land colour of the game's minimap
+        // (DA_MapLandProperty.DefaultProperty, linear 0.13 0.099 0.041) times its clarity, in the game's order
+        std::pair<int, std::vector<MapFrame::Cap>> e;
+        {
+            std::lock_guard<std::mutex> lk(in->caps_mu);
+            auto it = in->caps.find(k);
+            if (it == in->caps.end()) return false;
+            e = it->second;
+        }
+        const int n = std::clamp(e.first, 256, 2048), pad = int(std::lround(double(n) * kTownPad / kTownN)), w = n + 2 * pad;
         ffr::Canvas c(w, n);
-        c.Blit(*im, pad, 0, n, n, 0.95f, ffr::C(0xFFC4D4DE));
+        auto srgb = [](double lin) {
+            lin = std::clamp(lin, 0.0, 1.0);
+            const double v = lin <= 0.0031308 ? 12.92 * lin : 1.055 * std::pow(lin, 1 / 2.4) - 0.055;
+            return uint8_t(std::lround(v * 255));
+        };
+        bool any = false;
+        for (auto& l : e.second) {
+            const ffr::Image* im = img(l.tex);
+            if (!im) continue;
+            any = true;
+            const ffr::Rgba tint{srgb(0.13 * l.shade), srgb(0.099 * l.shade), srgb(0.041 * l.shade), 255};
+            const int x = pad + int(std::lround(l.x0 * n)), y = int(std::lround(l.y0 * n)), d = std::max(1, int(std::lround(l.w * n)));
+            c.Blit(*im, x, y, d, d, l.alpha, tint);
+        }
+        if (!any) return false;
         return send(c);
     }
     if (k.rfind("bg:", 0) == 0) {  // bg:<w>x<h>: the game's menu art (cover, aspect kept) at a widget's size, darkened so the map reads first
@@ -1684,7 +1752,7 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         const float frac = std::clamp(float(std::atof(k.c_str() + 5)), 0.02f, 1.f);
         const int n = kAreaPx;
         const float r = std::max(3.f, frac * n / 2 - 3);
-        const ffr::Rgba ring = ffr::C(0xFFF5CE3E), fill = ffr::C(0x48FFEFA6);  // a yellow ring over a light yellow wash
+        const ffr::Rgba ring = ffr::C(0xFFF5CE3E), fill = ffr::C(0x7BFFEFA6);  // a yellow ring over a light yellow wash
         std::vector<uint8_t> px(size_t(n) * n * 4, 0);
         const float lo = n / 2.f - r - 3, hi = n / 2.f + r + 3;
         for (int j = std::max(0, int(lo)); j < std::min(n, int(hi) + 1); ++j)
@@ -1749,8 +1817,10 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
             c.Disc(48, 48, 7, dot);
             c.Fill(46, 18, 4, 12, sight), c.Fill(46, 66, 4, 12, sight), c.Fill(18, 46, 12, 4, sight), c.Fill(66, 46, 12, 4, sight);
         }
-        if (b.rfind("hud", 0) == 0) {  // the game's minimap: hud (shown), hud_off (hidden: struck through), hud_na (no helper: dimmed)
-            const bool off = b == "hud_off", na = b == "hud_na";
+        if (b.rfind("hud", 0) == 0) {  // the game's minimap: hud (shown), hud_off (hidden: struck through), hud_na (no field HUD);
+            // ":dim": the switch can't be pressed now (a menu, a talk, a battle): dimmed, as it stands
+            const bool dim = b.size() > 4 && b.compare(b.size() - 4, 4, ":dim") == 0;
+            const bool off = b.rfind("hud_off", 0) == 0, na = b.rfind("hud_na", 0) == 0 || dim;
             const ffr::Rgba fg = na ? ffr::C(0xFF6A7884) : ink, bgc = ffr::C(0xF0101E28);
             c.Disc(48, 48, 24, fg);  // a round minimap with the player's arrow in it
             c.Disc(48, 48, 20, ffr::C(0xFF1E3A4C));

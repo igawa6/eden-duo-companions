@@ -7,6 +7,8 @@
 #include <cmath>
 
 #include <algorithm>
+#include <array>
+#include <map>
 #include <chrono>
 #include <cstddef>
 #include <cstdio>
@@ -34,7 +36,7 @@ constexpr int32_t kWorldMapId = 1000;  // the world map (DA_WldMapParameter.WldM
 constexpr uint64_t kSavePlayer = 0x28, kSaveUnitParams = 0x60, kSaveParty = 0x90, kSaveInventory = 0xa8, kSaveVisions = 0x118;
 constexpr size_t kUnitParamSize = 0xa0;
 constexpr uint64_t kMiniAreaMgr = 0x80, kMiniPropKey = 0x88, kMiniPlayerLoc = 0x170;
-constexpr uint64_t kAreaMgrMapDA = 0x38, kAreaMgrCurrent = 0x90;
+constexpr uint64_t kAreaMgrMapDA = 0x38, kAreaMgrAreaData = 0x40, kAreaMgrCurrent = 0x90;
 constexpr uint64_t kUiMapLandCaptureDA = 0x30, kLandCaptureMap = 0x30;
 constexpr uint64_t kBtlUnitMgr = 0x48, kBtlUnitList = 0x28, kBtlUnitParam = 0x838;
 // CPP_UnitParameter (not reflected; found live): unit id +0xf8, level +0x100, HP/MP/BP +0x10c..,
@@ -490,6 +492,15 @@ void Reader::ReadMap(GameState& s) {
         m.area_id = g_.Get<int32_t>(area_mgr + kAreaMgrCurrent);
         const uint64_t ui_map = g_.Get<uint64_t>(area_mgr + kAreaMgrMapDA);
         const uint64_t land = ui_map ? g_.Get<uint64_t>(ui_map + kUiMapLandCaptureDA) : 0;
+        // AreaDataMap: Map<int area, MapAreaData(0x20){Clarity.Color LinearColor +0, AreaBoxList}>: element 0x30. The colour is the
+        // area's clarity now (DA_MapArea.ClarityMap), as the game's minimap tints it.
+        std::map<int, std::array<float, 2>> clarity;  // area -> shade, opacity
+        ForEachMap(g_, area_mgr + kAreaMgrAreaData, 0x30, [&](uint64_t e) {
+            float c[4] = {};
+            if (g_.Read(e + 8, c, sizeof c) && std::isfinite(c[0]) && std::isfinite(c[3]))
+                clarity[g_.Get<int32_t>(e)] = {std::clamp(c[0], 0.f, 1.f), std::clamp(c[3], 0.f, 1.f)};
+            return clarity.size() < 256;
+        });
         if (land) {
             // Map<int, MapLandCaptureData(0x70)>: key 0, value 8, element 0x80
             ForEachMap(g_, land + kLandCaptureMap, 0x80, [&](uint64_t e) {
@@ -530,7 +541,15 @@ void Reader::ReadMap(GameState& s) {
                     });
                     if (is.texture.empty() || !(is.bw > 0 && is.bh > 0 && is.bw < 1e8 && is.bh < 1e8)) return true;
                     if (is.area == m.area_id) m.texture = is.texture, m.wx = is.wx, m.wy = is.wy, m.bw = is.bw, m.bh = is.bh;
-                    if (is.texture.find("/MapCapture/Wld/") != std::string::npos) m.islands.push_back(is);
+                    if (is.texture.find("/MapCapture/Wld/") != std::string::npos) {
+                        m.islands.push_back(is);
+                    } else if (m.layers.size() < 32) {
+                        // only what the game's minimap shows: an area it lists with some opacity (the current one always)
+                        const auto c = clarity.find(is.area);
+                        const bool here = is.area == m.area_id;
+                        const float shade = c != clarity.end() ? c->second[0] : 1.f, alpha = c != clarity.end() ? c->second[1] : here ? 1.f : 0.f;
+                        if (alpha > 0.01f && shade > 0.01f) m.layers.push_back({is.texture, is.wx, is.wy, is.bw, is.bh, shade, alpha, here, g_.Get<int32_t>(v + 0x80)});
+                    }
                     return m.islands.size() < 64;
                 });
                 return true;  // (go on: the world map's entry may come after)
@@ -552,6 +571,8 @@ void Reader::ReadMap(GameState& s) {
     uniq(m.islands);
     uniq(m.world_islands);
     m.world = !m.islands.empty();
+    if (m.world) m.layers.clear();
+    std::stable_sort(m.layers.begin(), m.layers.end(), [](const MapState::Layer& a, const MapState::Layer& b) { return a.prio < b.prio; });
     if (m.world) m.world_islands = m.islands;
     m.valid = m.map_id > 0;
     if (m.valid) m.name = MapName(m.map_id);
@@ -773,12 +794,13 @@ bool Reader::ReadUi(const EdenDsmodHostApi* host, UiState& u) {
 // property (+0x5a0, a WBP_MiniMapLayout_C: the map, its frame and its entries); the place name, the tracked quest and the
 // button hints are its siblings. UWidget.Visibility is at +0xdc. SetVisibility is one of UWidget's UFunctions (UStruct::Children
 // +0x48, UField::Next +0x28), looked up by name in the widget's class chain.
-constexpr uint64_t kFieldMinimap = 0x5a0, kWidgetVisibility = 0xdc;
-bool Reader::ReadMinimap(const EdenDsmodHostApi* host, Minimap& m) {
+constexpr uint64_t kFieldMinimap = 0x5a0, kWidgetVisibility = 0xdc, kLayoutMiniMap = 0x368;
+bool Reader::ReadMinimap(const EdenDsmodHostApi* host, Minimap& m, UiState* ui) {
     g_.Set(host);
     m = Minimap{};
     UiState u;
     if (!ReadUi(host, u)) return false;
+    if (ui) *ui = u;
     for (auto& [tag, stack] : layers_) {
         if (tag != "UI.Layer.Game") continue;
         const TArr wl = g_.Get<TArr>(stack + 0x190);
@@ -804,6 +826,9 @@ bool Reader::ReadMinimap(const EdenDsmodHostApi* host, Minimap& m) {
             }
             m.widget = mm, m.cls = mcls, m.fn = set_visibility_.addr, m.fn_cls = set_visibility_.cls;
             m.vis = g_.Get<uint8_t>(mm + kWidgetVisibility);
+            const uint64_t in = g_.Get<uint64_t>(mm + kLayoutMiniMap);
+            const uint64_t icls = in ? g_.Get<uint64_t>(in + 0x10) : 0;
+            if (icls && ClassName(icls) == "WBP_MiniMap_C") m.inner = in, m.inner_vis = g_.Get<uint8_t>(in + kWidgetVisibility);
             return true;
         }
     }
@@ -1112,7 +1137,7 @@ void Reader::ReadIcons(MapState& m) {
     // Map<int, MiniMapEntryData(0xd8)>: value +8, element 0xe8. In the value: ObjectData +0x60 (FieldObjectData: InteractTag +0x10,
     // RelatedQuestIdList +0x20, ReferenceActor soft pointer +0x30, whose FWeakObjectPtr is {index, serial}), BelongAreaId +0xb8,
     // bIsMarkedQuestTarget +0xbc.
-    constexpr size_t kMaxGoals = 16, kMaxIcons = 96;
+    constexpr size_t kMaxGoals = 16, kMaxIcons = 160;  // (people's dots too; the map keeps the other icons first)
     m.goals.clear();
     std::vector<WorldSpot> spots;
     int seen = 0;
@@ -1129,7 +1154,12 @@ void Reader::ReadIcons(MapState& m) {
         if (rel.data && rel.num > 0 && rel.num <= 16 && g_.Read(rel.data, ids, 4ull * size_t(rel.num))) nids = rel.num;
         bool tracked = false;
         const int kind = GoalKind(ids, nids, tail.goal & 1, tracked);
-        const char* icon = m.world || !shown || m.icons.size() >= kMaxIcons ? nullptr : IconForTag(Name(g_.Get<uint32_t>(v + 0x60 + 0x10)));
+        const char* icon = nullptr;
+        if (!m.world && shown && m.icons.size() < kMaxIcons) {
+            const std::string itag = Name(g_.Get<uint32_t>(v + 0x60 + 0x10));
+            icon = IconForTag(itag);
+            if (!icon && itag == "Field.Object.Interact.Type.Talk") icon = kDotIcon;  // (also under a quest giver's "!", as the game)
+        }
         const bool quest_place = m.world && (nids > 0 || (tail.goal & 1));  // (kept for the world view from a town)
         if (!icon && !kind && !quest_place) return ++seen < 4096;
         if (!m.world && tail.area > 0 && m.area_id > 0 && tail.area != m.area_id) return ++seen < 4096;

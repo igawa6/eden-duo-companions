@@ -59,8 +59,11 @@ struct Quest {
 // A point of interest the game's minimap shows (a shop, the inn, a save point), in land coordinates.
 struct MapIcon {
     double x = 0, y = 0, z = 0;
-    std::string icon;  // UI texture under Icon/MAP/, e.g. "ICON_MAP_L_Shop"
+    std::string icon;  // UI texture under Icon/MAP/, e.g. "ICON_MAP_L_Shop"; kDotIcon: a person to talk to (the game's dot)
 };
+// The game binds Talk to UI.Map.Icon.Point: DT_MapEntryIcon draws it with no texture, a 12 x 12 white rounded box at 0.8 (its icons
+// are 64 x 64)
+inline constexpr const char* kDotIcon = "@dot";
 
 // One island of the world map: its capture (MapCapture/Wld/Wld_<n>) and the square of land it covers.
 struct Island {
@@ -112,9 +115,13 @@ struct UiState {
 
 // The field HUD's minimap (WBP_FieldLayout_C.WBP_MiniMapLayout, a WBP_MiniMapLayout_C) and what the guest helper needs to hide it:
 // UWidget's SetVisibility (a UFunction) and its class. vis: the widget's Visibility (ESlateVisibility: 1 Collapsed, 4 its own).
+// inner: the map itself in it (WBP_MiniMapLayout_C.WBP_MiniMap +0x368, a WBP_MiniMap_C), the one the game's own switch (RS in the
+// field) collapses and shows again; inner_vis its Visibility (0 unknown).
 struct Minimap {
     uint64_t widget = 0, cls = 0, fn = 0, fn_cls = 0;
     uint8_t vis = 0;
+    uint64_t inner = 0;
+    uint8_t inner_vis = 0;
 };
 
 // The minimap's encounter sensor (WBP_EncountSensor): the pulse around the player that turns from green to yellow to red as a
@@ -134,6 +141,18 @@ struct MapState {
     std::string texture;  // container path of the area's capture, "" when unknown
     double wx = 0, wy = 0, bw = 0, bh = 0;  // capture world location and box size
     bool world = false;           // the world map (its islands), not one area's capture
+    // A town's or dungeon's areas as its minimap draws them: each capture in the game's live clarity for it
+    // (CPP_MiniMapAreaManager.AreaDataMap: the current area Clear, 1 at full opacity; the others Fainty, 0.6 at 0.75, or Hidden, 0:
+    // never drawn, nor any area the game does not list), in the game's order: by the capture's BasePriolity, the higher on top (a
+    // faint floor above can cross the current one, as on the game's minimap).
+    struct Layer {
+        std::string texture;
+        double wx = 0, wy = 0, bw = 0, bh = 0;
+        float shade = 1, alpha = 1;
+        bool here = false;
+        int prio = 0;
+    };
+    std::vector<Layer> layers;
     std::vector<Island> islands;  // world: every island with a capture
     std::vector<Island> world_islands;  // the world map's islands, read in any map (the world view from a town)
     std::vector<Landmark> landmarks;    // the places the world map shows
@@ -347,7 +366,7 @@ public:
     bool QuestSystem(const EdenDsmodHostApi* host, uint64_t& sub, uint64_t& cls);
     bool ReadUi(const EdenDsmodHostApi* host, UiState& u);  // a dozen reads; false when the layout is not found
     // The field's minimap widget, from the Game layer (calls ReadUi; a few reads). False when there is no field layout.
-    bool ReadMinimap(const EdenDsmodHostApi* host, Minimap& m);
+    bool ReadMinimap(const EdenDsmodHostApi* host, Minimap& m, UiState* ui = nullptr);
     bool ReadSensor(const EdenDsmodHostApi* host, EncounterSensor& e);
     // The conversation: the backlog and the talk window (calls ReadUi). False when the backlog is not found.
     bool ReadTalk(const EdenDsmodHostApi* host, TalkState& t);

@@ -119,15 +119,10 @@
    "view": "ffr_world_map",
    "enabled_bind": "ffr.map.world_reset"
   },
-  "hud_hide": {
-   "kind": "flag",
-   "flag": "ffr.hide_minimap",
-   "value": 1
-  },
-  "hud_show": {
-   "kind": "flag",
-   "flag": "ffr.hide_minimap",
-   "value": 0
+  "hud": {
+   "kind": "module",
+   "action": "hud",
+   "argument": 0
   },
   "mark": {
    "kind": "module",
@@ -292,6 +287,12 @@
    "button": "R",
    "frames": 4,
    "enabled_bind": "ffr.drv.r"
+  },
+  "ffr.press.rs": {
+   "kind": "button",
+   "button": "StickR",
+   "frames": 4,
+   "enabled_bind": "ffr.drv.rs"
   }
  },
  "enforce": [
@@ -332,6 +333,10 @@
    "every_ms": 1
   },
   {
+   "action": "ffr.press.rs",
+   "every_ms": 1
+  },
+  {
    "action": "ffr_town_map_home_reset",
    "every_ms": 1
   },
@@ -341,12 +346,10 @@
   }
  ],
  "flags": {
-  "ffr.turn_view": 0,
-  "ffr.hide_minimap": 0
+  "ffr.turn_view": 0
  },
  "persist_flags": [
-  "ffr.turn_view",
-  "ffr.hide_minimap"
+  "ffr.turn_view"
  ],
  "enforce_gate": {
   "point": "ffr.drv.pending",
@@ -1096,21 +1099,8 @@
       100
      ],
      "color": "#00000000",
-     "on_tap": "hud_hide",
-     "need_bind": "ffr.map.hud_on",
-     "haptic": "light"
-    },
-    {
-     "type": "rect",
-     "rect": [
-      1100,
-      362,
-      100,
-      100
-     ],
-     "color": "#00000000",
-     "on_tap": "hud_show",
-     "need_bind": "ffr.map.hud_off",
+     "on_tap": "hud",
+     "need_bind": "ffr.map.hud_tap",
      "haptic": "light"
     },
     {
