@@ -421,9 +421,13 @@ struct Instance {
     bool HelperAlive(uint64_t now) const { return helper.Bound() && helper_beat_ms && now - helper_beat_ms < 1000; }
     // The game's minimap on the top screen, as its own switch (RS in the field) leaves it: known (there is a field HUD), hidden. A
     // tap on the Map tab's switch asks for that same RS press (toggle), sent once the field is free; pressed_ms paces them.
+    // The game shows its minimap again in each new zone (a new WBP_MiniMap): want_hidden keeps the player's last choice, and for
+    // a while after the minimap comes back (restore_until) RS is pressed for them until it matches.
     struct Hud {
         bool known = false, hidden = false, field = false, toggle = false;
-        uint64_t check_ms = 0, pressed_ms = 0, toggle_ms = 0;
+        bool chosen = false, want_hidden = false;
+        uint64_t inner = 0;
+        uint64_t check_ms = 0, pressed_ms = 0, toggle_ms = 0, restore_until = 0;
     } hud;
     // The minimap's encounter sensor, read 10 times a second while the map is up: the pulse around the player on our map
     ffr::EncounterSensor sensor;
@@ -843,22 +847,35 @@ void StepMinimap(Instance* in, const EdenDsmodHostApi* host) {
     Instance::Hud& h = in->hud;
     const uint64_t now = NowMs();
     if (h.toggle && now - h.toggle_ms > 1500) h.toggle = false;  // (not free in time: dropped, the switch stays as the game has it)
-    if (!in->reader_ok || (!h.toggle && now - h.check_ms < 200)) return;
+    if (!in->reader_ok || (!h.toggle && now - h.check_ms < 200)) return;  // (a pending restore is checked at the usual pace)
     h.check_ms = now;
     ffr::Minimap mm;
     ffr::UiState ui;
     const bool ok = in->reader.ReadMinimap(host, mm, &ui) && mm.inner && mm.inner_vis;
     const bool hidden = ok && mm.inner_vis == kCollapsed;
     const bool field = ok && ui.Free() && !in->state.in_battle && !in->travel.Busy() && !in->drive.kind;
+    const bool fresh = ok && (!h.known || mm.inner != h.inner);  // a minimap (back) on screen: a new zone, or after a load
+    if (ok && !fresh && hidden != h.hidden) {  // switched on the same minimap: the player's choice (by RS, or our switch)
+        Log(host, EDEN_DSMOD_LOG_INFO, std::string("minimap: ") + (hidden ? "hidden" : "shown") + " by the game's switch");
+        h.chosen = true, h.want_hidden = hidden, h.restore_until = 0;
+    } else if (fresh) {
+        if (!h.chosen) h.chosen = true, h.want_hidden = hidden;
+        else if (hidden != h.want_hidden) {
+            h.restore_until = now + 15000;
+            Log(host, EDEN_DSMOD_LOG_INFO, std::string("minimap: new zone, putting it back ") + (h.want_hidden ? "hidden" : "shown"));
+        }
+    }
+    if (ok) h.inner = mm.inner;
     if (ok != h.known || hidden != h.hidden || field != h.field) {
-        if (h.known && ok && hidden != h.hidden) Log(host, EDEN_DSMOD_LOG_INFO, std::string("minimap: ") + (hidden ? "hidden" : "shown") + " by the game's switch");
         h.known = ok, h.hidden = hidden, h.field = field;
         ++in->map_serial;
     }
-    if (h.toggle && field && in->press == kBtnNone && now - h.pressed_ms > 600) {
+    if (h.restore_until && (now > h.restore_until || (ok && hidden == h.want_hidden))) h.restore_until = 0;
+    const bool restore = h.restore_until && ok && hidden != h.want_hidden && now - h.pressed_ms > 1500;
+    if ((h.toggle || restore) && field && in->press == kBtnNone && now - h.pressed_ms > 600) {
         in->press = kBtnRS;
+        if (h.toggle) Play(in, kSndCursor);
         h.toggle = false, h.pressed_ms = now;
-        Play(in, kSndCursor);
     }
 }
 
