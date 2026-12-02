@@ -1166,6 +1166,10 @@ The companion reads Pokémon artwork, UI icons, map art, font, and game text fro
 |:---:|:---:|:---:|
 | <img src="screenshots/final-fantasy-resonance/dialog-log.png" width="300" alt="FINAL FANTASY RESONANCE: Dialog log"> | <img src="screenshots/final-fantasy-resonance/turn-order.png" width="300" alt="FINAL FANTASY RESONANCE: Turn order"> | <img src="screenshots/final-fantasy-resonance/victory.png" width="300" alt="FINAL FANTASY RESONANCE: Victory"> |
 
+| Dungeon Map |
+|:---:|
+| <img src="screenshots/final-fantasy-resonance/dungeon-map.png" width="300" alt="FINAL FANTASY RESONANCE: Dungeon Map"> |
+
 The map, your party, your items, your quests and the battle on the second screen, drawn in the game's own look. Requires runtime 25 (Eden Duo 1.4.0 or later).
 
 - **Map.** The default tab. The current town's or dungeon's floor plan, or the world map with its islands over the game's sea chart, which stays still while the map moves and zooms. Your position and heading move live: you stay in the centre and the map moves around you, at the zoom you set with +/-, kept for the next visit. Drag or pinch to look around; Home brings the map back to you at the zoom on screen and follows you again. Shops, the inn and save points are marked with the game's own icons. On the world map, each esper's dwelling the game has marked (once you hear the rumor) shows with its own icon, and goes when the game removes it. The story objective is marked in gold and side quests in progress in blue. An arrow at the edge of the map points to each objective that is out of view.
