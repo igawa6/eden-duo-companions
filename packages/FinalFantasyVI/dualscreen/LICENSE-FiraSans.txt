@@ -1,5 +1,6 @@
 The text in this companion is drawn from a bitmap atlas (ff6_font.png) and glyph metrics
-(ff6_font.mfnt) rasterised from the Fira Sans Regular font, version 4.203.
+(ff6_font.mfnt) rasterised from the Fira Sans Regular font, version 4.203, by tools/ff6/make_font.py in the
+eden-duo-companions repository.
 
 Digitized data copyright 2012-2016, The Mozilla Foundation and Telefonica S.A.
 Fira Sans is a trademark of The Mozilla Corporation.

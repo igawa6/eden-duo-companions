@@ -31,7 +31,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(REPO, 'packages', 'FinalFantasyVI', 'dualscreen')
-VERSION = '1.0.0'
+VERSION = '1.0.1'
 
 W, H = 1240, 1080
 M, G, P = 32, 16, 24            # margin, gutter, window padding
@@ -367,13 +367,41 @@ def hp_bars(x, y, w, h, bind, max_bind, extra):
 # ================================================================================================ pages
 def page_waiting():
     pg = Page('waiting')
+    # With the module and the game's gallery bundle (ff6.art, 1.0.1): the game's own illustration of Terra on the Magitek
+    # armor over Narshe fills the page, read from the player's romfs by the module (module:ff6art), so the package carries
+    # no game art. The picture is 1322 x 972; the window keeps its shape and a slim strip below carries the text.
+    art = gate(need='ff6.art')
+    pad, ax = 8, G
+    aw = W - 2 * ax - 2 * pad                            # 1192
+    ah = round(aw * 972 / 1322)                          # 876
+    pg.add(window(ax, G, aw + 2 * pad, ah + 2 * pad, extra=art))
+    pg.add(solid(ax + pad, G + pad, aw, ah, '#FF000000', extra=art))
+    pg.add({"type": "image", "id": "art", "rect": [ax + pad, G + pad, aw, ah], "src": "module:ff6art:1",
+            "need_bind": "ff6.art"})
+    sy = G + ah + 2 * pad + G                            # the strip under the picture
+    sh = H - sy - G
+    pg.add(window(ax, sy, aw + 2 * pad, sh, extra=art))
+    pg.add(label(ax + 40, sy + 30, BODY, WHITE, text='FINAL FANTASY VI', extra=art))
+    pg.add(label(ax + 40, sy + 84, CAP, TEXT2, text='Pixel Remaster companion', extra=art))
+    pg.add(label(ax + aw + 2 * pad - 40, sy + 58, CAP, TEXT2, text='Waiting for a game to be loaded', align='right',
+                 extra=art))
+    # Without them (no module on another game version, or no bundle) the card in the middle, as in 1.0.0.
+    card = gate(need='!ff6.art')
     cw_, ch_ = 760, 304
     x, y = (W - cw_) // 2, (H - ch_) // 2 - 24
-    pg.add(window(x, y, cw_, ch_, r=12))
-    pg.add(label(W // 2, y + 88, TITLE, WHITE, text='FINAL FANTASY VI', align='center'))
-    pg.add(solid(W // 2 - 48, y + 144, 96, 2, GOLD))
-    pg.add(label(W // 2, y + 176, BODY, TEXT2, text='Pixel Remaster companion', align='center'))
-    pg.add(label(W // 2, y + 232, CAP, TEXT2, text='Waiting for a game to be loaded', align='center'))
+    pg.add(window(x, y, cw_, ch_, r=12, extra=card))
+    pg.add(label(W // 2, y + 88, TITLE, WHITE, text='FINAL FANTASY VI', align='center', extra=card))
+    pg.add(solid(W // 2 - 48, y + 144, 96, 2, GOLD, extra=card))
+    pg.add(label(W // 2, y + 176, BODY, TEXT2, text='Pixel Remaster companion', align='center', extra=card))
+    pg.add(label(W // 2, y + 232, CAP, TEXT2, text='Waiting for a game to be loaded', align='center',
+                 extra=merge(card, {"hide_bind": "module_error", "hide_eq": 1})))
+    # No module instance: on any game version but update v458752 the package's build_ids or the module's
+    # supports_build / create refuse the build and the host publishes module_error and module_error_message
+    # (a missing or failed library does the same). The page stays here because ff6.ready never turns 1.
+    pg.add(label(W // 2, y + 222, BODY, GOLD, text='Needs update v458752', align='center',
+                 extra=gate(need='module_error')))
+    pg.add(label(W // 2, y + 266, 3, TEXT2, bind='module_error_message', align='center',
+                 extra=gate(need='module_error')))
     return pg.json()
 
 

@@ -2016,9 +2016,19 @@ endif()
 # package's guest helper, native/helper/ff6_guest_helper.S. The helper is not built here: tools/ff6/build_helper_plan.py assembles
 # it (clang, aarch64-none-elf) from the player's own main and writes packages/FinalFantasyVI/dualscreen/guest/<build>/load-plan.json,
 # the same way tools/monster-sanctuary/build_helper_plan.py does for ms_guest_helper.S. No game assets are read or shipped.
-# Test: none yet (needs a running game).
+# Tests: dsmod-ff6, the build gate (all 32 bytes of the build ID) and two samples on fake guest memory, no game loaded and
+# a synthetic one-member save; dsmod-ff6-manifest (tools/ff6/test_manifest.py), the committed manifest is the generator's,
+# one build ID in the manifest, module and README, the waiting page's "Needs update v458752", and the font metrics.
 dsmod_add_module(dsmod-ff6 EXCLUDE_FROM_ALL
     TITLE 0100AA001415E000
     SOURCES 0100AA001415E000.cpp
     EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_texture_extensions)
 target_compile_options(dsmod-ff6 PRIVATE -Wall -Wextra -Werror)
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-ff6 KEEP_ASSERTS SOURCES 0100AA001415E000_test.cpp COMPILE_OPTIONS -Wall -Wextra -Werror)
+    find_package(Python3 COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME dsmod-ff6-manifest
+            COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/ff6/test_manifest.py")
+    endif()
+endif()
