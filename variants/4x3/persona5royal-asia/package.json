@@ -1,0 +1,24 @@
+{
+ "format": 1,
+ "type": "dual-screen-mod",
+ "title_id": "01004B10157F2000",
+ "name": "Persona 5 Royal live companion",
+ "version": "1.1.0+4x3.5",
+ "requires_module": true,
+ "module": {
+  "abi": 1,
+  "build_ids": [
+   "D4B150B29A931CD381E2A30318FC299F2B0EE36D000000000000000000000000"
+  ],
+  "libraries": {
+   "android-arm64-v8a": {
+    "path": "modules/android-arm64-v8a/01004B10157F2000.so",
+    "sha256": "d2b0b84896f40153269420a526d3ad23c4d83fdb378c7d0b32c74a99ca6308f3"
+   },
+   "linux-x86_64": {
+    "path": "modules/linux-x86_64/01004B10157F2000.so",
+    "sha256": "857fd415222751933f2929a963aa8c56477aabc3068adf4ca627303b9204e9b6"
+   }
+  }
+ }
+}

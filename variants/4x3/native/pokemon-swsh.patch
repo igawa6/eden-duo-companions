@@ -1,0 +1,16 @@
+diff --git a/native/modules/sw_modfont.cpp b/native/modules/sw_modfont.cpp
+index 290807e..b8f2173 100644
+--- a/native/modules/sw_modfont.cpp
++++ b/native/modules/sw_modfont.cpp
+@@ -710,8 +710,9 @@ void Font::Update(const EdenDsmodHostApi& host, sw_lang::Lang lang, std::uint64_
+     lang_seen_ = true;
+     lang_ = lang;
+     if (want == Kind::Latin) {
+-        // Latin from boot: the host's own BFFNT (nothing to do). After a CJK font: the module's copy.
+-        if (!target_ || *target_ == Kind::Latin) return;
++        // Serve every font from the same provider. A host BFFNT load queued at
++        // boot can otherwise replace the metrics after the first CJK epoch.
++        if (target_ == Kind::Latin) return;
+         std::vector<u8> bffnt;
+         if (!ReadAll(host, kBffntPath, kMaxFontBytes, bffnt)) return;
+         target_ = Kind::Latin;
