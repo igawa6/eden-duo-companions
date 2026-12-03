@@ -87,6 +87,7 @@ not require a separately distributed `libc++_shared.so`. ACNH diagnostics defaul
 | `dsmod-ffr` (runtime 25) | `0100606026F12000.so` |
 | `dsmod-totk` (runtime 22, opt-in) | `0100F2C0115B6000.so` |
 | `dsmod-rtdx` (runtime 18) | `01003D200BAA2000.so` |
+| `dsmod-ff6` (runtime 25, opt-in) | `0100AA001415E000.so` |
 | `dsmod-kirby` (runtime 17; research tools with `-DEDEN_KIRBY_BUILD_DEV=ON`, off by default) | `01006B601380E000.so` |
 | `dsmod-mlb` (runtime 22; research tools with `-DEDEN_MLB_BUILD_DEV=ON`, off by default) | `01006D0017F7A000.so` |
 | `dsmod-xc3` (runtime 25; the memory probe with `-DEDEN_XC3_BUILD_PROBE=ON`, off by default) | `010074F013262000.so` |
@@ -126,6 +127,11 @@ Its skip travel, marker, class, art, skill, gem, accessory, Soul Tree, quest and
 format-2 guest helper, [`helper/xc3_guest_helper.S`](helper/xc3_guest_helper.S). The committed
 `packages/XenobladeChronicles3/dualscreen/guest/<build>/load-plan.json` is built from it by
 `tools/xenoblade-chronicles-3/build_helper_plan.py`, from the player's own exefs `main`.
+
+The opt-in `dsmod-ff6` target is the FINAL FANTASY VI (Pixel Remaster) companion for update v458752. It
+writes nothing to the game except its one option, "Hide battle menu on top" (1.0.0 slides the Map picture between copies: it publishes the window onto the picture, `map.vx` / `map.vy` / `map.vz`, from the game's camera each sample; 0.9.1 turns the Map page the right way up and draws a facing arrow from the game's own minimap values, `map.dir` / `map.mx` / `map.my`; 0.9.0 adds the colour themes (flag `ff6.theme`, persisted; the page background and the base colour of every window are generated once per theme and gated on the flag) and a second layout pass, and publishes party/bparty `has_mp`, the status page layouts `party<i>.l3/.l4/.mp_l3/.mp_l4`, `enemy.layout`, `enemy<i>.st`, `bc.target` and `bc.empty`; 0.8.0 restyles every page from tools/ff6/gen_manifest.py and publishes ref.has_desc; 0.7.0: the package's guest helper `helper/ff6_guest_helper.S`, a format-2 load plan built by `tools/ff6/build_helper_plan.py` from the player's own `main`, `helper/FF6-HELPER.md`; the module only sets the option word and a lease in the helper's mailbox, `modules/ff6_helper_mailbox.h`) (0.3.1 publishes the battle values; 0.4.0 walks the game's own menu cursor through the runtime's gated button actions, the pattern of the FINAL FANTASY RESONANCE module; 0.5.0 adds read-only item, key item, esper and magic lists; 0.6.0 adds the Map page: the field minimap's render texture copied through the runtime's texture readback, `eden_dsmod_get_texture_extensions`), reads no game files and has no test target yet. Package it with
+`tools/build_dualscreen_package.py --package packages/FinalFantasyVI --module android-arm64-v8a=<stripped .so> --build-id E77331AA7883B588 --min-runtime 25`;
+see [`../packages/FinalFantasyVI/README.md`](../packages/FinalFantasyVI/README.md).
 
 ## Source provenance
 

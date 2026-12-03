@@ -21,6 +21,7 @@
 #   01006D0017F7A000-MarioAndLuigiBrothership-<ver>.dsmod.zip (opt-in GAMES=mlb)
 #   010012101468C000-MetroidPrimeRemasteredDS-<ver>.dsmod.zip (opt-in GAMES=mpr)
 #   010074F013262000-XenobladeChronicles3-<ver>.dsmod.zip (opt-in GAMES=xc3)
+#   0100AA001415E000-FinalFantasyVI-<ver>.dsmod.zip (opt-in GAMES=ff6)
 #
 # usage: tools/build_release.sh [out dir]            (default: dist)
 #
@@ -53,10 +54,11 @@
 #   MLB_LINUX_SO / MLB_ANDROID_SO       Mario & Luigi: Brothership (dsmod-mlb, opt-in GAMES=mlb)
 #   MPR_LINUX_SO / MPR_ANDROID_SO       Metroid Prime Remastered (dsmod-mpr, opt-in GAMES=mpr)
 #   XC3_LINUX_SO / XC3_ANDROID_SO       Xenoblade Chronicles 3 (dsmod-xc3, opt-in GAMES=xc3)
+#   FF6_LINUX_SO / FF6_ANDROID_SO       FINAL FANTASY VI (Pixel Remaster) (dsmod-ff6, opt-in GAMES=ff6)
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
 # LA_VERSION, MK8D_VERSION, WONDER_VERSION, LP_VERSION, LP_PEARL_VERSION, CTR_VERSION, DQ3_VERSION,
 # CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.0
-# FFR_VERSION to 1.0.6, TOTK_VERSION to 1.0.0, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.0, MLB_VERSION to 1.0.0, MPR_VERSION to 1.0.0 and XC3_VERSION to 1.0.0.
+# FFR_VERSION to 1.0.6, TOTK_VERSION to 1.0.0, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.0, MLB_VERSION to 1.0.0, MPR_VERSION to 1.0.0, XC3_VERSION to 1.0.0 and FF6_VERSION to 1.0.0.
 # GAMES selects which archives to build (default: "p5r dread la mk8d wonder acnh fe3h isaac
 # lp lp-pearl ctr dq3 ce p3p"); only the selected
 # games' modules are required.
@@ -138,6 +140,9 @@ if want mlb; then
 fi
 if want xc3; then
   : "${XC3_LINUX_SO:?set XC3_LINUX_SO}" "${XC3_ANDROID_SO:?set XC3_ANDROID_SO}"
+fi
+if want ff6; then
+  : "${FF6_LINUX_SO:?set FF6_LINUX_SO}" "${FF6_ANDROID_SO:?set FF6_ANDROID_SO}"
 fi
 PY=${PYTHON:-python3}
 export PYTHONDONTWRITEBYTECODE=1
@@ -322,5 +327,13 @@ if want xc3; then
   pkg XenobladeChronicles3 XenobladeChronicles3 "${XC3_VERSION:-1.0.0}" --min-runtime 25 \
     --module "linux-x86_64=$XC3_LINUX_SO" --module "android-arm64-v8a=$XC3_ANDROID_SO" \
     $(build_ids XenobladeChronicles3)
+fi
+if want ff6; then
+  # Update v458752 (main build E77331AA7883B588...). min_runtime 25: a format-2 guest helper and the R3 button.
+  # The load plan (dualscreen/guest/<build>/load-plan.json) comes from tools/ff6/build_helper_plan.py.
+  # shellcheck disable=SC2046
+  pkg FinalFantasyVI FinalFantasyVI "${FF6_VERSION:-1.0.0}" --min-runtime 25 \
+    --module "linux-x86_64=$FF6_LINUX_SO" --module "android-arm64-v8a=$FF6_ANDROID_SO" \
+    $(build_ids FinalFantasyVI)
 fi
 (cd "$OUT" && sha256sum ./*.dsmod.zip)

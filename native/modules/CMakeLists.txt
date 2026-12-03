@@ -2010,3 +2010,15 @@ if(BUILD_TESTING AND NOT ANDROID)
     dsmod_add_test(dsmod-xc3-fog KEEP_ASSERTS SOURCES xc3_fog_test.cpp xc3_fog.cpp)
     dsmod_add_test(dsmod-xc3-chars KEEP_ASSERTS SOURCES xc3_chars_test.cpp xc3_chars.cpp)
 endif()
+
+# FINAL FANTASY VI (Pixel Remaster) update v458752 (build E77331AA7883B588): party, gil, play time, counters and battle read from
+# the game's UserDataManager (Unity IL2CPP); the one option that changes the game, "Hide battle menu on top" (0.7.0), goes through the
+# package's guest helper, native/helper/ff6_guest_helper.S. The helper is not built here: tools/ff6/build_helper_plan.py assembles
+# it (clang, aarch64-none-elf) from the player's own main and writes packages/FinalFantasyVI/dualscreen/guest/<build>/load-plan.json,
+# the same way tools/monster-sanctuary/build_helper_plan.py does for ms_guest_helper.S. No game assets are read or shipped.
+# Test: none yet (needs a running game).
+dsmod_add_module(dsmod-ff6 EXCLUDE_FROM_ALL
+    TITLE 0100AA001415E000
+    SOURCES 0100AA001415E000.cpp
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_texture_extensions)
+target_compile_options(dsmod-ff6 PRIVATE -Wall -Wextra -Werror)
