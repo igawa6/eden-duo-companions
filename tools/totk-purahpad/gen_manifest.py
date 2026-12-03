@@ -263,10 +263,10 @@ def build_ready_page(orig_minimap: dict):
     for aidx, aname_bind, aicon in abilities:
         ax = 24 + aidx * 200
         w.extend([
-            {"type": "rect", "rect": [ax, 858, 192, 118], "bg": PANEL_CARD, "color": GOLD_DIM, "frame": 1, "on_tap": f"ability_{aidx}"},
+            {"type": "rect", "rect": [ax, 858, 192, 118], "bg": PANEL_CARD, "color": GOLD_DIM, "frame": 1, "need_bind": f"totk.ability.{aidx}.vis", "on_tap": f"ability_{aidx}"},
             {"type": "rect", "rect": [ax, 858, 192, 118], "bg": PANEL_ACTIVE, "color": ZONAI_TEAL, "frame": 3, "need_bind": f"totk.ability.{aidx}.sel", "on_tap": f"ability_{aidx}"},
-            {"type": "image", "rect": [ax + 64, 866, 64, 64], "src": aicon, "on_tap": f"ability_{aidx}"},
-            {"type": "label", "rect": [ax + 96, 942, 184, 0], "bind_text": aname_bind, "max_lines": 1, "text_scale": 3, "align": "center", "color": CREAM_TEXT, "outline": OUTLINE_COL, "outline_px": 2, "on_tap": f"ability_{aidx}"},
+            {"type": "image", "rect": [ax + 64, 866, 64, 64], "src": aicon, "need_bind": f"totk.ability.{aidx}.vis", "on_tap": f"ability_{aidx}"},
+            {"type": "label", "rect": [ax + 96, 942, 184, 0], "bind_text": aname_bind, "max_lines": 1, "text_scale": 3, "align": "center", "color": CREAM_TEXT, "outline": OUTLINE_COL, "outline_px": 2, "need_bind": f"totk.ability.{aidx}.vis", "on_tap": f"ability_{aidx}"},
         ])
 
     # BOOT / WAITING OVERLAY (visible until save/world is loaded)
@@ -497,10 +497,10 @@ def build_inventory_page():
     for tidx, tico in cat_icons:
         ty = 76 + tidx * 112
         w.extend([
-            {"type": "rect", "rect": [18, ty, 76, 104], "bg": PANEL_CARD, "color": GOLD_DIM, "frame": 1, "on_tap": f"inv_tab_{tidx}", "on_swipe_left": "inv_tab_next", "on_swipe_right": "inv_tab_prev"},
+            {"type": "rect", "rect": [18, ty, 76, 104], "bg": PANEL_CARD, "color": GOLD_DIM, "frame": 1, "need_bind": f"totk.inv.tab.{tidx}.vis", "on_tap": f"inv_tab_{tidx}", "on_swipe_left": "inv_tab_next", "on_swipe_right": "inv_tab_prev"},
             {"type": "rect", "rect": [18, ty, 76, 104], "bg": PANEL_ACTIVE, "color": ZONAI_TEAL, "frame": 3, "need_bind": f"totk.inv.tab.{tidx}.sel", "on_tap": f"inv_tab_{tidx}", "on_swipe_left": "inv_tab_next", "on_swipe_right": "inv_tab_prev"},
             {"type": "rect", "rect": [12, ty + 14, 6, 76], "bg": ZONAI_TEAL, "color": "#00000000", "need_bind": f"totk.inv.tab.{tidx}.sel"},
-            {"type": "image", "rect": [30, ty + 26, 52, 52], "src": tico, "on_tap": f"inv_tab_{tidx}", "on_swipe_left": "inv_tab_next", "on_swipe_right": "inv_tab_prev"},
+            {"type": "image", "rect": [30, ty + 26, 52, 52], "src": tico, "need_bind": f"totk.inv.tab.{tidx}.vis", "on_tap": f"inv_tab_{tidx}", "on_swipe_left": "inv_tab_next", "on_swipe_right": "inv_tab_prev"},
         ])
 
     # GEAR 3-COLUMN GRID (ARMES / ARCS / BOUCLIERS / ARMURES: 3x3 = 9 items visible)
@@ -1249,11 +1249,14 @@ def main():
         },
     ]
 
+    if "module" in d:
+        d["module"]["build_ids"] = ["6F32C68DD3BC7D77", "277178B7DBA1B6D4"]
+
     unsupported_overlay = [
         {"type": "rect", "rect": [0, 0, 1240, 1080], "bg": "#F4090F13", "color": GOLD_BORDER, "frame": 2, "need_bind": "!module_ready"},
-        {"type": "label", "rect": [620, 390, 1060, 0], "text": "Requires game version 1.0.0 - 1.2.0", "text_scale": 6, "align": "center", "color": GOLD_BORDER, "outline": OUTLINE_COL, "outline_px": 3, "wrap_width": 1060, "need_bind": "!module_ready"},
+        {"type": "label", "rect": [620, 390, 1060, 0], "text": "Requires game version 1.2.0 or 1.4.3", "text_scale": 6, "align": "center", "color": GOLD_BORDER, "outline": OUTLINE_COL, "outline_px": 3, "wrap_width": 1060, "need_bind": "!module_ready"},
         {"type": "label", "rect": [620, 490, 1040, 0], "bind_text": "module_error", "text_scale": 3, "align": "center", "color": SUB_TEXT, "wrap_width": 1040, "need_bind": "!module_ready"},
-        {"type": "label", "rect": [620, 580, 1040, 0], "text": "Supported: 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0", "text_scale": 3, "align": "center", "color": ZONAI_TEAL, "wrap_width": 1040, "need_bind": "!module_ready"},
+        {"type": "label", "rect": [620, 580, 1040, 0], "text": "Supported: 1.2.0 (6F32C68DD3BC7D77), 1.4.3 (277178B7DBA1B6D4)", "text_scale": 3, "align": "center", "color": ZONAI_TEAL, "wrap_width": 1040, "need_bind": "!module_ready"},
     ]
     for p in d["pages"]:
         p["widgets"].extend(unsupported_overlay)

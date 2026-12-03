@@ -12,16 +12,13 @@
   "module": {
     "abi": 1,
     "build_ids": [
-      "082CE09B06E33A12",
-      "D5AD6AC71EF53E3E",
-      "B424BE150A8E7D78",
-      "9A10ED9435C06733",
-      "6F32C68DD3BC7D77"
+      "6F32C68DD3BC7D77",
+      "277178B7DBA1B6D4"
     ],
     "libraries": {
       "android-arm64-v8a": {
         "path": "modules/android-arm64-v8a/0100F2C0115B6000.so",
-        "sha256": "ae07035a3b6f63999847847a99b0eb3edb87dd1b670b4e7436bb792fb1e69bf6"
+        "sha256": "2d0d3b8d4a3d02e08f4d94063915efd698952f8ba6cdfe2f3ff6b237b116973a"
       }
     }
   },
@@ -3501,6 +3498,7 @@
           "bg": "#F416242C",
           "color": "#889A8450",
           "frame": 1,
+          "need_bind": "totk.ability.0.vis",
           "on_tap": "ability_0"
         },
         {
@@ -3526,6 +3524,7 @@
             64
           ],
           "src": "module:totk:ability/ultrahand",
+          "need_bind": "totk.ability.0.vis",
           "on_tap": "ability_0"
         },
         {
@@ -3543,6 +3542,7 @@
           "color": "#FFF8F3E0",
           "outline": "#CC060B0E",
           "outline_px": 2,
+          "need_bind": "totk.ability.0.vis",
           "on_tap": "ability_0",
           "wrap_width": 184
         },
@@ -3557,6 +3557,7 @@
           "bg": "#F416242C",
           "color": "#889A8450",
           "frame": 1,
+          "need_bind": "totk.ability.1.vis",
           "on_tap": "ability_1"
         },
         {
@@ -3582,6 +3583,7 @@
             64
           ],
           "src": "module:totk:ability/fuse",
+          "need_bind": "totk.ability.1.vis",
           "on_tap": "ability_1"
         },
         {
@@ -3599,6 +3601,7 @@
           "color": "#FFF8F3E0",
           "outline": "#CC060B0E",
           "outline_px": 2,
+          "need_bind": "totk.ability.1.vis",
           "on_tap": "ability_1",
           "wrap_width": 184
         },
@@ -3613,6 +3616,7 @@
           "bg": "#F416242C",
           "color": "#889A8450",
           "frame": 1,
+          "need_bind": "totk.ability.2.vis",
           "on_tap": "ability_2"
         },
         {
@@ -3638,6 +3642,7 @@
             64
           ],
           "src": "module:totk:ability/ascend",
+          "need_bind": "totk.ability.2.vis",
           "on_tap": "ability_2"
         },
         {
@@ -3655,6 +3660,7 @@
           "color": "#FFF8F3E0",
           "outline": "#CC060B0E",
           "outline_px": 2,
+          "need_bind": "totk.ability.2.vis",
           "on_tap": "ability_2",
           "wrap_width": 184
         },
@@ -3669,6 +3675,7 @@
           "bg": "#F416242C",
           "color": "#889A8450",
           "frame": 1,
+          "need_bind": "totk.ability.3.vis",
           "on_tap": "ability_3"
         },
         {
@@ -3694,6 +3701,7 @@
             64
           ],
           "src": "module:totk:ability/recall",
+          "need_bind": "totk.ability.3.vis",
           "on_tap": "ability_3"
         },
         {
@@ -3711,6 +3719,7 @@
           "color": "#FFF8F3E0",
           "outline": "#CC060B0E",
           "outline_px": 2,
+          "need_bind": "totk.ability.3.vis",
           "on_tap": "ability_3",
           "wrap_width": 184
         },
@@ -3725,6 +3734,7 @@
           "bg": "#F416242C",
           "color": "#889A8450",
           "frame": 1,
+          "need_bind": "totk.ability.4.vis",
           "on_tap": "ability_4"
         },
         {
@@ -3750,6 +3760,7 @@
             64
           ],
           "src": "module:totk:ability/autobuild",
+          "need_bind": "totk.ability.4.vis",
           "on_tap": "ability_4"
         },
         {
@@ -3767,6 +3778,7 @@
           "color": "#FFF8F3E0",
           "outline": "#CC060B0E",
           "outline_px": 2,
+          "need_bind": "totk.ability.4.vis",
           "on_tap": "ability_4",
           "wrap_width": 184
         },
@@ -3781,6 +3793,7 @@
           "bg": "#F416242C",
           "color": "#889A8450",
           "frame": 1,
+          "need_bind": "totk.ability.5.vis",
           "on_tap": "ability_5"
         },
         {
@@ -3806,6 +3819,7 @@
             64
           ],
           "src": "module:totk:ability/camera",
+          "need_bind": "totk.ability.5.vis",
           "on_tap": "ability_5"
         },
         {
@@ -3823,6 +3837,7 @@
           "color": "#FFF8F3E0",
           "outline": "#CC060B0E",
           "outline_px": 2,
+          "need_bind": "totk.ability.5.vis",
           "on_tap": "ability_5",
           "wrap_width": 184
         },
@@ -4115,7 +4130,7 @@
             1060,
             0
           ],
-          "text": "Requires game version 1.0.0 - 1.2.0",
+          "text": "Requires game version 1.2.0 or 1.4.3",
           "text_scale": 6,
           "align": "center",
           "color": "#FFD4B872",
@@ -4147,7 +4162,7 @@
             1040,
             0
           ],
-          "text": "Supported: 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0",
+          "text": "Supported: 1.2.0 (6F32C68DD3BC7D77), 1.4.3 (277178B7DBA1B6D4)",
           "text_scale": 3,
           "align": "center",
           "color": "#FF3CE8B5",
@@ -7182,7 +7197,7 @@
             1060,
             0
           ],
-          "text": "Requires game version 1.0.0 - 1.2.0",
+          "text": "Requires game version 1.2.0 or 1.4.3",
           "text_scale": 6,
           "align": "center",
           "color": "#FFD4B872",
@@ -7214,7 +7229,7 @@
             1040,
             0
           ],
-          "text": "Supported: 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0",
+          "text": "Supported: 1.2.0 (6F32C68DD3BC7D77), 1.4.3 (277178B7DBA1B6D4)",
           "text_scale": 3,
           "align": "center",
           "color": "#FF3CE8B5",
@@ -7640,6 +7655,7 @@
           "bg": "#F416242C",
           "color": "#889A8450",
           "frame": 1,
+          "need_bind": "totk.inv.tab.0.vis",
           "on_tap": "inv_tab_0",
           "on_swipe_left": "inv_tab_next",
           "on_swipe_right": "inv_tab_prev"
@@ -7681,6 +7697,7 @@
             52
           ],
           "src": "module:totk:ui/pouch_tab/0",
+          "need_bind": "totk.inv.tab.0.vis",
           "on_tap": "inv_tab_0",
           "on_swipe_left": "inv_tab_next",
           "on_swipe_right": "inv_tab_prev"
@@ -7696,6 +7713,7 @@
           "bg": "#F416242C",
           "color": "#889A8450",
           "frame": 1,
+          "need_bind": "totk.inv.tab.1.vis",
           "on_tap": "inv_tab_1",
           "on_swipe_left": "inv_tab_next",
           "on_swipe_right": "inv_tab_prev"
@@ -7737,6 +7755,7 @@
             52
           ],
           "src": "module:totk:ui/pouch_tab/1",
+          "need_bind": "totk.inv.tab.1.vis",
           "on_tap": "inv_tab_1",
           "on_swipe_left": "inv_tab_next",
           "on_swipe_right": "inv_tab_prev"
@@ -7752,6 +7771,7 @@
           "bg": "#F416242C",
           "color": "#889A8450",
           "frame": 1,
+          "need_bind": "totk.inv.tab.2.vis",
           "on_tap": "inv_tab_2",
           "on_swipe_left": "inv_tab_next",
           "on_swipe_right": "inv_tab_prev"
@@ -7793,6 +7813,7 @@
             52
           ],
           "src": "module:totk:ui/pouch_tab/2",
+          "need_bind": "totk.inv.tab.2.vis",
           "on_tap": "inv_tab_2",
           "on_swipe_left": "inv_tab_next",
           "on_swipe_right": "inv_tab_prev"
@@ -7808,6 +7829,7 @@
           "bg": "#F416242C",
           "color": "#889A8450",
           "frame": 1,
+          "need_bind": "totk.inv.tab.3.vis",
           "on_tap": "inv_tab_3",
           "on_swipe_left": "inv_tab_next",
           "on_swipe_right": "inv_tab_prev"
@@ -7849,6 +7871,7 @@
             52
           ],
           "src": "module:totk:ui/pouch_tab/3",
+          "need_bind": "totk.inv.tab.3.vis",
           "on_tap": "inv_tab_3",
           "on_swipe_left": "inv_tab_next",
           "on_swipe_right": "inv_tab_prev"
@@ -7864,6 +7887,7 @@
           "bg": "#F416242C",
           "color": "#889A8450",
           "frame": 1,
+          "need_bind": "totk.inv.tab.4.vis",
           "on_tap": "inv_tab_4",
           "on_swipe_left": "inv_tab_next",
           "on_swipe_right": "inv_tab_prev"
@@ -7905,6 +7929,7 @@
             52
           ],
           "src": "module:totk:ui/pouch_tab/4",
+          "need_bind": "totk.inv.tab.4.vis",
           "on_tap": "inv_tab_4",
           "on_swipe_left": "inv_tab_next",
           "on_swipe_right": "inv_tab_prev"
@@ -7920,6 +7945,7 @@
           "bg": "#F416242C",
           "color": "#889A8450",
           "frame": 1,
+          "need_bind": "totk.inv.tab.5.vis",
           "on_tap": "inv_tab_5",
           "on_swipe_left": "inv_tab_next",
           "on_swipe_right": "inv_tab_prev"
@@ -7961,6 +7987,7 @@
             52
           ],
           "src": "module:totk:ui/pouch_tab/5",
+          "need_bind": "totk.inv.tab.5.vis",
           "on_tap": "inv_tab_5",
           "on_swipe_left": "inv_tab_next",
           "on_swipe_right": "inv_tab_prev"
@@ -7976,6 +8003,7 @@
           "bg": "#F416242C",
           "color": "#889A8450",
           "frame": 1,
+          "need_bind": "totk.inv.tab.6.vis",
           "on_tap": "inv_tab_6",
           "on_swipe_left": "inv_tab_next",
           "on_swipe_right": "inv_tab_prev"
@@ -8017,6 +8045,7 @@
             52
           ],
           "src": "module:totk:ui/pouch_tab/6",
+          "need_bind": "totk.inv.tab.6.vis",
           "on_tap": "inv_tab_6",
           "on_swipe_left": "inv_tab_next",
           "on_swipe_right": "inv_tab_prev"
@@ -8032,6 +8061,7 @@
           "bg": "#F416242C",
           "color": "#889A8450",
           "frame": 1,
+          "need_bind": "totk.inv.tab.7.vis",
           "on_tap": "inv_tab_7",
           "on_swipe_left": "inv_tab_next",
           "on_swipe_right": "inv_tab_prev"
@@ -8073,6 +8103,7 @@
             52
           ],
           "src": "module:totk:ui/pouch_tab/7",
+          "need_bind": "totk.inv.tab.7.vis",
           "on_tap": "inv_tab_7",
           "on_swipe_left": "inv_tab_next",
           "on_swipe_right": "inv_tab_prev"
@@ -17302,7 +17333,7 @@
             1060,
             0
           ],
-          "text": "Requires game version 1.0.0 - 1.2.0",
+          "text": "Requires game version 1.2.0 or 1.4.3",
           "text_scale": 6,
           "align": "center",
           "color": "#FFD4B872",
@@ -17334,7 +17365,7 @@
             1040,
             0
           ],
-          "text": "Supported: 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0",
+          "text": "Supported: 1.2.0 (6F32C68DD3BC7D77), 1.4.3 (277178B7DBA1B6D4)",
           "text_scale": 3,
           "align": "center",
           "color": "#FF3CE8B5",
@@ -18423,7 +18454,7 @@
             1060,
             0
           ],
-          "text": "Requires game version 1.0.0 - 1.2.0",
+          "text": "Requires game version 1.2.0 or 1.4.3",
           "text_scale": 6,
           "align": "center",
           "color": "#FFD4B872",
@@ -18455,7 +18486,7 @@
             1040,
             0
           ],
-          "text": "Supported: 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0",
+          "text": "Supported: 1.2.0 (6F32C68DD3BC7D77), 1.4.3 (277178B7DBA1B6D4)",
           "text_scale": 3,
           "align": "center",
           "color": "#FF3CE8B5",
@@ -19751,7 +19782,7 @@
             1060,
             0
           ],
-          "text": "Requires game version 1.0.0 - 1.2.0",
+          "text": "Requires game version 1.2.0 or 1.4.3",
           "text_scale": 6,
           "align": "center",
           "color": "#FFD4B872",
@@ -19783,7 +19814,7 @@
             1040,
             0
           ],
-          "text": "Supported: 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0",
+          "text": "Supported: 1.2.0 (6F32C68DD3BC7D77), 1.4.3 (277178B7DBA1B6D4)",
           "text_scale": 3,
           "align": "center",
           "color": "#FF3CE8B5",

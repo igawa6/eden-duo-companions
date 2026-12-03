@@ -81,23 +81,25 @@ int main() {
     Check(eden_dsmod_get_font_extensions(EDEN_DSMOD_FONT_EXT_VERSION, EDEN_DSMOD_FONT_EXT_HASH) != nullptr,
           "font extensions table");
 
-    // Build gate: game versions 1.0.0 to 1.2.0 only (16-digit prefix of the main build id,
-    // either case, full 64-digit ids too).
+    // Build gate: game versions 1.2.0 and 1.4.3 only (16-digit prefix of the main build id,
+    // either case, full 64-digit ids too). Older builds (1.0.0 - 1.1.2) have incomplete feature
+    // parity and are refused.
     const char* const supported[] = {
-        "082CE09B06E33A12", // 1.0.0
-        "D5AD6AC71EF53E3E", // 1.1.0
-        "B424BE150A8E7D78", // 1.1.1
-        "9A10ED9435C06733", // 1.1.2
         "6F32C68DD3BC7D77", // 1.2.0
         "6f32c68dd3bc7d77",
         "6F32C68DD3BC7D77AA714B80E92A096A737CDA77000000000000000000000000",
+        "277178B7DBA1B6D4", // 1.4.3
+        "277178b7dba1b6d4",
+        "277178B7DBA1B6D4949A84778D4ABC58B31B34F5000000000000000000000000",
     };
     for (const char* id : supported) {
         Check(api->supports_build(id) == EDEN_DSMOD_TRUE, (std::string("accepts ") + id).c_str());
     }
     const char* const refused[] = {
-        "277178B7DBA1B6D4", // 1.4.3: the other Tears of the Kingdom companion
-        "277178B7DBA1B6D4949A84778D4ABC58B31B34F5000000000000000000000000",
+        "082CE09B06E33A12", // 1.0.0: incomplete features on device
+        "D5AD6AC71EF53E3E", // 1.1.0: incomplete features on device
+        "B424BE150A8E7D78", // 1.1.1
+        "9A10ED9435C06733", // 1.1.2
         "9B4E43650501A4D4", // 1.2.1
         "0123456789ABCDEF", // random
         "6F32C68DD3BC7D7",  // too short
@@ -125,8 +127,16 @@ int main() {
     if (instance) {
         api->sample(instance, &host);
         api->tick(instance, &host);
-        Check(g_writes == 0, "no game writes on an empty host");
+        Check(g_writes == 0, "no game writes on an empty host (1.2.0)");
         api->destroy(instance);
+    }
+    void* instance143 = api->create(&host, "{\"_build_id\":\"277178B7DBA1B6D4\",\"_build_match\":true}");
+    Check(instance143 != nullptr, "create on an empty host (1.4.3)");
+    if (instance143) {
+        api->sample(instance143, &host);
+        api->tick(instance143, &host);
+        Check(g_writes == 0, "no game writes on an empty host (1.4.3)");
+        api->destroy(instance143);
     }
     api->destroy(nullptr);
 
