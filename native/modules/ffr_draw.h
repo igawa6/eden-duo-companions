@@ -61,9 +61,10 @@ public:
     void BlitRotated(const Image& src, float cx, float cy, float size, float deg, float alpha = 1.f);
     // Nine-slice blit: border b (source px) scaled by s.
     void NineSlice(const Image& src, int x, int y, int w, int h, int b, float s = 1.f, float alpha = 1.f, Rgba tint = {255, 255, 255, 255});
-    // Text with its baseline at y. Returns the advance width. maxw > 0 ellipsizes.
+    // Text with its baseline at y. Returns the advance width. maxw > 0 ellipsizes. slant > 0 leans it right (an italic made
+    // from an upright face: each row moves by slant px per px above the baseline).
     float Text(const Font& f, const std::string& s, float x, float y, float px, Rgba c, Align a = Align::Left, float maxw = 0,
-               Rgba shadow = {0, 0, 0, 0});
+               Rgba shadow = {0, 0, 0, 0}, float slant = 0);
     void SetClip(int x, int y, int w, int h);
     void ResetClip() { SetClip(0, 0, w_, h_); }
     // Blits fade out horizontally between x0 (opaque) and x1 (clear); x1 == x0 turns it off.

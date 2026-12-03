@@ -7,7 +7,13 @@ Requires runtime 25 (Eden Duo 1.4.0 or later). Tested on Peanuts Native on an AY
 - **Map.** The default tab. The current town's or dungeon's floor plan, or the world map with its islands over the game's sea chart,
   which stays still while the map moves and zooms. Your position and heading move live: you stay in the centre and the map moves around you, at the zoom you set with +/-, kept for the next visit.
   Drag or pinch to look around; Home brings the map back to you at the zoom on screen and follows you again. Shops, the inn and save points
-  are marked with the game's own icons. The story objective is marked in gold and side quests in progress in blue, and an arrow
+  are marked with the game's own icons. On the world map, each esper's dwelling the game has marked (once you hear the rumor)
+  shows with its own icon, and goes when the game removes it. Doors, the airship, the colosseum and the quest givers are marked
+  as the game's minimap marks them, and the people you can talk to show as small dots under the other icons. In a town or dungeon,
+  the floor you are on is drawn clear and the dungeon's other floors faint around it. A pulse around you grows and changes colour
+  (green, yellow, red) as a random battle comes closer, as on the game's minimap. A minimap switch under the zoom buttons follows
+  the game's own and hides or shows the game's minimap on the top screen; the Home button is lit while the map follows you.
+  The story objective is marked in gold and side quests in progress in blue, and an arrow
   at the edge of the map points to each objective that is out of view.
 - **Fast travel.** On the world map, the places you know are marked with their names; tap one for its card, then Fast Travel. The game's own
   travel runs, with its own rules: no travel out of a dungeon, during a story event or to a place you have not visited yet, and
@@ -27,6 +33,7 @@ Requires runtime 25 (Eden Duo 1.4.0 or later). Tested on Peanuts Native on an AY
   Everything said so far, over a blurred copy of the scene: the one speaking stands on the left in the game's own portrait, each
   line has the speaker's face and name, and the newest is framed in gold. Swipe to go back; Latest returns to the newest line.
   The game keeps only its last 30 lines (its backlog); the companion keeps the whole conversation.
+  Italic and bold words are shown as the game shows them, in the dialog log, the quests' story and the items' descriptions.
 - **Battle.** Opens by itself in a battle and takes the whole screen; the tabs come back when it ends. It shows enemies on the left and the
   party and any guest ally on the right, with HP and MP, a tag on staggered enemies, and each vision beside the character it is equipped to.
 - **Turn order.** A switch in the battle header (Commands, Turn Order) shows the game's timeline over a blurred copy of the
@@ -41,6 +48,8 @@ Requires runtime 25 (Eden Duo 1.4.0 or later). Tested on Peanuts Native on an AY
 
 Battle commands are sent as ordinary button presses, one at a time, and only while the game shows the matching menu. A press of A
 goes out only once the game's own cursor is on the tapped entry or target.
+The Map tab's minimap switch presses the right stick (RS), the game's own minimap switch, for you, and only while the field is
+free. The game shows its minimap again in every new zone, so the companion presses RS again there to keep your choice.
 
 Fast travel, items, equipment, quest tracking and the menu sounds use a guest helper (`dualscreen/guest/<build>/load-plan.json`,
 source `native/helper/ffr_guest_helper.S`). It hooks one function the game calls every frame and, when the companion asks, runs
@@ -62,6 +71,7 @@ Tested on Peanuts Native on an AYN Thor; not yet verified on Eden Duo. Reports f
 **Warning: this companion changes your game.** Fast travel, using items, equipping and unequipping, tracking a quest and the menu
 sounds run the game's own code, so items are used up, gear changes and your party travels, as if you had done it in the game's own
 menus. The game saves those changes at its next save, as usual. The helper's hook stays installed until the game closes.
+The minimap switch presses the right stick for you to hide or show the game's minimap, and presses it again in new zones.
 If the build is not the supported one, or the module fails to load, the page says so and the companion stays off.
 
 The companion ships no game art. Its fonts (Vogel and Garrick), icons, portraits, map captures, menu art and English text are

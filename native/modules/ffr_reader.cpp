@@ -1,10 +1,14 @@
 // SPDX-FileCopyrightText: Copyright 2026 Daniel Vergara
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ffr_reader.h"
+#include "ffr_rich.h"
 
+#include <cctype>
 #include <cmath>
 
 #include <algorithm>
+#include <array>
+#include <map>
 #include <chrono>
 #include <cstddef>
 #include <cstdio>
@@ -26,17 +30,22 @@ constexpr BuildRoots kBuilds[] = {
 // Reflection offsets (UE 5.6 dump of /Script/mucha, tools/ffr/NOTES.md)
 constexpr uint64_t kSaveMgrGameSave = 0x60;
 constexpr uint64_t kSaveMap = 0x1a8, kSavePerMap = 0x1c8;  // CPP_MuchaGameSaveData.Map, SaveData_Map.perMapSaveDataMap
+// CPP_MuchaGameSaveData.Progress (SaveData_Progress): Progress TArray<int32> +0, eventFlag TArray<bool> +0x10 (200 and 2048 long)
+constexpr uint64_t kSaveProgress = 0x178;
 constexpr int32_t kWorldMapId = 1000;  // the world map (DA_WldMapParameter.WldMapId)
 constexpr uint64_t kSavePlayer = 0x28, kSaveUnitParams = 0x60, kSaveParty = 0x90, kSaveInventory = 0xa8, kSaveVisions = 0x118;
 constexpr size_t kUnitParamSize = 0xa0;
 constexpr uint64_t kMiniAreaMgr = 0x80, kMiniPropKey = 0x88, kMiniPlayerLoc = 0x170;
-constexpr uint64_t kAreaMgrMapDA = 0x38, kAreaMgrCurrent = 0x90;
+constexpr uint64_t kAreaMgrMapDA = 0x38, kAreaMgrAreaData = 0x40, kAreaMgrCurrent = 0x90;
 constexpr uint64_t kUiMapLandCaptureDA = 0x30, kLandCaptureMap = 0x30;
 constexpr uint64_t kBtlUnitMgr = 0x48, kBtlUnitList = 0x28, kBtlUnitParam = 0x838;
 // CPP_UnitParameter (not reflected; found live): unit id +0xf8, level +0x100, HP/MP/BP +0x10c..,
 // base max HP/MP/BP +0x120.., Attack/Defence/Intelligence/Mind/Divine/Agility +0x12c..
 constexpr uint64_t kUpId = 0xf8, kUpLevel = 0x100, kUpHp = 0x10c, kUpMaxHp = 0x120, kUpStats = 0x12c;
 constexpr uint64_t kPcPawn = 0x350, kActorRoot = 0x1b8, kSceneLoc = 0x140, kSceneRot = 0x158;
+// USceneComponent's world position (ComponentToWorld's translation; RelativeLocation, kSceneLoc, is from its AttachParent +0xc8,
+// so an actor attached to another, like a check point's icon riding on its NPC, is only right in world space from here)
+constexpr uint64_t kSceneWorldLoc = 0x200;
 constexpr uint64_t kAssetDataTables = 0xd0, kDataTableRows = 0x30;
 constexpr uint8_t kDtItemConsumables = 39, kDtSkillData = 25, kDtItemEquipment = 44, kDtSkillEffect = 29, kDtPassiveSkill = 26, kDtVisionAwakening = 46, kDtVisionSynchro = 47;
 
@@ -201,7 +210,7 @@ void Reader::Scan() {
     const uint64_t objs = g_.Get<uint64_t>(objarr_);
     const int32_t num = g_.Get<int32_t>(objarr_ + 20), nchunks = g_.Get<int32_t>(objarr_ + 28);
     if (!objs || num <= 0 || nchunks <= 0 || nchunks > 64) return;
-    Obj save, quest, mini, btl, pc, am, mode, vm, mgr, wsub, wvm, wlist, dlg, mmvm, gwm, wpar, sact, stgt, backlog, rvm, rlay;
+    Obj save, quest, mini, btl, pc, am, mode, vm, mgr, wsub, wvm, wlist, dlg, mmvm, gwm, wpar, sact, stgt, backlog, rvm, rlay, mapm, svm;
     std::vector<Obj> ups, maps, lists;
     std::unordered_map<std::string, Obj> tables;
     std::vector<uint8_t> items;
@@ -269,6 +278,10 @@ void Reader::Scan() {
                 if (Name(h.name).rfind("Default__", 0) != 0) (cn == "CPP_VM_BattleResult" ? rvm : rlay) = {a, h.cls, uint32_t(h.index)};
                 continue;
             }
+            if (cn == "CPP_MapManager" || cn == "VM_EncountSensor_C") {
+                if (Name(h.name).rfind("Default__", 0) != 0) (cn == "CPP_MapManager" ? mapm : svm) = {a, h.cls, uint32_t(h.index)};
+                continue;
+            }
             if (cn == "CPP_BacklogSubsystem") {
                 if (Name(h.name).rfind("Default__", 0) != 0) backlog = {a, h.cls, uint32_t(h.index)};
                 continue;
@@ -284,6 +297,8 @@ void Reader::Scan() {
     }
     save_mgr_ = save;
     backlog_ = backlog;
+    map_mgr_ = mapm;
+    sensor_vm_ = svm;
     result_vm_ = rvm;
     result_layout_ = rlay;
     quest_sub_ = quest;
@@ -477,6 +492,15 @@ void Reader::ReadMap(GameState& s) {
         m.area_id = g_.Get<int32_t>(area_mgr + kAreaMgrCurrent);
         const uint64_t ui_map = g_.Get<uint64_t>(area_mgr + kAreaMgrMapDA);
         const uint64_t land = ui_map ? g_.Get<uint64_t>(ui_map + kUiMapLandCaptureDA) : 0;
+        // AreaDataMap: Map<int area, MapAreaData(0x20){Clarity.Color LinearColor +0, AreaBoxList}>: element 0x30. The colour is the
+        // area's clarity now (DA_MapArea.ClarityMap), as the game's minimap tints it.
+        std::map<int, std::array<float, 2>> clarity;  // area -> shade, opacity
+        ForEachMap(g_, area_mgr + kAreaMgrAreaData, 0x30, [&](uint64_t e) {
+            float c[4] = {};
+            if (g_.Read(e + 8, c, sizeof c) && std::isfinite(c[0]) && std::isfinite(c[3]))
+                clarity[g_.Get<int32_t>(e)] = {std::clamp(c[0], 0.f, 1.f), std::clamp(c[3], 0.f, 1.f)};
+            return clarity.size() < 256;
+        });
         if (land) {
             // Map<int, MapLandCaptureData(0x70)>: key 0, value 8, element 0x80
             ForEachMap(g_, land + kLandCaptureMap, 0x80, [&](uint64_t e) {
@@ -517,7 +541,15 @@ void Reader::ReadMap(GameState& s) {
                     });
                     if (is.texture.empty() || !(is.bw > 0 && is.bh > 0 && is.bw < 1e8 && is.bh < 1e8)) return true;
                     if (is.area == m.area_id) m.texture = is.texture, m.wx = is.wx, m.wy = is.wy, m.bw = is.bw, m.bh = is.bh;
-                    if (is.texture.find("/MapCapture/Wld/") != std::string::npos) m.islands.push_back(is);
+                    if (is.texture.find("/MapCapture/Wld/") != std::string::npos) {
+                        m.islands.push_back(is);
+                    } else if (m.layers.size() < 32) {
+                        // only what the game's minimap shows: an area it lists with some opacity (the current one always)
+                        const auto c = clarity.find(is.area);
+                        const bool here = is.area == m.area_id;
+                        const float shade = c != clarity.end() ? c->second[0] : 1.f, alpha = c != clarity.end() ? c->second[1] : here ? 1.f : 0.f;
+                        if (alpha > 0.01f && shade > 0.01f) m.layers.push_back({is.texture, is.wx, is.wy, is.bw, is.bh, shade, alpha, here, g_.Get<int32_t>(v + 0x80)});
+                    }
                     return m.islands.size() < 64;
                 });
                 return true;  // (go on: the world map's entry may come after)
@@ -539,26 +571,111 @@ void Reader::ReadMap(GameState& s) {
     uniq(m.islands);
     uniq(m.world_islands);
     m.world = !m.islands.empty();
+    if (m.world) m.layers.clear();
+    std::stable_sort(m.layers.begin(), m.layers.end(), [](const MapState::Layer& a, const MapState::Layer& b) { return a.prio < b.prio; });
     if (m.world) m.world_islands = m.islands;
     m.valid = m.map_id > 0;
     if (m.valid) m.name = MapName(m.map_id);
     if (m.valid) {
-        ReadQuests();
-        const uint64_t now = NowMs();
-        const bool walk = now - walk_.ms >= 1000 || walk_.map_id != m.map_id || walk_.area_id != m.area_id || walk_.world != m.world ||
+        // (the walks run on the quest list's clock: a quest change reaches the markers in the same tick it is read)
+        const bool fresh = ReadQuests();
+        const bool walk = fresh || walk_.map_id != m.map_id || walk_.area_id != m.area_id || walk_.world != m.world ||
                           walk_.preferred != preferred_quest_;
         if (walk) {
             ReadIcons(m);  // (on the world map only the objectives: its other icons are dozens of towns)
-            walk_.ms = now, walk_.map_id = m.map_id, walk_.area_id = m.area_id, walk_.world = m.world, walk_.preferred = preferred_quest_;
+            walk_.map_id = m.map_id, walk_.area_id = m.area_id, walk_.world = m.world, walk_.preferred = preferred_quest_;
             walk_.icons = m.icons, walk_.goals = m.goals;
         } else {
             m.icons = walk_.icons, m.goals = walk_.goals;
         }
         ReadLandmarks(m);
-        if (walk) ReadWorldGoals(m), walk_.world_goals = m.world_goals;
-        else m.world_goals = walk_.world_goals;
+        if (walk) ReadWorldGoals(m), walk_.world_goals = m.world_goals, ReadDwellings(m), walk_.dwellings = m.dwellings, walk_.areas = m.areas;
+        else m.world_goals = walk_.world_goals, m.dwellings = walk_.dwellings, m.areas = walk_.areas;
     }
     if (m.valid && m.world) last_here_ = -1;  // out on the world map: no town to remember
+}
+
+namespace {
+const char* IconForTag(const std::string& tag);
+}
+
+// The world map's spots besides its places (CPP_UI_WldMapSubsystem.FieldObjectListDA +0x38: DA_CollectedFiedObject,
+// CPP_DA_CollectedFieldObjectList. DataList +0x30: TArray<CollectedFieldObjectData 0x60>: FieldObjectBaseData {TypeData +0x8,
+// InteractTag +0x10}, Location +0x18, VisibleCondition FString +0x30). The game's map shows a row while its condition holds
+// (checked live with the espers' dwellings: five rows, conditions such as {progress:13}==10; the world map's own FldObjDataMap
+// held exactly the row whose condition held), in the icon its interact type is bound to (IconForTag). Besides the dwellings
+// (MythicalBeast) that is the story's marked points (Check.Point) and its doors (Transition.Event). Those two need more than their
+// condition (live: a door whose condition held was not in the world map's table), so they are shown only from that table
+// (FldObjDataMap, filled while the world map is up: InteractTag +0x10, Location +0x30), as the game decides; the dwellings by their
+// condition, which matched the table exactly. The places (Landmark) are ReadLandmarks', the rest is bound to no icon.
+// The airship: SaveData_Map (CPP_MuchaGameSaveData +0x1a8) IsAlreadySpawnAirship +0x21, airShipLocation +0x28 (a vector),
+// IsRidingAirShip +0x61; its icon is the game's for map 20001 (DA_MapIconBinding.MapIdBindMap: UI.Map.Icon.Airship), or the DLC
+// airship's (UI.Map.Icon.Airship.DLC) while the player holds item 29520 (its ArtifactIconTagMap).
+constexpr uint64_t kSaveAirshipOut = 0x1c9, kSaveAirshipLoc = 0x1d0, kSaveAirshipRiding = 0x209;
+constexpr int kAirshipDlcItem = 29520;
+void Reader::ReadDwellings(MapState& m) {
+    m.dwellings.clear();
+    m.areas.clear();
+    const uint64_t list = Alive(wld_sub_) ? g_.Get<uint64_t>(wld_sub_.addr + 0x38) : 0;
+    if (list && list != dwelling_list_) {  // (static data: read again only when it is another list)
+        std::vector<DwellingRow> rows;
+        // AreaDataMap (+0x40): Map<int row, AreaObjectData{Size: a vector}>, element 0x28 (key +0, Size.X +8)
+        std::unordered_map<int32_t, double> area;
+        ForEachMap(g_, list + 0x40, 0x28, [&](uint64_t e) {
+            const double d = g_.Get<double>(e + 8);
+            if (std::isfinite(d) && d > 0 && d < 1e6) area[g_.Get<int32_t>(e)] = d;
+            return area.size() < 512;
+        });
+        const TArr dl = g_.Get<TArr>(list + 0x30);
+        for (int32_t i = 0; dl.data && i < dl.num && i < 4096; ++i) {
+            const uint64_t e = dl.data + 0x60ull * uint32_t(i);
+            const std::string tag = Name(g_.Get<uint32_t>(e + 0x10));
+            const char* icon = tag == "Field.Object.Interact.Type.MythicalBeast" ? IconForTag(tag) : nullptr;
+            const auto a = area.find(i);
+            if (!icon && a == area.end()) continue;
+            struct { double x, y, z; } loc{};
+            if (!g_.Read(e + 0x18, &loc, sizeof loc) || !std::isfinite(loc.x) || !std::isfinite(loc.y)) continue;
+            rows.push_back({loc.y, -loc.x, FStringAt(e + 0x30, 256), icon ? icon : "", a != area.end() ? a->second : 0});  // land = (world Y, -world X)
+        }
+        if (dl.num > 0) dwelling_list_ = list, dwelling_rows_ = std::move(rows);
+    }
+    const uint64_t save = Alive(save_mgr_) ? g_.Get<uint64_t>(save_mgr_.addr + kSaveMgrGameSave) : 0;
+    if (!save) return;
+    struct { double x, y, z; } air{};
+    if (g_.Get<uint8_t>(save + kSaveAirshipOut) & 1 && !(g_.Get<uint8_t>(save + kSaveAirshipRiding) & 1) &&
+        g_.Read(save + kSaveAirshipLoc, &air, sizeof air) && std::isfinite(air.x) && std::isfinite(air.y)) {
+        bool dlc = false;
+        const TArr inv = g_.Get<TArr>(save + kSaveInventory);
+        if (inv.data && inv.num > 0 && inv.num <= 4096) {
+            std::vector<ItemStack> items(size_t(inv.num));
+            if (g_.Read(inv.data, items.data(), items.size() * sizeof(ItemStack)))
+                for (auto& it : items) dlc = dlc || (it.id == kAirshipDlcItem && it.num > 0);
+        }
+        m.dwellings.push_back({air.y, -air.x, dlc ? "ICON_MAP_L_AirShip2" : "ICON_MAP_L_AirShip"});
+    }
+    if (Alive(wld_sub_))  // the world map's own spots besides its places and dwellings
+        ForEachMap(g_, wld_sub_.addr + 0x48, 0x60, [&](uint64_t e) {
+            const uint64_t v = e + 8;
+            const std::string tag = Name(g_.Get<uint32_t>(v + 0x10));
+            const char* icon = tag == "Field.Object.Interact.Type.Landmark" || tag == "Field.Object.Interact.Type.MythicalBeast" ? nullptr : IconForTag(tag);
+            struct { double x, y, z; } loc{};
+            if (icon && g_.Read(v + 0x30, &loc, sizeof loc) && std::isfinite(loc.x) && std::isfinite(loc.y)) m.dwellings.push_back({loc.y, -loc.x, icon});
+            return m.dwellings.size() < 64;
+        });
+    if (dwelling_rows_.empty()) return;
+    const TArr pg = g_.Get<TArr>(save + kSaveProgress), fl = g_.Get<TArr>(save + kSaveProgress + 0x10);
+    if (!pg.data || pg.num <= 0 || pg.num > 4096 || !fl.data || fl.num <= 0 || fl.num > 65536) return;
+    std::vector<int32_t> progress(size_t(pg.num));
+    std::vector<uint8_t> flags(size_t(fl.num));
+    if (!g_.Read(pg.data, progress.data(), progress.size() * 4) || !g_.Read(fl.data, flags.data(), flags.size())) return;
+    auto prog = [&](int i) { return i >= 0 && i < int(progress.size()) ? progress[size_t(i)] : 0; };
+    auto flag = [&](int i) { return i >= 0 && i < int(flags.size()) && flags[size_t(i)] != 0; };
+    for (auto& r : dwelling_rows_) {
+        bool ok = r.cond.empty();  // (a row without a condition is always shown)
+        if (!(ok || (EvalCondition(r.cond, prog, flag, ok) && ok))) continue;
+        if (!r.icon.empty()) m.dwellings.push_back({r.x, r.y, r.icon});
+        if (r.area > 0) m.areas.push_back({r.x, r.y, r.area});
+    }
 }
 
 // The places the world map shows, whether each was visited, and the one the player is in.
@@ -594,10 +711,12 @@ void Reader::ReadLandmarks(MapState& m) {
         m.landmarks.push_back(std::move(l));
     };
     // The world map's own table (CPP_UI_WldMapSubsystem.FldObjDataMap: the known places), filled once its menu has opened:
-    // Map<int, StaticFieldObjectData(0x50)>: value +8, element 0x60. RelatedMapId +0x18, Location +0x30.
+    // Map<int, StaticFieldObjectData(0x50)>: value +8, element 0x60. InteractTag +0x10, RelatedMapId +0x18, Location +0x30.
+    // Only its places (Landmark): a door with a map to go to is a spot (ReadDwellings), not a place to travel to.
     if (Alive(wld_sub_))
         ForEachMap(g_, wld_sub_.addr + 0x48, 0x60, [&](uint64_t e) {
             const uint64_t v = e + 8;
+            if (Name(g_.Get<uint32_t>(v + 0x10)) != "Field.Object.Interact.Type.Landmark") return m.landmarks.size() < 128;
             const int id = g_.Get<int32_t>(v + 0x18);
             struct { double x, y, z; } loc{};
             if (id > 0 && g_.Read(v + 0x30, &loc, sizeof loc) && std::isfinite(loc.x) && std::isfinite(loc.y)) {
@@ -668,6 +787,71 @@ bool Reader::ReadUi(const EdenDsmodHostApi* host, UiState& u) {
     }
     if (cur && u.input.empty()) u.input = "?";
     u.valid = true;
+    return true;
+}
+
+// The minimap on the top screen. The field HUD (WBP_FieldLayout_C, the Game layer's widget) holds it in its WBP_MiniMapLayout
+// property (+0x5a0, a WBP_MiniMapLayout_C: the map, its frame and its entries); the place name, the tracked quest and the
+// button hints are its siblings. UWidget.Visibility is at +0xdc.
+constexpr uint64_t kFieldMinimap = 0x5a0, kWidgetVisibility = 0xdc, kLayoutMiniMap = 0x368;
+bool Reader::ReadMinimap(const EdenDsmodHostApi* host, Minimap& m, UiState* ui) {
+    g_.Set(host);
+    m = Minimap{};
+    UiState u;
+    if (!ReadUi(host, u)) return false;
+    if (ui) *ui = u;
+    for (auto& [tag, stack] : layers_) {
+        if (tag != "UI.Layer.Game") continue;
+        const TArr wl = g_.Get<TArr>(stack + 0x190);
+        for (int i = 0; i < std::min(wl.num, 8); ++i) {
+            const uint64_t w = g_.Get<uint64_t>(wl.data + 8ull * size_t(i));
+            const uint64_t wcls = w ? g_.Get<uint64_t>(w + 0x10) : 0;
+            if (!wcls || ClassName(wcls) != "WBP_FieldLayout_C") continue;
+            const uint64_t mm = g_.Get<uint64_t>(w + kFieldMinimap);
+            const uint64_t mcls = mm ? g_.Get<uint64_t>(mm + 0x10) : 0;
+            if (!mcls || ClassName(mcls) != "WBP_MiniMapLayout_C" || (g_.Get<uint32_t>(mm + 8) >> 30) & 1) continue;
+            m.widget = mm, m.cls = mcls;
+            m.vis = g_.Get<uint8_t>(mm + kWidgetVisibility);
+            const uint64_t in = g_.Get<uint64_t>(mm + kLayoutMiniMap);
+            const uint64_t icls = in ? g_.Get<uint64_t>(in + 0x10) : 0;
+            if (icls && ClassName(icls) == "WBP_MiniMap_C") m.inner = in, m.inner_vis = g_.Get<uint8_t>(in + kWidgetVisibility);
+            return true;
+        }
+    }
+    return false;
+}
+
+// The encounter sensor, as the minimap's WBP_EncountSensor works it out every frame (its widget does not tick while the minimap is
+// hidden, so from the same sources): CPP_VM_EncountSensor.bIsDisplay (+0x70; the game's option, whether this map and way of moving
+// have encounters) says whether it shows; the progress is 1 - CPP_MapManager.GetEncountMovementLengthParcentage (the distance left
+// +0x1a8 over the distance drawn +0x1ac); the level is CPP_DA_EncountSensor.GetEncountLevel's: the first of EncountPercentLevelList
+// (+0x50, floats: 0.5, 0.8, 1) not below it, else the last; its look EncountLevelDataList (+0x60, EncountSensorLevelData 0x24 each:
+// ColorData {.., LinearColor +0xc}, BlinkSpeed +0x1c, BlinkSize +0x20).
+bool Reader::ReadSensor(const EdenDsmodHostApi* host, EncounterSensor& e) {
+    g_.Set(host);
+    e = EncounterSensor{};
+    if (!Alive(map_mgr_) || !Alive(sensor_vm_)) {
+        const uint64_t now = NowMs();
+        if (Alive(minimap_) && now - last_sensor_scan_ms_ > 3000) last_sensor_scan_ms_ = now, Scan(), last_scan_ms_ = now;
+        if (!Alive(map_mgr_) || !Alive(sensor_vm_)) return false;
+    }
+    if (!(g_.Get<uint8_t>(sensor_vm_.addr + 0x70) & 1)) return true;
+    const uint64_t da = g_.Get<uint64_t>(sensor_vm_.addr + 0x68);
+    float len[2] = {0, 0};
+    if (!da || !g_.Read(map_mgr_.addr + 0x1a8, len, sizeof len) || !(len[1] > 0) || !std::isfinite(len[0])) return true;
+    const float v = 1.0f - len[0] / len[1];
+    const TArr thr = g_.Get<TArr>(da + 0x50), lv = g_.Get<TArr>(da + 0x60);
+    if (!thr.data || thr.num <= 0 || thr.num > 16 || !lv.data || lv.num <= 0 || lv.num > 16) return true;
+    float t[16];
+    if (!g_.Read(thr.data, t, 4ull * size_t(thr.num))) return true;
+    int level = thr.num - 1;
+    for (int i = 0; i < thr.num; ++i)
+        if (t[i] >= v) { level = i; break; }
+    if (level >= lv.num) return true;
+    float d[9];
+    if (!g_.Read(lv.data + 0x24ull * size_t(level), d, sizeof d)) return true;
+    e.level = level, e.progress = std::clamp(v, 0.0f, 1.0f);
+    e.r = d[3], e.g = d[4], e.b = d[5], e.a = d[6], e.speed = d[7], e.size = d[8];
     return true;
 }
 
@@ -789,19 +973,27 @@ bool Reader::ReadWorldMenu(const EdenDsmodHostApi* host, WorldMenu& w, bool scan
 namespace {
 // The game's interact tags (Field.Object.Interact.Type.*) and the minimap icon each shows (UI/Textures/Icon/MAP).
 const char* IconForTag(const std::string& tag) {
+    // The game's own binding, exactly (DA_MapIconBinding.InteractBindMap: interact tag -> UI.Map.Icon.*, then DT_MapEntryIcon's
+    // texture for that tag). Types it binds to Null or to Point (Talk: no texture) show nothing, as on its minimap
+    // (DA_MiniMapEntry.bHideElementWithoutIcon): plain Check, Check.Field, Gimmick, Transition, Treasure, Talk.
     static const std::pair<const char*, const char*> kTags[] = {
-        {"Shop.Weapon", "ICON_MAP_L_Weapon"},     {"Shop.Armor", "ICON_MAP_L_Armar"},     {"Shop.Accessory", "ICON_MAP_L_AccessoryShop"},
-        {"Shop.Inn", "ICON_MAP_L_Bed"},           {"Shop.Tool", "ICON_MAP_L_Shop"},       {"Shop.Vision", "ICON_MAP_L_VisionUpdate"},
-        {"Shop.Chocobo", "ICON_MAP_L_Chocobo"},   {"Shop.Race", "ICON_MAP_L_Chocobo"},    {"Shop.DLC", "ICON_MAP_L_DLCshop"},
-        {"Shop.Bank", "ICON_MAP_L_Shop"},         {"Shop.Fortunetelling", "ICON_MAP_L_Shop"}, {"Shop.Music", "ICON_MAP_L_Shop"},
-        {"Shop", "ICON_MAP_L_Shop"},              {"Save", "ICON_MAP_L_SavePoint"},
-        {"Colosseum", "ICON_MAP_L_ColosseumRank"}, {"MythicalBeast", "ICON_MAP_L_Beast"}, {"Landmark", "ICON_MAP_L_Town"},
+        {"Check.Map", "ICON_MAP_L_Check"},          {"Check.Point", "ICON_MAP_L_Check"},
+        {"Colosseum.Boss", "ICON_MAP_L_ColosseumRank"}, {"Colosseum.Hunt", "ICON_MAP_L_ColosseumRank"},
+        {"Colosseum.Rank", "ICON_MAP_L_ColosseumRank"}, {"Landmark", "ICON_MAP_L_Town"},
+        {"MythicalBeast", "ICON_MAP_L_Beast"},      {"Save", "ICON_MAP_L_SavePoint"},
+        {"Shop.Accessory", "ICON_MAP_L_AccessoryShop"}, {"Shop.Armor", "ICON_MAP_L_Armar"},
+        {"Shop.Bank", "ICON_MAP_L_Check"},          {"Shop.Chocobo", "ICON_MAP_L_Chocobo"},
+        {"Shop.DLC", "ICON_MAP_L_DLCshop"},         {"Shop.Fortunetelling", "ICON_MAP_L_Check"},
+        {"Shop.Inn", "ICON_MAP_L_Bed"},             {"Shop.Music", "ICON_MAP_L_Check"},
+        {"Shop.Race", "ICON_MAP_L_Check"},          {"Shop.Tool", "ICON_MAP_L_Shop"},
+        {"Shop.Vision", "ICON_MAP_L_VisionUpdate"}, {"Shop.Weapon", "ICON_MAP_L_Weapon"},
+        {"Transition.Event", "ICON_MAP_L_Interact"},
     };
     const std::string pre = "Field.Object.Interact.Type.";
     if (tag.rfind(pre, 0) != 0) return nullptr;
     const std::string t = tag.substr(pre.size());
     for (auto& [k, icon] : kTags)
-        if (t == k || t.rfind(std::string(k) + ".", 0) == 0) return icon;
+        if (t == k) return icon;
     return nullptr;
 }
 } // namespace
@@ -833,7 +1025,8 @@ void Reader::ReadQuestList(GameState& s) {
             // (read again while the name is missing: the game loads a quest's texts some time after the quest itself)
             if (t.prog != k.prog || t.summaries != sum.num || (t.q.name.empty() && now - t.read_ms >= 3000)) {
                 t.prog = k.prog, t.summaries = sum.num, t.read_ms = now;
-                t.q.name = FTextString(v + 0x18), t.q.subtitle = FTextString(v + 0x28), t.q.place = FTextString(v + 0x38);
+                // (names are drawn plain: their markup, if any, is dropped; the story keeps it for the page to draw)
+                t.q.name = PlainText(FTextString(v + 0x18)), t.q.subtitle = PlainText(FTextString(v + 0x28)), t.q.place = PlainText(FTextString(v + 0x38));
                 t.q.name_ns.clear(), t.q.name_src.clear();
                 if (t.q.name.empty()) StringTableSource(v + 0x18, t.q.name_ns, t.q.name_src);
                 t.q.desc = FTextString(v + 0x48, 2048);
@@ -862,13 +1055,14 @@ bool Reader::QuestSystem(const EdenDsmodHostApi* host, uint64_t& sub, uint64_t& 
     return true;
 }
 
-void Reader::ReadQuests() {
+bool Reader::ReadQuests() {
     preferred_quest_ = quest_sub_.addr ? g_.Get<int32_t>(quest_sub_.addr + 0x9c, -1) : -1;  // PreferredQuestId (it can change any time)
     const uint64_t now = NowMs();
-    if (now - last_quest_ms_ < 1000 && !quests_.empty()) return;
-    last_quest_ms_ = now;
+    const bool due = now - last_quest_ms_ >= 1000;  // (an empty list is read again every tick, but only the clock counts as fresh)
+    if (!due && !quests_.empty()) return false;
+    if (due) last_quest_ms_ = now;
     quests_.clear();
-    if (!quest_sub_.addr) return;
+    if (!quest_sub_.addr) return due;
     ForEachMap(g_, quest_sub_.addr + 0x38, 0xa8, [&](uint64_t e) {
         uint8_t q[0x70];
         if (!g_.Read(e + 8, q, sizeof q)) return true;
@@ -877,11 +1071,14 @@ void Reader::ReadQuests() {
         if (id > 0 && q[0x14] <= 3 && q[0x68] <= 3) quests_[id] = {q[0x14], q[0x68]};
         return quests_.size() < 4096;
     });
+    return due;
 }
 
 int Reader::GoalKind(const int32_t* ids, int n, bool marked, bool& tracked) const {
-    // its quests in progress: the main story's, side quests' (Sub, Mini); the marked one with unknown quests counts as the story's
-    bool main_on = false, side_on = false, known = false;
+    // its quests in progress: the main story's, side quests' (Sub, Mini); the marked one with unknown quests counts as the story's.
+    // A side quest the player has not taken (progression 0) that this NPC's entry names: its giver. The game's quest table holds a
+    // side quest only once the game has opened it (the story's chapters are all there ahead of time, so they never count).
+    bool main_on = false, side_on = false, known = false, avail = false;
     tracked = false;
     for (int i = 0; i < n; ++i) {
         auto it = quests_.find(ids[i]);
@@ -890,26 +1087,27 @@ int Reader::GoalKind(const int32_t* ids, int n, bool marked, bool& tracked) cons
         const bool on = q.prog == 1 || q.prog == 2;
         known = true;
         if (q.cat == 1) main_on = main_on || on;
-        else if (q.cat == 2 || q.cat == 3) side_on = side_on || on;
+        else if (q.cat == 2 || q.cat == 3) side_on = side_on || on, avail = avail || q.prog == 0;
         if (on && ids[i] == preferred_quest_) tracked = true;
     }
     if (marked && !known) main_on = true;
-    return (main_on ? 1 : 0) | (side_on ? 2 : 0);  // bits: 1 main, 2 side
+    return (main_on ? 1 : 0) | (side_on ? 2 : 0) | (avail ? 4 : 0);  // bits: 1 main, 2 side, 4 a side quest to take
 }
 
 // One marker per spot (an NPC can be both a main and a side quest's), at most max: the tracked quest's first, then the story's
 // (gold, drawn over the others), then the other side quests'
-void AddGoal(std::vector<MapState::Goal>& goals, double x, double y, int kind, bool tracked, double near) {
+void AddGoal(std::vector<MapState::Goal>& goals, double x, double y, int kind, bool tracked, double near, double z) {
     for (auto& g : goals)
         if (std::abs(g.x - x) < near && std::abs(g.y - y) < near) {
-            g.main = g.main || (kind & 1), g.side = g.side || (kind & 2), g.tracked = g.tracked || tracked;
+            g.main = g.main || (kind & 1), g.side = g.side || (kind & 2), g.tracked = g.tracked || tracked, g.avail = g.avail || (kind & 4);
             return;
         }
-    goals.push_back({x, y, (kind & 1) != 0, (kind & 2) != 0, tracked});
+    goals.push_back({x, y, z, (kind & 1) != 0, (kind & 2) != 0, tracked, (kind & 4) != 0});
 }
 void RankGoals(std::vector<MapState::Goal>& goals, size_t max) {
     std::stable_sort(goals.begin(), goals.end(), [](const MapState::Goal& a, const MapState::Goal& b) {
-        return a.tracked != b.tracked ? a.tracked : a.main > b.main;
+        const bool ga = a.main || a.side, gb = b.main || b.side;  // (quests to take after the ones under way)
+        return ga != gb ? ga : a.tracked != b.tracked ? a.tracked : a.main > b.main;
     });
     if (goals.size() > max) goals.resize(max);
     // the story's first among the kept ones, so the gold one is drawn over the others
@@ -925,7 +1123,7 @@ void Reader::ReadIcons(MapState& m) {
     // Map<int, MiniMapEntryData(0xd8)>: value +8, element 0xe8. In the value: ObjectData +0x60 (FieldObjectData: InteractTag +0x10,
     // RelatedQuestIdList +0x20, ReferenceActor soft pointer +0x30, whose FWeakObjectPtr is {index, serial}), BelongAreaId +0xb8,
     // bIsMarkedQuestTarget +0xbc.
-    constexpr size_t kMaxGoals = 16, kMaxIcons = 96;
+    constexpr size_t kMaxGoals = 16, kMaxIcons = 160;  // (people's dots too; the map keeps the other icons first)
     m.goals.clear();
     std::vector<WorldSpot> spots;
     int seen = 0;
@@ -933,13 +1131,21 @@ void Reader::ReadIcons(MapState& m) {
         const uint64_t v = e + 8;
         struct { int32_t area; uint8_t goal; } tail{};
         g_.Read(v + 0xb8, &tail, 5);
+        // Property (MiniMapEntryProperty) +0: bIsValid, +1 bDefaultDisplay. The game's minimap makes no widget for an entry
+        // without bDefaultDisplay (the medals lying about, some story points), so it never shows their icon.
+        const bool shown = g_.Get<uint8_t>(v + 1) & 1;
         int32_t ids[16];
         int nids = 0;
         TArr rel = g_.Get<TArr>(v + 0x60 + 0x20);
         if (rel.data && rel.num > 0 && rel.num <= 16 && g_.Read(rel.data, ids, 4ull * size_t(rel.num))) nids = rel.num;
         bool tracked = false;
         const int kind = GoalKind(ids, nids, tail.goal & 1, tracked);
-        const char* icon = m.world || m.icons.size() >= kMaxIcons ? nullptr : IconForTag(Name(g_.Get<uint32_t>(v + 0x60 + 0x10)));
+        const char* icon = nullptr;
+        if (!m.world && shown && m.icons.size() < kMaxIcons) {
+            const std::string itag = Name(g_.Get<uint32_t>(v + 0x60 + 0x10));
+            icon = IconForTag(itag);
+            if (!icon && itag == "Field.Object.Interact.Type.Talk") icon = kDotIcon;  // (also under a quest giver's "!", as the game)
+        }
         const bool quest_place = m.world && (nids > 0 || (tail.goal & 1));  // (kept for the world view from a town)
         if (!icon && !kind && !quest_place) return ++seen < 4096;
         if (!m.world && tail.area > 0 && m.area_id > 0 && tail.area != m.area_id) return ++seen < 4096;
@@ -948,13 +1154,13 @@ void Reader::ReadIcons(MapState& m) {
         const uint64_t actor = Resolve(weak.index, weak.serial);
         const uint64_t root = actor ? g_.Get<uint64_t>(actor + kActorRoot) : 0;
         struct { double x, y, z; } loc{};
-        if (!root || !g_.Read(root + kSceneLoc, &loc, sizeof loc) || !std::isfinite(loc.x) || !std::isfinite(loc.y)) return ++seen < 4096;
+        if (!root || !g_.Read(root + kSceneWorldLoc, &loc, sizeof loc) || !std::isfinite(loc.x) || !std::isfinite(loc.y)) return ++seen < 4096;
         const double x = loc.y, y = -loc.x;
         // an entry without an area: keep it when it lies in the current area's box
         if (!m.world && tail.area <= 0 && m.bw > 0 && (std::abs(x - m.wx) > m.bw / 2 || std::abs(y - m.wy) > m.bh / 2)) return ++seen < 4096;
-        if (kind) AddGoal(m.goals, x, y, kind, tracked);
+        if (kind) AddGoal(m.goals, x, y, kind, tracked, 50, loc.z);
         if (quest_place) spots.push_back({x, y, std::vector<int32_t>(ids, ids + nids), (tail.goal & 1) != 0});
-        if (icon) m.icons.push_back({x, y, icon});
+        if (icon) m.icons.push_back({x, y, loc.z, icon});
         return ++seen < 4096;
     });
     RankGoals(m.goals, kMaxGoals);
@@ -973,7 +1179,7 @@ void Reader::ReadWorldGoals(MapState& m) {
     }
     for (const WorldSpot& sp : world_spots_) {
         bool tracked = false;
-        const int kind = GoalKind(sp.ids.data(), int(sp.ids.size()), sp.marked, tracked);
+        const int kind = GoalKind(sp.ids.data(), int(sp.ids.size()), sp.marked, tracked) & 3;  // (givers: on the local map only)
         if (kind) AddGoal(m.world_goals, sp.x, sp.y, kind, tracked, 600);
     }
     if (Alive(wld_sub_))
@@ -985,7 +1191,7 @@ void Reader::ReadWorldGoals(MapState& m) {
             if (!rel.data || rel.num <= 0 || rel.num > 16 || !g_.Read(rel.data, ids, 4ull * size_t(rel.num))) return true;
             if (!g_.Read(v + 0x30, &loc, sizeof loc) || !std::isfinite(loc.x) || !std::isfinite(loc.y)) return true;
             bool tracked = false;
-            const int kind = GoalKind(ids, rel.num, false, tracked);  // (only ids the quest table knows count)
+            const int kind = GoalKind(ids, rel.num, false, tracked) & 3;  // (only ids the quest table knows count; no givers)
             if (kind) AddGoal(m.world_goals, loc.y, -loc.x, kind, tracked, 600);  // (the same town as a kept entry: one marker)
             return true;
         });
@@ -1874,6 +2080,76 @@ size_t MergeTalk(TalkLog& log, const std::vector<TalkLine>& backlog) {
         log.from = log.from > drop ? log.from - drop : 0;
     }
     return added;
+}
+
+
+namespace {
+struct CondParser {
+    const std::string& s;
+    const std::function<int(int)>& progress;
+    const std::function<bool(int)>& flag;
+    size_t p = 0;
+    bool ok = true;
+    void Skip() { while (p < s.size() && s[p] == ' ') ++p; }
+    bool Eat(const char* t) {
+        Skip();
+        const size_t n = std::strlen(t);
+        if (s.compare(p, n, t) != 0) return false;
+        p += n;
+        return true;
+    }
+    long Number() {
+        Skip();
+        long v = 0;
+        const bool neg = p < s.size() && s[p] == '-';
+        if (neg) ++p;
+        if (p >= s.size() || !std::isdigit(uint8_t(s[p]))) { ok = false; return 0; }
+        while (p < s.size() && std::isdigit(uint8_t(s[p]))) v = v * 10 + (s[p++] - '0');
+        return neg ? -v : v;
+    }
+    long Primary() {
+        Skip();
+        if (Eat("!")) return !Primary();
+        if (Eat("(")) {
+            const long v = Or();
+            if (!Eat(")")) ok = false;
+            return v;
+        }
+        if (Eat("{progress:")) { const long n = Number(); if (!Eat("}")) ok = false; return progress(int(n)); }
+        if (Eat("{flag:")) { const long n = Number(); if (!Eat("}")) ok = false; return flag(int(n)) ? 1 : 0; }
+        return Number();
+    }
+    long Compare() {
+        const long a = Primary();
+        if (Eat("==")) return a == Primary();
+        if (Eat("!=")) return a != Primary();
+        if (Eat(">=")) return a >= Primary();
+        if (Eat("<=")) return a <= Primary();
+        if (Eat(">")) return a > Primary();
+        if (Eat("<")) return a < Primary();
+        return a;
+    }
+    long And() {
+        long v = Compare();
+        while (ok && (Eat("&&") || Eat("&"))) { const long w = Compare(); v = v && w; }
+        return v;
+    }
+    long Or() {
+        long v = And();
+        while (ok && (Eat("||") || Eat("|"))) { const long w = And(); v = v || w; }
+        return v;
+    }
+};
+} // namespace
+
+bool EvalCondition(const std::string& expr, const std::function<int(int)>& progress, const std::function<bool(int)>& flag, bool& ok) {
+    CondParser c{expr, progress, flag};
+    c.Skip();
+    if (c.p >= expr.size()) return ok = true;
+    const long v = c.Or();
+    c.Skip();
+    ok = c.ok && c.p == expr.size();
+    return ok && v != 0;
 }
 
 } // namespace ffr

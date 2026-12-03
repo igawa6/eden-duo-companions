@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <string>
 #include <unordered_map>
@@ -57,9 +58,12 @@ struct Quest {
 
 // A point of interest the game's minimap shows (a shop, the inn, a save point), in land coordinates.
 struct MapIcon {
-    double x = 0, y = 0;
-    std::string icon;  // UI texture under Icon/MAP/, e.g. "ICON_MAP_L_Shop"
+    double x = 0, y = 0, z = 0;
+    std::string icon;  // UI texture under Icon/MAP/, e.g. "ICON_MAP_L_Shop"; kDotIcon: a person to talk to (the game's dot)
 };
+// The game binds Talk to UI.Map.Icon.Point: DT_MapEntryIcon draws it with no texture, a 12 x 12 white rounded box at 0.8 (its icons
+// are 64 x 64)
+inline constexpr const char* kDotIcon = "@dot";
 
 // One island of the world map: its capture (MapCapture/Wld/Wld_<n>) and the square of land it covers.
 struct Island {
@@ -109,6 +113,25 @@ struct UiState {
     bool Quiet() const { return valid && !event && !save; }  // a menu may be open, but no event or save runs
 };
 
+// The field HUD's minimap (WBP_FieldLayout_C.WBP_MiniMapLayout, a WBP_MiniMapLayout_C) and its state (read only). vis: the widget's Visibility (ESlateVisibility: 1 Collapsed, 4 its own).
+// inner: the map itself in it (WBP_MiniMapLayout_C.WBP_MiniMap +0x368, a WBP_MiniMap_C), the one the game's own switch (RS in the
+// field) collapses and shows again; inner_vis its Visibility (0 unknown).
+struct Minimap {
+    uint64_t widget = 0, cls = 0;
+    uint8_t vis = 0;
+    uint64_t inner = 0;
+    uint8_t inner_vis = 0;
+};
+
+// The minimap's encounter sensor (WBP_EncountSensor): the pulse around the player that turns from green to yellow to red as a
+// random battle comes closer. level -1: not shown (a town, an option turned off, no encounters on this map or way of moving).
+// The look of the level, from DA_EncountSensor.EncountLevelDataList: its colour (RGBA, 0..1), blink speed and size.
+struct EncounterSensor {
+    int level = -1;
+    float progress = 0;  // 0 just after a battle .. 1 a battle any moment
+    float r = 0, g = 0, b = 0, a = 0, speed = 0, size = 0;
+};
+
 struct MapState {
     bool valid = false;
     int map_id = -1, area_id = -1;
@@ -117,6 +140,18 @@ struct MapState {
     std::string texture;  // container path of the area's capture, "" when unknown
     double wx = 0, wy = 0, bw = 0, bh = 0;  // capture world location and box size
     bool world = false;           // the world map (its islands), not one area's capture
+    // A town's or dungeon's areas as its minimap draws them: each capture in the game's live clarity for it
+    // (CPP_MiniMapAreaManager.AreaDataMap: the current area Clear, 1 at full opacity; the others Fainty, 0.6 at 0.75, or Hidden, 0:
+    // never drawn, nor any area the game does not list), in the game's order: by the capture's BasePriolity, the higher on top (a
+    // faint floor above can cross the current one, as on the game's minimap).
+    struct Layer {
+        std::string texture;
+        double wx = 0, wy = 0, bw = 0, bh = 0;
+        float shade = 1, alpha = 1;
+        bool here = false;
+        int prio = 0;
+    };
+    std::vector<Layer> layers;
     std::vector<Island> islands;  // world: every island with a capture
     std::vector<Island> world_islands;  // the world map's islands, read in any map (the world view from a town)
     std::vector<Landmark> landmarks;    // the places the world map shows
@@ -127,16 +162,31 @@ struct MapState {
     // the quest target. main: a main-story quest's (or the marked one when its quests are unknown); side: a side quest's. One
     // place can be both (a town the story and a side quest both lead to).
     struct Goal {
-        double x = 0, y = 0;
+        double x = 0, y = 0, z = 0;
         bool main = true, side = false;
         bool tracked = false;  // the quest the player tracks (PreferredQuestId) leads here
+        bool avail = false;    // a side quest the player can take here and has not yet (the game's NoOrderStory icon)
     };
     std::vector<Goal> goals;
     std::vector<Goal> world_goals;  // the world map's objectives (land coordinates), read in any map (the world view from a town)
+    // The espers' dwellings the game marks on its world map (land coordinates), read in any map: a rumour heard puts one there
+    // The world map's own spots besides its places: the espers' dwellings, the story's marked points and doors (rows of the game's
+    // field object list whose condition holds, in the icon the game binds to their interact type), and the airship once it is out
+    struct Dwelling {
+        double x = 0, y = 0;
+        std::string icon = "ICON_MAP_L_Beast";  // UI texture under Icon/MAP/
+    };
+    std::vector<Dwelling> dwellings;
+    // The areas the world map circles around some of its spots (where an esper's dwelling may be, a story search spot): the
+    // field object list's AreaDataMap (row -> AreaObjectData.Size), shown while the row's condition holds. d: across, land units.
+    struct Area {
+        double x = 0, y = 0, d = 0;
+    };
+    std::vector<Area> areas;
 };
 
 // An objective into the list (kind bits: 1 main, 2 side), merged with one already within near land units of it
-void AddGoal(std::vector<MapState::Goal>& goals, double x, double y, int kind, bool tracked, double near = 50);
+void AddGoal(std::vector<MapState::Goal>& goals, double x, double y, int kind, bool tracked, double near = 50, double z = 0);
 // At most max of them: the tracked quest's kept first, then the story's, the others after; the story's first in the result
 void RankGoals(std::vector<MapState::Goal>& goals, size_t max);
 
@@ -232,6 +282,11 @@ size_t MergeTalk(TalkLog& log, const std::vector<TalkLine>& backlog);
 // A quest's journal (its SummaryList): each entry is the story so far, so a later one repeats the earlier ones and goes on (and the
 // same entry is often there several times). Drops every entry that a later entry equals or continues; the rest keep their order.
 std::vector<std::string> StoryEntries(const std::vector<std::string>& log);
+
+// A field object's visibility condition as the game writes it (CollectedFieldObjectData.VisibleCondition), e.g.
+// "!{flag:326}&{progress:45}>=10": {progress:N} is the save's progress counter N, {flag:N} its event flag N, then numbers,
+// == != < > <= >=, ! & | (& before |) and parentheses. Empty: always. ok is false (and the answer false) when it does not parse.
+bool EvalCondition(const std::string& expr, const std::function<int(int)>& progress, const std::function<bool(int)>& flag, bool& ok);
 // A scroll position moved by delta, kept in [0, max] (a negative max is 0)
 inline int ClampScroll(int pos, int delta, int max) { return std::max(0, std::min(pos + delta, max)); }
 
@@ -309,6 +364,9 @@ public:
     // CPP_QuestSubsystem and its class, for the guest helper's quest tracking
     bool QuestSystem(const EdenDsmodHostApi* host, uint64_t& sub, uint64_t& cls);
     bool ReadUi(const EdenDsmodHostApi* host, UiState& u);  // a dozen reads; false when the layout is not found
+    // The field's minimap widget, from the Game layer (calls ReadUi; a few reads). False when there is no field layout.
+    bool ReadMinimap(const EdenDsmodHostApi* host, Minimap& m, UiState* ui = nullptr);
+    bool ReadSensor(const EdenDsmodHostApi* host, EncounterSensor& e);
     // The conversation: the backlog and the talk window (calls ReadUi). False when the backlog is not found.
     bool ReadTalk(const EdenDsmodHostApi* host, TalkState& t);
     std::string Name(uint32_t id);
@@ -355,16 +413,26 @@ private:
     void ReadIcons(MapState& m);
     void ReadLandmarks(MapState& m);
     void ReadWorldGoals(MapState& m);
-    // The minimap entries and the world map's quest places, walked about once a second (both are long lists, and the quests they
-    // are checked against change only that often); between walks the last results are given again. A new map, area or tracked
-    // quest walks at once.
+    void ReadDwellings(MapState& m);
+    // The minimap entries and the world map's quest places, walked each time the quest list is read again (about once a second:
+    // both are long lists, and the quests they are checked against change only that often); between walks the last results are
+    // given again. A new map, area or tracked quest walks at once.
     struct MapWalk {
-        uint64_t ms = 0;
         int map_id = -1, area_id = -1, preferred = -1;
         bool world = false;
         std::vector<MapIcon> icons;
         std::vector<MapState::Goal> goals, world_goals;
+        std::vector<MapState::Dwelling> dwellings;
+        std::vector<MapState::Area> areas;
     } walk_;
+    // The field object list's dwelling rows (static data, read once): where each is and the condition that shows it
+    struct DwellingRow {
+        double x = 0, y = 0;
+        std::string cond, icon;  // (icon "": a row with only an area)
+        double area = 0;         // the circle around it, across (AreaDataMap's Size.X), 0 none
+    };
+    uint64_t dwelling_list_ = 0;  // the list they were read from (CPP_UI_WldMapSubsystem.FieldObjectListDA)
+    std::vector<DwellingRow> dwelling_rows_;
     struct MapRow {
         std::string name;
         std::string name_ns, name_src;  // the name's string table and source text, while the game has not looked it up
@@ -382,6 +450,8 @@ private:
     std::unordered_map<int, MapRow> map_rows_;
     Obj wld_sub_, wld_vm_, wld_list_, dialogs_, main_vm_;  // (main_vm_: CPP_VM_MainMenu)
     Obj widgets_;                                          // CPP_GameWidgetManagerSubsystem (its PrimaryGameLayout +0x30)
+    Obj map_mgr_, sensor_vm_;                              // CPP_MapManager (the map's), VM_EncountSensor_C (the minimap's)
+    uint64_t last_sensor_scan_ms_ = 0;
     Obj wld_param_;                                        // DA_WldMapParameter (always loaded)
     Obj skill_action_, skill_targeting_;                   // DA_UI_SkillAction, DA_UI_SkillTargeting (always loaded)
     void LoadConsumables();
@@ -394,7 +464,7 @@ private:
     struct QuestInfo {
         uint8_t cat = 0, prog = 0;
     };
-    void ReadQuests();
+    bool ReadQuests();  // true when the list was read again on its clock (about once a second)
     std::unordered_map<int, QuestInfo> quests_;
     int preferred_quest_ = -1;  // CPP_QuestSubsystem.PreferredQuestId (read with the quests)
     // An entry's quests and the game's mark -> what kind of objective it is (0 none); tracked: the tracked quest is one of them

@@ -218,7 +218,7 @@ void Canvas::NineSlice(const Image& s, int x, int y, int w, int h, int b, float 
             Blit(s, dx[i], dy[j], dx[i + 1] - dx[i], dy[j + 1] - dy[j], alpha, tint, sx[i], sy[j], sx[i + 1] - sx[i], sy[j + 1] - sy[j]);
 }
 
-float Canvas::Text(const Font& f, const std::string& in, float x, float y, float px, Rgba c, Align a, float maxw, Rgba shadow) {
+float Canvas::Text(const Font& f, const std::string& in, float x, float y, float px, Rgba c, Align a, float maxw, Rgba shadow, float slant) {
     if (!f.ok_ || in.empty()) return 0;
     std::string s = in;
     float w = f.Measure(s, px);
@@ -233,7 +233,7 @@ float Canvas::Text(const Font& f, const std::string& in, float x, float y, float
         w = f.Measure(s, px);
     }
     float pen = a == Align::Left ? x : a == Align::Center ? x - w / 2 : x - w;
-    if (shadow.a) Text(f, s, pen + px * 0.06f, y + px * 0.06f, px, shadow, Align::Left);
+    if (shadow.a) Text(f, s, pen + px * 0.06f, y + px * 0.06f, px, shadow, Align::Left, 0, {0, 0, 0, 0}, slant);
     auto& im = *f.impl_;
     std::lock_guard<std::mutex> lk(im.mu);
     const float sc = stbtt_ScaleForPixelHeight(&im.info, px);
@@ -244,11 +244,22 @@ float Canvas::Text(const Font& f, const std::string& in, float x, float y, float
         if (prev) pen += sc * stbtt_GetGlyphKernAdvance(&im.info, prev, gi);
         const auto& g = im.Get(cp, px);
         const int ox = int(std::lround(pen)) + g.xo, oy = int(std::lround(y)) + g.yo;
-        for (int j = 0; j < g.h; ++j)
+        for (int j = 0; j < g.h; ++j) {
+            // (slanted: the row moves right by its height over the baseline, its coverage split over two pixels)
+            const float sh = slant > 0 ? -slant * float(g.yo + j) : 0.f;
+            const int si = int(std::floor(sh));
+            const float sf = sh - float(si);
             for (int k = 0; k < g.w; ++k) {
                 const uint8_t v = g.a[size_t(j) * g.w + k];
-                if (v) Blend(ox + k, oy + j, c, v / 255.f);
+                if (!v) continue;
+                if (sf <= 0.f) {
+                    Blend(ox + k + si, oy + j, c, v / 255.f);
+                } else {
+                    Blend(ox + k + si, oy + j, c, v / 255.f * (1.f - sf));
+                    Blend(ox + k + si + 1, oy + j, c, v / 255.f * sf);
+                }
             }
+        }
         int adv, lsb;
         stbtt_GetGlyphHMetrics(&im.info, gi, &adv, &lsb);
         pen += sc * adv;

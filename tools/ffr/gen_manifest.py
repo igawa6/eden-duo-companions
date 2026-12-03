@@ -16,9 +16,12 @@ TOWN_N, WORLD_N, MAX_ICONS, MAX_GOALS = 4096, 4096, 64, 16
 # the widget (1180 x 824) never runs off it: keep in step with kTownPad in the module.
 TOWN_PAD = 904
 ISLAND_SIZES, ISLANDS_PER_CLASS = [1024, 724, 512, 362, 256, 181], 12  # kIslandSizes in the module
+AREA_SIZES, AREAS_PER_CLASS = [1024, 512, 256], 6  # kAreaSizes, kAreasPerClass in the module
 BUTTONS = {"a": "A", "b": "B", "up": "DUp", "down": "DDown", "left": "DLeft", "right": "DRight",
-           "minus": "Minus", "zl": "ZL", "r": "R"}  # (Minus, ZL, R: a fast travel through the game's world map)
+           "minus": "Minus", "zl": "ZL", "r": "R", "rs": "StickR"}  # (Minus, ZL, R: a fast travel through the game's world map; StickR:
+# the game's minimap switch in the field)
 MAX_MARKS = 64  # the world map's places (kMaxMarks)
+MAX_DWELLINGS = 24  # the world map's spots: dwellings, marked points, doors, the airship (kMaxDwellings)
 
 
 def tap(rect, action, need=None, **extra):
@@ -73,7 +76,11 @@ def main():
         kind = "world" if area == "ffr_world" else "town"
         for key, factor, y in (("in", 1.25, MAP[1] + 16), ("out", 0.8, MAP[1] + 120), ("home", 0, MAP[1] + MAP[3] - 104)):
             act = f"{name}_{key}"
-            widgets.append({"type": "image", "rect": [bx, y, 88, 88], "src": f"module:ffr:btn:{key}", "need_bind": gate})
+            if key == "home":  # lit while the map follows the player, dim once they look around (a tap brings it back)
+                widgets.append({"type": "image", "rect": [bx, y, 88, 88], "src": "module:ffr:btn:home_on", "need_bind": f"ffr.map.{kind}_follow"})
+                widgets.append({"type": "image", "rect": [bx, y, 88, 88], "src": "module:ffr:btn:home", "need_bind": f"ffr.map.{kind}_look"})
+            else:
+                widgets.append({"type": "image", "rect": [bx, y, 88, 88], "src": f"module:ffr:btn:{key}", "need_bind": gate})
             if key == "home":
                 actions[act] = {"kind": "module", "action": "home", "argument": 0}
                 actions[act + "_reset"] = {"kind": "view_reset", "view": name, "enabled_bind": f"ffr.map.{kind}_reset"}
@@ -84,6 +91,12 @@ def main():
             actions[act + "_look"] = {"kind": "view_zoom_step", "view": name, "factor": factor}
             widgets.append(tap([bx - 6, y - 6, 100, 100], act, f"ffr.map.{kind}_follow", haptic="light"))
             widgets.append(tap([bx - 6, y - 6, 100, 100], act + "_look", f"ffr.map.{kind}_look", haptic="light"))
+    # The game's minimap on the top screen: its own switch (RS, the right stick's click, in the field), as it stands; a tap has the module press RS for the
+    # player once the field is free, so the two never disagree. Under the zoom buttons.
+    hx, hy = MAP[0] + MAP[2] - 16 - 88, MAP[1] + 240
+    widgets.append({"type": "image", "rect": [hx, hy, 88, 88], "src_bind": "ffr.map.hud_src", "need_bind": "ffr.map.hud"})
+    actions["hud"] = {"kind": "module", "action": "hud", "argument": 0}
+    widgets.append(tap([hx - 6, hy - 6, 100, 100], "hud", "ffr.map.hud_tap", haptic="light"))
     # The scope switch in a town or dungeon: World > the place (a breadcrumb; the shown one in gold), Back while the world shows,
     # and the card of a place tapped on the world map: Fast Travel, Cancel while it runs; elsewhere on the card closes it
     actions["mark"] = {"kind": "module", "action": "mark", "argument": "$payload"}
@@ -170,13 +183,28 @@ def main():
     # each place's name, in a tag under its pin (a square picture centred on the pin; drawn before the pins, never tapped)
     names = {"group": "lmn", "count": MAX_MARKS, "x": "ffr.map.lmn{i}.x", "y": "ffr.map.lmn{i}.y",
              "icon_src_bind": "ffr.map.lmn{i}.src", "size": 320}
+    # the world map's own spots (the espers' dwellings, the story's marked points and doors, the airship), each in the game's own
+    # icon, under the places' pins
+    dwellings = {"group": "esp", "count": MAX_DWELLINGS, "x": "ffr.map.esp{i}.x", "y": "ffr.map.esp{i}.y",
+                 "icon_src_bind": "ffr.map.esp{i}.src", "size": 60}
     arrow = {"group": "arrow", "count": MAX_GOALS, "x": "ffr.map.arrow{i}.x", "y": "ffr.map.arrow{i}.y",
              "icon_src_bind": "ffr.map.arrow{i}.src", "size": 76}
+    # the circles the world map draws around some spots (where an esper's dwelling may be, a story search spot): yellow, under
+    # every pin, in a few world sizes like the islands
+    areas = [{"group": f"area{c}_", "count": AREAS_PER_CLASS, "x": f"ffr.map.area{c}_{{i}}.x", "y": f"ffr.map.area{c}_{{i}}.y",
+              "icon_src_bind": f"ffr.map.area{c}_{{i}}.src", "size_world": size} for c, size in enumerate(AREA_SIZES)]
+    # the minimap's encounter sensor: a ring around the player, under everything else, that the host grows and fades on its own
+    # clock (smooth, from one still picture); one group per level, with the game's blink speed and size (DA_EncountSensor:
+    # BlinkSpeed 0.5 / 1 / 2 cycles a second, BlinkSize 0.3 / 0.4 / 0.5), each open only while the module shows that level
+    pulses = [{"group": f"pulse_{c}", "count": 1, "x": f"ffr.map.pulse_{c}{{i}}.x", "y": f"ffr.map.pulse_{c}{{i}}.y",
+               "icon_src_bind": f"ffr.map.pulse_{c}{{i}}.src", "size": size, "show_bind": f"ffr.map.pulse_{c}",
+               "pulse": {"period_ms": period, "mode": "grow", "alpha": [alpha, alpha], "scale": [lo, 1.0]}}
+              for c, period, size, alpha, lo in (("g", 2000, 190, 0.75, 0.28), ("y", 1000, 224, 0.85, 0.24), ("r", 500, 256, 1.0, 0.21))]
     map_cfg = {"style": {"background": "#FF0A131B"}, "areas": {
         "ffr_town": {"min": [-TOWN_PAD, 0], "max": [TOWN_N + TOWN_PAD, TOWN_N], "image": "module:ffr:blank",
-                     "dynamic_markers": [icons, goal, arrow]},
+                     "dynamic_markers": pulses + [icons, goal, arrow]},
         "ffr_world": {"min": [0, 0], "max": [WORLD_N, WORLD_N], "image": "module:ffr:blank",
-                      "dynamic_markers": islands + [names, marks, goal, arrow]},
+                      "dynamic_markers": islands + areas + pulses + [dwellings, names, marks, goal, arrow]},
     }}
     # No module instance (another game build, a missing or failed library): a notice over the whole page, since the host
     # publishes module_ready / module_error and the module's own picture never arrives
