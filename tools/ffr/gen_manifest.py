@@ -8,7 +8,7 @@ import json
 import os
 
 W, H, TAB_Y, HEADER_H = 1240, 1080, 968, 112
-CARD_Y, CARD_H, CARD_GAP = 132, 200, 14
+CARD_Y, CARD_H, CARD_GAP = 132, 192, 14
 ROW_Y, ROW_H, ROWS = 222, 84, 7
 MAP = [30, HEADER_H + 16, W - 60, TAB_Y - (HEADER_H + 16) - 16]  # kMapX, kMapY, kMapW, kMapH
 TOWN_N, WORLD_N, MAX_ICONS, MAX_GOALS = 4096, 4096, 64, 16
@@ -35,10 +35,11 @@ def tap(rect, action, need=None, **extra):
 def main():
     resets = []  # the map views' home resets, run by the module (enforce)
     actions, widgets = {}, [{"type": "image", "rect": [0, 0, W, H], "src_bind": "ffr.page", "src_hold": True}]
-    for i in range(4):
+    TABS = 6  # kTabCount
+    for i in range(TABS):
         actions[f"tab{i}"] = {"kind": "module", "action": "tab", "argument": i}
-        # Map, Party, Items, Quests; none in a battle (it takes the whole screen). Map: only with a map picture
-        widgets.append(tap([i * W // 4, TAB_Y, W // 4, H - TAB_Y], f"tab{i}", "ffr.map_tab" if i == 0 else "ffr.tabs"))
+        # Map, Party, Items, Quests, Bestiary; none in a battle (it takes the whole screen). Map: only with a map picture
+        widgets.append(tap([i * W // TABS, TAB_Y, (i + 1) * W // TABS - i * W // TABS, H - TAB_Y], f"tab{i}", "ffr.map_tab" if i == 0 else "ffr.tabs"))
     for i in range(4):
         actions[f"member{i}"] = {"kind": "module", "action": "member", "argument": i}
         widgets.append(tap([30, CARD_Y + i * (CARD_H + CARD_GAP), W - 60, CARD_H], f"member{i}", "ffr.party_list"))
@@ -61,7 +62,6 @@ def main():
             # The game's menu art fixed behind the map (the capture picture is transparent around the area): only the map moves
             # when it follows the player, and the art always fills the widget. A see-through bg keeps the host drawing it.
             w["bg"] = "#00000000"
-            widgets.append({"type": "image", "rect": MAP, "src": f"module:ffr:bg:{MAP[2]}x{MAP[3]}", "need_bind": gate})
         else:
             # The world's ocean fixed behind the map the same way: only the islands and markers move and zoom, and the ocean
             # stays sharp at any zoom
@@ -132,7 +132,7 @@ def main():
     actions["dscroll_fwd"] = {"kind": "module", "action": "dscroll", "argument": -1}
     actions["dlatest"] = {"kind": "module", "action": "dlatest", "argument": 0}
     # (one area for the whole log: a tap there is Latest, which the module refuses while the log already shows the newest line)
-    widgets.append(tap([440, HEADER_H, W - 440, H - HEADER_H], "dlatest", "ffr.dialog",
+    widgets.append(tap([0, HEADER_H, W, TAB_Y - HEADER_H], "dlatest", "ffr.dialog",
                        on_swipe_down="dscroll_back", on_swipe_up="dscroll_fwd"))
     tw = (W - 60) // 4
     for i in range(4):
@@ -144,6 +144,11 @@ def main():
     # the equipment's members, slots and choices); a swipe scrolls the list
     actions["itap"] = {"kind": "module", "action": "itap", "argument": "$payload"}
     widgets.append(tap([0, ROW_Y, W, TAB_Y - ROW_Y], "itap", "ffr.items", payload="$tap",
+                       on_swipe_up="scroll_down", on_swipe_down="scroll_up"))
+    # The bestiary: the enemy list on the left (ffr_pages.h kDexX, kDexY, kDexW), hit-tested by the module; a swipe on it scrolls
+    DEX_Y = 132
+    actions["dtap"] = {"kind": "module", "action": "dtap", "argument": "$payload"}
+    widgets.append(tap([0, DEX_Y, 30 + 500 + 10, TAB_Y - DEX_Y], "dtap", "ffr.bestiary", payload="$tap",
                        on_swipe_up="scroll_down", on_swipe_down="scroll_up"))
     # The quests: the journal's tabs, its list and the chosen quest's Track, hit-tested by the module
     actions["qtap"] = {"kind": "module", "action": "qtap", "argument": "$payload"}
@@ -227,8 +232,6 @@ def main():
         "name": "FINAL FANTASY RESONANCE dual screen",
         "min_runtime": 25,
         "requires_module": True,
-        # The scene behind the conversation log and the turn order: a copy of the game's own frame (texture readback)
-        "module": {"texture_readback": True},
         # The guest helper (native/helper/ffr_guest_helper.S, tools/ffr/build_helper_plan.py): fast travel through the game's own code
         "load_plan": "guest/<build>/load-plan.json",
         "canvas_w": W,

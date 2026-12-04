@@ -4,9 +4,6 @@
  "name": "FINAL FANTASY RESONANCE dual screen",
  "min_runtime": 25,
  "requires_module": true,
- "module": {
-  "texture_readback": true
- },
  "load_plan": "guest/<build>/load-plan.json",
  "canvas_w": 1240,
  "canvas_h": 1080,
@@ -33,6 +30,16 @@
    "kind": "module",
    "action": "tab",
    "argument": 3
+  },
+  "tab4": {
+   "kind": "module",
+   "action": "tab",
+   "argument": 4
+  },
+  "tab5": {
+   "kind": "module",
+   "action": "tab",
+   "argument": 5
   },
   "member0": {
    "kind": "module",
@@ -217,6 +224,11 @@
   "itap": {
    "kind": "module",
    "action": "itap",
+   "argument": "$payload"
+  },
+  "dtap": {
+   "kind": "module",
+   "action": "dtap",
    "argument": "$payload"
   },
   "qtap": {
@@ -670,7 +682,7 @@
      "rect": [
       0,
       968,
-      310,
+      206,
       112
      ],
      "color": "#00000000",
@@ -680,9 +692,9 @@
     {
      "type": "rect",
      "rect": [
-      310,
+      206,
       968,
-      310,
+      207,
       112
      ],
      "color": "#00000000",
@@ -692,9 +704,9 @@
     {
      "type": "rect",
      "rect": [
-      620,
+      413,
       968,
-      310,
+      207,
       112
      ],
      "color": "#00000000",
@@ -704,9 +716,9 @@
     {
      "type": "rect",
      "rect": [
-      930,
+      620,
       968,
-      310,
+      206,
       112
      ],
      "color": "#00000000",
@@ -716,10 +728,34 @@
     {
      "type": "rect",
      "rect": [
+      826,
+      968,
+      207,
+      112
+     ],
+     "color": "#00000000",
+     "on_tap": "tab4",
+     "need_bind": "ffr.tabs"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1033,
+      968,
+      207,
+      112
+     ],
+     "color": "#00000000",
+     "on_tap": "tab5",
+     "need_bind": "ffr.tabs"
+    },
+    {
+     "type": "rect",
+     "rect": [
       30,
       132,
       1180,
-      200
+      192
      ],
      "color": "#00000000",
      "on_tap": "member0",
@@ -729,9 +765,9 @@
      "type": "rect",
      "rect": [
       30,
-      346,
+      338,
       1180,
-      200
+      192
      ],
      "color": "#00000000",
      "on_tap": "member1",
@@ -741,9 +777,9 @@
      "type": "rect",
      "rect": [
       30,
-      560,
+      544,
       1180,
-      200
+      192
      ],
      "color": "#00000000",
      "on_tap": "member2",
@@ -753,9 +789,9 @@
      "type": "rect",
      "rect": [
       30,
-      774,
+      750,
       1180,
-      200
+      192
      ],
      "color": "#00000000",
      "on_tap": "member3",
@@ -772,17 +808,6 @@
      "color": "#00000000",
      "on_tap": "back",
      "need_bind": "ffr.party_detail"
-    },
-    {
-     "type": "image",
-     "rect": [
-      30,
-      128,
-      1180,
-      824
-     ],
-     "src": "module:ffr:bg:1180x824",
-     "need_bind": "ffr.map.town"
     },
     {
      "type": "map",
@@ -1255,10 +1280,10 @@
     {
      "type": "rect",
      "rect": [
-      440,
+      0,
       112,
-      800,
-      968
+      1240,
+      856
      ],
      "color": "#00000000",
      "on_tap": "dlatest",
@@ -1325,6 +1350,21 @@
      "color": "#00000000",
      "on_tap": "itap",
      "need_bind": "ffr.items",
+     "payload": "$tap",
+     "on_swipe_up": "scroll_down",
+     "on_swipe_down": "scroll_up"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      132,
+      540,
+      836
+     ],
+     "color": "#00000000",
+     "on_tap": "dtap",
+     "need_bind": "ffr.bestiary",
      "payload": "$tap",
      "on_swipe_up": "scroll_down",
      "on_swipe_down": "scroll_up"

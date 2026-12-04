@@ -18,6 +18,7 @@ namespace ffr {
 
 struct UnitState {
     int id = 0, xp = 0, hp = 0, mp = 0, vision = -1, weapon = -1, armor = -1, join = 0;
+    int sync_points = -1, sync_floor = 0, sync_next = -1;  // equipped duo, bounding mastery milestones
     bool usable = false;
     std::vector<int> accessories;
     std::vector<int> skills;  // equipped skills (SaveData_UnitParameter.equipSkillList), -1 = empty slot
@@ -107,6 +108,7 @@ struct WorldMenu {
 struct UiState {
     bool valid = false;
     std::string input;      // the layer with input ("" none: the field), e.g. "UI.Layer.System"
+    bool load_menu = false;  // the observed load layout is on the active input layer
     bool event = false;     // the Event layer holds something (a conversation, a story scene)
     bool save = false;      // the Save layer holds something
     bool Free() const { return valid && input.empty() && !event && !save; }
@@ -232,7 +234,25 @@ struct BattleUnit {
                          // real id), -1 unknown
     int face = 0;        // UNIT_PARAMETER.FaceIconId: its timeline face (Icon/Unit_Face_Timeline), 0 none
     bool boss = false;   // UNIT_PARAMETER.IsBoss
+    int level = -1;      // the unit's level (CPP_UnitParameter, with the id), -1 not read
 };
+
+// The enemies the party has met in this game (this launch): what the battle shows of each, from the unit's own parameters. The page
+// names an enemy from its id (ST_UnitName). Not readable on this version yet: weaknesses, resistances, Libra (see tools/ffr/NOTES.md).
+struct BestiaryEntry {
+    int id = 0;       // the unit id: the entry's key
+    int seen = 0;     // battles it was in
+    int level = -1, max_hp = -1, max_mp = -1, max_bp = -1;  // the last values read (-1 none)
+    int face = 0;     // FaceIconId (the timeline face), 0 none
+    bool boss = false;
+};
+struct BestiaryLog {
+    std::vector<BestiaryEntry> entries;  // in the order they were met
+    std::vector<int> counted;            // the ids already counted in the battle running now
+};
+// One read of the battle: every enemy in it (not an ally, a guest, or a vision) is entered, once per battle in its count, also when it
+// joins the fight later (a summon, a new phase). Out of a battle it only readies the next count.
+void NoteEnemies(BestiaryLog& b, const std::vector<BattleUnit>& battle, bool in_battle);
 
 // The battle's results while the game shows them (CPP_VM_BattleResult.BtlResultData, BTL_RESULT_DATA)
 struct BattleResult {
@@ -263,22 +283,30 @@ struct TalkState {
     bool valid = false;          // the backlog was read
     bool active = false;         // a talk window is up on the Event layer
     std::vector<TalkLine> backlog;  // the game's backlog (its newest lines, oldest first; the newest is the one on screen)
-    std::string text;            // the line in the talk window now
-    std::string portrait;        // its speaker's bust (container path, FFRS/Content/Chara/Face/<id>_<emotion>_BU.uasset), "" none
+    bool load_menu = false;
 };
 
-// The companion's log of a conversation (it keeps more than the game's 30-line backlog): every backlog line seen, each one's
-// bust, and `from`, the log's first line in the conversation shown now (lines before it are past conversations)
-constexpr size_t kTalkLogMax = 600, kTalkLogKeep = 500;  // a very long scene: past kTalkLogMax lines the oldest go, down to kTalkLogKeep
+// The companion's log of the whole game's talk (it keeps every line, the game's backlog only its newest 30): every backlog line
+// seen in order, and the last backlog merged (`window`), which tells a window read again or slid on from a line
+// said twice. It lasts as long as the game that is running (NewGame clears it); nothing is stored between two launches.
+constexpr size_t kTalkTail = 40;  // the lines the Dialog page gets (GameState::dialog): the newest it can draw, ending at the view's line
 struct TalkLog {
     std::vector<TalkLine> seen;
-    std::vector<std::string> portraits;  // one per line in `seen`, "" not known
-    size_t from = 0;
+    std::vector<TalkLine> window;        // the last valid backlog (the game's window: it only grows to 30, then slides)
+    float play_time = 0;                 // the last play time seen: it going back means another save was loaded
 };
 // How many of the backlog's first lines are the log's last ones (the longest such overlap)
 size_t TalkOverlap(const std::vector<TalkLine>& seen, const std::vector<TalkLine>& backlog);
-// A read of the game's backlog: its lines after the overlap are added to the log (then the cap applies). Returns how many were new.
+// A read of the game's backlog (every line text read): its lines after the overlap with the last window read are added. A window
+// read again adds nothing; one that grew or slid adds its new lines, even if they repeat the last ones. No overlap with the last
+// window (more than 30 lines went by between reads): the log's recent lines are tried, else every line is new, after a marker
+// line (speaker "", text kTalkGap) when a window that did not shrink shows lines were missed. Returns how many lines were added.
 size_t MergeTalk(TalkLog& log, const std::vector<TalkLine>& backlog);
+extern const char* const kTalkGap;
+// The first read after another game was loaded: the backlog still holds the last game's lines, so it only becomes the window
+void SeedTalk(TalkLog& log, const std::vector<TalkLine>& backlog);
+// A game was loaded (loaded: in game again after the title) or the play time went back: another game, the log is cleared. True when it was.
+bool NewGame(TalkLog& log, bool loaded, float play_time);
 // A quest's journal (its SummaryList): each entry is the story so far, so a later one repeats the earlier ones and goes on (and the
 // same entry is often there several times). Drops every entry that a later entry equals or continues; the rest keep their order.
 std::vector<std::string> StoryEntries(const std::vector<std::string>& log);
@@ -292,12 +320,17 @@ inline int ClampScroll(int pos, int delta, int max) { return std::max(0, std::mi
 
 // A line of the companion's own log of the conversation (it keeps more than the game's backlog)
 struct DialogLine {
-    std::string speaker, text, portrait;
+    std::string speaker, text;
 };
+// The page's lines from the log: up to kTalkTail ending `scroll` lines before the newest (the newest shown last)
+void TalkTail(const TalkLog& log, int scroll, std::vector<DialogLine>& out);
 
 struct GameState {
     bool in_game = false;  // a field (or card game) game mode is running: not the title or boot screens
     bool save_ok = false;
+    uint64_t save_object = 0;
+    int clock_minute = -1, battery_pct = -1;
+    bool charging = false;
     int money = 0, difficulty = 0;
     float play_time = 0;
     std::vector<int> party;
@@ -315,7 +348,9 @@ struct GameState {
     int acting_phase = 0;          // its entry's phase (1 an extra action); 2 with acting -1: the resonance finish (the visions)
     // A conversation (filled by the module from TalkState: its own log of this conversation, oldest first)
     bool in_dialog = false;
-    std::vector<DialogLine> dialog;
+    std::vector<BestiaryEntry> bestiary;  // the enemies met (the module's Bestiary, copied here for the page)
+    std::vector<DialogLine> dialog;  // the page's lines (TalkTail), the one shown last
+    int dialog_total = 0;            // every line the log holds (the page's scroll runs over them)
     std::string status;  // diagnostic
     std::unordered_map<int, EquipInfo> equipment;  // from the game's equipment table (static)
     std::unordered_map<int, ConsumableInfo> consumables;  // from the game's consumables and skill tables (static)
@@ -368,7 +403,7 @@ public:
     bool ReadMinimap(const EdenDsmodHostApi* host, Minimap& m, UiState* ui = nullptr);
     bool ReadSensor(const EdenDsmodHostApi* host, EncounterSensor& e);
     // The conversation: the backlog and the talk window (calls ReadUi). False when the backlog is not found.
-    bool ReadTalk(const EdenDsmodHostApi* host, TalkState& t);
+    bool ReadTalk(const EdenDsmodHostApi* host, TalkState& t, bool scan);
     std::string Name(uint32_t id);
     // The FNames of these strings (0: not in the pool), looked up a block of the name pool per call (128 KiB); true when done
     // (all found, or the pool searched). want must stay the same between calls.
@@ -405,7 +440,6 @@ private:
     std::vector<std::pair<int, int>> turn_now_, turn_next_;
     std::pair<int, int> acting_{-1, -1};
     Obj backlog_;      // CPP_BacklogSubsystem
-    std::string ObjectPackage(uint64_t obj);  // the package path of an object (its outermost outer's name): /Game/Chara/Face/0010_00_BU
     Obj finish_vm_;  // CPP_VM_FinishCmd (made when the resonance wheel first opens)
     std::unordered_map<uint64_t, bool> finish_class_;
     uint64_t last_finish_find_ms_ = 0;

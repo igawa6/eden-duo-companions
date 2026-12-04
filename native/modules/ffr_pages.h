@@ -13,8 +13,8 @@
 namespace ffr {
 
 // The tab bar's tabs, and the battle page: it takes the whole screen while a battle runs (no tab bar)
-// The Dialog page is the same for a conversation or a story scene: it takes the screen while one runs (no tab bar)
-enum Tab { kTabMap = 0, kTabParty = 1, kTabItems = 2, kTabQuests = 3, kTabCount = 4, kTabBattle = 4, kTabDialog = 5 };
+// (the first kTabCount are the tab bar's, in its order)
+enum Tab { kTabMap = 0, kTabParty = 1, kTabItems = 2, kTabQuests = 3, kTabBestiary = 4, kTabDialog = 5, kTabCount = 6, kTabBattle = 6 };
 
 struct View {
     int tab = kTabMap;
@@ -27,6 +27,8 @@ struct View {
     int eq_member = 0, eq_slot = 0, eq_scroll = 0;
     // Quests: 0 main story, 1 side quests; the list's scroll and the quest shown (index in the list, -1 none)
     int quest_cat = 0, quest_scroll = 0, quest_sel = -1;
+    // Bestiary: the list's scroll and the enemy shown (its unit id, -1 none: the choice stays with the enemy as the list grows)
+    int dex_scroll = 0, dex_sel = -1;
     int battle_view = 0;             // the battle page: 0 the commands, 1 the turn order
     int dialog_scroll = 0;           // the Dialog page: lines hidden below the view (0 follows the newest)
     // Set by the module from the game, not chosen by the player:
@@ -50,20 +52,24 @@ struct Art {
     const Font* regular = nullptr;
     const Font* bold = nullptr;
     const Font* title = nullptr;
-    const Image* backdrop = nullptr;  // the game's own frame, scaled, blurred and toned (behind the Dialog and Turn Order pages)
 };
 
 // Layout shared with the manifest's tap areas (tools/ffr/gen_manifest.py).
 constexpr int kW = 1240, kH = 1080, kHeaderH = 112, kTabBarY = 968, kItemRowH = 84, kItemRows = 7, kItemListY = 222;
-constexpr int kPartyCardY = 132, kPartyCardH = 200, kPartyCardGap = 14;
+constexpr int kPartyCardY = 132, kPartyCardH = 192, kPartyCardGap = 14;
 // The Map tab's live map (the manifest's map widgets draw inside this frame; the page draws the frame around it)
 constexpr int kMapX = 30, kMapY = kHeaderH + 16, kMapW = kW - 60, kMapH = kTabBarY - kMapY - 16;
 // The battle page's content, down to the foot of the screen (one tap area, the module hit-tests the tap point: BattleHit)
 constexpr int kBattleY = kHeaderH, kBattleH = kH - kHeaderH;
 // The battle header's switch between the commands and the turn order (two taps in the manifest)
 constexpr int kViewSwitchX = 640, kViewSwitchY = 20, kViewSwitchW = 286, kViewSwitchH = 72;
-// The Dialog page's log (a swipe scrolls it; Latest jumps back to the newest line)
-constexpr int kDialogLogX = 440, kDialogLatestY = 980, kDialogLatestH = 76;
+// The Dialog page's log, the whole width (a swipe scrolls it; Latest jumps back to the newest line)
+constexpr int kDialogLogX = 0, kDialogLatestY = kTabBarY - 86, kDialogLatestH = 76;
+
+// The Bestiary tab: the enemy list on the left (one tap area from the top of the list, the module hit-tests it), the card on the right
+constexpr int kDexX = 30, kDexY = 132, kDexW = 500, kDexRowH = 84, kDexRows = 9;
+// The list's entry (index in GameState::bestiary) at the point, -1 none
+int BestiaryHit(const GameState& s, const View& v, int x, int y);
 
 // What a tap on the battle page landed on, from the same layout the page draws
 struct BattleTap {
@@ -109,6 +115,7 @@ std::vector<int> EquipChoices(const GameState& s, const View& v);
 std::vector<const UnitState*> UseTargets(const GameState& s);
 bool UseTargetOk(const UnitState& u, const ConsumableInfo& c, const char** why = nullptr);
 
+void Background(Canvas& c);
 void ComposePage(Canvas& c, const GameState& s, const View& v, const Art& a);
 // The quest's detail picture: kQuestDocW wide, a whole number of strips high (kQuestStripMax at most), transparent where nothing is
 // drawn. *text_h: how far its text goes (the scroll's extent).

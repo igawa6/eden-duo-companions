@@ -1,9 +1,11 @@
 // SPDX-FileCopyrightText: Copyright 2026 Daniel Vergara
 // SPDX-License-Identifier: GPL-3.0-or-later
 // FINAL FANTASY RESONANCE companion: synthetic checks (no game files needed).
+#include <algorithm>
 #include <cassert>
 #include <cstdio>
 #include <cstring>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -130,6 +132,8 @@ void Hash() {
     CHECK(changed([](ffr::GameState& t) { t.units[0].stats[2] = 50; }));
     CHECK(changed([](ffr::GameState& t) { t.inventory[1].num = 3; }));
     CHECK(changed([](ffr::GameState& t) { t.guest = 1016; }));
+    CHECK(changed([](ffr::GameState& t) { t.units[0].sync_points = 11; }));
+    CHECK(changed([](ffr::GameState& t) { t.units[0].sync_next = 20; }));
 }
 
 ffr::BattleUnit Unit(int id, bool enemy, uint64_t unit) {
@@ -274,62 +278,181 @@ std::vector<ffr::TalkLine> Lines(int from, int to) {  // lines "L<from>" .. "L<t
 void TalkLogMerge() {
     ffr::TalkLog log;
     CHECK(ffr::MergeTalk(log, {}) == 0 && log.seen.empty());
-    CHECK(ffr::MergeTalk(log, Lines(0, 5)) == 5 && log.seen == Lines(0, 5) && log.portraits.size() == 5);
+    CHECK(ffr::MergeTalk(log, Lines(0, 5)) == 5 && log.seen == Lines(0, 5));
     CHECK(ffr::MergeTalk(log, Lines(0, 5)) == 0 && log.seen.size() == 5);  // the same backlog read again: nothing new
     CHECK(ffr::MergeTalk(log, Lines(2, 8)) == 3 && log.seen == Lines(0, 8));  // it moved on: only the lines after the overlap
     // a full backlog that scrolled past its oldest lines
     ffr::MergeTalk(log, Lines(0, 30));
     CHECK(ffr::MergeTalk(log, Lines(4, 34)) == 4 && log.seen == Lines(0, 34));
-    // the longest overlap wins: a line said twice in a row is not taken for the join
+    // a line said twice in a row is not taken for the join: the window grew, so the repeat is new
     ffr::TalkLog rep;
     const ffr::TalkLine a{"Rain", "Hm."}, b{"Rain", "Go."};
     ffr::MergeTalk(rep, {a, a});
+    CHECK(ffr::MergeTalk(rep, {a, a}) == 0);
     CHECK(ffr::MergeTalk(rep, {a, a, b}) == 1 && rep.seen == std::vector<ffr::TalkLine>({a, a, b}));
     CHECK(ffr::TalkOverlap({a, b, a}, {b, a, b}) == 2 && ffr::TalkOverlap({a}, {b}) == 0);
     // the same text from another speaker is another line
     CHECK(ffr::MergeTalk(rep, {a, a, b, {"Aria", "Go."}}) == 1 && rep.seen.size() == 4);
-    // no overlap (a new scene, or more than a whole backlog went by): every line is new
-    CHECK(ffr::MergeTalk(log, Lines(100, 130)) == 30 && log.seen.size() == 64 && log.seen.back().text == "L129");
-    // the cap: past kTalkLogMax lines the oldest go, down to kTalkLogKeep, and `from` (the conversation's first line) follows them
-    CHECK(ffr::kTalkLogMax == 600 && ffr::kTalkLogKeep == 500);  // the values themselves, not only the names
-    ffr::TalkLog big;
-    for (int i = 0; i + 30 <= int(ffr::kTalkLogMax); i += 30) ffr::MergeTalk(big, Lines(i, i + 30));
-    big.portraits[ffr::kTalkLogMax - 1] = "face";
-    big.from = 550;
-    CHECK(big.seen.size() == ffr::kTalkLogMax);  // at the cap: still whole
-    CHECK(ffr::MergeTalk(big, Lines(int(ffr::kTalkLogMax) - 29, int(ffr::kTalkLogMax) + 1)) == 1);
-    CHECK(big.seen.size() == ffr::kTalkLogKeep && big.portraits.size() == ffr::kTalkLogKeep);
-    const size_t dropped = ffr::kTalkLogMax + 1 - ffr::kTalkLogKeep;
-    CHECK(big.seen.front().text == "L" + std::to_string(dropped) && big.seen.back().text == "L" + std::to_string(ffr::kTalkLogMax));
-    CHECK(big.from == 550 - dropped && big.portraits[big.portraits.size() - 2] == "face");
-    big.from = 20;  // a conversation that began among the lines that went: it now starts at the oldest kept
-    ffr::MergeTalk(big, Lines(int(ffr::kTalkLogMax) + 1, int(ffr::kTalkLogMax) + 102));
-    CHECK(big.seen.size() == ffr::kTalkLogKeep && big.from == 0);
-    // and after the cap the merge still joins on the overlap
-    const std::string last = big.seen.back().text;
-    CHECK(ffr::MergeTalk(big, Lines(int(ffr::kTalkLogMax) + 80, int(ffr::kTalkLogMax) + 103)) == 1 && big.seen.size() == ffr::kTalkLogKeep + 1);
-    CHECK(big.seen[big.seen.size() - 2].text == last);
+    // a window of one line that is said again (the game's window only grows to 30: it is a new line)
+    ffr::TalkLog twice;
+    ffr::MergeTalk(twice, {a});
+    CHECK(ffr::MergeTalk(twice, {a, a}) == 1 && twice.seen.size() == 2);
+    // no overlap: a window that did not shrink with nothing in common with the last one means lines went unread, said so in the log
+    CHECK(ffr::MergeTalk(log, Lines(100, 130)) == 31 && log.seen.size() == 34 + 31);
+    CHECK(log.seen[34].text == ffr::kTalkGap && log.seen[34].speaker.empty() && log.seen.back().text == "L129");
+    // a partial read (the start of the last window, fewer entries) adds nothing, and the next full read adds only what is new
+    ffr::TalkLog part;
+    ffr::MergeTalk(part, Lines(100, 130));
+    CHECK(ffr::MergeTalk(part, Lines(100, 110)) == 0 && part.seen == Lines(100, 130));
+    CHECK(ffr::MergeTalk(part, Lines(100, 130)) == 0 && ffr::MergeTalk(part, Lines(101, 131)) == 1 && part.seen == Lines(100, 131));
+    // a window that shrank with other content (the game's backlog restarted) is all new, with no marker
+    ffr::MergeTalk(log, Lines(200, 203));
+    CHECK(log.seen.size() == 65 + 3 && log.seen[65].text == "L200");
+    // two scenes, 700 lines in all, read as the game's sliding 30-line window: the log keeps every one (no cap), in order
+    ffr::TalkLog whole;
+    size_t total = 0;
+    for (int end = 1; end <= 700; ++end) total += ffr::MergeTalk(whole, Lines(std::max(0, end - 30), end));
+    CHECK(total == 700 && whole.seen == Lines(0, 700));
+    // a read now and then (every 10 lines): the same
+    ffr::TalkLog sparse;
+    for (int end = 10; end <= 700; end += 10) ffr::MergeTalk(sparse, Lines(std::max(0, end - 30), end));
+    CHECK(sparse.seen == Lines(0, 700));
+    // a bad read the module dropped (no merge) between two good ones: neither lost nor doubled
+    ffr::TalkLog gap;
+    ffr::MergeTalk(gap, Lines(0, 30));
+    ffr::MergeTalk(gap, Lines(12, 42));
+    CHECK(gap.seen == Lines(0, 42));
+    // a read that lines up with the log's recent lines but not with the last window (a window the log lost track of): joined, no marker
+    gap.window.clear();
+    gap.window.push_back({"X", "junk"});
+    CHECK(ffr::MergeTalk(gap, Lines(20, 50)) == 8 && gap.seen == Lines(0, 50));
+    // a new game: another log (and the play time going back does the same)
+    CHECK(!ffr::NewGame(whole, false, 100.f) && whole.seen.size() == 700);
+    CHECK(!ffr::NewGame(whole, false, 0.f) && whole.seen.size() == 700 && whole.play_time == 100.f);  // 0: not read
+    CHECK(!ffr::NewGame(whole, false, 99.5f) && whole.seen.size() == 700);
+    CHECK(ffr::NewGame(whole, false, 40.f) && whole.seen.empty() && whole.window.empty() && whole.play_time == 40.f);
+    ffr::MergeTalk(whole, Lines(0, 3));
+    CHECK(ffr::NewGame(whole, true, 400.f) && whole.seen.empty() && ffr::MergeTalk(whole, Lines(0, 3)) == 3);
+    // a second game: the backlog still holds the first one's last lines; they seed the window, and only new lines are the game's own
+    ffr::TalkLog two;
+    ffr::MergeTalk(two, Lines(0, 30));
+    CHECK(ffr::NewGame(two, true, 10.f) && two.seen.empty());
+    ffr::SeedTalk(two, Lines(0, 30));
+    CHECK(ffr::MergeTalk(two, Lines(0, 30)) == 0 && two.seen.empty());
+    CHECK(ffr::MergeTalk(two, Lines(1, 31)) == 1 && two.seen.size() == 1 && two.seen[0].text == "L30");
 }
 
-// The scrolls: the Dialog page's (lines hidden below the view, 0..n-1) and the chosen quest's text (0..the page's max)
+// The page's lines: the log's tail ending at the view's line (never the whole log), and the scroll over the whole of it
 void Scrolls() {
     CHECK(ffr::ClampScroll(0, 2, 10) == 2 && ffr::ClampScroll(9, 2, 10) == 10 && ffr::ClampScroll(1, -2, 10) == 0);
     CHECK(ffr::ClampScroll(0, 6, 0) == 0 && ffr::ClampScroll(0, 2, -1) == 0 && ffr::ClampScroll(3, -6, -1) == 0);
-    ffr::Font none;
+    ffr::TalkLog log;
+    for (int i = 0; i < 700; ++i) ffr::MergeTalk(log, Lines(std::max(0, i + 1 - 30), i + 1));
+    std::vector<ffr::DialogLine> tail;
+    ffr::TalkTail(log, 0, tail);  // open: the newest lines
+    CHECK(tail.size() == ffr::kTalkTail && tail.back().text == "L699" && tail.front().text == "L" + std::to_string(700 - ffr::kTalkTail));
+    ffr::TalkTail(log, 10, tail);  // scrolled back: the page ends 10 lines before the newest
+    CHECK(tail.size() == ffr::kTalkTail && tail.back().text == "L689");
+    ffr::TalkTail(log, 699, tail);  // all the way back (Latest is scroll 0 again): the first line of the game, alone
+    CHECK(tail.size() == 1 && tail.back().text == "L0");
+    ffr::TalkTail(log, 5000, tail);  // (a scroll past the log is held at its first line)
+    CHECK(tail.back().text == "L0");
+    // new lines while scrolled back: the module adds them to the scroll, so the page keeps its last line
+    const int scroll = 10;
+    const size_t added = ffr::MergeTalk(log, Lines(700 - 29, 703));
+    CHECK(added == 3);
+    ffr::TalkTail(log, scroll + int(added), tail);
+    CHECK(tail.back().text == "L689");
+    ffr::TalkTail(log, 0, tail);  // Latest
+    CHECK(tail.back().text == "L702");
+    // an empty log: no lines
+    ffr::TalkLog none;
+    ffr::TalkTail(none, 3, tail);
+    CHECK(tail.empty());
+    ffr::Font none_font;
     ffr::Art art;
-    art.image = [](const std::string&) -> const ffr::Image* { return nullptr; };
+    int busts = 0;  // the Dialog page asks for no portrait (Chara/Face/...)
+    art.image = [&busts](const std::string& name) -> const ffr::Image* { busts += name.find("Chara/Face") != std::string::npos; return nullptr; };
     art.text = [](const std::string&, const std::string&) { return std::string(); };
-    art.regular = art.bold = art.title = &none;
+    art.regular = art.bold = art.title = &none_font;
     ffr::GameState s = Usable();
     ffr::Canvas c(ffr::kW, ffr::kH);
-    // the Dialog page with a scroll past its lines still draws, and the scroll clamps to the oldest line (n-1)
+    // the Dialog page draws a tail (and a scroll over the whole log) without failing
     ffr::GameState d = s;
     d.in_dialog = true;
-    for (int i = 0; i < 5; ++i) d.dialog.push_back({"Rain", "Line " + std::to_string(i), ""});
+    d.dialog = tail;
+    d.dialog_total = 703;
     ffr::View dv;
     dv.tab = ffr::kTabDialog, dv.dialog_scroll = 40;
     ffr::ComposePage(c, d, dv, art);
-    CHECK(ffr::ClampScroll(dv.dialog_scroll, 2, int(d.dialog.size()) - 1) == 4);
+    d.dialog.clear(), d.dialog_total = 0;
+    ffr::ComposePage(c, d, dv, art);
+    CHECK(busts == 0);
+}
+
+// The Bestiary: the enemies met, counted once per battle; allies, a guest and the party's visions are not enemies
+ffr::BattleUnit Foe(int id, int level = 10, bool boss = false) {
+    ffr::BattleUnit b;
+    b.id = id, b.enemy = true, b.level = level, b.max_hp = 100 * id, b.max_mp = 5, b.max_bp = 30, b.face = id, b.boss = boss;
+    return b;
+}
+
+void Bestiary() {
+    ffr::BestiaryLog log;
+    ffr::BattleUnit ally;
+    ally.id = 1, ally.enemy = false, ally.level = 50;
+    ffr::BattleUnit guest = ally;  // a guest fights beside the party: not an enemy for the reader
+    guest.id = 1016;
+    ffr::BattleUnit vision = Foe(10003);  // a vision's id range: not a monster
+    // the first battle: two of the same kind count once, the party is left out
+    ffr::NoteEnemies(log, {Foe(5), Foe(5), Foe(7, 20, true), ally, guest, vision}, true);
+    CHECK(log.entries.size() == 2 && log.entries[0].id == 5 && log.entries[0].seen == 1 && log.entries[1].id == 7);
+    CHECK(log.entries[1].boss && log.entries[1].level == 20 && log.entries[0].max_hp == 500 && log.entries[0].face == 5);
+    // read again in the same battle, with a third enemy joining it later (a summon, a new phase)
+    ffr::NoteEnemies(log, {Foe(5), Foe(7, 20, true), Foe(9)}, true);
+    CHECK(log.entries.size() == 3 && log.entries[0].seen == 1 && log.entries[2].id == 9 && log.entries[2].seen == 1);
+    // the battle ends, another begins: each enemy in it is one more battle
+    ffr::NoteEnemies(log, {}, false);
+    ffr::NoteEnemies(log, {Foe(5, 12)}, true);
+    CHECK(log.entries.size() == 3 && log.entries[0].seen == 2 && log.entries[0].level == 12 && log.entries[1].seen == 1);
+    // a read with no values (-1) keeps what was known
+    ffr::BattleUnit blank = Foe(5);
+    blank.level = blank.max_hp = -1;
+    ffr::NoteEnemies(log, {blank}, true);
+    CHECK(log.entries[0].level == 12 && log.entries[0].max_hp == 500 && log.entries[0].seen == 2);
+
+    // the page: empty state, a list longer than its rows, the card of the chosen one, the tap and the scroll
+    ffr::Font none_font;
+    ffr::Art art;
+    art.image = [](const std::string&) -> const ffr::Image* { return nullptr; };
+    art.text = [](const std::string&, const std::string&) { return std::string(); };
+    art.regular = art.bold = art.title = &none_font;
+    ffr::GameState s = Usable();
+    ffr::Canvas c(ffr::kW, ffr::kH);
+    ffr::View v;
+    v.tab = ffr::kTabBestiary;
+    ffr::ComposePage(c, s, v, art);  // empty
+    CHECK(ffr::BestiaryHit(s, v, 100, 200) == -1 && ffr::ListCount(s, v) == 0);
+    for (int id = 1; id <= 15; ++id) s.bestiary.push_back({id, 1, 10, 100, 5, 30, id, false});
+    CHECK(ffr::ListCount(s, v) == 15 && ffr::ListRows(v) == ffr::kDexRows);
+    CHECK(ffr::BestiaryHit(s, v, 100, ffr::kDexY + 8 + 5) == 0 && ffr::BestiaryHit(s, v, 100, ffr::kDexY + 8 + ffr::kDexRowH + 5) == 1);
+    CHECK(ffr::BestiaryHit(s, v, 100, ffr::kDexY + 4) == -1 && ffr::BestiaryHit(s, v, ffr::kDexX + ffr::kDexW + 5, 200) == -1);
+    v.dex_scroll = 6;  // the list scrolled: the tap lands on the entry shown there; the last rows are past the 15 entries
+    CHECK(ffr::BestiaryHit(s, v, 100, ffr::kDexY + 8 + 5) == 6 && ffr::BestiaryHit(s, v, 100, ffr::kDexY + 8 + 8 * ffr::kDexRowH + 5) == 14);
+    v.dex_scroll = 10;
+    CHECK(ffr::BestiaryHit(s, v, 100, ffr::kDexY + 8 + 5 * ffr::kDexRowH + 5) == -1);
+    v.dex_sel = 12;  // the card follows the id, not the row
+    ffr::ComposePage(c, s, v, art);
+    s.bestiary.insert(s.bestiary.begin(), {99, 1, 1, 1, 1, 1, 0, false});  // the list grew above it: still the same enemy
+    ffr::ComposePage(c, s, v, art);
+    CHECK(s.bestiary[size_t(ffr::BestiaryHit(s, v, 100, ffr::kDexY + 8 + 5))].id == 10 && v.dex_sel == 12);
+    // Logs is the sixth tab. Battle takes the whole screen.
+    CHECK(ffr::kTabCount == 6 && ffr::kTabBestiary == 4 && ffr::kTabDialog == 5 && ffr::kTabBattle == ffr::kTabCount);
+    for (int tab = 0; tab < ffr::kTabCount; ++tab) {
+        ffr::View tv;
+        tv.tab = tab;
+        ffr::ComposePage(c, s, tv, art);
+    }
 }
 
 // A quest's journal: every entry is the story so far, so the page shows each part once
@@ -492,8 +615,14 @@ void Rich() {
     ffr::CollectTags("I <text style=\"italic\">x</> <text style=\"italic\">y</><br/>", tags);
     CHECK(tags.size() == 2 && tags["text style=italic"] == 2 && tags["br/"] == 1);
 }
+#ifdef FFR_INTEGRATION_TESTS
+void SessionChecks();
+#endif
 
 int main() {
+#ifdef FFR_INTEGRATION_TESTS
+    SessionChecks();
+#endif
     Abi();
     Strings();
     Locres();
@@ -504,6 +633,7 @@ int main() {
     TalkLogMerge();
     Scrolls();
     Goals();
+    Bestiary();
     Story();
     Rich();
     Conditions();

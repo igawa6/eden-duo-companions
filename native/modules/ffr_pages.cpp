@@ -89,18 +89,6 @@ std::string UnitName(const Art& a, int id) {
     return s.empty() ? "Unit " + std::to_string(id) : s;
 }
 
-void Background(Canvas& c, const Art& a) {
-    // The same picture behind every page: drawn once (the menu art scaled to the page is most of a page's cost), then copied
-    static std::vector<uint8_t> cached;
-    if (cached.size() == c.pixels().size()) { c.CopyFrom(cached); return; }
-    c.Clear(kNavy);
-    const Image* bg = a.image(std::string("FFRS/Content/UI/MainMenu/Common/BG/Textures/T_MenuBG001.uasset"));
-    if (bg) c.BlitFit(*bg, 0, 0, kW, kH, 0.55f, true);
-    c.GradientV(0, 0, kW, kH / 2, C(0x700A131B), C(0xC00A131B));
-    c.GradientV(0, kH / 2, kW, kH / 2, C(0xC00A131B), C(0xF00A131B));
-    if (bg) cached = c.pixels();
-}
-
 // Words of s that fit maxw at px, line by line (explicit newlines kept)
 std::vector<std::string> Wrap(const Font& f, const std::string& s, float px, float maxw) {
     std::vector<std::string> out;
@@ -226,32 +214,41 @@ void Header(Canvas& c, const GameState& s, const Art& a, const std::string& titl
         if (const Image* gi = a.image(Ui("Icon/Menu/ICON_Menu_GILL"))) c.Blit(*gi, int(950 - gw - 54), 34, 44, 44);
         c.Text(*a.bold, gil, 950, 72, 38, kInk, Align::Right, 0, kShadow);
         c.Text(*a.regular, "Gil", 958, 72, 24, kGold);
-        const int t = int(s.play_time);
-        char buf[32];
-        std::snprintf(buf, sizeof buf, "%d:%02d", t / 3600, (t / 60) % 60);
-        c.Fill(1010, 34, 2, 44, kLineDim);
-        c.Text(*a.regular, "Time", 1030, 72, 24, kInkDim);
-        c.Text(*a.bold, buf, 1208, 72, 38, kInk, Align::Right, 0, kShadow);
+        c.Fill(1004, 18, 2, 76, kLineDim);
+        std::string device;
+        char buf[48];
+        if (s.clock_minute >= 0) {
+            std::snprintf(buf, sizeof buf, "%02d:%02d", s.clock_minute / 60, s.clock_minute % 60);
+            device = buf;
+        }
+        if (s.battery_pct >= 0) {
+            if (!device.empty()) device += "   ";
+            device += (s.charging ? "+" : "") + std::to_string(s.battery_pct) + "%";
+        }
+        c.Text(*a.bold, device, 1210, 50, 32, kInk, Align::Right, 192, kShadow);
+        const int minutes = int(s.play_time / 60);
+        std::snprintf(buf, sizeof buf, "Play %d:%02d", minutes / 60, minutes % 60);
+        c.Text(*a.regular, buf, 1210, 86, 23, kInkDim, Align::Right, 192, kShadow);
     }
 }
 
 void TabBar(Canvas& c, const Art& a, int tab, bool map_ok) {
     c.GradientV(0, kTabBarY, kW, kH - kTabBarY, C(0xC0101E28), C(0xF8081118));
     GlowLine(c, 0, kTabBarY, kW, kLineDim);
-    const char* names[kTabCount] = {"Map", "Party", "Items", "Quests"};
+    const char* names[kTabCount] = {"Map", "Party", "Items", "Quests", "Bestiary", "Logs"};
     const std::string icons[kTabCount] = {Ui("Icon/MAP/ICON_MAP_L_Town"), Ui("Icon/Menu/ICON_Battle_Fight"), Ui("Icon/Menu/ICON_Battle_Item"),
-                                         Ui("Icon/MAP/ICON_MAP_L_Check")};
-    const int tw = kW / kTabCount;
+                                         Ui("Icon/MAP/ICON_MAP_L_Check"), Ui("Icon/Menu/ICON_Battle_Libra"), Ui("Icon/MAP/ICON_MAP_L_Check")};  // (an icon the game lacks is just not drawn)
     for (int i = 0; i < kTabCount; ++i) {
-        const int x = i * tw;
+        const int x = i * kW / kTabCount;
+        const int tw = (i + 1) * kW / kTabCount - x;
         if (i == tab) {
             if (const Image* sel = a.image(Ui("Menu/T_CommonListSelect"))) c.Blit(*sel, x + 8, kTabBarY + 10, tw - 16, kH - kTabBarY - 20, 0.9f);
             else c.Fill(x + 8, kTabBarY + 10, tw - 16, kH - kTabBarY - 20, C(0x605EC4E6));
             GlowLine(c, x + 20, kH - 14, tw - 40, kLine);
         }
         const bool off = i == kTabMap && !map_ok;  // no map picture for this area: shown dimmed, its tap is off (the manifest's ffr.map_tab)
-        if (const Image* ic = a.image(icons[i])) c.Blit(*ic, x + 34, kTabBarY + 26, 60, 60, i == tab ? 1.f : off ? 0.22f : 0.6f);
-        c.Text(*a.bold, names[i], x + 108, kTabBarY + 70, 34, i == tab ? kInk : off ? kInkFaint : kInkDim, Align::Left, tw - 116, kShadow);
+        if (const Image* ic = a.image(icons[i])) c.Blit(*ic, x + 16, kTabBarY + 26, 52, 52, i == tab ? 1.f : off ? 0.22f : 0.6f);
+        c.Text(*a.bold, names[i], x + 68, kTabBarY + 70, 28, i == tab ? kInk : off ? kInkFaint : kInkDim, Align::Left, tw - 72, kShadow);
     }
 }
 
@@ -296,6 +293,20 @@ void PartyList(Canvas& c, const GameState& s, const Art& a) {
         }
         Stat(c, a, 520, y + 96, "HP", u.hp, u.max_hp, kHp, kHpBack, 330);
         Stat(c, a, 520, y + 146, "MP", u.mp, u.max_mp, kMp, kMpBack, 330);
+        // Two progression rows over the lower part of the party art.
+        c.Fill(44, y + 88, 444, 94, C(0xDC101E28));
+        c.Text(*a.bold, "EXP  " + Num(u.xp) + "  /  next level unknown", 56, y + 113, 23, kInk, Align::Left, 418);
+        c.Frame(56, y + 120, 418, 6, 1, kLineDim);
+        std::string sync = "No Vision equipped";
+        if (u.vision > 0) {
+            sync = "Synchro  ";
+            sync += u.sync_points >= 0 ? Num(u.sync_points) + " pts" : "unknown";
+            sync += u.sync_next > 0 ? "  /  mastery " + Num(u.sync_next) : "  /  next rank unknown";
+        }
+        c.Text(*a.bold, sync, 56, y + 154, 23, kGold, Align::Left, 418);
+        if (u.sync_next > u.sync_floor)
+            Bar(c, 56, y + 163, 418, 8, u.sync_points - u.sync_floor, u.sync_next - u.sync_floor, kGold, kMpBack);
+        else c.Frame(56, y + 163, 418, 8, 1, kLineDim);
         // equipment: weapon, armor, and the vision equipped to this member (a face in a gold ring, its name in gold)
         const int ex = 900;
         int ey = y + 70;
@@ -313,7 +324,7 @@ void PartyList(Canvas& c, const GameState& s, const Art& a) {
         }
     }
     if (roster.empty()) c.Text(*a.regular, "No party data yet.", kW / 2, 500, 36, kInkDim, Align::Center);
-    else c.Text(*a.regular, "Tap a member for details", kW / 2, kTabBarY - 18, 24, kInkFaint, Align::Center);
+    else if (roster.size() < 4) c.Text(*a.regular, "Tap a member for details", kW / 2, kTabBarY - 18, 24, kInkFaint, Align::Center);
 }
 
 void PartyDetail(Canvas& c, const GameState& s, const Art& a, const UnitState& u) {
@@ -852,7 +863,6 @@ int LayQuestDoc(Canvas* c, const Quest& q, const Art& a) {
 // The live map is the manifest's map widget, drawn over this frame: the page only gives it a frame and a hint.
 void Map(Canvas& c, const GameState& s, const Art& a) {
     const MapState& m = s.map;
-    c.Fill(kMapX - 4, kMapY - 4, kMapW + 8, kMapH + 8, C(0xE0101E28));
     c.Frame(kMapX - 4, kMapY - 4, kMapW + 8, kMapH + 8, 2, kLineDim);
     if (!m.valid || (m.texture.empty() && !m.world)) {
         c.Text(*a.regular, "No map for this place.", kW / 2, kMapY + kMapH / 2, 36, kInkDim, Align::Center);
@@ -1205,56 +1215,7 @@ void Battle(Canvas& c, const GameState& s, const Art& a) {
     CommandWindow(c, s, a, g);
 }
 
-// ---- The game's own frame behind a page ----
-// The backdrop (Art::backdrop) over the whole page, toned so text stays legible; without one, the menu art the page already has
-void SceneBackdrop(Canvas& c, const Art& a, float dim) {
-    if (!a.backdrop) return;
-    c.BlitFit(*a.backdrop, 0, 0, kW, kH, 1.f, true);
-    c.Fill(0, 0, kW, kH, Rgba{10, 19, 27, uint8_t(255 * dim)});
-    c.GradientV(0, 0, kW, 260, C(0xA00A131B), C(0x000A131B));
-    c.GradientV(0, kH - 300, kW, 300, C(0x000A131B), C(0xC00A131B));
-}
-
 // ---- The conversation ----
-// A bust (Chara/Face/<id>_<emotion>_BU, 1024 square, the figure standing on the foot): where the figure is, and where its face is
-// (from the top of the figure: the head's middle, a square of about a third of the figure's height), worked out once per picture
-struct BustBox { int x0 = 0, y0 = 0, x1 = 0, y1 = 0, fx = 0, fy = 0, fs = 0; bool ok = false; };
-BustBox BustOf(const Image& im) {
-    static std::unordered_map<const Image*, BustBox> cache;
-    auto it = cache.find(&im);
-    if (it != cache.end()) return it->second;
-    if (cache.size() > 64) cache.clear();
-    BustBox b;
-    auto alpha = [&](int x, int y) { return im.rgba[(size_t(y) * im.w + x) * 4 + 3]; };
-    int top = -1, bot = -1, left = im.w, right = -1;
-    for (int y = 0; y < im.h; y += 2)
-        for (int x = 0; x < im.w; x += 4)
-            if (alpha(x, y) > 40) {
-                if (top < 0) top = y;
-                bot = y, left = std::min(left, x), right = std::max(right, x);
-            }
-    if (top >= 0) {
-        const int bh = std::max(1, bot - top), band = top + bh * 12 / 100;
-        long sum = 0, n = 0;
-        for (int y = top; y < band; y += 2)
-            for (int x = 0; x < im.w; x += 2)
-                if (alpha(x, y) > 40) sum += x, ++n;
-        b = {left, top, right + 4, std::min(im.h, bot + 2), n ? int(sum / n) : (left + right) / 2, top + bh * 4 / 100, bh * 36 / 100, true};
-    }
-    return cache[&im] = b;
-}
-// The face of a bust in a square (dx, dy, d), framed in col
-void BustFace(Canvas& c, const Image& im, int dx, int dy, int d, Rgba col, float alpha = 1.f) {
-    const BustBox b = BustOf(im);
-    c.Fill(dx, dy, d, d, C(0xFF101C26));
-    if (b.ok) {
-        int sx = b.fx - b.fs / 2, sy = b.fy, ss = b.fs;
-        sx = std::clamp(sx, 0, im.w - ss), sy = std::clamp(sy, 0, im.h - ss);
-        c.GradientV(dx, dy, d, d, C(0xFF2A4656), C(0xFF101C26));
-        c.Blit(im, dx, dy, d, d, alpha, {255, 255, 255, 255}, sx, sy, ss, ss);
-    }
-    c.Frame(dx, dy, d, d, 2, col);
-}
 // A speaker's colour in the log: the same for a name every time
 Rgba SpeakerColor(const std::string& name) {
     static const Rgba kHues[] = {C(0xFF7FD3F0), C(0xFFF2A9C4), C(0xFFA8E07A), C(0xFFF5BE73), C(0xFFB9A6F7), C(0xFF7ED9C8), C(0xFFF09A86)};
@@ -1264,48 +1225,26 @@ Rgba SpeakerColor(const std::string& name) {
 }
 
 void Dialog(Canvas& c, const GameState& s, const View& v, const Art& a) {
-    SceneBackdrop(c, a, 0.42f);
     // The header: where it happens
     c.GradientV(0, 0, kW, kHeaderH, C(0xE0101E28), C(0x80101E28));
     if (const Image* star = a.image(Ui("Menu/T_HeaderStarIcon"))) c.Blit(*star, 34, 34, 44, 44);
     c.Text(*a.bold, "CONVERSATION", 94, 44, 20, kGold);
     c.Text(*a.title, s.map.name.empty() ? std::string("Dialog Log") : s.map.name, 92, 92, 46, kInk, Align::Left, 760, kShadow);
     GlowLine(c, 0, kHeaderH - 2, kW, kLine);
-    const int n = int(s.dialog.size());
-    // The one speaking (the newest line shown), standing on the left as in the game's own talk scenes
-    const int newest = n - 1 - std::min(v.dialog_scroll, std::max(0, n - 1));
-    const DialogLine* cur = n ? &s.dialog[size_t(newest)] : nullptr;
-    const Image* bust = cur && !cur->portrait.empty() ? a.image(cur->portrait) : nullptr;
-    if (bust) {
-        const BustBox b = BustOf(*bust);
-        if (b.ok) {
-            const int top = kHeaderH + 30, h = kH - top;
-            const int sh = b.y1 - b.y0, sw = std::min(bust->w - b.x0, b.x1 - b.x0);
-            const int dw = sw * h / std::max(1, sh), cx = 230;
-            c.SetClip(0, kHeaderH, kDialogLogX + 60, kH - kHeaderH);
-            c.Blit(*bust, cx - (b.fx - b.x0) * h / std::max(1, sh), top, dw, h, 1.f, {255, 255, 255, 255}, b.x0, b.y0, sw, sh);
-            c.ResetClip();
-        }
-        c.GradientV(0, kH - 260, kDialogLogX + 60, 260, C(0x000A131B), C(0xE80A131B));
-    }
-    if (cur && !cur->speaker.empty()) {  // the name plate, at the bust's feet
-        const Rgba col = SpeakerColor(cur->speaker);
-        c.GradientH(0, kH - 132, kDialogLogX + 20, 72, C(0xD0101E28), C(0x00101E28));
-        c.Text(*a.title, cur->speaker, 40, kH - 80, 48, kInk, Align::Left, float(kDialogLogX - 40), kShadow);
-        c.GradientH(40, kH - 62, 300, 3, col, Rgba{col.r, col.g, col.b, 0});
-    }
+    const int n = int(s.dialog.size());  // the page's lines (the log's tail ending at the view's line); the log holds dialog_total
+    if (n) c.Text(*a.regular, std::to_string(s.dialog_total) + (s.dialog_total == 1 ? " line" : " lines"), kW - 34, 72, 26, kInkDim, Align::Right, 0, kShadow);
+    const int newest = n - 1;
     // The log: the newest line at the foot, earlier ones above it; a swipe goes back through them
-    const int lx = kDialogLogX, lw = kW - 24 - lx;
-    c.GradientH(lx - 80, kHeaderH, 80, kH - kHeaderH, C(0x000A131B), C(0x900A131B));
-    c.Fill(lx, kHeaderH, kW - lx, kH - kHeaderH, C(0x900A131B));
+    const int lx = kDialogLogX, lw = kW - 24 - lx;  // (the log has the whole width: no portrait)
+    c.Fill(lx, kHeaderH, kW - lx, kTabBarY - kHeaderH, C(0x900A131B));
     if (!n) {
         c.Text(*a.regular, "The conversation will appear here as it is spoken.", lx + lw / 2, 560, 28, kInkDim, Align::Center, float(lw - 40), kShadow);
         return;
     }
     const bool back = v.dialog_scroll > 0;
-    const int bottom = back ? kDialogLatestY - 16 : kH - 28;
-    constexpr int kFace = 76, kTextPx = 29, kLineH = 38;
-    const int tx = lx + 18 + kFace + 18, tw = kW - 40 - tx;
+    const int bottom = back ? kDialogLatestY - 16 : kTabBarY - 16;
+    constexpr int kTextPx = 29, kLineH = 38;
+    const int tx = lx + 48, tw = kW - 40 - tx;
     c.SetClip(lx, kHeaderH + 6, kW - lx, bottom - kHeaderH - 6);
     int y = bottom;
     for (int i = newest; i >= 0 && y > kHeaderH; --i) {
@@ -1331,13 +1270,6 @@ void Dialog(Canvas& c, const GameState& s, const View& v, const Art& a) {
             continue;
         }
         const Rgba col = SpeakerColor(d.speaker);
-        const Image* face = d.portrait.empty() ? nullptr : a.image(d.portrait);
-        if (face) BustFace(c, *face, lx + 22, y + 18, kFace, latest ? kGold : col, latest ? 1.f : 1.f - age * 0.4f);
-        else {
-            c.Fill(lx + 22, y + 18, kFace, kFace, C(0xFF182C3A));
-            c.Frame(lx + 22, y + 18, kFace, kFace, 2, col);
-            c.Text(*a.title, d.speaker.substr(0, 1), lx + 22 + kFace / 2, y + 18 + kFace / 2 + 16, 44, col, Align::Center);
-        }
         c.Text(*a.bold, d.speaker, tx, y + 48, 27, latest ? col : Rgba{col.r, col.g, col.b, uint8_t(255 - age * 90)}, Align::Left, float(tw), kShadow);
         int ly = y + 56;
         for (auto& l : lines) RichText(c, *a.regular, a, l, float(tx), float(ly += kLineH) - 6, kTextPx, ink, Align::Left, kShadow);
@@ -1726,9 +1658,10 @@ bool UseTargetOk(const UnitState& u, const ConsumableInfo& c, const char** why) 
     return true;
 }
 
-int ListRows(const View& v) { return v.tab == kTabQuests ? kQuestRows : v.item_cat == 0 ? kUseRows : v.item_cat == 1 ? kEqRows : kItemRows; }
+int ListRows(const View& v) { return v.tab == kTabBestiary ? kDexRows : v.tab == kTabQuests ? kQuestRows : v.item_cat == 0 ? kUseRows : v.item_cat == 1 ? kEqRows : kItemRows; }
 
 int ListCount(const GameState& s, const View& v) {
+    if (v.tab == kTabBestiary) return int(s.bestiary.size());
     if (v.tab == kTabQuests) return int(QuestsOf(s, v.quest_cat).size());
     if (v.item_cat != 1) return int(ItemsOf(s, v.item_cat).size());
     const auto roster = Roster(s);
@@ -1831,10 +1764,86 @@ Canvas QuestDoc(const Quest& q, const Art& a, int* text_h) {
     return c;
 }
 
+// ---- The Bestiary ----
+// The enemies met, in the order they were met: a list on the left, the chosen enemy's card on the right. The card shows what a battle
+// reads of an enemy; weaknesses, resistances and Libra are not readable on this version yet, and say so.
+namespace {
+void BestiaryTab(Canvas& c, const GameState& s, const View& v, const Art& a) {
+    const auto& dex = s.bestiary;
+    const int n = int(dex.size()), listh = kDexRows * kDexRowH + 16;
+    Panel(c, a, kDexX, kDexY, kDexW, listh);
+    if (!n) {
+        c.Text(*a.bold, "No enemy met yet", kW / 2, 430, 40, kInkDim, Align::Center, kW - 120, kShadow);
+        c.Text(*a.regular, "Enemies you fight are listed here.", kW / 2, 490, 28, kInkFaint, Align::Center, kW - 120, kShadow);
+        return;
+    }
+    // the list
+    for (int r = 0; r < kDexRows; ++r) {
+        const int i = v.dex_scroll + r;
+        if (i >= n) break;
+        const BestiaryEntry& e = dex[size_t(i)];
+        const int y = kDexY + 8 + r * kDexRowH, x = kDexX + 8, w = kDexW - 16;
+        const bool sel = e.id == v.dex_sel;
+        if (sel) {
+            c.Fill(x, y, w, kDexRowH - 6, C(0xE02A5568));
+            c.Frame(x, y, w, kDexRowH - 6, 2, kLine);
+        }
+        BattleUnit face;
+        face.enemy = true, face.id = e.id, face.face = e.face;
+        if (const Image* f = TimelineFace(a, face)) c.BlitFit(*f, x + 8, y + 6, 60, 60, 1.f);
+        c.Text(*a.bold, UnitName(a, e.id), x + 80, y + 38, 30, sel ? kInk : kInkDim, Align::Left, float(w - 200), kShadow);
+        const std::string lv = e.level > 0 ? "Lv " + std::to_string(e.level) : std::string();
+        if (!lv.empty()) c.Text(*a.regular, lv, x + w - 14, y + 38, 26, kInkFaint, Align::Right, 0, kShadow);
+        if (e.boss) c.Text(*a.bold, "Boss", x + 80, y + 66, 20, kGold);
+    }
+    c.Text(*a.regular, std::to_string(n) + (n == 1 ? " enemy" : " enemies"), kDexX + kDexW / 2, kDexY + listh + 26, 22, kInkFaint, Align::Center);
+
+    // the card
+    const int cx = kDexX + kDexW + 20, cw = kW - 30 - cx;
+    Panel(c, a, cx, kDexY, cw, listh);
+    const BestiaryEntry* sel = nullptr;
+    for (auto& e : dex) if (e.id == v.dex_sel) sel = &e;
+    if (!sel) {
+        c.Text(*a.regular, "Tap an enemy for its card", cx + cw / 2, kDexY + listh / 2, 28, kInkFaint, Align::Center, float(cw - 40), kShadow);
+        return;
+    }
+    BattleUnit face;
+    face.enemy = true, face.id = sel->id, face.face = sel->face;
+    if (const Image* f = TimelineFace(a, face)) c.BlitFit(*f, cx + 24, kDexY + 24, 120, 120, 1.f);
+    c.Text(*a.title, UnitName(a, sel->id), cx + 164, kDexY + 84, 44, kInk, Align::Left, float(cw - 190), kShadow);
+    if (sel->boss) c.Text(*a.bold, "Boss", cx + 164, kDexY + 124, 26, kGold);
+    int y = kDexY + 190;
+    auto row = [&](const char* label, const std::string& value, bool known) {
+        c.Text(*a.bold, label, cx + 28, y, 28, kInkDim, Align::Left, 240, kShadow);
+        c.Text(*a.regular, value, cx + 270, y, 28, known ? kInk : kInkFaint, Align::Left, float(cw - 290), kShadow);
+        GlowLine(c, cx + 24, y + 18, cw - 48, kLineDim);
+        y += 62;
+    };
+    auto num = [](int x) { return x > 0 ? std::to_string(x) : std::string("-"); };
+    row("Level", num(sel->level), sel->level > 0);
+    row("HP", num(sel->max_hp), sel->max_hp > 0);
+    row("MP", num(sel->max_mp), sel->max_mp > 0);
+    row("Break gauge", num(sel->max_bp), sel->max_bp > 0);
+    row("Battles", std::to_string(sel->seen), true);
+    const char* kNo = "Not readable yet";
+    row("Weaknesses", kNo, false);
+    row("Resistances", kNo, false);
+    row("Libra", kNo, false);
+}
+} // namespace
+
+int BestiaryHit(const GameState& s, const View& v, int x, int y) {
+    if (x < kDexX || x >= kDexX + kDexW || y < kDexY + 8) return -1;
+    const int i = v.dex_scroll + (y - kDexY - 8) / kDexRowH;
+    return i >= 0 && i < int(s.bestiary.size()) && i < v.dex_scroll + kDexRows ? i : -1;
+}
+
+void Background(Canvas& c) { c.Clear(kNavy); }
+
 void ComposePage(Canvas& c, const GameState& s, const View& v, const Art& a) {
     g_icon_state = &s;
-    Background(c, a);
-    static const char* kTitles[kTabCount + 1] = {"Map", "Party", "Items", "Quests", "Battle"};
+    Background(c);
+    static const char* kTitles[kTabCount + 1] = {"Map", "Party", "Items", "Quests", "Bestiary", "Logs", "Battle"};
     if (!s.in_game || !s.save_ok) {  // title screen, boot or loading: the game's logo until a game is loaded
         c.GradientV(0, 0, kW, kH, C(0x600A131B), C(0xB00A131B));
         const Image* emblem = a.image(Ui("Title/T_TitleLogoImageRGB"));
@@ -1848,15 +1857,13 @@ void ComposePage(Canvas& c, const GameState& s, const View& v, const Art& a) {
         c.Text(*a.regular, msg, kW / 2, 900, 30, kInkDim, Align::Center, 0, kShadow);
         return;
     }
-    if (v.tab == kTabDialog) { Dialog(c, s, v, a); return; }  // a conversation has the whole screen
+    if (v.tab == kTabDialog) { Dialog(c, s, v, a); TabBar(c, a, v.tab, v.map_ok); return; }
     if (v.tab == kTabBattle && s.in_battle && s.result.showing) {  // the battle is won: what it brought
-        SceneBackdrop(c, a, 0.40f);
         Header(c, s, a, "Victory", false);
         Results(c, s, a);
         return;
     }
     if (v.tab == kTabBattle && s.in_battle && v.battle_view == 1) {
-        SceneBackdrop(c, a, 0.30f);
         Header(c, s, a, "Battle", false);
         ViewSwitch(c, a, 1);
         TurnOrder(c, s, a);
@@ -1874,6 +1881,7 @@ void ComposePage(Canvas& c, const GameState& s, const View& v, const Art& a) {
     }
     case kTabItems: Items(c, s, v, a); break;
     case kTabQuests: Quests(c, s, v, a); break;
+    case kTabBestiary: BestiaryTab(c, s, v, a); break;
     default: Battle(c, s, a); return;  // a battle has the whole screen
     }
     TabBar(c, a, v.tab, v.map_ok);

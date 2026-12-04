@@ -16,6 +16,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <ctime>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -449,28 +450,21 @@ struct Instance {
     double view_zoom[2] = {1.0, 1.0};  // the host's own view zoom on top (a pinch), as last read
     int reset = -1;               // Home: the map view the host is to send home on this sample (enforce), -1 none
     uint64_t serial = 0, last_key = 0, map_serial = 0;
+    std::time_t wall_minute = -1;
+    int local_minute = -1;
     uint32_t ticks = 0;
     std::string page_key;
     // The conversation log: the game's backlog merged into a log of the whole conversation (the backlog keeps only its newest
     // lines), each line with the bust its speaker showed while it was on screen
-    struct Talk : ffr::TalkLog {        // the log itself: seen, portraits, from (ffr_reader.h)
-        bool on = false;                // a conversation is shown (the Dialog page has the screen)
+    struct Talk : ffr::TalkLog {        // the log itself: seen, window (ffr_reader.h)
+        bool on = false;                // scene latch, including brief cuts between shots
+        bool automatic = false, seed_pending = false, loading = false;
+        uint64_t save_object = 0;
         uint64_t off_ms = 0;            // when the game's talk window went away (the page stays a moment: windows close between shots)
-        std::map<std::string, std::string> faces;  // speaker -> the last bust seen for them
         int before_tab = ffr::kTabMap, before_member = -1;
     } talk;
-    // The game's frame behind the Dialog and Turn Order pages (texture readback): the size that answers, the request in flight,
-    // and the last frame made into a backdrop (scaled, blurred and toned)
-    struct Backdrop {
-        bool configured = false, gave_up = false;
-        EdenDsmodHostTextureApi api{};
-        int size = 0;                   // index in kFrameSizes being tried (or found)
-        bool found = false;
-        uint64_t ticket = 0, asked_ms = 0, done_ms = 0, generation = 0;
-        int misses = 0;
-        std::vector<uint8_t> raw;
-        std::shared_ptr<ffr::Image> image;  // the backdrop, nullptr none yet
-    } bd;
+    ffr::BestiaryLog dex;               // the enemies met in this game (cleared with the dialog log when another game is loaded)
+
 };
 
 void Log(const EdenDsmodHostApi* h, uint32_t lvl, const std::string& s) {
@@ -939,6 +933,12 @@ void ItemsView(Instance* in, const EdenDsmodHostApi* host) {
         v.quest_sel = at;
     }
     if (v.quest_sel >= int(quests.size())) v.quest_sel = -1;
+    // Bestiary: the shown enemy is kept by its id; the scroll stays inside the list
+    {
+        const auto& dex = in->dex.entries;
+        if (std::none_of(dex.begin(), dex.end(), [&](const ffr::BestiaryEntry& e) { return e.id == v.dex_sel; })) v.dex_sel = -1;
+        v.dex_scroll = std::max(0, std::min(v.dex_scroll, int(dex.size()) - ffr::kDexRows));
+    }
     v.quest_scroll = std::max(0, std::min(v.quest_scroll, int(quests.size()) - ffr::kQuestRows));
 }
 
@@ -947,158 +947,77 @@ uint64_t ViewKey(const ffr::View& v) {
     auto mix = [&](uint64_t x) { k = (k ^ x) * 1099511628211ull; };
     mix(uint64_t(v.eq_member)), mix(uint64_t(v.eq_slot)), mix(uint64_t(v.eq_scroll)), mix(uint64_t(v.act)), mix(uint64_t(v.quest_act)), mix(uint64_t(v.wearable_known));
     mix(uint64_t(v.busy_unit + 1)), mix(uint64_t(v.busy_slot + 1)), mix(uint64_t(v.quest_cat)), mix(uint64_t(v.quest_scroll)), mix(uint64_t(v.quest_sel + 1));
-    mix(uint64_t(v.battle_view)), mix(uint64_t(v.dialog_scroll));
+    mix(uint64_t(v.battle_view)), mix(uint64_t(v.dialog_scroll)), mix(uint64_t(v.dex_scroll)), mix(uint64_t(v.dex_sel + 1));
     for (int id : v.wearable) mix(uint64_t(id));
     for (auto& f : v.fx) { mix(uint64_t(f.unit)), mix(uint64_t(f.slot + 1)); for (char ch : f.text) mix(uint64_t(uint8_t(ch))); }
     return k;
 }
 
 // ---- The conversation log ----
-// The game's backlog holds the newest lines (30); the log keeps them all (ffr::MergeTalk). Lines seen before a conversation
-// starts are not shown (the backlog may still hold the previous conversation).
+// The game's backlog holds the newest lines (30); the log keeps all of this game's (ffr::MergeTalk), also those read in a battle
+// (the page only opens outside one). The page gets the tail ending at the view's line (ffr::TalkTail), never the whole log.
+
+// state_mu held. The page's lines for the view's scroll
+void FillDialog(Instance* in, ffr::GameState& s) {
+    s.dialog_total = int(in->talk.seen.size());
+    if (in->view.tab == ffr::kTabDialog) ffr::TalkTail(in->talk, in->view.dialog_scroll, s.dialog);
+    else s.dialog.clear();
+}
 
 // state_mu held. t: this read's conversation; s: the state being made (its dialog and in_dialog are filled here)
 void StepTalk(Instance* in, const ffr::TalkState& t, ffr::GameState& s) {
     Instance::Talk& k = in->talk;
     ffr::View& v = in->view;
     const uint64_t now = NowMs();
-    bool ok = t.valid;
-    for (auto& l : t.backlog) ok = ok && !l.text.empty();  // (a text not read this time: wait for the next read)
-    if (ok) {
+    // A failed read also occurs at zone boundaries. Only compare valid saves.
+    const bool valid = s.in_game && s.save_ok;
+    if (t.load_menu) k.loading = true;
+    const bool replaced = k.save_object && s.save_object && k.save_object != s.save_object;
+    const bool fresh = valid && ffr::NewGame(k, k.loading && replaced, s.play_time);
+    if (valid) {
+        if (s.save_object) k.save_object = s.save_object;
+        if (!t.load_menu) k.loading = false;
+    }
+    if (fresh) {
+        k.seed_pending = true;
+        k.on = k.automatic = false;
+        k.off_ms = 0;
+        v = ffr::View{};
+        in->dex = {};
+    }
+    bool ok = valid && t.valid;
+    for (auto& line : t.backlog) ok = ok && !line.text.empty();
+    if (ok && k.seed_pending) {
+        ffr::SeedTalk(k, t.backlog);
+        k.seed_pending = false;
+    } else if (ok) {
         const size_t added = ffr::MergeTalk(k, t.backlog);
-        if (k.on && v.dialog_scroll > 0) v.dialog_scroll += int(added);  // scrolled back: the view stays put
-        // the line on screen is the newest: its speaker's bust as the game shows it now
-        if (t.active && !k.seen.empty() && !t.portrait.empty() && k.seen.back().text == t.text) {
-            k.portraits.back() = t.portrait;
-            if (!k.seen.back().speaker.empty()) k.faces[k.seen.back().speaker] = t.portrait;
-        }
+        if (v.dialog_scroll > 0) v.dialog_scroll += int(added);
     }
     const bool talking = t.active && !s.in_battle && s.in_game && s.save_ok;
     if (talking) k.off_ms = 0;
-    if (talking && !k.on) {  // a conversation starts: the Dialog page takes the screen
+    if (talking && !k.on) {  // a conversation starts: the Dialog page takes the screen, at the newest line
         k.on = true;
-        k.before_tab = v.tab == ffr::kTabDialog ? ffr::kTabMap : v.tab, k.before_member = v.member;
-        v.tab = ffr::kTabDialog, v.member = -1, v.dialog_scroll = 0;
-        in->bd.image.reset(), ++in->map_serial;  // (the last scene's picture is not this one)
+        k.automatic = v.tab != ffr::kTabDialog;
+        if (k.automatic) {
+            k.before_tab = v.tab;
+            k.before_member = v.member;
+            v.tab = ffr::kTabDialog;
+            v.member = -1;
+            v.dialog_scroll = 0;
+        }
     }
     if (k.on && !talking) {
         if (!k.off_ms) k.off_ms = now;
         if (s.in_battle || now - k.off_ms > 900) {  // over (the window also closes for a moment between shots)
             k.on = false;
-            if (v.tab == ffr::kTabDialog) v.tab = k.before_tab, v.member = k.before_member;
-            k.from = k.seen.size();
+            if (k.automatic && v.tab == ffr::kTabDialog) v.tab = k.before_tab, v.member = k.before_member;
+            k.automatic = false;
         }
     }
-    if (!k.on) k.from = k.seen.size();  // between conversations everything read is the past
     s.in_dialog = k.on;
-    s.dialog.clear();
-    if (k.on)
-        for (size_t i = k.from; i < k.seen.size(); ++i) {
-            std::string face = k.portraits[i];
-            if (face.empty() && !k.seen[i].speaker.empty()) {
-                auto f = k.faces.find(k.seen[i].speaker);
-                if (f != k.faces.end()) face = f->second;
-            }
-            s.dialog.push_back({ffr::PlainText(k.seen[i].speaker), k.seen[i].text, face});  // (the line's markup is drawn: ffr_rich.h)
-        }
-}
-
-// ---- The backdrop: the game's own frame ----
-// The frame is the newest render target of the game's output size; which size that is depends on the host and the game's mode, so
-// the sizes are tried in turn until one answers. A frame is cropped to the page's shape (the upper part: the talk window and the
-// battle's command bar are at the foot), scaled down, blurred and toned, then drawn behind the page.
-constexpr int kFrameSizes[][2] = {{1920, 1080}, {1280, 720}, {1600, 900}, {1440, 810}, {1366, 768}, {1152, 648}, {960, 540}};
-constexpr int kFrameSizeCount = int(sizeof kFrameSizes / sizeof kFrameSizes[0]);
-
-std::shared_ptr<ffr::Image> MakeBackdrop(const std::vector<uint8_t>& px, int w, int h) {
-    constexpr int ow = 310, oh = 270;  // a quarter of the page: the blur hides the rest
-    const double ch = h * 0.80, cw = std::min(double(w), ch * ffr::kW / ffr::kH), cx = (w - cw) / 2, cy = h * 0.03;
-    auto im = std::make_shared<ffr::Image>();
-    im->w = ow, im->h = oh;
-    im->rgba.assign(size_t(ow) * oh * 4, 255);
-    std::vector<float> acc(size_t(ow) * oh * 3);
-    for (int y = 0; y < oh; ++y)
-        for (int x = 0; x < ow; ++x) {
-            float r = 0, g = 0, b = 0;
-            for (int sy = 0; sy < 3; ++sy)
-                for (int sx = 0; sx < 3; ++sx) {
-                    const int px_x = std::min(w - 1, int(cx + (x + (sx + 0.5) / 3) * cw / ow));
-                    const int px_y = std::min(h - 1, int(cy + (y + (sy + 0.5) / 3) * ch / oh));
-                    const uint8_t* p = &px[(size_t(px_y) * w + px_x) * 4];
-                    r += p[0], g += p[1], b += p[2];
-                }
-            float* a = &acc[(size_t(y) * ow + x) * 3];
-            a[0] = r / 9, a[1] = g / 9, a[2] = b / 9;
-        }
-    std::vector<float> tmp(acc.size());
-    for (int pass = 0; pass < 3; ++pass) {  // box blur, horizontal then vertical (three passes: close to a gaussian)
-        constexpr int r = 3;
-        for (int y = 0; y < oh; ++y)
-            for (int x = 0; x < ow; ++x)
-                for (int c = 0; c < 3; ++c) {
-                    float sum = 0;
-                    for (int d = -r; d <= r; ++d) sum += acc[(size_t(y) * ow + std::clamp(x + d, 0, ow - 1)) * 3 + c];
-                    tmp[(size_t(y) * ow + x) * 3 + c] = sum / (2 * r + 1);
-                }
-        for (int y = 0; y < oh; ++y)
-            for (int x = 0; x < ow; ++x)
-                for (int c = 0; c < 3; ++c) {
-                    float sum = 0;
-                    for (int d = -r; d <= r; ++d) sum += tmp[(size_t(std::clamp(y + d, 0, oh - 1)) * ow + x) * 3 + c];
-                    acc[(size_t(y) * ow + x) * 3 + c] = sum / (2 * r + 1);
-                }
-    }
-    const float navy[3] = {10, 19, 27};
-    for (size_t i = 0; i < size_t(ow) * oh; ++i)
-        for (int c = 0; c < 3; ++c) im->rgba[i * 4 + size_t(c)] = uint8_t(std::clamp(acc[i * 3 + size_t(c)] * 0.78f + navy[c] * 0.22f, 0.f, 255.f));
-    return im;
-}
-
-// state_mu held, every sample
-void StepBackdrop(Instance* in, const EdenDsmodHostApi* host) {
-    Instance::Backdrop& b = in->bd;
-    if (!b.configured || b.gave_up) return;
-    const bool want = (in->view.tab == ffr::kTabDialog && in->talk.on) || (in->view.tab == ffr::kTabBattle && in->state.in_battle);
-    const uint64_t now = NowMs();
-    if (b.ticket) {
-        const int w = kFrameSizes[b.size][0], h = kFrameSizes[b.size][1];
-        b.raw.resize(size_t(w) * h * 4);
-        EdenDsmodTextureInfo info{};
-        info.struct_size = sizeof info;
-        const int32_t st = b.api.poll(b.api.userdata, b.ticket, b.raw.data(), b.raw.size(), &info);
-        if (st == EDEN_DSMOD_TEXTURE_PENDING) return;
-        b.ticket = 0, b.done_ms = now;
-        if (st == EDEN_DSMOD_TEXTURE_READY) {
-            if (!b.found) Log(host, EDEN_DSMOD_LOG_INFO, "backdrop: the game's frame is " + std::to_string(w) + "x" + std::to_string(h) + " (" + std::to_string(info.candidates) + " candidates)");
-            b.found = true, b.misses = 0;
-            if (info.generation != b.generation || !b.image) {
-                b.generation = info.generation;
-                b.image = MakeBackdrop(b.raw, w, h);
-                ++in->map_serial;
-            }
-        } else if (st == EDEN_DSMOD_TEXTURE_UNSUPPORTED) {
-            Log(host, EDEN_DSMOD_LOG_INFO, "backdrop: this host cannot copy the game's frame (the pages use their own art)");
-            b.gave_up = true;
-        } else if (!b.found || ++b.misses > 6) {  // not this size: the next one
-            b.found = false, b.misses = 0;
-            b.size = (b.size + 1) % kFrameSizeCount;
-        }
-        return;
-    }
-    if (!want || now - b.done_ms < (b.found ? 1500u : 700u)) return;
-    EdenDsmodTextureRequest rq{};
-    rq.struct_size = sizeof rq;
-    rq.format = EDEN_DSMOD_TEXTURE_RGBA8;
-    rq.width = uint32_t(kFrameSizes[b.size][0]), rq.height = uint32_t(kFrameSizes[b.size][1]);
-    rq.flags = EDEN_DSMOD_TEXTURE_REQUIRE_RENDER_TARGET;
-    int32_t st = 0;
-    b.ticket = b.api.request(b.api.userdata, &rq, &st);
-    b.asked_ms = now;
-    if (!b.ticket) {
-        b.done_ms = now;
-        if (st == EDEN_DSMOD_TEXTURE_UNSUPPORTED) { Log(host, EDEN_DSMOD_LOG_INFO, "backdrop: this host cannot copy the game's frame"); b.gave_up = true; }
-        else if (st != EDEN_DSMOD_TEXTURE_RATE_LIMITED && st != EDEN_DSMOD_TEXTURE_BUSY) b.size = (b.size + 1) % kFrameSizeCount, b.found = false;
-    }
+    v.dialog_scroll = std::min(v.dialog_scroll, std::max(0, int(k.seen.size()) - 1));
+    FillDialog(in, s);
 }
 
 void NewPageIfChanged(Instance* in) {  // state_mu held
@@ -1106,6 +1025,27 @@ void NewPageIfChanged(Instance* in) {  // state_mu held
     if (key != in->last_key || in->page_key.empty()) {
         in->last_key = key;
         in->page_key = kPrefix + std::to_string(++in->serial);
+    }
+}
+
+void UpdateHeader(Instance* in, const EdenDsmodHostApi* host, std::time_t now, ffr::GameState& s) {
+    if (now >= 0 && in->wall_minute != now / 60) {
+        std::tm local{};
+#ifdef _WIN32
+        const bool ok = localtime_s(&local, &now) == 0;
+#else
+        const bool ok = localtime_r(&now, &local) != nullptr;
+#endif
+        in->local_minute = ok ? 60 * local.tm_hour + local.tm_min : -1;
+        in->wall_minute = now / 60;
+    }
+    s.clock_minute = in->local_minute;
+    s.battery_pct = -1;
+    s.charging = false;
+    if (host->get_i64 && host->get_i64(host->userdata, "@device.battery_present", 0) == 1) {
+        const auto pct = host->get_i64(host->userdata, "@device.battery_pct", -1);
+        if (pct >= 0 && pct <= 100) s.battery_pct = int(pct);
+        s.charging = host->get_i64(host->userdata, "@device.charging", 0) == 1;
     }
 }
 
@@ -1117,14 +1057,14 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         ffr::GameState s;
         if (in->reader_ok) in->reader.Update(host, s);
         else s.status = "Unsupported game version";
+        if (s.save_ok && !s.in_battle) UpdateHeader(in, host, std::time(nullptr), s);
         ffr::TalkState talk;
-        if (in->reader_ok && s.in_game && !s.in_battle) in->reader.ReadTalk(host, talk);
+        if (in->reader_ok && s.in_game) in->reader.ReadTalk(host, talk, !s.in_battle);  // (also in a battle, without the object rescan: the log keeps its lines)
         std::lock_guard<std::mutex> lk(in->state_mu);
         ffr::View& v = in->view;
-        if (s.in_game && s.save_ok && !(in->state.in_game && in->state.save_ok)) v = ffr::View{};  // a game was loaded: start on Party
         if (s.in_battle && !in->state.in_battle) {  // battle starts: follow it, and remember what was open
             in->before_tab = v.tab, in->before_member = v.member;
-            if (v.tab == ffr::kTabDialog) in->before_tab = in->talk.before_tab, in->before_member = in->talk.before_member;
+            if (v.tab == ffr::kTabDialog && in->talk.automatic) in->before_tab = in->talk.before_tab, in->before_member = in->talk.before_member;
             v.tab = ffr::kTabBattle;
             v.member = -1;
         }
@@ -1134,7 +1074,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         }
         // keep the selection valid as the data changes
         auto roster = ffr::Roster(s);
-        if (v.member >= int(roster.size())) v.member = -1;
+        if (s.save_ok && v.member >= int(roster.size())) v.member = -1;
         const int n = int(ffr::ItemsOf(s, v.item_cat).size());
         if (v.item_sel >= n) v.item_sel = -1;
         v.item_scroll = std::max(0, std::min(v.item_scroll, n - ffr::kItemRows));
@@ -1155,6 +1095,8 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         if (s.map.map_id != in->state.map.map_id) in->world_view = false, in->card = -1;  // a new place: its own map first
         if (in->wframe.mode != 2 || in->frame.mode == 2) in->world_view = false;
         StepTalk(in, talk, s);
+        ffr::NoteEnemies(in->dex, s.battle, s.in_battle);
+        s.bestiary = in->dex.entries;
         in->state = std::move(s);
         NewPageIfChanged(in);
     } else if (in->ticks % 2 == 1 && in->reader_ok) {  // in a battle, HP, MP and the command cursor in between: ~30 times a second
@@ -1170,7 +1112,6 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         }
     }
     StepDrive(in);
-    StepBackdrop(in, host);
     if (in->helper.Bound()) {  // the guest helper ticks with the game: its heartbeat says it runs
         const uint64_t now = NowMs();
         const uint32_t beat = in->helper.Heartbeat();
@@ -1439,7 +1380,8 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
     host->publish_i64(host->userdata, "ffr.party_detail", tab == ffr::kTabParty && in->view.member >= 0);
     host->publish_i64(host->userdata, "ffr.items", tab == ffr::kTabItems && in->state.save_ok);
     host->publish_i64(host->userdata, "ffr.quests", tab == ffr::kTabQuests && in->state.save_ok);
-    host->publish_i64(host->userdata, "ffr.tabs", in->state.in_game && !in->state.in_battle && tab != ffr::kTabDialog);  // a battle or a conversation takes the whole screen
+    host->publish_i64(host->userdata, "ffr.bestiary", tab == ffr::kTabBestiary && in->state.save_ok);
+    host->publish_i64(host->userdata, "ffr.tabs", in->state.in_game && in->state.save_ok && !in->state.in_battle);
     host->publish_i64(host->userdata, "ffr.dialog", tab == ffr::kTabDialog);
     host->publish_i64(host->userdata, "ffr.dialog_back", tab == ffr::kTabDialog && in->view.dialog_scroll > 0);
     host->publish_i64(host->userdata, "ffr.in_battle", in->state.in_battle && !in->state.result.showing);  // (the view switch: not over the results)
@@ -1453,10 +1395,12 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
     ffr::View& v = in->view;
     const std::string a = action ? action : "";
     if (a == "tab") {
-        if (arg < 0 || arg >= ffr::kTabCount) return EDEN_DSMOD_FALSE;
+        if (in->state.in_battle || arg < 0 || arg >= ffr::kTabCount) return EDEN_DSMOD_FALSE;
         if (arg == ffr::kTabMap && !v.map_ok) return EDEN_DSMOD_FALSE;  // no map picture here (MapAvailable)
         if (int(arg) != v.tab) Play(in, kSndCursor);
+        in->talk.automatic = false;
         v.tab = int(arg);
+        FillDialog(in, in->state);
         v.member = -1;
         in->map_fallback = false;
     } else if (a == "btap") {  // the battle page: the tap point packed as x << 32 | y, relative to the page's content
@@ -1634,17 +1578,25 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         ++in->map_serial;
     } else if (a == "dscroll") {  // a swipe on the conversation log: earlier lines (up) or later ones
         if (v.tab != ffr::kTabDialog) return EDEN_DSMOD_FALSE;
-        const int n = int(in->state.dialog.size());
-        const int s2 = ffr::ClampScroll(v.dialog_scroll, int(arg) * 2, n - 1);
+        const int s2 = ffr::ClampScroll(v.dialog_scroll, int(arg) * 2, in->state.dialog_total - 1);
         if (s2 == v.dialog_scroll) return EDEN_DSMOD_FALSE;
         v.dialog_scroll = s2;
+        FillDialog(in, in->state);
     } else if (a == "dlatest") {
         if (v.tab != ffr::kTabDialog || v.dialog_scroll == 0) return EDEN_DSMOD_FALSE;
         v.dialog_scroll = 0;
+        FillDialog(in, in->state);
         Play(in, kSndCursor);
+    } else if (a == "dtap") {  // the Bestiary tab: the tap point packed as x << 32 | y, relative to the area (from the list's top)
+        const int x = int(int32_t(uint64_t(arg) >> 32)), y = int(int32_t(uint64_t(arg) & 0xffffffffu)) + ffr::kDexY;
+        const int i = ffr::BestiaryHit(in->state, v, x, y);
+        if (v.tab != ffr::kTabBestiary || i < 0) return EDEN_DSMOD_FALSE;
+        const int id = in->state.bestiary[size_t(i)].id;
+        v.dex_sel = v.dex_sel == id ? -1 : id;
+        Play(in, v.dex_sel < 0 ? kSndCancel : kSndCursor);
     } else if (a == "scroll") {
         const int n = ffr::ListCount(in->state, v), rows = ffr::ListRows(v);
-        int& first = v.tab == ffr::kTabQuests ? v.quest_scroll : v.item_cat == 1 ? v.eq_scroll : v.item_scroll;
+        int& first = v.tab == ffr::kTabBestiary ? v.dex_scroll : v.tab == ffr::kTabQuests ? v.quest_scroll : v.item_cat == 1 ? v.eq_scroll : v.item_scroll;
         const int s = std::max(0, std::min(first + int(arg) * (rows - 1), n - rows));
         if (s == first) return EDEN_DSMOD_FALSE;
         first = s;
@@ -1738,15 +1690,6 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
             c.Blit(*im, x, y, d, d, l.alpha, tint);
         }
         if (!any) return false;
-        return send(c);
-    }
-    if (k.rfind("bg:", 0) == 0) {  // bg:<w>x<h>: the game's menu art (cover, aspect kept) at a widget's size, darkened so the map reads first
-        int w = 0, h = 0;
-        if (std::sscanf(k.c_str() + 3, "%dx%d", &w, &h) != 2 || w < 16 || h < 16 || w > 2048 || h > 2048) return false;
-        ffr::Canvas c(w, h);
-        c.Clear(ffr::C(0xFF0A131B));
-        if (const ffr::Image* bg = img("FFRS/Content/UI/MainMenu/Common/BG/Textures/T_MenuBG001.uasset")) c.BlitFit(*bg, 0, 0, w, h, 1.f, true);
-        c.Fill(0, 0, w, h, ffr::C(0xB0000000));
         return send(c);
     }
     if (k.rfind("isl:", 0) == 0) {  // isl:<picture size>:<fraction of the marker square>:<texture>
@@ -2076,12 +2019,10 @@ EdenDsmodBool LoadImage(void* p, const EdenDsmodHostApi* host, const char* key, 
         }
         ffr::GameState s;
         ffr::View v;
-        std::shared_ptr<ffr::Image> backdrop;
         {
             std::lock_guard<std::mutex> lk(in->state_mu);
             s = in->state;
             v = in->view;
-            backdrop = in->bd.image;
         }
         for (auto& q : s.quests)  // names the game has not looked up yet: through its own localization files
             if (q.name.empty() && !q.name_src.empty()) {
@@ -2089,8 +2030,7 @@ EdenDsmodBool LoadImage(void* p, const EdenDsmodHostApi* host, const char* key, 
             }
         ffr::Canvas c(ffr::kW, ffr::kH);
         if (!art) {
-            static ffr::Font none;
-            c.Clear(ffr::C(0xFF0A131B));
+            ffr::Background(c);
             Log(host, EDEN_DSMOD_LOG_WARNING, "game files: " + in->assets.why);
             sink(receiver, uint32_t(c.w()), uint32_t(c.h()), c.pixels().data(), c.pixels().size());
             return EDEN_DSMOD_TRUE;
@@ -2104,7 +2044,6 @@ EdenDsmodBool LoadImage(void* p, const EdenDsmodHostApi* host, const char* key, 
         a.regular = &in->assets.regular;
         a.bold = &in->assets.bold;
         a.title = &in->assets.title;
-        a.backdrop = backdrop.get();
         ffr::ComposePage(c, s, v, a);
         MakeQuestDoc(in, s, v, a, art);
         sink(receiver, uint32_t(c.w()), uint32_t(c.h()), c.pixels().data(), c.pixels().size());
@@ -2122,15 +2061,6 @@ void Configure(void* p, const EdenDsmodHostExtensions* ext) {
     Log(&in->host, EDEN_DSMOD_LOG_INFO, bound ? "helper: mailbox bound" : "helper: no mailbox (fast travel through the game's map)");
 }
 
-void ConfigureTexture(void* p, const EdenDsmodHostTextureApi* api) {
-    auto* in = static_cast<Instance*>(p);
-    if (!in || !api) return;
-    std::lock_guard<std::mutex> lk(in->state_mu);
-    in->bd.api = *api;
-    in->bd.configured = api->request && api->poll;
-    Log(&in->host, EDEN_DSMOD_LOG_INFO, in->bd.configured ? "backdrop: texture readback available" : "backdrop: texture readback incomplete");
-}
-
 const EdenDsmodModuleApi kApi = {
     EDEN_DSMOD_MODULE_ABI_VERSION, sizeof(EdenDsmodModuleApi), 0, EDEN_DSMOD_MODULE_ABI_HASH, kTitle,
     "FINAL FANTASY RESONANCE dual screen", EDEN_DSMOD_CAP_EXTENSIONS, SupportsBuild, Create, Destroy, Sample, Tick,
@@ -2138,10 +2068,6 @@ const EdenDsmodModuleApi kApi = {
 const EdenDsmodModuleExtensions kExt = {
     EDEN_DSMOD_EXT_VERSION, sizeof(EdenDsmodModuleExtensions), EDEN_DSMOD_EXT_HASH, Configure, OnAction, LoadImage,
 };
-const EdenDsmodModuleTextureExtensions kTexExt = {
-    EDEN_DSMOD_TEXTURE_EXT_VERSION, sizeof(EdenDsmodModuleTextureExtensions), EDEN_DSMOD_TEXTURE_EXT_HASH, ConfigureTexture,
-};
-
 } // namespace
 
 extern "C" __attribute__((visibility("default"))) const EdenDsmodModuleApi* eden_dsmod_get_module(uint32_t v, uint64_t h) {
@@ -2149,7 +2075,4 @@ extern "C" __attribute__((visibility("default"))) const EdenDsmodModuleApi* eden
 }
 extern "C" __attribute__((visibility("default"))) const EdenDsmodModuleExtensions* eden_dsmod_get_extensions(uint32_t v, uint64_t h) {
     return v == EDEN_DSMOD_EXT_VERSION && h == EDEN_DSMOD_EXT_HASH ? &kExt : nullptr;
-}
-extern "C" __attribute__((visibility("default"))) const EdenDsmodModuleTextureExtensions* eden_dsmod_get_texture_extensions(uint32_t v, uint64_t h) {
-    return v == EDEN_DSMOD_TEXTURE_EXT_VERSION && h == EDEN_DSMOD_TEXTURE_EXT_HASH ? &kTexExt : nullptr;
 }

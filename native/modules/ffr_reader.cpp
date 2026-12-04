@@ -69,10 +69,20 @@ uint64_t GameState::Hash() const {
     mix(&save_ok, 1);
     mix(&in_game, 1);
     mix(&money, 4);
+    if (!in_battle) {
+        const int minutes = int(play_time / 60);
+        mix(&minutes, sizeof minutes);
+        mix(&clock_minute, sizeof clock_minute);
+        mix(&battery_pct, sizeof battery_pct);
+        mix(&charging, sizeof charging);
+    }
     for (int p : party) mix(&p, 4);
     mix(&guest, 4);
     for (auto& u : units) {
         mix(&u.id, sizeof(int) * 8), mix(&u.level, sizeof(int) * 3), mix(u.stats, sizeof u.stats);
+        mix(&u.sync_points, sizeof u.sync_points);
+        mix(&u.sync_floor, sizeof u.sync_floor);
+        mix(&u.sync_next, sizeof u.sync_next);
         for (int a : u.accessories) mix(&a, 4);
     }
     for (auto& i : inventory) mix(&i, sizeof i);
@@ -104,8 +114,9 @@ uint64_t GameState::Hash() const {
     for (auto& u : result.units) mix(&u.id, sizeof(int) * 6), mix(&u.dead, 1);  // (field by field: the struct has padding)
     for (auto& w : result.visions) mix(&w, sizeof w);
     for (auto& i : result.items) mix(&i, sizeof i);
-    mix(&in_dialog, 1);
-    for (auto& d : dialog) mix(d.speaker.data(), d.speaker.size()), mix(d.text.data(), d.text.size()), mix(d.portrait.data(), d.portrait.size());
+    for (auto& e : bestiary) mix(&e.id, 4), mix(&e.seen, 4), mix(&e.level, 4), mix(&e.max_hp, 4);
+    mix(&in_dialog, 1), mix(&dialog_total, 4);
+    for (auto& d : dialog) mix(d.speaker.data(), d.speaker.size()), mix(d.text.data(), d.text.size());
     return h;
 }
 
@@ -367,8 +378,10 @@ template <class F> void ForEachMap(const Guest& g, uint64_t map, size_t stride, 
 void Reader::ReadSave(GameState& s) {
     const uint64_t save = g_.Get<uint64_t>(save_mgr_.addr + kSaveMgrGameSave);
     if (!save) { s.status = "no save object"; return; }
+    s.save_object = save;
     s.money = g_.Get<int32_t>(save + kSavePlayer);
     s.play_time = g_.Get<float>(save + kSavePlayer + 0x10);
+    if (!std::isfinite(s.play_time) || s.play_time < 0 || s.play_time > 1e10f) s.play_time = 0;
     s.difficulty = g_.Get<uint8_t>(save + kSavePlayer + 0x20);
     TArr party = g_.Get<TArr>(save + kSaveParty);
     const int32_t guest = g_.Get<int32_t>(save + kSaveParty + 0x10);  // SaveData_Party.guestUnitId (-1 or 0: none)
@@ -420,7 +433,8 @@ void Reader::ReadSave(GameState& s) {
                 VisionPoints& vp = vision_points_[id];
                 vp.awakening = awk;
                 ForEachMap(g_, vis.data + 0x58ull * size_t(i) + 8, 0x10, [&](uint64_t p) {
-                    vp.synchro[g_.Get<int32_t>(p)] = g_.Get<int32_t>(p + 4);
+                    int32_t pair[2]{};
+                    if (g_.Read(p, pair, sizeof pair)) vp.synchro[pair[0]] = pair[1];
                     return true;
                 });
             }
@@ -781,7 +795,14 @@ bool Reader::ReadUi(const EdenDsmodHostApi* host, UiState& u) {
     const uint64_t cur = g_.Get<uint64_t>(lay + 0x540);  // CurrentInputTargetLayer
     for (auto& [tag, stack] : layers_) {
         const int32_t n = g_.Get<int32_t>(stack + 0x190 + 8);  // WidgetList.Num
-        if (stack == cur) u.input = tag;
+        if (stack == cur) {
+            u.input = tag;
+            if (n > 0 && n <= 32) {
+                const uint64_t list = g_.Get<uint64_t>(stack + 0x190);
+                const uint64_t top = list ? g_.Get<uint64_t>(list + 8ull * (n - 1)) : 0;
+                u.load_menu = top && ClassName(g_.Get<uint64_t>(top + 0x10)) == "WBP_LoadLayout_C";
+            }
+        }
         if (tag == "UI.Layer.Event") u.event = n > 0;
         if (tag == "UI.Layer.Save") u.save = n > 0;
     }
@@ -855,27 +876,17 @@ bool Reader::ReadSensor(const EdenDsmodHostApi* host, EncounterSensor& e) {
     return true;
 }
 
-std::string Reader::ObjectPackage(uint64_t obj) {
-    uint64_t o = obj;
-    for (int i = 0; i < 8 && o; ++i) {
-        const uint64_t outer = g_.Get<uint64_t>(o + 0x20);
-        if (!outer) return Name(g_.Get<uint32_t>(o + 0x18));
-        o = outer;
-    }
-    return "";
-}
-
 // The conversation. The game's backlog (CPP_BacklogSubsystem +0x30: TArray<BacklogData 0x48>, SpeakerName FText +0, Text FText +0x10)
-// keeps the newest 30 lines; the line in the talk window is its newest. The talk window: the Event layer's talk layout
-// (a CPP_WBP_Talk: WindowManager +0x598) -> m_pWindow (+0x190, a CPP_WBP_TalkWindow) -> m_pTextBlock (+0x558, text FText +0x188) and
-// m_pSpeaker (+0x5a0, a CPP_WBP_TalkSpeaker) -> m_pTexture (+0x348): the speaker's bust, /Game/Chara/Face/<id>_<emotion>_BU.
-constexpr uint64_t kBacklogList = 0x30, kBacklogStride = 0x48, kTalkWm = 0x598, kWmWindow = 0x190, kWinText = 0x558, kWinSpeaker = 0x5a0,
-                   kSpeakerTex = 0x348, kTextBlockText = 0x188;
-bool Reader::ReadTalk(const EdenDsmodHostApi* host, TalkState& t) {
+// keeps the newest 30 lines; the line in the talk window is its newest. A talk window is up when the Event layer holds a talk layout
+// (a CPP_WBP_Talk: WindowManager +0x598) with its window (+0x190, a CPP_WBP_TalkWindow).
+constexpr uint64_t kBacklogList = 0x30, kBacklogStride = 0x48, kTalkWm = 0x598, kWmWindow = 0x190;
+bool Reader::ReadTalk(const EdenDsmodHostApi* host, TalkState& t, bool scan) {
     g_.Set(host);
     t = TalkState{};
     UiState u;
-    if (ReadUi(host, u) && u.event)
+    ReadUi(host, u);
+    t.load_menu = u.valid && u.load_menu;
+    if (u.valid && u.event)
         for (auto& [tag, stack] : layers_) {
             if (tag != "UI.Layer.Event") continue;
             const TArr wl = g_.Get<TArr>(stack + 0x190);
@@ -887,21 +898,16 @@ bool Reader::ReadTalk(const EdenDsmodHostApi* host, TalkState& t) {
                 const uint64_t win = wm ? g_.Get<uint64_t>(wm + kWmWindow) : 0;
                 if (!win) continue;
                 t.active = true;
-                const uint64_t tb = g_.Get<uint64_t>(win + kWinText);
-                if (tb) t.text = FTextString(tb + kTextBlockText, 1024);
-                const uint64_t sp = g_.Get<uint64_t>(win + kWinSpeaker);
-                const uint64_t tex = sp ? g_.Get<uint64_t>(sp + kSpeakerTex) : 0;
-                const std::string pkg = tex ? ObjectPackage(tex) : "";
-                if (pkg.rfind("/Game/Chara/Face/", 0) == 0) t.portrait = "FFRS/Content" + pkg.substr(5) + ".uasset";
             }
         }
     if (!Alive(backlog_)) {
         const uint64_t now = NowMs();
-        if (now - last_wm_scan_ms_ > 1500) { last_wm_scan_ms_ = now; Scan(); last_scan_ms_ = now; }
+        if (scan && now - last_wm_scan_ms_ > 1500) { last_wm_scan_ms_ = now; Scan(); last_scan_ms_ = now; }
         if (!Alive(backlog_)) return false;
     }
-    const TArr bl = g_.Get<TArr>(backlog_.addr + kBacklogList);
-    if (bl.num < 0 || bl.num > 256) return false;
+    TArr bl{};
+    if (!g_.Read(backlog_.addr + kBacklogList, &bl, sizeof bl)) return false;
+    if (bl.num < 0 || bl.num > 30 || (bl.num && !bl.data)) return false;
     for (int i = 0; i < bl.num; ++i) {
         const uint64_t e = bl.data + kBacklogStride * uint64_t(i);
         t.backlog.push_back({FTextString(e, 128), FTextString(e + 0x10, 1024)});
@@ -1150,7 +1156,7 @@ void Reader::ReadIcons(MapState& m) {
         if (!icon && !kind && !quest_place) return ++seen < 4096;
         if (!m.world && tail.area > 0 && m.area_id > 0 && tail.area != m.area_id) return ++seen < 4096;
         struct { int32_t index, serial; } weak{};
-        g_.Read(v + 0x60 + 0x30, &weak, sizeof weak);
+        if (!g_.Read(v + 0x60 + 0x30, &weak, sizeof weak)) return true;
         const uint64_t actor = Resolve(weak.index, weak.serial);
         const uint64_t root = actor ? g_.Get<uint64_t>(actor + kActorRoot) : 0;
         struct { double x, y, z; } loc{};
@@ -1248,6 +1254,7 @@ void Reader::ReadBattle(GameState& s) {
         b.face = g_.Get<int32_t>(param + kUpFaceIcon);
         if (b.face < 0 || b.face > 99999) b.face = 0;
         b.boss = g_.Get<uint8_t>(param + kUpIsBoss) & 1;
+        b.level = hd.level > 0 && hd.level < 1000 ? hd.level : -1;
         b.enemy = !(s.guest && b.id == s.guest);  // a guest (a temporary ally) is not in the save's unit list
         for (auto& x : s.units)
             if (x.id == b.id) {
@@ -1958,6 +1965,19 @@ void Reader::ReadUnitParams(GameState& s) {
     for (const Obj& o : unit_params_)
         if (Alive(o)) by_id[g_.Get<int32_t>(o.addr + kUpId)] = o.addr;
     for (UnitState& u : s.units) {
+        // The save's points belong to this specific wearer and equipped Vision.
+        const auto vp = vision_points_.find(u.vision);
+        if (vp != vision_points_.end()) {
+            const auto sp = vp->second.synchro.find(u.id);
+            if (sp != vp->second.synchro.end()) u.sync_points = sp->second;
+        }
+        const auto mastery = synchro_.find(u.vision);
+        if (u.sync_points >= 0 && mastery != synchro_.end()) {
+            for (const auto& row : mastery->second) {
+                if (row.pts <= u.sync_points) u.sync_floor = std::max(u.sync_floor, row.pts);
+                else if (u.sync_next < 0 || row.pts < u.sync_next) u.sync_next = row.pts;
+            }
+        }
         auto it = by_id.find(u.id);
         if (it == by_id.end()) continue;
         const uint64_t a = it->second;
@@ -2070,15 +2090,26 @@ size_t TalkOverlap(const std::vector<TalkLine>& seen, const std::vector<TalkLine
     return 0;
 }
 
+const char* const kTalkGap = "- some lines were not captured -";
+
 size_t MergeTalk(TalkLog& log, const std::vector<TalkLine>& backlog) {
-    const size_t keep = TalkOverlap(log.seen, backlog), added = backlog.size() - keep;
-    for (size_t i = keep; i < backlog.size(); ++i) log.seen.push_back(backlog[i]), log.portraits.emplace_back();
-    if (log.seen.size() > kTalkLogMax) {
-        const size_t drop = log.seen.size() - kTalkLogKeep;
-        log.seen.erase(log.seen.begin(), log.seen.begin() + long(drop));
-        log.portraits.erase(log.portraits.begin(), log.portraits.begin() + long(drop));
-        log.from = log.from > drop ? log.from - drop : 0;
+    if (backlog.empty()) return 0;
+    // a shorter read that is the start of the last window is a partial read (a window never shrinks): nothing new, the window stays
+    if (backlog.size() < log.window.size() && std::equal(backlog.begin(), backlog.end(), log.window.begin())) return 0;
+    const std::vector<TalkLine> before = std::move(log.window);
+    log.window = backlog;
+    // against the last window read (a log with no window yet: against its own last lines)
+    size_t keep = TalkOverlap(before.empty() ? log.seen : before, backlog);
+    bool gap = false;
+    if (!keep && !before.empty() && backlog.size() >= before.size()) {  // a window never shrinks: lines went by unread
+        const size_t recent = std::min<size_t>(log.seen.size(), 64);  // (a bad read in between: the log's recent lines still join it)
+        const std::vector<TalkLine> tail(log.seen.end() - long(recent), log.seen.end());
+        keep = TalkOverlap(tail, backlog);
+        gap = !keep && !log.seen.empty();
     }
+    size_t added = backlog.size() - keep;
+    if (gap) log.seen.push_back({"", kTalkGap}), ++added;
+    for (size_t i = keep; i < backlog.size(); ++i) log.seen.push_back(backlog[i]);
     return added;
 }
 
@@ -2150,6 +2181,50 @@ bool EvalCondition(const std::string& expr, const std::function<int(int)>& progr
     c.Skip();
     ok = c.ok && c.p == expr.size();
     return ok && v != 0;
+}
+
+void SeedTalk(TalkLog& log, const std::vector<TalkLine>& backlog) { log.window = backlog; }
+
+bool NewGame(TalkLog& log, bool loaded, float play_time) {
+    const bool other = loaded || (play_time > 0 && play_time < log.play_time - 1.f);  // (0: not read this time)
+    if (other) log = TalkLog{};
+    if (play_time > 0) log.play_time = play_time;
+    return other;
+}
+
+void TalkTail(const TalkLog& log, int scroll, std::vector<DialogLine>& out) {
+    out.clear();
+    const int n = int(log.seen.size());
+    const int last = n - 1 - std::max(0, std::min(scroll, n - 1));
+    for (int i = std::max(0, last - int(kTalkTail) + 1); i <= last; ++i) {
+        out.push_back({log.seen[size_t(i)].speaker, log.seen[size_t(i)].text});
+    }
+}
+
+void NoteEnemies(BestiaryLog& b, const std::vector<BattleUnit>& battle, bool in_battle) {
+    if (!in_battle) {
+        b.counted.clear();
+        return;
+    }
+    for (const BattleUnit& u : battle) {
+        const bool vision = u.id >= 10000 && u.id < 14000;  // (the summons' ids: an enemy's own vision is not a monster)
+        if (!u.enemy || vision || u.id <= 0) continue;
+
+        // the entry for this id
+        auto it = std::find_if(b.entries.begin(), b.entries.end(), [&](const BestiaryEntry& e) { return e.id == u.id; });
+        if (it == b.entries.end()) it = b.entries.insert(b.entries.end(), BestiaryEntry{u.id});
+
+        // what the battle shows of it now
+        if (u.level > 0) it->level = u.level;
+        if (u.max_hp > 0) it->max_hp = u.max_hp;
+        if (u.max_mp > 0) it->max_mp = u.max_mp;
+        if (u.max_bp > 0) it->max_bp = u.max_bp;
+        if (u.face > 0) it->face = u.face;
+        it->boss = it->boss || u.boss;
+
+        // once per battle
+        if (std::find(b.counted.begin(), b.counted.end(), u.id) == b.counted.end()) b.counted.push_back(u.id), ++it->seen;
+    }
 }
 
 } // namespace ffr
