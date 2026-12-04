@@ -1,0 +1,23 @@
+{
+ "format": 1,
+ "type": "dual-screen-mod",
+ "title_id": "01007EF00011E000",
+ "name": "Breath of the Wild companion",
+ "version": "1.1.0+4x3.14",
+ "min_runtime": 22,
+ "requires_module": true,
+ "module": {
+  "abi": 1,
+  "build_ids": [
+   "8E9978D50BDD20B4C8395A106C27FFDE00000000000000000000000000000000",
+   "CD57B23FA4BBAD65803D9788C01821EE00000000000000000000000000000000"
+  ],
+  "libraries": {
+   "android-arm64-v8a": {
+    "path": "modules/android-arm64-v8a/01007EF00011E000.so",
+    "sha256": "acc168a442f0cae14c9adaedba1fa2720f06b5d8f79947b3563aea0d904ca91a"
+   }
+  }
+ },
+ "description": "1280x960 layout with Simplified Chinese for Eden Duo Android."
+}

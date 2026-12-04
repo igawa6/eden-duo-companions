@@ -1,0 +1,57 @@
+{
+ "format": 1,
+ "type": "dual-screen-mod",
+ "title_id": "01006F8002326000",
+ "name": "Animal Crossing: New Horizons dual screen",
+ "version": "1.0.2",
+ "requires_module": true,
+ "module": {
+  "abi": 1,
+  "build_ids": [
+   "7FC1BAFF976AECA4",
+   "B0D6D16556B61BF5",
+   "F829A27213D46F9F",
+   "3068F51723DC1A67",
+   "E2D890A4D19FAD02",
+   "A31F81D41E1039C5",
+   "20CA968C082118C2",
+   "9429FC5202937D7F",
+   "FDC1632048FACFBD",
+   "E43B24AF5D84F44C",
+   "AC5309B683630CED",
+   "7515E5F76D09F8A3",
+   "E0A8E2D6018ED365",
+   "0209750A17F48CB8",
+   "A210C7E78216E42B",
+   "36EEBA0C26F14216",
+   "0400F824B4DA556E",
+   "0E36C71C08334076",
+   "3F5E3459BE77E565",
+   "8379D9E90FF19B0F",
+   "2768322A8F2F45F1",
+   "1CD4B05D52E20EAA",
+   "E4BBD879D326A0AD",
+   "8C81A85AA4C1990B",
+   "E5759E5B7E31411B",
+   "205F55C725C16C6F",
+   "372C5EA461D03A7D",
+   "747A5B4CBC530AED",
+   "15765149DF53BA41",
+   "0948E48778171EE6",
+   "CBF780093C874152",
+   "5D913CF71EB24CB2",
+   "8F2CB7A9774959C8",
+   "FF1D1C05670DB602"
+  ],
+  "libraries": {
+   "linux-x86_64": {
+    "path": "modules/linux-x86_64/01006F8002326000.so",
+    "sha256": "c0ed74613a94ef40d071e18ea7e610b6939d94fae62b74753eadc3220eacbdd0"
+   },
+   "android-arm64-v8a": {
+    "path": "modules/android-arm64-v8a/01006F8002326000.so",
+    "sha256": "ef8a144133db85e29ba52261f4aeee6cc338d09d1bdb5970793258277009e732"
+   }
+  }
+ }
+}

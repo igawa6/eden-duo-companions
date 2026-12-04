@@ -1,0 +1,26 @@
+{
+ "format": 1,
+ "type": "dual-screen-mod",
+ "title_id": "01008DB008C2C000",
+ "name": "Pokemon Shield dual screen",
+ "version": "1.0.2+4x3.11",
+ "min_runtime": 22,
+ "requires_module": true,
+ "module": {
+  "abi": 1,
+  "build_ids": [
+   "A16802625E7826BF"
+  ],
+  "libraries": {
+   "android-arm64-v8a": {
+    "path": "modules/android-arm64-v8a/01008DB008C2C000.so",
+    "sha256": "5b8921ab7166f1f0fb79cb312d6de31e6c860e3a78c163c39aedc31016310730"
+   },
+   "linux-x86_64": {
+    "path": "modules/linux-x86_64/01008DB008C2C000.so",
+    "sha256": "4254272659850f1d0db6341686efbe6d6d469ef5acaa2607c6cc27e4c52a544a"
+   }
+  }
+ },
+ "description": "1280x960 layout with larger labels and Simplified Chinese by default."
+}
