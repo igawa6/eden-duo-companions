@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 blocker-3
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// FINAL FANTASY VI (Pixel Remaster) dual-screen companion module, title 0100AA001415E000, version 1.0.0.
+// FINAL FANTASY VI (Pixel Remaster) dual-screen companion module, title 0100AA001415E000, version 1.0.1.
 //
 // Reads the game's own singletons (Unity 2020.3 IL2CPP, metadata v27) and publishes the party, gil,
 // play time, counters, the current place, status effects and maximum HP/MP for the package's pages, and
@@ -53,8 +53,9 @@
 //   PlayerCharacterParameter: saveData +0x180, Parameters +0x190, CurrentConditionList +0x88;
 //     NaturalMaxHp/Mp (0x1C3AB00 / 0x1C3AC20) and ConfirmedMaxHp/Mp (0x1C4E8B0 / 0x1C4E9F0), here without
 //     the passive-ability percentage, which only a battle-side reader could add exactly.
-// supports_build refuses any other build, so these addresses never run on a build they were not
-// found in.
+// supports_build and create refuse any other build (all 32 bytes of the build ID are compared), so these
+// addresses never run on a build they were not found in. On another build the host publishes module_error
+// and the waiting page says which update the companion needs.
 
 #include <cmath>
 #include <stdint.h>
@@ -62,6 +63,7 @@
 #include <string.h>
 
 #include <algorithm>
+#include <atomic>
 #include <exception>
 #include <mutex>
 #include <chrono>
@@ -74,11 +76,15 @@
 #include "core/mods/dsmod_module_extensions.h"
 #include "core/mods/modules/dsmod_module_sdk.h"
 #include "ff6_helper_mailbox.h"
+#include "0100AA001415E000_unity.h"
 
 namespace {
 
 constexpr uint64_t kTitleId = UINT64_C(0x0100AA001415E000);
-constexpr const char* kBuild = "E77331AA7883B588";
+// Main NSO build ID of update v458752: 16 bytes, then zeros to the full 32.
+constexpr char kBuildHex[] = "E77331AA7883B5886F853491D38D61EF00000000000000000000000000000000";
+constexpr uint8_t kBuildId[32] = {0xE7, 0x73, 0x31, 0xAA, 0x78, 0x83, 0xB5, 0x88, 0x6F, 0x85, 0x34,
+                                  0x91, 0xD3, 0x8D, 0x61, 0xEF};
 
 constexpr uint64_t kUserDataManagerClassSlot = 0x44E4E58; // main-relative
 constexpr uint64_t kMessageManagerClassSlot = 0x44DEF68;
@@ -976,6 +982,28 @@ constexpr uint64_t kMapSettleMs = 4000;
 // answers INVALID and the page keeps "No map here" on the world map.
 constexpr uint32_t kWorldSide = 800;
 constexpr uint32_t kWorldBytes = kWorldSide * kWorldSide * 4;
+
+// The waiting page's picture (1.0.1): the game's own gallery illustration of Terra on the Magitek armor over Narshe
+// (Amano), read from the player's romfs when the page asks for it, so the package carries no game art. The bundle holds
+// one Texture2D (1728 x 972, BC3, block-linear); the opaque 1322 columns in its middle are served.
+constexpr char kArtKey[] = "module:ff6art:";
+constexpr char kArtBundle[] = "romfs:/Data/StreamingAssets/aa/Switch/gl_ff6_c002_c00_assets_all.bundle";
+
+bool LoadArt(const EdenDsmodHostApi* host, std::vector<uint8_t>& out, uint32_t& w, uint32_t& h) {
+    if (!host || !host->read_romfs) return false;
+    const uint64_t size = host->read_romfs(host->userdata, kArtBundle, 0, nullptr, 0);
+    if (size == 0 || size > (8u << 20)) return false;
+    const ff6_unity::ReadAt read = [host](uint64_t at, void* dst, size_t n) {
+        return host->read_romfs(host->userdata, kArtBundle, at, dst, n);
+    };
+    ff6_unity::Bundle bundle;
+    ff6_unity::Texture tex;
+    std::vector<uint8_t> rgba;
+    if (!ff6_unity::ReadBundle(size, read, bundle) || !ff6_unity::BundleTexture(bundle, tex, rgba)) return false;
+    bundle = {};
+    h = static_cast<uint32_t>(tex.height);
+    return ff6_unity::CropOpaqueColumns(rgba, static_cast<uint32_t>(tex.width), h, out, w);
+}
 // EDEN_DSMOD_TEXTURE_DECODE_BLOCKS (bit 4): a Peanuts Native extension to the texture readback flags. It is not in Eden's
 // dsmod_module_extensions.h, so it is defined here and the module builds against Eden's own headers; Eden Duo rejects the unknown
 // flag with INVALID and the module then stops asking and the page keeps "No map here" on the world map.
@@ -1052,6 +1080,9 @@ struct Instance {
     int hide_last = -1;                             // the option as last logged (-1 = not yet)
     uint32_t hide_held_last = 0xFFFFFFFFu;          // the helper's held mask as last logged
     bool detached = false;                          // Destroy ran: the lease is not renewed any more
+    bool art = false;                               // the gallery bundle is in the romfs (ff6.art)
+    uint32_t art_probes = 0;                        // samples spent looking for it
+    std::atomic<bool> art_failed{false};            // the bundle is there but did not decode: the 1.0.0 card instead
 };
 
 void PublishInt(const EdenDsmodHostApi* host, const char* name, int64_t value) {
@@ -2656,10 +2687,21 @@ void StepMap(Instance& self, const EdenDsmodHostApi* host) {
 }
 
 // The Map page's picture: the current key only (an older key's picture is gone).
-EdenDsmodBool LoadImage(void* p, const EdenDsmodHostApi*, const char* key, void* receiver, EdenDsmodImageSink sink) {
+EdenDsmodBool LoadImage(void* p, const EdenDsmodHostApi* host, const char* key, void* receiver, EdenDsmodImageSink sink) {
     try {
         auto* in = static_cast<Instance*>(p);
         if (!in || !key || !sink) return EDEN_DSMOD_FALSE;
+        if (strncmp(key, kArtKey, sizeof(kArtKey) - 1) == 0) {  // the waiting page's picture, decoded on each load (not kept)
+            std::vector<uint8_t> art;
+            uint32_t w = 0, h = 0;
+            if (!LoadArt(host, art, w, h)) {
+                in->art_failed.store(true);
+                if (host && host->log) host->log(host->userdata, EDEN_DSMOD_LOG_WARNING, "FF6 companion: no gallery picture in the romfs");
+                return EDEN_DSMOD_FALSE;
+            }
+            sink(receiver, w, h, art.data(), art.size());
+            return EDEN_DSMOD_TRUE;
+        }
         static constexpr char kWorldKey[] = "module:ff6world:";
         if (strncmp(key, kWorldKey, sizeof(kWorldKey) - 1) == 0) {  // the world map's picture, read once (StepWorld)
             std::lock_guard lock{in->map.mutex};
@@ -2682,20 +2724,21 @@ EdenDsmodBool LoadImage(void* p, const EdenDsmodHostApi*, const char* key, void*
     }
 }
 
+// The whole 64-digit ID (the host passes it upper case, padded with zeros); a prefix or any other build is refused.
 EdenDsmodBool SupportsBuild(const char* build_id) {
-    if (!build_id) return EDEN_DSMOD_FALSE;
-    for (size_t i = 0; i < 16; ++i) {
-        char c = build_id[i];
-        if (c >= 'a' && c <= 'f') c = char(c - 'a' + 'A');
-        if (c != kBuild[i]) return EDEN_DSMOD_FALSE;
-    }
-    return EDEN_DSMOD_TRUE;
+    return build_id && strcmp(build_id, kBuildHex) == 0 ? EDEN_DSMOD_TRUE : EDEN_DSMOD_FALSE;
 }
 
 void* Create(const EdenDsmodHostApi* host, const char*) {
+    if (!dsmod_sdk::HostAbiMatches(host) || host->title_id != kTitleId ||
+        memcmp(host->build_id, kBuildId, sizeof(kBuildId)) != 0)
+        return nullptr;
     static Instance instance{};
+    instance.art = false;  // a new session looks for the bundle again
+    instance.art_probes = 0;
+    instance.art_failed.store(false);
     try {
-        if (host && host->log) host->log(host->userdata, EDEN_DSMOD_LOG_INFO, "FF6 companion module 1.0.0 ready");
+        if (host->log) host->log(host->userdata, EDEN_DSMOD_LOG_INFO, "FF6 companion module 1.0.1 ready");
     } catch (...) {
     }
     return &instance;
@@ -2713,6 +2756,11 @@ void SampleEntry(void* instance, const EdenDsmodHostApi* host) {
     try {
         if (instance && host && host->read_memory && host->publish_i64 && host->publish_text) {
             Instance& self = *static_cast<Instance*>(instance);
+            // The waiting page shows the gallery picture only when its bundle is there (a romfs mounts late: look
+            // every 2 s for the first minute).
+            if (!self.art && host->read_romfs && self.art_probes < 1800 && self.art_probes++ % 120 == 0)
+                self.art = host->read_romfs(host->userdata, kArtBundle, 0, nullptr, 0) > 0;
+            PublishInt(host, "ff6.art", self.art && !self.art_failed.load() ? 1 : 0);
             Sample(self, host);
             ServiceHelper(self, host);
             StepMap(self, host);
@@ -2847,7 +2895,7 @@ const EdenDsmodModuleApi kApi = {
     EDEN_DSMOD_MODULE_ABI_HASH,
     kTitleId,
     "FINAL FANTASY VI (Pixel Remaster) companion",
-    EDEN_DSMOD_CAP_EXTENSIONS | EDEN_DSMOD_CAP_NO_TICK_WHEN_HIDDEN,
+    EDEN_DSMOD_CAP_EXTENSIONS | EDEN_DSMOD_CAP_ROMFS_READ | EDEN_DSMOD_CAP_NO_TICK_WHEN_HIDDEN,
     SupportsBuild,
     Create,
     Destroy,
