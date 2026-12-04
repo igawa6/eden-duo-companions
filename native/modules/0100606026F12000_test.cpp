@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "core/mods/dsmod_module_abi.h"
+#include "core/mods/dsmod_module_extensions.h"
 #include "ffr_assets.h"
 #include "ffr_pages.h"
 #include "ffr_reader.h"
@@ -43,6 +44,15 @@ void Abi() {
     CHECK(api->supports_build("84E182F72EE1DA4F477804BD05B54C1500000000000000000000000000000001") == EDEN_DSMOD_FALSE);
     CHECK(api->supports_build("") == EDEN_DSMOD_FALSE);
     CHECK(api->supports_build(nullptr) == EDEN_DSMOD_FALSE);
+
+    // A companion opened outside a playable field must refuse the minimap action.
+    const auto* ext = eden_dsmod_get_extensions(EDEN_DSMOD_EXT_VERSION, EDEN_DSMOD_EXT_HASH);
+    CHECK(ext && ext->on_action);
+    EdenDsmodHostApi host{};
+    void* instance = api->create(&host, "");
+    CHECK(instance);
+    CHECK(ext->on_action(instance, "hud", 0) == EDEN_DSMOD_FALSE);
+    api->destroy(instance);
 }
 
 void Strings() {
