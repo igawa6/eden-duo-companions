@@ -544,10 +544,16 @@ static uint16_t SeenElements(const GameState& s, int id) {
 std::string AffinityLine(const Affinities& a, const GameState& s, int id) {
     static const char* const kShort[6] = {"", "Weak", "Res", "Null", "Abs", "Refl"};  // kReactions, as the card has room for
     if (!a.ok || !s.records_ok) return "Affinities n/a";
+
+    // the reactions the game can reveal: those that are not neutral (none: nothing to reveal)
+    uint16_t reacts = 0;
+    for (int e = 1; e < 9; ++e)
+        if (a.of[e]) reacts |= uint16_t(1u << e);
+    if (!reacts) return "No weakness";
     const uint16_t seen = SeenElements(s, id);
     if (!seen) return "Not analyzed";
 
-    // one group per reaction (weaknesses first), its elements in the game's order; "?" while some are not revealed
+    // one group per reaction (weaknesses first), its elements in the game's order; "?" while one of them is not revealed
     std::string text;
     for (int k = 1; k < 6; ++k) {
         std::string group;
@@ -555,9 +561,9 @@ std::string AffinityLine(const Affinities& a, const GameState& s, int id) {
             if (seen >> e & 1 && a.of[e] == k) group += std::string(" ") + kElements[e];
         if (!group.empty()) text += (text.empty() ? "" : " · ") + std::string(kShort[k]) + group;
     }
-    if (seen != kAllElements) text += text.empty() ? "Weak ?" : " · ?";
+    if (reacts & ~seen) text += text.empty() ? "Weak ?" : " · ?";
 
-    return text.empty() ? "No weakness" : text;
+    return text;
 }
 
 std::vector<std::string> StatusPills(const std::vector<UnitStatus>& st, int room) {
@@ -1242,8 +1248,22 @@ std::vector<LootRow> DrawerLoot(const GameState& s, int map_id) {
     return rows;
 }
 
+namespace {
+const char* LootRarity(int slot) { return slot == 1 ? "Rare" : "Normal"; }
+
+std::string LootDetail(int slot, int rate, const char* unknown_rate) {
+    const std::string value = rate >= 0 ? "rate " + std::to_string(rate) : unknown_rate;
+    return std::string(LootRarity(slot)) + " · " + value;
+}
+
+void LootItem(Canvas& c, const Art& a, const GameState& s, int item, int x, int y, int w) {
+    if (const Image* ic = a.image(ItemIcon(item, &s))) c.Blit(*ic, x, y, 48, 48);
+    c.Text(*a.bold, ItemName(a, item), x + 60, y + 22, 26, kInk, Align::Left, w - 60);
+}
+} // namespace
+
 std::string LootLine(const LootDrop& d, const Art& a) {
-    return UnitName(a, d.monster) + " · " + (d.rare ? "Rare" : "Normal") + " · rate " + (d.rate >= 0 ? std::to_string(d.rate) : "?");
+    return UnitName(a, d.monster) + " · " + LootDetail(int(d.rare), d.rate, "rate ?");
 }
 
 int DrawerHit(int y) { return y < kDrawerHeadH ? -1 : (y - kDrawerHeadH) / kDrawerRowH; }
@@ -1291,7 +1311,6 @@ Canvas MonsterDrawer(const GameState& s, int map_id, const Art& a) {
 }
 
 Canvas LootDrawer(const GameState& s, int map_id, const Art& a) {
-    g_icon_state = &s;  // (the equipment's icons by their detail type)
     const auto loot = DrawerLoot(s, map_id);
     const int rows = (kDrawerH - kDrawerHeadH - 24) / kDrawerRowH;
     Canvas c = DrawerPanel(a, "Loot", rows, int(loot.size()));
@@ -1300,8 +1319,7 @@ Canvas LootDrawer(const GameState& s, int map_id, const Art& a) {
     for (int i = 0; i < int(loot.size()) && i < rows; ++i) {
         const LootRow& r = loot[size_t(i)];
         const int y = kDrawerHeadH + i * kDrawerRowH;
-        if (const Image* ic = a.image(ItemIcon(r.item))) c.Blit(*ic, 12, y + 10, 48, 48);
-        c.Text(*a.bold, ItemName(a, r.item), 72, y + 32, 26, kInk, Align::Left, kDrawerW - 90);
+        LootItem(c, a, s, r.item, 12, y + 10, kDrawerW - 30);
         for (size_t k = 0; k < r.from.size() && k < 2; ++k) {
             const std::string more = k == 1 && r.from.size() > 2 ? "  +" + std::to_string(r.from.size() - 2) : "";
             c.Text(*a.regular, LootLine(r.from[k], a) + more, 72, y + 58 + 24 * int(k), 19, r.from[k].rare ? kGold : kInkDim, Align::Left, kDrawerW - 90);
@@ -2622,9 +2640,32 @@ Canvas QuestDoc(const Quest& q, const Art& a, int* text_h) {
 
 // ---- The Bestiary ----
 constexpr const char* kNotRead = "Not readable yet";
-// The enemies met, in the order they were met: a list on the left, the chosen enemy's card on the right. The card shows what a battle
-// reads of an enemy; weaknesses, resistances and Libra are not readable on this version yet, and say so.
 namespace {
+constexpr int kCardStatY = kDexY + 176, kCardStatStep = 42, kCardLootStep = 118;
+constexpr int kCardPlaceStep = 26, kCardPlaceLines = 2;
+constexpr int kCardDescriptionPx = 23, kCardDescriptionStep = 28, kCardDescriptionLines = 4, kCardDescriptionTop = 26;
+constexpr int kCardLocationY = kCardStatY + 5 * kCardStatStep + 2 * kCardLootStep;
+static_assert(kCardLocationY + kCardPlaceLines * kCardPlaceStep + kCardDescriptionTop +
+              (kCardDescriptionLines - 1) * kCardDescriptionStep + 8 <= kTabBarY - 16);
+
+void BestiaryLoot(Canvas& c, const Art& a, const GameState& s, const Drops& loot, const char* label, int x, int y, int w) {
+    c.Text(*a.bold, label, x, y + 26, 24, kInkDim, Align::Left, 124, kShadow);
+    for (int slot = 0; slot < 2; ++slot) {
+        const int item = loot.item[slot];
+        const int top = y + 54 * slot;
+        const int left = x + 132;
+        if (item > 0) {
+            LootItem(c, a, s, item, left, top + 2, w - 132);
+            const std::string detail = LootDetail(slot, loot.rate[slot], kNotRead);
+            c.Text(*a.regular, detail, left + 60, top + 48, 23, slot == 1 ? kGold : kInkDim, Align::Left, w - 192);
+        } else {
+            const std::string detail = std::string(LootRarity(slot)) + " · " + (item == 0 ? "None" : kNotRead);
+            c.Text(*a.regular, detail, left, top + 32, 23, kInkFaint, Align::Left, w - 132);
+        }
+    }
+    GlowLine(c, x - 4, y + 110, w + 8, kLineDim);
+}
+
 void BestiaryTab(Canvas& c, const GameState& s, const View& v, const Art& a) {
     const auto& dex = s.bestiary;
     const int n = int(dex.size()), listh = kTabBarY - 16 - kDexY;
@@ -2680,34 +2721,91 @@ void BestiaryTab(Canvas& c, const GameState& s, const View& v, const Art& a) {
     if (const Image* f = TimelineFace(a, face)) c.BlitFit(*f, cx + 24, kDexY + 24, 120, 120, 1.f);
     c.Text(*a.title, UnitName(a, sel->id), cx + 164, kDexY + 84, 44, kInk, Align::Left, float(cw - 190), kShadow);
     if (sel->boss) c.Text(*a.bold, "Boss", cx + 164, kDexY + 124, 26, kGold);
-    int y = kDexY + 190;
-    auto row = [&](const char* label, const std::string& value, bool known) {
-        c.Text(*a.bold, label, cx + 28, y, 28, kInkDim, Align::Left, 240, kShadow);
-        c.Text(*a.regular, value, cx + 270, y, 28, known ? kInk : kInkFaint, Align::Left, float(cw - 290), kShadow);
-        GlowLine(c, cx + 24, y + 18, cw - 48, kLineDim);
-        y += 62;
+    // pairing short stats leaves room for item rows without reducing the type size
+    const int left = cx + 28, width = cw - 56, half = width / 2;
+    const auto stats = BestiaryCard(*sel, s);
+    int y = kCardStatY;
+    auto stat = [&](int index, int x, int w) {
+        const auto& [label, value] = stats[size_t(index)];
+        const Rgba ink = value != "-" && value != kNotRead && Revealed(value) ? kInk : kInkFaint;
+        const int label_w = index >= 6 ? 123 : 148;
+        c.Text(*a.bold, label, x, y, 24, kInkDim, Align::Left, label_w, kShadow);
+        c.Text(*a.regular, value, x + label_w + 4, y, 24, ink, Align::Left, w - label_w - 12, kShadow);
     };
-    for (const auto& [label, value] : BestiaryCard(*sel, s)) {
-        if (label == "Seen in") {
-            c.Text(*a.bold, label, cx + 28, y, 26, kInkDim, Align::Left, 110);
-            const auto lines = Wrap(*a.regular, value, 23, cw - 160);
-            for (size_t i = 0; i < std::min<size_t>(2, lines.size()); ++i)
-                c.Text(*a.regular, lines[i], cx + 134, y + 24 * int(i), 23, kInk, Align::Left, cw - 160);
-        } else {
-            row(label.c_str(), value, value != "-" && value != kNotRead && Revealed(value));
+    for (int i = 0; i < 8;) {
+        const bool pair = i == 0 || i == 2 || i == 6;
+        stat(i++, left, pair ? half : width);
+        if (pair) stat(i++, left + half, half);
+        GlowLine(c, left - 4, y + 12, width + 8, kLineDim);
+        y += kCardStatStep;
+    }
+
+    BestiaryLoot(c, a, s, sel->drops, "Drops", left, y - 20, width);
+    y += kCardLootStep;
+    BestiaryLoot(c, a, s, sel->steal, "Steal", left, y - 20, width);
+    y += kCardLootStep;
+    if (stats.size() > 8) {
+        const auto& [label, value] = stats.back();
+        c.Text(*a.bold, label, left, y, 24, kInkDim, Align::Left, 120);
+        const auto lines = Wrap(*a.regular, value, 23, width - 132);
+        const int shown = std::min<int>(kCardPlaceLines, int(lines.size()));
+        for (int i = 0; i < shown; ++i)
+            c.Text(*a.regular, lines[size_t(i)], left + 132, y + kCardPlaceStep * i, 23, kInk, Align::Left, width - 132);
+        y += kCardPlaceStep * shown;
+    }
+
+    const auto description = BestiaryDescription(*sel, a, width);
+    if (!description.empty()) {
+        GlowLine(c, left - 4, y + 2, width + 8, kLineDim);
+        for (size_t i = 0; i < description.size(); ++i) {
+            const int baseline = y + kCardDescriptionTop + kCardDescriptionStep * int(i);
+            const RichLine& line = description[i];
+            const bool long_word = RichWidth(*a.regular, a, line, kCardDescriptionPx) > width;
+            if (long_word) {
+                const int mark = int(std::ceil(a.regular->Measure(" ...", kCardDescriptionPx)));
+                c.SetClip(left, y + 4, width - mark, kTabBarY - 16 - y - 4);
+            }
+            RichText(c, *a.regular, a, line, left, baseline, kCardDescriptionPx, kInk);
+            if (long_word) {
+                c.ResetClip();
+                c.Text(*a.regular, "...", left + width, baseline, kCardDescriptionPx, kInk, Align::Right);
+            }
         }
     }
 }
 } // namespace
 
+std::vector<std::vector<RichRun>> BestiaryDescription(const BestiaryEntry& e, const Art& a, int width) {
+    std::string description = e.description;
+    if (description.empty() && !e.description_src.empty() && a.source_text)
+        description = a.source_text(e.description_ns, e.description_src);
+    if (description.empty()) return {};
+
+    description = ResolveTokens(description, nullptr);
+    if (PlainText(description).find_first_not_of(" \t\r\n") == std::string::npos) return {};
+    const float max_width = width - a.regular->Measure(" ...", kCardDescriptionPx);
+    auto lines = RichWrap(*a.regular, a, description, kCardDescriptionPx, max_width);
+    if (lines.size() > kCardDescriptionLines) {
+        lines.resize(kCardDescriptionLines);
+        lines.back() = WithEllipsis(std::move(lines.back()));
+    }
+
+    return lines;
+}
+
 std::vector<std::pair<std::string, std::string>> BestiaryCard(const BestiaryEntry& e, const GameState& s) {
     auto num = [](int x) { return x > 0 ? std::to_string(x) : std::string("-"); };
+    // the exact value (the battle's, or the table's on Normal), else the table's base value under its own label (0 a value for
+    // MP and break; the labels fit the card's 148 px label column)
+    auto point = [](const char* label, const char* base_label, int exact, int base, int least) {
+        return exact >= least ? std::make_pair(std::string(label), std::to_string(exact))
+             : base >= least ? std::make_pair(std::string(base_label), std::to_string(base)) : std::make_pair(std::string(label), std::string("-"));
+    };
 
     std::vector<std::pair<std::string, std::string>> rows{{"Level", num(e.level)},
-            {"HP", num(e.max_hp)},
-            {"MP", num(e.max_mp)},
-            {"Break gauge", num(e.max_bp)},
-            {"Battles", std::to_string(e.seen)},  // (in this launch)
+            point("HP", "HP (base)", e.max_hp, e.base_hp, 1),
+            point("MP", "MP (base)", e.max_mp, e.base_mp, 0),
+            point("Break gauge", "Break (base)", e.max_bp, e.base_bp, 0),
             {"Defeated", e.defeats >= 0 ? std::to_string(e.defeats) : "-"},
             {"Affinities", AffinityLine(e.aff, s, e.id)},
             {"Gil (base)", e.gil >= 0 ? Num(e.gil) : kNotRead},  // (the unit table's: the difficulty's and bonuses' effect not known)

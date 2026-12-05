@@ -996,6 +996,7 @@ ffr::Art PageArt(Instance* in) {
     a.regular = &in->assets.regular;
     a.bold = &in->assets.bold;
     a.title = &in->assets.title;
+    a.source_text = [in](const std::string& ns, const std::string& src) { return in->assets.English(ns, src); };
 
     return a;
 }

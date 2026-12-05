@@ -9,6 +9,7 @@
 
 #include "ffr_draw.h"
 #include "ffr_reader.h"
+#include "ffr_rich.h"
 
 namespace ffr {
 
@@ -61,6 +62,7 @@ struct Art {
     const Font* regular = nullptr;
     const Font* bold = nullptr;
     const Font* title = nullptr;
+    std::function<std::string(const std::string& ns, const std::string& source)> source_text;
 };
 
 // Layout shared with the manifest's tap areas (tools/ffr/gen_manifest.py).
@@ -259,6 +261,7 @@ struct TargetSheet {
 TargetSheet TargetOf(const Art& a, const GameState& s, int i);
 // The Bestiary card's rows (label, value) for an enemy: "Not readable yet" where nothing is read
 std::vector<std::pair<std::string, std::string>> BestiaryCard(const BestiaryEntry& e, const GameState& s);
+std::vector<std::vector<RichRun>> BestiaryDescription(const BestiaryEntry& e, const Art& a, int width);
 // The monsters met on a map (this launch's battles there), in the Bestiary's order
 std::vector<const BestiaryEntry*> DrawerMonsters(const GameState& s, int map_id);
 // What they drop, by item in the order first met (an item not read or 0 is left out): each monster, normal or rare, its raw rate

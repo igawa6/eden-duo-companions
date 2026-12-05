@@ -138,8 +138,15 @@ uint64_t GameState::Hash() const {
     for (auto& m : stats.members) mix(&m, sizeof m);
     for (auto& [id, wins] : stats.wins_before) mix(&id, 4), mix(&wins, 4);
     for (const auto& e : bestiary) {
-        mix(&e.id, 4), mix(&e.seen, 4), mix(&e.recent, 4), mix(&e.level, 4), mix(&e.max_hp, 4), mix(&e.defeats, 4), mix(&e.aff.ok, 1), mix(e.aff.of, 9);
+        mix(&e.id, 4), mix(&e.recent, 4), mix(&e.level, 4), mix(&e.max_hp, 4), mix(&e.defeats, 4), mix(&e.aff.ok, 1), mix(e.aff.of, 9);
+        mix(&e.max_mp, 4), mix(&e.max_bp, 4), mix(&e.base_hp, 4), mix(&e.base_mp, 4), mix(&e.base_bp, 4);
         mix(&e.race.value, 4), mix(e.race.name.data(), e.race.name.size()), mix(&e.exp, 4), mix(&e.gil, 4), mix(&e.drops, sizeof e.drops);
+        mix(&e.steal, sizeof e.steal);
+        for (const auto* part : {&e.description, &e.description_ns, &e.description_src}) {
+            const size_t size = part->size();
+            mix(&size, sizeof size);
+            mix(part->data(), size);
+        }
         for (const auto& [id, label] : e.locations) {
             mix(&id, 4);
             mix(label.data(), label.size());
@@ -1471,17 +1478,27 @@ void Reader::ReadTableEnemies(GameState& s) {
 
     // each monster the save knows, read once (again when the difficulty changes)
     if (s.difficulty != table_difficulty_) table_cache_.clear(), table_difficulty_ = s.difficulty;
+    const bool rescanned = table_description_scan_ms_ != last_scan_ms_;
     for (const auto& [id, rec] : s.records) {
         const bool fighting = std::any_of(s.battle.begin(), s.battle.end(), [&](const BattleUnit& b) { return b.enemy && b.id == id; });
         if (!rec.analyzed && rec.defeats <= 0 && !fighting) continue;
         auto c = table_cache_.find(id);
-        if (c == table_cache_.end()) {
+        const bool fresh = c == table_cache_.end();
+        if (fresh || (rescanned && affinity_layout_.description && c->second.description.empty() && c->second.description_src.empty())) {
             const auto r = unit_rows_.find(id);
             const uint64_t row = r == unit_rows_.end() ? 0 : r->second;
-            c = table_cache_.emplace(id, TableEnemy(id, row, affinity_layout_, table_hp_ok_, s.difficulty, read)).first;
+            if (fresh) c = table_cache_.emplace(id, TableEnemy(id, row, affinity_layout_, table_hp_ok_, s.difficulty, read)).first;
+
+            // a previously unavailable string table may now have been discovered
+            if (row && affinity_layout_.description) {
+                BestiaryEntry& entry = c->second;
+                entry.description = FTextString(row + 0x20, 512);
+                if (entry.description.empty()) StringTableSource(row + 0x20, entry.description_ns, entry.description_src);
+            }
         }
         s.table_enemies[id] = c->second;
     }
+    table_description_scan_ms_ = last_scan_ms_;
 
     // the enemies fought now: their base EXP and gil from the table (the Bestiary keeps them after the battle)
     for (BattleUnit& b : s.battle) {
@@ -2244,6 +2261,7 @@ AffinityLayout AffinityLayoutOf(uint64_t unit_param, const MemRead& read, const 
     const bool vouched = FindProperty(unit_param, "FaceIconId", read, name).offset == 0x188 &&
                          BoolBits(FindProperty(unit_param, "IsBoss", read, name), read, boss_at, boss_mask) && boss_at == 0x150;
     if (!vouched) return l;
+    l.boss_mask = boss_mask;  // (the row's identity: apart from the affinities' validity)
 
     // the race: one byte where diagnostic 6 read it, named by its enum
     const Property race = FindProperty(unit_param, "Race", read, name);
@@ -2260,6 +2278,23 @@ AffinityLayout AffinityLayoutOf(uint64_t unit_param, const MemRead& read, const 
         l.drops[k] = p.cls == "IntProperty" && p.offset == 0x15c + 4 * k;
     }
 
+    // the two steals and their shared rate, each checked independently
+    static const char* const kSteal[3] = {"StealNormalItem", "StealRareItem", "StealItemRate"};
+    for (int k = 0; k < 3; ++k) {
+        const Property p = FindProperty(unit_param, kSteal[k], read, name);
+        l.steal[k] = p.cls == "IntProperty" && p.offset == 0x16c + 4 * k;
+    }
+
+    // the MP and the break gauge: two Int where diagnostic 6 read them, each on its own
+    static const char* const kPoints[2] = {"MaxMagicPoint", "MaxBreakPoint"};
+    for (int k = 0; k < 2; ++k) {
+        const Property p = FindProperty(unit_param, kPoints[k], read, name);
+        l.points[k] = p.cls == "IntProperty" && p.offset == 0x5c + 4 * k;
+    }
+
+    const Property description = FindProperty(unit_param, "Description", read, name);
+    l.description = description.cls == "TextProperty" && description.offset == 0x20;
+
     const Property list = FindProperty(unit_param, "ElementResistanceList", read, name);
     const auto [key, value] = MapTypes(list, read, name);  // (another shape, such as an array of pairs, is not read)
     if (!Primitive(key.size) || !Primitive(value.size)) return l;
@@ -2267,7 +2302,7 @@ AffinityLayout AffinityLayoutOf(uint64_t unit_param, const MemRead& read, const 
     l.reaction_of = EnumIndex(EnumOf(value, read), kReactions, read, name);
     if (l.element_of.empty() || l.reaction_of.empty()) return l;
 
-    l.offset = list.offset, l.key_size = key.size, l.value_size = value.size, l.boss_mask = boss_mask;
+    l.offset = list.offset, l.key_size = key.size, l.value_size = value.size;
     l.stride = MapStride(key.size, value.size), l.value_offset = MapValueOffset(key.size, value.size);
     l.ok = true;
 
@@ -2736,12 +2771,18 @@ bool RowMatches(uint64_t live_row, uint64_t table_row, const AffinityLayout& l, 
 
 BestiaryEntry TableEnemy(int id, uint64_t row, const AffinityLayout& l, bool hp_ok, int difficulty, const MemRead& read) {
     BestiaryEntry e{id};
-    int32_t level = 0, hp = 0, face = 0;
+    int32_t level = 0, face = 0;
     uint8_t boss = 0;
-    if (!row || !read(row + 0x38, &level, 4) || !read(row + 0x58, &hp, 4) || !read(row + 0x188, &face, 4) || !read(row + 0x150, &boss, 1))
-        return e;
+    if (!row || !read(row + 0x38, &level, 4) || !read(row + 0x188, &face, 4) || !read(row + 0x150, &boss, 1)) return e;
     e.level = level > 0 && level < 1000 ? level : -1;
-    e.max_hp = hp_ok && difficulty == 1 && hp > 0 && hp < 100000000 ? hp : -1;  // (eGameDifficulty: 0 Easy, 1 Normal, 2 Expert)
+
+    // MaxHitPoint +0x58, MaxMagicPoint +0x5c, MaxBreakPoint +0x60, each on its own: base values, the battle's own on Normal only
+    // (eGameDifficulty: 0 Easy, 1 Normal, 2 Expert; the battle scales them by the difficulty)
+    int32_t v = 0;
+    if (hp_ok && read(row + 0x58, &v, 4) && v > 0 && v < 100000000) e.base_hp = v;
+    if (l.points[0] && read(row + 0x5c, &v, 4) && v >= 0 && v < 100000000) e.base_mp = v;
+    if (l.points[1] && read(row + 0x60, &v, 4) && v >= 0 && v < 100000000) e.base_bp = v;
+    if (difficulty == 1) e.max_hp = e.base_hp, e.max_mp = e.base_mp, e.max_bp = e.base_bp;
     e.face = std::clamp(face, 0, 99999);
     e.boss = boss & l.boss_mask;
     e.aff = ReadAffinities(row, l, read);
@@ -2754,6 +2795,13 @@ BestiaryEntry TableEnemy(int id, uint64_t row, const AffinityLayout& l, bool hp_
             if (l.drops[2 * k]) e.drops.item[k] = std::max(drops[2 * k], -1);
             if (l.drops[2 * k + 1]) e.drops.rate[k] = std::max(drops[2 * k + 1], -1);
         }
+
+    int32_t steal[3] = {-1, -1, -1};
+    for (int k = 0; k < 3; ++k) {
+        if (!l.steal[k] || !read(row + 0x16c + 4 * k, &steal[k], 4)) steal[k] = -1;
+        steal[k] = std::max(steal[k], -1);
+    }
+    e.steal = {{steal[0], steal[1]}, {steal[2], steal[2]}};
 
     return e;
 }
@@ -3351,6 +3399,16 @@ std::vector<BestiaryEntry> MergeBestiary(const std::vector<BestiaryEntry>& met, 
         if (e.exp < 0 && table(e.id)) e.exp = table(e.id)->exp;
         if (e.gil < 0 && table(e.id)) e.gil = table(e.id)->gil;
         if (e.drops.item[0] < 0 && e.drops.item[1] < 0 && table(e.id)) e.drops = table(e.id)->drops;
+        if (const BestiaryEntry* t = table(e.id)) {
+            if (e.max_hp <= 0) e.max_hp = t->max_hp;  // (the battle's first; the table's are exact on Normal only)
+            if (e.max_mp < 0) e.max_mp = t->max_mp;
+            if (e.max_bp < 0) e.max_bp = t->max_bp;
+            e.base_hp = t->base_hp, e.base_mp = t->base_mp, e.base_bp = t->base_bp;
+            e.steal = t->steal;
+            e.description = t->description;
+            e.description_ns = t->description_ns;
+            e.description_src = t->description_src;
+        }
     }
 
     // then the save's other monsters, by id (allies, the guest and visions are not monsters)
@@ -3360,7 +3418,7 @@ std::vector<BestiaryEntry> MergeBestiary(const std::vector<BestiaryEntry>& met, 
         const bool known = r.analyzed || r.defeats > 0;  // (the PC mods' rule: scanned, or won against)
         if (!monster || !known || std::any_of(met.begin(), met.end(), [&](const BestiaryEntry& e) { return e.id == id; })) continue;
         BestiaryEntry e = table(id) ? *table(id) : BestiaryEntry{};
-        e.id = id, e.seen = 0, e.defeats = r.defeats;
+        e.id = id, e.defeats = r.defeats;
         out.push_back(e);
     }
 
@@ -3370,7 +3428,6 @@ std::vector<BestiaryEntry> MergeBestiary(const std::vector<BestiaryEntry>& met, 
 void NoteEnemies(BestiaryLog& b, const std::vector<BattleUnit>& battle, bool in_battle, const MapState& map) {
     if (!in_battle) {
         b.in_battle = false;
-        b.counted.clear();
         if (map.map_id > 0) {
             b.field_map = map.map_id;
             b.field_name = map.name;
@@ -3411,9 +3468,6 @@ void NoteEnemies(BestiaryLog& b, const std::vector<BattleUnit>& battle, bool in_
             auto& label = it->locations[b.battle_map];
             if (label.empty()) label = b.battle_name;
         }
-
-        // once per battle
-        if (std::find(b.counted.begin(), b.counted.end(), u.id) == b.counted.end()) b.counted.push_back(u.id), ++it->seen;
     }
 }
 

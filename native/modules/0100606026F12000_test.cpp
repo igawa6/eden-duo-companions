@@ -573,7 +573,7 @@ void Scrolls() {
     CHECK(ffr::kDialogDocY + ffr::kDialogDocH + 8 == ffr::kDialogLatestY && ffr::kDialogLatestY + ffr::kDialogLatestH < ffr::kTabBarY);
 }
 
-// The Bestiary: the enemies met, counted once per battle; allies, a guest and the party's visions are not enemies
+// The Bestiary: the enemies met, one entry per kind, stamped with the last battle; allies, a guest and the party's visions are not enemies
 ffr::BattleUnit Foe(int id, int level = 10, bool boss = false) {
     ffr::BattleUnit b;
     b.id = id, b.enemy = true, b.level = level, b.max_hp = 100 * id, b.max_mp = 5, b.max_bp = 30, b.face = id, b.boss = boss;
@@ -587,22 +587,22 @@ void Bestiary() {
     ffr::BattleUnit guest = ally;  // a guest fights beside the party: not an enemy for the reader
     guest.id = 1016;
     ffr::BattleUnit vision = Foe(10003);  // a vision's id range: not a monster
-    // the first battle: two of the same kind count once, the party is left out
+    // the first battle: two of the same kind are one entry, the party is left out
     ffr::NoteEnemies(log, {Foe(5), Foe(5), Foe(7, 20, true), ally, guest, vision}, true);
-    CHECK(log.entries.size() == 2 && log.entries[0].id == 5 && log.entries[0].seen == 1 && log.entries[1].id == 7);
+    CHECK(log.entries.size() == 2 && log.entries[0].id == 5 && log.entries[0].recent == 1 && log.entries[1].id == 7 && log.battles == 1);
     CHECK(log.entries[1].boss && log.entries[1].level == 20 && log.entries[0].max_hp == 500 && log.entries[0].face == 5);
     // read again in the same battle, with a third enemy joining it later (a summon, a new phase)
     ffr::NoteEnemies(log, {Foe(5), Foe(7, 20, true), Foe(9)}, true);
-    CHECK(log.entries.size() == 3 && log.entries[0].seen == 1 && log.entries[2].id == 9 && log.entries[2].seen == 1);
-    // the battle ends, another begins: each enemy in it is one more battle
+    CHECK(log.entries.size() == 3 && log.entries[0].recent == 1 && log.entries[2].id == 9 && log.entries[2].recent == 1 && log.battles == 1);
+    // the battle ends, another begins: its enemies are stamped with it
     ffr::NoteEnemies(log, {}, false);
     ffr::NoteEnemies(log, {Foe(5, 12)}, true);
-    CHECK(log.entries.size() == 3 && log.entries[0].seen == 2 && log.entries[0].level == 12 && log.entries[1].seen == 1);
+    CHECK(log.entries.size() == 3 && log.entries[0].recent == 2 && log.entries[0].level == 12 && log.entries[1].recent == 1);
     // a read with no values (-1) keeps what was known
     ffr::BattleUnit blank = Foe(5);
     blank.level = blank.max_hp = -1;
     ffr::NoteEnemies(log, {blank}, true);
-    CHECK(log.entries[0].level == 12 && log.entries[0].max_hp == 500 && log.entries[0].seen == 2);
+    CHECK(log.entries[0].level == 12 && log.entries[0].max_hp == 500 && log.entries[0].recent == 2);
 
     // the page: empty state, a list longer than its rows, the card of the chosen one, the tap and the scroll
     ffr::Font none_font;
@@ -1078,16 +1078,18 @@ void Reflection() {
 // A synthetic memory image of the game's reflection and data (the UE 5.6 layout of tools/ffr/NOTES.md)
 struct Image {
     std::map<uint64_t, uint8_t> mem;
-    std::vector<std::string> names = {"None"};
+    std::map<uint32_t, std::string> names = {{0, "None"}};
     std::map<std::string, uint64_t> classes;
     uint64_t next = 0x10000;
 
     void put(uint64_t at, uint64_t v, int n) { for (int i = 0; i < n; ++i) mem[at + uint64_t(i)] = uint8_t(v >> (8 * i)); }
     uint64_t id(const std::string& n) {
-        const auto it = std::find(names.begin(), names.end(), n);
-        if (it != names.end()) return uint64_t(it - names.begin());
-        names.push_back(n);
-        return names.size() - 1;
+        for (const auto& [id, name] : names)
+            if (name == n) return id;
+        const auto& [last_id, last_name] = *names.rbegin();
+        const auto id = last_id + uint32_t((last_name.size() + 3) / 2);
+        names.emplace(id, n);
+        return id;
     }
     uint64_t alloc(size_t n) {
         const uint64_t at = next;
@@ -1139,7 +1141,12 @@ struct Image {
             return at != 0;
         };
     }
-    ffr::NameOf name() { return [this](uint32_t i) { return i < names.size() ? names[i] : std::string(); }; }
+    ffr::NameOf name() {
+        return [this](uint32_t i) {
+            const auto it = names.find(i);
+            return it == names.end() ? std::string() : it->second;
+        };
+    }
 };
 
 void QuestNpcHeads() {
@@ -1203,7 +1210,7 @@ void BattleLocations() {
     CHECK(dex.entries[1].locations.count(12) == 1 && dex.entries[1].locations.count(13) == 0);
     ffr::NoteEnemies(dex, {}, false, map);
     ffr::NoteEnemies(dex, {wolf, wolf}, true, map);
-    CHECK(dex.entries[0].locations.size() == 2 && dex.entries[0].seen == 2);
+    CHECK(dex.entries[0].locations.size() == 2 && dex.entries[0].recent == dex.battles && dex.entries[1].recent < dex.battles);
     ffr::GameState state;
     const auto card = ffr::BestiaryCard(dex.entries[0], state);
     CHECK(card.back().first == "Seen in" && card.back().second == "Cave · Hill");
@@ -1743,10 +1750,11 @@ void SaveAffinities() {
     CHECK(ffr::ReadRecords(save, ffr::RecordLayout{}, m.read()).empty());
 
     // UNIT_PARAMETER: its ElementResistanceList Map<eElement, eResistance>, vouched by FaceIconId +0x188 and IsBoss +0x150
-    auto unit_param = [&](int face_at, const std::string& list_cls) {
+    auto unit_param = [&](int face_at, const std::string& list_cls, int bp_at = 0x60) {
         const uint64_t list = map_prop(list_cls, "ElementResistanceList", 0x1a0, enum_prop("EnumProperty", elements), enum_prop("ByteProperty", reactions));
         return m.ustruct("UNIT_PARAMETER", {m.prop("IntProperty", "Level", 0x38, 4), m.boolean("IsBoss", 0x150, 0, 0x01),
-                                            m.prop("IntProperty", "FaceIconId", face_at, 4), list});
+                                            m.prop("IntProperty", "FaceIconId", face_at, 4), m.prop("IntProperty", "MaxMagicPoint", 0x5c, 4),
+                                            m.prop("IntProperty", "MaxBreakPoint", bp_at, 4), list});
     };
     const ffr::AffinityLayout al = ffr::AffinityLayoutOf(unit_param(0x188, "MapProperty"), m.read(), m.name());
     CHECK(al.ok && al.offset == 0x1a0 && al.stride == 0xc && al.value_offset == 1);
@@ -1762,12 +1770,14 @@ void SaveAffinities() {
     CHECK(!ffr::ReadAffinities(odd, al, m.read()).ok);
     CHECK(!ffr::ReadAffinities(row, ffr::AffinityLayout{}, m.read()).ok);
     CHECK(!ffr::AffinityLayoutOf(unit_param(0x18c, "MapProperty"), m.read(), m.name()).ok);  // FaceIconId elsewhere
-    CHECK(!ffr::AffinityLayoutOf(unit_param(0x188, "ArrayProperty"), m.read(), m.name()).ok);  // not a map
+    const ffr::AffinityLayout no_list = ffr::AffinityLayoutOf(unit_param(0x188, "ArrayProperty"), m.read(), m.name());
+    CHECK(!no_list.ok && no_list.boss_mask == 0x01);  // not a map: no affinities, the row's identity still vouched
 
     // the Bestiary's table rows: trusted when a live unit's row copies its table row; HP on Normal only, where it was found
     auto unit_row = [&](int id, int level, int face, uint8_t boss) {
         const uint64_t at = m.alloc(0x200);
         m.put(at + 0x30, uint64_t(id), 4), m.put(at + 0x38, uint64_t(level), 4), m.put(at + 0x58, 1200, 4);
+        m.put(at + 0x5c, 80, 4), m.put(at + 0x60, 12, 4);  // MaxMagicPoint, MaxBreakPoint
         m.put(at + 0x188, uint64_t(face), 4), m.put(at + 0x150, boss, 1);
         m.tmap(at + 0x1a0, 0xc, 1, {{2, 2}}, 1, 1);  // Fire weak
         return at;
@@ -1778,10 +1788,21 @@ void SaveAffinities() {
     CHECK(!ffr::RowMatches(unit_row(5, 13, 33, 0x01), table_row, al, m.read()));  // another level
     CHECK(!ffr::RowMatches(unit_row(6, 12, 33, 0x01), table_row, al, m.read()));  // another unit
     CHECK(!ffr::RowMatches(unit_row(5, 12, 34, 0x01), table_row, al, m.read()) && !ffr::RowMatches(unit_row(5, 12, 33, 0), table_row, al, m.read()));
+    CHECK(ffr::RowMatches(unit_row(5, 12, 33, 0x01), table_row, no_list, m.read()));  // (the affinities refused: the guard holds)
     auto e = ffr::TableEnemy(5, table_row, al, true, 1, m.read());
-    CHECK(e.id == 5 && e.level == 12 && e.face == 33 && e.boss && e.max_hp == 1200 && e.aff.ok && e.aff.of[1] == 1 && e.seen == 0);
+    CHECK(e.id == 5 && e.level == 12 && e.face == 33 && e.boss && e.max_hp == 1200 && e.aff.ok && e.aff.of[1] == 1 && e.recent == 0);
     CHECK(ffr::TableEnemy(5, table_row, al, true, 2, m.read()).max_hp == -1);   // Expert: the battle's HP is not the table's
     CHECK(ffr::TableEnemy(5, table_row, al, false, 1, m.read()).max_hp == -1);  // MaxHitPoint not where it should be
+    // its MP and break gauge likewise (MaxMagicPoint +0x5c, MaxBreakPoint +0x60, diagnostic 6): Normal only, each where it was found
+    CHECK(al.points[0] && al.points[1] && e.max_mp == 80 && e.max_bp == 12);
+    const ffr::BestiaryEntry expert = ffr::TableEnemy(5, table_row, al, true, 2, m.read());
+    CHECK(expert.max_hp == -1 && expert.max_mp == -1 && expert.max_bp == -1);  // (not the battle's on Expert)
+    CHECK(expert.base_hp == 1200 && expert.base_mp == 80 && expert.base_bp == 12);  // its table values, as base values
+    CHECK(e.base_hp == 1200 && e.base_mp == 80 && e.base_bp == 12);
+    const ffr::AffinityLayout moved_bp = ffr::AffinityLayoutOf(unit_param(0x188, "MapProperty", 0x64), m.read(), m.name());
+    CHECK(moved_bp.points[0] && !moved_bp.points[1]);
+    e = ffr::TableEnemy(5, table_row, moved_bp, true, 1, m.read());
+    CHECK(e.max_mp == 80 && e.max_bp == -1);
     e = ffr::TableEnemy(7, 0, al, true, 1, m.read());  // no row for this id
     CHECK(e.id == 7 && e.level == -1 && e.max_hp == -1 && !e.aff.ok);
 }
@@ -2255,11 +2276,391 @@ void MapDrawers() {
     art.regular = art.bold = art.title = &none;
     CHECK(ffr::MonsterDrawer(s, 2010, art).w() == ffr::kDrawerW && ffr::LootDrawer(s, 2010, art).h() == ffr::kDrawerH);
     CHECK(ffr::DrawerHandle(true, false).w() == ffr::kHandleW);
+
+    // a selected monster draws only the known items, with the same icon and name lookups as the drawer
+    std::vector<std::string> names;
+    int icons = 0;
+    art.text = [&](const std::string& ns, const std::string& k) {
+        if (ns == "ST_ConsumablesName") names.push_back(k);
+        return std::string();
+    };
+    art.image = [&](const std::string& path) -> const ffr::Image* {
+        if (path.find("ICON_Battle_Item") != std::string::npos) ++icons;
+        return nullptr;
+    };
+    s.in_game = s.save_ok = true;
+    ffr::View v;
+    v.tab = ffr::kTabBestiary;
+    ffr::Canvas card(ffr::kW, ffr::kH);
+    ffr::ComposePage(card, s, v, art);
+    const int nav_icons = icons;
+    icons = 0;
+    v.dex_sel = 5;
+    ffr::ComposePage(card, s, v, art);
+    CHECK((names == std::vector<std::string>{"ConsumablesName101", "ConsumablesName102"}) && icons - nav_icons == 2);
+    names.clear();
+    icons = 0;
+    v.dex_sel = 6;
+    ffr::ComposePage(card, s, v, art);
+    CHECK((names == std::vector<std::string>{"ConsumablesName101"}) && icons - nav_icons == 1);
+    names.clear();
+    icons = 0;
+    v.dex_sel = 8;
+    ffr::ComposePage(card, s, v, art);
+    CHECK(names.empty() && icons == nav_icons);
+    s.bestiary[3].steal = {{111, 112}, {25, 25}};
+    icons = 0;
+    ffr::ComposePage(card, s, v, art);
+    CHECK((names == std::vector<std::string>{"ConsumablesName111", "ConsumablesName112"}) && icons - nav_icons == 2);
+
     const uint64_t key = s.Hash();
     s.bestiary[0].drops.rate[0] = 30;
     CHECK(s.Hash() != key);
     // the handles at the middle of the map's edges, the panels clear of the map's other controls
     CHECK(ffr::kHandleY + ffr::kHandleH / 2 == ffr::kMapY + ffr::kMapH / 2 && ffr::kDrawerLeftX + ffr::kDrawerW < ffr::kDrawerRightX);
+}
+
+void BestiarySteal() {
+    Image m;
+    const uint64_t row = m.alloc(0x200);
+    m.put(row + 0x16c, 111, 4), m.put(row + 0x170, 112, 4), m.put(row + 0x174, 25, 4);
+    const char* const names[] = {"StealNormalItem", "StealRareItem", "StealItemRate"};
+    for (int refused = -1; refused < 3; ++refused) {
+        const uint64_t unit = m.ustruct("UNIT_PARAMETER", {
+            m.boolean("IsBoss", 0x150, 0, 0x01), m.prop("IntProperty", "FaceIconId", 0x188, 4),
+            m.prop("IntProperty", names[0], refused == 0 ? 0x178 : 0x16c, 4),
+            m.prop("IntProperty", names[1], refused == 1 ? 0x178 : 0x170, 4),
+            m.prop("IntProperty", names[2], refused == 2 ? 0x178 : 0x174, 4),
+        });
+        const auto layout = ffr::AffinityLayoutOf(unit, m.read(), m.name());
+        const auto enemy = ffr::TableEnemy(5, row, layout, true, 2, m.read());
+        CHECK(enemy.steal.item[0] == (refused == 0 ? -1 : 111));
+        CHECK(enemy.steal.item[1] == (refused == 1 ? -1 : 112));
+        CHECK(enemy.steal.rate[0] == (refused == 2 ? -1 : 25) && enemy.steal.rate[1] == enemy.steal.rate[0]);
+    }
+    CHECK(ffr::TableEnemy(5, row, {}, true, 1, m.read()).steal.item[0] == -1);
+
+    ffr::GameState s;
+    s.records_ok = true;
+    s.table_enemies[5].steal = {{0, 112}, {25, 25}};
+    s.bestiary = ffr::MergeBestiary({ffr::BestiaryEntry{5}}, s);
+    CHECK(s.bestiary[0].steal.item[0] == 0 && s.bestiary[0].steal.item[1] == 112);
+    const uint64_t hash = s.Hash();
+    s.bestiary[0].steal.rate[1] = 5;
+    CHECK(s.Hash() != hash);
+}
+
+void BestiaryDescriptions() {
+    Image m;
+    const uint64_t vouched = m.ustruct("UNIT_PARAMETER", {
+        m.boolean("IsBoss", 0x150, 0, 0x01), m.prop("IntProperty", "FaceIconId", 0x188, 4),
+        m.prop("TextProperty", "Description", 0x20, 0x18),
+    });
+    const uint64_t misplaced = m.ustruct("UNIT_PARAMETER", {
+        m.boolean("IsBoss", 0x150, 0, 0x01), m.prop("IntProperty", "FaceIconId", 0x188, 4),
+        m.prop("TextProperty", "Description", 0x24, 0x18),
+    });
+    CHECK(ffr::AffinityLayoutOf(vouched, m.read(), m.name()).description);
+    CHECK(!ffr::AffinityLayoutOf(misplaced, m.read(), m.name()).description);
+
+    ffr::Font none;
+    ffr::Art art;
+    art.regular = art.bold = &none;
+    art.source_text = [](const std::string& ns, const std::string& src) {
+        if (ns != "SyntheticText" || src != "Synthetic source") return std::string();
+        return std::string("<text style=\"italic\">A small creature.</>\nLine two.\nLine three.\nLine four.\nLine five.\nLine six.");
+    };
+    ffr::GameState s;
+    s.records_ok = true;
+    s.table_enemies[5].description_ns = "SyntheticText";
+    s.table_enemies[5].description_src = "Synthetic source";
+    s.bestiary = ffr::MergeBestiary({ffr::BestiaryEntry{5}}, s);
+    auto& e = s.bestiary[0];
+    const auto lines = ffr::BestiaryDescription(e, art, 500);
+    CHECK(lines.size() == 4 && lines[0][0].style == ffr::kRichItalic && lines[0][0].text == "A small creature.");
+    CHECK(lines.back().back().text == " ...");
+
+    const uint64_t hash = s.Hash();
+    e.description_src = "Unknown source";
+    CHECK(ffr::BestiaryDescription(e, art, 500).empty() && s.Hash() != hash);
+    e.description = "<text style=\"bold\">A creature with {Unknown} eyes.</>";
+    const auto direct = ffr::BestiaryDescription(e, art, 500);
+    CHECK(direct.size() == 1 && direct[0][0].style == ffr::kRichBold && direct[0][0].text.find('{') == std::string::npos);
+    const uint64_t with_desc = s.Hash();
+    e.max_mp = 10;
+    CHECK(s.Hash() != with_desc);
+    const uint64_t with_mp = s.Hash();
+    e.max_bp = 20;
+    CHECK(s.Hash() != with_mp);
+}
+
+// The Bestiary through the Reader: a save-only entry and a session encounter, Normal and Hard, each column refused on its own,
+// and a live row that does not match its table row (every enemy's table data withheld)
+void BestiaryReaderCards() {
+    Image m;
+
+    // a loaded save with a party member, a defeated enemy and an undiscovered record
+    const auto manager_class = m.ustruct("CPP_MuchaSaveDataManager", {m.prop("ObjectProperty", "m_pGameSaveData", 0x60, 8)});
+    const auto player = m.ustruct("SaveData_Player", {m.prop("ByteProperty", "GameDifficulty", 0x20, 1)});
+    const auto player_field = m.prop("StructProperty", "Player", 0x28, 0x38);
+    m.put(player_field + 0x70, player, 8);
+    const auto elements = m.uenum({{"eElement::None", 0}, {"eElement::Fire", 1}});
+    const auto element = m.prop("EnumProperty", "", 0, 1);
+    m.put(element + 0x78, elements, 8);
+    const auto seen = m.prop("MapProperty", "analyzedElments", 0x10, 0x50);
+    m.put(seen + 0x70, element, 8);
+    m.put(seen + 0x78, m.boolean("", 0, 0, 0xff), 8);
+    const auto record = m.ustruct("SaveData_Unit", {m.prop("IntProperty", "SaveId", 0, 4), m.boolean("IsAnalyzed", 4, 0, 1),
+                                                     m.prop("IntProperty", "defeatNum", 8, 4), seen});
+    const auto records_field = m.array("unitList", 0x1f0, record, 0x68);
+    const auto save_class = m.ustruct("CPP_MuchaGameSaveData", {player_field, records_field,
+        m.array("UnitParameterList", 0x60, m.ustruct("SaveData_UnitParameter", {}), 0xa0)});
+    const auto save = m.alloc(0x400);
+    m.put(save + 0x10, save_class, 8);
+    const auto units = m.alloc(0xa0);
+    m.put(units, 1001, 4);
+    m.put(save + 0x60, units, 8);
+    m.put(save + 0x68, 1, 4);
+    const auto records = m.alloc(2 * 0x68);
+    m.put(records, 5, 4);
+    m.put(records + 8, 3, 4);
+    m.put(records + 0x68, 6, 4);
+    m.put(save + 0x1f0, records, 8);
+    m.put(save + 0x1f8, 2, 4);
+
+    // two unit table rows and a directly readable FText
+    const auto description = m.prop("TextProperty", "Description", 0x20, 0x10);
+    const auto max_bp = m.prop("IntProperty", "MaxBreakPoint", 0x60, 4);
+    const auto row_class = m.ustruct("UNIT_PARAMETER", {description, max_bp, m.prop("IntProperty", "MaxHitPoint", 0x58, 4),
+        m.prop("IntProperty", "MaxMagicPoint", 0x5c, 4), m.boolean("IsBoss", 0x150, 0, 1), m.prop("IntProperty", "FaceIconId", 0x188, 4)});
+    constexpr char16_t good_text[] = u"A silt walker.";
+    const auto text_data = m.alloc(0x40);
+    const auto chars = m.alloc(sizeof good_text);
+    for (size_t i = 0; i < std::size(good_text); ++i) m.put(chars + 2 * i, good_text[i], 2);
+    m.put(text_data + 0x18, chars, 8);
+    m.put(text_data + 0x20, std::size(good_text), 4);
+    m.put(text_data + 0x24, std::size(good_text), 4);
+    auto unit_row = [&](int id) {
+        const auto row = m.alloc(0x200);
+        m.put(row + 0x20, text_data, 8);
+        m.put(row + 0x30, id, 4);
+        m.put(row + 0x38, 12, 4);
+        m.put(row + 0x58, 1200, 4);
+        m.put(row + 0x5c, 80, 4);
+        m.put(row + 0x60, 12, 4);
+        m.put(row + 0x188, 33, 4);
+        return row;
+    };
+    const auto saved_row = unit_row(5);
+    const auto new_row = unit_row(6);
+    const auto table = m.alloc(0x90);
+    m.put(table + 0x28, row_class, 8);
+    m.tmap(table + 0x30, 0x18, 8, {{5, saved_row}, {6, new_row}}, 4, 8);
+
+    // the object array and name pool consumed by Reader::Init and the regular scan
+    constexpr uint64_t main_base = 0x80000000;
+    const auto objects = m.alloc(8);
+    const auto chunk = m.alloc(1001 * 0x18);
+    m.put(objects, chunk, 8);
+    const auto root = main_base + 0x7c8e6a0;
+    m.put(root, objects, 8);
+    m.put(root + 16, 0x10000, 4);
+    m.put(root + 20, 1001, 4);
+    m.put(root + 28, 1, 4);
+    auto object = [&](uint32_t index, uint64_t cls, size_t size) {
+        const auto addr = m.alloc(size);
+        m.put(chunk + index * 0x18, addr, 8);
+        m.put(addr + 0xc, index, 4);
+        m.put(addr + 0x10, cls, 8);
+        m.put(addr + 0x18, m.id("FixtureObject"), 4);
+        return addr;
+    };
+    const auto manager = object(1, manager_class, 0x70);
+    m.put(manager + 0x60, save, 8);
+    object(2, m.ustruct("CPP_MuchaGameModeField", {}), 0x30);
+    const auto assets = object(3, m.ustruct("CPP_AppAssetManager", {}), 0x130);
+    m.tmap(assets + 0xd0, 0x18, 8, {{1, table}}, 1, 8);
+    const auto battle = object(4, m.ustruct("CPP_BtlManager", {}), 0x58);
+
+    // the two other forms of a Description: localized (the display string the game looked up, TextData +0x20 -> +0x40) and a
+    // string table entry not looked up yet (its table FName +0x20 and key index +0x28), resolved from a loaded UStringTable
+    auto fstring = [&](const std::u16string& s) {
+        const auto at = m.alloc(0x10), chars = m.alloc(2 * (s.size() + 1));
+        for (size_t i = 0; i < s.size(); ++i) m.put(chars + 2 * i, s[i], 2);
+        m.put(at, chars, 8), m.put(at + 8, s.size() + 1, 4), m.put(at + 12, s.size() + 1, 4);
+        return at;
+    };
+    const auto shown_text = m.alloc(0x40), shown_ref = m.alloc(0x48);
+    m.put(shown_text + 0x20, shown_ref, 8);
+    m.put(shown_ref + 0x40, fstring(u"A shown silt walker.") - 8, 8);  // (the display string's FString at +8)
+    const auto table_text = m.alloc(0x40), table_ref = m.alloc(0x48);
+    m.put(table_text + 0x20, table_ref, 8);
+    m.put(table_ref + 0x20, m.id("/Game/Text/ST_UnitDescription.ST_UnitDescription"), 4);
+    m.put(table_ref + 0x28, 7, 4);
+    const auto string_table = object(5, m.ustruct("StringTable", {}), 0x40);
+    m.put(string_table + 0x18, m.id("ST_UnitDescription"), 4);
+    const auto entries = m.alloc(2 * 0x20), keyed = m.alloc(0x20);
+    m.put(entries, 6, 4), m.put(entries + 8, m.alloc(0x20), 8);  // (another key first)
+    m.put(entries + 0x20, 7, 4), m.put(entries + 0x28, keyed, 8);
+    const auto source = fstring(u"Silt source");
+    for (int i = 0; i < 16; ++i) m.put(keyed + 0x10 + uint64_t(i), m.mem[source + uint64_t(i)], 1);
+    const auto st = m.alloc(0x30);
+    m.put(st + 0x20, entries, 8), m.put(st + 0x28, 2, 4), m.put(st + 0x2c, 2, 4);
+    const auto string_table_data = st;
+    const auto name_pool = m.alloc(0x1000);
+    m.put(main_base + 0x7c54978, name_pool, 8);
+    for (const auto& [id, name] : m.names) {
+        const auto at = name_pool + 2 * id;
+        m.put(at, name.size() << 6, 2);
+        for (size_t i = 0; i < name.size(); ++i) m.put(at + 2 + i, uint8_t(name[i]), 1);
+    }
+
+    // the battle starts when the manager exposes its unit list
+    const auto param = m.alloc(0x400);
+    m.put(param + 0xf8, 6, 4);
+    m.put(param + 0x100, 12, 4);
+    m.put(param + 0x10c, 2300, 4);
+    m.put(param + 0x120, 2400, 4);
+    m.put(param + 0x128, 24, 4);
+    m.put(param + 0x250, 33, 4);
+    const auto enemy = m.alloc(0x840);
+    m.put(enemy + 0x838, param, 8);
+    const auto lineup = m.alloc(8);
+    m.put(lineup, enemy, 8);
+    const auto battle_units = m.alloc(0x40);
+    m.put(battle_units + 0x28, lineup, 8);
+    m.put(battle_units + 0x30, 1, 4);
+
+    // take regular Reader snapshots and pass them through the card's data and text
+    uint64_t refused = 0;
+    const auto read = m.read();
+    ffr::MemRead read_memory = [&](uint64_t at, void* out, size_t n) {
+        return (refused < at || refused - at >= n) && read(at, out, n);
+    };
+    EdenDsmodHostApi host{};
+    host.main_base = main_base;
+    host.userdata = &read_memory;
+    host.read_memory = [](void* data, uint64_t at, void* out, size_t n) -> EdenDsmodBool {
+        return (*static_cast<ffr::MemRead*>(data))(at, out, n) ? EDEN_DSMOD_TRUE : EDEN_DSMOD_FALSE;
+    };
+    auto init = [&] {
+        ffr::Reader reader;
+        std::string error;
+        CHECK(reader.Init(&host, "84E182F72EE1DA4F", error));
+        return reader;
+    };
+    auto reader = init();
+    ffr::BestiaryLog log;
+    auto sample = [&](int difficulty) {
+        m.put(save + 0x48, difficulty, 1);
+        ffr::GameState state;
+        reader.Update(&host, state);
+        CHECK(state.save_ok && state.difficulty == difficulty);
+        ffr::NoteEnemies(log, state.battle, state.in_battle);
+        state.bestiary = ffr::MergeBestiary(log.entries, state);
+        return state;
+    };
+    ffr::Font none;
+    ffr::Art art;
+    art.regular = art.bold = &none;
+    using Points = std::array<std::string, 3>;
+    auto card = [&](const ffr::GameState& state, int id, const Points& points, const std::string& text) {
+        const auto it = std::find_if(state.bestiary.begin(), state.bestiary.end(), [&](const auto& e) { return e.id == id; });
+        CHECK(it != state.bestiary.end());
+        const auto rows = ffr::BestiaryCard(*it, state);
+        const auto stats = std::map<std::string, std::string>(rows.begin(), rows.end());
+        auto point = [&](const std::string& label, const std::string& base_label) {  // (a base value: under its own label)
+            return stats.count(label) ? stats.at(label) : stats.count(base_label) ? stats.at(base_label) + " (base)" : std::string("?");
+        };
+        CHECK((Points{point("HP", "HP (base)"), point("MP", "MP (base)"), point("Break gauge", "Break (base)")} == points));
+        const auto lines = ffr::BestiaryDescription(*it, art, 500);
+        if (text.empty()) CHECK(lines.empty());
+        else CHECK(lines.size() == 1 && lines[0].size() == 1 && lines[0][0].text == text);
+    };
+    const std::string text = "A silt walker.";
+
+    // a valid description survives a difficulty switch on a save-only entry
+    const auto normal = sample(1);
+    CHECK(normal.records_ok && normal.records.at(5).defeats == 3 && normal.bestiary.size() == 1 && normal.bestiary.front().recent == 0);
+    card(normal, 5, {"1200", "80", "12"}, text);
+    card(sample(2), 5, {"1200 (base)", "80 (base)", "12 (base)"}, text);  // Hard: the table's values, marked as base values
+
+    // the first encounter gets live stats and the description while it has a record
+    m.put(battle + 0x48, battle_units, 8);
+    const auto normal_battle = sample(1);
+    CHECK(normal_battle.in_battle && log.entries.size() == 1 && log.entries.front().recent > 0);
+    CHECK(normal_battle.table_enemies.at(6).max_mp == 80);
+    card(normal_battle, 6, {"2400", "80", "24"}, text);  // the battle's values first, the table's for the MP it did not read
+    card(sample(2), 6, {"2400", "80 (base)", "24"}, text);
+    m.put(battle + 0x48, 0, 8);
+    const auto after = sample(2);
+    CHECK(!after.in_battle && !after.table_enemies.count(6));
+    card(after, 6, {"2400", "-", "24"}, "");
+
+    // a text field with the wrong offset and a displaced break point are refused independently
+    m.put(description + 0x44, 0x24, 4);
+    reader = init();
+    card(sample(1), 5, {"1200", "80", "12"}, "");
+    m.put(description + 0x44, 0x20, 4);
+    m.put(max_bp + 0x44, 0x64, 4);
+    reader = init();
+    card(sample(1), 5, {"1200", "80", "-"}, text);
+    m.put(max_bp + 0x44, 0x60, 4);
+
+    // readable reflection, unreadable payloads: the text, the paired point read, and the mandatory HP read
+    refused = saved_row + 0x20;
+    reader = init();
+    card(sample(2), 5, {"1200 (base)", "80 (base)", "12 (base)"}, "");
+    refused = saved_row + 0x5c;
+    reader = init();
+    card(sample(1), 5, {"1200", "-", "12"}, text);  // each column on its own
+    refused = saved_row + 0x58;
+    reader = init();
+    card(sample(1), 5, {"-", "80", "12"}, text);
+    refused = 0;
+
+    // a real zero (a monster without MP) is a value, not a missing one
+    m.put(saved_row + 0x5c, 0, 4);
+    reader = init();
+    card(sample(1), 5, {"1200", "0", "12"}, text);
+    card(sample(2), 5, {"1200 (base)", "0 (base)", "12 (base)"}, text);
+    m.put(saved_row + 0x5c, 80, 4);
+
+    // one mismatched live row stops publishing table data for every enemy
+    reader = init();
+    card(sample(1), 5, {"1200", "80", "12"}, text);
+    m.put(battle + 0x48, battle_units, 8);
+    m.put(param + 0x100, 13, 4);
+    const auto mismatch = sample(1);
+    CHECK(mismatch.records_ok && mismatch.table_enemies.empty());
+    card(mismatch, 5, {"-", "-", "-"}, "");
+    card(mismatch, 6, {"2400", "-", "24"}, "");
+    m.put(param + 0x100, 12, 4);
+    CHECK(sample(1).table_enemies.empty());
+
+    // the localized form, then the string table form (resolved through the game's localization) and its table not loaded
+    art.source_text = [](const std::string& ns, const std::string& src) {
+        return ns == "ST_UnitDescription" && src == "Silt source" ? std::string("A silt walker, from its table.") : std::string();
+    };
+    m.put(saved_row + 0x20, shown_text, 8);
+    reader = init();
+    card(sample(2), 5, {"1200 (base)", "80 (base)", "12 (base)"}, "A shown silt walker.");
+    m.put(saved_row + 0x20, table_text, 8);
+    m.put(string_table + 0x28, 0, 8);
+    reader = init();
+    card(sample(2), 5, {"1200 (base)", "80 (base)", "12 (base)"}, "");  // (no loaded table: no text, never its key)
+    m.put(string_table + 0x28, string_table_data, 8);
+    reader = init();
+    card(sample(2), 5, {"1200 (base)", "80 (base)", "12 (base)"}, "A silt walker, from its table.");
+    m.put(saved_row + 0x20, text_data, 8);
+    art.source_text = nullptr;
+
+    // a refused record layout keeps the session entry; a refused payload leaves the layout valid
+    m.put(records_field + 0x78, 0, 8);
+    reader = init();
+    const auto bad_layout = sample(1);
+    CHECK(!bad_layout.records_ok && bad_layout.bestiary.size() == 1 && bad_layout.bestiary.front().id == 6);
+    m.put(save + 0x10, save_class, 8);
 }
 
 // Battle: an enemy card shows only the affinities the player has revealed (scanned, or seen in a battle: the save's record) and "?"
@@ -2283,6 +2684,18 @@ void Weaknesses() {
     ffr::Affinities plain;
     plain.ok = true;
     CHECK(ffr::AffinityLine(plain, s, 101) == "No weakness");
+    // the game reveals only the reactions that are not neutral: "?" while one of them is hidden, none once all are seen
+    ffr::Affinities ice;
+    ice.ok = true, ice.of[2] = 1;  // Ice weak alone (the Goblin seen 5 times: no "?")
+    s.records[107].revealed = 1u << 2, s.records[107].defeats = 5;
+    CHECK(ffr::AffinityLine(ice, s, 107) == "Weak Ice");
+    ffr::Affinities two = ice;
+    two.of[7] = 3;  // and Light nullified, not seen
+    CHECK(ffr::AffinityLine(two, s, 107) == "Weak Ice · ?");
+    s.records[107].revealed |= 1u << 7;
+    CHECK(ffr::AffinityLine(two, s, 107) == "Weak Ice · Null Light");
+    CHECK(ffr::AffinityLine(ice, s, 102) == "Not analyzed");  // (nothing seen, a reaction to reveal)
+    CHECK(ffr::AffinityLine(plain, s, 102) == "No weakness" && ffr::AffinityLine(plain, s, 103) == "No weakness");  // (nothing to reveal)
     CHECK(ffr::AffinityLine(ffr::Affinities{}, s, 101) == "Affinities n/a");  // the row's read refused
     s.records_ok = false;
     CHECK(ffr::AffinityLine(a, s, 101) == "Affinities n/a");  // the save's records refused
@@ -2334,13 +2747,13 @@ void SavedBestiary() {
     // a save with three monsters, nothing met yet in this launch
     auto d = ffr::MergeBestiary({}, s);
     CHECK(ids(d) == std::vector<int>({5, 7, 20}));
-    CHECK(d[0].level == 10 && d[0].max_hp == 500 && d[0].defeats == 3 && d[0].seen == 0 && d[1].level == -1 && d[1].defeats == 0);
+    CHECK(d[0].level == 10 && d[0].max_hp == 500 && d[0].defeats == 3 && d[0].recent == 0 && d[1].level == -1 && d[1].defeats == 0);
     // with enemies met: those first, in that order, no id twice; the record's wins on them too
     ffr::BestiaryEntry m7{7}, m9{9};
-    m7.seen = 2, m7.level = 12, m9.seen = 1;
+    m7.recent = 2, m7.level = 12, m9.recent = 1;
     d = ffr::MergeBestiary({m7, m9}, s);
     CHECK(ids(d) == std::vector<int>({7, 9, 5, 20}));
-    CHECK(d[0].seen == 2 && d[0].level == 12 && d[0].defeats == 0 && d[1].defeats == -1);
+    CHECK(d[0].recent == 2 && d[0].level == 12 && d[0].defeats == 0 && d[1].defeats == -1);
     // the records not readable: the enemies met alone; another save: its own monsters
     ffr::GameState other = s;
     other.records_ok = false;
@@ -2355,10 +2768,10 @@ void SavedBestiary() {
         return rows;
     };
     auto c20 = card(ffr::MergeBestiary({}, s)[2]);
-    CHECK(c20["Level"] == "30" && c20["HP"] == "-" && c20["Defeated"] == "1" && c20["Affinities"] == "Weak Fire · ?");
+    CHECK(c20["Level"] == "30" && c20["HP"] == "-" && c20["Defeated"] == "1" && c20["Affinities"] == "Weak Fire");
     CHECK(c20["Gil (base)"] == "Not readable yet" && c20["EXP (base)"] == "Not readable yet" && !c20.count("Libra"));
     auto c9 = card(m9);  // met in this launch, no record in the save
-    CHECK(c9["Defeated"] == "-" && c9["Battles"] == "1" && c9["Affinities"] == "Affinities n/a");
+    CHECK(c9["Defeated"] == "-" && !c9.count("Battles") && c9["Affinities"] == "Affinities n/a");  // (no count of this launch's battles)
     CHECK(card(ffr::MergeBestiary({}, s)[1])["Affinities"] == "Affinities n/a");  // scanned, but the row was not read
 
     // a long list scrolls and draws; the card follows the id
@@ -2461,6 +2874,8 @@ void TargetCard() {
     t = ffr::TargetOf(art, s, 1);
     CHECK(!t.picture && t.gauge == "Staggered" && t.level.empty() && t.affinities == "Affinities n/a" && t.status.empty());
     s.records_ok = true, s.battle[1].aff.ok = true;
+    CHECK(ffr::TargetOf(art, s, 1).affinities == "No weakness");  // every reaction neutral: nothing for the game to reveal
+    s.battle[1].aff.of[2] = 1;
     CHECK(ffr::TargetOf(art, s, 1).affinities == "Not analyzed");  // not scanned: nothing revealed
     s.battle[0].status.resize(7, {"Shell", ffr::kStatusBonus});  // past the game's 5: "+n", which has no kind
     t = ffr::TargetOf(art, s, 0);
@@ -3031,6 +3446,9 @@ int main(int argc, char** argv) {
     BestiarySorts();
     BestiaryRewards();
     MapDrawers();
+    BestiarySteal();
+    BestiaryDescriptions();
+    BestiaryReaderCards();
     DexScroll();
     DexFilters();
     Weaknesses();

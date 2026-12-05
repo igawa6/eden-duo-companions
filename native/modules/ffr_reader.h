@@ -83,7 +83,7 @@ struct Race {
     int value = 0;
     std::string name;
 };
-// What a monster drops (its UNIT_PARAMETER row): [0] the normal item and its rate, [1] the rare one; -1 not read, item 0 none. The rate is
+// A monster's obtainable items (its UNIT_PARAMETER row): [0] normal, [1] rare; -1 not read, item 0 none. The rate is
 // the table's raw number (its unit is not known).
 struct Drops {
     int item[2] = {-1, -1}, rate[2] = {-1, -1};
@@ -159,6 +159,9 @@ struct AffinityLayout {
     std::map<int64_t, std::string> race_names;       // eRace raw value -> entry name ("" None); empty: Race not read
     bool rewards = false;                            // Experience +0x154 and Money +0x158 found (Int), apart from ok too
     bool drops[4] = {};  // DropNormalItem +0x15c, DropNormalItemRate +0x160, DropRareItem +0x164, DropRareItemRate +0x168 (Int), each
+    bool steal[3] = {};  // StealNormalItem +0x16c, StealRareItem +0x170, StealItemRate +0x174 (Int), each
+    bool points[2] = {};  // MaxMagicPoint +0x5c, MaxBreakPoint +0x60 (Int), each
+    bool description = false;  // Description +0x20 (Text)
 };
 AffinityLayout AffinityLayoutOf(uint64_t unit_param, const MemRead& read, const NameOf& name);
 Affinities ReadAffinities(uint64_t row, const AffinityLayout& l, const MemRead& read);
@@ -236,7 +239,9 @@ constexpr int kWorldMapId = 1000;  // the world map's id (DA_WldMapParameter.Wld
 // FaceIconId (+0x188) and IsBoss (under its mask)
 bool RowMatches(uint64_t live_row, uint64_t table_row, const AffinityLayout& l, const MemRead& read);
 // What a unit table row gives the Bestiary: level, face, boss, affinities, and its HP (MaxHitPoint +0x58) only when hp_ok (the
-// reflection puts it there) on Normal difficulty (1: the battle scales the table's HP by the difficulty)
+// reflection puts it there) on Normal difficulty (1: the battle scales the table's HP by the difficulty); its MP and break gauge
+// likewise, each where AffinityLayout::points found it. The three as base values (base_*) on any difficulty, each column read on
+// its own; an MP or a break gauge of 0 is a value
 BestiaryEntry TableEnemy(int id, uint64_t row, const AffinityLayout& l, bool hp_ok, int difficulty, const MemRead& read);
 // A member's synchro milestones from its Vision's mastery table (each row's masteryPoint): the last reached and the next
 void SynchroMilestones(const std::vector<int>& milestones, UnitState& u);
@@ -444,9 +449,9 @@ struct BattleUnit {
 // names an enemy from its id (ST_UnitName). Not readable on this version yet: weaknesses, resistances, Libra (see tools/ffr/NOTES.md).
 struct BestiaryEntry {
     int id = 0;       // the unit id: the entry's key
-    int seen = 0;     // battles it was in
     int recent = 0;   // the launch's battle it was last in (BestiaryLog::battles then; 0 none: known from the save only)
     int level = -1, max_hp = -1, max_mp = -1, max_bp = -1;  // the last values read (-1 none)
+    int base_hp = -1, base_mp = -1, base_bp = -1;           // its unit table row's, whatever the difficulty (-1 not read)
     int face = 0;     // FaceIconId (the timeline face), 0 none
     bool boss = false;
     int defeats = -1;  // won against it (the save's record), -1 no record
@@ -455,10 +460,11 @@ struct BestiaryEntry {
     Race race;         // its race (its unit table row, or the battle's copy of it)
     int exp = -1, gil = -1;  // its unit table row's Experience and Money (the base values), -1 not read
     Drops drops;             // its unit table row's drops
+    Drops steal;             // the normal and rare steals, with one shared raw rate
+    std::string description, description_ns, description_src;
 };
 struct BestiaryLog {
     std::vector<BestiaryEntry> entries;  // in the order they were met
-    std::vector<int> counted;            // the ids already counted in the battle running now
     int battles = 0;                     // battles seen in this launch (each entry's recent: the Recent sort)
     int field_map = -1, battle_map = -1;
     std::string field_name, battle_name;
@@ -825,6 +831,7 @@ private:
     void ReadTableEnemies(GameState& s);
     std::unordered_map<int, uint64_t> unit_rows_;           // the unit table's rows by id
     std::unordered_map<int, BestiaryEntry> table_cache_;    // what a row holds for the Bestiary, read once
+    uint64_t table_description_scan_ms_ = 0;
     bool table_refused_ = false, table_hp_ok_ = false;
     std::unordered_set<int> table_checked_;  // the enemies whose live row was compared with their table row
     int table_difficulty_ = -1;
