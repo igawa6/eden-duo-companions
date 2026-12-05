@@ -1646,8 +1646,11 @@ dsmod_add_module(dsmod-ffr EXCLUDE_FROM_ALL
     INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
 if(BUILD_TESTING AND NOT ANDROID)
     dsmod_add_test(dsmod-ffr KEEP_ASSERTS
-        SOURCES 0100606026F12000_test.cpp 0100606026F12000.cpp ${FFR_CORE_SOURCES}
+        SOURCES 0100606026F12000_test.cpp ffr_session_test.cpp ${FFR_CORE_SOURCES}
         INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    add_test(NAME dsmod-ffr-manifest COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/ffr_manifest_test.py" $<TARGET_FILE:dsmod-ffr-test>)
 endif()
 
 # The Legend of Zelda: Tears of the Kingdom 1.4.3 (v720896): read-only status, map, items. Reads the GameData
