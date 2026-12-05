@@ -51,6 +51,7 @@ constexpr double kIslandSizes[] = {1024, 724, 512, 362, 256, 181};
 constexpr int kTownPad = 904;
 constexpr int kIslandClasses = 6, kIslandsPerClass = 12, kMaxIcons = 64, kMaxGoals = 16;  // (the manifest's MAX_GOALS)
 constexpr int kMaxMarks = 64;  // the world map's places (the manifest's MAX_MARKS)
+constexpr int kMaxDots = 256;  // a town's people to talk to (the manifest's MAX_DOTS; the host draws up to 4096 of a group)
 constexpr int kMaxDwellings = 24;  // the world map's spots: dwellings, marked points, doors, the airship (the manifest's MAX_DWELLINGS)
 constexpr double kAreaSizes[] = {1024, 512, 256};  // the area circles' world sizes (the manifest's AREA_SIZES)
 constexpr int kAreaClasses = 3, kAreasPerClass = 6, kAreaPx = 512;
@@ -71,7 +72,7 @@ struct MapFrame {
     int cap_px = 1024;
     double v[4] = {};                         // the default view: x0 y0 x1 y1
     struct Pin { double x, y; std::string src; int cls = 0; bool main = true; double z = 0; };
-    std::vector<Pin> islands, icons, goal;
+    std::vector<Pin> islands, icons, dots, goal;  // dots: the people to talk to, their own group under the icons
     std::vector<Pin> dwellings;  // the world map's spots the game marks: dwellings, marked points, doors, the airship
     std::vector<Pin> areas;      // the circles around some of them (cls: the size class, kAreaSizes)
     std::vector<Pin> marks;     // the world map's places (the reader's landmarks), their picture chosen when published
@@ -217,25 +218,21 @@ MapFrame Frame(const ffr::MapState& m) {
              : dz < -600 ? std::string(kKeys) + "alt:d:" + key.substr(std::strlen(kKeys)) : key;
     };
     for (auto& g : f.goal) g.src = alt(g.z, g.src);
-    // (the reader leaves the world map's empty). People's dots go under the other icons (drawn first) and only in the room those
-    // leave: a busy town keeps its shops and doors.
-    std::vector<MapFrame::Pin> dots;
+    // (the reader leaves the world map's empty). People's dots have their own group, drawn under the icons.
     for (auto& ic : m.icons) {
         const double x = f.X(ic.x), y = f.Y(ic.y);
         if (x < 0 || y < 0 || x > f.n || y > f.n) continue;
         if (ic.icon == ffr::kDotIcon) {
-            dots.push_back({x, y, std::string(kKeys) + "dot"});
+            if (int(f.dots.size()) < kMaxDots) f.dots.push_back({x, y, std::string(kKeys) + "dot"});
             continue;
         }
         if (int(f.icons.size()) >= kMaxIcons) continue;
-        const std::string src = alt(ic.z, std::string(kKeys) + (ic.icon == "!" ? "goal:available" : "ui:Icon/MAP/" + ic.icon));
+        const std::string src = alt(ic.z, std::string(kKeys) + "ui:Icon/MAP/" + ic.icon);
         const bool duplicate = std::any_of(f.icons.begin(), f.icons.end(), [&](const MapFrame::Pin& p) {
             return p.x == x && p.y == y && p.src == src;
         });
         if (!duplicate) f.icons.push_back({x, y, src});
     }
-    dots.resize(std::min(dots.size(), size_t(kMaxIcons) - f.icons.size()));
-    f.icons.insert(f.icons.begin(), dots.begin(), dots.end());
     return f;
 }
 
@@ -464,7 +461,7 @@ struct Instance {
     ffr::WorldMenu wm;
     ffr::UiState ui;              // who has the game's controls (read while a card shows or a travel runs)
     uint64_t ui_ms = 0;
-    std::vector<std::array<std::string, 3>> icon_keys, goal_keys, arrow_keys, mark_keys, name_keys, dwelling_keys, island_keys[kIslandClasses], area_keys[kAreaClasses];
+    std::vector<std::array<std::string, 3>> icon_keys, dot_keys, goal_keys, arrow_keys, mark_keys, name_keys, dwelling_keys, island_keys[kIslandClasses], area_keys[kAreaClasses];
     double zoom[2] = {1.0, 1.0};  // the following zoom: town, world
     double view_zoom[2] = {1.0, 1.0};  // the host's own view zoom on top (a pinch), as last read
     int reset = -1;               // Home: the map view the host is to send home on this sample (enforce), -1 none
@@ -1006,7 +1003,7 @@ uint64_t ViewKey(const ffr::View& v) {
     auto mix = [&](uint64_t x) { k = (k ^ x) * 1099511628211ull; };
     mix(uint64_t(v.eq_member)), mix(uint64_t(v.eq_slot)), mix(uint64_t(v.act)), mix(uint64_t(v.quest_act)), mix(uint64_t(v.wearable_known));
     mix(uint64_t(v.busy_unit + 1)), mix(uint64_t(v.busy_slot + 1)), mix(uint64_t(v.quest_cat)), mix(uint64_t(v.quest_scroll)), mix(uint64_t(v.quest_sel + 1));
-    mix(uint64_t(v.party_page)), mix(uint64_t(v.battle_view)), mix(uint64_t(v.victory_view)), mix(uint64_t(v.drawer_monsters)), mix(uint64_t(v.drawer_loot) + 2), mix(uint64_t(v.markers) + 4), mix(uint64_t(v.dialog_first + 1)), mix(uint64_t(v.dex_sel + 1)), mix(uint64_t(v.dex_sort)), mix(uint64_t(v.dex_reverse) + 20), mix(uint64_t(v.dex_filters) + 8), mix(uint64_t(v.dex_races) + 12), mix(uint64_t(v.dex_rail + 1) + 16);
+    mix(uint64_t(v.party_page)), mix(uint64_t(v.battle_view)), mix(uint64_t(v.victory_view)), mix(uint64_t(v.drawer_monsters)), mix(uint64_t(v.drawer_loot) + 2), mix(uint64_t(v.hide_quests) + 4), mix(uint64_t(v.hide_interactive) + 6), mix(uint64_t(v.dialog_first + 1)), mix(uint64_t(v.dex_sel + 1)), mix(uint64_t(v.dex_sort)), mix(uint64_t(v.dex_reverse) + 20), mix(uint64_t(v.dex_filters) + 8), mix(uint64_t(v.dex_races) + 12), mix(uint64_t(v.dex_rail + 1) + 16);
     for (int race : v.dex_folded) mix(uint64_t(race) + 32);
     for (int id : v.wearable) mix(uint64_t(id));
     for (auto& f : v.fx) { mix(uint64_t(f.unit)), mix(uint64_t(f.slot + 1)); for (char ch : f.text) mix(uint64_t(uint8_t(ch))); }
@@ -1198,8 +1195,9 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
             if (in->state.in_battle) Play(in, kSndCursor);
             in->view.battle_view = tv;
         }
-        // the Markers box (a persisted flag too, ticked unless unticked)
-        in->view.markers = !host->get_i64 || host->get_i64(host->userdata, "@flag:ffr.markers", 1) != 0;
+        // the map's two switches (persisted flags too, off unless turned on)
+        in->view.hide_quests = host->get_i64 && host->get_i64(host->userdata, "@flag:ffr.hide_quests", 0) != 0;
+        in->view.hide_interactive = host->get_i64 && host->get_i64(host->userdata, "@flag:ffr.hide_interactive", 0) != 0;
     }
     StepDrive(in);
     if (in->helper.Bound()) {  // the guest helper ticks with the game: its heartbeat says it runs
@@ -1357,12 +1355,14 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
                 host->publish_text(host->userdata, keys[i][2].c_str(), v[i].src.c_str());
             }
         };
-        // the markers, unless the Markers box is unticked (then nothing is published: the host keeps none between samples)
-        const bool markers = in->view.markers;
-        if (!show_world && markers) pins(f.icons, in->icon_keys, "icon", kMaxIcons);  // (a town's own icons are in its coordinates)
+        // the markers but those a switch hides (nothing published: the host keeps none between samples). Quests: the objectives and
+        // the edge arrows; Interactive: the rest
+        const bool quests = !in->view.hide_quests, markers = !in->view.hide_interactive;
+        if (!show_world && markers) pins(f.dots, in->dot_keys, "dot", kMaxDots);  // (a town's own icons are in its coordinates)
+        if (!show_world && markers) pins(f.icons, in->icon_keys, "icon", kMaxIcons);
         // the objectives: the town's own, or, in the world view from it, the world's (each frame holds its own)
         std::vector<MapFrame::Pin> goals(f.goal.rbegin(), f.goal.rend());  // the gold ones (first) drawn last
-        if (markers) pins(goals, in->goal_keys, "goal", kMaxGoals), pins(arrows, in->arrow_keys, "arrow", kMaxGoals);
+        if (quests) pins(goals, in->goal_keys, "goal", kMaxGoals), pins(arrows, in->arrow_keys, "arrow", kMaxGoals);
         if (f.mode == 2 && markers) pins(f.dwellings, in->dwelling_keys, "esp", kMaxDwellings);  // (drawn under the places' pins)
         if (f.mode == 2 && markers) {  // the places: where the player is (gold), where they can travel (bright), the others (dim)
             std::vector<MapFrame::Pin> marks = f.marks;
@@ -1446,8 +1446,9 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
             host->publish_text(host->userdata, "ffr.map.card_src", (std::string(kKeys) + "card:" + st + (st == 'R' ? std::string(1, why ? why : '?') : "") + ":" + kind + ":" + PlaceName(in, *cl)).c_str());
         }
     }
-    host->publish_i64(host->userdata, "ffr.map.markers", on_map);
-    if (on_map) host->publish_text(host->userdata, "ffr.map.markers_src", (std::string(kKeys) + "chk:" + (in->view.markers ? "1" : "0")).c_str());
+    host->publish_i64(host->userdata, "ffr.map.toggles", on_map);
+    if (on_map) host->publish_text(host->userdata, "ffr.map.hide_quests_src", (std::string(kKeys) + "tog:q:" + (in->view.hide_quests ? "0" : "1")).c_str());
+    if (on_map) host->publish_text(host->userdata, "ffr.map.hide_interactive_src", (std::string(kKeys) + "tog:i:" + (in->view.hide_interactive ? "0" : "1")).c_str());
     {  // the drawers: the monsters met on the map shown and their loot, each handle only with something in it
         const int shown = ShownMap(in);
         const bool monsters = on_map && !ffr::DrawerMonsters(in->state, shown).empty();
@@ -2018,7 +2019,9 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
             return false;
         ffr::Canvas c{int(w), int(h)};
         c.CopyFrom(px);
-        const int s = int(std::min(w, h) * 0.46f), x = int(w) - s, y = 0;
+        // (an objective is drawn at 54 px, three quarters of the others' 72: its arrow grows by as much to keep its size on screen)
+        const float share = k.compare(6, 4, "goal") == 0 ? 0.46f / 0.75f : 0.46f;
+        const int s = int(std::min(w, h) * share), x = int(w) - s, y = 0;
         c.Disc(x + s / 2.f, y + s / 2.f, s * 0.5f, ffr::C(0xA0000000));
         if (const ffr::Image* a = img(std::string("FFRS/Content/UI/Textures/Icon/Menu/Icon_quest_") + (k[4] == 'u' ? "up" : "down") + ".uasset"))
             c.Blit(*a, x, y, s, s);
@@ -2124,10 +2127,10 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         const char* n = kind == 'm' ? "ICON_Menu_MainStory" : kind == 'p' ? "ICON_Menu_PriorityStory" : kind == 'a' ? "ICON_Menu_NoOrderStory" : "ICON_Menu_SubStory";
         return img(std::string("FFRS/Content/UI/Textures/Icon/Menu/") + n + ".uasset");
     };
-    if (k == "goal" || k == "goal:side" || k == "goal:both" || k == "goal:pref" || k == "goal:avail" || k == "goal:available") {  // the game's quest icon as it draws it
+    if (k == "goal" || k == "goal:side" || k == "goal:both" || k == "goal:pref" || k == "goal:avail") {  // the game's quest icon as it draws it
         ffr::Canvas c(128, 128);
         const bool both = k == "goal:both", main = k == "goal" || both;
-        const ffr::Image* ic = k == "goal:available" ? nullptr : quest_icon(main ? 'm' : k == "goal:pref" ? 'p' : k == "goal:avail" ? 'a' : 's');
+        const ffr::Image* ic = quest_icon(main ? 'm' : k == "goal:pref" ? 'p' : k == "goal:avail" ? 'a' : 's');
         if (ic) {
             if (main)  // the story's ripple (MI_MainQuestRipples): a soft gold glow around it
                 for (int r = 62; r >= 44; r -= 6) c.Disc(64, 64, float(r), ffr::C(0x1CE6C36B));
@@ -2142,9 +2145,7 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         c.Disc(cx, cx, r, main ? kGold : kBlue);
         c.Disc(cx, cx, r - 7, ffr::C(0xF0182C3A));
         const int is = int(r * 1.48f);
-        const ffr::Image* icon = k != "goal:available" ? img("FFRS/Content/UI/Textures/Icon/MAP/ICON_MAP_L_Check.uasset") : nullptr;
-        if (icon) c.Blit(*icon, int(cx) - is / 2, int(cx) - is / 2, is, is);
-        else c.Fill(int(cx) - 6, int(cx) - 30, 12, 40, ffr::C(0xFFF2F5F7)), c.Fill(int(cx) - 6, int(cx) + 18, 12, 12, ffr::C(0xFFF2F5F7));
+        if (const ffr::Image* ck = img("FFRS/Content/UI/Textures/Icon/MAP/ICON_MAP_L_Check.uasset")) c.Blit(*ck, int(cx) - is / 2, int(cx) - is / 2, is, is);
         if (both) side_badge(c, 100, 100, 22);
         return send(c);
     }
@@ -2318,7 +2319,11 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         return s && send(ffr::ItemRowPicture(k, *s, PageArt(in)));
     }
     if (k.rfind("rl:", 0) == 0) return send(ffr::RailPicture(k, PageArt(in)));    // a cell of its rail
-    if (k.rfind("chk:", 0) == 0 && k.size() >= 5) return send(ffr::MarkersBox(k[4] == '1', in->assets.bold));  // chk:<ticked>
+    if (k.rfind("tog:", 0) == 0 && k.size() == 7) {  // tog:<q|i>:<shown>: a map switch, Quests (the game's book) or Interactive (its shop), lit while its group shows
+        const bool q = k[4] == 'q';
+        const ffr::Image* icon = img(q ? "FFRS/Content/UI/Textures/Icon/Menu/ICON_Item_Book.uasset" : "FFRS/Content/UI/Textures/Icon/MAP/ICON_MAP_L_Shop.uasset");
+        return send(ffr::MapToggle(icon, q ? "Quests" : "Interactive", k[6] == '1', in->assets.bold));
+    }
     if (k.rfind("dh:", 0) == 0 && k.size() >= 6) return send(ffr::DrawerHandle(k[3] == 'm', k[5] == '1'));  // dh:<m | l>:<open>
     if (k == "blank") return send(ffr::Canvas(4, 4));  // transparent
     return false;

@@ -37,7 +37,7 @@ struct View {
     int dex_rail = -1;    // the group the rail jumped to last (its race value; -1 none): its cell lit
     std::vector<int> dex_folded;  // the groups folded to their header (race values), kept for the launch
     bool drawer_monsters = false, drawer_loot = false;  // the Map tab's drawers, open (closed at each launch and game)
-    bool markers = true;  // the Map tab's markers shown (the Markers box: a persisted flag the module reads)
+    bool hide_quests = false, hide_interactive = false;  // the Map tab's two switches (persisted flags the module reads): on, hidden
     int battle_view = 0;             // the battle page: 0 the commands, 1 the turn order
     int victory_view = 0;            // the victory: 0 its Rewards, 1 its Report (each victory opens on the Rewards)
     int dialog_first = -1;           // the Logs window's first line in the log (ffr::TalkWindow); -1 follows the newest
@@ -76,8 +76,10 @@ constexpr int kHandleW = 72, kHandleH = 128, kHandleY = kMapY + kMapH / 2 - kHan
 constexpr int kDrawerW = 440, kDrawerY = kMapY + 108, kDrawerH = 564, kDrawerRowH = 92, kDrawerHeadH = 56;
 constexpr int kDrawerLeftX = kMapX + kHandleW + 6, kDrawerRightX = kMapX + kMapW - 118 - kDrawerW;
 // The Markers box: above Home, on the map's right (ticked: every marker shows; unticked: the player alone, and the world's islands)
-constexpr int kMarkersSide = 88, kMarkersX = kMapX + kMapW - 16 - kMarkersSide, kMarkersY = kMapY + kMapH - 104 - 98;
-Canvas MarkersBox(bool on, const Font& f);
+// The map's two switches above Home, Quests over Interactive (the manifest's hide_quests, hide_interactive): the game's icon and the
+// name, lit with a gold frame when on (that group shown), dim when off (hidden)
+constexpr int kToggleSide = 88, kToggleX = kMapX + kMapW - 16 - kToggleSide, kToggleY = kMapY + kMapH - 104 - 98 - 98;
+Canvas MapToggle(const Image* icon, const char* name, bool on, const Font& f);
 // The battle page's content, down to the foot of the screen (one tap area, the module hit-tests the tap point: BattleHit)
 constexpr int kBattleY = kHeaderH, kBattleH = kH - kHeaderH;
 // The battle header's switch between the commands and the turn order (two taps in the manifest), ending before the separator

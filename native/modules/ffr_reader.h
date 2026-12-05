@@ -121,17 +121,6 @@ struct Property {
 };
 SkillDetails ReadSkillDetails(uint64_t table, const MemRead& read, const NameOf& name);
 Property MapDangerProperty(uint64_t row_struct, const MemRead& read, const NameOf& name);
-struct QuestHeadLayout {
-    int id = -1, display = -1, object_vm = -1, field_id = -1, reference = -1;
-    uint8_t display_mask = 0;
-    uint64_t field_cls = 0;
-    std::vector<int> tags;
-};
-struct QuestHead {
-    int id = -1, index = -1, serial = 0;
-};
-QuestHeadLayout QuestHeadLayoutOf(uint64_t cls, const MemRead& read, const NameOf& name);
-QuestHead ReadQuestHead(uint64_t head, const QuestHeadLayout& layout, const MemRead& read, const NameOf& name);
 Property FindProperty(uint64_t ustruct, const std::string& prop, const MemRead& read, const NameOf& name);
 // SKILL_EFFECT_DATA's duration ({EffectNTurn}): effectEndActionNum, an Int at +0x10 (diagnostic 6: the effect that sets a status
 // holds 2 or 3 on the spells whose description names turns), found by name and vouched by the same walk giving ParamList +0x38; -1
@@ -852,8 +841,7 @@ private:
     std::unordered_map<uint64_t, bool> mode_classes_;
     Obj result_layout_, result_vm_;
     Obj save_mgr_, quest_sub_, minimap_, battle_, controller_, assets_, game_mode_, cmd_vm_, cmd_mgr_;
-    std::vector<Obj> unit_params_, map_tables_, cmd_lists_, object_heads_;
-    std::unordered_map<uint64_t, QuestHeadLayout> quest_head_layouts_;
+    std::vector<Obj> unit_params_, map_tables_, cmd_lists_;
     std::unordered_map<int, std::string> map_names_;
     std::string MapName(int id);
     std::string FTextString(uint64_t ftext, int max_chars = 256);

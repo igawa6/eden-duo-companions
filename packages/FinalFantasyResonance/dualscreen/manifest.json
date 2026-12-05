@@ -181,9 +181,13 @@
    "action": "drawer",
    "argument": 1
   },
-  "markers": {
+  "hide_quests": {
    "kind": "flag",
-   "flag": "ffr.markers"
+   "flag": "ffr.hide_quests"
+  },
+  "hide_interactive": {
+   "kind": "flag",
+   "flag": "ffr.hide_interactive"
   },
   "mtap": {
    "kind": "module",
@@ -438,11 +442,13 @@
  ],
  "flags": {
   "ffr.turn_view": 0,
-  "ffr.markers": 1
+  "ffr.hide_quests": 0,
+  "ffr.hide_interactive": 0
  },
  "persist_flags": [
   "ffr.turn_view",
-  "ffr.markers"
+  "ffr.hide_quests",
+  "ffr.hide_interactive"
  ],
  "enforce_gate": {
   "point": "ffr.drv.pending",
@@ -528,6 +534,14 @@
       }
      },
      {
+      "group": "dot",
+      "count": 256,
+      "x": "ffr.map.dot{i}.x",
+      "y": "ffr.map.dot{i}.y",
+      "icon_src_bind": "ffr.map.dot{i}.src",
+      "size": 52
+     },
+     {
       "group": "icon",
       "count": 64,
       "x": "ffr.map.icon{i}.x",
@@ -541,7 +555,7 @@
       "x": "ffr.map.goal{i}.x",
       "y": "ffr.map.goal{i}.y",
       "icon_src_bind": "ffr.map.goal{i}.src",
-      "size": 72
+      "size": 54
      },
      {
       "group": "arrow",
@@ -729,7 +743,7 @@
       "x": "ffr.map.goal{i}.x",
       "y": "ffr.map.goal{i}.y",
       "icon_src_bind": "ffr.map.goal{i}.src",
-      "size": 72
+      "size": 54
      },
      {
       "group": "arrow",
@@ -1427,12 +1441,36 @@
      "type": "image",
      "rect": [
       1106,
+      652,
+      88,
+      88
+     ],
+     "src_bind": "ffr.map.hide_quests_src",
+     "need_bind": "ffr.map.toggles"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1100,
+      646,
+      100,
+      92
+     ],
+     "color": "#00000000",
+     "on_tap": "hide_quests",
+     "need_bind": "ffr.map.toggles",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1106,
       750,
       88,
       88
      ],
-     "src_bind": "ffr.map.markers_src",
-     "need_bind": "ffr.map.markers"
+     "src_bind": "ffr.map.hide_interactive_src",
+     "need_bind": "ffr.map.toggles"
     },
     {
      "type": "rect",
@@ -1443,8 +1481,8 @@
       92
      ],
      "color": "#00000000",
-     "on_tap": "markers",
-     "need_bind": "ffr.map.markers",
+     "on_tap": "hide_interactive",
+     "need_bind": "ffr.map.toggles",
      "haptic": "light"
     },
     {

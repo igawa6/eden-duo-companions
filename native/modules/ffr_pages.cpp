@@ -1330,12 +1330,12 @@ Canvas LootDrawer(const GameState& s, int map_id, const Art& a) {
     return c;
 }
 
-Canvas MarkersBox(bool on, const Font& f) {
-    Canvas c(kMarkersSide, kMarkersSide);
-    c.Disc(44, 44, 43, C(0xF0101E28));
-    c.Frame(24, 12, 40, 40, 3, on ? kGold : kInkDim);
-    if (on) c.Triangle(30, 32, 38, 44, 40, 38, kGold), c.Triangle(38, 44, 58, 20, 40, 38, kGold);  // the tick
-    c.Text(f, "Markers", 44, 76, 18, on ? kInk : kInkDim, Align::Center, kMarkersSide - 6);
+Canvas MapToggle(const Image* icon, const char* name, bool on, const Font& f) {
+    Canvas c(kToggleSide, kToggleSide);
+    c.Fill(0, 0, kToggleSide, kToggleSide, on ? C(0xE02A5568) : C(0xC0142836));
+    c.Frame(0, 0, kToggleSide, kToggleSide, on ? 3 : 2, on ? kGold : kLineDim);
+    if (icon) c.Blit(*icon, 20, 6, 48, 48, on ? 1.f : .55f);
+    c.Text(f, name, kToggleSide / 2, 76, 17, on ? kInk : kInkDim, Align::Center, kToggleSide - 8);
 
     return c;
 }

@@ -263,7 +263,7 @@ void Reader::Scan() {
     const int32_t num = g_.Get<int32_t>(objarr_ + 20), nchunks = g_.Get<int32_t>(objarr_ + 28);
     if (!objs || num <= 0 || nchunks <= 0 || nchunks > 64) return;
     Obj save, quest, mini, btl, pc, am, mode, vm, mgr, wsub, wvm, wlist, dlg, mmvm, gwm, wpar, sact, stgt, backlog, rvm, rlay, mapm, svm;
-    std::vector<Obj> ups, maps, lists, heads;
+    std::vector<Obj> ups, maps, lists;
     std::unordered_map<std::string, Obj> tables;
     std::vector<uint8_t> items;
     for (int32_t c = 0; c < nchunks; ++c) {
@@ -285,10 +285,6 @@ void Reader::Scan() {
             }
             if (cn == "DataTable") {
                 if (Name(h.name).rfind("DT_MapData_", 0) == 0) maps.push_back({a, h.cls, uint32_t(h.index)});
-                continue;
-            }
-            if (cn == "VM_ObjectHead_C") {
-                if (Name(h.name).rfind("Default__", 0) != 0) heads.push_back({a, h.cls, uint32_t(h.index)});
                 continue;
             }
             if (cn.find("BtlCmd") != std::string::npos) {  // the battle command menu (CPP_VM_BtlCmd, its lists, the manager)
@@ -365,7 +361,6 @@ void Reader::Scan() {
     assets_ = am;
     unit_params_ = std::move(ups);
     map_tables_ = std::move(maps);
-    object_heads_ = std::move(heads);
     game_mode_ = mode;
     cmd_vm_ = vm;
     cmd_mgr_ = mgr;
@@ -1265,20 +1260,6 @@ void Reader::ReadIcons(MapState& m) {
     // bIsMarkedQuestTarget +0xbc.
     constexpr size_t kMaxGoals = 16;
     m.goals.clear();
-    std::vector<QuestHead> quest_heads;
-    if (!m.world && !object_heads_.empty()) {
-        const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
-        const NameOf name = [&](uint32_t id) { return Name(id); };
-        for (const Obj& head : object_heads_) {
-            if (!Alive(head)) continue;
-            auto layout = quest_head_layouts_.find(head.cls);
-            if (layout == quest_head_layouts_.end())
-                layout = quest_head_layouts_.emplace(head.cls, QuestHeadLayoutOf(head.cls, read, name)).first;
-            const QuestHead seen = ReadQuestHead(head.addr, layout->second, read, name);
-            if (seen.id > 0) quest_heads.push_back(seen);
-        }
-    }
-
     std::vector<WorldSpot> spots;
     ForEachMap(g_, minimap_.addr + 0xc0, 0xe8, [&](uint64_t e) {
         const uint64_t v = e + 8;
@@ -1300,18 +1281,10 @@ void Reader::ReadIcons(MapState& m) {
             if (!icon && itag == "Field.Object.Interact.Type.Talk") icon = kDotIcon;  // (also under a quest giver's "!", as the game)
         }
         const bool quest_place = m.world && (nids > 0 || (tail.goal & 1));  // (kept for the world view from a town)
-        int32_t object_id = -1;
-        if (!quest_heads.empty()) g_.Read(e, &object_id, 4);
-        const bool candidate = std::any_of(quest_heads.begin(), quest_heads.end(),
-                                           [&](const QuestHead& head) { return head.id == object_id; });
-        if (!icon && !kind && !quest_place && !candidate) return true;
+        if (!icon && !kind && !quest_place) return true;
         if (!m.world && tail.area > 0 && m.area_id > 0 && tail.area != m.area_id) return true;
         struct { int32_t index, serial; } weak{};
         if (!g_.Read(v + 0x60 + 0x30, &weak, sizeof weak)) return true;
-        const bool quest_npc = candidate && std::any_of(quest_heads.begin(), quest_heads.end(), [&](const QuestHead& head) {
-            return head.id == object_id && head.index == weak.index && head.serial == weak.serial;
-        });
-        if (!icon && !kind && !quest_place && !quest_npc) return true;
         const uint64_t actor = Resolve(weak.index, weak.serial);
         const uint64_t root = actor ? g_.Get<uint64_t>(actor + kActorRoot) : 0;
         struct { double x, y, z; } loc{};
@@ -1321,7 +1294,6 @@ void Reader::ReadIcons(MapState& m) {
         if (!m.world && tail.area <= 0 && m.bw > 0 && (std::abs(x - m.wx) > m.bw / 2 || std::abs(y - m.wy) > m.bh / 2)) return true;
         if (kind) AddGoal(m.goals, x, y, kind, tracked, 50, loc.z);
         if (quest_place) spots.push_back({x, y, std::vector<int32_t>(ids, ids + nids), (tail.goal & 1) != 0});
-        if (quest_npc && !kind) m.icons.push_back({x, y, loc.z, "!"});
         if (icon) m.icons.push_back({x, y, loc.z, icon});  // (Frame drops the duplicates, then keeps the manifest's 64 markers)
         return true;  // every entry: a dense town's icons must not cut off the objectives after them
     });
@@ -2380,76 +2352,6 @@ SkillDetails ReadSkillDetails(uint64_t table, const MemRead& read, const NameOf&
     });
 
     return details;
-}
-
-QuestHeadLayout QuestHeadLayoutOf(uint64_t cls, const MemRead& read, const NameOf& name) {
-    auto field_type = [&](const Property& property, const char* kind, const char* type) {
-        uint64_t ptr = 0;
-        uint32_t index = 0;
-        return property.offset >= 0 && property.cls == kind &&
-               read(property.field + 0x70, &ptr, 8) && ptr && read(ptr + 0x18, &index, 4) &&
-               name(index) == type ? ptr : 0;
-    };
-
-    // identify the head, displayed flag, and independently identifiable field object
-    QuestHeadLayout layout;
-    const Property object_id = FindProperty(cls, "ObjectId", read, name);
-    const Property vm = FindProperty(cls, "FieldObjectVM", read, name);
-    const Property head = FindProperty(cls, "HeadData", read, name);
-    const uint64_t head_type = field_type(head, "StructProperty", "UIObjectHeadData");
-    layout.field_cls = field_type(vm, "ObjectProperty", "CPP_VM_FieldObject");
-    if (object_id.offset < 0 || object_id.cls != "IntProperty" || object_id.size != 4 ||
-        !layout.field_cls || !head_type ||
-        !BoolBits(FindProperty(cls, "bIsDisplay", read, name), read, layout.display, layout.display_mask)) return {};
-    const Property field_id = FindProperty(layout.field_cls, "ObjectId", read, name);
-    const Property object_data = FindProperty(layout.field_cls, "ObjectData", read, name);
-    const uint64_t data_type = field_type(object_data, "StructProperty", "FieldObjectData");
-    const Property actor = FindProperty(data_type, "ReferenceActor", read, name);
-    if (field_id.offset < 0 || field_id.cls != "IntProperty" || field_id.size != 4 ||
-        actor.cls != "SoftObjectProperty" || actor.offset != 0x30 || actor.offset + 8 > object_data.size) return {};
-    layout.id = object_id.offset;
-    layout.object_vm = vm.offset;
-    layout.field_id = field_id.offset;
-    layout.reference = object_data.offset + actor.offset;
-
-    // each direct GameplayTag in HeadData, using its reflected FName
-    WalkProperties(head_type, read, name, [&](uint64_t field, const std::string& kind, auto&, auto&) {
-        if (kind != "StructProperty") return false;
-        const Property property = PropertyAt(field, read, name);
-        const uint64_t tag_type = field_type(property, "StructProperty", "GameplayTag");
-        const Property tag_name = FindProperty(tag_type, "TagName", read, name);
-        if (tag_name.cls == "NameProperty" && tag_name.offset >= 0 && tag_name.offset + 4 <= property.size &&
-            property.offset >= 0 && property.offset + property.size <= head.size)
-            layout.tags.push_back(head.offset + property.offset + tag_name.offset);
-        return false;
-    });
-
-    return layout;
-}
-
-QuestHead ReadQuestHead(uint64_t head, const QuestHeadLayout& layout, const MemRead& read, const NameOf& name) {
-    if (layout.tags.empty() || !head) return {};
-    uint8_t flags = 0;
-    if (!read(head + uint64_t(layout.display), &flags, 1) || !(flags & layout.display_mask)) return {};
-    const bool quest = std::any_of(layout.tags.begin(), layout.tags.end(), [&](int tag) {
-        uint32_t index = 0;
-        return read(head + uint64_t(tag), &index, 4) && name(index).find("Quest") != std::string::npos;
-    });
-    if (!quest) return {};
-
-    // match the head and the field object, then carry forward the actor's weak identity
-    QuestHead found;
-    uint64_t vm = 0, cls = 0;
-    int32_t field_id = 0, weak[2] = {};
-    if (!read(head + uint64_t(layout.id), &found.id, 4) || found.id <= 0 ||
-        !read(head + uint64_t(layout.object_vm), &vm, 8) || !vm ||
-        !read(vm + 0x10, &cls, 8) || cls != layout.field_cls ||
-        !read(vm + uint64_t(layout.field_id), &field_id, 4) || field_id != found.id ||
-        !read(vm + uint64_t(layout.reference), weak, sizeof weak) || weak[0] < 0 || weak[1] <= 0) return {};
-    found.index = weak[0];
-    found.serial = weak[1];
-
-    return found;
 }
 
 namespace {
