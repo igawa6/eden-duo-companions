@@ -1,0 +1,9 @@
+{
+ "format": 1,
+ "type": "dual-screen-mod",
+ "title_id": "01004D300C5AE000",
+ "name": "Kirby and the Forgotten Land dual screen",
+ "version": "1.0.0",
+ "requires_module": true,
+ "min_runtime": 18
+}
