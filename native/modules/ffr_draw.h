@@ -75,7 +75,7 @@ private:
     void Blend(int x, int y, Rgba c, float cov);
     int w_, h_;
     std::vector<uint8_t> px_;
-    int cx0_ = 0, cy0_ = 0, cx1_ = 1 << 30, cy1_ = 1 << 30;
+    int cx0_ = 0, cy0_ = 0, cx1_ = w_, cy1_ = h_;
     int fx0_ = 0, fx1_ = 0;
 };
 

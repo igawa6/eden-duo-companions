@@ -105,8 +105,24 @@ void Canvas::Clear(Rgba c) {
 }
 
 void Canvas::Fill(int x, int y, int w, int h, Rgba c) {
-    for (int j = std::max(y, cy0_); j < std::min(y + h, cy1_); ++j)
-        for (int i = std::max(x, cx0_); i < std::min(x + w, cx1_); ++i) Blend(i, j, c, 1.f);
+    const int left = std::max(x, cx0_), right = std::min(x + w, cx1_);
+    if (left >= right || !c.a) return;
+    const float alpha = c.a / 255.f, back = 1.f - alpha;
+    const float red = c.r * alpha, green = c.g * alpha, blue = c.b * alpha;
+    for (int j = std::max(y, cy0_); j < std::min(y + h, cy1_); ++j) {
+        uint8_t* pixel = &px_[(size_t(j) * w_ + left) * 4];
+        for (int i = left; i < right; ++i, pixel += 4) {
+            if (c.a == 255) {
+                std::memcpy(pixel, &c, 4);
+            } else if (pixel[3] == 255) {
+                pixel[0] = uint8_t(red + pixel[0] * back + .5f);
+                pixel[1] = uint8_t(green + pixel[1] * back + .5f);
+                pixel[2] = uint8_t(blue + pixel[2] * back + .5f);
+            } else {
+                Blend(i, j, c, 1.f);
+            }
+        }
+    }
 }
 
 static Rgba Lerp(Rgba a, Rgba b, float t) {

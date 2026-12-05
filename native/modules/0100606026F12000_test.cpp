@@ -482,6 +482,11 @@ void TalkLogMerge() {
 // line; the window laid out as one picture in strips (more than 2000 lines of varied heights), past the strips the lines farthest
 // from the newest left out
 void Scrolls() {
+    // a fresh canvas clips a fill at its right edge, even before SetClip
+    ffr::Canvas clipped(3, 2);
+    clipped.Fill(2, 0, 2, 1, ffr::C(0xff102030));
+    CHECK(clipped.pixels()[11] == 255 && clipped.pixels()[15] == 0);
+
     ffr::TalkLog log;
     for (int i = 0; i < 2500; ++i) {
         const std::string text = "L" + std::to_string(i) + std::string(size_t(i % 4), '\n') + (i % 4 ? "end" : "");  // (1 to 4 lines)
@@ -529,6 +534,16 @@ void Scrolls() {
     CHECK(top[(size_t(60) * ffr::kW + ffr::kW / 2) * 4 + 3] > 0 && top[3] == 0);  // Earlier in the middle; nothing at the corner
     strip = ffr::DialogStrip(doc, doc.h / ffr::kDialogStripH, art);  // the last strip: the newest line, framed
     CHECK(strip.h() == ffr::kDialogStripH);
+    // the newest line's translucent frame crosses the bottom of the first strip
+    ffr::DialogLayout split;
+    split.lines = {{"Vendor", "Welcome."}};
+    split.total = 1;
+    split.y = {ffr::kDialogStripH - 12, ffr::kDialogStripH + 62};
+    split.h = split.y.back();
+    strip = ffr::DialogStrip(split, 0, art);
+    CHECK(strip.pixels()[((ffr::kDialogStripH - 1) * ffr::kW + 20) * 4 + 3] > 0);
+    strip = ffr::DialogStrip(split, 1, art);
+    CHECK(strip.pixels()[20 * 4 + 3] > 0);
     // the first window: no Earlier; a short log sits at the region's foot
     d.dialog_first = ffr::TalkWindow(log, 0, d.dialog);
     doc = ffr::DialogDoc(d, art);
