@@ -445,6 +445,7 @@ struct BattleUnit {
 struct BestiaryEntry {
     int id = 0;       // the unit id: the entry's key
     int seen = 0;     // battles it was in
+    int recent = 0;   // the launch's battle it was last in (BestiaryLog::battles then; 0 none: known from the save only)
     int level = -1, max_hp = -1, max_mp = -1, max_bp = -1;  // the last values read (-1 none)
     int face = 0;     // FaceIconId (the timeline face), 0 none
     bool boss = false;
@@ -458,6 +459,7 @@ struct BestiaryEntry {
 struct BestiaryLog {
     std::vector<BestiaryEntry> entries;  // in the order they were met
     std::vector<int> counted;            // the ids already counted in the battle running now
+    int battles = 0;                     // battles seen in this launch (each entry's recent: the Recent sort)
     int field_map = -1, battle_map = -1;
     std::string field_name, battle_name;
     bool in_battle = false;

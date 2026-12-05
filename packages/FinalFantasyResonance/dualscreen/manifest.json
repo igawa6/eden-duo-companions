@@ -275,6 +275,11 @@
    "action": "drail",
    "argument": "$payload"
   },
+  "draces": {
+   "kind": "module",
+   "action": "draces",
+   "argument": 0
+  },
   "dfilter0": {
    "kind": "module",
    "action": "dfilter",
@@ -284,11 +289,6 @@
    "kind": "module",
    "action": "dfilter",
    "argument": 1
-  },
-  "dfilter2": {
-   "kind": "module",
-   "action": "dfilter",
-   "argument": 2
   },
   "dsort0": {
    "kind": "module",
@@ -1749,7 +1749,7 @@
      ],
      "src_bind": "ffr.dex.rail{i}",
      "src_hold": false,
-     "need_bind": "ffr.bestiary",
+     "need_bind": "ffr.dex.races",
      "repeat": 32,
      "repeat_bind": "ffr.dex.rails",
      "repeat_dy": 68,
@@ -1766,7 +1766,7 @@
       ],
       "row_h": 68,
       "count_bind": "ffr.dex.rails",
-      "show_bind": "ffr.bestiary",
+      "show_bind": "ffr.dex.races",
       "fling": true
      }
     },
@@ -1780,7 +1780,7 @@
      ],
      "src_bind": "ffr.dex.row{i}",
      "src_hold": false,
-     "need_bind": "ffr.bestiary",
+     "need_bind": "ffr.dex.races",
      "repeat": 640,
      "repeat_bind": "ffr.dex.n",
      "repeat_dy": 84,
@@ -1799,7 +1799,43 @@
       "count_bind": "ffr.dex.h",
       "follow_bind": "ffr.dex.follow",
       "reset_bind": "ffr.dex.reset",
-      "show_bind": "ffr.bestiary",
+      "show_bind": "ffr.dex.races",
+      "fling": true,
+      "bar": "#FFE0B860",
+      "bar_track": "#40FFFFFF",
+      "bar_w": 6
+     }
+    },
+    {
+     "type": "image",
+     "rect": [
+      30,
+      276,
+      500,
+      84
+     ],
+     "src_bind": "ffr.dex.row{i}",
+     "src_hold": false,
+     "need_bind": "ffr.dex.flat",
+     "repeat": 640,
+     "repeat_bind": "ffr.dex.n",
+     "repeat_dy": 84,
+     "on_tap": "drow",
+     "payload": "{i}",
+     "id": "ffr_dexf_{i}",
+     "scroll": {
+      "id": "ffr.dex.flat",
+      "rect": [
+       30,
+       276,
+       500,
+       676
+      ],
+      "row_h": 1,
+      "count_bind": "ffr.dex.h",
+      "follow_bind": "ffr.dex.follow",
+      "reset_bind": "ffr.dex.reset",
+      "show_bind": "ffr.dex.flat",
       "fling": true,
       "bar": "#FFE0B860",
       "bar_track": "#40FFFFFF",
@@ -1809,7 +1845,20 @@
     {
      "type": "rect",
      "rect": [
-      30,
+      142,
+      204,
+      120,
+      64
+     ],
+     "color": "#00000000",
+     "on_tap": "draces",
+     "need_bind": "ffr.bestiary",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      266,
       204,
       120,
       64
@@ -1822,26 +1871,13 @@
     {
      "type": "rect",
      "rect": [
-      154,
+      390,
       204,
       120,
       64
      ],
      "color": "#00000000",
      "on_tap": "dfilter1",
-     "need_bind": "ffr.bestiary",
-     "haptic": "light"
-    },
-    {
-     "type": "rect",
-     "rect": [
-      278,
-      204,
-      160,
-      64
-     ],
-     "color": "#00000000",
-     "on_tap": "dfilter2",
      "need_bind": "ffr.bestiary",
      "haptic": "light"
     },

@@ -2641,18 +2641,29 @@ void BestiaryTab(Canvas& c, const GameState& s, const View& v, const Art& a) {
         c.Fill(x + 2, kDexTabY, kDexTabW - 4, kDexTabH, on ? C(0xE02A5568) : C(0xA0142836));
         c.Frame(x + 2, kDexTabY, kDexTabW - 4, kDexTabH, 2, on ? kGold : kLineDim);
         if (on) c.Fill(x + 14, kDexTabY + kDexTabH - 6, kDexTabW - 28, 3, kGold);
-        c.Text(*a.bold, kDexSortNames[i], x + kDexTabW / 2, kDexTabY + 42, 24, on ? kInk : kInkDim, Align::Center, float(kDexTabW - 12), kShadow);
+        if (!on) {
+            c.Text(*a.bold, kDexSortNames[i], x + kDexTabW / 2, kDexTabY + 42, 24, kInkDim, Align::Center, float(kDexTabW - 12), kShadow);
+            continue;
+        }
+
+        // the applied one: its name, then an arrow for the key's way (up: A to Z, the lowest level first; Recent and Wins start down)
+        c.Text(*a.bold, kDexSortNames[i], x + (kDexTabW - 20) / 2, kDexTabY + 42, 24, kInk, Align::Center, float(kDexTabW - 34), kShadow);
+        const bool up = (i == kDexByName || i == kDexByLevel) != v.dex_reverse;
+        const float ax = float(x + kDexTabW - 20), top = float(kDexTabY + 20), bottom = float(kDexTabY + 44);
+        c.Fill(int(ax) - 1, int(top) + (up ? 8 : 0), 3, 16, kGold);
+        if (up) c.Triangle(ax - 7, top + 9, ax + 8, top + 9, ax + 0.5f, top, kGold);
+        else c.Triangle(ax - 7, bottom - 9, ax + 8, bottom - 9, ax + 0.5f, bottom, kGold);
     }
-    // the filters, lit when on (Here dim while the map is not known), and the count shown / met
+    // "Toggles :", then Races, Boss and Here, lit when on (Here dim while the map is not known)
+    c.Text(*a.bold, "Toggles :", kDexX + 4, kDexInfoY + 41, 22, kInkDim, Align::Left, float(kDexToggleX[0] - kDexX - 8));
     for (int i = 0; i < 3; ++i) {
-        const bool on = v.dex_filters >> i & 1, off = i == 1 && !DexHereKnown(s);
-        const int x = kDexFilterX[i], w = kDexFilterW[i];
+        const bool on = i ? v.dex_filters >> (i - 1) & 1 : v.dex_races, off = i == 2 && !DexHereKnown(s);
+        const int x = kDexToggleX[i], w = kDexToggleW;
         c.Fill(x, kDexInfoY, w - 4, kDexInfoH, on && !off ? C(0xE02A5568) : C(0xA0142836));
         c.Frame(x, kDexInfoY, w - 4, kDexInfoH, 2, on && !off ? kGold : kLineDim);
-        c.Text(*a.bold, kDexFilterNames[i], x + (w - 4) / 2, kDexInfoY + 41, 22, off ? kInkFaint : on ? kInk : kInkDim, Align::Center, float(w - 12));
+        c.Text(*a.bold, kDexToggleNames[i], x + (w - 4) / 2, kDexInfoY + 41, 22, off ? kInkFaint : on ? kInk : kInkDim, Align::Center, float(w - 12));
     }
-    const int shown = int(std::count_if(dex.begin(), dex.end(), [&](const BestiaryEntry& e) { return !DexHiding(e, s, v.dex_filters); }));
-    c.Text(*a.bold, std::to_string(shown) + " / " + std::to_string(n), kDexX + kDexW - 8, kDexInfoY + 42, 22, kInk, Align::Right);
+    const bool shown = std::any_of(dex.begin(), dex.end(), [&](const BestiaryEntry& e) { return !DexHiding(e, s, v.dex_filters); });
     if (!shown) c.Text(*a.regular, "No monster matches", kDexX + kDexW / 2, kDexListY + 80, 26, kInkFaint, Align::Center, kDexW - 40);
 
     // the card
@@ -2718,22 +2729,39 @@ std::vector<BestiaryEntry> GroupBestiary(std::vector<BestiaryEntry> list) {
     return list;
 }
 
-std::vector<BestiaryEntry> SortBestiary(std::vector<BestiaryEntry> list, int sort, const Art& a) {
-    // each entry's key for the sort (the order met: none, the sort is stable)
-    auto level = [](const BestiaryEntry& e) { return e.level > 0 ? e.level : 1 << 30; };  // (unknown last)
-    auto wins = [](const BestiaryEntry& e) { return -e.defeats; };                       // (most first, no record last)
+std::vector<BestiaryEntry> SortBestiary(std::vector<BestiaryEntry> list, const View& v, const Art& a) {
+    // each entry's key in its first way (the last battle, A to Z, the lowest level, the most wins), and whether it is known
+    const int sort = v.dex_sort;
     std::map<int, std::string> names;
     if (sort == kDexByName)
-        for (const BestiaryEntry& e : list) names[e.id] = UnitName(a, e.id);
-
-    // the bosses first, then the sort's key; then the groups by race, the order within each kept
-    std::stable_sort(list.begin(), list.end(), [&](const BestiaryEntry& x, const BestiaryEntry& y) {
-        if (x.boss != y.boss) return x.boss;
+        for (const BestiaryEntry& e : list) names[e.id] = a.text("ST_UnitName", "UnitName" + std::to_string(e.id));
+    auto known = [&](const BestiaryEntry& e) {
+        return sort == kDexByName ? !names[e.id].empty() : sort == kDexByLevel ? e.level > 0 : sort == kDexByWins ? e.defeats >= 0 : e.recent > 0;
+    };
+    auto before = [&](const BestiaryEntry& x, const BestiaryEntry& y) {
         if (sort == kDexByName) return names[x.id] < names[y.id];
-        if (sort == kDexByLevel) return level(x) < level(y);
-        if (sort == kDexByWins) return wins(x) < wins(y);
-        return false;
+        if (sort == kDexByLevel) return x.level < y.level;
+        if (sort == kDexByWins) return x.defeats > y.defeats;
+        return x.recent > y.recent;
+    };
+
+    // known first, in the view's way; equal keys and unknown values keep their order (the order met, or the save's)
+    if (sort < 0 || sort >= kDexSortCount) return list;
+    std::stable_sort(list.begin(), list.end(), [&](const BestiaryEntry& x, const BestiaryEntry& y) {
+        if (known(x) != known(y)) return known(x);
+        if (!known(x)) return false;
+        return v.dex_reverse ? before(y, x) : before(x, y);
     });
+
+    return list;
+}
+
+std::vector<BestiaryEntry> DexOrder(std::vector<BestiaryEntry> list, const View& v, const Art& a) {
+    list = SortBestiary(std::move(list), v, a);
+    if (!v.dex_races) return list;
+
+    // the bosses first, then the groups by race (the order within each kept)
+    std::stable_sort(list.begin(), list.end(), [](const BestiaryEntry& x, const BestiaryEntry& y) { return x.boss && !y.boss; });
 
     return GroupBestiary(std::move(list));
 }
@@ -2761,7 +2789,6 @@ int DexHiding(const BestiaryEntry& e, const GameState& s, int filters) {
     int hiding = 0;
     if (filters & kDexBoss && !e.boss) hiding |= kDexBoss;
     if (filters & kDexHere && DexHereKnown(s) && !e.locations.count(s.map.map_id)) hiding |= kDexHere;
-    if (filters & kDexUndefeated && e.defeats > 0) hiding |= kDexUndefeated;
 
     return hiding;
 }
@@ -2772,6 +2799,10 @@ std::vector<DexRow> DexList(const GameState& s, const View& v) {
     for (size_t i = 0; i < s.bestiary.size(); ++i) {
         const BestiaryEntry& e = s.bestiary[i];
         if (DexHiding(e, s, v.dex_filters)) continue;
+        if (!v.dex_races) {  // (one list: no header, nothing folded)
+            rows.push_back({int(i), false});
+            continue;
+        }
         if (!last || e.race.value != last->race.value) rows.push_back({int(i), true});
         if (std::find(v.dex_folded.begin(), v.dex_folded.end(), e.race.value) == v.dex_folded.end()) rows.push_back({int(i), false});
         last = &e;
@@ -2828,15 +2859,16 @@ std::string DexRowKey(const GameState& s, const View& v, const DexRow& r) {
         return "dx:h:" + std::to_string(folded) + ":" + std::to_string(members) + ":" + std::to_string(e.race.value) + ":" + e.race.name;
     }
 
-    return "dx:e:" + std::to_string(e.id == v.dex_sel) + ":" + std::to_string(e.boss) + ":" + std::to_string(e.level) + ":" +
+    return "dx:e:" + std::to_string(!v.dex_races) + ":" + std::to_string(e.id == v.dex_sel) + ":" + std::to_string(e.boss) + ":" + std::to_string(e.level) + ":" +
            std::to_string(e.face) + ":" + std::to_string(e.id);
 }
 
 Canvas DexRowPicture(const std::string& key, const Art& a) {
-    Canvas c(kDexListW, kDexRowH);
-    const int x = 4, w = kDexListW - 8;
-    int n[5] = {};
+    int n[5] = {}, wide = 0;
     char name[64] = {};
+    const bool entry = key.rfind("dx:e:", 0) == 0 && std::sscanf(key.c_str() + 5, "%d:%d:%d:%d:%d:%d", &wide, &n[0], &n[1], &n[2], &n[3], &n[4]) == 6;
+    Canvas c(wide ? kDexW : kDexListW, kDexRowH);
+    const int x = 4, w = c.w() - 8;
     if (key.rfind("dx:h:", 0) == 0 && std::sscanf(key.c_str() + 5, "%d:%d:%d:%63[^\n]", &n[0], &n[1], &n[2], name) >= 3) {  // a header
         // ▼ open, ▶ folded; the group's name and how many it shows
         if (n[0]) c.Triangle(x + 8, 30, x + 8, 50, x + 24, 40, kGold);
@@ -2846,7 +2878,7 @@ Canvas DexRowPicture(const std::string& key, const Art& a) {
         GlowLine(c, x + 4, kDexRowH - 14, w - 8, kLineDim);
         return c;
     }
-    if (key.rfind("dx:e:", 0) != 0 || std::sscanf(key.c_str() + 5, "%d:%d:%d:%d:%d", &n[0], &n[1], &n[2], &n[3], &n[4]) != 5) return c;
+    if (!entry) return c;
 
     // an entry: chosen, boss, level, face, id
     const bool sel = n[0];

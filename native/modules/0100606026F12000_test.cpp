@@ -1900,39 +1900,105 @@ void BestiarySorts() {
         return ns == "ST_UnitName" && it != names.end() ? it->second : std::string();
     };
     art.regular = art.bold = art.title = &none;
-    auto ids = [&](int sort) {
+    ffr::View grouped;
+    auto ids = [&](int sort, bool reverse = false) {
         std::vector<int> out;
-        for (auto& e : ffr::SortBestiary(met, sort, art)) out.push_back(e.id);
+        grouped.dex_sort = sort, grouped.dex_reverse = reverse;
+        for (auto& e : ffr::DexOrder(met, grouped, art)) out.push_back(e.id);
         return out;
     };
-    CHECK(ffr::kDexSortCount == 4 && std::string(ffr::kDexSortNames[ffr::kDexByEncounter]) == "Encounter");
-    CHECK(ids(ffr::kDexByEncounter) == std::vector<int>({50, 10, 60, 30, 20, 40}));
+    CHECK(ffr::kDexSortCount == 4 && std::string(ffr::kDexSortNames[ffr::kDexByRecent]) == "Recent");
+    CHECK(ids(ffr::kDexByRecent) == std::vector<int>({50, 10, 60, 30, 20, 40}));  // (no battle seen: the order met)
     CHECK(ids(ffr::kDexByName) == std::vector<int>({50, 10, 60, 30, 20, 40}));  // Behemoth, Zu | (boss "Unit 60"), Ahriman, Bomb | Goblin
     CHECK(ids(ffr::kDexByLevel) == std::vector<int>({50, 10, 60, 30, 20, 40}));  // 40, 5 | 12, 20, (unknown last) | 9
     CHECK(ids(ffr::kDexByWins) == std::vector<int>({50, 10, 60, 20, 30, 40}));   // 0, (no record last) | 0, 7, 2 | 1
+    // the other way round: in each group, the bosses first still, then the sort reversed; unknown values last either way
+    CHECK(ids(ffr::kDexByRecent, true) == std::vector<int>({50, 10, 60, 30, 20, 40}));  // (no battle dated: the order met)
+    CHECK(ids(ffr::kDexByName, true) == std::vector<int>({50, 10, 60, 20, 30, 40}));    // Behemoth, Zu | (boss), Bomb, Ahriman | Goblin
+    CHECK(ids(ffr::kDexByLevel, true) == std::vector<int>({50, 10, 60, 30, 20, 40}));   // 40, 5 | 12, 20, (unknown last) | 9
+    CHECK(ids(ffr::kDexByWins, true) == std::vector<int>({50, 10, 60, 30, 20, 40}));    // 0, (no record last) | 0, 2, 7 | 1
     // the same list without a boss: each sort's own order shows
     std::vector<ffr::BestiaryEntry> plain = met;
     for (auto& e : plain) e.boss = false;
-    auto plain_ids = [&](int sort) {
+    auto plain_ids = [&](int sort, bool reverse = false) {
         std::vector<int> out;
-        for (auto& e : ffr::SortBestiary(plain, sort, art)) out.push_back(e.id);
+        grouped.dex_sort = sort, grouped.dex_reverse = reverse;
+        for (auto& e : ffr::DexOrder(plain, grouped, art)) out.push_back(e.id);
         return out;
     };
-    CHECK(plain_ids(ffr::kDexByEncounter) == std::vector<int>({10, 50, 30, 20, 60, 40}));
+    CHECK(plain_ids(ffr::kDexByRecent) == std::vector<int>({10, 50, 30, 20, 60, 40}));
     CHECK(plain_ids(ffr::kDexByName) == std::vector<int>({50, 10, 30, 20, 60, 40}));
     CHECK(plain_ids(ffr::kDexByLevel) == std::vector<int>({10, 50, 60, 30, 20, 40}));
     CHECK(plain_ids(ffr::kDexByWins) == std::vector<int>({50, 10, 20, 30, 60, 40}));
+    CHECK(plain_ids(ffr::kDexByRecent, true) == std::vector<int>({10, 50, 30, 20, 60, 40}));
+    CHECK(plain_ids(ffr::kDexByName, true) == std::vector<int>({10, 50, 20, 30, 60, 40}));
+    CHECK(plain_ids(ffr::kDexByLevel, true) == std::vector<int>({50, 10, 30, 60, 20, 40}));
+    CHECK(plain_ids(ffr::kDexByWins, true) == std::vector<int>({50, 10, 60, 30, 20, 40}));
     // an unknown sort is the order met
-    CHECK(plain_ids(9) == plain_ids(ffr::kDexByEncounter));
+    CHECK(plain_ids(9) == plain_ids(ffr::kDexByRecent));
+    // Races off: one list in the sort's order alone (no groups, the bosses where their key puts them)
+    ffr::View flat;
+    flat.dex_races = false;
+    auto flat_ids = [&](int sort, bool reverse = false) {
+        std::vector<int> out;
+        flat.dex_sort = sort, flat.dex_reverse = reverse;
+        for (auto& e : ffr::DexOrder(met, flat, art)) out.push_back(e.id);
+        return out;
+    };
+    CHECK(flat_ids(ffr::kDexByRecent) == std::vector<int>({30, 10, 20, 40, 50, 60}));  // (the order met)
+    CHECK(flat_ids(ffr::kDexByName) == std::vector<int>({30, 50, 20, 40, 10, 60}));    // Ahriman, Behemoth, Bomb, Goblin, Zu, (no name last)
+    CHECK(flat_ids(ffr::kDexByLevel) == std::vector<int>({10, 40, 60, 30, 50, 20}));   // 5, 9, 12, 20, 40, (unknown last)
+    CHECK(flat_ids(ffr::kDexByWins) == std::vector<int>({20, 30, 40, 50, 60, 10}));    // 7, 2, 1, 0, 0, (no record last)
+    CHECK(flat_ids(ffr::kDexByRecent, true) == std::vector<int>({30, 10, 20, 40, 50, 60}));
+    CHECK(flat_ids(ffr::kDexByName, true) == std::vector<int>({10, 40, 20, 50, 30, 60}));  // Zu, Goblin, Bomb, Behemoth, Ahriman, (none)
+    CHECK(flat_ids(ffr::kDexByLevel, true) == std::vector<int>({50, 30, 60, 40, 10, 20}));  // 40, 20, 12, 9, 5, (unknown last)
+    CHECK(flat_ids(ffr::kDexByWins, true) == std::vector<int>({50, 60, 40, 30, 20, 10}));   // 0, 0 (in their order), 1, 2, 7, (none)
+    flat.dex_reverse = false;
+    ffr::GameState shown;
+    shown.bestiary = ffr::DexOrder(met, flat, art);
+    const auto flat_rows = ffr::DexList(shown, flat);
+    CHECK(flat_rows.size() == 6 && std::none_of(flat_rows.begin(), flat_rows.end(), [](const ffr::DexRow& r) { return r.header; }));
+    CHECK(ffr::DexRaces(shown, flat).empty());  // (no rail)
+    // Recent: the monsters of the last battle seen first, then those of the one before, and so on; those known from the save only
+    // after them, in the save's order. Three battles: 10 and 20, then 30, then 20 again with 40
+    ffr::BestiaryLog log;
+    for (const std::vector<int>& battle : std::vector<std::vector<int>>{{10, 20}, {30}, {20, 40}}) {
+        std::vector<ffr::BattleUnit> units;
+        for (int id : battle) units.push_back(Foe(id));
+        ffr::NoteEnemies(log, units, true);
+        ffr::NoteEnemies(log, units, true);  // (read again in the same battle)
+        ffr::NoteEnemies(log, {}, false);
+    }
+    ffr::GameState saved;
+    saved.records_ok = true;
+    saved.records[90].defeats = 1, saved.records[70].defeats = 2;  // (known from the save only)
+    std::vector<int> recent;
+    flat.dex_sort = ffr::kDexByRecent;
+    for (auto& e : ffr::DexOrder(ffr::MergeBestiary(log.entries, saved), flat, art)) recent.push_back(e.id);
+    CHECK(recent == std::vector<int>({20, 40, 30, 10, 70, 90}));
+    flat.dex_reverse = true;  // the oldest battle first, those never dated in this launch last still
+    recent.clear();
+    for (auto& e : ffr::DexOrder(ffr::MergeBestiary(log.entries, saved), flat, art)) recent.push_back(e.id);
+    CHECK(recent == std::vector<int>({10, 30, 20, 40, 70, 90}));
+    flat.dex_reverse = false;
 
     // the selector sits under the list, inside the page, clear of the list's rows and of the tab bar; the page draws each sort
     // (four tabs above the list, each at least 64 px, clear of the list's region; the list above the tab bar)
     CHECK(ffr::kDexTabW * ffr::kDexSortCount == ffr::kDexW && ffr::kDexTabW >= 64 && ffr::kDexTabH >= 64);
     CHECK(ffr::kDexTabY + ffr::kDexTabH <= ffr::kDexInfoY && ffr::kDexInfoY + ffr::kDexInfoH <= ffr::kDexListY && ffr::kDexListY + ffr::kDexListH <= ffr::kTabBarY);
     ffr::GameState t = Usable();
-    t.bestiary = ffr::SortBestiary(met, ffr::kDexByName, art);
     ffr::View v;
-    v.tab = ffr::kTabBestiary;
+    v.tab = ffr::kTabBestiary, v.dex_sort = ffr::kDexByName;
+    t.bestiary = ffr::SortBestiary(met, v, art);
+    // the applied sort's tab carries an arrow, drawn (not a glyph the font may lack): it turns with the order
+    auto page = [&](bool reverse) {
+        v.dex_reverse = reverse;
+        ffr::Canvas c(ffr::kW, ffr::kH);
+        ffr::ComposePage(c, t, v, art);
+        return c.pixels();
+    };
+    CHECK(page(false) != page(true));
+    v.dex_reverse = false;
     for (int sort = 0; sort < ffr::kDexSortCount; ++sort) {
         v.dex_sort = sort;
         ffr::Canvas c(ffr::kW, ffr::kH);
@@ -2069,8 +2135,8 @@ void DexScroll() {
     CHECK(ffr::kDexRailW >= 64 && ffr::kDexRailH >= 64 && ffr::kDexX + ffr::kDexRailW < ffr::kDexListX && ffr::kDexListX + ffr::kDexListW == ffr::kDexX + ffr::kDexW);
 }
 
-// The Bestiary's filters, combined: the bosses, the monsters met on the player's map (no effect while it is not known), those never won
-// against (no record included); the list keeps its groups, a group with nothing shown has no header
+// The Bestiary's filters, combined: the bosses, the monsters met on the player's map (no effect while it is not known); with Races the
+// list keeps its groups, a group with nothing shown has no header; without, one list, no header
 void DexFilters() {
     ffr::GameState s;
     s.map.valid = true, s.map.map_id = 2010;
@@ -2090,31 +2156,39 @@ void DexFilters() {
         return out;
     };
     CHECK(ids(ffr::kDexBoss) == std::vector<int>({-1, 1, -2, 4}));
-    CHECK(ids(ffr::kDexHere) == std::vector<int>({-1, 1, 2}));               // (race 2's header goes with its monsters)
-    CHECK(ids(ffr::kDexUndefeated) == std::vector<int>({-1, 2, -2, 3, 4}));  // (no record counts as undefeated)
-    CHECK(ids(ffr::kDexBoss | ffr::kDexUndefeated) == std::vector<int>({-2, 4}));
-    CHECK(ids(ffr::kDexBoss | ffr::kDexHere | ffr::kDexUndefeated).empty());
+    CHECK(ids(ffr::kDexHere) == std::vector<int>({-1, 1, 2}));  // (race 2's header goes with its monsters)
+    CHECK(ids(ffr::kDexBoss | ffr::kDexHere) == std::vector<int>({-1, 1}));
     CHECK(ffr::DexHiding(s.bestiary[1], s, ffr::kDexBoss | ffr::kDexHere) == ffr::kDexBoss);
+    v.dex_races = false;  // (Races off: the same filters over one list)
+    CHECK(ids(0) == std::vector<int>({1, 2, 3, 4}) && ids(ffr::kDexBoss) == std::vector<int>({1, 4}) && ids(ffr::kDexHere) == std::vector<int>({1, 2}));
+    CHECK(ids(ffr::kDexBoss | ffr::kDexHere) == std::vector<int>({1}));
+    v.dex_folded = {1};  // (nothing folds without groups)
+    CHECK(ids(0).size() == 4);
+    v.dex_races = true, v.dex_folded.clear();
     // the map not known: Here does nothing
     s.map.valid = false;
     CHECK(ids(ffr::kDexHere).size() == 6 && !ffr::DexHereKnown(s));
     // a tap names the row of the list as it shows; the header counts what it shows
     s.map.valid = true;
-    v.dex_filters = ffr::kDexUndefeated;
-    CHECK(ffr::DexEntryAt(s, v, 1) == 1 && ffr::DexEntryAt(s, v, 3) == 2);
-    CHECK(ffr::DexRowKey(s, v, ffr::DexList(s, v)[2]).rfind("dx:h:0:2:", 0) == 0);
+    v.dex_filters = 0;
+    CHECK(ffr::DexEntryAt(s, v, 1) == 0 && ffr::DexEntryAt(s, v, 4) == 2);
+    CHECK(ffr::DexRowKey(s, v, ffr::DexList(s, v)[3]).rfind("dx:h:0:2:", 0) == 0);
     // a folded group shows its header alone (▶, its count), and its key says so
-    const std::string open_key = ffr::DexRowKey(s, v, ffr::DexList(s, v)[2]);
+    const std::string open_key = ffr::DexRowKey(s, v, ffr::DexList(s, v)[3]);
     v.dex_folded = {2};
     const auto folded = ffr::DexList(s, v);
-    CHECK(folded.size() == 3 && folded[2].header && ffr::DexEntryAt(s, v, 2) == -1);
-    CHECK(ffr::DexRowKey(s, v, folded[2]).rfind("dx:h:1:2:", 0) == 0 && ffr::DexRowKey(s, v, folded[2]) != open_key);
+    CHECK(folded.size() == 4 && folded[3].header && ffr::DexEntryAt(s, v, 3) == -1);
+    CHECK(ffr::DexRowKey(s, v, folded[3]).rfind("dx:h:1:2:", 0) == 0 && ffr::DexRowKey(s, v, folded[3]) != open_key);
     ffr::Font none;
     ffr::Art art;
     art.image = [](const std::string&) -> const ffr::Image* { return nullptr; };
     art.text = [](const std::string&, const std::string&) { return std::string(); };
     art.regular = art.bold = art.title = &none;
-    CHECK(ffr::DexRowPicture(ffr::DexRowKey(s, v, folded[2]), art).pixels() != ffr::DexRowPicture(open_key, art).pixels());  // (▶ / ▼)
+    CHECK(ffr::DexRowPicture(ffr::DexRowKey(s, v, folded[3]), art).pixels() != ffr::DexRowPicture(open_key, art).pixels());  // (▶ / ▼)
+    // an entry's row: beside the rail, or as wide as the list's place without it
+    CHECK(ffr::DexRowPicture(ffr::DexRowKey(s, v, folded[1]), art).w() == ffr::kDexListW);
+    v.dex_races = false;
+    CHECK(ffr::DexRowPicture(ffr::DexRowKey(s, v, ffr::DexList(s, v)[0]), art).w() == ffr::kDexW);
 }
 
 // The map's drawers: the monsters met on the map shown (this launch's battles: their locations), and what they drop (UNIT_PARAMETER's
@@ -2255,7 +2329,7 @@ void SavedBestiary() {
     ffr::BestiaryEntry t5{5}, t20{20};
     t5.level = 10, t5.max_hp = 500, t5.face = 5;
     t20.level = 30, t20.aff.ok = true, t20.aff.of[1] = 1;  // Fire weak
-    s.table_enemies = {{5, t5}, {20, t20}};
+    s.table_enemies = {{5, t5}, {20, t20}, {99, ffr::BestiaryEntry{99}}};  // table-only entry must stay hidden
 
     // a save with three monsters, nothing met yet in this launch
     auto d = ffr::MergeBestiary({}, s);

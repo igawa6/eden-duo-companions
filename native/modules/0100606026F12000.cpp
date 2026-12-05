@@ -1005,7 +1005,7 @@ uint64_t ViewKey(const ffr::View& v) {
     auto mix = [&](uint64_t x) { k = (k ^ x) * 1099511628211ull; };
     mix(uint64_t(v.eq_member)), mix(uint64_t(v.eq_slot)), mix(uint64_t(v.act)), mix(uint64_t(v.quest_act)), mix(uint64_t(v.wearable_known));
     mix(uint64_t(v.busy_unit + 1)), mix(uint64_t(v.busy_slot + 1)), mix(uint64_t(v.quest_cat)), mix(uint64_t(v.quest_scroll)), mix(uint64_t(v.quest_sel + 1));
-    mix(uint64_t(v.party_page)), mix(uint64_t(v.battle_view)), mix(uint64_t(v.victory_view)), mix(uint64_t(v.drawer_monsters)), mix(uint64_t(v.drawer_loot) + 2), mix(uint64_t(v.markers) + 4), mix(uint64_t(v.dialog_first + 1)), mix(uint64_t(v.dex_sel + 1)), mix(uint64_t(v.dex_sort)), mix(uint64_t(v.dex_filters) + 8), mix(uint64_t(v.dex_rail + 1) + 16);
+    mix(uint64_t(v.party_page)), mix(uint64_t(v.battle_view)), mix(uint64_t(v.victory_view)), mix(uint64_t(v.drawer_monsters)), mix(uint64_t(v.drawer_loot) + 2), mix(uint64_t(v.markers) + 4), mix(uint64_t(v.dialog_first + 1)), mix(uint64_t(v.dex_sel + 1)), mix(uint64_t(v.dex_sort)), mix(uint64_t(v.dex_reverse) + 20), mix(uint64_t(v.dex_filters) + 8), mix(uint64_t(v.dex_races) + 12), mix(uint64_t(v.dex_rail + 1) + 16);
     for (int race : v.dex_folded) mix(uint64_t(race) + 32);
     for (int id : v.wearable) mix(uint64_t(id));
     for (auto& f : v.fx) { mix(uint64_t(f.unit)), mix(uint64_t(f.slot + 1)); for (char ch : f.text) mix(uint64_t(uint8_t(ch))); }
@@ -1050,7 +1050,7 @@ void StepTalk(Instance* in, const ffr::TalkState& t, ffr::GameState& s) {
         k.off_ms = 0;
         const ffr::View kept = v;  // (the Bestiary's sort and filters hold for the launch)
         v = ffr::View{};
-        v.dex_sort = kept.dex_sort, v.dex_filters = kept.dex_filters, v.dex_folded = kept.dex_folded;
+        v.dex_sort = kept.dex_sort, v.dex_reverse = kept.dex_reverse, v.dex_filters = kept.dex_filters, v.dex_folded = kept.dex_folded, v.dex_races = kept.dex_races;
         in->dex = {};
         in->battle_changes = {};
     }
@@ -1169,7 +1169,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         if (in->wframe.mode != 2 || in->frame.mode == 2) in->world_view = false;
         StepTalk(in, talk, s);
         ffr::NoteEnemies(in->dex, s.battle, s.in_battle, s.map);
-        s.bestiary = ffr::SortBestiary(ffr::MergeBestiary(in->dex.entries, s), in->view.dex_sort, Words(in));
+        s.bestiary = ffr::DexOrder(ffr::MergeBestiary(in->dex.entries, s), in->view, Words(in));
         ffr::NoteBattleChanges(in->battle_changes, s);
         ffr::NoteBattleStats(in->stats, s, NowMs(), in->field_seen);
         in->field_seen = s.in_game && s.save_ok && !s.in_battle;
@@ -1547,7 +1547,10 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
     host->publish_i64(host->userdata, "ffr.party_detail", tab == ffr::kTabParty && in->view.member >= 0);
     host->publish_i64(host->userdata, "ffr.items", tab == ffr::kTabItems && in->state.save_ok);
     host->publish_i64(host->userdata, "ffr.quests", tab == ffr::kTabQuests && in->state.save_ok);
-    host->publish_i64(host->userdata, "ffr.bestiary", tab == ffr::kTabBestiary && in->state.save_ok);
+    const bool bestiary = tab == ffr::kTabBestiary && in->state.save_ok;
+    host->publish_i64(host->userdata, "ffr.bestiary", bestiary);
+    host->publish_i64(host->userdata, "ffr.dex.races", bestiary && in->view.dex_races);  // (the list's two regions, and the rail)
+    host->publish_i64(host->userdata, "ffr.dex.flat", bestiary && !in->view.dex_races);
     host->publish_i64(host->userdata, "ffr.tabs", in->state.in_game && in->state.save_ok && !in->state.in_battle);
     host->publish_i64(host->userdata, "ffr.dialog", tab == ffr::kTabDialog);
     host->publish_i64(host->userdata, "ffr.in_battle", in->state.in_battle && !in->state.result.showing);  // (the view switch: not over the results)
@@ -1824,11 +1827,12 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
             v.dex_sel = v.dex_sel == e.id ? -1 : e.id;
             Play(in, v.dex_sel < 0 ? kSndCancel : kSndCursor);
         }
-    } else if (a == "dsort") {  // a tab of the Bestiary's sorts: its sort, the list in its order at once, from its top
-        if (v.tab != ffr::kTabBestiary || arg < 0 || arg >= ffr::kDexSortCount || arg == v.dex_sort) return EDEN_DSMOD_FALSE;
+    } else if (a == "dsort") {  // a tab of the Bestiary's sorts: its sort (the shown one again: the other way), the list at once, from its top
+        if (v.tab != ffr::kTabBestiary || arg < 0 || arg >= ffr::kDexSortCount) return EDEN_DSMOD_FALSE;
+        v.dex_reverse = arg == v.dex_sort && !v.dex_reverse;
         v.dex_sort = int(arg);
         ++in->dex_reset;  // (the list from its top)
-        in->state.bestiary = ffr::SortBestiary(ffr::MergeBestiary(in->dex.entries, in->state), v.dex_sort, Words(in));
+        in->state.bestiary = ffr::DexOrder(ffr::MergeBestiary(in->dex.entries, in->state), v, Words(in));
         Play(in, kSndCursor);
     } else if (a == "drail") {  // a cell of the Bestiary's rail: the list to its group's header, the cell lit
         const auto races = ffr::DexRaces(in->state, v);
@@ -1842,9 +1846,15 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
                 break;
             }
         Play(in, kSndCursor);
-    } else if (a == "dfilter") {  // a filter of the Bestiary (0 Boss, 1 Here, 2 Undefeated): on or off, the list from its top
+    } else if (a == "draces") {  // Races: the Bestiary's groups and their rail, or one list in the sort's order; the list from its top
+        if (v.tab != ffr::kTabBestiary) return EDEN_DSMOD_FALSE;
+        v.dex_races = !v.dex_races;
+        ++in->dex_reset;
+        in->state.bestiary = ffr::DexOrder(ffr::MergeBestiary(in->dex.entries, in->state), v, Words(in));
+        Play(in, kSndCursor);
+    } else if (a == "dfilter") {  // a filter of the Bestiary (0 Boss, 1 Here): on or off, the list from its top
         const bool here_off = arg == 1 && !ffr::DexHereKnown(in->state) && !(v.dex_filters & ffr::kDexHere);
-        if (v.tab != ffr::kTabBestiary || arg < 0 || arg > 2 || here_off) return EDEN_DSMOD_FALSE;
+        if (v.tab != ffr::kTabBestiary || arg < 0 || arg > 1 || here_off) return EDEN_DSMOD_FALSE;
         v.dex_filters ^= 1 << arg;
         ++in->dex_reset;
         // the choice stays on a monster still shown, else goes to the first one shown

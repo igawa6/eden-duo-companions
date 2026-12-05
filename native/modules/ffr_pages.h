@@ -30,7 +30,9 @@ struct View {
     // Bestiary: the enemy shown (its unit id, -1 none: the choice stays with the enemy as the list grows; the host scrolls the list)
     int dex_sel = -1;
     int dex_sort = 0;  // DexSort, kept for the launch (another game keeps it)
+    bool dex_reverse = false;  // the sort the other way round from its first (its tab tapped again; another tab: first way again)
     int dex_filters = 0;  // DexFilter bits, kept for the launch too
+    bool dex_races = true;  // Races: the list in groups by race, with their rail (off: one list in the sort's order); kept likewise
     int dex_rail = -1;    // the group the rail jumped to last (its race value; -1 none): its cell lit
     std::vector<int> dex_folded;  // the groups folded to their header (race values), kept for the launch
     bool drawer_monsters = false, drawer_loot = false;  // the Map tab's drawers, open (closed at each launch and game)
@@ -99,7 +101,7 @@ constexpr int kDialogStripH = 128, kDialogStripMax = 512, kDialogEarlierH = kDia
 // The Bestiary tab: the enemy list on the left, the card on the right. The list is the host's own scroll region (kDexList*): one
 // module picture per row, kDexRowH tall, a tap naming its row; the region's rows are 1 px, so that a jump sets its exact offset.
 constexpr int kDexX = 30, kDexY = 132, kDexW = 500, kDexRowH = 84;
-// Above the list: a tab per sort (kDexTab*), then a row of filters and the count (kDexInfo*)
+// Above the list: a tab per sort (kDexTab*), then the row of toggles (kDexInfo*)
 constexpr int kDexTabY = kDexY, kDexTabH = 64, kDexTabW = kDexW / 4, kDexInfoY = kDexTabY + kDexTabH + 8, kDexInfoH = 64;
 constexpr int kDexListY = kDexInfoY + kDexInfoH + 8, kDexListH = kTabBarY - 16 - kDexListY;
 // Beside the list, on its left, the rail of the groups shown (its own scroll region: a cell each, kDexRailH tall), the list right of it
@@ -109,11 +111,11 @@ struct DexRow;
 // The entry (index in GameState::bestiary) of the list's row `row`, -1 for a header or a row the list does not have
 int DexEntryAt(const GameState& s, const View& v, int row);
 // The Bestiary's filters (View::dex_filters, bits), combined in the list: the bosses; the monsters met on the player's map (this
-// launch's battles; no effect while the map is not known); those never won against (no record included). Each a tap in the row
-// under the tabs (kDexFilter*, kDexInfoY).
-enum DexFilter { kDexBoss = 1, kDexHere = 2, kDexUndefeated = 4 };
-constexpr const char* kDexFilterNames[3] = {"Boss", "Here", "Undefeated"};
-constexpr int kDexFilterX[3] = {kDexX, kDexX + 124, kDexX + 248}, kDexFilterW[3] = {120, 120, 160};
+// launch's battles; no effect while the map is not known). Under the tabs, after "Toggles :", a tap each: Races (View::dex_races),
+// then Boss and Here (kDexToggle*, kDexInfoY).
+enum DexFilter { kDexBoss = 1, kDexHere = 2 };
+constexpr const char* kDexToggleNames[3] = {"Races", "Boss", "Here"};
+constexpr int kDexToggleX[3] = {kDexX + 112, kDexX + 236, kDexX + 360}, kDexToggleW = 120;
 bool DexHereKnown(const GameState& s);
 int DexHiding(const BestiaryEntry& e, const GameState& s, int filters);  // the filters that leave it out (0: shown)
 // The list as it shows: the entries the filters keep, in their groups, a header above each (none for a group with nothing shown); a
@@ -125,8 +127,9 @@ std::vector<Race> DexRaces(const GameState& s, const View& v);
 std::string RailKey(const Race& r, const View& v);
 Canvas RailPicture(const std::string& key, const Art& a);
 std::string RailLabel(const Art& a, const Race& r);
-// A row's picture: its key ("dx:..." under module:ffr:) names what it shows (a header: its race and count; an entry: chosen, boss,
-// level, face, id), so a new choice re-keys two rows alone; the picture is drawn from the key (kDexW x kDexRowH)
+// A row's picture: its key ("dx:..." under module:ffr:) names what it shows (a header: its race and count; an entry: the list's width,
+// chosen, boss, level, face, id), so a new choice re-keys two rows alone; the picture is drawn from the key (kDexListW x kDexRowH
+// beside the rail, kDexW x kDexRowH without it)
 std::string DexRowKey(const GameState& s, const View& v, const DexRow& r);
 Canvas DexRowPicture(const std::string& key, const Art& a);
 // A jump to row `row`: the follow target (a pixel of the region's content, applied right after its reset, offset 0) that shows the row
@@ -140,12 +143,17 @@ struct DexRow {
     bool header = false;
 };
 std::vector<DexRow> DexRows(const std::vector<BestiaryEntry>& dex);
-// The Bestiary's sorts (View::dex_sort), a tab each above the list: the order met, the name, the level (lowest first),
-// the wins (most first); the groups stay, and the bosses lead their group in each. The list is sorted by the module, which has the
-// names (GameState::bestiary is in the page's order).
-enum DexSort { kDexByEncounter = 0, kDexByName, kDexByLevel, kDexByWins, kDexSortCount };
-constexpr const char* kDexSortNames[kDexSortCount] = {"Encounter", "Name", "Level", "Wins"};
-std::vector<BestiaryEntry> SortBestiary(std::vector<BestiaryEntry> list, int sort, const Art& a);
+// The Bestiary's sorts (View::dex_sort), a tab each above the list: the last battle first (BestiaryEntry::recent), the name, the
+// level (lowest first), the wins (most first); View::dex_reverse the other way round, an arrow on the tab giving the key's way.
+// The list is sorted by the module, which has the names (GameState::bestiary is in the page's order).
+enum DexSort { kDexByRecent = 0, kDexByName, kDexByLevel, kDexByWins, kDexSortCount };
+constexpr const char* kDexSortNames[kDexSortCount] = {"Recent", "Name", "Level", "Wins"};
+// The list in the view's sort and way alone (equal keys keep their order; unknown values, no name and no battle dated in this
+// launch for Recent, last either way)
+std::vector<BestiaryEntry> SortBestiary(std::vector<BestiaryEntry> list, const View& v, const Art& a);
+// The list as the view orders it: with Races, in its groups (GroupBestiary), the bosses first in each, then the sort; without, the
+// sort alone
+std::vector<BestiaryEntry> DexOrder(std::vector<BestiaryEntry> list, const View& v, const Art& a);
 // A race's name as the game words it (ST_UI_Libra UI_Libra_Race_<entry>), else its entry name; "Other" without a race
 std::string RaceLabel(const Art& a, const Race& r);
 

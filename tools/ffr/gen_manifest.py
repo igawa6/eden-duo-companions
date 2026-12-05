@@ -211,20 +211,28 @@ def main():
     RAIL_W, RAIL_H = 88, 68
     actions["drail"] = {"kind": "module", "action": "drail", "argument": "$payload"}
     widgets.append({"type": "image", "rect": [DEX_X, DEX_LIST_Y, RAIL_W, RAIL_H], "src_bind": "ffr.dex.rail{i}", "src_hold": False,
-                    "need_bind": "ffr.bestiary", "repeat": 32, "repeat_bind": "ffr.dex.rails", "repeat_dy": RAIL_H,
+                    "need_bind": "ffr.dex.races", "repeat": 32, "repeat_bind": "ffr.dex.rails", "repeat_dy": RAIL_H,
                     "on_tap": "drail", "payload": "{i}", "id": "ffr_rail_{i}",
                     "scroll": {"id": "ffr.rail", "rect": [DEX_X, DEX_LIST_Y, RAIL_W, DEX_LIST_H], "row_h": RAIL_H,
-                               "count_bind": "ffr.dex.rails", "show_bind": "ffr.bestiary", "fling": True}})
+                               "count_bind": "ffr.dex.rails", "show_bind": "ffr.dex.races", "fling": True}})
+    # The list in one of two regions, as Races asks (ffr.dex.races: right of the rail; ffr.dex.flat: one list, over the rail's place
+    # too), the same rows, jump and reset in each
     DEX_LIST_X, DEX_LIST_W = DEX_X + RAIL_W + 8, DEX_W - RAIL_W - 8
-    widgets.append({"type": "image", "rect": [DEX_LIST_X, DEX_LIST_Y, DEX_LIST_W, DEX_ROW_H], "src_bind": "ffr.dex.row{i}", "src_hold": False,
-                    "need_bind": "ffr.bestiary", "repeat": DEX_MAX_ROWS, "repeat_bind": "ffr.dex.n", "repeat_dy": DEX_ROW_H,
-                    "on_tap": "drow", "payload": "{i}", "id": "ffr_dex_{i}",
-                    "scroll": {"id": "ffr.dex", "rect": [DEX_LIST_X, DEX_LIST_Y, DEX_LIST_W, DEX_LIST_H], "row_h": 1, "count_bind": "ffr.dex.h",
-                               "follow_bind": "ffr.dex.follow", "reset_bind": "ffr.dex.reset", "show_bind": "ffr.bestiary",
-                               "fling": True, "bar": "#FFE0B860", "bar_track": "#40FFFFFF", "bar_w": 6}})
-    for i, (fx, fw) in enumerate(((DEX_X, 120), (DEX_X + 124, 120), (DEX_X + 248, 160))):  # the filters (kDexFilterX, kDexFilterW)
+    for gate, region, x, w, ids in (("ffr.dex.races", "ffr.dex", DEX_LIST_X, DEX_LIST_W, "ffr_dex_{i}"),
+                                    ("ffr.dex.flat", "ffr.dex.flat", DEX_X, DEX_W, "ffr_dexf_{i}")):
+        widgets.append({"type": "image", "rect": [x, DEX_LIST_Y, w, DEX_ROW_H], "src_bind": "ffr.dex.row{i}", "src_hold": False,
+                        "need_bind": gate, "repeat": DEX_MAX_ROWS, "repeat_bind": "ffr.dex.n", "repeat_dy": DEX_ROW_H,
+                        "on_tap": "drow", "payload": "{i}", "id": ids,
+                        "scroll": {"id": region, "rect": [x, DEX_LIST_Y, w, DEX_LIST_H], "row_h": 1, "count_bind": "ffr.dex.h",
+                                   "follow_bind": "ffr.dex.follow", "reset_bind": "ffr.dex.reset", "show_bind": gate,
+                                   "fling": True, "bar": "#FFE0B860", "bar_track": "#40FFFFFF", "bar_w": 6}})
+    # after "Toggles :", Races then the filters Boss and Here (kDexToggleX, kDexToggleW)
+    TOGGLE_Y, TOGGLE_W = DEX_TAB_Y + DEX_TAB_H + 8, 120
+    actions["draces"] = {"kind": "module", "action": "draces", "argument": 0}
+    widgets.append(tap([DEX_X + 112, TOGGLE_Y, TOGGLE_W, DEX_INFO_H], "draces", "ffr.bestiary", haptic="light"))
+    for i in range(2):
         actions[f"dfilter{i}"] = {"kind": "module", "action": "dfilter", "argument": i}
-        widgets.append(tap([fx, DEX_TAB_Y + DEX_TAB_H + 8, fw, DEX_INFO_H], f"dfilter{i}", "ffr.bestiary", haptic="light"))
+        widgets.append(tap([DEX_X + 236 + i * 124, TOGGLE_Y, TOGGLE_W, DEX_INFO_H], f"dfilter{i}", "ffr.bestiary", haptic="light"))
     for i in range(4):  # (kDexSortCount)
         actions[f"dsort{i}"] = {"kind": "module", "action": "dsort", "argument": i}
         widgets.append(tap([DEX_X + i * DEX_TAB_W, DEX_TAB_Y, DEX_TAB_W, DEX_TAB_H], f"dsort{i}", "ffr.bestiary", haptic="light"))

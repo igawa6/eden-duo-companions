@@ -138,7 +138,7 @@ uint64_t GameState::Hash() const {
     for (auto& m : stats.members) mix(&m, sizeof m);
     for (auto& [id, wins] : stats.wins_before) mix(&id, 4), mix(&wins, 4);
     for (const auto& e : bestiary) {
-        mix(&e.id, 4), mix(&e.seen, 4), mix(&e.level, 4), mix(&e.max_hp, 4), mix(&e.defeats, 4), mix(&e.aff.ok, 1), mix(e.aff.of, 9);
+        mix(&e.id, 4), mix(&e.seen, 4), mix(&e.recent, 4), mix(&e.level, 4), mix(&e.max_hp, 4), mix(&e.defeats, 4), mix(&e.aff.ok, 1), mix(e.aff.of, 9);
         mix(&e.race.value, 4), mix(e.race.name.data(), e.race.name.size()), mix(&e.exp, 4), mix(&e.gil, 4), mix(&e.drops, sizeof e.drops);
         for (const auto& [id, label] : e.locations) {
             mix(&id, 4);
@@ -3379,6 +3379,7 @@ void NoteEnemies(BestiaryLog& b, const std::vector<BattleUnit>& battle, bool in_
     }
     if (!b.in_battle) {
         b.in_battle = true;
+        ++b.battles;
         b.battle_map = map.map_id > 0 ? map.map_id : b.field_map;
         b.battle_name = map.map_id > 0 ? map.name : b.field_name;
     }
@@ -3392,6 +3393,7 @@ void NoteEnemies(BestiaryLog& b, const std::vector<BattleUnit>& battle, bool in_
         if (it == b.entries.end()) it = b.entries.insert(b.entries.end(), BestiaryEntry{u.id});
 
         // what the battle shows of it now
+        it->recent = b.battles;
         if (u.level > 0) it->level = u.level;
         if (u.max_hp > 0) it->max_hp = u.max_hp;
         if (u.max_mp > 0) it->max_mp = u.max_mp;
