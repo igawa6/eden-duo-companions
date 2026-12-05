@@ -14,6 +14,7 @@
 #include "core/mods/dsmod_module_abi.h"
 #include "core/mods/dsmod_module_extensions.h"
 #include "ffr_assets.h"
+#include "ffr_minimap.h"
 #include "ffr_pages.h"
 #include "ffr_reader.h"
 #include "ffr_rich.h"
@@ -57,6 +58,47 @@ void Abi() {
     CHECK(instance);
     CHECK(ext->on_action(instance, "hud", 0) == EDEN_DSMOD_FALSE);
     api->destroy(instance);
+}
+
+void MinimapModes() {
+    ffr::MinimapSwitch hud;
+    CHECK(!hud.Tap(2000));
+    CHECK(!hud.Observe(10, 100, false, true, true, 2200));
+    CHECK(hud.Tap(2300) && !hud.Tap(2301));
+    CHECK(hud.Observe(10, 100, false, true, true, 2400));
+    CHECK(!hud.Observe(10, 100, true, true, true, 2600));
+    CHECK(std::string(hud.Icon()) == "btn:hud_off");
+    // A replacement field widget on the same map (menu, battle, reopening Map) is not a transition.
+    CHECK(!hud.Observe(-1, 0, false, false, true, 2800));
+    CHECK(!hud.Observe(10, 101, true, true, true, 3800));
+    CHECK(hud.mode == ffr::MinimapSwitch::Zone);
+    CHECK(!hud.Observe(11, 102, false, true, true, 4200));
+    CHECK(hud.mode == ffr::MinimapSwitch::Shown);
+
+    CHECK(hud.Tap(5000) && hud.Observe(11, 102, false, true, true, 5100));
+    CHECK(!hud.Observe(11, 102, true, true, true, 5300));
+    CHECK(hud.Tap(5400) && hud.mode == ffr::MinimapSwitch::Auto);
+    CHECK(std::string(hud.Icon()) == "btn:hud_auto_off");
+    // Manual RS shows it here. Auto is armed for the next map.
+    CHECK(!hud.Observe(11, 102, false, true, true, 7000));
+    CHECK(std::string(hud.Icon()) == "btn:hud_auto");
+    CHECK(!hud.Observe(12, 103, false, false, true, 8000));
+    CHECK(!hud.Tap(8100));
+    CHECK(!hud.Observe(12, 103, false, true, false, 24000));
+    CHECK(hud.Observe(12, 103, false, true, true, 24200));
+    CHECK(!hud.Observe(12, 103, false, true, true, 24400));
+    CHECK(!hud.Observe(12, 103, true, true, true, 24600));
+    CHECK(hud.Tap(25000));
+    CHECK(hud.Observe(12, 103, true, true, true, 25200));
+    CHECK(!hud.Observe(12, 103, false, true, true, 25400));
+    CHECK(std::string(hud.Icon()) == "btn:hud");
+
+    // A late new HUD must not consume the old widget's visibility.
+    hud.mode = ffr::MinimapSwitch::Auto;
+    CHECK(!hud.Observe(13, 103, true, true, true, 29000));
+    CHECK(hud.Observe(13, 104, false, true, true, 29200));
+    CHECK(!hud.Observe(13, 104, false, true, true, 45000));
+    CHECK(!hud.Observe(13, 104, false, true, true, 47000));
 }
 
 void Strings() {
@@ -3376,6 +3418,7 @@ int main(int argc, char** argv) {
     SessionChecks();
 #endif
     Abi();
+    MinimapModes();
     Strings();
     Locres();
     Lists();

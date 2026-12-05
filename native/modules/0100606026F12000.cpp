@@ -26,6 +26,7 @@
 #include "ffr_assets.h"
 #include "ffr_draw.h"
 #include "ffr_helper_mailbox.h"
+#include "ffr_minimap.h"
 #include "ffr_pages.h"
 #include "ffr_reader.h"
 #include "ffr_rich.h"
@@ -436,16 +437,7 @@ struct Instance {
     uint64_t helper_beat_ms = 0;
     bool helper_logged = false;
     bool HelperAlive(uint64_t now) const { return helper.Bound() && helper_beat_ms && now - helper_beat_ms < 1000; }
-    // The game's minimap on the top screen, as its own switch (RS in the field) leaves it: known (there is a field HUD), hidden. A
-    // tap on the Map tab's switch asks for that same RS press (toggle), sent once the field is free; pressed_ms paces them.
-    // The game shows its minimap again in each new zone (a new WBP_MiniMap): want_hidden keeps the player's last choice, and for
-    // a while after the minimap comes back (restore_until) RS is pressed for them until it matches.
-    struct Hud {
-        bool known = false, hidden = false, field = false, toggle = false;
-        bool chosen = false, want_hidden = false;
-        uint64_t inner = 0;
-        uint64_t check_ms = 0, pressed_ms = 0, toggle_ms = 0, restore_until = 0;
-    } hud;
+    ffr::MinimapSwitch hud;
     // The minimap's encounter sensor, read 10 times a second while the map is up: the pulse around the player on our map
     ffr::EncounterSensor sensor;
     // The game starts the count over the moment a random battle triggers, a second or so before the battle shows: a fall from
@@ -875,39 +867,24 @@ void StepJobs(Instance* in, const EdenDsmodHostApi* host) {
 // disagree.
 constexpr uint8_t kCollapsed = 1;
 void StepMinimap(Instance* in, const EdenDsmodHostApi* host) {
-    Instance::Hud& h = in->hud;
+    auto& h = in->hud;
     const uint64_t now = NowMs();
-    if (h.toggle && now - h.toggle_ms > 1500) h.toggle = false;  // (not free in time: dropped, the switch stays as the game has it)
-    if (!in->reader_ok || (!h.toggle && now - h.check_ms < 200)) return;  // (a pending restore is checked at the usual pace)
+    if (!in->reader_ok || now - h.check_ms < 200) return;
     h.check_ms = now;
     ffr::Minimap mm;
     ffr::UiState ui;
     const bool ok = in->reader.ReadMinimap(host, mm, &ui) && mm.inner && mm.inner_vis;
-    const bool hidden = ok && mm.inner_vis == kCollapsed;
     const bool field = ok && ui.Free() && !in->state.in_battle && !in->travel.Busy() && !in->drive.kind;
-    const bool fresh = ok && (!h.known || mm.inner != h.inner);  // a minimap (back) on screen: a new zone, or after a load
-    if (ok && !fresh && hidden != h.hidden) {  // switched on the same minimap: the player's choice (by RS, or our switch)
-        Log(host, EDEN_DSMOD_LOG_INFO, std::string("minimap: ") + (hidden ? "hidden" : "shown") + " by the game's switch");
-        h.chosen = true, h.want_hidden = hidden, h.restore_until = 0;
-    } else if (fresh) {
-        if (!h.chosen) h.chosen = true, h.want_hidden = hidden;
-        else if (hidden != h.want_hidden) {
-            h.restore_until = now + 15000;
-            Log(host, EDEN_DSMOD_LOG_INFO, std::string("minimap: new zone, putting it back ") + (h.want_hidden ? "hidden" : "shown"));
-        }
-    }
-    if (ok) h.inner = mm.inner;
-    if (ok != h.known || hidden != h.hidden || field != h.field) {
-        h.known = ok, h.hidden = hidden, h.field = field;
-        ++in->map_serial;
-    }
-    if (h.restore_until && (now > h.restore_until || (ok && hidden == h.want_hidden))) h.restore_until = 0;
-    const bool restore = h.restore_until && ok && hidden != h.want_hidden && now - h.pressed_ms > 1500;
-    if ((h.toggle || restore) && field && in->press == kBtnNone && now - h.pressed_ms > 600) {
+    const auto& map = in->state.map;
+    const int zone = !in->state.in_battle && map.valid ? map.map_id : -1;
+    const bool old_known = h.known, old_hidden = h.hidden, old_field = h.field;
+    const auto old_mode = h.mode;
+    if (h.Observe(zone, ok ? mm.inner : 0, ok && mm.inner_vis == kCollapsed, field, in->press == kBtnNone, now)) {
         in->press = kBtnRS;
-        if (h.toggle) Play(in, kSndCursor);
-        h.toggle = false, h.pressed_ms = now;
+        if (h.tapped) Play(in, kSndCursor);
     }
+    if (old_known != h.known || old_hidden != h.hidden || old_field != h.field || old_mode != h.mode)
+        ++in->map_serial;
 }
 
 // What the Items tab shows of the game and the helper (state_mu held, every tick)
@@ -1043,6 +1020,7 @@ void StepTalk(Instance* in, const ffr::TalkState& t, ffr::GameState& s) {
         if (!t.load_menu) k.loading = false;
     }
     if (fresh) {
+        in->hud = {};
         k.seed_pending = true;
         k.on = k.automatic = false;
         k.off_ms = 0;
@@ -1240,8 +1218,8 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
     {  // the minimap switch under the zoom buttons: the game's own minimap switch, as it stands (dimmed while it can't be pressed)
         const auto& h = in->hud;
         host->publish_i64(host->userdata, "ffr.map.hud", on_map);
-        host->publish_i64(host->userdata, "ffr.map.hud_tap", on_map && h.known && h.field);
-        if (on_map) host->publish_text(host->userdata, "ffr.map.hud_src", (std::string(kKeys) + (!h.known ? "btn:hud_na" : h.hidden ? "btn:hud_off" : "btn:hud") + (h.known && !h.field ? ":dim" : "")).c_str());
+        host->publish_i64(host->userdata, "ffr.map.hud_tap", on_map && h.known && h.field && !h.pending);
+        if (on_map) host->publish_text(host->userdata, "ffr.map.hud_src", (std::string(kKeys) + h.Icon() + (h.known && !h.field ? ":dim" : "")).c_str());
     }
     if (on_map) {
         // The player 30 times a second; the last position is published on every tick, as the host keeps nothing between samples
@@ -1632,8 +1610,8 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         OpenBestiary(in, monsters[size_t(row)]->id);
         Play(in, kSndCursor);
     } else if (a == "hud") {  // the minimap switch: the game's own RS press, sent by StepMinimap once the field is free
-        if (!in->hud.known || !in->hud.field || in->hud.toggle) return EDEN_DSMOD_FALSE;
-        in->hud.toggle = true, in->hud.toggle_ms = NowMs();
+        if (!in->hud.Tap(NowMs())) return EDEN_DSMOD_FALSE;
+        ++in->map_serial;
     } else if (a == "zoom") {  // the map's following zoom: in (> 0) or out, refused at the limit
         const int kind = in->frame.mode == 2 || (in->world_view && in->frame.mode == 1) ? 1 : 0;
         const double z = std::clamp(in->zoom[kind] * (arg > 0 ? kZoomStep : 1 / kZoomStep), kZoomMin[kind], kZoomMax[kind]);
@@ -2077,8 +2055,9 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
     }
     if (k.rfind("btn:", 0) == 0) {  // a round map button: zoom in, zoom out
         ffr::Canvas c(96, 96);
-        c.Disc(48, 48, 44, ffr::C(0xFF5EC4E6));
-        c.Disc(48, 48, 41, ffr::C(0xF0101E28));
+        const bool gray = k.rfind("btn:hud_auto", 0) == 0;
+        c.Disc(48, 48, 44, gray ? ffr::C(0xFFACACAC) : ffr::C(0xFF5EC4E6));
+        c.Disc(48, 48, 41, gray ? ffr::C(0xF01B1B1B) : ffr::C(0xF0101E28));
         const ffr::Rgba ink = ffr::C(0xFFF2F5F7);
         const std::string b = k.substr(4);
         if (b == "in" || b == "out") c.Fill(28, 45, 40, 6, ink);
@@ -2099,12 +2078,14 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         if (b.rfind("hud", 0) == 0) {  // the game's minimap: hud (shown), hud_off (hidden: struck through), hud_na (no field HUD);
             // ":dim": the switch can't be pressed now (a menu, a talk, a battle): dimmed, as it stands
             const bool dim = b.size() > 4 && b.compare(b.size() - 4, 4, ":dim") == 0;
-            const bool off = b.rfind("hud_off", 0) == 0, na = b.rfind("hud_na", 0) == 0 || dim;
-            const ffr::Rgba fg = na ? ffr::C(0xFF6A7884) : ink, bgc = ffr::C(0xF0101E28);
+            const bool automatic = b.rfind("hud_auto", 0) == 0;
+            const bool off = b.rfind("hud_off", 0) == 0 || b.rfind("hud_auto_off", 0) == 0, na = b.rfind("hud_na", 0) == 0 || dim;
+            const ffr::Rgba fg = automatic ? ffr::C(0xFFA0A0A0) : na ? ffr::C(0xFF6A7884) : ink, bgc = ffr::C(0xF0101E28);
+            const ffr::Rgba face = automatic ? ffr::C(0xFF383838) : ffr::C(0xFF1E3A4C);
             c.Disc(48, 48, 24, fg);  // a round minimap with the player's arrow in it
-            c.Disc(48, 48, 20, ffr::C(0xFF1E3A4C));
-            c.Triangle(48, 34, 39, 58, 57, 58, na ? fg : ffr::C(0xFFE6C36B));
-            c.Triangle(48, 52, 41, 58, 55, 58, ffr::C(0xFF1E3A4C));
+            c.Disc(48, 48, 20, face);
+            c.Triangle(48, 34, 39, 58, 57, 58, automatic ? ffr::C(0xFFDDDDDD) : na ? fg : ffr::C(0xFFE6C36B));
+            c.Triangle(48, 52, 41, 58, 55, 58, face);
             if (off)  // a stroke from the upper left to the lower right, on a dark edge so it reads over the icon
                 for (int i = -3; i <= 3; ++i) {
                     const float w = std::abs(i) == 3 ? 0.f : 1.f;
