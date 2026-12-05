@@ -93,6 +93,22 @@ void MinimapModes() {
     CHECK(!hud.Observe(12, 103, false, true, true, 25400));
     CHECK(std::string(hud.Icon()) == "btn:hud");
 
+    // A replacement field HUD can reset its visibility after combat on the same map.
+    ffr::MinimapSwitch resumed;
+    CHECK(!resumed.Observe(30, 200, true, true, true, 5000));
+    CHECK(resumed.mode == ffr::MinimapSwitch::Zone);
+    CHECK(!resumed.Observe(-1, 0, false, false, true, 5500));
+    CHECK(resumed.Observe(30, 201, false, true, true, 6000));
+    CHECK(!resumed.Observe(30, 201, true, true, true, 6200));
+    CHECK(resumed.Tap(6500) && resumed.mode == ffr::MinimapSwitch::Auto);
+    CHECK(!resumed.Observe(30, 201, false, true, true, 6800));  // manual RS
+    CHECK(!resumed.Observe(-1, 0, false, false, true, 7100));
+    CHECK(resumed.Observe(30, 202, true, true, true, 8000));
+    CHECK(!resumed.Observe(30, 202, false, true, true, 8200));
+    CHECK(std::string(resumed.Icon()) == "btn:hud_auto");
+    CHECK(resumed.Observe(31, 203, false, true, true, 10000));
+    CHECK(!resumed.Observe(31, 203, true, true, true, 10200));
+
     // A late new HUD must not consume the old widget's visibility.
     hud.mode = ffr::MinimapSwitch::Auto;
     CHECK(!hud.Observe(13, 103, true, true, true, 29000));
