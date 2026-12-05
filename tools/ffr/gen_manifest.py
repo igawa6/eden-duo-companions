@@ -159,24 +159,45 @@ def main():
     for i in range(2):
         actions[f"vview{i}"] = {"kind": "module", "action": "vview", "argument": i}
         widgets.append(tap([VSX + i * (VSW + 8), VSY - 8, VSW, VSH + 16], f"vview{i}", "ffr.victory", haptic="light"))
-    # The conversation log: a swipe goes back through it (down: earlier lines), Latest jumps to the newest (kDialog*)
-    actions["dscroll_back"] = {"kind": "module", "action": "dscroll", "argument": 1}
-    actions["dscroll_fwd"] = {"kind": "module", "action": "dscroll", "argument": -1}
+    # The conversation log (ffr_pages.h kDialog*): its window as one module picture in 128 px strips that the host scrolls itself, rows
+    # of 1 px (ffr.dlog.h: its height) so that the module's follow (ffr.dlog.follow, its last pixel while the window follows the log)
+    # keeps the newest line in view, and Latest or the opening of the tab (ffr.dlog.reset) starts it again there; fling and a bar.
+    # The first strip's tap is Earlier (the module refuses the others). Latest below the region: a touch on the list holds off the
+    # host's follow for a moment.
+    DLOG_Y, DLOG_STRIP, DLOG_MAX, LATEST_Y, LATEST_H = HEADER_H + 6, 128, 512, TAB_Y - 86, 76
+    actions["dearlier"] = {"kind": "module", "action": "dearlier", "argument": "$payload"}
     actions["dlatest"] = {"kind": "module", "action": "dlatest", "argument": 0}
-    # (one area for the whole log: a tap there is Latest, which the module refuses while the log already shows the newest line)
-    widgets.append(tap([0, HEADER_H, W, TAB_Y - HEADER_H], "dlatest", "ffr.dialog",
-                       on_swipe_down="dscroll_back", on_swipe_up="dscroll_fwd"))
+    widgets.append({"type": "image", "rect": [0, DLOG_Y, W, DLOG_STRIP], "src_bind": "ffr.dlog.{i}", "need_bind": "ffr.dialog",
+                    "repeat": DLOG_MAX, "repeat_bind": "ffr.dlog.n", "repeat_dy": DLOG_STRIP, "on_tap": "dearlier", "payload": "{i}",
+                    "id": "ffr_dlog_{i}",
+                    "scroll": {"id": "ffr.dlog", "rect": [0, DLOG_Y, W, LATEST_Y - 8 - DLOG_Y], "row_h": 1, "count_bind": "ffr.dlog.h",
+                               "follow_bind": "ffr.dlog.follow", "reset_bind": "ffr.dlog.reset", "show_bind": "ffr.dialog",
+                               "fling": True, "bar": "#FFE0B860", "bar_track": "#40FFFFFF", "bar_w": 6}})
+    widgets.append(tap([0, LATEST_Y - 4, W, LATEST_H], "dlatest", "ffr.dialog", haptic="light"))
     tw = (W - 60) // 4
     for i in range(4):
         actions[f"cat{i}"] = {"kind": "module", "action": "cat", "argument": i}
         widgets.append(tap([30 + i * tw, 128, tw, 76], f"cat{i}", "ffr.items"))
     actions["scroll_down"] = {"kind": "module", "action": "scroll", "argument": 1}
     actions["scroll_up"] = {"kind": "module", "action": "scroll", "argument": -1}
-    # Below the categories, the module hit-tests the tap (its layout changes with the category: the item list and the party,
-    # the equipment's members, slots and choices); a swipe scrolls the list
+    # Below the categories, the module hit-tests the tap (its layout changes with the category: the party's cards, the equipment's
+    # members and slots)
     actions["itap"] = {"kind": "module", "action": "itap", "argument": "$payload"}
-    widgets.append(tap([0, ROW_Y, W, TAB_Y - ROW_Y], "itap", "ffr.items", payload="$tap",
-                       on_swipe_up="scroll_down", on_swipe_down="scroll_up"))
+    widgets.append(tap([0, ROW_Y, W, TAB_Y - ROW_Y], "itap", "ffr.items", payload="$tap"))
+    # Over it, the open list in the host's own scroll region (ffr_pages.h ItemRowKeys, kItemMaxRows, kItemListW, kEqRowW), one per
+    # layout: Items (5 rows), the equipment's choices (5, kEqList*), Key Items and Artifacts (7). One module picture per row, its tap
+    # naming its row (the topmost widget takes the tap: itap keeps the rest); a new category, member or slot back to the top
+    # (ffr.items.reset); fling and a bar
+    ITEM_MAX_ROWS, EQ_X, EQ_Y, EQ_ROW_H = 1024, 548 + 10, 388, 112
+    actions["irow"] = {"kind": "module", "action": "irow", "argument": "$payload"}
+    for gate, (x, y, w, h, rows) in (("ffr.items.use", (30, ROW_Y, W - 60, ROW_H, 5)), ("ffr.items.eq", (EQ_X, EQ_Y, W - 30 - 548 - 20, EQ_ROW_H, 5)),
+                                     ("ffr.items.list", (30, ROW_Y, W - 60, ROW_H, ROWS))):
+        widgets.append({"type": "image", "rect": [x, y, w, h], "src_bind": "ffr.items.row{i}", "src_hold": False, "need_bind": gate,
+                        "repeat": ITEM_MAX_ROWS, "repeat_bind": "ffr.items.n", "repeat_dy": h, "on_tap": "irow", "payload": "{i}",
+                        "id": "ffr_" + gate.split(".")[-1] + "_{i}",
+                        "scroll": {"id": gate, "rect": [x, y, w, h * rows], "row_h": h, "count_bind": "ffr.items.n",
+                                   "reset_bind": "ffr.items.reset", "show_bind": gate, "fling": True,
+                                   "bar": "#FFE0B860", "bar_track": "#40FFFFFF", "bar_w": 6}})
     # The bestiary: the enemy list on the left, in the host's own scroll region (ffr_pages.h kDexX, kDexListY, kDexW, kDexListH):
     # one module picture per row (kDexRowH), its tap naming its row; the region's rows are 1 px (ffr.dex.h: its height), so that a
     # jump (a reset of the region, then the follow target, the module's DexJumpTarget) sets its exact offset; fling and a bar.

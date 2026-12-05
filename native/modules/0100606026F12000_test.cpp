@@ -355,8 +355,9 @@ void ItemsAndQuests() {
     // the use page: rows, then the party's cards (the party only, in its order)
     ffr::View v;
     v.tab = ffr::kTabItems, v.item_cat = 0;
-    auto t = ffr::ItemsHit(s, v, 300, ffr::kItemListY + 10);
+    auto t = ffr::ItemRowTap(s, v, 0);
     CHECK(t.kind == ffr::ItemsTap::kRow && t.index == 0);
+    CHECK(ffr::ItemsHit(s, v, 300, ffr::kItemListY + 10).kind == ffr::ItemsTap::kNone);  // (the rows are the host's: ItemRowTap)
     const auto targets = ffr::UseTargets(s);
     CHECK(targets.size() == 2 && targets[0]->id == 1002 && targets[1]->id == 1001);
     std::vector<int> hit;
@@ -377,14 +378,14 @@ void ItemsAndQuests() {
     t = ffr::ItemsHit(s, v, 40, ffr::kEqChipY + 10);
     CHECK(t.kind == ffr::ItemsTap::kMember && t.index == 0);
     v.wearable_known = true, v.wearable = {10101};  // the game said: only this one
-    t = ffr::ItemsHit(s, v, ffr::kEqListX + 100, ffr::kEqListY + 10);
+    t = ffr::ItemRowTap(s, v, 0);
     CHECK(t.kind == ffr::ItemsTap::kChoice && t.id == 10101);
-    CHECK(ffr::ItemsHit(s, v, ffr::kEqListX + 100, ffr::kEqListY + ffr::kEqRowH + 10).kind == ffr::ItemsTap::kNone);
+    CHECK(ffr::ItemRowTap(s, v, 1).kind == ffr::ItemsTap::kNone && ffr::ItemRowKeys(s, v).size() == 1);
     ffr::GameState worn = s;
     worn.units[1].accessories = {12000};  // 1002 (the first member) wears one: Remove comes first
     v.eq_slot = 2, v.wearable = {12000};
-    CHECK(ffr::ItemsHit(worn, v, ffr::kEqListX + 100, ffr::kEqListY + 10).kind == ffr::ItemsTap::kRemove);
-    CHECK(ffr::ListCount(worn, v) == 2);
+    CHECK(ffr::ItemRowTap(worn, v, 0).kind == ffr::ItemsTap::kRemove && ffr::ItemRowTap(worn, v, 1).id == 12000);
+    CHECK(ffr::ItemRowKeys(worn, v).size() == 2);
     // quests: the journal's tabs, in progress first, the never-started ones left out; Track only where the game allows it
     auto mains = ffr::QuestsOf(s, 0), sides = ffr::QuestsOf(s, 1);
     CHECK(mains.size() == 1 && sides.size() == 2 && sides[0]->id == 2005 && sides[1]->id == 2001);
@@ -477,52 +478,84 @@ void TalkLogMerge() {
     CHECK(ffr::MergeTalk(two, Lines(1, 31)) == 1 && two.seen.size() == 1 && two.seen[0].text == "L30");
 }
 
-// The page's lines: the log's tail ending at the view's line (never the whole log), and the scroll over the whole of it
+// The Logs page: a window over the log (never the whole log), the newest lines while it follows the log, Earlier back to its first
+// line; the window laid out as one picture in strips (more than 2000 lines of varied heights), past the strips the lines farthest
+// from the newest left out
 void Scrolls() {
-    CHECK(ffr::ClampScroll(0, 2, 10) == 2 && ffr::ClampScroll(9, 2, 10) == 10 && ffr::ClampScroll(1, -2, 10) == 0);
-    CHECK(ffr::ClampScroll(0, 6, 0) == 0 && ffr::ClampScroll(0, 2, -1) == 0 && ffr::ClampScroll(3, -6, -1) == 0);
     ffr::TalkLog log;
-    for (int i = 0; i < 700; ++i) ffr::MergeTalk(log, Lines(std::max(0, i + 1 - 30), i + 1));
-    std::vector<ffr::DialogLine> tail;
-    ffr::TalkTail(log, 0, tail);  // open: the newest lines
-    CHECK(tail.size() == ffr::kTalkTail && tail.back().text == "L699" && tail.front().text == "L" + std::to_string(700 - ffr::kTalkTail));
-    ffr::TalkTail(log, 10, tail);  // scrolled back: the page ends 10 lines before the newest
-    CHECK(tail.size() == ffr::kTalkTail && tail.back().text == "L689");
-    ffr::TalkTail(log, 699, tail);  // all the way back (Latest is scroll 0 again): the first line of the game, alone
-    CHECK(tail.size() == 1 && tail.back().text == "L0");
-    ffr::TalkTail(log, 5000, tail);  // (a scroll past the log is held at its first line)
-    CHECK(tail.back().text == "L0");
-    // new lines while scrolled back: the module adds them to the scroll, so the page keeps its last line
-    const int scroll = 10;
-    const size_t added = ffr::MergeTalk(log, Lines(700 - 29, 703));
-    CHECK(added == 3);
-    ffr::TalkTail(log, scroll + int(added), tail);
-    CHECK(tail.back().text == "L689");
-    ffr::TalkTail(log, 0, tail);  // Latest
-    CHECK(tail.back().text == "L702");
-    // an empty log: no lines
+    for (int i = 0; i < 2500; ++i) {
+        const std::string text = "L" + std::to_string(i) + std::string(size_t(i % 4), '\n') + (i % 4 ? "end" : "");  // (1 to 4 lines)
+        log.seen.push_back({i % 5 ? "Speaker" + std::to_string(i % 3) : "", text});  // (every fifth: narration)
+    }
+    std::vector<ffr::DialogLine> window;
+    CHECK(ffr::TalkWindow(log, -1, window) == 2500 - ffr::kTalkWindow);  // following: the newest lines
+    CHECK(int(window.size()) == ffr::kTalkWindow && window.back().text.rfind("L2499", 0) == 0);
+    CHECK(ffr::TalkWindow(log, 0, window) == 0 && int(window.size()) == ffr::kTalkWindow && window.front().text == "L0");
+    CHECK(ffr::TalkWindow(log, 2450, window) == 2450 && window.size() == 50);
+    CHECK(ffr::TalkWindow(log, 9000, window) == 2499 && window.size() == 1);  // (a first past the log: its last line)
+    // Earlier: a window back, the last lines seen again at its foot, down to the first line of the game
+    int first = 2500 - ffr::kTalkWindow, steps = 0;
+    while (first > 0) {
+        const int earlier = std::max(0, first - ffr::kTalkWindow + ffr::kTalkOverlap);
+        CHECK(earlier + ffr::kTalkWindow > first);
+        first = earlier, ++steps;
+    }
+    CHECK(steps == 12);
+    // new lines while the window is held: it keeps its first line
+    for (int i = 2500; i < 2510; ++i) log.seen.push_back({"Speaker0", "L" + std::to_string(i)});
+    CHECK(ffr::TalkWindow(log, 1000, window) == 1000 && window.front().text.rfind("L1000", 0) == 0);
     ffr::TalkLog none;
-    ffr::TalkTail(none, 3, tail);
-    CHECK(tail.empty());
+    CHECK(ffr::TalkWindow(none, -1, window) == 0 && window.empty());
+
+    // the window's picture: its lines one after another, as tall as their text, Earlier on top while lines come before
     ffr::Font none_font;
     ffr::Art art;
     int busts = 0;  // the Dialog page asks for no portrait (Chara/Face/...)
     art.image = [&busts](const std::string& name) -> const ffr::Image* { busts += name.find("Chara/Face") != std::string::npos; return nullptr; };
     art.text = [](const std::string&, const std::string&) { return std::string(); };
     art.regular = art.bold = art.title = &none_font;
-    ffr::GameState s = Usable();
+    ffr::GameState d = Usable();
+    d.dialog_total = 2510;
+    d.dialog_first = ffr::TalkWindow(log, -1, d.dialog);
+    ffr::DialogLayout doc = ffr::DialogDoc(d, art);
+    CHECK(doc.first == 2310 && doc.total == 2510 && doc.lines.size() == d.dialog.size() && doc.y.size() == doc.lines.size() + 1);
+    CHECK(doc.y.front() == ffr::kDialogEarlierH && doc.h == doc.y.back() + 16 && doc.h <= ffr::kDialogStripMax * ffr::kDialogStripH);
+    std::set<int> heights;
+    for (size_t i = 0; i + 1 < doc.y.size(); ++i) heights.insert(doc.y[i + 1] - doc.y[i]);
+    CHECK(heights.size() >= 4);  // (narration or a speaker, one to four lines)
+    ffr::Canvas strip = ffr::DialogStrip(doc, 0, art);
+    CHECK(strip.w() == ffr::kW && strip.h() == ffr::kDialogStripH);
+    const auto& top = strip.pixels();
+    CHECK(top[(size_t(60) * ffr::kW + ffr::kW / 2) * 4 + 3] > 0 && top[3] == 0);  // Earlier in the middle; nothing at the corner
+    strip = ffr::DialogStrip(doc, doc.h / ffr::kDialogStripH, art);  // the last strip: the newest line, framed
+    CHECK(strip.h() == ffr::kDialogStripH);
+    // the first window: no Earlier; a short log sits at the region's foot
+    d.dialog_first = ffr::TalkWindow(log, 0, d.dialog);
+    doc = ffr::DialogDoc(d, art);
+    CHECK(doc.y.front() == 0 && doc.first == 0);
+    d.dialog.resize(2), d.dialog_total = 2, d.dialog_first = 0;
+    doc = ffr::DialogDoc(d, art);
+    CHECK(doc.h == ffr::kDialogDocH && doc.y.back() == ffr::kDialogDocH - 16 && doc.y.front() > 0);
+    // past the strips: the oldest lines while the window ends at the newest, else the newest of the window
+    d.dialog.assign(ffr::kTalkWindow, {"Speaker", std::string(60, '\n')});
+    d.dialog_total = 5000, d.dialog_first = 5000 - ffr::kTalkWindow;
+    doc = ffr::DialogDoc(d, art);
+    CHECK(doc.first > d.dialog_first && doc.first + int(doc.lines.size()) == 5000 && doc.h <= ffr::kDialogStripMax * ffr::kDialogStripH);
+    d.dialog_first = 100;
+    doc = ffr::DialogDoc(d, art);
+    CHECK(doc.first == 100 && int(doc.lines.size()) < ffr::kTalkWindow && doc.h <= ffr::kDialogStripMax * ffr::kDialogStripH);
+    CHECK(ffr::DialogStrip(doc, 0, art).h() == ffr::kDialogStripH);
+
+    // the page under the strips: Latest (with the lines after the window), without failing, nor a portrait
     ffr::Canvas c(ffr::kW, ffr::kH);
-    // the Dialog page draws a tail (and a scroll over the whole log) without failing
-    ffr::GameState d = s;
-    d.in_dialog = true;
-    d.dialog = tail;
-    d.dialog_total = 703;
+    d.dialog_total = 5000;
     ffr::View dv;
-    dv.tab = ffr::kTabDialog, dv.dialog_scroll = 40;
+    dv.tab = ffr::kTabDialog;
     ffr::ComposePage(c, d, dv, art);
-    d.dialog.clear(), d.dialog_total = 0;
+    d.dialog.clear(), d.dialog_total = 0, d.dialog_first = 0;
     ffr::ComposePage(c, d, dv, art);
     CHECK(busts == 0);
+    CHECK(ffr::kDialogDocY + ffr::kDialogDocH + 8 == ffr::kDialogLatestY && ffr::kDialogLatestY + ffr::kDialogLatestH < ffr::kTabBarY);
 }
 
 // The Bestiary: the enemies met, counted once per battle; allies, a guest and the party's visions are not enemies
@@ -646,7 +679,7 @@ void Pages() {
     views.push_back({&s, detail});
     for (int cat = 0; cat < 4; ++cat) {
         ffr::View v;
-        v.tab = ffr::kTabItems, v.item_cat = cat, v.item_sel = 0, v.item_scroll = 5;
+        v.tab = ffr::kTabItems, v.item_cat = cat, v.item_sel = 0;
         views.push_back({&s, v});
     }
     views.push_back({&title, ffr::View{}});
@@ -672,6 +705,11 @@ void Pages() {
         bool opaque = true;
         for (size_t i = 3; i < c.pixels().size(); i += 4 * 997) opaque = opaque && c.pixels()[i] == 255;
         CHECK(opaque);
+        // the Items' rows, drawn by the host over the page: each one's picture at its row's size
+        for (const std::string& key : v.tab == ffr::kTabItems ? ffr::ItemRowKeys(*state, v) : std::vector<std::string>()) {
+            const ffr::Canvas row = ffr::ItemRowPicture(key, *state, art);
+            CHECK(row.w() == (v.item_cat == 1 ? ffr::kEqRowW : ffr::kItemListW) && row.h() == (v.item_cat == 1 ? ffr::kEqRowH : ffr::kItemRowH));
+        }
     }
 }
 
@@ -751,7 +789,8 @@ void Descriptions() {
 
 // Every form the game's descriptions use (diagnostic 6, English locres) resolves or goes: never a brace, a "|" or a modifier's name on
 // screen. {Arg}|plural(...) shows the form its value picks (English: one for 1, zero and two when given, other else; other when the
-// value is unknown); another modifier goes and its argument stays; rich text tags go, their text stays; a backtick escapes a character.
+// value is unknown); another modifier goes and its argument stays; rich text tags stay for the drawing (ffr_rich.h), the tokens
+// resolved first; a backtick escapes a character.
 void DescriptionForms() {
     using ffr::ResolveTokens;
     const std::string mark = ffr::kTokenUnknown;
@@ -781,18 +820,22 @@ void DescriptionForms() {
     // a modifier left open runs to the end of the text, a parenthesis inside quotes or after a backtick does not close it
     CHECK(ResolveTokens("Lasts {Effect1Turn}|plural(one=turn,other=turns", &three) == "Lasts turns");
     CHECK(ResolveTokens("{Effect1Turn}|plural(one=\"(1)\",other=`) turns) left", &three) == ") turns left");
-    // tags: style tags go and keep their text, an inline image goes; a "<" that is not a tag stays
-    CHECK(ResolveTokens("<text style=\"italic\">Holy</> light, <text style=\"bold\">{Effect1Param1}</> times.", &three) == "Holy light, 40 times.");
-    CHECK(ResolveTokens("Ride <IA tag=\"Unit_Ride\"/> now", &three) == "Ride now");
+    // tags: the tokens first, the tags kept for ffr_rich.h, which draws each run in its look (an action's tag reads [Action]); a "<"
+    // that is not a tag stays
+    const std::string holy = ResolveTokens("<text style=\"italic\">Holy</> light, <text style=\"bold\">{Effect1Param1}</> times.", &three);
+    CHECK(holy == "<text style=\"italic\">Holy</> light, <text style=\"bold\">40</> times.");
+    using Runs = std::vector<ffr::RichRun>;
+    CHECK(ffr::ParseRich(holy) == Runs({{"Holy", ffr::kRichItalic, 0}, {" light, ", 0, 0}, {"40", ffr::kRichBold, 0}, {" times.", 0, 0}}));
+    CHECK(ffr::PlainText(ResolveTokens("Ride <IA tag=\"Unit_Ride\"/> now", &three)) == "Ride [Ride] now");
     CHECK(ResolveTokens("HP < 50% and a<b c>d", &three) == "HP < 50% and a<b c>d");
     // escapes: the backtick goes, the character after it stays as the game's own text
     CHECK(ResolveTokens("Press `{A`} or ``", &three) == "Press {A} or `");
     // tokens one after the other, and a "|" that starts no modifier
     CHECK(ResolveTokens("{Effect1Param1}{Effect1Param2}|x", &three) == "4010|x");
-    // nothing raw is left, whatever the form
+    // nothing raw is left on screen, whatever the form (the text as drawn: the tokens filled, then the tags read)
     for (const std::string& t : {lasting, quoted, forms, std::string("{a}|plural(one={b}|plural(one=x,other=y),other=z)"),
                                  std::string("{{Effect9Turn}}|ordinal(one=st,other=th)"), std::string("<text style=\"italic\">{X}|plural(")}) {
-        const std::string r = ResolveTokens(t, &three);
+        const std::string r = ffr::PlainText(ResolveTokens(t, &three));
         CHECK(r.find('{') == std::string::npos && r.find('}') == std::string::npos && r.find('|') == std::string::npos);
         CHECK(r.find("plural") == std::string::npos && r.find("ordinal") == std::string::npos && r.find('<') == std::string::npos);
     }
@@ -816,7 +859,7 @@ void DescriptionForms() {
     s.menu.valid = s.menu.open = true;
     s.menu.state = 1;
     s.menu.path = {{1, 400140}};
-    CHECK(ffr::ActionDescription(art, s) == "Slow for 3 turns.");
+    CHECK(ffr::ActionDescription(art, s) == "<text style=\"italic\">Slow</> for 3 turns.");  // (its tag drawn by the banner)
     CHECK(ffr::ItemDesc(art, s, 3) == "Haste for 1 turn.");
     CHECK(ffr::ItemDesc(art, s, 10002) == "Regen 25 for 2 turns.");
 }

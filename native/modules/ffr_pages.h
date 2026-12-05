@@ -21,11 +21,10 @@ struct View {
     int party_page = 0;
     int member = -1;    // party detail (index into the shown roster), -1 = list
     int item_cat = 0;   // 0 consumables, 1 equipment, 2 valuables, 3 artifacts
-    int item_scroll = 0;
     int item_sel = -1;
     bool map_ok = true;  // the area has a map picture: otherwise the Map tab is dimmed and cannot be opened
-    // Equipment: the member (index into Roster), the slot (0 weapon, 1 armor, 2 and 3 the accessories) and the choice list's scroll
-    int eq_member = 0, eq_slot = 0, eq_scroll = 0;
+    // Equipment: the member (index into Roster) and the slot (0 weapon, 1 armor, 2 and 3 the accessories)
+    int eq_member = 0, eq_slot = 0;
     // Quests: 0 main story, 1 side quests; the list's scroll and the quest shown (index in the list, -1 none)
     int quest_cat = 0, quest_scroll = 0, quest_sel = -1;
     // Bestiary: the enemy shown (its unit id, -1 none: the choice stays with the enemy as the list grows; the host scrolls the list)
@@ -38,7 +37,7 @@ struct View {
     bool markers = true;  // the Map tab's markers shown (the Markers box: a persisted flag the module reads)
     int battle_view = 0;             // the battle page: 0 the commands, 1 the turn order
     int victory_view = 0;            // the victory: 0 its Rewards, 1 its Report (each victory opens on the Rewards)
-    int dialog_scroll = 0;           // the Dialog page: lines hidden below the view (0 follows the newest)
+    int dialog_first = -1;           // the Logs window's first line in the log (ffr::TalkWindow); -1 follows the newest
     // Set by the module from the game, not chosen by the player:
     enum Act { kActNow = 0, kActBattle, kActBusy, kActNoHelper };
     int act = kActNoHelper;        // whether the game takes an item or an equipment change now, and why not (open menus allowed)
@@ -91,8 +90,11 @@ struct HeaderSpec {
     std::vector<std::string> device;
 };
 HeaderSpec HeaderOf(const GameState& s, const View& v);
-// The Dialog page's log, the whole width (a swipe scrolls it; Latest jumps back to the newest line)
-constexpr int kDialogLogX = 0, kDialogLatestY = kTabBarY - 86, kDialogLatestH = 76;
+// The Logs page: its window over the log (GameState::dialog) as one picture the whole width, in strips of kDialogStripH that the host
+// scrolls itself inside the manifest's region (kDialogDoc*); Earlier heads it while lines come before the window. Latest sits below
+// the region, so that its tap is not a touch on the list (the host follows the picture's foot only without one).
+constexpr int kDialogDocY = kHeaderH + 6, kDialogLatestY = kTabBarY - 86, kDialogLatestH = 76, kDialogDocH = kDialogLatestY - 8 - kDialogDocY;
+constexpr int kDialogStripH = 128, kDialogStripMax = 512, kDialogEarlierH = kDialogStripH;
 
 // The Bestiary tab: the enemy list on the left, the card on the right. The list is the host's own scroll region (kDexList*): one
 // module picture per row, kDexRowH tall, a tap naming its row; the region's rows are 1 px, so that a jump sets its exact offset.
@@ -164,7 +166,16 @@ struct ItemsTap {
     int index = -1;  // kRow: index in the list; kMember: index in Roster; kSlot: slot
     int id = -1;     // kTarget: unit id; kChoice: item id
 };
-ItemsTap ItemsHit(const GameState& s, const View& v, int x, int y);
+ItemsTap ItemsHit(const GameState& s, const View& v, int x, int y);  // the cards, members and slots (the rows: ItemRowTap)
+// The open list of the Items tab (Items, the Equipment's choices, Key Items, Artifacts) is the host's own scroll region (the manifest's
+// irow templates): one module picture per row, kItemRowH tall (the choices: kEqRowH), its tap naming its row; a new category,
+// member or slot goes back to the top. A row's key ("ir:..." under module:ffr:) says what it shows, so a new choice re-keys its row
+// alone; its picture is drawn from the key and the page's state (an item's icon, a piece's changes and words).
+constexpr int kItemMaxRows = 1024;  // the manifest's repeat (rows past it are not shown)
+constexpr int kItemListW = kW - 60, kEqRowW = kW - 30 - kEqListX - 20;
+std::vector<std::string> ItemRowKeys(const GameState& s, const View& v);
+Canvas ItemRowPicture(const std::string& key, const GameState& s, const Art& a);
+ItemsTap ItemRowTap(const GameState& s, const View& v, int row);  // what a tap on the open list's row does (kNone: no such row)
 
 // The Quests tab: the game's journal (Main, Side), the list on the left, the chosen quest on the right with Track
 constexpr int kQuestCatY = 128, kQuestListY = 222, kQuestRowH = 88, kQuestRows = 8, kQuestListW = 540;
@@ -180,8 +191,6 @@ struct QuestsTap {
 };
 QuestsTap QuestsHit(const GameState& s, const View& v, int x, int y);
 std::vector<const Quest*> QuestsOf(const GameState& s, int cat);  // the journal's list: in progress first, then the completed
-int ListRows(const View& v);  // rows the open list shows (its scroll step)
-int ListCount(const GameState& s, const View& v);  // entries the open list has
 // Equipment: the slot's type (eEquipmentType: 1 weapon, 2 armor, 3 accessory), what the member wears there (-1 nothing)
 int SlotType(int slot);
 int SlotItem(const UnitState& u, int slot);
@@ -274,6 +283,17 @@ void ComposePage(Canvas& c, const GameState& s, const View& v, const Art& a);
 // The quest's detail picture: kQuestDocW wide, a whole number of strips high (kQuestStripMax at most), transparent where nothing is
 // drawn. *text_h: how far its text goes (the scroll's extent).
 Canvas QuestDoc(const Quest& q, const Art& a, int* text_h);
+// The Logs window's picture, laid out (DialogDoc) where the fonts are at hand and drawn a strip at a time (DialogStrip)
+struct DialogLayout {
+    int h = 0;                      // its height: Earlier, its lines and a margin; at least the region's (a short log sits at its foot)
+    int first = 0, total = 0;       // the log's index of its first line, and the log's size (the newest line is framed)
+    std::vector<DialogLine> lines;  // oldest first
+    std::vector<int> y;             // where each line starts, then where the last ends (lines.size() + 1)
+};
+// kDialogStripMax strips at most: past them, the lines farthest from the newest are left out (Earlier, or Latest, reaches them)
+DialogLayout DialogDoc(const GameState& s, const Art& a);
+// Strip `strip` of the picture: kW x kDialogStripH, transparent where nothing is drawn
+Canvas DialogStrip(const DialogLayout& d, int strip, const Art& a);
 
 // Items of one category in display order (shared by the page and the module's selection logic).
 std::vector<ItemStack> ItemsOf(const GameState& s, int cat);
@@ -286,8 +306,8 @@ std::string ActionDetails(const GameState& s);
 std::string ItemDesc(const Art& a, const GameState& s, int id);
 // A description's tokens, in single or double braces: {{EffectNParamM}} the Mth parameter of the Nth effect, {EffectNTurn} its
 // turns (both counted from kTokenBase). Any other token, or one the effects do not hold, becomes kTokenUnknown: braces never show.
-// {Arg}|plural(...) shows the form the value picks, any other modifier goes (the value stays); rich text tags go, their text stays;
-// a backtick escapes a character.
+// {Arg}|plural(...) shows the form the value picks, any other modifier goes (the value stays); rich text tags stay, for RichWrap
+// to draw (ffr_rich.h) once the tokens are filled; a backtick escapes a character.
 constexpr int kTokenBase = 1;  // TODO: confirm on Switch 1.0.1 (HUMAN-TODO: Ferocity must read 40%)
 constexpr const char* kTokenUnknown = "?";
 std::string ResolveTokens(const std::string& text, const EffectParams* effects);

@@ -215,15 +215,10 @@
    "action": "vview",
    "argument": 1
   },
-  "dscroll_back": {
+  "dearlier": {
    "kind": "module",
-   "action": "dscroll",
-   "argument": 1
-  },
-  "dscroll_fwd": {
-   "kind": "module",
-   "action": "dscroll",
-   "argument": -1
+   "action": "dearlier",
+   "argument": "$payload"
   },
   "dlatest": {
    "kind": "module",
@@ -263,6 +258,11 @@
   "itap": {
    "kind": "module",
    "action": "itap",
+   "argument": "$payload"
+  },
+  "irow": {
+   "kind": "module",
+   "action": "irow",
    "argument": "$payload"
   },
   "drow": {
@@ -1526,18 +1526,52 @@
      "haptic": "light"
     },
     {
+     "type": "image",
+     "rect": [
+      0,
+      118,
+      1240,
+      128
+     ],
+     "src_bind": "ffr.dlog.{i}",
+     "need_bind": "ffr.dialog",
+     "repeat": 512,
+     "repeat_bind": "ffr.dlog.n",
+     "repeat_dy": 128,
+     "on_tap": "dearlier",
+     "payload": "{i}",
+     "id": "ffr_dlog_{i}",
+     "scroll": {
+      "id": "ffr.dlog",
+      "rect": [
+       0,
+       118,
+       1240,
+       756
+      ],
+      "row_h": 1,
+      "count_bind": "ffr.dlog.h",
+      "follow_bind": "ffr.dlog.follow",
+      "reset_bind": "ffr.dlog.reset",
+      "show_bind": "ffr.dialog",
+      "fling": true,
+      "bar": "#FFE0B860",
+      "bar_track": "#40FFFFFF",
+      "bar_w": 6
+     }
+    },
+    {
      "type": "rect",
      "rect": [
       0,
-      112,
+      878,
       1240,
-      856
+      76
      ],
      "color": "#00000000",
      "on_tap": "dlatest",
      "need_bind": "ffr.dialog",
-     "on_swipe_down": "dscroll_back",
-     "on_swipe_up": "dscroll_fwd"
+     "haptic": "light"
     },
     {
      "type": "rect",
@@ -1598,9 +1632,112 @@
      "color": "#00000000",
      "on_tap": "itap",
      "need_bind": "ffr.items",
-     "payload": "$tap",
-     "on_swipe_up": "scroll_down",
-     "on_swipe_down": "scroll_up"
+     "payload": "$tap"
+    },
+    {
+     "type": "image",
+     "rect": [
+      30,
+      222,
+      1180,
+      84
+     ],
+     "src_bind": "ffr.items.row{i}",
+     "src_hold": false,
+     "need_bind": "ffr.items.use",
+     "repeat": 1024,
+     "repeat_bind": "ffr.items.n",
+     "repeat_dy": 84,
+     "on_tap": "irow",
+     "payload": "{i}",
+     "id": "ffr_use_{i}",
+     "scroll": {
+      "id": "ffr.items.use",
+      "rect": [
+       30,
+       222,
+       1180,
+       420
+      ],
+      "row_h": 84,
+      "count_bind": "ffr.items.n",
+      "reset_bind": "ffr.items.reset",
+      "show_bind": "ffr.items.use",
+      "fling": true,
+      "bar": "#FFE0B860",
+      "bar_track": "#40FFFFFF",
+      "bar_w": 6
+     }
+    },
+    {
+     "type": "image",
+     "rect": [
+      558,
+      388,
+      642,
+      112
+     ],
+     "src_bind": "ffr.items.row{i}",
+     "src_hold": false,
+     "need_bind": "ffr.items.eq",
+     "repeat": 1024,
+     "repeat_bind": "ffr.items.n",
+     "repeat_dy": 112,
+     "on_tap": "irow",
+     "payload": "{i}",
+     "id": "ffr_eq_{i}",
+     "scroll": {
+      "id": "ffr.items.eq",
+      "rect": [
+       558,
+       388,
+       642,
+       560
+      ],
+      "row_h": 112,
+      "count_bind": "ffr.items.n",
+      "reset_bind": "ffr.items.reset",
+      "show_bind": "ffr.items.eq",
+      "fling": true,
+      "bar": "#FFE0B860",
+      "bar_track": "#40FFFFFF",
+      "bar_w": 6
+     }
+    },
+    {
+     "type": "image",
+     "rect": [
+      30,
+      222,
+      1180,
+      84
+     ],
+     "src_bind": "ffr.items.row{i}",
+     "src_hold": false,
+     "need_bind": "ffr.items.list",
+     "repeat": 1024,
+     "repeat_bind": "ffr.items.n",
+     "repeat_dy": 84,
+     "on_tap": "irow",
+     "payload": "{i}",
+     "id": "ffr_list_{i}",
+     "scroll": {
+      "id": "ffr.items.list",
+      "rect": [
+       30,
+       222,
+       1180,
+       588
+      ],
+      "row_h": 84,
+      "count_bind": "ffr.items.n",
+      "reset_bind": "ffr.items.reset",
+      "show_bind": "ffr.items.list",
+      "fling": true,
+      "bar": "#FFE0B860",
+      "bar_track": "#40FFFFFF",
+      "bar_w": 6
+     }
     },
     {
      "type": "image",

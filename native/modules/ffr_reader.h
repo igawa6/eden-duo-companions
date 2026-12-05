@@ -506,7 +506,9 @@ struct TalkState {
 // The companion's log of the whole game's talk (it keeps every line, the game's backlog only its newest 30): every backlog line
 // seen in order, and the last backlog merged (`window`), which tells a window read again or slid on from a line
 // said twice. It lasts as long as the game that is running (NewGame clears it); nothing is stored between two launches.
-constexpr size_t kTalkTail = 40;  // the lines the Dialog page gets (GameState::dialog): the newest it can draw, ending at the view's line
+// The Logs page's window over the log (GameState::dialog): kTalkWindow lines at most, the newest ones while it follows the log; Earlier
+// moves it back by a window, less kTalkOverlap lines the reader saw last
+constexpr int kTalkWindow = 200, kTalkOverlap = 4;
 struct TalkLog {
     std::vector<TalkLine> seen;
     std::vector<TalkLine> window;        // the last valid backlog (the game's window: it only grows to 30, then slides)
@@ -532,15 +534,14 @@ std::vector<std::string> StoryEntries(const std::vector<std::string>& log);
 // "!{flag:326}&{progress:45}>=10": {progress:N} is the save's progress counter N, {flag:N} its event flag N, then numbers,
 // == != < > <= >=, ! & | (& before |) and parentheses. Empty: always. ok is false (and the answer false) when it does not parse.
 bool EvalCondition(const std::string& expr, const std::function<int(int)>& progress, const std::function<bool(int)>& flag, bool& ok);
-// A scroll position moved by delta, kept in [0, max] (a negative max is 0)
-inline int ClampScroll(int pos, int delta, int max) { return std::max(0, std::min(pos + delta, max)); }
 
 // A line of the companion's own log of the conversation (it keeps more than the game's backlog)
 struct DialogLine {
     std::string speaker, text;
 };
-// The page's lines from the log: up to kTalkTail ending `scroll` lines before the newest (the newest shown last)
-void TalkTail(const TalkLog& log, int scroll, std::vector<DialogLine>& out);
+// The page's lines from the log: up to kTalkWindow from `first`, or the newest ones when first < 0 (the window follows the log).
+// Returns the log's index of the first.
+int TalkWindow(const TalkLog& log, int first, std::vector<DialogLine>& out);
 
 constexpr size_t kBattleChangeRows = 5;
 struct BattleChange {
@@ -603,8 +604,9 @@ struct GameState {
     std::map<int, BestiaryEntry> table_enemies;  // the unit table's stats of the save's monsters, by id (when vouched)
     std::map<int, std::vector<int>> exp_curves;  // each member's own EXP curve (ExpCurve), by unit id, whatever its level and EXP
     std::map<int, LevelGains> level_gains;       // what each level adds to each member (ReadLevelGains), by unit id
-    std::vector<DialogLine> dialog;  // the page's lines (TalkTail), the one shown last
-    int dialog_total = 0;            // every line the log holds (the page's scroll runs over them)
+    std::vector<DialogLine> dialog;  // the page's window over the log (TalkWindow), oldest first
+    int dialog_first = 0;            // the log's index of its first line
+    int dialog_total = 0;            // every line the log holds
     std::string status;  // diagnostic
     std::unordered_map<int, EquipInfo> equipment;  // from the game's equipment table (static)
     std::unordered_map<int, ConsumableInfo> consumables;  // from the game's consumables and skill tables (static)

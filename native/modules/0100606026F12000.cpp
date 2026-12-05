@@ -422,6 +422,16 @@ struct Instance {
         int text_h = 0, w = 0, h = 0;
         std::vector<uint8_t> px;
     } qdoc;
+    // The Logs window's picture, laid out with the page (ffr::DialogDoc) and drawn a strip at a time for the manifest's region; Latest
+    // and the opening of the tab start it again at its foot (dialog_reset, then the follow of its last pixel). Its own mutex likewise.
+    struct DialogDocPic {
+        std::mutex mu;
+        uint64_t sig = 0;  // what it shows (the window's lines and their place in the log); 0 none
+        int serial = 0;    // in the strips' keys
+        std::shared_ptr<const ffr::DialogLayout> d;
+    } ddoc;
+    int dialog_reset = 0;
+    std::vector<std::string> dlog_names;
     int wear_unit = -1;
     std::vector<int> wear_ids, wear_ok;
     bool wear_known = false;
@@ -480,6 +490,13 @@ struct Instance {
     std::string dex_keys_page;
     int dex_reset = 0, dex_follow = -1;
     uint64_t dex_follow_until = 0;
+    // The Items tab's open list, scrolled by the host too: its rows' keys (made again with a new page), the region's reset (a new
+    // category, member or slot), and the state its pictures are drawn from, kept with the keys for the picture thread
+    std::vector<std::string> item_keys, item_names;
+    std::string item_keys_page;
+    int item_reset = 0;
+    std::mutex rows_mu;
+    std::shared_ptr<const ffr::GameState> rows_state;
     bool field_seen = false;            // the last full read was out of a battle: the next battle's start is seen
 
 };
@@ -944,10 +961,6 @@ void ItemsView(Instance* in, const EdenDsmodHostApi* host) {
             in->job.kind = Instance::Job::kWearable, in->job.unit = unit, in->job.ids = every;
         }
     }
-    if (v.tab == ffr::kTabItems && v.item_cat == 1) {
-        const int rows = ffr::ListRows(v), n = ffr::ListCount(in->state, v);
-        v.eq_scroll = std::max(0, std::min(v.eq_scroll, n - rows));
-    }
     // Quests: the shown quest stays the same one as the list changes order (tracking moves it to the top)
     const auto quests = ffr::QuestsOf(in->state, v.quest_cat);
     if (in->quest_shown > 0) {
@@ -988,11 +1001,11 @@ ffr::Art PageArt(Instance* in) {
 }
 
 uint64_t ViewKey(const ffr::View& v) {
-    uint64_t k = uint64_t(v.map_ok) << 60 | uint64_t(v.tab) | uint64_t(v.member + 1) << 4 | uint64_t(v.item_cat) << 12 | uint64_t(v.item_scroll) << 16 | uint64_t(v.item_sel + 1) << 32;
+    uint64_t k = uint64_t(v.map_ok) << 60 | uint64_t(v.tab) | uint64_t(v.member + 1) << 4 | uint64_t(v.item_cat) << 12 | uint64_t(v.item_sel + 1) << 32;
     auto mix = [&](uint64_t x) { k = (k ^ x) * 1099511628211ull; };
-    mix(uint64_t(v.eq_member)), mix(uint64_t(v.eq_slot)), mix(uint64_t(v.eq_scroll)), mix(uint64_t(v.act)), mix(uint64_t(v.quest_act)), mix(uint64_t(v.wearable_known));
+    mix(uint64_t(v.eq_member)), mix(uint64_t(v.eq_slot)), mix(uint64_t(v.act)), mix(uint64_t(v.quest_act)), mix(uint64_t(v.wearable_known));
     mix(uint64_t(v.busy_unit + 1)), mix(uint64_t(v.busy_slot + 1)), mix(uint64_t(v.quest_cat)), mix(uint64_t(v.quest_scroll)), mix(uint64_t(v.quest_sel + 1));
-    mix(uint64_t(v.party_page)), mix(uint64_t(v.battle_view)), mix(uint64_t(v.victory_view)), mix(uint64_t(v.drawer_monsters)), mix(uint64_t(v.drawer_loot) + 2), mix(uint64_t(v.markers) + 4), mix(uint64_t(v.dialog_scroll)), mix(uint64_t(v.dex_sel + 1)), mix(uint64_t(v.dex_sort)), mix(uint64_t(v.dex_filters) + 8), mix(uint64_t(v.dex_rail + 1) + 16);
+    mix(uint64_t(v.party_page)), mix(uint64_t(v.battle_view)), mix(uint64_t(v.victory_view)), mix(uint64_t(v.drawer_monsters)), mix(uint64_t(v.drawer_loot) + 2), mix(uint64_t(v.markers) + 4), mix(uint64_t(v.dialog_first + 1)), mix(uint64_t(v.dex_sel + 1)), mix(uint64_t(v.dex_sort)), mix(uint64_t(v.dex_filters) + 8), mix(uint64_t(v.dex_rail + 1) + 16);
     for (int race : v.dex_folded) mix(uint64_t(race) + 32);
     for (int id : v.wearable) mix(uint64_t(id));
     for (auto& f : v.fx) { mix(uint64_t(f.unit)), mix(uint64_t(f.slot + 1)); for (char ch : f.text) mix(uint64_t(uint8_t(ch))); }
@@ -1001,13 +1014,20 @@ uint64_t ViewKey(const ffr::View& v) {
 
 // ---- The conversation log ----
 // The game's backlog holds the newest lines (30); the log keeps all of this game's (ffr::MergeTalk), also those read in a battle
-// (the page only opens outside one). The page gets the tail ending at the view's line (ffr::TalkTail), never the whole log.
+// (the page only opens outside one). The page gets a window over it (ffr::TalkWindow), never the whole log.
 
-// state_mu held. The page's lines for the view's scroll
+// state_mu held. The page's window: the newest lines, or those from the view's first after Earlier
 void FillDialog(Instance* in, ffr::GameState& s) {
     s.dialog_total = int(in->talk.seen.size());
-    if (in->view.tab == ffr::kTabDialog) ffr::TalkTail(in->talk, in->view.dialog_scroll, s.dialog);
+    s.dialog_first = 0;
+    if (in->view.tab == ffr::kTabDialog) s.dialog_first = ffr::TalkWindow(in->talk, in->view.dialog_first, s.dialog);
     else s.dialog.clear();
+}
+
+// state_mu held. The Logs window back to the newest lines, at the picture's foot
+void DialogLatest(Instance* in) {
+    in->view.dialog_first = -1;
+    ++in->dialog_reset;
 }
 
 // state_mu held. t: this read's conversation; s: the state being made (its dialog and in_dialog are filled here)
@@ -1040,8 +1060,7 @@ void StepTalk(Instance* in, const ffr::TalkState& t, ffr::GameState& s) {
         ffr::SeedTalk(k, t.backlog);
         k.seed_pending = false;
     } else if (ok) {
-        const size_t added = ffr::MergeTalk(k, t.backlog);
-        if (v.dialog_scroll > 0) v.dialog_scroll += int(added);
+        ffr::MergeTalk(k, t.backlog);
     }
     const bool talking = t.active && !s.in_battle && s.in_game && s.save_ok;
     if (talking) k.off_ms = 0;
@@ -1053,7 +1072,7 @@ void StepTalk(Instance* in, const ffr::TalkState& t, ffr::GameState& s) {
             k.before_member = v.member;
             v.tab = ffr::kTabDialog;
             v.member = -1;
-            v.dialog_scroll = 0;
+            DialogLatest(in);
         }
     }
     if (k.on && !talking) {
@@ -1065,7 +1084,6 @@ void StepTalk(Instance* in, const ffr::TalkState& t, ffr::GameState& s) {
         }
     }
     s.in_dialog = k.on;
-    v.dialog_scroll = std::min(v.dialog_scroll, std::max(0, int(k.seen.size()) - 1));
     FillDialog(in, s);
 }
 
@@ -1133,7 +1151,6 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
             v.party_page = std::min(v.party_page, (int(roster.size()) - 1) / ffr::kPartyCards);
         const int n = int(ffr::ItemsOf(s, v.item_cat).size());
         if (v.item_sel >= n) v.item_sel = -1;
-        v.item_scroll = std::max(0, std::min(v.item_scroll, n - ffr::kItemRows));
         // No map picture for this place: the Map tab is dimmed and closed, and an open Map tab moves to Party until there is one
         v.map_ok = MapAvailable(in, s);
         if (!v.map_ok && v.tab == ffr::kTabMap) v.tab = ffr::kTabParty, v.member = -1, in->map_fallback = true;
@@ -1470,6 +1487,25 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
             for (size_t i = 0; i < in->rail_keys.size(); ++i) host->publish_text(host->userdata, in->rail_names[i].c_str(), in->rail_keys[i].c_str());
         }
     }
+    {  // the Items tab's open list: its rows' keys while it shows (made again with each new page, with the state their pictures are
+        // drawn from), its gate (one region per layout), its size and its reset always
+        const bool items = in->view.tab == ffr::kTabItems;
+        if (in->item_keys_page != in->page_key) {
+            in->item_keys_page = in->page_key;
+            in->item_keys = items ? ffr::ItemRowKeys(in->state, in->view) : std::vector<std::string>();
+            if (in->item_keys.size() > size_t(ffr::kItemMaxRows)) in->item_keys.resize(size_t(ffr::kItemMaxRows));
+            std::lock_guard<std::mutex> lk(in->rows_mu);
+            in->rows_state = items ? std::make_shared<const ffr::GameState>(in->state) : nullptr;
+        }
+        const int n = int(in->item_keys.size()), cat = in->view.item_cat;
+        while (int(in->item_names.size()) < n) in->item_names.push_back("ffr.items.row" + std::to_string(in->item_names.size()));
+        host->publish_i64(host->userdata, "ffr.items.use", items && cat == 0);
+        host->publish_i64(host->userdata, "ffr.items.eq", items && cat == 1);
+        host->publish_i64(host->userdata, "ffr.items.list", items && cat >= 2);
+        host->publish_i64(host->userdata, "ffr.items.n", n);
+        host->publish_i64(host->userdata, "ffr.items.reset", in->item_reset);
+        for (int i = 0; i < n; ++i) host->publish_text(host->userdata, in->item_names[size_t(i)].c_str(), (std::string(kKeys) + in->item_keys[size_t(i)]).c_str());
+    }
     host->publish_text(host->userdata, "ffr.page", in->page_key.c_str());
     {  // the quest's detail picture: its strips while it shows the chosen quest (ffr.qtext_id: a new quest scrolls back to the top)
         int sel = -1;
@@ -1487,6 +1523,22 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
             host->publish_text(host->userdata, ("ffr.qtext." + std::to_string(i)).c_str(),
                                (std::string(kKeys) + "qtext:" + std::to_string(d.serial) + ":" + std::to_string(i)).c_str());
     }
+    {  // the Logs window's picture: its strips while it shows, its height, and its foot followed while the window follows the log
+        std::shared_ptr<const ffr::DialogLayout> d;
+        int serial = 0;
+        {
+            std::lock_guard<std::mutex> lk(in->ddoc.mu);
+            d = in->ddoc.d, serial = in->ddoc.serial;
+        }
+        const int h = d && in->view.tab == ffr::kTabDialog ? d->h : 0, n = (h + ffr::kDialogStripH - 1) / ffr::kDialogStripH;
+        host->publish_i64(host->userdata, "ffr.dlog.h", h);
+        host->publish_i64(host->userdata, "ffr.dlog.n", n);
+        host->publish_i64(host->userdata, "ffr.dlog.reset", in->dialog_reset);
+        host->publish_i64(host->userdata, "ffr.dlog.follow", h && in->view.dialog_first < 0 ? h - 1 : -1);
+        while (int(in->dlog_names.size()) < n) in->dlog_names.push_back("ffr.dlog." + std::to_string(in->dlog_names.size()));
+        const std::string key = std::string(kKeys) + "dl:" + std::to_string(serial) + ":";
+        for (int i = 0; i < n; ++i) host->publish_text(host->userdata, in->dlog_names[size_t(i)].c_str(), (key + std::to_string(i)).c_str());
+    }
     const int tab = in->view.tab;
     host->publish_i64(host->userdata, "ffr.tab", tab);
     host->publish_i64(host->userdata, "ffr.in_game", in->state.in_game && in->state.save_ok);
@@ -1498,7 +1550,6 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
     host->publish_i64(host->userdata, "ffr.bestiary", tab == ffr::kTabBestiary && in->state.save_ok);
     host->publish_i64(host->userdata, "ffr.tabs", in->state.in_game && in->state.save_ok && !in->state.in_battle);
     host->publish_i64(host->userdata, "ffr.dialog", tab == ffr::kTabDialog);
-    host->publish_i64(host->userdata, "ffr.dialog_back", tab == ffr::kTabDialog && in->view.dialog_scroll > 0);
     host->publish_i64(host->userdata, "ffr.in_battle", in->state.in_battle && !in->state.result.showing);  // (the view switch: not over the results)
     host->publish_i64(host->userdata, "ffr.victory", tab == ffr::kTabBattle && in->state.in_battle && in->state.result.showing);  // (its own)
 }
@@ -1539,6 +1590,7 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         if (int(arg) != v.tab) Play(in, kSndCursor);
         in->talk.automatic = false;
         v.tab = int(arg);
+        if (v.tab == ffr::kTabDialog) DialogLatest(in);  // (the log opens at its newest line)
         FillDialog(in, in->state);
         v.member = -1;
         in->map_fallback = false;
@@ -1655,11 +1707,12 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         if (arg < 0 || arg > 3) return EDEN_DSMOD_FALSE;
         if (int(arg) != v.item_cat) Play(in, kSndCursor);
         v.item_cat = int(arg);
-        v.item_scroll = 0;
         v.item_sel = -1;
-    } else if (a == "itap") {  // the Items tab: the tap point packed as x << 32 | y, relative to the area below the categories
+        ++in->item_reset;  // (the list from its top)
+    } else if (a == "itap" || a == "irow") {  // the Items tab: a row of its open list (the host names it), or the tap point elsewhere
+        // packed as x << 32 | y, relative to the area below the categories
         const int x = int(int32_t(uint64_t(arg) >> 32)), y = int(int32_t(uint64_t(arg) & 0xffffffffu)) + ffr::kItemListY;
-        const ffr::ItemsTap t = ffr::ItemsHit(in->state, v, x, y);
+        const ffr::ItemsTap t = a == "irow" ? ffr::ItemRowTap(in->state, v, int(arg)) : ffr::ItemsHit(in->state, v, x, y);
         using T = ffr::ItemsTap;
         const auto roster = ffr::Roster(in->state);
         switch (t.kind) {
@@ -1685,12 +1738,12 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         }
         case T::kMember:
             if (t.index == v.eq_member) return EDEN_DSMOD_FALSE;
-            v.eq_member = t.index, v.eq_scroll = 0;
+            v.eq_member = t.index, ++in->item_reset;
             Play(in, kSndCursor);
             break;
         case T::kSlot:
             if (t.index == v.eq_slot) return EDEN_DSMOD_FALSE;
-            v.eq_slot = t.index, v.eq_scroll = 0;
+            v.eq_slot = t.index, ++in->item_reset;
             Play(in, kSndCursor);
             break;
         case T::kChoice:
@@ -1742,15 +1795,20 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
             return EDEN_DSMOD_FALSE;
         }
         ++in->map_serial;
-    } else if (a == "dscroll") {  // a swipe on the conversation log: earlier lines (up) or later ones
-        if (v.tab != ffr::kTabDialog) return EDEN_DSMOD_FALSE;
-        const int s2 = ffr::ClampScroll(v.dialog_scroll, int(arg) * 2, in->state.dialog_total - 1);
-        if (s2 == v.dialog_scroll) return EDEN_DSMOD_FALSE;
-        v.dialog_scroll = s2;
+    } else if (a == "dearlier") {  // a strip of the Logs window (the host names it): its first is Earlier, while lines come before
+        int first = 0;
+        {
+            std::lock_guard<std::mutex> lk(in->ddoc.mu);
+            first = in->ddoc.d ? in->ddoc.d->first : 0;  // (as laid out: past the strips, its oldest lines may be left out)
+        }
+        if (v.tab != ffr::kTabDialog || arg != 0 || first <= 0) return EDEN_DSMOD_FALSE;
+        v.dialog_first = std::max(0, first - ffr::kTalkWindow + ffr::kTalkOverlap);
+        ++in->dialog_reset;  // (the earlier window from its top: a touch on the list holds off the host's follow)
         FillDialog(in, in->state);
-    } else if (a == "dlatest") {
-        if (v.tab != ffr::kTabDialog || v.dialog_scroll == 0) return EDEN_DSMOD_FALSE;
-        v.dialog_scroll = 0;
+        Play(in, kSndCursor);
+    } else if (a == "dlatest") {  // always: the reader may have left the foot by hand, which the module cannot see
+        if (v.tab != ffr::kTabDialog) return EDEN_DSMOD_FALSE;
+        DialogLatest(in);
         FillDialog(in, in->state);
         Play(in, kSndCursor);
     } else if (a == "drow") {  // a row of the Bestiary's list (the host names it): an entry is chosen (again: none), a header folds
@@ -1797,10 +1855,10 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
             v.dex_sel = first == dex.end() ? -1 : first->id;
         }
         Play(in, kSndCursor);
-    } else if (a == "scroll") {
-        if (v.tab == ffr::kTabBestiary) return EDEN_DSMOD_FALSE;  // (the host scrolls the Bestiary's list)
-        const int n = ffr::ListCount(in->state, v), rows = ffr::ListRows(v);
-        int& first = v.tab == ffr::kTabQuests ? v.quest_scroll : v.item_cat == 1 ? v.eq_scroll : v.item_scroll;
+    } else if (a == "scroll") {  // the Quests' list (the host scrolls the Bestiary's and the Items')
+        if (v.tab != ffr::kTabQuests) return EDEN_DSMOD_FALSE;
+        const int n = int(ffr::QuestsOf(in->state, v.quest_cat).size()), rows = ffr::kQuestRows;
+        int& first = v.quest_scroll;
         const int s = std::max(0, std::min(first + int(arg) * (rows - 1), n - rows));
         if (s == first) return EDEN_DSMOD_FALSE;
         first = s;
@@ -1841,9 +1899,38 @@ void MakeQuestDoc(Instance* in, const ffr::GameState& s, const ffr::View& v, con
     in->qdoc.px = q ? c.pixels() : std::vector<uint8_t>();
 }
 
+// The Logs window's picture, laid out again when what it shows changes (assets.mu held: the page is being composed)
+void MakeDialogDoc(Instance* in, const ffr::GameState& s, const ffr::View& v, const ffr::Art& a) {
+    uint64_t sig = 0;
+    if (v.tab == ffr::kTabDialog && s.dialog_total) {
+        sig = 1469598103934665603ull;
+        auto mix = [&](const std::string& t) { for (unsigned char ch : t) sig = (sig ^ ch) * 1099511628211ull; sig = (sig ^ 0xff) * 1099511628211ull; };
+        mix(std::to_string(s.dialog_first)), mix(std::to_string(s.dialog_total));
+        for (const auto& l : s.dialog) mix(l.speaker), mix(l.text);
+    }
+    {
+        std::lock_guard<std::mutex> lk(in->ddoc.mu);
+        if (sig == in->ddoc.sig) return;
+    }
+    auto d = sig ? std::make_shared<const ffr::DialogLayout>(ffr::DialogDoc(s, a)) : nullptr;
+    std::lock_guard<std::mutex> lk(in->ddoc.mu);
+    in->ddoc.sig = sig, in->ddoc.d = std::move(d), ++in->ddoc.serial;
+}
+
 bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodImageSink sink) {
     auto send = [&](const ffr::Canvas& c) { sink(receiver, uint32_t(c.w()), uint32_t(c.h()), c.pixels().data(), c.pixels().size()); return true; };
     auto img = [&](const std::string& path) { return in->assets.Image(path); };
+    if (k.rfind("dl:", 0) == 0) {  // dl:<serial>:<strip>: a strip of the Logs window's picture
+        unsigned serial = 0, strip = 0;
+        if (std::sscanf(k.c_str() + 3, "%u:%u", &serial, &strip) != 2) return false;
+        std::shared_ptr<const ffr::DialogLayout> d;
+        {
+            std::lock_guard<std::mutex> lk(in->ddoc.mu);
+            if (int(serial) == in->ddoc.serial) d = in->ddoc.d;
+        }
+        if (!d || int(strip) * ffr::kDialogStripH >= d->h) return false;
+        return send(ffr::DialogStrip(*d, int(strip), PageArt(in)));
+    }
     if (k.rfind("qtext:", 0) == 0) {  // qtext:<serial>:<strip>: a strip of the quest's detail picture
         unsigned serial = 0, strip = 0;
         if (std::sscanf(k.c_str() + 6, "%u:%u", &serial, &strip) != 2) return false;
@@ -2211,6 +2298,14 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         return send(k[4] == 'm' ? ffr::MonsterDrawer(s, map_id, a) : ffr::LootDrawer(s, map_id, a));
     }
     if (k.rfind("dx:", 0) == 0) return send(ffr::DexRowPicture(k, PageArt(in)));  // a row of the Bestiary's list
+    if (k.rfind("ir:", 0) == 0) {  // a row of the Items tab's open list, from the state its keys were made with
+        std::shared_ptr<const ffr::GameState> s;
+        {
+            std::lock_guard<std::mutex> lk(in->rows_mu);
+            s = in->rows_state;
+        }
+        return s && send(ffr::ItemRowPicture(k, *s, PageArt(in)));
+    }
     if (k.rfind("rl:", 0) == 0) return send(ffr::RailPicture(k, PageArt(in)));    // a cell of its rail
     if (k.rfind("chk:", 0) == 0 && k.size() >= 5) return send(ffr::MarkersBox(k[4] == '1', in->assets.bold));  // chk:<ticked>
     if (k.rfind("dh:", 0) == 0 && k.size() >= 6) return send(ffr::DrawerHandle(k[3] == 'm', k[5] == '1'));  // dh:<m | l>:<open>
@@ -2258,6 +2353,7 @@ EdenDsmodBool LoadImage(void* p, const EdenDsmodHostApi* host, const char* key, 
         const ffr::Art a = PageArt(in);
         ffr::ComposePage(c, s, v, a);
         MakeQuestDoc(in, s, v, a, art);
+        MakeDialogDoc(in, s, v, a);
         sink(receiver, uint32_t(c.w()), uint32_t(c.h()), c.pixels().data(), c.pixels().size());
         return EDEN_DSMOD_TRUE;
     } catch (...) {

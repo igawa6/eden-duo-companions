@@ -145,7 +145,7 @@ uint64_t GameState::Hash() const {
             mix(label.data(), label.size());
         }
     }
-    mix(&in_dialog, 1), mix(&dialog_total, 4);
+    mix(&in_dialog, 1), mix(&dialog_total, 4), mix(&dialog_first, 4);
     const bool effects_read = effects != nullptr;  // the descriptions' tokens fill in once the tables are read
     mix(&effects_read, 1);
     const bool skill_details_read = skill_details != nullptr;
@@ -3320,13 +3320,16 @@ bool NewGame(TalkLog& log, bool loaded, float play_time) {
     return other;
 }
 
-void TalkTail(const TalkLog& log, int scroll, std::vector<DialogLine>& out) {
+int TalkWindow(const TalkLog& log, int first, std::vector<DialogLine>& out) {
     out.clear();
     const int n = int(log.seen.size());
-    const int last = n - 1 - std::max(0, std::min(scroll, n - 1));
-    for (int i = std::max(0, last - int(kTalkTail) + 1); i <= last; ++i) {
+    const int start = first < 0 ? std::max(0, n - kTalkWindow) : std::min(first, std::max(0, n - 1));
+    const int end = std::min(n, start + kTalkWindow);
+    for (int i = start; i < end; ++i) {
         out.push_back({PlainText(log.seen[size_t(i)].speaker), log.seen[size_t(i)].text});  // (the line's markup is drawn: ffr_rich.h)
     }
+
+    return start;
 }
 
 Affinities EnemyAffinities(const Affinities& live, const GameState& s, int id) {

@@ -59,29 +59,6 @@ std::string TokenValue(const std::string& token, const EffectParams* effects) {
 
 namespace {
 bool Letter(char c) { return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z'); }
-bool Word(char c) { return Letter(c) || (c >= '0' && c <= '9') || c == '_'; }
-
-// Where a rich text tag that starts at `at` ends (just past its '>'), 0 when it is not one: </>, </name>, or <name attr="v" ...>
-// and <name attr="v" .../> (a "<" in plain text, as "HP < 50%" or "a<b c>d", is not one)
-size_t TagEnd(const std::string& t, size_t at) {
-    size_t i = at + 1;
-    const bool closing = i < t.size() && t[i] == '/';
-    if (closing) ++i;
-    while (i < t.size() && Word(t[i])) ++i;
-    if (closing) return i < t.size() && t[i] == '>' ? i + 1 : 0;
-    if (i == at + 1) return 0;
-    for (;;) {  // the attributes: name="value"
-        while (i < t.size() && t[i] == ' ') ++i;
-        if (t.compare(i, 2, "/>") == 0) return i + 2;
-        if (i < t.size() && t[i] == '>') return i + 1;
-        const size_t name = i;
-        while (i < t.size() && Word(t[i])) ++i;
-        if (i == name || t.compare(i, 2, "=\"") != 0) return 0;
-        const size_t quote = t.find('"', i + 2);
-        if (quote == std::string::npos) return 0;
-        i = quote + 1;
-    }
-}
 
 // A modifier after a token, at `at`: |name(args). args run to the matching ')' (quotes, a backtick's character and nested
 // parentheses or braces do not close it) or to the end of the text. `at` moves past it. False, and nothing moves, without one.
@@ -164,12 +141,7 @@ std::string ResolveTokens(const std::string& text, const EffectParams* effects) 
             continue;
         }
 
-        // a rich text tag (<text style="...">, </>, an inline image <IA .../>): gone, the text it styles kept
-        if (const size_t end = c == '<' ? TagEnd(text, at) : 0) {
-            if (text[end - 2] == '/' && !out.empty() && out.back() == ' ' && end < text.size() && text[end] == ' ') out.pop_back();
-            at = end;
-            continue;
-        }
+        // (a rich text tag stays as it is: ffr_rich.h draws it once the tokens are filled)
         if (c != '{') {
             out += c;
             ++at;
@@ -235,10 +207,12 @@ int Category(int id) {
     return 3;
 }
 const GameState* g_icon_state = nullptr;  // the state ComposePage draws (equipment detail types)
-std::string ItemIcon(int id) {
-    if (g_icon_state && id >= 10000 && id < 13000) {
-        auto it = g_icon_state->equipment.find(id);
-        if (it != g_icon_state->equipment.end()) {
+// (a piece of gear by its detail type in `state`: the page's, g_icon_state, when none is given)
+std::string ItemIcon(int id, const GameState* state = nullptr) {
+    if (!state) state = g_icon_state;
+    if (state && id >= 10000 && id < 13000) {
+        auto it = state->equipment.find(id);
+        if (it != state->equipment.end()) {
             static const char* kDetail[12] = {nullptr, "ICON_Item_Brade", "ICON_Item_Katana", "ICON_Item_Bow", "ICON_Item_Hummer", "ICON_Item_Book",
                                               "ICON_Item_Gun", "ICON_Item_Rod", "ICON_Item_Whip", "ICON_Item_HeavyArmor", "ICON_Item_LightArmor", "ICON_Item_Dress"};
             const int d = it->second.detail;
@@ -885,21 +859,8 @@ const char* ActWhy(int act, bool equip) {
 // Key Items and Artifacts: the game's list, with descriptions
 void ItemList(Canvas& c, const GameState& s, const View& v, const Art& a) {
     auto items = ItemsOf(s, v.item_cat);
-    const int top = kItemListY;
-    for (int r = 0; r < kItemRows; ++r) {
-        const int idx = v.item_scroll + r;
-        if (idx >= int(items.size())) break;
-        const int y = top + r * kItemRowH;
-        RowBack(c, a, 30, y, kW - 60, kItemRowH - 6, idx == v.item_sel, r);
-        const int id = items[size_t(idx)].id;
-        if (const Image* ic = a.image(ItemIcon(id))) c.Blit(*ic, 46, y + 8, 62, 62);
-        const float qty_w = a.bold->Measure(std::to_string(items[size_t(idx)].num), 38) + a.regular->Measure("x", 28) + 10;
-        c.Text(*a.bold, ItemName(a, id), 128, y + 52, 36, kInk, Align::Left, float(1190 - qty_w - 24 - 128), kShadow);
-        c.Text(*a.regular, "x", 1190 - qty_w + 4, y + 52, 28, kInkDim);
-        c.Text(*a.bold, std::to_string(items[size_t(idx)].num), 1190, y + 54, 38, kInk, Align::Right);
-    }
+    const int top = kItemListY;  // (the rows: the host's scroll region over the page, ItemRowPicture)
     if (items.empty()) c.Text(*a.regular, "Nothing here yet.", kW / 2, 480, 34, kInkDim, Align::Center);
-    ScrollBar(c, kW - 18, top, kItemRows, kItemRowH, v.item_scroll, int(items.size()));
     const int dy = top + kItemRows * kItemRowH + 6;
     Description(c, a, 30, dy, kW - 60, kTabBarY - dy - 14,
                 v.item_sel >= 0 && v.item_sel < int(items.size()) ? ItemDesc(a, s, items[size_t(v.item_sel)].id) : "",
@@ -942,24 +903,8 @@ void ItemsUse(Canvas& c, const GameState& s, const View& v, const Art& a) {
     const int top = kItemListY;
     const bool has_sel = v.item_sel >= 0 && v.item_sel < int(items.size());
     const ConsumableInfo sel = has_sel ? InfoOf(s, items[size_t(v.item_sel)].id) : ConsumableInfo{};
-    for (int r = 0; r < kUseRows; ++r) {
-        const int idx = v.item_scroll + r;
-        if (idx >= int(items.size())) break;
-        const int y = top + r * kItemRowH;
-        const int id = items[size_t(idx)].id;
-        const ConsumableInfo ci = InfoOf(s, id);
-        RowBack(c, a, 30, y, kW - 60, kItemRowH - 6, idx == v.item_sel, r);
-        const float alpha = ci.field ? 1.f : .45f;
-        if (const Image* ic = a.image(ItemIcon(id))) c.Blit(*ic, 46, y + 8, 62, 62, alpha);
-        const std::string qty = std::to_string(items[size_t(idx)].num);
-        const float qty_w = a.bold->Measure(qty, 38) + a.regular->Measure("x", 28) + 10;
-        c.Text(*a.regular, "x", 1190 - qty_w + 4, y + 52, 28, kInkDim);
-        c.Text(*a.bold, qty, 1190, y + 54, 38, ci.field ? kInk : kInkDim, Align::Right);
-        ItemTag(c, a, ci, 1190 - qty_w - 18, y + 46);
-        c.Text(*a.bold, ItemName(a, id), 128, y + 52, 36, ci.field ? kInk : kInkDim, Align::Left, float(1190 - qty_w - 160 - 128), kShadow);
-    }
+    // (the rows: the host's scroll region over the page, ItemRowPicture)
     if (items.empty()) c.Text(*a.regular, "No items yet.", kW / 2, 420, 34, kInkDim, Align::Center);
-    ScrollBar(c, kW - 18, top, kUseRows, kItemRowH, v.item_scroll, int(items.size()));
     // The item's description, or what to do (and why not now)
     const int dy = top + kUseRows * kItemRowH + 4, dh = kUseCardY - dy - 10;
     std::string hint = "Tap a recovery item, then tap who gets it.";
@@ -1042,6 +987,23 @@ int Deltas(Canvas& c, const GameState& s, const Art& a, int now_id, int new_id, 
 int SlotTypeOf(int slot) { return slot == 0 ? 1 : slot == 1 ? 2 : 3; }
 
 // Equipment: a member (the chips), their slots and stats on the left, the pieces for the chosen slot on the right
+// The member the Equipment shows (the first eight of the roster), nullptr without one
+const UnitState* EquipMember(const GameState& s, const View& v) {
+    const auto roster = Roster(s);
+    const int n = std::min<int>(int(roster.size()), 8);
+
+    return n ? roster[size_t(std::clamp(v.eq_member, 0, n - 1))] : nullptr;
+}
+
+// The slot's rows: Remove first on a worn accessory (-1), then the pieces the member can wear (the game's word once it answers)
+std::vector<int> EquipRows(const GameState& s, const View& v, const UnitState& u) {
+    std::vector<int> rows;
+    if (SlotTypeOf(v.eq_slot) == 3 && SlotItem(u, v.eq_slot) > 0) rows.push_back(-1);
+    for (int id : v.wearable_known ? v.wearable : EquipChoices(s, v)) rows.push_back(id);
+
+    return rows;
+}
+
 void Equip(Canvas& c, const GameState& s, const View& v, const Art& a) {
     const auto roster = Roster(s);
     if (roster.empty()) { c.Text(*a.regular, "No party data yet.", kW / 2, 480, 34, kInkDim, Align::Center); return; }
@@ -1122,57 +1084,8 @@ void Equip(Canvas& c, const GameState& s, const View& v, const Art& a) {
     c.Text(*a.regular, !why.empty() ? why : v.wearable_known ? "Tap to equip" : "Asking the game\xE2\x80\xA6", float(lx + lw - 22), float(kEqSlotY + 46), 22,
            !why.empty() ? kGold : kInkFaint, Align::Right, float(lw - 200));
     GlowLine(c, lx + 16, kEqSlotY + 60, lw - 32, kLineDim);
-    const int now_id = SlotItem(u, v.eq_slot);
-    std::vector<int> rows;
-    if (SlotTypeOf(v.eq_slot) == 3 && now_id > 0) rows.push_back(-1);  // Remove
-    for (int id : v.wearable_known ? v.wearable : EquipChoices(s, v)) rows.push_back(id);
-    const float alpha = v.act == View::kActNow && v.wearable_known ? 1.f : .5f;
-    for (int r = 0; r < kEqRows; ++r) {
-        const int idx = v.eq_scroll + r;
-        if (idx >= int(rows.size())) break;
-        const int y = kEqListY + r * kEqRowH, id = rows[size_t(idx)];
-        const bool worn = id == now_id;
-        RowBack(c, a, lx + 10, y, lw - 20, kEqRowH - 6, worn, r);
-        if (id < 0) {
-            c.Text(*a.bold, "Remove", float(lx + 92), float(y + 62), 30, alpha < 1 ? kInkDim : kInk);
-            c.Text(*a.regular, "Take off " + ItemName(a, now_id), float(lx + lw - 30), float(y + 60), 22, kInkFaint, Align::Right, float(lw - 300));
-            continue;
-        }
-        if (const Image* ic = a.image(ItemIcon(id))) c.Blit(*ic, lx + 24, y + 12, 54, 54, alpha);
-        // who wears it now: this member (Equipped) or another (their face: equipping it takes it from them, as the game does)
-        int other = 0;
-        for (auto& m : s.units) {
-            if (m.id == u.id || m.join != 0) continue;
-            bool on = m.weapon == id || m.armor == id;
-            for (int x : m.accessories) on = on || x == id;
-            if (on) { other = m.id; break; }
-        }
-        float right = float(lx + lw - 30);
-        if (worn) {
-            right -= c.Text(*a.bold, "Equipped", right, float(y + 34), 22, kGold, Align::Right) + 10;
-        } else if (other) {
-            if (const Image* f = a.image(Ui("Icon/Unit_Face_Timeline/ICON_UnitFace_unit" + std::to_string(other)))) {
-                c.Disc(right - 22, float(y + 37), 24, C(0xC0101E28));
-                c.BlitFit(*f, int(right - 44), y + 15, 44, 44, alpha);
-            }
-            right -= 56;
-        }
-        c.Text(*a.bold, ItemName(a, id), float(lx + 92), float(y + 34), 28, alpha < 1 ? kInkDim : kInk, Align::Left, right - (lx + 92) - 8, kShadow);
-        // its stat changes against what is worn (none for the worn piece, or a piece that changes nothing), then what it does in
-        // the game's words: on the line below the changes, or on both lines when there are none
-        const int changes = worn ? 0 : Deltas(c, s, a, now_id, id, lx + 92, y + 66, 4);
-        const std::string d = ItemDesc(a, s, id);
-        const float dw = float(lw - 92 - 40);
-        if (changes) {
-            c.Text(*a.regular, PlainText(d), float(lx + 92), float(y + 94), 20, kInkFaint, Align::Left, dw);
-        } else {
-            const auto lines = RichWrap(*a.regular, a, d.empty() ? (worn ? "" : "No stat change") : d, 20, dw);
-            for (int i = 0; i < int(lines.size()) && i < 2; ++i)
-                RichText(c, *a.regular, a, i == 1 && lines.size() > 2 ? WithEllipsis(lines[1]) : lines[size_t(i)], float(lx + 92), float(y + 66 + 26 * i), 20, kInkFaint);
-        }
-    }
+    const auto rows = EquipRows(s, v, u);  // (the rows: the host's scroll region over the panel, ItemRowPicture)
     if (rows.empty()) c.Text(*a.regular, v.wearable_known ? "Nothing this member can wear here" : "", float(lx + lw / 2), float(kEqListY + 120), 26, kInkDim, Align::Center);
-    ScrollBar(c, kW - 44, kEqListY, kEqRows, kEqRowH, v.eq_scroll, int(rows.size()));
 }
 
 void Items(Canvas& c, const GameState& s, const View& v, const Art& a) {
@@ -1280,6 +1193,7 @@ int LayQuestDoc(Canvas* c, const Quest& q, const Art& a) {
     // The story so far (one entry once the journal is folded: ffr::StoryEntries), the newest first
     std::vector<std::string> paras(q.log.rbegin(), q.log.rend());
     if (paras.empty() && !q.desc.empty()) paras.push_back(q.desc);
+    for (auto& para : paras) para = ResolveTokens(para, nullptr);  // (the tokens first, the tags then: RichWrap)
     for (size_t i = 0; i < paras.size(); ++i) {
         bool head = true;
         for (auto& l : RichWrap(*a.regular, a, paras[i], 25, float(w - 48))) {
@@ -1836,11 +1750,11 @@ void Battle(Canvas& c, const GameState& s, const Art& a) {
     const std::string details = ActionDetails(s);
     if (!description.empty() || !details.empty()) {
         Panel(c, a, 24, kWinB + 8, kW - 48, kH - kWinB - 22);
-        const auto lines = Wrap(*a.regular, description, 26, kW - 96);
+        const auto lines = RichWrap(*a.regular, a, description, 26, kW - 96);
         const int baseline = details.empty() ? 43 : 32;
         const int line_step = details.empty() ? 31 : 25;
         for (size_t i = 0; i < std::min<size_t>(2, lines.size()); ++i)
-            c.Text(*a.regular, lines[i], 48, kWinB + baseline + line_step * int(i), 26, kInk, Align::Left, kW - 96);
+            RichText(c, *a.regular, a, lines[i], 48, float(kWinB + baseline + line_step * int(i)), 26, kInk);
         if (!details.empty())
             c.Text(*a.regular, details, 48, kWinB + 82, 22, kInkDim, Align::Left, kW - 96);
     }
@@ -1855,59 +1769,111 @@ Rgba SpeakerColor(const std::string& name) {
     return kHues[h % (sizeof kHues / sizeof kHues[0])];
 }
 
-void Dialog(Canvas& c, const GameState& s, const View& v, const Art& a) {
-    const int n = int(s.dialog.size());  // the page's lines (the log's tail ending at the view's line); the log holds dialog_total
-    const int newest = n - 1;
-    // The log: the newest line at the foot, earlier ones above it; a swipe goes back through them
-    const int lx = kDialogLogX, lw = kW - 24 - lx;  // (the log has the whole width: no portrait)
-    c.Fill(lx, kHeaderH, kW - lx, kTabBarY - kHeaderH, C(0x900A131B));
-    if (!n) {
-        c.Text(*a.regular, "The conversation will appear here as it is spoken.", lx + lw / 2, 560, 28, kInkDim, Align::Center, float(lw - 40), kShadow);
+// The Logs window's lines: their size and step, the narration's width and the speaker's text, under the name
+constexpr int kTalkPx = 29, kTalkLineH = 38, kTalkW = kW - 24, kTalkTextX = 48, kTalkTextW = kW - 40 - kTalkTextX;
+
+std::vector<RichLine> TalkLines(const DialogLine& d, const Art& a) {
+    return RichWrap(*a.regular, a, ResolveTokens(d.text, nullptr), kTalkPx, float(d.speaker.empty() ? kTalkW - 60 : kTalkTextW));
+}
+
+// A line of the log at y, h tall; behind: how many lines of the log come after it (0 the newest, framed; the older, the fainter)
+void TalkEntry(Canvas& c, const DialogLine& d, int y, int h, int behind, const Art& a) {
+    const bool latest = behind == 0, narration = d.speaker.empty();
+    const auto lines = TalkLines(d, a);
+    const float age = std::min(1.f, float(behind) / 7.f);
+    const Rgba ink = latest ? kInk : Rgba{uint8_t(kInkDim.r - age * 50), uint8_t(kInkDim.g - age * 50), uint8_t(kInkDim.b - age * 50), 255};
+
+    // its frame, or a rule under it
+    if (latest) {
+        c.Fill(8, y + 4, kTalkW - 8, h - 8, C(0xD0182C3A));
+        c.GradientV(8, y + 4, kTalkW - 8, (h - 8) / 2, C(0x22FFFFFF), C(0x00FFFFFF));
+        c.Frame(8, y + 4, kTalkW - 8, h - 8, 2, kGold);
+        c.Fill(8, y + 4, 5, h - 8, kGold);
+    } else {
+        c.GradientH(20, y + h - 2, kTalkW - 40, 1, C(0x605EC4E6), C(0x005EC4E6));
+    }
+
+    // the narration centred, else the speaker's name over the words
+    if (narration) {
+        int ly = y + 20;
+        const Rgba gold = latest ? kGold : Rgba{230, 205, 140, uint8_t(255 - age * 120)};
+        for (auto& l : lines) RichText(c, *a.regular, a, l, float(kTalkW / 2 + 4), float(ly += kTalkLineH) - 8, kTalkPx, gold, Align::Center, kShadow);
         return;
     }
-    const bool back = v.dialog_scroll > 0;
-    const int bottom = back ? kDialogLatestY - 16 : kTabBarY - 16;
-    constexpr int kTextPx = 29, kLineH = 38;
-    const int tx = lx + 48, tw = kW - 40 - tx;
-    c.SetClip(lx, kHeaderH + 6, kW - lx, bottom - kHeaderH - 6);
-    int y = bottom;
-    for (int i = newest; i >= 0 && y > kHeaderH; --i) {
-        const DialogLine& d = s.dialog[size_t(i)];
-        const bool latest = i == newest;
-        const bool narration = d.speaker.empty();
-        const auto lines = RichWrap(*a.regular, a, d.text, kTextPx, float(narration ? lw - 60 : tw));
-        const int h = 20 + (narration ? 0 : 36) + int(lines.size()) * kLineH + 16;
-        y -= h;
-        const float age = std::min(1.f, float(newest - i) / 7.f);  // the older, the fainter
-        const Rgba ink = latest ? kInk : Rgba{uint8_t(kInkDim.r - age * 50), uint8_t(kInkDim.g - age * 50), uint8_t(kInkDim.b - age * 50), 255};
-        if (latest) {
-            c.Fill(lx + 8, y + 4, lw - 8, h - 8, C(0xD0182C3A));
-            c.GradientV(lx + 8, y + 4, lw - 8, (h - 8) / 2, C(0x22FFFFFF), C(0x00FFFFFF));
-            c.Frame(lx + 8, y + 4, lw - 8, h - 8, 2, kGold);
-            c.Fill(lx + 8, y + 4, 5, h - 8, kGold);
-        } else {
-            c.GradientH(lx + 20, y + h - 2, lw - 40, 1, C(0x605EC4E6), C(0x005EC4E6));
-        }
-        if (narration) {
-            int ly = y + 20;
-            for (auto& l : lines) RichText(c, *a.regular, a, l, float(lx + lw / 2 + 4), float(ly += kLineH) - 8, kTextPx, latest ? kGold : Rgba{230, 205, 140, uint8_t(255 - age * 120)}, Align::Center, kShadow);
-            continue;
-        }
-        const Rgba col = SpeakerColor(d.speaker);
-        c.Text(*a.bold, d.speaker, tx, y + 48, 27, latest ? col : Rgba{col.r, col.g, col.b, uint8_t(255 - age * 90)}, Align::Left, float(tw), kShadow);
-        int ly = y + 56;
-        for (auto& l : lines) RichText(c, *a.regular, a, l, float(tx), float(ly += kLineH) - 6, kTextPx, ink, Align::Left, kShadow);
+    const Rgba col = SpeakerColor(d.speaker);
+    c.Text(*a.bold, d.speaker, kTalkTextX, y + 48, 27, latest ? col : Rgba{col.r, col.g, col.b, uint8_t(255 - age * 90)}, Align::Left, float(kTalkTextW), kShadow);
+    int ly = y + 56;
+    for (auto& l : lines) RichText(c, *a.regular, a, l, float(kTalkTextX), float(ly += kTalkLineH) - 6, kTalkPx, ink, Align::Left, kShadow);
+}
+
+} // namespace
+
+DialogLayout DialogDoc(const GameState& s, const Art& a) {
+    DialogLayout d;
+    d.first = s.dialog_first, d.total = s.dialog_total, d.lines = s.dialog;
+
+    // each line's height (its wrapped lines, under the speaker's name)
+    std::vector<int> h;
+    int sum = 0;
+    for (const auto& l : d.lines) {
+        h.push_back(20 + (l.speaker.empty() ? 0 : 36) + int(TalkLines(l, a).size()) * kTalkLineH + 16);
+        sum += h.back();
     }
-    c.ResetClip();
-    if (y > kHeaderH + 40) {}  // (fewer lines than the page holds: they sit at the foot, the newest last)
-    else c.GradientV(lx, kHeaderH, kW - lx, 70, C(0xE00A131B), C(0x000A131B));
-    if (back) {  // scrolled back: the way to the newest line
-        const int bw = 360, bx = lx + (kW - lx - bw) / 2;
-        c.Fill(bx, kDialogLatestY, bw, kDialogLatestH - 12, C(0xF0182C3A));
-        c.Frame(bx, kDialogLatestY, bw, kDialogLatestH - 12, 2, kGold);
-        c.Triangle(float(bx + 40), float(kDialogLatestY + 22), float(bx + 64), float(kDialogLatestY + 22), float(bx + 52), float(kDialogLatestY + 40), kGold);
-        c.Text(*a.bold, "Latest  (" + std::to_string(v.dialog_scroll) + " newer)", bx + bw / 2 + 16, kDialogLatestY + 42, 26, kInk, Align::Center);
+
+    // past the strips, the lines farthest from the newest are left out: the oldest while the window ends at the newest line
+    const bool to_newest = d.first + int(d.lines.size()) == d.total;
+    while (sum > kDialogStripMax * kDialogStripH - kDialogEarlierH - 16) {
+        if (to_newest) sum -= h.front(), h.erase(h.begin()), d.lines.erase(d.lines.begin()), ++d.first;
+        else sum -= h.back(), h.pop_back(), d.lines.pop_back();
     }
+
+    // Earlier on top while lines come before; a short log at the region's foot
+    const int top = d.first > 0 ? kDialogEarlierH : 0, used = top + sum + 16;
+    int y = top + std::max(0, kDialogDocH - used);
+    for (int x : h) d.y.push_back(y), y += x;
+    d.y.push_back(y);
+    d.h = std::max(used, kDialogDocH);
+
+    return d;
+}
+
+Canvas DialogStrip(const DialogLayout& d, int strip, const Art& a) {
+    Canvas c(kW, kDialogStripH);
+    const int top = strip * kDialogStripH;
+
+    // Earlier, while lines come before the window
+    if (d.first > 0 && top < kDialogEarlierH) {
+        const int bw = 420, bx = (kW - bw) / 2, by = 32 - top;
+        c.Fill(bx, by, bw, 64, C(0xF0182C3A));
+        c.Frame(bx, by, bw, 64, 2, kGold);
+        c.Triangle(float(bx + 40), float(by + 42), float(bx + 64), float(by + 42), float(bx + 52), float(by + 24), kGold);
+        c.Text(*a.bold, "Earlier  (" + std::to_string(d.first) + " lines)", bx + bw / 2 + 16, by + 42, 26, kInk, Align::Center);
+    }
+
+    // the lines across the strip, each drawn whole (the canvas keeps its part)
+    for (size_t i = 0; i < d.lines.size(); ++i) {
+        if (d.y[i + 1] > top && d.y[i] < top + kDialogStripH) TalkEntry(c, d.lines[i], d.y[i] - top, d.y[i + 1] - d.y[i], d.total - 1 - d.first - int(i), a);
+    }
+
+    return c;
+}
+
+namespace {
+
+// The Logs page under the host's strips: the log's backdrop, and Latest below them (with the lines after the window, when some are)
+void Dialog(Canvas& c, const GameState& s, const Art& a) {
+    c.Fill(0, kHeaderH, kW, kTabBarY - kHeaderH, C(0x900A131B));
+    if (!s.dialog_total) {
+        c.Text(*a.regular, "The conversation will appear here as it is spoken.", kTalkW / 2, 560, 28, kInkDim, Align::Center, float(kTalkW - 40), kShadow);
+        return;
+    }
+    const int newer = s.dialog_total - s.dialog_first - int(s.dialog.size());
+    const std::string label = newer > 0 ? "Latest  (" + std::to_string(newer) + " newer)" : "Latest";
+    const int bw = 360, bx = (kW - bw) / 2;
+    c.Fill(bx, kDialogLatestY, bw, kDialogLatestH - 12, C(0xF0182C3A));
+    c.Frame(bx, kDialogLatestY, bw, kDialogLatestH - 12, 2, kGold);
+    c.Triangle(float(bx + 40), float(kDialogLatestY + 22), float(bx + 64), float(kDialogLatestY + 22), float(bx + 52), float(kDialogLatestY + 40), kGold);
+    c.Text(*a.bold, label, bx + bw / 2 + 16, kDialogLatestY + 42, 26, kInk, Align::Center);
 }
 
 // ---- The turn order ----
@@ -2466,27 +2432,9 @@ bool UseTargetOk(const UnitState& u, const ConsumableInfo& c, const char** why) 
     return true;
 }
 
-int ListRows(const View& v) { return v.tab == kTabQuests ? kQuestRows : v.item_cat == 0 ? kUseRows : v.item_cat == 1 ? kEqRows : kItemRows; }
-
-int ListCount(const GameState& s, const View& v) {
-    if (v.tab == kTabQuests) return int(QuestsOf(s, v.quest_cat).size());
-    if (v.item_cat != 1) return int(ItemsOf(s, v.item_cat).size());
-    const auto roster = Roster(s);
-    if (roster.empty()) return 0;
-    const UnitState& u = *roster[size_t(std::clamp(v.eq_member, 0, int(roster.size()) - 1))];
-    const int extra = SlotTypeOf(v.eq_slot) == 3 && SlotItem(u, v.eq_slot) > 0 ? 1 : 0;
-    return extra + int(v.wearable_known ? v.wearable.size() : EquipChoices(s, v).size());
-}
-
 ItemsTap ItemsHit(const GameState& s, const View& v, int x, int y) {
     ItemsTap t;
     if (v.item_cat == 0) {
-        const int n = int(ItemsOf(s, 0).size());
-        if (y >= kItemListY && y < kItemListY + kUseRows * kItemRowH) {
-            const int idx = v.item_scroll + (y - kItemListY) / kItemRowH;
-            if (idx < n) t.kind = ItemsTap::kRow, t.index = idx;
-            return t;
-        }
         const auto members = UseTargets(s);
         const auto boxes = UseCards(members.size());
         for (size_t i = 0; i < boxes.size(); ++i)
@@ -2504,24 +2452,125 @@ ItemsTap ItemsHit(const GameState& s, const View& v, int x, int y) {
             return t;
         }
         if (x >= 30 && x < 30 + kEqSlotW && y >= kEqSlotY && y < kEqSlotY + 4 * kEqSlotH) return t.kind = ItemsTap::kSlot, t.index = (y - kEqSlotY) / kEqSlotH, t;
-        if (x >= kEqListX && y >= kEqListY && y < kEqListY + kEqRows * kEqRowH) {
-            const UnitState& u = *roster[size_t(std::clamp(v.eq_member, 0, n - 1))];
-            std::vector<int> rows;
-            if (SlotTypeOf(v.eq_slot) == 3 && SlotItem(u, v.eq_slot) > 0) rows.push_back(-1);
-            for (int id : v.wearable_known ? v.wearable : EquipChoices(s, v)) rows.push_back(id);
-            const int idx = v.eq_scroll + (y - kEqListY) / kEqRowH;
-            if (idx < int(rows.size())) {
-                if (rows[size_t(idx)] < 0) t.kind = ItemsTap::kRemove;
-                else t.kind = ItemsTap::kChoice, t.id = rows[size_t(idx)];
-            }
-        }
-        return t;
-    }
-    if (y >= kItemListY && y < kItemListY + kItemRows * kItemRowH) {
-        const int idx = v.item_scroll + (y - kItemListY) / kItemRowH;
-        if (idx < int(ItemsOf(s, v.item_cat).size())) t.kind = ItemsTap::kRow, t.index = idx;
     }
     return t;
+}
+
+ItemsTap ItemRowTap(const GameState& s, const View& v, int row) {
+    ItemsTap t;
+    if (v.tab != kTabItems || row < 0) return t;
+    if (v.item_cat != 1) {
+        if (row < int(ItemsOf(s, v.item_cat).size())) t.kind = ItemsTap::kRow, t.index = row;
+        return t;
+    }
+    const UnitState* u = EquipMember(s, v);
+    const auto rows = u ? EquipRows(s, v, *u) : std::vector<int>();
+    if (row >= int(rows.size())) return t;
+    if (rows[size_t(row)] < 0) t.kind = ItemsTap::kRemove;
+    else t.kind = ItemsTap::kChoice, t.id = rows[size_t(row)];
+
+    return t;
+}
+
+std::vector<std::string> ItemRowKeys(const GameState& s, const View& v) {
+    std::vector<std::string> keys;
+
+    // Items, Key Items, Artifacts: an item each (Items: what it restores, for its tag), its stripe, chosen or not
+    if (v.item_cat != 1) {
+        const auto items = ItemsOf(s, v.item_cat);
+        for (size_t i = 0; i < items.size(); ++i) {
+            const ItemStack& it = items[i];
+            std::string key = std::string("ir:") + (v.item_cat == 0 ? "u:" : "l:") + std::to_string(i % 2) + ":" + std::to_string(int(i) == v.item_sel) + ":";
+            if (v.item_cat == 0) {
+                const ConsumableInfo ci = InfoOf(s, it.id);
+                key += std::to_string(ci.field) + ":" + std::to_string(ci.kind) + ":" + std::to_string(ci.party) + ":";
+            }
+            keys.push_back(key + std::to_string(it.num) + ":" + std::to_string(it.id));
+        }
+        return keys;
+    }
+
+    // the Equipment's choices: dim until the game answers (or while it takes no change), the worn piece, who else wears it
+    const UnitState* u = EquipMember(s, v);
+    if (!u) return keys;
+    const int now_id = SlotItem(*u, v.eq_slot);
+    const bool dim = v.act != View::kActNow || !v.wearable_known, known = !s.equipment.empty() && s.effects;
+    for (int id : EquipRows(s, v, *u)) {
+        int other = 0;
+        for (auto& m : s.units) {
+            if (m.id == u->id || m.join != 0 || id < 0) continue;
+            bool on = m.weapon == id || m.armor == id;
+            for (int x : m.accessories) on = on || x == id;
+            if (on) { other = m.id; break; }
+        }
+        keys.push_back("ir:e:" + std::to_string(dim) + ":" + std::to_string(known) + ":" + std::to_string(now_id) + ":" + std::to_string(other) + ":" + std::to_string(id));
+    }
+
+    return keys;
+}
+
+Canvas ItemRowPicture(const std::string& key, const GameState& s, const Art& a) {
+    int n[7] = {};
+
+    // Items, Key Items, Artifacts: the row as the list drew it, its icon, name, count (Items: dim when not for the map, its tag)
+    const bool use = key.rfind("ir:u:", 0) == 0;
+    if (use || key.rfind("ir:l:", 0) == 0) {
+        Canvas c(kItemListW, kItemRowH);
+        const int got = use ? std::sscanf(key.c_str() + 5, "%d:%d:%d:%d:%d:%d:%d", &n[0], &n[1], &n[2], &n[3], &n[4], &n[5], &n[6])
+                            : std::sscanf(key.c_str() + 5, "%d:%d:%d:%d", &n[0], &n[1], &n[5], &n[6]);
+        if (got != (use ? 7 : 4)) return c;
+        ConsumableInfo ci;
+        ci.field = use ? n[2] != 0 : true, ci.kind = n[3], ci.party = n[4] != 0;
+        const int id = n[6], right = kItemListW - 20;
+        RowBack(c, a, 0, 0, kItemListW, kItemRowH - 6, n[1] != 0, n[0]);
+        if (const Image* ic = a.image(ItemIcon(id, &s))) c.Blit(*ic, 16, 8, 62, 62, ci.field ? 1.f : .45f);
+        const std::string qty = std::to_string(n[5]);
+        const float qty_w = a.bold->Measure(qty, 38) + a.regular->Measure("x", 28) + 10;
+        c.Text(*a.regular, "x", right - qty_w + 4, 52, 28, kInkDim);
+        c.Text(*a.bold, qty, float(right), 54, 38, ci.field ? kInk : kInkDim, Align::Right);
+        if (use) ItemTag(c, a, ci, right - qty_w - 18, 46);
+        c.Text(*a.bold, ItemName(a, id), 98, 52, 36, ci.field ? kInk : kInkDim, Align::Left, float(right - qty_w - (use ? 160 : 24) - 98), kShadow);
+        return c;
+    }
+
+    // the Equipment's choices: Remove, or a piece, who wears it, its stat changes against the worn one and what it does
+    Canvas c(kEqRowW, kEqRowH);
+    if (key.rfind("ir:e:", 0) != 0 || std::sscanf(key.c_str() + 5, "%d:%d:%d:%d:%d", &n[0], &n[1], &n[2], &n[3], &n[4]) != 5) return c;
+    const float alpha = n[0] ? .5f : 1.f;
+    const int now_id = n[2], other = n[3], id = n[4], x = 82;
+    const bool worn = id == now_id;
+    RowBack(c, a, 0, 0, kEqRowW, kEqRowH - 6, worn, 0);
+    if (id < 0) {
+        c.Text(*a.bold, "Remove", float(x), 62, 30, alpha < 1 ? kInkDim : kInk);
+        c.Text(*a.regular, "Take off " + ItemName(a, now_id), float(kEqRowW - 20), 60, 22, kInkFaint, Align::Right, float(kEqRowW - 280));
+        return c;
+    }
+    if (const Image* ic = a.image(ItemIcon(id, &s))) c.Blit(*ic, 14, 12, 54, 54, alpha);
+    float right = float(kEqRowW - 20);
+    if (worn) {
+        right -= c.Text(*a.bold, "Equipped", right, 34, 22, kGold, Align::Right) + 10;
+    } else if (other) {
+        if (const Image* f = a.image(Ui("Icon/Unit_Face_Timeline/ICON_UnitFace_unit" + std::to_string(other)))) {
+            c.Disc(right - 22, 37, 24, C(0xC0101E28));
+            c.BlitFit(*f, int(right - 44), 15, 44, 44, alpha);
+        }
+        right -= 56;
+    }
+    c.Text(*a.bold, ItemName(a, id), float(x), 34, 28, alpha < 1 ? kInkDim : kInk, Align::Left, right - x - 8, kShadow);
+    // its stat changes against what is worn (none for the worn piece, or a piece that changes nothing), then what it does in
+    // the game's words: on the line below the changes, or on both lines when there are none
+    const int changes = worn ? 0 : Deltas(c, s, a, now_id, id, x, 66, 4);
+    const std::string d = ItemDesc(a, s, id);
+    const float dw = float(kEqRowW - x - 20);
+    if (changes) {
+        c.Text(*a.regular, PlainText(d), float(x), 94, 20, kInkFaint, Align::Left, dw);
+    } else {
+        const auto lines = RichWrap(*a.regular, a, d.empty() ? (worn ? "" : "No stat change") : d, 20, dw);
+        for (int i = 0; i < int(lines.size()) && i < 2; ++i)
+            RichText(c, *a.regular, a, i == 1 && lines.size() > 2 ? WithEllipsis(lines[1]) : lines[size_t(i)], float(x), float(66 + 26 * i), 20, kInkFaint);
+    }
+
+    return c;
 }
 
 std::vector<const Quest*> QuestsOf(const GameState& s, int cat) {
@@ -2845,7 +2894,7 @@ void ComposePage(Canvas& c, const GameState& s, const View& v, const Art& a) {
         return;
     }
     Header(c, s, a, HeaderOf(s, v));
-    if (v.tab == kTabDialog) { Dialog(c, s, v, a); TabBar(c, a, v.tab, v.map_ok); return; }
+    if (v.tab == kTabDialog) { Dialog(c, s, a); TabBar(c, a, v.tab, v.map_ok); return; }
     if (v.tab == kTabBattle && s.in_battle && s.result.showing) {  // the battle is won: what it brought, or how it went
         ViewSwitch(c, a, kVictoryViews, kVictoryIcons, v.victory_view);
         if (v.victory_view == 1) Report(c, s, a);
