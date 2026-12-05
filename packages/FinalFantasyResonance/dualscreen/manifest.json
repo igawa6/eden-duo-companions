@@ -171,6 +171,11 @@
    "action": "travel_cancel",
    "argument": 0
   },
+  "mrow": {
+   "kind": "module",
+   "action": "mrow",
+   "argument": "$payload"
+  },
   "drawer0": {
    "kind": "module",
    "action": "drawer",
@@ -188,11 +193,6 @@
   "hide_interactive": {
    "kind": "flag",
    "flag": "ffr.hide_interactive"
-  },
-  "mtap": {
-   "kind": "module",
-   "action": "mtap",
-   "argument": "$payload"
   },
   "btap": {
    "kind": "module",
@@ -1374,8 +1374,66 @@
       564
      ],
      "src_bind": "ffr.map.dm_src",
-     "need_bind": "ffr.map.dm_open",
+     "need_bind": "ffr.map.dm_open"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      108,
+      236,
+      440,
+      564
+     ],
+     "color": "#00000000",
+     "need_bind": "ffr.map.dm_fit",
      "input_block": true
+    },
+    {
+     "type": "rect",
+     "rect": [
+      108,
+      236,
+      440,
+      56
+     ],
+     "color": "#00000000",
+     "need_bind": "ffr.map.dm_more",
+     "input_block": true
+    },
+    {
+     "type": "image",
+     "rect": [
+      110,
+      292,
+      436,
+      92
+     ],
+     "src_bind": "ffr.map.dm.row{i}",
+     "src_hold": false,
+     "need_bind": "ffr.map.dm_open",
+     "repeat": 64,
+     "repeat_bind": "ffr.map.dm.n",
+     "repeat_dy": 92,
+     "id": "ffr_dm_{i}",
+     "scroll": {
+      "id": "ffr.map.dm",
+      "rect": [
+       110,
+       292,
+       436,
+       506
+      ],
+      "row_h": 92,
+      "count_bind": "ffr.map.dm.n",
+      "reset_bind": "ffr.map.drawer_reset",
+      "show_bind": "ffr.map.dm_open",
+      "fling": true,
+      "bar": "#FFE0B860",
+      "bar_track": "#40FFFFFF",
+      "bar_w": 6
+     },
+     "on_tap": "mrow",
+     "payload": "{i}"
     },
     {
      "type": "image",
@@ -1410,8 +1468,64 @@
       564
      ],
      "src_bind": "ffr.map.dl_src",
-     "need_bind": "ffr.map.dl_open",
+     "need_bind": "ffr.map.dl_open"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      652,
+      236,
+      440,
+      564
+     ],
+     "color": "#00000000",
+     "need_bind": "ffr.map.dl_fit",
      "input_block": true
+    },
+    {
+     "type": "rect",
+     "rect": [
+      652,
+      236,
+      440,
+      56
+     ],
+     "color": "#00000000",
+     "need_bind": "ffr.map.dl_more",
+     "input_block": true
+    },
+    {
+     "type": "image",
+     "rect": [
+      654,
+      292,
+      436,
+      92
+     ],
+     "src_bind": "ffr.map.dl.row{i}",
+     "src_hold": false,
+     "need_bind": "ffr.map.dl_open",
+     "repeat": 64,
+     "repeat_bind": "ffr.map.dl.n",
+     "repeat_dy": 92,
+     "id": "ffr_dl_{i}",
+     "scroll": {
+      "id": "ffr.map.dl",
+      "rect": [
+       654,
+       292,
+       436,
+       506
+      ],
+      "row_h": 92,
+      "count_bind": "ffr.map.dl.n",
+      "reset_bind": "ffr.map.drawer_reset",
+      "show_bind": "ffr.map.dl_open",
+      "fling": true,
+      "bar": "#FFE0B860",
+      "bar_track": "#40FFFFFF",
+      "bar_w": 6
+     }
     },
     {
      "type": "image",
@@ -1484,19 +1598,6 @@
      "on_tap": "hide_interactive",
      "need_bind": "ffr.map.toggles",
      "haptic": "light"
-    },
-    {
-     "type": "rect",
-     "rect": [
-      108,
-      236,
-      440,
-      564
-     ],
-     "color": "#00000000",
-     "on_tap": "mtap",
-     "need_bind": "ffr.map.dm_open",
-     "payload": "$tap"
     },
     {
      "type": "rect",

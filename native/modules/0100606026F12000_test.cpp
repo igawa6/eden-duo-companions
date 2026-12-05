@@ -2271,14 +2271,22 @@ void MapDrawers() {
     art.text = [](const std::string& ns, const std::string& k) { return ns == "ST_UnitName" && k == "UnitName5" ? std::string("Goblin") : std::string(); };
     CHECK(ffr::LootLine(loot[1].from[0], art) == "Goblin · Rare · rate 5");
     CHECK(ffr::LootLine(world[1].from[0], art) == "Unit 7 · Normal · rate ?");  // (no unit: never a % before the recette)
-    // a row of the monsters' drawer at its height, none in its header
-    CHECK(ffr::DrawerHit(ffr::kDrawerHeadH - 1) == -1 && ffr::DrawerHit(ffr::kDrawerHeadH) == 0 && ffr::DrawerHit(ffr::kDrawerHeadH + ffr::kDrawerRowH) == 1);
     // the panels and the handles draw; the drops are part of the page's key
     ffr::Font none;
     art.image = [](const std::string&) -> const ffr::Image* { return nullptr; };
     art.regular = art.bold = art.title = &none;
     CHECK(ffr::MonsterDrawer(s, 2010, art).w() == ffr::kDrawerW && ffr::LootDrawer(s, 2010, art).h() == ffr::kDrawerH);
-    CHECK(ffr::DrawerHandle(true, false).w() == ffr::kHandleW);
+    // each row its own picture (the host scrolls them under the header); the monsters' title says what it lists: those seen here
+    CHECK(ffr::MonsterDrawerRow(*here[0], s, art).w() == ffr::kDrawerRowW && ffr::LootDrawerRow(loot[0], s, art).h() == ffr::kDrawerRowH);
+    CHECK(std::string(ffr::kDrawerMonstersTitle) == "Monsters seen here" && ffr::kDrawerListH == ffr::kDrawerH - ffr::kDrawerHeadH - 2);
+    CHECK(ffr::DrawerHandle(nullptr, true, false).w() == ffr::kHandleW);
+    // each handle shows the game's icon of its tab (the Bestiary's beast, the Items' bag), the drawn one when it cannot be read;
+    // its arrow still turns as it opens
+    static const ffr::Image icon{1, 1, {200, 60, 40, 255}};
+    CHECK(ffr::TabIcon(ffr::kTabBestiary).find("ICON_MAP_L_Beast") != std::string::npos && ffr::TabIcon(ffr::kTabItems).find("ICON_Battle_Item") != std::string::npos);
+    CHECK(ffr::DrawerHandle(&icon, true, false).pixels() != ffr::DrawerHandle(nullptr, true, false).pixels());
+    CHECK(ffr::DrawerHandle(&icon, true, false).pixels() != ffr::DrawerHandle(&icon, true, true).pixels());
+    CHECK(ffr::DrawerHandle(&icon, false, false).h() == ffr::kHandleH);
 
     // a selected monster draws only the known items, with the same icon and name lookups as the drawer
     std::vector<std::string> names;

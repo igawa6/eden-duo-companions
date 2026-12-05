@@ -75,6 +75,8 @@ constexpr int kMapX = 30, kMapY = kHeaderH + 16, kMapW = kW - 60, kMapH = kTabBa
 constexpr int kHandleW = 72, kHandleH = 128, kHandleY = kMapY + kMapH / 2 - kHandleH / 2;
 constexpr int kDrawerW = 440, kDrawerY = kMapY + 108, kDrawerH = 564, kDrawerRowH = 92, kDrawerHeadH = 56;
 constexpr int kDrawerLeftX = kMapX + kHandleW + 6, kDrawerRightX = kMapX + kMapW - 118 - kDrawerW;
+// Their rows, a picture each in the host's scroll region under the header (inside the panel's frame), every one in reach
+constexpr int kDrawerRowW = kDrawerW - 4, kDrawerListY = kDrawerY + kDrawerHeadH, kDrawerListH = kDrawerH - kDrawerHeadH - 2, kDrawerMaxRows = 64;
 // The Markers box: above Home, on the map's right (ticked: every marker shows; unticked: the player alone, and the world's islands)
 // The map's two switches above Home, Quests over Interactive (the manifest's hide_quests, hide_interactive): the game's icon and the
 // name, lit with a gold frame when on (that group shown), dim when off (hidden)
@@ -278,11 +280,15 @@ struct LootRow {
 };
 std::vector<LootRow> DrawerLoot(const GameState& s, int map_id);
 std::string LootLine(const LootDrop& d, const Art& a);  // "Goblin · Rare · rate 5" ("rate ?" not read; no unit before the recette)
-int DrawerHit(int y);  // the monsters' panel: the row at y from its top, -1 for its header
-// The panels (kDrawerW x kDrawerH) and a handle (kHandleW x kHandleH: an arrow out, or in once open)
+// The panels (kDrawerW x kDrawerH: the frame, the title and the count), a row of each (kDrawerRowW x kDrawerRowH), and a handle
+// (kHandleW x kHandleH: its tab's game icon, TabIcon, or the drawn one when it could not be read; an arrow out, or in once open).
+// The monsters' list holds those seen on the map in this launch, not yet every monster that lives there: its title says so
+constexpr const char* kDrawerMonstersTitle = "Monsters seen here";
 Canvas MonsterDrawer(const GameState& s, int map_id, const Art& a);
 Canvas LootDrawer(const GameState& s, int map_id, const Art& a);
-Canvas DrawerHandle(bool left, bool open);
+Canvas MonsterDrawerRow(const BestiaryEntry& e, const GameState& s, const Art& a);
+Canvas LootDrawerRow(const LootRow& r, const GameState& s, const Art& a);
+Canvas DrawerHandle(const Image* icon, bool left, bool open);
 // The Map page's text under the live map widget ("" over a map)
 std::string MapHint(const MapState& m);
 // The Logs page's header texts, top to bottom (the place's name, "Dialog Log" without one)

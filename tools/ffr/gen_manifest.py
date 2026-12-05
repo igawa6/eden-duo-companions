@@ -127,15 +127,29 @@ def main():
     widgets.append(tap([cx + cw - 224, cy, 224, ch], "travel", "ffr.map.card_go", haptic="light"))
     widgets.append(tap([cx + cw - 224, cy, 224, ch], "travel_cancel", "ffr.map.card_cancel", haptic="light"))
     # The drawers over the live map (ffr_pages.h kHandle*, kDrawer*): a handle at the middle of each edge, only with something in it,
-    # opens or closes its panel; the monsters met on the map shown (left: a tap opens one's Bestiary card), their loot (right). The
-    # panels block the map's drags under them.
+    # opens or closes its panel; the monsters seen on the map shown (left: a row tapped opens its Bestiary card), their loot (right).
+    # Each panel's rows, a module picture each, lie in the host's own scroll region under its header (kDrawerListY, kDrawerRowW,
+    # kDrawerListH), every one in reach; another map or a drawer opened back to the top (ffr.map.drawer_reset). The map's drags
+    # under a panel: held by the whole panel while its list fits (a region that fits takes no drag), by its header alone while the
+    # list scrolls (an input_block over the region would take its drags too)
     HW, HH, HY = 72, 128, MAP[1] + MAP[3] // 2 - 64
-    DW, DY, DH = 440, MAP[1] + 108, 564
+    DW, DY, DH, DHEAD, DROW_H, DMAX_ROWS = 440, MAP[1] + 108, 564, 56, 92, 64
     DLX, DRX = MAP[0] + HW + 6, MAP[0] + MAP[2] - 118 - DW
+    actions["mrow"] = {"kind": "module", "action": "mrow", "argument": "$payload"}
     for i, (key, hx, dx) in enumerate((("dm", MAP[0], DLX), ("dl", MAP[0] + MAP[2] - HW, DRX))):
         actions[f"drawer{i}"] = {"kind": "module", "action": "drawer", "argument": i}
-        widgets.append({"type": "image", "rect": [dx, DY, DW, DH], "src_bind": f"ffr.map.{key}_src", "need_bind": f"ffr.map.{key}_open",
-                        "input_block": True})
+        gate = f"ffr.map.{key}_open"
+        widgets.append({"type": "image", "rect": [dx, DY, DW, DH], "src_bind": f"ffr.map.{key}_src", "need_bind": gate})
+        widgets.append({"type": "rect", "rect": [dx, DY, DW, DH], "color": "#00000000", "need_bind": f"ffr.map.{key}_fit", "input_block": True})
+        widgets.append({"type": "rect", "rect": [dx, DY, DW, DHEAD], "color": "#00000000", "need_bind": f"ffr.map.{key}_more", "input_block": True})
+        rows = {"type": "image", "rect": [dx + 2, DY + DHEAD, DW - 4, DROW_H], "src_bind": f"ffr.map.{key}.row{{i}}", "src_hold": False,
+                "need_bind": gate, "repeat": DMAX_ROWS, "repeat_bind": f"ffr.map.{key}.n", "repeat_dy": DROW_H, "id": f"ffr_{key}_{{i}}",
+                "scroll": {"id": f"ffr.map.{key}", "rect": [dx + 2, DY + DHEAD, DW - 4, DH - DHEAD - 2], "row_h": DROW_H,
+                           "count_bind": f"ffr.map.{key}.n", "reset_bind": "ffr.map.drawer_reset", "show_bind": gate, "fling": True,
+                           "bar": "#FFE0B860", "bar_track": "#40FFFFFF", "bar_w": 6}}
+        if key == "dm":
+            rows.update(on_tap="mrow", payload="{i}")
+        widgets.append(rows)
         widgets.append({"type": "image", "rect": [hx, HY, HW, HH], "src_bind": f"ffr.map.{key}h_src", "need_bind": f"ffr.map.{key}"})
         widgets.append(tap([hx - 4 if i else hx, HY - 4, HW + 4, HH + 8], f"drawer{i}", f"ffr.map.{key}", haptic="light"))
     # The map's two switches above Home (ffr_pages.h kToggle*), each a persisted flag (on: its markers hidden, the module publishes
@@ -147,8 +161,6 @@ def main():
         actions[name] = {"kind": "flag", "flag": f"ffr.{name}"}
         widgets.append({"type": "image", "rect": [MX, y, MS, MS], "src_bind": f"ffr.map.{name}_src", "need_bind": "ffr.map.toggles"})
         widgets.append(tap([MX - 6, y - 6, MS + 12, MS + 4], name, "ffr.map.toggles", haptic="light"))
-    actions["mtap"] = {"kind": "module", "action": "mtap", "argument": "$payload"}
-    widgets.append(tap([DLX, DY, DW, DH], "mtap", "ffr.map.dm_open", payload="$tap"))
     # The battle page (the whole screen below the header): the module hit-tests the tap point against the layout it drew
     actions["btap"] = {"kind": "module", "action": "btap", "argument": "$payload"}
     widgets.append(tap([0, HEADER_H, W, H - HEADER_H], "btap", "ffr.battle_menu", payload="$tap"))

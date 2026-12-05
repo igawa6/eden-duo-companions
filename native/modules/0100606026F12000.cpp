@@ -484,6 +484,10 @@ struct Instance {
     std::vector<std::string> item_keys, item_names;
     std::string item_keys_page;
     int item_reset = 0;
+    // the drawers' rows: the monsters' ids as last published (a row tapped opens the one it showed), and their lists' reset
+    // (another map shown, or a drawer opened: from the top)
+    std::vector<int> drawer_ids;
+    int drawer_map = -1, drawer_reset = 0;
     std::mutex rows_mu;
     std::shared_ptr<const ffr::GameState> rows_state;
     bool field_seen = false;            // the last full read was out of a battle: the next battle's start is seen
@@ -1427,15 +1431,42 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
     host->publish_i64(host->userdata, "ffr.map.toggles", on_map);
     if (on_map) host->publish_text(host->userdata, "ffr.map.hide_quests_src", (std::string(kKeys) + "tog:q:" + (in->view.hide_quests ? "0" : "1")).c_str());
     if (on_map) host->publish_text(host->userdata, "ffr.map.hide_interactive_src", (std::string(kKeys) + "tog:i:" + (in->view.hide_interactive ? "0" : "1")).c_str());
-    {  // the drawers: the monsters met on the map shown and their loot, each handle only with something in it
+    {  // the drawers: the monsters met on the map shown and their loot, each handle only with something in it; their rows a
+        // picture each (named by its monster or item) in the host's scroll region. A list that fits: the whole panel holds the map's
+        // drags; one that scrolls: its header alone (the region takes the drags over the rows)
         const int shown = ShownMap(in);
-        const bool monsters = on_map && !ffr::DrawerMonsters(in->state, shown).empty();
-        const bool loot = on_map && !ffr::DrawerLoot(in->state, shown).empty();
+        const auto met = on_map ? ffr::DrawerMonsters(in->state, shown) : std::vector<const ffr::BestiaryEntry*>();
+        const auto drops = on_map ? ffr::DrawerLoot(in->state, shown) : std::vector<ffr::LootRow>();
+        if (shown != in->drawer_map) in->drawer_map = shown, ++in->drawer_reset;
+        const int nm = std::min(int(met.size()), ffr::kDrawerMaxRows), nl = std::min(int(drops.size()), ffr::kDrawerMaxRows);
+        const bool monsters = nm > 0, loot = nl > 0;
+        const bool dm_open = monsters && in->view.drawer_monsters, dl_open = loot && in->view.drawer_loot;
+        const bool dm_fits = nm * ffr::kDrawerRowH <= ffr::kDrawerListH, dl_fits = nl * ffr::kDrawerRowH <= ffr::kDrawerListH;
         host->publish_i64(host->userdata, "ffr.map.dm", monsters);
-        host->publish_i64(host->userdata, "ffr.map.dm_open", monsters && in->view.drawer_monsters);
+        host->publish_i64(host->userdata, "ffr.map.dm_open", dm_open);
+        host->publish_i64(host->userdata, "ffr.map.dm_fit", dm_open && dm_fits);
+        host->publish_i64(host->userdata, "ffr.map.dm_more", dm_open && !dm_fits);
+        host->publish_i64(host->userdata, "ffr.map.dm.n", nm);
         host->publish_i64(host->userdata, "ffr.map.dl", loot);
-        host->publish_i64(host->userdata, "ffr.map.dl_open", loot && in->view.drawer_loot);
+        host->publish_i64(host->userdata, "ffr.map.dl_open", dl_open);
+        host->publish_i64(host->userdata, "ffr.map.dl_fit", dl_open && dl_fits);
+        host->publish_i64(host->userdata, "ffr.map.dl_more", dl_open && !dl_fits);
+        host->publish_i64(host->userdata, "ffr.map.dl.n", nl);
+        host->publish_i64(host->userdata, "ffr.map.drawer_reset", in->drawer_reset);
         const std::string panel = std::to_string(shown) + ":" + std::to_string(in->serial);  // (a new page: drawn again)
+
+        // one row each
+        in->drawer_ids.clear();
+        for (int i = 0; i < nm; ++i) {
+            const int id = met[size_t(i)]->id;
+            in->drawer_ids.push_back(id);
+            const std::string key = std::string(kKeys) + "dmr:" + std::to_string(shown) + ":" + std::to_string(id) + ":" + std::to_string(in->serial);
+            host->publish_text(host->userdata, ("ffr.map.dm.row" + std::to_string(i)).c_str(), key.c_str());
+        }
+        for (int i = 0; i < nl; ++i) {
+            const std::string key = std::string(kKeys) + "dlr:" + std::to_string(shown) + ":" + std::to_string(drops[size_t(i)].item) + ":" + std::to_string(in->serial);
+            host->publish_text(host->userdata, ("ffr.map.dl.row" + std::to_string(i)).c_str(), key.c_str());
+        }
         if (monsters) {
             host->publish_text(host->userdata, "ffr.map.dm_src", (std::string(kKeys) + "drw:m:" + panel).c_str());
             host->publish_text(host->userdata, "ffr.map.dmh_src", (std::string(kKeys) + "dh:m:" + (in->view.drawer_monsters ? "1" : "0")).c_str());
@@ -1602,12 +1633,11 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         if (!on_map || (arg != 0 && arg != 1) || !full) return EDEN_DSMOD_FALSE;
         bool& open = arg == 0 ? v.drawer_monsters : v.drawer_loot;
         open = !open;
+        if (open) ++in->drawer_reset;  // (its list from the top)
         Play(in, open ? kSndCursor : kSndCancel);
-    } else if (a == "mtap") {  // a monster in the drawer: its Bestiary card (the tap point packed as x << 32 | y, from the panel's top)
-        const int y = int(int32_t(uint64_t(arg) & 0xffffffffu)), row = ffr::DrawerHit(y);
-        const auto monsters = ffr::DrawerMonsters(in->state, ShownMap(in));
-        if (v.tab != ffr::kTabMap || !v.drawer_monsters || row < 0 || row >= int(monsters.size())) return EDEN_DSMOD_FALSE;
-        OpenBestiary(in, monsters[size_t(row)]->id);
+    } else if (a == "mrow") {  // a monster's row in the drawer (the host names the row): the Bestiary card of the monster it showed
+        if (v.tab != ffr::kTabMap || !v.drawer_monsters || arg < 0 || arg >= int64_t(in->drawer_ids.size())) return EDEN_DSMOD_FALSE;
+        OpenBestiary(in, in->drawer_ids[size_t(arg)]);
         Play(in, kSndCursor);
     } else if (a == "hud") {  // the minimap switch: the game's own RS press, sent by StepMinimap once the field is free
         if (!in->hud.Tap(NowMs())) return EDEN_DSMOD_FALSE;
@@ -2290,6 +2320,24 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         const ffr::Art a = PageArt(in);
         return send(k[4] == 'm' ? ffr::MonsterDrawer(s, map_id, a) : ffr::LootDrawer(s, map_id, a));
     }
+    if ((k.rfind("dmr:", 0) == 0 || k.rfind("dlr:", 0) == 0) && k.size() > 6) {  // dmr:<map>:<unit id>:<serial>, dlr:<map>:<item>:<serial>: a drawer's row
+        ffr::GameState s;
+        {
+            std::lock_guard<std::mutex> lk(in->state_mu);
+            s = in->state;
+        }
+        int map_id = 0, id = 0;
+        if (std::sscanf(k.c_str() + 4, "%d:%d", &map_id, &id) != 2) return false;
+        const ffr::Art a = PageArt(in);
+        if (k[1] == 'm') {
+            for (const ffr::BestiaryEntry* e : ffr::DrawerMonsters(s, map_id))
+                if (e->id == id) return send(ffr::MonsterDrawerRow(*e, s, a));
+            return false;
+        }
+        for (const ffr::LootRow& r : ffr::DrawerLoot(s, map_id))
+            if (r.item == id) return send(ffr::LootDrawerRow(r, s, a));
+        return false;
+    }
     if (k.rfind("dx:", 0) == 0) return send(ffr::DexRowPicture(k, PageArt(in)));  // a row of the Bestiary's list
     if (k.rfind("ir:", 0) == 0) {  // a row of the Items tab's open list, from the state its keys were made with
         std::shared_ptr<const ffr::GameState> s;
@@ -2305,7 +2353,10 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         const ffr::Image* icon = img(q ? "FFRS/Content/UI/Textures/Icon/Menu/ICON_Item_Book.uasset" : "FFRS/Content/UI/Textures/Icon/MAP/ICON_MAP_L_Shop.uasset");
         return send(ffr::MapToggle(icon, q ? "Quests" : "Interactive", k[6] == '1', in->assets.bold));
     }
-    if (k.rfind("dh:", 0) == 0 && k.size() >= 6) return send(ffr::DrawerHandle(k[3] == 'm', k[5] == '1'));  // dh:<m | l>:<open>
+    if (k.rfind("dh:", 0) == 0 && k.size() >= 6) {  // dh:<m | l>:<open>: the game's icon of the Bestiary's tab, or the Items'
+        const bool monsters = k[3] == 'm';
+        return send(ffr::DrawerHandle(img(ffr::TabIcon(monsters ? ffr::kTabBestiary : ffr::kTabItems)), monsters, k[5] == '1'));
+    }
     if (k == "blank") return send(ffr::Canvas(4, 4));  // transparent
     return false;
 }

@@ -1266,13 +1266,11 @@ std::string LootLine(const LootDrop& d, const Art& a) {
     return UnitName(a, d.monster) + " · " + LootDetail(int(d.rare), d.rate, "rate ?");
 }
 
-int DrawerHit(int y) { return y < kDrawerHeadH ? -1 : (y - kDrawerHeadH) / kDrawerRowH; }
-
 namespace {
 const Image* TimelineFace(const Art& a, const BattleUnit& b);  // (the turn order's, below)
 
-// A drawer's panel: its frame and title, then rows of kDrawerRowH (as many as fit; "+n more" for the rest)
-Canvas DrawerPanel(const Art& a, const std::string& title, int rows, int n) {
+// A drawer's panel: its frame, title and count (its rows are pictures of their own over it, in the host's scroll region)
+Canvas DrawerPanel(const Art& a, const std::string& title, int n) {
     Canvas c(kDrawerW, kDrawerH);
     c.Fill(0, 0, kDrawerW, kDrawerH, C(0xF00E1A23));
     c.GradientV(0, 0, kDrawerW, kDrawerHeadH, C(0xFF1B2C38), C(0xFF0E1A23));
@@ -1280,52 +1278,43 @@ Canvas DrawerPanel(const Art& a, const std::string& title, int rows, int n) {
     c.Text(*a.title, title, 20, 38, 30, kGold, Align::Left, kDrawerW - 120);
     c.Text(*a.regular, std::to_string(n), kDrawerW - 20, 38, 24, kInkDim, Align::Right);
     GlowLine(c, 10, kDrawerHeadH - 4, kDrawerW - 20, kLineDim);
-    if (n > rows) c.Text(*a.regular, "+" + std::to_string(n - rows) + " more", kDrawerW - 20, kDrawerH - 12, 20, kInkDim, Align::Right);
     return c;
 }
 } // namespace
 
-Canvas MonsterDrawer(const GameState& s, int map_id, const Art& a) {
-    const auto monsters = DrawerMonsters(s, map_id);
-    const int rows = (kDrawerH - kDrawerHeadH - 24) / kDrawerRowH;
-    Canvas c = DrawerPanel(a, "Monsters here", rows, int(monsters.size()));
+Canvas MonsterDrawer(const GameState& s, int map_id, const Art& a) { return DrawerPanel(a, kDrawerMonstersTitle, int(DrawerMonsters(s, map_id).size())); }
 
-    // each monster: its face, name, level, boss and wins, the weaknesses revealed
-    for (int i = 0; i < int(monsters.size()) && i < rows; ++i) {
-        const BestiaryEntry& e = *monsters[size_t(i)];
-        const int y = kDrawerHeadH + i * kDrawerRowH;
-        BattleUnit face;
-        face.enemy = true, face.id = e.id, face.face = e.face;
-        c.Fill(8, y + 6, 72, 72, kFoeBack);
-        if (const Image* f = TimelineFace(a, face)) c.BlitFit(*f, 8, y + 6, 72, 72);
-        c.Text(*a.bold, UnitName(a, e.id), 94, y + 32, 26, kInk, Align::Left, kDrawerW - 110);
-        std::string about = e.level > 0 ? "Lv " + std::to_string(e.level) : "";
-        if (e.boss) about += (about.empty() ? "" : " · ") + std::string("Boss");
-        if (e.defeats > 0) about += (about.empty() ? "" : " · ") + std::string("Won x") + std::to_string(e.defeats);
-        c.Text(*a.regular, about, 94, y + 58, 20, kInkDim, Align::Left, kDrawerW - 110);
-        c.Text(*a.regular, AffinityLine(e.aff, s, e.id), 94, y + 82, 18, kGold, Align::Left, kDrawerW - 110);
-        GlowLine(c, 10, y + kDrawerRowH - 2, kDrawerW - 20, kLineDim);
-    }
+Canvas LootDrawer(const GameState& s, int map_id, const Art& a) { return DrawerPanel(a, "Their loot", int(DrawerLoot(s, map_id).size())); }
+
+Canvas MonsterDrawerRow(const BestiaryEntry& e, const GameState& s, const Art& a) {
+    Canvas c(kDrawerRowW, kDrawerRowH);
+
+    // its face, name, level, boss and wins, the weaknesses revealed
+    BattleUnit face;
+    face.enemy = true, face.id = e.id, face.face = e.face;
+    c.Fill(6, 6, 72, 72, kFoeBack);
+    if (const Image* f = TimelineFace(a, face)) c.BlitFit(*f, 6, 6, 72, 72);
+    c.Text(*a.bold, UnitName(a, e.id), 92, 32, 26, kInk, Align::Left, kDrawerW - 110);
+    std::string about = e.level > 0 ? "Lv " + std::to_string(e.level) : "";
+    if (e.boss) about += (about.empty() ? "" : " · ") + std::string("Boss");
+    if (e.defeats > 0) about += (about.empty() ? "" : " · ") + std::string("Won x") + std::to_string(e.defeats);
+    c.Text(*a.regular, about, 92, 58, 20, kInkDim, Align::Left, kDrawerW - 110);
+    c.Text(*a.regular, AffinityLine(e.aff, s, e.id), 92, 82, 18, kGold, Align::Left, kDrawerW - 110);
+    GlowLine(c, 8, kDrawerRowH - 2, kDrawerW - 20, kLineDim);
 
     return c;
 }
 
-Canvas LootDrawer(const GameState& s, int map_id, const Art& a) {
-    const auto loot = DrawerLoot(s, map_id);
-    const int rows = (kDrawerH - kDrawerHeadH - 24) / kDrawerRowH;
-    Canvas c = DrawerPanel(a, "Loot", rows, int(loot.size()));
+Canvas LootDrawerRow(const LootRow& r, const GameState& s, const Art& a) {
+    Canvas c(kDrawerRowW, kDrawerRowH);
 
-    // each item: its icon and name, then who drops it (two at most)
-    for (int i = 0; i < int(loot.size()) && i < rows; ++i) {
-        const LootRow& r = loot[size_t(i)];
-        const int y = kDrawerHeadH + i * kDrawerRowH;
-        LootItem(c, a, s, r.item, 12, y + 10, kDrawerW - 30);
-        for (size_t k = 0; k < r.from.size() && k < 2; ++k) {
-            const std::string more = k == 1 && r.from.size() > 2 ? "  +" + std::to_string(r.from.size() - 2) : "";
-            c.Text(*a.regular, LootLine(r.from[k], a) + more, 72, y + 58 + 24 * int(k), 19, r.from[k].rare ? kGold : kInkDim, Align::Left, kDrawerW - 90);
-        }
-        GlowLine(c, 10, y + kDrawerRowH - 2, kDrawerW - 20, kLineDim);
+    // its icon and name, then who drops it (two at most)
+    LootItem(c, a, s, r.item, 10, 10, kDrawerW - 30);
+    for (size_t k = 0; k < r.from.size() && k < 2; ++k) {
+        const std::string more = k == 1 && r.from.size() > 2 ? "  +" + std::to_string(r.from.size() - 2) : "";
+        c.Text(*a.regular, LootLine(r.from[k], a) + more, 70, 58 + 24 * int(k), 19, r.from[k].rare ? kGold : kInkDim, Align::Left, kDrawerW - 90);
     }
+    GlowLine(c, 8, kDrawerRowH - 2, kDrawerW - 20, kLineDim);
 
     return c;
 }
@@ -1340,11 +1329,12 @@ Canvas MapToggle(const Image* icon, const char* name, bool on, const Font& f) {
     return c;
 }
 
-Canvas DrawerHandle(bool left, bool open) {
+Canvas DrawerHandle(const Image* icon, bool left, bool open) {
     Canvas c(kHandleW, kHandleH);
     c.Fill(0, 0, kHandleW, kHandleH, C(0xF00E1A23));
     c.Frame(0, 0, kHandleW, kHandleH, 2, open ? kGold : kLine);
-    TabGlyph(c, left ? kTabBestiary : kTabItems, (kHandleW - 52) / 2, 14, 1.f);
+    if (icon) c.BlitFit(*icon, (kHandleW - 52) / 2, 14, 52, 52);
+    else TabGlyph(c, left ? kTabBestiary : kTabItems, (kHandleW - 52) / 2, 14, 1.f);
 
     // the arrow: out of the map's edge to open, back to it to close
     const bool right = left != open;
