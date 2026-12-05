@@ -24,6 +24,7 @@ class Font {
 public:
     bool Load(std::vector<uint8_t> ttf);
     bool ok() const { return ok_; }
+    bool Has(uint32_t cp) const;  // the font has a glyph for this code point
     // Width in px of UTF-8 text at pixel height px.
     float Measure(const std::string& s, float px) const;
     struct Impl;

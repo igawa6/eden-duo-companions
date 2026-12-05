@@ -39,15 +39,195 @@ std::string ItemName(const Art& a, int id) {
     else s = a.text("ST_ArtifactName", "ArtifactName" + std::to_string(id));
     return s.empty() ? "#" + std::to_string(id) : PlainText(s);
 }
-std::string ItemDesc(const Art& a, int id) {
+}  // namespace
+
+namespace {
+// A token's value: EffectNParamM the effect's parameter, EffectNTurn its turns, anything else (or what the data lacks) the mark
+std::string TokenValue(const std::string& token, const EffectParams* effects) {
+    int n = 0, m = 0, used = 0;
+    const bool param = std::sscanf(token.c_str(), "Effect%dParam%d%n", &n, &m, &used) == 2 && size_t(used) == token.size();
+    if (!param) used = 0;
+    const bool turn = !param && std::sscanf(token.c_str(), "Effect%dTurn%n", &n, &used) == 1 && used > 0 && size_t(used) == token.size();
+    if (!effects || (!param && !turn) || n < kTokenBase || size_t(n - kTokenBase) >= effects->size()) return kTokenUnknown;
+    const Effect& e = (*effects)[size_t(n - kTokenBase)];
+
+    if (param && m >= kTokenBase && size_t(m - kTokenBase) < e.params.size()) return std::to_string(e.params[size_t(m - kTokenBase)]);
+    if (turn && e.turn >= 0) return std::to_string(e.turn);
+    return kTokenUnknown;
+}
+}  // namespace
+
+namespace {
+bool Letter(char c) { return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z'); }
+bool Word(char c) { return Letter(c) || (c >= '0' && c <= '9') || c == '_'; }
+
+// Where a rich text tag that starts at `at` ends (just past its '>'), 0 when it is not one: </>, </name>, or <name attr="v" ...>
+// and <name attr="v" .../> (a "<" in plain text, as "HP < 50%" or "a<b c>d", is not one)
+size_t TagEnd(const std::string& t, size_t at) {
+    size_t i = at + 1;
+    const bool closing = i < t.size() && t[i] == '/';
+    if (closing) ++i;
+    while (i < t.size() && Word(t[i])) ++i;
+    if (closing) return i < t.size() && t[i] == '>' ? i + 1 : 0;
+    if (i == at + 1) return 0;
+    for (;;) {  // the attributes: name="value"
+        while (i < t.size() && t[i] == ' ') ++i;
+        if (t.compare(i, 2, "/>") == 0) return i + 2;
+        if (i < t.size() && t[i] == '>') return i + 1;
+        const size_t name = i;
+        while (i < t.size() && Word(t[i])) ++i;
+        if (i == name || t.compare(i, 2, "=\"") != 0) return 0;
+        const size_t quote = t.find('"', i + 2);
+        if (quote == std::string::npos) return 0;
+        i = quote + 1;
+    }
+}
+
+// A modifier after a token, at `at`: |name(args). args run to the matching ')' (quotes, a backtick's character and nested
+// parentheses or braces do not close it) or to the end of the text. `at` moves past it. False, and nothing moves, without one.
+bool ModifierAt(const std::string& t, size_t& at, std::string& name, std::string& args) {
+    size_t i = at + 1;
+    while (i < t.size() && Letter(t[i])) ++i;
+    if (at >= t.size() || t[at] != '|' || i == at + 1 || i >= t.size() || t[i] != '(') return false;
+    name = t.substr(at + 1, i - at - 1);
+    int depth = 0;
+    bool quoted = false;
+    size_t j = i + 1;
+    for (; j < t.size(); ++j) {
+        const char c = t[j];
+        if (c == '`') { ++j; continue; }
+        if (c == '"') quoted = !quoted;
+        if (quoted) continue;
+        if (c == '(' || c == '{') ++depth;
+        if ((c == ')' || c == '}') && depth > 0) { --depth; continue; }
+        if (c == ')') break;
+    }
+    args = t.substr(i + 1, std::min(j, t.size()) - i - 1);
+    at = std::min(j + 1, t.size());
+
+    return true;
+}
+
+// The form a plural modifier's value picks, among its "category=form" pairs (English: one for 1, zero for 0 and two for 2 when
+// given, other else; other when the value is not a number). A quoted form loses its quotes; "" when no form fits.
+std::string PluralForm(const std::string& args, const std::string& value) {
+    // the pairs, split at the commas outside quotes, parentheses and braces
+    std::map<std::string, std::string> forms;
+    int depth = 0;
+    bool quoted = false;
+    size_t start = 0;
+    for (size_t i = 0; i <= args.size(); ++i) {
+        const char c = i < args.size() ? args[i] : ',';
+        if (c == '`' && i + 1 < args.size()) { ++i; continue; }
+        if (c == '"') quoted = !quoted;
+        if (quoted || (c != ',' && c != '(' && c != ')' && c != '{' && c != '}')) continue;
+        if (c == '(' || c == '{') { ++depth; continue; }
+        if (c == ')' || c == '}') { depth = std::max(0, depth - 1); continue; }
+        if (depth > 0 && i < args.size()) continue;
+        const std::string pair = args.substr(start, i - start);
+        start = i + 1;
+        const size_t eq = pair.find('=');
+        if (eq == std::string::npos) continue;
+        auto trim = [](std::string x) {
+            x.erase(0, x.find_first_not_of(' '));
+            x.erase(x.find_last_not_of(' ') + 1);
+            return x;
+        };
+        std::string form = trim(pair.substr(eq + 1));
+        if (form.size() >= 2 && form.front() == '"' && form.back() == '"') form = form.substr(1, form.size() - 2);
+        forms[trim(pair.substr(0, eq))] = form;
+    }
+
+    // the category of the value
+    int n = -1, used = 0;
+    const bool number = std::sscanf(value.c_str(), "%d%n", &n, &used) == 1 && size_t(used) == value.size();
+    std::string category = "other";
+    if (number && n == 1) category = "one";
+    if (number && n == 0 && forms.count("zero")) category = "zero";
+    if (number && n == 2 && forms.count("two")) category = "two";
+    const auto it = forms.find(category);
+
+    return it == forms.end() ? std::string() : it->second;
+}
+}  // namespace
+
+std::string ResolveTokens(const std::string& text, const EffectParams* effects) {
+    std::string out;
+    size_t at = 0;
+    while (at < text.size()) {
+        const char c = text[at];
+
+        // a backtick: the character after it as it is (the game's own text)
+        if (c == '`') {
+            if (at + 1 < text.size()) out += text[at + 1];
+            at += 2;
+            continue;
+        }
+
+        // a rich text tag (<text style="...">, </>, an inline image <IA .../>): gone, the text it styles kept
+        if (const size_t end = c == '<' ? TagEnd(text, at) : 0) {
+            if (text[end - 2] == '/' && !out.empty() && out.back() == ' ' && end < text.size() && text[end] == ' ') out.pop_back();
+            at = end;
+            continue;
+        }
+        if (c != '{') {
+            out += c;
+            ++at;
+            continue;
+        }
+
+        // {{token}} or {token}: its value, never the braces (an unclosed one runs to the end)
+        const bool twice = text.compare(at, 2, "{{") == 0;
+        const size_t start = at + (twice ? 2 : 1);
+        const size_t close = text.find(twice ? "}}" : "}", start);
+        const std::string token = text.substr(start, close == std::string::npos ? std::string::npos : close - start);
+        at = close == std::string::npos ? text.size() : close + (twice ? 2 : 1);
+        const std::string value = TokenValue(token, effects);
+
+        // a modifier after it: |plural(...) shows the form the value picks (its own tokens resolved), another goes and the value stays
+        std::string name, args;
+        if (!ModifierAt(text, at, name, args)) out += value;
+        else if (name == "plural") out += ResolveTokens(PluralForm(args, value), effects);
+        else out += value;
+    }
+
+    return out;
+}
+
+namespace {
+// The effects a description's tokens name: a skill's, or the passives of a piece of gear, one after the other
+const EffectParams* Effects(const std::unordered_map<int, EffectParams>& table, int id) {
+    auto it = table.find(id);
+    return it == table.end() ? nullptr : &it->second;
+}
+}  // namespace
+
+std::string ItemDesc(const Art& a, const GameState& state, int id) {
+    // the item's effects: a consumable's skill, a piece of gear's passives
+    const EffectParams* effects = nullptr;
+    EffectParams gear;
+    if (state.effects && id < 10000) {
+        auto it = state.consumables.find(id);
+        if (it != state.consumables.end()) effects = Effects(state.effects->skills, it->second.skill);
+    } else if (state.effects && id < 13000) {
+        auto it = state.equipment.find(id);
+        if (it != state.equipment.end())
+            for (int p : it->second.passives)
+                if (const EffectParams* e = Effects(state.effects->passives, p)) gear.insert(gear.end(), e->begin(), e->end());
+        effects = &gear;
+    }
+
     std::string s;
     if (id < 10000) s = a.text("ST_ConsumablesDescription", "ConsumablesDescription" + std::to_string(id));
     else if (id < 13000) s = a.text("ST_EquipmentDescription", "EquipmentDescription" + std::to_string(id));
     else if (id < 14000) s = a.text("ST_VisionDescription", "VisionDescription" + std::to_string(id));
     else if (id < 30000) s = a.text("ST_ValuableDescription", "ValuableDescription" + std::to_string(id));
     else s = a.text("ST_ArtifactDescription", "ArtifactDescription" + std::to_string(id));
-    return s == "None" ? "" : s;
+
+    return s == "None" ? "" : ResolveTokens(s, effects);
 }
+
+namespace {
 int Category(int id) {
     if (id < 10000) return 0;
     if (id < 14000) return 1;
@@ -203,32 +383,272 @@ void Panel(Canvas& c, const Art& a, int x, int y, int w, int h, bool lit = false
     (void)a;
 }
 
-void Header(Canvas& c, const GameState& s, const Art& a, const std::string& title, bool stats = true) {
+void Header(Canvas& c, const GameState& s, const Art& a, const HeaderSpec& h) {
     c.GradientV(0, 0, kW, kHeaderH, C(0xF0101E28), C(0xA0101E28));
     if (const Image* star = a.image(Ui("Menu/T_HeaderStarIcon"))) c.Blit(*star, 34, 34, 44, 44);
-    c.Text(*a.title, title, 92, 74, 54, kInk, Align::Left, stats ? 640 : 520, kShadow);
+    c.Text(*a.title, h.title, 92, 74, 54, kInk, Align::Left, float(h.title_w), kShadow);
     GlowLine(c, 0, kHeaderH - 2, kW, kLine);
-    if (s.save_ok && stats) {
+
+    // the gil, left of the separator
+    if (h.gil) {
         const std::string gil = Num(s.money);
         const float gw = a.bold->Measure(gil, 38);
         if (const Image* gi = a.image(Ui("Icon/Menu/ICON_Menu_GILL"))) c.Blit(*gi, int(950 - gw - 54), 34, 44, 44);
         c.Text(*a.bold, gil, 950, 72, 38, kInk, Align::Right, 0, kShadow);
         c.Text(*a.regular, "Gil", 958, 72, 24, kGold);
-        c.Fill(1004, 18, 2, 76, kLineDim);
-        std::string device;
-        char buf[48];
-        if (s.clock_minute >= 0) {
-            std::snprintf(buf, sizeof buf, "%02d:%02d", s.clock_minute / 60, s.clock_minute % 60);
-            device = buf;
+    }
+    c.Fill(kHeaderSepX, 18, 2, 76, kLineDim);
+
+    // the device block
+    c.Text(*a.bold, h.device[0], kDeviceRight, 50, 32, kInk, Align::Right, kDeviceW, kShadow);
+    c.Text(*a.regular, h.device[1], kDeviceRight, 86, 23, kInkDim, Align::Right, kDeviceW, kShadow);
+}
+
+}  // namespace
+
+std::vector<std::string> DeviceLines(const GameState& s) {
+    char buf[48];
+    std::string device;
+    if (s.clock_minute >= 0) {
+        std::snprintf(buf, sizeof buf, "%02d:%02d", s.clock_minute / 60, s.clock_minute % 60);
+        device = buf;
+    }
+    if (s.battery_pct >= 0) {
+        if (!device.empty()) device += "   ";
+        device += (s.charging ? "+" : "") + std::to_string(s.battery_pct) + "%";
+    }
+    const int minutes = int(s.play_time / 60);
+    std::snprintf(buf, sizeof buf, "Playtime %d:%02d", minutes / 60, minutes % 60);
+
+    return {device, buf};
+}
+
+HeaderSpec HeaderOf(const GameState& s, const View& v) {
+    static const char* kTitles[kTabCount] = {"Map", "Party", "Items", "Quests", "Bestiary", "Logs"};
+    HeaderSpec h;
+    h.device = DeviceLines(s);
+    if (v.tab == kTabBattle && s.in_battle) {  // (the battle's switch on the right of the title)
+        h.title = s.result.showing ? "Victory" : "Battle";
+        h.title_w = kViewSwitchX - 92 - 16;
+    } else if (v.tab == kTabDialog) {
+        h.title = DialogHeading(s).front();
+    } else {
+        h.title = v.tab == kTabMap && !s.map.name.empty() ? s.map.name : v.tab >= 0 && v.tab < kTabCount ? kTitles[v.tab] : "Battle";
+        h.gil = true;
+    }
+
+    return h;
+}
+
+ExpLine ExpProgress(const UnitState& u, const std::vector<int>& table) {
+    const std::string now = "EXP " + Num(u.xp);
+    if (table.empty() || u.level < 1) return {now};
+    if (size_t(u.level) >= table.size()) return {now + " · MAX", 1, 1};
+
+    // between this level's threshold and the next (full once the EXP is past it, before the level is read again)
+    const int floor = table[size_t(u.level) - 1], next = table[size_t(u.level)];
+    const int span = std::max(1, next - floor);
+
+    return {Num(std::max(0, next - u.xp)) + " EXP remaining", std::clamp(u.xp - floor, 0, span), span};
+}
+
+ExpLine SynchroProgress(const UnitState& u) {
+    if (u.vision <= 0) return {"No Vision equipped"};
+    if (u.sync_points < 0) return {"Synchro points unknown"};
+    if (u.sync_rank < 1) return {"Synchro  " + Num(u.sync_points) + " pts  /  rank unknown"};  // the mastery table is not read
+    const std::string rank = "RM" + std::to_string(u.sync_rank) + " · ";
+    if (u.sync_next <= u.sync_floor) return {rank + "MAX", 1, 1};
+
+    return {rank + Num(u.sync_next - u.sync_points) + " PRM remaining", u.sync_points - u.sync_floor, u.sync_next - u.sync_floor};
+}
+
+RewardBar RewardBarOf(const BattleResult::Unit& u, const std::vector<int>& curve) {
+    const bool sits = Brackets(curve, u.level_before, u.exp_before) && Brackets(curve, u.level_after, u.exp_after);
+    if (!sits || u.level_after < u.level_before) return {};
+    const size_t l = size_t(u.level_after);
+    if (l >= curve.size()) return {0, 1, 1, "MAX"};
+
+    // the final level's bar: what was held of it before the battle (none after a level up), then what the battle brought
+    const int floor = curve[l - 1], next = curve[l];
+    const int before = u.level_before == u.level_after ? u.exp_before - floor : 0;
+
+    return {before, u.exp_after - floor - before, next - floor, Num(next - u.exp_after) + " EXP remaining"};
+}
+
+ExpLine VisionRankBar(const GameState& s, const BattleResult::Vision& w) {
+    for (const UnitState& u : s.units)
+        if (u.id == w.unit && u.vision == w.id && u.sync_rank == w.rank_after) return SynchroProgress(u);
+
+    return {};
+}
+
+std::string LevelUpGains(const LevelGains& g, int from, int to, const Art& a) {
+    static const char* const kLabels[kGainStats] = {"HP", "MP", "ATK", "DEF", "MAG", "SPR", "AGI", "Skill Cost"};
+    if (from < 1 || to <= from || size_t(to) > g.stats.size()) return {};
+
+    // the stats: each column summed over the levels gained (-1: a column not read)
+    std::string text;
+    for (int k = 0; k < kGainStats; ++k) {
+        int sum = 0;
+        for (int level = from + 1; level <= to && sum >= 0; ++level) sum = g.stats[size_t(level) - 1][size_t(k)] < 0 ? -1 : sum + g.stats[size_t(level) - 1][size_t(k)];
+        if (sum > 0) text += (text.empty() ? "" : " · ") + std::string(kLabels[k]) + " +" + Num(sum);
+    }
+
+    // the skills learnt: by name, those without one counted
+    int unnamed = 0;
+    for (int level = from + 1; level <= to && g.skills_ok && size_t(level) <= g.skills.size(); ++level)
+        for (int id : g.skills[size_t(level) - 1]) {
+            const std::string name = a.text("ST_SkillName", "SkillName" + std::to_string(id));
+            if (name.empty()) ++unnamed;
+            else text += (text.empty() ? "" : " · ") + name;
         }
-        if (s.battery_pct >= 0) {
-            if (!device.empty()) device += "   ";
-            device += (s.charging ? "+" : "") + std::to_string(s.battery_pct) + "%";
-        }
-        c.Text(*a.bold, device, 1210, 50, 32, kInk, Align::Right, 192, kShadow);
-        const int minutes = int(s.play_time / 60);
-        std::snprintf(buf, sizeof buf, "Play %d:%02d", minutes / 60, minutes % 60);
-        c.Text(*a.regular, buf, 1210, 86, 23, kInkDim, Align::Right, 192, kShadow);
+    if (unnamed) text += (text.empty() ? "+" : " · +") + std::to_string(unnamed) + (unnamed == 1 ? " skill" : " skills");
+
+    return text;
+}
+
+std::vector<ReportFoe> ReportFoes(const GameState& s) {
+    std::vector<int> ids = s.result.enemies;
+    if (!s.result.enemies_ok) {
+        ids.clear();
+        for (const BattleUnit& b : s.battle)
+            if (b.enemy && !(b.id >= 10000 && b.id < 14000)) ids.push_back(b.id);  // (an enemy's Vision is not a monster)
+    }
+
+    // one row per id, in the order listed
+    std::vector<ReportFoe> foes;
+    for (int id : ids) {
+        auto it = std::find_if(foes.begin(), foes.end(), [&](const ReportFoe& f) { return f.id == id; });
+        if (it == foes.end()) it = foes.insert(foes.end(), ReportFoe{id});
+        ++it->count;
+    }
+
+    // what is known of each: the Bestiary's, else the unit table's; NEW from the save's wins as the battle started
+    for (ReportFoe& f : foes) {
+        const BestiaryEntry* e = nullptr;
+        for (const BestiaryEntry& b : s.bestiary) if (b.id == f.id) e = &b;
+        const auto t = s.table_enemies.find(f.id);
+        if (!e && t != s.table_enemies.end()) e = &t->second;
+        if (e) f.face = e->face, f.boss = e->boss, f.exp = e->exp, f.gil = e->gil;
+        const auto won = s.stats.wins_before.find(f.id);
+        f.fresh = s.stats.records_ok && (won == s.stats.wins_before.end() || won->second <= 0);
+    }
+
+    return foes;
+}
+
+std::pair<int, int> BaseTotals(const std::vector<ReportFoe>& foes) {
+    int exp = 0, gil = 0;
+    for (const ReportFoe& f : foes) {
+        exp = exp < 0 || f.exp < 0 ? -1 : exp + f.exp * f.count;
+        gil = gil < 0 || f.gil < 0 ? -1 : gil + f.gil * f.count;
+    }
+
+    return {exp, gil};
+}
+
+RewardsGeom RewardsLayout(const BattleResult& r) {
+    RewardsGeom g;
+    g.party_y = kHeaderH + 16 + 100 + 16 + 52;  // (under the totals' tiles and the Party title)
+    g.card_h = r.units.size() > 3 ? 100 : 108;
+    g.visions_y = g.party_y + int(r.units.size()) * (g.card_h + 8) + 4 + 52;
+    const int vision_rows = (int(std::min<size_t>(r.visions.size(), 6)) + 2) / 3;
+    g.items_y = (r.visions.empty() ? g.visions_y - 52 : g.visions_y + vision_rows * 78 + 4) + 52;
+
+    return g;
+}
+
+static constexpr uint16_t kAllElements = 0x1fe;
+
+static uint16_t SeenElements(const GameState& s, int id) {
+    if (!s.records_ok) return 0;
+    const auto r = s.records.find(id);
+
+    return r == s.records.end() ? 0 : r->second.analyzed ? kAllElements : r->second.revealed & kAllElements;
+}
+
+std::string AffinityLine(const Affinities& a, const GameState& s, int id) {
+    static const char* const kShort[6] = {"", "Weak", "Res", "Null", "Abs", "Refl"};  // kReactions, as the card has room for
+    if (!a.ok || !s.records_ok) return "Affinities n/a";
+    const uint16_t seen = SeenElements(s, id);
+    if (!seen) return "Not analyzed";
+
+    // one group per reaction (weaknesses first), its elements in the game's order; "?" while some are not revealed
+    std::string text;
+    for (int k = 1; k < 6; ++k) {
+        std::string group;
+        for (int e = 1; e < 9; ++e)
+            if (seen >> e & 1 && a.of[e] == k) group += std::string(" ") + kElements[e];
+        if (!group.empty()) text += (text.empty() ? "" : " · ") + std::string(kShort[k]) + group;
+    }
+    if (seen != kAllElements) text += text.empty() ? "Weak ?" : " · ?";
+
+    return text.empty() ? "No weakness" : text;
+}
+
+std::vector<std::string> StatusPills(const std::vector<UnitStatus>& st, int room) {
+    std::vector<std::string> out;
+    const size_t fit = std::min(st.size(), size_t(kMaxStatusPills));
+    const size_t shown = st.size() <= size_t(std::max(room, 0)) && st.size() == fit ? fit : std::min(fit, size_t(std::max(room - 1, 0)));
+    for (size_t i = 0; i < shown; ++i)
+        out.push_back(st[i].name);
+    if (shown < st.size() && room > 0) out.push_back("+" + std::to_string(st.size() - shown));
+
+    return out;
+}
+
+namespace {
+// A status pill's colour by its kind: a bonus blue, an ailment purple, a debuff red, unknown grey
+Rgba PillColor(int kind) {
+    return kind == kStatusBonus ? C(0xD0285A78) : kind == kStatusBad ? C(0xD05A3070) : kind == kStatusDebuff ? C(0xD0782C30) : C(0xD0404A54);
+}
+
+// whether an AffinityLine reveals anything
+bool Revealed(const std::string& affinities) { return affinities != "Not analyzed" && affinities != "Affinities n/a"; }
+} // namespace
+
+std::string MapHint(const MapState& m) {
+    return !m.valid || (m.texture.empty() && !m.world) ? "No map for this place." : "";
+}
+
+std::vector<std::string> DialogHeading(const GameState& s) {
+    return {s.map.name.empty() ? std::string("Dialog Log") : s.map.name};
+}
+
+std::string TabIcon(int tab) {
+    static const std::string kIcons[kTabCount] = {Ui("Icon/MAP/ICON_MAP_L_Town"), Ui("Icon/Menu/ICON_Battle_Fight"),
+                                                  Ui("Icon/Menu/ICON_Battle_Item"), Ui("Icon/MAP/ICON_MAP_L_Check"),
+                                                  Ui("Icon/MAP/ICON_MAP_L_Beast"), Ui("Icon/HUD/ICON_HUD_Talk")};  // Logs: the field's talk bubble
+    return tab >= 0 && tab < kTabCount ? kIcons[tab] : "";
+}
+
+int TabIconSize(int tab) { return tab == kTabDialog ? 104 : 52; }
+
+namespace {
+// A tab's own pictogram in its icon's 52 px square, for a tab without a game icon or while its picture is missing
+void TabGlyph(Canvas& c, int tab, int x, int y, float alpha) {
+    const Rgba ink{kInk.r, kInk.g, kInk.b, uint8_t(255 * alpha)}, cut{0x10, 0x1E, 0x28, uint8_t(255 * alpha)};
+    const float cx = x + 26.f;
+    switch (tab) {
+    case kTabMap:  // a pin
+        c.Disc(cx, y + 18.f, 14, ink), c.Triangle(cx - 12, y + 25.f, cx + 12, y + 25.f, cx, y + 48.f, ink), c.Disc(cx, y + 18.f, 5, cut);
+        break;
+    case kTabParty:  // a figure
+        c.Disc(cx, y + 15.f, 10, ink), c.Fill(x + 10, y + 30, 32, 18, ink);
+        break;
+    case kTabItems:  // a flask
+        c.Fill(x + 21, y + 6, 10, 14, ink), c.Disc(cx, y + 33.f, 15, ink);
+        break;
+    case kTabQuests:  // a page with lines
+        c.Frame(x + 10, y + 4, 32, 44, 3, ink);
+        for (int k = 0; k < 3; ++k) c.Fill(x + 16, y + 14 + 10 * k, 20, 3, ink);
+        break;
+    case kTabBestiary:  // a paw
+        c.Disc(cx, y + 34.f, 11, ink), c.Disc(cx - 14, y + 20.f, 5, ink), c.Disc(cx, y + 14.f, 5, ink), c.Disc(cx + 14, y + 20.f, 5, ink);
+        break;
+    default:  // the log: a speech bubble with its lines
+        c.Fill(x + 4, y + 8, 44, 28, ink), c.Triangle(x + 12.f, y + 35.f, x + 24.f, y + 35.f, x + 10.f, y + 46.f, ink);
+        c.Fill(x + 10, y + 15, 32, 3, cut), c.Fill(x + 10, y + 25, 22, 3, cut);
     }
 }
 
@@ -236,8 +656,6 @@ void TabBar(Canvas& c, const Art& a, int tab, bool map_ok) {
     c.GradientV(0, kTabBarY, kW, kH - kTabBarY, C(0xC0101E28), C(0xF8081118));
     GlowLine(c, 0, kTabBarY, kW, kLineDim);
     const char* names[kTabCount] = {"Map", "Party", "Items", "Quests", "Bestiary", "Logs"};
-    const std::string icons[kTabCount] = {Ui("Icon/MAP/ICON_MAP_L_Town"), Ui("Icon/Menu/ICON_Battle_Fight"), Ui("Icon/Menu/ICON_Battle_Item"),
-                                         Ui("Icon/MAP/ICON_MAP_L_Check"), Ui("Icon/Menu/ICON_Battle_Libra"), Ui("Icon/MAP/ICON_MAP_L_Check")};  // (an icon the game lacks is just not drawn)
     for (int i = 0; i < kTabCount; ++i) {
         const int x = i * kW / kTabCount;
         const int tw = (i + 1) * kW / kTabCount - x;
@@ -247,8 +665,16 @@ void TabBar(Canvas& c, const Art& a, int tab, bool map_ok) {
             GlowLine(c, x + 20, kH - 14, tw - 40, kLine);
         }
         const bool off = i == kTabMap && !map_ok;  // no map picture for this area: shown dimmed, its tap is off (the manifest's ffr.map_tab)
-        if (const Image* ic = a.image(icons[i])) c.Blit(*ic, x + 16, kTabBarY + 26, 52, 52, i == tab ? 1.f : off ? 0.22f : 0.6f);
-        c.Text(*a.bold, names[i], x + 68, kTabBarY + 70, 28, i == tab ? kInk : off ? kInkFaint : kInkDim, Align::Left, tw - 72, kShadow);
+        const float alpha = i == tab ? 1.f : off ? 0.22f : 0.6f;
+        // the picture in its square (the Logs bubble's, twice as large, fills the bar's height), else the pictogram; the name after it
+        const std::string icon = TabIcon(i);
+        const Image* ic = icon.empty() ? nullptr : a.image(icon);
+        const int side = ic ? TabIconSize(i) : 52;
+        const int ix = side > 52 ? x + 6 : x + 16, iy = side > 52 ? kTabBarY + 4 : kTabBarY + 26;
+        if (ic) c.Blit(*ic, ix, iy, side, side, alpha);
+        else TabGlyph(c, i, x + 16, kTabBarY + 26, alpha);
+        const int name_x = ix + side;
+        c.Text(*a.bold, names[i], name_x, kTabBarY + 70, 28, i == tab ? kInk : off ? kInkFaint : kInkDim, Align::Left, tw - (name_x - x) - 4, kShadow);
     }
 }
 
@@ -270,10 +696,11 @@ void Stat(Canvas& c, const Art& a, int x, int y, const char* label, int hp, int 
 }
 
 // ---- Party ----
-void PartyList(Canvas& c, const GameState& s, const Art& a) {
+void PartyList(Canvas& c, const GameState& s, const View& v, const Art& a) {
     auto roster = Roster(s);
     int y = kPartyCardY;
-    for (size_t i = 0; i < roster.size() && i < 4; ++i, y += kPartyCardH + kPartyCardGap) {
+    const size_t first = size_t(v.party_page) * kPartyCards;
+    for (size_t i = first; i < roster.size() && i < first + kPartyCards; ++i, y += kPartyCardH + kPartyCardGap) {
         const UnitState& u = *roster[i];
         const bool in_party = std::find(s.party.begin(), s.party.end(), u.id) != s.party.end();
         Panel(c, a, 30, y, kW - 60, kPartyCardH, in_party);
@@ -295,17 +722,13 @@ void PartyList(Canvas& c, const GameState& s, const Art& a) {
         Stat(c, a, 520, y + 146, "MP", u.mp, u.max_mp, kMp, kMpBack, 330);
         // Two progression rows over the lower part of the party art.
         c.Fill(44, y + 88, 444, 94, C(0xDC101E28));
-        c.Text(*a.bold, "EXP  " + Num(u.xp) + "  /  next level unknown", 56, y + 113, 23, kInk, Align::Left, 418);
-        c.Frame(56, y + 120, 418, 6, 1, kLineDim);
-        std::string sync = "No Vision equipped";
-        if (u.vision > 0) {
-            sync = "Synchro  ";
-            sync += u.sync_points >= 0 ? Num(u.sync_points) + " pts" : "unknown";
-            sync += u.sync_next > 0 ? "  /  mastery " + Num(u.sync_next) : "  /  next rank unknown";
-        }
-        c.Text(*a.bold, sync, 56, y + 154, 23, kGold, Align::Left, 418);
-        if (u.sync_next > u.sync_floor)
-            Bar(c, 56, y + 163, 418, 8, u.sync_points - u.sync_floor, u.sync_next - u.sync_floor, kGold, kMpBack);
+        const ExpLine exp = ExpProgress(u, u.exp_curve);
+        c.Text(*a.bold, exp.text, 56, y + 113, 23, kInk, Align::Left, 418);
+        if (exp.span > 0) Bar(c, 56, y + 120, 418, 6, exp.fill, exp.span, kInk, kMpBack);
+        else c.Frame(56, y + 120, 418, 6, 1, kLineDim);
+        const ExpLine sync = SynchroProgress(u);
+        c.Text(*a.bold, sync.text, 56, y + 154, 23, kGold, Align::Left, 418);
+        if (sync.span > 0) Bar(c, 56, y + 163, 418, 8, sync.fill, sync.span, kGold, kMpBack);
         else c.Frame(56, y + 163, 418, 8, 1, kLineDim);
         // equipment: weapon, armor, and the vision equipped to this member (a face in a gold ring, its name in gold)
         const int ex = 900;
@@ -324,7 +747,17 @@ void PartyList(Canvas& c, const GameState& s, const Art& a) {
         }
     }
     if (roster.empty()) c.Text(*a.regular, "No party data yet.", kW / 2, 500, 36, kInkDim, Align::Center);
-    else if (roster.size() < 4) c.Text(*a.regular, "Tap a member for details", kW / 2, kTabBarY - 18, 24, kInkFaint, Align::Center);
+    else if (roster.size() <= kPartyCards) {
+        if (roster.size() < kPartyCards)
+            c.Text(*a.regular, "Tap a member for details", kW / 2, kTabBarY - 18, 24, kInkFaint, Align::Center);
+    } else {
+        const int baseline = kTabBarY - 6;
+        if (v.party_page > 0) c.Text(*a.bold, "Previous", 48, baseline, 20, kInk);
+        if (first + kPartyCards < roster.size()) c.Text(*a.bold, "Next", kW - 48, baseline, 20, kInk, Align::Right);
+        const size_t pages = (roster.size() + kPartyCards - 1) / kPartyCards;
+        const std::string pager = std::to_string(v.party_page + 1) + " / " + std::to_string(pages);
+        c.Text(*a.regular, pager, kW / 2, baseline, 20, kInkDim, Align::Center);
+    }
 }
 
 void PartyDetail(Canvas& c, const GameState& s, const Art& a, const UnitState& u) {
@@ -469,7 +902,7 @@ void ItemList(Canvas& c, const GameState& s, const View& v, const Art& a) {
     ScrollBar(c, kW - 18, top, kItemRows, kItemRowH, v.item_scroll, int(items.size()));
     const int dy = top + kItemRows * kItemRowH + 6;
     Description(c, a, 30, dy, kW - 60, kTabBarY - dy - 14,
-                v.item_sel >= 0 && v.item_sel < int(items.size()) ? ItemDesc(a, items[size_t(v.item_sel)].id) : "",
+                v.item_sel >= 0 && v.item_sel < int(items.size()) ? ItemDesc(a, s, items[size_t(v.item_sel)].id) : "",
                 "Tap an item to read its description. Swipe to scroll.");
 }
 
@@ -534,7 +967,7 @@ void ItemsUse(Canvas& c, const GameState& s, const View& v, const Art& a) {
     const std::string why = ActWhy(v.act, false);
     if (!why.empty() && (!has_sel || sel.field)) hint = why;
     const bool show_desc = has_sel && sel.field && v.act == View::kActNow;
-    Description(c, a, 30, dy, kW - 60, dh, show_desc ? ItemDesc(a, items[size_t(v.item_sel)].id) : "", hint);
+    Description(c, a, 30, dy, kW - 60, dh, show_desc ? ItemDesc(a, s, items[size_t(v.item_sel)].id) : "", hint);
     // The party: each member's HP and MP, lit when the selected item can be used on them
     const auto members = UseTargets(s);
     const auto boxes = UseCards(members.size());
@@ -651,7 +1084,7 @@ void Equip(Canvas& c, const GameState& s, const View& v, const Art& a) {
         Panel(c, a, 30, dy, kEqSlotW, dh);
         c.SetClip(30, dy, kEqSlotW, dh);
         const int worn = SlotItem(u, v.eq_slot);
-        const std::string d = worn > 0 ? ItemDesc(a, worn) : "";
+        const std::string d = worn > 0 ? ItemDesc(a, s, worn) : "";
         if (!d.empty()) {
             const auto lines = RichWrap(*a.regular, a, d, 23, float(kEqSlotW - 40));
             for (int i = 0; i < int(lines.size()) && i < 3; ++i) {
@@ -728,7 +1161,7 @@ void Equip(Canvas& c, const GameState& s, const View& v, const Art& a) {
         // its stat changes against what is worn (none for the worn piece, or a piece that changes nothing), then what it does in
         // the game's words: on the line below the changes, or on both lines when there are none
         const int changes = worn ? 0 : Deltas(c, s, a, now_id, id, lx + 92, y + 66, 4);
-        const std::string d = ItemDesc(a, id);
+        const std::string d = ItemDesc(a, s, id);
         const float dw = float(lw - 92 - 40);
         if (changes) {
             c.Text(*a.regular, PlainText(d), float(lx + 92), float(y + 94), 20, kInkFaint, Align::Left, dw);
@@ -862,22 +1295,143 @@ int LayQuestDoc(Canvas* c, const Quest& q, const Art& a) {
 // ---- Map ----
 // The live map is the manifest's map widget, drawn over this frame: the page only gives it a frame and a hint.
 void Map(Canvas& c, const GameState& s, const Art& a) {
-    const MapState& m = s.map;
     c.Frame(kMapX - 4, kMapY - 4, kMapW + 8, kMapH + 8, 2, kLineDim);
-    if (!m.valid || (m.texture.empty() && !m.world)) {
-        c.Text(*a.regular, "No map for this place.", kW / 2, kMapY + kMapH / 2, 36, kInkDim, Align::Center);
-        return;
-    }
-    c.Text(*a.regular, "Loading map...", kW / 2, kMapY + kMapH / 2, 30, kInkFaint, Align::Center);
+    c.Text(*a.regular, MapHint(s.map), kW / 2, kMapY + kMapH / 2, 36, kInkDim, Align::Center);
+    if (!s.map.valid) return;
+
+    // the header is above the host's map widget (the monsters met here: the left drawer)
+    if (s.map.danger >= 0) c.Text(*a.regular, "Danger " + std::to_string(s.map.danger), 92, 102, 22, kInkDim, Align::Left, kW - 122);
 }
+
+} // namespace
+
+// ---- The map's drawers ----
+std::vector<const BestiaryEntry*> DrawerMonsters(const GameState& s, int map_id) {
+    std::vector<const BestiaryEntry*> out;
+    for (const BestiaryEntry& e : s.bestiary)
+        if (e.locations.count(map_id)) out.push_back(&e);
+
+    return out;
+}
+
+std::vector<LootRow> DrawerLoot(const GameState& s, int map_id) {
+    std::vector<LootRow> rows;
+    for (const BestiaryEntry* e : DrawerMonsters(s, map_id))
+        for (int k = 0; k < 2; ++k) {
+            const int item = e->drops.item[k];
+            if (item <= 0) continue;
+            auto it = std::find_if(rows.begin(), rows.end(), [&](const LootRow& r) { return r.item == item; });
+            if (it == rows.end()) it = rows.insert(rows.end(), LootRow{item});
+            it->from.push_back({e->id, k == 1, e->drops.rate[k]});
+        }
+
+    return rows;
+}
+
+std::string LootLine(const LootDrop& d, const Art& a) {
+    return UnitName(a, d.monster) + " · " + (d.rare ? "Rare" : "Normal") + " · rate " + (d.rate >= 0 ? std::to_string(d.rate) : "?");
+}
+
+int DrawerHit(int y) { return y < kDrawerHeadH ? -1 : (y - kDrawerHeadH) / kDrawerRowH; }
+
+namespace {
+const Image* TimelineFace(const Art& a, const BattleUnit& b);  // (the turn order's, below)
+
+// A drawer's panel: its frame and title, then rows of kDrawerRowH (as many as fit; "+n more" for the rest)
+Canvas DrawerPanel(const Art& a, const std::string& title, int rows, int n) {
+    Canvas c(kDrawerW, kDrawerH);
+    c.Fill(0, 0, kDrawerW, kDrawerH, C(0xF00E1A23));
+    c.GradientV(0, 0, kDrawerW, kDrawerHeadH, C(0xFF1B2C38), C(0xFF0E1A23));
+    c.Frame(0, 0, kDrawerW, kDrawerH, 2, kLine);
+    c.Text(*a.title, title, 20, 38, 30, kGold, Align::Left, kDrawerW - 120);
+    c.Text(*a.regular, std::to_string(n), kDrawerW - 20, 38, 24, kInkDim, Align::Right);
+    GlowLine(c, 10, kDrawerHeadH - 4, kDrawerW - 20, kLineDim);
+    if (n > rows) c.Text(*a.regular, "+" + std::to_string(n - rows) + " more", kDrawerW - 20, kDrawerH - 12, 20, kInkDim, Align::Right);
+    return c;
+}
+} // namespace
+
+Canvas MonsterDrawer(const GameState& s, int map_id, const Art& a) {
+    const auto monsters = DrawerMonsters(s, map_id);
+    const int rows = (kDrawerH - kDrawerHeadH - 24) / kDrawerRowH;
+    Canvas c = DrawerPanel(a, "Monsters here", rows, int(monsters.size()));
+
+    // each monster: its face, name, level, boss and wins, the weaknesses revealed
+    for (int i = 0; i < int(monsters.size()) && i < rows; ++i) {
+        const BestiaryEntry& e = *monsters[size_t(i)];
+        const int y = kDrawerHeadH + i * kDrawerRowH;
+        BattleUnit face;
+        face.enemy = true, face.id = e.id, face.face = e.face;
+        c.Fill(8, y + 6, 72, 72, kFoeBack);
+        if (const Image* f = TimelineFace(a, face)) c.BlitFit(*f, 8, y + 6, 72, 72);
+        c.Text(*a.bold, UnitName(a, e.id), 94, y + 32, 26, kInk, Align::Left, kDrawerW - 110);
+        std::string about = e.level > 0 ? "Lv " + std::to_string(e.level) : "";
+        if (e.boss) about += (about.empty() ? "" : " · ") + std::string("Boss");
+        if (e.defeats > 0) about += (about.empty() ? "" : " · ") + std::string("Won x") + std::to_string(e.defeats);
+        c.Text(*a.regular, about, 94, y + 58, 20, kInkDim, Align::Left, kDrawerW - 110);
+        c.Text(*a.regular, AffinityLine(e.aff, s, e.id), 94, y + 82, 18, kGold, Align::Left, kDrawerW - 110);
+        GlowLine(c, 10, y + kDrawerRowH - 2, kDrawerW - 20, kLineDim);
+    }
+
+    return c;
+}
+
+Canvas LootDrawer(const GameState& s, int map_id, const Art& a) {
+    g_icon_state = &s;  // (the equipment's icons by their detail type)
+    const auto loot = DrawerLoot(s, map_id);
+    const int rows = (kDrawerH - kDrawerHeadH - 24) / kDrawerRowH;
+    Canvas c = DrawerPanel(a, "Loot", rows, int(loot.size()));
+
+    // each item: its icon and name, then who drops it (two at most)
+    for (int i = 0; i < int(loot.size()) && i < rows; ++i) {
+        const LootRow& r = loot[size_t(i)];
+        const int y = kDrawerHeadH + i * kDrawerRowH;
+        if (const Image* ic = a.image(ItemIcon(r.item))) c.Blit(*ic, 12, y + 10, 48, 48);
+        c.Text(*a.bold, ItemName(a, r.item), 72, y + 32, 26, kInk, Align::Left, kDrawerW - 90);
+        for (size_t k = 0; k < r.from.size() && k < 2; ++k) {
+            const std::string more = k == 1 && r.from.size() > 2 ? "  +" + std::to_string(r.from.size() - 2) : "";
+            c.Text(*a.regular, LootLine(r.from[k], a) + more, 72, y + 58 + 24 * int(k), 19, r.from[k].rare ? kGold : kInkDim, Align::Left, kDrawerW - 90);
+        }
+        GlowLine(c, 10, y + kDrawerRowH - 2, kDrawerW - 20, kLineDim);
+    }
+
+    return c;
+}
+
+Canvas MarkersBox(bool on, const Font& f) {
+    Canvas c(kMarkersSide, kMarkersSide);
+    c.Disc(44, 44, 43, C(0xF0101E28));
+    c.Frame(24, 12, 40, 40, 3, on ? kGold : kInkDim);
+    if (on) c.Triangle(30, 32, 38, 44, 40, 38, kGold), c.Triangle(38, 44, 58, 20, 40, 38, kGold);  // the tick
+    c.Text(f, "Markers", 44, 76, 18, on ? kInk : kInkDim, Align::Center, kMarkersSide - 6);
+
+    return c;
+}
+
+Canvas DrawerHandle(bool left, bool open) {
+    Canvas c(kHandleW, kHandleH);
+    c.Fill(0, 0, kHandleW, kHandleH, C(0xF00E1A23));
+    c.Frame(0, 0, kHandleW, kHandleH, 2, open ? kGold : kLine);
+    TabGlyph(c, left ? kTabBestiary : kTabItems, (kHandleW - 52) / 2, 14, 1.f);
+
+    // the arrow: out of the map's edge to open, back to it to close
+    const bool right = left != open;
+    const float cx = kHandleW / 2.f, cy = kHandleH - 32.f;
+    if (right) c.Triangle(cx - 9, cy - 14, cx - 9, cy + 14, cx + 11, cy, open ? kGold : kInk);
+    else c.Triangle(cx + 9, cy - 14, cx + 9, cy + 14, cx - 11, cy, open ? kGold : kInk);
+
+    return c;
+}
+
+namespace {
 
 // ---- Battle ----
 // The top half is the battlefield as the game lays it out (enemies left, the party right); the bottom half is the game's
 // command window, always in the same place: lit on the player's turn, dimmed while the battle plays out. One layout serves
 // drawing and taps (BattleHit).
-constexpr int kFieldY = kHeaderH + 10, kWinY = 600, kWinB = kH - 14;  // the whole screen below the header
+constexpr int kFieldY = kHeaderH + 10, kWinY = 600, kWinB = kH - 108;  // the whole screen below the header
 struct Geom {
-    struct Card { int x, y, w, h, unit; bool foe, vision = false; };
+    struct Card { int x, y, w, h, unit; bool foe; };
     std::vector<Card> cards;
     int colw = 0, xr = 0;
     int lx = 0, ly = 0, lw = 0;           // the list area
@@ -887,7 +1441,7 @@ struct Geom {
     std::vector<Slot> finish;             // the resonance wheel's choices (menu.finish order)
 };
 
-// A vision equipped to a party member: drawn as a slim card hanging under its owner's, not as another member
+// An equipped Vision belongs to an ally.
 bool IsVision(const GameState& s, const BattleUnit& b) {
     if (b.enemy || !b.owner) return false;
     for (auto& o : s.battle)
@@ -895,35 +1449,40 @@ bool IsVision(const GameState& s, const BattleUnit& b) {
     return false;
 }
 
-constexpr int kVisionIndent = 40;
-
 Geom Layout(const GameState& s) {
     Geom g;
     g.colw = (kW - 72) / 2, g.xr = 24 + g.colw + 24;
-    const int y0 = kFieldY + 46, bottom = kWinY - 14, gap = 8, vgap = 4;
-    std::vector<int> side[2];
-    for (int i = 0; i < int(s.battle.size()); ++i) side[s.battle[size_t(i)].enemy ? 0 : 1].push_back(i);
-    for (int k = 0; k < 2; ++k) {
-        const int n = int(side[k].size());
-        if (!n) continue;
-        int nv = 0;
-        for (int i : side[k]) nv += IsVision(s, s.battle[size_t(i)]);
-        const int nm = n - nv;
-        const int h = std::clamp(int((bottom - y0 - gap * std::max(0, nm - 1) - vgap * nv) / (nm + 0.5 * nv)), 40, 100);
-        const int hv = std::clamp(h / 2, 34, 50);
-        int y = y0;
-        bool first = true;
-        for (int i : side[k]) {
-            const bool vis = IsVision(s, s.battle[size_t(i)]);
-            y += first ? 0 : vis ? vgap : gap;
-            const int ch = vis ? hv : h;
-            if (y + ch > bottom) break;
-            const int x = k == 0 ? 24 : g.xr;
-            g.cards.push_back({vis ? x + kVisionIndent : x, y, vis ? g.colw - kVisionIndent : g.colw, ch, i, k == 0, vis});
-            y += ch;
-            first = false;
-        }
+    constexpr int y0 = kFieldY + 46, gap = 8;
+    constexpr int height = (kWinY - 14 - y0 - 3 * gap) / 4;
+
+    // enemies on the left; allies on the right, one row each, its vision (by its owner) beside it on that row
+    std::vector<int> enemies, allies;
+    std::unordered_map<uint64_t, int> vision_of;
+    for (int i = 0; i < int(s.battle.size()); ++i) {
+        const auto& unit = s.battle[size_t(i)];
+        if (IsVision(s, unit) && !vision_of.count(unit.owner)) vision_of[unit.owner] = i;
+        else (unit.enemy ? enemies : allies).push_back(i);  // (a vision without its owner here: a row of its own)
     }
+
+    // the enemies: four aligned rows, then another subcolumn
+    const int columns = std::max(1, (int(enemies.size()) + 3) / 4);
+    const int width = (g.colw - gap * (columns - 1)) / columns;
+    for (size_t i = 0; i < enemies.size(); ++i) {
+        const int x = 24 + int(i / 4) * (width + gap), y = y0 + int(i % 4) * (height + gap);
+        g.cards.push_back({x, y, width, height, enemies[i], true});
+    }
+
+    // the allies: the same four rows (more when more fight), each vision a narrower card on its owner's row
+    const int rows = std::max(4, int(allies.size()));
+    const int row_h = (kWinY - 14 - y0 - (rows - 1) * gap) / rows;
+    const int vision_w = g.colw * 3 / 8, ally_w = g.colw - gap - vision_w;
+    for (size_t i = 0; i < allies.size(); ++i) {
+        const int y = y0 + int(i) * (row_h + gap);
+        g.cards.push_back({g.xr, y, ally_w, row_h, allies[i], false});
+        const auto v = vision_of.find(s.battle[size_t(allies[i])].unit);
+        if (v != vision_of.end()) g.cards.push_back({g.xr + ally_w + gap, y, vision_w, row_h, v->second, false});
+    }
+
     g.lx = 404, g.ly = kWinY + 74, g.lw = kW - 24 - 20 - g.lx;
     g.rows = (kWinB - 14 - g.ly) / g.row_h;
     const int n = int(s.menu.entries.size());
@@ -974,6 +1533,34 @@ std::string ActionIcon(const ActionRef& r) {
     return Ui("Icon/Menu/ICON_Battle_Fight");
 }
 
+std::string TargetReaction(const GameState& s, int index) {
+    if (!s.skill_details || s.menu.path.empty() || TargetedEnemy(s) != index || index < 0) return {};
+    const ActionRef& action = s.menu.path.back();
+    if (action.cat != 1) return {};
+    const auto skill = s.skill_details->find(action.id);
+    if (skill == s.skill_details->end()) return {};
+
+    // the same revealed-element mask as the affinity line
+    const int element = skill->second.element;
+    const BattleUnit& target = s.battle[size_t(index)];
+    if (element < 1 || element >= 9 || !(SeenElements(s, target.id) & (1u << element))) return {};
+    const Affinities affinity = EnemyAffinities(target.aff, s, target.id);
+    const char* labels[] = {"", "Weak", "Resist", "Null", "Absorb"};
+    const unsigned reaction = affinity.of[element];
+
+    return affinity.ok && reaction < std::size(labels) ? labels[reaction] : "";
+}
+
+std::string BattleHp(const BattleUnit& unit, int prediction, const Font* font) {
+    const std::string hp = "HP " + Num(unit.hp);
+    if (prediction >= 0) {
+        const char* arrow = font && font->Has(0x2192) ? " → " : " > ";
+        return hp + arrow + Num(prediction);
+    }
+
+    return hp + (unit.max_hp > 0 ? " / " + Num(unit.max_hp) : "");
+}
+
 void UnitCard(Canvas& c, const GameState& s, const Art& a, const Geom::Card& cd, const std::string& name) {
     const BattleUnit& b = s.battle[size_t(cd.unit)];
     const int x = cd.x, y = cd.y, w = cd.w, h = cd.h;
@@ -984,35 +1571,9 @@ void UnitCard(Canvas& c, const GameState& s, const Art& a, const Geom::Card& cd,
     const bool reached = choosing && !targeted && has(s.menu.sub);  // also hit (an area action)
     const bool acting = !foe && s.menu.open && b.id == s.menu.actor;
     const Rgba accent = foe ? kFoe : kLine;
-    if (cd.vision) {  // a vision: hangs under its owner's card, joined by a line
-        const int lx = x - kVisionIndent / 2;
-        c.Fill(lx, y - 6, 2, h / 2 + 6, kGold);
-        c.Fill(lx, y + h / 2 - 1, kVisionIndent / 2, 2, kGold);
-        c.Fill(x, y, w, h, targeted ? C(0xE0305868) : reached ? C(0xD0382E3C) : C(0xB0101C26));
-        c.Fill(x, y, 3, h, down ? kInkFaint : kGold);
-        if (targeted) c.Frame(x - 3, y - 3, w + 6, h + 6, 2, C(0x80FFFFFF));
-        c.Frame(x, y, w, h, targeted ? 3 : reached ? 2 : 1, targeted ? kInk : reached ? kLine : C(0x60E6C36B));
-        int tx = x + 14;
-        if (targeted || reached) {
-            if (const Image* rt = a.image(Ui("Menu/T_Btl_Libra_Targeting"))) c.BlitFit(*rt, x + 4, y + h / 2 - 18, 36, 36, targeted ? 1.f : 0.45f);
-            tx = x + 44;
-        }
-        const float tagw = a.bold->Measure("VISION", 17) + 14;
-        c.Fill(tx, y + h / 2 - 13, int(tagw), 24, C(0xC0302410));
-        c.Frame(tx, y + h / 2 - 13, int(tagw), 24, 1, kGold);
-        c.Text(*a.bold, "VISION", tx + tagw / 2, y + h / 2 + 5, 17, kGold, Align::Center);
-        const int nx = tx + int(tagw) + 12, right = x + w - 14;
-        const std::string val = down ? "KO" : Num(b.hp) + (b.max_hp > 0 ? " / " + Num(b.max_hp) : "");
-        const float vw = a.bold->Measure(val, 22);
-        const int base = y + h / 2 + (h >= 44 ? 2 : 8);
-        c.Text(*a.bold, name, nx, base, 24, down ? kInkFaint : kInk, Align::Left, right - nx - vw - 12, kShadow);
-        c.Text(*a.bold, val, right, base, 22, down ? kInkFaint : kInkDim, Align::Right, 0, kShadow);
-        if (h >= 44) Bar(c, nx, base + 7, right - nx, 5, b.hp, b.max_hp > 0 ? b.max_hp : b.hp, kHp, kHpBack);
-        return;
-    }
     c.Fill(x, y, w, h, targeted ? (foe ? C(0xE0503040) : C(0xE0305868)) : reached ? C(0xD0382E3C) : acting ? C(0xE02A5568) : C(0xC0182C3A));
     c.GradientV(x, y, w, h / 2, C(0x22FFFFFF), C(0x00FFFFFF));
-    if (!foe) {  // the character's art, fading in from the right
+    if (!foe && w > 350) {  // the character's art, fading in from the right
         if (const Image* art = a.image(Ui("Picture/Char/T_Chara_Button_" + std::to_string(b.id)))) {
             c.SetClip(x + 1, y + 1, w - 2, h - 2);
             c.SetFadeH(x + w - 60, x + w - 300);
@@ -1024,31 +1585,57 @@ void UnitCard(Canvas& c, const GameState& s, const Art& a, const Geom::Card& cd,
     c.Fill(x, y, 4, h, down ? kInkFaint : acting ? kGold : accent);
     if (targeted) c.Frame(x - 3, y - 3, w + 6, h + 6, 2, C(0x80FFFFFF));  // the pointer's glow
     c.Frame(x, y, w, h, targeted || acting ? 3 : reached ? 2 : 1, targeted ? kInk : reached ? (foe ? kFoe : kLine) : acting ? kGold : C(0x405EC4E6));
-    int tx = x + 18;
-    if (targeted || reached) {  // the game's targeting reticle
-        if (const Image* rt = a.image(Ui("Menu/T_Btl_Libra_Targeting"))) c.BlitFit(*rt, x + 6, y + h / 2 - 26, 52, 52, targeted ? 1.f : 0.45f);
-        tx = x + 64;
+    // Keep the state beside the name and both gauges within the same hit rectangle.
+    const int tx = x + 8, tw = w - 16;
+    const std::string status = down ? "KO" : b.staggered ? "Staggered" : "";
+    const int sw = status.empty() ? 0 : std::min(tw / 2, int(a.bold->Measure(status, 20)) + 10);
+    // the ailments and stat changes: a row of pills at the top right, left of the state, in half the line at most ("+n" for the rest)
+    std::vector<std::string> pills;
+    std::vector<int> pill_w;
+    int pills_w = 0;
+    if (b.status_ok)
+        for (int room = int(b.status.size()); room > 0 && pills.empty(); --room) {
+            auto row = StatusPills(b.status, room);
+            std::vector<int> widths;
+            int total = 0;
+            for (auto& p : row) widths.push_back(int(a.regular->Measure(p, 15)) + 12), total += widths.back() + 4;
+            if (total <= (tw - sw) / 2) pills = std::move(row), pill_w = std::move(widths), pills_w = total;
+        }
+    const int nw = std::max(1, tw - sw - pills_w);
+    c.Text(*a.bold, name, tx, y + 25, w < 250 ? 20 : 28, foe ? kFoeInk : kInk, Align::Left, nw);
+    if (sw) c.Text(*a.bold, status, x + w - 8, y + 25, 20, kGold, Align::Right, sw);
+    int px = x + w - 8 - sw - (sw ? 4 : 0);
+    for (size_t i = pills.size(); i-- > 0;) {
+        const bool more = pills[i][0] == '+';
+        px -= pill_w[i];
+        c.Fill(px, y + 7, pill_w[i], 20, more || i >= b.status.size() ? C(0xA0303A44) : PillColor(b.status[i].kind));
+        c.Frame(px, y + 7, pill_w[i], 20, 1, C(0x60FFFFFF));
+        c.Text(*a.regular, pills[i], px + pill_w[i] / 2, y + 22, 15, kInk, Align::Center, pill_w[i] - 4);
+        px -= 4;
     }
-    const int tw = x + w - (foe ? 18 : 150) - tx;
-    const bool mp_bar = !foe && b.mp >= 0 && b.max_mp > 0 && h >= 62;
-    const int fs = h >= 80 ? 32 : 28;
-    const int base = y + (h - (mp_bar ? 52 : 38)) / 2 + fs - 6;
-    const std::string val = down ? "KO" : Num(b.hp) + (b.max_hp > 0 && !foe ? " / " + Num(b.max_hp) : "");
-    const float vw = (down ? a.regular : a.bold)->Measure(val, 26);
-    // Staggered (the break gauge emptied): the game's tag, after the name
-    const bool stag = foe && b.staggered && !down;
-    const float sw = stag ? a.bold->Measure("STAGGERED", 18) + 16 : 0;
-    const float nmax = tw - vw - 14 - (stag ? sw + 10 : 0);
-    c.Text(*a.bold, name, tx, base, fs, down ? kInkFaint : foe ? kFoeInk : kInk, Align::Left, nmax, kShadow);
-    if (stag) {
-        const int sx = tx + int(std::min(a.bold->Measure(name, float(fs)), nmax)) + 10, sy = base - 24;
-        c.Fill(sx, sy, int(sw), 28, C(0xD0201810));
-        c.Frame(sx, sy, int(sw), 28, 2, kGold);
-        c.Text(*a.bold, "STAGGERED", sx + sw / 2, sy + 21, 18, kGold, Align::Center);
+    const std::string hp = BattleHp(b, targeted ? b.predicted_hp : -1, a.regular);
+    c.Text(*a.regular, hp, tx, y + 47, 20, kInkDim, Align::Left, foe && (w >= 245 || targeted) ? tw * 0.55f : tw);
+    Bar(c, tx, y + 51, tw, 8, b.hp, b.max_hp, foe ? kFoe : kHp, foe ? kFoeBack : kHpBack);
+    const int value = foe ? b.bp : b.mp, max = foe ? b.max_bp : b.max_mp;
+    if (value >= 0 && max > 0 && h >= 90) {  // (a fifth row is too short for it)
+        const std::string gauge = std::string(foe ? "BP " : "MP ") + Num(value) + " / " + Num(max);
+        c.Text(*a.regular, gauge, tx, y + 79, 19, kInkDim, Align::Left, tw);
+        Bar(c, tx, y + 83, tw, 6, value, max, foe ? C(0xFFED963E) : kMp, foe ? kFoeBack : kMpBack);
     }
-    c.Text(down ? *a.regular : *a.bold, val, tx + tw, base, 26, down ? kInkFaint : kInk, Align::Right, 0, kShadow);
-    Bar(c, tx, base + 9, tw, 9, b.hp, b.max_hp > 0 ? b.max_hp : b.hp, foe ? kFoe : kHp, foe ? kFoeBack : kHpBack);
-    if (mp_bar) Bar(c, tx, base + 22, tw, 6, b.mp, b.max_mp, kMp, kMpBack);
+    if (!foe && b.lb.max > 0 && h >= 96) {  // the Limit Burst gauge: a thin bar under the MP, gold once full
+        const bool full = b.lb.Full();
+        c.Text(*a.regular, "LB", x + w - 8, y + 79, 16, full ? kGold : kInkDim, Align::Right);
+        Bar(c, tx, y + 91, tw, 4, full ? b.lb.max : b.lb.cur, b.lb.max, full ? kGold : C(0xFFB8D8E8), kMpBack);
+    }
+    if (foe) {
+        const std::string reaction = targeted ? TargetReaction(s, cd.unit) : "";
+        if (!reaction.empty()) {
+            c.Text(*a.bold, reaction, x + w - 8, y + 47, 18, kGold, Align::Right, tw * 0.42f);
+        } else if (w >= 245) {
+            const std::string affinities = AffinityLine(EnemyAffinities(b.aff, s, b.id), s, b.id);
+            c.Text(*a.regular, affinities, x + w - 8, y + 47, 18, Revealed(affinities) ? kInkDim : kInkFaint, Align::Right, tw * 0.48f);
+        }
+    }
 }
 
 void Button(Canvas& c, const Art& a, int x, int y, int w, int h, const std::string& label, bool lit, int px = 28) {
@@ -1082,7 +1669,39 @@ void CommandWindow(Canvas& c, const GameState& s, const Art& a, const Geom& g) {
     for (auto& b : s.battle)
         if (!b.enemy && b.id == mn.actor) actor = &b;
     const int px = wx + 16, pw = g.lx - 20 - px;
-    if (actor && mn.open) {
+    const int target = TargetedEnemy(s);
+    if (target >= 0) {  // choosing a target: the enemy under the pointer, as the game's Libra shows it
+        const TargetSheet t = TargetOf(a, s, target);
+        const BattleUnit& b = s.battle[size_t(target)];
+        const int pic = t.picture ? 112 : 0, tx = px + 10 + (pic ? pic + 14 : 0), y0 = kWinY + 18;
+        if (t.picture) {
+            c.Fill(px + 10, y0, pic, pic, C(0xC0101E28));
+            c.BlitFit(*t.picture, px + 10, y0, pic, pic, 1.f);
+            c.Frame(px + 10, y0, pic, pic, 2, b.boss ? kGold : kFoe);
+        }
+        c.Text(*a.title, t.name, tx, y0 + 40, 34, kFoeInk, Align::Left, px + pw - 10 - tx, kShadow);
+        if (!t.level.empty()) c.Text(*a.bold, t.level, tx, y0 + 76, 24, b.boss ? kGold : kInkDim, Align::Left, px + pw - 10 - tx);
+        if (!t.others.empty()) c.Text(*a.regular, t.others, tx, y0 + 106, 22, kInkDim, Align::Left, px + pw - 10 - tx);
+        if (!t.reaction.empty()) c.Text(*a.bold, t.reaction, px + pw - 10, y0 + 106, 22, kGold, Align::Right, pw / 3);
+        const int y1 = y0 + std::max(pic, 112) + 34;
+        c.Text(*a.regular, t.hp, px + 10, y1, 22, kInkDim, Align::Left, pw - 24);
+        Bar(c, px + 10, y1 + 6, pw - 24, 10, b.hp, b.max_hp, kFoe, kFoeBack);
+        if (!t.gauge.empty()) {
+            c.Text(*a.regular, t.gauge, px + 10, y1 + 44, 22, b.staggered ? kGold : kInkDim, Align::Left, pw - 24);
+            if (!b.staggered) Bar(c, px + 10, y1 + 50, pw - 24, 8, b.bp, b.max_bp, C(0xFFED963E), kFoeBack);
+        }
+        c.Text(*a.regular, t.affinities, px + 10, y1 + 92, 22, Revealed(t.affinities) ? kInk : kInkFaint, Align::Left, pw - 24);
+        int sx = px + 10;
+        for (size_t k = 0; k < t.status.size(); ++k) {  // the statuses, as on its card (those that fit)
+            const std::string& p = t.status[k];
+            const int w = int(a.regular->Measure(p, 18)) + 14;
+            if (sx + w > px + pw - 10) break;
+            c.Fill(sx, y1 + 112, w, 26, k < t.kinds.size() ? PillColor(t.kinds[k]) : C(0xA0303A44));
+            c.Frame(sx, y1 + 112, w, 26, 1, C(0x60FFFFFF));
+            c.Text(*a.regular, p, sx + w / 2, y1 + 131, 18, kInk, Align::Center, w - 4);
+            sx += w + 6;
+        }
+    } else if (actor && mn.open) {
         if (const Image* art = a.image(Ui("Picture/Char/T_Chara_Button_" + std::to_string(actor->id)))) {
             c.SetClip(px, kWinY + 10, pw, wh - 20);
             c.SetFadeH(px + pw - 40, px + pw);
@@ -1203,7 +1822,7 @@ void Battle(Canvas& c, const GameState& s, const Art& a) {
     }
     const Geom g = Layout(s);
     int count[2] = {};
-    for (auto& b : s.battle) count[b.enemy ? 0 : 1] += !IsVision(s, b);
+    for (auto& b : s.battle) count[b.enemy ? 0 : 1] += !IsVision(s, b);  // the fighters (the visions are beside them)
     for (int k = 0; k < 2; ++k) {
         const int x = k == 0 ? 24 : g.xr;
         const Rgba accent = k == 0 ? kFoe : kLine;
@@ -1213,6 +1832,18 @@ void Battle(Canvas& c, const GameState& s, const Art& a) {
     }
     for (auto& cd : g.cards) UnitCard(c, s, a, cd, BattleName(s, a, cd.unit));
     CommandWindow(c, s, a, g);
+    const std::string description = ActionDescription(a, s);
+    const std::string details = ActionDetails(s);
+    if (!description.empty() || !details.empty()) {
+        Panel(c, a, 24, kWinB + 8, kW - 48, kH - kWinB - 22);
+        const auto lines = Wrap(*a.regular, description, 26, kW - 96);
+        const int baseline = details.empty() ? 43 : 32;
+        const int line_step = details.empty() ? 31 : 25;
+        for (size_t i = 0; i < std::min<size_t>(2, lines.size()); ++i)
+            c.Text(*a.regular, lines[i], 48, kWinB + baseline + line_step * int(i), 26, kInk, Align::Left, kW - 96);
+        if (!details.empty())
+            c.Text(*a.regular, details, 48, kWinB + 82, 22, kInkDim, Align::Left, kW - 96);
+    }
 }
 
 // ---- The conversation ----
@@ -1225,14 +1856,7 @@ Rgba SpeakerColor(const std::string& name) {
 }
 
 void Dialog(Canvas& c, const GameState& s, const View& v, const Art& a) {
-    // The header: where it happens
-    c.GradientV(0, 0, kW, kHeaderH, C(0xE0101E28), C(0x80101E28));
-    if (const Image* star = a.image(Ui("Menu/T_HeaderStarIcon"))) c.Blit(*star, 34, 34, 44, 44);
-    c.Text(*a.bold, "CONVERSATION", 94, 44, 20, kGold);
-    c.Text(*a.title, s.map.name.empty() ? std::string("Dialog Log") : s.map.name, 92, 92, 46, kInk, Align::Left, 760, kShadow);
-    GlowLine(c, 0, kHeaderH - 2, kW, kLine);
     const int n = int(s.dialog.size());  // the page's lines (the log's tail ending at the view's line); the log holds dialog_total
-    if (n) c.Text(*a.regular, std::to_string(s.dialog_total) + (s.dialog_total == 1 ? " line" : " lines"), kW - 34, 72, 26, kInkDim, Align::Right, 0, kShadow);
     const int newest = n - 1;
     // The log: the newest line at the foot, earlier ones above it; a swipe goes back through them
     const int lx = kDialogLogX, lw = kW - 24 - lx;  // (the log has the whole width: no portrait)
@@ -1301,8 +1925,38 @@ const Image* TimelineFace(const Art& a, const BattleUnit& b) {
     return nullptr;
 }
 
-void ViewSwitch(Canvas& c, const Art& a, int view) {
-    const char* names[2] = {"Commands", "Turn Order"};
+} // namespace
+
+int TargetedEnemy(const GameState& s) {
+    const BattleMenu& mn = s.menu;
+    if (!mn.valid || !mn.open || mn.state != 1 || mn.targets.empty()) return -1;
+    for (int i = 0; i < int(s.battle.size()); ++i)
+        if (s.battle[size_t(i)].unit == mn.targets.front()) return s.battle[size_t(i)].enemy ? i : -1;
+
+    return -1;
+}
+
+TargetSheet TargetOf(const Art& a, const GameState& s, int i) {
+    const BattleUnit& b = s.battle[size_t(i)];
+    TargetSheet t;
+    t.picture = TimelineFace(a, b);
+    t.name = BattleName(s, a, i);
+    t.level = (b.level > 0 ? "Lv " + std::to_string(b.level) : "") + (b.boss ? (b.level > 0 ? " · Boss" : "Boss") : "");
+    t.hp = BattleHp(b, TargetedEnemy(s) == i ? b.predicted_hp : -1, a.regular);
+    t.gauge = b.staggered ? "Staggered" : b.bp >= 0 && b.max_bp > 0 ? "BP " + Num(b.bp) + " / " + Num(b.max_bp) : "";
+    t.affinities = AffinityLine(EnemyAffinities(b.aff, s, b.id), s, b.id);
+    t.reaction = TargetReaction(s, i);
+    if (b.status_ok) t.status = StatusPills(b.status, int(b.status.size()));
+    for (size_t k = 0; k < t.status.size() && t.status[k][0] != '+'; ++k) t.kinds.push_back(b.status[k].kind);
+    const size_t more = s.menu.sub.size();
+    if (more) t.others = "+" + std::to_string(more) + (more == 1 ? " other target" : " other targets");
+
+    return t;
+}
+
+namespace {
+// The header's two-way switch (the battle's Commands / Turn Order, the victory's Rewards / Report): each half with its icon
+void ViewSwitch(Canvas& c, const Art& a, const char* const (&names)[2], const char* const (&icons)[2], int view) {
     for (int i = 0; i < 2; ++i) {
         const int x = kViewSwitchX + i * (kViewSwitchW + 8), y = kViewSwitchY;
         const bool on = i == view;
@@ -1310,12 +1964,15 @@ void ViewSwitch(Canvas& c, const Art& a, int view) {
         if (on) c.GradientV(x, y, kViewSwitchW, kViewSwitchH / 2, C(0x30FFFFFF), C(0x00FFFFFF));
         c.Frame(x, y, kViewSwitchW, kViewSwitchH, 2, on ? kGold : kLineDim);
         if (on) c.Fill(x + 16, y + kViewSwitchH - 6, kViewSwitchW - 32, 3, kGold);
-        const std::string icon = i == 0 ? Ui("Icon/Menu/ICON_Battle_Fight") : Ui("Menu/T_Btl_TimelineMoreIcon");
         int tx = x + kViewSwitchW / 2;
-        if (const Image* ic = a.image(icon)) { c.BlitFit(*ic, x + 16, y + 14, 44, 44, on ? 1.f : 0.5f); tx += 22; }
+        if (const Image* ic = a.image(Ui(icons[i]))) { c.BlitFit(*ic, x + 16, y + 14, 44, 44, on ? 1.f : 0.5f); tx += 22; }
         c.Text(*a.bold, names[i], tx, y + 47, 28, on ? kInk : kInkDim, Align::Center, float(kViewSwitchW - 70), kShadow);
     }
 }
+constexpr const char* kBattleViews[2] = {"Commands", "Turn Order"};
+constexpr const char* kBattleIcons[2] = {"Icon/Menu/ICON_Battle_Fight", "Menu/T_Btl_TimelineMoreIcon"};
+constexpr const char* kVictoryViews[2] = {"Rewards", "Report"};
+constexpr const char* kVictoryIcons[2] = {"Icon/Menu/ICON_Menu_GILL", "Icon/Menu/ICON_Battle_Fight"};
 
 // The party's visions (their timeline faces): the resonance finish is theirs
 std::vector<const Image*> VisionFaces(const GameState& s, const Art& a) {
@@ -1371,6 +2028,25 @@ void TurnRow(Canvas& c, const GameState& s, const Art& a, int x, int y, int w, i
 }
 
 void TurnOrder(Canvas& c, const GameState& s, const Art& a) {
+    const int bottom = s.changes.empty() ? kH - 16 : kH - 184;
+    if (!s.changes.empty()) {
+        Panel(c, a, 30, bottom + 6, kW - 60, kH - bottom - 22);
+        c.Text(*a.title, "Damage log", 48, bottom + 32, 25, kInk);
+        int y = bottom + 58;
+        for (const BattleChange& change : s.changes) {
+            auto delta = [&](int value, const char* stat) {
+                return std::string(value > 0 ? "+" : "-") + Num(std::abs(value)) + stat;
+            };
+            const char* arrow = a.regular->Has(0x2192) ? " → " : " > ";
+            std::string line = (change.actor_id > 0 ? UnitName(a, change.actor_id) : "?") + arrow +
+                               UnitName(a, change.target_id) + "  ";
+            if (change.hp) line += delta(change.hp, " HP");
+            if (change.mp) line += (change.hp ? " · " : "") + delta(change.mp, " MP");
+            if (change.ko) line += " · KO";
+            c.Text(*a.regular, line, 48, y, 21, kInkDim, Align::Left, kW - 96);
+            y += 22;
+        }
+    }
     if (!s.turns_valid || s.turns.empty()) {
         Panel(c, a, 200, 420, kW - 400, 160);
         c.Text(*a.title, "Reading the turn order...", kW / 2, 494, 40, kInk, Align::Center, 0, kShadow);
@@ -1429,7 +2105,7 @@ void TurnOrder(Canvas& c, const GameState& s, const Art& a) {
         }
     }
     // Up next: the rest of this turn in order, then the next turn's order after a divider; two columns, top to bottom
-    const int rows_per_col = std::max(1, (kH - 16 - (top + ch + 26 + 66)) / 80);
+    const int rows_per_col = std::max(1, (bottom - (top + ch + 26 + 66)) / 80);
     struct Item { int unit, phase; bool divider, next; };
     std::vector<Item> items;
     bool skipped = false;  // (the one acting now, if the game still lists it: shown above, once)
@@ -1453,7 +2129,7 @@ void TurnOrder(Canvas& c, const GameState& s, const Art& a) {
     const int ly = top + ch + 26;
     c.Text(*a.title, "Up Next", 34, ly + 34, 36, kInk, Align::Left, 0, kShadow);
     GlowLine(c, 30, ly + 50, kW - 60, kLine);
-    const int y0 = ly + 66, rh = 80, rows = std::max(1, (kH - 16 - y0) / rh), colw = (kW - 60 - 20) / 2;
+    const int y0 = ly + 66, rh = 80, rows = std::max(1, (bottom - y0) / rh), colw = (kW - 60 - 20) / 2;
     int number = 0;
     for (size_t i = 0; i < items.size() && int(i) < rows * 2; ++i) {
         const int col = int(i) / rows, row = int(i) % rows;
@@ -1473,12 +2149,14 @@ void TurnOrder(Canvas& c, const GameState& s, const Art& a) {
     }
 }
 
-// The battle's results while the game shows them: what the party gained (EXP, gil, AP), each member's EXP and level, the visions'
-// AP and rank, the items found
-void Results(Canvas& c, const GameState& s, const Art& a) {
+// The victory's Rewards: what the party gained (EXP, gil, AP); each member's EXP on its own curve (the part held before, the part the
+// battle brought, the rest), its level and what the level up added; the Visions' AP and rank; the items found
+void Rewards(Canvas& c, const GameState& s, const Art& a) {
     const BattleResult& r = s.result;
+    const RewardsGeom geo = RewardsLayout(r);
+
     // the totals: three tiles
-    const int ty = kHeaderH + 20, th = 132, tw = (kW - 60 - 2 * 16) / 3;
+    const int ty = kHeaderH + 16, th = 100, tw = (kW - 60 - 2 * 16) / 3;
     struct Tile { const char* label; int value, bonus; std::string sub; };
     const Tile tiles[3] = {{"EXP", r.exp, r.bonus_exp, ""},
                            {"GIL", r.gil, r.bonus_gil, "Now " + Num(r.gil_before + r.gil)},
@@ -1488,17 +2166,17 @@ void Results(Canvas& c, const GameState& s, const Art& a) {
         c.Fill(x, ty, tw, th, C(0xE0142632));
         c.GradientV(x, ty, tw, th, C(0x50E6C36B), C(0x00E6C36B));
         c.Frame(x, ty, tw, th, 2, kGold);
-        c.Text(*a.bold, tiles[i].label, x + 20, ty + 36, 24, kGold);
-        if (tiles[i].bonus > 0) c.Text(*a.bold, "+" + Num(tiles[i].bonus) + " BONUS", x + tw - 16, ty + 36, 18, kGold, Align::Right);
-        c.Text(*a.title, "+" + Num(tiles[i].value), x + tw / 2, ty + 92, 52, kInk, Align::Center, float(tw - 20), kShadow);
-        if (!tiles[i].sub.empty()) c.Text(*a.regular, tiles[i].sub, x + tw / 2, ty + 122, 20, kInkDim, Align::Center);
+        c.Text(*a.bold, tiles[i].label, x + 20, ty + 32, 24, kGold);
+        if (tiles[i].bonus > 0) c.Text(*a.bold, "+" + Num(tiles[i].bonus) + " BONUS", x + tw - 16, ty + 32, 18, kGold, Align::Right);
+        c.Text(*a.title, "+" + Num(tiles[i].value), x + tw / 2, ty + 76, 46, kInk, Align::Center, float(tw - 20), kShadow);
+        if (!tiles[i].sub.empty()) c.Text(*a.regular, tiles[i].sub, x + tw / 2, ty + 96, 18, kInkDim, Align::Center);
     }
+
     // the party: a card each
-    int y = ty + th + 22;
-    c.Text(*a.title, "Party", 34, y + 30, 34, kInk, Align::Left, 0, kShadow);
-    GlowLine(c, 30, y + 44, kW - 60, kLine);
-    y += 60;
-    const int n = int(r.units.size()), ch = n > 3 ? 88 : 104;
+    c.Text(*a.title, "Party", 34, geo.party_y - 22, 34, kInk, Align::Left, 0, kShadow);
+    GlowLine(c, 30, geo.party_y - 8, kW - 60, kLine);
+    int y = geo.party_y;
+    const int ch = geo.card_h;
     for (const auto& u : r.units) {
         const bool up = u.level_after > u.level_before;
         Panel(c, a, 30, y, kW - 60, ch, up);
@@ -1507,52 +2185,63 @@ void Results(Canvas& c, const GameState& s, const Art& a) {
             c.BlitFit(*art, 32, y + 2, 480, ch - 4, u.dead ? 0.45f : 1.f, true);
             c.SetFadeH(0, 0);
         }
+        // the name, the level, what the level up added
         const int nx = 400;
-        c.Text(*a.bold, UnitName(a, u.id), nx, y + ch / 2 - 4, 38, u.dead ? kInkDim : kInk, Align::Left, 330, kShadow);
-        std::string lv = "Lv " + std::to_string(u.level_after);
-        if (up) lv = "Lv " + std::to_string(u.level_before) + "  >  " + std::to_string(u.level_after);
-        c.Text(*a.regular, lv, nx, y + ch / 2 + 34, 26, up ? kGold : kInkDim);
+        c.Text(*a.bold, UnitName(a, u.id), nx, y + 38, 34, u.dead ? kInkDim : kInk, Align::Left, 300, kShadow);
+        if (u.dead) c.Text(*a.bold, "KO", nx + std::min(300.f, a.bold->Measure(UnitName(a, u.id), 34)) + 14, y + 36, 22, kFoe);
+        const std::string lv = up ? "Lv " + std::to_string(u.level_before) + "  >  " + std::to_string(u.level_after) : "Lv " + std::to_string(u.level_after);
+        c.Text(*a.regular, lv, nx, y + 68, 24, up ? kGold : kInkDim);
         if (up) {
-            const float lw = a.regular->Measure(lv, 26);
-            const int bx = nx + int(lw) + 18, bw = int(a.bold->Measure("LEVEL UP", 18)) + 20;
-            c.Fill(bx, y + ch / 2 + 12, bw, 28, C(0xFFE6C36B));
-            c.Text(*a.bold, "LEVEL UP", bx + bw / 2, y + ch / 2 + 33, 18, C(0xFF14202A), Align::Center);
+            const int bx = nx + int(a.regular->Measure(lv, 24)) + 16, bw = int(a.bold->Measure("LEVEL UP", 18)) + 20;
+            c.Fill(bx, y + 48, bw, 26, C(0xFFE6C36B));
+            c.Text(*a.bold, "LEVEL UP", bx + bw / 2, y + 67, 18, C(0xFF14202A), Align::Center);
+            const auto g = s.level_gains.find(u.id);
+            if (g != s.level_gains.end()) c.Text(*a.regular, LevelUpGains(g->second, u.level_before, u.level_after, a), nx, y + 93, 20, kGold, Align::Left, 590);  // (to the rest's text)
         }
-        if (u.dead) c.Text(*a.bold, "KO", nx + std::min(330.f, a.bold->Measure(UnitName(a, u.id), 38)) + 16, y + ch / 2 - 6, 22, kFoe);
-        const int rx = kW - 60;
-        c.Text(*a.title, "+" + Num(u.exp_after - u.exp_before) + " EXP", rx, y + ch / 2 - 4, 40, kInk, Align::Right, 0, kShadow);
-        c.Text(*a.bold, "+" + Num(u.ap) + " AP", rx, y + ch / 2 + 34, 24, kInkDim, Align::Right);
-        y += ch + 10;
+        // the EXP gained and its bar on the member's own curve (none without one)
+        const int rx = 820, rw = kW - 60 - rx;
+        c.Text(*a.title, "+" + Num(u.exp_after - u.exp_before) + " EXP", kW - 60, y + 38, 34, kInk, Align::Right, 0, kShadow);
+        c.Text(*a.bold, "+" + Num(u.ap) + " AP", rx, y + 38, 22, kInkDim);
+        const auto curve = s.exp_curves.find(u.id);
+        const RewardBar bar = RewardBarOf(u, curve == s.exp_curves.end() ? std::vector<int>{} : curve->second);
+        if (bar.span > 0) {
+            c.Fill(rx, y + 52, rw, 12, kMpBack);
+            const int held = rw * bar.before / bar.span, got = rw * (bar.before + bar.gained) / bar.span - held;
+            c.Fill(rx, y + 52, held, 12, kLine);
+            c.Fill(rx + held, y + 52, got, 12, kGold);
+            c.Frame(rx, y + 52, rw, 12, 1, C(0x60FFFFFF));
+            c.Text(*a.regular, bar.text, kW - 60, y + 88, 20, kInkDim, Align::Right);
+        }
+        y += ch + 8;
     }
-    // the visions: a row of three
+
+    // the visions: rows of three
     if (!r.visions.empty()) {
-        y += 8;
-        c.Text(*a.title, "Visions", 34, y + 30, 34, kInk, Align::Left, 0, kShadow);
-        GlowLine(c, 30, y + 44, kW - 60, kGold);
-        y += 60;
-        const int cols = std::min<int>(3, int(r.visions.size())), vw = (kW - 60 - (cols - 1) * 16) / std::max(1, cols), vh = 84;
+        c.Text(*a.title, "Visions", 34, geo.visions_y - 22, 34, kInk, Align::Left, 0, kShadow);
+        GlowLine(c, 30, geo.visions_y - 8, kW - 60, kGold);
+        const int cols = std::min<int>(3, int(r.visions.size())), vw = (kW - 60 - (cols - 1) * 16) / std::max(1, cols), vh = 70;
         for (size_t i = 0; i < r.visions.size() && i < 6; ++i) {
             const auto& w = r.visions[i];
-            const int x = 30 + int(i % 3) * (vw + 16), vy = y + int(i / 3) * (vh + 10);
+            const int x = 30 + int(i % 3) * (vw + 16), vy = geo.visions_y + int(i / 3) * (vh + 8);
             const bool rank_up = w.rank_after > w.rank_before;
             c.Fill(x, vy, vw, vh, C(0xD0182430));
             c.Frame(x, vy, vw, vh, rank_up ? 2 : 1, rank_up ? kGold : C(0x80E6C36B));
-            VisionBadge(c, a, w.id, x + 12, vy + 13, vh - 26);
-            const int tx = x + vh + 4, tw2 = x + vw - 14 - tx;
-            c.Text(*a.bold, ItemName(a, w.id), tx, vy + 36, 24, kGold, Align::Left, float(tw2 - 90));
-            c.Text(*a.bold, "+" + Num(w.ap) + " AP", x + vw - 14, vy + 36, 22, kInk, Align::Right);
+            VisionBadge(c, a, w.id, x + 10, vy + 10, vh - 20);
+            const int tx = x + vh + 2, tw2 = x + vw - 14 - tx;
+            c.Text(*a.bold, ItemName(a, w.id), tx, vy + 30, 22, kGold, Align::Left, float(tw2 - 90));
+            c.Text(*a.bold, "+" + Num(w.ap) + " AP", x + vw - 14, vy + 30, 20, kInk, Align::Right);
             const std::string sub = rank_up ? "Rank " + std::to_string(w.rank_before) + "  >  " + std::to_string(w.rank_after) + "  -  RANK UP"
                                             : UnitName(a, w.unit);
-            c.Text(*a.regular, sub, tx, vy + 70, 20, rank_up ? kGold : kInkDim, Align::Left, float(tw2));
+            c.Text(*a.regular, sub, tx, vy + 54, 18, rank_up ? kGold : kInkDim, Align::Left, float(tw2));
+            const ExpLine rank = VisionRankBar(s, w);  // (its mastery, only when it agrees with the results)
+            if (rank.span > 0) Bar(c, tx, vy + vh - 10, tw2, 5, rank.fill, rank.span, kGold, C(0xFF2A2210));
         }
-        y += ((int(std::min<size_t>(r.visions.size(), 6)) + 2) / 3) * (vh + 10);
     }
+
     // the items found: icon, name and count, flowing in rows
-    y += 8;
-    if (y + 100 > kH) return;
-    c.Text(*a.title, "Items", 34, y + 30, 34, kInk, Align::Left, 0, kShadow);
-    GlowLine(c, 30, y + 44, kW - 60, kLine);
-    y += 58;
+    y = geo.items_y;
+    c.Text(*a.title, "Items", 34, y - 22, 34, kInk, Align::Left, 0, kShadow);
+    GlowLine(c, 30, y - 8, kW - 60, kLine);
     if (r.items.empty()) {
         c.Text(*a.regular, "Nothing found this time", 34, y + 30, 24, kInkFaint);
         return;
@@ -1561,17 +2250,88 @@ void Results(Canvas& c, const GameState& s, const Art& a) {
     for (size_t i = 0; i < r.items.size(); ++i) {
         const std::string name = ItemName(a, r.items[i].id), count = "x" + std::to_string(r.items[i].num);
         const int w = 52 + int(a.regular->Measure(name, 24)) + 12 + int(a.bold->Measure(count, 22)) + 18;
-        if (x + w > kW - 30 && x > 30) x = 30, y += 50;
-        if (y + 46 > kH - 6) {
-            c.Text(*a.regular, "+" + std::to_string(r.items.size() - i) + " more", kW - 34, y - 50 + 32, 22, kInkDim, Align::Right);
+        if (x + w > kW - 30 && x > 30) x = 30, y += kRewardsItemH + 6;
+        if (y + kRewardsItemH > kH - 6) {
+            c.Text(*a.regular, "+" + std::to_string(r.items.size() - i) + " more", kW - 34, y - 18, 22, kInkDim, Align::Right);
             break;
         }
-        c.Fill(x, y, w, 44, C(0xC0182430));
+        c.Fill(x, y, w, kRewardsItemH, C(0xC0182430));
         if (const Image* ic = a.image(ItemIcon(r.items[i].id))) c.Blit(*ic, x + 6, y + 4, 36, 36);
         c.Text(*a.regular, name, x + 52, y + 31, 24, kInk);
         c.Text(*a.bold, count, x + w - 12, y + 31, 22, kGold, Align::Right);
         x += w + 10;
     }
+}
+
+// The victory's Report: the enemies defeated (face, name, count, NEW, base gil and EXP) with their sum beside the victory's totals, then
+// the battle's own record per member (damage dealt and KOs approximate) and its time
+void Report(Canvas& c, const GameState& s, const Art& a) {
+    const BattleResult& r = s.result;
+    const auto foes = ReportFoes(s);
+    int y = kHeaderH + 16;
+    c.Text(*a.title, "Enemies defeated", 34, y + 30, 34, kInk, Align::Left, 0, kShadow);
+    if (!r.enemies_ok) c.Text(*a.regular, "(the battle's enemies)", kW - 34, y + 30, 20, kInkFaint, Align::Right);
+    GlowLine(c, 30, y + 44, kW - 60, kFoe);
+    y += 56;
+    const int rh = 64, shown = std::min<int>(int(foes.size()), 6);
+    for (int i = 0; i < shown; ++i) {
+        const ReportFoe& f = foes[size_t(i)];
+        c.Fill(30, y, kW - 60, rh - 6, C(0xC02A1A1C));
+        BattleUnit face;
+        face.enemy = true, face.id = f.id, face.face = f.face;
+        if (const Image* im = TimelineFace(a, face)) c.BlitFit(*im, 38, y + 3, 52, 52);
+        const std::string name = UnitName(a, f.id);
+        c.Text(*a.bold, name, 104, y + 38, 28, kInk, Align::Left, 420, kShadow);
+        float nx = 104 + std::min(420.f, a.bold->Measure(name, 28)) + 14;
+        c.Text(*a.bold, "x" + std::to_string(f.count), nx, y + 38, 24, kGold);
+        nx += a.bold->Measure("x" + std::to_string(f.count), 24) + 14;
+        if (f.boss) nx += c.Text(*a.bold, "Boss", nx, y + 38, 20, kGold) + 12;
+        if (f.fresh) {
+            const int bw = int(a.bold->Measure("NEW", 18)) + 18;
+            c.Fill(int(nx), y + 18, bw, 26, kGold);
+            c.Text(*a.bold, "NEW", nx + bw / 2.f, y + 37, 18, C(0xFF14202A), Align::Center);
+        }
+        const std::string base = "Gil " + (f.gil >= 0 ? Num(f.gil) : "?") + "  ·  EXP " + (f.exp >= 0 ? Num(f.exp) : "?") + "  (base)";
+        c.Text(*a.regular, base, kW - 48, y + 38, 22, kInkDim, Align::Right);
+        y += rh;
+    }
+    if (int(foes.size()) > shown) c.Text(*a.regular, "+" + std::to_string(foes.size() - size_t(shown)) + " more", kW - 48, y + 22, 20, kInkDim, Align::Right), y += 30;
+    if (foes.empty()) c.Text(*a.regular, "No enemy read", 34, y + 30, 24, kInkFaint), y += 44;
+
+    // the base values against the victory's totals
+    const auto [exp, gil] = BaseTotals(foes);
+    auto sum = [](int v) { return v >= 0 ? Num(v) : std::string("?"); };
+    c.Text(*a.bold, "Base  Gil " + sum(gil) + "  ·  EXP " + sum(exp), 34, y + 34, 24, kInk);
+    c.Text(*a.bold, "Victory  Gil " + Num(r.gil) + "  ·  EXP " + Num(r.exp), kW - 48, y + 34, 24, kGold, Align::Right);
+    y += 64;
+
+    // the battle's own record
+    const BattleStats& st = s.stats;
+    c.Text(*a.title, "This battle", 34, y + 30, 34, kInk, Align::Left, 0, kShadow);
+    std::string when;
+    if (st.end_ms > st.start_ms) {
+        const uint64_t secs = (st.end_ms - st.start_ms) / 1000;
+        char buf[32];
+        std::snprintf(buf, sizeof buf, "%d:%02d", int(secs / 60), int(secs % 60));
+        when = std::string("Time ") + buf;
+    }
+    if (st.partial) when += (when.empty() ? "" : "  ·  ") + std::string("partial (joined under way)");
+    c.Text(*a.regular, when, kW - 34, y + 30, 22, kInkDim, Align::Right);
+    GlowLine(c, 30, y + 44, kW - 60, kLine);
+    y += 60;
+    static const char* const kCols[4] = {"Dealt (approx.)", "KOs (approx.)", "Taken", "Healed"};
+    const int cx[4] = {520, 730, 920, 1100};
+    for (int k = 0; k < 4; ++k) c.Text(*a.regular, kCols[k], cx[k], y + 20, 18, kInkFaint, Align::Right);
+    y += 28;
+    for (const auto& m : st.members) {
+        if (y + 50 > kH - 8) break;
+        c.Fill(30, y, kW - 60, 46, C(0xC0182C3A));
+        c.Text(*a.bold, UnitName(a, m.id), 48, y + 32, 26, kInk, Align::Left, 300, kShadow);
+        const int v[4] = {m.dealt, m.kos, m.taken, m.healed};
+        for (int k = 0; k < 4; ++k) c.Text(*a.bold, Num(v[k]), cx[k], y + 32, 26, k < 2 ? kGold : kInk, Align::Right);
+        y += 52;
+    }
+    if (st.members.empty()) c.Text(*a.regular, "Nothing was recorded for this battle", 34, y + 30, 24, kInkFaint);
 }
 
 } // namespace
@@ -1594,6 +2354,52 @@ std::string ActionName(const Art& a, const ActionRef& r) {
     return n.empty() ? "#" + id : n;
 }
 
+static ActionRef DescribedAction(const BattleMenu& menu) {
+    if (!menu.valid || !menu.open) return {};
+    ActionRef selected;
+    if (menu.state == 1 && !menu.path.empty()) selected = menu.path.back();
+    else if (menu.state == 0 && menu.cursor >= 0 && menu.cursor < int(menu.entries.size())) {
+        selected = menu.entries[size_t(menu.cursor)];
+        if (!(selected == menu.focus)) return {};
+    } else return {};
+    return selected;
+}
+
+std::string ActionDescription(const Art& a, const GameState& s) {
+    const ActionRef selected = DescribedAction(s.menu);
+    if (selected.id <= 0) return {};
+    if (selected.cat == 2) return ItemDesc(a, s, selected.id);
+    if (selected.cat != 1 || selected.id < 1000) return {};
+    const auto desc = a.text("ST_SkillDescription", "SkillDescription" + std::to_string(selected.id));
+    const EffectParams* effects = s.effects ? Effects(s.effects->skills, selected.id) : nullptr;
+
+    return desc == "None" ? "" : ResolveTokens(desc, effects);
+}
+
+std::string ActionDetails(const GameState& s) {
+    const ActionRef selected = DescribedAction(s.menu);
+    if (!s.skill_details || selected.cat != 1 || selected.id < 1000) return {};
+    const auto it = s.skill_details->find(selected.id);
+    if (it == s.skill_details->end()) return {};
+    const SkillDetail& skill = it->second;
+
+    // only values read from the table
+    std::string line;
+    auto append = [&](const std::string& part) {
+        if (!line.empty()) line += " · ";
+        line += part;
+    };
+    if (skill.cost >= 0) append("MP " + std::to_string(skill.cost));
+    if (skill.power > 0) append("Power " + std::to_string(skill.power));
+    if (skill.hits > 0) append("Hits " + std::to_string(skill.hits));
+    if (skill.accuracy >= 0) append("Acc " + std::to_string(skill.accuracy));
+    if (skill.critical >= 0) append("Crit " + std::to_string(skill.critical));
+    if (skill.element > 0 && skill.element < 9) append(kElements[skill.element]);
+    if (!skill.status.empty()) append(skill.status);
+
+    return line;
+}
+
 BattleTap BattleHit(const GameState& s, int x, int y) {
     BattleTap t;
     if (!s.in_battle) return t;
@@ -1612,8 +2418,10 @@ BattleTap BattleHit(const GameState& s, int x, int y) {
                 if (In(x, y, g.lx + col * (g.colw_list + 16), g.ly + row * g.row_h, g.colw_list, g.row_h)) return t.kind = BattleTap::kEntry, t.index = g.first + k, t;
             }
     }
-    for (auto& cd : g.cards)
+    for (auto& cd : g.cards) {
+        if (mn.state != 1 && IsVision(s, s.battle[size_t(cd.unit)])) continue;  // a vision is only ever a target
         if (In(x, y, cd.x, cd.y - 4, cd.w, cd.h + 8)) return t.kind = BattleTap::kUnit, t.index = cd.unit, t;
+    }
     return t;
 }
 
@@ -1658,10 +2466,9 @@ bool UseTargetOk(const UnitState& u, const ConsumableInfo& c, const char** why) 
     return true;
 }
 
-int ListRows(const View& v) { return v.tab == kTabBestiary ? kDexRows : v.tab == kTabQuests ? kQuestRows : v.item_cat == 0 ? kUseRows : v.item_cat == 1 ? kEqRows : kItemRows; }
+int ListRows(const View& v) { return v.tab == kTabQuests ? kQuestRows : v.item_cat == 0 ? kUseRows : v.item_cat == 1 ? kEqRows : kItemRows; }
 
 int ListCount(const GameState& s, const View& v) {
-    if (v.tab == kTabBestiary) return int(s.bestiary.size());
     if (v.tab == kTabQuests) return int(QuestsOf(s, v.quest_cat).size());
     if (v.item_cat != 1) return int(ItemsOf(s, v.item_cat).size());
     const auto roster = Roster(s);
@@ -1765,38 +2572,39 @@ Canvas QuestDoc(const Quest& q, const Art& a, int* text_h) {
 }
 
 // ---- The Bestiary ----
+constexpr const char* kNotRead = "Not readable yet";
 // The enemies met, in the order they were met: a list on the left, the chosen enemy's card on the right. The card shows what a battle
 // reads of an enemy; weaknesses, resistances and Libra are not readable on this version yet, and say so.
 namespace {
 void BestiaryTab(Canvas& c, const GameState& s, const View& v, const Art& a) {
     const auto& dex = s.bestiary;
-    const int n = int(dex.size()), listh = kDexRows * kDexRowH + 16;
-    Panel(c, a, kDexX, kDexY, kDexW, listh);
+    const int n = int(dex.size()), listh = kTabBarY - 16 - kDexY;
+    Panel(c, a, kDexX, kDexListY - 8, kDexW, kDexListH + 16);  // (the host draws the rows over it, in its scroll region)
     if (!n) {
         c.Text(*a.bold, "No enemy met yet", kW / 2, 430, 40, kInkDim, Align::Center, kW - 120, kShadow);
         c.Text(*a.regular, "Enemies you fight are listed here.", kW / 2, 490, 28, kInkFaint, Align::Center, kW - 120, kShadow);
         return;
     }
-    // the list
-    for (int r = 0; r < kDexRows; ++r) {
-        const int i = v.dex_scroll + r;
-        if (i >= n) break;
-        const BestiaryEntry& e = dex[size_t(i)];
-        const int y = kDexY + 8 + r * kDexRowH, x = kDexX + 8, w = kDexW - 16;
-        const bool sel = e.id == v.dex_sel;
-        if (sel) {
-            c.Fill(x, y, w, kDexRowH - 6, C(0xE02A5568));
-            c.Frame(x, y, w, kDexRowH - 6, 2, kLine);
-        }
-        BattleUnit face;
-        face.enemy = true, face.id = e.id, face.face = e.face;
-        if (const Image* f = TimelineFace(a, face)) c.BlitFit(*f, x + 8, y + 6, 60, 60, 1.f);
-        c.Text(*a.bold, UnitName(a, e.id), x + 80, y + 38, 30, sel ? kInk : kInkDim, Align::Left, float(w - 200), kShadow);
-        const std::string lv = e.level > 0 ? "Lv " + std::to_string(e.level) : std::string();
-        if (!lv.empty()) c.Text(*a.regular, lv, x + w - 14, y + 38, 26, kInkFaint, Align::Right, 0, kShadow);
-        if (e.boss) c.Text(*a.bold, "Boss", x + 80, y + 66, 20, kGold);
+    // a tab per sort, the one applied lit; under them the count
+    for (int i = 0; i < kDexSortCount; ++i) {
+        const int x = kDexX + i * kDexTabW;
+        const bool on = i == v.dex_sort;
+        c.Fill(x + 2, kDexTabY, kDexTabW - 4, kDexTabH, on ? C(0xE02A5568) : C(0xA0142836));
+        c.Frame(x + 2, kDexTabY, kDexTabW - 4, kDexTabH, 2, on ? kGold : kLineDim);
+        if (on) c.Fill(x + 14, kDexTabY + kDexTabH - 6, kDexTabW - 28, 3, kGold);
+        c.Text(*a.bold, kDexSortNames[i], x + kDexTabW / 2, kDexTabY + 42, 24, on ? kInk : kInkDim, Align::Center, float(kDexTabW - 12), kShadow);
     }
-    c.Text(*a.regular, std::to_string(n) + (n == 1 ? " enemy" : " enemies"), kDexX + kDexW / 2, kDexY + listh + 26, 22, kInkFaint, Align::Center);
+    // the filters, lit when on (Here dim while the map is not known), and the count shown / met
+    for (int i = 0; i < 3; ++i) {
+        const bool on = v.dex_filters >> i & 1, off = i == 1 && !DexHereKnown(s);
+        const int x = kDexFilterX[i], w = kDexFilterW[i];
+        c.Fill(x, kDexInfoY, w - 4, kDexInfoH, on && !off ? C(0xE02A5568) : C(0xA0142836));
+        c.Frame(x, kDexInfoY, w - 4, kDexInfoH, 2, on && !off ? kGold : kLineDim);
+        c.Text(*a.bold, kDexFilterNames[i], x + (w - 4) / 2, kDexInfoY + 41, 22, off ? kInkFaint : on ? kInk : kInkDim, Align::Center, float(w - 12));
+    }
+    const int shown = int(std::count_if(dex.begin(), dex.end(), [&](const BestiaryEntry& e) { return !DexHiding(e, s, v.dex_filters); }));
+    c.Text(*a.bold, std::to_string(shown) + " / " + std::to_string(n), kDexX + kDexW - 8, kDexInfoY + 42, 22, kInk, Align::Right);
+    if (!shown) c.Text(*a.regular, "No monster matches", kDexX + kDexW / 2, kDexListY + 80, 26, kInkFaint, Align::Center, kDexW - 40);
 
     // the card
     const int cx = kDexX + kDexW + 20, cw = kW - 30 - cx;
@@ -1819,23 +2627,203 @@ void BestiaryTab(Canvas& c, const GameState& s, const View& v, const Art& a) {
         GlowLine(c, cx + 24, y + 18, cw - 48, kLineDim);
         y += 62;
     };
-    auto num = [](int x) { return x > 0 ? std::to_string(x) : std::string("-"); };
-    row("Level", num(sel->level), sel->level > 0);
-    row("HP", num(sel->max_hp), sel->max_hp > 0);
-    row("MP", num(sel->max_mp), sel->max_mp > 0);
-    row("Break gauge", num(sel->max_bp), sel->max_bp > 0);
-    row("Battles", std::to_string(sel->seen), true);
-    const char* kNo = "Not readable yet";
-    row("Weaknesses", kNo, false);
-    row("Resistances", kNo, false);
-    row("Libra", kNo, false);
+    for (const auto& [label, value] : BestiaryCard(*sel, s)) {
+        if (label == "Seen in") {
+            c.Text(*a.bold, label, cx + 28, y, 26, kInkDim, Align::Left, 110);
+            const auto lines = Wrap(*a.regular, value, 23, cw - 160);
+            for (size_t i = 0; i < std::min<size_t>(2, lines.size()); ++i)
+                c.Text(*a.regular, lines[i], cx + 134, y + 24 * int(i), 23, kInk, Align::Left, cw - 160);
+        } else {
+            row(label.c_str(), value, value != "-" && value != kNotRead && Revealed(value));
+        }
+    }
 }
 } // namespace
 
-int BestiaryHit(const GameState& s, const View& v, int x, int y) {
-    if (x < kDexX || x >= kDexX + kDexW || y < kDexY + 8) return -1;
-    const int i = v.dex_scroll + (y - kDexY - 8) / kDexRowH;
-    return i >= 0 && i < int(s.bestiary.size()) && i < v.dex_scroll + kDexRows ? i : -1;
+std::vector<std::pair<std::string, std::string>> BestiaryCard(const BestiaryEntry& e, const GameState& s) {
+    auto num = [](int x) { return x > 0 ? std::to_string(x) : std::string("-"); };
+
+    std::vector<std::pair<std::string, std::string>> rows{{"Level", num(e.level)},
+            {"HP", num(e.max_hp)},
+            {"MP", num(e.max_mp)},
+            {"Break gauge", num(e.max_bp)},
+            {"Battles", std::to_string(e.seen)},  // (in this launch)
+            {"Defeated", e.defeats >= 0 ? std::to_string(e.defeats) : "-"},
+            {"Affinities", AffinityLine(e.aff, s, e.id)},
+            {"Gil (base)", e.gil >= 0 ? Num(e.gil) : kNotRead},  // (the unit table's: the difficulty's and bonuses' effect not known)
+            {"EXP (base)", e.exp >= 0 ? Num(e.exp) : kNotRead}};
+    std::string places;
+    for (const auto& [id, name] : e.locations) {
+        if (!places.empty()) places += " · ";
+        places += name.empty() ? "#" + std::to_string(id) : name;
+    }
+    if (!places.empty()) rows.emplace_back("Seen in", std::move(places));
+
+    return rows;
+}
+
+std::vector<BestiaryEntry> GroupBestiary(std::vector<BestiaryEntry> list) {
+    auto group = [](const BestiaryEntry& e) { return e.race.value > 0 ? e.race.value : 256; };  // ("Other" last: eRace is one byte)
+    std::stable_sort(list.begin(), list.end(), [&](const BestiaryEntry& a, const BestiaryEntry& b) { return group(a) < group(b); });
+
+    return list;
+}
+
+std::vector<BestiaryEntry> SortBestiary(std::vector<BestiaryEntry> list, int sort, const Art& a) {
+    // each entry's key for the sort (the order met: none, the sort is stable)
+    auto level = [](const BestiaryEntry& e) { return e.level > 0 ? e.level : 1 << 30; };  // (unknown last)
+    auto wins = [](const BestiaryEntry& e) { return -e.defeats; };                       // (most first, no record last)
+    std::map<int, std::string> names;
+    if (sort == kDexByName)
+        for (const BestiaryEntry& e : list) names[e.id] = UnitName(a, e.id);
+
+    // the bosses first, then the sort's key; then the groups by race, the order within each kept
+    std::stable_sort(list.begin(), list.end(), [&](const BestiaryEntry& x, const BestiaryEntry& y) {
+        if (x.boss != y.boss) return x.boss;
+        if (sort == kDexByName) return names[x.id] < names[y.id];
+        if (sort == kDexByLevel) return level(x) < level(y);
+        if (sort == kDexByWins) return wins(x) < wins(y);
+        return false;
+    });
+
+    return GroupBestiary(std::move(list));
+}
+
+std::vector<DexRow> DexRows(const std::vector<BestiaryEntry>& dex) {
+    std::vector<DexRow> rows;
+    for (size_t i = 0; i < dex.size(); ++i) {
+        if (i == 0 || dex[i].race.value != dex[i - 1].race.value) rows.push_back({int(i), true});
+        rows.push_back({int(i), false});
+    }
+
+    return rows;
+}
+
+std::string RaceLabel(const Art& a, const Race& r) {
+    if (r.name.empty()) return "Other";
+    const std::string text = a.text("ST_UI_Libra", "UI_Libra_Race_" + r.name);
+
+    return text.empty() || text == "None" ? r.name : text;
+}
+
+bool DexHereKnown(const GameState& s) { return s.map.valid && s.map.map_id > 0; }
+
+int DexHiding(const BestiaryEntry& e, const GameState& s, int filters) {
+    int hiding = 0;
+    if (filters & kDexBoss && !e.boss) hiding |= kDexBoss;
+    if (filters & kDexHere && DexHereKnown(s) && !e.locations.count(s.map.map_id)) hiding |= kDexHere;
+    if (filters & kDexUndefeated && e.defeats > 0) hiding |= kDexUndefeated;
+
+    return hiding;
+}
+
+std::vector<DexRow> DexList(const GameState& s, const View& v) {
+    std::vector<DexRow> rows;
+    const BestiaryEntry* last = nullptr;
+    for (size_t i = 0; i < s.bestiary.size(); ++i) {
+        const BestiaryEntry& e = s.bestiary[i];
+        if (DexHiding(e, s, v.dex_filters)) continue;
+        if (!last || e.race.value != last->race.value) rows.push_back({int(i), true});
+        if (std::find(v.dex_folded.begin(), v.dex_folded.end(), e.race.value) == v.dex_folded.end()) rows.push_back({int(i), false});
+        last = &e;
+    }
+
+    return rows;
+}
+
+std::vector<Race> DexRaces(const GameState& s, const View& v) {
+    std::vector<Race> races;
+    for (const DexRow& r : DexList(s, v))
+        if (r.header) races.push_back(s.bestiary[size_t(r.entry)].race);
+
+    return races;
+}
+
+std::string RailKey(const Race& r, const View& v) {
+    return "rl:" + std::to_string(r.value == v.dex_rail) + ":" + std::to_string(r.value) + ":" + r.name;
+}
+
+std::string RailLabel(const Art& a, const Race& r) {
+    const std::string label = RaceLabel(a, r);
+    if (label.size() <= 7 || r.name.empty()) return label;
+
+    return r.name.substr(0, 4) + ".";
+}
+
+Canvas RailPicture(const std::string& key, const Art& a) {
+    Canvas c(kDexRailW, kDexRailH);
+    int lit = 0, value = 0;
+    char name[64] = {};
+    if (key.rfind("rl:", 0) != 0 || std::sscanf(key.c_str() + 3, "%d:%d:%63[^\n]", &lit, &value, name) < 2) return c;
+    c.Fill(2, 2, kDexRailW - 4, kDexRailH - 6, lit ? C(0xE02A5568) : C(0xA0142836));
+    c.Frame(2, 2, kDexRailW - 4, kDexRailH - 6, 2, lit ? kGold : kLineDim);
+    c.Text(*a.bold, RailLabel(a, {value, name}), kDexRailW / 2, 42, 18, lit ? kInk : kGold, Align::Center, kDexRailW - 10);
+
+    return c;
+}
+
+int DexEntryAt(const GameState& s, const View& v, int row) {
+    const auto rows = DexList(s, v);
+    const bool entry = row >= 0 && row < int(rows.size()) && !rows[size_t(row)].header;
+
+    return entry ? rows[size_t(row)].entry : -1;
+}
+
+std::string DexRowKey(const GameState& s, const View& v, const DexRow& r) {
+    const BestiaryEntry& e = s.bestiary[size_t(r.entry)];
+    if (r.header) {
+        const int members = int(std::count_if(s.bestiary.begin(), s.bestiary.end(), [&](const BestiaryEntry& o) {
+            return o.race.value == e.race.value && !DexHiding(o, s, v.dex_filters);
+        }));
+        const bool folded = std::find(v.dex_folded.begin(), v.dex_folded.end(), e.race.value) != v.dex_folded.end();
+        return "dx:h:" + std::to_string(folded) + ":" + std::to_string(members) + ":" + std::to_string(e.race.value) + ":" + e.race.name;
+    }
+
+    return "dx:e:" + std::to_string(e.id == v.dex_sel) + ":" + std::to_string(e.boss) + ":" + std::to_string(e.level) + ":" +
+           std::to_string(e.face) + ":" + std::to_string(e.id);
+}
+
+Canvas DexRowPicture(const std::string& key, const Art& a) {
+    Canvas c(kDexListW, kDexRowH);
+    const int x = 4, w = kDexListW - 8;
+    int n[5] = {};
+    char name[64] = {};
+    if (key.rfind("dx:h:", 0) == 0 && std::sscanf(key.c_str() + 5, "%d:%d:%d:%63[^\n]", &n[0], &n[1], &n[2], name) >= 3) {  // a header
+        // ▼ open, ▶ folded; the group's name and how many it shows
+        if (n[0]) c.Triangle(x + 8, 30, x + 8, 50, x + 24, 40, kGold);
+        else c.Triangle(x + 6, 32, x + 26, 32, x + 16, 48, kGold);
+        c.Text(*a.bold, RaceLabel(a, {n[2], name}), x + 36, 52, 30, kGold, Align::Left, float(w - 100), kShadow);
+        c.Text(*a.regular, std::to_string(n[1]), x + w - 14, 52, 24, kInkFaint, Align::Right, 0, kShadow);
+        GlowLine(c, x + 4, kDexRowH - 14, w - 8, kLineDim);
+        return c;
+    }
+    if (key.rfind("dx:e:", 0) != 0 || std::sscanf(key.c_str() + 5, "%d:%d:%d:%d:%d", &n[0], &n[1], &n[2], &n[3], &n[4]) != 5) return c;
+
+    // an entry: chosen, boss, level, face, id
+    const bool sel = n[0];
+    if (sel) {
+        c.Fill(x, 0, w, kDexRowH - 6, C(0xE02A5568));
+        c.Frame(x, 0, w, kDexRowH - 6, 2, kLine);
+    }
+    BattleUnit face;
+    face.enemy = true, face.id = n[4], face.face = n[3];
+    if (const Image* f = TimelineFace(a, face)) c.BlitFit(*f, x + 8, 6, 60, 60, 1.f);
+    c.Text(*a.bold, UnitName(a, n[4]), x + 80, 38, 28, sel ? kInk : kInkDim, Align::Left, float(w - 170), kShadow);
+    if (n[2] > 0) c.Text(*a.regular, "Lv " + std::to_string(n[2]), x + w - 14, 38, 26, kInkFaint, Align::Right, 0, kShadow);
+    if (n[1]) c.Text(*a.bold, "Boss", x + 80, 66, 20, kGold);
+
+    return c;
+}
+
+int DexJumpTarget(const std::vector<DexRow>& rows, int row) {
+    if (row < 0 || row >= int(rows.size())) return -1;
+    int header = row;
+    while (header > 0 && !rows[size_t(header)].header) --header;
+
+    // the header too when the row fits below it in one view; then the view's last pixel, from the top (the list's end at most)
+    const int top = (row - header + 1) * kDexRowH <= kDexListH ? header * kDexRowH : row * kDexRowH;
+
+    return std::min(top + kDexListH - 1, int(rows.size()) * kDexRowH - 1);
 }
 
 void Background(Canvas& c) { c.Clear(kNavy); }
@@ -1843,7 +2831,6 @@ void Background(Canvas& c) { c.Clear(kNavy); }
 void ComposePage(Canvas& c, const GameState& s, const View& v, const Art& a) {
     g_icon_state = &s;
     Background(c);
-    static const char* kTitles[kTabCount + 1] = {"Map", "Party", "Items", "Quests", "Bestiary", "Logs", "Battle"};
     if (!s.in_game || !s.save_ok) {  // title screen, boot or loading: the game's logo until a game is loaded
         c.GradientV(0, 0, kW, kH, C(0x600A131B), C(0xB00A131B));
         const Image* emblem = a.image(Ui("Title/T_TitleLogoImageRGB"));
@@ -1857,26 +2844,26 @@ void ComposePage(Canvas& c, const GameState& s, const View& v, const Art& a) {
         c.Text(*a.regular, msg, kW / 2, 900, 30, kInkDim, Align::Center, 0, kShadow);
         return;
     }
+    Header(c, s, a, HeaderOf(s, v));
     if (v.tab == kTabDialog) { Dialog(c, s, v, a); TabBar(c, a, v.tab, v.map_ok); return; }
-    if (v.tab == kTabBattle && s.in_battle && s.result.showing) {  // the battle is won: what it brought
-        Header(c, s, a, "Victory", false);
-        Results(c, s, a);
+    if (v.tab == kTabBattle && s.in_battle && s.result.showing) {  // the battle is won: what it brought, or how it went
+        ViewSwitch(c, a, kVictoryViews, kVictoryIcons, v.victory_view);
+        if (v.victory_view == 1) Report(c, s, a);
+        else Rewards(c, s, a);
         return;
     }
     if (v.tab == kTabBattle && s.in_battle && v.battle_view == 1) {
-        Header(c, s, a, "Battle", false);
-        ViewSwitch(c, a, 1);
+        ViewSwitch(c, a, kBattleViews, kBattleIcons, 1);
         TurnOrder(c, s, a);
         return;
     }
-    Header(c, s, a, v.tab == kTabMap && !s.map.name.empty() ? s.map.name : kTitles[v.tab], !(v.tab == kTabBattle && s.in_battle));
-    if (v.tab == kTabBattle && s.in_battle) ViewSwitch(c, a, 0);
+    if (v.tab == kTabBattle && s.in_battle) ViewSwitch(c, a, kBattleViews, kBattleIcons, 0);
     switch (v.tab) {
     case kTabMap: Map(c, s, a); break;
     case kTabParty: {
         auto roster = Roster(s);
         if (v.member >= 0 && v.member < int(roster.size())) PartyDetail(c, s, a, *roster[size_t(v.member)]);
-        else PartyList(c, s, a);
+        else PartyList(c, s, v, a);
         break;
     }
     case kTabItems: Items(c, s, v, a); break;

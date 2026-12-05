@@ -40,9 +40,16 @@ def main():
         actions[f"tab{i}"] = {"kind": "module", "action": "tab", "argument": i}
         # Map, Party, Items, Quests, Bestiary; none in a battle (it takes the whole screen). Map: only with a map picture
         widgets.append(tap([i * W // TABS, TAB_Y, (i + 1) * W // TABS - i * W // TABS, H - TAB_Y], f"tab{i}", "ffr.map_tab" if i == 0 else "ffr.tabs"))
-    for i in range(4):
+    party_cards = 4
+    actions["party_next"] = {"kind": "module", "action": "party_page", "argument": 1}
+    actions["party_previous"] = {"kind": "module", "action": "party_page", "argument": -1}
+    for i in range(party_cards):
         actions[f"member{i}"] = {"kind": "module", "action": "member", "argument": i}
-        widgets.append(tap([30, CARD_Y + i * (CARD_H + CARD_GAP), W - 60, CARD_H], f"member{i}", "ffr.party_list"))
+        widgets.append(tap([30, CARD_Y + i * (CARD_H + CARD_GAP), W - 60, CARD_H], f"member{i}", "ffr.party_list",
+                           on_swipe_up="party_next", on_swipe_down="party_previous"))
+    footer = CARD_Y + (party_cards - 1) * (CARD_H + CARD_GAP) + CARD_H
+    widgets.append(tap([30, footer, 200, TAB_Y - footer], "party_previous", "ffr.party_list"))
+    widgets.append(tap([W - 230, footer, 200, TAB_Y - footer], "party_next", "ffr.party_list"))
     actions["back"] = {"kind": "module", "action": "back", "argument": 0}
     widgets.append(tap([0, 112, W, TAB_Y - 112], "back", "ffr.party_detail"))
     # The live map: one widget for a town or dungeon capture, one for the world map's islands. The module publishes the
@@ -118,15 +125,40 @@ def main():
     widgets.append(tap([cx, cy, cw - 224, ch], "mark_close", "ffr.map.card"))
     widgets.append(tap([cx + cw - 224, cy, 224, ch], "travel", "ffr.map.card_go", haptic="light"))
     widgets.append(tap([cx + cw - 224, cy, 224, ch], "travel_cancel", "ffr.map.card_cancel", haptic="light"))
+    # The drawers over the live map (ffr_pages.h kHandle*, kDrawer*): a handle at the middle of each edge, only with something in it,
+    # opens or closes its panel; the monsters met on the map shown (left: a tap opens one's Bestiary card), their loot (right). The
+    # panels block the map's drags under them.
+    HW, HH, HY = 72, 128, MAP[1] + MAP[3] // 2 - 64
+    DW, DY, DH = 440, MAP[1] + 108, 564
+    DLX, DRX = MAP[0] + HW + 6, MAP[0] + MAP[2] - 118 - DW
+    for i, (key, hx, dx) in enumerate((("dm", MAP[0], DLX), ("dl", MAP[0] + MAP[2] - HW, DRX))):
+        actions[f"drawer{i}"] = {"kind": "module", "action": "drawer", "argument": i}
+        widgets.append({"type": "image", "rect": [dx, DY, DW, DH], "src_bind": f"ffr.map.{key}_src", "need_bind": f"ffr.map.{key}_open",
+                        "input_block": True})
+        widgets.append({"type": "image", "rect": [hx, HY, HW, HH], "src_bind": f"ffr.map.{key}h_src", "need_bind": f"ffr.map.{key}"})
+        widgets.append(tap([hx - 4 if i else hx, HY - 4, HW + 4, HH + 8], f"drawer{i}", f"ffr.map.{key}", haptic="light"))
+    # The Markers box above Home (ffr_pages.h kMarkers*): a persisted flag (ffr.markers); unticked, the module publishes no marker
+    # but the player (and the world's islands)
+    MS = 88
+    MX, MY = MAP[0] + MAP[2] - 16 - MS, MAP[1] + MAP[3] - 104 - 98
+    actions["markers"] = {"kind": "flag", "flag": "ffr.markers"}
+    widgets.append({"type": "image", "rect": [MX, MY, MS, MS], "src_bind": "ffr.map.markers_src", "need_bind": "ffr.map.markers"})
+    widgets.append(tap([MX - 6, MY - 6, MS + 12, MS + 4], "markers", "ffr.map.markers", haptic="light"))
+    actions["mtap"] = {"kind": "module", "action": "mtap", "argument": "$payload"}
+    widgets.append(tap([DLX, DY, DW, DH], "mtap", "ffr.map.dm_open", payload="$tap"))
     # The battle page (the whole screen below the header): the module hit-tests the tap point against the layout it drew
     actions["btap"] = {"kind": "module", "action": "btap", "argument": "$payload"}
     widgets.append(tap([0, HEADER_H, W, H - HEADER_H], "btap", "ffr.battle_menu", payload="$tap"))
     # The battle header's switch: the commands or the turn order (ffr_pages.h kViewSwitch*)
-    VSX, VSY, VSW, VSH = 640, 20, 286, 72
+    VSX, VSY, VSW, VSH = 420, 20, 280, 72
     # The choice is a persisted flag (ffr.turn_view): the next battle, and the next session, open in the view last chosen
     for i in range(2):
         actions[f"bview{i}"] = {"kind": "flag", "flag": "ffr.turn_view", "value": i}
         widgets.append(tap([VSX + i * (VSW + 8), VSY - 8, VSW, VSH + 16], f"bview{i}", "ffr.in_battle", haptic="light"))
+    # The victory's own switch in the same place: its Rewards or its Report (each victory opens on the Rewards)
+    for i in range(2):
+        actions[f"vview{i}"] = {"kind": "module", "action": "vview", "argument": i}
+        widgets.append(tap([VSX + i * (VSW + 8), VSY - 8, VSW, VSH + 16], f"vview{i}", "ffr.victory", haptic="light"))
     # The conversation log: a swipe goes back through it (down: earlier lines), Latest jumps to the newest (kDialog*)
     actions["dscroll_back"] = {"kind": "module", "action": "dscroll", "argument": 1}
     actions["dscroll_fwd"] = {"kind": "module", "action": "dscroll", "argument": -1}
@@ -145,11 +177,36 @@ def main():
     actions["itap"] = {"kind": "module", "action": "itap", "argument": "$payload"}
     widgets.append(tap([0, ROW_Y, W, TAB_Y - ROW_Y], "itap", "ffr.items", payload="$tap",
                        on_swipe_up="scroll_down", on_swipe_down="scroll_up"))
-    # The bestiary: the enemy list on the left (ffr_pages.h kDexX, kDexY, kDexW), hit-tested by the module; a swipe on it scrolls
-    DEX_Y = 132
-    actions["dtap"] = {"kind": "module", "action": "dtap", "argument": "$payload"}
-    widgets.append(tap([0, DEX_Y, 30 + 500 + 10, TAB_Y - DEX_Y], "dtap", "ffr.bestiary", payload="$tap",
-                       on_swipe_up="scroll_down", on_swipe_down="scroll_up"))
+    # The bestiary: the enemy list on the left, in the host's own scroll region (ffr_pages.h kDexX, kDexListY, kDexW, kDexListH):
+    # one module picture per row (kDexRowH), its tap naming its row; the region's rows are 1 px (ffr.dex.h: its height), so that a
+    # jump (a reset of the region, then the follow target, the module's DexJumpTarget) sets its exact offset; fling and a bar.
+    # Above it, a tab per sort (kDexTabY, kDexTabW, kDexTabH), then the filters and the count (kDexInfoY, kDexInfoH)
+    DEX_X, DEX_W, DEX_TAB_Y, DEX_TAB_W, DEX_TAB_H, DEX_INFO_H = 30, 500, 132, 125, 64, 64
+    DEX_LIST_Y = DEX_TAB_Y + DEX_TAB_H + 8 + DEX_INFO_H + 8
+    DEX_LIST_H, DEX_ROW_H, DEX_MAX_ROWS = TAB_Y - 16 - DEX_LIST_Y, 84, 640
+    actions["drow"] = {"kind": "module", "action": "drow", "argument": "$payload"}
+    # Its rail on the left (kDexRailW, kDexRailH): a cell per group shown, in its own scroll region (the groups may outgrow it); a tap
+    # jumps the list to the group's header (the module's follow, as above), then the finger has the list again
+    RAIL_W, RAIL_H = 88, 68
+    actions["drail"] = {"kind": "module", "action": "drail", "argument": "$payload"}
+    widgets.append({"type": "image", "rect": [DEX_X, DEX_LIST_Y, RAIL_W, RAIL_H], "src_bind": "ffr.dex.rail{i}", "src_hold": False,
+                    "need_bind": "ffr.bestiary", "repeat": 32, "repeat_bind": "ffr.dex.rails", "repeat_dy": RAIL_H,
+                    "on_tap": "drail", "payload": "{i}", "id": "ffr_rail_{i}",
+                    "scroll": {"id": "ffr.rail", "rect": [DEX_X, DEX_LIST_Y, RAIL_W, DEX_LIST_H], "row_h": RAIL_H,
+                               "count_bind": "ffr.dex.rails", "show_bind": "ffr.bestiary", "fling": True}})
+    DEX_LIST_X, DEX_LIST_W = DEX_X + RAIL_W + 8, DEX_W - RAIL_W - 8
+    widgets.append({"type": "image", "rect": [DEX_LIST_X, DEX_LIST_Y, DEX_LIST_W, DEX_ROW_H], "src_bind": "ffr.dex.row{i}", "src_hold": False,
+                    "need_bind": "ffr.bestiary", "repeat": DEX_MAX_ROWS, "repeat_bind": "ffr.dex.n", "repeat_dy": DEX_ROW_H,
+                    "on_tap": "drow", "payload": "{i}", "id": "ffr_dex_{i}",
+                    "scroll": {"id": "ffr.dex", "rect": [DEX_LIST_X, DEX_LIST_Y, DEX_LIST_W, DEX_LIST_H], "row_h": 1, "count_bind": "ffr.dex.h",
+                               "follow_bind": "ffr.dex.follow", "reset_bind": "ffr.dex.reset", "show_bind": "ffr.bestiary",
+                               "fling": True, "bar": "#FFE0B860", "bar_track": "#40FFFFFF", "bar_w": 6}})
+    for i, (fx, fw) in enumerate(((DEX_X, 120), (DEX_X + 124, 120), (DEX_X + 248, 160))):  # the filters (kDexFilterX, kDexFilterW)
+        actions[f"dfilter{i}"] = {"kind": "module", "action": "dfilter", "argument": i}
+        widgets.append(tap([fx, DEX_TAB_Y + DEX_TAB_H + 8, fw, DEX_INFO_H], f"dfilter{i}", "ffr.bestiary", haptic="light"))
+    for i in range(4):  # (kDexSortCount)
+        actions[f"dsort{i}"] = {"kind": "module", "action": "dsort", "argument": i}
+        widgets.append(tap([DEX_X + i * DEX_TAB_W, DEX_TAB_Y, DEX_TAB_W, DEX_TAB_H], f"dsort{i}", "ffr.bestiary", haptic="light"))
     # The quests: the journal's tabs, its list and the chosen quest's Track, hit-tested by the module
     actions["qtap"] = {"kind": "module", "action": "qtap", "argument": "$payload"}
     # (the list on the left scrolls with a swipe on it, the chosen quest's detail scrolls in the host's own region)
@@ -241,8 +298,8 @@ def main():
         "_note": "Generated by tools/ffr/gen_manifest.py. Every picture is composed by the module from the player's own game files.",
         "actions": actions,
         "enforce": enforce,
-        "flags": {"ffr.turn_view": 0},
-        "persist_flags": ["ffr.turn_view"],
+        "flags": {"ffr.turn_view": 0, "ffr.markers": 1},
+        "persist_flags": ["ffr.turn_view", "ffr.markers"],
         "enforce_gate": {"point": "ffr.drv.pending", "max": 1},
         "map": map_cfg,
         "pages": [{"id": "main", "widgets": widgets}],
