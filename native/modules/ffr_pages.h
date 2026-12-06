@@ -265,7 +265,8 @@ struct TargetSheet {
     std::vector<int> kinds;  // each status's StatusKind (its pill's colour)
 };
 TargetSheet TargetOf(const Art& a, const GameState& s, int i);
-// The Bestiary card's rows (label, value) for an enemy: "Not readable yet" where nothing is read
+// The Bestiary card's rows (label, value) for an enemy: "Not readable yet" where nothing is read, "?" for what the game hides until
+// the monster is scanned (its HP and MP: Scanned); the affinities as far as they are revealed (AffinityLine)
 std::vector<std::pair<std::string, std::string>> BestiaryCard(const BestiaryEntry& e, const GameState& s);
 std::vector<std::vector<RichRun>> BestiaryDescription(const BestiaryEntry& e, const Art& a, int width);
 // The monsters met on a map (this launch's battles there), in the Bestiary's order

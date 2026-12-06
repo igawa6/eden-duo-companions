@@ -3470,8 +3470,25 @@ Affinities EnemyAffinities(const Affinities& live, const GameState& s, int id) {
     return live.ok || t == s.table_enemies.end() ? live : t->second.aff;
 }
 
+bool Scanned(const GameState& s, int id) {
+    if (std::any_of(s.enemies.begin(), s.enemies.end(), [&](const EnemyInfo& e) { return e.id == id && e.analyzed; })) return true;
+    const auto r = s.records_ok ? s.records.find(id) : s.records.end();
+
+    return r != s.records.end() && r->second.analyzed;
+}
+
+namespace {
+// The race is the game's Libra's "Type": unknown (the list's "Other") until the monster is scanned
+std::vector<BestiaryEntry> HideUnscanned(std::vector<BestiaryEntry> list, const GameState& s) {
+    for (BestiaryEntry& e : list)
+        if (!Scanned(s, e.id)) e.race = {};
+
+    return list;
+}
+} // namespace
+
 std::vector<BestiaryEntry> MergeBestiary(const std::vector<BestiaryEntry>& met, const GameState& s) {
-    if (!s.records_ok) return met;
+    if (!s.records_ok) return HideUnscanned(met, s);
     auto table = [&](int id) { const auto t = s.table_enemies.find(id); return t == s.table_enemies.end() ? nullptr : &t->second; };
 
     // the enemies met: the record's wins, the table's affinities when the battle did not read them
@@ -3507,7 +3524,7 @@ std::vector<BestiaryEntry> MergeBestiary(const std::vector<BestiaryEntry>& met, 
         out.push_back(e);
     }
 
-    return out;
+    return HideUnscanned(std::move(out), s);
 }
 
 void NoteEnemies(BestiaryLog& b, const std::vector<BattleUnit>& battle, bool in_battle, const MapState& map) {

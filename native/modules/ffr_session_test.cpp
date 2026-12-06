@@ -369,6 +369,9 @@ void SessionChecks() {
     goblin.drops.item[0] = 101, goblin.drops.rate[0] = 25;
     for (int id : {20, 21, 22, 23, 24, 25, 26, 27, 28, 29}) maps.state.bestiary.push_back(ffr::BestiaryEntry{id});  // (others, elsewhere)
     maps.state.bestiary.insert(maps.state.bestiary.end(), {goblin, bat, crab});
+    // (the goblin's items show once it is scanned: before, no loot drawer)
+    assert(Gates(maps)["ffr.map.dm"] == 1 && Gates(maps)["ffr.map.dl"] == 0);
+    maps.state.records_ok = true, maps.state.records[5].analyzed = true;
     auto gates = Gates(maps);
     assert(gates["ffr.map.dm"] == 1 && gates["ffr.map.dm_open"] == 0 && gates["ffr.map.dl"] == 1 && gates["ffr.map.dl_open"] == 0);
     const auto closed = ViewKey(maps.view);
@@ -405,6 +408,7 @@ void SessionChecks() {
         ffr::BestiaryEntry e{id};
         e.locations = {{2010, "Kol"}}, e.drops.item[0] = 200 + id, e.drops.rate[0] = 10;
         maps.state.bestiary.push_back(e);
+        maps.state.records[id].analyzed = true;  // (scanned: its items show)
     }
     const int64_t reset_before = Published(maps).ints["ffr.map.drawer_reset"];
     OnAction(&maps, "drawer", 0);

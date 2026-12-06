@@ -1871,11 +1871,17 @@ void BestiaryRaces() {
     ffr::NoteEnemies(log, {wolf}, true);
     ffr::NoteEnemies(log, {}, false);
     ffr::GameState s;
+    CHECK(ffr::MergeBestiary(log.entries, s)[0].race.value == 0);  // (not scanned: its type is the game's Libra's to show)
+    ffr::EnemyInfo scanned_now;
+    scanned_now.id = 5, scanned_now.analyzed = true;  // (Libra in this battle)
+    s.enemies = {scanned_now};
     CHECK(ffr::MergeBestiary(log.entries, s)[0].race.name == "Animal");
     // a met enemy whose battle did not read its race takes the table's
     s.records_ok = true;
     s.table_enemies[7].race = {4, "Demon"};
     ffr::BestiaryEntry m7{7};
+    CHECK(ffr::MergeBestiary({m7}, s)[0].race.value == 0);
+    s.records[7].analyzed = true;
     CHECK(ffr::MergeBestiary({m7}, s)[0].race.name == "Demon");
 
     // the groups: by the enum's order, "Other" (None or not read) last, the met order kept within each
@@ -2278,6 +2284,9 @@ void MapDrawers() {
     s.bestiary = {a, b, c, d};
     const auto here = ffr::DrawerMonsters(s, 2010);
     CHECK(here.size() == 3 && here[0]->id == 5 && here[1]->id == 6 && here[2]->id == 8);
+    CHECK(ffr::DrawerLoot(s, 2010).empty());  // (nothing scanned yet: no items to show)
+    s.records_ok = true;
+    for (int id : {5, 6, 7, 8}) s.records[id].analyzed = true;
     const auto loot = ffr::DrawerLoot(s, 2010);
     CHECK(loot.size() == 2 && loot[0].item == 101 && loot[0].from.size() == 2 && loot[1].item == 102 && loot[1].from.size() == 1);
     CHECK(loot[0].from[1].monster == 6 && !loot[0].from[1].rare && loot[0].from[1].rate == 40 && loot[1].from[0].rare);
@@ -2595,7 +2604,9 @@ void BestiaryReaderCards() {
     auto card = [&](const ffr::GameState& state, int id, const Points& points, const std::string& text) {
         const auto it = std::find_if(state.bestiary.begin(), state.bestiary.end(), [&](const auto& e) { return e.id == id; });
         CHECK(it != state.bestiary.end());
-        const auto rows = ffr::BestiaryCard(*it, state);
+        ffr::GameState scanned = state;  // (the points show once the monster is scanned: Scanned)
+        scanned.records[id].analyzed = true;
+        const auto rows = ffr::BestiaryCard(*it, scanned);
         const auto stats = std::map<std::string, std::string>(rows.begin(), rows.end());
         auto point = [&](const std::string& label, const std::string& base_label) {  // (a base value: under its own label)
             return stats.count(label) ? stats.at(label) : stats.count(base_label) ? stats.at(base_label) + " (base)" : std::string("?");
@@ -2611,6 +2622,11 @@ void BestiaryReaderCards() {
     const auto normal = sample(1);
     CHECK(normal.records_ok && normal.records.at(5).defeats == 3 && normal.bestiary.size() == 1 && normal.bestiary.front().recent == 0);
     card(normal, 5, {"1200", "80", "12"}, text);
+    {  // not scanned: the HP and MP are the game's Libra's to show, the break gauge shows in any battle
+        const auto rows = ffr::BestiaryCard(normal.bestiary.front(), normal);
+        const auto stats = std::map<std::string, std::string>(rows.begin(), rows.end());
+        CHECK(stats.at("HP") == "?" && stats.at("MP") == "?" && stats.at("Break gauge") == "12");
+    }
     card(sample(2), 5, {"1200 (base)", "80 (base)", "12 (base)"}, text);  // Hard: the table's values, marked as base values
 
     // the first encounter gets live stats and the description while it has a record
@@ -2796,7 +2812,7 @@ void SavedBestiary() {
         return rows;
     };
     auto c20 = card(ffr::MergeBestiary({}, s)[2]);
-    CHECK(c20["Level"] == "30" && c20["HP"] == "-" && c20["Defeated"] == "1" && c20["Affinities"] == "Weak Fire");
+    CHECK(c20["Level"] == "30" && c20["HP"] == "?" && c20["Defeated"] == "1" && c20["Affinities"] == "Weak Fire");
     CHECK(c20["Gil (base)"] == "Not readable yet" && c20["EXP (base)"] == "Not readable yet" && !c20.count("Libra"));
     auto c9 = card(m9);  // met in this launch, no record in the save
     CHECK(c9["Defeated"] == "-" && !c9.count("Battles") && c9["Affinities"] == "Affinities n/a");  // (no count of this launch's battles)

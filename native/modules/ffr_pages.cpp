@@ -538,6 +538,9 @@ static uint16_t SeenElements(const GameState& s, int id) {
     if (!s.records_ok) return 0;
     const auto r = s.records.find(id);
 
+    const bool scanned_now = std::any_of(s.enemies.begin(), s.enemies.end(), [&](const EnemyInfo& e) { return e.id == id && e.analyzed; });
+    if (scanned_now) return kAllElements;  // (Libra in this battle: the save takes it only when the battle ends)
+
     return r == s.records.end() ? 0 : r->second.analyzed ? kAllElements : r->second.revealed & kAllElements;
 }
 
@@ -1236,7 +1239,8 @@ std::vector<const BestiaryEntry*> DrawerMonsters(const GameState& s, int map_id)
 
 std::vector<LootRow> DrawerLoot(const GameState& s, int map_id) {
     std::vector<LootRow> rows;
-    for (const BestiaryEntry* e : DrawerMonsters(s, map_id))
+    for (const BestiaryEntry* e : DrawerMonsters(s, map_id)) {
+        if (!Scanned(s, e->id)) continue;  // (a monster's items show once it is scanned, as in the game's Libra)
         for (int k = 0; k < 2; ++k) {
             const int item = e->drops.item[k];
             if (item <= 0) continue;
@@ -1244,6 +1248,7 @@ std::vector<LootRow> DrawerLoot(const GameState& s, int map_id) {
             if (it == rows.end()) it = rows.insert(rows.end(), LootRow{item});
             it->from.push_back({e->id, k == 1, e->drops.rate[k]});
         }
+    }
 
     return rows;
 }
@@ -2957,13 +2962,15 @@ constexpr int kCardLocationY = kCardStatY + 5 * kCardStatStep + 2 * kCardLootSte
 static_assert(kCardLocationY + kCardPlaceLines * kCardPlaceStep + kCardDescriptionTop +
               (kCardDescriptionLines - 1) * kCardDescriptionStep + 8 <= kTabBarY - 16);
 
-void BestiaryLoot(Canvas& c, const Art& a, const GameState& s, const Drops& loot, const char* label, int x, int y, int w) {
+void BestiaryLoot(Canvas& c, const Art& a, const GameState& s, const Drops& loot, const char* label, int x, int y, int w, bool known) {
     c.Text(*a.bold, label, x, y + 26, 24, kInkDim, Align::Left, 124, kShadow);
     for (int slot = 0; slot < 2; ++slot) {
         const int item = loot.item[slot];
         const int top = y + 54 * slot;
         const int left = x + 132;
-        if (item > 0) {
+        if (!known) {  // (Libra shows the items: until then, a "?" as the game's own window)
+            c.Text(*a.regular, std::string(LootRarity(slot)) + " · ?", left, top + 32, 23, kInkFaint, Align::Left, w - 132);
+        } else if (item > 0) {
             LootItem(c, a, s, item, left, top + 2, w - 132);
             const std::string detail = LootDetail(slot, loot.rate[slot], kNotRead);
             c.Text(*a.regular, detail, left + 60, top + 48, 23, slot == 1 ? kGold : kInkDim, Align::Left, w - 192);
@@ -3033,10 +3040,11 @@ void BestiaryTab(Canvas& c, const GameState& s, const View& v, const Art& a) {
     // pairing short stats leaves room for item rows without reducing the type size
     const int left = cx + 28, width = cw - 56, half = width / 2;
     const auto stats = BestiaryCard(*sel, s);
+    const bool scanned = Scanned(s, sel->id);
     int y = kCardStatY;
     auto stat = [&](int index, int x, int w) {
         const auto& [label, value] = stats[size_t(index)];
-        const Rgba ink = value != "-" && value != kNotRead && Revealed(value) ? kInk : kInkFaint;
+        const Rgba ink = value != "-" && value != "?" && value != kNotRead && Revealed(value) ? kInk : kInkFaint;
         const int label_w = index >= 6 ? 123 : 148;
         c.Text(*a.bold, label, x, y, 24, kInkDim, Align::Left, label_w, kShadow);
         c.Text(*a.regular, value, x + label_w + 4, y, 24, ink, Align::Left, w - label_w - 12, kShadow);
@@ -3049,9 +3057,9 @@ void BestiaryTab(Canvas& c, const GameState& s, const View& v, const Art& a) {
         y += kCardStatStep;
     }
 
-    BestiaryLoot(c, a, s, sel->drops, "Drops", left, y - 20, width);
+    BestiaryLoot(c, a, s, sel->drops, "Drops", left, y - 20, width, scanned);
     y += kCardLootStep;
-    BestiaryLoot(c, a, s, sel->steal, "Steal", left, y - 20, width);
+    BestiaryLoot(c, a, s, sel->steal, "Steal", left, y - 20, width, scanned);
     y += kCardLootStep;
     if (stats.size() > 8) {
         const auto& [label, value] = stats.back();
@@ -3103,6 +3111,7 @@ std::vector<std::vector<RichRun>> BestiaryDescription(const BestiaryEntry& e, co
 }
 
 std::vector<std::pair<std::string, std::string>> BestiaryCard(const BestiaryEntry& e, const GameState& s) {
+    const bool scanned = Scanned(s, e.id);
     auto num = [](int x) { return x > 0 ? std::to_string(x) : std::string("-"); };
     // the exact value (the battle's, or the table's on Normal), else the table's base value under its own label (0 a value for
     // MP and break; the labels fit the card's 148 px label column)
@@ -3119,6 +3128,8 @@ std::vector<std::pair<std::string, std::string>> BestiaryCard(const BestiaryEntr
             {"Affinities", AffinityLine(e.aff, s, e.id)},
             {"Gil (base)", e.gil >= 0 ? Num(e.gil) : kNotRead},  // (the unit table's: the difficulty's and bonuses' effect not known)
             {"EXP (base)", e.exp >= 0 ? Num(e.exp) : kNotRead}};
+    // what the game's Libra shows, once the monster is scanned (the break gauge shows in any battle)
+    if (!scanned) rows[1].second = rows[2].second = "?";
     std::string places;
     for (const auto& [id, name] : e.locations) {
         if (!places.empty()) places += " · ";

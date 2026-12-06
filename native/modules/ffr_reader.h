@@ -661,6 +661,9 @@ void NoteBattleStats(BattleStats& st, const GameState& s, uint64_t now_ms, bool 
 // against: its records, by id), each with its record's wins and the unit table's stats when they were read (s.table_enemies).
 // Allies, the guest and visions are left out. Without readable records, the enemies met alone.
 std::vector<BestiaryEntry> MergeBestiary(const std::vector<BestiaryEntry>& met, const GameState& s);
+// Whether the player has scanned a monster (Libra): the save's record, or this battle's (the save takes it when the battle ends).
+// What the game's Libra window shows (HP, MP, its race, its items) waits for it; MergeBestiary leaves the race out until then.
+bool Scanned(const GameState& s, int id);
 // An enemy's affinities, the same for its battle card and its Bestiary card: its live row's, else the unit table's (s.table_enemies)
 Affinities EnemyAffinities(const Affinities& live, const GameState& s, int id);
 
