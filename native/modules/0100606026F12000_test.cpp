@@ -1510,6 +1510,10 @@ void TargetHpPreview() {
     s.menu.valid = s.menu.open = true;
     s.menu.state = 1;
     s.menu.targets = {enemy.unit};
+    enemy.predicted_hp = 161;
+    CHECK(ffr::TargetOf(a, s, 0).hp == "HP ?");  // (not scanned: its numbers and the hit's are the game's Libra's to show)
+    enemy.predicted_hp = -1;
+    s.records_ok = true, s.records[71].analyzed = true;
     const auto key = s.Hash();
     enemy.predicted_hp = 161;
     CHECK(ffr::TargetOf(a, s, 0).hp == "HP 300 > 161" && s.Hash() != key);
