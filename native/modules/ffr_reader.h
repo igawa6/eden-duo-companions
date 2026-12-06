@@ -94,6 +94,11 @@ struct EnemyRecord {
     bool analyzed = false;
     int defeats = 0;
     uint16_t revealed = 0;
+    // The save keys its records by SaveId (UNIT_PARAMETER +0x34), which several units can share (a monster's variants) and which
+    // need not be a unit's id: GameState::records holds each record under every unit that shares its SaveId once the unit table is
+    // read (save_id: that SaveId), primary marking the one that stands for it in the Bestiary's saved monsters
+    int save_id = 0;
+    bool primary = true;
 };
 
 // A unit's status (an ailment, a buff or a debuff: an eUnitStatusCondition), by the game's own enum entry name, and its kind: what
@@ -862,7 +867,10 @@ private:
     std::unordered_map<int, std::vector<int>> exp_curves_;  // each character's curve (ExpCurve), by unit id
     std::unordered_map<int, LevelGains> level_gains_;       // and what its levels add (ReadLevelGains)
     void ReadTableEnemies(GameState& s);
+    bool LoadUnitRows();                // unit_rows_ and save_units_, once (false: no unit table)
+    void RecordsByUnit(GameState& s);   // GameState::records from SaveIds to unit ids (EnemyRecord::save_id)
     std::unordered_map<int, uint64_t> unit_rows_;           // the unit table's rows by id
+    std::unordered_map<int, std::vector<int>> save_units_;  // the unit ids of each SaveId (row +0x34), lowest first
     std::unordered_map<int, BestiaryEntry> table_cache_;    // what a row holds for the Bestiary, read once
     uint64_t table_description_scan_ms_ = 0;
     bool table_refused_ = false, table_hp_ok_ = false;

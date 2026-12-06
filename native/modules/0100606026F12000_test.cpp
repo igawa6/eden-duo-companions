@@ -2804,6 +2804,11 @@ void SavedBestiary() {
     CHECK(ids(ffr::MergeBestiary({m9}, other)) == std::vector<int>({9}));
     other.records_ok = true, other.records = {{30, {true, 0, 0}}}, other.table_enemies.clear();
     CHECK(ids(ffr::MergeBestiary({}, other)) == std::vector<int>({30}));
+    // a SaveId shared by two units (its record under both): the saved list shows the one standing for it, once; a variant met in
+    // this launch stands for it instead
+    other.records = {{700, {false, 2, 0, 50, false}}, {701, {false, 2, 0, 50, true}}};
+    CHECK(ids(ffr::MergeBestiary({}, other)) == std::vector<int>({701}));
+    CHECK(ids(ffr::MergeBestiary({ffr::BestiaryEntry{700}}, other)) == std::vector<int>({700}));
 
     // the card: the record's wins, the affinities it reveals, gil and EXP not readable
     auto card = [&](const ffr::BestiaryEntry& e) {

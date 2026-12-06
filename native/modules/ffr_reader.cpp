@@ -1450,17 +1450,49 @@ void Reader::ReadBattle(GameState& s) {
 // save's load on. A row's id is at +0x30 (the live unit's id +0xf8 and its row held at +0xc8; checked live, 30:11). Each live
 // enemy's row is still compared with its table row (RowMatches): the table is refused for this launch at the first that does not
 // match.
+bool Reader::LoadUnitRows() {
+    constexpr uint64_t kRowId = kUpId - kUpRow, kRowSaveId = 0x34;  // (UNIT_PARAMETER SortId +0x30: the live unit's id; SaveId +0x34)
+    if (!unit_table_) return false;
+    if (unit_rows_.empty()) {
+        ForEachMap(g_, unit_table_ + kDataTableRows, 0x18, [&](uint64_t e) {
+            if (const uint64_t row = g_.Get<uint64_t>(e + 8)) unit_rows_[g_.Get<int32_t>(row + kRowId)] = row;
+            return unit_rows_.size() < 16384;
+        });
+        save_units_.clear();
+        for (const auto& [id, row] : unit_rows_) save_units_[g_.Get<int32_t>(row + kRowSaveId)].push_back(id);
+        for (auto& [sid, ids] : save_units_) std::sort(ids.begin(), ids.end());
+    }
+
+    return !unit_rows_.empty();
+}
+
+// The save's records come by SaveId: each goes to every unit that shares it, so that a monster's card (by its unit id) finds its own
+// record, and the Bestiary's saved list shows the monster the record is of (the unit whose id is the SaveId, else the lowest), not
+// whichever unit happens to have the SaveId as its id. A record no unit has stays under its SaveId, where no unit is filed.
+void Reader::RecordsByUnit(GameState& s) {
+    if (!s.records_ok || table_refused_ || !LoadUnitRows()) return;
+    std::map<int, EnemyRecord> out, unfiled;
+    for (const auto& [sid, r] : s.records) {
+        const auto u = save_units_.find(sid);
+        if (u == save_units_.end() || u->second.empty()) { unfiled[sid] = r; continue; }
+        const bool own = std::find(u->second.begin(), u->second.end(), sid) != u->second.end();
+        const int rep = own ? sid : u->second.front();
+        for (int id : u->second) {
+            EnemyRecord x = r;
+            x.save_id = sid, x.primary = id == rep;
+            out[id] = x;
+        }
+    }
+    for (const auto& [sid, r] : unfiled) out.emplace(sid, r);
+    s.records = std::move(out);
+}
+
 void Reader::ReadTableEnemies(GameState& s) {
     constexpr uint64_t kRowId = kUpId - kUpRow;
     static_assert(kRowId == 0x30 && kUpLevel - kUpRow == 0x38 && kUpMaxHp - kUpRow == 0x58);  // (RowMatches, TableEnemy)
     if (!unit_table_ || !s.records_ok || table_refused_) return;
 
-    // the rows by id, once
-    if (unit_rows_.empty())
-        ForEachMap(g_, unit_table_ + kDataTableRows, 0x18, [&](uint64_t e) {
-            if (const uint64_t row = g_.Get<uint64_t>(e + 8)) unit_rows_[g_.Get<int32_t>(row + kRowId)] = row;
-            return unit_rows_.size() < 16384;
-        });
+    LoadUnitRows();
 
     // the guard: a live enemy's row is a copy of its table row (each enemy checked once)
     const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
@@ -3281,6 +3313,7 @@ void Reader::Update(const EdenDsmodHostApi* host, GameState& out) {
     LoadSkillTables();
     LoadConsumables();
     LoadUnitTable();
+    if (out.save_ok) RecordsByUnit(out);
     LoadStatusInfo();
     out.equipment = equipment_;
     out.consumables = consumables_;
@@ -3518,7 +3551,13 @@ std::vector<BestiaryEntry> MergeBestiary(const std::vector<BestiaryEntry>& met, 
         const bool monster = id > 0 && !(id >= 10000 && id < 14000) && id != s.guest &&
                              std::none_of(s.units.begin(), s.units.end(), [&](const UnitState& u) { return u.id == id; });
         const bool known = r.analyzed || r.defeats > 0;  // (the PC mods' rule: scanned, or won against)
-        if (!monster || !known || std::any_of(met.begin(), met.end(), [&](const BestiaryEntry& e) { return e.id == id; })) continue;
+        if (!monster || !known || !r.primary) continue;  // (one unit for a SaveId's record: EnemyRecord::primary)
+        const bool met_it = std::any_of(met.begin(), met.end(), [&](const BestiaryEntry& e) {
+            if (e.id == id) return true;
+            const auto m = s.records.find(e.id);  // (a variant met in this launch stands for the record already)
+            return r.save_id && m != s.records.end() && m->second.save_id == r.save_id;
+        });
+        if (met_it) continue;
         BestiaryEntry e = table(id) ? *table(id) : BestiaryEntry{};
         e.id = id, e.defeats = r.defeats;
         out.push_back(e);
