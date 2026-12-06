@@ -4,9 +4,14 @@ English companion for Switch update **1.0.1**, title `0100606026F12000`,
 build `84E182F72EE1DA4F477804BD05B54C1500000000000000000000000000000000`.
 Requires runtime 25 (Eden Duo 1.4.0 or later). Includes Android arm64-v8a and Linux x86-64 modules.
 
-This 1.0.7 candidate builds on Daniel Vergaraâ€™s (@danielcamilo1) reader, map, battle controls, guest helper and official 1.0.6 update.
-@victorcarre6 added the journal, Bestiary, battle report and map drawers. Logs and Turn Order now use a solid backdrop.
-The shop scenario passed on Android (AYN Thor). Linux testing and updated 1240 Ã— 1792 second-screen screenshots are pending.
+This 1.0.8 candidate builds on Daniel Vergaraâ€™s (@danielcamilo1) reader, map, battle controls, guest helper and official 1.0.6 update.
+@victorcarre6 added the journal, Bestiary, battle report and map drawers (1.0.7). Logs and Turn Order now use a solid backdrop.
+1.0.8 adds the world map cursor that snaps to places, a sharper world map, the battle's Enemies tab, and keeps everything the game
+has not shown you yet hidden. Tested on Android (AYN Thor). Linux testing is pending.
+
+**No spoilers.** The companion shows only what the game has shown you. A monster's HP, MP, type and items wait until you scan it
+with Libra (in a battle, at once), and each weakness stays a "?" until Libra or a hit with that element reveals it. The Bestiary
+lists only the monsters you have met, scanned or beaten.
 
 - **Map.** The default tab. The current town's or dungeon's floor plan, or the world map with its islands over the game's sea chart,
   which stays still while the map moves and zooms. Your position and heading move live: you stay in the centre and the map moves around you, at the zoom you set with +/-, kept for the next visit.
@@ -20,7 +25,10 @@ The shop scenario passed on Android (AYN Thor). Linux testing and updated 1240 Ã
   The story objective is marked in gold and side quests in progress in blue, and an arrow
   at the edge of the map points to each objective that is out of view.
   The Quests and Interactive buttons light up independently while their markers are visible. Interactive includes NPC dots.
-  The beast and bag handles open scrollable lists of monsters observed here and their associated loot. Tap a monster for its card.
+  The beast and bag handles open scrollable lists of monsters observed here and their associated loot (a monster's items once it is
+  scanned). Tap a monster for its card.
+  On the world map, a cursor in the middle snaps to the nearest place you can travel to as you drag, and shows its card with Fast
+  Travel. The world map is drawn sharper, from tiles at the zoom on screen.
 - **Fast travel.** On the world map, the places you know are marked with their names; tap one for its card, then Fast Travel. The game's own
   travel runs, with its own rules: no travel out of a dungeon, during a story event or to a place you have not visited yet, and
   the card says why when the game refuses. In a town or dungeon, a World switch shows the world map, and Back returns to where you are.
@@ -40,15 +48,19 @@ The shop scenario passed on Android (AYN Thor). Linux testing and updated 1240 Ã
 - **Bestiary.** Session observations and encounter records in the save unlock cards. Browse by Recent, Name, Level or Wins.
   Tap the selected sort again to reverse it. Races groups the list and enables the jump rail. Turn it off for a global sort.
   Boss and Here filter known entries. Cards show localized descriptions when available, loot, steal, revealed affinities,
-  HP, MP and break. In Hard mode, a table value is labeled as a base value when the observed value is unavailable. Drop rates and per-level stat gains use raw table values.
+  HP, MP and break. HP, MP, loot, steal and the race (its group) show once the monster is scanned with Libra, "?" before. In Hard mode, a table value is labeled as a base value when the observed value is unavailable. Drop rates and per-level stat gains use raw table values.
 - **Battle.** Opens by itself in a battle and takes the whole screen; the tabs come back when it ends. It shows enemies on the left and the
   party and any guest ally on the right, with HP and MP, a tag on staggered enemies, and each vision beside the character it is equipped to.
-- **Turn order.** A switch in the battle header (Commands, Turn Order) shows the game's timeline on a solid background: who acts now (the character you are choosing a command for, or the enemy attacking), then the rest of this turn and
+- **Enemies.** The battle header's third view shows what the game's Libra window shows, for every kind of enemy in the battle at
+  once: affinities (a "?" for each not revealed yet), HP with a bar for each enemy of the kind (A, B, C...; numbers once scanned),
+  type, status resistances, traits, drops and steals. It follows Libra as soon as you use it, and dims a kind that is defeated.
+- **Turn order.** A switch in the battle header (Commands, Turn Order, Enemies) shows the game's timeline on a solid background: who acts now (the character you are choosing a command for, or the enemy attacking), then the rest of this turn and
   the next turn, with the game's timeline faces and HP. Extra actions (the bonus phase after a stagger) and the visions' resonance
   finish are followed as they happen and marked. The view you pick is kept for the next battles and sessions.
 - **Victory.** While the game shows a battle's results, the battle page shows what it brought: EXP, gil (and the new total) and
   AP with any bonus, each member's EXP, AP and level (a level up is marked), each vision's AP and rank, and the items found.
-- **Battle details.** Cards include statuses, Limit Burst, revealed affinities and predicted target HP. The banner resolves
+- **Battle details.** Cards include statuses, Limit Burst, revealed affinities and predicted target HP (an enemy's HP numbers
+  once it is scanned, "HP ?" before). The banner resolves
   skill tokens. Turn Order keeps a recent HP/MP log. Victory Report summarizes observed damage, healing, KOs and elapsed time.
   Totals reflect changes seen between samples and can miss events between reads.
   Party and Rewards include level progress and Vision progression. The header shows time, battery when available, and play time.
