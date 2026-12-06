@@ -1169,9 +1169,9 @@ Screenshots from the previously published companion.
 |:---:|:---:|:---:|
 | <img src="screenshots/final-fantasy-resonance/dialog-log.png" width="300" alt="FINAL FANTASY RESONANCE: Dialog log"> | <img src="screenshots/final-fantasy-resonance/turn-order.png" width="300" alt="FINAL FANTASY RESONANCE: Turn order"> | <img src="screenshots/final-fantasy-resonance/victory.png" width="300" alt="FINAL FANTASY RESONANCE: Victory"> |
 
-| Dungeon Map |
-|:---:|
-| <img src="screenshots/final-fantasy-resonance/dungeon-map.png" width="300" alt="FINAL FANTASY RESONANCE: Dungeon Map"> |
+| Dungeon Map | Enemies |
+|:---:|:---:|
+| <img src="screenshots/final-fantasy-resonance/dungeon-map.png" width="300" alt="FINAL FANTASY RESONANCE: Dungeon Map"> | <img src="screenshots/final-fantasy-resonance/enemies.png" width="300" alt="FINAL FANTASY RESONANCE: Enemies"> |
 
 The map, your party, your items, your quests and the battle on the second screen, drawn in the game's own look. Requires runtime 25 (Eden Duo 1.4.0 or later).
 
