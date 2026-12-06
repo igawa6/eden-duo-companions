@@ -87,6 +87,21 @@ void Battle(Instance& in, bool won) {
 
 
 void SessionChecks() {
+    ffr::UiState field_ui;
+    field_ui.valid = true;
+    assert(field_ui.Quiet() && field_ui.Free());
+
+    ffr::UiState shop;
+    shop.valid = true;
+    shop.input = "UI.Layer.System";
+    assert(!shop.Quiet() && !shop.Free());
+
+    ffr::UiState menu_ui = shop;
+    menu_ui.main_menu = true;
+    assert(menu_ui.Quiet() && !menu_ui.Free());
+    menu_ui.event = true;
+    assert(!menu_ui.Quiet());
+
     ffr::MapState map;
     map.valid = true;
     map.texture = "town";

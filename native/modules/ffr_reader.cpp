@@ -921,7 +921,8 @@ bool Reader::ReadUi(const EdenDsmodHostApi* host, UiState& u) {
         layout_ = lay;
         if (layers_.empty()) return false;
     }
-    const uint64_t cur = g_.Get<uint64_t>(lay + 0x540);  // CurrentInputTargetLayer
+    uint64_t cur = 0;
+    if (!g_.Read(lay + 0x540, &cur, sizeof cur)) return false;  // CurrentInputTargetLayer
     for (auto& [tag, stack] : layers_) {
         const int32_t n = g_.Get<int32_t>(stack + 0x190 + 8);  // WidgetList.Num
         if (stack == cur) {
@@ -929,7 +930,11 @@ bool Reader::ReadUi(const EdenDsmodHostApi* host, UiState& u) {
             if (n > 0 && n <= 32) {
                 const uint64_t list = g_.Get<uint64_t>(stack + 0x190);
                 const uint64_t top = list ? g_.Get<uint64_t>(list + 8ull * (n - 1)) : 0;
-                u.load_menu = top && ClassName(g_.Get<uint64_t>(top + 0x10)) == "WBP_LoadLayout_C";
+                if (top) {
+                    const auto& cls = ClassName(g_.Get<uint64_t>(top + 0x10));
+                    u.load_menu = cls == "WBP_LoadLayout_C";
+                    u.main_menu = tag == "UI.Layer.System" && cls == "WBP_MainMenuLayout_C";
+                }
             }
         }
         if (tag == "UI.Layer.Event") u.event = n > 0;

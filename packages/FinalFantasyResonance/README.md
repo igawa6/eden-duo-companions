@@ -6,7 +6,7 @@ Requires runtime 25 (Eden Duo 1.4.0 or later). Includes Android arm64-v8a and Li
 
 This 1.0.7 candidate builds on Daniel Vergara’s (@danielcamilo1) reader, map, battle controls, guest helper and official 1.0.6 update.
 @victorcarre6 added the journal, Bestiary, battle report and map drawers. Logs and Turn Order now use a solid backdrop.
-Device testing of the combined candidate is pending.
+The shop scenario passed on Android (AYN Thor). Linux testing and updated 1240 × 1792 second-screen screenshots are pending.
 
 - **Map.** The default tab. The current town's or dungeon's floor plan, or the world map with its islands over the game's sea chart,
   which stays still while the map moves and zooms. Your position and heading move live: you stay in the centre and the map moves around you, at the zoom you set with +/-, kept for the next visit.
@@ -32,9 +32,9 @@ Device testing of the combined candidate is pending.
 - **Equipment.** Pick a member, a slot, then a piece. Only the pieces the game lets that member wear are listed, each with its
   stat changes in the game's stat icons, its description in the game's words (such as more EXP or gil), and the face of whoever
   wears it now. The piece in the chosen slot shows its description beside the slots. One tap equips; accessories can be removed.
-  Items and equipment work with the game's menu open too (not during a scene or a save).
+  Items and equipment work on the field and in the game's main menu. The companion pauses these actions while a shop has control.
 - **Quests.** The journal's Main and Side tabs, each quest with its place and story so far (drag to scroll a long one; a flick glides on). Track or
-  stop tracking a quest, as the journal's Track does; the story quest is always followed, as in the game.
+  stop tracking a quest on the field, as the journal's Track does; the story quest is always followed, as in the game.
 - **Logs.** The full-width journal keeps dialogue observed since loading the current save across scenes, battles and map changes.
   It opens during dialogue, then returns to the previous tab. Use Earlier, Latest or inertial scrolling to browse the rich text. While reading earlier lines, a new line can shift the visible passage because the host owns the scroll position.
 - **Bestiary.** Session observations and encounter records in the save unlock cards. Browse by Recent, Name, Level or Wins.

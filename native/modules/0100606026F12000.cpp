@@ -798,6 +798,15 @@ void StepJobs(Instance* in, const EdenDsmodHostApi* host) {
     }
     if (j.kind == J::kNone) return;
     if (!in->helper.Busy() && j.start == 0) {  // stage it
+        // The game can switch to a shop between queuing a job and writing to the mailbox.
+        in->reader.ReadUi(host, in->ui);
+        in->ui_ms = now;
+        const bool allowed = j.kind == J::kTrack ? in->ui.Free() : in->ui.Quiet();
+        if (!allowed || in->state.in_battle) {
+            j = J{};
+            return;
+        }
+
         ffr_helper::Request r;
         r.a = j.unit;
         if (j.kind == J::kUse) {

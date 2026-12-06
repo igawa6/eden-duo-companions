@@ -297,11 +297,12 @@ struct WorldMenu {
 struct UiState {
     bool valid = false;
     std::string input;      // the layer with input ("" none: the field), e.g. "UI.Layer.System"
+    bool main_menu = false;  // the active System widget is the verified main menu layout
     bool load_menu = false;  // the observed load layout is on the active input layer
     bool event = false;     // the Event layer holds something (a conversation, a story scene)
     bool save = false;      // the Save layer holds something
     bool Free() const { return valid && input.empty() && !event && !save; }
-    bool Quiet() const { return valid && !event && !save; }  // a menu may be open, but no event or save runs
+    bool Quiet() const { return valid && !event && !save && (input.empty() || main_menu); }
 };
 
 // The field HUD's minimap (WBP_FieldLayout_C.WBP_MiniMapLayout, a WBP_MiniMapLayout_C) and its state (read only). vis: the widget's Visibility (ESlateVisibility: 1 Collapsed, 4 its own).
