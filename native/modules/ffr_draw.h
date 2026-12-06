@@ -52,6 +52,8 @@ public:
     void GradientH(int x, int y, int w, int h, Rgba left, Rgba right);
     void Frame(int x, int y, int w, int h, int t, Rgba c);
     void Disc(float cx, float cy, float r, Rgba c);
+    // A circle's outline: the band between radii r0 and r1, antialiased on both edges.
+    void Ring(float cx, float cy, float r0, float r1, Rgba c);
     void Triangle(float x0, float y0, float x1, float y1, float x2, float y2, Rgba c);
     // Bilinear scaled blit of src (sx,sy,sw,sh) into (dx,dy,dw,dh), alpha-multiplied and tinted.
     void Blit(const Image& src, int dx, int dy, int dw, int dh, float alpha = 1.f, Rgba tint = {255, 255, 255, 255},

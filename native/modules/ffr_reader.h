@@ -571,6 +571,42 @@ struct BattleStats {
     std::unordered_map<uint64_t, std::pair<int, int>> hp;  // the last HP seen of each CPP_BtlUnit, with its unit id
 };
 
+// A text of the game's: as it displays it, or, when the game has not looked it up yet, its string table and source text (the
+// module maps those through the game's own localization files)
+struct TextRef {
+    std::string text, ns, src;
+};
+
+// What the game's Libra shows about one kind of enemy in the battle, and what the player has found out about it so far. The
+// values are its table row (UNIT_PARAMETER, held by the live unit parameter at +0xc8); what is known comes from the save
+// (CPP_MuchaGameSaveData.unitList: SaveData_Unit {SaveId, IsAnalyzed, defeatNum, analyzedElments Map<eElement, bool>}, the
+// same data the game's CPP_BFL_SaveDataUnit IsAnalyzed / IsAnayzedElement answer from). An entry the game's DA_BtlLibra marks
+// bIsDisplayRequiresAnalysis shows only once Libra was used on it (analyzed); an element shows once it is analyzed, or once the
+// party has hit it with that element (its analyzedElments flag), as the game's UIUnitElemResistData.bIsAnalyzed.
+struct EnemyInfo {
+    int id = 0, save_id = 0, level = 0, race = 0, max_hp = 0, face = 0;
+    bool boss = false;
+    int count = 0, alive = 0;   // how many of this kind are in the battle, and still standing
+    int hp = 0;                 // the first standing one's HP (the game's Libra shows the focused unit's)
+    TextRef name;
+    uint8_t resist[9] = {};     // eResistance (1 weak, 2 halved, 3 null, 4 absorb, 5 reflect) by eElement (1 fire .. 8 dark)
+    std::vector<int> immune;    // eUnitStatusCondition at 100 % resistance (the Libra's "Resistances")
+    int drop = -1, rare_drop = -1, steal = -1, rare_steal = -1;  // item ids, -1 none
+    std::vector<TextRef> traits;
+    bool known_save = false;    // the save has an entry for it
+    bool analyzed = false;      // Libra used on it
+    int defeated = 0;
+    uint16_t known = 0;         // bit e: element e found out
+    // The affinities as the game's Libra lists them (its battle view model's ElemResistDataList: the elements the kind does not
+    // take normally, each with whether the player has found it out); from the table row and the save when no view model is found
+    struct Affinity { uint8_t element = 0, resistance = 0; bool known = false; };
+    std::vector<Affinity> affinities;
+    // Each of that kind in the battle, in the order they stand (the game letters them A, B, ..): live HP and max HP (the table's
+    // MaxHitPoint is before the battle's level scaling)
+    struct Unit { int hp = 0, max_hp = 0; bool staggered = false; };
+    std::vector<Unit> units;
+};
+
 struct GameState {
     bool in_game = false;  // a field (or card game) game mode is running: not the title or boot screens
     bool save_ok = false;
@@ -586,6 +622,10 @@ struct GameState {
     MapState map;
     bool in_battle = false;
     std::vector<BattleUnit> battle;
+    std::vector<EnemyInfo> enemies;  // one per kind of enemy in the battle, in the order they stand
+    // The game's own Libra labels (DA_BtlLibra.EntryStyleMap names by the style tag's last part: "Race", "HP", "Resistance", ..;
+    // DA_UI_Resistance names as "res<eResistance>"; DA_UI_Race names as "race<eRace>")
+    std::map<std::string, TextRef> libra_text;
     BattleMenu menu;
     std::vector<BattleChange> changes;  // the latest observed HP and MP changes in this battle
     std::vector<TurnEntry> turns;  // the timeline: who is still to act this turn (in order), then the next turn's order
@@ -854,6 +894,17 @@ private:
     struct QuestTexts { int prog = -1, summaries = -1; uint64_t read_ms = 0; Quest q; };
     std::unordered_map<int, QuestTexts> quest_texts_;
     std::unordered_map<std::string, Obj> string_tables_;  // the loaded UStringTable objects by name (ST_EventQuestTitle)
+    // The Libra (ReadLibra): the game's Libra, race and resistance data assets, their labels, and the save's knowledge of the
+    // enemies in the battle, re-read about once a second
+    void ReadLibra(GameState& s);
+    TextRef ReadTextRef(uint64_t ftext);
+    Obj libra_da_, race_da_, resist_da_;
+    std::map<std::string, TextRef> libra_text_;
+    uint64_t libra_text_ms_ = 0, libra_save_ms_ = 0;
+    struct Known { bool analyzed = false; int defeated = 0; uint16_t known = 0; };
+    std::unordered_map<int, Known> libra_known_;   // SaveId -> what the save says
+    std::unordered_map<int, EnemyInfo> libra_rows_;  // unit id -> its row's values (texts re-read while empty)
+    std::unordered_map<int, uint64_t> libra_rows_ms_;
     std::unordered_map<int, EquipInfo> equipment_;
     bool equipment_loaded_ = false;
     uint64_t last_scan_ms_ = 0;

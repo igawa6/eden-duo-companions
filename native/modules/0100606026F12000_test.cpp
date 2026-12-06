@@ -1050,11 +1050,12 @@ void HeaderBlocks() {
         b.result.showing = view == 2;
         const ffr::HeaderSpec h = ffr::HeaderOf(b, battle);
         CHECK(h.device == ffr::DeviceLines(b) && !h.gil);
-        CHECK(h.title == (view == 2 ? "Victory" : "Battle") && h.title_w >= 300);  // (the title keeps its room beside the switch)
+        CHECK(h.title == (view == 2 ? "Victory" : "Battle") && h.title_w >= (view == 2 ? 300 : 200));  // (the title keeps its room beside the switch)
     }
     // the device block starts right of the separator; the battle's switch ends before it
     CHECK(ffr::kHeaderSepX < ffr::kDeviceRight - ffr::kDeviceW);
     CHECK(ffr::kViewSwitchX + 2 * ffr::kViewSwitchW + 8 < ffr::kHeaderSepX);
+    CHECK(ffr::kViewSwitch3X + 3 * ffr::kViewSwitch3W + 16 < ffr::kHeaderSepX);
     // in a battle, the Playtime's minute, the time and the battery change the page (one more page a minute at most)
     const uint64_t h = b.Hash();
     auto changed = [&](auto edit) { ffr::GameState t = b; edit(t); return t.Hash() != h; };

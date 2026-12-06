@@ -38,7 +38,7 @@ struct View {
     std::vector<int> dex_folded;  // the groups folded to their header (race values), kept for the launch
     bool drawer_monsters = false, drawer_loot = false;  // the Map tab's drawers, open (closed at each launch and game)
     bool hide_quests = false, hide_interactive = false;  // the Map tab's two switches (persisted flags the module reads): on, hidden
-    int battle_view = 0;             // the battle page: 0 the commands, 1 the turn order
+    int battle_view = 0;             // the battle page: 0 the commands, 1 the turn order, 2 the enemies (what Libra shows)
     int victory_view = 0;            // the victory: 0 its Rewards, 1 its Report (each victory opens on the Rewards)
     int dialog_first = -1;           // the Logs window's first line in the log (ffr::TalkWindow); -1 follows the newest
     // Set by the module from the game, not chosen by the player:
@@ -84,8 +84,10 @@ constexpr int kToggleSide = 88, kToggleX = kMapX + kMapW - 16 - kToggleSide, kTo
 Canvas MapToggle(const Image* icon, const char* name, bool on, const Font& f);
 // The battle page's content, down to the foot of the screen (one tap area, the module hit-tests the tap point: BattleHit)
 constexpr int kBattleY = kHeaderH, kBattleH = kH - kHeaderH;
-// The battle header's switch between the commands and the turn order (two taps in the manifest), ending before the separator
+// The victory header's switch between its Rewards and its Report (two taps in the manifest), ending before the separator, ending before the separator
 constexpr int kViewSwitchX = 420, kViewSwitchY = 20, kViewSwitchW = 280, kViewSwitchH = 72;
+// The battle's three-way switch (Commands, Turn Order, Enemies): wider, so it starts nearer the title, in the same room
+constexpr int kViewSwitch3X = 316, kViewSwitch3W = 221;
 // The header's right side: the separator, the device block right of it
 constexpr int kHeaderSepX = 1004, kDeviceRight = 1210, kDeviceW = 192;
 // The device block: the time and the battery, then the Playtime (an absent time or battery is left out)

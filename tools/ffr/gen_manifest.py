@@ -16,12 +16,14 @@ TOWN_N, WORLD_N, MAX_ICONS, MAX_GOALS = 4096, 4096, 64, 16
 # the widget (1180 x 824) never runs off it: keep in step with kTownPad in the module.
 TOWN_PAD = 904
 ISLAND_SIZES, ISLANDS_PER_CLASS = [1024, 724, 512, 362, 256, 181], 12  # kIslandSizes in the module
+TILE_LEVELS, TILES_PER_LEVEL = range(3, 9), 20  # the world map's detail tiles (kTileLv0, kTileLevels, kTilesPerLv)
 AREA_SIZES, AREAS_PER_CLASS = [1024, 512, 256], 6  # kAreaSizes, kAreasPerClass in the module
 BUTTONS = {"a": "A", "b": "B", "up": "DUp", "down": "DDown", "left": "DLeft", "right": "DRight",
            "minus": "Minus", "zl": "ZL", "r": "R", "rs": "StickR"}  # (Minus, ZL, R: a fast travel through the game's world map; StickR:
 # the game's minimap switch in the field)
 MAX_MARKS = 64  # the world map's places (kMaxMarks)
 MAX_DOTS = 256  # a town's people to talk to (kMaxDots; the host draws up to 4096 slots of a group)
+CURSOR = 120  # the world map's cursor picture (cur:0 / cur:1 in the module)
 MAX_DWELLINGS = 24  # the world map's spots: dwellings, marked points, doors, the airship (kMaxDwellings)
 
 
@@ -76,6 +78,11 @@ def main():
             w["bg"] = "#00000000"
             widgets.append({"type": "image", "rect": MAP, "src": f"module:ffr:sea:{MAP[2]}x{MAP[3]}", "need_bind": gate})
         widgets.append(w)
+        if area == "ffr_world":
+            # The cursor in the middle of the world map while the player looks around (the module: ffr.map.cur_free). Once it is
+            # close to a place it snaps onto it instead (the module's "cur" marker) and opens that place's card.
+            widgets.append({"type": "image", "rect": [MAP[0] + MAP[2] // 2 - CURSOR // 2, MAP[1] + MAP[3] // 2 - CURSOR // 2, CURSOR, CURSOR],
+                            "src": "module:ffr:cur:0", "need_bind": "ffr.map.cur_free"})
         # The buttons. While the map follows the player (the view at home: ffr.map.<kind>_follow), + and - set the module's own
         # zoom, and the map keeps following at it. Once the player drags or pinches to look around (ffr.map.<kind>_look), they
         # zoom that view, as a pinch would. Home takes the zoom on screen (pinch included) as the module's, then the module has
@@ -164,12 +171,13 @@ def main():
     # The battle page (the whole screen below the header): the module hit-tests the tap point against the layout it drew
     actions["btap"] = {"kind": "module", "action": "btap", "argument": "$payload"}
     widgets.append(tap([0, HEADER_H, W, H - HEADER_H], "btap", "ffr.battle_menu", payload="$tap"))
-    # The battle header's switch: the commands or the turn order (ffr_pages.h kViewSwitch*)
+    # The battle header's switch: the commands, the turn order or the enemies (ffr_pages.h kViewSwitch*)
     VSX, VSY, VSW, VSH = 420, 20, 280, 72
+    VSX3, VSW3 = 316, 221  # the battle's three-way switch (kViewSwitch3*)
     # The choice is a persisted flag (ffr.turn_view): the next battle, and the next session, open in the view last chosen
-    for i in range(2):
+    for i in range(3):
         actions[f"bview{i}"] = {"kind": "flag", "flag": "ffr.turn_view", "value": i}
-        widgets.append(tap([VSX + i * (VSW + 8), VSY - 8, VSW, VSH + 16], f"bview{i}", "ffr.in_battle", haptic="light"))
+        widgets.append(tap([VSX3 + i * (VSW3 + 8), VSY - 8, VSW3, VSH + 16], f"bview{i}", "ffr.in_battle", haptic="light"))
     # The victory's own switch in the same place: its Rewards or its Report (each victory opens on the Rewards)
     for i in range(2):
         actions[f"vview{i}"] = {"kind": "module", "action": "vview", "argument": i}
@@ -282,6 +290,10 @@ def main():
             "icon_src_bind": "ffr.map.dot{i}.src", "size": 52}  # (first: under the icons)
     islands = [{"group": f"isl{c}", "count": ISLANDS_PER_CLASS, "x": f"ffr.map.isl{c}_{{i}}.x", "y": f"ffr.map.isl{c}_{{i}}.y",
                 "icon_src_bind": f"ffr.map.isl{c}_{{i}}.src", "size_world": size} for c, size in enumerate(ISLAND_SIZES)]
+    # the world map's detail tiles, over the islands (the module draws the islands smoothed once the view magnifies their captures,
+    # and the islands' own pictures go): one group per level, each tile a square of WORLD_N / 2^level
+    tiles = [{"group": f"wt{lv}_", "count": TILES_PER_LEVEL, "x": f"ffr.map.wt{lv}_{{i}}.x", "y": f"ffr.map.wt{lv}_{{i}}.y",
+              "icon_src_bind": f"ffr.map.wt{lv}_{{i}}.src", "size_world": WORLD_N / 2 ** lv} for lv in TILE_LEVELS]
     # the objectives (the game's marked quest target in gold, the side quests in progress in blue), over the other icons, in
     # both maps; and for each one out of view, an arrow at the edge of the map in its colour, pointing the way (kMaxGoals)
     goal = {"group": "goal", "count": MAX_GOALS, "x": "ffr.map.goal{i}.x", "y": "ffr.map.goal{i}.y",
@@ -295,6 +307,8 @@ def main():
     # icon, under the places' pins
     dwellings = {"group": "esp", "count": MAX_DWELLINGS, "x": "ffr.map.esp{i}.x", "y": "ffr.map.esp{i}.y",
                  "icon_src_bind": "ffr.map.esp{i}.src", "size": 60}
+    cursor = {"group": "cur", "count": 1, "x": "ffr.map.cur{i}.x", "y": "ffr.map.cur{i}.y", "icon_src_bind": "ffr.map.cur{i}.src",
+              "size": CURSOR}
     arrow = {"group": "arrow", "count": MAX_GOALS, "x": "ffr.map.arrow{i}.x", "y": "ffr.map.arrow{i}.y",
              "icon_src_bind": "ffr.map.arrow{i}.src", "size": 76}
     # the circles the world map draws around some spots (where an esper's dwelling may be, a story search spot): yellow, under
@@ -312,7 +326,7 @@ def main():
         "ffr_town": {"min": [-TOWN_PAD, 0], "max": [TOWN_N + TOWN_PAD, TOWN_N], "image": "module:ffr:blank",
                      "dynamic_markers": pulses + [dots, icons, goal, arrow]},
         "ffr_world": {"min": [0, 0], "max": [WORLD_N, WORLD_N], "image": "module:ffr:blank",
-                      "dynamic_markers": islands + areas + pulses + [dwellings, names, marks, goal, arrow]},
+                      "dynamic_markers": islands + tiles + areas + pulses + [dwellings, names, marks, cursor, goal, arrow]},
     }}
     # No module instance (another game build, a missing or failed library): a notice over the whole page, since the host
     # publishes module_ready / module_error and the module's own picture never arrives

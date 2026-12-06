@@ -20,6 +20,7 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <set>
 #include <string>
 #include <unordered_set>
 
@@ -57,6 +58,13 @@ constexpr int kMaxDwellings = 24;  // the world map's spots: dwellings, marked p
 constexpr double kAreaSizes[] = {1024, 512, 256};  // the area circles' world sizes (the manifest's AREA_SIZES)
 constexpr int kAreaClasses = 3, kAreasPerClass = 6, kAreaPx = 512;
 constexpr int kPulsePx = 256;  // the encounter sensor's ring picture
+// The world map's detail tiles: the host draws its pictures nearest-neighbour, so an island's capture turns blocky once the view
+// magnifies it. Past kTileFromPpw (canvas px per map unit) the module draws the islands itself instead, smoothed, in square tiles
+// of kTilePx pixels; the tile's world size halves per level (level L: kWorldN / 2^L), and the level is the one whose tiles show
+// at 0.7-1.4 times their own size, so each is drawn close to 1:1. Only tiles in view that touch an island are made.
+constexpr int kTilePx = 512, kTileLv0 = 3, kTileLevels = 6, kTilesPerLv = 20;
+constexpr double kTileFromPpw = 1.0;
+constexpr double kSnapPx = 72;  // the world map's cursor snaps onto a place this close to it (canvas px), lets go at 1.5 times that
 // The map's own zoom (the +/- buttons; the map always follows the player at it; 1 = a town's whole picture, the world's usual window), kept
 // per kind of map for the next visit
 constexpr double kZoomStep = 1.25, kZoomMin[2] = {0.5, 0.2}, kZoomMax[2] = {40.0, 40.0};
@@ -76,6 +84,9 @@ struct MapFrame {
     std::vector<Pin> islands, icons, dots, goal;  // dots: the people to talk to, their own group under the icons
     std::vector<Pin> dwellings;  // the world map's spots the game marks: dwellings, marked points, doors, the airship
     std::vector<Pin> areas;      // the circles around some of them (cls: the size class, kAreaSizes)
+    struct Isl { double cx, cy, side; std::string tex; };  // every island's capture square in map units (the detail tiles)
+    std::vector<Isl> isl_boxes;
+    uint64_t isl_sig = 0;
     std::vector<Pin> marks;     // the world map's places (the reader's landmarks), their picture chosen when published
     std::vector<int> mark_ids;  // each one's map id
     double X(double lx) const { return (lx - ox) * k; }
@@ -101,6 +112,9 @@ bool WorldInto(MapFrame& f, const std::vector<ffr::Island>& isl) {
     int per[kIslandClasses] = {};
     for (auto& is : isl) {
         const double sz = std::max(is.bw, is.bh) * f.k;
+        f.isl_boxes.push_back({f.X(is.wx), f.Y(is.wy), sz, is.texture});
+        for (char ch : is.texture) f.isl_sig = f.isl_sig * 131 + uint8_t(ch);
+        f.isl_sig = f.isl_sig * 1000003 + uint64_t(std::llround(f.X(is.wx) * 8)) * 7 + uint64_t(std::llround(f.Y(is.wy) * 8)) + uint64_t(sz);
         int c = 0;
         while (c + 1 < kIslandClasses && kIslandSizes[c + 1] >= sz) ++c;
         if (per[c] >= kIslandsPerClass) continue;
@@ -388,6 +402,32 @@ struct Instance {
     MapFrame wframe;            // the world map for the scope switch (in a town or dungeon), the frame itself on the world map
     bool world_view = false;    // World chosen on the scope switch in a town or dungeon
     int card = -1;              // the place whose card shows at the foot of the world map (map id), -1 none
+    // The world map's cursor: in the middle of the map while the player looks around (drags or pinches), it snaps onto the
+    // nearest place within kSnapPx, as the game's own world-map cursor does, and opens that place's card (snap_card: the card is
+    // the cursor's, so it closes again when the cursor moves off). snap_t / snap_dx, snap_dy: when it snapped and from where (px
+    // from the place), so it glides onto the place instead of jumping.
+    int snap = -1;
+    bool snap_card = false;
+    uint64_t snap_t = 0;
+    double snap_dx = 0, snap_dy = 0;
+    // A place tapped on the world map takes the cursor (pin) until the view moves again (pin_cx, pin_cy: the view's centre then);
+    // cur_x, cur_y: where the cursor was last drawn (map units), so a new place is glided to from there
+    int pin = -1;
+    double pin_cx = NAN, pin_cy = NAN, cur_x = NAN, cur_y = NAN;
+    std::vector<std::array<std::string, 3>> cur_keys;
+    // The detail tiles (kTilePx): the islands they are drawn from, for LoadImage (its own mutex; gen in every key, so a new
+    // island set is new keys), which tiles have been made, and on the sampling side the wanted set and the last complete one
+    struct Tiles {
+        std::mutex mu;
+        uint64_t gen = 0, sig = 0;
+        std::vector<MapFrame::Isl> isl;
+        std::set<std::string> made;
+        std::map<std::string, std::vector<ffr::Image>> mips;  // a capture halved 1, 2, .. times (LoadImage, assets.mu held)
+    } tiles;
+    bool tiles_on = false;
+    int tiles_ready = 0;                                       // ticks the wanted set has been complete
+    std::vector<std::pair<int, MapFrame::Pin>> tiles_prev;    // the last complete set (level, pin): kept while a new one loads
+    std::vector<std::array<std::string, 3>> tile_keys[kTileLevels];
     Travel travel;
     ffr_helper::Client helper;    // the guest helper's mailbox (bound when the package's load plan was installed)
     // A request of the Items tab to the helper (one at a time, never while a fast travel uses the mailbox)
@@ -1181,7 +1221,8 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
     // (the page key is computed once, below, before ffr.page is published)
     std::lock_guard<std::mutex> lk(in->state_mu);
     {  // the battle view the player chose (a persisted flag the header's switch sets): kept for every battle and session
-        const int tv = host->get_i64 && host->get_i64(host->userdata, "@flag:ffr.turn_view", 0) == 1 ? 1 : 0;
+        const int64_t fv = host->get_i64 ? host->get_i64(host->userdata, "@flag:ffr.turn_view", 0) : 0;
+        const int tv = fv == 1 || fv == 2 ? int(fv) : 0;
         if (tv != in->view.battle_view) {
             if (in->state.in_battle) Play(in, kSndCursor);
             in->view.battle_view = tv;
@@ -1300,12 +1341,13 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         if (f.mode == 1 || in->have_live || show_world)
             for (int i = 0; i < 4; ++i) host->publish_f64(host->userdata, kView[i], v[i]);
         // Has the player moved the view (the host's own test, view_custom)? Then +/- zoom that view, not the following one.
+        bool look = false;
         {
             const std::string w = kMapWidget[kind];
             const double vz = host->get_f64 ? host->get_f64(host->userdata, ("@view_zoom:" + w).c_str(), 1.0) : 1.0;
             const double vpx = host->get_f64 ? host->get_f64(host->userdata, ("@view_pan_x:" + w).c_str(), 0.0) : 0.0;
             const double vpy = host->get_f64 ? host->get_f64(host->userdata, ("@view_pan_y:" + w).c_str(), 0.0) : 0.0;
-            const bool look = std::fabs(vz - 1.0) > 0.001 || std::fabs(vpx) > 0.5 || std::fabs(vpy) > 0.5;
+            look = std::fabs(vz - 1.0) > 0.001 || std::fabs(vpx) > 0.5 || std::fabs(vpy) > 0.5;
             if (std::isfinite(vz) && vz > 0) in->view_zoom[kind] = vz;
             host->publish_i64(host->userdata, kind ? "ffr.map.world_follow" : "ffr.map.town_follow", !look);
             host->publish_i64(host->userdata, kind ? "ffr.map.world_look" : "ffr.map.town_look", look);
@@ -1380,7 +1422,59 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
             pins(names, in->name_keys, "lmn", kMaxMarks);
             pins(marks, in->mark_keys, "lm", kMaxMarks);
         }
-        for (int c = 0; c < kIslandClasses; ++c) {
+        // The detail tiles once the view magnifies the islands' captures (see kTilePx); the islands' own pictures go once a set
+        // of tiles is complete
+        bool tiled = false;
+        if (f.mode == 2 && std::isfinite(mcx) && std::isfinite(mcy) && std::isfinite(ppw) && ppw > 0 && !f.isl_boxes.empty()) {
+            in->tiles_on = ppw > kTileFromPpw * (in->tiles_on ? 0.95 : 1.05);
+            if (in->tiles_on) {
+                if (f.isl_sig != in->tiles.sig) {
+                    std::lock_guard<std::mutex> tk(in->tiles.mu);
+                    in->tiles.sig = f.isl_sig, in->tiles.isl = f.isl_boxes, ++in->tiles.gen, in->tiles.made.clear();
+                    in->tiles_prev.clear(), in->tiles_ready = 0;
+                }
+                const int lv = std::clamp(int(std::lround(std::log2(ppw * kWorldN / kTilePx))), kTileLv0, kTileLv0 + kTileLevels - 1);
+                const double size = kWorldN / double(1 << lv);
+                const double hw = ffr::kMapW / 2.0 / ppw + size * 0.15, hh = ffr::kMapH / 2.0 / ppw + size * 0.15;
+                const int n = 1 << lv;
+                const int tx0 = std::max(0, int(std::floor((mcx - hw) / size))), tx1 = std::min(n - 1, int(std::floor((mcx + hw) / size)));
+                const int ty0 = std::max(0, int(std::floor((mcy - hh) / size))), ty1 = std::min(n - 1, int(std::floor((mcy + hh) / size)));
+                std::vector<MapFrame::Pin> want;
+                bool ready = true;
+                {
+                    std::lock_guard<std::mutex> tk(in->tiles.mu);
+                    for (int ty = ty0; ty <= ty1; ++ty)
+                        for (int tx = tx0; tx <= tx1 && int(want.size()) < kTilesPerLv; ++tx) {
+                            const double x0 = tx * size, y0 = ty * size;
+                            bool land = false;  // (open sea: no tile, the ocean behind the map shows)
+                            for (auto& b : f.isl_boxes)
+                                if (b.cx + b.side / 2 > x0 && b.cx - b.side / 2 < x0 + size && b.cy + b.side / 2 > y0 && b.cy - b.side / 2 < y0 + size) { land = true; break; }
+                            if (!land) continue;
+                            char key[96];
+                            std::snprintf(key, sizeof key, "wt:%llu:%d:%d:%d", (unsigned long long)in->tiles.gen, lv, tx, ty);
+                            if (!in->tiles.made.count(key + 0)) ready = false;
+                            want.push_back({x0 + size / 2, y0 + size / 2, std::string(kKeys) + key, lv});
+                        }
+                }
+                in->tiles_ready = ready ? in->tiles_ready + 1 : 0;
+                if (in->tiles_ready >= 3) {  // (made a few ticks ago: the host has it on screen by now)
+                    in->tiles_prev.clear();
+                    for (auto& p : want) in->tiles_prev.push_back({lv, p});
+                }
+                // the last complete set under the wanted one (its gaps fill as the new tiles come), each level in its own group
+                std::vector<MapFrame::Pin> per[kTileLevels];
+                for (auto& p : want) per[lv - kTileLv0].push_back(p);
+                for (auto& [l, p] : in->tiles_prev) {
+                    auto& v = per[l - kTileLv0];
+                    if (int(v.size()) < kTilesPerLv && std::none_of(v.begin(), v.end(), [&](const MapFrame::Pin& q) { return q.src == p.src; })) v.push_back(p);
+                }
+                for (int l = 0; l < kTileLevels; ++l) pins(per[l], in->tile_keys[l], ("wt" + std::to_string(l + kTileLv0) + "_").c_str(), kTilesPerLv);
+                tiled = !in->tiles_prev.empty();
+            } else {
+                in->tiles_prev.clear(), in->tiles_ready = 0;
+            }
+        }
+        for (int c = 0; c < kIslandClasses && !tiled; ++c) {
             std::vector<MapFrame::Pin> v;
             for (auto& p : f.islands)
                 if (p.cls == c) v.push_back(p);
@@ -1393,6 +1487,59 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
                     if (p.cls == c) v.push_back(p);
                 pins(v, in->area_keys[c], ("area" + std::to_string(c) + "_").c_str(), kAreasPerClass);
             }
+        // The cursor (the world map, while the player looks around): free in the middle of the map (a still picture over the
+        // widget's centre, so it never lags the drag), or snapped onto the nearest place, gliding there over a moment, with that
+        // place's card open (its Fast Travel). The view is the host's last drawn one.
+        {
+            const bool view_ok = f.mode == 2 && std::isfinite(mcx) && std::isfinite(mcy) && std::isfinite(ppw) && ppw > 0;
+            if (in->pin >= 0 && view_ok) {  // a tapped place holds the cursor until the player moves the view again
+                if (!std::isfinite(in->pin_cx)) in->pin_cx = mcx, in->pin_cy = mcy;
+                else if (std::hypot((mcx - in->pin_cx) * ppw, (mcy - in->pin_cy) * ppw) > 12) in->pin = -1;
+            }
+            if (in->pin >= 0 && (!view_ok || std::find(f.mark_ids.begin(), f.mark_ids.end(), in->pin) == f.mark_ids.end())) in->pin = -1;
+            const bool cur = view_ok && (look || in->pin >= 0);
+            const uint64_t now = NowMs();
+            int snap = -1;
+            if (cur && in->pin >= 0) {
+                snap = in->pin;
+            } else if (cur) {
+                double best = kSnapPx, keep = 1e18;
+                for (size_t i = 0; i < f.marks.size() && i < f.mark_ids.size(); ++i) {
+                    const double d = std::hypot((f.marks[i].x - mcx) * ppw, (f.marks[i].y - mcy) * ppw);
+                    if (d < best) best = d, snap = f.mark_ids[i];
+                    if (f.mark_ids[i] == in->snap) keep = d;
+                }
+                if (snap < 0 && in->snap >= 0 && keep < kSnapPx * 1.5) snap = in->snap;  // (it lets go a little further out)
+            }
+            if (in->travel.Busy()) snap = cur ? in->snap : -1;  // (a travel under way keeps its card)
+            if (snap != in->snap) {
+                if (in->snap >= 0 && in->snap_card && in->card == in->snap && !in->travel.Busy()) in->card = -1, in->travel_refused = 0;
+                in->snap_card = false;
+                if (snap >= 0) {
+                    // glide from where the cursor is (the place it was on, else the middle of the map)
+                    const double fx = in->snap >= 0 && std::isfinite(in->cur_x) ? in->cur_x : mcx, fy = in->snap >= 0 && std::isfinite(in->cur_y) ? in->cur_y : mcy;
+                    for (size_t i = 0; i < f.marks.size() && i < f.mark_ids.size(); ++i)
+                        if (f.mark_ids[i] == snap) in->snap_dx = (fx - f.marks[i].x) * ppw, in->snap_dy = (fy - f.marks[i].y) * ppw;
+                    in->snap_t = now;
+                    if (in->card != snap) Play(in, kSndTrackOn);  // the game's world-map sound for a place under its cursor
+                    in->card = snap, in->snap_card = snap != in->pin, in->travel_refused = 0;  // (a tapped place's card is the player's)
+                }
+                in->snap = snap;
+                ++in->map_serial;
+            }
+            host->publish_i64(host->userdata, "ffr.map.cur_free", cur && snap < 0);
+            if (cur && snap >= 0) {
+                const MapFrame::Pin* p = nullptr;
+                for (size_t i = 0; i < f.marks.size() && i < f.mark_ids.size(); ++i)
+                    if (f.mark_ids[i] == snap) p = &f.marks[i];
+                if (p) {
+                    const double t = std::min(1.0, double(now - in->snap_t) / 140.0), left = (1 - t) * (1 - t) * (1 - t);
+                    std::vector<MapFrame::Pin> v{{p->x + in->snap_dx * left / ppw, p->y + in->snap_dy * left / ppw, std::string(kKeys) + "cur:1"}};
+                    in->cur_x = v[0].x, in->cur_y = v[0].y;
+                    pins(v, in->cur_keys, "cur", 1);
+                }
+            }
+        }
     }
     // The scope switch (World > this place) in a town or dungeon with a world map to show, Back while the world shows, and the
     // card of the place tapped on the world map (its fast travel and how it goes)
@@ -1671,6 +1818,8 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         if (id < 0 && in->card < 0) return EDEN_DSMOD_FALSE;
         Play(in, id >= 0 && id != in->card ? kSndCursor : kSndCancel);  // the game's menu sounds: a place chosen, its card closed
         in->card = id == in->card ? -1 : id;
+        in->pin = in->card, in->pin_cx = in->pin_cy = NAN;  // the cursor goes to the tapped place (closed: lets go of it)
+        in->snap_card = false;  // (the player's own choice: the cursor moving off does not close it)
         in->travel_refused = 0;
         ++in->map_serial;
     } else if (a == "travel") {  // Fast Travel on the card
@@ -2024,6 +2173,59 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         c.Blit(*im, (n - d) / 2, (n - d) / 2, d, d);
         return send(c);
     }
+    if (k.rfind("wt:", 0) == 0) {  // wt:<gen>:<level>:<tx>:<ty>: a detail tile of the world map (kTilePx), its islands smoothed
+        unsigned long long gen = 0;
+        int lv = 0, tx = 0, ty = 0;
+        if (std::sscanf(k.c_str() + 3, "%llu:%d:%d:%d", &gen, &lv, &tx, &ty) != 4 || lv < kTileLv0 || lv >= kTileLv0 + kTileLevels) return false;
+        std::vector<MapFrame::Isl> isl;
+        {
+            std::lock_guard<std::mutex> tk(in->tiles.mu);
+            if (gen != in->tiles.gen) return false;
+            isl = in->tiles.isl;
+        }
+        const double size = kWorldN / double(1 << lv), scale = kTilePx / size, x0 = tx * size, ytop = (ty + 1) * size;
+        ffr::Canvas c(kTilePx, kTilePx);
+        for (auto& b : isl) {
+            const double h = b.side / 2;
+            if (b.cx + h <= x0 || b.cx - h >= x0 + size || b.cy + h <= ytop - size || b.cy - h >= ytop) continue;
+            const ffr::Image* im = img(b.tex);
+            if (!im) continue;
+            // the tile's pixel grid is the world's at this level (x0 * scale is a whole number of tiles), so neighbours meet exactly
+            const long long ax = std::llround(b.cx * scale - h * scale), ay = std::llround((kWorldN - b.cy) * scale - h * scale);
+            const int dx = int(ax - std::llround(x0 * scale)), dy = int(ay - std::llround((kWorldN - ytop) * scale));
+            const int d = std::max(1, int(std::llround(b.side * scale)));
+            // Drawn much smaller than the capture, a bilinear blit would skip texels and shimmer: halve it first (2x2 boxes) until
+            // it is less than twice the size drawn
+            auto& mips = in->tiles.mips[b.tex];
+            const ffr::Image* src = im;
+            for (size_t m = 0; src->w >= 2 * d && src->w >= 4; ++m) {
+                if (mips.size() <= m) {
+                    if (in->tiles.mips.size() > 32) break;  // (bounded: a handful of islands)
+                    const ffr::Image& a = *src;
+                    ffr::Image hlf;
+                    hlf.w = a.w / 2, hlf.h = a.h / 2, hlf.rgba.resize(size_t(hlf.w) * hlf.h * 4);
+                    for (int y = 0; y < hlf.h; ++y)
+                        for (int x = 0; x < hlf.w; ++x) {
+                            const uint8_t* q[4] = {&a.rgba[(size_t(2 * y) * a.w + 2 * x) * 4], &a.rgba[(size_t(2 * y) * a.w + 2 * x + 1) * 4],
+                                                   &a.rgba[(size_t(2 * y + 1) * a.w + 2 * x) * 4], &a.rgba[(size_t(2 * y + 1) * a.w + 2 * x + 1) * 4]};
+                            uint8_t* o = &hlf.rgba[(size_t(y) * hlf.w + x) * 4];
+                            const int as = q[0][3] + q[1][3] + q[2][3] + q[3][3];
+                            for (int ch = 0; ch < 3; ++ch)  // (alpha-weighted, so the sea's transparent texels do not darken the coast)
+                                o[ch] = as ? uint8_t((q[0][ch] * q[0][3] + q[1][ch] * q[1][3] + q[2][ch] * q[2][3] + q[3][ch] * q[3][3]) / as) : 0;
+                            o[3] = uint8_t(as / 4);
+                        }
+                    mips.push_back(std::move(hlf));
+                }
+                src = &mips[m];
+            }
+            c.Blit(*src, dx, dy, d, d);
+        }
+        {
+            std::lock_guard<std::mutex> tk(in->tiles.mu);
+            if (gen == in->tiles.gen) in->tiles.made.insert(k);
+        }
+        return send(c);
+    }
     if (k.rfind("alt:", 0) == 0 && k.size() > 6) {  // alt:<u|d>:<key>: that marker with the game's arrow up or down on it
         std::vector<uint8_t> px;
         uint32_t w = 0, h = 0;
@@ -2167,6 +2369,25 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         const int is = int(r * 1.48f);
         if (const ffr::Image* ck = img("FFRS/Content/UI/Textures/Icon/MAP/ICON_MAP_L_Check.uasset")) c.Blit(*ck, int(cx) - is / 2, int(cx) - is / 2, is, is);
         if (both) side_badge(c, 100, 100, 22);
+        return send(c);
+    }
+    if (k.rfind("cur:", 0) == 0 && k.size() >= 5) {  // cur:<0 free | 1 on a place>: the world map's cursor (a 120 px square)
+        ffr::Canvas c(120, 120);
+        const bool on = k[4] == '1';
+        const ffr::Rgba col = on ? kGold : ffr::C(0xFF5EC4E6), shade = ffr::C(0x90000000);
+        const float r = on ? 38.f : 22.f;  // on a place: around its pin (60 px)
+        c.Ring(60, 60, r - 3.5f, r + 3.5f, shade);
+        c.Ring(60, 60, r - 2.f, r + 2.f, col);
+        for (int q = 0; q < 4; ++q) {  // four ticks pointing in, as a sight
+            const double a = q * M_PI / 2 + (on ? M_PI / 4 : 0), ux = std::cos(a), uy = std::sin(a);
+            const float o = r + (on ? 16.f : 18.f), in_ = r + 4.f, w = on ? 9.f : 7.f;
+            c.Triangle(float(60 + ux * (o + 2)) - float(uy) * (w + 2), float(60 + uy * (o + 2)) + float(ux) * (w + 2),
+                       float(60 + ux * (o + 2)) + float(uy) * (w + 2), float(60 + uy * (o + 2)) - float(ux) * (w + 2),
+                       float(60 + ux * (in_ - 2)), float(60 + uy * (in_ - 2)), shade);
+            c.Triangle(float(60 + ux * o) - float(uy) * w, float(60 + uy * o) + float(ux) * w, float(60 + ux * o) + float(uy) * w,
+                       float(60 + uy * o) - float(ux) * w, float(60 + ux * in_), float(60 + uy * in_), col);
+        }
+        if (!on) c.Disc(60, 60, 5.f, shade), c.Disc(60, 60, 3.5f, col);
         return send(c);
     }
     if (k.rfind("arrow:", 0) == 0 && k.size() >= 9) {  // arrow:<m|s|p|b (main, side, tracked side, both)>:<15 degree step, 0 = right, clockwise>
@@ -2400,6 +2621,12 @@ EdenDsmodBool LoadImage(void* p, const EdenDsmodHostApi* host, const char* key, 
             if (q.name.empty() && !q.name_src.empty()) {
                 q.name = in->assets.English(q.name_ns, q.name_src);
             }
+        auto english = [&](ffr::TextRef& t) { if (t.text.empty() && !t.src.empty()) t.text = in->assets.English(t.ns, t.src); };
+        for (auto& [k, t] : s.libra_text) english(t);  // the Libra's labels and the enemies' texts, the same way
+        for (auto& e : s.enemies) {
+            english(e.name);
+            for (auto& t : e.traits) english(t);
+        }
         ffr::Canvas c(ffr::kW, ffr::kH);
         if (!art) {
             ffr::Background(c);

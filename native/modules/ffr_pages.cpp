@@ -403,7 +403,7 @@ HeaderSpec HeaderOf(const GameState& s, const View& v) {
     h.device = DeviceLines(s);
     if (v.tab == kTabBattle && s.in_battle) {  // (the battle's switch on the right of the title)
         h.title = s.result.showing ? "Victory" : "Battle";
-        h.title_w = kViewSwitchX - 92 - 16;
+        h.title_w = (s.result.showing ? kViewSwitchX : kViewSwitch3X) - 92 - 16;
     } else if (v.tab == kTabDialog) {
         h.title = DialogHeading(s).front();
     } else {
@@ -1929,22 +1929,24 @@ TargetSheet TargetOf(const Art& a, const GameState& s, int i) {
 }
 
 namespace {
-// The header's two-way switch (the battle's Commands / Turn Order, the victory's Rewards / Report): each half with its icon
-void ViewSwitch(Canvas& c, const Art& a, const char* const (&names)[2], const char* const (&icons)[2], int view) {
-    for (int i = 0; i < 2; ++i) {
-        const int x = kViewSwitchX + i * (kViewSwitchW + 8), y = kViewSwitchY;
+// The header's switch (the battle's Commands / Turn Order / Enemies, the victory's Rewards / Report): each part with its icon
+template <int N>
+void ViewSwitch(Canvas& c, const Art& a, const char* const (&names)[N], const char* const (&icons)[N], int view) {
+    const int x0 = N == 3 ? kViewSwitch3X : kViewSwitchX, w = N == 3 ? kViewSwitch3W : kViewSwitchW;
+    for (int i = 0; i < N; ++i) {
+        const int x = x0 + i * (w + 8), y = kViewSwitchY;
         const bool on = i == view;
-        c.Fill(x, y, kViewSwitchW, kViewSwitchH, on ? C(0xE02A5568) : C(0xA0101C26));
-        if (on) c.GradientV(x, y, kViewSwitchW, kViewSwitchH / 2, C(0x30FFFFFF), C(0x00FFFFFF));
-        c.Frame(x, y, kViewSwitchW, kViewSwitchH, 2, on ? kGold : kLineDim);
-        if (on) c.Fill(x + 16, y + kViewSwitchH - 6, kViewSwitchW - 32, 3, kGold);
-        int tx = x + kViewSwitchW / 2;
+        c.Fill(x, y, w, kViewSwitchH, on ? C(0xE02A5568) : C(0xA0101C26));
+        if (on) c.GradientV(x, y, w, kViewSwitchH / 2, C(0x30FFFFFF), C(0x00FFFFFF));
+        c.Frame(x, y, w, kViewSwitchH, 2, on ? kGold : kLineDim);
+        if (on) c.Fill(x + 16, y + kViewSwitchH - 6, w - 32, 3, kGold);
+        int tx = x + w / 2;
         if (const Image* ic = a.image(Ui(icons[i]))) { c.BlitFit(*ic, x + 16, y + 14, 44, 44, on ? 1.f : 0.5f); tx += 22; }
-        c.Text(*a.bold, names[i], tx, y + 47, 28, on ? kInk : kInkDim, Align::Center, float(kViewSwitchW - 70), kShadow);
+        c.Text(*a.bold, names[i], tx, y + 47, N == 3 ? 26 : 28, on ? kInk : kInkDim, Align::Center, float(w - 70), kShadow);
     }
 }
-constexpr const char* kBattleViews[2] = {"Commands", "Turn Order"};
-constexpr const char* kBattleIcons[2] = {"Icon/Menu/ICON_Battle_Fight", "Menu/T_Btl_TimelineMoreIcon"};
+constexpr const char* kBattleViews[3] = {"Commands", "Turn Order", "Enemies"};
+constexpr const char* kBattleIcons[3] = {"Icon/Menu/ICON_Battle_Fight", "Menu/T_Btl_TimelineMoreIcon", "Menu/T_Btl_SkillResistIcon_00"};
 constexpr const char* kVictoryViews[2] = {"Rewards", "Report"};
 constexpr const char* kVictoryIcons[2] = {"Icon/Menu/ICON_Menu_GILL", "Icon/Menu/ICON_Battle_Fight"};
 
@@ -2120,6 +2122,323 @@ void TurnOrder(Canvas& c, const GameState& s, const Art& a) {
         if (items[i].unit == -2) continue;  // a gap
         if (items[i].phase == 2 && items[i].unit < 0) ResonanceRow(c, s, a, x, y, colw, rh - 8, ++number, items[i].next);
         else TurnRow(c, s, a, x, y, colw, rh - 8, items[i].unit, ++number, items[i].next, items[i].phase == 1);
+    }
+}
+
+// ---- The enemies (what the game's Libra shows) ----
+// One page per kind of enemy in the battle, chosen on a row of chips. Only what the player has found out shows: an entry the game's
+// DA_BtlLibra marks as needing analysis shows the game's own "no data" mark until Libra was used on that kind; an element affinity
+// shows once Libra was used, or once the party hit that kind with the element (the save's analyzedElments, as the game does).
+std::string LibraLabel(const GameState& s, const std::string& key, const char* fallback) {
+    const auto it = s.libra_text.find(key);
+    return it == s.libra_text.end() || it->second.text.empty() ? std::string(fallback) : PlainText(it->second.text);
+}
+std::string Txt(const TextRef& t) { return PlainText(t.text); }
+
+const Image* EnemyFace(const Art& a, const EnemyInfo& e) {
+    if (e.face <= 0) return nullptr;
+    char buf[16];
+    std::snprintf(buf, sizeof buf, "mons%04d", e.face);
+    return a.image(Ui(std::string("Icon/Unit_Face_Timeline/ICON_UnitFace_") + buf));
+}
+
+std::string EnemyName(const Art& a, const EnemyInfo& e) {
+    const std::string n = Txt(e.name);
+    return n.empty() ? UnitName(a, e.id) : n;
+}
+
+// Not found out yet: a "?" in a grey disc (d across) at (x, y), as the game's own Libra window marks it
+int NoData(Canvas& c, const Art& a, int x, int y, int d) {
+    const float r = d * .5f, cx = x + r, cy = y + r;
+    c.Disc(cx, cy, r, C(0xFF56646E));
+    c.Disc(cx, cy, r - 2, C(0xFF2B353D));
+    c.Text(*a.bold, "?", cx, cy + d * 0.25f, d * 0.72f, kInkDim, Align::Center);
+    return d;
+}
+
+// The game's resistance icon for an eResistance (Menu/T_Btl_SkillResistIcon_<n>)
+const Image* ResistIcon(const Art& a, int res) {
+    static const char* kIcon[6] = {nullptr, "00", "03", "01", "02", "01"};  // weak, halved, null, absorb, (reflect)
+    return res > 0 && res < 6 ? a.image(Ui(std::string("Menu/T_Btl_SkillResistIcon_") + kIcon[res])) : nullptr;
+}
+const Image* ElementIcon(const Art& a, int el) {
+    static const char* kElem[9] = {"", "Fire", "Ice", "Wind", "Ground", "Thunder", "Water", "Light", "Dark"};
+    return el > 0 && el < 9 ? a.image(Ui(std::string("Icon/Menu/ICON_Menu_") + kElem[el])) : nullptr;
+}
+
+// One line of the Libra table: its label on the left, a faint band behind and a rule under it (as the game's window draws them)
+void LibraRow(Canvas& c, const Art& a, const std::string& label, int x, int y, int w, int h, bool band, int label_w = 0, float px = 28) {
+    if (band) c.Fill(x, y, w, h, C(0x30FFFFFF));
+    c.Fill(x, y + h - 1, w, 1, C(0x40FFFFFF));
+    c.Text(*a.regular, label, x + 14, y + h / 2 + px * 0.36f, px, kInk, Align::Left, float((label_w ? label_w : w / 2) - 14), kShadow);
+}
+// The affinity icons left to right from x (each sz across, the element's badge in its corner), "-" when the kind has none
+void AffinityIcons(Canvas& c, const Art& a, const EnemyInfo& e, int x, int y, int sz, float px) {
+    if (e.affinities.empty()) { c.Text(*a.bold, "-", x + 4, y + sz / 2 + px * 0.36f, px, kInkDim); return; }
+    const int b = sz * 9 / 16;
+    for (const auto& f : e.affinities) {
+        if (const Image* ri = ResistIcon(a, f.resistance)) c.BlitFit(*ri, x, y, sz, sz);
+        const int bx = x + sz - b / 2 - 2, by = y + sz - b + sz / 16;
+        if (!f.known) NoData(c, a, bx, by, b);
+        else if (const Image* ei = ElementIcon(a, f.element)) c.BlitFit(*ei, bx, by, b, b);
+        x += sz + b / 2 + 8;
+    }
+}
+
+// The conditions it cannot be given, right-aligned at xr (sz across), a rule when none
+void ImmuneIcons(Canvas& c, const Art& a, const EnemyInfo& e, int xr, int xmin, int cy, int sz) {
+    if (e.immune.empty()) { c.Fill(xr - std::min(150, xr - xmin), cy, std::min(150, xr - xmin), 2, C(0xC0FFFFFF)); return; }
+    static const char* kStatus[19] = {"", "Poison", "Darkness", "Sleep", "Silence", "Paralysis", "Confusion", "Stone", "Charm", "Stop",
+                                      "Berserk", "DeathSentence", "Slow", "", "", "ATKDOWN", "DEFDOWN", "MAGDOWN", "MENDOWN"};
+    int sx = xr - sz;
+    for (auto it = e.immune.rbegin(); it != e.immune.rend() && sx >= xmin; ++it) {
+        const int st = *it;
+        const Image* ic = st > 0 && st < 19 && kStatus[st][0] ? a.image(Ui(std::string("Icon/Menu/ICON_BST_") + kStatus[st])) : nullptr;
+        if (!ic) continue;
+        c.BlitFit(*ic, sx, cy - sz / 2, sz, sz);
+        sx -= sz + 4;
+    }
+}
+
+// A kind's name bar: face, name, level, and under the name how many stand and whether Libra was used
+void CardHeader(Canvas& c, const GameState& s, const Art& a, const EnemyInfo& e, int x, int y, int w, int h) {
+    c.GradientH(x, y, w, h, C(0xF0000000), C(0x50000000));
+    const int fd = h - 8;
+    c.Fill(x + 4, y + 4, fd, fd, kFoeBack);
+    if (const Image* f = EnemyFace(a, e)) c.BlitFit(*f, x + 4, y + 4, fd, fd);
+    c.Frame(x + 4, y + 4, fd, fd, 2, e.boss ? kGold : kFoe);
+    const float np = std::clamp(h * 0.42f, 22.f, 32.f), sp = std::clamp(h * 0.3f, 17.f, 22.f);
+    const std::string lv = LibraLabel(s, "Level", "Lv.") + std::to_string(e.level);
+    const float lvw = a.regular->Measure(lv, np);
+    const int nx = x + fd + 16;
+    c.Text(*a.bold, EnemyName(a, e), nx, y + h * 0.5f, np, kInk, Align::Left, float(x + w - 24 - lvw - nx), kShadow);
+    c.Text(*a.regular, lv, x + w - 12, y + h * 0.5f, np, kInk, Align::Right, 0, kShadow);
+    std::string sub = e.alive == 0 ? "Defeated" : e.count > 1 ? (e.alive == e.count ? "x" + std::to_string(e.count) : std::to_string(e.alive) + " of " + std::to_string(e.count) + " standing") : "";
+    if (e.boss) sub = sub.empty() ? "Boss" : "Boss  -  " + sub;
+    if (!e.analyzed) sub = sub.empty() ? "Not analyzed" : sub + "  -  Not analyzed";
+    c.Text(*a.regular, sub, nx, y + h * 0.5f + sp + 6, sp, e.analyzed ? kFoeInk : kInkDim, Align::Left, float(w - fd - 28));
+}
+
+// Each of the kind's HP in the area (x, y, w, h): its letter when there are more (A, B, .. as the game names them), a bar, and the numbers
+// once Libra was used (before it the game shows only the battlefield's bars). The down ones dimmed, with KO.
+void HpUnits(Canvas& c, const Art& a, const EnemyInfo& e, int x, int y, int w, int h, bool numbers) {
+    const int n = int(e.units.size());
+    if (n == 0) return;
+    int cols = 1;
+    while (cols < n && h / ((n + cols - 1) / cols) < 26) ++cols;
+    const int rows = (n + cols - 1) / cols, cw = w / cols, lh = h / rows;
+    const float px = std::clamp(lh * 0.62f, 16.f, 28.f);
+    int widest = 0;
+    for (const auto& u : e.units) widest = std::max(widest, u.max_hp);
+    const int tw = numbers ? int(a.bold->Measure(Num(widest) + "/" + Num(widest), px)) + 12 : int(a.bold->Measure("KO", px)) + 12;
+    for (int i = 0; i < n; ++i) {
+        const EnemyInfo::Unit& u = e.units[size_t(i)];
+        const int cx = x + (i % cols) * cw, mid = y + (i / cols) * lh + lh / 2;
+        const bool down = u.hp <= 0;
+        int bx = cx;
+        if (n > 1) {
+            const int d = std::min(lh - 6, 26);
+            c.Disc(cx + d / 2.f, float(mid), d / 2.f, down ? C(0xFF4A3434) : C(0xFFB0302C));
+            c.Text(*a.bold, std::string(1, char('A' + std::min(i, 25))), cx + d / 2.f, mid + d * 0.3f, d * 0.8f, down ? kInkFaint : kInk, Align::Center);
+            bx += d + 8;
+        }
+        const int bw = cx + cw - 10 - tw - bx, bh = std::clamp(lh / 5, 6, 12);
+        if (bw > 16) Bar(c, bx, mid - bh / 2, bw, bh, u.hp, u.max_hp, down ? kInkFaint : kFoe, kFoeBack);
+        const std::string t = down ? "KO" : numbers ? Num(u.hp) + "/" + Num(u.max_hp) : "";
+        if (!t.empty()) c.Text(*a.bold, t, cx + cw - 10, mid + px * 0.36f, px, down ? kInkFaint : kInk, Align::Right, 0, kShadow);
+    }
+}
+
+// One kind of enemy as a card at (x, y, w, h). Wide: the Libra table on the left (affinities, HP, type, resistances), traits and items on
+// the right. Narrow: all of it in one column, HP and type sharing a line. Rows grow with the card, the game's Libra entries in its order.
+void LibraCard(Canvas& c, const GameState& s, const Art& a, const EnemyInfo& e, int x, int y, int w, int h, bool wide) {
+    Panel(c, a, x, y, w, h);
+    const bool an = e.analyzed;
+    const int pad = 10;
+    const int inner = h - 2 * pad;
+    // the row unit: wide = header 1.2 + affinities 1.3 + 3 rows on the left, 8 rows of 0.85 (+ a rule) on the right; narrow = all in one column
+    const int u = wide ? std::clamp(int((inner - 8) / 7.0), 28, 76) : std::clamp(int((inner - 16) / 11.4), 26, 64);
+    const float lp = std::clamp(u * 0.5f, 18.f, 28.f), vp = lp;
+    const int hh = u * 6 / 5, ah = u * 13 / 10;
+    auto value_right = [&](const std::string& t, int xr, int yy, int rh, int maxw) {
+        c.Text(*a.regular, t, xr, yy + rh / 2 + vp * 0.36f, vp, kInk, Align::Right, float(maxw), kShadow);
+    };
+    auto unknown_right = [&](int xr, int yy, int rh) { const int d = std::min(rh - 8, 40); NoData(c, a, xr - d, yy + (rh - d) / 2, d); };
+    const int lx = x + pad;
+    const int lw = wide ? (w - 2 * pad) * 46 / 100 : w - 2 * pad;
+    int yy = y + pad;
+    CardHeader(c, s, a, e, lx, yy, lw, hh);
+    yy += hh + 4;
+    const int aw = std::min(int(a.regular->Measure(LibraLabel(s, "Resistance", "Affinities"), lp)) + 30, lw / 2);
+    LibraRow(c, a, LibraLabel(s, "Resistance", "Affinities"), lx, yy, lw, ah, true, aw, lp);
+    {
+        const int sz = std::min(ah - 12, 64);
+        AffinityIcons(c, a, e, lx + aw, yy + (ah - sz) / 2 - sz / 16, sz, vp);
+    }
+    yy += ah;
+    const int xr = lx + lw - 12;
+    {
+        const int hl = std::max(int(a.regular->Measure(LibraLabel(s, "HP", "HP"), lp)) + 34, lw / 5);
+        LibraRow(c, a, LibraLabel(s, "HP", "HP"), lx, yy, lw, u, false, hl, lp);
+        HpUnits(c, a, e, lx + hl, yy + 3, xr + 10 - lx - hl, u - 6, an);
+        yy += u;
+        LibraRow(c, a, LibraLabel(s, "Race", "Type"), lx, yy, lw, u, true, lw / 3, lp);
+        if (an) value_right(e.race > 0 ? LibraLabel(s, "race" + std::to_string(e.race), "-") : "-", xr, yy, u, lw / 2); else unknown_right(xr, yy, u);
+        yy += u;
+    }
+    const std::string rl = LibraLabel(s, "Condition.Invalid", "Resistances");
+    const int rlw = int(a.regular->Measure(rl, lp)) + 30;
+    LibraRow(c, a, rl, lx, yy, lw, u, !wide, rlw, lp);
+    if (an) ImmuneIcons(c, a, e, xr, lx + rlw, yy + u / 2, std::min(u - 10, 44)); else unknown_right(xr, yy, u);
+    yy += u;
+    // Traits, then the items: on the right of a wide card, below in a narrow one
+    int rx = lx, rw = lw;
+    if (wide) rx = lx + lw + 16, rw = x + w - pad - rx, yy = y + pad;
+    else yy += 6;
+    const int rh = wide ? (y + h - pad - yy - 8) / 8 : (y + h - pad - yy - 8) / 8;
+    const int labw = std::min(int(rw * 0.34f), 200), vx = rx + labw;
+    static const char* kTraitKey[4] = {"Characteristic.1", "Characteristic.2", "Characteristic.3", "Characteristic.4"};
+    static const char* kTraitName[4] = {"Trait 1", "Trait 2", "Trait 3", "Trait 4"};
+    const float rp = std::clamp(rh * 0.5f, 17.f, 26.f);
+    const int nd = std::min(rh - 8, 34);
+    for (int i = 0; i < 4; ++i, yy += rh) {
+        LibraRow(c, a, LibraLabel(s, kTraitKey[i], kTraitName[i]), rx, yy, rw, rh, i % 2 == 0, labw - 8, rp);
+        const std::string t = size_t(i) < e.traits.size() ? Txt(e.traits[size_t(i)]) : "";
+        if (i > 0 && !an) NoData(c, a, vx, yy + (rh - nd) / 2, nd);
+        else c.Text(*a.regular, t.empty() ? "-" : t, vx, yy + rh / 2 + rp * 0.36f, rp, kInk, Align::Left, float(rx + rw - vx - 8), kShadow);
+    }
+    c.Fill(rx, yy + 3, rw, 2, C(0x50FFFFFF));
+    yy += 8;
+    struct ItemRow { const char* key; const char* fallback; int id; };
+    const ItemRow items[4] = {{"NormalDrop", "Items Dropped", e.drop}, {"RareDrop", "Rare Drop", e.rare_drop},
+                              {"NormalSteal", "Stealable Items", e.steal}, {"RareSteal", "Rare Stealable", e.rare_steal}};
+    for (int i = 0; i < 4; ++i, yy += rh) {
+        LibraRow(c, a, LibraLabel(s, items[i].key, items[i].fallback), rx, yy, rw, rh, i % 2 == 0, labw - 8, rp);
+        if (!an) NoData(c, a, vx, yy + (rh - nd) / 2, nd);
+        else if (items[i].id < 0) c.Text(*a.regular, "-", vx, yy + rh / 2 + rp * 0.36f, rp, kInk);
+        else {
+            int tx = vx;
+            if (const Image* ic = a.image(ItemIcon(items[i].id))) c.BlitFit(*ic, vx, yy + (rh - nd) / 2, nd, nd), tx += nd + 8;
+            c.Text(*a.regular, ItemName(a, items[i].id), tx, yy + rh / 2 + rp * 0.36f, rp, kInk, Align::Left, float(rx + rw - tx - 8), kShadow);
+        }
+    }
+    if (e.alive == 0) c.Fill(x, y, w, h, C(0x90000000));  // all of that kind are down
+}
+
+// Two or more kinds: every one at once. Two or three as wide cards one above the other; four or more in two columns
+void LibraCards(Canvas& c, const GameState& s, const Art& a) {
+    const int n = std::min<int>(int(s.enemies.size()), 8), top = kHeaderH + 14, bottom = kH - 12, gap = 10;
+    if (n <= 3) {
+        const int h = (bottom - top - gap * (n - 1)) / n;
+        for (int i = 0; i < n; ++i) LibraCard(c, s, a, s.enemies[size_t(i)], 20, top + i * (h + gap), kW - 40, h, true);
+        return;
+    }
+    const int rows = (n + 1) / 2, w = (kW - 40 - gap) / 2, h = (bottom - top - gap * (rows - 1)) / rows;
+    for (int i = 0; i < n; ++i) LibraCard(c, s, a, s.enemies[size_t(i)], 20 + (i % 2) * (w + gap), top + (i / 2) * (h + gap), w, h, false);
+}
+
+
+
+void Libra(Canvas& c, const GameState& s, const View& v, const Art& a) {
+    if (s.enemies.empty()) {
+        Panel(c, a, 200, 420, kW - 400, 160);
+        c.Text(*a.title, "No enemies", kW / 2, 494, 40, kInk, Align::Center, 0, kShadow);
+        c.Text(*a.regular, "They show here once the battle's units are read.", kW / 2, 544, 26, kInkDim, Align::Center);
+        return;
+    }
+    (void)v;
+    if (s.enemies.size() > 1) { LibraCards(c, s, a); return; }
+    // One kind: the game's Libra window as it is, with the room to spare
+    const EnemyInfo& e = s.enemies[0];
+    const bool an = e.analyzed;
+    const int top = kHeaderH + 18;
+    Panel(c, a, 30, top, kW - 60, kH - 14 - top);
+    const int x0 = 50, x1 = kW - 50, lw = 720;  // the table's left block, and the whole width below it
+    const int rr = 60, ah = 118, rh = 54;
+    const float k = 1.f;                        // the reticle's scale
+    int y = top + 18;
+    // The name bar: name, then the level on the right
+    c.GradientH(x0, y, lw, 54, C(0xF0000000), C(0x60000000));
+    c.Text(*a.bold, EnemyName(a, e), x0 + 12, y + 39, 32, kInk, Align::Left, float(lw - 160), kShadow);
+    c.Text(*a.regular, LibraLabel(s, "Level", "Lv.") + std::to_string(e.level), x0 + lw - 12, y + 39, 30, kInk, Align::Right, 0, kShadow);
+    y += 60;
+    // Affinities: each element the kind does not take normally, its resistance icon with the element in the corner ("?" until found out)
+    LibraRow(c, a, LibraLabel(s, "Resistance", "Affinities"), x0, y, lw, ah, true);
+    {
+        int ix = x0 + lw - 14 - 76;
+        if (e.affinities.empty()) c.Text(*a.bold, "-", x0 + lw - 20, y + ah - 26, 30, kInkDim, Align::Right);
+        for (auto it = e.affinities.rbegin(); it != e.affinities.rend(); ++it, ix -= 84) {
+            if (const Image* ri = ResistIcon(a, it->resistance)) c.BlitFit(*ri, ix, y + ah - 74, 64, 64);
+            const int bx = ix + 40, by = y + ah - 42;
+            if (!it->known) NoData(c, a, bx, by, 36);
+            else if (const Image* ei = ElementIcon(a, it->element)) c.BlitFit(*ei, bx, by, 38, 38);
+        }
+    }
+    y += ah;
+    // HP, type, the conditions it cannot be given
+    LibraRow(c, a, LibraLabel(s, "HP", "HP"), x0, y, lw, rr, false);
+    HpUnits(c, a, e, x0 + 160, y + 4, lw - 166, rr - 8, an);
+    y += rr;
+    LibraRow(c, a, LibraLabel(s, "Race", "Type"), x0, y, lw, rr, true);
+    if (an) c.Text(*a.regular, e.race > 0 ? LibraLabel(s, "race" + std::to_string(e.race), "-") : "-", x0 + lw - 16, y + rr / 2 + 11, 30, kInk, Align::Right, float(lw / 2), kShadow);
+    else NoData(c, a, x0 + lw - 16 - 40, y + rr / 2 - 20, 40);
+    y += rr;
+    LibraRow(c, a, LibraLabel(s, "Condition.Invalid", "Resistances"), x0, y, lw, rr, false);
+    if (!an) NoData(c, a, x0 + lw - 16 - 40, y + rr / 2 - 20, 40);
+    else if (e.immune.empty()) c.Fill(x0 + lw - 186, y + rr / 2, 170, 2, C(0xC0FFFFFF));
+    else {
+        static const char* kStatus[19] = {"", "Poison", "Darkness", "Sleep", "Silence", "Paralysis", "Confusion", "Stone", "Charm", "Stop",
+                                          "Berserk", "DeathSentence", "Slow", "", "", "ATKDOWN", "DEFDOWN", "MAGDOWN", "MENDOWN"};
+        int sx = x0 + lw - 16 - 46;
+        for (auto it = e.immune.rbegin(); it != e.immune.rend() && sx > x0 + 240; ++it) {
+            const int st = *it;
+            const Image* ic = st > 0 && st < 19 && kStatus[st][0] ? a.image(Ui(std::string("Icon/Menu/ICON_BST_") + kStatus[st])) : nullptr;
+            if (!ic) continue;
+            c.BlitFit(*ic, sx, y + rr / 2 - 23, 46, 46);
+            sx -= 50;
+        }
+    }
+    // The face in the Libra's reticle, beside the table
+    {
+        const float cx = (x0 + lw + x1) / 2.f, cy = top + 18 + (y + rr - top - 18) / 2.f - (an ? 0 : 14);
+        const Rgba line = C(0xC0FFFFFF);
+        c.Ring(cx, cy, 120 * k, 123 * k, line);
+        c.Ring(cx, cy, 104 * k, 106 * k, C(0x90FFFFFF));
+        const int t0 = int(110 * k), tl = int(40 * k);
+        c.Fill(int(cx) - 1, int(cy) - t0 - tl, 2, tl, line), c.Fill(int(cx) - 1, int(cy) + t0, 2, tl, line);
+        c.Fill(int(cx) - t0 - tl, int(cy) - 1, tl, 2, line), c.Fill(int(cx) + t0, int(cy) - 1, tl, 2, line);
+        const int fd = int(160 * k);
+        if (const Image* f = EnemyFace(a, e)) c.BlitFit(*f, int(cx) - fd / 2, int(cy) - fd / 2, fd, fd);
+        if (!an) c.Text(*a.regular, "Not analyzed", cx, cy + t0 + tl + 26, 22, kInkDim, Align::Center);
+    }
+    y += rr + 14;
+    c.Fill(x0, y, x1 - x0, 2, C(0x60FFFFFF));
+    y += 6;
+    // Traits: the first shows from the start, the others once Libra was used; "-" where the kind has none
+    static const char* kTraitKey[4] = {"Characteristic.1", "Characteristic.2", "Characteristic.3", "Characteristic.4"};
+    static const char* kTraitName[4] = {"Trait 1", "Trait 2", "Trait 3", "Trait 4"};
+    const int vx = x0 + 210;
+    for (int i = 0; i < 4; ++i, y += rh) {
+        LibraRow(c, a, LibraLabel(s, kTraitKey[i], kTraitName[i]), x0, y, x1 - x0, rh, i % 2 == 0, 190);
+        const std::string t = size_t(i) < e.traits.size() ? Txt(e.traits[size_t(i)]) : "";
+        if (i > 0 && !an) NoData(c, a, vx, y + rh / 2 - 18, 36);
+        else c.Text(*a.regular, t.empty() ? "-" : t, vx, y + rh / 2 + 10, 28, kInk, Align::Left, float(x1 - vx - 16), kShadow);
+    }
+    y += 10;
+    c.Fill(x0, y, x1 - x0, 2, C(0x60FFFFFF));
+    y += 6;
+    struct ItemRow { const char* key; const char* fallback; int id; };
+    const ItemRow items[4] = {{"NormalDrop", "Items Dropped", e.drop}, {"RareDrop", "Rare Drop", e.rare_drop},
+                              {"NormalSteal", "Stealable Items", e.steal}, {"RareSteal", "Rare Stealable", e.rare_steal}};
+    for (int i = 0; i < 4 && y + rh <= kH - 20; ++i, y += rh) {
+        LibraRow(c, a, LibraLabel(s, items[i].key, items[i].fallback), x0, y, x1 - x0, rh, i % 2 == 0, 190);
+        if (!an) NoData(c, a, vx, y + rh / 2 - 18, 36);
+        else if (items[i].id < 0) c.Text(*a.regular, "-", vx, y + rh / 2 + 10, 28, kInk);
+        else {
+            int tx = vx;
+            if (const Image* ic = a.image(ItemIcon(items[i].id))) c.BlitFit(*ic, vx, y + rh / 2 - 18, 36, 36), tx += 44;
+            c.Text(*a.regular, ItemName(a, items[i].id), tx, y + rh / 2 + 10, 28, kInk, Align::Left, float(x1 - tx - 16), kShadow);
+        }
     }
 }
 
@@ -3024,6 +3343,11 @@ void ComposePage(Canvas& c, const GameState& s, const View& v, const Art& a) {
     if (v.tab == kTabBattle && s.in_battle && v.battle_view == 1) {
         ViewSwitch(c, a, kBattleViews, kBattleIcons, 1);
         TurnOrder(c, s, a);
+        return;
+    }
+    if (v.tab == kTabBattle && s.in_battle && v.battle_view == 2) {
+        ViewSwitch(c, a, kBattleViews, kBattleIcons, 2);
+        Libra(c, s, v, a);
         return;
     }
     if (v.tab == kTabBattle && s.in_battle) ViewSwitch(c, a, kBattleViews, kBattleIcons, 0);

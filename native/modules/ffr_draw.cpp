@@ -149,6 +149,14 @@ void Canvas::Disc(float cx, float cy, float r, Rgba c) {
             if (cov > 0) Blend(i, j, c, cov);
         }
 }
+void Canvas::Ring(float cx, float cy, float r0, float r1, Rgba c) {
+    for (int j = int(cy - r1 - 1); j <= int(cy + r1 + 1); ++j)
+        for (int i = int(cx - r1 - 1); i <= int(cx + r1 + 1); ++i) {
+            const float d = std::sqrt((i + .5f - cx) * (i + .5f - cx) + (j + .5f - cy) * (j + .5f - cy));
+            const float cov = std::min(std::clamp(r1 - d + .5f, 0.f, 1.f), std::clamp(d - r0 + .5f, 0.f, 1.f));
+            if (cov > 0) Blend(i, j, c, cov);
+        }
+}
 void Canvas::Triangle(float x0, float y0, float x1, float y1, float x2, float y2, Rgba c) {
     const int minx = int(std::floor(std::min({x0, x1, x2}))), maxx = int(std::ceil(std::max({x0, x1, x2})));
     const int miny = int(std::floor(std::min({y0, y1, y2}))), maxy = int(std::ceil(std::max({y0, y1, y2})));

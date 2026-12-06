@@ -18,7 +18,7 @@ OVERLAPS = {
        for state in ("items", "items_eq", "items_list")},
 }
 # Touch targets for the list, drawer and view controls: at least 64 px on each side
-MIN_SIDE, SIZED = 64, {"bview0", "bview1", "vview0", "vview1", "drawer0", "drawer1", "mrow", "hide_quests", "hide_interactive", "dsort0", "dsort1", "dsort2", "dsort3", "draces", "dfilter0", "dfilter1", "drow", "drail", "irow", "dearlier", "dlatest"}
+MIN_SIDE, SIZED = 64, {"bview0", "bview1", "bview2", "vview0", "vview1", "drawer0", "drawer1", "mrow", "hide_quests", "hide_interactive", "dsort0", "dsort1", "dsort2", "dsort3", "draces", "dfilter0", "dfilter1", "drow", "drail", "irow", "dearlier", "dlatest"}
 
 
 def gate_open(gate, values):

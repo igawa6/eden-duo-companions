@@ -131,6 +131,17 @@ uint64_t GameState::Hash() const {
     for (auto& u : result.units) mix(&u.id, sizeof(int) * 6), mix(&u.dead, 1);  // (field by field: the struct has padding)
     for (auto& w : result.visions) mix(&w, sizeof w);
     for (auto& i : result.items) mix(&i, sizeof i);
+    for (auto& e : enemies) {  // (the texts come with the id; the HP and what is known change)
+        const int v[6] = {e.id, e.count, e.alive, e.hp, e.defeated, e.known};
+        mix(v, sizeof v), mix(&e.analyzed, 1), mix(&e.known_save, 1);
+        for (auto& f : e.affinities) mix(&f.element, 1), mix(&f.resistance, 1), mix(&f.known, 1);
+        for (auto& u : e.units) mix(&u.hp, 4), mix(&u.max_hp, 4), mix(&u.staggered, 1);
+        const size_t n = e.name.text.size() + e.name.src.size();
+        mix(&n, sizeof n);
+    }
+    size_t labels = 0;  // (the Libra's labels come in once the battle UI has loaded)
+    for (auto& [k, t] : libra_text) labels += !t.text.empty() || !t.src.empty();
+    mix(&labels, sizeof labels);
     mix(&result.enemies_ok, 1), mix(result.enemies.data(), result.enemies.size() * sizeof(int));
     mix(&stats.on, 1), mix(&stats.partial, 1), mix(&stats.records_ok, 1);
     const uint64_t took = stats.end_ms ? stats.end_ms - stats.start_ms : 0;  // (fixed once the results show)
@@ -326,6 +337,13 @@ void Reader::Scan() {
                 continue;
             }
             if (cn == "StringTable") { tables[Name(h.name)] = {a, h.cls, uint32_t(h.index)}; continue; }
+            if (cn == "CPP_DA_BtlLibra" || cn == "CPP_DA_UI_Race" || cn == "CPP_DA_UI_Resistance") {  // the Libra's data (ReadLibra)
+                const std::string n = Name(h.name);
+                if (n == "DA_BtlLibra") libra_da_ = {a, h.cls, uint32_t(h.index)};
+                else if (n == "DA_UI_Race") race_da_ = {a, h.cls, uint32_t(h.index)};
+                else if (n == "DA_UI_Resistance") resist_da_ = {a, h.cls, uint32_t(h.index)};
+                continue;
+            }
             if (cn == "CPP_VM_BattleResult" || cn == "WBP_Btl_ResultLayout_C") {  // the battle results: their data, their layout
                 if (Name(h.name).rfind("Default__", 0) != 0) (cn == "CPP_VM_BattleResult" ? rvm : rlay) = {a, h.cls, uint32_t(h.index)};
                 continue;
@@ -1503,6 +1521,10 @@ namespace {
 constexpr uint64_t kVmStack = 0x88, kVmFocus = 0x100, kVmDisplay = 0x199;
 constexpr uint64_t kListKeys = 0x98;  // (a list's BtlCmdVM is at +0x28)
 constexpr uint64_t kUnitVmParam = 0x1a0, kUnitVmTarget = 0x1ba;  // CPP_VM_BtlUnitParam: BtlUnitParam, TargetSelectState
+constexpr uint64_t kUnitVmAnalyzed = 0x1b8, kUnitVmElemResist = 0x100;  // its bIsAnalyzed, and CPP_VM_UnitParam.ElemResistDataList
+// CPP_VM_UnitParam.HitPointVM (a CPP_VM_Point: CurrentPoint +0xb8, MaxPoint +0xbc). Its MaxPoint is the max HP the game shows (with the
+// battle's level scaling and the equipment); the unit parameter's own +0x120 is the bare value (an enemy's 300 where the game shows 480)
+constexpr uint64_t kUnitVmHpVm = 0x90, kPointMax = 0xbc;
 struct Focus {
     uint8_t state, pad[3];
     int32_t entry;
@@ -2959,6 +2981,161 @@ Property MapDangerProperty(uint64_t row_struct, const MemRead& read, const NameO
     return danger.size == 1 || danger.size == 4 ? danger : Property{};
 }
 
+TextRef Reader::ReadTextRef(uint64_t ftext) {
+    TextRef t;
+    t.text = FTextString(ftext, 512);
+    if (t.text.empty()) StringTableSource(ftext, t.ns, t.src);
+    return t;
+}
+
+namespace {
+constexpr uint64_t kSaveUnits = 0x70;  // CPP_MuchaGameSaveData.unitList: TArray<SaveData_Unit 0x60>
+// UNIT_PARAMETER (the row the live unit parameter holds at +0xc8)
+constexpr uint64_t kRowName = 0x10, kRowSaveId = 0x34, kRowLevel = 0x38, kRowRace = 0x41, kRowMaxHp = 0x58, kRowElemRes = 0x80,
+                   kRowStatusRes = 0xd0, kRowBoss = 0x150, kRowDrop = 0x15c, kRowRareDrop = 0x164, kRowSteal = 0x16c,
+                   kRowRareSteal = 0x170, kRowFace = 0x188, kRowTraits = 0x190;
+constexpr uint64_t kFTextSize = 0x18;
+} // namespace
+
+void Reader::ReadLibra(GameState& s) {
+    const uint64_t now = NowMs();
+    bool missing = false;
+    for (BattleUnit& b : s.battle) {  // the max HP the game shows, from each unit's view model
+        const auto it = b.param ? unit_vms_.find(b.param) : unit_vms_.end();
+        if (it == unit_vms_.end() || g_.Get<uint64_t>(it->second + kUnitVmParam) != b.param) { missing = true; continue; }
+        const uint64_t hp = g_.Get<uint64_t>(it->second + kUnitVmHpVm);
+        const int32_t mx = hp ? g_.Get<int32_t>(hp + kPointMax) : 0;
+        if (mx > 0 && mx < 10000000) b.max_hp = mx;
+    }
+    // The labels, once the assets are there (they load with the battle UI), again while any is still empty
+    if (now - libra_text_ms_ > 3000 && (libra_text_.empty() || std::any_of(libra_text_.begin(), libra_text_.end(), [](const auto& e) { return e.second.text.empty() && e.second.src.empty(); }))) {
+        libra_text_ms_ = now;
+        if (Alive(libra_da_))  // EntryStyleMap +0xc0: Map<GameplayTag, BtlLibraEntryStyle 0x40> (element 0x50; the style's Name at +8)
+            ForEachMap(g_, libra_da_.addr + 0xc0, 0x50, [&](uint64_t e) {
+                const std::string tag = Name(g_.Get<uint32_t>(e));
+                const std::string k = tag.rfind("UI.Battle.Libra.Entry.Style.", 0) == 0 ? tag.substr(28) : tag;
+                libra_text_[k] = ReadTextRef(e + 8 + 8);
+                return true;
+            });
+        if (Alive(race_da_))  // RacePropertyMap +0x30: Map<eRace, UIRaceProperty {Name}> (element 0x20)
+            ForEachMap(g_, race_da_.addr + 0x30, 0x20, [&](uint64_t e) {
+                libra_text_["race" + std::to_string(g_.Get<uint8_t>(e))] = ReadTextRef(e + 8);
+                return true;
+            });
+        if (Alive(resist_da_))  // ResistancePropertyMap +0x40: Map<eResistance, UIResistanceProperty {Name, ..}> (element 0x48)
+            ForEachMap(g_, resist_da_.addr + 0x40, 0x48, [&](uint64_t e) {
+                libra_text_["res" + std::to_string(g_.Get<uint8_t>(e))] = ReadTextRef(e + 8);
+                return true;
+            });
+    }
+    s.libra_text = libra_text_;
+    // The kinds of enemy in the battle, in the order they stand
+    std::vector<EnemyInfo> out;
+    for (const BattleUnit& b : s.battle) {
+        if (!b.enemy || !b.param) continue;
+        auto it = std::find_if(out.begin(), out.end(), [&](const EnemyInfo& e) { return e.id == b.id; });
+        if (it == out.end()) {
+            EnemyInfo& r = libra_rows_[b.id];
+            const bool texts_missing = r.name.text.empty() && r.name.src.empty();
+            if (r.id != b.id || (texts_missing && now - libra_rows_ms_[b.id] > 3000)) {
+                libra_rows_ms_[b.id] = now;
+                const uint64_t row = b.param + kUpRow;
+                r = EnemyInfo{};
+                r.id = b.id;
+                r.save_id = g_.Get<int32_t>(row + kRowSaveId);
+                r.level = g_.Get<int32_t>(row + kRowLevel);
+                r.race = g_.Get<uint8_t>(row + kRowRace);
+                r.max_hp = g_.Get<int32_t>(row + kRowMaxHp);
+                r.boss = g_.Get<uint8_t>(row + kRowBoss) & 1;
+                r.face = g_.Get<int32_t>(row + kRowFace);
+                r.name = ReadTextRef(row + kRowName);
+                ForEachMap(g_, row + kRowElemRes, 0xc, [&](uint64_t e) {  // Map<eElement, eResistance>
+                    uint8_t kv[2] = {};
+                    if (g_.Read(e, kv, 2) && kv[0] < 9) r.resist[kv[0]] = kv[1];
+                    return true;
+                });
+                ForEachMap(g_, row + kRowStatusRes, 0x10, [&](uint64_t e) {  // Map<eUnitStatusCondition, int percent>
+                    if (g_.Get<int32_t>(e + 4) >= 100) r.immune.push_back(g_.Get<uint8_t>(e));
+                    return true;
+                });
+                std::sort(r.immune.begin(), r.immune.end());
+                auto item = [&](uint64_t off) { const int32_t v = g_.Get<int32_t>(row + off); return v > 0 ? v : -1; };
+                r.drop = item(kRowDrop), r.rare_drop = item(kRowRareDrop), r.steal = item(kRowSteal), r.rare_steal = item(kRowRareSteal);
+                const TArr tr = g_.Get<TArr>(row + kRowTraits);
+                for (int32_t i = 0; tr.data && i < tr.num && i < 8; ++i) r.traits.push_back(ReadTextRef(tr.data + kFTextSize * uint64_t(i)));
+            }
+            out.push_back(r);
+            it = out.end() - 1;
+        }
+        ++it->count;
+        it->units.push_back({std::max(0, b.hp), b.max_hp > 0 ? b.max_hp : b.hp, b.staggered});
+        if (b.hp > 0) {
+            if (!it->alive) it->hp = b.hp, it->max_hp = b.max_hp > 0 ? b.max_hp : it->max_hp;
+            ++it->alive;
+        }
+    }
+    // What the save knows of them (about once a second: Libra and a hit with an element change it during the battle)
+    if (now - libra_save_ms_ > 900) {
+        libra_save_ms_ = now;
+        libra_known_.clear();
+        const uint64_t save = g_.Get<uint64_t>(save_mgr_.addr + kSaveMgrGameSave);
+        const TArr ul = save ? g_.Get<TArr>(save + kSaveUnits) : TArr{};
+        if (ul.data && ul.num > 0 && ul.num < 8192) {
+            std::vector<uint8_t> b(size_t(ul.num) * 0x60);
+            if (g_.Read(ul.data, b.data(), b.size()))
+                for (int32_t i = 0; i < ul.num; ++i) {
+                    int32_t sid, def;
+                    std::memcpy(&sid, &b[size_t(i) * 0x60], 4);
+                    if (std::none_of(out.begin(), out.end(), [&](const EnemyInfo& e) { return e.save_id == sid; })) continue;
+                    std::memcpy(&def, &b[size_t(i) * 0x60 + 8], 4);
+                    Known k;
+                    k.analyzed = b[size_t(i) * 0x60 + 4] & 1;
+                    k.defeated = def;
+                    ForEachMap(g_, ul.data + 0x60ull * uint64_t(i) + 0x10, 0xc, [&](uint64_t e) {  // Map<eElement, bool>
+                        uint8_t kv[2] = {};
+                        if (g_.Read(e, kv, 2) && kv[0] < 16 && (kv[1] & 1)) k.known |= uint16_t(1u << kv[0]);
+                        return true;
+                    });
+                    libra_known_[sid] = k;
+                }
+        }
+    }
+    for (EnemyInfo& e : out) {
+        const auto k = libra_known_.find(e.save_id);
+        if (k == libra_known_.end()) continue;
+        e.known_save = true, e.analyzed = k->second.analyzed, e.defeated = k->second.defeated, e.known = k->second.known;
+    }
+    // What the battle knows now: the save only takes Libra and the elements found out when the battle ends, the units' view models
+    // (CPP_VM_BtlUnitParam bIsAnalyzed +0x1b8, ElemResistDataList +0x100: UIUnitElemResistData {element, resistance,
+    // bIsAnalyzed} 3 bytes each) have them at once, and the game's Libra window shows from them
+    for (EnemyInfo& e : out) {
+        uint64_t vm = 0;
+        for (const BattleUnit& b : s.battle) {
+            if (!b.enemy || b.id != e.id || !b.param) continue;
+            const auto it = unit_vms_.find(b.param);
+            if (it != unit_vms_.end() && g_.Get<uint64_t>(it->second + kUnitVmParam) == b.param) { vm = it->second; break; }
+        }
+        if (vm) {
+            e.analyzed = e.analyzed || (g_.Get<uint8_t>(vm + kUnitVmAnalyzed) & 1);
+            const TArr l = g_.Get<TArr>(vm + kUnitVmElemResist);
+            uint8_t buf[3 * 16] = {};
+            if (l.num >= 0 && l.num <= 16 && (l.num == 0 || (l.data && g_.Read(l.data, buf, size_t(l.num) * 3)))) {
+                for (int32_t i = 0; i < l.num; ++i) {
+                    const uint8_t el = buf[i * 3], res = buf[i * 3 + 1];
+                    const bool known = e.analyzed || (buf[i * 3 + 2] & 1) || (el < 16 && (e.known >> el & 1));
+                    if (known && el < 16) e.known |= uint16_t(1u << el);
+                    e.affinities.push_back({el, res, known});
+                }
+                continue;
+            }
+        } else missing = true;
+        for (int el = 1; el <= 8; ++el)  // (no view model: the table row, and what the save knows)
+            if (e.resist[el]) e.affinities.push_back({uint8_t(el), e.resist[el], e.analyzed || (e.known >> el & 1)});
+    }
+    if (missing && now - last_vm_find_ms_ > 500) last_vm_find_ms_ = now, FindUnitVms(s);
+    s.enemies = std::move(out);
+}
+
 void Reader::LoadMapRows() {
     if (rows_loaded_) return;
     size_t n = 0;
@@ -3116,6 +3293,7 @@ void Reader::Update(const EdenDsmodHostApi* host, GameState& out) {
     if (battle_.addr) ReadBattle(out);
     if (out.save_ok) ReadTableEnemies(out);
     if (out.in_battle) ReadMenu(out);
+    if (out.in_battle) ReadLibra(out);
     if (out.in_battle) ReadResult(out);
     if (out.in_battle && !out.result.showing) ReadTimeline(out);  // (the results: the battle is won, its turns are over)
     else turn_now_.clear(), turn_next_.clear(), acting_ = {-1, -1};
