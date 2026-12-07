@@ -253,7 +253,7 @@ any widget.
 | `hide_bind`, `keep_min`, `keep_max`, `hide_eq`, `need_bind` | — | | Visibility. `hide_eq` must be an integer; a string there **throws** |
 | `tap_block`, `input_block` | false | | Absorb touches |
 | `x_bind`, `y_bind`, `x_scale`, `y_scale` | — | | Offset the widget by a published value |
-| `anim` | — | | Animation (`ParseWidgetAnim`): `bind` (required gate), `group`, `from` (right/left/top/bottom/fade/`widget:<id>`), `ms` (≤5000), `easing`, `box` |
+| `anim` | — | | Animation (`ParseWidgetAnim`): `bind` (required gate), `group`, `from` (right/left/top/bottom/fade/`widget:<id>`), `ms` (≤5000), `easing` (`linear`, `ease_in`, `ease_out`, `ease_in_out`; `back_out` since 27, which overshoots the end once and settles on it; an older runtime warns and uses its default easing), `box` |
 | `haptic` | — | | Per-widget haptic override |
 | `outline`, `outline_px` | none, 2 | 15 | Game-font text: an outline ring of `outline_px` px (0–12) in the `outline` colour (§3.14) |
 | `rise` | 0 | 15 | Game-font text: digit *i* is drawn *i* × `rise` px higher (−8 to 8) (§3.14) |
@@ -467,7 +467,7 @@ same keys as a `page` action. A bind fires on the edge into or out of `equals`.
 the data file; a data-file entry with the same `name` replaces the manifest entry. Each entry has
 a `name` and exactly one form. Evaluation checks the forms in this order:
 `any_eq` > `select` > `hold_last_nonzero` > `cmp` > `all_nonzero` / `any_nonzero` > `countdown`
-> `expr` > `terms`.
+> `expr` > `ease` / `pulse` > `terms`.
 
 | Form | Since | Keys | Result |
 |---|---|---|---|
@@ -479,9 +479,11 @@ a `name` and exactly one form. Evaluation checks the forms in this order:
 | all_nonzero / any_nonzero | | list of names | 1 or 0. Fails closed if any source is missing |
 | countdown | 16 | `countdown` (constant or name), `now` (name, default `"@clock.epoch"`) | max(0, target − now); missing when either side is missing |
 | expr | 17 | `expr` (string), `floor` / `round` | The expression's value (below) |
+| ease | 27 | `ease` (source name), `ms` (default 200, 0..60000), `easing` (default `ease_out`), `floor` / `round` | Follows the source; a changed source moves from the value now shown to the new one over `ms`. Missing when the source is missing |
+| pulse | 27 | `pulse` (source name), `ms` (default 200, 0..60000), `from` (default 1000), `peak` (default 1150), `peak_at` (0..1, default 0.4), `easing` (default `ease_out`), `floor` / `round` | `from` at rest; a changed source plays `from` to `peak` and back. Publishes `from` while the source is missing |
 
-An older runtime ignores `countdown` and `expr`; such an entry then has no form and publishes
-`add` (default 0). Declare the matching `min_runtime`.
+An older runtime ignores `countdown`, `expr`, `ease` and `pulse`; such an entry then has no form and publishes
+`add` (default 0). Declare the matching `min_runtime` (27 for `ease` and `pulse`).
 
 **`expr` (runtime 17, `mod_expr.cpp`).** The expression is compiled once at load.
 
@@ -516,9 +518,38 @@ An older runtime ignores `countdown` and `expr`; such an entry then has no form 
 {"name":"boot_timer","countdown":300,"now":"@game.seconds"}                        // runtime 16
 {"name":"hp_pct","expr":"hp * 100 / max(hp_max, 1)","floor":true}                 // runtime 17
 {"name":"night","expr":"@clock.hour >= 19 || @clock.hour < 6"}                    // runtime 17
+{"name":"hp.eased","ease":"hp","ms":280,"easing":"ease_out"}                       // runtime 27
+{"name":"coins.shown","ease":"coins","ms":400,"easing":"ease_in_out","round":true} // runtime 27
+{"name":"count.pop","pulse":"count","ms":200,"from":1000,"peak":1150,"peak_at":0.4} // runtime 27
 ```
 
-The runtime 16 and 17 lines are illustrations, not from a shipped package.
+The runtime 16, 17 and 27 lines are illustrations, not from a shipped package.
+
+**`ease` and `pulse` (runtime 27, `mod_ease.h`).** Both follow a source value in real time (the
+steady clock, read when the entry is evaluated), so a move lasts `ms` whatever the frame rate.
+
+- **`ease`.** The first time the source is read, the entry publishes it as it is, with no motion.
+  When the source later changes, the entry moves from the value it is showing now to the new
+  value over `ms`, along `easing` (`linear`, `ease_in`, `ease_out`, `ease_in_out`, `back_out`).
+  If the source changes again during a move, the new move starts from the value on screen, not
+  from the old target. When the source is missing the entry is missing; when it comes back, that
+  is a first sight again and the value jumps. `ms` 0 never moves. `floor` / `round` apply to the
+  published value, not to the motion: use `"round": true` for a counting number.
+- **`pulse`.** At rest the entry publishes `from`. First sight of the source does not pulse. When
+  the source changes, the value goes from `from` to `peak` over the first `peak_at` of `ms`
+  (along `easing`), then back to `from` over the rest (`ease_in_out`), and rests. A change during
+  a pulse plays it again from rest. While the source is missing the entry publishes `from`. The
+  defaults suit a `scale_bind` pop (1000 = 1x, peak 1.15x, §3.15).
+- **What is published.** Like other derived values, an eased value is published as a float
+  (exact) and as an integer (truncated). A **bar** whose `bind` names an `ease` or `pulse` entry
+  fills from the float form, so it moves by fractions of a unit (fill px = width × value / max,
+  truncated to whole pixels, as before). Any other bar, and every other widget, reads the integer
+  as before: a value widget shows the integer, so use `round`.
+- **Redraw.** While any `ease` or `pulse` entry is moving, the page counts as animating, like a
+  group slide: it republishes at `anim_hz`, and stops (cost 0) once every entry has settled. The
+  settled value is published once. Only the widgets that read the eased value are redrawn.
+- **Volatile.** An entry is re-evaluated in the post-tap pass only when its source is.
+- **Both keys.** An entry with both `ease` and `pulse` is an `ease` entry.
 
 ### 3.11 Image, font and data sources
 
@@ -1034,6 +1065,7 @@ package format:
 | 23 | `sysfont:` source: the console's shared system fonts as TrueType bytes, real firmware only (empty otherwise), for Korean / Chinese text a game takes from the firmware; a module's `read_romfs` reads it |
 | 24 | The module texture readback extension (with its render-target / sRGB / UNORM / redrawn selector flags) and the manifest's `module.texture_readback` (MODULE_GUIDE §2.7); map overlay `mask_bind` |
 | 25 | Pane geometry: `@screen.pane_w` / `pane_h` / `orientation` / `mode`, published for a package that names them and answered to a module's `get_i64` / `get_text` regardless (same rule as `@device.*` / `@perf.*`). Optional alternate canvas `canvas_alt` (`{"w","h","when"}`) plus per-widget and per-scroll-region `rect_alt` and per-widget `wrap_width_alt` (a label's `wrap_width` swapped alongside `rect_alt`), the runtime switching canvases by aspect fit, debounced, with module state and the current page preserved. Virtual button tokens `L3` / `R3` (aliases `StickL` / `StickR`) for a `button` action. The `view_zoom_step` action: a generic map/image `pan_zoom` +/- zoom step about the view's own current centre, clamped to its zoom limits and follow/pan bounds, like a pinch of that size. A `pan_zoom` gesture's own live finger, read-only: `@view_touch_x:<id>` / `@view_touch_y:<id>` (canvas px, absent with no finger down) and `@view_touch_down:<id>` (1/0, always answered), next to `@view_zoom`/`@view_pan_x`/`@view_pan_y`. Module ABI 1 unchanged Image widget `src_hold: false` opts out of the last-known-good picture hold and cross-fade. Map overlays hold their last picture/mask while a replacement decodes; overlay `src_hold: false` opts out. |
+| 27 | Derived `ease` and `pulse` (§3.10); a bar bound to one fills from its float value; the `back_out` easing. Module ABI 1 unchanged |
 
 Runtimes 14 and 15 were first released together, so the outline, rise and chord keys, whose exact
 version the source does not record, are listed under 15.
