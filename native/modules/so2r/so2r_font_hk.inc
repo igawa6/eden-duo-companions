@@ -96,7 +96,7 @@ bool FontBuild(const EdenDsmodHostApi* h) {
     F.pages = page + 1;
     F.found = found;
     F.uniform = false;
-    F.line = static_cast<uint32_t>(RoundF(static_cast<float>(f.line100) / 200.0f));
+    F.line = static_cast<uint32_t>(RoundF(static_cast<float>(f.ascent100) / 200.0f));
     if (F.line < 8) F.line = 13;
     F.ok = true;
     F.err = 0;

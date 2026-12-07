@@ -1171,7 +1171,8 @@ def build(diag, region="us"):
 
 
 def localize_hk(m):
-    """2x text scale (the HK font is 2x downsampled) and the HK font pages."""
+    """HK font pages and fixed labels. The host scales a glyph by text_scale*5/line_height,
+    so the 2x-downsampled font keeps the US text_scale and reports half the US line height."""
     m["font"] = "module:fontdata"
     m["font_atlas"] = "module:fontpage_{p}"
     m["font_page_h"] = 1024
@@ -1191,9 +1192,7 @@ def localize_hk(m):
     def walk(o):
         if isinstance(o, dict):
             for k, v in list(o.items()):
-                if k in ("text_scale", "text_min_scale") and isinstance(v, (int, float)):
-                    o[k] = v * 2
-                elif k == "text" and isinstance(v, str) and v in labels:
+                if k == "text" and isinstance(v, str) and v in labels:
                     o[k] = labels[v]
                 elif k == "title" and isinstance(v, str) and v in labels:
                     o[k] = labels[v]

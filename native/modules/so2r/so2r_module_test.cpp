@@ -663,7 +663,7 @@ int main(int argc, char** argv) {
         CHECK(dext->load_data(inst, &h, "module:fontdata", nullptr, data_sink));
         CHECK(fext->decode_font(inst, g_data.data(), g_data.size(), nullptr, font_sink));
 #ifdef SO2R_HK
-        CHECK(g_line == 26 && g_first == 0 && g_glyphs.size() == 0x10000);
+        CHECK(g_line == 16 && g_first == 0 && g_glyphs.size() == 0x10000);
         CHECK(ext->load_image(inst, &h, "module:fontpage_0", nullptr, img_sink) && g_iw == 1024 && g_ih == 1024);
         int nz0 = 0; for (size_t i = 0; i < g_img.size(); i += 4) nz0 += g_img[i + 3] != 0;
         CHECK(nz0 > 1000);

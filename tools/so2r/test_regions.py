@@ -43,7 +43,25 @@ def test_us_manifest_unchanged():
     assert m["load_plan"] == "plans/<build>.json", m["load_plan"]
 
 
+def test_hk_text_scale_matches_us():
+    def scales(o, out):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k in ("text_scale", "text_min_scale"):
+                    out.append((k, v))
+                else:
+                    scales(v, out)
+        elif isinstance(o, list):
+            for v in o:
+                scales(v, out)
+        return out
+    us = scales(generate("us"), [])
+    hk = scales(generate("hk"), [])
+    assert us == hk, "HK text scales must stay at the US values (the font is scaled by line_height, not 2x)"
+
+
 if __name__ == "__main__":
     test_hk_manifest_identity()
     test_us_manifest_unchanged()
+    test_hk_text_scale_matches_us()
     print("ok: SO2R region manifests")
