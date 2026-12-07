@@ -24,6 +24,7 @@ class Font {
 public:
     bool Load(std::vector<uint8_t> ttf);
     bool ok() const { return ok_; }
+    bool Has(uint32_t cp) const;  // the font has a glyph for this code point
     // Width in px of UTF-8 text at pixel height px.
     float Measure(const std::string& s, float px) const;
     struct Impl;
@@ -51,6 +52,8 @@ public:
     void GradientH(int x, int y, int w, int h, Rgba left, Rgba right);
     void Frame(int x, int y, int w, int h, int t, Rgba c);
     void Disc(float cx, float cy, float r, Rgba c);
+    // A circle's outline: the band between radii r0 and r1, antialiased on both edges.
+    void Ring(float cx, float cy, float r0, float r1, Rgba c);
     void Triangle(float x0, float y0, float x1, float y1, float x2, float y2, Rgba c);
     // Bilinear scaled blit of src (sx,sy,sw,sh) into (dx,dy,dw,dh), alpha-multiplied and tinted.
     void Blit(const Image& src, int dx, int dy, int dw, int dh, float alpha = 1.f, Rgba tint = {255, 255, 255, 255},
@@ -74,7 +77,7 @@ private:
     void Blend(int x, int y, Rgba c, float cov);
     int w_, h_;
     std::vector<uint8_t> px_;
-    int cx0_ = 0, cy0_ = 0, cx1_ = 1 << 30, cy1_ = 1 << 30;
+    int cx0_ = 0, cy0_ = 0, cx1_ = w_, cy1_ = h_;
     int fx0_ = 0, fx1_ = 0;
 };
 

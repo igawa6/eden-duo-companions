@@ -4,9 +4,6 @@
  "name": "FINAL FANTASY RESONANCE dual screen",
  "min_runtime": 25,
  "requires_module": true,
- "module": {
-  "texture_readback": true
- },
  "load_plan": "guest/<build>/load-plan.json",
  "canvas_w": 1240,
  "canvas_h": 1080,
@@ -33,6 +30,26 @@
    "kind": "module",
    "action": "tab",
    "argument": 3
+  },
+  "tab4": {
+   "kind": "module",
+   "action": "tab",
+   "argument": 4
+  },
+  "tab5": {
+   "kind": "module",
+   "action": "tab",
+   "argument": 5
+  },
+  "party_next": {
+   "kind": "module",
+   "action": "party_page",
+   "argument": 1
+  },
+  "party_previous": {
+   "kind": "module",
+   "action": "party_page",
+   "argument": -1
   },
   "member0": {
    "kind": "module",
@@ -154,6 +171,29 @@
    "action": "travel_cancel",
    "argument": 0
   },
+  "mrow": {
+   "kind": "module",
+   "action": "mrow",
+   "argument": "$payload"
+  },
+  "drawer0": {
+   "kind": "module",
+   "action": "drawer",
+   "argument": 0
+  },
+  "drawer1": {
+   "kind": "module",
+   "action": "drawer",
+   "argument": 1
+  },
+  "hide_quests": {
+   "kind": "flag",
+   "flag": "ffr.hide_quests"
+  },
+  "hide_interactive": {
+   "kind": "flag",
+   "flag": "ffr.hide_interactive"
+  },
   "btap": {
    "kind": "module",
    "action": "btap",
@@ -169,15 +209,25 @@
    "flag": "ffr.turn_view",
    "value": 1
   },
-  "dscroll_back": {
+  "bview2": {
+   "kind": "flag",
+   "flag": "ffr.turn_view",
+   "value": 2
+  },
+  "vview0": {
    "kind": "module",
-   "action": "dscroll",
+   "action": "vview",
+   "argument": 0
+  },
+  "vview1": {
+   "kind": "module",
+   "action": "vview",
    "argument": 1
   },
-  "dscroll_fwd": {
+  "dearlier": {
    "kind": "module",
-   "action": "dscroll",
-   "argument": -1
+   "action": "dearlier",
+   "argument": "$payload"
   },
   "dlatest": {
    "kind": "module",
@@ -218,6 +268,56 @@
    "kind": "module",
    "action": "itap",
    "argument": "$payload"
+  },
+  "irow": {
+   "kind": "module",
+   "action": "irow",
+   "argument": "$payload"
+  },
+  "drow": {
+   "kind": "module",
+   "action": "drow",
+   "argument": "$payload"
+  },
+  "drail": {
+   "kind": "module",
+   "action": "drail",
+   "argument": "$payload"
+  },
+  "draces": {
+   "kind": "module",
+   "action": "draces",
+   "argument": 0
+  },
+  "dfilter0": {
+   "kind": "module",
+   "action": "dfilter",
+   "argument": 0
+  },
+  "dfilter1": {
+   "kind": "module",
+   "action": "dfilter",
+   "argument": 1
+  },
+  "dsort0": {
+   "kind": "module",
+   "action": "dsort",
+   "argument": 0
+  },
+  "dsort1": {
+   "kind": "module",
+   "action": "dsort",
+   "argument": 1
+  },
+  "dsort2": {
+   "kind": "module",
+   "action": "dsort",
+   "argument": 2
+  },
+  "dsort3": {
+   "kind": "module",
+   "action": "dsort",
+   "argument": 3
   },
   "qtap": {
    "kind": "module",
@@ -346,10 +446,14 @@
   }
  ],
  "flags": {
-  "ffr.turn_view": 0
+  "ffr.turn_view": 0,
+  "ffr.hide_quests": 0,
+  "ffr.hide_interactive": 0
  },
  "persist_flags": [
-  "ffr.turn_view"
+  "ffr.turn_view",
+  "ffr.hide_quests",
+  "ffr.hide_interactive"
  ],
  "enforce_gate": {
   "point": "ffr.drv.pending",
@@ -435,6 +539,14 @@
       }
      },
      {
+      "group": "dot",
+      "count": 256,
+      "x": "ffr.map.dot{i}.x",
+      "y": "ffr.map.dot{i}.y",
+      "icon_src_bind": "ffr.map.dot{i}.src",
+      "size": 52
+     },
+     {
       "group": "icon",
       "count": 64,
       "x": "ffr.map.icon{i}.x",
@@ -448,7 +560,7 @@
       "x": "ffr.map.goal{i}.x",
       "y": "ffr.map.goal{i}.y",
       "icon_src_bind": "ffr.map.goal{i}.src",
-      "size": 72
+      "size": 54
      },
      {
       "group": "arrow",
@@ -518,6 +630,54 @@
       "y": "ffr.map.isl5_{i}.y",
       "icon_src_bind": "ffr.map.isl5_{i}.src",
       "size_world": 181
+     },
+     {
+      "group": "wt3_",
+      "count": 20,
+      "x": "ffr.map.wt3_{i}.x",
+      "y": "ffr.map.wt3_{i}.y",
+      "icon_src_bind": "ffr.map.wt3_{i}.src",
+      "size_world": 512.0
+     },
+     {
+      "group": "wt4_",
+      "count": 20,
+      "x": "ffr.map.wt4_{i}.x",
+      "y": "ffr.map.wt4_{i}.y",
+      "icon_src_bind": "ffr.map.wt4_{i}.src",
+      "size_world": 256.0
+     },
+     {
+      "group": "wt5_",
+      "count": 20,
+      "x": "ffr.map.wt5_{i}.x",
+      "y": "ffr.map.wt5_{i}.y",
+      "icon_src_bind": "ffr.map.wt5_{i}.src",
+      "size_world": 128.0
+     },
+     {
+      "group": "wt6_",
+      "count": 20,
+      "x": "ffr.map.wt6_{i}.x",
+      "y": "ffr.map.wt6_{i}.y",
+      "icon_src_bind": "ffr.map.wt6_{i}.src",
+      "size_world": 64.0
+     },
+     {
+      "group": "wt7_",
+      "count": 20,
+      "x": "ffr.map.wt7_{i}.x",
+      "y": "ffr.map.wt7_{i}.y",
+      "icon_src_bind": "ffr.map.wt7_{i}.src",
+      "size_world": 32.0
+     },
+     {
+      "group": "wt8_",
+      "count": 20,
+      "x": "ffr.map.wt8_{i}.x",
+      "y": "ffr.map.wt8_{i}.y",
+      "icon_src_bind": "ffr.map.wt8_{i}.src",
+      "size_world": 16.0
      },
      {
       "group": "area0_",
@@ -631,12 +791,20 @@
       "size": 60
      },
      {
+      "group": "cur",
+      "count": 1,
+      "x": "ffr.map.cur{i}.x",
+      "y": "ffr.map.cur{i}.y",
+      "icon_src_bind": "ffr.map.cur{i}.src",
+      "size": 120
+     },
+     {
       "group": "goal",
       "count": 16,
       "x": "ffr.map.goal{i}.x",
       "y": "ffr.map.goal{i}.y",
       "icon_src_bind": "ffr.map.goal{i}.src",
-      "size": 72
+      "size": 54
      },
      {
       "group": "arrow",
@@ -670,7 +838,7 @@
      "rect": [
       0,
       968,
-      310,
+      206,
       112
      ],
      "color": "#00000000",
@@ -680,9 +848,9 @@
     {
      "type": "rect",
      "rect": [
-      310,
+      206,
       968,
-      310,
+      207,
       112
      ],
      "color": "#00000000",
@@ -692,9 +860,9 @@
     {
      "type": "rect",
      "rect": [
-      620,
+      413,
       968,
-      310,
+      207,
       112
      ],
      "color": "#00000000",
@@ -704,9 +872,9 @@
     {
      "type": "rect",
      "rect": [
-      930,
+      620,
       968,
-      310,
+      206,
       112
      ],
      "color": "#00000000",
@@ -716,49 +884,105 @@
     {
      "type": "rect",
      "rect": [
+      826,
+      968,
+      207,
+      112
+     ],
+     "color": "#00000000",
+     "on_tap": "tab4",
+     "need_bind": "ffr.tabs"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1033,
+      968,
+      207,
+      112
+     ],
+     "color": "#00000000",
+     "on_tap": "tab5",
+     "need_bind": "ffr.tabs"
+    },
+    {
+     "type": "rect",
+     "rect": [
       30,
       132,
       1180,
-      200
+      192
      ],
      "color": "#00000000",
      "on_tap": "member0",
-     "need_bind": "ffr.party_list"
+     "need_bind": "ffr.party_list",
+     "on_swipe_up": "party_next",
+     "on_swipe_down": "party_previous"
     },
     {
      "type": "rect",
      "rect": [
       30,
-      346,
+      338,
       1180,
-      200
+      192
      ],
      "color": "#00000000",
      "on_tap": "member1",
-     "need_bind": "ffr.party_list"
+     "need_bind": "ffr.party_list",
+     "on_swipe_up": "party_next",
+     "on_swipe_down": "party_previous"
     },
     {
      "type": "rect",
      "rect": [
       30,
-      560,
+      544,
       1180,
-      200
+      192
      ],
      "color": "#00000000",
      "on_tap": "member2",
-     "need_bind": "ffr.party_list"
+     "need_bind": "ffr.party_list",
+     "on_swipe_up": "party_next",
+     "on_swipe_down": "party_previous"
     },
     {
      "type": "rect",
      "rect": [
       30,
-      774,
+      750,
       1180,
-      200
+      192
      ],
      "color": "#00000000",
      "on_tap": "member3",
+     "need_bind": "ffr.party_list",
+     "on_swipe_up": "party_next",
+     "on_swipe_down": "party_previous"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      30,
+      942,
+      200,
+      26
+     ],
+     "color": "#00000000",
+     "on_tap": "party_previous",
+     "need_bind": "ffr.party_list"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1010,
+      942,
+      200,
+      26
+     ],
+     "color": "#00000000",
+     "on_tap": "party_next",
      "need_bind": "ffr.party_list"
     },
     {
@@ -772,17 +996,6 @@
      "color": "#00000000",
      "on_tap": "back",
      "need_bind": "ffr.party_detail"
-    },
-    {
-     "type": "image",
-     "rect": [
-      30,
-      128,
-      1180,
-      824
-     ],
-     "src": "module:ffr:bg:1180x824",
-     "need_bind": "ffr.map.town"
     },
     {
      "type": "map",
@@ -969,6 +1182,17 @@
       "lm"
      ],
      "marker_hit_px": 44
+    },
+    {
+     "type": "image",
+     "rect": [
+      560,
+      480,
+      120,
+      120
+     ],
+     "src": "module:ffr:cur:0",
+     "need_bind": "ffr.map.cur_free"
     },
     {
      "type": "image",
@@ -1214,6 +1438,240 @@
      "haptic": "light"
     },
     {
+     "type": "image",
+     "rect": [
+      108,
+      236,
+      440,
+      564
+     ],
+     "src_bind": "ffr.map.dm_src",
+     "need_bind": "ffr.map.dm_open"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      108,
+      236,
+      440,
+      564
+     ],
+     "color": "#00000000",
+     "need_bind": "ffr.map.dm_fit",
+     "input_block": true
+    },
+    {
+     "type": "rect",
+     "rect": [
+      108,
+      236,
+      440,
+      56
+     ],
+     "color": "#00000000",
+     "need_bind": "ffr.map.dm_more",
+     "input_block": true
+    },
+    {
+     "type": "image",
+     "rect": [
+      110,
+      292,
+      436,
+      92
+     ],
+     "src_bind": "ffr.map.dm.row{i}",
+     "src_hold": false,
+     "need_bind": "ffr.map.dm_open",
+     "repeat": 64,
+     "repeat_bind": "ffr.map.dm.n",
+     "repeat_dy": 92,
+     "id": "ffr_dm_{i}",
+     "scroll": {
+      "id": "ffr.map.dm",
+      "rect": [
+       110,
+       292,
+       436,
+       506
+      ],
+      "row_h": 92,
+      "count_bind": "ffr.map.dm.n",
+      "reset_bind": "ffr.map.drawer_reset",
+      "show_bind": "ffr.map.dm_open",
+      "fling": true,
+      "bar": "#FFE0B860",
+      "bar_track": "#40FFFFFF",
+      "bar_w": 6
+     },
+     "on_tap": "mrow",
+     "payload": "{i}"
+    },
+    {
+     "type": "image",
+     "rect": [
+      30,
+      476,
+      72,
+      128
+     ],
+     "src_bind": "ffr.map.dmh_src",
+     "need_bind": "ffr.map.dm"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      30,
+      472,
+      76,
+      136
+     ],
+     "color": "#00000000",
+     "on_tap": "drawer0",
+     "need_bind": "ffr.map.dm",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      652,
+      236,
+      440,
+      564
+     ],
+     "src_bind": "ffr.map.dl_src",
+     "need_bind": "ffr.map.dl_open"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      652,
+      236,
+      440,
+      564
+     ],
+     "color": "#00000000",
+     "need_bind": "ffr.map.dl_fit",
+     "input_block": true
+    },
+    {
+     "type": "rect",
+     "rect": [
+      652,
+      236,
+      440,
+      56
+     ],
+     "color": "#00000000",
+     "need_bind": "ffr.map.dl_more",
+     "input_block": true
+    },
+    {
+     "type": "image",
+     "rect": [
+      654,
+      292,
+      436,
+      92
+     ],
+     "src_bind": "ffr.map.dl.row{i}",
+     "src_hold": false,
+     "need_bind": "ffr.map.dl_open",
+     "repeat": 64,
+     "repeat_bind": "ffr.map.dl.n",
+     "repeat_dy": 92,
+     "id": "ffr_dl_{i}",
+     "scroll": {
+      "id": "ffr.map.dl",
+      "rect": [
+       654,
+       292,
+       436,
+       506
+      ],
+      "row_h": 92,
+      "count_bind": "ffr.map.dl.n",
+      "reset_bind": "ffr.map.drawer_reset",
+      "show_bind": "ffr.map.dl_open",
+      "fling": true,
+      "bar": "#FFE0B860",
+      "bar_track": "#40FFFFFF",
+      "bar_w": 6
+     }
+    },
+    {
+     "type": "image",
+     "rect": [
+      1138,
+      476,
+      72,
+      128
+     ],
+     "src_bind": "ffr.map.dlh_src",
+     "need_bind": "ffr.map.dl"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1134,
+      472,
+      76,
+      136
+     ],
+     "color": "#00000000",
+     "on_tap": "drawer1",
+     "need_bind": "ffr.map.dl",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1106,
+      652,
+      88,
+      88
+     ],
+     "src_bind": "ffr.map.hide_quests_src",
+     "need_bind": "ffr.map.toggles"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1100,
+      646,
+      100,
+      92
+     ],
+     "color": "#00000000",
+     "on_tap": "hide_quests",
+     "need_bind": "ffr.map.toggles",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1106,
+      750,
+      88,
+      88
+     ],
+     "src_bind": "ffr.map.hide_interactive_src",
+     "need_bind": "ffr.map.toggles"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1100,
+      744,
+      100,
+      92
+     ],
+     "color": "#00000000",
+     "on_tap": "hide_interactive",
+     "need_bind": "ffr.map.toggles",
+     "haptic": "light"
+    },
+    {
      "type": "rect",
      "rect": [
       0,
@@ -1229,9 +1687,9 @@
     {
      "type": "rect",
      "rect": [
-      640,
+      316,
       12,
-      286,
+      221,
       88
      ],
      "color": "#00000000",
@@ -1242,9 +1700,9 @@
     {
      "type": "rect",
      "rect": [
-      934,
+      545,
       12,
-      286,
+      221,
       88
      ],
      "color": "#00000000",
@@ -1255,16 +1713,89 @@
     {
      "type": "rect",
      "rect": [
-      440,
-      112,
-      800,
-      968
+      774,
+      12,
+      221,
+      88
+     ],
+     "color": "#00000000",
+     "on_tap": "bview2",
+     "need_bind": "ffr.in_battle",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      420,
+      12,
+      280,
+      88
+     ],
+     "color": "#00000000",
+     "on_tap": "vview0",
+     "need_bind": "ffr.victory",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      708,
+      12,
+      280,
+      88
+     ],
+     "color": "#00000000",
+     "on_tap": "vview1",
+     "need_bind": "ffr.victory",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      0,
+      118,
+      1240,
+      128
+     ],
+     "src_bind": "ffr.dlog.{i}",
+     "need_bind": "ffr.dialog",
+     "repeat": 512,
+     "repeat_bind": "ffr.dlog.n",
+     "repeat_dy": 128,
+     "on_tap": "dearlier",
+     "payload": "{i}",
+     "id": "ffr_dlog_{i}",
+     "scroll": {
+      "id": "ffr.dlog",
+      "rect": [
+       0,
+       118,
+       1240,
+       756
+      ],
+      "row_h": 1,
+      "count_bind": "ffr.dlog.h",
+      "follow_bind": "ffr.dlog.follow",
+      "reset_bind": "ffr.dlog.reset",
+      "show_bind": "ffr.dialog",
+      "fling": true,
+      "bar": "#FFE0B860",
+      "bar_track": "#40FFFFFF",
+      "bar_w": 6
+     }
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      878,
+      1240,
+      76
      ],
      "color": "#00000000",
      "on_tap": "dlatest",
      "need_bind": "ffr.dialog",
-     "on_swipe_down": "dscroll_back",
-     "on_swipe_up": "dscroll_fwd"
+     "haptic": "light"
     },
     {
      "type": "rect",
@@ -1325,9 +1856,306 @@
      "color": "#00000000",
      "on_tap": "itap",
      "need_bind": "ffr.items",
-     "payload": "$tap",
-     "on_swipe_up": "scroll_down",
-     "on_swipe_down": "scroll_up"
+     "payload": "$tap"
+    },
+    {
+     "type": "image",
+     "rect": [
+      30,
+      222,
+      1180,
+      84
+     ],
+     "src_bind": "ffr.items.row{i}",
+     "src_hold": false,
+     "need_bind": "ffr.items.use",
+     "repeat": 1024,
+     "repeat_bind": "ffr.items.n",
+     "repeat_dy": 84,
+     "on_tap": "irow",
+     "payload": "{i}",
+     "id": "ffr_use_{i}",
+     "scroll": {
+      "id": "ffr.items.use",
+      "rect": [
+       30,
+       222,
+       1180,
+       420
+      ],
+      "row_h": 84,
+      "count_bind": "ffr.items.n",
+      "reset_bind": "ffr.items.reset",
+      "show_bind": "ffr.items.use",
+      "fling": true,
+      "bar": "#FFE0B860",
+      "bar_track": "#40FFFFFF",
+      "bar_w": 6
+     }
+    },
+    {
+     "type": "image",
+     "rect": [
+      558,
+      388,
+      642,
+      112
+     ],
+     "src_bind": "ffr.items.row{i}",
+     "src_hold": false,
+     "need_bind": "ffr.items.eq",
+     "repeat": 1024,
+     "repeat_bind": "ffr.items.n",
+     "repeat_dy": 112,
+     "on_tap": "irow",
+     "payload": "{i}",
+     "id": "ffr_eq_{i}",
+     "scroll": {
+      "id": "ffr.items.eq",
+      "rect": [
+       558,
+       388,
+       642,
+       560
+      ],
+      "row_h": 112,
+      "count_bind": "ffr.items.n",
+      "reset_bind": "ffr.items.reset",
+      "show_bind": "ffr.items.eq",
+      "fling": true,
+      "bar": "#FFE0B860",
+      "bar_track": "#40FFFFFF",
+      "bar_w": 6
+     }
+    },
+    {
+     "type": "image",
+     "rect": [
+      30,
+      222,
+      1180,
+      84
+     ],
+     "src_bind": "ffr.items.row{i}",
+     "src_hold": false,
+     "need_bind": "ffr.items.list",
+     "repeat": 1024,
+     "repeat_bind": "ffr.items.n",
+     "repeat_dy": 84,
+     "on_tap": "irow",
+     "payload": "{i}",
+     "id": "ffr_list_{i}",
+     "scroll": {
+      "id": "ffr.items.list",
+      "rect": [
+       30,
+       222,
+       1180,
+       588
+      ],
+      "row_h": 84,
+      "count_bind": "ffr.items.n",
+      "reset_bind": "ffr.items.reset",
+      "show_bind": "ffr.items.list",
+      "fling": true,
+      "bar": "#FFE0B860",
+      "bar_track": "#40FFFFFF",
+      "bar_w": 6
+     }
+    },
+    {
+     "type": "image",
+     "rect": [
+      30,
+      276,
+      88,
+      68
+     ],
+     "src_bind": "ffr.dex.rail{i}",
+     "src_hold": false,
+     "need_bind": "ffr.dex.races",
+     "repeat": 32,
+     "repeat_bind": "ffr.dex.rails",
+     "repeat_dy": 68,
+     "on_tap": "drail",
+     "payload": "{i}",
+     "id": "ffr_rail_{i}",
+     "scroll": {
+      "id": "ffr.rail",
+      "rect": [
+       30,
+       276,
+       88,
+       676
+      ],
+      "row_h": 68,
+      "count_bind": "ffr.dex.rails",
+      "show_bind": "ffr.dex.races",
+      "fling": true
+     }
+    },
+    {
+     "type": "image",
+     "rect": [
+      126,
+      276,
+      404,
+      84
+     ],
+     "src_bind": "ffr.dex.row{i}",
+     "src_hold": false,
+     "need_bind": "ffr.dex.races",
+     "repeat": 640,
+     "repeat_bind": "ffr.dex.n",
+     "repeat_dy": 84,
+     "on_tap": "drow",
+     "payload": "{i}",
+     "id": "ffr_dex_{i}",
+     "scroll": {
+      "id": "ffr.dex",
+      "rect": [
+       126,
+       276,
+       404,
+       676
+      ],
+      "row_h": 1,
+      "count_bind": "ffr.dex.h",
+      "follow_bind": "ffr.dex.follow",
+      "reset_bind": "ffr.dex.reset",
+      "show_bind": "ffr.dex.races",
+      "fling": true,
+      "bar": "#FFE0B860",
+      "bar_track": "#40FFFFFF",
+      "bar_w": 6
+     }
+    },
+    {
+     "type": "image",
+     "rect": [
+      30,
+      276,
+      500,
+      84
+     ],
+     "src_bind": "ffr.dex.row{i}",
+     "src_hold": false,
+     "need_bind": "ffr.dex.flat",
+     "repeat": 640,
+     "repeat_bind": "ffr.dex.n",
+     "repeat_dy": 84,
+     "on_tap": "drow",
+     "payload": "{i}",
+     "id": "ffr_dexf_{i}",
+     "scroll": {
+      "id": "ffr.dex.flat",
+      "rect": [
+       30,
+       276,
+       500,
+       676
+      ],
+      "row_h": 1,
+      "count_bind": "ffr.dex.h",
+      "follow_bind": "ffr.dex.follow",
+      "reset_bind": "ffr.dex.reset",
+      "show_bind": "ffr.dex.flat",
+      "fling": true,
+      "bar": "#FFE0B860",
+      "bar_track": "#40FFFFFF",
+      "bar_w": 6
+     }
+    },
+    {
+     "type": "rect",
+     "rect": [
+      142,
+      204,
+      120,
+      64
+     ],
+     "color": "#00000000",
+     "on_tap": "draces",
+     "need_bind": "ffr.bestiary",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      266,
+      204,
+      120,
+      64
+     ],
+     "color": "#00000000",
+     "on_tap": "dfilter0",
+     "need_bind": "ffr.bestiary",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      390,
+      204,
+      120,
+      64
+     ],
+     "color": "#00000000",
+     "on_tap": "dfilter1",
+     "need_bind": "ffr.bestiary",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      30,
+      132,
+      125,
+      64
+     ],
+     "color": "#00000000",
+     "on_tap": "dsort0",
+     "need_bind": "ffr.bestiary",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      155,
+      132,
+      125,
+      64
+     ],
+     "color": "#00000000",
+     "on_tap": "dsort1",
+     "need_bind": "ffr.bestiary",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      280,
+      132,
+      125,
+      64
+     ],
+     "color": "#00000000",
+     "on_tap": "dsort2",
+     "need_bind": "ffr.bestiary",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      405,
+      132,
+      125,
+      64
+     ],
+     "color": "#00000000",
+     "on_tap": "dsort3",
+     "need_bind": "ffr.bestiary",
+     "haptic": "light"
     },
     {
      "type": "rect",

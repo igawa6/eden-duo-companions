@@ -1,0 +1,787 @@
+// Compile the native callback implementation into this host-only test translation unit.
+#include "0100606026F12000.cpp"
+#include <cassert>
+#include <set>
+
+// ---- The gates per state ----
+// What the module publishes in each representative state, from its own Sample: ffr_manifest_test.py runs
+// `dsmod-ffr-test gates` and checks the manifest's tap areas against them, state by state.
+namespace {
+struct GateHost {
+    EdenDsmodHostApi api{};
+    std::map<std::string, int64_t> ints;
+    std::map<std::string, std::string> texts;
+    std::set<std::string> floats;
+    int64_t turn_view = 0, hide_quests = 0, hide_interactive = 0;
+
+    GateHost() {
+        api.userdata = this;
+        api.publish_i64 = [](void* p, const char* k, int64_t v) { static_cast<GateHost*>(p)->ints[k] = v; };
+        api.publish_f64 = [](void* p, const char* k, double) { static_cast<GateHost*>(p)->floats.insert(k); };
+        api.publish_text = [](void* p, const char* k, const char* v) { static_cast<GateHost*>(p)->texts[k] = v; };
+        api.read_memory = [](void*, uint64_t, void*, size_t) -> EdenDsmodBool { return EDEN_DSMOD_FALSE; };
+        api.get_i64 = [](void* p, const char* k, int64_t fallback) -> int64_t {
+            const auto* h = static_cast<GateHost*>(p);
+            if (std::strcmp(k, "@flag:ffr.hide_quests") == 0) return h->hide_quests;
+            if (std::strcmp(k, "@flag:ffr.hide_interactive") == 0) return h->hide_interactive;
+            return std::strcmp(k, "@flag:ffr.turn_view") == 0 ? h->turn_view : fallback;
+        };
+    }
+};
+
+// Everything one sample publishes, with the map's two switches as given (on: that group hidden)
+GateHost Published(Instance& in, int64_t hide_quests = 0, int64_t hide_interactive = 0) {
+    GateHost h;
+    h.hide_quests = hide_quests, h.hide_interactive = hide_interactive;
+    in.ticks = 1;
+    Sample(&in, &h.api);
+    return h;
+}
+
+std::map<std::string, int64_t> Gates(Instance& in, int64_t turn_view = 0) {
+    GateHost h;
+    h.turn_view = turn_view;
+    in.ticks = 1;  // (not a full read: the state set here is published as it is)
+    Sample(&in, &h.api);
+    return h.ints;
+}
+
+ffr::GameState Loaded() {
+    ffr::GameState s;
+    s.in_game = s.save_ok = true;
+    s.party = {1001};
+    ffr::UnitState u;
+    u.id = 1001, u.hp = 100;
+    s.units.push_back(u);
+    return s;
+}
+
+// a town with the world behind it (the scope switch), or the world map itself; a place card open or not
+void MapState(Instance& in, bool world, bool world_view, int card) {
+    in.state = Loaded();
+    auto& m = in.state.map;
+    m.valid = true, m.world = world, m.map_id = world ? 1000 : 2010;
+    const ffr::Island island{1, "FFRS/Content/UI/Textures/MapCapture/Wld/Wld_1.uasset", 0, 0, 500, 500};
+    (world ? m.islands : m.world_islands) = {island};
+    if (!world) m.texture = "town", m.bw = m.bh = 100;
+    ffr::Landmark place;
+    place.map_id = 3000, place.visited = true;
+    m.landmarks = {place};
+    in.frame = Frame(m), in.wframe = WorldFrame(m);
+    in.view.tab = ffr::kTabMap, in.view.map_ok = true;
+    in.world_view = world_view, in.card = card;
+    in.hud.known = in.hud.field = true;  // (the game's minimap switch: its tap is open in the field)
+}
+
+void Battle(Instance& in, bool won) {
+    in.state = Loaded();
+    in.state.in_battle = true;
+    ffr::BattleUnit foe;
+    foe.id = 40, foe.enemy = true, foe.hp = foe.max_hp = 100, foe.unit = 1;
+    in.state.battle = {foe};
+    in.state.result.showing = won;
+    if (won) in.state.result.units = {{1001, 10, 20, 1, 1, 0, false}};
+    in.view.tab = ffr::kTabBattle;
+}
+}  // namespace
+
+
+void SessionChecks() {
+    ffr::UiState field_ui;
+    field_ui.valid = true;
+    assert(field_ui.Quiet() && field_ui.Free());
+
+    ffr::UiState shop;
+    shop.valid = true;
+    shop.input = "UI.Layer.System";
+    assert(!shop.Quiet() && !shop.Free());
+
+    ffr::UiState menu_ui = shop;
+    menu_ui.main_menu = true;
+    assert(menu_ui.Quiet() && !menu_ui.Free());
+    menu_ui.event = true;
+    assert(!menu_ui.Quiet());
+
+    ffr::MapState map;
+    map.valid = true;
+    map.texture = "town";
+    map.bw = map.bh = 100;
+    map.icons = {{2, 3, 0, "shop"}, {2, 3, 0, "shop"}, {2, 3, 0, "inn"}};
+    assert(Frame(map).icons.size() == 2);
+    map.icons.clear();
+    assert(Frame(map).icons.empty());
+    // a dense town: more raw entries than the manifest's markers, many of them the same marker read twice; the frame keeps
+    // kMaxIcons distinct ones and every objective
+    for (int i = 0; i < 90; ++i) {
+        map.icons.push_back({double(i % 10), double(i / 10), 0, "shop"});
+        map.icons.push_back({double(i % 10), double(i / 10), 0, "shop"});
+    }
+    map.goals = {{5, 5, 0, true, false}, {1, 9, 0, false, true}};
+    const MapFrame dense = Frame(map);
+    assert(int(dense.icons.size()) == kMaxIcons && dense.goal.size() == 2);
+    for (size_t i = 0; i < dense.icons.size(); ++i)
+        for (size_t j = i + 1; j < dense.icons.size(); ++j)
+            assert(dense.icons[i].x != dense.icons[j].x || dense.icons[i].y != dense.icons[j].y);
+    // the people to talk to have their own group (drawn under the icons): a town of 64 icons and 100 people keeps every icon and
+    // every person, up to the group's kMaxDots
+    map.icons.clear(), map.goals.clear();
+    for (int i = 0; i < kMaxIcons; ++i) map.icons.push_back({double(i % 10), double(i / 10), 0, "shop"});
+    for (int i = 0; i < 100; ++i) map.icons.push_back({double(i % 10) + .5, double(i / 10) + .5, 0, ffr::kDotIcon});
+    const MapFrame people = Frame(map);
+    assert(int(people.icons.size()) == kMaxIcons && people.dots.size() == 100 && kMaxDots >= 100);
+    assert(std::none_of(people.icons.begin(), people.icons.end(), [](const MapFrame::Pin& p) { return p.src == "module:ffr:dot"; }));
+    assert(std::all_of(people.dots.begin(), people.dots.end(), [](const MapFrame::Pin& p) { return p.src == "module:ffr:dot"; }));
+    for (int i = 100; i < kMaxDots + 10; ++i) map.icons.push_back({double(i % 10) + .5, double(i / 10) + .5, 0, ffr::kDotIcon});
+    assert(int(Frame(map).dots.size()) == kMaxDots && int(Frame(map).icons.size()) == kMaxIcons);  // (past the group: the rest wait)
+    map.icons.clear(), map.goals.clear();
+    map.valid = false;
+    assert(Frame(map).mode == 0);
+    Instance in;
+    EdenDsmodHostApi host{};
+    int power[] = {1, 0, 1};
+    host.userdata = power;
+    host.get_i64 = [](void* ctx, const char* key, int64_t fallback) -> int64_t {
+        auto* b = static_cast<int*>(ctx);
+        if (std::strcmp(key, "@device.battery_present") == 0) return b[0];
+        if (std::strcmp(key, "@device.battery_pct") == 0) return b[1];
+        if (std::strcmp(key, "@device.charging") == 0) return b[2];
+        return fallback;
+    };
+    std::tm late{};
+    late.tm_year = 125; late.tm_mon = 0; late.tm_mday = 5;
+    late.tm_hour = 23; late.tm_min = 59; late.tm_isdst = -1;
+    const auto midnight = std::mktime(&late) + 60;
+    ffr::GameState device;
+    UpdateHeader(&in, &host, midnight - 1, device);
+    assert(device.clock_minute == 1439 && device.battery_pct == 0 && device.charging);
+    const auto previous = device.Hash();
+    UpdateHeader(&in, &host, midnight, device);
+    assert(device.clock_minute == 0 && previous != device.Hash());
+    const auto same = device.Hash();
+    UpdateHeader(&in, &host, midnight + 45, device);
+    assert(same == device.Hash());
+    power[1] = 100;
+    UpdateHeader(&in, &host, midnight, device);
+    assert(device.battery_pct == 100);
+    power[0] = 0;
+    UpdateHeader(&in, &host, midnight, device);
+    assert(device.battery_pct == -1 && !device.charging);
+    ffr::GameState game;
+    game.in_game = game.save_ok = true;
+    game.play_time = 120;
+    in.view.tab = ffr::kTabParty;
+    in.view.member = 2;
+    ffr::TalkState talk{true, true, {{"A","first"}, {"","second"}}};
+    StepTalk(&in, talk, game);
+    assert(in.view.tab == ffr::kTabDialog);
+    assert(in.talk.seen.size() == 2);
+    in.state = {};
+    talk.active = false;
+    StepTalk(&in, talk, game);
+    assert(in.talk.seen.size() == 2);
+    talk.active = true;
+    StepTalk(&in, talk, game);
+    OnAction(&in, "tab", ffr::kTabDialog);
+    in.talk.off_ms = NowMs() - 1000;
+    talk.active = false;
+    StepTalk(&in, talk, game);
+    assert(in.view.tab == ffr::kTabDialog && game.dialog.size() == 2);
+    in.state = game;
+    game.play_time = 3;
+    talk.valid = false;
+    StepTalk(&in, talk, game);
+    assert(in.talk.seen.empty());
+    talk.valid = true;
+    StepTalk(&in, talk, game);
+    assert(in.talk.seen.empty());
+    talk.backlog.push_back({"A","new game"});
+    StepTalk(&in, talk, game);
+    assert(in.talk.seen.size() == 1 && in.talk.seen.front().text == "new game");
+
+    // automatic Logs: a cut between shots keeps it, the scene's end restores the tab and member
+    Instance scene;
+    scene.view.tab = ffr::kTabParty;
+    scene.view.member = 2;
+    game.play_time = 120;
+    talk = {true, true, {{"A", "line"}}};
+    scene.view.dialog_first = 3;
+    StepTalk(&scene, talk, game);
+    assert(scene.view.tab == ffr::kTabDialog && scene.talk.automatic && scene.view.dialog_first == -1 && scene.dialog_reset == 1);
+    talk.active = false;
+    StepTalk(&scene, talk, game);
+    assert(scene.view.tab == ffr::kTabDialog);
+    scene.talk.off_ms = NowMs() - 1000;
+    StepTalk(&scene, talk, game);
+    assert(scene.view.tab == ffr::kTabParty && scene.view.member == 2);
+
+    // another save object: a new history only after the load menu was seen
+    Instance saves;
+    game.save_object = 0x100;
+    talk = {true, false, {{"A", "kept"}}};
+    StepTalk(&saves, talk, game);
+    game.save_object = 0x200;
+    StepTalk(&saves, talk, game);
+    assert(saves.talk.seen.size() == 1);
+    talk.load_menu = true;
+    StepTalk(&saves, talk, game);
+    talk.load_menu = false;
+    game.save_object = 0x300;
+    game.play_time = 500;
+    StepTalk(&saves, talk, game);
+    assert(saves.talk.seen.empty() && saves.view.tab == ffr::kTabMap);  // the old backlog seeds the window, not the log
+    talk.backlog.push_back({"B", "other save"});
+    StepTalk(&saves, talk, game);
+    assert(saves.talk.seen.size() == 1 && saves.talk.seen.front().text == "other save");
+
+    // the title page (no game loaded, no game files): rows of one color each, no logo; then a game, then the title again
+    ffr::Font none;
+    ffr::Art art;
+    art.image = [](const std::string&) -> const ffr::Image* { return nullptr; };
+    art.text = [](const std::string&, const std::string&) { return std::string(); };
+    art.regular = art.bold = art.title = &none;
+    auto plain_rows = [](const ffr::Canvas& c) {
+        const auto& px = c.pixels();
+        for (int y = 0; y < ffr::kH; ++y)
+            for (int x = 1; x < ffr::kW; ++x)
+                if (std::memcmp(&px[(size_t(y) * ffr::kW + size_t(x)) * 4], &px[size_t(y) * ffr::kW * 4], 4) != 0) return false;
+        return true;
+    };
+    ffr::GameState title, loaded;
+    loaded.in_game = loaded.save_ok = true;
+    ffr::Canvas c(ffr::kW, ffr::kH);
+    ffr::ComposePage(c, title, ffr::View{}, art);
+    assert(plain_rows(c));
+    loaded.in_game = true, loaded.save_ok = false;  // booting into a game: still not loaded
+    ffr::ComposePage(c, loaded, ffr::View{}, art);
+    assert(plain_rows(c));
+    loaded.save_ok = true;
+    assert(title.Hash() != loaded.Hash());  // loading a game and going back to the title both draw a new page
+    ffr::ComposePage(c, title, ffr::View{}, art);
+    assert(plain_rows(c));
+
+    // the second Party page reaches the reserve members and keeps their detail selection
+    Instance roster;
+    roster.view.tab = ffr::kTabParty;
+    roster.state.save_ok = true;
+    for (int id = 1001; id <= 1006; ++id) {
+        ffr::UnitState member;
+        member.id = id;
+        roster.state.units.push_back(member);
+    }
+    const auto first_page = ViewKey(roster.view);
+    assert(OnAction(&roster, "party_page", 1) == EDEN_DSMOD_TRUE);
+    assert(roster.view.party_page == 1 && ViewKey(roster.view) != first_page);
+    assert(OnAction(&roster, "party_page", 1) == EDEN_DSMOD_FALSE);
+    assert(OnAction(&roster, "member", 2) == EDEN_DSMOD_FALSE);
+    assert(OnAction(&roster, "member", 1) == EDEN_DSMOD_TRUE && roster.view.member == 5);
+    assert(OnAction(&roster, "back", 0) == EDEN_DSMOD_TRUE && roster.view.party_page == 1);
+    assert(OnAction(&roster, "party_page", -1) == EDEN_DSMOD_TRUE && roster.view.party_page == 0);
+
+    // a quest giver (a side quest not taken yet) gets the game's NoOrderStory icon, where its marker stands, and no "!" of our own
+    ffr::MapState town;
+    town.valid = true;
+    town.texture = "Test";
+    town.bw = town.bh = 100;
+    town.goals = {{0, 0, 0, false, false, false, true}};
+    const auto frame = Frame(town);
+    assert(frame.goal.size() == 1 && frame.goal[0].src == "module:ffr:goal:avail" && frame.goal[0].cls == 3);
+    Instance pictures;
+    const EdenDsmodImageSink drop = [](void*, uint32_t, uint32_t, const uint8_t*, size_t) {};
+    assert(MapPicture(&pictures, "goal:avail", nullptr, drop) && !MapPicture(&pictures, "goal:available", nullptr, drop));
+
+    // the objectives drawn at 54 px instead of 72 (the manifest): the altitude arrow in an objective's picture grows by 1/0.75 so that
+    // it keeps its size on screen; a minimap icon's arrow stays as it was
+    town.goals[0].z = town.pz + 601;  // (above the game's SameRange, 600)
+    assert(Frame(town).goal[0].src == "module:ffr:alt:u:goal:avail");
+    struct Pic { uint32_t w = 0, h = 0; std::vector<uint8_t> px; };
+    const EdenDsmodImageSink keep = [](void* r, uint32_t w, uint32_t h, const uint8_t* d, size_t n) {
+        auto* p = static_cast<Pic*>(r);
+        p->w = w, p->h = h, p->px.assign(d, d + n);
+    };
+    auto arrow_share = [&](const std::string& key) {  // the share of the picture's width the arrow covers
+        Pic base, up;
+        assert(MapPicture(&pictures, key, &base, keep) && MapPicture(&pictures, "alt:u:" + key, &up, keep) && base.w == up.w);
+        int lo = int(up.w), hi = -1;
+        for (size_t i = 0; i < up.px.size(); i += 4) {
+            if (!std::memcmp(&up.px[i], &base.px[i], 4)) continue;
+            const int x = int(i / 4 % up.w);
+            lo = std::min(lo, x), hi = std::max(hi, x);
+        }
+        return double(hi - lo + 1) / up.w;
+    };
+    const double goal_arrow = arrow_share("goal:avail"), icon_arrow = arrow_share("dot");
+    assert(std::abs(goal_arrow * 54 - 0.46 * 72) < 2 && std::abs(icon_arrow - 0.46) < 0.03);
+
+    // the Bestiary's sort: the selector cycles it, the list follows at once (in its groups), the choice stays with the enemy's id,
+    // the scroll goes back to the top, and the sort is kept when another game starts (for the launch)
+    Instance dex;
+    dex.view.tab = ffr::kTabBestiary;
+    for (int id : {30, 10, 20}) {
+        ffr::BestiaryEntry e{id};
+        e.level = 40 - id;  // 30: 10, 10: 30, 20: 20
+        dex.dex.entries.push_back(e);
+    }
+    dex.state.bestiary = dex.dex.entries;
+    dex.view.dex_sel = 10;
+    auto order = [&] { std::vector<int> o; for (auto& e : dex.state.bestiary) o.push_back(e.id); return o; };
+    const auto unsorted = ViewKey(dex.view);
+    // (a tab per sort: a tap applies its sort; the one shown, or one that is not, does nothing)
+    assert(OnAction(&dex, "dsort", ffr::kDexByName) == EDEN_DSMOD_TRUE && dex.view.dex_sort == ffr::kDexByName);
+    assert(ViewKey(dex.view) != unsorted && dex.view.dex_sel == 10 && dex.dex_reset == 1);  // (the list back at its top)
+    // the shown tab again: the other way round (its arrow turns), the list from its top again; once more: back
+    const auto name_up = ViewKey(dex.view);
+    assert(OnAction(&dex, "dsort", ffr::kDexByName) == EDEN_DSMOD_TRUE && dex.view.dex_reverse && dex.dex_reset == 2);
+    assert(ViewKey(dex.view) != name_up && dex.view.dex_sel == 10);
+    assert(OnAction(&dex, "dsort", ffr::kDexByName) == EDEN_DSMOD_TRUE && !dex.view.dex_reverse && ViewKey(dex.view) == name_up);
+    assert(OnAction(&dex, "dsort", ffr::kDexSortCount) == EDEN_DSMOD_FALSE);
+    assert(OnAction(&dex, "dsort", ffr::kDexByLevel) == EDEN_DSMOD_TRUE && dex.view.dex_sort == ffr::kDexByLevel);
+    assert((order() == std::vector<int>{30, 20, 10}) && dex.view.dex_sel == 10);
+    assert(OnAction(&dex, "dsort", ffr::kDexByLevel) == EDEN_DSMOD_TRUE && dex.view.dex_reverse && (order() == std::vector<int>{10, 20, 30}));
+    // A, B, then A again: A from its first way
+    assert(OnAction(&dex, "dsort", ffr::kDexByName) == EDEN_DSMOD_TRUE && !dex.view.dex_reverse);
+    assert(OnAction(&dex, "dsort", ffr::kDexByLevel) == EDEN_DSMOD_TRUE && !dex.view.dex_reverse && (order() == std::vector<int>{30, 20, 10}));
+    assert(dex.view.dex_sel == 10);
+    assert(OnAction(&dex, "dsort", ffr::kDexByRecent) == EDEN_DSMOD_TRUE);
+    assert(dex.view.dex_sort == ffr::kDexByRecent && (order() == std::vector<int>{30, 10, 20}));
+    // a tap on the header folds its group (the choice stays), again unfolds it; off the Bestiary, the tabs do nothing
+    const auto unfolded = ViewKey(dex.view);
+    assert(OnAction(&dex, "drow", 0) == EDEN_DSMOD_TRUE && dex.view.dex_folded == std::vector<int>{0} && dex.view.dex_sel == 10);
+    assert(ViewKey(dex.view) != unfolded && ffr::DexList(dex.state, dex.view).size() == 1);
+    assert(OnAction(&dex, "drow", 0) == EDEN_DSMOD_TRUE && dex.view.dex_folded.empty());
+    dex.view.tab = ffr::kTabParty;
+    assert(OnAction(&dex, "dsort", ffr::kDexByWins) == EDEN_DSMOD_FALSE && dex.view.dex_sort == ffr::kDexByRecent);
+    dex.view.dex_sort = ffr::kDexByWins;
+    ffr::GameState again;
+    again.in_game = again.save_ok = true, again.play_time = 120;
+    ffr::TalkState quiet{true, false, {}};
+    StepTalk(&dex, quiet, again);
+    again.play_time = 3;  // (an earlier play time: another game)
+    StepTalk(&dex, quiet, again);
+    assert(dex.dex.entries.empty() && dex.view.tab == ffr::kTabMap && dex.view.dex_sort == ffr::kDexByWins);
+
+    // the map's drawers: a handle only with something in it, toggled on the Map tab, the panel's gate and a new page key; a monster
+    // tapped in it opens the Bestiary on that monster, its row in view
+    Instance maps;
+    MapState(maps, false, false, -1);
+    assert(Gates(maps)["ffr.map.dm"] == 0 && OnAction(&maps, "drawer", 0) == EDEN_DSMOD_FALSE);  // (nothing met here)
+    ffr::BestiaryEntry goblin{5}, bat{6}, crab{9};
+    goblin.locations = {{2010, "Kol"}}, bat.locations = {{2010, "Kol"}}, crab.locations = {{1000, ""}};
+    goblin.drops.item[0] = 101, goblin.drops.rate[0] = 25;
+    for (int id : {20, 21, 22, 23, 24, 25, 26, 27, 28, 29}) maps.state.bestiary.push_back(ffr::BestiaryEntry{id});  // (others, elsewhere)
+    maps.state.bestiary.insert(maps.state.bestiary.end(), {goblin, bat, crab});
+    // (the goblin's items show once it is scanned: before, no loot drawer)
+    assert(Gates(maps)["ffr.map.dm"] == 1 && Gates(maps)["ffr.map.dl"] == 0);
+    maps.state.records_ok = true, maps.state.records[5].analyzed = true;
+    auto gates = Gates(maps);
+    assert(gates["ffr.map.dm"] == 1 && gates["ffr.map.dm_open"] == 0 && gates["ffr.map.dl"] == 1 && gates["ffr.map.dl_open"] == 0);
+    const auto closed = ViewKey(maps.view);
+    assert(OnAction(&maps, "drawer", 0) == EDEN_DSMOD_TRUE && maps.view.drawer_monsters && ViewKey(maps.view) != closed);
+    const auto monsters = ViewKey(maps.view);
+    assert(OnAction(&maps, "drawer", 1) == EDEN_DSMOD_TRUE && maps.view.drawer_loot && ViewKey(maps.view) != monsters);
+    gates = Gates(maps);
+    assert(gates["ffr.map.dm_open"] == 1 && gates["ffr.map.dl_open"] == 1);
+    maps.world_view = true;  // the world seen from the town: its own monsters
+    gates = Gates(maps);
+    assert(gates["ffr.map.dm"] == 1 && gates["ffr.map.dl"] == 0);
+    maps.world_view = false;
+    // the rows in the host's own scroll region, a picture each named by its monster (or item); a tap names its row, and the
+    // module opens the monster it showed there. A list that fits: the whole panel holds the map's drags
+    auto drawn = Published(maps);
+    assert(drawn.ints["ffr.map.dm.n"] == 2 && drawn.ints["ffr.map.dm_fit"] == 1 && drawn.ints["ffr.map.dm_more"] == 0);
+    assert(drawn.texts["ffr.map.dm.row1"].rfind("module:ffr:dmr:2010:6:", 0) == 0);
+    assert(drawn.ints["ffr.map.dl.n"] == 1 && drawn.texts["ffr.map.dl.row0"].rfind("module:ffr:dlr:2010:101:", 0) == 0);
+    assert(OnAction(&maps, "mrow", 2) == EDEN_DSMOD_FALSE && OnAction(&maps, "mrow", -1) == EDEN_DSMOD_FALSE);
+    assert(OnAction(&maps, "mrow", 1) == EDEN_DSMOD_TRUE && maps.view.tab == ffr::kTabBestiary && maps.view.dex_sel == 6);
+    const auto rows = ffr::DexRows(maps.state.bestiary);
+    int bat_row = -1;
+    for (int i = 0; i < int(rows.size()); ++i) if (!rows[size_t(i)].header && maps.state.bestiary[size_t(rows[size_t(i)].entry)].id == 6) bat_row = i;
+    auto jumped = Published(maps);  // (the list scrolls to its row: a reset, then the follow target, held a moment)
+    assert(jumped.ints["ffr.dex.follow"] == ffr::DexJumpTarget(rows, bat_row) && jumped.ints["ffr.dex.reset"] == 1);
+    assert(Published(maps).ints["ffr.dex.follow"] == ffr::DexJumpTarget(rows, bat_row));
+    maps.dex_follow_until = 0;  // (the moment past: the list is the finger's again)
+    assert(Published(maps).ints["ffr.dex.follow"] == -1);
+    maps.view.tab = ffr::kTabMap;
+    OnAction(&maps, "drawer", 0);
+    assert(!maps.view.drawer_monsters && OnAction(&maps, "mrow", 1) == EDEN_DSMOD_FALSE);  // (closed: nothing to tap)
+    // more than fit: every row in reach, the last too; the header alone holds the map's drags (the region has the rest)
+    for (int id = 40; id < 50; ++id) {
+        ffr::BestiaryEntry e{id};
+        e.locations = {{2010, "Kol"}}, e.drops.item[0] = 200 + id, e.drops.rate[0] = 10;
+        maps.state.bestiary.push_back(e);
+        maps.state.records[id].analyzed = true;  // (scanned: its items show)
+    }
+    const int64_t reset_before = Published(maps).ints["ffr.map.drawer_reset"];
+    OnAction(&maps, "drawer", 0);
+    auto crowded = Published(maps);
+    assert(crowded.ints["ffr.map.drawer_reset"] != reset_before);  // (a drawer opened: its list from the top)
+    assert(crowded.ints["ffr.map.dm.n"] == 12 && crowded.ints["ffr.map.dm_fit"] == 0 && crowded.ints["ffr.map.dm_more"] == 1);
+    assert(crowded.ints["ffr.map.dl.n"] == 11 && crowded.texts["ffr.map.dl.row10"].rfind("module:ffr:dlr:2010:249:", 0) == 0);
+    assert(crowded.texts["ffr.map.dm.row11"].rfind("module:ffr:dmr:2010:49:", 0) == 0);
+    const EdenDsmodImageSink row = [](void*, uint32_t w, uint32_t h, const uint8_t*, size_t) { assert(w == uint32_t(ffr::kDrawerRowW) && h == uint32_t(ffr::kDrawerRowH)); };
+    assert(MapPicture(&maps, crowded.texts["ffr.map.dm.row11"].substr(std::strlen(kKeys)), nullptr, row));
+    assert(MapPicture(&maps, crowded.texts["ffr.map.dl.row10"].substr(std::strlen(kKeys)), nullptr, row));
+    assert(!MapPicture(&maps, "dmr:2010:77:1", nullptr, row) && !MapPicture(&maps, "dlr:2010:999:1", nullptr, row));  // (none here)
+    assert(OnAction(&maps, "mrow", 11) == EDEN_DSMOD_TRUE && maps.view.dex_sel == 49);
+    // a newcomer first in the list after the rows showed: the tap opens the monster that row showed
+    maps.view.tab = ffr::kTabMap;
+    Published(maps);
+    ffr::BestiaryEntry newcomer{60};
+    newcomer.locations = {{2010, "Kol"}};
+    maps.state.bestiary.insert(maps.state.bestiary.begin(), newcomer);
+    assert(OnAction(&maps, "mrow", 0) == EDEN_DSMOD_TRUE && maps.view.dex_sel == 5);
+    // another map shown: its list from the top; another tab: no row to tap
+    maps.view.tab = ffr::kTabMap;
+    const int64_t here_reset = Published(maps).ints["ffr.map.drawer_reset"];
+    maps.world_view = true;
+    assert(Published(maps).ints["ffr.map.drawer_reset"] != here_reset);
+    maps.world_view = false;
+    Published(maps);
+    maps.view.tab = ffr::kTabItems;
+    assert(OnAction(&maps, "mrow", 0) == EDEN_DSMOD_FALSE);
+
+    // the map's two switches (on: hidden). Quests: the objectives and quest givers (their altitude arrows with them) and the edge
+    // arrows. Interactive: the minimap's icons, the people's dots, the world's pins and their names, its other spots and its circles.
+    // Both on: the player and the land alone. Each switch's picture says it, and the page key follows each switch
+    auto groups = [](const GateHost& h) {  // the marker groups published
+        std::set<std::string> out;
+        for (const auto& [k, v] : h.texts) {
+            const size_t dot = k.find_first_of("0123456789", 8);
+            if (k.rfind("ffr.map.", 0) == 0 && dot != std::string::npos && k.size() > 4 && k.compare(k.size() - 4, 4, ".src") == 0)
+                out.insert(k.substr(8, dot - 8));
+        }
+        return out;
+    };
+    using Groups = std::set<std::string>;
+    Instance marked;
+    MapState(marked, false, false, -1);
+    marked.state.map.icons = {{1, 1, 0, "ICON_MAP_L_Shop"}, {2, 2, 0, ffr::kDotIcon}};
+    marked.state.map.goals = {{1, 2, 0, true, false}};
+    marked.frame = Frame(marked.state.map);
+    marked.have_live = true, marked.live.px = 3, marked.live.py = 4;  // (the player, known)
+    auto on = Published(marked, 0, 0);
+    assert(groups(on) == Groups({"icon", "dot", "goal"}) && !on.texts.count("ffr.map.icon1.src") && on.texts["ffr.map.dot0.src"] == "module:ffr:dot");
+    assert(on.ints["ffr.map.toggles"] == 1 && !marked.view.hide_quests && !marked.view.hide_interactive);
+    // each switch lit while its group shows (tog:<q|i>:<shown>), with the persisted flags as they were left (on: hidden)
+    assert(on.texts["ffr.map.hide_quests_src"] == "module:ffr:tog:q:1" && on.texts["ffr.map.hide_interactive_src"] == "module:ffr:tog:i:1");
+    const auto shown = ViewKey(marked.view);
+    auto quests = Published(marked, 1, 0);
+    assert(groups(quests) == Groups({"icon", "dot"}) && quests.texts["ffr.map.hide_quests_src"] == "module:ffr:tog:q:0");
+    assert(quests.texts["ffr.map.hide_interactive_src"] == "module:ffr:tog:i:1");
+    const auto quests_key = ViewKey(marked.view);
+    auto inter = Published(marked, 0, 1);
+    assert(groups(inter) == Groups({"goal"}) && inter.texts["ffr.map.hide_interactive_src"] == "module:ffr:tog:i:0");
+    assert(inter.texts["ffr.map.hide_quests_src"] == "module:ffr:tog:q:1");
+    const auto inter_key = ViewKey(marked.view);
+    auto both = Published(marked, 1, 1);
+    assert(groups(both).empty() && both.floats.count("ffr.map.px") && both.floats.count("ffr.map.vx0"));  // the player and the view stay
+    assert(both.texts["ffr.map.hide_quests_src"] == "module:ffr:tog:q:0" && both.texts["ffr.map.hide_interactive_src"] == "module:ffr:tog:i:0");
+    assert(std::includes(on.floats.begin(), on.floats.end(), both.floats.begin(), both.floats.end()));
+    assert(std::set<uint64_t>({shown, quests_key, inter_key, ViewKey(marked.view)}).size() == 4);
+    Instance world;
+    MapState(world, true, false, -1);
+    world.state.map.goals = {{100, 100, 0, true, false}};
+    world.state.map.dwellings = {{120, 120, "ICON_MAP_L_Beast"}};
+    world.state.map.areas = {{120, 120, 200}};
+    world.frame = Frame(world.state.map);
+    on = Published(world, 0, 0);
+    assert(groups(on) == Groups({"isl", "lm", "lmn", "esp", "area", "goal"}));
+    assert(groups(Published(world, 1, 0)) == Groups({"isl", "lm", "lmn", "esp", "area"}));
+    assert(groups(Published(world, 0, 1)) == Groups({"isl", "goal"}));
+    assert(groups(Published(world, 1, 1)) == Groups({"isl"}));
+
+    // the Items tab's lists are the host's scroll regions: an inventory of 600 items publishes every row's key and the gate of its own
+    // region (one at a time), a tap on the last row chooses it (again: none), a new category goes back to the top; the equipment's
+    // choices likewise, Remove first on a worn accessory, a new member or slot back to the top
+    Instance bag;
+    bag.state = Loaded();
+    for (int i = 0; i < 600; ++i) bag.state.inventory.push_back({i + 1, 1 + i % 9});
+    bag.view.tab = ffr::kTabItems, bag.view.item_cat = 0;
+    auto shelf = Published(bag);
+    assert(shelf.ints["ffr.items.use"] == 1 && shelf.ints["ffr.items.eq"] == 0 && shelf.ints["ffr.items.list"] == 0);
+    assert(shelf.ints["ffr.items.n"] == 600 && shelf.texts.count("ffr.items.row599") && !shelf.texts.count("ffr.items.row600"));
+    assert(shelf.texts["ffr.items.row599"].rfind("module:ffr:ir:u:", 0) == 0 && shelf.texts["ffr.items.row599"] != shelf.texts["ffr.items.row598"]);
+    const std::string last = shelf.texts["ffr.items.row599"];
+    assert(OnAction(&bag, "irow", 599) == EDEN_DSMOD_TRUE && bag.view.item_sel == 599);
+    shelf = Published(bag);
+    assert(shelf.texts["ffr.items.row599"] != last && shelf.texts["ffr.items.row0"] == Published(bag).texts["ffr.items.row0"]);  // (that row re-keyed)
+    assert(OnAction(&bag, "irow", 599) == EDEN_DSMOD_TRUE && bag.view.item_sel == -1);
+    assert(OnAction(&bag, "irow", 600) == EDEN_DSMOD_FALSE);  // (no such row)
+    const int64_t top = shelf.ints["ffr.items.reset"];
+    assert(OnAction(&bag, "cat", 2) == EDEN_DSMOD_TRUE);
+    shelf = Published(bag);
+    assert(shelf.ints["ffr.items.reset"] != top && shelf.ints["ffr.items.list"] == 1 && shelf.ints["ffr.items.use"] == 0 && shelf.ints["ffr.items.n"] == 0);
+    Instance elsewhere;  // (another tab: no row keys, every list gate shut)
+    elsewhere.state = bag.state;
+    elsewhere.view.tab = ffr::kTabParty;
+    shelf = Published(elsewhere);
+    assert(!shelf.texts.count("ffr.items.row0") && !shelf.ints["ffr.items.use"] && !shelf.ints["ffr.items.eq"] && !shelf.ints["ffr.items.list"]);
+    const EdenDsmodImageSink skip = [](void*, uint32_t, uint32_t, const uint8_t*, size_t) {};
+    assert(MapPicture(&bag, last.substr(std::strlen(kKeys)), nullptr, skip));  // (its picture, from the page's state)
+
+    // the Logs window: of a log of 2500 lines (varied heights), the newest as the host's strips, their foot followed, a new line moving
+    // the follow; Earlier (the first strip only) a window back from its top, which new lines do not move, down to the first line;
+    // Latest (always: the module cannot see a reader who left the foot by hand) and the tab back to the foot; elsewhere no strips
+    Instance logs;
+    logs.state = Loaded();
+    for (int i = 0; i < 2500; ++i) logs.talk.seen.push_back({i % 5 ? "Speaker" : "", "L" + std::to_string(i) + std::string(size_t(i % 4), '\n')});
+    logs.view.tab = ffr::kTabParty;
+    assert(OnAction(&logs, "tab", ffr::kTabDialog) == EDEN_DSMOD_TRUE);
+    auto lay = [&logs] { MakeDialogDoc(&logs, logs.state, logs.view, PageArt(&logs)); };
+    lay();
+    auto logged = Published(logs);
+    const int64_t foot = logged.ints["ffr.dlog.h"], strips = logged.ints["ffr.dlog.n"];
+    assert(foot > ffr::kDialogDocH && strips == (foot + ffr::kDialogStripH - 1) / ffr::kDialogStripH && strips <= ffr::kDialogStripMax);
+    assert(logged.ints["ffr.dlog.follow"] == foot - 1 && logged.ints["ffr.dlog.reset"] == 1 && logs.state.dialog_first == 2300);
+    assert(logged.texts.count("ffr.dlog." + std::to_string(strips - 1)) && !logged.texts.count("ffr.dlog." + std::to_string(strips)));
+    const std::string strip = logged.texts["ffr.dlog.0"];
+    assert(MapPicture(&logs, strip.substr(std::strlen(kKeys)), nullptr, skip));
+    logs.talk.seen.push_back({"Speaker", "new"});
+    FillDialog(&logs, logs.state);
+    lay();
+    logged = Published(logs);
+    assert(logged.ints["ffr.dlog.follow"] == logged.ints["ffr.dlog.h"] - 1 && logged.texts["ffr.dlog.0"] != strip && logs.state.dialog_first == 2301);
+    assert(!MapPicture(&logs, strip.substr(std::strlen(kKeys)), nullptr, skip));  // (a strip of the former picture)
+    assert(OnAction(&logs, "dearlier", 1) == EDEN_DSMOD_FALSE);
+    assert(OnAction(&logs, "dearlier", 0) == EDEN_DSMOD_TRUE && logs.view.dialog_first == 2301 - ffr::kTalkWindow + ffr::kTalkOverlap);
+    lay();
+    logged = Published(logs);
+    assert(logged.ints["ffr.dlog.follow"] == -1 && logged.ints["ffr.dlog.reset"] == 2);
+    const int held = logs.state.dialog_first;
+    logs.talk.seen.push_back({"Speaker", "later"});
+    FillDialog(&logs, logs.state);
+    lay();
+    assert(logs.state.dialog_first == held && Published(logs).ints["ffr.dlog.follow"] == -1);
+    int earlier = 1;
+    while (OnAction(&logs, "dearlier", 0) == EDEN_DSMOD_TRUE) lay(), ++earlier;
+    assert(earlier == 12 && logs.state.dialog_first == 0 && logs.state.dialog.front().text == "L0");
+    const int64_t reset = Published(logs).ints["ffr.dlog.reset"];
+    assert(OnAction(&logs, "dlatest", 0) == EDEN_DSMOD_TRUE && logs.view.dialog_first == -1);
+    lay();
+    logged = Published(logs);
+    assert(logged.ints["ffr.dlog.reset"] == reset + 1 && logged.ints["ffr.dlog.follow"] == logged.ints["ffr.dlog.h"] - 1);
+    assert(OnAction(&logs, "dlatest", 0) == EDEN_DSMOD_TRUE && Published(logs).ints["ffr.dlog.reset"] == reset + 2);
+    assert(OnAction(&logs, "tab", ffr::kTabParty) == EDEN_DSMOD_TRUE);
+    lay();
+    logged = Published(logs);
+    assert(logged.ints["ffr.dlog.h"] == 0 && logged.ints["ffr.dlog.follow"] == -1 && !logged.texts.count("ffr.dlog.0"));
+    assert(OnAction(&logs, "dlatest", 0) == EDEN_DSMOD_FALSE);
+
+    // the Bestiary's list: the module publishes its rows' keys while it shows (with their count and height, always); a tap on a row
+    // chooses its entry (again: none), on a header nothing
+    Instance list;
+    std::vector<ffr::BestiaryEntry> many;
+    for (int i = 0; i < 300; ++i) {
+        ffr::BestiaryEntry e{i + 1};
+        if (i % 16) e.race = {i % 16, "Race" + std::to_string(i % 16)};
+        many.push_back(e);
+    }
+    list.state = Loaded();
+    list.state.bestiary = ffr::GroupBestiary(many);
+    list.view.tab = ffr::kTabBestiary;
+    auto listed = Published(list);
+    assert(listed.ints["ffr.dex.n"] == 316 && listed.ints["ffr.dex.h"] == 316 * ffr::kDexRowH && listed.texts.count("ffr.dex.row315"));
+    assert(listed.texts["ffr.dex.row1"].rfind("module:ffr:dx:", 0) == 0 && listed.ints["ffr.dex.follow"] == -1);
+    list.view.tab = ffr::kTabMap;
+    listed = Published(list);
+    assert(!listed.texts.count("ffr.dex.row0") && listed.ints["ffr.dex.h"] == 316 * ffr::kDexRowH);
+    list.view.tab = ffr::kTabBestiary;
+    const int first = list.state.bestiary[0].id;
+    assert(OnAction(&list, "drow", 1) == EDEN_DSMOD_TRUE && list.view.dex_sel == first);
+    assert(OnAction(&list, "drow", 1) == EDEN_DSMOD_TRUE && list.view.dex_sel == -1);
+    assert(OnAction(&list, "drow", 316) == EDEN_DSMOD_FALSE);
+    // the rail: a cell per group (all of them published, the rail scrolls), a tap jumps to its group's header and lights its cell
+    listed = Published(list);
+    assert(listed.ints["ffr.dex.rails"] == 16 && listed.texts.count("ffr.dex.rail15") && listed.texts["ffr.dex.rail0"].rfind("module:ffr:rl:", 0) == 0);
+    const auto before_rail = ViewKey(list.view);
+    assert(OnAction(&list, "drail", 2) == EDEN_DSMOD_TRUE && list.view.dex_rail == 3 && ViewKey(list.view) != before_rail);
+    const auto list_rows = ffr::DexList(list.state, list.view);
+    int third = -1;
+    for (int i = 0; i < int(list_rows.size()) && third < 0; ++i) if (list_rows[size_t(i)].header && list.state.bestiary[size_t(list_rows[size_t(i)].entry)].race.value == 3) third = i;
+    assert(Published(list).ints["ffr.dex.follow"] == ffr::DexJumpTarget(list_rows, third));
+    assert(OnAction(&list, "drail", 16) == EDEN_DSMOD_FALSE);
+    // a jump to a folded group unfolds it; another game keeps the folds (with the sort and the filters)
+    list.view.dex_folded = {3, 4};
+    assert(OnAction(&list, "drail", 2) == EDEN_DSMOD_TRUE && list.view.dex_folded == std::vector<int>{4});
+
+    // the filters: each one toggled by its tap, a new page key and the list at its top; the choice moves to the first monster shown
+    // when the one chosen is hidden; Here only on a known map; kept when another game starts
+    Instance filt;
+    filt.state = Loaded();
+    filt.state.map.valid = true, filt.state.map.map_id = 2010;
+    filt.view.tab = ffr::kTabBestiary;
+    ffr::BestiaryEntry boss{7}, small{8};
+    boss.boss = true, small.locations[2010] = "";
+    filt.state.bestiary = filt.dex.entries = {small, boss};  // (the module's own log too: a sort or Races orders it again)
+    filt.view.dex_sel = 8;
+    const auto plain = ViewKey(filt.view);
+    const int resets = filt.dex_reset;
+    assert(OnAction(&filt, "dfilter", 0) == EDEN_DSMOD_TRUE && filt.view.dex_filters == ffr::kDexBoss && ViewKey(filt.view) != plain);
+    assert(filt.view.dex_sel == 7 && filt.dex_reset == resets + 1);  // (8 hidden: the first shown)
+    assert(OnAction(&filt, "dfilter", 0) == EDEN_DSMOD_TRUE && filt.view.dex_filters == 0 && filt.view.dex_sel == 7);
+    assert(OnAction(&filt, "dfilter", 2) == EDEN_DSMOD_FALSE);  // (no Undefeated any more)
+    filt.state.map.valid = false;
+    assert(OnAction(&filt, "dfilter", 1) == EDEN_DSMOD_FALSE);  // (Here: the map not known)
+    filt.state.map.valid = true;
+    assert(OnAction(&filt, "dfilter", 1) == EDEN_DSMOD_TRUE && OnAction(&filt, "dfilter", 0) == EDEN_DSMOD_TRUE);
+    assert(filt.view.dex_filters == (ffr::kDexHere | ffr::kDexBoss) && ffr::DexList(filt.state, filt.view).empty());  // (Boss and Here)
+    assert(OnAction(&filt, "dfilter", 0) == EDEN_DSMOD_TRUE && ffr::DexList(filt.state, filt.view).size() == 2);  // (Here: 8, its header)
+    // Races: on (the groups, a header each, the rail), off (the list alone, its own region, no rail), a new page key each time
+    auto races = Published(filt);
+    assert(filt.view.dex_races && races.ints["ffr.dex.races"] == 1 && races.ints["ffr.dex.flat"] == 0 && races.ints["ffr.dex.rails"] == 1);
+    const auto grouped = ViewKey(filt.view);
+    const int before = filt.dex_reset;
+    assert(OnAction(&filt, "draces", 0) == EDEN_DSMOD_TRUE && !filt.view.dex_races && ViewKey(filt.view) != grouped && filt.dex_reset == before + 1);
+    races = Published(filt);
+    assert(races.ints["ffr.dex.races"] == 0 && races.ints["ffr.dex.flat"] == 1 && races.ints["ffr.dex.rails"] == 0 && !races.texts.count("ffr.dex.rail0"));
+    assert(ffr::DexList(filt.state, filt.view).size() == 1 && !ffr::DexList(filt.state, filt.view)[0].header);  // (Here: 8 alone)
+    assert(races.texts["ffr.dex.row0"].rfind("module:ffr:dx:e:1:", 0) == 0);  // (a row as wide as the list's place)
+    assert(OnAction(&filt, "draces", 0) == EDEN_DSMOD_TRUE && filt.view.dex_races && ViewKey(filt.view) == grouped);
+    filt.view.tab = ffr::kTabParty;
+    assert(OnAction(&filt, "draces", 0) == EDEN_DSMOD_FALSE && OnAction(&filt, "dfilter", 0) == EDEN_DSMOD_FALSE);
+    // a monster opened from the map's drawer, in either mode: the filters that hide it are lifted, its group unfolded, its row followed
+    for (const bool grouping : {true, false}) {
+        filt.view.tab = ffr::kTabMap, filt.view.dex_races = grouping;
+        filt.view.dex_filters = ffr::kDexHere;  // (7 was not met here)
+        filt.view.dex_folded = {0};  // (7 has no race: "Other", folded)
+        OpenBestiary(&filt, 7);
+        assert(filt.view.dex_filters == 0 && filt.view.dex_sel == 7 && filt.view.dex_folded.empty() && filt.view.dex_races == grouping);
+        assert(Published(filt).ints["ffr.dex.follow"] >= 0);
+    }
+    filt.view.dex_filters = ffr::kDexBoss, filt.view.dex_folded = {5}, filt.view.dex_races = false;
+    ffr::GameState later;
+    later.in_game = later.save_ok = true, later.play_time = 120;
+    ffr::TalkState none_said{true, false, {}};
+    StepTalk(&filt, none_said, later);
+    later.play_time = 3;
+    StepTalk(&filt, none_said, later);
+    assert(filt.view.dex_filters == ffr::kDexBoss && filt.view.dex_folded == std::vector<int>{5} && !filt.view.dex_races);  // (kept for the launch)
+
+    // the victory's Rewards / Report: the switch over the results only, a new page key, and each victory opens on the Rewards
+    Instance won;
+    won.view.tab = ffr::kTabBattle;
+    won.state.in_battle = true;
+    assert(OnAction(&won, "vview", 1) == EDEN_DSMOD_FALSE);  // (no results yet)
+    ffr::GameState results = won.state;
+    results.result.showing = true;
+    StepResults(&won, results);
+    won.state = results;
+    const auto rewards = ViewKey(won.view);
+    assert(OnAction(&won, "vview", 1) == EDEN_DSMOD_TRUE && won.view.victory_view == 1 && ViewKey(won.view) != rewards);
+    assert(OnAction(&won, "vview", 1) == EDEN_DSMOD_FALSE && OnAction(&won, "vview", 2) == EDEN_DSMOD_FALSE);
+    StepResults(&won, results);  // (the same results: the choice stays)
+    assert(won.view.victory_view == 1);
+    ffr::GameState fighting = results;
+    fighting.result.showing = false;
+    StepResults(&won, fighting);
+    won.state = fighting;
+    StepResults(&won, results);  // the next victory: the Rewards again
+    assert(won.view.victory_view == 0);
+
+    // The sensor's published colour and position feed the ring drawn by the manifest.
+    Instance field;
+    MapState(field, false, false, -1);
+    field.have_live = true;
+    field.sensor.level = 1;
+    field.sensor.r = field.sensor.g = 1;
+    field.sensor.b = 0;
+    auto sensed = Published(field);
+    assert(sensed.ints["ffr.map.pulse_y"] && !sensed.ints["ffr.map.pulse_g"] && !sensed.ints["ffr.map.pulse_r"]);
+    assert(sensed.floats.count("ffr.map.pulse_y0.x") && sensed.floats.count("ffr.map.pulse_y0.y"));
+    const std::string source = sensed.texts["ffr.map.pulse_y0.src"];
+    assert(source == "module:ffr:pulse:ffff00");
+    Pic ring;
+    assert(MapPicture(&field, source.substr(std::strlen(kKeys)), &ring, keep));
+    assert(ring.w == 256 && ring.h == 256);
+    assert(ring.px[(128 * 256 + 128) * 4 + 3] == 0);
+    assert(ring.px[(128 * 256 + 10) * 4 + 3] > 200);
+    field.pulse_hold_until = NowMs() + 5000;
+    assert(!Published(field).ints["ffr.map.pulse_y"]);
+
+    for (const std::string name : {"hud", "hud_off", "hud_auto_off", "hud_auto"}) {
+        Pic icon;
+        assert(MapPicture(&field, "btn:" + name, &icon, keep));
+        assert(icon.w == 96 && icon.h == 96);
+        const auto* rim = &icon.px[(6 * 96 + 48) * 4];
+        const bool gray = rim[0] == rim[1] && rim[1] == rim[2];
+        assert(gray == (name.find("auto") != std::string::npos));
+        bool red = false;
+        for (size_t i = 0; i < icon.px.size(); i += 4)
+            red |= icon.px[i] > 225 && icon.px[i+1] < 130 && icon.px[i+2] < 120;
+        assert(red == (name.find("off") != std::string::npos));
+    }
+}
+
+
+void PrintGates() {
+    std::vector<std::pair<std::string, std::map<std::string, int64_t>>> states;
+    auto tab = [&](const char* name, int t, int member = -1) {
+        Instance in;
+        in.state = Loaded();
+        in.view.tab = t, in.view.member = member;
+        states.push_back({name, Gates(in)});
+    };
+    tab("party", ffr::kTabParty), tab("party_detail", ffr::kTabParty, 0), tab("items", ffr::kTabItems), tab("quests", ffr::kTabQuests);
+    for (int cat : {1, 2}) {  // the Items tab's two other layouts: the equipment, a list
+        Instance in;
+        in.state = Loaded();
+        in.view.tab = ffr::kTabItems, in.view.item_cat = cat;
+        states.push_back({cat == 1 ? "items_eq" : "items_list", Gates(in)});
+    }
+    tab("bestiary", ffr::kTabBestiary), tab("logs", ffr::kTabDialog);
+    {
+        Instance in;
+        in.state = Loaded();
+        in.view.tab = ffr::kTabBestiary, in.view.dex_races = false;
+        states.push_back({"bestiary_flat", Gates(in)});
+    }
+    {
+        Instance in;
+        MapState(in, false, false, -1);
+        states.push_back({"map_town", Gates(in)});
+    }
+    {
+        Instance in;
+        MapState(in, true, false, -1);
+        states.push_back({"map_world", Gates(in)});
+    }
+    {
+        Instance in;
+        MapState(in, true, false, 3000);
+        states.push_back({"map_world_card", Gates(in)});
+    }
+    {
+        Instance in;
+        MapState(in, false, true, 3000);
+        states.push_back({"map_world_from_town_card", Gates(in)});
+    }
+    {
+        Instance in;
+        MapState(in, false, false, -1);
+        ffr::BestiaryEntry goblin{5};
+        goblin.locations = {{2010, "Kol"}}, goblin.drops.item[0] = 101;
+        in.state.bestiary = {goblin};
+        in.view.drawer_monsters = in.view.drawer_loot = true;
+        states.push_back({"map_town_drawers", Gates(in)});
+    }
+    {
+        Instance in;
+        Battle(in, false);
+        states.push_back({"commands", Gates(in)});
+        states.push_back({"turn_order", Gates(in, 1)});
+    }
+    {
+        Instance in;
+        Battle(in, true);
+        states.push_back({"victory_rewards", Gates(in)});
+        in.view.victory_view = 1;
+        states.push_back({"victory_report", Gates(in)});
+    }
+    std::printf("{");
+    for (size_t i = 0; i < states.size(); ++i) {
+        std::printf("%s\n\"%s\": {", i ? "," : "", states[i].first.c_str());
+        bool first = true;
+        for (const auto& [k, v] : states[i].second) std::printf("%s\"%s\": %lld", first ? "" : ", ", k.c_str(), (long long)v), first = false;
+        std::printf("}");
+    }
+    std::printf("\n}\n");
+}

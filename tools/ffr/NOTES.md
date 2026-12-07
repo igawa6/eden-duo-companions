@@ -309,6 +309,11 @@ name pool from startup: `Sound.UI.Cursor`, `Sound.UI.Cancel`, `Sound.UI.Error`, 
   still there until then, so the battle is still on.
 - Timeline faces: `UI/Textures/Icon/Unit_Face_Timeline/ICON_UnitFace_unit<id>` (party), `summon<vision id>`, `mons<%04d FaceIconId>`.
   FaceIconId is UNIT_PARAMETER +0x188, held by the live unit parameter at +0xc8 (+0x250); IsBoss +0x150 (+0x218).
-- The backdrop: texture readback (runtime 24) of the newest RGBA8 render target of the game's output size (the module tries
-  1920x1080, 1280x720 and other sizes until one answers), at most every 1.5 s while the dialog or battle page shows; cropped to
-  the upper 80 %, scaled to 310x270, box-blurred and toned.
+- The backdrop: the dialog log and turn order use a solid background. The earlier blurred copy of the scene (texture readback, runtime 24)
+  was removed in 1.0.8 and the module no longer exports a texture extension.
+- Companion 1.0.8: the save's records (`SaveData_Unit`, by SaveId) are filed under every unit whose UNIT_PARAMETER SaveId (+0x34)
+  matches (Reader::RecordsByUnit); the unit id is SortId (+0x30) and need not equal the SaveId, and variants share one. Libra
+  live: `CPP_VM_BtlUnitParam.bIsAnalyzed` +0x1b8 and `CPP_VM_UnitParam.ElemResistDataList` +0x100 (UIUnitElemResistData {element,
+  resistance, bIsAnalyzed}, 3 bytes) change at once; the save takes them when the battle ends. HitPointVM +0x90 -> CPP_VM_Point
+  MaxPoint +0xbc is the max HP the game shows (UnitParameter +0x120 is the unscaled one). What Libra shows (HP, MP, race, items)
+  waits for a scan (Scanned); the affinities for the element's reveal.

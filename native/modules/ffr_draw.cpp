@@ -60,6 +60,8 @@ bool Font::Load(std::vector<uint8_t> ttf) {
     return ok_;
 }
 
+bool Font::Has(uint32_t cp) const { return ok_ && stbtt_FindGlyphIndex(&impl_->info, int(cp)) != 0; }
+
 float Font::Measure(const std::string& s, float px) const {
     if (!ok_) return 0;
     const float sc = stbtt_ScaleForPixelHeight(&impl_->info, px);
@@ -76,6 +78,7 @@ float Font::Measure(const std::string& s, float px) const {
     }
     return w;
 }
+
 
 void Canvas::SetClip(int x, int y, int w, int h) {
     cx0_ = std::max(0, x);
@@ -102,8 +105,24 @@ void Canvas::Clear(Rgba c) {
 }
 
 void Canvas::Fill(int x, int y, int w, int h, Rgba c) {
-    for (int j = std::max(y, cy0_); j < std::min(y + h, cy1_); ++j)
-        for (int i = std::max(x, cx0_); i < std::min(x + w, cx1_); ++i) Blend(i, j, c, 1.f);
+    const int left = std::max(x, cx0_), right = std::min(x + w, cx1_);
+    if (left >= right || !c.a) return;
+    const float alpha = c.a / 255.f, back = 1.f - alpha;
+    const float red = c.r * alpha, green = c.g * alpha, blue = c.b * alpha;
+    for (int j = std::max(y, cy0_); j < std::min(y + h, cy1_); ++j) {
+        uint8_t* pixel = &px_[(size_t(j) * w_ + left) * 4];
+        for (int i = left; i < right; ++i, pixel += 4) {
+            if (c.a == 255) {
+                std::memcpy(pixel, &c, 4);
+            } else if (pixel[3] == 255) {
+                pixel[0] = uint8_t(red + pixel[0] * back + .5f);
+                pixel[1] = uint8_t(green + pixel[1] * back + .5f);
+                pixel[2] = uint8_t(blue + pixel[2] * back + .5f);
+            } else {
+                Blend(i, j, c, 1.f);
+            }
+        }
+    }
 }
 
 static Rgba Lerp(Rgba a, Rgba b, float t) {
@@ -127,6 +146,14 @@ void Canvas::Disc(float cx, float cy, float r, Rgba c) {
         for (int i = int(cx - r - 1); i <= int(cx + r + 1); ++i) {
             const float d = std::sqrt((i + .5f - cx) * (i + .5f - cx) + (j + .5f - cy) * (j + .5f - cy));
             const float cov = std::clamp(r - d + .5f, 0.f, 1.f);
+            if (cov > 0) Blend(i, j, c, cov);
+        }
+}
+void Canvas::Ring(float cx, float cy, float r0, float r1, Rgba c) {
+    for (int j = int(cy - r1 - 1); j <= int(cy + r1 + 1); ++j)
+        for (int i = int(cx - r1 - 1); i <= int(cx + r1 + 1); ++i) {
+            const float d = std::sqrt((i + .5f - cx) * (i + .5f - cx) + (j + .5f - cy) * (j + .5f - cy));
+            const float cov = std::min(std::clamp(r1 - d + .5f, 0.f, 1.f), std::clamp(d - r0 + .5f, 0.f, 1.f));
             if (cov > 0) Blend(i, j, c, cov);
         }
 }

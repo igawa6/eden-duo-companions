@@ -4,12 +4,15 @@
 #pragma once
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <memory>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 #include "core/mods/dsmod_module_abi.h"
@@ -18,12 +21,15 @@ namespace ffr {
 
 struct UnitState {
     int id = 0, xp = 0, hp = 0, mp = 0, vision = -1, weapon = -1, armor = -1, join = 0;
+    int sync_points = -1, sync_floor = 0, sync_next = -1;  // equipped duo, bounding mastery milestones
+    int sync_rank = -1;  // its synchro rank (RM), -1 while the Vision's mastery table is unknown
     bool usable = false;
     std::vector<int> accessories;
     std::vector<int> skills;  // equipped skills (SaveData_UnitParameter.equipSkillList), -1 = empty slot
     // From the live unit parameter object when one is found (-1 = unknown).
     int level = -1, max_hp = -1, max_mp = -1;
     int stats[8] = {-1, -1, -1, -1, -1, -1, -1, -1};  // atk def int mnd div agi (+2 spare)
+    std::vector<int> exp_curve;  // its own EXP curve (ExpCurve), kept only when it brackets its level and EXP; empty: unknown
 };
 
 struct EquipInfo {
@@ -44,6 +50,195 @@ struct ConsumableInfo {
     int kind = kOther;   // the skill's parameterType (HitPoint, MagicPoint), or a revive (its defaultTargetState Dead)
     bool party = false;  // TargetType Group: the whole party at once
 };
+
+// What the descriptions' tokens name: a skill's effects (SKILL_EFFECT_DATA, table 29), in order, each its ParamList
+// ({{EffectNParamM}}) and its duration in turns ({EffectNTurn}; -1 not read)
+struct Effect {
+    std::vector<int> params;
+    int turn = -1;
+};
+using EffectParams = std::vector<Effect>;
+struct SkillEffects {
+    std::unordered_map<int, EffectParams> skills;    // SKILL_DATA (table 25) id
+    std::unordered_map<int, EffectParams> passives;  // PASSIVE_SKILL_DATA (table 26) id
+};
+
+struct SkillDetail {
+    int cost = -1, power = -1, hits = -1, accuracy = -1, critical = -1;
+    int element = 0;
+    std::string status;
+};
+using SkillDetails = std::unordered_map<int, SkillDetail>;
+
+// An enemy's reaction to each element (UNIT_PARAMETER.ElementResistanceList), indexed by kElements (1 Fire .. 8 Dark): 0 normal,
+// then kReactions' order (1 Weakness, 2 Halved, 3 Invalid, 4 Absorb, 5 Reflect). ok: read and vouched (else nothing is shown).
+constexpr const char* kElements[9] = {"", "Fire", "Ice", "Wind", "Earth", "Thunder", "Water", "Light", "Dark"};
+constexpr const char* kReactions[6] = {"", "Weakness", "Halved", "Invalid", "Absorb", "Reflect"};
+struct Affinities {
+    bool ok = false;
+    uint8_t of[9] = {};
+};
+// A monster's race (UNIT_PARAMETER.Race, an eRace): its raw value and its enum entry name; {0, ""} for None or when not read
+struct Race {
+    int value = 0;
+    std::string name;
+};
+// A monster's obtainable items (its UNIT_PARAMETER row): [0] normal, [1] rare; -1 not read, item 0 none. The rate is
+// the table's raw number (its unit is not known).
+struct Drops {
+    int item[2] = {-1, -1}, rate[2] = {-1, -1};
+};
+// The save's record of a unit (CPP_MuchaGameSaveData.unitList, keyed by SaveId = the unit id for an enemy): scanned (Libra, the
+// analysis), battles won against it, and the elements whose reaction the player has seen (bit e for kElements[e])
+struct EnemyRecord {
+    bool analyzed = false;
+    int defeats = 0;
+    uint16_t revealed = 0;
+    // The save keys its records by SaveId (UNIT_PARAMETER +0x34), which several units can share (a monster's variants) and which
+    // need not be a unit's id: GameState::records holds each record under every unit that shares its SaveId once the unit table is
+    // read (save_id: that SaveId), primary marking the one that stands for it in the Bestiary's saved monsters
+    int save_id = 0;
+    bool primary = true;
+};
+
+// A unit's status (an ailment, a buff or a debuff: an eUnitStatusCondition), by the game's own enum entry name, and its kind: what
+// UNIT_STATUSCONDITION_DETAIL_DATA says of it (isDebuff a lowered stat, else isBadStatus an ailment, else a bonus), -1 unknown
+enum StatusKind { kStatusUnknown = -1, kStatusBonus = 0, kStatusBad = 1, kStatusDebuff = 2 };
+struct UnitStatus {
+    std::string name;
+    int kind = kStatusUnknown;
+    bool operator==(const UnitStatus& o) const { return name == o.name && kind == o.kind; }
+};
+
+// The game's reflection, read through callbacks (the reader's guest memory; a synthetic image in the tests): the offset of a
+// reflected struct's first TArray of `inner` structs, among its properties and then its parents', -1 when there is none.
+// UStruct: name +0x18, SuperStruct +0x40, ChildProperties +0x50; FField: class +0x8 (its name at +0), Next +0x18; FProperty:
+// Offset +0x44; ArrayProperty inner +0x78; StructProperty struct +0x70 (tools/ffr/NOTES.md, UE 5.6 layout).
+using MemRead = std::function<bool(uint64_t at, void* out, size_t n)>;
+using NameOf = std::function<std::string(uint32_t)>;
+int StructArrayOffset(uint64_t ustruct, const std::string& inner, const MemRead& read, const NameOf& name);
+// The same walk by the property's name (FField Name +0x20): the property, its class name, Offset and ElementSize (+0x30); field 0
+// and offset -1 when there is none.
+struct Property {
+    uint64_t field = 0;
+    std::string cls;
+    int offset = -1, size = 0;
+};
+SkillDetails ReadSkillDetails(uint64_t table, const MemRead& read, const NameOf& name);
+Property MapDangerProperty(uint64_t row_struct, const MemRead& read, const NameOf& name);
+Property FindProperty(uint64_t ustruct, const std::string& prop, const MemRead& read, const NameOf& name);
+// SKILL_EFFECT_DATA's duration ({EffectNTurn}): effectEndActionNum, an Int at +0x10 (diagnostic 6: the effect that sets a status
+// holds 2 or 3 on the spells whose description names turns), found by name and vouched by the same walk giving ParamList +0x38; -1
+// when it is not there, not an Int, or the caution fails
+int EffectDurationOffset(uint64_t effect_row, const MemRead& read, const NameOf& name);
+// A TMap's element stride for primitive keys and values of these sizes (TPair, then the set's HashNextId and HashIndex)
+int MapStride(int key_size, int value_size);
+// Where the save's records are (unitList, found by name), vouched by the same walk giving the checked offsets: the manager's
+// m_pGameSaveData +0x60, the save's Player +0x28 (its GameDifficulty +0x20) and its SaveData_UnitParameter array +0x60
+struct RecordLayout {
+    bool ok = false;
+    int list = -1, stride = 0, id = -1, defeats = -1, analyzed = -1, elements = -1, map_stride = 0, key_size = 0;
+    uint8_t analyzed_mask = 0;
+    std::map<int64_t, int> element_of;  // eElement raw value -> kElements index
+};
+RecordLayout RecordLayoutOf(uint64_t manager_cls, uint64_t save_cls, const MemRead& read, const NameOf& name);
+std::map<int, EnemyRecord> ReadRecords(uint64_t save, const RecordLayout& l, const MemRead& read);
+// Where UNIT_PARAMETER's ElementResistanceList is (by name), vouched by the walk giving FaceIconId +0x188 and IsBoss +0x150. The
+// same walk finds Race where diagnostic 6 read it (+0x41, one byte, eRace); its names stand apart from ok (no race: affinities still).
+struct AffinityLayout {
+    bool ok = false;
+    int offset = -1, stride = 0, value_offset = 0, key_size = 0, value_size = 0;
+    uint8_t boss_mask = 0;  // IsBoss's mask in its byte (+0x150)
+    std::map<int64_t, int> element_of, reaction_of;  // raw values -> kElements / kReactions index (-1: a name not known)
+    std::map<int64_t, std::string> race_names;       // eRace raw value -> entry name ("" None); empty: Race not read
+    bool rewards = false;                            // Experience +0x154 and Money +0x158 found (Int), apart from ok too
+    bool drops[4] = {};  // DropNormalItem +0x15c, DropNormalItemRate +0x160, DropRareItem +0x164, DropRareItemRate +0x168 (Int), each
+    bool steal[3] = {};  // StealNormalItem +0x16c, StealRareItem +0x170, StealItemRate +0x174 (Int), each
+    bool points[2] = {};  // MaxMagicPoint +0x5c, MaxBreakPoint +0x60 (Int), each
+    bool description = false;  // Description +0x20 (Text)
+};
+AffinityLayout AffinityLayoutOf(uint64_t unit_param, const MemRead& read, const NameOf& name);
+Affinities ReadAffinities(uint64_t row, const AffinityLayout& l, const MemRead& read);
+// A UNIT_PARAMETER row's race (a live unit's row copy too): {0, ""} when Race was not found, or for a value its enum does not name
+Race ReadRace(uint64_t row, const AffinityLayout& l, const MemRead& read);
+// The status conditions as the game's UNIT_STATUSCONDITION_DETAIL_DATA table holds them: the enum its statusCondition names
+// (eUnitStatusCondition: every entry's name, None "", _MAX left out) and each listed value's kind. Columns found by name where
+// the diagnostics read them: statusCondition +8, isBadStatus +9, isDebuff +0xa (bools under their masks). Empty when off.
+struct StatusInfo {
+    std::map<int64_t, std::string> names;
+    std::map<int64_t, int> kind;  // StatusKind
+};
+StatusInfo StatusInfoOf(uint64_t detail_table, const MemRead& read, const NameOf& name);
+// A unit's statuses (ailments, buffs and debuffs alike): CPP_BtlUnitParameter's TArray at +0x2b0 (diagnostic 4), each element's
+// first int32 an eUnitStatusCondition. The element's size is not known: one element needs none; with more, a size (0xc, 0x10, 0x18,
+// 0x20) fits when every element it reads has a name, neither -1 nor 0, and the read stands only when every size that fits reads the
+// same list. `stride` keeps the size for the launch once one alone fits (0: not yet). False, and none, when a value has no name,
+// past 16 elements, or when the sizes leave a doubt.
+bool ReadStatusList(uint64_t param, const StatusInfo& info, int& stride, const MemRead& read, std::vector<UnitStatus>& out);
+// A unit view model's gauges: CPP_VM_BtlUnitParam.ParamPointVMMap (+0xb0, Map<eUnitParameterType, VM_UnitParamPoint_C*>),
+// each gauge's CurrentPoint +0xb8, MaxPoint +0xbc, ParamType +0xd8 and its CurrentLevel and MaxLevel (diagnostics 2 and 5). Found by
+// name, vouched by the walks giving UniqueID +0x198 and TargetSelectState +0x1ba (the view model) and the gauge's three offsets;
+// the gauge types by their entry names (HitPoint, LimitBurstPoint), -1 when the enum has no such entry.
+struct PointLayout {
+    bool ok = false;
+    int key_size = 0, stride = 0;   // the map's key and element size
+    int64_t hp = -1, lb = -1;       // HitPoint's and LimitBurstPoint's raw values
+    int type_size = 0, level = -1, max_level = -1;
+    int predict_enabled = -1;
+    uint8_t predict_mask = 0;
+};
+PointLayout PointLayoutOf(uint64_t vm_cls, uint64_t point_cls, const MemRead& read, const NameOf& name);
+// One gauge of a unit view model, its type checked against the gauge's own ParamType; false when there is none or a read fails
+struct Gauge {
+    int cur = -1, max = -1, level = -1, max_level = -1;
+    bool Full() const { return (max > 0 && cur >= max) || (max_level > 0 && level >= max_level); }
+};
+bool ReadGauge(uint64_t vm, int64_t type, const PointLayout& l, const MemRead& read, Gauge& out);
+int PredictedHp(uint64_t vm, const PointLayout& layout, const MemRead& read, const NameOf& name);
+// What a battle shows of an enemy's affinities: CPP_VM_BtlUnitParam.ElemResistDataList (+0x100, diagnostic 1), an array of
+// UIUnitElemResistData {element, resistance, bIsAnalyzed}, found by name and vouched by UniqueID +0x198 and TargetSelectState
+// +0x1ba. The elements are named by their enum's entries (kElements).
+struct ResistLayout {
+    bool ok = false;
+    int stride = 0, element = -1, element_size = 0, analyzed = -1;
+    uint8_t analyzed_mask = 0;
+    std::map<int64_t, int> element_of;  // eElement raw value -> kElements index
+};
+ResistLayout ResistLayoutOf(uint64_t vm_cls, const MemRead& read, const NameOf& name);
+// The elements the game marks analyzed on this enemy (bit e for kElements[e]), 0 when none or not read
+uint16_t ReadRevealed(uint64_t vm, const ResistLayout& l, const MemRead& read);
+// A character's own EXP curve ([L-1] = the total EXP level L needs; empty when anything is off). Its row of the UNIT_PARAMETER table
+// (by its ID) holds LevelParamId; the UNIT_LEVEL_PARAMETER_LIST row of that ID holds a DataTable (one per character, outside the
+// game's table map) whose UNIT_LEVEL_PARAMETER rows give each Level's RequiredExperience, the step from the level before. Columns
+// are found by name, each table's walk vouched by the offsets the diagnostics read: UNIT_PARAMETER ID +8 and Level +0x38
+// (LevelParamId +0x3c), the list's ID +8 and DataTable +0x10, the level table's Level +8 and RequiredExperience +0xc. Levels 1..N.
+std::vector<int> ExpCurve(uint64_t unit_table, int unit_id, uint64_t list_table, const MemRead& read, const NameOf& name);
+// What each level adds to a character: its level table's (the curve's) Add* columns, [L-1] for level L. Each column is read only where
+// diagnostics 2-3 read it, by name: AddMaxHitPoint +0x10, AddMaxMagicPoint +0x14, AddAttack +0x18, AddDefence +0x1c, AddIntelligence
+// +0x20, AddMind +0x24, AddAgility +0x28, AddSkillEquipCost +0x2c (Int) and AddSkills +0x30 (Array<int>); a column that is not there
+// is -1 in every level (the skills: skills_ok false). Empty when the level table is off (as for the curve).
+constexpr int kGainStats = 8;
+struct LevelGains {
+    std::vector<std::array<int, kGainStats>> stats;
+    std::vector<std::vector<int>> skills;
+    bool skills_ok = false;
+};
+LevelGains ReadLevelGains(uint64_t unit_table, int unit_id, uint64_t list_table, const MemRead& read, const NameOf& name);
+// Whether a member's (level, EXP) sits in its curve: from its level's threshold to the next one's (the last level: from its own)
+bool Brackets(const std::vector<int>& curve, int level, int xp);
+int SavedExpLevel(int xp, const std::vector<int>& curve);
+struct BestiaryEntry;
+constexpr int kWorldMapId = 1000;  // the world map's id (DA_WldMapParameter.WldMapId): its battles' place
+// Whether a live unit's row (its CPP_UnitParameter +0xc8) copies this unit table row: id (+0x30: the live id +0xf8), Level (+0x38),
+// FaceIconId (+0x188) and IsBoss (under its mask)
+bool RowMatches(uint64_t live_row, uint64_t table_row, const AffinityLayout& l, const MemRead& read);
+// What a unit table row gives the Bestiary: level, face, boss, affinities, and its HP (MaxHitPoint +0x58) only when hp_ok (the
+// reflection puts it there) on Normal difficulty (1: the battle scales the table's HP by the difficulty); its MP and break gauge
+// likewise, each where AffinityLayout::points found it. The three as base values (base_*) on any difficulty, each column read on
+// its own; an MP or a break gauge of 0 is a value
+BestiaryEntry TableEnemy(int id, uint64_t row, const AffinityLayout& l, bool hp_ok, int difficulty, const MemRead& read);
+// A member's synchro milestones from its Vision's mastery table (each row's masteryPoint): the last reached and the next
+void SynchroMilestones(const std::vector<int>& milestones, UnitState& u);
 
 // A quest as the game's journal shows it (CPP_QuestSubsystem.QuestDataMap: QuestData)
 struct Quest {
@@ -107,10 +302,12 @@ struct WorldMenu {
 struct UiState {
     bool valid = false;
     std::string input;      // the layer with input ("" none: the field), e.g. "UI.Layer.System"
+    bool main_menu = false;  // the active System widget is the verified main menu layout
+    bool load_menu = false;  // the observed load layout is on the active input layer
     bool event = false;     // the Event layer holds something (a conversation, a story scene)
     bool save = false;      // the Save layer holds something
     bool Free() const { return valid && input.empty() && !event && !save; }
-    bool Quiet() const { return valid && !event && !save; }  // a menu may be open, but no event or save runs
+    bool Quiet() const { return valid && !event && !save && (input.empty() || main_menu); }
 };
 
 // The field HUD's minimap (WBP_FieldLayout_C.WBP_MiniMapLayout, a WBP_MiniMapLayout_C) and its state (read only). vis: the widget's Visibility (ESlateVisibility: 1 Collapsed, 4 its own).
@@ -134,7 +331,7 @@ struct EncounterSensor {
 
 struct MapState {
     bool valid = false;
-    int map_id = -1, area_id = -1;
+    int map_id = -1, area_id = -1, danger = -1;
     double px = 0, py = 0, pz = 0, yaw = 0;
     std::string name;     // the map's English name, from the game's map table
     std::string texture;  // container path of the area's capture, "" when unknown
@@ -232,7 +429,45 @@ struct BattleUnit {
                          // real id), -1 unknown
     int face = 0;        // UNIT_PARAMETER.FaceIconId: its timeline face (Icon/Unit_Face_Timeline), 0 none
     bool boss = false;   // UNIT_PARAMETER.IsBoss
+    int level = -1;      // the unit's level (CPP_UnitParameter, with the id), -1 not read
+    Affinities aff;      // an enemy's reactions to the elements (its UNIT_PARAMETER row, held at +0xc8)
+    Race race;           // an enemy's race (the same row)
+    int exp = -1, gil = -1;  // an enemy's base EXP and gil (its unit table row: s.table_enemies), -1 not read
+    Drops drops;             // and what it drops (the same row)
+    std::vector<UnitStatus> status;  // its ailments and stat changes (its view model), empty when none or not read
+    bool status_ok = false;          // read and vouched (else the card shows none rather than a guess)
+    int predicted_hp = -1;
+    Gauge lb;                        // an ally's Limit Burst gauge (its view model's LimitBurstPoint), -1s when not read
 };
+
+// The enemies the party has met in this game (this launch): what the battle shows of each, from the unit's own parameters. The page
+// names an enemy from its id (ST_UnitName). Not readable on this version yet: weaknesses, resistances, Libra (see tools/ffr/NOTES.md).
+struct BestiaryEntry {
+    int id = 0;       // the unit id: the entry's key
+    int recent = 0;   // the launch's battle it was last in (BestiaryLog::battles then; 0 none: known from the save only)
+    int level = -1, max_hp = -1, max_mp = -1, max_bp = -1;  // the last values read (-1 none)
+    int base_hp = -1, base_mp = -1, base_bp = -1;           // its unit table row's, whatever the difficulty (-1 not read)
+    int face = 0;     // FaceIconId (the timeline face), 0 none
+    bool boss = false;
+    int defeats = -1;  // won against it (the save's record), -1 no record
+    Affinities aff;    // its reactions to the elements (shown as far as the save's record reveals them)
+    std::map<int, std::string> locations;  // map ids observed in this launch, with the name when available
+    Race race;         // its race (its unit table row, or the battle's copy of it)
+    int exp = -1, gil = -1;  // its unit table row's Experience and Money (the base values), -1 not read
+    Drops drops;             // its unit table row's drops
+    Drops steal;             // the normal and rare steals, with one shared raw rate
+    std::string description, description_ns, description_src;
+};
+struct BestiaryLog {
+    std::vector<BestiaryEntry> entries;  // in the order they were met
+    int battles = 0;                     // battles seen in this launch (each entry's recent: the Recent sort)
+    int field_map = -1, battle_map = -1;
+    std::string field_name, battle_name;
+    bool in_battle = false;
+};
+// One read of the battle: every enemy in it (not an ally, a guest, or a vision) is entered, once per battle in its count, also when it
+// joins the fight later (a summon, a new phase). Out of a battle it only readies the next count.
+void NoteEnemies(BestiaryLog& b, const std::vector<BattleUnit>& battle, bool in_battle, const MapState& map = {});
 
 // The battle's results while the game shows them (CPP_VM_BattleResult.BtlResultData, BTL_RESULT_DATA)
 struct BattleResult {
@@ -244,7 +479,12 @@ struct BattleResult {
     std::vector<Unit> units;
     std::vector<Vision> visions;
     std::vector<Item> items;
+    std::vector<int> enemies;  // the enemies defeated (enemyDataList: their unit ids), when enemies_ok
+    bool enemies_ok = false;
 };
+// Where BtlResultData.enemyDataList sits in CPP_VM_BattleResult (BtlResultData +0x68, the list +0x20, diagnostic 6): found by name, an
+// array of Int, vouched by the same walk giving BtlResultData +0x68, its unitDataList +0x10 and baseExperience +0x40; -1 when not
+int EnemyListOffset(uint64_t vm_cls, const MemRead& read, const NameOf& name);
 
 // The battle's turn order as the game's timeline shows it (CPP_VM_BtlTimeLine.TurnVMMap: CPP_VM_BtlTurn.EntryDataList)
 struct TurnEntry {
@@ -263,22 +503,32 @@ struct TalkState {
     bool valid = false;          // the backlog was read
     bool active = false;         // a talk window is up on the Event layer
     std::vector<TalkLine> backlog;  // the game's backlog (its newest lines, oldest first; the newest is the one on screen)
-    std::string text;            // the line in the talk window now
-    std::string portrait;        // its speaker's bust (container path, FFRS/Content/Chara/Face/<id>_<emotion>_BU.uasset), "" none
+    bool load_menu = false;
 };
 
-// The companion's log of a conversation (it keeps more than the game's 30-line backlog): every backlog line seen, each one's
-// bust, and `from`, the log's first line in the conversation shown now (lines before it are past conversations)
-constexpr size_t kTalkLogMax = 600, kTalkLogKeep = 500;  // a very long scene: past kTalkLogMax lines the oldest go, down to kTalkLogKeep
+// The companion's log of the whole game's talk (it keeps every line, the game's backlog only its newest 30): every backlog line
+// seen in order, and the last backlog merged (`window`), which tells a window read again or slid on from a line
+// said twice. It lasts as long as the game that is running (NewGame clears it); nothing is stored between two launches.
+// The Logs page's window over the log (GameState::dialog): kTalkWindow lines at most, the newest ones while it follows the log; Earlier
+// moves it back by a window, less kTalkOverlap lines the reader saw last
+constexpr int kTalkWindow = 200, kTalkOverlap = 4;
 struct TalkLog {
     std::vector<TalkLine> seen;
-    std::vector<std::string> portraits;  // one per line in `seen`, "" not known
-    size_t from = 0;
+    std::vector<TalkLine> window;        // the last valid backlog (the game's window: it only grows to 30, then slides)
+    float play_time = 0;                 // the last play time seen: it going back means another save was loaded
 };
 // How many of the backlog's first lines are the log's last ones (the longest such overlap)
 size_t TalkOverlap(const std::vector<TalkLine>& seen, const std::vector<TalkLine>& backlog);
-// A read of the game's backlog: its lines after the overlap are added to the log (then the cap applies). Returns how many were new.
+// A read of the game's backlog (every line text read): its lines after the overlap with the last window read are added. A window
+// read again adds nothing; one that grew or slid adds its new lines, even if they repeat the last ones. No overlap with the last
+// window (more than 30 lines went by between reads): the log's recent lines are tried, else every line is new, after a marker
+// line (speaker "", text kTalkGap) when a window that did not shrink shows lines were missed. Returns how many lines were added.
 size_t MergeTalk(TalkLog& log, const std::vector<TalkLine>& backlog);
+extern const char* const kTalkGap;
+// The first read after another game was loaded: the backlog still holds the last game's lines, so it only becomes the window
+void SeedTalk(TalkLog& log, const std::vector<TalkLine>& backlog);
+// A game was loaded (loaded: in game again after the title) or the play time went back: another game, the log is cleared. True when it was.
+bool NewGame(TalkLog& log, bool loaded, float play_time);
 // A quest's journal (its SummaryList): each entry is the story so far, so a later one repeats the earlier ones and goes on (and the
 // same entry is often there several times). Drops every entry that a later entry equals or continues; the rest keep their order.
 std::vector<std::string> StoryEntries(const std::vector<std::string>& log);
@@ -287,17 +537,87 @@ std::vector<std::string> StoryEntries(const std::vector<std::string>& log);
 // "!{flag:326}&{progress:45}>=10": {progress:N} is the save's progress counter N, {flag:N} its event flag N, then numbers,
 // == != < > <= >=, ! & | (& before |) and parentheses. Empty: always. ok is false (and the answer false) when it does not parse.
 bool EvalCondition(const std::string& expr, const std::function<int(int)>& progress, const std::function<bool(int)>& flag, bool& ok);
-// A scroll position moved by delta, kept in [0, max] (a negative max is 0)
-inline int ClampScroll(int pos, int delta, int max) { return std::max(0, std::min(pos + delta, max)); }
 
 // A line of the companion's own log of the conversation (it keeps more than the game's backlog)
 struct DialogLine {
-    std::string speaker, text, portrait;
+    std::string speaker, text;
+};
+// The page's lines from the log: up to kTalkWindow from `first`, or the newest ones when first < 0 (the window follows the log).
+// Returns the log's index of the first.
+int TalkWindow(const TalkLog& log, int first, std::vector<DialogLine>& out);
+
+constexpr size_t kBattleChangeRows = 5;
+struct BattleChange {
+    uint64_t target = 0;
+    int actor_id = 0, target_id = 0;
+    int hp = 0, mp = 0;
+    bool ko = false;
+};
+struct BattleChanges {
+    struct Points { int id, hp, mp; };
+    std::unordered_map<uint64_t, Points> previous;
+    std::vector<BattleChange> rows;
+    uint64_t actor = 0;
+    int phase = 0;
+    bool choosing = false;
+    size_t turn_start = 0;
+};
+
+// The battle's own record, from its start to the results' close (apart from the damage log's last rows): each party member's damage
+// taken and healing received (exact: its HP's changes), damage dealt and KOs (approximate: given to the unit acting when an enemy's HP
+// is seen to drop; a Vision's to its member), the time from the start to the results, the save's wins against each enemy as it started
+// (absent: no record). partial: the companion did not see the battle start.
+struct BattleStats {
+    struct Member { int id = 0, dealt = 0, taken = 0, healed = 0, kos = 0; };
+    bool on = false, partial = false, records_ok = false;
+    uint64_t start_ms = 0, end_ms = 0;
+    std::vector<Member> members;
+    std::map<int, int> wins_before;
+    std::unordered_map<uint64_t, std::pair<int, int>> hp;  // the last HP seen of each CPP_BtlUnit, with its unit id
+};
+
+// A text of the game's: as it displays it, or, when the game has not looked it up yet, its string table and source text (the
+// module maps those through the game's own localization files)
+struct TextRef {
+    std::string text, ns, src;
+};
+
+// What the game's Libra shows about one kind of enemy in the battle, and what the player has found out about it so far. The
+// values are its table row (UNIT_PARAMETER, held by the live unit parameter at +0xc8); what is known comes from the save
+// (CPP_MuchaGameSaveData.unitList: SaveData_Unit {SaveId, IsAnalyzed, defeatNum, analyzedElments Map<eElement, bool>}, the
+// same data the game's CPP_BFL_SaveDataUnit IsAnalyzed / IsAnayzedElement answer from). An entry the game's DA_BtlLibra marks
+// bIsDisplayRequiresAnalysis shows only once Libra was used on it (analyzed); an element shows once it is analyzed, or once the
+// party has hit it with that element (its analyzedElments flag), as the game's UIUnitElemResistData.bIsAnalyzed.
+struct EnemyInfo {
+    int id = 0, save_id = 0, level = 0, race = 0, max_hp = 0, face = 0;
+    bool boss = false;
+    int count = 0, alive = 0;   // how many of this kind are in the battle, and still standing
+    int hp = 0;                 // the first standing one's HP (the game's Libra shows the focused unit's)
+    TextRef name;
+    uint8_t resist[9] = {};     // eResistance (1 weak, 2 halved, 3 null, 4 absorb, 5 reflect) by eElement (1 fire .. 8 dark)
+    std::vector<int> immune;    // eUnitStatusCondition at 100 % resistance (the Libra's "Resistances")
+    int drop = -1, rare_drop = -1, steal = -1, rare_steal = -1;  // item ids, -1 none
+    std::vector<TextRef> traits;
+    bool known_save = false;    // the save has an entry for it
+    bool analyzed = false;      // Libra used on it
+    int defeated = 0;
+    uint16_t known = 0;         // bit e: element e found out
+    // The affinities as the game's Libra lists them (its battle view model's ElemResistDataList: the elements the kind does not
+    // take normally, each with whether the player has found it out); from the table row and the save when no view model is found
+    struct Affinity { uint8_t element = 0, resistance = 0; bool known = false; };
+    std::vector<Affinity> affinities;
+    // Each of that kind in the battle, in the order they stand (the game letters them A, B, ..): live HP and max HP (the table's
+    // MaxHitPoint is before the battle's level scaling)
+    struct Unit { int hp = 0, max_hp = 0; bool staggered = false; };
+    std::vector<Unit> units;
 };
 
 struct GameState {
     bool in_game = false;  // a field (or card game) game mode is running: not the title or boot screens
     bool save_ok = false;
+    uint64_t save_object = 0;
+    int clock_minute = -1, battery_pct = -1;
+    bool charging = false;
     int money = 0, difficulty = 0;
     float play_time = 0;
     std::vector<int> party;
@@ -307,22 +627,50 @@ struct GameState {
     MapState map;
     bool in_battle = false;
     std::vector<BattleUnit> battle;
+    std::vector<EnemyInfo> enemies;  // one per kind of enemy in the battle, in the order they stand
+    // The game's own Libra labels (DA_BtlLibra.EntryStyleMap names by the style tag's last part: "Race", "HP", "Resistance", ..;
+    // DA_UI_Resistance names as "res<eResistance>"; DA_UI_Race names as "race<eRace>")
+    std::map<std::string, TextRef> libra_text;
     BattleMenu menu;
+    std::vector<BattleChange> changes;  // the latest observed HP and MP changes in this battle
     std::vector<TurnEntry> turns;  // the timeline: who is still to act this turn (in order), then the next turn's order
     bool turns_valid = false;
     BattleResult result;
+    BattleStats stats;             // the battle's own record (the module's, for the victory's Report)
     int acting = -1;               // the unit acting now (index in battle): the game's list drops a unit when its turn begins
     int acting_phase = 0;          // its entry's phase (1 an extra action); 2 with acting -1: the resonance finish (the visions)
     // A conversation (filled by the module from TalkState: its own log of this conversation, oldest first)
     bool in_dialog = false;
-    std::vector<DialogLine> dialog;
+    std::vector<BestiaryEntry> bestiary;  // the enemies met (the module's Bestiary, copied here for the page)
+    std::map<int, EnemyRecord> records;   // the save's per-unit records by SaveId (what the player has scanned or seen)
+    bool records_ok = false;              // their layout was found and vouched (else nothing is revealed: a mark shows)
+    std::map<int, BestiaryEntry> table_enemies;  // the unit table's stats of the save's monsters, by id (when vouched)
+    std::map<int, std::vector<int>> exp_curves;  // each member's own EXP curve (ExpCurve), by unit id, whatever its level and EXP
+    std::map<int, LevelGains> level_gains;       // what each level adds to each member (ReadLevelGains), by unit id
+    std::vector<DialogLine> dialog;  // the page's window over the log (TalkWindow), oldest first
+    int dialog_first = 0;            // the log's index of its first line
+    int dialog_total = 0;            // every line the log holds
     std::string status;  // diagnostic
     std::unordered_map<int, EquipInfo> equipment;  // from the game's equipment table (static)
     std::unordered_map<int, ConsumableInfo> consumables;  // from the game's consumables and skill tables (static)
+    std::shared_ptr<const SkillDetails> skill_details;
+    std::shared_ptr<const SkillEffects> effects;  // from the game's skill and effect tables (static), null until read
     std::vector<Quest> quests;  // the journal: the game's quests (read about once a second)
     int tracked_quest = -1;     // CPP_QuestSubsystem.PreferredQuestId
     uint64_t Hash() const;
 };
+void NoteBattleChanges(BattleChanges& log, GameState& s);
+// One read of the battle (start_seen: the read before it was out of a battle); out of a battle it clears the record
+void NoteBattleStats(BattleStats& st, const GameState& s, uint64_t now_ms, bool start_seen);
+// The Bestiary's list: the enemies met in this launch (in that order), then every other monster the save knows (scanned, or won
+// against: its records, by id), each with its record's wins and the unit table's stats when they were read (s.table_enemies).
+// Allies, the guest and visions are left out. Without readable records, the enemies met alone.
+std::vector<BestiaryEntry> MergeBestiary(const std::vector<BestiaryEntry>& met, const GameState& s);
+// Whether the player has scanned a monster (Libra): the save's record, or this battle's (the save takes it when the battle ends).
+// What the game's Libra window shows (HP, MP, its race, its items) waits for it; MergeBestiary leaves the race out until then.
+bool Scanned(const GameState& s, int id);
+// An enemy's affinities, the same for its battle card and its Bestiary card: its live row's, else the unit table's (s.table_enemies)
+Affinities EnemyAffinities(const Affinities& live, const GameState& s, int id);
 
 class Guest {
 public:
@@ -368,7 +716,7 @@ public:
     bool ReadMinimap(const EdenDsmodHostApi* host, Minimap& m, UiState* ui = nullptr);
     bool ReadSensor(const EdenDsmodHostApi* host, EncounterSensor& e);
     // The conversation: the backlog and the talk window (calls ReadUi). False when the backlog is not found.
-    bool ReadTalk(const EdenDsmodHostApi* host, TalkState& t);
+    bool ReadTalk(const EdenDsmodHostApi* host, TalkState& t, bool scan);
     std::string Name(uint32_t id);
     // The FNames of these strings (0: not in the pool), looked up a block of the name pool per call (128 KiB); true when done
     // (all found, or the pool searched). want must stay the same between calls.
@@ -395,17 +743,21 @@ private:
     std::unordered_map<uint64_t, uint64_t> unit_vms_;  // CPP_BtlUnitParameter -> its CPP_VM_BtlUnitParam
     std::unordered_map<uint64_t, bool> unit_vm_class_, timeline_class_;
     uint64_t last_result_find_ms_ = 0;
+    uint64_t result_cls_ = 0;
+    int enemy_list_ = -1;  // EnemyListOffset of the results' view model class
     uint64_t last_vm_find_ms_ = 0;
     void FindUnitVms(const GameState& s);
     Obj timeline_vm_;  // CPP_VM_BtlTimeLine (made with the battle's UI)
     void ReadTimeline(GameState& s);
+    const PointLayout& Points(uint64_t vm);
+    std::unordered_map<uint64_t, PointLayout> point_layout_;  // per view model class (its gauges)
+    std::unordered_map<uint64_t, ResistLayout> resist_layout_;  // per view model class (the affinities it shows)
     void PhaseActor(GameState& s);  // the command's unit in an extra action or the finish (from the last timeline read)
     void ReadResult(GameState& s);  // the results, while the game shows them
     // the last read's lists (unique id, phase): who left this turn's list is the one acting
     std::vector<std::pair<int, int>> turn_now_, turn_next_;
     std::pair<int, int> acting_{-1, -1};
     Obj backlog_;      // CPP_BacklogSubsystem
-    std::string ObjectPackage(uint64_t obj);  // the package path of an object (its outermost outer's name): /Game/Chara/Face/0010_00_BU
     Obj finish_vm_;  // CPP_VM_FinishCmd (made when the resonance wheel first opens)
     std::unordered_map<uint64_t, bool> finish_class_;
     uint64_t last_finish_find_ms_ = 0;
@@ -436,7 +788,7 @@ private:
     struct MapRow {
         std::string name;
         std::string name_ns, name_src;  // the name's string table and source text, while the game has not looked it up
-        int type = -1, group = -1, same = -1;
+        int type = -1, group = -1, same = -1, danger = -1;
         bool found = false;
         uint64_t name_ms = 0;  // when the name was last looked up (the game resolves some texts late)
         uint64_t row = 0;
@@ -501,6 +853,36 @@ private:
         std::unordered_map<int, int> synchro;  // unit id -> points
     };
     void LoadSkillTables();
+    void LoadEffects(uint64_t effects, uint64_t passives, uint64_t skills);
+    // the save's records (RecordLayoutOf) and the unit table's affinities (AffinityLayoutOf), found by name in the reflection
+    void ReadEnemyRecords(GameState& s, uint64_t save);
+    void LoadUnitTable();
+    uint64_t TableNamed(const std::string& row_struct);
+    void LoadStatusInfo();
+    StatusInfo status_info_;   // eUnitStatusCondition's names and kinds
+    int status_stride_ = 0;    // the status list's element size, once a read tells it (kept for the launch)
+    uint64_t status_info_ms_ = 0;
+    void LoadExpCurves(GameState& s);
+    uint64_t level_lists_ = 0, exp_curves_ms_ = 0;          // the UNIT_LEVEL_PARAMETER_LIST DataTable
+    std::unordered_map<int, std::vector<int>> exp_curves_;  // each character's curve (ExpCurve), by unit id
+    std::unordered_map<int, LevelGains> level_gains_;       // and what its levels add (ReadLevelGains)
+    void ReadTableEnemies(GameState& s);
+    bool LoadUnitRows();                // unit_rows_ and save_units_, once (false: no unit table)
+    void RecordsByUnit(GameState& s);   // GameState::records from SaveIds to unit ids (EnemyRecord::save_id)
+    std::unordered_map<int, uint64_t> unit_rows_;           // the unit table's rows by id
+    std::unordered_map<int, std::vector<int>> save_units_;  // the unit ids of each SaveId (row +0x34), lowest first
+    std::unordered_map<int, BestiaryEntry> table_cache_;    // what a row holds for the Bestiary, read once
+    uint64_t table_description_scan_ms_ = 0;
+    bool table_refused_ = false, table_hp_ok_ = false;
+    std::unordered_set<int> table_checked_;  // the enemies whose live row was compared with their table row
+    int table_difficulty_ = -1;
+    uint64_t record_cls_ = 0, records_save_ = 0, records_ms_ = 0, unit_table_ms_ = 0;
+    RecordLayout record_layout_;
+    std::map<int, EnemyRecord> records_;
+    uint64_t unit_table_ = 0, unit_row_ = 0;  // the UNIT_PARAMETER DataTable and its row struct
+    AffinityLayout affinity_layout_;
+    std::shared_ptr<const SkillDetails> skill_details_;
+    std::shared_ptr<const SkillEffects> effects_;
     bool skills_loaded_ = false;
     std::unordered_map<int, std::vector<MasteryRow>> awakening_, synchro_;    // vision id -> rows
     std::unordered_map<int, std::vector<std::pair<int, int>>> passive_pct_;  // passive id -> (eUnitParameterType, percent)
@@ -523,6 +905,17 @@ private:
     struct QuestTexts { int prog = -1, summaries = -1; uint64_t read_ms = 0; Quest q; };
     std::unordered_map<int, QuestTexts> quest_texts_;
     std::unordered_map<std::string, Obj> string_tables_;  // the loaded UStringTable objects by name (ST_EventQuestTitle)
+    // The Libra (ReadLibra): the game's Libra, race and resistance data assets, their labels, and the save's knowledge of the
+    // enemies in the battle, re-read about once a second
+    void ReadLibra(GameState& s);
+    TextRef ReadTextRef(uint64_t ftext);
+    Obj libra_da_, race_da_, resist_da_;
+    std::map<std::string, TextRef> libra_text_;
+    uint64_t libra_text_ms_ = 0, libra_save_ms_ = 0;
+    struct Known { bool analyzed = false; int defeated = 0; uint16_t known = 0; };
+    std::unordered_map<int, Known> libra_known_;   // SaveId -> what the save says
+    std::unordered_map<int, EnemyInfo> libra_rows_;  // unit id -> its row's values (texts re-read while empty)
+    std::unordered_map<int, uint64_t> libra_rows_ms_;
     std::unordered_map<int, EquipInfo> equipment_;
     bool equipment_loaded_ = false;
     uint64_t last_scan_ms_ = 0;
