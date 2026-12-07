@@ -780,6 +780,36 @@ being published before the taps (§3.3), an `enabled_bind` can judge a drop befo
 The second label's `bind_text` might hold `"Bring {c:#FFFF4040}3 apples{/c} home"`. The last two
 examples (runtime 22) are illustrative; no shipped package uses `slant_deg` / `italic` yet.
 
+**Text scale (runtime 27).** A label, value or button caption can take `scale_bind` and `pivot`, the
+same two keys an image uses since runtime 16 (§3.15). `scale_bind` names a point whose value is the
+scale × 1000: 1000 is the normal size, 1500 is one and a half times, 0 draws nothing. The value is
+clamped to 0–16000 (0× to 16×). A missing point is 1000, so the text draws as if the key were
+absent. `pivot` is the point the text grows and shrinks about, in pixels from the rect's top-left
+corner. Without it the pivot is the middle of the drawn text: horizontally the middle of the
+measured line (for a left-aligned widget that is x plus half the width, for a centred one x, for a
+right-aligned one x minus half the width), vertically the middle of the line box; a multi-line
+label uses the middle of the whole block.
+
+- Every glyph is drawn larger or smaller from the same font picture, so scaled text stays crisp
+  and no offscreen buffer is used. The distance between glyphs, the outline ring, the rise,
+  inline icons and the built-in font's cells scale with it.
+- Layout does not change: wrapping, alignment, `fit_text` and the measured width are worked out
+  at the normal size, then the result is scaled about the pivot. Neighbouring widgets do not move.
+- The redrawn area covers the larger of the scaled and the normal size, so shrinking still
+  clears the old pixels. Taps keep the normal rect: a button popped to 1.5× is still pressed
+  inside its own rect. A single `{i}` in `scale_bind` expands as in other binds.
+- **Cost when unused.** A widget without `scale_bind` pays one empty check per draw; the glyph
+  loop is unchanged at scale 1.
+- **`min_runtime`.** An older runtime ignores `scale_bind` and `pivot` on text, so it draws at its
+  normal size. That is a cosmetic fallback, so a package may leave it to degrade (§6).
+
+```json
+{"type":"value","rect":[40,20,120,24],"bind":"coins.shown","group":true,"scale_bind":"coins.pop"}
+```
+
+This line is an illustration, not from a shipped package. Pair `scale_bind` with a derived
+`pulse` value (§3.10) for a label that pops.
+
 **Paged font atlases (runtime 17, `mod_font_pages.cpp`).** With `{p}` in `font_atlas` and
 `font_page_h` > 0, the atlas is split into pages of `font_page_h` rows. Glyph y counts down
 through the pages stacked top to bottom (page = y / `font_page_h`), so a module's `decode_font`
@@ -805,8 +835,8 @@ All keys are optional; without them a widget draws exactly as before.
 |---|---|---|---|---|---|
 | `rotate` | degrees | 0 | 16 | image | Fixed rotation, clockwise, about `pivot` |
 | `rotate_bind` | name | — | 16 | image | Degrees added to `rotate` (missing = 0) |
-| `scale_bind` | name | — | 16 | image | Scale × 1000 (1000 = 1×), about `pivot`, clamped to 0–16×; missing = 1× |
-| `pivot` | `[x, y]` px | rect centre | 16 | image | Rotate and scale centre, from the rect's top-left |
+| `scale_bind` | name | — | 16 | image; label, value, button text (27, §3.14) | Scale × 1000 (1000 = 1×), about `pivot`, clamped to 0–16×; missing = 1× |
+| `pivot` | `[x, y]` px | rect centre (text: middle of the drawn text) | 16 | image; label, value, button text (27) | Rotate and scale centre, from the rect's top-left |
 | `tint` | colour | unset | 16 | image, pips, bar `image` | Multiplies the texels. Replaces `color` as an image's tint and as the lit pips' colour (unlit pips still use `bg`); tints a bar's `image` (default white) |
 | `tint_bind` | name | — | 16 | same | Index into `tint_colors`; out of range or missing falls back to `tint`, then `color` |
 | `tint_colors` | colour array | `[]` | 16 | same | The colours `tint_bind` picks from |
@@ -1034,6 +1064,7 @@ package format:
 | 23 | `sysfont:` source: the console's shared system fonts as TrueType bytes, real firmware only (empty otherwise), for Korean / Chinese text a game takes from the firmware; a module's `read_romfs` reads it |
 | 24 | The module texture readback extension (with its render-target / sRGB / UNORM / redrawn selector flags) and the manifest's `module.texture_readback` (MODULE_GUIDE §2.7); map overlay `mask_bind` |
 | 25 | Pane geometry: `@screen.pane_w` / `pane_h` / `orientation` / `mode`, published for a package that names them and answered to a module's `get_i64` / `get_text` regardless (same rule as `@device.*` / `@perf.*`). Optional alternate canvas `canvas_alt` (`{"w","h","when"}`) plus per-widget and per-scroll-region `rect_alt` and per-widget `wrap_width_alt` (a label's `wrap_width` swapped alongside `rect_alt`), the runtime switching canvases by aspect fit, debounced, with module state and the current page preserved. Virtual button tokens `L3` / `R3` (aliases `StickL` / `StickR`) for a `button` action. The `view_zoom_step` action: a generic map/image `pan_zoom` +/- zoom step about the view's own current centre, clamped to its zoom limits and follow/pan bounds, like a pinch of that size. A `pan_zoom` gesture's own live finger, read-only: `@view_touch_x:<id>` / `@view_touch_y:<id>` (canvas px, absent with no finger down) and `@view_touch_down:<id>` (1/0, always answered), next to `@view_zoom`/`@view_pan_x`/`@view_pan_y`. Module ABI 1 unchanged Image widget `src_hold: false` opts out of the last-known-good picture hold and cross-fade. Map overlays hold their last picture/mask while a replacement decodes; overlay `src_hold: false` opts out. |
+| 27 | Text `scale_bind` / `pivot`: on label, value and button text, the same scale and pivot an image has (§3.14). Module ABI 1 unchanged |
 
 Runtimes 14 and 15 were first released together, so the outline, rise and chord keys, whose exact
 version the source does not record, are listed under 15.
