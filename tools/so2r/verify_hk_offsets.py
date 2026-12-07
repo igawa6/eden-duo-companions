@@ -59,6 +59,10 @@ MISSION_METHODS = {
     "kFnMaxCharLv": "Game.UserParameter$$GetMaxCharacterLevel",
 }
 
+BATTLE_REFS = {
+    "kBmSlot": (0x49248A0, "BattleManager singleton usage slot"),
+}
+
 
 def read_header():
     text = HEADER.read_text(encoding="utf-8")
@@ -232,11 +236,22 @@ def check_missions(values, _meta):
     return ok
 
 
+def check_battle(values, _meta):
+    ok = True
+    for key, (want, why) in BATTLE_REFS.items():
+        got = values.get(key)
+        if got != want:
+            print(f"FAIL battle: {key} 0x{got:X} != 0x{want:X} ({why})")
+            ok = False
+    return ok
+
+
 GROUPS = {
     "core": check_core,
     "party": check_party,
     "map": check_map,
     "missions": check_missions,
+    "battle": check_battle,
 }
 
 
@@ -265,6 +280,8 @@ def main():
             ok &= check_map(values, meta)
         elif group == "missions":
             ok &= check_missions(values, meta)
+        elif group == "battle":
+            ok &= check_battle(values, meta)
         else:
             print(f"FAIL: group {group} has no checks yet")
             ok = False

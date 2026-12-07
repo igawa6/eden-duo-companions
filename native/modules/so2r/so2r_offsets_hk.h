@@ -47,4 +47,4 @@ constexpr uint64_t kFnMaxCharLv = 0x2BFE660;
 
 // GameUIManager / battle manager slots
 constexpr uint64_t kGameUiRef = 0x4924898;
-constexpr uint64_t kBmSlot = 0x4947868;            // US-PLACEHOLDER (battle group)
+constexpr uint64_t kBmSlot = 0x49248A0;
