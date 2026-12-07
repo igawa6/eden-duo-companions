@@ -814,6 +814,7 @@ All keys are optional; without them a widget draws exactly as before.
 | `slice` | `[l, t, r, b]` source px | `[0,0,0,0]` | 16 | same | 9-slice insets. Corners keep their size and shrink in proportion when the rect is smaller than two corners |
 | `fill_dir` | `"right"` / `"left"` / `"up"` / `"down"` | `"right"` | 16 | bar | The side the bar fills from |
 | `image` | image source | — | 16 | bar | A picture for the filled part instead of flat `color`; uses `src_rect`, `fill`, `slice`, `tint`. With stretch or tile the picture spans the bar and the fill reveals it; with slice the 9-slice is laid out on the filled part. Unloadable = `color`. The frame is still drawn in `color` (`frame: 0` turns it off) |
+| `preload` | bool | false | 27 | image | Ask for the picture while the widget is hidden, so it is loaded when the widget appears (below). Not the manifest-level `preload` list (§3.1) |
 | `view_zoom_bind`, `view_cx_bind`, `view_cy_bind` | names | — | 15 | non-map `pan_zoom` | The view's bound home: zoom (clamped to `min_zoom`–`max_zoom`) centred on (cx, cy) in 0–1 of the picture. All three are required, else ignored with a warning |
 | `view_reset_bind` | name | — | 15 | same | A change snaps the view to its home even if the user moved it |
 | `pan_bounds` | `[u0, v0, u1, v1]` | whole picture | 21 | `pan_zoom` image | Limits the pan/zoom window to this part of the picture (fractions of `src_rect`, each clamped 0..1), instead of the whole picture. The bound default view and `view_custom:<id>` follow the same bounds. Ignored, with a warning, when it is not four numbers, is inverted (`u1<=u0` or `v1<=v0`), or is on a widget that is not a `pan_zoom` image |
@@ -849,6 +850,35 @@ native module can read the same three through `get_f64` from its own `sample()`
 `@view_touch_x:<id>` / `@view_touch_y:<id>` (canvas px, absent with no finger down) and
 `@view_touch_down:<id>` (1/0, always answered) -- read-only, for an effect drawn under the
 finger during a stroke, not for panning.
+
+**Pictures ready before a motion (image `preload`, runtime 27).** An image with `"preload": true`
+asks for its picture while it is hidden, so the picture is already loaded when the widget
+appears. "Hidden" means a widget of the page on screen that `hide_bind`, `need_bind` or a closed
+anim group stops from drawing; an image on another page asks for nothing.
+The widget asks for the same picture it would draw at that moment, including the picture chosen
+by `src_bind`, `src_names`, `src_thresholds` or `src_format`, and each element of a repeat asks
+for its own `{i}` picture. A hidden widget draws nothing, with or without the key. Use it on the
+pictures inside a sheet, panel or card that slides in, so the motion does not start with an empty
+frame. Without the key, a hidden image asks for nothing, as before. (The manifest's top-level
+`preload` list, §3.1, decodes fixed sources once at load; this key follows the widget's current
+source.)
+
+- A preloaded picture shares the 64 MiB module picture budget with every other picture, but it
+  does not push out a picture drawn since the last full redraw of the page (one exception: a
+  preload that lands while a full redraw is still running can push out a picture that redraw has not
+  reached yet; it loads again when drawn). When a preloaded picture lands and the budget is
+  full, it first replaces pictures no draw has used since the last full redraw of the page (the
+  least recently used first: pictures of a page or tab left behind), then other preloaded pictures
+  that have not been drawn yet. If there is still no room, it is dropped and not asked for again until the widget is shown and draws it.
+  The same holds for a preloaded picture that is pushed out before it is drawn, so each hidden
+  picture is decoded at most once while it stays hidden. A preloaded picture counts as on screen
+  from its first draw.
+- Preload a few pictures, not a page. The budget holds the pictures on screen first; preload is
+  for the handful a sheet or card needs the moment it appears (a face, a card's art). Marking every
+  hidden image of a large page fills the budget with pictures that may never be shown.
+- **`min_runtime`.** An older runtime ignores `preload`: a hidden image asks for nothing. The
+  picture then loads when the widget appears, a cosmetic fallback, so a package may leave it to
+  degrade (§6).
 
 ### 3.16 Chart widget (runtime 17, `mod_chart.h`)
 
@@ -1034,6 +1064,7 @@ package format:
 | 23 | `sysfont:` source: the console's shared system fonts as TrueType bytes, real firmware only (empty otherwise), for Korean / Chinese text a game takes from the firmware; a module's `read_romfs` reads it |
 | 24 | The module texture readback extension (with its render-target / sRGB / UNORM / redrawn selector flags) and the manifest's `module.texture_readback` (MODULE_GUIDE §2.7); map overlay `mask_bind` |
 | 25 | Pane geometry: `@screen.pane_w` / `pane_h` / `orientation` / `mode`, published for a package that names them and answered to a module's `get_i64` / `get_text` regardless (same rule as `@device.*` / `@perf.*`). Optional alternate canvas `canvas_alt` (`{"w","h","when"}`) plus per-widget and per-scroll-region `rect_alt` and per-widget `wrap_width_alt` (a label's `wrap_width` swapped alongside `rect_alt`), the runtime switching canvases by aspect fit, debounced, with module state and the current page preserved. Virtual button tokens `L3` / `R3` (aliases `StickL` / `StickR`) for a `button` action. The `view_zoom_step` action: a generic map/image `pan_zoom` +/- zoom step about the view's own current centre, clamped to its zoom limits and follow/pan bounds, like a pinch of that size. A `pan_zoom` gesture's own live finger, read-only: `@view_touch_x:<id>` / `@view_touch_y:<id>` (canvas px, absent with no finger down) and `@view_touch_down:<id>` (1/0, always answered), next to `@view_zoom`/`@view_pan_x`/`@view_pan_y`. Module ABI 1 unchanged Image widget `src_hold: false` opts out of the last-known-good picture hold and cross-fade. Map overlays hold their last picture/mask while a replacement decodes; overlay `src_hold: false` opts out. |
+| 27 | Image `preload` (a hidden image asks for its picture, §3.15). Module ABI 1 unchanged |
 
 Runtimes 14 and 15 were first released together, so the outline, rise and chord keys, whose exact
 version the source does not record, are listed under 15.
