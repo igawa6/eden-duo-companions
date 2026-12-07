@@ -392,6 +392,7 @@ dragged or selected widget's payload), `"$<name>"` (any published value, e.g. `$
 | `sequence` | `sequence` (a name in `sequences`) | `{"kind":"sequence","sequence":"hud_on"}` (MetroidDread) |
 | `view_reset` | `view` (widget id) | `{"kind":"view_reset","view":"dread_map"}` (MetroidDread) |
 | `view_zoom_step` | `view` (widget id, like `view_reset`), `factor` (> 1 zooms in, < 1 zooms out; <= 0 or missing refuses the action). Since runtime 25. Steps the view's zoom about its OWN current centre -- the same anchor math a pinch of that size would apply, centred on the view -- clamped to the widget's own zoom limits and, for a map, its follow bounds, or for an image, its `pan_bounds` | `{"kind":"view_zoom_step","view":"sandrock_map","factor":1.25}` (MyTimeAtSandrock) |
+| `restart_module` | none. Since runtime 27. Starts a native module again after it failed, for a "Try again" button on the page a `module_error` page bind shows (§3.8). The action only sets a flag; on the next tick the runtime clears `module_error`, loads the module again, re-arms the `module_error` bind and leaves the error page: back to the page that bind switched away from, else the first page. Does nothing unless the module failed (no module, or a healthy one, drops the press with a log line). At most one restart per 60 ticks; a press inside that gap waits, and nothing restarts without a press. Older runtimes drop the unknown kind, so declare `"min_runtime": 27` | `{"kind":"restart_module"}` (no shipped package yet) |
 | `map_select` | `group`, `value` | No example in a shipped package |
 
 - **Input chords and stick vectors (runtime 20, `mod_input_tokens.h`).** A `button` /
@@ -438,6 +439,8 @@ same keys as a `page` action. A bind fires on the edge into or out of `equals`.
 {"point":"any_menu_open","equals":1,"when_equal":{"page":"standby"},"when_not_equal":{"page":"map"}}  // LinksAwakening
 {"point":"state.mode","equals":0,"when_equal":{"page":"waiting","transition":"fade","duration_ms":250}} // Persona5Royal
 ```
+
+Since runtime 27 a `restart_module` action (§3.7) re-arms a bind on `module_error` after it starts the module again, so the bind fires again if the module fails a second time.
 
 ### 3.9 `flags`, `enforce`, `haptics`
 
@@ -1034,6 +1037,7 @@ package format:
 | 23 | `sysfont:` source: the console's shared system fonts as TrueType bytes, real firmware only (empty otherwise), for Korean / Chinese text a game takes from the firmware; a module's `read_romfs` reads it |
 | 24 | The module texture readback extension (with its render-target / sRGB / UNORM / redrawn selector flags) and the manifest's `module.texture_readback` (MODULE_GUIDE §2.7); map overlay `mask_bind` |
 | 25 | Pane geometry: `@screen.pane_w` / `pane_h` / `orientation` / `mode`, published for a package that names them and answered to a module's `get_i64` / `get_text` regardless (same rule as `@device.*` / `@perf.*`). Optional alternate canvas `canvas_alt` (`{"w","h","when"}`) plus per-widget and per-scroll-region `rect_alt` and per-widget `wrap_width_alt` (a label's `wrap_width` swapped alongside `rect_alt`), the runtime switching canvases by aspect fit, debounced, with module state and the current page preserved. Virtual button tokens `L3` / `R3` (aliases `StickL` / `StickR`) for a `button` action. The `view_zoom_step` action: a generic map/image `pan_zoom` +/- zoom step about the view's own current centre, clamped to its zoom limits and follow/pan bounds, like a pinch of that size. A `pan_zoom` gesture's own live finger, read-only: `@view_touch_x:<id>` / `@view_touch_y:<id>` (canvas px, absent with no finger down) and `@view_touch_down:<id>` (1/0, always answered), next to `@view_zoom`/`@view_pan_x`/`@view_pan_y`. Module ABI 1 unchanged Image widget `src_hold: false` opts out of the last-known-good picture hold and cross-fade. Map overlays hold their last picture/mask while a replacement decodes; overlay `src_hold: false` opts out. |
+| 27 | The `restart_module` action (§3.7): a failed native module starts again from a button on the error page. Module ABI 1 unchanged |
 
 Runtimes 14 and 15 were first released together, so the outline, rise and chord keys, whose exact
 version the source does not record, are listed under 15.
