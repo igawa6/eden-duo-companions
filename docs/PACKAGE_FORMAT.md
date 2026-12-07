@@ -392,7 +392,7 @@ dragged or selected widget's payload), `"$<name>"` (any published value, e.g. `$
 | `sequence` | `sequence` (a name in `sequences`) | `{"kind":"sequence","sequence":"hud_on"}` (MetroidDread) |
 | `view_reset` | `view` (widget id) | `{"kind":"view_reset","view":"dread_map"}` (MetroidDread) |
 | `view_zoom_step` | `view` (widget id, like `view_reset`), `factor` (> 1 zooms in, < 1 zooms out; <= 0 or missing refuses the action). Since runtime 25. Steps the view's zoom about its OWN current centre -- the same anchor math a pinch of that size would apply, centred on the view -- clamped to the widget's own zoom limits and, for a map, its follow bounds, or for an image, its `pan_bounds` | `{"kind":"view_zoom_step","view":"sandrock_map","factor":1.25}` (MyTimeAtSandrock) |
-| `restart_module` | none. Since runtime 27. Starts a native module again after it failed, for a "Try again" button on the page a `module_error` page bind shows (§3.8). The action only sets a flag; on the next tick the runtime clears `module_error`, loads the module again, re-arms the `module_error` bind and leaves the error page: back to the page that bind switched away from, else the first page. Does nothing unless the module failed (no module, or a healthy one, drops the press with a log line). At most one restart per 60 ticks; a press inside that gap waits, and nothing restarts without a press. Older runtimes drop the unknown kind, so declare `"min_runtime": 27` | `{"kind":"restart_module"}` (no shipped package yet) |
+| `restart_module` | none. Since runtime 27. Starts a native module again after it failed, for a "Try again" button on the page a `module_error` page bind shows (§3.8). The action only sets a flag; on the next tick the runtime clears `module_error` and loads the module again. If that works it re-arms the `module_error` bind, decodes a module font that never loaded, and leaves the error page: back to the page that bind switched away from, else the first page. If it fails again, the error page stays and shows the new `module_error_message`. Does nothing unless the module failed (no module, or a healthy one, drops the press with a log line). At most one restart per 60 ticks; a press inside that gap waits, and nothing restarts without a press. Older runtimes drop the unknown kind, so declare `"min_runtime": 27` | `{"kind":"restart_module"}` (no shipped package yet) |
 | `map_select` | `group`, `value` | No example in a shipped package |
 
 - **Input chords and stick vectors (runtime 20, `mod_input_tokens.h`).** A `button` /
@@ -440,7 +440,7 @@ same keys as a `page` action. A bind fires on the edge into or out of `equals`.
 {"point":"state.mode","equals":0,"when_equal":{"page":"waiting","transition":"fade","duration_ms":250}} // Persona5Royal
 ```
 
-Since runtime 27 a `restart_module` action (§3.7) re-arms a bind on `module_error` after it starts the module again, so the bind fires again if the module fails a second time.
+Since runtime 27 a `restart_module` action (§3.7) re-arms a bind on `module_error` after it starts the module again, so the bind fires again if the module fails later.
 
 ### 3.9 `flags`, `enforce`, `haptics`
 
