@@ -735,6 +735,12 @@ int main(int argc, char** argv) {
     // 5b. the page's words: the game's where found, our fallback otherwise
     CHECK(texts["so2r.t.lv"] == "Nv" && texts["so2r.t.party"] == "Gruppe");
     CHECK(texts["so2r.t.hp"] == "HP" && texts["so2r.t.map"] == "Guide Map");
+#ifdef SO2R_HK
+    CHECK(texts["so2r.t.battle"] == "战斗" && texts["so2r.t.bspell"] == "纹章术");
+    CHECK(texts["so2r.t.bstrat"] == "战术" && texts["so2r.t.bescape"] == "逃跑");
+    CHECK(texts["so2r.t.batk"] == "攻击" && texts["so2r.t.bctr"] == "精准反击");
+    CHECK(texts["so2r.t.cont"] == "继续" && texts["so2r.t.improve"] == "强化");
+#endif
 
     // 6. the map: FieldManager / GameUIManager singletons, GameDefine, the live minimap objects
     {

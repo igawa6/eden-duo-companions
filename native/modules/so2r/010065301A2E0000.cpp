@@ -515,10 +515,19 @@ constexpr SysWord kSysWords[] = {
     {"so2r.t.spec", "SYS_0015", "Specialty"}, {"so2r.t.super", "SYS_0026", "Super Specialty"},
     {"so2r.t.bp", "SYS_0059", "BP"}, {"so2r.t.arts", "SYS_0025", "Special Arts/Spells"},
     {"so2r.t.combat", "SYS_0290", "Combat Skill"}, {"so2r.t.button", "BUTTON_PLATFORM_SWITCH", "Button"},
+#ifdef SO2R_HK
+    {"so2r.t.batk", "SYS_0382", "攻击"}, {"so2r.t.bctr", "SYS_0636", "精准反击"},
+#else
     {"so2r.t.batk", "~Attack", ""}, {"so2r.t.bctr", "~Counter", "Counter"},   // 0.9.95 found by their text; 0.9.98 B: "Counter" (the player's word)
+#endif
     {"so2r.t.none", "SYS_0004", "None"},
+#ifdef SO2R_HK
+    {"so2r.t.improve", "SYS_0311", "强化"},
+    {"so2r.t.cont", "SYS_0139", "继续"},
+#else
     {"so2r.t.improve", "=Improve", "Improve"},
     {"so2r.t.cont", "=Continue", "Continue"},    // 0.9.152 the title page's button (the title menu's Continue, by its text)   // 0.9.122 the Camp Menu's Improve (found by its text)
+#endif
     // missions (r23 / r24)
     {"so2r.t.missions", "SYS_0336", "Missions"}, {"so2r.t.cmis", "SYS_0193", "Challenge Missions"},
     {"so2r.t.gmis", "SYS_0031", "Guild Missions"}, {"so2r.t.done", "SYS_0510", "Complete"},
@@ -573,8 +582,13 @@ constexpr SysWord kSysWords[] = {
     {"so2r.t.setlead", "SYS_0129", "Leader"},
     // 0.9.70 the Battle page: its tab and the battle command menu's words (found by their text until their keys are
     // known; the keys show on the diag page)
+#ifdef SO2R_HK
+    {"so2r.t.battle", "SYS_0381", "战斗"}, {"so2r.t.bspell", "SYS_0022", "纹章术"},
+    {"so2r.t.bstrat", "SYS_0018", "战术"}, {"so2r.t.bescape", "SYS_0111", "逃跑"},
+#else
     {"so2r.t.battle", "=Battle", "Battle"}, {"so2r.t.bspell", "=Spells", "Spells"},
     {"so2r.t.bstrat", "=Strategy", "Strategy"}, {"so2r.t.bescape", "=Escape", "Escape"},   // 0.9.62 (found by its text in 0.9.61: SYS_0129; Party Formation SYS_0334)
+#endif
     // 0.9.81 the battle's Y orders (CommandID 1..4), found by their text ("~": letters and digits only, so the
     // game's own apostrophe either way); no fallback is shown -- the button stays blank until the game's word is found
     // 0.9.83 by key (r62: UIBattleOperationSelector names each row UIDefine.ToMessageID(commandID) -> the system
