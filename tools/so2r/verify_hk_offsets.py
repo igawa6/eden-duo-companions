@@ -33,6 +33,11 @@ CORE_REFS = {
     "kGameUiRef": (0x4924898, "EventManager.OpenCampWindow GameUIManager path"),
 }
 
+MAP_REFS = {
+    "kGameDefineRef": (0x49208B0, "UIMinimapPresenterBase.GetBaseWorldToMinimapCoffiecient"),
+    "kUiCommonRef": (0x4924A70, "UICommon.MapIconWorldToScreenPoint static_fields path"),
+}
+
 
 def read_header():
     text = HEADER.read_text(encoding="utf-8")
@@ -165,9 +170,23 @@ def check_party(_values, _meta):
     return ok
 
 
+def check_map(values, meta):
+    ok = check_metadata_refs(values, meta, {
+        "kFieldMgrTypeInfo": "Common.SingletonBasicMonoBehaviour<FieldManager>_TypeInfo",
+        "kGameUiTypeInfo": "Common.SingletonBasicMonoBehaviour<GameUIManager>_TypeInfo",
+    }, "map")
+    for key, (want, why) in MAP_REFS.items():
+        got = values.get(key)
+        if got != want:
+            print(f"FAIL map: {key} 0x{got:X} != 0x{want:X} ({why})")
+            ok = False
+    return ok
+
+
 GROUPS = {
     "core": check_core,
     "party": check_party,
+    "map": check_map,
 }
 
 
@@ -192,6 +211,8 @@ def main():
             ok &= check_core(values, meta)
         elif group == "party":
             ok &= check_party(values, meta)
+        elif group == "map":
+            ok &= check_map(values, meta)
         else:
             print(f"FAIL: group {group} has no checks yet")
             ok = False

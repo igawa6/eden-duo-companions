@@ -31,6 +31,8 @@
 #define TEST_FIELD_MGR 0x417C8E0ull
 #define TEST_GAME_UI 0x417C8E8ull
 #define TEST_GAME_UI_REF 0x4924898ull
+#define TEST_GAME_DEFINE_REF 0x49208B0ull
+#define TEST_UI_COMMON_REF 0x4924A70ull
 #else
 #define TEST_TITLE_ID 0x010065301A2E0000ull
 #define TEST_BUILD "D214BA64D902AEDA4197B57DEBABD01B00000000000000000000000000000000"
@@ -41,6 +43,8 @@
 #define TEST_FIELD_MGR 0x417DAC8ull
 #define TEST_GAME_UI 0x417DAD0ull
 #define TEST_GAME_UI_REF 0x4946C20ull
+#define TEST_GAME_DEFINE_REF 0x4942D00ull
+#define TEST_UI_COMMON_REF 0x4947080ull
 #endif
 static uint64_t g_test_icons[4];
 static uint64_t g_test_ufc, g_test_pres;   // the field controller and its minimap presenter (Hide HUD test)
@@ -709,7 +713,7 @@ int main(int argc, char** argv) {
         const uint64_t gdk = klass("GameDefine"), gdst = alloc(0x200);
         put<uint64_t>(gdk + 0xB8, gdst); put<float>(gdst + 0x14C, 5.0f); put<float>(gdst + 0x150, 0.27f);
         const uint64_t gdslot = alloc(0x10); put<uint64_t>(gdslot, gdk);
-        put<uint64_t>(MAIN + 0x4942D00, gdslot);       // GOT -> TypeInfo slot -> class
+        put<uint64_t>(MAIN + TEST_GAME_DEFINE_REF, gdslot);       // GOT -> TypeInfo slot -> class
         const uint64_t mgr = object(klass("FieldMinimapManager"), 0x40);
         const uint64_t pres = object(klass("UIMinimapPresenter"), 0x190);
         g_test_ufc = ufc; g_test_pres = pres;
@@ -878,7 +882,7 @@ int main(int argc, char** argv) {
         // the game's own placement: UICommon.pvMatrix onto the world-map texture
         {
             const uint64_t uk = klass("UICommon"), ust = alloc(0x100), slot = alloc(0x10);
-            put<uint64_t>(uk + 0xB8, ust); put<uint64_t>(slot, uk); put<uint64_t>(MAIN + 0x4947080, slot);
+            put<uint64_t>(uk + 0xB8, ust); put<uint64_t>(slot, uk); put<uint64_t>(MAIN + TEST_UI_COMMON_REF, slot);
             put<float>(ust + 0x78 + 0 * 4, 0.001f);     // m00: ndc.x = x / 1000
             put<float>(ust + 0x78 + 9 * 4, 0.002f);     // m12: ndc.y = z / 500
             put<float>(ust + 0x78 + 15 * 4, 1.0f);      // m33

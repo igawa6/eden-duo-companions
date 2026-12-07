@@ -19,12 +19,12 @@ constexpr uint64_t kParamMgrTypeInfo = 0x417C8F8;
 constexpr uint64_t kSceneRef = 0x4927258;
 
 // FieldManager / GameUIManager singleton TypeInfo slots
-constexpr uint64_t kFieldMgrTypeInfo = 0x417C8E0;   // US-PLACEHOLDER (map group)
+constexpr uint64_t kFieldMgrTypeInfo = 0x417C8E0;
 constexpr uint64_t kGameUiTypeInfo = 0x417C8E8;
 
 // GameDefine GOT slot, UICommon GOT slot, IC list slot
-constexpr uint64_t kGameDefineRef = 0x4942D00;     // US-PLACEHOLDER (map group)
-constexpr uint64_t kUiCommonRef = 0x4947080;       // US-PLACEHOLDER (map group)
+constexpr uint64_t kGameDefineRef = 0x49208B0;
+constexpr uint64_t kUiCommonRef = 0x4924A70;
 constexpr uint64_t kIcListRef = 0x49497C0;         // US-PLACEHOLDER (missions group)
 
 // String-literal / table references
