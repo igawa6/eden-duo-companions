@@ -854,7 +854,7 @@ finger during a stroke, not for panning.
 **Pictures ready before a motion (image `preload`, runtime 27).** An image with `"preload": true`
 asks for its picture while it is hidden, so the picture is already loaded when the widget
 appears. "Hidden" means a widget of the page on screen that `hide_bind`, `need_bind` or a closed
-anim group stops from drawing; an image on another page, or outside the canvas, asks for nothing.
+anim group stops from drawing; an image on another page asks for nothing.
 The widget asks for the same picture it would draw at that moment, including the picture chosen
 by `src_bind`, `src_names`, `src_thresholds` or `src_format`, and each element of a repeat asks
 for its own `{i}` picture. A hidden widget draws nothing, with or without the key. Use it on the
@@ -864,7 +864,9 @@ frame. Without the key, a hidden image asks for nothing, as before. (The manifes
 source.)
 
 - A preloaded picture shares the 64 MiB module picture budget with every other picture, but it
-  never pushes out a picture that is on screen. When a preloaded picture lands and the budget is
+  does not push out a picture drawn since the last full redraw of the page (one exception: a
+  preload that lands while a full redraw is still running can push out a picture that redraw has not
+  reached yet; it loads again when drawn). When a preloaded picture lands and the budget is
   full, it first replaces pictures no draw has used since the last full redraw of the page (the
   least recently used first: pictures of a page or tab left behind), then other preloaded pictures
   that have not been drawn yet. If there is still no room, it is dropped and not asked for again until the widget is shown and draws it.
