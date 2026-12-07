@@ -1,0 +1,375 @@
+diff --git a/native/modules/01007EF00011E000.cpp b/native/modules/01007EF00011E000.cpp
+index 697e030..8ba7bf6 100644
+--- a/native/modules/01007EF00011E000.cpp
++++ b/native/modules/01007EF00011E000.cpp
+@@ -154,10 +154,11 @@ inline void MaybeReport(const EdenDsmodHostApi* h, std::chrono::steady_clock::ti
+ 
+ 
+ namespace {
+-constexpr const char* map_tools[]={"Sword stamp","Bow stamp","Shield stamp","Pot stamp","Star stamp","Chest stamp","Red pin","Blue pin","Yellow pin","Green pin","Purple pin","Skull stamp","Leaf stamp","Crystal stamp"};
++constexpr const char* map_tools[]={"剑印章","弓印章","盾印章","锅印章","星形印章","宝箱印章",
++  "红色标记","蓝色标记","黄色标记","绿色标记","紫色标记","骷髅印章","叶子印章","水晶印章"};
+ const char* map_marker_name(int kind) {
+   for(unsigned i=0;i<14;++i)if(botw::map_edit_kind(i)==kind)return map_tools[i];
+-  return "Marker";
++  return "地图标记";
+ }
+ // Perf, CORRECTED after a coordinator catch: the first version of this gate
+ // used page=="map" only, which silently blanked the Ready circle's own koroks/landmarks/places/
+@@ -810,11 +811,11 @@ void sample(void *p, const EdenDsmodHostApi *h) {
+     h->publish_i64(h->userdata,"botw.map.edit.refusal",s.bridge.map_refusal);
+     h->publish_i64(h->userdata,"botw.map.edit.tool",s.map_palette);
+     if(map_page)for(int i=0;i<14;++i)h->publish_i64(h->userdata,botw::Key("botw.map.edit.armed.",unsigned(i)).c_str(),map_scope && s.map_palette==i);
+-    std::string map_hint="Pinch to zoom · Drag to pan";
+-    if(s.map_selected>=0)map_hint=std::string("Selected ")+map_marker_name(s.map_selected_marker.kind);
++    std::string map_hint="双指缩放 · 拖动平移";
++    if(s.map_selected>=0)map_hint=std::string("已选：")+map_marker_name(s.map_selected_marker.kind);
+     else if(s.map_palette>=0) {
+       const bool occupied=s.map_palette>=6 && s.map_palette<=10 && s.pins.valid && s.pins.active[size_t(s.map_palette-6)];
+-      map_hint=std::string(occupied ? "Move " : "Place ")+map_tools[s.map_palette]+" · Tap map";
++      map_hint=std::string(occupied ? "移动" : "放置")+map_tools[s.map_palette]+" · 点按地图";
+     }
+     h->publish_text(h->userdata,"botw.map.edit.hint",map_hint.c_str());
+ 
+@@ -964,7 +965,7 @@ void sample(void *p, const EdenDsmodHostApi *h) {
+     } else s.gear={};
+     h->publish_i64(h->userdata, "botw.quick.weapon", s.gear.valid && s.quick.shown==botw::QuickKind::Weapon);
+     h->publish_i64(h->userdata,"botw.quick.gear",s.gear.valid && gear);
+-    h->publish_text(h->userdata,"botw.quick.title",s.secondary_picker ? "Secondary Weapons" : s.quick.shown==botw::QuickKind::Rune ? "Runes" : s.quick.shown==botw::QuickKind::Arrow ? "Arrows" : s.quick.shown==botw::QuickKind::Bow ? "Bows" : s.quick.shown==botw::QuickKind::Shield ? "Shields" : "Weapons");
++    h->publish_text(h->userdata,"botw.quick.title",s.secondary_picker ? "备用武器" : s.quick.shown==botw::QuickKind::Rune ? "符文" : s.quick.shown==botw::QuickKind::Arrow ? "箭" : s.quick.shown==botw::QuickKind::Bow ? "弓" : s.quick.shown==botw::QuickKind::Shield ? "盾" : "武器");
+     if (s.quick.shown==botw::QuickKind::Rune) {
+       if (s.touch_kind!=botw::QuickKind::Rune) {
+         s.runes=botw::runes(*h);
+@@ -1596,7 +1597,7 @@ void sample(void *p, const EdenDsmodHostApi *h) {
+       h->publish_i64(h->userdata,"botw.inventory.selected.index",selected_index);
+       h->publish_i64(h->userdata,"botw.inventory.selected.drag_verb",selected_index>=0?verb_of(*items[size_t(selected_index)]):0);
+     }
+-    constexpr const char* category_names[]={"Weapons","Bows and arrows","Shields","Armor","Materials","Food","Key items"};
++    constexpr const char* category_names[]={"武器","弓和箭","盾","防具","材料","料理","重要物品"};
+     h->publish_text(h->userdata,"botw.inventory.title",category_names[s.inventory.category]);
+     const int sort_mode=s.bridge.sort_mode(s.inventory.category);
+     h->publish_text(h->userdata,"botw.inventory.sort.label",botw::SelectionBridge::sort_label(s.inventory.category,sort_mode));
+diff --git a/native/modules/01007EF00011E000_actions.h b/native/modules/01007EF00011E000_actions.h
+index 603fac5..2ad7e10 100644
+--- a/native/modules/01007EF00011E000_actions.h
++++ b/native/modules/01007EF00011E000_actions.h
+@@ -6,6 +6,7 @@
+ // round from the former monolithic 01007EF00011E000.cpp; State and all botw::* helpers come
+ // from the headers the including .cpp already pulled in. No behaviour change.
+ #pragma once
++#include "companion_4x3_input.h"
+ 
+ bool heal_action(State& s,const char* action,int64_t argument) {
+   if(std::strcmp(action,"heal_eat")!=0 || s.cards.active!=botw::HealAdvisor::CardId)return false;
+@@ -22,10 +23,11 @@ bool heal_action(State& s,const char* action,int64_t argument) {
+ bool handle_action(State& s,const char* action,int64_t argument) {
+   if(!action)return false;
+   const char* active_page=s.bridge.host.get_text?s.bridge.host.get_text(s.bridge.host.userdata,"__page"):nullptr;
+-  if(std::strcmp(action,"ready_radial_tap")==0) {
++  const bool scaled_radial=std::strcmp(action,"ready_radial_tap_4x3")==0;
++  if(scaled_radial||std::strcmp(action,"ready_radial_tap")==0) {
+     if(!active_page||std::strcmp(active_page,"ready")!=0||!s.bridge.scope()||
+        botw::context(s.bridge.host)!=botw::UiContext::World)return false;
+-    const auto hit=botw::ready_radial_hit(s.cards.active,argument);
++    const auto hit=botw::ready_radial_hit(s.cards.active,scaled_radial?companion_4x3::DrawPair(argument):argument);
+     if(hit.kind==botw::ReadyRadialHit::Close){s.cards.close(s.cards.active);return true;}
+     if(hit.kind==botw::ReadyRadialHit::Food)return heal_action(s,"heal_eat",hit.row);
+     if(hit.kind==botw::ReadyRadialHit::Clothing)
+diff --git a/native/modules/botw_bridge.h b/native/modules/botw_bridge.h
+index 8cc7832..7c0aed4 100644
+--- a/native/modules/botw_bridge.h
++++ b/native/modules/botw_bridge.h
+@@ -336,12 +336,12 @@ struct SelectionBridge {
+   static const char* sort_label(int category,int mode) {
+     if(mode<0)return "Sort";
+     switch(category){
+-    case 0:case 1:return mode?"Sort: Type":"Sort: Power";
+-    case 2:return mode?"Sort: Type":"Sort: Guard";
+-    case 3:return mode?"Sort: Set":"Sort: Part";
+-    case 4:return "Sort: Type";
+-    case 5:return "Sort: Effect";
+-    default:return "Sort: Type";
++    case 0:case 1:return mode?"按种类排序":"按攻击力排序";
++    case 2:return mode?"按种类排序":"按防御力排序";
++    case 3:return mode?"按套装排序":"按部位排序";
++    case 4:return "按种类排序";
++    case 5:return "按效果排序";
++    default:return "按种类排序";
+     }
+   }
+   bool request_sort(int32_t category) {
+diff --git a/native/modules/botw_detail_line.h b/native/modules/botw_detail_line.h
+index a04979c..581ef17 100644
+--- a/native/modules/botw_detail_line.h
++++ b/native/modules/botw_detail_line.h
+@@ -64,7 +64,7 @@ class DetailModifierText {
+     if(!*detail_modifier_label(message))return empty;
+     if(!loaded_){
+       loaded_=true;
+-      constexpr const char* path="romfs:/Pack/Bootup_USen.pack#Message/Msg_USen.product.ssarc#StaticMsg/SpecialStatus.msbt";
++      constexpr const char* path="romfs:/Pack/Bootup_CNzh.pack#Message/Msg_CNzh.product.ssarc#StaticMsg/SpecialStatus.msbt";
+       const size_t size=read?read(userdata,path,0,nullptr,0):0;
+       if(size>0&&size<(4u<<20)){
+         std::vector<uint8_t> data(size);
+diff --git a/native/modules/botw_msbt_reflow.h b/native/modules/botw_msbt_reflow.h
+index d39c539..39a680e 100644
+--- a/native/modules/botw_msbt_reflow.h
++++ b/native/modules/botw_msbt_reflow.h
+@@ -482,16 +482,10 @@ inline std::string StripUpgradeSuffix(std::string_view item) {
+ }
+ } // namespace text_reflow
+ 
+-/// Every alias used by the description table is either "botw_<X>" (ActorType/<X>.msbt) or
+-/// "quest_<Name>" (QuestMsg/QL_<Name>.msbt) -- verified against the full, current description
+-/// table (see NOTES.md "path derivation"); both resolve under the one USen message archive this
+-/// package already hard-codes for every alias (prototype/dualscreen/manifest.json's "msbt" dict
+-/// has no language table at all -- this companion has always shown USen text regardless of the
+-/// player's own language setting). Returns "" for an alias outside those two shapes so callers
+-/// fail soft onto the existing text_map rendering instead of guessing a wrong path.
++/// Resolve description aliases against the Simplified Chinese game messages.
+ inline std::string BuildMsbtPath(std::string_view alias) {
+     constexpr std::string_view Archive =
+-        "romfs:/Pack/Bootup_USen.pack#Message/Msg_USen.product.ssarc#";
++        "romfs:/Pack/Bootup_CNzh.pack#Message/Msg_CNzh.product.ssarc#";
+     if (alias.starts_with("botw_")) {
+         return std::string(Archive) + "ActorType/" + std::string(alias.substr(5)) + ".msbt";
+     }
+@@ -557,18 +551,14 @@ public:
+         const std::string label(ref->label);
+         const int32_t wrap_width = alias_wrap_width(ref->alias);
+         std::string cleaned;
+-        // Item 4 fallback chain (see the block comment above): accept the primary label only
+-        // when its decoded text is non-empty and CJK-free; otherwise, for a "_Desc" label, try
+-        // its sibling "_MenuDesc", then the base actor's "_Desc"/"_MenuDesc" (upgrade suffix
+-        // stripped). Never shows CJK/placeholder text -- an all-candidates-bad lookup fails
+-        // soft to "" exactly like an unknown hash/path already does.
++        // Fall back to the menu description and base actor when the preferred label is empty.
+         auto try_label = [&](const std::string& lbl) {
+             const auto it = labels.find(lbl);
+             if (it == labels.end()) {
+                 return false;
+             }
+             const std::string utf8 = msbt_detail::ToUtf8(it->second);
+-            if (utf8.empty() || text_reflow::HasCjk(utf8)) {
++            if (utf8.empty()) {
+                 return false;
+             }
+             cleaned = text_reflow::Reflow(utf8, wrap_width);
+@@ -588,7 +578,7 @@ public:
+                         const auto it2 = tool_labels.find(std::string(fallback_label));
+                         if (it2 != tool_labels.end()) {
+                             const std::string utf8 = msbt_detail::ToUtf8(it2->second);
+-                            if (!utf8.empty() && !text_reflow::HasCjk(utf8)) {
++                            if (!utf8.empty()) {
+                                 cleaned = text_reflow::Reflow(utf8, 0);
+                             }
+                         }
+diff --git a/native/modules/botw_pause_details.h b/native/modules/botw_pause_details.h
+index 3ef4a8c..dcc4f1a 100644
+--- a/native/modules/botw_pause_details.h
++++ b/native/modules/botw_pause_details.h
+@@ -34,7 +34,7 @@ class PauseMessages {
+   const std::string name(file);auto it=tables_.find(name);
+   if(it==tables_.end()){
+    std::unordered_map<std::string,std::string> labels;
+-   const std::string path="romfs:/Pack/Bootup_USen.pack#Message/Msg_USen.product.ssarc#"+name+".msbt";
++   const std::string path="romfs:/Pack/Bootup_CNzh.pack#Message/Msg_CNzh.product.ssarc#"+name+".msbt";
+    const auto n=h.read_romfs?h.read_romfs(h.userdata,path.c_str(),0,nullptr,0):0;
+    if(n&&n<(4u<<20)){std::vector<uint8_t>b(n);if(h.read_romfs(h.userdata,path.c_str(),0,b.data(),n)==n)
+     for(const auto& [k,v]:msbt_detail::ParseLabels(b))labels[k]=text_reflow::Reflow(msbt_detail::ToUtf8(v),0);}
+diff --git a/native/modules/botw_recipes.h b/native/modules/botw_recipes.h
+index 6f62ef2..8f016cf 100644
+--- a/native/modules/botw_recipes.h
++++ b/native/modules/botw_recipes.h
+@@ -135,8 +135,8 @@ struct RecipesView {
+   auto pi=[&](const std::string& k,int64_t v){h.publish_i64(h.userdata,k.c_str(),v);};auto pt=[&](const std::string& k,const std::string& v){h.publish_text(h.userdata,k.c_str(),v.c_str());};
+   const auto stock=recipe_stock(pouch);const auto list=visible(pouch);const auto& catalog=recipe_catalog();
+   if(!list.empty()&&std::find(list.begin(),list.end(),selected)==list.end())select(list.front(),stock);
+-  pt("botw.recipes.summary",std::to_string(list.size())+(available?" available":" recipes"));pi("botw.recipes.count",list.size());pi("botw.recipes.empty",list.empty());pi("botw.recipes.filter",int64_t(filter_version));pi("botw.recipes.kind",kind);pi("botw.recipes.available",available);
+-  for(size_t i=0;i<list.size();++i){const auto index=list[i];const auto& r=catalog[index];const auto key="botw.recipes.row."+std::to_string(i);pt(key+".actor",r.result);pi(key+".name",actor_key(r.result));pi(key+".index",index);pi(key+".selected",index==selected);pt(key+".status",!pouch.valid?"Inventory unavailable":recipe_witness(r,stock).empty()?"Missing ingredients":"Ingredients present");}
++  pt("botw.recipes.summary",std::to_string(list.size())+(available?" 种可制作":" 份食谱"));pi("botw.recipes.count",list.size());pi("botw.recipes.empty",list.empty());pi("botw.recipes.filter",int64_t(filter_version));pi("botw.recipes.kind",kind);pi("botw.recipes.available",available);
++  for(size_t i=0;i<list.size();++i){const auto index=list[i];const auto& r=catalog[index];const auto key="botw.recipes.row."+std::to_string(i);pt(key+".actor",r.result);pi(key+".name",actor_key(r.result));pi(key+".index",index);pi(key+".selected",index==selected);pt(key+".status",!pouch.valid?"背包数据暂不可用":recipe_witness(r,stock).empty()?"缺少材料":"材料齐全");}
+   const RecipeRule* r=list.empty()?nullptr:&catalog[selected];pt("botw.recipes.selected.actor",r?r->result:"");pi("botw.recipes.selected.name",r?actor_key(r->result):-1);
+   Recovery owned{};
+   if(r&&pouch.valid)for(const auto& item:pouch.items)if(item.actor==r->result) {
+@@ -144,11 +144,11 @@ struct RecipesView {
+   }
+   std::string recovery_summary;
+   if(r) {
+-    recovery_summary="Recovery varies by ingredients";
++    recovery_summary="恢复量取决于材料";
+     if(owned.valid) {
+       static constexpr const char* fractions[]={"","¼","½","¾"};
+       const int q=std::clamp(owned.quarters,0,120);
+-      recovery_summary=owned.full?"Owned dish: Full recovery":"Owned dish: +"+std::to_string(q/4)+fractions[q%4];
++      recovery_summary=owned.full?"持有料理 · 完全恢复":"持有料理 · +"+std::to_string(q/4)+fractions[q%4];
+     }
+   }
+   pt("botw.recipes.recovery.summary",recovery_summary);
+@@ -165,7 +165,7 @@ struct RecipesView {
+    pi(key+".present",present);pt(key+".actor",actor);pi(key+".name",actor_key(actor));pi(key+".alternatives",group&&group->size()>1);pi(key+".options",group?int64_t(group->size()):0);pt(key+".stock",present?(pouch.valid?std::to_string(count)+" / 1":"? / 1"):"");
+   }
+   pi("botw.recipes.hold.available",r&&!selected_hold_actors(pouch).empty());
+-  pt("botw.recipes.selected.status",!r?"":!pouch.valid?"Inventory unavailable":ready?"Selected ingredients present":"Ingredients missing");
++  pt("botw.recipes.selected.status",!r?"":!pouch.valid?"背包数据暂不可用":ready?"所选材料齐全":"缺少材料");
+   pi("botw.recipes.selected.ready",ready);
+   // Alternatives pop-up (finishing round): the open slot's list, bounded to AltCap.
+   if(alt_open>=0&&(!r||size_t(alt_open)>=r->groups.size()||r->groups[size_t(alt_open)].size()<2))alt_open=-1;
+@@ -183,7 +183,7 @@ struct RecipesView {
+   const bool mix=merged.size()>1;
+   pi("botw.recipes.alts.mix",mix);
+   {unsigned filled=0;for(auto m:merged)if(alt_tray_chosen[m])++filled;
+-   pt("botw.recipes.alts.mix.label",mix?std::to_string(filled)+"/"+std::to_string(merged.size())+" picked":std::string());}
++   pt("botw.recipes.alts.mix.label",mix?"已选 "+std::to_string(filled)+"/"+std::to_string(merged.size()):std::string());}
+   for(size_t p=0;p<5;++p){const auto key="botw.recipes.alts.mix.box."+std::to_string(p);
+    const bool shown=mix&&p<merged.size();const bool filled=shown&&alt_tray_chosen[merged[p]];
+    const std::string actor=filled?r->groups[merged[p]][alternatives[merged[p]]%r->groups[merged[p]].size()]:std::string();
+diff --git a/native/modules/botw_sensor.h b/native/modules/botw_sensor.h
+index 1872976..2de0a4a 100644
+--- a/native/modules/botw_sensor.h
++++ b/native/modules/botw_sensor.h
+@@ -67,7 +67,7 @@ inline void publish_sensor(const EdenDsmodHostApi& h,const Sensor& s) {
+   h.publish_i64(h.userdata,"botw.ready.sensor.enabled",s.valid&&s.enabled&&s.mode!=2);
+   h.publish_i64(h.userdata,"botw.ready.sensor.mode",s.valid?s.mode:-1);
+   if(h.publish_f64)h.publish_f64(h.userdata,"botw.ready.sensor.frame",s.valid?s.frame:-1);
+-  h.publish_text(h.userdata,"botw.ready.sensor.text",!s.valid||!s.enabled?"Sensor":s.mode==0?"Shrine":s.mode==1?"Sensor +":"Off");
++  h.publish_text(h.userdata,"botw.ready.sensor.text",!s.valid||!s.enabled?"感应器":s.mode==0?"神庙":s.mode==1?"感应器＋":"关闭");
+   // Native PaAppAllRadarGauge_00_TexPattern material white colors.
+   const std::string art="romfs:/Pack/Bootup.pack#Layout/Common.sblarc#timg/__Combined.bntx#Nt_SeekSensorIcon"+std::string(s.valid&&s.mode==1?"P":"");
+   for(unsigned i=0;i<4;++i)h.publish_text(h.userdata,Key("botw.ready.sensor.art.",i).c_str(),(art+"_0"+std::to_string(i)+"^s").c_str());
+diff --git a/native/modules/botw_tracker_view.h b/native/modules/botw_tracker_view.h
+index ec20e10..ea1ad36 100644
+--- a/native/modules/botw_tracker_view.h
++++ b/native/modules/botw_tracker_view.h
+@@ -6,6 +6,59 @@
+ #include "botw_tracker_names.h"
+ #include <chrono>
+ namespace botw {
++inline std::string tracker_zh(std::string_view text) {
++  using Pair = std::pair<std::string_view, std::string_view>;
++  static constexpr Pair labels[] = {
++    {"Koroks","克洛格"},{"Shrines","神庙"},{"Towers","塔"},{"DLC shrines","追加内容神庙"},
++    {"Boss medals","讨伐勋章"},{"Compendium","海拉鲁图鉴"},{"Key items","重要物品"},
++    {"Pouch upgrades","袋子扩充"},{"Armor upgrades","防具强化"},{"Quest progress","任务进度"},
++    {"Shopping list","材料清单"},{"Creatures","生物"},{"Monsters","魔物"},{"Materials","材料"},
++    {"Equipment","装备"},{"Treasure","宝物"},{"Main","主线"},{"Shrine","神庙"},{"Side","支线"},
++    {"Collected","已收集"},{"Not collected","未收集"},{"Unknown","未知"},{"Unavailable","暂不可用"},
++    {"Completed","已完成"},{"Discovered","已发现"},{"Not discovered","未发现"},{"Activated","已启动"},
++    {"Not activated","未启动"},{"Registered","已登记"},{"Not registered","未登记"},
++    {"Acquired","已获得"},{"Not acquired","未获得"},{"Active","进行中"},{"Not started","未开始"},
++    {"Progress unavailable","进度暂不可用"},{"Progress unknown","进度未知"},{"All complete","全部完成"},
++    {"None complete yet","尚未完成任何项目"},{"Inventory unavailable","背包数据暂不可用"},
++    {"Nothing missing","材料齐全"},{"No armor planned","暂无强化计划"},{"No armor owned","没有防具"},
++    {"Puzzle type unknown","谜题类型未知"},{"DLC unavailable","追加内容不可用"},
++    {"DLC availability unknown","追加内容状态未知"},{"Native tower activation","游戏中的塔启动状态"},
++    {"Tower activation unavailable","塔启动状态暂不可用"},{"Defeated at least once","已讨伐"},
++    {"Not yet defeated","尚未讨伐"},{"Can respawn after a Blood Moon","血月后可能复活"},
++    {"Weapon slots","武器栏位"},{"Bow slots","弓栏位"},{"Shield slots","盾栏位"},
++    {"Game progress is unavailable","游戏进度暂不可用"},
++    {"Purchase history is incomplete or inconsistent","扩充记录不完整"},
++  };
++  static constexpr Pair prefixes[] = {
++    {"Korok ","克洛格 "},{"DLC shrine ","追加内容神庙 "},{"Shrine ","神庙 "},{"Tower ","塔 "},
++    {"Creature · ","生物 · "},{"Monster · ","魔物 · "},{"Material · ","材料 · "},
++    {"Equipment · ","装备 · "},{"Treasure · ","宝物 · "},{"Tier ","等级 "},
++  };
++  static constexpr Pair puzzles[] = {
++    {"Acorn in a Hole","洞里的橡子"},{"Ball and Chain","铁链球"},{"Burn the Leaves (Goatee)","烧掉枯叶"},
++    {"Circle of Rocks","石圈"},{"Cube Puzzle","方块拼图"},{"Dive","跳水"},{"Flower Order","按顺序碰花"},
++    {"Flower Trail","追踪花朵"},{"Goal Ring (Race)","限时到达圆环"},{"Hanging Acorn","悬挂的橡子"},
++    {"Jump the Fences","跨越栅栏"},{"Light Torch","点燃火把"},{"Matching Trees","让树上的果实一致"},
++    {"Melt Ice Block","融化冰块"},{"Moving Lights","追踪移动光点"},{"Offering Plate","放置供品"},
++    {"Pinwheel Acorns","射击风车橡子"},{"Pinwheel Balloons","射击风车气球"},
++    {"Remove Luminous Stone","移开夜光石"},{"Rock Lift","举起石头"},
++    {"Rock Lift (Boulder)","移开巨石后举起石头"},{"Rock Lift (Door)","打开门后举起石头"},
++    {"Rock Lift (Leaves)","清理枯叶后举起石头"},{"Rock Lift (Rock Pile)","破坏石堆后举起石头"},
++    {"Rock Lift (Slab)","移开石板后举起石头"},{"Rock Pattern","补全石阵"},{"Roll a Boulder","滚动巨石"},
++    {"Shoot the Crest","射击徽记"},{"Shoot the Targets","射击目标"},{"Stationary Balloon","射击固定气球"},
++    {"Stationary Lights","检查固定光点"},{"Take Apple from Palm Tree","取走棕榈树上的苹果"},
++    {"Take the Stick","拿起树枝"},
++  };
++  for(const auto& [key,value]:labels)if(text==key)return std::string(value);
++  for(const auto& [key,value]:prefixes)if(text.starts_with(key))
++    return std::string(value)+std::string(text.substr(key.size()));
++  if(text.starts_with("Puzzle: ")) {
++    const auto puzzle=text.substr(8);
++    for(const auto& [key,value]:puzzles)if(puzzle==key)return "谜题 · "+std::string(value);
++  }
++  return std::string(text);
++}
++
+ class TrackerView {
+   friend struct TrackerViewFixtureAccess;
+   TrackerFlagReader flags;
+@@ -66,17 +119,17 @@ class TrackerView {
+   const TrackerRecord* selected()const {const int i=selected_index();return i<0?nullptr:filtered[std::size_t(i)];}
+   void armor_rows() {
+     armor=planner.plan(inventory,epoch);data.categories[5].clear();shopping_rows.clear();
+-    if(!armor.valid){data.summary[5]="Inventory unavailable";return;}
++    if(!armor.valid){data.summary[5]="背包数据暂不可用";return;}
+     for(const auto& a:armor.rows){TrackerRecord r;r.id=std::to_string(a.address);r.address=a.address;r.actor=a.actor;r.name=pretty(a.actor);r.name_key=actor_key(a.actor);r.state=a.max_tier==0?3:a.current_tier==a.max_tier?2:0;
+-      r.status="Tier "+std::to_string(a.current_tier)+(a.max_tier?" / "+std::to_string(a.max_tier):" (fixed)");
+-      r.detail=a.selected?"Planned: tier "+std::to_string(a.current_tier)+" to "+std::to_string(a.target_tier)+". Materials are counted once across the plan.":a.upgradeable?"Not planned. Tap to plan tier "+std::to_string(target)+".":"This armor cannot be upgraded.";
++      r.status="等级 "+std::to_string(a.current_tier)+(a.max_tier?" / "+std::to_string(a.max_tier):"（固定）");
++      r.detail=a.selected?"计划从 "+std::to_string(a.current_tier)+" 级升到 "+std::to_string(a.target_tier)+" 级。材料按整个计划合计。":a.upgradeable?"未加入计划。点按可加入 "+std::to_string(target)+" 级强化计划。":"此防具无法强化。";
+       if(a.selected)r.status+="  > "+std::to_string(a.target_tier);
+       data.categories[5].push_back(std::move(r));
+     }
+     for(const auto& m:armor.materials){TrackerRecord r;r.id=m.actor;r.actor=m.actor;r.name=pretty(m.actor);r.name_key=actor_key(m.actor);r.state=m.missing?0:2;
+-      r.status="Missing "+std::to_string(m.missing)+"  |  Have "+std::to_string(m.owned);
+-      r.detail="Total required: "+std::to_string(m.required)+". In inventory: "+std::to_string(m.owned)+". Still needed: "+std::to_string(m.missing)+". Inventory is counted once across all selected armor.";shopping_rows.push_back(std::move(r));}
+-    data.summary[5]=std::to_string(armor.rows.size())+" owned / "+std::to_string(armor.selected_count)+" planned";
++      r.status="缺 "+std::to_string(m.missing)+"  |  持有 "+std::to_string(m.owned);
++      r.detail="共需 "+std::to_string(m.required)+"，持有 "+std::to_string(m.owned)+"，还缺 "+std::to_string(m.missing)+"。材料按所选防具合计。";shopping_rows.push_back(std::move(r));}
++    data.summary[5]="持有 "+std::to_string(armor.rows.size())+" / 已计划 "+std::to_string(armor.selected_count);
+   }
+   // Compact "done / total" for a family card and the tracker-map header; "-" when unknown.
+   std::string family_count(int k,bool available)const {
+@@ -143,11 +196,11 @@ class TrackerView {
+     if(!dirty){publish_cached(h);return;}
+     dirty=false;integers.clear();texts.clear();numbers.clear();
+     auto n=[&](const std::string& k,int64_t v){integers.emplace_back("botw.tracker."+k,v);};
+-    auto t=[&](const std::string& k,const std::string& v){texts.emplace_back("botw.tracker."+k,v);};
++    auto t=[&](const std::string& k,const std::string& v){texts.emplace_back("botw.tracker."+k,tracker_zh(v));};
+     auto f=[&](const std::string& k,double v){numbers.emplace_back("botw.tracker."+k,v);};
+     const bool armor_family=family==ArmorFamily;
+     n("family",family);n("filter",filter);n("target",target);n("shopping",shopping);n("armor_controls",armor_family);n("valid",available&&data.valid);
+-    t("title",armor_family&&shopping?"Shopping list":families[family].title);
++    t("title",armor_family&&shopping?"材料清单":families[family].title);
+     for(int k=0;k<FamilyCount;++k){const auto key="family."+std::to_string(k);t(key+".label",families[k].title);t(key+".summary",family_count(k,available));}
+     t("summary",family_count(family,available));
+     // Scroll regions reset to the top when the list changes identity (family, filter, mode).
+@@ -158,7 +211,7 @@ class TrackerView {
+     const int cat=category();
+     if(!map_page)for(std::size_t i=0;i<filtered.size();++i){const auto k="row."+std::to_string(i);const auto* e=filtered[i];
+       const char* group=e->group>=0&&e->group<5&&families[family].group<0?group_labels[cat][e->group]:nullptr;
+-      n(k+".name_key",e->name_key);n(k+".native_name",tracker_native_name(e->name_key));t(k+".name",e->name);t(k+".actor",e->actor);t(k+".status",group?std::string(group)+" · "+e->status:e->status);}
++      n(k+".name_key",e->name_key);n(k+".native_name",tracker_native_name(e->name_key));t(k+".name",e->name);t(k+".actor",e->actor);t(k+".status",group?tracker_zh(group)+" · "+tracker_zh(e->status):e->status);}
+     // Fix round A (CRITIQUE-2 Trackers S): armor that cannot be upgraded (state 3, max tier 0)
+     // dims and blocks the tier controls instead of showing an active target tier.
+     const bool fixed_armor=armor_family&&!shopping&&r&&r->state==3;
+diff --git a/native/modules/companion_4x3_input.h b/native/modules/companion_4x3_input.h
+new file mode 100644
+index 0000000..146cc4d
+--- /dev/null
++++ b/native/modules/companion_4x3_input.h
+@@ -0,0 +1,19 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++#pragma once
++#include <cstdint>
++
++namespace companion_4x3 {
++// The 1280×960 manifest presents native 1440×1080 or height-matched art.
++// Eden supplies widget-local coordinates in manifest pixels.
++constexpr int DrawPixel(int pixel) {
++    const auto numerator = std::int64_t{pixel} * 9;
++    return static_cast<int>((numerator + (numerator < 0 ? -4 : 4)) / 8);
++}
++
++constexpr std::int64_t DrawPair(std::int64_t payload) {
++    const auto bits = static_cast<std::uint64_t>(payload);
++    const auto x = static_cast<std::uint32_t>(DrawPixel(static_cast<std::int32_t>(bits >> 32)));
++    const auto y = static_cast<std::uint32_t>(DrawPixel(static_cast<std::int32_t>(bits)));
++    return static_cast<std::int64_t>((std::uint64_t{x} << 32) | y);
++}
++} // namespace companion_4x3

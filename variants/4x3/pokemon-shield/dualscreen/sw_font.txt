@@ -1,0 +1,1 @@
+Font metrics and images come from the companion module.

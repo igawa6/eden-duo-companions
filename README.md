@@ -14,6 +14,8 @@ A companion turns the second screen of a dual-screen Android handheld into a liv
 
 This repository holds the companion source code, packages, documentation and screenshots. The emulator itself lives in [Eden Duo](https://github.com/igawa6/eden-duo).
 
+Using a handheld with a 4:3 lower screen? See the [community 4:3 companion variants](docs/4x3/README.md) for matching game versions, downloads, and screenshots from physical dual-screen mode.
+
 ## Supported Games
 
 | No | Game | Title ID | Patch Version | Download | Contributor/<br>Supporter |

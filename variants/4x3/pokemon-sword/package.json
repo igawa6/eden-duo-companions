@@ -1,0 +1,26 @@
+{
+ "format": 1,
+ "type": "dual-screen-mod",
+ "title_id": "0100ABF008968000",
+ "name": "Pokemon Sword dual screen",
+ "version": "1.0.2+4x3.11",
+ "min_runtime": 22,
+ "requires_module": true,
+ "module": {
+  "abi": 1,
+  "build_ids": [
+   "A3B75BCD3311385A"
+  ],
+  "libraries": {
+   "android-arm64-v8a": {
+    "path": "modules/android-arm64-v8a/0100ABF008968000.so",
+    "sha256": "d26224161d3661454b9c030d348f97abb19ebeeecd9d4985ed1b6c7d5bce9ef3"
+   },
+   "linux-x86_64": {
+    "path": "modules/linux-x86_64/0100ABF008968000.so",
+    "sha256": "31f42f3a718c6bacffecbf536bacfc4d7f62c41aac149a8d5ad94e572aabdc67"
+   }
+  }
+ },
+ "description": "1280x960 layout with larger labels and Simplified Chinese by default."
+}

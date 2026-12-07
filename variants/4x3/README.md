@@ -1,0 +1,16 @@
+# 4:3 variant source and build notes
+
+[Compatibility, downloads and captures](../../docs/4x3/README.md) · [Index](index.json) · [SHA-256](SHA256SUMS)
+
+Each folder supplies the tested layout and package metadata for one title. Rebuilds start from the matching release's companion assets, which supply data files and authored assets referenced by the manifest. Overlay the `dualscreen/` files from the game folder, then use the normal [`build_dualscreen_package.py`](../../tools/build_dualscreen_package.py) with the version, title ID, minimum runtime, ABI, and build IDs in the supplied metadata. Supply each platform library with `--module PLATFORM=PATH`. See [the upstream package build steps](../../docs/PORTING_A_GAME.md#4-build-the-package).
+
+## Native code and additional assets
+
+- **Animal Crossing, Brilliant Diamond, and Shining Pearl** reuse their base release's native libraries byte for byte. The Animal Crossing flavor tables are also reused unchanged. The upstream release tags for these inputs are in the index.
+- **Sword and Shield** use the [shared font patch](native/pokemon-swsh.patch) against companion source revision `c1603dbfc32f2d97eba2356966711a985ee55efa`. Rebuild `dsmod-pokemon-sword` and `dsmod-pokemon-shield` for Android ARM64 and Linux x86-64. Pack the included `sw_font.txt` with the manifest. The module supplies font metrics and reads the glyphs from the device's own firmware.
+- **Breath of the Wild** uses the [native layout and localization patch](native/breath-of-the-wild.patch) against the same revision. Rebuild `dsmod-breath-of-the-wild` for Android ARM64. Run `font_assets()` in [zelda_zh.py](breath-of-the-wild/zelda_zh.py) with Noto Sans SC to create the atlas and metrics under `dualscreen/zh-font/`. The generator requires Pillow and fonttools. Its [OFL notice](breath-of-the-wild/noto-sans-sc-OFL.txt) accompanies the atlas; the player's game still supplies its own English and localized game assets.
+- **P5R Asia** uses the [Asia source patch](native/persona5royal-asia.patch) for the region-specific Title ID and its `ALL_ASIA.CPK` resource lookup. Build `dsmod-p5r` for both platforms and package the resulting module under `01004B10157F2000.so`. The `p5r_art.rec` overlay is a drawing recipe for runtime art, including the corrected rotated bounds. Its region-aware text decoder uses the GPL-3.0 Chinese code-point map from [Atlus Script Tools](https://github.com/tge-was-taken/Atlus-Script-Tools).
+
+The review ZIPs preserve the already-tested binaries, build IDs and manifest contents. A rebuild may yield different hashes because of toolchain, archiving, or font rasterizer differences. Check the new library hashes and keep package and manifest module declarations in sync. See [upstream native build instructions](../../native/README.md).
+
+The current build helper checks `file:` references literally, including the Breath of the Wild atlas template `file:zh-font/page-{p}.png`. The runtime resolves that template. For that package, assemble the standard ZIP tree with the generated metrics and numbered PNGs, and validate every page referenced by the MFNT glyph table. The review build uses 92 numbered pages. Keep the template in the published manifest.
