@@ -3907,6 +3907,9 @@ bool PictureImage(const EdenDsmodHostApi* h, const char* key, void* receiver, Ed
     return true;
 }
 
+#ifdef SO2R_HK
+#include "so2r_font_hk.inc"
+#else
 // ---------------------------------------------------------------- the game's font
 // TMP font asset (so2r_font_ja_en, FOT-Chiaro Std B): the glyphs of U+0020..U+00FF are cut out
 // of its Alpha8 SDF atlas (SDF -> coverage with a 2-pixel edge) and packed into one picture;
@@ -4065,11 +4068,21 @@ bool FontAtlas(const EdenDsmodHostApi* h, void* receiver, EdenDsmodImageSink sin
     sink(receiver, kAtlasW, kAtlasH, g_fatlas, sizeof g_fatlas);
     return true;
 }
+#endif
 
 EdenDsmodBool LoadImage(void*, const EdenDsmodHostApi* host, const char* key, void* receiver, EdenDsmodImageSink sink) {
     if (!host || !key || !sink || !host->read_romfs) return EDEN_DSMOD_FALSE;
     bool ok = false;
+#ifdef SO2R_HK
+    if (starts(key, "module:fontpage_")) {
+        const char* p = key + 16;
+        uint32_t page = 0;
+        while (*p >= '0' && *p <= '9') page = page * 10 + static_cast<uint32_t>(*p++ - '0');
+        ok = *p == 0 && FontPage(host, page, receiver, sink);
+    } else if (eq(key, "module:font")) ok = FontAtlas(host, receiver, sink);
+#else
     if (eq(key, "module:font")) ok = FontAtlas(host, receiver, sink);
+#endif
     else if (starts(key, "module:pic/")) ok = PictureImage(host, key + 11, receiver, sink);
     else return EDEN_DSMOD_FALSE;
     __atomic_add_fetch(ok ? &g_pics_drawn : &g_pics_failed, 1, __ATOMIC_RELAXED);
@@ -6438,7 +6451,11 @@ void* Create(const EdenDsmodHostApi* host, const char*) {
     g_inst.main_base = host->main_base;
     g_inst.why = "waiting for the game";
     g_inst.map.why = "waiting for the game";
+#ifdef SO2R_HK
+    if (host->log) host->log(host->userdata, EDEN_DSMOD_LOG_INFO, SO2R_DIAG ? "SO2R HK module 1.0.0 (diag) ready" : "SO2R HK module 1.0.0 ready");
+#else
     if (host->log) host->log(host->userdata, EDEN_DSMOD_LOG_INFO, SO2R_DIAG ? "SO2R module 1.0.1 (diag) ready" : "SO2R module 1.0.1 ready");
+#endif
     return &g_inst;
 }
 

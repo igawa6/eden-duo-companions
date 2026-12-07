@@ -23,15 +23,15 @@ done
 set -- "${ARGS[@]}"
 
 case "$REGION" in
-  us) TITLE=010065301A2E0000; DEFS=() ;;
-  hk) TITLE=0100C5601A2E2000; DEFS=(-DSO2R_HK=1) ;;
+  us) TITLE=010065301A2E0000; DEFS=(); FIXTURE_ARGS=() ;;
+  hk) TITLE=0100C5601A2E2000; DEFS=(-DSO2R_HK=1); FIXTURE_ARGS=(--hk) ;;
   *) echo "region must be us or hk" >&2; exit 1 ;;
 esac
 
 EDEN=${1:-${EDEN_SOURCE_ROOT:-$HOME/eden-duo}}
 cd "$ROOT"
 OUT=$(mktemp -d); FX="$OUT/fixtures"
-python3 native/modules/so2r/so2r_make_fixture.py "$FX" >/dev/null
+python3 native/modules/so2r/so2r_make_fixture.py "$FX" "${FIXTURE_ARGS[@]}" >/dev/null
 clang++ -std=c++20 -O1 "${DEFS[@]}" -I"$EDEN/src" native/modules/so2r/so2r_module_test.cpp -o "$OUT/so2r_test" -ldl
 echo "== module test ($REGION)"
 "$OUT/so2r_test" "build-so2r/release/linux-x86_64/$TITLE.so" release "$FX" | tail -1

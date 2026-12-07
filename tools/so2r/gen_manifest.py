@@ -1170,6 +1170,40 @@ def build(diag, region="us"):
     return m
 
 
+def localize_hk(m):
+    """2x text scale (the HK font is 2x downsampled) and the HK font pages."""
+    m["font"] = "module:fontdata"
+    m["font_atlas"] = "module:fontpage_{p}"
+    m["font_page_h"] = 1024
+
+    labels = {
+        "Waiting for the game": "等待游戏",
+        "Diag": "诊断",
+        "Party": "队伍",
+        "Map": "地图",
+        "Missions": "任务",
+        "Battle": "战斗",
+        "Title": "标题",
+    }
+
+    def walk(o):
+        if isinstance(o, dict):
+            for k, v in list(o.items()):
+                if k in ("text_scale", "text_min_scale") and isinstance(v, (int, float)):
+                    o[k] = v * 2
+                elif k == "text" and isinstance(v, str) and v in labels:
+                    o[k] = labels[v]
+                elif k == "title" and isinstance(v, str) and v in labels:
+                    o[k] = labels[v]
+                elif isinstance(v, (dict, list)):
+                    walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+
+    walk(m)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--diag", action="store_true")
@@ -1179,6 +1213,8 @@ def main():
     out = a.output or (ROOT / "packages" / REGIONS[a.region]["package"] / "dualscreen" / "manifest.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     m = build(a.diag, a.region)
+    if a.region == "hk":
+        localize_hk(m)
 
     def no_nulls(o, path):   # 0.9.29: the runtime refuses a manifest with a null where a string goes
         if o is None:

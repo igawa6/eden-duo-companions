@@ -11,7 +11,7 @@
  "background": "#FF0A1424",
  "nav": false,
  "font": "module:fontdata",
- "font_atlas": "module:font",
+ "font_atlas": "module:fontpage_{p}",
  "haptics": {
   "enabled": true,
   "respect_system": true,
@@ -1193,7 +1193,7 @@
  "pages": [
   {
    "id": "title",
-   "title": "Title",
+   "title": "标题",
    "widgets": [
     {
      "type": "rect",
@@ -1264,12 +1264,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 7,
+     "text_scale": 14,
      "align": "center",
      "wrap_width": 380,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 5,
+     "text_min_scale": 10,
      "bind_text": "so2r.t.cont",
      "need_bind": "so2r.title.ready"
     },
@@ -1292,7 +1292,7 @@
   },
   {
    "id": "party",
-   "title": "Party",
+   "title": "队伍",
    "widgets": [
     {
      "type": "rect",
@@ -1390,13 +1390,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.leader",
      "align": "center",
      "wrap_width": 140,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "repeat": 8,
      "repeat_dx": 284,
      "need_bind": "so2r.rlead{i}",
@@ -1426,13 +1426,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.guest",
      "align": "center",
      "wrap_width": 140,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "repeat": 8,
      "repeat_dx": 284,
      "need_bind": "so2r.rguest{i}",
@@ -1462,7 +1462,7 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.t.lv",
      "align": "center",
      "repeat": 8,
@@ -1480,7 +1480,7 @@
      ],
      "bind": "so2r.lv{i}",
      "align": "center",
-     "text_scale": 8,
+     "text_scale": 16,
      "color": "#FFF4F1E8",
      "repeat": 8,
      "repeat_dx": 284,
@@ -1496,7 +1496,7 @@
       0
      ],
      "color": "#FFF0913A",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.t.hp",
      "repeat": 8,
      "repeat_dx": 284,
@@ -1513,7 +1513,7 @@
      ],
      "bind": "so2r.hp{i}",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "repeat": 8,
      "repeat_dx": 284,
@@ -1529,7 +1529,7 @@
       0
      ],
      "color": "#FFF0913A",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.hpmx{i}",
      "repeat": 8,
      "repeat_dx": 284,
@@ -1564,7 +1564,7 @@
       0
      ],
      "color": "#FF5CA8F0",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.t.mp",
      "repeat": 8,
      "repeat_dx": 284,
@@ -1581,7 +1581,7 @@
      ],
      "bind": "so2r.mp{i}",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "repeat": 8,
      "repeat_dx": 284,
@@ -1597,7 +1597,7 @@
       0
      ],
      "color": "#FF5CA8F0",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.mpmx{i}",
      "repeat": 8,
      "repeat_dx": 284,
@@ -1688,12 +1688,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 5,
+     "text_scale": 10,
      "align": "center",
      "wrap_width": 276,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "bind_text": "so2r.t.status",
      "need_bind": "so2r.v.det"
     },
@@ -1759,12 +1759,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 5,
+     "text_scale": 10,
      "align": "center",
      "wrap_width": 276,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "bind_text": "so2r.t.equipment",
      "need_bind": "so2r.v.det"
     },
@@ -1830,12 +1830,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 5,
+     "text_scale": 10,
      "align": "center",
      "wrap_width": 276,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "bind_text": "so2r.t.arts",
      "need_bind": "so2r.v.det"
     },
@@ -1901,12 +1901,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 5,
+     "text_scale": 10,
      "align": "center",
      "wrap_width": 276,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "bind_text": "so2r.t.skills",
      "need_bind": "so2r.v.det"
     },
@@ -1993,12 +1993,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 7,
+     "text_scale": 14,
      "bind_text": "so2r.name{i}",
      "wrap_width": 164,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "repeat": 8,
      "repeat_dx": 284,
      "scroll": "pick",
@@ -2043,7 +2043,7 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 8,
+     "text_scale": 16,
      "bind_text": "so2r.s.name",
      "need_bind": "so2r.s.st0on"
     },
@@ -2056,7 +2056,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.s.st0on"
     },
@@ -2069,7 +2069,7 @@
       0
      ],
      "bind": "so2r.s.lv",
-     "text_scale": 8,
+     "text_scale": 16,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.s.st0on"
     },
@@ -2082,7 +2082,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.exp",
      "need_bind": "so2r.s.st0on"
     },
@@ -2095,7 +2095,7 @@
       0
      ],
      "bind": "so2r.s.exp",
-     "text_scale": 7,
+     "text_scale": 14,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.s.st0on"
     },
@@ -2108,7 +2108,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.t.next",
      "need_bind": "so2r.s.hasnext"
     },
@@ -2121,7 +2121,7 @@
       0
      ],
      "bind": "so2r.s.next",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.s.hasnext"
     },
@@ -2134,7 +2134,7 @@
       0
      ],
      "color": "#FFF0913A",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.hp",
      "need_bind": "so2r.s.st0on"
     },
@@ -2148,7 +2148,7 @@
      ],
      "bind": "so2r.s.hp",
      "align": "right",
-     "text_scale": 7,
+     "text_scale": 14,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.s.st0on"
     },
@@ -2162,7 +2162,7 @@
      ],
      "bind": "so2r.s.hpmax",
      "text": "/",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF0913A",
      "need_bind": "so2r.s.st0on"
     },
@@ -2175,7 +2175,7 @@
       0
      ],
      "color": "#FF5CA8F0",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.mp",
      "need_bind": "so2r.s.st0on"
     },
@@ -2189,7 +2189,7 @@
      ],
      "bind": "so2r.s.mp",
      "align": "right",
-     "text_scale": 7,
+     "text_scale": 14,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.s.st0on"
     },
@@ -2203,7 +2203,7 @@
      ],
      "bind": "so2r.s.mpmax",
      "text": "/",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FF5CA8F0",
      "need_bind": "so2r.s.st0on"
     },
@@ -2216,7 +2216,7 @@
       0
      ],
      "color": "#FFE07070",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.s.bdw{i}",
      "need_bind": "so2r.s.bdon{i}",
      "bg": "#B0050C18",
@@ -2234,7 +2234,7 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.status",
      "need_bind": "so2r.s.p0"
     },
@@ -2259,7 +2259,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.st0",
      "need_bind": "so2r.s.p0"
     },
@@ -2273,7 +2273,7 @@
      ],
      "bind": "so2r.s.st0",
      "align": "right",
-     "text_scale": 7,
+     "text_scale": 14,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.s.p0"
     },
@@ -2298,7 +2298,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.st1",
      "need_bind": "so2r.s.p0"
     },
@@ -2312,7 +2312,7 @@
      ],
      "bind": "so2r.s.st1",
      "align": "right",
-     "text_scale": 7,
+     "text_scale": 14,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.s.p0"
     },
@@ -2337,7 +2337,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.st2",
      "need_bind": "so2r.s.p0"
     },
@@ -2351,7 +2351,7 @@
      ],
      "bind": "so2r.s.st2",
      "align": "right",
-     "text_scale": 7,
+     "text_scale": 14,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.s.p0"
     },
@@ -2376,7 +2376,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.st3",
      "need_bind": "so2r.s.p0"
     },
@@ -2390,7 +2390,7 @@
      ],
      "bind": "so2r.s.st3",
      "align": "right",
-     "text_scale": 7,
+     "text_scale": 14,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.s.p0"
     },
@@ -2415,7 +2415,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.st4",
      "need_bind": "so2r.s.p0"
     },
@@ -2429,7 +2429,7 @@
      ],
      "bind": "so2r.s.st4",
      "align": "right",
-     "text_scale": 7,
+     "text_scale": 14,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.s.p0"
     },
@@ -2454,7 +2454,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.st5",
      "need_bind": "so2r.s.p0"
     },
@@ -2468,7 +2468,7 @@
      ],
      "bind": "so2r.s.st5",
      "align": "right",
-     "text_scale": 7,
+     "text_scale": 14,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.s.p0"
     },
@@ -2493,7 +2493,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.st6",
      "need_bind": "so2r.s.p0"
     },
@@ -2507,7 +2507,7 @@
      ],
      "bind": "so2r.s.st6",
      "align": "right",
-     "text_scale": 7,
+     "text_scale": 14,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.s.p0"
     },
@@ -2532,7 +2532,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.st7",
      "need_bind": "so2r.s.p0"
     },
@@ -2546,7 +2546,7 @@
      ],
      "bind": "so2r.s.st7",
      "align": "right",
-     "text_scale": 7,
+     "text_scale": 14,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.s.p0"
     },
@@ -2571,7 +2571,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.st8",
      "need_bind": "so2r.s.p0"
     },
@@ -2585,7 +2585,7 @@
      ],
      "bind": "so2r.s.st8",
      "align": "right",
-     "text_scale": 7,
+     "text_scale": 14,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.s.p0"
     },
@@ -2598,7 +2598,7 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.element",
      "need_bind": "so2r.s.elrow"
     },
@@ -2636,13 +2636,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.s.elw0",
      "align": "right",
      "wrap_width": 280,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.s.elon0"
     },
     {
@@ -2654,13 +2654,13 @@
       0
      ],
      "color": "#FFE07070",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.s.elw0",
      "align": "right",
      "wrap_width": 280,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.s.elbad0"
     },
     {
@@ -2697,13 +2697,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.s.elw1",
      "align": "right",
      "wrap_width": 280,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.s.elon1"
     },
     {
@@ -2715,13 +2715,13 @@
       0
      ],
      "color": "#FFE07070",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.s.elw1",
      "align": "right",
      "wrap_width": 280,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.s.elbad1"
     },
     {
@@ -2758,13 +2758,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.s.elw2",
      "align": "right",
      "wrap_width": 280,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.s.elon2"
     },
     {
@@ -2776,13 +2776,13 @@
       0
      ],
      "color": "#FFE07070",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.s.elw2",
      "align": "right",
      "wrap_width": 280,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.s.elbad2"
     },
     {
@@ -2819,13 +2819,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.s.elw3",
      "align": "right",
      "wrap_width": 280,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.s.elon3"
     },
     {
@@ -2837,13 +2837,13 @@
       0
      ],
      "color": "#FFE07070",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.s.elw3",
      "align": "right",
      "wrap_width": 280,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.s.elbad3"
     },
     {
@@ -2880,13 +2880,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.s.elw4",
      "align": "right",
      "wrap_width": 280,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.s.elon4"
     },
     {
@@ -2898,13 +2898,13 @@
       0
      ],
      "color": "#FFE07070",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.s.elw4",
      "align": "right",
      "wrap_width": 280,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.s.elbad4"
     },
     {
@@ -2941,13 +2941,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.s.elw5",
      "align": "right",
      "wrap_width": 280,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.s.elon5"
     },
     {
@@ -2959,13 +2959,13 @@
       0
      ],
      "color": "#FFE07070",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.s.elw5",
      "align": "right",
      "wrap_width": 280,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.s.elbad5"
     },
     {
@@ -2977,7 +2977,7 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.equipment",
      "need_bind": "so2r.s.p2"
     },
@@ -2990,7 +2990,7 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.t.eq0",
      "need_bind": "so2r.s.p2"
     },
@@ -3053,12 +3053,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.s.eq0",
      "wrap_width": 590,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.s.has0"
     },
     {
@@ -3070,7 +3070,7 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.none",
      "need_bind": "so2r.s.eqno0"
     },
@@ -3098,7 +3098,7 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.t.eq1",
      "need_bind": "so2r.s.p2"
     },
@@ -3161,12 +3161,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.s.eq1",
      "wrap_width": 590,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.s.has1"
     },
     {
@@ -3178,7 +3178,7 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.none",
      "need_bind": "so2r.s.eqno1"
     },
@@ -3206,7 +3206,7 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.t.eq2",
      "need_bind": "so2r.s.p2"
     },
@@ -3269,12 +3269,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.s.eq2",
      "wrap_width": 590,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.s.has2"
     },
     {
@@ -3286,7 +3286,7 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.none",
      "need_bind": "so2r.s.eqno2"
     },
@@ -3314,7 +3314,7 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.t.eq3",
      "need_bind": "so2r.s.p2"
     },
@@ -3377,12 +3377,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.s.eq3",
      "wrap_width": 590,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.s.has3"
     },
     {
@@ -3394,7 +3394,7 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.none",
      "need_bind": "so2r.s.eqno3"
     },
@@ -3422,7 +3422,7 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.t.eq4",
      "need_bind": "so2r.s.p2"
     },
@@ -3485,12 +3485,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.s.eq4",
      "wrap_width": 590,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.s.has4"
     },
     {
@@ -3502,7 +3502,7 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.none",
      "need_bind": "so2r.s.eqno4"
     },
@@ -3530,7 +3530,7 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.t.eq5",
      "need_bind": "so2r.s.p2"
     },
@@ -3593,12 +3593,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.s.eq5",
      "wrap_width": 590,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.s.has5"
     },
     {
@@ -3610,7 +3610,7 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.none",
      "need_bind": "so2r.s.eqno5"
     },
@@ -3638,7 +3638,7 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.t.eq6",
      "need_bind": "so2r.s.p2"
     },
@@ -3701,12 +3701,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.s.eq6",
      "wrap_width": 590,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.s.has6"
     },
     {
@@ -3718,7 +3718,7 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.none",
      "need_bind": "so2r.s.eqno6"
     },
@@ -3758,7 +3758,7 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.friend",
      "need_bind": "so2r.s.p1"
     },
@@ -3785,7 +3785,7 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.talents",
      "need_bind": "so2r.s.p1"
     },
@@ -3812,7 +3812,7 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.s.tlw{i}",
      "need_bind": "so2r.s.tlon{i}",
      "repeat": 10,
@@ -3827,7 +3827,7 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.food",
      "need_bind": "so2r.s.p1"
     },
@@ -3854,12 +3854,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.s.food",
      "wrap_width": 540,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.s.p1"
     },
     {
@@ -3883,12 +3883,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.s.frname0",
      "wrap_width": 200,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.s.fron0"
     },
     {
@@ -4042,12 +4042,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.s.frname1",
      "wrap_width": 200,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.s.fron1"
     },
     {
@@ -4201,12 +4201,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.s.frname2",
      "wrap_width": 200,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.s.fron2"
     },
     {
@@ -4360,12 +4360,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.s.frname3",
      "wrap_width": 200,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.s.fron3"
     },
     {
@@ -4519,12 +4519,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.s.frname4",
      "wrap_width": 200,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.s.fron4"
     },
     {
@@ -4678,12 +4678,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.s.frname5",
      "wrap_width": 200,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.s.fron5"
     },
     {
@@ -4837,12 +4837,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.s.frname6",
      "wrap_width": 200,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.s.fron6"
     },
     {
@@ -5003,12 +5003,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 5,
+     "text_scale": 10,
      "align": "center",
      "wrap_width": 250,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "bind_text": "so2r.t.swpage",
      "need_bind": "so2r.s.st0on"
     },
@@ -5093,13 +5093,13 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.t.setlead",
      "align": "center",
      "wrap_width": 250,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.f.can"
     },
     {
@@ -5111,13 +5111,13 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.t.setlead",
      "align": "center",
      "wrap_width": 250,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.f.not"
     },
     {
@@ -5129,13 +5129,13 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.t.setlead",
      "align": "center",
      "wrap_width": 250,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.f.busy"
     },
     {
@@ -5147,13 +5147,13 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.t.setlead",
      "align": "center",
      "wrap_width": 250,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.f.lead"
     },
     {
@@ -5180,7 +5180,7 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.skills",
      "need_bind": "so2r.k.p0"
     },
@@ -5193,7 +5193,7 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.sp",
      "align": "center",
      "need_bind": "so2r.k.p0"
@@ -5208,7 +5208,7 @@
      ],
      "bind": "so2r.k.sp",
      "align": "center",
-     "text_scale": 7,
+     "text_scale": 14,
      "color": "#FFFFFFFF",
      "need_bind": "so2r.k.p0"
     },
@@ -5259,7 +5259,7 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "align": "center",
      "need_bind": "so2r.k.p0"
@@ -5273,7 +5273,7 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.sp",
      "align": "center",
      "need_bind": "so2r.k.p0"
@@ -5353,12 +5353,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.n{i}",
      "wrap_width": 460,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.on{i}",
      "repeat": 32,
      "repeat_dy": 44,
@@ -5374,7 +5374,7 @@
      ],
      "bind": "so2r.k.lv{i}",
      "align": "center",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFFFFFFF",
      "need_bind": "so2r.k.on{i}",
      "repeat": 32,
@@ -5391,7 +5391,7 @@
      ],
      "bind": "so2r.k.c{i}",
      "align": "center",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFFFFFFF",
      "need_bind": "so2r.k.hc{i}",
      "repeat": 32,
@@ -5407,12 +5407,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.arts",
      "wrap_width": 548,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.p3"
     },
     {
@@ -5424,7 +5424,7 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.bp",
      "align": "center",
      "need_bind": "so2r.k.p3"
@@ -5439,7 +5439,7 @@
      ],
      "bind": "so2r.k.bp",
      "align": "center",
-     "text_scale": 7,
+     "text_scale": 14,
      "color": "#FFFFFFFF",
      "need_bind": "so2r.k.p3"
     },
@@ -5490,7 +5490,7 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "align": "center",
      "need_bind": "so2r.k.p3"
@@ -5504,7 +5504,7 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.bp",
      "align": "center",
      "need_bind": "so2r.k.p3"
@@ -5584,12 +5584,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.a.n{i}",
      "wrap_width": 460,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.a.on{i}",
      "repeat": 16,
      "repeat_dy": 44,
@@ -5604,7 +5604,7 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.a.lvt{i}",
      "align": "center",
      "need_bind": "so2r.a.on{i}",
@@ -5622,7 +5622,7 @@
      ],
      "bind": "so2r.a.c{i}",
      "align": "center",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFFFFFFF",
      "need_bind": "so2r.a.hc{i}",
      "repeat": 16,
@@ -5690,7 +5690,7 @@
       0
      ],
      "color": "#FFF2CF63",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.kb.l0",
      "align": "center",
      "hide_bind": "so2r.kb.nl0",
@@ -5706,13 +5706,13 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.a.eq0",
      "align": "center",
      "wrap_width": 360,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.p3"
     },
     {
@@ -5791,7 +5791,7 @@
       0
      ],
      "color": "#FFF2CF63",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.kb.l1",
      "align": "center",
      "hide_bind": "so2r.kb.nl1",
@@ -5807,13 +5807,13 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.a.eq1",
      "align": "center",
      "wrap_width": 360,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.p3"
     },
     {
@@ -5878,13 +5878,13 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.improve",
      "align": "center",
      "wrap_width": 460,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.p3"
     },
     {
@@ -5923,12 +5923,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.combat",
      "wrap_width": 548,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.p1"
     },
     {
@@ -5940,7 +5940,7 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.bp",
      "align": "center",
      "need_bind": "so2r.k.p1"
@@ -5955,7 +5955,7 @@
      ],
      "bind": "so2r.k.bp",
      "align": "center",
-     "text_scale": 7,
+     "text_scale": 14,
      "color": "#FFFFFFFF",
      "need_bind": "so2r.k.p1"
     },
@@ -6006,7 +6006,7 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "align": "center",
      "need_bind": "so2r.k.p1"
@@ -6020,7 +6020,7 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.bp",
      "align": "center",
      "need_bind": "so2r.k.p1"
@@ -6100,12 +6100,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.c.n{i}",
      "wrap_width": 460,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.c.on{i}",
      "repeat": 32,
      "repeat_dy": 44,
@@ -6121,7 +6121,7 @@
      ],
      "bind": "so2r.c.lv{i}",
      "align": "center",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFFFFFFF",
      "need_bind": "so2r.c.on{i}",
      "repeat": 32,
@@ -6138,7 +6138,7 @@
      ],
      "bind": "so2r.c.c{i}",
      "align": "center",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFFFFFFF",
      "need_bind": "so2r.c.hc{i}",
      "repeat": 32,
@@ -6154,12 +6154,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.ic",
      "wrap_width": 360,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.k.p2"
     },
     {
@@ -6190,12 +6190,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.icn0",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.icb0"
     },
     {
@@ -6207,12 +6207,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.icn0",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.icd0"
     },
     {
@@ -6224,7 +6224,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.ich0"
     },
@@ -6238,7 +6238,7 @@
      ],
      "bind": "so2r.k.icl0",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.ich0"
     },
@@ -6251,12 +6251,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.icn1",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.icb1"
     },
     {
@@ -6268,12 +6268,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.icn1",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.icd1"
     },
     {
@@ -6285,7 +6285,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.ich1"
     },
@@ -6299,7 +6299,7 @@
      ],
      "bind": "so2r.k.icl1",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.ich1"
     },
@@ -6312,12 +6312,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.icn2",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.icb2"
     },
     {
@@ -6329,12 +6329,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.icn2",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.icd2"
     },
     {
@@ -6346,7 +6346,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.ich2"
     },
@@ -6360,7 +6360,7 @@
      ],
      "bind": "so2r.k.icl2",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.ich2"
     },
@@ -6373,12 +6373,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.icn3",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.icb3"
     },
     {
@@ -6390,12 +6390,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.icn3",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.icd3"
     },
     {
@@ -6407,7 +6407,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.ich3"
     },
@@ -6421,7 +6421,7 @@
      ],
      "bind": "so2r.k.icl3",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.ich3"
     },
@@ -6434,12 +6434,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.icn4",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.icb4"
     },
     {
@@ -6451,12 +6451,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.icn4",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.icd4"
     },
     {
@@ -6468,7 +6468,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.ich4"
     },
@@ -6482,7 +6482,7 @@
      ],
      "bind": "so2r.k.icl4",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.ich4"
     },
@@ -6495,12 +6495,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.icn5",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.icb5"
     },
     {
@@ -6512,12 +6512,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.icn5",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.icd5"
     },
     {
@@ -6529,7 +6529,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.ich5"
     },
@@ -6543,7 +6543,7 @@
      ],
      "bind": "so2r.k.icl5",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.ich5"
     },
@@ -6556,12 +6556,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.icn6",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.icb6"
     },
     {
@@ -6573,12 +6573,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.icn6",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.icd6"
     },
     {
@@ -6590,7 +6590,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.ich6"
     },
@@ -6604,7 +6604,7 @@
      ],
      "bind": "so2r.k.icl6",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.ich6"
     },
@@ -6617,12 +6617,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.icn7",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.icb7"
     },
     {
@@ -6634,12 +6634,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.icn7",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.icd7"
     },
     {
@@ -6651,7 +6651,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.ich7"
     },
@@ -6665,7 +6665,7 @@
      ],
      "bind": "so2r.k.icl7",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.ich7"
     },
@@ -6678,12 +6678,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.icn8",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.icb8"
     },
     {
@@ -6695,12 +6695,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.icn8",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.icd8"
     },
     {
@@ -6712,7 +6712,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.ich8"
     },
@@ -6726,7 +6726,7 @@
      ],
      "bind": "so2r.k.icl8",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.ich8"
     },
@@ -6739,12 +6739,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.icn9",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.icb9"
     },
     {
@@ -6756,12 +6756,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.icn9",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.icd9"
     },
     {
@@ -6773,7 +6773,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.ich9"
     },
@@ -6787,7 +6787,7 @@
      ],
      "bind": "so2r.k.icl9",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.ich9"
     },
@@ -6800,12 +6800,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.icn10",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.icb10"
     },
     {
@@ -6817,12 +6817,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.icn10",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.icd10"
     },
     {
@@ -6834,7 +6834,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.ich10"
     },
@@ -6848,7 +6848,7 @@
      ],
      "bind": "so2r.k.icl10",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.ich10"
     },
@@ -6861,12 +6861,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.icn11",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.icb11"
     },
     {
@@ -6878,12 +6878,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.icn11",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.icd11"
     },
     {
@@ -6895,7 +6895,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.ich11"
     },
@@ -6909,7 +6909,7 @@
      ],
      "bind": "so2r.k.icl11",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.ich11"
     },
@@ -6922,12 +6922,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.spec",
      "wrap_width": 360,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.k.p2"
     },
     {
@@ -6958,12 +6958,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.skn0",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.skb0"
     },
     {
@@ -6975,12 +6975,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.skn0",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.skd0"
     },
     {
@@ -6992,7 +6992,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.skh0"
     },
@@ -7006,7 +7006,7 @@
      ],
      "bind": "so2r.k.skl0",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.skh0"
     },
@@ -7019,12 +7019,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.skn1",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.skb1"
     },
     {
@@ -7036,12 +7036,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.skn1",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.skd1"
     },
     {
@@ -7053,7 +7053,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.skh1"
     },
@@ -7067,7 +7067,7 @@
      ],
      "bind": "so2r.k.skl1",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.skh1"
     },
@@ -7080,12 +7080,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.skn2",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.skb2"
     },
     {
@@ -7097,12 +7097,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.skn2",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.skd2"
     },
     {
@@ -7114,7 +7114,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.skh2"
     },
@@ -7128,7 +7128,7 @@
      ],
      "bind": "so2r.k.skl2",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.skh2"
     },
@@ -7141,12 +7141,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.skn3",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.skb3"
     },
     {
@@ -7158,12 +7158,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.skn3",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.skd3"
     },
     {
@@ -7175,7 +7175,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.skh3"
     },
@@ -7189,7 +7189,7 @@
      ],
      "bind": "so2r.k.skl3",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.skh3"
     },
@@ -7202,12 +7202,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.skn4",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.skb4"
     },
     {
@@ -7219,12 +7219,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.skn4",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.skd4"
     },
     {
@@ -7236,7 +7236,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.skh4"
     },
@@ -7250,7 +7250,7 @@
      ],
      "bind": "so2r.k.skl4",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.skh4"
     },
@@ -7263,12 +7263,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.skn5",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.skb5"
     },
     {
@@ -7280,12 +7280,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.skn5",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.skd5"
     },
     {
@@ -7297,7 +7297,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.skh5"
     },
@@ -7311,7 +7311,7 @@
      ],
      "bind": "so2r.k.skl5",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.skh5"
     },
@@ -7324,12 +7324,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.skn6",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.skb6"
     },
     {
@@ -7341,12 +7341,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.skn6",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.skd6"
     },
     {
@@ -7358,7 +7358,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.skh6"
     },
@@ -7372,7 +7372,7 @@
      ],
      "bind": "so2r.k.skl6",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.skh6"
     },
@@ -7385,12 +7385,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.skn7",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.skb7"
     },
     {
@@ -7402,12 +7402,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.skn7",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.skd7"
     },
     {
@@ -7419,7 +7419,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.skh7"
     },
@@ -7433,7 +7433,7 @@
      ],
      "bind": "so2r.k.skl7",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.skh7"
     },
@@ -7446,12 +7446,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.skn8",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.skb8"
     },
     {
@@ -7463,12 +7463,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.skn8",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.skd8"
     },
     {
@@ -7480,7 +7480,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.skh8"
     },
@@ -7494,7 +7494,7 @@
      ],
      "bind": "so2r.k.skl8",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.skh8"
     },
@@ -7507,12 +7507,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.skn9",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.skb9"
     },
     {
@@ -7524,12 +7524,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.skn9",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.skd9"
     },
     {
@@ -7541,7 +7541,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.skh9"
     },
@@ -7555,7 +7555,7 @@
      ],
      "bind": "so2r.k.skl9",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.skh9"
     },
@@ -7568,12 +7568,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.skn10",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.skb10"
     },
     {
@@ -7585,12 +7585,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.skn10",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.skd10"
     },
     {
@@ -7602,7 +7602,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.skh10"
     },
@@ -7616,7 +7616,7 @@
      ],
      "bind": "so2r.k.skl10",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.skh10"
     },
@@ -7629,12 +7629,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.skn11",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.skb11"
     },
     {
@@ -7646,12 +7646,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.skn11",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.skd11"
     },
     {
@@ -7663,7 +7663,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.skh11"
     },
@@ -7677,7 +7677,7 @@
      ],
      "bind": "so2r.k.skl11",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.skh11"
     },
@@ -7690,12 +7690,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.super",
      "wrap_width": 360,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.k.p2"
     },
     {
@@ -7726,12 +7726,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.ssn0",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.ssb0"
     },
     {
@@ -7743,12 +7743,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.ssn0",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.ssd0"
     },
     {
@@ -7760,7 +7760,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.ssb0"
     },
@@ -7774,7 +7774,7 @@
      ],
      "bind": "so2r.k.ssl0",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.ssb0"
     },
@@ -7787,12 +7787,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.ssn1",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.ssb1"
     },
     {
@@ -7804,12 +7804,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.ssn1",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.ssd1"
     },
     {
@@ -7821,7 +7821,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.ssb1"
     },
@@ -7835,7 +7835,7 @@
      ],
      "bind": "so2r.k.ssl1",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.ssb1"
     },
@@ -7848,12 +7848,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.ssn2",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.ssb2"
     },
     {
@@ -7865,12 +7865,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.ssn2",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.ssd2"
     },
     {
@@ -7882,7 +7882,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.ssb2"
     },
@@ -7896,7 +7896,7 @@
      ],
      "bind": "so2r.k.ssl2",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.ssb2"
     },
@@ -7909,12 +7909,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.ssn3",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.ssb3"
     },
     {
@@ -7926,12 +7926,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.ssn3",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.ssd3"
     },
     {
@@ -7943,7 +7943,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.ssb3"
     },
@@ -7957,7 +7957,7 @@
      ],
      "bind": "so2r.k.ssl3",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.ssb3"
     },
@@ -7970,12 +7970,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.ssn4",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.ssb4"
     },
     {
@@ -7987,12 +7987,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.ssn4",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.ssd4"
     },
     {
@@ -8004,7 +8004,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.ssb4"
     },
@@ -8018,7 +8018,7 @@
      ],
      "bind": "so2r.k.ssl4",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.ssb4"
     },
@@ -8031,12 +8031,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.ssn5",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.ssb5"
     },
     {
@@ -8048,12 +8048,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.ssn5",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.ssd5"
     },
     {
@@ -8065,7 +8065,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.ssb5"
     },
@@ -8079,7 +8079,7 @@
      ],
      "bind": "so2r.k.ssl5",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.ssb5"
     },
@@ -8092,12 +8092,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.ssn6",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.ssb6"
     },
     {
@@ -8109,12 +8109,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.ssn6",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.ssd6"
     },
     {
@@ -8126,7 +8126,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.ssb6"
     },
@@ -8140,7 +8140,7 @@
      ],
      "bind": "so2r.k.ssl6",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.ssb6"
     },
@@ -8153,12 +8153,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.ssn7",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.ssb7"
     },
     {
@@ -8170,12 +8170,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.ssn7",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.ssd7"
     },
     {
@@ -8187,7 +8187,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.ssb7"
     },
@@ -8201,7 +8201,7 @@
      ],
      "bind": "so2r.k.ssl7",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.ssb7"
     },
@@ -8214,12 +8214,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.ssn8",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.ssb8"
     },
     {
@@ -8231,12 +8231,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.ssn8",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.ssd8"
     },
     {
@@ -8248,7 +8248,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.ssb8"
     },
@@ -8262,7 +8262,7 @@
      ],
      "bind": "so2r.k.ssl8",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.ssb8"
     },
@@ -8275,12 +8275,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.ssn9",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.ssb9"
     },
     {
@@ -8292,12 +8292,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.ssn9",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.ssd9"
     },
     {
@@ -8309,7 +8309,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.ssb9"
     },
@@ -8323,7 +8323,7 @@
      ],
      "bind": "so2r.k.ssl9",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.ssb9"
     },
@@ -8336,12 +8336,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.ssn10",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.ssb10"
     },
     {
@@ -8353,12 +8353,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.ssn10",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.ssd10"
     },
     {
@@ -8370,7 +8370,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.ssb10"
     },
@@ -8384,7 +8384,7 @@
      ],
      "bind": "so2r.k.ssl10",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.ssb10"
     },
@@ -8397,12 +8397,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.ssn11",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.ssb11"
     },
     {
@@ -8414,12 +8414,12 @@
       0
      ],
      "color": "#FF5E7090",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.k.ssn11",
      "wrap_width": 270,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.k.ssd11"
     },
     {
@@ -8431,7 +8431,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.k.ssb11"
     },
@@ -8445,7 +8445,7 @@
      ],
      "bind": "so2r.k.ssl11",
      "align": "right",
-     "text_scale": 5,
+     "text_scale": 10,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.k.ssb11"
     },
@@ -8477,12 +8477,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 5,
+     "text_scale": 10,
      "align": "center",
      "wrap_width": 280,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "bind_text": "so2r.t.swpage",
      "need_bind": "so2r.k.sw"
     },
@@ -8548,12 +8548,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 5,
+     "text_scale": 10,
      "align": "center",
      "wrap_width": 280,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "bind_text": "so2r.t.improve",
      "need_bind": "so2r.k.p0"
     },
@@ -8619,12 +8619,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 5,
+     "text_scale": 10,
      "align": "center",
      "wrap_width": 280,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "bind_text": "so2r.t.improve",
      "need_bind": "so2r.k.p1"
     },
@@ -8688,12 +8688,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 7,
+     "text_scale": 14,
      "align": "center",
      "wrap_width": 210,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 5,
+     "text_min_scale": 10,
      "bind_text": "so2r.t.party"
     },
     {
@@ -8737,12 +8737,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 7,
+     "text_scale": 14,
      "align": "center",
      "wrap_width": 210,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 5,
+     "text_min_scale": 10,
      "bind_text": "so2r.t.map"
     },
     {
@@ -8786,12 +8786,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 7,
+     "text_scale": 14,
      "align": "center",
      "wrap_width": 210,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 5,
+     "text_min_scale": 10,
      "bind_text": "so2r.t.missions"
     },
     {
@@ -8835,12 +8835,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 7,
+     "text_scale": 14,
      "align": "center",
      "wrap_width": 210,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 5,
+     "text_min_scale": 10,
      "bind_text": "so2r.t.battle"
     },
     {
@@ -8881,7 +8881,7 @@
      "bind": "so2r.fol",
      "group": true,
      "align": "right",
-     "text_scale": 8,
+     "text_scale": 16,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.ok"
     },
@@ -8894,8 +8894,8 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 9,
-     "text": "Waiting for the game",
+     "text_scale": 18,
+     "text": "等待游戏",
      "align": "center",
      "need_bind": "so2r.v.wait"
     },
@@ -8908,7 +8908,7 @@
       0
      ],
      "color": "#FFF2CF63",
-     "text_scale": 5,
+     "text_scale": 10,
      "align": "center",
      "bind_text": "module_error_message",
      "wrap_width": 1100,
@@ -9087,7 +9087,7 @@
   },
   {
    "id": "map",
-   "title": "Map",
+   "title": "地图",
    "widgets": [
     {
      "type": "rect",
@@ -9301,12 +9301,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "align": "center",
      "wrap_width": 286,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "bind_text": "so2r.t.map",
      "need_bind": "so2r.v.side"
     },
@@ -9353,12 +9353,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "align": "center",
      "wrap_width": 286,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "bind_text": "so2r.t.qitems",
      "need_bind": "so2r.v.side"
     },
@@ -9405,12 +9405,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "align": "center",
      "wrap_width": 286,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "bind_text": "so2r.t.qic",
      "need_bind": "so2r.v.side"
     },
@@ -9457,12 +9457,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "align": "center",
      "wrap_width": 286,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "bind_text": "so2r.t.qheal",
      "need_bind": "so2r.v.side"
     },
@@ -9509,12 +9509,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "align": "center",
      "wrap_width": 286,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "bind_text": "so2r.t.qcamp",
      "need_bind": "so2r.v.side"
     },
@@ -9561,12 +9561,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "align": "center",
      "wrap_width": 286,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "bind_text": "so2r.t.qpa",
      "need_bind": "so2r.v.side"
     },
@@ -9632,13 +9632,13 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "text": "Hide HUD",
      "align": "center",
      "wrap_width": 286,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.v.side"
     },
     {
@@ -9665,12 +9665,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.map.head",
      "wrap_width": 818,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.v.sidemap",
      "outline": "#FF07101E",
      "outline_px": 3
@@ -9684,7 +9684,7 @@
       0
      ],
      "color": "#FFF2CF63",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.map.floor",
      "need_bind": "so2r.v.sidefloor",
      "outline": "#FF07101E",
@@ -9699,13 +9699,13 @@
       0
      ],
      "color": "#FFF2CF63",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.nextobj",
      "align": "center",
      "wrap_width": 306,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.map.hasobj"
     },
     {
@@ -9731,13 +9731,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.map.obj",
      "align": "center",
      "wrap_width": 834,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.map.hasobj"
     },
     {
@@ -9767,12 +9767,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 7,
+     "text_scale": 14,
      "align": "center",
      "wrap_width": 210,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 5,
+     "text_min_scale": 10,
      "bind_text": "so2r.t.party"
     },
     {
@@ -9834,12 +9834,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 7,
+     "text_scale": 14,
      "align": "center",
      "wrap_width": 210,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 5,
+     "text_min_scale": 10,
      "bind_text": "so2r.t.map"
     },
     {
@@ -9883,12 +9883,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 7,
+     "text_scale": 14,
      "align": "center",
      "wrap_width": 210,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 5,
+     "text_min_scale": 10,
      "bind_text": "so2r.t.missions"
     },
     {
@@ -9932,12 +9932,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 7,
+     "text_scale": 14,
      "align": "center",
      "wrap_width": 210,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 5,
+     "text_min_scale": 10,
      "bind_text": "so2r.t.battle"
     },
     {
@@ -9978,7 +9978,7 @@
      "bind": "so2r.fol",
      "group": true,
      "align": "right",
-     "text_scale": 8,
+     "text_scale": 16,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.ok"
     },
@@ -10010,12 +10010,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.bname0",
      "wrap_width": 1078,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.v.b1on0"
     },
     {
@@ -10027,7 +10027,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.v.b1on0"
     },
@@ -10041,7 +10041,7 @@
      ],
      "bind": "so2r.blv0",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.v.b1on0"
     },
@@ -10078,13 +10078,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.leader",
      "align": "center",
      "wrap_width": 110,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.v.b1lead0"
     },
     {
@@ -10108,13 +10108,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.guest",
      "align": "center",
      "wrap_width": 110,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.v.b1guest0"
     },
     {
@@ -10126,7 +10126,7 @@
       0
      ],
      "color": "#FFF0913A",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.hp",
      "need_bind": "so2r.v.b1on0"
     },
@@ -10140,7 +10140,7 @@
      ],
      "bind": "so2r.bhp0",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.v.b1on0"
     },
@@ -10169,7 +10169,7 @@
       0
      ],
      "color": "#FF5CA8F0",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.mp",
      "need_bind": "so2r.v.b1on0"
     },
@@ -10183,7 +10183,7 @@
      ],
      "bind": "so2r.bmp0",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.v.b1on0"
     },
@@ -10246,12 +10246,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.bname0",
      "wrap_width": 470,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.v.b2on0"
     },
     {
@@ -10263,7 +10263,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.v.b2on0"
     },
@@ -10277,7 +10277,7 @@
      ],
      "bind": "so2r.blv0",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.v.b2on0"
     },
@@ -10314,13 +10314,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.leader",
      "align": "center",
      "wrap_width": 110,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.v.b2lead0"
     },
     {
@@ -10344,13 +10344,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.guest",
      "align": "center",
      "wrap_width": 110,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.v.b2guest0"
     },
     {
@@ -10362,7 +10362,7 @@
       0
      ],
      "color": "#FFF0913A",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.hp",
      "need_bind": "so2r.v.b2on0"
     },
@@ -10376,7 +10376,7 @@
      ],
      "bind": "so2r.bhp0",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.v.b2on0"
     },
@@ -10405,7 +10405,7 @@
       0
      ],
      "color": "#FF5CA8F0",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.mp",
      "need_bind": "so2r.v.b2on0"
     },
@@ -10419,7 +10419,7 @@
      ],
      "bind": "so2r.bmp0",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.v.b2on0"
     },
@@ -10482,12 +10482,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.bname1",
      "wrap_width": 470,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.v.b2on1"
     },
     {
@@ -10499,7 +10499,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.v.b2on1"
     },
@@ -10513,7 +10513,7 @@
      ],
      "bind": "so2r.blv1",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.v.b2on1"
     },
@@ -10550,13 +10550,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.leader",
      "align": "center",
      "wrap_width": 110,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.v.b2lead1"
     },
     {
@@ -10580,13 +10580,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.guest",
      "align": "center",
      "wrap_width": 110,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.v.b2guest1"
     },
     {
@@ -10598,7 +10598,7 @@
       0
      ],
      "color": "#FFF0913A",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.hp",
      "need_bind": "so2r.v.b2on1"
     },
@@ -10612,7 +10612,7 @@
      ],
      "bind": "so2r.bhp1",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.v.b2on1"
     },
@@ -10641,7 +10641,7 @@
       0
      ],
      "color": "#FF5CA8F0",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.mp",
      "need_bind": "so2r.v.b2on1"
     },
@@ -10655,7 +10655,7 @@
      ],
      "bind": "so2r.bmp1",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.v.b2on1"
     },
@@ -10718,12 +10718,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.bname0",
      "wrap_width": 267,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.v.b3on0"
     },
     {
@@ -10735,7 +10735,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.v.b3on0"
     },
@@ -10749,7 +10749,7 @@
      ],
      "bind": "so2r.blv0",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.v.b3on0"
     },
@@ -10786,13 +10786,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.leader",
      "align": "center",
      "wrap_width": 110,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.v.b3lead0"
     },
     {
@@ -10816,13 +10816,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.guest",
      "align": "center",
      "wrap_width": 110,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.v.b3guest0"
     },
     {
@@ -10834,7 +10834,7 @@
       0
      ],
      "color": "#FFF0913A",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.hp",
      "need_bind": "so2r.v.b3on0"
     },
@@ -10848,7 +10848,7 @@
      ],
      "bind": "so2r.bhp0",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.v.b3on0"
     },
@@ -10877,7 +10877,7 @@
       0
      ],
      "color": "#FF5CA8F0",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.mp",
      "need_bind": "so2r.v.b3on0"
     },
@@ -10891,7 +10891,7 @@
      ],
      "bind": "so2r.bmp0",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.v.b3on0"
     },
@@ -10954,12 +10954,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.bname1",
      "wrap_width": 267,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.v.b3on1"
     },
     {
@@ -10971,7 +10971,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.v.b3on1"
     },
@@ -10985,7 +10985,7 @@
      ],
      "bind": "so2r.blv1",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.v.b3on1"
     },
@@ -11022,13 +11022,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.leader",
      "align": "center",
      "wrap_width": 110,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.v.b3lead1"
     },
     {
@@ -11052,13 +11052,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.guest",
      "align": "center",
      "wrap_width": 110,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.v.b3guest1"
     },
     {
@@ -11070,7 +11070,7 @@
       0
      ],
      "color": "#FFF0913A",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.hp",
      "need_bind": "so2r.v.b3on1"
     },
@@ -11084,7 +11084,7 @@
      ],
      "bind": "so2r.bhp1",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.v.b3on1"
     },
@@ -11113,7 +11113,7 @@
       0
      ],
      "color": "#FF5CA8F0",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.mp",
      "need_bind": "so2r.v.b3on1"
     },
@@ -11127,7 +11127,7 @@
      ],
      "bind": "so2r.bmp1",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.v.b3on1"
     },
@@ -11190,12 +11190,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.bname2",
      "wrap_width": 267,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.v.b3on2"
     },
     {
@@ -11207,7 +11207,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.v.b3on2"
     },
@@ -11221,7 +11221,7 @@
      ],
      "bind": "so2r.blv2",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.v.b3on2"
     },
@@ -11258,13 +11258,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.leader",
      "align": "center",
      "wrap_width": 110,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.v.b3lead2"
     },
     {
@@ -11288,13 +11288,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.guest",
      "align": "center",
      "wrap_width": 110,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.v.b3guest2"
     },
     {
@@ -11306,7 +11306,7 @@
       0
      ],
      "color": "#FFF0913A",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.hp",
      "need_bind": "so2r.v.b3on2"
     },
@@ -11320,7 +11320,7 @@
      ],
      "bind": "so2r.bhp2",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.v.b3on2"
     },
@@ -11349,7 +11349,7 @@
       0
      ],
      "color": "#FF5CA8F0",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.mp",
      "need_bind": "so2r.v.b3on2"
     },
@@ -11363,7 +11363,7 @@
      ],
      "bind": "so2r.bmp2",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.v.b3on2"
     },
@@ -11426,12 +11426,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.bname0",
      "wrap_width": 166,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.v.b4on0"
     },
     {
@@ -11443,7 +11443,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.v.b4on0"
     },
@@ -11457,7 +11457,7 @@
      ],
      "bind": "so2r.blv0",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.v.b4on0"
     },
@@ -11494,13 +11494,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.leader",
      "align": "center",
      "wrap_width": 110,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.v.b4lead0"
     },
     {
@@ -11524,13 +11524,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.guest",
      "align": "center",
      "wrap_width": 110,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.v.b4guest0"
     },
     {
@@ -11542,7 +11542,7 @@
       0
      ],
      "color": "#FFF0913A",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.hp",
      "need_bind": "so2r.v.b4on0"
     },
@@ -11556,7 +11556,7 @@
      ],
      "bind": "so2r.bhp0",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.v.b4on0"
     },
@@ -11585,7 +11585,7 @@
       0
      ],
      "color": "#FF5CA8F0",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.mp",
      "need_bind": "so2r.v.b4on0"
     },
@@ -11599,7 +11599,7 @@
      ],
      "bind": "so2r.bmp0",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.v.b4on0"
     },
@@ -11662,12 +11662,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.bname1",
      "wrap_width": 166,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.v.b4on1"
     },
     {
@@ -11679,7 +11679,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.v.b4on1"
     },
@@ -11693,7 +11693,7 @@
      ],
      "bind": "so2r.blv1",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.v.b4on1"
     },
@@ -11730,13 +11730,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.leader",
      "align": "center",
      "wrap_width": 110,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.v.b4lead1"
     },
     {
@@ -11760,13 +11760,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.guest",
      "align": "center",
      "wrap_width": 110,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.v.b4guest1"
     },
     {
@@ -11778,7 +11778,7 @@
       0
      ],
      "color": "#FFF0913A",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.hp",
      "need_bind": "so2r.v.b4on1"
     },
@@ -11792,7 +11792,7 @@
      ],
      "bind": "so2r.bhp1",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.v.b4on1"
     },
@@ -11821,7 +11821,7 @@
       0
      ],
      "color": "#FF5CA8F0",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.mp",
      "need_bind": "so2r.v.b4on1"
     },
@@ -11835,7 +11835,7 @@
      ],
      "bind": "so2r.bmp1",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.v.b4on1"
     },
@@ -11898,12 +11898,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.bname2",
      "wrap_width": 166,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.v.b4on2"
     },
     {
@@ -11915,7 +11915,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.v.b4on2"
     },
@@ -11929,7 +11929,7 @@
      ],
      "bind": "so2r.blv2",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.v.b4on2"
     },
@@ -11966,13 +11966,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.leader",
      "align": "center",
      "wrap_width": 110,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.v.b4lead2"
     },
     {
@@ -11996,13 +11996,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.guest",
      "align": "center",
      "wrap_width": 110,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.v.b4guest2"
     },
     {
@@ -12014,7 +12014,7 @@
       0
      ],
      "color": "#FFF0913A",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.hp",
      "need_bind": "so2r.v.b4on2"
     },
@@ -12028,7 +12028,7 @@
      ],
      "bind": "so2r.bhp2",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.v.b4on2"
     },
@@ -12057,7 +12057,7 @@
       0
      ],
      "color": "#FF5CA8F0",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.mp",
      "need_bind": "so2r.v.b4on2"
     },
@@ -12071,7 +12071,7 @@
      ],
      "bind": "so2r.bmp2",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.v.b4on2"
     },
@@ -12134,12 +12134,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.bname3",
      "wrap_width": 166,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.v.b4on3"
     },
     {
@@ -12151,7 +12151,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.v.b4on3"
     },
@@ -12165,7 +12165,7 @@
      ],
      "bind": "so2r.blv3",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.v.b4on3"
     },
@@ -12202,13 +12202,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.leader",
      "align": "center",
      "wrap_width": 110,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.v.b4lead3"
     },
     {
@@ -12232,13 +12232,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.guest",
      "align": "center",
      "wrap_width": 110,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.v.b4guest3"
     },
     {
@@ -12250,7 +12250,7 @@
       0
      ],
      "color": "#FFF0913A",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.hp",
      "need_bind": "so2r.v.b4on3"
     },
@@ -12264,7 +12264,7 @@
      ],
      "bind": "so2r.bhp3",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.v.b4on3"
     },
@@ -12293,7 +12293,7 @@
       0
      ],
      "color": "#FF5CA8F0",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.mp",
      "need_bind": "so2r.v.b4on3"
     },
@@ -12307,7 +12307,7 @@
      ],
      "bind": "so2r.bmp3",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.v.b4on3"
     },
@@ -12351,7 +12351,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 9,
+     "text_scale": 18,
      "text": "No map here",
      "align": "center",
      "need_bind": "so2r.v.nomap"
@@ -12365,7 +12365,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 5,
+     "text_scale": 10,
      "align": "center",
      "bind_text": "so2r.map.why",
      "need_bind": "so2r.v.nomap",
@@ -12381,8 +12381,8 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 9,
-     "text": "Waiting for the game",
+     "text_scale": 18,
+     "text": "等待游戏",
      "align": "center",
      "need_bind": "so2r.v.wait"
     },
@@ -12395,7 +12395,7 @@
       0
      ],
      "color": "#FFF2CF63",
-     "text_scale": 5,
+     "text_scale": 10,
      "align": "center",
      "bind_text": "module_error_message",
      "wrap_width": 1100,
@@ -12494,7 +12494,7 @@
   },
   {
    "id": "missions",
-   "title": "Missions",
+   "title": "任务",
    "widgets": [
     {
      "type": "rect",
@@ -12558,12 +12558,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 7,
+     "text_scale": 14,
      "align": "center",
      "wrap_width": 210,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 5,
+     "text_min_scale": 10,
      "bind_text": "so2r.t.party"
     },
     {
@@ -12607,12 +12607,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 7,
+     "text_scale": 14,
      "align": "center",
      "wrap_width": 210,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 5,
+     "text_min_scale": 10,
      "bind_text": "so2r.t.map"
     },
     {
@@ -12674,12 +12674,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 7,
+     "text_scale": 14,
      "align": "center",
      "wrap_width": 210,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 5,
+     "text_min_scale": 10,
      "bind_text": "so2r.t.missions"
     },
     {
@@ -12723,12 +12723,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 7,
+     "text_scale": 14,
      "align": "center",
      "wrap_width": 210,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 5,
+     "text_min_scale": 10,
      "bind_text": "so2r.t.battle"
     },
     {
@@ -12769,7 +12769,7 @@
      "bind": "so2r.fol",
      "group": true,
      "align": "right",
-     "text_scale": 8,
+     "text_scale": 16,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.ok"
     },
@@ -12820,12 +12820,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "align": "center",
      "wrap_width": 580,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "bind_text": "so2r.t.cmis",
      "need_bind": "so2r.m.on"
     },
@@ -12891,12 +12891,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "align": "center",
      "wrap_width": 580,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "bind_text": "so2r.t.gmis",
      "need_bind": "so2r.m.on"
     },
@@ -12962,12 +12962,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "align": "center",
      "wrap_width": 276,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "bind_text": "so2r.m.tw0",
      "need_bind": "so2r.m.tabw"
     },
@@ -13033,12 +13033,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "align": "center",
      "wrap_width": 276,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "bind_text": "so2r.m.tw1",
      "need_bind": "so2r.m.tabw"
     },
@@ -13104,12 +13104,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "align": "center",
      "wrap_width": 276,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "bind_text": "so2r.m.tw2",
      "need_bind": "so2r.m.tabw"
     },
@@ -13175,12 +13175,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "align": "center",
      "wrap_width": 276,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "bind_text": "so2r.m.tw3",
      "need_bind": "so2r.m.tabw"
     },
@@ -13274,7 +13274,7 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.m.n{i}",
      "wrap_width": 760,
      "max_lines": 2,
@@ -13294,7 +13294,7 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.m.c{i}",
      "align": "right",
      "need_bind": "so2r.m.on{i}",
@@ -13311,13 +13311,13 @@
       0
      ],
      "color": "#FF4FE8B0",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.done",
      "align": "center",
      "wrap_width": 200,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.m.ok{i}",
      "repeat": 80,
      "repeat_dy": 84,
@@ -13332,13 +13332,13 @@
       0
      ],
      "color": "#FF8E9AB0",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.t.notdone",
      "align": "center",
      "wrap_width": 200,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.m.ng{i}",
      "repeat": 80,
      "repeat_dy": 84,
@@ -13371,7 +13371,7 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 7,
+     "text_scale": 14,
      "bind_text": "so2r.t.nomis",
      "align": "center",
      "need_bind": "so2r.m.none"
@@ -13385,8 +13385,8 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 9,
-     "text": "Waiting for the game",
+     "text_scale": 18,
+     "text": "等待游戏",
      "align": "center",
      "need_bind": "so2r.v.wait"
     },
@@ -13399,7 +13399,7 @@
       0
      ],
      "color": "#FFF2CF63",
-     "text_scale": 5,
+     "text_scale": 10,
      "align": "center",
      "bind_text": "module_error_message",
      "wrap_width": 1100,
@@ -13518,7 +13518,7 @@
   },
   {
    "id": "battle",
-   "title": "Battle",
+   "title": "战斗",
    "widgets": [
     {
      "type": "rect",
@@ -13582,12 +13582,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 7,
+     "text_scale": 14,
      "align": "center",
      "wrap_width": 210,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 5,
+     "text_min_scale": 10,
      "bind_text": "so2r.t.party"
     },
     {
@@ -13631,12 +13631,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 7,
+     "text_scale": 14,
      "align": "center",
      "wrap_width": 210,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 5,
+     "text_min_scale": 10,
      "bind_text": "so2r.t.map"
     },
     {
@@ -13680,12 +13680,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 7,
+     "text_scale": 14,
      "align": "center",
      "wrap_width": 210,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 5,
+     "text_min_scale": 10,
      "bind_text": "so2r.t.missions"
     },
     {
@@ -13747,12 +13747,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 7,
+     "text_scale": 14,
      "align": "center",
      "wrap_width": 210,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 5,
+     "text_min_scale": 10,
      "bind_text": "so2r.t.battle"
     },
     {
@@ -13793,7 +13793,7 @@
      "bind": "so2r.fol",
      "group": true,
      "align": "right",
-     "text_scale": 8,
+     "text_scale": 16,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.ok"
     },
@@ -13849,13 +13849,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.leader",
      "align": "center",
      "wrap_width": 140,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.bt.islead"
     },
     {
@@ -13879,7 +13879,7 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.t.lv",
      "align": "center",
      "need_bind": "so2r.bt.on"
@@ -13894,7 +13894,7 @@
      ],
      "bind": "so2r.bt.lv",
      "align": "center",
-     "text_scale": 8,
+     "text_scale": 16,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.bt.on"
     },
@@ -13907,7 +13907,7 @@
       0
      ],
      "color": "#FFF0913A",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.t.hp",
      "need_bind": "so2r.bt.on"
     },
@@ -13921,7 +13921,7 @@
      ],
      "bind": "so2r.bt.hp",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.bt.on"
     },
@@ -13934,7 +13934,7 @@
       0
      ],
      "color": "#FFF0913A",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.bt.hpmx",
      "need_bind": "so2r.bt.on"
     },
@@ -13963,7 +13963,7 @@
       0
      ],
      "color": "#FF5CA8F0",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.t.mp",
      "need_bind": "so2r.bt.on"
     },
@@ -13977,7 +13977,7 @@
      ],
      "bind": "so2r.bt.mp",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.bt.on"
     },
@@ -13990,7 +13990,7 @@
       0
      ],
      "color": "#FF5CA8F0",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.bt.mpmx",
      "need_bind": "so2r.bt.on"
     },
@@ -14038,12 +14038,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.bo.name0",
      "wrap_width": 171,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.bo.on0"
     },
     {
@@ -14055,7 +14055,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.bo.on0"
     },
@@ -14069,7 +14069,7 @@
      ],
      "bind": "so2r.bo.lv0",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.bo.on0"
     },
@@ -14106,13 +14106,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.leader",
      "align": "center",
      "wrap_width": 110,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.never"
     },
     {
@@ -14136,13 +14136,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.guest",
      "align": "center",
      "wrap_width": 110,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.bo.guest0"
     },
     {
@@ -14154,7 +14154,7 @@
       0
      ],
      "color": "#FFF0913A",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.hp",
      "need_bind": "so2r.bo.on0"
     },
@@ -14168,7 +14168,7 @@
      ],
      "bind": "so2r.bo.hp0",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.bo.on0"
     },
@@ -14197,7 +14197,7 @@
       0
      ],
      "color": "#FF5CA8F0",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.mp",
      "need_bind": "so2r.bo.on0"
     },
@@ -14211,7 +14211,7 @@
      ],
      "bind": "so2r.bo.mp0",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.bo.on0"
     },
@@ -14274,12 +14274,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.bo.name1",
      "wrap_width": 171,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.bo.on1"
     },
     {
@@ -14291,7 +14291,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.bo.on1"
     },
@@ -14305,7 +14305,7 @@
      ],
      "bind": "so2r.bo.lv1",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.bo.on1"
     },
@@ -14342,13 +14342,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.leader",
      "align": "center",
      "wrap_width": 110,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.never"
     },
     {
@@ -14372,13 +14372,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.guest",
      "align": "center",
      "wrap_width": 110,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.bo.guest1"
     },
     {
@@ -14390,7 +14390,7 @@
       0
      ],
      "color": "#FFF0913A",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.hp",
      "need_bind": "so2r.bo.on1"
     },
@@ -14404,7 +14404,7 @@
      ],
      "bind": "so2r.bo.hp1",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.bo.on1"
     },
@@ -14433,7 +14433,7 @@
       0
      ],
      "color": "#FF5CA8F0",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.mp",
      "need_bind": "so2r.bo.on1"
     },
@@ -14447,7 +14447,7 @@
      ],
      "bind": "so2r.bo.mp1",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.bo.on1"
     },
@@ -14510,12 +14510,12 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.bo.name2",
      "wrap_width": 171,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.bo.on2"
     },
     {
@@ -14527,7 +14527,7 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.bo.on2"
     },
@@ -14541,7 +14541,7 @@
      ],
      "bind": "so2r.bo.lv2",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.bo.on2"
     },
@@ -14578,13 +14578,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.leader",
      "align": "center",
      "wrap_width": 110,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.never"
     },
     {
@@ -14608,13 +14608,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.guest",
      "align": "center",
      "wrap_width": 110,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.bo.guest2"
     },
     {
@@ -14626,7 +14626,7 @@
       0
      ],
      "color": "#FFF0913A",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.hp",
      "need_bind": "so2r.bo.on2"
     },
@@ -14640,7 +14640,7 @@
      ],
      "bind": "so2r.bo.hp2",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.bo.on2"
     },
@@ -14669,7 +14669,7 @@
       0
      ],
      "color": "#FF5CA8F0",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.t.mp",
      "need_bind": "so2r.bo.on2"
     },
@@ -14683,7 +14683,7 @@
      ],
      "bind": "so2r.bo.mp2",
      "align": "right",
-     "text_scale": 6,
+     "text_scale": 12,
      "color": "#FFF4F1E8",
      "need_bind": "so2r.bo.on2"
     },
@@ -14934,7 +14934,7 @@
       0
      ],
      "color": "#FFF2CF63",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.kb.l2",
      "align": "center",
      "need_bind": "so2r.kb.nl2"
@@ -14948,13 +14948,13 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.t.batk",
      "align": "center",
      "wrap_width": 211,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.bt.on"
     },
     {
@@ -15019,13 +15019,13 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 7,
+     "text_scale": 14,
      "bind_text": "so2r.t.qitems",
      "align": "center",
      "wrap_width": 570,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.bt.inb"
     },
     {
@@ -15037,13 +15037,13 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 7,
+     "text_scale": 14,
      "bind_text": "so2r.t.qitems",
      "align": "center",
      "wrap_width": 570,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.bt.outb"
     },
     {
@@ -15133,7 +15133,7 @@
       0
      ],
      "color": "#FFF2CF63",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.kb.l4",
      "align": "center",
      "need_bind": "so2r.kb.nl4"
@@ -15147,13 +15147,13 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.t.bctr",
      "align": "center",
      "wrap_width": 211,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.bt.on"
     },
     {
@@ -15218,13 +15218,13 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 7,
+     "text_scale": 14,
      "bind_text": "so2r.t.bspell",
      "align": "center",
      "wrap_width": 570,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.bt.inb"
     },
     {
@@ -15236,13 +15236,13 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 7,
+     "text_scale": 14,
      "bind_text": "so2r.t.bspell",
      "align": "center",
      "wrap_width": 570,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.bt.outb"
     },
     {
@@ -15319,7 +15319,7 @@
       0
      ],
      "color": "#FFF2CF63",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.kb.l0",
      "align": "center",
      "need_bind": "so2r.kb.nl0"
@@ -15333,13 +15333,13 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.bt.art0",
      "align": "center",
      "wrap_width": 201,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.bt.on"
     },
     {
@@ -15404,13 +15404,13 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 7,
+     "text_scale": 14,
      "bind_text": "so2r.t.bstrat",
      "align": "center",
      "wrap_width": 570,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.bt.inb"
     },
     {
@@ -15422,13 +15422,13 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 7,
+     "text_scale": 14,
      "bind_text": "so2r.t.bstrat",
      "align": "center",
      "wrap_width": 570,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.bt.outb"
     },
     {
@@ -15505,7 +15505,7 @@
       0
      ],
      "color": "#FFF2CF63",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.kb.l1",
      "align": "center",
      "need_bind": "so2r.kb.nl1"
@@ -15519,13 +15519,13 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.bt.art1",
      "align": "center",
      "wrap_width": 201,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.bt.on"
     },
     {
@@ -15590,13 +15590,13 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 7,
+     "text_scale": 14,
      "bind_text": "so2r.t.bescape",
      "align": "center",
      "wrap_width": 570,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.bt.inb"
     },
     {
@@ -15608,13 +15608,13 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 7,
+     "text_scale": 14,
      "bind_text": "so2r.t.bescape",
      "align": "center",
      "wrap_width": 570,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4,
+     "text_min_scale": 8,
      "need_bind": "so2r.bt.outb"
     },
     {
@@ -15704,7 +15704,7 @@
       0
      ],
      "color": "#FFF2CF63",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.kb.l5",
      "align": "center",
      "need_bind": "so2r.kb.nl5"
@@ -15718,13 +15718,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 6,
+     "text_scale": 12,
      "bind_text": "so2r.bt.order",
      "align": "center",
      "wrap_width": 490,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3
+     "text_min_scale": 6
     },
     {
      "type": "rect",
@@ -15763,7 +15763,7 @@
      ],
      "bind": "so2r.bn.pt",
      "align": "center",
-     "text_scale": 9,
+     "text_scale": 18,
      "color": "#FFFFFD93",
      "outline": "#96FF7D00",
      "outline_px": 6,
@@ -15778,7 +15778,7 @@
       0
      ],
      "color": "#FFFFFD93",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.bn.next",
      "align": "center",
      "outline": "#96FF7D00",
@@ -15795,7 +15795,7 @@
      ],
      "bind": "so2r.bn.pt",
      "align": "center",
-     "text_scale": 9,
+     "text_scale": 18,
      "color": "#FFFFFD93",
      "outline": "#FFFFA642",
      "outline_px": 2,
@@ -15810,7 +15810,7 @@
       0
      ],
      "color": "#FFFFFD93",
-     "text_scale": 4,
+     "text_scale": 8,
      "bind_text": "so2r.bn.next",
      "align": "center",
      "outline": "#FFFFA642",
@@ -15857,12 +15857,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.bn.et0",
      "wrap_width": 200,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.bn.e0"
     },
     {
@@ -15905,12 +15905,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.bn.et1",
      "wrap_width": 200,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.bn.e1"
     },
     {
@@ -15953,12 +15953,12 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.bn.et2",
      "wrap_width": 200,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.bn.e2"
     },
     {
@@ -16008,13 +16008,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.t.ord1",
      "align": "center",
      "wrap_width": 424,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.bt.oon1"
     },
     {
@@ -16079,13 +16079,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.t.ord2",
      "align": "center",
      "wrap_width": 424,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.bt.oon2"
     },
     {
@@ -16150,13 +16150,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.t.ord3",
      "align": "center",
      "wrap_width": 424,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.bt.oon3"
     },
     {
@@ -16221,13 +16221,13 @@
       0
      ],
      "color": "#FFF4F1E8",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.t.ord4",
      "align": "center",
      "wrap_width": 424,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.bt.oon4"
     },
     {
@@ -16278,13 +16278,13 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.as.name1",
      "align": "center",
      "wrap_width": 208,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.as.on1"
     },
     {
@@ -16335,13 +16335,13 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.as.name2",
      "align": "center",
      "wrap_width": 208,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.as.on2"
     },
     {
@@ -16392,13 +16392,13 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.as.name3",
      "align": "center",
      "wrap_width": 208,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.as.on3"
     },
     {
@@ -16449,13 +16449,13 @@
       0
      ],
      "color": "#FFFFFFFF",
-     "text_scale": 5,
+     "text_scale": 10,
      "bind_text": "so2r.as.name0",
      "align": "center",
      "wrap_width": 208,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3,
+     "text_min_scale": 6,
      "need_bind": "so2r.as.on0"
     },
     {
@@ -16482,8 +16482,8 @@
       0
      ],
      "color": "#FF9DB3D1",
-     "text_scale": 9,
-     "text": "Waiting for the game",
+     "text_scale": 18,
+     "text": "等待游戏",
      "align": "center",
      "need_bind": "so2r.v.wait"
     },
@@ -16496,7 +16496,7 @@
       0
      ],
      "color": "#FFF2CF63",
-     "text_scale": 5,
+     "text_scale": 10,
      "align": "center",
      "bind_text": "module_error_message",
      "wrap_width": 1100,
@@ -16785,5 +16785,6 @@
  "enforce_gate": {
   "point": "so2r.q.any",
   "max": 1
- }
+ },
+ "font_page_h": 1024
 }

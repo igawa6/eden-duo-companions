@@ -31,6 +31,10 @@ def test_hk_manifest_identity():
     assert m["title_id"] == "0100C5601A2E2000", m["title_id"]
     assert m["load_plan"] == "plans/<build>.json", m["load_plan"]
     assert "HK" in m["_about"] or "港版" in m["_about"], m["_about"]
+    assert m["font_atlas"] == "module:fontpage_{p}", m["font_atlas"]
+    assert m["font_page_h"] == 1024, m["font_page_h"]
+    texts = json.dumps(m, ensure_ascii=False)
+    assert "等待游戏" in texts, "HK fixed label missing"
 
 
 def test_us_manifest_unchanged():
