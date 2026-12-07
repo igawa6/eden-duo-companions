@@ -254,7 +254,7 @@ any widget.
 | `hide_bind`, `keep_min`, `keep_max`, `hide_eq`, `need_bind` | — | | Visibility. `hide_eq` must be an integer; a string there **throws** |
 | `tap_block`, `input_block` | false | | Absorb touches |
 | `x_bind`, `y_bind`, `x_scale`, `y_scale` | — | | Offset the widget by a published value |
-| `anim` | — | | Animation (`ParseWidgetAnim`): `bind` (required gate), `group`, `from` (right/left/top/bottom/fade/`widget:<id>`), `ms` (≤5000), `easing` (`linear`, `ease_in`, `ease_out`, `ease_in_out`; `back_out` since 26, which overshoots the end once and settles on it), `box` |
+| `anim` | — | | Animation (`ParseWidgetAnim`): `bind` (required gate), `group`, `from` (right/left/top/bottom/fade/`widget:<id>`), `ms` (≤5000), `easing` (`linear`, `ease_in`, `ease_out`, `ease_in_out`; `back_out` since 26, which overshoots the end once and settles on it; an older runtime warns and uses its default easing), `box` |
 | `haptic` | — | | Per-widget haptic override |
 | `outline`, `outline_px` | none, 2 | 15 | Game-font text: an outline ring of `outline_px` px (0–12) in the `outline` colour (§3.14) |
 | `rise` | 0 | 15 | Game-font text: digit *i* is drawn *i* × `rise` px higher (−8 to 8) (§3.14) |
@@ -481,7 +481,7 @@ a `name` and exactly one form. Evaluation checks the forms in this order:
 | countdown | 16 | `countdown` (constant or name), `now` (name, default `"@clock.epoch"`) | max(0, target − now); missing when either side is missing |
 | expr | 17 | `expr` (string), `floor` / `round` | The expression's value (below) |
 | ease | 26 | `ease` (source name), `ms` (default 200, 0..60000), `easing` (default `ease_out`), `floor` / `round` | Follows the source; a changed source moves from the value now shown to the new one over `ms`. Missing when the source is missing |
-| pulse | 26 | `pulse` (source name), `ms` (default 200), `from` (default 1000), `peak` (default 1150), `peak_at` (0..1, default 0.4), `easing` (default `ease_out`), `floor` / `round` | `from` at rest; a changed source plays `from` to `peak` and back. Publishes `from` while the source is missing |
+| pulse | 26 | `pulse` (source name), `ms` (default 200, 0..60000), `from` (default 1000), `peak` (default 1150), `peak_at` (0..1, default 0.4), `easing` (default `ease_out`), `floor` / `round` | `from` at rest; a changed source plays `from` to `peak` and back. Publishes `from` while the source is missing |
 
 An older runtime ignores `countdown`, `expr`, `ease` and `pulse`; such an entry then has no form and publishes
 `add` (default 0). Declare the matching `min_runtime`.
@@ -551,6 +551,7 @@ steady clock, read when the entry is evaluated), so a move lasts `ms` whatever t
   group slide: it republishes at `anim_hz`, and stops (cost 0) once every entry has settled. The
   settled value is published once. Only the widgets that read the eased value are redrawn.
 - **Volatile.** An entry is re-evaluated in the post-tap pass only when its source is.
+- **Both keys.** An entry with both `ease` and `pulse` is an `ease` entry.
 
 ### 3.11 Image, font and data sources
 
@@ -1036,8 +1037,10 @@ A time-of-day colour on the map is one `tint_bind` on a clock-derived index.
 label, value, button, map), a fractional bound value blends between its two neighbouring
 colours: 1.5 is the middle of `tint_colors[1]` and `tint_colors[2]`. Each channel, alpha
 included, is mixed separately and rounded to the nearest whole value. The float form of the point
-is read first, so an eased value keeps its fraction. The last colour is held, with no blending
-past the end. Without `tint_blend` the bound value is truncated to a whole index, so 1.7 picks
+is read first, so an eased value keeps its fraction. Between the last index and the end of the
+list the last colour is held (3.5 of four colours is `tint_colors[3]`); at or past the end the
+usual fallback applies (`tint`, then `color`). Without `tint_blend` the bound value is truncated
+to a whole index, so 1.7 picks
 `tint_colors[1]`.
 
 ```json
@@ -1050,8 +1053,9 @@ These lines are illustrations, not from a shipped package.
 
 **Pictures ready before a motion (image `preload`).** An image with `"preload": true` asks for its
 picture while it is hidden, so the picture is already loaded when the widget appears. "Hidden"
-means anything that stops it from drawing: `hide_bind`, `need_bind` or an anim group that is
-closed. The widget asks for the same picture it would draw at that moment, including the picture
+means a widget of the page on screen that `hide_bind`, `need_bind` or a closed anim group stops
+from drawing; an image on another page, or outside the canvas, asks for nothing. The widget
+asks for the same picture it would draw at that moment, including the picture
 chosen by `src_bind`, `src_names`, `src_thresholds` or `src_format`, and each element of a repeat
 asks for its own `{i}` picture. A hidden widget draws nothing, with or without the key. Use it on
 the pictures inside a sheet, panel or card that slides in, so the motion does not start with an
@@ -1076,15 +1080,18 @@ widget's current source.)
 
 **Redraw log (`mod_redraw_log.h`).** A package author who wants to know why the second screen
 repainted, how much of it, and how long that took sets `"redraw_log": 1` (or 2) in the manifest,
-plays the page, and reads the emulator log. The key changes nothing on screen. On a development
-build the environment variable `EDEN_DSMOD_REDRAW_LOG=1` or `=2` switches the log on without
-touching the manifest (the larger of the two wins; a release build ignores the variable). An
-older runtime ignores the key, so no `min_runtime` is needed.
+plays the page, and reads the emulator log. The key changes nothing on screen. In a build with
+`EDEN_DSMOD_BUILD_DEV_TOOLS` on (the CMake default), the environment variable
+`EDEN_DSMOD_REDRAW_LOG=1` or `=2` switches the log on without touching the manifest (the larger
+of the two wins); a build with it off ignores the variable. An older runtime ignores the key, so
+no `min_runtime` is needed.
 
 At level 1, every published frame writes one line:
 
-    DSMod redraw partial reason=partial rects=2 area=10.0% box=10,20,30,40;100,0,5,5 draw_ms=1.23 page=home tick=4242 via=worker gen=311
-    DSMod redraw full reason=new-page rects=1 area=100.0% box=0,0,1280,720 draw_ms=14.80 page=map tick=4250 via=worker gen=312
+```text
+DSMod redraw partial reason=partial rects=2 area=10.0% box=10,20,30,40;100,0,5,5 draw_ms=1.23 page=home tick=4242 via=worker gen=311
+DSMod redraw full reason=new-page rects=1 area=100.0% box=0,0,1280,720 draw_ms=14.80 page=map tick=4250 via=worker gen=312
+```
 
 - `partial` repainted only the dirty rectangles listed in `box` (`x,y,w,h` in canvas pixels, `;`
   between rectangles); `full` repainted the whole canvas. `area` is the share of the canvas the
@@ -1119,18 +1126,24 @@ At level 1, every published frame writes one line:
   worker was still busy, so the newest state replaced them); `stale=1` is a frame that was drawn
   but not published because the screen had moved on.
 
-Every 5 seconds, while frames are being logged, one summary line follows:
+Once at least 5 seconds have passed, the next logged frame is followed by one summary line over
+the real window (`summary 7s:` after a 7 second gap):
 
-    DSMod redraw summary 5s: frames=212 partial=88.7% full=11.3% draw_ms avg=1.84 max=14.80 area avg=9.6% max=100.0%
+```text
+DSMod redraw summary 5s: frames=212 partial=88.7% full=11.3% draw_ms avg=1.84 max=14.80 area avg=9.6% max=100.0%
+```
 
 At level 2, each widget the dirty scan marked also writes a line, before the frame line it
 belongs to:
 
-    DSMod redraw widget hp type=bar rect=40,120,300,24 dep=hash page=home tick=4242
-    DSMod redraw widget home#7 type=label rect=0,300,200,20 dep=repeat-row 3 page=home tick=4243
+```text
+DSMod redraw widget hp type=bar rect=40,120,300,24 dep=hash page=home tick=4242
+DSMod redraw widget home#7 type=label rect=0,300,200,20 dep=repeat-row 3 page=home tick=4243
+```
 
 The widget is named by its `id`, or `<page id>#<index>` when it has none. `rect` is its effective
-rectangle now (an animated or shifted widget's moved box, not its declared one). `dep` says what
+rectangle now (an animated or shifted widget's moved box, not its declared one; for a repeat
+template, the box it last drew). `dep` says what
 is known of the change: `hash` (something the widget draws from changed: a bound value, a text, a
 colour), `repeat-row N` (row N of a repeat template), or `marker-candidate` (a map that may be
 repainted around its marker only). The runtime keeps one combined hash per widget, so it cannot
@@ -1144,7 +1157,8 @@ one integer compare.
 
 **`min_runtime`.** A package whose layout depends on these keys should declare 26. An older runtime
 ignores them: text draws at its normal size in `color`, the map is untinted, and `tint_blend`
-picks whole entries; a preload image asks for nothing while hidden. That is a cosmetic fallback, so a package may leave it to degrade (§6).
+picks whole entries; a preload image asks for nothing while hidden. That is a cosmetic
+fallback, so a package may leave it to degrade (§6).
 
 ## 4. Per-build data file
 
