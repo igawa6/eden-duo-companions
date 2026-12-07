@@ -9633,7 +9633,7 @@
      ],
      "color": "#FFFFFFFF",
      "text_scale": 12,
-     "text": "Hide HUD",
+     "text": "隐藏 HUD",
      "align": "center",
      "wrap_width": 286,
      "max_lines": 1,
@@ -12352,7 +12352,7 @@
      ],
      "color": "#FF9DB3D1",
      "text_scale": 18,
-     "text": "No map here",
+     "text": "此处无地图",
      "align": "center",
      "need_bind": "so2r.v.nomap"
     },

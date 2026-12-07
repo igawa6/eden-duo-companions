@@ -1184,6 +1184,8 @@ def localize_hk(m):
         "Missions": "任务",
         "Battle": "战斗",
         "Title": "标题",
+        "Hide HUD": "隐藏 HUD",
+        "No map here": "此处无地图",
     }
 
     def walk(o):

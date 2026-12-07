@@ -9,7 +9,9 @@
 // Android NDK): see tools/so2r/build_module.sh. Built twice: the beta (SO2R_DIAG=0) and the diag
 // build (SO2R_DIAG=1, which also publishes so2r.d.* lines for the DIAG page).
 //
-// ---- Game memory (update 1.0.1, build D214BA64D902AEDA; Unity 2021.3.22f1, IL2CPP metadata v29).
+// ---- Game memory (US update 1.0.1 / HK update 1.1.0; Unity 2021.3.22f1, IL2CPP metadata v29).
+// The addresses in the comments below are the US research notes; the selected region's
+// build-dependent values live in so2r_offsets_us.h / so2r_offsets_hk.h.
 // Every offset below is the one the game's own code uses (research rounds 3-4, 7-8):
 //   SingletonBasicMonoBehaviour<ParameterManager> TypeInfo slot  main+0x417DAE0 (script.json)
 //     the game itself reaches it through the pointer at main+0x49496E8
@@ -1215,7 +1217,7 @@ void DecodeAchievement(const Instance& in, const Guest& g) {
             int32_t off = static_cast<int32_t>(w << 6) >> 6;
             const uint64_t to = at + 4ull * i + static_cast<int64_t>(off) * 4;
             const bool link = (w & 0x80000000u) != 0;
-            if (to == 0x1AC590) continue;                     // the class init check
+            if (to == kClassInitRva) continue;                     // the class init check
             if (to == kAchVarTail && imm >= 0) { c.kind = kAchVar; c.var = static_cast<uint16_t>(imm); }
             else if (to == kFnMaxSpecLv) c.kind = link ? kAchSpecLearned : kAchSpecLv;
             else if (to == kFnSpecExec) c.kind = kAchSpecExec;

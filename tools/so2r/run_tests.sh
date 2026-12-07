@@ -42,4 +42,8 @@ SO2R_TEST_FLAKY=2 "$OUT/so2r_test" "build-so2r/release/linux-x86_64/$TITLE.so" r
 echo "== marker test ($REGION)"
 clang++ -std=c++20 -O1 -DSO2R_DIAG=1 "${DEFS[@]}" -I"$EDEN/src" -Inative/modules/so2r native/modules/so2r/so2r_marks_test.cpp -o "$OUT/so2r_marks_test"
 "$OUT/so2r_marks_test"
+echo "== region manifests"
+python3 tools/so2r/test_regions.py
+echo "== picture index"
+python3 tools/so2r/test_picture_index.py
 rm -rf "$OUT"

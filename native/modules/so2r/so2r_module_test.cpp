@@ -667,6 +667,22 @@ int main(int argc, char** argv) {
         CHECK(ext->load_image(inst, &h, "module:fontpage_0", nullptr, img_sink) && g_iw == 1024 && g_ih == 1024);
         int nz0 = 0; for (size_t i = 0; i < g_img.size(); i += 4) nz0 += g_img[i + 3] != 0;
         CHECK(nz0 > 1000);
+        {   // 2x box downsample, top row first (fixture glyph 0x4E00: source 256x256 at 0,0)
+            const EdenDsmodFontGlyph& og = g_glyphs[0x4E00];
+            int obad = 0;
+            for (int r = 0; r < 128; r += 17) for (int c = 0; c < 128; c += 19) {
+                int sum = 0;
+                for (int dy = 0; dy < 2; ++dy) for (int dx = 0; dx < 2; ++dx) {
+                    const int sx = c * 2 + dx, sy = 255 - (r * 2 + dy);
+                    sum += (sx * 5 + sy * 7) & 255;
+                }
+                int v = sum / 4;
+                int a = (v - 128) * 6 + 128;
+                a = a < 0 ? 0 : a > 255 ? 255 : a;
+                if (g_img[((og.y + r) * 1024 + og.x + c) * 4 + 3] != a) ++obad;
+            }
+            CHECK(obad == 0);
+        }
         CHECK(ext->load_image(inst, &h, "module:fontpage_1", nullptr, img_sink) && g_iw == 1024 && g_ih == 1024);
         int nz1 = 0; for (size_t i = 0; i < g_img.size(); i += 4) nz1 += g_img[i + 3] != 0;
         CHECK(nz1 > 0);

@@ -3,7 +3,6 @@
 // SO2R HK build-dependent addresses (title 0100C5601A2E2000, update 1.1.0 build E133BB0DDC051598).
 //
 // Core/party values are checked by tools/so2r/verify_hk_offsets.py --group core,party.
-// Values marked US-PLACEHOLDER are still the US build values and must be replaced by their group.
 #pragma once
 #include <stdint.h>
 
@@ -48,3 +47,4 @@ constexpr uint64_t kFnMaxCharLv = 0x2BFE660;
 // GameUIManager / battle manager slots
 constexpr uint64_t kGameUiRef = 0x4924898;
 constexpr uint64_t kBmSlot = 0x49248A0;
+constexpr uint64_t kClassInitRva = 0x269034;

@@ -45,3 +45,4 @@ constexpr uint64_t kFnMaxCharLv = 0x2162D10;
 // GameUIManager / battle manager slots
 constexpr uint64_t kGameUiRef = 0x4946C20;
 constexpr uint64_t kBmSlot = 0x4947868;
+constexpr uint64_t kClassInitRva = 0x1AC590;

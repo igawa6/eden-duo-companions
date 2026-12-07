@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: Copyright 2026 Eden DSMod fork
+# SPDX-FileCopyrightText: Copyright 2026 jadesigns.
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Check the HK picture index generator (needs the local HK dumps).
 
