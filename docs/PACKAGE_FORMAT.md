@@ -856,7 +856,8 @@ All keys are optional; without them a widget draws exactly as before.
   alpha included, is mixed separately and rounded to the nearest whole value. The float form of
   the point is read first, so an eased value (§3.10) keeps its fraction. Between the last index
   and the end of the list the last colour is held (3.5 of four colours is `tint_colors[3]`); at
-  or past the end the usual fallback applies (`tint`, then `color`). Without `tint_blend` the
+  or past the end the usual fallback applies (`tint`, then `color`), except that a value up to 1
+  beyond either end (an overshooting eased bind such as `back_out`) is clamped to that end colour. Without `tint_blend` the
   bound value is truncated to a whole index, so 1.7 picks `tint_colors[1]`. An older runtime
   ignores the key and picks whole entries, a cosmetic fallback (§6).
 
