@@ -33,6 +33,12 @@
 #define TEST_GAME_UI_REF 0x4924898ull
 #define TEST_GAME_DEFINE_REF 0x49208B0ull
 #define TEST_UI_COMMON_REF 0x4924A70ull
+#define TEST_MIS_TOKEN_REF 0x493B5B8ull
+#define TEST_IC_LIST_REF 0x493C168ull
+#define TEST_EL_WORD_KEYS 0x420CB90ull
+#define TEST_ACH_TABLE 0x357E07Cull
+#define TEST_ACH_BASE 0x1D955ECull
+#define TEST_ACH_VAR_TAIL 0x2BFE5D0ll
 #else
 #define TEST_TITLE_ID 0x010065301A2E0000ull
 #define TEST_BUILD "D214BA64D902AEDA4197B57DEBABD01B00000000000000000000000000000000"
@@ -45,6 +51,12 @@
 #define TEST_GAME_UI_REF 0x4946C20ull
 #define TEST_GAME_DEFINE_REF 0x4942D00ull
 #define TEST_UI_COMMON_REF 0x4947080ull
+#define TEST_MIS_TOKEN_REF 0x4958190ull
+#define TEST_IC_LIST_REF 0x49497C0ull
+#define TEST_EL_WORD_KEYS 0x420DD38ull
+#define TEST_ACH_TABLE 0x35D55CEull
+#define TEST_ACH_BASE 0x22D3CACull
+#define TEST_ACH_VAR_TAIL 0x22D43ACll
 #endif
 static uint64_t g_test_icons[4];
 static uint64_t g_test_ufc, g_test_pres;   // the field controller and its minimap presenter (Hide HUD test)
@@ -449,17 +461,17 @@ int main(int argc, char** argv) {
                 put<int32_t>(e, 500 + i); put<uint64_t>(e + 8, il2str(qk[i])); put<uint64_t>(e + 0x10, mo);
             }
             {   // the token literal: GOT main+0x4958190 -> slot -> string
-                const uint64_t sl = alloc(0x10); put<uint64_t>(sl, il2str("[V]")); put<uint64_t>(MAIN + 0x4958190, sl);
+                const uint64_t sl = alloc(0x10); put<uint64_t>(sl, il2str("[V]")); put<uint64_t>(MAIN + TEST_MIS_TOKEN_REF, sl);
             }
             struct M2 { int id, cat, value, rid; const char* key; };
             const M2 ms[] = {{23, 1, 30, 2023, "MISSION_023"}, {7, 2, 5, 2007, "MISSION_007"}, {140, 1, 10, 2140, "MISSION_140"},
                              {200, 3, 2, 2200, "MISSION_200"}};
             {   // GetAchievementCount's table and one case: type 3 -> mov w1, #7; b <GetVariableIntValue tail>
                 std::vector<uint16_t> tab(71, 0); tab[2] = 0x100;
-                for (int i = 0; i < 71; ++i) put<uint16_t>(MAIN + 0x35D55CE + 2 * i, tab[i]);
-                const uint64_t at = 0x22D3CAC + 0x400;
+                for (int i = 0; i < 71; ++i) put<uint16_t>(MAIN + TEST_ACH_TABLE + 2 * i, tab[i]);
+                const uint64_t at = TEST_ACH_BASE + 0x400;
                 put<uint32_t>(MAIN + at, 0x52800001u | (7u << 5));
-                put<uint32_t>(MAIN + at + 4, 0x14000000u | (static_cast<uint32_t>((0x22D43ACll - static_cast<long long>(at + 4)) / 4) & 0x3FFFFFF));
+                put<uint32_t>(MAIN + at + 4, 0x14000000u | (static_cast<uint32_t>((TEST_ACH_VAR_TAIL - static_cast<long long>(at + 4)) / 4) & 0x3FFFFFF));
                 std::vector<int32_t> vars(100, 0); vars[7] = 12; vars[0x2D] = 3;   // best time 3 (mission 7: under 5)
                 put<uint64_t>(up + 0x138, int_array(vars));
             }
@@ -491,7 +503,7 @@ int main(int argc, char** argv) {
         }
         {   // the game's IC list: a static IList of SpecialSkillID ({ART})
             const uint64_t ck = klass("UICommon"), st = alloc(0x100), sl = alloc(0x10);
-            put<uint64_t>(ck + 0xB8, st); put<uint64_t>(sl, ck); put<uint64_t>(MAIN + 0x49497C0, sl);
+            put<uint64_t>(ck + 0xB8, st); put<uint64_t>(sl, ck); put<uint64_t>(MAIN + TEST_IC_LIST_REF, sl);
             const uint64_t li = object(klass("List`1"), 0x20);
             put<uint64_t>(li + 0x10, int_array({1})); put<int32_t>(li + 0x18, 1);
             put<uint64_t>(st + 0x98, li);
@@ -500,7 +512,7 @@ int main(int argc, char** argv) {
             put<uint64_t>(st + 0xD8, int_array({1, 2, 3, 4, 8, 9}));
             put<uint64_t>(cpOf[2] + 0xC8, int_array({0, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0}));
             const uint64_t slot = alloc(8); put<uint64_t>(slot, il2str("SYS_0001"));
-            put<uint64_t>(MAIN + 0x420DD38 + 8, slot);
+            put<uint64_t>(MAIN + TEST_EL_WORD_KEYS + 8, slot);
         }
         auto gx = (EdenDsmodGetExtensionsFn)dlsym(so, "eden_dsmod_get_extensions");
         const EdenDsmodModuleExtensions* exx = gx ? gx(EDEN_DSMOD_EXT_VERSION, EDEN_DSMOD_EXT_HASH) : nullptr;

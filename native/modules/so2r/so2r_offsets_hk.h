@@ -25,25 +25,25 @@ constexpr uint64_t kGameUiTypeInfo = 0x417C8E8;
 // GameDefine GOT slot, UICommon GOT slot, IC list slot
 constexpr uint64_t kGameDefineRef = 0x49208B0;
 constexpr uint64_t kUiCommonRef = 0x4924A70;
-constexpr uint64_t kIcListRef = 0x49497C0;         // US-PLACEHOLDER (missions group)
+constexpr uint64_t kIcListRef = 0x493C168;
 
 // String-literal / table references
-constexpr uint64_t kQuestionKeyRef = 0x4957F80;    // US-PLACEHOLDER (missions group)
-constexpr uint64_t kMissionUtilityRef = 0x494BDA8; // US-PLACEHOLDER (missions group)
-constexpr uint64_t kMisTokenRef = 0x4958190;       // US-PLACEHOLDER (missions group)
-constexpr uint64_t kMisTabKeys = 0x420ED10;        // US-PLACEHOLDER (missions group)
-constexpr uint64_t kElWordKeys = 0x420DD38;        // US-PLACEHOLDER (missions group)
+constexpr uint64_t kQuestionKeyRef = 0x493B390;
+constexpr uint64_t kMissionUtilityRef = 0x492B300;
+constexpr uint64_t kMisTokenRef = 0x493B5B8;
+constexpr uint64_t kMisTabKeys = 0x420DBD0;
+constexpr uint64_t kElWordKeys = 0x420CB90;
 
 // Mission helper getters and achievement tables
-constexpr uint64_t kFnPaGroupList = 0x1C7B540;     // US-PLACEHOLDER (missions group)
-constexpr uint64_t kFnBoxList = 0x1C7A3B0;         // US-PLACEHOLDER (missions group)
-constexpr uint64_t kFnBoxFlag = 0x2161D00;         // US-PLACEHOLDER (missions group)
-constexpr uint64_t kAchTable = 0x35D55CE;          // US-PLACEHOLDER (missions group)
-constexpr uint64_t kAchBase = 0x22D3CAC;           // US-PLACEHOLDER (missions group)
-constexpr uint64_t kAchVarTail = 0x22D43AC;        // US-PLACEHOLDER (missions group)
-constexpr uint64_t kFnMaxSpecLv = 0x2162890;       // US-PLACEHOLDER (missions group)
-constexpr uint64_t kFnSpecExec = 0x21626C0;        // US-PLACEHOLDER (missions group)
-constexpr uint64_t kFnMaxCharLv = 0x2162D10;       // US-PLACEHOLDER (missions group)
+constexpr uint64_t kFnPaGroupList = 0x173ACB0;
+constexpr uint64_t kFnBoxList = 0x16290F0;
+constexpr uint64_t kFnBoxFlag = 0x2BFD650;
+constexpr uint64_t kAchTable = 0x357E07C;
+constexpr uint64_t kAchBase = 0x1D955EC;
+constexpr uint64_t kAchVarTail = 0x2BFE5D0;
+constexpr uint64_t kFnMaxSpecLv = 0x2BFE1E0;
+constexpr uint64_t kFnSpecExec = 0x2BFE010;
+constexpr uint64_t kFnMaxCharLv = 0x2BFE660;
 
 // GameUIManager / battle manager slots
 constexpr uint64_t kGameUiRef = 0x4924898;

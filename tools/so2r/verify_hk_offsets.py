@@ -38,6 +38,27 @@ MAP_REFS = {
     "kUiCommonRef": (0x4924A70, "UICommon.MapIconWorldToScreenPoint static_fields path"),
 }
 
+MISSION_REFS = {
+    "kIcListRef": (0x493C168, "UICommon.IsItemCreation IC list"),
+    "kQuestionKeyRef": (0x493B390, "UICommon.GetQuestionMesasage key literal"),
+    "kMissionUtilityRef": (0x492B300, "MissionUtility singleton path"),
+    "kMisTokenRef": (0x493B5B8, "UICommon.GetMissionMessage token literal"),
+    "kMisTabKeys": (0x420DBD0, "UIMissionListSelector.ToMessageID tab keys"),
+    "kElWordKeys": (0x420CB90, "UICommon.ToSystemMessageID element keys"),
+    "kAchTable": (0x357E07C, "MissionUtility.GetAchievementCount halfword table"),
+    "kAchBase": (0x1D955EC, "MissionUtility.GetAchievementCount case base"),
+    "kAchVarTail": (0x2BFE5D0, "UserParameter.GetVariableIntValue"),
+}
+
+MISSION_METHODS = {
+    "kFnPaGroupList": "Game.EventUtility$$GetEnablePrivateActionEventGroupList",
+    "kFnBoxList": "Game.ParameterManager$$GetTreasureBoxParameterList",
+    "kFnBoxFlag": "Game.UserParameter$$GetTreasureBoxFlag",
+    "kFnMaxSpecLv": "Game.UserParameter$$GetMaxSpecialSkillLevel",
+    "kFnSpecExec": "Game.UserParameter$$GetSpecialSkillExecutionCount",
+    "kFnMaxCharLv": "Game.UserParameter$$GetMaxCharacterLevel",
+}
+
 
 def read_header():
     text = HEADER.read_text(encoding="utf-8")
@@ -54,6 +75,14 @@ def script_metadata():
     data = json.loads(SCRIPT.read_text(encoding="utf-8"))
     out = {}
     for item in data["ScriptMetadata"]:
+        out[item["Name"]] = item["Address"]
+    return out
+
+
+def script_methods():
+    data = json.loads(SCRIPT.read_text(encoding="utf-8"))
+    out = {}
+    for item in data["ScriptMethod"]:
         out[item["Name"]] = item["Address"]
     return out
 
@@ -183,10 +212,31 @@ def check_map(values, meta):
     return ok
 
 
+def check_missions(values, _meta):
+    ok = True
+    methods = script_methods()
+    for key, (want, why) in MISSION_REFS.items():
+        got = values.get(key)
+        if got != want:
+            print(f"FAIL missions: {key} 0x{got:X} != 0x{want:X} ({why})")
+            ok = False
+    for key, symbol in MISSION_METHODS.items():
+        want = methods.get(symbol)
+        got = values.get(key)
+        if want is None:
+            print(f"FAIL missions: {symbol} not in script.json")
+            ok = False
+        elif got != want:
+            print(f"FAIL missions: {key} 0x{got:X} != 0x{want:X} ({symbol})")
+            ok = False
+    return ok
+
+
 GROUPS = {
     "core": check_core,
     "party": check_party,
     "map": check_map,
+    "missions": check_missions,
 }
 
 
@@ -213,6 +263,8 @@ def main():
             ok &= check_party(values, meta)
         elif group == "map":
             ok &= check_map(values, meta)
+        elif group == "missions":
+            ok &= check_missions(values, meta)
         else:
             print(f"FAIL: group {group} has no checks yet")
             ok = False
