@@ -123,6 +123,7 @@ cell means runtime 13 or earlier. A package that uses a key from runtime N shoul
 | `font`, `font_atlas` | image source | "" | | Long spellings `font_metrics_src`, `font_atlas_src` are used only if the short key is empty |
 | `font_page_h` | uint px | 0 | 17 | Paged font atlas: with `{p}` in `font_atlas`, the atlas is split into pages of this many rows (≤65535). See §3.14 |
 | `debug_page` | bool | false | | Adds a built-in `__debug` page |
+| `redraw_log` | number | 0 | 26 | Writes the runtime's redraw decisions to the emulator log: 0 off, 1 one line per published frame plus a summary every 5 s, 2 also one line per dirty widget. Above 2 counts as 2, below 0 or not a number as 0. Changes nothing on screen (§3.19) |
 | `flags` | object | — | | Initial runtime flags (bool or number). `gpu_composite: true` enables the quad compositor |
 | `persist_flags` | string array | — | 15 | Runtime flags saved on change and restored at load (§3.18) |
 | `settings` | array | — | 17 | Rows of the built-in `@settings` page (§3.18) |
@@ -253,7 +254,7 @@ any widget.
 | `hide_bind`, `keep_min`, `keep_max`, `hide_eq`, `need_bind` | — | | Visibility. `hide_eq` must be an integer; a string there **throws** |
 | `tap_block`, `input_block` | false | | Absorb touches |
 | `x_bind`, `y_bind`, `x_scale`, `y_scale` | — | | Offset the widget by a published value |
-| `anim` | — | | Animation (`ParseWidgetAnim`): `bind` (required gate), `group`, `from` (right/left/top/bottom/fade/`widget:<id>`), `ms` (≤5000), `easing`, `box` |
+| `anim` | — | | Animation (`ParseWidgetAnim`): `bind` (required gate), `group`, `from` (right/left/top/bottom/fade/`widget:<id>`), `ms` (≤5000), `easing` (`linear`, `ease_in`, `ease_out`, `ease_in_out`; `back_out` since 26, which overshoots the end once and settles on it), `box` |
 | `haptic` | — | | Per-widget haptic override |
 | `outline`, `outline_px` | none, 2 | 15 | Game-font text: an outline ring of `outline_px` px (0–12) in the `outline` colour (§3.14) |
 | `rise` | 0 | 15 | Game-font text: digit *i* is drawn *i* × `rise` px higher (−8 to 8) (§3.14) |
@@ -467,7 +468,7 @@ same keys as a `page` action. A bind fires on the edge into or out of `equals`.
 the data file; a data-file entry with the same `name` replaces the manifest entry. Each entry has
 a `name` and exactly one form. Evaluation checks the forms in this order:
 `any_eq` > `select` > `hold_last_nonzero` > `cmp` > `all_nonzero` / `any_nonzero` > `countdown`
-> `expr` > `terms`.
+> `expr` > `ease` / `pulse` > `terms`.
 
 | Form | Since | Keys | Result |
 |---|---|---|---|
@@ -479,8 +480,10 @@ a `name` and exactly one form. Evaluation checks the forms in this order:
 | all_nonzero / any_nonzero | | list of names | 1 or 0. Fails closed if any source is missing |
 | countdown | 16 | `countdown` (constant or name), `now` (name, default `"@clock.epoch"`) | max(0, target − now); missing when either side is missing |
 | expr | 17 | `expr` (string), `floor` / `round` | The expression's value (below) |
+| ease | 26 | `ease` (source name), `ms` (default 200, 0..60000), `easing` (default `ease_out`), `floor` / `round` | Follows the source; a changed source moves from the value now shown to the new one over `ms`. Missing when the source is missing |
+| pulse | 26 | `pulse` (source name), `ms` (default 200), `from` (default 1000), `peak` (default 1150), `peak_at` (0..1, default 0.4), `easing` (default `ease_out`), `floor` / `round` | `from` at rest; a changed source plays `from` to `peak` and back. Publishes `from` while the source is missing |
 
-An older runtime ignores `countdown` and `expr`; such an entry then has no form and publishes
+An older runtime ignores `countdown`, `expr`, `ease` and `pulse`; such an entry then has no form and publishes
 `add` (default 0). Declare the matching `min_runtime`.
 
 **`expr` (runtime 17, `mod_expr.cpp`).** The expression is compiled once at load.
@@ -516,9 +519,38 @@ An older runtime ignores `countdown` and `expr`; such an entry then has no form 
 {"name":"boot_timer","countdown":300,"now":"@game.seconds"}                        // runtime 16
 {"name":"hp_pct","expr":"hp * 100 / max(hp_max, 1)","floor":true}                 // runtime 17
 {"name":"night","expr":"@clock.hour >= 19 || @clock.hour < 6"}                    // runtime 17
+{"name":"hp.eased","ease":"hp","ms":280,"easing":"ease_out"}                       // runtime 26
+{"name":"coins.shown","ease":"coins","ms":400,"easing":"ease_in_out","round":true} // runtime 26
+{"name":"count.pop","pulse":"count","ms":200,"from":1000,"peak":1150,"peak_at":0.4} // runtime 26
 ```
 
-The runtime 16 and 17 lines are illustrations, not from a shipped package.
+The runtime 16, 17 and 26 lines are illustrations, not from a shipped package.
+
+**`ease` and `pulse` (runtime 26, `mod_ease.h`).** Both follow a source value in real time (the
+steady clock, read when the entry is evaluated), so a move lasts `ms` whatever the frame rate.
+
+- **`ease`.** The first time the source is read, the entry publishes it as it is, with no motion.
+  When the source later changes, the entry moves from the value it is showing now to the new
+  value over `ms`, along `easing` (`linear`, `ease_in`, `ease_out`, `ease_in_out`, `back_out`).
+  If the source changes again during a move, the new move starts from the value on screen, not
+  from the old target. When the source is missing the entry is missing; when it comes back, that
+  is a first sight again and the value jumps. `ms` 0 never moves. `floor` / `round` apply to the
+  published value, not to the motion: use `"round": true` for a counting number.
+- **`pulse`.** At rest the entry publishes `from`. First sight of the source does not pulse. When
+  the source changes, the value goes from `from` to `peak` over the first `peak_at` of `ms`
+  (along `easing`), then back to `from` over the rest (`ease_in_out`), and rests. A change during
+  a pulse plays it again from rest. While the source is missing the entry publishes `from`. The
+  defaults suit a `scale_bind` pop (1000 = 1x, peak 1.15x, §3.19).
+- **What is published.** Like other derived values, an eased value is published as a float
+  (exact) and as an integer (truncated). A **bar** whose `bind` names an `ease` or `pulse` entry
+  fills from the float form, so it moves by fractions of a unit (fill px = width × value / max,
+  truncated to whole pixels, as before). Any other bar, and every other widget, reads the integer
+  as before: a value widget shows the integer, so use `round`. A `tint_bind` with `tint_blend`
+  reads the float too (§3.19).
+- **Redraw.** While any `ease` or `pulse` entry is moving, the page counts as animating, like a
+  group slide: it republishes at `anim_hz`, and stops (cost 0) once every entry has settled. The
+  settled value is published once. Only the widgets that read the eased value are redrawn.
+- **Volatile.** An entry is re-evaluated in the post-tap pass only when its source is.
 
 ### 3.11 Image, font and data sources
 
@@ -805,11 +837,12 @@ All keys are optional; without them a widget draws exactly as before.
 |---|---|---|---|---|---|
 | `rotate` | degrees | 0 | 16 | image | Fixed rotation, clockwise, about `pivot` |
 | `rotate_bind` | name | — | 16 | image | Degrees added to `rotate` (missing = 0) |
-| `scale_bind` | name | — | 16 | image | Scale × 1000 (1000 = 1×), about `pivot`, clamped to 0–16×; missing = 1× |
-| `pivot` | `[x, y]` px | rect centre | 16 | image | Rotate and scale centre, from the rect's top-left |
-| `tint` | colour | unset | 16 | image, pips, bar `image` | Multiplies the texels. Replaces `color` as an image's tint and as the lit pips' colour (unlit pips still use `bg`); tints a bar's `image` (default white) |
+| `scale_bind` | name | — | 16 | image; label, value, button text (26, §3.19) | Scale × 1000 (1000 = 1×), about `pivot`, clamped to 0–16×; missing = 1× |
+| `pivot` | `[x, y]` px | rect centre (text: middle of the drawn text) | 16 | image; label, value, button text (26) | Rotate and scale centre, from the rect's top-left |
+| `tint` | colour | unset | 16 | image, pips, bar `image`; label, value, button text and map base picture (26, §3.19) | Multiplies the texels. Replaces `color` as an image's tint and as the lit pips' colour (unlit pips still use `bg`); tints a bar's `image` (default white) |
 | `tint_bind` | name | — | 16 | same | Index into `tint_colors`; out of range or missing falls back to `tint`, then `color` |
 | `tint_colors` | colour array | `[]` | 16 | same | The colours `tint_bind` picks from |
+| `tint_blend` | bool | false | 26 | any widget with `tint_colors` | A fractional bound value blends between its two neighbouring colours (§3.19) |
 | `fill` | `"stretch"` / `"tile"` / `"slice"` | `"stretch"` | 16 | image, bar `image` | `tile` repeats the source region at its own pixel size from the top-left, clipped; `slice` is a 9-slice |
 | `slice` | `[l, t, r, b]` source px | `[0,0,0,0]` | 16 | same | 9-slice insets. Corners keep their size and shrink in proportion when the rect is smaller than two corners |
 | `fill_dir` | `"right"` / `"left"` / `"up"` / `"down"` | `"right"` | 16 | bar | The side the bar fills from |
@@ -957,6 +990,135 @@ a built-in page with id `@settings`.
 An older runtime ignores `settings`, and its `@settings` page action does nothing (there is no
 such page), so declare `"min_runtime": 17` or keep the button harmless.
 
+### 3.19 Motion and colour on text, map tint, redraw log (runtime 26)
+
+All keys are optional; a package that uses none of them draws exactly as on runtime 25. Pair them
+with derived `ease` / `pulse` values (§3.10) for a number that counts up, a bar that glides or a
+label that pops.
+
+**Text scale.** A label, value or button caption can take `scale_bind` and `pivot`, the same two
+keys an image uses since runtime 16. `scale_bind` names a point whose value is the scale × 1000:
+1000 is the normal size, 1500 is one and a half times, 0 draws nothing. The value is clamped to
+0–16000 (0× to 16×). A missing point is 1000, so the text draws as if the key were absent.
+`pivot` is the point the text grows and shrinks about, in pixels from the rect's top-left corner.
+Without it the pivot is the middle of the drawn text: horizontally the middle of the measured
+line (for a left-aligned widget that is x plus half the width, for a centred one x, for a
+right-aligned one x minus half the width), vertically the middle of the line box; a multi-line
+label uses the middle of the whole block.
+
+- Every glyph is drawn larger or smaller from the same font picture, so scaled text stays crisp
+  and no offscreen buffer is used. The distance between glyphs, the outline ring, the rise,
+  inline icons and the built-in font's cells scale with it.
+- Layout does not change: wrapping, alignment, `fit_text` and the measured width are worked out
+  at the normal size, then the result is scaled about the pivot. Neighbouring widgets do not move.
+- The redrawn area covers the larger of the scaled and the normal size, so shrinking still
+  clears the old pixels. Taps keep the normal rect: a button popped to 1.5× is still pressed
+  inside its own rect. A single `{i}` in `scale_bind` expands as in other binds.
+
+**Text colour.** A label, value or button can take `tint`, `tint_bind` and `tint_colors`, the
+same three keys image and pips use since runtime 16. The tint replaces `color` as the colour of
+the text. `tint_bind` names a point, and its value picks an entry of `tint_colors` (0 is the
+first). When the value is missing, negative or past the end of the list, the text uses `tint` if
+the widget has one, otherwise `color`.
+
+- Colour markup spans (`{c:#AARRGGBB}`, §3.14) still override the tint for their own characters.
+- A button's frame or pill border keeps `color`; only its caption is tinted. The outline colour
+  of a text widget is unchanged. An `outline_copy` widget that declares a tint is drawn in the
+  tint: the tint replaces `color` on whatever widget declares it.
+
+**Map tint.** On a map widget, `tint`, `tint_bind` and `tint_colors` multiply the base picture
+only (the area image, including its turned and cross-faded forms). Markers, pins, labels,
+overlays and the live marker are not tinted. The tint's alpha scales the base picture's opacity.
+A time-of-day colour on the map is one `tint_bind` on a clock-derived index.
+
+**`tint_blend`.** With `tint_blend: true` (any widget with `tint_colors`: image, pips, bar,
+label, value, button, map), a fractional bound value blends between its two neighbouring
+colours: 1.5 is the middle of `tint_colors[1]` and `tint_colors[2]`. Each channel, alpha
+included, is mixed separately and rounded to the nearest whole value. The float form of the point
+is read first, so an eased value keeps its fraction. The last colour is held, with no blending
+past the end. Without `tint_blend` the bound value is truncated to a whole index, so 1.7 picks
+`tint_colors[1]`.
+
+```json
+{"type":"value","rect":[40,20,120,24],"bind":"coins.shown","group":true,"scale_bind":"coins.pop"}
+{"type":"label","rect":[40,60,200,20],"text":"Low!","tint_bind":"hp.state","tint_colors":["#FFFFFFFF","#FFFF4040"]}
+{"type":"map","rect":[0,0,640,480],"tint_bind":"tod.f","tint_blend":true,"tint_colors":["#FF8090C0","#FFFFFFFF","#FFFFC890","#FF6070A0"]}
+```
+
+These lines are illustrations, not from a shipped package.
+
+**Redraw log (`mod_redraw_log.h`).** A package author who wants to know why the second screen
+repainted, how much of it, and how long that took sets `"redraw_log": 1` (or 2) in the manifest,
+plays the page, and reads the emulator log. The key changes nothing on screen. On a development
+build the environment variable `EDEN_DSMOD_REDRAW_LOG=1` or `=2` switches the log on without
+touching the manifest (the larger of the two wins; a release build ignores the variable). An
+older runtime ignores the key, so no `min_runtime` is needed.
+
+At level 1, every published frame writes one line:
+
+    DSMod redraw partial reason=partial rects=2 area=10.0% box=10,20,30,40;100,0,5,5 draw_ms=1.23 page=home tick=4242 via=worker gen=311
+    DSMod redraw full reason=new-page rects=1 area=100.0% box=0,0,1280,720 draw_ms=14.80 page=map tick=4250 via=worker gen=312
+
+- `partial` repainted only the dirty rectangles listed in `box` (`x,y,w,h` in canvas pixels, `;`
+  between rectangles); `full` repainted the whole canvas. `area` is the share of the canvas the
+  listed rectangles cover. For a `full` frame `box` is the whole canvas, except `area-cutover`,
+  where `box` is the bounding box of the dirty rectangles and `area` is what they covered.
+- `reason` says why the frame is partial or full:
+  - `partial`: only widgets or animation groups changed, and the canvas still held the last frame.
+  - `new-page`: the page on screen changed.
+  - `rebaseline`: the manifest was reloaded or the page's widget list changed, so every widget
+    was read again.
+  - `invalidated`: something asked for a repaint of everything (an image or font landed, a page
+    was shown, the renderer handed the screen back, the canvas was resized).
+  - `drag`: a drag is in flight (its ghost and drop highlight are not tracked per widget).
+  - `hard-change`: an input the widgets do not declare (a scroll bar, a drag state) changed.
+  - `no-continuity`: the canvas does not hold this page's last frame (a size change, another page
+    drawn since).
+  - `area-cutover`: the dirty rectangles covered more than 60% of the canvas, so the whole canvas
+    was repainted.
+  - `soft-change`: a view or clock input the widgets do not declare moved, and nothing finer was
+    known.
+  - `transition`: one frame of a page transition (`slide`, `fade`, `grow` and the rest), always
+    whole-canvas.
+  - `coalesced`: two queued frames were merged into one whole-canvas frame (see `merged`).
+  - `stale-recovery`: an earlier frame was drawn but never shown, so this frame also repaints its
+    area.
+- `draw_ms` is the real render time of the frame, including the publish to the second screen. A
+  frame handed to the redraw worker is timed on the worker, one line per job; a frame drawn on the
+  tick thread (the debug page, a page transition, `EDEN_DSMOD_SYNC_REDRAW`) is timed there.
+- `page` is the page id and `tick` the state tick the frame was built from.
+- After those fixed fields: `via=worker` or `via=tick` says which thread drew it; `gen=<n>` is the
+  worker job's generation; `merged=<n>` is how many queued frames were folded into this one (the
+  worker was still busy, so the newest state replaced them); `stale=1` is a frame that was drawn
+  but not published because the screen had moved on.
+
+Every 5 seconds, while frames are being logged, one summary line follows:
+
+    DSMod redraw summary 5s: frames=212 partial=88.7% full=11.3% draw_ms avg=1.84 max=14.80 area avg=9.6% max=100.0%
+
+At level 2, each widget the dirty scan marked also writes a line, before the frame line it
+belongs to:
+
+    DSMod redraw widget hp type=bar rect=40,120,300,24 dep=hash page=home tick=4242
+    DSMod redraw widget home#7 type=label rect=0,300,200,20 dep=repeat-row 3 page=home tick=4243
+
+The widget is named by its `id`, or `<page id>#<index>` when it has none. `rect` is its effective
+rectangle now (an animated or shifted widget's moved box, not its declared one). `dep` says what
+is known of the change: `hash` (something the widget draws from changed: a bound value, a text, a
+colour), `repeat-row N` (row N of a repeat template), or `marker-candidate` (a map that may be
+repainted around its marker only). The runtime keeps one combined hash per widget, so it cannot
+name the bind that moved. A page change or an invalidation reads all widgets again and writes no
+widget lines; the frame line's `reason` covers it. Leave the log off when not measuring: with it
+on, each frame builds and formats a small record, and level 2 adds a line per dirty widget.
+
+**Cost when unused.** A widget without the new keys pays one empty check per draw (`scale_bind`,
+`tint_colors`); the glyph loop is unchanged at scale 1. With `redraw_log` 0 a repainting frame pays
+one integer compare.
+
+**`min_runtime`.** A package whose layout depends on these keys should declare 26. An older runtime
+ignores them: text draws at its normal size in `color`, the map is untinted, and `tint_blend`
+picks whole entries. That is a cosmetic fallback, so a package may leave it to degrade (§6).
+
 ## 4. Per-build data file
 
 `<BUILD16>.json` holds everything that depends on the exact executable. The keys `points`,
@@ -1012,7 +1174,7 @@ package metadata and every `file:` reference, but not the manifest's semantics.
 
 ## 6. Runtime history and `min_runtime`
 
-`DualScreenRuntimeVersion` is currently **24** (Eden Duo 1.3.5.1; 23 in 1.3.3–1.3.5; 22 in 1.3.0–1.3.2.2), with **module ABI 1 unchanged**.
+`DualScreenRuntimeVersion` is currently **26** (Eden Duo 1.4.x provides 25; 24 in 1.3.5.1; 23 in 1.3.3–1.3.5; 22 in 1.3.0–1.3.2.2), with **module ABI 1 unchanged**.
 Eden Duo 1.2.0 provides runtime 19, and 1.1.0 provides runtime 18. What each version adds to the
 package format:
 
@@ -1034,6 +1196,7 @@ package format:
 | 23 | `sysfont:` source: the console's shared system fonts as TrueType bytes, real firmware only (empty otherwise), for Korean / Chinese text a game takes from the firmware; a module's `read_romfs` reads it |
 | 24 | The module texture readback extension (with its render-target / sRGB / UNORM / redrawn selector flags) and the manifest's `module.texture_readback` (MODULE_GUIDE §2.7); map overlay `mask_bind` |
 | 25 | Pane geometry: `@screen.pane_w` / `pane_h` / `orientation` / `mode`, published for a package that names them and answered to a module's `get_i64` / `get_text` regardless (same rule as `@device.*` / `@perf.*`). Optional alternate canvas `canvas_alt` (`{"w","h","when"}`) plus per-widget and per-scroll-region `rect_alt` and per-widget `wrap_width_alt` (a label's `wrap_width` swapped alongside `rect_alt`), the runtime switching canvases by aspect fit, debounced, with module state and the current page preserved. Virtual button tokens `L3` / `R3` (aliases `StickL` / `StickR`) for a `button` action. The `view_zoom_step` action: a generic map/image `pan_zoom` +/- zoom step about the view's own current centre, clamped to its zoom limits and follow/pan bounds, like a pinch of that size. A `pan_zoom` gesture's own live finger, read-only: `@view_touch_x:<id>` / `@view_touch_y:<id>` (canvas px, absent with no finger down) and `@view_touch_down:<id>` (1/0, always answered), next to `@view_zoom`/`@view_pan_x`/`@view_pan_y`. Module ABI 1 unchanged Image widget `src_hold: false` opts out of the last-known-good picture hold and cross-fade. Map overlays hold their last picture/mask while a replacement decodes; overlay `src_hold: false` opts out. |
+| 26 | Motion and colour (§3.19): `scale_bind` / `pivot` on label, value and button text; `tint` / `tint_bind` / `tint_colors` on label, value and button text and on a map's base picture; `tint_blend` for any widget with `tint_colors`; derived `ease` and `pulse` (§3.10), a bar bound to one fills from its float value; the `back_out` easing; manifest `redraw_log` and the `EDEN_DSMOD_REDRAW_LOG` development override. Module ABI 1 unchanged |
 
 Runtimes 14 and 15 were first released together, so the outline, rise and chord keys, whose exact
 version the source does not record, are listed under 15.
