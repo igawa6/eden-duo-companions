@@ -865,8 +865,9 @@ source.)
 
 - A preloaded picture shares the 64 MiB module picture budget with every other picture, but it
   never pushes out a picture that is on screen. When a preloaded picture lands and the budget is
-  full, it can only replace other preloaded pictures that have not been drawn yet. If there is
-  still no room, it is dropped and not asked for again until the widget is shown and draws it.
+  full, it first replaces pictures no draw has used since the last full redraw of the page (the
+  least recently used first: pictures of a page or tab left behind), then other preloaded pictures
+  that have not been drawn yet. If there is still no room, it is dropped and not asked for again until the widget is shown and draws it.
   The same holds for a preloaded picture that is pushed out before it is drawn, so each hidden
   picture is decoded at most once while it stays hidden. A preloaded picture counts as on screen
   from its first draw.
