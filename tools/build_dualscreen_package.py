@@ -64,6 +64,10 @@ class PackageError(ValueError):
     """An input package does not satisfy the archive contract."""
 
 
+# package.json and dualscreen/manifest.json: runtime 19+ MaxPackageMetadataBytes.
+MAX_METADATA_BYTES = 4 * 1024 * 1024
+
+
 def title_id(value: str, where: str = "title_id") -> str:
     if not TITLE_ID_RE.fullmatch(value):
         raise PackageError(f"{where} must be exactly 16 hexadecimal characters")
@@ -164,6 +168,17 @@ def parse_module(value: str) -> tuple[str, Path]:
 
 def validate_staged_package(staged: Path, package_manifest: dict, expected_title: str) -> None:
     """Validate the parts the runtime and installer need before archiving."""
+    # The runtime reads package metadata with an exact bound (mod_package_io.h,
+    # MaxPackageMetadataBytes) and the Android installer refuses larger entries; a larger
+    # manifest.json is dropped with only a log line, so the package silently does not load.
+    for metadata in (staged / "package.json", staged / "dualscreen" / "manifest.json"):
+        size = metadata.stat().st_size
+        if size > MAX_METADATA_BYTES:
+            raise PackageError(
+                f"{metadata.relative_to(staged).as_posix()} is {size} bytes; Eden Duo reads at "
+                f"most {MAX_METADATA_BYTES} bytes (4 MiB) of package metadata and refuses a "
+                "larger file (PACKAGE_FORMAT.md section 1)"
+            )
     if package_manifest.get("format") != 1:
         raise PackageError("package.json format must be 1")
     if package_manifest.get("type") != "dual-screen-mod":

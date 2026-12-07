@@ -1002,6 +1002,7 @@ is not read. A point without an address source is **dropped silently**.
 | Unknown transition, easing, haptic or anim `from` | Falls back, with a warning |
 | Wrong JSON type for a typed key (e.g. `"pad":"3"`, `"hide_eq":"1"`, a sequence without `steps`) | The parser throws, and **the whole package is rejected** with "DSMod: ignoring invalid package …". Discovery moves on to the next folder |
 | JSON syntax error | The folder is skipped; the error is logged |
+| `package.json` or `manifest.json` over 4 MiB (4 194 304 bytes) | Not read: the package does not load, and only the log says why. `tools/build_dualscreen_package.py` refuses it |
 | Malformed data file | Skipped. The package loads without points |
 | `min_runtime` newer than the runtime | The "UPDATE EDEN DUO" page is shown, and scanning stops |
 
