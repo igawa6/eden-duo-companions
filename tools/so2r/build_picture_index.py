@@ -21,6 +21,7 @@ and of the font's letters) to look at.
 
 Needs UnityPy (with texture2ddecoder), lz4 and Pillow:  pip install UnityPy Pillow lz4
 """
+import argparse
 import bisect
 import collections
 import os
@@ -36,17 +37,21 @@ try:
 except ImportError as e:
     sys.exit(f"missing: {e}  (pip install UnityPy Pillow lz4)")
 
-if len(sys.argv) < 2:
-    sys.exit(__doc__)
-ROMFS = os.path.abspath(sys.argv[1])
-OUT = os.path.abspath(sys.argv[2] if len(sys.argv) > 2 else "pictures")
+ap = argparse.ArgumentParser(description=__doc__)
+ap.add_argument("romfs")
+ap.add_argument("out", nargs="?", default="pictures")
+ap.add_argument("update", nargs="?")
+ap.add_argument("--font", default="so2r_font_ja_en")
+a = ap.parse_args()
+ROMFS = os.path.abspath(a.romfs)
+OUT = os.path.abspath(a.out)
 os.makedirs(OUT, exist_ok=True)
-UPD = os.path.abspath(sys.argv[3]) if len(sys.argv) > 3 else None
+UPD = os.path.abspath(a.update) if a.update else None
 if UPD and not os.path.isdir(os.path.join(UPD, "Data", "StreamingAssets")):
     sys.exit(f"update romfs not found: {UPD} has no Data/StreamingAssets (dump the update's romfs first)")
 SA_REL = "Data/StreamingAssets"
-BUNDLES = ["uiatlas", "so2r_font_ja_en"]          # every sprite of uiatlas; the text font
-FONT_NAME = "so2r_font_ja_en"
+BUNDLES = ["uiatlas", a.font]          # every sprite of uiatlas; the text font
+FONT_NAME = a.font
 # Unity format -> (name, block px, bytes per block)
 FORMATS = {12: ("BC3", 4, 16), 1: ("Alpha8", 1, 1), 4: ("RGBA32", 1, 4), 10: ("BC1", 4, 8), 25: ("BC7", 4, 16), 48: ("ASTC4x4", 4, 16)}
 MAP_BUNDLES = ["map_expel", "map_nede"]
