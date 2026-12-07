@@ -241,8 +241,18 @@ Redraws are skipped whenever possible, at three levels (all in `mod_redraw.cpp`)
      - the dirty area is at most 60% of the canvas;
      - the page is the same as last time;
      - no drag is active;
-     - no module images landed this tick.
+     - no module images landed this tick, except pictures only Image widgets draw (below).
    - Otherwise the whole page is redrawn.
+   - **A landed module picture.** When a `module:` picture finishes loading, the runtime repaints
+     only the visible Image widgets that draw it (their resolved `src` or their `empty_src`), at
+     the position they have in that frame, including the offset of an animation group in the
+     middle of a slide. A picture that only hidden Image widgets name repaints nothing. The whole
+     page is still redrawn when something other than an Image widget asked for the picture (a
+     map, bar, pips, font or composite layer), when no Image widget on the current page names it,
+     when the page changed since the last frame, when more than 256 landings wait for a publish
+     (many pictures at once), and under `EDEN_DSMOD_FORCE_FULL_REDRAW=1`. The result on screen is
+     the same as a full redraw; only the work is smaller. There is no manifest key and no runtime
+     number: it applies to every package.
 
 The drawing itself happens off the tick thread:
 
