@@ -842,6 +842,7 @@ All keys are optional; without them a widget draws exactly as before.
 | `tint` | colour | unset | 16 | image, pips, bar `image`; label, value, button text and map base picture (26, §3.19) | Multiplies the texels. Replaces `color` as an image's tint and as the lit pips' colour (unlit pips still use `bg`); tints a bar's `image` (default white) |
 | `tint_bind` | name | — | 16 | same | Index into `tint_colors`; out of range or missing falls back to `tint`, then `color` |
 | `tint_colors` | colour array | `[]` | 16 | same | The colours `tint_bind` picks from |
+| `preload` | bool | false | 26 | image | Ask for the picture while the widget is hidden, so it is loaded when the widget appears (§3.19). Not the manifest-level `preload` list (§3.1) |
 | `tint_blend` | bool | false | 26 | any widget with `tint_colors` | A fractional bound value blends between its two neighbouring colours (§3.19) |
 | `fill` | `"stretch"` / `"tile"` / `"slice"` | `"stretch"` | 16 | image, bar `image` | `tile` repeats the source region at its own pixel size from the top-left, clipped; `slice` is a 9-slice |
 | `slice` | `[l, t, r, b]` source px | `[0,0,0,0]` | 16 | same | 9-slice insets. Corners keep their size and shrink in proportion when the rect is smaller than two corners |
@@ -990,7 +991,7 @@ a built-in page with id `@settings`.
 An older runtime ignores `settings`, and its `@settings` page action does nothing (there is no
 such page), so declare `"min_runtime": 17` or keep the button harmless.
 
-### 3.19 Motion and colour on text, map tint, redraw log (runtime 26)
+### 3.19 Motion and colour on text, map tint, picture preload, redraw log (runtime 26)
 
 All keys are optional; a package that uses none of them draws exactly as on runtime 25. Pair them
 with derived `ease` / `pulse` values (§3.10) for a number that counts up, a bar that glides or a
@@ -1046,6 +1047,32 @@ past the end. Without `tint_blend` the bound value is truncated to a whole index
 ```
 
 These lines are illustrations, not from a shipped package.
+
+**Pictures ready before a motion (image `preload`).** An image with `"preload": true` asks for its
+picture while it is hidden, so the picture is already loaded when the widget appears. "Hidden"
+means anything that stops it from drawing: `hide_bind`, `need_bind` or an anim group that is
+closed. The widget asks for the same picture it would draw at that moment, including the picture
+chosen by `src_bind`, `src_names`, `src_thresholds` or `src_format`, and each element of a repeat
+asks for its own `{i}` picture. A hidden widget draws nothing, with or without the key. Use it on
+the pictures inside a sheet, panel or card that slides in, so the motion does not start with an
+empty frame. Without the key, a hidden image asks for nothing, as in runtime 25. (The manifest's
+top-level `preload` list, §3.1, decodes fixed sources once at load; this key follows the
+widget's current source.)
+
+- A preloaded picture shares the 64 MiB module picture budget with every other picture, but it
+  never pushes out a picture that is on screen. When a preloaded picture lands and the budget is
+  full, it can only replace other preloaded pictures that have not been drawn yet. If there is
+  still no room, it is dropped and not asked for again until the widget is shown and draws it. A
+  preloaded picture counts as on screen from its first draw.
+- When a `module:` picture finishes loading, the companion repaints only the visible image
+  widgets that draw it (their `src` or `empty_src`), at the position they have in that frame,
+  including the offset of a group in the middle of a slide. A picture that only a hidden preload
+  widget asked for repaints nothing. The whole screen is still repainted when the picture is also
+  used by something other than an image (a map, bar, pips, button, font or underlay), when no
+  image on the current page names it, when the page changed since the last frame, or when many
+  pictures land at once. The result on screen is the same as a full repaint; only the work is
+  smaller. This applies to every package on runtime 26, with or without `preload`. The runtime 25
+  fallback picture (`src_hold`) and its fade work as before.
 
 **Redraw log (`mod_redraw_log.h`).** A package author who wants to know why the second screen
 repainted, how much of it, and how long that took sets `"redraw_log": 1` (or 2) in the manifest,
@@ -1117,7 +1144,7 @@ one integer compare.
 
 **`min_runtime`.** A package whose layout depends on these keys should declare 26. An older runtime
 ignores them: text draws at its normal size in `color`, the map is untinted, and `tint_blend`
-picks whole entries. That is a cosmetic fallback, so a package may leave it to degrade (§6).
+picks whole entries; a preload image asks for nothing while hidden. That is a cosmetic fallback, so a package may leave it to degrade (§6).
 
 ## 4. Per-build data file
 
@@ -1196,7 +1223,7 @@ package format:
 | 23 | `sysfont:` source: the console's shared system fonts as TrueType bytes, real firmware only (empty otherwise), for Korean / Chinese text a game takes from the firmware; a module's `read_romfs` reads it |
 | 24 | The module texture readback extension (with its render-target / sRGB / UNORM / redrawn selector flags) and the manifest's `module.texture_readback` (MODULE_GUIDE §2.7); map overlay `mask_bind` |
 | 25 | Pane geometry: `@screen.pane_w` / `pane_h` / `orientation` / `mode`, published for a package that names them and answered to a module's `get_i64` / `get_text` regardless (same rule as `@device.*` / `@perf.*`). Optional alternate canvas `canvas_alt` (`{"w","h","when"}`) plus per-widget and per-scroll-region `rect_alt` and per-widget `wrap_width_alt` (a label's `wrap_width` swapped alongside `rect_alt`), the runtime switching canvases by aspect fit, debounced, with module state and the current page preserved. Virtual button tokens `L3` / `R3` (aliases `StickL` / `StickR`) for a `button` action. The `view_zoom_step` action: a generic map/image `pan_zoom` +/- zoom step about the view's own current centre, clamped to its zoom limits and follow/pan bounds, like a pinch of that size. A `pan_zoom` gesture's own live finger, read-only: `@view_touch_x:<id>` / `@view_touch_y:<id>` (canvas px, absent with no finger down) and `@view_touch_down:<id>` (1/0, always answered), next to `@view_zoom`/`@view_pan_x`/`@view_pan_y`. Module ABI 1 unchanged Image widget `src_hold: false` opts out of the last-known-good picture hold and cross-fade. Map overlays hold their last picture/mask while a replacement decodes; overlay `src_hold: false` opts out. |
-| 26 | Motion and colour (§3.19): `scale_bind` / `pivot` on label, value and button text; `tint` / `tint_bind` / `tint_colors` on label, value and button text and on a map's base picture; `tint_blend` for any widget with `tint_colors`; derived `ease` and `pulse` (§3.10), a bar bound to one fills from its float value; the `back_out` easing; manifest `redraw_log` and the `EDEN_DSMOD_REDRAW_LOG` development override. Module ABI 1 unchanged |
+| 26 | Motion and colour (§3.19): `scale_bind` / `pivot` on label, value and button text; `tint` / `tint_bind` / `tint_colors` on label, value and button text and on a map's base picture; `tint_blend` for any widget with `tint_colors`; derived `ease` and `pulse` (§3.10), a bar bound to one fills from its float value; the `back_out` easing; image `preload` (a hidden image asks for its picture), and a landed `module:` picture repaints only the images that draw it; manifest `redraw_log` and the `EDEN_DSMOD_REDRAW_LOG` development override. Module ABI 1 unchanged |
 
 Runtimes 14 and 15 were first released together, so the outline, rise and chord keys, whose exact
 version the source does not record, are listed under 15.
