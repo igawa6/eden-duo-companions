@@ -20,6 +20,28 @@
 #include <cmath>
 #include "core/mods/dsmod_module_abi.h"
 #include "core/mods/dsmod_module_extensions.h"
+
+#ifdef SO2R_HK
+#define TEST_TITLE_ID 0x0100C5601A2E2000ull
+#define TEST_BUILD "E133BB0DDC051598EC5DC7D0B36755A700000000000000000000000000000000"
+#define TEST_BAD_BUILD "D214BA64D902AEDA4197B57DEBABD01B00000000000000000000000000000000"
+#define TEST_PARAM_MGR 0x417C8F8ull
+#define TEST_PARAM_MGR_REF 0x4924790ull
+#define TEST_SCENE_REF 0x4927258ull
+#define TEST_FIELD_MGR 0x417C8E0ull
+#define TEST_GAME_UI 0x417C8E8ull
+#define TEST_GAME_UI_REF 0x4924898ull
+#else
+#define TEST_TITLE_ID 0x010065301A2E0000ull
+#define TEST_BUILD "D214BA64D902AEDA4197B57DEBABD01B00000000000000000000000000000000"
+#define TEST_BAD_BUILD "F74B633E480E4E161F80A7C16A467F2A00000000000000000000000000000000"
+#define TEST_PARAM_MGR 0x417DAE0ull
+#define TEST_PARAM_MGR_REF 0x49496E8ull
+#define TEST_SCENE_REF 0x4949418ull
+#define TEST_FIELD_MGR 0x417DAC8ull
+#define TEST_GAME_UI 0x417DAD0ull
+#define TEST_GAME_UI_REF 0x4946C20ull
+#endif
 static uint64_t g_test_icons[4];
 static uint64_t g_test_ufc, g_test_pres;   // the field controller and its minimap presenter (Hide HUD test)
 static uint32_t g_mb[0x400];                // the fake guest mailbox (Hide HUD)
@@ -105,20 +127,20 @@ int main(int argc, char** argv) {
     auto get = (EdenDsmodGetModuleFn)dlsym(so, "eden_dsmod_get_module");
     CHECK(get && !get(EDEN_DSMOD_MODULE_ABI_VERSION, 0x1234));
     const EdenDsmodModuleApi* m = get(EDEN_DSMOD_MODULE_ABI_VERSION, EDEN_DSMOD_MODULE_ABI_HASH);
-    CHECK(m && m->title_id == 0x010065301A2E0000ull && m->struct_size == sizeof(EdenDsmodModuleApi));
-    CHECK(m->supports_build("D214BA64D902AEDA4197B57DEBABD01B00000000000000000000000000000000"));
-    CHECK(!m->supports_build("F74B633E480E4E161F80A7C16A467F2A00000000000000000000000000000000"));
+    CHECK(m && m->title_id == TEST_TITLE_ID && m->struct_size == sizeof(EdenDsmodModuleApi));
+    CHECK(m->supports_build(TEST_BUILD));
+    CHECK(!m->supports_build(TEST_BAD_BUILD));
 
     EdenDsmodHostApi h{};
     h.abi_version = EDEN_DSMOD_MODULE_ABI_VERSION; h.struct_size = sizeof h; h.abi_hash = EDEN_DSMOD_MODULE_ABI_HASH;
-    h.title_id = 0x010065301A2E0000ull; h.main_base = MAIN; h.main_size = 0x4A00000;
+    h.title_id = TEST_TITLE_ID; h.main_base = MAIN; h.main_size = 0x4A00000;
     h.read_romfs = romfs; h.read_memory = rd; h.publish_i64 = pi; h.publish_text = pt; h.publish_f64 = pf; h.log = lg; h.get_i64 = gi;
     void* inst = m->create(&h, "{}");
     CHECK(inst);
     auto run = [&](int n) { for (int i = 0; i < n; ++i) { ints.clear(); texts.clear(); reals.clear(); m->sample(inst, &h); } };
 
     // 1. title screen: the TypeInfo slot is not initialised yet (IL2CPP keeps an odd token there)
-    put<uint64_t>(MAIN + 0x417DAE0, 0x20000123);
+    put<uint64_t>(MAIN + TEST_PARAM_MGR, 0x20000123);
     run(7);
     CHECK(ints["so2r.ok"] == 0 && ints["so2r.n"] == 0 && ints["so2r.on0"] == 0 && !ints.count("so2r.fol"));
     std::printf("  title: %s\n", texts["so2r.why"].c_str());
@@ -127,9 +149,9 @@ int main(int argc, char** argv) {
     const uint64_t gen = klass("SingletonBasicMonoBehaviour`1");
     const uint64_t statics = alloc(0x10);
     put<uint64_t>(gen + 0xB8, statics);
-    put<uint64_t>(MAIN + 0x417DAE0, gen);
-    const uint64_t slotref = MAIN + 0x417DAE0;
-    put<uint64_t>(MAIN + 0x49496E8, slotref);
+    put<uint64_t>(MAIN + TEST_PARAM_MGR, gen);
+    const uint64_t slotref = MAIN + TEST_PARAM_MGR;
+    put<uint64_t>(MAIN + TEST_PARAM_MGR_REF, slotref);
     const uint64_t pm = object(klass("ParameterManager"), 0x800);
     put<uint64_t>(statics, pm);
     // names: ScriptablePlayerParameter (+0x490) and characterMessageDictionary (+0x310)
@@ -240,7 +262,7 @@ int main(int argc, char** argv) {
     const uint64_t rg = alloc(0x10); put<uint64_t>(rg, gsmk); put<uint64_t>(smk + 0xC0, rg);
     const uint64_t mi = alloc(0x40); put<uint64_t>(mi + 0x20, smk);
     const uint64_t uslot = alloc(0x10); put<uint64_t>(uslot, mi);
-    put<uint64_t>(MAIN + 0x4949418, uslot);
+    put<uint64_t>(MAIN + TEST_SCENE_REF, uslot);
     put<int32_t>(gsm + 0x1C, 3);          // the title screen: the game's boot-time party is not shown
     run(7);
     CHECK(ints["so2r.ok"] == 0 && ints["so2r.scene"] == 3 && ints["so2r.on0"] == 0);
@@ -674,11 +696,11 @@ int main(int argc, char** argv) {
             put<uint64_t>(MAIN + slot, k);
             return o;
         };
-        const uint64_t fm = singleton(0x417DAC8, "FieldManager", 0x300);
+        const uint64_t fm = singleton(TEST_FIELD_MGR, "FieldManager", 0x300);
         put<float>(fm + 0x80, 10.0f); put<float>(fm + 0x84, 1.5f); put<float>(fm + 0x88, -4.0f); put<float>(fm + 0x8C, 1.0f); put<float>(fm + 0x94, 0.0f);   // facing +x
         put<int32_t>(fm + 0x184, 9);             // MF_0003_21A
         put<int32_t>(fm + 0x190, 1);             // EXPEL
-        const uint64_t gui = singleton(0x417DAD0, "GameUIManager", 0x40);
+        const uint64_t gui = singleton(TEST_GAME_UI, "GameUIManager", 0x40);
         const uint64_t ufc = object(klass("UIFieldController"), 0x220);
         const uint64_t d = object(klass("Dictionary`2"), 0x40), e = object(klass("Entry[]"), 0x20 + 0x18 * 3);
         put<uint64_t>(gui + 0x28, d); put<uint64_t>(d + 0x18, e); put<int32_t>(d + 0x20, 2);
@@ -914,7 +936,7 @@ int main(int argc, char** argv) {
         const uint64_t gui = object(klass("GameUIManager"), 0x40), wc = object(klass("WindowController"), 0x30);
         const uint64_t stk = object(klass("Stack`1"), 0x28), arr = object(klass("OpenWindowStackData[]"), 0x20 + 8 * 4);
         const uint64_t w3 = object(klass("OpenWindowStackData"), 0x18);
-        put<uint64_t>(MAIN + 0x4946C20, P); put<uint64_t>(P, A); put<uint64_t>(A + 0x20, K); put<uint64_t>(K + 0xC0, R);
+        put<uint64_t>(MAIN + TEST_GAME_UI_REF, P); put<uint64_t>(P, A); put<uint64_t>(A + 0x20, K); put<uint64_t>(K + 0xC0, R);
         put<uint64_t>(R, K2); put<uint64_t>(K2 + 0xB8, ST); put<uint64_t>(ST, gui); put<uint64_t>(gui + 0x18, wc);
         put<uint64_t>(wc + 0x18, stk); put<uint64_t>(stk + 0x10, arr); put<int32_t>(stk + 0x18, 0);
         put<int32_t>(w3 + 0x10, 3); put<uint64_t>(arr + 0x20, w3);
@@ -1067,7 +1089,7 @@ int main(int argc, char** argv) {
         auto gxe = (EdenDsmodGetExtensionsFn)dlsym(so, "eden_dsmod_get_extensions");
         const EdenDsmodModuleExtensions* hx = gxe ? gxe(EDEN_DSMOD_EXT_VERSION, EDEN_DSMOD_EXT_HASH) : nullptr;
         CHECK(hx && hx->configure && hx->on_action);
-        if (hx && hx->configure && hx->on_action && g_test_ufc && rd64(MAIN + 0x417DAD0)) {
+        if (hx && hx->configure && hx->on_action && g_test_ufc && rd64(MAIN + TEST_GAME_UI)) {
             EdenDsmodHostExtensions xh{};
             xh.version = EDEN_DSMOD_EXT_VERSION; xh.struct_size = sizeof xh; xh.abi_hash = EDEN_DSMOD_EXT_HASH;
             xh.load_u32 = mb_load; xh.store_u32 = mb_store; xh.store_u64 = mb_store64;
