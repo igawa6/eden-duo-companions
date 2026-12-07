@@ -467,6 +467,78 @@ totals fell to 0.29–0.52× of the baseline.
 max …" every 5 s. `EDEN_DSMOD_PROFILE=0` turns them off. `EDEN_DSMOD_PROFILE_WIDGETS=1` adds
 per-widget draw times.
 
+**Redraw log (`mod_redraw_log.h`).** A developer who wants to know why the second screen repainted,
+how much of it, and how long that took sets `EDEN_DSMOD_REDRAW_LOG=1` (or `=2`), plays the page,
+and reads the emulator log. The switch is read once and only in a build with
+`EDEN_DSMOD_BUILD_DEV_TOOLS` on (the CMake default); a build with it off compiles the log out. It
+changes nothing on screen, and there is no manifest key for it.
+
+At level 1, every published frame writes one line:
+
+```text
+DSMod redraw partial reason=partial rects=2 area=10.0% box=10,20,30,40;100,0,5,5 draw_ms=1.23 page=home tick=4242 via=worker gen=311
+DSMod redraw full reason=new-page rects=1 area=100.0% box=0,0,1280,720 draw_ms=14.80 page=map tick=4250 via=worker gen=312
+```
+
+- `partial` repainted only the dirty rectangles listed in `box` (`x,y,w,h` in canvas pixels, `;`
+  between rectangles); `full` repainted the whole canvas. `area` is the share of the canvas the
+  listed rectangles cover. For a `full` frame `box` is the whole canvas, except `area-cutover`,
+  where `box` lists the dirty rectangles that crossed the limit and `area` is what they covered.
+- `reason` says why the frame is partial or full:
+  - `partial`: only widgets or animation groups changed, and the canvas still held the last frame.
+  - `new-page`: the page on screen changed.
+  - `rebaseline`: the manifest was reloaded or the page's widget list changed, so every widget
+    was read again.
+  - `invalidated`: something asked for a repaint of everything (an image or font landed, a page
+    was shown, the renderer handed the screen back, the canvas was resized).
+  - `drag`: a drag is in flight (its ghost and drop highlight are not tracked per widget).
+  - `hard-change`: an input the widgets do not declare (a scroll bar, a drag state) changed.
+  - `no-continuity`: the canvas does not hold this page's last frame (a size change, another page
+    drawn since).
+  - `area-cutover`: the dirty rectangles covered more than 60% of the canvas, so the whole canvas
+    was repainted.
+  - `soft-change`: a view or clock input the widgets do not declare moved, and nothing finer was
+    known.
+  - `transition`: one frame of a page transition (`slide`, `fade`, `grow` and the rest), always
+    whole-canvas.
+  - `coalesced`: two queued frames were merged into one whole-canvas frame (see `merged`).
+  - `stale-recovery`: an earlier frame was drawn but never shown, so this frame also repaints its
+    area.
+- `draw_ms` is the real render time of the frame, including the publish to the second screen. A
+  frame handed to the redraw worker is timed on the worker, one line per job; a frame drawn on the
+  tick thread (the debug page, a page transition, `EDEN_DSMOD_SYNC_REDRAW`) is timed there.
+- `page` is the page id and `tick` the state tick the frame was built from.
+- After those fixed fields: `via=worker` or `via=tick` says which thread drew it; `gen=<n>` is the
+  worker job's generation; `merged=<n>` is how many queued frames were folded into this one (the
+  worker was still busy, so the newest state replaced them); `stale=1` is a frame that was drawn
+  but not published because the screen had moved on.
+
+Once at least 5 seconds have passed, the next logged frame is followed by one summary line over
+the real window (`summary 7s:` after a 7 second gap):
+
+```text
+DSMod redraw summary 5s: frames=212 partial=88.7% full=11.3% draw_ms avg=1.84 max=14.80 area avg=9.6% max=100.0%
+```
+
+At level 2, each widget the dirty scan marked also writes a line, before the frame line it
+belongs to:
+
+```text
+DSMod redraw widget hp type=bar rect=40,120,300,24 dep=hash page=home tick=4242
+DSMod redraw widget home#7 type=label rect=0,300,200,20 dep=repeat-row 3 page=home tick=4243
+```
+
+The widget is named by its `id`, or `<page id>#<index>` when it has none. `rect` is its effective
+rectangle now (an animated or shifted widget's moved box, not its declared one; for a repeat
+template, the box it last drew). `dep` says what is known of the change: `hash` (something the
+widget draws from changed: a bound value, a text, a colour), `repeat-row N` (row N of a repeat
+template), or `marker-candidate` (a map that may be repainted around its marker only). The runtime
+keeps one combined hash per widget, so it cannot name the bind that moved. A page change or an
+invalidation reads all widgets again and writes no widget lines; the frame line's `reason` covers
+it. Leave the log off when not measuring: with it on, each frame builds and formats a small
+record, and level 2 adds a line per dirty widget. In a dev-tools build with it off, a repainting
+frame pays one integer compare.
+
 ## 6. Extension points
 
 | Point | Mechanism | Negotiation |
@@ -500,6 +572,7 @@ Desktop only. Android has no per-process environment, so it uses manifest `flags
 | `EDEN_DSMOD_SYNC_REDRAW=1` | Redraws on the tick thread (kill switch). |
 | `EDEN_DSMOD_REDRAW_NORMAL_PRIORITY=1` | Worker at default OS priority. |
 | `EDEN_DSMOD_FORCE_FULL_REDRAW=1` | Disables the per-widget dirty scan. |
+| `EDEN_DSMOD_REDRAW_LOG=1/2` | Logs why each published frame was a partial or a full redraw, plus a summary every 5 s; 2 adds one line per dirty widget. Dev-tools builds only (§5). |
 | `EDEN_DSMOD_PROFILE=0`, `EDEN_DSMOD_PROFILE_WIDGETS=1` | Profiling off; per-widget profiling on. |
 | `EDEN_DSMOD_PATCHES=1` | Applies data-file patches marked `optional`. |
 | `EDEN_DSMOD_NO_GUEST_BRIDGE=1` | Disables guest calls, sequences and spies on a Dynarmic desktop, to reproduce NCE conditions. |
