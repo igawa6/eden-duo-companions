@@ -64,7 +64,7 @@ class PackageError(ValueError):
     """An input package does not satisfy the archive contract."""
 
 
-# package.json and dualscreen/manifest.json: runtime 19+ MaxPackageMetadataBytes.
+# package.json, dualscreen/manifest.json and per-build data files: runtime 19+ MaxPackageMetadataBytes.
 MAX_METADATA_BYTES = 4 * 1024 * 1024
 
 
@@ -169,9 +169,16 @@ def parse_module(value: str) -> tuple[str, Path]:
 def validate_staged_package(staged: Path, package_manifest: dict, expected_title: str) -> None:
     """Validate the parts the runtime and installer need before archiving."""
     # The runtime reads package metadata with an exact bound (mod_package_io.h,
-    # MaxPackageMetadataBytes) and the Android installer refuses larger entries; a larger
-    # manifest.json is dropped with only a log line, so the package silently does not load.
-    for metadata in (staged / "package.json", staged / "dualscreen" / "manifest.json"):
+    # MaxPackageMetadataBytes). The Android installer refuses a larger package.json or
+    # manifest.json; installed by other means, the package is skipped with only a log line. A
+    # larger per-build data file (<BUILD16>.json, data.json) is skipped too: the package loads
+    # without its points. Caught here, before any of that.
+    data_files = [
+        path
+        for path in sorted((staged / "dualscreen").glob("*.json"))
+        if path.name.lower() == "data.json" or re.fullmatch(r"[0-9A-Fa-f]{16}\.json", path.name)
+    ]
+    for metadata in (staged / "package.json", staged / "dualscreen" / "manifest.json", *data_files):
         size = metadata.stat().st_size
         if size > MAX_METADATA_BYTES:
             raise PackageError(
