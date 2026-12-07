@@ -76,6 +76,8 @@ This repository holds the companion source code, packages, documentation and scr
 
 Each companion supports exact game version in **Patch Version**. It checks the running build before it loads. On any other version it does not load and shows a notice, instead of reading memory it does not understand.
 
+The Hong Kong release of Star Ocean: The Second Story R is a separate SKU (title ID `0100C5601A2E2000`, update 1.1.0). Its companion is separate from the US row above; see [`packages/StarOceanTheSecondStoryRHK`](packages/StarOceanTheSecondStoryRHK/README.md).
+
 ## Install
 
 1. Install [Eden Duo](https://github.com/igawa6/eden-duo/releases), at least the version required in the companion’s release notes.
