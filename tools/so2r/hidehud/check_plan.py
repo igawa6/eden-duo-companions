@@ -6,10 +6,17 @@ relocated word a B / BL / ADRP / ADD as Eden expects). With the game's main (NSO
 
     python3 tools/so2r/hidehud/check_plan.py <load-plan.json> [main]
 """
-import json, struct, sys
+import argparse, json, struct, sys
 
-p = json.load(open(sys.argv[1]))
-assert p["format"] == 2 and p["title_id"] == "010065301A2E0000"
+ap = argparse.ArgumentParser()
+ap.add_argument("plan")
+ap.add_argument("main", nargs="?")
+ap.add_argument("--title")
+a = ap.parse_args()
+p = json.load(open(a.plan))
+assert p["format"] == 2
+if a.title:
+    assert p["title_id"] == a.title, (p["title_id"], a.title)
 assert len(p["build_id"]) == 64
 code = bytes.fromhex(p["guest_code"]["bytes"])
 assert len(code) % 4 == 0
@@ -24,9 +31,9 @@ for r in p["guest_code"]["relocations"]:
     assert w & m == v, r
 [hook] = p["patches"]
 assert hook["replacement"] == "00000014" and hook["relocations"][0]["target"] == "code"
-if len(sys.argv) > 2:
+if a.main:
     import lz4.block
-    raw = open(sys.argv[2], "rb").read()
+    raw = open(a.main, "rb").read()
     flags = struct.unpack_from("<I", raw, 0xC)[0]
     foff, moff, size = struct.unpack_from("<III", raw, 0x10)
     cs = struct.unpack_from("<I", raw, 0x60)[0]
