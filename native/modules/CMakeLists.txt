@@ -2035,3 +2035,23 @@ if(BUILD_TESTING AND NOT ANDROID)
             COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/ff6/test_manifest.py")
     endif()
 endif()
+
+# Hades II (base 5219053E5EB156BE + update v655360 A862861FA2EEEDEA): Lua 5.2 VM memory reader + SJSON + PKG/BNTX + Font.
+file(GLOB HADES2_LZ4_DIR LIST_DIRECTORIES true "${EDEN_CPM_CACHE}/lz4/*/lib")
+dsmod_add_module(dsmod-hades2 EXCLUDE_FROM_ALL TITLE 0100A00019DE0000
+    SOURCES 0100A00019DE0000.cpp hades2_lua.cpp hades2_lua.h hades2_reader.cpp hades2_reader.h
+        hades2_i18n.h hades2_sjson.cpp hades2_sjson.h hades2_art.cpp hades2_art.h hades2_pkg.cpp hades2_pkg.h
+        third_party/stb_truetype.h
+        "${HADES2_LZ4_DIR}/lz4.c"
+        "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+    INCLUDE_DIRECTORIES "${HADES2_LZ4_DIR}" "${EDEN_SOURCE_ROOT}/externals/bc_decoder"
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions)
+if(ANDROID)
+    target_link_libraries(dsmod-hades2 PRIVATE log)
+endif()
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-hades2-sjson KEEP_ASSERTS SOURCES hades2_sjson_test.cpp hades2_sjson.cpp hades2_sjson.h)
+    dsmod_add_test(dsmod-hades2-reader KEEP_ASSERTS
+        SOURCES hades2_reader_test.cpp hades2_reader.cpp hades2_reader.h hades2_i18n.h
+            hades2_lua.cpp hades2_lua.h hades2_sjson.cpp hades2_sjson.h)
+endif()
