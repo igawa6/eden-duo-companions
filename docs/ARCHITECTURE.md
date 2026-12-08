@@ -411,7 +411,8 @@ build implements. It is currently **19**, the version Eden Duo 1.2.0 ships.
 | 16 | Hold and drag on one widget; a module action returning false is Refused; `@sel:` / `@drag*` published before the taps; `read_romfs` from `create()` (romfs source `retry_ms`); module image keys up to 4096 characters; image `rotate` / `rotate_bind` / `pivot` / `scale_bind`, `tint` / `tint_bind` / `tint_colors`, `fill` stretch / tile / slice + `slice`, bar `fill_dir` + `image`; `@clock.*`, `@game.seconds` and derived `countdown` |
 | 17 | Widget type `chart`; derived `expr`; `auto_w`, value `group` / `group_sep`; `{i}` in every repeat string field; paged font atlases (`font_page_h`); controller focus mode (`nav`, page `nav_order`, `@nav.*`, HID pad gate); the `user:` source (`EDEN_DSMOD_CAP_SOURCE_USER`); manifest `settings`, the built-in `@settings` page and the `@back` page target |
 | 18 | Font refresh epochs (`__font_epoch`); fitted and centered labels; image scrollbars; marker size caps; parser and rendering fixes. Shipped in Eden Duo 1.1.0 |
-| 19 | Format-2 guest helpers (separate RX code, main/code relocations, mailbox epochs) with Ready/page/auxiliary lifecycle; exact bounded metadata reads (4 MiB) and transactional reload validation; plans stay 1 MiB, native libraries 64 MiB. Shipped in Eden Duo 1.2.0 |
+| 19 | Format-2 guest helpers (separate RX code, main/code relocations, mailbox epochs) with Ready/page/auxiliary lifecycle; exact bounded metadata reads (4 MiB; 8 MiB from 27) and transactional reload validation; plans stay 1 MiB, native libraries 64 MiB. Shipped in Eden Duo 1.2.0 |
+| 27 | Package metadata bound 8 MiB (4 MiB before); plans stay 1 MiB, native libraries 64 MiB. A package with a file over 4 MiB declares `min_runtime` 27 |
 
 - **How the requirement is read.** A package declares the oldest runtime it needs as
   `min_runtime`, in `manifest.json` and/or `package.json`. `PackageMinRuntime(manifest, package)`
@@ -479,7 +480,7 @@ per-widget draw times.
 | Save (read-only) | `eden_dsmod_get_save_extensions` → `configure(read_save_file)`, limited to the title's own save directory | Optional. No shipped module uses it yet |
 | Write batch | `eden_dsmod_get_write_extensions` → `configure(write_batch)`: up to 16 ops with expect-checks, applied as one unit with guest threads suspended | Optional |
 | Data (runtime 12) | `eden_dsmod_get_data_extensions` → `load_data`: bytes behind `module:` sources and `map.areas_src` | Optional; packages that rely on it set `min_runtime` 12 |
-| Load plan | `load_plan` in the manifest: load-time code patches and a guest mailbox | Plan JSON stays ≤1 MiB; runtime 19 metadata ≤4 MiB (runtime 18 discovery ≤1 MiB); format-2 helpers require `min_runtime` ≥19 |
+| Load plan | `load_plan` in the manifest: load-time code patches and a guest mailbox | Plan JSON stays ≤1 MiB; runtime 19 metadata ≤4 MiB (8 MiB from 27) (runtime 18 discovery ≤1 MiB); format-2 helpers require `min_runtime` ≥19 |
 | Guest service | `dsm:u` | IPC version 1 |
 
 Every extension has its own export symbol, version and hash (`dsmod_module_extensions.h`). None
