@@ -59,19 +59,32 @@ std::string TranslateWeaponForLang(std::string_view name, std::string_view lang,
     return cat.NameOr(name);
 }
 
-std::string TranslateRoomType(std::string_view raw, bool concise, std::string_view lang = "fr") {
+std::string TranslateRoomType(std::string_view raw, bool concise, std::string_view lang = "en") {
     const bool is_fr = lang.starts_with("fr");
     if (!is_fr) {
         if (raw.empty() || raw.starts_with("Hub")) return GetUiStrings(lang).at_crossroads;
         if (raw == "N_Hub") return "Ephyra Plaza";
+        if (raw.find("PreHub") != std::string_view::npos) return concise ? "Outskirts" : "Ephyra Outskirts";
+        if (raw.find("Opening") != std::string_view::npos || raw.find("Intro") != std::string_view::npos)
+            return concise ? "Entrance" : "Realm Entrance";
         if (raw.find("PreBoss") != std::string_view::npos) return concise ? "Pre-Boss" : "Guardian Antechamber";
-        if (raw.find("PostBoss") != std::string_view::npos || raw.find("Reprieve") != std::string_view::npos) return concise ? "Fountain" : "Reprieve Fountain";
+        if (raw.find("PostBoss") != std::string_view::npos || raw.find("Reprieve") != std::string_view::npos)
+            return concise ? "Fountain" : "Reprieve Fountain";
         if (raw.find("MiniBoss") != std::string_view::npos) return "Mini-Boss";
         if (raw.find("Boss") != std::string_view::npos) return "Guardian";
         if (raw.find("Shop") != std::string_view::npos) return concise ? "Shop" : "Charon's Shop";
         if (raw.find("Story") != std::string_view::npos) return "Encounter";
+        if (raw.find("Bridge") != std::string_view::npos) return concise ? "Bridge" : "Fields Bridge";
+        if (raw.find("Anomaly") != std::string_view::npos) return concise ? "Rift" : "Time Rift";
+        if (raw.find("DeathAreaRestored") != std::string_view::npos) return concise ? "Sanctum" : "Time Chamber";
+        if (raw.find("TwoExits") != std::string_view::npos) return concise ? "Fork" : "Tartarus Crossroads";
+        if (raw.find("Devotion") != std::string_view::npos) return "God Trial";
+        if (raw.find("Challenge") != std::string_view::npos) return "Trial";
+        if (raw.find("Minigame") != std::string_view::npos || raw.find("MiniGame") != std::string_view::npos)
+            return "Challenge";
+        if (raw.find("_Sub") != std::string_view::npos) return concise ? "Side" : "Side Chamber";
         if (raw.find("Combat") != std::string_view::npos) return concise ? "Combat" : "Combat Chamber";
-    }
+    } else {
     if (raw.empty())
         return concise ? "Croisee" : "Croisee des Chemins";
     if (raw == "N_Hub")
@@ -112,6 +125,7 @@ std::string TranslateRoomType(std::string_view raw, bool concise, std::string_vi
         return concise ? "Annexe" : "Salle Annexe";
     if (raw.find("Combat") != std::string_view::npos)
         return concise ? "Combat" : "Chambre de Combat";
+    }
     // Strip region prefix + trailing digits (e.g. N_Hub -> Hub) for any unexpected room code.
     std::string out(raw);
     if (out.size() > 2 && out[1] == '_' && std::isupper(static_cast<unsigned char>(out[0])))
@@ -121,7 +135,7 @@ std::string TranslateRoomType(std::string_view raw, bool concise, std::string_vi
     return out.empty() ? std::string(GetUiStrings(lang).room_word) : out;
 }
 
-std::string TranslateRewardName(std::string_view r, std::string_view lang = "fr", const SjsonCatalog* cat = nullptr) {
+std::string TranslateRewardName(std::string_view r, std::string_view lang = "en", const SjsonCatalog* cat = nullptr) {
     if (!lang.starts_with("fr")) {
         if (cat) {
             if (r.starts_with("MetaCurrency")) return cat->NameOr("MetaCurrency");
@@ -198,7 +212,7 @@ std::string TranslateRewardName(std::string_view r, std::string_view lang = "fr"
     return std::string(r);
 }
 
-const char* TranslateRarity(std::string_view r, std::string_view lang = "fr") {
+const char* TranslateRarity(std::string_view r, std::string_view lang = "en") {
     const auto& u = GetUiStrings(lang);
     if (r == "Common") return u.rar_common;
     if (r == "Rare") return u.rar_rare;
@@ -209,7 +223,7 @@ const char* TranslateRarity(std::string_view r, std::string_view lang = "fr") {
     return nullptr;
 }
 
-const char* TranslateSlot(std::string_view s, std::string_view lang = "fr") {
+const char* TranslateSlot(std::string_view s, std::string_view lang = "en") {
     const auto& u = GetUiStrings(lang);
     if (s == "Melee") return u.slot_attack;
     if (s == "Secondary") return u.slot_special;
@@ -301,7 +315,8 @@ struct GodInfo {
     const char* symbol; // GUI\Screens\BoonSelectSymbols\<symbol>
 };
 
-GodInfo InferGod(std::string_view raw_name, std::string_view icon_name) {
+GodInfo InferGod(std::string_view raw_name, std::string_view icon_name, std::string_view lang = "en") {
+    const bool is_fr = lang.starts_with("fr");
     auto has = [&](std::string_view pat) {
         return raw_name.find(pat) != std::string_view::npos ||
                icon_name.find(pat) != std::string_view::npos;
@@ -309,13 +324,13 @@ GodInfo InferGod(std::string_view raw_name, std::string_view icon_name) {
     if (has("Zeus")) return {"Zeus", "Zeus"};
     if (has("Poseidon")) return {"Poseidon", "Poseidon"};
     if (has("Aphrodite")) return {"Aphrodite", "Aphrodite"};
-    if (has("Apollo")) return {"Apollon", "Apollo"};
+    if (has("Apollo")) return {is_fr ? "Apollon" : "Apollo", "Apollo"};
     if (has("Ares")) return {"Ares", "Ares"};
     if (has("Artemis")) return {"Artemis", "Artemis"};
     if (has("Athena")) return {"Athena", "Athena"};
     if (has("Demeter")) return {"Demeter", "Demeter"};
-    if (has("Dionysus")) return {"Dionysos", "Dionysus"};
-    if (has("Hephaestus")) return {"Hephaistos", "Hephaestus"};
+    if (has("Dionysus")) return {is_fr ? "Dionysos" : "Dionysus", "Dionysus"};
+    if (has("Hephaestus")) return {is_fr ? "Hephaistos" : "Hephaestus", "Hephaestus"};
     if (has("Hera")) return {"Hera", "Hera"};
     if (has("Hermes")) return {"Hermes", "Hermes"};
     if (has("Hestia")) return {"Hestia", "Hestia"};
@@ -323,10 +338,10 @@ GodInfo InferGod(std::string_view raw_name, std::string_view icon_name) {
     if (has("Hades")) return {"Hades", "Hades"};
     if (has("WeaponUpgrade") || has("Hammer") || has("Dagger") || has("Staff") ||
         has("Axe") || has("Torch") || has("Lob") || has("Suit"))
-        return {"Dedale", "Hammer"};
+        return {is_fr ? "Dedale" : "Daedalus", "Hammer"};
     if (has("Spell") || has("Selene")) return {"Selene", "Pom"};
-    if (has("Keepsake")) return {"Souvenir", "Pom"};
-    return {"Olympe", "Pom"};
+    if (has("Keepsake")) return {GetUiStrings(lang).slot_keepsake, "Pom"};
+    return {is_fr ? "Olympe" : "Olympus", "Pom"};
 }
 
 std::string CleanNpcPortraitId(std::string_view raw) {
@@ -967,6 +982,7 @@ void Reader::Sample(const EdenDsmodHostApi& host) {
 
     // Publish live pre-game Version & Compatibility Verification status from frame 1
     auto publish_boot = [&](bool lua_ok, bool save_ok, bool bridge_ok) {
+        PublishUiStrings(host);
         if (host.publish_i64) {
             host.publish_i64(host.userdata, "boot.game_ready", save_ok ? 1 : 0);
             host.publish_i64(host.userdata, "boot.lua_ok", lua_ok ? 1 : 0);
@@ -982,27 +998,30 @@ void Reader::Sample(const EdenDsmodHostApi& host) {
             const char* ver_name =
                 (lua_state_offset_ == 0x54FDB20) ? "v1.0.141667 (Update)"
                 : (lua_state_offset_ == 0x5505290) ? "v1.0.131248 (Base)"
-                                                   : "Version inconnue";
+                                                   : Tr("Version inconnue", "Unknown version");
             char build_buf[80];
             std::snprintf(build_buf, sizeof(build_buf), "%s  -  %s", bid_hex, ver_name);
             host.publish_text(host.userdata, "boot.build_label", build_buf);
-            host.publish_text(host.userdata, "boot.mod_version", "v0.2.0  (ABI v1  -  Runtime 25)");
+            host.publish_text(host.userdata, "boot.mod_version", "v1.0.0  (ABI v1  -  Runtime 25)");
             host.publish_text(host.userdata, "boot.lua_status",
-                              lua_ok ? "VM Lua connectee" : "Initialisation de la VM Lua...");
-            char lang_buf[64];
+                              lua_ok ? Tr("VM Lua connectee", "Lua VM connected")
+                                     : Tr("Initialisation de la VM Lua...", "Initializing Lua VM..."));
+            char lang_buf[80];
             if (catalog_.IsLoaded()) {
-                std::snprintf(lang_buf, sizeof(lang_buf), "Langue %s  (%zu textes RomFS)",
+                std::snprintf(lang_buf, sizeof(lang_buf),
+                              Tr("Langue %s  (%zu textes RomFS)", "Language %s  (%zu RomFS texts)"),
                               active_lang_.c_str(), catalog_.Entries().size());
             } else {
-                std::snprintf(lang_buf, sizeof(lang_buf), "Chargement des textes RomFS...");
+                std::snprintf(lang_buf, sizeof(lang_buf), "%s",
+                              Tr("Chargement des textes RomFS...", "Loading RomFS texts..."));
             }
             host.publish_text(host.userdata, "boot.lang_status", lang_buf);
             host.publish_text(host.userdata, "boot.bridge_status",
-                              bridge_ok ? "Actif (Actions directes Croisee)"
-                                        : "Mode Lecture Seule (Pont optionnel)");
+                              bridge_ok ? Tr("Actif (Actions directes Croisee)", "Active (Crossroads direct actions)")
+                                        : Tr("Mode Lecture Seule (Pont optionnel)", "Read-Only Mode (Optional bridge)"));
             host.publish_text(host.userdata, "boot.save_status",
-                              save_ok ? "Sauvegarde chargee - Lancement..."
-                                      : "En attente du chargement de votre partie...");
+                              save_ok ? Tr("Sauvegarde chargee - Lancement...", "Save loaded - Launching...")
+                                      : Tr("En attente du chargement de votre partie...", "Waiting for save file to load..."));
         }
     };
 
@@ -1219,8 +1238,9 @@ void Reader::SampleRun(const EdenDsmodHostApi& host) {
                         continue;
                     chaos_on = true;
                     chaos_name = catalog_.NameOr(*raw);
-                    char rbuf[32];
-                    std::snprintf(rbuf, sizeof(rbuf), "%lld combat%s",
+                    char rbuf[40];
+                    std::snprintf(rbuf, sizeof(rbuf),
+                                  Tr("%lld combat%s", "%lld encounter%s"),
                                   static_cast<long long>(rem_uses), (rem_uses > 1) ? "s" : "");
                     chaos_rem = rbuf;
                     chaos_icon = "module:hades2:tex:GUI\\Screens\\BoonSelectSymbols\\Chaos";
@@ -1252,7 +1272,7 @@ void Reader::SampleRun(const EdenDsmodHostApi& host) {
                     });
                     chaos_desc = TruncateUtf8(CleanSjsonText(cdesc), 120);
                     if (chaos_desc.empty())
-                        chaos_desc = "Malus de Chaos actif jusqu'a expiration.";
+                        chaos_desc = Tr("Malus de Chaos actif jusqu'a expiration.", "Chaos Curse active until expiration.");
 
                     // Upcoming Chaos Blessing from OnExpire.TraitData.Name
                     if (auto oe = LuaReader::GetField(host, tv.val_u64, "OnExpire");
@@ -1262,12 +1282,12 @@ void Reader::SampleRun(const EdenDsmodHostApi& host) {
                             if (auto tn = LuaReader::GetField(host, td->val_u64, "Name");
                                 tn && tn->IsString()) {
                                 if (auto s = LuaReader::ReadString(host, tn->val_u64, 64); s && !s->empty())
-                                    chaos_reward = "Bonus ensuite : " + catalog_.NameOr(*s);
+                                    chaos_reward = std::string(Tr("Bonus ensuite : ", "Next blessing: ")) + catalog_.NameOr(*s);
                             }
                         }
                     }
                     if (chaos_reward.empty())
-                        chaos_reward = "Se transforme en Bienfait de Chaos";
+                        chaos_reward = Tr("Se transforme en Bienfait de Chaos", "Transforms into a Chaos Blessing");
                     break;
                 }
             }
@@ -1343,7 +1363,7 @@ void Reader::SampleRun(const EdenDsmodHostApi& host) {
                     hex_name = catalog_.NameOr(sp_id);
                     hex_desc = TruncateUtf8(CleanSjsonText(catalog_.DescOr(sp_id)), 260);
                     if (hex_desc.empty())
-                        hex_desc = "Malefice de Selene actif pendant cette traversee.";
+                        hex_desc = Tr("Malefice de Selene actif pendant cette traversee.", "Selene Hex active for this night.");
                 }
                 std::uint64_t td_tbl = 0;
                 if (cached_globals_) {
@@ -1442,12 +1462,12 @@ void Reader::SampleRun(const EdenDsmodHostApi& host) {
                                 boss_name = catalog_.NameOr(*s);
                         }
                         if (boss_name.empty())
-                            boss_name = "Gardien";
+                            boss_name = Tr("Gardien", "Guardian");
                         if (auto ph = LuaReader::GetField(host, ev.val_u64, "CurrentPhase");
                             ph && ph->IsNumber()) {
                             boss_phase = "Phase " + std::to_string(RoundI64(ph->AsNumber()));
                         } else if (boss_armor > 0) {
-                            boss_phase = "Armure : " + std::to_string(boss_armor);
+                            boss_phase = std::string(Tr("Armure : ", "Armor: ")) + std::to_string(boss_armor);
                         }
                     });
                 }
@@ -1500,7 +1520,7 @@ void Reader::SampleRun(const EdenDsmodHostApi& host) {
                     else if (weapon_raw == "WeaponSuit") wicon = "module:hades2:tex:Portraits\\Codex\\CodexPortrait_WeaponSuit";
                     host.publish_text(host.userdata, "run.weapon_icon", wicon);
                 } else {
-                    host.publish_text(host.userdata, "run.weapon", "Aucune arme");
+                    host.publish_text(host.userdata, "run.weapon", Tr("Aucune arme", "No arm"));
                 }
             }
             // Selene Hex (SlottedSpell)
@@ -1513,7 +1533,7 @@ void Reader::SampleRun(const EdenDsmodHostApi& host) {
                     }
                 }
             } else if (host.publish_text) {
-                host.publish_text(host.userdata, "run.spell", "Aucun malefice");
+                host.publish_text(host.userdata, "run.spell", Tr("Aucun malefice", "No hex"));
             }
         }
 
@@ -2110,7 +2130,7 @@ void Reader::SampleBoonsAndDuos(const EdenDsmodHostApi& host) {
             });
             row.desc = TruncateUtf8(CleanSjsonText(row.desc), 220);
             const char* tr_r = TranslateRarity(rarity_str, active_lang_);
-            row.rarity = tr_r ? tr_r : (is_hammer && rarity_str.empty() ? "Marteau" : rarity_str);
+            row.rarity = tr_r ? tr_r : (is_hammer && rarity_str.empty() ? Tr("Marteau", "Hammer") : rarity_str);
             if (auto st = LuaReader::GetField(host, tv.val_u64, "StackNum"); st && st->IsNumber())
                 row.level = std::max<std::int64_t>(1, RoundI64(st->AsNumber()));
             std::string raw_slot;
@@ -2128,55 +2148,56 @@ void Reader::SampleBoonsAndDuos(const EdenDsmodHostApi& host) {
                        raw_name->find(p) != std::string_view::npos;
             };
             if (is_hammer && raw_slot.empty()) {
-                row.slot = "Marteau de Dedale";
+                row.slot = Tr("Marteau de Dedale", "Daedalus Hammer");
                 row.slot_icon = "module:hades2:tex:GUI\\Screens\\BoonSelectSymbols\\Hammer";
             } else if (raw_slot == "Melee") {
-                row.slot = has_kw("Omega") ? "Attaque & Chargee (Omega)" : "Attaque normale";
+                row.slot = has_kw("Omega") ? Tr("Attaque & Chargee (Omega)", "Attack & Omega") : Tr("Attaque normale", "Attack");
                 row.slot_icon = "module:hades2:tex:GUI\\HUD\\PrimaryBoons\\SlotIcon_Attack";
             } else if (raw_slot == "Secondary") {
-                row.slot = has_kw("Omega") ? "Technique & Chargee (Omega)" : "Technique";
+                row.slot = has_kw("Omega") ? Tr("Technique & Chargee (Omega)", "Special & Omega") : Tr("Technique", "Special");
                 row.slot_icon = "module:hades2:tex:GUI\\HUD\\PrimaryBoons\\SlotIcon_Secondary";
             } else if (raw_slot == "Ranged") {
-                row.slot = has_kw("Omega") ? "Glyphe & Concentration (Omega)" : "Glyphe / Lancer";
+                row.slot = has_kw("Omega") ? Tr("Glyphe & Concentration (Omega)", "Cast & Omega") : Tr("Glyphe / Lancer", "Cast");
                 row.slot_icon = "module:hades2:tex:GUI\\HUD\\PrimaryBoons\\SlotIcon_Ranged";
             } else if (raw_slot == "Rush") {
-                row.slot = "Sprint / Ruee";
+                row.slot = Tr("Sprint / Ruee", "Sprint / Dash");
                 row.slot_icon = "module:hades2:tex:GUI\\HUD\\PrimaryBoons\\SlotIcon_Dash";
             } else if (raw_slot == "Mana") {
-                row.slot = "Concentration / Regen. Magie";
+                row.slot = Tr("Concentration / Regen. Magie", "Magick / Regen");
                 row.slot_icon = "module:hades2:tex:GUI\\HUD\\PrimaryBoons\\SlotIcon_Wrath";
             } else if (raw_slot == "Spell") {
-                row.slot = "Malefice (Selene)";
+                row.slot = Tr("Malefice (Selene)", "Hex (Selene)");
                 row.slot_icon = "module:hades2:tex:GUI\\Screens\\BoonIcons\\Selene_27";
-            } else if (has_kw("Attaque Omega")) {
-                row.slot = "Attaque chargee (Omega)";
+            } else if (has_kw("Attaque Omega") || has_kw("Omega Attack")) {
+                row.slot = Tr("Attaque chargee (Omega)", "Omega Attack");
                 row.slot_icon = "module:hades2:tex:GUI\\HUD\\PrimaryBoons\\SlotIcon_Attack";
-            } else if (has_kw("Technique Omega")) {
-                row.slot = "Technique chargee (Omega)";
+            } else if (has_kw("Technique Omega") || has_kw("Omega Special")) {
+                row.slot = Tr("Technique chargee (Omega)", "Omega Special");
                 row.slot_icon = "module:hades2:tex:GUI\\HUD\\PrimaryBoons\\SlotIcon_Secondary";
-            } else if (has_kw("Glyphe Omega")) {
-                row.slot = "Glyphe / Concentration (Omega)";
+            } else if (has_kw("Glyphe Omega") || has_kw("Omega Cast")) {
+                row.slot = Tr("Glyphe / Concentration (Omega)", "Omega Cast");
                 row.slot_icon = "module:hades2:tex:GUI\\HUD\\PrimaryBoons\\SlotIcon_Ranged";
-            } else if (has_kw("Attaque")) {
-                row.slot = "Sur Attaque";
+            } else if (has_kw("Attaque") || has_kw("Attack")) {
+                row.slot = Tr("Sur Attaque", "On Attack");
                 row.slot_icon = "module:hades2:tex:GUI\\HUD\\PrimaryBoons\\SlotIcon_Attack";
-            } else if (has_kw("Technique")) {
-                row.slot = "Sur Technique";
+            } else if (has_kw("Technique") || has_kw("Special")) {
+                row.slot = Tr("Sur Technique", "On Special");
                 row.slot_icon = "module:hades2:tex:GUI\\HUD\\PrimaryBoons\\SlotIcon_Secondary";
-            } else if (has_kw("Glyphe")) {
-                row.slot = "Sur Glyphe / Lancer";
+            } else if (has_kw("Glyphe") || has_kw("Cast")) {
+                row.slot = Tr("Sur Glyphe / Lancer", "On Cast");
                 row.slot_icon = "module:hades2:tex:GUI\\HUD\\PrimaryBoons\\SlotIcon_Ranged";
-            } else if (has_kw("Ruee") || has_kw("Elan")) {
-                row.slot = "Sur Sprint / Ruee";
+            } else if (has_kw("Ruee") || has_kw("Elan") || has_kw("Dash") || has_kw("Sprint")) {
+                row.slot = Tr("Sur Sprint / Ruee", "On Sprint / Dash");
                 row.slot_icon = "module:hades2:tex:GUI\\HUD\\PrimaryBoons\\SlotIcon_Dash";
-            } else if (has_kw("Magie")) {
-                row.slot = "Concentration / Magie";
+            } else if (has_kw("Magie") || has_kw("Magick")) {
+                row.slot = Tr("Concentration / Magie", "Magick / Channel");
                 row.slot_icon = "module:hades2:tex:GUI\\HUD\\PrimaryBoons\\SlotIcon_Wrath";
             } else {
-                row.slot = "Passif / Declenchement";
+                row.slot = Tr("Passif / Declenchement", "Passive / Trigger");
                 row.slot_icon = "module:hades2:tex:GUI\\Icons\\Omega";
             }
-            const GodInfo gi = is_hammer ? GodInfo{"Dedale", "Hammer"} : InferGod(*raw_name, raw_icon);
+            const GodInfo gi = is_hammer ? GodInfo{Tr("Dedale", "Daedalus"), "Hammer"}
+                                         : InferGod(*raw_name, raw_icon, active_lang_);
             row.god = gi.name;
             row.god_icon = std::string("module:hades2:tex:GUI\\Screens\\BoonSelectSymbols\\") + gi.symbol;
             row.slot_bg = RaritySlotPlaque(rarity_str);
@@ -2316,8 +2337,9 @@ void Reader::SampleBoonsAndDuos(const EdenDsmodHostApi& host) {
             // Record offering gods for Exit Door DUO! badges (Option 4)
             for (const auto& set : req.sets) {
                 if (!set.empty()) {
-                    const GodInfo gi = InferGod(set[0], "");
-                    if (std::string_view(gi.name) != "Olympe")
+                    const GodInfo gi = InferGod(set[0], "", active_lang_);
+                    if (std::string_view(gi.name) != "Olympe" &&
+                        std::string_view(gi.name) != "Olympus")
                         duo_ready_gods_.insert(gi.name);
                 }
             }
@@ -2400,8 +2422,9 @@ void Reader::SampleBoonsAndDuos(const EdenDsmodHostApi& host) {
         std::string duo_gods;
         for (const auto& grp : sel_duo->req->sets) {
             if (!grp.empty()) {
-                const GodInfo gi = InferGod(grp[0], "");
+                const GodInfo gi = InferGod(grp[0], "", active_lang_);
                 if (std::string_view(gi.name) != "Olympe" &&
+                    std::string_view(gi.name) != "Olympus" &&
                     duo_gods.find(gi.name) == std::string::npos) {
                     if (!duo_gods.empty()) duo_gods += " + ";
                     duo_gods += gi.name;
@@ -2436,7 +2459,7 @@ void Reader::SampleBoonsAndDuos(const EdenDsmodHostApi& host) {
                     }
                 }
                 if (ok) {
-                    options = "Acquis : " + matched;
+                    options = std::string(Tr("Acquis : ", "Owned: ")) + matched;
                 } else {
                     for (std::size_t j = 0; j < std::min<std::size_t>(2, grp.size()); ++j) {
                         if (!options.empty())
@@ -2560,10 +2583,11 @@ void Reader::SampleStuff(const EdenDsmodHostApi& host) {
             else if (chambers >= t2_cumul) rank = 3;
             else if (chambers >= t1) rank = 2;
 
+            const auto& u_ks = GetUiStrings(active_lang_);
             const char* cur_rarity_name =
-                (rank == 4) ? "Heroique" : (rank == 3) ? "Epique" : (rank == 2) ? "Rare" : "Commun";
+                (rank == 4) ? u_ks.rar_heroic : (rank == 3) ? u_ks.rar_epic : (rank == 2) ? u_ks.rar_rare : u_ks.rar_common;
             char rbuf[48];
-            std::snprintf(rbuf, sizeof(rbuf), "Rang %d (%s)", rank, cur_rarity_name);
+            std::snprintf(rbuf, sizeof(rbuf), "%s %d (%s)", u_ks.rank_lbl, rank, cur_rarity_name);
             host.publish_text(host.userdata, "stuff.keepsake_rank", rbuf);
 
             std::int64_t prog = 1, prog_max = 1;
@@ -2573,7 +2597,8 @@ void Reader::SampleStuff(const EdenDsmodHostApi& host) {
                 prog_max = std::max<std::int64_t>(1, t1);
                 const std::int64_t left = std::max<std::int64_t>(0, t1 - chambers);
                 const std::int64_t fights = double_adv ? (left + 1) / 2 : left;
-                std::snprintf(cbuf, sizeof(cbuf), "%lld / %lld (%lld restantes -> Rang 2)",
+                std::snprintf(cbuf, sizeof(cbuf),
+                              Tr("%lld / %lld (%lld restantes -> Rang 2)", "%lld / %lld (%lld left -> Rank 2)"),
                               static_cast<long long>(prog), static_cast<long long>(prog_max),
                               static_cast<long long>(fights));
             } else if (rank == 2) {
@@ -2581,11 +2606,13 @@ void Reader::SampleStuff(const EdenDsmodHostApi& host) {
                 prog_max = std::max<std::int64_t>(1, t2_step);
                 const std::int64_t left = std::max<std::int64_t>(0, t2_cumul - chambers);
                 const std::int64_t fights = double_adv ? (left + 1) / 2 : left;
-                std::snprintf(cbuf, sizeof(cbuf), "%lld / %lld (%lld restantes -> Rang 3)",
+                std::snprintf(cbuf, sizeof(cbuf),
+                              Tr("%lld / %lld (%lld restantes -> Rang 3)", "%lld / %lld (%lld left -> Rank 3)"),
                               static_cast<long long>(prog), static_cast<long long>(prog_max),
                               static_cast<long long>(fights));
             } else {
-                std::snprintf(cbuf, sizeof(cbuf), "%lld salles — Evolution Max !",
+                std::snprintf(cbuf, sizeof(cbuf),
+                              Tr("%lld salles — Evolution Max !", "%lld encounters — Max Rank!"),
                               static_cast<long long>(chambers));
             }
             if (host.publish_i64) {
@@ -2600,16 +2627,16 @@ void Reader::SampleStuff(const EdenDsmodHostApi& host) {
             }
             if (ks_stat.empty() && ks_trait_addr) {
                 if (auto arm = LuaReader::GetField(host, ks_trait_addr, "CurrentArmor"); arm && arm->IsNumber()) {
-                    ks_stat = "Armure actuelle : +" + std::to_string(RoundI64(arm->AsNumber()));
+                    ks_stat = std::string(Tr("Armure actuelle : +", "Current Armor: +")) + std::to_string(RoundI64(arm->AsNumber()));
                 } else if (auto ru = LuaReader::GetField(host, ks_trait_addr, "RemainingUses"); ru && ru->IsNumber()) {
-                    ks_stat = "Utilisations restantes : " + std::to_string(RoundI64(ru->AsNumber()));
+                    ks_stat = std::string(Tr("Utilisations restantes : ", "Remaining uses: ")) + std::to_string(RoundI64(ru->AsNumber()));
                 } else if (auto dmg = LuaReader::GetField(host, ks_trait_addr, "CurrentKeepsakeDamageBonus");
                            dmg && dmg->IsNumber()) {
-                    ks_stat = "Bonus degats : +" + std::to_string(RoundI64((dmg->AsNumber() - 1.0) * 100.0)) + "%";
+                    ks_stat = std::string(Tr("Bonus degats : +", "Damage bonus: +")) + std::to_string(RoundI64((dmg->AsNumber() - 1.0) * 100.0)) + "%";
                 }
             }
             host.publish_text(host.userdata, "stuff.keepsake_stat",
-                              ks_stat.empty() ? "Effet passif actif" : ks_stat.c_str());
+                              ks_stat.empty() ? Tr("Effet passif actif", "Active passive effect") : ks_stat.c_str());
 
             auto read_rarity_mult = [&](const char* rkey, double def) -> double {
                 const std::uint64_t src = td_entry ? td_entry : ks_trait_addr;
@@ -2643,9 +2670,9 @@ void Reader::SampleStuff(const EdenDsmodHostApi& host) {
                         if (dv->IsString()) {
                             if (auto s = LuaReader::ReadString(host, dv->val_u64, 48)) {
                                 if (ratio > 1.01 && k.find("Rarity") != std::string_view::npos) {
-                                    if (*s == "Commun" || *s == "Common") return "Rare";
-                                    if (*s == "Rare") return "Epique";
-                                    if (*s == "Epique" || *s == "Epic") return "Heroique";
+                                    if (*s == "Commun" || *s == "Common") return TranslateRarity("Rare", active_lang_);
+                                    if (*s == "Rare") return TranslateRarity("Epic", active_lang_);
+                                    if (*s == "Epique" || *s == "Epic") return TranslateRarity("Heroic", active_lang_);
                                 }
                                 return *s;
                             }
@@ -2659,7 +2686,7 @@ void Reader::SampleStuff(const EdenDsmodHostApi& host) {
                 return format_extract(k, 1.0);
             });
             if (kdesc.empty())
-                kdesc = "Effet du souvenir actif pendant votre traversee.";
+                kdesc = Tr("Effet du souvenir actif pendant votre traversee.", "Keepsake effect active during your night.");
             host.publish_text(host.userdata, "stuff.keepsake_desc",
                               TruncateUtf8(CleanSjsonText(kdesc), 280).c_str());
 
@@ -2667,7 +2694,9 @@ void Reader::SampleStuff(const EdenDsmodHostApi& host) {
             if (rank < 3) {
                 const char* cur_k = (rank == 1) ? "Common" : "Rare";
                 const char* nxt_k = (rank == 1) ? "Rare" : "Epic";
-                const char* nxt_fr = (rank == 1) ? "Rang 2 (Rare)" : "Rang 3 (Epique)";
+                const std::string nxt_lbl = (rank == 1)
+                    ? (std::string(u_ks.rank_lbl) + " 2 (" + u_ks.rar_rare + ")")
+                    : (std::string(u_ks.rank_lbl) + " 3 (" + u_ks.rar_epic + ")");
                 const double cur_m = read_rarity_mult(cur_k, rank == 1 ? 1.0 : 1.5);
                 const double nxt_m = read_rarity_mult(nxt_k, rank == 1 ? 1.5 : 2.0);
                 const double ratio = (cur_m > 0.0) ? (nxt_m / cur_m) : 1.5;
@@ -2675,32 +2704,35 @@ void Reader::SampleStuff(const EdenDsmodHostApi& host) {
                     return format_extract(k, ratio);
                 });
                 if (!nd.empty() && nd != kdesc)
-                    next_desc = std::string(nxt_fr) + " : " + CleanSjsonText(nd);
+                    next_desc = nxt_lbl + " : " + CleanSjsonText(nd);
                 else if (!ks_next.empty())
-                    next_desc = std::string(nxt_fr) + " : " + ks_next;
+                    next_desc = nxt_lbl + " : " + ks_next;
                 else
-                    next_desc = std::string("Prochain palier : ") + nxt_fr + " (x" +
+                    next_desc = std::string(Tr("Prochain palier : ", "Next tier: ")) + nxt_lbl + " (x" +
                                 std::to_string(static_cast<int>(std::llround(nxt_m * 100.0))) + "% base)";
             } else {
-                next_desc = "Rang maximum atteint : tous les bonus de ce Souvenir sont debloques.";
+                next_desc = Tr("Rang maximum atteint : tous les bonus de ce Souvenir sont debloques.",
+                               "Max rank reached: all bonuses of this Keepsake are unlocked.");
             }
             host.publish_text(host.userdata, "stuff.keepsake_next",
                               TruncateUtf8(next_desc, 260).c_str());
         } else {
-            host.publish_text(host.userdata, "stuff.keepsake", "Aucun souvenir");
+            host.publish_text(host.userdata, "stuff.keepsake", Tr("Aucun souvenir", "No Keepsake"));
             host.publish_text(host.userdata, "stuff.keepsake_icon",
                               "module:hades2:tex:GUI\\Screens\\BoonSelectSymbols\\Pom");
             host.publish_text(host.userdata, "stuff.keepsake_rank", "-");
-            host.publish_text(host.userdata, "stuff.keepsake_chambers", "0 / 25 salles");
+            host.publish_text(host.userdata, "stuff.keepsake_chambers", Tr("0 / 25 salles", "0 / 25 encounters"));
             if (host.publish_i64) {
                 host.publish_i64(host.userdata, "stuff.keepsake_prog", 0);
                 host.publish_i64(host.userdata, "stuff.keepsake_prog_max", 25);
             }
-            host.publish_text(host.userdata, "stuff.keepsake_stat", "Aucun souvenir equipe");
+            host.publish_text(host.userdata, "stuff.keepsake_stat", Tr("Aucun souvenir equipe", "No Keepsake equipped"));
             host.publish_text(host.userdata, "stuff.keepsake_desc",
-                              "Selectionnez un Souvenir dans l'armoire de la Croisee.");
+                              Tr("Selectionnez un Souvenir dans l'armoire de la Croisee.",
+                                 "Select a Keepsake at the display case in the Crossroads."));
             host.publish_text(host.userdata, "stuff.keepsake_next",
-                              "Prochain palier disponible apres equipement.");
+                              Tr("Prochain palier disponible apres equipement.",
+                                 "Next tier available after equipping."));
         }
 
         // Unlocked Keepsakes list (for direct switching via Lua bridge in Crossroads)
@@ -2829,13 +2861,15 @@ void Reader::SampleStuff(const EdenDsmodHostApi& host) {
                 : catalog_.DescOr(kd.id);
             kdesc = TruncateUtf8(CleanSjsonText(kdesc), 220);
             if (kdesc.empty())
-                kdesc = "Souvenir equipable a la Croisee des Chemins.";
+                kdesc = Tr("Souvenir equipable a la Croisee des Chemins.", "Equippable Keepsake at the Crossroads.");
+            const auto& u_krow = GetUiStrings(active_lang_);
             KsRow row;
             row.canonical_id = ki + 1;
             row.equipped = is_eq;
             row.rank = r;
             row.name = catalog_.NameOr(kd.id);
-            row.rank_lbl = (r == 3) ? "Rang 3 (Epique)" : (r == 2) ? "Rang 2 (Rare)" : "Rang 1 (Commun)";
+            row.rank_lbl = std::string(u_krow.rank_lbl) + " " + std::to_string(r) + " (" +
+                           ((r == 3) ? u_krow.rar_epic : (r == 2) ? u_krow.rar_rare : u_krow.rar_common) + ")";
             row.icon = std::move(kicon);
             row.desc = std::move(kdesc);
             unlocked_ks.push_back(std::move(row));
@@ -2921,37 +2955,47 @@ void Reader::SampleStuff(const EdenDsmodHostApi& host) {
         return LookupResourceIcon(host, cached_globals_, rid);
     };
 
-    static constexpr std::pair<const char*, const char*> kReagents[]{
-        {"MetaCardPointsCommon", "Cendres"},
-        {"MemPointsCommon", "Psyche"},
-        {"CardUpgradePoints", "Poussiere de Lune"},
-        {"WeaponPointsRare", "Cauchemar"},
-        {"OreFSilver", "Argent"},
-        {"OreGLime", "Calcaire"},
-        {"OreNBronze", "Bronze"},
-        {"PlantFMoly", "Moly"},
+    struct ReagentDef {
+        const char* key;
+        const char* fr_fb;
+        const char* en_fb;
+    };
+    static constexpr ReagentDef kReagents[]{
+        {"MetaCardPointsCommon", "Cendres", "Ash"},
+        {"MemPointsCommon", "Psyche", "Psyche"},
+        {"CardUpgradePoints", "Poussiere de Lune", "Moon Dust"},
+        {"WeaponPointsRare", "Cauchemar", "Nightmare"},
+        {"OreFSilver", "Argent", "Silver"},
+        {"OreGLime", "Calcaire", "Limestone"},
+        {"OreNBronze", "Bronze", "Bronze"},
+        {"PlantFMoly", "Moly", "Moly"},
     };
     std::uint64_t res_tbl = 0;
     if (auto res = LuaReader::GetField(host, cached_game_state_, "Resources");
         res && res->IsTable()) {
         res_tbl = res->val_u64;
         int idx = 0;
-        for (const auto& [key, label] : kReagents) {
+        for (const auto& rd : kReagents) {
             std::int64_t count = 0;
-            if (auto v = LuaReader::GetField(host, res_tbl, key); v && v->IsNumber())
+            if (auto v = LuaReader::GetField(host, res_tbl, rd.key); v && v->IsNumber())
                 count = RoundI64(v->AsNumber());
-            PublishIndexedText(host, "stuff.reagents", idx, "name", label);
-            PublishIndexedText(host, "stuff.reagents", idx, "icon", lookup_res_icon(key));
+            std::string rname = catalog_.NameOr(rd.key);
+            if (rname == rd.key)
+                rname = Tr(rd.fr_fb, rd.en_fb);
+            PublishIndexedText(host, "stuff.reagents", idx, "name", rname);
+            PublishIndexedText(host, "stuff.reagents", idx, "icon", lookup_res_icon(rd.key));
             PublishIndexedI64(host, "stuff.reagents", idx, "count", count);
             ++idx;
         }
     }
 
     // Full paginated Inventory (all owned Resources: currencies, mining ores, plants, seeds, boss drops)
+    const auto& u_inv = GetUiStrings(active_lang_);
     struct InvItem {
         std::string id;
         std::string name;
         std::string cat;
+        int cat_code = 0; // 0=currencies, 1=mining, 2=farming, 3=boss
         std::string icon;
         std::int64_t count = 0;
     };
@@ -2963,14 +3007,19 @@ void Reader::SampleStuff(const EdenDsmodHostApi& host) {
             const std::int64_t cnt = RoundI64(val.AsNumber());
             if (cnt <= 0)
                 return;
-            std::string cat = "Monnaie";
-            if (key.starts_with("Ore"))
-                cat = "Minage";
-            else if (key.starts_with("Plant") || key.find("Seed") != std::string_view::npos)
-                cat = "Culture";
-            else if (key.starts_with("Mixer"))
-                cat = "Boss";
-            inv_all.push_back(InvItem{std::string(key), catalog_.NameOr(key), cat,
+            int cat_code = 0;
+            std::string cat = u_inv.cat_currencies;
+            if (key.starts_with("Ore")) {
+                cat_code = 1;
+                cat = u_inv.cat_mining;
+            } else if (key.starts_with("Plant") || key.find("Seed") != std::string_view::npos) {
+                cat_code = 2;
+                cat = u_inv.cat_farming;
+            } else if (key.starts_with("Mixer")) {
+                cat_code = 3;
+                cat = Tr("Boss", "Guardian");
+            }
+            inv_all.push_back(InvItem{std::string(key), catalog_.NameOr(key), cat, cat_code,
                                       lookup_res_icon(key), cnt});
         });
     }
@@ -2980,7 +3029,7 @@ void Reader::SampleStuff(const EdenDsmodHostApi& host) {
         return a.name < b.name;
     });
 
-    static constexpr const char* kInvCats[]{"Tout", "Minage", "Culture", "Monnaies"};
+    const char* kInvCats[4]{u_inv.all_lbl, u_inv.cat_mining, u_inv.cat_farming, u_inv.cat_currencies};
     if (host.publish_text)
         host.publish_text(host.userdata, "inv.category", kInvCats[inv_cat_ % 4]);
     if (host.publish_i64) {
@@ -2993,9 +3042,9 @@ void Reader::SampleStuff(const EdenDsmodHostApi& host) {
     std::vector<const InvItem*> inv_filt;
     for (const auto& it : inv_all) {
         if (inv_cat_ == 0 ||
-            (inv_cat_ == 1 && it.cat == "Minage") ||
-            (inv_cat_ == 2 && it.cat == "Culture") ||
-            (inv_cat_ == 3 && (it.cat == "Monnaie" || it.cat == "Boss"))) {
+            (inv_cat_ == 1 && it.cat_code == 1) ||
+            (inv_cat_ == 2 && it.cat_code == 2) ||
+            (inv_cat_ == 3 && (it.cat_code == 0 || it.cat_code == 3))) {
             inv_filt.push_back(&it);
         }
     }
@@ -3023,6 +3072,7 @@ void Reader::SampleStuff(const EdenDsmodHostApi& host) {
         std::string status;
         std::string yield;
         std::int64_t ready = 0;
+        bool is_empty = false;
     };
     std::uint64_t garden_seeds_tbl = 0;
     std::vector<std::int64_t> plot_order;
@@ -3054,10 +3104,11 @@ void Reader::SampleStuff(const EdenDsmodHostApi& host) {
                     seed_id = *s;
             }
             if (seed_id.empty()) {
-                pr.name = "Parcelle vide";
+                pr.is_empty = true;
+                pr.name = Tr("Parcelle vide", "Empty Plot");
                 pr.icon = "module:hades2:tex:GUI\\Screens\\CriticalItemShop\\Icons\\cauldron_soil";
-                pr.status = "Prete a planter";
-                pr.yield = "Planter a la Croisee";
+                pr.status = Tr("Prete a planter", "Ready to plant");
+                pr.yield = Tr("Planter a la Croisee", "Plant at Crossroads");
                 plots.push_back(std::move(pr));
                 return;
             }
@@ -3082,7 +3133,7 @@ void Reader::SampleStuff(const EdenDsmodHostApi& host) {
                             if (auto ar = LuaReader::GetField(host, ro_arr[out_idx].val_u64, "AddResources");
                                 ar && ar->IsTable()) {
                                 if (auto pid = LuaReader::FirstStringKey(host, ar->val_u64)) {
-                                    pr.yield = "Donne : " + catalog_.NameOr(*pid);
+                                    pr.yield = std::string(Tr("Donne : ", "Yields: ")) + catalog_.NameOr(*pid);
                                 }
                             }
                         }
@@ -3090,22 +3141,25 @@ void Reader::SampleStuff(const EdenDsmodHostApi& host) {
                 }
             }
             if (pr.yield.empty())
-                pr.yield = (seed_id == "SeedMystery") ? "Plante aleatoire" : "Culture en pousse";
+                pr.yield = (seed_id == "SeedMystery")
+                               ? Tr("Plante aleatoire", "Mystery plant")
+                               : Tr("Culture en pousse", "Growing crop");
 
             auto rem_tv = LuaReader::GetField(host, pv.val_u64, "GrowTimeRemaining");
             const bool has_rem = (rem_tv && rem_tv->IsNumber());
             const std::int64_t rem_val = has_rem ? RoundI64(rem_tv->AsNumber()) : -1;
             if (has_rem && rem_val > 0) {
-                char buf[40];
-                std::snprintf(buf, sizeof(buf), "Fin dans %lld combat%s",
+                char buf[48];
+                std::snprintf(buf, sizeof(buf),
+                              Tr("Fin dans %lld combat%s", "%lld encounter%s left"),
                               static_cast<long long>(rem_val), (rem_val > 1) ? "s" : "");
                 pr.status = buf;
             } else if ((has_rem && rem_val <= 0) ||
                        IsTrueBoolField(host, pv.val_u64, "ReadyForHarvest")) {
                 pr.ready = 1;
-                pr.status = "Prete a recolter !";
+                pr.status = Tr("Prete a recolter !", "Ready to harvest!");
             } else {
-                pr.status = "En pousse";
+                pr.status = Tr("En pousse", "Growing");
             }
             plots.push_back(std::move(pr));
         });
@@ -3127,7 +3181,7 @@ void Reader::SampleStuff(const EdenDsmodHostApi& host) {
     for (const auto& p : plots) {
         if (p.ready)
             ++ready_cnt;
-        if (p.name != "Parcelle vide")
+        if (!p.is_empty)
             ++planted_cnt;
     }
     if (host.publish_i64) {
@@ -3196,9 +3250,12 @@ void Reader::SampleStuff(const EdenDsmodHostApi& host) {
                     }
                 }
             }
-            std::string plant_lbl = sd.plant_id ? catalog_.NameOr(sd.plant_id) : "Plante mystere";
-            char tbuf[48];
-            std::snprintf(tbuf, sizeof(tbuf), "%d combats (%s)", gtime, plant_lbl.c_str());
+            std::string plant_lbl = sd.plant_id ? catalog_.NameOr(sd.plant_id)
+                                              : Tr("Plante mystere", "Mystery plant");
+            char tbuf[56];
+            std::snprintf(tbuf, sizeof(tbuf),
+                          Tr("%d combat%s (%s)", "%d encounter%s (%s)"),
+                          gtime, (gtime > 1) ? "s" : "", plant_lbl.c_str());
             avail_seeds.push_back(SeedRow{
                 catalog_.NameOr(sd.id),
                 lookup_res_icon(sd.id),
@@ -3413,9 +3470,16 @@ void Reader::SampleRelations(const EdenDsmodHostApi& host) {
 }
 
 void Reader::SampleCodex(const EdenDsmodHostApi& host) {
-    static constexpr const char* kCats[]{"Tout", "Dieux", "Personnages", "Ennemis"};
+    const auto& u_cdx = GetUiStrings(active_lang_);
+    static constexpr const char* kCatKeys[]{"Tout", "Dieux", "Personnages", "Ennemis"};
+    const char* kCatLabels[4]{u_cdx.all_lbl, u_cdx.olympians, u_cdx.characters, u_cdx.enemies};
+    auto translate_cat = [&](std::string_view key) -> const char* {
+        if (key == "Dieux") return u_cdx.olympians;
+        if (key == "Ennemis") return u_cdx.enemies;
+        return u_cdx.characters;
+    };
     if (host.publish_text)
-        host.publish_text(host.userdata, "codex.category", kCats[codex_cat_ % 4]);
+        host.publish_text(host.userdata, "codex.category", kCatLabels[codex_cat_ % 4]);
     if (host.publish_i64) {
         for (int c = 0; c < 4; ++c) {
             char key[16];
@@ -3425,7 +3489,7 @@ void Reader::SampleCodex(const EdenDsmodHostApi& host) {
     }
 
     std::vector<const CodexItem*> filtered;
-    const char* want_cat = kCats[codex_cat_ % 4];
+    const char* want_cat = kCatKeys[codex_cat_ % 4];
     for (const auto& item : codex_items_) {
         if (codex_cat_ == 0 || item.category == want_cat)
             filtered.push_back(&item);
@@ -3454,7 +3518,7 @@ void Reader::SampleCodex(const EdenDsmodHostApi& host) {
             host.publish_i64(host.userdata, "codex.sel.on", 1);
         if (host.publish_text) {
             host.publish_text(host.userdata, "codex.sel.name", csel->title.c_str());
-            host.publish_text(host.userdata, "codex.sel.cat", csel->category.c_str());
+            host.publish_text(host.userdata, "codex.sel.cat", translate_cat(csel->category));
             host.publish_text(host.userdata, "codex.sel.icon", csel->icon.c_str());
             host.publish_text(host.userdata, "codex.sel.desc", csel->desc.c_str());
         }
@@ -3550,9 +3614,9 @@ void Reader::SampleArcana(const EdenDsmodHostApi& host) {
                             cost_parts += std::to_string(q) + " " + catalog_.NameOr(rname);
                         });
                         if (!cost_parts.empty())
-                            cr.upgrade_info = "Ameliorer : " + cost_parts;
+                            cr.upgrade_info = std::string(Tr("Ameliorer : ", "Upgrade: ")) + cost_parts;
                     } else if (lvl >= cr.max_rank) {
-                        cr.upgrade_info = "Rang maximum";
+                        cr.upgrade_info = Tr("Rang maximum", "Max Rank");
                     }
                 }
             }
@@ -3574,27 +3638,28 @@ void Reader::SampleArcana(const EdenDsmodHostApi& host) {
         if (!desc_str.empty())
             cr.desc = TruncateUtf8(CleanSjsonText(desc_str), 220);
         if (lvl >= cr.max_rank) {
-            cr.next_bonus = "Bonus au maximum";
+            cr.next_bonus = Tr("Bonus au maximum", "Bonus maxed");
         } else if (td_ent) {
             const std::string cur_v = ExtractTraitPrimaryStatAtRank(host, td_ent, static_cast<int>(lvl));
             const std::string nxt_v = ExtractTraitPrimaryStatAtRank(host, td_ent, static_cast<int>(lvl + 1));
+            const char* r_word = GetUiStrings(active_lang_).rank_lbl;
             if (!nxt_v.empty() && nxt_v != cur_v) {
-                cr.next_bonus = "Rang " + std::to_string(lvl + 1) + " : " + nxt_v +
-                                (cur_v.empty() ? "" : (" (actuel : " + cur_v + ")"));
+                cr.next_bonus = std::string(r_word) + " " + std::to_string(lvl + 1) + " : " + nxt_v +
+                                (cur_v.empty() ? "" : (std::string(Tr(" (actuel : ", " (current: ")) + cur_v + ")"));
             } else if (!nxt_v.empty()) {
-                cr.next_bonus = "Rang " + std::to_string(lvl + 1) + " : " + nxt_v;
+                cr.next_bonus = std::string(r_word) + " " + std::to_string(lvl + 1) + " : " + nxt_v;
             }
         }
         if (eq) {
-            cr.status = "Equipee";
+            cr.status = Tr("Equipee", "Equipped");
             ++equipped_cnt;
             ++unlocked_cnt;
             grasp_used += cr.cost;
         } else if (unl) {
-            cr.status = "Debloquee";
+            cr.status = Tr("Debloquee", "Unlocked");
             ++unlocked_cnt;
         } else {
-            cr.status = "Verrouillee";
+            cr.status = Tr("Verrouillee", "Locked");
         }
         cards.push_back(std::move(cr));
     };
@@ -3679,7 +3744,8 @@ void Reader::SampleArcana(const EdenDsmodHostApi& host) {
             host.publish_text(host.userdata, "arcana.sel.next_cost", cards[sel].upgrade_info.c_str());
             host.publish_text(host.userdata, "arcana.sel.next_bonus", cards[sel].next_bonus.c_str());
             host.publish_text(host.userdata, "arcana.sel.btn_label",
-                              cards[sel].equipped ? "Desactiver (Croisee)" : "Activer (Croisee)");
+                              cards[sel].equipped ? Tr("Desactiver (Croisee)", "Unequip (Hub)")
+                                                  : Tr("Activer (Croisee)", "Equip (Hub)"));
         }
     } else if (host.publish_i64) {
         host.publish_i64(host.userdata, "arcana.sel.on", 0);
@@ -3861,12 +3927,13 @@ void Reader::SampleArmory(const EdenDsmodHostApi& host) {
                 const int extra = aspect_extra_ranks.count(ad.id) ? aspect_extra_ranks[ad.id] : 0;
                 ar.rank = std::clamp(1 + extra, 1, 5);
                 char sbuf[40];
-                std::snprintf(sbuf, sizeof(sbuf), "%sRang %d / 5",
-                              ar.equipped ? "Equipe - " : "", ar.rank);
+                std::snprintf(sbuf, sizeof(sbuf), "%s%s %d / 5",
+                              ar.equipped ? Tr("Equipe - ", "Equipped - ") : "",
+                              ui_arm.rank_lbl, ar.rank);
                 ar.status = sbuf;
             } else {
                 ar.rank = 0;
-                ar.status = "Verrouille";
+                ar.status = Tr("Verrouille", "Locked");
             }
 
             std::string raw_ic = ad.def_icon;
@@ -3886,18 +3953,20 @@ void Reader::SampleArmory(const EdenDsmodHostApi& host) {
             std::string raw_desc = CleanSjsonText(
                 FormatTraitDescAtRank(host, catalog_, td_ent, ad.id, std::max(1, ar.rank)));
             if (raw_desc.empty())
-                raw_desc = "Aspect nocturne ameliorable a la Croisee.";
+                raw_desc = Tr("Aspect nocturne ameliorable a la Croisee.", "Nocturnal Aspect upgradable at the Crossroads.");
             ar.full_desc = TruncateUtf8(raw_desc, 320);
             ar.desc = TruncateUtf8(raw_desc, 140);
             for (int r = 1; r <= 5; ++r) {
                 std::string sv = ExtractTraitPrimaryStatAtRank(host, td_ent, r);
                 char tbuf[96];
                 if (!sv.empty()) {
-                    std::snprintf(tbuf, sizeof(tbuf), "Rang %d (%s) : %s%s", r, kRankLabels[r - 1],
-                                  sv.c_str(), (ar.rank == r) ? "  [Actuel]" : "");
+                    std::snprintf(tbuf, sizeof(tbuf), "%s %d (%s) : %s%s", ui_arm.rank_lbl, r,
+                                  kRankLabels[r - 1], sv.c_str(),
+                                  (ar.rank == r) ? Tr("  [Actuel]", "  [Current]") : "");
                 } else {
-                    std::snprintf(tbuf, sizeof(tbuf), "Rang %d (%s)%s", r, kRankLabels[r - 1],
-                                  (ar.rank == r) ? "  [Actuel]" : "");
+                    std::snprintf(tbuf, sizeof(tbuf), "%s %d (%s)%s", ui_arm.rank_lbl, r,
+                                  kRankLabels[r - 1],
+                                  (ar.rank == r) ? Tr("  [Actuel]", "  [Current]") : "");
                 }
                 ar.tiers[r - 1] = tbuf;
             }
@@ -3905,13 +3974,13 @@ void Reader::SampleArmory(const EdenDsmodHostApi& host) {
         }
 
         if (!unlocked) {
-            wr.status = "Verrouillee";
-            wr.active_aspect = "A forger";
+            wr.status = Tr("Verrouillee", "Locked");
+            wr.active_aspect = Tr("A forger", "Unforged");
         } else {
             wr.active_aspect = catalog_.NameOr(active_asp);
             char buf[40];
             std::snprintf(buf, sizeof(buf), "%s%d / 4 Aspects",
-                          wr.equipped ? "Equipee - " : "", unlocked_asps);
+                          wr.equipped ? Tr("Equipee - ", "Equipped - ") : "", unlocked_asps);
             wr.status = buf;
         }
         weapons.push_back(std::move(wr));
@@ -4002,38 +4071,39 @@ void Reader::SampleArmory(const EdenDsmodHostApi& host) {
     struct FamDef {
         const char* id;
         const char* icon;
-        const char* def_tool;
+        const char* def_tool_fr;
+        const char* def_tool_en;
         const char* tool_icon;
         const char* upgs[3];
         const char* upg_icons[3];
     };
     static constexpr FamDef kFamiliars[5]{
         {"FrogFamiliar", "module:hades2:tex:GUI\\Screens\\FamiliarIcons\\familiars_frog_01",
-         "Tablette d'Exorcisme", "module:hades2:tex:GUI\\Icons\\ExorcismBook",
+         "Tablette d'Exorcisme", "Tablet of Peace", "module:hades2:tex:GUI\\Icons\\ExorcismBook",
          {"FrogHealthBonus", "FrogUses", "FrogDamage"},
          {"module:hades2:tex:GUI\\Screens\\FamiliarIcons\\frog_healthbonus",
           "module:hades2:tex:GUI\\Screens\\FamiliarIcons\\frog_uses",
           "module:hades2:tex:GUI\\Screens\\FamiliarIcons\\frog_damage"}},
         {"CatFamiliar", "module:hades2:tex:GUI\\Screens\\FamiliarIcons\\familiars_cat_01",
-         "Canne a Peche", "module:hades2:tex:GUI\\Icons\\FishingRod",
+         "Canne a Peche", "Rod of Fishing", "module:hades2:tex:GUI\\Icons\\FishingRod",
          {"CatLastStandHeal", "CatUses", "CatAttack"},
          {"module:hades2:tex:GUI\\Screens\\FamiliarIcons\\cat_laststandheal",
           "module:hades2:tex:GUI\\Screens\\FamiliarIcons\\cat_uses",
           "module:hades2:tex:GUI\\Screens\\FamiliarIcons\\cat_attack"}},
         {"RavenFamiliar", "module:hades2:tex:GUI\\Screens\\FamiliarIcons\\familiars_raven_01",
-         "Pioche", "module:hades2:tex:GUI\\Icons\\Pickaxe",
+         "Pioche", "Crescent Pick", "module:hades2:tex:GUI\\Icons\\Pickaxe",
          {"RavenCritChanceBonus", "RavenUses", "RavenAttack"},
          {"module:hades2:tex:GUI\\Screens\\FamiliarIcons\\raven_critchancebonus",
           "module:hades2:tex:GUI\\Screens\\FamiliarIcons\\raven_uses",
           "module:hades2:tex:GUI\\Screens\\FamiliarIcons\\raven_attack"}},
         {"HoundFamiliar", "module:hades2:tex:GUI\\Screens\\FamiliarIcons\\familiars_hound_01",
-         "Pelle", "module:hades2:tex:GUI\\Icons\\Shovel",
+         "Pelle", "Silver Spade", "module:hades2:tex:GUI\\Icons\\Shovel",
          {"HoundManaBonus", "HoundUses", "HoundAttack"},
          {"module:hades2:tex:GUI\\Screens\\FamiliarIcons\\hound_manabonus",
           "module:hades2:tex:GUI\\Screens\\FamiliarIcons\\hound_uses",
           "module:hades2:tex:GUI\\Screens\\FamiliarIcons\\hound_attack"}},
         {"PolecatFamiliar", "module:hades2:tex:GUI\\Screens\\FamiliarIcons\\familiars_polecat_01",
-         "Recolte Rapide", "module:hades2:tex:GUI\\Icons\\Gather",
+         "Recolte Rapide", "Quick Gather", "module:hades2:tex:GUI\\Icons\\Gather",
          {"PolecatDodgeBonus", "PolecatUses", "PolecatDamage"},
          {"module:hades2:tex:GUI\\Screens\\FamiliarIcons\\polecat_dodgebonus",
           "module:hades2:tex:GUI\\Screens\\FamiliarIcons\\polecat_uses",
@@ -4066,7 +4136,7 @@ void Reader::SampleArmory(const EdenDsmodHostApi& host) {
         FamRow fr;
         fr.name = catalog_.NameOr(fd.id);
         fr.icon = fd.icon;
-        fr.tool = fd.def_tool;
+        fr.tool = Tr(fd.def_tool_fr, fd.def_tool_en);
         fr.tool_icon = fd.tool_icon;
         if (fam_data_tbl) {
             if (auto fe = LuaReader::GetField(host, fam_data_tbl, fd.id); fe && fe->IsTable()) {
@@ -4107,10 +4177,10 @@ void Reader::SampleArmory(const EdenDsmodHostApi& host) {
             fr.total_rank += rank;
             if (rank > 0) {
                 char ubuf[32];
-                std::snprintf(ubuf, sizeof(ubuf), "Rang %d / 3", rank);
+                std::snprintf(ubuf, sizeof(ubuf), "%s %d / 3", ui_arm.rank_lbl, rank);
                 ur.status = ubuf;
             } else {
-                ur.status = fr.unlocked ? "Non ameliore" : "Verrouille";
+                ur.status = fr.unlocked ? Tr("Non ameliore", "Not upgraded") : Tr("Verrouille", "Locked");
             }
             std::uint64_t fam_td_ent = 0;
             if (fam_shop_tbl && trait_data_tbl) {
@@ -4131,18 +4201,18 @@ void Reader::SampleArmory(const EdenDsmodHostApi& host) {
                 : catalog_.DescOr(base_id);
             udesc = CleanSjsonText(udesc);
             if (udesc.empty())
-                udesc = "Amelioration du familier achetable au Chaudron.";
+                udesc = Tr("Amelioration du familier achetable au Chaudron.", "Familiar upgrade unlocked at the Crossroads.");
             ur.full_desc = TruncateUtf8(udesc, 320);
             ur.desc = TruncateUtf8(udesc, 140);
             for (int r = 1; r <= 3; ++r) {
                 std::string sv = ExtractTraitPrimaryStatAtRank(host, fam_td_ent, r);
                 char tbuf[96];
                 if (!sv.empty()) {
-                    std::snprintf(tbuf, sizeof(tbuf), "Rang %d / 3 : %s%s", r, sv.c_str(),
-                                  (rank == r) ? "  [Actuel]" : "");
+                    std::snprintf(tbuf, sizeof(tbuf), "%s %d / 3 : %s%s", ui_arm.rank_lbl, r, sv.c_str(),
+                                  (rank == r) ? Tr("  [Actuel]", "  [Current]") : "");
                 } else {
-                    std::snprintf(tbuf, sizeof(tbuf), "Rang %d / 3%s", r,
-                                  (rank == r) ? "  [Actuel]" : "");
+                    std::snprintf(tbuf, sizeof(tbuf), "%s %d / 3%s", ui_arm.rank_lbl, r,
+                                  (rank == r) ? Tr("  [Actuel]", "  [Current]") : "");
                 }
                 ur.tiers[r - 1] = tbuf;
             }
@@ -4150,11 +4220,12 @@ void Reader::SampleArmory(const EdenDsmodHostApi& host) {
         }
 
         if (!fr.unlocked) {
-            fr.status = "Non lie";
+            fr.status = Tr("Non lie", "Unbonded");
         } else {
             char sbuf[40];
-            std::snprintf(sbuf, sizeof(sbuf), "%sNiv. %d / 9",
-                          fr.equipped ? "Equipe - " : "", fr.total_rank);
+            std::snprintf(sbuf, sizeof(sbuf), "%s%s %d / 9",
+                          fr.equipped ? Tr("Equipe - ", "Equipped - ") : "",
+                          Tr("Niv.", "Lv."), fr.total_rank);
             fr.status = sbuf;
         }
         familiars.push_back(std::move(fr));
@@ -4225,7 +4296,7 @@ void Reader::SampleFates(const EdenDsmodHostApi& host) {
             if (auto s = LuaReader::ReadString(host, b->val_u64, 64))
                 host.publish_text(host.userdata, "fates.bounty", catalog_.NameOr(*s).c_str());
         } else {
-            host.publish_text(host.userdata, "fates.bounty", "Aucun defi de Chaos");
+            host.publish_text(host.userdata, "fates.bounty", Tr("Aucun defi de Chaos", "No Chaos Trial"));
         }
     }
     if (!cached_game_state_)
@@ -4247,6 +4318,7 @@ void Reader::SampleFates(const EdenDsmodHostApi& host) {
         std::string reward_icon;
         std::string desc;
         std::vector<FateReq> reqs;
+        bool is_complete = false;
     };
     std::uint64_t quest_data_tbl = 0;
     if (cached_globals_) {
@@ -4304,7 +4376,8 @@ void Reader::SampleFates(const EdenDsmodHostApi& host) {
         FateRow row;
         row.id = std::string(qid);
         row.name = catalog_.NameOr(qid);
-        row.status = is_complete ? "Prete" : "Active";
+        row.is_complete = is_complete;
+        row.status = is_complete ? Tr("Prete", "Ready") : Tr("Active", "Active");
 
         std::string first_goal_str;
         std::uint64_t qd_entry = 0;
@@ -4415,7 +4488,8 @@ void Reader::SampleFates(const EdenDsmodHostApi& host) {
                         const std::int64_t cur = has_count ? std::max<std::int64_t>(0, count_val) : 0;
                         const bool ok = cur >= goal;
                         char buf[64];
-                        std::snprintf(buf, sizeof(buf), "Progression : %lld / %lld",
+                        std::snprintf(buf, sizeof(buf),
+                                      Tr("Progression : %lld / %lld", "Progress: %lld / %lld"),
                                       static_cast<long long>(std::min(cur, goal)),
                                       static_cast<long long>(goal));
                         row.reqs.push_back(FateReq{buf, ok});
@@ -4476,14 +4550,14 @@ void Reader::SampleFates(const EdenDsmodHostApi& host) {
             }
 
             if (is_complete) {
-                row.progress = "Prete";
+                row.progress = Tr("Prete", "Ready");
             } else if (req_total > 0) {
                 row.progress = std::to_string(req_done) + " / " + std::to_string(req_total);
             } else {
-                row.progress = "Active";
+                row.progress = Tr("Active", "Active");
             }
         } else {
-            row.reward = "Recompense des Moires";
+            row.reward = Tr("Recompense des Moires", "Fates Reward");
             row.reward_icon = "module:hades2:tex:GUI\\Screens\\CriticalItemShop\\Icons\\cauldron_fatescroll";
             row.progress = row.status;
         }
@@ -4494,13 +4568,14 @@ void Reader::SampleFates(const EdenDsmodHostApi& host) {
             return {};
         });
         if (desc.empty())
-            desc = "Accomplissez les conditions de cette prophetie pour obtenir sa recompense.";
+            desc = Tr("Accomplissez les conditions de cette prophetie pour obtenir sa recompense.",
+                      "Fulfill the conditions of this prophecy to claim its reward.");
         row.desc = TruncateUtf8(CleanSjsonText(desc), 260);
         active.push_back(std::move(row));
     });
     std::sort(active.begin(), active.end(), [](const FateRow& a, const FateRow& b) {
-        if (a.status != b.status)
-            return a.status == "Prete";
+        if (a.is_complete != b.is_complete)
+            return a.is_complete > b.is_complete;
         return a.name < b.name;
     });
 
@@ -4554,6 +4629,7 @@ void Reader::SampleFates(const EdenDsmodHostApi& host) {
 }
 
 void Reader::SamplePath(const EdenDsmodHostApi& host) {
+    const auto& u_p0 = GetUiStrings(active_lang_);
     if (!cached_current_run_) {
         if (host.publish_i64) {
             host.publish_i64(host.userdata, "path.actor_on", 1);
@@ -4561,13 +4637,13 @@ void Reader::SamplePath(const EdenDsmodHostApi& host) {
             host.publish_i64(host.userdata, "path.bonus_count", 0);
         }
         if (host.publish_text) {
-            host.publish_text(host.userdata, "path.room", "Croisee des Chemins");
-            host.publish_text(host.userdata, "path.actor_name", "Hecate & Allies");
-            host.publish_text(host.userdata, "path.actor_sub", "Croisee des Chemins");
+            host.publish_text(host.userdata, "path.room", u_p0.at_crossroads);
+            host.publish_text(host.userdata, "path.actor_name", Tr("Hecate & Allies", "Hecate & Allies"));
+            host.publish_text(host.userdata, "path.actor_sub", u_p0.at_crossroads);
             host.publish_text(host.userdata, "path.actor_icon",
                               "module:hades2:tex:Portraits\\Codex\\CodexPortrait_Hecate");
-            host.publish_text(host.userdata, "path.bonus_name", "Aucun bonus");
-            host.publish_text(host.userdata, "path.bonus_sub", "Sanctuaire hors traversee");
+            host.publish_text(host.userdata, "path.bonus_name", Tr("Aucun bonus", "No bonus"));
+            host.publish_text(host.userdata, "path.bonus_sub", Tr("Sanctuaire hors traversee", "Sanctum (outside night)"));
             host.publish_text(host.userdata, "path.bonus_icon",
                               "module:hades2:tex:GUI\\Screens\\Codex\\Icon-Places");
         }
@@ -4619,87 +4695,87 @@ void Reader::SamplePath(const EdenDsmodHostApi& host) {
         const bool is_miniboss_room = (rname.find("MiniBoss") != std::string_view::npos);
 
         if (is_boss_room) {
-            out_label = "Gardien (Boss)";
+            out_label = Tr("Gardien (Boss)", "Guardian (Boss)");
             out_icon = "module:hades2:tex:GUI\\Icons\\RoomReward\\SubIcon_Boss";
         } else if (is_preboss_room && loot_name.empty() && (rw_type.empty() || rw_type == "Shop")) {
-            out_label = "Boutique de Charon";
+            out_label = Tr("Boutique de Charon", "Charon's Shop");
             out_icon = "module:hades2:tex:Items\\Loot\\PreviewOnly\\Shop";
         } else if (!loot_name.empty()) {
-            const GodInfo gi = InferGod(loot_name, "");
+            const GodInfo gi = InferGod(loot_name, "", active_lang_);
             if (loot_name == "TrialUpgrade") {
-                out_label = "Porte du Chaos";
+                out_label = Tr("Porte du Chaos", "Chaos Gate");
                 out_icon = "module:hades2:tex:Items\\Loot\\PreviewOnly\\Mystery_Chaos";
             } else if (loot_name == "WeaponUpgrade") {
-                out_label = "Marteau de Dedale";
+                out_label = Tr("Marteau de Dedale", "Daedalus Hammer");
                 out_icon = "module:hades2:tex:Items\\Loot\\WeaponUpgrade_Preview";
             } else if (loot_name == "SpellDrop") {
-                out_label = "Malefice de Selene";
+                out_label = Tr("Malefice de Selene", "Selene Hex");
                 out_icon = "module:hades2:tex:GUI\\Screens\\BoonIcons\\Selene_27";
             } else {
-                out_label = std::string("Bienfait : ") + gi.name;
+                out_label = std::string(Tr("Bienfait : ", "Boon: ")) + gi.name;
                 out_icon = std::string("module:hades2:tex:GUI\\Screens\\BoonSelectSymbols\\") + gi.symbol;
             }
         } else if (rw_type == "Devotion") {
             std::string godA, godB;
             if (enc_tbl) {
                 if (auto la = LuaReader::GetField(host, enc_tbl, "LootAName"); la && la->IsString()) {
-                    if (auto s = LuaReader::ReadString(host, la->val_u64, 32)) godA = InferGod(*s, "").name;
+                    if (auto s = LuaReader::ReadString(host, la->val_u64, 32)) godA = InferGod(*s, "", active_lang_).name;
                 }
                 if (auto lb = LuaReader::GetField(host, enc_tbl, "LootBName"); lb && lb->IsString()) {
-                    if (auto s = LuaReader::ReadString(host, lb->val_u64, 32)) godB = InferGod(*s, "").name;
+                    if (auto s = LuaReader::ReadString(host, lb->val_u64, 32)) godB = InferGod(*s, "", active_lang_).name;
                 }
             }
             out_label = (!godA.empty() && !godB.empty())
-                            ? ("Epreuve : " + godA + " / " + godB)
-                            : "Epreuve des Dieux";
+                            ? (std::string(Tr("Epreuve : ", "Trial: ")) + godA + " / " + godB)
+                            : Tr("Epreuve des Dieux", "Trial of the Gods");
             out_icon = "module:hades2:tex:GUI\\Icons\\TraitExchange";
         } else if (rw_type == "Boon") {
-            out_label = "Bienfait";
+            out_label = Tr("Bienfait", "Boon");
             out_icon = "module:hades2:tex:GUI\\Icons\\RandomLoot";
         } else if (rw_type.starts_with("StackUpgrade") || rw_type == "StoreRewardRandomStack") {
-            out_label = "Pomme de Puissance";
+            out_label = Tr("Pomme de Puissance", "Pom of Power");
             out_icon = "module:hades2:tex:GUI\\Screens\\BoonSelectSymbols\\Pom";
         } else if (rw_type == "WeaponUpgrade" || rw_type == "WeaponUpgradeDrop" || rw_type == "ChaosWeaponUpgrade") {
-            out_label = "Marteau de Dedale";
+            out_label = Tr("Marteau de Dedale", "Daedalus Hammer");
             out_icon = "module:hades2:tex:Items\\Loot\\WeaponUpgrade_Preview";
         } else if (rw_type == "HermesUpgrade") {
-            out_label = "Bienfait : Hermes";
+            out_label = Tr("Bienfait : Hermes", "Boon: Hermes");
             out_icon = "module:hades2:tex:GUI\\Screens\\BoonSelectSymbols\\Hermes";
         } else if (rw_type == "TrialUpgrade") {
-            out_label = "Porte du Chaos";
+            out_label = Tr("Porte du Chaos", "Chaos Gate");
             out_icon = "module:hades2:tex:Items\\Loot\\PreviewOnly\\Mystery_Chaos";
         } else if (rw_type == "SpellDrop") {
-            out_label = "Malefice de Selene";
+            out_label = Tr("Malefice de Selene", "Selene Hex");
             out_icon = "module:hades2:tex:GUI\\Screens\\BoonIcons\\Selene_27";
         } else if (rw_type.find("Talent") != std::string_view::npos) {
-            out_label = "Chemin des Etoiles";
+            out_label = Tr("Chemin des Etoiles", "Path of Stars");
             out_icon = "module:hades2:tex:Items\\Loot\\TalentDrop\\TalentDrop0055";
         } else if (rw_type == "BlindBoxLoot" || rw_type == "RandomLoot" || rw_type == "BoostedRandomLoot") {
-            out_label = "Bienfait Mystere";
+            out_label = Tr("Bienfait Mystere", "Mystery Boon");
             out_icon = "module:hades2:tex:Items\\Loot\\WrappedBoon";
         } else if (rw_type == "MaxHealth" || rw_type.starts_with("MaxHealthDrop") || rw_type.starts_with("EmptyMaxHealth")) {
-            out_label = "Vie Max";
+            out_label = Tr("Vie Max", "Centaur Heart");
             out_icon = "module:hades2:tex:Items\\Loot\\MaxHealthDrop_Preview";
         } else if (rw_type == "RoomRewardHealDrop" || rw_type == "HealDrop" || rw_type == "HealBigDrop") {
-            out_label = "Soin";
+            out_label = Tr("Soin", "Heal");
             out_icon = "module:hades2:tex:GUI\\Icons\\Life";
         } else if (rw_type == "MaxMana" || rw_type.starts_with("MaxManaDrop")) {
-            out_label = "Magie Max";
+            out_label = Tr("Magie Max", "Soul Tonic");
             out_icon = "module:hades2:tex:Items\\Loot\\MaxManaDrop_Preview";
         } else if (rw_type == "Money" || rw_type.starts_with("RoomMoney")) {
-            out_label = "Obolles d'Or";
+            out_label = Tr("Obolles d'Or", "Gold Crowns");
             out_icon = "module:hades2:tex:GUI\\Icons\\Currency_Big";
         } else if (rw_type == "Shop" || rname.find("Shop") != std::string_view::npos) {
-            out_label = "Boutique de Charon";
+            out_label = Tr("Boutique de Charon", "Charon's Shop");
             out_icon = "module:hades2:tex:Items\\Loot\\PreviewOnly\\Shop";
         } else if (rw_type == "Story" || rname.find("Story") != std::string_view::npos) {
-            out_label = "Rencontre";
+            out_label = Tr("Rencontre", "Encounter");
             out_icon = "module:hades2:tex:Items\\Loot\\PreviewOnly\\Story";
         } else if (rw_type.starts_with("MetaCurrency")) {
-            out_label = "Ossements";
+            out_label = Tr("Ossements", "Bones");
             out_icon = "module:hades2:tex:Items\\Resources\\Common\\MetaCurrency";
         } else if (rw_type.starts_with("MetaCardPoints")) {
-            out_label = "Cendres d'Arcane";
+            out_label = Tr("Cendres d'Arcane", "Ash");
             out_icon = "module:hades2:tex:Items\\Resources\\Common\\MetaCardPointsCommon";
         } else if (rw_type.starts_with("MemPoints")) {
             out_label = "Psyche";
@@ -4708,14 +4784,14 @@ void Reader::SamplePath(const EdenDsmodHostApi& host) {
             out_label = "Nectar";
             out_icon = "module:hades2:tex:GUI\\Icons\\Gift";
         } else if (rw_type.starts_with("ArmorBoost") || rw_type.starts_with("ArmorBigBoost")) {
-            out_label = "Armure";
+            out_label = Tr("Armure", "Armor");
             out_icon = "module:hades2:tex:GUI\\Screens\\ShopIcons\\Shop_51";
         } else if (rw_type == "ElementalBoost" || rw_type == "FireBoost" || rw_type == "WaterBoost" ||
                    rw_type == "AirBoost" || rw_type == "EarthBoost") {
-            out_label = "Essence Elementaire";
+            out_label = Tr("Essence Elementaire", "Element");
             out_icon = "module:hades2:tex:GUI\\Icons\\ManaCrystal";
         } else if (rw_type == "ClockworkGoal") {
-            out_label = "Chambre du Tartare";
+            out_label = Tr("Chambre du Tartare", "Tartarus Chamber");
             out_icon = "module:hades2:tex:GUI\\Icons\\RoomReward\\SubIcon_Boss";
         } else {
             out_label = TranslateRewardName(rw_type, active_lang_, &catalog_);
@@ -4820,8 +4896,8 @@ void Reader::SamplePath(const EdenDsmodHostApi& host) {
     std::string actor_name, actor_sub, actor_icon;
     const bool is_hub = cur_rname.starts_with("Hub") || cur_rname.starts_with("DeathArea");
     if (is_hub) {
-        actor_name = "Hecate & Allies";
-        actor_sub = "Croisee des Chemins";
+        actor_name = Tr("Hecate & Allies", "Hecate & Allies");
+        actor_sub = u_p0.at_crossroads;
         actor_icon = resolve_npc_portrait("Hecate");
     } else {
         // Check active NPCs / Bosses in ActiveEnemies
@@ -4883,15 +4959,15 @@ void Reader::SamplePath(const EdenDsmodHostApi& host) {
         if (!found_npc_name.empty()) {
             actor_name = found_npc_name;
             if (found_npc_clean == "Charon")
-                actor_sub = "Boutique de Charon";
+                actor_sub = Tr("Boutique de Charon", "Charon's Shop");
             else if (cur_enc_name.find("Combat") != std::string::npos)
-                actor_sub = "Allie de Combat";
+                actor_sub = Tr("Allie de Combat", "Combat Ally");
             else
-                actor_sub = "Personnage en Rencontre";
+                actor_sub = Tr("Personnage en Rencontre", "Encounter Character");
             actor_icon = resolve_npc_portrait(found_npc_raw);
         } else if (!found_boss_name.empty()) {
             actor_name = found_boss_name;
-            actor_sub = "Gardien de la Chambre";
+            actor_sub = Tr("Gardien de la Chambre", "Region Guardian");
             actor_icon = resolve_npc_portrait(found_boss_clean);
         } else if (cur_enc_name.starts_with("Devotion") || cur_rw_type == "Devotion") {
             std::string godA, godB, symA = "Pom";
@@ -4899,20 +4975,20 @@ void Reader::SamplePath(const EdenDsmodHostApi& host) {
                 std::string la = read_str_field(cur_enc_tbl, "LootAName", 32);
                 std::string lb = read_str_field(cur_enc_tbl, "LootBName", 32);
                 if (!la.empty()) {
-                    const GodInfo gi = InferGod(la, "");
+                    const GodInfo gi = InferGod(la, "", active_lang_);
                     godA = gi.name;
                     symA = gi.symbol;
                 }
                 if (!lb.empty())
-                    godB = InferGod(lb, "").name;
+                    godB = InferGod(lb, "", active_lang_).name;
             }
-            actor_name = (!godA.empty() && !godB.empty()) ? (godA + " & " + godB) : "Dieux de l'Olympe";
-            actor_sub = "Epreuve des Dieux";
+            actor_name = (!godA.empty() && !godB.empty()) ? (godA + " & " + godB) : Tr("Dieux de l'Olympe", "Olympian Gods");
+            actor_sub = Tr("Epreuve des Dieux", "Trial of the Gods");
             actor_icon = "module:hades2:tex:GUI\\Screens\\BoonSelectSymbols\\" + symA;
         } else if (cur_enc_name.starts_with("Shop") || cur_enc_name == "BridgeShop" ||
                    cur_enc_name == "TyphonShop" || cur_rw_type == "Shop") {
             actor_name = "Charon";
-            actor_sub = "Boutique de Charon";
+            actor_sub = Tr("Boutique de Charon", "Charon's Shop");
             actor_icon = resolve_npc_portrait("Charon");
         } else {
             // Check encounter allies by encounter name (ArtemisCombat, NemesisCombat, HeraclesCombat, IcarusCombat, AthenaCombat, Story_*)
@@ -4939,7 +5015,9 @@ void Reader::SamplePath(const EdenDsmodHostApi& host) {
                     if (disp.starts_with("NPC_"))
                         disp = catalog_.NameOr(npc_key);
                     actor_name = disp;
-                    actor_sub = (std::string_view(pat).starts_with("Story_")) ? "Rencontre" : "Allie en Salle";
+                    actor_sub = (std::string_view(pat).starts_with("Story_"))
+                                    ? Tr("Rencontre", "Encounter")
+                                    : Tr("Allie en Salle", "Chamber Ally");
                     actor_icon = resolve_npc_portrait(npc_key);
                     break;
                 }
@@ -4962,45 +5040,52 @@ void Reader::SamplePath(const EdenDsmodHostApi& host) {
         }
         const std::string god_loot = !active_loot_name.empty() ? active_loot_name : cur_force_loot;
         if (actor_name.empty() && !god_loot.empty()) {
-            const GodInfo gi = InferGod(god_loot, "");
+            const GodInfo gi = InferGod(god_loot, "", active_lang_);
             if (god_loot == "TrialUpgrade") {
                 actor_name = "Chaos";
-                actor_sub = active_loot_name.empty() ? "Bienfait du Chaos" : "Chaos (A recuperer)";
+                actor_sub = active_loot_name.empty() ? Tr("Bienfait du Chaos", "Chaos Blessing")
+                                                     : Tr("Chaos (A recuperer)", "Chaos (Pick up)");
                 actor_icon = "module:hades2:tex:GUI\\Screens\\BoonSelectSymbols\\Chaos";
             } else if (god_loot == "SpellDrop") {
                 actor_name = "Selene";
-                actor_sub = active_loot_name.empty() ? "Malefice en salle" : "Selene (A recuperer)";
+                actor_sub = active_loot_name.empty() ? Tr("Malefice en salle", "Hex in room")
+                                                     : Tr("Selene (A recuperer)", "Selene (Pick up)");
                 actor_icon = "module:hades2:tex:GUI\\Screens\\BoonIcons\\Selene_27";
             } else if (god_loot == "WeaponUpgrade") {
-                actor_name = "Dedale";
-                actor_sub = active_loot_name.empty() ? "Marteau en salle" : "Marteau (A recuperer)";
+                actor_name = Tr("Dedale", "Daedalus");
+                actor_sub = active_loot_name.empty() ? Tr("Marteau en salle", "Hammer in room")
+                                                     : Tr("Marteau (A recuperer)", "Hammer (Pick up)");
                 actor_icon = "module:hades2:tex:GUI\\Screens\\BoonSelectSymbols\\Hammer";
-            } else if (std::string_view(gi.name) != "Olympe") {
+            } else if (std::string_view(gi.name) != "Olympe" &&
+                       std::string_view(gi.name) != "Olympus") {
                 actor_name = gi.name;
-                actor_sub = active_loot_name.empty() ? "Dieu en salle (Combat)" : "Bienfait a recuperer";
+                actor_sub = active_loot_name.empty() ? Tr("Dieu en salle (Combat)", "God in room (Combat)")
+                                                     : Tr("Bienfait a recuperer", "Boon to claim");
                 actor_icon = std::string("module:hades2:tex:GUI\\Screens\\BoonSelectSymbols\\") + gi.symbol;
             }
         }
         if (actor_name.empty()) {
             if (cur_rw_type == "HermesUpgrade") {
                 actor_name = "Hermes";
-                actor_sub = "Dieu de la Vitesse";
+                actor_sub = Tr("Dieu de la Vitesse", "God of Swiftness");
                 actor_icon = "module:hades2:tex:GUI\\Screens\\BoonSelectSymbols\\Hermes";
             } else if (cur_rw_type == "TrialUpgrade") {
                 actor_name = "Chaos";
-                actor_sub = "Porte du Chaos";
+                actor_sub = Tr("Porte du Chaos", "Chaos Gate");
                 actor_icon = "module:hades2:tex:GUI\\Screens\\BoonSelectSymbols\\Chaos";
             } else if (cur_rw_type == "SpellDrop") {
                 actor_name = "Selene";
-                actor_sub = "Malefice de Selene";
+                actor_sub = Tr("Malefice de Selene", "Selene Hex");
                 actor_icon = "module:hades2:tex:GUI\\Screens\\BoonIcons\\Selene_27";
             } else if (cur_rw_type == "WeaponUpgrade" || cur_rw_type == "WeaponUpgradeDrop") {
-                actor_name = "Dedale";
-                actor_sub = "Marteau d'Amelioration";
+                actor_name = Tr("Dedale", "Daedalus");
+                actor_sub = Tr("Marteau d'Amelioration", "Upgrade Hammer");
                 actor_icon = "module:hades2:tex:GUI\\Screens\\BoonSelectSymbols\\Hammer";
             } else {
-                actor_name = "Aucun Dieu / PNJ";
-                actor_sub = (cur_rname.find("Combat") != std::string::npos) ? "Chambre de combat" : "Salle tranquille";
+                actor_name = Tr("Aucun Dieu / PNJ", "No God / NPC");
+                actor_sub = (cur_rname.find("Combat") != std::string::npos)
+                                ? Tr("Chambre de combat", "Combat chamber")
+                                : Tr("Salle tranquille", "Quiet chamber");
                 actor_icon = "module:hades2:tex:GUI\\Screens\\Codex\\Icon-Unseen";
             }
         }
@@ -5028,18 +5113,18 @@ void Reader::SamplePath(const EdenDsmodHostApi& host) {
 
     if (cr_tbl && !is_hub) {
         if (IsTrueBoolField(host, cr_tbl, "ForceSecretDoor"))
-            push_bonus("Porte du Chaos", "module:hades2:tex:Items\\Loot\\PreviewOnly\\Mystery_Chaos", false);
+            push_bonus(Tr("Porte du Chaos", "Chaos Gate"), "module:hades2:tex:Items\\Loot\\PreviewOnly\\Mystery_Chaos", false);
 
         auto check_room_obj = [&](const char* key, const char* label, const char* icon) {
             if (auto ov = LuaReader::GetField(host, cr_tbl, key); ov && ov->IsTable()) {
                 push_bonus(label, icon, is_object_used(ov->val_u64));
             }
         };
-        check_room_obj("WellShop", "Puits de Charon", "module:hades2:tex:Items\\Loot\\PreviewOnly\\Shop");
-        check_room_obj("SurfaceShop", "Autel d'Hermes", "module:hades2:tex:GUI\\Screens\\BoonSelectSymbols\\Hermes");
-        check_room_obj("SellTraitShop", "Bassin de Purification", "module:hades2:tex:GUI\\Icons\\ReRoll");
-        check_room_obj("MetaRewardStand", "Autel d'Offrande", "module:hades2:tex:Items\\Resources\\Common\\MetaCurrency");
-        check_room_obj("ChallengeSwitch", "Coffre Infernal", "module:hades2:tex:GUI\\Icons\\Currency_Big");
+        check_room_obj("WellShop", Tr("Puits de Charon", "Well of Charon"), "module:hades2:tex:Items\\Loot\\PreviewOnly\\Shop");
+        check_room_obj("SurfaceShop", Tr("Autel d'Hermes", "Shrine of Hermes"), "module:hades2:tex:GUI\\Screens\\BoonSelectSymbols\\Hermes");
+        check_room_obj("SellTraitShop", Tr("Bassin de Purification", "Pool of Purging"), "module:hades2:tex:GUI\\Icons\\ReRoll");
+        check_room_obj("MetaRewardStand", Tr("Autel d'Offrande", "Offering Altar"), "module:hades2:tex:Items\\Resources\\Common\\MetaCurrency");
+        check_room_obj("ChallengeSwitch", Tr("Coffre Infernal", "Infernal Trove"), "module:hades2:tex:GUI\\Icons\\Currency_Big");
     }
 
     std::unordered_set<std::int64_t> req_obj_ids;
@@ -5066,24 +5151,24 @@ void Reader::SamplePath(const EdenDsmodHostApi& host) {
                     if (oname.empty())
                         return;
                     if (oname == "SecretDoor")
-                        push_bonus("Porte du Chaos", "module:hades2:tex:Items\\Loot\\PreviewOnly\\Mystery_Chaos", used);
+                        push_bonus(Tr("Porte du Chaos", "Chaos Gate"), "module:hades2:tex:Items\\Loot\\PreviewOnly\\Mystery_Chaos", used);
                     else if (oname == "HealthFountain" || oname == "ManaFountain")
-                        push_bonus("Fontaine de Soin", "module:hades2:tex:GUI\\Icons\\Life", used);
+                        push_bonus(Tr("Fontaine de Soin", "Healing Fountain"), "module:hades2:tex:GUI\\Icons\\Life", used);
                     else if (oname == "PickaxePoint")
-                        push_bonus("Minerai (Pioche)", "module:hades2:tex:GUI\\Icons\\Pickaxe", used);
+                        push_bonus(Tr("Minerai (Pioche)", "Ore Outcrop (Pick)"), "module:hades2:tex:GUI\\Icons\\Pickaxe", used);
                     else if (oname == "ShovelPoint")
-                        push_bonus("Graine (Pelle)", "module:hades2:tex:GUI\\Icons\\Shovel", used);
+                        push_bonus(Tr("Graine (Pelle)", "Dig Spot (Spade)"), "module:hades2:tex:GUI\\Icons\\Shovel", used);
                     else if (oname == "ExorcismPoint")
-                        push_bonus("Ombre (Tablette)", "module:hades2:tex:GUI\\Icons\\ExorcismBook",
+                        push_bonus(Tr("Ombre (Tablette)", "Lost Shade (Tablet)"), "module:hades2:tex:GUI\\Icons\\ExorcismBook",
                                    used || (cr_tbl && IsTrueBoolField(host, cr_tbl, "ExorcismPointUsed")));
                     else if (oname == "FishingPoint")
-                        push_bonus("Point de Peche", "module:hades2:tex:GUI\\Icons\\FishingRod",
+                        push_bonus(Tr("Point de Peche", "Fishing Point"), "module:hades2:tex:GUI\\Icons\\FishingRod",
                                    used || (cr_tbl && IsTrueBoolField(host, cr_tbl, "FishingPointUsed")));
                     else if (oname == "HarvestPoint")
-                        push_bonus("Plante a Recolter", "module:hades2:tex:GUI\\Icons\\Gather",
+                        push_bonus(Tr("Plante a Recolter", "Plant to Harvest"), "module:hades2:tex:GUI\\Icons\\Gather",
                                    used || (cr_tbl && IsTrueBoolField(host, cr_tbl, "HarvestPointUsed")));
                     else if (oname == "ShrinePointDoor")
-                        push_bonus("Porte du Serment", "module:hades2:tex:GUI\\Icons\\ShrinePoint_HUD", used);
+                        push_bonus(Tr("Porte du Serment", "Oath Gate"), "module:hades2:tex:GUI\\Icons\\ShrinePoint_HUD", used);
                 });
             }
             if (auto opt = LuaReader::GetField(host, ms->val_u64, "OptionalRewards");
@@ -5146,14 +5231,15 @@ void Reader::SamplePath(const EdenDsmodHostApi& host) {
                            bonuses[i].done ? u_path.collected : u_path.avail);
     }
 
-    std::string bonus_name = "Aucun bonus";
-    std::string bonus_sub = is_hub ? "Sanctuaire hors traversee" : "Pas de recolte, puits ou coffre";
+    std::string bonus_name = Tr("Aucun bonus", "No bonus");
+    std::string bonus_sub = is_hub ? Tr("Sanctuaire hors traversee", "Sanctum (outside night)")
+                                   : Tr("Pas de recolte, puits ou coffre", "No harvest, well or trove");
     std::string bonus_icon = "module:hades2:tex:GUI\\Icons\\ManaCrystal";
     if (!bonuses.empty()) {
         bonus_name = bonuses[0].name;
         bonus_icon = bonuses[0].icon;
         if (bonuses.size() == 1) {
-            bonus_sub = "Disponible dans cette salle";
+            bonus_sub = Tr("Disponible dans cette salle", "Available in this chamber");
         } else {
             bonus_sub.clear();
             for (std::size_t i = 0; i < bonuses.size(); ++i) {
@@ -5224,8 +5310,9 @@ void Reader::SamplePath(const EdenDsmodHostApi& host) {
                 rname = TranslateRoomType(rname, true, active_lang_);
             std::string tag;
             if (!fl_str.empty()) {
-                const GodInfo gi = InferGod(fl_str, "");
-                if (std::string_view(gi.name) != "Olympe")
+                const GodInfo gi = InferGod(fl_str, "", active_lang_);
+                if (std::string_view(gi.name) != "Olympe" &&
+                    std::string_view(gi.name) != "Olympus")
                     tag = gi.name;
             }
             if (tag.empty() && !rw_str.empty())
@@ -5312,7 +5399,7 @@ void Reader::SamplePath(const EdenDsmodHostApi& host) {
                     dr.icon = std::move(icon);
                     // Option 4: Tag God exit doors with DUO! when a Duo is currently ready with this God
                     if (!loot_name.empty()) {
-                        const GodInfo gi = InferGod(loot_name, "");
+                        const GodInfo gi = InferGod(loot_name, "", active_lang_);
                         if (duo_ready_gods_.contains(gi.name))
                             dr.duo_badge = "DUO!";
                     } else if (rw_type == "HermesUpgrade" && duo_ready_gods_.contains("Hermes")) {
@@ -5340,7 +5427,7 @@ void Reader::SampleUpgradeChoice(const EdenDsmodHostApi& host) {
     // Option 1 (Upgraded): Live Boon Choice Helper with Rarity slots, Elements, Replacement warning,
     // Duo unlocks (1/2 and 2/2), Legendary, Infusion, and New/Prophecy detection.
     std::int64_t active = 0;
-    std::string god_name = "Bienfaits";
+    std::string god_name = GetUiStrings(active_lang_).tab_boons;
     std::string god_icon = "module:hades2:tex:GUI\\Icons\\RandomLoot";
     struct ChoiceRow {
         std::string name;
@@ -5375,7 +5462,7 @@ void Reader::SampleUpgradeChoice(const EdenDsmodHostApi& host) {
                     if (auto sn = LuaReader::GetField(host, src->val_u64, "Name");
                         sn && sn->IsString()) {
                         if (auto s = LuaReader::ReadString(host, sn->val_u64, 48)) {
-                            const GodInfo gi = InferGod(*s, "");
+                            const GodInfo gi = InferGod(*s, "", active_lang_);
                             god_name = gi.name;
                             if (std::string_view(gi.symbol) != "Boon")
                                 god_icon = std::string("module:hades2:tex:GUI\\Screens\\BoonSelectSymbols\\") + gi.symbol;
@@ -5684,11 +5771,12 @@ void Reader::SampleCauldronAndMarket(const EdenDsmodHostApi& host) {
                         });
                     }
                     row.can_buy = afford;
-                    row.status = afford ? "Deblocable !" : "Ressources manquantes";
-                    row.cost = cost_s.empty() ? "Gratuit" : std::move(cost_s);
+                    row.status = afford ? Tr("Deblocable !", "Available!") : Tr("Ressources manquantes", "Missing reagents");
+                    row.cost = cost_s.empty() ? Tr("Gratuit", "Free") : std::move(cost_s);
                     std::string desc = CleanSjsonText(catalog_.DescOr(*id));
                     if (desc.empty())
-                        desc = "Incantation du Chaudron de la Croisee des Chemins.";
+                        desc = Tr("Incantation du Chaudron de la Croisee des Chemins.",
+                                  "Crossroads Cauldron Incantation.");
                     row.desc = TruncateUtf8(std::move(desc), 260);
                     incants.push_back(std::move(row));
                 }
@@ -5748,8 +5836,8 @@ void Reader::SampleCauldronAndMarket(const EdenDsmodHostApi& host) {
     }
     if (host.publish_text) {
         host.publish_text(host.userdata, "broker.btn_label",
-                          flip_sides ? "Vendre / Echanger (Croisee)"
-                                     : "Acheter au Courtier (Croisee)");
+                          flip_sides ? Tr("Vendre / Echanger (Croisee)", "Recycle / Exchange (Hub)")
+                                     : Tr("Acheter au Courtier (Croisee)", "Buy from Broker (Hub)"));
     }
 
     struct BrokerRow {
@@ -5862,8 +5950,9 @@ void Reader::SampleCauldronAndMarket(const EdenDsmodHostApi& host) {
 
     bool mb_active = false;
     bool mb_ready = false;
-    std::string mb_act_name = "Aucune commande en cours";
-    std::string mb_act_status = "Commandez ci-dessous avec vos Cartes de Charon";
+    std::string mb_act_name = Tr("Aucune commande en cours", "No active order");
+    std::string mb_act_status = Tr("Commandez ci-dessous avec vos Cartes de Charon",
+                                   "Order below using your Obol Points");
     std::string mb_act_icon = "module:hades2:tex:Items\\Resources\\Common\\CharonPoints";
     if (auto ms = LuaReader::GetField(host, cached_game_state_, "MailboxStatus");
         ms && ms->IsTable()) {
@@ -5889,9 +5978,10 @@ void Reader::SampleCauldronAndMarket(const EdenDsmodHostApi& host) {
             mb_act_name = std::to_string(amt) + "x " + catalog_.NameOr(*buy_name);
             mb_act_icon = res_icon(*buy_name);
             if (mb_ready) {
-                mb_act_status = "Livraison prete a recuperer !";
+                mb_act_status = Tr("Livraison prete a recuperer !", "Delivery ready to claim!");
             } else {
-                mb_act_status = "Arrivee dans " + std::to_string(rem) + " combats";
+                mb_act_status = std::string(Tr("Arrivee dans ", "Arrives in ")) + std::to_string(rem) +
+                                Tr(rem > 1 ? " combats" : " combat", rem > 1 ? " encounters" : " encounter");
             }
         });
     }
@@ -5949,8 +6039,10 @@ void Reader::SampleCauldronAndMarket(const EdenDsmodHostApi& host) {
                     mr.item_idx = static_cast<int>(idx) + 1;
                     mr.can_buy = (!mb_active && charon_pts >= pts_cost);
                     mr.name = std::to_string(buy_amt) + "x " + catalog_.NameOr(*buy_name);
-                    mr.cost = std::to_string(pts_cost) + (pts_cost > 1 ? " Cartes" : " Carte");
-                    mr.time = std::to_string(deliv) + " combats";
+                    mr.cost = std::to_string(pts_cost) +
+                              Tr(pts_cost > 1 ? " Cartes" : " Carte", pts_cost > 1 ? " Cards" : " Card");
+                    mr.time = std::to_string(deliv) +
+                              Tr(deliv > 1 ? " combats" : " combat", deliv > 1 ? " encounters" : " encounter");
                     mr.icon = res_icon(*buy_name);
                     mb_items.push_back(std::move(mr));
                 }
@@ -6068,7 +6160,7 @@ void Reader::SampleVowsPinsRecords(const EdenDsmodHostApi& host) {
             pr.ready = afford;
             if (afford)
                 ++pins_ready;
-            pr.status = afford ? "PRET !" : "En cours";
+            pr.status = afford ? GetUiStrings(active_lang_).ready_short : Tr("En cours", "In progress");
             pr.cost = cost_s.empty() ? "-" : std::move(cost_s);
             pins.push_back(std::move(pr));
         }
@@ -6081,7 +6173,8 @@ void Reader::SampleVowsPinsRecords(const EdenDsmodHostApi& host) {
     if (host.publish_text) {
         char rbuf[48];
         if (pins_ready > 0)
-            std::snprintf(rbuf, sizeof(rbuf), "%d epingle%s prete%s !",
+            std::snprintf(rbuf, sizeof(rbuf),
+                          Tr("%d epingle%s prete%s !", "%d pin%s ready!"),
                           pins_ready, (pins_ready > 1) ? "s" : "", (pins_ready > 1) ? "s" : "");
         else
             rbuf[0] = '\0';
@@ -6166,10 +6259,13 @@ void Reader::SampleVowsPinsRecords(const EdenDsmodHostApi& host) {
             }
             total_fear += pts;
             vr.points = pts;
-            vr.rank = "Rang " + std::to_string(rank) + " / " + std::to_string(std::max(rank, max_r)) +
-                      "  (+" + std::to_string(pts) + " Terreur)";
+            vr.rank = std::string(GetUiStrings(active_lang_).rank_lbl) + " " + std::to_string(rank) +
+                      " / " + std::to_string(std::max(rank, max_r)) +
+                      "  (+" + std::to_string(pts) + Tr(" Terreur)", " Fear)");
             std::string desc = CleanSjsonText(catalog_.DescOr(vid));
-            vr.desc = TruncateUtf8(desc.empty() ? "Serment actif pour cette traversee." : desc, 130);
+            vr.desc = TruncateUtf8(
+                desc.empty() ? Tr("Serment actif pour cette traversee.", "Vow active for this night.") : desc,
+                130);
             vows.push_back(std::move(vr));
         };
         for (const auto& vid : order)
@@ -6268,13 +6364,13 @@ void Reader::SampleVowsPinsRecords(const EdenDsmodHostApi& host) {
             if (recent.size() < 12) {
                 HistRow hr;
                 hr.cleared = cleared;
-                hr.weapon = (widx >= 0) ? catalog_.NameOr(wrecs[widx].id) : "Arme Nocturne";
+                hr.weapon = (widx >= 0) ? catalog_.NameOr(wrecs[widx].id) : std::string(GetUiStrings(active_lang_).weapon_lbl);
                 hr.weapon_icon = (widx >= 0) ? wrecs[widx].icon
                                              : "module:hades2:tex:GUI\\Screens\\Codex\\Icon-Weapons";
-                hr.result = cleared ? ("Victoire #" + std::to_string(idx + 1))
-                                    : ("Nuit #" + std::to_string(idx + 1));
+                hr.result = cleared ? (std::string(Tr("Victoire #", "Clear #")) + std::to_string(idx + 1))
+                                    : (std::string(Tr("Nuit #", "Night #")) + std::to_string(idx + 1));
                 hr.time = fmt_time(gtime);
-                hr.fear = (fear > 0) ? ("Terreur " + std::to_string(fear)) : "Terreur 0";
+                hr.fear = std::string(Tr("Terreur ", "Fear ")) + std::to_string(fear);
                 recent.push_back(std::move(hr));
             }
         }
@@ -6294,7 +6390,8 @@ void Reader::SampleVowsPinsRecords(const EdenDsmodHostApi& host) {
         PublishIndexedText(host, "rec.w", w, "name", catalog_.NameOr(wrecs[w].id));
         PublishIndexedText(host, "rec.w", w, "icon", wrecs[w].icon);
         char sbuf[64];
-        std::snprintf(sbuf, sizeof(sbuf), "%d vic. | %s | T.%lld",
+        std::snprintf(sbuf, sizeof(sbuf),
+                      Tr("%d vic. | %s | T.%lld", "%d cl. | %s | F.%lld"),
                       wrecs[w].clears, fmt_time(wrecs[w].best_sec).c_str(),
                       static_cast<long long>(wrecs[w].max_fear));
         PublishIndexedText(host, "rec.w", w, "stats", sbuf);
@@ -6370,21 +6467,21 @@ void Reader::SampleBridge(const EdenDsmodHostApi& host) {
     const char* status_txt = "";
     if (ready) {
         if (last_bridge_status_ == 1)
-            status_txt = "Action appliquee !";
+            status_txt = Tr("Action appliquee !", "Action applied!");
         else if (last_bridge_status_ == 2)
-            status_txt = "Rien a recolter / libre";
+            status_txt = Tr("Rien a recolter / libre", "Nothing ready / free");
         else if (last_bridge_status_ == 3)
-            status_txt = "Reserve a la Croisee";
+            status_txt = Tr("Reserve a la Croisee", "Crossroads only");
         else if (last_bridge_status_ == 4)
-            status_txt = "Element verrouille";
+            status_txt = Tr("Element verrouille", "Item locked");
         else if (last_bridge_status_ == 5)
-            status_txt = "Activation automatique";
+            status_txt = Tr("Activation automatique", "Automatic effect");
         else if (last_bridge_status_ == 6)
-            status_txt = "Emprise insuffisante";
+            status_txt = Tr("Emprise insuffisante", "Not enough Grasp");
         else if (last_bridge_status_ == 7)
-            status_txt = "Ressources insuffisantes";
+            status_txt = Tr("Ressources insuffisantes", "Not enough reagents");
         else if (last_bridge_status_ == 8)
-            status_txt = "Livraison deja en cours";
+            status_txt = Tr("Livraison deja en cours", "Delivery already in progress");
     }
 
     if (host.publish_i64) {

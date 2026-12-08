@@ -488,7 +488,9 @@ int main() {
         {"FrogHealthBonus", MockGuest::Tbl(g.MakeTable({}, {{"IncreaseTraitLevel", g.Str("HealthFamiliar")}}))},
     });
 
+    auto mailbox_tbl = g.MakeTable({}, {{"lang", MockGuest::Num(2.0)}}); // 2 = fr
     auto globals_tbl = g.MakeTable({}, {
+        {"DSModMailbox", MockGuest::Tbl(mailbox_tbl)},
         {"CurrentRun", MockGuest::Tbl(cur_run)},
         {"GameState", MockGuest::Tbl(game_state)},
         {"ActiveEnemies", MockGuest::Tbl(active_enemies)},
@@ -584,7 +586,7 @@ int main() {
     assert(reader.HandleAction("codex_cat", 1)); // Dieux
     for (int i = 0; i < 6; ++i)
         reader.Sample(host);
-    assert(st.texts["codex.category"] == "Dieux");
+    assert(st.texts["codex.category"] == "Olympiens");
     assert(st.i64s["codex.count"] == 1);
     assert(st.texts["codex.0.name"] == "Zeus");
 

@@ -38,6 +38,9 @@ public:
 private:
     void PublishAnimState(const EdenDsmodHostApi& host);
     void PublishUiStrings(const EdenDsmodHostApi& host);
+    const char* Tr(const char* fr, const char* en) const {
+        return active_lang_.starts_with("fr") ? fr : en;
+    }
     void DetectLanguage(const EdenDsmodHostApi& host);
     void EnsureStaticData(const EdenDsmodHostApi& host);
     void SampleRun(const EdenDsmodHostApi& host);
@@ -63,7 +66,7 @@ private:
     bool logged_live_ = false;
 
     SjsonCatalog catalog_;
-    std::string active_lang_ = "fr";
+    std::string active_lang_ = "en";
     bool duo_reqs_loaded_ = false;
     std::vector<DuoRequirement> duo_reqs_;
     std::unordered_set<std::string> duo_ready_gods_;

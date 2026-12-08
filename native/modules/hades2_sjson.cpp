@@ -52,6 +52,19 @@ void SkipWsAndComments(std::string_view s, std::size_t& i) {
 std::string ParseQuotedString(std::string_view s, std::size_t& i) {
     if (i >= s.size() || s[i] != '"')
         return {};
+    if (i + 2 < s.size() && s[i + 1] == '"' && s[i + 2] == '"') {
+        i += 3;
+        const std::size_t end = s.find("\"\"\"", i);
+        std::string out;
+        if (end == std::string_view::npos) {
+            out.assign(s.substr(i));
+            i = s.size();
+        } else {
+            out.assign(s.substr(i, end - i));
+            i = end + 3;
+        }
+        return out;
+    }
     ++i;
     std::string out;
     while (i < s.size() && s[i] != '"') {
@@ -82,8 +95,9 @@ namespace {
 std::string CleanTextInternal(
     std::string_view raw,
     const std::unordered_map<std::string, TextEntry>* entries,
-    int depth) {
-    static constexpr std::pair<std::string_view, std::string_view> kKeywords[]{
+    int depth,
+    bool is_fr) {
+    static constexpr std::pair<std::string_view, std::string_view> kKeywordsFr[]{
         {"AttackSet", "Attaques"},
         {"SpecialSet", "Techniques"},
         {"CastSet", "Glyphes"},
@@ -117,6 +131,41 @@ std::string CleanTextInternal(
         {"InvulnerableAlt", "Invulnerable"},
         {"GodBoonPlural", "Bienfaits"},
         {"KeepsakeAlt", "Souvenir"},
+    };
+    static constexpr std::pair<std::string_view, std::string_view> kKeywordsEn[]{
+        {"AttackSet", "Attacks"},
+        {"SpecialSet", "Specials"},
+        {"CastSet", "Casts"},
+        {"AttackEX", "Omega Attack"},
+        {"SpecialEX", "Omega Special"},
+        {"CastEX", "Omega Cast"},
+        {"Attack", "Attack"},
+        {"Special", "Special"},
+        {"Cast", "Cast"},
+        {"DashStrike", "Dash-Strike"},
+        {"Dash", "Dash"},
+        {"Sprint", "Sprint"},
+        {"Echo", "Hex"},
+        {"Spell", "Hex"},
+        {"Hold", "Hold"},
+        {"Mana", "Magick"},
+        {"Health", "Health"},
+        {"Crit", "Crit"},
+        {"Armor", "Armor"},
+        {"Root", "Root"},
+        {"Chill", "Freeze"},
+        {"Burn", "Scorch"},
+        {"Bolt", "Blitz"},
+        {"Knockback", "Knockback"},
+        {"Weak", "Weak"},
+        {"Slip", "Slip"},
+        {"Status", "Curse"},
+        {"Omega", "Omega"},
+        {"EncounterPlural", "Encounters"},
+        {"Encounter", "Encounter"},
+        {"InvulnerableAlt", "Impervious"},
+        {"GodBoonPlural", "Boons"},
+        {"KeepsakeAlt", "Keepsake"},
     };
     auto append_clean = [](std::string& out, bool& last_space, std::string_view piece) {
         for (char c : piece) {
@@ -163,7 +212,7 @@ std::string CleanTextInternal(
                                     break;
                                 if (!it->second.display_name.empty()) {
                                     resolved = CleanTextInternal(it->second.display_name, entries,
-                                                                 depth + 1);
+                                                                 depth + 1, is_fr);
                                     break;
                                 }
                                 if (it->second.inherit.empty())
@@ -173,8 +222,15 @@ std::string CleanTextInternal(
                         }
                         if (!resolved.empty()) {
                             append_clean(out, last_space, resolved);
+                        } else if (is_fr) {
+                            for (const auto& [k, v] : kKeywordsFr) {
+                                if (kw == k) {
+                                    append_clean(out, last_space, v);
+                                    break;
+                                }
+                            }
                         } else {
-                            for (const auto& [k, v] : kKeywords) {
+                            for (const auto& [k, v] : kKeywordsEn) {
                                 if (kw == k) {
                                     append_clean(out, last_space, v);
                                     break;
@@ -195,13 +251,13 @@ std::string CleanTextInternal(
                     if (tag.find("Omega") != std::string_view::npos) {
                         append_icon_word("Omega");
                     } else if (tag.find("Health") != std::string_view::npos) {
-                        append_icon_word("Vie");
+                        append_icon_word(is_fr ? "Vie" : "Health");
                     } else if (tag.find("Mana") != std::string_view::npos) {
-                        append_icon_word("Magie");
+                        append_icon_word(is_fr ? "Magie" : "Magick");
                     } else if (tag.find("Currency") != std::string_view::npos) {
-                        append_icon_word("Oboles");
+                        append_icon_word(is_fr ? "Oboles" : "Gold");
                     } else if (tag.find("ShrinePoint") != std::string_view::npos) {
-                        append_icon_word("Terreur");
+                        append_icon_word(is_fr ? "Terreur" : "Fear");
                     } else if (tag.find("ObjectiveSeparator") != std::string_view::npos) {
                         append_clean(out, last_space, " : ");
                     }
@@ -229,7 +285,7 @@ std::string CleanTextInternal(
 } // namespace
 
 std::string SjsonCatalog::CleanText(std::string_view raw) {
-    return CleanTextInternal(raw, nullptr, 0);
+    return CleanTextInternal(raw, nullptr, 0, false);
 }
 
 bool SjsonCatalog::LoadFile(const EdenDsmodHostApi& host, const char* path) {
@@ -356,20 +412,23 @@ void SjsonCatalog::LoadFromRomfs(const EdenDsmodHostApi& host, std::string_view 
                 any = true;
         }
     }
-    if (any)
-        ResolveEntries();
-    loaded_ = any;
-    if (any)
+    if (any) {
+        loaded_ = true;
         loaded_lang_ = target_lang;
+        ResolveEntries();
+    } else {
+        loaded_ = false;
+    }
 }
 
 void SjsonCatalog::ResolveEntries() {
+    const bool is_fr = loaded_lang_.starts_with("fr");
     for (auto& [id, e] : entries_) {
         if (!e.display_name.empty())
-            e.display_name = CleanTextInternal(e.display_name, &entries_, 0);
+            e.display_name = CleanTextInternal(e.display_name, &entries_, 0, is_fr);
         if (!e.description.empty()) {
             e.raw_description = e.description;
-            e.description = CleanTextInternal(e.description, &entries_, 0);
+            e.description = CleanTextInternal(e.description, &entries_, 0, is_fr);
         }
     }
 }
@@ -434,7 +493,7 @@ std::string SjsonCatalog::FormatDescription(
     if (raw.empty())
         return {};
     if (!lookup)
-        return CleanTextInternal(raw, &entries_, 0);
+        return CleanTextInternal(raw, &entries_, 0, loaded_lang_.starts_with("fr"));
 
     std::string expanded;
     expanded.reserve(raw.size());
@@ -465,7 +524,7 @@ std::string SjsonCatalog::FormatDescription(
         }
         expanded.push_back(raw[i]);
     }
-    return CleanTextInternal(expanded, &entries_, 0);
+    return CleanTextInternal(expanded, &entries_, 0, loaded_lang_.starts_with("fr"));
 }
 
 } // namespace Hades2

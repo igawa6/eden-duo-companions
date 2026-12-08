@@ -35,6 +35,30 @@ constexpr const char* kSyntheticTraitSjson = R"({
       Id = "ChannelSlowMetaUpgrade"
       InheritFrom = "ChanneledCast"
     }
+    {
+      Id = "CodexData_Melinoe_01"
+      InheritFrom = "BaseCodexEntry"
+      DisplayName = """
+        {#CodexItalicFormat}Line 1 with {!Icons.Health} and {!Icons.Mana}.
+
+        {#CodexItalicFormat}Line 2.
+      """
+    }
+  ]
+})";
+
+constexpr const char* kSyntheticTraitSjsonEn = R"({
+  lang = "en"
+  Texts = [
+    {
+      Id = "CodexData_Melinoe_01"
+      InheritFrom = "BaseCodexEntry"
+      DisplayName = """
+        {#CodexItalicFormat}Line 1 with {!Icons.Health} and {!Icons.Mana}.
+
+        {#CodexItalicFormat}Line 2.
+      """
+    }
   ]
 })";
 
@@ -50,6 +74,14 @@ size_t MockReadRomfs(void* userdata, const char* path, uint64_t offset, void* ou
             f.read(static_cast<char*>(output), static_cast<std::streamsize>(size));
             return static_cast<size_t>(f.gcount());
         }
+    }
+    if (std::string_view(path).find("TraitText.en.sjson") != std::string_view::npos) {
+        const std::string_view src(kSyntheticTraitSjsonEn);
+        if (offset >= src.size())
+            return 0;
+        const size_t n = std::min(size, src.size() - static_cast<size_t>(offset));
+        std::memcpy(output, src.data() + offset, n);
+        return n;
     }
     if (std::string_view(path).find("TraitText.fr.sjson") != std::string_view::npos) {
         const std::string_view src(kSyntheticTraitSjson);
@@ -90,10 +122,17 @@ int main() {
         const auto* e = cat.Find("ManaBurstCountBoon");
         assert(e != nullptr);
         assert(e->description == "Vos explosions de mana frappent fois. Efficace.");
+        const auto* ml = cat.Find("CodexData_Melinoe_01");
+        assert(ml != nullptr);
+        assert(ml->display_name == "Line 1 with Vie and Magie. Line 2.");
+        Hades2::SjsonCatalog cat_en_mock;
+        cat_en_mock.LoadFromRomfs(host, "en");
+        assert(cat_en_mock.IsLoaded());
+        assert(cat_en_mock.NameOr("CodexData_Melinoe_01") == "Line 1 with Health and Magick. Line 2.");
         assert(cat.NameOr("UnknownTrait") == "UnknownTrait");
     }
 
-    // 2. If HADES2_ROMFS_DIR env var is set, test against real TraitText.fr.sjson & CodexText.fr.sjson
+    // 2. If HADES2_ROMFS_DIR env var is set, test against real RomFS (.en and .fr)
     const char* env_romfs = std::getenv("HADES2_ROMFS_DIR");
     std::string romfs_dir = env_romfs ? env_romfs : "";
     if (!romfs_dir.empty() && std::filesystem::exists(romfs_dir + "/Game/Text/fr/TraitText.fr.sjson")) {
@@ -101,8 +140,15 @@ int main() {
         host.userdata = &romfs_dir;
         host.read_romfs = &MockReadRomfs;
 
+        Hades2::SjsonCatalog cat_en;
+        cat_en.LoadFromRomfs(host, "en");
+        assert(cat_en.IsLoaded());
+        const std::string codex_en = cat_en.NameOr("CodexData_Melinoe_01");
+        assert(!codex_en.empty() && codex_en != "CodexData_Melinoe_01");
+        assert(codex_en.find("weak") != std::string::npos);
+
         Hades2::SjsonCatalog cat;
-        cat.LoadFromRomfs(host);
+        cat.LoadFromRomfs(host, "fr");
         assert(cat.IsLoaded());
         assert(cat.Entries().size() > 1000);
         assert(cat.Find("CodexData_Melinoe_01") != nullptr);
@@ -128,7 +174,7 @@ int main() {
         assert(kd.find("20%") != std::string::npos);
         assert(kd.find("15%") != std::string::npos);
         assert(kd.find("BossPlural") == std::string::npos);
-        std::printf("Real RomFS test OK: %zu entries loaded\n", cat.Entries().size());
+        std::printf("Real RomFS test OK: %zu fr entries, en CodexData_Melinoe_01 ok\n", cat.Entries().size());
     }
 
     std::printf("hades2_sjson_test passed\n");
