@@ -990,6 +990,32 @@ def build_quests_page():
     return w
 
 
+def add_wide_layout(data):
+    """Widen the shell and dock while keeping each page's layers aligned."""
+    extra = 200
+    tabs = ("nav_ready", "nav_map", "nav_inventory", "nav_compendium", "nav_quests")
+    tab_growth = extra // len(tabs)
+    data["canvas_alt"] = {"w": 1440, "h": 1080, "when": "wide"}
+    for page in data["pages"]:
+        for widget in page["widgets"]:
+            x, y, width, height = widget["rect"]
+            action = widget.get("on_tap")
+            if (x, width) in {(0, 1240), (12, 1216)} and widget["type"] == "rect":
+                widget["rect_alt"] = [x, y, width + extra, height]
+            elif action in tabs and y >= 998:
+                shift = tabs.index(action) * tab_growth
+                if widget["type"] == "rect":
+                    widget["rect_alt"] = [x + shift, y, width + tab_growth, height]
+                else:
+                    shift += tab_growth // 2 if widget["type"] == "label" else 0
+                    widget["rect_alt"] = [x + shift, y, width, height]
+            else:
+                widget["rect_alt"] = [x + extra // 2, y, width, height]
+        for region in page.get("scrolls", []):
+            x, y, width, height = region["rect"]
+            region["rect_alt"] = [x + extra // 2, y, width, height]
+
+
 def main():
     d = json.loads(MF.read_text(encoding="utf-8"))
     orig_minimap = next(w for w in d["pages"][0]["widgets"] if w.get("type") == "map")
@@ -1269,7 +1295,8 @@ def main():
                 if rw > 0:
                     w["wrap_width"] = rw
 
-    MF.write_text(json.dumps(d, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    add_wide_layout(d)
+    MF.write_text(json.dumps(d, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
     scales = Counter()
     missing_actions = set()
