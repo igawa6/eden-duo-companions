@@ -318,6 +318,25 @@ dsmod_add_module(dsmod-p5r EXCLUDE_FROM_ALL
         eden_dsmod_get_font_extensions
         eden_dsmod_get_write_extensions)
 
+set(EDEN_P5R_ASIA_CHARSET_TSV "" CACHE FILEPATH "P5R_CHS.tsv for the optional P5R Asia module")
+if(EDEN_P5R_ASIA_CHARSET_TSV)
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    set(p5r_asia_charset "${CMAKE_CURRENT_BINARY_DIR}/p5r_asia_charset.h")
+    set(p5r_asia_generator "${CMAKE_CURRENT_LIST_DIR}/../../tools/p5r/gen_asia_charset.py")
+    add_custom_command(OUTPUT "${p5r_asia_charset}"
+        COMMAND "${Python3_EXECUTABLE}" "${p5r_asia_generator}" "${EDEN_P5R_ASIA_CHARSET_TSV}"
+            "${p5r_asia_charset}"
+        DEPENDS "${p5r_asia_generator}" "${EDEN_P5R_ASIA_CHARSET_TSV}"
+        VERBATIM)
+    dsmod_add_module(dsmod-p5r-asia EXCLUDE_FROM_ALL
+        TITLE 01004B10157F2000
+        SOURCES ${P5R_READER_SOURCES} p5r_romfs_assets.cpp "${p5r_asia_charset}"
+        INCLUDE_DIRECTORIES "${CMAKE_CURRENT_BINARY_DIR}"
+        COMPILE_DEFINITIONS EDEN_P5R_ASIA=1
+        EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions
+            eden_dsmod_get_write_extensions)
+endif()
+
 # dsmod_add_test(<name> SOURCES <file>... [KEEP_ASSERTS] [INCLUDE_DIRECTORIES <dir>...]
 #                [COMPILE_OPTIONS <opt>...] [COMPILE_DEFINITIONS <def>...])
 # A standalone unit test: executable <name>-test, registered with CTest as <name>. KEEP_ASSERTS
