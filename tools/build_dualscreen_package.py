@@ -65,7 +65,8 @@ class PackageError(ValueError):
 
 
 # package.json, dualscreen/manifest.json and per-build data files: runtime 19+ MaxPackageMetadataBytes.
-MAX_METADATA_BYTES = 4 * 1024 * 1024
+MAX_METADATA_BYTES = 4 * 1024 * 1024  # runtime 26 and below
+MAX_METADATA_BYTES_27 = 8 * 1024 * 1024  # runtime 27 and above
 
 
 def title_id(value: str, where: str = "title_id") -> str:
@@ -178,13 +179,18 @@ def validate_staged_package(staged: Path, package_manifest: dict, expected_title
         for path in sorted((staged / "dualscreen").glob("*.json"))
         if path.name.lower() == "data.json" or re.fullmatch(r"[0-9A-Fa-f]{16}\.json", path.name)
     ]
+    # Runtime 27 raises the bound to 8 MiB; an older runtime drops such a package, so the larger
+    # bound applies only when the package declares min_runtime 27 or more.
+    declared = package_manifest.get("min_runtime")
+    limit = MAX_METADATA_BYTES_27 if isinstance(declared, int) and declared >= 27 else MAX_METADATA_BYTES
     for metadata in (staged / "package.json", staged / "dualscreen" / "manifest.json", *data_files):
         size = metadata.stat().st_size
-        if size > MAX_METADATA_BYTES:
+        if size > limit:
             raise PackageError(
                 f"{metadata.relative_to(staged).as_posix()} is {size} bytes; Eden Duo reads at "
-                f"most {MAX_METADATA_BYTES} bytes (4 MiB) of package metadata and refuses a "
-                "larger file (PACKAGE_FORMAT.md section 1)"
+                f"most {MAX_METADATA_BYTES} bytes (4 MiB) of package metadata, or "
+                f"{MAX_METADATA_BYTES_27} bytes (8 MiB) when the package declares min_runtime 27, "
+                "and refuses a larger file (PACKAGE_FORMAT.md section 1)"
             )
     if package_manifest.get("format") != 1:
         raise PackageError("package.json format must be 1")
