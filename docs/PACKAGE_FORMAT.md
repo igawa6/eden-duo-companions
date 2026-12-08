@@ -57,7 +57,7 @@ Parser locations (all in the [Eden Duo](https://github.com/igawa6/eden-duo) repo
   - only `package.json` and `dualscreen/…` at the top level;
   - nothing under `dualscreen/modules/` except `<platform>/<TITLEID>.so`;
   - at most 512 MiB compressed, 1 GiB expanded, 512 MiB per entry and 10 000 entries;
-  - at most 4 MiB each for `package.json` and `manifest.json`;
+  - at most 8 MiB each (4 MiB below runtime 27) for `package.json` and `manifest.json`;
   - zip-slip, `..` and duplicate-entry checks.
 
 ## 2. `package.json`
@@ -133,7 +133,7 @@ cell means runtime 13 or earlier. A package that uses a key from runtime N shoul
 | `nav` | bool / object | on with `min_runtime` ≥ 17, else off | 17 | Controller navigation of the second screen (§3.17) |
 | `enforce`, `enforce_gate` | array / object | — | | Periodic actions (§3.9) |
 | `module_tick_hidden` | bool | unset | 15 | Tick the native module while the second screen is hidden (`true`) or not (`false`). Unset: the module's own flag decides ([MODULE_GUIDE.md §1.2](MODULE_GUIDE.md#12-lifecycle-and-threads)). A non-bool value throws |
-| `load_plan`, `load_plan_module` | string | — | | Load-time patches (`DiscoverModLoadPlan`); runtime 19 accepts metadata ≤4 MiB, while the plan itself stays ≤1 MiB. Runtime 18 limits discovery metadata to 1 MiB |
+| `load_plan`, `load_plan_module` | string | — | | Load-time patches (`DiscoverModLoadPlan`); runtime 19 accepts metadata ≤4 MiB, runtime 27 ≤8 MiB, while the plan itself stays ≤1 MiB. Runtime 18 limits discovery metadata to 1 MiB |
 | `module_outputs` | array | — | | **Ignored by the runtime.** It only documents a module's output names |
 | `_about`, `_note`, `_*` | any | — | | Ignored (comments) |
 
@@ -1034,6 +1034,7 @@ package format:
 | 23 | `sysfont:` source: the console's shared system fonts as TrueType bytes, real firmware only (empty otherwise), for Korean / Chinese text a game takes from the firmware; a module's `read_romfs` reads it |
 | 24 | The module texture readback extension (with its render-target / sRGB / UNORM / redrawn selector flags) and the manifest's `module.texture_readback` (MODULE_GUIDE §2.7); map overlay `mask_bind` |
 | 25 | Pane geometry: `@screen.pane_w` / `pane_h` / `orientation` / `mode`, published for a package that names them and answered to a module's `get_i64` / `get_text` regardless (same rule as `@device.*` / `@perf.*`). Optional alternate canvas `canvas_alt` (`{"w","h","when"}`) plus per-widget and per-scroll-region `rect_alt` and per-widget `wrap_width_alt` (a label's `wrap_width` swapped alongside `rect_alt`), the runtime switching canvases by aspect fit, debounced, with module state and the current page preserved. Virtual button tokens `L3` / `R3` (aliases `StickL` / `StickR`) for a `button` action. The `view_zoom_step` action: a generic map/image `pan_zoom` +/- zoom step about the view's own current centre, clamped to its zoom limits and follow/pan bounds, like a pinch of that size. A `pan_zoom` gesture's own live finger, read-only: `@view_touch_x:<id>` / `@view_touch_y:<id>` (canvas px, absent with no finger down) and `@view_touch_down:<id>` (1/0, always answered), next to `@view_zoom`/`@view_pan_x`/`@view_pan_y`. Module ABI 1 unchanged Image widget `src_hold: false` opts out of the last-known-good picture hold and cross-fade. Map overlays hold their last picture/mask while a replacement decodes; overlay `src_hold: false` opts out. |
+| 27 | Package metadata (`package.json`, `manifest.json`, data json) up to 8 MiB (4 MiB before); an older runtime drops a larger package, so declare `min_runtime` 27 when over 4 MiB |
 
 Runtimes 14 and 15 were first released together, so the outline, rise and chord keys, whose exact
 version the source does not record, are listed under 15.
@@ -1065,7 +1066,7 @@ package with a manifest above 1 MiB must therefore declare **19**, including Lum
 Platinum BD/SP (approximately 3.435 MB per manifest), so an older host cannot silently omit its
 helper. Runtime 19 consistently bounds `package.json`, `manifest.json` and companion
 JSON metadata at 4 MiB and checks exact reads. Actual load-plan JSON remains 1 MiB; native
-libraries remain 64 MiB. These are per-file limits, not a total module heap quota.
+libraries remain 64 MiB. These are per-file limits, not a total module heap quota. Runtime 27 raises the metadata bound to 8 MiB; plans stay 1 MiB, native libraries 64 MiB. A package with a file over 4 MiB must declare 27.
 
 Reload validates a temporary replacement and package minimum before shutting down the active
 module. Invalid replacements preserve the current manifest. This does not replace game-build,

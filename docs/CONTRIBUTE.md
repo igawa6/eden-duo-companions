@@ -68,7 +68,7 @@ examples:
 
 **Runtime 19** (Eden Duo 1.2.0). Format-2 guest helpers add separate RX code, main/code relocations and
 mailbox epochs, with Ready/page/auxiliary lifecycle handling. Metadata discovery and reload
-use exact 4 MiB bounds and preserve the active manifest when a replacement is invalid. Keep
+use exact bounds (8 MiB from runtime 27) and preserve the active manifest when a replacement is invalid. Keep
 `min_runtime` at least 19 for format-2 helpers, and for a helper package whose manifest exceeds
 runtime 18's discovery limit of 1 MiB, such as Luminescent Platinum BD/SP. Plans
 remain capped at 1 MiB and native libraries at 64 MiB. ABI 1 is unchanged.
