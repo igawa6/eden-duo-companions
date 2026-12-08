@@ -223,6 +223,16 @@ Names that binds, derived values and `$refs` can use:
 | `mirror` | [x,y,w,h] floats | — | | Shows a normalised crop of the game frame instead of widgets |
 | `no_auto_leave` | bool | false | | `page_binds` never navigate away from this page |
 | `nav_order` | string array | — | 17 | Controller focus order, as widget ids (§3.17) |
+| `anim_groups` | object array | — | 27 | Shared widget animations by area. Each entry is an `anim` object (see the widget `anim` row: `bind` required, `group`, `from`, `ms`, `easing`, `dist`) plus a required sized `box` `[x, y, w, h]`. Every widget of the page without its own `anim` whose `rect` lies inside `box` (edges included; an unsized label by its anchor point; an unsized rect or image never) takes the entry as its `anim`. The first matching entry wins, and an own `anim` always wins. Members form one anim group whose box is the entry's `box`. An entry without a sized box or a bind is skipped with a warning. Membership is fixed at load and uses `rect`, not `rect_alt`. |
+
+```json
+"anim_groups": [
+  {"group": "card", "bind": "mo.card", "from": "bottom", "dist": 10, "ms": 267,
+   "easing": "ease_in_out", "box": [20, 125, 1200, 665]}
+]
+```
+
+Every widget inside the card rises 10 px and fades in over 267 ms when `mo.card` turns on. This is one entry instead of an `anim` on each widget.
 
 ### 3.5 Widgets
 
@@ -253,7 +263,7 @@ any widget.
 | `hide_bind`, `keep_min`, `keep_max`, `hide_eq`, `need_bind` | — | | Visibility. `hide_eq` must be an integer; a string there **throws** |
 | `tap_block`, `input_block` | false | | Absorb touches |
 | `x_bind`, `y_bind`, `x_scale`, `y_scale` | — | | Offset the widget by a published value |
-| `anim` | — | | Animation (`ParseWidgetAnim`): `bind` (required gate), `group`, `from` (right/left/top/bottom/fade/`widget:<id>`), `ms` (≤5000), `easing`, `box` |
+| `anim` | — | | Animation (`ParseWidgetAnim`): `bind` (required gate), `group`, `from` (right/left/top/bottom/fade/`widget:<id>`), `ms` (≤5000), `easing`, `box`, `dist` (since 27; px, 0–4096, default 0): a right/left/top/bottom slide travels `dist` px instead of the whole box and fades in as it travels. The group box grows by `dist` on the side it comes from, so the clip and redraw cover the travel. `fade` and `widget:` ignore it, and an older runtime slides the whole box |
 | `haptic` | — | | Per-widget haptic override |
 | `outline`, `outline_px` | none, 2 | 15 | Game-font text: an outline ring of `outline_px` px (0–12) in the `outline` colour (§3.14) |
 | `rise` | 0 | 15 | Game-font text: digit *i* is drawn *i* × `rise` px higher (−8 to 8) (§3.14) |
@@ -284,7 +294,7 @@ any widget.
 by a constant (a payload that also encodes a tab: `"{i+1000}"`). Since runtime 17 it is replaced in every string field of a
 repeat template, except three that cannot vary per element: `scroll` (it places the template),
 the page-level `anim` group, and the map widget's shared extras (`groups`, `overlays`,
-`label_style` and the tap keys). Earlier runtimes replace it only in a subset:
+`label_style` and the tap keys). From runtime 27, a page's `anim_groups` assigns these groups by area instead of per widget (§3.4). Earlier runtimes replace it only in a subset:
 
 | Runtime | Fields where `{i}` is replaced |
 |---|---|
@@ -1034,6 +1044,7 @@ package format:
 | 23 | `sysfont:` source: the console's shared system fonts as TrueType bytes, real firmware only (empty otherwise), for Korean / Chinese text a game takes from the firmware; a module's `read_romfs` reads it |
 | 24 | The module texture readback extension (with its render-target / sRGB / UNORM / redrawn selector flags) and the manifest's `module.texture_readback` (MODULE_GUIDE §2.7); map overlay `mask_bind` |
 | 25 | Pane geometry: `@screen.pane_w` / `pane_h` / `orientation` / `mode`, published for a package that names them and answered to a module's `get_i64` / `get_text` regardless (same rule as `@device.*` / `@perf.*`). Optional alternate canvas `canvas_alt` (`{"w","h","when"}`) plus per-widget and per-scroll-region `rect_alt` and per-widget `wrap_width_alt` (a label's `wrap_width` swapped alongside `rect_alt`), the runtime switching canvases by aspect fit, debounced, with module state and the current page preserved. Virtual button tokens `L3` / `R3` (aliases `StickL` / `StickR`) for a `button` action. The `view_zoom_step` action: a generic map/image `pan_zoom` +/- zoom step about the view's own current centre, clamped to its zoom limits and follow/pan bounds, like a pinch of that size. A `pan_zoom` gesture's own live finger, read-only: `@view_touch_x:<id>` / `@view_touch_y:<id>` (canvas px, absent with no finger down) and `@view_touch_down:<id>` (1/0, always answered), next to `@view_zoom`/`@view_pan_x`/`@view_pan_y`. Module ABI 1 unchanged Image widget `src_hold: false` opts out of the last-known-good picture hold and cross-fade. Map overlays hold their last picture/mask while a replacement decodes; overlay `src_hold: false` opts out. |
+| 27 | Page `anim_groups` (shared anims by box) and anim `dist`. Module ABI 1 unchanged |
 
 Runtimes 14 and 15 were first released together, so the outline, rise and chord keys, whose exact
 version the source does not record, are listed under 15.
