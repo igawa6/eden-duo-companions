@@ -119,17 +119,32 @@ inline bool Load(p5r_assets::Romfs& romfs, GameText& out) {
     // social stat names
     p5r_assets::FtdTable table;
     std::vector<uint8_t> storage;
-    if (!p5r_assets::ReadPakTable(romfs, "EN/INIT/CMM.BIN", "cmmPC_PARAM_Name.ctd", table,
-                                  storage) ||
-        table.rows != StatCount || table.row_size == 0)
+    const bool stats_available =
+        p5r_assets::ReadPakTable(romfs, "EN/INIT/CMM.BIN", "cmmPC_PARAM_Name.ctd", table, storage) &&
+        table.rows == StatCount && table.row_size != 0;
+#if defined(EDEN_P5R_ASIA)
+    // The regional tables can be absent even when the shared name table is usable.
+    if (stats_available) {
+        for (unsigned i = 0; i < StatCount; ++i)
+            if (!p5r_assets::DecodeAtlusText(table.Row(i), t.stats[i]))
+                t.stats[i].clear();
+    }
+#else
+    if (!stats_available)
         return Fail(out, "cmmPC_PARAM_Name.ctd unreadable");
     for (unsigned i = 0; i < StatCount; ++i)
         if (!Cell(table.Row(i), t.stats[i]))
             return Fail(out, "cmmPC_PARAM_Name.ctd row " + std::to_string(i) + " invalid");
+#endif
     // music-player titles
     std::vector<p5r_assets::MusicTitle> music;
+#if defined(EDEN_P5R_ASIA)
+    if (!p5r_assets::BuildMusicTitles(romfs, music))
+        music.clear();
+#else
     if (!p5r_assets::BuildMusicTitles(romfs, music) || music.empty())
         return Fail(out, "music titles unreadable");
+#endif
     t.music.reserve(music.size());
     for (auto& x : music) {
         if (!x.art_only && x.text.empty())

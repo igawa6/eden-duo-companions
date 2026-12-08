@@ -33,6 +33,26 @@ game files the module will read. That is why a rebuild needs your own unpacked c
 Environment for `build_pkg_af.sh`: `LINUX_SO`, `ANDROID_SO` (P5R module builds; required),
 `PKG_VERSION` (default 1.0.0), `STRIP` (default `llvm-strip`).
 
+## Asia edition
+
+The Asia edition (`01004B10157F2000`, game update 1.0.2) uses the same reader and
+recipe sources with a separate native module. It reads `ALL_ASIA.CPK` and can
+resolve localized assets through the game's `SC/` tree. Configure the native
+build with `-DEDEN_P5R_ASIA_CHARSET_TSV=/path/to/P5R_CHS.tsv`, using the glyph
+mapping from [Atlus Script Tools](https://github.com/tge-was-taken/Atlus-Script-Tools/blob/05483fe12f9c482ee17f38ded2e115f4c55015b3/Source/AtlusScriptLibrary/Charsets/P5R_CHS.tsv),
+and build the `dsmod-p5r-asia` target for each platform. Strip the modules as
+described in [the package build instructions](../README.md).
+
+```sh
+python tools/p5r/build_asia_package.py --output dist \
+  --module android-arm64-v8a=/path/to/android/01004B10157F2000.so \
+  --module linux-x86_64=/path/to/linux/01004B10157F2000.so
+```
+
+The Asia package inherits the current shared manifest and recipes. The script
+adds a 1440×1080 alternate canvas while retaining the original 1240×1080 default
+and the original positions within each scroll grid.
+
 ## Inputs
 
 All inputs are set in `p5r_paths.py`, each through an environment variable. An unset variable

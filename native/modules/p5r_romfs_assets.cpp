@@ -5,6 +5,9 @@
 
 #include "core/mods/modules/dsmod_module_sdk.h"
 #include "p5r_dialogue_reader.h"
+#if defined(EDEN_P5R_ASIA)
+#include "p5r_asia_charset.h"
+#endif
 
 #include <algorithm>
 #include <chrono>
@@ -670,8 +673,13 @@ bool Romfs::Open(ReadFn read) {
         error_ = "romfs reader unavailable";
         return false;
     }
-    if (!base_.Open(read_, "CPK/ALL_USEU.CPK", &error_)) {
-        error_ = "CPK/ALL_USEU.CPK: " + error_;
+    std::string archive = "CPK/ALL_USEU.CPK";
+#if defined(EDEN_P5R_ASIA)
+    archive = read_("CPK/ALL_ASIA.CPK", 0, nullptr, 0) > 0
+        ? "CPK/ALL_ASIA.CPK" : "base:CPK/ALL_ASIA.CPK";
+#endif
+    if (!base_.Open(read_, archive, &error_)) {
+        error_ = archive + ": " + error_;
         return false;
     }
     std::string patch_error;
@@ -688,6 +696,16 @@ bool Romfs::Stat(std::string_view path, uint64_t& extract_size) const {
         extract_size = e.extract;
         return true;
     }
+#if defined(EDEN_P5R_ASIA)
+    if (key.starts_with("EN/")) {
+        const std::string alt = "SC/" + key.substr(3);
+        if ((patch_.IsOpen() && (patch_.Find("PATCH1/" + alt, e) || patch_.Find(alt, e))) ||
+            base_.Find(alt, e)) {
+            extract_size = e.extract;
+            return true;
+        }
+    }
+#endif
     if (!read_)
         return false;
     const size_t size = read_(std::string(path).c_str(), 0, nullptr, 0);
@@ -702,6 +720,15 @@ bool Romfs::Read(std::string_view path, std::vector<uint8_t>& out) const {
         return patch_.ReadEntry(e, out);
     if (base_.Find(key, e))
         return base_.ReadEntry(e, out);
+#if defined(EDEN_P5R_ASIA)
+    if (key.starts_with("EN/")) {
+        const std::string alt = "SC/" + key.substr(3);
+        if (patch_.IsOpen() && (patch_.Find("PATCH1/" + alt, e) || patch_.Find(alt, e)))
+            return patch_.ReadEntry(e, out);
+        if (base_.Find(alt, e))
+            return base_.ReadEntry(e, out);
+    }
+#endif
     if (!read_ || key.empty() || key.find("..") != std::string::npos)
         return false;
     // Loose romfs file (not inside a CPK). The CPKs themselves are never read whole.
@@ -1544,6 +1571,14 @@ bool DecodeAtlusText(std::span<const uint8_t> raw, std::string& out, std::string
         }
         if (p + 1 >= raw.size())
             return false;
+#if defined(EDEN_P5R_ASIA)
+        const uint32_t index = uint32_t(c & 0x7f) * 0x80 + raw[p + 1] - 0x60;
+        if (const auto glyph = p5r_asia::Glyph(index); !glyph.empty()) {
+            out += glyph;
+            p += 2;
+            continue;
+        }
+#endif
         std::string glyph;
         if (!p5r_dialogue::EnGlyph(uint16_t(c << 8 | raw[p + 1]), glyph)) {
             if (replacement.empty())
