@@ -413,7 +413,7 @@ def manifest():
     derived=[]
     for page_widgets in [widgets, settings, satchel, pokemon, pokedex, missions, battle]:
         page_widgets[:] = haptic_twins(page_widgets, derived)
-    return dict(format=1, title_id='01001F5010DFA000', name='Pokemon Legends Arceus companion',
+    data = dict(format=1, title_id='01001F5010DFA000', name='Pokemon Legends Arceus companion',
         version='1.0.1', min_runtime=25, requires_module=True, canvas_w=1240, canvas_h=1080,
         background=PAPER, nav=False, module_tick_hidden=True,
         load_plan='guest/<build>/load-plan.json',load_plan_module='main',
@@ -456,6 +456,33 @@ def manifest():
                dict(id='battle', title='Battle', widgets=battle),
                dict(id='version', title='Version', widgets=version_page)],
         actions=actions)
+    add_wide_layout(data)
+    return data
+
+
+def add_wide_layout(data):
+    """Move the native page surfaces and matching input areas together."""
+    data['canvas_alt'] = dict(w=1440, h=1080, when='wide')
+    for page in data['pages']:
+        for widget in page['widgets']:
+            x, y, width, height = widget['rect']
+            shift = growth = 0
+            if x == 0 and width == 1240:
+                growth = 200
+            elif page['id'] == 'version' or widget.get('hide_bind') in {'pla.state', 'module_error'}:
+                shift = 100
+            elif x == 1104 and (width, height) == (136, 1080):
+                shift, growth = 120, 80
+            elif x >= 1104 and height == 1080:
+                shift = 120  # Keep the rail's inner trim against its left edge.
+            elif x >= 1104:
+                shift = 160  # Center the original rail art and controls in the wider rail.
+            else:
+                shift = 60  # Center the native 1104px content in the 1224px pane.
+            widget['rect_alt'] = [x + shift, y, width + growth, height]
+        for region in page.get('scrolls', []):
+            x, y, width, height = region['rect']
+            region['rect_alt'] = [x + 60, y, width, height]
 
 
 if __name__ == '__main__':
