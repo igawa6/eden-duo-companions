@@ -22,7 +22,13 @@
       1240,
       1080
      ],
-     "src": "file:img/shell_red_bands.png"
+     "src": "file:img/shell_red_bands.png",
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "image",
@@ -40,6 +46,12 @@
       64,
       64,
       64
+     ],
+     "rect_alt": [
+      -5,
+      0,
+      1456,
+      942
      ]
     },
     {
@@ -59,6 +71,12 @@
       44,
       44,
       44
+     ],
+     "rect_alt": [
+      12,
+      12,
+      1416,
+      902
      ]
     },
     {
@@ -95,6 +113,12 @@
       "romfs:/bin/appli/title/bin/title_demo_k_00_kor.arc#timg/__Combined.bntx#grptext_titledemo_logo_k_00^q",
       "romfs:/bin/appli/title/bin/title_demo_k_00_sch.arc#timg/__Combined.bntx#grptext_titledemo_logo_k_00^q",
       "romfs:/bin/appli/title/bin/title_demo_k_00_tch.arc#timg/__Combined.bntx#grptext_titledemo_logo_k_00^q"
+     ],
+     "rect_alt": [
+      382,
+      112,
+      676,
+      676
      ]
     },
     {
@@ -107,7 +131,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_white",
-     "tint": "#80FFFFFF"
+     "tint": "#80FFFFFF",
+     "rect_alt": [
+      88,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -119,7 +149,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_map_00^s",
-     "tint": "#8030A804"
+     "tint": "#8030A804",
+     "rect_alt": [
+      102,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -136,7 +172,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.map"
+     "bind_text": "sw.str.tab.map",
+     "rect_alt": [
+      144,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "image",
@@ -148,7 +190,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_white",
-     "tint": "#80FFFFFF"
+     "tint": "#80FFFFFF",
+     "rect_alt": [
+      376,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -160,7 +208,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_pokemon_00^s",
-     "tint": "#80E03040"
+     "tint": "#80E03040",
+     "rect_alt": [
+      390,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -177,7 +231,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.pokemon"
+     "bind_text": "sw.str.tab.pokemon",
+     "rect_alt": [
+      432,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "image",
@@ -189,7 +249,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_white",
-     "tint": "#80FFFFFF"
+     "tint": "#80FFFFFF",
+     "rect_alt": [
+      664,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -201,7 +267,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_pokedex_00^s",
-     "tint": "#80F8401C"
+     "tint": "#80F8401C",
+     "rect_alt": [
+      678,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -218,7 +290,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.pokedex"
+     "bind_text": "sw.str.tab.pokedex",
+     "rect_alt": [
+      720,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "image",
@@ -230,7 +308,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_white",
-     "tint": "#80FFFFFF"
+     "tint": "#80FFFFFF",
+     "rect_alt": [
+      952,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -242,7 +326,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_bag_00^s",
-     "tint": "#80F08000"
+     "tint": "#80F08000",
+     "rect_alt": [
+      966,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -259,7 +349,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.bag"
+     "bind_text": "sw.str.tab.bag",
+     "rect_alt": [
+      1008,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "image",
@@ -271,7 +367,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_white",
-     "tint": "#80FFFFFF"
+     "tint": "#80FFFFFF",
+     "rect_alt": [
+      1240,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -283,7 +385,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_license_00^s",
-     "tint": "#80348CFC"
+     "tint": "#80348CFC",
+     "rect_alt": [
+      1254,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -300,7 +408,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.league_card"
+     "bind_text": "sw.str.tab.league_card",
+     "rect_alt": [
+      1296,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -315,7 +429,13 @@
      "frame": 0,
      "hide_bind": "build_match",
      "hide_eq": 1,
-     "input_block": true
+     "input_block": true,
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "label",
@@ -342,7 +462,13 @@
       "7": "업데이트가 필요합니다",
       "8": "需要更新",
       "9": "需要更新"
-     }
+     },
+     "rect_alt": [
+      720,
+      420,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -358,7 +484,13 @@
      "bind_text": "sw.build_label",
      "need_bind": "sw.build_label_ready",
      "hide_bind": "build_match",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      720,
+      500,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -385,7 +517,13 @@
       "7": "이 컴패니언은 포켓몬스터 소드 1.3.2에 대응합니다.",
       "8": "本辅助程序对应《宝可梦剑》1.3.2版。",
       "9": "本輔助程式對應《寶可夢劍》1.3.2版。"
-     }
+     },
+     "rect_alt": [
+      720,
+      570,
+      0,
+      0
+     ]
     }
    ]
   },
@@ -403,7 +541,13 @@
      ],
      "bg": "#FF1F1D1C",
      "color": "#00000000",
-     "frame": 0
+     "frame": 0,
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "image",
@@ -415,7 +559,13 @@
      ],
      "empty_src": "",
      "src": "file:img/loading_ball.png",
-     "spin": 270.0
+     "spin": 270.0,
+     "rect_alt": [
+      1181,
+      931,
+      96,
+      96
+     ]
     },
     {
      "type": "rect",
@@ -430,7 +580,13 @@
      "frame": 0,
      "hide_bind": "build_match",
      "hide_eq": 1,
-     "input_block": true
+     "input_block": true,
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "label",
@@ -457,7 +613,13 @@
       "7": "업데이트가 필요합니다",
       "8": "需要更新",
       "9": "需要更新"
-     }
+     },
+     "rect_alt": [
+      720,
+      420,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -473,7 +635,13 @@
      "bind_text": "sw.build_label",
      "need_bind": "sw.build_label_ready",
      "hide_bind": "build_match",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      720,
+      500,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -500,7 +668,13 @@
       "7": "이 컴패니언은 포켓몬스터 소드 1.3.2에 대응합니다.",
       "8": "本辅助程序对应《宝可梦剑》1.3.2版。",
       "9": "本輔助程式對應《寶可夢劍》1.3.2版。"
-     }
+     },
+     "rect_alt": [
+      720,
+      570,
+      0,
+      0
+     ]
     }
    ]
   },
@@ -516,7 +690,13 @@
       1240,
       1080
      ],
-     "src": "file:img/shell_red_bands.png"
+     "src": "file:img/shell_red_bands.png",
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "image",
@@ -534,6 +714,12 @@
       64,
       64,
       64
+     ],
+     "rect_alt": [
+      -5,
+      0,
+      1456,
+      942
      ]
     },
     {
@@ -553,6 +739,12 @@
       44,
       44,
       44
+     ],
+     "rect_alt": [
+      12,
+      12,
+      1416,
+      902
      ]
     },
     {
@@ -4455,7 +4647,13 @@
      "color": "#00000000",
      "on_tap": "go_map",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      0,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -4471,7 +4669,13 @@
      "color": "#00000000",
      "on_tap": "go_map_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      0,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -4483,7 +4687,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_black",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      88,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -4495,7 +4705,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_map_00^s",
-     "tint": "#FF30A804"
+     "tint": "#FF30A804",
+     "rect_alt": [
+      102,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -4512,7 +4728,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.map"
+     "bind_text": "sw.str.tab.map",
+     "rect_alt": [
+      144,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "image",
@@ -4523,7 +4745,13 @@
       54
      ],
      "empty_src": "",
-     "src": "module:sw:ui/chevron2"
+     "src": "module:sw:ui/chevron2",
+     "rect_alt": [
+      63,
+      957,
+      54,
+      54
+     ]
     },
     {
      "type": "button",
@@ -4539,7 +4767,13 @@
      "color": "#00000000",
      "on_tap": "go_pokemon",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      288,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -4555,7 +4789,13 @@
      "color": "#00000000",
      "on_tap": "go_pokemon_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      288,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -4567,7 +4807,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_white",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      376,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -4579,7 +4825,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_pokemon_00^s",
-     "tint": "#FFE03040"
+     "tint": "#FFE03040",
+     "rect_alt": [
+      390,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -4596,7 +4848,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.pokemon"
+     "bind_text": "sw.str.tab.pokemon",
+     "rect_alt": [
+      432,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "button",
@@ -4612,7 +4870,13 @@
      "color": "#00000000",
      "on_tap": "go_pokedex",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      576,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -4628,7 +4892,13 @@
      "color": "#00000000",
      "on_tap": "go_pokedex_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      576,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -4640,7 +4910,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_white",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      664,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -4652,7 +4928,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_pokedex_00^s",
-     "tint": "#FFF8401C"
+     "tint": "#FFF8401C",
+     "rect_alt": [
+      678,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -4669,7 +4951,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.pokedex"
+     "bind_text": "sw.str.tab.pokedex",
+     "rect_alt": [
+      720,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "button",
@@ -4685,7 +4973,13 @@
      "color": "#00000000",
      "on_tap": "go_bag",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      864,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -4701,7 +4995,13 @@
      "color": "#00000000",
      "on_tap": "go_bag_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      864,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -4713,7 +5013,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_white",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      952,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -4725,7 +5031,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_bag_00^s",
-     "tint": "#FFF08000"
+     "tint": "#FFF08000",
+     "rect_alt": [
+      966,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -4742,7 +5054,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.bag"
+     "bind_text": "sw.str.tab.bag",
+     "rect_alt": [
+      1008,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "button",
@@ -4758,7 +5076,13 @@
      "color": "#00000000",
      "on_tap": "go_league_card",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      1152,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -4774,7 +5098,13 @@
      "color": "#00000000",
      "on_tap": "go_league_card_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      1152,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -4786,7 +5116,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_white",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      1240,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -4798,7 +5134,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_license_00^s",
-     "tint": "#FF348CFC"
+     "tint": "#FF348CFC",
+     "rect_alt": [
+      1254,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -4815,7 +5157,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.league_card"
+     "bind_text": "sw.str.tab.league_card",
+     "rect_alt": [
+      1296,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -4830,7 +5178,13 @@
      "frame": 0,
      "hide_bind": "build_match",
      "hide_eq": 1,
-     "input_block": true
+     "input_block": true,
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "label",
@@ -4857,7 +5211,13 @@
       "7": "업데이트가 필요합니다",
       "8": "需要更新",
       "9": "需要更新"
-     }
+     },
+     "rect_alt": [
+      720,
+      420,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -4873,7 +5233,13 @@
      "bind_text": "sw.build_label",
      "need_bind": "sw.build_label_ready",
      "hide_bind": "build_match",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      720,
+      500,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -4900,7 +5266,13 @@
       "7": "이 컴패니언은 포켓몬스터 소드 1.3.2에 대응합니다.",
       "8": "本辅助程序对应《宝可梦剑》1.3.2版。",
       "9": "本輔助程式對應《寶可夢劍》1.3.2版。"
-     }
+     },
+     "rect_alt": [
+      720,
+      570,
+      0,
+      0
+     ]
     }
    ]
   },
@@ -4916,7 +5288,13 @@
       1240,
       1080
      ],
-     "src": "file:img/shell_red_bands.png"
+     "src": "file:img/shell_red_bands.png",
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "image",
@@ -4934,6 +5312,12 @@
       64,
       64,
       64
+     ],
+     "rect_alt": [
+      -5,
+      0,
+      1456,
+      942
      ]
     },
     {
@@ -4953,6 +5337,12 @@
       44,
       44,
       44
+     ],
+     "rect_alt": [
+      12,
+      12,
+      1416,
+      902
      ]
     },
     {
@@ -4971,6 +5361,12 @@
       52,
       52,
       52
+     ],
+     "rect_alt": [
+      172,
+      36,
+      590,
+      116
      ]
     },
     {
@@ -4990,6 +5386,12 @@
       32,
       32,
       32
+     ],
+     "rect_alt": [
+      190,
+      50,
+      550,
+      76
      ]
     },
     {
@@ -5001,7 +5403,13 @@
       64
      ],
      "empty_src": "",
-     "src": "romfs:/bin/appli/townmap/bin/townmap_top_00.arc#timg/__Combined.bntx#townmap_icon_fly_00^q"
+     "src": "romfs:/bin/appli/townmap/bin/townmap_top_00.arc#timg/__Combined.bntx#townmap_icon_fly_00^q",
+     "rect_alt": [
+      198,
+      56,
+      64,
+      64
+     ]
     },
     {
      "type": "label",
@@ -5014,7 +5422,13 @@
      "text_scale": 5,
      "color": "#FF000000",
      "align": "left",
-     "bind_text": "sw.str.map.fly"
+     "bind_text": "sw.str.map.fly",
+     "rect_alt": [
+      276,
+      77,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -5033,6 +5447,12 @@
       33,
       33,
       33
+     ],
+     "rect_alt": [
+      1000,
+      55,
+      290,
+      66
      ]
     },
     {
@@ -5046,7 +5466,13 @@
      "text_scale": 5,
      "color": "#FFFFFFFF",
      "align": "center",
-     "bind_text": "sw.str.common.back"
+     "bind_text": "sw.str.common.back",
+     "rect_alt": [
+      1145,
+      76,
+      0,
+      0
+     ]
     },
     {
      "type": "button",
@@ -5060,7 +5486,13 @@
      "text": "",
      "bg": "#00000000",
      "color": "#00000000",
-     "on_tap": "map_fly_back"
+     "on_tap": "map_fly_back",
+     "rect_alt": [
+      1000,
+      50,
+      290,
+      76
+     ]
     },
     {
      "type": "image",
@@ -5086,7 +5518,13 @@
      "repeat_dx": 0,
      "repeat_row_dy": 104,
      "id": "fly_row_bg_{i}",
-     "scroll": "fly_rows"
+     "scroll": "fly_rows",
+     "rect_alt": [
+      170,
+      160,
+      1100,
+      92
+     ]
     },
     {
      "type": "image",
@@ -5104,7 +5542,13 @@
      "repeat_dx": 0,
      "repeat_row_dy": 104,
      "id": "fly_row_icon_{i}",
-     "scroll": "fly_rows"
+     "scroll": "fly_rows",
+     "rect_alt": [
+      190,
+      174,
+      64,
+      64
+     ]
     },
     {
      "type": "label",
@@ -5128,7 +5572,13 @@
      "repeat_dx": 0,
      "repeat_row_dy": 104,
      "id": "fly_row_name_{i}",
-     "scroll": "fly_rows"
+     "scroll": "fly_rows",
+     "rect_alt": [
+      274,
+      199,
+      620,
+      0
+     ]
     },
     {
      "type": "label",
@@ -5152,7 +5602,13 @@
      "repeat_dx": 0,
      "repeat_row_dy": 104,
      "id": "fly_row_region_{i}",
-     "scroll": "fly_rows"
+     "scroll": "fly_rows",
+     "rect_alt": [
+      1230,
+      204,
+      300,
+      0
+     ]
     },
     {
      "type": "image",
@@ -5180,7 +5636,13 @@
      "repeat_dx": 0,
      "repeat_row_dy": 104,
      "id": "fly_row_veil_{i}",
-     "scroll": "fly_rows"
+     "scroll": "fly_rows",
+     "rect_alt": [
+      170,
+      160,
+      1100,
+      92
+     ]
     },
     {
      "type": "button",
@@ -5201,7 +5663,13 @@
      "repeat_cols": 1,
      "repeat_dx": 0,
      "repeat_row_dy": 104,
-     "scroll": "fly_rows"
+     "scroll": "fly_rows",
+     "rect_alt": [
+      170,
+      160,
+      1100,
+      92
+     ]
     },
     {
      "type": "label",
@@ -5228,7 +5696,13 @@
       "7": "목적지를 확인하는 중…",
       "8": "正在确认目的地…",
       "9": "正在確認目的地…"
-     }
+     },
+     "rect_alt": [
+      170,
+      204,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -5256,7 +5730,13 @@
       "7": "아직 목적지가 없습니다",
       "8": "还没有目的地",
       "9": "還沒有目的地"
-     }
+     },
+     "rect_alt": [
+      170,
+      204,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -5282,7 +5762,13 @@
       "group": "field_toast",
       "from": "fade",
       "ms": 150
-     }
+     },
+     "rect_alt": [
+      160,
+      780,
+      1120,
+      106
+     ]
     },
     {
      "type": "label",
@@ -5308,7 +5794,13 @@
       "group": "field_toast",
       "from": "fade",
       "ms": 150
-     }
+     },
+     "rect_alt": [
+      720,
+      806,
+      1060,
+      0
+     ]
     },
     {
      "type": "label",
@@ -5334,7 +5826,13 @@
       "group": "field_toast",
       "from": "fade",
       "ms": 150
-     }
+     },
+     "rect_alt": [
+      720,
+      826,
+      1060,
+      0
+     ]
     },
     {
      "type": "label",
@@ -5358,7 +5856,13 @@
       "group": "field_toast",
       "from": "fade",
       "ms": 150
-     }
+     },
+     "rect_alt": [
+      720,
+      848,
+      1060,
+      0
+     ]
     },
     {
      "type": "image",
@@ -5386,7 +5890,13 @@
      "color": "#00000000",
      "on_tap": "go_map",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      0,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -5402,7 +5912,13 @@
      "color": "#00000000",
      "on_tap": "go_map_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      0,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -5414,7 +5930,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_black",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      88,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -5426,7 +5948,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_map_00^s",
-     "tint": "#FF30A804"
+     "tint": "#FF30A804",
+     "rect_alt": [
+      102,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -5443,7 +5971,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.map"
+     "bind_text": "sw.str.tab.map",
+     "rect_alt": [
+      144,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "image",
@@ -5454,7 +5988,13 @@
       54
      ],
      "empty_src": "",
-     "src": "module:sw:ui/chevron2"
+     "src": "module:sw:ui/chevron2",
+     "rect_alt": [
+      63,
+      957,
+      54,
+      54
+     ]
     },
     {
      "type": "button",
@@ -5470,7 +6010,13 @@
      "color": "#00000000",
      "on_tap": "go_pokemon",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      288,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -5486,7 +6032,13 @@
      "color": "#00000000",
      "on_tap": "go_pokemon_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      288,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -5498,7 +6050,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_white",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      376,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -5510,7 +6068,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_pokemon_00^s",
-     "tint": "#FFE03040"
+     "tint": "#FFE03040",
+     "rect_alt": [
+      390,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -5527,7 +6091,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.pokemon"
+     "bind_text": "sw.str.tab.pokemon",
+     "rect_alt": [
+      432,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "button",
@@ -5543,7 +6113,13 @@
      "color": "#00000000",
      "on_tap": "go_pokedex",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      576,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -5559,7 +6135,13 @@
      "color": "#00000000",
      "on_tap": "go_pokedex_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      576,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -5571,7 +6153,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_white",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      664,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -5583,7 +6171,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_pokedex_00^s",
-     "tint": "#FFF8401C"
+     "tint": "#FFF8401C",
+     "rect_alt": [
+      678,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -5600,7 +6194,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.pokedex"
+     "bind_text": "sw.str.tab.pokedex",
+     "rect_alt": [
+      720,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "button",
@@ -5616,7 +6216,13 @@
      "color": "#00000000",
      "on_tap": "go_bag",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      864,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -5632,7 +6238,13 @@
      "color": "#00000000",
      "on_tap": "go_bag_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      864,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -5644,7 +6256,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_white",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      952,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -5656,7 +6274,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_bag_00^s",
-     "tint": "#FFF08000"
+     "tint": "#FFF08000",
+     "rect_alt": [
+      966,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -5673,7 +6297,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.bag"
+     "bind_text": "sw.str.tab.bag",
+     "rect_alt": [
+      1008,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "button",
@@ -5689,7 +6319,13 @@
      "color": "#00000000",
      "on_tap": "go_league_card",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      1152,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -5705,7 +6341,13 @@
      "color": "#00000000",
      "on_tap": "go_league_card_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      1152,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -5717,7 +6359,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_white",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      1240,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -5729,7 +6377,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_license_00^s",
-     "tint": "#FF348CFC"
+     "tint": "#FF348CFC",
+     "rect_alt": [
+      1254,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -5746,7 +6400,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.league_card"
+     "bind_text": "sw.str.tab.league_card",
+     "rect_alt": [
+      1296,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -5761,7 +6421,13 @@
      "frame": 0,
      "hide_bind": "build_match",
      "hide_eq": 1,
-     "input_block": true
+     "input_block": true,
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "label",
@@ -5788,7 +6454,13 @@
       "7": "업데이트가 필요합니다",
       "8": "需要更新",
       "9": "需要更新"
-     }
+     },
+     "rect_alt": [
+      720,
+      420,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -5804,7 +6476,13 @@
      "bind_text": "sw.build_label",
      "need_bind": "sw.build_label_ready",
      "hide_bind": "build_match",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      720,
+      500,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -5831,7 +6509,13 @@
       "7": "이 컴패니언은 포켓몬스터 소드 1.3.2에 대응합니다.",
       "8": "本辅助程序对应《宝可梦剑》1.3.2版。",
       "9": "本輔助程式對應《寶可夢劍》1.3.2版。"
-     }
+     },
+     "rect_alt": [
+      720,
+      570,
+      0,
+      0
+     ]
     }
    ],
    "scrolls": [
@@ -5844,7 +6528,13 @@
       732
      ],
      "count_bind": "sw.fly.count",
-     "row_h": 104
+     "row_h": 104,
+     "rect_alt": [
+      170,
+      160,
+      1170,
+      732
+     ]
     }
    ]
   },
@@ -5860,7 +6550,13 @@
       1240,
       1080
      ],
-     "src": "file:img/shell_red_bands.png"
+     "src": "file:img/shell_red_bands.png",
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "image",
@@ -5878,6 +6574,12 @@
       64,
       64,
       64
+     ],
+     "rect_alt": [
+      -5,
+      0,
+      1456,
+      942
      ]
     },
     {
@@ -5897,6 +6599,12 @@
       44,
       44,
       44
+     ],
+     "rect_alt": [
+      12,
+      12,
+      1416,
+      902
      ]
     },
     {
@@ -7594,7 +8302,13 @@
      "color": "#00000000",
      "on_tap": "go_map",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      0,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -7610,7 +8324,13 @@
      "color": "#00000000",
      "on_tap": "go_map_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      0,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -7622,7 +8342,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_black",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      88,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -7634,7 +8360,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_map_00^s",
-     "tint": "#FF30A804"
+     "tint": "#FF30A804",
+     "rect_alt": [
+      102,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -7651,7 +8383,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.map"
+     "bind_text": "sw.str.tab.map",
+     "rect_alt": [
+      144,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "image",
@@ -7662,7 +8400,13 @@
       54
      ],
      "empty_src": "",
-     "src": "module:sw:ui/chevron2"
+     "src": "module:sw:ui/chevron2",
+     "rect_alt": [
+      63,
+      957,
+      54,
+      54
+     ]
     },
     {
      "type": "button",
@@ -7678,7 +8422,13 @@
      "color": "#00000000",
      "on_tap": "go_pokemon",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      288,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -7694,7 +8444,13 @@
      "color": "#00000000",
      "on_tap": "go_pokemon_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      288,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -7706,7 +8462,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_white",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      376,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -7718,7 +8480,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_pokemon_00^s",
-     "tint": "#FFE03040"
+     "tint": "#FFE03040",
+     "rect_alt": [
+      390,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -7735,7 +8503,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.pokemon"
+     "bind_text": "sw.str.tab.pokemon",
+     "rect_alt": [
+      432,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "button",
@@ -7751,7 +8525,13 @@
      "color": "#00000000",
      "on_tap": "go_pokedex",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      576,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -7767,7 +8547,13 @@
      "color": "#00000000",
      "on_tap": "go_pokedex_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      576,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -7779,7 +8565,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_white",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      664,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -7791,7 +8583,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_pokedex_00^s",
-     "tint": "#FFF8401C"
+     "tint": "#FFF8401C",
+     "rect_alt": [
+      678,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -7808,7 +8606,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.pokedex"
+     "bind_text": "sw.str.tab.pokedex",
+     "rect_alt": [
+      720,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "button",
@@ -7824,7 +8628,13 @@
      "color": "#00000000",
      "on_tap": "go_bag",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      864,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -7840,7 +8650,13 @@
      "color": "#00000000",
      "on_tap": "go_bag_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      864,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -7852,7 +8668,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_white",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      952,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -7864,7 +8686,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_bag_00^s",
-     "tint": "#FFF08000"
+     "tint": "#FFF08000",
+     "rect_alt": [
+      966,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -7881,7 +8709,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.bag"
+     "bind_text": "sw.str.tab.bag",
+     "rect_alt": [
+      1008,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "button",
@@ -7897,7 +8731,13 @@
      "color": "#00000000",
      "on_tap": "go_league_card",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      1152,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -7913,7 +8753,13 @@
      "color": "#00000000",
      "on_tap": "go_league_card_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      1152,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -7925,7 +8771,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_white",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      1240,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -7937,7 +8789,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_license_00^s",
-     "tint": "#FF348CFC"
+     "tint": "#FF348CFC",
+     "rect_alt": [
+      1254,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -7954,7 +8812,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.league_card"
+     "bind_text": "sw.str.tab.league_card",
+     "rect_alt": [
+      1296,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -7969,7 +8833,13 @@
      "frame": 0,
      "hide_bind": "build_match",
      "hide_eq": 1,
-     "input_block": true
+     "input_block": true,
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "label",
@@ -7996,7 +8866,13 @@
       "7": "업데이트가 필요합니다",
       "8": "需要更新",
       "9": "需要更新"
-     }
+     },
+     "rect_alt": [
+      720,
+      420,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -8012,7 +8888,13 @@
      "bind_text": "sw.build_label",
      "need_bind": "sw.build_label_ready",
      "hide_bind": "build_match",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      720,
+      500,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -8039,7 +8921,13 @@
       "7": "이 컴패니언은 포켓몬스터 소드 1.3.2에 대응합니다.",
       "8": "本辅助程序对应《宝可梦剑》1.3.2版。",
       "9": "本輔助程式對應《寶可夢劍》1.3.2版。"
-     }
+     },
+     "rect_alt": [
+      720,
+      570,
+      0,
+      0
+     ]
     }
    ],
    "scrolls": [
@@ -8083,7 +8971,13 @@
       1240,
       1080
      ],
-     "src": "file:img/shell_red_bands.png"
+     "src": "file:img/shell_red_bands.png",
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "image",
@@ -8101,6 +8995,12 @@
       64,
       64,
       64
+     ],
+     "rect_alt": [
+      -5,
+      0,
+      1456,
+      942
      ]
     },
     {
@@ -8120,6 +9020,12 @@
       44,
       44,
       44
+     ],
+     "rect_alt": [
+      12,
+      12,
+      1416,
+      902
      ]
     },
     {
@@ -12908,7 +13814,13 @@
      "color": "#00000000",
      "on_tap": "go_map",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      0,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -12924,7 +13836,13 @@
      "color": "#00000000",
      "on_tap": "go_map_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      0,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -12936,7 +13854,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_white",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      88,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -12948,7 +13872,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_map_00^s",
-     "tint": "#FF30A804"
+     "tint": "#FF30A804",
+     "rect_alt": [
+      102,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -12965,7 +13895,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.map"
+     "bind_text": "sw.str.tab.map",
+     "rect_alt": [
+      144,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "button",
@@ -12981,7 +13917,13 @@
      "color": "#00000000",
      "on_tap": "go_pokemon",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      288,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -12997,7 +13939,13 @@
      "color": "#00000000",
      "on_tap": "go_pokemon_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      288,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -13009,7 +13957,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_black",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      376,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -13021,7 +13975,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_pokemon_00^s",
-     "tint": "#FFE03040"
+     "tint": "#FFE03040",
+     "rect_alt": [
+      390,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -13038,7 +13998,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.pokemon"
+     "bind_text": "sw.str.tab.pokemon",
+     "rect_alt": [
+      432,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "image",
@@ -13049,7 +14015,13 @@
       54
      ],
      "empty_src": "",
-     "src": "module:sw:ui/chevron2"
+     "src": "module:sw:ui/chevron2",
+     "rect_alt": [
+      351,
+      957,
+      54,
+      54
+     ]
     },
     {
      "type": "button",
@@ -13065,7 +14037,13 @@
      "color": "#00000000",
      "on_tap": "go_pokedex",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      576,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -13081,7 +14059,13 @@
      "color": "#00000000",
      "on_tap": "go_pokedex_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      576,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -13093,7 +14077,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_white",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      664,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -13105,7 +14095,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_pokedex_00^s",
-     "tint": "#FFF8401C"
+     "tint": "#FFF8401C",
+     "rect_alt": [
+      678,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -13122,7 +14118,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.pokedex"
+     "bind_text": "sw.str.tab.pokedex",
+     "rect_alt": [
+      720,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "button",
@@ -13138,7 +14140,13 @@
      "color": "#00000000",
      "on_tap": "go_bag",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      864,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -13154,7 +14162,13 @@
      "color": "#00000000",
      "on_tap": "go_bag_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      864,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -13166,7 +14180,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_white",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      952,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -13178,7 +14198,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_bag_00^s",
-     "tint": "#FFF08000"
+     "tint": "#FFF08000",
+     "rect_alt": [
+      966,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -13195,7 +14221,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.bag"
+     "bind_text": "sw.str.tab.bag",
+     "rect_alt": [
+      1008,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "button",
@@ -13211,7 +14243,13 @@
      "color": "#00000000",
      "on_tap": "go_league_card",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      1152,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -13227,7 +14265,13 @@
      "color": "#00000000",
      "on_tap": "go_league_card_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      1152,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -13239,7 +14283,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_white",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      1240,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -13251,7 +14301,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_license_00^s",
-     "tint": "#FF348CFC"
+     "tint": "#FF348CFC",
+     "rect_alt": [
+      1254,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -13268,7 +14324,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.league_card"
+     "bind_text": "sw.str.tab.league_card",
+     "rect_alt": [
+      1296,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "image",
@@ -15831,7 +16893,13 @@
       44
      ],
      "need_bind": "d.party.none",
-     "input_block": true
+     "input_block": true,
+     "rect_alt": [
+      12,
+      12,
+      1416,
+      902
+     ]
     },
     {
      "type": "image",
@@ -15844,7 +16912,13 @@
      "empty_src": "",
      "src": "file:img/loading_ball.png",
      "need_bind": "d.party.none",
-     "spin": 180.0
+     "spin": 180.0,
+     "rect_alt": [
+      640,
+      250,
+      160,
+      160
+     ]
     },
     {
      "type": "label",
@@ -15874,7 +16948,13 @@
       "7": "포켓몬이 없습니다",
       "8": "没有宝可梦",
       "9": "沒有寶可夢"
-     }
+     },
+     "rect_alt": [
+      720,
+      435,
+      1100,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -15889,7 +16969,13 @@
      "frame": 0,
      "hide_bind": "build_match",
      "hide_eq": 1,
-     "input_block": true
+     "input_block": true,
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "label",
@@ -15916,7 +17002,13 @@
       "7": "업데이트가 필요합니다",
       "8": "需要更新",
       "9": "需要更新"
-     }
+     },
+     "rect_alt": [
+      720,
+      420,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -15932,7 +17024,13 @@
      "bind_text": "sw.build_label",
      "need_bind": "sw.build_label_ready",
      "hide_bind": "build_match",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      720,
+      500,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -15959,7 +17057,13 @@
       "7": "이 컴패니언은 포켓몬스터 소드 1.3.2에 대응합니다.",
       "8": "本辅助程序对应《宝可梦剑》1.3.2版。",
       "9": "本輔助程式對應《寶可夢劍》1.3.2版。"
-     }
+     },
+     "rect_alt": [
+      720,
+      570,
+      0,
+      0
+     ]
     }
    ],
    "scrolls": [
@@ -16019,7 +17123,13 @@
       1240,
       1080
      ],
-     "src": "file:img/shell_red_bands.png"
+     "src": "file:img/shell_red_bands.png",
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "image",
@@ -16037,6 +17147,12 @@
       64,
       64,
       64
+     ],
+     "rect_alt": [
+      -5,
+      0,
+      1456,
+      942
      ]
     },
     {
@@ -16056,6 +17172,12 @@
       44,
       44,
       44
+     ],
+     "rect_alt": [
+      12,
+      12,
+      1416,
+      902
      ]
     },
     {
@@ -16075,6 +17197,12 @@
       53,
       53,
       53
+     ],
+     "rect_alt": [
+      24,
+      18,
+      455,
+      106
      ]
     },
     {
@@ -16102,7 +17230,13 @@
       "group": "dexreg0",
       "from": "fade",
       "ms": 200
-     }
+     },
+     "rect_alt": [
+      24,
+      18,
+      455,
+      106
+     ]
     },
     {
      "type": "label",
@@ -16133,7 +17267,13 @@
       "7": "가라르",
       "8": "伽勒尔",
       "9": "伽勒爾"
-     }
+     },
+     "rect_alt": [
+      271,
+      42,
+      300,
+      0
+     ]
     },
     {
      "type": "label",
@@ -16164,7 +17304,13 @@
       "7": "가라르",
       "8": "伽勒尔",
       "9": "伽勒爾"
-     }
+     },
+     "rect_alt": [
+      271,
+      42,
+      300,
+      0
+     ]
     },
     {
      "type": "image",
@@ -16176,7 +17322,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/pokedex/bin/pokedex_top_eng.arc#timg/__Combined.bntx#pokedex_icon_crown^s",
-     "tint": "#FFE03020"
+     "tint": "#FFE03020",
+     "rect_alt": [
+      153,
+      72,
+      40,
+      40
+     ]
     },
     {
      "type": "value",
@@ -16193,7 +17345,13 @@
      "align": "right",
      "need_bind": "d.dex.region.0.counts",
      "hide_bind": "sw.dex.region.0.selected",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      377,
+      85,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -16210,7 +17368,13 @@
      "align": "right",
      "need_bind": "d.dex.region.0.counts",
      "hide_bind": "sw.dex.region.0.selected",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      377,
+      85,
+      0,
+      0
+     ]
     },
     {
      "type": "button",
@@ -16226,7 +17390,13 @@
      "color": "#00000000",
      "on_tap": "dex_region_tap",
      "payload": "0",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      24,
+      18,
+      455,
+      106
+     ]
     },
     {
      "type": "image",
@@ -16245,6 +17415,12 @@
       53,
       53,
       53
+     ],
+     "rect_alt": [
+      495,
+      18,
+      454,
+      106
      ]
     },
     {
@@ -16272,7 +17448,13 @@
       "group": "dexreg1",
       "from": "fade",
       "ms": 200
-     }
+     },
+     "rect_alt": [
+      495,
+      18,
+      454,
+      106
+     ]
     },
     {
      "type": "image",
@@ -16284,7 +17466,13 @@
      ],
      "empty_src": "",
      "src": "file:img/wedge_chip.png",
-     "tint": "#FFF8D800"
+     "tint": "#FFF8D800",
+     "rect_alt": [
+      542,
+      20,
+      48,
+      102
+     ]
     },
     {
      "type": "label",
@@ -16303,7 +17491,13 @@
      "text_min_scale": 4,
      "hide_bind": "sw.dex.region.1.selected",
      "hide_eq": 1,
-     "bind_text": "sw.str.region.armor"
+     "bind_text": "sw.str.region.armor",
+     "rect_alt": [
+      742,
+      42,
+      300,
+      0
+     ]
     },
     {
      "type": "label",
@@ -16322,7 +17516,13 @@
      "text_min_scale": 4,
      "hide_bind": "sw.dex.region.1.selected",
      "hide_eq": 0,
-     "bind_text": "sw.str.region.armor"
+     "bind_text": "sw.str.region.armor",
+     "rect_alt": [
+      742,
+      42,
+      300,
+      0
+     ]
     },
     {
      "type": "image",
@@ -16334,7 +17534,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/pokedex/bin/pokedex_top_eng.arc#timg/__Combined.bntx#pokedex_icon_crown^s",
-     "tint": "#FFE03020"
+     "tint": "#FFE03020",
+     "rect_alt": [
+      624,
+      72,
+      40,
+      40
+     ]
     },
     {
      "type": "value",
@@ -16351,7 +17557,13 @@
      "align": "right",
      "need_bind": "d.dex.region.1.counts",
      "hide_bind": "sw.dex.region.1.selected",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      848,
+      85,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -16368,7 +17580,13 @@
      "align": "right",
      "need_bind": "d.dex.region.1.counts",
      "hide_bind": "sw.dex.region.1.selected",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      848,
+      85,
+      0,
+      0
+     ]
     },
     {
      "type": "button",
@@ -16384,7 +17602,13 @@
      "color": "#00000000",
      "on_tap": "dex_region_tap",
      "payload": "1",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      495,
+      18,
+      454,
+      106
+     ]
     },
     {
      "type": "image",
@@ -16403,6 +17627,12 @@
       53,
       53,
       53
+     ],
+     "rect_alt": [
+      965,
+      18,
+      455,
+      106
      ]
     },
     {
@@ -16430,7 +17660,13 @@
       "group": "dexreg2",
       "from": "fade",
       "ms": 200
-     }
+     },
+     "rect_alt": [
+      965,
+      18,
+      455,
+      106
+     ]
     },
     {
      "type": "image",
@@ -16442,7 +17678,13 @@
      ],
      "empty_src": "",
      "src": "file:img/wedge_chip.png",
-     "tint": "#FF009888"
+     "tint": "#FF009888",
+     "rect_alt": [
+      1013,
+      20,
+      48,
+      102
+     ]
     },
     {
      "type": "label",
@@ -16461,7 +17703,13 @@
      "text_min_scale": 4,
      "hide_bind": "sw.dex.region.2.selected",
      "hide_eq": 1,
-     "bind_text": "sw.str.region.crown"
+     "bind_text": "sw.str.region.crown",
+     "rect_alt": [
+      1213,
+      42,
+      300,
+      0
+     ]
     },
     {
      "type": "label",
@@ -16480,7 +17728,13 @@
      "text_min_scale": 4,
      "hide_bind": "sw.dex.region.2.selected",
      "hide_eq": 0,
-     "bind_text": "sw.str.region.crown"
+     "bind_text": "sw.str.region.crown",
+     "rect_alt": [
+      1213,
+      42,
+      300,
+      0
+     ]
     },
     {
      "type": "image",
@@ -16492,7 +17746,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/pokedex/bin/pokedex_top_eng.arc#timg/__Combined.bntx#pokedex_icon_crown^s",
-     "tint": "#FFE03020"
+     "tint": "#FFE03020",
+     "rect_alt": [
+      1095,
+      72,
+      40,
+      40
+     ]
     },
     {
      "type": "value",
@@ -16509,7 +17769,13 @@
      "align": "right",
      "need_bind": "d.dex.region.2.counts",
      "hide_bind": "sw.dex.region.2.selected",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      1319,
+      85,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -16526,7 +17792,13 @@
      "align": "right",
      "need_bind": "d.dex.region.2.counts",
      "hide_bind": "sw.dex.region.2.selected",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      1319,
+      85,
+      0,
+      0
+     ]
     },
     {
      "type": "button",
@@ -16542,7 +17814,13 @@
      "color": "#00000000",
      "on_tap": "dex_region_tap",
      "payload": "2",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      965,
+      18,
+      455,
+      106
+     ]
     },
     {
      "type": "rect",
@@ -16562,7 +17840,13 @@
      "repeat_dx": 0,
      "repeat_row_dy": 114,
      "id": "dex_row_bg_{i}",
-     "scroll": "dex_rows"
+     "scroll": "dex_rows",
+     "rect_alt": [
+      60,
+      168,
+      760,
+      90
+     ]
     },
     {
      "type": "image",
@@ -16651,7 +17935,8 @@
      "repeat_dx": 0,
      "repeat_row_dy": 114,
      "id": "dex_row_name_{i}",
-     "scroll": "dex_rows"
+     "scroll": "dex_rows",
+     "wrap_width_alt": 370
     },
     {
      "type": "label",
@@ -16693,7 +17978,13 @@
      "repeat_dx": 0,
      "repeat_row_dy": 114,
      "id": "dex_row_got_{i}",
-     "scroll": "dex_rows"
+     "scroll": "dex_rows",
+     "rect_alt": [
+      706,
+      185,
+      56,
+      56
+     ]
     },
     {
      "type": "button",
@@ -16715,7 +18006,13 @@
      "repeat_cols": 1,
      "repeat_dx": 0,
      "repeat_row_dy": 114,
-     "scroll": "dex_rows"
+     "scroll": "dex_rows",
+     "rect_alt": [
+      60,
+      168,
+      700,
+      90
+     ]
     },
     {
      "type": "label",
@@ -16760,6 +18057,12 @@
       44,
       44,
       44
+     ],
+     "rect_alt": [
+      804,
+      156,
+      618,
+      716
      ]
     },
     {
@@ -16776,7 +18079,13 @@
      "x_scale": 2.6029,
      "y_bind": "sw.dex.detail.icon_dy",
      "y_scale": 2.5982,
-     "need_bind": "sw.dex.detail.icon_ready"
+     "need_bind": "sw.dex.detail.icon_ready",
+     "rect_alt": [
+      796,
+      40,
+      354,
+      291
+     ]
     },
     {
      "type": "label",
@@ -16794,7 +18103,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 6,
-     "need_bind": "sw.dex.detail.ready"
+     "need_bind": "sw.dex.detail.ready",
+     "rect_alt": [
+      1396,
+      197,
+      560,
+      0
+     ]
     },
     {
      "type": "label",
@@ -16808,7 +18123,13 @@
      "color": "#FF555555",
      "align": "right",
      "bind_text": "sw.dex.detail.dex_no_text",
-     "need_bind": "sw.dex.detail.ready"
+     "need_bind": "sw.dex.detail.ready",
+     "rect_alt": [
+      1396,
+      252,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -16849,7 +18170,13 @@
       22
      ],
      "need_bind": "sw.dex.detail.types_ready",
-     "tint": "#00000000"
+     "tint": "#00000000",
+     "rect_alt": [
+      1174,
+      234,
+      44,
+      44
+     ]
     },
     {
      "type": "image",
@@ -16862,7 +18189,13 @@
      "empty_src": "",
      "src_bind": "sw.dex.detail.type1_src",
      "tint": "#FFFFFFFF",
-     "need_bind": "sw.dex.detail.types_ready"
+     "need_bind": "sw.dex.detail.types_ready",
+     "rect_alt": [
+      1180,
+      240,
+      32,
+      32
+     ]
     },
     {
      "type": "image",
@@ -16903,7 +18236,13 @@
       22
      ],
      "need_bind": "sw.dex.detail.type2_show",
-     "tint": "#00000000"
+     "tint": "#00000000",
+     "rect_alt": [
+      1174,
+      286,
+      44,
+      44
+     ]
     },
     {
      "type": "image",
@@ -16916,7 +18255,13 @@
      "empty_src": "",
      "src_bind": "sw.dex.detail.type2_src",
      "tint": "#FFFFFFFF",
-     "need_bind": "sw.dex.detail.type2_show"
+     "need_bind": "sw.dex.detail.type2_show",
+     "rect_alt": [
+      1180,
+      292,
+      32,
+      32
+     ]
     },
     {
      "type": "label",
@@ -16946,7 +18291,13 @@
       "7": "설명",
       "8": "说明",
       "9": "說明"
-     }
+     },
+     "rect_alt": [
+      918,
+      364,
+      188,
+      0
+     ]
     },
     {
      "type": "label",
@@ -16976,7 +18327,13 @@
       "7": "설명",
       "8": "说明",
       "9": "說明"
-     }
+     },
+     "rect_alt": [
+      918,
+      364,
+      188,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -16989,7 +18346,13 @@
      "bg": "#FFC32834",
      "color": "#00000000",
      "frame": 0,
-     "need_bind": "d.dex.tab0"
+     "need_bind": "d.dex.tab0",
+     "rect_alt": [
+      848,
+      396,
+      140,
+      6
+     ]
     },
     {
      "type": "button",
@@ -17005,7 +18368,13 @@
      "on_tap": "dex_detail_tab_tap",
      "payload": "0",
      "need_bind": "sw.dex.detail.ready",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      820,
+      336,
+      196,
+      76
+     ]
     },
     {
      "type": "label",
@@ -17035,7 +18404,13 @@
       "7": "능력치",
       "8": "能力",
       "9": "能力"
-     }
+     },
+     "rect_alt": [
+      1114,
+      364,
+      188,
+      0
+     ]
     },
     {
      "type": "label",
@@ -17065,7 +18440,13 @@
       "7": "능력치",
       "8": "能力",
       "9": "能力"
-     }
+     },
+     "rect_alt": [
+      1114,
+      364,
+      188,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -17078,7 +18459,13 @@
      "bg": "#FFC32834",
      "color": "#00000000",
      "frame": 0,
-     "need_bind": "d.dex.tab1"
+     "need_bind": "d.dex.tab1",
+     "rect_alt": [
+      1044,
+      396,
+      140,
+      6
+     ]
     },
     {
      "type": "button",
@@ -17094,7 +18481,13 @@
      "on_tap": "dex_detail_tab_tap",
      "payload": "1",
      "need_bind": "sw.dex.detail.ready",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      1016,
+      336,
+      196,
+      76
+     ]
     },
     {
      "type": "label",
@@ -17124,7 +18517,13 @@
       "7": "데이터",
       "8": "数据",
       "9": "資料"
-     }
+     },
+     "rect_alt": [
+      1310,
+      364,
+      188,
+      0
+     ]
     },
     {
      "type": "label",
@@ -17154,7 +18553,13 @@
       "7": "데이터",
       "8": "数据",
       "9": "資料"
-     }
+     },
+     "rect_alt": [
+      1310,
+      364,
+      188,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -17167,7 +18572,13 @@
      "bg": "#FFC32834",
      "color": "#00000000",
      "frame": 0,
-     "need_bind": "d.dex.tab2"
+     "need_bind": "d.dex.tab2",
+     "rect_alt": [
+      1240,
+      396,
+      140,
+      6
+     ]
     },
     {
      "type": "button",
@@ -17183,7 +18594,13 @@
      "on_tap": "dex_detail_tab_tap",
      "payload": "2",
      "need_bind": "sw.dex.detail.ready",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      1212,
+      336,
+      196,
+      76
+     ]
     },
     {
      "type": "label",
@@ -17202,7 +18619,13 @@
      "fit_text": true,
      "text_min_scale": 4,
      "need_bind": "d.dex.entry.0",
-     "line_gap": 8
+     "line_gap": 8,
+     "rect_alt": [
+      834,
+      424,
+      562,
+      0
+     ]
     },
     {
      "type": "label",
@@ -17220,7 +18643,13 @@
      "fit_text": true,
      "text_min_scale": 4,
      "need_bind": "d.dex.entry.1",
-     "bind_text": "sw.str.mt.super"
+     "bind_text": "sw.str.mt.super",
+     "rect_alt": [
+      834,
+      504,
+      360,
+      0
+     ]
     },
     {
      "type": "image",
@@ -17263,7 +18692,13 @@
      "hide_bind": "sw.dex.detail.weak0_ready",
      "hide_eq": 0,
      "tint": "#00000000",
-     "need_bind": "d.dex.entry.2"
+     "need_bind": "d.dex.entry.2",
+     "rect_alt": [
+      836,
+      546,
+      56,
+      56
+     ]
     },
     {
      "type": "image",
@@ -17278,7 +18713,13 @@
      "tint": "#FFFFFFFF",
      "hide_bind": "sw.dex.detail.weak0_ready",
      "hide_eq": 0,
-     "need_bind": "d.dex.entry.3"
+     "need_bind": "d.dex.entry.3",
+     "rect_alt": [
+      844,
+      554,
+      40,
+      40
+     ]
     },
     {
      "type": "image",
@@ -17321,7 +18762,13 @@
      "hide_bind": "sw.dex.detail.weak1_ready",
      "hide_eq": 0,
      "tint": "#00000000",
-     "need_bind": "d.dex.entry.4"
+     "need_bind": "d.dex.entry.4",
+     "rect_alt": [
+      902,
+      546,
+      56,
+      56
+     ]
     },
     {
      "type": "image",
@@ -17336,7 +18783,13 @@
      "tint": "#FFFFFFFF",
      "hide_bind": "sw.dex.detail.weak1_ready",
      "hide_eq": 0,
-     "need_bind": "d.dex.entry.5"
+     "need_bind": "d.dex.entry.5",
+     "rect_alt": [
+      910,
+      554,
+      40,
+      40
+     ]
     },
     {
      "type": "image",
@@ -17379,7 +18832,13 @@
      "hide_bind": "sw.dex.detail.weak2_ready",
      "hide_eq": 0,
      "tint": "#00000000",
-     "need_bind": "d.dex.entry.6"
+     "need_bind": "d.dex.entry.6",
+     "rect_alt": [
+      968,
+      546,
+      56,
+      56
+     ]
     },
     {
      "type": "image",
@@ -17394,7 +18853,13 @@
      "tint": "#FFFFFFFF",
      "hide_bind": "sw.dex.detail.weak2_ready",
      "hide_eq": 0,
-     "need_bind": "d.dex.entry.7"
+     "need_bind": "d.dex.entry.7",
+     "rect_alt": [
+      976,
+      554,
+      40,
+      40
+     ]
     },
     {
      "type": "image",
@@ -17437,7 +18902,13 @@
      "hide_bind": "sw.dex.detail.weak3_ready",
      "hide_eq": 0,
      "tint": "#00000000",
-     "need_bind": "d.dex.entry.8"
+     "need_bind": "d.dex.entry.8",
+     "rect_alt": [
+      1034,
+      546,
+      56,
+      56
+     ]
     },
     {
      "type": "image",
@@ -17452,7 +18923,13 @@
      "tint": "#FFFFFFFF",
      "hide_bind": "sw.dex.detail.weak3_ready",
      "hide_eq": 0,
-     "need_bind": "d.dex.entry.9"
+     "need_bind": "d.dex.entry.9",
+     "rect_alt": [
+      1042,
+      554,
+      40,
+      40
+     ]
     },
     {
      "type": "image",
@@ -17495,7 +18972,13 @@
      "hide_bind": "sw.dex.detail.weak4_ready",
      "hide_eq": 0,
      "tint": "#00000000",
-     "need_bind": "d.dex.entry.10"
+     "need_bind": "d.dex.entry.10",
+     "rect_alt": [
+      1100,
+      546,
+      56,
+      56
+     ]
     },
     {
      "type": "image",
@@ -17510,7 +18993,13 @@
      "tint": "#FFFFFFFF",
      "hide_bind": "sw.dex.detail.weak4_ready",
      "hide_eq": 0,
-     "need_bind": "d.dex.entry.11"
+     "need_bind": "d.dex.entry.11",
+     "rect_alt": [
+      1108,
+      554,
+      40,
+      40
+     ]
     },
     {
      "type": "image",
@@ -17553,7 +19042,13 @@
      "hide_bind": "sw.dex.detail.weak5_ready",
      "hide_eq": 0,
      "tint": "#00000000",
-     "need_bind": "d.dex.entry.12"
+     "need_bind": "d.dex.entry.12",
+     "rect_alt": [
+      1166,
+      546,
+      56,
+      56
+     ]
     },
     {
      "type": "image",
@@ -17568,7 +19063,13 @@
      "tint": "#FFFFFFFF",
      "hide_bind": "sw.dex.detail.weak5_ready",
      "hide_eq": 0,
-     "need_bind": "d.dex.entry.13"
+     "need_bind": "d.dex.entry.13",
+     "rect_alt": [
+      1174,
+      554,
+      40,
+      40
+     ]
     },
     {
      "type": "label",
@@ -17586,7 +19087,13 @@
      "fit_text": true,
      "text_min_scale": 4,
      "need_bind": "d.dex.entry.14",
-     "bind_text": "sw.str.common.no_effect"
+     "bind_text": "sw.str.common.no_effect",
+     "rect_alt": [
+      1210,
+      504,
+      200,
+      0
+     ]
     },
     {
      "type": "image",
@@ -17629,7 +19136,13 @@
      "hide_bind": "sw.dex.detail.immune0_ready",
      "hide_eq": 0,
      "tint": "#00000000",
-     "need_bind": "d.dex.entry.15"
+     "need_bind": "d.dex.entry.15",
+     "rect_alt": [
+      1212,
+      546,
+      56,
+      56
+     ]
     },
     {
      "type": "image",
@@ -17644,7 +19157,13 @@
      "tint": "#FFFFFFFF",
      "hide_bind": "sw.dex.detail.immune0_ready",
      "hide_eq": 0,
-     "need_bind": "d.dex.entry.16"
+     "need_bind": "d.dex.entry.16",
+     "rect_alt": [
+      1220,
+      554,
+      40,
+      40
+     ]
     },
     {
      "type": "image",
@@ -17687,7 +19206,13 @@
      "hide_bind": "sw.dex.detail.immune1_ready",
      "hide_eq": 0,
      "tint": "#00000000",
-     "need_bind": "d.dex.entry.17"
+     "need_bind": "d.dex.entry.17",
+     "rect_alt": [
+      1278,
+      546,
+      56,
+      56
+     ]
     },
     {
      "type": "image",
@@ -17702,7 +19227,13 @@
      "tint": "#FFFFFFFF",
      "hide_bind": "sw.dex.detail.immune1_ready",
      "hide_eq": 0,
-     "need_bind": "d.dex.entry.18"
+     "need_bind": "d.dex.entry.18",
+     "rect_alt": [
+      1286,
+      554,
+      40,
+      40
+     ]
     },
     {
      "type": "image",
@@ -17745,7 +19276,13 @@
      "hide_bind": "sw.dex.detail.immune2_ready",
      "hide_eq": 0,
      "tint": "#00000000",
-     "need_bind": "d.dex.entry.19"
+     "need_bind": "d.dex.entry.19",
+     "rect_alt": [
+      1344,
+      546,
+      56,
+      56
+     ]
     },
     {
      "type": "image",
@@ -17760,7 +19297,13 @@
      "tint": "#FFFFFFFF",
      "hide_bind": "sw.dex.detail.immune2_ready",
      "hide_eq": 0,
-     "need_bind": "d.dex.entry.20"
+     "need_bind": "d.dex.entry.20",
+     "rect_alt": [
+      1352,
+      554,
+      40,
+      40
+     ]
     },
     {
      "type": "image",
@@ -17780,7 +19323,13 @@
       44,
       44
      ],
-     "need_bind": "d.dex.entry.21"
+     "need_bind": "d.dex.entry.21",
+     "rect_alt": [
+      830,
+      608,
+      566,
+      262
+     ]
     },
     {
      "type": "image",
@@ -17809,7 +19358,13 @@
      "id": "dex_evo_box_{i}",
      "scroll": "dex_evolution",
      "hide_bind": "d.dex.entry.22",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      864,
+      620,
+      136,
+      112
+     ]
     },
     {
      "type": "image",
@@ -17835,7 +19390,13 @@
      "repeat_row_dy": 0,
      "id": "dex_evo_icon0_{i}",
      "scroll": "dex_evolution",
-     "need_bind": "d.dex.entry.23"
+     "need_bind": "d.dex.entry.23",
+     "rect_alt": [
+      796,
+      516,
+      272,
+      224
+     ]
     },
     {
      "type": "image",
@@ -17861,7 +19422,13 @@
      "repeat_row_dy": 0,
      "id": "dex_evo_icon1_{i}",
      "scroll": "dex_evolution",
-     "need_bind": "d.dex.entry.24"
+     "need_bind": "d.dex.entry.24",
+     "rect_alt": [
+      830,
+      568,
+      204,
+      168
+     ]
     },
     {
      "type": "image",
@@ -17887,7 +19454,13 @@
      "repeat_row_dy": 0,
      "id": "dex_evo_icon2_{i}",
      "scroll": "dex_evolution",
-     "need_bind": "d.dex.entry.25"
+     "need_bind": "d.dex.entry.25",
+     "rect_alt": [
+      864,
+      620,
+      136,
+      112
+     ]
     },
     {
      "type": "label",
@@ -17914,7 +19487,13 @@
      "id": "dex_evo_name_{i}",
      "scroll": "dex_evolution",
      "hide_bind": "d.dex.entry.26",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      932,
+      741,
+      168,
+      0
+     ]
     },
     {
      "type": "label",
@@ -17937,7 +19516,13 @@
      "id": "dex_evo_arrow_{i}",
      "scroll": "dex_evolution",
      "hide_bind": "d.dex.entry.27",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      846,
+      664,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -17965,7 +19550,13 @@
      "id": "dex_evo_method_{i}",
      "scroll": "dex_evolution",
      "hide_bind": "d.dex.entry.28",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      932,
+      776,
+      168,
+      0
+     ]
     },
     {
      "type": "label",
@@ -17983,7 +19574,13 @@
      "fit_text": true,
      "text_min_scale": 4,
      "need_bind": "d.dex.stats.0",
-     "bind_text": "sw.str.stat.hp"
+     "bind_text": "sw.str.stat.hp",
+     "rect_alt": [
+      834,
+      436,
+      150,
+      0
+     ]
     },
     {
      "type": "value",
@@ -17998,7 +19595,13 @@
      "text_scale": 4,
      "color": "#FF000000",
      "align": "right",
-     "need_bind": "d.dex.stats.1"
+     "need_bind": "d.dex.stats.1",
+     "rect_alt": [
+      1060,
+      436,
+      0,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -18011,7 +19614,13 @@
      "bg": "#FF6E6E6E",
      "color": "#00000000",
      "frame": 0,
-     "need_bind": "d.dex.stats.2"
+     "need_bind": "d.dex.stats.2",
+     "rect_alt": [
+      1080,
+      436,
+      300,
+      16
+     ]
     },
     {
      "type": "bar",
@@ -18026,7 +19635,13 @@
      "color": "#FF00D800",
      "bg": "#00000000",
      "frame": 0,
-     "need_bind": "d.dex.stats.3"
+     "need_bind": "d.dex.stats.3",
+     "rect_alt": [
+      1080,
+      436,
+      300,
+      16
+     ]
     },
     {
      "type": "label",
@@ -18044,7 +19659,13 @@
      "fit_text": true,
      "text_min_scale": 4,
      "need_bind": "d.dex.stats.4",
-     "bind_text": "sw.str.stat.attack"
+     "bind_text": "sw.str.stat.attack",
+     "rect_alt": [
+      834,
+      482,
+      150,
+      0
+     ]
     },
     {
      "type": "value",
@@ -18059,7 +19680,13 @@
      "text_scale": 4,
      "color": "#FF000000",
      "align": "right",
-     "need_bind": "d.dex.stats.5"
+     "need_bind": "d.dex.stats.5",
+     "rect_alt": [
+      1060,
+      482,
+      0,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -18072,7 +19699,13 @@
      "bg": "#FF6E6E6E",
      "color": "#00000000",
      "frame": 0,
-     "need_bind": "d.dex.stats.6"
+     "need_bind": "d.dex.stats.6",
+     "rect_alt": [
+      1080,
+      482,
+      300,
+      16
+     ]
     },
     {
      "type": "bar",
@@ -18087,7 +19720,13 @@
      "color": "#FF00D800",
      "bg": "#00000000",
      "frame": 0,
-     "need_bind": "d.dex.stats.7"
+     "need_bind": "d.dex.stats.7",
+     "rect_alt": [
+      1080,
+      482,
+      300,
+      16
+     ]
     },
     {
      "type": "label",
@@ -18105,7 +19744,13 @@
      "fit_text": true,
      "text_min_scale": 4,
      "need_bind": "d.dex.stats.8",
-     "bind_text": "sw.str.stat.defense"
+     "bind_text": "sw.str.stat.defense",
+     "rect_alt": [
+      834,
+      528,
+      150,
+      0
+     ]
     },
     {
      "type": "value",
@@ -18120,7 +19765,13 @@
      "text_scale": 4,
      "color": "#FF000000",
      "align": "right",
-     "need_bind": "d.dex.stats.9"
+     "need_bind": "d.dex.stats.9",
+     "rect_alt": [
+      1060,
+      528,
+      0,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -18133,7 +19784,13 @@
      "bg": "#FF6E6E6E",
      "color": "#00000000",
      "frame": 0,
-     "need_bind": "d.dex.stats.10"
+     "need_bind": "d.dex.stats.10",
+     "rect_alt": [
+      1080,
+      528,
+      300,
+      16
+     ]
     },
     {
      "type": "bar",
@@ -18148,7 +19805,13 @@
      "color": "#FF00D800",
      "bg": "#00000000",
      "frame": 0,
-     "need_bind": "d.dex.stats.11"
+     "need_bind": "d.dex.stats.11",
+     "rect_alt": [
+      1080,
+      528,
+      300,
+      16
+     ]
     },
     {
      "type": "label",
@@ -18166,7 +19829,13 @@
      "fit_text": true,
      "text_min_scale": 4,
      "need_bind": "d.dex.stats.12",
-     "bind_text": "sw.str.stat.sp_atk"
+     "bind_text": "sw.str.stat.sp_atk",
+     "rect_alt": [
+      834,
+      574,
+      150,
+      0
+     ]
     },
     {
      "type": "value",
@@ -18181,7 +19850,13 @@
      "text_scale": 4,
      "color": "#FF000000",
      "align": "right",
-     "need_bind": "d.dex.stats.13"
+     "need_bind": "d.dex.stats.13",
+     "rect_alt": [
+      1060,
+      574,
+      0,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -18194,7 +19869,13 @@
      "bg": "#FF6E6E6E",
      "color": "#00000000",
      "frame": 0,
-     "need_bind": "d.dex.stats.14"
+     "need_bind": "d.dex.stats.14",
+     "rect_alt": [
+      1080,
+      574,
+      300,
+      16
+     ]
     },
     {
      "type": "bar",
@@ -18209,7 +19890,13 @@
      "color": "#FF00D800",
      "bg": "#00000000",
      "frame": 0,
-     "need_bind": "d.dex.stats.15"
+     "need_bind": "d.dex.stats.15",
+     "rect_alt": [
+      1080,
+      574,
+      300,
+      16
+     ]
     },
     {
      "type": "label",
@@ -18227,7 +19914,13 @@
      "fit_text": true,
      "text_min_scale": 4,
      "need_bind": "d.dex.stats.16",
-     "bind_text": "sw.str.stat.sp_def"
+     "bind_text": "sw.str.stat.sp_def",
+     "rect_alt": [
+      834,
+      620,
+      150,
+      0
+     ]
     },
     {
      "type": "value",
@@ -18242,7 +19935,13 @@
      "text_scale": 4,
      "color": "#FF000000",
      "align": "right",
-     "need_bind": "d.dex.stats.17"
+     "need_bind": "d.dex.stats.17",
+     "rect_alt": [
+      1060,
+      620,
+      0,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -18255,7 +19954,13 @@
      "bg": "#FF6E6E6E",
      "color": "#00000000",
      "frame": 0,
-     "need_bind": "d.dex.stats.18"
+     "need_bind": "d.dex.stats.18",
+     "rect_alt": [
+      1080,
+      620,
+      300,
+      16
+     ]
     },
     {
      "type": "bar",
@@ -18270,7 +19975,13 @@
      "color": "#FF00D800",
      "bg": "#00000000",
      "frame": 0,
-     "need_bind": "d.dex.stats.19"
+     "need_bind": "d.dex.stats.19",
+     "rect_alt": [
+      1080,
+      620,
+      300,
+      16
+     ]
     },
     {
      "type": "label",
@@ -18288,7 +19999,13 @@
      "fit_text": true,
      "text_min_scale": 4,
      "need_bind": "d.dex.stats.20",
-     "bind_text": "sw.str.stat.speed"
+     "bind_text": "sw.str.stat.speed",
+     "rect_alt": [
+      834,
+      666,
+      150,
+      0
+     ]
     },
     {
      "type": "value",
@@ -18303,7 +20020,13 @@
      "text_scale": 4,
      "color": "#FF000000",
      "align": "right",
-     "need_bind": "d.dex.stats.21"
+     "need_bind": "d.dex.stats.21",
+     "rect_alt": [
+      1060,
+      666,
+      0,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -18316,7 +20039,13 @@
      "bg": "#FF6E6E6E",
      "color": "#00000000",
      "frame": 0,
-     "need_bind": "d.dex.stats.22"
+     "need_bind": "d.dex.stats.22",
+     "rect_alt": [
+      1080,
+      666,
+      300,
+      16
+     ]
     },
     {
      "type": "bar",
@@ -18331,7 +20060,13 @@
      "color": "#FF00D800",
      "bg": "#00000000",
      "frame": 0,
-     "need_bind": "d.dex.stats.23"
+     "need_bind": "d.dex.stats.23",
+     "rect_alt": [
+      1080,
+      666,
+      300,
+      16
+     ]
     },
     {
      "type": "label",
@@ -18357,7 +20092,13 @@
       "7": "합계",
       "8": "合计",
       "9": "合計"
-     }
+     },
+     "rect_alt": [
+      834,
+      712,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -18372,7 +20113,13 @@
      "text_scale": 4,
      "color": "#FF000000",
      "align": "right",
-     "need_bind": "d.dex.stats.25"
+     "need_bind": "d.dex.stats.25",
+     "rect_alt": [
+      1060,
+      712,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -18386,7 +20133,13 @@
      "color": "#FF555555",
      "align": "left",
      "need_bind": "d.dex.stats.26",
-     "bind_text": "sw.str.dex.abilities"
+     "bind_text": "sw.str.dex.abilities",
+     "rect_alt": [
+      834,
+      764,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -18404,7 +20157,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "need_bind": "d.dex.stats.27"
+     "need_bind": "d.dex.stats.27",
+     "rect_alt": [
+      1396,
+      764,
+      400,
+      0
+     ]
     },
     {
      "type": "label",
@@ -18430,7 +20189,13 @@
       "7": "숨겨진 특성",
       "8": "隐藏特性",
       "9": "隱藏特性"
-     }
+     },
+     "rect_alt": [
+      834,
+      810,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -18448,7 +20213,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "need_bind": "d.dex.stats.29"
+     "need_bind": "d.dex.stats.29",
+     "rect_alt": [
+      1396,
+      810,
+      330,
+      0
+     ]
     },
     {
      "type": "label",
@@ -18478,7 +20249,13 @@
       "7": "분류",
       "8": "分类",
       "9": "分類"
-     }
+     },
+     "rect_alt": [
+      834,
+      428,
+      200,
+      0
+     ]
     },
     {
      "type": "label",
@@ -18496,7 +20273,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "need_bind": "d.dex.info.1"
+     "need_bind": "d.dex.info.1",
+     "rect_alt": [
+      1396,
+      428,
+      433,
+      0
+     ]
     },
     {
      "type": "label",
@@ -18514,7 +20297,13 @@
      "fit_text": true,
      "text_min_scale": 4,
      "need_bind": "d.dex.info.2",
-     "bind_text": "sw.str.dex.height"
+     "bind_text": "sw.str.dex.height",
+     "rect_alt": [
+      834,
+      466,
+      200,
+      0
+     ]
     },
     {
      "type": "label",
@@ -18532,7 +20321,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "need_bind": "d.dex.info.3"
+     "need_bind": "d.dex.info.3",
+     "rect_alt": [
+      1396,
+      466,
+      460,
+      0
+     ]
     },
     {
      "type": "label",
@@ -18550,7 +20345,13 @@
      "fit_text": true,
      "text_min_scale": 4,
      "need_bind": "d.dex.info.4",
-     "bind_text": "sw.str.dex.weight"
+     "bind_text": "sw.str.dex.weight",
+     "rect_alt": [
+      834,
+      504,
+      200,
+      0
+     ]
     },
     {
      "type": "label",
@@ -18568,7 +20369,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "need_bind": "d.dex.info.5"
+     "need_bind": "d.dex.info.5",
+     "rect_alt": [
+      1396,
+      504,
+      454,
+      0
+     ]
     },
     {
      "type": "label",
@@ -18586,7 +20393,13 @@
      "fit_text": true,
      "text_min_scale": 4,
      "need_bind": "d.dex.info.6",
-     "bind_text": "sw.str.dex.gender"
+     "bind_text": "sw.str.dex.gender",
+     "rect_alt": [
+      834,
+      542,
+      200,
+      0
+     ]
     },
     {
      "type": "label",
@@ -18604,7 +20417,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "need_bind": "d.dex.info.7"
+     "need_bind": "d.dex.info.7",
+     "rect_alt": [
+      1396,
+      542,
+      424,
+      0
+     ]
     },
     {
      "type": "label",
@@ -18634,7 +20453,13 @@
       "7": "알그룹",
       "8": "蛋群",
       "9": "蛋群"
-     }
+     },
+     "rect_alt": [
+      834,
+      580,
+      200,
+      0
+     ]
     },
     {
      "type": "label",
@@ -18652,7 +20477,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "need_bind": "d.dex.info.9"
+     "need_bind": "d.dex.info.9",
+     "rect_alt": [
+      1396,
+      580,
+      378,
+      0
+     ]
     },
     {
      "type": "label",
@@ -18682,7 +20513,13 @@
       "7": "포획률",
       "8": "捕获率",
       "9": "捕獲率"
-     }
+     },
+     "rect_alt": [
+      834,
+      618,
+      200,
+      0
+     ]
     },
     {
      "type": "label",
@@ -18700,7 +20537,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "need_bind": "d.dex.info.11"
+     "need_bind": "d.dex.info.11",
+     "rect_alt": [
+      1396,
+      618,
+      357,
+      0
+     ]
     },
     {
      "type": "label",
@@ -18730,7 +20573,13 @@
       "7": "노력치",
       "8": "努力值",
       "9": "努力值"
-     }
+     },
+     "rect_alt": [
+      834,
+      656,
+      200,
+      0
+     ]
     },
     {
      "type": "label",
@@ -18748,7 +20597,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "need_bind": "d.dex.info.13"
+     "need_bind": "d.dex.info.13",
+     "rect_alt": [
+      1396,
+      656,
+      424,
+      0
+     ]
     },
     {
      "type": "label",
@@ -18778,7 +20633,13 @@
       "7": "기초 경험치",
       "8": "基础经验值",
       "9": "基礎經驗值"
-     }
+     },
+     "rect_alt": [
+      834,
+      694,
+      200,
+      0
+     ]
     },
     {
      "type": "label",
@@ -18796,7 +20657,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "need_bind": "d.dex.info.15"
+     "need_bind": "d.dex.info.15",
+     "rect_alt": [
+      1396,
+      694,
+      369,
+      0
+     ]
     },
     {
      "type": "label",
@@ -18826,7 +20693,13 @@
       "7": "부화 사이클",
       "8": "孵化周期",
       "9": "孵化週期"
-     }
+     },
+     "rect_alt": [
+      834,
+      732,
+      200,
+      0
+     ]
     },
     {
      "type": "label",
@@ -18844,7 +20717,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "need_bind": "d.dex.info.17"
+     "need_bind": "d.dex.info.17",
+     "rect_alt": [
+      1396,
+      732,
+      352,
+      0
+     ]
     },
     {
      "type": "label",
@@ -18874,7 +20753,13 @@
       "7": "성장",
       "8": "成长",
       "9": "成長"
-     }
+     },
+     "rect_alt": [
+      834,
+      770,
+      200,
+      0
+     ]
     },
     {
      "type": "label",
@@ -18892,7 +20777,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "need_bind": "d.dex.info.19"
+     "need_bind": "d.dex.info.19",
+     "rect_alt": [
+      1396,
+      770,
+      412,
+      0
+     ]
     },
     {
      "type": "label",
@@ -18922,7 +20813,13 @@
       "7": "친밀도",
       "8": "亲密度",
       "9": "親密度"
-     }
+     },
+     "rect_alt": [
+      834,
+      808,
+      200,
+      0
+     ]
     },
     {
      "type": "label",
@@ -18940,7 +20837,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "need_bind": "d.dex.info.21"
+     "need_bind": "d.dex.info.21",
+     "rect_alt": [
+      1396,
+      808,
+      402,
+      0
+     ]
     },
     {
      "type": "label",
@@ -18970,7 +20873,13 @@
       "7": "포켓몬을 선택하지 않았습니다",
       "8": "尚未选择宝可梦",
       "9": "尚未選擇寶可夢"
-     }
+     },
+     "rect_alt": [
+      1113,
+      504,
+      560,
+      0
+     ]
     },
     {
      "type": "label",
@@ -19002,7 +20911,13 @@
       "7": "이 포켓몬의 데이터가 없습니다",
       "8": "没有这只宝可梦的数据",
       "9": "沒有這隻寶可夢的資料"
-     }
+     },
+     "rect_alt": [
+      1113,
+      504,
+      560,
+      0
+     ]
     },
     {
      "type": "image",
@@ -19030,7 +20945,13 @@
      "color": "#00000000",
      "on_tap": "go_map",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      0,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -19046,7 +20967,13 @@
      "color": "#00000000",
      "on_tap": "go_map_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      0,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -19058,7 +20985,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_white",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      88,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -19070,7 +21003,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_map_00^s",
-     "tint": "#FF30A804"
+     "tint": "#FF30A804",
+     "rect_alt": [
+      102,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -19087,7 +21026,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.map"
+     "bind_text": "sw.str.tab.map",
+     "rect_alt": [
+      144,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "button",
@@ -19103,7 +21048,13 @@
      "color": "#00000000",
      "on_tap": "go_pokemon",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      288,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -19119,7 +21070,13 @@
      "color": "#00000000",
      "on_tap": "go_pokemon_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      288,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -19131,7 +21088,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_white",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      376,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -19143,7 +21106,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_pokemon_00^s",
-     "tint": "#FFE03040"
+     "tint": "#FFE03040",
+     "rect_alt": [
+      390,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -19160,7 +21129,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.pokemon"
+     "bind_text": "sw.str.tab.pokemon",
+     "rect_alt": [
+      432,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "button",
@@ -19176,7 +21151,13 @@
      "color": "#00000000",
      "on_tap": "go_pokedex",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      576,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -19192,7 +21173,13 @@
      "color": "#00000000",
      "on_tap": "go_pokedex_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      576,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -19204,7 +21191,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_black",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      664,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -19216,7 +21209,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_pokedex_00^s",
-     "tint": "#FFF8401C"
+     "tint": "#FFF8401C",
+     "rect_alt": [
+      678,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -19233,7 +21232,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.pokedex"
+     "bind_text": "sw.str.tab.pokedex",
+     "rect_alt": [
+      720,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "image",
@@ -19244,7 +21249,13 @@
       54
      ],
      "empty_src": "",
-     "src": "module:sw:ui/chevron2"
+     "src": "module:sw:ui/chevron2",
+     "rect_alt": [
+      639,
+      957,
+      54,
+      54
+     ]
     },
     {
      "type": "button",
@@ -19260,7 +21271,13 @@
      "color": "#00000000",
      "on_tap": "go_bag",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      864,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -19276,7 +21293,13 @@
      "color": "#00000000",
      "on_tap": "go_bag_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      864,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -19288,7 +21311,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_white",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      952,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -19300,7 +21329,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_bag_00^s",
-     "tint": "#FFF08000"
+     "tint": "#FFF08000",
+     "rect_alt": [
+      966,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -19317,7 +21352,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.bag"
+     "bind_text": "sw.str.tab.bag",
+     "rect_alt": [
+      1008,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "button",
@@ -19333,7 +21374,13 @@
      "color": "#00000000",
      "on_tap": "go_league_card",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      1152,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -19349,7 +21396,13 @@
      "color": "#00000000",
      "on_tap": "go_league_card_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      1152,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -19361,7 +21414,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_white",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      1240,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -19373,7 +21432,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_license_00^s",
-     "tint": "#FF348CFC"
+     "tint": "#FF348CFC",
+     "rect_alt": [
+      1254,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -19390,7 +21455,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.league_card"
+     "bind_text": "sw.str.tab.league_card",
+     "rect_alt": [
+      1296,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -19405,7 +21476,13 @@
      "frame": 0,
      "hide_bind": "build_match",
      "hide_eq": 1,
-     "input_block": true
+     "input_block": true,
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "label",
@@ -19432,7 +21509,13 @@
       "7": "업데이트가 필요합니다",
       "8": "需要更新",
       "9": "需要更新"
-     }
+     },
+     "rect_alt": [
+      720,
+      420,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -19448,7 +21531,13 @@
      "bind_text": "sw.build_label",
      "need_bind": "sw.build_label_ready",
      "hide_bind": "build_match",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      720,
+      500,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -19475,7 +21564,13 @@
       "7": "이 컴패니언은 포켓몬스터 소드 1.3.2에 대응합니다.",
       "8": "本辅助程序对应《宝可梦剑》1.3.2版。",
       "9": "本輔助程式對應《寶可夢劍》1.3.2版。"
-     }
+     },
+     "rect_alt": [
+      720,
+      570,
+      0,
+      0
+     ]
     }
    ],
    "scrolls": [
@@ -19488,7 +21583,13 @@
       716
      ],
      "count_bind": "sw.dex.row_count",
-     "row_h": 114
+     "row_h": 114,
+     "rect_alt": [
+      30,
+      156,
+      770,
+      716
+     ]
     },
     {
      "id": "dex_evolution",
@@ -19505,7 +21606,13 @@
      "bar": "#FF555555",
      "bar_track": "#1A000000",
      "bar_w": 4,
-     "show_bind": "d.dex.evo.show"
+     "show_bind": "d.dex.evo.show",
+     "rect_alt": [
+      842,
+      618,
+      542,
+      248
+     ]
     }
    ]
   },
@@ -19521,7 +21628,13 @@
       1240,
       1080
      ],
-     "src": "file:img/shell_red_bands.png"
+     "src": "file:img/shell_red_bands.png",
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "image",
@@ -19539,6 +21652,12 @@
       64,
       64,
       64
+     ],
+     "rect_alt": [
+      -5,
+      0,
+      1456,
+      942
      ]
     },
     {
@@ -19558,6 +21677,12 @@
       44,
       44,
       44
+     ],
+     "rect_alt": [
+      12,
+      12,
+      1416,
+      902
      ]
     },
     {
@@ -19622,7 +21747,13 @@
      "src": "romfs:/bin/appli/bag/bin/bag_top_00_eng.arc#timg/__Combined.bntx#bag_Category_icon_01^s",
      "tint": "#FF9A6A10",
      "hide_bind": "sw.bag.pocket.1.selected",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      201,
+      38,
+      92,
+      92
+     ]
     },
     {
      "type": "image",
@@ -19642,7 +21773,13 @@
       "group": "bagpkt1",
       "from": "fade",
       "ms": 200
-     }
+     },
+     "rect_alt": [
+      201,
+      38,
+      92,
+      92
+     ]
     },
     {
      "type": "button",
@@ -19658,7 +21795,13 @@
      "color": "#00000000",
      "on_tap": "bag_pocket_tap",
      "payload": "1",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      201,
+      38,
+      92,
+      92
+     ]
     },
     {
      "type": "image",
@@ -19672,7 +21815,13 @@
      "src": "romfs:/bin/appli/bag/bin/bag_top_00_eng.arc#timg/__Combined.bntx#bag_Category_icon_02^s",
      "tint": "#FF9A6A10",
      "hide_bind": "sw.bag.pocket.2.selected",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      352,
+      38,
+      92,
+      92
+     ]
     },
     {
      "type": "image",
@@ -19692,7 +21841,13 @@
       "group": "bagpkt2",
       "from": "fade",
       "ms": 200
-     }
+     },
+     "rect_alt": [
+      352,
+      38,
+      92,
+      92
+     ]
     },
     {
      "type": "button",
@@ -19708,7 +21863,13 @@
      "color": "#00000000",
      "on_tap": "bag_pocket_tap",
      "payload": "2",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      352,
+      38,
+      92,
+      92
+     ]
     },
     {
      "type": "image",
@@ -19722,7 +21883,13 @@
      "src": "romfs:/bin/appli/bag/bin/bag_top_00_eng.arc#timg/__Combined.bntx#bag_Category_icon_03^s",
      "tint": "#FF9A6A10",
      "hide_bind": "sw.bag.pocket.3.selected",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      503,
+      38,
+      92,
+      92
+     ]
     },
     {
      "type": "image",
@@ -19742,7 +21909,13 @@
       "group": "bagpkt3",
       "from": "fade",
       "ms": 200
-     }
+     },
+     "rect_alt": [
+      503,
+      38,
+      92,
+      92
+     ]
     },
     {
      "type": "button",
@@ -19758,7 +21931,13 @@
      "color": "#00000000",
      "on_tap": "bag_pocket_tap",
      "payload": "3",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      503,
+      38,
+      92,
+      92
+     ]
     },
     {
      "type": "image",
@@ -19772,7 +21951,13 @@
      "src": "romfs:/bin/appli/bag/bin/bag_top_00_eng.arc#timg/__Combined.bntx#bag_Category_icon_04^s",
      "tint": "#FF9A6A10",
      "hide_bind": "sw.bag.pocket.4.selected",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      654,
+      38,
+      92,
+      92
+     ]
     },
     {
      "type": "image",
@@ -19792,7 +21977,13 @@
       "group": "bagpkt4",
       "from": "fade",
       "ms": 200
-     }
+     },
+     "rect_alt": [
+      654,
+      38,
+      92,
+      92
+     ]
     },
     {
      "type": "button",
@@ -19808,7 +21999,13 @@
      "color": "#00000000",
      "on_tap": "bag_pocket_tap",
      "payload": "4",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      654,
+      38,
+      92,
+      92
+     ]
     },
     {
      "type": "image",
@@ -19822,7 +22019,13 @@
      "src": "romfs:/bin/appli/bag/bin/bag_top_00_eng.arc#timg/__Combined.bntx#bag_Category_icon_05^s",
      "tint": "#FF9A6A10",
      "hide_bind": "sw.bag.pocket.5.selected",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      805,
+      38,
+      92,
+      92
+     ]
     },
     {
      "type": "image",
@@ -19842,7 +22045,13 @@
       "group": "bagpkt5",
       "from": "fade",
       "ms": 200
-     }
+     },
+     "rect_alt": [
+      805,
+      38,
+      92,
+      92
+     ]
     },
     {
      "type": "button",
@@ -19858,7 +22067,13 @@
      "color": "#00000000",
      "on_tap": "bag_pocket_tap",
      "payload": "5",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      805,
+      38,
+      92,
+      92
+     ]
     },
     {
      "type": "image",
@@ -19872,7 +22087,13 @@
      "src": "romfs:/bin/appli/bag/bin/bag_top_00_eng.arc#timg/__Combined.bntx#bag_Category_icon_06^s",
      "tint": "#FF9A6A10",
      "hide_bind": "sw.bag.pocket.6.selected",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      956,
+      38,
+      92,
+      92
+     ]
     },
     {
      "type": "image",
@@ -19892,7 +22113,13 @@
       "group": "bagpkt6",
       "from": "fade",
       "ms": 200
-     }
+     },
+     "rect_alt": [
+      956,
+      38,
+      92,
+      92
+     ]
     },
     {
      "type": "button",
@@ -19908,7 +22135,13 @@
      "color": "#00000000",
      "on_tap": "bag_pocket_tap",
      "payload": "6",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      956,
+      38,
+      92,
+      92
+     ]
     },
     {
      "type": "image",
@@ -19922,7 +22155,13 @@
      "src": "romfs:/bin/appli/bag/bin/bag_top_00_eng.arc#timg/__Combined.bntx#bag_Category_icon_07^s",
      "tint": "#FF9A6A10",
      "hide_bind": "sw.bag.pocket.7.selected",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      1107,
+      38,
+      92,
+      92
+     ]
     },
     {
      "type": "image",
@@ -19942,7 +22181,13 @@
       "group": "bagpkt7",
       "from": "fade",
       "ms": 200
-     }
+     },
+     "rect_alt": [
+      1107,
+      38,
+      92,
+      92
+     ]
     },
     {
      "type": "button",
@@ -19958,7 +22203,13 @@
      "color": "#00000000",
      "on_tap": "bag_pocket_tap",
      "payload": "7",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      1107,
+      38,
+      92,
+      92
+     ]
     },
     {
      "type": "image",
@@ -19972,7 +22223,13 @@
      "src": "romfs:/bin/appli/bag/bin/bag_top_00_eng.arc#timg/__Combined.bntx#bag_Category_icon_08^s",
      "tint": "#FF9A6A10",
      "hide_bind": "sw.bag.pocket.8.selected",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      1258,
+      38,
+      92,
+      92
+     ]
     },
     {
      "type": "image",
@@ -19992,7 +22249,13 @@
       "group": "bagpkt8",
       "from": "fade",
       "ms": 200
-     }
+     },
+     "rect_alt": [
+      1258,
+      38,
+      92,
+      92
+     ]
     },
     {
      "type": "button",
@@ -20008,7 +22271,13 @@
      "color": "#00000000",
      "on_tap": "bag_pocket_tap",
      "payload": "8",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      1258,
+      38,
+      92,
+      92
+     ]
     },
     {
      "type": "rect",
@@ -20020,7 +22289,13 @@
      ],
      "bg": "#FFE28C22",
      "color": "#00000000",
-     "frame": 0
+     "frame": 0,
+     "rect_alt": [
+      12,
+      144,
+      874,
+      60
+     ]
     },
     {
      "type": "image",
@@ -20032,7 +22307,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/bag/bin/bag_top_00_eng.arc#timg/__Combined.bntx#bag_name_plt_00^s",
-     "tint": "#FFE28C22"
+     "tint": "#FFE28C22",
+     "rect_alt": [
+      886,
+      144,
+      37,
+      60
+     ]
     },
     {
      "type": "label",
@@ -20065,7 +22346,13 @@
      "repeat_dx": 0,
      "repeat_row_dy": 104,
      "id": "bag_row_bg_{i}",
-     "scroll": "bag_rows"
+     "scroll": "bag_rows",
+     "rect_alt": [
+      12,
+      228,
+      912,
+      92
+     ]
     },
     {
      "type": "image",
@@ -20092,7 +22379,13 @@
      "repeat_dx": 0,
      "repeat_row_dy": 104,
      "id": "bag_row_pill_{i}",
-     "scroll": "bag_rows"
+     "scroll": "bag_rows",
+     "rect_alt": [
+      700,
+      228,
+      200,
+      92
+     ]
     },
     {
      "type": "rect",
@@ -20112,7 +22405,13 @@
      "repeat_dx": 0,
      "repeat_row_dy": 104,
      "id": "bag_row_edge_{i}",
-     "scroll": "bag_rows"
+     "scroll": "bag_rows",
+     "rect_alt": [
+      800,
+      228,
+      124,
+      92
+     ]
     },
     {
      "type": "image",
@@ -20208,7 +22507,13 @@
      "repeat_dx": 0,
      "repeat_row_dy": 104,
      "id": "bag_row_cnt_d_{i}",
-     "scroll": "bag_rows"
+     "scroll": "bag_rows",
+     "rect_alt": [
+      870,
+      228,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -20233,7 +22538,13 @@
      "repeat_dx": 0,
      "repeat_row_dy": 104,
      "id": "bag_row_cnt_l_{i}",
-     "scroll": "bag_rows"
+     "scroll": "bag_rows",
+     "rect_alt": [
+      870,
+      228,
+      0,
+      0
+     ]
     },
     {
      "type": "button",
@@ -20255,7 +22566,13 @@
      "repeat_cols": 1,
      "repeat_dx": 0,
      "repeat_row_dy": 104,
-     "scroll": "bag_rows"
+     "scroll": "bag_rows",
+     "rect_alt": [
+      12,
+      228,
+      912,
+      92
+     ]
     },
     {
      "type": "label",
@@ -20314,6 +22631,12 @@
       44,
       44,
       44
+     ],
+     "rect_alt": [
+      924,
+      228,
+      486,
+      664
      ]
     },
     {
@@ -20326,7 +22649,13 @@
      ],
      "empty_src": "",
      "src_bind": "sw.bag.detail.icon_src",
-     "need_bind": "sw.bag.detail.icon_ready"
+     "need_bind": "sw.bag.detail.icon_ready",
+     "rect_alt": [
+      1071,
+      238,
+      192,
+      192
+     ]
     },
     {
      "type": "label",
@@ -20344,7 +22673,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "need_bind": "sw.bag.detail.ready"
+     "need_bind": "sw.bag.detail.ready",
+     "rect_alt": [
+      1167,
+      453,
+      446,
+      0
+     ]
     },
     {
      "type": "label",
@@ -20371,7 +22706,13 @@
       "7": "도구를 선택하지 않았습니다",
       "8": "尚未选择道具",
       "9": "尚未選擇道具"
-     }
+     },
+     "rect_alt": [
+      1167,
+      458,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -20390,7 +22731,13 @@
      "fit_text": true,
      "text_min_scale": 5,
      "need_bind": "sw.bag.detail.description_ready",
-     "line_gap": 10
+     "line_gap": 10,
+     "rect_alt": [
+      950,
+      507,
+      434,
+      0
+     ]
     },
     {
      "type": "image",
@@ -20409,6 +22756,12 @@
       58,
       58,
       58
+     ],
+     "rect_alt": [
+      964,
+      752,
+      406,
+      116
      ]
     },
     {
@@ -20422,7 +22775,13 @@
      "text_scale": 5,
      "color": "#FFFFFFFF",
      "align": "center",
-     "bind_text": "sw.str.common.use"
+     "bind_text": "sw.str.common.use",
+     "rect_alt": [
+      1167,
+      803,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -20442,7 +22801,13 @@
       58,
       58
      ],
-     "need_bind": "!d.bag.use.ready"
+     "need_bind": "!d.bag.use.ready",
+     "rect_alt": [
+      964,
+      752,
+      406,
+      116
+     ]
     },
     {
      "type": "image",
@@ -20454,7 +22819,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/lock56",
-     "need_bind": "!d.bag.use.ready"
+     "need_bind": "!d.bag.use.ready",
+     "rect_alt": [
+      1322,
+      736,
+      57,
+      57
+     ]
     },
     {
      "type": "button",
@@ -20470,7 +22841,13 @@
      "on_tap": "locked_use",
      "hide_bind": "sw.bag.use.kind",
      "keep_min": 0,
-     "keep_max": 0
+     "keep_max": 0,
+     "rect_alt": [
+      964,
+      752,
+      406,
+      116
+     ]
     },
     {
      "type": "button",
@@ -20486,7 +22863,13 @@
      "on_tap": "field_use_open",
      "hide_bind": "sw.bag.use.kind",
      "keep_min": 1,
-     "keep_max": 1
+     "keep_max": 1,
+     "rect_alt": [
+      964,
+      752,
+      406,
+      116
+     ]
     },
     {
      "type": "button",
@@ -20502,7 +22885,13 @@
      "on_tap": "field_use_tap",
      "hide_bind": "sw.bag.use.kind",
      "keep_min": 2,
-     "keep_max": 2
+     "keep_max": 2,
+     "rect_alt": [
+      964,
+      752,
+      406,
+      116
+     ]
     },
     {
      "type": "image",
@@ -20530,7 +22919,13 @@
      "color": "#00000000",
      "on_tap": "go_map",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      0,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -20546,7 +22941,13 @@
      "color": "#00000000",
      "on_tap": "go_map_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      0,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -20558,7 +22959,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_white",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      88,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -20570,7 +22977,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_map_00^s",
-     "tint": "#FF30A804"
+     "tint": "#FF30A804",
+     "rect_alt": [
+      102,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -20587,7 +23000,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.map"
+     "bind_text": "sw.str.tab.map",
+     "rect_alt": [
+      144,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "button",
@@ -20603,7 +23022,13 @@
      "color": "#00000000",
      "on_tap": "go_pokemon",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      288,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -20619,7 +23044,13 @@
      "color": "#00000000",
      "on_tap": "go_pokemon_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      288,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -20631,7 +23062,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_white",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      376,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -20643,7 +23080,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_pokemon_00^s",
-     "tint": "#FFE03040"
+     "tint": "#FFE03040",
+     "rect_alt": [
+      390,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -20660,7 +23103,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.pokemon"
+     "bind_text": "sw.str.tab.pokemon",
+     "rect_alt": [
+      432,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "button",
@@ -20676,7 +23125,13 @@
      "color": "#00000000",
      "on_tap": "go_pokedex",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      576,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -20692,7 +23147,13 @@
      "color": "#00000000",
      "on_tap": "go_pokedex_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      576,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -20704,7 +23165,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_white",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      664,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -20716,7 +23183,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_pokedex_00^s",
-     "tint": "#FFF8401C"
+     "tint": "#FFF8401C",
+     "rect_alt": [
+      678,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -20733,7 +23206,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.pokedex"
+     "bind_text": "sw.str.tab.pokedex",
+     "rect_alt": [
+      720,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "button",
@@ -20749,7 +23228,13 @@
      "color": "#00000000",
      "on_tap": "go_bag",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      864,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -20765,7 +23250,13 @@
      "color": "#00000000",
      "on_tap": "go_bag_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      864,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -20777,7 +23268,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_black",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      952,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -20789,7 +23286,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_bag_00^s",
-     "tint": "#FFF08000"
+     "tint": "#FFF08000",
+     "rect_alt": [
+      966,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -20806,7 +23309,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.bag"
+     "bind_text": "sw.str.tab.bag",
+     "rect_alt": [
+      1008,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "image",
@@ -20817,7 +23326,13 @@
       54
      ],
      "empty_src": "",
-     "src": "module:sw:ui/chevron2"
+     "src": "module:sw:ui/chevron2",
+     "rect_alt": [
+      927,
+      957,
+      54,
+      54
+     ]
     },
     {
      "type": "button",
@@ -20833,7 +23348,13 @@
      "color": "#00000000",
      "on_tap": "go_league_card",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      1152,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -20849,7 +23370,13 @@
      "color": "#00000000",
      "on_tap": "go_league_card_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      1152,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -20861,7 +23388,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_white",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      1240,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -20873,7 +23406,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_license_00^s",
-     "tint": "#FF348CFC"
+     "tint": "#FF348CFC",
+     "rect_alt": [
+      1254,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -20890,7 +23429,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.league_card"
+     "bind_text": "sw.str.tab.league_card",
+     "rect_alt": [
+      1296,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -20916,7 +23461,13 @@
        2424,
        1080
       ]
-     }
+     },
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "image",
@@ -29535,7 +32086,13 @@
      "frame": 0,
      "hide_bind": "build_match",
      "hide_eq": 1,
-     "input_block": true
+     "input_block": true,
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "label",
@@ -29562,7 +32119,13 @@
       "7": "업데이트가 필요합니다",
       "8": "需要更新",
       "9": "需要更新"
-     }
+     },
+     "rect_alt": [
+      720,
+      420,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -29578,7 +32141,13 @@
      "bind_text": "sw.build_label",
      "need_bind": "sw.build_label_ready",
      "hide_bind": "build_match",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      720,
+      500,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -29605,7 +32174,13 @@
       "7": "이 컴패니언은 포켓몬스터 소드 1.3.2에 대응합니다.",
       "8": "本辅助程序对应《宝可梦剑》1.3.2版。",
       "9": "本輔助程式對應《寶可夢劍》1.3.2版。"
-     }
+     },
+     "rect_alt": [
+      720,
+      570,
+      0,
+      0
+     ]
     }
    ],
    "scrolls": [
@@ -29618,7 +32193,13 @@
       664
      ],
      "count_bind": "sw.bag.row_count",
-     "row_h": 104
+     "row_h": 104,
+     "rect_alt": [
+      12,
+      228,
+      912,
+      664
+     ]
     }
    ]
   },
@@ -29634,7 +32215,13 @@
       1240,
       1080
      ],
-     "src": "file:img/shell_red_bands.png"
+     "src": "file:img/shell_red_bands.png",
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "image",
@@ -29652,6 +32239,12 @@
       64,
       64,
       64
+     ],
+     "rect_alt": [
+      -5,
+      0,
+      1456,
+      942
      ]
     },
     {
@@ -29671,6 +32264,12 @@
       44,
       44,
       44
+     ],
+     "rect_alt": [
+      12,
+      12,
+      1416,
+      902
      ]
     },
     {
@@ -29684,7 +32283,13 @@
      "empty_src": "",
      "src": "romfs:/bin/appli/trlicence/bin/trlicence_bg1_00.bntx#trlicence_bg1_00",
      "hide_bind": "sw.card.image.ready",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      124,
+      24,
+      500,
+      600
+     ]
     },
     {
      "type": "image",
@@ -29696,7 +32301,13 @@
      ],
      "empty_src": "",
      "src_bind": "sw.card.image.src",
-     "need_bind": "sw.card.image.ready"
+     "need_bind": "sw.card.image.ready",
+     "rect_alt": [
+      124,
+      24,
+      500,
+      600
+     ]
     },
     {
      "type": "label",
@@ -29727,7 +32338,13 @@
       "7": "리그 카드를 불러오는 중…",
       "8": "正在读取联盟卡…",
       "9": "正在讀取聯盟卡…"
-     }
+     },
+     "rect_alt": [
+      374,
+      290,
+      440,
+      0
+     ]
     },
     {
      "type": "label",
@@ -29747,7 +32364,13 @@
      "text_min_scale": 6,
      "need_bind": "sw.trainer.ready",
      "hide_bind": "sw.card.image.ready",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      600,
+      559,
+      420,
+      0
+     ]
     },
     {
      "type": "image",
@@ -29759,7 +32382,13 @@
      ],
      "empty_src": "",
      "src": "file:img/cm18.png",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      124,
+      24,
+      18,
+      18
+     ]
     },
     {
      "type": "image",
@@ -29772,7 +32401,13 @@
      "empty_src": "",
      "src": "file:img/cm18.png",
      "tint": "#FFFFFFFF",
-     "flip_x": true
+     "flip_x": true,
+     "rect_alt": [
+      606,
+      24,
+      18,
+      18
+     ]
     },
     {
      "type": "image",
@@ -29785,7 +32420,13 @@
      "empty_src": "",
      "src": "file:img/cm18.png",
      "tint": "#FFFFFFFF",
-     "flip_y": true
+     "flip_y": true,
+     "rect_alt": [
+      124,
+      606,
+      18,
+      18
+     ]
     },
     {
      "type": "image",
@@ -29799,7 +32440,13 @@
      "src": "file:img/cm18.png",
      "tint": "#FFFFFFFF",
      "flip_x": true,
-     "flip_y": true
+     "flip_y": true,
+     "rect_alt": [
+      606,
+      606,
+      18,
+      18
+     ]
     },
     {
      "type": "image",
@@ -29819,7 +32466,13 @@
       28,
       28
      ],
-     "need_bind": "sw.dex.region.0.available"
+     "need_bind": "sw.dex.region.0.available",
+     "rect_alt": [
+      124,
+      644,
+      500,
+      72
+     ]
     },
     {
      "type": "label",
@@ -29850,7 +32503,13 @@
       "7": "가라르",
       "8": "伽勒尔",
       "9": "伽勒爾"
-     }
+     },
+     "rect_alt": [
+      144,
+      648,
+      248,
+      0
+     ]
     },
     {
      "type": "value",
@@ -29866,7 +32525,13 @@
      "color": "#FF000000",
      "align": "right",
      "suffix": " caught",
-     "need_bind": "d.lang0.card.caught0"
+     "need_bind": "d.lang0.card.caught0",
+     "rect_alt": [
+      600,
+      667,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -29882,7 +32547,13 @@
      "color": "#FF000000",
      "align": "right",
      "suffix": " capturés",
-     "need_bind": "d.lang1.card.caught0"
+     "need_bind": "d.lang1.card.caught0",
+     "rect_alt": [
+      600,
+      667,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -29898,7 +32569,13 @@
      "color": "#FF000000",
      "align": "right",
      "suffix": " gefangen",
-     "need_bind": "d.lang2.card.caught0"
+     "need_bind": "d.lang2.card.caught0",
+     "rect_alt": [
+      600,
+      667,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -29914,7 +32591,13 @@
      "color": "#FF000000",
      "align": "right",
      "suffix": " catturati",
-     "need_bind": "d.lang3.card.caught0"
+     "need_bind": "d.lang3.card.caught0",
+     "rect_alt": [
+      600,
+      667,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -29930,7 +32613,13 @@
      "color": "#FF000000",
      "align": "right",
      "suffix": " capturados",
-     "need_bind": "d.lang4.card.caught0"
+     "need_bind": "d.lang4.card.caught0",
+     "rect_alt": [
+      600,
+      667,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -29946,7 +32635,13 @@
      "color": "#FF000000",
      "align": "right",
      "suffix": "匹",
-     "need_bind": "d.lang5.card.caught0"
+     "need_bind": "d.lang5.card.caught0",
+     "rect_alt": [
+      600,
+      667,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -29962,7 +32657,13 @@
      "color": "#FF000000",
      "align": "right",
      "suffix": "ひき",
-     "need_bind": "d.lang6.card.caught0"
+     "need_bind": "d.lang6.card.caught0",
+     "rect_alt": [
+      600,
+      667,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -29978,7 +32679,13 @@
      "color": "#FF000000",
      "align": "right",
      "suffix": "마리",
-     "need_bind": "d.lang7.card.caught0"
+     "need_bind": "d.lang7.card.caught0",
+     "rect_alt": [
+      600,
+      667,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -29994,7 +32701,13 @@
      "color": "#FF000000",
      "align": "right",
      "suffix": "只",
-     "need_bind": "d.lang8.card.caught0"
+     "need_bind": "d.lang8.card.caught0",
+     "rect_alt": [
+      600,
+      667,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -30010,7 +32723,13 @@
      "color": "#FF000000",
      "align": "right",
      "suffix": "隻",
-     "need_bind": "d.lang9.card.caught0"
+     "need_bind": "d.lang9.card.caught0",
+     "rect_alt": [
+      600,
+      667,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -30030,7 +32749,13 @@
       28,
       28
      ],
-     "need_bind": "sw.dex.region.1.available"
+     "need_bind": "sw.dex.region.1.available",
+     "rect_alt": [
+      124,
+      724,
+      500,
+      72
+     ]
     },
     {
      "type": "label",
@@ -30049,7 +32774,13 @@
      "text_min_scale": 4,
      "need_bind": "sw.dex.region.1.available",
      "text_center_h": 64,
-     "bind_text": "sw.str.region.armor"
+     "bind_text": "sw.str.region.armor",
+     "rect_alt": [
+      144,
+      728,
+      248,
+      0
+     ]
     },
     {
      "type": "value",
@@ -30065,7 +32796,13 @@
      "color": "#FF000000",
      "align": "right",
      "suffix": " caught",
-     "need_bind": "d.lang0.card.caught1"
+     "need_bind": "d.lang0.card.caught1",
+     "rect_alt": [
+      600,
+      747,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -30081,7 +32818,13 @@
      "color": "#FF000000",
      "align": "right",
      "suffix": " capturés",
-     "need_bind": "d.lang1.card.caught1"
+     "need_bind": "d.lang1.card.caught1",
+     "rect_alt": [
+      600,
+      747,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -30097,7 +32840,13 @@
      "color": "#FF000000",
      "align": "right",
      "suffix": " gefangen",
-     "need_bind": "d.lang2.card.caught1"
+     "need_bind": "d.lang2.card.caught1",
+     "rect_alt": [
+      600,
+      747,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -30113,7 +32862,13 @@
      "color": "#FF000000",
      "align": "right",
      "suffix": " catturati",
-     "need_bind": "d.lang3.card.caught1"
+     "need_bind": "d.lang3.card.caught1",
+     "rect_alt": [
+      600,
+      747,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -30129,7 +32884,13 @@
      "color": "#FF000000",
      "align": "right",
      "suffix": " capturados",
-     "need_bind": "d.lang4.card.caught1"
+     "need_bind": "d.lang4.card.caught1",
+     "rect_alt": [
+      600,
+      747,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -30145,7 +32906,13 @@
      "color": "#FF000000",
      "align": "right",
      "suffix": "匹",
-     "need_bind": "d.lang5.card.caught1"
+     "need_bind": "d.lang5.card.caught1",
+     "rect_alt": [
+      600,
+      747,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -30161,7 +32928,13 @@
      "color": "#FF000000",
      "align": "right",
      "suffix": "ひき",
-     "need_bind": "d.lang6.card.caught1"
+     "need_bind": "d.lang6.card.caught1",
+     "rect_alt": [
+      600,
+      747,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -30177,7 +32950,13 @@
      "color": "#FF000000",
      "align": "right",
      "suffix": "마리",
-     "need_bind": "d.lang7.card.caught1"
+     "need_bind": "d.lang7.card.caught1",
+     "rect_alt": [
+      600,
+      747,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -30193,7 +32972,13 @@
      "color": "#FF000000",
      "align": "right",
      "suffix": "只",
-     "need_bind": "d.lang8.card.caught1"
+     "need_bind": "d.lang8.card.caught1",
+     "rect_alt": [
+      600,
+      747,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -30209,7 +32994,13 @@
      "color": "#FF000000",
      "align": "right",
      "suffix": "隻",
-     "need_bind": "d.lang9.card.caught1"
+     "need_bind": "d.lang9.card.caught1",
+     "rect_alt": [
+      600,
+      747,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -30229,7 +33020,13 @@
       28,
       28
      ],
-     "need_bind": "sw.dex.region.2.available"
+     "need_bind": "sw.dex.region.2.available",
+     "rect_alt": [
+      124,
+      804,
+      500,
+      72
+     ]
     },
     {
      "type": "label",
@@ -30248,7 +33045,13 @@
      "text_min_scale": 4,
      "need_bind": "sw.dex.region.2.available",
      "text_center_h": 64,
-     "bind_text": "sw.str.region.crown"
+     "bind_text": "sw.str.region.crown",
+     "rect_alt": [
+      144,
+      808,
+      248,
+      0
+     ]
     },
     {
      "type": "value",
@@ -30264,7 +33067,13 @@
      "color": "#FF000000",
      "align": "right",
      "suffix": " caught",
-     "need_bind": "d.lang0.card.caught2"
+     "need_bind": "d.lang0.card.caught2",
+     "rect_alt": [
+      600,
+      827,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -30280,7 +33089,13 @@
      "color": "#FF000000",
      "align": "right",
      "suffix": " capturés",
-     "need_bind": "d.lang1.card.caught2"
+     "need_bind": "d.lang1.card.caught2",
+     "rect_alt": [
+      600,
+      827,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -30296,7 +33111,13 @@
      "color": "#FF000000",
      "align": "right",
      "suffix": " gefangen",
-     "need_bind": "d.lang2.card.caught2"
+     "need_bind": "d.lang2.card.caught2",
+     "rect_alt": [
+      600,
+      827,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -30312,7 +33133,13 @@
      "color": "#FF000000",
      "align": "right",
      "suffix": " catturati",
-     "need_bind": "d.lang3.card.caught2"
+     "need_bind": "d.lang3.card.caught2",
+     "rect_alt": [
+      600,
+      827,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -30328,7 +33155,13 @@
      "color": "#FF000000",
      "align": "right",
      "suffix": " capturados",
-     "need_bind": "d.lang4.card.caught2"
+     "need_bind": "d.lang4.card.caught2",
+     "rect_alt": [
+      600,
+      827,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -30344,7 +33177,13 @@
      "color": "#FF000000",
      "align": "right",
      "suffix": "匹",
-     "need_bind": "d.lang5.card.caught2"
+     "need_bind": "d.lang5.card.caught2",
+     "rect_alt": [
+      600,
+      827,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -30360,7 +33199,13 @@
      "color": "#FF000000",
      "align": "right",
      "suffix": "ひき",
-     "need_bind": "d.lang6.card.caught2"
+     "need_bind": "d.lang6.card.caught2",
+     "rect_alt": [
+      600,
+      827,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -30376,7 +33221,13 @@
      "color": "#FF000000",
      "align": "right",
      "suffix": "마리",
-     "need_bind": "d.lang7.card.caught2"
+     "need_bind": "d.lang7.card.caught2",
+     "rect_alt": [
+      600,
+      827,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -30392,7 +33243,13 @@
      "color": "#FF000000",
      "align": "right",
      "suffix": "只",
-     "need_bind": "d.lang8.card.caught2"
+     "need_bind": "d.lang8.card.caught2",
+     "rect_alt": [
+      600,
+      827,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -30408,7 +33265,13 @@
      "color": "#FF000000",
      "align": "right",
      "suffix": "隻",
-     "need_bind": "d.lang9.card.caught2"
+     "need_bind": "d.lang9.card.caught2",
+     "rect_alt": [
+      600,
+      827,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -30427,6 +33290,12 @@
       28,
       28,
       28
+     ],
+     "rect_alt": [
+      654,
+      40,
+      656,
+      124
      ]
     },
     {
@@ -30440,7 +33309,13 @@
      "text_scale": 4,
      "color": "#FF555555",
      "align": "left",
-     "bind_text": "sw.str.card.money"
+     "bind_text": "sw.str.card.money",
+     "rect_alt": [
+      678,
+      62,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -30459,6 +33334,12 @@
       28,
       28,
       28
+     ],
+     "rect_alt": [
+      654,
+      184,
+      656,
+      124
      ]
     },
     {
@@ -30472,7 +33353,13 @@
      "text_scale": 4,
      "color": "#FF555555",
      "align": "left",
-     "bind_text": "sw.str.card.bp"
+     "bind_text": "sw.str.card.bp",
+     "rect_alt": [
+      678,
+      206,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -30491,6 +33378,12 @@
       28,
       28,
       28
+     ],
+     "rect_alt": [
+      654,
+      328,
+      656,
+      124
      ]
     },
     {
@@ -30504,7 +33397,13 @@
      "text_scale": 4,
      "color": "#FF555555",
      "align": "left",
-     "bind_text": "sw.str.card.watts"
+     "bind_text": "sw.str.card.watts",
+     "rect_alt": [
+      678,
+      350,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -30523,6 +33422,12 @@
       28,
       28,
       28
+     ],
+     "rect_alt": [
+      654,
+      472,
+      656,
+      124
      ]
     },
     {
@@ -30548,7 +33453,13 @@
       "7": "배지",
       "8": "徽章",
       "9": "徽章"
-     }
+     },
+     "rect_alt": [
+      678,
+      494,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -30562,7 +33473,13 @@
      "color": "#FF000000",
      "align": "left",
      "text": "P",
-     "need_bind": "d.card.money.latin"
+     "need_bind": "d.card.money.latin",
+     "rect_alt": [
+      678,
+      109,
+      0,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -30575,7 +33492,13 @@
      "bg": "#FF000000",
      "color": "#00000000",
      "frame": 0,
-     "need_bind": "d.card.money.latin"
+     "need_bind": "d.card.money.latin",
+     "rect_alt": [
+      676,
+      132,
+      17,
+      3
+     ]
     },
     {
      "type": "value",
@@ -30590,7 +33513,13 @@
      "text_scale": 7,
      "color": "#FF000000",
      "align": "left",
-     "need_bind": "d.card.money.latin"
+     "need_bind": "d.card.money.latin",
+     "rect_alt": [
+      704,
+      109,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -30604,7 +33533,13 @@
      "color": "#FF000000",
      "align": "left",
      "text": "P",
-     "need_bind": "d.card.money.zh-Hans"
+     "need_bind": "d.card.money.zh-Hans",
+     "rect_alt": [
+      678,
+      109,
+      0,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -30617,7 +33552,13 @@
      "bg": "#FF000000",
      "color": "#00000000",
      "frame": 0,
-     "need_bind": "d.card.money.zh-Hans"
+     "need_bind": "d.card.money.zh-Hans",
+     "rect_alt": [
+      676,
+      132,
+      19,
+      3
+     ]
     },
     {
      "type": "value",
@@ -30632,7 +33573,13 @@
      "text_scale": 7,
      "color": "#FF000000",
      "align": "left",
-     "need_bind": "d.card.money.zh-Hans"
+     "need_bind": "d.card.money.zh-Hans",
+     "rect_alt": [
+      707,
+      109,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -30646,7 +33593,13 @@
      "color": "#FF000000",
      "align": "left",
      "text": "P",
-     "need_bind": "d.card.money.zh-Hant"
+     "need_bind": "d.card.money.zh-Hant",
+     "rect_alt": [
+      678,
+      109,
+      0,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -30659,7 +33612,13 @@
      "bg": "#FF000000",
      "color": "#00000000",
      "frame": 0,
-     "need_bind": "d.card.money.zh-Hant"
+     "need_bind": "d.card.money.zh-Hant",
+     "rect_alt": [
+      676,
+      132,
+      21,
+      3
+     ]
     },
     {
      "type": "value",
@@ -30674,7 +33633,13 @@
      "text_scale": 7,
      "color": "#FF000000",
      "align": "left",
-     "need_bind": "d.card.money.zh-Hant"
+     "need_bind": "d.card.money.zh-Hant",
+     "rect_alt": [
+      710,
+      109,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -30690,7 +33655,13 @@
      "color": "#FF000000",
      "align": "left",
      "suffix": "円",
-     "need_bind": "d.card.money.ja"
+     "need_bind": "d.card.money.ja",
+     "rect_alt": [
+      678,
+      109,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -30706,7 +33677,13 @@
      "color": "#FF000000",
      "align": "left",
      "suffix": "원",
-     "need_bind": "d.card.money.ko"
+     "need_bind": "d.card.money.ko",
+     "rect_alt": [
+      678,
+      109,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -30721,7 +33698,13 @@
      "text_scale": 7,
      "color": "#FF000000",
      "align": "left",
-     "need_bind": "sw.misc8.ready"
+     "need_bind": "sw.misc8.ready",
+     "rect_alt": [
+      678,
+      253,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -30737,7 +33720,13 @@
      "color": "#FF000000",
      "align": "left",
      "suffix": " W",
-     "need_bind": "sw.trainer.ready"
+     "need_bind": "sw.trainer.ready",
+     "rect_alt": [
+      678,
+      397,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -30751,7 +33740,13 @@
      "color": "#FF000000",
      "align": "left",
      "bind_text": "sw.misc8.badge_text",
-     "need_bind": "sw.misc8.ready"
+     "need_bind": "sw.misc8.ready",
+     "rect_alt": [
+      678,
+      541,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -30770,6 +33765,12 @@
       44,
       44,
       44
+     ],
+     "rect_alt": [
+      654,
+      612,
+      656,
+      112
      ]
     },
     {
@@ -30783,7 +33784,13 @@
      "text_scale": 5,
      "color": "#FF000000",
      "align": "center",
-     "bind_text": "sw.str.card.settings"
+     "bind_text": "sw.str.card.settings",
+     "rect_alt": [
+      982,
+      659,
+      0,
+      0
+     ]
     },
     {
      "type": "button",
@@ -30799,7 +33806,13 @@
      "on_tap": "open_settings",
      "haptic": "light",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      654,
+      612,
+      656,
+      112
+     ]
     },
     {
      "type": "button",
@@ -30815,7 +33828,13 @@
      "on_tap": "open_settings_rm",
      "haptic": "light",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      654,
+      612,
+      656,
+      112
+     ]
     },
     {
      "type": "image",
@@ -30837,7 +33856,13 @@
      ],
      "hide_bind": "sw.misc8.badge_count",
      "keep_min": 8,
-     "keep_max": 8
+     "keep_max": 8,
+     "rect_alt": [
+      654,
+      740,
+      656,
+      76
+     ]
     },
     {
      "type": "label",
@@ -30859,7 +33884,13 @@
      "hide_bind": "sw.misc8.badge_count",
      "keep_min": 8,
      "keep_max": 8,
-     "bind_text": "sw.str.card.obey_all"
+     "bind_text": "sw.str.card.obey_all",
+     "rect_alt": [
+      676,
+      740,
+      612,
+      0
+     ]
     },
     {
      "type": "image",
@@ -30881,7 +33912,13 @@
      ],
      "hide_bind": "sw.misc8.badge_count",
      "keep_min": 8,
-     "keep_max": 8
+     "keep_max": 8,
+     "rect_alt": [
+      654,
+      824,
+      656,
+      76
+     ]
     },
     {
      "type": "label",
@@ -30903,7 +33940,13 @@
      "hide_bind": "sw.misc8.badge_count",
      "keep_min": 8,
      "keep_max": 8,
-     "bind_text": "sw.str.card.catch_all"
+     "bind_text": "sw.str.card.catch_all",
+     "rect_alt": [
+      676,
+      824,
+      612,
+      0
+     ]
     },
     {
      "type": "image",
@@ -30931,7 +33974,13 @@
      "color": "#00000000",
      "on_tap": "go_map",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      0,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -30947,7 +33996,13 @@
      "color": "#00000000",
      "on_tap": "go_map_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      0,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -30959,7 +34014,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_white",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      88,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -30971,7 +34032,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_map_00^s",
-     "tint": "#FF30A804"
+     "tint": "#FF30A804",
+     "rect_alt": [
+      102,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -30988,7 +34055,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.map"
+     "bind_text": "sw.str.tab.map",
+     "rect_alt": [
+      144,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "button",
@@ -31004,7 +34077,13 @@
      "color": "#00000000",
      "on_tap": "go_pokemon",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      288,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -31020,7 +34099,13 @@
      "color": "#00000000",
      "on_tap": "go_pokemon_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      288,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -31032,7 +34117,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_white",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      376,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -31044,7 +34135,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_pokemon_00^s",
-     "tint": "#FFE03040"
+     "tint": "#FFE03040",
+     "rect_alt": [
+      390,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -31061,7 +34158,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.pokemon"
+     "bind_text": "sw.str.tab.pokemon",
+     "rect_alt": [
+      432,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "button",
@@ -31077,7 +34180,13 @@
      "color": "#00000000",
      "on_tap": "go_pokedex",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      576,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -31093,7 +34202,13 @@
      "color": "#00000000",
      "on_tap": "go_pokedex_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      576,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -31105,7 +34220,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_white",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      664,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -31117,7 +34238,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_pokedex_00^s",
-     "tint": "#FFF8401C"
+     "tint": "#FFF8401C",
+     "rect_alt": [
+      678,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -31134,7 +34261,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.pokedex"
+     "bind_text": "sw.str.tab.pokedex",
+     "rect_alt": [
+      720,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "button",
@@ -31150,7 +34283,13 @@
      "color": "#00000000",
      "on_tap": "go_bag",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      864,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -31166,7 +34305,13 @@
      "color": "#00000000",
      "on_tap": "go_bag_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      864,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -31178,7 +34323,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_white",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      952,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -31190,7 +34341,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_bag_00^s",
-     "tint": "#FFF08000"
+     "tint": "#FFF08000",
+     "rect_alt": [
+      966,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -31207,7 +34364,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.bag"
+     "bind_text": "sw.str.tab.bag",
+     "rect_alt": [
+      1008,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "button",
@@ -31223,7 +34386,13 @@
      "color": "#00000000",
      "on_tap": "go_league_card",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      1152,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "button",
@@ -31239,7 +34408,13 @@
      "color": "#00000000",
      "on_tap": "go_league_card_rm",
      "hide_bind": "@flag:motion.reduced",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      1152,
+      924,
+      288,
+      156
+     ]
     },
     {
      "type": "image",
@@ -31251,7 +34426,13 @@
      ],
      "empty_src": "",
      "src": "module:sw:ui/disc_black",
-     "tint": "#FFFFFFFF"
+     "tint": "#FFFFFFFF",
+     "rect_alt": [
+      1240,
+      928,
+      112,
+      112
+     ]
     },
     {
      "type": "image",
@@ -31263,7 +34444,13 @@
      ],
      "empty_src": "",
      "src": "romfs:/bin/appli/xmenu/bin/xmenu_top_00_eng.arc#timg/__Combined.bntx#xmenu_button_icon_license_00^s",
-     "tint": "#FF348CFC"
+     "tint": "#FF348CFC",
+     "rect_alt": [
+      1254,
+      942,
+      83,
+      83
+     ]
     },
     {
      "type": "label",
@@ -31280,7 +34467,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "bind_text": "sw.str.tab.league_card"
+     "bind_text": "sw.str.tab.league_card",
+     "rect_alt": [
+      1296,
+      1046,
+      236,
+      0
+     ]
     },
     {
      "type": "image",
@@ -31291,7 +34484,13 @@
       54
      ],
      "empty_src": "",
-     "src": "module:sw:ui/chevron2"
+     "src": "module:sw:ui/chevron2",
+     "rect_alt": [
+      1215,
+      957,
+      54,
+      54
+     ]
     },
     {
      "type": "rect",
@@ -31306,7 +34505,13 @@
      "frame": 0,
      "hide_bind": "build_match",
      "hide_eq": 1,
-     "input_block": true
+     "input_block": true,
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "label",
@@ -31333,7 +34538,13 @@
       "7": "업데이트가 필요합니다",
       "8": "需要更新",
       "9": "需要更新"
-     }
+     },
+     "rect_alt": [
+      720,
+      420,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -31349,7 +34560,13 @@
      "bind_text": "sw.build_label",
      "need_bind": "sw.build_label_ready",
      "hide_bind": "build_match",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      720,
+      500,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -31376,7 +34593,13 @@
       "7": "이 컴패니언은 포켓몬스터 소드 1.3.2에 대응합니다.",
       "8": "本辅助程序对应《宝可梦剑》1.3.2版。",
       "9": "本輔助程式對應《寶可夢劍》1.3.2版。"
-     }
+     },
+     "rect_alt": [
+      720,
+      570,
+      0,
+      0
+     ]
     }
    ]
   },
@@ -31393,7 +34616,13 @@
       1080
      ],
      "empty_src": "",
-     "src": "file:img/shell_red_bands.png"
+     "src": "file:img/shell_red_bands.png",
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "image",
@@ -45695,7 +48924,13 @@
       "group": "bt_dim",
       "from": "fade",
       "ms": 200
-     }
+     },
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "image",
@@ -50316,7 +53551,13 @@
      "frame": 0,
      "hide_bind": "build_match",
      "hide_eq": 1,
-     "input_block": true
+     "input_block": true,
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "label",
@@ -50343,7 +53584,13 @@
       "7": "업데이트가 필요합니다",
       "8": "需要更新",
       "9": "需要更新"
-     }
+     },
+     "rect_alt": [
+      720,
+      420,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -50359,7 +53606,13 @@
      "bind_text": "sw.build_label",
      "need_bind": "sw.build_label_ready",
      "hide_bind": "build_match",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      720,
+      500,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -50386,7 +53639,13 @@
       "7": "이 컴패니언은 포켓몬스터 소드 1.3.2에 대응합니다.",
       "8": "本辅助程序对应《宝可梦剑》1.3.2版。",
       "9": "本輔助程式對應《寶可夢劍》1.3.2版。"
-     }
+     },
+     "rect_alt": [
+      720,
+      570,
+      0,
+      0
+     ]
     }
    ],
    "scrolls": [
@@ -50447,7 +53706,13 @@
       1080
      ],
      "empty_src": "",
-     "src": "file:img/shell_red_bands.png"
+     "src": "file:img/shell_red_bands.png",
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "image",
@@ -60903,7 +64168,13 @@
       "group": "mv_dim",
       "from": "fade",
       "ms": 200
-     }
+     },
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "rect",
@@ -60918,7 +64189,13 @@
      "frame": 0,
      "hide_bind": "build_match",
      "hide_eq": 1,
-     "input_block": true
+     "input_block": true,
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "label",
@@ -60945,7 +64222,13 @@
       "7": "업데이트가 필요합니다",
       "8": "需要更新",
       "9": "需要更新"
-     }
+     },
+     "rect_alt": [
+      720,
+      420,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -60961,7 +64244,13 @@
      "bind_text": "sw.build_label",
      "need_bind": "sw.build_label_ready",
      "hide_bind": "build_match",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      720,
+      500,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -60988,7 +64277,13 @@
       "7": "이 컴패니언은 포켓몬스터 소드 1.3.2에 대응합니다.",
       "8": "本辅助程序对应《宝可梦剑》1.3.2版。",
       "9": "本輔助程式對應《寶可夢劍》1.3.2版。"
-     }
+     },
+     "rect_alt": [
+      720,
+      570,
+      0,
+      0
+     ]
     }
    ],
    "scrolls": [
@@ -61021,7 +64316,13 @@
       1080
      ],
      "empty_src": "",
-     "src": "file:img/shell_red_bands.png"
+     "src": "file:img/shell_red_bands.png",
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "image",
@@ -64167,7 +67468,13 @@
      "frame": 0,
      "hide_bind": "build_match",
      "hide_eq": 1,
-     "input_block": true
+     "input_block": true,
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "label",
@@ -64194,7 +67501,13 @@
       "7": "업데이트가 필요합니다",
       "8": "需要更新",
       "9": "需要更新"
-     }
+     },
+     "rect_alt": [
+      720,
+      420,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -64210,7 +67523,13 @@
      "bind_text": "sw.build_label",
      "need_bind": "sw.build_label_ready",
      "hide_bind": "build_match",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      720,
+      500,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -64237,7 +67556,13 @@
       "7": "이 컴패니언은 포켓몬스터 소드 1.3.2에 대응합니다.",
       "8": "本辅助程序对应《宝可梦剑》1.3.2版。",
       "9": "本輔助程式對應《寶可夢劍》1.3.2版。"
-     }
+     },
+     "rect_alt": [
+      720,
+      570,
+      0,
+      0
+     ]
     }
    ]
   },
@@ -64254,7 +67579,13 @@
       1080
      ],
      "empty_src": "",
-     "src": "file:img/shell_red_bands.png"
+     "src": "file:img/shell_red_bands.png",
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "image",
@@ -67216,7 +70547,13 @@
      "frame": 0,
      "hide_bind": "build_match",
      "hide_eq": 1,
-     "input_block": true
+     "input_block": true,
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "label",
@@ -67243,7 +70580,13 @@
       "7": "업데이트가 필요합니다",
       "8": "需要更新",
       "9": "需要更新"
-     }
+     },
+     "rect_alt": [
+      720,
+      420,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -67259,7 +70602,13 @@
      "bind_text": "sw.build_label",
      "need_bind": "sw.build_label_ready",
      "hide_bind": "build_match",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      720,
+      500,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -67286,7 +70635,13 @@
       "7": "이 컴패니언은 포켓몬스터 소드 1.3.2에 대응합니다.",
       "8": "本辅助程序对应《宝可梦剑》1.3.2版。",
       "9": "本輔助程式對應《寶可夢劍》1.3.2版。"
-     }
+     },
+     "rect_alt": [
+      720,
+      570,
+      0,
+      0
+     ]
     }
    ]
   },
@@ -67303,7 +70658,13 @@
       1080
      ],
      "empty_src": "",
-     "src": "file:img/shell_red_bands.png"
+     "src": "file:img/shell_red_bands.png",
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "image",
@@ -77759,7 +81120,13 @@
       "group": "mv_dim",
       "from": "fade",
       "ms": 200
-     }
+     },
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "rect",
@@ -77774,7 +81141,13 @@
      "frame": 0,
      "hide_bind": "build_match",
      "hide_eq": 1,
-     "input_block": true
+     "input_block": true,
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "label",
@@ -77801,7 +81174,13 @@
       "7": "업데이트가 필요합니다",
       "8": "需要更新",
       "9": "需要更新"
-     }
+     },
+     "rect_alt": [
+      720,
+      420,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -77817,7 +81196,13 @@
      "bind_text": "sw.build_label",
      "need_bind": "sw.build_label_ready",
      "hide_bind": "build_match",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      720,
+      500,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -77844,7 +81229,13 @@
       "7": "이 컴패니언은 포켓몬스터 소드 1.3.2에 대응합니다.",
       "8": "本辅助程序对应《宝可梦剑》1.3.2版。",
       "9": "本輔助程式對應《寶可夢劍》1.3.2版。"
-     }
+     },
+     "rect_alt": [
+      720,
+      570,
+      0,
+      0
+     ]
     }
    ],
    "scrolls": [
@@ -77879,7 +81270,13 @@
      ],
      "bg": "#FF101014",
      "color": "#00000000",
-     "frame": 0
+     "frame": 0,
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "button",
@@ -77894,7 +81291,13 @@
      "text": "",
      "bg": "#FF1C2230",
      "color": "#FFE6ECF2",
-     "on_tap": "settings_back"
+     "on_tap": "settings_back",
+     "rect_alt": [
+      162,
+      62,
+      248,
+      120
+     ]
     },
     {
      "type": "label",
@@ -77919,7 +81322,13 @@
       "7": "< 돌아간다",
       "8": "< 返回",
       "9": "< 返回"
-     }
+     },
+     "rect_alt": [
+      286,
+      107,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -77944,7 +81353,13 @@
       "7": "설정",
       "8": "设置",
       "9": "設定"
-     }
+     },
+     "rect_alt": [
+      720,
+      92,
+      0,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -77956,7 +81371,13 @@
      ],
      "bg": "#FF3C8CE6",
      "color": "#00000000",
-     "frame": 0
+     "frame": 0,
+     "rect_alt": [
+      0,
+      213,
+      1440,
+      6
+     ]
     },
     {
      "type": "button",
@@ -77970,7 +81391,13 @@
      "text": "",
      "bg": "#FF1C2230",
      "color": "#FFE6ECF2",
-     "on_tap": "settings_lang"
+     "on_tap": "settings_lang",
+     "rect_alt": [
+      162,
+      250,
+      1116,
+      123
+     ]
     },
     {
      "type": "label",
@@ -77995,7 +81422,13 @@
       "7": "언어 / Language",
       "8": "语言 / Language",
       "9": "語言 / Language"
-     }
+     },
+     "rect_alt": [
+      206,
+      294,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -78021,7 +81454,13 @@
       "繁體中文"
      ],
      "text_scale": 7,
-     "color": "#FFFFC040"
+     "color": "#FFFFC040",
+     "rect_alt": [
+      1234,
+      294,
+      0,
+      0
+     ]
     },
     {
      "type": "button",
@@ -78035,7 +81474,13 @@
      "text": "",
      "bg": "#FF1C2230",
      "color": "#FFE6ECF2",
-     "on_tap": "settings_motion.reduced"
+     "on_tap": "settings_motion.reduced",
+     "rect_alt": [
+      162,
+      385,
+      1116,
+      123
+     ]
     },
     {
      "type": "label",
@@ -78060,7 +81505,13 @@
       "7": "애니메이션 줄이기",
       "8": "减少动画",
       "9": "減少動畫"
-     }
+     },
+     "rect_alt": [
+      206,
+      429,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -78078,7 +81529,13 @@
       "ON"
      ],
      "text_scale": 7,
-     "color": "#FFFFC040"
+     "color": "#FFFFC040",
+     "rect_alt": [
+      1234,
+      429,
+      0,
+      0
+     ]
     },
     {
      "type": "button",
@@ -78092,7 +81549,13 @@
      "text": "",
      "bg": "#FF1C2230",
      "color": "#FFE6ECF2",
-     "on_tap": "settings_battle.hp_top"
+     "on_tap": "settings_battle.hp_top",
+     "rect_alt": [
+      162,
+      520,
+      1116,
+      123
+     ]
     },
     {
      "type": "label",
@@ -78117,7 +81580,13 @@
       "7": "배틀 HP를 위 화면에",
       "8": "对战HP显示在上画面",
       "9": "對戰HP顯示在上畫面"
-     }
+     },
+     "rect_alt": [
+      206,
+      564,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -78135,7 +81604,13 @@
       "ON"
      ],
      "text_scale": 7,
-     "color": "#FFFFC040"
+     "color": "#FFFFC040",
+     "rect_alt": [
+      1234,
+      564,
+      0,
+      0
+     ]
     },
     {
      "type": "button",
@@ -78149,7 +81624,13 @@
      "text": "",
      "bg": "#FF1C2230",
      "color": "#FFE6ECF2",
-     "on_tap": "settings_battle.menu_top"
+     "on_tap": "settings_battle.menu_top",
+     "rect_alt": [
+      162,
+      655,
+      1116,
+      123
+     ]
     },
     {
      "type": "label",
@@ -78174,7 +81655,13 @@
       "7": "배틀 메뉴를 위 화면에",
       "8": "对战菜单显示在上画面",
       "9": "對戰選單顯示在上畫面"
-     }
+     },
+     "rect_alt": [
+      206,
+      699,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -78192,7 +81679,13 @@
       "ON"
      ],
      "text_scale": 7,
-     "color": "#FFFFC040"
+     "color": "#FFFFC040",
+     "rect_alt": [
+      1234,
+      699,
+      0,
+      0
+     ]
     },
     {
      "type": "button",
@@ -78206,7 +81699,13 @@
      "text": "",
      "bg": "#FF1C2230",
      "color": "#FFE6ECF2",
-     "on_tap": "settings_battle.pane_hidden"
+     "on_tap": "settings_battle.pane_hidden",
+     "rect_alt": [
+      162,
+      790,
+      1116,
+      123
+     ]
     },
     {
      "type": "label",
@@ -78231,7 +81730,13 @@
       "7": "배틀 상세 정보 숨기기",
       "8": "隐藏对战详情",
       "9": "隱藏對戰詳情"
-     }
+     },
+     "rect_alt": [
+      206,
+      834,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -78249,7 +81754,13 @@
       "ON"
      ],
      "text_scale": 7,
-     "color": "#FFFFC040"
+     "color": "#FFFFC040",
+     "rect_alt": [
+      1234,
+      834,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -78277,7 +81788,13 @@
       "7": "이 언어에는 본체의 시스템 폰트가 필요합니다 (Eden Duo 1.3.3 이상과 펌웨어). 영어로 표시합니다.",
       "8": "此语言需要主机的系统字体（Eden Duo 1.3.3以上及固件）。将以英语显示。",
       "9": "此語言需要主機的系統字型（Eden Duo 1.3.3以上及韌體）。將以英語顯示。"
-     }
+     },
+     "rect_alt": [
+      162,
+      929,
+      1116,
+      0
+     ]
     }
    ]
   }
@@ -91574,5 +95091,10 @@
   "battle.hp_top",
   "battle.menu_top",
   "battle.pane_hidden"
- ]
+ ],
+ "canvas_alt": {
+  "w": 1440,
+  "h": 1080,
+  "when": "wide"
+ }
 }
