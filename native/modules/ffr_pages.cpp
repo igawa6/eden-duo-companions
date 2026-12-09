@@ -1324,6 +1324,17 @@ Canvas LootDrawerRow(const LootRow& r, const GameState& s, const Art& a) {
     return c;
 }
 
+// The Logs' Latest (with the lines after the window, when some are): the host shows it only while the log is scrolled up
+Canvas LatestButton(int newer, const Font& f) {
+    Canvas c(kDialogLatestW, kDialogLatestH - 12);
+    const std::string label = newer > 0 ? "Latest  (" + std::to_string(newer) + " newer)" : "Latest";
+    c.Fill(0, 0, c.w(), c.h(), C(0xF0182C3A));
+    c.Frame(0, 0, c.w(), c.h(), 2, kGold);
+    c.Triangle(40.f, 22.f, 64.f, 22.f, 52.f, 40.f, kGold);
+    c.Text(f, label, c.w() / 2 + 16, 42, 26, kInk, Align::Center);
+    return c;
+}
+
 Canvas MapToggle(const Image* icon, const char* name, bool on, const Font& f) {
     Canvas c(kToggleSide, kToggleSide);
     c.Fill(0, 0, kToggleSide, kToggleSide, on ? C(0xE02A5568) : C(0xC0142836));
@@ -1878,20 +1889,10 @@ Canvas DialogStrip(const DialogLayout& d, int strip, const Art& a) {
 
 namespace {
 
-// The Logs page under the host's strips: the log's backdrop, and Latest below them (with the lines after the window, when some are)
+// The Logs page under the host's strips: the log's backdrop (Latest is its own picture, LatestButton, shown only while scrolled up)
 void Dialog(Canvas& c, const GameState& s, const Art& a) {
     c.Fill(0, kHeaderH, kW, kTabBarY - kHeaderH, C(0x900A131B));
-    if (!s.dialog_total) {
-        c.Text(*a.regular, "The conversation will appear here as it is spoken.", kTalkW / 2, 560, 28, kInkDim, Align::Center, float(kTalkW - 40), kShadow);
-        return;
-    }
-    const int newer = s.dialog_total - s.dialog_first - int(s.dialog.size());
-    const std::string label = newer > 0 ? "Latest  (" + std::to_string(newer) + " newer)" : "Latest";
-    const int bw = 360, bx = (kW - bw) / 2;
-    c.Fill(bx, kDialogLatestY, bw, kDialogLatestH - 12, C(0xF0182C3A));
-    c.Frame(bx, kDialogLatestY, bw, kDialogLatestH - 12, 2, kGold);
-    c.Triangle(float(bx + 40), float(kDialogLatestY + 22), float(bx + 64), float(kDialogLatestY + 22), float(bx + 52), float(kDialogLatestY + 40), kGold);
-    c.Text(*a.bold, label, bx + bw / 2 + 16, kDialogLatestY + 42, 26, kInk, Align::Center);
+    if (!s.dialog_total) c.Text(*a.regular, "The conversation will appear here as it is spoken.", kTalkW / 2, 560, 28, kInkDim, Align::Center, float(kTalkW - 40), kShadow);
 }
 
 // ---- The turn order ----

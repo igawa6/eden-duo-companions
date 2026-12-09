@@ -628,7 +628,7 @@ void Scrolls() {
     d.dialog.clear(), d.dialog_total = 0, d.dialog_first = 0;
     ffr::ComposePage(c, d, dv, art);
     CHECK(busts == 0);
-    CHECK(ffr::kDialogDocY + ffr::kDialogDocH + 8 == ffr::kDialogLatestY && ffr::kDialogLatestY + ffr::kDialogLatestH < ffr::kTabBarY);
+    CHECK(ffr::kDialogDocY + ffr::kDialogDocH + 6 == ffr::kTabBarY && ffr::kDialogLatestY > ffr::kDialogDocY && ffr::kDialogLatestY + ffr::kDialogLatestH < ffr::kTabBarY);  // Latest over the log's foot
 }
 
 // The Bestiary: the enemies met, one entry per kind, stamped with the last battle; allies, a guest and the party's visions are not enemies
