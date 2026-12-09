@@ -395,6 +395,34 @@
    "enabled_bind": "ffr.drv.rs"
   }
  },
+ "derived": [
+  {
+   "name": "ffr.dlog.left",
+   "terms": [
+    [
+     "@scroll_max:ffr.dlog",
+     1
+    ],
+    [
+     "@scroll:ffr.dlog",
+     -1
+    ]
+   ]
+  },
+  {
+   "name": "ffr.dlog.up",
+   "cmp": "gt",
+   "a": "ffr.dlog.left",
+   "b": 24
+  },
+  {
+   "name": "ffr.dlog.latest",
+   "all_nonzero": [
+    "ffr.dialog",
+    "ffr.dlog.up"
+   ]
+  }
+ ],
  "enforce": [
   {
    "action": "ffr.press.a",
@@ -1771,7 +1799,7 @@
        0,
        118,
        1240,
-       756
+       844
       ],
       "row_h": 1,
       "count_bind": "ffr.dlog.h",
@@ -1785,16 +1813,39 @@
      }
     },
     {
+     "type": "image",
+     "rect": [
+      440,
+      882,
+      360,
+      64
+     ],
+     "src_bind": "ffr.dlog.latest_src",
+     "need_bind": "ffr.dlog.latest"
+    },
+    {
      "type": "rect",
      "rect": [
-      0,
+      440,
       878,
-      1240,
-      76
+      360,
+      72
+     ],
+     "color": "#00000000",
+     "need_bind": "ffr.dialog",
+     "input_block": true
+    },
+    {
+     "type": "rect",
+     "rect": [
+      440,
+      878,
+      360,
+      72
      ],
      "color": "#00000000",
      "on_tap": "dlatest",
-     "need_bind": "ffr.dialog",
+     "need_bind": "ffr.dlog.latest",
      "haptic": "light"
     },
     {

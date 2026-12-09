@@ -4,10 +4,11 @@ English companion for Switch update **1.0.1**, title `0100606026F12000`,
 build `84E182F72EE1DA4F477804BD05B54C1500000000000000000000000000000000`.
 Requires runtime 25 (Eden Duo 1.4.0 or later). Includes Android arm64-v8a and Linux x86-64 modules.
 
-Version 1.0.8 builds on Daniel Vergara’s (@danielcamilo1) reader, map, battle controls, guest helper and official 1.0.6 update.
+Version 1.0.9 builds on Daniel Vergara’s (@danielcamilo1) reader, map, battle controls, guest helper and official 1.0.6 update.
 @victorcarre6 added the journal, Bestiary, battle report and map drawers. Logs and Turn Order now use a solid backdrop.
 1.0.8 adds the world map cursor that snaps to places, a sharper world map, the battle's Enemies tab, and keeps everything the game
-has not shown you yet hidden. Tested on Android (AYN Thor). Linux testing is pending.
+has not shown you yet hidden. 1.0.9 shows the shop, inn and save point icons across a town drawn in several parts (such as
+Olderion), keeps a summoned esper off the Enemies view, and gives the Logs window the row its Latest button used. Tested on Android (AYN Thor). Linux testing is pending.
 
 **No spoilers.** The companion shows only what the game has shown you. A monster's HP, MP, type and items wait until you scan it
 with Libra (in a battle, at once), and each weakness stays a "?" until Libra or a hit with that element reveals it. The Bestiary
@@ -15,7 +16,7 @@ lists only the monsters you have met, scanned or beaten.
 
 - **Map.** The default tab. The current town's or dungeon's floor plan, or the world map with its islands over the game's sea chart,
   which stays still while the map moves and zooms. Your position and heading move live: you stay in the centre and the map moves around you, at the zoom you set with +/-, kept for the next visit.
-  Drag or pinch to look around; Home brings the map back to you at the zoom on screen and follows you again. Shops, the inn and save points
+  Drag or pinch to look around; Home brings the map back to you at the zoom you set with +/- and follows you again (a pinch is let go). Shops, the inn and save points
   are marked with the game's own icons. On the world map, each esper's dwelling the game has marked (once you hear the rumor)
   shows with its own icon, and goes when the game removes it. Doors, the airship, the colosseum and the quest givers are marked
   as the game's minimap marks them, and the people you can talk to show as small dots under the other icons. In a town or dungeon,
@@ -44,7 +45,7 @@ lists only the monsters you have met, scanned or beaten.
 - **Quests.** The journal's Main and Side tabs, each quest with its place and story so far (drag to scroll a long one; a flick glides on). Track or
   stop tracking a quest on the field, as the journal's Track does; the story quest is always followed, as in the game.
 - **Logs.** The full-width journal keeps dialogue observed since loading the current save across scenes, battles and map changes.
-  It opens during dialogue, then returns to the previous tab. Use Earlier, Latest or inertial scrolling to browse the rich text. While reading earlier lines, a new line can shift the visible passage because the host owns the scroll position.
+  It opens during dialogue, then returns to the previous tab. Use Earlier or inertial scrolling to browse the rich text. Latest appears over the foot of the log only while you read earlier lines, and jumps back to the newest. While reading earlier lines, a new line can shift the visible passage because the host owns the scroll position.
 - **Bestiary.** Session observations and encounter records in the save unlock cards. Browse by Recent, Name, Level or Wins.
   Tap the selected sort again to reverse it. Races groups the list and enables the jump rail. Turn it off for a global sort.
   Boss and Here filter known entries. Cards show localized descriptions when available, loot, steal, revealed affinities,

@@ -36,6 +36,7 @@ def tap(rect, action, need=None, **extra):
 
 
 def main():
+    derived = []  # the host's computed values (the Logs' Latest)
     resets = []  # the map views' home resets, run by the module (enforce)
     actions, widgets = {}, [{"type": "image", "rect": [0, 0, W, H], "src_bind": "ffr.page", "src_hold": True}]
     TABS = 6  # kTabCount
@@ -85,8 +86,8 @@ def main():
                             "src": "module:ffr:cur:0", "need_bind": "ffr.map.cur_free"})
         # The buttons. While the map follows the player (the view at home: ffr.map.<kind>_follow), + and - set the module's own
         # zoom, and the map keeps following at it. Once the player drags or pinches to look around (ffr.map.<kind>_look), they
-        # zoom that view, as a pinch would. Home takes the zoom on screen (pinch included) as the module's, then the module has
-        # the host send its view home (an enforce rule on ffr.map.<kind>_reset): the map follows the player again at that zoom.
+        # zoom that view, as a pinch would. Home has the host send its view home (an enforce rule on ffr.map.<kind>_reset): the
+        # map follows the player again at the module's zoom (a pinch is let go, so the map eases home in one move).
         bx = MAP[0] + MAP[2] - 16 - 88
         kind = "world" if area == "ffr_world" else "town"
         for key, factor, y in (("in", 1.25, MAP[1] + 16), ("out", 0.8, MAP[1] + 120), ("home", 0, MAP[1] + MAP[3] - 104)):
@@ -185,18 +186,30 @@ def main():
     # The conversation log (ffr_pages.h kDialog*): its window as one module picture in 128 px strips that the host scrolls itself, rows
     # of 1 px (ffr.dlog.h: its height) so that the module's follow (ffr.dlog.follow, its last pixel while the window follows the log)
     # keeps the newest line in view, and Latest or the opening of the tab (ffr.dlog.reset) starts it again there; fling and a bar.
-    # The first strip's tap is Earlier (the module refuses the others). Latest below the region: a touch on the list holds off the
-    # host's follow for a moment.
+    # The first strip's tap is Earlier (the module refuses the others). Latest floats over the region's foot while scrolled up.
     DLOG_Y, DLOG_STRIP, DLOG_MAX, LATEST_Y, LATEST_H = HEADER_H + 6, 128, 512, TAB_Y - 86, 76
     actions["dearlier"] = {"kind": "module", "action": "dearlier", "argument": "$payload"}
     actions["dlatest"] = {"kind": "module", "action": "dlatest", "argument": 0}
     widgets.append({"type": "image", "rect": [0, DLOG_Y, W, DLOG_STRIP], "src_bind": "ffr.dlog.{i}", "need_bind": "ffr.dialog",
                     "repeat": DLOG_MAX, "repeat_bind": "ffr.dlog.n", "repeat_dy": DLOG_STRIP, "on_tap": "dearlier", "payload": "{i}",
                     "id": "ffr_dlog_{i}",
-                    "scroll": {"id": "ffr.dlog", "rect": [0, DLOG_Y, W, LATEST_Y - 8 - DLOG_Y], "row_h": 1, "count_bind": "ffr.dlog.h",
+                    "scroll": {"id": "ffr.dlog", "rect": [0, DLOG_Y, W, TAB_Y - 6 - DLOG_Y], "row_h": 1, "count_bind": "ffr.dlog.h",
                                "follow_bind": "ffr.dlog.follow", "reset_bind": "ffr.dlog.reset", "show_bind": "ffr.dialog",
                                "fling": True, "bar": "#FFE0B860", "bar_track": "#40FFFFFF", "bar_w": 6}})
-    widgets.append(tap([0, LATEST_Y - 4, W, LATEST_H], "dlatest", "ffr.dialog", haptic="light"))
+    # Latest only while the log is scrolled up (the host's own offset, more than a few pixels above its foot): its picture, then its tap
+    derived += [{"name": "ffr.dlog.left", "terms": [["@scroll_max:ffr.dlog", 1], ["@scroll:ffr.dlog", -1]]},
+                {"name": "ffr.dlog.up", "cmp": "gt", "a": "ffr.dlog.left", "b": 24},
+                {"name": "ffr.dlog.latest", "all_nonzero": ["ffr.dialog", "ffr.dlog.up"]}]
+    LATEST_W = 360  # (ffr_pages.h kDialogLatestW)
+    widgets.append({"type": "image", "rect": [(W - LATEST_W) // 2, LATEST_Y, LATEST_W, LATEST_H - 12], "src_bind": "ffr.dlog.latest_src",
+                    "need_bind": "ffr.dlog.latest"})
+    # Over the log's foot, which runs down to the tabs: the topmost widget takes the tap, so only the button's own rect. Beneath it
+    # an input_block on the button's place while the log shows, so that a touch there is not the list's: the host keeps a list it
+    # holds from following for 500 ms, which would swallow Latest's jump. (The block cannot share Latest's gate: the host judges a
+    # touch before it computes the values that read the scroll offset this tick, so to it the button would still be hidden.)
+    LATEST_TAP = [(W - LATEST_W) // 2, LATEST_Y - 4, LATEST_W, LATEST_H - 4]
+    widgets.append({"type": "rect", "rect": LATEST_TAP, "color": "#00000000", "need_bind": "ffr.dialog", "input_block": True})
+    widgets.append(tap(LATEST_TAP, "dlatest", "ffr.dlog.latest", haptic="light"))
     tw = (W - 60) // 4
     for i in range(4):
         actions[f"cat{i}"] = {"kind": "module", "action": "cat", "argument": i}
@@ -357,6 +370,7 @@ def main():
         "nav": False,
         "_note": "Generated by tools/ffr/gen_manifest.py. Every picture is composed by the module from the player's own game files.",
         "actions": actions,
+        "derived": derived,
         "enforce": enforce,
         "flags": {"ffr.turn_view": 0, "ffr.hide_quests": 0, "ffr.hide_interactive": 0},
         "persist_flags": ["ffr.turn_view", "ffr.hide_quests", "ffr.hide_interactive"],
