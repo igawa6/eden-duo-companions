@@ -2035,3 +2035,16 @@ if(BUILD_TESTING AND NOT ANDROID)
             COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/ff6/test_manifest.py")
     endif()
 endif()
+
+# FANTASY LIFE i: The Girl Who Steals Time (game 2.2.0 tested, 1.5.0 accepted; Unreal Engine 4.27). The module finds
+# FNamePool/GUObjectArray (known roots per build, else a scan of main), reads the player, party, quests and Lives through UE
+# reflection, and decodes the minimap, logo and font from the player's own paks at runtime. The UE reflection and ADRP
+# decoders started as copies of the Mario & Luigi ones (fli_ue, fli_pin).
+# Test: none (needs a running game).
+dsmod_add_module(dsmod-fli EXCLUDE_FROM_ALL
+    TITLE 0100755017EE0000
+    SOURCES 0100755017EE0000.cpp fli_game.cpp fli_game.h fli_pin.cpp fli_pin.h fli_ue.cpp fli_ue.h
+            fli_iostore.cpp fli_iostore.h fli_texture.cpp fli_texture.h fli_map.cpp fli_map.h fli_art.cpp fli_art.h fli_text.cpp fli_text.h fli_font.cpp fli_font.h fli_rt.cpp fli_rt.h
+            ${DQ3_OOZ_SOURCES} "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+    INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder"
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions)

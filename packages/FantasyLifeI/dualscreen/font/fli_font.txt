@@ -1,0 +1,1 @@
+decode_font ignores these bytes; the module reads the game's UI font from its pak at runtime.
