@@ -3674,21 +3674,40 @@ def settings_page():
 def add_wide_layout(manifest):
     """Add 4:3 geometry while keeping the existing 8:7 layout as the default."""
     extra = 200
-    manifest["canvas_alt"] = {"w": W + extra, "h": H, "when": "wide"}
+    if manifest.get("canvas_alt", {}).get("when") == "wide":
+        manifest.pop("canvas_alt")
+    manifest["canvas_wide"] = {"w": W + extra, "h": H}
     for page in manifest["pages"]:
         name = page["id"]
         widgets = page["widgets"]
-        rail_start = next((i for i, w in enumerate(widgets) if w.get("id") == "tab_map"), None)
+        indices = {w["id"]: i for i, w in enumerate(widgets) if "id" in w}
+        rail_start = indices.get("tab_map")
+        if name in {"map", "fly", "route", "pokemon", "pokedex", "bag", "league_card"}:
+            expected_tabs = {f"tab_{tab[0]}{suffix}" for tab in TABS for suffix in ("", "_rm")}
+            if rail_start is None or any(
+                tab not in indices or not rail_start <= indices[tab] < rail_start + 26
+                for tab in expected_tabs
+            ):
+                raise ValueError(f"Expected the five-tab navigation block on the Sword/Shield {name} page")
         # The title page uses the same five slots without the touch layers or selection arrow.
         rail_count = 26
         if name == "title":
-            rail_start = next(i for i, w in enumerate(widgets)
-                              if w.get("src") == "module:sw:ui/disc_white")
+            title_tabs = [i for i, w in enumerate(widgets) if w.get("src") == "module:sw:ui/disc_white"]
+            if len(title_tabs) != len(TABS) or title_tabs != list(range(title_tabs[0], title_tabs[0] + 15, 3)):
+                raise ValueError("Expected five three-widget navigation slots on the Sword/Shield title page")
+            rail_start = title_tabs[0]
             rail_count = 15
-        dex_tabs_end = next((i for i, w in enumerate(widgets) if w.get("id") == "dex_region_2"), -1)
-        bag_rows_end = next((i for i, w in enumerate(widgets)
-                             if w.get("id") == "bag_row_btn_{i}"), -1)
+        dex_tabs_end = indices.get("dex_region_2", -1)
+        bag_rows_end = indices.get("bag_row_btn_{i}", -1)
+        if name == "pokedex" and not all(
+            3 <= indices.get(f"dex_region_{i}", -1) <= dex_tabs_end for i in range(3)
+        ):
+            raise ValueError("Expected three region tabs on the Sword/Shield Pokédex page")
+        if name == "bag" and not 0 <= bag_rows_end < rail_start:
+            raise ValueError("Expected the item row block before navigation on the Sword/Shield Bag page")
         for i, widget in enumerate(widgets):
+            widget.pop("rect_alt", None)
+            widget.pop("wrap_width_alt", None)
             x, y, width, height = widget["rect"]
             src = widget.get("src", "")
             key = widget.get("id", "")
