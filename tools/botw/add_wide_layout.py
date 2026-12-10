@@ -29,31 +29,9 @@ def wide_rect(page, widget):
         return widget["rect"]
     if page == "loading":
         return [x + (EXTRA if key == "ld_logo" else 0), y, width, height]
-    if page == "ready":
-        if key == "pg_ready_footer_rule":
-            return [x, y, width + EXTRA, height]
-        if (widget.get("need_bind") in {"botw.state.unknown", "module_error", "botw.state.menu_open"}
-                or key == "ov_menu_caption"):
-            return [x + EXTRA // 2, y, width, height]
-        # The live radial/map overlays and their native outputs share an absolute
-        # centre at (620, 464). Leave the ready page's live controls on that origin.
-        return widget["rect"]
     # Move complete panels with their scroll/hit geometry and unchanged repeat
     # parameters. This also keeps the native text measurements and art sizes.
     return [x + EXTRA // 2, y, width, height]
-
-
-def ready_navigation(widgets):
-    # The artwork, label and touch rectangle are consecutive on the ready page.
-    for action, left in (("inventory", 306), ("map", 590), ("quest", 873)):
-        index = next(i for i, w in enumerate(widgets) if w.get("id") == f"rl_nav_ready_{action}_fill")
-        art, label, tap = widgets[index:index + 3]
-        if label["type"] != "label" or tap.get("on_tap") != action:
-            raise ValueError(f"Unexpected ready-page navigation layers for {action}")
-        _, y, _, height = art["rect"]
-        art["rect_alt"] = tap["rect_alt"] = [left, y, 261, height]
-        _, ly, lw, lh = label["rect"]
-        label["rect_alt"] = [left + 130, ly, lw, lh]
 
 
 def main():
@@ -62,19 +40,24 @@ def main():
         "01007EF00011E000", 1240, 1080
     ):
         raise ValueError("Expected the 1240x1080 Breath of the Wild manifest")
-    manifest["canvas_alt"] = {"w": 1440, "h": 1080, "when": "wide"}
+    if manifest.get("canvas_alt", {}).get("when") == "wide":
+        manifest.pop("canvas_alt")
+    manifest["canvas_wide"] = {"w": 1440, "h": 1080}
     for page in manifest["pages"]:
         name = page["id"]
+        # Keep the entire Ready page on its original geometry for this pass.
+        # Radial overlays, hit targets and scroll regions must stay aligned.
+        if name == "ready":
+            for obj in (*page["widgets"], *page.get("scrolls", [])):
+                obj.pop("rect_alt", None)
+            continue
         for widget in page["widgets"]:
             rect = wide_rect(name, widget)
             if rect != widget["rect"]:
                 widget["rect_alt"] = rect
-        if name == "ready":
-            ready_navigation(page["widgets"])
-        else:
-            for region in page.get("scrolls", []):
-                x, y, width, height = region["rect"]
-                region["rect_alt"] = [x + EXTRA // 2, y, width, height]
+        for region in page.get("scrolls", []):
+            x, y, width, height = region["rect"]
+            region["rect_alt"] = [x + EXTRA // 2, y, width, height]
 
     MANIFEST.write_bytes(
         (json.dumps(manifest, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
