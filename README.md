@@ -1588,10 +1588,10 @@ A 26-page touchscreen Nocturnal Grimoire designed for 4:3 dual-screen handhelds 
 
 - **Current Night & Boon Choice Helper.** Tracks Life, Death Defiances, Magick (including primed Magick), Gold Crowns, Nocturnal Arm & Aspect, Selene Hex & unlocked Talents, Biome room progress & last 6 chamber reward icons, active Chaos curse, available vs. collected room bonuses (greyed out once collected), and Exit Doors with `DUO!` synergy indicators. Automatically opens a live **Boon Choice Helper** when choosing boons to highlight Duo unlocks, Legendaries, Elemental Infusions, and slot replacements.
 - **Boons, Duos, Oath & Fated List.** Full Boon inspector with next-Pom scaling, Elemental affinities & active/pending Infusion status, interactive Duo tracker with instant bonus details & prerequisites, active Vows & Total Fear, Forget-Me-Not Pinned Recipes (`StoreItemPins`) alerts, and Records per Arm.
-- **Altar, Armory, Familiars & Crossroads.** Inspect Arcana ranks and next-tier costs, all 6 Arms & 24 Aspects, Animal Familiars, Keepsake chamber evolution, Garden plots & remaining combat timers, Cauldron Incantations, Wretched Broker, and Charon's Orders. Optionally supports direct Crossroads hub actions when the player loads the optional RomFS Lua bridge (`HadesII-DSMod-Bridge`).
+- **Altar, Armory, Familiars & Crossroads.** Inspect Arcana ranks and next-tier costs, all 6 Arms & 24 Aspects, Animal Familiars, Keepsake chamber evolution, Garden plots & remaining combat timers, Cauldron Incantations, Wretched Broker, and Charon's Orders.
 - **Codex, Bonds & Inventory.** 160-entry categorized Codex, Olympian & Chthonic Bond heart gauges, Fated List prophecies with completion checklists, and Resource Inventory. Follows the game's active language across 15 supported RomFS locales (`ui.*` localized in EN/FR/DE/ES/IT/PT).
 
-The companion ships **no game assets**: all artwork, icons, fonts, and localized `.sjson` game texts are read at runtime from the player's own RomFS.
+The companion is **100% read-only** and ships **no game assets**: all artwork, icons, fonts, and localized `.sjson` game texts are read at runtime from the player's own RomFS.
 Contributed by [Sickops](https://ko-fi.com/sickops). Code: GPL-3.0-or-later. [Full feature list and build guide](packages/HadesII/README.md) · [Tools and reader notes](tools/hades2/README.md)
 
 </details>

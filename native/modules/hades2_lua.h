@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright 2026 Eden DSMod fork
+// SPDX-FileCopyrightText: Copyright 2026 Sickops
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
@@ -48,11 +48,6 @@ public:
     /// Look up a string key in a Lua Table*. Returns std::nullopt on memory error or missing key.
     static std::optional<TValue> GetField(const EdenDsmodHostApi& host, std::uint64_t table_addr,
                                           std::string_view key);
-
-    /// Safely overwrite an existing LUA_TNUMBER (double) field in a pre-allocated Lua Table*.
-    /// Never allocates or changes type tags; returns false if the key is missing or not a number.
-    static bool WriteNumberField(const EdenDsmodHostApi& host, std::uint64_t table_addr,
-                                 std::string_view key, double value);
 
     /// Convenience: follow a chain of string keys starting from table_addr.
     static std::optional<TValue> GetPath(const EdenDsmodHostApi& host, std::uint64_t table_addr,

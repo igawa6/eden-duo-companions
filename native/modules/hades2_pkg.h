@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright 2026 Eden DSMod fork
+// SPDX-FileCopyrightText: Copyright 2026 Sickops
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once

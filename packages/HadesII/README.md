@@ -3,7 +3,7 @@
 Title `0100A00019DE0000`, supported builds: Update **v655360** (`A862861FA2EEEDEA`) and Base **v0** (`5219053E5EB156BE`).
 Companion `1.0.0` for **Eden Duo** (`min_runtime: 25` or newer) and **Peanuts Native**.
 
-> **Read-only by default (optional Crossroads actions via user RomFS bridge).** Every screen works 100% read-only from live game memory and the player's own RomFS files. If the user installs the optional Crossroads Lua mailbox script (`HadesII-DSMod-Bridge`) in their RomFS mod load path, Crossroads-only hub management actions (garden harvest/plant, Fates claim, Arcana toggle, Weapon/Familiar/Keepsake equip, Cauldron incantations, Wretched Broker, Charon Orders) also become active while standing in the Crossroads.
+> **100% read-only.** Every screen reads live game memory and the player's own RomFS files (`EDEN_DSMOD_CAP_ROMFS_READ`); the module declares no guest memory write capability and makes no changes to game state or saves.
 
 ## Device testing notes
 
@@ -11,7 +11,7 @@ Companion `1.0.0` for **Eden Duo** (`min_runtime: 25` or newer) and **Peanuts Na
 
 ## Features
 
-- **Boot Check (`boot`)**: Pre-run compatibility check displaying detected Game Build ID, Companion ABI/Runtime version, RomFS text/font status, optional Crossroads Lua bridge status, and live save readiness before auto-switching into gameplay.
+- **Boot Check (`boot`)**: Pre-run compatibility check displaying detected Game Build ID, Companion ABI/Runtime version, RomFS text/font status, and live save readiness before auto-switching into gameplay.
 - **Current Night (`run`, `choice`, `hex_detail`)**: Live Life + Death Defiances (`LastStands`), Magick (including primed/reserved Magick), Gold Crowns, Nocturnal Arm & Aspect, Biome progress (`Room X / Y`), Guardian distance hint, last 6 chamber reward icons, active Chaos curse countdown, clickable Selene Hex pill opening unlocked Path of Stars Talents (`hex_detail`), equipped Keepsake card (`keepsake`), Familiar & Tool showcase, current chamber character/God, available vs. collected Room Bonuses (greyed out once picked up), Exit Doors with `DUO!` indicators, and automatic real-time **Boon Choice Helper** (`choice`) highlighting Duo unlocks (`2/2` and `1/2` leads), Legendaries, Elemental Infusions, new Fated List boons, and slot replacement warnings.
 - **Active Boons & Synergies (`boons`, `boons_detail`, `duos`, `duo_detail`, `vows`, `pins`, `records`)**: 5-Element affinity bar + active/pending Infusion status, scrollable Boon inspector with current rank stats + next Pom scaling, Duo tracker with instant bonus details on tap + prerequisite breakdown, active Oath of the Unseen Vows & Total Fear, Forget-Me-Not Pinned Recipes (`StoreItemPins`) with live ready alerts, and Night History / Records per Nocturnal Arm.
 - **Altar, Arms, Familiars & Crossroads (`arcana`, `weapons`, `weapon_detail`, `familiars`, `familiar_detail`, `cauldron`, `market`, `garden`)**: Full Arcana deck (Grasp, Rank, next upgrade cost/bonus), all 6 Nocturnal Arms & 4 Aspects each (5-rank scaling breakdown), Animal Familiars & upgrades, Crossroads Garden plots & remaining combat countdowns, Cauldron Incantations & reagent requirements, and Wretched Broker + Charon's Stash Orders.
@@ -28,7 +28,7 @@ Companion `1.0.0` for **Eden Duo** (`min_runtime: 25` or newer) and **Peanuts Na
 
 | Path | What it is |
 |---|---|
-| `dualscreen/manifest.json` | 26 pages, 451 actions, smooth spring scroll regions, and auto-switch `page_binds`. |
+| `dualscreen/manifest.json` | 26 pages, 432 actions, smooth spring scroll regions, and auto-switch `page_binds`. |
 | `dualscreen/hades2_font.txt` | Font descriptor routed to `module:hades2:font` (RomFS `P22UndergroundSCHeavy.xnb`). |
 | `native/modules/0100A00019DE0000.cpp` | Native module entry point (`GetFontExtensions`, `GetExtensions`, action dispatch, 60 Hz sample pump). |
 | `native/modules/hades2_lua.{cpp,h}` | Bounded Lua 5.2 VM table/TValue memory reader supporting pointer compression & hash/array scans. |

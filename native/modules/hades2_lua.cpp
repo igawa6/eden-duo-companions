@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright 2026 Eden DSMod fork
+// SPDX-FileCopyrightText: Copyright 2026 Sickops
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "hades2_lua.h"
@@ -151,52 +151,6 @@ std::optional<LuaReader::TValue> LuaReader::GetField(const EdenDsmodHostApi& hos
         }
     }
     return std::nullopt;
-}
-
-bool LuaReader::WriteNumberField(const EdenDsmodHostApi& host, std::uint64_t table_addr,
-                                 std::string_view key, double value) {
-    if (!table_addr || !host.read_memory || !host.write_memory)
-        return false;
-
-    std::uint8_t lsizenode = 0;
-    std::uint64_t node_ptr = 0;
-    if (!Read(host, table_addr + kOffTableLsizenode, lsizenode) ||
-        !Read(host, table_addr + kOffTableNode, node_ptr) || !node_ptr) {
-        return false;
-    }
-    if (lsizenode > 10)
-        return false; // mailbox tables are tiny; refuse huge tables as a safety guard
-
-    const std::size_t count = std::size_t{1} << lsizenode;
-    std::vector<RawNode> nodes(count);
-    if (host.read_memory(host.userdata, node_ptr, nodes.data(), count * sizeof(RawNode)) !=
-        EDEN_DSMOD_TRUE) {
-        return false;
-    }
-
-    for (std::size_t i = 0; i < count; ++i) {
-        const auto& n = nodes[i];
-        if ((n.key_tt & 0x0F) != 4 || !n.key_u64) // LUA_TSTRING
-            continue;
-        if ((n.val_tt & 0x0F) != 3) // LUA_TNUMBER only (never mutate types or GC refs)
-            continue;
-        std::uint64_t len = 0;
-        if (!Read(host, n.key_u64 + kOffTStringLen, len) || len != key.size())
-            continue;
-        std::string buf(len, '\0');
-        if (len > 0 &&
-            host.read_memory(host.userdata, n.key_u64 + kOffTStringData, buf.data(), len) !=
-                EDEN_DSMOD_TRUE) {
-            continue;
-        }
-        if (buf == key) {
-            std::uint64_t bits = 0;
-            std::memcpy(&bits, &value, sizeof(bits));
-            const std::uint64_t dst = node_ptr + i * sizeof(RawNode);
-            return host.write_memory(host.userdata, dst, &bits, sizeof(bits)) == EDEN_DSMOD_TRUE;
-        }
-    }
-    return false;
 }
 
 std::optional<LuaReader::TValue> LuaReader::GetPath(const EdenDsmodHostApi& host,

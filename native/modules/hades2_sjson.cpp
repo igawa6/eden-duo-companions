@@ -1,10 +1,11 @@
-// SPDX-FileCopyrightText: Copyright 2026 Eden DSMod fork
+// SPDX-FileCopyrightText: Copyright 2026 Sickops
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "hades2_sjson.h"
 
 #include <algorithm>
 #include <cctype>
+#include <cstdint>
 #include <vector>
 
 namespace Hades2 {

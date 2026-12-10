@@ -4,7 +4,7 @@ Generator, build, and test guide for [`packages/HadesII`](../../packages/HadesII
 
 | File | What it does |
 |---|---|
-| `gen_manifest.py` | Rebuilds all 26 pages, scroll regions, `page_binds`, and 451 actions inside `packages/HadesII/dualscreen/manifest.json` plus `packages/HadesII/package.json`. Uses Python 3.10+ stdlib only. |
+| `gen_manifest.py` | Rebuilds all 26 pages, scroll regions, `page_binds`, and 432 actions inside `packages/HadesII/dualscreen/manifest.json` plus `packages/HadesII/package.json`. Uses Python 3.10+ stdlib only. |
 
 ## Architecture notes
 

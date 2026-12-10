@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright 2026 Eden DSMod fork
+// SPDX-FileCopyrightText: Copyright 2026 Sickops
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
@@ -9,7 +9,6 @@
 namespace Hades2 {
 
 // Official Hades II RomFS language folders (Game/Text/<code/>).
-// 1-based indices match DSModMailbox.lang in the optional RomFS bridge.
 inline constexpr const char* kSupportedLangs[15]{
     "en",    // 1
     "fr",    // 2
@@ -32,6 +31,29 @@ inline const char* LangCodeFromIndex(int idx1) {
     if (idx1 >= 1 && idx1 <= 15)
         return kSupportedLangs[idx1 - 1];
     return "en";
+}
+
+inline const char* MatchLangCode(std::string_view code) {
+    for (int i = 0; i < 15; ++i) {
+        if (code == kSupportedLangs[i])
+            return kSupportedLangs[i];
+    }
+    if (code.starts_with("en")) return "en";
+    if (code.starts_with("fr")) return "fr";
+    if (code.starts_with("de")) return "de";
+    if (code.starts_with("es")) return "es";
+    if (code.starts_with("it")) return "it";
+    if (code.starts_with("pt")) return "pt-BR";
+    if (code.starts_with("pl")) return "pl";
+    if (code.starts_with("ru")) return "ru";
+    if (code.starts_with("uk")) return "uk";
+    if (code.starts_with("el")) return "el";
+    if (code.starts_with("tr")) return "tr";
+    if (code.starts_with("ja")) return "ja";
+    if (code.starts_with("ko")) return "ko";
+    if (code == "zh-TW" || code == "zh_TW") return "zh-TW";
+    if (code.starts_with("zh")) return "zh-CN";
+    return nullptr;
 }
 
 inline int LangIndexFromCode(std::string_view code) {
@@ -112,9 +134,7 @@ struct UiStrings {
     const char* boot_build_lbl;
     const char* boot_mod_lbl;
     const char* boot_romfs_lbl;
-    const char* boot_bridge_lbl;
     const char* boot_compat;
-    const char* boot_active;
     const char* boot_open_btn;
 
     // Run page
@@ -283,8 +303,8 @@ inline const UiStrings& GetUiStrings(std::string_view lang) {
         // boot
         "Companion version and compatibility check",
         "Game Version (Build ID)", "Companion Module & ABI",
-        "RomFS Extraction (Assets, Font & Text)", "RomFS Lua Bridge (HadesII-DSMod-Bridge)",
-        "COMPATIBLE", "ACTIVE", "Open Companion >",
+        "RomFS Extraction (Assets, Font & Text)",
+        "COMPATIBLE", "Open Companion >",
         // run
         "Life", "Magick", "Nocturnal Arm", "Selene Hex",
         "Equipped Keepsake", "Familiar & Tool", "Exit Doors", "No active doors",
@@ -343,8 +363,8 @@ inline const UiStrings& GetUiStrings(std::string_view lang) {
         "Liste Predestinee", "Detail de la Prophetie", "Sac & Recoltes", "Armoire a Souvenirs",
         "Verification de version et compatibilite du compagnon",
         "Version du Jeu (Build ID)", "Module Compagnon & ABI",
-        "Extraction RomFS (Assets, Police & Textes)", "Pont Lua RomFS (HadesII-DSMod-Bridge)",
-        "COMPATIBLE", "ACTIF", "Ouvrir le Compagnon >",
+        "Extraction RomFS (Assets, Police & Textes)",
+        "COMPATIBLE", "Ouvrir le Compagnon >",
         "Vita", "Magie", "Arme Nocturne", "Malefice de Selene",
         "Souvenir Equipe", "Familier & Outil", "Portes de Sortie", "Aucune porte active",
         "Retour", "Detail >", "En salle :", "Bonus de la salle :", "Aucun bonus dans cette salle",
@@ -396,8 +416,8 @@ inline const UiStrings& GetUiStrings(std::string_view lang) {
         "Schicksalsliste", "Prophezeiungsdetails", "Inventar & Rohstoffe", "Andenkenschrank",
         "Versions- und Kompatibilitaetspruefung",
         "Spielversion (Build-ID)", "Begleitermodul & ABI",
-        "RomFS-Extraktion (Assets, Schrift & Text)", "RomFS-Lua-Bruecke (HadesII-DSMod-Bridge)",
-        "KOMPATIBEL", "AKTIV", "Begleiter oeffnen >",
+        "RomFS-Extraktion (Assets, Schrift & Text)",
+        "KOMPATIBEL", "Begleiter oeffnen >",
         "Leben", "Magie", "Nachtwaffe", "Selenes Fluch",
         "Andenken", "Begleiter & Werkzeug", "Ausgaenge", "Keine aktiven Tueren",
         "Zurueck", "Details >", "Im Raum :", "Raumboni :", "Kein Bonus in diesem Raum",
@@ -449,8 +469,8 @@ inline const UiStrings& GetUiStrings(std::string_view lang) {
         "Lista Predestinada", "Detalle de Profecia", "Bolsa y Recursos", "Vitrina de Recuerdos",
         "Verificacion de version y compatibilidad",
         "Version del Juego (Build ID)", "Modulo Companero y ABI",
-        "Extraccion RomFS (Assets, Fuente y Textos)", "Puente Lua RomFS (HadesII-DSMod-Bridge)",
-        "COMPATIBLE", "ACTIVO", "Abrir Companero >",
+        "Extraccion RomFS (Assets, Fuente y Textos)",
+        "COMPATIBLE", "Abrir Companero >",
         "Vida", "Magia", "Arma Nocturna", "Embrujo de Selene",
         "Recuerdo Equipado", "Familiar y Herramienta", "Puertas de Salida", "Sin puertas activas",
         "Volver", "Detalle >", "En sala :", "Bonos de sala :", "Sin bonos en esta sala",
@@ -502,8 +522,8 @@ inline const UiStrings& GetUiStrings(std::string_view lang) {
         "Lista Predestinata", "Dettagli Profezia", "Borsa e Risorse", "Armadio Ricordi",
         "Verifica versione e compatibilita",
         "Versione Gioco (Build ID)", "Modulo Companion e ABI",
-        "Estrazione RomFS (Asset, Font e Testi)", "Ponte Lua RomFS (HadesII-DSMod-Bridge)",
-        "COMPATIBILE", "ATTIVO", "Apri Companion >",
+        "Estrazione RomFS (Asset, Font e Testi)",
+        "COMPATIBILE", "Apri Companion >",
         "Vita", "Magia", "Arma Notturna", "Sortilegio di Selene",
         "Ricordo Equipaggiato", "Famiglio e Strumento", "Porte d'Uscita", "Nessuna porta attiva",
         "Indietro", "Dettagli >", "In stanza :", "Bonus stanza :", "Nessun bonus in questa stanza",
@@ -555,8 +575,8 @@ inline const UiStrings& GetUiStrings(std::string_view lang) {
         "Lista Predestinada", "Detalhes da Profecia", "Bolsa e Recursos", "Lembrancas",
         "Verificacao de versao e compatibilidade",
         "Versao do Jogo (Build ID)", "Modulo Companion e ABI",
-        "Extracao RomFS (Assets, Fonte e Textos)", "Ponte Lua RomFS (HadesII-DSMod-Bridge)",
-        "COMPATIVEL", "ATIVO", "Abrir Companion >",
+        "Extracao RomFS (Assets, Fonte e Textos)",
+        "COMPATIVEL", "Abrir Companion >",
         "Vida", "Magia", "Arma Noturna", "Feitico de Selene",
         "Lembranca Equipada", "Familiar e Ferramenta", "Portas de Saida", "Sem portas ativas",
         "Voltar", "Detalhes >", "Na sala :", "Bonus da sala :", "Nenhum bonus nesta sala",

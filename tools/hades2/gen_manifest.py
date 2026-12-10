@@ -353,7 +353,7 @@ def section_tabs(tabs, active_id, y=68, tab_w=172):
 pages = []
 
 # ==============================================================================
-# 0. VERIFICATION DE VERSION & COMPATIBILITE (AFFICHEE AVANT CHARGEMENT PARTIE)
+# 0. BOOT VERSION & COMPATIBILITY CHECK (SHOWN BEFORE SAVE / UNSUPPORTED BUILDS)
 # ==============================================================================
 w_boot = [
     img(0, 0, 1024, 768, src=tex(r"GUI\Screens\Codex\Codex_BoonInfoBack"), tint="#E6FFFFFF"),
@@ -364,19 +364,19 @@ w_boot = [
     panel(42, 34, 940, 118),
     img(68, 56, 72, 72, src_names=MOON_PHASES, num_bind="anim.moon_idx", y_bind="anim.bob_y", y_scale=0.008),
     label(158, 56, "Hades II - Nocturnal Grimoire", CREAM, 5, fit=True, min_scale=3, wrap=620, max_lines=1),
-    label(158, 102, "Verification de version et compatibilite du compagnon", MOON_TEAL, 3,
+    label(158, 102, "Unsupported game version", MOON_TEAL, 3,
           bind="ui.boot_subtitle", fit=True, min_scale=2, wrap=660, max_lines=1),
     label(956, 62, "OK", JADE, 5, "right", need="boot.lua_ok"),
 
     # Diagnostic Checklist Panel
-    panel(42, 170, 940, 444),
+    panel(42, 170, 940, 366),
 
     # Row 1: Game Build ID
     img(66, 192, 892, 74, src=tex(r"GUI\HUD\ObjectiveBG")),
     img(84, 211, 36, 36, src=tex(r"GUI\Screens\Codex\Icon-Unseen")),
-    label(134, 202, "Version du Jeu (Build ID)", BRONZE_GOLD, 3, bind="ui.boot_build_lbl",
+    label(134, 202, "Game Version (Build ID)", BRONZE_GOLD, 3, bind="ui.boot_build_lbl",
           fit=True, min_scale=2, wrap=600, max_lines=1),
-    label(134, 232, "Verification...", CREAM, 4, bind="boot.build_label",
+    label(134, 232, "Unsupported build (needs Base v1.0.131248 or Update v1.0.141667)", CREAM, 4, bind="boot.build_label",
           fit=True, min_scale=2, wrap=640, max_lines=1),
     label(936, 218, "COMPATIBLE", JADE, 3, "right", bind="ui.boot_compat", need="boot.lua_ok",
           fit=True, min_scale=2, wrap=180, max_lines=1),
@@ -384,41 +384,31 @@ w_boot = [
     # Row 2: Companion Version
     img(66, 276, 892, 74, src=tex(r"GUI\HUD\ObjectiveBG")),
     img(84, 295, 36, 36, src=tex(r"GUI\Screens\Codex\Icon-Olympian")),
-    label(134, 286, "Module Compagnon & ABI", BRONZE_GOLD, 3, bind="ui.boot_mod_lbl",
+    label(134, 286, "Companion Module & ABI", BRONZE_GOLD, 3, bind="ui.boot_mod_lbl",
           fit=True, min_scale=2, wrap=600, max_lines=1),
-    label(134, 316, "v0.2.0  (ABI v1  -  Runtime 25)", CREAM, 4, bind="boot.mod_version",
+    label(134, 316, "v1.0.0  (ABI v1  -  Runtime 25)", CREAM, 4, bind="boot.mod_version",
           fit=True, min_scale=2, wrap=690, max_lines=1),
-    label(936, 302, "OK", JADE, 3, "right"),
+    label(936, 302, "OK", JADE, 3, "right", need="boot.lua_ok"),
 
     # Row 3: Lua VM & RomFS Catalog
     img(66, 360, 892, 74, src=tex(r"GUI\HUD\ObjectiveBG")),
     img(84, 379, 36, 36, src=tex(r"GUI\Screens\Inventory\Icon-Log")),
-    label(134, 370, "Extraction RomFS (Assets, Police & Textes)", BRONZE_GOLD, 3, bind="ui.boot_romfs_lbl",
+    label(134, 370, "RomFS Extraction (Assets, Font & Text)", BRONZE_GOLD, 3, bind="ui.boot_romfs_lbl",
           fit=True, min_scale=2, wrap=640, max_lines=1),
-    label(134, 400, "Chargement des textes RomFS...", CREAM, 4, bind="boot.lang_status",
+    label(134, 400, "Waiting for a supported game build...", CREAM, 4, bind="boot.lang_status",
           fit=True, min_scale=2, wrap=690, max_lines=1),
     label(936, 386, "OK", JADE, 3, "right", need="boot.romfs_ok"),
 
-    # Row 4: RomFS Lua Bridge
-    img(66, 444, 892, 74, src=tex(r"GUI\HUD\ObjectiveBG")),
-    img(84, 463, 36, 36, src=tex(r"GUI\Screens\CriticalItemShop\Icon-Incantations")),
-    label(134, 454, "Pont Lua RomFS (HadesII-DSMod-Bridge)", BRONZE_GOLD, 3, bind="ui.boot_bridge_lbl",
-          fit=True, min_scale=2, wrap=640, max_lines=1),
-    label(134, 484, "Mode Lecture Seule (Pont optionnel)", CREAM, 4, bind="boot.bridge_status",
-          fit=True, min_scale=2, wrap=690, max_lines=1),
-    label(936, 470, "ACTIF", JADE, 3, "right", bind="ui.boot_active", need="boot.bridge_ok",
-          fit=True, min_scale=2, wrap=160, max_lines=1),
-
-    # Row 5: Live Save / Run Status
-    img(66, 528, 892, 68, src=tex(r"GUI\Screens\BoonSelect\BoonSlot_Rare")),
-    label(512, 550, "En attente du chargement de votre partie...", JADE, 4, "center",
+    # Row 4: Live Save / Run Status
+    img(66, 444, 892, 68, src=tex(r"GUI\Screens\BoonSelect\BoonSlot_Rare")),
+    label(512, 466, "This build of Hades II is not supported by this companion.", JADE, 4, "center",
           bind="boot.save_status", fit=True, min_scale=2, wrap=850, max_lines=1),
 
-    # Manual open button
-    *game_btn(312, 640, 400, 68, "Ouvrir le Compagnon >", "go_run", active=True,
-              icon_src=tex(r"GUI\Shell\MainMenuSelectorIcon"), label_bind="ui.boot_open_btn"),
+    # Manual open button (only shown when a supported build loaded the module)
+    *game_btn(312, 576, 400, 68, "Open Companion >", "go_run", active=True,
+              icon_src=tex(r"GUI\Shell\MainMenuSelectorIcon"), need="boot.lua_ok", label_bind="ui.boot_open_btn"),
 ]
-pages.append({"id": "boot", "title": "VERIFICATION", "widgets": w_boot})
+pages.append({"id": "boot", "title": "BOOT", "widgets": w_boot})
 
 # ==============================================================================
 # 1. NUIT EN COURS (RUN DASHBOARD)
@@ -1172,10 +1162,8 @@ for k in range(4):
         tap_zone(446, ay, 550, 99, f"weapon_asp_sel_{k}", need=f"weapons.sel.aspects.{k}.on", haptic="light"),
     ]
 w_weapons += [
-    *game_btn(446, 626, 270, 50, "Detail & Niveaux", "go_weapon_detail", active=True,
+    *game_btn(540, 622, 362, 54, "Detail & Niveaux", "go_weapon_detail", active=True,
               icon_src=tex(r"GUI\Screens\Codex\Icon-Weapons"), need="weapons.asp.on", label_bind="ui.detail_levels"),
-    *game_btn(724, 626, 272, 50, "Equiper (Croisee)", "bridge_equip_weapon", active=True,
-              icon_src=tex(r"GUI\Shell\MainMenuSelectorIcon"), need="bridge.in_hub", label_bind="ui.equip_hub"),
 ]
 pages.append({"id": "weapons", "title": "ARMES", "widgets": w_weapons})
 
@@ -1209,10 +1197,6 @@ for r in range(5):
 w_wdet += [
     *game_btn(24, 622, 290, 62, "Retour aux Armes", "go_weapons", active=True,
               icon_src=tex(r"GUI\Shell\settings_arrow_left_highlight"), label_bind="ui.back_weapons"),
-    label(498, 644, "", JADE, 3, "center", bind="bridge.status", need="bridge.ready",
-          fit=True, min_scale=2, wrap=320, max_lines=1),
-    *game_btn(676, 622, 324, 62, "Equiper (Croisee)", "bridge_equip_weapon", active=True,
-              icon_src=tex(r"GUI\Screens\Codex\Icon-Weapons"), need="bridge.in_hub", label_bind="ui.equip_hub"),
 ]
 pages.append({"id": "weapon_detail", "title": "ASPECT", "widgets": w_wdet})
 
@@ -1264,10 +1248,8 @@ for k in range(3):
         tap_zone(446, uy, 550, 112, f"fam_upg_sel_{k}", need=f"familiars.sel.upgs.{k}.on", haptic="light"),
     ]
 w_fam += [
-    *game_btn(446, 626, 270, 50, "Detail & Niveaux", "go_familiar_detail", active=True,
+    *game_btn(540, 622, 362, 54, "Detail & Niveaux", "go_familiar_detail", active=True,
               icon_src=tex(r"GUI\Screens\FamiliarIcons\familiars_frog_01"), need="familiars.upg.on", label_bind="ui.detail_levels"),
-    *game_btn(724, 626, 272, 50, "Equiper (Croisee)", "bridge_equip_familiar", active=True,
-              icon_src=tex(r"GUI\Shell\MainMenuSelectorIcon"), need="bridge.in_hub", label_bind="ui.equip_hub"),
 ]
 pages.append({"id": "familiars", "title": "COMPAGNONS", "widgets": w_fam})
 
@@ -1301,10 +1283,6 @@ for r in range(3):
 w_fmdet += [
     *game_btn(24, 622, 320, 62, "Retour aux Compagnons", "go_familiars", active=True,
               icon_src=tex(r"GUI\Shell\settings_arrow_left_highlight"), label_bind="ui.back_familiars"),
-    label(520, 644, "", JADE, 3, "center", bind="bridge.status", need="bridge.ready",
-          fit=True, min_scale=2, wrap=260, max_lines=1),
-    *game_btn(676, 622, 324, 62, "Equiper (Croisee)", "bridge_equip_familiar", active=True,
-              icon_src=tex(r"GUI\Screens\FamiliarIcons\familiars_frog_01"), need="bridge.in_hub", label_bind="ui.equip_hub"),
 ]
 pages.append({"id": "familiar_detail", "title": "COMPAGNON", "widgets": w_fmdet})
 
@@ -1352,10 +1330,6 @@ w_ks += [
 
     *game_btn(20, 620, 230, 62, "Retour", "go_back", active=True,
               icon_src=tex(r"GUI\Shell\settings_arrow_left_highlight"), label_bind="ui.back"),
-    label(445, 642, "", MOON_TEAL, 3, "center", bind="bridge.status", need="bridge.ready",
-          fit=True, min_scale=2, wrap=340, max_lines=1),
-    *game_btn(640, 620, 364, 62, "Equiper Souvenir (Croisee)", "bridge_equip_keepsake", active=True,
-              icon_src=tex(r"GUI\Shell\MainMenuSelectorIcon"), need="bridge.in_hub", label_bind="ui.equip_keepsake_hub"),
 ]
 w_ks += repeat_widgets([
     img(34, 142, 368, 82, src=tex(r"GUI\Screens\BoonSelect\BoonSlot_Common"), need="ks.{i}.on"),
@@ -1452,14 +1426,6 @@ for i in range(6):
         label(x + 141, y + 97, "", JADE, 3, "center", bind=f"garden.{i}.status", need=need,
               fit=True, min_scale=2, wrap=232, max_lines=1),
     ]
-w_gar += [
-    *game_btn(28, 624, 290, 50, "Recolter (Prets)", "bridge_harvest", active=True,
-              icon_src=tex(r"GUI\Screens\CriticalItemShop\Icons\cauldron_soil2"), need="bridge.ready", label_bind="ui.harvest_ready"),
-    label(334, 641, "", JADE, 3, bind="bridge.status", need="bridge.ready",
-          fit=True, min_scale=2, wrap=266, max_lines=1),
-    label(818, 656, "Touchez une graine pour planter", MOON_TEAL, 3, "center",
-          bind="ui.tap_seed_plant", need="bridge.ready", fit=True, min_scale=2, wrap=358, max_lines=1),
-]
 w_gar += repeat_widgets([
     img(638, 198, 358, 84, src=tex(r"GUI\Screens\ShopIcons\WellShopSlotIn"), need="seeds.{i}.on"),
     img(652, 214, 52, 52, bind="seeds.{i}.icon", need="seeds.{i}.on"),
@@ -1469,7 +1435,6 @@ w_gar += repeat_widgets([
           fit=True, min_scale=2, wrap=212, max_lines=1),
     img(936, 218, 48, 46, src=tex(r"GUI\HUD\PrimaryBoons\TraitLevelBacking_Alt01"), need="seeds.{i}.on"),
     value(960, 230, "seeds.{i}.count", BRONZE_GOLD, 4, "center", need="seeds.{i}.on", group=True),
-    tap_zone(638, 198, 358, 84, "bridge_plant_{i}", need="bridge.ready", haptic="medium"),
 ], "seeds_scroll", "seeds.count", 10, 92)
 pages.append({
     "id": "garden",
@@ -1504,14 +1469,9 @@ w_caul += [
     label(572, 296, "", CREAM, 3, bind="incant.sel.cost", need="incant.sel.on",
           fit=True, min_scale=2, wrap=404, max_lines=2),
 
-    img(554, 358, 440, 224, src="module:hades2:scrim", need="incant.sel.on"),
+    img(554, 358, 440, 310, src="module:hades2:scrim", need="incant.sel.on"),
     label(572, 374, "", CREAM, 3, bind="incant.sel.desc", need="incant.sel.on",
-          wrap=404, max_lines=7),
-
-    *game_btn(554, 594, 440, 54, "Lancer Incantation (Croisee)", "bridge_buy_incant", active=True,
-              icon_src=tex(r"GUI\Screens\CriticalItemShop\Icon-Incantations"), need="bridge.in_hub", label_bind="ui.cast_incant_hub"),
-    label(774, 654, "", MOON_TEAL, 3, "center", bind="bridge.status", need="bridge.ready",
-          fit=True, min_scale=2, wrap=430, max_lines=1),
+          wrap=404, max_lines=9),
 ]
 w_caul += repeat_widgets([
     img(26, 194, 490, 82, src=tex(r"GUI\Screens\BoonSelect\BoonSlot_Common"), need="incant.{i}.on"),
@@ -1544,11 +1504,6 @@ w_mkt += [
     value(454, 150, "run.bones", CREAM, 4, "right", need="run.bones", group=True),
     label(258, 410, "Aucun article dans cette categorie", SAGE_MUTED, 3, "center",
           bind="ui.no_broker_items", need="!broker.count", fit=True, min_scale=2, wrap=440, max_lines=1),
-    img(26, 622, 464, 52, src=tex(r"GUI\Screens\Narration-In\ChoiceBox_MouseOver01"), need="bridge.in_hub"),
-    img(36, 630, 444, 36, src_names=SEL_FX_FRAMES, num_bind="anim.sel_fx", tint="#A07AF2A8", need="bridge.in_hub"),
-    label(258, 639, "Acheter au Courtier (Croisee)", JADE, 4, "center", bind="broker.btn_label", need="bridge.in_hub",
-          fit=True, min_scale=2, wrap=430, max_lines=1),
-    tap_zone(26, 622, 464, 52, "bridge_buy_broker", need="bridge.in_hub", haptic="medium"),
 
     # Right Panel: Commandes de Charon (x=512..1010, y=130..688)
     panel(512, 130, 498, 558),
@@ -1560,14 +1515,8 @@ w_mkt += [
     # Active Delivery Status Card
     img(524, 192, 474, 86, src=tex(r"GUI\Screens\BoonSelect\BoonSlot_Epic")),
     img(538, 206, 56, 56, bind="mailbox.active_icon"),
-    label(604, 202, "", CREAM, 3, bind="mailbox.active_name", fit=True, min_scale=2, wrap=240, max_lines=1),
-    label(604, 236, "", JADE, 3, bind="mailbox.active_status", fit=True, min_scale=2, wrap=240, max_lines=1),
-    *game_btn(848, 210, 140, 48, "Recuperer", "bridge_claim_mailbox", active=True, need="mailbox.active_ready", label_bind="ui.claim_btn"),
-
-    *game_btn(524, 622, 474, 52, "Passer Commande (Croisee)", "bridge_order_mailbox", active=True,
-              icon_src=tex(r"Items\Resources\Common\CharonPoints"), need="bridge.in_hub", label_bind="ui.order_hub"),
-    label(761, 674, "", MOON_TEAL, 3, "center", bind="bridge.status", need="bridge.ready",
-          fit=True, min_scale=2, wrap=460, max_lines=1),
+    label(604, 202, "", CREAM, 3, bind="mailbox.active_name", fit=True, min_scale=2, wrap=360, max_lines=1),
+    label(604, 236, "", JADE, 3, bind="mailbox.active_status", fit=True, min_scale=2, wrap=360, max_lines=1),
 ]
 BROKER_CATS = [
     (0, "Ressources", "ui.cat_resources"),
@@ -1610,8 +1559,8 @@ pages.append({
     "id": "market",
     "title": "MARCHE",
     "scrolls": [
-        scroll_region("broker_scroll", 22, 238, 472, 376, "broker.count", 82, cols=1, reset_bind="broker.category"),
-        scroll_region("mailbox_scroll", 520, 284, 482, 330, "mailbox.count", 84, cols=1),
+        scroll_region("broker_scroll", 22, 238, 472, 436, "broker.count", 82, cols=1, reset_bind="broker.category"),
+        scroll_region("mailbox_scroll", 520, 284, 482, 390, "mailbox.count", 84, cols=1),
     ],
     "widgets": w_mkt,
 })
@@ -1734,10 +1683,10 @@ pages.append({
 w_fates = hades_shell("grimoire", "Liste Predestinee", title_bind="ui.title_fates", backdrop="codex", spin_circle=True)
 w_fates += section_tabs(GRIMOIRE_TABS, "fates", y=68, tab_w=166)
 w_fates += [
-    img(744, 72, 266, 48, src=tex(r"GUI\HUD\ObjectiveBG"), need="!bridge.ready"),
-    label(764, 86, "Actives :", SAGE_MUTED, 4, bind="ui.active_fates", need="!bridge.ready",
+    img(744, 72, 266, 48, src=tex(r"GUI\HUD\ObjectiveBG")),
+    label(764, 86, "Actives :", SAGE_MUTED, 4, bind="ui.active_fates",
           fit=True, min_scale=2, wrap=130, max_lines=1),
-    value(974, 84, "fates.count", JADE, 5, "right", need="!bridge.ready"),
+    value(974, 84, "fates.count", JADE, 5, "right"),
 
     img(20, 136, 984, 92, src=tex(r"GUI\Screens\BoonSelect\BoonSlot_Duo")),
     img(44, 152, 60, 60, src=tex(r"GUI\Screens\BoonSelectSymbols\Chaos"), spin=-6.0),
@@ -1745,8 +1694,6 @@ w_fates += [
           fit=True, min_scale=2, wrap=540, max_lines=1),
     label(122, 180, "-", CREAM, 5, bind="fates.bounty",
           fit=True, min_scale=2, wrap=820, max_lines=1),
-    *game_btn(710, 70, 300, 52, "Valider Propheties", "bridge_claim_fates", active=True,
-              icon_src=tex(r"GUI\Screens\CriticalItemShop\Icons\cauldron_fatescroll"), need="bridge.ready", label_bind="ui.claim_fates"),
 ]
 w_fates += repeat_widgets([
     img(20, 240, 542, 74, src=tex(r"GUI\Screens\ContractorSlotHighlight"), need="fates.{i}.on"),
@@ -1827,10 +1774,6 @@ w_fdet += repeat_widgets([
 w_fdet += [
     *game_btn(24, 622, 320, 62, "Retour aux Propheties", "go_fates", active=True,
               icon_src=tex(r"GUI\Shell\settings_arrow_left_highlight"), label_bind="ui.back_fates"),
-    label(520, 644, "", JADE, 3, "center", bind="bridge.status", need="bridge.ready",
-          fit=True, min_scale=2, wrap=240, max_lines=1),
-    *game_btn(656, 622, 344, 62, "Valider Propheties", "bridge_claim_fates", active=True,
-              icon_src=tex(r"GUI\Screens\CriticalItemShop\Icons\cauldron_fatescroll"), need="bridge.ready", label_bind="ui.claim_fates"),
 ]
 pages.append({
     "id": "fates_detail",
@@ -1906,17 +1849,7 @@ for i in range(12):
     actions[f"duos_sel_n_{i}"] = {"kind": "module", "action": "duos_select_near", "argument": i}
 for i in range(160):
     actions[f"codex_sel_{i}"] = {"kind": "module", "action": "codex_select", "argument": i}
-actions["bridge_harvest"]        = {"kind": "module", "action": "bridge_harvest"}
-actions["bridge_claim_fates"]    = {"kind": "module", "action": "bridge_claim_fates"}
-actions["bridge_equip_weapon"]   = {"kind": "module", "action": "bridge_equip_weapon"}
-actions["bridge_equip_familiar"] = {"kind": "module", "action": "bridge_equip_familiar"}
-actions["bridge_equip_keepsake"] = {"kind": "module", "action": "bridge_equip_keepsake"}
-actions["bridge_buy_incant"]     = {"kind": "module", "action": "bridge_buy_incant"}
-actions["bridge_buy_broker"]     = {"kind": "module", "action": "bridge_buy_broker"}
-actions["bridge_order_mailbox"]  = {"kind": "module", "action": "bridge_order_mailbox"}
-actions["bridge_claim_mailbox"]  = {"kind": "module", "action": "bridge_claim_mailbox"}
 for i in range(10):
-    actions[f"bridge_plant_{i}"] = {"kind": "module", "action": "bridge_plant", "argument": i}
     actions[f"mailbox_sel_{i}"]  = {"kind": "module", "action": "mailbox_select", "argument": i}
 for i in range(4):
     actions[f"broker_cat_{i}"] = {"kind": "module", "action": "broker_cat", "argument": i}
@@ -1962,7 +1895,7 @@ manifest = {
     "flags": {"auto_run_page": 1, "duos_show_near": 1},
     "persist_flags": ["auto_run_page", "duos_show_near"],
     "nav": {"color": JADE, "frame": 3},
-    "debug_page": True,
+    "debug_page": False,
     "page_binds": [
         {
             "point": "boot.game_ready",

@@ -1,4 +1,4 @@
-﻿// SPDX-FileCopyrightText: Copyright 2026 Eden DSMod fork
+﻿// SPDX-FileCopyrightText: Copyright 2026 Sickops
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "hades2_lua.h"
@@ -18,6 +18,8 @@ namespace {
 constexpr std::uint64_t kGuestBase = 0x100000000ULL;
 constexpr std::uint64_t kMainBase = kGuestBase;
 constexpr std::uint64_t kLuaStateOffset = 0x54FDB20ULL; // update build offset
+constexpr std::uint64_t kLangIdOffset = 0x4827CA0ULL;
+constexpr std::uint64_t kStringPoolOffset = 0x3927900ULL;
 
 struct MockGuest {
     std::vector<std::uint8_t> mem;
@@ -488,9 +490,7 @@ int main() {
         {"FrogHealthBonus", MockGuest::Tbl(g.MakeTable({}, {{"IncreaseTraitLevel", g.Str("HealthFamiliar")}}))},
     });
 
-    auto mailbox_tbl = g.MakeTable({}, {{"lang", MockGuest::Num(2.0)}}); // 2 = fr
     auto globals_tbl = g.MakeTable({}, {
-        {"DSModMailbox", MockGuest::Tbl(mailbox_tbl)},
         {"CurrentRun", MockGuest::Tbl(cur_run)},
         {"GameState", MockGuest::Tbl(game_state)},
         {"ActiveEnemies", MockGuest::Tbl(active_enemies)},
@@ -514,6 +514,13 @@ int main() {
     g.Write(L + 0x18, l_G);
     g.Write(kMainBase + kLuaStateOffset, L);
 
+    // Populate native localization globals: "\0en\0fr\0" (0=empty, 1="en", 4="fr").
+    static constexpr char kMockPool[] = "\0en\0fr";
+    auto pool_addr = g.Alloc(sizeof(kMockPool));
+    g.WriteBytes(pool_addr, kMockPool, sizeof(kMockPool));
+    g.Write(kMainBase + kStringPoolOffset, pool_addr);
+    g.Write(kMainBase + kLangIdOffset, static_cast<std::uint32_t>(4)); // "fr"
+
     EdenDsmodHostApi host{};
     host.abi_version = EDEN_DSMOD_MODULE_ABI_VERSION;
     host.abi_hash = EDEN_DSMOD_MODULE_ABI_HASH;
@@ -525,8 +532,22 @@ int main() {
     host.publish_text = &MockPubText;
     host.read_romfs = &MockRomfs;
 
-    Hades2::Reader reader(kLuaStateOffset);
+    Hades2::Reader reader(kLuaStateOffset, kLangIdOffset, kStringPoolOffset);
     reader.Sample(host);
+
+    assert(reader.ActiveLanguage() == "fr");
+    assert(st.texts["ui.lang"] == "fr");
+    assert(st.texts["ui.dock_run"] == "Nuit");
+    // Boot / version verification page must stay 100% English even when the game is in French.
+    assert(st.texts["ui.boot_subtitle"] == "Companion version and compatibility check");
+    assert(st.texts["ui.boot_build_lbl"] == "Game Version (Build ID)");
+    assert(st.texts["ui.boot_mod_lbl"] == "Companion Module & ABI");
+    assert(st.texts["ui.boot_romfs_lbl"] == "RomFS Extraction (Assets, Font & Text)");
+    assert(st.texts["ui.boot_compat"] == "COMPATIBLE");
+    assert(st.texts["ui.boot_open_btn"] == "Open Companion >");
+    assert(st.texts["boot.lua_status"] == "Lua VM connected");
+    assert(st.texts["boot.lang_status"].rfind("Language fr", 0) == 0);
+    assert(st.texts["boot.save_status"] == "Save loaded - Launching...");
 
     // Phase 1: Run
     assert(st.i64s["run.health"] == 84);
@@ -714,6 +735,16 @@ int main() {
     assert(reader.HandleAction("weapons_select", 0));
     reader.Sample(host);
     assert(st.texts["weapons.sel.aspects.2.desc"] == "Frappe 3 fois.");
+
+    // Live native language switch to English ("en" at string-pool offset 1)
+    g.Write(kMainBase + kLangIdOffset, static_cast<std::uint32_t>(1));
+    st.i64s.clear();
+    st.texts.clear();
+    reader.Sample(host);
+    assert(reader.ActiveLanguage() == "en");
+    assert(st.texts["ui.lang"] == "en");
+    assert(st.texts["ui.dock_run"] == "Night");
+    assert(st.texts["ui.boot_subtitle"] == "Companion version and compatibility check");
 
     std::printf("hades2_reader_test passed\n");
     return 0;

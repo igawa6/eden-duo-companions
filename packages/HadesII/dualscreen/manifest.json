@@ -31,7 +31,7 @@
     "color": "#FF7AF2A8",
     "frame": 3
   },
-  "debug_page": true,
+  "debug_page": false,
   "page_binds": [
     {
       "point": "boot.game_ready",
@@ -1705,136 +1705,50 @@
       "action": "codex_select",
       "argument": 159
     },
-    "bridge_harvest": {
-      "kind": "module",
-      "action": "bridge_harvest"
-    },
-    "bridge_claim_fates": {
-      "kind": "module",
-      "action": "bridge_claim_fates"
-    },
-    "bridge_equip_weapon": {
-      "kind": "module",
-      "action": "bridge_equip_weapon"
-    },
-    "bridge_equip_familiar": {
-      "kind": "module",
-      "action": "bridge_equip_familiar"
-    },
-    "bridge_equip_keepsake": {
-      "kind": "module",
-      "action": "bridge_equip_keepsake"
-    },
-    "bridge_buy_incant": {
-      "kind": "module",
-      "action": "bridge_buy_incant"
-    },
-    "bridge_buy_broker": {
-      "kind": "module",
-      "action": "bridge_buy_broker"
-    },
-    "bridge_order_mailbox": {
-      "kind": "module",
-      "action": "bridge_order_mailbox"
-    },
-    "bridge_claim_mailbox": {
-      "kind": "module",
-      "action": "bridge_claim_mailbox"
-    },
-    "bridge_plant_0": {
-      "kind": "module",
-      "action": "bridge_plant",
-      "argument": 0
-    },
     "mailbox_sel_0": {
       "kind": "module",
       "action": "mailbox_select",
       "argument": 0
-    },
-    "bridge_plant_1": {
-      "kind": "module",
-      "action": "bridge_plant",
-      "argument": 1
     },
     "mailbox_sel_1": {
       "kind": "module",
       "action": "mailbox_select",
       "argument": 1
     },
-    "bridge_plant_2": {
-      "kind": "module",
-      "action": "bridge_plant",
-      "argument": 2
-    },
     "mailbox_sel_2": {
       "kind": "module",
       "action": "mailbox_select",
       "argument": 2
-    },
-    "bridge_plant_3": {
-      "kind": "module",
-      "action": "bridge_plant",
-      "argument": 3
     },
     "mailbox_sel_3": {
       "kind": "module",
       "action": "mailbox_select",
       "argument": 3
     },
-    "bridge_plant_4": {
-      "kind": "module",
-      "action": "bridge_plant",
-      "argument": 4
-    },
     "mailbox_sel_4": {
       "kind": "module",
       "action": "mailbox_select",
       "argument": 4
-    },
-    "bridge_plant_5": {
-      "kind": "module",
-      "action": "bridge_plant",
-      "argument": 5
     },
     "mailbox_sel_5": {
       "kind": "module",
       "action": "mailbox_select",
       "argument": 5
     },
-    "bridge_plant_6": {
-      "kind": "module",
-      "action": "bridge_plant",
-      "argument": 6
-    },
     "mailbox_sel_6": {
       "kind": "module",
       "action": "mailbox_select",
       "argument": 6
-    },
-    "bridge_plant_7": {
-      "kind": "module",
-      "action": "bridge_plant",
-      "argument": 7
     },
     "mailbox_sel_7": {
       "kind": "module",
       "action": "mailbox_select",
       "argument": 7
     },
-    "bridge_plant_8": {
-      "kind": "module",
-      "action": "bridge_plant",
-      "argument": 8
-    },
     "mailbox_sel_8": {
       "kind": "module",
       "action": "mailbox_select",
       "argument": 8
-    },
-    "bridge_plant_9": {
-      "kind": "module",
-      "action": "bridge_plant",
-      "argument": 9
     },
     "mailbox_sel_9": {
       "kind": "module",
@@ -2330,7 +2244,7 @@
   "pages": [
     {
       "id": "boot",
-      "title": "VERIFICATION",
+      "title": "BOOT",
       "widgets": [
         {
           "type": "image",
@@ -2458,7 +2372,7 @@
             42,
             170,
             940,
-            444
+            366
           ],
           "bg": "#D2080C10",
           "color": "#66EBB85E",
@@ -2609,7 +2523,8 @@
           "text_outline": "#EE050709",
           "text_outline_px": 2,
           "align": "right",
-          "text": "OK"
+          "text": "OK",
+          "need_bind": "boot.lua_ok"
         },
         {
           "type": "image",
@@ -2689,82 +2604,6 @@
             66,
             444,
             892,
-            74
-          ],
-          "src": "module:hades2:tex:GUI\\HUD\\ObjectiveBG"
-        },
-        {
-          "type": "image",
-          "rect": [
-            84,
-            463,
-            36,
-            36
-          ],
-          "src": "module:hades2:tex:GUI\\Screens\\CriticalItemShop\\Icon-Incantations"
-        },
-        {
-          "type": "label",
-          "rect": [
-            134,
-            454,
-            0,
-            0
-          ],
-          "color": "#FFEBB85E",
-          "text_scale": 3,
-          "text_outline": "#EE050709",
-          "text_outline_px": 2,
-          "bind_text": "ui.boot_bridge_lbl",
-          "wrap_width": 640,
-          "max_lines": 1,
-          "fit_text": true,
-          "text_min_scale": 2
-        },
-        {
-          "type": "label",
-          "rect": [
-            134,
-            484,
-            0,
-            0
-          ],
-          "color": "#FFF5E8C7",
-          "text_scale": 4,
-          "text_outline": "#EE050709",
-          "text_outline_px": 2,
-          "bind_text": "boot.bridge_status",
-          "wrap_width": 690,
-          "max_lines": 1,
-          "fit_text": true,
-          "text_min_scale": 2
-        },
-        {
-          "type": "label",
-          "rect": [
-            936,
-            470,
-            0,
-            0
-          ],
-          "color": "#FF7AF2A8",
-          "text_scale": 3,
-          "text_outline": "#EE050709",
-          "text_outline_px": 2,
-          "align": "right",
-          "bind_text": "ui.boot_active",
-          "wrap_width": 160,
-          "max_lines": 1,
-          "fit_text": true,
-          "text_min_scale": 2,
-          "need_bind": "boot.bridge_ok"
-        },
-        {
-          "type": "image",
-          "rect": [
-            66,
-            528,
-            892,
             68
           ],
           "src": "module:hades2:tex:GUI\\Screens\\BoonSelect\\BoonSlot_Rare"
@@ -2773,7 +2612,7 @@
           "type": "label",
           "rect": [
             512,
-            550,
+            466,
             0,
             0
           ],
@@ -2792,17 +2631,18 @@
           "type": "image",
           "rect": [
             312,
-            640,
+            576,
             400,
             68
           ],
-          "src": "module:hades2:tex:GUI\\Screens\\Narration-In\\ChoiceBox_MouseOver01"
+          "src": "module:hades2:tex:GUI\\Screens\\Narration-In\\ChoiceBox_MouseOver01",
+          "need_bind": "boot.lua_ok"
         },
         {
           "type": "image",
           "rect": [
             320,
-            646,
+            582,
             384,
             56
           ],
@@ -2819,23 +2659,25 @@
             "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0025",
             "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0028"
           ],
+          "need_bind": "boot.lua_ok",
           "tint": "#887AF2A8"
         },
         {
           "type": "image",
           "rect": [
             328,
-            656,
+            592,
             36,
             36
           ],
-          "src": "module:hades2:tex:GUI\\Shell\\MainMenuSelectorIcon"
+          "src": "module:hades2:tex:GUI\\Shell\\MainMenuSelectorIcon",
+          "need_bind": "boot.lua_ok"
         },
         {
           "type": "label",
           "rect": [
             538,
-            663,
+            599,
             0,
             0
           ],
@@ -2848,13 +2690,14 @@
           "wrap_width": 330,
           "max_lines": 1,
           "fit_text": true,
-          "text_min_scale": 2
+          "text_min_scale": 2,
+          "need_bind": "boot.lua_ok"
         },
         {
           "type": "button",
           "rect": [
             312,
-            640,
+            576,
             400,
             68
           ],
@@ -2864,7 +2707,8 @@
           "color": "#00000000",
           "border": 0,
           "text_scale": 1,
-          "haptic": "click"
+          "haptic": "click",
+          "need_bind": "boot.lua_ok"
         }
       ]
     },
@@ -19712,10 +19556,10 @@
         {
           "type": "image",
           "rect": [
-            446,
-            626,
-            270,
-            50
+            540,
+            622,
+            362,
+            54
           ],
           "src": "module:hades2:tex:GUI\\Screens\\Narration-In\\ChoiceBox_MouseOver01",
           "need_bind": "weapons.asp.on"
@@ -19723,10 +19567,10 @@
         {
           "type": "image",
           "rect": [
-            454,
-            632,
-            254,
-            38
+            548,
+            628,
+            346,
+            42
           ],
           "bind": "anim.sel_fx",
           "src_names": [
@@ -19747,10 +19591,10 @@
         {
           "type": "image",
           "rect": [
-            462,
-            635,
-            32,
-            32
+            556,
+            631,
+            36,
+            36
           ],
           "src": "module:hades2:tex:GUI\\Screens\\Codex\\Icon-Weapons",
           "need_bind": "weapons.asp.on"
@@ -19758,8 +19602,8 @@
         {
           "type": "label",
           "rect": [
-            605,
-            640,
+            747,
+            638,
             0,
             0
           ],
@@ -19769,7 +19613,7 @@
           "text_outline_px": 2,
           "align": "center",
           "bind_text": "ui.detail_levels",
-          "wrap_width": 204,
+          "wrap_width": 292,
           "max_lines": 1,
           "fit_text": true,
           "text_min_scale": 2,
@@ -19778,10 +19622,10 @@
         {
           "type": "button",
           "rect": [
-            446,
-            626,
-            270,
-            50
+            540,
+            622,
+            362,
+            54
           ],
           "text": "",
           "on_tap": "go_weapon_detail",
@@ -19791,89 +19635,6 @@
           "text_scale": 1,
           "haptic": "click",
           "need_bind": "weapons.asp.on"
-        },
-        {
-          "type": "image",
-          "rect": [
-            724,
-            626,
-            272,
-            50
-          ],
-          "src": "module:hades2:tex:GUI\\Screens\\Narration-In\\ChoiceBox_MouseOver01",
-          "need_bind": "bridge.in_hub"
-        },
-        {
-          "type": "image",
-          "rect": [
-            732,
-            632,
-            256,
-            38
-          ],
-          "bind": "anim.sel_fx",
-          "src_names": [
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0001",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0004",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0007",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0010",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0013",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0016",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0019",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0022",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0025",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0028"
-          ],
-          "need_bind": "bridge.in_hub",
-          "tint": "#887AF2A8"
-        },
-        {
-          "type": "image",
-          "rect": [
-            740,
-            635,
-            32,
-            32
-          ],
-          "src": "module:hades2:tex:GUI\\Shell\\MainMenuSelectorIcon",
-          "need_bind": "bridge.in_hub"
-        },
-        {
-          "type": "label",
-          "rect": [
-            884,
-            640,
-            0,
-            0
-          ],
-          "color": "#FF7AF2A8",
-          "text_scale": 4,
-          "text_outline": "#EE050709",
-          "text_outline_px": 2,
-          "align": "center",
-          "bind_text": "ui.equip_hub",
-          "wrap_width": 206,
-          "max_lines": 1,
-          "fit_text": true,
-          "text_min_scale": 2,
-          "need_bind": "bridge.in_hub"
-        },
-        {
-          "type": "button",
-          "rect": [
-            724,
-            626,
-            272,
-            50
-          ],
-          "text": "",
-          "on_tap": "bridge_equip_weapon",
-          "bg": "#00000000",
-          "color": "#00000000",
-          "border": 0,
-          "text_scale": 1,
-          "haptic": "click",
-          "need_bind": "bridge.in_hub"
         }
       ]
     },
@@ -20792,109 +20553,6 @@
           "border": 0,
           "text_scale": 1,
           "haptic": "click"
-        },
-        {
-          "type": "label",
-          "rect": [
-            498,
-            644,
-            0,
-            0
-          ],
-          "color": "#FF7AF2A8",
-          "text_scale": 3,
-          "text_outline": "#EE050709",
-          "text_outline_px": 2,
-          "align": "center",
-          "bind_text": "bridge.status",
-          "wrap_width": 320,
-          "max_lines": 1,
-          "fit_text": true,
-          "text_min_scale": 2,
-          "need_bind": "bridge.ready"
-        },
-        {
-          "type": "image",
-          "rect": [
-            676,
-            622,
-            324,
-            62
-          ],
-          "src": "module:hades2:tex:GUI\\Screens\\Narration-In\\ChoiceBox_MouseOver01",
-          "need_bind": "bridge.in_hub"
-        },
-        {
-          "type": "image",
-          "rect": [
-            684,
-            628,
-            308,
-            50
-          ],
-          "bind": "anim.sel_fx",
-          "src_names": [
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0001",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0004",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0007",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0010",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0013",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0016",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0019",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0022",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0025",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0028"
-          ],
-          "need_bind": "bridge.in_hub",
-          "tint": "#887AF2A8"
-        },
-        {
-          "type": "image",
-          "rect": [
-            692,
-            635,
-            36,
-            36
-          ],
-          "src": "module:hades2:tex:GUI\\Screens\\Codex\\Icon-Weapons",
-          "need_bind": "bridge.in_hub"
-        },
-        {
-          "type": "label",
-          "rect": [
-            864,
-            642,
-            0,
-            0
-          ],
-          "color": "#FF7AF2A8",
-          "text_scale": 4,
-          "text_outline": "#EE050709",
-          "text_outline_px": 2,
-          "align": "center",
-          "bind_text": "ui.equip_hub",
-          "wrap_width": 254,
-          "max_lines": 1,
-          "fit_text": true,
-          "text_min_scale": 2,
-          "need_bind": "bridge.in_hub"
-        },
-        {
-          "type": "button",
-          "rect": [
-            676,
-            622,
-            324,
-            62
-          ],
-          "text": "",
-          "on_tap": "bridge_equip_weapon",
-          "bg": "#00000000",
-          "color": "#00000000",
-          "border": 0,
-          "text_scale": 1,
-          "haptic": "click",
-          "need_bind": "bridge.in_hub"
         }
       ]
     },
@@ -22867,10 +22525,10 @@
         {
           "type": "image",
           "rect": [
-            446,
-            626,
-            270,
-            50
+            540,
+            622,
+            362,
+            54
           ],
           "src": "module:hades2:tex:GUI\\Screens\\Narration-In\\ChoiceBox_MouseOver01",
           "need_bind": "familiars.upg.on"
@@ -22878,10 +22536,10 @@
         {
           "type": "image",
           "rect": [
-            454,
-            632,
-            254,
-            38
+            548,
+            628,
+            346,
+            42
           ],
           "bind": "anim.sel_fx",
           "src_names": [
@@ -22902,10 +22560,10 @@
         {
           "type": "image",
           "rect": [
-            462,
-            635,
-            32,
-            32
+            556,
+            631,
+            36,
+            36
           ],
           "src": "module:hades2:tex:GUI\\Screens\\FamiliarIcons\\familiars_frog_01",
           "need_bind": "familiars.upg.on"
@@ -22913,8 +22571,8 @@
         {
           "type": "label",
           "rect": [
-            605,
-            640,
+            747,
+            638,
             0,
             0
           ],
@@ -22924,7 +22582,7 @@
           "text_outline_px": 2,
           "align": "center",
           "bind_text": "ui.detail_levels",
-          "wrap_width": 204,
+          "wrap_width": 292,
           "max_lines": 1,
           "fit_text": true,
           "text_min_scale": 2,
@@ -22933,10 +22591,10 @@
         {
           "type": "button",
           "rect": [
-            446,
-            626,
-            270,
-            50
+            540,
+            622,
+            362,
+            54
           ],
           "text": "",
           "on_tap": "go_familiar_detail",
@@ -22946,89 +22604,6 @@
           "text_scale": 1,
           "haptic": "click",
           "need_bind": "familiars.upg.on"
-        },
-        {
-          "type": "image",
-          "rect": [
-            724,
-            626,
-            272,
-            50
-          ],
-          "src": "module:hades2:tex:GUI\\Screens\\Narration-In\\ChoiceBox_MouseOver01",
-          "need_bind": "bridge.in_hub"
-        },
-        {
-          "type": "image",
-          "rect": [
-            732,
-            632,
-            256,
-            38
-          ],
-          "bind": "anim.sel_fx",
-          "src_names": [
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0001",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0004",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0007",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0010",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0013",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0016",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0019",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0022",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0025",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0028"
-          ],
-          "need_bind": "bridge.in_hub",
-          "tint": "#887AF2A8"
-        },
-        {
-          "type": "image",
-          "rect": [
-            740,
-            635,
-            32,
-            32
-          ],
-          "src": "module:hades2:tex:GUI\\Shell\\MainMenuSelectorIcon",
-          "need_bind": "bridge.in_hub"
-        },
-        {
-          "type": "label",
-          "rect": [
-            884,
-            640,
-            0,
-            0
-          ],
-          "color": "#FF7AF2A8",
-          "text_scale": 4,
-          "text_outline": "#EE050709",
-          "text_outline_px": 2,
-          "align": "center",
-          "bind_text": "ui.equip_hub",
-          "wrap_width": 206,
-          "max_lines": 1,
-          "fit_text": true,
-          "text_min_scale": 2,
-          "need_bind": "bridge.in_hub"
-        },
-        {
-          "type": "button",
-          "rect": [
-            724,
-            626,
-            272,
-            50
-          ],
-          "text": "",
-          "on_tap": "bridge_equip_familiar",
-          "bg": "#00000000",
-          "color": "#00000000",
-          "border": 0,
-          "text_scale": 1,
-          "haptic": "click",
-          "need_bind": "bridge.in_hub"
         }
       ]
     },
@@ -23865,109 +23440,6 @@
           "border": 0,
           "text_scale": 1,
           "haptic": "click"
-        },
-        {
-          "type": "label",
-          "rect": [
-            520,
-            644,
-            0,
-            0
-          ],
-          "color": "#FF7AF2A8",
-          "text_scale": 3,
-          "text_outline": "#EE050709",
-          "text_outline_px": 2,
-          "align": "center",
-          "bind_text": "bridge.status",
-          "wrap_width": 260,
-          "max_lines": 1,
-          "fit_text": true,
-          "text_min_scale": 2,
-          "need_bind": "bridge.ready"
-        },
-        {
-          "type": "image",
-          "rect": [
-            676,
-            622,
-            324,
-            62
-          ],
-          "src": "module:hades2:tex:GUI\\Screens\\Narration-In\\ChoiceBox_MouseOver01",
-          "need_bind": "bridge.in_hub"
-        },
-        {
-          "type": "image",
-          "rect": [
-            684,
-            628,
-            308,
-            50
-          ],
-          "bind": "anim.sel_fx",
-          "src_names": [
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0001",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0004",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0007",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0010",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0013",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0016",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0019",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0022",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0025",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0028"
-          ],
-          "need_bind": "bridge.in_hub",
-          "tint": "#887AF2A8"
-        },
-        {
-          "type": "image",
-          "rect": [
-            692,
-            635,
-            36,
-            36
-          ],
-          "src": "module:hades2:tex:GUI\\Screens\\FamiliarIcons\\familiars_frog_01",
-          "need_bind": "bridge.in_hub"
-        },
-        {
-          "type": "label",
-          "rect": [
-            864,
-            642,
-            0,
-            0
-          ],
-          "color": "#FF7AF2A8",
-          "text_scale": 4,
-          "text_outline": "#EE050709",
-          "text_outline_px": 2,
-          "align": "center",
-          "bind_text": "ui.equip_hub",
-          "wrap_width": 254,
-          "max_lines": 1,
-          "fit_text": true,
-          "text_min_scale": 2,
-          "need_bind": "bridge.in_hub"
-        },
-        {
-          "type": "button",
-          "rect": [
-            676,
-            622,
-            324,
-            62
-          ],
-          "text": "",
-          "on_tap": "bridge_equip_familiar",
-          "bg": "#00000000",
-          "color": "#00000000",
-          "border": 0,
-          "text_scale": 1,
-          "haptic": "click",
-          "need_bind": "bridge.in_hub"
         }
       ]
     },
@@ -24906,109 +24378,6 @@
           "border": 0,
           "text_scale": 1,
           "haptic": "click"
-        },
-        {
-          "type": "label",
-          "rect": [
-            445,
-            642,
-            0,
-            0
-          ],
-          "color": "#FF8EEAE4",
-          "text_scale": 3,
-          "text_outline": "#EE050709",
-          "text_outline_px": 2,
-          "align": "center",
-          "bind_text": "bridge.status",
-          "wrap_width": 340,
-          "max_lines": 1,
-          "fit_text": true,
-          "text_min_scale": 2,
-          "need_bind": "bridge.ready"
-        },
-        {
-          "type": "image",
-          "rect": [
-            640,
-            620,
-            364,
-            62
-          ],
-          "src": "module:hades2:tex:GUI\\Screens\\Narration-In\\ChoiceBox_MouseOver01",
-          "need_bind": "bridge.in_hub"
-        },
-        {
-          "type": "image",
-          "rect": [
-            648,
-            626,
-            348,
-            50
-          ],
-          "bind": "anim.sel_fx",
-          "src_names": [
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0001",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0004",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0007",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0010",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0013",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0016",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0019",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0022",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0025",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0028"
-          ],
-          "need_bind": "bridge.in_hub",
-          "tint": "#887AF2A8"
-        },
-        {
-          "type": "image",
-          "rect": [
-            656,
-            633,
-            36,
-            36
-          ],
-          "src": "module:hades2:tex:GUI\\Shell\\MainMenuSelectorIcon",
-          "need_bind": "bridge.in_hub"
-        },
-        {
-          "type": "label",
-          "rect": [
-            848,
-            640,
-            0,
-            0
-          ],
-          "color": "#FF7AF2A8",
-          "text_scale": 4,
-          "text_outline": "#EE050709",
-          "text_outline_px": 2,
-          "align": "center",
-          "bind_text": "ui.equip_keepsake_hub",
-          "wrap_width": 294,
-          "max_lines": 1,
-          "fit_text": true,
-          "text_min_scale": 2,
-          "need_bind": "bridge.in_hub"
-        },
-        {
-          "type": "button",
-          "rect": [
-            640,
-            620,
-            364,
-            62
-          ],
-          "text": "",
-          "on_tap": "bridge_equip_keepsake",
-          "bg": "#00000000",
-          "color": "#00000000",
-          "border": 0,
-          "text_scale": 1,
-          "haptic": "click",
-          "need_bind": "bridge.in_hub"
         },
         {
           "type": "image",
@@ -28044,128 +27413,6 @@
         {
           "type": "image",
           "rect": [
-            28,
-            624,
-            290,
-            50
-          ],
-          "src": "module:hades2:tex:GUI\\Screens\\Narration-In\\ChoiceBox_MouseOver01",
-          "need_bind": "bridge.ready"
-        },
-        {
-          "type": "image",
-          "rect": [
-            36,
-            630,
-            274,
-            38
-          ],
-          "bind": "anim.sel_fx",
-          "src_names": [
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0001",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0004",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0007",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0010",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0013",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0016",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0019",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0022",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0025",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0028"
-          ],
-          "need_bind": "bridge.ready",
-          "tint": "#887AF2A8"
-        },
-        {
-          "type": "image",
-          "rect": [
-            44,
-            633,
-            32,
-            32
-          ],
-          "src": "module:hades2:tex:GUI\\Screens\\CriticalItemShop\\Icons\\cauldron_soil2",
-          "need_bind": "bridge.ready"
-        },
-        {
-          "type": "label",
-          "rect": [
-            197,
-            638,
-            0,
-            0
-          ],
-          "color": "#FF7AF2A8",
-          "text_scale": 4,
-          "text_outline": "#EE050709",
-          "text_outline_px": 2,
-          "align": "center",
-          "bind_text": "ui.harvest_ready",
-          "wrap_width": 224,
-          "max_lines": 1,
-          "fit_text": true,
-          "text_min_scale": 2,
-          "need_bind": "bridge.ready"
-        },
-        {
-          "type": "button",
-          "rect": [
-            28,
-            624,
-            290,
-            50
-          ],
-          "text": "",
-          "on_tap": "bridge_harvest",
-          "bg": "#00000000",
-          "color": "#00000000",
-          "border": 0,
-          "text_scale": 1,
-          "haptic": "click",
-          "need_bind": "bridge.ready"
-        },
-        {
-          "type": "label",
-          "rect": [
-            334,
-            641,
-            0,
-            0
-          ],
-          "color": "#FF7AF2A8",
-          "text_scale": 3,
-          "text_outline": "#EE050709",
-          "text_outline_px": 2,
-          "bind_text": "bridge.status",
-          "wrap_width": 266,
-          "max_lines": 1,
-          "fit_text": true,
-          "text_min_scale": 2,
-          "need_bind": "bridge.ready"
-        },
-        {
-          "type": "label",
-          "rect": [
-            818,
-            656,
-            0,
-            0
-          ],
-          "color": "#FF8EEAE4",
-          "text_scale": 3,
-          "text_outline": "#EE050709",
-          "text_outline_px": 2,
-          "align": "center",
-          "bind_text": "ui.tap_seed_plant",
-          "wrap_width": 358,
-          "max_lines": 1,
-          "fit_text": true,
-          "text_min_scale": 2,
-          "need_bind": "bridge.ready"
-        },
-        {
-          "type": "image",
-          "rect": [
             638,
             198,
             358,
@@ -28270,27 +27517,6 @@
           "align": "center",
           "need_bind": "seeds.{i}.on",
           "group": true,
-          "scroll": "seeds_scroll",
-          "repeat": 10,
-          "repeat_bind": "seeds.count",
-          "repeat_dy": 92
-        },
-        {
-          "type": "button",
-          "rect": [
-            638,
-            198,
-            358,
-            84
-          ],
-          "text": "",
-          "on_tap": "bridge_plant_{i}",
-          "bg": "#00000000",
-          "color": "#00000000",
-          "border": 0,
-          "text_scale": 1,
-          "haptic": "medium",
-          "need_bind": "bridge.ready",
           "scroll": "seeds_scroll",
           "repeat": 10,
           "repeat_bind": "seeds.count",
@@ -29369,7 +28595,7 @@
             554,
             358,
             440,
-            224
+            310
           ],
           "src": "module:hades2:scrim",
           "need_bind": "incant.sel.on"
@@ -29388,111 +28614,8 @@
           "text_outline_px": 2,
           "bind_text": "incant.sel.desc",
           "wrap_width": 404,
-          "max_lines": 7,
+          "max_lines": 9,
           "need_bind": "incant.sel.on"
-        },
-        {
-          "type": "image",
-          "rect": [
-            554,
-            594,
-            440,
-            54
-          ],
-          "src": "module:hades2:tex:GUI\\Screens\\Narration-In\\ChoiceBox_MouseOver01",
-          "need_bind": "bridge.in_hub"
-        },
-        {
-          "type": "image",
-          "rect": [
-            562,
-            600,
-            424,
-            42
-          ],
-          "bind": "anim.sel_fx",
-          "src_names": [
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0001",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0004",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0007",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0010",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0013",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0016",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0019",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0022",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0025",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0028"
-          ],
-          "need_bind": "bridge.in_hub",
-          "tint": "#887AF2A8"
-        },
-        {
-          "type": "image",
-          "rect": [
-            570,
-            603,
-            36,
-            36
-          ],
-          "src": "module:hades2:tex:GUI\\Screens\\CriticalItemShop\\Icon-Incantations",
-          "need_bind": "bridge.in_hub"
-        },
-        {
-          "type": "label",
-          "rect": [
-            800,
-            610,
-            0,
-            0
-          ],
-          "color": "#FF7AF2A8",
-          "text_scale": 4,
-          "text_outline": "#EE050709",
-          "text_outline_px": 2,
-          "align": "center",
-          "bind_text": "ui.cast_incant_hub",
-          "wrap_width": 370,
-          "max_lines": 1,
-          "fit_text": true,
-          "text_min_scale": 2,
-          "need_bind": "bridge.in_hub"
-        },
-        {
-          "type": "button",
-          "rect": [
-            554,
-            594,
-            440,
-            54
-          ],
-          "text": "",
-          "on_tap": "bridge_buy_incant",
-          "bg": "#00000000",
-          "color": "#00000000",
-          "border": 0,
-          "text_scale": 1,
-          "haptic": "click",
-          "need_bind": "bridge.in_hub"
-        },
-        {
-          "type": "label",
-          "rect": [
-            774,
-            654,
-            0,
-            0
-          ],
-          "color": "#FF8EEAE4",
-          "text_scale": 3,
-          "text_outline": "#EE050709",
-          "text_outline_px": 2,
-          "align": "center",
-          "bind_text": "bridge.status",
-          "wrap_width": 430,
-          "max_lines": 1,
-          "fit_text": true,
-          "text_min_scale": 2,
-          "need_bind": "bridge.ready"
         },
         {
           "type": "image",
@@ -29666,7 +28789,7 @@
             22,
             238,
             472,
-            376
+            436
           ],
           "count_bind": "broker.count",
           "row_h": 82,
@@ -29684,7 +28807,7 @@
             520,
             284,
             482,
-            330
+            390
           ],
           "count_bind": "mailbox.count",
           "row_h": 84,
@@ -30618,78 +29741,6 @@
           "need_bind": "!broker.count"
         },
         {
-          "type": "image",
-          "rect": [
-            26,
-            622,
-            464,
-            52
-          ],
-          "src": "module:hades2:tex:GUI\\Screens\\Narration-In\\ChoiceBox_MouseOver01",
-          "need_bind": "bridge.in_hub"
-        },
-        {
-          "type": "image",
-          "rect": [
-            36,
-            630,
-            444,
-            36
-          ],
-          "bind": "anim.sel_fx",
-          "src_names": [
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0001",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0004",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0007",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0010",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0013",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0016",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0019",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0022",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0025",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0028"
-          ],
-          "need_bind": "bridge.in_hub",
-          "tint": "#A07AF2A8"
-        },
-        {
-          "type": "label",
-          "rect": [
-            258,
-            639,
-            0,
-            0
-          ],
-          "color": "#FF7AF2A8",
-          "text_scale": 4,
-          "text_outline": "#EE050709",
-          "text_outline_px": 2,
-          "align": "center",
-          "bind_text": "broker.btn_label",
-          "wrap_width": 430,
-          "max_lines": 1,
-          "fit_text": true,
-          "text_min_scale": 2,
-          "need_bind": "bridge.in_hub"
-        },
-        {
-          "type": "button",
-          "rect": [
-            26,
-            622,
-            464,
-            52
-          ],
-          "text": "",
-          "on_tap": "bridge_buy_broker",
-          "bg": "#00000000",
-          "color": "#00000000",
-          "border": 0,
-          "text_scale": 1,
-          "haptic": "medium",
-          "need_bind": "bridge.in_hub"
-        },
-        {
           "type": "rect",
           "rect": [
             512,
@@ -30788,7 +29839,7 @@
           "text_outline": "#EE050709",
           "text_outline_px": 2,
           "bind_text": "mailbox.active_name",
-          "wrap_width": 240,
+          "wrap_width": 360,
           "max_lines": 1,
           "fit_text": true,
           "text_min_scale": 2
@@ -30806,185 +29857,10 @@
           "text_outline": "#EE050709",
           "text_outline_px": 2,
           "bind_text": "mailbox.active_status",
-          "wrap_width": 240,
+          "wrap_width": 360,
           "max_lines": 1,
           "fit_text": true,
           "text_min_scale": 2
-        },
-        {
-          "type": "image",
-          "rect": [
-            848,
-            210,
-            140,
-            48
-          ],
-          "src": "module:hades2:tex:GUI\\Screens\\Narration-In\\ChoiceBox_MouseOver01",
-          "need_bind": "mailbox.active_ready"
-        },
-        {
-          "type": "image",
-          "rect": [
-            856,
-            216,
-            124,
-            36
-          ],
-          "bind": "anim.sel_fx",
-          "src_names": [
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0001",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0004",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0007",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0010",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0013",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0016",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0019",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0022",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0025",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0028"
-          ],
-          "need_bind": "mailbox.active_ready",
-          "tint": "#887AF2A8"
-        },
-        {
-          "type": "label",
-          "rect": [
-            918,
-            223,
-            0,
-            0
-          ],
-          "color": "#FF7AF2A8",
-          "text_scale": 4,
-          "text_outline": "#EE050709",
-          "text_outline_px": 2,
-          "align": "center",
-          "bind_text": "ui.claim_btn",
-          "wrap_width": 116,
-          "max_lines": 1,
-          "fit_text": true,
-          "text_min_scale": 2,
-          "need_bind": "mailbox.active_ready"
-        },
-        {
-          "type": "button",
-          "rect": [
-            848,
-            210,
-            140,
-            48
-          ],
-          "text": "",
-          "on_tap": "bridge_claim_mailbox",
-          "bg": "#00000000",
-          "color": "#00000000",
-          "border": 0,
-          "text_scale": 1,
-          "haptic": "click",
-          "need_bind": "mailbox.active_ready"
-        },
-        {
-          "type": "image",
-          "rect": [
-            524,
-            622,
-            474,
-            52
-          ],
-          "src": "module:hades2:tex:GUI\\Screens\\Narration-In\\ChoiceBox_MouseOver01",
-          "need_bind": "bridge.in_hub"
-        },
-        {
-          "type": "image",
-          "rect": [
-            532,
-            628,
-            458,
-            40
-          ],
-          "bind": "anim.sel_fx",
-          "src_names": [
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0001",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0004",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0007",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0010",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0013",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0016",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0019",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0022",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0025",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0028"
-          ],
-          "need_bind": "bridge.in_hub",
-          "tint": "#887AF2A8"
-        },
-        {
-          "type": "image",
-          "rect": [
-            540,
-            631,
-            34,
-            34
-          ],
-          "src": "module:hades2:tex:Items\\Resources\\Common\\CharonPoints",
-          "need_bind": "bridge.in_hub"
-        },
-        {
-          "type": "label",
-          "rect": [
-            786,
-            637,
-            0,
-            0
-          ],
-          "color": "#FF7AF2A8",
-          "text_scale": 4,
-          "text_outline": "#EE050709",
-          "text_outline_px": 2,
-          "align": "center",
-          "bind_text": "ui.order_hub",
-          "wrap_width": 406,
-          "max_lines": 1,
-          "fit_text": true,
-          "text_min_scale": 2,
-          "need_bind": "bridge.in_hub"
-        },
-        {
-          "type": "button",
-          "rect": [
-            524,
-            622,
-            474,
-            52
-          ],
-          "text": "",
-          "on_tap": "bridge_order_mailbox",
-          "bg": "#00000000",
-          "color": "#00000000",
-          "border": 0,
-          "text_scale": 1,
-          "haptic": "click",
-          "need_bind": "bridge.in_hub"
-        },
-        {
-          "type": "label",
-          "rect": [
-            761,
-            674,
-            0,
-            0
-          ],
-          "color": "#FF8EEAE4",
-          "text_scale": 3,
-          "text_outline": "#EE050709",
-          "text_outline_px": 2,
-          "align": "center",
-          "bind_text": "bridge.status",
-          "wrap_width": 460,
-          "max_lines": 1,
-          "fit_text": true,
-          "text_min_scale": 2,
-          "need_bind": "bridge.ready"
         },
         {
           "type": "image",
@@ -35699,8 +34575,7 @@
             266,
             48
           ],
-          "src": "module:hades2:tex:GUI\\HUD\\ObjectiveBG",
-          "need_bind": "!bridge.ready"
+          "src": "module:hades2:tex:GUI\\HUD\\ObjectiveBG"
         },
         {
           "type": "label",
@@ -35718,8 +34593,7 @@
           "wrap_width": 130,
           "max_lines": 1,
           "fit_text": true,
-          "text_min_scale": 2,
-          "need_bind": "!bridge.ready"
+          "text_min_scale": 2
         },
         {
           "type": "value",
@@ -35734,8 +34608,7 @@
           "text_scale": 5,
           "text_outline": "#EE050709",
           "text_outline_px": 2,
-          "align": "right",
-          "need_bind": "!bridge.ready"
+          "align": "right"
         },
         {
           "type": "image",
@@ -35793,89 +34666,6 @@
           "max_lines": 1,
           "fit_text": true,
           "text_min_scale": 2
-        },
-        {
-          "type": "image",
-          "rect": [
-            710,
-            70,
-            300,
-            52
-          ],
-          "src": "module:hades2:tex:GUI\\Screens\\Narration-In\\ChoiceBox_MouseOver01",
-          "need_bind": "bridge.ready"
-        },
-        {
-          "type": "image",
-          "rect": [
-            718,
-            76,
-            284,
-            40
-          ],
-          "bind": "anim.sel_fx",
-          "src_names": [
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0001",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0004",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0007",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0010",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0013",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0016",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0019",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0022",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0025",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0028"
-          ],
-          "need_bind": "bridge.ready",
-          "tint": "#887AF2A8"
-        },
-        {
-          "type": "image",
-          "rect": [
-            726,
-            79,
-            34,
-            34
-          ],
-          "src": "module:hades2:tex:GUI\\Screens\\CriticalItemShop\\Icons\\cauldron_fatescroll",
-          "need_bind": "bridge.ready"
-        },
-        {
-          "type": "label",
-          "rect": [
-            885,
-            85,
-            0,
-            0
-          ],
-          "color": "#FF7AF2A8",
-          "text_scale": 4,
-          "text_outline": "#EE050709",
-          "text_outline_px": 2,
-          "align": "center",
-          "bind_text": "ui.claim_fates",
-          "wrap_width": 232,
-          "max_lines": 1,
-          "fit_text": true,
-          "text_min_scale": 2,
-          "need_bind": "bridge.ready"
-        },
-        {
-          "type": "button",
-          "rect": [
-            710,
-            70,
-            300,
-            52
-          ],
-          "text": "",
-          "on_tap": "bridge_claim_fates",
-          "bg": "#00000000",
-          "color": "#00000000",
-          "border": 0,
-          "text_scale": 1,
-          "haptic": "click",
-          "need_bind": "bridge.ready"
         },
         {
           "type": "image",
@@ -37163,109 +35953,6 @@
           "border": 0,
           "text_scale": 1,
           "haptic": "click"
-        },
-        {
-          "type": "label",
-          "rect": [
-            520,
-            644,
-            0,
-            0
-          ],
-          "color": "#FF7AF2A8",
-          "text_scale": 3,
-          "text_outline": "#EE050709",
-          "text_outline_px": 2,
-          "align": "center",
-          "bind_text": "bridge.status",
-          "wrap_width": 240,
-          "max_lines": 1,
-          "fit_text": true,
-          "text_min_scale": 2,
-          "need_bind": "bridge.ready"
-        },
-        {
-          "type": "image",
-          "rect": [
-            656,
-            622,
-            344,
-            62
-          ],
-          "src": "module:hades2:tex:GUI\\Screens\\Narration-In\\ChoiceBox_MouseOver01",
-          "need_bind": "bridge.ready"
-        },
-        {
-          "type": "image",
-          "rect": [
-            664,
-            628,
-            328,
-            50
-          ],
-          "bind": "anim.sel_fx",
-          "src_names": [
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0001",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0004",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0007",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0010",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0013",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0016",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0019",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0022",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0025",
-            "module:hades2:tex:GUI\\Shell\\MainMenuSelectorBacking\\MainMenuSelectorBacking0028"
-          ],
-          "need_bind": "bridge.ready",
-          "tint": "#887AF2A8"
-        },
-        {
-          "type": "image",
-          "rect": [
-            672,
-            635,
-            36,
-            36
-          ],
-          "src": "module:hades2:tex:GUI\\Screens\\CriticalItemShop\\Icons\\cauldron_fatescroll",
-          "need_bind": "bridge.ready"
-        },
-        {
-          "type": "label",
-          "rect": [
-            854,
-            642,
-            0,
-            0
-          ],
-          "color": "#FF7AF2A8",
-          "text_scale": 4,
-          "text_outline": "#EE050709",
-          "text_outline_px": 2,
-          "align": "center",
-          "bind_text": "ui.claim_fates",
-          "wrap_width": 274,
-          "max_lines": 1,
-          "fit_text": true,
-          "text_min_scale": 2,
-          "need_bind": "bridge.ready"
-        },
-        {
-          "type": "button",
-          "rect": [
-            656,
-            622,
-            344,
-            62
-          ],
-          "text": "",
-          "on_tap": "bridge_claim_fates",
-          "bg": "#00000000",
-          "color": "#00000000",
-          "border": 0,
-          "text_scale": 1,
-          "haptic": "click",
-          "need_bind": "bridge.ready"
         }
       ]
     }

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright 2026 Eden DSMod fork
+// SPDX-FileCopyrightText: Copyright 2026 Sickops
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "hades2_reader.h"
@@ -517,65 +517,9 @@ bool Reader::HandleAction(const char* action, std::int64_t argument) {
         force_resample_ = true;
         return true;
     }
-    if (act == "bridge_harvest") {
-        pending_bridge_cmd_ = 1;
-        pending_bridge_arg1_ = 0;
-        pending_bridge_arg2_ = 0;
-        force_resample_ = true;
-        return true;
-    }
-    if (act == "bridge_plant") {
-        const int slot = static_cast<int>(argument);
-        if (slot >= 0 && slot < 10 && visible_seed_ids_[slot] > 0) {
-            pending_bridge_cmd_ = 2;
-            pending_bridge_arg1_ = 0;
-            pending_bridge_arg2_ = visible_seed_ids_[slot];
-            force_resample_ = true;
-        }
-        return true;
-    }
-    if (act == "bridge_claim_fates") {
-        pending_bridge_cmd_ = 3;
-        pending_bridge_arg1_ = 0;
-        pending_bridge_arg2_ = 0;
-        force_resample_ = true;
-        return true;
-    }
-    if (act == "bridge_equip_weapon") {
-        pending_bridge_cmd_ = 4;
-        pending_bridge_arg1_ = weapons_sel_ + 1;
-        pending_bridge_arg2_ = weapon_aspect_sel_ + 1;
-        force_resample_ = true;
-        return true;
-    }
-    if (act == "bridge_equip_familiar") {
-        pending_bridge_cmd_ = 5;
-        pending_bridge_arg1_ = familiars_sel_ + 1;
-        pending_bridge_arg2_ = 0;
-        force_resample_ = true;
-        return true;
-    }
     if (act == "keepsake_select") {
         keepsake_sel_ = static_cast<int>(std::max<std::int64_t>(0, argument));
         force_resample_ = true;
-        return true;
-    }
-    if (act == "bridge_equip_keepsake") {
-        if (keepsake_sel_ >= 0 && keepsake_sel_ < 33 && visible_keepsake_ids_[keepsake_sel_] > 0) {
-            pending_bridge_cmd_ = 6;
-            pending_bridge_arg1_ = visible_keepsake_ids_[keepsake_sel_];
-            pending_bridge_arg2_ = 0;
-            force_resample_ = true;
-        }
-        return true;
-    }
-    if (act == "bridge_toggle_arcana") {
-        if (selected_arcana_id_ > 0) {
-            pending_bridge_cmd_ = 7;
-            pending_bridge_arg1_ = selected_arcana_id_;
-            pending_bridge_arg2_ = 0;
-            force_resample_ = true;
-        }
         return true;
     }
     if (act == "incant_select") {
@@ -599,66 +543,51 @@ bool Reader::HandleAction(const char* action, std::int64_t argument) {
         force_resample_ = true;
         return true;
     }
-    if (act == "bridge_buy_incant") {
-        if (incant_sel_ >= 0 && incant_sel_ < 40 && visible_incant_ids_[incant_sel_] > 0) {
-            pending_bridge_cmd_ = 8;
-            pending_bridge_arg1_ = visible_incant_ids_[incant_sel_];
-            pending_bridge_arg2_ = 0;
-            force_resample_ = true;
-        }
-        return true;
-    }
-    if (act == "bridge_buy_broker") {
-        if (broker_sel_ >= 0 && broker_sel_ < 20 && visible_broker_ids_[broker_sel_] > 0) {
-            pending_bridge_cmd_ = 9;
-            pending_bridge_arg1_ = visible_broker_ids_[broker_sel_];
-            pending_bridge_arg2_ = broker_cat_ + 1;
-            force_resample_ = true;
-        }
-        return true;
-    }
-    if (act == "bridge_order_mailbox") {
-        if (mailbox_sel_ >= 0 && mailbox_sel_ < 10 && visible_mailbox_ids_[mailbox_sel_] > 0) {
-            pending_bridge_cmd_ = 10;
-            pending_bridge_arg1_ = visible_mailbox_ids_[mailbox_sel_];
-            pending_bridge_arg2_ = 0;
-            force_resample_ = true;
-        }
-        return true;
-    }
-    if (act == "bridge_claim_mailbox") {
-        pending_bridge_cmd_ = 11;
-        pending_bridge_arg1_ = 0;
-        pending_bridge_arg2_ = 0;
-        force_resample_ = true;
-        return true;
-    }
     return false;
 }
 
 void Reader::DetectLanguage(const EdenDsmodHostApi& host) {
-    if (!cached_globals_)
-        return;
     std::string detected;
-    // 1. Exact live language from Hades II's GetLanguage({}) via optional RomFS bridge mailbox
-    if (auto mb = LuaReader::GetField(host, cached_globals_, "DSModMailbox");
-        mb && mb->IsTable() && mb->val_u64) {
-        if (auto lv = LuaReader::GetField(host, mb->val_u64, "lang"); lv && lv->IsNumber()) {
-            const int idx = static_cast<int>(RoundI64(lv->AsNumber()));
-            if (idx >= 1 && idx <= 15)
-                detected = LangCodeFromIndex(idx);
+    // 1. Read active language directly from Hades II native localization globals
+    //    (*(pool_base) + sCurrentLanguage). Strictly read-only, zero Lua mods needed.
+    if (lang_id_offset_ && string_pool_offset_ && host.main_base && host.read_memory) {
+        std::uint32_t lang_id = 0;
+        std::uint64_t pool_base = 0;
+        if (LuaReader::Read(host, host.main_base + lang_id_offset_, lang_id) &&
+            LuaReader::Read(host, host.main_base + string_pool_offset_, pool_base) &&
+            pool_base != 0) {
+            const std::uint64_t str_addr = pool_base + static_cast<std::uint64_t>(lang_id);
+            if (str_addr >= pool_base) {
+                char raw[16]{};
+                if (!host.is_mapped || host.is_mapped(host.userdata, str_addr, 15)) {
+                    host.read_memory(host.userdata, str_addr, raw, 15);
+                } else {
+                    for (std::size_t i = 0; i < 15; ++i) {
+                        if (host.read_memory(host.userdata, str_addr + i, &raw[i], 1) !=
+                                EDEN_DSMOD_TRUE ||
+                            raw[i] == '\0') {
+                            break;
+                        }
+                    }
+                }
+                raw[15] = '\0';
+                if (const char* matched = MatchLangCode(raw))
+                    detected = matched;
+            }
         }
     }
-    // 2. Fallback: probe ConfigOptionCache.Language / SessionState.Language if present
-    if (detected.empty()) {
-        for (const char* tbl_name : {"ConfigOptionCache", "SessionState"}) {
+    // 2. Fallback: probe ConfigOptionCache.Language / SessionState.Language / GameState.Language read-only
+    if (detected.empty() && cached_globals_) {
+        for (const char* tbl_name : {"ConfigOptionCache", "SessionState", "GameState"}) {
             if (auto t = LuaReader::GetField(host, cached_globals_, tbl_name);
                 t && t->IsTable() && t->val_u64) {
                 if (auto lv = LuaReader::GetField(host, t->val_u64, "Language");
                     lv && lv->IsString()) {
                     if (auto s = LuaReader::ReadString(host, lv->val_u64, 16); s && !s->empty()) {
-                        detected = LangCodeFromIndex(LangIndexFromCode(*s));
-                        break;
+                        if (const char* matched = MatchLangCode(*s)) {
+                            detected = matched;
+                            break;
+                        }
                     }
                 }
             }
@@ -721,14 +650,13 @@ void Reader::PublishUiStrings(const EdenDsmodHostApi& host) {
     host.publish_text(host.userdata, "ui.title_fates_detail", u.title_fates_detail);
     host.publish_text(host.userdata, "ui.title_inv", u.title_inv);
     host.publish_text(host.userdata, "ui.title_keepsake", u.title_keepsake);
-    host.publish_text(host.userdata, "ui.boot_subtitle", u.boot_subtitle);
-    host.publish_text(host.userdata, "ui.boot_build_lbl", u.boot_build_lbl);
-    host.publish_text(host.userdata, "ui.boot_mod_lbl", u.boot_mod_lbl);
-    host.publish_text(host.userdata, "ui.boot_romfs_lbl", u.boot_romfs_lbl);
-    host.publish_text(host.userdata, "ui.boot_bridge_lbl", u.boot_bridge_lbl);
-    host.publish_text(host.userdata, "ui.boot_compat", u.boot_compat);
-    host.publish_text(host.userdata, "ui.boot_active", u.boot_active);
-    host.publish_text(host.userdata, "ui.boot_open_btn", u.boot_open_btn);
+    const auto& u_en = GetUiStrings("en");
+    host.publish_text(host.userdata, "ui.boot_subtitle", u_en.boot_subtitle);
+    host.publish_text(host.userdata, "ui.boot_build_lbl", u_en.boot_build_lbl);
+    host.publish_text(host.userdata, "ui.boot_mod_lbl", u_en.boot_mod_lbl);
+    host.publish_text(host.userdata, "ui.boot_romfs_lbl", u_en.boot_romfs_lbl);
+    host.publish_text(host.userdata, "ui.boot_compat", u_en.boot_compat);
+    host.publish_text(host.userdata, "ui.boot_open_btn", u_en.boot_open_btn);
     host.publish_text(host.userdata, "ui.life", u.life);
     host.publish_text(host.userdata, "ui.magic", u.magic);
     host.publish_text(host.userdata, "ui.weapon_lbl", u.weapon_lbl);
@@ -981,13 +909,12 @@ void Reader::Sample(const EdenDsmodHostApi& host) {
     const std::uint32_t cur_tick = tick_counter_++;
 
     // Publish live pre-game Version & Compatibility Verification status from frame 1
-    auto publish_boot = [&](bool lua_ok, bool save_ok, bool bridge_ok) {
+    auto publish_boot = [&](bool lua_ok, bool save_ok) {
         PublishUiStrings(host);
         if (host.publish_i64) {
             host.publish_i64(host.userdata, "boot.game_ready", save_ok ? 1 : 0);
             host.publish_i64(host.userdata, "boot.lua_ok", lua_ok ? 1 : 0);
             host.publish_i64(host.userdata, "boot.romfs_ok", catalog_.IsLoaded() ? 1 : 0);
-            host.publish_i64(host.userdata, "boot.bridge_ok", bridge_ok ? 1 : 0);
         }
         if (host.publish_text) {
             char bid_hex[20];
@@ -998,41 +925,38 @@ void Reader::Sample(const EdenDsmodHostApi& host) {
             const char* ver_name =
                 (lua_state_offset_ == 0x54FDB20) ? "v1.0.141667 (Update)"
                 : (lua_state_offset_ == 0x5505290) ? "v1.0.131248 (Base)"
-                                                   : Tr("Version inconnue", "Unknown version");
+                                                   : "Unknown version";
             char build_buf[80];
             std::snprintf(build_buf, sizeof(build_buf), "%s  -  %s", bid_hex, ver_name);
             host.publish_text(host.userdata, "boot.build_label", build_buf);
             host.publish_text(host.userdata, "boot.mod_version", "v1.0.0  (ABI v1  -  Runtime 25)");
             host.publish_text(host.userdata, "boot.lua_status",
-                              lua_ok ? Tr("VM Lua connectee", "Lua VM connected")
-                                     : Tr("Initialisation de la VM Lua...", "Initializing Lua VM..."));
+                              lua_ok ? "Lua VM connected" : "Initializing Lua VM...");
             char lang_buf[80];
             if (catalog_.IsLoaded()) {
                 std::snprintf(lang_buf, sizeof(lang_buf),
-                              Tr("Langue %s  (%zu textes RomFS)", "Language %s  (%zu RomFS texts)"),
+                              "Language %s  (%zu RomFS texts)",
                               active_lang_.c_str(), catalog_.Entries().size());
             } else {
-                std::snprintf(lang_buf, sizeof(lang_buf), "%s",
-                              Tr("Chargement des textes RomFS...", "Loading RomFS texts..."));
+                std::snprintf(lang_buf, sizeof(lang_buf), "Loading RomFS texts...");
             }
             host.publish_text(host.userdata, "boot.lang_status", lang_buf);
-            host.publish_text(host.userdata, "boot.bridge_status",
-                              bridge_ok ? Tr("Actif (Actions directes Croisee)", "Active (Crossroads direct actions)")
-                                        : Tr("Mode Lecture Seule (Pont optionnel)", "Read-Only Mode (Optional bridge)"));
             host.publish_text(host.userdata, "boot.save_status",
-                              save_ok ? Tr("Sauvegarde chargee - Lancement...", "Save loaded - Launching...")
-                                      : Tr("En attente du chargement de votre partie...", "Waiting for save file to load..."));
+                              save_ok ? "Save loaded - Launching..."
+                                      : "Waiting for save file to load...");
         }
     };
 
     if (!host.main_base || !host.read_memory || !lua_state_offset_) {
-        publish_boot(false, false, false);
+        publish_boot(false, false);
         return;
     }
 
+    DetectLanguage(host);
+
     std::uint64_t L = 0;
     if (!LuaReader::Read(host, host.main_base + lua_state_offset_, L) || !L) {
-        publish_boot(false, false, false);
+        publish_boot(false, false);
         return;
     }
 
@@ -1045,7 +969,7 @@ void Reader::Sample(const EdenDsmodHostApi& host) {
         duo_reqs_.clear();
     }
     if (!cached_globals_) {
-        publish_boot(false, false, false);
+        publish_boot(false, false);
         return;
     }
 
@@ -1067,15 +991,8 @@ void Reader::Sample(const EdenDsmodHostApi& host) {
 
     EnsureStaticData(host);
 
-    bool bridge_present = false;
-    if (host.write_memory) {
-        if (auto mb = LuaReader::GetField(host, cached_globals_, "DSModMailbox");
-            mb && mb->IsTable() && mb->val_u64) {
-            bridge_present = true;
-        }
-    }
     const bool save_loaded = (cached_game_state_ != 0 && cached_current_run_ != 0);
-    publish_boot(true, save_loaded, bridge_present);
+    publish_boot(true, save_loaded);
 
     if (!logged_once_ && host.log) {
         logged_once_ = true;
@@ -1140,7 +1057,6 @@ void Reader::Sample(const EdenDsmodHostApi& host) {
         SampleCauldronAndMarket(cap);
         SampleVowsPinsRecords(cap);
         SampleUpgradeChoice(cap);
-        SampleBridge(cap);
         tl_reader = nullptr;
         tl_host = nullptr;
     } else {
@@ -2874,15 +2790,12 @@ void Reader::SampleStuff(const EdenDsmodHostApi& host) {
             row.desc = std::move(kdesc);
             unlocked_ks.push_back(std::move(row));
         }
-        for (int i = 0; i < 33; ++i)
-            visible_keepsake_ids_[i] = 0;
         const int ks_emit = std::min<int>(33, static_cast<int>(unlocked_ks.size()));
         if (ks_emit > 0 && keepsake_sel_ >= ks_emit)
             keepsake_sel_ = 0;
         if (host.publish_i64)
             host.publish_i64(host.userdata, "ks.count", static_cast<std::int64_t>(ks_emit));
         for (int i = 0; i < ks_emit; ++i) {
-            visible_keepsake_ids_[i] = unlocked_ks[i].canonical_id;
             PublishIndexedI64(host, "ks", i, "on", 1);
             PublishIndexedI64(host, "ks", i, "sel", (i == keepsake_sel_) ? 1 : 0);
             PublishIndexedI64(host, "ks", i, "equipped", unlocked_ks[i].equipped ? 1 : 0);
@@ -3265,13 +3178,10 @@ void Reader::SampleStuff(const EdenDsmodHostApi& host) {
             });
         }
     }
-    for (int i = 0; i < 10; ++i)
-        visible_seed_ids_[i] = 0;
     const int seed_emit = std::min<int>(10, static_cast<int>(avail_seeds.size()));
     if (host.publish_i64)
         host.publish_i64(host.userdata, "seeds.count", static_cast<std::int64_t>(seed_emit));
     for (int i = 0; i < seed_emit; ++i) {
-        visible_seed_ids_[i] = avail_seeds[i].seed_idx;
         PublishIndexedI64(host, "seeds", i, "on", 1);
         PublishIndexedText(host, "seeds", i, "name", avail_seeds[i].name);
         PublishIndexedText(host, "seeds", i, "icon", avail_seeds[i].icon);
@@ -3713,28 +3623,12 @@ void Reader::SampleArcana(const EdenDsmodHostApi& host) {
     }
 
     const std::size_t sel = static_cast<std::size_t>(arcana_sel_);
-    selected_arcana_id_ = 0;
-    static constexpr const char* kArcanaOrder[25]{
-        "ChanneledCast", "HealthRegen", "LowManaDamageBonus", "CastCount", "SorceryRegenUpgrade",
-        "CastBuff", "BonusHealth", "BonusDodge", "ManaOverTime", "MagicCrit",
-        "SprintShield", "LastStand", "MaxHealthPerRoom", "StatusVulnerability", "ChanneledBlock",
-        "DoorReroll", "StartingGold", "MetaToRunUpgrade", "RarityBoost", "BonusRarity",
-        "TradeOff", "ScreenReroll", "LowHealthBonus", "EpicRarityBoost", "CardDraw",
-    };
     if (sel < cards.size()) {
-        for (int ai = 0; ai < 25; ++ai) {
-            if (cards[sel].id == kArcanaOrder[ai]) {
-                selected_arcana_id_ = ai + 1;
-                break;
-            }
-        }
         if (host.publish_i64) {
             host.publish_i64(host.userdata, "arcana.sel.on", 1);
             host.publish_i64(host.userdata, "arcana.sel.rank", cards[sel].rank);
             host.publish_i64(host.userdata, "arcana.sel.max_rank", cards[sel].max_rank);
             host.publish_i64(host.userdata, "arcana.sel.cost", cards[sel].cost);
-            host.publish_i64(host.userdata, "arcana.sel.can_toggle",
-                             (cards[sel].unlocked && selected_arcana_id_ > 0) ? 1 : 0);
         }
         if (host.publish_text) {
             host.publish_text(host.userdata, "arcana.sel.name", cards[sel].name.c_str());
@@ -3743,13 +3637,9 @@ void Reader::SampleArcana(const EdenDsmodHostApi& host) {
             host.publish_text(host.userdata, "arcana.sel.desc", cards[sel].desc.c_str());
             host.publish_text(host.userdata, "arcana.sel.next_cost", cards[sel].upgrade_info.c_str());
             host.publish_text(host.userdata, "arcana.sel.next_bonus", cards[sel].next_bonus.c_str());
-            host.publish_text(host.userdata, "arcana.sel.btn_label",
-                              cards[sel].equipped ? Tr("Desactiver (Croisee)", "Unequip (Hub)")
-                                                  : Tr("Activer (Croisee)", "Equip (Hub)"));
         }
     } else if (host.publish_i64) {
         host.publish_i64(host.userdata, "arcana.sel.on", 0);
-        host.publish_i64(host.userdata, "arcana.sel.can_toggle", 0);
     }
 }
 
@@ -5786,15 +5676,12 @@ void Reader::SampleCauldronAndMarket(const EdenDsmodHostApi& host) {
     std::stable_sort(incants.begin(), incants.end(), [](const IncantRow& a, const IncantRow& b) {
         return a.can_buy && !b.can_buy;
     });
-    for (int i = 0; i < 40; ++i)
-        visible_incant_ids_[i] = 0;
     const int inc_emit = std::min<int>(40, static_cast<int>(incants.size()));
     if (inc_emit > 0 && incant_sel_ >= inc_emit)
         incant_sel_ = 0;
     if (host.publish_i64)
         host.publish_i64(host.userdata, "incant.count", static_cast<std::int64_t>(inc_emit));
     for (int i = 0; i < inc_emit; ++i) {
-        visible_incant_ids_[i] = incants[i].cat_idx;
         PublishIndexedI64(host, "incant", i, "on", 1);
         PublishIndexedI64(host, "incant", i, "sel", (i == incant_sel_) ? 1 : 0);
         PublishIndexedI64(host, "incant", i, "can_buy", incants[i].can_buy ? 1 : 0);
@@ -5833,11 +5720,6 @@ void Reader::SampleCauldronAndMarket(const EdenDsmodHostApi& host) {
             std::snprintf(ck, sizeof(ck), "broker.cat_%d", c);
             host.publish_i64(host.userdata, ck, (c == bcat) ? 1 : 0);
         }
-    }
-    if (host.publish_text) {
-        host.publish_text(host.userdata, "broker.btn_label",
-                          flip_sides ? Tr("Vendre / Echanger (Croisee)", "Recycle / Exchange (Hub)")
-                                     : Tr("Acheter au Courtier (Croisee)", "Buy from Broker (Hub)"));
     }
 
     struct BrokerRow {
@@ -5924,15 +5806,12 @@ void Reader::SampleCauldronAndMarket(const EdenDsmodHostApi& host) {
             broker_items.push_back(std::move(br));
         }
     }
-    for (int i = 0; i < 20; ++i)
-        visible_broker_ids_[i] = 0;
     const int br_emit = std::min<int>(20, static_cast<int>(broker_items.size()));
     if (br_emit > 0 && broker_sel_ >= br_emit)
         broker_sel_ = 0;
     if (host.publish_i64)
         host.publish_i64(host.userdata, "broker.count", static_cast<std::int64_t>(br_emit));
     for (int i = 0; i < br_emit; ++i) {
-        visible_broker_ids_[i] = broker_items[i].item_idx;
         PublishIndexedI64(host, "broker", i, "on", 1);
         PublishIndexedI64(host, "broker", i, "sel", (i == broker_sel_) ? 1 : 0);
         PublishIndexedI64(host, "broker", i, "can_buy", broker_items[i].can_buy ? 1 : 0);
@@ -6049,15 +5928,12 @@ void Reader::SampleCauldronAndMarket(const EdenDsmodHostApi& host) {
             }
         }
     }
-    for (int i = 0; i < 10; ++i)
-        visible_mailbox_ids_[i] = 0;
     const int mb_emit = std::min<int>(10, static_cast<int>(mb_items.size()));
     if (mb_emit > 0 && mailbox_sel_ >= mb_emit)
         mailbox_sel_ = 0;
     if (host.publish_i64)
         host.publish_i64(host.userdata, "mailbox.count", static_cast<std::int64_t>(mb_emit));
     for (int i = 0; i < mb_emit; ++i) {
-        visible_mailbox_ids_[i] = mb_items[i].item_idx;
         PublishIndexedI64(host, "mailbox", i, "on", 1);
         PublishIndexedI64(host, "mailbox", i, "sel", (i == mailbox_sel_) ? 1 : 0);
         PublishIndexedI64(host, "mailbox", i, "can_buy", mb_items[i].can_buy ? 1 : 0);
@@ -6405,91 +6281,6 @@ void Reader::SampleVowsPinsRecords(const EdenDsmodHostApi& host) {
         PublishIndexedText(host, "rec.runs", ii, "result", recent[i].result);
         PublishIndexedText(host, "rec.runs", ii, "time", recent[i].time);
         PublishIndexedText(host, "rec.runs", ii, "fear", recent[i].fear);
-    }
-}
-
-void Reader::SampleBridge(const EdenDsmodHostApi& host) {
-    bool ready = false;
-    bool in_hub = false;
-    std::uint64_t mb_tbl = 0;
-    if (cached_globals_ && host.write_memory) {
-        if (auto mb = LuaReader::GetField(host, cached_globals_, "DSModMailbox");
-            mb && mb->IsTable() && mb->val_u64) {
-            mb_tbl = mb->val_u64;
-            ready = true;
-            if (auto hub = LuaReader::GetField(host, cached_globals_, "CurrentHubRoom");
-                hub && hub->IsTable() && hub->val_u64) {
-                in_hub = true;
-            }
-        }
-    }
-
-    if (ready && mb_tbl) {
-        double cur_ack = 0.0;
-        if (auto av = LuaReader::GetField(host, mb_tbl, "ack"); av && av->IsNumber())
-            cur_ack = av->AsNumber();
-        if (auto sv = LuaReader::GetField(host, mb_tbl, "status"); sv && sv->IsNumber()) {
-            const int st = static_cast<int>(RoundI64(sv->AsNumber()));
-            if (cur_ack != last_bridge_ack_ && st != 0) {
-                last_bridge_ack_ = cur_ack;
-                last_bridge_status_ = st;
-            }
-        }
-
-        if (pending_bridge_cmd_ != 0) {
-            const double next_seq = cur_ack + 1.0;
-            bool ok = true;
-            ok = ok && LuaReader::WriteNumberField(host, mb_tbl, "cmd",
-                                                   static_cast<double>(pending_bridge_cmd_));
-            ok = ok && LuaReader::WriteNumberField(host, mb_tbl, "arg1",
-                                                   static_cast<double>(pending_bridge_arg1_));
-            ok = ok && LuaReader::WriteNumberField(host, mb_tbl, "arg2",
-                                                   static_cast<double>(pending_bridge_arg2_));
-            ok = ok && LuaReader::WriteNumberField(host, mb_tbl, "status", 0.0);
-            ok = ok && LuaReader::WriteNumberField(host, mb_tbl, "seq", next_seq);
-            if (host.log) {
-                char buf[128];
-                std::snprintf(buf, sizeof(buf),
-                              "Hades2 DSMod Bridge: cmd=%d a1=%d a2=%d seq=%.0f ok=%d",
-                              pending_bridge_cmd_, pending_bridge_arg1_, pending_bridge_arg2_,
-                              next_seq, ok ? 1 : 0);
-                host.log(host.userdata, EDEN_DSMOD_LOG_INFO, buf);
-            }
-            pending_bridge_cmd_ = 0;
-            pending_bridge_arg1_ = 0;
-            pending_bridge_arg2_ = 0;
-            force_resample_ = true;
-        }
-    } else {
-        pending_bridge_cmd_ = 0;
-    }
-
-    const char* status_txt = "";
-    if (ready) {
-        if (last_bridge_status_ == 1)
-            status_txt = Tr("Action appliquee !", "Action applied!");
-        else if (last_bridge_status_ == 2)
-            status_txt = Tr("Rien a recolter / libre", "Nothing ready / free");
-        else if (last_bridge_status_ == 3)
-            status_txt = Tr("Reserve a la Croisee", "Crossroads only");
-        else if (last_bridge_status_ == 4)
-            status_txt = Tr("Element verrouille", "Item locked");
-        else if (last_bridge_status_ == 5)
-            status_txt = Tr("Activation automatique", "Automatic effect");
-        else if (last_bridge_status_ == 6)
-            status_txt = Tr("Emprise insuffisante", "Not enough Grasp");
-        else if (last_bridge_status_ == 7)
-            status_txt = Tr("Ressources insuffisantes", "Not enough reagents");
-        else if (last_bridge_status_ == 8)
-            status_txt = Tr("Livraison deja en cours", "Delivery already in progress");
-    }
-
-    if (host.publish_i64) {
-        host.publish_i64(host.userdata, "bridge.ready", ready ? 1 : 0);
-        host.publish_i64(host.userdata, "bridge.in_hub", in_hub ? 1 : 0);
-    }
-    if (host.publish_text) {
-        host.publish_text(host.userdata, "bridge.status", status_txt);
     }
 }
 

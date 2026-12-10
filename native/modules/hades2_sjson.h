@@ -1,10 +1,11 @@
-// SPDX-FileCopyrightText: Copyright 2026 Eden DSMod fork
+// SPDX-FileCopyrightText: Copyright 2026 Sickops
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
 
 #include "core/mods/dsmod_module_abi.h"
 
+#include <cstdint>
 #include <functional>
 #include <string>
 #include <string_view>

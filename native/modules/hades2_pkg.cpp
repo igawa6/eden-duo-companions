@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright 2026 Eden DSMod fork
+// SPDX-FileCopyrightText: Copyright 2026 Sickops
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "hades2_pkg.h"
@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <array>
 #include <cctype>
+#include <cstdio>
 #include <cstring>
 #include <span>
 
@@ -320,7 +321,9 @@ std::optional<LinearAtlas> ParseBntxLinear(std::span<const std::uint8_t> bntx) {
 
 std::optional<RgbaImage> DecodeSubRect(const LinearAtlas& la, const SubAtlasRect& sr,
                                        EdenDsmodAstcDecoder astc_fn, void* astc_userdata) {
-    if (sr.w == 0 || sr.h == 0 || sr.x + sr.w > la.width || sr.y + sr.h > la.height)
+    if (sr.w == 0 || sr.h == 0 ||
+        static_cast<std::uint64_t>(sr.x) + sr.w > la.width ||
+        static_cast<std::uint64_t>(sr.y) + sr.h > la.height)
         return std::nullopt;
     const std::uint32_t bx0 = sr.x / la.bw;
     const std::uint32_t by0 = sr.y / la.bh;
@@ -683,6 +686,9 @@ const LinearAtlas* PkgArchive::LoadAtlas(const EdenDsmodHostApi& host, std::stri
         if (!r->ReadString(entry_name) || !r->ReadU32BE(entry_sz))
             break;
         if (code == 0xAD && BaseAtlasName(entry_name) == atlas_base_name) {
+            constexpr std::uint32_t kMaxAtlasEntryBytes = 64u * 1024u * 1024u;
+            if (entry_sz == 0 || entry_sz > kMaxAtlasEntryBytes)
+                return nullptr;
             std::vector<std::uint8_t> data(entry_sz);
             if (!r->ReadBytes(data.data(), entry_sz))
                 return nullptr;

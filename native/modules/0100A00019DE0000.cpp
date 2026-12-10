@@ -1,10 +1,12 @@
-// SPDX-FileCopyrightText: Copyright 2026 Eden DSMod fork
+// SPDX-FileCopyrightText: Copyright 2026 Sickops
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // Hades II companion module: ABI glue + Extensions (on_action, load_image) + Font (stb_truetype).
 // Supported builds:
-//   - 1.0.141667 (update v655360): main A862861FA2EEEDEA... -> lua_State* @ main+0x54FDB20
-//   - 1.0.131248 (base):           main 5219053E5EB156BE... -> lua_State* @ main+0x5505290
+//   - 1.0.141667 (update v655360): main A862861FA2EEEDEA...
+//       lua_State* @ main+0x54FDB20, lang_id (u32) @ main+0x4827CA0, string_pool @ main+0x3927900
+//   - 1.0.131248 (base):           main 5219053E5EB156BE...
+//       lua_State* @ main+0x5505290, lang_id (u32) @ main+0x482F4E8, string_pool @ main+0x392F148
 
 #include "core/mods/dsmod_module_abi.h"
 #include "core/mods/dsmod_module_extensions.h"
@@ -24,26 +26,29 @@ constexpr u64 TitleId = UINT64_C(0x0100A00019DE0000);
 struct KnownBuild {
     u8 id[8];
     u64 lua_state_offset;
+    u64 lang_id_offset;
+    u64 string_pool_offset;
 };
 
 constexpr KnownBuild SupportedBuilds[]{
-    {{0xA8, 0x62, 0x86, 0x1F, 0xA2, 0xEE, 0xED, 0xEA}, 0x54FDB20}, // update v655360
-    {{0x52, 0x19, 0x05, 0x3E, 0x5E, 0xB1, 0x56, 0xBE}, 0x5505290}, // base
+    {{0xA8, 0x62, 0x86, 0x1F, 0xA2, 0xEE, 0xED, 0xEA}, 0x54FDB20, 0x4827CA0, 0x3927900}, // update v655360
+    {{0x52, 0x19, 0x05, 0x3E, 0x5E, 0xB1, 0x56, 0xBE}, 0x5505290, 0x482F4E8, 0x392F148}, // base
 };
 
 struct Module {
-    explicit Module(u64 offset) : reader(offset) {}
+    Module(u64 lua_off, u64 lang_id_off, u64 pool_off)
+        : reader(lua_off, lang_id_off, pool_off) {}
     Hades2::ArtProvider art;
     Hades2::Reader reader;
     std::int64_t font_epoch = 0;
 };
 
-u64 FindLuaStateOffset(const u8* id) {
+const KnownBuild* FindBuild(const u8* id) {
     for (const auto& b : SupportedBuilds) {
         if (std::memcmp(id, b.id, 8) == 0)
-            return b.lua_state_offset;
+            return &b;
     }
-    return 0;
+    return nullptr;
 }
 
 EdenDsmodBool SupportsBuild(const char* build_id) {
@@ -57,7 +62,7 @@ EdenDsmodBool SupportsBuild(const char* build_id) {
             return EDEN_DSMOD_FALSE;
         id[i / 2] = static_cast<u8>(id[i / 2] << 4 | v);
     }
-    return FindLuaStateOffset(id) ? EDEN_DSMOD_TRUE : EDEN_DSMOD_FALSE;
+    return FindBuild(id) ? EDEN_DSMOD_TRUE : EDEN_DSMOD_FALSE;
 }
 
 void* Create(const EdenDsmodHostApi* host, const char*) {
@@ -66,10 +71,11 @@ void* Create(const EdenDsmodHostApi* host, const char*) {
             !host->read_memory) {
             return nullptr;
         }
-        const u64 offset = FindLuaStateOffset(host->build_id);
-        if (!offset)
+        const KnownBuild* build = FindBuild(host->build_id);
+        if (!build)
             return nullptr;
-        auto* m = new Module(offset);
+        auto* m = new Module(build->lua_state_offset, build->lang_id_offset,
+                             build->string_pool_offset);
         m->art.SetHost(host);
         return m;
     } catch (...) {
@@ -109,26 +115,38 @@ void ConfigureCallback(void* p, const EdenDsmodHostExtensions* ext) {
 }
 
 EdenDsmodBool ActionCallback(void* p, const char* action, std::int64_t argument) {
-    if (!p)
+    try {
+        if (!p)
+            return EDEN_DSMOD_FALSE;
+        return static_cast<Module*>(p)->reader.HandleAction(action, argument) ? EDEN_DSMOD_TRUE
+                                                                              : EDEN_DSMOD_FALSE;
+    } catch (...) {
         return EDEN_DSMOD_FALSE;
-    return static_cast<Module*>(p)->reader.HandleAction(action, argument) ? EDEN_DSMOD_TRUE
-                                                                          : EDEN_DSMOD_FALSE;
+    }
 }
 
 EdenDsmodBool LoadImageCallback(void* p, const EdenDsmodHostApi* host, const char* key,
                                 void* receiver, EdenDsmodImageSink sink) {
-    if (!p)
+    try {
+        if (!p)
+            return EDEN_DSMOD_FALSE;
+        return static_cast<Module*>(p)->art.LoadImage(host, key, receiver, sink) ? EDEN_DSMOD_TRUE
+                                                                                 : EDEN_DSMOD_FALSE;
+    } catch (...) {
         return EDEN_DSMOD_FALSE;
-    return static_cast<Module*>(p)->art.LoadImage(host, key, receiver, sink) ? EDEN_DSMOD_TRUE
-                                                                             : EDEN_DSMOD_FALSE;
+    }
 }
 
 EdenDsmodBool DecodeFontCallback(void* p, const uint8_t*, size_t, void* receiver,
                                  EdenDsmodFontSink sink) {
-    if (!p)
+    try {
+        if (!p)
+            return EDEN_DSMOD_FALSE;
+        return static_cast<Module*>(p)->art.DecodeFont(nullptr, receiver, sink) ? EDEN_DSMOD_TRUE
+                                                                                : EDEN_DSMOD_FALSE;
+    } catch (...) {
         return EDEN_DSMOD_FALSE;
-    return static_cast<Module*>(p)->art.DecodeFont(nullptr, receiver, sink) ? EDEN_DSMOD_TRUE
-                                                                            : EDEN_DSMOD_FALSE;
+    }
 }
 
 const EdenDsmodModuleApi ModuleApi{EDEN_DSMOD_MODULE_ABI_VERSION,
@@ -137,8 +155,7 @@ const EdenDsmodModuleApi ModuleApi{EDEN_DSMOD_MODULE_ABI_VERSION,
                                    EDEN_DSMOD_MODULE_ABI_HASH,
                                    TitleId,
                                    "Hades II DSMod",
-                                   EDEN_DSMOD_CAP_EXTENSIONS | EDEN_DSMOD_CAP_ROMFS_READ |
-                                       EDEN_DSMOD_CAP_WRITE_MEMORY,
+                                   EDEN_DSMOD_CAP_EXTENSIONS | EDEN_DSMOD_CAP_ROMFS_READ,
                                    &SupportsBuild,
                                    &Create,
                                    &Destroy,

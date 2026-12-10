@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright 2026 Eden DSMod fork
+// SPDX-FileCopyrightText: Copyright 2026 Sickops
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
@@ -29,7 +29,10 @@ struct CodexItem {
 
 class Reader {
 public:
-    explicit Reader(std::uint64_t lua_state_offset) : lua_state_offset_(lua_state_offset) {}
+    explicit Reader(std::uint64_t lua_state_offset, std::uint64_t lang_id_offset = 0,
+                    std::uint64_t string_pool_offset = 0)
+        : lua_state_offset_(lua_state_offset), lang_id_offset_(lang_id_offset),
+          string_pool_offset_(string_pool_offset) {}
 
     void Sample(const EdenDsmodHostApi& host);
     bool HandleAction(const char* action, std::int64_t argument);
@@ -55,9 +58,10 @@ private:
     void SampleCauldronAndMarket(const EdenDsmodHostApi& host);
     void SampleVowsPinsRecords(const EdenDsmodHostApi& host);
     void SampleUpgradeChoice(const EdenDsmodHostApi& host);
-    void SampleBridge(const EdenDsmodHostApi& host);
 
     std::uint64_t lua_state_offset_ = 0;
+    std::uint64_t lang_id_offset_ = 0;
+    std::uint64_t string_pool_offset_ = 0;
     std::uint64_t cached_lua_state_ = 0;
     std::uint64_t cached_globals_ = 0;
     std::uint64_t cached_current_run_ = 0;
@@ -101,19 +105,6 @@ private:
     int fates_sel_ = 0;
     std::uint32_t tick_counter_ = 0;
     bool force_resample_ = false;
-
-    // Safe RomFS Lua Bridge mailbox state (HadesII-DSMod-Bridge)
-    int visible_seed_ids_[10]{};
-    int visible_keepsake_ids_[33]{};
-    int visible_incant_ids_[40]{};
-    int visible_broker_ids_[20]{};
-    int visible_mailbox_ids_[10]{};
-    int selected_arcana_id_ = 0;
-    int pending_bridge_cmd_ = 0;
-    int pending_bridge_arg1_ = 0;
-    int pending_bridge_arg2_ = 0;
-    double last_bridge_ack_ = 0.0;
-    int last_bridge_status_ = 0;
 
     // Cached snapshot of slow-sampled pages (replayed at 60 Hz because the runtime clears
     // the publish snapshot every tick).
