@@ -10,6 +10,7 @@ MANIFEST = (Path(__file__).resolve().parents[2]
             / "packages/AnimalCrossingNH/dualscreen/manifest.json")
 EXTRA = 200
 TAB_EDGES = (16, 217, 419, 620, 821, 1023, 1224)
+DOCK_PAGES = {"map", "bag", "critters", "diy", "today", "phone"}
 BAG_SLOT_ID = re.compile(r"bag_(?:slot|eqo|fvo)_(\d+)$")
 BAG_SLOT_BIND = re.compile(r"\bbag\.(\d+)\.(?:icon|num|name|count|fav)\b")
 
@@ -36,7 +37,10 @@ def bag_column(widget):
 def tab_rect(widget):
     x, y, width, height = widget["rect"]
     center = x + width / 2
-    left, right = next((a, b) for a, b in zip(TAB_EDGES, TAB_EDGES[1:]) if a <= center < b)
+    interval = next(((a, b) for a, b in zip(TAB_EDGES, TAB_EDGES[1:]) if a <= center < b), None)
+    if interval is None:
+        raise ValueError(f"Cannot place Animal Crossing dock widget outside the expected tabs: {widget['rect']}")
+    left, right = interval
     left_shift = round((left - TAB_EDGES[0]) * EXTRA / (TAB_EDGES[-1] - TAB_EDGES[0]))
     right_shift = round((right - TAB_EDGES[0]) * EXTRA / (TAB_EDGES[-1] - TAB_EDGES[0]))
     if widget.get("id", "").startswith("tab_") or width == 193:
@@ -97,6 +101,26 @@ def wide_rect(page, widget):
     return [x + shift, y, width, height]
 
 
+def check_widget_blocks(pages):
+    by_id = {page["id"]: page["widgets"] for page in pages}
+    missing = (DOCK_PAGES | {"waiting", "title", "version", "error"}) - by_id.keys()
+    if missing:
+        raise ValueError(f"Missing Animal Crossing pages for wide placement: {', '.join(sorted(missing))}")
+    for name in sorted(DOCK_PAGES):
+        widgets = by_id[name]
+        tabs = [w for w in widgets if w.get("id", "").startswith("tab_")]
+        docks = [w for w in widgets if w.get("src", "").startswith("module:acnh/ui/dock?")]
+        if (len(docks) != 2 or [w["id"] for w in tabs] != [f"tab_{i}" for i in range(6)]
+                or [w["rect"][0] for w in tabs] != list(TAB_EDGES[:-1])):
+            raise ValueError(f"Expected the six-tab dock widget block on the Animal Crossing {name} page")
+    if any(not any(w.get("id") == f"bag_slot_{i}" for w in by_id["bag"]) for i in range(40)):
+        raise ValueError("Expected all 40 pocket slots on the Animal Crossing bag page")
+    phone = by_id["phone"]
+    themes = {w.get("on_tap") for w in phone if w.get("anim", {}).get("group") == "sheet"}
+    if not {f"theme.{i}" for i in range(21)} <= themes:
+        raise ValueError("Expected the 21 theme buttons in the Animal Crossing phone sheet")
+
+
 def main():
     manifest = json.loads(MANIFEST.read_bytes())
     if (manifest["title_id"], manifest["canvas_w"], manifest["canvas_h"]) != (
@@ -104,11 +128,19 @@ def main():
     ):
         raise ValueError("Expected the 1240x1080 Animal Crossing manifest")
 
+    check_widget_blocks(manifest["pages"])
     # Keep the manifest in the same compact format as the release source.
-    manifest["canvas_alt"] = {"w": 1440, "h": 1080, "when": "wide"}
+    if manifest.get("canvas_alt", {}).get("when") == "wide":
+        manifest.pop("canvas_alt")
+    manifest["canvas_wide"] = {"w": 1440, "h": 1080}
     for page in manifest["pages"]:
         for widget in page["widgets"]:
-            widget["rect_alt"] = wide_rect(page["id"], widget)
+            widget.pop("rect_alt", None)
+            if widget["rect"][2:] == [1, 1]:
+                continue  # The off-screen preloaders have no layout.
+            rect = wide_rect(page["id"], widget)
+            if rect != widget["rect"]:
+                widget["rect_alt"] = rect
     MANIFEST.write_bytes(
         (json.dumps(manifest, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
     )
