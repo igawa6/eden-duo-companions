@@ -4,7 +4,7 @@
 def add_wide_layout(manifest):
     """Keep the 8:7 source layout, adding 200 horizontal pixels on 4:3 panes."""
     extra = 200
-    manifest["canvas_alt"] = {"w": 1440, "h": 1080, "when": "wide"}
+    manifest["canvas_wide"] = {"w": 1440, "h": 1080}
     for page in manifest["pages"]:
         name = page["id"]
         widgets = page["widgets"]
