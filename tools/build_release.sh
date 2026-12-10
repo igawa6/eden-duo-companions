@@ -293,7 +293,7 @@ fi
 if want totk-purahpad; then
   # Game versions 1.2.0 and 1.4.3 (Purah Pad edition by Sickops); older builds (1.0.0-1.1.2) are refused.
   # shellcheck disable=SC2046
-  pkg TearsOfTheKingdomPurahPad TearsOfTheKingdomPurahPad "${TOTK_PURAHPAD_VERSION:-1.0.0-sickops.2}" --min-runtime 22 \
+  pkg TearsOfTheKingdomPurahPad TearsOfTheKingdomPurahPad "${TOTK_PURAHPAD_VERSION:-1.0.0-sickops.3}" --min-runtime 22 \
     --module "linux-x86_64=$TOTK_PURAHPAD_LINUX_SO" --module "android-arm64-v8a=$TOTK_PURAHPAD_ANDROID_SO" \
     $(build_ids TearsOfTheKingdomPurahPad)
 fi

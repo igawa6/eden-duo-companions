@@ -3,7 +3,7 @@
   "type": "dual-screen-mod",
   "title_id": "0100F2C0115B6000",
   "name": "Tears of the Kingdom Purah Pad",
-  "version": "1.0.0-sickops.2",
+  "version": "1.0.0-sickops.3",
   "min_runtime": 22,
   "requires_module": true,
   "module": {
