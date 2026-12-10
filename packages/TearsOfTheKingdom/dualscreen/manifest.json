@@ -2583,7 +2583,13 @@
      "repeat": 12,
      "repeat_cols": 4,
      "repeat_dx": 184,
-     "repeat_row_dy": 236
+     "repeat_row_dy": 236,
+     "rect_alt": [
+      130,
+      130,
+      176,
+      228
+     ]
     },
     {
      "type": "rect",
@@ -2600,7 +2606,13 @@
      "repeat": 12,
      "repeat_cols": 4,
      "repeat_dx": 184,
-     "repeat_row_dy": 236
+     "repeat_row_dy": 236,
+     "rect_alt": [
+      130,
+      130,
+      176,
+      228
+     ]
     },
     {
      "type": "image",
@@ -2616,7 +2628,13 @@
      "repeat": 12,
      "repeat_cols": 4,
      "repeat_dx": 184,
-     "repeat_row_dy": 236
+     "repeat_row_dy": 236,
+     "rect_alt": [
+      158,
+      142,
+      120,
+      120
+     ]
     },
     {
      "type": "rect",
@@ -2631,7 +2649,13 @@
      "repeat": 12,
      "repeat_cols": 4,
      "repeat_dx": 184,
-     "repeat_row_dy": 236
+     "repeat_row_dy": 236,
+     "rect_alt": [
+      134,
+      134,
+      14,
+      14
+     ]
     },
     {
      "type": "label",
@@ -2650,7 +2674,13 @@
      "repeat": 12,
      "repeat_cols": 4,
      "repeat_dx": 184,
-     "repeat_row_dy": 236
+     "repeat_row_dy": 236,
+     "rect_alt": [
+      220,
+      270,
+      0,
+      60
+     ]
     },
     {
      "type": "label",
@@ -2667,7 +2697,13 @@
      "repeat": 12,
      "repeat_cols": 4,
      "repeat_dx": 184,
-     "repeat_row_dy": 236
+     "repeat_row_dy": 236,
+     "rect_alt": [
+      218,
+      328,
+      0,
+      30
+     ]
     },
     {
      "type": "button",
@@ -2681,7 +2717,13 @@
      "bg": "#FF182226",
      "color": "#FF3D4F55",
      "on_tap": "page_next",
-     "pill": true
+     "pill": true,
+     "rect_alt": [
+      130,
+      880,
+      300,
+      64
+     ]
     },
     {
      "type": "label",
@@ -2694,7 +2736,13 @@
      "bind_text": "totk.inv.page",
      "text_scale": 6,
      "color": "#FFF2EBD3",
-     "align": "center"
+     "align": "center",
+     "rect_alt": [
+      280,
+      894,
+      0,
+      40
+     ]
     },
     {
      "type": "rect",
@@ -2708,9 +2756,9 @@
      "color": "#FF3D4F55",
      "frame": 2,
      "rect_alt": [
-      947,
+      880,
       130,
-      464,
+      530,
       814
      ]
     },
@@ -2725,7 +2773,7 @@
      "bind": "totk.sel.ix",
      "src_format": "user:art/icons/%d.png",
      "rect_alt": [
-      1078,
+      1045,
       150,
       200,
       200
@@ -2746,7 +2794,7 @@
      "max_lines": 3,
      "align": "center",
      "rect_alt": [
-      1178,
+      1145,
       366,
       0,
       110
@@ -2765,7 +2813,7 @@
      "color": "#FFF2EBD3",
      "align": "center",
      "rect_alt": [
-      1178,
+      1145,
       480,
       0,
       40
@@ -2785,7 +2833,7 @@
      "wrap_width": 390,
      "max_lines": 16,
      "rect_alt": [
-      983,
+      950,
       540,
       390,
       390
@@ -3814,9 +3862,8 @@
   }
  },
  "haptics": true,
- "canvas_alt": {
+ "canvas_wide": {
   "w": 1440,
-  "h": 1080,
-  "when": "wide"
+  "h": 1080
  }
 }

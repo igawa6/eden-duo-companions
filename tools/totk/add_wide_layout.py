@@ -28,6 +28,7 @@ def wide_page(page):
     name = page["id"]
     widgets = page["widgets"]
     for widget in widgets:
+        widget.pop("rect_alt", None)
         x, y, width, height = widget["rect"]
         shift = growth = 0
         if x == 0 and width == 1240:
@@ -54,12 +55,15 @@ def wide_page(page):
                     shift += round(min(3, (x - 670) // 110) * EXTRA / 6)
                 elif x == 1200:
                     shift = EXTRA
-        elif name == "inv" and 125 <= y < 990 and x >= 780:
-            # The 4-column repeat pitch is fixed. Keep its icons and taps together,
-            # and use the available width for the selected item panel.
-            shift = 167 if widget["type"] == "rect" else 183
-            if x == 780 and width == 430:
-                growth = 34
+        elif name == "inv" and 125 <= y < 990:
+            # Move the grid and page button as a unit. The selected item panel
+            # moves by the same amount, so the original 22px gap stays intact.
+            shift = EXTRA // 2
+            if x >= 780:
+                if x == 780 and width == 430:
+                    growth = EXTRA // 2
+                else:
+                    shift += EXTRA // 4
         elif name == "info" and y < 994:
             if width in {1120, 1140}:
                 growth = EXTRA
@@ -84,7 +88,9 @@ def main():
         "0100F2C0115B6000", 1240, 1080
     ):
         raise ValueError("Expected the 1240x1080 Tears of the Kingdom manifest")
-    manifest["canvas_alt"] = {"w": WIDE, "h": 1080, "when": "wide"}
+    if manifest.get("canvas_alt", {}).get("when") == "wide":
+        manifest.pop("canvas_alt")
+    manifest["canvas_wide"] = {"w": WIDE, "h": 1080}
     for page in manifest["pages"]:
         wide_page(page)
     MANIFEST.write_bytes((json.dumps(manifest, indent=1, ensure_ascii=False) + "\n").encode("utf-8"))
