@@ -537,13 +537,7 @@
             42
           ],
           "src": "module:totk:icon/Obj_DRStone_Get",
-          "on_tap": "nav_ready",
-          "rect_alt": [
-            30,
-            1011,
-            42,
-            42
-          ]
+          "on_tap": "nav_ready"
         },
         {
           "type": "label",
@@ -6025,13 +6019,7 @@
             42
           ],
           "src": "module:totk:icon/Obj_DRStone_Get",
-          "on_tap": "nav_ready",
-          "rect_alt": [
-            30,
-            1011,
-            42,
-            42
-          ]
+          "on_tap": "nav_ready"
         },
         {
           "type": "label",
@@ -10394,13 +10382,7 @@
             42
           ],
           "src": "module:totk:icon/Obj_DRStone_Get",
-          "on_tap": "nav_ready",
-          "rect_alt": [
-            30,
-            1011,
-            42,
-            42
-          ]
+          "on_tap": "nav_ready"
         },
         {
           "type": "label",
@@ -24633,13 +24615,7 @@
             42
           ],
           "src": "module:totk:icon/Obj_DRStone_Get",
-          "on_tap": "nav_ready",
-          "rect_alt": [
-            30,
-            1011,
-            42,
-            42
-          ]
+          "on_tap": "nav_ready"
         },
         {
           "type": "label",
@@ -26231,13 +26207,7 @@
             42
           ],
           "src": "module:totk:icon/Obj_DRStone_Get",
-          "on_tap": "nav_ready",
-          "rect_alt": [
-            30,
-            1011,
-            42,
-            42
-          ]
+          "on_tap": "nav_ready"
         },
         {
           "type": "label",
@@ -31121,9 +31091,8 @@
       "argument": 7
     }
   },
-  "canvas_alt": {
+  "canvas_wide": {
     "w": 1440,
-    "h": 1080,
-    "when": "wide"
+    "h": 1080
   }
 }

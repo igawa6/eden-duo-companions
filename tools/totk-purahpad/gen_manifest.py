@@ -995,22 +995,26 @@ def add_wide_layout(data):
     extra = 200
     tabs = ("nav_ready", "nav_map", "nav_inventory", "nav_compendium", "nav_quests")
     tab_growth = extra // len(tabs)
-    data["canvas_alt"] = {"w": 1440, "h": 1080, "when": "wide"}
+    if data.get("canvas_alt", {}).get("when") == "wide":
+        data.pop("canvas_alt")
+    data["canvas_wide"] = {"w": 1440, "h": 1080}
     for page in data["pages"]:
         for widget in page["widgets"]:
             x, y, width, height = widget["rect"]
             action = widget.get("on_tap")
             if (x, width) in {(0, 1240), (12, 1216)} and widget["type"] == "rect":
-                widget["rect_alt"] = [x, y, width + extra, height]
+                wide_rect = [x, y, width + extra, height]
             elif action in tabs and y >= 998:
                 shift = tabs.index(action) * tab_growth
                 if widget["type"] == "rect":
-                    widget["rect_alt"] = [x + shift, y, width + tab_growth, height]
+                    wide_rect = [x + shift, y, width + tab_growth, height]
                 else:
                     shift += tab_growth // 2 if widget["type"] == "label" else 0
-                    widget["rect_alt"] = [x + shift, y, width, height]
+                    wide_rect = [x + shift, y, width, height]
             else:
-                widget["rect_alt"] = [x + extra // 2, y, width, height]
+                wide_rect = [x + extra // 2, y, width, height]
+            if wide_rect != widget["rect"]:
+                widget["rect_alt"] = wide_rect
         for region in page.get("scrolls", []):
             x, y, width, height = region["rect"]
             region["rect_alt"] = [x + extra // 2, y, width, height]
