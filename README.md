@@ -64,6 +64,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 44 | [The Legend of Zelda: Tears of the Kingdom Purah Pad](#the-legend-of-zelda-tears-of-the-kingdom-purah-pad) | `0100F2C0115B6000` | 1.2.0, 1.4.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/tears-of-the-kingdom-purah-pad-1.0.0-sickops.2) | ⭐<br><a href="https://ko-fi.com/sickops"><img src="https://img.shields.io/badge/Sickops-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Support Sickops on Ko-fi"></a> |
 | 45 | [Xenoblade Chronicles 3](#xenoblade-chronicles-3) | `010074F013262000` | 2.2.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/xenoblade-chronicles-3-1.0.0) | ⭐<br><a href="https://github.com/arlomonroe"><img src="https://img.shields.io/badge/arlomonroe-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="arlomonroe"></a> |
 | 46 | [FINAL FANTASY VI (Pixel Remaster)](#final-fantasy-vi-pixel-remaster) | `0100AA001415E000` | update v458752 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-vi-pixel-remaster-1.0.1) | ⭐<br><a href="https://github.com/blocker-3"><img src="https://img.shields.io/badge/blocker--3-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="blocker-3"></a> |
+| 47 | [Hades II](#hades-ii) | `0100A00019DE0000` | Base, v655360 | [Build from source](packages/HadesII/README.md) | ⭐<br><a href="https://ko-fi.com/sickops"><img src="https://img.shields.io/badge/Sickops-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Support Sickops on Ko-fi"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1563,6 +1564,35 @@ A status page for the second screen (with battle input: tap a command, spell, it
 
 The companion ships no game art or text: the waiting page's illustration and the map pictures come from your own game at run time. Its Fira Sans font is under the SIL OFL 1.1.
 Contributed by [blocker-3](https://github.com/blocker-3). Code: GPL-3.0-or-later. [Build and test](packages/FinalFantasyVI/README.md)
+
+</details>
+
+---
+
+<a id="hades-ii"></a>
+
+## Hades II
+
+<details>
+<summary>Details</summary>
+
+⭐ <a href="https://ko-fi.com/sickops"><img src="https://img.shields.io/badge/Sickops-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Support Sickops on Ko-fi"></a>
+
+`0100A00019DE0000` · Base (`5219053E5EB156BE`), Update v655360 (`A862861FA2EEEDEA`) · companion 1.0.0 · runtime 25
+
+| Current Night | Active Boons | Altar of Ashes | Book of Shadows |
+|:---:|:---:|:---:|:---:|
+| <img src="screenshots/hades-ii/01-run.png" width="220" alt="Hades II: Current Night"> | <img src="screenshots/hades-ii/02-boons.png" width="220" alt="Hades II: Active Boons"> | <img src="screenshots/hades-ii/03-altar.png" width="220" alt="Hades II: Altar of Ashes"> | <img src="screenshots/hades-ii/04-grimoire.png" width="220" alt="Hades II: Book of Shadows"> |
+
+A 26-page touchscreen Nocturnal Grimoire designed for 4:3 dual-screen handhelds (tested on AYANEO Pocket DS with Eden Duo and Peanuts Native, plus Windows desktop Eden). Reads Hades II's Lua 5.2 VM live state and decodes textures, icons, XNB font (`P22UndergroundSCHeavy.xnb`), and localized `.sjson` texts directly from the player's own RomFS.
+
+- **Current Night & Boon Choice Helper.** Tracks Life, Death Defiances, Magick (including primed Magick), Gold Crowns, Nocturnal Arm & Aspect, Selene Hex & unlocked Talents, Biome room progress & last 6 chamber reward icons, active Chaos curse, available vs. collected room bonuses (greyed out once collected), and Exit Doors with `DUO!` synergy indicators. Automatically opens a live **Boon Choice Helper** when choosing boons to highlight Duo unlocks, Legendaries, Elemental Infusions, and slot replacements.
+- **Boons, Duos, Oath & Fated List.** Full Boon inspector with next-Pom scaling, Elemental affinities & active/pending Infusion status, interactive Duo tracker with instant bonus details & prerequisites, active Vows & Total Fear, Forget-Me-Not Pinned Recipes (`StoreItemPins`) alerts, and Records per Arm.
+- **Altar, Armory, Familiars & Crossroads.** Inspect Arcana ranks and next-tier costs, all 6 Arms & 24 Aspects, Animal Familiars, Keepsake chamber evolution, Garden plots & remaining combat timers, Cauldron Incantations, Wretched Broker, and Charon's Orders.
+- **Codex, Bonds & Inventory.** 160-entry categorized Codex, Olympian & Chthonic Bond heart gauges, Fated List prophecies with completion checklists, and Resource Inventory. Follows the game's active language across 15 supported RomFS locales (`ui.*` localized in EN/FR/DE/ES/IT/PT).
+
+The companion is **100% read-only** and ships **no game assets**: all artwork, icons, fonts, and localized `.sjson` game texts are read at runtime from the player's own RomFS.
+Contributed by [Sickops](https://ko-fi.com/sickops). Code: GPL-3.0-or-later. [Full feature list and build guide](packages/HadesII/README.md) · [Tools and reader notes](tools/hades2/README.md)
 
 </details>
 

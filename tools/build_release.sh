@@ -144,6 +144,9 @@ fi
 if want ff6; then
   : "${FF6_LINUX_SO:?set FF6_LINUX_SO}" "${FF6_ANDROID_SO:?set FF6_ANDROID_SO}"
 fi
+if want hades2; then
+  : "${HADES2_LINUX_SO:?set HADES2_LINUX_SO}" "${HADES2_ANDROID_SO:?set HADES2_ANDROID_SO}"
+fi
 PY=${PYTHON:-python3}
 export PYTHONDONTWRITEBYTECODE=1
 TMP=$(mktemp -d)
@@ -335,5 +338,12 @@ if want ff6; then
   pkg FinalFantasyVI FinalFantasyVI "${FF6_VERSION:-1.0.1}" --min-runtime 25 \
     --module "linux-x86_64=$FF6_LINUX_SO" --module "android-arm64-v8a=$FF6_ANDROID_SO" \
     $(build_ids FinalFantasyVI)
+fi
+if want hades2; then
+  # Base v0 (5219053E5EB156BE) & Update v655360 (A862861FA2EEEDEA). Reads Lua 5.2 VM, RomFS .pkg/.bntx, XNB font and .sjson.
+  # shellcheck disable=SC2046
+  pkg HadesII HadesIINocturnalGrimoire "${HADES2_VERSION:-1.0.0}" --min-runtime 25 \
+    --module "linux-x86_64=$HADES2_LINUX_SO" --module "android-arm64-v8a=$HADES2_ANDROID_SO" \
+    $(build_ids HadesII)
 fi
 (cd "$OUT" && sha256sum ./*.dsmod.zip)
