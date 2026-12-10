@@ -434,8 +434,17 @@ std::string Texts::MapName(std::string_view id) const {
         ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
     std::string flat = low;
     flat.erase(std::remove(flat.begin(), flat.end(), '_'), flat.end());
-    for (const std::string& k : {"name_" + sid + "_000", "name_" + sid + "_001", "name_" + sid, "name_" + low, "name_" + flat, "name_" + digits, "name_map_" + digits, "area_" + sid, "area_" + low,
-                                 "mapname_" + sid, "mapname_" + digits, sid, low}) {
+    // area IDs carry six digits (Map_200000); a shorter run ("Untitled_0") would match unrelated rows such as "name_0"
+    if (digits.size() < 6)
+        digits.clear();
+    std::vector<std::string> keys{"name_" + sid + "_000", "name_" + sid + "_001", "name_" + sid, "name_" + low, "name_" + flat};
+    if (!digits.empty())
+        keys.insert(keys.end(), {"name_" + digits, "name_map_" + digits});
+    keys.insert(keys.end(), {"area_" + sid, "area_" + low, "mapname_" + sid});
+    if (!digits.empty())
+        keys.push_back("mapname_" + digits);
+    keys.insert(keys.end(), {sid, low});
+    for (const std::string& k : keys) {
         const auto it = map_names.find(k);
         if (it != map_names.end() && !it->second.empty())
             return it->second;

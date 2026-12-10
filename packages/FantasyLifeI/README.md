@@ -1,14 +1,15 @@
-# FANTASY LIFE i: The Girl Who Steals Time companion 0.2.81
+# FANTASY LIFE i: The Girl Who Steals Time companion 1.0.0
 
 A second-screen companion for FANTASY LIFE i: The Girl Who Steals Time: your character and up to three companions, a minimap of the area you are in, your main quest and accepted requests, and your Lives. It is drawn with the game's own UI font and art, read from your own game files.
 
 | Compatibility | Details |
 | --- | --- |
 | Game | FANTASY LIFE i: The Girl Who Steals Time, title ID `0100755017EE0000` |
-| Game versions | 2.2.0 (main NSO build ID `6E4502B822CB1204`) is the tested build. 1.5.0 (build ID `74BCAC96835DB9AE`) is accepted by the module, but it has no stored memory layout and is not confirmed to work. See Limits. |
-| Runtime | Companion runtime **25** or newer, Android arm64-v8a |
+| Game version | 2.2.0 only (main NSO build ID `6E4502B822CB120486285CE14F16E490`; the module compares all 32 bytes) |
+| Runtime | Companion runtime **25** or newer (Eden Duo 1.4.0 or later), Android arm64-v8a |
+| Tested on | Peanuts Native 0.1.10 (Retroid Pocket Duo) and 0.1.11 (AYN Thor). Not tested on Eden Duo yet. |
 
-On any other game version the module does not load and nothing is read.
+On any other game version the module does not load and nothing is read or written; the waiting page says **Needs game 2.2.0**.
 
 ## This companion changes your game
 
@@ -22,7 +23,7 @@ A tab bar along the bottom switches between the four pages: **Status**, **Map**,
 
 | Page | What it shows |
 | --- | --- |
-| **Waiting** | Shown until you are in the field with a save loaded. It shows the game's own logo, read from your game at runtime, and a status line: waiting for the game, scanning, game data found, or could not find it on this build. |
+| **Waiting** | Shown until you are in the field with a save loaded. It shows the game's own logo, read from your game at runtime, and a status line: waiting for the game, scanning, game data found, or could not find it on this build. On another game version it says **Needs game 2.2.0**. |
 | **Status** (tab) | Player card across the top: your Life icon in a large portrait slot, a name plate with your name and level, your current Life with its icon, and HP, SP and EXP gauges with `current / max` on them (HP turns orange at half or less and red at a quarter or less). Below left: the area-name plate and a round minimap with you (arrow) and each companion (dot), plus a legend. Below right: a card for each of up to three companions (portrait, name plate with level, Life icon and name, HP and SP gauges). The two **Hide ... up top** switches are at the bottom right. |
 | **Map** | A large map of the current area that you can pan and zoom, with your marker. It says "Map not available here" where the game has no map for the area. |
 | **Quests** | Your main quest with its title and current objective, and your accepted requests (up to eight) with the client and your progress. |
@@ -34,11 +35,17 @@ The minimap covers every area of the game that has one. The area's bounds are re
 
 ## Install
 
-In Peanuts Native (release app): **Settings › Screens › Dual-screen companions › Install from file**, or from a game's **Companion › Install from file**. Choose `0100755017EE0000-FantasyLifeI-0.2.81.dsmod.zip`.
+Update the game to 2.2.0 first, and do not rename the `.dsmod.zip`: its file name carries the title ID, name and version.
+
+**Eden Duo** (1.4.0 or later): long-press FANTASY LIFE i, open **Add-ons** and tap **Install**. In the **Content type** dialog choose **Dual screen mods**, tap **OK**, then select `0100755017EE0000-FantasyLifeI-1.0.0.dsmod.zip`. Launch the game; the companion appears on the second screen (or next to the game on a single screen) once you are in the field.
+
+**Peanuts Native**: **Settings › Screens › Dual-screen companions › Install from file**, or from the game's **Companion › Install from file**, and choose the same file.
+
+Installing a newer version replaces the older one.
 
 ## Limits
 
-- Game 2.2.0 is the build this was developed and tested on. For 1.5.0 the module loads, but its memory layout is not stored for that build (the entry in the source is empty), so it relies on a scan that has not been confirmed there, and the hide options may not work. Report it if you try it.
+- Only game 2.2.0 is supported. Other versions are refused rather than guessed at.
 - The round frame is drawn over a square map view, so it is a close approximation of a circle.
 - Only the first three companions get a card.
 - The facing tick on the radar uses eight compass steps and assumes the module reports the heading in degrees clockwise from north.

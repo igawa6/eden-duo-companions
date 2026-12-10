@@ -22,7 +22,7 @@ class Readback;
 
 namespace Fli {
 
-// 1 = game 1.5.0, 2 = game 2.2.0, 0 = not a supported build (hex of the main NSO build id, first 16 digits)
+// 2 = game 2.2.0, 0 = any other build. The whole main NSO build ID is compared: 64 hex digits / 32 bytes.
 int BuildFromHex(const char* build_id);
 int BuildFromBytes(const std::uint8_t* build_id);
 

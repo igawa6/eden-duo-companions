@@ -1576,7 +1576,7 @@ Contributed by [blocker-3](https://github.com/blocker-3). Code: GPL-3.0-or-later
 <details>
 <summary>Details</summary>
 
-`0100755017EE0000` · game 2.2.0 (build `6E4502B822CB1204`) · companion 0.2.81 · runtime 25
+`0100755017EE0000` · game 2.2.0 (build `6E4502B822CB1204`) · companion 1.0.0 · runtime 25
 
 | Status | Map | Quests |
 |:---:|:---:|:---:|
@@ -1589,7 +1589,8 @@ Contributed by [blocker-3](https://github.com/blocker-3). Code: GPL-3.0-or-later
 A status companion for the second screen, with four tabs: Status (your card with HP, SP and EXP gauges and a card for each of up to three companions, with a round minimap of the area), Map (a large pan and zoom map), Quests (main quest and accepted requests) and Lives (all your Lives with rank and progress). The minimap uses the game's own minimap data for every area that has one, the HUD's tiled map for Ginormosia, and a radar where the game has none. Until a save is loaded it shows a waiting page with the game's own logo.
 
 - **This companion changes your game.** Two switches on the Status page, **Hide my card up top** and **Hide party up top**, hide the game's own HUD cards on the first screen by setting those widgets' opacity to 0. The original opacity is put back when the switch is turned off, the companion closes or the game quits. Nothing else is written: no save data, stats or items.
-- **Game versions.** 2.2.0 is the tested build. The 1.5.0 build ID is accepted but not confirmed to work.
+- **Game version.** 2.2.0 only; on another version the companion does not load and the waiting page says "Needs game 2.2.0".
+- **Tested on.** Peanuts Native on a Retroid Pocket Duo and an AYN Thor; not tested on Eden Duo yet.
 - **Assets.** The companion ships no game art, fonts or text; everything is read from your own game files at runtime.
 
 Code: GPL-3.0-or-later.

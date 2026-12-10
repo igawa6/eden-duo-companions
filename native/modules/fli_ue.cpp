@@ -213,7 +213,9 @@ bool RootScanner::Step(int budget_us, const std::function<void(const std::string
             std::memcpy(&max_chunks, &buf[i + 0x28], 4), std::memcpy(&chunks, &buf[i + 0x2C], 4);
             u64 table;
             std::memcpy(&table, &buf[i + 0x10], 8);
-            if (chunks == (num + ChunkElements - 1) / ChunkElements && max_chunks == (max + ChunkElements - 1) / ChunkElements && table) {
+            // num > 1000 and num <= max <= 2^23 here, so both are positive; a negative chunk count can never match
+            const auto chunks_for = [](s32 n) { return (static_cast<u32>(n) + ChunkElements - 1) / ChunkElements; };
+            if (chunks >= 0 && max_chunks >= 0 && static_cast<u32>(chunks) == chunks_for(num) && static_cast<u32>(max_chunks) == chunks_for(max) && table) {
                 u64 chunk0;
                 if (r.Read(table, &chunk0, 8) && chunk0) {
                     log("object array candidate at main+" + Hex(off + i) + " num " + std::to_string(num) + " max " + std::to_string(max));

@@ -1,12 +1,16 @@
 // SPDX-FileCopyrightText: Copyright 2026 blocker-3
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// FANTASY LIFE i: The Girl Who Steals Time companion module, title 0100755017EE0000 (game 1.5.0 and 2.2.0).
+// FANTASY LIFE i: The Girl Who Steals Time companion module, title 0100755017EE0000, game 2.2.0 only.
 //
-// Phase 1: no game offsets are known. The module finds Unreal Engine 4.27's FNamePool and GUObjectArray by
-// scanning main's pages a slice per sample, walks GEngine -> GameViewport -> World -> GameInstance -> LocalPlayer ->
-// PlayerController -> pawn through reflection names, publishes what it can match by property name, and logs a
-// research dump (every line prefixed "[fli]") to the host log. Read only: nothing is written to the game.
+// The module finds Unreal Engine 4.27's FNamePool and GUObjectArray (known main-relative roots for 2.2.0, else a slice-per-
+// sample scan of main), walks GEngine -> GameViewport -> World -> GameInstance -> LocalPlayer -> PlayerController -> pawn
+// through reflection names, and publishes the player, party, quests, Lives and minimap. Map pictures, the logo, text and the
+// UI font are decoded from the player's own paks (read_romfs). The only writes to the game are the two hide options: they set
+// the RenderOpacity of the game's own HUD card widgets (Slate offsets fixed for 2.2.0) through write_memory and put the
+// original value back when the option is turned off, the module is destroyed or the widget goes away.
+// supports_build and create compare all 32 bytes of the build ID, so nothing here runs on another build; there the host
+// publishes module_error and the waiting page says which game version the companion needs.
 #include <exception>
 #include <mutex>
 #include <string>
@@ -26,6 +30,7 @@ namespace {
 
 constexpr std::uint64_t kTitleId = UINT64_C(0x0100755017EE0000);
 
+// The whole 64-digit ID (the host passes it upper case, padded with zeros); a prefix or any other build is refused.
 EdenDsmodBool SupportsBuild(const char* build_id) {
     return Fli::BuildFromHex(build_id) != 0 ? EDEN_DSMOD_TRUE : EDEN_DSMOD_FALSE;
 }
@@ -65,12 +70,14 @@ struct Instance {
 };
 
 void* Create(const EdenDsmodHostApi* host, const char*) {
+    if (!dsmod_sdk::HostAbiMatches(host) || host->title_id != kTitleId || Fli::BuildFromBytes(host->build_id) == 0)
+        return nullptr;
     try {
-        if (host && host->log)
-            host->log(host->userdata, EDEN_DSMOD_LOG_INFO, "[fli] FANTASY LIFE i companion module 0.2.81 ready");
+        FliArt::ResetSession(); // the art index and caches belong to one session
+        if (host->log)
+            host->log(host->userdata, EDEN_DSMOD_LOG_INFO, "[fli] FANTASY LIFE i companion module 1.0.0 ready");
         auto* in = new Instance;
-        if (host)
-            in->KeepHost(*host);
+        in->KeepHost(*host);
         return in;
     } catch (...) {
         return nullptr;
@@ -190,7 +197,7 @@ const EdenDsmodModuleApi kApi = {
     EDEN_DSMOD_MODULE_ABI_HASH,
     kTitleId,
     "FANTASY LIFE i companion",
-    EDEN_DSMOD_CAP_EXTENSIONS | EDEN_DSMOD_CAP_NO_TICK_WHEN_HIDDEN,
+    EDEN_DSMOD_CAP_EXTENSIONS | EDEN_DSMOD_CAP_ROMFS_READ | EDEN_DSMOD_CAP_WRITE_MEMORY | EDEN_DSMOD_CAP_NO_TICK_WHEN_HIDDEN,
     SupportsBuild,
     Create,
     Destroy,

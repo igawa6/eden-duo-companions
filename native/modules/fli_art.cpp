@@ -137,29 +137,31 @@ std::vector<Source> Resolve(const std::string& name) {
 
 namespace {
 std::mutex g_log_mu;
+#if FLI_RESEARCH
 FILE* g_log_file = nullptr;
 bool g_log_tried = false;
+#endif
 } // namespace
 
 void Diag(const std::string& line) {
     std::lock_guard<std::mutex> lk(g_log_mu);
     const std::string l = "[fli] " + line;
     std::fprintf(stderr, "%s\n", l.c_str());
+#if FLI_RESEARCH // research builds also append to fli-research.log next to the DM_CTL control file
     if (!g_log_tried) {
         g_log_tried = true;
-        std::string dir = "/sdcard/Android/data/dev.nxnative.android.peanuts/files";
         if (const char* ctl = std::getenv("DM_CTL")) {
-            std::string c = ctl;
+            const std::string c = ctl;
             const auto slash = c.rfind('/');
             if (slash != std::string::npos && slash)
-                dir = c.substr(0, slash);
+                g_log_file = std::fopen((c.substr(0, slash) + "/fli-research.log").c_str(), "a");
         }
-        g_log_file = std::fopen((dir + "/fli-research.log").c_str(), "a");
     }
     if (g_log_file) {
         std::fprintf(g_log_file, "%s\n", l.c_str());
         std::fflush(g_log_file);
     }
+#endif
 }
 
 FliIo::Container* Loader::Chunk(const std::string& chunk) {
@@ -267,6 +269,9 @@ std::mutex g_mu;
 EdenDsmodHostApi g_host{};
 std::unique_ptr<Loader> g_loader;
 std::atomic<int> g_ok{0}, g_bad{0};
+std::mutex g_seen_mu;
+std::set<std::string> g_seen;            // "ok:<key>" / "bad:<key>" already logged
+std::map<std::string, int> g_retries;    // failures per key, for the every-25th retry line
 
 } // namespace
 
@@ -290,15 +295,12 @@ bool Load(const EdenDsmodHostApi& host, const std::string& name, void* receiver,
         sink(receiver, img.w, img.h, img.rgba.data(), img.rgba.size());
     ++(ok ? g_ok : g_bad);
     {
-        static std::mutex seen_mu;
-        static std::set<std::string> seen;
-        std::lock_guard<std::mutex> sk(seen_mu);
+        std::lock_guard<std::mutex> sk(g_seen_mu);
         const long long ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
         // every failure is logged (key + reason) the first time and then every 25th retry; successes once per key
         const std::string tag = (ok ? "ok:" : "bad:") + name;
-        const bool first = seen.insert(tag).second;
-        static std::map<std::string, int> retries;
-        const int n = ++retries[tag];
+        const bool first = g_seen.insert(tag).second;
+        const int n = ++g_retries[tag];
         if (first || (!ok && n % 25 == 0)) {
             const std::string m = ok ? "art " + name + " " + std::to_string(img.w) + "x" + std::to_string(img.h) + " in " + std::to_string(ms) + " ms"
                                      : "art LOAD FAILED key=" + name + " reason=" + why + " (x" + std::to_string(n) + ")";
@@ -417,6 +419,28 @@ int Decoded() {
 }
 int Failed() {
     return g_bad.load();
+}
+
+void ResetSession() {
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        g_loader.reset(); // the pak index is rebuilt from the new session's romfs
+        g_host = {};
+        g_huge_dump_dir.clear();
+    }
+    {
+        std::lock_guard<std::mutex> lk(g_huge_mu);
+        g_huge_status.clear();
+        g_huge_retry.clear();
+        g_huge_tries.clear();
+    }
+    {
+        std::lock_guard<std::mutex> lk(g_seen_mu);
+        g_seen.clear();
+        g_retries.clear();
+    }
+    g_ok = 0;
+    g_bad = 0;
 }
 
 } // namespace FliArt

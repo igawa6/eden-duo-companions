@@ -59,16 +59,19 @@ constexpr double kRimR = 264.0, kRimSnap = 240.0 / 264.0, kRimRotSign = 1.0;
 
 // Per-build roots (main-relative). FILL-IN POINT: paste the "[fli] ROOTS" log line's values here to skip the scan.
 struct KnownRoots {
-    const char* build; // first 16 hex digits, upper case
+    int build; // Fli::BuildFromBytes: 2 = game 2.2.0
     u64 name_blocks, object_array;
 };
 constexpr KnownRoots kKnownRoots[] = {
-    // {"74BCAC96835DB9AE", 0x0, 0x0}, // 1.5.0
-    {"6E4502B822CB1204", 0x9DC04B8, 0x9E196F0}, // 2.2.0 (found by the scan on device)
-    {nullptr, 0, 0},
+    {2, 0x9DC04B8, 0x9E196F0}, // 2.2.0 (found by the scan on device)
+    {0, 0, 0},
 };
+// While the game boots, its engine tables are not filled in yet, so the roots cannot be found. Until kRootsGiveUp has passed
+// since the first try, a miss is retried every kRootsRetry and the waiting page keeps saying "Scanning".
+constexpr auto kRootsRetry = std::chrono::seconds(2), kRootsGiveUp = std::chrono::seconds(90);
 
-constexpr const char* kBuilds[] = {"74BCAC96835DB9AE", "6E4502B822CB1204"};
+// The one supported build, game 2.2.0: the main NSO build ID, 16 bytes, then zeros to the full 32 (64 hex digits).
+constexpr char kBuildHex[] = "6E4502B822CB120486285CE14F16E49000000000000000000000000000000000";
 
 constexpr int kScanBudgetUs = 3000, kSweepBudgetUs = 3000, kJobBudgetUs = 3000;
 constexpr int kResearchLineCap = 40000;
@@ -262,19 +265,17 @@ std::string RankNameOf(const T&, int, long) {
 int BuildFromHex(const char* id) {
     if (!id)
         return 0;
-    for (int b = 0; b < 2; ++b) {
-        bool ok = true;
-        for (int i = 0; i < 16 && ok; ++i)
-            ok = std::toupper(static_cast<unsigned char>(id[i])) == kBuilds[b][i];
-        if (ok)
-            return b + 1;
-    }
-    return 0;
+    for (std::size_t i = 0; i < sizeof(kBuildHex); ++i) // includes the terminator: the ID must be exactly the 64 digits
+        if (std::toupper(static_cast<unsigned char>(id[i])) != static_cast<unsigned char>(kBuildHex[i]))
+            return 0;
+    return 2;
 }
 
 int BuildFromBytes(const u8* id) {
-    char hex[17];
-    for (int i = 0; i < 8; ++i)
+    if (!id)
+        return 0;
+    char hex[65];
+    for (int i = 0; i < 32; ++i)
         std::snprintf(hex + 2 * i, 3, "%02X", id[i]);
     return BuildFromHex(hex);
 }
@@ -288,7 +289,9 @@ struct Game::Impl {
     int build{};
     int scan_state{0};
     bool attached{};
-    bool scan_started{};
+    bool scan_started{}, roots_tried{};
+    int roots_misses{};
+    Clock::time_point roots_first_try{};
     Clock::time_point retry_at{}, sweep_retry_at{}, last_beat{}, last_actors{}, sweep_done_at{}, comps_at{};
     int log_count{};
     int research_lines{};
@@ -331,8 +334,8 @@ struct Game::Impl {
     std::deque<std::function<void()>> jobs;
     int heartbeat_lines{};
 
-    // The host's log function only reaches logcat on the release app: every line also goes to stderr (the game's log
-    // file) and to <app files>/fli-research.log (DM_CTL's folder), which adb can read.
+    // Every line goes to the host log and stderr. Research builds (FLI_RESEARCH) also append it to fli-research.log in the
+    // folder of the DM_CTL control file and read their trigger files there; normal builds open no files of their own.
     FILE* out_file{};
     std::string log_dir;
     bool dump_req{};
@@ -343,20 +346,20 @@ struct Game::Impl {
         if (h && h->log)
             h->log(h->userdata, EDEN_DSMOD_LOG_INFO, line.c_str());
         std::fprintf(stderr, "%s\n", line.c_str());
+#if FLI_RESEARCH
         if (!out_tried) {
             out_tried = true;
-            std::string dir = "/sdcard/Android/data/dev.nxnative.android.peanuts/files";
             if (const char* ctl = std::getenv("DM_CTL")) {
-                std::string c = ctl;
+                const std::string c = ctl;
                 const auto slash = c.rfind('/');
                 if (slash != std::string::npos && slash)
-                    dir = c.substr(0, slash);
+                    log_dir = c.substr(0, slash);
             }
-            log_dir = dir;
-            out_file = FLI_RESEARCH ? std::fopen((dir + "/fli-research.log").c_str(), "a") : nullptr;
-            if (FLI_RESEARCH && !out_file)
-                err = "log file: " + std::string(std::strerror(errno));
+            out_file = log_dir.empty() ? nullptr : std::fopen((log_dir + "/fli-research.log").c_str(), "a");
+            if (!out_file)
+                err = "log file: " + std::string(log_dir.empty() ? "DM_CTL not set" : std::strerror(errno));
         }
+#endif
         if (out_file) {
             std::fprintf(out_file, "%s\n", line.c_str());
             std::fflush(out_file);
@@ -838,8 +841,10 @@ struct Game::Impl {
         if (attached)
             return;
         if (!scan_started && Clock::now() >= retry_at) {
+            if (!roots_tried)
+                roots_tried = true, roots_first_try = Clock::now();
             for (const KnownRoots* k = kKnownRoots; k->build; ++k)
-                if (BuildFromHex(k->build) == build && k->name_blocks && k->object_array &&
+                if (k->build == build && k->name_blocks && k->object_array &&
                     ue.Attach(*h, h->main_base + k->name_blocks, h->main_base + k->object_array)) {
                     attached = true;
                     scan_state = 2;
@@ -850,8 +855,10 @@ struct Game::Impl {
                 }
             scanner.Begin(*h);
             scan_started = true;
-            scan_state = 1;
-            Log("root scan started (main size 0x" + Hex(h->main_size) + ", build " + std::to_string(build) + ")");
+            if (scan_state != 3)
+                scan_state = 1;
+            if (roots_misses < 2)
+                Log("root scan started (main size 0x" + Hex(h->main_size) + ", build " + std::to_string(build) + ")");
         }
         if (!scan_started)
             return;
@@ -871,8 +878,14 @@ struct Game::Impl {
                 return;
             }
         }
-        scan_state = 3;
         err = "no roots found";
+        if (Clock::now() - roots_first_try < kRootsGiveUp) { // still booting: try again soon, keep saying "Scanning"
+            retry_at = Clock::now() + kRootsRetry;
+            if (roots_misses++ == 0)
+                Log("root scan finished without roots; the game may still be starting, retrying every 2 s");
+            return;
+        }
+        scan_state = 3;
         retry_at = Clock::now() + std::chrono::seconds(10);
         Log("root scan finished without roots; retrying in 10 s");
     }
@@ -1806,8 +1819,8 @@ struct Game::Impl {
         Log("RSX BEGIN pass " + std::to_string(rsx_runs) + (forced ? " (requested)" : "") + " area " + area + " classes " + std::to_string(r->plan.size()) +
             " textblocks " + std::to_string(r->tbs.size()) + " widgets " + std::to_string(r->ws.size()));
         jobs.push_back([this, r] { RsxStep(r); });
-        if (slate_mw_off < 0 || slate_op_off < 0)
-            StartSlateProbe(); // rsx3 lines: the Slate bridge offsets (found once per session)
+        if (FLI_RESEARCH && (slate_mw_off < 0 || slate_op_off < 0))
+            StartSlateProbe(); // research: rsx3 lines, the Slate bridge offsets of an unknown build
     }
     // the text blocks (and other FText widgets) under a user widget's widget tree, nested user widgets included
     void RsxWidgetWalk(Rsx& r, u64 w) {
@@ -3519,11 +3532,12 @@ struct Game::Impl {
     }
 
     // ---- hiding the game's own top-screen cards (fli.hide_pc / fli.hide_party) -------------------------------------------------------
-    // The player card (MenuLayer_RPG_CharaMain_C) and the party cards (MenuLayer_RPG_CharaSub_C) are drawn by the game on the top screen. UMG
-    // ignores UObject writes, so when the option is on the SWidget behind the root widget (UWidget::MyWidget, offsets from the probe above) gets
-    // its Visibility attribute byte written to Hidden (8) through the host's bounded write_memory. Nothing is written until both offsets are
-    // known, the attribute is a plain value (bIsSet, no delegate bytes) and the SWidget's vtable is inside the main image. The first value is
-    // remembered per widget and put back when the option is turned off, when the widget leaves the sweep's lists, and from the destructor.
+    // The player card (MenuGroup3D_RPG_CharaMain_C) and the party cards (MenuGroup_RPG_CharaSub_C) are drawn by the game on the top screen.
+    // UMG ignores UObject writes, so when the option is on, the Slate widget behind each card widget (UWidget::MyWidget at +0xF8) gets its
+    // RenderOpacity float (+0x1CC) written to 0 through the host's bounded write_memory. Both offsets are fixed for game 2.2.0, the only build
+    // the module runs on (the probe above is research only). Nothing is written unless the Slate widget is live and its vtable is inside the
+    // main image. The original opacity is remembered per widget and put back when the option is turned off, when the widget leaves the
+    // sweep's lists, and from the destructor.
     int UVis(u64 w) {
         const PropInfo& pv = Prop(ue.Class(w), "Visibility");
         u8 v{};
@@ -3558,7 +3572,7 @@ struct Game::Impl {
     int hidden_now[2]{}, hide_writes{}, hide_fails{}, hide_unresolved{}, hide_mode_seen{}, hide_logs{}, hide_bound{};
 
     bool HideWrite(u64 at, const void* v, std::size_t n) {
-        if (!wm_fn)
+        if (!wm_fn || build != 2) // writes only with game 2.2.0's fixed Slate offsets
             return false;
         const bool ok = wm_fn(wm_user, at, v, n) != 0;
         ++(ok ? hide_writes : hide_fails);
@@ -5883,7 +5897,7 @@ struct Game::Impl {
             map_keys_logged = true;
             Log("map names " + std::to_string(texts.MapNameCount()) + ": " + texts.MapKeysSample(40));
         }
-        T("map.title", !title.empty() ? title : area_now);
+        T("map.title", title); // areas the game names nowhere (the opening scenes, Map_9xxxxx) get no title rather than their ID
         if (Clock::now() - last_beat > std::chrono::seconds(30) && heartbeat_lines < 200) {
             last_beat = Clock::now();
             ++heartbeat_lines;

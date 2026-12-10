@@ -7,12 +7,11 @@
  "module": {
   "abi": 1,
   "build_ids": [
-   "74BCAC96835DB9AE",
    "6E4502B822CB1204"
   ],
   "texture_readback": true
  },
- "_about": "FANTASY LIFE i: The Girl Who Steals Time dual-screen companion 0.2.81 (early preview): player card with HP, SP and EXP, party cards with hide toggles, quest and life progress tabs, and a round minimap of the current area with you and your party (a radar where the map is not known yet). Values, the UI font and the game art come from the native module, read at runtime from your own game (read only). No game art, fonts or text are shipped.",
+ "_about": "FANTASY LIFE i: The Girl Who Steals Time dual-screen companion 1.0.0: player card with HP, SP and EXP, party cards with hide toggles, quest and life progress tabs, and a round minimap of the current area with you and your party (a radar where the map is not known yet). Values, the UI font and the game art come from the native module, read at runtime from your own game; its only writes are the two hide options. No game art, fonts or text are shipped.",
  "font": "file:font/fli_font.txt",
  "font_atlas": "module:fli:font/{p}",
  "font_page_h": 1024,
@@ -443,7 +442,8 @@
      "outline_px": 3,
      "hide_bind": "fli.scan",
      "keep_min": 0,
-     "keep_max": 0
+     "keep_max": 0,
+     "need_bind": "!module_error"
     },
     {
      "type": "label",
@@ -461,7 +461,8 @@
      "outline_px": 3,
      "hide_bind": "fli.scan",
      "keep_min": 1,
-     "keep_max": 1
+     "keep_max": 1,
+     "need_bind": "!module_error"
     },
     {
      "type": "label",
@@ -479,7 +480,8 @@
      "outline_px": 3,
      "hide_bind": "fli.scan",
      "keep_min": 2,
-     "keep_max": 2
+     "keep_max": 2,
+     "need_bind": "!module_error"
     },
     {
      "type": "label",
@@ -497,7 +499,8 @@
      "outline_px": 3,
      "hide_bind": "fli.scan",
      "keep_min": 3,
-     "keep_max": 3
+     "keep_max": 3,
+     "need_bind": "!module_error"
     },
     {
      "type": "label",
@@ -515,7 +518,44 @@
      "outline_px": 3,
      "hide_bind": "module_ready",
      "keep_min": 0,
-     "keep_max": 0
+     "keep_max": 0,
+     "need_bind": "!module_error"
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      850,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFF7D",
+     "align": "center",
+     "text": "Needs game 2.2.0",
+     "outline": "#FF2B1B10",
+     "outline_px": 3,
+     "need_bind": "module_error"
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      910,
+      0,
+      0
+     ],
+     "text_scale": 3,
+     "color": "#FFFFF8E4",
+     "align": "center",
+     "bind_text": "module_error_message",
+     "wrap_width": 960,
+     "fit_text": true,
+     "text_min_scale": 2,
+     "max_lines": 1,
+     "outline": "#FF2B1B10",
+     "outline_px": 3,
+     "need_bind": "module_error"
     },
     {
      "type": "label",

@@ -24,7 +24,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(REPO, 'packages', 'FantasyLifeI', 'dualscreen')
-VERSION = '0.2.81'
+VERSION = '1.0.0'
 
 W, H = 1240, 1080
 
@@ -232,9 +232,14 @@ def waiting_page():
     for text, col, lo in (('Waiting for the game...', YELLOW, 0), ("Scanning the game's memory...", CYAN, 1),
                           ('Game data found. Load a save to begin.', GREEN, 2),
                           ("Could not find the game's data on this build.", RED, 3)):
-        w.append(label(620, 850, 4, col, 'center', text=text, outline=3, hide_bind='fli.scan', keep_min=lo, keep_max=lo))
+        w.append(label(620, 850, 4, col, 'center', text=text, outline=3, hide_bind='fli.scan', keep_min=lo, keep_max=lo,
+                       need_bind='!module_error'))
     w.append(label(620, 910, 4, RED, 'center', text='Companion module is not running.', outline=3,
-                   hide_bind='module_ready', keep_min=0, keep_max=0))
+                   hide_bind='module_ready', keep_min=0, keep_max=0, need_bind='!module_error'))
+    # another game build: supports_build / create refuse it and the host publishes module_error and module_error_message
+    w.append(label(620, 850, 4, YELLOW, 'center', text='Needs game 2.2.0', outline=3, need_bind='module_error'))
+    w.append(label(620, 910, 3, CREAM, 'center', bind_text='module_error_message', wrap=960, minscale=2, outline=3,
+                   need_bind='module_error'))
     # the error text, only when the scan failed
     w.append(label(120, 945, 2, GREY, bind_text='fli.err', wrap=960, minscale=1,
                    hide_bind='fli.scan', keep_min=3, keep_max=3))
@@ -506,11 +511,11 @@ def hp_state(n):
 def build():
     return {
         'format': 1, 'title_id': '0100755017EE0000', 'name': 'FANTASY LIFE i dual screen', 'min_runtime': 25,
-        'requires_module': True, 'module': {'abi': 1, 'build_ids': ['74BCAC96835DB9AE', '6E4502B822CB1204'], 'texture_readback': True},
-        '_about': ('FANTASY LIFE i: The Girl Who Steals Time dual-screen companion %s (early preview): player card with '
+        'requires_module': True, 'module': {'abi': 1, 'build_ids': ['6E4502B822CB1204'], 'texture_readback': True},
+        '_about': ('FANTASY LIFE i: The Girl Who Steals Time dual-screen companion %s: player card with '
                    'HP, SP and EXP, party cards with hide toggles, quest and life progress tabs, and a round minimap of the current area with you and your party '
                    '(a radar where the map is not known yet). Values, the UI font and the game art come from the native '
-                   'module, read at runtime from your own game (read only). No game art, fonts or text are shipped.'
+                   'module, read at runtime from your own game; its only writes are the two hide options. No game art, fonts or text are shipped.'
                    % VERSION),
         'font': 'file:font/fli_font.txt', 'font_atlas': 'module:fli:font/{p}', 'font_page_h': 1024,
         'canvas_w': W, 'canvas_h': H, 'background': '#FF14222C',

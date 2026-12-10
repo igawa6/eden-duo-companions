@@ -81,8 +81,11 @@ bool Ok();
 // Pictures decoded / failed so far
 int Decoded();
 int Failed();
+// Forgets everything kept from the previous session (the pak index, retry and status tables, counters); called by create().
+void ResetSession();
 
-// Writes "[fli] <line>" to <app files>/fli-research.log (and stderr); safe from any thread. Used by the art and font loaders.
+// Writes "[fli] <line>" to stderr, and in research builds (FLI_RESEARCH) also to fli-research.log next to the DM_CTL control
+// file; safe from any thread. Used by the art and font loaders.
 void Diag(const std::string& line);
 // research: write each composed huge-map picture to <dir>/fli-huge-<key>.rgba (empty dir = off)
 void SetHugeDumpDir(const std::string& dir);
