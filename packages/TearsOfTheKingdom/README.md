@@ -7,6 +7,8 @@ newer. On any other game version the module does not load, nothing is read, and 
 
 A read-only companion in the game's own look. It reads the running game and never changes it.
 
+Eden Duo 1.4.2 adds the optional 1440×1080 layout on wide panes alongside the default 1240×1080 layout.
+
 * **Status**: the place (Sky, Surface or Depths) and Link's position, rupees and poes, hearts as heart icons in quarters
   (bonus hearts yellow, gloom hearts purple) with the number, stamina wheels, battery, the equipped weapon, bow, shield
   and armor with icons and in-game names, the active ability, and the five sages (portraits, cooldown).
