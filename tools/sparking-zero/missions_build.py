@@ -1,0 +1,120 @@
+"""Build companion/data/missions.json from the dumped game data (run on the VM).
+
+Inputs (companion/data/): missions_raw.json (ureflect dump of MIssionData, parsed), mission_types.txt
+(ESSMissionType names), loc_en.json (English text from the game's locres), chartags.json /
+charblast.json (fighter -> group/series/species/attribute tags and blast groups), tagnames.json
+(tag -> string-table key, from ureflect of the *Data assets).
+Output: missions.json = list of {id, mode, type, tname, target, item, prev, title, cond, kind}.
+Only Zen-Oh's Orders (mode 0) that can move during a battle are kept (see BATTLE_TYPES).
+"""
+import json, re, pathlib
+
+D = pathlib.Path(__file__).resolve().parent.parent / 'companion' / 'data'
+raw = json.load(open(D / 'missions_raw.json'))
+loc = json.load(open(D / 'loc_en.json'))
+tagkeys = json.load(open(D / 'tagnames.json')) if (D / 'tagnames.json').exists() else {}
+T = {}
+for l in open(D / 'mission_types.txt'):
+    a = l.split(' ', 1)
+    T[int(a[0])] = a[1].strip().replace('ESSMissionType::', '')
+
+def L(ns, key):
+    return loc.get(f'{ns}|{key}')
+
+# type -> (template key, condition label). Templates use 【１】.. placeholders.
+BATTLE_TYPES = {
+    7: ('0003', ''), 16: ('0012', 'Best in one battle'), 17: ('0013', 'Counts on win'),
+    18: ('0015', ''), 19: ('0016', ''), 20: ('0017', ''), 21: ('0018', ''), 22: ('0014', ''),
+    28: ('0000', ''), 29: ('0027', ''), 30: ('0027', ''), 31: ('0027', ''), 32: ('0028', ''),
+    33: ('0029', ''), 34: ('0031', ''), 35: ('0030', ''), 36: ('0032', ''), 37: ('0034', ''),
+    38: ('0035', ''), 39: ('0036', ''), 40: ('0037', ''), 41: ('0038', ''), 42: ('0039', ''),
+    43: ('0040', ''), 44: ('0041', ''), 45: ('0042', ''), 46: ('0043', 'World Tournament stage'),
+    47: ('0044', 'Planet Namek stages'), 48: ('0045', 'Best in one battle'), 51: ('0049', 'Counts on win'),
+    52: ('0050', 'Counts on win'), 53: ('0025', 'Counts on win'), 54: ('0026', 'Streak'),
+    69: ('0114', 'Proficiency rank'),
+}
+CHAR_TYPES = {28: 'group', 29: 'series', 30: 'species', 31: 'attr', 32: 'blast', 69: 'fighter'}
+
+def fullwidth(n):
+    return str(n).translate(str.maketrans('0123456789', '０１２３４５６７８９'))
+
+def tag_name(item):
+    k = tagkeys.get(item)
+    if k and loc.get(k):
+        return loc.get(k)
+    if item.startswith('Group_'):
+        fam = item[6:]
+        for v in ('00', '01', '10', '20', '30', '40', '50'):
+            n = L('ST_CHR_NAME', f'ST_CHR_NAME_{fam}_{v}')
+            if n:
+                return re.sub(r'\s*\(.*\)$', '', n)
+    return None
+
+def fighter_name(key):
+    return L('ST_CHR_NAME_FULL', f'ST_CHR_NAME_FULL_{key}') or L('ST_CHR_NAME', f'ST_CHR_NAME_{key}')
+
+out, skipped = [], {}
+for r in raw:
+    mode = int(r.get('MissionMode', '9').split()[0])
+    t = int(r.get('MissionClearType', '0').split()[0])
+    if mode != 0 or t not in BATTLE_TYPES:
+        skipped[T.get(t)] = skipped.get(T.get(t), 0) + 1
+        continue
+    tpl, cond = BATTLE_TYPES[t]
+    target = int(r.get('MissionClearNum', '0'))
+    item = r.get('MissionClearItemId', 'None')
+    text = L('ST_MISSIONDATA_TEXT', f'ST_MISSIONDATA_{tpl}')
+    if text is None:
+        continue
+    args = []
+    if t in CHAR_TYPES:
+        nm = fighter_name(item) if t == 69 else tag_name(item)
+        if not nm:
+            skipped['noname:' + item] = 1
+            continue
+        args.append(nm)
+    args.append(fullwidth(target))
+    for i, a in enumerate(args):
+        text = text.replace('【' + fullwidth(i + 1) + '】', a)
+    text = text.translate(str.maketrans('０１２３４５６７８９', '0123456789'))
+    text = text.replace('time(s)', 'times' if target != 1 else 'time').replace('km(s)', 'km')
+    prev = r.get('LinkingMissionId', 'None')
+    out.append(dict(id=r['id'], mode=mode, type=t, tname=T.get(t), target=target, item=item,
+                    prev=None if prev in ('None', '?') else prev, title=text, cond=cond,
+                    kind=CHAR_TYPES.get(t, 'any')))
+json.dump(out, open(D / 'missions.json', 'w'), indent=0, ensure_ascii=False)
+print(len(out), 'missions;', len({m['title'] for m in out}), 'titles')
+print('skipped', sorted(skipped.items(), key=lambda x: -x[1])[:15])
+
+# ---- Tails ("/ 200 · Counts on win") and the C++ table for the native module -------------------
+CONDS = ['', 'Counts on win', 'Best in one battle', 'Streak', 'Proficiency rank', 'World Tournament stage',
+         'Planet Namek stages']
+tails = sorted({(m['target'], m['cond']) for m in out}, key=lambda t: (t[1], t[0]))
+for m in out:
+    m['tail'] = tails.index((m['target'], m['cond']))
+json.dump({'missions': out, 'tails': [list(t) for t in tails]}, open(D / 'missions.json', 'w'), indent=0,
+          ensure_ascii=False)
+tags = json.load(open(D / 'chartags.json'))
+blasts = json.load(open(D / 'charblast.json'))
+KIND = {'any': 0, 'group': 1, 'series': 1, 'species': 1, 'attr': 1, 'blast': 1, 'fighter': 2}
+H = pathlib.Path(__file__).resolve().parent.parent / 'native' / 'sz' / 'missions_gen.h'
+lines = ['// Generated by tools/missions_build.py from the game data (Zen-Oh\'s Orders that move in battle).',
+         '#pragma once', '#include <cstdint>', '',
+         'struct MissionDef { const char* id; const char* prev; const char* item; int32_t target; int16_t title;',
+         '                    int16_t tail; uint8_t type; uint8_t kind; };  // kind 0 any, 1 tag, 2 fighter',
+         'static const MissionDef kMissions[] = {']
+for i, m in enumerate(out):
+    stage = m['type'] in (46, 47)
+    kind = 3 if stage else KIND[m['kind']]  # 3: needs a specific stage (not tracked) -> never pinned
+    lines.append(f'    {{"{m["id"]}", {json.dumps(m["prev"]) if m["prev"] else "nullptr"}, "{m["item"]}", '
+                 f'{m["target"]}, {i}, {m["tail"]}, {m["type"]}, {kind}}},')
+lines += ['};', '', '// Fighter id -> its mission tags (Group_/SeriesTitle_/Species_/CharacterAttributeTag_ and blast groups).',
+          'struct FighterTags { const char* fighter; const char* tags; };', 'static const FighterTags kFighterTags[] = {']
+for k in sorted(set(tags) | set(blasts)):
+    t = tags.get(k, {})
+    allt = t.get('group', []) + t.get('series', []) + t.get('species', []) + t.get('attr', []) + blasts.get(k, [])
+    if allt:
+        lines.append(f'    {{"{k}", ",{",".join(allt)},"}},')
+lines += ['};', '']
+H.write_text('\n'.join(lines), encoding='utf-8')
+print('wrote', H.name, len(out), 'missions,', len(tails), 'tails')

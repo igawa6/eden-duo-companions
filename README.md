@@ -64,6 +64,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 44 | [The Legend of Zelda: Tears of the Kingdom Purah Pad](#the-legend-of-zelda-tears-of-the-kingdom-purah-pad) | `0100F2C0115B6000` | 1.2.0, 1.4.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/tears-of-the-kingdom-purah-pad-1.0.0-sickops.2) | ⭐<br><a href="https://ko-fi.com/sickops"><img src="https://img.shields.io/badge/Sickops-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Support Sickops on Ko-fi"></a> |
 | 45 | [Xenoblade Chronicles 3](#xenoblade-chronicles-3) | `010074F013262000` | 2.2.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/xenoblade-chronicles-3-1.0.0) | ⭐<br><a href="https://github.com/arlomonroe"><img src="https://img.shields.io/badge/arlomonroe-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="arlomonroe"></a> |
 | 46 | [FINAL FANTASY VI (Pixel Remaster)](#final-fantasy-vi-pixel-remaster) | `0100AA001415E000` | update v458752 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-vi-pixel-remaster-1.0.1) | ⭐<br><a href="https://github.com/blocker-3"><img src="https://img.shields.io/badge/blocker--3-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="blocker-3"></a> |
+| 47 | [DRAGON BALL Sparking! ZERO](#dragon-ball-sparking-zero) | `010035F022078000` | 2.0.76 | [.dsmod.zip](https://github.com/bitesnake3/sparking-zero-thor-companion/releases/tag/v0.40.11) | ⭐<br><a href="https://github.com/bitesnake3"><img src="https://img.shields.io/badge/bitesnake3-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="bitesnake3"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1563,6 +1564,37 @@ A status page for the second screen (with battle input: tap a command, spell, it
 
 The companion ships no game art or text: the waiting page's illustration and the map pictures come from your own game at run time. Its Fira Sans font is under the SIL OFL 1.1.
 Contributed by [blocker-3](https://github.com/blocker-3). Code: GPL-3.0-or-later. [Build and test](packages/FinalFantasyVI/README.md)
+
+</details>
+
+---
+
+## DRAGON BALL Sparking! ZERO
+
+<details>
+<summary>Details</summary>
+
+`010035F022078000` · game update 2.0.76 (build `68EDAFD68C7BC1A1`) · companion 0.40.11 · runtime 17
+
+| HUD | Battle | Objectives |
+|:---:|:---:|:---:|
+| <img src="screenshots/sparking-zero/hud.jpg" width="300" alt="DRAGON BALL Sparking! ZERO: HUD"> | <img src="screenshots/sparking-zero/battle.jpg" width="300" alt="DRAGON BALL Sparking! ZERO: Battle"> | <img src="screenshots/sparking-zero/objectives.jpg" width="300" alt="DRAGON BALL Sparking! ZERO: Zen-Oh's Orders"> |
+
+| My fighters | Stats | Global |
+|:---:|:---:|:---:|
+| <img src="screenshots/sparking-zero/objectives-my-fighters.jpg" width="300" alt="DRAGON BALL Sparking! ZERO: My fighters"> | <img src="screenshots/sparking-zero/stats.jpg" width="300" alt="DRAGON BALL Sparking! ZERO: Battle stats"> | <img src="screenshots/sparking-zero/stats-global.jpg" width="300" alt="DRAGON BALL Sparking! ZERO: Battle Record"> |
+
+| Episode objectives | Routes | Episode details |
+|:---:|:---:|:---:|
+| <img src="screenshots/sparking-zero/episode-objectives.jpg" width="300" alt="DRAGON BALL Sparking! ZERO: Episode objectives"> | <img src="screenshots/sparking-zero/episode-map-routes.jpg" width="300" alt="DRAGON BALL Sparking! ZERO: Routes"> | <img src="screenshots/sparking-zero/episode-details-battle.jpg" width="300" alt="DRAGON BALL Sparking! ZERO: Episode details"> |
+
+A battle companion in the game's own look. **HUD**: both fighters' health, Ki, Skill Count, Sparking! state and switch and transform readiness; while this tab is open the game's own HUD on the first screen is hidden. **Battle**: your Blasts, Ultimate, Skills, transformations and team switches as touch buttons with their costs, what you still need and which moves you can use right now; hold one for its details. **Objectives**: Zen-Oh's Orders that can still move in this battle, closest first and counted live, for all orders or only your team's fighters; in an Episode Battle, its objective, alternate objective and failure conditions with time left, and the saga's routes, with each episode's details on the Episode map (touch and hold). **Stats**: this battle's numbers for your team or one fighter against the opponent, or your all-time Battle Record. Until the save has loaded every tab shows one "Waiting for game data" screen.
+
+- **How it works.** The module reads the battle from memory and draws every picture itself from the companion's own drawing steps and your own game files (fonts and English text tables from `pakchunk0-Switch.pak`, UI textures and portraits from the IoStore containers). The pak key is found at run time in the game's code; none is stored. The move buttons press controller buttons; nothing else is written. Update 2.0.76 only; on other builds the module does not load and the second screen says "Needs game update 2.0.76".
+- **Compatibility.** Tested on Peanuts Native on an AYN Thor and on the Eden Duo desktop build.
+
+The companion ships no game art, text or fonts. Developed with heavy AI assistance.
+Contributed by [bitesnake3](https://github.com/bitesnake3). Code: GPL-3.0-or-later. [Build and test](packages/SparkingZero/README.md)
 
 </details>
 
