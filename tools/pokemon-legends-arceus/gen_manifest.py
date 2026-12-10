@@ -462,7 +462,7 @@ def manifest():
 
 def add_wide_layout(data):
     """Move the native page surfaces and matching input areas together."""
-    data['canvas_alt'] = dict(w=1440, h=1080, when='wide')
+    data['canvas_wide'] = dict(w=1440, h=1080)
     for page in data['pages']:
         for widget in page['widgets']:
             x, y, width, height = widget['rect']
