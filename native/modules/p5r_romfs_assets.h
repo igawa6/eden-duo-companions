@@ -139,6 +139,8 @@ struct SpdFile; // parsed SPR0 + its bytes (below)
 // The running title's romfs: CPK/PATCH1.CPK entries override CPK/ALL_USEU.CPK. PATCH1 stores
 // its files under "PATCH1/<path>"; a lookup of <path> tries "PATCH1/<path>", then "<path>" in
 // PATCH1, then ALL_USEU, then a loose romfs file of exactly that path.
+enum class TextEncoding { Western, SimplifiedChinese };
+
 class Romfs {
 public:
     Romfs();
@@ -152,7 +154,8 @@ public:
         return base_.IsOpen();
     }
     // "EN/INIT/P5CAMP_00SPD.SPD" etc., CRILAYLA-decompressed. Never caches.
-    bool Read(std::string_view path, std::vector<uint8_t>& out) const;
+    bool Read(std::string_view path, std::vector<uint8_t>& out,
+              TextEncoding* encoding = nullptr) const;
     bool Stat(std::string_view path, uint64_t& extract_size) const;
     const Cpk& Base() const {
         return base_;
@@ -264,19 +267,21 @@ struct FtdTable {
 bool ParseFtdTable(std::span<const uint8_t> entry, FtdTable& out);
 // First table of a CTD/FTD inside a PAK (e.g. CMM.BIN "cmmFormat.ctd").
 bool ReadPakTable(Romfs& romfs, std::string_view pak_path, std::string_view member, FtdTable& out,
-                  std::vector<uint8_t>& storage);
+                  std::vector<uint8_t>& storage, TextEncoding* encoding = nullptr);
 
 // EN/BATTLE/TABLE/NAME.TBL: sections of {BE u32 size, u16 BE offsets}, {BE u32 size, strings},
 // each block 16-aligned. Strings are raw Atlus-encoded bytes (DecodeAtlusText).
 bool ParseNameTbl(std::span<const uint8_t> tbl, std::vector<std::vector<std::string>>& sections);
 bool ReadNameTbl(Romfs& romfs, std::vector<std::vector<std::string>>& sections,
-                 std::string_view path = "EN/BATTLE/TABLE/NAME.TBL");
+                 std::string_view path = "EN/BATTLE/TABLE/NAME.TBL",
+                 TextEncoding* encoding = nullptr);
 
 // Atlus EN text: ASCII bytes + 2-byte glyphs (hi,lo >= 0x80; index = (hi-0x80)*128+lo-0x80,
 // index < 95 = ASCII, else p5r_dialogue::EnGlyph). Unknown glyphs: false, or `replacement`
-// substituted when non-empty.
+// substituted when non-empty. The Asia target can also decode files resolved from SC/.
 bool DecodeAtlusText(std::span<const uint8_t> raw, std::string& out,
-                     std::string_view replacement = {});
+                     std::string_view replacement = {},
+                     TextEncoding encoding = TextEncoding::Western);
 
 // EN/INIT/MYPTABLE.BIN: mypSoundDataTable (16-byte rows, u16 BE cue at +0) and
 // mypSoundNameTable (64-byte rows, Atlus text). Row r = Thieves Den row r = sprite r of

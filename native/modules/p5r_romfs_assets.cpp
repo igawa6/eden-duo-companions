@@ -676,7 +676,7 @@ bool Romfs::Open(ReadFn read) {
     std::string archive = "CPK/ALL_USEU.CPK";
 #if defined(EDEN_P5R_ASIA)
     archive = read_("CPK/ALL_ASIA.CPK", 0, nullptr, 0) > 0
-        ? "CPK/ALL_ASIA.CPK" : "base:CPK/ALL_ASIA.CPK";
+        ? "CPK/ALL_ASIA.CPK" : "base:/CPK/ALL_ASIA.CPK";
 #endif
     if (!base_.Open(read_, archive, &error_)) {
         error_ = archive + ": " + error_;
@@ -713,8 +713,10 @@ bool Romfs::Stat(std::string_view path, uint64_t& extract_size) const {
     return size > 0;
 }
 
-bool Romfs::Read(std::string_view path, std::vector<uint8_t>& out) const {
+bool Romfs::Read(std::string_view path, std::vector<uint8_t>& out, TextEncoding* encoding) const {
     const std::string key = NormalizePath(path);
+    if (encoding)
+        *encoding = key.starts_with("SC/") ? TextEncoding::SimplifiedChinese : TextEncoding::Western;
     Cpk::Entry e;
     if (patch_.IsOpen() && (patch_.Find("PATCH1/" + key, e) || patch_.Find(key, e)))
         return patch_.ReadEntry(e, out);
@@ -723,10 +725,16 @@ bool Romfs::Read(std::string_view path, std::vector<uint8_t>& out) const {
 #if defined(EDEN_P5R_ASIA)
     if (key.starts_with("EN/")) {
         const std::string alt = "SC/" + key.substr(3);
-        if (patch_.IsOpen() && (patch_.Find("PATCH1/" + alt, e) || patch_.Find(alt, e)))
+        if (patch_.IsOpen() && (patch_.Find("PATCH1/" + alt, e) || patch_.Find(alt, e))) {
+            if (encoding)
+                *encoding = TextEncoding::SimplifiedChinese;
             return patch_.ReadEntry(e, out);
-        if (base_.Find(alt, e))
+        }
+        if (base_.Find(alt, e)) {
+            if (encoding)
+                *encoding = TextEncoding::SimplifiedChinese;
             return base_.ReadEntry(e, out);
+        }
     }
 #endif
     if (!read_ || key.empty() || key.find("..") != std::string::npos)
@@ -1510,10 +1518,10 @@ bool ParseFtdTable(std::span<const uint8_t> e, FtdTable& out) {
 }
 
 bool ReadPakTable(Romfs& romfs, std::string_view pak_path, std::string_view member, FtdTable& out,
-                  std::vector<uint8_t>& storage) {
+                  std::vector<uint8_t>& storage, TextEncoding* encoding) {
     std::vector<PakEntry> entries;
     std::vector<std::span<const uint8_t>> ftd;
-    if (!romfs.Read(pak_path, storage) || !ParsePak(storage, entries))
+    if (!romfs.Read(pak_path, storage, encoding) || !ParsePak(storage, entries))
         return false;
     const auto data = PakFind(entries, member);
     return !data.empty() && ParseFtd(data, ftd) && !ftd.empty() && ParseFtdTable(ftd[0], out);
@@ -1555,12 +1563,13 @@ bool ParseNameTbl(std::span<const uint8_t> d, std::vector<std::vector<std::strin
 }
 
 bool ReadNameTbl(Romfs& romfs, std::vector<std::vector<std::string>>& sections,
-                 std::string_view path) {
+                 std::string_view path, TextEncoding* encoding) {
     std::vector<uint8_t> bytes;
-    return romfs.Read(path, bytes) && ParseNameTbl(bytes, sections);
+    return romfs.Read(path, bytes, encoding) && ParseNameTbl(bytes, sections);
 }
 
-bool DecodeAtlusText(std::span<const uint8_t> raw, std::string& out, std::string_view replacement) {
+bool DecodeAtlusText(std::span<const uint8_t> raw, std::string& out, std::string_view replacement,
+                     [[maybe_unused]] TextEncoding encoding) {
     out.clear();
     for (size_t p = 0; p < raw.size() && raw[p];) {
         const uint8_t c = raw[p];
@@ -1572,11 +1581,13 @@ bool DecodeAtlusText(std::span<const uint8_t> raw, std::string& out, std::string
         if (p + 1 >= raw.size())
             return false;
 #if defined(EDEN_P5R_ASIA)
-        const uint32_t index = uint32_t(c & 0x7f) * 0x80 + raw[p + 1] - 0x60;
-        if (const auto glyph = p5r_asia::Glyph(index); !glyph.empty()) {
-            out += glyph;
-            p += 2;
-            continue;
+        if (encoding == TextEncoding::SimplifiedChinese) {
+            const uint32_t index = uint32_t(c & 0x7f) * 0x80 + raw[p + 1] - 0x60;
+            if (const auto glyph = p5r_asia::Glyph(index); !glyph.empty()) {
+                out += glyph;
+                p += 2;
+                continue;
+            }
         }
 #endif
         std::string glyph;
@@ -1595,7 +1606,8 @@ bool ReadMypSounds(Romfs& romfs, std::vector<MypSound>& rows, std::string_view p
     rows.clear();
     std::vector<uint8_t> bytes;
     std::vector<PakEntry> entries;
-    if (!romfs.Read(path, bytes) || !ParsePak(bytes, entries))
+    TextEncoding encoding{};
+    if (!romfs.Read(path, bytes, &encoding) || !ParsePak(bytes, entries))
         return false;
     auto table = [&](std::string_view prefix, FtdTable& t) {
         for (const auto& e : entries) {
@@ -1615,7 +1627,7 @@ bool ReadMypSounds(Romfs& romfs, std::vector<MypSound>& rows, std::string_view p
     for (uint32_t r = 0; r < n; ++r) {
         MypSound s;
         s.cue = Be16(data.Row(r).data());
-        if (!DecodeAtlusText(names.Row(r), s.name, "\xEF\xBF\xBD"))
+        if (!DecodeAtlusText(names.Row(r), s.name, "\xEF\xBF\xBD", encoding))
             return false;
         rows.push_back(std::move(s));
     }

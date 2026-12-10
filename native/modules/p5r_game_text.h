@@ -64,9 +64,10 @@ struct GameText {
 };
 
 namespace detail {
-inline bool Decode(const std::string& raw, std::string& out) {
+inline bool Decode(const std::string& raw, std::string& out, p5r_assets::TextEncoding encoding) {
     return p5r_assets::DecodeAtlusText(
-        std::span<const uint8_t>(reinterpret_cast<const uint8_t*>(raw.data()), raw.size()), out);
+        std::span<const uint8_t>(reinterpret_cast<const uint8_t*>(raw.data()), raw.size()), out, {},
+        encoding);
 }
 // A fixed-width C string cell of a CTD row: bytes up to the first NUL, printable ASCII only.
 inline bool Cell(std::span<const uint8_t> row, std::string& out) {
@@ -91,14 +92,16 @@ inline bool Load(p5r_assets::Romfs& romfs, GameText& out) {
     using namespace detail;
     GameText t;
     std::vector<std::vector<std::string>> sections;
-    if (!p5r_assets::ReadNameTbl(romfs, sections) || sections.size() <= MemberSection)
+    p5r_assets::TextEncoding names_encoding{};
+    if (!p5r_assets::ReadNameTbl(romfs, sections, "EN/BATTLE/TABLE/NAME.TBL", &names_encoding) ||
+        sections.size() <= MemberSection)
         return Fail(out, "NAME.TBL unreadable");
     // arcana: 32 labels, index 0 is a placeholder ("00") = no arcana
     if (sections[0].size() != ArcanaCount)
         return Fail(out,
                     "NAME.TBL arcana section has " + std::to_string(sections[0].size()) + " rows");
     for (unsigned i = 1; i < ArcanaCount; ++i)
-        if (!Decode(sections[0][i], t.arcana[i]))
+        if (!Decode(sections[0][i], t.arcana[i], names_encoding))
             return Fail(out, "NAME.TBL arcana " + std::to_string(i) + " undecodable");
     for (unsigned i = 1; i <= 22; ++i) // the 22 major arcana are real labels, never empty
         if (t.arcana[i].empty())
@@ -109,7 +112,7 @@ inline bool Load(p5r_assets::Romfs& romfs, GameText& out) {
         return Fail(out, "NAME.TBL member section too short");
     t.members.resize(m.size());
     for (size_t i = 1; i < m.size(); ++i)
-        if (!Decode(m[i], t.members[i]))
+        if (!Decode(m[i], t.members[i], names_encoding))
             t.members[i].clear(); // placeholder rows ("0x00B") decode fine; others stay empty
     for (unsigned i = 1; i <= 10; ++i)
         if (t.members[i].empty() || t.members[i].starts_with("0x"))
@@ -119,14 +122,16 @@ inline bool Load(p5r_assets::Romfs& romfs, GameText& out) {
     // social stat names
     p5r_assets::FtdTable table;
     std::vector<uint8_t> storage;
+    p5r_assets::TextEncoding stats_encoding{};
     const bool stats_available =
-        p5r_assets::ReadPakTable(romfs, "EN/INIT/CMM.BIN", "cmmPC_PARAM_Name.ctd", table, storage) &&
+        p5r_assets::ReadPakTable(romfs, "EN/INIT/CMM.BIN", "cmmPC_PARAM_Name.ctd", table, storage,
+                                 &stats_encoding) &&
         table.rows == StatCount && table.row_size != 0;
 #if defined(EDEN_P5R_ASIA)
     // The regional tables can be absent even when the shared name table is usable.
     if (stats_available) {
         for (unsigned i = 0; i < StatCount; ++i)
-            if (!p5r_assets::DecodeAtlusText(table.Row(i), t.stats[i]))
+            if (!p5r_assets::DecodeAtlusText(table.Row(i), t.stats[i], {}, stats_encoding))
                 t.stats[i].clear();
     }
 #else

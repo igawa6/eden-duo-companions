@@ -43,6 +43,10 @@ mapping from [Atlus Script Tools](https://github.com/tge-was-taken/Atlus-Script-
 and build the `dsmod-p5r-asia` target for each platform. Strip the modules as
 described in [the package build instructions](../README.md).
 
+The generator checks the pinned table's LF-normalized size (29,975 bytes)
+and SHA-256 (`f29402d9813794ffa13cdbbcee07f044389a9fb6057554564eccd11ab6f2f83b`).
+The Simplified Chinese decoder is used for files resolved from `SC/`.
+
 ```sh
 python tools/p5r/build_asia_package.py --output dist \
   --module android-arm64-v8a=/path/to/android/01004B10157F2000.so \

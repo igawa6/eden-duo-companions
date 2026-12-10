@@ -23,7 +23,7 @@ def change_region(source):
 
 
 def add_wide_layout(manifest):
-    manifest["canvas_alt"] = {"w": 1440, "h": 1080, "when": "wide"}
+    manifest["canvas_wide"] = {"w": 1440, "h": 1080}
     for page in manifest["pages"]:
         for widget in page["widgets"]:
             x, y, width, height = widget["rect"]
