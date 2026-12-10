@@ -183,7 +183,10 @@ A value that cannot pass these steps is not published.
    or `settings` need 17; an analog stick vector or chord in a `button` action needs 20; the
    device/perf values or image `pan_bounds` need 21; a turned map (`view_rotate_bind`), a
    two-axis scroll region, `slant_deg` / `italic`, animated dynamic markers or `preload` need
-   22; `@screen.*`, `canvas_alt` / `rect_alt`, or a `button` action's `L3` / `R3` need 25. The
+   22; `@screen.*`, `canvas_alt` / `rect_alt`, or a `button` action's `L3` / `R3` need 25;
+   `@screen.canvas_alt` needs 26. A `canvas_wide` layout for 4:3 and wider panes also needs 26
+   to show, but keep `min_runtime` as it is: older runtimes ignore the key and draw your default
+   canvas. The
    table of which
    runtime added which key is in
    [PACKAGE_FORMAT.md §6](PACKAGE_FORMAT.md#6-runtime-history-and-min_runtime). An older runtime
