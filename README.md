@@ -64,6 +64,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 44 | [The Legend of Zelda: Tears of the Kingdom Purah Pad](#the-legend-of-zelda-tears-of-the-kingdom-purah-pad) | `0100F2C0115B6000` | 1.2.0, 1.4.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/tears-of-the-kingdom-purah-pad-1.0.0-sickops.2) | ⭐<br><a href="https://ko-fi.com/sickops"><img src="https://img.shields.io/badge/Sickops-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Support Sickops on Ko-fi"></a> |
 | 45 | [Xenoblade Chronicles 3](#xenoblade-chronicles-3) | `010074F013262000` | 2.2.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/xenoblade-chronicles-3-1.0.0) | ⭐<br><a href="https://github.com/arlomonroe"><img src="https://img.shields.io/badge/arlomonroe-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="arlomonroe"></a> |
 | 46 | [FINAL FANTASY VI (Pixel Remaster)](#final-fantasy-vi-pixel-remaster) | `0100AA001415E000` | update v458752 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-vi-pixel-remaster-1.0.1) | ⭐<br><a href="https://github.com/blocker-3"><img src="https://img.shields.io/badge/blocker--3-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="blocker-3"></a> |
+| 47 | [FANTASY LIFE i: The Girl Who Steals Time](#fantasy-life-i-the-girl-who-steals-time) | `0100755017EE0000` | 2.2.0 | | |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1563,6 +1564,36 @@ A status page for the second screen (with battle input: tap a command, spell, it
 
 The companion ships no game art or text: the waiting page's illustration and the map pictures come from your own game at run time. Its Fira Sans font is under the SIL OFL 1.1.
 Contributed by [blocker-3](https://github.com/blocker-3). Code: GPL-3.0-or-later. [Build and test](packages/FinalFantasyVI/README.md)
+
+</details>
+
+---
+
+<a id="fantasy-life-i-the-girl-who-steals-time"></a>
+
+## FANTASY LIFE i: The Girl Who Steals Time
+
+<details>
+<summary>Details</summary>
+
+`0100755017EE0000` · game 2.2.0 (build `6E4502B822CB1204`) · companion 1.0.0 · runtime 25
+
+| Status | Map | Quests |
+|:---:|:---:|:---:|
+| <img src="screenshots/fantasy-life-i/status.png" width="300" alt="FANTASY LIFE i: Status"> | <img src="screenshots/fantasy-life-i/map.png" width="300" alt="FANTASY LIFE i: Map"> | <img src="screenshots/fantasy-life-i/quests.png" width="300" alt="FANTASY LIFE i: Quests"> |
+
+| Lives | Waiting |
+|:---:|:---:|
+| <img src="screenshots/fantasy-life-i/lives.png" width="300" alt="FANTASY LIFE i: Lives"> | <img src="screenshots/fantasy-life-i/waiting.png" width="300" alt="FANTASY LIFE i: Waiting for a save"> |
+
+A status companion for the second screen, with four tabs: Status (your card with HP, SP and EXP gauges and a card for each of up to three companions, with a round minimap of the area), Map (a large pan and zoom map), Quests (main quest and accepted requests) and Lives (all your Lives with rank and progress). The minimap uses the game's own minimap data for every area that has one, the HUD's tiled map for Ginormosia, and a radar where the game has none. Until a save is loaded it shows a waiting page with the game's own logo.
+
+- **This companion changes your game.** Two switches on the Status page, **Hide my card up top** and **Hide party up top**, hide the game's own HUD cards on the first screen by setting those widgets' opacity to 0. The original opacity is put back when the switch is turned off, the companion closes or the game quits. Nothing else is written: no save data, stats or items.
+- **Game version.** 2.2.0 only; on another version the companion does not load and the waiting page says "Needs game 2.2.0".
+- **Tested on.** Peanuts Native on a Retroid Pocket Duo and an AYN Thor; not tested on Eden Duo yet.
+- **Assets.** The companion ships no game art, fonts or text; everything is read from your own game files at runtime.
+
+Code: GPL-3.0-or-later.
 
 </details>
 

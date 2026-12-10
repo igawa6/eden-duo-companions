@@ -2035,3 +2035,35 @@ if(BUILD_TESTING AND NOT ANDROID)
             COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/ff6/test_manifest.py")
     endif()
 endif()
+
+# FANTASY LIFE i: The Girl Who Steals Time (game 2.2.0 only, all 32 bytes of the build ID compared; Unreal Engine 4.27). The
+# module finds FNamePool/GUObjectArray (known roots for 2.2.0, else a scan of main), reads the player, party, quests and Lives
+# through UE reflection, and decodes the minimap, logo, text and font from the player's own paks at runtime. Its only writes
+# are the two hide options (RenderOpacity of the game's HUD card widgets, put back afterwards). The UE reflection and ADRP
+# decoders started as copies of the Mario & Luigi ones (fli_ue, fli_pin).
+dsmod_add_module(dsmod-fli EXCLUDE_FROM_ALL
+    TITLE 0100755017EE0000
+    SOURCES 0100755017EE0000.cpp fli_game.cpp fli_game.h fli_pin.cpp fli_pin.h fli_ue.cpp fli_ue.h
+            fli_iostore.cpp fli_iostore.h fli_texture.cpp fli_texture.h fli_map.cpp fli_map.h fli_art.cpp fli_art.h fli_text.cpp fli_text.h fli_font.cpp fli_font.h fli_rt.cpp fli_rt.h
+            ${DQ3_OOZ_SOURCES} "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+    INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder"
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions eden_dsmod_get_texture_extensions)
+# -Wall -Wextra -Werror on the module's own files (ooz and bc_decoder are third-party sources and keep their own flags)
+set(FLI_SOURCES 0100755017EE0000.cpp fli_game.cpp fli_pin.cpp fli_ue.cpp fli_iostore.cpp fli_texture.cpp fli_map.cpp fli_art.cpp
+    fli_text.cpp fli_font.cpp fli_rt.cpp)
+set_source_files_properties(${FLI_SOURCES} PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Werror")
+# Tests: dsmod-fli, the IoStore container, the zen name map / text rows and the Texture2D reader on synthetic byte buffers
+# (no game, no ooz: the test stands in for the Oodle decoder); dsmod-fli-manifest (tools/fantasy-life-i/test_manifest.py), the
+# committed manifest is the generator's, one build ID (game 2.2.0), one version, and the waiting page's "Needs game 2.2.0".
+set_source_files_properties(0100755017EE0000_test.cpp PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Werror")
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-fli KEEP_ASSERTS
+        SOURCES 0100755017EE0000_test.cpp fli_iostore.cpp fli_text.cpp fli_texture.cpp
+                "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+        INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
+    find_package(Python3 COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME dsmod-fli-manifest
+            COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/fantasy-life-i/test_manifest.py")
+    endif()
+endif()

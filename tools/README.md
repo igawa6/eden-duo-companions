@@ -18,6 +18,7 @@
 | `za/` | Pokémon Legends: Z-A manifest, Android package, and guest load-plan generators. See [the build guide](za/README.md). |
 | `chained-echoes/` | Chained Echoes page generator. |
 | `xenoblade-chronicles-3/` | Xenoblade Chronicles 3 manifest generator and format-2 guest load-plan builder. See [`packages/XenobladeChronicles3/README.md`](../packages/XenobladeChronicles3/README.md). |
+| `fantasy-life-i/` | FANTASY LIFE i: The Girl Who Steals Time page generator (`gen_manifest.py`, standard library only). See [`packages/FantasyLifeI/README.md`](../packages/FantasyLifeI/README.md). |
 
 ## Requirements
 
