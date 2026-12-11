@@ -68,6 +68,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 48 | [FANTASY LIFE i: The Girl Who Steals Time](#fantasy-life-i-the-girl-who-steals-time) | `0100755017EE0000` | 2.2.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/fantasy-life-i-the-girl-who-steals-time-1.0.0) | ⭐<br><a href="https://github.com/blocker-3"><img src="https://img.shields.io/badge/blocker--3-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="blocker-3"></a> |
 | 49 | [Kirby and the Forgotten Land](#kirby-and-the-forgotten-land) | `01004D300C5AE000` | 1.1.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/kirby-and-the-forgotten-land-1.0.0) | ⭐<br><a href="https://github.com/AlterDigga"><img src="https://img.shields.io/badge/AlterDigga-181717?style=flat-square&logo=github&logoColor=white" alt="AlterDigga"></a> |
 | 50 | [DRAGON BALL Sparking! ZERO](#dragon-ball-sparking-zero) | `010035F022078000` | 2.0.76 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-ball-sparking-zero-1.0.0) | ⭐<br><a href="https://github.com/bitesnake3"><img src="https://img.shields.io/badge/bitesnake3-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="bitesnake3"></a> |
+| 51 | [Sonic Racing CrossWorlds](#sonic-racing-crossworlds) | `01006E001823C000` | 2.00 | — | ⭐<br><a href="https://github.com/aaron4567891-prog"><img src="https://img.shields.io/badge/aaron4567891--prog-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="aaron4567891-prog"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1688,6 +1689,27 @@ A battle companion in the game's own look. **HUD**: both fighters' health, Ki, S
 
 The companion ships no game art, text or fonts.
 Contributed by [bitesnake3](https://github.com/bitesnake3). Code: GPL-3.0-or-later. [Build and test](packages/SparkingZero/README.md)
+
+</details>
+
+---
+
+<a id="sonic-racing-crossworlds"></a>
+
+## Sonic Racing CrossWorlds
+
+<details>
+<summary>Details</summary>
+
+`01006E001823C000` · game update 2.00 (build `D2B8094093CE27AE`) · companion 0.6.5 · runtime 23
+
+A race page for the second screen: every racer in order with portrait, full name, lap and rings; the course map with the racers on it, traced from where they drive; your position, lap and race time; and the item box (tap to use an item, the same as L). The menus show the game's key art and logo. While the second screen is shown, the game's own course map on the first screen is hidden; without one it is put back. Nothing else is written to the game.
+
+The companion ships no game art or text: portraits, key art and logo come from your own paks at run time, with the pak key read from the running game. Update 2.00 only; on other builds the module does not load.
+
+Tested on Peanuts Native on an AYN Thor (0.6.4; 0.6.5 adds putting the course map back without a second screen); not tested on Eden Duo.
+
+Contributed by [aaron4567891-prog](https://github.com/aaron4567891-prog). Code: GPL-3.0-or-later. [Build](packages/SonicRacingCrossWorlds/README.md)
 
 </details>
 

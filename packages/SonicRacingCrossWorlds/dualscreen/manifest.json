@@ -1,0 +1,506 @@
+{
+ "format": 1,
+ "title_id": "01006E001823C000",
+ "name": "Sonic Racing CrossWorlds dual screen",
+ "min_runtime": 23,
+ "requires_module": true,
+ "module": {
+  "abi": 1,
+  "build_ids": [
+   "D2B8094093CE27AE"
+  ],
+  "libraries": {
+   "android-arm64-v8a": {
+    "path": "modules/android-arm64-v8a/01006E001823C000.so",
+    "sha256": "032c5ce5c2c09aa0cb75fddcae1d361e2d763c55f8496fbdc2816b205fb73cf4"
+   }
+  }
+ },
+ "canvas_w": 1240,
+ "canvas_h": 1080,
+ "background": "#FF0A0E24",
+ "font": "sysfont:nintendo_udsg-r_std_003",
+ "font_atlas": "module:cw:font",
+ "_contract": "Module values: cw.race / cw.menu (page), race.time / race.pos / race.of / race.lap / race.rings, map.key (the traced course picture), d0..d11.{v,me,x,y,n,badge} (map markers in rank order), s0..s11.{v,me,rank,name,lap,rings,badge} (standings), menu.last",
+ "page_binds": [
+  {
+   "point": "cw.race",
+   "equals": 1,
+   "when_equal": {
+    "page": "race",
+    "transition": "fade",
+    "duration_ms": 250
+   }
+  },
+  {
+   "point": "cw.menu",
+   "equals": 1,
+   "when_equal": {
+    "page": "menu",
+    "transition": "none"
+   }
+  }
+ ],
+ "pages": [
+  {
+   "id": "launch",
+   "widgets": [
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      0,
+      1240,
+      1080
+     ],
+     "color": "#FF0A0E24",
+     "bg": "#FF0A0E24"
+    },
+    {
+     "type": "image",
+     "rect": [
+      0,
+      0,
+      1240,
+      1080
+     ],
+     "src": "module:cw:art:splash"
+    }
+   ]
+  },
+  {
+   "id": "menu",
+   "widgets": [
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      0,
+      1240,
+      1080
+     ],
+     "color": "#FF0A0E24",
+     "bg": "#FF0A0E24"
+    },
+    {
+     "type": "image",
+     "rect": [
+      0,
+      0,
+      1240,
+      1080
+     ],
+     "src": "module:cw:art:splash"
+    }
+   ]
+  },
+  {
+   "id": "race",
+   "widgets": [
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      0,
+      1240,
+      1080
+     ],
+     "color": "#FFF2F2F2",
+     "bg": "#FFF2F2F2"
+    },
+    {
+     "type": "image",
+     "rect": [
+      400,
+      0,
+      840,
+      1080
+     ],
+     "src_bind": "map.key"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      0,
+      100,
+      88
+     ],
+     "color": "#FFD9DDE3",
+     "need_bind": "s{i}.v",
+     "repeat": 12,
+     "repeat_dy": 90,
+     "bg": "#FFD9DDE3"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      100,
+      0,
+      300,
+      88
+     ],
+     "color": "#FFFFFFFF",
+     "need_bind": "s{i}.v",
+     "repeat": 12,
+     "repeat_dy": 90,
+     "bg": "#FFFFFFFF"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      0,
+      400,
+      88
+     ],
+     "color": "#FFFFD54F",
+     "need_bind": "s{i}.me",
+     "repeat": 12,
+     "repeat_dy": 90,
+     "bg": "#FFFFD54F"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      100,
+      0,
+      6,
+      88
+     ],
+     "color": "#FFB8BEC7",
+     "need_bind": "s{i}.v",
+     "repeat": 12,
+     "repeat_dy": 90,
+     "bg": "#FFB8BEC7"
+    },
+    {
+     "type": "label",
+     "rect": [
+      50,
+      18,
+      0,
+      0
+     ],
+     "text_scale": 12,
+     "color": "#FF2B2F36",
+     "align": "center",
+     "text": "{i+1}",
+     "need_bind": "s{i}.v",
+     "outline": "#FFFFFFFF",
+     "outline_px": 3,
+     "repeat": 12,
+     "repeat_dy": 90
+    },
+    {
+     "type": "image",
+     "rect": [
+      116,
+      6,
+      76,
+      76
+     ],
+     "src_bind": "s{i}.badge",
+     "need_bind": "s{i}.v",
+     "repeat": 12,
+     "repeat_dy": 90
+    },
+    {
+     "type": "image",
+     "rect": [
+      116,
+      6,
+      76,
+      76
+     ],
+     "src_bind": "s{i}.icon",
+     "need_bind": "s{i}.v",
+     "repeat": 12,
+     "repeat_dy": 90
+    },
+    {
+     "type": "label",
+     "rect": [
+      202,
+      14,
+      140,
+      0
+     ],
+     "text_scale": 6,
+     "color": "#FF2B2F36",
+     "align": "left",
+     "bind_text": "s{i}.name",
+     "need_bind": "s{i}.v",
+     "repeat": 12,
+     "repeat_dy": 90,
+     "wrap_width": 192,
+     "fit_text": true,
+     "text_min_scale": 4,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      202,
+      52,
+      140,
+      0
+     ],
+     "text_scale": 5,
+     "color": "#FF6B7280",
+     "align": "left",
+     "bind_text": "s{i}.lap",
+     "need_bind": "s{i}.v",
+     "repeat": 12,
+     "repeat_dy": 90
+    },
+    {
+     "type": "image",
+     "rect": [
+      374,
+      -26,
+      52,
+      52
+     ],
+     "src_bind": "d{i}.badge",
+     "need_bind": "d{i}.v",
+     "x_bind": "d{i}.x",
+     "y_bind": "d{i}.y",
+     "repeat": 12
+    },
+    {
+     "type": "image",
+     "rect": [
+      374,
+      -26,
+      52,
+      52
+     ],
+     "src_bind": "d{i}.icon",
+     "need_bind": "d{i}.v",
+     "x_bind": "d{i}.x",
+     "y_bind": "d{i}.y",
+     "repeat": 12
+    },
+    {
+     "type": "image",
+     "rect": [
+      360,
+      -40,
+      80,
+      80
+     ],
+     "src": "module:cw:dotme",
+     "need_bind": "d{i}.me",
+     "x_bind": "d{i}.x",
+     "y_bind": "d{i}.y",
+     "repeat": 12
+    },
+    {
+     "type": "image",
+     "rect": [
+      368,
+      -32,
+      64,
+      64
+     ],
+     "src_bind": "d{i}.badge",
+     "need_bind": "d{i}.me",
+     "x_bind": "d{i}.x",
+     "y_bind": "d{i}.y",
+     "repeat": 12
+    },
+    {
+     "type": "image",
+     "rect": [
+      368,
+      -32,
+      64,
+      64
+     ],
+     "src_bind": "d{i}.icon",
+     "need_bind": "d{i}.me",
+     "x_bind": "d{i}.x",
+     "y_bind": "d{i}.y",
+     "repeat": 12
+    },
+    {
+     "type": "rect",
+     "rect": [
+      412,
+      912,
+      236,
+      156
+     ],
+     "color": "#FF5C636D",
+     "bg": "#FF5C636D"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      418,
+      918,
+      224,
+      144
+     ],
+     "color": "#FF4A5059",
+     "bg": "#FF4A5059"
+    },
+    {
+     "type": "label",
+     "rect": [
+      530,
+      950,
+      0,
+      0
+     ],
+     "text_scale": 16,
+     "color": "#FFFFC21A",
+     "align": "center",
+     "bind_text": "race.pos",
+     "outline": "#FF1A1A1A",
+     "outline_px": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      992,
+      820,
+      236,
+      248
+     ],
+     "color": "#FFFFC21A",
+     "bg": "#FFFFC21A",
+     "on_tap": "use_item",
+     "id": "itembox"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      998,
+      826,
+      224,
+      236
+     ],
+     "color": "#FF2B2F36",
+     "bg": "#FF2B2F36"
+    },
+    {
+     "type": "image",
+     "rect": [
+      998,
+      832,
+      224,
+      224
+     ],
+     "src_bind": "item.icon",
+     "need_bind": "item.pic"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1110,
+      924,
+      0,
+      0
+     ],
+     "text_scale": 7,
+     "color": "#FFFFFFFF",
+     "align": "center",
+     "bind_text": "item.name",
+     "need_bind": "item.txt",
+     "wrap_width": 212,
+     "fit_text": true,
+     "text_min_scale": 4,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      1110,
+      898,
+      0,
+      0
+     ],
+     "text_scale": 18,
+     "color": "#FFFFD54F",
+     "align": "center",
+     "text": "?",
+     "need_bind": "item.roll"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1110,
+      928,
+      0,
+      0
+     ],
+     "text_scale": 6,
+     "color": "#FF8A93A3",
+     "align": "center",
+     "text": "ITEM",
+     "need_bind": "item.none"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      660,
+      912,
+      236,
+      156
+     ],
+     "color": "#FF5C636D",
+     "bg": "#FF5C636D"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      666,
+      918,
+      224,
+      144
+     ],
+     "color": "#FF4A5059",
+     "bg": "#FF4A5059"
+    },
+    {
+     "type": "label",
+     "rect": [
+      778,
+      932,
+      0,
+      0
+     ],
+     "text_scale": 8,
+     "color": "#FFE6E8EB",
+     "align": "center",
+     "bind_text": "race.lap"
+    },
+    {
+     "type": "label",
+     "rect": [
+      778,
+      996,
+      0,
+      0
+     ],
+     "text_scale": 8,
+     "color": "#FFFFFFFF",
+     "align": "center",
+     "bind_text": "race.time"
+    }
+   ]
+  }
+ ],
+ "actions": {
+  "use_item": {
+   "kind": "button",
+   "button": "L",
+   "frames": 4
+  }
+ },
+ "preload": [
+  "module:cw:art:splash"
+ ]
+}
