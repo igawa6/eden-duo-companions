@@ -152,6 +152,7 @@ def label(rect, text=None, bind_text=None, scale=6, color=DARK, **kw):
 # scale) is the module-measured width of that text (lp.t.<key>.w<scale>) for x_bind; tsum() a row of
 # them added up. The generator writes the registry into native/modules/lp_strings_data.h.
 import lp_strings as LS  # noqa: E402  (tools/luminescent-platinum, next to this file)
+from wide_layout import add_wide_layout  # noqa: E402
 
 STRINGS = LS.load()
 USED: dict[str, None] = {}
@@ -3168,6 +3169,7 @@ def main():
     d = PKG / "dualscreen"
     d.mkdir(parents=True, exist_ok=True)
     m = manifest()
+    add_wide_layout(m)
     for spec in args.lib:
         platform, path = spec.split("=", 1)
         data = Path(path).read_bytes()
