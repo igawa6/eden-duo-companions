@@ -2035,3 +2035,14 @@ if(BUILD_TESTING AND NOT ANDROID)
             COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/ff6/test_manifest.py")
     endif()
 endif()
+
+# Sonic Racing CrossWorlds update 2.00 (main D2B8094093CE27AE8C624765C054360F): race standings with the racers' portraits,
+# the course map traced from where the racers drive, position, lap and time, and key art on the menu pages. The race is read
+# through the engine's own reflection (GUObjectArray and FNamePool at fixed places in main for this build; fields by name).
+# Pictures come from the player's own paks (UE pak v11, AES-256 via tiny-AES, Oodle via the vendored ooz, BC7 via bcdec);
+# text uses the console's shared font through stb_truetype. The pak key is read from the running game; none is stored.
+set_source_files_properties(third_party/tiny_aes/aes.c PROPERTIES COMPILE_OPTIONS "-w")
+dsmod_add_module(dsmod-crossworlds EXCLUDE_FROM_ALL
+    TITLE 01006E001823C000
+    SOURCES 01006E001823C000.cpp cw_assets.h third_party/tiny_aes/aes.c ${DQ3_OOZ_SOURCES}
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions)
