@@ -64,6 +64,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 44 | [The Legend of Zelda: Tears of the Kingdom Purah Pad](#the-legend-of-zelda-tears-of-the-kingdom-purah-pad) | `0100F2C0115B6000` | 1.2.0, 1.4.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/tears-of-the-kingdom-purah-pad-1.0.0-sickops.2) | ⭐<br><a href="https://ko-fi.com/sickops"><img src="https://img.shields.io/badge/Sickops-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Support Sickops on Ko-fi"></a> |
 | 45 | [Xenoblade Chronicles 3](#xenoblade-chronicles-3) | `010074F013262000` | 2.2.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/xenoblade-chronicles-3-1.0.0) | ⭐<br><a href="https://github.com/arlomonroe"><img src="https://img.shields.io/badge/arlomonroe-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="arlomonroe"></a> |
 | 46 | [FINAL FANTASY VI (Pixel Remaster)](#final-fantasy-vi-pixel-remaster) | `0100AA001415E000` | update v458752 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-vi-pixel-remaster-1.0.1) | ⭐<br><a href="https://github.com/blocker-3"><img src="https://img.shields.io/badge/blocker--3-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="blocker-3"></a> |
+| 47 | [Sonic Racing CrossWorlds](#sonic-racing-crossworlds) | `01006E001823C000` | 2.00 | — | ⭐<br><a href="https://github.com/aaron4567891-prog"><img src="https://img.shields.io/badge/aaron4567891--prog-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="aaron4567891-prog"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1563,6 +1564,25 @@ A status page for the second screen (with battle input: tap a command, spell, it
 
 The companion ships no game art or text: the waiting page's illustration and the map pictures come from your own game at run time. Its Fira Sans font is under the SIL OFL 1.1.
 Contributed by [blocker-3](https://github.com/blocker-3). Code: GPL-3.0-or-later. [Build and test](packages/FinalFantasyVI/README.md)
+
+</details>
+
+---
+
+## Sonic Racing CrossWorlds
+
+<details>
+<summary>Details</summary>
+
+`01006E001823C000` · game update 2.00 (build `D2B8094093CE27AE`) · companion 0.6.5 · runtime 23
+
+A race page for the second screen: every racer in order with portrait, full name, lap and rings; the course map with the racers on it, traced from where they drive; your position, lap and race time; and the item box (tap to use an item, the same as L). The menus show the game's key art and logo. While the second screen is shown, the game's own course map on the first screen is hidden; without one it is put back. Nothing else is written to the game.
+
+The companion ships no game art or text: portraits, key art and logo come from your own paks at run time, with the pak key read from the running game. Update 2.00 only; on other builds the module does not load.
+
+Tested on Peanuts Native on an AYN Thor (0.6.4; 0.6.5 adds putting the course map back without a second screen); not tested on Eden Duo.
+
+Contributed by [aaron4567891-prog](https://github.com/aaron4567891-prog). Code: GPL-3.0-or-later. [Build](packages/SonicRacingCrossWorlds/README.md)
 
 </details>
 
