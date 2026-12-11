@@ -11,7 +11,7 @@ import argparse, json, struct, sys
 ap = argparse.ArgumentParser()
 ap.add_argument("plan")
 ap.add_argument("main", nargs="?")
-ap.add_argument("--title")
+ap.add_argument("--title", default="010065301A2E0000")
 a = ap.parse_args()
 p = json.load(open(a.plan))
 assert p["format"] == 2

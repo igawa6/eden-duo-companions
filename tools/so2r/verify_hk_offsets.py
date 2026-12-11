@@ -3,12 +3,14 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Check the SO2R HK offsets header against the HK script.json / il2cpp.h.
 
-    python3 tools/so2r/verify_hk_offsets.py --group {core,party,map,missions,battle,hud,all}
+    python3 tools/so2r/verify_hk_offsets.py --group {core,party,map,missions,battle,all} \
+        [--script FILE] [--il2cpp FILE] [--header FILE] [--main FILE]
 
 Environment:
     SO2R_HK_SCRIPT  default /tmp/opencode/so2r-hk/il2cpp-update/script.json
     SO2R_HK_IL2CPP  default /tmp/opencode/so2r-hk/il2cpp-update/il2cpp.h
     SO2R_HK_HEADER  default native/modules/so2r/so2r_offsets_hk.h
+    SO2R_HK_MAIN    default /tmp/opencode/so2r-hk/dump-update/exefs/main
 """
 import argparse
 import json
@@ -338,9 +340,22 @@ GROUPS = {
 
 
 def main():
+    global SCRIPT, IL2CPP, HEADER, MAIN
     ap = argparse.ArgumentParser()
     ap.add_argument("--group", default="all", help="core,party,map,missions,battle,all (comma-separated)")
+    ap.add_argument("--script", type=Path, help="HK script.json (default: $SO2R_HK_SCRIPT or /tmp path)")
+    ap.add_argument("--il2cpp", type=Path, help="HK il2cpp.h (default: $SO2R_HK_IL2CPP or /tmp path)")
+    ap.add_argument("--header", type=Path, help="offsets header (default: native/modules/so2r/so2r_offsets_hk.h)")
+    ap.add_argument("--main", type=Path, help="HK NSO main (default: $SO2R_HK_MAIN or /tmp path)")
     a = ap.parse_args()
+    if a.script:
+        SCRIPT = a.script
+    if a.il2cpp:
+        IL2CPP = a.il2cpp
+    if a.header:
+        HEADER = a.header
+    if a.main:
+        MAIN = a.main
     if not SCRIPT.is_file():
         raise SystemExit(f"missing HK script.json: {SCRIPT}")
     values = read_header()

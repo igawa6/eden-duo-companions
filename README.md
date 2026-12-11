@@ -64,6 +64,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 44 | [The Legend of Zelda: Tears of the Kingdom Purah Pad](#the-legend-of-zelda-tears-of-the-kingdom-purah-pad) | `0100F2C0115B6000` | 1.2.0, 1.4.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/tears-of-the-kingdom-purah-pad-1.0.0-sickops.2) | ⭐<br><a href="https://ko-fi.com/sickops"><img src="https://img.shields.io/badge/Sickops-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Support Sickops on Ko-fi"></a> |
 | 45 | [Xenoblade Chronicles 3](#xenoblade-chronicles-3) | `010074F013262000` | 2.2.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/xenoblade-chronicles-3-1.0.0) | ⭐<br><a href="https://github.com/arlomonroe"><img src="https://img.shields.io/badge/arlomonroe-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="arlomonroe"></a> |
 | 46 | [FINAL FANTASY VI (Pixel Remaster)](#final-fantasy-vi-pixel-remaster) | `0100AA001415E000` | update v458752 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-vi-pixel-remaster-1.0.1) | ⭐<br><a href="https://github.com/blocker-3"><img src="https://img.shields.io/badge/blocker--3-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="blocker-3"></a> |
+| 47 | [Star Ocean: The Second Story R (HK)](#star-ocean-the-second-story-r-hk) | `0100C5601A2E2000` | 1.1.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/star-ocean-hk-1.0.0) | ⭐<br><a href="https://github.com/Meepoljdx"><img src="https://img.shields.io/badge/Meepoljdx-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Meepoljdx"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1115,6 +1116,28 @@ Use **NCE**, not JIT: it was developed and tested with NCE only.
 The companion ships no game art: every picture, the game's fonts and the words are read from your own game files. The Hide HUD switch follows the Dave the Diver companion's approach.
 
 Requires Eden Duo 1.3.2.2 or newer (runtime 22). Game version 1.1.0 only.
+
+<a id="star-ocean-the-second-story-r-hk"></a>
+
+## Star Ocean: The Second Story R (HK)
+
+⭐ <a href="https://github.com/Meepoljdx"><img src="https://img.shields.io/badge/Meepoljdx-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Meepoljdx"></a>
+
+`0100C5601A2E2000` · game version 1.1.0 · companion 1.0.0 (by Meepoljdx)
+
+The Hong Kong release of Star Ocean: The Second Story R, with the same party, Guide Map, missions and battle pages as the US companion, in Simplified Chinese and the game's own font.
+
+- **Party.** The roster in the Party Formation look, status, equipment, Special Arts/Spells and Skills; tapping opens the game's own screens.
+- **Guide Map.** The game's minimap or world map with the player's position and icons, place and floor names, the next objective, the battle party bar and shortcuts.
+- **Missions.** Challenge Missions in the four rank tabs and Guild Missions with progress; tapping one opens it in the game's Missions menu.
+- **Battle.** The controlled member, the other members' cards, ailments, the bonus gauge, Assault Action members and the battle buttons with the game's own icons.
+- **Hide HUD (optional).** Hides selected top-screen HUD pieces while the companion shows them; switching it off restores them.
+
+Use **NCE**, not JIT. The companion ships no game art: pictures, fonts and text are read from your own game files. Requires Eden Duo with runtime 22 or newer. The HK release is a separate SKU from the US package.
+
+[Full feature list and installation](packages/StarOceanTheSecondStoryRHK/README.md)
+
+---
 
 <a id="pokemon-legends-za"></a>
 
