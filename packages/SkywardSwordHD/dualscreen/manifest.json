@@ -17,6 +17,10 @@
  "load_plan_module": "main",
  "canvas_w": 1240,
  "canvas_h": 1080,
+ "canvas_wide": {
+  "w": 1440,
+  "h": 1080
+ },
  "background": "#FF2F3225",
  "nav": false,
  "module_tick_hidden": false,
@@ -7658,6 +7662,12 @@
       0,
       1240,
       1080
+     ],
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
      ]
     },
     {
@@ -7668,6 +7678,12 @@
       266,
       440,
       560
+     ],
+     "rect_alt": [
+      500,
+      266,
+      440,
+      560
      ]
     },
     {
@@ -7675,6 +7691,12 @@
      "src": "module:sshd:txt/title/34/Skyward Sword HD",
      "rect": [
       344,
+      900,
+      552,
+      67
+     ],
+     "rect_alt": [
+      444,
       900,
       552,
       67
@@ -7692,7 +7714,13 @@
      "color": "#00000000",
      "frame": 0,
      "input_block": true,
-     "need_bind": "ui.wrong_build"
+     "need_bind": "ui.wrong_build",
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "label",
@@ -7705,7 +7733,13 @@
      "text_scale": 6,
      "color": "#FFE6D29C",
      "need_bind": "ui.wrong_build",
-     "text": "This companion supports"
+     "text": "This companion supports",
+     "rect_alt": [
+      444,
+      470,
+      552,
+      40
+     ]
     },
     {
      "type": "label",
@@ -7718,7 +7752,13 @@
      "text_scale": 6,
      "color": "#FFE6D29C",
      "need_bind": "ui.wrong_build",
-     "text": "Skyward Sword HD 1.0.1 only"
+     "text": "Skyward Sword HD 1.0.1 only",
+     "rect_alt": [
+      396,
+      530,
+      648,
+      40
+     ]
     }
    ]
   },
@@ -7733,6 +7773,12 @@
       0,
       0,
       1240,
+      1080
+     ],
+     "rect_alt": [
+      0,
+      0,
+      1440,
       1080
      ]
     },
@@ -7757,7 +7803,13 @@
       84
      ],
      "need_bind": "stage.show_F401",
-     "image_bind": "sshd.fmap.src"
+     "image_bind": "sshd.fmap.src",
+     "rect_alt": [
+      370,
+      80,
+      700,
+      700
+     ]
     },
     {
      "type": "map",
@@ -7779,7 +7831,13 @@
       84,
       84
      ],
-     "need_bind": "stage.show_F000"
+     "need_bind": "stage.show_F000",
+     "rect_alt": [
+      370,
+      80,
+      700,
+      700
+     ]
     },
     {
      "type": "map",
@@ -7801,7 +7859,13 @@
       84,
       84
      ],
-     "need_bind": "stage.show_F100"
+     "need_bind": "stage.show_F100",
+     "rect_alt": [
+      370,
+      80,
+      700,
+      700
+     ]
     },
     {
      "type": "map",
@@ -7823,7 +7887,13 @@
       84,
       84
      ],
-     "need_bind": "stage.show_F200"
+     "need_bind": "stage.show_F200",
+     "rect_alt": [
+      370,
+      80,
+      700,
+      700
+     ]
     },
     {
      "type": "map",
@@ -7846,7 +7916,13 @@
       84
      ],
      "need_bind": "stage.show_F300",
-     "image_bind": "sshd.fmap.src"
+     "image_bind": "sshd.fmap.src",
+     "rect_alt": [
+      370,
+      80,
+      700,
+      700
+     ]
     },
     {
      "type": "map",
@@ -7868,7 +7944,13 @@
       84,
       84
      ],
-     "need_bind": "stage.show_F301"
+     "need_bind": "stage.show_F301",
+     "rect_alt": [
+      370,
+      80,
+      700,
+      700
+     ]
     },
     {
      "type": "map",
@@ -7890,7 +7972,13 @@
       84,
       84
      ],
-     "need_bind": "stage.show_F302"
+     "need_bind": "stage.show_F302",
+     "rect_alt": [
+      370,
+      80,
+      700,
+      700
+     ]
     },
     {
      "type": "map",
@@ -7912,7 +8000,13 @@
       84,
       84
      ],
-     "need_bind": "stage.show_F303"
+     "need_bind": "stage.show_F303",
+     "rect_alt": [
+      370,
+      80,
+      700,
+      700
+     ]
     },
     {
      "type": "map",
@@ -7934,7 +8028,13 @@
       84,
       84
      ],
-     "need_bind": "stage.show_F301_4"
+     "need_bind": "stage.show_F301_4",
+     "rect_alt": [
+      370,
+      80,
+      700,
+      700
+     ]
     },
     {
      "type": "map",
@@ -7957,7 +8057,13 @@
       84
      ],
      "need_bind": "stage.show_F301_1",
-     "image_bind": "sshd.fmap.src"
+     "image_bind": "sshd.fmap.src",
+     "rect_alt": [
+      370,
+      80,
+      700,
+      700
+     ]
     },
     {
      "type": "map",
@@ -7980,7 +8086,13 @@
       84
      ],
      "need_bind": "stage.show_D100",
-     "image_bind": "sshd.dmap.src"
+     "image_bind": "sshd.dmap.src",
+     "rect_alt": [
+      370,
+      80,
+      700,
+      700
+     ]
     },
     {
      "type": "map",
@@ -8003,7 +8115,13 @@
       84
      ],
      "need_bind": "stage.show_D200",
-     "image_bind": "sshd.dmap.src"
+     "image_bind": "sshd.dmap.src",
+     "rect_alt": [
+      370,
+      80,
+      700,
+      700
+     ]
     },
     {
      "type": "map",
@@ -8026,7 +8144,13 @@
       84
      ],
      "need_bind": "stage.show_D101",
-     "image_bind": "sshd.dmap.src"
+     "image_bind": "sshd.dmap.src",
+     "rect_alt": [
+      370,
+      80,
+      700,
+      700
+     ]
     },
     {
      "type": "map",
@@ -8049,7 +8173,13 @@
       84
      ],
      "need_bind": "stage.show_D201",
-     "image_bind": "sshd.dmap.src"
+     "image_bind": "sshd.dmap.src",
+     "rect_alt": [
+      370,
+      80,
+      700,
+      700
+     ]
     },
     {
      "type": "map",
@@ -8072,7 +8202,13 @@
       84
      ],
      "need_bind": "stage.show_D300",
-     "image_bind": "sshd.dmap.src"
+     "image_bind": "sshd.dmap.src",
+     "rect_alt": [
+      370,
+      80,
+      700,
+      700
+     ]
     },
     {
      "type": "map",
@@ -8095,7 +8231,13 @@
       84
      ],
      "need_bind": "stage.show_D301",
-     "image_bind": "sshd.dmap.src"
+     "image_bind": "sshd.dmap.src",
+     "rect_alt": [
+      370,
+      80,
+      700,
+      700
+     ]
     },
     {
      "type": "map",
@@ -8118,7 +8260,13 @@
       84
      ],
      "need_bind": "stage.show_D003",
-     "image_bind": "sshd.dmap.src"
+     "image_bind": "sshd.dmap.src",
+     "rect_alt": [
+      370,
+      80,
+      700,
+      700
+     ]
     },
     {
      "type": "map",
@@ -8140,7 +8288,13 @@
       84,
       84
      ],
-     "need_bind": "stage.show_F010r"
+     "need_bind": "stage.show_F010r",
+     "rect_alt": [
+      370,
+      80,
+      700,
+      700
+     ]
     },
     {
      "type": "map",
@@ -8162,7 +8316,13 @@
       84,
       84
      ],
-     "need_bind": "stage.show_S000"
+     "need_bind": "stage.show_S000",
+     "rect_alt": [
+      370,
+      80,
+      700,
+      700
+     ]
     },
     {
      "type": "map",
@@ -8184,7 +8344,13 @@
       84,
       84
      ],
-     "need_bind": "stage.show_S100"
+     "need_bind": "stage.show_S100",
+     "rect_alt": [
+      370,
+      80,
+      700,
+      700
+     ]
     },
     {
      "type": "map",
@@ -8206,7 +8372,13 @@
       84,
       84
      ],
-     "need_bind": "stage.show_S200"
+     "need_bind": "stage.show_S200",
+     "rect_alt": [
+      370,
+      80,
+      700,
+      700
+     ]
     },
     {
      "type": "map",
@@ -8228,7 +8400,13 @@
       84,
       84
      ],
-     "need_bind": "stage.show_S300"
+     "need_bind": "stage.show_S300",
+     "rect_alt": [
+      370,
+      80,
+      700,
+      700
+     ]
     },
     {
      "type": "map",
@@ -8251,7 +8429,13 @@
       84
      ],
      "need_bind": "stage.show_GEN",
-     "image_bind": "sshd.gen.src"
+     "image_bind": "sshd.gen.src",
+     "rect_alt": [
+      370,
+      80,
+      700,
+      700
+     ]
     },
     {
      "type": "map",
@@ -8273,7 +8457,13 @@
       84,
       84
      ],
-     "need_bind": "stage.is_F023"
+     "need_bind": "stage.is_F023",
+     "rect_alt": [
+      370,
+      80,
+      700,
+      700
+     ]
     },
     {
      "type": "rect",
@@ -8286,7 +8476,13 @@
      "bg": "#FFD9C48E",
      "color": "#00000000",
      "frame": 0,
-     "need_bind": "stage.blank"
+     "need_bind": "stage.blank",
+     "rect_alt": [
+      370,
+      80,
+      700,
+      700
+     ]
     },
     {
      "type": "image",
@@ -8301,6 +8497,12 @@
      "src_names": [
       "module:sshd:frame",
       "module:sshd:frame/pressed"
+     ],
+     "rect_alt": [
+      320,
+      30,
+      800,
+      800
      ]
     },
     {
@@ -8314,7 +8516,13 @@
      ],
      "need_bind": "stam.ring",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamtrack/372/392/%d"
+     "src_format": "module:sshd:stamtrack/372/392/%d",
+     "rect_alt": [
+      324,
+      34,
+      792,
+      792
+     ]
     },
     {
      "type": "image",
@@ -8332,7 +8540,13 @@
      ],
      "need_bind": "stam.s0",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8350,7 +8564,13 @@
      ],
      "need_bind": "stam.s1",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8368,7 +8588,13 @@
      ],
      "need_bind": "stam.s2",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8386,7 +8612,13 @@
      ],
      "need_bind": "stam.s3",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8404,7 +8636,13 @@
      ],
      "need_bind": "stam.s4",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8422,7 +8660,13 @@
      ],
      "need_bind": "stam.s5",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8440,7 +8684,13 @@
      ],
      "need_bind": "stam.s6",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8458,7 +8708,13 @@
      ],
      "need_bind": "stam.s7",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8476,7 +8732,13 @@
      ],
      "need_bind": "stam.s8",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8494,7 +8756,13 @@
      ],
      "need_bind": "stam.s9",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8512,7 +8780,13 @@
      ],
      "need_bind": "stam.s10",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8530,7 +8804,13 @@
      ],
      "need_bind": "stam.s11",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8548,7 +8828,13 @@
      ],
      "need_bind": "stam.s12",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8566,7 +8852,13 @@
      ],
      "need_bind": "stam.s13",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8584,7 +8876,13 @@
      ],
      "need_bind": "stam.s14",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8602,7 +8900,13 @@
      ],
      "need_bind": "stam.s15",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8620,7 +8924,13 @@
      ],
      "need_bind": "stam.s16",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8638,7 +8948,13 @@
      ],
      "need_bind": "stam.s17",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8656,7 +8972,13 @@
      ],
      "need_bind": "stam.s18",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8674,7 +8996,13 @@
      ],
      "need_bind": "stam.s19",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8692,7 +9020,13 @@
      ],
      "need_bind": "stam.s20",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8710,7 +9044,13 @@
      ],
      "need_bind": "stam.s21",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8728,7 +9068,13 @@
      ],
      "need_bind": "stam.s22",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8746,7 +9092,13 @@
      ],
      "need_bind": "stam.s23",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8764,7 +9116,13 @@
      ],
      "need_bind": "stam.s24",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8782,7 +9140,13 @@
      ],
      "need_bind": "stam.s25",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8800,7 +9164,13 @@
      ],
      "need_bind": "stam.s26",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8818,7 +9188,13 @@
      ],
      "need_bind": "stam.s27",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8836,7 +9212,13 @@
      ],
      "need_bind": "stam.s28",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8854,7 +9236,13 @@
      ],
      "need_bind": "stam.s29",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8872,7 +9260,13 @@
      ],
      "need_bind": "stam.s30",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8890,7 +9284,13 @@
      ],
      "need_bind": "stam.s31",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8908,7 +9308,13 @@
      ],
      "need_bind": "stam.s32",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8926,7 +9332,13 @@
      ],
      "need_bind": "stam.s33",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8944,7 +9356,13 @@
      ],
      "need_bind": "stam.s34",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8962,7 +9380,13 @@
      ],
      "need_bind": "stam.s35",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8980,7 +9404,13 @@
      ],
      "need_bind": "stam.s36",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -8998,7 +9428,13 @@
      ],
      "need_bind": "stam.s37",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9016,7 +9452,13 @@
      ],
      "need_bind": "stam.s38",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9034,7 +9476,13 @@
      ],
      "need_bind": "stam.s39",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9052,7 +9500,13 @@
      ],
      "need_bind": "stam.s40",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9070,7 +9524,13 @@
      ],
      "need_bind": "stam.s41",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9088,7 +9548,13 @@
      ],
      "need_bind": "stam.s42",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9106,7 +9572,13 @@
      ],
      "need_bind": "stam.s43",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9124,7 +9596,13 @@
      ],
      "need_bind": "stam.s44",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9142,7 +9620,13 @@
      ],
      "need_bind": "stam.s45",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9160,7 +9644,13 @@
      ],
      "need_bind": "stam.s46",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9178,7 +9668,13 @@
      ],
      "need_bind": "stam.s47",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9196,7 +9692,13 @@
      ],
      "need_bind": "stam.s48",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9214,7 +9716,13 @@
      ],
      "need_bind": "stam.s49",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9232,7 +9740,13 @@
      ],
      "need_bind": "stam.s50",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9250,7 +9764,13 @@
      ],
      "need_bind": "stam.s51",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9268,7 +9788,13 @@
      ],
      "need_bind": "stam.s52",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9286,7 +9812,13 @@
      ],
      "need_bind": "stam.s53",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9304,7 +9836,13 @@
      ],
      "need_bind": "stam.s54",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9322,7 +9860,13 @@
      ],
      "need_bind": "stam.s55",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9340,7 +9884,13 @@
      ],
      "need_bind": "stam.s56",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9358,7 +9908,13 @@
      ],
      "need_bind": "stam.s57",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9376,7 +9932,13 @@
      ],
      "need_bind": "stam.s58",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9394,7 +9956,13 @@
      ],
      "need_bind": "stam.s59",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9412,7 +9980,13 @@
      ],
      "need_bind": "stam.s60",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9430,7 +10004,13 @@
      ],
      "need_bind": "stam.s61",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9448,7 +10028,13 @@
      ],
      "need_bind": "stam.s62",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9466,7 +10052,13 @@
      ],
      "need_bind": "stam.s63",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9484,7 +10076,13 @@
      ],
      "need_bind": "stam.s64",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9502,7 +10100,13 @@
      ],
      "need_bind": "stam.s65",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9520,7 +10124,13 @@
      ],
      "need_bind": "stam.s66",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9538,7 +10148,13 @@
      ],
      "need_bind": "stam.s67",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9556,7 +10172,13 @@
      ],
      "need_bind": "stam.s68",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9574,7 +10196,13 @@
      ],
      "need_bind": "stam.s69",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9592,7 +10220,13 @@
      ],
      "need_bind": "stam.s70",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9610,7 +10244,13 @@
      ],
      "need_bind": "stam.s71",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9628,7 +10268,13 @@
      ],
      "need_bind": "stam.s72",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9646,7 +10292,13 @@
      ],
      "need_bind": "stam.s73",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9664,7 +10316,13 @@
      ],
      "need_bind": "stam.s74",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9682,7 +10340,13 @@
      ],
      "need_bind": "stam.s75",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9700,7 +10364,13 @@
      ],
      "need_bind": "stam.s76",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9718,7 +10388,13 @@
      ],
      "need_bind": "stam.s77",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9736,7 +10412,13 @@
      ],
      "need_bind": "stam.s78",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9754,7 +10436,13 @@
      ],
      "need_bind": "stam.s79",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9772,7 +10460,13 @@
      ],
      "need_bind": "stam.s80",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9790,7 +10484,13 @@
      ],
      "need_bind": "stam.s81",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9808,7 +10508,13 @@
      ],
      "need_bind": "stam.s82",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9826,7 +10532,13 @@
      ],
      "need_bind": "stam.s83",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9844,7 +10556,13 @@
      ],
      "need_bind": "stam.s84",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9862,7 +10580,13 @@
      ],
      "need_bind": "stam.s85",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9880,7 +10604,13 @@
      ],
      "need_bind": "stam.s86",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9898,7 +10628,13 @@
      ],
      "need_bind": "stam.s87",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9916,7 +10652,13 @@
      ],
      "need_bind": "stam.s88",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9934,7 +10676,13 @@
      ],
      "need_bind": "stam.s89",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9952,7 +10700,13 @@
      ],
      "need_bind": "stam.s90",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9970,7 +10724,13 @@
      ],
      "need_bind": "stam.s91",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -9988,7 +10748,13 @@
      ],
      "need_bind": "stam.s92",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -10006,7 +10772,13 @@
      ],
      "need_bind": "stam.s93",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -10024,7 +10796,13 @@
      ],
      "need_bind": "stam.s94",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -10042,7 +10820,13 @@
      ],
      "need_bind": "stam.s95",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -10060,7 +10844,13 @@
      ],
      "need_bind": "stam.s96",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -10078,7 +10868,13 @@
      ],
      "need_bind": "stam.s97",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -10096,7 +10892,13 @@
      ],
      "need_bind": "stam.s98",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
@@ -10114,13 +10916,25 @@
      ],
      "need_bind": "stam.s99",
      "bind": "sshd.stam.red",
-     "src_format": "module:sshd:stamseg/372/392/2150/%d"
+     "src_format": "module:sshd:stamseg/372/392/2150/%d",
+     "rect_alt": [
+      703,
+      36,
+      34,
+      25
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:compass",
      "rect": [
       746,
+      68,
+      150,
+      150
+     ],
+     "rect_alt": [
+      846,
       68,
       150,
       150
@@ -10135,7 +10949,13 @@
       64,
       64
      ],
-     "need_bind": "sshd.crystals.valid"
+     "need_bind": "sshd.crystals.valid",
+     "rect_alt": [
+      400,
+      20,
+      64,
+      64
+     ]
     },
     {
      "type": "image",
@@ -10149,7 +10969,13 @@
      "bind": "crystals.d0",
      "src_format": "module:sshd:digit/%d/44",
      "x_bind": "crystals.shift",
-     "need_bind": "crystals.show0"
+     "need_bind": "crystals.show0",
+     "rect_alt": [
+      466,
+      38,
+      33,
+      44
+     ]
     },
     {
      "type": "image",
@@ -10163,7 +10989,13 @@
      "bind": "crystals.d1",
      "src_format": "module:sshd:digit/%d/44",
      "x_bind": "crystals.shift",
-     "need_bind": "crystals.show1"
+     "need_bind": "crystals.show1",
+     "rect_alt": [
+      493,
+      38,
+      33,
+      44
+     ]
     },
     {
      "type": "image",
@@ -10174,7 +11006,13 @@
       64,
       64
      ],
-     "need_bind": "sshd.cubes.valid"
+     "need_bind": "sshd.cubes.valid",
+     "rect_alt": [
+      952,
+      26,
+      64,
+      64
+     ]
     },
     {
      "type": "image",
@@ -10187,7 +11025,13 @@
      ],
      "bind": "sshd.cubes",
      "src_format": "module:sshd:digit/%d/44",
-     "need_bind": "sshd.cubes.valid"
+     "need_bind": "sshd.cubes.valid",
+     "rect_alt": [
+      1018,
+      44,
+      33,
+      44
+     ]
     },
     {
      "type": "image",
@@ -10198,7 +11042,13 @@
       445,
       67
      ],
-     "need_bind": "stage.is_F401"
+     "need_bind": "stage.is_F401",
+     "rect_alt": [
+      498,
+      836,
+      445,
+      67
+     ]
     },
     {
      "type": "image",
@@ -10209,7 +11059,13 @@
       217,
       67
      ],
-     "need_bind": "stage.is_F000"
+     "need_bind": "stage.is_F000",
+     "rect_alt": [
+      612,
+      836,
+      217,
+      67
+     ]
     },
     {
      "type": "image",
@@ -10220,7 +11076,13 @@
       365,
       67
      ],
-     "need_bind": "stage.is_F100"
+     "need_bind": "stage.is_F100",
+     "rect_alt": [
+      538,
+      836,
+      365,
+      67
+     ]
     },
     {
      "type": "image",
@@ -10231,7 +11093,13 @@
       408,
       67
      ],
-     "need_bind": "stage.is_F200"
+     "need_bind": "stage.is_F200",
+     "rect_alt": [
+      516,
+      836,
+      408,
+      67
+     ]
     },
     {
      "type": "image",
@@ -10242,7 +11110,13 @@
       445,
       67
      ],
-     "need_bind": "stage.is_F300"
+     "need_bind": "stage.is_F300",
+     "rect_alt": [
+      498,
+      836,
+      445,
+      67
+     ]
     },
     {
      "type": "image",
@@ -10253,7 +11127,13 @@
       523,
       67
      ],
-     "need_bind": "stage.is_F301"
+     "need_bind": "stage.is_F301",
+     "rect_alt": [
+      459,
+      836,
+      523,
+      67
+     ]
     },
     {
      "type": "image",
@@ -10264,7 +11144,13 @@
       429,
       67
      ],
-     "need_bind": "stage.is_F302"
+     "need_bind": "stage.is_F302",
+     "rect_alt": [
+      506,
+      836,
+      429,
+      67
+     ]
     },
     {
      "type": "image",
@@ -10275,7 +11161,13 @@
       429,
       67
      ],
-     "need_bind": "stage.is_F303"
+     "need_bind": "stage.is_F303",
+     "rect_alt": [
+      506,
+      836,
+      429,
+      67
+     ]
     },
     {
      "type": "image",
@@ -10286,7 +11178,13 @@
       263,
       67
      ],
-     "need_bind": "stage.is_F301_4"
+     "need_bind": "stage.is_F301_4",
+     "rect_alt": [
+      589,
+      836,
+      263,
+      67
+     ]
     },
     {
      "type": "image",
@@ -10297,7 +11195,13 @@
       523,
       67
      ],
-     "need_bind": "stage.is_F301_1"
+     "need_bind": "stage.is_F301_1",
+     "rect_alt": [
+      459,
+      836,
+      523,
+      67
+     ]
     },
     {
      "type": "image",
@@ -10308,7 +11212,13 @@
       475,
       67
      ],
-     "need_bind": "stage.is_D100"
+     "need_bind": "stage.is_D100",
+     "rect_alt": [
+      483,
+      836,
+      475,
+      67
+     ]
     },
     {
      "type": "image",
@@ -10319,7 +11229,13 @@
       390,
       67
      ],
-     "need_bind": "stage.is_D200"
+     "need_bind": "stage.is_D200",
+     "rect_alt": [
+      525,
+      836,
+      390,
+      67
+     ]
     },
     {
      "type": "image",
@@ -10330,7 +11246,13 @@
       455,
       67
      ],
-     "need_bind": "stage.is_D101"
+     "need_bind": "stage.is_D101",
+     "rect_alt": [
+      493,
+      836,
+      455,
+      67
+     ]
     },
     {
      "type": "image",
@@ -10341,7 +11263,13 @@
       429,
       67
      ],
-     "need_bind": "stage.is_D201"
+     "need_bind": "stage.is_D201",
+     "rect_alt": [
+      506,
+      836,
+      429,
+      67
+     ]
     },
     {
      "type": "image",
@@ -10352,7 +11280,13 @@
       710,
       67
      ],
-     "need_bind": "stage.is_D300"
+     "need_bind": "stage.is_D300",
+     "rect_alt": [
+      365,
+      836,
+      710,
+      67
+     ]
     },
     {
      "type": "image",
@@ -10363,7 +11297,13 @@
       267,
       67
      ],
-     "need_bind": "stage.is_D301"
+     "need_bind": "stage.is_D301",
+     "rect_alt": [
+      587,
+      836,
+      267,
+      67
+     ]
     },
     {
      "type": "image",
@@ -10374,7 +11314,13 @@
       275,
       67
      ],
-     "need_bind": "stage.is_D003"
+     "need_bind": "stage.is_D003",
+     "rect_alt": [
+      583,
+      836,
+      275,
+      67
+     ]
     },
     {
      "type": "image",
@@ -10385,7 +11331,13 @@
       374,
       67
      ],
-     "need_bind": "stage.is_F010r"
+     "need_bind": "stage.is_F010r",
+     "rect_alt": [
+      533,
+      836,
+      374,
+      67
+     ]
     },
     {
      "type": "image",
@@ -10396,7 +11348,13 @@
       784,
       67
      ],
-     "need_bind": "stage.is_S000"
+     "need_bind": "stage.is_S000",
+     "rect_alt": [
+      328,
+      836,
+      784,
+      67
+     ]
     },
     {
      "type": "image",
@@ -10407,7 +11365,13 @@
       613,
       67
      ],
-     "need_bind": "stage.is_S100"
+     "need_bind": "stage.is_S100",
+     "rect_alt": [
+      414,
+      836,
+      613,
+      67
+     ]
     },
     {
      "type": "image",
@@ -10418,7 +11382,13 @@
       532,
       67
      ],
-     "need_bind": "stage.is_S200"
+     "need_bind": "stage.is_S200",
+     "rect_alt": [
+      454,
+      836,
+      532,
+      67
+     ]
     },
     {
      "type": "image",
@@ -10429,7 +11399,13 @@
       603,
       67
      ],
-     "need_bind": "stage.is_S300"
+     "need_bind": "stage.is_S300",
+     "rect_alt": [
+      419,
+      836,
+      603,
+      67
+     ]
     },
     {
      "type": "image",
@@ -10441,7 +11417,13 @@
       67
      ],
      "src_bind": "sshd.gen.title",
-     "need_bind": "gen.titled"
+     "need_bind": "gen.titled",
+     "rect_alt": [
+      340,
+      836,
+      760,
+      67
+     ]
     },
     {
      "type": "image",
@@ -10452,7 +11434,13 @@
       760,
       67
      ],
-     "need_bind": "stage.is_F023"
+     "need_bind": "stage.is_F023",
+     "rect_alt": [
+      340,
+      836,
+      760,
+      67
+     ]
     },
     {
      "type": "image",
@@ -10554,6 +11542,12 @@
       868,
       212,
       212
+     ],
+     "rect_alt": [
+      1228,
+      868,
+      212,
+      212
      ]
     },
     {
@@ -10565,7 +11559,13 @@
       156,
       156
      ],
-     "id": "l_socket"
+     "id": "l_socket",
+     "rect_alt": [
+      1248,
+      888,
+      156,
+      156
+     ]
     },
     {
      "type": "image",
@@ -10576,7 +11576,13 @@
       132,
       132
      ],
-     "need_bind": "sshd.l.eye"
+     "need_bind": "sshd.l.eye",
+     "rect_alt": [
+      1260,
+      900,
+      132,
+      132
+     ]
     },
     {
      "type": "image",
@@ -10589,13 +11595,25 @@
      ],
      "src_bind": "sshd.sword.src",
      "need_bind": "l.sword",
-     "rotate": 45
+     "rotate": 45,
+     "rect_alt": [
+      1301,
+      889,
+      50,
+      154
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:sq/DoButton/tr_lBtn_01",
      "rect": [
       1000,
+      840,
+      56,
+      56
+     ],
+     "rect_alt": [
+      1200,
       840,
       56,
       56
@@ -10610,7 +11628,13 @@
       64,
       64
      ],
-     "need_bind": "sshd.l.on"
+     "need_bind": "sshd.l.on",
+     "rect_alt": [
+      1364,
+      836,
+      64,
+      64
+     ]
     },
     {
      "type": "rect",
@@ -10623,13 +11647,25 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "l_toggle",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      1228,
+      868,
+      196,
+      196
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:plank/corner/196/196",
      "rect": [
       1028,
+      16,
+      212,
+      212
+     ],
+     "rect_alt": [
+      1228,
       16,
       212,
       212
@@ -10644,7 +11680,13 @@
       156,
       156
      ],
-     "id": "zr_socket"
+     "id": "zr_socket",
+     "rect_alt": [
+      1248,
+      36,
+      156,
+      156
+     ]
     },
     {
      "type": "image",
@@ -10656,7 +11698,13 @@
       132
      ],
      "src_bind": "sshd.sc0.src",
-     "need_bind": "sshd.sc0.on"
+     "need_bind": "sshd.sc0.on",
+     "rect_alt": [
+      1260,
+      48,
+      132,
+      132
+     ]
     },
     {
      "type": "image",
@@ -10669,7 +11717,13 @@
      ],
      "bind": "sshd.sc0.nd0",
      "src_format": "module:sshd:digit/%d/44",
-     "need_bind": "sc0.count"
+     "need_bind": "sc0.count",
+     "rect_alt": [
+      1354,
+      158,
+      33,
+      44
+     ]
     },
     {
      "type": "image",
@@ -10682,7 +11736,13 @@
      ],
      "bind": "sshd.sc0.nd1",
      "src_format": "module:sshd:digit/%d/44",
-     "need_bind": "sc0.count"
+     "need_bind": "sc0.count",
+     "rect_alt": [
+      1381,
+      158,
+      33,
+      44
+     ]
     },
     {
      "type": "rect",
@@ -10695,13 +11755,25 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "go_gear",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      1228,
+      16,
+      196,
+      196
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:sq/DoButton/tr_zrBtn_00",
      "rect": [
       1000,
+      184,
+      56,
+      56
+     ],
+     "rect_alt": [
+      1200,
       184,
       56,
       56
@@ -11000,7 +12072,13 @@
       220,
       220
      ],
-     "need_bind": "sshd.spin.busy"
+     "need_bind": "sshd.spin.busy",
+     "rect_alt": [
+      1216,
+      292,
+      220,
+      220
+     ]
     },
     {
      "type": "image",
@@ -11012,7 +12090,13 @@
       170
      ],
      "id": "spin_h_socket",
-     "need_bind": "sshd.sword.has"
+     "need_bind": "sshd.sword.has",
+     "rect_alt": [
+      1241,
+      317,
+      170,
+      170
+     ]
     },
     {
      "type": "image",
@@ -11023,7 +12107,13 @@
       100,
       100
      ],
-     "need_bind": "sshd.sword.has"
+     "need_bind": "sshd.sword.has",
+     "rect_alt": [
+      1276,
+      362,
+      100,
+      100
+     ]
     },
     {
      "type": "image",
@@ -11034,7 +12124,13 @@
       92,
       92
      ],
-     "need_bind": "sshd.sword.has"
+     "need_bind": "sshd.sword.has",
+     "rect_alt": [
+      1280,
+      294,
+      92,
+      92
+     ]
     },
     {
      "type": "image",
@@ -11045,7 +12141,13 @@
       216,
       64
      ],
-     "need_bind": "sshd.spin.refused"
+     "need_bind": "sshd.spin.refused",
+     "rect_alt": [
+      1212,
+      495,
+      216,
+      64
+     ]
     },
     {
      "type": "image",
@@ -11056,7 +12158,13 @@
       154,
       50
      ],
-     "need_bind": "sshd.spin.notnow"
+     "need_bind": "sshd.spin.notnow",
+     "rect_alt": [
+      1242,
+      500,
+      154,
+      50
+     ]
     },
     {
      "type": "image",
@@ -11067,7 +12175,13 @@
       170,
       50
      ],
-     "need_bind": "sshd.spin.putaway"
+     "need_bind": "sshd.spin.putaway",
+     "rect_alt": [
+      1234,
+      500,
+      170,
+      50
+     ]
     },
     {
      "type": "rect",
@@ -11082,7 +12196,13 @@
      "frame": 0,
      "on_tap": "spin_h",
      "haptic": "light",
-     "need_bind": "sshd.sword.has"
+     "need_bind": "sshd.sword.has",
+     "rect_alt": [
+      1228,
+      317,
+      196,
+      170
+     ]
     },
     {
      "type": "image",
@@ -11093,7 +12213,13 @@
       220,
       220
      ],
-     "need_bind": "sshd.spin.busy"
+     "need_bind": "sshd.spin.busy",
+     "rect_alt": [
+      1216,
+      568,
+      220,
+      220
+     ]
     },
     {
      "type": "image",
@@ -11105,7 +12231,13 @@
       170
      ],
      "id": "spin_v_socket",
-     "need_bind": "sshd.sword.has"
+     "need_bind": "sshd.sword.has",
+     "rect_alt": [
+      1241,
+      593,
+      170,
+      170
+     ]
     },
     {
      "type": "image",
@@ -11116,7 +12248,13 @@
       100,
       100
      ],
-     "need_bind": "sshd.sword.has"
+     "need_bind": "sshd.sword.has",
+     "rect_alt": [
+      1284,
+      638,
+      100,
+      100
+     ]
     },
     {
      "type": "image",
@@ -11127,7 +12265,13 @@
       46,
       46
      ],
-     "need_bind": "sshd.sword.has"
+     "need_bind": "sshd.sword.has",
+     "rect_alt": [
+      1245,
+      631,
+      46,
+      46
+     ]
     },
     {
      "type": "image",
@@ -11138,7 +12282,13 @@
       46,
       46
      ],
-     "need_bind": "sshd.sword.has"
+     "need_bind": "sshd.sword.has",
+     "rect_alt": [
+      1245,
+      679,
+      46,
+      46
+     ]
     },
     {
      "type": "image",
@@ -11149,7 +12299,13 @@
       216,
       64
      ],
-     "need_bind": "sshd.spin.refused"
+     "need_bind": "sshd.spin.refused",
+     "rect_alt": [
+      1212,
+      771,
+      216,
+      64
+     ]
     },
     {
      "type": "image",
@@ -11160,7 +12316,13 @@
       154,
       50
      ],
-     "need_bind": "sshd.spin.notnow"
+     "need_bind": "sshd.spin.notnow",
+     "rect_alt": [
+      1242,
+      776,
+      154,
+      50
+     ]
     },
     {
      "type": "image",
@@ -11171,7 +12333,13 @@
       170,
       50
      ],
-     "need_bind": "sshd.spin.putaway"
+     "need_bind": "sshd.spin.putaway",
+     "rect_alt": [
+      1234,
+      776,
+      170,
+      50
+     ]
     },
     {
      "type": "rect",
@@ -11186,7 +12354,13 @@
      "frame": 0,
      "on_tap": "spin_v",
      "haptic": "light",
-     "need_bind": "sshd.sword.has"
+     "need_bind": "sshd.sword.has",
+     "rect_alt": [
+      1228,
+      593,
+      196,
+      170
+     ]
     },
     {
      "type": "image",
@@ -11893,6 +13067,12 @@
       952,
       250,
       120
+     ],
+     "rect_alt": [
+      328,
+      952,
+      250,
+      120
      ]
     },
     {
@@ -11904,13 +13084,25 @@
       250,
       120
      ],
-     "need_bind": "press.3"
+     "need_bind": "press.3",
+     "rect_alt": [
+      328,
+      952,
+      250,
+      120
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:txt/choice/30/Gear",
      "rect": [
       292,
+      978,
+      119,
+      62
+     ],
+     "rect_alt": [
+      392,
       978,
       119,
       62
@@ -11927,13 +13119,25 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "go_gear",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      328,
+      930,
+      250,
+      134
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:choice/250/120/0",
      "rect": [
       495,
+      952,
+      250,
+      120
+     ],
+     "rect_alt": [
+      595,
       952,
       250,
       120
@@ -11948,13 +13152,25 @@
       250,
       120
      ],
-     "need_bind": "press.4"
+     "need_bind": "press.4",
+     "rect_alt": [
+      595,
+      952,
+      250,
+      120
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:txt/choice/30/Map",
      "rect": [
       566,
+      978,
+      105,
+      62
+     ],
+     "rect_alt": [
+      666,
       978,
       105,
       62
@@ -11971,13 +13187,25 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "go_map",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      595,
+      930,
+      250,
+      134
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:choice/250/120/0",
      "rect": [
       762,
+      952,
+      250,
+      120
+     ],
+     "rect_alt": [
+      862,
       952,
       250,
       120
@@ -11992,13 +13220,25 @@
       250,
       120
      ],
-     "need_bind": "press.5"
+     "need_bind": "press.5",
+     "rect_alt": [
+      862,
+      952,
+      250,
+      120
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:txt/choice/30/Bag",
      "rect": [
       840,
+      978,
+      92,
+      62
+     ],
+     "rect_alt": [
+      940,
       978,
       92,
       62
@@ -12015,7 +13255,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "go_gpouch",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      862,
+      930,
+      250,
+      134
+     ]
     },
     {
      "type": "rect",
@@ -12033,7 +13279,13 @@
      "on_swipe_down": "slash_down",
      "on_swipe_left": "slash_left",
      "on_swipe_right": "slash_right",
-     "need_bind": "stick.fallback"
+     "need_bind": "stick.fallback",
+     "rect_alt": [
+      220,
+      0,
+      1000,
+      916
+     ]
     },
     {
      "type": "rect",
@@ -12050,7 +13302,13 @@
      "min_zoom": 1,
      "max_zoom": 1,
      "view_idle_ms": 1,
-     "need_bind": "sshd.stick.ready"
+     "need_bind": "sshd.stick.ready",
+     "rect_alt": [
+      220,
+      0,
+      1000,
+      916
+     ]
     },
     {
      "type": "rect",
@@ -12098,7 +13356,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      637,
+      90,
+      166,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12111,7 +13375,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      604,
+      100,
+      232,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12124,7 +13394,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      579,
+      110,
+      282,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12137,7 +13413,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      558,
+      120,
+      324,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12150,7 +13432,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      540,
+      130,
+      360,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12163,7 +13451,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      525,
+      140,
+      390,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12176,7 +13470,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      510,
+      150,
+      420,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12189,7 +13489,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      498,
+      160,
+      444,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12202,7 +13508,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      486,
+      170,
+      468,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12215,7 +13527,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      476,
+      180,
+      488,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12228,7 +13546,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      466,
+      190,
+      508,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12241,7 +13565,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      457,
+      200,
+      526,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12254,7 +13584,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      448,
+      210,
+      544,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12267,7 +13603,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      440,
+      220,
+      560,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12280,7 +13622,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      433,
+      230,
+      574,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12293,7 +13641,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      427,
+      240,
+      586,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12306,7 +13660,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      420,
+      250,
+      600,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12319,7 +13679,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      415,
+      260,
+      610,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12332,7 +13698,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      409,
+      270,
+      622,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12345,7 +13717,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      404,
+      280,
+      632,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12358,7 +13736,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      400,
+      290,
+      640,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12371,7 +13755,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      396,
+      300,
+      648,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12384,7 +13774,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      392,
+      310,
+      656,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12397,7 +13793,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      388,
+      320,
+      664,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12410,7 +13812,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      385,
+      330,
+      670,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12423,7 +13831,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      382,
+      340,
+      676,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12436,7 +13850,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      380,
+      350,
+      680,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12449,7 +13869,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      378,
+      360,
+      684,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12462,7 +13888,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      376,
+      370,
+      688,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12475,7 +13907,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      374,
+      380,
+      692,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12488,7 +13926,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      373,
+      390,
+      694,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12501,7 +13945,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      372,
+      400,
+      696,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12514,7 +13964,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      373,
+      410,
+      696,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12527,7 +13983,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      373,
+      420,
+      696,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12540,7 +14002,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      373,
+      430,
+      696,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12553,7 +14021,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      373,
+      440,
+      696,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12566,7 +14040,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      373,
+      450,
+      695,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12579,7 +14059,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      373,
+      460,
+      694,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12592,7 +14078,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      374,
+      470,
+      692,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12605,7 +14097,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      376,
+      480,
+      688,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12618,7 +14116,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      378,
+      490,
+      684,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12631,7 +14135,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      380,
+      500,
+      680,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12644,7 +14154,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      382,
+      510,
+      676,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12657,7 +14173,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      385,
+      520,
+      670,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12670,7 +14192,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      388,
+      530,
+      664,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12683,7 +14211,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      392,
+      540,
+      656,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12696,7 +14230,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      396,
+      550,
+      648,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12709,7 +14249,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      400,
+      560,
+      640,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12722,7 +14268,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      404,
+      570,
+      632,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12735,7 +14287,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      409,
+      580,
+      622,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12748,7 +14306,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      415,
+      590,
+      610,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12761,7 +14325,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      420,
+      600,
+      600,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12774,7 +14344,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      427,
+      610,
+      586,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12787,7 +14363,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      433,
+      620,
+      574,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12800,7 +14382,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      440,
+      630,
+      560,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12813,7 +14401,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      448,
+      640,
+      544,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12826,7 +14420,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      457,
+      650,
+      526,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12839,7 +14439,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      466,
+      660,
+      508,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12852,7 +14458,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      476,
+      670,
+      488,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12865,7 +14477,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      486,
+      680,
+      468,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12878,7 +14496,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      498,
+      690,
+      444,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12891,7 +14515,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      510,
+      700,
+      420,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12904,7 +14534,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      525,
+      710,
+      390,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12917,7 +14553,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      540,
+      720,
+      360,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12930,7 +14572,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      558,
+      730,
+      324,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12943,7 +14591,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      579,
+      740,
+      282,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12956,7 +14610,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      604,
+      750,
+      232,
+      10
+     ]
     },
     {
      "type": "rect",
@@ -12969,7 +14629,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "sword_stab",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      637,
+      760,
+      166,
+      10
+     ]
     },
     {
      "type": "image",
@@ -13772,7 +15438,13 @@
       216,
       64
      ],
-     "need_bind": "sshd.swipe.refused"
+     "need_bind": "sshd.swipe.refused",
+     "rect_alt": [
+      612,
+      655,
+      216,
+      64
+     ]
     },
     {
      "type": "image",
@@ -13783,7 +15455,13 @@
       154,
       50
      ],
-     "need_bind": "sshd.swipe.refused"
+     "need_bind": "sshd.swipe.refused",
+     "rect_alt": [
+      642,
+      660,
+      154,
+      50
+     ]
     }
    ]
   },
@@ -13799,6 +15477,12 @@
       0,
       1240,
       1080
+     ],
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
      ]
     },
     {
@@ -13811,7 +15495,13 @@
      ],
      "bg": "#FFCEBE8D",
      "color": "#FF937544",
-     "frame": 4
+     "frame": 4,
+     "rect_alt": [
+      12,
+      12,
+      1416,
+      898
+     ]
     },
     {
      "type": "map",
@@ -13835,7 +15525,13 @@
      ],
      "pan_zoom": true,
      "min_zoom": 1.0,
-     "max_zoom": 4.0
+     "max_zoom": 4.0,
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      882
+     ]
     },
     {
      "type": "image",
@@ -13865,6 +15561,12 @@
       196,
       200,
       100
+     ],
+     "rect_alt": [
+      1204,
+      196,
+      200,
+      100
      ]
     },
     {
@@ -13876,13 +15578,25 @@
       200,
       100
      ],
-     "need_bind": "press.2"
+     "need_bind": "press.2",
+     "rect_alt": [
+      1204,
+      196,
+      200,
+      100
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:txt/choice/26/Reset",
      "rect": [
       1047,
+      216,
+      112,
+      54
+     ],
+     "rect_alt": [
+      1247,
       216,
       112,
       54
@@ -13901,13 +15615,25 @@
      "on_tap": "sky_reset",
      "haptic": "light",
      "select_group": "sshd.press",
-     "payload": 2
+     "payload": 2,
+     "rect_alt": [
+      1204,
+      190,
+      200,
+      112
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:compass",
      "rect": [
       1065,
+      21,
+      150,
+      150
+     ],
+     "rect_alt": [
+      1265,
       21,
       150,
       150
@@ -14022,6 +15748,12 @@
       952,
       596,
       120
+     ],
+     "rect_alt": [
+      16,
+      952,
+      696,
+      120
      ]
     },
     {
@@ -14033,7 +15765,13 @@
       596,
       120
      ],
-     "need_bind": "press.6"
+     "need_bind": "press.6",
+     "rect_alt": [
+      16,
+      952,
+      696,
+      120
+     ]
     },
     {
      "type": "image",
@@ -14042,6 +15780,12 @@
       250,
       976,
       127,
+      66
+     ],
+     "rect_alt": [
+      16,
+      976,
+      696,
       66
      ]
     },
@@ -14056,7 +15800,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "go_gear",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      16,
+      930,
+      696,
+      134
+     ]
     },
     {
      "type": "image",
@@ -14065,6 +15815,12 @@
       628,
       952,
       596,
+      120
+     ],
+     "rect_alt": [
+      728,
+      952,
+      696,
       120
      ]
     },
@@ -14077,7 +15833,13 @@
       596,
       120
      ],
-     "need_bind": "press.7"
+     "need_bind": "press.7",
+     "rect_alt": [
+      728,
+      952,
+      696,
+      120
+     ]
     },
     {
      "type": "image",
@@ -14086,6 +15848,12 @@
       876,
       976,
       98,
+      66
+     ],
+     "rect_alt": [
+      728,
+      976,
+      696,
       66
      ]
     },
@@ -14100,7 +15868,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "go_gpouch",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      728,
+      930,
+      696,
+      134
+     ]
     },
     {
      "type": "image",
@@ -14130,6 +15904,12 @@
       "#DDFFFFFF",
       "#EEFFFFFF",
       "#FFFFFFFF"
+     ],
+     "rect_alt": [
+      1046,
+      450,
+      171,
+      171
      ]
     },
     {
@@ -14161,7 +15941,13 @@
       "#EEFFFFFF",
       "#FFFFFFFF"
      ],
-     "src_bind": "sshd.dp.tsrc"
+     "src_bind": "sshd.dp.tsrc",
+     "rect_alt": [
+      1166,
+      470,
+      132,
+      132
+     ]
     },
     {
      "type": "image",
@@ -14191,6 +15977,12 @@
       "#DDFFFFFF",
       "#EEFFFFFF",
       "#FFFFFFFF"
+     ],
+     "rect_alt": [
+      1204,
+      628,
+      52,
+      52
      ]
     },
     {
@@ -14221,6 +16013,12 @@
       "#DDFFFFFF",
       "#EEFFFFFF",
       "#FFFFFFFF"
+     ],
+     "rect_alt": [
+      1185,
+      620,
+      104,
+      54
      ]
     },
     {
@@ -14251,6 +16049,12 @@
       "#DDFFFFFF",
       "#EEFFFFFF",
       "#FFFFFFFF"
+     ],
+     "rect_alt": [
+      1173,
+      620,
+      128,
+      54
      ]
     },
     {
@@ -14281,6 +16085,12 @@
       "#DDFFFFFF",
       "#EEFFFFFF",
       "#FFFFFFFF"
+     ],
+     "rect_alt": [
+      1186,
+      620,
+      102,
+      54
      ]
     },
     {
@@ -14311,6 +16121,12 @@
       "#DDFFFFFF",
       "#EEFFFFFF",
       "#FFFFFFFF"
+     ],
+     "rect_alt": [
+      1168,
+      668,
+      123,
+      123
      ]
     },
     {
@@ -14341,6 +16157,12 @@
       "#DDFFFFFF",
       "#EEFFFFFF",
       "#FFFFFFFF"
+     ],
+     "rect_alt": [
+      1168,
+      668,
+      123,
+      123
      ]
     },
     {
@@ -14371,6 +16193,12 @@
       "#DDFFFFFF",
       "#EEFFFFFF",
       "#FFFFFFFF"
+     ],
+     "rect_alt": [
+      1168,
+      668,
+      123,
+      123
      ]
     },
     {
@@ -14401,6 +16229,12 @@
       "#DDFFFFFF",
       "#EEFFFFFF",
       "#FFFFFFFF"
+     ],
+     "rect_alt": [
+      1168,
+      706,
+      70,
+      53
      ]
     },
     {
@@ -14431,6 +16265,12 @@
       "#DDFFFFFF",
       "#EEFFFFFF",
       "#FFFFFFFF"
+     ],
+     "rect_alt": [
+      1033,
+      633,
+      194,
+      194
      ]
     },
     {
@@ -14461,6 +16301,12 @@
       "#DDFFFFFF",
       "#EEFFFFFF",
       "#FFFFFFFF"
+     ],
+     "rect_alt": [
+      1168,
+      668,
+      123,
+      123
      ]
     },
     {
@@ -14491,6 +16337,12 @@
       "#DDFFFFFF",
       "#EEFFFFFF",
       "#FFFFFFFF"
+     ],
+     "rect_alt": [
+      1168,
+      668,
+      123,
+      123
      ]
     },
     {
@@ -14521,6 +16373,12 @@
       "#DDFFFFFF",
       "#EEFFFFFF",
       "#FFFFFFFF"
+     ],
+     "rect_alt": [
+      1294,
+      703,
+      99,
+      54
      ]
     },
     {
@@ -14551,6 +16409,12 @@
       "#DDFFFFFF",
       "#EEFFFFFF",
       "#FFFFFFFF"
+     ],
+     "rect_alt": [
+      1294,
+      703,
+      111,
+      54
      ]
     },
     {
@@ -14581,6 +16445,12 @@
       "#DDFFFFFF",
       "#EEFFFFFF",
       "#FFFFFFFF"
+     ],
+     "rect_alt": [
+      1182,
+      780,
+      95,
+      95
      ]
     },
     {
@@ -14611,6 +16481,12 @@
       "#DDFFFFFF",
       "#EEFFFFFF",
       "#FFFFFFFF"
+     ],
+     "rect_alt": [
+      1189,
+      786,
+      82,
+      82
      ]
     },
     {
@@ -14641,6 +16517,12 @@
       "#DDFFFFFF",
       "#EEFFFFFF",
       "#FFFFFFFF"
+     ],
+     "rect_alt": [
+      1191,
+      788,
+      78,
+      78
      ]
     },
     {
@@ -14671,6 +16553,12 @@
       "#DDFFFFFF",
       "#EEFFFFFF",
       "#FFFFFFFF"
+     ],
+     "rect_alt": [
+      1191,
+      788,
+      78,
+      78
      ]
     },
     {
@@ -14701,6 +16589,12 @@
       "#DDFFFFFF",
       "#EEFFFFFF",
       "#FFFFFFFF"
+     ],
+     "rect_alt": [
+      1191,
+      788,
+      78,
+      78
      ]
     },
     {
@@ -14731,6 +16625,12 @@
       "#DDFFFFFF",
       "#EEFFFFFF",
       "#FFFFFFFF"
+     ],
+     "rect_alt": [
+      1166,
+      780,
+      129,
+      85
      ]
     }
    ]
@@ -14747,6 +16647,12 @@
       0,
       1240,
       1080
+     ],
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
      ]
     },
     {
@@ -14759,7 +16665,13 @@
      ],
      "bg": "#FFCEBE8D",
      "color": "#FF937544",
-     "frame": 4
+     "frame": 4,
+     "rect_alt": [
+      12,
+      12,
+      1416,
+      900
+     ]
     },
     {
      "type": "map",
@@ -14785,7 +16697,13 @@
      "need_bind": "stage.show_F401",
      "pan_zoom": true,
      "min_zoom": 0.437,
-     "max_zoom": 2.52
+     "max_zoom": 2.52,
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      884
+     ]
     },
     {
      "type": "map",
@@ -14810,7 +16728,13 @@
      "need_bind": "stage.show_F000",
      "pan_zoom": true,
      "min_zoom": 0.375,
-     "max_zoom": 2.34
+     "max_zoom": 2.34,
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      884
+     ]
     },
     {
      "type": "map",
@@ -14835,7 +16759,13 @@
      "need_bind": "stage.show_F100",
      "pan_zoom": true,
      "min_zoom": 0.321,
-     "max_zoom": 2.0
+     "max_zoom": 2.0,
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      884
+     ]
     },
     {
      "type": "map",
@@ -14860,7 +16790,13 @@
      "need_bind": "stage.show_F200",
      "pan_zoom": true,
      "min_zoom": 0.149,
-     "max_zoom": 2.0
+     "max_zoom": 2.0,
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      884
+     ]
     },
     {
      "type": "map",
@@ -14886,7 +16822,13 @@
      "need_bind": "stage.show_F300",
      "pan_zoom": true,
      "min_zoom": 0.229,
-     "max_zoom": 2.0
+     "max_zoom": 2.0,
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      884
+     ]
     },
     {
      "type": "map",
@@ -14911,7 +16853,13 @@
      "need_bind": "stage.show_F301",
      "pan_zoom": true,
      "min_zoom": 0.425,
-     "max_zoom": 3.03
+     "max_zoom": 3.03,
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      884
+     ]
     },
     {
      "type": "map",
@@ -14936,7 +16884,13 @@
      "need_bind": "stage.show_F302",
      "pan_zoom": true,
      "min_zoom": 0.24,
-     "max_zoom": 2.0
+     "max_zoom": 2.0,
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      884
+     ]
     },
     {
      "type": "map",
@@ -14961,7 +16915,13 @@
      "need_bind": "stage.show_F303",
      "pan_zoom": true,
      "min_zoom": 0.788,
-     "max_zoom": 4.0
+     "max_zoom": 4.0,
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      884
+     ]
     },
     {
      "type": "map",
@@ -14986,7 +16946,13 @@
      "need_bind": "stage.show_F301_4",
      "pan_zoom": true,
      "min_zoom": 0.238,
-     "max_zoom": 2.0
+     "max_zoom": 2.0,
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      884
+     ]
     },
     {
      "type": "map",
@@ -15012,7 +16978,13 @@
      "need_bind": "stage.show_F301_1",
      "pan_zoom": true,
      "min_zoom": 0.092,
-     "max_zoom": 2.0
+     "max_zoom": 2.0,
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      884
+     ]
     },
     {
      "type": "map",
@@ -15038,7 +17010,13 @@
      "need_bind": "map.show_D100",
      "pan_zoom": true,
      "min_zoom": 0.343,
-     "max_zoom": 2.52
+     "max_zoom": 2.52,
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      884
+     ]
     },
     {
      "type": "map",
@@ -15064,7 +17042,13 @@
      "need_bind": "map.show_D100_away",
      "pan_zoom": true,
      "min_zoom": 0.343,
-     "max_zoom": 2.52
+     "max_zoom": 2.52,
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      884
+     ]
     },
     {
      "type": "map",
@@ -15090,7 +17074,13 @@
      "need_bind": "map.show_D200",
      "pan_zoom": true,
      "min_zoom": 0.277,
-     "max_zoom": 2.16
+     "max_zoom": 2.16,
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      884
+     ]
     },
     {
      "type": "map",
@@ -15116,7 +17106,13 @@
      "need_bind": "map.show_D200_away",
      "pan_zoom": true,
      "min_zoom": 0.277,
-     "max_zoom": 2.16
+     "max_zoom": 2.16,
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      884
+     ]
     },
     {
      "type": "map",
@@ -15142,7 +17138,13 @@
      "need_bind": "map.show_D101",
      "pan_zoom": true,
      "min_zoom": 0.454,
-     "max_zoom": 2.7
+     "max_zoom": 2.7,
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      884
+     ]
     },
     {
      "type": "map",
@@ -15168,7 +17170,13 @@
      "need_bind": "map.show_D101_away",
      "pan_zoom": true,
      "min_zoom": 0.454,
-     "max_zoom": 2.7
+     "max_zoom": 2.7,
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      884
+     ]
     },
     {
      "type": "map",
@@ -15194,7 +17202,13 @@
      "need_bind": "map.show_D201",
      "pan_zoom": true,
      "min_zoom": 0.318,
-     "max_zoom": 2.45
+     "max_zoom": 2.45,
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      884
+     ]
     },
     {
      "type": "map",
@@ -15220,7 +17234,13 @@
      "need_bind": "map.show_D201_away",
      "pan_zoom": true,
      "min_zoom": 0.318,
-     "max_zoom": 2.45
+     "max_zoom": 2.45,
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      884
+     ]
     },
     {
      "type": "map",
@@ -15246,7 +17266,13 @@
      "need_bind": "map.show_D300",
      "pan_zoom": true,
      "min_zoom": 0.329,
-     "max_zoom": 2.7
+     "max_zoom": 2.7,
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      884
+     ]
     },
     {
      "type": "map",
@@ -15272,7 +17298,13 @@
      "need_bind": "map.show_D300_away",
      "pan_zoom": true,
      "min_zoom": 0.329,
-     "max_zoom": 2.7
+     "max_zoom": 2.7,
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      884
+     ]
     },
     {
      "type": "map",
@@ -15298,7 +17330,13 @@
      "need_bind": "map.show_D301",
      "pan_zoom": true,
      "min_zoom": 0.505,
-     "max_zoom": 2.88
+     "max_zoom": 2.88,
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      884
+     ]
     },
     {
      "type": "map",
@@ -15324,7 +17362,13 @@
      "need_bind": "map.show_D301_away",
      "pan_zoom": true,
      "min_zoom": 0.505,
-     "max_zoom": 2.88
+     "max_zoom": 2.88,
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      884
+     ]
     },
     {
      "type": "map",
@@ -15350,7 +17394,13 @@
      "need_bind": "map.show_D003",
      "pan_zoom": true,
      "min_zoom": 0.48,
-     "max_zoom": 2.7
+     "max_zoom": 2.7,
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      884
+     ]
     },
     {
      "type": "map",
@@ -15376,7 +17426,13 @@
      "need_bind": "map.show_D003_away",
      "pan_zoom": true,
      "min_zoom": 0.48,
-     "max_zoom": 2.7
+     "max_zoom": 2.7,
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      884
+     ]
     },
     {
      "type": "map",
@@ -15401,7 +17457,13 @@
      "need_bind": "stage.show_F010r",
      "pan_zoom": true,
      "min_zoom": 1.0,
-     "max_zoom": 4.0
+     "max_zoom": 4.0,
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      884
+     ]
     },
     {
      "type": "map",
@@ -15426,7 +17488,13 @@
      "need_bind": "stage.show_S000",
      "pan_zoom": true,
      "min_zoom": 0.718,
-     "max_zoom": 4.0
+     "max_zoom": 4.0,
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      884
+     ]
     },
     {
      "type": "map",
@@ -15448,7 +17516,13 @@
       84,
       84
      ],
-     "need_bind": "stage.show_S100"
+     "need_bind": "stage.show_S100",
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      884
+     ]
     },
     {
      "type": "map",
@@ -15470,7 +17544,13 @@
       84,
       84
      ],
-     "need_bind": "stage.show_S200"
+     "need_bind": "stage.show_S200",
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      884
+     ]
     },
     {
      "type": "map",
@@ -15492,7 +17572,13 @@
       84,
       84
      ],
-     "need_bind": "stage.show_S300"
+     "need_bind": "stage.show_S300",
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      884
+     ]
     },
     {
      "type": "map",
@@ -15518,7 +17604,13 @@
      "need_bind": "map.show_GEN",
      "pan_zoom": true,
      "min_zoom": 0.564,
-     "max_zoom": 3.06
+     "max_zoom": 3.06,
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      884
+     ]
     },
     {
      "type": "map",
@@ -15544,7 +17636,13 @@
      "need_bind": "map.show_GEN_away",
      "pan_zoom": true,
      "min_zoom": 0.564,
-     "max_zoom": 3.06
+     "max_zoom": 3.06,
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      884
+     ]
     },
     {
      "type": "map",
@@ -15569,7 +17667,13 @@
      "need_bind": "stage.is_F023",
      "pan_zoom": true,
      "min_zoom": 0.56,
-     "max_zoom": 2.89
+     "max_zoom": 2.89,
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      884
+     ]
     },
     {
      "type": "image",
@@ -15613,7 +17717,13 @@
       217,
       67
      ],
-     "need_bind": "stage.is_F000"
+     "need_bind": "stage.is_F000",
+     "rect_alt": [
+      255,
+      47,
+      217,
+      67
+     ]
     },
     {
      "type": "image",
@@ -16109,6 +18219,12 @@
       21,
       150,
       150
+     ],
+     "rect_alt": [
+      1265,
+      21,
+      150,
+      150
      ]
     },
     {
@@ -16120,7 +18236,13 @@
       200,
       100
      ],
-     "need_bind": "map.pannable"
+     "need_bind": "map.pannable",
+     "rect_alt": [
+      1204,
+      784,
+      200,
+      100
+     ]
     },
     {
      "type": "image",
@@ -16131,7 +18253,13 @@
       200,
       100
      ],
-     "need_bind": "press.1"
+     "need_bind": "press.1",
+     "rect_alt": [
+      1204,
+      784,
+      200,
+      100
+     ]
     },
     {
      "type": "image",
@@ -16142,7 +18270,13 @@
       112,
       54
      ],
-     "need_bind": "map.pannable"
+     "need_bind": "map.pannable",
+     "rect_alt": [
+      1247,
+      804,
+      112,
+      54
+     ]
     },
     {
      "type": "rect",
@@ -16158,7 +18292,13 @@
      "haptic": "light",
      "need_bind": "stage.show_F401",
      "select_group": "sshd.press",
-     "payload": 1
+     "payload": 1,
+     "rect_alt": [
+      1204,
+      778,
+      200,
+      112
+     ]
     },
     {
      "type": "rect",
@@ -16174,7 +18314,13 @@
      "haptic": "light",
      "need_bind": "stage.show_F000",
      "select_group": "sshd.press",
-     "payload": 1
+     "payload": 1,
+     "rect_alt": [
+      1204,
+      778,
+      200,
+      112
+     ]
     },
     {
      "type": "rect",
@@ -16190,7 +18336,13 @@
      "haptic": "light",
      "need_bind": "stage.show_F100",
      "select_group": "sshd.press",
-     "payload": 1
+     "payload": 1,
+     "rect_alt": [
+      1204,
+      778,
+      200,
+      112
+     ]
     },
     {
      "type": "rect",
@@ -16206,7 +18358,13 @@
      "haptic": "light",
      "need_bind": "stage.show_F200",
      "select_group": "sshd.press",
-     "payload": 1
+     "payload": 1,
+     "rect_alt": [
+      1204,
+      778,
+      200,
+      112
+     ]
     },
     {
      "type": "rect",
@@ -16222,7 +18380,13 @@
      "haptic": "light",
      "need_bind": "stage.show_F300",
      "select_group": "sshd.press",
-     "payload": 1
+     "payload": 1,
+     "rect_alt": [
+      1204,
+      778,
+      200,
+      112
+     ]
     },
     {
      "type": "rect",
@@ -16238,7 +18402,13 @@
      "haptic": "light",
      "need_bind": "stage.show_F301",
      "select_group": "sshd.press",
-     "payload": 1
+     "payload": 1,
+     "rect_alt": [
+      1204,
+      778,
+      200,
+      112
+     ]
     },
     {
      "type": "rect",
@@ -16254,7 +18424,13 @@
      "haptic": "light",
      "need_bind": "stage.show_F302",
      "select_group": "sshd.press",
-     "payload": 1
+     "payload": 1,
+     "rect_alt": [
+      1204,
+      778,
+      200,
+      112
+     ]
     },
     {
      "type": "rect",
@@ -16270,7 +18446,13 @@
      "haptic": "light",
      "need_bind": "stage.show_F303",
      "select_group": "sshd.press",
-     "payload": 1
+     "payload": 1,
+     "rect_alt": [
+      1204,
+      778,
+      200,
+      112
+     ]
     },
     {
      "type": "rect",
@@ -16286,7 +18468,13 @@
      "haptic": "light",
      "need_bind": "stage.show_F301_4",
      "select_group": "sshd.press",
-     "payload": 1
+     "payload": 1,
+     "rect_alt": [
+      1204,
+      778,
+      200,
+      112
+     ]
     },
     {
      "type": "rect",
@@ -16302,7 +18490,13 @@
      "haptic": "light",
      "need_bind": "stage.show_F301_1",
      "select_group": "sshd.press",
-     "payload": 1
+     "payload": 1,
+     "rect_alt": [
+      1204,
+      778,
+      200,
+      112
+     ]
     },
     {
      "type": "rect",
@@ -16318,7 +18512,13 @@
      "haptic": "light",
      "need_bind": "stage.show_D100",
      "select_group": "sshd.press",
-     "payload": 1
+     "payload": 1,
+     "rect_alt": [
+      1204,
+      778,
+      200,
+      112
+     ]
     },
     {
      "type": "rect",
@@ -16334,7 +18534,13 @@
      "haptic": "light",
      "need_bind": "stage.show_D200",
      "select_group": "sshd.press",
-     "payload": 1
+     "payload": 1,
+     "rect_alt": [
+      1204,
+      778,
+      200,
+      112
+     ]
     },
     {
      "type": "rect",
@@ -16350,7 +18556,13 @@
      "haptic": "light",
      "need_bind": "stage.show_D101",
      "select_group": "sshd.press",
-     "payload": 1
+     "payload": 1,
+     "rect_alt": [
+      1204,
+      778,
+      200,
+      112
+     ]
     },
     {
      "type": "rect",
@@ -16366,7 +18578,13 @@
      "haptic": "light",
      "need_bind": "stage.show_D201",
      "select_group": "sshd.press",
-     "payload": 1
+     "payload": 1,
+     "rect_alt": [
+      1204,
+      778,
+      200,
+      112
+     ]
     },
     {
      "type": "rect",
@@ -16382,7 +18600,13 @@
      "haptic": "light",
      "need_bind": "stage.show_D300",
      "select_group": "sshd.press",
-     "payload": 1
+     "payload": 1,
+     "rect_alt": [
+      1204,
+      778,
+      200,
+      112
+     ]
     },
     {
      "type": "rect",
@@ -16398,7 +18622,13 @@
      "haptic": "light",
      "need_bind": "stage.show_D301",
      "select_group": "sshd.press",
-     "payload": 1
+     "payload": 1,
+     "rect_alt": [
+      1204,
+      778,
+      200,
+      112
+     ]
     },
     {
      "type": "rect",
@@ -16414,7 +18644,13 @@
      "haptic": "light",
      "need_bind": "stage.show_D003",
      "select_group": "sshd.press",
-     "payload": 1
+     "payload": 1,
+     "rect_alt": [
+      1204,
+      778,
+      200,
+      112
+     ]
     },
     {
      "type": "rect",
@@ -16430,7 +18666,13 @@
      "haptic": "light",
      "need_bind": "stage.show_F010r",
      "select_group": "sshd.press",
-     "payload": 1
+     "payload": 1,
+     "rect_alt": [
+      1204,
+      778,
+      200,
+      112
+     ]
     },
     {
      "type": "rect",
@@ -16446,7 +18688,13 @@
      "haptic": "light",
      "need_bind": "stage.show_S000",
      "select_group": "sshd.press",
-     "payload": 1
+     "payload": 1,
+     "rect_alt": [
+      1204,
+      778,
+      200,
+      112
+     ]
     },
     {
      "type": "rect",
@@ -16462,7 +18710,13 @@
      "haptic": "light",
      "need_bind": "stage.show_GEN",
      "select_group": "sshd.press",
-     "payload": 1
+     "payload": 1,
+     "rect_alt": [
+      1204,
+      778,
+      200,
+      112
+     ]
     },
     {
      "type": "rect",
@@ -16478,7 +18732,13 @@
      "haptic": "light",
      "need_bind": "stage.is_F023",
      "select_group": "sshd.press",
-     "payload": 1
+     "payload": 1,
+     "rect_alt": [
+      1204,
+      778,
+      200,
+      112
+     ]
     },
     {
      "type": "image",
@@ -16501,7 +18761,13 @@
       56,
       56
      ],
-     "need_bind": "sshd.ft0.here"
+     "need_bind": "sshd.ft0.here",
+     "rect_alt": [
+      306,
+      181,
+      56,
+      56
+     ]
     },
     {
      "type": "rect",
@@ -16538,7 +18804,13 @@
       56,
       56
      ],
-     "need_bind": "sshd.ft1.here"
+     "need_bind": "sshd.ft1.here",
+     "rect_alt": [
+      306,
+      305,
+      56,
+      56
+     ]
     },
     {
      "type": "rect",
@@ -16575,7 +18847,13 @@
       56,
       56
      ],
-     "need_bind": "sshd.ft2.here"
+     "need_bind": "sshd.ft2.here",
+     "rect_alt": [
+      306,
+      429,
+      56,
+      56
+     ]
     },
     {
      "type": "rect",
@@ -16612,7 +18890,13 @@
       56,
       56
      ],
-     "need_bind": "sshd.ft3.here"
+     "need_bind": "sshd.ft3.here",
+     "rect_alt": [
+      306,
+      553,
+      56,
+      56
+     ]
     },
     {
      "type": "rect",
@@ -16649,7 +18933,13 @@
       56,
       56
      ],
-     "need_bind": "sshd.ft4.here"
+     "need_bind": "sshd.ft4.here",
+     "rect_alt": [
+      306,
+      677,
+      56,
+      56
+     ]
     },
     {
      "type": "rect",
@@ -16673,6 +18963,12 @@
       952,
       1208,
       120
+     ],
+     "rect_alt": [
+      16,
+      952,
+      1408,
+      120
      ]
     },
     {
@@ -16684,13 +18980,25 @@
       1208,
       120
      ],
-     "need_bind": "press.8"
+     "need_bind": "press.8",
+     "rect_alt": [
+      16,
+      952,
+      1408,
+      120
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:txt/choice/30/Back",
      "rect": [
       560,
+      978,
+      118,
+      62
+     ],
+     "rect_alt": [
+      660,
       978,
       118,
       62
@@ -16708,7 +19016,13 @@
      "frame": 0,
      "on_tap": "go_ready",
      "haptic": "light",
-     "need_bind": "page.not_fly"
+     "need_bind": "page.not_fly",
+     "rect_alt": [
+      16,
+      930,
+      1408,
+      134
+     ]
     },
     {
      "type": "rect",
@@ -16722,7 +19036,13 @@
      "frame": 0,
      "on_tap": "go_fly",
      "haptic": "light",
-     "need_bind": "page.is_fly"
+     "need_bind": "page.is_fly",
+     "rect_alt": [
+      16,
+      930,
+      1408,
+      134
+     ]
     }
    ]
   },
@@ -16738,6 +19058,12 @@
       0,
       1240,
       1080
+     ],
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
      ]
     },
     {
@@ -16748,6 +19074,12 @@
       14,
       1208,
       104
+     ],
+     "rect_alt": [
+      16,
+      14,
+      1408,
+      104
      ]
     },
     {
@@ -16755,6 +19087,12 @@
      "src": "module:sshd:txt/optrow/30/Gear",
      "rect": [
       560,
+      29,
+      119,
+      62
+     ],
+     "rect_alt": [
+      660,
       29,
       119,
       62
@@ -16768,6 +19106,12 @@
       34,
       60,
       60
+     ],
+     "rect_alt": [
+      1244,
+      34,
+      60,
+      60
      ]
     },
     {
@@ -16775,6 +19119,12 @@
      "src": "module:sshd:socket/84",
      "rect": [
       1112,
+      22,
+      84,
+      84
+     ],
+     "rect_alt": [
+      1312,
       22,
       84,
       84
@@ -16992,13 +19342,25 @@
       "module:sshd:sq/DoButton/uc_bottleEmpty_00",
       "module:sshd:sq/DoButton/uc_bottleEmpty_00"
      ],
-     "need_bind": "pouch.ron"
+     "need_bind": "pouch.ron",
+     "rect_alt": [
+      1318,
+      28,
+      72,
+      72
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:plank/corner/360/700",
      "rect": [
       40,
+      160,
+      376,
+      716
+     ],
+     "rect_alt": [
+      98,
       160,
       376,
       716
@@ -17013,7 +19375,13 @@
       220,
       220
      ],
-     "need_bind": "sword.none"
+     "need_bind": "sword.none",
+     "rect_alt": [
+      176,
+      330,
+      220,
+      220
+     ]
     },
     {
      "type": "image",
@@ -17025,13 +19393,25 @@
       384
      ],
      "src_bind": "sshd.sword.src",
-     "need_bind": "sshd.sword.has"
+     "need_bind": "sshd.sword.has",
+     "rect_alt": [
+      224,
+      200,
+      125,
+      384
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:txt/plank/26/Sword",
      "rect": [
       165,
+      572,
+      127,
+      54
+     ],
+     "rect_alt": [
+      223,
       572,
       127,
       54
@@ -17042,6 +19422,12 @@
      "src": "module:sshd:socket/150",
      "rect": [
       153,
+      642,
+      150,
+      150
+     ],
+     "rect_alt": [
+      211,
       642,
       150,
       150
@@ -17070,13 +19456,25 @@
       "module:sshd:sq/DoButton/uc_shieldHolyC_00",
       "module:sshd:sq/DoButton/uc_shieldHylia_00"
      ],
-     "need_bind": "shield.valid"
+     "need_bind": "shield.valid",
+     "rect_alt": [
+      224,
+      655,
+      124,
+      124
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:txt/plank/26/Shield",
      "rect": [
       165,
+      780,
+      127,
+      54
+     ],
+     "rect_alt": [
+      223,
       780,
       127,
       54
@@ -17087,6 +19485,12 @@
      "src": "module:sshd:socket/220",
      "rect": [
       710,
+      420,
+      220,
+      220
+     ],
+     "rect_alt": [
+      847,
       420,
       220,
       220
@@ -17102,13 +19506,25 @@
       156
      ],
      "src_bind": "sshd.bcur.src",
-     "need_bind": "sshd.bcur.on"
+     "need_bind": "sshd.bcur.on",
+     "rect_alt": [
+      879,
+      438,
+      156,
+      156
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:sq/DoButton/tr_zrBtn_00",
      "rect": [
       788,
+      580,
+      64,
+      64
+     ],
+     "rect_alt": [
+      925,
       580,
       64,
       64
@@ -17126,7 +19542,13 @@
      "frame": 0,
      "drop_action": "bitem_equip",
      "accept_group": "bwheel",
-     "haptic": "confirm"
+     "haptic": "confirm",
+     "rect_alt": [
+      847,
+      420,
+      220,
+      220
+     ]
     },
     {
      "type": "image",
@@ -17137,13 +19559,25 @@
       190,
       190
      ],
-     "need_bind": "bsel.w0"
+     "need_bind": "bsel.w0",
+     "rect_alt": [
+      862,
+      145,
+      190,
+      190
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:socket/150",
      "rect": [
       745,
+      165,
+      150,
+      150
+     ],
+     "rect_alt": [
+      882,
       165,
       150,
       150
@@ -17163,7 +19597,13 @@
      "payload": 0,
      "select_group": "bwheel",
      "draggable": true,
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      895,
+      178,
+      124,
+      124
+     ]
     },
     {
      "type": "image",
@@ -17174,7 +19614,13 @@
       46,
       46
      ],
-     "need_bind": "sshd.w0.eq"
+     "need_bind": "sshd.w0.eq",
+     "rect_alt": [
+      987,
+      164,
+      46,
+      46
+     ]
     },
     {
      "type": "image",
@@ -17185,13 +19631,25 @@
       190,
       190
      ],
-     "need_bind": "bsel.w1"
+     "need_bind": "bsel.w1",
+     "rect_alt": [
+      1067,
+      229,
+      190,
+      190
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:socket/150",
      "rect": [
       950,
+      249,
+      150,
+      150
+     ],
+     "rect_alt": [
+      1087,
       249,
       150,
       150
@@ -17211,7 +19669,13 @@
      "payload": 1,
      "select_group": "bwheel",
      "draggable": true,
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      1100,
+      262,
+      124,
+      124
+     ]
     },
     {
      "type": "image",
@@ -17222,7 +19686,13 @@
       46,
       46
      ],
-     "need_bind": "sshd.w1.eq"
+     "need_bind": "sshd.w1.eq",
+     "rect_alt": [
+      1192,
+      248,
+      46,
+      46
+     ]
     },
     {
      "type": "image",
@@ -17233,13 +19703,25 @@
       190,
       190
      ],
-     "need_bind": "bsel.w2"
+     "need_bind": "bsel.w2",
+     "rect_alt": [
+      1152,
+      435,
+      190,
+      190
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:socket/150",
      "rect": [
       1035,
+      455,
+      150,
+      150
+     ],
+     "rect_alt": [
+      1172,
       455,
       150,
       150
@@ -17259,7 +19741,13 @@
      "payload": 2,
      "select_group": "bwheel",
      "draggable": true,
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      1185,
+      468,
+      124,
+      124
+     ]
     },
     {
      "type": "image",
@@ -17270,7 +19758,13 @@
       46,
       46
      ],
-     "need_bind": "sshd.w2.eq"
+     "need_bind": "sshd.w2.eq",
+     "rect_alt": [
+      1277,
+      454,
+      46,
+      46
+     ]
     },
     {
      "type": "image",
@@ -17281,13 +19775,25 @@
       190,
       190
      ],
-     "need_bind": "bsel.w3"
+     "need_bind": "bsel.w3",
+     "rect_alt": [
+      1067,
+      640,
+      190,
+      190
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:socket/150",
      "rect": [
       950,
+      660,
+      150,
+      150
+     ],
+     "rect_alt": [
+      1087,
       660,
       150,
       150
@@ -17307,7 +19813,13 @@
      "payload": 3,
      "select_group": "bwheel",
      "draggable": true,
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      1100,
+      673,
+      124,
+      124
+     ]
     },
     {
      "type": "image",
@@ -17318,7 +19830,13 @@
       46,
       46
      ],
-     "need_bind": "sshd.w3.eq"
+     "need_bind": "sshd.w3.eq",
+     "rect_alt": [
+      1192,
+      659,
+      46,
+      46
+     ]
     },
     {
      "type": "image",
@@ -17329,13 +19847,25 @@
       190,
       190
      ],
-     "need_bind": "bsel.w4"
+     "need_bind": "bsel.w4",
+     "rect_alt": [
+      862,
+      725,
+      190,
+      190
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:socket/150",
      "rect": [
       745,
+      745,
+      150,
+      150
+     ],
+     "rect_alt": [
+      882,
       745,
       150,
       150
@@ -17355,7 +19885,13 @@
      "payload": 4,
      "select_group": "bwheel",
      "draggable": true,
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      895,
+      758,
+      124,
+      124
+     ]
     },
     {
      "type": "image",
@@ -17366,7 +19902,13 @@
       46,
       46
      ],
-     "need_bind": "sshd.w4.eq"
+     "need_bind": "sshd.w4.eq",
+     "rect_alt": [
+      987,
+      744,
+      46,
+      46
+     ]
     },
     {
      "type": "image",
@@ -17377,13 +19919,25 @@
       190,
       190
      ],
-     "need_bind": "bsel.w5"
+     "need_bind": "bsel.w5",
+     "rect_alt": [
+      656,
+      640,
+      190,
+      190
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:socket/150",
      "rect": [
       539,
+      660,
+      150,
+      150
+     ],
+     "rect_alt": [
+      676,
       660,
       150,
       150
@@ -17403,7 +19957,13 @@
      "payload": 5,
      "select_group": "bwheel",
      "draggable": true,
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      689,
+      673,
+      124,
+      124
+     ]
     },
     {
      "type": "image",
@@ -17414,7 +19974,13 @@
       46,
       46
      ],
-     "need_bind": "sshd.w5.eq"
+     "need_bind": "sshd.w5.eq",
+     "rect_alt": [
+      781,
+      659,
+      46,
+      46
+     ]
     },
     {
      "type": "image",
@@ -17425,13 +19991,25 @@
       190,
       190
      ],
-     "need_bind": "bsel.w6"
+     "need_bind": "bsel.w6",
+     "rect_alt": [
+      572,
+      435,
+      190,
+      190
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:socket/150",
      "rect": [
       455,
+      455,
+      150,
+      150
+     ],
+     "rect_alt": [
+      592,
       455,
       150,
       150
@@ -17451,7 +20029,13 @@
      "payload": 6,
      "select_group": "bwheel",
      "draggable": true,
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      605,
+      468,
+      124,
+      124
+     ]
     },
     {
      "type": "image",
@@ -17462,7 +20046,13 @@
       46,
       46
      ],
-     "need_bind": "sshd.w6.eq"
+     "need_bind": "sshd.w6.eq",
+     "rect_alt": [
+      697,
+      454,
+      46,
+      46
+     ]
     },
     {
      "type": "image",
@@ -17473,13 +20063,25 @@
       190,
       190
      ],
-     "need_bind": "bsel.w7"
+     "need_bind": "bsel.w7",
+     "rect_alt": [
+      656,
+      229,
+      190,
+      190
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:socket/150",
      "rect": [
       539,
+      249,
+      150,
+      150
+     ],
+     "rect_alt": [
+      676,
       249,
       150,
       150
@@ -17499,7 +20101,13 @@
      "payload": 7,
      "select_group": "bwheel",
      "draggable": true,
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      689,
+      262,
+      124,
+      124
+     ]
     },
     {
      "type": "image",
@@ -17510,7 +20118,13 @@
       46,
       46
      ],
-     "need_bind": "sshd.w7.eq"
+     "need_bind": "sshd.w7.eq",
+     "rect_alt": [
+      781,
+      248,
+      46,
+      46
+     ]
     },
     {
      "type": "image",
@@ -17521,7 +20135,13 @@
       216,
       64
      ],
-     "need_bind": "sshd.pouch.refused"
+     "need_bind": "sshd.pouch.refused",
+     "rect_alt": [
+      849,
+      336,
+      216,
+      64
+     ]
     },
     {
      "type": "image",
@@ -17532,7 +20152,13 @@
       154,
       50
      ],
-     "need_bind": "sshd.pouch.refused"
+     "need_bind": "sshd.pouch.refused",
+     "rect_alt": [
+      879,
+      341,
+      154,
+      50
+     ]
     },
     {
      "type": "image",
@@ -17541,6 +20167,12 @@
       16,
       952,
       1208,
+      120
+     ],
+     "rect_alt": [
+      16,
+      952,
+      1408,
       120
      ]
     },
@@ -17553,13 +20185,25 @@
       1208,
       120
      ],
-     "need_bind": "press.8"
+     "need_bind": "press.8",
+     "rect_alt": [
+      16,
+      952,
+      1408,
+      120
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:txt/choice/30/Back",
      "rect": [
       560,
+      978,
+      118,
+      62
+     ],
+     "rect_alt": [
+      660,
       978,
       118,
       62
@@ -17577,7 +20221,13 @@
      "frame": 0,
      "on_tap": "go_ready",
      "haptic": "light",
-     "need_bind": "page.not_fly"
+     "need_bind": "page.not_fly",
+     "rect_alt": [
+      16,
+      930,
+      1408,
+      134
+     ]
     },
     {
      "type": "rect",
@@ -17591,7 +20241,13 @@
      "frame": 0,
      "on_tap": "go_fly",
      "haptic": "light",
-     "need_bind": "page.is_fly"
+     "need_bind": "page.is_fly",
+     "rect_alt": [
+      16,
+      930,
+      1408,
+      134
+     ]
     }
    ]
   },
@@ -17612,7 +20268,13 @@
      "pad": 8,
      "bar": "#C0CFAA6A",
      "bar_track": "#40000000",
-     "bar_w": 90
+     "bar_w": 90,
+     "rect_alt": [
+      908,
+      200,
+      430,
+      708
+     ]
     }
    ],
    "widgets": [
@@ -17623,6 +20285,12 @@
       0,
       0,
       1240,
+      1080
+     ],
+     "rect_alt": [
+      0,
+      0,
+      1440,
       1080
      ]
     },
@@ -17678,6 +20346,12 @@
       14,
       394,
       104
+     ],
+     "rect_alt": [
+      523,
+      14,
+      394,
+      104
      ]
     },
     {
@@ -17689,13 +20363,25 @@
       394,
       104
      ],
-     "need_bind": "press.10"
+     "need_bind": "press.10",
+     "rect_alt": [
+      523,
+      14,
+      394,
+      104
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:txt/optrow/28/Collection",
      "rect": [
       508,
+      31,
+      219,
+      58
+     ],
+     "rect_alt": [
+      609,
       31,
       219,
       58
@@ -17712,13 +20398,25 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "go_coll",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      523,
+      16,
+      394,
+      112
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:optrow/394/104/3",
      "rect": [
       828,
+      14,
+      394,
+      104
+     ],
+     "rect_alt": [
+      1030,
       14,
       394,
       104
@@ -17733,13 +20431,25 @@
       394,
       104
      ],
-     "need_bind": "press.11"
+     "need_bind": "press.11",
+     "rect_alt": [
+      1030,
+      14,
+      394,
+      104
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:txt/optrow/28/Options",
      "rect": [
       940,
+      31,
+      168,
+      58
+     ],
+     "rect_alt": [
+      1142,
       31,
       168,
       58
@@ -17756,13 +20466,25 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "go_set",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      1030,
+      16,
+      394,
+      112
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:socket/220",
      "rect": [
       262,
+      418,
+      220,
+      220
+     ],
+     "rect_alt": [
+      335,
       418,
       220,
       220
@@ -17980,7 +20702,13 @@
       "module:sshd:sq/DoButton/uc_bottleEmpty_00",
       "module:sshd:sq/DoButton/uc_bottleEmpty_00"
      ],
-     "need_bind": "pouch.ron"
+     "need_bind": "pouch.ron",
+     "rect_alt": [
+      370,
+      438,
+      150,
+      150
+     ]
     },
     {
      "type": "image",
@@ -17991,13 +20719,25 @@
       134,
       58
      ],
-     "need_bind": "pouch.roff"
+     "need_bind": "pouch.roff",
+     "rect_alt": [
+      378,
+      499,
+      134,
+      58
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:sq/DoButton/tr_rBtn_00",
      "rect": [
       340,
+      578,
+      64,
+      64
+     ],
+     "rect_alt": [
+      413,
       578,
       64,
       64
@@ -18015,7 +20755,13 @@
      "frame": 0,
      "drop_action": "pouch_equip",
      "accept_group": "pouch",
-     "haptic": "confirm"
+     "haptic": "confirm",
+     "rect_alt": [
+      335,
+      418,
+      220,
+      220
+     ]
     },
     {
      "type": "image",
@@ -18026,7 +20772,13 @@
       190,
       190
      ],
-     "need_bind": "psel.p0"
+     "need_bind": "psel.p0",
+     "rect_alt": [
+      350,
+      151,
+      190,
+      190
+     ]
     },
     {
      "type": "image",
@@ -18037,7 +20789,13 @@
       150,
       150
      ],
-     "need_bind": "pouch.open0"
+     "need_bind": "pouch.open0",
+     "rect_alt": [
+      370,
+      171,
+      150,
+      150
+     ]
     },
     {
      "type": "image",
@@ -18049,7 +20807,13 @@
       150
      ],
      "need_bind": "pouch.locked0",
-     "tint": "#60FFFFFF"
+     "tint": "#60FFFFFF",
+     "rect_alt": [
+      370,
+      171,
+      150,
+      150
+     ]
     },
     {
      "type": "rect",
@@ -18064,7 +20828,13 @@
      "drop_action": "pouch_to_0",
      "accept_group": "pouch",
      "haptic": "confirm",
-     "need_bind": "pouch.open0"
+     "need_bind": "pouch.open0",
+     "rect_alt": [
+      370,
+      171,
+      150,
+      150
+     ]
     },
     {
      "type": "image",
@@ -18284,7 +21054,13 @@
      "draggable": true,
      "drop_action": "pouch_to_0",
      "accept_group": "pouch",
-     "haptic": "confirm"
+     "haptic": "confirm",
+     "rect_alt": [
+      383,
+      184,
+      124,
+      124
+     ]
     },
     {
      "type": "image",
@@ -18297,7 +21073,13 @@
      ],
      "bind": "pouch.n0d0",
      "src_format": "module:sshd:digit/%d/44",
-     "need_bind": "pouch.cnt0"
+     "need_bind": "pouch.cnt0",
+     "rect_alt": [
+      455,
+      272,
+      33,
+      44
+     ]
     },
     {
      "type": "image",
@@ -18310,7 +21092,13 @@
      ],
      "bind": "pouch.n0d1",
      "src_format": "module:sshd:digit/%d/44",
-     "need_bind": "pouch.cnt0"
+     "need_bind": "pouch.cnt0",
+     "rect_alt": [
+      482,
+      272,
+      33,
+      44
+     ]
     },
     {
      "type": "image",
@@ -18321,7 +21109,13 @@
       46,
       46
      ],
-     "need_bind": "pouch.rb0"
+     "need_bind": "pouch.rb0",
+     "rect_alt": [
+      475,
+      170,
+      46,
+      46
+     ]
     },
     {
      "type": "image",
@@ -18332,7 +21126,13 @@
       190,
       190
      ],
-     "need_bind": "psel.p1"
+     "need_bind": "psel.p1",
+     "rect_alt": [
+      68,
+      433,
+      190,
+      190
+     ]
     },
     {
      "type": "image",
@@ -18343,7 +21143,13 @@
       150,
       150
      ],
-     "need_bind": "pouch.open1"
+     "need_bind": "pouch.open1",
+     "rect_alt": [
+      88,
+      453,
+      150,
+      150
+     ]
     },
     {
      "type": "image",
@@ -18355,7 +21161,13 @@
       150
      ],
      "need_bind": "pouch.locked1",
-     "tint": "#60FFFFFF"
+     "tint": "#60FFFFFF",
+     "rect_alt": [
+      88,
+      453,
+      150,
+      150
+     ]
     },
     {
      "type": "rect",
@@ -18370,7 +21182,13 @@
      "drop_action": "pouch_to_1",
      "accept_group": "pouch",
      "haptic": "confirm",
-     "need_bind": "pouch.open1"
+     "need_bind": "pouch.open1",
+     "rect_alt": [
+      88,
+      453,
+      150,
+      150
+     ]
     },
     {
      "type": "image",
@@ -18590,7 +21408,13 @@
      "draggable": true,
      "drop_action": "pouch_to_1",
      "accept_group": "pouch",
-     "haptic": "confirm"
+     "haptic": "confirm",
+     "rect_alt": [
+      101,
+      466,
+      124,
+      124
+     ]
     },
     {
      "type": "image",
@@ -18603,7 +21427,13 @@
      ],
      "bind": "pouch.n1d0",
      "src_format": "module:sshd:digit/%d/44",
-     "need_bind": "pouch.cnt1"
+     "need_bind": "pouch.cnt1",
+     "rect_alt": [
+      173,
+      554,
+      33,
+      44
+     ]
     },
     {
      "type": "image",
@@ -18616,7 +21446,13 @@
      ],
      "bind": "pouch.n1d1",
      "src_format": "module:sshd:digit/%d/44",
-     "need_bind": "pouch.cnt1"
+     "need_bind": "pouch.cnt1",
+     "rect_alt": [
+      200,
+      554,
+      33,
+      44
+     ]
     },
     {
      "type": "image",
@@ -18627,7 +21463,13 @@
       46,
       46
      ],
-     "need_bind": "pouch.rb1"
+     "need_bind": "pouch.rb1",
+     "rect_alt": [
+      193,
+      452,
+      46,
+      46
+     ]
     },
     {
      "type": "image",
@@ -18638,7 +21480,13 @@
       190,
       190
      ],
-     "need_bind": "psel.p2"
+     "need_bind": "psel.p2",
+     "rect_alt": [
+      632,
+      433,
+      190,
+      190
+     ]
     },
     {
      "type": "image",
@@ -18649,7 +21497,13 @@
       150,
       150
      ],
-     "need_bind": "pouch.open2"
+     "need_bind": "pouch.open2",
+     "rect_alt": [
+      652,
+      453,
+      150,
+      150
+     ]
     },
     {
      "type": "image",
@@ -18661,7 +21515,13 @@
       150
      ],
      "need_bind": "pouch.locked2",
-     "tint": "#60FFFFFF"
+     "tint": "#60FFFFFF",
+     "rect_alt": [
+      652,
+      453,
+      150,
+      150
+     ]
     },
     {
      "type": "rect",
@@ -18676,7 +21536,13 @@
      "drop_action": "pouch_to_2",
      "accept_group": "pouch",
      "haptic": "confirm",
-     "need_bind": "pouch.open2"
+     "need_bind": "pouch.open2",
+     "rect_alt": [
+      652,
+      453,
+      150,
+      150
+     ]
     },
     {
      "type": "image",
@@ -18896,7 +21762,13 @@
      "draggable": true,
      "drop_action": "pouch_to_2",
      "accept_group": "pouch",
-     "haptic": "confirm"
+     "haptic": "confirm",
+     "rect_alt": [
+      665,
+      466,
+      124,
+      124
+     ]
     },
     {
      "type": "image",
@@ -18909,7 +21781,13 @@
      ],
      "bind": "pouch.n2d0",
      "src_format": "module:sshd:digit/%d/44",
-     "need_bind": "pouch.cnt2"
+     "need_bind": "pouch.cnt2",
+     "rect_alt": [
+      737,
+      554,
+      33,
+      44
+     ]
     },
     {
      "type": "image",
@@ -18922,7 +21800,13 @@
      ],
      "bind": "pouch.n2d1",
      "src_format": "module:sshd:digit/%d/44",
-     "need_bind": "pouch.cnt2"
+     "need_bind": "pouch.cnt2",
+     "rect_alt": [
+      764,
+      554,
+      33,
+      44
+     ]
     },
     {
      "type": "image",
@@ -18933,7 +21817,13 @@
       46,
       46
      ],
-     "need_bind": "pouch.rb2"
+     "need_bind": "pouch.rb2",
+     "rect_alt": [
+      757,
+      452,
+      46,
+      46
+     ]
     },
     {
      "type": "image",
@@ -18944,7 +21834,13 @@
       190,
       190
      ],
-     "need_bind": "psel.p3"
+     "need_bind": "psel.p3",
+     "rect_alt": [
+      350,
+      715,
+      190,
+      190
+     ]
     },
     {
      "type": "image",
@@ -18955,7 +21851,13 @@
       150,
       150
      ],
-     "need_bind": "pouch.open3"
+     "need_bind": "pouch.open3",
+     "rect_alt": [
+      370,
+      735,
+      150,
+      150
+     ]
     },
     {
      "type": "image",
@@ -18967,7 +21869,13 @@
       150
      ],
      "need_bind": "pouch.locked3",
-     "tint": "#60FFFFFF"
+     "tint": "#60FFFFFF",
+     "rect_alt": [
+      370,
+      735,
+      150,
+      150
+     ]
     },
     {
      "type": "rect",
@@ -18982,7 +21890,13 @@
      "drop_action": "pouch_to_3",
      "accept_group": "pouch",
      "haptic": "confirm",
-     "need_bind": "pouch.open3"
+     "need_bind": "pouch.open3",
+     "rect_alt": [
+      370,
+      735,
+      150,
+      150
+     ]
     },
     {
      "type": "image",
@@ -19202,7 +22116,13 @@
      "draggable": true,
      "drop_action": "pouch_to_3",
      "accept_group": "pouch",
-     "haptic": "confirm"
+     "haptic": "confirm",
+     "rect_alt": [
+      383,
+      748,
+      124,
+      124
+     ]
     },
     {
      "type": "image",
@@ -19215,7 +22135,13 @@
      ],
      "bind": "pouch.n3d0",
      "src_format": "module:sshd:digit/%d/44",
-     "need_bind": "pouch.cnt3"
+     "need_bind": "pouch.cnt3",
+     "rect_alt": [
+      455,
+      836,
+      33,
+      44
+     ]
     },
     {
      "type": "image",
@@ -19228,7 +22154,13 @@
      ],
      "bind": "pouch.n3d1",
      "src_format": "module:sshd:digit/%d/44",
-     "need_bind": "pouch.cnt3"
+     "need_bind": "pouch.cnt3",
+     "rect_alt": [
+      482,
+      836,
+      33,
+      44
+     ]
     },
     {
      "type": "image",
@@ -19239,7 +22171,13 @@
       46,
       46
      ],
-     "need_bind": "pouch.rb3"
+     "need_bind": "pouch.rb3",
+     "rect_alt": [
+      475,
+      734,
+      46,
+      46
+     ]
     },
     {
      "type": "image",
@@ -19250,7 +22188,13 @@
       190,
       190
      ],
-     "need_bind": "psel.p4"
+     "need_bind": "psel.p4",
+     "rect_alt": [
+      549,
+      233,
+      190,
+      190
+     ]
     },
     {
      "type": "image",
@@ -19261,7 +22205,13 @@
       150,
       150
      ],
-     "need_bind": "pouch.open4"
+     "need_bind": "pouch.open4",
+     "rect_alt": [
+      569,
+      253,
+      150,
+      150
+     ]
     },
     {
      "type": "image",
@@ -19273,7 +22223,13 @@
       150
      ],
      "need_bind": "pouch.locked4",
-     "tint": "#60FFFFFF"
+     "tint": "#60FFFFFF",
+     "rect_alt": [
+      569,
+      253,
+      150,
+      150
+     ]
     },
     {
      "type": "rect",
@@ -19288,7 +22244,13 @@
      "drop_action": "pouch_to_4",
      "accept_group": "pouch",
      "haptic": "confirm",
-     "need_bind": "pouch.open4"
+     "need_bind": "pouch.open4",
+     "rect_alt": [
+      569,
+      253,
+      150,
+      150
+     ]
     },
     {
      "type": "image",
@@ -19508,7 +22470,13 @@
      "draggable": true,
      "drop_action": "pouch_to_4",
      "accept_group": "pouch",
-     "haptic": "confirm"
+     "haptic": "confirm",
+     "rect_alt": [
+      582,
+      266,
+      124,
+      124
+     ]
     },
     {
      "type": "image",
@@ -19521,7 +22489,13 @@
      ],
      "bind": "pouch.n4d0",
      "src_format": "module:sshd:digit/%d/44",
-     "need_bind": "pouch.cnt4"
+     "need_bind": "pouch.cnt4",
+     "rect_alt": [
+      654,
+      354,
+      33,
+      44
+     ]
     },
     {
      "type": "image",
@@ -19534,7 +22508,13 @@
      ],
      "bind": "pouch.n4d1",
      "src_format": "module:sshd:digit/%d/44",
-     "need_bind": "pouch.cnt4"
+     "need_bind": "pouch.cnt4",
+     "rect_alt": [
+      681,
+      354,
+      33,
+      44
+     ]
     },
     {
      "type": "image",
@@ -19545,7 +22525,13 @@
       46,
       46
      ],
-     "need_bind": "pouch.rb4"
+     "need_bind": "pouch.rb4",
+     "rect_alt": [
+      674,
+      252,
+      46,
+      46
+     ]
     },
     {
      "type": "image",
@@ -19556,7 +22542,13 @@
       190,
       190
      ],
-     "need_bind": "psel.p5"
+     "need_bind": "psel.p5",
+     "rect_alt": [
+      150,
+      632,
+      190,
+      190
+     ]
     },
     {
      "type": "image",
@@ -19567,7 +22559,13 @@
       150,
       150
      ],
-     "need_bind": "pouch.open5"
+     "need_bind": "pouch.open5",
+     "rect_alt": [
+      170,
+      652,
+      150,
+      150
+     ]
     },
     {
      "type": "image",
@@ -19579,7 +22577,13 @@
       150
      ],
      "need_bind": "pouch.locked5",
-     "tint": "#60FFFFFF"
+     "tint": "#60FFFFFF",
+     "rect_alt": [
+      170,
+      652,
+      150,
+      150
+     ]
     },
     {
      "type": "rect",
@@ -19594,7 +22598,13 @@
      "drop_action": "pouch_to_5",
      "accept_group": "pouch",
      "haptic": "confirm",
-     "need_bind": "pouch.open5"
+     "need_bind": "pouch.open5",
+     "rect_alt": [
+      170,
+      652,
+      150,
+      150
+     ]
     },
     {
      "type": "image",
@@ -19814,7 +22824,13 @@
      "draggable": true,
      "drop_action": "pouch_to_5",
      "accept_group": "pouch",
-     "haptic": "confirm"
+     "haptic": "confirm",
+     "rect_alt": [
+      183,
+      665,
+      124,
+      124
+     ]
     },
     {
      "type": "image",
@@ -19827,7 +22843,13 @@
      ],
      "bind": "pouch.n5d0",
      "src_format": "module:sshd:digit/%d/44",
-     "need_bind": "pouch.cnt5"
+     "need_bind": "pouch.cnt5",
+     "rect_alt": [
+      255,
+      753,
+      33,
+      44
+     ]
     },
     {
      "type": "image",
@@ -19840,7 +22862,13 @@
      ],
      "bind": "pouch.n5d1",
      "src_format": "module:sshd:digit/%d/44",
-     "need_bind": "pouch.cnt5"
+     "need_bind": "pouch.cnt5",
+     "rect_alt": [
+      282,
+      753,
+      33,
+      44
+     ]
     },
     {
      "type": "image",
@@ -19851,7 +22879,13 @@
       46,
       46
      ],
-     "need_bind": "pouch.rb5"
+     "need_bind": "pouch.rb5",
+     "rect_alt": [
+      275,
+      651,
+      46,
+      46
+     ]
     },
     {
      "type": "image",
@@ -19862,7 +22896,13 @@
       190,
       190
      ],
-     "need_bind": "psel.p6"
+     "need_bind": "psel.p6",
+     "rect_alt": [
+      150,
+      233,
+      190,
+      190
+     ]
     },
     {
      "type": "image",
@@ -19873,7 +22913,13 @@
       150,
       150
      ],
-     "need_bind": "pouch.open6"
+     "need_bind": "pouch.open6",
+     "rect_alt": [
+      170,
+      253,
+      150,
+      150
+     ]
     },
     {
      "type": "image",
@@ -19885,7 +22931,13 @@
       150
      ],
      "need_bind": "pouch.locked6",
-     "tint": "#60FFFFFF"
+     "tint": "#60FFFFFF",
+     "rect_alt": [
+      170,
+      253,
+      150,
+      150
+     ]
     },
     {
      "type": "rect",
@@ -19900,7 +22952,13 @@
      "drop_action": "pouch_to_6",
      "accept_group": "pouch",
      "haptic": "confirm",
-     "need_bind": "pouch.open6"
+     "need_bind": "pouch.open6",
+     "rect_alt": [
+      170,
+      253,
+      150,
+      150
+     ]
     },
     {
      "type": "image",
@@ -20120,7 +23178,13 @@
      "draggable": true,
      "drop_action": "pouch_to_6",
      "accept_group": "pouch",
-     "haptic": "confirm"
+     "haptic": "confirm",
+     "rect_alt": [
+      183,
+      266,
+      124,
+      124
+     ]
     },
     {
      "type": "image",
@@ -20133,7 +23197,13 @@
      ],
      "bind": "pouch.n6d0",
      "src_format": "module:sshd:digit/%d/44",
-     "need_bind": "pouch.cnt6"
+     "need_bind": "pouch.cnt6",
+     "rect_alt": [
+      255,
+      354,
+      33,
+      44
+     ]
     },
     {
      "type": "image",
@@ -20146,7 +23216,13 @@
      ],
      "bind": "pouch.n6d1",
      "src_format": "module:sshd:digit/%d/44",
-     "need_bind": "pouch.cnt6"
+     "need_bind": "pouch.cnt6",
+     "rect_alt": [
+      282,
+      354,
+      33,
+      44
+     ]
     },
     {
      "type": "image",
@@ -20157,7 +23233,13 @@
       46,
       46
      ],
-     "need_bind": "pouch.rb6"
+     "need_bind": "pouch.rb6",
+     "rect_alt": [
+      275,
+      252,
+      46,
+      46
+     ]
     },
     {
      "type": "image",
@@ -20168,7 +23250,13 @@
       190,
       190
      ],
-     "need_bind": "psel.p7"
+     "need_bind": "psel.p7",
+     "rect_alt": [
+      549,
+      632,
+      190,
+      190
+     ]
     },
     {
      "type": "image",
@@ -20179,7 +23267,13 @@
       150,
       150
      ],
-     "need_bind": "pouch.open7"
+     "need_bind": "pouch.open7",
+     "rect_alt": [
+      569,
+      652,
+      150,
+      150
+     ]
     },
     {
      "type": "image",
@@ -20191,7 +23285,13 @@
       150
      ],
      "need_bind": "pouch.locked7",
-     "tint": "#60FFFFFF"
+     "tint": "#60FFFFFF",
+     "rect_alt": [
+      569,
+      652,
+      150,
+      150
+     ]
     },
     {
      "type": "rect",
@@ -20206,7 +23306,13 @@
      "drop_action": "pouch_to_7",
      "accept_group": "pouch",
      "haptic": "confirm",
-     "need_bind": "pouch.open7"
+     "need_bind": "pouch.open7",
+     "rect_alt": [
+      569,
+      652,
+      150,
+      150
+     ]
     },
     {
      "type": "image",
@@ -20426,7 +23532,13 @@
      "draggable": true,
      "drop_action": "pouch_to_7",
      "accept_group": "pouch",
-     "haptic": "confirm"
+     "haptic": "confirm",
+     "rect_alt": [
+      582,
+      665,
+      124,
+      124
+     ]
     },
     {
      "type": "image",
@@ -20439,7 +23551,13 @@
      ],
      "bind": "pouch.n7d0",
      "src_format": "module:sshd:digit/%d/44",
-     "need_bind": "pouch.cnt7"
+     "need_bind": "pouch.cnt7",
+     "rect_alt": [
+      654,
+      753,
+      33,
+      44
+     ]
     },
     {
      "type": "image",
@@ -20452,7 +23570,13 @@
      ],
      "bind": "pouch.n7d1",
      "src_format": "module:sshd:digit/%d/44",
-     "need_bind": "pouch.cnt7"
+     "need_bind": "pouch.cnt7",
+     "rect_alt": [
+      681,
+      753,
+      33,
+      44
+     ]
     },
     {
      "type": "image",
@@ -20463,13 +23587,25 @@
       46,
       46
      ],
-     "need_bind": "pouch.rb7"
+     "need_bind": "pouch.rb7",
+     "rect_alt": [
+      674,
+      651,
+      46,
+      46
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:plank/corner/464/780",
      "rect": [
       744,
+      136,
+      480,
+      796
+     ],
+     "rect_alt": [
+      892,
       136,
       480,
       796
@@ -20480,6 +23616,12 @@
      "src": "module:sshd:txt/plank/26/Item Check",
      "rect": [
       869,
+      140,
+      230,
+      54
+     ],
+     "rect_alt": [
+      1017,
       140,
       230,
       54
@@ -20495,7 +23637,13 @@
      ],
      "color": "#00000000",
      "bg": "#18000000",
-     "frame": 0
+     "frame": 0,
+     "rect_alt": [
+      908,
+      200,
+      430,
+      708
+     ]
     },
     {
      "type": "image",
@@ -20511,7 +23659,13 @@
      "repeat_cols": 3,
      "repeat_dx": 108,
      "repeat_row_dy": 116,
-     "scroll": "icheck"
+     "scroll": "icheck",
+     "rect_alt": [
+      914,
+      200,
+      104,
+      124
+     ]
     },
     {
      "type": "image",
@@ -20526,7 +23680,13 @@
      "repeat_cols": 3,
      "repeat_dx": 108,
      "repeat_row_dy": 116,
-     "scroll": "icheck"
+     "scroll": "icheck",
+     "rect_alt": [
+      914,
+      210,
+      104,
+      104
+     ]
     },
     {
      "type": "rect",
@@ -20545,7 +23705,13 @@
      "repeat_cols": 3,
      "repeat_dx": 108,
      "repeat_row_dy": 116,
-     "scroll": "icheck"
+     "scroll": "icheck",
+     "rect_alt": [
+      912,
+      204,
+      108,
+      116
+     ]
     },
     {
      "type": "image",
@@ -20770,7 +23936,13 @@
      "repeat_cols": 3,
      "repeat_dx": 108,
      "repeat_row_dy": 116,
-     "scroll": "icheck"
+     "scroll": "icheck",
+     "rect_alt": [
+      920,
+      216,
+      92,
+      92
+     ]
     },
     {
      "type": "image",
@@ -20788,7 +23960,13 @@
      "repeat_cols": 3,
      "repeat_dx": 108,
      "repeat_row_dy": 116,
-     "scroll": "icheck"
+     "scroll": "icheck",
+     "rect_alt": [
+      960,
+      276,
+      30,
+      40
+     ]
     },
     {
      "type": "image",
@@ -20806,7 +23984,13 @@
      "repeat_cols": 3,
      "repeat_dx": 108,
      "repeat_row_dy": 116,
-     "scroll": "icheck"
+     "scroll": "icheck",
+     "rect_alt": [
+      984,
+      276,
+      30,
+      40
+     ]
     },
     {
      "type": "image",
@@ -20817,7 +24001,13 @@
       216,
       64
      ],
-     "need_bind": "sshd.pouch.refused"
+     "need_bind": "sshd.pouch.refused",
+     "rect_alt": [
+      337,
+      338,
+      216,
+      64
+     ]
     },
     {
      "type": "image",
@@ -20828,7 +24018,13 @@
       154,
       50
      ],
-     "need_bind": "sshd.pouch.refused"
+     "need_bind": "sshd.pouch.refused",
+     "rect_alt": [
+      367,
+      343,
+      154,
+      50
+     ]
     },
     {
      "type": "image",
@@ -20837,6 +24033,12 @@
       16,
       952,
       1208,
+      120
+     ],
+     "rect_alt": [
+      16,
+      952,
+      1408,
       120
      ]
     },
@@ -20849,13 +24051,25 @@
       1208,
       120
      ],
-     "need_bind": "press.8"
+     "need_bind": "press.8",
+     "rect_alt": [
+      16,
+      952,
+      1408,
+      120
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:txt/choice/30/Back",
      "rect": [
       560,
+      978,
+      118,
+      62
+     ],
+     "rect_alt": [
+      660,
       978,
       118,
       62
@@ -20873,7 +24087,13 @@
      "frame": 0,
      "on_tap": "go_ready",
      "haptic": "light",
-     "need_bind": "page.not_fly"
+     "need_bind": "page.not_fly",
+     "rect_alt": [
+      16,
+      930,
+      1408,
+      134
+     ]
     },
     {
      "type": "rect",
@@ -20887,7 +24107,13 @@
      "frame": 0,
      "on_tap": "go_fly",
      "haptic": "light",
-     "need_bind": "page.is_fly"
+     "need_bind": "page.is_fly",
+     "rect_alt": [
+      16,
+      930,
+      1408,
+      134
+     ]
     }
    ]
   },
@@ -20903,6 +24129,12 @@
       0,
       1240,
       1080
+     ],
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
      ]
     },
     {
@@ -20957,6 +24189,12 @@
       14,
       394,
       104
+     ],
+     "rect_alt": [
+      523,
+      14,
+      394,
+      104
      ]
     },
     {
@@ -20968,13 +24206,25 @@
       394,
       104
      ],
-     "need_bind": "press.10"
+     "need_bind": "press.10",
+     "rect_alt": [
+      523,
+      14,
+      394,
+      104
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:txt/optrow/28/Collection",
      "rect": [
       508,
+      31,
+      219,
+      58
+     ],
+     "rect_alt": [
+      609,
       31,
       219,
       58
@@ -20991,13 +24241,25 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "go_coll",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      523,
+      16,
+      394,
+      112
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:optrow/394/104/3",
      "rect": [
       828,
+      14,
+      394,
+      104
+     ],
+     "rect_alt": [
+      1030,
       14,
       394,
       104
@@ -21012,13 +24274,25 @@
       394,
       104
      ],
-     "need_bind": "press.11"
+     "need_bind": "press.11",
+     "rect_alt": [
+      1030,
+      14,
+      394,
+      104
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:txt/optrow/28/Options",
      "rect": [
       940,
+      31,
+      168,
+      58
+     ],
+     "rect_alt": [
+      1142,
       31,
       168,
       58
@@ -21035,13 +24309,25 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "go_set",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      1030,
+      16,
+      394,
+      112
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:cpanel/561/422/0",
      "rect": [
       7,
+      246,
+      585,
+      446
+     ],
+     "rect_alt": [
+      105,
       246,
       585,
       446
@@ -21055,6 +24341,12 @@
       655,
       585,
       179
+     ],
+     "rect_alt": [
+      105,
+      655,
+      585,
+      179
      ]
     },
     {
@@ -21065,6 +24357,12 @@
       249,
       585,
       585
+     ],
+     "rect_alt": [
+      750,
+      249,
+      585,
+      585
      ]
     },
     {
@@ -21072,6 +24370,12 @@
      "src": "module:sshd:cslot/122/0",
      "rect": [
       59,
+      271,
+      122,
+      122
+     ],
+     "rect_alt": [
+      157,
       271,
       122,
       122
@@ -21086,7 +24390,13 @@
       106,
       106
      ],
-     "need_bind": "coll.B0.on"
+     "need_bind": "coll.B0.on",
+     "rect_alt": [
+      165,
+      279,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21097,7 +24407,13 @@
       106,
       106
      ],
-     "need_bind": "coll.B0.on.no"
+     "need_bind": "coll.B0.on.no",
+     "rect_alt": [
+      167,
+      281,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21110,13 +24426,25 @@
      ],
      "bind": "coll.B0",
      "src_format": "module:sshd:cnum/24/%d",
-     "need_bind": "coll.B0.on"
+     "need_bind": "coll.B0.on",
+     "rect_alt": [
+      225,
+      345,
+      56,
+      50
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:cslot/122/0",
      "rect": [
       188,
+      271,
+      122,
+      122
+     ],
+     "rect_alt": [
+      286,
       271,
       122,
       122
@@ -21131,7 +24459,13 @@
       106,
       106
      ],
-     "need_bind": "coll.B1.on"
+     "need_bind": "coll.B1.on",
+     "rect_alt": [
+      294,
+      279,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21142,7 +24476,13 @@
       106,
       106
      ],
-     "need_bind": "coll.B1.on.no"
+     "need_bind": "coll.B1.on.no",
+     "rect_alt": [
+      296,
+      281,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21155,13 +24495,25 @@
      ],
      "bind": "coll.B1",
      "src_format": "module:sshd:cnum/24/%d",
-     "need_bind": "coll.B1.on"
+     "need_bind": "coll.B1.on",
+     "rect_alt": [
+      354,
+      345,
+      56,
+      50
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:cslot/122/0",
      "rect": [
       313,
+      271,
+      122,
+      122
+     ],
+     "rect_alt": [
+      411,
       271,
       122,
       122
@@ -21176,7 +24528,13 @@
       106,
       106
      ],
-     "need_bind": "coll.B2.on"
+     "need_bind": "coll.B2.on",
+     "rect_alt": [
+      419,
+      279,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21187,7 +24545,13 @@
       106,
       106
      ],
-     "need_bind": "coll.B2.on.no"
+     "need_bind": "coll.B2.on.no",
+     "rect_alt": [
+      421,
+      281,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21200,13 +24564,25 @@
      ],
      "bind": "coll.B2",
      "src_format": "module:sshd:cnum/24/%d",
-     "need_bind": "coll.B2.on"
+     "need_bind": "coll.B2.on",
+     "rect_alt": [
+      479,
+      345,
+      56,
+      50
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:cslot/122/0",
      "rect": [
       442,
+      271,
+      122,
+      122
+     ],
+     "rect_alt": [
+      540,
       271,
       122,
       122
@@ -21221,7 +24597,13 @@
       106,
       106
      ],
-     "need_bind": "coll.B3.on"
+     "need_bind": "coll.B3.on",
+     "rect_alt": [
+      548,
+      279,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21232,7 +24614,13 @@
       106,
       106
      ],
-     "need_bind": "coll.B3.on.no"
+     "need_bind": "coll.B3.on.no",
+     "rect_alt": [
+      550,
+      281,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21245,13 +24633,25 @@
      ],
      "bind": "coll.B3",
      "src_format": "module:sshd:cnum/24/%d",
-     "need_bind": "coll.B3.on"
+     "need_bind": "coll.B3.on",
+     "rect_alt": [
+      608,
+      345,
+      56,
+      50
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:cslot/122/0",
      "rect": [
       59,
+      396,
+      122,
+      122
+     ],
+     "rect_alt": [
+      157,
       396,
       122,
       122
@@ -21266,7 +24666,13 @@
       106,
       106
      ],
-     "need_bind": "coll.B4.on"
+     "need_bind": "coll.B4.on",
+     "rect_alt": [
+      165,
+      404,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21277,7 +24683,13 @@
       106,
       106
      ],
-     "need_bind": "coll.B4.on.no"
+     "need_bind": "coll.B4.on.no",
+     "rect_alt": [
+      167,
+      406,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21290,13 +24702,25 @@
      ],
      "bind": "coll.B4",
      "src_format": "module:sshd:cnum/24/%d",
-     "need_bind": "coll.B4.on"
+     "need_bind": "coll.B4.on",
+     "rect_alt": [
+      225,
+      470,
+      56,
+      50
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:cslot/122/0",
      "rect": [
       188,
+      396,
+      122,
+      122
+     ],
+     "rect_alt": [
+      286,
       396,
       122,
       122
@@ -21311,7 +24735,13 @@
       106,
       106
      ],
-     "need_bind": "coll.B5.on"
+     "need_bind": "coll.B5.on",
+     "rect_alt": [
+      294,
+      404,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21322,7 +24752,13 @@
       106,
       106
      ],
-     "need_bind": "coll.B5.on.no"
+     "need_bind": "coll.B5.on.no",
+     "rect_alt": [
+      296,
+      406,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21335,13 +24771,25 @@
      ],
      "bind": "coll.B5",
      "src_format": "module:sshd:cnum/24/%d",
-     "need_bind": "coll.B5.on"
+     "need_bind": "coll.B5.on",
+     "rect_alt": [
+      354,
+      470,
+      56,
+      50
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:cslot/122/0",
      "rect": [
       313,
+      396,
+      122,
+      122
+     ],
+     "rect_alt": [
+      411,
       396,
       122,
       122
@@ -21356,7 +24804,13 @@
       106,
       106
      ],
-     "need_bind": "coll.B6.on"
+     "need_bind": "coll.B6.on",
+     "rect_alt": [
+      419,
+      404,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21367,7 +24821,13 @@
       106,
       106
      ],
-     "need_bind": "coll.B6.on.no"
+     "need_bind": "coll.B6.on.no",
+     "rect_alt": [
+      421,
+      406,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21380,13 +24840,25 @@
      ],
      "bind": "coll.B6",
      "src_format": "module:sshd:cnum/24/%d",
-     "need_bind": "coll.B6.on"
+     "need_bind": "coll.B6.on",
+     "rect_alt": [
+      479,
+      470,
+      56,
+      50
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:cslot/122/0",
      "rect": [
       442,
+      396,
+      122,
+      122
+     ],
+     "rect_alt": [
+      540,
       396,
       122,
       122
@@ -21401,7 +24873,13 @@
       106,
       106
      ],
-     "need_bind": "coll.B7.on"
+     "need_bind": "coll.B7.on",
+     "rect_alt": [
+      548,
+      404,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21412,7 +24890,13 @@
       106,
       106
      ],
-     "need_bind": "coll.B7.on.no"
+     "need_bind": "coll.B7.on.no",
+     "rect_alt": [
+      550,
+      406,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21425,13 +24909,25 @@
      ],
      "bind": "coll.B7",
      "src_format": "module:sshd:cnum/24/%d",
-     "need_bind": "coll.B7.on"
+     "need_bind": "coll.B7.on",
+     "rect_alt": [
+      608,
+      470,
+      56,
+      50
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:cslot/122/0",
      "rect": [
       59,
+      521,
+      122,
+      122
+     ],
+     "rect_alt": [
+      157,
       521,
       122,
       122
@@ -21446,7 +24942,13 @@
       106,
       106
      ],
-     "need_bind": "coll.B8.on"
+     "need_bind": "coll.B8.on",
+     "rect_alt": [
+      165,
+      529,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21457,7 +24959,13 @@
       106,
       106
      ],
-     "need_bind": "coll.B8.on.no"
+     "need_bind": "coll.B8.on.no",
+     "rect_alt": [
+      167,
+      531,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21470,13 +24978,25 @@
      ],
      "bind": "coll.B8",
      "src_format": "module:sshd:cnum/24/%d",
-     "need_bind": "coll.B8.on"
+     "need_bind": "coll.B8.on",
+     "rect_alt": [
+      225,
+      595,
+      56,
+      50
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:cslot/122/0",
      "rect": [
       188,
+      521,
+      122,
+      122
+     ],
+     "rect_alt": [
+      286,
       521,
       122,
       122
@@ -21491,7 +25011,13 @@
       106,
       106
      ],
-     "need_bind": "coll.B9.on"
+     "need_bind": "coll.B9.on",
+     "rect_alt": [
+      294,
+      529,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21502,7 +25028,13 @@
       106,
       106
      ],
-     "need_bind": "coll.B9.on.no"
+     "need_bind": "coll.B9.on.no",
+     "rect_alt": [
+      296,
+      531,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21515,13 +25047,25 @@
      ],
      "bind": "coll.B9",
      "src_format": "module:sshd:cnum/24/%d",
-     "need_bind": "coll.B9.on"
+     "need_bind": "coll.B9.on",
+     "rect_alt": [
+      354,
+      595,
+      56,
+      50
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:cslot/122/0",
      "rect": [
       313,
+      521,
+      122,
+      122
+     ],
+     "rect_alt": [
+      411,
       521,
       122,
       122
@@ -21536,7 +25080,13 @@
       106,
       106
      ],
-     "need_bind": "coll.B10.on"
+     "need_bind": "coll.B10.on",
+     "rect_alt": [
+      419,
+      529,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21547,7 +25097,13 @@
       106,
       106
      ],
-     "need_bind": "coll.B10.on.no"
+     "need_bind": "coll.B10.on.no",
+     "rect_alt": [
+      421,
+      531,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21560,13 +25116,25 @@
      ],
      "bind": "coll.B10",
      "src_format": "module:sshd:cnum/24/%d",
-     "need_bind": "coll.B10.on"
+     "need_bind": "coll.B10.on",
+     "rect_alt": [
+      479,
+      595,
+      56,
+      50
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:cslot/122/0",
      "rect": [
       442,
+      521,
+      122,
+      122
+     ],
+     "rect_alt": [
+      540,
       521,
       122,
       122
@@ -21581,7 +25149,13 @@
       106,
       106
      ],
-     "need_bind": "coll.B11.on"
+     "need_bind": "coll.B11.on",
+     "rect_alt": [
+      548,
+      529,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21592,7 +25166,13 @@
       106,
       106
      ],
-     "need_bind": "coll.B11.on.no"
+     "need_bind": "coll.B11.on.no",
+     "rect_alt": [
+      550,
+      531,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21605,13 +25185,25 @@
      ],
      "bind": "coll.B11",
      "src_format": "module:sshd:cnum/24/%d",
-     "need_bind": "coll.B11.on"
+     "need_bind": "coll.B11.on",
+     "rect_alt": [
+      608,
+      595,
+      56,
+      50
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:cslot/122/2",
      "rect": [
       676,
+      281,
+      122,
+      122
+     ],
+     "rect_alt": [
+      802,
       281,
       122,
       122
@@ -21626,7 +25218,13 @@
       106,
       106
      ],
-     "need_bind": "coll.T0.on"
+     "need_bind": "coll.T0.on",
+     "rect_alt": [
+      810,
+      289,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21637,7 +25235,13 @@
       106,
       106
      ],
-     "need_bind": "coll.T0.on.no"
+     "need_bind": "coll.T0.on.no",
+     "rect_alt": [
+      812,
+      291,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21650,13 +25254,25 @@
      ],
      "bind": "coll.T0",
      "src_format": "module:sshd:cnum/24/%d",
-     "need_bind": "coll.T0.on"
+     "need_bind": "coll.T0.on",
+     "rect_alt": [
+      870,
+      355,
+      56,
+      50
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:cslot/122/2",
      "rect": [
       805,
+      281,
+      122,
+      122
+     ],
+     "rect_alt": [
+      931,
       281,
       122,
       122
@@ -21671,7 +25287,13 @@
       106,
       106
      ],
-     "need_bind": "coll.T1.on"
+     "need_bind": "coll.T1.on",
+     "rect_alt": [
+      939,
+      289,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21682,7 +25304,13 @@
       106,
       106
      ],
-     "need_bind": "coll.T1.on.no"
+     "need_bind": "coll.T1.on.no",
+     "rect_alt": [
+      941,
+      291,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21695,13 +25323,25 @@
      ],
      "bind": "coll.T1",
      "src_format": "module:sshd:cnum/24/%d",
-     "need_bind": "coll.T1.on"
+     "need_bind": "coll.T1.on",
+     "rect_alt": [
+      999,
+      355,
+      56,
+      50
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:cslot/122/2",
      "rect": [
       930,
+      281,
+      122,
+      122
+     ],
+     "rect_alt": [
+      1056,
       281,
       122,
       122
@@ -21716,7 +25356,13 @@
       106,
       106
      ],
-     "need_bind": "coll.T2.on"
+     "need_bind": "coll.T2.on",
+     "rect_alt": [
+      1064,
+      289,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21727,7 +25373,13 @@
       106,
       106
      ],
-     "need_bind": "coll.T2.on.no"
+     "need_bind": "coll.T2.on.no",
+     "rect_alt": [
+      1066,
+      291,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21740,13 +25392,25 @@
      ],
      "bind": "coll.T2",
      "src_format": "module:sshd:cnum/24/%d",
-     "need_bind": "coll.T2.on"
+     "need_bind": "coll.T2.on",
+     "rect_alt": [
+      1124,
+      355,
+      56,
+      50
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:cslot/122/2",
      "rect": [
       1059,
+      281,
+      122,
+      122
+     ],
+     "rect_alt": [
+      1185,
       281,
       122,
       122
@@ -21761,7 +25425,13 @@
       106,
       106
      ],
-     "need_bind": "coll.T3.on"
+     "need_bind": "coll.T3.on",
+     "rect_alt": [
+      1193,
+      289,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21772,7 +25442,13 @@
       106,
       106
      ],
-     "need_bind": "coll.T3.on.no"
+     "need_bind": "coll.T3.on.no",
+     "rect_alt": [
+      1195,
+      291,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21785,13 +25461,25 @@
      ],
      "bind": "coll.T3",
      "src_format": "module:sshd:cnum/24/%d",
-     "need_bind": "coll.T3.on"
+     "need_bind": "coll.T3.on",
+     "rect_alt": [
+      1253,
+      355,
+      56,
+      50
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:cslot/122/2",
      "rect": [
       676,
+      408,
+      122,
+      122
+     ],
+     "rect_alt": [
+      802,
       408,
       122,
       122
@@ -21806,7 +25494,13 @@
       106,
       106
      ],
-     "need_bind": "coll.T4.on"
+     "need_bind": "coll.T4.on",
+     "rect_alt": [
+      810,
+      416,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21817,7 +25511,13 @@
       106,
       106
      ],
-     "need_bind": "coll.T4.on.no"
+     "need_bind": "coll.T4.on.no",
+     "rect_alt": [
+      812,
+      418,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21830,13 +25530,25 @@
      ],
      "bind": "coll.T4",
      "src_format": "module:sshd:cnum/24/%d",
-     "need_bind": "coll.T4.on"
+     "need_bind": "coll.T4.on",
+     "rect_alt": [
+      870,
+      482,
+      56,
+      50
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:cslot/122/2",
      "rect": [
       805,
+      408,
+      122,
+      122
+     ],
+     "rect_alt": [
+      931,
       408,
       122,
       122
@@ -21851,7 +25563,13 @@
       106,
       106
      ],
-     "need_bind": "coll.T5.on"
+     "need_bind": "coll.T5.on",
+     "rect_alt": [
+      939,
+      416,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21862,7 +25580,13 @@
       106,
       106
      ],
-     "need_bind": "coll.T5.on.no"
+     "need_bind": "coll.T5.on.no",
+     "rect_alt": [
+      941,
+      418,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21875,13 +25599,25 @@
      ],
      "bind": "coll.T5",
      "src_format": "module:sshd:cnum/24/%d",
-     "need_bind": "coll.T5.on"
+     "need_bind": "coll.T5.on",
+     "rect_alt": [
+      999,
+      482,
+      56,
+      50
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:cslot/122/2",
      "rect": [
       930,
+      408,
+      122,
+      122
+     ],
+     "rect_alt": [
+      1056,
       408,
       122,
       122
@@ -21896,7 +25632,13 @@
       106,
       106
      ],
-     "need_bind": "coll.T6.on"
+     "need_bind": "coll.T6.on",
+     "rect_alt": [
+      1064,
+      416,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21907,7 +25649,13 @@
       106,
       106
      ],
-     "need_bind": "coll.T6.on.no"
+     "need_bind": "coll.T6.on.no",
+     "rect_alt": [
+      1066,
+      418,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21920,13 +25668,25 @@
      ],
      "bind": "coll.T6",
      "src_format": "module:sshd:cnum/24/%d",
-     "need_bind": "coll.T6.on"
+     "need_bind": "coll.T6.on",
+     "rect_alt": [
+      1124,
+      482,
+      56,
+      50
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:cslot/122/2",
      "rect": [
       1059,
+      408,
+      122,
+      122
+     ],
+     "rect_alt": [
+      1185,
       408,
       122,
       122
@@ -21941,7 +25701,13 @@
       106,
       106
      ],
-     "need_bind": "coll.T7.on"
+     "need_bind": "coll.T7.on",
+     "rect_alt": [
+      1193,
+      416,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21952,7 +25718,13 @@
       106,
       106
      ],
-     "need_bind": "coll.T7.on.no"
+     "need_bind": "coll.T7.on.no",
+     "rect_alt": [
+      1195,
+      418,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21965,13 +25737,25 @@
      ],
      "bind": "coll.T7",
      "src_format": "module:sshd:cnum/24/%d",
-     "need_bind": "coll.T7.on"
+     "need_bind": "coll.T7.on",
+     "rect_alt": [
+      1253,
+      482,
+      56,
+      50
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:cslot/122/2",
      "rect": [
       676,
+      530,
+      122,
+      122
+     ],
+     "rect_alt": [
+      802,
       530,
       122,
       122
@@ -21986,7 +25770,13 @@
       106,
       106
      ],
-     "need_bind": "coll.T8.on"
+     "need_bind": "coll.T8.on",
+     "rect_alt": [
+      810,
+      538,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -21997,7 +25787,13 @@
       106,
       106
      ],
-     "need_bind": "coll.T8.on.no"
+     "need_bind": "coll.T8.on.no",
+     "rect_alt": [
+      812,
+      540,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -22010,13 +25806,25 @@
      ],
      "bind": "coll.T8",
      "src_format": "module:sshd:cnum/24/%d",
-     "need_bind": "coll.T8.on"
+     "need_bind": "coll.T8.on",
+     "rect_alt": [
+      870,
+      604,
+      56,
+      50
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:cslot/122/2",
      "rect": [
       805,
+      530,
+      122,
+      122
+     ],
+     "rect_alt": [
+      931,
       530,
       122,
       122
@@ -22031,7 +25839,13 @@
       106,
       106
      ],
-     "need_bind": "coll.T9.on"
+     "need_bind": "coll.T9.on",
+     "rect_alt": [
+      939,
+      538,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -22042,7 +25856,13 @@
       106,
       106
      ],
-     "need_bind": "coll.T9.on.no"
+     "need_bind": "coll.T9.on.no",
+     "rect_alt": [
+      941,
+      540,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -22055,13 +25875,25 @@
      ],
      "bind": "coll.T9",
      "src_format": "module:sshd:cnum/24/%d",
-     "need_bind": "coll.T9.on"
+     "need_bind": "coll.T9.on",
+     "rect_alt": [
+      999,
+      604,
+      56,
+      50
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:cslot/122/2",
      "rect": [
       930,
+      530,
+      122,
+      122
+     ],
+     "rect_alt": [
+      1056,
       530,
       122,
       122
@@ -22076,7 +25908,13 @@
       106,
       106
      ],
-     "need_bind": "coll.T10.on"
+     "need_bind": "coll.T10.on",
+     "rect_alt": [
+      1064,
+      538,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -22087,7 +25925,13 @@
       106,
       106
      ],
-     "need_bind": "coll.T10.on.no"
+     "need_bind": "coll.T10.on.no",
+     "rect_alt": [
+      1066,
+      540,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -22100,13 +25944,25 @@
      ],
      "bind": "coll.T10",
      "src_format": "module:sshd:cnum/24/%d",
-     "need_bind": "coll.T10.on"
+     "need_bind": "coll.T10.on",
+     "rect_alt": [
+      1124,
+      604,
+      56,
+      50
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:cslot/122/2",
      "rect": [
       1059,
+      530,
+      122,
+      122
+     ],
+     "rect_alt": [
+      1185,
       530,
       122,
       122
@@ -22121,7 +25977,13 @@
       106,
       106
      ],
-     "need_bind": "coll.T11.on"
+     "need_bind": "coll.T11.on",
+     "rect_alt": [
+      1193,
+      538,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -22132,7 +25994,13 @@
       106,
       106
      ],
-     "need_bind": "coll.T11.on.no"
+     "need_bind": "coll.T11.on.no",
+     "rect_alt": [
+      1195,
+      540,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -22145,13 +26013,25 @@
      ],
      "bind": "coll.T11",
      "src_format": "module:sshd:cnum/24/%d",
-     "need_bind": "coll.T11.on"
+     "need_bind": "coll.T11.on",
+     "rect_alt": [
+      1253,
+      604,
+      56,
+      50
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:cslot/122/2",
      "rect": [
       676,
+      657,
+      122,
+      122
+     ],
+     "rect_alt": [
+      802,
       657,
       122,
       122
@@ -22166,7 +26046,13 @@
       106,
       106
      ],
-     "need_bind": "coll.T12.on"
+     "need_bind": "coll.T12.on",
+     "rect_alt": [
+      810,
+      665,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -22177,7 +26063,13 @@
       106,
       106
      ],
-     "need_bind": "coll.T12.on.no"
+     "need_bind": "coll.T12.on.no",
+     "rect_alt": [
+      812,
+      667,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -22190,13 +26082,25 @@
      ],
      "bind": "coll.T12",
      "src_format": "module:sshd:cnum/24/%d",
-     "need_bind": "coll.T12.on"
+     "need_bind": "coll.T12.on",
+     "rect_alt": [
+      870,
+      731,
+      56,
+      50
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:cslot/122/2",
      "rect": [
       805,
+      657,
+      122,
+      122
+     ],
+     "rect_alt": [
+      931,
       657,
       122,
       122
@@ -22211,7 +26115,13 @@
       106,
       106
      ],
-     "need_bind": "coll.T13.on"
+     "need_bind": "coll.T13.on",
+     "rect_alt": [
+      939,
+      665,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -22222,7 +26132,13 @@
       106,
       106
      ],
-     "need_bind": "coll.T13.on.no"
+     "need_bind": "coll.T13.on.no",
+     "rect_alt": [
+      941,
+      667,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -22235,13 +26151,25 @@
      ],
      "bind": "coll.T13",
      "src_format": "module:sshd:cnum/24/%d",
-     "need_bind": "coll.T13.on"
+     "need_bind": "coll.T13.on",
+     "rect_alt": [
+      999,
+      731,
+      56,
+      50
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:cslot/122/2",
      "rect": [
       930,
+      657,
+      122,
+      122
+     ],
+     "rect_alt": [
+      1056,
       657,
       122,
       122
@@ -22256,7 +26184,13 @@
       106,
       106
      ],
-     "need_bind": "coll.T14.on"
+     "need_bind": "coll.T14.on",
+     "rect_alt": [
+      1064,
+      665,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -22267,7 +26201,13 @@
       106,
       106
      ],
-     "need_bind": "coll.T14.on.no"
+     "need_bind": "coll.T14.on.no",
+     "rect_alt": [
+      1066,
+      667,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -22280,13 +26220,25 @@
      ],
      "bind": "coll.T14",
      "src_format": "module:sshd:cnum/24/%d",
-     "need_bind": "coll.T14.on"
+     "need_bind": "coll.T14.on",
+     "rect_alt": [
+      1124,
+      731,
+      56,
+      50
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:cslot/122/2",
      "rect": [
       1059,
+      657,
+      122,
+      122
+     ],
+     "rect_alt": [
+      1185,
       657,
       122,
       122
@@ -22301,7 +26253,13 @@
       106,
       106
      ],
-     "need_bind": "coll.T15.on"
+     "need_bind": "coll.T15.on",
+     "rect_alt": [
+      1193,
+      665,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -22312,7 +26270,13 @@
       106,
       106
      ],
-     "need_bind": "coll.T15.on.no"
+     "need_bind": "coll.T15.on.no",
+     "rect_alt": [
+      1195,
+      667,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -22325,13 +26289,25 @@
      ],
      "bind": "coll.T15",
      "src_format": "module:sshd:cnum/24/%d",
-     "need_bind": "coll.T15.on"
+     "need_bind": "coll.T15.on",
+     "rect_alt": [
+      1253,
+      731,
+      56,
+      50
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:cslot/122/1",
      "rect": [
       57,
+      672,
+      122,
+      122
+     ],
+     "rect_alt": [
+      155,
       672,
       122,
       122
@@ -22346,7 +26322,13 @@
       106,
       106
      ],
-     "need_bind": "coll.Q0.on"
+     "need_bind": "coll.Q0.on",
+     "rect_alt": [
+      163,
+      680,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -22357,7 +26339,13 @@
       106,
       106
      ],
-     "need_bind": "coll.Q0.on.no"
+     "need_bind": "coll.Q0.on.no",
+     "rect_alt": [
+      165,
+      682,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -22368,13 +26356,25 @@
       46,
       33
      ],
-     "need_bind": "coll.Q0.done"
+     "need_bind": "coll.Q0.done",
+     "rect_alt": [
+      231,
+      760,
+      46,
+      33
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:cslot/122/1",
      "rect": [
       186,
+      672,
+      122,
+      122
+     ],
+     "rect_alt": [
+      284,
       672,
       122,
       122
@@ -22389,7 +26389,13 @@
       106,
       106
      ],
-     "need_bind": "coll.Q1.on"
+     "need_bind": "coll.Q1.on",
+     "rect_alt": [
+      292,
+      680,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -22400,7 +26406,13 @@
       106,
       106
      ],
-     "need_bind": "coll.Q1.on.no"
+     "need_bind": "coll.Q1.on.no",
+     "rect_alt": [
+      294,
+      682,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -22411,13 +26423,25 @@
       46,
       33
      ],
-     "need_bind": "coll.Q1.done"
+     "need_bind": "coll.Q1.done",
+     "rect_alt": [
+      360,
+      760,
+      46,
+      33
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:cslot/122/1",
      "rect": [
       315,
+      672,
+      122,
+      122
+     ],
+     "rect_alt": [
+      413,
       672,
       122,
       122
@@ -22432,7 +26456,13 @@
       106,
       106
      ],
-     "need_bind": "coll.Q2.on"
+     "need_bind": "coll.Q2.on",
+     "rect_alt": [
+      421,
+      680,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -22443,7 +26473,13 @@
       106,
       106
      ],
-     "need_bind": "coll.Q2.on.no"
+     "need_bind": "coll.Q2.on.no",
+     "rect_alt": [
+      423,
+      682,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -22454,13 +26490,25 @@
       46,
       33
      ],
-     "need_bind": "coll.Q2.done"
+     "need_bind": "coll.Q2.done",
+     "rect_alt": [
+      489,
+      760,
+      46,
+      33
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:cslot/122/1",
      "rect": [
       443,
+      672,
+      122,
+      122
+     ],
+     "rect_alt": [
+      541,
       672,
       122,
       122
@@ -22475,7 +26523,13 @@
       106,
       106
      ],
-     "need_bind": "coll.Q3.on"
+     "need_bind": "coll.Q3.on",
+     "rect_alt": [
+      549,
+      680,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -22486,7 +26540,13 @@
       106,
       106
      ],
-     "need_bind": "coll.Q3.on.no"
+     "need_bind": "coll.Q3.on.no",
+     "rect_alt": [
+      551,
+      682,
+      106,
+      106
+     ]
     },
     {
      "type": "image",
@@ -22499,7 +26559,13 @@
      ],
      "bind": "sshd.crystals",
      "src_format": "module:sshd:cnum/24/%d",
-     "need_bind": "coll.Q3.n"
+     "need_bind": "coll.Q3.n",
+     "rect_alt": [
+      609,
+      746,
+      56,
+      50
+     ]
     },
     {
      "type": "image",
@@ -22510,7 +26576,13 @@
       46,
       33
      ],
-     "need_bind": "coll.Q3.done"
+     "need_bind": "coll.Q3.done",
+     "rect_alt": [
+      617,
+      760,
+      46,
+      33
+     ]
     },
     {
      "type": "image",
@@ -22519,6 +26591,12 @@
       16,
       952,
       1208,
+      120
+     ],
+     "rect_alt": [
+      16,
+      952,
+      1408,
       120
      ]
     },
@@ -22531,13 +26609,25 @@
       1208,
       120
      ],
-     "need_bind": "press.8"
+     "need_bind": "press.8",
+     "rect_alt": [
+      16,
+      952,
+      1408,
+      120
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:txt/choice/30/Back",
      "rect": [
       560,
+      978,
+      118,
+      62
+     ],
+     "rect_alt": [
+      660,
       978,
       118,
       62
@@ -22555,7 +26645,13 @@
      "frame": 0,
      "on_tap": "go_ready",
      "haptic": "light",
-     "need_bind": "page.not_fly"
+     "need_bind": "page.not_fly",
+     "rect_alt": [
+      16,
+      930,
+      1408,
+      134
+     ]
     },
     {
      "type": "rect",
@@ -22569,7 +26665,13 @@
      "frame": 0,
      "on_tap": "go_fly",
      "haptic": "light",
-     "need_bind": "page.is_fly"
+     "need_bind": "page.is_fly",
+     "rect_alt": [
+      16,
+      930,
+      1408,
+      134
+     ]
     }
    ]
   },
@@ -22584,6 +26686,12 @@
       0,
       0,
       1240,
+      1080
+     ],
+     "rect_alt": [
+      0,
+      0,
+      1440,
       1080
      ]
     },
@@ -22639,6 +26747,12 @@
       14,
       394,
       104
+     ],
+     "rect_alt": [
+      523,
+      14,
+      394,
+      104
      ]
     },
     {
@@ -22650,13 +26764,25 @@
       394,
       104
      ],
-     "need_bind": "press.10"
+     "need_bind": "press.10",
+     "rect_alt": [
+      523,
+      14,
+      394,
+      104
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:txt/optrow/28/Collection",
      "rect": [
       508,
+      31,
+      219,
+      58
+     ],
+     "rect_alt": [
+      609,
       31,
       219,
       58
@@ -22673,13 +26799,25 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "go_coll",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      523,
+      16,
+      394,
+      112
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:optrow/394/104/1",
      "rect": [
       828,
+      14,
+      394,
+      104
+     ],
+     "rect_alt": [
+      1030,
       14,
       394,
       104
@@ -22694,13 +26832,25 @@
       394,
       104
      ],
-     "need_bind": "press.11"
+     "need_bind": "press.11",
+     "rect_alt": [
+      1030,
+      14,
+      394,
+      104
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:txt/optrow/28/Options",
      "rect": [
       940,
+      31,
+      168,
+      58
+     ],
+     "rect_alt": [
+      1142,
       31,
       168,
       58
@@ -22717,7 +26867,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "go_set",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      1030,
+      16,
+      394,
+      112
+     ]
     },
     {
      "type": "image",
@@ -22726,6 +26882,12 @@
       60,
       200,
       1136,
+      126
+     ],
+     "rect_alt": [
+      60,
+      200,
+      1336,
       126
      ]
     },
@@ -22747,6 +26909,12 @@
       215,
       216,
       96
+     ],
+     "rect_alt": [
+      1140,
+      215,
+      216,
+      96
      ]
     },
     {
@@ -22758,7 +26926,13 @@
       131,
       54
      ],
-     "need_bind": "dmap.on"
+     "need_bind": "dmap.on",
+     "rect_alt": [
+      1175,
+      228,
+      131,
+      54
+     ]
     },
     {
      "type": "image",
@@ -22769,7 +26943,13 @@
       147,
       54
      ],
-     "need_bind": "dmap.off"
+     "need_bind": "dmap.off",
+     "rect_alt": [
+      1167,
+      228,
+      147,
+      54
+     ]
     },
     {
      "type": "rect",
@@ -22782,7 +26962,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "dmap_toggle",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      60,
+      200,
+      1320,
+      110
+     ]
     },
     {
      "type": "image",
@@ -22791,6 +26977,12 @@
       60,
       350,
       1136,
+      126
+     ],
+     "rect_alt": [
+      60,
+      350,
+      1336,
       126
      ]
     },
@@ -22812,6 +27004,12 @@
       365,
       216,
       96
+     ],
+     "rect_alt": [
+      1140,
+      365,
+      216,
+      96
      ]
     },
     {
@@ -22823,7 +27021,13 @@
       78,
       54
      ],
-     "need_bind": "hud.on"
+     "need_bind": "hud.on",
+     "rect_alt": [
+      1201,
+      378,
+      78,
+      54
+     ]
     },
     {
      "type": "image",
@@ -22834,7 +27038,13 @@
       63,
       54
      ],
-     "need_bind": "hud.off"
+     "need_bind": "hud.off",
+     "rect_alt": [
+      1209,
+      378,
+      63,
+      54
+     ]
     },
     {
      "type": "rect",
@@ -22847,7 +27057,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "hud_toggle",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      60,
+      350,
+      1320,
+      110
+     ]
     },
     {
      "type": "image",
@@ -22856,6 +27072,12 @@
       60,
       500,
       1136,
+      126
+     ],
+     "rect_alt": [
+      60,
+      500,
+      1336,
       126
      ]
     },
@@ -22877,6 +27099,12 @@
       515,
       216,
       96
+     ],
+     "rect_alt": [
+      1140,
+      515,
+      216,
+      96
      ]
     },
     {
@@ -22888,7 +27116,13 @@
       78,
       54
      ],
-     "need_bind": "hud.dpad.off"
+     "need_bind": "hud.dpad.off",
+     "rect_alt": [
+      1201,
+      528,
+      78,
+      54
+     ]
     },
     {
      "type": "image",
@@ -22899,7 +27133,13 @@
       63,
       54
      ],
-     "need_bind": "hud.dpad.on"
+     "need_bind": "hud.dpad.on",
+     "rect_alt": [
+      1209,
+      528,
+      63,
+      54
+     ]
     },
     {
      "type": "rect",
@@ -22912,7 +27152,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "hud_dpad_toggle",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      60,
+      500,
+      1320,
+      110
+     ]
     },
     {
      "type": "image",
@@ -22921,6 +27167,12 @@
       60,
       650,
       1136,
+      126
+     ],
+     "rect_alt": [
+      60,
+      650,
+      1336,
       126
      ]
     },
@@ -22942,6 +27194,12 @@
       665,
       216,
       96
+     ],
+     "rect_alt": [
+      1140,
+      665,
+      216,
+      96
      ]
     },
     {
@@ -22953,7 +27211,13 @@
       78,
       54
      ],
-     "need_bind": "hud.rupee.off"
+     "need_bind": "hud.rupee.off",
+     "rect_alt": [
+      1201,
+      678,
+      78,
+      54
+     ]
     },
     {
      "type": "image",
@@ -22964,7 +27228,13 @@
       63,
       54
      ],
-     "need_bind": "hud.rupee.on"
+     "need_bind": "hud.rupee.on",
+     "rect_alt": [
+      1209,
+      678,
+      63,
+      54
+     ]
     },
     {
      "type": "rect",
@@ -22977,7 +27247,13 @@
      "color": "#00000000",
      "frame": 0,
      "on_tap": "hud_rupee_toggle",
-     "haptic": "light"
+     "haptic": "light",
+     "rect_alt": [
+      60,
+      650,
+      1320,
+      110
+     ]
     },
     {
      "type": "image",
@@ -22986,6 +27262,12 @@
       16,
       952,
       1208,
+      120
+     ],
+     "rect_alt": [
+      16,
+      952,
+      1408,
       120
      ]
     },
@@ -22998,13 +27280,25 @@
       1208,
       120
      ],
-     "need_bind": "press.8"
+     "need_bind": "press.8",
+     "rect_alt": [
+      16,
+      952,
+      1408,
+      120
+     ]
     },
     {
      "type": "image",
      "src": "module:sshd:txt/choice/30/Back",
      "rect": [
       560,
+      978,
+      118,
+      62
+     ],
+     "rect_alt": [
+      660,
       978,
       118,
       62
@@ -23022,7 +27316,13 @@
      "frame": 0,
      "on_tap": "go_ready",
      "haptic": "light",
-     "need_bind": "page.not_fly"
+     "need_bind": "page.not_fly",
+     "rect_alt": [
+      16,
+      930,
+      1408,
+      134
+     ]
     },
     {
      "type": "rect",
@@ -23036,7 +27336,13 @@
      "frame": 0,
      "on_tap": "go_fly",
      "haptic": "light",
-     "need_bind": "page.is_fly"
+     "need_bind": "page.is_fly",
+     "rect_alt": [
+      16,
+      930,
+      1408,
+      134
+     ]
     }
    ]
   }

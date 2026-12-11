@@ -11,6 +11,8 @@ player's romfs (module:wonder:<key>) plus package-generated backgrounds (module:
 import json, os, sys
 
 W, H = 1240, 1080
+W_WIDE = 1440
+DX_WIDE = W_WIDE - W  # 200 px extra width in 4:3 (1440x1080)
 INK, CREAM, YELLOW = '#FF232723', '#FFFFFAE5', '#FFFFD336'
 GREY_PILL, GREY_TEXT, PILL_EDGE, PANEL = '#FFE2E0DA', '#FF55524A', '#FF6E6A62', '#FFF6F5F1'
 WORLDS = ['Pipe-Rock Plateau', 'Petal Isles', 'Fluff-Puff Peaks', 'Shining Falls', 'Sunbaked Desert',
@@ -41,6 +43,22 @@ def img_fmt(x, y, w, h, bind, fmt, fallback, **kw):
             'color': '#FFFFFFFF', **kw}
 
 
+def shift_alt(ws, dx):
+    """Add 4:3 rect_alt shifted horizontally by dx to every widget in ws."""
+    for wd in ws:
+        if 'rect_alt' not in wd:
+            x, y, w, h = wd['rect']
+            wd['rect_alt'] = [x + dx, y, w, h]
+    return ws
+
+
+def wide_fill(wd):
+    """Expand a full-width background/veil widget to W_WIDE in 4:3."""
+    _, y, _, h = wd['rect']
+    wd['rect_alt'] = [0, y, W_WIDE, h]
+    return wd
+
+
 def glyph(x, y, d, letter, bg='#FFFFFFFF', fg=INK, ring=None, **kw):
     """A controller-button glyph: round chip with the letter in the game font. (The game draws its
     own prompts from the Switch system font, which is firmware, not game data.)"""
@@ -69,14 +87,18 @@ def hud(y=22):
 
 def setup_page():
     return {'id': 'setup', 'title': 'Super Mario Bros. Wonder', 'widgets': [
-        rect(0, 0, W, H, CREAM),
+        wide_fill(rect(0, 0, W, H, CREAM)),
         # Faint checker pattern on the cream lower area (as on the reference).
         {'type': 'image', 'rect': [0, 0, 310, 310], 'src': 'module:wonder:lyt/Title/CmnPtnCheckFractal^r',
          'color': '#10A89880', 'repeat': 16, 'repeat_cols': 4, 'repeat_dx': 310, 'repeat_row_dy': 310},
+        # Extra column for 4:3 wide canvas (1240..1550, clipped to 1440) without altering 8:7.
+        {'type': 'image', 'rect': [W, 0, 310, 310], 'src': 'module:wonder:lyt/Title/CmnPtnCheckFractal^r',
+         'color': '#10A89880', 'repeat': 4, 'repeat_cols': 1, 'repeat_dx': 310, 'repeat_row_dy': 310,
+         'need_bind': '@screen.canvas_alt'},
         # The title art at its own 16:9 shape across the top, fading into the cream.
-        image(0, 0, W, 698, 'module:wonder:lyt/Title/TitleBG^w'),
-        image(0, 470, W, 230, 'module:wonder:gen/fade_cream'),
-        image(250, 170, 740, 444, 'module:wonder:lyt/TitleLogo/TitleLogo^w'),
+        wide_fill(image(0, 0, W, 698, 'module:wonder:lyt/Title/TitleBG^w')),
+        wide_fill(image(0, 470, W, 230, 'module:wonder:gen/fade_cream')),
+        *shift_alt([image(250, 170, 740, 444, 'module:wonder:lyt/TitleLogo/TitleLogo^w')], DX_WIDE // 2),
         *wrong_pipe_card(),
         *fallback_card(),
     ]}
@@ -87,16 +109,18 @@ def wrong_pipe_card():
     publishes the version line ("Your game is Ver. 1.0.1.")."""
     wb = {'need_bind': 'wonder.wrong_build'}
     return [
-        rect(0, 0, W, H, '#CC232723', **wb),
-        image(80, 150, 1080, 780, 'module:wonder:gen/card/1080x780/40/F7FFFAE5', **wb),
-        image(500, 190, 240, 260, 'module:wonder:gen/pipe', **wb),
-        label(620, 480, 'WRONG PIPE!', 16, INK, align='center', **wb),
-        label(620, 590, 'This companion is for Super Mario Bros. Wonder Ver. 1.2.1.', 5, INK, align='center', **wb),
-        {'type': 'label', 'rect': [620, 640, 0, 0], 'bind_text': 'wonder.game_version_line', 'text_scale': 5,
-         'color': GREY_TEXT, 'align': 'center', **wb},
-        label(620, 730, 'Install the latest game update, then come back through the right pipe.', 5,
-              INK, align='center', **wb),
-        label(620, 840, 'Nothing is read from the game until then.', 4, GREY_TEXT, align='center', **wb),
+        wide_fill(rect(0, 0, W, H, '#CC232723', **wb)),
+        *shift_alt([
+            image(80, 150, 1080, 780, 'module:wonder:gen/card/1080x780/40/F7FFFAE5', **wb),
+            image(500, 190, 240, 260, 'module:wonder:gen/pipe', **wb),
+            label(620, 480, 'WRONG PIPE!', 16, INK, align='center', **wb),
+            label(620, 590, 'This companion is for Super Mario Bros. Wonder Ver. 1.2.1.', 5, INK, align='center', **wb),
+            {'type': 'label', 'rect': [620, 640, 0, 0], 'bind_text': 'wonder.game_version_line', 'text_scale': 5,
+             'color': GREY_TEXT, 'align': 'center', **wb},
+            label(620, 730, 'Install the latest game update, then come back through the right pipe.', 5,
+                  INK, align='center', **wb),
+            label(620, 840, 'Nothing is read from the game until then.', 4, GREY_TEXT, align='center', **wb),
+        ], DX_WIDE // 2),
     ]
 
 
@@ -106,14 +130,16 @@ def fallback_card():
     the runtime shows when nothing switches it."""
     fb = {'need_bind': 'wonder.fallback'}
     ws = [
-        rect(0, 0, W, H, '#FF1E3A26'),
-        rect(80, 150, 1080, 780, CREAM, pill=False),
-        rect(470, 210, 300, 70, '#FF2FA84A'), rect(500, 280, 240, 190, '#FF2FA84A'),
-        rect(510, 222, 30, 46, '#FFB4F5AA'), rect(530, 290, 26, 170, '#FFB4F5AA'),
-        label(620, 520, 'WRONG PIPE!', 12, INK, align='center'),
-        label(620, 640, 'THIS COMPANION IS FOR', 5, INK, align='center'),
-        label(620, 690, 'SUPER MARIO BROS. WONDER VER. 1.2.1', 5, INK, align='center'),
-        label(620, 780, 'UPDATE THE GAME, THEN COME BACK', 4, GREY_TEXT, align='center'),
+        wide_fill(rect(0, 0, W, H, '#FF1E3A26')),
+        *shift_alt([
+            rect(80, 150, 1080, 780, CREAM, pill=False),
+            rect(470, 210, 300, 70, '#FF2FA84A'), rect(500, 280, 240, 190, '#FF2FA84A'),
+            rect(510, 222, 30, 46, '#FFB4F5AA'), rect(530, 290, 26, 170, '#FFB4F5AA'),
+            label(620, 520, 'WRONG PIPE!', 12, INK, align='center'),
+            label(620, 640, 'THIS COMPANION IS FOR', 5, INK, align='center'),
+            label(620, 690, 'SUPER MARIO BROS. WONDER VER. 1.2.1', 5, INK, align='center'),
+            label(620, 780, 'UPDATE THE GAME, THEN COME BACK', 4, GREY_TEXT, align='center'),
+        ], DX_WIDE // 2),
     ]
     for wd in ws:
         wd.update(fb)
@@ -125,40 +151,49 @@ def fallback_card():
 def world_grid(x0, y0):
     out = []
     cw, ch, gx, gy = 368, 60, 28, 16  # 3*368 + 2*28 = 1160: 40 px margins both sides
+    cw_w, gx_w = 432, 32             # 3*432 + 2*32 = 1360: 40 px margins on 1440
     for i, name in enumerate(WORLDS):
         c, r = i % 3, i // 3
         x, y = x0 + c * (cw + gx), y0 + r * (ch + gy)
+        xw = x0 + c * (cw_w + gx_w)
         wid = i + 1
-        out.append({'type': 'button', 'rect': [x, y, cw, ch], 'bg': GREY_PILL, 'color': PILL_EDGE, 'frame': 3,
+        out.append({'type': 'button', 'rect': [x, y, cw, ch], 'rect_alt': [xw, y, cw_w, ch],
+                    'bg': GREY_PILL, 'color': PILL_EDGE, 'frame': 3,
                     'pill': True, 'need_bind': f'ui.world.{wid}.off'})
-        out.append({'type': 'button', 'rect': [x, y, cw, ch], 'bg': YELLOW, 'color': PILL_EDGE, 'frame': 3,
+        out.append({'type': 'button', 'rect': [x, y, cw, ch], 'rect_alt': [xw, y, cw_w, ch],
+                    'bg': YELLOW, 'color': PILL_EDGE, 'frame': 3,
                     'pill': True, 'need_bind': f'ui.world.{wid}'})
-        out.append(label(x + cw // 2, y + 16, name, 5, INK, align='center'))
+        out.append(label(x + cw // 2, y + 16, name, 5, INK, align='center',
+                         rect_alt=[xw + cw_w // 2, y + 16, 0, 0]))
     return out
 
 
 def map_page():
     w = [
-        image(0, 0, W, H, 'module:wonder:gen/sky'),
-        img_fmt(0, 0, W, 700, 'wonder.map.course', 'module:wonder:blur/course/%03d', 'module:wonder:gen/sky',
-                need_bind='wonder.map.has_course'),
-        image(0, 0, W, 700, 'module:wonder:gen/shade', need_bind='wonder.map.has_course'),
+        wide_fill(image(0, 0, W, H, 'module:wonder:gen/sky')),
+        wide_fill(img_fmt(0, 0, W, 700, 'wonder.map.course', 'module:wonder:blur/course/%03d', 'module:wonder:gen/sky',
+                          need_bind='wonder.map.has_course')),
+        wide_fill(image(0, 0, W, 700, 'module:wonder:gen/shade', need_bind='wonder.map.has_course')),
         *hud(),
-        {'type': 'button', 'rect': [800, 160, 400, 76], 'bg': YELLOW, 'color': INK, 'frame': 4, 'pill': True,
-         'on_tap': 'open_courses'},
-        label(1054, 182, 'OPEN COURSES', 6, INK, align='right', _plain=True),
-        *glyph(1066, 172, 54, 'L'),
+        *shift_alt([
+            {'type': 'button', 'rect': [800, 160, 400, 76], 'bg': YELLOW, 'color': INK, 'frame': 4, 'pill': True,
+             'on_tap': 'open_courses'},
+            label(1054, 182, 'OPEN COURSES', 6, INK, align='right', _plain=True),
+            *glyph(1066, 172, 54, 'L'),
+        ], DX_WIDE),
         label(48, 170, 'WORLD MAP', 6, YELLOW),
         value(48, 214, 'wonder.world', 11, '#FFFFFFFF', table='world'),
         value(48, 300, 'wonder.world_seeds', 6, YELLOW, suffix=' WONDER SEEDS'),
-        image(40, 380, 1160, 210, 'module:wonder:gen/card/1160x210/26/F0FFFFFF'),
+        image(40, 380, 1160, 210, 'module:wonder:gen/card/1160x210/26/F0FFFFFF',
+              rect_alt=[40, 380, 1360, 210]),
         label(76, 404, 'SELECTED COURSE', 5, '#FF8A857A'),
-        {'type': 'label', 'rect': [76, 446, 1080, 0], 'bind_text': 'wonder.map.course_name', 'text_scale': 9,
+        {'type': 'label', 'rect': [76, 446, 1080, 0], 'rect_alt': [76, 446, 1280, 0],
+         'bind_text': 'wonder.map.course_name', 'text_scale': 9,
          'color': INK, 'need_bind': 'wonder.map.has_course'},
         label(76, 530, 'Enter this course on the upper screen', 5, GREY_TEXT, need_bind='wonder.map.has_course'),
         label(76, 450, 'Move onto a course to see its details', 7, INK, need_bind='ui.map.no_course'),
         label(76, 520, 'The map and counters remain live', 5, GREY_TEXT, need_bind='ui.map.no_course'),
-        rect(0, 660, W, 420, PANEL),
+        wide_fill(rect(0, 660, W, 420, PANEL)),
         label(48, 690, 'FLOWER KINGDOM', 6, INK),
         label(48, 734, 'World index - use Open Courses to travel in the game\'s menu', 4, GREY_TEXT),
         *world_grid(40, 790),
@@ -238,72 +273,87 @@ def rail():
          'src': 'module:wonder:chara/0', 'src_format': 'module:wonder:chara/%d', 'color': white,
          'x_bind': 'wonder.rail.px', 'y_bind': 'wonder.rail.player_dy', **rv},
         # AREA nn% pill, top right on the counter row (like the map's OPEN COURSES pill)
-        {'type': 'button', 'rect': [930, 42, 250, 56], 'bg': YELLOW, 'color': INK, 'frame': 3, 'pill': True, **rv},
-        label(1010, 56, 'AREA', 5, INK, align='center', **rv, _plain=True),
-        value(1120, 56, 'wonder.rail.pct', 5, INK, align='center', suffix='%', **rv, _plain=True),
+        *shift_alt([
+            {'type': 'button', 'rect': [930, 42, 250, 56], 'bg': YELLOW, 'color': INK, 'frame': 3, 'pill': True, **rv},
+            label(1010, 56, 'AREA', 5, INK, align='center', **rv, _plain=True),
+            value(1120, 56, 'wonder.rail.pct', 5, INK, align='center', suffix='%', **rv, _plain=True),
+        ], DX_WIDE),
     ]
-    return w
+    return shift_alt(w, DX_WIDE // 2)
 
 
 def course_page():
     w = [
-        image(0, 0, W, 700, 'module:wonder:gen/sky'),
-        img_fmt(0, 0, W, 700, 'wonder.course', 'module:wonder:blur/course/%03d', 'module:wonder:gen/sky'),
-        image(0, 0, W, 700, 'module:wonder:gen/shade'),
+        wide_fill(image(0, 0, W, 700, 'module:wonder:gen/sky')),
+        wide_fill(img_fmt(0, 0, W, 700, 'wonder.course', 'module:wonder:blur/course/%03d', 'module:wonder:gen/sky')),
+        wide_fill(image(0, 0, W, 700, 'module:wonder:gen/shade')),
         *hud(),
 
         value(48, 160, 'wonder.world', 6, YELLOW, table='world_caps'),
-        {'type': 'label', 'rect': [48, 200, 1150, 0], 'bind_text': 'wonder.course_name', 'text_scale': 11,
+        {'type': 'label', 'rect': [48, 200, 1150, 0], 'rect_alt': [48, 200, 1350, 0],
+         'bind_text': 'wonder.course_name', 'text_scale': 11,
          'color': '#FFFFFFFF', 'need_bind': 'wonder.shelf'},
         {'type': 'label', 'rect': [48, 300, 0, 0], 'bind_text': 'wonder.course_line', 'text_scale': 5,
          'color': '#FFFFFFFF'},
         *rail(),
-        image(0, 620, W, 110, 'module:wonder:gen/wave'),
-        rect(0, 720, W, 360, CREAM),
+        wide_fill(image(0, 620, W, 110, 'module:wonder:gen/wave')),
+        wide_fill(rect(0, 720, W, 360, CREAM)),
 
-        label(48, 740, '10-FLOWER COINS', 6, INK),
+        label(48, 740, '10-FLOWER COINS', 6, INK, rect_alt=[60, 740, 0, 0]),
     ]
     for i in range(3):
         x = 48 + i * 150
+        xw = 60 + i * 165  # 60, 225, 390 -> right edge 520
         w.append(image(x, 800, 130, 130, 'module:wonder:lyt/LBigRandomCoinIcon/IconCoinRandomBig^w',
-                       need_bind=f'wonder.flower.{i}'))
+                       need_bind=f'wonder.flower.{i}', rect_alt=[xw, 800, 130, 130]))
         w.append(image(x, 800, 130, 130, 'module:wonder:lyt/LBigRandomCoinIcon/IconCoinRandomBigBlank^s', color='#FF6F6B74',
-                       need_bind=f'ui.flower.{i}.off'))
+                       need_bind=f'ui.flower.{i}.off', rect_alt=[xw, 800, 130, 130]))
     w += [
-        rect(520, 750, 4, 262, '#FFE0DCCF'),
-        label(631, 740, 'WORLD SEEDS', 5, INK, align='center'),
-        image(561, 785, 140, 140, 'module:wonder:icon/IconMotherSeed00'),
-        value(631, 930, 'wonder.world_seeds', 6, INK, align='center'),
-        value(631, 980, 'wonder.run_seeds', 4, GREY_TEXT, align='center', suffix=' THIS RUN'),
-        label(855, 740, 'CURRENT FORM', 5, INK, align='center'),
-        img_fmt(790, 790, 130, 130, 'wonder.power_up', 'module:wonder:power/%d', 'module:wonder:power/1',
-                need_bind='wonder.has_power'),
-        img_fmt(790, 790, 130, 130, 'wonder.character', 'module:wonder:chara/%d', 'module:wonder:chara/0',
-                need_bind='ui.small'),
-        value(855, 940, 'wonder.power_up', 5, GREY_TEXT, align='center', table='power_caps'),
-        label(1090, 740, 'ITEM BALLOON', 5, INK, align='center'),
-        # Item balloon (176 px, centre 1090,878): dark border, white ring, light and dark lavender.
-        {'type': 'button', 'rect': [1002, 790, 176, 176], 'bg': '#FFFFFFFF', 'color': '#FF6B5A86', 'frame': 2,
-         'pill': True},
-        {'type': 'button', 'rect': [1012, 800, 156, 156], 'bg': '#FFBCB2CE', 'color': '#00000000', 'frame': 0,
-         'pill': True},
-        {'type': 'button', 'rect': [1042, 830, 96, 96], 'bg': '#FF9D8CB8', 'color': '#00000000', 'frame': 0,
-         'pill': True},
-        img_fmt(1038, 826, 104, 104, 'wonder.reserve_item', 'module:wonder:power/%d', 'module:wonder:power/1',
-                need_bind='wonder.has_item'),
-        *glyph(1134, 920, 46, 'A', bg=YELLOW, ring='#FFFFFFFF'),
-        label(1090, 982, 'EMPTY', 5, GREY_TEXT, align='center', need_bind='wonder.item_empty'),
-        label(1090, 982, 'HOLD', 5, GREY_TEXT, align='center', need_bind='wonder.has_item'),
+        rect(520, 750, 4, 262, '#FFE0DCCF', rect_alt=[578, 750, 4, 262]),
+        *shift_alt([
+            label(631, 740, 'WORLD SEEDS', 5, INK, align='center'),
+            image(561, 785, 140, 140, 'module:wonder:icon/IconMotherSeed00'),
+            value(631, 930, 'wonder.world_seeds', 6, INK, align='center'),
+            value(631, 980, 'wonder.run_seeds', 4, GREY_TEXT, align='center', suffix=' THIS RUN'),
+        ], 79),
+        *shift_alt([
+            label(855, 740, 'CURRENT FORM', 5, INK, align='center'),
+            img_fmt(790, 790, 130, 130, 'wonder.power_up', 'module:wonder:power/%d', 'module:wonder:power/1',
+                    need_bind='wonder.has_power'),
+            img_fmt(790, 790, 130, 130, 'wonder.character', 'module:wonder:chara/%d', 'module:wonder:chara/0',
+                    need_bind='ui.small'),
+            value(855, 940, 'wonder.power_up', 5, GREY_TEXT, align='center', table='power_caps'),
+        ], 145),
+        *shift_alt([
+            label(1090, 740, 'ITEM BALLOON', 5, INK, align='center'),
+            # Item balloon (176 px, centre 1090,878): dark border, white ring, light and dark lavender.
+            {'type': 'button', 'rect': [1002, 790, 176, 176], 'bg': '#FFFFFFFF', 'color': '#FF6B5A86', 'frame': 2,
+             'pill': True},
+            {'type': 'button', 'rect': [1012, 800, 156, 156], 'bg': '#FFBCB2CE', 'color': '#00000000', 'frame': 0,
+             'pill': True},
+            {'type': 'button', 'rect': [1042, 830, 96, 96], 'bg': '#FF9D8CB8', 'color': '#00000000', 'frame': 0,
+             'pill': True},
+            img_fmt(1038, 826, 104, 104, 'wonder.reserve_item', 'module:wonder:power/%d', 'module:wonder:power/1',
+                    need_bind='wonder.has_item'),
+            *glyph(1134, 920, 46, 'A', bg=YELLOW, ring='#FFFFFFFF'),
+            label(1090, 982, 'EMPTY', 5, GREY_TEXT, align='center', need_bind='wonder.item_empty'),
+            label(1090, 982, 'HOLD', 5, GREY_TEXT, align='center', need_bind='wonder.has_item'),
+        ], DX_WIDE),
         # Footer under the right-hand columns, clear of the separator.
-        value(882, 1036, 'wonder.world', 4, GREY_TEXT, align='center', table='world_live'),
+        value(882, 1036, 'wonder.world', 4, GREY_TEXT, align='center', table='world_live',
+              rect_alt=[1000, 1036, 0, 0]),
         # Courses without shelf items (unnamed prologue courses): cream + the title's checker pattern.
-        rect(0, 712, W, 368, CREAM, need_bind='wonder.no_shelf'),
+        wide_fill(rect(0, 712, W, 368, CREAM, need_bind='wonder.no_shelf')),
         {'type': 'image', 'rect': [0, 712, 310, 310], 'src': 'module:wonder:lyt/Title/CmnPtnCheckFractal^r',
          'color': '#10A89880', 'repeat': 8, 'repeat_cols': 4, 'repeat_dx': 310, 'repeat_row_dy': 310,
          'need_bind': 'wonder.no_shelf'},
+        {'type': 'image', 'rect': [W, 712, 310, 310], 'src': 'module:wonder:lyt/Title/CmnPtnCheckFractal^r',
+         'color': '#10A89880', 'repeat': 2, 'repeat_cols': 1, 'repeat_dx': 310, 'repeat_row_dy': 310,
+         'need_bind': 'ui.no_shelf.wide'},
         # Pause veil last so it covers everything.
-        rect(0, 0, W, H, '#B3232723', need_bind='wonder.paused'),
-        label(620, 500, 'PAUSED', 14, CREAM, align='center', need_bind='wonder.paused'),
+        wide_fill(rect(0, 0, W, H, '#B3232723', need_bind='wonder.paused')),
+        label(620, 500, 'PAUSED', 14, CREAM, align='center', need_bind='wonder.paused',
+              rect_alt=[620 + DX_WIDE // 2, 500, 0, 0]),
     ]
     return {'id': 'course', 'title': 'Course', 'widgets': w}
 
@@ -329,6 +379,7 @@ derived = [
     {'name': 'ui.secret.got', 'all_nonzero': ['wonder.rail.secret', 'wonder.rail.secret_got']},
     {'name': 'ui.small', 'cmp': 'eq', 'a': 'wonder.power_up', 'b': 0},
     {'name': 'ui.map.no_course', 'cmp': 'eq', 'a': 'wonder.map.has_course', 'b': 0},
+    {'name': 'ui.no_shelf.wide', 'all_nonzero': ['wonder.no_shelf', '@screen.canvas_alt']},
 ]
 derived += [{'name': f'ui.flower.{i}.off', 'cmp': 'eq', 'a': f'wonder.flower.{i}', 'b': 0} for i in range(3)]
 for wid in range(1, 10):
@@ -343,6 +394,7 @@ manifest = {
     'requires_module': True,
     'module': {'abi': 1, 'build_ids': [BUILD, BASE_BUILD, V101_BUILD]},
     'canvas_w': W, 'canvas_h': H,
+    'canvas_wide': {'w': W_WIDE, 'h': H},
     'background': CREAM,
     'font': 'file:wonder_font.txt',
     'font_atlas': 'module:wonder:font/Nin-SuperMarioBros.V2.0:30',
