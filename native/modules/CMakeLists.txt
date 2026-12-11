@@ -2035,3 +2035,29 @@ if(BUILD_TESTING AND NOT ANDROID)
             COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/ff6/test_manifest.py")
     endif()
 endif()
+
+# Minecraft Dungeons (game 1.17.0.0, main build 13F573E3017996E4 only; Unreal Engine 4). The module finds the engine's name table and
+# object array, reads the HUD values, the map and the chest and secret counts through UE reflection, and decodes the HUD pictures,
+# the map pictures and the UI font from the player's own paks at runtime. Its only write is the "Hide in-game dock" option (three
+# fields of the game's own HUD widgets, put back afterwards), all of it in mcd_hide.cpp.
+set(MCD_SOURCES 01006C100EC08000.cpp mcd_ue.cpp mcd_art.cpp mcd_pak.cpp mcd_tex.cpp mcd_font.cpp mcd_hide.cpp mcd_map.cpp mcd_mapview.cpp)
+dsmod_add_module(dsmod-mcd EXCLUDE_FROM_ALL
+    TITLE 01006C100EC08000
+    SOURCES ${MCD_SOURCES} third_party/stb_truetype.h
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions eden_dsmod_get_data_extensions)
+set_source_files_properties(${MCD_SOURCES} PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra")
+# Tests: dsmod-mcd (the module against a synthetic memory image of the game), dsmod-mcd-art (the pak, texture and font readers on
+# synthetic and hostile input; set MCD_DUMP to a dump folder for the optional real-data section), dsmod-mcd-manifest (the committed
+# manifest passes tools/minecraft-dungeons/validate_manifest.py; pass --parser by hand for the full check).
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-mcd KEEP_ASSERTS
+        SOURCES 01006C100EC08000_test.cpp ${MCD_SOURCES}
+        COMPILE_DEFINITIONS "MCD_SRC_DIR=\"${CMAKE_CURRENT_LIST_DIR}\"")
+    dsmod_add_test(dsmod-mcd-art KEEP_ASSERTS
+        SOURCES 01006C100EC08000_art_test.cpp mcd_art.cpp mcd_pak.cpp mcd_tex.cpp mcd_font.cpp)
+    find_package(Python3 COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME dsmod-mcd-manifest
+            COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/minecraft-dungeons/validate_manifest.py")
+    endif()
+endif()
