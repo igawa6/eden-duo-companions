@@ -1,0 +1,50 @@
+// SPDX-FileCopyrightText: Copyright 2026 jadesigns.
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SO2R HK build-dependent addresses (title 0100C5601A2E2000, update 1.1.0 build E133BB0DDC051598).
+//
+// Core/party values are checked by tools/so2r/verify_hk_offsets.py --group core,party.
+#pragma once
+#include <stdint.h>
+
+[[maybe_unused]] constexpr const char* kVersion = "1.0.0";
+constexpr uint64_t kTitle = 0x0100C5601A2E2000ull;
+constexpr const char* kBuild = "E133BB0DDC051598";
+
+// SingletonBasicMonoBehaviour<ParameterManager>
+constexpr uint64_t kParamMgrTypeInfo = 0x417C8F8;
+[[maybe_unused]] constexpr uint64_t kParamMgrRef = 0x4924790;
+
+// GameSceneManager / currentScene
+constexpr uint64_t kSceneRef = 0x4927258;
+
+// FieldManager / GameUIManager singleton TypeInfo slots
+constexpr uint64_t kFieldMgrTypeInfo = 0x417C8E0;
+constexpr uint64_t kGameUiTypeInfo = 0x417C8E8;
+
+// GameDefine GOT slot, UICommon GOT slot, IC list slot
+constexpr uint64_t kGameDefineRef = 0x49208B0;
+constexpr uint64_t kUiCommonRef = 0x4924A70;
+constexpr uint64_t kIcListRef = 0x493C168;
+
+// String-literal / table references
+constexpr uint64_t kQuestionKeyRef = 0x493B390;
+constexpr uint64_t kMissionUtilityRef = 0x492B300;
+constexpr uint64_t kMisTokenRef = 0x493B5B8;
+constexpr uint64_t kMisTabKeys = 0x420DBD0;
+constexpr uint64_t kElWordKeys = 0x420CB90;
+
+// Mission helper getters and achievement tables
+constexpr uint64_t kFnPaGroupList = 0x173ACB0;
+constexpr uint64_t kFnBoxList = 0x16290F0;
+constexpr uint64_t kFnBoxFlag = 0x2BFD650;
+constexpr uint64_t kAchTable = 0x357E07C;
+constexpr uint64_t kAchBase = 0x1D955EC;
+constexpr uint64_t kAchVarTail = 0x2BFE5D0;
+constexpr uint64_t kFnMaxSpecLv = 0x2BFE1E0;
+constexpr uint64_t kFnSpecExec = 0x2BFE010;
+constexpr uint64_t kFnMaxCharLv = 0x2BFE660;
+
+// GameUIManager / battle manager slots
+constexpr uint64_t kGameUiRef = 0x4924898;
+constexpr uint64_t kBmSlot = 0x49248A0;
+constexpr uint64_t kClassInitRva = 0x269034;

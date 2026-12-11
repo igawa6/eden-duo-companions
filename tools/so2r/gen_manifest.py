@@ -22,11 +22,24 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "packages" / "StarOceanTheSecondStoryR" / "dualscreen" / "manifest.json"
 
-VERSION = "1.0.1"
-TITLE = "010065301A2E0000"
-BUILD = "D214BA64D902AEDA"
+REGIONS = {
+    "us": {
+        "title": "010065301A2E0000",
+        "build": "D214BA64D902AEDA",
+        "version": "1.0.1",
+        "package": "StarOceanTheSecondStoryR",
+        "about": "Star Ocean: The Second Story R",
+    },
+    "hk": {
+        "title": "0100C5601A2E2000",
+        "build": "E133BB0DDC051598",
+        "version": "1.0.0",
+        "package": "StarOceanTheSecondStoryRHK",
+        "about": "Star Ocean: The Second Story R (HK / 港版)",
+    },
+}
+
 MIN_RUNTIME = 22          # derived expr, value group, image fill/slice, bar image (PACKAGE_FORMAT.md section 6)
 ROWS = 8
 DIAG_LINES = 38
@@ -1064,7 +1077,8 @@ def title_page():
                              gate="so2r.title.ready")}   # 0.9.155 shown with the title picture, not before
 
 
-def build(diag):
+def build(diag, region="us"):
+    reg = REGIONS[region]
     # Party: the roster; tap a member for their details (subtabs Status / Equipment / Arts/Spells / Skills)
     party = {"id": "party", "title": "Party",
              "widgets": [rect(0, 0, 1240, 1080, BG)] + dots_top() + dots_bottom() + party_rows() + details_top() + status_widgets() + leader_button()
@@ -1078,9 +1092,9 @@ def build(diag):
         pg["widgets"] += [image(k * 2, 0, 2, 2, color="#01FFFFFF", src_bind=f"so2r.warm{k}") for k in range(8)]
     m = {
         "format": 1,
-        "title_id": TITLE,
-        "name": "Star Ocean: The Second Story R dual screen",
-        "_about": f"Star Ocean: The Second Story R companion {VERSION}{' (diag)' if diag else ''}: "
+        "title_id": reg["title"],
+        "name": f"{reg['about']} dual screen",
+        "_about": f"{reg['about']} companion {reg['version']}{' (diag)' if diag else ''}: "
                   "the title screen, the party and each member's status, equipment, arts and skills, the Guide Map with the "
                   "player's position and the game's icons, the missions and the battle, read live from the game's own objects "
                   "and drawn with the game's font, words and pictures read from the player's own game files. Ships no game "
@@ -1156,12 +1170,52 @@ def build(diag):
     return m
 
 
+def localize_hk(m):
+    """HK font pages and fixed labels. The host scales a glyph by text_scale*5/line_height,
+    so the 2x-downsampled font keeps the US text_scale and reports half the US line height."""
+    m["font"] = "module:fontdata"
+    m["font_atlas"] = "module:fontpage_{p}"
+    m["font_page_h"] = 1024
+
+    labels = {
+        "Waiting for the game": "等待游戏",
+        "Diag": "诊断",
+        "Party": "队伍",
+        "Map": "地图",
+        "Missions": "任务",
+        "Battle": "战斗",
+        "Title": "标题",
+        "Hide HUD": "隐藏 HUD",
+        "No map here": "此处无地图",
+    }
+
+    def walk(o):
+        if isinstance(o, dict):
+            for k, v in list(o.items()):
+                if k == "text" and isinstance(v, str) and v in labels:
+                    o[k] = labels[v]
+                elif k == "title" and isinstance(v, str) and v in labels:
+                    o[k] = labels[v]
+                elif isinstance(v, (dict, list)):
+                    walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+
+    walk(m)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--diag", action="store_true")
+    ap.add_argument("--region", choices=sorted(REGIONS), default="us")
+    ap.add_argument("--output", type=Path)
     a = ap.parse_args()
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    m = build(a.diag)
+    out = a.output or (ROOT / "packages" / REGIONS[a.region]["package"] / "dualscreen" / "manifest.json")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    m = build(a.diag, a.region)
+    if a.region == "hk":
+        localize_hk(m)
 
     def no_nulls(o, path):   # 0.9.29: the runtime refuses a manifest with a null where a string goes
         if o is None:
@@ -1169,8 +1223,12 @@ def main():
         for k, v in (o.items() if isinstance(o, dict) else enumerate(o) if isinstance(o, list) else []):
             no_nulls(v, f"{path}/{k}")
     no_nulls(m, "")
-    OUT.write_text(json.dumps(m, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"wrote {OUT.relative_to(ROOT)} ({'diag' if a.diag else 'beta'})")
+    out.write_text(json.dumps(m, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    try:
+        shown = out.relative_to(ROOT)
+    except ValueError:
+        shown = out
+    print(f"wrote {shown} ({'diag' if a.diag else 'beta'}, {a.region})")
 
 
 if __name__ == "__main__":

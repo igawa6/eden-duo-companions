@@ -9,7 +9,9 @@
 // Android NDK): see tools/so2r/build_module.sh. Built twice: the beta (SO2R_DIAG=0) and the diag
 // build (SO2R_DIAG=1, which also publishes so2r.d.* lines for the DIAG page).
 //
-// ---- Game memory (update 1.0.1, build D214BA64D902AEDA; Unity 2021.3.22f1, IL2CPP metadata v29).
+// ---- Game memory (US update 1.0.1 / HK update 1.1.0; Unity 2021.3.22f1, IL2CPP metadata v29).
+// The addresses in the comments below are the US research notes; the selected region's
+// build-dependent values live in so2r_offsets_us.h / so2r_offsets_hk.h.
 // Every offset below is the one the game's own code uses (research rounds 3-4, 7-8):
 //   SingletonBasicMonoBehaviour<ParameterManager> TypeInfo slot  main+0x417DAE0 (script.json)
 //     the game itself reaches it through the pointer at main+0x49496E8
@@ -85,23 +87,21 @@ namespace {
 extern char g_hh_diag[256];   // 0.9.142 HideHUD (defined after Sample)
 extern int g_hh_on;
 
-[[maybe_unused]] constexpr const char* kVersion = "1.0.1";
-constexpr uint64_t kTitle = 0x010065301A2E0000ull;
-constexpr const char* kBuild = "D214BA64D902AEDA";
+#ifdef SO2R_HK
+#include "so2r_offsets_hk.h"
+#else
+#include "so2r_offsets_us.h"
+#endif
 
-constexpr uint64_t kParamMgrTypeInfo = 0x417DAE0;  // SingletonBasicMonoBehaviour<ParameterManager>
-[[maybe_unused]] constexpr uint64_t kParamMgrRef = 0x49496E8;       // the game's pointer to that slot
 // GameSceneManager: GameManager.GetSceneType (main+0x1F0DF30) reaches it through the usage slot at
 // main+0x4949418 -> MethodInfo -> klass (+0x20) -> rgctx (+0xC0) -> [0] = the singleton class ->
 // static_fields (+0xB8) -> instance (+0x0); currentSceneType +0x1C (get_CurrentSceneType
 // main+0x2352510). SceneType: 3 Title, 4 Fieldmap, 5 Worldmap, 6 Battle, 7 Camp.
-constexpr uint64_t kSceneRef = 0x4949418;
 constexpr uint64_t kMiKlass = 0x20, kKlassRgctx = 0xC0, kKlassInited = 0x132, kGsmScene = 0x1C;
 constexpr uint64_t kGsmCurrentScene = 0x28;   // GameSceneManager.currentScene (GameSceneBase; TitleScene on the title)
 constexpr uint64_t kClassName = 0x10;
 
 // ---- the map (round 11-13). FieldManager: SingletonBasicMonoBehaviour<FieldManager> slot.
-constexpr uint64_t kFieldMgrTypeInfo = 0x417DAC8;
 constexpr uint64_t kFmPos = 0x80, kFmDir = 0x8C, kFmFieldmap = 0x184, kFmWorldmap = 0x190;
 // FieldManager.playerPosition is only set when a map loads (on the Thor it stayed at the entry
 // point). The live position is the player's own ring of recent positions: FieldManager.fieldPlayer
@@ -114,7 +114,7 @@ constexpr uint64_t kFmPlayer = 0x78, kFpPrev = 0x230, kFpPrevStart = 0x238;
 constexpr uint64_t kPmMinimapParam = 0x750, kMpList = 0x18, kCmpField = 0x10, kCmpId = 0x14, kCmpAngle = 0x18;
 // GameUIManager: SingletonBasicMonoBehaviour<GameUIManager> slot; its +0x28 dictionary holds the
 // UIFieldController under key 1 (GameUIManager.get_UIFieldController, main+0x1F4C750).
-constexpr uint64_t kGameUiTypeInfo = 0x417DAD0, kGuiControllers = 0x28;
+constexpr uint64_t kGuiControllers = 0x28;
 constexpr int32_t kGuiFieldKey = 1;
 // UIFieldController (TypeDef 3596)
 constexpr uint64_t kUfcWorldPresenter = 0x110, kUfcFieldMinimap = 0x1C0;
@@ -158,13 +158,13 @@ constexpr uint64_t kWpBgSize = 0x150, kWpExpelOffset = 0x158, kWpNedeOffset = 0x
 // GameDefine: main+0x4942D00 holds the address of its TypeInfo slot (GOT -> slot -> class, as
 // GetBaseWorldToMinimapCoffiecient reads it): worldToMinimapCoffiecient +0x14C (5),
 // worldToWorldMinimapCoffiecient +0x150 (0.2699) in its static fields
-constexpr uint64_t kGameDefineRef = 0x4942D00, kGdField = 0x14C, kGdWorld = 0x150;
+constexpr uint64_t kGdField = 0x14C, kGdWorld = 0x150;
 // The world map: UICommon.MapIconWorldToScreenPoint (main+0x2054810) puts a world position on the
 // world-map texture through the minimap camera's projection-view matrix (UICommon.pvMatrix, a
 // static at +0x78; UICommon's class through the GOT at main+0x4947080 -> slot -> class):
 // ndc = (PV * (pos, 1)).xy / w, point = ((ndc + 1) / 2) * texture size - texture size / 2.
 // The texture size is WorldMinimapManager / WorldPartialMinimapManager.textureWidth +0x1C, +0x20.
-constexpr uint64_t kUiCommonRef = 0x4947080, kUcPvMatrix = 0x78;
+constexpr uint64_t kUcPvMatrix = 0x78;
 constexpr uint64_t kUfcWorldMinimap = 0x1C8, kUfcWorldPartial = 0x1D0, kWmTexW = 0x1C, kWmTexH = 0x20;
 constexpr uint64_t kClassStatics = 0xB8;
 constexpr uint64_t kPmUser = 0x7E0, kPmCharMsg = 0x310, kPmPlayerParam = 0x490;
@@ -226,7 +226,7 @@ constexpr int kSkillGuts = 11;
 constexpr uint64_t kPpJoining = 0x78;
 // r23 IC or Specialty: UICommon.IsItemCreation looks the SpecialSkillID up in a static list (the
 // class through main+0x49497C0, static_fields +0x98; IList of SpecialSkillID)
-constexpr uint64_t kIcListRef = 0x49497C0, kIcListStatic = 0x98;
+constexpr uint64_t kIcListStatic = 0x98;
 constexpr int kMaxSkill = 40, kMaxSpecial = 24, kMaxSuper = 16, kMaxSpLv = 16;
 // r22 / r23 combat skills: CharacterParameter CombatSkillLevels int[] +0x138, CombatSkillPoint (BP)
 // +0x140; ParameterManager combatSkillParameter +0x620 (rows combatSkillID +0x10, skillNameID +0x18,
@@ -254,14 +254,14 @@ constexpr uint64_t kGdBsTop = 0x54;
 // r34 favorite food (UICampStatusSelector.UpdateLikeFood): shown when CharacterParameter.characterFlag
 // (+0x118) bit 5 is set -- the item name of ConstPlayerParameter.favoriteDishItemID (+0x80) -- else
 // UICommon.GetQuestionMesasage (its system message key: a string literal through main+0x4957F80)
-constexpr uint64_t kCpCharaFlag = 0x118, kCppFavDish = 0x80, kQuestionKeyRef = 0x4957F80;
+constexpr uint64_t kCpCharaFlag = 0x118, kCppFavDish = 0x80;
 constexpr int kFlagFoodKnown = 5;
 // r35 the tables / flags behind more missions (ParameterManager lists, UserParameter flags)
 constexpr uint64_t kUpMusicFlag = 0x160, kUpFormationFlag = 0x120, kUpObtainedItem = 0xA8, kUpEnemyFlag = 0x98,
                    kUpEnemyDefeats = 0x1B8, kUpFishCaught = 0x1F8, kUpFishRecord = 0x190;
 constexpr uint64_t kPmItemBook = 0x6D0, kPmEnemyBook = 0x6C8, kPmQuestList = 0x6A8, kPmFishBook = 0x6D8,
                    kPmFishingFish = 0xF0, kFishRecordSize = 0x2C;
-constexpr uint64_t kGdMaxSkill = 0x50, kGdMaxCombat = 0x58, kMissionUtilityRef = 0x494BDA8, kUpVarFlag = 0x228,
+constexpr uint64_t kGdMaxSkill = 0x50, kGdMaxCombat = 0x58, kUpVarFlag = 0x228,
                    kPmMelody = 0x178;
 constexpr int kMaxArts = 16, kMaxLearn = 256;
 // r24 / r25 missions: ParameterManager missionParameter +0x6B0 (rows missionID +0x10, missionCategory
@@ -276,13 +276,13 @@ constexpr uint64_t kPmMissionParam = 0x6B0, kPmRewardParam = 0x668, kPmQuestMsg 
 constexpr uint64_t kMsId = 0x10, kMsCat = 0x14, kMsMsg = 0x20, kMsValue = 0x38, kMsReward = 0x3C;
 constexpr uint64_t kRwId = 0x10, kRwType = 0x14, kRwValue = 0x18, kRwCount = 0x1C;
 constexpr uint64_t kUpMisCleared = 0xC8, kUpMisReleased = 0x110, kUpQuestReceived = 0xB8, kUpQuestCleared = 0xC0;
-constexpr uint64_t kMisTokenRef = 0x4958190, kMisTabKeys = 0x420ED10;
+// (strings and tabs come from kMisTokenRef / kMisTabKeys in the offsets header)
 // r29 / r30 the element row (UICommon.CreateElementalDataList): the elements in the game's order are
 // the int array at the IC list's class statics +0xD8 (ElementIDs); each member's ElementResistances
 // (CharacterParameter +0xC8) is indexed by ElementID; ToSystemMessageID(ElementResistanceType) takes
 // the word's message ID from string literals through main+0x420DD38 (types 0..4: INVALID DOUBLE
 // HALF DISABLE ABSORB).
-constexpr uint64_t kElOrderStatic = 0xD8, kElWordKeys = 0x420DD38;
+constexpr uint64_t kElOrderStatic = 0xD8;
 // r32 the Equipment screen's slot icons (UICampEquipSelector.GetItemIcon): its sprite list is indexed
 // by ItemCategoryType; the weapon slot takes the character's weapon category, the others fixed ones
 // (Armor 20, Shield 19, Helmet 18, Greaves 21, Accessory 22). The sprites are icon_item_<the enum's
@@ -306,11 +306,9 @@ constexpr int kElTypes = 5, kElMax = 8;
 // the game's Complete when achieved (UpdateState: !achieved 1, achieved 4, achieved + cleared 5).
 constexpr uint64_t kMsType = 0x18, kMsSpec = 0x30, kMsSuper = 0x34, kMsPrev = 0x28, kMsStart = 0x2C;   // previousMissionID, startScenarioProgress
 // 0.9.61 (r54) the getters and fields behind mission types 29 / 33 / 39 / 43
-constexpr uint64_t kFnPaGroupList = 0x1C7B540, kFnBoxList = 0x1C7A3B0, kFnBoxFlag = 0x2161D00, kUpPaConfirmed = 0x90,
+constexpr uint64_t kUpPaConfirmed = 0x90,
                    kPmLocation = 0x578, kUpLocReleased = 0x78, kPmChallenge = 0x418, kUpChalCleared = 0x1A0;
-constexpr uint64_t kAchTable = 0x35D55CE, kAchBase = 0x22D3CAC, kAchVarTail = 0x22D43AC;
-constexpr uint64_t kFnMaxSpecLv = 0x2162890, kFnSpecExec = 0x21626C0, kFnMaxCharLv = 0x2162D10;
-// (their super specialty branches: GetSuperSpecialSkillLevel main+0x2161C00, ...ExecutionCount main+0x2162AD0)
+// achievement tables come from kAchTable / kAchBase / kAchVarTail in the offsets header.
 constexpr uint64_t kUpSpecExec = 0x128, kUpSuperExec = 0x130, kUpVarInt = 0x138;
 constexpr uint8_t kTargetTable[70] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x0A, 0, 0x0F, 0x1C, 0, 1, 0, 0, 0, 0, 0, 0, 0x31, 0x63, 0, 0, 0, 0,
@@ -517,10 +515,19 @@ constexpr SysWord kSysWords[] = {
     {"so2r.t.spec", "SYS_0015", "Specialty"}, {"so2r.t.super", "SYS_0026", "Super Specialty"},
     {"so2r.t.bp", "SYS_0059", "BP"}, {"so2r.t.arts", "SYS_0025", "Special Arts/Spells"},
     {"so2r.t.combat", "SYS_0290", "Combat Skill"}, {"so2r.t.button", "BUTTON_PLATFORM_SWITCH", "Button"},
+#ifdef SO2R_HK
+    {"so2r.t.batk", "SYS_0382", "攻击"}, {"so2r.t.bctr", "SYS_0636", "精准反击"},
+#else
     {"so2r.t.batk", "~Attack", ""}, {"so2r.t.bctr", "~Counter", "Counter"},   // 0.9.95 found by their text; 0.9.98 B: "Counter" (the player's word)
+#endif
     {"so2r.t.none", "SYS_0004", "None"},
+#ifdef SO2R_HK
+    {"so2r.t.improve", "SYS_0311", "强化"},
+    {"so2r.t.cont", "SYS_0139", "继续"},
+#else
     {"so2r.t.improve", "=Improve", "Improve"},
     {"so2r.t.cont", "=Continue", "Continue"},    // 0.9.152 the title page's button (the title menu's Continue, by its text)   // 0.9.122 the Camp Menu's Improve (found by its text)
+#endif
     // missions (r23 / r24)
     {"so2r.t.missions", "SYS_0336", "Missions"}, {"so2r.t.cmis", "SYS_0193", "Challenge Missions"},
     {"so2r.t.gmis", "SYS_0031", "Guild Missions"}, {"so2r.t.done", "SYS_0510", "Complete"},
@@ -575,8 +582,13 @@ constexpr SysWord kSysWords[] = {
     {"so2r.t.setlead", "SYS_0129", "Leader"},
     // 0.9.70 the Battle page: its tab and the battle command menu's words (found by their text until their keys are
     // known; the keys show on the diag page)
+#ifdef SO2R_HK
+    {"so2r.t.battle", "SYS_0381", "战斗"}, {"so2r.t.bspell", "SYS_0022", "纹章术"},
+    {"so2r.t.bstrat", "SYS_0018", "战术"}, {"so2r.t.bescape", "SYS_0111", "逃跑"},
+#else
     {"so2r.t.battle", "=Battle", "Battle"}, {"so2r.t.bspell", "=Spells", "Spells"},
     {"so2r.t.bstrat", "=Strategy", "Strategy"}, {"so2r.t.bescape", "=Escape", "Escape"},   // 0.9.62 (found by its text in 0.9.61: SYS_0129; Party Formation SYS_0334)
+#endif
     // 0.9.81 the battle's Y orders (CommandID 1..4), found by their text ("~": letters and digits only, so the
     // game's own apostrophe either way); no fallback is shown -- the button stays blank until the game's word is found
     // 0.9.83 by key (r62: UIBattleOperationSelector names each row UIDefine.ToMessageID(commandID) -> the system
@@ -1219,7 +1231,7 @@ void DecodeAchievement(const Instance& in, const Guest& g) {
             int32_t off = static_cast<int32_t>(w << 6) >> 6;
             const uint64_t to = at + 4ull * i + static_cast<int64_t>(off) * 4;
             const bool link = (w & 0x80000000u) != 0;
-            if (to == 0x1AC590) continue;                     // the class init check
+            if (to == kClassInitRva) continue;                     // the class init check
             if (to == kAchVarTail && imm >= 0) { c.kind = kAchVar; c.var = static_cast<uint16_t>(imm); }
             else if (to == kFnMaxSpecLv) c.kind = link ? kAchSpecLearned : kAchSpecLv;
             else if (to == kFnSpecExec) c.kind = kAchSpecExec;
@@ -3911,6 +3923,9 @@ bool PictureImage(const EdenDsmodHostApi* h, const char* key, void* receiver, Ed
     return true;
 }
 
+#ifdef SO2R_HK
+#include "so2r_font_hk.inc"
+#else
 // ---------------------------------------------------------------- the game's font
 // TMP font asset (so2r_font_ja_en, FOT-Chiaro Std B): the glyphs of U+0020..U+00FF are cut out
 // of its Alpha8 SDF atlas (SDF -> coverage with a 2-pixel edge) and packed into one picture;
@@ -4069,11 +4084,21 @@ bool FontAtlas(const EdenDsmodHostApi* h, void* receiver, EdenDsmodImageSink sin
     sink(receiver, kAtlasW, kAtlasH, g_fatlas, sizeof g_fatlas);
     return true;
 }
+#endif
 
 EdenDsmodBool LoadImage(void*, const EdenDsmodHostApi* host, const char* key, void* receiver, EdenDsmodImageSink sink) {
     if (!host || !key || !sink || !host->read_romfs) return EDEN_DSMOD_FALSE;
     bool ok = false;
+#ifdef SO2R_HK
+    if (starts(key, "module:fontpage_")) {
+        const char* p = key + 16;
+        uint32_t page = 0;
+        while (*p >= '0' && *p <= '9') page = page * 10 + static_cast<uint32_t>(*p++ - '0');
+        ok = *p == 0 && FontPage(host, page, receiver, sink);
+    } else if (eq(key, "module:font")) ok = FontAtlas(host, receiver, sink);
+#else
     if (eq(key, "module:font")) ok = FontAtlas(host, receiver, sink);
+#endif
     else if (starts(key, "module:pic/")) ok = PictureImage(host, key + 11, receiver, sink);
     else return EDEN_DSMOD_FALSE;
     __atomic_add_fetch(ok ? &g_pics_drawn : &g_pics_failed, 1, __ATOMIC_RELAXED);
@@ -6442,7 +6467,11 @@ void* Create(const EdenDsmodHostApi* host, const char*) {
     g_inst.main_base = host->main_base;
     g_inst.why = "waiting for the game";
     g_inst.map.why = "waiting for the game";
+#ifdef SO2R_HK
+    if (host->log) host->log(host->userdata, EDEN_DSMOD_LOG_INFO, SO2R_DIAG ? "SO2R HK module 1.0.0 (diag) ready" : "SO2R HK module 1.0.0 ready");
+#else
     if (host->log) host->log(host->userdata, EDEN_DSMOD_LOG_INFO, SO2R_DIAG ? "SO2R module 1.0.1 (diag) ready" : "SO2R module 1.0.1 ready");
+#endif
     return &g_inst;
 }
 
@@ -6453,7 +6482,7 @@ void Destroy(void*) { HideHudRelease(); }
 // GameUIManager (r41, as EventManager.OpenCampWindow reaches it): the pointer at main+0x4946C20 -> the
 // method's class (+0x20) -> its generic context (+0xC0) -> SingletonMonoBehaviour<GameUIManager> -> statics
 // (+0xB8) -> the instance (+0)
-constexpr uint64_t kGameUiRef = 0x4946C20, kGuiWindows = 0x18, kWcStack = 0x18, kStackArr = 0x10, kStackSize = 0x18;
+constexpr uint64_t kGuiWindows = 0x18, kWcStack = 0x18, kStackArr = 0x10, kStackSize = 0x18;
 void ReadWindows(Instance& in, const EdenDsmodHostApi* h) {
     Guest g{h};
     in.win_n = -1; in.win_step = 0; in.win_ctl = 0;
@@ -6885,7 +6914,7 @@ bool MisStep(Instance& in, const EdenDsmodHostApi* h, QuickMenu& q) {
 // battlePlayerList +0x30 [controlPlayerIndex +0x38] -> battleCharacterParameter +0x150 -> CharacterParameter +0x10
 // -> CharacterID; battleAssistInfo +0x138 -> assistDataArray +0x10 (characterParameter +0x28, currentState +0x30),
 // lastAssistIndex +0x20.
-constexpr uint64_t kBmSlot = 0x4947868, kBmPlayers = 0x30, kBmCtrl = 0x38, kBmAssist = 0x138, kBcParam = 0x150,
+constexpr uint64_t kBmPlayers = 0x30, kBmCtrl = 0x38, kBmAssist = 0x138, kBcParam = 0x150,
                    kBpChara = 0x10, kBaArray = 0x10, kBaLast = 0x20, kBadChara = 0x28, kBadState = 0x30,
                    kBadPointMax = 0x18, kBadAssistId = 0x10,   // 0.9.75 r57
                    kPpAssistPoints = 0x90, kBmCommand = 0x148,
