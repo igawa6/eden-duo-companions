@@ -1,26 +1,42 @@
 #!/usr/bin/env python3
-"""Visual side-by-side 8:7 (1240x1080) vs 4:3 (1440x1080) companion layout debugger.
+"""Interactive Eden Duo 8:7 (1240x1080) vs 4:3 (1440x1080) companion simulator & debugger.
 
 Zero external dependencies (Python stdlib + HTML5 Canvas).
 
 Usage:
   python3 tools/wide_layout/preview.py [port]
-  # Opens or serves http://127.0.0.1:8765
+  # Serves http://127.0.0.1:8765
 """
 
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, unquote
+import glob
 import json
 import mimetypes
 import os
+import re
 import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 PKGS_DIR = os.path.join(REPO_ROOT, "packages")
+SHOTS_DIR = os.path.join(REPO_ROOT, "screenshots")
 STATE_PATH = os.path.join(os.path.expanduser("~"), ".cache", "eden_duo_wide_verify.json")
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
+
+# Map package folder names to screenshots/ subdirectories when naming differs
+SHOT_ALIASES = {
+    "BelmontsCurse": "castlevania-belmont",
+    "BindingOfIsaac": "the-binding-of-isaac",
+    "DragonQuest3HD2D": "dragon-quest-iii-hd-2d-remake",
+    "ExplorersJournal": "pokemon-mystery-dungeon-rescue-team-dx",
+    "SuperMarioOdyssey": "mario-odyssey",
+    "SuperMarioWonder": "super-mario-bros-wonder",
+    "SkywardSwordHD": "skyward-sword-hd",
+    "StarOceanTheSecondStoryR": "star-ocean-the-second-story-r",
+    "VA11HallA": "va-11-hall-a",
+}
 
 
 def load_state():
@@ -36,6 +52,48 @@ def save_state(st):
     os.makedirs(os.path.dirname(STATE_PATH), exist_ok=True)
     with open(STATE_PATH, "w", encoding="utf-8") as f:
         json.dump(st, f, indent=2)
+
+
+def find_screenshots(pkg):
+    if not os.path.isdir(SHOTS_DIR):
+        return []
+    candidates = []
+    if pkg in SHOT_ALIASES:
+        candidates.append(SHOT_ALIASES[pkg])
+    # Convert CamelCase -> kebab-case and lowercase compact
+    kebab = re.sub(r"([a-z0-9])([A-Z])", r"\1-\2", pkg).lower()
+    compact = pkg.lower()
+    candidates += [kebab, compact]
+    for sub in os.listdir(SHOTS_DIR):
+        sub_norm = sub.lower().replace("-", "")
+        if sub in candidates or sub_norm == compact:
+            folder = os.path.join(SHOTS_DIR, sub)
+            if os.path.isdir(folder):
+                imgs = sorted(
+                    f for f in os.listdir(folder)
+                    if f.lower().endswith((".png", ".jpg", ".jpeg", ".webp"))
+                )
+                return [f"/screenshot/{sub}/{f}" for f in imgs[:10]]
+    return []
+
+
+def load_build_data(pkg):
+    """Load the primary per-build JSON data file (points/derived constants) if present."""
+    d = os.path.join(PKGS_DIR, pkg, "dualscreen")
+    if not os.path.isdir(d):
+        return {}
+    jsons = sorted(
+        f for f in os.listdir(d)
+        if f.endswith(".json") and f != "manifest.json" and f != "data.json"
+        and re.fullmatch(r"[0-9A-Fa-f]{16}\.json", f)
+    )
+    pick = jsons[0] if jsons else ("data.json" if os.path.isfile(os.path.join(d, "data.json")) else None)
+    if not pick:
+        return {}
+    try:
+        return json.load(open(os.path.join(d, pick), encoding="utf-8"))
+    except Exception:
+        return {}
 
 
 def lint_manifest(pkg, m):
@@ -62,7 +120,6 @@ def lint_manifest(pkg, m):
                     redundant += 1
                 x, y, rw, rh = ra
                 if not w.get("x_bind") and not w.get("y_bind") and not w.get("scroll") and not w.get("repeat"):
-                    # Only flag OOB if the original 8:7 rect was NOT already intentionally overhanging
                     orig_oob = r[0] < -20 or r[1] < -20 or (r[2] > 0 and r[0] + r[2] > cw + 24) or (r[3] > 0 and r[1] + r[3] > ch + 24)
                     new_oob = x < -20 or y < -20 or (rw > 0 and x + rw > ww_c + 24) or (rh > 0 and y + rh > wh_c + 24)
                     if new_oob and not orig_oob:
@@ -94,18 +151,6 @@ def lint_manifest(pkg, m):
 def list_packages():
     state = load_state()
     out = []
-    try:
-        mod_out = subprocess.check_output(
-            ["git", "-C", REPO_ROOT, "status", "--porcelain", "packages/"], text=True
-        )
-        modified_pkgs = {
-            line[3:].split("/")[1]
-            for line in mod_out.splitlines()
-            if line[3:].startswith("packages/") and "/" in line[3:][9:]
-        }
-    except Exception:
-        modified_pkgs = set()
-
     for name in sorted(os.listdir(PKGS_DIR)):
         mp = os.path.join(PKGS_DIR, name, "dualscreen", "manifest.json")
         if not os.path.isfile(mp):
@@ -126,7 +171,6 @@ def list_packages():
             "widgets": sum(len(p.get("widgets", [])) for p in m.get("pages", [])),
             "has_wide": bool(cwide),
             "has_alt": bool(calt),
-            "modified": name in modified_pkgs,
             "issues": issues,
             "status": st.get("status", "pending"),
             "note": st.get("note", ""),
@@ -144,6 +188,20 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _serve_file(self, base_dir, rel_path):
+        full = os.path.normpath(os.path.join(base_dir, rel_path))
+        base = os.path.normpath(base_dir)
+        if not full.startswith(base + os.sep) or not os.path.isfile(full):
+            self.send_error(404)
+            return
+        ctype, _ = mimetypes.guess_type(full)
+        data = open(full, "rb").read()
+        self.send_response(200)
+        self.send_header("Content-Type", ctype or "application/octet-stream")
+        self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
 
@@ -173,6 +231,8 @@ class Handler(BaseHTTPRequestHandler):
             m = json.load(open(mp, encoding="utf-8"))
             self._send_json({
                 "manifest": m,
+                "build_data": load_build_data(pkg),
+                "screenshots": find_screenshots(pkg),
                 "issues": lint_manifest(pkg, m),
                 "state": load_state().get(pkg, {"status": "pending", "note": ""}),
             })
@@ -185,18 +245,12 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_error(404)
                 return
             pkg, sub = parts
-            full = os.path.normpath(os.path.join(PKGS_DIR, pkg, "dualscreen", sub))
-            base = os.path.normpath(os.path.join(PKGS_DIR, pkg, "dualscreen"))
-            if not full.startswith(base + os.sep) or not os.path.isfile(full):
-                self.send_error(404)
-                return
-            ctype, _ = mimetypes.guess_type(full)
-            data = open(full, "rb").read()
-            self.send_response(200)
-            self.send_header("Content-Type", ctype or "application/octet-stream")
-            self.send_header("Content-Length", str(len(data)))
-            self.end_headers()
-            self.wfile.write(data)
+            self._serve_file(os.path.join(PKGS_DIR, pkg, "dualscreen"), sub)
+            return
+
+        if path.startswith("/screenshot/"):
+            rel = unquote(path[len("/screenshot/"):])
+            self._serve_file(SHOTS_DIR, rel)
             return
 
         self.send_error(404)
@@ -222,5 +276,5 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
-    print(f"Eden Duo 4:3 Visual Debugger running at http://127.0.0.1:{PORT}", flush=True)
+    print(f"Eden Duo Interactive Companion Simulator running at http://127.0.0.1:{PORT}", flush=True)
     srv.serve_forever()
