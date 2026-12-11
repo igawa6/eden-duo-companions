@@ -1376,6 +1376,9 @@ def main():
     check_spell_list(m)
     check_map_prefetch(m)
     check_text(m)
+    sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'wide_layout')))
+    from add_wide_layout import apply_wide_layout
+    m = apply_wide_layout('DragonQuest3HD2D', m)
     with open(os.path.join(out, 'manifest.json'), 'w', encoding='utf-8') as f:
         json.dump(m, f, indent=1, ensure_ascii=False)
         f.write('\n')

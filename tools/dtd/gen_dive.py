@@ -2087,6 +2087,10 @@ for name, act in manifest["actions"].items():
 manifest["page_binds"] = [{"point": "ui.page", "equals": k, "when_equal": {"page": pid, "transition": "fade", "duration_ms": 150}}
                           for k, pid in enumerate(PAGE_IDS)]
 ROOT.mkdir(parents=True, exist_ok=True)
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "wide_layout"))
+from add_wide_layout import apply_wide_layout
+manifest = apply_wide_layout("DaveTheDiver", manifest)
 (ROOT / f"{BUILD16}.json").write_text(json.dumps(data, indent=1) + "\n")
 (ROOT / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n")
 pkg = json.loads((PKG / "package.json").read_text())

@@ -1095,8 +1095,10 @@ def manifest():
 
 
 def write_manifest(path):
+    sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "wide_layout")))
+    from add_wide_layout import apply_wide_layout
     with open(path, "w", encoding="utf-8") as f:
-        json.dump(manifest(), f, indent=1, ensure_ascii=False)
+        json.dump(apply_wide_layout("CultOfTheLamb", manifest()), f, indent=1, ensure_ascii=False)
         f.write("\n")
 
 

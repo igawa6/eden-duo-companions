@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Eden Duo 4:3 Companion Visual Debugger</title>
+<style>
+  :root {
+    --bg: #0d1117; --panel: #161b22; --panel2: #1c232d; --border: #30363d;
+    --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff;
+    --ok: #3fb950; --warn: #d29922; --err: #f85149; --cyan: #39d0d8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; overflow: hidden; }
+  #sidebar { width: 310px; min-width: 280px; background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; }
+  #sidebar header { padding: 12px 14px; border-bottom: 1px solid var(--border); }
+  #sidebar h1 { margin: 0 0 8px 0; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; }
+  #stats { font-size: 11px; color: var(--muted); font-weight: 500; }
+  #search { width: 100%; padding: 6px 9px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 12px; margin-bottom: 8px; }
+  .filters { display: flex; gap: 4px; flex-wrap: wrap; }
+  .filters button { flex: 1; padding: 4px 6px; font-size: 11px; border-radius: 5px; border: 1px solid var(--border); background: var(--panel2); color: var(--muted); cursor: pointer; }
+  .filters button.active { background: var(--accent); color: #0b1220; border-color: var(--accent); font-weight: 600; }
+  #pkg-list { flex: 1; overflow-y: auto; padding: 6px; }
+  .pkg-item { padding: 8px 10px; border-radius: 6px; cursor: pointer; margin-bottom: 3px; border: 1px solid transparent; display: flex; flex-direction: column; gap: 3px; }
+  .pkg-item:hover { background: var(--panel2); }
+  .pkg-item.active { background: #1f2d42; border-color: var(--accent); }
+  .pkg-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .pkg-name { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pkg-meta { font-size: 11px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+  .badge { font-size: 10px; padding: 1px 5px; border-radius: 4px; font-weight: 700; text-transform: uppercase; flex-shrink: 0; }
+  .b-wide { background: #1f3b2c; color: var(--ok); }
+  .b-alt { background: #31263f; color: #c297ff; }
+  .b-none { background: #262c36; color: var(--muted); }
+  .b-ver { background: var(--ok); color: #081c0f; }
+  .b-flag { background: var(--err); color: #fff; }
+  .b-warn { background: #3b2e13; color: var(--warn); }
+
+  #main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  #topbar { padding: 8px 14px; background: var(--panel); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  #page-tabs { display: flex; gap: 4px; overflow-x: auto; max-width: 52vw; padding: 2px 0; }
+  .ptab { padding: 4px 9px; font-size: 12px; border-radius: 5px; border: 1px solid var(--border); background: var(--panel2); color: var(--text); cursor: pointer; white-space: nowrap; }
+  .ptab.active { background: var(--accent); color: #0b1220; border-color: var(--accent); font-weight: 700; }
+  .toggles { display: flex; gap: 6px; margin-left: auto; align-items: center; flex-wrap: wrap; }
+  .toggles label { font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 4px; cursor: pointer; background: var(--panel2); padding: 4px 7px; border-radius: 5px; border: 1px solid var(--border); user-select: none; }
+  .toggles label input { margin: 0; }
+
+  #stage { flex: 1; display: flex; gap: 14px; padding: 12px 14px; overflow: auto; align-items: flex-start; justify-content: center; background: #090c10; }
+  .canvas-card { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+  .canvas-hdr { width: 100%; display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .canvas-hdr strong { color: var(--text); }
+  canvas { border: 1px solid var(--border); border-radius: 6px; background: #000; box-shadow: 0 8px 28px rgba(0,0,0,0.45); cursor: crosshair; display: block; }
+
+  #bottombar { padding: 8px 14px; background: var(--panel); border-top: 1px solid var(--border); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  #inspector { flex: 1; min-width: 280px; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11.5px; color: #c9d1d9; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; white-space: pre-wrap; max-height: 76px; overflow-y: auto; }
+  #verify-box { display: flex; gap: 6px; align-items: center; }
+  #note-input { width: 250px; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 12px; }
+  .vbtn { padding: 6px 11px; border-radius: 6px; border: 1px solid var(--border); font-size: 12px; font-weight: 600; cursor: pointer; }
+  .vbtn-ok { background: #1f4d2e; color: #7ee787; border-color: #2ea043; }
+  .vbtn-ok:hover { background: #2ea043; color: #081c0f; }
+  .vbtn-flag { background: #4d1f24; color: #ffa198; border-color: #f85149; }
+  .vbtn-flag:hover { background: #f85149; color: #fff; }
+  .vbtn-reset { background: var(--panel2); color: var(--muted); }
+  #lint-bar { padding: 5px 14px; background: #2d220d; color: #f2cc60; font-size: 12px; border-bottom: 1px solid #5a4317; display: none; }
+  .kbd { font-size: 10px; padding: 1px 4px; border: 1px solid var(--border); border-radius: 3px; color: var(--muted); background: var(--bg); }
+</style>
+</head>
+<body>
+<aside id="sidebar">
+  <header>
+    <h1><span>4:3 Companion Debugger</span><span id="stats"></span></h1>
+    <input id="search" type="text" placeholder="Filter packages..." />
+    <div class="filters">
+      <button class="active" data-f="wide">Wide 4:3</button>
+      <button data-f="pending">Pending</button>
+      <button data-f="flagged">Flagged</button>
+      <button data-f="verified">Verified</button>
+      <button data-f="all">All</button>
+    </div>
+  </header>
+  <div id="pkg-list"></div>
+</aside>
+
+<section id="main">
+  <div id="topbar">
+    <button class="ptab" id="prev-pkg" title="Previous package ([)">◀ Pkg</button>
+    <button class="ptab" id="next-pkg" title="Next package (])">Pkg ▶</button>
+    <div id="page-tabs"></div>
+    <div class="toggles">
+      <label title="Hide pause/error/wrong-build/modal overlays (G)"><input type="checkbox" id="opt-clean" checked> Hide Overlays</label>
+      <label title="Draw widget outlines (O)"><input type="checkbox" id="opt-boxes"> Outlines</label>
+      <label title="Highlight widgets moved/resized in 4:3 (M)"><input type="checkbox" id="opt-diff"> Diff Tint</label>
+      <label title="Show scroll regions (S)"><input type="checkbox" id="opt-scrolls" checked> Scrolls</label>
+      <label title="Show image asset key labels"><input type="checkbox" id="opt-labels" checked> Asset Labels</label>
+    </div>
+  </div>
+  <div id="lint-bar"></div>
+  <div id="stage">
+    <div class="canvas-card">
+      <div class="canvas-hdr"><span><strong>8:7 Default</strong> (1240 × 1080)</span><span id="info-87"></span></div>
+      <canvas id="cv-87"></canvas>
+    </div>
+    <div class="canvas-card">
+      <div class="canvas-hdr"><span><strong>4:3 Wide</strong> (1440 × 1080)</span><span id="info-43"></span></div>
+      <canvas id="cv-43"></canvas>
+    </div>
+  </div>
+  <div id="bottombar">
+    <div id="inspector">Hover or click any widget on either canvas to inspect its 8:7 rect vs 4:3 rect_alt. Shortcuts: [ / ] packages, ← / → pages, V verify, F flag.</div>
+    <div id="verify-box">
+      <input id="note-input" type="text" placeholder="Optional visual note (e.g. 'page X button clips')" />
+      <button class="vbtn vbtn-ok" id="btn-verify" title="Mark Verified (V)">✓ Verify</button>
+      <button class="vbtn vbtn-flag" id="btn-flag" title="Flag for Fix (F)">⚑ Flag</button>
+      <button class="vbtn vbtn-reset" id="btn-reset" title="Reset status">↺</button>
+    </div>
+  </div>
+</section>
+
+<script>
+const state = {
+  packages: [],
+  filter: 'wide',
+  search: '',
+  curPkg: null,
+  manifest: null,
+  issues: [],
+  curPageIdx: 0,
+  pinnedWidget: null,
+  imgCache: new Map(),
+};
+
+const OVERLAY_RE = /(paused|pause|wrong_build|wrong_ver|badver|fallback|error|no_shelf|veil|scrim|dim|modal|dialog|overlay|sheet|loading_overlay|disconnected|disconnect|standby_overlay)/i;
+
+function argbToCss(c, fallback = 'rgba(0,0,0,0)') {
+  if (!c || c === 0) return fallback;
+  if (typeof c === 'string') {
+    if (c.startsWith('#') && c.length === 9) {
+      const a = parseInt(c.slice(1, 3), 16) / 255;
+      const r = parseInt(c.slice(3, 5), 16);
+      const g = parseInt(c.slice(5, 7), 16);
+      const b = parseInt(c.slice(7, 9), 16);
+      return `rgba(${r},${g},${b},${a.toFixed(3)})`;
+    }
+    if (c.startsWith('#') && c.length === 7) return c;
+  }
+  return fallback;
+}
+
+function hashColor(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
+  const hue = Math.abs(h) % 360;
+  return `hsla(${hue}, 42%, 34%, 0.72)`;
+}
+
+function getImage(pkg, src) {
+  if (!src || !src.startsWith('file:')) return null;
+  const sub = src.slice(5);
+  const key = pkg + '/' + sub;
+  if (state.imgCache.has(key)) return state.imgCache.get(key);
+  const img = new Image();
+  img.onload = () => renderBoth();
+  img.onerror = () => {};
+  img.src = `/asset/${encodeURIComponent(pkg)}/${sub.split('/').map(encodeURIComponent).join('/')}`;
+  state.imgCache.set(key, img);
+  return img;
+}
+
+function isHiddenOverlay(w, cw, ch) {
+  if (!document.getElementById('opt-clean').checked) return false;
+  const nb = String(w.need_bind || '');
+  const id = String(w.id || '');
+  const txt = String(w.text || '');
+  if (OVERLAY_RE.test(nb) || OVERLAY_RE.test(id)) return true;
+  if (nb && /(wrong|badver|fallback|paused|refused|notnow|putaway|mock)/i.test(nb)) return true;
+  if (txt && /(WRONG PIPE|UNSUPPORTED GAME|MOCK DATA|PAUSED)/i.test(txt) && nb) return true;
+  // Semi-transparent full-screen dimmers with a need_bind
+  if (nb && w.type === 'rect' && w.rect && w.rect[2] >= 1200 && w.rect[3] >= 900) return true;
+  return false;
+}
+
+function visibleOnMode(w, isWide) {
+  const nb = String(w.need_bind || '');
+  const hb = String(w.hide_bind || '');
+  if (nb === '@screen.canvas_alt' || nb.endsWith('.wide')) return isWide;
+  if (hb === '@screen.canvas_alt') return !isWide;
+  return true;
+}
+
+function expandRepeats(w, rect) {
+  const rep = Number(w.repeat || 0);
+  if (!rep || rep <= 1) return [rect];
+  const maxShow = Math.min(rep, 180);
+  const cols = Number(w.repeat_cols || 0);
+  const dx = Number(w.repeat_dx || 0);
+  const dy = Number(w.repeat_dy || 0);
+  const rdy = Number(w.repeat_row_dy || dy || 0);
+  const out = [];
+  for (let i = 0; i < maxShow; i++) {
+    let ox = 0, oy = 0;
+    if (cols > 0) {
+      ox = (i % cols) * dx;
+      oy = Math.floor(i / cols) * rdy;
+    } else {
+      ox = i * dx;
+      oy = i * dy;
+    }
+    out.push([rect[0] + ox, rect[1] + oy, rect[2], rect[3]]);
+  }
+  return out;
+}
+
+function drawCanvas(canvas, isWide) {
+  const m = state.manifest;
+  if (!m) return;
+  const page = m.pages[state.curPageIdx];
+  if (!page) return;
+
+  const cw = isWide && m.canvas_wide ? m.canvas_wide.w : (m.canvas_w || 1240);
+  const ch = isWide && m.canvas_wide ? m.canvas_wide.h : (m.canvas_h || 1080);
+
+  // Fit both canvases side-by-side cleanly in viewport
+  const stage = document.getElementById('stage');
+  const maxH = Math.max(360, stage.clientHeight - 54);
+  const maxTotalW = Math.max(600, stage.clientWidth - 48);
+  const scale = Math.min(maxH / ch, maxTotalW / ((m.canvas_w || 1240) + (m.canvas_wide ? m.canvas_wide.w : 1240)));
+
+  canvas.width = Math.round(cw * scale);
+  canvas.height = Math.round(ch * scale);
+  canvas.dataset.scale = scale;
+  canvas.dataset.cw = cw;
+  canvas.dataset.ch = ch;
+
+  const ctx = canvas.getContext('2d');
+  ctx.save();
+  ctx.scale(scale, scale);
+
+  // Base background
+  ctx.fillStyle = argbToCss(m.background, '#141820');
+  ctx.fillRect(0, 0, cw, ch);
+
+  const showBoxes = document.getElementById('opt-boxes').checked;
+  const showDiff = document.getElementById('opt-diff').checked;
+  const showScrolls = document.getElementById('opt-scrolls').checked;
+  const showLabels = document.getElementById('opt-labels').checked;
+
+  // Build scroll clip map
+  const scrollMap = {};
+  for (const s of (page.scrolls || [])) {
+    scrollMap[s.id] = (isWide && s.rect_alt) ? s.rect_alt : s.rect;
+  }
+
+  let drawnCount = 0;
+  let movedCount = 0;
+  const hitBoxes = [];
+
+  for (let idx = 0; idx < (page.widgets || []).length; idx++) {
+    const w = page.widgets[idx];
+    if (!visibleOnMode(w, isWide)) continue;
+    if (isHiddenOverlay(w, cw, ch)) continue;
+    if (!Array.isArray(w.rect) || w.rect.length !== 4) continue;
+
+    const r = (isWide && w.rect_alt) ? w.rect_alt : w.rect;
+    const isMoved = isWide && !!w.rect_alt;
+    if (isMoved) movedCount++;
+    drawnCount++;
+
+    const clipRect = w.scroll ? scrollMap[w.scroll] : null;
+    const boxes = expandRepeats(w, r);
+
+    ctx.save();
+    if (clipRect) {
+      ctx.beginPath();
+      ctx.rect(clipRect[0], clipRect[1], clipRect[2], clipRect[3]);
+      ctx.clip();
+    }
+
+    for (let bi = 0; bi < boxes.length; bi++) {
+      const [x, y, rw, rh] = boxes[bi];
+      const t = w.type;
+
+      if (bi === 0) hitBoxes.push({ idx, w, rect: r, isMoved });
+
+      if (t === 'rect' || t === 'button') {
+        const bg = argbToCss(w.bg || w.fill);
+        const col = argbToCss(w.color);
+        const rad = w.pill ? Math.min(rw, rh) / 2 : Number(w.radius || 0);
+        if (bg !== 'rgba(0,0,0,0)') {
+          ctx.fillStyle = bg;
+          if (rad > 0) {
+            ctx.beginPath();
+            ctx.roundRect(x, y, rw, rh, rad);
+            ctx.fill();
+          } else {
+            ctx.fillRect(x, y, rw, rh);
+          }
+        }
+        if ((w.frame || 0) > 0 && col !== 'rgba(0,0,0,0)') {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = Number(w.frame);
+          if (rad > 0) {
+            ctx.beginPath();
+            ctx.roundRect(x, y, rw, rh, rad);
+            ctx.stroke();
+          } else {
+            ctx.strokeRect(x, y, rw, rh);
+          }
+        }
+        // Invisible tap hitbox visualization if outlines on
+        if (bg === 'rgba(0,0,0,0)' && (w.on_tap || w.on_hold) && showBoxes) {
+          ctx.strokeStyle = 'rgba(255, 200, 50, 0.55)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 4]);
+          ctx.strokeRect(x, y, rw, rh);
+          ctx.setLineDash([]);
+        }
+      } else if (t === 'image') {
+        const src = String(w.src || w.src_bind || '');
+        const img = getImage(state.curPkg, src);
+        if (img && img.complete && img.naturalWidth > 0) {
+          ctx.drawImage(img, x, y, rw, rh);
+        } else {
+          // Semantic placeholder for module:/romfs: art
+          const isBg = rw >= 1100 && rh >= 600;
+          const isChecker = /check|ptn|pattern|grad|gloss|fade|shade|shadow/i.test(src);
+          if (isChecker) {
+            ctx.fillStyle = argbToCss(w.color, 'rgba(255,255,255,0.06)');
+            ctx.globalAlpha = 0.2;
+            ctx.fillRect(x, y, rw, rh);
+            ctx.globalAlpha = 1;
+            ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x, y, rw, rh);
+          } else if (isBg) {
+            const g = ctx.createLinearGradient(x, y, x + rw, y + rh);
+            g.addColorStop(0, '#1e2733');
+            g.addColorStop(1, '#121821');
+            ctx.fillStyle = g;
+            ctx.fillRect(x, y, rw, rh);
+            if (showLabels && bi === 0) {
+              ctx.fillStyle = 'rgba(255,255,255,0.22)';
+              ctx.font = '600 18px system-ui';
+              ctx.fillText(src.split('/').slice(-2).join('/'), x + 16, y + 28);
+            }
+          } else {
+            ctx.fillStyle = hashColor(src || String(idx));
+            ctx.fillRect(x, y, rw, rh);
+            ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(x + 0.5, y + 0.5, Math.max(0, rw - 1), Math.max(0, rh - 1));
+            if (showLabels && bi === 0 && rw >= 42 && rh >= 24) {
+              const short = src.replace(/^module:[^:]+:/, '').replace(/^romfs:/, '').split('/').slice(-1)[0].slice(0, 18);
+              ctx.fillStyle = 'rgba(255,255,255,0.88)';
+              ctx.font = `600 ${Math.max(11, Math.min(18, Math.floor(rh * 0.35)))}px system-ui`;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(short, x + rw / 2, y + rh / 2, rw - 6);
+              ctx.textAlign = 'left';
+              ctx.textBaseline = 'alphabetic';
+            }
+          }
+        }
+      } else if (t === 'map') {
+        ctx.fillStyle = '#142a2e';
+        ctx.fillRect(x, y, rw, rh);
+        ctx.strokeStyle = 'rgba(57, 208, 216, 0.25)';
+        ctx.lineWidth = 1;
+        for (let gx = x; gx <= x + rw; gx += 64) { ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx, y + rh); ctx.stroke(); }
+        for (let gy = y; gy <= y + rh; gy += 64) { ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x + rw, gy); ctx.stroke(); }
+        ctx.strokeStyle = '#39d0d8';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(x + 1.5, y + 1.5, rw - 3, rh - 3);
+        ctx.fillStyle = '#39d0d8';
+        ctx.font = '700 26px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText(`MAP (${rw}×${rh})`, x + rw / 2, y + rh / 2);
+        ctx.textAlign = 'left';
+      } else if (t === 'bar') {
+        ctx.fillStyle = argbToCss(w.bg, 'rgba(0,0,0,0.45)');
+        ctx.fillRect(x, y, rw, rh);
+        ctx.fillStyle = argbToCss(w.fill || w.color, '#3fb950');
+        ctx.fillRect(x, y, rw * 0.65, rh);
+      } else if (t === 'pips') {
+        const cnt = Math.min(Number(w.max || 5), 12);
+        const step = rw / Math.max(1, cnt);
+        ctx.fillStyle = argbToCss(w.color, '#f2cc60');
+        for (let k = 0; k < cnt; k++) {
+          ctx.beginPath();
+          ctx.arc(x + step * (k + 0.5), y + rh / 2, Math.min(step, rh) * 0.35, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (t === 'label' || t === 'value') {
+        const scalePx = Math.max(14, Math.min(64, (Number(w.text_scale || 4)) * 5.2));
+        const txt = w.text != null ? String(w.text)
+          : (w.bind_text ? `[${String(w.bind_text).split('.').slice(-1)[0]}]`
+          : (w.bind ? `88${w.suffix || ''}` : 'TEXT'));
+        ctx.font = `700 ${scalePx}px system-ui`;
+        ctx.fillStyle = argbToCss(w.color, '#ffffff');
+        const align = w.align || 'left';
+        ctx.textAlign = align === 'center' ? 'center' : (align === 'right' ? 'right' : 'left');
+        ctx.textBaseline = 'top';
+        const tx = align === 'center' && rw > 0 ? x + rw / 2 : (align === 'right' && rw > 0 ? x + rw : x);
+        if (w.outline) {
+          ctx.strokeStyle = argbToCss(w.outline, '#000');
+          ctx.lineWidth = Math.max(2, Number(w.outline_px || 2));
+          ctx.strokeText(txt, tx, y, rw > 20 ? rw : undefined);
+        }
+        ctx.fillText(txt, tx, y, rw > 20 ? rw : undefined);
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+      }
+
+      if (bi === 0) {
+        if (showDiff && isMoved && rw > 0 && rh > 0) {
+          const resized = w.rect_alt[2] !== w.rect[2] || w.rect_alt[3] !== w.rect[3];
+          ctx.fillStyle = resized ? 'rgba(210, 153, 34, 0.22)' : 'rgba(63, 185, 80, 0.18)';
+          ctx.fillRect(x, y, rw, rh);
+          ctx.strokeStyle = resized ? '#d29922' : '#3fb950';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x, y, rw, rh);
+        } else if (showBoxes && rw > 0 && rh > 0) {
+          ctx.strokeStyle = 'rgba(88, 166, 255, 0.55)';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(x, y, rw, rh);
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  // Draw scroll regions
+  if (showScrolls) {
+    for (const s of (page.scrolls || [])) {
+      const sr = (isWide && s.rect_alt) ? s.rect_alt : s.rect;
+      if (!sr) continue;
+      ctx.save();
+      ctx.strokeStyle = (isWide && s.rect_alt) ? '#39d0d8' : '#f2cc60';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([10, 6]);
+      ctx.strokeRect(sr[0], sr[1], sr[2], sr[3]);
+      ctx.fillStyle = 'rgba(10, 20, 30, 0.78)';
+      ctx.fillRect(sr[0] + 4, sr[1] + 4, 210, 24);
+      ctx.fillStyle = '#39d0d8';
+      ctx.font = '700 15px ui-monospace, monospace';
+      ctx.fillText(`scroll:${s.id} (${sr[2]}×${sr[3]})`, sr[0] + 8, sr[1] + 21);
+      ctx.restore();
+    }
+  }
+
+  // Highlight pinned widget
+  if (state.pinnedWidget != null) {
+    const w = page.widgets[state.pinnedWidget];
+    if (w && w.rect) {
+      const r = (isWide && w.rect_alt) ? w.rect_alt : w.rect;
+      ctx.strokeStyle = '#ff4d94';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(r[0], r[1], Math.max(24, r[2]), Math.max(24, r[3]));
+    }
+  }
+
+  ctx.restore();
+  canvas._hitBoxes = hitBoxes;
+
+  const infoEl = document.getElementById(isWide ? 'info-43' : 'info-87');
+  infoEl.textContent = isWide
+    ? `${drawnCount} widgets (${movedCount} rect_alt)`
+    : `${drawnCount} widgets`;
+}
+
+function renderBoth() {
+  drawCanvas(document.getElementById('cv-87'), false);
+  drawCanvas(document.getElementById('cv-43'), true);
+}
+
+function renderSidebar() {
+  const list = document.getElementById('pkg-list');
+  const q = state.search.toLowerCase();
+  const filtered = state.packages.filter(p => {
+    if (q && !p.name.toLowerCase().includes(q) && !(p.title || '').toLowerCase().includes(q)) return false;
+    if (state.filter === 'wide') return p.has_wide;
+    if (state.filter === 'pending') return p.has_wide && p.status === 'pending';
+    if (state.filter === 'flagged') return p.status === 'flagged';
+    if (state.filter === 'verified') return p.status === 'verified';
+    return true;
+  });
+
+  const wideTotal = state.packages.filter(p => p.has_wide).length;
+  const verTotal = state.packages.filter(p => p.has_wide && p.status === 'verified').length;
+  const flagTotal = state.packages.filter(p => p.status === 'flagged').length;
+  document.getElementById('stats').textContent = `${verTotal}/${wideTotal} verified · ${flagTotal} flagged`;
+
+  list.innerHTML = '';
+  for (const p of filtered) {
+    const div = document.createElement('div');
+    div.className = 'pkg-item' + (p.name === state.curPkg ? ' active' : '');
+    let badge = p.has_wide ? '<span class="badge b-wide">4:3</span>'
+      : (p.has_alt ? '<span class="badge b-alt">PORTRAIT</span>' : '<span class="badge b-none">8:7</span>');
+    if (p.status === 'verified') badge = '<span class="badge b-ver">✓ OK</span>';
+    else if (p.status === 'flagged') badge = '<span class="badge b-flag">⚑ FLAG</span>';
+    const warn = (p.issues && p.issues.length) ? `<span class="badge b-warn">${p.issues.length} lint</span>` : '';
+    div.innerHTML = `
+      <div class="pkg-top"><span class="pkg-name">${p.name}</span>${badge}</div>
+      <div class="pkg-meta"><span>${p.pages} pg · ${p.widgets}w</span>${warn}</div>
+      ${p.note ? `<div class="pkg-meta" style="color:#ffa198">${p.note}</div>` : ''}
+    `;
+    div.onclick = () => selectPackage(p.name);
+    list.appendChild(div);
+  }
+  state._visibleNames = filtered.map(p => p.name);
+}
+
+async function selectPackage(name) {
+  state.curPkg = name;
+  state.curPageIdx = 0;
+  state.pinnedWidget = null;
+  renderSidebar();
+  const res = await fetch(`/api/manifest/${encodeURIComponent(name)}`);
+  const data = await res.json();
+  state.manifest = data.manifest;
+  state.issues = data.issues || [];
+  document.getElementById('note-input').value = (data.state && data.state.note) || '';
+
+  const lintBar = document.getElementById('lint-bar');
+  if (state.issues.length) {
+    lintBar.style.display = 'block';
+    lintBar.textContent = '⚠ Lint warnings: ' + state.issues.join('  |  ');
+  } else {
+    lintBar.style.display = 'none';
+  }
+
+  renderPageTabs();
+  renderBoth();
+}
+
+function renderPageTabs() {
+  const tabs = document.getElementById('page-tabs');
+  tabs.innerHTML = '';
+  const pages = (state.manifest && state.manifest.pages) || [];
+  pages.forEach((p, idx) => {
+    const b = document.createElement('button');
+    b.className = 'ptab' + (idx === state.curPageIdx ? ' active' : '');
+    b.textContent = `${idx + 1}. ${p.id}`;
+    b.onclick = () => { state.curPageIdx = idx; state.pinnedWidget = null; renderPageTabs(); renderBoth(); };
+    tabs.appendChild(b);
+  });
+}
+
+async function setVerify(status) {
+  if (!state.curPkg) return;
+  const note = document.getElementById('note-input').value.trim();
+  await fetch('/api/verify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ package: state.curPkg, status, note }),
+  });
+  const pkg = state.packages.find(p => p.name === state.curPkg);
+  if (pkg) { pkg.status = status; pkg.note = note; }
+  renderSidebar();
+  if (status === 'verified') stepPackage(1);
+}
+
+function stepPackage(dir) {
+  const names = state._visibleNames || [];
+  if (!names.length) return;
+  const i = names.indexOf(state.curPkg);
+  const next = names[(i + dir + names.length) % names.length];
+  selectPackage(next);
+}
+
+function stepPage(dir) {
+  const pages = (state.manifest && state.manifest.pages) || [];
+  if (!pages.length) return;
+  state.curPageIdx = (state.curPageIdx + dir + pages.length) % pages.length;
+  state.pinnedWidget = null;
+  renderPageTabs();
+  renderBoth();
+}
+
+function bindCanvasInspect(canvas) {
+  const inspectAt = (ev, pin) => {
+    const rect = canvas.getBoundingClientRect();
+    const sc = Number(canvas.dataset.scale || 1);
+    const cx = (ev.clientX - rect.left) / sc;
+    const cy = (ev.clientY - rect.top) / sc;
+    const hits = canvas._hitBoxes || [];
+    let best = null;
+    for (let i = hits.length - 1; i >= 0; i--) {
+      const h = hits[i];
+      const [x, y, rw, rh] = h.rect;
+      const bw = Math.max(24, rw), bh = Math.max(24, rh);
+      if (cx >= x && cx <= x + bw && cy >= y && cy <= y + bh) {
+        // prefer non-full-screen widgets over background
+        if (!best || (rw * rh < best.rect[2] * best.rect[3])) {
+          best = h;
+          if (rw < 1100 || rh < 900) break;
+        }
+      }
+    }
+    if (best) {
+      if (pin) { state.pinnedWidget = best.idx; renderBoth(); }
+      const w = best.w;
+      const r87 = w.rect;
+      const r43 = w.rect_alt || w.rect;
+      const dx = r43[0] - r87[0], dw = r43[2] - r87[2];
+      document.getElementById('inspector').textContent =
+        `[${best.idx}] ${w.type}${w.id ? ' #' + w.id : ''}  |  8:7=${JSON.stringify(r87)}  →  4:3=${JSON.stringify(r43)}  (dx=${dx>=0?'+':''}${dx}, dw=${dw>=0?'+':''}${dw})\n` +
+        `src=${w.src || w.src_bind || '-'}  text=${w.text || w.bind_text || w.bind || '-'}  scroll=${w.scroll || '-'}  need_bind=${w.need_bind || '-'}`;
+    }
+  };
+  canvas.addEventListener('mousemove', e => { if (state.pinnedWidget == null) inspectAt(e, false); });
+  canvas.addEventListener('click', e => inspectAt(e, true));
+}
+
+bindCanvasInspect(document.getElementById('cv-87'));
+bindCanvasInspect(document.getElementById('cv-43'));
+
+document.querySelectorAll('.filters button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.filters button').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    state.filter = b.dataset.f;
+    renderSidebar();
+  };
+});
+document.getElementById('search').oninput = e => { state.search = e.target.value; renderSidebar(); };
+['opt-clean', 'opt-boxes', 'opt-diff', 'opt-scrolls', 'opt-labels'].forEach(id => {
+  document.getElementById(id).onchange = renderBoth;
+});
+document.getElementById('prev-pkg').onclick = () => stepPackage(-1);
+document.getElementById('next-pkg').onclick = () => stepPackage(1);
+document.getElementById('btn-verify').onclick = () => setVerify('verified');
+document.getElementById('btn-flag').onclick = () => setVerify('flagged');
+document.getElementById('btn-reset').onclick = () => setVerify('pending');
+window.addEventListener('resize', renderBoth);
+
+window.addEventListener('keydown', e => {
+  if (document.activeElement.tagName === 'INPUT') {
+    if (e.key === 'Enter' && document.activeElement.id === 'note-input') setVerify('flagged');
+    return;
+  }
+  if (e.key === 'ArrowRight') stepPage(1);
+  else if (e.key === 'ArrowLeft') stepPage(-1);
+  else if (e.key === ']') stepPackage(1);
+  else if (e.key === '[') stepPackage(-1);
+  else if (e.key === 'v' || e.key === 'V') setVerify('verified');
+  else if (e.key === 'f' || e.key === 'F') { document.getElementById('note-input').focus(); }
+  else if (e.key === 'o' || e.key === 'O') { const el = document.getElementById('opt-boxes'); el.checked = !el.checked; renderBoth(); }
+  else if (e.key === 'm' || e.key === 'M') { const el = document.getElementById('opt-diff'); el.checked = !el.checked; renderBoth(); }
+  else if (e.key === 'g' || e.key === 'G') { const el = document.getElementById('opt-clean'); el.checked = !el.checked; renderBoth(); }
+  else if (e.key === 's' || e.key === 'S') { const el = document.getElementById('opt-scrolls'); el.checked = !el.checked; renderBoth(); }
+  else if (e.key === 'Escape') { state.pinnedWidget = null; renderBoth(); }
+});
+
+(async () => {
+  const res = await fetch('/api/packages');
+  state.packages = await res.json();
+  renderSidebar();
+  const first = state.packages.find(p => p.has_wide) || state.packages[0];
+  if (first) selectPackage(first.name);
+})();
+</script>
+</body>
+</html>

@@ -824,6 +824,9 @@ def main():
     for p in m['pages']:
         if not p['nav_order']:
             del p['nav_order']
+    sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'wide_layout')))
+    from add_wide_layout import apply_wide_layout
+    m = apply_wide_layout('FinalFantasyVI', m)
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, 'manifest.json')
     with open(path, 'w', encoding='utf-8') as f:
