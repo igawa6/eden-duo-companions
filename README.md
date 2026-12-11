@@ -74,6 +74,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 54 | [FINAL FANTASY IV (Pixel Remaster)](#final-fantasy-i-v-pixel-remaster) | `01004B301415A000` | update v262144 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-iv-pixel-remaster-1.0.0) | ⭐<br><a href="https://github.com/SeverusQT"><img src="https://img.shields.io/badge/SeverusQT-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="SeverusQT"></a> |
 | 55 | [FINAL FANTASY V (Pixel Remaster)](#final-fantasy-i-v-pixel-remaster) | `0100AA201415C000` | update v327680 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-v-pixel-remaster-1.0.0) | ⭐<br><a href="https://github.com/SeverusQT"><img src="https://img.shields.io/badge/SeverusQT-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="SeverusQT"></a> |
 | 56 | [Sonic Racing CrossWorlds](#sonic-racing-crossworlds) | `01006E001823C000` | 2.00 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/sonic-racing-crossworlds-1.0.0) | ⭐<br><a href="https://github.com/aaron4567891-prog"><img src="https://img.shields.io/badge/aaron4567891--prog-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="aaron4567891-prog"></a> |
+| 57 | [Persona 5 Royal (Asia)](packages/Persona5RoyalAsia/README.md) | `01004B10157F2000` | 1.0.2 | [Build from source](tools/p5r/README.md#asia-edition) | [LPF970915](https://github.com/LPF970915) |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1804,6 +1805,10 @@ A screenshot of both screens helps.
 ## Game Assets
 
 Companion packages contain **no game assets**: no art, text, audio or level data. Everything game-specific that a companion shows is read at runtime from the player's own game files and from the running game. Do not upload game files, keys, firmware or ROMs to this repository.
+
+## Credits
+
+[LPF970915](https://github.com/LPF970915) contributed the Persona 5 Royal Asia companion. It uses the Simplified Chinese encoding map from Atlus Script Tools under GPL-3.0. [Encoding map and licence](packages/Persona5RoyalAsia/README.md#credits)
 
 ## AI Assistance
 

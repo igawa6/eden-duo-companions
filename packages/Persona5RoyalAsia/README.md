@@ -1,9 +1,12 @@
 # Persona 5 Royal (Asia)
 
 The Asia companion supports title `01004B10157F2000` on game update 1.0.2.
+Its companion version follows the main Persona 5 Royal package.
 It uses the shared Persona 5 Royal layout and reads art and text from the
 player's own Asia game files. Text resolved from the `SC/` directory uses
 the Simplified Chinese decoder. English files use the original decoder.
+Live dialogue and Confidant text currently use the shared reader's English
+glyph map. Their behavior in other game languages still needs device testing.
 
 The default layout is 1240×1080. Eden Duo 1.4.2 can select the 1440×1080
 layout on wide panes.
