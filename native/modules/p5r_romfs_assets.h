@@ -135,12 +135,12 @@ bool DecompressCrilayla(std::span<const uint8_t> data, std::vector<uint8_t>& out
 
 struct SpdFile; // parsed SPR0 + its bytes (below)
 
+enum class TextEncoding { Western, SimplifiedChinese };
+
 // ------------------------------------------------------------------------------------ Romfs
 // The running title's romfs: CPK/PATCH1.CPK entries override CPK/ALL_USEU.CPK. PATCH1 stores
 // its files under "PATCH1/<path>"; a lookup of <path> tries "PATCH1/<path>", then "<path>" in
 // PATCH1, then ALL_USEU, then a loose romfs file of exactly that path.
-enum class TextEncoding { Western, SimplifiedChinese };
-
 class Romfs {
 public:
     Romfs();

@@ -64,6 +64,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 44 | [The Legend of Zelda: Tears of the Kingdom Purah Pad](#the-legend-of-zelda-tears-of-the-kingdom-purah-pad) | `0100F2C0115B6000` | 1.2.0, 1.4.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/tears-of-the-kingdom-purah-pad-1.0.0-sickops.2) | ⭐<br><a href="https://ko-fi.com/sickops"><img src="https://img.shields.io/badge/Sickops-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Support Sickops on Ko-fi"></a> |
 | 45 | [Xenoblade Chronicles 3](#xenoblade-chronicles-3) | `010074F013262000` | 2.2.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/xenoblade-chronicles-3-1.0.0) | ⭐<br><a href="https://github.com/arlomonroe"><img src="https://img.shields.io/badge/arlomonroe-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="arlomonroe"></a> |
 | 46 | [FINAL FANTASY VI (Pixel Remaster)](#final-fantasy-vi-pixel-remaster) | `0100AA001415E000` | update v458752 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-vi-pixel-remaster-1.0.1) | ⭐<br><a href="https://github.com/blocker-3"><img src="https://img.shields.io/badge/blocker--3-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="blocker-3"></a> |
+| 47 | [Persona 5 Royal (Asia)](packages/Persona5RoyalAsia/README.md) | `01004B10157F2000` | 1.0.2 | [Build from source](tools/p5r/README.md#asia-edition) | [LPF970915](https://github.com/LPF970915) |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1609,6 +1610,10 @@ A screenshot of both screens helps.
 ## Game Assets
 
 Companion packages contain **no game assets**: no art, text, audio or level data. Everything game-specific that a companion shows is read at runtime from the player's own game files and from the running game. Do not upload game files, keys, firmware or ROMs to this repository.
+
+## Credits
+
+[LPF970915](https://github.com/LPF970915) contributed the Persona 5 Royal Asia companion. It uses the Simplified Chinese encoding map from Atlus Script Tools under GPL-3.0. [Encoding map and licence](packages/Persona5RoyalAsia/README.md#credits)
 
 ## AI Assistance
 

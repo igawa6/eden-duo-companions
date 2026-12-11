@@ -46,6 +46,8 @@ described in [the package build instructions](../README.md).
 The generator checks the pinned table's LF-normalized size (29,975 bytes)
 and SHA-256 (`f29402d9813794ffa13cdbbcee07f044389a9fb6057554564eccd11ab6f2f83b`).
 The Simplified Chinese decoder is used for files resolved from `SC/`.
+With `BUILD_TESTING=ON` on a desktop build, `dsmod-p5r-asia-encoding` checks the
+same byte sequence with both decoders and needs only the pinned table.
 
 ```sh
 python tools/p5r/build_asia_package.py --output dist \
