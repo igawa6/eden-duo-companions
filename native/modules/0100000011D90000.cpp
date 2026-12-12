@@ -1499,6 +1499,50 @@ private:
             const auto [x, y] = CellCentre(guide->x, guide->y);
             I64("lp.map.goal.x", x); I64("lp.map.goal.y", MapPicH - y);
         }
+        PublishMapInfo();
+    }
+
+    // The selection box and the place's info panel, as on the top screen's Town Map: the place
+    // picked on the map, else where you are. The panel is one text (the runtime sizes its box to
+    // it): the name in the band's yellow, the guide (its second paragraph once the game's flag
+    // is set) and the facilities in green, one per line.
+    void PublishMapInfo() {
+        const auto cell = map_sel ? map_sel : map_cell;
+        const bool on = snap.map_acquired && cell.has_value();
+        I64("lp.map.cur.on", on);
+        Text("lp.map.cursor", "module:lp:mapcursor");
+        if (on) {
+            const auto [x, y] = CellCentre(cell->first, cell->second);
+            I64("lp.map.cur.x", x); I64("lp.map.cur.y", MapPicH - y);
+        }
+        const auto info = on ? assets.MapInfoAt(cell->first, cell->second) : std::nullopt;
+        auto flag = [&](int f) { return f >= 0 && f < static_cast<int>(snap.map_sys.size()) && snap.map_sys[static_cast<std::size_t>(f)] != 0; };
+        // the full box (its name line ends in a fold chevron, ∧) and the folded one (the name line, ∨)
+        std::string text, folded;
+        if (info) {
+            auto name = assets.Label("dp_fld_areaname_townmap", info->name);
+            if (name.empty()) name = map_sel ? map_sel_name : assets.AreaName(snap.zone);
+            text = "{c:#FFF3C716}" + name + "{/c}";
+            folded = text + "  \xE2\x88\xA8";
+            text += "  \xE2\x88\xA7";
+            std::string guide = lp_lang::Reflow(assets.Label("dp_townmap", info->guide1));
+            if (!info->guide2.empty() && flag(info->add_flag))
+                if (const auto more = lp_lang::Reflow(assets.Label("dp_townmap", info->guide2)); !more.empty())
+                    guide += (guide.empty() ? "" : "\n\n") + more;
+            if (!guide.empty()) text += "\n" + guide;
+            std::string facilities;
+            for (int i = 0; i < 7; ++i) {
+                const bool changed = i == info->change_no && !info->facility_sp.empty() && flag(info->change_flag);
+                const auto& label = changed ? info->facility_sp : info->facilities[static_cast<std::size_t>(i)];
+                if (label.empty()) continue;
+                if (const auto f = assets.Label("dp_fld_areaname_townmap", label); !f.empty())
+                    facilities += "\n{c:#FFA8E6A0}" + f + "{/c}";
+            }
+            if (!facilities.empty()) text += "\n" + facilities; // a blank line, then one per line
+        }
+        I64("lp.map.info.on", !text.empty());
+        Text("lp.map.info.text", text);
+        Text("lp.map.info.name", folded);
     }
 
     std::optional<lp_assets::Catalog::FlySpot> RouteFlySpot() const {
@@ -1805,6 +1849,12 @@ private:
             current ? std::optional<Location>{{snap.zone, *current}} : std::nullopt,
             outdoor ? std::optional<Location>{{snap.map_zone, *outdoor}} : std::nullopt);
         map_cell = location ? std::optional{location->cell} : std::nullopt;
+        // Moving to another place drops the Map's selection: the selection box (and its info) go
+        // back to where you are, as the "You" marker does.
+        if (map_cell && map_cell != last_me_cell) {
+            if (last_me_cell && map_sel) { map_sel.reset(); ++scene_revision; }
+            last_me_cell = map_cell;
+        }
         const int map_zone = location ? location->zone : snap.zone;
         I64("lp.map.acquired",snap.map_acquired);
         I64("lp.map.unavailable",!snap.map_acquired);
@@ -1814,9 +1864,9 @@ private:
             std::to_string(map_masks.first) + "/" + std::to_string(map_masks.second) + "/" +
             std::to_string(snap.fashion) + "/" + std::to_string(snap.body_type);
         Text("lp.map.image", map_key);
-        // the map's base view: full picture height at the widget's 1168:756 aspect, centred (the
+        // the map's base view: full picture height at the widget's 1240:874 aspect, centred (the
         // places span x 226..1066 of 1266, so only the sea/cloud margins are cropped)
-        I64("lp.map.v.x0", 67); I64("lp.map.v.y0", 0); I64("lp.map.v.x1", 1199); I64("lp.map.v.y1", 732);
+        I64("lp.map.v.x0", MapBaseX0); I64("lp.map.v.y0", 0); I64("lp.map.v.x1", MapBaseX0 + MapBaseW); I64("lp.map.v.y1", 732);
         if (map_key != last_map_key) { last_map_key = map_key; ++scene_revision; }
         PublishPoketch();
         if (field_view == 2) PublishRoute();
@@ -2496,7 +2546,10 @@ private:
                          BodyScale = 5,
                          PartyDescW = 536; // the party card's ability description (manifest PARTY_DESC_W)
     // Field-page geometry shared with the manifest (Map, Route, Party and Bag).
-    static constexpr double MapBasePpw = 1168.0 / 1132.0; // the Town Map's screen px per picture px at zoom 1
+    // The Town Map widget fills the page under its header (manifest: 1240x874); its base view is
+    // the picture's full height at that aspect (1038 px wide), centred in the 1266 px picture.
+    static constexpr int MapBaseW = 1038, MapBaseX0 = (1266 - MapBaseW) / 2;
+    static constexpr double MapBasePpw = 1240.0 / MapBaseW; // the Town Map's screen px per picture px at zoom 1
     // The Town Map picture (1266x732 px, y down): the place grid's cells are MapCellPx square from
     // (MapX0, MapY0); the map widget's world is the picture with y up (world y = MapPicH - y).
     static constexpr int MapX0 = 226, MapY0 = 30, MapCellPx = 24, MapPicH = 732;
@@ -4143,6 +4196,7 @@ private:
     std::optional<std::pair<int, int>> route_cell;   // Town Map cell of a tapped place (Fly here)
     std::optional<std::pair<int, int>> map_sel;      // the place selected on the Map tab
     int map_sel_zone = -1;
+    std::optional<std::pair<int, int>> last_me_cell; // where you were on the Town Map last sample
     std::string map_sel_name;
     EdenDsmodHostExtensions host_ext{};
     lp_guest::Mailbox guest;

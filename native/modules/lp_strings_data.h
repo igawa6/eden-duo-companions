@@ -21,6 +21,7 @@ enum class Key : std::uint16_t {
     map_special,
     map_not_visited,
     map_not_available,
+    map_legend,
     poketch_apps,
     poketch_theme,
     poketch_not_available,
@@ -287,7 +288,7 @@ enum class Key : std::uint16_t {
 
 // key, game table, label, flags, variants reading the label (bit = lp_lang::Variant), text per
 // variant (en, pt-BR, fr, de, es-ES, es-419, ko, zh-Hans, zh-Hant, ja, it; "" = English)
-inline constexpr std::array<Row, 271> Rows{{
+inline constexpr std::array<Row, 272> Rows{{
     {"start_starting", "", "", 0, 0x000,
      {"Starting Luminescent Platinum…", "Iniciando Luminescent Platinum…", "Lancement de Luminescent Platinum…", "Luminescent Platinum wird gestartet…", "Iniciando Luminescent Platinum…", "Iniciando Luminescent Platinum…", "Luminescent Platinum을 시작하는 중…", "正在启动 Luminescent Platinum……", "正在啟動 Luminescent Platinum……", "Luminescent Platinumを起動中…", "Avvio di Luminescent Platinum…"}},
     {"start_starting_bd", "", "", 0, 0x000,
@@ -308,6 +309,8 @@ inline constexpr std::array<Row, 271> Rows{{
      {"Not visited", "Não visitado", "Non visité", "Nicht besucht", "No visitado", "No visitado", "미방문", "未到访", "未到訪", "未訪問", "Non visitato"}},
     {"map_not_available", "", "", 0, 0x000,
      {"The Town Map is not available yet.", "O Mapa ainda não está disponível.", "La Carte n’est pas encore disponible.", "Die Karte ist noch nicht verfügbar.", "El Mapa aún no está disponible.", "El Mapa aún no está disponible.", "타운맵은 아직 사용할 수 없습니다", "还不能使用城镇地图。", "還不能使用城鎮地圖。", "タウンマップはまだ使えません。", "La Mappa città non è ancora disponibile."}},
+    {"map_legend", "", "", 0, 0x000,
+     {"Legend", "Legenda", "Légende", "Legende", "Leyenda", "Leyenda", "범례", "图例", "圖例", "", ""}},
     {"poketch_apps", "", "", 0, 0x000,
      {"Apps", "Aplicativos", "Applications", "", "Aplicaciones", "Aplicaciones", "앱", "应用", "應用程式", "アプリ", "App"}},
     {"poketch_theme", "", "", 0, 0x000,

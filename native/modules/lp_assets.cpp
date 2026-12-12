@@ -77,6 +77,11 @@ lp_lang::LabelMap ReadLabels(lp_unity::Reader& unity, std::string_view bundle, s
             for (const auto& word : words->items) {
                 if (const auto* str = word.Get("str"))
                     text += str->AsString();
+                // The Town Map's place texts break their lines by eventID 1: keep the breaks, so
+                // Reflow can turn them into spaces (the companion wraps by itself).
+                if (object.ends_with("_dp_townmap") || object.ends_with("_dp_fld_areaname_townmap"))
+                    if (const auto* event = word.Get("eventID"); event && event->AsInt() == 1)
+                        text += '\n';
                 // The Safari Ball count (msg_ui_btl_SafariNokoriMsg, "Remaining: {0}", "{0}개 남음")
                 // places its number by a digit tag (group 2): keep that place as {n}.
                 if (object.ends_with("_ss_btl_app")) {
@@ -774,6 +779,23 @@ void Assets::BuildData(Catalog& c) {
                     r.y = static_cast<int>(pos->Get("y")->AsInt());
                     if (r.width > 0 && r.x >= 0 && r.x < 34 && r.y >= 0 && r.y < 27)
                         c.town_map[zone].push_back(r);
+                    auto text = [&](const char* key) {
+                        const auto* v = row.Get(key);
+                        return v ? std::string{v->AsString()} : std::string{};
+                    };
+                    if (auto guide = text("GuideText1"); !guide.empty() && !c.map_info.contains({r.x, r.y})) {
+                        Catalog::MapInfo info;
+                        info.name = text("TownMapName");
+                        info.guide1 = std::move(guide);
+                        info.guide2 = text("GuideText2");
+                        info.add_flag = IntOr(row, "AddGuideFlag", 1000);
+                        info.change_flag = IntOr(row, "ChangFacilityFlag", 1000);
+                        info.change_no = IntOr(row, "ChangFacilityNo", 0);
+                        for (int i = 0; i < 7; ++i)
+                            info.facilities[static_cast<std::size_t>(i)] = text(("Facility0" + std::to_string(i)).c_str());
+                        info.facility_sp = text("FacilitySP");
+                        c.map_info[{r.x, r.y}] = std::move(info);
+                    }
                 }
     // Native UIManager.GetCurrentTownmapGuideData reads EvWork 249 and exact-matches Id.
     if (!stopping)
@@ -983,6 +1005,14 @@ std::optional<Catalog::FlySpot> Assets::FlySpotAt(int x, int y) const {
     for (const auto& f : catalog->fly_spots)
         if (f.x == x && f.y == y) return f;
     return std::nullopt;
+}
+
+std::optional<Catalog::MapInfo> Assets::MapInfoAt(int x, int y) const {
+    std::lock_guard lock{mutex};
+    if (!catalog) return std::nullopt;
+    const auto it = catalog->map_info.find({x, y});
+    if (it == catalog->map_info.end()) return std::nullopt;
+    return it->second;
 }
 
 std::vector<int> Assets::ZonesAtCell(int x, int y) const {
@@ -1384,6 +1414,26 @@ std::optional<Img> Assets::Image(std::string_view key) {
             if (auto image = unity.LoadSprite(lp_unity::bundles::Common, name))
                 return ToImg(std::move(*image));
         return std::nullopt;
+    }
+    if (key == "mapcursor") {
+        // The Town Map's selection box (the top screen's red place cursor), drawn here at 64x64:
+        // a red L bracket in each corner on a white rim, and a faint red square between them.
+        constexpr int N = 64, Arm = 22, Bar = 7, Rim = 2, Fill = 14;
+        Img img{N, N, std::vector<std::uint8_t>(static_cast<std::size_t>(N) * N * 4, 0)};
+        for (int y = 0; y < N; ++y)
+            for (int x = 0; x < N; ++x) {
+                const int dx = std::min(x, N - 1 - x), dy = std::min(y, N - 1 - y); // to the nearest edges
+                const bool white = (dx < Bar + 2 * Rim && dy < Arm + 2 * Rim) || (dy < Bar + 2 * Rim && dx < Arm + 2 * Rim);
+                const bool red = dx >= Rim && dy >= Rim &&
+                                 ((dx < Rim + Bar && dy < Rim + Arm) || (dy < Rim + Bar && dx < Rim + Arm));
+                const std::array<std::uint8_t, 4> c = red     ? std::array<std::uint8_t, 4>{0xE8, 0x3C, 0x2C, 0xFF}
+                                                      : white ? std::array<std::uint8_t, 4>{0xFF, 0xFF, 0xFF, 0xFF}
+                                                      : dx >= Fill && dy >= Fill
+                                                          ? std::array<std::uint8_t, 4>{0xE8, 0x3C, 0x2C, 0x48}
+                                                          : std::array<std::uint8_t, 4>{0, 0, 0, 0};
+                std::copy(c.begin(), c.end(), img.rgba.begin() + (static_cast<std::ptrdiff_t>(y) * N + x) * 4);
+            }
+        return img;
     }
     if (key.starts_with("maphead/")) {
         const auto v = SplitInts(key.substr(8));

@@ -134,7 +134,9 @@ class ManifestTests(unittest.TestCase):
         normal = subprocess.check_output([sys.executable, '-c', script], cwd=cwd)
         optimized = subprocess.check_output([sys.executable, '-O', '-c', script], cwd=cwd)
         self.assertEqual(optimized, normal)
-        self.assertTrue(all(int(count) > 0 for count in normal.split()))
+        # SUMS may be empty: the Map legend, its only user, became a popup with one name per row
+        counts = [int(count) for count in normal.split()]
+        self.assertTrue(all(count > 0 for k, count in enumerate(counts) if k != 2))
 
     def test_party_moves_have_concrete_visibility_inputs(self):
         # The runtime expands widget templates, but derived expressions are global.
@@ -176,42 +178,75 @@ class ManifestTests(unittest.TestCase):
             for row in rows:
                 self.assertTrue(depends_on(row.get('need_bind', ''), f'lp.p{index}.details'), row)
 
-    def test_map_cloud_stays_anchored_and_hides_offscreen(self):
-        values = {'lp.map.sel.wx': 600, 'lp.map.sel.wy': 400, 'lp.map.sel.half': 100,
-                  'lp.map.sel.top': 0, 'lp.map.sel.vis': 1, '@map_view_x:townmap': 36, '@map_view_y:townmap': 92,
-                  '@map_view_w:townmap': 1168, '@map_view_h:townmap': 756}
-        def project(cx, cy, ppw, top=0):
-            values.update({'@map_view_cx:townmap': cx, '@map_view_cy:townmap': cy,
-                           '@map_view_ppw:townmap': ppw, 'lp.map.sel.top': top})
-            for name in ['lp.map.sel.x', 'lp.map.sel.y', 'lp.map.cloud.on']:
-                expr = re.sub(r'@[A-Za-z0-9_.:]+|lp\.[A-Za-z0-9_.]+',
-                              lambda match: repr(values[match.group()]), self.derived[name])
-                values[name] = eval(expr.replace('&&', ' and '), {'__builtins__': {}})
-            return values['lp.map.sel.x'], values['lp.map.sel.y'], values['lp.map.cloud.on']
-        self.assertEqual(project(600, 400, 1), (620, 470, True))
-        self.assertEqual(project(550, 420, 2), (720, 510, True))
-        self.assertEqual(project(10000, -10000, 3), (-27580, -30730, False))
-        self.assertEqual(project(-10000, 10000, 3), (32420, 29270, False))
-        # A point still in the map can have its cloud obscured by the objective banner.
-        self.assertFalse(project(600, 150, 1, top=104)[2])
-        self.assertTrue(project(600, 400, 1)[2])  # selection reappears when panned back
-        cloud = [w for w in self.widgets if w.get('x_bind') == 'lp.map.sel.x']
-        self.assertTrue(cloud)
-        self.assertTrue(all(w.get('need_bind') == 'lp.map.cloud.on' for w in cloud))
+    def test_map_fills_the_page_with_selection_box_info_and_legend_popup(self):
+        maps = [w for w in self.widgets if w.get('type') == 'map']
+        self.assertEqual([w['rect'] for w in maps], [[0, gen.MAP_BAND_H, gen.W, gen.NAV_Y - 14 - gen.MAP_BAND_H]])
+        # the selection box is a map marker (it pans and zooms with the map), under the flag and head
+        markers = gen.manifest()['map']['areas']['townmap']['dynamic_markers']
+        self.assertEqual((markers[0]['x'], markers[0]['y'], markers[0]['show_bind'], markers[0]['icon_src_bind']),
+                         ('lp.map.cur.x', 'lp.map.cur.y', 'lp.map.cur.on', 'lp.map.cursor'))
+        # the place info: one see-through text box under the guidance, sized to its text; a tap folds
+        # it to its name line and unfolds it again
+        info = [w for w in self.widgets if w.get('bind_text') == 'lp.map.info.text']
+        self.assertEqual(len(info), 1)
+        self.assertTrue(info[0]['auto_w'] and info[0]['color_markup'])
+        self.assertEqual((info[0]['bg'], info[0]['need_bind'], info[0]['on_tap']),
+                         (gen.MAP_GOAL_BG, 'lp.map.info.full', 'map_info_min'))
+        folded = [w for w in self.widgets if w.get('bind_text') == 'lp.map.info.name']
+        self.assertEqual([(w['rect'], w['need_bind'], w['on_tap']) for w in folded],
+                         [(info[0]['rect'], 'lp.map.info.mini', 'map_info_max')])
+        for name in ('lp.map.info.full', 'lp.map.info.mini'):
+            self.assertIn('@flag:lp_map_legend == 0', self.derived[name])
+        self.assertIn('@flag:lp_map_info_min == 0', self.derived['lp.map.info.full'])
+        self.assertIn('@flag:lp_map_info_min != 0', self.derived['lp.map.info.mini'])
+        self.assertNotIn('y_bind', info[0])
+        # its last line stays above the buttons
+        lines, top = info[0]['max_lines'], gen.MAP_INFO_Y
+        self.assertLessEqual(top + 2 * gen.MAP_INFO_PAD + (lines - 1) * 40 + 25, gen.MAP_BTN_Y - gen.MAP_EDGE)
+        # the legend popup opens and closes on its button; the popup itself closes it too
+        # (the button: one box sized to "Legend" in the game's language, room for its icon)
+        taps = {(w['type'], w['on_tap']): (w['need_bind'], w.get('bind_text')) for w in self.widgets
+                if w.get('on_tap', '').startswith('map_legend') and w['rect'][1] >= gen.MAP_BTN_Y}
+        self.assertEqual(taps, {('label', 'map_legend_open'): ('lp.map.legend.closed', 'lp.t.map_legend'),
+                                ('label', 'map_legend_close'): ('lp.map.legend.open', 'lp.t.map_legend')})
+        # the corner buttons are see-through rounded boxes sized to the text, 88 tall, the icon's room
+        # on the outer side
+        for key, align in (('lp.t.map_legend', 'left'), ('lp.t.map_route_pokemon', 'right')):
+            buttons = [w for w in self.widgets if w.get('bind_text') == key and w['rect'][1] >= gen.MAP_BTN_Y]
+            self.assertTrue(buttons)
+            for w in buttons:
+                self.assertTrue(w['auto_w'])
+                self.assertEqual((w['bg'], w['bg_radius'], w['pad_lead'], w['align']),
+                                 (gen.MAP_BTN_BG, gen.MAP_BOX_RADIUS, gen.MAP_BTN_LEAD, align))
+                self.assertEqual(w['rect'][3] + 2 * w['pad'], 88)
+        self.assertIn('@flag:lp_map_legend', self.derived['lp.map.legend.open'])
+        popup = [w for w in self.widgets if w.get('need_bind') == 'lp.map.legend.open' and w.get('type') == 'label'
+                 and 'on_tap' not in w]  # (not the button's close copy)
+        self.assertEqual(len(popup), 6)
+        # no name cloud any more: the selection box and the info box replace it
+        self.assertFalse([w for w in self.widgets if w.get('x_bind') == 'lp.map.sel.x'])
 
-    def test_map_guidance_uses_compact_centered_native_font_layouts(self):
-        labels = [w for w in self.widgets if w.get('bind_text') == 'lp.map.goal.message']
-        self.assertEqual({w['text_scale'] for w in labels}, {4, 5})
-        for row in labels:
-            self.assertEqual(row['wrap_width'], 1048)
-            self.assertEqual(row['max_lines'], 3)
-            self.assertEqual(row['y_bind'], 'lp.map.goal.text.y')
-            self.assertFalse(row.get('fit_text', False))
-        for height in (64, 76, 89, 108, 129):
-            gate = f'lp.map.goal.message.on.with.lp.map.goal.height{height}'
-            self.assertIn(gate, self.derived)
-            self.assertTrue(any(w.get('need_bind') == gate for w in self.widgets))
-        self.assertTrue(any('lp.map.sel.top' in expr for expr in self.derived.values()))
+    def test_map_band_shows_the_story_guidance(self):
+        # the band: the goal flag and the guidance, at 6 fit down to 4, on up to two lines centred in it
+        rows = [w for w in self.widgets if w.get('bind_text') == 'lp.map.goal.message']
+        self.assertEqual(len(rows), 2)  # the band's two theme copies
+        for row in rows:
+            self.assertEqual((row['text_scale'], row['text_min_scale'], row['max_lines'], row['text_center_h']),
+                             (6, 4, 2, gen.MAP_BAND_H))
+            self.assertEqual(row['need_bind'], 'lp.map.goal.message.on')
+        flags = [w for w in self.widgets if w.get('src', '').endswith('map_ico_goal_01')]
+        self.assertTrue(flags and all(w['need_bind'] == 'lp.map.goal.message.on' for w in flags))
+        # without guidance the band names the region and the place
+        names = [w for w in self.widgets if w.get('bind_text') == 'lp.map.header.name']
+        self.assertTrue(names and all(w['need_bind'] == '!lp.map.goal.message.on' for w in names))
+        # no guidance box under the band any more
+        self.assertFalse([w for w in self.widgets if 'lp.map.goal.height' in w.get('need_bind', '')])
+
+    def test_route_page_closes_back_to_the_map(self):
+        route = next(p for p in gen.manifest()['pages'] if p['id'] == 'route')
+        close = [w for w in route['widgets'] if w.get('on_tap') == 'fview1' and w.get('text') == '×']
+        self.assertEqual(len(close), 1)
+        self.assertEqual(gen.actions()['fview1'], {'kind': 'module', 'action': 'fieldview', 'argument': 1})
 
     def test_bag_command_keeps_native_icon_for_both_players_and_themes(self):
         rows = [w for w in self.widgets if w.get('bind') == 'lp.bt.bag.style']
