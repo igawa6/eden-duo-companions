@@ -361,6 +361,27 @@ class PMap:
 # x_bind names used as slide offsets on the current page (some widget has a real rect x): their
 # widgets are laid out by their rect and move as one block. Other binds give absolute positions.
 _REL_BINDS: set[str] = set()
+# Absolute x_bind markers of the current page: (scroll, y0, y1), y range None when y_bind moves
+# them too. A run of cells they can be drawn over must not spread (the module places them in
+# 8:7 px over the 8:7 cells).
+_ABS_MARKERS: list[tuple[Any, float | None, float | None, int, int]] = []
+
+
+def _multiple(v: float, units: tuple[float, ...]) -> bool:
+    return any(u > 8 and any(abs(v - k * u) <= 6 for k in range(1, 10)) for u in units)
+
+
+def _marker_over(sid: Any, y0: float, y1: float, cw: float, ch: float, pitch: float) -> bool:
+    """A cursor / item sprite the module places on these cells: same scroll, may reach their
+    rows, and sized in whole cells (w a multiple of the cell width or pitch, h of the height)."""
+    for ms, my0, my1, mw, mh in _ABS_MARKERS:
+        if ms != sid:
+            continue
+        if my0 is not None and min(my1, y1) - max(my0, y0) <= 0:
+            continue
+        if _multiple(mw, (cw, pitch)) and _multiple(mh, (ch,)):
+            return True
+    return False
 
 
 def relative_binds(widgets: list[dict[str, Any]], canvas_w: int = W) -> set[str]:
@@ -902,6 +923,25 @@ def _layout_group(node: Node, kids: list[Node], o0: float, o1: float, n0: float,
             _place_rigid(k, p)
 
 
+def _markers_follow_rigid_runs(nodes: list[Node], root: Node) -> None:
+    """Module-placed markers sized in whole cells of a rigid run (cursor, item sprites) take that
+    run's shift, so they still land on the cells they were computed for."""
+    runs = [f for f in _walk([root]) if f.kind == "family" and f.cost >= HARD and f.grid]
+    if not runs:
+        return
+    for n in nodes:
+        w = n.obj
+        if n.kind != "widget" or not w or not w.get("x_bind"):
+            continue
+        if str(w["x_bind"]) in _REL_BINDS:
+            continue
+        mine = [f for f in runs if f.scroll == n.scroll and f.children
+                and (w.get("y_bind") or min(f.y1, n.y1) - max(f.y0, n.y0) > 0)]
+        shifts = {round(f.children[0].shift) for f in mine}
+        if mine and max(shifts) - min(shifts) <= 1:
+            _place_rigid(n, mine[0].children[0].shift)
+
+
 def _make_row_families(parents: list[Node]) -> None:
     """Runs of >= 3 same-size siblings in a row (or a slanted row) with a constant pitch no wider than 1.3x their
     width (cards, slots, cells drawn one by one) become a row family: their slots widen evenly
@@ -945,13 +985,14 @@ def _make_row_families(parents: list[Node]) -> None:
                 if len(seq) < 3:
                     continue
                 pitch = (seq[-1].x - seq[0].x) / (len(seq) - 1)
+                rigid = _marker_over(sid, min(k.y0 for k in seq), max(k.y1 for k in seq), w, h, pitch)
                 x0, x1 = seq[0].x, seq[-1].x + w
                 e0 = min(k.e0 for k in seq)
                 e1 = max(k.e1 for k in seq)
                 y0 = min(k.y0 for k in seq)
                 y1 = max(k.y1 for k in seq)
                 fam = Node("family", None, -1, x0, int(y0), x1 - x0, int(y1 - y0), e0, e1, y0, y1,
-                           FREE, sid, container=False,
+                           HARD if rigid else FREE, sid, container=False,
                            grid={"row": True, "pitch0": pitch, "ncols": len(seq), "w": w,
                                  "card": all(k.cost < HARD for k in seq)})
                 # dividers / spacers in the gaps between cells travel with their gap
@@ -975,12 +1016,21 @@ def _make_row_families(parents: list[Node]) -> None:
                                 gaps.append((o, -1, 0.0))
                             elif seq[-1].x + w - 1 <= o.e0 and o.e1 <= seq[-1].x + w + gap + 2:
                                 gaps.append((o, len(seq), 0.0))
+                if rigid:
+                    # end caps / frame pieces touching the run travel with it
+                    for o in par.children:
+                        if o in seq or o.kind != "widget" or o.text or o.e1 - o.e0 > 3 * w:
+                            continue
+                        if any(o is g[0] for g in gaps) or o.y0 < y0 - 2 or o.y1 > y1 + 2:
+                            continue
+                        if abs(o.e1 - seq[0].e0) <= 2 or abs(o.e0 - seq[-1].e1) <= 2:
+                            gaps.append((o, -1, 0.0))
                 fam.grid["gaps"] = gaps
                 pos = min(par.children.index(k) for k in seq)
                 for k in seq + [g[0] for g in gaps]:
                     par.children.remove(k)
                     k.parent = fam
-                fam.children = seq
+                fam.children = seq + ([g[0] for g in gaps] if rigid else [])
                 fam.parent = par
                 par.children.insert(pos, fam)
 
@@ -1188,6 +1238,15 @@ def widen_page(page: dict[str, Any], *, canvas_w: int = W, canvas_h: int = H,
     widgets = page.get("widgets", [])
     _REL_BINDS.clear()
     _REL_BINDS.update(relative_binds(widgets, canvas_w))
+    _ABS_MARKERS.clear()
+    for w in widgets:
+        xb = w.get("x_bind")
+        r = w.get("rect") or [0, 0, 0, 0]
+        if xb and str(xb) not in _REL_BINDS and not w.get("label_bind") and w.get("type") != "label":
+            if w.get("y_bind"):
+                _ABS_MARKERS.append((w.get("scroll"), None, None, r[2], r[3]))
+            else:
+                _ABS_MARKERS.append((w.get("scroll"), r[1], r[1] + r[3], r[2], r[3]))
     runs = [r for r in tile_runs(widgets, canvas_w) if wide_gate(widgets[r[0]].get("need_bind"))]
     in_run = {i for r in runs for i in r}
     nodes = []
@@ -1208,6 +1267,7 @@ def widen_page(page: dict[str, Any], *, canvas_w: int = W, canvas_h: int = H,
                 container=True)
     build_tree(nodes, scroll_nodes, root, canvas_w, canvas_h)
     layout(root, 0, new_w)
+    _markers_follow_rigid_runs(nodes + list(scroll_nodes.values()), root)
 
     members = [m for f in families for m in f.children[0].children]
     allw = [n for n in nodes if n.kind == "widget"] + members
@@ -1329,6 +1389,14 @@ def _make_families(nodes: list[Node], page: dict[str, Any], canvas_w: int) -> tu
     families: list[Node] = []
     taken: set[int] = set()
     for (sid, dx, ncols), mem in clusters:
+        ext0 = [(m.x, m.x + m.w) if not m.text else (m.e0, m.e1) for m in mem]
+        cc0 = min(a for a, _ in ext0)
+        cc1 = max(b for _, b in ext0)
+        if cc1 - cc0 <= 0 or cc1 - cc0 > 1.25 * dx + 4:
+            continue    # columns overlap heavily: not a clean grid
+        if _marker_over(sid, min(m.y0 for m in mem), max(m.y1 for m in mem), cc1 - cc0,
+                        max(m.h for m in mem), dx):
+            continue    # module-placed markers sit on these cells: the grid keeps its pitch
         for m in mem:
             single = {k: v for k, v in m.obj.items() if k not in ("repeat_dx",)}  # type: ignore[union-attr]
             c, _ = classify(single, canvas_w)
