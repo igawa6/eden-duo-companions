@@ -26280,9 +26280,9 @@
       8
      ],
      "rect_alt": [
-      24,
+      29,
       20,
-      676,
+      666,
       60
      ]
     },
@@ -26297,9 +26297,9 @@
      "tint": "#FFFFFFFF",
      "src_bind": "T:bold:144:c:l.team",
      "rect_alt": [
-      24,
+      29,
       20,
-      676,
+      666,
       56
      ]
     },
@@ -26321,9 +26321,9 @@
      ],
      "need_bind": "p0.v",
      "rect_alt": [
-      28,
+      33,
       80,
-      668,
+      658,
       116
      ]
     },
@@ -26345,9 +26345,9 @@
      ],
      "need_bind": "tsel0",
      "rect_alt": [
-      28,
+      33,
       80,
-      668,
+      658,
       116
      ]
     },
@@ -26362,7 +26362,7 @@
      "src": "module:ms:spr4:ui/Selector",
      "need_bind": "tsel0",
      "rect_alt": [
-      20,
+      25,
       72,
       28,
       28
@@ -26380,7 +26380,7 @@
      "flip_x": true,
      "need_bind": "tsel0",
      "rect_alt": [
-      676,
+      671,
       72,
       28,
       28
@@ -26398,7 +26398,7 @@
      "flip_y": true,
      "need_bind": "tsel0",
      "rect_alt": [
-      20,
+      25,
       176,
       28,
       28
@@ -26417,7 +26417,7 @@
      "flip_y": true,
      "need_bind": "tsel0",
      "rect_alt": [
-      676,
+      671,
       176,
       28,
       28
@@ -26434,7 +26434,7 @@
      "src_bind": "p0.rowspr",
      "need_bind": "p0.spr.on",
      "rect_alt": [
-      32,
+      37,
       84,
       128,
       108
@@ -26452,7 +26452,7 @@
      "src_bind": "T:regular:104:l:p0.name",
      "need_bind": "p0.v",
      "rect_alt": [
-      254,
+      250,
       84,
       416,
       48
@@ -26470,7 +26470,7 @@
      "src_bind": "T:regular:20:l:l.lvl",
      "need_bind": "p0.v",
      "rect_alt": [
-      254,
+      250,
       140,
       80,
       48
@@ -26488,7 +26488,7 @@
      "src_bind": "T:regular:24:l:p0.lv",
      "need_bind": "p0.v",
      "rect_alt": [
-      326,
+      322,
       140,
       96,
       48
@@ -26505,7 +26505,7 @@
      "src": "module:ms:spr3:icons/icon_light_passive",
      "need_bind": "p0.light",
      "rect_alt": [
-      409,
+      408,
       140,
       48,
       48
@@ -26522,7 +26522,7 @@
      "src": "module:ms:spr3:icons/icon_dark_passive",
      "need_bind": "p0.dark",
      "rect_alt": [
-      409,
+      408,
       140,
       48,
       48
@@ -26544,9 +26544,9 @@
      "hide_bind": "@flag:ms.haptics",
      "keep_min": 1,
      "rect_alt": [
-      28,
+      33,
       80,
-      668,
+      658,
       116
      ]
     },
@@ -26567,9 +26567,9 @@
      "hide_bind": "@flag:ms.haptics",
      "keep_max": 0,
      "rect_alt": [
-      28,
+      33,
       80,
-      668,
+      658,
       116
      ]
     },
@@ -26587,9 +26587,9 @@
      "need_bind": "fx.tm0.b.p0.v",
      "pulse": true,
      "rect_alt": [
-      28,
+      33,
       80,
-      668,
+      658,
       116
      ]
     },
@@ -26606,9 +26606,9 @@
      "frame": 4,
      "need_bind": "fx.tm0.bs.p0.v",
      "rect_alt": [
-      28,
+      33,
       80,
-      668,
+      658,
       116
      ]
     },
@@ -26626,9 +26626,9 @@
      "need_bind": "fx.tm0.n.p0.v",
      "pulse": true,
      "rect_alt": [
-      28,
+      33,
       80,
-      668,
+      658,
       116
      ]
     },
@@ -26645,9 +26645,9 @@
      "frame": 4,
      "need_bind": "fx.tm0.ns.p0.v",
      "rect_alt": [
-      28,
+      33,
       80,
-      668,
+      658,
       116
      ]
     },
@@ -26669,9 +26669,9 @@
      ],
      "need_bind": "p1.v",
      "rect_alt": [
-      28,
+      33,
       200,
-      668,
+      658,
       116
      ]
     },
@@ -26693,9 +26693,9 @@
      ],
      "need_bind": "tsel1",
      "rect_alt": [
-      28,
+      33,
       200,
-      668,
+      658,
       116
      ]
     },
@@ -26710,7 +26710,7 @@
      "src": "module:ms:spr4:ui/Selector",
      "need_bind": "tsel1",
      "rect_alt": [
-      20,
+      25,
       192,
       28,
       28
@@ -26728,7 +26728,7 @@
      "flip_x": true,
      "need_bind": "tsel1",
      "rect_alt": [
-      676,
+      671,
       192,
       28,
       28
@@ -26746,7 +26746,7 @@
      "flip_y": true,
      "need_bind": "tsel1",
      "rect_alt": [
-      20,
+      25,
       296,
       28,
       28
@@ -26765,7 +26765,7 @@
      "flip_y": true,
      "need_bind": "tsel1",
      "rect_alt": [
-      676,
+      671,
       296,
       28,
       28
@@ -26782,7 +26782,7 @@
      "src_bind": "p1.rowspr",
      "need_bind": "p1.spr.on",
      "rect_alt": [
-      32,
+      37,
       204,
       128,
       108
@@ -26800,7 +26800,7 @@
      "src_bind": "T:regular:104:l:p1.name",
      "need_bind": "p1.v",
      "rect_alt": [
-      254,
+      250,
       204,
       416,
       48
@@ -26818,7 +26818,7 @@
      "src_bind": "T:regular:20:l:l.lvl",
      "need_bind": "p1.v",
      "rect_alt": [
-      254,
+      250,
       260,
       80,
       48
@@ -26836,7 +26836,7 @@
      "src_bind": "T:regular:24:l:p1.lv",
      "need_bind": "p1.v",
      "rect_alt": [
-      326,
+      322,
       260,
       96,
       48
@@ -26853,7 +26853,7 @@
      "src": "module:ms:spr3:icons/icon_light_passive",
      "need_bind": "p1.light",
      "rect_alt": [
-      409,
+      408,
       260,
       48,
       48
@@ -26870,7 +26870,7 @@
      "src": "module:ms:spr3:icons/icon_dark_passive",
      "need_bind": "p1.dark",
      "rect_alt": [
-      409,
+      408,
       260,
       48,
       48
@@ -26892,9 +26892,9 @@
      "hide_bind": "@flag:ms.haptics",
      "keep_min": 1,
      "rect_alt": [
-      28,
+      33,
       200,
-      668,
+      658,
       116
      ]
     },
@@ -26915,9 +26915,9 @@
      "hide_bind": "@flag:ms.haptics",
      "keep_max": 0,
      "rect_alt": [
-      28,
+      33,
       200,
-      668,
+      658,
       116
      ]
     },
@@ -26935,9 +26935,9 @@
      "need_bind": "fx.tm1.b.p1.v",
      "pulse": true,
      "rect_alt": [
-      28,
+      33,
       200,
-      668,
+      658,
       116
      ]
     },
@@ -26954,9 +26954,9 @@
      "frame": 4,
      "need_bind": "fx.tm1.bs.p1.v",
      "rect_alt": [
-      28,
+      33,
       200,
-      668,
+      658,
       116
      ]
     },
@@ -26974,9 +26974,9 @@
      "need_bind": "fx.tm1.n.p1.v",
      "pulse": true,
      "rect_alt": [
-      28,
+      33,
       200,
-      668,
+      658,
       116
      ]
     },
@@ -26993,9 +26993,9 @@
      "frame": 4,
      "need_bind": "fx.tm1.ns.p1.v",
      "rect_alt": [
-      28,
+      33,
       200,
-      668,
+      658,
       116
      ]
     },
@@ -27017,9 +27017,9 @@
      ],
      "need_bind": "p2.v",
      "rect_alt": [
-      28,
+      33,
       320,
-      668,
+      658,
       116
      ]
     },
@@ -27041,9 +27041,9 @@
      ],
      "need_bind": "tsel2",
      "rect_alt": [
-      28,
+      33,
       320,
-      668,
+      658,
       116
      ]
     },
@@ -27058,7 +27058,7 @@
      "src": "module:ms:spr4:ui/Selector",
      "need_bind": "tsel2",
      "rect_alt": [
-      20,
+      25,
       312,
       28,
       28
@@ -27076,7 +27076,7 @@
      "flip_x": true,
      "need_bind": "tsel2",
      "rect_alt": [
-      676,
+      671,
       312,
       28,
       28
@@ -27094,7 +27094,7 @@
      "flip_y": true,
      "need_bind": "tsel2",
      "rect_alt": [
-      20,
+      25,
       416,
       28,
       28
@@ -27113,7 +27113,7 @@
      "flip_y": true,
      "need_bind": "tsel2",
      "rect_alt": [
-      676,
+      671,
       416,
       28,
       28
@@ -27130,7 +27130,7 @@
      "src_bind": "p2.rowspr",
      "need_bind": "p2.spr.on",
      "rect_alt": [
-      32,
+      37,
       324,
       128,
       108
@@ -27148,7 +27148,7 @@
      "src_bind": "T:regular:104:l:p2.name",
      "need_bind": "p2.v",
      "rect_alt": [
-      254,
+      250,
       324,
       416,
       48
@@ -27166,7 +27166,7 @@
      "src_bind": "T:regular:20:l:l.lvl",
      "need_bind": "p2.v",
      "rect_alt": [
-      254,
+      250,
       380,
       80,
       48
@@ -27184,7 +27184,7 @@
      "src_bind": "T:regular:24:l:p2.lv",
      "need_bind": "p2.v",
      "rect_alt": [
-      326,
+      322,
       380,
       96,
       48
@@ -27201,7 +27201,7 @@
      "src": "module:ms:spr3:icons/icon_light_passive",
      "need_bind": "p2.light",
      "rect_alt": [
-      409,
+      408,
       380,
       48,
       48
@@ -27218,7 +27218,7 @@
      "src": "module:ms:spr3:icons/icon_dark_passive",
      "need_bind": "p2.dark",
      "rect_alt": [
-      409,
+      408,
       380,
       48,
       48
@@ -27240,9 +27240,9 @@
      "hide_bind": "@flag:ms.haptics",
      "keep_min": 1,
      "rect_alt": [
-      28,
+      33,
       320,
-      668,
+      658,
       116
      ]
     },
@@ -27263,9 +27263,9 @@
      "hide_bind": "@flag:ms.haptics",
      "keep_max": 0,
      "rect_alt": [
-      28,
+      33,
       320,
-      668,
+      658,
       116
      ]
     },
@@ -27283,9 +27283,9 @@
      "need_bind": "fx.tm2.b.p2.v",
      "pulse": true,
      "rect_alt": [
-      28,
+      33,
       320,
-      668,
+      658,
       116
      ]
     },
@@ -27302,9 +27302,9 @@
      "frame": 4,
      "need_bind": "fx.tm2.bs.p2.v",
      "rect_alt": [
-      28,
+      33,
       320,
-      668,
+      658,
       116
      ]
     },
@@ -27322,9 +27322,9 @@
      "need_bind": "fx.tm2.n.p2.v",
      "pulse": true,
      "rect_alt": [
-      28,
+      33,
       320,
-      668,
+      658,
       116
      ]
     },
@@ -27341,9 +27341,9 @@
      "frame": 4,
      "need_bind": "fx.tm2.ns.p2.v",
      "rect_alt": [
-      28,
+      33,
       320,
-      668,
+      658,
       116
      ]
     },
@@ -27365,9 +27365,9 @@
      ],
      "need_bind": "p3.v",
      "rect_alt": [
-      28,
+      33,
       452,
-      668,
+      658,
       116
      ]
     },
@@ -27389,9 +27389,9 @@
      ],
      "need_bind": "tsel3",
      "rect_alt": [
-      28,
+      33,
       452,
-      668,
+      658,
       116
      ]
     },
@@ -27406,7 +27406,7 @@
      "src": "module:ms:spr4:ui/Selector",
      "need_bind": "tsel3",
      "rect_alt": [
-      20,
+      25,
       444,
       28,
       28
@@ -27424,7 +27424,7 @@
      "flip_x": true,
      "need_bind": "tsel3",
      "rect_alt": [
-      676,
+      671,
       444,
       28,
       28
@@ -27442,7 +27442,7 @@
      "flip_y": true,
      "need_bind": "tsel3",
      "rect_alt": [
-      20,
+      25,
       548,
       28,
       28
@@ -27461,7 +27461,7 @@
      "flip_y": true,
      "need_bind": "tsel3",
      "rect_alt": [
-      676,
+      671,
       548,
       28,
       28
@@ -27478,7 +27478,7 @@
      "src_bind": "p3.rowspr",
      "need_bind": "p3.spr.on",
      "rect_alt": [
-      32,
+      37,
       456,
       128,
       108
@@ -27496,7 +27496,7 @@
      "src_bind": "T:regular:104:l:p3.name",
      "need_bind": "p3.v",
      "rect_alt": [
-      254,
+      250,
       456,
       416,
       48
@@ -27514,7 +27514,7 @@
      "src_bind": "T:regular:20:l:l.lvl",
      "need_bind": "p3.v",
      "rect_alt": [
-      254,
+      250,
       512,
       80,
       48
@@ -27532,7 +27532,7 @@
      "src_bind": "T:regular:24:l:p3.lv",
      "need_bind": "p3.v",
      "rect_alt": [
-      326,
+      322,
       512,
       96,
       48
@@ -27549,7 +27549,7 @@
      "src": "module:ms:spr3:icons/icon_light_passive",
      "need_bind": "p3.light",
      "rect_alt": [
-      409,
+      408,
       512,
       48,
       48
@@ -27566,7 +27566,7 @@
      "src": "module:ms:spr3:icons/icon_dark_passive",
      "need_bind": "p3.dark",
      "rect_alt": [
-      409,
+      408,
       512,
       48,
       48
@@ -27588,9 +27588,9 @@
      "hide_bind": "@flag:ms.haptics",
      "keep_min": 1,
      "rect_alt": [
-      28,
+      33,
       452,
-      668,
+      658,
       116
      ]
     },
@@ -27611,9 +27611,9 @@
      "hide_bind": "@flag:ms.haptics",
      "keep_max": 0,
      "rect_alt": [
-      28,
+      33,
       452,
-      668,
+      658,
       116
      ]
     },
@@ -27631,9 +27631,9 @@
      "need_bind": "fx.tm3.b.p3.v",
      "pulse": true,
      "rect_alt": [
-      28,
+      33,
       452,
-      668,
+      658,
       116
      ]
     },
@@ -27650,9 +27650,9 @@
      "frame": 4,
      "need_bind": "fx.tm3.bs.p3.v",
      "rect_alt": [
-      28,
+      33,
       452,
-      668,
+      658,
       116
      ]
     },
@@ -27670,9 +27670,9 @@
      "need_bind": "fx.tm3.n.p3.v",
      "pulse": true,
      "rect_alt": [
-      28,
+      33,
       452,
-      668,
+      658,
       116
      ]
     },
@@ -27689,9 +27689,9 @@
      "frame": 4,
      "need_bind": "fx.tm3.ns.p3.v",
      "rect_alt": [
-      28,
+      33,
       452,
-      668,
+      658,
       116
      ]
     },
@@ -27713,9 +27713,9 @@
      ],
      "need_bind": "p4.v",
      "rect_alt": [
-      28,
+      33,
       572,
-      668,
+      658,
       116
      ]
     },
@@ -27737,9 +27737,9 @@
      ],
      "need_bind": "tsel4",
      "rect_alt": [
-      28,
+      33,
       572,
-      668,
+      658,
       116
      ]
     },
@@ -27754,7 +27754,7 @@
      "src": "module:ms:spr4:ui/Selector",
      "need_bind": "tsel4",
      "rect_alt": [
-      20,
+      25,
       564,
       28,
       28
@@ -27772,7 +27772,7 @@
      "flip_x": true,
      "need_bind": "tsel4",
      "rect_alt": [
-      676,
+      671,
       564,
       28,
       28
@@ -27790,7 +27790,7 @@
      "flip_y": true,
      "need_bind": "tsel4",
      "rect_alt": [
-      20,
+      25,
       668,
       28,
       28
@@ -27809,7 +27809,7 @@
      "flip_y": true,
      "need_bind": "tsel4",
      "rect_alt": [
-      676,
+      671,
       668,
       28,
       28
@@ -27826,7 +27826,7 @@
      "src_bind": "p4.rowspr",
      "need_bind": "p4.spr.on",
      "rect_alt": [
-      32,
+      37,
       576,
       128,
       108
@@ -27844,7 +27844,7 @@
      "src_bind": "T:regular:104:l:p4.name",
      "need_bind": "p4.v",
      "rect_alt": [
-      254,
+      250,
       576,
       416,
       48
@@ -27862,7 +27862,7 @@
      "src_bind": "T:regular:20:l:l.lvl",
      "need_bind": "p4.v",
      "rect_alt": [
-      254,
+      250,
       632,
       80,
       48
@@ -27880,7 +27880,7 @@
      "src_bind": "T:regular:24:l:p4.lv",
      "need_bind": "p4.v",
      "rect_alt": [
-      326,
+      322,
       632,
       96,
       48
@@ -27897,7 +27897,7 @@
      "src": "module:ms:spr3:icons/icon_light_passive",
      "need_bind": "p4.light",
      "rect_alt": [
-      409,
+      408,
       632,
       48,
       48
@@ -27914,7 +27914,7 @@
      "src": "module:ms:spr3:icons/icon_dark_passive",
      "need_bind": "p4.dark",
      "rect_alt": [
-      409,
+      408,
       632,
       48,
       48
@@ -27936,9 +27936,9 @@
      "hide_bind": "@flag:ms.haptics",
      "keep_min": 1,
      "rect_alt": [
-      28,
+      33,
       572,
-      668,
+      658,
       116
      ]
     },
@@ -27959,9 +27959,9 @@
      "hide_bind": "@flag:ms.haptics",
      "keep_max": 0,
      "rect_alt": [
-      28,
+      33,
       572,
-      668,
+      658,
       116
      ]
     },
@@ -27979,9 +27979,9 @@
      "need_bind": "fx.tm4.b.p4.v",
      "pulse": true,
      "rect_alt": [
-      28,
+      33,
       572,
-      668,
+      658,
       116
      ]
     },
@@ -27998,9 +27998,9 @@
      "frame": 4,
      "need_bind": "fx.tm4.bs.p4.v",
      "rect_alt": [
-      28,
+      33,
       572,
-      668,
+      658,
       116
      ]
     },
@@ -28018,9 +28018,9 @@
      "need_bind": "fx.tm4.n.p4.v",
      "pulse": true,
      "rect_alt": [
-      28,
+      33,
       572,
-      668,
+      658,
       116
      ]
     },
@@ -28037,9 +28037,9 @@
      "frame": 4,
      "need_bind": "fx.tm4.ns.p4.v",
      "rect_alt": [
-      28,
+      33,
       572,
-      668,
+      658,
       116
      ]
     },
@@ -28061,9 +28061,9 @@
      ],
      "need_bind": "p5.v",
      "rect_alt": [
-      28,
+      33,
       692,
-      668,
+      658,
       116
      ]
     },
@@ -28085,9 +28085,9 @@
      ],
      "need_bind": "tsel5",
      "rect_alt": [
-      28,
+      33,
       692,
-      668,
+      658,
       116
      ]
     },
@@ -28102,7 +28102,7 @@
      "src": "module:ms:spr4:ui/Selector",
      "need_bind": "tsel5",
      "rect_alt": [
-      20,
+      25,
       684,
       28,
       28
@@ -28120,7 +28120,7 @@
      "flip_x": true,
      "need_bind": "tsel5",
      "rect_alt": [
-      676,
+      671,
       684,
       28,
       28
@@ -28138,7 +28138,7 @@
      "flip_y": true,
      "need_bind": "tsel5",
      "rect_alt": [
-      20,
+      25,
       788,
       28,
       28
@@ -28157,7 +28157,7 @@
      "flip_y": true,
      "need_bind": "tsel5",
      "rect_alt": [
-      676,
+      671,
       788,
       28,
       28
@@ -28174,7 +28174,7 @@
      "src_bind": "p5.rowspr",
      "need_bind": "p5.spr.on",
      "rect_alt": [
-      32,
+      37,
       696,
       128,
       108
@@ -28192,7 +28192,7 @@
      "src_bind": "T:regular:104:l:p5.name",
      "need_bind": "p5.v",
      "rect_alt": [
-      254,
+      250,
       696,
       416,
       48
@@ -28210,7 +28210,7 @@
      "src_bind": "T:regular:20:l:l.lvl",
      "need_bind": "p5.v",
      "rect_alt": [
-      254,
+      250,
       752,
       80,
       48
@@ -28228,7 +28228,7 @@
      "src_bind": "T:regular:24:l:p5.lv",
      "need_bind": "p5.v",
      "rect_alt": [
-      326,
+      322,
       752,
       96,
       48
@@ -28245,7 +28245,7 @@
      "src": "module:ms:spr3:icons/icon_light_passive",
      "need_bind": "p5.light",
      "rect_alt": [
-      409,
+      408,
       752,
       48,
       48
@@ -28262,7 +28262,7 @@
      "src": "module:ms:spr3:icons/icon_dark_passive",
      "need_bind": "p5.dark",
      "rect_alt": [
-      409,
+      408,
       752,
       48,
       48
@@ -28284,9 +28284,9 @@
      "hide_bind": "@flag:ms.haptics",
      "keep_min": 1,
      "rect_alt": [
-      28,
+      33,
       692,
-      668,
+      658,
       116
      ]
     },
@@ -28307,9 +28307,9 @@
      "hide_bind": "@flag:ms.haptics",
      "keep_max": 0,
      "rect_alt": [
-      28,
+      33,
       692,
-      668,
+      658,
       116
      ]
     },
@@ -28327,9 +28327,9 @@
      "need_bind": "fx.tm5.b.p5.v",
      "pulse": true,
      "rect_alt": [
-      28,
+      33,
       692,
-      668,
+      658,
       116
      ]
     },
@@ -28346,9 +28346,9 @@
      "frame": 4,
      "need_bind": "fx.tm5.bs.p5.v",
      "rect_alt": [
-      28,
+      33,
       692,
-      668,
+      658,
       116
      ]
     },
@@ -28366,9 +28366,9 @@
      "need_bind": "fx.tm5.n.p5.v",
      "pulse": true,
      "rect_alt": [
-      28,
+      33,
       692,
-      668,
+      658,
       116
      ]
     },
@@ -28385,9 +28385,9 @@
      "frame": 4,
      "need_bind": "fx.tm5.ns.p5.v",
      "rect_alt": [
-      28,
+      33,
       692,
-      668,
+      658,
       116
      ]
     },
@@ -28409,9 +28409,9 @@
      ],
      "need_bind": "p6.v",
      "rect_alt": [
-      28,
+      33,
       812,
-      668,
+      658,
       116
      ]
     },
@@ -28433,9 +28433,9 @@
      ],
      "need_bind": "tsel6",
      "rect_alt": [
-      28,
+      33,
       812,
-      668,
+      658,
       116
      ]
     },
@@ -28450,7 +28450,7 @@
      "src": "module:ms:spr4:ui/Selector",
      "need_bind": "tsel6",
      "rect_alt": [
-      20,
+      25,
       804,
       28,
       28
@@ -28468,7 +28468,7 @@
      "flip_x": true,
      "need_bind": "tsel6",
      "rect_alt": [
-      676,
+      671,
       804,
       28,
       28
@@ -28486,7 +28486,7 @@
      "flip_y": true,
      "need_bind": "tsel6",
      "rect_alt": [
-      20,
+      25,
       908,
       28,
       28
@@ -28505,7 +28505,7 @@
      "flip_y": true,
      "need_bind": "tsel6",
      "rect_alt": [
-      676,
+      671,
       908,
       28,
       28
@@ -28522,7 +28522,7 @@
      "src_bind": "p6.rowspr",
      "need_bind": "p6.spr.on",
      "rect_alt": [
-      32,
+      37,
       816,
       128,
       108
@@ -28540,7 +28540,7 @@
      "src_bind": "T:regular:104:l:p6.name",
      "need_bind": "p6.v",
      "rect_alt": [
-      254,
+      250,
       816,
       416,
       48
@@ -28558,7 +28558,7 @@
      "src_bind": "T:regular:20:l:l.lvl",
      "need_bind": "p6.v",
      "rect_alt": [
-      254,
+      250,
       872,
       80,
       48
@@ -28576,7 +28576,7 @@
      "src_bind": "T:regular:24:l:p6.lv",
      "need_bind": "p6.v",
      "rect_alt": [
-      326,
+      322,
       872,
       96,
       48
@@ -28593,7 +28593,7 @@
      "src": "module:ms:spr3:icons/icon_light_passive",
      "need_bind": "p6.light",
      "rect_alt": [
-      409,
+      408,
       872,
       48,
       48
@@ -28610,7 +28610,7 @@
      "src": "module:ms:spr3:icons/icon_dark_passive",
      "need_bind": "p6.dark",
      "rect_alt": [
-      409,
+      408,
       872,
       48,
       48
@@ -28632,9 +28632,9 @@
      "hide_bind": "@flag:ms.haptics",
      "keep_min": 1,
      "rect_alt": [
-      28,
+      33,
       812,
-      668,
+      658,
       116
      ]
     },
@@ -28655,9 +28655,9 @@
      "hide_bind": "@flag:ms.haptics",
      "keep_max": 0,
      "rect_alt": [
-      28,
+      33,
       812,
-      668,
+      658,
       116
      ]
     },
@@ -28675,9 +28675,9 @@
      "need_bind": "fx.tm6.b.p6.v",
      "pulse": true,
      "rect_alt": [
-      28,
+      33,
       812,
-      668,
+      658,
       116
      ]
     },
@@ -28694,9 +28694,9 @@
      "frame": 4,
      "need_bind": "fx.tm6.bs.p6.v",
      "rect_alt": [
-      28,
+      33,
       812,
-      668,
+      658,
       116
      ]
     },
@@ -28714,9 +28714,9 @@
      "need_bind": "fx.tm6.n.p6.v",
      "pulse": true,
      "rect_alt": [
-      28,
+      33,
       812,
-      668,
+      658,
       116
      ]
     },
@@ -28733,9 +28733,9 @@
      "frame": 4,
      "need_bind": "fx.tm6.ns.p6.v",
      "rect_alt": [
-      28,
+      33,
       812,
-      668,
+      658,
       116
      ]
     },
@@ -28751,9 +28751,9 @@
      "bg": "#FFA9E2DE",
      "frame": 0,
      "rect_alt": [
-      36,
+      41,
       448,
-      652,
+      642,
       4
      ]
     },
@@ -29112,9 +29112,9 @@
      "src_bind": "T:regular:138:l:t.g0",
      "need_bind": "t.g0.on",
      "rect_alt": [
-      759,
+      763,
       360,
-      637,
+      629,
       48
      ]
     },
@@ -29130,9 +29130,9 @@
      "src": "module:ms:txt:regular:4:138:l:-",
      "need_bind": "!t.g0.on",
      "rect_alt": [
-      759,
+      763,
       360,
-      637,
+      629,
       48
      ]
     },
@@ -29366,9 +29366,9 @@
      "src_bind": "T:regular:138:l:t.g2",
      "need_bind": "t.g2.on",
      "rect_alt": [
-      759,
+      763,
       496,
-      637,
+      629,
       48
      ]
     },
@@ -29384,9 +29384,9 @@
      "src": "module:ms:txt:regular:4:138:l:-",
      "need_bind": "!t.g2.on",
      "rect_alt": [
-      759,
+      763,
       496,
-      637,
+      629,
       48
      ]
     },
@@ -29585,9 +29585,9 @@
      "src_bind": "T:regular:138:l:t.g3",
      "need_bind": "t.g3.on",
      "rect_alt": [
-      759,
+      763,
       592,
-      637,
+      629,
       48
      ]
     },
@@ -29603,9 +29603,9 @@
      "src": "module:ms:txt:regular:4:138:l:-",
      "need_bind": "!t.g3.on",
      "rect_alt": [
-      759,
+      763,
       592,
-      637,
+      629,
       48
      ]
     },
@@ -29804,9 +29804,9 @@
      "src_bind": "T:regular:138:l:t.g4",
      "need_bind": "t.g4.on",
      "rect_alt": [
-      759,
+      763,
       688,
-      637,
+      629,
       48
      ]
     },
@@ -29822,9 +29822,9 @@
      "src": "module:ms:txt:regular:4:138:l:-",
      "need_bind": "!t.g4.on",
      "rect_alt": [
-      759,
+      763,
       688,
-      637,
+      629,
       48
      ]
     },
@@ -30108,9 +30108,9 @@
      "hide_bind": "h.no",
      "keep_max": 0,
      "rect_alt": [
-      28,
+      33,
       884,
-      668,
+      658,
       48
      ]
     },
@@ -30127,9 +30127,9 @@
      "frame": 0,
      "need_bind": "h.no",
      "rect_alt": [
-      28,
+      33,
       880,
-      668,
+      658,
       60
      ]
     },
@@ -30145,9 +30145,9 @@
      "src_bind": "T:regular:142:c:h.msg",
      "need_bind": "h.no",
      "rect_alt": [
-      28,
+      33,
       884,
-      668,
+      658,
       48
      ]
     },
@@ -30254,9 +30254,9 @@
      ],
      "need_bind": "q0.v",
      "rect_alt": [
-      28,
+      33,
       80,
-      668,
+      658,
       96
      ]
     },
@@ -30274,9 +30274,9 @@
      "hide_bind": "q0.eq.on",
      "keep_max": 0,
      "rect_alt": [
-      48,
+      57,
       100,
-      507,
+      487,
       48
      ]
     },
@@ -30292,9 +30292,9 @@
      "src_bind": "T:regular:104:l:q0.name",
      "need_bind": "q0.eq.on",
      "rect_alt": [
-      44,
+      49,
       80,
-      513,
+      503,
       48
      ]
     },
@@ -30312,7 +30312,7 @@
      "hide_bind": "q0.eq.on",
      "keep_max": 0,
      "rect_alt": [
-      564,
+      555,
       100,
       112,
       48
@@ -30330,7 +30330,7 @@
      "src_bind": "T:regular:28:r:q0.n",
      "need_bind": "q0.eq.on",
      "rect_alt": [
-      568,
+      563,
       80,
       112,
       48
@@ -30347,7 +30347,7 @@
      "src_bind": "q0.eqspr",
      "need_bind": "q0.eqspr.on",
      "rect_alt": [
-      44,
+      49,
       124,
       64,
       54
@@ -30365,9 +30365,9 @@
      "src_bind": "T:small:116:l:q0.eqtxt",
      "need_bind": "q0.eq.on",
      "rect_alt": [
-      116,
+      121,
       124,
-      564,
+      554,
       48
      ]
     },
@@ -30387,9 +30387,9 @@
      "hide_bind": "@flag:ms.haptics",
      "keep_min": 1,
      "rect_alt": [
-      28,
+      33,
       80,
-      668,
+      658,
       96
      ]
     },
@@ -30410,9 +30410,9 @@
      "hide_bind": "@flag:ms.haptics",
      "keep_max": 0,
      "rect_alt": [
-      28,
+      33,
       80,
-      668,
+      658,
       96
      ]
     },
@@ -30430,9 +30430,9 @@
      "need_bind": "fx.q0.b.q0.v",
      "pulse": true,
      "rect_alt": [
-      28,
+      33,
       80,
-      668,
+      658,
       96
      ]
     },
@@ -30449,9 +30449,9 @@
      "frame": 4,
      "need_bind": "fx.q0.bs.q0.v",
      "rect_alt": [
-      28,
+      33,
       80,
-      668,
+      658,
       96
      ]
     },
@@ -30469,9 +30469,9 @@
      "need_bind": "fx.q0.n.q0.v",
      "pulse": true,
      "rect_alt": [
-      28,
+      33,
       80,
-      668,
+      658,
       96
      ]
     },
@@ -30488,9 +30488,9 @@
      "frame": 4,
      "need_bind": "fx.q0.ns.q0.v",
      "rect_alt": [
-      28,
+      33,
       80,
-      668,
+      658,
       96
      ]
     },
@@ -30512,9 +30512,9 @@
      ],
      "need_bind": "q1.v",
      "rect_alt": [
-      28,
+      33,
       188,
-      668,
+      658,
       96
      ]
     },
@@ -30532,9 +30532,9 @@
      "hide_bind": "q1.eq.on",
      "keep_max": 0,
      "rect_alt": [
-      48,
+      57,
       208,
-      507,
+      487,
       48
      ]
     },
@@ -30550,9 +30550,9 @@
      "src_bind": "T:regular:104:l:q1.name",
      "need_bind": "q1.eq.on",
      "rect_alt": [
-      44,
+      49,
       188,
-      513,
+      503,
       48
      ]
     },
@@ -30570,7 +30570,7 @@
      "hide_bind": "q1.eq.on",
      "keep_max": 0,
      "rect_alt": [
-      564,
+      555,
       208,
       112,
       48
@@ -30588,7 +30588,7 @@
      "src_bind": "T:regular:28:r:q1.n",
      "need_bind": "q1.eq.on",
      "rect_alt": [
-      568,
+      563,
       188,
       112,
       48
@@ -30605,7 +30605,7 @@
      "src_bind": "q1.eqspr",
      "need_bind": "q1.eqspr.on",
      "rect_alt": [
-      44,
+      49,
       232,
       64,
       54
@@ -30623,9 +30623,9 @@
      "src_bind": "T:small:116:l:q1.eqtxt",
      "need_bind": "q1.eq.on",
      "rect_alt": [
-      116,
+      121,
       232,
-      564,
+      554,
       48
      ]
     },
@@ -30645,9 +30645,9 @@
      "hide_bind": "@flag:ms.haptics",
      "keep_min": 1,
      "rect_alt": [
-      28,
+      33,
       188,
-      668,
+      658,
       96
      ]
     },
@@ -30668,9 +30668,9 @@
      "hide_bind": "@flag:ms.haptics",
      "keep_max": 0,
      "rect_alt": [
-      28,
+      33,
       188,
-      668,
+      658,
       96
      ]
     },
@@ -30688,9 +30688,9 @@
      "need_bind": "fx.q1.b.q1.v",
      "pulse": true,
      "rect_alt": [
-      28,
+      33,
       188,
-      668,
+      658,
       96
      ]
     },
@@ -30707,9 +30707,9 @@
      "frame": 4,
      "need_bind": "fx.q1.bs.q1.v",
      "rect_alt": [
-      28,
+      33,
       188,
-      668,
+      658,
       96
      ]
     },
@@ -30727,9 +30727,9 @@
      "need_bind": "fx.q1.n.q1.v",
      "pulse": true,
      "rect_alt": [
-      28,
+      33,
       188,
-      668,
+      658,
       96
      ]
     },
@@ -30746,9 +30746,9 @@
      "frame": 4,
      "need_bind": "fx.q1.ns.q1.v",
      "rect_alt": [
-      28,
+      33,
       188,
-      668,
+      658,
       96
      ]
     },
@@ -30770,9 +30770,9 @@
      ],
      "need_bind": "q2.v",
      "rect_alt": [
-      28,
+      33,
       296,
-      668,
+      658,
       96
      ]
     },
@@ -30790,9 +30790,9 @@
      "hide_bind": "q2.eq.on",
      "keep_max": 0,
      "rect_alt": [
-      48,
+      57,
       316,
-      507,
+      487,
       48
      ]
     },
@@ -30808,9 +30808,9 @@
      "src_bind": "T:regular:104:l:q2.name",
      "need_bind": "q2.eq.on",
      "rect_alt": [
-      44,
+      49,
       296,
-      513,
+      503,
       48
      ]
     },
@@ -30828,7 +30828,7 @@
      "hide_bind": "q2.eq.on",
      "keep_max": 0,
      "rect_alt": [
-      564,
+      555,
       316,
       112,
       48
@@ -30846,7 +30846,7 @@
      "src_bind": "T:regular:28:r:q2.n",
      "need_bind": "q2.eq.on",
      "rect_alt": [
-      568,
+      563,
       296,
       112,
       48
@@ -30863,7 +30863,7 @@
      "src_bind": "q2.eqspr",
      "need_bind": "q2.eqspr.on",
      "rect_alt": [
-      44,
+      49,
       340,
       64,
       54
@@ -30881,9 +30881,9 @@
      "src_bind": "T:small:116:l:q2.eqtxt",
      "need_bind": "q2.eq.on",
      "rect_alt": [
-      116,
+      121,
       340,
-      564,
+      554,
       48
      ]
     },
@@ -30903,9 +30903,9 @@
      "hide_bind": "@flag:ms.haptics",
      "keep_min": 1,
      "rect_alt": [
-      28,
+      33,
       296,
-      668,
+      658,
       96
      ]
     },
@@ -30926,9 +30926,9 @@
      "hide_bind": "@flag:ms.haptics",
      "keep_max": 0,
      "rect_alt": [
-      28,
+      33,
       296,
-      668,
+      658,
       96
      ]
     },
@@ -30946,9 +30946,9 @@
      "need_bind": "fx.q2.b.q2.v",
      "pulse": true,
      "rect_alt": [
-      28,
+      33,
       296,
-      668,
+      658,
       96
      ]
     },
@@ -30965,9 +30965,9 @@
      "frame": 4,
      "need_bind": "fx.q2.bs.q2.v",
      "rect_alt": [
-      28,
+      33,
       296,
-      668,
+      658,
       96
      ]
     },
@@ -30985,9 +30985,9 @@
      "need_bind": "fx.q2.n.q2.v",
      "pulse": true,
      "rect_alt": [
-      28,
+      33,
       296,
-      668,
+      658,
       96
      ]
     },
@@ -31004,9 +31004,9 @@
      "frame": 4,
      "need_bind": "fx.q2.ns.q2.v",
      "rect_alt": [
-      28,
+      33,
       296,
-      668,
+      658,
       96
      ]
     },
@@ -31028,9 +31028,9 @@
      ],
      "need_bind": "q3.v",
      "rect_alt": [
-      28,
+      33,
       404,
-      668,
+      658,
       96
      ]
     },
@@ -31048,9 +31048,9 @@
      "hide_bind": "q3.eq.on",
      "keep_max": 0,
      "rect_alt": [
-      48,
+      57,
       424,
-      507,
+      487,
       48
      ]
     },
@@ -31066,9 +31066,9 @@
      "src_bind": "T:regular:104:l:q3.name",
      "need_bind": "q3.eq.on",
      "rect_alt": [
-      44,
+      49,
       404,
-      513,
+      503,
       48
      ]
     },
@@ -31086,7 +31086,7 @@
      "hide_bind": "q3.eq.on",
      "keep_max": 0,
      "rect_alt": [
-      564,
+      555,
       424,
       112,
       48
@@ -31104,7 +31104,7 @@
      "src_bind": "T:regular:28:r:q3.n",
      "need_bind": "q3.eq.on",
      "rect_alt": [
-      568,
+      563,
       404,
       112,
       48
@@ -31121,7 +31121,7 @@
      "src_bind": "q3.eqspr",
      "need_bind": "q3.eqspr.on",
      "rect_alt": [
-      44,
+      49,
       448,
       64,
       54
@@ -31139,9 +31139,9 @@
      "src_bind": "T:small:116:l:q3.eqtxt",
      "need_bind": "q3.eq.on",
      "rect_alt": [
-      116,
+      121,
       448,
-      564,
+      554,
       48
      ]
     },
@@ -31161,9 +31161,9 @@
      "hide_bind": "@flag:ms.haptics",
      "keep_min": 1,
      "rect_alt": [
-      28,
+      33,
       404,
-      668,
+      658,
       96
      ]
     },
@@ -31184,9 +31184,9 @@
      "hide_bind": "@flag:ms.haptics",
      "keep_max": 0,
      "rect_alt": [
-      28,
+      33,
       404,
-      668,
+      658,
       96
      ]
     },
@@ -31204,9 +31204,9 @@
      "need_bind": "fx.q3.b.q3.v",
      "pulse": true,
      "rect_alt": [
-      28,
+      33,
       404,
-      668,
+      658,
       96
      ]
     },
@@ -31223,9 +31223,9 @@
      "frame": 4,
      "need_bind": "fx.q3.bs.q3.v",
      "rect_alt": [
-      28,
+      33,
       404,
-      668,
+      658,
       96
      ]
     },
@@ -31243,9 +31243,9 @@
      "need_bind": "fx.q3.n.q3.v",
      "pulse": true,
      "rect_alt": [
-      28,
+      33,
       404,
-      668,
+      658,
       96
      ]
     },
@@ -31262,9 +31262,9 @@
      "frame": 4,
      "need_bind": "fx.q3.ns.q3.v",
      "rect_alt": [
-      28,
+      33,
       404,
-      668,
+      658,
       96
      ]
     },
@@ -31286,9 +31286,9 @@
      ],
      "need_bind": "q4.v",
      "rect_alt": [
-      28,
+      33,
       512,
-      668,
+      658,
       96
      ]
     },
@@ -31306,9 +31306,9 @@
      "hide_bind": "q4.eq.on",
      "keep_max": 0,
      "rect_alt": [
-      48,
+      57,
       532,
-      507,
+      487,
       48
      ]
     },
@@ -31324,9 +31324,9 @@
      "src_bind": "T:regular:104:l:q4.name",
      "need_bind": "q4.eq.on",
      "rect_alt": [
-      44,
+      49,
       512,
-      513,
+      503,
       48
      ]
     },
@@ -31344,7 +31344,7 @@
      "hide_bind": "q4.eq.on",
      "keep_max": 0,
      "rect_alt": [
-      564,
+      555,
       532,
       112,
       48
@@ -31362,7 +31362,7 @@
      "src_bind": "T:regular:28:r:q4.n",
      "need_bind": "q4.eq.on",
      "rect_alt": [
-      568,
+      563,
       512,
       112,
       48
@@ -31379,7 +31379,7 @@
      "src_bind": "q4.eqspr",
      "need_bind": "q4.eqspr.on",
      "rect_alt": [
-      44,
+      49,
       556,
       64,
       54
@@ -31397,9 +31397,9 @@
      "src_bind": "T:small:116:l:q4.eqtxt",
      "need_bind": "q4.eq.on",
      "rect_alt": [
-      116,
+      121,
       556,
-      564,
+      554,
       48
      ]
     },
@@ -31419,9 +31419,9 @@
      "hide_bind": "@flag:ms.haptics",
      "keep_min": 1,
      "rect_alt": [
-      28,
+      33,
       512,
-      668,
+      658,
       96
      ]
     },
@@ -31442,9 +31442,9 @@
      "hide_bind": "@flag:ms.haptics",
      "keep_max": 0,
      "rect_alt": [
-      28,
+      33,
       512,
-      668,
+      658,
       96
      ]
     },
@@ -31462,9 +31462,9 @@
      "need_bind": "fx.q4.b.q4.v",
      "pulse": true,
      "rect_alt": [
-      28,
+      33,
       512,
-      668,
+      658,
       96
      ]
     },
@@ -31481,9 +31481,9 @@
      "frame": 4,
      "need_bind": "fx.q4.bs.q4.v",
      "rect_alt": [
-      28,
+      33,
       512,
-      668,
+      658,
       96
      ]
     },
@@ -31501,9 +31501,9 @@
      "need_bind": "fx.q4.n.q4.v",
      "pulse": true,
      "rect_alt": [
-      28,
+      33,
       512,
-      668,
+      658,
       96
      ]
     },
@@ -31520,9 +31520,9 @@
      "frame": 4,
      "need_bind": "fx.q4.ns.q4.v",
      "rect_alt": [
-      28,
+      33,
       512,
-      668,
+      658,
       96
      ]
     },
@@ -31544,9 +31544,9 @@
      ],
      "need_bind": "q5.v",
      "rect_alt": [
-      28,
+      33,
       620,
-      668,
+      658,
       96
      ]
     },
@@ -31564,9 +31564,9 @@
      "hide_bind": "q5.eq.on",
      "keep_max": 0,
      "rect_alt": [
-      48,
+      57,
       640,
-      507,
+      487,
       48
      ]
     },
@@ -31582,9 +31582,9 @@
      "src_bind": "T:regular:104:l:q5.name",
      "need_bind": "q5.eq.on",
      "rect_alt": [
-      44,
+      49,
       620,
-      513,
+      503,
       48
      ]
     },
@@ -31602,7 +31602,7 @@
      "hide_bind": "q5.eq.on",
      "keep_max": 0,
      "rect_alt": [
-      564,
+      555,
       640,
       112,
       48
@@ -31620,7 +31620,7 @@
      "src_bind": "T:regular:28:r:q5.n",
      "need_bind": "q5.eq.on",
      "rect_alt": [
-      568,
+      563,
       620,
       112,
       48
@@ -31637,7 +31637,7 @@
      "src_bind": "q5.eqspr",
      "need_bind": "q5.eqspr.on",
      "rect_alt": [
-      44,
+      49,
       664,
       64,
       54
@@ -31655,9 +31655,9 @@
      "src_bind": "T:small:116:l:q5.eqtxt",
      "need_bind": "q5.eq.on",
      "rect_alt": [
-      116,
+      121,
       664,
-      564,
+      554,
       48
      ]
     },
@@ -31677,9 +31677,9 @@
      "hide_bind": "@flag:ms.haptics",
      "keep_min": 1,
      "rect_alt": [
-      28,
+      33,
       620,
-      668,
+      658,
       96
      ]
     },
@@ -31700,9 +31700,9 @@
      "hide_bind": "@flag:ms.haptics",
      "keep_max": 0,
      "rect_alt": [
-      28,
+      33,
       620,
-      668,
+      658,
       96
      ]
     },
@@ -31720,9 +31720,9 @@
      "need_bind": "fx.q5.b.q5.v",
      "pulse": true,
      "rect_alt": [
-      28,
+      33,
       620,
-      668,
+      658,
       96
      ]
     },
@@ -31739,9 +31739,9 @@
      "frame": 4,
      "need_bind": "fx.q5.bs.q5.v",
      "rect_alt": [
-      28,
+      33,
       620,
-      668,
+      658,
       96
      ]
     },
@@ -31759,9 +31759,9 @@
      "need_bind": "fx.q5.n.q5.v",
      "pulse": true,
      "rect_alt": [
-      28,
+      33,
       620,
-      668,
+      658,
       96
      ]
     },
@@ -31778,9 +31778,9 @@
      "frame": 4,
      "need_bind": "fx.q5.ns.q5.v",
      "rect_alt": [
-      28,
+      33,
       620,
-      668,
+      658,
       96
      ]
     },
@@ -31802,9 +31802,9 @@
      ],
      "need_bind": "q6.v",
      "rect_alt": [
-      28,
+      33,
       728,
-      668,
+      658,
       96
      ]
     },
@@ -31822,9 +31822,9 @@
      "hide_bind": "q6.eq.on",
      "keep_max": 0,
      "rect_alt": [
-      48,
+      57,
       748,
-      507,
+      487,
       48
      ]
     },
@@ -31840,9 +31840,9 @@
      "src_bind": "T:regular:104:l:q6.name",
      "need_bind": "q6.eq.on",
      "rect_alt": [
-      44,
+      49,
       728,
-      513,
+      503,
       48
      ]
     },
@@ -31860,7 +31860,7 @@
      "hide_bind": "q6.eq.on",
      "keep_max": 0,
      "rect_alt": [
-      564,
+      555,
       748,
       112,
       48
@@ -31878,7 +31878,7 @@
      "src_bind": "T:regular:28:r:q6.n",
      "need_bind": "q6.eq.on",
      "rect_alt": [
-      568,
+      563,
       728,
       112,
       48
@@ -31895,7 +31895,7 @@
      "src_bind": "q6.eqspr",
      "need_bind": "q6.eqspr.on",
      "rect_alt": [
-      44,
+      49,
       772,
       64,
       54
@@ -31913,9 +31913,9 @@
      "src_bind": "T:small:116:l:q6.eqtxt",
      "need_bind": "q6.eq.on",
      "rect_alt": [
-      116,
+      121,
       772,
-      564,
+      554,
       48
      ]
     },
@@ -31935,9 +31935,9 @@
      "hide_bind": "@flag:ms.haptics",
      "keep_min": 1,
      "rect_alt": [
-      28,
+      33,
       728,
-      668,
+      658,
       96
      ]
     },
@@ -31958,9 +31958,9 @@
      "hide_bind": "@flag:ms.haptics",
      "keep_max": 0,
      "rect_alt": [
-      28,
+      33,
       728,
-      668,
+      658,
       96
      ]
     },
@@ -31978,9 +31978,9 @@
      "need_bind": "fx.q6.b.q6.v",
      "pulse": true,
      "rect_alt": [
-      28,
+      33,
       728,
-      668,
+      658,
       96
      ]
     },
@@ -31997,9 +31997,9 @@
      "frame": 4,
      "need_bind": "fx.q6.bs.q6.v",
      "rect_alt": [
-      28,
+      33,
       728,
-      668,
+      658,
       96
      ]
     },
@@ -32017,9 +32017,9 @@
      "need_bind": "fx.q6.n.q6.v",
      "pulse": true,
      "rect_alt": [
-      28,
+      33,
       728,
-      668,
+      658,
       96
      ]
     },
@@ -32036,9 +32036,9 @@
      "frame": 4,
      "need_bind": "fx.q6.ns.q6.v",
      "rect_alt": [
-      28,
+      33,
       728,
-      668,
+      658,
       96
      ]
     },
@@ -32060,9 +32060,9 @@
      ],
      "need_bind": "q7.v",
      "rect_alt": [
-      28,
+      33,
       836,
-      668,
+      658,
       96
      ]
     },
@@ -32080,9 +32080,9 @@
      "hide_bind": "q7.eq.on",
      "keep_max": 0,
      "rect_alt": [
-      48,
+      57,
       856,
-      507,
+      487,
       48
      ]
     },
@@ -32098,9 +32098,9 @@
      "src_bind": "T:regular:104:l:q7.name",
      "need_bind": "q7.eq.on",
      "rect_alt": [
-      44,
+      49,
       836,
-      513,
+      503,
       48
      ]
     },
@@ -32118,7 +32118,7 @@
      "hide_bind": "q7.eq.on",
      "keep_max": 0,
      "rect_alt": [
-      564,
+      555,
       856,
       112,
       48
@@ -32136,7 +32136,7 @@
      "src_bind": "T:regular:28:r:q7.n",
      "need_bind": "q7.eq.on",
      "rect_alt": [
-      568,
+      563,
       836,
       112,
       48
@@ -32153,7 +32153,7 @@
      "src_bind": "q7.eqspr",
      "need_bind": "q7.eqspr.on",
      "rect_alt": [
-      44,
+      49,
       880,
       64,
       54
@@ -32171,9 +32171,9 @@
      "src_bind": "T:small:116:l:q7.eqtxt",
      "need_bind": "q7.eq.on",
      "rect_alt": [
-      116,
+      121,
       880,
-      564,
+      554,
       48
      ]
     },
@@ -32193,9 +32193,9 @@
      "hide_bind": "@flag:ms.haptics",
      "keep_min": 1,
      "rect_alt": [
-      28,
+      33,
       836,
-      668,
+      658,
       96
      ]
     },
@@ -32216,9 +32216,9 @@
      "hide_bind": "@flag:ms.haptics",
      "keep_max": 0,
      "rect_alt": [
-      28,
+      33,
       836,
-      668,
+      658,
       96
      ]
     },
@@ -32236,9 +32236,9 @@
      "need_bind": "fx.q7.b.q7.v",
      "pulse": true,
      "rect_alt": [
-      28,
+      33,
       836,
-      668,
+      658,
       96
      ]
     },
@@ -32255,9 +32255,9 @@
      "frame": 4,
      "need_bind": "fx.q7.bs.q7.v",
      "rect_alt": [
-      28,
+      33,
       836,
-      668,
+      658,
       96
      ]
     },
@@ -32275,9 +32275,9 @@
      "need_bind": "fx.q7.n.q7.v",
      "pulse": true,
      "rect_alt": [
-      28,
+      33,
       836,
-      668,
+      658,
       96
      ]
     },
@@ -32294,9 +32294,9 @@
      "frame": 4,
      "need_bind": "fx.q7.ns.q7.v",
      "rect_alt": [
-      28,
+      33,
       836,
-      668,
+      658,
       96
      ]
     },
@@ -32355,9 +32355,9 @@
      "src_bind": "T:regular:142:c:l.close",
      "need_bind": "q.open",
      "rect_alt": [
-      750,
+      752,
       824,
-      655,
+      651,
       48
      ]
     },

@@ -7274,7 +7274,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            1409,
+            1401,
             18,
             0,
             40
@@ -7300,7 +7300,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            1409,
+            1401,
             18,
             0,
             40
@@ -7322,9 +7322,9 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            46,
+            38,
             982,
-            354,
+            338,
             84
           ]
         },
@@ -7346,9 +7346,9 @@
           "border": 0,
           "italic": true,
           "rect_alt": [
-            46,
+            38,
             982,
-            354,
+            338,
             84
           ]
         },
@@ -7366,7 +7366,7 @@
           "bind_text": "status",
           "need_bind": "live.ready",
           "rect_alt": [
-            425,
+            400,
             1012,
             880,
             32
@@ -7394,7 +7394,7 @@
             0,
             60
           ],
-          "wrap_width_alt": 1266
+          "wrap_width_alt": 1264
         },
         {
           "type": "label",
@@ -7412,7 +7412,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            55,
+            46,
             700,
             1192,
             40
@@ -7434,7 +7434,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            55,
+            46,
             700,
             1192,
             40
@@ -7472,9 +7472,9 @@
             ]
           },
           "rect_alt": [
-            33,
+            26,
             104,
-            583,
+            556,
             64
           ]
         },
@@ -7497,9 +7497,9 @@
           "hide_bind": "persona.0.picked",
           "hide_eq": 1,
           "rect_alt": [
-            33,
+            26,
             104,
-            583,
+            556,
             64
           ]
         },
@@ -7515,7 +7515,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "persona.0.picked",
           "rect_alt": [
-            50,
+            41,
             117,
             8,
             38
@@ -7573,9 +7573,9 @@
           "border": 0,
           "need_bind": "persona.0.present",
           "rect_alt": [
-            33,
+            26,
             102,
-            583,
+            556,
             68
           ]
         },
@@ -7599,13 +7599,7 @@
           "hide_bind": "persona.0.picked",
           "hide_eq": 1,
           "max_lines": 1,
-          "rect_alt": [
-            73,
-            104,
-            390,
-            64
-          ],
-          "wrap_width_alt": 513
+          "wrap_width_alt": 486
         },
         {
           "type": "label",
@@ -7639,12 +7633,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            82,
+            72,
             104,
             390,
             64
           ],
-          "wrap_width_alt": 496
+          "wrap_width_alt": 473
         },
         {
           "type": "image",
@@ -7678,9 +7672,9 @@
             ]
           },
           "rect_alt": [
-            33,
+            26,
             176,
-            583,
+            556,
             64
           ]
         },
@@ -7703,9 +7697,9 @@
           "hide_bind": "persona.1.picked",
           "hide_eq": 1,
           "rect_alt": [
-            33,
+            26,
             176,
-            583,
+            556,
             64
           ]
         },
@@ -7721,7 +7715,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "persona.1.picked",
           "rect_alt": [
-            50,
+            41,
             189,
             8,
             38
@@ -7741,9 +7735,9 @@
           "border": 0,
           "need_bind": "persona.1.present",
           "rect_alt": [
-            33,
+            26,
             174,
-            583,
+            556,
             68
           ]
         },
@@ -7767,13 +7761,7 @@
           "hide_bind": "persona.1.picked",
           "hide_eq": 1,
           "max_lines": 1,
-          "rect_alt": [
-            73,
-            176,
-            390,
-            64
-          ],
-          "wrap_width_alt": 513
+          "wrap_width_alt": 486
         },
         {
           "type": "label",
@@ -7807,12 +7795,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            82,
+            72,
             176,
             390,
             64
           ],
-          "wrap_width_alt": 496
+          "wrap_width_alt": 473
         },
         {
           "type": "image",
@@ -7846,9 +7834,9 @@
             ]
           },
           "rect_alt": [
-            33,
+            26,
             248,
-            583,
+            556,
             64
           ]
         },
@@ -7871,9 +7859,9 @@
           "hide_bind": "persona.2.picked",
           "hide_eq": 1,
           "rect_alt": [
-            33,
+            26,
             248,
-            583,
+            556,
             64
           ]
         },
@@ -7889,7 +7877,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "persona.2.picked",
           "rect_alt": [
-            50,
+            41,
             261,
             8,
             38
@@ -7909,9 +7897,9 @@
           "border": 0,
           "need_bind": "persona.2.present",
           "rect_alt": [
-            33,
+            26,
             246,
-            583,
+            556,
             68
           ]
         },
@@ -7935,13 +7923,7 @@
           "hide_bind": "persona.2.picked",
           "hide_eq": 1,
           "max_lines": 1,
-          "rect_alt": [
-            73,
-            248,
-            390,
-            64
-          ],
-          "wrap_width_alt": 513
+          "wrap_width_alt": 486
         },
         {
           "type": "label",
@@ -7975,12 +7957,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            82,
+            72,
             248,
             390,
             64
           ],
-          "wrap_width_alt": 496
+          "wrap_width_alt": 473
         },
         {
           "type": "image",
@@ -8014,9 +7996,9 @@
             ]
           },
           "rect_alt": [
-            33,
+            26,
             320,
-            583,
+            556,
             64
           ]
         },
@@ -8039,9 +8021,9 @@
           "hide_bind": "persona.3.picked",
           "hide_eq": 1,
           "rect_alt": [
-            33,
+            26,
             320,
-            583,
+            556,
             64
           ]
         },
@@ -8057,7 +8039,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "persona.3.picked",
           "rect_alt": [
-            50,
+            41,
             333,
             8,
             38
@@ -8077,9 +8059,9 @@
           "border": 0,
           "need_bind": "persona.3.present",
           "rect_alt": [
-            33,
+            26,
             318,
-            583,
+            556,
             68
           ]
         },
@@ -8103,13 +8085,7 @@
           "hide_bind": "persona.3.picked",
           "hide_eq": 1,
           "max_lines": 1,
-          "rect_alt": [
-            73,
-            320,
-            390,
-            64
-          ],
-          "wrap_width_alt": 513
+          "wrap_width_alt": 486
         },
         {
           "type": "label",
@@ -8143,12 +8119,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            82,
+            72,
             320,
             390,
             64
           ],
-          "wrap_width_alt": 496
+          "wrap_width_alt": 473
         },
         {
           "type": "image",
@@ -8182,9 +8158,9 @@
             ]
           },
           "rect_alt": [
-            33,
+            26,
             392,
-            583,
+            556,
             64
           ]
         },
@@ -8207,9 +8183,9 @@
           "hide_bind": "persona.4.picked",
           "hide_eq": 1,
           "rect_alt": [
-            33,
+            26,
             392,
-            583,
+            556,
             64
           ]
         },
@@ -8225,7 +8201,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "persona.4.picked",
           "rect_alt": [
-            50,
+            41,
             405,
             8,
             38
@@ -8245,9 +8221,9 @@
           "border": 0,
           "need_bind": "persona.4.present",
           "rect_alt": [
-            33,
+            26,
             390,
-            583,
+            556,
             68
           ]
         },
@@ -8271,13 +8247,7 @@
           "hide_bind": "persona.4.picked",
           "hide_eq": 1,
           "max_lines": 1,
-          "rect_alt": [
-            73,
-            392,
-            390,
-            64
-          ],
-          "wrap_width_alt": 513
+          "wrap_width_alt": 486
         },
         {
           "type": "label",
@@ -8311,12 +8281,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            82,
+            72,
             392,
             390,
             64
           ],
-          "wrap_width_alt": 496
+          "wrap_width_alt": 473
         },
         {
           "type": "image",
@@ -8350,9 +8320,9 @@
             ]
           },
           "rect_alt": [
-            33,
+            26,
             464,
-            583,
+            556,
             64
           ]
         },
@@ -8375,9 +8345,9 @@
           "hide_bind": "persona.5.picked",
           "hide_eq": 1,
           "rect_alt": [
-            33,
+            26,
             464,
-            583,
+            556,
             64
           ]
         },
@@ -8393,7 +8363,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "persona.5.picked",
           "rect_alt": [
-            50,
+            41,
             477,
             8,
             38
@@ -8413,9 +8383,9 @@
           "border": 0,
           "need_bind": "persona.5.present",
           "rect_alt": [
-            33,
+            26,
             462,
-            583,
+            556,
             68
           ]
         },
@@ -8439,13 +8409,7 @@
           "hide_bind": "persona.5.picked",
           "hide_eq": 1,
           "max_lines": 1,
-          "rect_alt": [
-            73,
-            464,
-            390,
-            64
-          ],
-          "wrap_width_alt": 513
+          "wrap_width_alt": 486
         },
         {
           "type": "label",
@@ -8479,12 +8443,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            82,
+            72,
             464,
             390,
             64
           ],
-          "wrap_width_alt": 496
+          "wrap_width_alt": 473
         },
         {
           "type": "image",
@@ -8518,9 +8482,9 @@
             ]
           },
           "rect_alt": [
-            33,
+            26,
             536,
-            583,
+            556,
             64
           ]
         },
@@ -8543,9 +8507,9 @@
           "hide_bind": "persona.6.picked",
           "hide_eq": 1,
           "rect_alt": [
-            33,
+            26,
             536,
-            583,
+            556,
             64
           ]
         },
@@ -8561,7 +8525,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "persona.6.picked",
           "rect_alt": [
-            50,
+            41,
             549,
             8,
             38
@@ -8581,9 +8545,9 @@
           "border": 0,
           "need_bind": "persona.6.present",
           "rect_alt": [
-            33,
+            26,
             534,
-            583,
+            556,
             68
           ]
         },
@@ -8607,13 +8571,7 @@
           "hide_bind": "persona.6.picked",
           "hide_eq": 1,
           "max_lines": 1,
-          "rect_alt": [
-            73,
-            536,
-            390,
-            64
-          ],
-          "wrap_width_alt": 513
+          "wrap_width_alt": 486
         },
         {
           "type": "label",
@@ -8647,12 +8605,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            82,
+            72,
             536,
             390,
             64
           ],
-          "wrap_width_alt": 496
+          "wrap_width_alt": 473
         },
         {
           "type": "image",
@@ -8686,9 +8644,9 @@
             ]
           },
           "rect_alt": [
-            33,
+            26,
             608,
-            583,
+            556,
             64
           ]
         },
@@ -8711,9 +8669,9 @@
           "hide_bind": "persona.7.picked",
           "hide_eq": 1,
           "rect_alt": [
-            33,
+            26,
             608,
-            583,
+            556,
             64
           ]
         },
@@ -8729,7 +8687,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "persona.7.picked",
           "rect_alt": [
-            50,
+            41,
             621,
             8,
             38
@@ -8749,9 +8707,9 @@
           "border": 0,
           "need_bind": "persona.7.present",
           "rect_alt": [
-            33,
+            26,
             606,
-            583,
+            556,
             68
           ]
         },
@@ -8775,13 +8733,7 @@
           "hide_bind": "persona.7.picked",
           "hide_eq": 1,
           "max_lines": 1,
-          "rect_alt": [
-            73,
-            608,
-            390,
-            64
-          ],
-          "wrap_width_alt": 513
+          "wrap_width_alt": 486
         },
         {
           "type": "label",
@@ -8815,12 +8767,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            82,
+            72,
             608,
             390,
             64
           ],
-          "wrap_width_alt": 496
+          "wrap_width_alt": 473
         },
         {
           "type": "image",
@@ -8854,9 +8806,9 @@
             ]
           },
           "rect_alt": [
-            33,
+            26,
             680,
-            583,
+            556,
             64
           ]
         },
@@ -8879,9 +8831,9 @@
           "hide_bind": "persona.8.picked",
           "hide_eq": 1,
           "rect_alt": [
-            33,
+            26,
             680,
-            583,
+            556,
             64
           ]
         },
@@ -8897,7 +8849,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "persona.8.picked",
           "rect_alt": [
-            50,
+            41,
             693,
             8,
             38
@@ -8917,9 +8869,9 @@
           "border": 0,
           "need_bind": "persona.8.present",
           "rect_alt": [
-            33,
+            26,
             678,
-            583,
+            556,
             68
           ]
         },
@@ -8943,13 +8895,7 @@
           "hide_bind": "persona.8.picked",
           "hide_eq": 1,
           "max_lines": 1,
-          "rect_alt": [
-            73,
-            680,
-            390,
-            64
-          ],
-          "wrap_width_alt": 513
+          "wrap_width_alt": 486
         },
         {
           "type": "label",
@@ -8983,12 +8929,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            82,
+            72,
             680,
             390,
             64
           ],
-          "wrap_width_alt": 496
+          "wrap_width_alt": 473
         },
         {
           "type": "image",
@@ -9022,9 +8968,9 @@
             ]
           },
           "rect_alt": [
-            33,
+            26,
             752,
-            583,
+            556,
             64
           ]
         },
@@ -9047,9 +8993,9 @@
           "hide_bind": "persona.9.picked",
           "hide_eq": 1,
           "rect_alt": [
-            33,
+            26,
             752,
-            583,
+            556,
             64
           ]
         },
@@ -9065,7 +9011,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "persona.9.picked",
           "rect_alt": [
-            50,
+            41,
             765,
             8,
             38
@@ -9085,9 +9031,9 @@
           "border": 0,
           "need_bind": "persona.9.present",
           "rect_alt": [
-            33,
+            26,
             750,
-            583,
+            556,
             68
           ]
         },
@@ -9111,13 +9057,7 @@
           "hide_bind": "persona.9.picked",
           "hide_eq": 1,
           "max_lines": 1,
-          "rect_alt": [
-            73,
-            752,
-            390,
-            64
-          ],
-          "wrap_width_alt": 513
+          "wrap_width_alt": 486
         },
         {
           "type": "label",
@@ -9151,12 +9091,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            82,
+            72,
             752,
             390,
             64
           ],
-          "wrap_width_alt": 496
+          "wrap_width_alt": 473
         },
         {
           "type": "image",
@@ -9190,9 +9130,9 @@
             ]
           },
           "rect_alt": [
-            33,
+            26,
             824,
-            583,
+            556,
             64
           ]
         },
@@ -9215,9 +9155,9 @@
           "hide_bind": "persona.10.picked",
           "hide_eq": 1,
           "rect_alt": [
-            33,
+            26,
             824,
-            583,
+            556,
             64
           ]
         },
@@ -9233,7 +9173,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "persona.10.picked",
           "rect_alt": [
-            50,
+            41,
             837,
             8,
             38
@@ -9253,9 +9193,9 @@
           "border": 0,
           "need_bind": "persona.10.present",
           "rect_alt": [
-            33,
+            26,
             822,
-            583,
+            556,
             68
           ]
         },
@@ -9279,13 +9219,7 @@
           "hide_bind": "persona.10.picked",
           "hide_eq": 1,
           "max_lines": 1,
-          "rect_alt": [
-            73,
-            824,
-            390,
-            64
-          ],
-          "wrap_width_alt": 513
+          "wrap_width_alt": 486
         },
         {
           "type": "label",
@@ -9319,12 +9253,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            82,
+            72,
             824,
             390,
             64
           ],
-          "wrap_width_alt": 496
+          "wrap_width_alt": 473
         },
         {
           "type": "image",
@@ -9358,9 +9292,9 @@
             ]
           },
           "rect_alt": [
-            33,
+            26,
             896,
-            583,
+            556,
             64
           ]
         },
@@ -9383,9 +9317,9 @@
           "hide_bind": "persona.11.picked",
           "hide_eq": 1,
           "rect_alt": [
-            33,
+            26,
             896,
-            583,
+            556,
             64
           ]
         },
@@ -9401,7 +9335,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "persona.11.picked",
           "rect_alt": [
-            50,
+            41,
             909,
             8,
             38
@@ -9421,9 +9355,9 @@
           "border": 0,
           "need_bind": "persona.11.present",
           "rect_alt": [
-            33,
+            26,
             894,
-            583,
+            556,
             68
           ]
         },
@@ -9447,13 +9381,7 @@
           "hide_bind": "persona.11.picked",
           "hide_eq": 1,
           "max_lines": 1,
-          "rect_alt": [
-            73,
-            896,
-            390,
-            64
-          ],
-          "wrap_width_alt": 513
+          "wrap_width_alt": 486
         },
         {
           "type": "label",
@@ -9487,12 +9415,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            82,
+            72,
             896,
             390,
             64
           ],
-          "wrap_width_alt": 496
+          "wrap_width_alt": 473
         },
         {
           "type": "image",
@@ -9506,7 +9434,7 @@
           "src_format": "module:p3p:persona/%d@248",
           "need_bind": "pd.ready",
           "rect_alt": [
-            667,
+            647,
             215,
             248,
             248
@@ -9532,12 +9460,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            668,
+            648,
             120,
             665,
             48
           ],
-          "wrap_width_alt": 711
+          "wrap_width_alt": 719
         },
         {
           "type": "label",
@@ -9559,12 +9487,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            668,
+            648,
             120,
             665,
             48
           ],
-          "wrap_width_alt": 711
+          "wrap_width_alt": 719
         },
         {
           "type": "label",
@@ -9586,12 +9514,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            668,
+            648,
             171,
             430,
             32
           ],
-          "wrap_width_alt": 448
+          "wrap_width_alt": 462
         },
         {
           "type": "label",
@@ -9613,12 +9541,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            668,
+            648,
             171,
             430,
             32
           ],
-          "wrap_width_alt": 448
+          "wrap_width_alt": 462
         },
         {
           "type": "label",
@@ -9635,7 +9563,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            940,
+            920,
             231,
             74,
             35
@@ -9656,7 +9584,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            940,
+            920,
             231,
             74,
             35
@@ -9679,9 +9607,9 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            1043,
+            1038,
             231,
-            254,
+            248,
             27
           ]
         },
@@ -9700,9 +9628,9 @@
           "frame": 0,
           "need_bind": "pd.ready",
           "rect_alt": [
-            1047,
+            1042,
             235,
-            246,
+            240,
             21
           ]
         },
@@ -9722,7 +9650,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            1376,
+            1364,
             229,
             0,
             35
@@ -9744,7 +9672,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            1376,
+            1364,
             229,
             0,
             35
@@ -9765,7 +9693,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            940,
+            920,
             280,
             74,
             35
@@ -9786,7 +9714,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            940,
+            920,
             280,
             74,
             35
@@ -9809,9 +9737,9 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            1043,
+            1038,
             280,
-            254,
+            248,
             27
           ]
         },
@@ -9830,9 +9758,9 @@
           "frame": 0,
           "need_bind": "pd.ready",
           "rect_alt": [
-            1047,
+            1042,
             284,
-            246,
+            240,
             21
           ]
         },
@@ -9852,7 +9780,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            1376,
+            1364,
             278,
             0,
             35
@@ -9874,7 +9802,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            1376,
+            1364,
             278,
             0,
             35
@@ -9895,7 +9823,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            940,
+            920,
             329,
             74,
             35
@@ -9916,7 +9844,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            940,
+            920,
             329,
             74,
             35
@@ -9939,9 +9867,9 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            1043,
+            1038,
             329,
-            254,
+            248,
             27
           ]
         },
@@ -9960,9 +9888,9 @@
           "frame": 0,
           "need_bind": "pd.ready",
           "rect_alt": [
-            1047,
+            1042,
             333,
-            246,
+            240,
             21
           ]
         },
@@ -9982,7 +9910,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            1376,
+            1364,
             327,
             0,
             35
@@ -10004,7 +9932,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            1376,
+            1364,
             327,
             0,
             35
@@ -10025,7 +9953,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            940,
+            920,
             378,
             74,
             35
@@ -10046,7 +9974,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            940,
+            920,
             378,
             74,
             35
@@ -10069,9 +9997,9 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            1043,
+            1038,
             378,
-            254,
+            248,
             27
           ]
         },
@@ -10090,9 +10018,9 @@
           "frame": 0,
           "need_bind": "pd.ready",
           "rect_alt": [
-            1047,
+            1042,
             382,
-            246,
+            240,
             21
           ]
         },
@@ -10112,7 +10040,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            1376,
+            1364,
             376,
             0,
             35
@@ -10134,7 +10062,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            1376,
+            1364,
             376,
             0,
             35
@@ -10155,7 +10083,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            940,
+            920,
             427,
             74,
             35
@@ -10176,7 +10104,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            940,
+            920,
             427,
             74,
             35
@@ -10199,9 +10127,9 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            1043,
+            1038,
             427,
-            254,
+            248,
             27
           ]
         },
@@ -10220,9 +10148,9 @@
           "frame": 0,
           "need_bind": "pd.ready",
           "rect_alt": [
-            1047,
+            1042,
             431,
-            246,
+            240,
             21
           ]
         },
@@ -10242,7 +10170,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            1376,
+            1364,
             425,
             0,
             35
@@ -10264,7 +10192,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            1376,
+            1364,
             425,
             0,
             35
@@ -10282,7 +10210,7 @@
           "tint": "#FF0B3A91",
           "need_bind": "pd.ready",
           "rect_alt": [
-            674,
+            654,
             561,
             44,
             36
@@ -10305,7 +10233,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            697,
+            677,
             601,
             0,
             30
@@ -10328,7 +10256,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            697,
+            677,
             601,
             0,
             30
@@ -10346,7 +10274,7 @@
           "tint": "#FF0B3A91",
           "need_bind": "pd.ready",
           "rect_alt": [
-            749,
+            729,
             561,
             44,
             36
@@ -10369,7 +10297,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            772,
+            752,
             601,
             0,
             30
@@ -10392,7 +10320,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            772,
+            752,
             601,
             0,
             30
@@ -10410,7 +10338,7 @@
           "tint": "#FF0B3A91",
           "need_bind": "pd.ready",
           "rect_alt": [
-            824,
+            804,
             561,
             44,
             36
@@ -10433,7 +10361,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            847,
+            827,
             601,
             0,
             30
@@ -10456,7 +10384,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            847,
+            827,
             601,
             0,
             30
@@ -10474,7 +10402,7 @@
           "tint": "#FF0B3A91",
           "need_bind": "pd.ready",
           "rect_alt": [
-            899,
+            879,
             561,
             44,
             36
@@ -10497,7 +10425,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            922,
+            902,
             601,
             0,
             30
@@ -10520,7 +10448,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            922,
+            902,
             601,
             0,
             30
@@ -10538,7 +10466,7 @@
           "tint": "#FF0B3A91",
           "need_bind": "pd.ready",
           "rect_alt": [
-            982,
+            973,
             561,
             44,
             36
@@ -10561,7 +10489,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            1005,
+            996,
             601,
             0,
             30
@@ -10584,7 +10512,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            1005,
+            996,
             601,
             0,
             30
@@ -10602,7 +10530,7 @@
           "tint": "#FF0B3A91",
           "need_bind": "pd.ready",
           "rect_alt": [
-            1066,
+            1060,
             561,
             44,
             36
@@ -10625,7 +10553,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            1089,
+            1083,
             601,
             0,
             30
@@ -10648,7 +10576,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            1089,
+            1083,
             601,
             0,
             30
@@ -10666,7 +10594,7 @@
           "tint": "#FF0B3A91",
           "need_bind": "pd.ready",
           "rect_alt": [
-            1149,
+            1141,
             561,
             44,
             36
@@ -10689,7 +10617,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            1172,
+            1164,
             601,
             0,
             30
@@ -10712,7 +10640,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            1172,
+            1164,
             601,
             0,
             30
@@ -10730,7 +10658,7 @@
           "tint": "#FF0B3A91",
           "need_bind": "pd.ready",
           "rect_alt": [
-            1232,
+            1223,
             561,
             44,
             36
@@ -10753,7 +10681,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            1255,
+            1246,
             601,
             0,
             30
@@ -10776,7 +10704,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            1255,
+            1246,
             601,
             0,
             30
@@ -10794,7 +10722,7 @@
           "tint": "#FF0B3A91",
           "need_bind": "pd.ready",
           "rect_alt": [
-            1316,
+            1304,
             561,
             44,
             36
@@ -10817,7 +10745,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            1339,
+            1327,
             601,
             0,
             30
@@ -10840,7 +10768,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            1339,
+            1327,
             601,
             0,
             30
@@ -10862,7 +10790,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            667,
+            647,
             502,
             270,
             37
@@ -10884,7 +10812,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            667,
+            647,
             502,
             270,
             37
@@ -10906,7 +10834,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            667,
+            647,
             659,
             220,
             37
@@ -10928,7 +10856,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            667,
+            647,
             659,
             220,
             37
@@ -10954,12 +10882,12 @@
           "text_min_scale": 3,
           "max_lines": 1,
           "rect_alt": [
-            1108,
+            1102,
             656,
             242,
             35
           ],
-          "wrap_width_alt": 271
+          "wrap_width_alt": 265
         },
         {
           "type": "label",
@@ -10981,12 +10909,12 @@
           "text_min_scale": 3,
           "max_lines": 1,
           "rect_alt": [
-            1108,
+            1102,
             656,
             242,
             35
           ],
-          "wrap_width_alt": 271
+          "wrap_width_alt": 265
         },
         {
           "type": "label",
@@ -11008,12 +10936,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            675,
+            655,
             711,
             311,
             37
           ],
-          "wrap_width_alt": 319
+          "wrap_width_alt": 330
         },
         {
           "type": "label",
@@ -11035,12 +10963,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            675,
+            655,
             711,
             311,
             37
           ],
-          "wrap_width_alt": 319
+          "wrap_width_alt": 330
         },
         {
           "type": "label",
@@ -11062,12 +10990,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            675,
+            655,
             749,
             311,
             37
           ],
-          "wrap_width_alt": 319
+          "wrap_width_alt": 330
         },
         {
           "type": "label",
@@ -11089,12 +11017,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            675,
+            655,
             749,
             311,
             37
           ],
-          "wrap_width_alt": 319
+          "wrap_width_alt": 330
         },
         {
           "type": "label",
@@ -11116,12 +11044,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            675,
+            655,
             787,
             311,
             37
           ],
-          "wrap_width_alt": 319
+          "wrap_width_alt": 330
         },
         {
           "type": "label",
@@ -11143,12 +11071,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            675,
+            655,
             787,
             311,
             37
           ],
-          "wrap_width_alt": 319
+          "wrap_width_alt": 330
         },
         {
           "type": "label",
@@ -11170,12 +11098,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            675,
+            655,
             825,
             311,
             37
           ],
-          "wrap_width_alt": 319
+          "wrap_width_alt": 330
         },
         {
           "type": "label",
@@ -11197,12 +11125,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            675,
+            655,
             825,
             311,
             37
           ],
-          "wrap_width_alt": 319
+          "wrap_width_alt": 330
         },
         {
           "type": "label",
@@ -11224,12 +11152,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            1027,
+            1018,
             711,
             311,
             37
           ],
-          "wrap_width_alt": 348
+          "wrap_width_alt": 345
         },
         {
           "type": "label",
@@ -11251,12 +11179,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            1027,
+            1018,
             711,
             311,
             37
           ],
-          "wrap_width_alt": 348
+          "wrap_width_alt": 345
         },
         {
           "type": "label",
@@ -11278,12 +11206,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            1027,
+            1018,
             749,
             311,
             37
           ],
-          "wrap_width_alt": 348
+          "wrap_width_alt": 345
         },
         {
           "type": "label",
@@ -11305,12 +11233,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            1027,
+            1018,
             749,
             311,
             37
           ],
-          "wrap_width_alt": 348
+          "wrap_width_alt": 345
         },
         {
           "type": "label",
@@ -11332,12 +11260,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            1027,
+            1018,
             787,
             311,
             37
           ],
-          "wrap_width_alt": 348
+          "wrap_width_alt": 345
         },
         {
           "type": "label",
@@ -11359,12 +11287,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            1027,
+            1018,
             787,
             311,
             37
           ],
-          "wrap_width_alt": 348
+          "wrap_width_alt": 345
         },
         {
           "type": "label",
@@ -11386,12 +11314,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            1027,
+            1018,
             825,
             311,
             37
           ],
-          "wrap_width_alt": 348
+          "wrap_width_alt": 345
         },
         {
           "type": "label",
@@ -11413,12 +11341,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            1027,
+            1018,
             825,
             311,
             37
           ],
-          "wrap_width_alt": 348
+          "wrap_width_alt": 345
         },
         {
           "type": "label",
@@ -11440,12 +11368,12 @@
           "hide_eq": 1,
           "max_lines": 1,
           "rect_alt": [
-            673,
+            653,
             879,
             660,
             37
           ],
-          "wrap_width_alt": 706
+          "wrap_width_alt": 714
         },
         {
           "type": "label",
@@ -11467,12 +11395,12 @@
           "hide_eq": 0,
           "max_lines": 1,
           "rect_alt": [
-            673,
+            653,
             879,
             660,
             37
           ],
-          "wrap_width_alt": 706
+          "wrap_width_alt": 714
         },
         {
           "type": "label",
@@ -11494,12 +11422,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            673,
+            653,
             925,
             660,
             37
           ],
-          "wrap_width_alt": 706
+          "wrap_width_alt": 714
         },
         {
           "type": "label",
@@ -11521,12 +11449,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            673,
+            653,
             925,
             660,
             37
           ],
-          "wrap_width_alt": 706
+          "wrap_width_alt": 714
         },
         {
           "type": "image",
@@ -11540,9 +11468,9 @@
           "tint": "#FFFBB437",
           "need_bind": "persona.can_use",
           "rect_alt": [
-            1148,
+            1140,
             160,
-            244,
+            239,
             50
           ]
         },
@@ -11567,9 +11495,9 @@
           "hide_eq": 1,
           "italic": true,
           "rect_alt": [
-            1148,
+            1140,
             160,
-            244,
+            239,
             50
           ]
         },
@@ -11594,9 +11522,9 @@
           "hide_eq": 0,
           "italic": true,
           "rect_alt": [
-            1148,
+            1140,
             160,
-            244,
+            239,
             50
           ]
         },
@@ -11630,9 +11558,9 @@
             ]
           },
           "rect_alt": [
-            46,
+            38,
             860,
-            1374,
+            1376,
             108
           ]
         },
@@ -11665,7 +11593,7 @@
             ]
           },
           "rect_alt": [
-            721,
+            714,
             860,
             0,
             108
@@ -11726,13 +11654,7 @@
               1240,
               1080
             ]
-          },
-          "rect_alt": [
-            0,
-            0,
-            36,
-            1080
-          ]
+          }
         },
         {
           "type": "image",
@@ -11926,7 +11848,7 @@
             ]
           },
           "rect_alt": [
-            761,
+            741,
             470,
             0,
             140
@@ -13098,7 +13020,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            1412,
+            1408,
             18,
             0,
             40
@@ -13124,7 +13046,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            1412,
+            1408,
             18,
             0,
             40
@@ -13146,9 +13068,9 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            42,
+            40,
             982,
-            324,
+            321,
             84
           ]
         },
@@ -13170,9 +13092,9 @@
           "border": 0,
           "italic": true,
           "rect_alt": [
-            42,
+            40,
             982,
-            324,
+            321,
             84
           ]
         },
@@ -13190,7 +13112,7 @@
           "bind_text": "status",
           "need_bind": "live.ready",
           "rect_alt": [
-            389,
+            384,
             1012,
             880,
             32
@@ -13218,7 +13140,7 @@
             0,
             60
           ],
-          "wrap_width_alt": 1278
+          "wrap_width_alt": 1277
         },
         {
           "type": "label",
@@ -13236,7 +13158,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            51,
+            49,
             700,
             1192,
             40
@@ -13258,7 +13180,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            51,
+            49,
             700,
             1192,
             40
@@ -13296,9 +13218,9 @@
             ]
           },
           "rect_alt": [
-            42,
+            40,
             104,
-            267,
+            265,
             64
           ]
         },
@@ -13321,9 +13243,9 @@
           "hide_bind": "member.0.selected",
           "hide_eq": 1,
           "rect_alt": [
-            42,
+            40,
             104,
-            267,
+            265,
             64
           ]
         },
@@ -13339,7 +13261,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "member.0.selected",
           "rect_alt": [
-            57,
+            55,
             117,
             8,
             38
@@ -13359,9 +13281,9 @@
           "border": 0,
           "need_bind": "member.0.present",
           "rect_alt": [
-            38,
+            35,
             100,
-            274,
+            273,
             72
           ]
         },
@@ -13387,12 +13309,12 @@
           "hide_eq": 1,
           "max_lines": 1,
           "rect_alt": [
-            176,
+            172,
             104,
             0,
             64
           ],
-          "wrap_width_alt": 251
+          "wrap_width_alt": 249
         },
         {
           "type": "label",
@@ -13427,12 +13349,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            176,
+            172,
             104,
             0,
             64
           ],
-          "wrap_width_alt": 248
+          "wrap_width_alt": 246
         },
         {
           "type": "image",
@@ -13466,9 +13388,9 @@
             ]
           },
           "rect_alt": [
-            321,
+            316,
             104,
-            267,
+            265,
             64
           ]
         },
@@ -13491,9 +13413,9 @@
           "hide_bind": "member.1.selected",
           "hide_eq": 1,
           "rect_alt": [
-            321,
+            316,
             104,
-            267,
+            265,
             64
           ]
         },
@@ -13509,7 +13431,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "member.1.selected",
           "rect_alt": [
-            336,
+            331,
             117,
             8,
             38
@@ -13529,9 +13451,9 @@
           "border": 0,
           "need_bind": "member.1.present",
           "rect_alt": [
-            317,
+            313,
             100,
-            274,
+            273,
             72
           ]
         },
@@ -13557,12 +13479,12 @@
           "hide_eq": 1,
           "max_lines": 1,
           "rect_alt": [
-            454,
+            449,
             104,
             0,
             64
           ],
-          "wrap_width_alt": 251
+          "wrap_width_alt": 249
         },
         {
           "type": "label",
@@ -13597,12 +13519,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            454,
+            449,
             104,
             0,
             64
           ],
-          "wrap_width_alt": 248
+          "wrap_width_alt": 246
         },
         {
           "type": "image",
@@ -13636,9 +13558,9 @@
             ]
           },
           "rect_alt": [
-            599,
+            596,
             104,
-            267,
+            265,
             64
           ]
         },
@@ -13661,9 +13583,9 @@
           "hide_bind": "member.2.selected",
           "hide_eq": 1,
           "rect_alt": [
-            599,
+            596,
             104,
-            267,
+            265,
             64
           ]
         },
@@ -13679,7 +13601,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "member.2.selected",
           "rect_alt": [
-            614,
+            611,
             117,
             8,
             38
@@ -13699,7 +13621,7 @@
           "border": 0,
           "need_bind": "member.2.present",
           "rect_alt": [
-            596,
+            591,
             100,
             274,
             72
@@ -13727,12 +13649,12 @@
           "hide_eq": 1,
           "max_lines": 1,
           "rect_alt": [
-            733,
+            728,
             104,
             0,
             64
           ],
-          "wrap_width_alt": 251
+          "wrap_width_alt": 249
         },
         {
           "type": "label",
@@ -13767,12 +13689,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            733,
+            728,
             104,
             0,
             64
           ],
-          "wrap_width_alt": 248
+          "wrap_width_alt": 246
         },
         {
           "type": "image",
@@ -13806,9 +13728,9 @@
             ]
           },
           "rect_alt": [
-            878,
+            875,
             104,
-            267,
+            265,
             64
           ]
         },
@@ -13831,9 +13753,9 @@
           "hide_bind": "member.3.selected",
           "hide_eq": 1,
           "rect_alt": [
-            878,
+            875,
             104,
-            267,
+            265,
             64
           ]
         },
@@ -13849,7 +13771,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "member.3.selected",
           "rect_alt": [
-            893,
+            890,
             117,
             8,
             38
@@ -13869,7 +13791,7 @@
           "border": 0,
           "need_bind": "member.3.present",
           "rect_alt": [
-            874,
+            871,
             100,
             274,
             72
@@ -13897,12 +13819,12 @@
           "hide_eq": 1,
           "max_lines": 1,
           "rect_alt": [
-            1012,
+            1008,
             104,
             0,
             64
           ],
-          "wrap_width_alt": 251
+          "wrap_width_alt": 249
         },
         {
           "type": "label",
@@ -13937,12 +13859,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            1012,
+            1008,
             104,
             0,
             64
           ],
-          "wrap_width_alt": 248
+          "wrap_width_alt": 246
         },
         {
           "type": "image",
@@ -13976,9 +13898,9 @@
             ]
           },
           "rect_alt": [
-            1157,
+            1155,
             104,
-            267,
+            265,
             64
           ]
         },
@@ -14001,9 +13923,9 @@
           "hide_bind": "member.4.selected",
           "hide_eq": 1,
           "rect_alt": [
-            1157,
+            1155,
             104,
-            267,
+            265,
             64
           ]
         },
@@ -14019,7 +13941,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "member.4.selected",
           "rect_alt": [
-            1172,
+            1170,
             117,
             8,
             38
@@ -14039,7 +13961,7 @@
           "border": 0,
           "need_bind": "member.4.present",
           "rect_alt": [
-            1153,
+            1150,
             100,
             274,
             72
@@ -14067,12 +13989,12 @@
           "hide_eq": 1,
           "max_lines": 1,
           "rect_alt": [
-            1290,
+            1287,
             104,
             0,
             64
           ],
-          "wrap_width_alt": 251
+          "wrap_width_alt": 249
         },
         {
           "type": "label",
@@ -14107,12 +14029,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            1290,
+            1287,
             104,
             0,
             64
           ],
-          "wrap_width_alt": 248
+          "wrap_width_alt": 246
         },
         {
           "type": "image",
@@ -14146,9 +14068,9 @@
             ]
           },
           "rect_alt": [
-            42,
+            40,
             178,
-            267,
+            265,
             64
           ]
         },
@@ -14171,9 +14093,9 @@
           "hide_bind": "member.5.selected",
           "hide_eq": 1,
           "rect_alt": [
-            42,
+            40,
             178,
-            267,
+            265,
             64
           ]
         },
@@ -14189,7 +14111,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "member.5.selected",
           "rect_alt": [
-            57,
+            55,
             191,
             8,
             38
@@ -14209,9 +14131,9 @@
           "border": 0,
           "need_bind": "member.5.present",
           "rect_alt": [
-            38,
+            35,
             174,
-            274,
+            273,
             72
           ]
         },
@@ -14237,12 +14159,12 @@
           "hide_eq": 1,
           "max_lines": 1,
           "rect_alt": [
-            176,
+            172,
             178,
             0,
             64
           ],
-          "wrap_width_alt": 251
+          "wrap_width_alt": 249
         },
         {
           "type": "label",
@@ -14277,12 +14199,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            176,
+            172,
             178,
             0,
             64
           ],
-          "wrap_width_alt": 248
+          "wrap_width_alt": 246
         },
         {
           "type": "image",
@@ -14316,9 +14238,9 @@
             ]
           },
           "rect_alt": [
-            321,
+            316,
             178,
-            267,
+            265,
             64
           ]
         },
@@ -14341,9 +14263,9 @@
           "hide_bind": "member.6.selected",
           "hide_eq": 1,
           "rect_alt": [
-            321,
+            316,
             178,
-            267,
+            265,
             64
           ]
         },
@@ -14359,7 +14281,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "member.6.selected",
           "rect_alt": [
-            336,
+            331,
             191,
             8,
             38
@@ -14379,9 +14301,9 @@
           "border": 0,
           "need_bind": "member.6.present",
           "rect_alt": [
-            317,
+            313,
             174,
-            274,
+            273,
             72
           ]
         },
@@ -14407,12 +14329,12 @@
           "hide_eq": 1,
           "max_lines": 1,
           "rect_alt": [
-            454,
+            449,
             178,
             0,
             64
           ],
-          "wrap_width_alt": 251
+          "wrap_width_alt": 249
         },
         {
           "type": "label",
@@ -14447,12 +14369,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            454,
+            449,
             178,
             0,
             64
           ],
-          "wrap_width_alt": 248
+          "wrap_width_alt": 246
         },
         {
           "type": "image",
@@ -14486,9 +14408,9 @@
             ]
           },
           "rect_alt": [
-            599,
+            596,
             178,
-            267,
+            265,
             64
           ]
         },
@@ -14511,9 +14433,9 @@
           "hide_bind": "member.7.selected",
           "hide_eq": 1,
           "rect_alt": [
-            599,
+            596,
             178,
-            267,
+            265,
             64
           ]
         },
@@ -14529,7 +14451,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "member.7.selected",
           "rect_alt": [
-            614,
+            611,
             191,
             8,
             38
@@ -14549,7 +14471,7 @@
           "border": 0,
           "need_bind": "member.7.present",
           "rect_alt": [
-            596,
+            591,
             174,
             274,
             72
@@ -14577,12 +14499,12 @@
           "hide_eq": 1,
           "max_lines": 1,
           "rect_alt": [
-            733,
+            728,
             178,
             0,
             64
           ],
-          "wrap_width_alt": 251
+          "wrap_width_alt": 249
         },
         {
           "type": "label",
@@ -14617,12 +14539,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            733,
+            728,
             178,
             0,
             64
           ],
-          "wrap_width_alt": 248
+          "wrap_width_alt": 246
         },
         {
           "type": "image",
@@ -14656,9 +14578,9 @@
             ]
           },
           "rect_alt": [
-            878,
+            875,
             178,
-            267,
+            265,
             64
           ]
         },
@@ -14681,9 +14603,9 @@
           "hide_bind": "member.8.selected",
           "hide_eq": 1,
           "rect_alt": [
-            878,
+            875,
             178,
-            267,
+            265,
             64
           ]
         },
@@ -14699,7 +14621,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "member.8.selected",
           "rect_alt": [
-            893,
+            890,
             191,
             8,
             38
@@ -14719,7 +14641,7 @@
           "border": 0,
           "need_bind": "member.8.present",
           "rect_alt": [
-            874,
+            871,
             174,
             274,
             72
@@ -14747,12 +14669,12 @@
           "hide_eq": 1,
           "max_lines": 1,
           "rect_alt": [
-            1012,
+            1008,
             178,
             0,
             64
           ],
-          "wrap_width_alt": 251
+          "wrap_width_alt": 249
         },
         {
           "type": "label",
@@ -14787,12 +14709,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            1012,
+            1008,
             178,
             0,
             64
           ],
-          "wrap_width_alt": 248
+          "wrap_width_alt": 246
         },
         {
           "type": "image",
@@ -14826,9 +14748,9 @@
             ]
           },
           "rect_alt": [
-            1157,
+            1155,
             178,
-            267,
+            265,
             64
           ]
         },
@@ -14851,9 +14773,9 @@
           "hide_bind": "member.9.selected",
           "hide_eq": 1,
           "rect_alt": [
-            1157,
+            1155,
             178,
-            267,
+            265,
             64
           ]
         },
@@ -14869,7 +14791,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "member.9.selected",
           "rect_alt": [
-            1172,
+            1170,
             191,
             8,
             38
@@ -14889,7 +14811,7 @@
           "border": 0,
           "need_bind": "member.9.present",
           "rect_alt": [
-            1153,
+            1150,
             174,
             274,
             72
@@ -14917,12 +14839,12 @@
           "hide_eq": 1,
           "max_lines": 1,
           "rect_alt": [
-            1290,
+            1287,
             178,
             0,
             64
           ],
-          "wrap_width_alt": 251
+          "wrap_width_alt": 249
         },
         {
           "type": "label",
@@ -14957,12 +14879,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            1290,
+            1287,
             178,
             0,
             64
           ],
-          "wrap_width_alt": 248
+          "wrap_width_alt": 246
         },
         {
           "type": "label",
@@ -14984,12 +14906,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            51,
+            49,
             258,
             1192,
             36
           ],
-          "wrap_width_alt": 1319
+          "wrap_width_alt": 1318
         },
         {
           "type": "label",
@@ -15011,12 +14933,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            51,
+            49,
             258,
             1192,
             36
           ],
-          "wrap_width_alt": 1319
+          "wrap_width_alt": 1318
         },
         {
           "repeat": 96,
@@ -15038,9 +14960,9 @@
           ],
           "need_bind": "skill.{i}.present",
           "rect_alt": [
-            42,
+            40,
             304,
-            1354,
+            1352,
             96
           ]
         },
@@ -15067,12 +14989,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            163,
+            160,
             360,
             1060,
             32
           ],
-          "wrap_width_alt": 1241
+          "wrap_width_alt": 1239
         },
         {
           "repeat": 96,
@@ -15097,12 +15019,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            163,
+            160,
             360,
             1060,
             32
           ],
-          "wrap_width_alt": 1241
+          "wrap_width_alt": 1239
         },
         {
           "type": "image",
@@ -15124,7 +15046,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            96,
+            93,
             310,
             48,
             48
@@ -15151,7 +15073,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            96,
+            93,
             310,
             48,
             48
@@ -15180,12 +15102,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            152,
+            150,
             310,
             780,
             44
           ],
-          "wrap_width_alt": 924
+          "wrap_width_alt": 923
         },
         {
           "repeat": 96,
@@ -15210,12 +15132,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            152,
+            150,
             310,
             780,
             44
           ],
-          "wrap_width_alt": 924
+          "wrap_width_alt": 923
         },
         {
           "repeat": 96,
@@ -15237,7 +15159,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            1372,
+            1368,
             310,
             0,
             44
@@ -15263,7 +15185,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            1372,
+            1368,
             310,
             0,
             44
@@ -15324,13 +15246,7 @@
               1240,
               1080
             ]
-          },
-          "rect_alt": [
-            0,
-            0,
-            33,
-            1080
-          ]
+          }
         },
         {
           "type": "image",
@@ -15548,9 +15464,9 @@
           "show_bind": "skill.ready",
           "reset_bind": "ui.member",
           "rect_alt": [
-            42,
+            40,
             304,
-            1379,
+            1377,
             664
           ]
         }
@@ -15668,7 +15584,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            1412,
+            1408,
             18,
             0,
             40
@@ -15694,7 +15610,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            1412,
+            1408,
             18,
             0,
             40
@@ -15716,9 +15632,9 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            42,
+            40,
             982,
-            324,
+            321,
             84
           ]
         },
@@ -15740,9 +15656,9 @@
           "border": 0,
           "italic": true,
           "rect_alt": [
-            42,
+            40,
             982,
-            324,
+            321,
             84
           ]
         },
@@ -15760,7 +15676,7 @@
           "bind_text": "status",
           "need_bind": "live.ready",
           "rect_alt": [
-            389,
+            384,
             1012,
             880,
             32
@@ -15788,7 +15704,7 @@
             0,
             60
           ],
-          "wrap_width_alt": 1278
+          "wrap_width_alt": 1277
         },
         {
           "type": "label",
@@ -15806,7 +15722,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            51,
+            49,
             700,
             1192,
             40
@@ -15828,7 +15744,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            51,
+            49,
             700,
             1192,
             40
@@ -15866,9 +15782,9 @@
             ]
           },
           "rect_alt": [
-            42,
+            40,
             104,
-            267,
+            265,
             64
           ]
         },
@@ -15891,9 +15807,9 @@
           "hide_bind": "member.0.selected",
           "hide_eq": 1,
           "rect_alt": [
-            42,
+            40,
             104,
-            267,
+            265,
             64
           ]
         },
@@ -15909,7 +15825,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "member.0.selected",
           "rect_alt": [
-            57,
+            55,
             117,
             8,
             38
@@ -15929,9 +15845,9 @@
           "border": 0,
           "need_bind": "member.0.present",
           "rect_alt": [
-            38,
+            35,
             100,
-            274,
+            273,
             72
           ]
         },
@@ -15957,12 +15873,12 @@
           "hide_eq": 1,
           "max_lines": 1,
           "rect_alt": [
-            176,
+            172,
             104,
             0,
             64
           ],
-          "wrap_width_alt": 251
+          "wrap_width_alt": 249
         },
         {
           "type": "label",
@@ -15997,12 +15913,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            176,
+            172,
             104,
             0,
             64
           ],
-          "wrap_width_alt": 248
+          "wrap_width_alt": 246
         },
         {
           "type": "image",
@@ -16036,9 +15952,9 @@
             ]
           },
           "rect_alt": [
-            321,
+            316,
             104,
-            267,
+            265,
             64
           ]
         },
@@ -16061,9 +15977,9 @@
           "hide_bind": "member.1.selected",
           "hide_eq": 1,
           "rect_alt": [
-            321,
+            316,
             104,
-            267,
+            265,
             64
           ]
         },
@@ -16079,7 +15995,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "member.1.selected",
           "rect_alt": [
-            336,
+            331,
             117,
             8,
             38
@@ -16099,9 +16015,9 @@
           "border": 0,
           "need_bind": "member.1.present",
           "rect_alt": [
-            317,
+            313,
             100,
-            274,
+            273,
             72
           ]
         },
@@ -16127,12 +16043,12 @@
           "hide_eq": 1,
           "max_lines": 1,
           "rect_alt": [
-            454,
+            449,
             104,
             0,
             64
           ],
-          "wrap_width_alt": 251
+          "wrap_width_alt": 249
         },
         {
           "type": "label",
@@ -16167,12 +16083,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            454,
+            449,
             104,
             0,
             64
           ],
-          "wrap_width_alt": 248
+          "wrap_width_alt": 246
         },
         {
           "type": "image",
@@ -16206,9 +16122,9 @@
             ]
           },
           "rect_alt": [
-            599,
+            596,
             104,
-            267,
+            265,
             64
           ]
         },
@@ -16231,9 +16147,9 @@
           "hide_bind": "member.2.selected",
           "hide_eq": 1,
           "rect_alt": [
-            599,
+            596,
             104,
-            267,
+            265,
             64
           ]
         },
@@ -16249,7 +16165,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "member.2.selected",
           "rect_alt": [
-            614,
+            611,
             117,
             8,
             38
@@ -16269,7 +16185,7 @@
           "border": 0,
           "need_bind": "member.2.present",
           "rect_alt": [
-            596,
+            591,
             100,
             274,
             72
@@ -16297,12 +16213,12 @@
           "hide_eq": 1,
           "max_lines": 1,
           "rect_alt": [
-            733,
+            728,
             104,
             0,
             64
           ],
-          "wrap_width_alt": 251
+          "wrap_width_alt": 249
         },
         {
           "type": "label",
@@ -16337,12 +16253,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            733,
+            728,
             104,
             0,
             64
           ],
-          "wrap_width_alt": 248
+          "wrap_width_alt": 246
         },
         {
           "type": "image",
@@ -16376,9 +16292,9 @@
             ]
           },
           "rect_alt": [
-            878,
+            875,
             104,
-            267,
+            265,
             64
           ]
         },
@@ -16401,9 +16317,9 @@
           "hide_bind": "member.3.selected",
           "hide_eq": 1,
           "rect_alt": [
-            878,
+            875,
             104,
-            267,
+            265,
             64
           ]
         },
@@ -16419,7 +16335,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "member.3.selected",
           "rect_alt": [
-            893,
+            890,
             117,
             8,
             38
@@ -16439,7 +16355,7 @@
           "border": 0,
           "need_bind": "member.3.present",
           "rect_alt": [
-            874,
+            871,
             100,
             274,
             72
@@ -16467,12 +16383,12 @@
           "hide_eq": 1,
           "max_lines": 1,
           "rect_alt": [
-            1012,
+            1008,
             104,
             0,
             64
           ],
-          "wrap_width_alt": 251
+          "wrap_width_alt": 249
         },
         {
           "type": "label",
@@ -16507,12 +16423,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            1012,
+            1008,
             104,
             0,
             64
           ],
-          "wrap_width_alt": 248
+          "wrap_width_alt": 246
         },
         {
           "type": "image",
@@ -16546,9 +16462,9 @@
             ]
           },
           "rect_alt": [
-            1157,
+            1155,
             104,
-            267,
+            265,
             64
           ]
         },
@@ -16571,9 +16487,9 @@
           "hide_bind": "member.4.selected",
           "hide_eq": 1,
           "rect_alt": [
-            1157,
+            1155,
             104,
-            267,
+            265,
             64
           ]
         },
@@ -16589,7 +16505,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "member.4.selected",
           "rect_alt": [
-            1172,
+            1170,
             117,
             8,
             38
@@ -16609,7 +16525,7 @@
           "border": 0,
           "need_bind": "member.4.present",
           "rect_alt": [
-            1153,
+            1150,
             100,
             274,
             72
@@ -16637,12 +16553,12 @@
           "hide_eq": 1,
           "max_lines": 1,
           "rect_alt": [
-            1290,
+            1287,
             104,
             0,
             64
           ],
-          "wrap_width_alt": 251
+          "wrap_width_alt": 249
         },
         {
           "type": "label",
@@ -16677,12 +16593,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            1290,
+            1287,
             104,
             0,
             64
           ],
-          "wrap_width_alt": 248
+          "wrap_width_alt": 246
         },
         {
           "type": "image",
@@ -16716,9 +16632,9 @@
             ]
           },
           "rect_alt": [
-            42,
+            40,
             178,
-            267,
+            265,
             64
           ]
         },
@@ -16741,9 +16657,9 @@
           "hide_bind": "member.5.selected",
           "hide_eq": 1,
           "rect_alt": [
-            42,
+            40,
             178,
-            267,
+            265,
             64
           ]
         },
@@ -16759,7 +16675,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "member.5.selected",
           "rect_alt": [
-            57,
+            55,
             191,
             8,
             38
@@ -16779,9 +16695,9 @@
           "border": 0,
           "need_bind": "member.5.present",
           "rect_alt": [
-            38,
+            35,
             174,
-            274,
+            273,
             72
           ]
         },
@@ -16807,12 +16723,12 @@
           "hide_eq": 1,
           "max_lines": 1,
           "rect_alt": [
-            176,
+            172,
             178,
             0,
             64
           ],
-          "wrap_width_alt": 251
+          "wrap_width_alt": 249
         },
         {
           "type": "label",
@@ -16847,12 +16763,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            176,
+            172,
             178,
             0,
             64
           ],
-          "wrap_width_alt": 248
+          "wrap_width_alt": 246
         },
         {
           "type": "image",
@@ -16886,9 +16802,9 @@
             ]
           },
           "rect_alt": [
-            321,
+            316,
             178,
-            267,
+            265,
             64
           ]
         },
@@ -16911,9 +16827,9 @@
           "hide_bind": "member.6.selected",
           "hide_eq": 1,
           "rect_alt": [
-            321,
+            316,
             178,
-            267,
+            265,
             64
           ]
         },
@@ -16929,7 +16845,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "member.6.selected",
           "rect_alt": [
-            336,
+            331,
             191,
             8,
             38
@@ -16949,9 +16865,9 @@
           "border": 0,
           "need_bind": "member.6.present",
           "rect_alt": [
-            317,
+            313,
             174,
-            274,
+            273,
             72
           ]
         },
@@ -16977,12 +16893,12 @@
           "hide_eq": 1,
           "max_lines": 1,
           "rect_alt": [
-            454,
+            449,
             178,
             0,
             64
           ],
-          "wrap_width_alt": 251
+          "wrap_width_alt": 249
         },
         {
           "type": "label",
@@ -17017,12 +16933,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            454,
+            449,
             178,
             0,
             64
           ],
-          "wrap_width_alt": 248
+          "wrap_width_alt": 246
         },
         {
           "type": "image",
@@ -17056,9 +16972,9 @@
             ]
           },
           "rect_alt": [
-            599,
+            596,
             178,
-            267,
+            265,
             64
           ]
         },
@@ -17081,9 +16997,9 @@
           "hide_bind": "member.7.selected",
           "hide_eq": 1,
           "rect_alt": [
-            599,
+            596,
             178,
-            267,
+            265,
             64
           ]
         },
@@ -17099,7 +17015,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "member.7.selected",
           "rect_alt": [
-            614,
+            611,
             191,
             8,
             38
@@ -17119,7 +17035,7 @@
           "border": 0,
           "need_bind": "member.7.present",
           "rect_alt": [
-            596,
+            591,
             174,
             274,
             72
@@ -17147,12 +17063,12 @@
           "hide_eq": 1,
           "max_lines": 1,
           "rect_alt": [
-            733,
+            728,
             178,
             0,
             64
           ],
-          "wrap_width_alt": 251
+          "wrap_width_alt": 249
         },
         {
           "type": "label",
@@ -17187,12 +17103,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            733,
+            728,
             178,
             0,
             64
           ],
-          "wrap_width_alt": 248
+          "wrap_width_alt": 246
         },
         {
           "type": "image",
@@ -17226,9 +17142,9 @@
             ]
           },
           "rect_alt": [
-            878,
+            875,
             178,
-            267,
+            265,
             64
           ]
         },
@@ -17251,9 +17167,9 @@
           "hide_bind": "member.8.selected",
           "hide_eq": 1,
           "rect_alt": [
-            878,
+            875,
             178,
-            267,
+            265,
             64
           ]
         },
@@ -17269,7 +17185,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "member.8.selected",
           "rect_alt": [
-            893,
+            890,
             191,
             8,
             38
@@ -17289,7 +17205,7 @@
           "border": 0,
           "need_bind": "member.8.present",
           "rect_alt": [
-            874,
+            871,
             174,
             274,
             72
@@ -17317,12 +17233,12 @@
           "hide_eq": 1,
           "max_lines": 1,
           "rect_alt": [
-            1012,
+            1008,
             178,
             0,
             64
           ],
-          "wrap_width_alt": 251
+          "wrap_width_alt": 249
         },
         {
           "type": "label",
@@ -17357,12 +17273,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            1012,
+            1008,
             178,
             0,
             64
           ],
-          "wrap_width_alt": 248
+          "wrap_width_alt": 246
         },
         {
           "type": "image",
@@ -17396,9 +17312,9 @@
             ]
           },
           "rect_alt": [
-            1157,
+            1155,
             178,
-            267,
+            265,
             64
           ]
         },
@@ -17421,9 +17337,9 @@
           "hide_bind": "member.9.selected",
           "hide_eq": 1,
           "rect_alt": [
-            1157,
+            1155,
             178,
-            267,
+            265,
             64
           ]
         },
@@ -17439,7 +17355,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "member.9.selected",
           "rect_alt": [
-            1172,
+            1170,
             191,
             8,
             38
@@ -17459,7 +17375,7 @@
           "border": 0,
           "need_bind": "member.9.present",
           "rect_alt": [
-            1153,
+            1150,
             174,
             274,
             72
@@ -17487,12 +17403,12 @@
           "hide_eq": 1,
           "max_lines": 1,
           "rect_alt": [
-            1290,
+            1287,
             178,
             0,
             64
           ],
-          "wrap_width_alt": 251
+          "wrap_width_alt": 249
         },
         {
           "type": "label",
@@ -17527,12 +17443,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            1290,
+            1287,
             178,
             0,
             64
           ],
-          "wrap_width_alt": 248
+          "wrap_width_alt": 246
         },
         {
           "type": "label",
@@ -17554,12 +17470,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            51,
+            49,
             258,
             1192,
             36
           ],
-          "wrap_width_alt": 1319
+          "wrap_width_alt": 1318
         },
         {
           "type": "label",
@@ -17581,12 +17497,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            51,
+            49,
             258,
             1192,
             36
           ],
-          "wrap_width_alt": 1319
+          "wrap_width_alt": 1318
         },
         {
           "type": "image",
@@ -17605,9 +17521,9 @@
           ],
           "need_bind": "equip.ready",
           "rect_alt": [
-            42,
+            40,
             306,
-            1379,
+            1377,
             154
           ]
         },
@@ -17628,7 +17544,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            46,
+            44,
             320,
             126,
             36
@@ -17654,12 +17570,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            62,
+            60,
             362,
             1160,
             44
           ],
-          "wrap_width_alt": 1351
+          "wrap_width_alt": 1350
         },
         {
           "type": "label",
@@ -17681,12 +17597,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            62,
+            60,
             362,
             1160,
             44
           ],
-          "wrap_width_alt": 1351
+          "wrap_width_alt": 1350
         },
         {
           "type": "label",
@@ -17708,12 +17624,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            62,
+            60,
             414,
             1160,
             32
           ],
-          "wrap_width_alt": 1351
+          "wrap_width_alt": 1350
         },
         {
           "type": "label",
@@ -17735,12 +17651,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            62,
+            60,
             414,
             1160,
             32
           ],
-          "wrap_width_alt": 1351
+          "wrap_width_alt": 1350
         },
         {
           "type": "label",
@@ -17759,7 +17675,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            1394,
+            1390,
             320,
             0,
             32
@@ -17782,7 +17698,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            1394,
+            1390,
             320,
             0,
             32
@@ -17802,9 +17718,9 @@
           "payload": "0",
           "need_bind": "equip.can_pick",
           "rect_alt": [
-            42,
+            40,
             306,
-            1379,
+            1377,
             154
           ]
         },
@@ -17825,9 +17741,9 @@
           ],
           "need_bind": "equip.ready",
           "rect_alt": [
-            42,
+            40,
             472,
-            1379,
+            1377,
             154
           ]
         },
@@ -17848,7 +17764,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            46,
+            44,
             486,
             79,
             36
@@ -17874,12 +17790,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            62,
+            60,
             528,
             1160,
             44
           ],
-          "wrap_width_alt": 1351
+          "wrap_width_alt": 1350
         },
         {
           "type": "label",
@@ -17901,12 +17817,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            62,
+            60,
             528,
             1160,
             44
           ],
-          "wrap_width_alt": 1351
+          "wrap_width_alt": 1350
         },
         {
           "type": "label",
@@ -17928,12 +17844,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            62,
+            60,
             580,
             1160,
             32
           ],
-          "wrap_width_alt": 1351
+          "wrap_width_alt": 1350
         },
         {
           "type": "label",
@@ -17955,12 +17871,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            62,
+            60,
             580,
             1160,
             32
           ],
-          "wrap_width_alt": 1351
+          "wrap_width_alt": 1350
         },
         {
           "type": "label",
@@ -17979,7 +17895,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            1395,
+            1391,
             486,
             0,
             32
@@ -18002,7 +17918,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            1395,
+            1391,
             486,
             0,
             32
@@ -18022,9 +17938,9 @@
           "payload": "1",
           "need_bind": "equip.can_pick",
           "rect_alt": [
-            42,
+            40,
             472,
-            1379,
+            1377,
             154
           ]
         },
@@ -18045,9 +17961,9 @@
           ],
           "need_bind": "equip.ready",
           "rect_alt": [
-            42,
+            40,
             638,
-            1379,
+            1377,
             154
           ]
         },
@@ -18068,7 +17984,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            46,
+            44,
             652,
             77,
             36
@@ -18094,12 +18010,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            62,
+            60,
             694,
             1160,
             44
           ],
-          "wrap_width_alt": 1351
+          "wrap_width_alt": 1350
         },
         {
           "type": "label",
@@ -18121,12 +18037,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            62,
+            60,
             694,
             1160,
             44
           ],
-          "wrap_width_alt": 1351
+          "wrap_width_alt": 1350
         },
         {
           "type": "label",
@@ -18148,12 +18064,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            62,
+            60,
             746,
             1160,
             32
           ],
-          "wrap_width_alt": 1351
+          "wrap_width_alt": 1350
         },
         {
           "type": "label",
@@ -18175,12 +18091,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            62,
+            60,
             746,
             1160,
             32
           ],
-          "wrap_width_alt": 1351
+          "wrap_width_alt": 1350
         },
         {
           "type": "label",
@@ -18199,7 +18115,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            1395,
+            1391,
             652,
             0,
             32
@@ -18222,7 +18138,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            1395,
+            1391,
             652,
             0,
             32
@@ -18242,9 +18158,9 @@
           "payload": "2",
           "need_bind": "equip.can_pick",
           "rect_alt": [
-            42,
+            40,
             638,
-            1379,
+            1377,
             154
           ]
         },
@@ -18265,9 +18181,9 @@
           ],
           "need_bind": "equip.ready",
           "rect_alt": [
-            42,
+            40,
             804,
-            1379,
+            1377,
             154
           ]
         },
@@ -18288,7 +18204,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            46,
+            44,
             818,
             151,
             36
@@ -18314,12 +18230,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            62,
+            60,
             860,
             1160,
             44
           ],
-          "wrap_width_alt": 1351
+          "wrap_width_alt": 1350
         },
         {
           "type": "label",
@@ -18341,12 +18257,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            62,
+            60,
             860,
             1160,
             44
           ],
-          "wrap_width_alt": 1351
+          "wrap_width_alt": 1350
         },
         {
           "type": "label",
@@ -18368,12 +18284,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            62,
+            60,
             912,
             1160,
             32
           ],
-          "wrap_width_alt": 1351
+          "wrap_width_alt": 1350
         },
         {
           "type": "label",
@@ -18395,12 +18311,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            62,
+            60,
             912,
             1160,
             32
           ],
-          "wrap_width_alt": 1351
+          "wrap_width_alt": 1350
         },
         {
           "type": "label",
@@ -18419,7 +18335,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            1394,
+            1390,
             818,
             0,
             32
@@ -18442,7 +18358,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            1394,
+            1390,
             818,
             0,
             32
@@ -18462,9 +18378,9 @@
           "payload": "3",
           "need_bind": "equip.can_pick",
           "rect_alt": [
-            42,
+            40,
             804,
-            1379,
+            1377,
             154
           ]
         },
@@ -18498,9 +18414,9 @@
             ]
           },
           "rect_alt": [
-            42,
+            40,
             296,
-            1379,
+            1377,
             676
           ]
         },
@@ -18531,7 +18447,7 @@
             ]
           },
           "rect_alt": [
-            66,
+            64,
             312,
             1140,
             44
@@ -18557,9 +18473,9 @@
           ],
           "need_bind": "eqc.{i}.present",
           "rect_alt": [
-            64,
+            62,
             372,
-            1310,
+            1308,
             86
           ]
         },
@@ -18587,12 +18503,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            127,
+            125,
             372,
             800,
             86
           ],
-          "wrap_width_alt": 932
+          "wrap_width_alt": 931
         },
         {
           "repeat": 64,
@@ -18618,12 +18534,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            127,
+            125,
             372,
             800,
             86
           ],
-          "wrap_width_alt": 932
+          "wrap_width_alt": 931
         },
         {
           "repeat": 64,
@@ -18646,7 +18562,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            1323,
+            1319,
             372,
             0,
             86
@@ -18673,7 +18589,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            1323,
+            1319,
             372,
             0,
             86
@@ -18696,9 +18612,9 @@
           "payload": "{i}",
           "need_bind": "eqc.{i}.present",
           "rect_alt": [
-            64,
+            62,
             372,
-            1310,
+            1308,
             86
           ]
         },
@@ -18732,7 +18648,7 @@
             ]
           },
           "rect_alt": [
-            1121,
+            1117,
             872,
             276,
             84
@@ -18771,7 +18687,7 @@
             ]
           },
           "rect_alt": [
-            1121,
+            1117,
             872,
             276,
             84
@@ -18810,7 +18726,7 @@
             ]
           },
           "rect_alt": [
-            1121,
+            1117,
             872,
             276,
             84
@@ -18846,9 +18762,9 @@
             ]
           },
           "rect_alt": [
-            42,
+            40,
             860,
-            1379,
+            1377,
             108
           ]
         },
@@ -18881,7 +18797,7 @@
             ]
           },
           "rect_alt": [
-            720,
+            717,
             860,
             0,
             108
@@ -18942,13 +18858,7 @@
               1240,
               1080
             ]
-          },
-          "rect_alt": [
-            0,
-            0,
-            33,
-            1080
-          ]
+          }
         },
         {
           "type": "image",
@@ -19166,9 +19076,9 @@
           "show_bind": "eqc.on",
           "reset_bind": "equip.picked",
           "rect_alt": [
-            64,
+            62,
             372,
-            1334,
+            1332,
             480
           ]
         }
@@ -19286,7 +19196,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            1412,
+            1408,
             18,
             0,
             40
@@ -19312,7 +19222,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            1412,
+            1408,
             18,
             0,
             40
@@ -19334,9 +19244,9 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            42,
+            40,
             982,
-            324,
+            321,
             84
           ]
         },
@@ -19358,9 +19268,9 @@
           "border": 0,
           "italic": true,
           "rect_alt": [
-            42,
+            40,
             982,
-            324,
+            321,
             84
           ]
         },
@@ -19378,7 +19288,7 @@
           "bind_text": "status",
           "need_bind": "live.ready",
           "rect_alt": [
-            389,
+            384,
             1012,
             880,
             32
@@ -19406,7 +19316,7 @@
             0,
             60
           ],
-          "wrap_width_alt": 1278
+          "wrap_width_alt": 1277
         },
         {
           "type": "label",
@@ -19424,7 +19334,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            51,
+            49,
             700,
             1192,
             40
@@ -19446,7 +19356,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            51,
+            49,
             700,
             1192,
             40
@@ -19484,9 +19394,9 @@
             ]
           },
           "rect_alt": [
-            42,
+            40,
             104,
-            267,
+            265,
             64
           ]
         },
@@ -19509,9 +19419,9 @@
           "hide_bind": "member.0.selected",
           "hide_eq": 1,
           "rect_alt": [
-            42,
+            40,
             104,
-            267,
+            265,
             64
           ]
         },
@@ -19527,7 +19437,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "member.0.selected",
           "rect_alt": [
-            57,
+            55,
             117,
             8,
             38
@@ -19547,9 +19457,9 @@
           "border": 0,
           "need_bind": "member.0.present",
           "rect_alt": [
-            38,
+            35,
             100,
-            274,
+            273,
             72
           ]
         },
@@ -19575,12 +19485,12 @@
           "hide_eq": 1,
           "max_lines": 1,
           "rect_alt": [
-            176,
+            172,
             104,
             0,
             64
           ],
-          "wrap_width_alt": 251
+          "wrap_width_alt": 249
         },
         {
           "type": "label",
@@ -19615,12 +19525,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            176,
+            172,
             104,
             0,
             64
           ],
-          "wrap_width_alt": 248
+          "wrap_width_alt": 246
         },
         {
           "type": "image",
@@ -19654,9 +19564,9 @@
             ]
           },
           "rect_alt": [
-            321,
+            316,
             104,
-            267,
+            265,
             64
           ]
         },
@@ -19679,9 +19589,9 @@
           "hide_bind": "member.1.selected",
           "hide_eq": 1,
           "rect_alt": [
-            321,
+            316,
             104,
-            267,
+            265,
             64
           ]
         },
@@ -19697,7 +19607,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "member.1.selected",
           "rect_alt": [
-            336,
+            331,
             117,
             8,
             38
@@ -19717,9 +19627,9 @@
           "border": 0,
           "need_bind": "member.1.present",
           "rect_alt": [
-            317,
+            313,
             100,
-            274,
+            273,
             72
           ]
         },
@@ -19745,12 +19655,12 @@
           "hide_eq": 1,
           "max_lines": 1,
           "rect_alt": [
-            454,
+            449,
             104,
             0,
             64
           ],
-          "wrap_width_alt": 251
+          "wrap_width_alt": 249
         },
         {
           "type": "label",
@@ -19785,12 +19695,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            454,
+            449,
             104,
             0,
             64
           ],
-          "wrap_width_alt": 248
+          "wrap_width_alt": 246
         },
         {
           "type": "image",
@@ -19824,9 +19734,9 @@
             ]
           },
           "rect_alt": [
-            599,
+            596,
             104,
-            267,
+            265,
             64
           ]
         },
@@ -19849,9 +19759,9 @@
           "hide_bind": "member.2.selected",
           "hide_eq": 1,
           "rect_alt": [
-            599,
+            596,
             104,
-            267,
+            265,
             64
           ]
         },
@@ -19867,7 +19777,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "member.2.selected",
           "rect_alt": [
-            614,
+            611,
             117,
             8,
             38
@@ -19887,7 +19797,7 @@
           "border": 0,
           "need_bind": "member.2.present",
           "rect_alt": [
-            596,
+            591,
             100,
             274,
             72
@@ -19915,12 +19825,12 @@
           "hide_eq": 1,
           "max_lines": 1,
           "rect_alt": [
-            733,
+            728,
             104,
             0,
             64
           ],
-          "wrap_width_alt": 251
+          "wrap_width_alt": 249
         },
         {
           "type": "label",
@@ -19955,12 +19865,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            733,
+            728,
             104,
             0,
             64
           ],
-          "wrap_width_alt": 248
+          "wrap_width_alt": 246
         },
         {
           "type": "image",
@@ -19994,9 +19904,9 @@
             ]
           },
           "rect_alt": [
-            878,
+            875,
             104,
-            267,
+            265,
             64
           ]
         },
@@ -20019,9 +19929,9 @@
           "hide_bind": "member.3.selected",
           "hide_eq": 1,
           "rect_alt": [
-            878,
+            875,
             104,
-            267,
+            265,
             64
           ]
         },
@@ -20037,7 +19947,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "member.3.selected",
           "rect_alt": [
-            893,
+            890,
             117,
             8,
             38
@@ -20057,7 +19967,7 @@
           "border": 0,
           "need_bind": "member.3.present",
           "rect_alt": [
-            874,
+            871,
             100,
             274,
             72
@@ -20085,12 +19995,12 @@
           "hide_eq": 1,
           "max_lines": 1,
           "rect_alt": [
-            1012,
+            1008,
             104,
             0,
             64
           ],
-          "wrap_width_alt": 251
+          "wrap_width_alt": 249
         },
         {
           "type": "label",
@@ -20125,12 +20035,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            1012,
+            1008,
             104,
             0,
             64
           ],
-          "wrap_width_alt": 248
+          "wrap_width_alt": 246
         },
         {
           "type": "image",
@@ -20164,9 +20074,9 @@
             ]
           },
           "rect_alt": [
-            1157,
+            1155,
             104,
-            267,
+            265,
             64
           ]
         },
@@ -20189,9 +20099,9 @@
           "hide_bind": "member.4.selected",
           "hide_eq": 1,
           "rect_alt": [
-            1157,
+            1155,
             104,
-            267,
+            265,
             64
           ]
         },
@@ -20207,7 +20117,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "member.4.selected",
           "rect_alt": [
-            1172,
+            1170,
             117,
             8,
             38
@@ -20227,7 +20137,7 @@
           "border": 0,
           "need_bind": "member.4.present",
           "rect_alt": [
-            1153,
+            1150,
             100,
             274,
             72
@@ -20255,12 +20165,12 @@
           "hide_eq": 1,
           "max_lines": 1,
           "rect_alt": [
-            1290,
+            1287,
             104,
             0,
             64
           ],
-          "wrap_width_alt": 251
+          "wrap_width_alt": 249
         },
         {
           "type": "label",
@@ -20295,12 +20205,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            1290,
+            1287,
             104,
             0,
             64
           ],
-          "wrap_width_alt": 248
+          "wrap_width_alt": 246
         },
         {
           "type": "image",
@@ -20334,9 +20244,9 @@
             ]
           },
           "rect_alt": [
-            42,
+            40,
             178,
-            267,
+            265,
             64
           ]
         },
@@ -20359,9 +20269,9 @@
           "hide_bind": "member.5.selected",
           "hide_eq": 1,
           "rect_alt": [
-            42,
+            40,
             178,
-            267,
+            265,
             64
           ]
         },
@@ -20377,7 +20287,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "member.5.selected",
           "rect_alt": [
-            57,
+            55,
             191,
             8,
             38
@@ -20397,9 +20307,9 @@
           "border": 0,
           "need_bind": "member.5.present",
           "rect_alt": [
-            38,
+            35,
             174,
-            274,
+            273,
             72
           ]
         },
@@ -20425,12 +20335,12 @@
           "hide_eq": 1,
           "max_lines": 1,
           "rect_alt": [
-            176,
+            172,
             178,
             0,
             64
           ],
-          "wrap_width_alt": 251
+          "wrap_width_alt": 249
         },
         {
           "type": "label",
@@ -20465,12 +20375,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            176,
+            172,
             178,
             0,
             64
           ],
-          "wrap_width_alt": 248
+          "wrap_width_alt": 246
         },
         {
           "type": "image",
@@ -20504,9 +20414,9 @@
             ]
           },
           "rect_alt": [
-            321,
+            316,
             178,
-            267,
+            265,
             64
           ]
         },
@@ -20529,9 +20439,9 @@
           "hide_bind": "member.6.selected",
           "hide_eq": 1,
           "rect_alt": [
-            321,
+            316,
             178,
-            267,
+            265,
             64
           ]
         },
@@ -20547,7 +20457,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "member.6.selected",
           "rect_alt": [
-            336,
+            331,
             191,
             8,
             38
@@ -20567,9 +20477,9 @@
           "border": 0,
           "need_bind": "member.6.present",
           "rect_alt": [
-            317,
+            313,
             174,
-            274,
+            273,
             72
           ]
         },
@@ -20595,12 +20505,12 @@
           "hide_eq": 1,
           "max_lines": 1,
           "rect_alt": [
-            454,
+            449,
             178,
             0,
             64
           ],
-          "wrap_width_alt": 251
+          "wrap_width_alt": 249
         },
         {
           "type": "label",
@@ -20635,12 +20545,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            454,
+            449,
             178,
             0,
             64
           ],
-          "wrap_width_alt": 248
+          "wrap_width_alt": 246
         },
         {
           "type": "image",
@@ -20674,9 +20584,9 @@
             ]
           },
           "rect_alt": [
-            599,
+            596,
             178,
-            267,
+            265,
             64
           ]
         },
@@ -20699,9 +20609,9 @@
           "hide_bind": "member.7.selected",
           "hide_eq": 1,
           "rect_alt": [
-            599,
+            596,
             178,
-            267,
+            265,
             64
           ]
         },
@@ -20717,7 +20627,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "member.7.selected",
           "rect_alt": [
-            614,
+            611,
             191,
             8,
             38
@@ -20737,7 +20647,7 @@
           "border": 0,
           "need_bind": "member.7.present",
           "rect_alt": [
-            596,
+            591,
             174,
             274,
             72
@@ -20765,12 +20675,12 @@
           "hide_eq": 1,
           "max_lines": 1,
           "rect_alt": [
-            733,
+            728,
             178,
             0,
             64
           ],
-          "wrap_width_alt": 251
+          "wrap_width_alt": 249
         },
         {
           "type": "label",
@@ -20805,12 +20715,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            733,
+            728,
             178,
             0,
             64
           ],
-          "wrap_width_alt": 248
+          "wrap_width_alt": 246
         },
         {
           "type": "image",
@@ -20844,9 +20754,9 @@
             ]
           },
           "rect_alt": [
-            878,
+            875,
             178,
-            267,
+            265,
             64
           ]
         },
@@ -20869,9 +20779,9 @@
           "hide_bind": "member.8.selected",
           "hide_eq": 1,
           "rect_alt": [
-            878,
+            875,
             178,
-            267,
+            265,
             64
           ]
         },
@@ -20887,7 +20797,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "member.8.selected",
           "rect_alt": [
-            893,
+            890,
             191,
             8,
             38
@@ -20907,7 +20817,7 @@
           "border": 0,
           "need_bind": "member.8.present",
           "rect_alt": [
-            874,
+            871,
             174,
             274,
             72
@@ -20935,12 +20845,12 @@
           "hide_eq": 1,
           "max_lines": 1,
           "rect_alt": [
-            1012,
+            1008,
             178,
             0,
             64
           ],
-          "wrap_width_alt": 251
+          "wrap_width_alt": 249
         },
         {
           "type": "label",
@@ -20975,12 +20885,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            1012,
+            1008,
             178,
             0,
             64
           ],
-          "wrap_width_alt": 248
+          "wrap_width_alt": 246
         },
         {
           "type": "image",
@@ -21014,9 +20924,9 @@
             ]
           },
           "rect_alt": [
-            1157,
+            1155,
             178,
-            267,
+            265,
             64
           ]
         },
@@ -21039,9 +20949,9 @@
           "hide_bind": "member.9.selected",
           "hide_eq": 1,
           "rect_alt": [
-            1157,
+            1155,
             178,
-            267,
+            265,
             64
           ]
         },
@@ -21057,7 +20967,7 @@
           "tint": "#FFFFB63F",
           "need_bind": "member.9.selected",
           "rect_alt": [
-            1172,
+            1170,
             191,
             8,
             38
@@ -21077,7 +20987,7 @@
           "border": 0,
           "need_bind": "member.9.present",
           "rect_alt": [
-            1153,
+            1150,
             174,
             274,
             72
@@ -21105,12 +21015,12 @@
           "hide_eq": 1,
           "max_lines": 1,
           "rect_alt": [
-            1290,
+            1287,
             178,
             0,
             64
           ],
-          "wrap_width_alt": 251
+          "wrap_width_alt": 249
         },
         {
           "type": "label",
@@ -21145,12 +21055,12 @@
           },
           "max_lines": 1,
           "rect_alt": [
-            1290,
+            1287,
             178,
             0,
             64
           ],
-          "wrap_width_alt": 248
+          "wrap_width_alt": 246
         },
         {
           "type": "image",
@@ -21189,12 +21099,12 @@
           "text_min_scale": 5,
           "max_lines": 1,
           "rect_alt": [
-            63,
+            61,
             252,
             1134,
             44
           ],
-          "wrap_width_alt": 1317
+          "wrap_width_alt": 1316
         },
         {
           "type": "label",
@@ -21216,12 +21126,12 @@
           "text_min_scale": 5,
           "max_lines": 1,
           "rect_alt": [
-            63,
+            61,
             252,
             1134,
             44
           ],
-          "wrap_width_alt": 1317
+          "wrap_width_alt": 1316
         },
         {
           "type": "image",
@@ -21240,9 +21150,9 @@
           ],
           "need_bind": "stat.ready",
           "rect_alt": [
-            42,
+            40,
             302,
-            1379,
+            1377,
             362
           ]
         },
@@ -21261,7 +21171,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            54,
+            52,
             318,
             90,
             40
@@ -21282,7 +21192,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            54,
+            52,
             318,
             90,
             40
@@ -21305,9 +21215,9 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            169,
+            167,
             323,
-            800,
+            798,
             32
           ]
         },
@@ -21326,9 +21236,9 @@
           "frame": 0,
           "need_bind": "stat.ready",
           "rect_alt": [
-            172,
+            170,
             326,
-            794,
+            792,
             26
           ]
         },
@@ -21348,7 +21258,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            1070,
+            1067,
             318,
             0,
             40
@@ -21370,7 +21280,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            1070,
+            1067,
             318,
             0,
             40
@@ -21396,7 +21306,7 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            1098,
+            1095,
             318,
             260,
             40
@@ -21423,7 +21333,7 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            1098,
+            1095,
             318,
             260,
             40
@@ -21445,7 +21355,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            54,
+            52,
             378,
             90,
             40
@@ -21466,7 +21376,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            54,
+            52,
             378,
             90,
             40
@@ -21489,9 +21399,9 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            169,
+            167,
             383,
-            800,
+            798,
             32
           ]
         },
@@ -21510,9 +21420,9 @@
           "frame": 0,
           "need_bind": "stat.ready",
           "rect_alt": [
-            172,
+            170,
             386,
-            794,
+            792,
             26
           ]
         },
@@ -21532,7 +21442,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            1070,
+            1067,
             378,
             0,
             40
@@ -21554,7 +21464,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            1070,
+            1067,
             378,
             0,
             40
@@ -21580,7 +21490,7 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            1098,
+            1095,
             378,
             260,
             40
@@ -21607,7 +21517,7 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            1098,
+            1095,
             378,
             260,
             40
@@ -21629,7 +21539,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            54,
+            52,
             438,
             90,
             40
@@ -21650,7 +21560,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            54,
+            52,
             438,
             90,
             40
@@ -21673,9 +21583,9 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            169,
+            167,
             443,
-            800,
+            798,
             32
           ]
         },
@@ -21694,9 +21604,9 @@
           "frame": 0,
           "need_bind": "stat.ready",
           "rect_alt": [
-            172,
+            170,
             446,
-            794,
+            792,
             26
           ]
         },
@@ -21716,7 +21626,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            1070,
+            1067,
             438,
             0,
             40
@@ -21738,7 +21648,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            1070,
+            1067,
             438,
             0,
             40
@@ -21764,7 +21674,7 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            1098,
+            1095,
             438,
             260,
             40
@@ -21791,7 +21701,7 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            1098,
+            1095,
             438,
             260,
             40
@@ -21813,7 +21723,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            54,
+            52,
             498,
             90,
             40
@@ -21834,7 +21744,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            54,
+            52,
             498,
             90,
             40
@@ -21857,9 +21767,9 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            169,
+            167,
             503,
-            800,
+            798,
             32
           ]
         },
@@ -21878,9 +21788,9 @@
           "frame": 0,
           "need_bind": "stat.ready",
           "rect_alt": [
-            172,
+            170,
             506,
-            794,
+            792,
             26
           ]
         },
@@ -21900,7 +21810,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            1070,
+            1067,
             498,
             0,
             40
@@ -21922,7 +21832,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            1070,
+            1067,
             498,
             0,
             40
@@ -21948,7 +21858,7 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            1098,
+            1095,
             498,
             260,
             40
@@ -21975,7 +21885,7 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            1098,
+            1095,
             498,
             260,
             40
@@ -21997,7 +21907,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            54,
+            52,
             558,
             90,
             40
@@ -22018,7 +21928,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            54,
+            52,
             558,
             90,
             40
@@ -22041,9 +21951,9 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            169,
+            167,
             563,
-            800,
+            798,
             32
           ]
         },
@@ -22062,9 +21972,9 @@
           "frame": 0,
           "need_bind": "stat.ready",
           "rect_alt": [
-            172,
+            170,
             566,
-            794,
+            792,
             26
           ]
         },
@@ -22084,7 +21994,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            1070,
+            1067,
             558,
             0,
             40
@@ -22106,7 +22016,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            1070,
+            1067,
             558,
             0,
             40
@@ -22132,7 +22042,7 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            1098,
+            1095,
             558,
             260,
             40
@@ -22159,7 +22069,7 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            1098,
+            1095,
             558,
             260,
             40
@@ -22182,7 +22092,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            54,
+            52,
             614,
             800,
             40
@@ -22204,7 +22114,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            54,
+            52,
             614,
             800,
             40
@@ -22227,9 +22137,9 @@
           ],
           "need_bind": "social.ready",
           "rect_alt": [
-            42,
+            40,
             674,
-            1379,
+            1377,
             76
           ]
         },
@@ -22248,7 +22158,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            86,
+            84,
             690,
             320,
             40
@@ -22269,7 +22179,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            86,
+            84,
             690,
             320,
             40
@@ -22295,12 +22205,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            464,
+            461,
             690,
             420,
             40
           ],
-          "wrap_width_alt": 529
+          "wrap_width_alt": 528
         },
         {
           "type": "label",
@@ -22322,12 +22232,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            464,
+            461,
             690,
             420,
             40
           ],
-          "wrap_width_alt": 529
+          "wrap_width_alt": 528
         },
         {
           "type": "pips",
@@ -22345,7 +22255,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            1017,
+            1013,
             694,
             380,
             32
@@ -22367,7 +22277,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            1017,
+            1013,
             694,
             380,
             32
@@ -22390,9 +22300,9 @@
           ],
           "need_bind": "social.ready",
           "rect_alt": [
-            42,
+            40,
             766,
-            1379,
+            1377,
             76
           ]
         },
@@ -22411,7 +22321,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            86,
+            84,
             782,
             320,
             40
@@ -22432,7 +22342,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            86,
+            84,
             782,
             320,
             40
@@ -22458,12 +22368,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            464,
+            461,
             782,
             420,
             40
           ],
-          "wrap_width_alt": 529
+          "wrap_width_alt": 528
         },
         {
           "type": "label",
@@ -22485,12 +22395,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            464,
+            461,
             782,
             420,
             40
           ],
-          "wrap_width_alt": 529
+          "wrap_width_alt": 528
         },
         {
           "type": "pips",
@@ -22508,7 +22418,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            1017,
+            1013,
             786,
             380,
             32
@@ -22530,7 +22440,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            1017,
+            1013,
             786,
             380,
             32
@@ -22553,9 +22463,9 @@
           ],
           "need_bind": "social.ready",
           "rect_alt": [
-            42,
+            40,
             858,
-            1379,
+            1377,
             76
           ]
         },
@@ -22574,7 +22484,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            86,
+            84,
             874,
             320,
             40
@@ -22595,7 +22505,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            86,
+            84,
             874,
             320,
             40
@@ -22621,12 +22531,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            464,
+            461,
             874,
             420,
             40
           ],
-          "wrap_width_alt": 529
+          "wrap_width_alt": 528
         },
         {
           "type": "label",
@@ -22648,12 +22558,12 @@
           "text_min_scale": 4,
           "max_lines": 1,
           "rect_alt": [
-            464,
+            461,
             874,
             420,
             40
           ],
-          "wrap_width_alt": 529
+          "wrap_width_alt": 528
         },
         {
           "type": "pips",
@@ -22671,7 +22581,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            1017,
+            1013,
             878,
             380,
             32
@@ -22693,7 +22603,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            1017,
+            1013,
             878,
             380,
             32
@@ -22754,13 +22664,7 @@
               1240,
               1080
             ]
-          },
-          "rect_alt": [
-            0,
-            0,
-            33,
-            1080
-          ]
+          }
         },
         {
           "type": "image",
@@ -25085,7 +24989,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            1403,
+            1391,
             18,
             0,
             40
@@ -25111,7 +25015,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            1403,
+            1391,
             18,
             0,
             40
@@ -25133,9 +25037,9 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            55,
+            47,
             982,
-            322,
+            317,
             84
           ]
         },
@@ -25157,9 +25061,9 @@
           "border": 0,
           "italic": true,
           "rect_alt": [
-            55,
+            47,
             982,
-            322,
+            317,
             84
           ]
         },
@@ -25177,7 +25081,7 @@
           "bind_text": "status",
           "need_bind": "live.ready",
           "rect_alt": [
-            397,
+            384,
             1012,
             880,
             32
@@ -25205,7 +25109,7 @@
             0,
             60
           ],
-          "wrap_width_alt": 1249
+          "wrap_width_alt": 1247
         },
         {
           "type": "label",
@@ -25223,7 +25127,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            67,
+            59,
             700,
             1192,
             40
@@ -25245,7 +25149,7 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            67,
+            59,
             700,
             1192,
             40
@@ -25268,9 +25172,9 @@
           ],
           "need_bind": "cal.ready",
           "rect_alt": [
-            55,
+            47,
             98,
-            262,
+            257,
             84
           ]
         },
@@ -25294,9 +25198,9 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            55,
+            47,
             98,
-            262,
+            257,
             84
           ]
         },
@@ -25320,9 +25224,9 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            55,
+            47,
             98,
-            262,
+            257,
             84
           ]
         },
@@ -25343,9 +25247,9 @@
           ],
           "need_bind": "cal.ready",
           "rect_alt": [
-            1164,
+            1155,
             98,
-            252,
+            248,
             84
           ]
         },
@@ -25369,9 +25273,9 @@
           "hide_bind": "ui.route",
           "hide_eq": 1,
           "rect_alt": [
-            1164,
+            1155,
             98,
-            252,
+            248,
             84
           ]
         },
@@ -25395,9 +25299,9 @@
           "hide_bind": "ui.route",
           "hide_eq": 0,
           "rect_alt": [
-            1164,
+            1155,
             98,
-            252,
+            248,
             84
           ]
         },
@@ -25419,9 +25323,9 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            509,
+            511,
             110,
-            422,
+            417,
             60
           ]
         },
@@ -25442,7 +25346,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            105,
+            95,
             190,
             95,
             28
@@ -25460,7 +25364,7 @@
           "tint": "#FF2C5A8C",
           "need_bind": "cal.ready",
           "rect_alt": [
-            300,
+            287,
             190,
             95,
             28
@@ -25478,7 +25382,7 @@
           "tint": "#FF2C5A8C",
           "need_bind": "cal.ready",
           "rect_alt": [
-            495,
+            486,
             190,
             95,
             28
@@ -25496,7 +25400,7 @@
           "tint": "#FF2C5A8C",
           "need_bind": "cal.ready",
           "rect_alt": [
-            690,
+            679,
             190,
             95,
             28
@@ -25514,7 +25418,7 @@
           "tint": "#FF2C5A8C",
           "need_bind": "cal.ready",
           "rect_alt": [
-            885,
+            871,
             190,
             95,
             28
@@ -25532,7 +25436,7 @@
           "tint": "#FF2C5A8C",
           "need_bind": "cal.ready",
           "rect_alt": [
-            1079,
+            1070,
             190,
             95,
             28
@@ -25550,7 +25454,7 @@
           "tint": "#FF2C5A8C",
           "need_bind": "cal.ready",
           "rect_alt": [
-            1274,
+            1262,
             190,
             95,
             28
@@ -25573,9 +25477,9 @@
           ],
           "need_bind": "cal.0.present",
           "rect_alt": [
-            55,
+            47,
             228,
-            183,
+            180,
             91
           ]
         },
@@ -25596,9 +25500,9 @@
           ],
           "need_bind": "cal.0.today",
           "rect_alt": [
-            55,
+            47,
             228,
-            183,
+            180,
             91
           ]
         },
@@ -25618,7 +25522,7 @@
           "hide_bind": "cal.0.today",
           "hide_eq": 1,
           "rect_alt": [
-            71,
+            62,
             238,
             140,
             44
@@ -25640,7 +25544,7 @@
           "hide_bind": "cal.0.today",
           "hide_eq": 1,
           "rect_alt": [
-            76,
+            67,
             238,
             140,
             44
@@ -25660,7 +25564,7 @@
           "bind_text": "cal.0.text",
           "need_bind": "cal.0.today",
           "rect_alt": [
-            71,
+            62,
             238,
             140,
             44
@@ -25683,7 +25587,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            184,
+            174,
             274,
             44,
             36
@@ -25706,9 +25610,9 @@
           ],
           "need_bind": "cal.1.present",
           "rect_alt": [
-            250,
+            239,
             228,
-            182,
+            180,
             91
           ]
         },
@@ -25729,9 +25633,9 @@
           ],
           "need_bind": "cal.1.today",
           "rect_alt": [
-            250,
+            239,
             228,
-            182,
+            180,
             91
           ]
         },
@@ -25751,7 +25655,7 @@
           "hide_bind": "cal.1.today",
           "hide_eq": 1,
           "rect_alt": [
-            266,
+            254,
             238,
             140,
             44
@@ -25773,7 +25677,7 @@
           "hide_bind": "cal.1.today",
           "hide_eq": 1,
           "rect_alt": [
-            271,
+            259,
             238,
             140,
             44
@@ -25793,7 +25697,7 @@
           "bind_text": "cal.1.text",
           "need_bind": "cal.1.today",
           "rect_alt": [
-            266,
+            254,
             238,
             140,
             44
@@ -25816,7 +25720,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            379,
+            366,
             274,
             44,
             36
@@ -25839,9 +25743,9 @@
           ],
           "need_bind": "cal.2.present",
           "rect_alt": [
-            445,
+            438,
             228,
-            182,
+            180,
             91
           ]
         },
@@ -25862,9 +25766,9 @@
           ],
           "need_bind": "cal.2.today",
           "rect_alt": [
-            445,
+            438,
             228,
-            182,
+            180,
             91
           ]
         },
@@ -25884,7 +25788,7 @@
           "hide_bind": "cal.2.today",
           "hide_eq": 1,
           "rect_alt": [
-            460,
+            454,
             238,
             140,
             44
@@ -25906,7 +25810,7 @@
           "hide_bind": "cal.2.today",
           "hide_eq": 1,
           "rect_alt": [
-            466,
+            459,
             238,
             140,
             44
@@ -25926,7 +25830,7 @@
           "bind_text": "cal.2.text",
           "need_bind": "cal.2.today",
           "rect_alt": [
-            460,
+            454,
             238,
             140,
             44
@@ -25949,7 +25853,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            574,
+            565,
             274,
             44,
             36
@@ -25972,9 +25876,9 @@
           ],
           "need_bind": "cal.3.present",
           "rect_alt": [
-            639,
+            630,
             228,
-            183,
+            180,
             91
           ]
         },
@@ -25995,9 +25899,9 @@
           ],
           "need_bind": "cal.3.today",
           "rect_alt": [
-            639,
+            630,
             228,
-            183,
+            180,
             91
           ]
         },
@@ -26017,7 +25921,7 @@
           "hide_bind": "cal.3.today",
           "hide_eq": 1,
           "rect_alt": [
-            655,
+            646,
             238,
             140,
             44
@@ -26039,7 +25943,7 @@
           "hide_bind": "cal.3.today",
           "hide_eq": 1,
           "rect_alt": [
-            661,
+            651,
             238,
             140,
             44
@@ -26059,7 +25963,7 @@
           "bind_text": "cal.3.text",
           "need_bind": "cal.3.today",
           "rect_alt": [
-            655,
+            646,
             238,
             140,
             44
@@ -26082,7 +25986,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            769,
+            758,
             274,
             44,
             36
@@ -26105,9 +26009,9 @@
           ],
           "need_bind": "cal.4.present",
           "rect_alt": [
-            834,
+            822,
             228,
-            183,
+            180,
             91
           ]
         },
@@ -26128,9 +26032,9 @@
           ],
           "need_bind": "cal.4.today",
           "rect_alt": [
-            834,
+            822,
             228,
-            183,
+            180,
             91
           ]
         },
@@ -26150,7 +26054,7 @@
           "hide_bind": "cal.4.today",
           "hide_eq": 1,
           "rect_alt": [
-            850,
+            838,
             238,
             140,
             44
@@ -26172,7 +26076,7 @@
           "hide_bind": "cal.4.today",
           "hide_eq": 1,
           "rect_alt": [
-            856,
+            843,
             238,
             140,
             44
@@ -26192,7 +26096,7 @@
           "bind_text": "cal.4.text",
           "need_bind": "cal.4.today",
           "rect_alt": [
-            850,
+            838,
             238,
             140,
             44
@@ -26215,7 +26119,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            964,
+            950,
             274,
             44,
             36
@@ -26238,9 +26142,9 @@
           ],
           "need_bind": "cal.5.present",
           "rect_alt": [
-            1029,
+            1021,
             228,
-            183,
+            181,
             91
           ]
         },
@@ -26261,9 +26165,9 @@
           ],
           "need_bind": "cal.5.today",
           "rect_alt": [
-            1029,
+            1021,
             228,
-            183,
+            181,
             91
           ]
         },
@@ -26283,7 +26187,7 @@
           "hide_bind": "cal.5.today",
           "hide_eq": 1,
           "rect_alt": [
-            1045,
+            1037,
             238,
             140,
             44
@@ -26305,7 +26209,7 @@
           "hide_bind": "cal.5.today",
           "hide_eq": 1,
           "rect_alt": [
-            1050,
+            1042,
             238,
             140,
             44
@@ -26325,7 +26229,7 @@
           "bind_text": "cal.5.text",
           "need_bind": "cal.5.today",
           "rect_alt": [
-            1045,
+            1037,
             238,
             140,
             44
@@ -26348,7 +26252,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            1158,
+            1149,
             274,
             44,
             36
@@ -26371,9 +26275,9 @@
           ],
           "need_bind": "cal.6.present",
           "rect_alt": [
-            1224,
+            1213,
             228,
-            182,
+            181,
             91
           ]
         },
@@ -26394,9 +26298,9 @@
           ],
           "need_bind": "cal.6.today",
           "rect_alt": [
-            1224,
+            1213,
             228,
-            182,
+            181,
             91
           ]
         },
@@ -26416,7 +26320,7 @@
           "hide_bind": "cal.6.today",
           "hide_eq": 1,
           "rect_alt": [
-            1240,
+            1229,
             238,
             140,
             44
@@ -26438,7 +26342,7 @@
           "hide_bind": "cal.6.today",
           "hide_eq": 1,
           "rect_alt": [
-            1245,
+            1234,
             238,
             140,
             44
@@ -26458,7 +26362,7 @@
           "bind_text": "cal.6.text",
           "need_bind": "cal.6.today",
           "rect_alt": [
-            1240,
+            1229,
             238,
             140,
             44
@@ -26481,7 +26385,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            1353,
+            1341,
             274,
             44,
             36
@@ -26504,9 +26408,9 @@
           ],
           "need_bind": "cal.7.present",
           "rect_alt": [
-            55,
+            47,
             328,
-            183,
+            180,
             91
           ]
         },
@@ -26527,9 +26431,9 @@
           ],
           "need_bind": "cal.7.today",
           "rect_alt": [
-            55,
+            47,
             328,
-            183,
+            180,
             91
           ]
         },
@@ -26549,7 +26453,7 @@
           "hide_bind": "cal.7.today",
           "hide_eq": 1,
           "rect_alt": [
-            71,
+            62,
             338,
             140,
             44
@@ -26571,7 +26475,7 @@
           "hide_bind": "cal.7.today",
           "hide_eq": 1,
           "rect_alt": [
-            76,
+            67,
             338,
             140,
             44
@@ -26591,7 +26495,7 @@
           "bind_text": "cal.7.text",
           "need_bind": "cal.7.today",
           "rect_alt": [
-            71,
+            62,
             338,
             140,
             44
@@ -26614,7 +26518,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            184,
+            174,
             374,
             44,
             36
@@ -26637,9 +26541,9 @@
           ],
           "need_bind": "cal.8.present",
           "rect_alt": [
-            250,
+            239,
             328,
-            182,
+            180,
             91
           ]
         },
@@ -26660,9 +26564,9 @@
           ],
           "need_bind": "cal.8.today",
           "rect_alt": [
-            250,
+            239,
             328,
-            182,
+            180,
             91
           ]
         },
@@ -26682,7 +26586,7 @@
           "hide_bind": "cal.8.today",
           "hide_eq": 1,
           "rect_alt": [
-            266,
+            254,
             338,
             140,
             44
@@ -26704,7 +26608,7 @@
           "hide_bind": "cal.8.today",
           "hide_eq": 1,
           "rect_alt": [
-            271,
+            259,
             338,
             140,
             44
@@ -26724,7 +26628,7 @@
           "bind_text": "cal.8.text",
           "need_bind": "cal.8.today",
           "rect_alt": [
-            266,
+            254,
             338,
             140,
             44
@@ -26747,7 +26651,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            379,
+            366,
             374,
             44,
             36
@@ -26770,9 +26674,9 @@
           ],
           "need_bind": "cal.9.present",
           "rect_alt": [
-            445,
+            438,
             328,
-            182,
+            180,
             91
           ]
         },
@@ -26793,9 +26697,9 @@
           ],
           "need_bind": "cal.9.today",
           "rect_alt": [
-            445,
+            438,
             328,
-            182,
+            180,
             91
           ]
         },
@@ -26815,7 +26719,7 @@
           "hide_bind": "cal.9.today",
           "hide_eq": 1,
           "rect_alt": [
-            460,
+            454,
             338,
             140,
             44
@@ -26837,7 +26741,7 @@
           "hide_bind": "cal.9.today",
           "hide_eq": 1,
           "rect_alt": [
-            466,
+            459,
             338,
             140,
             44
@@ -26857,7 +26761,7 @@
           "bind_text": "cal.9.text",
           "need_bind": "cal.9.today",
           "rect_alt": [
-            460,
+            454,
             338,
             140,
             44
@@ -26880,7 +26784,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            574,
+            565,
             374,
             44,
             36
@@ -26903,9 +26807,9 @@
           ],
           "need_bind": "cal.10.present",
           "rect_alt": [
-            639,
+            630,
             328,
-            183,
+            180,
             91
           ]
         },
@@ -26926,9 +26830,9 @@
           ],
           "need_bind": "cal.10.today",
           "rect_alt": [
-            639,
+            630,
             328,
-            183,
+            180,
             91
           ]
         },
@@ -26948,7 +26852,7 @@
           "hide_bind": "cal.10.today",
           "hide_eq": 1,
           "rect_alt": [
-            655,
+            646,
             338,
             140,
             44
@@ -26970,7 +26874,7 @@
           "hide_bind": "cal.10.today",
           "hide_eq": 1,
           "rect_alt": [
-            661,
+            651,
             338,
             140,
             44
@@ -26990,7 +26894,7 @@
           "bind_text": "cal.10.text",
           "need_bind": "cal.10.today",
           "rect_alt": [
-            655,
+            646,
             338,
             140,
             44
@@ -27013,7 +26917,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            769,
+            758,
             374,
             44,
             36
@@ -27036,9 +26940,9 @@
           ],
           "need_bind": "cal.11.present",
           "rect_alt": [
-            834,
+            822,
             328,
-            183,
+            180,
             91
           ]
         },
@@ -27059,9 +26963,9 @@
           ],
           "need_bind": "cal.11.today",
           "rect_alt": [
-            834,
+            822,
             328,
-            183,
+            180,
             91
           ]
         },
@@ -27081,7 +26985,7 @@
           "hide_bind": "cal.11.today",
           "hide_eq": 1,
           "rect_alt": [
-            850,
+            838,
             338,
             140,
             44
@@ -27103,7 +27007,7 @@
           "hide_bind": "cal.11.today",
           "hide_eq": 1,
           "rect_alt": [
-            856,
+            843,
             338,
             140,
             44
@@ -27123,7 +27027,7 @@
           "bind_text": "cal.11.text",
           "need_bind": "cal.11.today",
           "rect_alt": [
-            850,
+            838,
             338,
             140,
             44
@@ -27146,7 +27050,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            964,
+            950,
             374,
             44,
             36
@@ -27169,9 +27073,9 @@
           ],
           "need_bind": "cal.12.present",
           "rect_alt": [
-            1029,
+            1021,
             328,
-            183,
+            181,
             91
           ]
         },
@@ -27192,9 +27096,9 @@
           ],
           "need_bind": "cal.12.today",
           "rect_alt": [
-            1029,
+            1021,
             328,
-            183,
+            181,
             91
           ]
         },
@@ -27214,7 +27118,7 @@
           "hide_bind": "cal.12.today",
           "hide_eq": 1,
           "rect_alt": [
-            1045,
+            1037,
             338,
             140,
             44
@@ -27236,7 +27140,7 @@
           "hide_bind": "cal.12.today",
           "hide_eq": 1,
           "rect_alt": [
-            1050,
+            1042,
             338,
             140,
             44
@@ -27256,7 +27160,7 @@
           "bind_text": "cal.12.text",
           "need_bind": "cal.12.today",
           "rect_alt": [
-            1045,
+            1037,
             338,
             140,
             44
@@ -27279,7 +27183,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            1158,
+            1149,
             374,
             44,
             36
@@ -27302,9 +27206,9 @@
           ],
           "need_bind": "cal.13.present",
           "rect_alt": [
-            1224,
+            1213,
             328,
-            182,
+            181,
             91
           ]
         },
@@ -27325,9 +27229,9 @@
           ],
           "need_bind": "cal.13.today",
           "rect_alt": [
-            1224,
+            1213,
             328,
-            182,
+            181,
             91
           ]
         },
@@ -27347,7 +27251,7 @@
           "hide_bind": "cal.13.today",
           "hide_eq": 1,
           "rect_alt": [
-            1240,
+            1229,
             338,
             140,
             44
@@ -27369,7 +27273,7 @@
           "hide_bind": "cal.13.today",
           "hide_eq": 1,
           "rect_alt": [
-            1245,
+            1234,
             338,
             140,
             44
@@ -27389,7 +27293,7 @@
           "bind_text": "cal.13.text",
           "need_bind": "cal.13.today",
           "rect_alt": [
-            1240,
+            1229,
             338,
             140,
             44
@@ -27412,7 +27316,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            1353,
+            1341,
             374,
             44,
             36
@@ -27435,9 +27339,9 @@
           ],
           "need_bind": "cal.14.present",
           "rect_alt": [
-            55,
+            47,
             428,
-            183,
+            180,
             91
           ]
         },
@@ -27458,9 +27362,9 @@
           ],
           "need_bind": "cal.14.today",
           "rect_alt": [
-            55,
+            47,
             428,
-            183,
+            180,
             91
           ]
         },
@@ -27480,7 +27384,7 @@
           "hide_bind": "cal.14.today",
           "hide_eq": 1,
           "rect_alt": [
-            71,
+            62,
             438,
             140,
             44
@@ -27502,7 +27406,7 @@
           "hide_bind": "cal.14.today",
           "hide_eq": 1,
           "rect_alt": [
-            76,
+            67,
             438,
             140,
             44
@@ -27522,7 +27426,7 @@
           "bind_text": "cal.14.text",
           "need_bind": "cal.14.today",
           "rect_alt": [
-            71,
+            62,
             438,
             140,
             44
@@ -27545,7 +27449,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            184,
+            174,
             474,
             44,
             36
@@ -27568,9 +27472,9 @@
           ],
           "need_bind": "cal.15.present",
           "rect_alt": [
-            250,
+            239,
             428,
-            182,
+            180,
             91
           ]
         },
@@ -27591,9 +27495,9 @@
           ],
           "need_bind": "cal.15.today",
           "rect_alt": [
-            250,
+            239,
             428,
-            182,
+            180,
             91
           ]
         },
@@ -27613,7 +27517,7 @@
           "hide_bind": "cal.15.today",
           "hide_eq": 1,
           "rect_alt": [
-            266,
+            254,
             438,
             140,
             44
@@ -27635,7 +27539,7 @@
           "hide_bind": "cal.15.today",
           "hide_eq": 1,
           "rect_alt": [
-            271,
+            259,
             438,
             140,
             44
@@ -27655,7 +27559,7 @@
           "bind_text": "cal.15.text",
           "need_bind": "cal.15.today",
           "rect_alt": [
-            266,
+            254,
             438,
             140,
             44
@@ -27678,7 +27582,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            379,
+            366,
             474,
             44,
             36
@@ -27701,9 +27605,9 @@
           ],
           "need_bind": "cal.16.present",
           "rect_alt": [
-            445,
+            438,
             428,
-            182,
+            180,
             91
           ]
         },
@@ -27724,9 +27628,9 @@
           ],
           "need_bind": "cal.16.today",
           "rect_alt": [
-            445,
+            438,
             428,
-            182,
+            180,
             91
           ]
         },
@@ -27746,7 +27650,7 @@
           "hide_bind": "cal.16.today",
           "hide_eq": 1,
           "rect_alt": [
-            460,
+            454,
             438,
             140,
             44
@@ -27768,7 +27672,7 @@
           "hide_bind": "cal.16.today",
           "hide_eq": 1,
           "rect_alt": [
-            466,
+            459,
             438,
             140,
             44
@@ -27788,7 +27692,7 @@
           "bind_text": "cal.16.text",
           "need_bind": "cal.16.today",
           "rect_alt": [
-            460,
+            454,
             438,
             140,
             44
@@ -27811,7 +27715,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            574,
+            565,
             474,
             44,
             36
@@ -27834,9 +27738,9 @@
           ],
           "need_bind": "cal.17.present",
           "rect_alt": [
-            639,
+            630,
             428,
-            183,
+            180,
             91
           ]
         },
@@ -27857,9 +27761,9 @@
           ],
           "need_bind": "cal.17.today",
           "rect_alt": [
-            639,
+            630,
             428,
-            183,
+            180,
             91
           ]
         },
@@ -27879,7 +27783,7 @@
           "hide_bind": "cal.17.today",
           "hide_eq": 1,
           "rect_alt": [
-            655,
+            646,
             438,
             140,
             44
@@ -27901,7 +27805,7 @@
           "hide_bind": "cal.17.today",
           "hide_eq": 1,
           "rect_alt": [
-            661,
+            651,
             438,
             140,
             44
@@ -27921,7 +27825,7 @@
           "bind_text": "cal.17.text",
           "need_bind": "cal.17.today",
           "rect_alt": [
-            655,
+            646,
             438,
             140,
             44
@@ -27944,7 +27848,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            769,
+            758,
             474,
             44,
             36
@@ -27967,9 +27871,9 @@
           ],
           "need_bind": "cal.18.present",
           "rect_alt": [
-            834,
+            822,
             428,
-            183,
+            180,
             91
           ]
         },
@@ -27990,9 +27894,9 @@
           ],
           "need_bind": "cal.18.today",
           "rect_alt": [
-            834,
+            822,
             428,
-            183,
+            180,
             91
           ]
         },
@@ -28012,7 +27916,7 @@
           "hide_bind": "cal.18.today",
           "hide_eq": 1,
           "rect_alt": [
-            850,
+            838,
             438,
             140,
             44
@@ -28034,7 +27938,7 @@
           "hide_bind": "cal.18.today",
           "hide_eq": 1,
           "rect_alt": [
-            856,
+            843,
             438,
             140,
             44
@@ -28054,7 +27958,7 @@
           "bind_text": "cal.18.text",
           "need_bind": "cal.18.today",
           "rect_alt": [
-            850,
+            838,
             438,
             140,
             44
@@ -28077,7 +27981,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            964,
+            950,
             474,
             44,
             36
@@ -28100,9 +28004,9 @@
           ],
           "need_bind": "cal.19.present",
           "rect_alt": [
-            1029,
+            1021,
             428,
-            183,
+            181,
             91
           ]
         },
@@ -28123,9 +28027,9 @@
           ],
           "need_bind": "cal.19.today",
           "rect_alt": [
-            1029,
+            1021,
             428,
-            183,
+            181,
             91
           ]
         },
@@ -28145,7 +28049,7 @@
           "hide_bind": "cal.19.today",
           "hide_eq": 1,
           "rect_alt": [
-            1045,
+            1037,
             438,
             140,
             44
@@ -28167,7 +28071,7 @@
           "hide_bind": "cal.19.today",
           "hide_eq": 1,
           "rect_alt": [
-            1050,
+            1042,
             438,
             140,
             44
@@ -28187,7 +28091,7 @@
           "bind_text": "cal.19.text",
           "need_bind": "cal.19.today",
           "rect_alt": [
-            1045,
+            1037,
             438,
             140,
             44
@@ -28210,7 +28114,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            1158,
+            1149,
             474,
             44,
             36
@@ -28233,9 +28137,9 @@
           ],
           "need_bind": "cal.20.present",
           "rect_alt": [
-            1224,
+            1213,
             428,
-            182,
+            181,
             91
           ]
         },
@@ -28256,9 +28160,9 @@
           ],
           "need_bind": "cal.20.today",
           "rect_alt": [
-            1224,
+            1213,
             428,
-            182,
+            181,
             91
           ]
         },
@@ -28278,7 +28182,7 @@
           "hide_bind": "cal.20.today",
           "hide_eq": 1,
           "rect_alt": [
-            1240,
+            1229,
             438,
             140,
             44
@@ -28300,7 +28204,7 @@
           "hide_bind": "cal.20.today",
           "hide_eq": 1,
           "rect_alt": [
-            1245,
+            1234,
             438,
             140,
             44
@@ -28320,7 +28224,7 @@
           "bind_text": "cal.20.text",
           "need_bind": "cal.20.today",
           "rect_alt": [
-            1240,
+            1229,
             438,
             140,
             44
@@ -28343,7 +28247,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            1353,
+            1341,
             474,
             44,
             36
@@ -28366,9 +28270,9 @@
           ],
           "need_bind": "cal.21.present",
           "rect_alt": [
-            55,
+            47,
             528,
-            183,
+            180,
             91
           ]
         },
@@ -28389,9 +28293,9 @@
           ],
           "need_bind": "cal.21.today",
           "rect_alt": [
-            55,
+            47,
             528,
-            183,
+            180,
             91
           ]
         },
@@ -28411,7 +28315,7 @@
           "hide_bind": "cal.21.today",
           "hide_eq": 1,
           "rect_alt": [
-            71,
+            62,
             538,
             140,
             44
@@ -28433,7 +28337,7 @@
           "hide_bind": "cal.21.today",
           "hide_eq": 1,
           "rect_alt": [
-            76,
+            67,
             538,
             140,
             44
@@ -28453,7 +28357,7 @@
           "bind_text": "cal.21.text",
           "need_bind": "cal.21.today",
           "rect_alt": [
-            71,
+            62,
             538,
             140,
             44
@@ -28476,7 +28380,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            184,
+            174,
             574,
             44,
             36
@@ -28499,9 +28403,9 @@
           ],
           "need_bind": "cal.22.present",
           "rect_alt": [
-            250,
+            239,
             528,
-            182,
+            180,
             91
           ]
         },
@@ -28522,9 +28426,9 @@
           ],
           "need_bind": "cal.22.today",
           "rect_alt": [
-            250,
+            239,
             528,
-            182,
+            180,
             91
           ]
         },
@@ -28544,7 +28448,7 @@
           "hide_bind": "cal.22.today",
           "hide_eq": 1,
           "rect_alt": [
-            266,
+            254,
             538,
             140,
             44
@@ -28566,7 +28470,7 @@
           "hide_bind": "cal.22.today",
           "hide_eq": 1,
           "rect_alt": [
-            271,
+            259,
             538,
             140,
             44
@@ -28586,7 +28490,7 @@
           "bind_text": "cal.22.text",
           "need_bind": "cal.22.today",
           "rect_alt": [
-            266,
+            254,
             538,
             140,
             44
@@ -28609,7 +28513,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            379,
+            366,
             574,
             44,
             36
@@ -28632,9 +28536,9 @@
           ],
           "need_bind": "cal.23.present",
           "rect_alt": [
-            445,
+            438,
             528,
-            182,
+            180,
             91
           ]
         },
@@ -28655,9 +28559,9 @@
           ],
           "need_bind": "cal.23.today",
           "rect_alt": [
-            445,
+            438,
             528,
-            182,
+            180,
             91
           ]
         },
@@ -28677,7 +28581,7 @@
           "hide_bind": "cal.23.today",
           "hide_eq": 1,
           "rect_alt": [
-            460,
+            454,
             538,
             140,
             44
@@ -28699,7 +28603,7 @@
           "hide_bind": "cal.23.today",
           "hide_eq": 1,
           "rect_alt": [
-            466,
+            459,
             538,
             140,
             44
@@ -28719,7 +28623,7 @@
           "bind_text": "cal.23.text",
           "need_bind": "cal.23.today",
           "rect_alt": [
-            460,
+            454,
             538,
             140,
             44
@@ -28742,7 +28646,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            574,
+            565,
             574,
             44,
             36
@@ -28765,9 +28669,9 @@
           ],
           "need_bind": "cal.24.present",
           "rect_alt": [
-            639,
+            630,
             528,
-            183,
+            180,
             91
           ]
         },
@@ -28788,9 +28692,9 @@
           ],
           "need_bind": "cal.24.today",
           "rect_alt": [
-            639,
+            630,
             528,
-            183,
+            180,
             91
           ]
         },
@@ -28810,7 +28714,7 @@
           "hide_bind": "cal.24.today",
           "hide_eq": 1,
           "rect_alt": [
-            655,
+            646,
             538,
             140,
             44
@@ -28832,7 +28736,7 @@
           "hide_bind": "cal.24.today",
           "hide_eq": 1,
           "rect_alt": [
-            661,
+            651,
             538,
             140,
             44
@@ -28852,7 +28756,7 @@
           "bind_text": "cal.24.text",
           "need_bind": "cal.24.today",
           "rect_alt": [
-            655,
+            646,
             538,
             140,
             44
@@ -28875,7 +28779,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            769,
+            758,
             574,
             44,
             36
@@ -28898,9 +28802,9 @@
           ],
           "need_bind": "cal.25.present",
           "rect_alt": [
-            834,
+            822,
             528,
-            183,
+            180,
             91
           ]
         },
@@ -28921,9 +28825,9 @@
           ],
           "need_bind": "cal.25.today",
           "rect_alt": [
-            834,
+            822,
             528,
-            183,
+            180,
             91
           ]
         },
@@ -28943,7 +28847,7 @@
           "hide_bind": "cal.25.today",
           "hide_eq": 1,
           "rect_alt": [
-            850,
+            838,
             538,
             140,
             44
@@ -28965,7 +28869,7 @@
           "hide_bind": "cal.25.today",
           "hide_eq": 1,
           "rect_alt": [
-            856,
+            843,
             538,
             140,
             44
@@ -28985,7 +28889,7 @@
           "bind_text": "cal.25.text",
           "need_bind": "cal.25.today",
           "rect_alt": [
-            850,
+            838,
             538,
             140,
             44
@@ -29008,7 +28912,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            964,
+            950,
             574,
             44,
             36
@@ -29031,9 +28935,9 @@
           ],
           "need_bind": "cal.26.present",
           "rect_alt": [
-            1029,
+            1021,
             528,
-            183,
+            181,
             91
           ]
         },
@@ -29054,9 +28958,9 @@
           ],
           "need_bind": "cal.26.today",
           "rect_alt": [
-            1029,
+            1021,
             528,
-            183,
+            181,
             91
           ]
         },
@@ -29076,7 +28980,7 @@
           "hide_bind": "cal.26.today",
           "hide_eq": 1,
           "rect_alt": [
-            1045,
+            1037,
             538,
             140,
             44
@@ -29098,7 +29002,7 @@
           "hide_bind": "cal.26.today",
           "hide_eq": 1,
           "rect_alt": [
-            1050,
+            1042,
             538,
             140,
             44
@@ -29118,7 +29022,7 @@
           "bind_text": "cal.26.text",
           "need_bind": "cal.26.today",
           "rect_alt": [
-            1045,
+            1037,
             538,
             140,
             44
@@ -29141,7 +29045,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            1158,
+            1149,
             574,
             44,
             36
@@ -29164,9 +29068,9 @@
           ],
           "need_bind": "cal.27.present",
           "rect_alt": [
-            1224,
+            1213,
             528,
-            182,
+            181,
             91
           ]
         },
@@ -29187,9 +29091,9 @@
           ],
           "need_bind": "cal.27.today",
           "rect_alt": [
-            1224,
+            1213,
             528,
-            182,
+            181,
             91
           ]
         },
@@ -29209,7 +29113,7 @@
           "hide_bind": "cal.27.today",
           "hide_eq": 1,
           "rect_alt": [
-            1240,
+            1229,
             538,
             140,
             44
@@ -29231,7 +29135,7 @@
           "hide_bind": "cal.27.today",
           "hide_eq": 1,
           "rect_alt": [
-            1245,
+            1234,
             538,
             140,
             44
@@ -29251,7 +29155,7 @@
           "bind_text": "cal.27.text",
           "need_bind": "cal.27.today",
           "rect_alt": [
-            1240,
+            1229,
             538,
             140,
             44
@@ -29274,7 +29178,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            1353,
+            1341,
             574,
             44,
             36
@@ -29297,9 +29201,9 @@
           ],
           "need_bind": "cal.28.present",
           "rect_alt": [
-            55,
+            47,
             628,
-            183,
+            180,
             91
           ]
         },
@@ -29320,9 +29224,9 @@
           ],
           "need_bind": "cal.28.today",
           "rect_alt": [
-            55,
+            47,
             628,
-            183,
+            180,
             91
           ]
         },
@@ -29342,7 +29246,7 @@
           "hide_bind": "cal.28.today",
           "hide_eq": 1,
           "rect_alt": [
-            71,
+            62,
             638,
             140,
             44
@@ -29364,7 +29268,7 @@
           "hide_bind": "cal.28.today",
           "hide_eq": 1,
           "rect_alt": [
-            76,
+            67,
             638,
             140,
             44
@@ -29384,7 +29288,7 @@
           "bind_text": "cal.28.text",
           "need_bind": "cal.28.today",
           "rect_alt": [
-            71,
+            62,
             638,
             140,
             44
@@ -29407,7 +29311,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            184,
+            174,
             674,
             44,
             36
@@ -29430,9 +29334,9 @@
           ],
           "need_bind": "cal.29.present",
           "rect_alt": [
-            250,
+            239,
             628,
-            182,
+            180,
             91
           ]
         },
@@ -29453,9 +29357,9 @@
           ],
           "need_bind": "cal.29.today",
           "rect_alt": [
-            250,
+            239,
             628,
-            182,
+            180,
             91
           ]
         },
@@ -29475,7 +29379,7 @@
           "hide_bind": "cal.29.today",
           "hide_eq": 1,
           "rect_alt": [
-            266,
+            254,
             638,
             140,
             44
@@ -29497,7 +29401,7 @@
           "hide_bind": "cal.29.today",
           "hide_eq": 1,
           "rect_alt": [
-            271,
+            259,
             638,
             140,
             44
@@ -29517,7 +29421,7 @@
           "bind_text": "cal.29.text",
           "need_bind": "cal.29.today",
           "rect_alt": [
-            266,
+            254,
             638,
             140,
             44
@@ -29540,7 +29444,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            379,
+            366,
             674,
             44,
             36
@@ -29563,9 +29467,9 @@
           ],
           "need_bind": "cal.30.present",
           "rect_alt": [
-            445,
+            438,
             628,
-            182,
+            180,
             91
           ]
         },
@@ -29586,9 +29490,9 @@
           ],
           "need_bind": "cal.30.today",
           "rect_alt": [
-            445,
+            438,
             628,
-            182,
+            180,
             91
           ]
         },
@@ -29608,7 +29512,7 @@
           "hide_bind": "cal.30.today",
           "hide_eq": 1,
           "rect_alt": [
-            460,
+            454,
             638,
             140,
             44
@@ -29630,7 +29534,7 @@
           "hide_bind": "cal.30.today",
           "hide_eq": 1,
           "rect_alt": [
-            466,
+            459,
             638,
             140,
             44
@@ -29650,7 +29554,7 @@
           "bind_text": "cal.30.text",
           "need_bind": "cal.30.today",
           "rect_alt": [
-            460,
+            454,
             638,
             140,
             44
@@ -29673,7 +29577,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            574,
+            565,
             674,
             44,
             36
@@ -29696,9 +29600,9 @@
           ],
           "need_bind": "cal.31.present",
           "rect_alt": [
-            639,
+            630,
             628,
-            183,
+            180,
             91
           ]
         },
@@ -29719,9 +29623,9 @@
           ],
           "need_bind": "cal.31.today",
           "rect_alt": [
-            639,
+            630,
             628,
-            183,
+            180,
             91
           ]
         },
@@ -29741,7 +29645,7 @@
           "hide_bind": "cal.31.today",
           "hide_eq": 1,
           "rect_alt": [
-            655,
+            646,
             638,
             140,
             44
@@ -29763,7 +29667,7 @@
           "hide_bind": "cal.31.today",
           "hide_eq": 1,
           "rect_alt": [
-            661,
+            651,
             638,
             140,
             44
@@ -29783,7 +29687,7 @@
           "bind_text": "cal.31.text",
           "need_bind": "cal.31.today",
           "rect_alt": [
-            655,
+            646,
             638,
             140,
             44
@@ -29806,7 +29710,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            769,
+            758,
             674,
             44,
             36
@@ -29829,9 +29733,9 @@
           ],
           "need_bind": "cal.32.present",
           "rect_alt": [
-            834,
+            822,
             628,
-            183,
+            180,
             91
           ]
         },
@@ -29852,9 +29756,9 @@
           ],
           "need_bind": "cal.32.today",
           "rect_alt": [
-            834,
+            822,
             628,
-            183,
+            180,
             91
           ]
         },
@@ -29874,7 +29778,7 @@
           "hide_bind": "cal.32.today",
           "hide_eq": 1,
           "rect_alt": [
-            850,
+            838,
             638,
             140,
             44
@@ -29896,7 +29800,7 @@
           "hide_bind": "cal.32.today",
           "hide_eq": 1,
           "rect_alt": [
-            856,
+            843,
             638,
             140,
             44
@@ -29916,7 +29820,7 @@
           "bind_text": "cal.32.text",
           "need_bind": "cal.32.today",
           "rect_alt": [
-            850,
+            838,
             638,
             140,
             44
@@ -29939,7 +29843,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            964,
+            950,
             674,
             44,
             36
@@ -29962,9 +29866,9 @@
           ],
           "need_bind": "cal.33.present",
           "rect_alt": [
-            1029,
+            1021,
             628,
-            183,
+            181,
             91
           ]
         },
@@ -29985,9 +29889,9 @@
           ],
           "need_bind": "cal.33.today",
           "rect_alt": [
-            1029,
+            1021,
             628,
-            183,
+            181,
             91
           ]
         },
@@ -30007,7 +29911,7 @@
           "hide_bind": "cal.33.today",
           "hide_eq": 1,
           "rect_alt": [
-            1045,
+            1037,
             638,
             140,
             44
@@ -30029,7 +29933,7 @@
           "hide_bind": "cal.33.today",
           "hide_eq": 1,
           "rect_alt": [
-            1050,
+            1042,
             638,
             140,
             44
@@ -30049,7 +29953,7 @@
           "bind_text": "cal.33.text",
           "need_bind": "cal.33.today",
           "rect_alt": [
-            1045,
+            1037,
             638,
             140,
             44
@@ -30072,7 +29976,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            1158,
+            1149,
             674,
             44,
             36
@@ -30095,9 +29999,9 @@
           ],
           "need_bind": "cal.34.present",
           "rect_alt": [
-            1224,
+            1213,
             628,
-            182,
+            181,
             91
           ]
         },
@@ -30118,9 +30022,9 @@
           ],
           "need_bind": "cal.34.today",
           "rect_alt": [
-            1224,
+            1213,
             628,
-            182,
+            181,
             91
           ]
         },
@@ -30140,7 +30044,7 @@
           "hide_bind": "cal.34.today",
           "hide_eq": 1,
           "rect_alt": [
-            1240,
+            1229,
             638,
             140,
             44
@@ -30162,7 +30066,7 @@
           "hide_bind": "cal.34.today",
           "hide_eq": 1,
           "rect_alt": [
-            1245,
+            1234,
             638,
             140,
             44
@@ -30182,7 +30086,7 @@
           "bind_text": "cal.34.text",
           "need_bind": "cal.34.today",
           "rect_alt": [
-            1240,
+            1229,
             638,
             140,
             44
@@ -30205,7 +30109,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            1353,
+            1341,
             674,
             44,
             36
@@ -30228,9 +30132,9 @@
           ],
           "need_bind": "cal.35.present",
           "rect_alt": [
-            55,
+            47,
             728,
-            183,
+            180,
             91
           ]
         },
@@ -30251,9 +30155,9 @@
           ],
           "need_bind": "cal.35.today",
           "rect_alt": [
-            55,
+            47,
             728,
-            183,
+            180,
             91
           ]
         },
@@ -30273,7 +30177,7 @@
           "hide_bind": "cal.35.today",
           "hide_eq": 1,
           "rect_alt": [
-            71,
+            62,
             738,
             140,
             44
@@ -30295,7 +30199,7 @@
           "hide_bind": "cal.35.today",
           "hide_eq": 1,
           "rect_alt": [
-            76,
+            67,
             738,
             140,
             44
@@ -30315,7 +30219,7 @@
           "bind_text": "cal.35.text",
           "need_bind": "cal.35.today",
           "rect_alt": [
-            71,
+            62,
             738,
             140,
             44
@@ -30338,7 +30242,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            184,
+            174,
             774,
             44,
             36
@@ -30361,9 +30265,9 @@
           ],
           "need_bind": "cal.36.present",
           "rect_alt": [
-            250,
+            239,
             728,
-            182,
+            180,
             91
           ]
         },
@@ -30384,9 +30288,9 @@
           ],
           "need_bind": "cal.36.today",
           "rect_alt": [
-            250,
+            239,
             728,
-            182,
+            180,
             91
           ]
         },
@@ -30406,7 +30310,7 @@
           "hide_bind": "cal.36.today",
           "hide_eq": 1,
           "rect_alt": [
-            266,
+            254,
             738,
             140,
             44
@@ -30428,7 +30332,7 @@
           "hide_bind": "cal.36.today",
           "hide_eq": 1,
           "rect_alt": [
-            271,
+            259,
             738,
             140,
             44
@@ -30448,7 +30352,7 @@
           "bind_text": "cal.36.text",
           "need_bind": "cal.36.today",
           "rect_alt": [
-            266,
+            254,
             738,
             140,
             44
@@ -30471,7 +30375,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            379,
+            366,
             774,
             44,
             36
@@ -30494,9 +30398,9 @@
           ],
           "need_bind": "cal.37.present",
           "rect_alt": [
-            445,
+            438,
             728,
-            182,
+            180,
             91
           ]
         },
@@ -30517,9 +30421,9 @@
           ],
           "need_bind": "cal.37.today",
           "rect_alt": [
-            445,
+            438,
             728,
-            182,
+            180,
             91
           ]
         },
@@ -30539,7 +30443,7 @@
           "hide_bind": "cal.37.today",
           "hide_eq": 1,
           "rect_alt": [
-            460,
+            454,
             738,
             140,
             44
@@ -30561,7 +30465,7 @@
           "hide_bind": "cal.37.today",
           "hide_eq": 1,
           "rect_alt": [
-            466,
+            459,
             738,
             140,
             44
@@ -30581,7 +30485,7 @@
           "bind_text": "cal.37.text",
           "need_bind": "cal.37.today",
           "rect_alt": [
-            460,
+            454,
             738,
             140,
             44
@@ -30604,7 +30508,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            574,
+            565,
             774,
             44,
             36
@@ -30627,9 +30531,9 @@
           ],
           "need_bind": "cal.38.present",
           "rect_alt": [
-            639,
+            630,
             728,
-            183,
+            180,
             91
           ]
         },
@@ -30650,9 +30554,9 @@
           ],
           "need_bind": "cal.38.today",
           "rect_alt": [
-            639,
+            630,
             728,
-            183,
+            180,
             91
           ]
         },
@@ -30672,7 +30576,7 @@
           "hide_bind": "cal.38.today",
           "hide_eq": 1,
           "rect_alt": [
-            655,
+            646,
             738,
             140,
             44
@@ -30694,7 +30598,7 @@
           "hide_bind": "cal.38.today",
           "hide_eq": 1,
           "rect_alt": [
-            661,
+            651,
             738,
             140,
             44
@@ -30714,7 +30618,7 @@
           "bind_text": "cal.38.text",
           "need_bind": "cal.38.today",
           "rect_alt": [
-            655,
+            646,
             738,
             140,
             44
@@ -30737,7 +30641,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            769,
+            758,
             774,
             44,
             36
@@ -30760,9 +30664,9 @@
           ],
           "need_bind": "cal.39.present",
           "rect_alt": [
-            834,
+            822,
             728,
-            183,
+            180,
             91
           ]
         },
@@ -30783,9 +30687,9 @@
           ],
           "need_bind": "cal.39.today",
           "rect_alt": [
-            834,
+            822,
             728,
-            183,
+            180,
             91
           ]
         },
@@ -30805,7 +30709,7 @@
           "hide_bind": "cal.39.today",
           "hide_eq": 1,
           "rect_alt": [
-            850,
+            838,
             738,
             140,
             44
@@ -30827,7 +30731,7 @@
           "hide_bind": "cal.39.today",
           "hide_eq": 1,
           "rect_alt": [
-            856,
+            843,
             738,
             140,
             44
@@ -30847,7 +30751,7 @@
           "bind_text": "cal.39.text",
           "need_bind": "cal.39.today",
           "rect_alt": [
-            850,
+            838,
             738,
             140,
             44
@@ -30870,7 +30774,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            964,
+            950,
             774,
             44,
             36
@@ -30893,9 +30797,9 @@
           ],
           "need_bind": "cal.40.present",
           "rect_alt": [
-            1029,
+            1021,
             728,
-            183,
+            181,
             91
           ]
         },
@@ -30916,9 +30820,9 @@
           ],
           "need_bind": "cal.40.today",
           "rect_alt": [
-            1029,
+            1021,
             728,
-            183,
+            181,
             91
           ]
         },
@@ -30938,7 +30842,7 @@
           "hide_bind": "cal.40.today",
           "hide_eq": 1,
           "rect_alt": [
-            1045,
+            1037,
             738,
             140,
             44
@@ -30960,7 +30864,7 @@
           "hide_bind": "cal.40.today",
           "hide_eq": 1,
           "rect_alt": [
-            1050,
+            1042,
             738,
             140,
             44
@@ -30980,7 +30884,7 @@
           "bind_text": "cal.40.text",
           "need_bind": "cal.40.today",
           "rect_alt": [
-            1045,
+            1037,
             738,
             140,
             44
@@ -31003,7 +30907,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            1158,
+            1149,
             774,
             44,
             36
@@ -31026,9 +30930,9 @@
           ],
           "need_bind": "cal.41.present",
           "rect_alt": [
-            1224,
+            1213,
             728,
-            182,
+            181,
             91
           ]
         },
@@ -31049,9 +30953,9 @@
           ],
           "need_bind": "cal.41.today",
           "rect_alt": [
-            1224,
+            1213,
             728,
-            182,
+            181,
             91
           ]
         },
@@ -31071,7 +30975,7 @@
           "hide_bind": "cal.41.today",
           "hide_eq": 1,
           "rect_alt": [
-            1240,
+            1229,
             738,
             140,
             44
@@ -31093,7 +30997,7 @@
           "hide_bind": "cal.41.today",
           "hide_eq": 1,
           "rect_alt": [
-            1245,
+            1234,
             738,
             140,
             44
@@ -31113,7 +31017,7 @@
           "bind_text": "cal.41.text",
           "need_bind": "cal.41.today",
           "rect_alt": [
-            1240,
+            1229,
             738,
             140,
             44
@@ -31136,7 +31040,7 @@
             "#FF6A0A1E"
           ],
           "rect_alt": [
-            1353,
+            1341,
             774,
             44,
             36
@@ -31162,12 +31066,12 @@
           "text_min_scale": 3,
           "max_lines": 1,
           "rect_alt": [
-            86,
+            76,
             892,
             420,
             39
           ],
-          "wrap_width_alt": 476
+          "wrap_width_alt": 477
         },
         {
           "type": "label",
@@ -31189,12 +31093,12 @@
           "text_min_scale": 3,
           "max_lines": 1,
           "rect_alt": [
-            86,
+            76,
             892,
             420,
             39
           ],
-          "wrap_width_alt": 476
+          "wrap_width_alt": 477
         },
         {
           "type": "image",
@@ -31251,13 +31155,7 @@
               1240,
               1080
             ]
-          },
-          "rect_alt": [
-            0,
-            0,
-            43,
-            1080
-          ]
+          }
         },
         {
           "type": "image",

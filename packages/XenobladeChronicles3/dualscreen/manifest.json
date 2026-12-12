@@ -22986,9 +22986,9 @@
      "show_bind": "xc3.acc.on",
      "reset_bind": "xc3.acc.slot",
      "rect_alt": [
-      746,
+      778,
       286,
-      598,
+      586,
       728
      ]
     },
@@ -23007,9 +23007,9 @@
      "bar_w": 6,
      "show_bind": "xc3.cl.on",
      "rect_alt": [
-      746,
+      778,
       258,
-      598,
+      586,
       756
      ]
     },
@@ -23029,9 +23029,9 @@
      "show_bind": "xc3.pick.on",
      "reset_bind": "xc3.pick.slot",
      "rect_alt": [
-      746,
+      778,
       560,
-      598,
+      586,
       454
      ]
     },
@@ -23050,9 +23050,9 @@
      "bar_w": 6,
      "show_bind": "xc3.tr.on",
      "rect_alt": [
-      746,
+      778,
       430,
-      598,
+      586,
       584
      ]
     }
@@ -23107,9 +23107,9 @@
      "src": "module:xc3:ui/mnu102_fractal",
      "tint": "#B0FFFFFF",
      "rect_alt": [
-      808,
+      840,
       96,
-      632,
+      600,
       405
      ]
     },
@@ -23128,7 +23128,7 @@
      "rect_alt": [
       -60,
       700,
-      589,
+      572,
       405
      ]
     },
@@ -23150,9 +23150,9 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      51,
+      40,
       18,
-      114,
+      109,
       76
      ]
     },
@@ -23166,7 +23166,7 @@
      ],
      "src": "module:xc3:ui/mnu101_under",
      "rect_alt": [
-      153,
+      137,
       24,
       196,
       60
@@ -23190,7 +23190,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      167,
+      151,
       18,
       126,
       76
@@ -23214,9 +23214,9 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      295,
+      279,
       18,
-      154,
+      153,
       76
      ]
     },
@@ -23238,7 +23238,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      451,
+      434,
       18,
       124,
       76
@@ -23261,9 +23261,9 @@
       0
      ],
      "rect_alt": [
-      41,
+      32,
       96,
-      1358,
+      1376,
       8
      ]
     },
@@ -23278,7 +23278,7 @@
      "src": "module:xc3:cell/icon_money/40x40/0",
      "need_bind": "xc3.ctx",
      "rect_alt": [
-      970,
+      1002,
       36,
       40,
       40
@@ -23301,7 +23301,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1154,
+      1186,
       32,
       0,
       0
@@ -23322,7 +23322,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1160,
+      1192,
       46,
       0,
       0
@@ -23346,7 +23346,7 @@
      ],
      "need_bind": "xc3.ctx",
      "rect_alt": [
-      964,
+      996,
       78,
       224,
       8
@@ -23369,7 +23369,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1364,
+      1380,
       44,
       0,
       0
@@ -23393,9 +23393,9 @@
      ],
      "need_bind": "xc3.save.can",
      "rect_alt": [
-      1200,
+      1232,
       13,
-      210,
+      184,
       81
      ]
     },
@@ -23418,9 +23418,9 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1212,
+      1244,
       28,
-      186,
+      160,
       50
      ]
     },
@@ -23445,9 +23445,9 @@
      "hide_bind": "xc3.save.can",
      "keep_max": 0,
      "rect_alt": [
-      1200,
+      1232,
       13,
-      210,
+      184,
       81
      ]
     },
@@ -23467,7 +23467,7 @@
      "hide_bind": "xc3.save.can",
      "keep_max": 0,
      "rect_alt": [
-      1305,
+      1324,
       40,
       0,
       0
@@ -23493,9 +23493,9 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      61,
+      48,
       118,
-      1318,
+      1344,
       122
      ]
     },
@@ -23513,7 +23513,7 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      77,
+      64,
       126,
       106,
       106
@@ -23534,7 +23534,7 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      77,
+      64,
       126,
       106,
       106
@@ -23557,7 +23557,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      211,
+      199,
       128,
       0,
       0
@@ -23576,7 +23576,7 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      207,
+      195,
       184,
       48,
       48
@@ -23603,12 +23603,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      265,
+      249,
       196,
       0,
       0
      ],
-     "wrap_width_alt": 269
+     "wrap_width_alt": 267
     },
     {
      "type": "image",
@@ -23625,7 +23625,7 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      545,
+      528,
       139,
       80,
       80
@@ -23648,7 +23648,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      643,
+      631,
       138,
       0,
       0
@@ -23671,7 +23671,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      648,
+      639,
       168,
       0,
       0
@@ -23740,7 +23740,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      935,
+      938,
       138,
       0,
       0
@@ -23764,7 +23764,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1215,
+      1225,
       130,
       0,
       0
@@ -23787,7 +23787,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1231,
+      1241,
       140,
       0,
       0
@@ -23811,7 +23811,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1357,
+      1369,
       140,
       0,
       0
@@ -23834,9 +23834,9 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      935,
+      938,
       202,
-      422,
+      431,
       12
      ]
     },
@@ -23857,9 +23857,9 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      61,
+      48,
       118,
-      1318,
+      1344,
       122
      ]
     },
@@ -23883,9 +23883,9 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      61,
+      48,
       252,
-      1318,
+      1344,
       122
      ]
     },
@@ -23903,7 +23903,7 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      77,
+      64,
       260,
       106,
       106
@@ -23924,7 +23924,7 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      77,
+      64,
       260,
       106,
       106
@@ -23947,7 +23947,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      211,
+      199,
       262,
       0,
       0
@@ -23966,7 +23966,7 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      207,
+      195,
       318,
       48,
       48
@@ -23993,12 +23993,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      265,
+      249,
       330,
       0,
       0
      ],
-     "wrap_width_alt": 269
+     "wrap_width_alt": 267
     },
     {
      "type": "image",
@@ -24015,7 +24015,7 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      545,
+      528,
       273,
       80,
       80
@@ -24038,7 +24038,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      643,
+      631,
       272,
       0,
       0
@@ -24061,7 +24061,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      648,
+      639,
       302,
       0,
       0
@@ -24130,7 +24130,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      935,
+      938,
       272,
       0,
       0
@@ -24154,7 +24154,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1215,
+      1225,
       264,
       0,
       0
@@ -24177,7 +24177,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1231,
+      1241,
       274,
       0,
       0
@@ -24201,7 +24201,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1357,
+      1369,
       274,
       0,
       0
@@ -24224,9 +24224,9 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      935,
+      938,
       336,
-      422,
+      431,
       12
      ]
     },
@@ -24247,9 +24247,9 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      61,
+      48,
       252,
-      1318,
+      1344,
       122
      ]
     },
@@ -24273,9 +24273,9 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      61,
+      48,
       386,
-      1318,
+      1344,
       122
      ]
     },
@@ -24293,7 +24293,7 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      77,
+      64,
       394,
       106,
       106
@@ -24314,7 +24314,7 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      77,
+      64,
       394,
       106,
       106
@@ -24337,7 +24337,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      211,
+      199,
       396,
       0,
       0
@@ -24356,7 +24356,7 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      207,
+      195,
       452,
       48,
       48
@@ -24383,12 +24383,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      265,
+      249,
       464,
       0,
       0
      ],
-     "wrap_width_alt": 269
+     "wrap_width_alt": 267
     },
     {
      "type": "image",
@@ -24405,7 +24405,7 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      545,
+      528,
       407,
       80,
       80
@@ -24428,7 +24428,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      643,
+      631,
       406,
       0,
       0
@@ -24451,7 +24451,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      648,
+      639,
       436,
       0,
       0
@@ -24520,7 +24520,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      935,
+      938,
       406,
       0,
       0
@@ -24544,7 +24544,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1215,
+      1225,
       398,
       0,
       0
@@ -24567,7 +24567,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1231,
+      1241,
       408,
       0,
       0
@@ -24591,7 +24591,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1357,
+      1369,
       408,
       0,
       0
@@ -24614,9 +24614,9 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      935,
+      938,
       470,
-      422,
+      431,
       12
      ]
     },
@@ -24637,9 +24637,9 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      61,
+      48,
       386,
-      1318,
+      1344,
       122
      ]
     },
@@ -24663,9 +24663,9 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      61,
+      48,
       520,
-      1318,
+      1344,
       122
      ]
     },
@@ -24683,7 +24683,7 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      77,
+      64,
       528,
       106,
       106
@@ -24704,7 +24704,7 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      77,
+      64,
       528,
       106,
       106
@@ -24727,7 +24727,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      211,
+      199,
       530,
       0,
       0
@@ -24746,7 +24746,7 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      207,
+      195,
       586,
       48,
       48
@@ -24773,12 +24773,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      265,
+      249,
       598,
       0,
       0
      ],
-     "wrap_width_alt": 269
+     "wrap_width_alt": 267
     },
     {
      "type": "image",
@@ -24795,7 +24795,7 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      545,
+      528,
       541,
       80,
       80
@@ -24818,7 +24818,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      643,
+      631,
       540,
       0,
       0
@@ -24841,7 +24841,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      648,
+      639,
       570,
       0,
       0
@@ -24910,7 +24910,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      935,
+      938,
       540,
       0,
       0
@@ -24934,7 +24934,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1215,
+      1225,
       532,
       0,
       0
@@ -24957,7 +24957,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1231,
+      1241,
       542,
       0,
       0
@@ -24981,7 +24981,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1357,
+      1369,
       542,
       0,
       0
@@ -25004,9 +25004,9 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      935,
+      938,
       604,
-      422,
+      431,
       12
      ]
     },
@@ -25027,9 +25027,9 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      61,
+      48,
       520,
-      1318,
+      1344,
       122
      ]
     },
@@ -25053,9 +25053,9 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      61,
+      48,
       654,
-      1318,
+      1344,
       122
      ]
     },
@@ -25073,7 +25073,7 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      77,
+      64,
       662,
       106,
       106
@@ -25094,7 +25094,7 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      77,
+      64,
       662,
       106,
       106
@@ -25117,7 +25117,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      211,
+      199,
       664,
       0,
       0
@@ -25136,7 +25136,7 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      207,
+      195,
       720,
       48,
       48
@@ -25163,12 +25163,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      265,
+      249,
       732,
       0,
       0
      ],
-     "wrap_width_alt": 269
+     "wrap_width_alt": 267
     },
     {
      "type": "image",
@@ -25185,7 +25185,7 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      545,
+      528,
       675,
       80,
       80
@@ -25208,7 +25208,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      643,
+      631,
       674,
       0,
       0
@@ -25231,7 +25231,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      648,
+      639,
       704,
       0,
       0
@@ -25300,7 +25300,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      935,
+      938,
       674,
       0,
       0
@@ -25324,7 +25324,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1215,
+      1225,
       666,
       0,
       0
@@ -25347,7 +25347,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1231,
+      1241,
       676,
       0,
       0
@@ -25371,7 +25371,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1357,
+      1369,
       676,
       0,
       0
@@ -25394,9 +25394,9 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      935,
+      938,
       738,
-      422,
+      431,
       12
      ]
     },
@@ -25417,9 +25417,9 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      61,
+      48,
       654,
-      1318,
+      1344,
       122
      ]
     },
@@ -25443,9 +25443,9 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      61,
+      48,
       788,
-      1318,
+      1344,
       122
      ]
     },
@@ -25463,7 +25463,7 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      77,
+      64,
       796,
       106,
       106
@@ -25484,7 +25484,7 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      77,
+      64,
       796,
       106,
       106
@@ -25507,7 +25507,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      211,
+      199,
       798,
       0,
       0
@@ -25526,7 +25526,7 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      207,
+      195,
       854,
       48,
       48
@@ -25553,12 +25553,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      265,
+      249,
       866,
       0,
       0
      ],
-     "wrap_width_alt": 269
+     "wrap_width_alt": 267
     },
     {
      "type": "image",
@@ -25575,7 +25575,7 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      545,
+      528,
       809,
       80,
       80
@@ -25598,7 +25598,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      643,
+      631,
       808,
       0,
       0
@@ -25621,7 +25621,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      648,
+      639,
       838,
       0,
       0
@@ -25690,7 +25690,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      935,
+      938,
       808,
       0,
       0
@@ -25714,7 +25714,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1215,
+      1225,
       800,
       0,
       0
@@ -25737,7 +25737,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1231,
+      1241,
       810,
       0,
       0
@@ -25761,7 +25761,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1357,
+      1369,
       810,
       0,
       0
@@ -25784,9 +25784,9 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      935,
+      938,
       872,
-      422,
+      431,
       12
      ]
     },
@@ -25807,9 +25807,9 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      61,
+      48,
       788,
-      1318,
+      1344,
       122
      ]
     },
@@ -25828,9 +25828,9 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      61,
+      48,
       926,
-      1318,
+      1344,
       96
      ]
     },
@@ -25851,7 +25851,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      81,
+      68,
       934,
       0,
       0
@@ -25878,12 +25878,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      89,
+      73,
       960,
       0,
       0
      ],
-     "wrap_width_alt": 475
+     "wrap_width_alt": 473
     },
     {
      "type": "label",
@@ -25906,12 +25906,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      89,
+      73,
       992,
       0,
       0
      ],
-     "wrap_width_alt": 475
+     "wrap_width_alt": 473
     },
     {
      "type": "label",
@@ -25931,7 +25931,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      89,
+      73,
       964,
       0,
       0
@@ -25954,7 +25954,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      589,
+      572,
       934,
       0,
       0
@@ -25977,7 +25977,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      589,
+      572,
       956,
       0,
       0
@@ -26000,9 +26000,9 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      589,
+      572,
       998,
-      249,
+      298,
       8
      ]
     },
@@ -26023,7 +26023,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      935,
+      943,
       934,
       0,
       0
@@ -26042,7 +26042,7 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      935,
+      943,
       964,
       44,
       44
@@ -26065,7 +26065,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      986,
+      994,
       964,
       0,
       0
@@ -26084,7 +26084,7 @@
      "hide_bind": "xc3.kit.on",
      "keep_max": 0,
      "rect_alt": [
-      1056,
+      1065,
       964,
       44,
       44
@@ -26107,7 +26107,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1107,
+      1116,
       964,
       0,
       0
@@ -26130,7 +26130,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1195,
+      1207,
       934,
       0,
       0
@@ -26153,7 +26153,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1195,
+      1207,
       964,
       0,
       0
@@ -26176,7 +26176,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1263,
+      1276,
       972,
       0,
       0
@@ -26200,7 +26200,7 @@
      ],
      "need_bind": "xc3.kit.on",
      "rect_alt": [
-      77,
+      61,
       113,
       148,
       79
@@ -26225,7 +26225,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      89,
+      73,
       128,
       124,
       48
@@ -26246,7 +26246,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      241,
+      225,
       122,
       0,
       0
@@ -26267,7 +26267,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      493,
+      476,
       144,
       0,
       0
@@ -26288,7 +26288,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      581,
+      564,
       126,
       0,
       0
@@ -26309,7 +26309,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      756,
+      788,
       126,
       0,
       0
@@ -26331,7 +26331,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      838,
+      870,
       146,
       0,
       0
@@ -26352,7 +26352,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      849,
+      881,
       150,
       0,
       0
@@ -26373,7 +26373,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      872,
+      902,
       146,
       0,
       0
@@ -26394,7 +26394,7 @@
      "frame": 0,
      "need_bind": "xc3.k.exp.on",
      "rect_alt": [
-      756,
+      788,
       178,
       220,
       6
@@ -26421,9 +26421,9 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      1031,
+      1052,
       113,
-      196,
+      185,
       79
      ]
     },
@@ -26449,9 +26449,9 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1043,
+      1064,
       128,
-      172,
+      161,
       48
      ]
     },
@@ -26475,9 +26475,9 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      1036,
+      1057,
       120,
-      186,
+      176,
       64
      ]
     },
@@ -26502,9 +26502,9 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1044,
+      1065,
       128,
-      170,
+      160,
       48
      ]
     },
@@ -26529,9 +26529,9 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      1222,
+      1233,
       113,
-      182,
+      171,
       79
      ]
     },
@@ -26557,9 +26557,9 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1234,
+      1245,
       128,
-      158,
+      147,
       48
      ]
     },
@@ -26583,9 +26583,9 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      1227,
+      1237,
       120,
-      172,
+      162,
       64
      ]
     },
@@ -26610,9 +26610,9 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1235,
+      1245,
       128,
-      156,
+      146,
       48
      ]
     },
@@ -26631,7 +26631,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      93,
+      77,
       204,
       0,
       0
@@ -26655,9 +26655,9 @@
      ],
      "need_bind": "xc3.k.ready",
      "rect_alt": [
-      85,
+      69,
       242,
-      569,
+      578,
       8
      ]
     },
@@ -26679,7 +26679,7 @@
      ],
      "need_bind": "xc3.k.ready",
      "rect_alt": [
-      97,
+      81,
       262,
       132,
       132
@@ -26697,7 +26697,7 @@
      "tint": "#C0FFFFFF",
      "need_bind": "xc3.k.ready",
      "rect_alt": [
-      91,
+      75,
       256,
       144,
       144
@@ -26716,7 +26716,7 @@
      "tint": "#FFFFA07A",
      "need_bind": "xc3.k.ready",
      "rect_alt": [
-      107,
+      91,
       272,
       112,
       112
@@ -26734,7 +26734,7 @@
      "src_hold": false,
      "need_bind": "xc3.k.ready",
      "rect_alt": [
-      253,
+      237,
       262,
       44,
       44
@@ -26755,7 +26755,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      303,
+      287,
       270,
       0,
       0
@@ -26780,12 +26780,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      253,
+      237,
       312,
       0,
       0
      ],
-     "wrap_width_alt": 391
+     "wrap_width_alt": 394
     },
     {
      "type": "label",
@@ -26802,7 +26802,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      253,
+      237,
       368,
       0,
       0
@@ -26823,7 +26823,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      333,
+      317,
       362,
       0,
       0
@@ -26844,7 +26844,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      429,
+      412,
       368,
       0,
       0
@@ -26866,7 +26866,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      479,
+      462,
       362,
       0,
       0
@@ -26889,7 +26889,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      253,
+      237,
       300,
       0,
       0
@@ -26910,7 +26910,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      93,
+      77,
       418,
       0,
       0
@@ -26934,9 +26934,9 @@
      ],
      "need_bind": "xc3.k.ready",
      "rect_alt": [
-      85,
+      69,
       456,
-      569,
+      578,
       8
      ]
     },
@@ -26951,7 +26951,7 @@
      "src": "module:xc3:ui/mnu104skill_under",
      "need_bind": "xc3.k.ready",
      "rect_alt": [
-      74,
+      58,
       451,
       91,
       91
@@ -26978,7 +26978,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      85,
+      69,
       462,
       70,
       70
@@ -26996,7 +26996,7 @@
      "src_hold": false,
      "need_bind": "xc3.k.s.0.on",
      "rect_alt": [
-      96,
+      80,
       473,
       48,
       48
@@ -27013,7 +27013,7 @@
      "src": "module:xc3:ui/mnu142_lock",
      "need_bind": "xc3.k.s.0.lock",
      "rect_alt": [
-      108,
+      92,
       474,
       24,
       24
@@ -27035,7 +27035,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      120,
+      104,
       500,
       0,
       0
@@ -27056,7 +27056,7 @@
      "payload": 0,
      "need_bind": "xc3.k.s.0.tap",
      "rect_alt": [
-      87,
+      71,
       464,
       66,
       66
@@ -27073,7 +27073,7 @@
      "src": "module:xc3:ui/mnu104skill_under",
      "need_bind": "xc3.k.ready",
      "rect_alt": [
-      148,
+      132,
       451,
       91,
       91
@@ -27100,7 +27100,7 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      159,
+      143,
       462,
       70,
       70
@@ -27118,7 +27118,7 @@
      "src_hold": false,
      "need_bind": "xc3.k.s.1.on",
      "rect_alt": [
-      170,
+      154,
       473,
       48,
       48
@@ -27135,7 +27135,7 @@
      "src": "module:xc3:ui/mnu142_lock",
      "need_bind": "xc3.k.s.1.lock",
      "rect_alt": [
-      182,
+      166,
       474,
       24,
       24
@@ -27157,7 +27157,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      194,
+      178,
       500,
       0,
       0
@@ -27178,7 +27178,7 @@
      "payload": 1,
      "need_bind": "xc3.k.s.1.tap",
      "rect_alt": [
-      161,
+      145,
       464,
       66,
       66
@@ -27195,7 +27195,7 @@
      "src": "module:xc3:ui/mnu104skill_under",
      "need_bind": "xc3.k.ready",
      "rect_alt": [
-      222,
+      206,
       451,
       91,
       91
@@ -27222,7 +27222,7 @@
      "keep_min": 2,
      "keep_max": 2,
      "rect_alt": [
-      233,
+      217,
       462,
       70,
       70
@@ -27240,7 +27240,7 @@
      "src_hold": false,
      "need_bind": "xc3.k.s.2.on",
      "rect_alt": [
-      244,
+      228,
       473,
       48,
       48
@@ -27257,7 +27257,7 @@
      "src": "module:xc3:ui/mnu142_lock",
      "need_bind": "xc3.k.s.2.lock",
      "rect_alt": [
-      256,
+      240,
       474,
       24,
       24
@@ -27279,7 +27279,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      268,
+      252,
       500,
       0,
       0
@@ -27300,7 +27300,7 @@
      "payload": 2,
      "need_bind": "xc3.k.s.2.tap",
      "rect_alt": [
-      235,
+      219,
       464,
       66,
       66
@@ -27317,7 +27317,7 @@
      "src": "module:xc3:ui/mnu104skill_under",
      "need_bind": "xc3.k.ready",
      "rect_alt": [
-      296,
+      280,
       451,
       91,
       91
@@ -27344,7 +27344,7 @@
      "keep_min": 3,
      "keep_max": 3,
      "rect_alt": [
-      307,
+      291,
       462,
       70,
       70
@@ -27362,7 +27362,7 @@
      "src_hold": false,
      "need_bind": "xc3.k.s.3.on",
      "rect_alt": [
-      318,
+      302,
       473,
       48,
       48
@@ -27379,7 +27379,7 @@
      "src": "module:xc3:ui/mnu142_lock",
      "need_bind": "xc3.k.s.3.lock",
      "rect_alt": [
-      330,
+      314,
       474,
       24,
       24
@@ -27401,7 +27401,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      342,
+      326,
       500,
       0,
       0
@@ -27422,7 +27422,7 @@
      "payload": 3,
      "need_bind": "xc3.k.s.3.tap",
      "rect_alt": [
-      309,
+      293,
       464,
       66,
       66
@@ -27439,7 +27439,7 @@
      "src": "module:xc3:ui/mnu104skill_under",
      "need_bind": "xc3.k.ready",
      "rect_alt": [
-      394,
+      377,
       451,
       91,
       91
@@ -27466,7 +27466,7 @@
      "keep_min": 4,
      "keep_max": 4,
      "rect_alt": [
-      405,
+      388,
       462,
       70,
       70
@@ -27484,7 +27484,7 @@
      "src_hold": false,
      "need_bind": "xc3.k.s.4.on",
      "rect_alt": [
-      416,
+      399,
       473,
       48,
       48
@@ -27501,7 +27501,7 @@
      "src": "module:xc3:ui/mnu142_lock",
      "need_bind": "xc3.k.s.4.lock",
      "rect_alt": [
-      428,
+      411,
       474,
       24,
       24
@@ -27523,7 +27523,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      440,
+      423,
       500,
       0,
       0
@@ -27544,7 +27544,7 @@
      "payload": 4,
      "need_bind": "xc3.k.s.4.tap",
      "rect_alt": [
-      407,
+      390,
       464,
       66,
       66
@@ -27561,7 +27561,7 @@
      "src": "module:xc3:ui/mnu104skill_under",
      "need_bind": "xc3.k.ready",
      "rect_alt": [
-      468,
+      451,
       451,
       91,
       91
@@ -27588,7 +27588,7 @@
      "keep_min": 5,
      "keep_max": 5,
      "rect_alt": [
-      479,
+      462,
       462,
       70,
       70
@@ -27606,7 +27606,7 @@
      "src_hold": false,
      "need_bind": "xc3.k.s.5.on",
      "rect_alt": [
-      490,
+      473,
       473,
       48,
       48
@@ -27623,7 +27623,7 @@
      "src": "module:xc3:ui/mnu142_lock",
      "need_bind": "xc3.k.s.5.lock",
      "rect_alt": [
-      502,
+      485,
       474,
       24,
       24
@@ -27645,7 +27645,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      514,
+      497,
       500,
       0,
       0
@@ -27666,7 +27666,7 @@
      "payload": 5,
      "need_bind": "xc3.k.s.5.tap",
      "rect_alt": [
-      481,
+      464,
       464,
       66,
       66
@@ -27683,7 +27683,7 @@
      "src": "module:xc3:ui/mnu104skill_under",
      "need_bind": "xc3.k.ready",
      "rect_alt": [
-      542,
+      525,
       451,
       91,
       91
@@ -27710,7 +27710,7 @@
      "keep_min": 6,
      "keep_max": 6,
      "rect_alt": [
-      553,
+      536,
       462,
       70,
       70
@@ -27728,7 +27728,7 @@
      "src_hold": false,
      "need_bind": "xc3.k.s.6.on",
      "rect_alt": [
-      564,
+      547,
       473,
       48,
       48
@@ -27745,7 +27745,7 @@
      "src": "module:xc3:ui/mnu142_lock",
      "need_bind": "xc3.k.s.6.lock",
      "rect_alt": [
-      576,
+      559,
       474,
       24,
       24
@@ -27767,7 +27767,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      588,
+      571,
       500,
       0,
       0
@@ -27788,7 +27788,7 @@
      "payload": 6,
      "need_bind": "xc3.k.s.6.tap",
      "rect_alt": [
-      555,
+      538,
       464,
       66,
       66
@@ -27809,7 +27809,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      93,
+      77,
       548,
       0,
       0
@@ -27833,9 +27833,9 @@
      ],
      "need_bind": "xc3.k.ready",
      "rect_alt": [
-      85,
+      69,
       586,
-      569,
+      578,
       8
      ]
     },
@@ -27857,9 +27857,9 @@
      ],
      "need_bind": "xc3.k.ready",
      "rect_alt": [
-      13,
+      10,
       569,
-      730,
+      765,
       114
      ]
     },
@@ -27884,9 +27884,9 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      48,
+      45,
       592,
-      660,
+      695,
       68
      ]
     },
@@ -27904,7 +27904,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      64,
+      63,
       596,
       60,
       60
@@ -27924,7 +27924,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      82,
+      81,
       613,
       24,
       24
@@ -27944,7 +27944,7 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      64,
+      63,
       596,
       60,
       60
@@ -27965,7 +27965,7 @@
      "keep_min": 2,
      "keep_max": 2,
      "rect_alt": [
-      64,
+      63,
       596,
       60,
       60
@@ -27986,7 +27986,7 @@
      "keep_min": 2,
      "keep_max": 2,
      "rect_alt": [
-      78,
+      77,
       610,
       32,
       32
@@ -28014,12 +28014,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      139,
+      138,
       612,
       0,
       0
      ],
-     "wrap_width_alt": 535
+     "wrap_width_alt": 567
     },
     {
      "type": "label",
@@ -28039,7 +28039,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      139,
+      138,
       612,
       0,
       0
@@ -28063,7 +28063,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      139,
+      138,
       614,
       0,
       0
@@ -28086,9 +28086,9 @@
      "hide_bind": "xc3.k.g.0.state",
      "keep_min": 1,
      "rect_alt": [
-      57,
+      55,
       600,
-      641,
+      675,
       52
      ]
     },
@@ -28110,9 +28110,9 @@
      ],
      "need_bind": "xc3.k.ready",
      "rect_alt": [
-      13,
+      10,
       629,
-      730,
+      765,
       114
      ]
     },
@@ -28137,9 +28137,9 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      48,
+      45,
       652,
-      660,
+      695,
       68
      ]
     },
@@ -28157,7 +28157,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      64,
+      63,
       656,
       60,
       60
@@ -28177,7 +28177,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      82,
+      81,
       673,
       24,
       24
@@ -28197,7 +28197,7 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      64,
+      63,
       656,
       60,
       60
@@ -28218,7 +28218,7 @@
      "keep_min": 2,
      "keep_max": 2,
      "rect_alt": [
-      64,
+      63,
       656,
       60,
       60
@@ -28239,7 +28239,7 @@
      "keep_min": 2,
      "keep_max": 2,
      "rect_alt": [
-      78,
+      77,
       670,
       32,
       32
@@ -28267,12 +28267,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      139,
+      138,
       672,
       0,
       0
      ],
-     "wrap_width_alt": 535
+     "wrap_width_alt": 567
     },
     {
      "type": "label",
@@ -28292,7 +28292,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      139,
+      138,
       672,
       0,
       0
@@ -28316,7 +28316,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      139,
+      138,
       674,
       0,
       0
@@ -28339,9 +28339,9 @@
      "hide_bind": "xc3.k.g.1.state",
      "keep_min": 1,
      "rect_alt": [
-      57,
+      55,
       660,
-      641,
+      675,
       52
      ]
     },
@@ -28363,9 +28363,9 @@
      ],
      "need_bind": "xc3.k.ready",
      "rect_alt": [
-      13,
+      10,
       689,
-      730,
+      765,
       114
      ]
     },
@@ -28390,9 +28390,9 @@
      "keep_min": 2,
      "keep_max": 2,
      "rect_alt": [
-      48,
+      45,
       712,
-      660,
+      695,
       68
      ]
     },
@@ -28410,7 +28410,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      64,
+      63,
       716,
       60,
       60
@@ -28430,7 +28430,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      82,
+      81,
       733,
       24,
       24
@@ -28450,7 +28450,7 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      64,
+      63,
       716,
       60,
       60
@@ -28471,7 +28471,7 @@
      "keep_min": 2,
      "keep_max": 2,
      "rect_alt": [
-      64,
+      63,
       716,
       60,
       60
@@ -28492,7 +28492,7 @@
      "keep_min": 2,
      "keep_max": 2,
      "rect_alt": [
-      78,
+      77,
       730,
       32,
       32
@@ -28520,12 +28520,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      139,
+      138,
       732,
       0,
       0
      ],
-     "wrap_width_alt": 535
+     "wrap_width_alt": 567
     },
     {
      "type": "label",
@@ -28545,7 +28545,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      139,
+      138,
       732,
       0,
       0
@@ -28569,7 +28569,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      139,
+      138,
       734,
       0,
       0
@@ -28592,9 +28592,9 @@
      "hide_bind": "xc3.k.g.2.state",
      "keep_min": 1,
      "rect_alt": [
-      57,
+      55,
       720,
-      641,
+      675,
       52
      ]
     },
@@ -28613,7 +28613,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      93,
+      77,
       796,
       0,
       0
@@ -28637,9 +28637,9 @@
      ],
      "need_bind": "xc3.k.ready",
      "rect_alt": [
-      85,
+      69,
       834,
-      569,
+      578,
       8
      ]
     },
@@ -28661,9 +28661,9 @@
      ],
      "need_bind": "xc3.k.ready",
      "rect_alt": [
-      13,
+      10,
       819,
-      730,
+      765,
       114
      ]
     },
@@ -28688,9 +28688,9 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      48,
+      45,
       842,
-      660,
+      695,
       68
      ]
     },
@@ -28705,7 +28705,7 @@
      "src": "module:xc3:ui/common_item_under_r",
      "need_bind": "xc3.k.c.0.set",
      "rect_alt": [
-      101,
+      85,
       854,
       44,
       44
@@ -28723,7 +28723,7 @@
      "src_hold": false,
      "need_bind": "xc3.k.c.0.set",
      "rect_alt": [
-      103,
+      87,
       876,
       40,
       20
@@ -28742,7 +28742,7 @@
      "tint": "#FFFFDCCB",
      "need_bind": "xc3.k.c.0.set",
      "rect_alt": [
-      106,
+      90,
       859,
       34,
       34
@@ -28767,12 +28767,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      163,
+      147,
       862,
       0,
       0
      ],
-     "wrap_width_alt": 459
+     "wrap_width_alt": 457
     },
     {
      "type": "image",
@@ -28785,7 +28785,7 @@
      "src": "module:xc3:ui/mnu142_lock",
      "need_bind": "xc3.k.c.0.lock",
      "rect_alt": [
-      109,
+      93,
       862,
       28,
       28
@@ -28806,7 +28806,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      163,
+      147,
       864,
       0,
       0
@@ -28827,7 +28827,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      163,
+      147,
       862,
       0,
       0
@@ -28849,9 +28849,9 @@
      "hide_bind": "xc3.k.c.0.lock",
      "keep_max": 0,
      "rect_alt": [
-      57,
+      55,
       850,
-      641,
+      675,
       52
      ]
     },
@@ -28873,9 +28873,9 @@
      ],
      "need_bind": "xc3.k.ready",
      "rect_alt": [
-      13,
+      10,
       879,
-      730,
+      765,
       114
      ]
     },
@@ -28900,9 +28900,9 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      48,
+      45,
       902,
-      660,
+      695,
       68
      ]
     },
@@ -28917,7 +28917,7 @@
      "src": "module:xc3:ui/common_item_under_r",
      "need_bind": "xc3.k.c.1.set",
      "rect_alt": [
-      101,
+      85,
       914,
       44,
       44
@@ -28935,7 +28935,7 @@
      "src_hold": false,
      "need_bind": "xc3.k.c.1.set",
      "rect_alt": [
-      103,
+      87,
       936,
       40,
       20
@@ -28954,7 +28954,7 @@
      "tint": "#FFFFDCCB",
      "need_bind": "xc3.k.c.1.set",
      "rect_alt": [
-      106,
+      90,
       919,
       34,
       34
@@ -28979,12 +28979,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      163,
+      147,
       922,
       0,
       0
      ],
-     "wrap_width_alt": 459
+     "wrap_width_alt": 457
     },
     {
      "type": "image",
@@ -28997,7 +28997,7 @@
      "src": "module:xc3:ui/mnu142_lock",
      "need_bind": "xc3.k.c.1.lock",
      "rect_alt": [
-      109,
+      93,
       922,
       28,
       28
@@ -29018,7 +29018,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      163,
+      147,
       924,
       0,
       0
@@ -29039,7 +29039,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      163,
+      147,
       922,
       0,
       0
@@ -29061,9 +29061,9 @@
      "hide_bind": "xc3.k.c.1.lock",
      "keep_max": 0,
      "rect_alt": [
-      57,
+      55,
       910,
-      641,
+      675,
       52
      ]
     },
@@ -29085,9 +29085,9 @@
      ],
      "need_bind": "xc3.k.ready",
      "rect_alt": [
-      13,
+      10,
       939,
-      730,
+      765,
       114
      ]
     },
@@ -29112,9 +29112,9 @@
      "keep_min": 2,
      "keep_max": 2,
      "rect_alt": [
-      48,
+      45,
       962,
-      660,
+      695,
       68
      ]
     },
@@ -29129,7 +29129,7 @@
      "src": "module:xc3:ui/common_item_under_r",
      "need_bind": "xc3.k.c.2.set",
      "rect_alt": [
-      101,
+      85,
       974,
       44,
       44
@@ -29147,7 +29147,7 @@
      "src_hold": false,
      "need_bind": "xc3.k.c.2.set",
      "rect_alt": [
-      103,
+      87,
       996,
       40,
       20
@@ -29166,7 +29166,7 @@
      "tint": "#FFFFDCCB",
      "need_bind": "xc3.k.c.2.set",
      "rect_alt": [
-      106,
+      90,
       979,
       34,
       34
@@ -29191,12 +29191,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      163,
+      147,
       982,
       0,
       0
      ],
-     "wrap_width_alt": 459
+     "wrap_width_alt": 457
     },
     {
      "type": "image",
@@ -29209,7 +29209,7 @@
      "src": "module:xc3:ui/mnu142_lock",
      "need_bind": "xc3.k.c.2.lock",
      "rect_alt": [
-      109,
+      93,
       982,
       28,
       28
@@ -29230,7 +29230,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      163,
+      147,
       984,
       0,
       0
@@ -29251,7 +29251,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      163,
+      147,
       982,
       0,
       0
@@ -29273,9 +29273,9 @@
      "hide_bind": "xc3.k.c.2.lock",
      "keep_max": 0,
      "rect_alt": [
-      57,
+      55,
       970,
-      641,
+      675,
       52
      ]
     },
@@ -29297,7 +29297,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      756,
+      788,
       204,
       0,
       0
@@ -29324,9 +29324,9 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      748,
+      780,
       242,
-      570,
+      564,
       8
      ]
     },
@@ -29345,7 +29345,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      750,
+      782,
       366,
       96,
       96
@@ -29366,7 +29366,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      768,
+      800,
       384,
       60,
       60
@@ -29387,7 +29387,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      778,
+      810,
       394,
       40,
       40
@@ -29415,12 +29415,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      864,
+      895,
       398,
       0,
       0
      ],
-     "wrap_width_alt": 517
+     "wrap_width_alt": 488
     },
     {
      "type": "image",
@@ -29436,7 +29436,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      784,
+      816,
       400,
       28,
       28
@@ -29460,7 +29460,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      864,
+      895,
       400,
       0,
       0
@@ -29484,9 +29484,9 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      758,
+      790,
       376,
-      540,
+      538,
       66
      ]
     },
@@ -29505,7 +29505,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      750,
+      782,
       432,
       96,
       96
@@ -29526,7 +29526,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      768,
+      800,
       450,
       60,
       60
@@ -29547,7 +29547,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      778,
+      810,
       460,
       40,
       40
@@ -29575,12 +29575,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      864,
+      895,
       464,
       0,
       0
      ],
-     "wrap_width_alt": 517
+     "wrap_width_alt": 488
     },
     {
      "type": "image",
@@ -29596,7 +29596,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      784,
+      816,
       466,
       28,
       28
@@ -29620,7 +29620,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      864,
+      895,
       466,
       0,
       0
@@ -29644,9 +29644,9 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      758,
+      790,
       442,
-      540,
+      538,
       66
      ]
     },
@@ -29665,7 +29665,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      750,
+      782,
       498,
       96,
       96
@@ -29686,7 +29686,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      768,
+      800,
       516,
       60,
       60
@@ -29707,7 +29707,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      778,
+      810,
       526,
       40,
       40
@@ -29735,12 +29735,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      860,
+      892,
       530,
       0,
       0
      ],
-     "wrap_width_alt": 443
+     "wrap_width_alt": 440
     },
     {
      "type": "image",
@@ -29756,7 +29756,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      784,
+      816,
       532,
       28,
       28
@@ -29780,7 +29780,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      860,
+      892,
       532,
       0,
       0
@@ -29804,9 +29804,9 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      758,
+      790,
       508,
-      540,
+      538,
       66
      ]
     },
@@ -29825,7 +29825,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      750,
+      782,
       604,
       96,
       96
@@ -29846,7 +29846,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      768,
+      800,
       622,
       60,
       60
@@ -29867,7 +29867,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      778,
+      810,
       632,
       40,
       40
@@ -29895,12 +29895,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      860,
+      892,
       636,
       0,
       0
      ],
-     "wrap_width_alt": 443
+     "wrap_width_alt": 440
     },
     {
      "type": "image",
@@ -29916,7 +29916,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      784,
+      816,
       638,
       28,
       28
@@ -29940,7 +29940,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      860,
+      892,
       638,
       0,
       0
@@ -29964,9 +29964,9 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      758,
+      790,
       614,
-      540,
+      538,
       66
      ]
     },
@@ -29985,7 +29985,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      750,
+      782,
       670,
       96,
       96
@@ -30006,7 +30006,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      768,
+      800,
       688,
       60,
       60
@@ -30027,7 +30027,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      778,
+      810,
       698,
       40,
       40
@@ -30055,12 +30055,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      860,
+      892,
       702,
       0,
       0
      ],
-     "wrap_width_alt": 443
+     "wrap_width_alt": 440
     },
     {
      "type": "image",
@@ -30076,7 +30076,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      784,
+      816,
       704,
       28,
       28
@@ -30100,7 +30100,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      860,
+      892,
       704,
       0,
       0
@@ -30124,9 +30124,9 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      758,
+      790,
       680,
-      540,
+      538,
       66
      ]
     },
@@ -30145,7 +30145,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      750,
+      782,
       736,
       96,
       96
@@ -30166,7 +30166,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      768,
+      800,
       754,
       60,
       60
@@ -30187,7 +30187,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      778,
+      810,
       764,
       40,
       40
@@ -30215,12 +30215,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      860,
+      892,
       768,
       0,
       0
      ],
-     "wrap_width_alt": 443
+     "wrap_width_alt": 440
     },
     {
      "type": "image",
@@ -30236,7 +30236,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      784,
+      816,
       770,
       28,
       28
@@ -30260,7 +30260,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      860,
+      892,
       770,
       0,
       0
@@ -30284,9 +30284,9 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      758,
+      790,
       746,
-      540,
+      538,
       66
      ]
     },
@@ -30308,7 +30308,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      764,
+      796,
       344,
       0,
       0
@@ -30332,7 +30332,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      764,
+      796,
       582,
       0,
       0
@@ -30352,7 +30352,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      730,
+      762,
       224,
       135,
       135
@@ -30373,7 +30373,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      772,
+      804,
       266,
       52,
       52
@@ -30397,7 +30397,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      860,
+      892,
       256,
       0,
       0
@@ -30425,12 +30425,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      864,
+      895,
       284,
       0,
       0
      ],
-     "wrap_width_alt": 517
+     "wrap_width_alt": 488
     },
     {
      "type": "button",
@@ -30450,9 +30450,9 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      758,
+      790,
       250,
-      540,
+      538,
       84
      ]
     },
@@ -30474,7 +30474,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      756,
+      788,
       842,
       0,
       0
@@ -30501,9 +30501,9 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      748,
+      780,
       880,
-      570,
+      564,
       8
      ]
     },
@@ -30521,7 +30521,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      756,
+      788,
       892,
       24,
       24
@@ -30545,7 +30545,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      788,
+      820,
       894,
       0,
       0
@@ -30570,7 +30570,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1010,
+      1042,
       892,
       0,
       0
@@ -30590,7 +30590,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      756,
+      788,
       919,
       24,
       24
@@ -30614,7 +30614,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      788,
+      820,
       921,
       0,
       0
@@ -30639,7 +30639,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1010,
+      1042,
       919,
       0,
       0
@@ -30659,7 +30659,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      756,
+      788,
       946,
       24,
       24
@@ -30683,7 +30683,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      788,
+      820,
       948,
       0,
       0
@@ -30708,7 +30708,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1010,
+      1042,
       946,
       0,
       0
@@ -30728,7 +30728,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      756,
+      788,
       973,
       24,
       24
@@ -30752,7 +30752,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      788,
+      820,
       975,
       0,
       0
@@ -30777,7 +30777,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1010,
+      1042,
       973,
       0,
       0
@@ -30797,7 +30797,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      756,
+      788,
       1000,
       24,
       24
@@ -30821,7 +30821,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      788,
+      820,
       1002,
       0,
       0
@@ -30846,7 +30846,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1010,
+      1042,
       1000,
       0,
       0
@@ -30866,7 +30866,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      1038,
+      1070,
       892,
       24,
       24
@@ -30890,7 +30890,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1070,
+      1102,
       894,
       0,
       0
@@ -30915,7 +30915,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1298,
+      1328,
       892,
       0,
       0
@@ -30935,7 +30935,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      1038,
+      1070,
       919,
       24,
       24
@@ -30959,7 +30959,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1070,
+      1102,
       921,
       0,
       0
@@ -30984,7 +30984,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1298,
+      1328,
       919,
       0,
       0
@@ -31004,7 +31004,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      1038,
+      1070,
       946,
       24,
       24
@@ -31028,7 +31028,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1070,
+      1102,
       948,
       0,
       0
@@ -31053,7 +31053,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1298,
+      1328,
       946,
       0,
       0
@@ -31073,7 +31073,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      1038,
+      1070,
       973,
       24,
       24
@@ -31097,7 +31097,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1070,
+      1102,
       975,
       0,
       0
@@ -31122,7 +31122,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1298,
+      1328,
       973,
       0,
       0
@@ -31143,7 +31143,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      756,
+      788,
       204,
       0,
       0
@@ -31167,9 +31167,9 @@
      ],
      "need_bind": "xc3.acc.on",
      "rect_alt": [
-      1227,
+      1237,
       179,
-      177,
+      167,
       77
      ]
     },
@@ -31192,9 +31192,9 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1239,
+      1249,
       194,
-      153,
+      143,
       46
      ]
     },
@@ -31216,9 +31216,9 @@
      ],
      "need_bind": "xc3.acc.on",
      "rect_alt": [
-      748,
+      780,
       242,
-      570,
+      564,
       8
      ]
     },
@@ -31243,9 +31243,9 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      1021,
+      1043,
       179,
-      206,
+      194,
       77
      ]
     },
@@ -31271,9 +31271,9 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1033,
+      1055,
       194,
-      182,
+      170,
       46
      ]
     },
@@ -31292,7 +31292,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      822,
+      854,
       256,
       0,
       0
@@ -31314,7 +31314,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1374,
+      1376,
       256,
       0,
       0
@@ -31341,9 +31341,9 @@
      "repeat_dy": 68,
      "scroll": "acc_list",
      "rect_alt": [
-      756,
+      788,
       286,
-      577,
+      566,
       60
      ]
     },
@@ -31371,9 +31371,9 @@
      "keep_min": "{i}",
      "keep_max": "{i}",
      "rect_alt": [
-      748,
+      780,
       278,
-      594,
+      582,
       76
      ]
     },
@@ -31391,7 +31391,7 @@
      "repeat_dy": 68,
      "scroll": "acc_list",
      "rect_alt": [
-      763,
+      795,
       292,
       48,
       48
@@ -31414,7 +31414,7 @@
      "keep_min": "{i}",
      "keep_max": "{i}",
      "rect_alt": [
-      763,
+      795,
       292,
       48,
       48
@@ -31435,7 +31435,7 @@
      "repeat_dy": 68,
      "scroll": "acc_list",
      "rect_alt": [
-      765,
+      797,
       316,
       44,
       22
@@ -31457,7 +31457,7 @@
      "repeat_dy": 68,
      "scroll": "acc_list",
      "rect_alt": [
-      769,
+      801,
       298,
       36,
       36
@@ -31485,12 +31485,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      824,
+      855,
       292,
       0,
       0
      ],
-     "wrap_width_alt": 323
+     "wrap_width_alt": 315
     },
     {
      "type": "label",
@@ -31514,12 +31514,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      824,
+      855,
       323,
       0,
       0
      ],
-     "wrap_width_alt": 356
+     "wrap_width_alt": 347
     },
     {
      "type": "image",
@@ -31536,7 +31536,7 @@
      "repeat_dy": 68,
      "scroll": "acc_list",
      "rect_alt": [
-      1183,
+      1206,
       292,
       72,
       32
@@ -31561,7 +31561,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1312,
+      1333,
       294,
       0,
       0
@@ -31586,7 +31586,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1312,
+      1333,
       324,
       0,
       0
@@ -31610,9 +31610,9 @@
      "repeat_dy": 68,
      "scroll": "acc_list",
      "rect_alt": [
-      756,
+      788,
       286,
-      577,
+      566,
       60
      ]
     },
@@ -31631,7 +31631,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      756,
+      788,
       204,
       0,
       0
@@ -31655,9 +31655,9 @@
      ],
      "need_bind": "xc3.gem.on",
      "rect_alt": [
-      1227,
+      1237,
       179,
-      177,
+      167,
       77
      ]
     },
@@ -31680,9 +31680,9 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1239,
+      1249,
       194,
-      153,
+      143,
       46
      ]
     },
@@ -31704,9 +31704,9 @@
      ],
      "need_bind": "xc3.gem.on",
      "rect_alt": [
-      748,
+      780,
       242,
-      570,
+      564,
       8
      ]
     },
@@ -31731,9 +31731,9 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      1021,
+      1043,
       179,
-      206,
+      194,
       77
      ]
     },
@@ -31759,9 +31759,9 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1033,
+      1055,
       194,
-      182,
+      170,
       46
      ]
     },
@@ -31787,12 +31787,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      756,
+      788,
       258,
       0,
       0
      ],
-     "wrap_width_alt": 562
+     "wrap_width_alt": 556
     },
     {
      "type": "label",
@@ -31815,12 +31815,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      756,
+      788,
       300,
       0,
       0
      ],
-     "wrap_width_alt": 562
+     "wrap_width_alt": 556
     },
     {
      "type": "label",
@@ -31840,7 +31840,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      756,
+      788,
       382,
       0,
       0
@@ -31864,7 +31864,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      756,
+      788,
       280,
       0,
       0
@@ -31888,9 +31888,9 @@
      ],
      "need_bind": "xc3.gem.on",
      "rect_alt": [
-      748,
+      780,
       408,
-      570,
+      564,
       8
      ]
     },
@@ -31905,7 +31905,7 @@
      "src": "module:xc3:role/1",
      "need_bind": "xc3.gem.on",
      "rect_alt": [
-      806,
+      838,
       420,
       36,
       36
@@ -31922,7 +31922,7 @@
      "src": "module:xc3:role/2",
      "need_bind": "xc3.gem.on",
      "rect_alt": [
-      967,
+      991,
       420,
       36,
       36
@@ -31939,7 +31939,7 @@
      "src": "module:xc3:role/3",
      "need_bind": "xc3.gem.on",
      "rect_alt": [
-      1129,
+      1143,
       420,
       36,
       36
@@ -31956,7 +31956,7 @@
      "src": "module:xc3:cell/icon_gem_small/40x40/3",
      "need_bind": "xc3.gem.on",
      "rect_alt": [
-      1290,
+      1296,
       420,
       36,
       36
@@ -31978,7 +31978,7 @@
      "repeat_row_dy": 108,
      "need_bind": "xc3.gem.on",
      "rect_alt": [
-      780,
+      812,
       470,
       88,
       88
@@ -32000,7 +32000,7 @@
      "repeat_row_dy": 108,
      "need_bind": "xc3.gem.on",
      "rect_alt": [
-      802,
+      834,
       492,
       44,
       44
@@ -32024,7 +32024,7 @@
      "keep_min": "{i}",
      "keep_max": "{i}",
      "rect_alt": [
-      772,
+      804,
       462,
       104,
       104
@@ -32053,7 +32053,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      824,
+      856,
       556,
       0,
       0
@@ -32078,7 +32078,7 @@
      "repeat_row_dy": 108,
      "need_bind": "xc3.gem.on",
      "rect_alt": [
-      768,
+      800,
       464,
       112,
       100
@@ -32099,7 +32099,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      756,
+      788,
       204,
       0,
       0
@@ -32123,9 +32123,9 @@
      ],
      "need_bind": "xc3.info.on",
      "rect_alt": [
-      1227,
+      1237,
       179,
-      177,
+      167,
       77
      ]
     },
@@ -32148,9 +32148,9 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1239,
+      1249,
       194,
-      153,
+      143,
       46
      ]
     },
@@ -32172,9 +32172,9 @@
      ],
      "need_bind": "xc3.info.on",
      "rect_alt": [
-      748,
+      780,
       242,
-      570,
+      564,
       8
      ]
     },
@@ -32189,7 +32189,7 @@
      "src": "module:xc3:ui/mnu104skill_under",
      "need_bind": "xc3.info.on",
      "rect_alt": [
-      738,
+      770,
       246,
       108,
       108
@@ -32207,7 +32207,7 @@
      "src_hold": false,
      "need_bind": "xc3.info.on",
      "rect_alt": [
-      764,
+      796,
       272,
       56,
       56
@@ -32235,12 +32235,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      844,
+      877,
       280,
       0,
       0
      ],
-     "wrap_width_alt": 540
+     "wrap_width_alt": 509
     },
     {
      "type": "label",
@@ -32264,12 +32264,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      844,
+      877,
       280,
       0,
       0
      ],
-     "wrap_width_alt": 338
+     "wrap_width_alt": 319
     },
     {
      "type": "image",
@@ -32292,9 +32292,9 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      1197,
+      1210,
       262,
-      207,
+      194,
       77
      ]
     },
@@ -32320,9 +32320,9 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1209,
+      1222,
       277,
-      183,
+      170,
       46
      ]
     },
@@ -32347,12 +32347,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      756,
+      788,
       356,
       0,
       0
      ],
-     "wrap_width_alt": 562
+     "wrap_width_alt": 556
     },
     {
      "type": "label",
@@ -32375,12 +32375,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      756,
+      788,
       350,
       0,
       0
      ],
-     "wrap_width_alt": 562
+     "wrap_width_alt": 556
     },
     {
      "type": "label",
@@ -32398,7 +32398,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1318,
+      1344,
       516,
       0,
       0
@@ -32419,7 +32419,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      756,
+      788,
       516,
       0,
       0
@@ -32443,9 +32443,9 @@
      ],
      "need_bind": "xc3.pick.on",
      "rect_alt": [
-      748,
+      780,
       544,
-      570,
+      564,
       8
      ]
     },
@@ -32467,7 +32467,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      756,
+      788,
       572,
       0,
       0
@@ -32494,9 +32494,9 @@
      "repeat_dy": 64,
      "scroll": "pick_list",
      "rect_alt": [
-      756,
+      788,
       560,
-      577,
+      566,
       56
      ]
     },
@@ -32524,9 +32524,9 @@
      "keep_min": "{i}",
      "keep_max": "{i}",
      "rect_alt": [
-      748,
+      780,
       552,
-      594,
+      582,
       72
      ]
     },
@@ -32545,7 +32545,7 @@
      "repeat_dy": 64,
      "scroll": "pick_list",
      "rect_alt": [
-      767,
+      799,
       564,
       48,
       48
@@ -32573,12 +32573,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      830,
+      862,
       564,
       0,
       0
      ],
-     "wrap_width_alt": 352
+     "wrap_width_alt": 344
     },
     {
      "type": "label",
@@ -32598,7 +32598,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      830,
+      862,
       595,
       0,
       0
@@ -32623,7 +32623,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1312,
+      1333,
       566,
       0,
       0
@@ -32648,7 +32648,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1312,
+      1333,
       595,
       0,
       0
@@ -32672,9 +32672,9 @@
      "repeat_dy": 64,
      "scroll": "pick_list",
      "rect_alt": [
-      756,
+      788,
       560,
-      577,
+      566,
       56
      ]
     },
@@ -32693,7 +32693,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      756,
+      788,
       204,
       0,
       0
@@ -32717,9 +32717,9 @@
      ],
      "need_bind": "xc3.cl.on",
      "rect_alt": [
-      1227,
+      1237,
       179,
-      177,
+      167,
       77
      ]
     },
@@ -32742,9 +32742,9 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1239,
+      1249,
       194,
-      153,
+      143,
       46
      ]
     },
@@ -32766,9 +32766,9 @@
      ],
      "need_bind": "xc3.cl.on",
      "rect_alt": [
-      748,
+      780,
       242,
-      570,
+      564,
       8
      ]
     },
@@ -32793,9 +32793,9 @@
      "repeat_dy": 72,
      "scroll": "cl_list",
      "rect_alt": [
-      756,
+      788,
       258,
-      577,
+      566,
       64
      ]
     },
@@ -32823,9 +32823,9 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      748,
+      780,
       250,
-      594,
+      582,
       80
      ]
     },
@@ -32845,7 +32845,7 @@
      "repeat_dy": 72,
      "scroll": "cl_list",
      "rect_alt": [
-      765,
+      797,
       262,
       56,
       56
@@ -32873,12 +32873,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      836,
+      868,
       264,
       0,
       0
      ],
-     "wrap_width_alt": 322
+     "wrap_width_alt": 314
     },
     {
      "type": "label",
@@ -32898,7 +32898,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      836,
+      868,
       296,
       0,
       0
@@ -32926,7 +32926,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1254,
+      1276,
       280,
       0,
       0
@@ -32954,7 +32954,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1312,
+      1333,
       272,
       0,
       0
@@ -32977,7 +32977,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      1280,
+      1301,
       274,
       32,
       32
@@ -33001,9 +33001,9 @@
      "repeat_dy": 72,
      "scroll": "cl_list",
      "rect_alt": [
-      756,
+      788,
       258,
-      577,
+      566,
       64
      ]
     },
@@ -33022,7 +33022,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      756,
+      788,
       204,
       0,
       0
@@ -33046,9 +33046,9 @@
      ],
      "need_bind": "xc3.ou.on",
      "rect_alt": [
-      1227,
+      1237,
       179,
-      177,
+      167,
       77
      ]
     },
@@ -33071,9 +33071,9 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1239,
+      1249,
       194,
-      153,
+      143,
       46
      ]
     },
@@ -33095,9 +33095,9 @@
      ],
      "need_bind": "xc3.ou.on",
      "rect_alt": [
-      748,
+      780,
       242,
-      570,
+      564,
       8
      ]
     },
@@ -33122,9 +33122,9 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      1001,
+      1025,
       179,
-      226,
+      212,
       77
      ]
     },
@@ -33150,9 +33150,9 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1013,
+      1037,
       194,
-      202,
+      188,
       46
      ]
     },
@@ -33174,7 +33174,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      756,
+      788,
       300,
       0,
       0
@@ -33198,7 +33198,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      756,
+      788,
       262,
       0,
       0
@@ -33222,7 +33222,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      800,
+      832,
       258,
       0,
       0
@@ -33246,7 +33246,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      981,
+      1005,
       262,
       0,
       0
@@ -33271,7 +33271,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1207,
+      1219,
       258,
       0,
       0
@@ -33295,7 +33295,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1215,
+      1226,
       264,
       0,
       0
@@ -33319,7 +33319,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      756,
+      788,
       312,
       0,
       0
@@ -33339,7 +33339,7 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      752,
+      784,
       330,
       80,
       80
@@ -33360,7 +33360,7 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      774,
+      806,
       352,
       36,
       36
@@ -33388,12 +33388,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      840,
+      872,
       346,
       0,
       0
      ],
-     "wrap_width_alt": 301
+     "wrap_width_alt": 283
     },
     {
      "type": "label",
@@ -33415,12 +33415,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      840,
+      872,
       376,
       0,
       0
      ],
-     "wrap_width_alt": 542
+     "wrap_width_alt": 511
     },
     {
      "type": "image",
@@ -33436,7 +33436,7 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      752,
+      784,
       388,
       80,
       80
@@ -33457,7 +33457,7 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      774,
+      806,
       410,
       36,
       36
@@ -33485,12 +33485,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      840,
+      872,
       404,
       0,
       0
      ],
-     "wrap_width_alt": 301
+     "wrap_width_alt": 283
     },
     {
      "type": "label",
@@ -33512,12 +33512,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      840,
+      872,
       434,
       0,
       0
      ],
-     "wrap_width_alt": 542
+     "wrap_width_alt": 511
     },
     {
      "type": "image",
@@ -33533,7 +33533,7 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      752,
+      784,
       446,
       80,
       80
@@ -33554,7 +33554,7 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      774,
+      806,
       468,
       36,
       36
@@ -33582,12 +33582,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      840,
+      872,
       462,
       0,
       0
      ],
-     "wrap_width_alt": 301
+     "wrap_width_alt": 283
     },
     {
      "type": "label",
@@ -33609,12 +33609,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      840,
+      872,
       492,
       0,
       0
      ],
-     "wrap_width_alt": 542
+     "wrap_width_alt": 511
     },
     {
      "type": "image",
@@ -33630,7 +33630,7 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      752,
+      784,
       504,
       80,
       80
@@ -33651,7 +33651,7 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      774,
+      806,
       526,
       36,
       36
@@ -33679,7 +33679,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      840,
+      872,
       520,
       0,
       0
@@ -33705,12 +33705,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      840,
+      872,
       550,
       0,
       0
      ],
-     "wrap_width_alt": 463
+     "wrap_width_alt": 460
     },
     {
      "type": "image",
@@ -33726,7 +33726,7 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      752,
+      784,
       562,
       80,
       80
@@ -33747,7 +33747,7 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      774,
+      806,
       584,
       36,
       36
@@ -33775,7 +33775,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      840,
+      872,
       578,
       0,
       0
@@ -33801,12 +33801,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      840,
+      872,
       608,
       0,
       0
      ],
-     "wrap_width_alt": 463
+     "wrap_width_alt": 460
     },
     {
      "type": "label",
@@ -33826,7 +33826,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      756,
+      788,
       644,
       0,
       0
@@ -33849,7 +33849,7 @@
      "repeat_row_dy": 44,
      "need_bind": "xc3.ou.ready",
      "rect_alt": [
-      758,
+      790,
       676,
       36,
       36
@@ -33879,7 +33879,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      802,
+      834,
       682,
       0,
       0
@@ -33900,7 +33900,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      756,
+      788,
       204,
       0,
       0
@@ -33924,9 +33924,9 @@
      ],
      "need_bind": "xc3.tr.on",
      "rect_alt": [
-      1227,
+      1237,
       179,
-      177,
+      167,
       77
      ]
     },
@@ -33949,9 +33949,9 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1239,
+      1249,
       194,
-      153,
+      143,
       46
      ]
     },
@@ -33973,9 +33973,9 @@
      ],
      "need_bind": "xc3.tr.on",
      "rect_alt": [
-      748,
+      780,
       242,
-      570,
+      564,
       8
      ]
     },
@@ -33994,7 +33994,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      971,
+      995,
       206,
       0,
       0
@@ -34015,7 +34015,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1018,
+      1041,
       200,
       0,
       0
@@ -34043,12 +34043,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      756,
+      788,
       258,
       0,
       0
      ],
-     "wrap_width_alt": 562
+     "wrap_width_alt": 556
     },
     {
      "type": "label",
@@ -34071,12 +34071,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      756,
+      788,
       300,
       0,
       0
      ],
-     "wrap_width_alt": 562
+     "wrap_width_alt": 556
     },
     {
      "type": "label",
@@ -34096,7 +34096,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      756,
+      788,
       386,
       0,
       0
@@ -34120,7 +34120,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      756,
+      788,
       280,
       0,
       0
@@ -34144,9 +34144,9 @@
      ],
      "need_bind": "xc3.tr.on",
      "rect_alt": [
-      748,
+      780,
       414,
-      570,
+      564,
       8
      ]
     },
@@ -34171,9 +34171,9 @@
      "repeat_dy": 64,
      "scroll": "tree_list",
      "rect_alt": [
-      756,
+      788,
       430,
-      577,
+      566,
       56
      ]
     },
@@ -34201,9 +34201,9 @@
      "keep_min": "{i}",
      "keep_max": "{i}",
      "rect_alt": [
-      748,
+      780,
       422,
-      594,
+      582,
       72
      ]
     },
@@ -34222,7 +34222,7 @@
      "repeat_dy": 64,
      "scroll": "tree_list",
      "rect_alt": [
-      767,
+      799,
       434,
       48,
       48
@@ -34253,12 +34253,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      830,
+      862,
       434,
       0,
       0
      ],
-     "wrap_width_alt": 320
+     "wrap_width_alt": 313
     },
     {
      "type": "label",
@@ -34285,12 +34285,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      830,
+      862,
       434,
       0,
       0
      ],
-     "wrap_width_alt": 320
+     "wrap_width_alt": 313
     },
     {
      "type": "label",
@@ -34317,12 +34317,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      830,
+      862,
       434,
       0,
       0
      ],
-     "wrap_width_alt": 320
+     "wrap_width_alt": 313
     },
     {
      "type": "label",
@@ -34342,7 +34342,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      830,
+      862,
       465,
       0,
       0
@@ -34370,7 +34370,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1275,
+      1297,
       442,
       0,
       0
@@ -34398,7 +34398,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1312,
+      1333,
       446,
       0,
       0
@@ -34426,7 +34426,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1275,
+      1297,
       442,
       0,
       0
@@ -34454,7 +34454,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1312,
+      1333,
       446,
       0,
       0
@@ -34482,7 +34482,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1312,
+      1333,
       446,
       0,
       0
@@ -34506,9 +34506,9 @@
      "repeat_dy": 64,
      "scroll": "tree_list",
      "rect_alt": [
-      756,
+      788,
       430,
-      577,
+      566,
       56
      ]
     },
@@ -34551,7 +34551,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1369,
+      1384,
       1048,
       0,
       0
@@ -34573,7 +34573,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1148,
+      1180,
       1048,
       0,
       0
@@ -34595,7 +34595,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1008,
+      1040,
       1048,
       0,
       0
@@ -34618,7 +34618,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1369,
+      1384,
       1048,
       0,
       0
@@ -34647,7 +34647,7 @@
      "rect_alt": [
       28,
       284,
-      695,
+      685,
       738
      ]
     },
@@ -34669,7 +34669,7 @@
      "rect_alt": [
       28,
       316,
-      695,
+      685,
       706
      ]
     }
@@ -34724,9 +34724,9 @@
      "src": "module:xc3:ui/mnu102_fractal",
      "tint": "#B0FFFFFF",
      "rect_alt": [
-      817,
+      825,
       96,
-      623,
+      615,
       405
      ]
     },
@@ -34745,7 +34745,7 @@
      "rect_alt": [
       -60,
       700,
-      620,
+      612,
       405
      ]
     },
@@ -34769,7 +34769,7 @@
      "rect_alt": [
       23,
       18,
-      117,
+      115,
       76
      ]
     },
@@ -34791,9 +34791,9 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      142,
+      140,
       18,
-      147,
+      145,
       76
      ]
     },
@@ -34807,9 +34807,9 @@
      ],
      "src": "module:xc3:ui/mnu101_under",
      "rect_alt": [
-      275,
+      271,
       24,
-      257,
+      254,
       60
      ]
     },
@@ -34831,9 +34831,9 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      292,
+      288,
       18,
-      175,
+      172,
       76
      ]
     },
@@ -34855,9 +34855,9 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      469,
+      462,
       18,
-      145,
+      143,
       76
      ]
     },
@@ -34878,9 +34878,9 @@
       0
      ],
      "rect_alt": [
-      19,
+      18,
       96,
-      1402,
+      1404,
       8
      ]
     },
@@ -34895,7 +34895,7 @@
      "src": "module:xc3:cell/icon_money/40x40/0",
      "need_bind": "xc3.ctx",
      "rect_alt": [
-      1006,
+      1011,
       36,
       40,
       40
@@ -34918,7 +34918,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1214,
+      1217,
       32,
       0,
       0
@@ -34939,7 +34939,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1221,
+      1224,
       46,
       0,
       0
@@ -34963,9 +34963,9 @@
      ],
      "need_bind": "xc3.ctx",
      "rect_alt": [
-      999,
+      1004,
       78,
-      254,
+      252,
       8
      ]
     },
@@ -35010,9 +35010,9 @@
      ],
      "need_bind": "xc3.save.can",
      "rect_alt": [
-      1267,
+      1270,
       13,
-      159,
+      156,
       81
      ]
     },
@@ -35035,9 +35035,9 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1279,
+      1282,
       28,
-      135,
+      132,
       50
      ]
     },
@@ -35062,9 +35062,9 @@
      "hide_bind": "xc3.save.can",
      "keep_max": 0,
      "rect_alt": [
-      1267,
+      1270,
       13,
-      159,
+      156,
       81
      ]
     },
@@ -35084,7 +35084,7 @@
      "hide_bind": "xc3.save.can",
      "keep_max": 0,
      "rect_alt": [
-      1347,
+      1348,
       40,
       0,
       0
@@ -35104,7 +35104,7 @@
      "rect_alt": [
       28,
       116,
-      695,
+      685,
       68
      ]
     },
@@ -35120,7 +35120,7 @@
      "tint": "#8CFFDCCB",
      "need_bind": "xc3.q.on",
      "rect_alt": [
-      89,
+      96,
       118,
       64,
       64
@@ -35142,7 +35142,7 @@
      "rect_alt": [
       15,
       144,
-      224,
+      221,
       40
      ]
     },
@@ -35160,7 +35160,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      89,
+      96,
       118,
       64,
       64
@@ -35181,7 +35181,7 @@
      "rect_alt": [
       71,
       116,
-      102,
+      106,
       68
      ]
     },
@@ -35197,7 +35197,7 @@
      "tint": "#8CFFDCCB",
      "need_bind": "xc3.q.on",
      "rect_alt": [
-      190,
+      193,
       118,
       64,
       64
@@ -35217,9 +35217,9 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      110,
+      117,
       144,
-      225,
+      215,
       40
      ]
     },
@@ -35237,7 +35237,7 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      190,
+      193,
       118,
       64,
       64
@@ -35256,9 +35256,9 @@
      "border": 0,
      "on_tap": "quest_tab_1",
      "rect_alt": [
-      173,
+      177,
       116,
-      101,
+      97,
       68
      ]
     },
@@ -35274,7 +35274,7 @@
      "tint": "#8CFFDCCB",
      "need_bind": "xc3.q.on",
      "rect_alt": [
-      292,
+      289,
       118,
       64,
       64
@@ -35294,9 +35294,9 @@
      "keep_min": 2,
      "keep_max": 2,
      "rect_alt": [
-      211,
+      214,
       144,
-      226,
+      214,
       40
      ]
     },
@@ -35314,7 +35314,7 @@
      "keep_min": 2,
      "keep_max": 2,
      "rect_alt": [
-      292,
+      289,
       118,
       64,
       64
@@ -35335,7 +35335,7 @@
      "rect_alt": [
       274,
       116,
-      102,
+      96,
       68
      ]
     },
@@ -35351,7 +35351,7 @@
      "tint": "#8CFFDCCB",
      "need_bind": "xc3.q.on",
      "rect_alt": [
-      394,
+      385,
       118,
       64,
       64
@@ -35371,9 +35371,9 @@
      "keep_min": 3,
      "keep_max": 3,
      "rect_alt": [
-      313,
+      310,
       144,
-      225,
+      215,
       40
      ]
     },
@@ -35391,7 +35391,7 @@
      "keep_min": 3,
      "keep_max": 3,
      "rect_alt": [
-      394,
+      385,
       118,
       64,
       64
@@ -35410,9 +35410,9 @@
      "border": 0,
      "on_tap": "quest_tab_3",
      "rect_alt": [
-      376,
+      370,
       116,
-      101,
+      96,
       68
      ]
     },
@@ -35428,7 +35428,7 @@
      "tint": "#8CFFDCCB",
      "need_bind": "xc3.q.on",
      "rect_alt": [
-      495,
+      482,
       118,
       64,
       64
@@ -35448,9 +35448,9 @@
      "keep_min": 5,
      "keep_max": 5,
      "rect_alt": [
-      415,
+      406,
       144,
-      225,
+      215,
       40
      ]
     },
@@ -35468,7 +35468,7 @@
      "keep_min": 5,
      "keep_max": 5,
      "rect_alt": [
-      495,
+      482,
       118,
       64,
       64
@@ -35487,9 +35487,9 @@
      "border": 0,
      "on_tap": "quest_tab_5",
      "rect_alt": [
-      477,
+      466,
       116,
-      102,
+      97,
       68
      ]
     },
@@ -35505,7 +35505,7 @@
      "tint": "#8CFFDCCB",
      "need_bind": "xc3.q.on",
      "rect_alt": [
-      597,
+      578,
       118,
       64,
       64
@@ -35525,9 +35525,9 @@
      "keep_min": 4,
      "keep_max": 4,
      "rect_alt": [
-      511,
+      504,
       144,
-      224,
+      221,
       40
      ]
     },
@@ -35545,7 +35545,7 @@
      "keep_min": 4,
      "keep_max": 4,
      "rect_alt": [
-      597,
+      578,
       118,
       64,
       64
@@ -35564,9 +35564,9 @@
      "border": 0,
      "on_tap": "quest_tab_4",
      "rect_alt": [
-      579,
+      563,
       116,
-      101,
+      107,
       68
      ]
     },
@@ -35588,7 +35588,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      33,
+      32,
       196,
       0,
       0
@@ -35612,7 +35612,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      33,
+      32,
       196,
       0,
       0
@@ -35636,7 +35636,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      33,
+      32,
       196,
       0,
       0
@@ -35660,7 +35660,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      33,
+      32,
       196,
       0,
       0
@@ -35684,7 +35684,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      33,
+      32,
       196,
       0,
       0
@@ -35708,7 +35708,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      33,
+      32,
       196,
       0,
       0
@@ -35728,7 +35728,7 @@
      "rect_alt": [
       28,
       238,
-      695,
+      685,
       2
      ]
     },
@@ -35746,7 +35746,7 @@
      "rect_alt": [
       28,
       240,
-      695,
+      685,
       790
      ]
     },
@@ -35762,9 +35762,9 @@
      "color": "#00000000",
      "frame": 0,
      "rect_alt": [
-      761,
+      756,
       132,
-      637,
+      643,
       886
      ]
     },
@@ -35785,9 +35785,9 @@
       88
      ],
      "rect_alt": [
-      729,
+      719,
       105,
-      701,
+      711,
       940
      ]
     },
@@ -35808,9 +35808,9 @@
       88
      ],
      "rect_alt": [
-      734,
+      724,
       110,
-      691,
+      701,
       930
      ]
     },
@@ -35829,7 +35829,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      131,
+      129,
       254,
       0,
       0
@@ -35851,7 +35851,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      698,
+      688,
       254,
       0,
       0
@@ -35878,9 +35878,9 @@
      "repeat_dy": 70,
      "scroll": "q_list",
      "rect_alt": [
-      104,
+      103,
       292,
-      605,
+      596,
       60
      ]
     },
@@ -35910,7 +35910,7 @@
      "rect_alt": [
       95,
       284,
-      624,
+      614,
       76
      ]
     },
@@ -35957,12 +35957,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      120,
+      119,
       308,
       0,
       0
      ],
-     "wrap_width_alt": 453
+     "wrap_width_alt": 445
     },
     {
      "type": "label",
@@ -35982,7 +35982,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      619,
+      610,
       314,
       0,
       0
@@ -36006,7 +36006,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      651,
+      641,
       306,
       0,
       0
@@ -36032,7 +36032,7 @@
      "rect_alt": [
       28,
       292,
-      695,
+      685,
       60
      ]
     },
@@ -36052,7 +36052,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1080,
+      1084,
       146,
       0,
       0
@@ -36076,9 +36076,9 @@
      ],
      "need_bind": "xc3.qd.on",
      "rect_alt": [
-      902,
+      910,
       184,
-      355,
+      349,
       8
      ]
     },
@@ -36102,12 +36102,12 @@
      "outline_px": 1,
      "need_bind": "xc3.qd.on",
      "rect_alt": [
-      1079,
+      1077,
       198,
       0,
       0
      ],
-     "wrap_width_alt": 588
+     "wrap_width_alt": 593
     },
     {
      "type": "image",
@@ -36120,7 +36120,7 @@
      "src_bind": "xc3.qd.icon",
      "need_bind": "xc3.qd.on",
      "rect_alt": [
-      785,
+      781,
       248,
       52,
       52
@@ -36141,7 +36141,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      853,
+      861,
       262,
       0,
       0
@@ -36162,7 +36162,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1011,
+      1017,
       256,
       0,
       0
@@ -36208,9 +36208,9 @@
      ],
      "need_bind": "xc3.qd.activate",
      "rect_alt": [
-      1134,
+      1138,
       235,
-      260,
+      256,
       79
      ]
     },
@@ -36233,9 +36233,9 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1146,
+      1150,
       250,
-      236,
+      232,
       48
      ]
     },
@@ -36257,9 +36257,9 @@
      ],
      "need_bind": "xc3.qd.deactivate",
      "rect_alt": [
-      1134,
+      1138,
       235,
-      260,
+      256,
       79
      ]
     },
@@ -36282,9 +36282,9 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1146,
+      1150,
       250,
-      236,
+      232,
       48
      ]
     },
@@ -36302,7 +36302,7 @@
      "align": "center",
      "need_bind": "xc3.qd.busy",
      "rect_alt": [
-      1264,
+      1266,
       262,
       0,
       0
@@ -36326,12 +36326,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      785,
+      781,
       322,
       0,
       0
      ],
-     "wrap_width_alt": 588
+     "wrap_width_alt": 593
     },
     {
      "type": "rect",
@@ -36346,9 +36346,9 @@
      "frame": 0,
      "need_bind": "xc3.qd.on",
      "rect_alt": [
-      769,
+      764,
       468,
-      621,
+      627,
       40
      ]
     },
@@ -36367,7 +36367,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      785,
+      781,
       474,
       0,
       0
@@ -36387,7 +36387,7 @@
      "repeat_bind": "xc3.qd.cc",
      "repeat_dy": 76,
      "rect_alt": [
-      785,
+      781,
       526,
       32,
       32
@@ -36410,7 +36410,7 @@
      "repeat_bind": "xc3.qd.cc",
      "repeat_dy": 76,
      "rect_alt": [
-      795,
+      791,
       536,
       12,
       12
@@ -36436,12 +36436,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      829,
+      825,
       530,
       0,
       0
      ],
-     "wrap_width_alt": 544
+     "wrap_width_alt": 549
     },
     {
      "type": "rect",
@@ -36456,9 +36456,9 @@
      "frame": 0,
      "need_bind": "xc3.qd.on",
      "rect_alt": [
-      769,
+      764,
       840,
-      621,
+      627,
       40
      ]
     },
@@ -36477,7 +36477,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      785,
+      781,
       846,
       0,
       0
@@ -36498,7 +36498,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      785,
+      781,
       906,
       0,
       0
@@ -36521,7 +36521,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      964,
+      961,
       900,
       0,
       0
@@ -36542,7 +36542,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      999,
+      997,
       906,
       0,
       0
@@ -36565,7 +36565,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1206,
+      1205,
       900,
       0,
       0
@@ -36586,7 +36586,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1242,
+      1241,
       906,
       0,
       0
@@ -36632,9 +36632,9 @@
      ],
      "need_bind": "xc3.qd.on",
      "rect_alt": [
-      776,
+      771,
       940,
-      607,
+      612,
       8
      ]
     },
@@ -36654,7 +36654,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1079,
+      1077,
       960,
       0,
       0
@@ -36681,12 +36681,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      785,
+      781,
       960,
       0,
       0
      ],
-     "wrap_width_alt": 207
+     "wrap_width_alt": 209
     },
     {
      "type": "label",
@@ -36708,7 +36708,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1051,
+      1049,
       960,
       0,
       0
@@ -36733,7 +36733,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1051,
+      1049,
       958,
       0,
       0
@@ -36758,7 +36758,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      376,
+      370,
       520,
       0,
       0
@@ -36780,7 +36780,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      665,
+      656,
       204,
       0,
       0
@@ -36801,7 +36801,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      674,
+      665,
       206,
       0,
       0
@@ -36823,7 +36823,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      716,
+      706,
       204,
       0,
       0
@@ -36849,7 +36849,7 @@
      "rect_alt": [
       28,
       235,
-      103,
+      101,
       77
      ]
     },
@@ -36872,7 +36872,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      47,
+      46,
       250,
       64,
       46
@@ -36896,9 +36896,9 @@
      ],
      "need_bind": "xc3.cd.on",
      "rect_alt": [
-      621,
+      612,
       235,
-      102,
+      101,
       77
      ]
     },
@@ -36921,7 +36921,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      640,
+      631,
       250,
       64,
       46
@@ -36947,12 +36947,12 @@
      "outline_px": 1,
      "need_bind": "xc3.cd.on",
      "rect_alt": [
-      376,
+      370,
       256,
       0,
       0
      ],
-     "wrap_width_alt": 467
+     "wrap_width_alt": 460
     },
     {
      "type": "image",
@@ -36975,9 +36975,9 @@
      "repeat_dy": 70,
      "scroll": "cd_list",
      "rect_alt": [
-      42,
+      41,
       324,
-      667,
+      658,
       60
      ]
     },
@@ -37005,9 +37005,9 @@
      "keep_min": "{i}",
      "keep_max": "{i}",
      "rect_alt": [
-      33,
+      32,
       316,
-      686,
+      677,
       76
      ]
     },
@@ -37032,12 +37032,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      58,
+      57,
       329,
       0,
       0
      ],
-     "wrap_width_alt": 474
+     "wrap_width_alt": 467
     },
     {
      "type": "image",
@@ -37054,7 +37054,7 @@
      "repeat_dy": 70,
      "scroll": "cd_list",
      "rect_alt": [
-      542,
+      534,
       339,
       30,
       30
@@ -37079,7 +37079,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      634,
+      625,
       338,
       0,
       0
@@ -37103,7 +37103,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      641,
+      632,
       342,
       0,
       0
@@ -37128,7 +37128,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      695,
+      685,
       338,
       0,
       0
@@ -37154,7 +37154,7 @@
      "rect_alt": [
       28,
       324,
-      695,
+      685,
       60
      ]
     },
@@ -37174,7 +37174,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1080,
+      1084,
       146,
       0,
       0
@@ -37198,9 +37198,9 @@
      ],
      "need_bind": "xc3.cdd.on",
      "rect_alt": [
-      902,
+      910,
       184,
-      355,
+      349,
       8
      ]
     },
@@ -37222,12 +37222,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      785,
+      781,
       204,
       0,
       0
      ],
-     "wrap_width_alt": 588
+     "wrap_width_alt": 593
     },
     {
      "type": "rect",
@@ -37242,9 +37242,9 @@
      "frame": 0,
      "need_bind": "xc3.cdd.on",
      "rect_alt": [
-      769,
+      764,
       388,
-      621,
+      627,
       40
      ]
     },
@@ -37263,7 +37263,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      785,
+      781,
       394,
       0,
       0
@@ -37288,12 +37288,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      785,
+      781,
       446,
       0,
       0
      ],
-     "wrap_width_alt": 588
+     "wrap_width_alt": 593
     },
     {
      "type": "rect",
@@ -37308,9 +37308,9 @@
      "frame": 0,
      "need_bind": "xc3.cdd.on",
      "rect_alt": [
-      769,
+      764,
       494,
-      621,
+      627,
       40
      ]
     },
@@ -37329,7 +37329,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      785,
+      781,
       500,
       0,
       0
@@ -37349,7 +37349,7 @@
      "repeat_bind": "xc3.cdd.ic",
      "repeat_dy": 46,
      "rect_alt": [
-      785,
+      781,
       560,
       32,
       32
@@ -37374,12 +37374,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      829,
+      825,
       564,
       0,
       0
      ],
-     "wrap_width_alt": 281
+     "wrap_width_alt": 283
     },
     {
      "type": "label",
@@ -37402,12 +37402,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1119,
+      1118,
       564,
       0,
       0
      ],
-     "wrap_width_alt": 165
+     "wrap_width_alt": 166
     },
     {
      "type": "value",
@@ -37497,7 +37497,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      723,
+      713,
       540,
       0,
       0
@@ -37519,7 +37519,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1407,
+      1408,
       1048,
       0,
       0
@@ -37541,7 +37541,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1207,
+      1210,
       1048,
       0,
       0
@@ -37563,7 +37563,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1044,
+      1049,
       1048,
       0,
       0
@@ -37586,7 +37586,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1407,
+      1408,
       1048,
       0,
       0
@@ -37613,9 +37613,9 @@
      "show_bind": "xc3.it.on",
      "reset_bind": "xc3.it.tab",
      "rect_alt": [
-      28,
+      27,
       284,
-      695,
+      690,
       738
      ]
     }
@@ -37670,9 +37670,9 @@
      "src": "module:xc3:ui/mnu102_fractal",
      "tint": "#B0FFFFFF",
      "rect_alt": [
-      817,
+      830,
       96,
-      623,
+      610,
       405
      ]
     },
@@ -37691,7 +37691,7 @@
      "rect_alt": [
       -60,
       700,
-      620,
+      608,
       405
      ]
     },
@@ -37715,7 +37715,7 @@
      "rect_alt": [
       23,
       18,
-      117,
+      114,
       76
      ]
     },
@@ -37737,9 +37737,9 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      142,
+      139,
       18,
-      147,
+      144,
       76
      ]
     },
@@ -37761,9 +37761,9 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      292,
+      285,
       18,
-      175,
+      171,
       76
      ]
     },
@@ -37777,9 +37777,9 @@
      ],
      "src": "module:xc3:ui/mnu101_under",
      "rect_alt": [
-      453,
+      443,
       24,
-      226,
+      221,
       60
      ]
     },
@@ -37801,9 +37801,9 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      469,
+      459,
       18,
-      145,
+      141,
       76
      ]
     },
@@ -37824,9 +37824,9 @@
       0
      ],
      "rect_alt": [
-      19,
+      18,
       96,
-      1402,
+      1404,
       8
      ]
     },
@@ -37841,7 +37841,7 @@
      "src": "module:xc3:cell/icon_money/40x40/0",
      "need_bind": "xc3.ctx",
      "rect_alt": [
-      1006,
+      1014,
       36,
       40,
       40
@@ -37864,7 +37864,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1214,
+      1219,
       32,
       0,
       0
@@ -37885,7 +37885,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1221,
+      1226,
       46,
       0,
       0
@@ -37909,9 +37909,9 @@
      ],
      "need_bind": "xc3.ctx",
      "rect_alt": [
-      999,
+      1008,
       78,
-      254,
+      249,
       8
      ]
     },
@@ -37932,7 +37932,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1405,
+      1406,
       44,
       0,
       0
@@ -37956,9 +37956,9 @@
      ],
      "need_bind": "xc3.save.can",
      "rect_alt": [
-      1267,
+      1271,
       13,
-      159,
+      155,
       81
      ]
     },
@@ -37981,9 +37981,9 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1279,
+      1283,
       28,
-      135,
+      131,
       50
      ]
     },
@@ -38008,9 +38008,9 @@
      "hide_bind": "xc3.save.can",
      "keep_max": 0,
      "rect_alt": [
-      1267,
+      1271,
       13,
-      159,
+      155,
       81
      ]
     },
@@ -38030,7 +38030,7 @@
      "hide_bind": "xc3.save.can",
      "keep_max": 0,
      "rect_alt": [
-      1347,
+      1349,
       40,
       0,
       0
@@ -38048,9 +38048,9 @@
      "color": "#00000000",
      "frame": 0,
      "rect_alt": [
-      28,
+      27,
       116,
-      695,
+      690,
       68
      ]
     },
@@ -38066,7 +38066,7 @@
      "tint": "#8CFFDCCB",
      "need_bind": "xc3.it.on",
      "rect_alt": [
-      121,
+      119,
       122,
       56,
       56
@@ -38086,9 +38086,9 @@
      "keep_min": 2,
      "keep_max": 2,
      "rect_alt": [
-      31,
+      30,
       144,
-      228,
+      226,
       40
      ]
     },
@@ -38106,7 +38106,7 @@
      "keep_min": 2,
      "keep_max": 2,
      "rect_alt": [
-      121,
+      119,
       122,
       56,
       56
@@ -38125,9 +38125,9 @@
      "border": 0,
      "on_tap": "items_tab_2",
      "rect_alt": [
-      93,
+      92,
       116,
-      113,
+      112,
       68
      ]
     },
@@ -38143,7 +38143,7 @@
      "tint": "#8CFFDCCB",
      "need_bind": "xc3.it.on",
      "rect_alt": [
-      234,
+      231,
       122,
       56,
       56
@@ -38163,9 +38163,9 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      152,
+      150,
       144,
-      220,
+      218,
       40
      ]
     },
@@ -38183,7 +38183,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      234,
+      231,
       122,
       56,
       56
@@ -38202,9 +38202,9 @@
      "border": 0,
      "on_tap": "items_tab_0",
      "rect_alt": [
-      206,
+      204,
       116,
-      113,
+      112,
       68
      ]
     },
@@ -38220,7 +38220,7 @@
      "tint": "#8CFFDCCB",
      "need_bind": "xc3.it.on",
      "rect_alt": [
-      348,
+      344,
       122,
       56,
       56
@@ -38240,9 +38240,9 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      266,
+      263,
       144,
-      220,
+      218,
       40
      ]
     },
@@ -38260,7 +38260,7 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      348,
+      344,
       122,
       56,
       56
@@ -38279,9 +38279,9 @@
      "border": 0,
      "on_tap": "items_tab_1",
      "rect_alt": [
-      319,
+      316,
       116,
-      113,
+      112,
       68
      ]
     },
@@ -38297,7 +38297,7 @@
      "tint": "#8CFFDCCB",
      "need_bind": "xc3.it.on",
      "rect_alt": [
-      460,
+      455,
       122,
       56,
       56
@@ -38317,7 +38317,7 @@
      "keep_min": 4,
      "keep_max": 4,
      "rect_alt": [
-      378,
+      374,
       144,
       219,
       40
@@ -38337,7 +38337,7 @@
      "keep_min": 4,
      "keep_max": 4,
      "rect_alt": [
-      460,
+      455,
       122,
       56,
       56
@@ -38356,9 +38356,9 @@
      "border": 0,
      "on_tap": "items_tab_4",
      "rect_alt": [
-      432,
+      428,
       116,
-      113,
+      112,
       68
      ]
     },
@@ -38374,7 +38374,7 @@
      "tint": "#8CFFDCCB",
      "need_bind": "xc3.it.on",
      "rect_alt": [
-      572,
+      568,
       122,
       56,
       56
@@ -38394,9 +38394,9 @@
      "keep_min": 3,
      "keep_max": 3,
      "rect_alt": [
-      491,
+      486,
       144,
-      227,
+      226,
       40
      ]
     },
@@ -38414,7 +38414,7 @@
      "keep_min": 3,
      "keep_max": 3,
      "rect_alt": [
-      572,
+      568,
       122,
       56,
       56
@@ -38433,7 +38433,7 @@
      "border": 0,
      "on_tap": "items_tab_3",
      "rect_alt": [
-      545,
+      540,
       116,
       112,
       68
@@ -38457,7 +38457,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      33,
+      32,
       196,
       0,
       0
@@ -38481,7 +38481,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      33,
+      32,
       196,
       0,
       0
@@ -38505,7 +38505,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      33,
+      32,
       196,
       0,
       0
@@ -38529,7 +38529,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      33,
+      32,
       196,
       0,
       0
@@ -38553,7 +38553,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      33,
+      32,
       196,
       0,
       0
@@ -38571,9 +38571,9 @@
      "color": "#00000000",
      "frame": 0,
      "rect_alt": [
-      28,
+      27,
       238,
-      695,
+      690,
       2
      ]
     },
@@ -38589,9 +38589,9 @@
      "color": "#00000000",
      "frame": 0,
      "rect_alt": [
-      28,
+      27,
       240,
-      695,
+      690,
       790
      ]
     },
@@ -38613,9 +38613,9 @@
      ],
      "need_bind": "xc3.it.on",
      "rect_alt": [
-      429,
+      420,
       198,
-      290,
+      292,
       32
      ]
     },
@@ -38637,7 +38637,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      511,
+      502,
       203,
       0,
       0
@@ -38661,7 +38661,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      511,
+      502,
       203,
       0,
       0
@@ -38685,7 +38685,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      511,
+      502,
       203,
       0,
       0
@@ -38705,9 +38705,9 @@
      "on_tap": "items_sort_next",
      "need_bind": "xc3.it.on",
      "rect_alt": [
-      420,
+      411,
       190,
-      308,
+      312,
       48
      ]
     },
@@ -38726,7 +38726,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      119,
+      118,
       254,
       0,
       0
@@ -38747,7 +38747,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      432,
+      428,
       254,
       0,
       0
@@ -38769,7 +38769,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      600,
+      595,
       254,
       0,
       0
@@ -38791,7 +38791,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      700,
+      694,
       254,
       0,
       0
@@ -38818,9 +38818,9 @@
      "repeat_dy": 70,
      "scroll": "it_list",
      "rect_alt": [
-      42,
+      41,
       292,
-      667,
+      662,
       60
      ]
     },
@@ -38848,9 +38848,9 @@
      "keep_min": "{i}",
      "keep_max": "{i}",
      "rect_alt": [
-      33,
+      32,
       284,
-      686,
+      681,
       76
      ]
     },
@@ -38868,7 +38868,7 @@
      "repeat_dy": 70,
      "scroll": "it_list",
      "rect_alt": [
-      48,
+      47,
       298,
       48,
       48
@@ -38891,7 +38891,7 @@
      "keep_min": "{i}",
      "keep_max": "{i}",
      "rect_alt": [
-      49,
+      48,
       298,
       48,
       48
@@ -38912,7 +38912,7 @@
      "repeat_dy": 70,
      "scroll": "it_list",
      "rect_alt": [
-      50,
+      49,
       322,
       44,
       22
@@ -38934,7 +38934,7 @@
      "repeat_dy": 70,
      "scroll": "it_list",
      "rect_alt": [
-      54,
+      53,
       304,
       36,
       36
@@ -38962,12 +38962,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      111,
+      110,
       308,
       0,
       0
      ],
-     "wrap_width_alt": 322
+     "wrap_width_alt": 319
     },
     {
      "type": "image",
@@ -38984,7 +38984,7 @@
      "repeat_dy": 70,
      "scroll": "it_list",
      "rect_alt": [
-      429,
+      425,
       306,
       72,
       32
@@ -39010,7 +39010,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      579,
+      574,
       306,
       0,
       0
@@ -39035,7 +39035,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      584,
+      579,
       314,
       0,
       0
@@ -39060,7 +39060,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      691,
+      685,
       306,
       0,
       0
@@ -39084,9 +39084,9 @@
      "repeat_dy": 70,
      "scroll": "it_list",
      "rect_alt": [
-      28,
+      27,
       292,
-      695,
+      690,
       60
      ]
     },
@@ -39103,7 +39103,7 @@
      "frame": 0,
      "need_bind": "xc3.itd.on",
      "rect_alt": [
-      761,
+      762,
       132,
       637,
       500
@@ -39127,9 +39127,9 @@
      ],
      "need_bind": "xc3.itd.on",
      "rect_alt": [
-      729,
+      724,
       105,
-      701,
+      706,
       554
      ]
     },
@@ -39151,9 +39151,9 @@
      ],
      "need_bind": "xc3.itd.on",
      "rect_alt": [
-      734,
+      729,
       110,
-      690,
+      696,
       544
      ]
     },
@@ -39170,7 +39170,7 @@
      "frame": 0,
      "need_bind": "xc3.itd.on",
      "rect_alt": [
-      769,
+      770,
       140,
       621,
       44
@@ -39191,7 +39191,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      785,
+      786,
       148,
       0,
       0
@@ -39208,7 +39208,7 @@
      "src": "module:xc3:ui/common_item_under_r",
      "need_bind": "xc3.itd.on",
      "rect_alt": [
-      786,
+      787,
       198,
       64,
       64
@@ -39226,7 +39226,7 @@
      "src_hold": false,
      "need_bind": "xc3.itd.on",
      "rect_alt": [
-      788,
+      789,
       230,
       60,
       30
@@ -39245,7 +39245,7 @@
      "tint": "#FFFFDCCB",
      "need_bind": "xc3.itd.on",
      "rect_alt": [
-      794,
+      795,
       206,
       48,
       48
@@ -39270,7 +39270,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      869,
+      871,
       212,
       0,
       0
@@ -39292,7 +39292,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      786,
+      787,
       292,
       0,
       0
@@ -39310,7 +39310,7 @@
      "src_hold": false,
      "need_bind": "xc3.itd.on",
      "rect_alt": [
-      954,
+      955,
       290,
       72,
       32
@@ -39332,7 +39332,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1373,
+      1374,
       292,
       0,
       0
@@ -39351,7 +39351,7 @@
      "frame": 0,
      "need_bind": "xc3.itd.on",
      "rect_alt": [
-      786,
+      787,
       334,
       587,
       1
@@ -39372,7 +39372,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      786,
+      787,
       350,
       0,
       0
@@ -39394,7 +39394,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1373,
+      1374,
       346,
       0,
       0
@@ -39413,7 +39413,7 @@
      "frame": 0,
      "need_bind": "xc3.itd.on",
      "rect_alt": [
-      786,
+      787,
       392,
       587,
       1
@@ -39434,7 +39434,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      786,
+      793,
       408,
       0,
       0
@@ -39457,7 +39457,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1350,
+      1351,
       404,
       0,
       0
@@ -39498,9 +39498,9 @@
      "frame": 0,
      "need_bind": "xc3.itd.valued",
      "rect_alt": [
-      786,
+      793,
       450,
-      586,
+      581,
       1
      ]
     },
@@ -39519,7 +39519,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      786,
+      793,
       466,
       0,
       0
@@ -39550,7 +39550,7 @@
       0,
       0
      ],
-     "wrap_width_alt": 441
+     "wrap_width_alt": 428
     },
     {
      "type": "label",
@@ -39567,7 +39567,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      786,
+      793,
       466,
       0,
       0
@@ -39598,7 +39598,7 @@
       0,
       0
      ],
-     "wrap_width_alt": 441
+     "wrap_width_alt": 428
     },
     {
      "type": "label",
@@ -39621,12 +39621,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      786,
+      793,
       524,
       0,
       0
      ],
-     "wrap_width_alt": 586
+     "wrap_width_alt": 581
     },
     {
      "type": "label",
@@ -39649,12 +39649,12 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      786,
+      793,
       412,
       0,
       0
      ],
-     "wrap_width_alt": 586
+     "wrap_width_alt": 581
     },
     {
      "type": "label",
@@ -39673,7 +39673,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      723,
+      717,
       560,
       0,
       0
@@ -39698,7 +39698,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      376,
+      372,
       560,
       0,
       0
@@ -39720,7 +39720,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1407,
+      1408,
       1048,
       0,
       0
@@ -39742,7 +39742,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1207,
+      1212,
       1048,
       0,
       0
@@ -39764,7 +39764,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1044,
+      1052,
       1048,
       0,
       0
@@ -39787,7 +39787,7 @@
      "outline": "#C01A0A30",
      "outline_px": 1,
      "rect_alt": [
-      1407,
+      1408,
       1048,
       0,
       0

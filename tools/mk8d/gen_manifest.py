@@ -279,14 +279,14 @@ def shift_alt(ws, dx):
 # Hand-placed 1440-centered positions for the loading-screen bottom parade & MARIOKART letters
 # (centers MARIOKART at x=720 with symmetric 40 px gaps to Bowser / Mario and 25 px right spacing).
 LOAD_BAND_WIDE = {
-    "ym_LoadChara_Peach_00^s": [293, 990, 108, 60],
-    "ym_LoadChara_Mario_00^s": [910, 993, 84, 54],
-    "ym_LoadChara_Kinopio_00^s": [1122, 994, 46, 52],
-    "ym_LoadChara_Donkey_00^s": [1298, 984, 117, 72],
-    "ym_LoadChara_Kinopico_00^s": [179, 994, 74, 52],
-    "ym_LoadChara_Koopa_00^s": [441, 967, 90, 106],
-    "ym_LoadChara_Yoshi_00^s": [1019, 981, 78, 78],
-    "ym_LoadChara_Daisy_00^s": [1193, 989, 80, 62],
+    "ym_LoadChara_Pch_00^s": [293, 990, 108, 60],
+    "ym_LoadChara_Mro_00^s": [910, 993, 84, 54],
+    "ym_LoadChara_Kno_00^s": [1122, 994, 46, 52],
+    "ym_LoadChara_Dkg_00^s": [1298, 984, 117, 72],
+    "ym_LoadChara_Knc_00^s": [179, 994, 74, 52],
+    "ym_LoadChara_Kop_00^s": [441, 967, 90, 106],
+    "ym_LoadChara_Ysi_00^s": [1019, 981, 78, 78],
+    "ym_LoadChara_Dsy_00^s": [1193, 989, 80, 62],
 }
 LOAD_LOGO_WIDE = [
     [571, 1008, 43, 24],  # M
@@ -532,7 +532,8 @@ def load_background(t):
         x = cx0 + px - w // 2
         if x + w < 0 or x > W:
             continue
-        ra = LOAD_BAND_WIDE.get(tex, [x + DX_WIDE // 2, band_y - h // 2, w, h])
+        ra = LOAD_BAND_WIDE.get(tex) or [x + DX_WIDE // 2, band_y - h // 2, w, h]
+        assert tex in LOAD_BAND_WIDE, f"no 4:3 position for loading-band sprite {tex}"
         ws.append(image(x, band_y - h // 2, w, h, t["load_band"], src=LOAD_LYT + tex, rect_alt=ra))
     for i, (ch, px, w) in enumerate(LOAD_LOGO):
         x = cx0 + px - w // 2

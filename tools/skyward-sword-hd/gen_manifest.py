@@ -1732,7 +1732,8 @@ def apply_wide_layout(manifest):
                     set_alt(w, [12, 12, 1416, 898])
                 elif idx == 2 and ww == 1200:
                     set_alt(w, [20, 20, 1400, 882])
-                elif x >= 960 and y < 900:
+                elif x >= 930 and y < 900:
+                    # the whole D-pad cluster (socket 946, down layer 933) docks right together
                     set_alt(w, shift_x(r, 200))
                 elif x < 500 and y < 900:
                     pass

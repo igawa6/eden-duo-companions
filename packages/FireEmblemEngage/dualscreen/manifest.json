@@ -5807,7 +5807,7 @@
       0,
       0
      ],
-     "wrap_width_alt": 478
+     "wrap_width_alt": 476
     },
     {
      "type": "label",
@@ -5843,7 +5843,7 @@
      "align": "right",
      "need_bind": "ui.p0",
      "rect_alt": [
-      133,
+      132,
       171,
       0,
       0
@@ -5863,7 +5863,7 @@
      "text": "Mov",
      "need_bind": "ui.p0",
      "rect_alt": [
-      171,
+      169,
       176,
       0,
       0
@@ -5883,7 +5883,7 @@
      "align": "right",
      "need_bind": "ui.p0",
      "rect_alt": [
-      292,
+      289,
       171,
       0,
       0
@@ -5963,9 +5963,9 @@
      "src_bind": "war.s.hpimg2",
      "need_bind": "ui.p0",
      "rect_alt": [
-      21,
+      23,
       280,
-      478,
+      474,
       16
      ]
     },
@@ -5997,9 +5997,9 @@
      "src": "module:fee:sprite/section/376",
      "need_bind": "ui.p0",
      "rect_alt": [
-      24,
+      26,
       320,
-      472,
+      468,
       28
      ]
     },
@@ -6017,7 +6017,7 @@
      "text": "Combat Stats",
      "need_bind": "ui.p0",
      "rect_alt": [
-      49,
+      51,
       316,
       0,
       0
@@ -6117,7 +6117,7 @@
      "text": "Hit",
      "need_bind": "ui.p0",
      "rect_alt": [
-      33,
+      32,
       385,
       0,
       0
@@ -6177,7 +6177,7 @@
      "text": "Avo",
      "need_bind": "ui.p0",
      "rect_alt": [
-      33,
+      32,
       421,
       0,
       0
@@ -6237,7 +6237,7 @@
      "text": "Crit",
      "need_bind": "ui.p0",
      "rect_alt": [
-      274,
+      271,
       349,
       0,
       0
@@ -6297,7 +6297,7 @@
      "text": "Ddg",
      "need_bind": "ui.p0",
      "rect_alt": [
-      274,
+      271,
       385,
       0,
       0
@@ -6357,7 +6357,7 @@
      "text": "Rating",
      "need_bind": "ui.p0",
      "rect_alt": [
-      274,
+      271,
       421,
       0,
       0
@@ -6394,9 +6394,9 @@
      "src": "module:fee:sprite/section/376",
      "need_bind": "ui.p0",
      "rect_alt": [
-      24,
+      26,
       486,
-      472,
+      468,
       28
      ]
     },
@@ -6414,7 +6414,7 @@
      "text": "Basic Stats",
      "need_bind": "ui.p0",
      "rect_alt": [
-      49,
+      51,
       482,
       0,
       0
@@ -6434,7 +6434,7 @@
      "text": "Str",
      "need_bind": "ui.p0",
      "rect_alt": [
-      33,
+      32,
       515,
       0,
       0
@@ -6454,7 +6454,7 @@
      "align": "right",
      "need_bind": "ui.p0",
      "rect_alt": [
-      221,
+      219,
       515,
       0,
       0
@@ -6474,7 +6474,7 @@
      "text": "Mag",
      "need_bind": "ui.p0",
      "rect_alt": [
-      33,
+      32,
       551,
       0,
       0
@@ -6494,7 +6494,7 @@
      "align": "right",
      "need_bind": "ui.p0",
      "rect_alt": [
-      221,
+      219,
       551,
       0,
       0
@@ -6514,7 +6514,7 @@
      "text": "Dex",
      "need_bind": "ui.p0",
      "rect_alt": [
-      33,
+      32,
       587,
       0,
       0
@@ -6534,7 +6534,7 @@
      "align": "right",
      "need_bind": "ui.p0",
      "rect_alt": [
-      221,
+      219,
       587,
       0,
       0
@@ -6554,7 +6554,7 @@
      "text": "Spd",
      "need_bind": "ui.p0",
      "rect_alt": [
-      33,
+      32,
       623,
       0,
       0
@@ -6574,7 +6574,7 @@
      "align": "right",
      "need_bind": "ui.p0",
      "rect_alt": [
-      221,
+      219,
       623,
       0,
       0
@@ -6594,7 +6594,7 @@
      "text": "Def",
      "need_bind": "ui.p0",
      "rect_alt": [
-      274,
+      271,
       515,
       0,
       0
@@ -6614,7 +6614,7 @@
      "align": "right",
      "need_bind": "ui.p0",
      "rect_alt": [
-      490,
+      485,
       515,
       0,
       0
@@ -6634,7 +6634,7 @@
      "text": "Res",
      "need_bind": "ui.p0",
      "rect_alt": [
-      274,
+      271,
       551,
       0,
       0
@@ -6654,7 +6654,7 @@
      "align": "right",
      "need_bind": "ui.p0",
      "rect_alt": [
-      490,
+      485,
       551,
       0,
       0
@@ -6674,7 +6674,7 @@
      "text": "Lck",
      "need_bind": "ui.p0",
      "rect_alt": [
-      274,
+      271,
       587,
       0,
       0
@@ -6694,7 +6694,7 @@
      "align": "right",
      "need_bind": "ui.p0",
      "rect_alt": [
-      490,
+      485,
       587,
       0,
       0
@@ -6714,7 +6714,7 @@
      "text": "Bld",
      "need_bind": "ui.p0",
      "rect_alt": [
-      274,
+      271,
       623,
       0,
       0
@@ -6734,7 +6734,7 @@
      "align": "right",
      "need_bind": "ui.p0",
      "rect_alt": [
-      490,
+      485,
       623,
       0,
       0
@@ -11405,9 +11405,9 @@
      "bar_track": "#22000000",
      "bar_w": 6,
      "rect_alt": [
-      868,
+      873,
       248,
-      572,
+      567,
       658
      ]
     },
@@ -11426,9 +11426,9 @@
      "bar_track": "#22000000",
      "bar_w": 6,
      "rect_alt": [
-      752,
+      739,
       112,
-      451,
+      466,
       794
      ]
     },
@@ -11447,9 +11447,9 @@
      "bar_track": "#22000000",
      "bar_w": 6,
      "rect_alt": [
-      868,
+      873,
       470,
-      572,
+      567,
       436
      ]
     }
@@ -11482,9 +11482,9 @@
      "src": "module:fee:sprite/slab/1000x260/2462B0/92/85",
      "need_bind": "hub.ready.nomap",
      "rect_alt": [
-      139,
+      140,
       360,
-      1162,
+      1160,
       260
      ]
     },
@@ -11506,12 +11506,12 @@
      "text_min_scale": 5,
      "need_bind": "hub.ready.nomap",
      "rect_alt": [
-      189,
+      190,
       420,
       0,
       0
      ],
-     "wrap_width_alt": 1081
+     "wrap_width_alt": 1079
     },
     {
      "type": "label",
@@ -11529,12 +11529,12 @@
      "max_lines": 2,
      "need_bind": "hub.ready.nomap",
      "rect_alt": [
-      189,
+      190,
       485,
       0,
       0
      ],
-     "wrap_width_alt": 1058
+     "wrap_width_alt": 1056
     },
     {
      "type": "rect",
@@ -11585,7 +11585,7 @@
      "src": "module:fee:hub/icon/Lueur",
      "need_bind": "hub.ready",
      "rect_alt": [
-      25,
+      28,
       26,
       52,
       52
@@ -11609,12 +11609,12 @@
      "text_min_scale": 5,
      "need_bind": "hub.ready.area",
      "rect_alt": [
-      91,
+      94,
       40,
       0,
       0
      ],
-     "wrap_width_alt": 368
+     "wrap_width_alt": 357
     },
     {
      "type": "label",
@@ -11630,7 +11630,7 @@
      "text": "Somniel",
      "need_bind": "hub.ready.noarea",
      "rect_alt": [
-      91,
+      94,
       40,
       0,
       0
@@ -11652,12 +11652,12 @@
      "max_lines": 1,
      "need_bind": "hub.ready.tod",
      "rect_alt": [
-      476,
+      467,
       48,
       0,
       0
      ],
-     "wrap_width_alt": 288
+     "wrap_width_alt": 287
     },
     {
      "type": "image",
@@ -11670,9 +11670,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/170x84/t0E224C",
      "need_bind": "hub.ready&som.ml0",
      "rect_alt": [
-      826,
+      832,
       10,
-      184,
+      181,
       84
      ]
     },
@@ -11687,9 +11687,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/170x84/t96EBE6",
      "need_bind": "hub.ready&som.ml0",
      "rect_alt": [
-      826,
+      832,
       10,
-      184,
+      181,
       84
      ]
     },
@@ -11707,7 +11707,7 @@
      "text": "Map",
      "need_bind": "hub.ready&som.ml0",
      "rect_alt": [
-      918,
+      923,
       41,
       0,
       0
@@ -11727,7 +11727,7 @@
      "text": "Map",
      "need_bind": "hub.ready&som.ml0.off",
      "rect_alt": [
-      925,
+      928,
       41,
       0,
       0
@@ -11747,9 +11747,9 @@
      "on_tap": "som.ml.0",
      "need_bind": "hub.ready",
      "rect_alt": [
-      826,
+      832,
       0,
-      190,
+      187,
       112
      ]
     },
@@ -11764,7 +11764,7 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/170x84/t0E224C",
      "need_bind": "hub.ready&som.ml1",
      "rect_alt": [
-      1018,
+      1021,
       10,
       172,
       84
@@ -11781,7 +11781,7 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/170x84/t96EBE6",
      "need_bind": "hub.ready&som.ml1",
      "rect_alt": [
-      1018,
+      1021,
       10,
       172,
       84
@@ -11801,7 +11801,7 @@
      "text": "People",
      "need_bind": "hub.ready&som.ml1",
      "rect_alt": [
-      1104,
+      1107,
       41,
       0,
       0
@@ -11821,7 +11821,7 @@
      "text": "People",
      "need_bind": "hub.ready&som.ml1.off",
      "rect_alt": [
-      1103,
+      1106,
       41,
       0,
       0
@@ -11841,7 +11841,7 @@
      "on_tap": "som.ml.1",
      "need_bind": "hub.ready",
      "rect_alt": [
-      1018,
+      1021,
       0,
       180,
       112
@@ -11858,9 +11858,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/170x84/t0E224C",
      "need_bind": "hub.ready&som.ml2",
      "rect_alt": [
-      1200,
+      1203,
       10,
-      210,
+      203,
       84
      ]
     },
@@ -11875,9 +11875,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/170x84/t96EBE6",
      "need_bind": "hub.ready&som.ml2",
      "rect_alt": [
-      1200,
+      1203,
       10,
-      210,
+      203,
       84
      ]
     },
@@ -11935,9 +11935,9 @@
      "on_tap": "som.ml.2",
      "need_bind": "hub.ready",
      "rect_alt": [
-      1200,
+      1203,
       0,
-      218,
+      210,
       112
      ]
     },
@@ -11952,9 +11952,9 @@
      "src": "module:fee:sprite/slab/716x804/2462B0/85/100",
      "need_bind": "som.mapv0",
      "rect_alt": [
-      5,
+      6,
       110,
-      858,
+      862,
       804
      ]
     },
@@ -11971,9 +11971,9 @@
      "frame": 0,
      "need_bind": "som.mapv0",
      "rect_alt": [
-      11,
+      12,
       116,
-      846,
+      850,
       792
      ]
     },
@@ -11997,9 +11997,9 @@
      "view_idle_ms": 8000,
      "need_bind": "som.mapv0",
      "rect_alt": [
-      11,
+      12,
       116,
-      846,
+      850,
       792
      ]
     },
@@ -12016,9 +12016,9 @@
      "frame": 0,
      "need_bind": "som.mapv0",
      "rect_alt": [
-      11,
+      12,
       114,
-      846,
+      850,
       2
      ]
     },
@@ -12035,9 +12035,9 @@
      "frame": 0,
      "need_bind": "som.mapv0",
      "rect_alt": [
-      11,
+      12,
       908,
-      846,
+      850,
       2
      ]
     },
@@ -12052,7 +12052,7 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/180x80/t0E224C",
      "need_bind": "som.mapv0&vc.som-map",
      "rect_alt": [
-      657,
+      662,
       812,
       180,
       80
@@ -12069,7 +12069,7 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/180x80/t96B6E8",
      "need_bind": "som.mapv0&vc.som-map",
      "rect_alt": [
-      657,
+      662,
       812,
       180,
       80
@@ -12089,7 +12089,7 @@
      "text": "Reset",
      "need_bind": "som.mapv0&vc.som-map",
      "rect_alt": [
-      747,
+      752,
       842,
       0,
       0
@@ -12109,9 +12109,9 @@
      "on_tap": "reset.som-map",
      "need_bind": "som.mapv0&vc.som-map",
      "rect_alt": [
-      644,
+      649,
       796,
-      206,
+      205,
       112
      ]
     },
@@ -12132,12 +12132,12 @@
      "max_lines": 2,
      "need_bind": "hub.ready.money&som.ml0",
      "rect_alt": [
-      1425,
+      1421,
       125,
       0,
       0
      ],
-     "wrap_width_alt": 552
+     "wrap_width_alt": 544
     },
     {
      "type": "label",
@@ -12156,12 +12156,12 @@
      "max_lines": 1,
      "need_bind": "hub.ready.money&som.ml0",
      "rect_alt": [
-      1425,
+      1421,
       205,
       0,
       0
      ],
-     "wrap_width_alt": 552
+     "wrap_width_alt": 544
     },
     {
      "type": "label",
@@ -12179,12 +12179,12 @@
      "max_lines": 2,
      "need_bind": "som.ml0&hub.nopeople",
      "rect_alt": [
-      1152,
+      1151,
       275,
       0,
       0
      ],
-     "wrap_width_alt": 527
+     "wrap_width_alt": 519
     },
     {
      "type": "image",
@@ -12204,9 +12204,9 @@
      "scroll": "som.pr",
      "need_bind": "som.ml0&hub.ready",
      "rect_alt": [
-      875,
+      879,
       254,
-      555,
+      551,
       88
      ]
     },
@@ -12227,9 +12227,9 @@
      "scroll": "som.pr",
      "need_bind": "som.ml0&hub.ready",
      "rect_alt": [
-      875,
+      879,
       254,
-      555,
+      551,
       88
      ]
     },
@@ -12250,7 +12250,7 @@
      "scroll": "som.pr",
      "need_bind": "som.ml0&hub.ready",
      "rect_alt": [
-      886,
+      890,
       280,
       36,
       36
@@ -12281,12 +12281,12 @@
      "scroll": "som.pr",
      "need_bind": "som.ml0&hub.ready",
      "rect_alt": [
-      929,
+      933,
       287,
       0,
       0
      ],
-     "wrap_width_alt": 417
+     "wrap_width_alt": 414
     },
     {
      "type": "value",
@@ -12332,9 +12332,9 @@
      "scroll": "som.pr",
      "need_bind": "som.ml0&hub.ready",
      "rect_alt": [
-      871,
+      876,
       251,
-      562,
+      557,
       94
      ]
     },
@@ -12355,7 +12355,7 @@
      "scroll": "som.pr",
      "need_bind": "som.ml0&hub.ready",
      "rect_alt": [
-      891,
+      895,
       266,
       64,
       64
@@ -12385,12 +12385,12 @@
      "scroll": "som.pr",
      "need_bind": "som.ml0&hub.ready",
      "rect_alt": [
-      987,
+      991,
       287,
       0,
       0
      ],
-     "wrap_width_alt": 372
+     "wrap_width_alt": 369
     },
     {
      "type": "image",
@@ -12434,9 +12434,9 @@
      "scroll": "som.pr",
      "need_bind": "som.ml0&hub.ready",
      "rect_alt": [
-      875,
+      879,
       254,
-      555,
+      551,
       88
      ]
     },
@@ -12451,9 +12451,9 @@
      "src": "module:fee:sprite/slab/622x698/2462B0/85/100",
      "need_bind": "som.mapv1",
      "rect_alt": [
-      5,
+      6,
       110,
-      742,
+      726,
       698
      ]
     },
@@ -12470,9 +12470,9 @@
      "frame": 0,
      "need_bind": "som.mapv1",
      "rect_alt": [
-      11,
+      12,
       116,
-      730,
+      714,
       686
      ]
     },
@@ -12496,9 +12496,9 @@
      "view_idle_ms": 8000,
      "need_bind": "som.mapv1",
      "rect_alt": [
-      11,
+      12,
       116,
-      730,
+      714,
       686
      ]
     },
@@ -12515,9 +12515,9 @@
      "frame": 0,
      "need_bind": "som.mapv1",
      "rect_alt": [
-      11,
+      12,
       114,
-      730,
+      714,
       2
      ]
     },
@@ -12534,9 +12534,9 @@
      "frame": 0,
      "need_bind": "som.mapv1",
      "rect_alt": [
-      11,
+      12,
       802,
-      730,
+      714,
       2
      ]
     },
@@ -12551,7 +12551,7 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/180x80/t0E224C",
      "need_bind": "som.mapv1&vc.som-mapn",
      "rect_alt": [
-      541,
+      526,
       706,
       180,
       80
@@ -12568,7 +12568,7 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/180x80/t96B6E8",
      "need_bind": "som.mapv1&vc.som-mapn",
      "rect_alt": [
-      541,
+      526,
       706,
       180,
       80
@@ -12588,7 +12588,7 @@
      "text": "Reset",
      "need_bind": "som.mapv1&vc.som-mapn",
      "rect_alt": [
-      631,
+      616,
       736,
       0,
       0
@@ -12608,9 +12608,9 @@
      "on_tap": "reset.som-mapn",
      "need_bind": "som.mapv1&vc.som-mapn",
      "rect_alt": [
-      528,
+      514,
       690,
-      206,
+      205,
       112
      ]
     },
@@ -12625,9 +12625,9 @@
      "src": "module:fee:sprite/slab/610x90/2462B0/92/80",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      12,
+      16,
       816,
-      728,
+      707,
       90
      ]
     },
@@ -12644,7 +12644,7 @@
      "keep_min": 1,
      "need_bind": "som.ml1&hub.hassel",
      "rect_alt": [
-      31,
+      34,
       826,
       70,
       70
@@ -12668,12 +12668,12 @@
      "text_min_scale": 5,
      "need_bind": "som.ml1&hub.hassel",
      "rect_alt": [
-      118,
+      120,
       841,
       0,
       0
      ],
-     "wrap_width_alt": 272
+     "wrap_width_alt": 263
     },
     {
      "type": "label",
@@ -12693,12 +12693,12 @@
      "max_lines": 1,
      "need_bind": "som.ml1&hub.hassel",
      "rect_alt": [
-      402,
+      395,
       846,
       0,
       0
      ],
-     "wrap_width_alt": 325
+     "wrap_width_alt": 316
     },
     {
      "type": "label",
@@ -12721,12 +12721,12 @@
      "text_min_scale": 4,
      "need_bind": "som.ml1&hub.hassel",
      "rect_alt": [
-      402,
+      395,
       846,
       0,
       0
      ],
-     "wrap_width_alt": 325
+     "wrap_width_alt": 316
     },
     {
      "type": "image",
@@ -12741,7 +12741,7 @@
      "keep_min": 1,
      "need_bind": "som.ml1&hub.hassel",
      "rect_alt": [
-      674,
+      658,
       843,
       36,
       36
@@ -12765,12 +12765,12 @@
      "text_min_scale": 4,
      "need_bind": "som.ml1&hub.nosel",
      "rect_alt": [
-      39,
+      42,
       846,
       0,
       0
      ],
-     "wrap_width_alt": 671
+     "wrap_width_alt": 653
     },
     {
      "type": "label",
@@ -12788,12 +12788,12 @@
      "max_lines": 2,
      "need_bind": "som.ml1&hub.nopeople",
      "rect_alt": [
-      977,
+      975,
       275,
       0,
       0
      ],
-     "wrap_width_alt": 411
+     "wrap_width_alt": 423
     },
     {
      "type": "image",
@@ -12813,9 +12813,9 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      758,
+      745,
       144,
-      438,
+      454,
       60
      ]
     },
@@ -12836,9 +12836,9 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      758,
+      745,
       144,
-      438,
+      454,
       60
      ]
     },
@@ -12859,7 +12859,7 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      769,
+      756,
       156,
       36,
       36
@@ -12890,12 +12890,12 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      812,
+      799,
       163,
       0,
       0
      ],
-     "wrap_width_alt": 302
+     "wrap_width_alt": 316
     },
     {
      "type": "value",
@@ -12918,7 +12918,7 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      1178,
+      1181,
       163,
       0,
       0
@@ -12941,9 +12941,9 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      758,
+      745,
       120,
-      438,
+      454,
       102
      ]
     },
@@ -12964,9 +12964,9 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      755,
+      742,
       117,
-      445,
+      460,
       108
      ]
     },
@@ -12987,7 +12987,7 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      767,
+      754,
       132,
       66,
       66
@@ -13017,12 +13017,12 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      848,
+      836,
       151,
       0,
       0
      ],
-     "wrap_width_alt": 296
+     "wrap_width_alt": 309
     },
     {
      "type": "image",
@@ -13041,7 +13041,7 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      1160,
+      1162,
       147,
       28,
       28
@@ -13068,9 +13068,9 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      758,
+      745,
       120,
-      438,
+      454,
       90
      ]
     },
@@ -13085,9 +13085,9 @@
      "src": "module:fee:sprite/slab/716x804/2462B0/85/100",
      "need_bind": "som.mapv2",
      "rect_alt": [
-      5,
+      6,
       110,
-      858,
+      862,
       804
      ]
     },
@@ -13104,9 +13104,9 @@
      "frame": 0,
      "need_bind": "som.mapv2",
      "rect_alt": [
-      11,
+      12,
       116,
-      846,
+      850,
       792
      ]
     },
@@ -13130,9 +13130,9 @@
      "view_idle_ms": 8000,
      "need_bind": "som.mapv2",
      "rect_alt": [
-      11,
+      12,
       116,
-      846,
+      850,
       792
      ]
     },
@@ -13149,9 +13149,9 @@
      "frame": 0,
      "need_bind": "som.mapv2",
      "rect_alt": [
-      11,
+      12,
       114,
-      846,
+      850,
       2
      ]
     },
@@ -13168,9 +13168,9 @@
      "frame": 0,
      "need_bind": "som.mapv2",
      "rect_alt": [
-      11,
+      12,
       908,
-      846,
+      850,
       2
      ]
     },
@@ -13185,7 +13185,7 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/180x80/t0E224C",
      "need_bind": "som.mapv2&vc.som-mapl",
      "rect_alt": [
-      657,
+      662,
       812,
       180,
       80
@@ -13202,7 +13202,7 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/180x80/t96B6E8",
      "need_bind": "som.mapv2&vc.som-mapl",
      "rect_alt": [
-      657,
+      662,
       812,
       180,
       80
@@ -13222,7 +13222,7 @@
      "text": "Reset",
      "need_bind": "som.mapv2&vc.som-mapl",
      "rect_alt": [
-      747,
+      752,
       842,
       0,
       0
@@ -13242,9 +13242,9 @@
      "on_tap": "reset.som-mapl",
      "need_bind": "som.mapv2&vc.som-mapl",
      "rect_alt": [
-      644,
+      649,
       796,
-      206,
+      205,
       112
      ]
     },
@@ -13259,9 +13259,9 @@
      "src": "module:fee:sprite/section/492",
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      881,
+      885,
       138,
-      542,
+      533,
       28
      ]
     },
@@ -13279,7 +13279,7 @@
      "text": "Markers",
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      901,
+      905,
       134,
       0,
       0
@@ -13299,7 +13299,7 @@
      "align": "right",
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      1411,
+      1406,
       138,
       0,
       0
@@ -13321,7 +13321,7 @@
      "repeat_row_dy": 58,
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      896,
+      899,
       182,
       44,
       44
@@ -13350,7 +13350,7 @@
      "repeat_row_dy": 58,
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      946,
+      949,
       193,
       0,
       0
@@ -13367,9 +13367,9 @@
      "src": "module:fee:sprite/section/492",
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      881,
+      885,
       436,
-      542,
+      533,
       28
      ]
     },
@@ -13387,7 +13387,7 @@
      "text": "Facilities",
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      901,
+      905,
       432,
       0,
       0
@@ -13407,7 +13407,7 @@
      "align": "right",
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      1411,
+      1406,
       436,
       0,
       0
@@ -13427,7 +13427,7 @@
      "text": "No facilities on this map",
      "need_bind": "som.ml2&hub.nofac",
      "rect_alt": [
-      904,
+      907,
       505,
       0,
       0
@@ -13448,7 +13448,7 @@
      "scroll": "som.lf",
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      890,
+      895,
       480,
       44,
       44
@@ -13476,12 +13476,12 @@
      "scroll": "som.lf",
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      948,
+      952,
       491,
       0,
       0
      ],
-     "wrap_width_alt": 466
+     "wrap_width_alt": 462
     },
     {
      "type": "image",
@@ -13530,7 +13530,7 @@
       "War"
      ],
      "rect_alt": [
-      375,
+      369,
       990,
       0,
       0
@@ -13556,7 +13556,7 @@
       "Units"
      ],
      "rect_alt": [
-      1072,
+      1075,
       992,
       0,
       0
@@ -13575,9 +13575,9 @@
      "frame": 0,
      "on_tap": "tab.war",
      "rect_alt": [
-      29,
+      32,
       943,
-      701,
+      681,
       112
      ]
     },
@@ -13594,9 +13594,9 @@
      "frame": 0,
      "on_tap": "tab.units",
      "rect_alt": [
-      750,
+      735,
       943,
-      660,
+      671,
       112
      ]
     }
@@ -13756,9 +13756,9 @@
      "src_bind": "gmap.chapter.thumb",
      "need_bind": "gmap.hasdata",
      "rect_alt": [
-      83,
+      90,
       186,
-      540,
+      526,
       230
      ]
     },
@@ -13896,12 +13896,12 @@
      "text_min_scale": 5,
      "need_bind": "gmap.hasdata",
      "rect_alt": [
-      67,
+      70,
       110,
       0,
       0
      ],
-     "wrap_width_alt": 587
+     "wrap_width_alt": 582
     },
     {
      "type": "label",
@@ -14281,7 +14281,7 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/120x88/t0E224C",
      "need_bind": "roster.filter0",
      "rect_alt": [
-      12,
+      16,
       10,
       120,
       88
@@ -14298,7 +14298,7 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/120x88/t96EBE6",
      "need_bind": "roster.filter0",
      "rect_alt": [
-      12,
+      16,
       10,
       120,
       88
@@ -14318,7 +14318,7 @@
      "text": "All",
      "need_bind": "roster.filter0",
      "rect_alt": [
-      72,
+      76,
       45,
       0,
       0
@@ -14338,7 +14338,7 @@
      "text": "All",
      "need_bind": "roster.filter0.off",
      "rect_alt": [
-      72,
+      76,
       45,
       0,
       0
@@ -14357,7 +14357,7 @@
      "frame": 0,
      "on_tap": "roster.filter0",
      "rect_alt": [
-      12,
+      16,
       0,
       120,
       112
@@ -14374,9 +14374,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/206x88/t0E224C",
      "need_bind": "roster.filter1",
      "rect_alt": [
-      140,
+      144,
       10,
-      244,
+      243,
       88
      ]
     },
@@ -14391,9 +14391,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/206x88/t96EBE6",
      "need_bind": "roster.filter1",
      "rect_alt": [
-      140,
+      144,
       10,
-      244,
+      243,
       88
      ]
     },
@@ -14407,7 +14407,7 @@
      ],
      "src": "module:fee:sprite/icon/weapon/Sword/44",
      "rect_alt": [
-      162,
+      166,
       32,
       44,
       44
@@ -14427,7 +14427,7 @@
      "text": "Sword",
      "need_bind": "roster.filter1",
      "rect_alt": [
-      289,
+      292,
       45,
       0,
       0
@@ -14447,7 +14447,7 @@
      "text": "Sword",
      "need_bind": "roster.filter1.off",
      "rect_alt": [
-      285,
+      289,
       45,
       0,
       0
@@ -14466,9 +14466,9 @@
      "frame": 0,
      "on_tap": "roster.filter1",
      "rect_alt": [
-      140,
+      144,
       0,
-      244,
+      243,
       112
      ]
     },
@@ -14483,9 +14483,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/206x88/t0E224C",
      "need_bind": "roster.filter2",
      "rect_alt": [
-      391,
+      394,
       10,
-      233,
+      232,
       88
      ]
     },
@@ -14500,9 +14500,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/206x88/t96EBE6",
      "need_bind": "roster.filter2",
      "rect_alt": [
-      391,
+      394,
       10,
-      233,
+      232,
       88
      ]
     },
@@ -14516,7 +14516,7 @@
      ],
      "src": "module:fee:sprite/icon/weapon/Lance/44",
      "rect_alt": [
-      414,
+      416,
       32,
       44,
       44
@@ -14536,7 +14536,7 @@
      "text": "Lance",
      "need_bind": "roster.filter2",
      "rect_alt": [
-      534,
+      536,
       45,
       0,
       0
@@ -14556,7 +14556,7 @@
      "text": "Lance",
      "need_bind": "roster.filter2.off",
      "rect_alt": [
-      532,
+      534,
       45,
       0,
       0
@@ -14575,9 +14575,9 @@
      "frame": 0,
      "on_tap": "roster.filter2",
      "rect_alt": [
-      391,
+      394,
       0,
-      233,
+      232,
       112
      ]
     },
@@ -14592,9 +14592,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/206x88/t0E224C",
      "need_bind": "roster.filter3",
      "rect_alt": [
-      631,
+      633,
       10,
-      245,
+      243,
       88
      ]
     },
@@ -14609,9 +14609,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/206x88/t96EBE6",
      "need_bind": "roster.filter3",
      "rect_alt": [
-      631,
+      633,
       10,
-      245,
+      243,
       88
      ]
     },
@@ -14625,7 +14625,7 @@
      ],
      "src": "module:fee:sprite/icon/weapon/Ax/44",
      "rect_alt": [
-      654,
+      655,
       32,
       44,
       44
@@ -14665,7 +14665,7 @@
      "text": "Axe",
      "need_bind": "roster.filter3.off",
      "rect_alt": [
-      777,
+      778,
       45,
       0,
       0
@@ -14684,9 +14684,9 @@
      "frame": 0,
      "on_tap": "roster.filter3",
      "rect_alt": [
-      631,
+      633,
       0,
-      245,
+      243,
       112
      ]
     },
@@ -14703,7 +14703,7 @@
      "rect_alt": [
       883,
       10,
-      233,
+      232,
       88
      ]
     },
@@ -14720,7 +14720,7 @@
      "rect_alt": [
       883,
       10,
-      233,
+      232,
       88
      ]
     },
@@ -14754,7 +14754,7 @@
      "text": "Bow",
      "need_bind": "roster.filter4",
      "rect_alt": [
-      1026,
+      1025,
       45,
       0,
       0
@@ -14795,7 +14795,7 @@
      "rect_alt": [
       883,
       0,
-      233,
+      232,
       112
      ]
     },
@@ -14810,9 +14810,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/172x88/t0E224C",
      "need_bind": "roster.filter5",
      "rect_alt": [
-      1123,
+      1122,
       10,
-      213,
+      212,
       88
      ]
     },
@@ -14827,9 +14827,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/172x88/t96EBE6",
      "need_bind": "roster.filter5",
      "rect_alt": [
-      1123,
+      1122,
       10,
-      213,
+      212,
       88
      ]
     },
@@ -14847,7 +14847,7 @@
      "text": "No ring",
      "need_bind": "roster.filter5",
      "rect_alt": [
-      1230,
+      1228,
       45,
       0,
       0
@@ -14867,7 +14867,7 @@
      "text": "No ring",
      "need_bind": "roster.filter5.off",
      "rect_alt": [
-      1230,
+      1228,
       45,
       0,
       0
@@ -14886,9 +14886,9 @@
      "frame": 0,
      "on_tap": "roster.filter5",
      "rect_alt": [
-      1123,
+      1122,
       0,
-      213,
+      212,
       112
      ]
     },
@@ -15249,7 +15249,7 @@
      "src_bind": "roster.s.dot",
      "need_bind": "roster.hasunit",
      "rect_alt": [
-      12,
+      16,
       6,
       96,
       96
@@ -15272,12 +15272,12 @@
      "max_lines": 1,
      "need_bind": "roster.hasunit",
      "rect_alt": [
-      118,
+      122,
       45,
       0,
       0
      ],
-     "wrap_width_alt": 1020
+     "wrap_width_alt": 1015
     },
     {
      "type": "image",
@@ -15292,7 +15292,7 @@
      "rect_alt": [
       0,
       112,
-      470,
+      472,
       818
      ]
     },
@@ -15319,7 +15319,7 @@
       0,
       0
      ],
-     "wrap_width_alt": 429
+     "wrap_width_alt": 430
     },
     {
      "type": "label",
@@ -15375,7 +15375,7 @@
      "text": "Mov",
      "need_bind": "roster.p0",
      "rect_alt": [
-      156,
+      155,
       176,
       0,
       0
@@ -15477,7 +15477,7 @@
      "rect_alt": [
       21,
       280,
-      429,
+      430,
       16
      ]
     },
@@ -15492,9 +15492,9 @@
      "src_bind": "roster.s.plate2",
      "need_bind": "roster.p0.bust",
      "rect_alt": [
-      22,
+      26,
       676,
-      426,
+      424,
       220
      ]
     },
@@ -15509,7 +15509,7 @@
      "src": "module:fee:sprite/section/376",
      "need_bind": "roster.p0",
      "rect_alt": [
-      23,
+      24,
       320,
       424,
       28
@@ -15529,7 +15529,7 @@
      "text": "Combat Stats",
      "need_bind": "roster.p0",
      "rect_alt": [
-      45,
+      47,
       316,
       0,
       0
@@ -15549,7 +15549,7 @@
      "text": "Ph Atk",
      "need_bind": "roster.p0.ph",
      "rect_alt": [
-      32,
+      36,
       354,
       0,
       0
@@ -15569,7 +15569,7 @@
      "text": "Mag Atk",
      "need_bind": "roster.p0.mg",
      "rect_alt": [
-      32,
+      36,
       354,
       0,
       0
@@ -15589,7 +15589,7 @@
      "align": "right",
      "need_bind": "roster.p0.ok",
      "rect_alt": [
-      216,
+      220,
       349,
       0,
       0
@@ -15609,7 +15609,7 @@
      "text": "-",
      "need_bind": "roster.p0.na",
      "rect_alt": [
-      216,
+      220,
       349,
       0,
       0
@@ -15649,7 +15649,7 @@
      "align": "right",
      "need_bind": "roster.p0.ok",
      "rect_alt": [
-      216,
+      220,
       385,
       0,
       0
@@ -15669,7 +15669,7 @@
      "text": "-",
      "need_bind": "roster.p0.na",
      "rect_alt": [
-      216,
+      220,
       385,
       0,
       0
@@ -15709,7 +15709,7 @@
      "align": "right",
      "need_bind": "roster.p0.ok",
      "rect_alt": [
-      216,
+      220,
       421,
       0,
       0
@@ -15729,7 +15729,7 @@
      "text": "-",
      "need_bind": "roster.p0.na",
      "rect_alt": [
-      216,
+      220,
       421,
       0,
       0
@@ -15769,7 +15769,7 @@
      "align": "right",
      "need_bind": "roster.p0.ok",
      "rect_alt": [
-      456,
+      458,
       349,
       0,
       0
@@ -15789,7 +15789,7 @@
      "text": "-",
      "need_bind": "roster.p0.na",
      "rect_alt": [
-      456,
+      458,
       349,
       0,
       0
@@ -15829,7 +15829,7 @@
      "align": "right",
      "need_bind": "roster.p0.ok",
      "rect_alt": [
-      456,
+      458,
       385,
       0,
       0
@@ -15849,7 +15849,7 @@
      "text": "-",
      "need_bind": "roster.p0.na",
      "rect_alt": [
-      456,
+      458,
       385,
       0,
       0
@@ -15889,7 +15889,7 @@
      "align": "right",
      "need_bind": "roster.p0",
      "rect_alt": [
-      458,
+      460,
       421,
       0,
       0
@@ -15906,7 +15906,7 @@
      "src": "module:fee:sprite/section/376",
      "need_bind": "roster.p0",
      "rect_alt": [
-      23,
+      24,
       486,
       424,
       28
@@ -15926,7 +15926,7 @@
      "text": "Basic Stats",
      "need_bind": "roster.p0",
      "rect_alt": [
-      45,
+      47,
       482,
       0,
       0
@@ -15966,7 +15966,7 @@
      "align": "right",
      "need_bind": "roster.p0",
      "rect_alt": [
-      201,
+      200,
       515,
       0,
       0
@@ -16006,7 +16006,7 @@
      "align": "right",
      "need_bind": "roster.p0",
      "rect_alt": [
-      201,
+      200,
       551,
       0,
       0
@@ -16046,7 +16046,7 @@
      "align": "right",
      "need_bind": "roster.p0",
      "rect_alt": [
-      201,
+      200,
       587,
       0,
       0
@@ -16086,7 +16086,7 @@
      "align": "right",
      "need_bind": "roster.p0",
      "rect_alt": [
-      201,
+      200,
       623,
       0,
       0
@@ -16266,9 +16266,9 @@
      "keep_max": 1,
      "need_bind": "roster.p0",
      "rect_alt": [
-      490,
+      492,
       112,
-      451,
+      449,
       130
      ]
     },
@@ -16286,9 +16286,9 @@
      "keep_max": 2,
      "need_bind": "roster.p0",
      "rect_alt": [
-      490,
+      492,
       112,
-      451,
+      449,
       186
      ]
     },
@@ -16306,9 +16306,9 @@
      "keep_max": 3,
      "need_bind": "roster.p0",
      "rect_alt": [
-      490,
+      492,
       112,
-      451,
+      449,
       242
      ]
     },
@@ -16326,9 +16326,9 @@
      "keep_max": 4,
      "need_bind": "roster.p0",
      "rect_alt": [
-      490,
+      492,
       112,
-      451,
+      449,
       298
      ]
     },
@@ -16346,9 +16346,9 @@
      "keep_max": 5,
      "need_bind": "roster.p0",
      "rect_alt": [
-      490,
+      492,
       112,
-      451,
+      449,
       354
      ]
     },
@@ -16366,9 +16366,9 @@
      "keep_max": 6,
      "need_bind": "roster.p0",
      "rect_alt": [
-      490,
+      492,
       112,
-      451,
+      449,
       410
      ]
     },
@@ -16386,9 +16386,9 @@
      "keep_max": 7,
      "need_bind": "roster.p0",
      "rect_alt": [
-      490,
+      492,
       112,
-      451,
+      449,
       466
      ]
     },
@@ -16406,9 +16406,9 @@
      "keep_max": 8,
      "need_bind": "roster.p0",
      "rect_alt": [
-      490,
+      492,
       112,
-      451,
+      449,
       522
      ]
     },
@@ -16423,9 +16423,9 @@
      "src": "module:fee:sprite/section/350",
      "need_bind": "roster.p0",
      "rect_alt": [
-      512,
+      514,
       130,
-      407,
+      405,
       28
      ]
     },
@@ -16443,7 +16443,7 @@
      "text": "Items",
      "need_bind": "roster.p0",
      "rect_alt": [
-      535,
+      537,
       126,
       0,
       0
@@ -16463,7 +16463,7 @@
      "repeat_dy": 56,
      "need_bind": "roster.p0",
      "rect_alt": [
-      512,
+      514,
       171,
       50,
       50
@@ -16490,12 +16490,12 @@
      "repeat_dy": 56,
      "need_bind": "roster.p0",
      "rect_alt": [
-      577,
+      579,
       182,
       0,
       0
      ],
-     "wrap_width_alt": 336
+     "wrap_width_alt": 334
     },
     {
      "type": "value",
@@ -16538,7 +16538,7 @@
      "rect_alt": [
       957,
       112,
-      473,
+      470,
       130
      ]
     },
@@ -16558,7 +16558,7 @@
      "rect_alt": [
       957,
       112,
-      473,
+      470,
       186
      ]
     },
@@ -16578,7 +16578,7 @@
      "rect_alt": [
       957,
       112,
-      473,
+      470,
       242
      ]
     },
@@ -16598,7 +16598,7 @@
      "rect_alt": [
       957,
       112,
-      473,
+      470,
       298
      ]
     },
@@ -16618,7 +16618,7 @@
      "rect_alt": [
       957,
       112,
-      473,
+      470,
       354
      ]
     },
@@ -16638,7 +16638,7 @@
      "rect_alt": [
       957,
       112,
-      473,
+      470,
       410
      ]
     },
@@ -16658,7 +16658,7 @@
      "rect_alt": [
       957,
       112,
-      473,
+      470,
       466
      ]
     },
@@ -16678,7 +16678,7 @@
      "rect_alt": [
       957,
       112,
-      473,
+      470,
       522
      ]
     },
@@ -16698,7 +16698,7 @@
      "rect_alt": [
       957,
       112,
-      473,
+      470,
       578
      ]
     },
@@ -16718,7 +16718,7 @@
      "rect_alt": [
       957,
       112,
-      473,
+      470,
       634
      ]
     },
@@ -16738,7 +16738,7 @@
      "rect_alt": [
       957,
       112,
-      473,
+      470,
       690
      ]
     },
@@ -16758,7 +16758,7 @@
      "rect_alt": [
       957,
       112,
-      473,
+      470,
       746
      ]
     },
@@ -16775,7 +16775,7 @@
      "rect_alt": [
       979,
       130,
-      424,
+      421,
       28
      ]
     },
@@ -16845,7 +16845,7 @@
       0,
       0
      ],
-     "wrap_width_alt": 371
+     "wrap_width_alt": 368
     },
     {
      "type": "image",
@@ -16858,9 +16858,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/170x84/t10224A",
      "need_bind": "roster.hasunit",
      "rect_alt": [
-      1205,
+      1203,
       14,
-      210,
+      209,
       84
      ]
     },
@@ -16875,9 +16875,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/170x84/t5A82BE",
      "need_bind": "roster.hasunit",
      "rect_alt": [
-      1205,
+      1203,
       14,
-      210,
+      209,
       84
      ]
     },
@@ -16895,7 +16895,7 @@
      "text": "Back",
      "need_bind": "roster.hasunit",
      "rect_alt": [
-      1310,
+      1308,
       46,
       0,
       0
@@ -16915,9 +16915,9 @@
      "on_tap": "roster.close",
      "need_bind": "roster.hasunit",
      "rect_alt": [
-      1193,
+      1191,
       0,
-      247,
+      249,
       112
      ]
     },
@@ -16957,7 +16957,7 @@
       "War"
      ],
      "rect_alt": [
-      354,
+      357,
       992,
       0,
       0
@@ -16983,7 +16983,7 @@
       "Units"
      ],
      "rect_alt": [
-      1047,
+      1046,
       990,
       0,
       0
@@ -17002,9 +17002,9 @@
      "frame": 0,
      "on_tap": "tab.war",
      "rect_alt": [
-      26,
+      30,
       943,
-      662,
+      659,
       112
      ]
     },
@@ -17021,9 +17021,9 @@
      "frame": 0,
      "on_tap": "tab.units",
      "rect_alt": [
-      705,
+      706,
       943,
-      705,
+      701,
       112
      ]
     }

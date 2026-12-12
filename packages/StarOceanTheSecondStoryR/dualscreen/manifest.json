@@ -17714,7 +17714,7 @@
      "rect_alt": [
       254,
       976,
-      287,
+      291,
       104
      ]
     },
@@ -17735,12 +17735,12 @@
      "text_min_scale": 5,
      "bind_text": "so2r.t.map",
      "rect_alt": [
-      398,
+      399,
       1007,
       0,
       0
      ],
-     "wrap_width_alt": 262
+     "wrap_width_alt": 266
     },
     {
      "type": "rect",
@@ -17758,7 +17758,7 @@
      "rect_alt": [
       254,
       986,
-      287,
+      291,
       84
      ]
     },
@@ -17780,9 +17780,9 @@
       15
      ],
      "rect_alt": [
-      549,
+      553,
       976,
-      278,
+      281,
       104
      ]
     },
@@ -17803,12 +17803,12 @@
      "text_min_scale": 5,
      "bind_text": "so2r.t.missions",
      "rect_alt": [
-      688,
+      694,
       1007,
       0,
       0
      ],
-     "wrap_width_alt": 253
+     "wrap_width_alt": 257
     },
     {
      "type": "rect",
@@ -17824,9 +17824,9 @@
      "noframe": true,
      "on_tap": "so2r.to_missions",
      "rect_alt": [
-      549,
+      553,
       986,
-      278,
+      281,
       84
      ]
     },
@@ -17848,9 +17848,9 @@
       15
      ],
      "rect_alt": [
-      835,
+      842,
       976,
-      266,
+      267,
       104
      ]
     },
@@ -17872,9 +17872,9 @@
       15
      ],
      "rect_alt": [
-      835,
+      842,
       976,
-      266,
+      267,
       104
      ]
     },
@@ -17895,12 +17895,12 @@
      "text_min_scale": 5,
      "bind_text": "so2r.t.battle",
      "rect_alt": [
-      968,
+      976,
       1007,
       0,
       0
      ],
-     "wrap_width_alt": 243
+     "wrap_width_alt": 244
     },
     {
      "type": "rect",
@@ -17916,9 +17916,9 @@
      "noframe": true,
      "on_tap": "so2r.to_battle",
      "rect_alt": [
-      835,
+      842,
       986,
-      266,
+      267,
       84
      ]
     },
@@ -17950,7 +17950,7 @@
      "color": "#FFF4F1E8",
      "need_bind": "so2r.ok",
      "rect_alt": [
-      1402,
+      1400,
       1002,
       0,
       0
@@ -17977,7 +17977,7 @@
      "rect_alt": [
       16,
       16,
-      289,
+      290,
       782
      ]
     },
@@ -17995,7 +17995,7 @@
      "rect_alt": [
       16,
       16,
-      289,
+      290,
       681
      ]
     },
@@ -18043,7 +18043,7 @@
      "rect_alt": [
       31,
       444,
-      259,
+      260,
       149
      ]
     },
@@ -18061,7 +18061,7 @@
      "align": "center",
      "need_bind": "so2r.bt.on",
      "rect_alt": [
-      160,
+      161,
       526,
       0,
       0
@@ -18081,7 +18081,7 @@
      "color": "#FFF4F1E8",
      "need_bind": "so2r.bt.on",
      "rect_alt": [
-      160,
+      161,
       560,
       0,
       0
@@ -18114,7 +18114,7 @@
      "color": "#FFF4F1E8",
      "need_bind": "so2r.bt.on",
      "rect_alt": [
-      214,
+      215,
       632,
       0,
       0
@@ -18133,7 +18133,7 @@
      "bind_text": "so2r.bt.hpmx",
      "need_bind": "so2r.bt.on",
      "rect_alt": [
-      216,
+      217,
       644,
       0,
       0
@@ -18157,7 +18157,7 @@
      "rect_alt": [
       36,
       674,
-      248,
+      250,
       16
      ]
     },
@@ -18194,7 +18194,7 @@
      "color": "#FFF4F1E8",
      "need_bind": "so2r.bt.on",
      "rect_alt": [
-      213,
+      214,
       699,
       0,
       0
@@ -18213,7 +18213,7 @@
      "bind_text": "so2r.bt.mpmx",
      "need_bind": "so2r.bt.on",
      "rect_alt": [
-      216,
+      217,
       711,
       0,
       0
@@ -18237,7 +18237,7 @@
      "rect_alt": [
       37,
       740,
-      247,
+      248,
       16
      ]
     },
@@ -18260,9 +18260,9 @@
      ],
      "need_bind": "so2r.bo.on0",
      "rect_alt": [
-      343,
+      346,
       16,
-      367,
+      371,
       184
      ]
     },
@@ -18283,12 +18283,12 @@
      "text_min_scale": 4,
      "need_bind": "so2r.bo.on0",
      "rect_alt": [
-      366,
+      370,
       30,
       0,
       0
      ],
-     "wrap_width_alt": 199
+     "wrap_width_alt": 201
     },
     {
      "type": "label",
@@ -18303,7 +18303,7 @@
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.bo.on0",
      "rect_alt": [
-      586,
+      591,
       36,
       0,
       0
@@ -18323,7 +18323,7 @@
      "color": "#FFF4F1E8",
      "need_bind": "so2r.bo.on0",
      "rect_alt": [
-      687,
+      694,
       30,
       0,
       0
@@ -18341,7 +18341,7 @@
      "src_bind": "so2r.bo.dot0",
      "need_bind": "so2r.bo.on0",
      "rect_alt": [
-      366,
+      370,
       68,
       76,
       76
@@ -18359,7 +18359,7 @@
      "src": "module:pic/camp_icon_label_leader",
      "need_bind": "so2r.never",
      "rect_alt": [
-      372,
+      376,
       150,
       133,
       36
@@ -18383,7 +18383,7 @@
      "text_min_scale": 3,
      "need_bind": "so2r.never",
      "rect_alt": [
-      443,
+      447,
       156,
       0,
       0
@@ -18402,7 +18402,7 @@
      "src": "module:pic/camp_icon_label_guest",
      "need_bind": "so2r.bo.guest0",
      "rect_alt": [
-      372,
+      376,
       150,
       133,
       36
@@ -18426,7 +18426,7 @@
      "text_min_scale": 3,
      "need_bind": "so2r.bo.guest0",
      "rect_alt": [
-      443,
+      447,
       156,
       0,
       0
@@ -18446,7 +18446,7 @@
      "bind_text": "so2r.t.hp",
      "need_bind": "so2r.bo.on0",
      "rect_alt": [
-      528,
+      533,
       78,
       0,
       0
@@ -18466,7 +18466,7 @@
      "color": "#FFF4F1E8",
      "need_bind": "so2r.bo.on0",
      "rect_alt": [
-      687,
+      694,
       70,
       0,
       0
@@ -18488,9 +18488,9 @@
      "frame": 0,
      "need_bind": "so2r.bo.on0",
      "rect_alt": [
-      517,
+      522,
       110,
-      170,
+      172,
       10
      ]
     },
@@ -18507,7 +18507,7 @@
      "bind_text": "so2r.t.mp",
      "need_bind": "so2r.bo.on0",
      "rect_alt": [
-      528,
+      533,
       134,
       0,
       0
@@ -18527,7 +18527,7 @@
      "color": "#FFF4F1E8",
      "need_bind": "so2r.bo.on0",
      "rect_alt": [
-      687,
+      694,
       126,
       0,
       0
@@ -18549,9 +18549,9 @@
      "frame": 0,
      "need_bind": "so2r.bo.on0",
      "rect_alt": [
-      517,
+      522,
       166,
-      170,
+      172,
       10
      ]
     },
@@ -18570,9 +18570,9 @@
      "on_tap": "so2r.bsw0",
      "need_bind": "so2r.bo.on0",
      "rect_alt": [
-      343,
+      346,
       16,
-      367,
+      371,
       184
      ]
     },
@@ -18595,9 +18595,9 @@
      ],
      "need_bind": "so2r.bo.on1",
      "rect_alt": [
-      718,
+      725,
       16,
-      337,
+      338,
       184
      ]
     },
@@ -18618,12 +18618,12 @@
      "text_min_scale": 4,
      "need_bind": "so2r.bo.on1",
      "rect_alt": [
-      739,
+      746,
       30,
       0,
       0
      ],
-     "wrap_width_alt": 186
+     "wrap_width_alt": 187
     },
     {
      "type": "label",
@@ -18638,7 +18638,7 @@
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.bo.on1",
      "rect_alt": [
-      944,
+      952,
       36,
       0,
       0
@@ -18658,7 +18658,7 @@
      "color": "#FFF4F1E8",
      "need_bind": "so2r.bo.on1",
      "rect_alt": [
-      1034,
+      1042,
       30,
       0,
       0
@@ -18676,7 +18676,7 @@
      "src_bind": "so2r.bo.dot1",
      "need_bind": "so2r.bo.on1",
      "rect_alt": [
-      739,
+      746,
       68,
       76,
       76
@@ -18694,9 +18694,9 @@
      "src": "module:pic/camp_icon_label_leader",
      "need_bind": "so2r.never",
      "rect_alt": [
-      730,
+      737,
       150,
-      135,
+      133,
       36
      ]
     },
@@ -18718,12 +18718,12 @@
      "text_min_scale": 3,
      "need_bind": "so2r.never",
      "rect_alt": [
-      801,
+      808,
       156,
       0,
       0
      ],
-     "wrap_width_alt": 113
+     "wrap_width_alt": 111
     },
     {
      "type": "image",
@@ -18737,9 +18737,9 @@
      "src": "module:pic/camp_icon_label_guest",
      "need_bind": "so2r.bo.guest1",
      "rect_alt": [
-      730,
+      737,
       150,
-      135,
+      133,
       36
      ]
     },
@@ -18761,12 +18761,12 @@
      "text_min_scale": 3,
      "need_bind": "so2r.bo.guest1",
      "rect_alt": [
-      801,
+      808,
       156,
       0,
       0
      ],
-     "wrap_width_alt": 113
+     "wrap_width_alt": 111
     },
     {
      "type": "label",
@@ -18781,7 +18781,7 @@
      "bind_text": "so2r.t.hp",
      "need_bind": "so2r.bo.on1",
      "rect_alt": [
-      888,
+      896,
       78,
       0,
       0
@@ -18801,7 +18801,7 @@
      "color": "#FFF4F1E8",
      "need_bind": "so2r.bo.on1",
      "rect_alt": [
-      1034,
+      1042,
       70,
       0,
       0
@@ -18823,7 +18823,7 @@
      "frame": 0,
      "need_bind": "so2r.bo.on1",
      "rect_alt": [
-      882,
+      890,
       110,
       152,
       10
@@ -18842,7 +18842,7 @@
      "bind_text": "so2r.t.mp",
      "need_bind": "so2r.bo.on1",
      "rect_alt": [
-      888,
+      896,
       134,
       0,
       0
@@ -18862,7 +18862,7 @@
      "color": "#FFF4F1E8",
      "need_bind": "so2r.bo.on1",
      "rect_alt": [
-      1034,
+      1042,
       126,
       0,
       0
@@ -18884,7 +18884,7 @@
      "frame": 0,
      "need_bind": "so2r.bo.on1",
      "rect_alt": [
-      882,
+      890,
       166,
       152,
       10
@@ -18905,9 +18905,9 @@
      "on_tap": "so2r.bsw1",
      "need_bind": "so2r.bo.on1",
      "rect_alt": [
-      718,
+      725,
       16,
-      337,
+      338,
       184
      ]
     },
@@ -18930,9 +18930,9 @@
      ],
      "need_bind": "so2r.bo.on2",
      "rect_alt": [
-      1063,
+      1071,
       16,
-      336,
+      326,
       184
      ]
     },
@@ -18953,12 +18953,12 @@
      "text_min_scale": 4,
      "need_bind": "so2r.bo.on2",
      "rect_alt": [
-      1084,
+      1091,
       30,
       0,
       0
      ],
-     "wrap_width_alt": 186
+     "wrap_width_alt": 182
     },
     {
      "type": "label",
@@ -18973,7 +18973,7 @@
      "bind_text": "so2r.t.lv",
      "need_bind": "so2r.bo.on2",
      "rect_alt": [
-      1288,
+      1291,
       36,
       0,
       0
@@ -18993,7 +18993,7 @@
      "color": "#FFF4F1E8",
      "need_bind": "so2r.bo.on2",
      "rect_alt": [
-      1378,
+      1377,
       30,
       0,
       0
@@ -19011,7 +19011,7 @@
      "src_bind": "so2r.bo.dot2",
      "need_bind": "so2r.bo.on2",
      "rect_alt": [
-      1084,
+      1091,
       68,
       76,
       76
@@ -19029,9 +19029,9 @@
      "src": "module:pic/camp_icon_label_leader",
      "need_bind": "so2r.never",
      "rect_alt": [
-      1075,
+      1083,
       150,
-      150,
+      139,
       36
      ]
     },
@@ -19053,12 +19053,12 @@
      "text_min_scale": 3,
      "need_bind": "so2r.never",
      "rect_alt": [
-      1154,
+      1157,
       156,
       0,
       0
      ],
-     "wrap_width_alt": 128
+     "wrap_width_alt": 117
     },
     {
      "type": "image",
@@ -19072,9 +19072,9 @@
      "src": "module:pic/camp_icon_label_guest",
      "need_bind": "so2r.bo.guest2",
      "rect_alt": [
-      1075,
+      1083,
       150,
-      150,
+      139,
       36
      ]
     },
@@ -19096,12 +19096,12 @@
      "text_min_scale": 3,
      "need_bind": "so2r.bo.guest2",
      "rect_alt": [
-      1154,
+      1157,
       156,
       0,
       0
      ],
-     "wrap_width_alt": 128
+     "wrap_width_alt": 117
     },
     {
      "type": "label",
@@ -19116,7 +19116,7 @@
      "bind_text": "so2r.t.hp",
      "need_bind": "so2r.bo.on2",
      "rect_alt": [
-      1233,
+      1236,
       78,
       0,
       0
@@ -19136,7 +19136,7 @@
      "color": "#FFF4F1E8",
      "need_bind": "so2r.bo.on2",
      "rect_alt": [
-      1378,
+      1377,
       70,
       0,
       0
@@ -19158,9 +19158,9 @@
      "frame": 0,
      "need_bind": "so2r.bo.on2",
      "rect_alt": [
-      1227,
+      1232,
       110,
-      151,
+      145,
       10
      ]
     },
@@ -19177,7 +19177,7 @@
      "bind_text": "so2r.t.mp",
      "need_bind": "so2r.bo.on2",
      "rect_alt": [
-      1233,
+      1236,
       134,
       0,
       0
@@ -19197,7 +19197,7 @@
      "color": "#FFF4F1E8",
      "need_bind": "so2r.bo.on2",
      "rect_alt": [
-      1378,
+      1377,
       126,
       0,
       0
@@ -19219,9 +19219,9 @@
      "frame": 0,
      "need_bind": "so2r.bo.on2",
      "rect_alt": [
-      1227,
+      1232,
       166,
-      151,
+      145,
       10
      ]
     },
@@ -19240,9 +19240,9 @@
      "on_tap": "so2r.bsw2",
      "need_bind": "so2r.bo.on2",
      "rect_alt": [
-      1063,
+      1071,
       16,
-      336,
+      326,
       184
      ]
     },
@@ -19258,7 +19258,7 @@
      "src_bind": "so2r.bo0.abi0",
      "need_bind": "so2r.bo0.abon0",
      "rect_alt": [
-      463,
+      467,
       66,
       40,
       40
@@ -19276,7 +19276,7 @@
      "src_bind": "so2r.bo0.abi1",
      "need_bind": "so2r.bo0.abon1",
      "rect_alt": [
-      463,
+      467,
       108,
       40,
       40
@@ -19294,7 +19294,7 @@
      "src_bind": "so2r.bo0.abi2",
      "need_bind": "so2r.bo0.abon2",
      "rect_alt": [
-      463,
+      467,
       150,
       40,
       40
@@ -19312,7 +19312,7 @@
      "src_bind": "so2r.bo1.abi0",
      "need_bind": "so2r.bo1.abon0",
      "rect_alt": [
-      820,
+      827,
       66,
       40,
       40
@@ -19330,7 +19330,7 @@
      "src_bind": "so2r.bo1.abi1",
      "need_bind": "so2r.bo1.abon1",
      "rect_alt": [
-      820,
+      827,
       108,
       40,
       40
@@ -19348,7 +19348,7 @@
      "src_bind": "so2r.bo1.abi2",
      "need_bind": "so2r.bo1.abon2",
      "rect_alt": [
-      820,
+      827,
       150,
       40,
       40
@@ -19366,7 +19366,7 @@
      "src_bind": "so2r.bo2.abi0",
      "need_bind": "so2r.bo2.abon0",
      "rect_alt": [
-      1183,
+      1180,
       66,
       40,
       40
@@ -19384,7 +19384,7 @@
      "src_bind": "so2r.bo2.abi1",
      "need_bind": "so2r.bo2.abon1",
      "rect_alt": [
-      1183,
+      1180,
       108,
       40,
       40
@@ -19402,7 +19402,7 @@
      "src_bind": "so2r.bo2.abi2",
      "need_bind": "so2r.bo2.abon2",
      "rect_alt": [
-      1183,
+      1180,
       150,
       40,
       40
@@ -19463,9 +19463,9 @@
      ],
      "need_bind": "so2r.bt.on",
      "rect_alt": [
-      1063,
+      1071,
       212,
-      336,
+      326,
       133
      ]
     },
@@ -19488,9 +19488,9 @@
      ],
      "need_bind": "so2r.bt.lit0",
      "rect_alt": [
-      1063,
+      1071,
       212,
-      336,
+      326,
       133
      ]
     },
@@ -19506,7 +19506,7 @@
      "src_bind": "so2r.kb.i2",
      "need_bind": "so2r.kb.in2",
      "rect_alt": [
-      1077,
+      1085,
       246,
       64,
       64
@@ -19525,7 +19525,7 @@
      "tint": "#FF9DB3D1",
      "need_bind": "so2r.kb.out2",
      "rect_alt": [
-      1077,
+      1085,
       246,
       64,
       64
@@ -19545,7 +19545,7 @@
      "align": "center",
      "need_bind": "so2r.kb.nl2",
      "rect_alt": [
-      1109,
+      1117,
       258,
       0,
       0
@@ -19569,12 +19569,12 @@
      "text_min_scale": 3,
      "need_bind": "so2r.bt.on",
      "rect_alt": [
-      1251,
+      1254,
       261,
       0,
       0
      ],
-     "wrap_width_alt": 246
+     "wrap_width_alt": 236
     },
     {
      "type": "rect",
@@ -19591,9 +19591,9 @@
      "on_tap": "so2r.ba",
      "need_bind": "so2r.bt.inb",
      "rect_alt": [
-      1063,
+      1071,
       212,
-      336,
+      326,
       133
      ]
     },
@@ -19616,9 +19616,9 @@
      ],
      "need_bind": "so2r.bt.on",
      "rect_alt": [
-      343,
+      346,
       212,
-      712,
+      717,
       104
      ]
     },
@@ -19641,9 +19641,9 @@
      ],
      "need_bind": "so2r.bt.lit4",
      "rect_alt": [
-      343,
+      346,
       212,
-      712,
+      717,
       104
      ]
     },
@@ -19665,12 +19665,12 @@
      "text_min_scale": 4,
      "need_bind": "so2r.bt.inb",
      "rect_alt": [
-      708,
+      714,
       244,
       0,
       0
      ],
-     "wrap_width_alt": 654
+     "wrap_width_alt": 659
     },
     {
      "type": "label",
@@ -19690,12 +19690,12 @@
      "text_min_scale": 4,
      "need_bind": "so2r.bt.outb",
      "rect_alt": [
-      708,
+      714,
       244,
       0,
       0
      ],
-     "wrap_width_alt": 654
+     "wrap_width_alt": 659
     },
     {
      "type": "rect",
@@ -19712,9 +19712,9 @@
      "on_tap": "so2r.bcmd0",
      "need_bind": "so2r.bt.inb",
      "rect_alt": [
-      343,
+      346,
       212,
-      712,
+      717,
       104
      ]
     },
@@ -19737,9 +19737,9 @@
      ],
      "need_bind": "so2r.bt.on",
      "rect_alt": [
-      1063,
+      1071,
       357,
-      336,
+      326,
       133
      ]
     },
@@ -19762,9 +19762,9 @@
      ],
      "need_bind": "so2r.bt.lit1",
      "rect_alt": [
-      1063,
+      1071,
       357,
-      336,
+      326,
       133
      ]
     },
@@ -19780,7 +19780,7 @@
      "src_bind": "so2r.kb.i4",
      "need_bind": "so2r.kb.in4",
      "rect_alt": [
-      1077,
+      1085,
       391,
       64,
       64
@@ -19799,7 +19799,7 @@
      "tint": "#FF9DB3D1",
      "need_bind": "so2r.kb.out4",
      "rect_alt": [
-      1077,
+      1085,
       391,
       64,
       64
@@ -19819,7 +19819,7 @@
      "align": "center",
      "need_bind": "so2r.kb.nl4",
      "rect_alt": [
-      1109,
+      1117,
       403,
       0,
       0
@@ -19843,12 +19843,12 @@
      "text_min_scale": 3,
      "need_bind": "so2r.bt.on",
      "rect_alt": [
-      1251,
+      1254,
       406,
       0,
       0
      ],
-     "wrap_width_alt": 246
+     "wrap_width_alt": 236
     },
     {
      "type": "rect",
@@ -19865,9 +19865,9 @@
      "on_tap": "so2r.bb",
      "need_bind": "so2r.bt.inb",
      "rect_alt": [
-      1063,
+      1071,
       357,
-      336,
+      326,
       133
      ]
     },
@@ -19890,9 +19890,9 @@
      ],
      "need_bind": "so2r.bt.on",
      "rect_alt": [
-      343,
+      346,
       328,
-      712,
+      717,
       104
      ]
     },
@@ -19915,9 +19915,9 @@
      ],
      "need_bind": "so2r.bt.lit5",
      "rect_alt": [
-      343,
+      346,
       328,
-      712,
+      717,
       104
      ]
     },
@@ -19939,12 +19939,12 @@
      "text_min_scale": 4,
      "need_bind": "so2r.bt.inb",
      "rect_alt": [
-      708,
+      714,
       360,
       0,
       0
      ],
-     "wrap_width_alt": 654
+     "wrap_width_alt": 659
     },
     {
      "type": "label",
@@ -19964,12 +19964,12 @@
      "text_min_scale": 4,
      "need_bind": "so2r.bt.outb",
      "rect_alt": [
-      708,
+      714,
       360,
       0,
       0
      ],
-     "wrap_width_alt": 654
+     "wrap_width_alt": 659
     },
     {
      "type": "rect",
@@ -19986,9 +19986,9 @@
      "on_tap": "so2r.bcmd1",
      "need_bind": "so2r.bt.inb",
      "rect_alt": [
-      343,
+      346,
       328,
-      712,
+      717,
       104
      ]
     },
@@ -20011,9 +20011,9 @@
      ],
      "need_bind": "so2r.bt.on",
      "rect_alt": [
-      1063,
+      1071,
       502,
-      336,
+      326,
       133
      ]
     },
@@ -20036,9 +20036,9 @@
      ],
      "need_bind": "so2r.bt.lit2",
      "rect_alt": [
-      1063,
+      1071,
       502,
-      336,
+      326,
       133
      ]
     },
@@ -20054,7 +20054,7 @@
      "src_bind": "so2r.kb.i0",
      "need_bind": "so2r.kb.hi0",
      "rect_alt": [
-      1077,
+      1085,
       536,
       64,
       64
@@ -20074,7 +20074,7 @@
      "align": "center",
      "need_bind": "so2r.kb.nl0",
      "rect_alt": [
-      1109,
+      1117,
       548,
       0,
       0
@@ -20098,12 +20098,12 @@
      "text_min_scale": 3,
      "need_bind": "so2r.bt.on",
      "rect_alt": [
-      1253,
+      1255,
       551,
       0,
       0
      ],
-     "wrap_width_alt": 224
+     "wrap_width_alt": 218
     },
     {
      "type": "rect",
@@ -20120,9 +20120,9 @@
      "on_tap": "so2r.bart0",
      "need_bind": "so2r.bt.on",
      "rect_alt": [
-      1063,
+      1071,
       502,
-      336,
+      326,
       133
      ]
     },
@@ -20145,9 +20145,9 @@
      ],
      "need_bind": "so2r.bt.on",
      "rect_alt": [
-      343,
+      346,
       444,
-      712,
+      717,
       104
      ]
     },
@@ -20170,9 +20170,9 @@
      ],
      "need_bind": "so2r.bt.lit6",
      "rect_alt": [
-      343,
+      346,
       444,
-      712,
+      717,
       104
      ]
     },
@@ -20194,12 +20194,12 @@
      "text_min_scale": 4,
      "need_bind": "so2r.bt.inb",
      "rect_alt": [
-      708,
+      714,
       476,
       0,
       0
      ],
-     "wrap_width_alt": 654
+     "wrap_width_alt": 659
     },
     {
      "type": "label",
@@ -20219,12 +20219,12 @@
      "text_min_scale": 4,
      "need_bind": "so2r.bt.outb",
      "rect_alt": [
-      708,
+      714,
       476,
       0,
       0
      ],
-     "wrap_width_alt": 654
+     "wrap_width_alt": 659
     },
     {
      "type": "rect",
@@ -20241,9 +20241,9 @@
      "on_tap": "so2r.bcmd2",
      "need_bind": "so2r.bt.inb",
      "rect_alt": [
-      343,
+      346,
       444,
-      712,
+      717,
       104
      ]
     },
@@ -20266,9 +20266,9 @@
      ],
      "need_bind": "so2r.bt.on",
      "rect_alt": [
-      1063,
+      1071,
       647,
-      336,
+      326,
       133
      ]
     },
@@ -20291,9 +20291,9 @@
      ],
      "need_bind": "so2r.bt.lit3",
      "rect_alt": [
-      1063,
+      1071,
       647,
-      336,
+      326,
       133
      ]
     },
@@ -20309,7 +20309,7 @@
      "src_bind": "so2r.kb.i1",
      "need_bind": "so2r.kb.hi1",
      "rect_alt": [
-      1077,
+      1085,
       681,
       64,
       64
@@ -20329,7 +20329,7 @@
      "align": "center",
      "need_bind": "so2r.kb.nl1",
      "rect_alt": [
-      1109,
+      1117,
       693,
       0,
       0
@@ -20353,12 +20353,12 @@
      "text_min_scale": 3,
      "need_bind": "so2r.bt.on",
      "rect_alt": [
-      1253,
+      1255,
       696,
       0,
       0
      ],
-     "wrap_width_alt": 224
+     "wrap_width_alt": 218
     },
     {
      "type": "rect",
@@ -20375,9 +20375,9 @@
      "on_tap": "so2r.bart1",
      "need_bind": "so2r.bt.on",
      "rect_alt": [
-      1063,
+      1071,
       647,
-      336,
+      326,
       133
      ]
     },
@@ -20400,9 +20400,9 @@
      ],
      "need_bind": "so2r.bt.on",
      "rect_alt": [
-      343,
+      346,
       560,
-      712,
+      717,
       104
      ]
     },
@@ -20425,9 +20425,9 @@
      ],
      "need_bind": "so2r.bt.lit7",
      "rect_alt": [
-      343,
+      346,
       560,
-      712,
+      717,
       104
      ]
     },
@@ -20449,12 +20449,12 @@
      "text_min_scale": 4,
      "need_bind": "so2r.bt.inb",
      "rect_alt": [
-      708,
+      714,
       592,
       0,
       0
      ],
-     "wrap_width_alt": 654
+     "wrap_width_alt": 659
     },
     {
      "type": "label",
@@ -20474,12 +20474,12 @@
      "text_min_scale": 4,
      "need_bind": "so2r.bt.outb",
      "rect_alt": [
-      708,
+      714,
       592,
       0,
       0
      ],
-     "wrap_width_alt": 654
+     "wrap_width_alt": 659
     },
     {
      "type": "rect",
@@ -20496,9 +20496,9 @@
      "on_tap": "so2r.bcmd3",
      "need_bind": "so2r.bt.inb",
      "rect_alt": [
-      343,
+      346,
       560,
-      712,
+      717,
       104
      ]
     },
@@ -20521,9 +20521,9 @@
      ],
      "need_bind": "so2r.bt.on",
      "rect_alt": [
-      343,
+      346,
       676,
-      712,
+      717,
       104
      ]
     },
@@ -20546,9 +20546,9 @@
      ],
      "need_bind": "so2r.bt.lit8",
      "rect_alt": [
-      343,
+      346,
       676,
-      712,
+      717,
       104
      ]
     },
@@ -20564,7 +20564,7 @@
      "src_bind": "so2r.kb.i5",
      "need_bind": "so2r.kb.in5",
      "rect_alt": [
-      377,
+      381,
       698,
       60,
       60
@@ -20583,7 +20583,7 @@
      "tint": "#FF9DB3D1",
      "need_bind": "so2r.kb.out5",
      "rect_alt": [
-      377,
+      381,
       698,
       60,
       60
@@ -20603,7 +20603,7 @@
      "align": "center",
      "need_bind": "so2r.kb.nl5",
      "rect_alt": [
-      407,
+      411,
       708,
       0,
       0
@@ -20626,12 +20626,12 @@
      "fit_text": true,
      "text_min_scale": 3,
      "rect_alt": [
-      728,
+      734,
       710,
       0,
       0
      ],
-     "wrap_width_alt": 574
+     "wrap_width_alt": 579
     },
     {
      "type": "rect",
@@ -20648,9 +20648,9 @@
      "on_tap": "so2r.by",
      "need_bind": "so2r.bt.inb",
      "rect_alt": [
-      343,
+      346,
       676,
-      712,
+      717,
       104
      ]
     },
@@ -20783,7 +20783,7 @@
      "fit_text": true,
      "text_min_scale": 3,
      "need_bind": "so2r.bn.e0",
-     "wrap_width_alt": 205
+     "wrap_width_alt": 206
     },
     {
      "type": "image",
@@ -20838,7 +20838,7 @@
      "fit_text": true,
      "text_min_scale": 3,
      "need_bind": "so2r.bn.e1",
-     "wrap_width_alt": 205
+     "wrap_width_alt": 206
     },
     {
      "type": "image",
@@ -20893,7 +20893,7 @@
      "fit_text": true,
      "text_min_scale": 3,
      "need_bind": "so2r.bn.e2",
-     "wrap_width_alt": 205
+     "wrap_width_alt": 206
     },
     {
      "type": "image",
@@ -20914,9 +20914,9 @@
      ],
      "need_bind": "so2r.bt.ocur1",
      "rect_alt": [
-      343,
+      346,
       794,
-      524,
+      527,
       83
      ]
     },
@@ -20939,9 +20939,9 @@
      ],
      "need_bind": "so2r.bt.ooff1",
      "rect_alt": [
-      343,
+      346,
       794,
-      524,
+      527,
       83
      ]
     },
@@ -20963,12 +20963,12 @@
      "text_min_scale": 3,
      "need_bind": "so2r.bt.oon1",
      "rect_alt": [
-      612,
+      618,
       817,
       0,
       0
      ],
-     "wrap_width_alt": 472
+     "wrap_width_alt": 475
     },
     {
      "type": "rect",
@@ -20985,9 +20985,9 @@
      "on_tap": "so2r.bord1",
      "need_bind": "so2r.bt.oon1",
      "rect_alt": [
-      343,
+      346,
       804,
-      524,
+      527,
       63
      ]
     },
@@ -21010,9 +21010,9 @@
      ],
      "need_bind": "so2r.bt.ocur2",
      "rect_alt": [
-      896,
+      903,
       794,
-      506,
+      497,
       83
      ]
     },
@@ -21035,9 +21035,9 @@
      ],
      "need_bind": "so2r.bt.ooff2",
      "rect_alt": [
-      896,
+      903,
       794,
-      506,
+      497,
       83
      ]
     },
@@ -21059,12 +21059,12 @@
      "text_min_scale": 3,
      "need_bind": "so2r.bt.oon2",
      "rect_alt": [
-      1147,
+      1150,
       817,
       0,
       0
      ],
-     "wrap_width_alt": 442
+     "wrap_width_alt": 431
     },
     {
      "type": "rect",
@@ -21081,9 +21081,9 @@
      "on_tap": "so2r.bord2",
      "need_bind": "so2r.bt.oon2",
      "rect_alt": [
-      896,
+      903,
       804,
-      506,
+      497,
       63
      ]
     },
@@ -21106,9 +21106,9 @@
      ],
      "need_bind": "so2r.bt.ocur3",
      "rect_alt": [
-      343,
+      346,
       883,
-      524,
+      527,
       83
      ]
     },
@@ -21131,9 +21131,9 @@
      ],
      "need_bind": "so2r.bt.ooff3",
      "rect_alt": [
-      343,
+      346,
       883,
-      524,
+      527,
       83
      ]
     },
@@ -21155,12 +21155,12 @@
      "text_min_scale": 3,
      "need_bind": "so2r.bt.oon3",
      "rect_alt": [
-      612,
+      618,
       906,
       0,
       0
      ],
-     "wrap_width_alt": 472
+     "wrap_width_alt": 475
     },
     {
      "type": "rect",
@@ -21177,9 +21177,9 @@
      "on_tap": "so2r.bord3",
      "need_bind": "so2r.bt.oon3",
      "rect_alt": [
-      343,
+      346,
       893,
-      524,
+      527,
       63
      ]
     },
@@ -21202,9 +21202,9 @@
      ],
      "need_bind": "so2r.bt.ocur4",
      "rect_alt": [
-      896,
+      903,
       883,
-      506,
+      497,
       83
      ]
     },
@@ -21227,9 +21227,9 @@
      ],
      "need_bind": "so2r.bt.ooff4",
      "rect_alt": [
-      896,
+      903,
       883,
-      506,
+      497,
       83
      ]
     },
@@ -21251,12 +21251,12 @@
      "text_min_scale": 3,
      "need_bind": "so2r.bt.oon4",
      "rect_alt": [
-      1147,
+      1150,
       906,
       0,
       0
      ],
-     "wrap_width_alt": 442
+     "wrap_width_alt": 431
     },
     {
      "type": "rect",
@@ -21273,9 +21273,9 @@
      "on_tap": "so2r.bord4",
      "need_bind": "so2r.bt.oon4",
      "rect_alt": [
-      896,
+      903,
       893,
-      506,
+      497,
       63
      ]
     },
@@ -21291,7 +21291,7 @@
      "src_bind": "so2r.as.dot1",
      "need_bind": "so2r.as.on1",
      "rect_alt": [
-      374,
+      378,
       730,
       198,
       198
@@ -21309,7 +21309,7 @@
      "src_bind": "so2r.as.ring1",
      "need_bind": "so2r.as.on1",
      "rect_alt": [
-      429,
+      433,
       873,
       44,
       44
@@ -21333,7 +21333,7 @@
      "text_min_scale": 3,
      "need_bind": "so2r.as.on1",
      "rect_alt": [
-      473,
+      477,
       928,
       0,
       0
@@ -21355,9 +21355,9 @@
      "on_tap": "so2r.bas1",
      "need_bind": "so2r.as.on1",
      "rect_alt": [
-      343,
+      346,
       800,
-      261,
+      262,
       170
      ]
     },
@@ -21373,7 +21373,7 @@
      "src_bind": "so2r.as.dot2",
      "need_bind": "so2r.as.on2",
      "rect_alt": [
-      654,
+      661,
       730,
       198,
       198
@@ -21391,7 +21391,7 @@
      "src_bind": "so2r.as.ring2",
      "need_bind": "so2r.as.on2",
      "rect_alt": [
-      709,
+      716,
       873,
       44,
       44
@@ -21415,12 +21415,12 @@
      "text_min_scale": 3,
      "need_bind": "so2r.as.on2",
      "rect_alt": [
-      749,
+      756,
       928,
       0,
       0
      ],
-     "wrap_width_alt": 215
+     "wrap_width_alt": 216
     },
     {
      "type": "rect",
@@ -21437,7 +21437,7 @@
      "on_tap": "so2r.bas2",
      "need_bind": "so2r.as.on2",
      "rect_alt": [
-      623,
+      629,
       800,
       249,
       170
@@ -21455,7 +21455,7 @@
      "src_bind": "so2r.as.dot3",
      "need_bind": "so2r.as.on3",
      "rect_alt": [
-      922,
+      930,
       730,
       198,
       198
@@ -21473,7 +21473,7 @@
      "src_bind": "so2r.as.ring3",
      "need_bind": "so2r.as.on3",
      "rect_alt": [
-      977,
+      985,
       873,
       44,
       44
@@ -21497,12 +21497,12 @@
      "text_min_scale": 3,
      "need_bind": "so2r.as.on3",
      "rect_alt": [
-      1018,
+      1026,
       928,
       0,
       0
      ],
-     "wrap_width_alt": 215
+     "wrap_width_alt": 216
     },
     {
      "type": "rect",
@@ -21519,9 +21519,9 @@
      "on_tap": "so2r.bas3",
      "need_bind": "so2r.as.on3",
      "rect_alt": [
-      891,
+      898,
       800,
-      242,
+      243,
       170
      ]
     },
@@ -21537,7 +21537,7 @@
      "src_bind": "so2r.as.dot0",
      "need_bind": "so2r.as.on0",
      "rect_alt": [
-      1172,
+      1169,
       730,
       198,
       198
@@ -21555,7 +21555,7 @@
      "src_bind": "so2r.as.ring0",
      "need_bind": "so2r.as.on0",
      "rect_alt": [
-      1227,
+      1224,
       873,
       44,
       44
@@ -21584,7 +21584,7 @@
       0,
       0
      ],
-     "wrap_width_alt": 222
+     "wrap_width_alt": 218
     },
     {
      "type": "rect",
@@ -21601,9 +21601,9 @@
      "on_tap": "so2r.bas0",
      "need_bind": "so2r.as.on0",
      "rect_alt": [
-      1141,
+      1149,
       800,
-      261,
+      251,
       170
      ]
     },
@@ -21648,7 +21648,7 @@
       0,
       0
      ],
-     "wrap_width_alt": 1259
+     "wrap_width_alt": 1256
     },
     {
      "type": "image",

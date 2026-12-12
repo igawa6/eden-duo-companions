@@ -3772,7 +3772,7 @@
      "color": "#FF000000",
      "src": "module:mk8d:lyt/cmn/common/cm_LoadScreen_00/ym_LoadChara_Pch_00^s",
      "rect_alt": [
-      166,
+      293,
       990,
       108,
       60
@@ -3789,7 +3789,7 @@
      "color": "#FF000000",
      "src": "module:mk8d:lyt/cmn/common/cm_LoadScreen_00/ym_LoadChara_Mro_00^s",
      "rect_alt": [
-      784,
+      910,
       993,
       84,
       54
@@ -3806,7 +3806,7 @@
      "color": "#FF000000",
      "src": "module:mk8d:lyt/cmn/common/cm_LoadScreen_00/ym_LoadChara_Kno_00^s",
      "rect_alt": [
-      1026,
+      1122,
       994,
       46,
       52
@@ -3823,7 +3823,7 @@
      "color": "#FF000000",
      "src": "module:mk8d:lyt/cmn/common/cm_LoadScreen_00/ym_LoadChara_Dkg_00^s",
      "rect_alt": [
-      1232,
+      1298,
       984,
       117,
       72
@@ -3840,7 +3840,7 @@
      "color": "#FF000000",
      "src": "module:mk8d:lyt/cmn/common/cm_LoadScreen_00/ym_LoadChara_Knc_00^s",
      "rect_alt": [
-      52,
+      179,
       994,
       74,
       52
@@ -3857,7 +3857,7 @@
      "color": "#FF000000",
      "src": "module:mk8d:lyt/cmn/common/cm_LoadScreen_00/ym_LoadChara_Kop_00^s",
      "rect_alt": [
-      314,
+      441,
       967,
       90,
       106
@@ -3874,7 +3874,7 @@
      "color": "#FF000000",
      "src": "module:mk8d:lyt/cmn/common/cm_LoadScreen_00/ym_LoadChara_Ysi_00^s",
      "rect_alt": [
-      908,
+      1019,
       981,
       78,
       78
@@ -3891,7 +3891,7 @@
      "color": "#FF000000",
      "src": "module:mk8d:lyt/cmn/common/cm_LoadScreen_00/ym_LoadChara_Dsy_00^s",
      "rect_alt": [
-      1112,
+      1193,
       989,
       80,
       62
@@ -6586,7 +6586,7 @@
      "color": "#FFC8CED8",
      "src": "module:mk8d:lyt/cmn/common/cm_LoadScreen_00/ym_LoadChara_Pch_00^s",
      "rect_alt": [
-      166,
+      293,
       990,
       108,
       60
@@ -6603,7 +6603,7 @@
      "color": "#FFC8CED8",
      "src": "module:mk8d:lyt/cmn/common/cm_LoadScreen_00/ym_LoadChara_Mro_00^s",
      "rect_alt": [
-      784,
+      910,
       993,
       84,
       54
@@ -6620,7 +6620,7 @@
      "color": "#FFC8CED8",
      "src": "module:mk8d:lyt/cmn/common/cm_LoadScreen_00/ym_LoadChara_Kno_00^s",
      "rect_alt": [
-      1026,
+      1122,
       994,
       46,
       52
@@ -6637,7 +6637,7 @@
      "color": "#FFC8CED8",
      "src": "module:mk8d:lyt/cmn/common/cm_LoadScreen_00/ym_LoadChara_Dkg_00^s",
      "rect_alt": [
-      1232,
+      1298,
       984,
       117,
       72
@@ -6654,7 +6654,7 @@
      "color": "#FFC8CED8",
      "src": "module:mk8d:lyt/cmn/common/cm_LoadScreen_00/ym_LoadChara_Knc_00^s",
      "rect_alt": [
-      52,
+      179,
       994,
       74,
       52
@@ -6671,7 +6671,7 @@
      "color": "#FFC8CED8",
      "src": "module:mk8d:lyt/cmn/common/cm_LoadScreen_00/ym_LoadChara_Kop_00^s",
      "rect_alt": [
-      314,
+      441,
       967,
       90,
       106
@@ -6688,7 +6688,7 @@
      "color": "#FFC8CED8",
      "src": "module:mk8d:lyt/cmn/common/cm_LoadScreen_00/ym_LoadChara_Ysi_00^s",
      "rect_alt": [
-      908,
+      1019,
       981,
       78,
       78
@@ -6705,7 +6705,7 @@
      "color": "#FFC8CED8",
      "src": "module:mk8d:lyt/cmn/common/cm_LoadScreen_00/ym_LoadChara_Dsy_00^s",
      "rect_alt": [
-      1112,
+      1193,
       989,
       80,
       62
@@ -9540,7 +9540,7 @@
      "color": "#FF000000",
      "src": "module:mk8d:lyt/cmn/common/cm_LoadScreen_00/ym_LoadChara_Pch_00^s",
      "rect_alt": [
-      166,
+      293,
       990,
       108,
       60
@@ -9557,7 +9557,7 @@
      "color": "#FF000000",
      "src": "module:mk8d:lyt/cmn/common/cm_LoadScreen_00/ym_LoadChara_Mro_00^s",
      "rect_alt": [
-      784,
+      910,
       993,
       84,
       54
@@ -9574,7 +9574,7 @@
      "color": "#FF000000",
      "src": "module:mk8d:lyt/cmn/common/cm_LoadScreen_00/ym_LoadChara_Kno_00^s",
      "rect_alt": [
-      1026,
+      1122,
       994,
       46,
       52
@@ -9591,7 +9591,7 @@
      "color": "#FF000000",
      "src": "module:mk8d:lyt/cmn/common/cm_LoadScreen_00/ym_LoadChara_Dkg_00^s",
      "rect_alt": [
-      1232,
+      1298,
       984,
       117,
       72
@@ -9608,7 +9608,7 @@
      "color": "#FF000000",
      "src": "module:mk8d:lyt/cmn/common/cm_LoadScreen_00/ym_LoadChara_Knc_00^s",
      "rect_alt": [
-      52,
+      179,
       994,
       74,
       52
@@ -9625,7 +9625,7 @@
      "color": "#FF000000",
      "src": "module:mk8d:lyt/cmn/common/cm_LoadScreen_00/ym_LoadChara_Kop_00^s",
      "rect_alt": [
-      314,
+      441,
       967,
       90,
       106
@@ -9642,7 +9642,7 @@
      "color": "#FF000000",
      "src": "module:mk8d:lyt/cmn/common/cm_LoadScreen_00/ym_LoadChara_Ysi_00^s",
      "rect_alt": [
-      908,
+      1019,
       981,
       78,
       78
@@ -9659,7 +9659,7 @@
      "color": "#FF000000",
      "src": "module:mk8d:lyt/cmn/common/cm_LoadScreen_00/ym_LoadChara_Dsy_00^s",
      "rect_alt": [
-      1112,
+      1193,
       989,
       80,
       62
@@ -11421,7 +11421,7 @@
      "color": "#FFC8CED8",
      "src": "module:mk8d:lyt/cmn/common/cm_LoadScreen_00/ym_LoadChara_Pch_00^s",
      "rect_alt": [
-      166,
+      293,
       990,
       108,
       60
@@ -11438,7 +11438,7 @@
      "color": "#FFC8CED8",
      "src": "module:mk8d:lyt/cmn/common/cm_LoadScreen_00/ym_LoadChara_Mro_00^s",
      "rect_alt": [
-      784,
+      910,
       993,
       84,
       54
@@ -11455,7 +11455,7 @@
      "color": "#FFC8CED8",
      "src": "module:mk8d:lyt/cmn/common/cm_LoadScreen_00/ym_LoadChara_Kno_00^s",
      "rect_alt": [
-      1026,
+      1122,
       994,
       46,
       52
@@ -11472,7 +11472,7 @@
      "color": "#FFC8CED8",
      "src": "module:mk8d:lyt/cmn/common/cm_LoadScreen_00/ym_LoadChara_Dkg_00^s",
      "rect_alt": [
-      1232,
+      1298,
       984,
       117,
       72
@@ -11489,7 +11489,7 @@
      "color": "#FFC8CED8",
      "src": "module:mk8d:lyt/cmn/common/cm_LoadScreen_00/ym_LoadChara_Knc_00^s",
      "rect_alt": [
-      52,
+      179,
       994,
       74,
       52
@@ -11506,7 +11506,7 @@
      "color": "#FFC8CED8",
      "src": "module:mk8d:lyt/cmn/common/cm_LoadScreen_00/ym_LoadChara_Kop_00^s",
      "rect_alt": [
-      314,
+      441,
       967,
       90,
       106
@@ -11523,7 +11523,7 @@
      "color": "#FFC8CED8",
      "src": "module:mk8d:lyt/cmn/common/cm_LoadScreen_00/ym_LoadChara_Ysi_00^s",
      "rect_alt": [
-      908,
+      1019,
       981,
       78,
       78
@@ -11540,7 +11540,7 @@
      "color": "#FFC8CED8",
      "src": "module:mk8d:lyt/cmn/common/cm_LoadScreen_00/ym_LoadChara_Dsy_00^s",
      "rect_alt": [
-      1112,
+      1193,
       989,
       80,
       62

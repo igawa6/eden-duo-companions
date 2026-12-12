@@ -151,8 +151,10 @@ def classify(w: dict[str, Any], canvas_w: int = W) -> tuple[int, bool]:
         ratio = rw / rh
         if rw >= 0.5 * canvas_w or rw * rh >= 0.2 * canvas_w * H:
             return FREE, True          # backdrop / big panel: accept the stretch
-        if ratio >= 6 and rh <= 24:
+        if ratio >= 6 and rh <= 24 and rw >= 100:
             return FREE, True          # thin divider / rule
+        if rw <= 40 and rh >= 3 * rw:
+            return HARD, True          # thin vertical edge / rule: never widen
         if (0.6 <= ratio <= 1.6 and max(rw, rh) <= 320) or (rw <= 128 and rh <= 128):
             return HARD, True          # icon / portrait / emblem
         return SOFT, True
@@ -373,7 +375,10 @@ def solve_map(o0: float, o1: float, n0: float, n1: float, kids: Iterable[Node]) 
             ys2.append(ys2[-1] + (b - a))
         ys2.append(n1)
         return PMap(xs2, ys2), level
-    weights = [(b - a) if c <= level else 0.0 for a, b, c, m in ivs]
+    # Free gaps and stretchable widgets take the extra first; soft (picture) intervals and
+    # margins take a smaller share so art distorts as little as possible.
+    share = {FREE: 1.0, SOFT: 0.35, MARGIN: 0.5}
+    weights = [(b - a) * share.get(c, 1.0) if c <= level else 0.0 for a, b, c, m in ivs]
     total = sum(weights)
     if total <= 0:
         weights = [b - a for a, b, _, _ in ivs]

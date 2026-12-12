@@ -59722,7 +59722,7 @@
      "color": "#FFFFFFFF",
      "src": "module:icon/UI_MainMenu_Phone",
      "rect_alt": [
-      991,
+      987,
       954,
       80,
       80
@@ -59741,7 +59741,7 @@
      "text_scale": 5,
      "align": "center",
      "rect_alt": [
-      1182,
+      1195,
       984,
       0,
       0
@@ -60108,7 +60108,7 @@
      "rect_alt": [
       24,
       22,
-      205,
+      218,
       62
      ]
     },
@@ -60127,7 +60127,7 @@
      "rect_alt": [
       29,
       27,
-      195,
+      208,
       52
      ]
     },
@@ -60144,7 +60144,7 @@
      "text_scale": 5,
      "align": "center",
      "rect_alt": [
-      127,
+      133,
       38,
       0,
       0
@@ -60168,9 +60168,9 @@
       62
      ],
      "rect_alt": [
-      241,
+      254,
       22,
-      327,
+      318,
       62
      ]
     },
@@ -60187,9 +60187,9 @@
      "frame": 0,
      "on_tap": "to_ingredients",
      "rect_alt": [
-      246,
+      259,
       27,
-      317,
+      308,
       52
      ]
     },
@@ -60206,7 +60206,7 @@
      "text_scale": 5,
      "align": "center",
      "rect_alt": [
-      404,
+      413,
       38,
       0,
       0
@@ -60225,7 +60225,7 @@
      "text_scale": 5,
      "need_bind": "!cargo.alive",
      "rect_alt": [
-      43,
+      47,
       110,
       0,
       0
@@ -60244,7 +60244,7 @@
      "text_scale": 5,
      "need_bind": "rec.none",
      "rect_alt": [
-      43,
+      47,
       500,
       0,
       0
@@ -60262,7 +60262,7 @@
      "color": "#FF6F8597",
      "text_scale": 5,
      "rect_alt": [
-      31,
+      33,
       120,
       0,
       0
@@ -60287,9 +60287,9 @@
      ],
      "need_bind": "rsort0",
      "rect_alt": [
-      141,
+      156,
       104,
-      250,
+      244,
       58
      ]
     },
@@ -60307,9 +60307,9 @@
      "on_tap": "rec_sort_0",
      "need_bind": "rsort0",
      "rect_alt": [
-      146,
+      161,
       109,
-      240,
+      234,
       48
      ]
     },
@@ -60327,7 +60327,7 @@
      "align": "center",
      "need_bind": "rsort0",
      "rect_alt": [
-      266,
+      278,
       120,
       0,
       0
@@ -60352,9 +60352,9 @@
      ],
      "need_bind": "!rsort0",
      "rect_alt": [
-      141,
+      156,
       104,
-      250,
+      244,
       58
      ]
     },
@@ -60372,9 +60372,9 @@
      "on_tap": "rec_sort_0",
      "need_bind": "!rsort0",
      "rect_alt": [
-      146,
+      161,
       109,
-      240,
+      234,
       48
      ]
     },
@@ -60392,7 +60392,7 @@
      "align": "center",
      "need_bind": "!rsort0",
      "rect_alt": [
-      266,
+      278,
       120,
       0,
       0
@@ -60417,9 +60417,9 @@
      ],
      "need_bind": "rsort1",
      "rect_alt": [
-      403,
+      411,
       104,
-      250,
+      244,
       58
      ]
     },
@@ -60437,9 +60437,9 @@
      "on_tap": "rec_sort_1",
      "need_bind": "rsort1",
      "rect_alt": [
-      408,
+      416,
       109,
-      240,
+      234,
       48
      ]
     },
@@ -60457,7 +60457,7 @@
      "align": "center",
      "need_bind": "rsort1",
      "rect_alt": [
-      528,
+      533,
       120,
       0,
       0
@@ -60482,9 +60482,9 @@
      ],
      "need_bind": "!rsort1",
      "rect_alt": [
-      403,
+      411,
       104,
-      250,
+      244,
       58
      ]
     },
@@ -60502,9 +60502,9 @@
      "on_tap": "rec_sort_1",
      "need_bind": "!rsort1",
      "rect_alt": [
-      408,
+      416,
       109,
-      240,
+      234,
       48
      ]
     },
@@ -60522,7 +60522,7 @@
      "align": "center",
      "need_bind": "!rsort1",
      "rect_alt": [
-      528,
+      533,
       120,
       0,
       0
@@ -61189,9 +61189,9 @@
       0
      ],
      "rect_alt": [
-      55,
+      62,
       120,
-      670,
+      663,
       391
      ]
     },
@@ -61207,7 +61207,7 @@
      "color": "#FFFFFFFF",
      "need_bind": "recsel.on",
      "rect_alt": [
-      92,
+      98,
       144,
       120,
       120
@@ -61292,7 +61292,7 @@
      "text": "can make ",
      "need_bind": "recsel.cando",
      "rect_alt": [
-      255,
+      267,
       212,
       0,
       0
@@ -61311,7 +61311,7 @@
      "text_scale": 5,
      "need_bind": "recsel.cannot",
      "rect_alt": [
-      255,
+      267,
       212,
       0,
       0
@@ -61368,7 +61368,7 @@
      "text_scale": 4,
      "need_bind": "recsel.menu",
      "rect_alt": [
-      255,
+      267,
       250,
       0,
       0
@@ -61459,7 +61459,7 @@
      "text_scale": 5,
      "need_bind": "recsel.on",
      "rect_alt": [
-      92,
+      98,
       300,
       0,
       0
@@ -61477,7 +61477,7 @@
      "color": "#FFFFFFFF",
      "need_bind": "recsel.on0",
      "rect_alt": [
-      91,
+      106,
       344,
       48,
       48
@@ -61577,7 +61577,7 @@
      "color": "#FFFFFFFF",
      "need_bind": "recsel.on1",
      "rect_alt": [
-      91,
+      106,
       408,
       48,
       48
@@ -61677,7 +61677,7 @@
      "color": "#FFFFFFFF",
      "need_bind": "recsel.on2",
      "rect_alt": [
-      91,
+      106,
       472,
       48,
       48
@@ -63201,9 +63201,9 @@
       0
      ],
      "rect_alt": [
-      121,
+      136,
       440,
-      604,
+      589,
       75
      ]
     },
@@ -75806,7 +75806,7 @@
      "rect_alt": [
       60,
       116,
-      202,
+      195,
       46
      ]
     },
@@ -77856,9 +77856,9 @@
      "repeat_dy": 108,
      "scroll": "call",
      "rect_alt": [
-      1165,
+      1144,
       210,
-      197,
+      218,
       60
      ]
     },
@@ -77878,7 +77878,7 @@
      "repeat_dy": 108,
      "scroll": "call",
      "rect_alt": [
-      1183,
+      1162,
       220,
       40,
       40
@@ -77927,9 +77927,9 @@
      "repeat_dy": 108,
      "scroll": "call",
      "rect_alt": [
-      1158,
+      1136,
       204,
-      211,
+      234,
       72
      ]
     },

@@ -1789,12 +1789,12 @@
           "max_lines": 1,
           "need_bind": "!ui.native",
           "rect_alt": [
-            131,
+            133,
             300,
             1080,
             100
           ],
-          "wrap_width_alt": 1199
+          "wrap_width_alt": 1194
         },
         {
           "type": "label",
@@ -1813,12 +1813,12 @@
           "need_bind": "module_error",
           "bind_text": "module_error_message",
           "rect_alt": [
-            131,
+            133,
             440,
             1080,
             240
           ],
-          "wrap_width_alt": 1199
+          "wrap_width_alt": 1194
         },
         {
           "type": "label",
@@ -1836,12 +1836,12 @@
           "max_lines": 2,
           "need_bind": "!ui.native",
           "rect_alt": [
-            131,
+            133,
             720,
             1080,
             110
           ],
-          "wrap_width_alt": 1199
+          "wrap_width_alt": 1194
         },
         {
           "type": "rect",
@@ -1901,7 +1901,7 @@
           "rect_alt": [
             -60,
             520,
-            1194,
+            1190,
             601
           ]
         },
@@ -1929,9 +1929,9 @@
             ]
           },
           "rect_alt": [
-            684,
+            683,
             600,
-            998,
+            999,
             358
           ]
         },
@@ -1961,7 +1961,7 @@
           "rect_alt": [
             -120,
             680,
-            1194,
+            1190,
             423
           ]
         },
@@ -1989,9 +1989,9 @@
             ]
           },
           "rect_alt": [
-            638,
+            637,
             640,
-            1106,
+            1107,
             543
           ]
         },
@@ -2049,7 +2049,7 @@
           "rect_alt": [
             0,
             0,
-            782,
+            779,
             503
           ]
         },
@@ -2077,9 +2077,9 @@
             ]
           },
           "rect_alt": [
-            782,
+            779,
             0,
-            658,
+            661,
             503
           ]
         },
@@ -2108,7 +2108,7 @@
           "rect_alt": [
             535,
             110,
-            435,
+            431,
             652
           ]
         },
@@ -2293,9 +2293,9 @@
             ]
           },
           "rect_alt": [
-            186,
+            188,
             278,
-            1068,
+            1064,
             484
           ]
         },
@@ -2458,9 +2458,9 @@
             ]
           },
           "rect_alt": [
-            8,
+            13,
             4,
-            441,
+            436,
             186
           ]
         },
@@ -2496,7 +2496,7 @@
             ]
           },
           "rect_alt": [
-            1035,
+            1031,
             4,
             398,
             249
@@ -2534,9 +2534,9 @@
             ]
           },
           "rect_alt": [
-            7,
+            11,
             825,
-            491,
+            487,
             251
           ]
         },
@@ -2573,9 +2573,9 @@
             ]
           },
           "rect_alt": [
-            1056,
+            1052,
             890,
-            376,
+            375,
             186
           ]
         },
@@ -2611,9 +2611,9 @@
             ]
           },
           "rect_alt": [
-            23,
+            27,
             26,
-            374,
+            370,
             385
           ]
         },
@@ -2651,7 +2651,7 @@
           "rect_alt": [
             397,
             26,
-            265,
+            264,
             385
           ]
         },
@@ -2687,9 +2687,9 @@
             ]
           },
           "rect_alt": [
-            662,
+            661,
             26,
-            422,
+            419,
             385
           ]
         },
@@ -2724,9 +2724,9 @@
             ]
           },
           "rect_alt": [
-            23,
+            27,
             26,
-            374,
+            370,
             385
           ]
         },
@@ -2763,7 +2763,7 @@
           "rect_alt": [
             397,
             26,
-            265,
+            264,
             385
           ]
         },
@@ -2798,9 +2798,9 @@
             ]
           },
           "rect_alt": [
-            662,
+            661,
             26,
-            422,
+            419,
             385
           ]
         },
@@ -2835,12 +2835,12 @@
             ]
           },
           "rect_alt": [
-            503,
+            502,
             60,
             0,
             50
           ],
-          "wrap_width_alt": 705
+          "wrap_width_alt": 700
         },
         {
           "type": "label",
@@ -2873,12 +2873,12 @@
             ]
           },
           "rect_alt": [
-            503,
+            502,
             112,
             0,
             40
           ],
-          "wrap_width_alt": 705
+          "wrap_width_alt": 700
         },
         {
           "type": "image",
@@ -2905,9 +2905,9 @@
             ]
           },
           "rect_alt": [
-            636,
+            635,
             962,
-            255,
+            252,
             13
           ]
         },
@@ -2936,7 +2936,7 @@
             ]
           },
           "rect_alt": [
-            620,
+            619,
             956,
             32,
             25
@@ -2967,7 +2967,7 @@
             ]
           },
           "rect_alt": [
-            875,
+            871,
             956,
             32,
             25
@@ -2998,7 +2998,7 @@
             ]
           },
           "rect_alt": [
-            604,
+            603,
             936,
             64,
             64
@@ -3029,7 +3029,7 @@
             ]
           },
           "rect_alt": [
-            859,
+            855,
             936,
             64,
             64
@@ -3065,12 +3065,12 @@
             ]
           },
           "rect_alt": [
-            603,
+            601,
             996,
             0,
             34
           ],
-          "wrap_width_alt": 1290
+          "wrap_width_alt": 1286
         },
         {
           "type": "label",
@@ -3102,12 +3102,12 @@
             ]
           },
           "rect_alt": [
-            603,
+            601,
             996,
             0,
             34
           ],
-          "wrap_width_alt": 1290
+          "wrap_width_alt": 1286
         },
         {
           "type": "label",
@@ -3139,7 +3139,7 @@
             ]
           },
           "rect_alt": [
-            868,
+            869,
             996,
             0,
             34
@@ -3176,7 +3176,7 @@
             ]
           },
           "rect_alt": [
-            868,
+            869,
             996,
             0,
             34
@@ -3214,7 +3214,7 @@
           "rect_alt": [
             511,
             930,
-            271,
+            268,
             112
           ]
         },
@@ -3247,9 +3247,9 @@
             ]
           },
           "rect_alt": [
-            782,
+            779,
             930,
-            212,
+            211,
             112
           ]
         },
@@ -3286,7 +3286,7 @@
             ]
           },
           "rect_alt": [
-            1050,
+            1046,
             944,
             351,
             84
@@ -3322,12 +3322,12 @@
             ]
           },
           "rect_alt": [
-            1207,
+            1206,
             966,
             0,
             40
           ],
-          "wrap_width_alt": 1202
+          "wrap_width_alt": 1203
         },
         {
           "type": "button",
@@ -3358,7 +3358,7 @@
             ]
           },
           "rect_alt": [
-            1050,
+            1046,
             930,
             351,
             112
@@ -3393,7 +3393,7 @@
             ]
           },
           "rect_alt": [
-            1050,
+            1046,
             930,
             351,
             112
@@ -3412,9 +3412,9 @@
           ],
           "src_bind": "belmont.objective_image",
           "rect_alt": [
-            163,
+            165,
             220,
-            1212,
+            1206,
             64
           ]
         },
@@ -3438,7 +3438,7 @@
           "hide_eq": 1,
           "tint": "#FF5E5E5E",
           "rect_alt": [
-            1098,
+            1094,
             48,
             303,
             72
@@ -3465,7 +3465,7 @@
           "tint": "#FFA6A6A6",
           "id": "pin_leather_armed",
           "rect_alt": [
-            1098,
+            1094,
             48,
             303,
             72
@@ -3487,7 +3487,7 @@
           "max_lines": 1,
           "need_bind": "ui.pin_idle",
           "rect_alt": [
-            1244,
+            1241,
             66,
             0,
             44
@@ -3509,7 +3509,7 @@
           "need_bind": "ui.pin_idle",
           "on_tap": "pin_open",
           "rect_alt": [
-            1098,
+            1094,
             28,
             303,
             112
@@ -3531,7 +3531,7 @@
           "max_lines": 1,
           "need_bind": "ui.pin_armed",
           "rect_alt": [
-            1244,
+            1241,
             66,
             0,
             44
@@ -3553,7 +3553,7 @@
           "need_bind": "ui.pin_armed",
           "on_tap": "pin_cancel",
           "rect_alt": [
-            1098,
+            1094,
             28,
             303,
             112
@@ -3582,7 +3582,7 @@
             0,
             44
           ],
-          "wrap_width_alt": 1094
+          "wrap_width_alt": 1089
         },
         {
           "type": "image",
@@ -3671,9 +3671,9 @@
             ]
           },
           "rect_alt": [
-            33,
+            37,
             344,
-            957,
+            949,
             413
           ]
         },
@@ -3706,9 +3706,9 @@
             ]
           },
           "rect_alt": [
-            39,
+            43,
             190,
-            272,
+            268,
             116
           ]
         },
@@ -3743,7 +3743,7 @@
           "rect_alt": [
             311,
             190,
-            883,
+            879,
             116
           ]
         },
@@ -3776,7 +3776,7 @@
             ]
           },
           "rect_alt": [
-            1194,
+            1190,
             190,
             207,
             116
@@ -3810,12 +3810,12 @@
             ]
           },
           "rect_alt": [
-            270,
+            272,
             207,
             0,
             44
           ],
-          "wrap_width_alt": 410
+          "wrap_width_alt": 406
         },
         {
           "type": "label",
@@ -3845,12 +3845,12 @@
             ]
           },
           "rect_alt": [
-            716,
+            715,
             207,
             0,
             44
           ],
-          "wrap_width_alt": 415
+          "wrap_width_alt": 411
         },
         {
           "type": "label",
@@ -3880,7 +3880,7 @@
             ]
           },
           "rect_alt": [
-            1182,
+            1178,
             207,
             0,
             44
@@ -3909,9 +3909,9 @@
             ]
           },
           "rect_alt": [
-            109,
+            112,
             276,
-            339,
+            336,
             520
           ]
         },
@@ -3939,9 +3939,9 @@
             ]
           },
           "rect_alt": [
-            125,
+            127,
             276,
-            308,
+            306,
             520
           ]
         },
@@ -3968,9 +3968,9 @@
             ]
           },
           "rect_alt": [
-            109,
+            112,
             276,
-            339,
+            336,
             520
           ]
         },
@@ -4003,12 +4003,12 @@
             ]
           },
           "rect_alt": [
-            269,
+            271,
             808,
             0,
             44
           ],
-          "wrap_width_alt": 415
+          "wrap_width_alt": 412
         },
         {
           "type": "image",
@@ -4036,7 +4036,7 @@
           "rect_alt": [
             548,
             322,
-            338,
+            334,
             480
           ]
         },
@@ -4065,7 +4065,7 @@
           "rect_alt": [
             548,
             322,
-            338,
+            334,
             480
           ]
         },
@@ -4098,12 +4098,12 @@
             ]
           },
           "rect_alt": [
-            716,
+            715,
             830,
             0,
             88
           ],
-          "wrap_width_alt": 459
+          "wrap_width_alt": 455
         },
         {
           "type": "image",
@@ -4164,12 +4164,12 @@
             ]
           },
           "rect_alt": [
-            269,
+            271,
             870,
             0,
             44
           ],
-          "wrap_width_alt": 415
+          "wrap_width_alt": 412
         },
         {
           "type": "image",
@@ -4182,7 +4182,7 @@
           "src": "module:native:atlas-t_ui_commongame_slots_assets_all_61b979ae308a40dc07803d10b84457da.bundle#-4040006041819812751",
           "need_bind": "ui.eq_charm_0",
           "rect_alt": [
-            998,
+            994,
             380,
             144,
             144
@@ -4200,7 +4200,7 @@
           "need_bind": "ui.eq_charm_0_empty",
           "tint": "#FF88713E",
           "rect_alt": [
-            1022,
+            1018,
             404,
             96,
             96
@@ -4218,7 +4218,7 @@
           "need_bind": "ui.eq_charm_0_art",
           "src_bind": "belmont.equipment_charm_0_image",
           "rect_alt": [
-            1014,
+            1010,
             396,
             112,
             112
@@ -4241,7 +4241,7 @@
           "need_bind": "ui.eq_charm_0_art",
           "bind_text": "belmont.equipment_charm_0_name",
           "rect_alt": [
-            1180,
+            1176,
             690,
             0,
             88
@@ -4259,7 +4259,7 @@
           "src": "module:native:atlas-t_ui_commongame_slots_assets_all_61b979ae308a40dc07803d10b84457da.bundle#-4040006041819812751",
           "need_bind": "ui.eq_charm_1",
           "rect_alt": [
-            1110,
+            1106,
             330,
             144,
             144
@@ -4277,7 +4277,7 @@
           "need_bind": "ui.eq_charm_1_empty",
           "tint": "#FF88713E",
           "rect_alt": [
-            1134,
+            1130,
             354,
             96,
             96
@@ -4295,7 +4295,7 @@
           "need_bind": "ui.eq_charm_1_art",
           "src_bind": "belmont.equipment_charm_1_image",
           "rect_alt": [
-            1126,
+            1122,
             346,
             112,
             112
@@ -4318,7 +4318,7 @@
           "need_bind": "ui.eq_charm_1_art",
           "bind_text": "belmont.equipment_charm_1_name",
           "rect_alt": [
-            1180,
+            1176,
             766,
             0,
             88
@@ -4336,7 +4336,7 @@
           "src": "module:native:atlas-t_ui_commongame_slots_assets_all_61b979ae308a40dc07803d10b84457da.bundle#-4040006041819812751",
           "need_bind": "ui.eq_charm_2",
           "rect_alt": [
-            1218,
+            1214,
             380,
             144,
             144
@@ -4354,7 +4354,7 @@
           "need_bind": "ui.eq_charm_2_empty",
           "tint": "#FF88713E",
           "rect_alt": [
-            1242,
+            1238,
             404,
             96,
             96
@@ -4372,7 +4372,7 @@
           "need_bind": "ui.eq_charm_2_art",
           "src_bind": "belmont.equipment_charm_2_image",
           "rect_alt": [
-            1234,
+            1230,
             396,
             112,
             112
@@ -4395,7 +4395,7 @@
           "need_bind": "ui.eq_charm_2_art",
           "bind_text": "belmont.equipment_charm_2_name",
           "rect_alt": [
-            1180,
+            1176,
             842,
             0,
             88
@@ -4432,9 +4432,9 @@
             ]
           },
           "rect_alt": [
-            39,
+            43,
             24,
-            1103,
+            1095,
             124
           ]
         },
@@ -4466,12 +4466,12 @@
             ]
           },
           "rect_alt": [
-            228,
+            231,
             46,
             0,
             40
           ],
-          "wrap_width_alt": 170
+          "wrap_width_alt": 167
         },
         {
           "type": "label",
@@ -4548,12 +4548,12 @@
             ]
           },
           "rect_alt": [
-            228,
+            231,
             98,
             0,
             40
           ],
-          "wrap_width_alt": 170
+          "wrap_width_alt": 167
         },
         {
           "type": "label",
@@ -4630,12 +4630,12 @@
             ]
           },
           "rect_alt": [
-            511,
+            509,
             46,
             0,
             40
           ],
-          "wrap_width_alt": 170
+          "wrap_width_alt": 167
         },
         {
           "type": "label",
@@ -4655,12 +4655,12 @@
           "hide_bind": "ui.eq_hp",
           "hide_eq": 1,
           "rect_alt": [
-            642,
+            641,
             34,
             0,
             60
           ],
-          "wrap_width_alt": 347
+          "wrap_width_alt": 343
         },
         {
           "type": "label",
@@ -4679,12 +4679,12 @@
           "wrap_width": 272,
           "max_lines": 1,
           "rect_alt": [
-            642,
+            641,
             34,
             0,
             60
           ],
-          "wrap_width_alt": 347
+          "wrap_width_alt": 343
         },
         {
           "type": "label",
@@ -4714,12 +4714,12 @@
             ]
           },
           "rect_alt": [
-            511,
+            509,
             98,
             0,
             40
           ],
-          "wrap_width_alt": 170
+          "wrap_width_alt": 167
         },
         {
           "type": "label",
@@ -4739,12 +4739,12 @@
           "hide_bind": "ui.eq_mp",
           "hide_eq": 1,
           "rect_alt": [
-            642,
+            641,
             86,
             0,
             60
           ],
-          "wrap_width_alt": 347
+          "wrap_width_alt": 343
         },
         {
           "type": "label",
@@ -4763,12 +4763,12 @@
           "wrap_width": 272,
           "max_lines": 1,
           "rect_alt": [
-            642,
+            641,
             86,
             0,
             60
           ],
-          "wrap_width_alt": 347
+          "wrap_width_alt": 343
         },
         {
           "type": "image",
@@ -4829,9 +4829,9 @@
             ]
           },
           "rect_alt": [
-            8,
+            13,
             4,
-            441,
+            436,
             186
           ]
         },
@@ -4865,7 +4865,7 @@
             ]
           },
           "rect_alt": [
-            1035,
+            1031,
             4,
             398,
             249
@@ -4901,9 +4901,9 @@
             ]
           },
           "rect_alt": [
-            7,
+            11,
             825,
-            491,
+            487,
             251
           ]
         },
@@ -4938,9 +4938,9 @@
             ]
           },
           "rect_alt": [
-            1056,
+            1052,
             890,
-            376,
+            375,
             186
           ]
         },
@@ -4964,9 +4964,9 @@
           "hide_eq": 1,
           "tint": "#FF5E5E5E",
           "rect_alt": [
-            39,
+            43,
             950,
-            368,
+            364,
             72
           ]
         },
@@ -4988,12 +4988,12 @@
           "hide_bind": "ui.equipment_page",
           "hide_eq": 1,
           "rect_alt": [
-            223,
+            225,
             968,
             0,
             44
           ],
-          "wrap_width_alt": 336
+          "wrap_width_alt": 332
         },
         {
           "type": "button",
@@ -5011,9 +5011,9 @@
           "hide_bind": "ui.equipment_page",
           "hide_eq": 1,
           "rect_alt": [
-            39,
+            43,
             930,
-            368,
+            364,
             112
           ]
         },
@@ -5047,9 +5047,9 @@
             ]
           },
           "rect_alt": [
-            1098,
+            1094,
             950,
-            315,
+            314,
             72
           ]
         },
@@ -5081,12 +5081,12 @@
             ]
           },
           "rect_alt": [
-            1255,
+            1251,
             968,
             0,
             44
           ],
-          "wrap_width_alt": 283
+          "wrap_width_alt": 282
         },
         {
           "type": "button",
@@ -5114,9 +5114,9 @@
             ]
           },
           "rect_alt": [
-            1098,
+            1094,
             930,
-            315,
+            314,
             112
           ]
         },
@@ -5132,7 +5132,7 @@
           "src_bind": "belmont.health_upgrade_0_image",
           "need_bind": "ui.eq_health_upgrades",
           "rect_alt": [
-            802,
+            798,
             38,
             48,
             48
@@ -5150,7 +5150,7 @@
           "src_bind": "belmont.health_upgrade_1_image",
           "need_bind": "ui.eq_health_upgrades",
           "rect_alt": [
-            850,
+            846,
             38,
             48,
             48
@@ -5168,7 +5168,7 @@
           "src_bind": "belmont.health_upgrade_2_image",
           "need_bind": "ui.eq_health_upgrades",
           "rect_alt": [
-            898,
+            894,
             38,
             48,
             48
@@ -5186,7 +5186,7 @@
           "src_bind": "belmont.health_upgrade_3_image",
           "need_bind": "ui.eq_health_upgrades",
           "rect_alt": [
-            946,
+            942,
             38,
             48,
             48
@@ -5204,7 +5204,7 @@
           "src_bind": "belmont.health_upgrade_4_image",
           "need_bind": "ui.eq_health_upgrades",
           "rect_alt": [
-            994,
+            990,
             38,
             48,
             48
@@ -5222,7 +5222,7 @@
           "src_bind": "belmont.health_upgrade_5_image",
           "need_bind": "ui.eq_health_upgrades",
           "rect_alt": [
-            1042,
+            1038,
             38,
             48,
             48
@@ -5240,7 +5240,7 @@
           "src_bind": "belmont.mana_upgrade_0_image",
           "need_bind": "ui.eq_mana_upgrades",
           "rect_alt": [
-            802,
+            798,
             90,
             48,
             48
@@ -5258,7 +5258,7 @@
           "src_bind": "belmont.mana_upgrade_1_image",
           "need_bind": "ui.eq_mana_upgrades",
           "rect_alt": [
-            850,
+            846,
             90,
             48,
             48
@@ -5276,7 +5276,7 @@
           "src_bind": "belmont.mana_upgrade_2_image",
           "need_bind": "ui.eq_mana_upgrades",
           "rect_alt": [
-            898,
+            894,
             90,
             48,
             48
@@ -5294,7 +5294,7 @@
           "src_bind": "belmont.mana_upgrade_3_image",
           "need_bind": "ui.eq_mana_upgrades",
           "rect_alt": [
-            946,
+            942,
             90,
             48,
             48
@@ -5312,7 +5312,7 @@
           "src_bind": "belmont.mana_upgrade_4_image",
           "need_bind": "ui.eq_mana_upgrades",
           "rect_alt": [
-            994,
+            990,
             90,
             48,
             48
@@ -5330,7 +5330,7 @@
           "src_bind": "belmont.mana_upgrade_5_image",
           "need_bind": "ui.eq_mana_upgrades",
           "rect_alt": [
-            1042,
+            1038,
             90,
             48,
             48
@@ -5351,7 +5351,7 @@
           "align": "center",
           "need_bind": "ui.eq_level",
           "rect_alt": [
-            1270,
+            1266,
             62,
             0,
             44
@@ -5423,7 +5423,7 @@
           "rect_alt": [
             303,
             150,
-            899,
+            895,
             766
           ]
         },
@@ -5455,12 +5455,12 @@
             ]
           },
           "rect_alt": [
-            752,
+            751,
             190,
             0,
             52
           ],
-          "wrap_width_alt": 775
+          "wrap_width_alt": 771
         },
         {
           "type": "image",
@@ -5485,7 +5485,7 @@
             ]
           },
           "rect_alt": [
-            453,
+            452,
             280,
             128,
             128
@@ -5514,7 +5514,7 @@
             ]
           },
           "rect_alt": [
-            469,
+            468,
             296,
             96,
             96
@@ -5547,7 +5547,7 @@
             ]
           },
           "rect_alt": [
-            441,
+            440,
             272,
             152,
             144
@@ -5576,7 +5576,7 @@
             ]
           },
           "rect_alt": [
-            669,
+            668,
             280,
             128,
             128
@@ -5605,7 +5605,7 @@
             ]
           },
           "rect_alt": [
-            685,
+            684,
             296,
             96,
             96
@@ -5638,7 +5638,7 @@
             ]
           },
           "rect_alt": [
-            657,
+            656,
             272,
             156,
             144
@@ -5667,7 +5667,7 @@
             ]
           },
           "rect_alt": [
-            916,
+            914,
             280,
             128,
             128
@@ -5696,7 +5696,7 @@
             ]
           },
           "rect_alt": [
-            932,
+            930,
             296,
             96,
             96
@@ -5729,7 +5729,7 @@
             ]
           },
           "rect_alt": [
-            900,
+            898,
             272,
             161,
             144
@@ -5758,7 +5758,7 @@
             ]
           },
           "rect_alt": [
-            453,
+            452,
             446,
             128,
             128
@@ -5787,7 +5787,7 @@
             ]
           },
           "rect_alt": [
-            469,
+            468,
             462,
             96,
             96
@@ -5820,7 +5820,7 @@
             ]
           },
           "rect_alt": [
-            441,
+            440,
             438,
             152,
             144
@@ -5849,7 +5849,7 @@
             ]
           },
           "rect_alt": [
-            669,
+            668,
             446,
             128,
             128
@@ -5878,7 +5878,7 @@
             ]
           },
           "rect_alt": [
-            685,
+            684,
             462,
             96,
             96
@@ -5911,7 +5911,7 @@
             ]
           },
           "rect_alt": [
-            657,
+            656,
             438,
             156,
             144
@@ -5940,7 +5940,7 @@
             ]
           },
           "rect_alt": [
-            916,
+            914,
             446,
             128,
             128
@@ -5969,7 +5969,7 @@
             ]
           },
           "rect_alt": [
-            932,
+            930,
             462,
             96,
             96
@@ -6002,7 +6002,7 @@
             ]
           },
           "rect_alt": [
-            900,
+            898,
             438,
             161,
             144
@@ -6031,7 +6031,7 @@
             ]
           },
           "rect_alt": [
-            453,
+            452,
             612,
             128,
             128
@@ -6060,7 +6060,7 @@
             ]
           },
           "rect_alt": [
-            469,
+            468,
             628,
             96,
             96
@@ -6093,7 +6093,7 @@
             ]
           },
           "rect_alt": [
-            441,
+            440,
             604,
             152,
             144
@@ -6122,7 +6122,7 @@
             ]
           },
           "rect_alt": [
-            669,
+            668,
             612,
             128,
             128
@@ -6151,7 +6151,7 @@
             ]
           },
           "rect_alt": [
-            685,
+            684,
             628,
             96,
             96
@@ -6184,7 +6184,7 @@
             ]
           },
           "rect_alt": [
-            657,
+            656,
             604,
             156,
             144
@@ -6213,7 +6213,7 @@
             ]
           },
           "rect_alt": [
-            916,
+            914,
             612,
             128,
             128
@@ -6242,7 +6242,7 @@
             ]
           },
           "rect_alt": [
-            932,
+            930,
             628,
             96,
             96
@@ -6275,7 +6275,7 @@
             ]
           },
           "rect_alt": [
-            900,
+            898,
             604,
             161,
             144
@@ -6311,7 +6311,7 @@
             ]
           },
           "rect_alt": [
-            433,
+            432,
             798,
             288,
             72
@@ -6345,7 +6345,7 @@
             ]
           },
           "rect_alt": [
-            577,
+            576,
             816,
             0,
             52
@@ -6377,7 +6377,7 @@
             ]
           },
           "rect_alt": [
-            433,
+            432,
             778,
             288,
             112
@@ -6401,7 +6401,7 @@
           ],
           "tint": "#FF5E5E5E",
           "rect_alt": [
-            802,
+            798,
             798,
             288,
             72
@@ -6423,7 +6423,7 @@
           "max_lines": 1,
           "need_bind": "ui.pin_editing",
           "rect_alt": [
-            946,
+            942,
             816,
             0,
             52
@@ -6443,7 +6443,7 @@
           "on_tap": "pin_delete",
           "need_bind": "ui.pin_editing",
           "rect_alt": [
-            802,
+            798,
             778,
             288,
             112
@@ -6464,9 +6464,9 @@
           "need_bind": "ui.eq_overview",
           "on_tap": "equipment_category_2",
           "rect_alt": [
-            39,
+            43,
             190,
-            448,
+            444,
             730
           ]
         },
@@ -6487,7 +6487,7 @@
           "rect_alt": [
             507,
             190,
-            443,
+            439,
             730
           ]
         },
@@ -6506,7 +6506,7 @@
           "need_bind": "ui.eq_overview",
           "on_tap": "equipment_category_3",
           "rect_alt": [
-            974,
+            970,
             190,
             427,
             730
@@ -6576,9 +6576,9 @@
             ]
           },
           "rect_alt": [
-            39,
+            43,
             190,
-            272,
+            268,
             116
           ]
         },
@@ -6613,7 +6613,7 @@
           "rect_alt": [
             311,
             190,
-            883,
+            879,
             116
           ]
         },
@@ -6646,7 +6646,7 @@
             ]
           },
           "rect_alt": [
-            1194,
+            1190,
             190,
             207,
             116
@@ -6681,12 +6681,12 @@
             ]
           },
           "rect_alt": [
-            752,
+            751,
             207,
             0,
             52
           ],
-          "wrap_width_alt": 875
+          "wrap_width_alt": 871
         },
         {
           "type": "image",
@@ -6706,7 +6706,7 @@
           "repeat_row_dy": 310,
           "scroll": "equipment_picker",
           "rect_alt": [
-            230,
+            246,
             312,
             192,
             192
@@ -6729,7 +6729,7 @@
           "repeat_row_dy": 310,
           "scroll": "equipment_picker",
           "rect_alt": [
-            230,
+            246,
             312,
             192,
             192
@@ -6755,7 +6755,7 @@
           "hide_bind": "ui.eq_picker_grid",
           "hide_eq": 0,
           "rect_alt": [
-            230,
+            246,
             312,
             192,
             192
@@ -6781,7 +6781,7 @@
           "hide_bind": "ui.eq_picker_arcana",
           "hide_eq": 0,
           "rect_alt": [
-            230,
+            246,
             312,
             192,
             192
@@ -6816,7 +6816,7 @@
             ]
           },
           "rect_alt": [
-            246,
+            262,
             328,
             160,
             160
@@ -6847,12 +6847,12 @@
           "hide_bind": "ui.eq_picker",
           "hide_eq": 0,
           "rect_alt": [
-            305,
+            310,
             516,
             0,
             92
           ],
-          "wrap_width_alt": 426
+          "wrap_width_alt": 449
         },
         {
           "type": "button",
@@ -6878,7 +6878,7 @@
           "hide_bind": "ui.eq_picker",
           "hide_eq": 0,
           "rect_alt": [
-            144,
+            160,
             304,
             364,
             304
@@ -6914,9 +6914,9 @@
             ]
           },
           "rect_alt": [
-            39,
+            43,
             950,
-            368,
+            364,
             72
           ]
         },
@@ -6948,12 +6948,12 @@
             ]
           },
           "rect_alt": [
-            223,
+            225,
             968,
             0,
             44
           ],
-          "wrap_width_alt": 336
+          "wrap_width_alt": 332
         },
         {
           "type": "button",
@@ -6969,9 +6969,9 @@
           "on_tap": "equipment_back",
           "need_bind": "ui.eq_picker_control",
           "rect_alt": [
-            39,
+            43,
             930,
-            368,
+            364,
             112
           ]
         },
@@ -7032,9 +7032,9 @@
           "bar_track": "#40231813",
           "bar_w": 6,
           "rect_alt": [
-            39,
+            43,
             304,
-            1362,
+            1354,
             614
           ]
         }
