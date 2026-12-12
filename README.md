@@ -64,6 +64,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 44 | [The Legend of Zelda: Tears of the Kingdom Purah Pad](#the-legend-of-zelda-tears-of-the-kingdom-purah-pad) | `0100F2C0115B6000` | 1.2.0, 1.4.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/tears-of-the-kingdom-purah-pad-1.0.0-sickops.2) | ⭐<br><a href="https://ko-fi.com/sickops"><img src="https://img.shields.io/badge/Sickops-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Support Sickops on Ko-fi"></a> |
 | 45 | [Xenoblade Chronicles 3](#xenoblade-chronicles-3) | `010074F013262000` | 2.2.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/xenoblade-chronicles-3-1.0.0) | ⭐<br><a href="https://github.com/arlomonroe"><img src="https://img.shields.io/badge/arlomonroe-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="arlomonroe"></a> |
 | 46 | [FINAL FANTASY VI (Pixel Remaster)](#final-fantasy-vi-pixel-remaster) | `0100AA001415E000` | update v458752 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-vi-pixel-remaster-1.0.1) | ⭐<br><a href="https://github.com/blocker-3"><img src="https://img.shields.io/badge/blocker--3-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="blocker-3"></a> |
+| 47 | [Kirby and the Forgotten Land](#kirby-and-the-forgotten-land) | `01004D300C5AE000` | 1.1.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/kirby-and-the-forgotten-land-1.0.0) | ⭐<br><a href="https://github.com/AlterDigga"><img src="https://img.shields.io/badge/AlterDigga-181717?style=flat-square&logo=github&logoColor=white" alt="AlterDigga"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1563,6 +1564,31 @@ A status page for the second screen (with battle input: tap a command, spell, it
 
 The companion ships no game art or text: the waiting page's illustration and the map pictures come from your own game at run time. Its Fira Sans font is under the SIL OFL 1.1.
 Contributed by [blocker-3](https://github.com/blocker-3). Code: GPL-3.0-or-later. [Build and test](packages/FinalFantasyVI/README.md)
+
+</details>
+
+<a id="kirby-and-the-forgotten-land"></a>
+
+## Kirby and the Forgotten Land
+
+<details>
+<summary>Details</summary>
+
+`01004D300C5AE000` · game version 1.1.0 (build `A6CE40DC3AEDB1BE`) · companion 1.0.0 · runtime 18
+
+| Now | Town | Collection |
+|:---:|:---:|:---:|
+| <img src="screenshots/kirby-forgotten-land/now.png" width="300" alt="Kirby and the Forgotten Land: Now"> | <img src="screenshots/kirby-forgotten-land/town.png" width="300" alt="Kirby and the Forgotten Land: Town"> | <img src="screenshots/kirby-forgotten-land/collection.png" width="300" alt="Kirby and the Forgotten Land: Collection"> |
+
+Four tabs drawn in the game's own style (its font, icons and mission stars): **Now** shows the stage being played with its Waddle Dees and missions, **Town** the rescued Waddle Dees, the town level and the places that are open, **Collection** the Star Coins, Rare Stones, Copy Abilities and their evolutions (tap one for its description and the shop's stars), figures and Treasure Roads, and **Stages** the reached worlds stage by stage. The page follows the game: Now in a stage, Town in Waddle Dee Town, Collection on the world map; swipe to change tabs.
+
+- **Live in a stage.** Missions and cages tick off the moment they are done, before the game saves them at the end of the stage, and counted missions show how far they are (`2/5`). Loading screens inside a stage keep the page as it was.
+- **No spoilers.** Missions not yet revealed show as `???`, worlds not reached yet are not listed, figures not owned are question marks.
+- **How it works.** The module reads the live save tree from the current scene's script VM, the current map path, and the stage's mission manager; it writes nothing to the game.
+- **Compatibility.** Game version 1.1.0 only (other builds are refused). Tested on Peanuts Native on an AYN Thor Max; Eden Duo was tested headless only.
+
+The companion ships no game art or text: names, texts, pictures and the font come from your own game at run time.
+Contributed by [AlterDigga](https://github.com/AlterDigga). Code: GPL-3.0-or-later. [Build and test](packages/KirbyAndTheForgottenLand/README.md)
 
 </details>
 

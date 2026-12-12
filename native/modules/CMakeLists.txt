@@ -2035,3 +2035,66 @@ if(BUILD_TESTING AND NOT ANDROID)
             COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/ff6/test_manifest.py")
     endif()
 endif()
+
+# --- Kirby and the Forgotten Land (dsmod-kfl) ---
+# Reads the live save tree, the current map path and the stage's live missions from the scene's
+# Basil VM heaps; names, mission
+# texts, pictures and the font come from the player's romfs through the Return to Dream Land
+# decoders (kirby_assets, kirby_font). Game 1.1.0 only (build A6CE40DC3AEDB1BE...).
+set(KFL_MODULE_SOURCES
+    01004D300C5AE000.cpp
+    kfl_anim.cpp
+    kfl_anim.h
+    kfl_data.cpp
+    kfl_data.h
+    kfl_enums.h
+    kfl_live.cpp
+    kfl_live.h
+    kfl_place.cpp
+    kfl_place.h
+    kfl_progress.cpp
+    kfl_progress.h
+    kfl_reader.cpp
+    kfl_reader.h
+    kfl_scan.h
+    kfl_scene.cpp
+    kfl_scene.h
+    kfl_view.cpp
+    kfl_view.h
+    kirby_assets.cpp
+    kirby_assets.h
+    kirby_font.cpp
+    kirby_font.h
+    third_party/stb_truetype.h
+    "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+    ${WONDER_ZSTD_SOURCES}
+    ${KIRBY_LZ4_SOURCES})
+dsmod_add_module(dsmod-kfl EXCLUDE_FROM_ALL
+    TITLE 01004D300C5AE000
+    SOURCES ${KFL_MODULE_SOURCES}
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions
+    INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder" "${WONDER_ZSTD_LIB}" "${KIRBY_LZ4_LIB}")
+if(BUILD_TESTING AND NOT ANDROID)
+    # synthetic memory, saves and romfs files; no game data
+    dsmod_add_test(dsmod-kfl-reader KEEP_ASSERTS SOURCES kfl_reader_test.cpp kfl_reader.cpp)
+    dsmod_add_test(dsmod-kfl-progress KEEP_ASSERTS SOURCES kfl_progress_test.cpp kfl_progress.cpp)
+    dsmod_add_test(dsmod-kfl-place KEEP_ASSERTS SOURCES kfl_place_test.cpp kfl_place.cpp)
+    dsmod_add_test(dsmod-kfl-scene KEEP_ASSERTS SOURCES kfl_scene_test.cpp kfl_scene.cpp)
+    dsmod_add_test(dsmod-kfl-anim KEEP_ASSERTS SOURCES kfl_anim_test.cpp kfl_anim.cpp)
+    dsmod_add_test(dsmod-kfl-live KEEP_ASSERTS SOURCES kfl_live_test.cpp kfl_live.cpp)
+    dsmod_add_test(dsmod-kfl-data KEEP_ASSERTS
+        SOURCES kfl_data_test.cpp kfl_data.cpp kirby_assets.cpp
+            "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp" ${WONDER_ZSTD_SOURCES} ${KIRBY_LZ4_SOURCES}
+        INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder" "${WONDER_ZSTD_LIB}" "${KIRBY_LZ4_LIB}")
+    dsmod_add_test(dsmod-kfl-view KEEP_ASSERTS
+        SOURCES kfl_view_test.cpp kfl_view.cpp kfl_data.cpp kirby_assets.cpp
+            "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp" ${WONDER_ZSTD_SOURCES} ${KIRBY_LZ4_SOURCES}
+        INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder" "${WONDER_ZSTD_LIB}" "${KIRBY_LZ4_LIB}")
+endif()
+if(BUILD_TESTING AND NOT ANDROID AND Python3_Interpreter_FOUND)
+    # the committed manifest is what tools/kirby-forgotten-land/gen_manifest.py makes
+    add_test(NAME dsmod-kfl-manifest
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/kirby-forgotten-land/gen_manifest.py"
+            --check)
+endif()
+# --- end dsmod-kfl ---

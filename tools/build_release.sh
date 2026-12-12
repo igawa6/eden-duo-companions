@@ -22,6 +22,7 @@
 #   010012101468C000-MetroidPrimeRemasteredDS-<ver>.dsmod.zip (opt-in GAMES=mpr)
 #   010074F013262000-XenobladeChronicles3-<ver>.dsmod.zip (opt-in GAMES=xc3)
 #   0100AA001415E000-FinalFantasyVI-<ver>.dsmod.zip (opt-in GAMES=ff6)
+#   01004D300C5AE000-KirbyAndTheForgottenLand-<ver>.dsmod.zip (opt-in GAMES=kfl)
 #
 # usage: tools/build_release.sh [out dir]            (default: dist)
 #
@@ -55,6 +56,7 @@
 #   MPR_LINUX_SO / MPR_ANDROID_SO       Metroid Prime Remastered (dsmod-mpr, opt-in GAMES=mpr)
 #   XC3_LINUX_SO / XC3_ANDROID_SO       Xenoblade Chronicles 3 (dsmod-xc3, opt-in GAMES=xc3)
 #   FF6_LINUX_SO / FF6_ANDROID_SO       FINAL FANTASY VI (Pixel Remaster) (dsmod-ff6, opt-in GAMES=ff6)
+#   KFL_LINUX_SO / KFL_ANDROID_SO       Kirby and the Forgotten Land (dsmod-kfl, opt-in GAMES=kfl)
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
 # LA_VERSION, MK8D_VERSION, WONDER_VERSION, LP_VERSION, LP_PEARL_VERSION, CTR_VERSION, DQ3_VERSION,
 # CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.0
@@ -143,6 +145,9 @@ if want xc3; then
 fi
 if want ff6; then
   : "${FF6_LINUX_SO:?set FF6_LINUX_SO}" "${FF6_ANDROID_SO:?set FF6_ANDROID_SO}"
+fi
+if want kfl; then
+  : "${KFL_LINUX_SO:?set KFL_LINUX_SO}" "${KFL_ANDROID_SO:?set KFL_ANDROID_SO}"
 fi
 PY=${PYTHON:-python3}
 export PYTHONDONTWRITEBYTECODE=1
@@ -335,5 +340,12 @@ if want ff6; then
   pkg FinalFantasyVI FinalFantasyVI "${FF6_VERSION:-1.0.1}" --min-runtime 25 \
     --module "linux-x86_64=$FF6_LINUX_SO" --module "android-arm64-v8a=$FF6_ANDROID_SO" \
     $(build_ids FinalFantasyVI)
+fi
+if want kfl; then
+  # Game version 1.1.0 (main build A6CE40DC3AEDB1BE...); other builds are refused. Pictures and the font
+  # are decoded from the player's romfs at runtime (kirby_assets, kirby_font); nothing of the game ships.
+  pkg KirbyAndTheForgottenLand KirbyAndTheForgottenLand "${KFL_VERSION:-1.0.0}" --min-runtime 18 \
+    --module "linux-x86_64=$KFL_LINUX_SO" --module "android-arm64-v8a=$KFL_ANDROID_SO" \
+    --build-id A6CE40DC3AEDB1BECACD2F1FF4515307C7F2E630000000000000000000000000
 fi
 (cd "$OUT" && sha256sum ./*.dsmod.zip)
