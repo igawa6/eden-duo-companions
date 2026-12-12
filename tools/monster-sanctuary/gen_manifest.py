@@ -1380,6 +1380,9 @@ def manifest():
 
 
 if __name__ == '__main__':
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'wide_layout'))
+    from add_wide_layout import apply_wide_layout
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(manifest(), indent=1) + '\n')
+    OUT.write_text(json.dumps(apply_wide_layout('MonsterSanctuary', manifest()), indent=1) + '\n')
     print(OUT)

@@ -22,6 +22,10 @@
  "poll_hz": 60,
  "canvas_w": 1240,
  "canvas_h": 1080,
+ "canvas_wide": {
+  "w": 1440,
+  "h": 1080
+ },
  "background": "#FF0B0F14",
  "map": {
   "atlas": "romfs:/textures/system/minimap/icons/icons.bctex",
@@ -1366,7 +1370,13 @@
      "bg": "#FF000000",
      "color": "#00000000",
      "hide_bind": "build_match",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "image",
@@ -1386,7 +1396,13 @@
      "shake": 3,
      "color": "#FFFFFFFF",
      "hide_bind": "build_match",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      620,
+      380,
+      200,
+      200
+     ]
     },
     {
      "type": "label",
@@ -1401,7 +1417,13 @@
      "align": "center",
      "color": "#FFEF0031",
      "hide_bind": "build_match",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      718,
+      636,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -1416,7 +1438,13 @@
      "align": "center",
      "color": "#FFEF0031",
      "hide_bind": "build_match",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      720,
+      680,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -1435,7 +1463,13 @@
      ],
      "color": "#FFEF0031",
      "hide_bind": "build_match",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      598,
+      728,
+      64,
+      64
+     ]
     },
     {
      "type": "image",
@@ -1454,7 +1488,13 @@
      ],
      "color": "#FFEF0031",
      "hide_bind": "build_match",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      686,
+      728,
+      64,
+      64
+     ]
     },
     {
      "type": "image",
@@ -1473,7 +1513,13 @@
      ],
      "color": "#FFEF0031",
      "hide_bind": "build_match",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      774,
+      728,
+      64,
+      64
+     ]
     },
     {
      "type": "rect",
@@ -1487,7 +1533,13 @@
      "color": "#00000000",
      "hide_bind": "map_ready",
      "hide_eq": 1,
-     "need_bind": "build_match"
+     "need_bind": "build_match",
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "image",
@@ -1508,7 +1560,13 @@
      "color": "#FF7FD4E8",
      "hide_bind": "map_ready",
      "hide_eq": 1,
-     "need_bind": "build_match"
+     "need_bind": "build_match",
+     "rect_alt": [
+      600,
+      360,
+      240,
+      240
+     ]
     },
     {
      "type": "image",
@@ -1529,7 +1587,13 @@
      "color": "#FF7FD4E8",
      "hide_bind": "map_ready",
      "hide_eq": 1,
-     "need_bind": "build_match"
+     "need_bind": "build_match",
+     "rect_alt": [
+      600,
+      360,
+      240,
+      240
+     ]
     },
     {
      "type": "image",
@@ -1550,7 +1614,13 @@
      "color": "#FF7FD4E8",
      "hide_bind": "map_ready",
      "hide_eq": 1,
-     "need_bind": "build_match"
+     "need_bind": "build_match",
+     "rect_alt": [
+      600,
+      360,
+      240,
+      240
+     ]
     },
     {
      "type": "label",
@@ -1566,7 +1636,13 @@
      "color": "#FF7FD4E8",
      "hide_bind": "map_ready",
      "hide_eq": 1,
-     "need_bind": "build_match"
+     "need_bind": "build_match",
+     "rect_alt": [
+      718,
+      636,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -1586,7 +1662,13 @@
      "color": "#FF7FD4E8",
      "hide_bind": "map_ready",
      "hide_eq": 1,
-     "need_bind": "build_match"
+     "need_bind": "build_match",
+     "rect_alt": [
+      598,
+      684,
+      64,
+      64
+     ]
     },
     {
      "type": "image",
@@ -1606,7 +1688,13 @@
      "color": "#FF7FD4E8",
      "hide_bind": "map_ready",
      "hide_eq": 1,
-     "need_bind": "build_match"
+     "need_bind": "build_match",
+     "rect_alt": [
+      686,
+      684,
+      64,
+      64
+     ]
     },
     {
      "type": "image",
@@ -1626,7 +1714,13 @@
      "color": "#FF7FD4E8",
      "hide_bind": "map_ready",
      "hide_eq": 1,
-     "need_bind": "build_match"
+     "need_bind": "build_match",
+     "rect_alt": [
+      774,
+      684,
+      64,
+      64
+     ]
     },
     {
      "type": "image",
@@ -1646,7 +1740,13 @@
      "hide_bind": "area_index",
      "keep_min": 0,
      "keep_max": 0,
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      480,
+      16,
+      480,
+      44
+     ]
     },
     {
      "type": "image",
@@ -1666,7 +1766,13 @@
      "hide_bind": "area_index",
      "keep_min": 1,
      "keep_max": 1,
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      480,
+      16,
+      480,
+      44
+     ]
     },
     {
      "type": "image",
@@ -1686,7 +1792,13 @@
      "hide_bind": "area_index",
      "keep_min": 2,
      "keep_max": 2,
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      480,
+      16,
+      480,
+      44
+     ]
     },
     {
      "type": "image",
@@ -1706,7 +1818,13 @@
      "hide_bind": "area_index",
      "keep_min": 3,
      "keep_max": 3,
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      480,
+      16,
+      480,
+      44
+     ]
     },
     {
      "type": "image",
@@ -1726,7 +1844,13 @@
      "hide_bind": "area_index",
      "keep_min": 4,
      "keep_max": 4,
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      480,
+      16,
+      480,
+      44
+     ]
     },
     {
      "type": "image",
@@ -1746,7 +1870,13 @@
      "hide_bind": "area_index",
      "keep_min": 5,
      "keep_max": 5,
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      480,
+      16,
+      480,
+      44
+     ]
     },
     {
      "type": "image",
@@ -1766,7 +1896,13 @@
      "hide_bind": "area_index",
      "keep_min": 6,
      "keep_max": 6,
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      480,
+      16,
+      480,
+      44
+     ]
     },
     {
      "type": "image",
@@ -1786,7 +1922,13 @@
      "hide_bind": "area_index",
      "keep_min": 7,
      "keep_max": 7,
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      480,
+      16,
+      480,
+      44
+     ]
     },
     {
      "type": "image",
@@ -1806,7 +1948,13 @@
      "hide_bind": "area_index",
      "keep_min": 8,
      "keep_max": 8,
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      480,
+      16,
+      480,
+      44
+     ]
     },
     {
      "type": "rect",
@@ -1818,7 +1966,13 @@
      ],
      "bg": "#FF849293",
      "color": "#00000000",
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      457,
+      66,
+      97,
+      5
+     ]
     },
     {
      "type": "rect",
@@ -1830,7 +1984,13 @@
      ],
      "bg": "#FF849293",
      "color": "#00000000",
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      882,
+      66,
+      101,
+      5
+     ]
     },
     {
      "type": "rect",
@@ -1842,7 +2002,13 @@
      ],
      "bg": "#FF849293",
      "color": "#00000000",
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      602,
+      88,
+      236,
+      5
+     ]
     },
     {
      "type": "image",
@@ -1861,7 +2027,13 @@
       0.203125
      ],
      "flip_x": true,
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      549,
+      66,
+      56,
+      24
+     ]
     },
     {
      "type": "image",
@@ -1879,7 +2051,13 @@
       0.419922,
       0.203125
      ],
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      831,
+      66,
+      56,
+      24
+     ]
     },
     {
      "type": "image",
@@ -1898,7 +2076,13 @@
       0.203125
      ],
      "flip_x": true,
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      549,
+      67,
+      56,
+      24
+     ]
     },
     {
      "type": "image",
@@ -1916,7 +2100,13 @@
       0.419922,
       0.203125
      ],
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      831,
+      67,
+      56,
+      24
+     ]
     },
     {
      "type": "image",
@@ -1935,7 +2125,13 @@
       0.203125
      ],
      "flip_x": true,
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      549,
+      68,
+      56,
+      24
+     ]
     },
     {
      "type": "image",
@@ -1953,7 +2149,13 @@
       0.419922,
       0.203125
      ],
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      831,
+      68,
+      56,
+      24
+     ]
     },
     {
      "type": "image",
@@ -1972,7 +2174,13 @@
       0.203125
      ],
      "flip_x": true,
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      549,
+      69,
+      56,
+      24
+     ]
     },
     {
      "type": "image",
@@ -1990,7 +2198,13 @@
       0.419922,
       0.203125
      ],
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      831,
+      69,
+      56,
+      24
+     ]
     },
     {
      "type": "rect",
@@ -2002,7 +2216,13 @@
      ],
      "bg": "#FF849293",
      "color": "#00000000",
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      527,
+      76,
+      24,
+      3
+     ]
     },
     {
      "type": "rect",
@@ -2014,7 +2234,13 @@
      ],
      "bg": "#FF849293",
      "color": "#00000000",
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      885,
+      76,
+      24,
+      3
+     ]
     },
     {
      "type": "image",
@@ -2034,7 +2260,13 @@
      "hide_bind": "energy_frag_state",
      "keep_min": 0,
      "keep_max": 0,
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      462,
+      96,
+      35,
+      22
+     ]
     },
     {
      "type": "image",
@@ -2054,7 +2286,13 @@
      "hide_bind": "energy_frag_state",
      "keep_min": 1,
      "keep_max": 1,
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      462,
+      96,
+      35,
+      22
+     ]
     },
     {
      "type": "image",
@@ -2074,7 +2312,13 @@
      "hide_bind": "energy_frag_state",
      "keep_min": 2,
      "keep_max": 2,
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      462,
+      96,
+      35,
+      22
+     ]
     },
     {
      "type": "image",
@@ -2094,7 +2338,13 @@
      "hide_bind": "energy_frag_state",
      "keep_min": 3,
      "keep_max": 3,
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      462,
+      96,
+      35,
+      22
+     ]
     },
     {
      "type": "image",
@@ -2115,7 +2365,13 @@
      "hide_bind": "energy_frag_state",
      "keep_min": 4,
      "keep_max": 4,
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      462,
+      96,
+      35,
+      22
+     ]
     },
     {
      "type": "image",
@@ -2136,7 +2392,13 @@
      "hide_bind": "energy_frag_state",
      "keep_min": 5,
      "keep_max": 5,
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      462,
+      96,
+      35,
+      22
+     ]
     },
     {
      "type": "image",
@@ -2153,7 +2415,13 @@
       0.1943359375,
       0.66015625
      ],
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      499,
+      89,
+      29,
+      38
+     ]
     },
     {
      "type": "value",
@@ -2168,7 +2436,13 @@
      "max_sep": "/",
      "text_scale": 4,
      "color": "#FFFFFFFF",
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      530,
+      99,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -2184,7 +2458,13 @@
      "text_scale": 6,
      "align": "center",
      "color": "#FFB4F0F8",
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      720,
+      134,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -2201,7 +2481,13 @@
       0.053711,
       0.648438
      ],
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      845,
+      82,
+      46,
+      45
+     ]
     },
     {
      "type": "value",
@@ -2216,7 +2502,13 @@
      "max_sep": " / ",
      "text_scale": 4,
      "color": "#FFFFFFFF",
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      895,
+      99,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -2235,7 +2527,13 @@
      ],
      "hide_bind": "pbomb_max",
      "keep_min": 1,
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      846,
+      133,
+      43,
+      42
+     ]
     },
     {
      "type": "value",
@@ -2252,7 +2550,13 @@
      "color": "#FFFFFFFF",
      "hide_bind": "pbomb_max",
      "keep_min": 1,
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      895,
+      144,
+      0,
+      0
+     ]
     },
     {
      "type": "map",
@@ -2283,7 +2587,13 @@
      "actor_y_bind": "emmi_y",
      "actor_icon": "Emmy",
      "actor_reveal_required": true,
-     "need_bind": "map_ready"
+     "need_bind": "map_ready",
+     "rect_alt": [
+      16,
+      184,
+      1408,
+      880
+     ]
     },
     {
      "type": "button",
@@ -2303,7 +2613,13 @@
      "id": "map_reset_btn",
      "need_bind": "map_ready",
      "hide_bind": "view_custom:dread_map",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "rect_alt": [
+      1173,
+      988,
+      251,
+      56
+     ]
     },
     {
      "type": "rect",
@@ -2315,7 +2631,13 @@
      ],
      "bg": "#FF0B0F14",
      "color": "#00000000",
-     "need_bind": "menu_open"
+     "need_bind": "menu_open",
+     "rect_alt": [
+      0,
+      184,
+      1440,
+      896
+     ]
     },
     {
      "type": "label",
@@ -2328,7 +2650,13 @@
      "text_scale": 6,
      "color": "#FF7FD4E8",
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_MISSIONLOG_TITLE"
+     "bind_text": "loc:GUI_MISSIONLOG_TITLE",
+     "rect_alt": [
+      47,
+      200,
+      0,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -2340,7 +2668,13 @@
      ],
      "bg": "#FF849293",
      "color": "#00000000",
-     "need_bind": "menu_open"
+     "need_bind": "menu_open",
+     "rect_alt": [
+      47,
+      240,
+      651,
+      3
+     ]
     },
     {
      "type": "label",
@@ -2355,7 +2689,13 @@
      "color": "#FFFFFFFF",
      "hide_bind": "mlog_count",
      "keep_min": 1,
-     "need_bind": "menu_open"
+     "need_bind": "menu_open",
+     "rect_alt": [
+      47,
+      260,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2370,7 +2710,13 @@
      "color": "#FFB9C4CC",
      "hide_bind": "mlog_count",
      "keep_min": 2,
-     "need_bind": "menu_open"
+     "need_bind": "menu_open",
+     "rect_alt": [
+      47,
+      320,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2385,7 +2731,13 @@
      "color": "#FFB9C4CC",
      "hide_bind": "mlog_count",
      "keep_min": 3,
-     "need_bind": "menu_open"
+     "need_bind": "menu_open",
+     "rect_alt": [
+      47,
+      380,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2400,7 +2752,13 @@
      "color": "#FFB9C4CC",
      "hide_bind": "mlog_count",
      "keep_min": 4,
-     "need_bind": "menu_open"
+     "need_bind": "menu_open",
+     "rect_alt": [
+      47,
+      440,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2415,7 +2773,13 @@
      "color": "#FFB9C4CC",
      "hide_bind": "mlog_count",
      "keep_min": 5,
-     "need_bind": "menu_open"
+     "need_bind": "menu_open",
+     "rect_alt": [
+      47,
+      500,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2430,7 +2794,13 @@
      "color": "#FFB9C4CC",
      "hide_bind": "mlog_count",
      "keep_min": 6,
-     "need_bind": "menu_open"
+     "need_bind": "menu_open",
+     "rect_alt": [
+      47,
+      560,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2445,7 +2815,13 @@
      "color": "#FFB9C4CC",
      "hide_bind": "mlog_count",
      "keep_min": 7,
-     "need_bind": "menu_open"
+     "need_bind": "menu_open",
+     "rect_alt": [
+      47,
+      620,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2460,7 +2836,13 @@
      "color": "#FFB9C4CC",
      "hide_bind": "mlog_count",
      "keep_min": 8,
-     "need_bind": "menu_open"
+     "need_bind": "menu_open",
+     "rect_alt": [
+      47,
+      680,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2475,7 +2857,13 @@
      "color": "#FFB9C4CC",
      "hide_bind": "mlog_count",
      "keep_min": 9,
-     "need_bind": "menu_open"
+     "need_bind": "menu_open",
+     "rect_alt": [
+      47,
+      740,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2490,7 +2878,13 @@
      "color": "#FFB9C4CC",
      "hide_bind": "mlog_count",
      "keep_min": 10,
-     "need_bind": "menu_open"
+     "need_bind": "menu_open",
+     "rect_alt": [
+      47,
+      800,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2503,7 +2897,13 @@
      "text_scale": 6,
      "color": "#FF7FD4E8",
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_TITLE"
+     "bind_text": "loc:GUI_SAMUSMENU_TITLE",
+     "rect_alt": [
+      758,
+      200,
+      0,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -2515,7 +2915,13 @@
      ],
      "bg": "#FF849293",
      "color": "#00000000",
-     "need_bind": "menu_open"
+     "need_bind": "menu_open",
+     "rect_alt": [
+      758,
+      240,
+      635,
+      3
+     ]
     },
     {
      "type": "label",
@@ -2528,7 +2934,13 @@
      "text_scale": 4,
      "color": "#FF7FD4E8",
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_SECTION_BEAMS"
+     "bind_text": "loc:GUI_SAMUSMENU_SECTION_BEAMS",
+     "rect_alt": [
+      758,
+      256,
+      0,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -2540,7 +2952,13 @@
      ],
      "bg": "#FF849293",
      "color": "#00000000",
-     "need_bind": "menu_open"
+     "need_bind": "menu_open",
+     "rect_alt": [
+      758,
+      280,
+      251,
+      2
+     ]
     },
     {
      "type": "label",
@@ -2553,7 +2971,13 @@
      "text_scale": 4,
      "color": "#FFFFFFFF",
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_POWER_BEAM"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_POWER_BEAM",
+     "rect_alt": [
+      770,
+      300,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2568,7 +2992,13 @@
      "hide_bind": "pw_ITEM_WEAPON_WIDE_BEAM",
      "keep_min": 1,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_WIDE_BEAM"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_WIDE_BEAM",
+     "rect_alt": [
+      770,
+      330,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2583,7 +3013,13 @@
      "hide_bind": "pw_ITEM_WEAPON_WIDE_BEAM",
      "keep_max": 0,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_WIDE_BEAM"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_WIDE_BEAM",
+     "rect_alt": [
+      770,
+      330,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2598,7 +3034,13 @@
      "hide_bind": "pw_ITEM_WEAPON_PLASMA_BEAM",
      "keep_min": 1,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_PLASMA_BEAM"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_PLASMA_BEAM",
+     "rect_alt": [
+      770,
+      360,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2613,7 +3055,13 @@
      "hide_bind": "pw_ITEM_WEAPON_PLASMA_BEAM",
      "keep_max": 0,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_PLASMA_BEAM"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_PLASMA_BEAM",
+     "rect_alt": [
+      770,
+      360,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2628,7 +3076,13 @@
      "hide_bind": "pw_ITEM_WEAPON_WAVE_BEAM",
      "keep_min": 1,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_WAVE_BEAM"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_WAVE_BEAM",
+     "rect_alt": [
+      770,
+      390,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2643,7 +3097,13 @@
      "hide_bind": "pw_ITEM_WEAPON_WAVE_BEAM",
      "keep_max": 0,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_WAVE_BEAM"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_WAVE_BEAM",
+     "rect_alt": [
+      770,
+      390,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2658,7 +3118,13 @@
      "hide_bind": "pw_ITEM_WEAPON_HYPER_BEAM",
      "keep_min": 1,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_HYPER_BEAM"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_HYPER_BEAM",
+     "rect_alt": [
+      770,
+      420,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2673,7 +3139,13 @@
      "hide_bind": "pw_ITEM_WEAPON_HYPER_BEAM",
      "keep_max": 0,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_HYPER_BEAM"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_HYPER_BEAM",
+     "rect_alt": [
+      770,
+      420,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2688,7 +3160,13 @@
      "hide_bind": "pw_ITEM_WEAPON_CHARGE_BEAM",
      "keep_min": 1,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_CHARGE_BEAM"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_CHARGE_BEAM",
+     "rect_alt": [
+      770,
+      450,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2703,7 +3181,13 @@
      "hide_bind": "pw_ITEM_WEAPON_CHARGE_BEAM",
      "keep_max": 0,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_CHARGE_BEAM"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_CHARGE_BEAM",
+     "rect_alt": [
+      770,
+      450,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2718,7 +3202,13 @@
      "hide_bind": "pw_ITEM_WEAPON_DIFFUSION_BEAM",
      "keep_min": 1,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_DIFUSSION_CHARGE"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_DIFUSSION_CHARGE",
+     "rect_alt": [
+      770,
+      480,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2733,7 +3223,13 @@
      "hide_bind": "pw_ITEM_WEAPON_DIFFUSION_BEAM",
      "keep_max": 0,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_DIFUSSION_CHARGE"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_DIFUSSION_CHARGE",
+     "rect_alt": [
+      770,
+      480,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2748,7 +3244,13 @@
      "hide_bind": "pw_ITEM_WEAPON_GRAPPLE_BEAM",
      "keep_min": 1,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_GRAPPLE_BEAM"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_GRAPPLE_BEAM",
+     "rect_alt": [
+      770,
+      510,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2763,7 +3265,13 @@
      "hide_bind": "pw_ITEM_WEAPON_GRAPPLE_BEAM",
      "keep_max": 0,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_GRAPPLE_BEAM"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_GRAPPLE_BEAM",
+     "rect_alt": [
+      770,
+      510,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2776,7 +3284,13 @@
      "text_scale": 4,
      "color": "#FF7FD4E8",
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_SECTION_MISSILE"
+     "bind_text": "loc:GUI_SAMUSMENU_SECTION_MISSILE",
+     "rect_alt": [
+      758,
+      554,
+      0,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -2788,7 +3302,13 @@
      ],
      "bg": "#FF849293",
      "color": "#00000000",
-     "need_bind": "menu_open"
+     "need_bind": "menu_open",
+     "rect_alt": [
+      758,
+      578,
+      251,
+      2
+     ]
     },
     {
      "type": "label",
@@ -2801,7 +3321,13 @@
      "text_scale": 4,
      "color": "#FFFFFFFF",
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_MISSILE"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_MISSILE",
+     "rect_alt": [
+      770,
+      598,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2816,7 +3342,13 @@
      "hide_bind": "pw_ITEM_WEAPON_SUPER_MISSILE",
      "keep_min": 1,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_SUPER_MISSILE"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_SUPER_MISSILE",
+     "rect_alt": [
+      770,
+      628,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2831,7 +3363,13 @@
      "hide_bind": "pw_ITEM_WEAPON_SUPER_MISSILE",
      "keep_max": 0,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_SUPER_MISSILE"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_SUPER_MISSILE",
+     "rect_alt": [
+      770,
+      628,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2846,7 +3384,13 @@
      "hide_bind": "pw_ITEM_WEAPON_ICE_MISSILE",
      "keep_min": 1,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_ICE_MISSILE"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_ICE_MISSILE",
+     "rect_alt": [
+      770,
+      658,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2861,7 +3405,13 @@
      "hide_bind": "pw_ITEM_WEAPON_ICE_MISSILE",
      "keep_max": 0,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_ICE_MISSILE"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_ICE_MISSILE",
+     "rect_alt": [
+      770,
+      658,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2876,7 +3426,13 @@
      "hide_bind": "pw_ITEM_MULTILOCKON",
      "keep_min": 1,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_MULTI_LOCKON_MISSILE"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_MULTI_LOCKON_MISSILE",
+     "rect_alt": [
+      770,
+      688,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2891,7 +3447,13 @@
      "hide_bind": "pw_ITEM_MULTILOCKON",
      "keep_max": 0,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_MULTI_LOCKON_MISSILE"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_MULTI_LOCKON_MISSILE",
+     "rect_alt": [
+      770,
+      688,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2904,7 +3466,13 @@
      "text_scale": 4,
      "color": "#FF7FD4E8",
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_SECTION_BOMBS"
+     "bind_text": "loc:GUI_SAMUSMENU_SECTION_BOMBS",
+     "rect_alt": [
+      758,
+      732,
+      0,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -2916,7 +3484,13 @@
      ],
      "bg": "#FF849293",
      "color": "#00000000",
-     "need_bind": "menu_open"
+     "need_bind": "menu_open",
+     "rect_alt": [
+      758,
+      756,
+      251,
+      2
+     ]
     },
     {
      "type": "label",
@@ -2931,7 +3505,13 @@
      "hide_bind": "pw_ITEM_WEAPON_BOMB",
      "keep_min": 1,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_BOMB"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_BOMB",
+     "rect_alt": [
+      770,
+      776,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2946,7 +3526,13 @@
      "hide_bind": "pw_ITEM_WEAPON_BOMB",
      "keep_max": 0,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_BOMB"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_BOMB",
+     "rect_alt": [
+      770,
+      776,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2961,7 +3547,13 @@
      "hide_bind": "pw_ITEM_WEAPON_LINE_BOMB",
      "keep_min": 1,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_LINE_BOMB"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_LINE_BOMB",
+     "rect_alt": [
+      770,
+      806,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2976,7 +3568,13 @@
      "hide_bind": "pw_ITEM_WEAPON_LINE_BOMB",
      "keep_max": 0,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_LINE_BOMB"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_LINE_BOMB",
+     "rect_alt": [
+      770,
+      806,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -2991,7 +3589,13 @@
      "hide_bind": "pw_ITEM_WEAPON_POWER_BOMB",
      "keep_min": 1,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_POWER_BOMB"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_POWER_BOMB",
+     "rect_alt": [
+      770,
+      836,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -3006,7 +3610,13 @@
      "hide_bind": "pw_ITEM_WEAPON_POWER_BOMB",
      "keep_max": 0,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_POWER_BOMB"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_POWER_BOMB",
+     "rect_alt": [
+      770,
+      836,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -3019,7 +3629,13 @@
      "text_scale": 4,
      "color": "#FF7FD4E8",
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_SECTION_AEION"
+     "bind_text": "loc:GUI_SAMUSMENU_SECTION_AEION",
+     "rect_alt": [
+      1060,
+      256,
+      0,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -3031,7 +3647,13 @@
      ],
      "bg": "#FF849293",
      "color": "#00000000",
-     "need_bind": "menu_open"
+     "need_bind": "menu_open",
+     "rect_alt": [
+      1060,
+      280,
+      308,
+      2
+     ]
     },
     {
      "type": "label",
@@ -3046,7 +3668,13 @@
      "hide_bind": "pw_ITEM_OPTIC_CAMOUFLAGE",
      "keep_min": 1,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_OPTICAL_CAMO"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_OPTICAL_CAMO",
+     "rect_alt": [
+      1076,
+      300,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -3061,7 +3689,13 @@
      "hide_bind": "pw_ITEM_OPTIC_CAMOUFLAGE",
      "keep_max": 0,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_OPTICAL_CAMO"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_OPTICAL_CAMO",
+     "rect_alt": [
+      1076,
+      300,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -3076,7 +3710,13 @@
      "hide_bind": "pw_ITEM_GHOST_AURA",
      "keep_min": 1,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_GHOST_DASH"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_GHOST_DASH",
+     "rect_alt": [
+      1076,
+      330,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -3091,7 +3731,13 @@
      "hide_bind": "pw_ITEM_GHOST_AURA",
      "keep_max": 0,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_GHOST_DASH"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_GHOST_DASH",
+     "rect_alt": [
+      1076,
+      330,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -3106,7 +3752,13 @@
      "hide_bind": "pw_ITEM_SONAR",
      "keep_min": 1,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_SONAR"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_SONAR",
+     "rect_alt": [
+      1076,
+      360,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -3121,7 +3773,13 @@
      "hide_bind": "pw_ITEM_SONAR",
      "keep_max": 0,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_SONAR"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_SONAR",
+     "rect_alt": [
+      1076,
+      360,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -3134,7 +3792,13 @@
      "text_scale": 4,
      "color": "#FF7FD4E8",
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_SECTION_SUIT"
+     "bind_text": "loc:GUI_SAMUSMENU_SECTION_SUIT",
+     "rect_alt": [
+      1060,
+      404,
+      0,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -3146,7 +3810,13 @@
      ],
      "bg": "#FF849293",
      "color": "#00000000",
-     "need_bind": "menu_open"
+     "need_bind": "menu_open",
+     "rect_alt": [
+      1060,
+      428,
+      308,
+      2
+     ]
     },
     {
      "type": "label",
@@ -3159,7 +3829,13 @@
      "text_scale": 4,
      "color": "#FFFFFFFF",
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_POWER_SUIT"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_POWER_SUIT",
+     "rect_alt": [
+      1076,
+      448,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -3174,7 +3850,13 @@
      "hide_bind": "pw_ITEM_VARIA_SUIT",
      "keep_min": 1,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_VARIA_SUIT"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_VARIA_SUIT",
+     "rect_alt": [
+      1076,
+      478,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -3189,7 +3871,13 @@
      "hide_bind": "pw_ITEM_VARIA_SUIT",
      "keep_max": 0,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_VARIA_SUIT"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_VARIA_SUIT",
+     "rect_alt": [
+      1076,
+      478,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -3204,7 +3892,13 @@
      "hide_bind": "pw_ITEM_GRAVITY_SUIT",
      "keep_min": 1,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_GRAVITY_SUIT"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_GRAVITY_SUIT",
+     "rect_alt": [
+      1076,
+      508,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -3219,7 +3913,13 @@
      "hide_bind": "pw_ITEM_GRAVITY_SUIT",
      "keep_max": 0,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_GRAVITY_SUIT"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_GRAVITY_SUIT",
+     "rect_alt": [
+      1076,
+      508,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -3234,7 +3934,13 @@
      "hide_bind": "pw_ITEM_HYPER_SUIT",
      "keep_min": 1,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_HYPER_SUIT"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_HYPER_SUIT",
+     "rect_alt": [
+      1076,
+      538,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -3249,7 +3955,13 @@
      "hide_bind": "pw_ITEM_HYPER_SUIT",
      "keep_max": 0,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_HYPER_SUIT"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_HYPER_SUIT",
+     "rect_alt": [
+      1076,
+      538,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -3262,7 +3974,13 @@
      "text_scale": 4,
      "color": "#FF7FD4E8",
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_SECTION_MORPHBALL"
+     "bind_text": "loc:GUI_SAMUSMENU_SECTION_MORPHBALL",
+     "rect_alt": [
+      1060,
+      582,
+      0,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -3274,7 +3992,13 @@
      ],
      "bg": "#FF849293",
      "color": "#00000000",
-     "need_bind": "menu_open"
+     "need_bind": "menu_open",
+     "rect_alt": [
+      1060,
+      606,
+      308,
+      2
+     ]
     },
     {
      "type": "label",
@@ -3289,7 +4013,13 @@
      "hide_bind": "pw_ITEM_MORPH_BALL",
      "keep_min": 1,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_MORPHBALL"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_MORPHBALL",
+     "rect_alt": [
+      1076,
+      626,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -3304,7 +4034,13 @@
      "hide_bind": "pw_ITEM_MORPH_BALL",
      "keep_max": 0,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_MORPHBALL"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_MORPHBALL",
+     "rect_alt": [
+      1076,
+      626,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -3317,7 +4053,13 @@
      "text_scale": 4,
      "color": "#FF7FD4E8",
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_SECTION_MISC"
+     "bind_text": "loc:GUI_SAMUSMENU_SECTION_MISC",
+     "rect_alt": [
+      1060,
+      670,
+      0,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -3329,7 +4071,13 @@
      ],
      "bg": "#FF849293",
      "color": "#00000000",
-     "need_bind": "menu_open"
+     "need_bind": "menu_open",
+     "rect_alt": [
+      1060,
+      694,
+      308,
+      2
+     ]
     },
     {
      "type": "label",
@@ -3344,7 +4092,13 @@
      "hide_bind": "pw_ITEM_MAGNET_GLOVE",
      "keep_min": 1,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_SPIDER_MAGNET"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_SPIDER_MAGNET",
+     "rect_alt": [
+      1076,
+      714,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -3359,7 +4113,13 @@
      "hide_bind": "pw_ITEM_MAGNET_GLOVE",
      "keep_max": 0,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_SPIDER_MAGNET"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_SPIDER_MAGNET",
+     "rect_alt": [
+      1076,
+      714,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -3374,7 +4134,13 @@
      "hide_bind": "pw_ITEM_SPEED_BOOSTER",
      "keep_min": 1,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_SPEED_BOOSTER"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_SPEED_BOOSTER",
+     "rect_alt": [
+      1076,
+      744,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -3389,7 +4155,13 @@
      "hide_bind": "pw_ITEM_SPEED_BOOSTER",
      "keep_max": 0,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_SPEED_BOOSTER"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_SPEED_BOOSTER",
+     "rect_alt": [
+      1076,
+      744,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -3404,7 +4176,13 @@
      "hide_bind": "pw_ITEM_DOUBLE_JUMP",
      "keep_min": 1,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_DOUBLE_JUMP"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_DOUBLE_JUMP",
+     "rect_alt": [
+      1076,
+      774,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -3419,7 +4197,13 @@
      "hide_bind": "pw_ITEM_DOUBLE_JUMP",
      "keep_max": 0,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_DOUBLE_JUMP"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_DOUBLE_JUMP",
+     "rect_alt": [
+      1076,
+      774,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -3434,7 +4218,13 @@
      "hide_bind": "pw_ITEM_SPACE_JUMP",
      "keep_min": 1,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_SPACE_JUMP"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_SPACE_JUMP",
+     "rect_alt": [
+      1076,
+      804,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -3449,7 +4239,13 @@
      "hide_bind": "pw_ITEM_SPACE_JUMP",
      "keep_max": 0,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_SPACE_JUMP"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_SPACE_JUMP",
+     "rect_alt": [
+      1076,
+      804,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -3464,7 +4260,13 @@
      "hide_bind": "pw_ITEM_SCREW_ATTACK",
      "keep_min": 1,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_SCREW_ATTACK"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_SCREW_ATTACK",
+     "rect_alt": [
+      1076,
+      834,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -3479,7 +4281,13 @@
      "hide_bind": "pw_ITEM_SCREW_ATTACK",
      "keep_max": 0,
      "need_bind": "menu_open",
-     "bind_text": "loc:GUI_SAMUSMENU_NAME_SCREW_ATTACK"
+     "bind_text": "loc:GUI_SAMUSMENU_NAME_SCREW_ATTACK",
+     "rect_alt": [
+      1076,
+      834,
+      0,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -3493,7 +4301,13 @@
      "color": "#00000000",
      "pulse": true,
      "need_bind": "emmi_chase",
-     "id": "chase_wash"
+     "id": "chase_wash",
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     },
     {
      "type": "rect",
@@ -3508,7 +4322,13 @@
      "frame": 18,
      "pulse": true,
      "need_bind": "emmi_chase",
-     "id": "chase_frame"
+     "id": "chase_frame",
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
     }
    ]
   }

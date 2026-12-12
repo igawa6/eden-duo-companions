@@ -938,6 +938,9 @@ def main():
         "preload": preload(),
         "pages": [title_page(), game_page(), battle_page()],
     }
+    sys.path.insert(0, str(ROOT / "tools" / "wide_layout"))
+    from add_wide_layout import apply_wide_layout
+    manifest = apply_wide_layout("MarioAndLuigiBrothership", manifest)
     out = args.output
     text = json.dumps(manifest, indent=1, ensure_ascii=False) + "\n"
     if args.check:

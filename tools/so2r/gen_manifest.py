@@ -1169,6 +1169,10 @@ def main():
         for k, v in (o.items() if isinstance(o, dict) else enumerate(o) if isinstance(o, list) else []):
             no_nulls(v, f"{path}/{k}")
     no_nulls(m, "")
+    import sys
+    sys.path.insert(0, str(ROOT / "tools" / "wide_layout"))
+    from add_wide_layout import apply_wide_layout
+    m = apply_wide_layout("StarOceanTheSecondStoryR", m)
     OUT.write_text(json.dumps(m, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"wrote {OUT.relative_to(ROOT)} ({'diag' if a.diag else 'beta'})")
 

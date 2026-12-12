@@ -22,6 +22,7 @@ TITLE = '01002DA013484000'
 VERSION = '1.0.1'
 BUILD = '5441AF3C89F97E1D25A8CCF14C742BF82336D8A8'
 W, H = 1240, 1080
+W_WIDE = 1440  # 4:3 alternate canvas (Eden Duo 1.4.2+ canvas_wide)
 # dev.46 (owner pick 2026-11-15: "use alt A, but top bar like bag pouch and gear use alt B", from
 # the button mockups): every button is the native choice plank (art
 # choice/<w>/<h>/<state>[/1]: System2D messageBtn_00 / MenuPause N_options_00, the floor tabs' own
@@ -971,6 +972,7 @@ def build():
         'load_plan': 'load-plans/<build>.json',
         'load_plan_module': 'main',
         'canvas_w': W, 'canvas_h': H,
+        'canvas_wide': {'w': W_WIDE, 'h': H},
         'background': '#FF2F3225',
         'nav': False,
         'module_tick_hidden': False,
@@ -1141,6 +1143,7 @@ def build():
     for a in areas.values():
         a['clamp_view'] = True
     build_pages(manifest, data_points)
+    apply_wide_layout(manifest)
     data['points'].update(data_points)
     return manifest, data
 
@@ -1669,6 +1672,142 @@ def build_pages(manifest, data_points):
                    'on_tap': act, 'haptic': 'light'})
     se += back_footer()
     manifest['pages'].append({'id': 'settings', 'title': 'Settings', 'widgets': se})
+
+
+def apply_wide_layout(manifest):
+    """Populate 4:3 (1440x1080) rect_alt positions across all eight pages and the Item Check
+    scroll region, leaving 8:7 rect values untouched and omitting redundant rect_alt == rect."""
+    def set_alt(w, r_alt):
+        if list(r_alt) != list(w['rect']):
+            w['rect_alt'] = list(r_alt)
+
+    def shift_x(r, dx):
+        return [r[0] + dx, r[1], r[2], r[3]]
+
+    def transform_bag_tabs(widgets):
+        for idx in range(1, min(13, len(widgets))):
+            w = widgets[idx]
+            x, y, ww, hh = w['rect']
+            if x < 200:
+                set_alt(w, [16 if ww == 394 else x, y, ww, hh])
+            elif 400 <= x < 700:
+                set_alt(w, shift_x(w['rect'], 101))
+            elif x >= 700:
+                set_alt(w, shift_x(w['rect'], 202))
+
+    def transform_footer_bar(w):
+        x, y, ww, hh = w['rect']
+        if ww >= 1000:
+            set_alt(w, [16, y, 1408, hh])
+        else:
+            set_alt(w, shift_x(w['rect'], 100))
+
+    for page in manifest['pages']:
+        pid = page['id']
+        ws = page['widgets']
+        for idx, w in enumerate(ws):
+            r = list(w['rect'])
+            x, y, ww, hh = r
+            wid = str(w.get('id', ''))
+            src = str(w.get('src', ''))
+
+            if idx == 0 and ww == W and hh == H:
+                set_alt(w, [0, 0, W_WIDE, H])
+                continue
+
+            if pid == 'standby':
+                set_alt(w, [0, 0, W_WIDE, H] if (ww == W and hh == H) else shift_x(r, 100))
+            elif pid == 'ready':
+                if wid in ('stickpad_0', 'swipe_0') and r == [220, 0, 800, 916]:
+                    # Expand center swipe pad across full clear span between left (220) and right (1220) columns
+                    set_alt(w, [220, 0, 1000, 916])
+                elif x < 220:
+                    pass  # left-docked controls and canvas-coord trail dots (-44,-44) stay at +0
+                elif x >= 1000:
+                    set_alt(w, shift_x(r, 200))
+                else:
+                    set_alt(w, shift_x(r, 100))
+            elif pid == 'fly':
+                if idx == 1 and ww == 1216:
+                    set_alt(w, [12, 12, 1416, 898])
+                elif idx == 2 and ww == 1200:
+                    set_alt(w, [20, 20, 1400, 882])
+                elif x >= 930 and y < 900:
+                    # the whole D-pad cluster (socket 946, down layer 933) docks right together
+                    set_alt(w, shift_x(r, 200))
+                elif x < 500 and y < 900:
+                    pass
+                elif y >= 930:
+                    if x < 400:
+                        set_alt(w, [16, y, 696, hh])
+                    else:
+                        set_alt(w, [728, y, 696, hh])
+                else:
+                    set_alt(w, shift_x(r, 100))
+            elif pid == 'mapfull':
+                if idx == 1 and ww == 1216:
+                    set_alt(w, [12, 12, 1416, 900])
+                elif 2 <= idx <= 33 and ww == 1200:
+                    set_alt(w, [20, 20, 1400, 884])
+                elif x <= 150 and y < 900:
+                    pass
+                elif x >= 900 and y < 900:
+                    set_alt(w, shift_x(r, 200))
+                elif y >= 930:
+                    transform_footer_bar(w)
+                else:
+                    set_alt(w, shift_x(r, 100))
+            elif pid == 'gear':
+                if idx == 1 and ww == 1208:
+                    set_alt(w, [16, 14, 1408, 104])
+                elif idx == 2 and x == 560:
+                    set_alt(w, [660, 29, 119, 62])
+                elif y < 150 and x >= 1000:
+                    set_alt(w, shift_x(r, 200))
+                elif 6 <= idx <= 12:
+                    set_alt(w, shift_x(r, 58))
+                elif 13 <= idx <= 50:
+                    set_alt(w, shift_x(r, 137))
+                elif y >= 930:
+                    transform_footer_bar(w)
+                else:
+                    set_alt(w, shift_x(r, 100))
+            elif pid == 'gpouch':
+                if 1 <= idx <= 12:
+                    continue  # handled by transform_bag_tabs
+                elif (13 <= idx <= 81) or idx in (91, 92):
+                    set_alt(w, shift_x(r, 73))
+                elif 82 <= idx <= 90:
+                    set_alt(w, shift_x(r, 148))
+                elif y >= 930:
+                    transform_footer_bar(w)
+                else:
+                    set_alt(w, shift_x(r, 100))
+            elif pid == 'coll':
+                if 1 <= idx <= 12:
+                    continue
+                elif y >= 930:
+                    transform_footer_bar(w)
+                elif x < 620:
+                    set_alt(w, shift_x(r, 98))
+                else:
+                    set_alt(w, shift_x(r, 126))
+            elif pid == 'settings':
+                if 1 <= idx <= 12:
+                    continue
+                elif y >= 930:
+                    transform_footer_bar(w)
+                elif ww >= 1100:
+                    set_alt(w, [60, y, ww + 200, hh])
+                elif x >= 900:
+                    set_alt(w, shift_x(r, 200))
+
+        if pid in ('gpouch', 'coll', 'settings'):
+            transform_bag_tabs(ws)
+        if pid == 'gpouch' and 'scrolls' in page:
+            for s in page['scrolls']:
+                if s.get('id') == 'icheck':
+                    s['rect_alt'] = shift_x(s['rect'], 148)
 
 
 def main():

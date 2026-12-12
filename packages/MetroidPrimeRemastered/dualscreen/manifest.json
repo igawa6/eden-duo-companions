@@ -6,12 +6,18 @@
   "requires_module": true,
   "module": {
     "abi": 1,
-    "build_ids": ["67C9CA1428222752F951021464A7B3597EB98FEC000000000000000000000000"]
+    "build_ids": [
+      "67C9CA1428222752F951021464A7B3597EB98FEC000000000000000000000000"
+    ]
   },
   "module_tick_hidden": false,
   "_about": "Companion for Metroid Prime Remastered v1.0.0. No copyrighted game resources are included. Memory bindings are restricted to the exact build profile and hidden unless all live values are plausible.",
   "canvas_w": 1240,
   "canvas_h": 1080,
+  "canvas_wide": {
+    "w": 1440,
+    "h": 1080
+  },
   "background": "#FF294638",
   "anim_hz": 60,
   "haptics": {
@@ -1362,7 +1368,13 @@
             1080
           ],
           "src": "file:menu/background.png",
-          "color": "#FFFFFFFF"
+          "color": "#FFFFFFFF",
+          "rect_alt": [
+            0,
+            0,
+            1440,
+            1080
+          ]
         },
         {
           "type": "image",
@@ -1407,7 +1419,13 @@
           "x_bind": "menu.bubble_1_x",
           "y_bind": "menu.bubble_1_y",
           "rotate_bind": "menu.bubble_1_angle",
-          "need_bind": "!menu.bubble_1_alt"
+          "need_bind": "!menu.bubble_1_alt",
+          "rect_alt": [
+            101,
+            0,
+            28,
+            28
+          ]
         },
         {
           "type": "image",
@@ -1422,7 +1440,13 @@
           "x_bind": "menu.bubble_1_x",
           "y_bind": "menu.bubble_1_y",
           "rotate_bind": "menu.bubble_1_angle",
-          "need_bind": "menu.bubble_1_alt"
+          "need_bind": "menu.bubble_1_alt",
+          "rect_alt": [
+            101,
+            0,
+            28,
+            28
+          ]
         },
         {
           "type": "image",
@@ -1437,7 +1461,13 @@
           "x_bind": "menu.bubble_2_x",
           "y_bind": "menu.bubble_2_y",
           "rotate_bind": "menu.bubble_2_angle",
-          "need_bind": "!menu.bubble_2_alt"
+          "need_bind": "!menu.bubble_2_alt",
+          "rect_alt": [
+            347,
+            0,
+            29,
+            29
+          ]
         },
         {
           "type": "image",
@@ -1452,7 +1482,13 @@
           "x_bind": "menu.bubble_2_x",
           "y_bind": "menu.bubble_2_y",
           "rotate_bind": "menu.bubble_2_angle",
-          "need_bind": "menu.bubble_2_alt"
+          "need_bind": "menu.bubble_2_alt",
+          "rect_alt": [
+            347,
+            0,
+            29,
+            29
+          ]
         },
         {
           "type": "image",
@@ -1467,7 +1503,13 @@
           "x_bind": "menu.bubble_3_x",
           "y_bind": "menu.bubble_3_y",
           "rotate_bind": "menu.bubble_3_angle",
-          "need_bind": "!menu.bubble_3_alt"
+          "need_bind": "!menu.bubble_3_alt",
+          "rect_alt": [
+            430,
+            0,
+            14,
+            14
+          ]
         },
         {
           "type": "image",
@@ -1482,7 +1524,13 @@
           "x_bind": "menu.bubble_3_x",
           "y_bind": "menu.bubble_3_y",
           "rotate_bind": "menu.bubble_3_angle",
-          "need_bind": "menu.bubble_3_alt"
+          "need_bind": "menu.bubble_3_alt",
+          "rect_alt": [
+            430,
+            0,
+            14,
+            14
+          ]
         },
         {
           "type": "image",
@@ -1497,7 +1545,13 @@
           "x_bind": "menu.bubble_4_x",
           "y_bind": "menu.bubble_4_y",
           "rotate_bind": "menu.bubble_4_angle",
-          "need_bind": "!menu.bubble_4_alt"
+          "need_bind": "!menu.bubble_4_alt",
+          "rect_alt": [
+            520,
+            0,
+            14,
+            14
+          ]
         },
         {
           "type": "image",
@@ -1512,7 +1566,13 @@
           "x_bind": "menu.bubble_4_x",
           "y_bind": "menu.bubble_4_y",
           "rotate_bind": "menu.bubble_4_angle",
-          "need_bind": "menu.bubble_4_alt"
+          "need_bind": "menu.bubble_4_alt",
+          "rect_alt": [
+            520,
+            0,
+            14,
+            14
+          ]
         },
         {
           "type": "image",
@@ -1527,7 +1587,13 @@
           "x_bind": "menu.bubble_5_x",
           "y_bind": "menu.bubble_5_y",
           "rotate_bind": "menu.bubble_5_angle",
-          "need_bind": "!menu.bubble_5_alt"
+          "need_bind": "!menu.bubble_5_alt",
+          "rect_alt": [
+            722,
+            0,
+            29,
+            29
+          ]
         },
         {
           "type": "image",
@@ -1542,7 +1608,13 @@
           "x_bind": "menu.bubble_5_x",
           "y_bind": "menu.bubble_5_y",
           "rotate_bind": "menu.bubble_5_angle",
-          "need_bind": "menu.bubble_5_alt"
+          "need_bind": "menu.bubble_5_alt",
+          "rect_alt": [
+            722,
+            0,
+            29,
+            29
+          ]
         },
         {
           "type": "image",
@@ -1557,7 +1629,13 @@
           "x_bind": "menu.bubble_6_x",
           "y_bind": "menu.bubble_6_y",
           "rotate_bind": "menu.bubble_6_angle",
-          "need_bind": "!menu.bubble_6_alt"
+          "need_bind": "!menu.bubble_6_alt",
+          "rect_alt": [
+            795,
+            0,
+            10,
+            10
+          ]
         },
         {
           "type": "image",
@@ -1572,7 +1650,13 @@
           "x_bind": "menu.bubble_6_x",
           "y_bind": "menu.bubble_6_y",
           "rotate_bind": "menu.bubble_6_angle",
-          "need_bind": "menu.bubble_6_alt"
+          "need_bind": "menu.bubble_6_alt",
+          "rect_alt": [
+            795,
+            0,
+            10,
+            10
+          ]
         },
         {
           "type": "image",
@@ -1587,7 +1671,13 @@
           "x_bind": "menu.bubble_7_x",
           "y_bind": "menu.bubble_7_y",
           "rotate_bind": "menu.bubble_7_angle",
-          "need_bind": "!menu.bubble_7_alt"
+          "need_bind": "!menu.bubble_7_alt",
+          "rect_alt": [
+            919,
+            0,
+            19,
+            19
+          ]
         },
         {
           "type": "image",
@@ -1602,7 +1692,13 @@
           "x_bind": "menu.bubble_7_x",
           "y_bind": "menu.bubble_7_y",
           "rotate_bind": "menu.bubble_7_angle",
-          "need_bind": "menu.bubble_7_alt"
+          "need_bind": "menu.bubble_7_alt",
+          "rect_alt": [
+            919,
+            0,
+            19,
+            19
+          ]
         },
         {
           "type": "image",
@@ -1617,7 +1713,13 @@
           "x_bind": "menu.bubble_8_x",
           "y_bind": "menu.bubble_8_y",
           "rotate_bind": "menu.bubble_8_angle",
-          "need_bind": "!menu.bubble_8_alt"
+          "need_bind": "!menu.bubble_8_alt",
+          "rect_alt": [
+            1010,
+            0,
+            19,
+            19
+          ]
         },
         {
           "type": "image",
@@ -1632,7 +1734,13 @@
           "x_bind": "menu.bubble_8_x",
           "y_bind": "menu.bubble_8_y",
           "rotate_bind": "menu.bubble_8_angle",
-          "need_bind": "menu.bubble_8_alt"
+          "need_bind": "menu.bubble_8_alt",
+          "rect_alt": [
+            1010,
+            0,
+            19,
+            19
+          ]
         },
         {
           "type": "image",
@@ -1647,7 +1755,13 @@
           "x_bind": "menu.bubble_9_x",
           "y_bind": "menu.bubble_9_y",
           "rotate_bind": "menu.bubble_9_angle",
-          "need_bind": "!menu.bubble_9_alt"
+          "need_bind": "!menu.bubble_9_alt",
+          "rect_alt": [
+            1160,
+            0,
+            28,
+            28
+          ]
         },
         {
           "type": "image",
@@ -1662,7 +1776,13 @@
           "x_bind": "menu.bubble_9_x",
           "y_bind": "menu.bubble_9_y",
           "rotate_bind": "menu.bubble_9_angle",
-          "need_bind": "menu.bubble_9_alt"
+          "need_bind": "menu.bubble_9_alt",
+          "rect_alt": [
+            1160,
+            0,
+            28,
+            28
+          ]
         },
         {
           "type": "image",
@@ -1677,7 +1797,13 @@
           "x_bind": "menu.bubble_10_x",
           "y_bind": "menu.bubble_10_y",
           "rotate_bind": "menu.bubble_10_angle",
-          "need_bind": "!menu.bubble_10_alt"
+          "need_bind": "!menu.bubble_10_alt",
+          "rect_alt": [
+            1289,
+            0,
+            10,
+            10
+          ]
         },
         {
           "type": "image",
@@ -1692,7 +1818,13 @@
           "x_bind": "menu.bubble_10_x",
           "y_bind": "menu.bubble_10_y",
           "rotate_bind": "menu.bubble_10_angle",
-          "need_bind": "menu.bubble_10_alt"
+          "need_bind": "menu.bubble_10_alt",
+          "rect_alt": [
+            1289,
+            0,
+            10,
+            10
+          ]
         },
         {
           "type": "image",
@@ -1707,7 +1839,13 @@
           "x_bind": "menu.bubble_11_x",
           "y_bind": "menu.bubble_11_y",
           "rotate_bind": "menu.bubble_11_angle",
-          "need_bind": "!menu.bubble_11_alt"
+          "need_bind": "!menu.bubble_11_alt",
+          "rect_alt": [
+            1444,
+            0,
+            23,
+            23
+          ]
         },
         {
           "type": "image",
@@ -1722,7 +1860,13 @@
           "x_bind": "menu.bubble_11_x",
           "y_bind": "menu.bubble_11_y",
           "rotate_bind": "menu.bubble_11_angle",
-          "need_bind": "menu.bubble_11_alt"
+          "need_bind": "menu.bubble_11_alt",
+          "rect_alt": [
+            1444,
+            0,
+            23,
+            23
+          ]
         },
         {
           "type": "image",
@@ -1737,7 +1881,13 @@
           "x_bind": "menu.bubble_12_x",
           "y_bind": "menu.bubble_12_y",
           "rotate_bind": "menu.bubble_12_angle",
-          "need_bind": "!menu.bubble_12_alt"
+          "need_bind": "!menu.bubble_12_alt",
+          "rect_alt": [
+            78,
+            0,
+            11,
+            11
+          ]
         },
         {
           "type": "image",
@@ -1752,7 +1902,13 @@
           "x_bind": "menu.bubble_12_x",
           "y_bind": "menu.bubble_12_y",
           "rotate_bind": "menu.bubble_12_angle",
-          "need_bind": "menu.bubble_12_alt"
+          "need_bind": "menu.bubble_12_alt",
+          "rect_alt": [
+            78,
+            0,
+            11,
+            11
+          ]
         },
         {
           "type": "image",
@@ -1767,7 +1923,13 @@
           "x_bind": "menu.bubble_13_x",
           "y_bind": "menu.bubble_13_y",
           "rotate_bind": "menu.bubble_13_angle",
-          "need_bind": "!menu.bubble_13_alt"
+          "need_bind": "!menu.bubble_13_alt",
+          "rect_alt": [
+            210,
+            0,
+            12,
+            12
+          ]
         },
         {
           "type": "image",
@@ -1782,7 +1944,13 @@
           "x_bind": "menu.bubble_13_x",
           "y_bind": "menu.bubble_13_y",
           "rotate_bind": "menu.bubble_13_angle",
-          "need_bind": "menu.bubble_13_alt"
+          "need_bind": "menu.bubble_13_alt",
+          "rect_alt": [
+            210,
+            0,
+            12,
+            12
+          ]
         },
         {
           "type": "image",
@@ -1797,7 +1965,13 @@
           "x_bind": "menu.bubble_14_x",
           "y_bind": "menu.bubble_14_y",
           "rotate_bind": "menu.bubble_14_angle",
-          "need_bind": "!menu.bubble_14_alt"
+          "need_bind": "!menu.bubble_14_alt",
+          "rect_alt": [
+            279,
+            0,
+            9,
+            9
+          ]
         },
         {
           "type": "image",
@@ -1812,7 +1986,13 @@
           "x_bind": "menu.bubble_14_x",
           "y_bind": "menu.bubble_14_y",
           "rotate_bind": "menu.bubble_14_angle",
-          "need_bind": "menu.bubble_14_alt"
+          "need_bind": "menu.bubble_14_alt",
+          "rect_alt": [
+            279,
+            0,
+            9,
+            9
+          ]
         },
         {
           "type": "image",
@@ -1827,7 +2007,13 @@
           "x_bind": "menu.bubble_15_x",
           "y_bind": "menu.bubble_15_y",
           "rotate_bind": "menu.bubble_15_angle",
-          "need_bind": "!menu.bubble_15_alt"
+          "need_bind": "!menu.bubble_15_alt",
+          "rect_alt": [
+            428,
+            0,
+            12,
+            12
+          ]
         },
         {
           "type": "image",
@@ -1842,7 +2028,13 @@
           "x_bind": "menu.bubble_15_x",
           "y_bind": "menu.bubble_15_y",
           "rotate_bind": "menu.bubble_15_angle",
-          "need_bind": "menu.bubble_15_alt"
+          "need_bind": "menu.bubble_15_alt",
+          "rect_alt": [
+            428,
+            0,
+            12,
+            12
+          ]
         },
         {
           "type": "image",
@@ -1857,7 +2049,13 @@
           "x_bind": "menu.bubble_16_x",
           "y_bind": "menu.bubble_16_y",
           "rotate_bind": "menu.bubble_16_angle",
-          "need_bind": "!menu.bubble_16_alt"
+          "need_bind": "!menu.bubble_16_alt",
+          "rect_alt": [
+            548,
+            0,
+            21,
+            21
+          ]
         },
         {
           "type": "image",
@@ -1872,7 +2070,13 @@
           "x_bind": "menu.bubble_16_x",
           "y_bind": "menu.bubble_16_y",
           "rotate_bind": "menu.bubble_16_angle",
-          "need_bind": "menu.bubble_16_alt"
+          "need_bind": "menu.bubble_16_alt",
+          "rect_alt": [
+            548,
+            0,
+            21,
+            21
+          ]
         },
         {
           "type": "image",
@@ -1887,7 +2091,13 @@
           "x_bind": "menu.bubble_17_x",
           "y_bind": "menu.bubble_17_y",
           "rotate_bind": "menu.bubble_17_angle",
-          "need_bind": "!menu.bubble_17_alt"
+          "need_bind": "!menu.bubble_17_alt",
+          "rect_alt": [
+            710,
+            0,
+            27,
+            27
+          ]
         },
         {
           "type": "image",
@@ -1902,7 +2112,13 @@
           "x_bind": "menu.bubble_17_x",
           "y_bind": "menu.bubble_17_y",
           "rotate_bind": "menu.bubble_17_angle",
-          "need_bind": "menu.bubble_17_alt"
+          "need_bind": "menu.bubble_17_alt",
+          "rect_alt": [
+            710,
+            0,
+            27,
+            27
+          ]
         },
         {
           "type": "image",
@@ -1917,7 +2133,13 @@
           "x_bind": "menu.bubble_18_x",
           "y_bind": "menu.bubble_18_y",
           "rotate_bind": "menu.bubble_18_angle",
-          "need_bind": "!menu.bubble_18_alt"
+          "need_bind": "!menu.bubble_18_alt",
+          "rect_alt": [
+            810,
+            0,
+            11,
+            11
+          ]
         },
         {
           "type": "image",
@@ -1932,7 +2154,13 @@
           "x_bind": "menu.bubble_18_x",
           "y_bind": "menu.bubble_18_y",
           "rotate_bind": "menu.bubble_18_angle",
-          "need_bind": "menu.bubble_18_alt"
+          "need_bind": "menu.bubble_18_alt",
+          "rect_alt": [
+            810,
+            0,
+            11,
+            11
+          ]
         },
         {
           "type": "image",
@@ -1947,7 +2175,13 @@
           "x_bind": "menu.bubble_19_x",
           "y_bind": "menu.bubble_19_y",
           "rotate_bind": "menu.bubble_19_angle",
-          "need_bind": "!menu.bubble_19_alt"
+          "need_bind": "!menu.bubble_19_alt",
+          "rect_alt": [
+            886,
+            0,
+            12,
+            12
+          ]
         },
         {
           "type": "image",
@@ -1962,7 +2196,13 @@
           "x_bind": "menu.bubble_19_x",
           "y_bind": "menu.bubble_19_y",
           "rotate_bind": "menu.bubble_19_angle",
-          "need_bind": "menu.bubble_19_alt"
+          "need_bind": "menu.bubble_19_alt",
+          "rect_alt": [
+            886,
+            0,
+            12,
+            12
+          ]
         },
         {
           "type": "image",
@@ -1977,7 +2217,13 @@
           "x_bind": "menu.bubble_20_x",
           "y_bind": "menu.bubble_20_y",
           "rotate_bind": "menu.bubble_20_angle",
-          "need_bind": "!menu.bubble_20_alt"
+          "need_bind": "!menu.bubble_20_alt",
+          "rect_alt": [
+            1046,
+            0,
+            41,
+            41
+          ]
         },
         {
           "type": "image",
@@ -1992,7 +2238,13 @@
           "x_bind": "menu.bubble_20_x",
           "y_bind": "menu.bubble_20_y",
           "rotate_bind": "menu.bubble_20_angle",
-          "need_bind": "menu.bubble_20_alt"
+          "need_bind": "menu.bubble_20_alt",
+          "rect_alt": [
+            1046,
+            0,
+            41,
+            41
+          ]
         },
         {
           "type": "image",
@@ -2007,7 +2259,13 @@
           "x_bind": "menu.bubble_21_x",
           "y_bind": "menu.bubble_21_y",
           "rotate_bind": "menu.bubble_21_angle",
-          "need_bind": "!menu.bubble_21_alt"
+          "need_bind": "!menu.bubble_21_alt",
+          "rect_alt": [
+            1161,
+            0,
+            47,
+            47
+          ]
         },
         {
           "type": "image",
@@ -2022,7 +2280,13 @@
           "x_bind": "menu.bubble_21_x",
           "y_bind": "menu.bubble_21_y",
           "rotate_bind": "menu.bubble_21_angle",
-          "need_bind": "menu.bubble_21_alt"
+          "need_bind": "menu.bubble_21_alt",
+          "rect_alt": [
+            1161,
+            0,
+            47,
+            47
+          ]
         },
         {
           "type": "image",
@@ -2037,7 +2301,13 @@
           "x_bind": "menu.bubble_22_x",
           "y_bind": "menu.bubble_22_y",
           "rotate_bind": "menu.bubble_22_angle",
-          "need_bind": "!menu.bubble_22_alt"
+          "need_bind": "!menu.bubble_22_alt",
+          "rect_alt": [
+            1265,
+            0,
+            64,
+            64
+          ]
         },
         {
           "type": "image",
@@ -2052,7 +2322,13 @@
           "x_bind": "menu.bubble_22_x",
           "y_bind": "menu.bubble_22_y",
           "rotate_bind": "menu.bubble_22_angle",
-          "need_bind": "menu.bubble_22_alt"
+          "need_bind": "menu.bubble_22_alt",
+          "rect_alt": [
+            1265,
+            0,
+            64,
+            64
+          ]
         },
         {
           "type": "image",
@@ -2067,7 +2343,13 @@
           "x_bind": "menu.bubble_23_x",
           "y_bind": "menu.bubble_23_y",
           "rotate_bind": "menu.bubble_23_angle",
-          "need_bind": "!menu.bubble_23_alt"
+          "need_bind": "!menu.bubble_23_alt",
+          "rect_alt": [
+            1336,
+            0,
+            37,
+            37
+          ]
         },
         {
           "type": "image",
@@ -2082,7 +2364,13 @@
           "x_bind": "menu.bubble_23_x",
           "y_bind": "menu.bubble_23_y",
           "rotate_bind": "menu.bubble_23_angle",
-          "need_bind": "menu.bubble_23_alt"
+          "need_bind": "menu.bubble_23_alt",
+          "rect_alt": [
+            1336,
+            0,
+            37,
+            37
+          ]
         },
         {
           "type": "image",
@@ -2097,7 +2385,13 @@
           "x_bind": "menu.bubble_24_x",
           "y_bind": "menu.bubble_24_y",
           "rotate_bind": "menu.bubble_24_angle",
-          "need_bind": "!menu.bubble_24_alt"
+          "need_bind": "!menu.bubble_24_alt",
+          "rect_alt": [
+            54,
+            0,
+            73,
+            73
+          ]
         },
         {
           "type": "image",
@@ -2112,7 +2406,13 @@
           "x_bind": "menu.bubble_24_x",
           "y_bind": "menu.bubble_24_y",
           "rotate_bind": "menu.bubble_24_angle",
-          "need_bind": "menu.bubble_24_alt"
+          "need_bind": "menu.bubble_24_alt",
+          "rect_alt": [
+            54,
+            0,
+            73,
+            73
+          ]
         },
         {
           "type": "image",
@@ -2127,7 +2427,13 @@
           "x_bind": "menu.bubble_25_x",
           "y_bind": "menu.bubble_25_y",
           "rotate_bind": "menu.bubble_25_angle",
-          "need_bind": "!menu.bubble_25_alt"
+          "need_bind": "!menu.bubble_25_alt",
+          "rect_alt": [
+            193,
+            0,
+            29,
+            29
+          ]
         },
         {
           "type": "image",
@@ -2142,7 +2448,13 @@
           "x_bind": "menu.bubble_25_x",
           "y_bind": "menu.bubble_25_y",
           "rotate_bind": "menu.bubble_25_angle",
-          "need_bind": "menu.bubble_25_alt"
+          "need_bind": "menu.bubble_25_alt",
+          "rect_alt": [
+            193,
+            0,
+            29,
+            29
+          ]
         },
         {
           "type": "image",
@@ -2157,7 +2469,13 @@
           "x_bind": "menu.bubble_26_x",
           "y_bind": "menu.bubble_26_y",
           "rotate_bind": "menu.bubble_26_angle",
-          "need_bind": "!menu.bubble_26_alt"
+          "need_bind": "!menu.bubble_26_alt",
+          "rect_alt": [
+            280,
+            0,
+            34,
+            34
+          ]
         },
         {
           "type": "image",
@@ -2172,7 +2490,13 @@
           "x_bind": "menu.bubble_26_x",
           "y_bind": "menu.bubble_26_y",
           "rotate_bind": "menu.bubble_26_angle",
-          "need_bind": "menu.bubble_26_alt"
+          "need_bind": "menu.bubble_26_alt",
+          "rect_alt": [
+            280,
+            0,
+            34,
+            34
+          ]
         },
         {
           "type": "image",
@@ -2187,7 +2511,13 @@
           "x_bind": "menu.bubble_27_x",
           "y_bind": "menu.bubble_27_y",
           "rotate_bind": "menu.bubble_27_angle",
-          "need_bind": "!menu.bubble_27_alt"
+          "need_bind": "!menu.bubble_27_alt",
+          "rect_alt": [
+            471,
+            0,
+            53,
+            53
+          ]
         },
         {
           "type": "image",
@@ -2202,7 +2532,13 @@
           "x_bind": "menu.bubble_27_x",
           "y_bind": "menu.bubble_27_y",
           "rotate_bind": "menu.bubble_27_angle",
-          "need_bind": "menu.bubble_27_alt"
+          "need_bind": "menu.bubble_27_alt",
+          "rect_alt": [
+            471,
+            0,
+            53,
+            53
+          ]
         },
         {
           "type": "image",
@@ -2217,7 +2553,13 @@
           "x_bind": "menu.bubble_28_x",
           "y_bind": "menu.bubble_28_y",
           "rotate_bind": "menu.bubble_28_angle",
-          "need_bind": "!menu.bubble_28_alt"
+          "need_bind": "!menu.bubble_28_alt",
+          "rect_alt": [
+            558,
+            0,
+            30,
+            30
+          ]
         },
         {
           "type": "image",
@@ -2232,7 +2574,13 @@
           "x_bind": "menu.bubble_28_x",
           "y_bind": "menu.bubble_28_y",
           "rotate_bind": "menu.bubble_28_angle",
-          "need_bind": "menu.bubble_28_alt"
+          "need_bind": "menu.bubble_28_alt",
+          "rect_alt": [
+            558,
+            0,
+            30,
+            30
+          ]
         },
         {
           "type": "image",
@@ -2247,7 +2595,13 @@
           "x_bind": "menu.bubble_29_x",
           "y_bind": "menu.bubble_29_y",
           "rotate_bind": "menu.bubble_29_angle",
-          "need_bind": "!menu.bubble_29_alt"
+          "need_bind": "!menu.bubble_29_alt",
+          "rect_alt": [
+            688,
+            0,
+            55,
+            55
+          ]
         },
         {
           "type": "image",
@@ -2262,7 +2616,13 @@
           "x_bind": "menu.bubble_29_x",
           "y_bind": "menu.bubble_29_y",
           "rotate_bind": "menu.bubble_29_angle",
-          "need_bind": "menu.bubble_29_alt"
+          "need_bind": "menu.bubble_29_alt",
+          "rect_alt": [
+            688,
+            0,
+            55,
+            55
+          ]
         },
         {
           "type": "image",
@@ -2277,7 +2637,13 @@
           "x_bind": "menu.bubble_30_x",
           "y_bind": "menu.bubble_30_y",
           "rotate_bind": "menu.bubble_30_angle",
-          "need_bind": "!menu.bubble_30_alt"
+          "need_bind": "!menu.bubble_30_alt",
+          "rect_alt": [
+            830,
+            0,
+            70,
+            70
+          ]
         },
         {
           "type": "image",
@@ -2292,7 +2658,13 @@
           "x_bind": "menu.bubble_30_x",
           "y_bind": "menu.bubble_30_y",
           "rotate_bind": "menu.bubble_30_angle",
-          "need_bind": "menu.bubble_30_alt"
+          "need_bind": "menu.bubble_30_alt",
+          "rect_alt": [
+            830,
+            0,
+            70,
+            70
+          ]
         },
         {
           "type": "image",
@@ -2307,7 +2679,13 @@
           "x_bind": "menu.bubble_31_x",
           "y_bind": "menu.bubble_31_y",
           "rotate_bind": "menu.bubble_31_angle",
-          "need_bind": "!menu.bubble_31_alt"
+          "need_bind": "!menu.bubble_31_alt",
+          "rect_alt": [
+            932,
+            0,
+            71,
+            71
+          ]
         },
         {
           "type": "image",
@@ -2322,7 +2700,13 @@
           "x_bind": "menu.bubble_31_x",
           "y_bind": "menu.bubble_31_y",
           "rotate_bind": "menu.bubble_31_angle",
-          "need_bind": "menu.bubble_31_alt"
+          "need_bind": "menu.bubble_31_alt",
+          "rect_alt": [
+            932,
+            0,
+            71,
+            71
+          ]
         },
         {
           "type": "image",
@@ -2337,7 +2721,13 @@
           "x_bind": "menu.bubble_32_x",
           "y_bind": "menu.bubble_32_y",
           "rotate_bind": "menu.bubble_32_angle",
-          "need_bind": "!menu.bubble_32_alt"
+          "need_bind": "!menu.bubble_32_alt",
+          "rect_alt": [
+            1010,
+            0,
+            54,
+            54
+          ]
         },
         {
           "type": "image",
@@ -2352,7 +2742,13 @@
           "x_bind": "menu.bubble_32_x",
           "y_bind": "menu.bubble_32_y",
           "rotate_bind": "menu.bubble_32_angle",
-          "need_bind": "menu.bubble_32_alt"
+          "need_bind": "menu.bubble_32_alt",
+          "rect_alt": [
+            1010,
+            0,
+            54,
+            54
+          ]
         },
         {
           "type": "image",
@@ -2367,7 +2763,13 @@
           "x_bind": "menu.bubble_33_x",
           "y_bind": "menu.bubble_33_y",
           "rotate_bind": "menu.bubble_33_angle",
-          "need_bind": "!menu.bubble_33_alt"
+          "need_bind": "!menu.bubble_33_alt",
+          "rect_alt": [
+            1126,
+            0,
+            36,
+            36
+          ]
         },
         {
           "type": "image",
@@ -2382,7 +2784,13 @@
           "x_bind": "menu.bubble_33_x",
           "y_bind": "menu.bubble_33_y",
           "rotate_bind": "menu.bubble_33_angle",
-          "need_bind": "menu.bubble_33_alt"
+          "need_bind": "menu.bubble_33_alt",
+          "rect_alt": [
+            1126,
+            0,
+            36,
+            36
+          ]
         },
         {
           "type": "image",
@@ -2397,7 +2805,13 @@
           "x_bind": "menu.bubble_34_x",
           "y_bind": "menu.bubble_34_y",
           "rotate_bind": "menu.bubble_34_angle",
-          "need_bind": "!menu.bubble_34_alt"
+          "need_bind": "!menu.bubble_34_alt",
+          "rect_alt": [
+            1277,
+            0,
+            45,
+            45
+          ]
         },
         {
           "type": "image",
@@ -2412,7 +2826,13 @@
           "x_bind": "menu.bubble_34_x",
           "y_bind": "menu.bubble_34_y",
           "rotate_bind": "menu.bubble_34_angle",
-          "need_bind": "menu.bubble_34_alt"
+          "need_bind": "menu.bubble_34_alt",
+          "rect_alt": [
+            1277,
+            0,
+            45,
+            45
+          ]
         },
         {
           "type": "image",
@@ -2427,7 +2847,13 @@
           "x_bind": "menu.bubble_35_x",
           "y_bind": "menu.bubble_35_y",
           "rotate_bind": "menu.bubble_35_angle",
-          "need_bind": "!menu.bubble_35_alt"
+          "need_bind": "!menu.bubble_35_alt",
+          "rect_alt": [
+            1329,
+            0,
+            59,
+            59
+          ]
         },
         {
           "type": "image",
@@ -2442,7 +2868,13 @@
           "x_bind": "menu.bubble_35_x",
           "y_bind": "menu.bubble_35_y",
           "rotate_bind": "menu.bubble_35_angle",
-          "need_bind": "menu.bubble_35_alt"
+          "need_bind": "menu.bubble_35_alt",
+          "rect_alt": [
+            1329,
+            0,
+            59,
+            59
+          ]
         },
         {
           "type": "button",
@@ -2457,12 +2889,93 @@
           "bg": "#00000000",
           "color": "#00000000",
           "on_tap": "show_companion",
-          "need_bind": "build_supported"
+          "need_bind": "build_supported",
+          "rect_alt": [
+            0,
+            0,
+            1440,
+            1080
+          ]
         },
-        {"type":"image","rect":[0,0,1240,1080],"src":"file:menu/background.png","color":"#FFFFFFFF","need_bind":"!build_supported","input_block":true},
-        {"type":"label","rect":[620,411,0,0],"text":"UNSUPPORTED GAME VERSION","text_scale":7,"align":"center","color":"#FFFFB27A","need_bind":"!build_supported"},
-        {"type":"label","rect":[620,516,0,0],"text":"This companion requires Metroid Prime Remastered v1.0.0.","text_scale":4,"align":"center","color":"#FFFFF8E3","need_bind":"!build_supported"},
-        {"type":"label","rect":[620,581,0,0],"text":"The game can still be played without the companion.","text_scale":3,"align":"center","color":"#FFE2C4AA","need_bind":"!build_supported"}
+        {
+          "type": "image",
+          "rect": [
+            0,
+            0,
+            1240,
+            1080
+          ],
+          "src": "file:menu/background.png",
+          "color": "#FFFFFFFF",
+          "need_bind": "!build_supported",
+          "input_block": true,
+          "rect_alt": [
+            0,
+            0,
+            1440,
+            1080
+          ]
+        },
+        {
+          "type": "label",
+          "rect": [
+            620,
+            411,
+            0,
+            0
+          ],
+          "text": "UNSUPPORTED GAME VERSION",
+          "text_scale": 7,
+          "align": "center",
+          "color": "#FFFFB27A",
+          "need_bind": "!build_supported",
+          "rect_alt": [
+            720,
+            411,
+            0,
+            0
+          ]
+        },
+        {
+          "type": "label",
+          "rect": [
+            620,
+            516,
+            0,
+            0
+          ],
+          "text": "This companion requires Metroid Prime Remastered v1.0.0.",
+          "text_scale": 4,
+          "align": "center",
+          "color": "#FFFFF8E3",
+          "need_bind": "!build_supported",
+          "rect_alt": [
+            720,
+            516,
+            0,
+            0
+          ]
+        },
+        {
+          "type": "label",
+          "rect": [
+            620,
+            581,
+            0,
+            0
+          ],
+          "text": "The game can still be played without the companion.",
+          "text_scale": 3,
+          "align": "center",
+          "color": "#FFE2C4AA",
+          "need_bind": "!build_supported",
+          "rect_alt": [
+            720,
+            581,
+            0,
+            0
+          ]
+        }
       ]
     },
     {
@@ -2483,7 +2996,13 @@
           "reset_bind": "log.category",
           "bar": "#FFABD1B7",
           "bar_track": "#40294638",
-          "bar_w": 6
+          "bar_w": 6,
+          "rect_alt": [
+            260,
+            270,
+            320,
+            658
+          ]
         },
         {
           "id": "log_article",
@@ -2499,7 +3018,13 @@
           "reset_bind": "log.article_revision",
           "bar": "#FFABD1B7",
           "bar_track": "#40294638",
-          "bar_w": 6
+          "bar_w": 6,
+          "rect_alt": [
+            606,
+            270,
+            573,
+            658
+          ]
         },
         {
           "id": "inv_entries",
@@ -2515,7 +3040,13 @@
           "reset_bind": "inv.category",
           "bar": "#FFABD1B7",
           "bar_track": "#40294638",
-          "bar_w": 6
+          "bar_w": 6,
+          "rect_alt": [
+            260,
+            270,
+            320,
+            658
+          ]
         },
         {
           "id": "inv_article",
@@ -2531,7 +3062,13 @@
           "reset_bind": "inv.revision",
           "bar": "#FFABD1B7",
           "bar_track": "#40294638",
-          "bar_w": 6
+          "bar_w": 6,
+          "rect_alt": [
+            606,
+            270,
+            573,
+            658
+          ]
         },
         {
           "id": "target_article",
@@ -2547,7 +3084,13 @@
           "reset_bind": "target.revision",
           "bar": "#FFFFC477",
           "bar_track": "#4056391E",
-          "bar_w": 6
+          "bar_w": 6,
+          "rect_alt": [
+            606,
+            540,
+            573,
+            384
+          ]
         }
       ],
       "widgets": [
@@ -2560,7 +3103,13 @@
             1080
           ],
           "src": "file:arm-cannon/housing-center.png",
-          "color": "#FFFFFFFF"
+          "color": "#FFFFFFFF",
+          "rect_alt": [
+            84,
+            0,
+            1272,
+            1080
+          ]
         },
         {
           "type": "image",
@@ -2584,7 +3133,13 @@
           ],
           "src": "file:arm-cannon/housing-right-panel.png",
           "color": "#FFFFFFFF",
-          "x_bind": "beam.seam_x"
+          "x_bind": "beam.seam_x",
+          "rect_alt": [
+            1307,
+            0,
+            133,
+            1080
+          ]
         },
         {
           "type": "image",
@@ -2608,7 +3163,13 @@
           ],
           "src": "file:arm-cannon/housing-beam-strip.png",
           "color": "#FFFFFFFF",
-          "x_bind": "beam.seam_x"
+          "x_bind": "beam.seam_x",
+          "rect_alt": [
+            1308,
+            1010,
+            132,
+            70
+          ]
         },
         {
           "type": "image",
@@ -2639,7 +3200,13 @@
           ],
           "color": "#FFFFFFFF",
           "flip_x": true,
-          "need_bind": "beam_seam_closed"
+          "need_bind": "beam_seam_closed",
+          "rect_alt": [
+            1220,
+            0,
+            220,
+            300
+          ]
         },
         {
           "type": "image",
@@ -2658,7 +3225,13 @@
           ],
           "color": "#FFFFFFFF",
           "flip_x": true,
-          "need_bind": "beam_seam_closed"
+          "need_bind": "beam_seam_closed",
+          "rect_alt": [
+            1220,
+            300,
+            220,
+            55
+          ]
         },
         {
           "type": "image",
@@ -2677,7 +3250,13 @@
           ],
           "color": "#FFFFFFFF",
           "flip_x": true,
-          "need_bind": "beam_seam_closed"
+          "need_bind": "beam_seam_closed",
+          "rect_alt": [
+            1220,
+            355,
+            220,
+            725
+          ]
         },
         {
           "type": "image",
@@ -2689,7 +3268,13 @@
           ],
           "src_bind": "beam.seam_image",
           "need_bind": "beam_seam_open",
-          "color": "#FFFFFFFF"
+          "color": "#FFFFFFFF",
+          "rect_alt": [
+            1290,
+            0,
+            80,
+            1080
+          ]
         },
         {
           "type": "image",
@@ -2714,7 +3299,13 @@
           "src": "file:arm-cannon/housing-beam-bevel-outer.png",
           "need_bind": "beam_seam_open",
           "color": "#FFFFFFFF",
-          "x_bind": "beam.seam_x"
+          "x_bind": "beam.seam_x",
+          "rect_alt": [
+            1290,
+            0,
+            80,
+            1080
+          ]
         },
         {
           "type": "image",
@@ -2726,7 +3317,13 @@
           ],
           "src": "file:arm-cannon/housing-beam-bevel-inner.png",
           "need_bind": "beam_seam_open",
-          "color": "#FFFFFFFF"
+          "color": "#FFFFFFFF",
+          "rect_alt": [
+            1290,
+            0,
+            80,
+            1080
+          ]
         },
         {
           "type": "image",
@@ -2765,7 +3362,13 @@
           "text_scale": 11,
           "pad": 2,
           "color": "#FFFFFFFF",
-          "need_bind": "stats_ready"
+          "need_bind": "stats_ready",
+          "rect_alt": [
+            236,
+            38,
+            0,
+            0
+          ]
         },
         {
           "type": "rect",
@@ -2778,7 +3381,13 @@
           "bg": "#FF18313A",
           "color": "#FF59F0E6",
           "frame": 2,
-          "need_bind": "tank_owned_1"
+          "need_bind": "tank_owned_1",
+          "rect_alt": [
+            371,
+            38,
+            22,
+            22
+          ]
         },
         {
           "type": "rect",
@@ -2789,7 +3398,13 @@
             14
           ],
           "bg": "#FF59F0E6",
-          "need_bind": "tank_full_1"
+          "need_bind": "tank_full_1",
+          "rect_alt": [
+            375,
+            42,
+            14,
+            14
+          ]
         },
         {
           "type": "rect",
@@ -2802,7 +3417,13 @@
           "bg": "#FF18313A",
           "color": "#FF59F0E6",
           "frame": 2,
-          "need_bind": "tank_owned_2"
+          "need_bind": "tank_owned_2",
+          "rect_alt": [
+            408,
+            38,
+            22,
+            22
+          ]
         },
         {
           "type": "rect",
@@ -2813,7 +3434,13 @@
             14
           ],
           "bg": "#FF59F0E6",
-          "need_bind": "tank_full_2"
+          "need_bind": "tank_full_2",
+          "rect_alt": [
+            412,
+            42,
+            14,
+            14
+          ]
         },
         {
           "type": "rect",
@@ -2826,7 +3453,13 @@
           "bg": "#FF18313A",
           "color": "#FF59F0E6",
           "frame": 2,
-          "need_bind": "tank_owned_3"
+          "need_bind": "tank_owned_3",
+          "rect_alt": [
+            445,
+            38,
+            22,
+            22
+          ]
         },
         {
           "type": "rect",
@@ -2837,7 +3470,13 @@
             14
           ],
           "bg": "#FF59F0E6",
-          "need_bind": "tank_full_3"
+          "need_bind": "tank_full_3",
+          "rect_alt": [
+            449,
+            42,
+            14,
+            14
+          ]
         },
         {
           "type": "rect",
@@ -2850,7 +3489,13 @@
           "bg": "#FF18313A",
           "color": "#FF59F0E6",
           "frame": 2,
-          "need_bind": "tank_owned_4"
+          "need_bind": "tank_owned_4",
+          "rect_alt": [
+            481,
+            38,
+            22,
+            22
+          ]
         },
         {
           "type": "rect",
@@ -2861,7 +3506,13 @@
             14
           ],
           "bg": "#FF59F0E6",
-          "need_bind": "tank_full_4"
+          "need_bind": "tank_full_4",
+          "rect_alt": [
+            485,
+            42,
+            14,
+            14
+          ]
         },
         {
           "type": "rect",
@@ -2874,7 +3525,13 @@
           "bg": "#FF18313A",
           "color": "#FF59F0E6",
           "frame": 2,
-          "need_bind": "tank_owned_5"
+          "need_bind": "tank_owned_5",
+          "rect_alt": [
+            518,
+            38,
+            22,
+            22
+          ]
         },
         {
           "type": "rect",
@@ -2885,7 +3542,13 @@
             14
           ],
           "bg": "#FF59F0E6",
-          "need_bind": "tank_full_5"
+          "need_bind": "tank_full_5",
+          "rect_alt": [
+            522,
+            42,
+            14,
+            14
+          ]
         },
         {
           "type": "rect",
@@ -2898,7 +3561,13 @@
           "bg": "#FF18313A",
           "color": "#FF59F0E6",
           "frame": 2,
-          "need_bind": "tank_owned_6"
+          "need_bind": "tank_owned_6",
+          "rect_alt": [
+            555,
+            38,
+            22,
+            22
+          ]
         },
         {
           "type": "rect",
@@ -2909,7 +3578,13 @@
             14
           ],
           "bg": "#FF59F0E6",
-          "need_bind": "tank_full_6"
+          "need_bind": "tank_full_6",
+          "rect_alt": [
+            559,
+            42,
+            14,
+            14
+          ]
         },
         {
           "type": "rect",
@@ -2922,7 +3597,13 @@
           "bg": "#FF18313A",
           "color": "#FF59F0E6",
           "frame": 2,
-          "need_bind": "tank_owned_7"
+          "need_bind": "tank_owned_7",
+          "rect_alt": [
+            592,
+            38,
+            22,
+            22
+          ]
         },
         {
           "type": "rect",
@@ -2933,7 +3614,13 @@
             14
           ],
           "bg": "#FF59F0E6",
-          "need_bind": "tank_full_7"
+          "need_bind": "tank_full_7",
+          "rect_alt": [
+            596,
+            42,
+            14,
+            14
+          ]
         },
         {
           "type": "rect",
@@ -2946,7 +3633,13 @@
           "bg": "#FF18313A",
           "color": "#FF59F0E6",
           "frame": 2,
-          "need_bind": "tank_owned_8"
+          "need_bind": "tank_owned_8",
+          "rect_alt": [
+            629,
+            38,
+            22,
+            22
+          ]
         },
         {
           "type": "rect",
@@ -2957,7 +3650,13 @@
             14
           ],
           "bg": "#FF59F0E6",
-          "need_bind": "tank_full_8"
+          "need_bind": "tank_full_8",
+          "rect_alt": [
+            633,
+            42,
+            14,
+            14
+          ]
         },
         {
           "type": "rect",
@@ -2970,7 +3669,13 @@
           "bg": "#FF18313A",
           "color": "#FF59F0E6",
           "frame": 2,
-          "need_bind": "tank_owned_9"
+          "need_bind": "tank_owned_9",
+          "rect_alt": [
+            666,
+            38,
+            22,
+            22
+          ]
         },
         {
           "type": "rect",
@@ -2981,7 +3686,13 @@
             14
           ],
           "bg": "#FF59F0E6",
-          "need_bind": "tank_full_9"
+          "need_bind": "tank_full_9",
+          "rect_alt": [
+            670,
+            42,
+            14,
+            14
+          ]
         },
         {
           "type": "rect",
@@ -2994,7 +3705,13 @@
           "bg": "#FF18313A",
           "color": "#FF59F0E6",
           "frame": 2,
-          "need_bind": "tank_owned_10"
+          "need_bind": "tank_owned_10",
+          "rect_alt": [
+            703,
+            38,
+            22,
+            22
+          ]
         },
         {
           "type": "rect",
@@ -3005,7 +3722,13 @@
             14
           ],
           "bg": "#FF59F0E6",
-          "need_bind": "tank_full_10"
+          "need_bind": "tank_full_10",
+          "rect_alt": [
+            707,
+            42,
+            14,
+            14
+          ]
         },
         {
           "type": "rect",
@@ -3018,7 +3741,13 @@
           "bg": "#FF18313A",
           "color": "#FF59F0E6",
           "frame": 2,
-          "need_bind": "tank_owned_11"
+          "need_bind": "tank_owned_11",
+          "rect_alt": [
+            740,
+            38,
+            22,
+            22
+          ]
         },
         {
           "type": "rect",
@@ -3029,7 +3758,13 @@
             14
           ],
           "bg": "#FF59F0E6",
-          "need_bind": "tank_full_11"
+          "need_bind": "tank_full_11",
+          "rect_alt": [
+            744,
+            42,
+            14,
+            14
+          ]
         },
         {
           "type": "rect",
@@ -3042,7 +3777,13 @@
           "bg": "#FF18313A",
           "color": "#FF59F0E6",
           "frame": 2,
-          "need_bind": "tank_owned_12"
+          "need_bind": "tank_owned_12",
+          "rect_alt": [
+            777,
+            38,
+            22,
+            22
+          ]
         },
         {
           "type": "rect",
@@ -3053,7 +3794,13 @@
             14
           ],
           "bg": "#FF59F0E6",
-          "need_bind": "tank_full_12"
+          "need_bind": "tank_full_12",
+          "rect_alt": [
+            781,
+            42,
+            14,
+            14
+          ]
         },
         {
           "type": "rect",
@@ -3066,7 +3813,13 @@
           "bg": "#FF18313A",
           "color": "#FF59F0E6",
           "frame": 2,
-          "need_bind": "tank_owned_13"
+          "need_bind": "tank_owned_13",
+          "rect_alt": [
+            814,
+            38,
+            22,
+            22
+          ]
         },
         {
           "type": "rect",
@@ -3077,7 +3830,13 @@
             14
           ],
           "bg": "#FF59F0E6",
-          "need_bind": "tank_full_13"
+          "need_bind": "tank_full_13",
+          "rect_alt": [
+            818,
+            42,
+            14,
+            14
+          ]
         },
         {
           "type": "rect",
@@ -3090,7 +3849,13 @@
           "bg": "#FF18313A",
           "color": "#FF59F0E6",
           "frame": 2,
-          "need_bind": "tank_owned_14"
+          "need_bind": "tank_owned_14",
+          "rect_alt": [
+            851,
+            38,
+            22,
+            22
+          ]
         },
         {
           "type": "rect",
@@ -3101,7 +3866,13 @@
             14
           ],
           "bg": "#FF59F0E6",
-          "need_bind": "tank_full_14"
+          "need_bind": "tank_full_14",
+          "rect_alt": [
+            855,
+            42,
+            14,
+            14
+          ]
         },
         {
           "type": "bar",
@@ -3116,7 +3887,13 @@
           "bg": "#FF18313A",
           "color": "#FF59F0E6",
           "frame": 1,
-          "need_bind": "stats_ready"
+          "need_bind": "stats_ready",
+          "rect_alt": [
+            371,
+            82,
+            502,
+            12
+          ]
         },
         {
           "type": "button",
@@ -3130,7 +3907,13 @@
           "border": 0,
           "bg": "#00000000",
           "color": "#00000000",
-          "on_tap": "toggle_settings"
+          "on_tap": "toggle_settings",
+          "rect_alt": [
+            1232,
+            -12,
+            220,
+            120
+          ]
         },
         {
           "type": "image",
@@ -3141,7 +3924,13 @@
             159
           ],
           "src": "file:arm-cannon/settings-cap-shadow.png",
-          "color": "#FFFFFFFF"
+          "color": "#FFFFFFFF",
+          "rect_alt": [
+            1225,
+            -24,
+            250,
+            159
+          ]
         },
         {
           "type": "image",
@@ -3154,7 +3943,13 @@
           "src": "file:arm-cannon/settings-cap.png",
           "color": "#FFFFFFFF",
           "y_bind": "@flag:settings_open",
-          "y_scale": 5
+          "y_scale": 5,
+          "rect_alt": [
+            1225,
+            -34,
+            250,
+            159
+          ]
         },
         {
           "type": "image",
@@ -3167,7 +3962,13 @@
           "src": "file:settings-gear.png",
           "color": "#FFABD1B7",
           "y_bind": "@flag:settings_open",
-          "y_scale": 5
+          "y_scale": 5,
+          "rect_alt": [
+            1310,
+            18,
+            52,
+            52
+          ]
         },
         {
           "type": "rect",
@@ -3178,7 +3979,13 @@
             2
           ],
           "bg": "#FFABD1B7",
-          "color": "#00000000"
+          "color": "#00000000",
+          "rect_alt": [
+            236,
+            112,
+            967,
+            2
+          ]
         },
         {
           "type": "rect",
@@ -3189,7 +3996,13 @@
             2
           ],
           "bg": "#FFABD1B7",
-          "color": "#00000000"
+          "color": "#00000000",
+          "rect_alt": [
+            236,
+            964,
+            967,
+            2
+          ]
         },
         {
           "type": "image",
@@ -3202,7 +4015,13 @@
           "src": "module:mpr:minimap/empty",
           "src_bind": "map.image_key",
           "color": "#FFFFFFFF",
-          "need_bind": "map_pickups_all"
+          "need_bind": "map_pickups_all",
+          "rect_alt": [
+            230,
+            122,
+            979,
+            834
+          ]
         },
         {
           "type": "image",
@@ -3215,7 +4034,13 @@
           "src": "module:mpr:minimap/empty",
           "src_bind": "map.image_key_none",
           "color": "#FFFFFFFF",
-          "need_bind": "map_pickups_none"
+          "need_bind": "map_pickups_none",
+          "rect_alt": [
+            230,
+            122,
+            979,
+            834
+          ]
         },
         {
           "type": "image",
@@ -3228,7 +4053,13 @@
           "src": "module:mpr:minimap/empty",
           "src_bind": "map.image_key_collected",
           "color": "#FFFFFFFF",
-          "need_bind": "map_pickups_collected"
+          "need_bind": "map_pickups_collected",
+          "rect_alt": [
+            230,
+            122,
+            979,
+            834
+          ]
         },
         {
           "type": "button",
@@ -3243,7 +4074,13 @@
           "bg": "#00000000",
           "color": "#00000000",
           "on_tap": "open_game_map",
-          "need_bind": "map_surface_tap"
+          "need_bind": "map_surface_tap",
+          "rect_alt": [
+            230,
+            122,
+            979,
+            834
+          ]
         },
         {
           "type": "rect",
@@ -3256,7 +4093,13 @@
           "bg": "#FF122D2B",
           "color": "#FFFFC477",
           "frame": 2,
-          "need_bind": "target_popup"
+          "need_bind": "target_popup",
+          "rect_alt": [
+            589,
+            438,
+            611,
+            508
+          ]
         },
         {
           "type": "label",
@@ -3271,7 +4114,14 @@
           "max_lines": 2,
           "text_scale": 4,
           "color": "#FFFFC477",
-          "need_bind": "target_popup"
+          "need_bind": "target_popup",
+          "rect_alt": [
+            605,
+            457,
+            0,
+            0
+          ],
+          "wrap_width_alt": 553
         },
         {
           "type": "rect",
@@ -3282,7 +4132,13 @@
             2
           ],
           "bg": "#FF56391E",
-          "need_bind": "target_popup"
+          "need_bind": "target_popup",
+          "rect_alt": [
+            604,
+            524,
+            581,
+            2
+          ]
         },
         {
           "type": "label",
@@ -3299,7 +4155,13 @@
           "repeat": 2048,
           "repeat_bind": "target.lines",
           "repeat_dy": 36,
-          "need_bind": "target_popup"
+          "need_bind": "target_popup",
+          "rect_alt": [
+            606,
+            540,
+            0,
+            36
+          ]
         },
         {
           "type": "image",
@@ -3316,7 +4178,13 @@
           "repeat_dy": 36,
           "need_bind": "target_popup",
           "hide_bind": "target.punct_on{i}",
-          "keep_min": 1
+          "keep_min": 1,
+          "rect_alt": [
+            606,
+            540,
+            561,
+            20
+          ]
         },
         {
           "type": "rect",
@@ -3329,7 +4197,13 @@
           "bg": "#FF122D2B",
           "color": "#FF59F0E6",
           "frame": 2,
-          "need_bind": "log_visible"
+          "need_bind": "log_visible",
+          "rect_alt": [
+            230,
+            122,
+            979,
+            834
+          ]
         },
         {
           "type": "button",
@@ -3348,7 +4222,13 @@
           "color": "#FFE0F2E5",
           "need_bind": "log_visible",
           "hide_bind": "log.category",
-          "hide_eq": 1
+          "hide_eq": 1,
+          "rect_alt": [
+            250,
+            134,
+            309,
+            54
+          ]
         },
         {
           "type": "button",
@@ -3365,7 +4245,13 @@
           "border": 2,
           "need_bind": "log_category_1",
           "bg": "#FF56391E",
-          "color": "#FFFFC477"
+          "color": "#FFFFC477",
+          "rect_alt": [
+            260,
+            134,
+            302,
+            54
+          ]
         },
         {
           "type": "button",
@@ -3384,7 +4270,13 @@
           "color": "#FFE0F2E5",
           "need_bind": "log_visible",
           "hide_bind": "log.category",
-          "hide_eq": 2
+          "hide_eq": 2,
+          "rect_alt": [
+            566,
+            134,
+            308,
+            54
+          ]
         },
         {
           "type": "button",
@@ -3401,7 +4293,13 @@
           "border": 2,
           "need_bind": "log_category_2",
           "bg": "#FF56391E",
-          "color": "#FFFFC477"
+          "color": "#FFFFC477",
+          "rect_alt": [
+            569,
+            134,
+            302,
+            54
+          ]
         },
         {
           "type": "button",
@@ -3420,7 +4318,13 @@
           "color": "#FFE0F2E5",
           "need_bind": "log_visible",
           "hide_bind": "log.category",
-          "hide_eq": 3
+          "hide_eq": 3,
+          "rect_alt": [
+            881,
+            134,
+            308,
+            54
+          ]
         },
         {
           "type": "button",
@@ -3437,7 +4341,13 @@
           "border": 2,
           "need_bind": "log_category_3",
           "bg": "#FF56391E",
-          "color": "#FFFFC477"
+          "color": "#FFFFC477",
+          "rect_alt": [
+            878,
+            134,
+            301,
+            54
+          ]
         },
         {
           "type": "button",
@@ -3456,7 +4366,13 @@
           "color": "#FFE0F2E5",
           "need_bind": "log_visible",
           "hide_bind": "log.category",
-          "hide_eq": 4
+          "hide_eq": 4,
+          "rect_alt": [
+            250,
+            194,
+            307,
+            54
+          ]
         },
         {
           "type": "button",
@@ -3473,7 +4389,13 @@
           "border": 2,
           "need_bind": "log_category_4",
           "bg": "#FF56391E",
-          "color": "#FFFFC477"
+          "color": "#FFFFC477",
+          "rect_alt": [
+            260,
+            194,
+            302,
+            54
+          ]
         },
         {
           "type": "button",
@@ -3492,7 +4414,13 @@
           "color": "#FFE0F2E5",
           "need_bind": "log_visible",
           "hide_bind": "log.category",
-          "hide_eq": 5
+          "hide_eq": 5,
+          "rect_alt": [
+            566,
+            194,
+            307,
+            54
+          ]
         },
         {
           "type": "button",
@@ -3509,7 +4437,13 @@
           "border": 2,
           "need_bind": "log_category_5",
           "bg": "#FF56391E",
-          "color": "#FFFFC477"
+          "color": "#FFFFC477",
+          "rect_alt": [
+            569,
+            194,
+            302,
+            54
+          ]
         },
         {
           "type": "rect",
@@ -3520,7 +4454,13 @@
             2
           ],
           "bg": "#FFABD1B7",
-          "need_bind": "log_visible"
+          "need_bind": "log_visible",
+          "rect_alt": [
+            256,
+            254,
+            928,
+            2
+          ]
         },
         {
           "type": "button",
@@ -3539,7 +4479,13 @@
           "repeat": 2048,
           "repeat_bind": "log.count",
           "repeat_dy": 100,
-          "need_bind": "log_visible"
+          "need_bind": "log_visible",
+          "rect_alt": [
+            260,
+            270,
+            304,
+            92
+          ]
         },
         {
           "type": "label",
@@ -3558,7 +4504,14 @@
           "repeat": 2048,
           "repeat_bind": "log.count",
           "repeat_dy": 100,
-          "need_bind": "log_visible"
+          "need_bind": "log_visible",
+          "rect_alt": [
+            276,
+            286,
+            0,
+            0
+          ],
+          "wrap_width_alt": 272
         },
         {
           "type": "rect",
@@ -3578,7 +4531,13 @@
           "repeat": 2048,
           "repeat_bind": "log.count",
           "repeat_dy": 100,
-          "need_bind": "log_visible"
+          "need_bind": "log_visible",
+          "rect_alt": [
+            260,
+            270,
+            304,
+            92
+          ]
         },
         {
           "type": "label",
@@ -3600,7 +4559,14 @@
           "repeat": 2048,
           "repeat_bind": "log.count",
           "repeat_dy": 100,
-          "need_bind": "log_visible"
+          "need_bind": "log_visible",
+          "rect_alt": [
+            276,
+            286,
+            0,
+            0
+          ],
+          "wrap_width_alt": 272
         },
         {
           "type": "image",
@@ -3617,7 +4583,13 @@
           "repeat": 2048,
           "repeat_bind": "log.count",
           "repeat_dy": 100,
-          "need_bind": "log_visible"
+          "need_bind": "log_visible",
+          "rect_alt": [
+            276,
+            286,
+            92,
+            20
+          ]
         },
         {
           "type": "label",
@@ -3634,7 +4606,13 @@
           "repeat": 2048,
           "repeat_bind": "log.article_lines",
           "repeat_dy": 36,
-          "need_bind": "log_has_entries"
+          "need_bind": "log_has_entries",
+          "rect_alt": [
+            606,
+            270,
+            0,
+            36
+          ]
         },
         {
           "type": "image",
@@ -3651,7 +4629,13 @@
           "repeat": 2048,
           "repeat_bind": "log.article_lines",
           "repeat_dy": 36,
-          "need_bind": "log_has_entries"
+          "need_bind": "log_has_entries",
+          "rect_alt": [
+            606,
+            270,
+            561,
+            20
+          ]
         },
         {
           "type": "label",
@@ -3665,7 +4649,14 @@
           "wrap_width": 438,
           "text_scale": 4,
           "color": "#FFABD1B7",
-          "need_bind": "log_empty"
+          "need_bind": "log_empty",
+          "rect_alt": [
+            606,
+            270,
+            0,
+            0
+          ],
+          "wrap_width_alt": 540
         },
         {
           "type": "rect",
@@ -3678,7 +4669,13 @@
           "bg": "#FF122D2B",
           "color": "#FF59F0E6",
           "frame": 2,
-          "need_bind": "inv_visible"
+          "need_bind": "inv_visible",
+          "rect_alt": [
+            230,
+            122,
+            979,
+            834
+          ]
         },
         {
           "type": "button",
@@ -3697,7 +4694,13 @@
           "color": "#FFE0F2E5",
           "need_bind": "inv_visible",
           "hide_bind": "inv.category",
-          "hide_eq": 1
+          "hide_eq": 1,
+          "rect_alt": [
+            250,
+            134,
+            309,
+            54
+          ]
         },
         {
           "type": "button",
@@ -3714,7 +4717,13 @@
           "border": 2,
           "need_bind": "inv_category_1",
           "bg": "#FF56391E",
-          "color": "#FFFFC477"
+          "color": "#FFFFC477",
+          "rect_alt": [
+            260,
+            134,
+            302,
+            54
+          ]
         },
         {
           "type": "button",
@@ -3733,7 +4742,13 @@
           "color": "#FFE0F2E5",
           "need_bind": "inv_visible",
           "hide_bind": "inv.category",
-          "hide_eq": 2
+          "hide_eq": 2,
+          "rect_alt": [
+            566,
+            134,
+            308,
+            54
+          ]
         },
         {
           "type": "button",
@@ -3750,7 +4765,13 @@
           "border": 2,
           "need_bind": "inv_category_2",
           "bg": "#FF56391E",
-          "color": "#FFFFC477"
+          "color": "#FFFFC477",
+          "rect_alt": [
+            569,
+            134,
+            302,
+            54
+          ]
         },
         {
           "type": "button",
@@ -3769,7 +4790,13 @@
           "color": "#FFE0F2E5",
           "need_bind": "inv_visible",
           "hide_bind": "inv.category",
-          "hide_eq": 3
+          "hide_eq": 3,
+          "rect_alt": [
+            881,
+            134,
+            308,
+            54
+          ]
         },
         {
           "type": "button",
@@ -3786,7 +4813,13 @@
           "border": 2,
           "need_bind": "inv_category_3",
           "bg": "#FF56391E",
-          "color": "#FFFFC477"
+          "color": "#FFFFC477",
+          "rect_alt": [
+            878,
+            134,
+            301,
+            54
+          ]
         },
         {
           "type": "button",
@@ -3805,7 +4838,13 @@
           "color": "#FFE0F2E5",
           "need_bind": "inv_visible",
           "hide_bind": "inv.category",
-          "hide_eq": 4
+          "hide_eq": 4,
+          "rect_alt": [
+            250,
+            194,
+            309,
+            54
+          ]
         },
         {
           "type": "button",
@@ -3822,7 +4861,13 @@
           "border": 2,
           "need_bind": "inv_category_4",
           "bg": "#FF56391E",
-          "color": "#FFFFC477"
+          "color": "#FFFFC477",
+          "rect_alt": [
+            260,
+            194,
+            303,
+            54
+          ]
         },
         {
           "type": "button",
@@ -3841,7 +4886,13 @@
           "color": "#FFE0F2E5",
           "need_bind": "inv_visible",
           "hide_bind": "inv.category",
-          "hide_eq": 5
+          "hide_eq": 5,
+          "rect_alt": [
+            566,
+            194,
+            308,
+            54
+          ]
         },
         {
           "type": "button",
@@ -3858,7 +4909,13 @@
           "border": 2,
           "need_bind": "inv_category_5",
           "bg": "#FF56391E",
-          "color": "#FFFFC477"
+          "color": "#FFFFC477",
+          "rect_alt": [
+            579,
+            194,
+            282,
+            54
+          ]
         },
         {
           "type": "button",
@@ -3877,7 +4934,13 @@
           "color": "#FFE0F2E5",
           "need_bind": "inv_visible",
           "hide_bind": "inv.category",
-          "hide_eq": 6
+          "hide_eq": 6,
+          "rect_alt": [
+            881,
+            194,
+            308,
+            54
+          ]
         },
         {
           "type": "button",
@@ -3894,7 +4957,13 @@
           "border": 2,
           "need_bind": "inv_category_6",
           "bg": "#FF56391E",
-          "color": "#FFFFC477"
+          "color": "#FFFFC477",
+          "rect_alt": [
+            878,
+            194,
+            301,
+            54
+          ]
         },
         {
           "type": "rect",
@@ -3905,7 +4974,13 @@
             2
           ],
           "bg": "#FFABD1B7",
-          "need_bind": "inv_visible"
+          "need_bind": "inv_visible",
+          "rect_alt": [
+            256,
+            254,
+            928,
+            2
+          ]
         },
         {
           "type": "button",
@@ -3924,7 +4999,13 @@
           "repeat": 64,
           "repeat_bind": "inv.count",
           "repeat_dy": 100,
-          "need_bind": "inv_visible"
+          "need_bind": "inv_visible",
+          "rect_alt": [
+            260,
+            270,
+            304,
+            92
+          ]
         },
         {
           "type": "label",
@@ -3943,7 +5024,14 @@
           "repeat": 64,
           "repeat_bind": "inv.count",
           "repeat_dy": 100,
-          "need_bind": "inv_visible"
+          "need_bind": "inv_visible",
+          "rect_alt": [
+            276,
+            286,
+            0,
+            0
+          ],
+          "wrap_width_alt": 272
         },
         {
           "type": "rect",
@@ -3963,7 +5051,13 @@
           "repeat": 64,
           "repeat_bind": "inv.count",
           "repeat_dy": 100,
-          "need_bind": "inv_visible"
+          "need_bind": "inv_visible",
+          "rect_alt": [
+            260,
+            270,
+            304,
+            92
+          ]
         },
         {
           "type": "label",
@@ -3985,7 +5079,14 @@
           "repeat": 64,
           "repeat_bind": "inv.count",
           "repeat_dy": 100,
-          "need_bind": "inv_visible"
+          "need_bind": "inv_visible",
+          "rect_alt": [
+            276,
+            286,
+            0,
+            0
+          ],
+          "wrap_width_alt": 272
         },
         {
           "type": "image",
@@ -4002,7 +5103,13 @@
           "repeat": 64,
           "repeat_bind": "inv.count",
           "repeat_dy": 100,
-          "need_bind": "inv_visible"
+          "need_bind": "inv_visible",
+          "rect_alt": [
+            276,
+            286,
+            92,
+            20
+          ]
         },
         {
           "type": "label",
@@ -4019,7 +5126,13 @@
           "repeat": 64,
           "repeat_bind": "inv.lines",
           "repeat_dy": 36,
-          "need_bind": "inv_has_entries"
+          "need_bind": "inv_has_entries",
+          "rect_alt": [
+            606,
+            270,
+            0,
+            36
+          ]
         },
         {
           "type": "image",
@@ -4036,7 +5149,13 @@
           "repeat": 64,
           "repeat_bind": "inv.lines",
           "repeat_dy": 36,
-          "need_bind": "inv_has_entries"
+          "need_bind": "inv_has_entries",
+          "rect_alt": [
+            606,
+            270,
+            561,
+            20
+          ]
         },
         {
           "type": "label",
@@ -4050,7 +5169,14 @@
           "wrap_width": 438,
           "text_scale": 4,
           "color": "#FFABD1B7",
-          "need_bind": "inv_empty"
+          "need_bind": "inv_empty",
+          "rect_alt": [
+            606,
+            270,
+            0,
+            0
+          ],
+          "wrap_width_alt": 540
         },
         {
           "type": "label",
@@ -4063,7 +5189,13 @@
           "text": "Show item pickups",
           "text_scale": 3,
           "color": "#FFFFFFFF",
-          "need_bind": "@flag:settings_open"
+          "need_bind": "@flag:settings_open",
+          "rect_alt": [
+            266,
+            162,
+            0,
+            0
+          ]
         },
         {
           "type": "button",
@@ -4080,7 +5212,13 @@
           "bg": "#FF345240",
           "color": "#FFABD1B7",
           "on_tap": "pickups_none",
-          "need_bind": "@flag:settings_open"
+          "need_bind": "@flag:settings_open",
+          "rect_alt": [
+            543,
+            140,
+            206,
+            60
+          ]
         },
         {
           "type": "rect",
@@ -4093,7 +5231,13 @@
           "bg": "#00000000",
           "color": "#FFFFB27A",
           "frame": 3,
-          "need_bind": "settings_pickups_none"
+          "need_bind": "settings_pickups_none",
+          "rect_alt": [
+            543,
+            140,
+            206,
+            60
+          ]
         },
         {
           "type": "button",
@@ -4110,7 +5254,13 @@
           "bg": "#FF345240",
           "color": "#FFABD1B7",
           "on_tap": "pickups_collected",
-          "need_bind": "@flag:settings_open"
+          "need_bind": "@flag:settings_open",
+          "rect_alt": [
+            755,
+            140,
+            206,
+            60
+          ]
         },
         {
           "type": "rect",
@@ -4123,7 +5273,13 @@
           "bg": "#00000000",
           "color": "#FFFFB27A",
           "frame": 3,
-          "need_bind": "settings_pickups_collected"
+          "need_bind": "settings_pickups_collected",
+          "rect_alt": [
+            755,
+            140,
+            206,
+            60
+          ]
         },
         {
           "type": "button",
@@ -4140,7 +5296,13 @@
           "bg": "#FF345240",
           "color": "#FFABD1B7",
           "on_tap": "pickups_all",
-          "need_bind": "@flag:settings_open"
+          "need_bind": "@flag:settings_open",
+          "rect_alt": [
+            967,
+            140,
+            206,
+            60
+          ]
         },
         {
           "type": "rect",
@@ -4153,7 +5315,13 @@
           "bg": "#00000000",
           "color": "#FFFFB27A",
           "frame": 3,
-          "need_bind": "settings_pickups_all"
+          "need_bind": "settings_pickups_all",
+          "rect_alt": [
+            967,
+            140,
+            206,
+            60
+          ]
         },
         {
           "type": "label",
@@ -4166,7 +5334,13 @@
           "text": "Lock-on Log Book popup",
           "text_scale": 3,
           "color": "#FFFFFFFF",
-          "need_bind": "@flag:settings_open"
+          "need_bind": "@flag:settings_open",
+          "rect_alt": [
+            266,
+            243,
+            0,
+            0
+          ]
         },
         {
           "type": "button",
@@ -4183,7 +5357,13 @@
           "bg": "#FF345240",
           "color": "#FFABD1B7",
           "on_tap": "toggle_target_popup",
-          "need_bind": "target_popup_setting_off"
+          "need_bind": "target_popup_setting_off",
+          "rect_alt": [
+            986,
+            222,
+            187,
+            60
+          ]
         },
         {
           "type": "button",
@@ -4200,7 +5380,13 @@
           "bg": "#FF56391E",
           "color": "#FFFFC477",
           "on_tap": "toggle_target_popup",
-          "need_bind": "target_popup_setting_on"
+          "need_bind": "target_popup_setting_on",
+          "rect_alt": [
+            986,
+            222,
+            187,
+            60
+          ]
         },
         {
           "type": "label",
@@ -4213,7 +5399,13 @@
           "text": "Bottom Screen Max FPS",
           "text_scale": 3,
           "color": "#FFFFFFFF",
-          "need_bind": "@flag:settings_open"
+          "need_bind": "@flag:settings_open",
+          "rect_alt": [
+            266,
+            325,
+            0,
+            0
+          ]
         },
         {
           "type": "button",
@@ -4230,7 +5422,13 @@
           "bg": "#FF345240",
           "color": "#FFABD1B7",
           "on_tap": "map_fps_5",
-          "need_bind": "@flag:settings_open"
+          "need_bind": "@flag:settings_open",
+          "rect_alt": [
+            737,
+            304,
+            103,
+            60
+          ]
         },
         {
           "type": "rect",
@@ -4243,7 +5441,13 @@
           "bg": "#00000000",
           "color": "#FFFFB27A",
           "frame": 3,
-          "need_bind": "settings_map_fps_5"
+          "need_bind": "settings_map_fps_5",
+          "rect_alt": [
+            737,
+            304,
+            103,
+            60
+          ]
         },
         {
           "type": "button",
@@ -4260,7 +5464,13 @@
           "bg": "#FF345240",
           "color": "#FFABD1B7",
           "on_tap": "map_fps_10",
-          "need_bind": "@flag:settings_open"
+          "need_bind": "@flag:settings_open",
+          "rect_alt": [
+            848,
+            304,
+            103,
+            60
+          ]
         },
         {
           "type": "rect",
@@ -4273,7 +5483,13 @@
           "bg": "#00000000",
           "color": "#FFFFB27A",
           "frame": 3,
-          "need_bind": "settings_map_fps_10"
+          "need_bind": "settings_map_fps_10",
+          "rect_alt": [
+            848,
+            304,
+            103,
+            60
+          ]
         },
         {
           "type": "button",
@@ -4290,7 +5506,13 @@
           "bg": "#FF345240",
           "color": "#FFABD1B7",
           "on_tap": "map_fps_15",
-          "need_bind": "@flag:settings_open"
+          "need_bind": "@flag:settings_open",
+          "rect_alt": [
+            959,
+            304,
+            103,
+            60
+          ]
         },
         {
           "type": "rect",
@@ -4303,7 +5525,13 @@
           "bg": "#00000000",
           "color": "#FFFFB27A",
           "frame": 3,
-          "need_bind": "settings_map_fps_15"
+          "need_bind": "settings_map_fps_15",
+          "rect_alt": [
+            959,
+            304,
+            103,
+            60
+          ]
         },
         {
           "type": "button",
@@ -4320,7 +5548,13 @@
           "bg": "#FF345240",
           "color": "#FFABD1B7",
           "on_tap": "map_fps_20",
-          "need_bind": "@flag:settings_open"
+          "need_bind": "@flag:settings_open",
+          "rect_alt": [
+            1070,
+            304,
+            103,
+            60
+          ]
         },
         {
           "type": "rect",
@@ -4333,7 +5567,13 @@
           "bg": "#00000000",
           "color": "#FFFFB27A",
           "frame": 3,
-          "need_bind": "settings_map_fps_20"
+          "need_bind": "settings_map_fps_20",
+          "rect_alt": [
+            1070,
+            304,
+            103,
+            60
+          ]
         },
         {
           "type": "button",
@@ -4350,7 +5590,13 @@
           "bg": "#FF345240",
           "color": "#FFABD1B7",
           "on_tap": "show_main_menu",
-          "need_bind": "@flag:settings_open"
+          "need_bind": "@flag:settings_open",
+          "rect_alt": [
+            266,
+            872,
+            299,
+            60
+          ]
         },
         {
           "type": "button",
@@ -4367,7 +5613,13 @@
           "bg": "#FF3C5B49",
           "color": "#FFABD1B7",
           "on_tap": "open_inventory",
-          "need_bind": "inventory_tab_inactive"
+          "need_bind": "inventory_tab_inactive",
+          "rect_alt": [
+            230,
+            974,
+            324,
+            84
+          ]
         },
         {
           "type": "button",
@@ -4383,7 +5635,13 @@
           "border": 2,
           "bg": "#FF56391E",
           "color": "#FFFFC477",
-          "need_bind": "inventory_tab_active"
+          "need_bind": "inventory_tab_active",
+          "rect_alt": [
+            230,
+            974,
+            324,
+            84
+          ]
         },
         {
           "type": "button",
@@ -4399,7 +5657,13 @@
           "border": 2,
           "bg": "#FF56391E",
           "color": "#FFFFC477",
-          "need_bind": "!@flag:log_open"
+          "need_bind": "!@flag:log_open",
+          "rect_alt": [
+            564,
+            974,
+            294,
+            84
+          ]
         },
         {
           "type": "button",
@@ -4416,7 +5680,13 @@
           "bg": "#FF3C5B49",
           "color": "#FFABD1B7",
           "on_tap": "close_log_book",
-          "need_bind": "@flag:log_open"
+          "need_bind": "@flag:log_open",
+          "rect_alt": [
+            564,
+            974,
+            294,
+            84
+          ]
         },
         {
           "type": "button",
@@ -4433,7 +5703,13 @@
           "bg": "#FF3C5B49",
           "color": "#FFABD1B7",
           "on_tap": "open_log_book",
-          "need_bind": "log_tab_inactive"
+          "need_bind": "log_tab_inactive",
+          "rect_alt": [
+            868,
+            974,
+            341,
+            84
+          ]
         },
         {
           "type": "button",
@@ -4449,7 +5725,13 @@
           "border": 2,
           "bg": "#FF56391E",
           "color": "#FFFFC477",
-          "need_bind": "log_tab_active"
+          "need_bind": "log_tab_active",
+          "rect_alt": [
+            868,
+            974,
+            341,
+            84
+          ]
         },
         {
           "type": "button",
@@ -4529,7 +5811,13 @@
           "color": "#00000000",
           "x_bind": "beam.seam_x",
           "on_tap": "beam_power_default",
-          "need_bind": "power_beam_owned_default"
+          "need_bind": "power_beam_owned_default",
+          "rect_alt": [
+            1232,
+            120,
+            220,
+            202
+          ]
         },
         {
           "type": "button",
@@ -4545,7 +5833,13 @@
           "color": "#00000000",
           "x_bind": "beam.seam_x",
           "on_tap": "beam_wave_default",
-          "need_bind": "wave_beam_owned_default"
+          "need_bind": "wave_beam_owned_default",
+          "rect_alt": [
+            1232,
+            332,
+            220,
+            202
+          ]
         },
         {
           "type": "button",
@@ -4561,7 +5855,13 @@
           "color": "#00000000",
           "x_bind": "beam.seam_x",
           "on_tap": "beam_ice_default",
-          "need_bind": "ice_beam_owned_default"
+          "need_bind": "ice_beam_owned_default",
+          "rect_alt": [
+            1232,
+            544,
+            220,
+            202
+          ]
         },
         {
           "type": "button",
@@ -4577,7 +5877,13 @@
           "color": "#00000000",
           "x_bind": "beam.seam_x",
           "on_tap": "beam_plasma_default",
-          "need_bind": "plasma_beam_owned_default"
+          "need_bind": "plasma_beam_owned_default",
+          "rect_alt": [
+            1232,
+            756,
+            220,
+            202
+          ]
         },
         {
           "type": "button",
@@ -4657,7 +5963,13 @@
           "color": "#00000000",
           "x_bind": "beam.seam_x",
           "on_tap": "beam_power_swapped",
-          "need_bind": "power_beam_owned_swapped"
+          "need_bind": "power_beam_owned_swapped",
+          "rect_alt": [
+            1232,
+            120,
+            220,
+            202
+          ]
         },
         {
           "type": "button",
@@ -4673,7 +5985,13 @@
           "color": "#00000000",
           "x_bind": "beam.seam_x",
           "on_tap": "beam_wave_swapped",
-          "need_bind": "wave_beam_owned_swapped"
+          "need_bind": "wave_beam_owned_swapped",
+          "rect_alt": [
+            1232,
+            332,
+            220,
+            202
+          ]
         },
         {
           "type": "button",
@@ -4689,7 +6007,13 @@
           "color": "#00000000",
           "x_bind": "beam.seam_x",
           "on_tap": "beam_ice_swapped",
-          "need_bind": "ice_beam_owned_swapped"
+          "need_bind": "ice_beam_owned_swapped",
+          "rect_alt": [
+            1232,
+            544,
+            220,
+            202
+          ]
         },
         {
           "type": "button",
@@ -4705,7 +6029,13 @@
           "color": "#00000000",
           "x_bind": "beam.seam_x",
           "on_tap": "beam_plasma_swapped",
-          "need_bind": "plasma_beam_owned_swapped"
+          "need_bind": "plasma_beam_owned_swapped",
+          "rect_alt": [
+            1232,
+            756,
+            220,
+            202
+          ]
         },
         {
           "type": "image",
@@ -4831,7 +6161,13 @@
           "color": "#FFFFFFFF",
           "flip_x": true,
           "need_bind": "power_beam_owned",
-          "x_bind": "beam.seam_x"
+          "x_bind": "beam.seam_x",
+          "rect_alt": [
+            1224,
+            113,
+            240,
+            233
+          ]
         },
         {
           "type": "image",
@@ -4847,7 +6183,13 @@
           "need_bind": "power_beam_owned",
           "y_bind": "power_beam_selected",
           "y_scale": 5,
-          "x_bind": "beam.seam_x"
+          "x_bind": "beam.seam_x",
+          "rect_alt": [
+            1224,
+            103,
+            240,
+            233
+          ]
         },
         {
           "type": "image",
@@ -4861,7 +6203,13 @@
           "color": "#FFFFFFFF",
           "flip_x": true,
           "need_bind": "wave_beam_owned",
-          "x_bind": "beam.seam_x"
+          "x_bind": "beam.seam_x",
+          "rect_alt": [
+            1224,
+            325,
+            240,
+            233
+          ]
         },
         {
           "type": "image",
@@ -4877,7 +6225,13 @@
           "need_bind": "wave_beam_owned",
           "y_bind": "wave_beam_selected",
           "y_scale": 5,
-          "x_bind": "beam.seam_x"
+          "x_bind": "beam.seam_x",
+          "rect_alt": [
+            1224,
+            315,
+            240,
+            233
+          ]
         },
         {
           "type": "image",
@@ -4891,7 +6245,13 @@
           "color": "#FFFFFFFF",
           "flip_x": true,
           "need_bind": "ice_beam_owned",
-          "x_bind": "beam.seam_x"
+          "x_bind": "beam.seam_x",
+          "rect_alt": [
+            1224,
+            537,
+            240,
+            233
+          ]
         },
         {
           "type": "image",
@@ -4907,7 +6267,13 @@
           "need_bind": "ice_beam_owned",
           "y_bind": "ice_beam_selected",
           "y_scale": 5,
-          "x_bind": "beam.seam_x"
+          "x_bind": "beam.seam_x",
+          "rect_alt": [
+            1224,
+            527,
+            240,
+            233
+          ]
         },
         {
           "type": "image",
@@ -4921,7 +6287,13 @@
           "color": "#FFFFFFFF",
           "flip_x": true,
           "need_bind": "plasma_beam_owned",
-          "x_bind": "beam.seam_x"
+          "x_bind": "beam.seam_x",
+          "rect_alt": [
+            1224,
+            749,
+            240,
+            233
+          ]
         },
         {
           "type": "image",
@@ -4937,7 +6309,13 @@
           "need_bind": "plasma_beam_owned",
           "y_bind": "plasma_beam_selected",
           "y_scale": 5,
-          "x_bind": "beam.seam_x"
+          "x_bind": "beam.seam_x",
+          "rect_alt": [
+            1224,
+            739,
+            240,
+            233
+          ]
         },
         {
           "type": "image",
@@ -5096,7 +6474,13 @@
           "need_bind": "power_beam_owned",
           "y_bind": "power_beam_selected",
           "y_scale": 5,
-          "x_bind": "beam.seam_x"
+          "x_bind": "beam.seam_x",
+          "rect_alt": [
+            1290,
+            157,
+            104,
+            104
+          ]
         },
         {
           "type": "image",
@@ -5117,7 +6501,13 @@
           "need_bind": "power_beam_owned",
           "y_bind": "power_beam_selected",
           "y_scale": 5,
-          "x_bind": "beam.seam_x"
+          "x_bind": "beam.seam_x",
+          "rect_alt": [
+            1290,
+            161,
+            104,
+            104
+          ]
         },
         {
           "type": "image",
@@ -5132,7 +6522,13 @@
           "need_bind": "wave_beam_owned",
           "y_bind": "wave_beam_selected",
           "y_scale": 5,
-          "x_bind": "beam.seam_x"
+          "x_bind": "beam.seam_x",
+          "rect_alt": [
+            1290,
+            369,
+            104,
+            104
+          ]
         },
         {
           "type": "image",
@@ -5153,7 +6549,13 @@
           "need_bind": "wave_beam_owned",
           "y_bind": "wave_beam_selected",
           "y_scale": 5,
-          "x_bind": "beam.seam_x"
+          "x_bind": "beam.seam_x",
+          "rect_alt": [
+            1290,
+            373,
+            104,
+            104
+          ]
         },
         {
           "type": "image",
@@ -5168,7 +6570,13 @@
           "need_bind": "ice_beam_owned",
           "y_bind": "ice_beam_selected",
           "y_scale": 5,
-          "x_bind": "beam.seam_x"
+          "x_bind": "beam.seam_x",
+          "rect_alt": [
+            1290,
+            581,
+            104,
+            104
+          ]
         },
         {
           "type": "image",
@@ -5189,7 +6597,13 @@
           "need_bind": "ice_beam_owned",
           "y_bind": "ice_beam_selected",
           "y_scale": 5,
-          "x_bind": "beam.seam_x"
+          "x_bind": "beam.seam_x",
+          "rect_alt": [
+            1290,
+            585,
+            104,
+            104
+          ]
         },
         {
           "type": "image",
@@ -5204,7 +6618,13 @@
           "need_bind": "plasma_beam_owned",
           "y_bind": "plasma_beam_selected",
           "y_scale": 5,
-          "x_bind": "beam.seam_x"
+          "x_bind": "beam.seam_x",
+          "rect_alt": [
+            1290,
+            793,
+            104,
+            104
+          ]
         },
         {
           "type": "image",
@@ -5225,7 +6645,13 @@
           "need_bind": "plasma_beam_owned",
           "y_bind": "plasma_beam_selected",
           "y_scale": 5,
-          "x_bind": "beam.seam_x"
+          "x_bind": "beam.seam_x",
+          "rect_alt": [
+            1290,
+            797,
+            104,
+            104
+          ]
         },
         {
           "type": "image",
@@ -5291,7 +6717,13 @@
           "color": "#FFFFFFFF",
           "flip_x": true,
           "need_bind": "!power_beam_owned",
-          "x_bind": "beam.seam_x"
+          "x_bind": "beam.seam_x",
+          "rect_alt": [
+            1307,
+            197,
+            70,
+            48
+          ]
         },
         {
           "type": "image",
@@ -5305,7 +6737,13 @@
           "color": "#FFFFFFFF",
           "flip_x": true,
           "need_bind": "!wave_beam_owned",
-          "x_bind": "beam.seam_x"
+          "x_bind": "beam.seam_x",
+          "rect_alt": [
+            1307,
+            409,
+            70,
+            48
+          ]
         },
         {
           "type": "image",
@@ -5319,7 +6757,13 @@
           "color": "#FFFFFFFF",
           "flip_x": true,
           "need_bind": "!ice_beam_owned",
-          "x_bind": "beam.seam_x"
+          "x_bind": "beam.seam_x",
+          "rect_alt": [
+            1307,
+            621,
+            70,
+            48
+          ]
         },
         {
           "type": "image",
@@ -5333,7 +6777,13 @@
           "color": "#FFFFFFFF",
           "flip_x": true,
           "need_bind": "!plasma_beam_owned",
-          "x_bind": "beam.seam_x"
+          "x_bind": "beam.seam_x",
+          "rect_alt": [
+            1307,
+            833,
+            70,
+            48
+          ]
         },
         {
           "type": "image",
@@ -5347,7 +6797,13 @@
           "flip_y": true,
           "x_bind": "missile_capacity_extra_digits",
           "x_scale": -56,
-          "need_bind": "missile_ammo_visible"
+          "need_bind": "missile_ammo_visible",
+          "rect_alt": [
+            1048,
+            39,
+            33,
+            45
+          ]
         },
         {
           "type": "label",
@@ -5361,7 +6817,13 @@
           "text_scale": 7,
           "align": "right",
           "color": "#FFFFFFFF",
-          "need_bind": "missile_ammo_visible"
+          "need_bind": "missile_ammo_visible",
+          "rect_alt": [
+            1213,
+            45,
+            0,
+            0
+          ]
         },
         {
           "type": "image",
@@ -5373,7 +6835,13 @@
           ],
           "src": "module:mpr:ammo-icon/power-bomb",
           "flip_y": true,
-          "need_bind": "power_bomb_ammo_visible"
+          "need_bind": "power_bomb_ammo_visible",
+          "rect_alt": [
+            1023,
+            27,
+            68,
+            68
+          ]
         },
         {
           "type": "value",
@@ -5389,7 +6857,13 @@
           "text_scale": 7,
           "align": "right",
           "color": "#FFFFFFFF",
-          "need_bind": "power_bomb_ammo_visible"
+          "need_bind": "power_bomb_ammo_visible",
+          "rect_alt": [
+            1213,
+            45,
+            0,
+            0
+          ]
         }
       ]
     }
