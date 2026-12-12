@@ -300,9 +300,9 @@ function recomputeDerived(isWide = false) {
         v = evalExpr(d.expr, isWide);
         if (d.floor) v = Math.floor(v);
         else if (d.round) v = Math.round(v);
-      } else if ('terms' in d) {
+      } else if ('terms' in d || 'add' in d) {
         v = Number(d.add || 0);
-        for (const t of d.terms) {
+        for (const t of (d.terms || [])) {
           if (typeof t === 'string') v += getNum(t, isWide);
           else if (Array.isArray(t)) v += getNum(String(t[0]), isWide) * Number(t[1]);
           else if (t && typeof t === 'object') v += getNum(String(t.point), isWide) * Number(t.factor ?? 1);
@@ -349,7 +349,10 @@ const MOCK_PRESETS = {
       'floor.num': 3, 'floor.name_ok': 1, 'items.count': 12,
     },
     texts: {
-      'floor.name': 'Caves I', 'eid.title': 'Cricket\'s Head',
+      'floor.name': 'Caves I', 'time.text': '14:22', 'pk.0.name': 'The Fool',
+      'st.speed': '1.15', 'st.tears': '2.73', 'st.damage': '4.80',
+      'st.range': '6.50', 'st.shot': '1.00', 'st.luck': '2.00',
+      'eid.title': 'Cricket\'s Head',
       'eid.desc': '↑ +0.5 Damage Up · ×1.5 Damage Multiplier',
     },
     chips: [
@@ -390,7 +393,7 @@ const MOCK_PRESETS = {
   },
   DragonQuest3HD2D: {
     vals: {
-      'module_error': 0, 'dq3_wp_ok': 1, 'dq3.pp.on': 1, 'dq3.b.m_party': 1, 'dq3.b.m_enemy': 1,
+      'module_error': 0, 'dq3_wp_ok': 1, 'dq3.pp.on': 0, 'dq3.b.m_party': 1, 'dq3.b.m_enemy': 0,
       'dq3.p0.on': 1, 'dq3.p1.on': 1, 'dq3.p2.on': 1, 'dq3.p3.on': 1,
       'dq3.bp0.on': 1, 'dq3.bp1.on': 1, 'dq3.bp2.on': 1, 'dq3.bp3.on': 1,
       'dq3.gold': 12480,
@@ -494,6 +497,8 @@ const MOCK_PRESETS = {
     vals: {
       'dgn_not_in_dungeon': 1, 'dgn_in_mapped': 0, 'pin_panel': 0, 'pin_panel_open_here': 0,
       'map_vis': 0, 'rupees': 485, 'hearts': 10, 'hearts_max': 14, 'bombs': 20, 'arrows': 30,
+      'dgn_mcx_2_f0': 460, 'dgn_mcy_2_f0': 480, 'dgn_mcx_0_f0': 460, 'dgn_mcy_0_f0': 480,
+      'dgn_mcx_1_f0': 460, 'dgn_mcy_1_f0': 480,
     },
     texts: { 'area_name': 'Mabe Village' },
     chips: [
@@ -600,7 +605,7 @@ const MOCK_PRESETS = {
   },
   StarOceanTheSecondStoryR: {
     vals: {
-      'so2r.ok': 1, 'so2r.bt.on': 1, 'so2r.s.p0': 1, 'so2r.s.p1': 1, 'so2r.s.p2': 1, 'so2r.s.p3': 1,
+      'so2r.ok': 1, 'so2r.bt.on': 1, 'so2r.v.det': 0, 'so2r.s.p0': 1, 'so2r.s.p1': 0, 'so2r.s.p2': 0, 'so2r.s.p3': 0,
       'so2r.bon0': 1, 'so2r.bon1': 1, 'so2r.bon2': 1, 'so2r.s.st0on': 1,
       'so2r.ro0': 1, 'so2r.ro1': 1, 'so2r.ro2': 1, 'so2r.ro3': 1,
     },
@@ -1282,26 +1287,29 @@ function drawProceduralArt(ctx, src, x, y, w, h, color, flipX, flipY) {
     }
   }
 
-  // Generic styled art (cohesive dark/game-toned panels & icons)
+  // Generic styled art (subtle cohesive dark-tinted panels & icon frames)
   const isFullBg = w >= 1100 && h >= 500;
   if (isFullBg) {
     const hue = hashHue(src);
     const g = ctx.createLinearGradient(x, y, x + w, y + h);
-    g.addColorStop(0, `hsl(${hue}, 24%, 17%)`); g.addColorStop(1, `hsl(${(hue + 25) % 360}, 28%, 11%)`);
+    g.addColorStop(0, `hsl(${hue}, 18%, 15%)`); g.addColorStop(1, `hsl(${(hue + 20) % 360}, 20%, 10%)`);
     ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
   } else if (w <= 150 && h <= 150 && Math.abs(w - h) <= 32) {
     const hue = hashHue(src);
-    ctx.fillStyle = `hsla(${hue}, 54%, 42%, 0.9)`;
-    ctx.beginPath(); ctx.arc(x+w/2, y+h/2, Math.min(w,h)*0.42, 0, Math.PI*2); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 2; ctx.stroke();
-    const short = src.split('/').slice(-1)[0].split('#').slice(-1)[0].replace(/\^[a-z]$/i, '').slice(0, 6);
-    ctx.fillStyle = '#fff'; ctx.font = `700 ${Math.max(10, Math.min(17, Math.floor(h*0.28)))}px system-ui`;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(short, x+w/2, y+h/2, w - 6);
+    const rad = Math.min(w, h) * 0.22;
+    ctx.fillStyle = `hsla(${hue}, 26%, 24%, 0.72)`;
+    ctx.beginPath(); ctx.roundRect(x+2, y+2, Math.max(2, w-4), Math.max(2, h-4), rad); ctx.fill();
+    ctx.strokeStyle = `hsla(${hue}, 38%, 62%, 0.45)`; ctx.lineWidth = 1.5; ctx.stroke();
+    if (w >= 34 && h >= 34) {
+      const short = src.split('/').slice(-1)[0].split('#').slice(-1)[0].replace(/\^[a-z]$/i, '').slice(0, 6);
+      ctx.fillStyle = 'rgba(230,237,243,0.75)'; ctx.font = `600 ${Math.max(10, Math.min(14, Math.floor(h*0.24)))}px system-ui`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(short, x+w/2, y+h/2, w - 8);
+    }
   } else {
     const hue = hashHue(src);
-    ctx.fillStyle = `hsla(${hue}, 28%, 24%, 0.78)`;
-    ctx.beginPath(); ctx.roundRect(x+1, y+1, Math.max(2, w-2), Math.max(2, h-2), Math.min(12, Math.min(w,h)*0.22)); ctx.fill();
-    ctx.strokeStyle = `hsla(${hue}, 42%, 58%, 0.45)`; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = `hsla(${hue}, 20%, 20%, 0.70)`;
+    ctx.beginPath(); ctx.roundRect(x+1, y+1, Math.max(2, w-2), Math.max(2, h-2), Math.min(10, Math.min(w,h)*0.20)); ctx.fill();
+    ctx.strokeStyle = `hsla(${hue}, 30%, 52%, 0.35)`; ctx.lineWidth = 1.5; ctx.stroke();
   }
   ctx.restore();
 }
@@ -1551,26 +1559,36 @@ function drawCanvas(canvas, isWide) {
         }
         if (txt) {
           txt = decodeFontRoles(txt);
+          // Strip {c:#AARRGGBB}...{/c} color_markup tags cleanly (use first tag color if present)
+          let markupColor = null;
+          if (txt.includes('{c:')) {
+            const cm = txt.match(/\{c:(#[0-9A-Fa-f]{6,8})\}/);
+            if (cm) markupColor = cm[1];
+            txt = txt.replace(/\{c:#[0-9A-Fa-f]{6,8}\}/g, '').replace(/\{\/c\}/g, '');
+          }
           ctx.font = `700 ${sp}px system-ui`;
           const align = w.align || 'left';
           ctx.textAlign = align === 'center' ? 'center' : (align === 'right' ? 'right' : 'left');
           ctx.textBaseline = 'top';
-          const tx = align === 'center' && rw > 0 ? x + rw/2 : (align === 'right' && rw > 0 ? x + rw : x);
-          const maxW = (isWide && w.wrap_width_alt) ? w.wrap_width_alt : (w.wrap_width || (rw > 20 ? rw : undefined));
+          // 1:1 with Eden Duo: label/value ALWAYS anchor directly at rect[0] (x) for left/center/right!
+          const tx = x;
+          const ty = w.text_center_h > 0 ? y + Math.max(0, (Number(w.text_center_h) - sp) / 2) : y;
+          const maxW = (isWide && w.wrap_width_alt) ? w.wrap_width_alt : (w.wrap_width || undefined);
           if (w.auto_w && w.bg) {
-            const tw = Math.min(maxW || 9999, ctx.measureText(txt).width) + 20;
-            const bx = align === 'center' ? tx - tw/2 : (align === 'right' ? tx - tw : tx - 10);
+            const pad = Number(w.pad || 10);
+            const tw = Math.min(maxW || 9999, ctx.measureText(txt).width) + pad * 2;
+            const bx = align === 'center' ? tx - tw/2 : (align === 'right' ? tx - tw : tx - pad);
             ctx.fillStyle = argbCss(w.bg);
-            ctx.beginPath(); ctx.roundRect(bx, y - 4, tw, sp + 10, w.pill ? (sp + 10)/2 : 6); ctx.fill();
+            ctx.beginPath(); ctx.roundRect(bx, ty - 4, tw, sp + 10, w.pill ? (sp + 10)/2 : 6); ctx.fill();
           }
-          ctx.fillStyle = argbCss(effColor, '#ffffff');
+          ctx.fillStyle = argbCss(markupColor || effColor, '#ffffff');
           const outCol = w.outline ? argbCss(w.outline, '#000') : null;
           const outPx = Math.max(2, Number(w.outline_px || 2));
           if (maxW && (w.wrap_width || w.max_lines > 1)) {
-            drawWrappedText(ctx, txt, tx, y, maxW, sp + Number(w.line_gap || 4), w.max_lines || 3, align, outCol, outPx);
+            drawWrappedText(ctx, txt, tx, ty, maxW, sp + Number(w.line_gap || 4), w.max_lines || 3, align, outCol, outPx);
           } else {
-            if (outCol) { ctx.strokeStyle = outCol; ctx.lineWidth = outPx; ctx.strokeText(txt, tx, y, maxW); }
-            ctx.fillText(txt, tx, y, maxW);
+            if (outCol) { ctx.strokeStyle = outCol; ctx.lineWidth = outPx; ctx.strokeText(txt, tx, ty, maxW); }
+            ctx.fillText(txt, tx, ty, maxW);
           }
         }
       }

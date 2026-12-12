@@ -1515,7 +1515,7 @@
      "hide_bind": "build_match",
      "hide_eq": 1,
      "rect_alt": [
-      776,
+      826,
       728,
       64,
       64
@@ -1716,7 +1716,7 @@
      "hide_eq": 1,
      "need_bind": "build_match",
      "rect_alt": [
-      776,
+      826,
       684,
       64,
       64
@@ -2652,7 +2652,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_MISSIONLOG_TITLE",
      "rect_alt": [
-      140,
+      80,
       200,
       0,
       0
@@ -2670,9 +2670,9 @@
      "color": "#00000000",
      "need_bind": "menu_open",
      "rect_alt": [
-      140,
+      80,
       240,
-      560,
+      660,
       3
      ]
     },
@@ -2691,7 +2691,7 @@
      "keep_min": 1,
      "need_bind": "menu_open",
      "rect_alt": [
-      140,
+      80,
       260,
       0,
       0
@@ -2712,7 +2712,7 @@
      "keep_min": 2,
      "need_bind": "menu_open",
      "rect_alt": [
-      140,
+      80,
       320,
       0,
       0
@@ -2733,7 +2733,7 @@
      "keep_min": 3,
      "need_bind": "menu_open",
      "rect_alt": [
-      140,
+      80,
       380,
       0,
       0
@@ -2754,7 +2754,7 @@
      "keep_min": 4,
      "need_bind": "menu_open",
      "rect_alt": [
-      140,
+      80,
       440,
       0,
       0
@@ -2775,7 +2775,7 @@
      "keep_min": 5,
      "need_bind": "menu_open",
      "rect_alt": [
-      140,
+      80,
       500,
       0,
       0
@@ -2796,7 +2796,7 @@
      "keep_min": 6,
      "need_bind": "menu_open",
      "rect_alt": [
-      140,
+      80,
       560,
       0,
       0
@@ -2817,7 +2817,7 @@
      "keep_min": 7,
      "need_bind": "menu_open",
      "rect_alt": [
-      140,
+      80,
       620,
       0,
       0
@@ -2838,7 +2838,7 @@
      "keep_min": 8,
      "need_bind": "menu_open",
      "rect_alt": [
-      140,
+      80,
       680,
       0,
       0
@@ -2859,7 +2859,7 @@
      "keep_min": 9,
      "need_bind": "menu_open",
      "rect_alt": [
-      140,
+      80,
       740,
       0,
       0
@@ -2880,7 +2880,7 @@
      "keep_min": 10,
      "need_bind": "menu_open",
      "rect_alt": [
-      140,
+      80,
       800,
       0,
       0
@@ -2899,7 +2899,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_TITLE",
      "rect_alt": [
-      760,
+      810,
       200,
       0,
       0
@@ -2917,7 +2917,7 @@
      "color": "#00000000",
      "need_bind": "menu_open",
      "rect_alt": [
-      760,
+      810,
       240,
       540,
       3
@@ -2936,7 +2936,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_SECTION_BEAMS",
      "rect_alt": [
-      760,
+      810,
       256,
       0,
       0
@@ -2954,7 +2954,7 @@
      "color": "#00000000",
      "need_bind": "menu_open",
      "rect_alt": [
-      760,
+      810,
       280,
       240,
       2
@@ -2973,7 +2973,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_POWER_BEAM",
      "rect_alt": [
-      772,
+      822,
       300,
       0,
       0
@@ -2994,7 +2994,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_WIDE_BEAM",
      "rect_alt": [
-      772,
+      822,
       330,
       0,
       0
@@ -3015,7 +3015,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_WIDE_BEAM",
      "rect_alt": [
-      772,
+      822,
       330,
       0,
       0
@@ -3036,7 +3036,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_PLASMA_BEAM",
      "rect_alt": [
-      772,
+      822,
       360,
       0,
       0
@@ -3057,7 +3057,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_PLASMA_BEAM",
      "rect_alt": [
-      772,
+      822,
       360,
       0,
       0
@@ -3078,7 +3078,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_WAVE_BEAM",
      "rect_alt": [
-      772,
+      822,
       390,
       0,
       0
@@ -3099,7 +3099,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_WAVE_BEAM",
      "rect_alt": [
-      772,
+      822,
       390,
       0,
       0
@@ -3120,7 +3120,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_HYPER_BEAM",
      "rect_alt": [
-      772,
+      822,
       420,
       0,
       0
@@ -3141,7 +3141,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_HYPER_BEAM",
      "rect_alt": [
-      772,
+      822,
       420,
       0,
       0
@@ -3162,7 +3162,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_CHARGE_BEAM",
      "rect_alt": [
-      772,
+      822,
       450,
       0,
       0
@@ -3183,7 +3183,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_CHARGE_BEAM",
      "rect_alt": [
-      772,
+      822,
       450,
       0,
       0
@@ -3204,7 +3204,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_DIFUSSION_CHARGE",
      "rect_alt": [
-      772,
+      822,
       480,
       0,
       0
@@ -3225,7 +3225,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_DIFUSSION_CHARGE",
      "rect_alt": [
-      772,
+      822,
       480,
       0,
       0
@@ -3246,7 +3246,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_GRAPPLE_BEAM",
      "rect_alt": [
-      772,
+      822,
       510,
       0,
       0
@@ -3267,7 +3267,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_GRAPPLE_BEAM",
      "rect_alt": [
-      772,
+      822,
       510,
       0,
       0
@@ -3286,7 +3286,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_SECTION_MISSILE",
      "rect_alt": [
-      760,
+      810,
       554,
       0,
       0
@@ -3304,7 +3304,7 @@
      "color": "#00000000",
      "need_bind": "menu_open",
      "rect_alt": [
-      760,
+      810,
       578,
       240,
       2
@@ -3323,7 +3323,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_MISSILE",
      "rect_alt": [
-      772,
+      822,
       598,
       0,
       0
@@ -3344,7 +3344,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_SUPER_MISSILE",
      "rect_alt": [
-      772,
+      822,
       628,
       0,
       0
@@ -3365,7 +3365,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_SUPER_MISSILE",
      "rect_alt": [
-      772,
+      822,
       628,
       0,
       0
@@ -3386,7 +3386,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_ICE_MISSILE",
      "rect_alt": [
-      772,
+      822,
       658,
       0,
       0
@@ -3407,7 +3407,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_ICE_MISSILE",
      "rect_alt": [
-      772,
+      822,
       658,
       0,
       0
@@ -3428,7 +3428,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_MULTI_LOCKON_MISSILE",
      "rect_alt": [
-      772,
+      822,
       688,
       0,
       0
@@ -3449,7 +3449,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_MULTI_LOCKON_MISSILE",
      "rect_alt": [
-      772,
+      822,
       688,
       0,
       0
@@ -3468,7 +3468,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_SECTION_BOMBS",
      "rect_alt": [
-      760,
+      810,
       732,
       0,
       0
@@ -3486,7 +3486,7 @@
      "color": "#00000000",
      "need_bind": "menu_open",
      "rect_alt": [
-      760,
+      810,
       756,
       240,
       2
@@ -3507,7 +3507,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_BOMB",
      "rect_alt": [
-      772,
+      822,
       776,
       0,
       0
@@ -3528,7 +3528,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_BOMB",
      "rect_alt": [
-      772,
+      822,
       776,
       0,
       0
@@ -3549,7 +3549,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_LINE_BOMB",
      "rect_alt": [
-      772,
+      822,
       806,
       0,
       0
@@ -3570,7 +3570,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_LINE_BOMB",
      "rect_alt": [
-      772,
+      822,
       806,
       0,
       0
@@ -3591,7 +3591,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_POWER_BOMB",
      "rect_alt": [
-      772,
+      822,
       836,
       0,
       0
@@ -3612,7 +3612,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_POWER_BOMB",
      "rect_alt": [
-      772,
+      822,
       836,
       0,
       0
@@ -3631,7 +3631,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_SECTION_AEION",
      "rect_alt": [
-      1040,
+      1090,
       256,
       0,
       0
@@ -3649,7 +3649,7 @@
      "color": "#00000000",
      "need_bind": "menu_open",
      "rect_alt": [
-      1040,
+      1090,
       280,
       240,
       2
@@ -3670,7 +3670,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_OPTICAL_CAMO",
      "rect_alt": [
-      1052,
+      1102,
       300,
       0,
       0
@@ -3691,7 +3691,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_OPTICAL_CAMO",
      "rect_alt": [
-      1052,
+      1102,
       300,
       0,
       0
@@ -3712,7 +3712,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_GHOST_DASH",
      "rect_alt": [
-      1052,
+      1102,
       330,
       0,
       0
@@ -3733,7 +3733,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_GHOST_DASH",
      "rect_alt": [
-      1052,
+      1102,
       330,
       0,
       0
@@ -3754,7 +3754,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_SONAR",
      "rect_alt": [
-      1052,
+      1102,
       360,
       0,
       0
@@ -3775,7 +3775,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_SONAR",
      "rect_alt": [
-      1052,
+      1102,
       360,
       0,
       0
@@ -3794,7 +3794,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_SECTION_SUIT",
      "rect_alt": [
-      1040,
+      1090,
       404,
       0,
       0
@@ -3812,7 +3812,7 @@
      "color": "#00000000",
      "need_bind": "menu_open",
      "rect_alt": [
-      1040,
+      1090,
       428,
       240,
       2
@@ -3831,7 +3831,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_POWER_SUIT",
      "rect_alt": [
-      1052,
+      1102,
       448,
       0,
       0
@@ -3852,7 +3852,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_VARIA_SUIT",
      "rect_alt": [
-      1052,
+      1102,
       478,
       0,
       0
@@ -3873,7 +3873,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_VARIA_SUIT",
      "rect_alt": [
-      1052,
+      1102,
       478,
       0,
       0
@@ -3894,7 +3894,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_GRAVITY_SUIT",
      "rect_alt": [
-      1052,
+      1102,
       508,
       0,
       0
@@ -3915,7 +3915,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_GRAVITY_SUIT",
      "rect_alt": [
-      1052,
+      1102,
       508,
       0,
       0
@@ -3936,7 +3936,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_HYPER_SUIT",
      "rect_alt": [
-      1052,
+      1102,
       538,
       0,
       0
@@ -3957,7 +3957,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_HYPER_SUIT",
      "rect_alt": [
-      1052,
+      1102,
       538,
       0,
       0
@@ -3976,7 +3976,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_SECTION_MORPHBALL",
      "rect_alt": [
-      1040,
+      1090,
       582,
       0,
       0
@@ -3994,7 +3994,7 @@
      "color": "#00000000",
      "need_bind": "menu_open",
      "rect_alt": [
-      1040,
+      1090,
       606,
       240,
       2
@@ -4015,7 +4015,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_MORPHBALL",
      "rect_alt": [
-      1052,
+      1102,
       626,
       0,
       0
@@ -4036,7 +4036,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_MORPHBALL",
      "rect_alt": [
-      1052,
+      1102,
       626,
       0,
       0
@@ -4055,7 +4055,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_SECTION_MISC",
      "rect_alt": [
-      1040,
+      1090,
       670,
       0,
       0
@@ -4073,7 +4073,7 @@
      "color": "#00000000",
      "need_bind": "menu_open",
      "rect_alt": [
-      1040,
+      1090,
       694,
       240,
       2
@@ -4094,7 +4094,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_SPIDER_MAGNET",
      "rect_alt": [
-      1052,
+      1102,
       714,
       0,
       0
@@ -4115,7 +4115,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_SPIDER_MAGNET",
      "rect_alt": [
-      1052,
+      1102,
       714,
       0,
       0
@@ -4136,7 +4136,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_SPEED_BOOSTER",
      "rect_alt": [
-      1052,
+      1102,
       744,
       0,
       0
@@ -4157,7 +4157,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_SPEED_BOOSTER",
      "rect_alt": [
-      1052,
+      1102,
       744,
       0,
       0
@@ -4178,7 +4178,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_DOUBLE_JUMP",
      "rect_alt": [
-      1052,
+      1102,
       774,
       0,
       0
@@ -4199,7 +4199,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_DOUBLE_JUMP",
      "rect_alt": [
-      1052,
+      1102,
       774,
       0,
       0
@@ -4220,7 +4220,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_SPACE_JUMP",
      "rect_alt": [
-      1052,
+      1102,
       804,
       0,
       0
@@ -4241,7 +4241,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_SPACE_JUMP",
      "rect_alt": [
-      1052,
+      1102,
       804,
       0,
       0
@@ -4262,7 +4262,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_SCREW_ATTACK",
      "rect_alt": [
-      1052,
+      1102,
       834,
       0,
       0
@@ -4283,7 +4283,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_SCREW_ATTACK",
      "rect_alt": [
-      1052,
+      1102,
       834,
       0,
       0
