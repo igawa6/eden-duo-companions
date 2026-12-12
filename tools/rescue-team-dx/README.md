@@ -1,7 +1,7 @@
 # Pokémon Mystery Dungeon: Rescue Team DX: Explorer's Journal
 
-Generator, recipes and tests for the Explorer's Journal package (`packages/ExplorersJournal`, game 1.0.0,
-Eden Duo build `9DDA1EFEEF70DE46821AEA8429CA22CF` and Peanuts Native build `CA19D0695861144B8A0FD0C438264A76`).
+Generator, recipes and tests for the Explorer's Journal package (`packages/ExplorersJournal`, games 1.0.0 to 1.0.2,
+builds `CA19D0695861144B8A0FD0C438264A76`, `9DDA1EFEEF70DE46821AEA8429CA22CF` and `3AB632DEE82D59448599B2291F30994A`).
 Native module: `native/modules/01003D200BAA2000.cpp` plus `rtdx_art.cpp`, `rtdx_db.cpp` and `rtdx_ui.cpp`
 (CMake target `dsmod-rtdx`). One package serves both builds: the module picks the right code pins from the
 build id.

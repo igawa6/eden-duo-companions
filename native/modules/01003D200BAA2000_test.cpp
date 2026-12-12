@@ -108,11 +108,12 @@ int main(int argc, char** argv) {
     g_wm.resize(0x12a0 + 10 * 32);
     assert(mail_load(&h) != 0);
 
-    // the module: both supported builds are accepted, another one is refused, and it runs with no files
+    // the module: the supported builds are accepted, another one is refused, and it runs with no files
     const EdenDsmodModuleApi* m = eden_dsmod_get_module(EDEN_DSMOD_MODULE_ABI_VERSION, EDEN_DSMOD_MODULE_ABI_HASH);
     assert(m);
     assert(m->supports_build("9DDA1EFEEF70DE46821AEA8429CA22CF00000000000000000000000000000000"));
     assert(m->supports_build("CA19D0695861144B8A0FD0C438264A7600000000000000000000000000000000"));
+    assert(m->supports_build("3AB632DEE82D59448599B2291F30994A00000000000000000000000000000000"));
     assert(!m->supports_build("0000000000000000000000000000000000000000000000000000000000000000"));
     EdenDsmodHostApi none;
     memset(&none, 0, sizeof none);
