@@ -1062,7 +1062,7 @@
      "text": "Ver. 2.0.0",
      "hide_bind": "module_error",
      "rect_alt": [
-      1417,
+      1420,
       1025,
       0,
       0
@@ -1079,9 +1079,9 @@
      "src": "module:fee:sprite/slab/1000x260/2462B0/92/85",
      "need_bind": "module_error",
      "rect_alt": [
-      139,
+      129,
       360,
-      1162,
+      1182,
       260
      ]
     },
@@ -1099,7 +1099,7 @@
      "text": "Fire Emblem Engage",
      "need_bind": "module_error",
      "rect_alt": [
-      189,
+      179,
       410,
       0,
       0
@@ -1119,7 +1119,7 @@
      "text": "The companion module did not start",
      "need_bind": "module_error",
      "rect_alt": [
-      189,
+      179,
       495,
       0,
       0
@@ -1141,12 +1141,12 @@
      "max_lines": 2,
      "need_bind": "module_error",
      "rect_alt": [
-      189,
+      179,
       550,
       0,
       0
      ],
-     "wrap_width_alt": 1061
+     "wrap_width_alt": 1082
     }
    ]
   },
@@ -1974,7 +1974,7 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      991,
+      1025,
       242,
       16,
       16
@@ -2001,7 +2001,7 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      991,
+      1025,
       242,
       16,
       16
@@ -2025,7 +2025,7 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      1023,
+      1060,
       242,
       16,
       16
@@ -2052,7 +2052,7 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      1023,
+      1060,
       242,
       16,
       16
@@ -2076,7 +2076,7 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      1056,
+      1096,
       242,
       16,
       16
@@ -2103,7 +2103,7 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      1056,
+      1096,
       242,
       16,
       16
@@ -2127,7 +2127,7 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      1088,
+      1131,
       242,
       16,
       16
@@ -2154,7 +2154,7 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      1088,
+      1131,
       242,
       16,
       16
@@ -2187,7 +2187,7 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      754,
+      750,
       238,
       0,
       0
@@ -2243,9 +2243,9 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      979,
+      1011,
       200,
-      154,
+      169,
       112
      ]
     },
@@ -4030,9 +4030,9 @@
      "src": "module:fee:sprite/section/574",
      "need_bind": "ui.allnone",
      "rect_alt": [
-      750,
+      747,
       274,
-      668,
+      674,
       28
      ]
     },
@@ -4050,7 +4050,7 @@
      "text": "Forces",
      "need_bind": "ui.allnone",
      "rect_alt": [
-      773,
+      770,
       270,
       0,
       0
@@ -4070,7 +4070,7 @@
      "text": "Units",
      "need_bind": "ui.allnone",
      "rect_alt": [
-      765,
+      762,
       327,
       0,
       0
@@ -4090,7 +4090,7 @@
      "align": "right",
      "need_bind": "ui.allnone",
      "rect_alt": [
-      1403,
+      1406,
       326,
       0,
       0
@@ -4110,7 +4110,7 @@
      "text": "Units Ready",
      "need_bind": "ui.allnone",
      "rect_alt": [
-      765,
+      762,
       385,
       0,
       0
@@ -4130,7 +4130,7 @@
      "align": "right",
      "need_bind": "ui.allnone",
      "rect_alt": [
-      1403,
+      1406,
       384,
       0,
       0
@@ -4150,7 +4150,7 @@
      "text": "Enemies",
      "need_bind": "ui.allnone",
      "rect_alt": [
-      765,
+      762,
       443,
       0,
       0
@@ -4170,7 +4170,7 @@
      "align": "right",
      "need_bind": "ui.allnone",
      "rect_alt": [
-      1403,
+      1406,
       442,
       0,
       0
@@ -4408,9 +4408,9 @@
      "src": "module:fee:sprite/section/574",
      "need_bind": "ui.alltile",
      "rect_alt": [
-      750,
+      747,
       274,
-      668,
+      674,
       28
      ]
     },
@@ -4428,7 +4428,7 @@
      "text": "Terrain",
      "need_bind": "ui.alltile",
      "rect_alt": [
-      773,
+      770,
       270,
       0,
       0
@@ -4593,9 +4593,9 @@
      "src": "module:fee:sprite/section/574",
      "need_bind": "ui.alltile",
      "rect_alt": [
-      750,
+      747,
       436,
-      668,
+      674,
       28
      ]
     },
@@ -4613,7 +4613,7 @@
      "text": "Battle",
      "need_bind": "ui.alltile",
      "rect_alt": [
-      773,
+      770,
       432,
       0,
       0
@@ -4637,12 +4637,12 @@
      "text_min_scale": 4,
      "need_bind": "ui.alltile",
      "rect_alt": [
-      765,
+      762,
       479,
       0,
       0
      ],
-     "wrap_width_alt": 640
+     "wrap_width_alt": 646
     },
     {
      "type": "label",
@@ -4658,7 +4658,7 @@
      "text": "Units Ready",
      "need_bind": "ui.alltile",
      "rect_alt": [
-      765,
+      762,
       541,
       0,
       0
@@ -4678,7 +4678,7 @@
      "align": "right",
      "need_bind": "ui.alltile",
      "rect_alt": [
-      1403,
+      1406,
       540,
       0,
       0
@@ -4698,7 +4698,7 @@
      "text": "Enemies",
      "need_bind": "ui.alltile",
      "rect_alt": [
-      765,
+      762,
       595,
       0,
       0
@@ -4718,7 +4718,7 @@
      "align": "right",
      "need_bind": "ui.alltile",
      "rect_alt": [
-      1403,
+      1406,
       594,
       0,
       0
@@ -5946,7 +5946,7 @@
      "x_scale": 36,
      "need_bind": "ui.p0",
      "rect_alt": [
-      95,
+      126,
       238,
       0,
       0
@@ -10610,9 +10610,9 @@
      "src": "module:fee:sprite/section/1194",
      "need_bind": "war.ready",
      "rect_alt": [
-      27,
+      23,
       18,
-      1386,
+      1394,
       28
      ]
     },
@@ -10630,7 +10630,7 @@
      "text": "Deployed",
      "need_bind": "war.ready",
      "rect_alt": [
-      50,
+      47,
       14,
       0,
       0
@@ -10650,7 +10650,7 @@
      "align": "left",
      "need_bind": "war.dmax.no",
      "rect_alt": [
-      197,
+      195,
       14,
       0,
       0
@@ -10672,7 +10672,7 @@
      "max_sep": "/",
      "need_bind": "war.dmax.ok",
      "rect_alt": [
-      197,
+      195,
       14,
       0,
       0
@@ -11314,7 +11314,7 @@
       "War"
      ],
      "rect_alt": [
-      369,
+      368,
       992,
       0,
       0
@@ -11340,7 +11340,7 @@
       "Units"
      ],
      "rect_alt": [
-      1071,
+      1073,
       990,
       0,
       0
@@ -11359,9 +11359,9 @@
      "frame": 0,
      "on_tap": "tab.war",
      "rect_alt": [
-      28,
+      25,
       943,
-      683,
+      686,
       112
      ]
     },
@@ -11378,9 +11378,9 @@
      "frame": 0,
      "on_tap": "tab.units",
      "rect_alt": [
-      729,
+      730,
       943,
-      683,
+      686,
       112
      ]
     }
@@ -11405,9 +11405,9 @@
      "bar_track": "#22000000",
      "bar_w": 6,
      "rect_alt": [
-      873,
+      872,
       248,
-      567,
+      568,
       658
      ]
     },
@@ -11426,9 +11426,9 @@
      "bar_track": "#22000000",
      "bar_w": 6,
      "rect_alt": [
-      739,
+      738,
       112,
-      466,
+      467,
       794
      ]
     },
@@ -11447,9 +11447,9 @@
      "bar_track": "#22000000",
      "bar_w": 6,
      "rect_alt": [
-      873,
+      872,
       470,
-      567,
+      568,
       436
      ]
     }
@@ -11482,9 +11482,9 @@
      "src": "module:fee:sprite/slab/1000x260/2462B0/92/85",
      "need_bind": "hub.ready.nomap",
      "rect_alt": [
-      140,
+      139,
       360,
-      1160,
+      1162,
       260
      ]
     },
@@ -11506,12 +11506,12 @@
      "text_min_scale": 5,
      "need_bind": "hub.ready.nomap",
      "rect_alt": [
-      190,
+      189,
       420,
       0,
       0
      ],
-     "wrap_width_alt": 1079
+     "wrap_width_alt": 1081
     },
     {
      "type": "label",
@@ -11529,12 +11529,12 @@
      "max_lines": 2,
      "need_bind": "hub.ready.nomap",
      "rect_alt": [
-      190,
+      189,
       485,
       0,
       0
      ],
-     "wrap_width_alt": 1056
+     "wrap_width_alt": 1058
     },
     {
      "type": "rect",
@@ -11585,7 +11585,7 @@
      "src": "module:fee:hub/icon/Lueur",
      "need_bind": "hub.ready",
      "rect_alt": [
-      28,
+      25,
       26,
       52,
       52
@@ -11609,7 +11609,7 @@
      "text_min_scale": 5,
      "need_bind": "hub.ready.area",
      "rect_alt": [
-      94,
+      91,
       40,
       0,
       0
@@ -11630,7 +11630,7 @@
      "text": "Somniel",
      "need_bind": "hub.ready.noarea",
      "rect_alt": [
-      94,
+      91,
       40,
       0,
       0
@@ -11652,12 +11652,12 @@
      "max_lines": 1,
      "need_bind": "hub.ready.tod",
      "rect_alt": [
-      467,
+      465,
       48,
       0,
       0
      ],
-     "wrap_width_alt": 287
+     "wrap_width_alt": 288
     },
     {
      "type": "image",
@@ -11670,9 +11670,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/170x84/t0E224C",
      "need_bind": "hub.ready&som.ml0",
      "rect_alt": [
-      832,
+      831,
       10,
-      181,
+      182,
       84
      ]
     },
@@ -11687,9 +11687,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/170x84/t96EBE6",
      "need_bind": "hub.ready&som.ml0",
      "rect_alt": [
-      832,
+      831,
       10,
-      181,
+      182,
       84
      ]
     },
@@ -11707,7 +11707,7 @@
      "text": "Map",
      "need_bind": "hub.ready&som.ml0",
      "rect_alt": [
-      923,
+      922,
       41,
       0,
       0
@@ -11747,9 +11747,9 @@
      "on_tap": "som.ml.0",
      "need_bind": "hub.ready",
      "rect_alt": [
-      832,
+      831,
       0,
-      187,
+      188,
       112
      ]
     },
@@ -11843,7 +11843,7 @@
      "rect_alt": [
       1021,
       0,
-      180,
+      179,
       112
      ]
     },
@@ -11858,9 +11858,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/170x84/t0E224C",
      "need_bind": "hub.ready&som.ml2",
      "rect_alt": [
-      1203,
+      1202,
       10,
-      203,
+      204,
       84
      ]
     },
@@ -11875,9 +11875,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/170x84/t96EBE6",
      "need_bind": "hub.ready&som.ml2",
      "rect_alt": [
-      1203,
+      1202,
       10,
-      203,
+      204,
       84
      ]
     },
@@ -11895,7 +11895,7 @@
      "text": "Legend",
      "need_bind": "hub.ready&som.ml2",
      "rect_alt": [
-      1305,
+      1304,
       41,
       0,
       0
@@ -11915,7 +11915,7 @@
      "text": "Legend",
      "need_bind": "hub.ready&som.ml2.off",
      "rect_alt": [
-      1305,
+      1304,
       41,
       0,
       0
@@ -11935,9 +11935,9 @@
      "on_tap": "som.ml.2",
      "need_bind": "hub.ready",
      "rect_alt": [
-      1203,
+      1202,
       0,
-      210,
+      211,
       112
      ]
     },
@@ -11952,9 +11952,9 @@
      "src": "module:fee:sprite/slab/716x804/2462B0/85/100",
      "need_bind": "som.mapv0",
      "rect_alt": [
-      6,
+      4,
       110,
-      862,
+      863,
       804
      ]
     },
@@ -11971,9 +11971,9 @@
      "frame": 0,
      "need_bind": "som.mapv0",
      "rect_alt": [
-      12,
+      10,
       116,
-      850,
+      851,
       792
      ]
     },
@@ -11997,9 +11997,9 @@
      "view_idle_ms": 8000,
      "need_bind": "som.mapv0",
      "rect_alt": [
-      12,
+      10,
       116,
-      850,
+      851,
       792
      ]
     },
@@ -12016,9 +12016,9 @@
      "frame": 0,
      "need_bind": "som.mapv0",
      "rect_alt": [
-      12,
+      10,
       114,
-      850,
+      851,
       2
      ]
     },
@@ -12035,9 +12035,9 @@
      "frame": 0,
      "need_bind": "som.mapv0",
      "rect_alt": [
-      12,
+      10,
       908,
-      850,
+      851,
       2
      ]
     },
@@ -12052,9 +12052,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/180x80/t0E224C",
      "need_bind": "som.mapv0&vc.som-map",
      "rect_alt": [
-      662,
+      536,
       812,
-      180,
+      292,
       80
      ]
     },
@@ -12069,9 +12069,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/180x80/t96B6E8",
      "need_bind": "som.mapv0&vc.som-map",
      "rect_alt": [
-      662,
+      536,
       812,
-      180,
+      292,
       80
      ]
     },
@@ -12089,7 +12089,7 @@
      "text": "Reset",
      "need_bind": "som.mapv0&vc.som-map",
      "rect_alt": [
-      752,
+      682,
       842,
       0,
       0
@@ -12109,9 +12109,9 @@
      "on_tap": "reset.som-map",
      "need_bind": "som.mapv0&vc.som-map",
      "rect_alt": [
-      649,
+      508,
       796,
-      205,
+      347,
       112
      ]
     },
@@ -12184,7 +12184,7 @@
       0,
       0
      ],
-     "wrap_width_alt": 519
+     "wrap_width_alt": 520
     },
     {
      "type": "image",
@@ -12332,9 +12332,9 @@
      "scroll": "som.pr",
      "need_bind": "som.ml0&hub.ready",
      "rect_alt": [
-      876,
+      875,
       251,
-      557,
+      558,
       94
      ]
     },
@@ -12355,7 +12355,7 @@
      "scroll": "som.pr",
      "need_bind": "som.ml0&hub.ready",
      "rect_alt": [
-      895,
+      894,
       266,
       64,
       64
@@ -12451,9 +12451,9 @@
      "src": "module:fee:sprite/slab/622x698/2462B0/85/100",
      "need_bind": "som.mapv1",
      "rect_alt": [
-      6,
+      4,
       110,
-      726,
+      727,
       698
      ]
     },
@@ -12470,9 +12470,9 @@
      "frame": 0,
      "need_bind": "som.mapv1",
      "rect_alt": [
-      12,
+      10,
       116,
-      714,
+      715,
       686
      ]
     },
@@ -12496,9 +12496,9 @@
      "view_idle_ms": 8000,
      "need_bind": "som.mapv1",
      "rect_alt": [
-      12,
+      10,
       116,
-      714,
+      715,
       686
      ]
     },
@@ -12515,9 +12515,9 @@
      "frame": 0,
      "need_bind": "som.mapv1",
      "rect_alt": [
-      12,
+      10,
       114,
-      714,
+      715,
       2
      ]
     },
@@ -12534,9 +12534,9 @@
      "frame": 0,
      "need_bind": "som.mapv1",
      "rect_alt": [
-      12,
+      10,
       802,
-      714,
+      715,
       2
      ]
     },
@@ -12551,9 +12551,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/180x80/t0E224C",
      "need_bind": "som.mapv1&vc.som-mapn",
      "rect_alt": [
-      526,
+      437,
       706,
-      180,
+      260,
       80
      ]
     },
@@ -12568,9 +12568,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/180x80/t96B6E8",
      "need_bind": "som.mapv1&vc.som-mapn",
      "rect_alt": [
-      526,
+      437,
       706,
-      180,
+      260,
       80
      ]
     },
@@ -12588,7 +12588,7 @@
      "text": "Reset",
      "need_bind": "som.mapv1&vc.som-mapn",
      "rect_alt": [
-      616,
+      567,
       736,
       0,
       0
@@ -12608,9 +12608,9 @@
      "on_tap": "reset.som-mapn",
      "need_bind": "som.mapv1&vc.som-mapn",
      "rect_alt": [
-      514,
+      414,
       690,
-      205,
+      305,
       112
      ]
     },
@@ -12625,9 +12625,9 @@
      "src": "module:fee:sprite/slab/610x90/2462B0/92/80",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      16,
+      13,
       816,
-      707,
+      709,
       90
      ]
     },
@@ -12644,7 +12644,7 @@
      "keep_min": 1,
      "need_bind": "som.ml1&hub.hassel",
      "rect_alt": [
-      34,
+      31,
       826,
       70,
       70
@@ -12668,12 +12668,12 @@
      "text_min_scale": 5,
      "need_bind": "som.ml1&hub.hassel",
      "rect_alt": [
-      120,
+      118,
       841,
       0,
       0
      ],
-     "wrap_width_alt": 263
+     "wrap_width_alt": 264
     },
     {
      "type": "label",
@@ -12693,7 +12693,7 @@
      "max_lines": 1,
      "need_bind": "som.ml1&hub.hassel",
      "rect_alt": [
-      395,
+      394,
       846,
       0,
       0
@@ -12721,7 +12721,7 @@
      "text_min_scale": 4,
      "need_bind": "som.ml1&hub.hassel",
      "rect_alt": [
-      395,
+      394,
       846,
       0,
       0
@@ -12741,7 +12741,7 @@
      "keep_min": 1,
      "need_bind": "som.ml1&hub.hassel",
      "rect_alt": [
-      658,
+      657,
       843,
       36,
       36
@@ -12765,12 +12765,12 @@
      "text_min_scale": 4,
      "need_bind": "som.ml1&hub.nosel",
      "rect_alt": [
-      42,
+      39,
       846,
       0,
       0
      ],
-     "wrap_width_alt": 653
+     "wrap_width_alt": 654
     },
     {
      "type": "label",
@@ -12788,7 +12788,7 @@
      "max_lines": 2,
      "need_bind": "som.ml1&hub.nopeople",
      "rect_alt": [
-      975,
+      974,
       275,
       0,
       0
@@ -12815,7 +12815,7 @@
      "rect_alt": [
       745,
       144,
-      454,
+      453,
       60
      ]
     },
@@ -12838,7 +12838,7 @@
      "rect_alt": [
       745,
       144,
-      454,
+      453,
       60
      ]
     },
@@ -12895,7 +12895,7 @@
       0,
       0
      ],
-     "wrap_width_alt": 316
+     "wrap_width_alt": 315
     },
     {
      "type": "value",
@@ -12918,7 +12918,7 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      1181,
+      1180,
       163,
       0,
       0
@@ -12943,7 +12943,7 @@
      "rect_alt": [
       745,
       120,
-      454,
+      453,
       102
      ]
     },
@@ -12964,9 +12964,9 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      742,
+      741,
       117,
-      460,
+      461,
       108
      ]
     },
@@ -13017,12 +13017,12 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      836,
+      835,
       151,
       0,
       0
      ],
-     "wrap_width_alt": 309
+     "wrap_width_alt": 308
     },
     {
      "type": "image",
@@ -13041,7 +13041,7 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      1162,
+      1160,
       147,
       28,
       28
@@ -13070,7 +13070,7 @@
      "rect_alt": [
       745,
       120,
-      454,
+      453,
       90
      ]
     },
@@ -13085,9 +13085,9 @@
      "src": "module:fee:sprite/slab/716x804/2462B0/85/100",
      "need_bind": "som.mapv2",
      "rect_alt": [
-      6,
+      4,
       110,
-      862,
+      863,
       804
      ]
     },
@@ -13104,9 +13104,9 @@
      "frame": 0,
      "need_bind": "som.mapv2",
      "rect_alt": [
-      12,
+      10,
       116,
-      850,
+      851,
       792
      ]
     },
@@ -13130,9 +13130,9 @@
      "view_idle_ms": 8000,
      "need_bind": "som.mapv2",
      "rect_alt": [
-      12,
+      10,
       116,
-      850,
+      851,
       792
      ]
     },
@@ -13149,9 +13149,9 @@
      "frame": 0,
      "need_bind": "som.mapv2",
      "rect_alt": [
-      12,
+      10,
       114,
-      850,
+      851,
       2
      ]
     },
@@ -13168,9 +13168,9 @@
      "frame": 0,
      "need_bind": "som.mapv2",
      "rect_alt": [
-      12,
+      10,
       908,
-      850,
+      851,
       2
      ]
     },
@@ -13185,9 +13185,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/180x80/t0E224C",
      "need_bind": "som.mapv2&vc.som-mapl",
      "rect_alt": [
-      662,
+      536,
       812,
-      180,
+      292,
       80
      ]
     },
@@ -13202,9 +13202,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/180x80/t96B6E8",
      "need_bind": "som.mapv2&vc.som-mapl",
      "rect_alt": [
-      662,
+      536,
       812,
-      180,
+      292,
       80
      ]
     },
@@ -13222,7 +13222,7 @@
      "text": "Reset",
      "need_bind": "som.mapv2&vc.som-mapl",
      "rect_alt": [
-      752,
+      682,
       842,
       0,
       0
@@ -13242,9 +13242,9 @@
      "on_tap": "reset.som-mapl",
      "need_bind": "som.mapv2&vc.som-mapl",
      "rect_alt": [
-      649,
+      508,
       796,
-      205,
+      347,
       112
      ]
     },
@@ -13259,9 +13259,9 @@
      "src": "module:fee:sprite/section/492",
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      885,
+      884,
       138,
-      533,
+      534,
       28
      ]
     },
@@ -13279,7 +13279,7 @@
      "text": "Markers",
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      905,
+      904,
       134,
       0,
       0
@@ -13367,9 +13367,9 @@
      "src": "module:fee:sprite/section/492",
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      885,
+      884,
       436,
-      533,
+      534,
       28
      ]
     },
@@ -13387,7 +13387,7 @@
      "text": "Facilities",
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      905,
+      904,
       432,
       0,
       0
@@ -13448,7 +13448,7 @@
      "scroll": "som.lf",
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      895,
+      894,
       480,
       44,
       44
@@ -13530,7 +13530,7 @@
       "War"
      ],
      "rect_alt": [
-      369,
+      367,
       990,
       0,
       0
@@ -13575,9 +13575,9 @@
      "frame": 0,
      "on_tap": "tab.war",
      "rect_alt": [
-      32,
+      29,
       943,
-      681,
+      683,
       112
      ]
     },
@@ -13594,9 +13594,9 @@
      "frame": 0,
      "on_tap": "tab.units",
      "rect_alt": [
-      735,
+      734,
       943,
-      671,
+      672,
       112
      ]
     }
@@ -13620,9 +13620,9 @@
      "bar_track": "#22000000",
      "bar_w": 6,
      "rect_alt": [
-      701,
+      699,
       14,
-      739,
+      741,
       892
      ]
     }
@@ -13655,9 +13655,9 @@
      "src": "module:fee:sprite/slab/1000x260/2462B0/92/85",
      "need_bind": "gmap.ready.nodata",
      "rect_alt": [
-      139,
+      138,
       360,
-      1162,
+      1164,
       260
      ]
     },
@@ -13679,12 +13679,12 @@
      "text_min_scale": 5,
      "need_bind": "gmap.ready.nodata",
      "rect_alt": [
-      189,
+      188,
       420,
       0,
       0
      ],
-     "wrap_width_alt": 1081
+     "wrap_width_alt": 1084
     },
     {
      "type": "label",
@@ -13702,12 +13702,12 @@
      "max_lines": 2,
      "need_bind": "gmap.ready.nodata",
      "rect_alt": [
-      189,
+      188,
       485,
       0,
       0
      ],
-     "wrap_width_alt": 1058
+     "wrap_width_alt": 1061
     },
     {
      "type": "image",
@@ -13720,9 +13720,9 @@
      "src": "module:fee:sprite/panel/textures/WdwContent/560x640/a95",
      "need_bind": "gmap.hasdata",
      "rect_alt": [
-      28,
+      24,
       20,
-      650,
+      652,
       640
      ]
     },
@@ -13739,9 +13739,9 @@
      "frame": 0,
      "need_bind": "gmap.hasdata",
      "rect_alt": [
-      48,
+      44,
       40,
-      610,
+      612,
       50
      ]
     },
@@ -13756,9 +13756,9 @@
      "src_bind": "gmap.chapter.thumb",
      "need_bind": "gmap.hasdata",
      "rect_alt": [
-      90,
+      87,
       186,
-      526,
+      527,
       230
      ]
     },
@@ -13776,7 +13776,7 @@
      "text": "Victory:",
      "need_bind": "gmap.hasdata.rule",
      "rect_alt": [
-      70,
+      66,
       454,
       0,
       0
@@ -13800,12 +13800,12 @@
      "text_min_scale": 4,
      "need_bind": "gmap.hasdata.rule",
      "rect_alt": [
-      221,
+      217,
       453,
       0,
       0
      ],
-     "wrap_width_alt": 430
+     "wrap_width_alt": 431
     },
     {
      "type": "label",
@@ -13821,7 +13821,7 @@
      "text": "Defeat:",
      "need_bind": "gmap.hasdata.rule",
      "rect_alt": [
-      70,
+      66,
       546,
       0,
       0
@@ -13845,12 +13845,12 @@
      "text_min_scale": 4,
      "need_bind": "gmap.hasdata.rule",
      "rect_alt": [
-      221,
+      217,
       545,
       0,
       0
      ],
-     "wrap_width_alt": 430
+     "wrap_width_alt": 431
     },
     {
      "type": "label",
@@ -13870,12 +13870,12 @@
      "text_min_scale": 4,
      "need_bind": "gmap.hasdata",
      "rect_alt": [
-      353,
+      350,
       51,
       0,
       0
      ],
-     "wrap_width_alt": 590
+     "wrap_width_alt": 592
     },
     {
      "type": "label",
@@ -13896,12 +13896,12 @@
      "text_min_scale": 5,
      "need_bind": "gmap.hasdata",
      "rect_alt": [
-      70,
+      67,
       110,
       0,
       0
      ],
-     "wrap_width_alt": 582
+     "wrap_width_alt": 584
     },
     {
      "type": "label",
@@ -13920,12 +13920,12 @@
      "color_markup": true,
      "need_bind": "gmap.hasdata.sk",
      "rect_alt": [
-      46,
+      43,
       680,
       0,
       0
      ],
-     "wrap_width_alt": 615
+     "wrap_width_alt": 617
     },
     {
      "type": "image",
@@ -13938,9 +13938,9 @@
      "src": "module:fee:sprite/slab/620x140/2462B0/90/75",
      "need_bind": "gmap.hasdata.none",
      "rect_alt": [
-      708,
+      706,
       20,
-      720,
+      722,
       140
      ]
     },
@@ -13960,12 +13960,12 @@
      "max_lines": 2,
      "need_bind": "gmap.hasdata.none",
      "rect_alt": [
-      738,
+      736,
       75,
       0,
       0
      ],
-     "wrap_width_alt": 670
+     "wrap_width_alt": 672
     },
     {
      "type": "image",
@@ -13982,9 +13982,9 @@
      "scroll": "gmap.list",
      "need_bind": "gmap.hasdata.any",
      "rect_alt": [
-      707,
+      705,
       20,
-      723,
+      725,
       140
      ]
     },
@@ -14010,7 +14010,7 @@
      "scroll": "gmap.list",
      "need_bind": "gmap.hasdata.any",
      "rect_alt": [
-      737,
+      735,
       42,
       0,
       0
@@ -14038,12 +14038,12 @@
      "scroll": "gmap.list",
      "need_bind": "gmap.hasdata.any",
      "rect_alt": [
-      737,
+      735,
       79,
       0,
       0
      ],
-     "wrap_width_alt": 661
+     "wrap_width_alt": 663
     },
     {
      "type": "label",
@@ -14067,12 +14067,12 @@
      "scroll": "gmap.list",
      "need_bind": "gmap.hasdata.any",
      "rect_alt": [
-      737,
+      735,
       117,
       0,
       0
      ],
-     "wrap_width_alt": 520
+     "wrap_width_alt": 521
     },
     {
      "type": "value",
@@ -14135,7 +14135,7 @@
       "War"
      ],
      "rect_alt": [
-      369,
+      366,
       990,
       0,
       0
@@ -14161,7 +14161,7 @@
       "Units"
      ],
      "rect_alt": [
-      1071,
+      1070,
       992,
       0,
       0
@@ -14180,9 +14180,9 @@
      "frame": 0,
      "on_tap": "tab.war",
      "rect_alt": [
-      28,
+      24,
       943,
-      683,
+      685,
       112
      ]
     },
@@ -14199,9 +14199,9 @@
      "frame": 0,
      "on_tap": "tab.units",
      "rect_alt": [
-      729,
+      727,
       943,
-      683,
+      685,
       112
      ]
     }
@@ -15458,7 +15458,7 @@
      "x_scale": 36,
      "need_bind": "roster.p0",
      "rect_alt": [
-      88,
+      104,
       238,
       0,
       0

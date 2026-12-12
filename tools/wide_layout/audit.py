@@ -53,8 +53,10 @@ def extent(w: dict[str, Any], r: list[int]) -> tuple[float, float, float, float]
 
 def audit_page(page: dict[str, Any]) -> dict[str, list[str]]:
     out: dict[str, list[str]] = {k: [] for k in CHECKS + INFO}
+    # x_bind / y_bind widgets are drawn at rect + a module value: their rect is not a position
     ws = [(i, w) for i, w in enumerate(page.get("widgets", []))
-          if isinstance(w.get("rect"), list) and len(w["rect"]) == 4]
+          if isinstance(w.get("rect"), list) and len(w["rect"]) == 4
+          and not w.get("x_bind") and not w.get("y_bind")]
     old = {i: extent(w, w["rect"]) for i, w in ws}
     new = {i: extent(w, w.get("rect_alt", w["rect"])) for i, w in ws}
     by_gate: dict[str, list[int]] = {}

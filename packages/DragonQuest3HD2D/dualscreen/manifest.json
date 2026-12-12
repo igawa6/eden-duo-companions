@@ -522,9 +522,9 @@
      "repeat": 1,
      "repeat_dx": 1176,
      "rect_alt": [
-      117,
+      104,
       32,
-      1206,
+      1232,
       188
      ]
     },
@@ -553,9 +553,9 @@
      "repeat": 1,
      "repeat_dx": 1176,
      "rect_alt": [
-      117,
+      104,
       32,
-      1206,
+      1232,
       188
      ]
     },
@@ -580,7 +580,7 @@
      "repeat_dx": 1176,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      226,
+      221,
       57,
       0,
       0
@@ -604,7 +604,7 @@
      "repeat": 1,
      "repeat_dx": 1176,
      "rect_alt": [
-      226,
+      221,
       46,
       28,
       28
@@ -628,7 +628,7 @@
      "repeat": 1,
      "repeat_dx": 1176,
      "rect_alt": [
-      226,
+      221,
       46,
       28,
       28
@@ -658,7 +658,7 @@
      "repeat_dx": 1176,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      226,
+      221,
       57,
       0,
       0
@@ -684,7 +684,7 @@
      "repeat_dx": 1176,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      226,
+      221,
       137,
       0,
       0
@@ -712,7 +712,7 @@
      "repeat_dx": 1176,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      734,
+      729,
       138,
       0,
       0
@@ -735,7 +735,7 @@
      "repeat_dx": 1176,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      224,
+      219,
       158,
       512,
       18
@@ -769,7 +769,7 @@
      "repeat_dx": 1176,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      226,
+      221,
       160,
       508,
       14
@@ -795,7 +795,7 @@
      "repeat_dx": 1176,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      774,
+      769,
       137,
       0,
       0
@@ -823,7 +823,7 @@
      "repeat_dx": 1176,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      1282,
+      1277,
       138,
       0,
       0
@@ -846,7 +846,7 @@
      "repeat_dx": 1176,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      772,
+      767,
       158,
       512,
       18
@@ -880,7 +880,7 @@
      "repeat_dx": 1176,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      774,
+      769,
       160,
       508,
       14
@@ -963,7 +963,7 @@
      "repeat_dx": 588,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      226,
+      221,
       57,
       0,
       0
@@ -987,7 +987,7 @@
      "repeat": 2,
      "repeat_dx": 588,
      "rect_alt": [
-      226,
+      221,
       46,
       28,
       28
@@ -1011,7 +1011,7 @@
      "repeat": 2,
      "repeat_dx": 588,
      "rect_alt": [
-      226,
+      221,
       46,
       28,
       28
@@ -1041,7 +1041,7 @@
      "repeat_dx": 588,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      226,
+      221,
       57,
       0,
       0
@@ -1067,7 +1067,7 @@
      "repeat_dx": 588,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      226,
+      221,
       117,
       0,
       0
@@ -1095,7 +1095,7 @@
      "repeat_dx": 588,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      694,
+      689,
       118,
       0,
       0
@@ -1118,7 +1118,7 @@
      "repeat_dx": 588,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      224,
+      219,
       138,
       472,
       16
@@ -1152,7 +1152,7 @@
      "repeat_dx": 588,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      226,
+      221,
       140,
       468,
       12
@@ -1178,7 +1178,7 @@
      "repeat_dx": 588,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      226,
+      221,
       169,
       0,
       0
@@ -1206,7 +1206,7 @@
      "repeat_dx": 588,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      694,
+      689,
       170,
       0,
       0
@@ -1229,7 +1229,7 @@
      "repeat_dx": 588,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      224,
+      219,
       190,
       472,
       16
@@ -1263,7 +1263,7 @@
      "repeat_dx": 588,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      226,
+      221,
       192,
       468,
       12
@@ -1346,7 +1346,7 @@
      "repeat_dx": 392,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      226,
+      221,
       57,
       0,
       0
@@ -1370,7 +1370,7 @@
      "repeat": 3,
      "repeat_dx": 392,
      "rect_alt": [
-      226,
+      221,
       46,
       28,
       28
@@ -1394,7 +1394,7 @@
      "repeat": 3,
      "repeat_dx": 392,
      "rect_alt": [
-      226,
+      221,
       46,
       28,
       28
@@ -1423,7 +1423,7 @@
      "repeat_dx": 392,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      226,
+      221,
       87,
       0,
       0
@@ -1449,7 +1449,7 @@
      "repeat_dx": 392,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      226,
+      221,
       125,
       0,
       0
@@ -1477,7 +1477,7 @@
      "repeat_dx": 392,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      498,
+      493,
       126,
       0,
       0
@@ -1500,7 +1500,7 @@
      "repeat_dx": 392,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      224,
+      219,
       146,
       276,
       14
@@ -1534,7 +1534,7 @@
      "repeat_dx": 392,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      226,
+      221,
       148,
       272,
       10
@@ -1560,7 +1560,7 @@
      "repeat_dx": 392,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      226,
+      221,
       173,
       0,
       0
@@ -1588,7 +1588,7 @@
      "repeat_dx": 392,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      498,
+      493,
       174,
       0,
       0
@@ -1611,7 +1611,7 @@
      "repeat_dx": 392,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      224,
+      219,
       194,
       276,
       14
@@ -1645,7 +1645,7 @@
      "repeat_dx": 392,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      226,
+      221,
       196,
       272,
       10
@@ -1728,7 +1728,7 @@
      "repeat_dx": 294,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      226,
+      221,
       57,
       0,
       0
@@ -1752,7 +1752,7 @@
      "repeat": 4,
      "repeat_dx": 294,
      "rect_alt": [
-      226,
+      221,
       46,
       28,
       28
@@ -1776,7 +1776,7 @@
      "repeat": 4,
      "repeat_dx": 294,
      "rect_alt": [
-      226,
+      221,
       46,
       28,
       28
@@ -1805,7 +1805,7 @@
      "repeat_dx": 294,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      226,
+      221,
       87,
       0,
       0
@@ -1831,7 +1831,7 @@
      "repeat_dx": 294,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      226,
+      221,
       125,
       0,
       0
@@ -1859,7 +1859,7 @@
      "repeat_dx": 294,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      400,
+      395,
       126,
       0,
       0
@@ -1882,7 +1882,7 @@
      "repeat_dx": 294,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      224,
+      219,
       146,
       178,
       14
@@ -1916,7 +1916,7 @@
      "repeat_dx": 294,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      226,
+      221,
       148,
       174,
       10
@@ -1942,7 +1942,7 @@
      "repeat_dx": 294,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      226,
+      221,
       173,
       0,
       0
@@ -1970,7 +1970,7 @@
      "repeat_dx": 294,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      400,
+      395,
       174,
       0,
       0
@@ -1993,7 +1993,7 @@
      "repeat_dx": 294,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      224,
+      219,
       194,
       178,
       14
@@ -2027,7 +2027,7 @@
      "repeat_dx": 294,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      226,
+      221,
       196,
       174,
       10
@@ -2047,9 +2047,9 @@
      "hide_bind": "dq3.m.full",
      "hide_eq": 1,
      "rect_alt": [
-      117,
+      104,
       960,
-      1206,
+      1232,
       88
      ]
     },
@@ -2070,7 +2070,13 @@
      "x_bind": "dq3.ftab0.x",
      "need_bind": "dq3.ready",
      "hide_bind": "dq3.m.full",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      100,
+      1001,
+      0,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -2088,9 +2094,9 @@
      "hide_bind": "dq3.m.full",
      "hide_eq": 1,
      "rect_alt": [
-      121,
+      108,
       960,
-      293,
+      300,
       88
      ]
     },
@@ -2111,7 +2117,13 @@
      "x_bind": "dq3.ftab1.x",
      "need_bind": "dq3.ready",
      "hide_bind": "dq3.m.full",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      100,
+      1001,
+      0,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -2129,9 +2141,9 @@
      "hide_bind": "dq3.m.full",
      "hide_eq": 1,
      "rect_alt": [
-      423,
+      416,
       960,
-      293,
+      300,
       88
      ]
     },
@@ -2152,7 +2164,13 @@
      "x_bind": "dq3.ftab2.x",
      "need_bind": "dq3.ready",
      "hide_bind": "dq3.m.full",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      100,
+      1001,
+      0,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -2172,7 +2190,7 @@
      "rect_alt": [
       724,
       960,
-      293,
+      300,
       88
      ]
     },
@@ -2193,7 +2211,13 @@
      "x_bind": "dq3.ftab3.x",
      "need_bind": "dq3.ready",
      "hide_bind": "dq3.m.full",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      100,
+      1001,
+      0,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -2211,9 +2235,9 @@
      "hide_bind": "dq3.m.full",
      "hide_eq": 1,
      "rect_alt": [
-      1026,
+      1032,
       960,
-      293,
+      300,
       88
      ]
     },
@@ -2229,9 +2253,9 @@
      "src": "module:dq3:titlebg/384x60",
      "need_bind": "dq3.mv.l",
      "rect_alt": [
-      117,
+      104,
       228,
-      395,
+      403,
       60
      ]
     },
@@ -2253,7 +2277,7 @@
      "y_bind": "dq3.m.title.dy",
      "need_bind": "dq3.mv.l",
      "rect_alt": [
-      315,
+      305,
       243,
       0,
       0
@@ -2271,9 +2295,9 @@
      "src": "module:dq3:mlight/384x464",
      "need_bind": "dq3.mv.l",
      "rect_alt": [
-      117,
+      104,
       296,
-      395,
+      403,
       464
      ]
     },
@@ -2289,7 +2313,7 @@
      "src_bind": "dq3.m.time_src",
      "need_bind": "dq3.m.time.on",
      "rect_alt": [
-      154,
+      149,
       320,
       38,
       38
@@ -2309,7 +2333,7 @@
      "color_markup": true,
      "need_bind": "dq3.m.time.on",
      "rect_alt": [
-      204,
+      199,
       335,
       0,
       0
@@ -2327,7 +2351,7 @@
      "src": "module:dq3:coin/0/34",
      "need_bind": "dq3.mv.l",
      "rect_alt": [
-      145,
+      132,
       366,
       34,
       34
@@ -2347,7 +2371,7 @@
      "color_markup": true,
      "need_bind": "dq3.mv.l",
      "rect_alt": [
-      194,
+      181,
       380,
       0,
       0
@@ -2366,9 +2390,9 @@
      "frame": 0,
      "need_bind": "dq3.mv.l",
      "rect_alt": [
-      143,
+      130,
       410,
-      344,
+      351,
       1
      ]
     },
@@ -2385,7 +2409,7 @@
      "need_bind": "dq3.m.l0.on",
      "y_bind": "dq3.m.l0.y",
      "rect_alt": [
-      154,
+      149,
       422,
       38,
       38
@@ -2406,7 +2430,7 @@
      "need_bind": "dq3.m.l0.on",
      "y_bind": "dq3.m.l0.y",
      "rect_alt": [
-      206,
+      201,
       437,
       0,
       0
@@ -2425,7 +2449,7 @@
      "need_bind": "dq3.m.l1.on",
      "y_bind": "dq3.m.l1.y",
      "rect_alt": [
-      154,
+      149,
       422,
       38,
       38
@@ -2446,7 +2470,7 @@
      "need_bind": "dq3.m.l1.on",
      "y_bind": "dq3.m.l1.y",
      "rect_alt": [
-      206,
+      201,
       437,
       0,
       0
@@ -2465,7 +2489,7 @@
      "need_bind": "dq3.m.l2.on",
      "y_bind": "dq3.m.l2.y",
      "rect_alt": [
-      154,
+      149,
       422,
       38,
       38
@@ -2486,7 +2510,7 @@
      "need_bind": "dq3.m.l2.on",
      "y_bind": "dq3.m.l2.y",
      "rect_alt": [
-      206,
+      201,
       437,
       0,
       0
@@ -2505,7 +2529,7 @@
      "need_bind": "dq3.m.l3.on",
      "y_bind": "dq3.m.l3.y",
      "rect_alt": [
-      154,
+      149,
       422,
       38,
       38
@@ -2526,7 +2550,7 @@
      "need_bind": "dq3.m.l3.on",
      "y_bind": "dq3.m.l3.y",
      "rect_alt": [
-      206,
+      201,
       437,
       0,
       0
@@ -2545,7 +2569,7 @@
      "need_bind": "dq3.m.l4.on",
      "y_bind": "dq3.m.l4.y",
      "rect_alt": [
-      154,
+      149,
       422,
       38,
       38
@@ -2566,7 +2590,7 @@
      "need_bind": "dq3.m.l4.on",
      "y_bind": "dq3.m.l4.y",
      "rect_alt": [
-      206,
+      201,
       437,
       0,
       0
@@ -2585,7 +2609,7 @@
      "need_bind": "dq3.m.l5.on",
      "y_bind": "dq3.m.l5.y",
      "rect_alt": [
-      154,
+      149,
       422,
       38,
       38
@@ -2606,7 +2630,7 @@
      "need_bind": "dq3.m.l5.on",
      "y_bind": "dq3.m.l5.y",
      "rect_alt": [
-      206,
+      201,
       437,
       0,
       0
@@ -2625,7 +2649,7 @@
      "need_bind": "dq3.m.l6.on",
      "y_bind": "dq3.m.l6.y",
      "rect_alt": [
-      154,
+      149,
       422,
       38,
       38
@@ -2646,7 +2670,7 @@
      "need_bind": "dq3.m.l6.on",
      "y_bind": "dq3.m.l6.y",
      "rect_alt": [
-      206,
+      201,
       437,
       0,
       0
@@ -2664,7 +2688,7 @@
      "src": "module:dq3:quill/38",
      "need_bind": "dq3.m.live.on",
      "rect_alt": [
-      154,
+      149,
       422,
       38,
       38
@@ -2684,7 +2708,7 @@
      "color_markup": true,
      "need_bind": "dq3.m.live.on",
      "rect_alt": [
-      206,
+      201,
       437,
       0,
       0
@@ -2703,7 +2727,7 @@
      "text": "",
      "need_bind": "dq3.m.flo",
      "rect_alt": [
-      154,
+      149,
       435,
       0,
       0
@@ -2721,7 +2745,7 @@
      "src": "module:dq3:selrow/344x48",
      "need_bind": "dq3.m.f0.here",
      "rect_alt": [
-      148,
+      143,
       464,
       344,
       48
@@ -2741,7 +2765,7 @@
      "color_markup": true,
      "need_bind": "dq3.m.f0.oth",
      "rect_alt": [
-      164,
+      159,
       485,
       0,
       0
@@ -2763,7 +2787,7 @@
      "outline_px": 1,
      "need_bind": "dq3.m.f0.here",
      "rect_alt": [
-      164,
+      159,
       485,
       0,
       0
@@ -2785,7 +2809,7 @@
      "outline_px": 1,
      "need_bind": "dq3.m.f0.hint",
      "rect_alt": [
-      480,
+      475,
       484,
       0,
       0
@@ -2803,7 +2827,7 @@
      "src": "module:dq3:selrow/344x48",
      "need_bind": "dq3.m.f1.here",
      "rect_alt": [
-      148,
+      143,
       516,
       344,
       48
@@ -2823,7 +2847,7 @@
      "color_markup": true,
      "need_bind": "dq3.m.f1.oth",
      "rect_alt": [
-      164,
+      159,
       537,
       0,
       0
@@ -2845,7 +2869,7 @@
      "outline_px": 1,
      "need_bind": "dq3.m.f1.here",
      "rect_alt": [
-      164,
+      159,
       537,
       0,
       0
@@ -2867,7 +2891,7 @@
      "outline_px": 1,
      "need_bind": "dq3.m.f1.hint",
      "rect_alt": [
-      480,
+      475,
       536,
       0,
       0
@@ -2885,7 +2909,7 @@
      "src": "module:dq3:selrow/344x48",
      "need_bind": "dq3.m.f2.here",
      "rect_alt": [
-      148,
+      143,
       568,
       344,
       48
@@ -2905,7 +2929,7 @@
      "color_markup": true,
      "need_bind": "dq3.m.f2.oth",
      "rect_alt": [
-      164,
+      159,
       589,
       0,
       0
@@ -2927,7 +2951,7 @@
      "outline_px": 1,
      "need_bind": "dq3.m.f2.here",
      "rect_alt": [
-      164,
+      159,
       589,
       0,
       0
@@ -2949,7 +2973,7 @@
      "outline_px": 1,
      "need_bind": "dq3.m.f2.hint",
      "rect_alt": [
-      480,
+      475,
       588,
       0,
       0
@@ -2967,7 +2991,7 @@
      "src": "module:dq3:selrow/344x48",
      "need_bind": "dq3.m.f3.here",
      "rect_alt": [
-      148,
+      143,
       620,
       344,
       48
@@ -2987,7 +3011,7 @@
      "color_markup": true,
      "need_bind": "dq3.m.f3.oth",
      "rect_alt": [
-      164,
+      159,
       641,
       0,
       0
@@ -3009,7 +3033,7 @@
      "outline_px": 1,
      "need_bind": "dq3.m.f3.here",
      "rect_alt": [
-      164,
+      159,
       641,
       0,
       0
@@ -3031,7 +3055,7 @@
      "outline_px": 1,
      "need_bind": "dq3.m.f3.hint",
      "rect_alt": [
-      480,
+      475,
       640,
       0,
       0
@@ -3050,7 +3074,7 @@
      "text": "",
      "need_bind": "dq3.m.lobj.on",
      "rect_alt": [
-      154,
+      149,
       435,
       0,
       0
@@ -3073,7 +3097,7 @@
      "line_gap": 25,
      "need_bind": "dq3.m.lobj.on",
      "rect_alt": [
-      154,
+      149,
       477,
       0,
       0
@@ -3092,7 +3116,7 @@
      "need_bind": "dq3.m.chest.on",
      "y_bind": "dq3.m.chest.y",
      "rect_alt": [
-      154,
+      149,
       472,
       34,
       34
@@ -3113,7 +3137,7 @@
      "need_bind": "dq3.m.chest.on",
      "y_bind": "dq3.m.chest.y",
      "rect_alt": [
-      198,
+      193,
       486,
       0,
       0
@@ -3133,9 +3157,9 @@
      "hide_bind": "dq3.heal.msg.on",
      "hide_eq": 1,
      "rect_alt": [
-      117,
+      104,
       768,
-      395,
+      403,
       88
      ]
     },
@@ -3156,7 +3180,7 @@
      "hide_bind": "dq3.heal.msg.on",
      "hide_eq": 1,
      "rect_alt": [
-      179,
+      167,
       808,
       0,
       0
@@ -3179,9 +3203,9 @@
      "hide_bind": "dq3.heal.msg.on",
      "hide_eq": 1,
      "rect_alt": [
-      117,
+      104,
       768,
-      395,
+      403,
       88
      ]
     },
@@ -3199,9 +3223,9 @@
      "hide_bind": "dq3.heal.msg.on",
      "hide_eq": 1,
      "rect_alt": [
-      117,
+      104,
       864,
-      395,
+      403,
       88
      ]
     },
@@ -3222,7 +3246,7 @@
      "hide_bind": "dq3.heal.msg.on",
      "hide_eq": 1,
      "rect_alt": [
-      179,
+      167,
       904,
       0,
       0
@@ -3245,9 +3269,9 @@
      "hide_bind": "dq3.heal.msg.on",
      "hide_eq": 1,
      "rect_alt": [
-      117,
+      104,
       864,
-      395,
+      403,
       88
      ]
     },
@@ -3263,9 +3287,9 @@
      "src": "module:dq3:win/384x184",
      "need_bind": "dq3.heal.msg.on",
      "rect_alt": [
-      117,
+      104,
       768,
-      395,
+      403,
       184
      ]
     },
@@ -3288,12 +3312,12 @@
      "line_gap": 21,
      "need_bind": "dq3.heal.msg.on",
      "rect_alt": [
-      141,
+      128,
       805,
       0,
       0
      ],
-     "wrap_width_alt": 347
+     "wrap_width_alt": 355
     },
     {
      "type": "image",
@@ -3307,9 +3331,9 @@
      "src_bind": "dq3.m.card",
      "need_bind": "dq3.mv.c",
      "rect_alt": [
-      117,
+      104,
       228,
-      1206,
+      1232,
       724
      ]
     },
@@ -3330,7 +3354,7 @@
      "x_bind": "dq3.m.obj.x",
      "need_bind": "dq3.m.obj.on",
      "rect_alt": [
-      117,
+      123,
       648,
       0,
       0
@@ -3348,7 +3372,7 @@
      "src_bind": "dq3.m.art",
      "need_bind": "dq3.mv.p",
      "rect_alt": [
-      550,
+      545,
       258,
       716,
       664
@@ -3366,9 +3390,9 @@
      "src": "module:dq3:mframe/776x724",
      "need_bind": "dq3.mv.p",
      "rect_alt": [
-      520,
+      515,
       228,
-      803,
+      821,
       724
      ]
     },
@@ -3389,7 +3413,7 @@
      "outline_px": 2,
      "need_bind": "dq3.mv.p",
      "rect_alt": [
-      908,
+      903,
       697,
       0,
       0
@@ -3412,7 +3436,7 @@
      "outline_px": 2,
      "need_bind": "dq3.mv.p",
      "rect_alt": [
-      908,
+      903,
       743,
       0,
       0
@@ -3430,7 +3454,7 @@
      "src": "module:dq3:townbtn/273x88",
      "need_bind": "dq3.m.town.on",
      "rect_alt": [
-      772,
+      767,
       824,
       273,
       88
@@ -3452,7 +3476,7 @@
      "outline_px": 1,
      "need_bind": "dq3.m.town.on",
      "rect_alt": [
-      856,
+      851,
       864,
       0,
       0
@@ -3472,7 +3496,7 @@
      "on_tap": "fullmap",
      "need_bind": "dq3.m.town.on",
      "rect_alt": [
-      772,
+      767,
       824,
       273,
       88
@@ -3511,7 +3535,7 @@
      "view_reset_bind": "dq3.m.view.reset",
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      550,
+      545,
       258,
       716,
       664
@@ -3529,9 +3553,9 @@
      "src": "module:dq3:mframe/776x724",
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      520,
+      515,
       228,
-      803,
+      821,
       724
      ]
     },
@@ -3568,7 +3592,7 @@
      "view_reset_bind": "dq3.m.view.reset",
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      158,
+      153,
       62,
       1108,
       956
@@ -3586,9 +3610,9 @@
      "src": "module:dq3:mframe/1168x1016",
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      117,
+      104,
       32,
-      1206,
+      1232,
       1016
      ]
     },
@@ -3604,7 +3628,7 @@
      "src_bind": "dq3.m.step.src",
      "need_bind": "dq3.m.step.n",
      "rect_alt": [
-      556,
+      551,
       828,
       246,
       88
@@ -3627,7 +3651,7 @@
      "outline_px": 1,
      "need_bind": "dq3.m.step.n",
      "rect_alt": [
-      679,
+      674,
       870,
       0,
       0
@@ -3647,7 +3671,7 @@
      "on_tap": "floor_up",
      "need_bind": "dq3.m.step.n",
      "rect_alt": [
-      556,
+      551,
       828,
       88,
       88
@@ -3667,7 +3691,7 @@
      "on_tap": "floor_down",
      "need_bind": "dq3.m.step.n",
      "rect_alt": [
-      714,
+      709,
       828,
       88,
       88
@@ -3685,7 +3709,7 @@
      "src": "module:dq3:mapbtn/88",
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      1172,
+      1167,
       264,
       88,
       88
@@ -3705,7 +3729,7 @@
      "on_tap": "fullmap",
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      1172,
+      1167,
       264,
       88,
       88
@@ -3726,7 +3750,7 @@
      "keep_max": 1,
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      830,
+      825,
       264,
       157,
       44
@@ -3747,7 +3771,7 @@
      "keep_max": 2,
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      834,
+      829,
       264,
       148,
       44
@@ -3768,7 +3792,7 @@
      "keep_max": 3,
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      822,
+      817,
       264,
       173,
       44
@@ -3789,7 +3813,7 @@
      "keep_max": 4,
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      816,
+      811,
       264,
       184,
       44
@@ -3810,7 +3834,7 @@
      "keep_max": 5,
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      822,
+      817,
       264,
       171,
       44
@@ -3833,7 +3857,7 @@
      "outline_px": 1,
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      908,
+      903,
       280,
       0,
       0
@@ -3851,7 +3875,7 @@
      "src": "module:dq3:win/124x88/120",
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      944,
+      939,
       828,
       124,
       88
@@ -3873,7 +3897,7 @@
      "outline_px": 1,
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      1006,
+      1001,
       868,
       0,
       0
@@ -3893,7 +3917,7 @@
      "on_tap": "map_reset_n",
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      944,
+      939,
       828,
       124,
       88
@@ -3911,7 +3935,7 @@
      "src": "module:dq3:win/88x88/120",
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      1076,
+      1071,
       828,
       88,
       88
@@ -3933,7 +3957,7 @@
      "outline_px": 1,
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      1120,
+      1115,
       871,
       0,
       0
@@ -3954,7 +3978,7 @@
      "tap_enabled_bind": "dq3.m.zoom.in",
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      1076,
+      1071,
       828,
       88,
       88
@@ -3972,7 +3996,7 @@
      "src": "module:dq3:win/88x88/120",
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      1172,
+      1167,
       828,
       88,
       88
@@ -3994,7 +4018,7 @@
      "outline_px": 1,
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      1216,
+      1211,
       871,
       0,
       0
@@ -4015,7 +4039,7 @@
      "tap_enabled_bind": "dq3.m.zoom.out",
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      1172,
+      1167,
       828,
       88,
       88
@@ -4033,7 +4057,7 @@
      "src_bind": "dq3.m.step.src",
      "need_bind": "dq3.m.step.f",
      "rect_alt": [
-      164,
+      159,
       924,
       246,
       88
@@ -4056,7 +4080,7 @@
      "outline_px": 1,
      "need_bind": "dq3.m.step.f",
      "rect_alt": [
-      287,
+      282,
       966,
       0,
       0
@@ -4076,7 +4100,7 @@
      "on_tap": "floor_up",
      "need_bind": "dq3.m.step.f",
      "rect_alt": [
-      164,
+      159,
       924,
       88,
       88
@@ -4096,7 +4120,7 @@
      "on_tap": "floor_down",
      "need_bind": "dq3.m.step.f",
      "rect_alt": [
-      322,
+      317,
       924,
       88,
       88
@@ -4114,7 +4138,7 @@
      "src": "module:dq3:win/88x88/120",
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      1172,
+      1167,
       68,
       88,
       88
@@ -4136,7 +4160,7 @@
      "outline_px": 1,
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      1216,
+      1211,
       111,
       0,
       0
@@ -4156,7 +4180,7 @@
      "on_tap": "fullmap",
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      1172,
+      1167,
       68,
       88,
       88
@@ -4177,7 +4201,7 @@
      "keep_max": 1,
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      634,
+      629,
       68,
       157,
       44
@@ -4198,7 +4222,7 @@
      "keep_max": 2,
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      638,
+      633,
       68,
       148,
       44
@@ -4219,7 +4243,7 @@
      "keep_max": 3,
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      626,
+      621,
       68,
       173,
       44
@@ -4240,7 +4264,7 @@
      "keep_max": 4,
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      620,
+      615,
       68,
       184,
       44
@@ -4261,7 +4285,7 @@
      "keep_max": 5,
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      626,
+      621,
       68,
       171,
       44
@@ -4284,7 +4308,7 @@
      "outline_px": 1,
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      712,
+      707,
       84,
       0,
       0
@@ -4302,7 +4326,7 @@
      "src": "module:dq3:win/124x88/120",
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      944,
+      939,
       924,
       124,
       88
@@ -4324,7 +4348,7 @@
      "outline_px": 1,
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      1006,
+      1001,
       964,
       0,
       0
@@ -4344,7 +4368,7 @@
      "on_tap": "map_reset_f",
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      944,
+      939,
       924,
       124,
       88
@@ -4362,7 +4386,7 @@
      "src": "module:dq3:win/88x88/120",
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      1076,
+      1071,
       924,
       88,
       88
@@ -4384,7 +4408,7 @@
      "outline_px": 1,
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      1120,
+      1115,
       967,
       0,
       0
@@ -4405,7 +4429,7 @@
      "tap_enabled_bind": "dq3.m.zoom.in",
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      1076,
+      1071,
       924,
       88,
       88
@@ -4423,7 +4447,7 @@
      "src": "module:dq3:win/88x88/120",
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      1172,
+      1167,
       924,
       88,
       88
@@ -4445,7 +4469,7 @@
      "outline_px": 1,
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      1216,
+      1211,
       967,
       0,
       0
@@ -4466,7 +4490,7 @@
      "tap_enabled_bind": "dq3.m.zoom.out",
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      1172,
+      1167,
       924,
       88,
       88
@@ -4484,9 +4508,9 @@
      "src": "module:dq3:light/566x724",
      "need_bind": "dq3.tab.party",
      "rect_alt": [
-      117,
+      104,
       228,
-      577,
+      585,
       724
      ]
     },
@@ -4502,9 +4526,9 @@
      "src": "module:dq3:win/594x724",
      "need_bind": "dq3.tab.party",
      "rect_alt": [
-      702,
+      697,
       228,
-      621,
+      639,
       724
      ]
     },
@@ -4520,7 +4544,7 @@
      "src_bind": "dq3.pp.portrait",
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      154,
+      149,
       252,
       112,
       112
@@ -4540,7 +4564,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      282,
+      277,
       267,
       0,
       0
@@ -4560,7 +4584,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      282,
+      277,
       299,
       0,
       0
@@ -4580,7 +4604,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.pers.on",
      "rect_alt": [
-      282,
+      277,
       329,
       0,
       0
@@ -4600,7 +4624,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      282,
+      277,
       358,
       0,
       0
@@ -4619,7 +4643,7 @@
      "text": "",
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      154,
+      149,
       399,
       0,
       0
@@ -4640,7 +4664,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      401,
+      396,
       399,
       0,
       0
@@ -4659,7 +4683,7 @@
      "frame": 0,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      154,
+      149,
       422,
       247,
       1
@@ -4678,7 +4702,7 @@
      "text": "",
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      421,
+      416,
       399,
       0,
       0
@@ -4699,7 +4723,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      668,
+      663,
       399,
       0,
       0
@@ -4718,7 +4742,7 @@
      "frame": 0,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      421,
+      416,
       422,
       247,
       1
@@ -4737,7 +4761,7 @@
      "text": "",
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      154,
+      149,
       439,
       0,
       0
@@ -4758,7 +4782,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      401,
+      396,
       439,
       0,
       0
@@ -4777,7 +4801,7 @@
      "frame": 0,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      154,
+      149,
       462,
       247,
       1
@@ -4796,7 +4820,7 @@
      "text": "",
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      421,
+      416,
       439,
       0,
       0
@@ -4817,7 +4841,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      668,
+      663,
       439,
       0,
       0
@@ -4836,7 +4860,7 @@
      "frame": 0,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      421,
+      416,
       462,
       247,
       1
@@ -4855,7 +4879,7 @@
      "text": "",
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      154,
+      149,
       479,
       0,
       0
@@ -4876,7 +4900,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      401,
+      396,
       479,
       0,
       0
@@ -4895,7 +4919,7 @@
      "frame": 0,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      154,
+      149,
       502,
       247,
       1
@@ -4914,7 +4938,7 @@
      "text": "",
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      421,
+      416,
       479,
       0,
       0
@@ -4935,7 +4959,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      668,
+      663,
       479,
       0,
       0
@@ -4954,7 +4978,7 @@
      "frame": 0,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      421,
+      416,
       502,
       247,
       1
@@ -4973,7 +4997,7 @@
      "text": "",
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      154,
+      149,
       519,
       0,
       0
@@ -4994,7 +5018,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      401,
+      396,
       519,
       0,
       0
@@ -5013,7 +5037,7 @@
      "frame": 0,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      154,
+      149,
       542,
       247,
       1
@@ -5032,7 +5056,7 @@
      "text": "",
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      421,
+      416,
       519,
       0,
       0
@@ -5053,7 +5077,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      668,
+      663,
       519,
       0,
       0
@@ -5072,7 +5096,7 @@
      "frame": 0,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      421,
+      416,
       542,
       247,
       1
@@ -5091,7 +5115,7 @@
      "text": "",
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      154,
+      149,
       559,
       0,
       0
@@ -5112,7 +5136,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      401,
+      396,
       559,
       0,
       0
@@ -5131,7 +5155,7 @@
      "frame": 0,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      154,
+      149,
       582,
       247,
       1
@@ -5150,7 +5174,7 @@
      "text": "",
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      421,
+      416,
       559,
       0,
       0
@@ -5171,7 +5195,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      668,
+      663,
       559,
       0,
       0
@@ -5190,7 +5214,7 @@
      "frame": 0,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      421,
+      416,
       582,
       247,
       1
@@ -5210,7 +5234,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      154,
+      149,
       601,
       0,
       0
@@ -5228,7 +5252,7 @@
      "src": "module:dq3:box/253x80/slot",
      "need_bind": "dq3.pp.e0.off",
      "rect_alt": [
-      154,
+      149,
       626,
       253,
       80
@@ -5246,7 +5270,7 @@
      "src": "module:dq3:box/253x80/slotsel",
      "need_bind": "dq3.pp.e0.sel",
      "rect_alt": [
-      154,
+      149,
       626,
       253,
       80
@@ -5264,7 +5288,7 @@
      "src": "module:dq3:win/40x40/90",
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      160,
+      155,
       646,
       40,
       40
@@ -5336,7 +5360,7 @@
       }
      ],
      "rect_alt": [
-      164,
+      159,
       650,
       32,
       32
@@ -5356,7 +5380,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      208,
+      203,
       643,
       0,
       0
@@ -5376,7 +5400,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.e0.on",
      "rect_alt": [
-      208,
+      203,
       675,
       0,
       0
@@ -5396,7 +5420,7 @@
      "on_tap": "party_slot_0",
      "need_bind": "dq3.pp.e0.on",
      "rect_alt": [
-      154,
+      149,
       626,
       253,
       80
@@ -5414,7 +5438,7 @@
      "src": "module:dq3:box/253x80/slot",
      "need_bind": "dq3.pp.e1.off",
      "rect_alt": [
-      415,
+      410,
       626,
       253,
       80
@@ -5432,7 +5456,7 @@
      "src": "module:dq3:box/253x80/slotsel",
      "need_bind": "dq3.pp.e1.sel",
      "rect_alt": [
-      415,
+      410,
       626,
       253,
       80
@@ -5450,7 +5474,7 @@
      "src": "module:dq3:win/40x40/90",
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      421,
+      416,
       646,
       40,
       40
@@ -5522,7 +5546,7 @@
       }
      ],
      "rect_alt": [
-      425,
+      420,
       650,
       32,
       32
@@ -5542,7 +5566,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      469,
+      464,
       643,
       0,
       0
@@ -5562,7 +5586,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.e1.on",
      "rect_alt": [
-      469,
+      464,
       675,
       0,
       0
@@ -5582,7 +5606,7 @@
      "on_tap": "party_slot_1",
      "need_bind": "dq3.pp.e1.on",
      "rect_alt": [
-      415,
+      410,
       626,
       253,
       80
@@ -5600,7 +5624,7 @@
      "src": "module:dq3:box/253x80/slot",
      "need_bind": "dq3.pp.e2.off",
      "rect_alt": [
-      154,
+      149,
       712,
       253,
       80
@@ -5618,7 +5642,7 @@
      "src": "module:dq3:box/253x80/slotsel",
      "need_bind": "dq3.pp.e2.sel",
      "rect_alt": [
-      154,
+      149,
       712,
       253,
       80
@@ -5636,7 +5660,7 @@
      "src": "module:dq3:win/40x40/90",
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      160,
+      155,
       732,
       40,
       40
@@ -5708,7 +5732,7 @@
       }
      ],
      "rect_alt": [
-      164,
+      159,
       736,
       32,
       32
@@ -5728,7 +5752,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      208,
+      203,
       729,
       0,
       0
@@ -5748,7 +5772,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.e2.on",
      "rect_alt": [
-      208,
+      203,
       761,
       0,
       0
@@ -5768,7 +5792,7 @@
      "on_tap": "party_slot_2",
      "need_bind": "dq3.pp.e2.on",
      "rect_alt": [
-      154,
+      149,
       712,
       253,
       80
@@ -5786,7 +5810,7 @@
      "src": "module:dq3:box/253x80/slot",
      "need_bind": "dq3.pp.e3.off",
      "rect_alt": [
-      415,
+      410,
       712,
       253,
       80
@@ -5804,7 +5828,7 @@
      "src": "module:dq3:box/253x80/slotsel",
      "need_bind": "dq3.pp.e3.sel",
      "rect_alt": [
-      415,
+      410,
       712,
       253,
       80
@@ -5822,7 +5846,7 @@
      "src": "module:dq3:win/40x40/90",
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      421,
+      416,
       732,
       40,
       40
@@ -5894,7 +5918,7 @@
       }
      ],
      "rect_alt": [
-      425,
+      420,
       736,
       32,
       32
@@ -5914,7 +5938,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      469,
+      464,
       729,
       0,
       0
@@ -5934,7 +5958,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.e3.on",
      "rect_alt": [
-      469,
+      464,
       761,
       0,
       0
@@ -5954,7 +5978,7 @@
      "on_tap": "party_slot_3",
      "need_bind": "dq3.pp.e3.on",
      "rect_alt": [
-      415,
+      410,
       712,
       253,
       80
@@ -5972,7 +5996,7 @@
      "src": "module:dq3:box/253x80/slot",
      "need_bind": "dq3.pp.e4.off",
      "rect_alt": [
-      154,
+      149,
       798,
       253,
       80
@@ -5990,7 +6014,7 @@
      "src": "module:dq3:box/253x80/slotsel",
      "need_bind": "dq3.pp.e4.sel",
      "rect_alt": [
-      154,
+      149,
       798,
       253,
       80
@@ -6008,7 +6032,7 @@
      "src": "module:dq3:win/40x40/90",
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      160,
+      155,
       818,
       40,
       40
@@ -6080,7 +6104,7 @@
       }
      ],
      "rect_alt": [
-      164,
+      159,
       822,
       32,
       32
@@ -6100,7 +6124,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      208,
+      203,
       815,
       0,
       0
@@ -6120,7 +6144,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.e4.on",
      "rect_alt": [
-      208,
+      203,
       847,
       0,
       0
@@ -6140,7 +6164,7 @@
      "on_tap": "party_slot_4",
      "need_bind": "dq3.pp.e4.on",
      "rect_alt": [
-      154,
+      149,
       798,
       253,
       80
@@ -6158,7 +6182,7 @@
      "src": "module:dq3:box/253x80/slot",
      "need_bind": "dq3.pp.e5.off",
      "rect_alt": [
-      415,
+      410,
       798,
       253,
       80
@@ -6176,7 +6200,7 @@
      "src": "module:dq3:box/253x80/slotsel",
      "need_bind": "dq3.pp.e5.sel",
      "rect_alt": [
-      415,
+      410,
       798,
       253,
       80
@@ -6194,7 +6218,7 @@
      "src": "module:dq3:win/40x40/90",
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      421,
+      416,
       818,
       40,
       40
@@ -6266,7 +6290,7 @@
       }
      ],
      "rect_alt": [
-      425,
+      420,
       822,
       32,
       32
@@ -6286,7 +6310,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      469,
+      464,
       815,
       0,
       0
@@ -6306,7 +6330,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.e5.on",
      "rect_alt": [
-      469,
+      464,
       847,
       0,
       0
@@ -6326,7 +6350,7 @@
      "on_tap": "party_slot_5",
      "need_bind": "dq3.pp.e5.on",
      "rect_alt": [
-      415,
+      410,
       798,
       253,
       80
@@ -6344,7 +6368,7 @@
      "src_bind": "dq3.pr.head",
      "need_bind": "dq3.pr.on",
      "rect_alt": [
-      716,
+      711,
       246,
       40,
       32
@@ -6366,7 +6390,7 @@
      "outline_px": 1,
      "need_bind": "dq3.pr.on",
      "rect_alt": [
-      764,
+      759,
       257,
       0,
       0
@@ -6389,7 +6413,7 @@
      "outline_px": 1,
      "need_bind": "dq3.pr.on",
      "rect_alt": [
-      1282,
+      1277,
       255,
       0,
       0
@@ -6407,7 +6431,7 @@
      "src": "module:dq3:box/130x44/sub",
      "need_bind": "dq3.pr.t0.sel",
      "rect_alt": [
-      716,
+      711,
       288,
       130,
       44
@@ -6429,7 +6453,7 @@
      "outline_px": 1,
      "need_bind": "dq3.pr.t0.sel",
      "rect_alt": [
-      781,
+      776,
       304,
       0,
       0
@@ -6451,7 +6475,7 @@
      "outline_px": 1,
      "need_bind": "dq3.pr.t0.off",
      "rect_alt": [
-      781,
+      776,
       304,
       0,
       0
@@ -6471,7 +6495,7 @@
      "on_tap": "party_tab_0",
      "need_bind": "dq3.pr.on",
      "rect_alt": [
-      716,
+      711,
       288,
       130,
       44
@@ -6489,7 +6513,7 @@
      "src": "module:dq3:box/105x44/sub",
      "need_bind": "dq3.pr.t1.sel",
      "rect_alt": [
-      854,
+      849,
       288,
       105,
       44
@@ -6511,7 +6535,7 @@
      "outline_px": 1,
      "need_bind": "dq3.pr.t1.sel",
      "rect_alt": [
-      906,
+      901,
       304,
       0,
       0
@@ -6533,7 +6557,7 @@
      "outline_px": 1,
      "need_bind": "dq3.pr.t1.off",
      "rect_alt": [
-      906,
+      901,
       304,
       0,
       0
@@ -6553,7 +6577,7 @@
      "on_tap": "party_tab_1",
      "need_bind": "dq3.pr.on",
      "rect_alt": [
-      854,
+      849,
       288,
       105,
       44
@@ -6575,7 +6599,7 @@
      "outline_px": 1,
      "need_bind": "dq3.pr.empty",
      "rect_alt": [
-      720,
+      715,
       369,
       0,
       0
@@ -6598,7 +6622,7 @@
      "repeat_row_dy": 106,
      "scroll": "dq3.pr.grid",
      "rect_alt": [
-      708,
+      703,
       338,
       156,
       124
@@ -6622,7 +6646,7 @@
      "repeat_row_dy": 106,
      "scroll": "dq3.pr.grid",
      "rect_alt": [
-      708,
+      703,
       338,
       156,
       124
@@ -6700,7 +6724,7 @@
      "repeat_row_dy": 106,
      "scroll": "dq3.pr.grid",
      "rect_alt": [
-      768,
+      763,
       358,
       36,
       36
@@ -6732,7 +6756,7 @@
      "repeat_row_dy": 106,
      "scroll": "dq3.pr.grid",
      "rect_alt": [
-      786,
+      781,
       390,
       0,
       0
@@ -6758,7 +6782,7 @@
      "repeat_row_dy": 106,
      "scroll": "dq3.pr.grid",
      "rect_alt": [
-      720,
+      715,
       350,
       132,
       100
@@ -6781,7 +6805,7 @@
      "repeat_dy": 50,
      "scroll": "dq3.ps.list",
      "rect_alt": [
-      724,
+      719,
       350,
       540,
       1
@@ -6803,7 +6827,7 @@
      "repeat_dy": 50,
      "scroll": "dq3.ps.list",
      "rect_alt": [
-      708,
+      703,
       344,
       572,
       62
@@ -6863,7 +6887,7 @@
      "repeat_dy": 50,
      "scroll": "dq3.ps.list",
      "rect_alt": [
-      724,
+      719,
       357,
       36,
       36
@@ -6923,7 +6947,7 @@
      "repeat_dy": 50,
      "scroll": "dq3.ps.list",
      "rect_alt": [
-      724,
+      719,
       357,
       36,
       36
@@ -6948,7 +6972,7 @@
      "repeat_dy": 50,
      "scroll": "dq3.ps.list",
      "rect_alt": [
-      770,
+      765,
       371,
       0,
       0
@@ -6975,7 +6999,7 @@
      "repeat_dy": 50,
      "scroll": "dq3.ps.list",
      "rect_alt": [
-      1256,
+      1251,
       371,
       0,
       0
@@ -6999,7 +7023,7 @@
      "repeat_dy": 50,
      "scroll": "dq3.ps.list",
      "rect_alt": [
-      716,
+      711,
       352,
       556,
       46
@@ -7018,7 +7042,7 @@
      "frame": 0,
      "need_bind": "dq3.dt.on",
      "rect_alt": [
-      720,
+      715,
       676,
       558,
       1
@@ -7036,7 +7060,7 @@
      "src": "module:dq3:win/72x72",
      "need_bind": "dq3.dt.on",
      "rect_alt": [
-      720,
+      715,
       688,
       72,
       72
@@ -7108,7 +7132,7 @@
       }
      ],
      "rect_alt": [
-      733,
+      728,
       701,
       46,
       46
@@ -7164,7 +7188,7 @@
       }
      ],
      "rect_alt": [
-      733,
+      728,
       701,
       46,
       46
@@ -7220,7 +7244,7 @@
       }
      ],
      "rect_alt": [
-      733,
+      728,
       701,
       46,
       46
@@ -7242,7 +7266,7 @@
      "outline_px": 1,
      "need_bind": "dq3.dt.on",
      "rect_alt": [
-      808,
+      803,
       705,
       0,
       0
@@ -7265,7 +7289,7 @@
      "outline_px": 1,
      "need_bind": "dq3.dt.sub.on",
      "rect_alt": [
-      1278,
+      1273,
       703,
       0,
       0
@@ -7287,7 +7311,7 @@
      "outline_px": 1,
      "need_bind": "dq3.dt.f0.on",
      "rect_alt": [
-      808,
+      803,
       737,
       0,
       0
@@ -7312,7 +7336,7 @@
      "line_gap": 19,
      "need_bind": "dq3.dt.text.on",
      "rect_alt": [
-      720,
+      715,
       785,
       0,
       0
@@ -7330,9 +7354,9 @@
      "src": "module:dq3:win/1168x724",
      "need_bind": "dq3.tab.bag",
      "rect_alt": [
-      117,
+      104,
       228,
-      1206,
+      1232,
       724
      ]
     },
@@ -7348,7 +7372,7 @@
      "src": "module:dq3:ui/bag/38x31",
      "need_bind": "dq3.bg.on",
      "rect_alt": [
-      142,
+      137,
       246,
       38,
       31
@@ -7370,7 +7394,7 @@
      "outline_px": 1,
      "need_bind": "dq3.bg.on",
      "rect_alt": [
-      192,
+      187,
       257,
       0,
       0
@@ -7393,7 +7417,7 @@
      "outline_px": 1,
      "need_bind": "dq3.bg.on",
      "rect_alt": [
-      1282,
+      1277,
       257,
       0,
       0
@@ -7412,7 +7436,7 @@
      "need_bind": "dq3.bg.b0.sel",
      "x_bind": "dq3.bg.subx",
      "rect_alt": [
-      192,
+      187,
       242,
       101,
       44
@@ -7435,7 +7459,7 @@
      "need_bind": "dq3.bg.b0.sel",
      "x_bind": "dq3.bg.subx",
      "rect_alt": [
-      242,
+      237,
       258,
       0,
       0
@@ -7458,7 +7482,7 @@
      "need_bind": "dq3.bg.b0.off",
      "x_bind": "dq3.bg.subx",
      "rect_alt": [
-      242,
+      237,
       258,
       0,
       0
@@ -7479,7 +7503,7 @@
      "need_bind": "dq3.bg.on",
      "x_bind": "dq3.bg.subx",
      "rect_alt": [
-      192,
+      187,
       242,
       101,
       44
@@ -7498,7 +7522,7 @@
      "need_bind": "dq3.bg.b1.sel",
      "x_bind": "dq3.bg.subx",
      "rect_alt": [
-      301,
+      296,
       242,
       171,
       44
@@ -7521,7 +7545,7 @@
      "need_bind": "dq3.bg.b1.sel",
      "x_bind": "dq3.bg.subx",
      "rect_alt": [
-      386,
+      381,
       258,
       0,
       0
@@ -7544,7 +7568,7 @@
      "need_bind": "dq3.bg.b1.off",
      "x_bind": "dq3.bg.subx",
      "rect_alt": [
-      386,
+      381,
       258,
       0,
       0
@@ -7565,7 +7589,7 @@
      "need_bind": "dq3.bg.on",
      "x_bind": "dq3.bg.subx",
      "rect_alt": [
-      301,
+      296,
       242,
       171,
       44
@@ -7584,7 +7608,7 @@
      "need_bind": "dq3.bg.b2.sel",
      "x_bind": "dq3.bg.subx",
      "rect_alt": [
-      480,
+      475,
       242,
       161,
       44
@@ -7607,7 +7631,7 @@
      "need_bind": "dq3.bg.b2.sel",
      "x_bind": "dq3.bg.subx",
      "rect_alt": [
-      560,
+      555,
       258,
       0,
       0
@@ -7630,7 +7654,7 @@
      "need_bind": "dq3.bg.b2.off",
      "x_bind": "dq3.bg.subx",
      "rect_alt": [
-      560,
+      555,
       258,
       0,
       0
@@ -7651,7 +7675,7 @@
      "need_bind": "dq3.bg.on",
      "x_bind": "dq3.bg.subx",
      "rect_alt": [
-      480,
+      475,
       242,
       161,
       44
@@ -7673,7 +7697,7 @@
      "outline_px": 1,
      "need_bind": "dq3.bg.empty",
      "rect_alt": [
-      152,
+      147,
       319,
       0,
       0
@@ -7696,9 +7720,9 @@
      "repeat_dy": 50,
      "scroll": "dq3.bg.list",
      "rect_alt": [
-      144,
+      134,
       298,
-      570,
+      574,
       1
      ]
     },
@@ -7718,9 +7742,9 @@
      "repeat_dy": 50,
      "scroll": "dq3.bg.list",
      "rect_alt": [
-      128,
+      118,
       292,
-      602,
+      607,
       62
      ]
     },
@@ -7794,7 +7818,7 @@
      "repeat_dy": 50,
      "scroll": "dq3.bg.list",
      "rect_alt": [
-      146,
+      136,
       307,
       32,
       32
@@ -7819,7 +7843,7 @@
      "repeat_dy": 50,
      "scroll": "dq3.bg.list",
      "rect_alt": [
-      190,
+      180,
       319,
       0,
       0
@@ -7845,7 +7869,7 @@
      "repeat_dy": 50,
      "scroll": "dq3.bg.list",
      "rect_alt": [
-      706,
+      700,
       319,
       0,
       0
@@ -7869,9 +7893,9 @@
      "repeat_dy": 50,
      "scroll": "dq3.bg.list",
      "rect_alt": [
-      136,
+      126,
       300,
-      586,
+      590,
       46
      ]
     },
@@ -7888,7 +7912,7 @@
      "frame": 0,
      "need_bind": "dq3.bg.on",
      "rect_alt": [
-      748,
+      743,
       298,
       1,
       640
@@ -7906,7 +7930,7 @@
      "src": "module:dq3:win/84x84",
      "need_bind": "dq3.bd.on",
      "rect_alt": [
-      762,
+      757,
       302,
       84,
       84
@@ -7978,7 +8002,7 @@
       }
      ],
      "rect_alt": [
-      777,
+      772,
       317,
       54,
       54
@@ -8000,7 +8024,7 @@
      "outline_px": 1,
      "need_bind": "dq3.bd.on",
      "rect_alt": [
-      862,
+      857,
       321,
       0,
       0
@@ -8022,7 +8046,7 @@
      "outline_px": 1,
      "need_bind": "dq3.bd.held.on",
      "rect_alt": [
-      862,
+      857,
       359,
       0,
       0
@@ -8043,7 +8067,7 @@
      "outline_px": 1,
      "need_bind": "dq3.bd.on",
      "rect_alt": [
-      762,
+      757,
       415,
       0,
       0
@@ -8065,7 +8089,7 @@
      "outline_px": 1,
      "need_bind": "dq3.bd.on",
      "rect_alt": [
-      898,
+      893,
       415,
       0,
       0
@@ -8084,7 +8108,7 @@
      "frame": 0,
      "need_bind": "dq3.bd.on",
      "rect_alt": [
-      762,
+      757,
       450,
       520,
       1
@@ -8106,7 +8130,7 @@
      "outline_px": 1,
      "need_bind": "dq3.bd.fact.on",
      "rect_alt": [
-      762,
+      757,
       477,
       0,
       0
@@ -8132,7 +8156,7 @@
      "need_bind": "dq3.bd.text.on",
      "y_bind": "dq3.bd.ty",
      "rect_alt": [
-      762,
+      757,
       477,
       0,
       0
@@ -8150,9 +8174,9 @@
      "src": "module:dq3:light/470x724",
      "need_bind": "dq3.tab.journal",
      "rect_alt": [
-      117,
+      104,
       228,
-      481,
+      489,
       724
      ]
     },
@@ -8168,9 +8192,9 @@
      "src": "module:dq3:win/690x724",
      "need_bind": "dq3.tab.journal",
      "rect_alt": [
-      606,
+      601,
       228,
-      717,
+      735,
       724
      ]
     },
@@ -8186,7 +8210,7 @@
      "src": "module:dq3:ui/nextguide/34x34",
      "need_bind": "dq3.jn.on",
      "rect_alt": [
-      154,
+      149,
       254,
       34,
       34
@@ -8205,7 +8229,7 @@
      "text": "",
      "need_bind": "dq3.jn.on",
      "rect_alt": [
-      200,
+      195,
       269,
       0,
       0
@@ -8228,7 +8252,7 @@
      "line_gap": 21,
      "need_bind": "dq3.jo.on",
      "rect_alt": [
-      154,
+      149,
       313,
       0,
       0
@@ -8251,7 +8275,7 @@
      "y_bind": "dq3.jo.sub.y",
      "need_bind": "dq3.jo.sub.on",
      "rect_alt": [
-      154,
+      149,
       349,
       0,
       0
@@ -8270,7 +8294,7 @@
      "text": "",
      "need_bind": "dq3.jo.none",
      "rect_alt": [
-      154,
+      149,
       313,
       0,
       0
@@ -8289,7 +8313,7 @@
      "frame": 0,
      "need_bind": "dq3.jn.on",
      "rect_alt": [
-      154,
+      149,
       390,
       418,
       1
@@ -8307,7 +8331,7 @@
      "src": "module:dq3:itemicon/6/38",
      "need_bind": "dq3.jn.on",
      "rect_alt": [
-      154,
+      149,
       406,
       38,
       38
@@ -8326,7 +8350,7 @@
      "text": "",
      "need_bind": "dq3.jn.on",
      "rect_alt": [
-      202,
+      197,
       422,
       0,
       0
@@ -8351,7 +8375,7 @@
      "repeat_dy": 44,
      "scroll": "dq3.jt.list",
      "rect_alt": [
-      160,
+      155,
       473,
       0,
       0
@@ -8375,7 +8399,7 @@
      "repeat_dy": 44,
      "scroll": "dq3.jt.list",
      "rect_alt": [
-      572,
+      567,
       473,
       0,
       0
@@ -8394,7 +8418,7 @@
      "frame": 0,
      "need_bind": "dq3.jn.on",
      "rect_alt": [
-      154,
+      149,
       648,
       418,
       1
@@ -8412,7 +8436,7 @@
      "src": "module:dq3:ui/medal/36x36",
      "need_bind": "dq3.jn.on",
      "rect_alt": [
-      154,
+      149,
       664,
       36,
       36
@@ -8431,7 +8455,7 @@
      "text": "",
      "need_bind": "dq3.jn.on",
      "rect_alt": [
-      202,
+      197,
       679,
       0,
       0
@@ -8452,7 +8476,7 @@
      "color_markup": true,
      "need_bind": "dq3.jn.on",
      "rect_alt": [
-      572,
+      567,
       679,
       0,
       0
@@ -8475,7 +8499,7 @@
      "line_gap": 21,
      "need_bind": "dq3.jm.next.on",
      "rect_alt": [
-      154,
+      149,
       721,
       0,
       0
@@ -8496,7 +8520,7 @@
      "outline_px": 1,
      "need_bind": "dq3.jn.on",
      "rect_alt": [
-      620,
+      615,
       257,
       0,
       0
@@ -8519,7 +8543,7 @@
      "outline_px": 1,
      "need_bind": "dq3.jn.on",
      "rect_alt": [
-      1282,
+      1277,
       255,
       0,
       0
@@ -8543,7 +8567,7 @@
      "repeat_row_dy": 98,
      "scroll": "dq3.jr.grid",
      "rect_alt": [
-      612,
+      607,
       280,
       180,
       116
@@ -8576,7 +8600,7 @@
      "repeat_row_dy": 98,
      "scroll": "dq3.jr.grid",
      "rect_alt": [
-      676,
+      671,
       312,
       52,
       52
@@ -8600,7 +8624,7 @@
      "repeat_row_dy": 98,
      "scroll": "dq3.jr.grid",
      "rect_alt": [
-      612,
+      607,
       280,
       180,
       116
@@ -8626,7 +8650,7 @@
      "repeat_row_dy": 98,
      "scroll": "dq3.jr.grid",
      "rect_alt": [
-      624,
+      619,
       292,
       156,
       92
@@ -8645,7 +8669,7 @@
      "frame": 0,
      "need_bind": "dq3.jn.on",
      "rect_alt": [
-      624,
+      619,
       594,
       654,
       1
@@ -8663,7 +8687,7 @@
      "src_bind": "dq3.jr.d.sprite",
      "need_bind": "dq3.jr.d.on",
      "rect_alt": [
-      624,
+      619,
       610,
       110,
       110
@@ -8681,7 +8705,7 @@
      "src": "module:dq3:shadowq/52",
      "need_bind": "dq3.jr.d.q",
      "rect_alt": [
-      653,
+      648,
       639,
       52,
       52
@@ -8703,7 +8727,7 @@
      "outline_px": 1,
      "need_bind": "dq3.jr.d.on",
      "rect_alt": [
-      748,
+      743,
       621,
       0,
       0
@@ -8728,7 +8752,7 @@
      "line_gap": 15,
      "need_bind": "dq3.jr.d.hab.on",
      "rect_alt": [
-      748,
+      743,
       655,
       0,
       0
@@ -8750,7 +8774,7 @@
      "outline_px": 1,
      "need_bind": "dq3.jr.d.more",
      "rect_alt": [
-      748,
+      743,
       715,
       0,
       0
@@ -8772,7 +8796,7 @@
      "outline_px": 1,
      "need_bind": "dq3.jr.d.more",
      "rect_alt": [
-      748,
+      743,
       745,
       0,
       0
@@ -8797,7 +8821,7 @@
      "line_gap": 15,
      "need_bind": "dq3.jr.d.flav.on",
      "rect_alt": [
-      624,
+      619,
       781,
       0,
       0
@@ -8937,7 +8961,7 @@
      "need_bind": "dq3.wp.notice",
      "on_tap": "wp_ok",
      "rect_alt": [
-      512,
+      507,
       786,
       220,
       72
@@ -8995,9 +9019,9 @@
      "frame": 0,
      "need_bind": "dq3.fb.on",
      "rect_alt": [
-      127,
+      113,
       40,
-      1186,
+      1204,
       1000
      ]
     },
@@ -9014,7 +9038,7 @@
      "frame": 3,
      "need_bind": "dq3.fb.on",
      "rect_alt": [
-      156,
+      151,
       64,
       1112,
       952
@@ -9034,7 +9058,7 @@
      "need_bind": "dq3.fb.on",
      "align": "center",
      "rect_alt": [
-      712,
+      707,
       130,
       0,
       0
@@ -9054,7 +9078,7 @@
      "need_bind": "dq3.fb.on",
      "align": "center",
      "rect_alt": [
-      712,
+      707,
       230,
       0,
       0
@@ -9074,7 +9098,7 @@
      "need_bind": "dq3.fb.on",
      "align": "center",
      "rect_alt": [
-      712,
+      707,
       920,
       0,
       0
@@ -9094,7 +9118,7 @@
      "need_bind": "dq3.fb.on",
      "align": "center",
      "rect_alt": [
-      712,
+      707,
       960,
       0,
       0
@@ -9113,7 +9137,7 @@
      "frame": 4,
      "need_bind": "dq3.fb.notice",
      "rect_alt": [
-      202,
+      197,
       340,
       1020,
       520
@@ -9132,7 +9156,7 @@
      "frame": 5,
      "need_bind": "dq3.fb.notice",
      "rect_alt": [
-      272,
+      267,
       450,
       180,
       180
@@ -9151,7 +9175,7 @@
      "frame": 0,
      "need_bind": "dq3.fb.notice",
      "rect_alt": [
-      326,
+      321,
       480,
       72,
       24
@@ -9170,7 +9194,7 @@
      "frame": 0,
      "need_bind": "dq3.fb.notice",
      "rect_alt": [
-      374,
+      369,
       504,
       24,
       24
@@ -9189,7 +9213,7 @@
      "frame": 0,
      "need_bind": "dq3.fb.notice",
      "rect_alt": [
-      350,
+      345,
       528,
       24,
       24
@@ -9208,7 +9232,7 @@
      "frame": 0,
      "need_bind": "dq3.fb.notice",
      "rect_alt": [
-      350,
+      345,
       576,
       24,
       24
@@ -9227,7 +9251,7 @@
      "color": "#FFE2C687",
      "need_bind": "dq3.fb.notice",
      "rect_alt": [
-      512,
+      507,
       400,
       0,
       0
@@ -9246,7 +9270,7 @@
      "color": "#FFECE8DC",
      "need_bind": "dq3.fb.notice",
      "rect_alt": [
-      512,
+      507,
       470,
       0,
       0
@@ -9265,7 +9289,7 @@
      "color": "#FFECE8DC",
      "need_bind": "dq3.fb.notice",
      "rect_alt": [
-      512,
+      507,
       506,
       0,
       0
@@ -9284,7 +9308,7 @@
      "color": "#FFECE8DC",
      "need_bind": "dq3.fb.notice",
      "rect_alt": [
-      512,
+      507,
       556,
       0,
       0
@@ -9305,7 +9329,7 @@
      "max_lines": 3,
      "need_bind": "dq3.fb.host",
      "rect_alt": [
-      512,
+      507,
       610,
       0,
       0
@@ -9325,7 +9349,7 @@
      "need_bind": "dq3.fb.notice",
      "on_tap": "wp_ok",
      "rect_alt": [
-      512,
+      507,
       720,
       200,
       68
@@ -9344,7 +9368,7 @@
      "frame": 0,
      "need_bind": "dq3.fb.notice",
      "rect_alt": [
-      530,
+      525,
       732,
       44,
       44
@@ -9364,7 +9388,7 @@
      "need_bind": "dq3.fb.notice",
      "align": "center",
      "rect_alt": [
-      552,
+      547,
       742,
       0,
       0
@@ -9384,7 +9408,7 @@
      "need_bind": "dq3.fb.notice",
      "align": "center",
      "rect_alt": [
-      644,
+      639,
       739,
       0,
       0
@@ -9470,7 +9494,7 @@
      "bar_track": "#FF46423A",
      "bar_w": 6,
      "rect_alt": [
-      708,
+      703,
       338,
       576,
       330
@@ -9493,7 +9517,7 @@
      "bar_track": "#FF46423A",
      "bar_w": 6,
      "rect_alt": [
-      708,
+      703,
       344,
       576,
       312
@@ -9516,9 +9540,9 @@
      "bar_track": "#FF46423A",
      "bar_w": 6,
      "rect_alt": [
-      128,
+      118,
       292,
-      606,
+      611,
       612
      ]
     },
@@ -9537,7 +9561,7 @@
      "bar_track": "#FFC8B48C",
      "bar_w": 6,
      "rect_alt": [
-      154,
+      149,
       456,
       430,
       176
@@ -9561,7 +9585,7 @@
      "bar_track": "#FF46423A",
      "bar_w": 6,
      "rect_alt": [
-      612,
+      607,
       280,
       672,
       306
@@ -9601,9 +9625,9 @@
      "color": "#FFFFFFFF",
      "src_bind": "dq3.b.tabs",
      "rect_alt": [
-      804,
+      873,
       32,
-      464,
+      477,
       88
      ]
     },
@@ -9621,7 +9645,13 @@
      "color_markup": true,
      "outline": "#FF100E0A",
      "outline_px": 1,
-     "x_bind": "dq3.b.tab0x"
+     "x_bind": "dq3.b.tab0x",
+     "rect_alt": [
+      69,
+      73,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -9637,7 +9667,13 @@
      "color_markup": true,
      "outline": "#FF100E0A",
      "outline_px": 1,
-     "x_bind": "dq3.b.tab1x"
+     "x_bind": "dq3.b.tab1x",
+     "rect_alt": [
+      69,
+      73,
+      0,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -9652,9 +9688,9 @@
      "frame": 0,
      "on_tap": "bfollow_0",
      "rect_alt": [
-      804,
+      873,
       32,
-      232,
+      238,
       88
      ]
     },
@@ -9671,9 +9707,9 @@
      "frame": 0,
      "on_tap": "bfollow_1",
      "rect_alt": [
-      1036,
+      1111,
       32,
-      232,
+      239,
       88
      ]
     },
@@ -9688,7 +9724,13 @@
      "color": "#FFFFFFFF",
      "src": "module:dq3:titlebg/252x48",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      90,
+      72,
+      267,
+      48
+     ]
     },
     {
      "type": "label",
@@ -9705,7 +9747,13 @@
      "outline": "#FF100E0A",
      "outline_px": 1,
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      223,
+      93,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -9718,7 +9766,13 @@
      "color": "#FFFFFFFF",
      "src": "module:dq3:titlebg/252x48",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1
+     "keep_min": 1,
+     "rect_alt": [
+      90,
+      748,
+      267,
+      48
+     ]
     },
     {
      "type": "label",
@@ -9735,7 +9789,13 @@
      "outline": "#FF100E0A",
      "outline_px": 1,
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1
+     "keep_min": 1,
+     "rect_alt": [
+      223,
+      769,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -9751,9 +9811,9 @@
      "hide_bind": "dq3.b.swap",
      "hide_eq": 1,
      "rect_alt": [
-      36,
+      90,
       128,
-      1232,
+      1260,
       244
      ]
     },
@@ -9771,9 +9831,9 @@
      "hide_bind": "dq3.b.swap",
      "hide_eq": 1,
      "rect_alt": [
-      36,
+      90,
       128,
-      1232,
+      1260,
       172
      ]
     },
@@ -9791,9 +9851,9 @@
      "hide_bind": "dq3.b.swap",
      "keep_min": 1,
      "rect_alt": [
-      36,
+      90,
       804,
-      1232,
+      1260,
       244
      ]
     },
@@ -9810,7 +9870,13 @@
      "x_bind": "dq3.e{i}.x",
      "y_bind": "dq3.e{i}.y",
      "need_bind": "dq3.e{i}.on_n",
-     "repeat": 10
+     "repeat": 10,
+     "rect_alt": [
+      57,
+      -12,
+      245,
+      124
+     ]
     },
     {
      "type": "rect",
@@ -9827,7 +9893,13 @@
      "x_bind": "dq3.e{i}.x",
      "y_bind": "dq3.e{i}.y",
      "need_bind": "dq3.e{i}.on_n",
-     "repeat": 10
+     "repeat": 10,
+     "rect_alt": [
+      69,
+      0,
+      221,
+      100
+     ]
     },
     {
      "type": "image",
@@ -9842,7 +9914,13 @@
      "x_bind": "dq3.e{i}.x",
      "y_bind": "dq3.e{i}.y",
      "need_bind": "dq3.e{i}.on_b",
-     "repeat": 10
+     "repeat": 10,
+     "rect_alt": [
+      57,
+      -12,
+      245,
+      88
+     ]
     },
     {
      "type": "rect",
@@ -9859,7 +9937,13 @@
      "x_bind": "dq3.e{i}.x",
      "y_bind": "dq3.e{i}.y",
      "need_bind": "dq3.e{i}.on_b",
-     "repeat": 10
+     "repeat": 10,
+     "rect_alt": [
+      69,
+      0,
+      221,
+      64
+     ]
     },
     {
      "type": "label",
@@ -9879,7 +9963,13 @@
      "x_bind": "dq3.e{i}.lx",
      "y_bind": "dq3.e{i}.ly",
      "need_bind": "dq3.e{i}.on_n",
-     "repeat": 10
+     "repeat": 10,
+     "rect_alt": [
+      69,
+      0,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -9898,9 +9988,9 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      36,
+      90,
       676,
-      1232,
+      1260,
       280
      ]
     },
@@ -9921,9 +10011,9 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      36,
+      90,
       806,
-      1232,
+      1260,
       150
      ]
     },
@@ -9944,9 +10034,9 @@
      "keep_min": 5,
      "keep_max": 5,
      "rect_alt": [
-      36,
+      90,
       128,
-      1232,
+      1260,
       150
      ]
     },
@@ -9967,9 +10057,9 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      36,
+      90,
       806,
-      1232,
+      1260,
       242
      ]
     },
@@ -9990,9 +10080,9 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      36,
+      90,
       806,
-      1232,
+      1260,
       242
      ]
     },
@@ -10013,7 +10103,7 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      572,
+      640,
       690,
       160,
       116
@@ -10036,7 +10126,7 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      572,
+      640,
       950,
       160,
       84
@@ -10061,9 +10151,9 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      36,
+      90,
       676,
-      1232,
+      1260,
       280
      ]
     },
@@ -10086,9 +10176,9 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      36,
+      90,
       806,
-      1232,
+      1260,
       242
      ]
     },
@@ -10111,9 +10201,9 @@
      "keep_min": 5,
      "keep_max": 5,
      "rect_alt": [
-      36,
+      90,
       128,
-      1232,
+      1260,
       150
      ]
     },
@@ -10139,7 +10229,13 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pn",
      "keep_min": 1,
-     "keep_max": 1
+     "keep_max": 1,
+     "rect_alt": [
+      689,
+      -15,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -10158,7 +10254,13 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pn",
      "keep_min": 1,
-     "keep_max": 1
+     "keep_max": 1,
+     "rect_alt": [
+      689,
+      -27,
+      30,
+      30
+     ]
     },
     {
      "type": "image",
@@ -10177,7 +10279,13 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pn",
      "keep_min": 1,
-     "keep_max": 1
+     "keep_max": 1,
+     "rect_alt": [
+      689,
+      -27,
+      30,
+      30
+     ]
     },
     {
      "type": "image",
@@ -10196,7 +10304,13 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pn",
      "keep_min": 1,
-     "keep_max": 1
+     "keep_max": 1,
+     "rect_alt": [
+      689,
+      -27,
+      30,
+      30
+     ]
     },
     {
      "type": "label",
@@ -10217,7 +10331,13 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pn",
      "keep_min": 1,
-     "keep_max": 1
+     "keep_max": 1,
+     "rect_alt": [
+      209,
+      38,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -10240,7 +10360,13 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pn",
      "keep_min": 1,
-     "keep_max": 1
+     "keep_max": 1,
+     "rect_alt": [
+      669,
+      40,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -10258,7 +10384,13 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pn",
      "keep_min": 1,
-     "keep_max": 1
+     "keep_max": 1,
+     "rect_alt": [
+      251,
+      37,
+      358,
+      14
+     ]
     },
     {
      "type": "bar",
@@ -10287,7 +10419,13 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pn",
      "keep_min": 1,
-     "keep_max": 1
+     "keep_max": 1,
+     "rect_alt": [
+      253,
+      39,
+      354,
+      10
+     ]
     },
     {
      "type": "label",
@@ -10308,7 +10446,13 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pn",
      "keep_min": 1,
-     "keep_max": 1
+     "keep_max": 1,
+     "rect_alt": [
+      709,
+      38,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -10333,7 +10477,7 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      1147,
+      1226,
       40,
       0,
       0
@@ -10355,7 +10499,13 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pn",
      "keep_min": 1,
-     "keep_max": 1
+     "keep_max": 1,
+     "rect_alt": [
+      751,
+      37,
+      358,
+      14
+     ]
     },
     {
      "type": "bar",
@@ -10384,7 +10534,13 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pn",
      "keep_min": 1,
-     "keep_max": 1
+     "keep_max": 1,
+     "rect_alt": [
+      753,
+      39,
+      354,
+      10
+     ]
     },
     {
      "type": "image",
@@ -10403,9 +10559,9 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      36,
+      90,
       958,
-      1232,
+      1260,
       90
      ]
     },
@@ -10431,7 +10587,7 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      652,
+      720,
       975,
       0,
       0
@@ -10454,7 +10610,7 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      640,
+      708,
       996,
       24,
       24
@@ -10482,7 +10638,7 @@
      "keep_min": 1,
      "keep_max": 1,
      "rect_alt": [
-      652,
+      720,
       1023,
       0,
       0
@@ -10505,9 +10661,9 @@
      "keep_min": 5,
      "keep_max": 5,
      "rect_alt": [
-      36,
+      90,
       280,
-      1232,
+      1260,
       90
      ]
     },
@@ -10533,7 +10689,7 @@
      "keep_min": 5,
      "keep_max": 5,
      "rect_alt": [
-      652,
+      720,
       297,
       0,
       0
@@ -10556,7 +10712,7 @@
      "keep_min": 5,
      "keep_max": 5,
      "rect_alt": [
-      640,
+      708,
       318,
       24,
       24
@@ -10584,7 +10740,7 @@
      "keep_min": 5,
      "keep_max": 5,
      "rect_alt": [
-      652,
+      720,
       345,
       0,
       0
@@ -10607,7 +10763,7 @@
      "keep_min": 2,
      "keep_max": 2,
      "rect_alt": [
-      68,
+      136,
       676,
       580,
       280
@@ -10630,7 +10786,7 @@
      "keep_min": 2,
      "keep_max": 2,
      "rect_alt": [
-      68,
+      136,
       806,
       580,
       150
@@ -10653,7 +10809,7 @@
      "keep_min": 6,
      "keep_max": 6,
      "rect_alt": [
-      68,
+      136,
       128,
       580,
       150
@@ -10676,7 +10832,7 @@
      "keep_min": 2,
      "keep_max": 2,
      "rect_alt": [
-      68,
+      136,
       806,
       580,
       242
@@ -10699,7 +10855,7 @@
      "keep_min": 2,
      "keep_max": 2,
      "rect_alt": [
-      68,
+      136,
       806,
       580,
       242
@@ -10722,7 +10878,7 @@
      "keep_min": 2,
      "keep_max": 2,
      "rect_alt": [
-      278,
+      346,
       690,
       160,
       116
@@ -10745,7 +10901,7 @@
      "keep_min": 2,
      "keep_max": 2,
      "rect_alt": [
-      278,
+      346,
       950,
       160,
       84
@@ -10770,7 +10926,7 @@
      "keep_min": 2,
      "keep_max": 2,
      "rect_alt": [
-      68,
+      136,
       676,
       580,
       280
@@ -10795,7 +10951,7 @@
      "keep_min": 2,
      "keep_max": 2,
      "rect_alt": [
-      68,
+      136,
       806,
       580,
       242
@@ -10820,7 +10976,7 @@
      "keep_min": 6,
      "keep_max": 6,
      "rect_alt": [
-      68,
+      136,
       128,
       580,
       150
@@ -10848,7 +11004,13 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pn",
      "keep_min": 2,
-     "keep_max": 2
+     "keep_max": 2,
+     "rect_alt": [
+      395,
+      -15,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -10867,7 +11029,13 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pn",
      "keep_min": 2,
-     "keep_max": 2
+     "keep_max": 2,
+     "rect_alt": [
+      395,
+      -27,
+      30,
+      30
+     ]
     },
     {
      "type": "image",
@@ -10886,7 +11054,13 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pn",
      "keep_min": 2,
-     "keep_max": 2
+     "keep_max": 2,
+     "rect_alt": [
+      395,
+      -27,
+      30,
+      30
+     ]
     },
     {
      "type": "image",
@@ -10905,7 +11079,13 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pn",
      "keep_min": 2,
-     "keep_max": 2
+     "keep_max": 2,
+     "rect_alt": [
+      395,
+      -27,
+      30,
+      30
+     ]
     },
     {
      "type": "label",
@@ -10926,7 +11106,13 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pn",
      "keep_min": 2,
-     "keep_max": 2
+     "keep_max": 2,
+     "rect_alt": [
+      119,
+      38,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -10949,7 +11135,13 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pn",
      "keep_min": 2,
-     "keep_max": 2
+     "keep_max": 2,
+     "rect_alt": [
+      375,
+      40,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -10967,7 +11159,13 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pn",
      "keep_min": 2,
-     "keep_max": 2
+     "keep_max": 2,
+     "rect_alt": [
+      161,
+      37,
+      154,
+      14
+     ]
     },
     {
      "type": "bar",
@@ -10996,7 +11194,13 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pn",
      "keep_min": 2,
-     "keep_max": 2
+     "keep_max": 2,
+     "rect_alt": [
+      163,
+      39,
+      150,
+      10
+     ]
     },
     {
      "type": "label",
@@ -11017,7 +11221,13 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pn",
      "keep_min": 2,
-     "keep_max": 2
+     "keep_max": 2,
+     "rect_alt": [
+      415,
+      38,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -11040,7 +11250,13 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pn",
      "keep_min": 2,
-     "keep_max": 2
+     "keep_max": 2,
+     "rect_alt": [
+      671,
+      40,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -11058,7 +11274,13 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pn",
      "keep_min": 2,
-     "keep_max": 2
+     "keep_max": 2,
+     "rect_alt": [
+      457,
+      37,
+      154,
+      14
+     ]
     },
     {
      "type": "bar",
@@ -11087,7 +11309,13 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pn",
      "keep_min": 2,
-     "keep_max": 2
+     "keep_max": 2,
+     "rect_alt": [
+      459,
+      39,
+      150,
+      10
+     ]
     },
     {
      "type": "image",
@@ -11106,7 +11334,7 @@
      "keep_min": 2,
      "keep_max": 2,
      "rect_alt": [
-      68,
+      136,
       958,
       580,
       90
@@ -11134,7 +11362,7 @@
      "keep_min": 2,
      "keep_max": 2,
      "rect_alt": [
-      358,
+      426,
       975,
       0,
       0
@@ -11157,7 +11385,7 @@
      "keep_min": 2,
      "keep_max": 2,
      "rect_alt": [
-      346,
+      414,
       996,
       24,
       24
@@ -11185,7 +11413,7 @@
      "keep_min": 2,
      "keep_max": 2,
      "rect_alt": [
-      358,
+      426,
       1023,
       0,
       0
@@ -11208,7 +11436,7 @@
      "keep_min": 6,
      "keep_max": 6,
      "rect_alt": [
-      68,
+      136,
       280,
       580,
       90
@@ -11236,7 +11464,7 @@
      "keep_min": 6,
      "keep_max": 6,
      "rect_alt": [
-      358,
+      426,
       297,
       0,
       0
@@ -11259,7 +11487,7 @@
      "keep_min": 6,
      "keep_max": 6,
      "rect_alt": [
-      346,
+      414,
       318,
       24,
       24
@@ -11287,7 +11515,7 @@
      "keep_min": 6,
      "keep_max": 6,
      "rect_alt": [
-      358,
+      426,
       345,
       0,
       0
@@ -11310,7 +11538,7 @@
      "keep_min": 3,
      "keep_max": 3,
      "rect_alt": [
-      68,
+      136,
       676,
       384,
       280
@@ -11333,7 +11561,7 @@
      "keep_min": 3,
      "keep_max": 3,
      "rect_alt": [
-      68,
+      136,
       806,
       384,
       150
@@ -11356,7 +11584,7 @@
      "keep_min": 7,
      "keep_max": 7,
      "rect_alt": [
-      68,
+      136,
       128,
       384,
       150
@@ -11379,7 +11607,7 @@
      "keep_min": 3,
      "keep_max": 3,
      "rect_alt": [
-      68,
+      136,
       806,
       384,
       242
@@ -11402,7 +11630,7 @@
      "keep_min": 3,
      "keep_max": 3,
      "rect_alt": [
-      68,
+      136,
       806,
       384,
       242
@@ -11425,7 +11653,7 @@
      "keep_min": 3,
      "keep_max": 3,
      "rect_alt": [
-      180,
+      248,
       690,
       160,
       116
@@ -11448,7 +11676,7 @@
      "keep_min": 3,
      "keep_max": 3,
      "rect_alt": [
-      180,
+      248,
       950,
       160,
       84
@@ -11473,7 +11701,7 @@
      "keep_min": 3,
      "keep_max": 3,
      "rect_alt": [
-      68,
+      136,
       676,
       384,
       280
@@ -11498,7 +11726,7 @@
      "keep_min": 3,
      "keep_max": 3,
      "rect_alt": [
-      68,
+      136,
       806,
       384,
       242
@@ -11523,7 +11751,7 @@
      "keep_min": 7,
      "keep_max": 7,
      "rect_alt": [
-      68,
+      136,
       128,
       384,
       150
@@ -11551,7 +11779,13 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pn",
      "keep_min": 3,
-     "keep_max": 3
+     "keep_max": 3,
+     "rect_alt": [
+      297,
+      -15,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -11570,7 +11804,13 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pn",
      "keep_min": 3,
-     "keep_max": 3
+     "keep_max": 3,
+     "rect_alt": [
+      297,
+      -27,
+      30,
+      30
+     ]
     },
     {
      "type": "image",
@@ -11589,7 +11829,13 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pn",
      "keep_min": 3,
-     "keep_max": 3
+     "keep_max": 3,
+     "rect_alt": [
+      297,
+      -27,
+      30,
+      30
+     ]
     },
     {
      "type": "image",
@@ -11608,7 +11854,13 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pn",
      "keep_min": 3,
-     "keep_max": 3
+     "keep_max": 3,
+     "rect_alt": [
+      297,
+      -27,
+      30,
+      30
+     ]
     },
     {
      "type": "label",
@@ -11629,7 +11881,13 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pn",
      "keep_min": 3,
-     "keep_max": 3
+     "keep_max": 3,
+     "rect_alt": [
+      119,
+      32,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -11652,7 +11910,13 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pn",
      "keep_min": 3,
-     "keep_max": 3
+     "keep_max": 3,
+     "rect_alt": [
+      475,
+      34,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -11670,7 +11934,13 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pn",
      "keep_min": 3,
-     "keep_max": 3
+     "keep_max": 3,
+     "rect_alt": [
+      161,
+      31,
+      254,
+      14
+     ]
     },
     {
      "type": "bar",
@@ -11699,7 +11969,13 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pn",
      "keep_min": 3,
-     "keep_max": 3
+     "keep_max": 3,
+     "rect_alt": [
+      163,
+      33,
+      250,
+      10
+     ]
     },
     {
      "type": "label",
@@ -11720,7 +11996,13 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pn",
      "keep_min": 3,
-     "keep_max": 3
+     "keep_max": 3,
+     "rect_alt": [
+      119,
+      74,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -11743,7 +12025,13 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pn",
      "keep_min": 3,
-     "keep_max": 3
+     "keep_max": 3,
+     "rect_alt": [
+      475,
+      76,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -11761,7 +12049,13 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pn",
      "keep_min": 3,
-     "keep_max": 3
+     "keep_max": 3,
+     "rect_alt": [
+      161,
+      73,
+      254,
+      14
+     ]
     },
     {
      "type": "bar",
@@ -11790,7 +12084,13 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pn",
      "keep_min": 3,
-     "keep_max": 3
+     "keep_max": 3,
+     "rect_alt": [
+      163,
+      75,
+      250,
+      10
+     ]
     },
     {
      "type": "image",
@@ -11809,7 +12109,7 @@
      "keep_min": 3,
      "keep_max": 3,
      "rect_alt": [
-      68,
+      136,
       958,
       384,
       90
@@ -11837,7 +12137,7 @@
      "keep_min": 3,
      "keep_max": 3,
      "rect_alt": [
-      260,
+      328,
       975,
       0,
       0
@@ -11860,7 +12160,7 @@
      "keep_min": 3,
      "keep_max": 3,
      "rect_alt": [
-      248,
+      316,
       996,
       24,
       24
@@ -11888,7 +12188,7 @@
      "keep_min": 3,
      "keep_max": 3,
      "rect_alt": [
-      260,
+      328,
       1023,
       0,
       0
@@ -11911,7 +12211,7 @@
      "keep_min": 7,
      "keep_max": 7,
      "rect_alt": [
-      68,
+      136,
       280,
       384,
       90
@@ -11939,7 +12239,7 @@
      "keep_min": 7,
      "keep_max": 7,
      "rect_alt": [
-      260,
+      328,
       297,
       0,
       0
@@ -11962,7 +12262,7 @@
      "keep_min": 7,
      "keep_max": 7,
      "rect_alt": [
-      248,
+      316,
       318,
       24,
       24
@@ -11990,7 +12290,7 @@
      "keep_min": 7,
      "keep_max": 7,
      "rect_alt": [
-      260,
+      328,
       345,
       0,
       0
@@ -12013,7 +12313,7 @@
      "keep_min": 4,
      "keep_max": 4,
      "rect_alt": [
-      68,
+      136,
       676,
       286,
       280
@@ -12036,7 +12336,7 @@
      "keep_min": 4,
      "keep_max": 4,
      "rect_alt": [
-      68,
+      136,
       806,
       286,
       150
@@ -12059,7 +12359,7 @@
      "keep_min": 8,
      "keep_max": 8,
      "rect_alt": [
-      68,
+      136,
       128,
       286,
       150
@@ -12082,7 +12382,7 @@
      "keep_min": 4,
      "keep_max": 4,
      "rect_alt": [
-      68,
+      136,
       806,
       286,
       242
@@ -12105,7 +12405,7 @@
      "keep_min": 4,
      "keep_max": 4,
      "rect_alt": [
-      68,
+      136,
       806,
       286,
       242
@@ -12128,7 +12428,7 @@
      "keep_min": 4,
      "keep_max": 4,
      "rect_alt": [
-      131,
+      199,
       690,
       160,
       116
@@ -12151,7 +12451,7 @@
      "keep_min": 4,
      "keep_max": 4,
      "rect_alt": [
-      131,
+      199,
       950,
       160,
       84
@@ -12176,7 +12476,7 @@
      "keep_min": 4,
      "keep_max": 4,
      "rect_alt": [
-      68,
+      136,
       676,
       286,
       280
@@ -12201,7 +12501,7 @@
      "keep_min": 4,
      "keep_max": 4,
      "rect_alt": [
-      68,
+      136,
       806,
       286,
       242
@@ -12226,7 +12526,7 @@
      "keep_min": 8,
      "keep_max": 8,
      "rect_alt": [
-      68,
+      136,
       128,
       286,
       150
@@ -12254,7 +12554,13 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pn",
      "keep_min": 4,
-     "keep_max": 4
+     "keep_max": 4,
+     "rect_alt": [
+      248,
+      -15,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -12273,7 +12579,13 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pn",
      "keep_min": 4,
-     "keep_max": 4
+     "keep_max": 4,
+     "rect_alt": [
+      248,
+      -27,
+      30,
+      30
+     ]
     },
     {
      "type": "image",
@@ -12292,7 +12604,13 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pn",
      "keep_min": 4,
-     "keep_max": 4
+     "keep_max": 4,
+     "rect_alt": [
+      248,
+      -27,
+      30,
+      30
+     ]
     },
     {
      "type": "image",
@@ -12311,7 +12629,13 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pn",
      "keep_min": 4,
-     "keep_max": 4
+     "keep_max": 4,
+     "rect_alt": [
+      248,
+      -27,
+      30,
+      30
+     ]
     },
     {
      "type": "label",
@@ -12332,7 +12656,13 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pn",
      "keep_min": 4,
-     "keep_max": 4
+     "keep_max": 4,
+     "rect_alt": [
+      119,
+      32,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -12355,7 +12685,13 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pn",
      "keep_min": 4,
-     "keep_max": 4
+     "keep_max": 4,
+     "rect_alt": [
+      377,
+      34,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -12373,7 +12709,13 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pn",
      "keep_min": 4,
-     "keep_max": 4
+     "keep_max": 4,
+     "rect_alt": [
+      161,
+      31,
+      156,
+      14
+     ]
     },
     {
      "type": "bar",
@@ -12402,7 +12744,13 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pn",
      "keep_min": 4,
-     "keep_max": 4
+     "keep_max": 4,
+     "rect_alt": [
+      163,
+      33,
+      152,
+      10
+     ]
     },
     {
      "type": "label",
@@ -12423,7 +12771,13 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pn",
      "keep_min": 4,
-     "keep_max": 4
+     "keep_max": 4,
+     "rect_alt": [
+      119,
+      74,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -12446,7 +12800,13 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pn",
      "keep_min": 4,
-     "keep_max": 4
+     "keep_max": 4,
+     "rect_alt": [
+      377,
+      76,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -12464,7 +12824,13 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pn",
      "keep_min": 4,
-     "keep_max": 4
+     "keep_max": 4,
+     "rect_alt": [
+      161,
+      73,
+      156,
+      14
+     ]
     },
     {
      "type": "bar",
@@ -12493,7 +12859,13 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pn",
      "keep_min": 4,
-     "keep_max": 4
+     "keep_max": 4,
+     "rect_alt": [
+      163,
+      75,
+      152,
+      10
+     ]
     },
     {
      "type": "image",
@@ -12512,7 +12884,7 @@
      "keep_min": 4,
      "keep_max": 4,
      "rect_alt": [
-      68,
+      136,
       958,
       286,
       90
@@ -12540,7 +12912,7 @@
      "keep_min": 4,
      "keep_max": 4,
      "rect_alt": [
-      211,
+      279,
       975,
       0,
       0
@@ -12563,7 +12935,7 @@
      "keep_min": 4,
      "keep_max": 4,
      "rect_alt": [
-      199,
+      267,
       996,
       24,
       24
@@ -12591,7 +12963,7 @@
      "keep_min": 4,
      "keep_max": 4,
      "rect_alt": [
-      211,
+      279,
       1023,
       0,
       0
@@ -12614,7 +12986,7 @@
      "keep_min": 8,
      "keep_max": 8,
      "rect_alt": [
-      68,
+      136,
       280,
       286,
       90
@@ -12642,7 +13014,7 @@
      "keep_min": 8,
      "keep_max": 8,
      "rect_alt": [
-      211,
+      279,
       297,
       0,
       0
@@ -12665,7 +13037,7 @@
      "keep_min": 8,
      "keep_max": 8,
      "rect_alt": [
-      199,
+      267,
       318,
       24,
       24
@@ -12693,7 +13065,7 @@
      "keep_min": 8,
      "keep_max": 8,
      "rect_alt": [
-      211,
+      279,
       345,
       0,
       0
@@ -12713,9 +13085,9 @@
      "hide_bind": "dq3.b.swap",
      "hide_eq": 1,
      "rect_alt": [
-      36,
+      90,
       380,
-      1232,
+      1260,
       418
      ]
     },
@@ -12731,7 +13103,13 @@
      "src_bind": "dq3.ed.sprite",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      162,
+      400,
+      240,
+      258
+     ]
     },
     {
      "type": "label",
@@ -12746,7 +13124,13 @@
      "text": "",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      172,
+      677,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -12763,7 +13147,13 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      398,
+      677,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -12778,7 +13168,13 @@
      "x_bind": "dq3.ed.atk.fx0.x",
      "need_bind": "dq3.ed.atk.fx0.on",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      367,
+      669,
+      28,
+      28
+     ]
     },
     {
      "type": "image",
@@ -12793,7 +13189,13 @@
      "x_bind": "dq3.ed.atk.fx1.x",
      "need_bind": "dq3.ed.atk.fx1.on",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      367,
+      669,
+      28,
+      28
+     ]
     },
     {
      "type": "label",
@@ -12808,7 +13210,13 @@
      "text": "",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      172,
+      715,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -12825,7 +13233,13 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      398,
+      715,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -12840,7 +13254,13 @@
      "x_bind": "dq3.ed.def.fx0.x",
      "need_bind": "dq3.ed.def.fx0.on",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      367,
+      707,
+      28,
+      28
+     ]
     },
     {
      "type": "image",
@@ -12855,7 +13275,13 @@
      "x_bind": "dq3.ed.def.fx1.x",
      "need_bind": "dq3.ed.def.fx1.on",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      367,
+      707,
+      28,
+      28
+     ]
     },
     {
      "type": "label",
@@ -12870,7 +13296,13 @@
      "text": "",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      172,
+      753,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -12887,7 +13319,13 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      398,
+      753,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -12902,7 +13340,13 @@
      "x_bind": "dq3.ed.agi.fx0.x",
      "need_bind": "dq3.ed.agi.fx0.on",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      367,
+      745,
+      28,
+      28
+     ]
     },
     {
      "type": "image",
@@ -12917,7 +13361,13 @@
      "x_bind": "dq3.ed.agi.fx1.x",
      "need_bind": "dq3.ed.agi.fx1.on",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      367,
+      745,
+      28,
+      28
+     ]
     },
     {
      "type": "label",
@@ -12935,7 +13385,7 @@
      "hide_bind": "dq3.b.swap",
      "hide_eq": 1,
      "rect_alt": [
-      337,
+      432,
       419,
       0,
       0
@@ -12958,7 +13408,7 @@
      "hide_bind": "dq3.b.swap",
      "hide_eq": 1,
      "rect_alt": [
-      337,
+      432,
       419,
       0,
       0
@@ -12981,7 +13431,7 @@
      "hide_bind": "dq3.b.swap",
      "hide_eq": 1,
      "rect_alt": [
-      1242,
+      1297,
       417,
       0,
       0
@@ -13002,7 +13452,7 @@
      "hide_bind": "dq3.b.swap",
      "hide_eq": 1,
      "rect_alt": [
-      1242,
+      1247,
       408,
       26,
       26
@@ -13025,7 +13475,7 @@
      "hide_bind": "dq3.b.swap",
      "hide_eq": 1,
      "rect_alt": [
-      1242,
+      1247,
       417,
       0,
       0
@@ -13046,7 +13496,7 @@
      "hide_bind": "dq3.b.swap",
      "hide_eq": 1,
      "rect_alt": [
-      1242,
+      1247,
       408,
       26,
       26
@@ -13069,7 +13519,7 @@
      "hide_bind": "dq3.b.swap",
      "hide_eq": 1,
      "rect_alt": [
-      1242,
+      1247,
       417,
       0,
       0
@@ -13090,7 +13540,7 @@
      "hide_bind": "dq3.b.swap",
      "hide_eq": 1,
      "rect_alt": [
-      337,
+      432,
       461,
       0,
       0
@@ -13113,7 +13563,7 @@
      "hide_bind": "dq3.b.swap",
      "hide_eq": 1,
      "rect_alt": [
-      1242,
+      1278,
       462,
       0,
       0
@@ -13133,9 +13583,9 @@
      "hide_bind": "dq3.b.swap",
      "hide_eq": 1,
      "rect_alt": [
-      383,
+      478,
       460,
-      637,
+      612,
       16
      ]
     },
@@ -13164,9 +13614,9 @@
      "hide_bind": "dq3.b.swap",
      "hide_eq": 1,
      "rect_alt": [
-      385,
+      480,
       462,
-      633,
+      608,
       12
      ]
     },
@@ -13184,7 +13634,7 @@
      "hide_bind": "dq3.b.swap",
      "hide_eq": 1,
      "rect_alt": [
-      337,
+      432,
       492,
       517,
       233
@@ -13204,7 +13654,7 @@
      "hide_bind": "dq3.b.swap",
      "hide_eq": 1,
      "rect_alt": [
-      345,
+      440,
       500,
       56,
       56
@@ -13226,7 +13676,7 @@
      "hide_bind": "dq3.b.swap",
      "hide_eq": 1,
      "rect_alt": [
-      407,
+      502,
       523,
       0,
       0
@@ -13249,7 +13699,7 @@
      "hide_bind": "dq3.b.swap",
      "hide_eq": 1,
      "rect_alt": [
-      423,
+      518,
       575,
       0,
       0
@@ -13267,7 +13717,13 @@
      "src": "module:dq3:shadowq/36",
      "need_bind": "dq3.ed.a0.q",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      469,
+      556,
+      36,
+      36
+     ]
     },
     {
      "type": "image",
@@ -13283,7 +13739,7 @@
      "hide_bind": "dq3.b.swap",
      "hide_eq": 1,
      "rect_alt": [
-      517,
+      612,
       500,
       56,
       56
@@ -13305,7 +13761,7 @@
      "hide_bind": "dq3.b.swap",
      "hide_eq": 1,
      "rect_alt": [
-      579,
+      674,
       523,
       0,
       0
@@ -13328,7 +13784,7 @@
      "hide_bind": "dq3.b.swap",
      "hide_eq": 1,
      "rect_alt": [
-      595,
+      690,
       575,
       0,
       0
@@ -13346,7 +13802,13 @@
      "src": "module:dq3:shadowq/36",
      "need_bind": "dq3.ed.a1.q",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      641,
+      556,
+      36,
+      36
+     ]
     },
     {
      "type": "image",
@@ -13362,7 +13824,7 @@
      "hide_bind": "dq3.b.swap",
      "hide_eq": 1,
      "rect_alt": [
-      689,
+      784,
       500,
       56,
       56
@@ -13384,7 +13846,7 @@
      "hide_bind": "dq3.b.swap",
      "hide_eq": 1,
      "rect_alt": [
-      751,
+      846,
       523,
       0,
       0
@@ -13407,7 +13869,7 @@
      "hide_bind": "dq3.b.swap",
      "hide_eq": 1,
      "rect_alt": [
-      767,
+      862,
       575,
       0,
       0
@@ -13425,7 +13887,13 @@
      "src": "module:dq3:shadowq/36",
      "need_bind": "dq3.ed.a2.q",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      813,
+      556,
+      36,
+      36
+     ]
     },
     {
      "type": "image",
@@ -13441,7 +13909,7 @@
      "hide_bind": "dq3.b.swap",
      "hide_eq": 1,
      "rect_alt": [
-      345,
+      440,
       616,
       56,
       56
@@ -13463,7 +13931,7 @@
      "hide_bind": "dq3.b.swap",
      "hide_eq": 1,
      "rect_alt": [
-      407,
+      502,
       639,
       0,
       0
@@ -13486,7 +13954,7 @@
      "hide_bind": "dq3.b.swap",
      "hide_eq": 1,
      "rect_alt": [
-      423,
+      518,
       691,
       0,
       0
@@ -13504,7 +13972,13 @@
      "src": "module:dq3:shadowq/36",
      "need_bind": "dq3.ed.a3.q",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      469,
+      672,
+      36,
+      36
+     ]
     },
     {
      "type": "image",
@@ -13520,7 +13994,7 @@
      "hide_bind": "dq3.b.swap",
      "hide_eq": 1,
      "rect_alt": [
-      517,
+      612,
       616,
       56,
       56
@@ -13542,7 +14016,7 @@
      "hide_bind": "dq3.b.swap",
      "hide_eq": 1,
      "rect_alt": [
-      579,
+      674,
       639,
       0,
       0
@@ -13565,7 +14039,7 @@
      "hide_bind": "dq3.b.swap",
      "hide_eq": 1,
      "rect_alt": [
-      595,
+      690,
       691,
       0,
       0
@@ -13583,7 +14057,13 @@
      "src": "module:dq3:shadowq/36",
      "need_bind": "dq3.ed.a4.q",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      641,
+      672,
+      36,
+      36
+     ]
     },
     {
      "type": "image",
@@ -13599,7 +14079,7 @@
      "hide_bind": "dq3.b.swap",
      "hide_eq": 1,
      "rect_alt": [
-      689,
+      784,
       616,
       56,
       56
@@ -13621,7 +14101,7 @@
      "hide_bind": "dq3.b.swap",
      "hide_eq": 1,
      "rect_alt": [
-      751,
+      846,
       639,
       0,
       0
@@ -13644,7 +14124,7 @@
      "hide_bind": "dq3.b.swap",
      "hide_eq": 1,
      "rect_alt": [
-      767,
+      862,
       691,
       0,
       0
@@ -13662,7 +14142,13 @@
      "src": "module:dq3:shadowq/36",
      "need_bind": "dq3.ed.a5.q",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      813,
+      672,
+      36,
+      36
+     ]
     },
     {
      "type": "label",
@@ -13679,7 +14165,7 @@
      "hide_bind": "dq3.b.swap",
      "hide_eq": 1,
      "rect_alt": [
-      886,
+      976,
       509,
       0,
       0
@@ -13701,7 +14187,13 @@
      "y_bind": "dq3.ed.sp0.y",
      "need_bind": "dq3.ed.sp0.on",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      945,
+      553,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -13719,7 +14211,13 @@
      "y_bind": "dq3.ed.sp1.y",
      "need_bind": "dq3.ed.sp1.on",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      945,
+      553,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -13737,7 +14235,13 @@
      "y_bind": "dq3.ed.sp2.y",
      "need_bind": "dq3.ed.sp2.on",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      945,
+      553,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -13755,7 +14259,13 @@
      "y_bind": "dq3.ed.sp3.y",
      "need_bind": "dq3.ed.sp3.on",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      945,
+      553,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -13773,7 +14283,13 @@
      "y_bind": "dq3.ed.sp4.y",
      "need_bind": "dq3.ed.sp4.on",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      945,
+      553,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -13791,7 +14307,13 @@
      "y_bind": "dq3.ed.sp5.y",
      "need_bind": "dq3.ed.sp5.on",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      945,
+      553,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -13809,7 +14331,13 @@
      "y_bind": "dq3.ed.sp6.y",
      "need_bind": "dq3.ed.sp6.on",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      945,
+      553,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -13827,7 +14355,13 @@
      "y_bind": "dq3.ed.sp7.y",
      "need_bind": "dq3.ed.sp7.on",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      945,
+      553,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -13842,7 +14376,13 @@
      "text": "",
      "need_bind": "dq3.ed.sp.none",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      945,
+      553,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -13857,7 +14397,13 @@
      "text": "",
      "need_bind": "dq3.ed.sp.unavailable",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      945,
+      553,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -13873,9 +14419,9 @@
      "hide_bind": "dq3.b.swap",
      "keep_min": 1,
      "rect_alt": [
-      36,
+      90,
       374,
-      1232,
+      1260,
       368
      ]
     },
@@ -13891,7 +14437,13 @@
      "src_bind": "dq3.ed.sprite",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1
+     "keep_min": 1,
+     "rect_alt": [
+      162,
+      394,
+      240,
+      208
+     ]
     },
     {
      "type": "label",
@@ -13906,7 +14458,13 @@
      "text": "",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1
+     "keep_min": 1,
+     "rect_alt": [
+      172,
+      621,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -13923,7 +14481,13 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1
+     "keep_min": 1,
+     "rect_alt": [
+      398,
+      621,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -13938,7 +14502,13 @@
      "x_bind": "dq3.ed.atk.fx0.x",
      "need_bind": "dq3.ed.atk.fx0.on",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1
+     "keep_min": 1,
+     "rect_alt": [
+      367,
+      613,
+      28,
+      28
+     ]
     },
     {
      "type": "image",
@@ -13953,7 +14523,13 @@
      "x_bind": "dq3.ed.atk.fx1.x",
      "need_bind": "dq3.ed.atk.fx1.on",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1
+     "keep_min": 1,
+     "rect_alt": [
+      367,
+      613,
+      28,
+      28
+     ]
     },
     {
      "type": "label",
@@ -13968,7 +14544,13 @@
      "text": "",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1
+     "keep_min": 1,
+     "rect_alt": [
+      172,
+      659,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -13985,7 +14567,13 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1
+     "keep_min": 1,
+     "rect_alt": [
+      398,
+      659,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -14000,7 +14588,13 @@
      "x_bind": "dq3.ed.def.fx0.x",
      "need_bind": "dq3.ed.def.fx0.on",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1
+     "keep_min": 1,
+     "rect_alt": [
+      367,
+      651,
+      28,
+      28
+     ]
     },
     {
      "type": "image",
@@ -14015,7 +14609,13 @@
      "x_bind": "dq3.ed.def.fx1.x",
      "need_bind": "dq3.ed.def.fx1.on",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1
+     "keep_min": 1,
+     "rect_alt": [
+      367,
+      651,
+      28,
+      28
+     ]
     },
     {
      "type": "label",
@@ -14030,7 +14630,13 @@
      "text": "",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1
+     "keep_min": 1,
+     "rect_alt": [
+      172,
+      697,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -14047,7 +14653,13 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1
+     "keep_min": 1,
+     "rect_alt": [
+      398,
+      697,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -14062,7 +14674,13 @@
      "x_bind": "dq3.ed.agi.fx0.x",
      "need_bind": "dq3.ed.agi.fx0.on",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1
+     "keep_min": 1,
+     "rect_alt": [
+      367,
+      689,
+      28,
+      28
+     ]
     },
     {
      "type": "image",
@@ -14077,7 +14695,13 @@
      "x_bind": "dq3.ed.agi.fx1.x",
      "need_bind": "dq3.ed.agi.fx1.on",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1
+     "keep_min": 1,
+     "rect_alt": [
+      367,
+      689,
+      28,
+      28
+     ]
     },
     {
      "type": "label",
@@ -14095,7 +14719,7 @@
      "hide_bind": "dq3.b.swap",
      "keep_min": 1,
      "rect_alt": [
-      337,
+      432,
       413,
       0,
       0
@@ -14118,7 +14742,7 @@
      "hide_bind": "dq3.b.swap",
      "keep_min": 1,
      "rect_alt": [
-      337,
+      432,
       413,
       0,
       0
@@ -14141,7 +14765,7 @@
      "hide_bind": "dq3.b.swap",
      "keep_min": 1,
      "rect_alt": [
-      1242,
+      1297,
       411,
       0,
       0
@@ -14162,7 +14786,7 @@
      "hide_bind": "dq3.b.swap",
      "keep_min": 1,
      "rect_alt": [
-      1242,
+      1247,
       402,
       26,
       26
@@ -14185,7 +14809,7 @@
      "hide_bind": "dq3.b.swap",
      "keep_min": 1,
      "rect_alt": [
-      1242,
+      1247,
       411,
       0,
       0
@@ -14206,7 +14830,7 @@
      "hide_bind": "dq3.b.swap",
      "keep_min": 1,
      "rect_alt": [
-      1242,
+      1247,
       402,
       26,
       26
@@ -14229,7 +14853,7 @@
      "hide_bind": "dq3.b.swap",
      "keep_min": 1,
      "rect_alt": [
-      1242,
+      1247,
       411,
       0,
       0
@@ -14250,7 +14874,7 @@
      "hide_bind": "dq3.b.swap",
      "keep_min": 1,
      "rect_alt": [
-      337,
+      432,
       455,
       0,
       0
@@ -14273,7 +14897,7 @@
      "hide_bind": "dq3.b.swap",
      "keep_min": 1,
      "rect_alt": [
-      1242,
+      1278,
       456,
       0,
       0
@@ -14293,9 +14917,9 @@
      "hide_bind": "dq3.b.swap",
      "keep_min": 1,
      "rect_alt": [
-      383,
+      478,
       454,
-      637,
+      612,
       16
      ]
     },
@@ -14324,9 +14948,9 @@
      "hide_bind": "dq3.b.swap",
      "keep_min": 1,
      "rect_alt": [
-      385,
+      480,
       456,
-      633,
+      608,
       12
      ]
     },
@@ -14344,7 +14968,7 @@
      "hide_bind": "dq3.b.swap",
      "keep_min": 1,
      "rect_alt": [
-      337,
+      432,
       486,
       517,
       233
@@ -14364,7 +14988,7 @@
      "hide_bind": "dq3.b.swap",
      "keep_min": 1,
      "rect_alt": [
-      345,
+      440,
       494,
       56,
       56
@@ -14386,7 +15010,7 @@
      "hide_bind": "dq3.b.swap",
      "keep_min": 1,
      "rect_alt": [
-      407,
+      502,
       517,
       0,
       0
@@ -14409,7 +15033,7 @@
      "hide_bind": "dq3.b.swap",
      "keep_min": 1,
      "rect_alt": [
-      423,
+      518,
       569,
       0,
       0
@@ -14427,7 +15051,13 @@
      "src": "module:dq3:shadowq/36",
      "need_bind": "dq3.ed.a0.q",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1
+     "keep_min": 1,
+     "rect_alt": [
+      469,
+      550,
+      36,
+      36
+     ]
     },
     {
      "type": "image",
@@ -14443,7 +15073,7 @@
      "hide_bind": "dq3.b.swap",
      "keep_min": 1,
      "rect_alt": [
-      517,
+      612,
       494,
       56,
       56
@@ -14465,7 +15095,7 @@
      "hide_bind": "dq3.b.swap",
      "keep_min": 1,
      "rect_alt": [
-      579,
+      674,
       517,
       0,
       0
@@ -14488,7 +15118,7 @@
      "hide_bind": "dq3.b.swap",
      "keep_min": 1,
      "rect_alt": [
-      595,
+      690,
       569,
       0,
       0
@@ -14506,7 +15136,13 @@
      "src": "module:dq3:shadowq/36",
      "need_bind": "dq3.ed.a1.q",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1
+     "keep_min": 1,
+     "rect_alt": [
+      641,
+      550,
+      36,
+      36
+     ]
     },
     {
      "type": "image",
@@ -14522,7 +15158,7 @@
      "hide_bind": "dq3.b.swap",
      "keep_min": 1,
      "rect_alt": [
-      689,
+      784,
       494,
       56,
       56
@@ -14544,7 +15180,7 @@
      "hide_bind": "dq3.b.swap",
      "keep_min": 1,
      "rect_alt": [
-      751,
+      846,
       517,
       0,
       0
@@ -14567,7 +15203,7 @@
      "hide_bind": "dq3.b.swap",
      "keep_min": 1,
      "rect_alt": [
-      767,
+      862,
       569,
       0,
       0
@@ -14585,7 +15221,13 @@
      "src": "module:dq3:shadowq/36",
      "need_bind": "dq3.ed.a2.q",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1
+     "keep_min": 1,
+     "rect_alt": [
+      813,
+      550,
+      36,
+      36
+     ]
     },
     {
      "type": "image",
@@ -14601,7 +15243,7 @@
      "hide_bind": "dq3.b.swap",
      "keep_min": 1,
      "rect_alt": [
-      345,
+      440,
       610,
       56,
       56
@@ -14623,7 +15265,7 @@
      "hide_bind": "dq3.b.swap",
      "keep_min": 1,
      "rect_alt": [
-      407,
+      502,
       633,
       0,
       0
@@ -14646,7 +15288,7 @@
      "hide_bind": "dq3.b.swap",
      "keep_min": 1,
      "rect_alt": [
-      423,
+      518,
       685,
       0,
       0
@@ -14664,7 +15306,13 @@
      "src": "module:dq3:shadowq/36",
      "need_bind": "dq3.ed.a3.q",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1
+     "keep_min": 1,
+     "rect_alt": [
+      469,
+      666,
+      36,
+      36
+     ]
     },
     {
      "type": "image",
@@ -14680,7 +15328,7 @@
      "hide_bind": "dq3.b.swap",
      "keep_min": 1,
      "rect_alt": [
-      517,
+      612,
       610,
       56,
       56
@@ -14702,7 +15350,7 @@
      "hide_bind": "dq3.b.swap",
      "keep_min": 1,
      "rect_alt": [
-      579,
+      674,
       633,
       0,
       0
@@ -14725,7 +15373,7 @@
      "hide_bind": "dq3.b.swap",
      "keep_min": 1,
      "rect_alt": [
-      595,
+      690,
       685,
       0,
       0
@@ -14743,7 +15391,13 @@
      "src": "module:dq3:shadowq/36",
      "need_bind": "dq3.ed.a4.q",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1
+     "keep_min": 1,
+     "rect_alt": [
+      641,
+      666,
+      36,
+      36
+     ]
     },
     {
      "type": "image",
@@ -14759,7 +15413,7 @@
      "hide_bind": "dq3.b.swap",
      "keep_min": 1,
      "rect_alt": [
-      689,
+      784,
       610,
       56,
       56
@@ -14781,7 +15435,7 @@
      "hide_bind": "dq3.b.swap",
      "keep_min": 1,
      "rect_alt": [
-      751,
+      846,
       633,
       0,
       0
@@ -14804,7 +15458,7 @@
      "hide_bind": "dq3.b.swap",
      "keep_min": 1,
      "rect_alt": [
-      767,
+      862,
       685,
       0,
       0
@@ -14822,7 +15476,13 @@
      "src": "module:dq3:shadowq/36",
      "need_bind": "dq3.ed.a5.q",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1
+     "keep_min": 1,
+     "rect_alt": [
+      813,
+      666,
+      36,
+      36
+     ]
     },
     {
      "type": "label",
@@ -14839,7 +15499,7 @@
      "hide_bind": "dq3.b.swap",
      "keep_min": 1,
      "rect_alt": [
-      886,
+      976,
       503,
       0,
       0
@@ -14861,7 +15521,13 @@
      "y_bind": "dq3.ed.sp0.y",
      "need_bind": "dq3.ed.sp0.on",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1
+     "keep_min": 1,
+     "rect_alt": [
+      945,
+      547,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -14879,7 +15545,13 @@
      "y_bind": "dq3.ed.sp1.y",
      "need_bind": "dq3.ed.sp1.on",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1
+     "keep_min": 1,
+     "rect_alt": [
+      945,
+      547,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -14897,7 +15569,13 @@
      "y_bind": "dq3.ed.sp2.y",
      "need_bind": "dq3.ed.sp2.on",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1
+     "keep_min": 1,
+     "rect_alt": [
+      945,
+      547,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -14915,7 +15593,13 @@
      "y_bind": "dq3.ed.sp3.y",
      "need_bind": "dq3.ed.sp3.on",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1
+     "keep_min": 1,
+     "rect_alt": [
+      945,
+      547,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -14933,7 +15617,13 @@
      "y_bind": "dq3.ed.sp4.y",
      "need_bind": "dq3.ed.sp4.on",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1
+     "keep_min": 1,
+     "rect_alt": [
+      945,
+      547,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -14951,7 +15641,13 @@
      "y_bind": "dq3.ed.sp5.y",
      "need_bind": "dq3.ed.sp5.on",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1
+     "keep_min": 1,
+     "rect_alt": [
+      945,
+      547,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -14969,7 +15665,13 @@
      "y_bind": "dq3.ed.sp6.y",
      "need_bind": "dq3.ed.sp6.on",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1
+     "keep_min": 1,
+     "rect_alt": [
+      945,
+      547,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -14987,7 +15689,13 @@
      "y_bind": "dq3.ed.sp7.y",
      "need_bind": "dq3.ed.sp7.on",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1
+     "keep_min": 1,
+     "rect_alt": [
+      945,
+      547,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -15002,7 +15710,13 @@
      "text": "",
      "need_bind": "dq3.ed.sp.none",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1
+     "keep_min": 1,
+     "rect_alt": [
+      945,
+      547,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -15017,7 +15731,13 @@
      "text": "",
      "need_bind": "dq3.ed.sp.unavailable",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1
+     "keep_min": 1,
+     "rect_alt": [
+      945,
+      547,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -15031,9 +15751,9 @@
      "src": "module:dq3:light/1168x490",
      "need_bind": "dq3.b.m_party",
      "rect_alt": [
-      36,
+      90,
       308,
-      1232,
+      1260,
       490
      ]
     },
@@ -15049,7 +15769,13 @@
      "color": "#FF281C0E",
      "bind_text": "dq3.pd.name",
      "color_markup": true,
-     "need_bind": "dq3.b.m_party"
+     "need_bind": "dq3.b.m_party",
+     "rect_alt": [
+      116,
+      347,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -15062,7 +15788,13 @@
      "color": "#FFFFFFFF",
      "src": "module:dq3:chev/26",
      "x_bind": "dq3.pd.ar0",
-     "need_bind": "dq3.pd.mv"
+     "need_bind": "dq3.pd.mv",
+     "rect_alt": [
+      131,
+      338,
+      26,
+      26
+     ]
     },
     {
      "type": "label",
@@ -15077,7 +15809,13 @@
      "bind_text": "dq3.pd.cmd",
      "color_markup": true,
      "x_bind": "dq3.pd.cmdx",
-     "need_bind": "dq3.pd.mv"
+     "need_bind": "dq3.pd.mv",
+     "rect_alt": [
+      131,
+      347,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -15090,7 +15828,13 @@
      "color": "#FFFFFFFF",
      "src": "module:dq3:chev/26",
      "x_bind": "dq3.pd.ar1",
-     "need_bind": "dq3.pd.mvt"
+     "need_bind": "dq3.pd.mvt",
+     "rect_alt": [
+      131,
+      338,
+      26,
+      26
+     ]
     },
     {
      "type": "label",
@@ -15105,7 +15849,13 @@
      "bind_text": "dq3.pd.tgt",
      "color_markup": true,
      "x_bind": "dq3.pd.tgtx",
-     "need_bind": "dq3.pd.mvt"
+     "need_bind": "dq3.pd.mvt",
+     "rect_alt": [
+      131,
+      347,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -15118,7 +15868,13 @@
      "text_scale": 3,
      "color": "#FF18500E",
      "text": "",
-     "need_bind": "dq3.b.m_party"
+     "need_bind": "dq3.b.m_party",
+     "rect_alt": [
+      116,
+      397,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -15135,7 +15891,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_party",
      "rect_alt": [
-      631,
+      698,
       397,
       0,
       0
@@ -15153,9 +15909,9 @@
      "src": "module:dq3:track/542x16",
      "need_bind": "dq3.b.m_party",
      "rect_alt": [
-      60,
+      114,
       422,
-      573,
+      587,
       16
      ]
     },
@@ -15182,9 +15938,9 @@
      "color": "#00000000",
      "need_bind": "dq3.b.m_party",
      "rect_alt": [
-      62,
+      116,
       424,
-      569,
+      583,
       12
      ]
     },
@@ -15199,7 +15955,13 @@
      "text_scale": 3,
      "color": "#FF0E3C82",
      "text": "",
-     "need_bind": "dq3.b.m_party"
+     "need_bind": "dq3.b.m_party",
+     "rect_alt": [
+      116,
+      461,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -15216,7 +15978,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_party",
      "rect_alt": [
-      631,
+      698,
       461,
       0,
       0
@@ -15234,9 +15996,9 @@
      "src": "module:dq3:track/542x16",
      "need_bind": "dq3.b.m_party",
      "rect_alt": [
-      60,
+      114,
       486,
-      573,
+      587,
       16
      ]
     },
@@ -15263,9 +16025,9 @@
      "color": "#00000000",
      "need_bind": "dq3.b.m_party",
      "rect_alt": [
-      62,
+      116,
       488,
-      569,
+      583,
       12
      ]
     },
@@ -15280,7 +16042,13 @@
      "text_scale": 3,
      "color": "#FF4A361E",
      "text": "",
-     "need_bind": "dq3.b.m_party"
+     "need_bind": "dq3.b.m_party",
+     "rect_alt": [
+      116,
+      541,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -15297,7 +16065,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_party",
      "rect_alt": [
-      334,
+      394,
       541,
       0,
       0
@@ -15314,7 +16082,13 @@
      "color": "#FFFFFFFF",
      "src_bind": "dq3.pd.s0.fx0.src",
      "x_bind": "dq3.pd.s0.fx0.x",
-     "need_bind": "dq3.pd.s0.fx0.on"
+     "need_bind": "dq3.pd.s0.fx0.on",
+     "rect_alt": [
+      388,
+      533,
+      28,
+      28
+     ]
     },
     {
      "type": "image",
@@ -15327,7 +16101,13 @@
      "color": "#FFFFFFFF",
      "src_bind": "dq3.pd.s0.fx1.src",
      "x_bind": "dq3.pd.s0.fx1.x",
-     "need_bind": "dq3.pd.s0.fx1.on"
+     "need_bind": "dq3.pd.s0.fx1.on",
+     "rect_alt": [
+      388,
+      533,
+      28,
+      28
+     ]
     },
     {
      "type": "label",
@@ -15342,7 +16122,7 @@
      "text": "",
      "need_bind": "dq3.b.m_party",
      "rect_alt": [
-      359,
+      420,
       541,
       0,
       0
@@ -15363,7 +16143,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_party",
      "rect_alt": [
-      631,
+      698,
       541,
       0,
       0
@@ -15380,7 +16160,13 @@
      "color": "#FFFFFFFF",
      "src_bind": "dq3.pd.s1.fx0.src",
      "x_bind": "dq3.pd.s1.fx0.x",
-     "need_bind": "dq3.pd.s1.fx0.on"
+     "need_bind": "dq3.pd.s1.fx0.on",
+     "rect_alt": [
+      669,
+      533,
+      28,
+      28
+     ]
     },
     {
      "type": "image",
@@ -15393,7 +16179,13 @@
      "color": "#FFFFFFFF",
      "src_bind": "dq3.pd.s1.fx1.src",
      "x_bind": "dq3.pd.s1.fx1.x",
-     "need_bind": "dq3.pd.s1.fx1.on"
+     "need_bind": "dq3.pd.s1.fx1.on",
+     "rect_alt": [
+      669,
+      533,
+      28,
+      28
+     ]
     },
     {
      "type": "label",
@@ -15406,7 +16198,13 @@
      "text_scale": 3,
      "color": "#FF4A361E",
      "text": "",
-     "need_bind": "dq3.b.m_party"
+     "need_bind": "dq3.b.m_party",
+     "rect_alt": [
+      116,
+      585,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -15423,7 +16221,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_party",
      "rect_alt": [
-      334,
+      394,
       585,
       0,
       0
@@ -15440,7 +16238,13 @@
      "color": "#FFFFFFFF",
      "src_bind": "dq3.pd.s2.fx0.src",
      "x_bind": "dq3.pd.s2.fx0.x",
-     "need_bind": "dq3.pd.s2.fx0.on"
+     "need_bind": "dq3.pd.s2.fx0.on",
+     "rect_alt": [
+      388,
+      577,
+      28,
+      28
+     ]
     },
     {
      "type": "image",
@@ -15453,7 +16257,13 @@
      "color": "#FFFFFFFF",
      "src_bind": "dq3.pd.s2.fx1.src",
      "x_bind": "dq3.pd.s2.fx1.x",
-     "need_bind": "dq3.pd.s2.fx1.on"
+     "need_bind": "dq3.pd.s2.fx1.on",
+     "rect_alt": [
+      388,
+      577,
+      28,
+      28
+     ]
     },
     {
      "type": "label",
@@ -15468,7 +16278,7 @@
      "text": "",
      "need_bind": "dq3.b.m_party",
      "rect_alt": [
-      359,
+      420,
       585,
       0,
       0
@@ -15489,7 +16299,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_party",
      "rect_alt": [
-      631,
+      698,
       585,
       0,
       0
@@ -15506,7 +16316,13 @@
      "text_scale": 3,
      "color": "#FF4A361E",
      "text": "",
-     "need_bind": "dq3.b.m_party"
+     "need_bind": "dq3.b.m_party",
+     "rect_alt": [
+      116,
+      629,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -15523,7 +16339,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_party",
      "rect_alt": [
-      334,
+      394,
       629,
       0,
       0
@@ -15542,7 +16358,7 @@
      "text": "",
      "need_bind": "dq3.b.m_party",
      "rect_alt": [
-      359,
+      420,
       629,
       0,
       0
@@ -15563,7 +16379,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_party",
      "rect_alt": [
-      631,
+      698,
       629,
       0,
       0
@@ -15582,9 +16398,9 @@
      "frame": 0,
      "need_bind": "dq3.b.m_party",
      "rect_alt": [
-      651,
+      719,
       332,
-      1,
+      2,
       442
      ]
     },
@@ -15602,7 +16418,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_party",
      "rect_alt": [
-      673,
+      742,
       347,
       0,
       0
@@ -15623,7 +16439,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_party",
      "rect_alt": [
-      1242,
+      1324,
       347,
       0,
       0
@@ -15642,7 +16458,7 @@
      "text": "",
      "need_bind": "dq3.b.m_party",
      "rect_alt": [
-      673,
+      742,
       389,
       0,
       0
@@ -15659,7 +16475,13 @@
      "text_scale": 3,
      "color": "#FF4A361E",
      "text": "",
-     "need_bind": "dq3.pd.sp.none"
+     "need_bind": "dq3.pd.sp.none",
+     "rect_alt": [
+      709,
+      427,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -15676,7 +16498,13 @@
      "repeat": 128,
      "repeat_bind": "dq3.pd.sp.count",
      "repeat_dy": 40,
-     "scroll": "dq3.pd.spells"
+     "scroll": "dq3.pd.spells",
+     "rect_alt": [
+      709,
+      427,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -15696,7 +16524,7 @@
      "repeat_dy": 40,
      "scroll": "dq3.pd.spells",
      "rect_alt": [
-      1212,
+      1267,
       427,
       0,
       0
@@ -15720,9 +16548,9 @@
      "show_bind": "dq3.b.m_party",
      "reset_bind": "dq3.pd.name",
      "rect_alt": [
-      632,
+      701,
       412,
-      610,
+      596,
       360
      ]
     }

@@ -137,6 +137,8 @@ def classify(w: dict[str, Any], canvas_w: int = W) -> tuple[int, bool]:
     can_contain = t in ("rect", "image", "button", "bar", "map") and rw > 0 and rh > 0
     if is_hgrid(w):
         return HARD, False
+    if t == "image" and rw >= 300 and str(w.get("color", "")).upper().startswith("#00") and not w.get("x_bind"):
+        return FREE, can_contain     # invisible tap target: free to widen with its row
     if w.get("x_bind"):
         return HARD, can_contain
     if rw <= 0 or rh <= 0:
@@ -149,7 +151,8 @@ def classify(w: dict[str, Any], canvas_w: int = W) -> tuple[int, bool]:
         if w.get("fill") in ("slice", "tile"):
             return FREE, True
         ratio = rw / rh
-        if rw >= 0.5 * canvas_w or rw * rh >= 0.2 * canvas_w * H:
+        dynamic = bool(w.get("src_bind")) and not w.get("src") and rw < 0.9 * canvas_w
+        if not dynamic and (rw >= 0.5 * canvas_w or rw * rh >= 0.2 * canvas_w * H):
             return FREE, True          # backdrop / big panel: accept the stretch
         if ratio >= 6 and rh <= 24 and rw >= 100:
             return FREE, True          # thin divider / rule
@@ -343,21 +346,32 @@ class PMap:
         return s0 if abs(s1 - s0) < 0.5 else None
 
 
+def _is_marker(k: "Node", span: float) -> bool:
+    """A narrow widget positioned by x_bind (a marker / sprite drawn at rect.x + module value)."""
+    return (k.kind == "widget" and k.obj is not None and bool(k.obj.get("x_bind"))
+            and k.w < 0.5 * max(span, 1))
+
+
 def solve_map(o0: float, o1: float, n0: float, n1: float, kids: Iterable[Node]) -> tuple[PMap, int]:
     extra = (n1 - n0) - (o1 - o0)
     kids = list(kids)
+    span = o1 - o0
+    # Widgets placed by x_bind get their x from the module (8:7 px) and constrain nothing here;
+    # a stretchable child spanning the whole container (a backdrop) does not cover a margin.
+    cons = [k for k in kids if not _is_marker(k, span)]
+    cover = [k for k in cons if not (k.cost < HARD and k.e0 <= o0 + 4 and k.e1 >= o1 - 4 and span > 0)]
     if o1 - o0 <= 0:
         mid = (n0 + n1) / 2.0 - (o0 + o1) / 2.0
         return PMap([o0, o1], [o0 + mid, o1 + mid]), FREE
     pts = {o0, o1}
-    for k in kids:
+    for k in cons:
         for e in (k.e0, k.e1):
             if o0 < e < o1:
                 pts.add(e)
     xs = sorted(pts)
     ivs = []
     for a, b in zip(xs, xs[1:]):
-        cov = [k.cost for k in kids if k.e0 <= a + 1e-6 and k.e1 >= b - 1e-6]
+        cov = [k.cost for k in cover if k.e0 <= a + 1e-6 and k.e1 >= b - 1e-6]
         margin = not cov and (a == o0 or b == o1)
         cost = max(cov) if cov else (MARGIN if margin else FREE)
         ivs.append((a, b, cost, margin))
@@ -441,16 +455,66 @@ def layout(node: Node, n0: float, n1: float) -> None:
     _layout_group(node, node.children, o0, o1, n0, n1)
 
 
+def _marker_groups(kids: list[Node], span: float) -> list[list[Node]]:
+    """Markers (x_bind) that may sit over any of several horizontally separate panels sharing
+    their gate: those panels, the markers and whatever sits on the panels must move as one block
+    (the module places the markers in 8:7 px)."""
+    groups: list[list[Node]] = []
+    seen: set[str] = set()
+    for k in kids:
+        if not _is_marker(k, span):
+            continue
+        nb = k.obj.get("need_bind")
+        if not nb or nb in seen:
+            continue
+        seen.add(nb)
+        hosts = [s for s in kids if not _is_marker(s, span) and not s.text and s.obj is not None
+                 and s.obj.get("need_bind") == nb and 0 < s.w < 0.9 * span and s.h > 0]
+        apart = any(a.e1 <= b.e0 or b.e1 <= a.e0 for a in hosts for b in hosts)
+        if not apart:
+            continue
+        group = [s for s in kids if s.obj is not None and s.obj.get("need_bind") == nb
+                 and (s in hosts or _is_marker(s, span) or s.text)]
+        group += [s for s in kids if s not in group and not _is_marker(s, span) and any(
+            f.x <= (s.e0 + s.e1) / 2.0 <= f.x + f.w and f.y <= s.y + s.h / 2.0 <= f.y + f.h
+            and s.e1 - s.e0 <= f.w + 40 for f in hosts)]
+        groups.append(group)
+    return groups
+
+
 def _layout_group(node: Node, kids: list[Node], o0: float, o1: float, n0: float, n1: float) -> None:
-    g, level = solve_map(o0, o1, n0, n1, kids)
+    span = o1 - o0
+    groups = _marker_groups(kids, span)
+    grouped: dict[int, tuple[float, float]] = {}
+    virtual = []
+    for grp in groups:
+        solid = [s for s in grp if not _is_marker(s, span)]
+        g0, g1 = min(s.e0 for s in solid), max(s.e1 for s in solid)
+        virtual.append(Node("widget", None, -1, int(g0), 0, int(g1 - g0), 1, g0, g1, 0, 1, HARD, None))
+        for s in grp:
+            grouped[id(s)] = (g0, g1)
+    g, level = solve_map(o0, o1, n0, n1, kids + virtual)
     pc_old = (o0 + o1) / 2.0
     pc_new = (n0 + n1) / 2.0
     # pass 1: mapped extents
     plan: dict[int, tuple[str, float, float]] = {}
     new_ext: dict[int, tuple[float, float]] = {}
+    xb_shift = g(pc_old) - pc_old
     for k in kids:
         stretch = k.cost == FREE or (k.cost == SOFT and SOFT <= level < HARD)
-        if stretch and not k.text:
+        if k.cost == SOFT and k.w >= (o1 - o0) - 8 and node.kind != "root":
+            stretch = True      # a face filling its widening frame (shadow + face 3-piece bars)
+        if id(k) in grouped:
+            g0, g1 = grouped[id(k)]
+            rs = g.rigid_shift(g0, g1)
+            d = rs if rs is not None else (g(g0) + g(g1)) / 2.0 - (g0 + g1) / 2.0
+            plan[id(k)] = ("rigid", d, 0.0)
+            new_ext[id(k)] = (k.e0 + d, k.e1 + d)
+        elif _is_marker(k, o1 - o0):
+            # drawn at rect.x + module value: every bound widget of the container moves as one
+            plan[id(k)] = ("rigid", xb_shift, 0.0)
+            new_ext[id(k)] = (k.e0 + xb_shift, k.e1 + xb_shift)
+        elif stretch and not k.text:
             a, b = g.lo(k.x), g.hi(k.x + k.w)
             plan[id(k)] = ("box", a, b)
             new_ext[id(k)] = (a + (k.e0 - k.x), b + (k.e1 - k.x - k.w))
@@ -468,9 +532,25 @@ def _layout_group(node: Node, kids: list[Node], o0: float, o1: float, n0: float,
                 shift = (g.hi(k.e0) + g.lo(k.e1)) / 2.0 - (k.e0 + k.e1) / 2.0
             plan[id(k)] = ("rigid", shift, 0.0)
             new_ext[id(k)] = (k.e0 + shift, k.e1 + shift)
+    # markers ride on the panel they are drawn over: the largest sibling sharing their need_bind
+    # moves its centre by d -> markers move by d (else the container centre's shift).
+    for k in kids:
+        if not _is_marker(k, o1 - o0) or id(k) in grouped:
+            continue
+        nb = k.obj.get("need_bind")
+        hosts = [s for s in kids if s is not k and not _is_marker(s, o1 - o0) and not s.text
+                 and nb and s.obj is not None and s.obj.get("need_bind") == nb]
+        if hosts:
+            h = max(hosts, key=lambda s: s.w * s.h)
+            a, b = new_ext[id(h)]
+            d = (a + b) / 2.0 - (h.e0 + h.e1) / 2.0
+            plan[id(k)] = ("rigid", d, 0.0)
+            new_ext[id(k)] = (k.e0 + d, k.e1 + d)
     # pass 2: keep children that were centred in the container centred, when no sibling objects
     if node.kind != "scroll":
         for k in kids:
+            if _is_marker(k, o1 - o0) or id(k) in grouped:
+                continue
             anchor = k.x if k.text else (k.e0 + k.e1) / 2.0
             if abs(anchor - pc_old) > 3 or (o1 - o0) <= (k.e1 - k.e0) + 8:
                 continue
