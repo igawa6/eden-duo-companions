@@ -15,7 +15,7 @@
     "libraries": {
       "android-arm64-v8a": {
         "path": "modules/android-arm64-v8a/01000EA014150000.so",
-        "sha256": "854c09a8e9bcbdb7f59bcfd59e2288075e0d95de7add672716b6113bcb6dae83"
+        "sha256": "371f03f5fb313f2fe12650fcff17903da50d80d4fc000a5bd56e7535e313d680"
       }
     },
     "texture_readback": true
@@ -1260,7 +1260,24 @@
           "text_scale": 4,
           "color": "#FFABB6CC",
           "text": "Minimap",
-          "need_bind": "!battle.active"
+          "need_bind": "!map.title_or_battle"
+        },
+        {
+          "type": "label",
+          "rect": [
+            40,
+            92,
+            240,
+            33
+          ],
+          "text_scale": 4,
+          "color": "#FFF5F6FF",
+          "bind_text": "map.title",
+          "wrap_width": 240,
+          "max_lines": 1,
+          "fit_text": true,
+          "text_min_scale": 3,
+          "need_bind": "map.title_show"
         },
         {
           "type": "label",
@@ -1340,7 +1357,7 @@
           ],
           "text_scale": 3,
           "color": "#FFABB6CC",
-          "text": "v2.1.0",
+          "text": "v2.2.0",
           "align": "right"
         },
         {
@@ -1560,6 +1577,96 @@
           "hide_bind": "map.level",
           "keep_min": 2,
           "keep_max": 2
+        },
+        {
+          "type": "rect",
+          "rect": [
+            385,
+            481,
+            14,
+            14
+          ],
+          "bg": "#FFFFFFFF",
+          "color": "#FF101010",
+          "frame": 2,
+          "x_bind": "veh.0.x",
+          "y_bind": "veh.0.y",
+          "need_bind": "veh.0.show"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            385,
+            481,
+            14,
+            14
+          ],
+          "bg": "#FFFFFFFF",
+          "color": "#FF101010",
+          "frame": 2,
+          "x_bind": "veh.1.x",
+          "y_bind": "veh.1.y",
+          "need_bind": "veh.1.show"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            385,
+            481,
+            14,
+            14
+          ],
+          "bg": "#FFFFFFFF",
+          "color": "#FF101010",
+          "frame": 2,
+          "x_bind": "veh.2.x",
+          "y_bind": "veh.2.y",
+          "need_bind": "veh.2.show"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            385,
+            481,
+            14,
+            14
+          ],
+          "bg": "#FFFFFFFF",
+          "color": "#FF101010",
+          "frame": 2,
+          "x_bind": "veh.3.x",
+          "y_bind": "veh.3.y",
+          "need_bind": "veh.3.show"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            385,
+            481,
+            14,
+            14
+          ],
+          "bg": "#FFFFFFFF",
+          "color": "#FF101010",
+          "frame": 2,
+          "x_bind": "veh.4.x",
+          "y_bind": "veh.4.y",
+          "need_bind": "veh.4.show"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            385,
+            481,
+            14,
+            14
+          ],
+          "bg": "#FFFFFFFF",
+          "color": "#FF101010",
+          "frame": 2,
+          "x_bind": "veh.5.x",
+          "y_bind": "veh.5.y",
+          "need_bind": "veh.5.show"
         },
         {
           "type": "rect",
@@ -3290,6 +3397,38 @@
           "type": "rect",
           "rect": [
             40,
+            918,
+            14,
+            14
+          ],
+          "bg": "#FFFFFFFF",
+          "color": "#FFFFFFFF",
+          "frame": 0,
+          "need_bind": "vehicle.any",
+          "hide_bind": "landmark.shops_known",
+          "keep_min": 0,
+          "keep_max": 0
+        },
+        {
+          "type": "label",
+          "rect": [
+            62,
+            912,
+            150,
+            25
+          ],
+          "text_scale": 3,
+          "color": "#FFABB6CC",
+          "text": "Vehicle",
+          "need_bind": "vehicle.any",
+          "hide_bind": "landmark.shops_known",
+          "keep_min": 0,
+          "keep_max": 0
+        },
+        {
+          "type": "rect",
+          "rect": [
+            40,
             136,
             704,
             704
@@ -3597,13 +3736,13 @@
             688,
             72
           ],
-          "bg": "#FF3A5E96",
-          "frame": 0,
+          "bg": "#FF2B3B55",
           "color": "#FF3A5E96",
+          "frame": 4,
+          "need_bind": "enemy.0.target",
           "hide_bind": "theme",
           "keep_min": 0,
-          "keep_max": 0,
-          "need_bind": "enemy.0.target"
+          "keep_max": 0
         },
         {
           "type": "rect",
@@ -3613,13 +3752,13 @@
             688,
             72
           ],
-          "bg": "#FF4868E0",
-          "frame": 0,
+          "bg": "#FF1B30B0",
           "color": "#FF4868E0",
+          "frame": 4,
+          "need_bind": "enemy.0.target",
           "hide_bind": "theme",
           "keep_min": 1,
-          "keep_max": 1,
-          "need_bind": "enemy.0.target"
+          "keep_max": 1
         },
         {
           "type": "rect",
@@ -3629,13 +3768,13 @@
             688,
             72
           ],
-          "bg": "#FF2A3F66",
-          "frame": 0,
+          "bg": "#FF1A1A20",
           "color": "#FF2A3F66",
+          "frame": 4,
+          "need_bind": "enemy.0.target",
           "hide_bind": "theme",
           "keep_min": 2,
-          "keep_max": 2,
-          "need_bind": "enemy.0.target"
+          "keep_max": 2
         },
         {
           "type": "rect",
@@ -3645,13 +3784,13 @@
             688,
             72
           ],
-          "bg": "#FF2C6C78",
-          "frame": 0,
+          "bg": "#FF34255A",
           "color": "#FF2C6C78",
+          "frame": 4,
+          "need_bind": "enemy.0.target",
           "hide_bind": "theme",
           "keep_min": 3,
-          "keep_max": 3,
-          "need_bind": "enemy.0.target"
+          "keep_max": 3
         },
         {
           "type": "rect",
@@ -3661,13 +3800,13 @@
             688,
             72
           ],
-          "bg": "#FF8A6A1E",
-          "frame": 0,
+          "bg": "#FF1E3278",
           "color": "#FF8A6A1E",
+          "frame": 4,
+          "need_bind": "enemy.0.target",
           "hide_bind": "theme",
           "keep_min": 4,
-          "keep_max": 4,
-          "need_bind": "enemy.0.target"
+          "keep_max": 4
         },
         {
           "type": "rect",
@@ -3677,13 +3816,13 @@
             688,
             72
           ],
-          "bg": "#FF8A2E4A",
-          "frame": 0,
+          "bg": "#FF4A1C2E",
           "color": "#FF8A2E4A",
+          "frame": 4,
+          "need_bind": "enemy.0.target",
           "hide_bind": "theme",
           "keep_min": 5,
-          "keep_max": 5,
-          "need_bind": "enemy.0.target"
+          "keep_max": 5
         },
         {
           "type": "rect",
@@ -3693,13 +3832,13 @@
             688,
             72
           ],
-          "bg": "#FF1E7A70",
-          "frame": 0,
+          "bg": "#FF164046",
           "color": "#FF1E7A70",
+          "frame": 4,
+          "need_bind": "enemy.0.target",
           "hide_bind": "theme",
           "keep_min": 6,
-          "keep_max": 6,
-          "need_bind": "enemy.0.target"
+          "keep_max": 6
         },
         {
           "type": "rect",
@@ -3709,13 +3848,13 @@
             688,
             72
           ],
-          "bg": "#FF5A5AA8",
-          "frame": 0,
+          "bg": "#FF262654",
           "color": "#FF5A5AA8",
+          "frame": 4,
+          "need_bind": "enemy.0.target",
           "hide_bind": "theme",
           "keep_min": 7,
-          "keep_max": 7,
-          "need_bind": "enemy.0.target"
+          "keep_max": 7
         },
         {
           "type": "rect",
@@ -3725,13 +3864,13 @@
             688,
             72
           ],
-          "bg": "#FF8A5E1E",
-          "frame": 0,
+          "bg": "#FF184456",
           "color": "#FF8A5E1E",
+          "frame": 4,
+          "need_bind": "enemy.0.target",
           "hide_bind": "theme",
           "keep_min": 8,
-          "keep_max": 8,
-          "need_bind": "enemy.0.target"
+          "keep_max": 8
         },
         {
           "type": "rect",
@@ -3752,29 +3891,45 @@
           "rect": [
             70,
             146,
-            380,
+            320,
             33
           ],
           "text_scale": 4,
           "color": "#FFF5F6FF",
           "bind_text": "enemy.0.name",
-          "wrap_width": 380,
+          "wrap_width": 320,
           "max_lines": 1,
           "fit_text": true,
-          "need_bind": "enemy.0.alive"
+          "need_bind": "enemy.0.plain_alive"
         },
         {
           "type": "label",
           "rect": [
             70,
             146,
-            380,
+            320,
+            33
+          ],
+          "text_scale": 4,
+          "color": "#FFFFD84A",
+          "bind_text": "enemy.0.name",
+          "wrap_width": 320,
+          "max_lines": 1,
+          "fit_text": true,
+          "need_bind": "enemy.0.boss_alive"
+        },
+        {
+          "type": "label",
+          "rect": [
+            70,
+            146,
+            320,
             33
           ],
           "text_scale": 4,
           "color": "#FFABB6CC",
           "bind_text": "enemy.0.name",
-          "wrap_width": 380,
+          "wrap_width": 320,
           "max_lines": 1,
           "fit_text": true,
           "need_bind": "enemy.0.down"
@@ -3814,7 +3969,7 @@
         {
           "type": "label",
           "rect": [
-            544,
+            504,
             146,
             0,
             33
@@ -3828,7 +3983,7 @@
         {
           "type": "label",
           "rect": [
-            544,
+            504,
             146,
             0,
             33
@@ -4052,13 +4207,13 @@
             688,
             72
           ],
-          "bg": "#FF3A5E96",
-          "frame": 0,
+          "bg": "#FF2B3B55",
           "color": "#FF3A5E96",
+          "frame": 4,
+          "need_bind": "enemy.1.target",
           "hide_bind": "theme",
           "keep_min": 0,
-          "keep_max": 0,
-          "need_bind": "enemy.1.target"
+          "keep_max": 0
         },
         {
           "type": "rect",
@@ -4068,13 +4223,13 @@
             688,
             72
           ],
-          "bg": "#FF4868E0",
-          "frame": 0,
+          "bg": "#FF1B30B0",
           "color": "#FF4868E0",
+          "frame": 4,
+          "need_bind": "enemy.1.target",
           "hide_bind": "theme",
           "keep_min": 1,
-          "keep_max": 1,
-          "need_bind": "enemy.1.target"
+          "keep_max": 1
         },
         {
           "type": "rect",
@@ -4084,13 +4239,13 @@
             688,
             72
           ],
-          "bg": "#FF2A3F66",
-          "frame": 0,
+          "bg": "#FF1A1A20",
           "color": "#FF2A3F66",
+          "frame": 4,
+          "need_bind": "enemy.1.target",
           "hide_bind": "theme",
           "keep_min": 2,
-          "keep_max": 2,
-          "need_bind": "enemy.1.target"
+          "keep_max": 2
         },
         {
           "type": "rect",
@@ -4100,13 +4255,13 @@
             688,
             72
           ],
-          "bg": "#FF2C6C78",
-          "frame": 0,
+          "bg": "#FF34255A",
           "color": "#FF2C6C78",
+          "frame": 4,
+          "need_bind": "enemy.1.target",
           "hide_bind": "theme",
           "keep_min": 3,
-          "keep_max": 3,
-          "need_bind": "enemy.1.target"
+          "keep_max": 3
         },
         {
           "type": "rect",
@@ -4116,13 +4271,13 @@
             688,
             72
           ],
-          "bg": "#FF8A6A1E",
-          "frame": 0,
+          "bg": "#FF1E3278",
           "color": "#FF8A6A1E",
+          "frame": 4,
+          "need_bind": "enemy.1.target",
           "hide_bind": "theme",
           "keep_min": 4,
-          "keep_max": 4,
-          "need_bind": "enemy.1.target"
+          "keep_max": 4
         },
         {
           "type": "rect",
@@ -4132,13 +4287,13 @@
             688,
             72
           ],
-          "bg": "#FF8A2E4A",
-          "frame": 0,
+          "bg": "#FF4A1C2E",
           "color": "#FF8A2E4A",
+          "frame": 4,
+          "need_bind": "enemy.1.target",
           "hide_bind": "theme",
           "keep_min": 5,
-          "keep_max": 5,
-          "need_bind": "enemy.1.target"
+          "keep_max": 5
         },
         {
           "type": "rect",
@@ -4148,13 +4303,13 @@
             688,
             72
           ],
-          "bg": "#FF1E7A70",
-          "frame": 0,
+          "bg": "#FF164046",
           "color": "#FF1E7A70",
+          "frame": 4,
+          "need_bind": "enemy.1.target",
           "hide_bind": "theme",
           "keep_min": 6,
-          "keep_max": 6,
-          "need_bind": "enemy.1.target"
+          "keep_max": 6
         },
         {
           "type": "rect",
@@ -4164,13 +4319,13 @@
             688,
             72
           ],
-          "bg": "#FF5A5AA8",
-          "frame": 0,
+          "bg": "#FF262654",
           "color": "#FF5A5AA8",
+          "frame": 4,
+          "need_bind": "enemy.1.target",
           "hide_bind": "theme",
           "keep_min": 7,
-          "keep_max": 7,
-          "need_bind": "enemy.1.target"
+          "keep_max": 7
         },
         {
           "type": "rect",
@@ -4180,13 +4335,13 @@
             688,
             72
           ],
-          "bg": "#FF8A5E1E",
-          "frame": 0,
+          "bg": "#FF184456",
           "color": "#FF8A5E1E",
+          "frame": 4,
+          "need_bind": "enemy.1.target",
           "hide_bind": "theme",
           "keep_min": 8,
-          "keep_max": 8,
-          "need_bind": "enemy.1.target"
+          "keep_max": 8
         },
         {
           "type": "rect",
@@ -4207,29 +4362,45 @@
           "rect": [
             70,
             223,
-            380,
+            320,
             33
           ],
           "text_scale": 4,
           "color": "#FFF5F6FF",
           "bind_text": "enemy.1.name",
-          "wrap_width": 380,
+          "wrap_width": 320,
           "max_lines": 1,
           "fit_text": true,
-          "need_bind": "enemy.1.alive"
+          "need_bind": "enemy.1.plain_alive"
         },
         {
           "type": "label",
           "rect": [
             70,
             223,
-            380,
+            320,
+            33
+          ],
+          "text_scale": 4,
+          "color": "#FFFFD84A",
+          "bind_text": "enemy.1.name",
+          "wrap_width": 320,
+          "max_lines": 1,
+          "fit_text": true,
+          "need_bind": "enemy.1.boss_alive"
+        },
+        {
+          "type": "label",
+          "rect": [
+            70,
+            223,
+            320,
             33
           ],
           "text_scale": 4,
           "color": "#FFABB6CC",
           "bind_text": "enemy.1.name",
-          "wrap_width": 380,
+          "wrap_width": 320,
           "max_lines": 1,
           "fit_text": true,
           "need_bind": "enemy.1.down"
@@ -4269,7 +4440,7 @@
         {
           "type": "label",
           "rect": [
-            544,
+            504,
             223,
             0,
             33
@@ -4283,7 +4454,7 @@
         {
           "type": "label",
           "rect": [
-            544,
+            504,
             223,
             0,
             33
@@ -4507,13 +4678,13 @@
             688,
             72
           ],
-          "bg": "#FF3A5E96",
-          "frame": 0,
+          "bg": "#FF2B3B55",
           "color": "#FF3A5E96",
+          "frame": 4,
+          "need_bind": "enemy.2.target",
           "hide_bind": "theme",
           "keep_min": 0,
-          "keep_max": 0,
-          "need_bind": "enemy.2.target"
+          "keep_max": 0
         },
         {
           "type": "rect",
@@ -4523,13 +4694,13 @@
             688,
             72
           ],
-          "bg": "#FF4868E0",
-          "frame": 0,
+          "bg": "#FF1B30B0",
           "color": "#FF4868E0",
+          "frame": 4,
+          "need_bind": "enemy.2.target",
           "hide_bind": "theme",
           "keep_min": 1,
-          "keep_max": 1,
-          "need_bind": "enemy.2.target"
+          "keep_max": 1
         },
         {
           "type": "rect",
@@ -4539,13 +4710,13 @@
             688,
             72
           ],
-          "bg": "#FF2A3F66",
-          "frame": 0,
+          "bg": "#FF1A1A20",
           "color": "#FF2A3F66",
+          "frame": 4,
+          "need_bind": "enemy.2.target",
           "hide_bind": "theme",
           "keep_min": 2,
-          "keep_max": 2,
-          "need_bind": "enemy.2.target"
+          "keep_max": 2
         },
         {
           "type": "rect",
@@ -4555,13 +4726,13 @@
             688,
             72
           ],
-          "bg": "#FF2C6C78",
-          "frame": 0,
+          "bg": "#FF34255A",
           "color": "#FF2C6C78",
+          "frame": 4,
+          "need_bind": "enemy.2.target",
           "hide_bind": "theme",
           "keep_min": 3,
-          "keep_max": 3,
-          "need_bind": "enemy.2.target"
+          "keep_max": 3
         },
         {
           "type": "rect",
@@ -4571,13 +4742,13 @@
             688,
             72
           ],
-          "bg": "#FF8A6A1E",
-          "frame": 0,
+          "bg": "#FF1E3278",
           "color": "#FF8A6A1E",
+          "frame": 4,
+          "need_bind": "enemy.2.target",
           "hide_bind": "theme",
           "keep_min": 4,
-          "keep_max": 4,
-          "need_bind": "enemy.2.target"
+          "keep_max": 4
         },
         {
           "type": "rect",
@@ -4587,13 +4758,13 @@
             688,
             72
           ],
-          "bg": "#FF8A2E4A",
-          "frame": 0,
+          "bg": "#FF4A1C2E",
           "color": "#FF8A2E4A",
+          "frame": 4,
+          "need_bind": "enemy.2.target",
           "hide_bind": "theme",
           "keep_min": 5,
-          "keep_max": 5,
-          "need_bind": "enemy.2.target"
+          "keep_max": 5
         },
         {
           "type": "rect",
@@ -4603,13 +4774,13 @@
             688,
             72
           ],
-          "bg": "#FF1E7A70",
-          "frame": 0,
+          "bg": "#FF164046",
           "color": "#FF1E7A70",
+          "frame": 4,
+          "need_bind": "enemy.2.target",
           "hide_bind": "theme",
           "keep_min": 6,
-          "keep_max": 6,
-          "need_bind": "enemy.2.target"
+          "keep_max": 6
         },
         {
           "type": "rect",
@@ -4619,13 +4790,13 @@
             688,
             72
           ],
-          "bg": "#FF5A5AA8",
-          "frame": 0,
+          "bg": "#FF262654",
           "color": "#FF5A5AA8",
+          "frame": 4,
+          "need_bind": "enemy.2.target",
           "hide_bind": "theme",
           "keep_min": 7,
-          "keep_max": 7,
-          "need_bind": "enemy.2.target"
+          "keep_max": 7
         },
         {
           "type": "rect",
@@ -4635,13 +4806,13 @@
             688,
             72
           ],
-          "bg": "#FF8A5E1E",
-          "frame": 0,
+          "bg": "#FF184456",
           "color": "#FF8A5E1E",
+          "frame": 4,
+          "need_bind": "enemy.2.target",
           "hide_bind": "theme",
           "keep_min": 8,
-          "keep_max": 8,
-          "need_bind": "enemy.2.target"
+          "keep_max": 8
         },
         {
           "type": "rect",
@@ -4662,29 +4833,45 @@
           "rect": [
             70,
             300,
-            380,
+            320,
             33
           ],
           "text_scale": 4,
           "color": "#FFF5F6FF",
           "bind_text": "enemy.2.name",
-          "wrap_width": 380,
+          "wrap_width": 320,
           "max_lines": 1,
           "fit_text": true,
-          "need_bind": "enemy.2.alive"
+          "need_bind": "enemy.2.plain_alive"
         },
         {
           "type": "label",
           "rect": [
             70,
             300,
-            380,
+            320,
+            33
+          ],
+          "text_scale": 4,
+          "color": "#FFFFD84A",
+          "bind_text": "enemy.2.name",
+          "wrap_width": 320,
+          "max_lines": 1,
+          "fit_text": true,
+          "need_bind": "enemy.2.boss_alive"
+        },
+        {
+          "type": "label",
+          "rect": [
+            70,
+            300,
+            320,
             33
           ],
           "text_scale": 4,
           "color": "#FFABB6CC",
           "bind_text": "enemy.2.name",
-          "wrap_width": 380,
+          "wrap_width": 320,
           "max_lines": 1,
           "fit_text": true,
           "need_bind": "enemy.2.down"
@@ -4724,7 +4911,7 @@
         {
           "type": "label",
           "rect": [
-            544,
+            504,
             300,
             0,
             33
@@ -4738,7 +4925,7 @@
         {
           "type": "label",
           "rect": [
-            544,
+            504,
             300,
             0,
             33
@@ -4962,13 +5149,13 @@
             688,
             72
           ],
-          "bg": "#FF3A5E96",
-          "frame": 0,
+          "bg": "#FF2B3B55",
           "color": "#FF3A5E96",
+          "frame": 4,
+          "need_bind": "enemy.3.target",
           "hide_bind": "theme",
           "keep_min": 0,
-          "keep_max": 0,
-          "need_bind": "enemy.3.target"
+          "keep_max": 0
         },
         {
           "type": "rect",
@@ -4978,13 +5165,13 @@
             688,
             72
           ],
-          "bg": "#FF4868E0",
-          "frame": 0,
+          "bg": "#FF1B30B0",
           "color": "#FF4868E0",
+          "frame": 4,
+          "need_bind": "enemy.3.target",
           "hide_bind": "theme",
           "keep_min": 1,
-          "keep_max": 1,
-          "need_bind": "enemy.3.target"
+          "keep_max": 1
         },
         {
           "type": "rect",
@@ -4994,13 +5181,13 @@
             688,
             72
           ],
-          "bg": "#FF2A3F66",
-          "frame": 0,
+          "bg": "#FF1A1A20",
           "color": "#FF2A3F66",
+          "frame": 4,
+          "need_bind": "enemy.3.target",
           "hide_bind": "theme",
           "keep_min": 2,
-          "keep_max": 2,
-          "need_bind": "enemy.3.target"
+          "keep_max": 2
         },
         {
           "type": "rect",
@@ -5010,13 +5197,13 @@
             688,
             72
           ],
-          "bg": "#FF2C6C78",
-          "frame": 0,
+          "bg": "#FF34255A",
           "color": "#FF2C6C78",
+          "frame": 4,
+          "need_bind": "enemy.3.target",
           "hide_bind": "theme",
           "keep_min": 3,
-          "keep_max": 3,
-          "need_bind": "enemy.3.target"
+          "keep_max": 3
         },
         {
           "type": "rect",
@@ -5026,13 +5213,13 @@
             688,
             72
           ],
-          "bg": "#FF8A6A1E",
-          "frame": 0,
+          "bg": "#FF1E3278",
           "color": "#FF8A6A1E",
+          "frame": 4,
+          "need_bind": "enemy.3.target",
           "hide_bind": "theme",
           "keep_min": 4,
-          "keep_max": 4,
-          "need_bind": "enemy.3.target"
+          "keep_max": 4
         },
         {
           "type": "rect",
@@ -5042,13 +5229,13 @@
             688,
             72
           ],
-          "bg": "#FF8A2E4A",
-          "frame": 0,
+          "bg": "#FF4A1C2E",
           "color": "#FF8A2E4A",
+          "frame": 4,
+          "need_bind": "enemy.3.target",
           "hide_bind": "theme",
           "keep_min": 5,
-          "keep_max": 5,
-          "need_bind": "enemy.3.target"
+          "keep_max": 5
         },
         {
           "type": "rect",
@@ -5058,13 +5245,13 @@
             688,
             72
           ],
-          "bg": "#FF1E7A70",
-          "frame": 0,
+          "bg": "#FF164046",
           "color": "#FF1E7A70",
+          "frame": 4,
+          "need_bind": "enemy.3.target",
           "hide_bind": "theme",
           "keep_min": 6,
-          "keep_max": 6,
-          "need_bind": "enemy.3.target"
+          "keep_max": 6
         },
         {
           "type": "rect",
@@ -5074,13 +5261,13 @@
             688,
             72
           ],
-          "bg": "#FF5A5AA8",
-          "frame": 0,
+          "bg": "#FF262654",
           "color": "#FF5A5AA8",
+          "frame": 4,
+          "need_bind": "enemy.3.target",
           "hide_bind": "theme",
           "keep_min": 7,
-          "keep_max": 7,
-          "need_bind": "enemy.3.target"
+          "keep_max": 7
         },
         {
           "type": "rect",
@@ -5090,13 +5277,13 @@
             688,
             72
           ],
-          "bg": "#FF8A5E1E",
-          "frame": 0,
+          "bg": "#FF184456",
           "color": "#FF8A5E1E",
+          "frame": 4,
+          "need_bind": "enemy.3.target",
           "hide_bind": "theme",
           "keep_min": 8,
-          "keep_max": 8,
-          "need_bind": "enemy.3.target"
+          "keep_max": 8
         },
         {
           "type": "rect",
@@ -5117,29 +5304,45 @@
           "rect": [
             70,
             377,
-            380,
+            320,
             33
           ],
           "text_scale": 4,
           "color": "#FFF5F6FF",
           "bind_text": "enemy.3.name",
-          "wrap_width": 380,
+          "wrap_width": 320,
           "max_lines": 1,
           "fit_text": true,
-          "need_bind": "enemy.3.alive"
+          "need_bind": "enemy.3.plain_alive"
         },
         {
           "type": "label",
           "rect": [
             70,
             377,
-            380,
+            320,
+            33
+          ],
+          "text_scale": 4,
+          "color": "#FFFFD84A",
+          "bind_text": "enemy.3.name",
+          "wrap_width": 320,
+          "max_lines": 1,
+          "fit_text": true,
+          "need_bind": "enemy.3.boss_alive"
+        },
+        {
+          "type": "label",
+          "rect": [
+            70,
+            377,
+            320,
             33
           ],
           "text_scale": 4,
           "color": "#FFABB6CC",
           "bind_text": "enemy.3.name",
-          "wrap_width": 380,
+          "wrap_width": 320,
           "max_lines": 1,
           "fit_text": true,
           "need_bind": "enemy.3.down"
@@ -5179,7 +5382,7 @@
         {
           "type": "label",
           "rect": [
-            544,
+            504,
             377,
             0,
             33
@@ -5193,7 +5396,7 @@
         {
           "type": "label",
           "rect": [
-            544,
+            504,
             377,
             0,
             33
@@ -5417,13 +5620,13 @@
             688,
             72
           ],
-          "bg": "#FF3A5E96",
-          "frame": 0,
+          "bg": "#FF2B3B55",
           "color": "#FF3A5E96",
+          "frame": 4,
+          "need_bind": "enemy.4.target",
           "hide_bind": "theme",
           "keep_min": 0,
-          "keep_max": 0,
-          "need_bind": "enemy.4.target"
+          "keep_max": 0
         },
         {
           "type": "rect",
@@ -5433,13 +5636,13 @@
             688,
             72
           ],
-          "bg": "#FF4868E0",
-          "frame": 0,
+          "bg": "#FF1B30B0",
           "color": "#FF4868E0",
+          "frame": 4,
+          "need_bind": "enemy.4.target",
           "hide_bind": "theme",
           "keep_min": 1,
-          "keep_max": 1,
-          "need_bind": "enemy.4.target"
+          "keep_max": 1
         },
         {
           "type": "rect",
@@ -5449,13 +5652,13 @@
             688,
             72
           ],
-          "bg": "#FF2A3F66",
-          "frame": 0,
+          "bg": "#FF1A1A20",
           "color": "#FF2A3F66",
+          "frame": 4,
+          "need_bind": "enemy.4.target",
           "hide_bind": "theme",
           "keep_min": 2,
-          "keep_max": 2,
-          "need_bind": "enemy.4.target"
+          "keep_max": 2
         },
         {
           "type": "rect",
@@ -5465,13 +5668,13 @@
             688,
             72
           ],
-          "bg": "#FF2C6C78",
-          "frame": 0,
+          "bg": "#FF34255A",
           "color": "#FF2C6C78",
+          "frame": 4,
+          "need_bind": "enemy.4.target",
           "hide_bind": "theme",
           "keep_min": 3,
-          "keep_max": 3,
-          "need_bind": "enemy.4.target"
+          "keep_max": 3
         },
         {
           "type": "rect",
@@ -5481,13 +5684,13 @@
             688,
             72
           ],
-          "bg": "#FF8A6A1E",
-          "frame": 0,
+          "bg": "#FF1E3278",
           "color": "#FF8A6A1E",
+          "frame": 4,
+          "need_bind": "enemy.4.target",
           "hide_bind": "theme",
           "keep_min": 4,
-          "keep_max": 4,
-          "need_bind": "enemy.4.target"
+          "keep_max": 4
         },
         {
           "type": "rect",
@@ -5497,13 +5700,13 @@
             688,
             72
           ],
-          "bg": "#FF8A2E4A",
-          "frame": 0,
+          "bg": "#FF4A1C2E",
           "color": "#FF8A2E4A",
+          "frame": 4,
+          "need_bind": "enemy.4.target",
           "hide_bind": "theme",
           "keep_min": 5,
-          "keep_max": 5,
-          "need_bind": "enemy.4.target"
+          "keep_max": 5
         },
         {
           "type": "rect",
@@ -5513,13 +5716,13 @@
             688,
             72
           ],
-          "bg": "#FF1E7A70",
-          "frame": 0,
+          "bg": "#FF164046",
           "color": "#FF1E7A70",
+          "frame": 4,
+          "need_bind": "enemy.4.target",
           "hide_bind": "theme",
           "keep_min": 6,
-          "keep_max": 6,
-          "need_bind": "enemy.4.target"
+          "keep_max": 6
         },
         {
           "type": "rect",
@@ -5529,13 +5732,13 @@
             688,
             72
           ],
-          "bg": "#FF5A5AA8",
-          "frame": 0,
+          "bg": "#FF262654",
           "color": "#FF5A5AA8",
+          "frame": 4,
+          "need_bind": "enemy.4.target",
           "hide_bind": "theme",
           "keep_min": 7,
-          "keep_max": 7,
-          "need_bind": "enemy.4.target"
+          "keep_max": 7
         },
         {
           "type": "rect",
@@ -5545,13 +5748,13 @@
             688,
             72
           ],
-          "bg": "#FF8A5E1E",
-          "frame": 0,
+          "bg": "#FF184456",
           "color": "#FF8A5E1E",
+          "frame": 4,
+          "need_bind": "enemy.4.target",
           "hide_bind": "theme",
           "keep_min": 8,
-          "keep_max": 8,
-          "need_bind": "enemy.4.target"
+          "keep_max": 8
         },
         {
           "type": "rect",
@@ -5572,29 +5775,45 @@
           "rect": [
             70,
             454,
-            380,
+            320,
             33
           ],
           "text_scale": 4,
           "color": "#FFF5F6FF",
           "bind_text": "enemy.4.name",
-          "wrap_width": 380,
+          "wrap_width": 320,
           "max_lines": 1,
           "fit_text": true,
-          "need_bind": "enemy.4.alive"
+          "need_bind": "enemy.4.plain_alive"
         },
         {
           "type": "label",
           "rect": [
             70,
             454,
-            380,
+            320,
+            33
+          ],
+          "text_scale": 4,
+          "color": "#FFFFD84A",
+          "bind_text": "enemy.4.name",
+          "wrap_width": 320,
+          "max_lines": 1,
+          "fit_text": true,
+          "need_bind": "enemy.4.boss_alive"
+        },
+        {
+          "type": "label",
+          "rect": [
+            70,
+            454,
+            320,
             33
           ],
           "text_scale": 4,
           "color": "#FFABB6CC",
           "bind_text": "enemy.4.name",
-          "wrap_width": 380,
+          "wrap_width": 320,
           "max_lines": 1,
           "fit_text": true,
           "need_bind": "enemy.4.down"
@@ -5634,7 +5853,7 @@
         {
           "type": "label",
           "rect": [
-            544,
+            504,
             454,
             0,
             33
@@ -5648,7 +5867,7 @@
         {
           "type": "label",
           "rect": [
-            544,
+            504,
             454,
             0,
             33
@@ -5872,13 +6091,13 @@
             688,
             72
           ],
-          "bg": "#FF3A5E96",
-          "frame": 0,
+          "bg": "#FF2B3B55",
           "color": "#FF3A5E96",
+          "frame": 4,
+          "need_bind": "enemy.5.target",
           "hide_bind": "theme",
           "keep_min": 0,
-          "keep_max": 0,
-          "need_bind": "enemy.5.target"
+          "keep_max": 0
         },
         {
           "type": "rect",
@@ -5888,13 +6107,13 @@
             688,
             72
           ],
-          "bg": "#FF4868E0",
-          "frame": 0,
+          "bg": "#FF1B30B0",
           "color": "#FF4868E0",
+          "frame": 4,
+          "need_bind": "enemy.5.target",
           "hide_bind": "theme",
           "keep_min": 1,
-          "keep_max": 1,
-          "need_bind": "enemy.5.target"
+          "keep_max": 1
         },
         {
           "type": "rect",
@@ -5904,13 +6123,13 @@
             688,
             72
           ],
-          "bg": "#FF2A3F66",
-          "frame": 0,
+          "bg": "#FF1A1A20",
           "color": "#FF2A3F66",
+          "frame": 4,
+          "need_bind": "enemy.5.target",
           "hide_bind": "theme",
           "keep_min": 2,
-          "keep_max": 2,
-          "need_bind": "enemy.5.target"
+          "keep_max": 2
         },
         {
           "type": "rect",
@@ -5920,13 +6139,13 @@
             688,
             72
           ],
-          "bg": "#FF2C6C78",
-          "frame": 0,
+          "bg": "#FF34255A",
           "color": "#FF2C6C78",
+          "frame": 4,
+          "need_bind": "enemy.5.target",
           "hide_bind": "theme",
           "keep_min": 3,
-          "keep_max": 3,
-          "need_bind": "enemy.5.target"
+          "keep_max": 3
         },
         {
           "type": "rect",
@@ -5936,13 +6155,13 @@
             688,
             72
           ],
-          "bg": "#FF8A6A1E",
-          "frame": 0,
+          "bg": "#FF1E3278",
           "color": "#FF8A6A1E",
+          "frame": 4,
+          "need_bind": "enemy.5.target",
           "hide_bind": "theme",
           "keep_min": 4,
-          "keep_max": 4,
-          "need_bind": "enemy.5.target"
+          "keep_max": 4
         },
         {
           "type": "rect",
@@ -5952,13 +6171,13 @@
             688,
             72
           ],
-          "bg": "#FF8A2E4A",
-          "frame": 0,
+          "bg": "#FF4A1C2E",
           "color": "#FF8A2E4A",
+          "frame": 4,
+          "need_bind": "enemy.5.target",
           "hide_bind": "theme",
           "keep_min": 5,
-          "keep_max": 5,
-          "need_bind": "enemy.5.target"
+          "keep_max": 5
         },
         {
           "type": "rect",
@@ -5968,13 +6187,13 @@
             688,
             72
           ],
-          "bg": "#FF1E7A70",
-          "frame": 0,
+          "bg": "#FF164046",
           "color": "#FF1E7A70",
+          "frame": 4,
+          "need_bind": "enemy.5.target",
           "hide_bind": "theme",
           "keep_min": 6,
-          "keep_max": 6,
-          "need_bind": "enemy.5.target"
+          "keep_max": 6
         },
         {
           "type": "rect",
@@ -5984,13 +6203,13 @@
             688,
             72
           ],
-          "bg": "#FF5A5AA8",
-          "frame": 0,
+          "bg": "#FF262654",
           "color": "#FF5A5AA8",
+          "frame": 4,
+          "need_bind": "enemy.5.target",
           "hide_bind": "theme",
           "keep_min": 7,
-          "keep_max": 7,
-          "need_bind": "enemy.5.target"
+          "keep_max": 7
         },
         {
           "type": "rect",
@@ -6000,13 +6219,13 @@
             688,
             72
           ],
-          "bg": "#FF8A5E1E",
-          "frame": 0,
+          "bg": "#FF184456",
           "color": "#FF8A5E1E",
+          "frame": 4,
+          "need_bind": "enemy.5.target",
           "hide_bind": "theme",
           "keep_min": 8,
-          "keep_max": 8,
-          "need_bind": "enemy.5.target"
+          "keep_max": 8
         },
         {
           "type": "rect",
@@ -6027,29 +6246,45 @@
           "rect": [
             70,
             531,
-            380,
+            320,
             33
           ],
           "text_scale": 4,
           "color": "#FFF5F6FF",
           "bind_text": "enemy.5.name",
-          "wrap_width": 380,
+          "wrap_width": 320,
           "max_lines": 1,
           "fit_text": true,
-          "need_bind": "enemy.5.alive"
+          "need_bind": "enemy.5.plain_alive"
         },
         {
           "type": "label",
           "rect": [
             70,
             531,
-            380,
+            320,
+            33
+          ],
+          "text_scale": 4,
+          "color": "#FFFFD84A",
+          "bind_text": "enemy.5.name",
+          "wrap_width": 320,
+          "max_lines": 1,
+          "fit_text": true,
+          "need_bind": "enemy.5.boss_alive"
+        },
+        {
+          "type": "label",
+          "rect": [
+            70,
+            531,
+            320,
             33
           ],
           "text_scale": 4,
           "color": "#FFABB6CC",
           "bind_text": "enemy.5.name",
-          "wrap_width": 380,
+          "wrap_width": 320,
           "max_lines": 1,
           "fit_text": true,
           "need_bind": "enemy.5.down"
@@ -6089,7 +6324,7 @@
         {
           "type": "label",
           "rect": [
-            544,
+            504,
             531,
             0,
             33
@@ -6103,7 +6338,7 @@
         {
           "type": "label",
           "rect": [
-            544,
+            504,
             531,
             0,
             33
@@ -6327,13 +6562,13 @@
             688,
             72
           ],
-          "bg": "#FF3A5E96",
-          "frame": 0,
+          "bg": "#FF2B3B55",
           "color": "#FF3A5E96",
+          "frame": 4,
+          "need_bind": "enemy.6.target",
           "hide_bind": "theme",
           "keep_min": 0,
-          "keep_max": 0,
-          "need_bind": "enemy.6.target"
+          "keep_max": 0
         },
         {
           "type": "rect",
@@ -6343,13 +6578,13 @@
             688,
             72
           ],
-          "bg": "#FF4868E0",
-          "frame": 0,
+          "bg": "#FF1B30B0",
           "color": "#FF4868E0",
+          "frame": 4,
+          "need_bind": "enemy.6.target",
           "hide_bind": "theme",
           "keep_min": 1,
-          "keep_max": 1,
-          "need_bind": "enemy.6.target"
+          "keep_max": 1
         },
         {
           "type": "rect",
@@ -6359,13 +6594,13 @@
             688,
             72
           ],
-          "bg": "#FF2A3F66",
-          "frame": 0,
+          "bg": "#FF1A1A20",
           "color": "#FF2A3F66",
+          "frame": 4,
+          "need_bind": "enemy.6.target",
           "hide_bind": "theme",
           "keep_min": 2,
-          "keep_max": 2,
-          "need_bind": "enemy.6.target"
+          "keep_max": 2
         },
         {
           "type": "rect",
@@ -6375,13 +6610,13 @@
             688,
             72
           ],
-          "bg": "#FF2C6C78",
-          "frame": 0,
+          "bg": "#FF34255A",
           "color": "#FF2C6C78",
+          "frame": 4,
+          "need_bind": "enemy.6.target",
           "hide_bind": "theme",
           "keep_min": 3,
-          "keep_max": 3,
-          "need_bind": "enemy.6.target"
+          "keep_max": 3
         },
         {
           "type": "rect",
@@ -6391,13 +6626,13 @@
             688,
             72
           ],
-          "bg": "#FF8A6A1E",
-          "frame": 0,
+          "bg": "#FF1E3278",
           "color": "#FF8A6A1E",
+          "frame": 4,
+          "need_bind": "enemy.6.target",
           "hide_bind": "theme",
           "keep_min": 4,
-          "keep_max": 4,
-          "need_bind": "enemy.6.target"
+          "keep_max": 4
         },
         {
           "type": "rect",
@@ -6407,13 +6642,13 @@
             688,
             72
           ],
-          "bg": "#FF8A2E4A",
-          "frame": 0,
+          "bg": "#FF4A1C2E",
           "color": "#FF8A2E4A",
+          "frame": 4,
+          "need_bind": "enemy.6.target",
           "hide_bind": "theme",
           "keep_min": 5,
-          "keep_max": 5,
-          "need_bind": "enemy.6.target"
+          "keep_max": 5
         },
         {
           "type": "rect",
@@ -6423,13 +6658,13 @@
             688,
             72
           ],
-          "bg": "#FF1E7A70",
-          "frame": 0,
+          "bg": "#FF164046",
           "color": "#FF1E7A70",
+          "frame": 4,
+          "need_bind": "enemy.6.target",
           "hide_bind": "theme",
           "keep_min": 6,
-          "keep_max": 6,
-          "need_bind": "enemy.6.target"
+          "keep_max": 6
         },
         {
           "type": "rect",
@@ -6439,13 +6674,13 @@
             688,
             72
           ],
-          "bg": "#FF5A5AA8",
-          "frame": 0,
+          "bg": "#FF262654",
           "color": "#FF5A5AA8",
+          "frame": 4,
+          "need_bind": "enemy.6.target",
           "hide_bind": "theme",
           "keep_min": 7,
-          "keep_max": 7,
-          "need_bind": "enemy.6.target"
+          "keep_max": 7
         },
         {
           "type": "rect",
@@ -6455,13 +6690,13 @@
             688,
             72
           ],
-          "bg": "#FF8A5E1E",
-          "frame": 0,
+          "bg": "#FF184456",
           "color": "#FF8A5E1E",
+          "frame": 4,
+          "need_bind": "enemy.6.target",
           "hide_bind": "theme",
           "keep_min": 8,
-          "keep_max": 8,
-          "need_bind": "enemy.6.target"
+          "keep_max": 8
         },
         {
           "type": "rect",
@@ -6482,29 +6717,45 @@
           "rect": [
             70,
             608,
-            380,
+            320,
             33
           ],
           "text_scale": 4,
           "color": "#FFF5F6FF",
           "bind_text": "enemy.6.name",
-          "wrap_width": 380,
+          "wrap_width": 320,
           "max_lines": 1,
           "fit_text": true,
-          "need_bind": "enemy.6.alive"
+          "need_bind": "enemy.6.plain_alive"
         },
         {
           "type": "label",
           "rect": [
             70,
             608,
-            380,
+            320,
+            33
+          ],
+          "text_scale": 4,
+          "color": "#FFFFD84A",
+          "bind_text": "enemy.6.name",
+          "wrap_width": 320,
+          "max_lines": 1,
+          "fit_text": true,
+          "need_bind": "enemy.6.boss_alive"
+        },
+        {
+          "type": "label",
+          "rect": [
+            70,
+            608,
+            320,
             33
           ],
           "text_scale": 4,
           "color": "#FFABB6CC",
           "bind_text": "enemy.6.name",
-          "wrap_width": 380,
+          "wrap_width": 320,
           "max_lines": 1,
           "fit_text": true,
           "need_bind": "enemy.6.down"
@@ -6544,7 +6795,7 @@
         {
           "type": "label",
           "rect": [
-            544,
+            504,
             608,
             0,
             33
@@ -6558,7 +6809,7 @@
         {
           "type": "label",
           "rect": [
-            544,
+            504,
             608,
             0,
             33
@@ -6782,13 +7033,13 @@
             688,
             72
           ],
-          "bg": "#FF3A5E96",
-          "frame": 0,
+          "bg": "#FF2B3B55",
           "color": "#FF3A5E96",
+          "frame": 4,
+          "need_bind": "enemy.7.target",
           "hide_bind": "theme",
           "keep_min": 0,
-          "keep_max": 0,
-          "need_bind": "enemy.7.target"
+          "keep_max": 0
         },
         {
           "type": "rect",
@@ -6798,13 +7049,13 @@
             688,
             72
           ],
-          "bg": "#FF4868E0",
-          "frame": 0,
+          "bg": "#FF1B30B0",
           "color": "#FF4868E0",
+          "frame": 4,
+          "need_bind": "enemy.7.target",
           "hide_bind": "theme",
           "keep_min": 1,
-          "keep_max": 1,
-          "need_bind": "enemy.7.target"
+          "keep_max": 1
         },
         {
           "type": "rect",
@@ -6814,13 +7065,13 @@
             688,
             72
           ],
-          "bg": "#FF2A3F66",
-          "frame": 0,
+          "bg": "#FF1A1A20",
           "color": "#FF2A3F66",
+          "frame": 4,
+          "need_bind": "enemy.7.target",
           "hide_bind": "theme",
           "keep_min": 2,
-          "keep_max": 2,
-          "need_bind": "enemy.7.target"
+          "keep_max": 2
         },
         {
           "type": "rect",
@@ -6830,13 +7081,13 @@
             688,
             72
           ],
-          "bg": "#FF2C6C78",
-          "frame": 0,
+          "bg": "#FF34255A",
           "color": "#FF2C6C78",
+          "frame": 4,
+          "need_bind": "enemy.7.target",
           "hide_bind": "theme",
           "keep_min": 3,
-          "keep_max": 3,
-          "need_bind": "enemy.7.target"
+          "keep_max": 3
         },
         {
           "type": "rect",
@@ -6846,13 +7097,13 @@
             688,
             72
           ],
-          "bg": "#FF8A6A1E",
-          "frame": 0,
+          "bg": "#FF1E3278",
           "color": "#FF8A6A1E",
+          "frame": 4,
+          "need_bind": "enemy.7.target",
           "hide_bind": "theme",
           "keep_min": 4,
-          "keep_max": 4,
-          "need_bind": "enemy.7.target"
+          "keep_max": 4
         },
         {
           "type": "rect",
@@ -6862,13 +7113,13 @@
             688,
             72
           ],
-          "bg": "#FF8A2E4A",
-          "frame": 0,
+          "bg": "#FF4A1C2E",
           "color": "#FF8A2E4A",
+          "frame": 4,
+          "need_bind": "enemy.7.target",
           "hide_bind": "theme",
           "keep_min": 5,
-          "keep_max": 5,
-          "need_bind": "enemy.7.target"
+          "keep_max": 5
         },
         {
           "type": "rect",
@@ -6878,13 +7129,13 @@
             688,
             72
           ],
-          "bg": "#FF1E7A70",
-          "frame": 0,
+          "bg": "#FF164046",
           "color": "#FF1E7A70",
+          "frame": 4,
+          "need_bind": "enemy.7.target",
           "hide_bind": "theme",
           "keep_min": 6,
-          "keep_max": 6,
-          "need_bind": "enemy.7.target"
+          "keep_max": 6
         },
         {
           "type": "rect",
@@ -6894,13 +7145,13 @@
             688,
             72
           ],
-          "bg": "#FF5A5AA8",
-          "frame": 0,
+          "bg": "#FF262654",
           "color": "#FF5A5AA8",
+          "frame": 4,
+          "need_bind": "enemy.7.target",
           "hide_bind": "theme",
           "keep_min": 7,
-          "keep_max": 7,
-          "need_bind": "enemy.7.target"
+          "keep_max": 7
         },
         {
           "type": "rect",
@@ -6910,13 +7161,13 @@
             688,
             72
           ],
-          "bg": "#FF8A5E1E",
-          "frame": 0,
+          "bg": "#FF184456",
           "color": "#FF8A5E1E",
+          "frame": 4,
+          "need_bind": "enemy.7.target",
           "hide_bind": "theme",
           "keep_min": 8,
-          "keep_max": 8,
-          "need_bind": "enemy.7.target"
+          "keep_max": 8
         },
         {
           "type": "rect",
@@ -6937,29 +7188,45 @@
           "rect": [
             70,
             685,
-            380,
+            320,
             33
           ],
           "text_scale": 4,
           "color": "#FFF5F6FF",
           "bind_text": "enemy.7.name",
-          "wrap_width": 380,
+          "wrap_width": 320,
           "max_lines": 1,
           "fit_text": true,
-          "need_bind": "enemy.7.alive"
+          "need_bind": "enemy.7.plain_alive"
         },
         {
           "type": "label",
           "rect": [
             70,
             685,
-            380,
+            320,
+            33
+          ],
+          "text_scale": 4,
+          "color": "#FFFFD84A",
+          "bind_text": "enemy.7.name",
+          "wrap_width": 320,
+          "max_lines": 1,
+          "fit_text": true,
+          "need_bind": "enemy.7.boss_alive"
+        },
+        {
+          "type": "label",
+          "rect": [
+            70,
+            685,
+            320,
             33
           ],
           "text_scale": 4,
           "color": "#FFABB6CC",
           "bind_text": "enemy.7.name",
-          "wrap_width": 380,
+          "wrap_width": 320,
           "max_lines": 1,
           "fit_text": true,
           "need_bind": "enemy.7.down"
@@ -6999,7 +7266,7 @@
         {
           "type": "label",
           "rect": [
-            544,
+            504,
             685,
             0,
             33
@@ -7013,7 +7280,7 @@
         {
           "type": "label",
           "rect": [
-            544,
+            504,
             685,
             0,
             33
@@ -7237,13 +7504,13 @@
             688,
             72
           ],
-          "bg": "#FF3A5E96",
-          "frame": 0,
+          "bg": "#FF2B3B55",
           "color": "#FF3A5E96",
+          "frame": 4,
+          "need_bind": "enemy.8.target",
           "hide_bind": "theme",
           "keep_min": 0,
-          "keep_max": 0,
-          "need_bind": "enemy.8.target"
+          "keep_max": 0
         },
         {
           "type": "rect",
@@ -7253,13 +7520,13 @@
             688,
             72
           ],
-          "bg": "#FF4868E0",
-          "frame": 0,
+          "bg": "#FF1B30B0",
           "color": "#FF4868E0",
+          "frame": 4,
+          "need_bind": "enemy.8.target",
           "hide_bind": "theme",
           "keep_min": 1,
-          "keep_max": 1,
-          "need_bind": "enemy.8.target"
+          "keep_max": 1
         },
         {
           "type": "rect",
@@ -7269,13 +7536,13 @@
             688,
             72
           ],
-          "bg": "#FF2A3F66",
-          "frame": 0,
+          "bg": "#FF1A1A20",
           "color": "#FF2A3F66",
+          "frame": 4,
+          "need_bind": "enemy.8.target",
           "hide_bind": "theme",
           "keep_min": 2,
-          "keep_max": 2,
-          "need_bind": "enemy.8.target"
+          "keep_max": 2
         },
         {
           "type": "rect",
@@ -7285,13 +7552,13 @@
             688,
             72
           ],
-          "bg": "#FF2C6C78",
-          "frame": 0,
+          "bg": "#FF34255A",
           "color": "#FF2C6C78",
+          "frame": 4,
+          "need_bind": "enemy.8.target",
           "hide_bind": "theme",
           "keep_min": 3,
-          "keep_max": 3,
-          "need_bind": "enemy.8.target"
+          "keep_max": 3
         },
         {
           "type": "rect",
@@ -7301,13 +7568,13 @@
             688,
             72
           ],
-          "bg": "#FF8A6A1E",
-          "frame": 0,
+          "bg": "#FF1E3278",
           "color": "#FF8A6A1E",
+          "frame": 4,
+          "need_bind": "enemy.8.target",
           "hide_bind": "theme",
           "keep_min": 4,
-          "keep_max": 4,
-          "need_bind": "enemy.8.target"
+          "keep_max": 4
         },
         {
           "type": "rect",
@@ -7317,13 +7584,13 @@
             688,
             72
           ],
-          "bg": "#FF8A2E4A",
-          "frame": 0,
+          "bg": "#FF4A1C2E",
           "color": "#FF8A2E4A",
+          "frame": 4,
+          "need_bind": "enemy.8.target",
           "hide_bind": "theme",
           "keep_min": 5,
-          "keep_max": 5,
-          "need_bind": "enemy.8.target"
+          "keep_max": 5
         },
         {
           "type": "rect",
@@ -7333,13 +7600,13 @@
             688,
             72
           ],
-          "bg": "#FF1E7A70",
-          "frame": 0,
+          "bg": "#FF164046",
           "color": "#FF1E7A70",
+          "frame": 4,
+          "need_bind": "enemy.8.target",
           "hide_bind": "theme",
           "keep_min": 6,
-          "keep_max": 6,
-          "need_bind": "enemy.8.target"
+          "keep_max": 6
         },
         {
           "type": "rect",
@@ -7349,13 +7616,13 @@
             688,
             72
           ],
-          "bg": "#FF5A5AA8",
-          "frame": 0,
+          "bg": "#FF262654",
           "color": "#FF5A5AA8",
+          "frame": 4,
+          "need_bind": "enemy.8.target",
           "hide_bind": "theme",
           "keep_min": 7,
-          "keep_max": 7,
-          "need_bind": "enemy.8.target"
+          "keep_max": 7
         },
         {
           "type": "rect",
@@ -7365,13 +7632,13 @@
             688,
             72
           ],
-          "bg": "#FF8A5E1E",
-          "frame": 0,
+          "bg": "#FF184456",
           "color": "#FF8A5E1E",
+          "frame": 4,
+          "need_bind": "enemy.8.target",
           "hide_bind": "theme",
           "keep_min": 8,
-          "keep_max": 8,
-          "need_bind": "enemy.8.target"
+          "keep_max": 8
         },
         {
           "type": "rect",
@@ -7392,29 +7659,45 @@
           "rect": [
             70,
             762,
-            380,
+            320,
             33
           ],
           "text_scale": 4,
           "color": "#FFF5F6FF",
           "bind_text": "enemy.8.name",
-          "wrap_width": 380,
+          "wrap_width": 320,
           "max_lines": 1,
           "fit_text": true,
-          "need_bind": "enemy.8.alive"
+          "need_bind": "enemy.8.plain_alive"
         },
         {
           "type": "label",
           "rect": [
             70,
             762,
-            380,
+            320,
+            33
+          ],
+          "text_scale": 4,
+          "color": "#FFFFD84A",
+          "bind_text": "enemy.8.name",
+          "wrap_width": 320,
+          "max_lines": 1,
+          "fit_text": true,
+          "need_bind": "enemy.8.boss_alive"
+        },
+        {
+          "type": "label",
+          "rect": [
+            70,
+            762,
+            320,
             33
           ],
           "text_scale": 4,
           "color": "#FFABB6CC",
           "bind_text": "enemy.8.name",
-          "wrap_width": 380,
+          "wrap_width": 320,
           "max_lines": 1,
           "fit_text": true,
           "need_bind": "enemy.8.down"
@@ -7454,7 +7737,7 @@
         {
           "type": "label",
           "rect": [
-            544,
+            504,
             762,
             0,
             33
@@ -7468,7 +7751,7 @@
         {
           "type": "label",
           "rect": [
-            544,
+            504,
             762,
             0,
             33
@@ -7973,13 +8256,13 @@
           "rect": [
             808,
             294,
-            240,
+            228,
             25
           ],
           "text_scale": 3,
           "color": "#FFFFC857",
           "bind_text": "party.0.status",
-          "wrap_width": 240,
+          "wrap_width": 228,
           "max_lines": 1,
           "fit_text": true,
           "text_min_scale": 2,
@@ -7998,6 +8281,24 @@
           "text": "LEVEL UP",
           "align": "right",
           "need_bind": "party.0.levelup"
+        },
+        {
+          "type": "label",
+          "rect": [
+            1176,
+            294,
+            0,
+            25
+          ],
+          "text_scale": 3,
+          "color": "#FF65D9AB",
+          "bind_text": "party.0.buffs_short",
+          "align": "right",
+          "wrap_width": 120,
+          "max_lines": 1,
+          "fit_text": true,
+          "text_min_scale": 2,
+          "need_bind": "party.0.buffs_show"
         },
         {
           "type": "rect",
@@ -8384,13 +8685,13 @@
           "rect": [
             808,
             494,
-            240,
+            228,
             25
           ],
           "text_scale": 3,
           "color": "#FFFFC857",
           "bind_text": "party.1.status",
-          "wrap_width": 240,
+          "wrap_width": 228,
           "max_lines": 1,
           "fit_text": true,
           "text_min_scale": 2,
@@ -8409,6 +8710,24 @@
           "text": "LEVEL UP",
           "align": "right",
           "need_bind": "party.1.levelup"
+        },
+        {
+          "type": "label",
+          "rect": [
+            1176,
+            494,
+            0,
+            25
+          ],
+          "text_scale": 3,
+          "color": "#FF65D9AB",
+          "bind_text": "party.1.buffs_short",
+          "align": "right",
+          "wrap_width": 120,
+          "max_lines": 1,
+          "fit_text": true,
+          "text_min_scale": 2,
+          "need_bind": "party.1.buffs_show"
         },
         {
           "type": "rect",
@@ -8795,13 +9114,13 @@
           "rect": [
             808,
             694,
-            240,
+            228,
             25
           ],
           "text_scale": 3,
           "color": "#FFFFC857",
           "bind_text": "party.2.status",
-          "wrap_width": 240,
+          "wrap_width": 228,
           "max_lines": 1,
           "fit_text": true,
           "text_min_scale": 2,
@@ -8820,6 +9139,24 @@
           "text": "LEVEL UP",
           "align": "right",
           "need_bind": "party.2.levelup"
+        },
+        {
+          "type": "label",
+          "rect": [
+            1176,
+            694,
+            0,
+            25
+          ],
+          "text_scale": 3,
+          "color": "#FF65D9AB",
+          "bind_text": "party.2.buffs_short",
+          "align": "right",
+          "wrap_width": 120,
+          "max_lines": 1,
+          "fit_text": true,
+          "text_min_scale": 2,
+          "need_bind": "party.2.buffs_show"
         },
         {
           "type": "rect",
@@ -9206,13 +9543,13 @@
           "rect": [
             808,
             894,
-            240,
+            228,
             25
           ],
           "text_scale": 3,
           "color": "#FFFFC857",
           "bind_text": "party.3.status",
-          "wrap_width": 240,
+          "wrap_width": 228,
           "max_lines": 1,
           "fit_text": true,
           "text_min_scale": 2,
@@ -9231,6 +9568,24 @@
           "text": "LEVEL UP",
           "align": "right",
           "need_bind": "party.3.levelup"
+        },
+        {
+          "type": "label",
+          "rect": [
+            1176,
+            894,
+            0,
+            25
+          ],
+          "text_scale": 3,
+          "color": "#FF65D9AB",
+          "bind_text": "party.3.buffs_short",
+          "align": "right",
+          "wrap_width": 120,
+          "max_lines": 1,
+          "fit_text": true,
+          "text_min_scale": 2,
+          "need_bind": "party.3.buffs_show"
         },
         {
           "type": "label",
@@ -10814,7 +11169,7 @@
           ],
           "text_scale": 3,
           "color": "#FFABB6CC",
-          "text": "v2.1.0",
+          "text": "v2.2.0",
           "align": "right"
         },
         {
@@ -10830,6 +11185,20 @@
           "bind_text": "party.status",
           "align": "center",
           "need_bind": "!party.ready"
+        },
+        {
+          "type": "label",
+          "rect": [
+            620,
+            480,
+            0,
+            42
+          ],
+          "text_scale": 5,
+          "color": "#FFABB6CC",
+          "text": "Reader has not started",
+          "align": "center",
+          "need_bind": "!module_ready"
         },
         {
           "type": "rect",
@@ -11204,6 +11573,67 @@
           "color": "#FF65D9AB",
           "text": "LEVEL UP",
           "need_bind": "party.0.levelup"
+        },
+        {
+          "type": "value",
+          "rect": [
+            520,
+            222,
+            320,
+            25
+          ],
+          "text": "Next ",
+          "text_scale": 3,
+          "color": "#FFABB6CC",
+          "bind": "party.0.next",
+          "group": true,
+          "group_sep": ",",
+          "need_bind": "party.0.next_show"
+        },
+        {
+          "type": "label",
+          "rect": [
+            840,
+            222,
+            0,
+            33
+          ],
+          "text_scale": 4,
+          "color": "#FFFF6B6B",
+          "bind_text": "party.0.hit",
+          "align": "right",
+          "need_bind": "party.0.hurt"
+        },
+        {
+          "type": "label",
+          "rect": [
+            840,
+            222,
+            0,
+            33
+          ],
+          "text_scale": 4,
+          "color": "#FF65D9AB",
+          "bind_text": "party.0.hit",
+          "align": "right",
+          "need_bind": "party.0.healed"
+        },
+        {
+          "type": "label",
+          "rect": [
+            520,
+            250,
+            320,
+            25
+          ],
+          "text_scale": 3,
+          "color": "#FF65D9AB",
+          "bind_text": "party.0.buffs",
+          "wrap_width": 320,
+          "max_lines": 1,
+          "fit_text": true,
+          "text_min_scale": 2,
+          "need_bind": "party.0.buffs_show"
         },
         {
           "type": "label",
@@ -11612,6 +12042,67 @@
           "need_bind": "party.1.levelup"
         },
         {
+          "type": "value",
+          "rect": [
+            520,
+            422,
+            320,
+            25
+          ],
+          "text": "Next ",
+          "text_scale": 3,
+          "color": "#FFABB6CC",
+          "bind": "party.1.next",
+          "group": true,
+          "group_sep": ",",
+          "need_bind": "party.1.next_show"
+        },
+        {
+          "type": "label",
+          "rect": [
+            840,
+            422,
+            0,
+            33
+          ],
+          "text_scale": 4,
+          "color": "#FFFF6B6B",
+          "bind_text": "party.1.hit",
+          "align": "right",
+          "need_bind": "party.1.hurt"
+        },
+        {
+          "type": "label",
+          "rect": [
+            840,
+            422,
+            0,
+            33
+          ],
+          "text_scale": 4,
+          "color": "#FF65D9AB",
+          "bind_text": "party.1.hit",
+          "align": "right",
+          "need_bind": "party.1.healed"
+        },
+        {
+          "type": "label",
+          "rect": [
+            520,
+            450,
+            320,
+            25
+          ],
+          "text_scale": 3,
+          "color": "#FF65D9AB",
+          "bind_text": "party.1.buffs",
+          "wrap_width": 320,
+          "max_lines": 1,
+          "fit_text": true,
+          "text_min_scale": 2,
+          "need_bind": "party.1.buffs_show"
+        },
+        {
           "type": "label",
           "rect": [
             868,
@@ -12016,6 +12507,67 @@
           "color": "#FF65D9AB",
           "text": "LEVEL UP",
           "need_bind": "party.2.levelup"
+        },
+        {
+          "type": "value",
+          "rect": [
+            520,
+            622,
+            320,
+            25
+          ],
+          "text": "Next ",
+          "text_scale": 3,
+          "color": "#FFABB6CC",
+          "bind": "party.2.next",
+          "group": true,
+          "group_sep": ",",
+          "need_bind": "party.2.next_show"
+        },
+        {
+          "type": "label",
+          "rect": [
+            840,
+            622,
+            0,
+            33
+          ],
+          "text_scale": 4,
+          "color": "#FFFF6B6B",
+          "bind_text": "party.2.hit",
+          "align": "right",
+          "need_bind": "party.2.hurt"
+        },
+        {
+          "type": "label",
+          "rect": [
+            840,
+            622,
+            0,
+            33
+          ],
+          "text_scale": 4,
+          "color": "#FF65D9AB",
+          "bind_text": "party.2.hit",
+          "align": "right",
+          "need_bind": "party.2.healed"
+        },
+        {
+          "type": "label",
+          "rect": [
+            520,
+            650,
+            320,
+            25
+          ],
+          "text_scale": 3,
+          "color": "#FF65D9AB",
+          "bind_text": "party.2.buffs",
+          "wrap_width": 320,
+          "max_lines": 1,
+          "fit_text": true,
+          "text_min_scale": 2,
+          "need_bind": "party.2.buffs_show"
         },
         {
           "type": "label",
@@ -12424,6 +12976,67 @@
           "need_bind": "party.3.levelup"
         },
         {
+          "type": "value",
+          "rect": [
+            520,
+            822,
+            320,
+            25
+          ],
+          "text": "Next ",
+          "text_scale": 3,
+          "color": "#FFABB6CC",
+          "bind": "party.3.next",
+          "group": true,
+          "group_sep": ",",
+          "need_bind": "party.3.next_show"
+        },
+        {
+          "type": "label",
+          "rect": [
+            840,
+            822,
+            0,
+            33
+          ],
+          "text_scale": 4,
+          "color": "#FFFF6B6B",
+          "bind_text": "party.3.hit",
+          "align": "right",
+          "need_bind": "party.3.hurt"
+        },
+        {
+          "type": "label",
+          "rect": [
+            840,
+            822,
+            0,
+            33
+          ],
+          "text_scale": 4,
+          "color": "#FF65D9AB",
+          "bind_text": "party.3.hit",
+          "align": "right",
+          "need_bind": "party.3.healed"
+        },
+        {
+          "type": "label",
+          "rect": [
+            520,
+            850,
+            320,
+            25
+          ],
+          "text_scale": 3,
+          "color": "#FF65D9AB",
+          "bind_text": "party.3.buffs",
+          "wrap_width": 320,
+          "max_lines": 1,
+          "fit_text": true,
+          "text_min_scale": 2,
+          "need_bind": "party.3.buffs_show"
+        },
+        {
           "type": "label",
           "rect": [
             868,
@@ -12454,6 +13067,34 @@
           "bg": "#FF36465C",
           "color": "#FF65D9AB",
           "need_bind": "party.3.present"
+        },
+        {
+          "type": "label",
+          "rect": [
+            40,
+            1014,
+            1160,
+            25
+          ],
+          "text_scale": 3,
+          "color": "#FFFFC857",
+          "text": "Companion loader error",
+          "need_bind": "module_error"
+        },
+        {
+          "type": "label",
+          "rect": [
+            40,
+            1042,
+            1160,
+            36
+          ],
+          "text_scale": 2,
+          "color": "#FFF5F6FF",
+          "bind_text": "module_error_message",
+          "wrap_width": 1160,
+          "max_lines": 2,
+          "need_bind": "module_error"
         }
       ]
     },
@@ -13608,8 +14249,36 @@
           ],
           "text_scale": 3,
           "color": "#FFABB6CC",
-          "text": "v2.1.0",
+          "text": "v2.2.0",
           "align": "right"
+        },
+        {
+          "type": "label",
+          "rect": [
+            1080,
+            98,
+            0,
+            25
+          ],
+          "text_scale": 3,
+          "color": "#FFABB6CC",
+          "bind_text": "party.status",
+          "align": "right",
+          "need_bind": "!party.ready"
+        },
+        {
+          "type": "label",
+          "rect": [
+            1080,
+            98,
+            0,
+            25
+          ],
+          "text_scale": 3,
+          "color": "#FFABB6CC",
+          "text": "Reader has not started",
+          "align": "right",
+          "need_bind": "!module_ready"
         },
         {
           "type": "rect",
@@ -15407,7 +16076,8 @@
           ],
           "text_scale": 3,
           "color": "#FFABB6CC",
-          "text": "Scrolling map pictures"
+          "text": "Scrolling map pictures",
+          "need_bind": "!module_error"
         },
         {
           "type": "value",
@@ -15420,7 +16090,8 @@
           "text": "",
           "text_scale": 3,
           "color": "#FFABB6CC",
-          "bind": "map.pictures"
+          "bind": "map.pictures",
+          "need_bind": "!module_error"
         },
         {
           "type": "label",
@@ -15432,7 +16103,8 @@
           ],
           "text_scale": 3,
           "color": "#FFABB6CC",
-          "text": "dropped"
+          "text": "dropped",
+          "need_bind": "!module_error"
         },
         {
           "type": "value",
@@ -15445,7 +16117,8 @@
           "text": "",
           "text_scale": 3,
           "color": "#FFABB6CC",
-          "bind": "map.dropped"
+          "bind": "map.dropped",
+          "need_bind": "!module_error"
         },
         {
           "type": "button",
@@ -15612,6 +16285,34 @@
           "color": "#FFABB6CC",
           "text": "Screen off",
           "align": "center"
+        },
+        {
+          "type": "label",
+          "rect": [
+            40,
+            1014,
+            1160,
+            25
+          ],
+          "text_scale": 3,
+          "color": "#FFFFC857",
+          "text": "Companion loader error",
+          "need_bind": "module_error"
+        },
+        {
+          "type": "label",
+          "rect": [
+            40,
+            1042,
+            1160,
+            36
+          ],
+          "text_scale": 2,
+          "color": "#FFF5F6FF",
+          "bind_text": "module_error_message",
+          "wrap_width": 1160,
+          "max_lines": 2,
+          "need_bind": "module_error"
         }
       ]
     },
@@ -16755,6 +17456,47 @@
           "text_scale": 4,
           "color": "#FFABB6CC",
           "text": "Enemies met this session"
+        },
+        {
+          "type": "label",
+          "rect": [
+            1200,
+            98,
+            0,
+            25
+          ],
+          "text_scale": 3,
+          "color": "#FFABB6CC",
+          "text": "v2.2.0",
+          "align": "right"
+        },
+        {
+          "type": "label",
+          "rect": [
+            1080,
+            98,
+            0,
+            25
+          ],
+          "text_scale": 3,
+          "color": "#FFABB6CC",
+          "bind_text": "party.status",
+          "align": "right",
+          "need_bind": "!party.ready"
+        },
+        {
+          "type": "label",
+          "rect": [
+            1080,
+            98,
+            0,
+            25
+          ],
+          "text_scale": 3,
+          "color": "#FFABB6CC",
+          "text": "Reader has not started",
+          "align": "right",
+          "need_bind": "!module_ready"
         },
         {
           "type": "label",
@@ -19488,16 +20230,15 @@
         {
           "type": "label",
           "rect": [
-            1200,
-            92,
-            0,
+            40,
+            1004,
+            700,
             25
           ],
           "text_scale": 3,
           "color": "#FFFFC857",
-          "align": "right",
           "need_bind": "log.full",
-          "text": "The list is full; newer kinds are not added.   "
+          "text": "The list is full; newer kinds are not added."
         },
         {
           "type": "button",
@@ -19679,6 +20420,34 @@
           "text": "Enemy details: ON",
           "align": "center",
           "need_bind": "@flag:details"
+        },
+        {
+          "type": "label",
+          "rect": [
+            40,
+            1014,
+            1160,
+            25
+          ],
+          "text_scale": 3,
+          "color": "#FFFFC857",
+          "text": "Companion loader error",
+          "need_bind": "module_error"
+        },
+        {
+          "type": "label",
+          "rect": [
+            40,
+            1042,
+            1160,
+            36
+          ],
+          "text_scale": 2,
+          "color": "#FFF5F6FF",
+          "bind_text": "module_error_message",
+          "wrap_width": 1160,
+          "max_lines": 2,
+          "need_bind": "module_error"
         }
       ]
     },

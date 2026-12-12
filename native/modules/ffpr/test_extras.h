@@ -5,7 +5,7 @@
  * memory image laid out with the title's generated offsets. It cannot prove
  * that the running game really keeps its data there. */
 
-enum { StoreSize = 512, HeapStart = 0x10000, ClassMessage = 0x7000, ClassBattleUi = 0x7100 };
+enum { StoreSize = 1024, HeapStart = 0x10000, ClassMessage = 0x7000, ClassBattleUi = 0x7100 };
 
 static struct { char name[40]; int64_t number; char text[128]; } store[StoreSize];
 static int store_count;
@@ -113,6 +113,17 @@ static uint64_t make_master(const char *text, const int *values, int count) {
     return guest + at;
 }
 
+#if FEATURE_MAPINFO
+/* A Map master row whose title column holds the given message key. */
+static uint64_t make_map_row(const char *title_key) {
+    uint64_t at = take(0x20), strings[MapTitleIndex + 1];
+    for (int i = 0; i < MapTitleIndex; ++i) strings[i] = make_string("map_asset");
+    strings[MapTitleIndex] = make_string(title_key);
+    u64(at + MasterStrings, make_array(strings, MapTitleIndex + 1));
+    return guest + at;
+}
+#endif
+
 static uint64_t make_condition(int type, int target) {
     int values[8] = {0};
     values[ConditionTypeIndex] = type;
@@ -177,6 +188,7 @@ static uint64_t make_resistances(const int *pairs, int count) {
 
 typedef struct FakeFoe { uint64_t object, parameter; } FakeFoe;
 static int foe_exp, foe_gil, foe_level, foe_attack, foe_defense;   /* what the next made-up enemy carries, and its level */
+static int foe_boss, foe_columns = 38;   /* its boss column, and how many integer columns its row has */
 
 static FakeFoe make_enemy(const char *message_id, int hp, int maximum) {
     FakeFoe foe;
@@ -185,13 +197,17 @@ static FakeFoe make_enemy(const char *message_id, int hp, int maximum) {
     u32(parameter + BaseMaxHp, (uint32_t)maximum);
     u64(unit + UnitParameter, guest + parameter);
     u64(enemy + UnitInfo, guest + unit);
-    int carried[28] = {0};
+    int carried[40] = {0};
+    assert(foe_columns <= 40);
+#if FEATURE_FOESTATS
+    carried[MonsterBossIndex] = foe_boss;
+#endif
     carried[MonsterAttackIndex] = foe_attack;
     carried[MonsterDefenseIndex] = foe_defense;
     carried[MonsterExpIndex] = foe_exp;
     carried[MonsterGilIndex] = foe_gil;
     carried[MonsterLevelIndex] = foe_level;
-    u64(enemy + EnemyMaster, make_master(message_id, carried, 28));
+    u64(enemy + EnemyMaster, make_master(message_id, carried, foe_columns));
     foe.object = guest + enemy;
     foe.parameter = parameter;
     return foe;
@@ -529,6 +545,199 @@ static void test_town(const EdenDsmodModuleApi *api, void *instance, const EdenD
 #endif
 }
 
+/* ---- a plain field map whose picture changes while the party stands ----
+ * The fake app does what the runtime does. Every sample it draws the picture
+ * the map names and, through the unseen helper widget, asks for the one named
+ * ahead. A key is loaded once (the asset worker, between two samples) and
+ * kept: the runtime never asks again for a key it holds, so a key keeps the
+ * pixels it had when it was loaded. A loaded picture can be drawn from the
+ * second sample after its load (the worker hands it over, the next Tick
+ * drains it). A blank frame is a sample where the map is ready but names a
+ * key the app cannot draw yet, after the map's first picture. */
+enum { PlainKeys = 256 };
+static char plain_key[PlainKeys][40];
+static char plain_last[40];             /* the key shown on the sample before */
+static int plain_owner[PlainKeys], plain_loaded[PlainKeys], plain_count;
+static uint64_t plain_visible[PlainKeys], plain_hash[PlainKeys];   /* when it can be drawn, and its pixels */
+static int plain_version, plain_auto;   /* the picture the game shows; plain_auto: a new one every capture */
+static int plain_ahead = 1;             /* the helper widget loads (0: another page, or its loads fail) */
+static uint64_t plain_sunk;             /* the hash of the pixels last handed over */
+
+static uint64_t plain_bytes_hash(const uint8_t *bytes, size_t size) {
+    uint64_t hash = UINT64_C(1469598103934665603);
+    for (size_t i = 0; i < size; ++i) hash = (hash ^ bytes[i]) * UINT64_C(1099511628211);
+    return hash;
+}
+
+/* A flat picture with one 16 px block in the shade of the current version. */
+static void plain_fill(uint8_t *out, uint32_t width) {
+    int offset = ((int)width - FieldSide) / 2 + 100;
+    memset(out, 40, (size_t)width * width * 4);
+    if (plain_auto) ++plain_version;
+    for (int y = 0; y < 16; ++y)
+        for (int x = 0; x < 16; ++x)
+            out[((size_t)(offset + y) * width + offset + x) * 4] = (uint8_t)(60 + (plain_version % 8) * 20);
+}
+
+static void plain_sink(void *unused, uint32_t width, uint32_t height, const uint8_t *pixels, size_t size) {
+    (void)unused;
+    assert(width == FieldSide && height == FieldSide && size == (size_t)width * height * 4 && pixels[3] == 255);
+    plain_sunk = plain_bytes_hash(pixels, size);
+}
+
+/* The module's newest picture, the one a key minted now would carry. */
+static uint64_t plain_newest(void *instance) {
+    const Map *state = instance;
+    return plain_bytes_hash(state->image, (size_t)state->image_side * state->image_side * 4);
+}
+
+/* The key's entry; a key not seen before belongs to the map the party is on. */
+static int plain_find(const char *key, int map_id) {
+    for (int i = 0; i < plain_count; ++i)
+        if (same_text(plain_key[i], key)) return i;
+    assert(plain_count < PlainKeys);
+    snprintf(plain_key[plain_count], sizeof(plain_key[0]), "%s", key);
+    plain_owner[plain_count] = map_id;
+    plain_loaded[plain_count] = 0;
+    return plain_count++;
+}
+
+/* The asset worker loads a key the app does not hold yet. */
+static void plain_load(void *instance, const EdenDsmodHostApi *host, int at) {
+    if (plain_loaded[at]) return;
+    assert(load_image(instance, host, plain_key[at], NULL, plain_sink));
+    plain_loaded[at] = 1;
+    plain_hash[at] = plain_sunk;
+    plain_visible[at] = tick + 2;
+}
+
+/* One sample: counts a blank frame (after the map's first picture), checks
+ * that every key named belongs to this map, then loads what the app lacks. */
+static void plain_step(const EdenDsmodModuleApi *api, void *instance, const EdenDsmodHostApi *host,
+                       int map_id, int first_key, int *blank, int *shown) {
+    run(api, instance, host, 1);
+    char source[40], next[40];
+    snprintf(source, sizeof(source), "%s", txt("minimap.source"));
+    snprintf(next, sizeof(next), "%s", txt("minimap.next"));
+    if (!image_ready) return;
+    int at = plain_find(source, map_id);
+    assert(source[0] && plain_owner[at] == map_id);
+    if ((!plain_loaded[at] || tick < plain_visible[at]) && at != first_key && blank) ++*blank;
+    if (shown && !same_text(source, plain_last)) ++*shown;
+    snprintf(plain_last, sizeof(plain_last), "%s", source);
+    plain_load(instance, host, at);
+    if (next[0]) {
+        int ahead = plain_find(next, map_id);
+        assert(plain_owner[ahead] == map_id && ahead != at);
+        if (plain_ahead) plain_load(instance, host, ahead);
+    }
+}
+
+/* After a still spell: the key shown holds the newest picture. */
+static void plain_settled(const EdenDsmodModuleApi *api, void *instance, const EdenDsmodHostApi *host,
+                          int map_id, int first_key) {
+    int blank = 0;
+    for (int i = 0; i < 150; ++i) plain_step(api, instance, host, map_id, first_key, &blank, NULL);
+    int at = plain_find(txt("minimap.source"), map_id);
+    assert(!blank && !txt("minimap.next")[0] && plain_loaded[at] && plain_hash[at] == plain_newest(instance));
+}
+
+static void test_plain_map(const EdenDsmodModuleApi *api, void *instance, const EdenDsmodHostApi *host,
+                           uint64_t user, uint64_t monitor) {
+    float still[2] = {24.0f, -40.0f};
+    put(monitor + MonitorPosition, still, sizeof(still));
+    plain_count = 0;
+    plain_auto = 1;
+    plain_ahead = 1;
+    capture_fill = plain_fill;
+    capture_delay = 0;
+    u32(user + AreaType, 1);
+    u32(user + MapId, 70);
+    run(api, instance, host, 1);
+    assert(!image_ready);
+    int blank = 0, shown = 0, waited = 0;
+    while (!image_ready && waited++ < 60) run(api, instance, host, 1);
+    assert(image_ready && txt("minimap.source")[0] && !txt("minimap.next")[0]);
+    int first = plain_find(txt("minimap.source"), 70);
+    snprintf(plain_last, sizeof(plain_last), "%s", plain_key[first]);
+    /* standing for 1200 samples: 36 new pictures, none of them a blank frame
+     * (2.1.0 showed the same 36 with a blank frame before each one) */
+    for (int i = 0; i < 1200; ++i) plain_step(api, instance, host, 70, first, &blank, &shown);
+    assert(!blank && shown >= 35);
+    /* every picture named ahead was loaded and then shown, save one still on its way */
+    assert(plain_count - 1 - shown >= 0 && plain_count - 1 - shown <= 1);
+    for (int i = 0; i < plain_count; ++i) assert(plain_owner[i] == 70 && plain_loaded[i]);
+    /* the game's picture stops changing: the map ends on it */
+    plain_auto = 0;
+    plain_settled(api, instance, host, 70, first);
+
+    /* The picture changes again while the key named ahead is already loaded
+     * but not shown yet. That key holds the older pixels, so once the map has
+     * switched to it the newer picture must follow under a key of its own. */
+    capture_delay = 2;
+    plain_ahead = 0;
+    ++plain_version;
+    waited = 0;
+    while (!txt("minimap.next")[0] && waited++ < 100) plain_step(api, instance, host, 70, first, NULL, NULL);
+    char held[40];
+    snprintf(held, sizeof(held), "%s", txt("minimap.next"));
+    assert(held[0]);
+    int asked = requests;
+    waited = 0;
+    while (requests == asked && waited++ < 60) plain_step(api, instance, host, 70, first, NULL, NULL);
+    /* a capture was asked for and arrives in two samples; the key named ahead
+     * is still the same one and is loaded now, just before that */
+    assert(requests == asked + 1 && same_text(txt("minimap.next"), held));
+    plain_load(instance, host, plain_find(held, 70));
+    ++plain_version;
+    plain_ahead = 1;
+    for (int i = 0; i < 4; ++i) plain_step(api, instance, host, 70, first, &blank, NULL);
+    assert(!blank && same_text(txt("minimap.source"), held));
+    assert(plain_hash[plain_find(held, 70)] != plain_newest(instance));
+    plain_settled(api, instance, host, 70, first);
+    capture_delay = 0;
+
+    /* The helper widget never loads (another page is shown, or its loads
+     * fail): the map still moves on to the newer key after 45 samples. */
+    plain_ahead = 0;
+    ++plain_version;
+    waited = 0;
+    while (!txt("minimap.next")[0] && waited++ < 100) plain_step(api, instance, host, 70, first, NULL, NULL);
+    snprintf(held, sizeof(held), "%s", txt("minimap.next"));
+    assert(held[0]);
+    int spent = 0;
+    while (!same_text(txt("minimap.source"), held) && spent++ < 100)
+        plain_step(api, instance, host, 70, first, NULL, NULL);
+    assert(spent >= 43 && spent <= 46);
+    /* that key was never loaded: the map draws nothing until it is (the
+     * reason for loading ahead) */
+    plain_ahead = 1;
+    for (int i = 0; i < 2; ++i) plain_step(api, instance, host, 70, first, NULL, NULL);
+    plain_settled(api, instance, host, 70, first);
+
+    /* A map change while the app's worker holds the image lock: no key of the
+     * old map is answered any more once the lock is free, and the new map's
+     * first picture is shown at once, not named ahead. */
+    int old_keys = plain_count;
+    plain_auto = 1;
+    u32(user + MapId, 71);
+    assert(lock_image(instance));
+    run(api, instance, host, 1);
+    unlock_image(instance);
+    assert(!image_ready && !txt("minimap.next")[0]);
+    for (int i = 0; i < old_keys; ++i) assert(!load_image(instance, host, plain_key[i], NULL, plain_sink));
+    waited = 0;
+    while (!image_ready && waited++ < 60) run(api, instance, host, 1);
+    assert(image_ready && !txt("minimap.next")[0]);
+    first = plain_find(txt("minimap.source"), 71);
+    assert(first >= old_keys && !plain_loaded[first]);
+    blank = 0;
+    for (int i = 0; i < 200; ++i) plain_step(api, instance, host, 71, first, &blank, NULL);
+    assert(!blank && plain_count > old_keys + 3);
+    plain_auto = 0;
+    capture_fill = NULL;
+}
+
 static void test_extras(const EdenDsmodModuleApi *api, void *instance, const EdenDsmodHostApi *host,
                         int bias) {
     const uint64_t user = 0x500, battle = 0x600, ui = 0x700, monitor = 0x800, member = 0x1000;
@@ -542,11 +751,14 @@ static void test_extras(const EdenDsmodModuleApi *api, void *instance, const Ede
     static const char *const messages[] = {
         "MSG_MON_NAME_1", "Goblin", "MSG_MON_NAME_22", "Wolf", "MSG_MAP_NAME_3", "Brightwater",
         "MSG_MON_NAME_300", "Ogre", "A", "Single", "MSG_UNUSED_X", "Unused",
+        "MSG_MON_NAME_9", "Iron Warden", "MSG_MON_NAME_10", "Raider", "MSG_MON_NAME_11", "Imp",
+        "MSG_MON_NAME_12", "Shade", "MSG_MAP_TITLE_1", "Glass Spire 1F", "MSG_MAP_TITLE_2", "Glass Spire 2F",
+        "None", "Never shown", "MSG_MAP_EMPTY", "", "MSG_SHIP", "Ship", "MSG_CANOE", "Canoe",
     };
     uint64_t manager = take(0x60);
     u64(ClassMessage + StaticFields, guest + ClassMessage + 0x40);
     u64(ClassMessage + 0x40, guest + manager);
-    u64(manager + MessageDictionary, make_messages(messages, 6, bias));
+    u64(manager + MessageDictionary, make_messages(messages, (int)(sizeof(messages) / sizeof(*messages) / 2), bias));
 
     /* ---- field: party ailments and HP states ---- */
     u32(battle + BattleActive, 0);
@@ -925,6 +1137,66 @@ static void test_extras(const EdenDsmodModuleApi *api, void *instance, const Ede
     assert(same_text(txt("hist.0.text"), "0:02   Dealt 14   Taken 6   +18 gil"));
     assert(num("enemy.0.bar") == 100 * 64);   /* a new fight's bars start full, not from the last fight */
     assert(same_text(txt("enemy.1.name"), "Enemy") && num("enemy.0.alive") == 1 && !num("enemy.2.present"));
+
+#if FEATURE_STATUS
+    /* ---- helpful conditions in battle: apart from the ailments ---- */
+    assert(!num("party.0.buffs_show") && same_text(txt("party.0.buffs"), ""));
+    uint64_t helped[4] = {make_condition(ID(condition_labels, "Poison"), 0), make_condition(ID(buff_labels, "Haste"), 0),
+                          make_condition(ID(buff_labels, "Protect"), 0), make_condition(ID(buff_labels, "Shell"), 0)};
+    u64(member + ConditionList, make_list(helped, 4));
+    run(api, instance, host, 1);
+    assert(same_text(txt("party.0.status"), "Poison") && same_text(txt("party.0.buffs"), "Haste, Protect, Shell"));
+    assert(same_text(txt("party.0.buffs_short"), "Haste +2") && num("party.0.buffs_show") == 1);
+    assert(!num("party.1.buffs_show") && same_text(txt("party.1.buffs"), ""));   /* an empty slot */
+    u64(member + ConditionList, make_list(helped + 1, 1));
+    run(api, instance, host, 1);
+    assert(same_text(txt("party.0.buffs_short"), "Haste") && same_text(txt("party.0.status"), ""));
+    uint64_t foe_haste = make_condition(ID(buff_labels, "Haste"), 0);
+    u64(ogre.parameter + ConditionList, make_list(&foe_haste, 1));
+    run(api, instance, host, 1);
+    assert(num("enemy.0.note_show") == 1 && strstr(txt("enemy.0.note"), "Haste"));
+    u64(ogre.parameter + ConditionList, make_list(helped, 2));   /* ailments first, then the buffs */
+    run(api, instance, host, 1);
+    assert(same_text(txt("enemy.0.note"), "Poison   Haste"));
+    u64(ogre.parameter + ConditionList, 0);
+    /* many buffs never push an ailment out: 28 buffs and then one ailment (more than the old limit of 24) */
+    {
+        uint64_t crowd[29];
+        for (int i = 0; i < 28; ++i)
+            crowd[i] = make_condition(buff_labels[i % (int)(sizeof(buff_labels) / sizeof(*buff_labels))].id, 0);
+        crowd[28] = make_condition(ID(condition_labels, "Sleep"), 0);
+        u64(member + ConditionList, make_list(crowd, 29));
+        run(api, instance, host, 1);
+        assert(same_text(txt("party.0.status"), "Sleep") && num("party.0.buffs_show") == 1);
+        assert(strncmp(txt("party.0.buffs"), "Haste, Protect, Shell", 21) == 0);
+        /* each buff is named once, however often the list holds it */
+        const int kinds = (int)(sizeof(buff_labels) / sizeof(*buff_labels));
+        char every[TextBytes], first_more[TextBytes];
+        int used = 0;
+        for (int i = 0; i < kinds; ++i)
+            used += snprintf(every + used, sizeof(every) - (size_t)used, "%s%s", i ? ", " : "", buff_labels[i].label);
+        assert(used < TextBytes);
+        snprintf(first_more, sizeof(first_more), "%s +%d", buff_labels[0].label, kinds - 1);
+        assert(same_text(txt("party.0.buffs"), every) && same_text(txt("party.0.buffs_short"), first_more));
+        assert(same_text(first_more, "Haste +7"));
+    }
+    u64(member + ConditionList, make_list(helped, 4));
+    /* LEVEL UP takes the place of the buffs for as long as it shows */
+    u32(member + TempLevel, 13);
+    run(api, instance, host, InfoPeriod);
+    assert(num("party.0.levelup") == HasLevels && num("party.0.buffs_show") == !HasLevels);
+    run(api, instance, host, LevelUpTicks);
+    assert(!num("party.0.levelup") && num("party.0.buffs_show") == 1);
+    u32(member + TempLevel, 12);
+    run(api, instance, host, InfoPeriod);
+    u32(battle + BattleActive, 0);        /* out of battle: no buff line */
+    run(api, instance, host, 1);
+    assert(!num("party.0.buffs_show") && same_text(txt("party.0.buffs"), "") &&
+           same_text(txt("party.0.buffs_short"), "") && same_text(txt("party.0.status"), "Poison"));
+    u64(member + ConditionList, 0);
+    u32(battle + BattleActive, 1);
+    run(api, instance, host, 1);
+#endif
     u32(battle + BattleActive, 0);
     run(api, instance, host, 1);
 
@@ -1070,10 +1342,124 @@ static void test_extras(const EdenDsmodModuleApi *api, void *instance, const Ede
     run(api, instance, host, 1);
     assert(!num("map.zoomed") && map_zoom == 1.0 && num("lm.1.gate") == 1 &&
            num("lm.0.x") == 10 * MarkerSpan / WorldSide);
+#if FEATURE_VEHICLES
+    /* ---- parked vehicles: watched, alive, not the one ridden, on the map ----
+     * The ship (id 1) is parked to the east; the canoe (2) at Brightwater,
+     * ridden; the airship (3) is not watched by the game; the fourth's object
+     * is gone (another world), so its position is stale. */
+    static const float parked[4][2] = {{520.0f, 300.0f}, {410.0f, 420.0f}, {380.0f, 400.0f}, {390.0f, 400.0f}};
+    uint64_t vehicle_monitors[4];
+    for (int i = 0; i < 4; ++i) {
+        uint64_t watcher = take(0x80), entity = take(0x20);
+        /* where a place keeps its chest counter and shop list, a vehicle's
+         * monitor holds other things: they must never be read as such */
+        u32(watcher + PointTreasure + TreasureMax, 5);
+        u32(watcher + PointTreasure + TreasureValue, 1);
+        u64(watcher + PointShops, make_list(signs, 3));
+        put(watcher + MonitorPosition, parked[i], 8);
+        u32(watcher + VehicleTransportId, (uint32_t)i + 1);
+        memory[watcher + VehicleMonitoring] = i != 2;
+        u64(watcher + EntityMonitorEntity, guest + entity);
+        u64(entity + UnityCachedPtr, i == 3 ? 0 : UINT64_C(0x7100002340));
+        u64(watcher + VehicleMessageId, make_string(i ? "MSG_CANOE" : "MSG_SHIP"));
+        vehicle_monitors[i] = guest + watcher;
+    }
+    uint64_t vehicle_list = make_list(vehicle_monitors, 4);
+    uint64_t transport = take(0x40), riding = take(0x80);
+    u64(ui + VehicleList, vehicle_list);
+    u64(monitor + PlayerTransportHandle, guest + transport);
+    u64(transport + TransportCurrent, guest + riding);
+    u32(riding + TransportInfoId, 2);
+    u32(riding + TransportInfoType, 3);
+    run(api, instance, host, LandmarkPeriod + 1);
+    assert(num("vehicle.any") == 1 && num("veh.0.show") == 1 && !num("veh.1.show"));
+    assert(num("veh.0.x") == (int)(120.0f * MarkerSpan / WorldSide) && num("veh.0.y") == (int)(-100.0f * MarkerSpan / WorldSide));
+    assert(same_text(txt("landmark.name"), "Brightwater"));   /* the party stands at Brightwater */
+    u32(riding + TransportInfoType, 1);   /* on foot: the canoe is parked too */
+    run(api, instance, host, LandmarkPeriod + 1);
+    assert(num("veh.0.show") == 1 && num("veh.1.show") == 1 && !num("veh.2.show"));
+    assert(num("veh.1.x") == num("lm.0.x") && num("veh.1.y") == num("lm.0.y"));
+    /* a place at the same distance as a vehicle keeps its name; near only a vehicle, it is named */
+    assert(num("landmark.near") == 1 && same_text(txt("landmark.name"), "Brightwater"));
+    float by_ship[2] = {518.0f, 302.0f};
+    put(monitor + MonitorPosition, by_ship, sizeof(by_ship));
+    run(api, instance, host, 2);
+    assert(num("landmark.near") == 1 && same_text(txt("landmark.name"), "Ship"));
+    assert(!num("landmark.shops_known") && !num("landmark.chests_known"));
+    put(monitor + MonitorPosition, world_spot, sizeof(world_spot));
+    run(api, instance, host, 2);
+    assert(same_text(txt("landmark.name"), "Brightwater") && num("landmark.chests_known") == 1);
+    /* zoomed: placed exactly like the landmarks, and hidden outside the window */
+    for (zoom_flag = 1; zoom_flag <= 2; ++zoom_flag) {
+        run(api, instance, host, 2);
+        assert(num("map.zoomed") == 1 && num("veh.1.show") == 1 &&
+               num("veh.1.x") == num("lm.0.x") && num("veh.1.y") == num("lm.0.y"));
+        assert(num("veh.0.show") == (zoom_flag == 1));   /* 120 picture pixels away: in the half-size window only */
+    }
+    zoom_flag = 0;
+    run(api, instance, host, 1);
+    /* a list the game could not have: nothing is drawn from it */
+    u32((vehicle_list - guest) + ListCount, 1000);
+    run(api, instance, host, LandmarkPeriod + 1);
+    assert(!num("vehicle.any") && !num("veh.0.show"));
+    u32((vehicle_list - guest) + ListCount, 4);
+    run(api, instance, host, LandmarkPeriod + 1);
+    assert(num("vehicle.any") == 1);
+    /* a battle hides them, and they come back after it */
+    u32(battle + BattleActive, 1);
+    run(api, instance, host, 1);
+    assert(!num("vehicle.any") && !num("veh.0.show") && !num("veh.1.show"));
+    u32(battle + BattleActive, 0);
+    run(api, instance, host, 60);
+    assert(num("vehicle.any") == 1 && num("veh.0.show") == 1);
+    /* FF V's list: one monitor for every vehicle the game can show (17 there),
+     * most of them not on this map. Here 20, the first 12 not watched and 8
+     * parked ones from index 12 on, past the first 16: the first six are drawn,
+     * each in its place, and the slots past six stay untouched. */
+    {
+        uint64_t many[20];
+        for (int i = 0; i < 20; ++i) {
+            uint64_t watcher = take(0x80), entity = take(0x20);
+            float spot_at[2] = {100.0f + 60.0f * (float)(i - 12), 600.0f - 10.0f * (float)(i - 12)};
+            put(watcher + MonitorPosition, spot_at, 8);
+            u32(watcher + VehicleTransportId, 10 + (uint32_t)i);
+            memory[watcher + VehicleMonitoring] = i >= 12;
+            u64(watcher + EntityMonitorEntity, guest + entity);
+            u64(entity + UnityCachedPtr, UINT64_C(0x7100002340));
+            u64(watcher + VehicleMessageId, make_string("MSG_SHIP"));
+            many[i] = guest + watcher;
+        }
+        u64(ui + VehicleList, make_list(many, 20));
+        run(api, instance, host, LandmarkPeriod + 1);
+        assert(num("vehicle.any") == 1);
+        for (int i = 0; i < VehicleSlots; ++i) {
+            char show[40], at_x[40], at_y[40];
+            slot_key(show, "veh.", i, ".show");
+            slot_key(at_x, "veh.", i, ".x");
+            slot_key(at_y, "veh.", i, ".y");
+            assert(num(show) == 1 && num(at_x) == (int)((60.0f * (float)i - 300.0f) * MarkerSpan / WorldSide) &&
+                   num(at_y) == (int)((200.0f - 10.0f * (float)i) * MarkerSpan / WorldSide));
+        }
+        for (int i = 0; i < store_count; ++i) assert(strncmp(store[i].name, "veh.6.", 6) != 0);
+        /* the party, still at Brightwater, keeps its name, shops and chests */
+        assert(same_text(txt("landmark.name"), "Brightwater") && num("landmark.chests_known") == 1);
+        u64(ui + VehicleList, vehicle_list);
+        run(api, instance, host, LandmarkPeriod + 1);
+        assert(num("veh.0.show") == 1 && num("veh.1.show") == 1 && !num("veh.2.show"));
+    }
+#else
+    /* switched off: none of the vehicle values exist */
+    for (int i = 0; i < store_count; ++i)
+        assert(strncmp(store[i].name, "veh.", 4) != 0 && strncmp(store[i].name, "vehicle.", 8) != 0);
+#endif
     /* leaving the world map clears the landmarks */
     u32(user + AreaType, 1);
     u32(user + MapId, 12);
     run(api, instance, host, 1);
+#if FEATURE_VEHICLES
+    assert(!num("vehicle.any") && !num("veh.0.show") && !num("veh.1.show"));
+    u64(ui + VehicleList, 0);
+#endif
     assert(!num("lm.0.place") && !num("lm.1.gate") && !num("landmark.near") && !num("landmark.any"));
     assert(!num("lm.3.dim") && !num("lm.3.exit") && !num("landmark.progress_show"));
     assert(!num("landmark.chests_known"));
@@ -1224,6 +1610,100 @@ static void test_extras(const EdenDsmodModuleApi *api, void *instance, const Ede
     assert(!num("encounter.show"));
     details_flag = 0;
 
+#if FEATURE_MAPINFO
+    /* ---- the map's own title in the header ---- */
+    assert(!num("map.title_show") && !num("map.title_or_battle"));   /* no way to the map row yet */
+    uint64_t map_manager = take(0x200), model = take(0x40);
+    uint64_t first_floor = make_map_row("MSG_MAP_TITLE_1"), second_floor = make_map_row("MSG_MAP_TITLE_2");
+    u64(controller + MapFieldManager, guest + map_manager);
+    u64(map_manager + MapCurrentModel, guest + model);
+    u64(model + MapModelMaster, first_floor);
+    run(api, instance, host, LandmarkPeriod + 1);  /* a pointer that appears later is found at the next try */
+    assert(num("map.title_show") == 1 && num("map.title_or_battle") == 1 &&
+           same_text(txt("map.title"), "Glass Spire 1F"));
+    /* the same map is not read again: a changed row shows nothing new */
+    u64((first_floor - guest) + MasterStrings, make_array((uint64_t[]){make_string("a"), make_string("b"),
+        make_string("MSG_MAP_TITLE_2")}, 3));
+    run(api, instance, host, LandmarkPeriod * 3);
+    assert(same_text(txt("map.title"), "Glass Spire 1F"));
+    /* the map number moves first: the old row is not taken as the new map's title */
+    u32(user + MapId, 50);
+    run(api, instance, host, LandmarkPeriod * 2);
+    assert(!num("map.title_show") && same_text(txt("map.title"), ""));
+    u64(model + MapModelMaster, second_floor);     /* now the game has set the new map up */
+    run(api, instance, host, LandmarkPeriod + 1);
+    assert(num("map.title_show") == 1 && same_text(txt("map.title"), "Glass Spire 2F"));
+    /* in battle the header says "Enemies": the title steps aside and comes back unread */
+    u64((second_floor - guest) + MasterStrings, 0);
+    u32(battle + BattleActive, 1);
+    run(api, instance, host, 1);
+    assert(!num("map.title_show") && num("map.title_or_battle") == 1);
+    u32(battle + BattleActive, 0);
+    run(api, instance, host, 1);
+    assert(num("map.title_show") == 1 && same_text(txt("map.title"), "Glass Spire 2F"));
+    /* no title: the key "None" (even when the table has it), a key not in the
+     * table, an empty text, the world map, and a row with no title column */
+    static const char *const untitled[] = {"None", "MSG_NOT_A_TITLE", "MSG_MAP_EMPTY", "MSG_MAP_TITLE_1"};
+    for (int i = 0; i < 5; ++i) {
+        u64(model + MapModelMaster, i < 4 ? make_map_row(untitled[i]) : make_master(NULL, (int[]){0}, 1));
+        memory[model + MapModelWorld] = i == 3;
+        u32(user + MapId, 51 + (uint32_t)i);
+        run(api, instance, host, 2);
+        assert(!num("map.title_show") && !num("map.title_or_battle") && same_text(txt("map.title"), ""));
+    }
+    memory[model + MapModelWorld] = 0;
+    /* a broken way to the row: nothing shown, nothing read wrong, found once it is there */
+    u64(map_manager + MapCurrentModel, 0);
+    u64(model + MapModelMaster, first_floor);
+    u32(user + MapId, 60);
+    run(api, instance, host, LandmarkPeriod * 2);
+    assert(!num("map.title_show"));
+    u64(map_manager + MapCurrentModel, guest + model);
+    run(api, instance, host, LandmarkPeriod + 1);
+    assert(num("map.title_show") == 1 && same_text(txt("map.title"), "Glass Spire 2F"));
+    /* back into the same map quickly: its row is taken after a short wait */
+    u32(user + MapId, 61);
+    run(api, instance, host, LandmarkPeriod * 2);
+    assert(!num("map.title_show"));
+    run(api, instance, host, LandmarkPeriod * (TitleStaleWait + 1));
+    assert(num("map.title_show") == 1 && same_text(txt("map.title"), "Glass Spire 2F"));
+    /* through a map whose own row was never read: its row is still the one
+     * in place when the next map begins, and is not taken for that map */
+    uint64_t passed_row = make_map_row("MSG_MAP_TITLE_1"), last_row = make_map_row("MSG_MAP_TITLE_2");
+    u32(user + MapId, 63);
+    run(api, instance, host, 1);              /* the read at the change sees the old row */
+    assert(!num("map.title_show"));
+    u64(model + MapModelMaster, passed_row);  /* the game sets map 63 up ... */
+    run(api, instance, host, 5);
+    u32(user + MapId, 64);                    /* ... and the party leaves it before it is read */
+    run(api, instance, host, 1);
+    assert(!num("map.title_show") && same_text(txt("map.title"), ""));
+    run(api, instance, host, LandmarkPeriod * 2);
+    assert(!num("map.title_show"));
+    u64(model + MapModelMaster, last_row);    /* map 64's own row */
+    run(api, instance, host, LandmarkPeriod + 1);
+    assert(num("map.title_show") == 1 && same_text(txt("map.title"), "Glass Spire 2F"));
+    /* the party goes (a save is loaded) and comes back on another map while
+     * the old map's row is still in place: that row is not the new title */
+    u32(0xa00 + ListCount, 0);
+    run(api, instance, host, 2);
+    assert(!num("party.ready") && !num("map.title_show"));
+    u32(user + MapId, 65);
+    run(api, instance, host, 2);
+    u32(0xa00 + ListCount, 1);
+    run(api, instance, host, 1);
+    assert(num("party.ready") == 1 && !num("map.title_show"));
+    run(api, instance, host, LandmarkPeriod * 2);
+    assert(!num("map.title_show"));
+    u64(model + MapModelMaster, passed_row);  /* map 65's own row */
+    run(api, instance, host, LandmarkPeriod + 1);
+    assert(num("map.title_show") == 1 && same_text(txt("map.title"), "Glass Spire 1F"));
+    u64(controller + MapFieldManager, 0);
+    u32(user + MapId, 66);
+    run(api, instance, host, 1);
+    assert(!num("map.title_show"));
+#endif
+
     /* ---- how a fight opens; experience; totals over every session ---- */
     uint64_t pop = take(0x40);
     u64(battle + BattlePop, guest + pop);
@@ -1246,20 +1726,139 @@ static void test_extras(const EdenDsmodModuleApi *api, void *instance, const Ede
            num("life.defeated") == LifeDefeated + num("session.defeated") &&
            num("life.dealt") == LifeDealt + num("stats.dealt") && num("life.minutes") >= LifeMinutes);
     assert(txt("life.time")[0] == '2' && txt("life.time")[1] == ':');
+
+#if FEATURE_FOESTATS
+    /* ---- boss tag: the game's own boss column, and only the value 1 ---- */
+    foe_boss = 1;
+    FakeFoe warden = make_enemy("MSG_MON_NAME_9", 50, 50);
+    foe_boss = 0;
+    FakeFoe pirate = make_enemy("MSG_MON_NAME_10", 10, 10);
+    foe_boss = 1;
+    foe_columns = 30;                     /* a row too short to hold the column: not a boss */
+    FakeFoe imp = make_enemy("MSG_MON_NAME_11", 6, 6);
+    foe_columns = 38;
+    foe_boss = 2;                         /* any other value is not a boss either */
+    FakeFoe wraith = make_enemy("MSG_MON_NAME_12", 9, 9);
+    foe_boss = 0;
+    uint64_t boss_fight[4] = {warden.object, pirate.object, imp.object, wraith.object};
+    u64(info + BattleEnemies, make_list(boss_fight, 4));
+    u32(pop + PopFixedState, 0);
+    u32(battle + BattleEscapeType, 4);
+    u32(battle + BattleActive, 1);
+    run(api, instance, host, 1);
+    assert(num("battle.enemies") == 4 && same_text(txt("enemy.0.name"), "Iron Warden"));
+    assert(num("enemy.0.boss_alive") == 1 && !num("enemy.0.plain_alive") && num("enemy.0.alive") == 1);
+    for (int i = 1; i < 4; ++i) {
+        char boss_key[40], plain_key[40];
+        slot_key(boss_key, "enemy.", i, ".boss_alive");
+        slot_key(plain_key, "enemy.", i, ".plain_alive");
+        assert(!num(boss_key) && num(plain_key) == 1);
+    }
+    assert(!num("enemy.4.boss_alive") && !num("enemy.4.plain_alive"));
+    assert(num("battle.opening_show") == 1 && same_text(txt("battle.opening"), "Boss"));
+    u32(pop + PopFixedState, OpeningBack);
+    u32(battle + BattleEscapeType, EscapeAll);
+    run(api, instance, host, 1);
+    assert(same_text(txt("battle.opening"), "Back attack   Boss   No escape"));
+    u32(warden.parameter + CurrentHp, 0);   /* the boss falls: its tag and colour go */
+    run(api, instance, host, 1);
+    assert(same_text(txt("battle.opening"), "Back attack   No escape"));
+    assert(!num("enemy.0.boss_alive") && !num("enemy.0.plain_alive") && num("enemy.0.down") == 1);
+    u32(pop + PopFixedState, 0);
+    u32(battle + BattleEscapeType, 4);
+    run(api, instance, host, 1);
+    assert(!num("battle.opening_show") && same_text(txt("battle.opening"), ""));
+    u32(warden.parameter + CurrentHp, 50);
+    run(api, instance, host, 1);
+    assert(num("enemy.0.boss_alive") == 1 && same_text(txt("battle.opening"), "Boss"));
+    u32(battle + BattleActive, 0);           /* the fight ends: everything clears with the roster */
+    run(api, instance, host, 1);
+    assert(!num("battle.opening_show") && same_text(txt("battle.opening"), ""));
+    for (int i = 0; i < EnemySlots; ++i) {
+        char boss_key[40], plain_key[40];
+        slot_key(boss_key, "enemy.", i, ".boss_alive");
+        slot_key(plain_key, "enemy.", i, ".plain_alive");
+        assert(!num(boss_key) && !num(plain_key));
+    }
+    /* a later fight meets an ordinary enemy of the same name: the log keeps the mark */
+    FakeFoe double_of = make_enemy("MSG_MON_NAME_9", 40, 40);
+    u64(info + BattleEnemies, make_list(&double_of.object, 1));
+    u32(battle + BattleActive, 1);
+    run(api, instance, host, 1);
+    assert(same_text(txt("enemy.0.name"), "Iron Warden") && num("enemy.0.plain_alive") == 1 &&
+           !num("enemy.0.boss_alive") && !num("battle.opening_show"));
+    u32(battle + BattleActive, 0);
+    run(api, instance, host, 1);
+    /* the Enemies page marks the boss, also with details off */
+    assert(same_text(txt("log.4.name"), "Iron Warden") && num("log.4.extra_show") == 1 &&
+           same_text(txt("log.4.extra"), "Boss"));
+    assert(same_text(txt("log.6.name"), "Imp") && !num("log.5.extra_show") && !num("log.6.extra_show") &&
+           !num("log.7.extra_show"));
+    details_flag = 1;
+    run(api, instance, host, 1);
+    assert(strncmp(txt("log.4.extra"), "Boss", 4) == 0 && same_text(txt("log.1.extra"),
+           "Lv 5   Weak: Fire   Resists: Lightning, Earth (absorbs)"));
+    details_flag = 0;
+    run(api, instance, host, 1);
+#endif
     int status_values[8] = {0};
     status_values[StatusExpIndex] = 100;          /* experience the character starts with */
     u64(0xd00 + OwnedStatus, make_master(NULL, status_values, 8));
     u32(0x1300 + SaveExp, 1234);
     run(api, instance, host, 1);
     assert(num("party.0.exp") == (HasLevels ? 1334 : 0) && num("party.0.exp_show") == HasLevels);
+#if FEATURE_NEXTEXP
+    /* experience to the next level: the game's cache, only while it belongs to the experience shown */
+    assert(!num("party.0.next_show"));    /* nothing cached yet */
+    u32(0xd00 + NextExpCache, 466);
+    u32(0xd00 + NextExpCheck, 1334);
+    run(api, instance, host, InfoPeriod);
+    assert(num("party.0.next_show") == HasLevels && num("party.0.next") == (HasLevels ? 466 : 0));
+    u32(0xd00 + NextExpCheck, 1300);      /* worked out for older experience: not shown */
+    run(api, instance, host, InfoPeriod);
+    assert(!num("party.0.next_show"));
+    u32(0xd00 + NextExpCheck, 1334);
+    u32(0xd00 + NextExpCache, 0);         /* nothing left to gain */
+    run(api, instance, host, InfoPeriod);
+    assert(!num("party.0.next_show"));
+    u32(0xd00 + NextExpCache, 466);
+    run(api, instance, host, InfoPeriod);
+    assert(num("party.0.next_show") == HasLevels);
+    u32(member + TempLevel, 13);          /* LEVEL UP has the place while it shows */
+    run(api, instance, host, InfoPeriod);
+    assert(num("party.0.levelup") == HasLevels && !num("party.0.next_show"));
+    run(api, instance, host, LevelUpTicks);
+    assert(!num("party.0.levelup") && num("party.0.next_show") == HasLevels);
+    /* another member takes the slot: its own cache is read at once, and the
+     * one before never shows for it; then back (two samples in a row, so at
+     * most one of them is a slot's turn to be read again) */
+    {
+        uint64_t newcomer = take(0x100);
+        memcpy(memory + newcomer, memory + 0xd00, 0x100);
+        u32(newcomer + NextExpCache, 250);
+        u64(0xb00 + ArrayData, guest + newcomer);
+        run(api, instance, host, 1);
+        assert(num("party.0.next_show") == HasLevels && num("party.0.next") == (HasLevels ? 250 : 0));
+        u64(0xb00 + ArrayData, guest + 0xd00);
+        run(api, instance, host, 1);
+        assert(num("party.0.next_show") == HasLevels && num("party.0.next") == (HasLevels ? 466 : 0));
+    }
+    u32(member + TempLevel, 12);
+    u32(0x1300 + SaveExp, 1300);          /* experience gained: the old cache no longer applies */
+    run(api, instance, host, 1);
+    assert(!num("party.0.next_show") && !num("party.1.next_show"));
+    u32(0xd00 + NextExpCache, 0);
+    u32(0xd00 + NextExpCheck, 0);
+#endif
     u64(0xd00 + OwnedStatus, 0);
     assert(num("party.0.pct") >= 0 && num("party.0.pct") <= 100);
     u32(0x1300 + SaveExp, 0);
 
     test_town(api, instance, host, user, battle, monitor, controller);
+    test_plain_map(api, instance, host, user, monitor);
 
-    printf("Passed extras (table layout %d): " STITCH_TEST_NAME "even marker speed, zoomed view, place info inside towns, encounter meter, battle opening, experience, saved totals, ailments and low HP, enemy HP with duplicate names, "
-           "damage, death, hit numbers, gliding bars, low enemy HP, fight summary, fight clock, last-fight recap, level-up, session count and records, fight history, enemy log, rolling numbers, marker trail, world progress, gil change, enemy level, targeting, enemy ailments, details switch, battle exit, marker easing, "
+    printf("Passed extras (table layout %d): " STITCH_TEST_NAME "blink-free plain map, even marker speed, zoomed view, place info inside towns, encounter meter, battle opening, experience, saved totals, ailments and low HP, enemy HP with duplicate names, "
+           "boss tag, party buffs, experience to next level, map title, vehicle markers, damage, death, hit numbers, gliding bars, low enemy HP, fight summary, fight clock, last-fight recap, level-up, session count and records, fight history, enemy log, rolling numbers, marker trail, world progress, gil change, enemy level, targeting, enemy ailments, details switch, battle exit, marker easing, "
            "landmarks, unvisited places, chest counts, level and MP, spell charges, gil and play time, theme.\n", bias);
     if (!bias) {                          /* every name published, for the dashboard check */
         printf("Keys");

@@ -14,7 +14,10 @@
     "EXP": true,
     "AREAINFO": true,
     "ENCOUNTER": true,
-    "STITCH": true
+    "STITCH": true,
+    "NEXTEXP": true,
+    "MAPINFO": true,
+    "VEHICLES": true
   },
   "missing": [],
   "condition_labels": [
@@ -37,6 +40,16 @@
     "Petrifying",
     "Old",
     "Critical"
+  ],
+  "buff_labels": [
+    "Haste",
+    "Protect",
+    "Shell",
+    "Reflect",
+    "Regen",
+    "Float",
+    "Image",
+    "Invisible"
   ],
   "attribute_labels": [
     "Fire",

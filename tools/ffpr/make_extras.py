@@ -38,6 +38,12 @@ FIELD = re.compile(r"(?m)^\t(?:\[[^\n]*\] )?[^\n;(]*? ([^\s;]+); // 0x([0-9A-Fa-
 CONST = re.compile(r"(?m)^\t(?:public|private) const \S+ (\S+) = (-?\d+);")
 
 KEY_TARGET = ("Last.UI.KeyInput", "BattleTargetSelectController : MonoBehaviour")
+# The character record is declared with one or two interfaces, depending on the game.
+OWNED_DATA = ["OwnedCharacterData : IReadOnlyOwnedCharacterData, IFieldReadOnlyOwnedCharacterData",
+              "OwnedCharacterData : IReadOnlyOwnedCharacterData"]
+FIELD_CONTROLLER = "FieldController : IMapAccessor, IFieldResource, IMapEncounter, IEntityAccessor, IFilterAccessor, IPlayerAccessor"
+MAP_UI = "MapUIManager : SingletonMonoBehaviour<MapUIManager>"
+VEHICLE_MONITOR = "GpsTransportationMonitor : GpsEntityMonitor"
 # feature -> list of (macro, namespace, class head, field name)
 FIELDS = {
     "ENEMIES": [
@@ -100,8 +106,13 @@ FIELDS = {
     "FOESTATS": [],
     "EXP": [
         ("SaveExp", "Last.Data.User", "OwnedCharacterSaveData : ISaveData", "currentExp"),
-        ("OwnedStatus", "Last.Data.User", ["OwnedCharacterData : IReadOnlyOwnedCharacterData, IFieldReadOnlyOwnedCharacterData",
-          "OwnedCharacterData : IReadOnlyOwnedCharacterData"], "characterStatus"),
+        ("OwnedStatus", "Last.Data.User", OWNED_DATA, "characterStatus"),
+    ],
+    # The experience still needed for the next level, as the game caches it
+    # (OwnedCharacterData.GetNextExp), and the experience sum it was cached for.
+    "NEXTEXP": [
+        ("NextExpCache", "Last.Data.User", OWNED_DATA, "cacheNextExp"),
+        ("NextExpCheck", "Last.Data.User", OWNED_DATA, "checkCurrentExp"),
     ],
     "AREAINFO": [
         ("PointAreaId", "Last.UI", "GpsPoint", "<AreaId>k__BackingField"),
@@ -128,6 +139,29 @@ FIELDS = {
         ("TreasureMax", "Last.UI.Gps", "Treasure", "<Max>k__BackingField"),
         ("TreasureValue", "Last.UI.Gps", "Treasure", "<Value>k__BackingField"),
     ],
+    # The current map's own title (MapModel.GetTitleId): the field controller's
+    # map manager, its current map model and that model's Map master row.
+    "MAPINFO": [
+        ("MapMonitorHandle", "Last.UI", "GpsEntityMonitor", "<Handle>k__BackingField"),
+        ("MapFieldManager", "Last.Map", FIELD_CONTROLLER, "mapManager"),
+        ("MapCurrentModel", "Last.Map", "MapManager : IFieldResource", "currentMapModel"),
+        ("MapModelMaster", "Last.Map", "MapModel", "mapMasterEntity"),
+        ("MapModelWorld", "Last.Map", "MapModel", "isAreaTypeWorld"),
+    ],
+    # Parked vehicles on the world map: the map UI's transportation monitors,
+    # and what the party is riding (GpsPlayerMonitor.UseTrasnportationId).
+    "VEHICLES": [
+        ("VehicleList", "Last.Map", MAP_UI, "transportationMonitorList"),
+        ("VehicleTransportId", "Last.UI", VEHICLE_MONITOR, "<TransportationId>k__BackingField"),
+        ("VehicleMessageId", "Last.UI", VEHICLE_MONITOR, "<MessageId>k__BackingField"),
+        ("VehicleMonitoring", "Last.UI", VEHICLE_MONITOR, "<IsMonitoring>k__BackingField"),
+        ("EntityMonitorEntity", "Last.UI", "GpsEntityMonitor", "<Entity>k__BackingField"),
+        ("UnityCachedPtr", "UnityEngine", "Object", "m_CachedPtr"),
+        ("PlayerTransportHandle", "Last.UI", "GpsPlayerMonitor : GpsEntityMonitor", "transportationHandle"),
+        ("TransportCurrent", "Last.Map", "TransportationController : ITransportation", "currentTransport"),
+        ("TransportInfoId", "Last.Map", "TransportationInfo", "id"),
+        ("TransportInfoType", "Last.Map", "TransportationInfo", "type"),
+    ],
 }
 # feature -> list of (macro, namespace or None, class/enum head, constant)
 CONSTS = {
@@ -149,7 +183,10 @@ CONSTS = {
     "FOESTATS": [
         ("MonsterAttackIndex", "Last.Data.Master", "Monster : MasterBase", "_index_attack"),
         ("MonsterDefenseIndex", "Last.Data.Master", "Monster : MasterBase", "_index_defense"),
+        # Monster.IsBoss: this column == 1
+        ("MonsterBossIndex", "Last.Data.Master", "Monster : MasterBase", "_index_boss"),
     ],
+    "MAPINFO": [("MapTitleIndex", "Last.Data.Master", "Map : MasterBase", "_index_map_title")],
     "STATUS": [
         ("ConditionTypeIndex", "Last.Data.Master", "Condition : MasterBase", "_index_condition_type"),
         ("ConditionTargetIndex", "Last.Data.Master", "Condition : MasterBase", "_index_target_type"),
@@ -181,6 +218,11 @@ CONDITIONS = [
     ("Child", "Mini"), ("Pig", "Pig"), ("Curse", "Curse"), ("Zombie", "Zombie"),
     ("Bersak", "Berserk"), ("Slow", "Slow"), ("Stop", "Stop"),
     ("SlowlyMineralization", "Petrifying"), ("Aging", "Old"), ("Dying", "Critical"),
+]
+# Helpful conditions, shown apart from the ailments. Brave and Saber are left out.
+BUFFS = [
+    ("Heist", "Haste"), ("Proteus", "Protect"), ("Shell", "Shell"), ("Reflex", "Reflect"),
+    ("Regeneration", "Regen"), ("Leviteto", "Float"), ("Blink", "Image"), ("Transparent", "Invisible"),
 ]
 ATTRIBUTES = [
     ("Flame", "Fire"), ("Cold", "Ice"), ("Ice", "Ice"), ("Thunder", "Lightning"),
@@ -264,7 +306,8 @@ def profile(game):
     ]
     report = {"build_id": gate, "features": {}, "missing": []}
     for feature in ("ENEMIES", "STATUS", "TARGET", "LANDMARKS", "DETAILS", "PARTYINFO", "GAMEINFO", "TREASURE",
-                    "OPENING", "FOESTATS", "EXP", "AREAINFO", "ENCOUNTER", "STITCH"):
+                    "OPENING", "FOESTATS", "EXP", "AREAINFO", "ENCOUNTER", "STITCH", "NEXTEXP",
+                    "MAPINFO", "VEHICLES"):
         values, problems = [], []
         for macro, namespace, head, name in FIELDS.get(feature, ()):
             # a list of heads: the class is declared differently between the games
@@ -319,6 +362,7 @@ def profile(game):
         report[name] = [label for _, label in rows]
 
     table("condition_labels", "Last.Defaine", "ConditionType", CONDITIONS, "STATUS")
+    table("buff_labels", "Last.Defaine", "ConditionType", BUFFS, "STATUS")
     table("attribute_labels", "Last.Defaine", "AttributeType", ATTRIBUTES, "DETAILS")
     table("icon_kinds", "Last.UI.Gps", "IconType", ICONS, "LANDMARKS", text=False)
     table("shop_labels", None, "ShopSign.ShopSignType", SHOPS, "LANDMARKS")

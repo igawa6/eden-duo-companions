@@ -54,11 +54,11 @@ ROOT = REPO / "native" / "modules" / "ffpr"
 PACKAGES = REPO / "packages"
 GAMES = [
     # number, roman, title id, source, test, package version, party size
-    (1, "I", "01000EA014150000", ROOT / "ffi_live.c", ROOT / "test_ffi_live.c", "2.1.0", 4),
-    (2, "II", "01006B7014156000", ROOT / "live.c", ROOT / "test_live.c", "2.1.0", 4),
-    (3, "III", "01002E2014158000", ROOT / "live.c", ROOT / "test_live.c", "2.1.0", 4),
-    (4, "IV", "01004B301415A000", ROOT / "live.c", ROOT / "test_live.c", "2.1.0", 5),
-    (5, "V", "0100AA201415C000", ROOT / "live.c", ROOT / "test_live.c", "2.1.0", 4),
+    (1, "I", "01000EA014150000", ROOT / "ffi_live.c", ROOT / "test_ffi_live.c", "2.2.0", 4),
+    (2, "II", "01006B7014156000", ROOT / "live.c", ROOT / "test_live.c", "2.2.0", 4),
+    (3, "III", "01002E2014158000", ROOT / "live.c", ROOT / "test_live.c", "2.2.0", 4),
+    (4, "IV", "01004B301415A000", ROOT / "live.c", ROOT / "test_live.c", "2.2.0", 5),
+    (5, "V", "0100AA201415C000", ROOT / "live.c", ROOT / "test_live.c", "2.2.0", 4),
 ]
 # Set by main() from the command line and the environment.
 BUILD = REPO / "build" / "ffpr"
@@ -127,6 +127,18 @@ def compile_and_test(number, title, source, test):
     return module, run(program).strip().splitlines()
 
 
+def test_without_vehicles(number, test):
+    """The tests once more with the vehicle markers switched off: the module
+    must then publish none of their values (test_extras.h checks that)."""
+    include = f"-I{ROOT / f'ff{number}'}"
+    program = BUILD / (f"test_ff{number}_no_vehicles.exe" if os.name == "nt" else f"test_ff{number}_no_vehicles")
+    run(host_compiler(), "-O1", "-g", *FLAGS, "-DFFPR_TEST_WITHOUT_VEHICLES",
+        "-Wno-incompatible-library-redeclaration", include, test, "-o", program)
+    lines = run(program).strip().splitlines()
+    if sum(line.startswith("Passed") for line in lines) != 3:
+        raise SystemExit(f"FF{number}: tests without vehicle markers did not all pass\n" + "\n".join(lines))
+
+
 def check_module(path):
     data = path.read_bytes()
     if data[:6] != b"\x7fELF\x02\x01" or data[16:20] != b"\x03\x00\xb7\x00":
@@ -139,7 +151,263 @@ def check_module(path):
     return data
 
 
-def check_package(path, title, gate, version, binary, published, theme):
+# Layout checks. The runtime's built-in font is 5 pixels tall and 4 pixels
+# wide per character, both times the text scale; a line is drawn from the top
+# of its rect, or centred in text_center_h.
+TEXT_TYPES = ("label", "value")
+# The widest text a bound value can show, by kind of value. A label bound to
+# anything else is as wide as its wrap width (fit_text shrinks it to that).
+WORST_TEXT = {
+    "party.N.hit": "-99999",
+    "party.N.mp": "Spells 99-99-99-99-99-99-99-99-99",
+    "party.N.buffs_short": "Invisible +7",
+    "party.status": "Waiting for party formation",
+    "enemy.N.hit": "-999999",
+    "battle.opening": "Enemies strike first   Boss   No escape",
+    "minimap.status": "Texture readback unavailable",
+    "landmark.progress": "Visited 999 of 999",
+    "landmark.chests": "Chests 999 / 999",
+    "recap.text": "Last fight 999:59   +9999999 gil",
+    "session.text": "Battles 9999   Defeated 99999",
+    "stats.session_time": "9999:59:59",
+    "stats.battle_time": "9999:59",
+}
+WORST_NUMBER = {
+    "party.N.roll": 9999, "party.N.max_hp": 9999, "party.N.level": 99,
+    "party.N.exp": 99999999, "party.N.next": 99999999,
+    # an enemy's HP: FF IV and FF V bosses reach five digits
+    "enemy.N.roll": 99999, "enemy.N.max_hp": 99999,
+}
+# Gates that are never true together within one slot (enemy.3.fine and
+# enemy.3.low, say). A down enemy is neither alive kind; alive itself is not
+# exclusive with plain_alive or boss_alive, which each imply it.
+EXCLUSIVE = [("ok", "low", "ko"), ("fine", "low", "down"), ("hurt", "healed"),
+             ("levelup", "next_show"), ("levelup", "buffs_show"),
+             ("alive", "down"), ("plain_alive", "boss_alive", "down"), ("target", "down")]
+# Whole keys that are never set together: the world-map legend and the
+# vehicles' entry are cleared for a fight, and the fight summary and reward
+# line exist only in one.
+EXCLUSIVE_KEYS = [("landmark.any", "battle.summary_show"), ("vehicle.any", "battle.summary_show"),
+                  ("vehicle.any", "battle.reward_show")]
+
+
+def slot_key(name):
+    return re.sub(r"\.\d+\.", ".N.", name)
+
+
+def text_box(widget):
+    """The box a label or value draws in at most: [x0, y0, x1, y1]."""
+    x, y, width, _ = widget["rect"]
+    scale = widget["text_scale"]
+    wrap = widget.get("wrap_width", 0)
+    lines = max(1, widget.get("max_lines", 1)) if wrap else 1
+    if widget["type"] == "value":
+        def number(key):
+            worst = WORST_NUMBER.get(slot_key(key), 9999999)
+            return f"{worst:,}".replace(",", widget.get("group_sep", ",")) if widget.get("group") else str(worst)
+        text = widget.get("text", "") + number(widget["bind"])
+        if widget.get("max_sep") and widget.get("max_bind"):
+            text += widget["max_sep"] + number(widget["max_bind"])
+        drawn = 4 * scale * len(text)
+    elif "bind_text" in widget:
+        key = slot_key(widget["bind_text"])
+        if key in WORST_TEXT:
+            drawn = 4 * scale * len(WORST_TEXT[key])
+            drawn = min(drawn, wrap) if wrap and widget.get("fit_text") else drawn
+        else:
+            drawn = wrap or width
+            if not drawn:
+                raise SystemExit(f"no widest text is known for '{key}': add it to WORST_TEXT")
+    else:
+        drawn = 4 * scale * len(widget.get("text", ""))
+        drawn = min(drawn, wrap) if wrap and widget.get("fit_text") else drawn
+    if lines > 1:
+        drawn = max(drawn, wrap)
+    align = widget.get("align", "left")
+    left = x - drawn if align == "right" else x - drawn // 2 if align == "center" else x
+    top = y + (widget["text_center_h"] - 5 * scale) // 2 if widget.get("text_center_h") and lines == 1 else y
+    return [left, top, left + drawn, top + 5 * scale * lines + 3 * scale * (lines - 1)]
+
+
+def gates(widget):
+    """What a widget waits for: (key, wanted) pairs and the theme it belongs to."""
+    need = widget.get("need_bind")
+    keys = [(need.lstrip("!"), not need.startswith("!"))] if need else []
+    keep = (widget["hide_bind"], widget["keep_min"], widget["keep_max"]) if "hide_bind" in widget else None
+    return keys, keep
+
+
+def exclusive(first, second, published):
+    """True when two widgets can never be drawn at the same time. A label bound
+    to a text the module publishes draws nothing until the module has
+    published it, so that text counts as one more thing it waits for."""
+    (a_keys, a_keep), (b_keys, b_keep) = gates(first), gates(second)
+    if a_keep and b_keep and a_keep[0] == b_keep[0] and (a_keep[2] < b_keep[1] or b_keep[2] < a_keep[1]):
+        return True
+    a_keys += [(first["bind_text"], True)] if slot_key(first.get("bind_text", "")) in published else []
+    b_keys += [(second["bind_text"], True)] if slot_key(second.get("bind_text", "")) in published else []
+    for a_key, a_on in a_keys:
+        for b_key, b_on in b_keys:
+            if a_key == b_key and a_on != b_on:
+                return True
+            if a_on != b_on:
+                # before the module runs it has published nothing, and without a
+                # party no slot is present
+                off, on = (a_key, b_key) if not a_on else (b_key, a_key)
+                if ((off == "module_ready" and slot_key(on) in published) or
+                        (off == "party.ready" and re.match(r"party\.\d+\.", on))):
+                    return True
+            if not (a_on and b_on):
+                continue
+            # the runtime clears every value of a module that failed or stopped
+            if (a_key == "module_error" and slot_key(b_key) in published or
+                    b_key == "module_error" and slot_key(a_key) in published):
+                return True
+            if (a_key, b_key) in EXCLUSIVE_KEYS or (b_key, a_key) in EXCLUSIVE_KEYS:
+                return True
+            # "Nothing yet" and the list it stands for: log.none and log.3.show
+            for empty, row in ((a_key, b_key), (b_key, a_key)):
+                if empty.endswith(".none") and re.fullmatch(re.escape(empty[:-4]) + r"\d+\.show", row):
+                    return True
+            a_slot, a_name = a_key.rsplit(".", 1) if "." in a_key else ("", a_key)
+            b_slot, b_name = b_key.rsplit(".", 1) if "." in b_key else ("", b_key)
+            if a_slot == b_slot and a_name != b_name and any(a_name in group and b_name in group
+                                                             for group in EXCLUSIVE):
+                return True
+    return False
+
+
+def overlaps(a, b):
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+def luminance(colour):
+    def channel(value):
+        value /= 255
+        return value / 12.92 if value <= 0.03928 else ((value + 0.055) / 1.055) ** 2.4
+    red, green, blue = (int(colour[i:i + 2], 16) for i in (3, 5, 7))
+    return 0.2126 * channel(red) + 0.7152 * channel(green) + 0.0722 * channel(blue)
+
+
+def contrast(first, second):
+    light, dark = sorted((luminance(first), luminance(second)), reverse=True)
+    return (light + 0.05) / (dark + 0.05)
+
+
+def backgrounds(widget):
+    """The opaque areas a widget paints, with their colours: the frame along
+    its inside edges first, then the fill."""
+    if widget["type"] not in ("rect", "button", "bar", "chart") or "x_bind" in widget:
+        return []
+    x, y, width, height = widget["rect"]
+    areas = []
+    colour, fill = widget.get("color"), widget.get("bg")
+    if widget["type"] == "rect" and colour and colour[1:3] == "FF" and colour != fill:
+        frame = max(1, widget.get("frame", 0))
+        areas += [([x, y, x + width, y + frame], colour), ([x, y + height - frame, x + width, y + height], colour),
+                  ([x, y, x + frame, y + height], colour), ([x + width - frame, y, x + width, y + height], colour)]
+    if fill and fill[1:3] == "FF":
+        areas.append(([x, y, x + width, y + height], fill))
+    return areas
+
+
+def check_contrast(manifest, published):
+    """Every text against every background that can be under it, theme by
+    theme: 3:1 for large text (scale 4 or more), 4.5:1 for small; a text that
+    fit_text may shrink counts at its smallest scale. Going down through the
+    widgets under a text, a background whose gate can be off together with
+    the text's leaves the next one showing, so the walk stops only at one
+    that is always there with the text (no gate, the text's own gate, or its
+    slot's present flag). Only the screen-off page's dim "Tap to wake" is
+    exempt."""
+    problems = []
+    for page in manifest["pages"]:
+        widgets = page["widgets"]
+        for index, text in enumerate(widgets):
+            if text["type"] not in TEXT_TYPES or (page["id"] == "off" and text.get("text") == "Tap to wake"):
+                continue
+            box = text_box(text)
+            if box[2] <= box[0]:
+                continue
+            scale = text["text_scale"]
+            if text.get("fit_text") and text.get("wrap_width"):
+                scale = max(1, min(scale, text.get("text_min_scale", 1)))
+            needed = 3.0 if scale >= 4 else 4.5
+            text_keys = gates(text)[0]
+            themes = [text["keep_min"]] if text.get("hide_bind") == "theme" else range(len(THEMES))
+            for theme in themes:
+                for below in reversed(widgets[:index]):
+                    if below.get("hide_bind") == "theme" and below["keep_min"] != theme:
+                        continue
+                    areas = [(area, colour) for area, colour in backgrounds(below) if overlaps(area, box)]
+                    if not areas or exclusive(text, below, published):
+                        continue
+                    for area, colour in areas:
+                        ratio = contrast(text["color"], colour)
+                        if ratio < needed:
+                            name = text.get("text") or text.get("bind_text") or text.get("bind")
+                            problems.append(f"{page['id']}: '{name}' in {THEMES[theme][0]} is {ratio:.2f}:1 "
+                                            f"on {colour} (needs {needed}:1)")
+                    below_keys = gates(below)[0]
+                    always = not below_keys or below_keys == text_keys or any(
+                        on and key.endswith(".present") and text_keys and
+                        text_keys[0][0].startswith(key[:-len("present")]) for key, on in below_keys)
+                    x0, y0, x1, y1 = below["rect"][0], below["rect"][1], \
+                        below["rect"][0] + below["rect"][2], below["rect"][1] + below["rect"][3]
+                    if always and x0 <= box[0] and y0 <= box[1] and x1 >= box[2] and y1 >= box[3]:
+                        break
+    return problems
+
+
+def bound_keys(widget):
+    return [widget.get(key, "").lstrip("!") for key in ("bind", "bind_text", "need_bind") if widget.get(key)]
+
+
+def check_overlap(manifest, published, pages=("party", "stats", "log", "off"), only=None, allowed=()):
+    """No two texts on a page may overlap unless they are never drawn
+    together. Each text is measured at its widest (WORST_TEXT, WORST_NUMBER,
+    else its wrap width). The Map page as a whole is left out (its map and
+    battle states share one panel); its enemy rows are checked on their own
+    with only, a test a text must pass to be looked at. allowed lists pairs
+    of texts (by bound key, slot numbers as N) that may overlap."""
+    problems = []
+    for page in manifest["pages"]:
+        if page["id"] not in pages:
+            continue
+        texts = [(w, text_box(w)) for w in page["widgets"]
+                 if w["type"] in TEXT_TYPES and (only is None or only(w))]
+        for index, (first, first_box) in enumerate(texts):
+            for second, second_box in texts[index + 1:]:
+                if overlaps(first_box, second_box) and not exclusive(first, second, published):
+                    names = [w.get("text") or w.get("bind_text") or w.get("bind") for w in (first, second)]
+                    pair = tuple(slot_key(name or "") for name in names)
+                    if pair in allowed or pair[::-1] in allowed:
+                        continue
+                    problems.append(f"{page['id']}: '{names[0]}' {first_box} overlaps '{names[1]}' {second_box}")
+    return problems
+
+
+def check_party_cards(manifest, has_levels):
+    """The Party page's cards: without levels (FF II) no Lv or EXP line, and
+    the MP and ailment lines move up to y+62 and y+104; with levels they stay
+    at y+104 and y+140 (y+126 on the shorter five-member cards). The middle
+    column keeps one grid at both card heights."""
+    widgets = manifest["pages"][1]["widgets"]
+    cards = [w for w in widgets if w["type"] == "rect" and w.get("keep_min") == 0 and
+             re.fullmatch(r"party\.\d+\.present", w.get("need_bind", ""))]
+    assert cards and all(card["rect"][0] == 40 and card["rect"][2] == 1160 for card in cards)
+    for slot, card in enumerate(cards):
+        y, tall = card["rect"][1], card["rect"][3]
+        bound = {w.get("bind") or w.get("bind_text"): w["rect"][1] - y for w in widgets
+                 if (w.get("bind") or w.get("bind_text") or "").startswith(f"party.{slot}.")}
+        rows = {key[len(f"party.{slot}."):]: offset for key, offset in bound.items()}
+        assert ("level" in rows and "exp" in rows) == has_levels, (slot, rows)
+        assert (rows["mp"], rows["status"]) == ((104, 140 if tall == 192 else 126) if has_levels else (62, 104))
+        assert rows["roll"] == 10 and rows["bar"] == 62 and rows["next"] == rows["hit"] == 86 and rows["buffs"] == 114
+        assert {w["rect"][0] for w in widgets if w.get("bind_text") == f"party.{slot}.hit"} == {840}
+
+
+def check_package(path, title, gate, version, binary, published, theme, has_levels):
     parser = PARSER.read_text(encoding="utf8", errors="replace") if PARSER else None
     with ZipFile(path) as archive:
         names = archive.namelist()
@@ -232,6 +500,12 @@ def check_package(path, title, gate, version, binary, published, theme):
             swipes = [w for w in page["widgets"] if "on_swipe_left" in w]
             assert len(swipes) == 1 and swipes[0]["on_swipe_left"] != swipes[0]["on_swipe_right"]
     assert "show_off" in {w.get("on_tap") for w in manifest["pages"][2]["widgets"]}
+    # The same states on every tabbed page: the loader's error, a line while
+    # the reader has not started, and the version.
+    for page in manifest["pages"][:4]:
+        needs = {w.get("need_bind") for w in page["widgets"]}
+        texts = {w.get("text") for w in page["widgets"] if w["type"] == "label"}
+        assert {"module_error", "!module_ready"} <= needs and f"v{version}" in texts, page["id"]
     for name, target in (("show_field", "field"), ("show_party", "party"), ("show_stats", "stats"),
                          ("show_log", "log"), ("show_off", "off")):
         assert manifest["actions"][name]["kind"] == "page" and manifest["actions"][name]["page"] == target
@@ -242,6 +516,29 @@ def check_package(path, title, gate, version, binary, published, theme):
     themed = [w for w in widgets if w.get("hide_bind") == "theme"]
     assert all(sum(w["keep_min"] == index for w in themed) == len(themed) // len(THEMES)
                for index in range(len(THEMES)))
+    check_party_cards(manifest, has_levels)
+    # every text is readable on what is under it, in every theme
+    problems = check_contrast(manifest, published)
+    if problems:
+        raise SystemExit(f"{path.name}: text too faint on its background:\n  " + "\n  ".join(problems))
+    # no two texts are drawn over each other at their widest
+    problems = check_overlap(manifest, published)
+    # the enemy rows on the Map page: a boss's five-digit HP, the last hit and
+    # the name all fit side by side; no pair needs to be allowed
+    problems += check_overlap(manifest, published, pages=("field",),
+                              only=lambda w: any(key.startswith("enemy.") for key in bound_keys(w)))
+    if problems:
+        raise SystemExit(f"{path.name}: texts overlap:\n  " + "\n  ".join(problems))
+    # Parked vehicles are drawn under the world-map landmarks, so a town's
+    # square stays readable, and the legend names them while any is shown.
+    vehicles = [index for index, w in enumerate(field) if re.fullmatch(r"veh\.\d+\.show", w.get("need_bind", ""))]
+    places = [index for index, w in enumerate(field) if re.fullmatch(r"lm\.\d+\.\w+", w.get("need_bind", ""))]
+    if "vehicle.any" in published:
+        assert vehicles and places and max(vehicles) < min(places)
+        legend = [w for w in field if w.get("need_bind") == "vehicle.any"]
+        assert {w["type"] for w in legend} == {"rect", "label"} and any(w.get("text") == "Vehicle" for w in legend)
+    else:
+        assert not vehicles
     return len(widgets)
 
 
@@ -275,19 +572,25 @@ def main():
         print("FFPR_RUNTIME_PARSER is not set: the check of manifest keys against the runtime "
               "parser source is skipped.")
     report = []
+    switched_off = set()
     for number, roman, title, source, test, version, party in GAMES:
         gate = build_id(number)
         module, lines = compile_and_test(number, title, source, test)
         if sum(line.startswith("Passed") for line in lines) != 3:
             raise SystemExit(f"FF{roman}: tests did not all pass\n" + "\n".join(lines))
+        if source not in switched_off:      # once for each module source
+            test_without_vehicles(number, test)
+            switched_off.add(source)
+            print(f"FF{roman}: tests also pass with the vehicle markers switched off")
         binary = check_module(module)
         name = f"FF{roman} Pixel Remaster Live Minimap and Party HP" if number == 1 else \
             f"Final Fantasy {roman} Pixel Remaster Live Minimap and Party HP"
         module_path = f"modules/android-arm64-v8a/{title}.so"
         block = {"abi": 1, "build_ids": [gate], "libraries": {"android-arm64-v8a": {
             "path": module_path, "sha256": hashlib.sha256(binary).hexdigest()}}}
+        # FF II has no character levels, the same rule as HasLevels in make_extras
         manifest = live_manifest(title, name, f"Final Fantasy {roman}", block, party, version,
-                                 GAME_THEME[roman])
+                                 GAME_THEME[roman], has_levels=number != 2)
         package = {"format": 1, "type": "dual-screen-mod", "title_id": title, "name": name,
                    "version": version, "min_runtime": manifest["min_runtime"],
                    "requires_module": True, "module": manifest["module"]}
@@ -303,7 +606,7 @@ def main():
         published = {re.sub(r"\.\d+\.", ".N.", name) for line in lines if line.startswith("Keys ")
                      for name in line.split()[1:]}
         assert len(published) > 40
-        widgets = check_package(path, title, gate, version, binary, published, GAME_THEME[roman])
+        widgets = check_package(path, title, gate, version, binary, published, GAME_THEME[roman], number != 2)
         with ZipFile(path) as archive:
             assert archive.read("dualscreen/manifest.json") == committed.read_bytes()
         report.append({"game": f"FF{roman}", "package": path.name, "version": version,

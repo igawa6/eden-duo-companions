@@ -13,14 +13,25 @@ typedef struct IdKind { int id; int kind; } IdKind;
 
 #include "extras_profile.h"
 
+/* build_all.py builds the tests once more with the vehicle markers switched
+ * off, to prove that the module then publishes none of their values. */
+#ifdef FFPR_TEST_WITHOUT_VEHICLES
+#undef FEATURE_VEHICLES
+#define FEATURE_VEHICLES 0
+#endif
+
 enum {
     EnemySlots = 9, RosterSize = 16, LandmarkSlots = 24, NameBytes = 64,
-    TextBytes = 96, KeyUnits = 64, MaxConditions = 24,
+    TextBytes = 96, KeyUnits = 64, MaxConditions = 32,
     /* State<T> objects keep their tag first; StateMachine<T> keeps the
      * current state first. Both follow the 0x10 object header. */
     MachineCurrent = 0x10, StateTag = 0x10,
     DictionaryBuckets = 0x10, DictionaryEntries = 0x18, DictionaryCount = 0x20,
     MarkerSpan = 684, LandmarkPeriod = 20, NearRadius = 30,
+    /* parked vehicles drawn on the world map, and the most monitors a list may
+     * hold: a sanity bound no game reaches (FF V's list holds 17, one per
+     * vehicle the game can show), not a limit on the slots */
+    VehicleSlots = 6, VehicleScan = 64,
 };
 
 typedef struct Foe {
@@ -30,9 +41,10 @@ typedef struct Foe {
     int seen, last_hp, change, change_ticks;   /* last HP change, shown for a moment */
     int bar;              /* HP bar fill in 1/64 HP, eased towards the real value */
     int exp, gil, level, attack, defense;
+    int boss;             /* the game's own boss flag for this kind of enemy */
     int log;              /* this enemy's row in the session's enemy log, or -1 */
     char name[NameBytes];
-    char weak[TextBytes], resist[TextBytes], ailments[TextBytes];
+    char weak[TextBytes], resist[TextBytes], ailments[TextBytes], buffs[TextBytes];
 } Foe;
 
 /* One kind of enemy met this session, for the Enemies page. */
@@ -41,6 +53,7 @@ typedef struct LogEntry {
     char name[NameBytes];
     char weak[TextBytes], resist[TextBytes];
     int maximum, level, exp, gil, met, defeated;
+    int boss;
 } LogEntry;
 
 typedef struct Fight { int seconds, dealt, taken, gil; } Fight;
@@ -67,6 +80,9 @@ typedef struct Extras {
     uint64_t info_owner[8];
     int info_known[8], info_level[8], levelup_ticks[8];
     char info_mp[8][TextBytes];
+    /* the game's cached experience to the next level, re-read with the level */
+    uint64_t next_owner[8];
+    int next_known[8], next_cache[8], next_check[8];
     uint64_t clock;       /* samples since the companion started */
     /* this fight: length, damage dealt and taken, gil when it began */
     int fight_ticks, dealt, taken, gil, gil_at_start;
@@ -98,7 +114,18 @@ typedef struct Extras {
     int landmark_x[LandmarkSlots], landmark_y[LandmarkSlots], landmark_kind[LandmarkSlots];
     uint64_t landmark_point[LandmarkSlots];
     uint64_t near_point;
+    int near_vehicle;     /* near_point is a vehicle's monitor, not a place */
     char near_name[NameBytes], near_shops[TextBytes];
+    /* parked vehicles on the world map, placed like the landmarks */
+    int vehicle_count;
+    int vehicle_x[VehicleSlots], vehicle_y[VehicleSlots];
+    float vehicle_fx[VehicleSlots], vehicle_fy[VehicleSlots];
+    uint64_t vehicle_monitor[VehicleSlots];
+    /* the current map's own title, read once per map: the map number it is
+     * for, the map row it came from, and the row of the map left before */
+    char map_title[NameBytes];
+    int title_map, title_done, title_wait;
+    uint64_t title_master, title_stale, title_tick;
 } Extras;
 
 /* With the enemy list on screen the map panel needs no "In battle" text. */
@@ -275,24 +302,34 @@ static int message_text(const EdenDsmodHostApi *host, uint64_t id_string, char *
 
 /* ---- ailments ----------------------------------------------------------- */
 
-/* Writes the ailment names of one character. Returns 1 when a condition the
+/* Writes the ailment names of one character and, in the same walk, its
+ * helpful conditions (Haste, Protect ...) to `buffs` when that is given, all
+ * of them, with their number in `buff_count`. Returns 1 when a condition the
  * game treats as untargetable (target_type 1) is present. */
 static int condition_text(const EdenDsmodHostApi *host, uint64_t parameter,
-                          char out[TextBytes], int *ko) {
-    int untargetable = 0, used = 0, shown = 0;
+                          char out[TextBytes], int *ko, char *buffs, int *buff_count) {
+    int untargetable = 0, used = 0, shown = 0, buff_used = 0, buffs_found = 0;
     out[0] = 0;
     if (ko) *ko = 0;
+    if (buffs) buffs[0] = 0;
+    if (buff_count) *buff_count = 0;
 #if FEATURE_STATUS
     uint64_t list = pointer(host, parameter + ConditionList);
     int count = integer(host, list + ListCount);
     uint64_t array = pointer(host, list + ListArray);
     if (count < 1 || count > MaxConditions || integer(host, array + ArrayCount) < count) return 0;
-    uint32_t seen = 0;
+    uint32_t seen = 0, buffs_seen = 0;
     for (int i = 0; i < count; ++i) {
         uint64_t condition = pointer(host, array + ArrayData + (size_t)i * 8);
         if (!condition) continue;
         int type = master_int(host, condition, ConditionTypeIndex);
         untargetable |= master_int(host, condition, ConditionTargetIndex) == 1;
+        for (size_t row = 0; buffs && row < sizeof(buff_labels) / sizeof(*buff_labels) && row < 32; ++row) {
+            if (buff_labels[row].id != type || (buffs_seen & (1u << row))) continue;
+            buffs_seen |= 1u << row;
+            if (buffs_found++) buff_used = text_append(buffs, buff_used, TextBytes, ", ");
+            buff_used = text_append(buffs, buff_used, TextBytes, buff_labels[row].label);
+        }
         for (size_t row = 0; row < sizeof(condition_labels) / sizeof(*condition_labels); ++row) {
             if (condition_labels[row].id != type || (seen & (1u << row))) continue;
             seen |= 1u << row;
@@ -304,19 +341,41 @@ static int condition_text(const EdenDsmodHostApi *host, uint64_t parameter,
             ++shown;
         }
     }
+    if (buff_count) *buff_count = buffs_found;
 #else
-    (void)host; (void)parameter; (void)used; (void)shown;
+    (void)host; (void)parameter; (void)used; (void)shown; (void)buff_used; (void)buffs_found;
 #endif
     return untargetable;
 }
 
-/* Publishes party.N.status and the HP state flags of one visible member. */
-static void publish_member_state(const EdenDsmodHostApi *host, int slot, int present,
-                                 uint64_t parameter, int hp, int maximum) {
-    char status[TextBytes];
-    int ko = 0;
-    status[0] = 0;
-    if (present) condition_text(host, parameter, status, &ko);
+/* Publishes party.N.status and the HP state flags of one visible member, and
+ * in battle its helpful conditions: party.N.buffs in full and
+ * party.N.buffs_short as the first one and how many more ("Haste +2"). The
+ * buffs share their place with LEVEL UP, which wins, so this runs after
+ * publish_member_info. */
+static void publish_member_state(const EdenDsmodHostApi *host, const Extras *state, int slot, int present,
+                                 int in_battle, uint64_t parameter, int hp, int maximum) {
+    char status[TextBytes], buffs[TextBytes], short_buffs[TextBytes];
+    int ko = 0, buff_count = 0;
+    status[0] = buffs[0] = short_buffs[0] = 0;
+    if (present) condition_text(host, parameter, status, &ko, buffs, &buff_count);
+    if (!present || !in_battle) buffs[0] = 0;
+    if (buffs[0]) {
+        int used = 0;
+        while (buffs[used] && buffs[used] != ',' && used < TextBytes - 1) {
+            short_buffs[used] = buffs[used];
+            ++used;
+        }
+        short_buffs[used] = 0;
+        if (buff_count > 1) {
+            used = text_append(short_buffs, used, TextBytes, " +");
+            text_number(short_buffs, used, TextBytes, buff_count - 1);
+        }
+    }
+    int levelup = slot >= 0 && slot < 8 && state->levelup_ticks[slot] > 0;
+    slot_number(host, "party.", slot, ".buffs_show", buffs[0] != 0 && !levelup);
+    slot_text(host, "party.", slot, ".buffs", buffs);
+    slot_text(host, "party.", slot, ".buffs_short", short_buffs);
     ko = present && (ko || hp <= 0);
     if (ko && !status[0]) text_append(status, 0, TextBytes, "KO");
     int low = present && !ko && (int64_t)hp * 4 <= maximum;
@@ -464,10 +523,18 @@ static void publish_member_info(const EdenDsmodHostApi *host, Extras *state, int
 /* Total experience as the game itself computes it: the character's starting
  * experience from its master row plus what the save record has added. Also HP
  * as a percentage for the Party page's history line; that key is left out
- * while there is nothing to read, so the line records no false drop to zero. */
-static void publish_member_more(const EdenDsmodHostApi *host, int slot, int present,
+ * while there is nothing to read, so the line records no false drop to zero.
+ *
+ * Experience to the next level is the game's own cache (GetNextExp keeps the
+ * experience still needed and the experience sum it was worked out for). The
+ * game refreshes it only when something asks for it, such as the menu, so it
+ * is shown only while it was worked out for the experience the character has
+ * now; at the level cap the sum is clamped and never matches, so it hides
+ * there too. Read with the level, every InfoPeriod samples. */
+static void publish_member_more(const EdenDsmodHostApi *host, Extras *state, int slot, int present,
                                 uint64_t owned, uint64_t save, int hp, int maximum) {
     int64_t exp = -1;
+    int next = 0, next_shown = 0;
 #if FEATURE_EXP
     int32_t gained = -1;
     if (present && owned && save && HasLevels &&
@@ -476,11 +543,32 @@ static void publish_member_more(const EdenDsmodHostApi *host, int slot, int pres
         exp = (int64_t)gained + (start > 0 ? start : 0);
     }
     if (exp > 99999999) exp = -1;
+#if FEATURE_NEXTEXP
+    if (slot >= 0 && slot < 8) {
+        if (!present || owned != state->next_owner[slot]) {
+            state->next_owner[slot] = present ? owned : 0;
+            state->next_known[slot] = state->next_cache[slot] = state->next_check[slot] = 0;
+        }
+        /* a new member is read at once, then in turn with the others */
+        if (present && owned && (!state->next_known[slot] ||
+                                 (state->clock + (uint64_t)slot * 3) % InfoPeriod == 0)) {
+            state->next_cache[slot] = integer(host, owned + NextExpCache);
+            state->next_check[slot] = integer(host, owned + NextExpCheck);
+            state->next_known[slot] = 1;
+        }
+        next = state->next_cache[slot];
+        next_shown = present && HasLevels && exp >= 0 && next > 0 && next <= 99999999 &&
+            state->next_check[slot] == exp && state->levelup_ticks[slot] <= 0;
+    }
+#endif
 #else
     (void)save; (void)owned;
 #endif
+    (void)state;
     slot_number(host, "party.", slot, ".exp_show", present && exp >= 0);
     slot_number(host, "party.", slot, ".exp", exp < 0 ? 0 : exp);
+    slot_number(host, "party.", slot, ".next_show", next_shown);
+    slot_number(host, "party.", slot, ".next", next_shown ? next : 0);
     if (present && maximum > 0)
         slot_number(host, "party.", slot, ".pct", hp < 0 ? 0 : hp > maximum ? 100 : hp * 100 / maximum);
 }
@@ -594,6 +682,7 @@ static void log_enemy(Extras *state, Foe *foe) {
         entry->exp = foe->exp;
         entry->gil = foe->gil;
     }
+    state->log[foe->log].boss |= foe->boss;
     ++state->log[foe->log].met;
 }
 
@@ -705,6 +794,8 @@ static void battle_enemies(const EdenDsmodHostApi *host, Extras *state, uint64_t
             foe->defense = master_int(host, foe->master, MonsterDefenseIndex);
             if (foe->attack < 0 || foe->attack > 9999 || foe->defense < 0 || foe->defense > 9999)
                 foe->attack = foe->defense = -1;
+            /* Monster.IsBoss: the column is exactly 1 (a short row reads as 0) */
+            foe->boss = master_int(host, foe->master, MonsterBossIndex) == 1;
 #endif
             roster_letters(state, foe);
             ++state->roster_count;
@@ -717,7 +808,7 @@ static void battle_enemies(const EdenDsmodHostApi *host, Extras *state, uint64_t
         foe->hp = hp;
         uint8_t removed = 0;
         read_value(host, enemy + UnitRemoved, &removed, 1);
-        int untargetable = condition_text(host, parameter, foe->ailments, NULL);
+        int untargetable = condition_text(host, parameter, foe->ailments, NULL, foe->buffs, NULL);
         foe->alive = hp > 0 && removed != 1;
         if (foe->alive && !untargetable && selectable_count < EnemySlots)
             selectable[selectable_count++] = enemy;
@@ -836,20 +927,26 @@ static void publish_battle(const EdenDsmodHostApi *host, Extras *state, uint64_t
     host->publish_text(host->userdata, "battle.stats", in_battle && total > 0 ? stats : "");
     /* How the fight opened and whether the party can run, from the game's own
      * battle record. Nothing is shown for an ordinary opening. */
+    /* A boss still standing is named between the two: "Back attack   Boss   No escape". */
     char opening[TextBytes];
+    const char *label = NULL;
+    int no_escape = 0, boss_standing = 0;
     opening[0] = 0;
 #if FEATURE_OPENING
     if (in_battle && battle) {
         int kind = integer(host, pointer(host, battle + BattlePop) + PopFixedState);
         int escape = integer(host, battle + BattleEscapeType);
-        const char *label = kind == OpeningFirst ? "Preemptive strike" :
+        label = kind == OpeningFirst ? "Preemptive strike" :
             kind == OpeningBack ? "Back attack" : kind == OpeningEnemyFirst ? "Enemies strike first" :
             kind == OpeningEnemySide ? "Pincer attack" : kind == OpeningSide ? "Side attack" : NULL;
-        used = label ? text_append(opening, 0, TextBytes, label) : 0;
-        if (escape == EscapeAll || escape == EscapeAllRedraw || escape == EscapePlayer)
-            text_append(opening, used, TextBytes, used ? "   No escape" : "No escape");
+        no_escape = escape == EscapeAll || escape == EscapeAllRedraw || escape == EscapePlayer;
     }
 #endif
+    for (int i = 0; in_battle && i < state->roster_count; ++i)
+        boss_standing |= state->roster[i].boss && state->roster[i].alive;
+    used = label ? text_append(opening, 0, TextBytes, label) : 0;
+    if (boss_standing) used = text_append(opening, used, TextBytes, used ? "   Boss" : "Boss");
+    if (no_escape) text_append(opening, used, TextBytes, used ? "   No escape" : "No escape");
     host->publish_i64(host->userdata, "battle.opening_show", opening[0] != 0);
     host->publish_text(host->userdata, "battle.opening", opening);
     /* Totals over every session: the saved switches hold the totals up to the
@@ -932,9 +1029,10 @@ static void publish_battle(const EdenDsmodHostApi *host, Extras *state, uint64_t
             used = text_number(row, used, TextBytes, entry->met);
             used = text_append(row, used, TextBytes, "   Defeated ");
             text_number(row, used, TextBytes, entry->defeated);
-            used = 0;
+            /* a boss is marked also with details off */
+            used = entry->boss ? text_append(extra, 0, (int)sizeof(extra), "Boss") : 0;
             if (state->details && entry->level > 0) {
-                used = text_append(extra, used, (int)sizeof(extra), "Lv ");
+                used = text_append(extra, used, (int)sizeof(extra), used ? "   Lv " : "Lv ");
                 used = text_number(extra, used, (int)sizeof(extra), entry->level);
             }
             if (state->details && entry->weak[0]) {
@@ -990,6 +1088,9 @@ static void publish_battle(const EdenDsmodHostApi *host, Extras *state, uint64_t
         slot_number(host, "enemy.", i, ".present", present);
         int weak_now = present && foe->alive && (int64_t)foe->hp * 4 <= foe->maximum;
         slot_number(host, "enemy.", i, ".alive", present && foe->alive);
+        /* the name is drawn in one of two colours: exactly one of these is set */
+        slot_number(host, "enemy.", i, ".boss_alive", present && foe->alive && foe->boss);
+        slot_number(host, "enemy.", i, ".plain_alive", present && foe->alive && !foe->boss);
         slot_number(host, "enemy.", i, ".fine", present && foe->alive && !weak_now);
         slot_number(host, "enemy.", i, ".low", weak_now);
         int flash = present && foe->change_ticks > 0;
@@ -1027,6 +1128,10 @@ static void publish_battle(const EdenDsmodHostApi *host, Extras *state, uint64_t
         note[0] = 0;
         if (foe->alive && foe->ailments[0])
             length = text_append(note, length, (int)sizeof(note), foe->ailments);
+        if (foe->alive && foe->buffs[0]) {          /* its helpful conditions, after the ailments */
+            if (length) length = text_append(note, length, (int)sizeof(note), "   ");
+            length = text_append(note, length, (int)sizeof(note), foe->buffs);
+        }
         if (foe->alive && state->details && foe->level > 0) {
             length = text_append(note, length, (int)sizeof(note), length ? "   Lv " : "Lv ");
             length = text_number(note, length, (int)sizeof(note), foe->level);
@@ -1378,12 +1483,90 @@ static void publish_encounter(const EdenDsmodHostApi *host, Extras *state, uint6
     host->publish_i64(host->userdata, "encounter.max", most);
 }
 
+/* ---- the map's title ----------------------------------------------------
+ *
+ * The title the game shows for the current map (MapModel.GetTitleId: the
+ * map's own Map row, string column map_title, nothing for the key "None"),
+ * looked up in the message table: a floor or room name in a dungeon, the
+ * name of a town. Nothing on the world map. Read once per map, when the map
+ * number changes, and again every LandmarkPeriod while the way to it is not
+ * there yet. An empty title leaves the header's plain "Minimap"; the last
+ * title is not kept across maps, so a wrong name is never shown.
+ *
+ * The map number changes a moment before the game sets up the new map, so
+ * for a while after a change the controller still holds the map just left.
+ * The row it holds at the change (whether or not that row was ever taken as a
+ * title, and also when the party comes back after a load) is not taken for
+ * the new number until TitleStaleWait reads have passed (going back into the
+ * same map quickly is the only way to meet it again then). */
+enum { TitleStaleWait = 6 };
+
+#if FEATURE_MAPINFO && FEATURE_ENEMIES
+/* The Map row the controller holds now, or 0 while the way to it is not there. */
+static uint64_t current_map_row(const EdenDsmodHostApi *host, uint64_t monitor) {
+    uint64_t field = pointer(host, monitor + MapMonitorHandle);
+    uint64_t model = pointer(host, pointer(host, field + MapFieldManager) + MapCurrentModel);
+    return pointer(host, model + MapModelMaster);
+}
+#endif
+
+static void publish_map_title(const EdenDsmodHostApi *host, Extras *state, uint64_t monitor,
+                              int map_id, int have_party, int in_battle, uint64_t now) {
+#if FEATURE_MAPINFO && FEATURE_ENEMIES
+    if (!have_party || map_id <= 0) {
+        /* the rows seen so far are kept: the party may come back (a save
+         * loaded) while the controller still holds the old map */
+        state->map_title[0] = 0;
+        state->title_map = state->title_done = state->title_wait = 0;
+    } else {
+        if (map_id != state->title_map) {
+            /* the row in place right now belongs to the map just left; with
+             * no way to it yet, the last row known stands in for it */
+            uint64_t held = current_map_row(host, monitor);
+            state->title_stale = held ? held : state->title_master ? state->title_master : state->title_stale;
+            state->title_map = map_id;
+            state->map_title[0] = 0;
+            state->title_done = state->title_wait = 0;
+            state->title_master = 0;
+            state->title_tick = now;
+        }
+        if (!state->title_done && now >= state->title_tick) {
+            state->title_tick = now + LandmarkPeriod;
+            uint64_t model = pointer(host, pointer(host, pointer(host, monitor + MapMonitorHandle) +
+                                                   MapFieldManager) + MapCurrentModel);
+            uint64_t master = pointer(host, model + MapModelMaster);
+            if (master && (master != state->title_stale || ++state->title_wait > TitleStaleWait)) {
+                uint8_t world = 0;
+                uint16_t key[KeyUnits];
+                uint64_t strings = pointer(host, master + MasterStrings);
+                uint64_t id = integer(host, strings + ArrayCount) > MapTitleIndex ?
+                    pointer(host, strings + ArrayData + (size_t)MapTitleIndex * 8) : 0;
+                int length = string_units(host, id, key, KeyUnits);
+                int none = length == 4 && key[0] == 'N' && key[1] == 'o' && key[2] == 'n' && key[3] == 'e';
+                state->title_master = master;
+                state->title_done = 1;
+                read_value(host, model + MapModelWorld, &world, 1);
+                if (!world && length && !none) message_text(host, id, state->map_title, NameBytes);
+            }
+        }
+    }
+#else
+    (void)monitor; (void)map_id; (void)have_party; (void)now;
+#endif
+    int shown = state->map_title[0] != 0 && !in_battle;
+    host->publish_text(host->userdata, "map.title", state->map_title);
+    host->publish_i64(host->userdata, "map.title_show", shown);
+    host->publish_i64(host->userdata, "map.title_or_battle", shown || in_battle);
+}
+
 /* ---- world-map landmarks ------------------------------------------------ */
 
 enum { LandmarkUnvisited = 4 };
 
 static void clear_landmarks(Extras *state) {
     state->landmark_count = 0;
+    state->vehicle_count = 0;
+    state->near_vehicle = 0;
     state->places_total = state->places_visited = 0;
     state->near_point = 0;
     state->area_point = 0;
@@ -1393,13 +1576,51 @@ static void clear_landmarks(Extras *state) {
     state->landmark_tick = 0;
 }
 
+#if FEATURE_LANDMARKS && FEATURE_ENEMIES && FEATURE_VEHICLES
+/* Parked vehicles: the world map's own transportation monitors (the game's
+ * GPS draws its vehicle icons from them), in the player marker's UI space. A
+ * monitor counts only while the game watches it and its vehicle object is
+ * alive: a vehicle on the other world (IV, V) keeps a stale position. The one
+ * the party rides is left out (the marker is the party); on foot the game's
+ * current transport is of type 1 (GpsPlayerMonitor.UseTrasnportationId). */
+static void find_vehicles(const EdenDsmodHostApi *host, Extras *state, uint64_t ui, uint64_t monitor, int crop) {
+    state->vehicle_count = 0;
+    uint64_t list = pointer(host, ui + VehicleList);
+    uint64_t array = pointer(host, list + ListArray);
+    int count = integer(host, list + ListCount);
+    if (!list || !array || count < 0 || count > VehicleScan || integer(host, array + ArrayCount) < count) return;
+    uint64_t current = pointer(host, pointer(host, monitor + PlayerTransportHandle) + TransportCurrent);
+    int riding = current && integer(host, current + TransportInfoType) != 1 ?
+        integer(host, current + TransportInfoId) : 0;
+    for (int i = 0; i < count && state->vehicle_count < VehicleSlots; ++i) {
+        uint64_t vehicle = pointer(host, array + ArrayData + (size_t)i * 8);
+        uint64_t entity = pointer(host, vehicle + EntityMonitorEntity), native = 0;
+        uint8_t watched = 0;
+        float position[2] = {0};
+        if (!vehicle || !entity || !read_value(host, vehicle + VehicleMonitoring, &watched, 1) || watched != 1 ||
+            !read_value(host, entity + UnityCachedPtr, &native, sizeof(native)) || !native ||
+            (riding && integer(host, vehicle + VehicleTransportId) == riding) ||
+            !read_value(host, vehicle + MonitorPosition, position, sizeof(position))) continue;
+        float x = position[0] - WorldSide / 2, y = position[1] - WorldSide / 2;
+        if (x < -crop / 2 || x > crop / 2 || y < -crop / 2 || y > crop / 2) continue;
+        int slot = state->vehicle_count++;
+        state->vehicle_monitor[slot] = vehicle;
+        state->vehicle_fx[slot] = x * MarkerSpan / crop;
+        state->vehicle_fy[slot] = y * MarkerSpan / crop;
+        state->vehicle_x[slot] = (int)(x * MarkerSpan / crop);
+        state->vehicle_y[slot] = (int)(y * MarkerSpan / crop);
+    }
+}
+#endif
+
 /* Lists the places on the game's own world-map overlay. The game enables
  * every point from the start (seen on the device: squares everywhere in a new
  * game) and keeps a separate "visited" flag per point, which it reads from its
  * own progress flags when it builds the list. A point not yet visited is shown
  * as a plain grey square with no name, shops or chest count. Positions use the
- * same UI space as the player marker. */
-static void publish_landmarks(const EdenDsmodHostApi *host, Extras *state, uint64_t ui,
+ * same UI space as the player marker. Parked vehicles are looked for at the
+ * same time; the nearest one is named like a place when no place is nearer. */
+static void publish_landmarks(const EdenDsmodHostApi *host, Extras *state, uint64_t ui, uint64_t monitor,
                               int active, int reset, uint64_t now, int crop,
                               float player_x, float player_y, int player_known, int area_id) {
 #if FEATURE_LANDMARKS && FEATURE_ENEMIES
@@ -1412,6 +1633,7 @@ static void publish_landmarks(const EdenDsmodHostApi *host, Extras *state, uint6
     } else if (reset || !active) {
         clear_landmarks(state);
     }
+    if (!active) state->vehicle_count = 0;
     if (active && now >= state->landmark_tick) {
         state->landmark_tick = now + LandmarkPeriod;
         state->landmark_count = 0;
@@ -1444,8 +1666,12 @@ static void publish_landmarks(const EdenDsmodHostApi *host, Extras *state, uint6
             state->landmark_x[slot] = (int)(x * MarkerSpan / crop);
             state->landmark_y[slot] = (int)(y * MarkerSpan / crop);
         }
+#if FEATURE_VEHICLES
+        find_vehicles(host, state, ui, monitor, crop);
+#endif
     }
     uint64_t nearest = 0;
+    int near_vehicle = 0;
     if (active && player_known) {
         int px = (int)(player_x * MarkerSpan / crop), py = (int)(player_y * MarkerSpan / crop);
         int best = NearRadius * NearRadius + 1;
@@ -1456,6 +1682,16 @@ static void publish_landmarks(const EdenDsmodHostApi *host, Extras *state, uint6
                 nearest = state->landmark_point[i];
             }
         }
+#if FEATURE_VEHICLES
+        for (int i = 0; i < state->vehicle_count; ++i) {   /* a place at the same distance wins */
+            int dx = state->vehicle_x[i] - px, dy = state->vehicle_y[i] - py;
+            if (dx * dx + dy * dy < best) {
+                best = dx * dx + dy * dy;
+                nearest = state->vehicle_monitor[i];
+                near_vehicle = 1;
+            }
+        }
+#endif
     }
 #if FEATURE_AREAINFO
     /* Inside a town or dungeon: the world-map point that leads here names the
@@ -1480,8 +1716,13 @@ static void publish_landmarks(const EdenDsmodHostApi *host, Extras *state, uint6
 #endif
     if (nearest != state->near_point) {
         state->near_point = nearest;
+        state->near_vehicle = near_vehicle;
         state->near_name[0] = state->near_shops[0] = 0;
-        if (nearest) {
+#if FEATURE_VEHICLES
+        if (nearest && near_vehicle)       /* a vehicle: its name, nothing more */
+            message_text(host, pointer(host, nearest + VehicleMessageId), state->near_name, NameBytes);
+#endif
+        if (nearest && !near_vehicle) {
             message_text(host, pointer(host, nearest + PointName), state->near_name, NameBytes);
             uint64_t signs[12];
             int count = list_read(host, pointer(host, nearest + PointShops), signs, 12);
@@ -1500,7 +1741,7 @@ static void publish_landmarks(const EdenDsmodHostApi *host, Extras *state, uint6
     char chests[40];
     chests[0] = 0;
 #if FEATURE_TREASURE
-    if (nearest) {
+    if (nearest && !state->near_vehicle) {
         /* The game's own counter for the place, shown as it shows it. */
         int most = integer(host, nearest + PointTreasure + TreasureMax);
         int have = integer(host, nearest + PointTreasure + TreasureValue);
@@ -1548,8 +1789,26 @@ static void publish_landmarks(const EdenDsmodHostApi *host, Extras *state, uint6
         slot_number(host, "lm.", i, ".x", place_x[i]);
         slot_number(host, "lm.", i, ".y", place_y[i]);
     }
+#if FEATURE_VEHICLES
+    /* white squares, also hidden outside a zoomed view */
+    for (int i = 0; i < VehicleSlots; ++i) {
+        int x = 0, y = 0, shown = i < state->vehicle_count;
+        if (shown && state->view_k) {
+            shown = view_place(state, state->vehicle_fx[i], state->vehicle_fy[i], 0, &x, &y);
+        } else if (shown) {
+            x = state->vehicle_x[i];
+            y = state->vehicle_y[i];
+        }
+        slot_number(host, "veh.", i, ".show", shown);
+        if (!shown) continue;
+        slot_number(host, "veh.", i, ".x", x);
+        slot_number(host, "veh.", i, ".y", y);
+    }
+    host->publish_i64(host->userdata, "vehicle.any", state->vehicle_count > 0);
+#endif
+    (void)monitor;
 #else
-    (void)host; (void)state; (void)ui; (void)active; (void)reset; (void)now; (void)crop;
+    (void)host; (void)state; (void)ui; (void)monitor; (void)active; (void)reset; (void)now; (void)crop;
     (void)player_x; (void)player_y; (void)player_known; (void)area_id;
 #endif
 }

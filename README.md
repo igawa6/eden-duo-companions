@@ -1580,7 +1580,7 @@ Contributed by [blocker-3](https://github.com/blocker-3). Code: GPL-3.0-or-later
 <details>
 <summary>Details</summary>
 
-Five companions, one package per game · companion 2.1.0 · min_runtime 25 (Peanuts Native runtime numbering)
+Five companions, one package per game · companion 2.2.0 · min_runtime 25 (Peanuts Native runtime numbering)
 
 | Game | Title ID | Game update | Build |
 |---|---|---|---|
@@ -1596,9 +1596,9 @@ Five companions, one package per game · companion 2.1.0 · min_runtime 25 (Pean
 |:---:|:---:|:---:|
 | <img src="screenshots/final-fantasy-i-v/map-town.png" width="300" alt="FINAL FANTASY I: Town map (PC rendering, test data)"> | <img src="screenshots/final-fantasy-i-v/map-zoom.png" width="300" alt="FINAL FANTASY I: Zoomed map (PC rendering, test data)"> | <img src="screenshots/final-fantasy-i-v/battle.png" width="300" alt="FINAL FANTASY I: Battle (PC rendering, test data)"> |
 
-| Party (FINAL FANTASY IV) | Stats |
-|:---:|:---:|
-| <img src="screenshots/final-fantasy-i-v/party.png" width="300" alt="FINAL FANTASY IV: Party, five members (PC rendering, test data)"> | <img src="screenshots/final-fantasy-i-v/stats.png" width="300" alt="FINAL FANTASY I: Stats (PC rendering, test data)"> |
+| World map with vehicles | Party (FINAL FANTASY IV) | Stats |
+|:---:|:---:|:---:|
+| <img src="screenshots/final-fantasy-i-v/map-world.png" width="300" alt="FINAL FANTASY I: World map with vehicle squares, made-up map picture (PC rendering, test data)"> | <img src="screenshots/final-fantasy-i-v/party.png" width="300" alt="FINAL FANTASY IV: Party, five members in battle (PC rendering, test data)"> | <img src="screenshots/final-fantasy-i-v/stats.png" width="300" alt="FINAL FANTASY I: Stats (PC rendering, test data)"> |
 
 | Themes |
 |:---:|
@@ -1608,8 +1608,9 @@ A map, battle and party panel for the second screen, the same for all five games
 
 - **How it works.** Each module reads the game's own managers and data tables from memory and writes nothing to the game: no memory writes, no guest helper, no button presses, no save data. Each package works with one exact game build (table above); on any other build the module does not load.
 - **Scrolling town map (2.1.0).** On a town or dungeon larger than the game's 34-tile minimap window, the fetched pictures are stitched into one picture of the whole map and the page slides a window over it, instead of jumping twice a second.
+- **New in 2.2.0.** A boss tag in the enemy list, buffs (Haste, Protect, Shell and others) beside each member in battle, experience to the next level on the Party page (once the game has worked it out, for example in its status menu), the place name above the map in towns and dungeons, white squares for parked ships and other vehicles on the world map, a readable highlight on the targeted enemy in every theme, the same loading and error lines on every page, a tidier Party page that also shows each member's last HP change (FINAL FANTASY II's cards have no Lv or EXP line), and no blank flash when a small map's picture changes.
 - **Limits.** Maximum HP leaves out passive ability bonuses. Enemy attack and defence are the table values. The Danger bar is a gauge, not a step count. FINAL FANTASY II has no levels or experience, so neither is shown. The module's own labels are in English.
-- **Compatibility.** Host tested: Peanuts Native 0.2.0 on an AYN Thor. Only FINAL FANTASY I has run on the device (companion 0.4.0, 1.0.0 and 2.0.0). Version 2.1.0 with the stitched scrolling town map is tested on a PC only, against simulated game memory. FINAL FANTASY II, III, IV and V have never run on a device. Not tested on Eden Duo.
+- **Compatibility.** Host tested: Peanuts Native 0.2.0 on an AYN Thor. Only FINAL FANTASY I has run on the device (companion 0.4.0, 1.0.0 and 2.0.0). Versions 2.1.0 (stitched scrolling town map) and 2.2.0 are tested on a PC only, against simulated game memory. FINAL FANTASY II, III, IV and V have never run on a device. Not tested on Eden Duo.
 
 The companions ship no game art or text: the minimap is read from the running game, the world map from your own game files, and names from game memory. The per-game headers hold only build IDs, field offsets, enum numbers, checksums and, for II to V, a short numeric map-ID-to-picture table, all generated from the contributor's own game files.
 Contributed by [SeverusQT](https://github.com/SeverusQT). Code: GPL-3.0-or-later. Build and test: [I](packages/FinalFantasyI/README.md) · [II](packages/FinalFantasyII/README.md) · [III](packages/FinalFantasyIII/README.md) · [IV](packages/FinalFantasyIV/README.md) · [V](packages/FinalFantasyV/README.md) · [tools](tools/ffpr/README.md)

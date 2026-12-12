@@ -205,7 +205,12 @@ typedef struct Map {
     uint32_t image_side;
     int ready;
     int pictures;         /* good pictures of the current map so far */
-    char source[40];
+    char source[40];      /* the picture the map shows ... */
+    char next[40];        /* ... and a newer one, named for the app to load first */
+    unsigned next_loaded; /* set by load_image once the app has fetched next */
+    uint64_t next_since, loaded_tick;
+    int next_dirty;       /* the pixels changed after next was fetched */
+    int keys_stale;       /* the map changed while the app held the lock */
     uint8_t readback[TextureBytes];
     uint8_t image[WorldSide * WorldSide * 4];
 } Map;
@@ -242,6 +247,9 @@ static int map_has_detail(const uint8_t *pixels, int width, int crop) {
     return 0;
 }
 
+#define PLAIN_KEY "module:ffpr:minimap:00000000"
+#include "plain_keys.h"
+
 static int make_image(Map *state, int width, int crop) {
     if (!map_has_detail(state->readback, width, crop) || !lock_image(state)) return 0;
     int offset = (width - crop) / 2;
@@ -261,17 +269,8 @@ static int make_image(Map *state, int width, int crop) {
         }
     }
     state->image_side = (uint32_t)crop;
-    if (!changed) {
-        unlock_image(state);
-        return 1;
-    }
-    char key[] = "module:ffpr:minimap:00000000";
-    unsigned serial = ++state->serial;
-    for (size_t i = sizeof(key) - 2; i >= sizeof(key) - 9; --i) {
-        key[i] = "0123456789abcdef"[serial & 15u];
-        serial >>= 4;
-    }
-    memcpy(state->source, key, sizeof(key));
+    /* the map's first picture is shown at once, a newer one once the app has it */
+    if (changed) plain_picture(state, !state->ready);
     unlock_image(state);
     return 1;
 }
@@ -299,7 +298,9 @@ static void map_tick(Map *state, const EdenDsmodHostApi *host, uint64_t user,
         state->area_id = area_id;
         state->map_id = map_id;
         state->next_tick = now + 20;
+        plain_forget(state);
     }
+    publish_map_title(host, &extras, monitor, map_id, have_party, in_battle, now);
     /* Towns and dungeons: is this map drawn from a stitched picture? */
     float camera_offset[2] = {0};
     int offset_read = active && !world && monitor &&
@@ -368,6 +369,7 @@ static void map_tick(Map *state, const EdenDsmodHostApi *host, uint64_t user,
     }
 
     stitch_keys(&stitch, now);
+    if (!stitch.live && !direct_world) plain_keys(state, now);
     int stitched = stitch.live && stitch.pasted > 0;
     /* for the Stats page: tells from a photo which way the map is drawn */
     host->publish_i64(host->userdata, "map.stitched", stitched);
@@ -382,8 +384,9 @@ static void map_tick(Map *state, const EdenDsmodHostApi *host, uint64_t user,
     host->publish_i64(host->userdata, "minimap.ready", ready);
     host->publish_text(host->userdata, "minimap.source",
                        stitched ? stitch.shown : direct_world ? recipe->source : state->ready ? state->source : "");
-    /* the next stitched picture, for the unseen widget that loads it ahead */
-    host->publish_text(host->userdata, "minimap.next", stitched ? stitch.next : "");
+    /* the next picture, for the unseen widget that loads it ahead */
+    host->publish_text(host->userdata, "minimap.next",
+                       stitched ? stitch.next : !direct_world && state->ready ? state->next : "");
 
     float position[2] = {0};
     int position_read = ready && monitor &&
@@ -398,7 +401,7 @@ static void map_tick(Map *state, const EdenDsmodHostApi *host, uint64_t user,
         scroll_marker(host, &extras, changed, stitch.side, cam_x, cam_y,
                       cam_x + position[0], cam_y + position[1]);
         publish_encounter(host, &extras, monitor, !in_battle, changed);
-        publish_landmarks(host, &extras, ui, 0, changed, now, crop, position[0], position[1], 1,
+        publish_landmarks(host, &extras, ui, monitor, 0, changed, now, crop, position[0], position[1], 1,
                           have_party && !in_battle ? area_id : 0);
         return;
     }
@@ -414,7 +417,7 @@ static void map_tick(Map *state, const EdenDsmodHostApi *host, uint64_t user,
     ease_marker(host, &extras, marker, changed,
                 position[0] * MarkerSpan / crop, position[1] * MarkerSpan / crop, crop);
     publish_encounter(host, &extras, monitor, ready && marker && !in_battle, changed);
-    publish_landmarks(host, &extras, ui, ready && world && !in_battle, changed, now, crop,
+    publish_landmarks(host, &extras, ui, monitor, ready && world && !in_battle, changed, now, crop,
                       position[0], position[1], marker, have_party && !world && !in_battle ? area_id : 0);
 }
 
@@ -463,12 +466,13 @@ static void sample(void *instance, const EdenDsmodHostApi *host) {
         char hp[] = "party.0.hp", max_hp[] = "party.0.max_hp";
         present[6] = name[6] = hp[6] = max_hp[6] = (char)('0' + i);
         host->publish_i64(host->userdata, present, i < count);
-        publish_member_state(host, i, i < count, members[i].parameter, members[i].hp,
-                             members[i].maximum);
+        /* level first: LEVEL UP takes the place of the buff line */
         publish_member_info(host, &extras, i, i < count, members[i].parameter);
+        publish_member_state(host, &extras, i, i < count, in_battle, members[i].parameter, members[i].hp,
+                             members[i].maximum);
         publish_member_hit(host, &extras, i, i < count, members[i].parameter, members[i].hp,
                            members[i].maximum);
-        publish_member_more(host, i, i < count, members[i].owned, members[i].save, members[i].hp,
+        publish_member_more(host, &extras, i, i < count, members[i].owned, members[i].save, members[i].hp,
                             members[i].maximum);
         if (i >= count) continue;
         host->publish_text(host->userdata, name, members[i].name[0] ? members[i].name : "Party member");
@@ -516,7 +520,7 @@ static EdenDsmodBool load_image(void *instance, const EdenDsmodHostApi *host,
     /* Asset-worker reads may overlap the timing thread. The timing thread
      * skips one copy if this worker is handing a frame to the host. */
     while (!lock_image(state)) { }
-    int matching = state->image_side && same_text(key, state->source);
+    int matching = plain_answers(state, key);
     if (matching) {
         uint32_t side = state->image_side;
         sink(receiver, side, side, state->image, (size_t)side * side * 4);

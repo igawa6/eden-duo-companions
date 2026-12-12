@@ -87,6 +87,7 @@
 #define FEATURE_FOESTATS 1
 #define MonsterAttackIndex 0x18
 #define MonsterDefenseIndex 0x1a
+#define MonsterBossIndex 0x25
 #define FEATURE_EXP 1
 #define SaveExp 0x28
 #define OwnedStatus 0x70
@@ -108,6 +109,27 @@
 #define StitchLoop 0x188
 #define StitchLoopVertical 0x189
 #define StitchCamera 0x194
+#define FEATURE_NEXTEXP 1
+#define NextExpCache 0x88
+#define NextExpCheck 0x8c
+#define FEATURE_MAPINFO 1
+#define MapMonitorHandle 0x10
+#define MapFieldManager 0x38
+#define MapCurrentModel 0x188
+#define MapModelMaster 0x10
+#define MapModelWorld 0x2c
+#define MapTitleIndex 0x2
+#define FEATURE_VEHICLES 1
+#define VehicleList 0x1b8
+#define VehicleTransportId 0x2c
+#define VehicleMessageId 0x38
+#define VehicleMonitoring 0x40
+#define EntityMonitorEntity 0x18
+#define UnityCachedPtr 0x10
+#define PlayerTransportHandle 0x30
+#define TransportCurrent 0x20
+#define TransportInfoId 0x50
+#define TransportInfoType 0x5c
 static const IdLabel condition_labels[] = {
     {5, "KO"},
     {11, "Stone"},
@@ -128,6 +150,16 @@ static const IdLabel condition_labels[] = {
     {405, "Petrifying"},
     {32, "Old"},
     {4, "Critical"},
+};
+static const IdLabel buff_labels[] = {
+    {15, "Haste"},
+    {19, "Protect"},
+    {412, "Shell"},
+    {413, "Reflect"},
+    {25, "Regen"},
+    {409, "Float"},
+    {14, "Image"},
+    {13, "Invisible"},
 };
 static const IdLabel attribute_labels[] = {
     {1, "Fire"},

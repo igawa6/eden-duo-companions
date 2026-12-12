@@ -22,7 +22,10 @@ WARN = "#FFFFC857"
 BAD = "#FFFF6B6B"
 MANA = "#FF8FC7FF"
 PLACE, EXIT, GATE, UNVISITED = "#FFFFD84A", "#FF5BE0FF", "#FFE08BFF", "#FF8A93A6"
-ENEMY_SLOTS, LANDMARK_SLOTS = 9, 24
+VEHICLE = "#FFFFFFFF"
+# shown only while no shop line is (landmark.shops_known is 0)
+SHOPLESS = {"hide_bind": "landmark.shops_known", "keep_min": 0, "keep_max": 0}
+ENEMY_SLOTS, LANDMARK_SLOTS, VEHICLE_SLOTS = 9, 24, 6
 TOP = 136
 MAP = (40, TOP, 704)
 
@@ -112,6 +115,29 @@ def header(game_name, page):
     return widgets
 
 
+def loader_status():
+    """The runtime's own message when the companion's reader could not be
+    loaded or stopped, at the foot of every page but the screen-off one."""
+    return [
+        label([40, 1014, 1160, 25], 3, text="Companion loader error", color=WARN,
+              need_bind="module_error"),
+        label([40, 1042, 1160, 36], 2, bind_text="module_error_message", wrap_width=1160,
+              max_lines=2, need_bind="module_error"),
+    ]
+
+
+def waiting_status():
+    """Top right, left of the version: why there is nothing to show yet. The
+    party status is empty while the reader is not running, so the two lines
+    never draw text together."""
+    return [
+        label([1080, 98, 0, 25], 3, bind_text="party.status", align="right", color=MUTED,
+              need_bind="!party.ready"),
+        label([1080, 98, 0, 25], 3, text="Reader has not started", align="right", color=MUTED,
+              need_bind="!module_ready"),
+    ]
+
+
 def stats_page(game_name, version):
     """Session records since the companion started, the last few fights, and
     the totals kept over every session."""
@@ -128,6 +154,7 @@ def stats_page(game_name, version):
     widgets = header(game_name, "stats") + [
         label([40, 92, 700, 33], 4, text="This session", color=MUTED),
         label([1200, 98, 0, 25], 3, text=f"v{version}", align="right", color=MUTED),
+        *waiting_status(),
     ]
     widgets += themed([40, TOP, 1160, 804], PANEL)
     for index, (name, source) in enumerate(rows):
@@ -161,28 +188,40 @@ def stats_page(game_name, version):
     widgets.append(label([962, 884, 200, 33], 4, bind_text="life.time", color=GOOD))
     widgets.append(label([40, 968, 800, 25], 3, color=MUTED,
                          text="Session numbers start again with the game. Totals are saved."))
-    # How the town map is being drawn, readable from a photo.
-    widgets.append(label([40, 1004, 330, 25], 3, text="Scrolling map pictures", color=MUTED))
+    # How the town map is being drawn, readable from a photo; the loader's
+    # error takes this place when there is one.
+    calm = {"need_bind": "!module_error"}
+    widgets.append(label([40, 1004, 330, 25], 3, text="Scrolling map pictures", color=MUTED, **calm))
     widgets.append({"type": "value", "rect": [372, 1004, 90, 25], "text": "", "text_scale": 3,
-                    "color": MUTED, "bind": "map.pictures"})
-    widgets.append(label([470, 1004, 120, 25], 3, text="dropped", color=MUTED))
+                    "color": MUTED, "bind": "map.pictures", **calm})
+    widgets.append(label([470, 1004, 120, 25], 3, text="dropped", color=MUTED, **calm))
     widgets.append({"type": "value", "rect": [592, 1004, 90, 25], "text": "", "text_scale": 3,
-                    "color": MUTED, "bind": "map.dropped"})
+                    "color": MUTED, "bind": "map.dropped", **calm})
     # Screen off: a black page for the OLED; a tap anywhere brings the map back.
     widgets += themed_button("screen_off", [884, 950, 316, 60], "show_off")
     widgets.append(label([1042, 964, 0, 33], 4, text="Screen off", align="center", color=MUTED))
+    widgets += loader_status()
     return {"id": "stats", "title": "Session", "widgets": widgets}
 
 
-def party_page(game_name, version, party_size):
+def party_page(game_name, version, party_size, has_levels=True):
     """One wide card per member: level, experience, HP, magic, ailments and a
-    line showing how HP moved over the last two minutes."""
+    line showing how HP moved over the last two minutes.
+
+    The middle column (x 520 to 840) is one grid at both card heights: the HP
+    caption and number at the top, the HP bar at y+62, then at y+86 LEVEL UP
+    or the experience still needed on the left and the last HP change on the
+    right, and the helpful conditions at y+114. A game without levels (FF II)
+    has no Lv and EXP line, so its MP and ailment lines move up."""
     pitch = 200 if party_size <= 4 else 160
     widgets = header(game_name, "party") + [
         label([40, 92, 700, 33], 4, text="Party", color=MUTED),
         label([1200, 98, 0, 25], 3, text=f"v{version}", align="right", color=MUTED),
         label([620, 480, 0, 42], 5, bind_text="party.status", align="center", color=MUTED,
               need_bind="!party.ready"),
+        # in the same place; the party status is empty until the reader runs
+        label([620, 480, 0, 42], 5, text="Reader has not started", align="center", color=MUTED,
+              need_bind="!module_ready"),
     ]
     for slot in range(party_size):
         prefix = f"party.{slot}"
@@ -192,17 +231,21 @@ def party_page(game_name, version, party_size):
         widgets += themed([40, y, 1160, tall], PANEL, f"{prefix}.present")
         widgets.append({**box([43, y + 3, 10, tall - 6], WARN, f"{prefix}.low"), "pulse": True})
         widgets.append(box([43, y + 3, 10, tall - 6], BAD, f"{prefix}.ko"))
+        widgets.append(label([72, y + 10, 420, 42], 5, bind_text=f"{prefix}.name", wrap_width=420,
+                             max_lines=1, fit_text=True, text_min_scale=3, **present))
+        if has_levels:
+            widgets += [
+                {"type": "value", "rect": [72, y + 62, 200, 33], "text": "Lv ", "text_scale": 4,
+                 "color": MUTED, "bind": f"{prefix}.level", "need_bind": f"{prefix}.level_show"},
+                {"type": "value", "rect": [200, y + 62, 300, 33], "text": "EXP ", "text_scale": 4,
+                 "color": MUTED, "bind": f"{prefix}.exp", "group": True, "group_sep": ",",
+                 "need_bind": f"{prefix}.exp_show"},
+            ]
+        magic, ailments = (104, 140 if pitch == 200 else 126) if has_levels else (62, 104)
         widgets += [
-            label([72, y + 10, 420, 42], 5, bind_text=f"{prefix}.name", wrap_width=420, max_lines=1,
-                  fit_text=True, text_min_scale=3, **present),
-            {"type": "value", "rect": [72, y + 62, 200, 33], "text": "Lv ", "text_scale": 4,
-             "color": MUTED, "bind": f"{prefix}.level", "need_bind": f"{prefix}.level_show"},
-            {"type": "value", "rect": [200, y + 62, 300, 33], "text": "EXP ", "text_scale": 4,
-             "color": MUTED, "bind": f"{prefix}.exp", "group": True, "group_sep": ",",
-             "need_bind": f"{prefix}.exp_show"},
-            label([72, y + 104, 420, 25], 3, bind_text=f"{prefix}.mp", color=MANA, wrap_width=420,
+            label([72, y + magic, 420, 25], 3, bind_text=f"{prefix}.mp", color=MANA, wrap_width=420,
                   max_lines=1, fit_text=True, text_min_scale=2, need_bind=f"{prefix}.mp_show"),
-            label([72, y + (140 if pitch == 200 else 126), 420, 25], 3, bind_text=f"{prefix}.status", color=WARN,
+            label([72, y + ailments, 420, 25], 3, bind_text=f"{prefix}.status", color=WARN,
                   wrap_width=420, max_lines=1, fit_text=True, text_min_scale=2,
                   need_bind=f"{prefix}.ailing"),
             label([520, y + 12, 80, 33], 4, text="HP", color=MUTED, **present),
@@ -218,12 +261,25 @@ def party_page(game_name, version, party_size):
             ]
         widgets += [
             label([520, y + 86, 320, 25], 3, text="LEVEL UP", color=GOOD, need_bind=f"{prefix}.levelup"),
+            # experience still needed, in the same place; never drawn together with LEVEL UP
+            {"type": "value", "rect": [520, y + 86, 320, 25], "text": "Next ", "text_scale": 3,
+             "color": MUTED, "bind": f"{prefix}.next", "group": True, "group_sep": ",",
+             "need_bind": f"{prefix}.next_show"},
+            # the last HP change, for a moment: damage in red, healing in green
+            label([840, y + 86, 0, 33], 4, bind_text=f"{prefix}.hit", align="right", color=BAD,
+                  need_bind=f"{prefix}.hurt"),
+            label([840, y + 86, 0, 33], 4, bind_text=f"{prefix}.hit", align="right", color=GOOD,
+                  need_bind=f"{prefix}.healed"),
+            # in battle: Haste, Protect and the other helpful conditions
+            label([520, y + 114, 320, 25], 3, bind_text=f"{prefix}.buffs", color=GOOD, wrap_width=320,
+                  max_lines=1, fit_text=True, text_min_scale=2, need_bind=f"{prefix}.buffs_show"),
             # HP as a share of maximum, one point a second, two minutes across
             label([868, y + 10, 300, 25], 3, text="HP, last two minutes", color=MUTED, **present),
             {"type": "chart", "id": f"hp_history_{slot}", "rect": [868, y + 40, 308, tall - 56],
              "bind": f"{prefix}.pct", "samples": 120, "interval_ms": 1000, "style": "line",
              "min": 0, "max": 100, "bg": TRACK, "color": GOOD, **present},
         ]
+    widgets += loader_status()
     return {"id": "party", "title": "Party", "widgets": widgets}
 
 
@@ -231,6 +287,8 @@ def log_page(game_name, version):
     """Every kind of enemy met this session: two columns of cards, in the order met."""
     widgets = header(game_name, "log") + [
         label([40, 92, 700, 33], 4, text="Enemies met this session", color=MUTED),
+        label([1200, 98, 0, 25], 3, text=f"v{version}", align="right", color=MUTED),
+        *waiting_status(),
         label([620, 480, 0, 42], 5, text="No enemies met yet", align="center", color=MUTED,
               need_bind="log.none"),
     ]
@@ -249,9 +307,10 @@ def log_page(game_name, version):
         ]
     widgets.append(label([40, 968, 700, 25], 3, color=MUTED, need_bind="!@flag:details",
                          text="Levels and weaknesses show with Enemy details on."))
-    widgets.append(label([1200, 68 + 24, 0, 25], 3, color=WARN, align="right", need_bind="log.full",
-                         text="The list is full; newer kinds are not added.   "))
+    widgets.append(label([40, 1004, 700, 25], 3, color=WARN, need_bind="log.full",
+                         text="The list is full; newer kinds are not added."))
     widgets += details_switch()
+    widgets += loader_status()
     return {"id": "log", "title": "Enemies", "widgets": widgets}
 
 
@@ -313,28 +372,41 @@ def party_row(slot, roomy):
               need_bind=f"{prefix}.mp_show"),
         label([1176, y + magic, 0, 25], 3, text="LOW", align="right", color=WARN,
               need_bind=f"{prefix}.low"),
-        label([808, y + ail, 240, 25], 3, bind_text=f"{prefix}.status", color=WARN,
-              wrap_width=240, max_lines=1, fit_text=True, text_min_scale=2,
+        label([808, y + ail, 228, 25], 3, bind_text=f"{prefix}.status", color=WARN,
+              wrap_width=228, max_lines=1, fit_text=True, text_min_scale=2,
               need_bind=f"{prefix}.ailing"),
+        # LEVEL UP or, in battle, the first helpful condition and how many more
         label([1176, y + ail, 0, 25], 3, text="LEVEL UP", align="right", color=GOOD,
               need_bind=f"{prefix}.levelup"),
+        label([1176, y + ail, 0, 25], 3, bind_text=f"{prefix}.buffs_short", align="right", color=GOOD,
+              wrap_width=120, max_lines=1, fit_text=True, text_min_scale=2,
+              need_bind=f"{prefix}.buffs_show"),
     ]
     return widgets
 
 
 def enemy_row(slot):
     """Name, HP numbers and bar, and one line for ailments and optional details.
-    The numbers and bar turn amber at a quarter of maximum HP or less."""
+    The numbers and bar turn amber at a quarter of maximum HP or less. The
+    last HP change sits between the name and the numbers, clear of both even
+    for a boss with five-digit HP ("65535 / 65535") and a six-digit change."""
     prefix = f"enemy.{slot}"
     x, top, side = MAP
     y = top + 6 + slot * 77
-    alive, down = {"need_bind": f"{prefix}.alive"}, {"need_bind": f"{prefix}.down"}
-    return (themed([x + 8, y, side - 16, 72], RAISED, f"{prefix}.present", framed=False) +
-            themed([x + 8, y, side - 16, 72], TARGET, f"{prefix}.target", framed=False) + [
+    down = {"need_bind": f"{prefix}.down"}
+    # The targeted row keeps the raised fill, so its red and amber text stays
+    # readable, and gets a thick frame in the target colour instead.
+    target = [{"type": "rect", "rect": [x + 8, y, side - 16, 72], "bg": theme[RAISED], "color": theme[TARGET],
+               "frame": 4, "need_bind": f"{prefix}.target", **only(index)}
+              for index, theme in enumerate(THEMES)]
+    return (themed([x + 8, y, side - 16, 72], RAISED, f"{prefix}.present", framed=False) + target + [
         {**box([x + 8, y, 10, 72], WARN, f"{prefix}.target"), "pulse": True},
-        label([x + 30, y + 4, 380, 33], 4, bind_text=f"{prefix}.name", wrap_width=380,
-              max_lines=1, fit_text=True, **alive),
-        label([x + 30, y + 4, 380, 33], 4, bind_text=f"{prefix}.name", wrap_width=380,
+        # the name: a boss's in the place colour, any other in ink; exactly one draws
+        label([x + 30, y + 4, 320, 33], 4, bind_text=f"{prefix}.name", wrap_width=320,
+              max_lines=1, fit_text=True, need_bind=f"{prefix}.plain_alive"),
+        label([x + 30, y + 4, 320, 33], 4, bind_text=f"{prefix}.name", wrap_width=320,
+              max_lines=1, fit_text=True, color=PLACE, need_bind=f"{prefix}.boss_alive"),
+        label([x + 30, y + 4, 320, 33], 4, bind_text=f"{prefix}.name", wrap_width=320,
               max_lines=1, fit_text=True, color=MUTED, **down),
         {"type": "value", "rect": [x + side - 24, y + 4, 0, 33], "text_scale": 4, "color": INK,
          "align": "right", "bind": f"{prefix}.roll", "max_bind": f"{prefix}.max_hp",
@@ -342,9 +414,9 @@ def enemy_row(slot):
         {"type": "value", "rect": [x + side - 24, y + 4, 0, 33], "text_scale": 4, "color": WARN,
          "align": "right", "bind": f"{prefix}.roll", "max_bind": f"{prefix}.max_hp",
          "max_sep": " / ", "need_bind": f"{prefix}.low"},
-        label([x + side - 200, y + 4, 0, 33], 4, bind_text=f"{prefix}.hit", align="right",
+        label([x + side - 240, y + 4, 0, 33], 4, bind_text=f"{prefix}.hit", align="right",
               color=BAD, need_bind=f"{prefix}.hurt"),
-        label([x + side - 200, y + 4, 0, 33], 4, bind_text=f"{prefix}.hit", align="right",
+        label([x + side - 240, y + 4, 0, 33], 4, bind_text=f"{prefix}.hit", align="right",
               color=GOOD, need_bind=f"{prefix}.healed"),
         label([x + side - 24, y + 4, 0, 33], 4, text="Defeated", align="right", color=MUTED, **down),
         {"type": "bar", "rect": [x + 30, y + 39, side - 54, 8], "bind": f"{prefix}.bar",
@@ -370,8 +442,9 @@ def landmark(slot):
     ]
 
 
-def live_manifest(title_id, name, game_name, module, party_size, version, theme=0):
-    """Create the UI only after a verified build and compiled module exist."""
+def live_manifest(title_id, name, game_name, module, party_size, version, theme=0, has_levels=True):
+    """Create the UI only after a verified build and compiled module exist.
+    has_levels is false for a game without character levels (FF II)."""
     if not module.get("build_ids") or "android-arm64-v8a" not in module.get("libraries", {}):
         raise ValueError("A verified build ID and Android module are required")
     x, top, side = MAP
@@ -379,7 +452,10 @@ def live_manifest(title_id, name, game_name, module, party_size, version, theme=
 
     widgets = header(game_name, "field")
     widgets += [
-        label([x, 92, side, 33], 4, text="Minimap", color=MUTED, need_bind="!battle.active"),
+        # the map's own title (a floor or a town), else "Minimap"; also when no module runs
+        label([x, 92, side, 33], 4, text="Minimap", color=MUTED, need_bind="!map.title_or_battle"),
+        label([x, 92, 240, 33], 4, bind_text="map.title", wrap_width=240, max_lines=1, fit_text=True,
+              text_min_scale=3, need_bind="map.title_show"),
         # how the fight opened, and whether the party can run
         label([x + side, 96, 0, 25], 3, bind_text="battle.opening", align="right", color=WARN,
               need_bind="battle.opening_show"),
@@ -409,6 +485,13 @@ def live_manifest(title_id, name, game_name, module, party_size, version, theme=
     widgets += [label([x + side, 96, 0, 25], 3, text=text, align="right", color=MUTED,
                       need_bind="minimap.ready", hide_bind="map.level", keep_min=level, keep_max=level)
                 for level, text in enumerate(("Tap the map to zoom", "Zoom 1 of 2", "Zoom 2 of 2"))]
+    # Parked vehicles: white squares in a fixed colour, like the landmarks, and
+    # drawn before them: a vehicle by a town never hides whether the town was
+    # visited. The legend names them under the map; the name line under the
+    # map names the nearest one.
+    widgets += [{"type": "rect", "rect": [cx - 7, cy - 7, 14, 14], "bg": VEHICLE, "color": "#FF101010",
+                 "frame": 2, "x_bind": f"veh.{slot}.x", "y_bind": f"veh.{slot}.y",
+                 "need_bind": f"veh.{slot}.show"} for slot in range(VEHICLE_SLOTS)]
     for slot in range(LANDMARK_SLOTS):
         widgets.extend(landmark(slot))
     # where the party has just walked: small dots, cleared on every map change
@@ -442,6 +525,10 @@ def live_manifest(title_id, name, game_name, module, party_size, version, theme=
               need_bind="landmark.chests_known"),
         label([x, 912, side, 25], 3, bind_text="landmark.shops", color=PLACE, wrap_width=side,
               max_lines=1, fit_text=True, need_bind="landmark.shops_known"),
+        # The legend row above is full, so the vehicles' entry takes the shop
+        # line while there is a vehicle on the map and no shop line to show.
+        {**box([x, 918, 14, 14], VEHICLE, "vehicle.any"), **SHOPLESS},
+        label([x + 22, 912, 150, 25], 3, text="Vehicle", color=MUTED, need_bind="vehicle.any", **SHOPLESS),
     ]
     # Battle: this panel covers the map area until the battle ends.
     widgets += themed([x, top, side, side], PANEL, "battle.active")
@@ -480,12 +567,7 @@ def live_manifest(title_id, name, game_name, module, party_size, version, theme=
               need_bind="recap.show"),
     ]
     widgets += details_switch()
-    widgets += [
-        label([40, 1014, 1160, 25], 3, text="Companion loader error", color=WARN,
-              need_bind="module_error"),
-        label([40, 1042, 1160, 36], 2, bind_text="module_error_message", wrap_width=1160,
-              max_lines=2, need_bind="module_error"),
-    ]
+    widgets += loader_status()
 
     return {
         "format": 1, "name": name, "title_id": title_id, "min_runtime": 25,
@@ -509,6 +591,6 @@ def live_manifest(title_id, name, game_name, module, party_size, version, theme=
         # every 20 seconds the totals the module publishes are stored in the saved switches
         "enforce": [{"action": f"keep_{flag}", "every_ms": 20000} for flag in LIFETIME],
         "pages": [{"id": "field", "title": "Map, battle and party", "widgets": widgets},
-                  party_page(game_name, version, party_size),
+                  party_page(game_name, version, party_size, has_levels),
                   stats_page(game_name, version), log_page(game_name, version), off_page()],
     }
