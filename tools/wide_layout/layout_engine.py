@@ -149,6 +149,8 @@ def classify(w: dict[str, Any], canvas_w: int = W) -> tuple[int, bool]:
         return HARD, can_contain
     if t == "image":
         if w.get("fill") in ("slice", "tile"):
+            if rh > 0 and 0.8 <= rw / rh <= 1.25 and max(rw, rh) <= 200:
+                return HARD, True      # square frame around an icon: keep it square
             return FREE, True
         ratio = rw / rh
         dynamic = bool(w.get("src_bind")) and not w.get("src") and rw < 0.9 * canvas_w

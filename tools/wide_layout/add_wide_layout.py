@@ -836,15 +836,26 @@ def process_package(pkg_name: str, write: bool = True) -> dict[str, Any]:
     indent = detect_indent(raw)
     src = json.loads(raw)
     updated = apply_wide_layout(pkg_name, src)
-    if write:
+    if write and updated != json.loads(raw):   # unchanged content: keep the file's own format
         if is_compact:
             text = json.dumps(updated, separators=(",", ":"), ensure_ascii=False) + "\n"
         else:
             text = json.dumps(updated, indent=indent, ensure_ascii=False) + "\n"
             if len(text.encode("utf-8")) > 3_500_000:
                 text = json.dumps(updated, separators=(",", ":"), ensure_ascii=False) + "\n"
+        if not raw.endswith("\n"):
+            text = text.rstrip("\n")
         mp.write_text(text, encoding="utf-8")
+        gen = NATIVE_FORMAT_GENERATORS.get(pkg_name)
+        if gen:   # the generator writes its own line layout (and calls apply_wide_layout itself)
+            subprocess.run([sys.executable, str(ROOT / gen)], check=True, capture_output=True)
     return updated
+
+
+# Packages whose generator writes a custom JSON line layout that json.dumps cannot reproduce.
+NATIVE_FORMAT_GENERATORS = {
+    "XenobladeChronicles3": "tools/xenoblade-chronicles-3/gen_manifest.py",
+}
 
 
 def check_package(pkg_name: str, ref: str = "origin/main") -> list[str]:
