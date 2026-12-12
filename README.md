@@ -64,6 +64,11 @@ This repository holds the companion source code, packages, documentation and scr
 | 44 | [The Legend of Zelda: Tears of the Kingdom Purah Pad](#the-legend-of-zelda-tears-of-the-kingdom-purah-pad) | `0100F2C0115B6000` | 1.2.0, 1.4.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/tears-of-the-kingdom-purah-pad-1.0.0-sickops.2) | ⭐<br><a href="https://ko-fi.com/sickops"><img src="https://img.shields.io/badge/Sickops-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Support Sickops on Ko-fi"></a> |
 | 45 | [Xenoblade Chronicles 3](#xenoblade-chronicles-3) | `010074F013262000` | 2.2.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/xenoblade-chronicles-3-1.0.0) | ⭐<br><a href="https://github.com/arlomonroe"><img src="https://img.shields.io/badge/arlomonroe-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="arlomonroe"></a> |
 | 46 | [FINAL FANTASY VI (Pixel Remaster)](#final-fantasy-vi-pixel-remaster) | `0100AA001415E000` | update v458752 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-vi-pixel-remaster-1.0.1) | ⭐<br><a href="https://github.com/blocker-3"><img src="https://img.shields.io/badge/blocker--3-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="blocker-3"></a> |
+| 47 | [FINAL FANTASY I (Pixel Remaster)](#final-fantasy-i-v-pixel-remaster) | `01000EA014150000` | update v262144 | pull request | ⭐<br><a href="https://github.com/SeverusQT"><img src="https://img.shields.io/badge/SeverusQT-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="SeverusQT"></a> |
+| 48 | [FINAL FANTASY II (Pixel Remaster)](#final-fantasy-i-v-pixel-remaster) | `01006B7014156000` | update v196608 | pull request | ⭐<br><a href="https://github.com/SeverusQT"><img src="https://img.shields.io/badge/SeverusQT-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="SeverusQT"></a> |
+| 49 | [FINAL FANTASY III (Pixel Remaster)](#final-fantasy-i-v-pixel-remaster) | `01002E2014158000` | update v196608 | pull request | ⭐<br><a href="https://github.com/SeverusQT"><img src="https://img.shields.io/badge/SeverusQT-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="SeverusQT"></a> |
+| 50 | [FINAL FANTASY IV (Pixel Remaster)](#final-fantasy-i-v-pixel-remaster) | `01004B301415A000` | update v262144 | pull request | ⭐<br><a href="https://github.com/SeverusQT"><img src="https://img.shields.io/badge/SeverusQT-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="SeverusQT"></a> |
+| 51 | [FINAL FANTASY V (Pixel Remaster)](#final-fantasy-i-v-pixel-remaster) | `0100AA201415C000` | update v327680 | pull request | ⭐<br><a href="https://github.com/SeverusQT"><img src="https://img.shields.io/badge/SeverusQT-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="SeverusQT"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1563,6 +1568,52 @@ A status page for the second screen (with battle input: tap a command, spell, it
 
 The companion ships no game art or text: the waiting page's illustration and the map pictures come from your own game at run time. Its Fira Sans font is under the SIL OFL 1.1.
 Contributed by [blocker-3](https://github.com/blocker-3). Code: GPL-3.0-or-later. [Build and test](packages/FinalFantasyVI/README.md)
+
+</details>
+
+---
+
+<a id="final-fantasy-i-v-pixel-remaster"></a>
+
+## FINAL FANTASY I-V (Pixel Remaster)
+
+<details>
+<summary>Details</summary>
+
+Five companions, one package per game · companion 2.2.0 · min_runtime 25 (Peanuts Native runtime numbering)
+
+| Game | Title ID | Game update | Build |
+|---|---|---|---|
+| FINAL FANTASY I | `01000EA014150000` | v262144 | `6B0BD4F481C41149` |
+| FINAL FANTASY II | `01006B7014156000` | v196608 | `C3E3F12D5C46367D` |
+| FINAL FANTASY III | `01002E2014158000` | v196608 | `A2FD98846A80B591` |
+| FINAL FANTASY IV | `01004B301415A000` | v262144 | `820F132913929855` |
+| FINAL FANTASY V | `0100AA201415C000` | v327680 | `398E519CEA82A9BD` |
+
+**The pictures below are PC renderings of the pages with test data. They are not device screenshots.**
+
+| Town map | Zoomed map | Battle |
+|:---:|:---:|:---:|
+| <img src="screenshots/final-fantasy-i-v/map-town.png" width="300" alt="FINAL FANTASY I: Town map (PC rendering, test data)"> | <img src="screenshots/final-fantasy-i-v/map-zoom.png" width="300" alt="FINAL FANTASY I: Zoomed map (PC rendering, test data)"> | <img src="screenshots/final-fantasy-i-v/battle.png" width="300" alt="FINAL FANTASY I: Battle (PC rendering, test data)"> |
+
+| World map with vehicles | Party (FINAL FANTASY IV) | Stats |
+|:---:|:---:|:---:|
+| <img src="screenshots/final-fantasy-i-v/map-world.png" width="300" alt="FINAL FANTASY I: World map with vehicle squares, made-up map picture (PC rendering, test data)"> | <img src="screenshots/final-fantasy-i-v/party.png" width="300" alt="FINAL FANTASY IV: Party, five members in battle (PC rendering, test data)"> | <img src="screenshots/final-fantasy-i-v/stats.png" width="300" alt="FINAL FANTASY I: Stats (PC rendering, test data)"> |
+
+| Themes |
+|:---:|
+| <img src="screenshots/final-fantasy-i-v/themes.png" width="640" alt="FINAL FANTASY I: Classic, Crystal and Tower themes (PC rendering, test data)"> |
+
+A map, battle and party panel for the second screen, the same for all five games. The Map page shows the game's own minimap inside towns and dungeons (read back from the GPU with the runtime's texture readback) or the world map (decoded from your own game files), with a red marker that glides with the party, a short trail and, on the world map, squares for places, exits and gates with a "Visited n of m" count; the place the party is next to or inside is named with its shop types and chest count. Tap the map to zoom in two steps; zoomed, it follows the party. Beside the map, one row per party member shows name, level, HP numbers and bar, magic (MP, or spell charges in I and III) and ailments, with low HP in amber and KO in red. In a fight the map panel becomes an enemy list by itself and returns afterwards: up to nine enemies, each instance separate, with HP numbers and bars, ailments, hit numbers, a highlight on the targeted enemy, how the fight opened ("Preemptive strike", "Back attack", "Enemies strike first", "No escape") and a fight summary. An **Enemy details** switch (off by default) adds enemy level, attack, defence, weaknesses and resistances, and a Danger bar for the next random encounter. Three more tabs: Party (a wide card per member with experience and a two-minute HP chart), Stats (session records, the last four fights, all-time totals kept between sessions, and a Screen off button) and Enemies (every kind met this session, up to fourteen). Nine colour themes; each game starts on its own and the choice is kept.
+
+- **How it works.** Each module reads the game's own managers and data tables from memory and writes nothing to the game: no memory writes, no guest helper, no button presses, no save data. Each package works with one exact game build (table above); on any other build the module does not load.
+- **Scrolling town map (2.1.0).** On a town or dungeon larger than the game's 34-tile minimap window, the fetched pictures are stitched into one picture of the whole map and the page slides a window over it, instead of jumping twice a second.
+- **New in 2.2.0.** A boss tag in the enemy list, buffs (Haste, Protect, Shell and others) beside each member in battle, experience to the next level on the Party page (once the game has worked it out, for example in its status menu), the place name above the map in towns and dungeons, white squares for parked ships and other vehicles on the world map, a readable highlight on the targeted enemy in every theme, the same loading and error lines on every page, a tidier Party page that also shows each member's last HP change (FINAL FANTASY II's cards have no Lv or EXP line), and no blank flash when a small map's picture changes.
+- **Limits.** Maximum HP leaves out passive ability bonuses. Enemy attack and defence are the table values. The Danger bar is a gauge, not a step count. FINAL FANTASY II has no levels or experience, so neither is shown. The module's own labels are in English.
+- **Compatibility.** Host tested: Peanuts Native 0.2.0 on an AYN Thor. Only FINAL FANTASY I has run on the device (companion 0.4.0, 1.0.0 and 2.0.0). Versions 2.1.0 (stitched scrolling town map) and 2.2.0 are tested on a PC only, against simulated game memory. FINAL FANTASY II, III, IV and V have never run on a device. Not tested on Eden Duo.
+
+The companions ship no game art or text: the minimap is read from the running game, the world map from your own game files, and names from game memory. The per-game headers hold only build IDs, field offsets, enum numbers, checksums and, for II to V, a short numeric map-ID-to-picture table, all generated from the contributor's own game files.
+Contributed by [SeverusQT](https://github.com/SeverusQT). Code: GPL-3.0-or-later. Build and test: [I](packages/FinalFantasyI/README.md) · [II](packages/FinalFantasyII/README.md) · [III](packages/FinalFantasyIII/README.md) · [IV](packages/FinalFantasyIV/README.md) · [V](packages/FinalFantasyV/README.md) · [tools](tools/ffpr/README.md)
 
 </details>
 

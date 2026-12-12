@@ -18,6 +18,7 @@
 | `za/` | Pokémon Legends: Z-A manifest, Android package, and guest load-plan generators. See [the build guide](za/README.md). |
 | `chained-echoes/` | Chained Echoes page generator. |
 | `xenoblade-chronicles-3/` | Xenoblade Chronicles 3 manifest generator and format-2 guest load-plan builder. See [`packages/XenobladeChronicles3/README.md`](../packages/XenobladeChronicles3/README.md). |
+| `ffpr/` | FINAL FANTASY I-V (Pixel Remaster): build, test and packaging script, page generator and offset generators. See [`ffpr/README.md`](ffpr/README.md). |
 
 ## Requirements
 
