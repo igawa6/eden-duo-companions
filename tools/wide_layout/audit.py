@@ -18,6 +18,7 @@ Findings:
   copies      outline / shadow copies of one label moved by different amounts
   stretch     a stretch-filled picture's aspect ratio changed by more than 4 % (info)
   unused      the page's content just moved without using the extra width (info)
+  nofill      a visibility group spanning most of the 8:7 width gains < 150 px in 4:3 (info)
 """
 
 from __future__ import annotations
@@ -32,7 +33,7 @@ import layout_engine as E  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 CHECKS = ("overlap", "flip", "split", "escape", "offcanvas", "copies")
-INFO = ("stretch", "unused")
+INFO = ("stretch", "unused", "nofill")
 
 
 def gate(w: dict[str, Any]) -> str:
@@ -56,7 +57,9 @@ def audit_page(page: dict[str, Any]) -> dict[str, list[str]]:
     # x_bind / y_bind widgets are drawn at rect + a module value: their rect is not a position
     ws = [(i, w) for i, w in enumerate(page.get("widgets", []))
           if isinstance(w.get("rect"), list) and len(w["rect"]) == 4
-          and not w.get("x_bind") and not w.get("y_bind")]
+          and not w.get("x_bind") and not w.get("y_bind")
+          and not (isinstance(w.get("rect_alt"), list) and w["rect_alt"][0] <= E.HIDE_X)
+          and not w["rect"][0] <= E.HIDE_X]
     old = {i: extent(w, w["rect"]) for i, w in ws}
     new = {i: extent(w, w.get("rect_alt", w["rect"])) for i, w in ws}
     by_gate: dict[str, list[int]] = {}
@@ -98,7 +101,8 @@ def audit_page(page: dict[str, Any]) -> dict[str, list[str]]:
                     if pw["type"] in ("label", "value") or pw["rect"][2] <= 0:
                         continue
                     inside_o = po[0] - 1 <= co[0] and co[1] <= po[1] + 1 and po[2] - 1 <= co[2] and co[3] <= po[3] + 1
-                    if inside_o and (po[1] - po[0]) > (co[1] - co[0]):
+                    really = min(po[1], co[1]) - max(po[0], co[0]) >= 1 or co[1] - co[0] == 0
+                    if inside_o and really and (po[1] - po[0]) > (co[1] - co[0]):
                         inside_n = pn[0] - 2 <= cn[0] and cn[1] <= pn[1] + 2
                         if not inside_n:
                             out["escape"].append(f"{label(c)} out of {label(p)}")
@@ -109,8 +113,10 @@ def audit_page(page: dict[str, Any]) -> dict[str, list[str]]:
                 if ov_o <= 0:
                     gap_o = max(ao[0], bo[0]) - min(ao[1], bo[1])
                     gap_n = max(an[0], bn[0]) - min(an[1], bn[1])
+                    ra_, rb_ = wa["rect"], wb["rect"]
+                    cells = (ra_[2], ra_[3]) == (rb_[2], rb_[3]) or min(ra_[2], rb_[2]) <= 2
                     if gap_o <= 1 and gap_n > gap_o + 2 and wa["type"] not in ("label", "value") \
-                            and wb["type"] not in ("label", "value"):
+                            and wb["type"] not in ("label", "value") and not cells:
                         out["split"].append(f"{label(a)} | {label(b)}")
                 if ov_o <= 0 and (ao[0] + ao[1]) != (bo[0] + bo[1]):
                     before_o = (ao[0] + ao[1]) < (bo[0] + bo[1])
@@ -132,6 +138,29 @@ def audit_page(page: dict[str, Any]) -> dict[str, list[str]]:
                     db = wmap[b].get("rect_alt", rb)[0] - rb[0]
                     if da != db:
                         out["copies"].append(f"{label(a)} dx {da} vs {label(b)} dx {db}")
+
+    # nofill: per visibility group (need_bind etc.), content spanning >= 70% of the 8:7 width
+    # should gain most of the extra width. Twins count with their 4:3 place.
+    groups: dict[str, tuple[list, list]] = {}
+    for w in page.get("widgets", []):
+        r = w.get("rect")
+        if not isinstance(r, list) or len(r) != 4 or w.get("x_bind") or w["type"] in ("label", "value"):
+            continue
+        ra = w.get("rect_alt", r)
+        g = groups.setdefault(gate(w), ([], []))
+        if r[0] > E.HIDE_X and r[2] < 0.9 * E.W:
+            e = extent(w, r)
+            g[0].append((e[0], e[1]))
+        if ra[0] > E.HIDE_X and ra[2] < 0.9 * E.W_WIDE:
+            e = extent(w, ra)
+            g[1].append((e[0], e[1]))
+    for g, (os_, ns_) in groups.items():
+        if len(os_) < 3 or not ns_:
+            continue
+        o0, o1 = min(a for a, _ in os_), max(b for _, b in os_)
+        n0, n1 = min(a for a, _ in ns_), max(b for _, b in ns_)
+        if (o1 - o0) >= 0.7 * E.W and (n1 - n0) - (o1 - o0) < 150:
+            out["nofill"].append(f"{g[:60]} {o0:.0f}..{o1:.0f} -> {n0:.0f}..{n1:.0f}")
 
     # unused width: content (excluding page-wide backdrops) only moved
     content = [i for i, w in ws if w["rect"][2] < 0.9 * E.W and w["type"] not in ("label", "value")]

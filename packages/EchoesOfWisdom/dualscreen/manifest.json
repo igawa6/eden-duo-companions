@@ -6461,7 +6461,30 @@
           "src": "module:echoes/assets/cell/142/142",
           "id": "echo_equipment_piece_5_{i}",
           "rect_alt": [
-            26,
+            -20000,
+            122,
+            142,
+            142
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            122,
+            142,
+            142
+          ],
+          "repeat": 512,
+          "repeat_bind": "echo.inspect.count",
+          "repeat_cols": 5,
+          "repeat_dx": 185,
+          "repeat_row_dy": 154,
+          "scroll": "inspect_equipment",
+          "need_bind": "echo.inspect.populated",
+          "src": "module:echoes/assets/cell/142/142",
+          "rect_alt": [
+            42,
             122,
             142,
             142
@@ -6485,7 +6508,30 @@
           "src_bind": "echo.inspect.cell.{i}.icon",
           "id": "echo_equipment_piece_6_{i}",
           "rect_alt": [
-            35,
+            -20000,
+            135,
+            124,
+            124
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            135,
+            124,
+            124
+          ],
+          "repeat": 512,
+          "repeat_bind": "echo.inspect.count",
+          "repeat_cols": 5,
+          "repeat_dx": 185,
+          "repeat_row_dy": 154,
+          "scroll": "inspect_equipment",
+          "need_bind": "echo.inspect.populated",
+          "src_bind": "echo.inspect.cell.{i}.icon",
+          "rect_alt": [
+            51,
             135,
             124,
             124
@@ -6509,9 +6555,32 @@
           "src_bind": "echo.inspect.cell.{i}.cost",
           "id": "echo_equipment_piece_7_{i}",
           "rect_alt": [
-            12,
+            -20000,
             106,
             170,
+            73
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            106,
+            170,
+            73
+          ],
+          "repeat": 512,
+          "repeat_bind": "echo.inspect.count",
+          "repeat_cols": 5,
+          "repeat_dx": 185,
+          "repeat_row_dy": 154,
+          "scroll": "inspect_equipment",
+          "need_bind": "echo.inspect.populated",
+          "src_bind": "echo.inspect.cell.{i}.cost",
+          "rect_alt": [
+            12,
+            106,
+            201,
             73
           ]
         },
@@ -6533,7 +6602,30 @@
           "src": "module:echoes/assets/cursor/142/142",
           "id": "echo_equipment_piece_8_{i}",
           "rect_alt": [
-            26,
+            -20000,
+            122,
+            142,
+            142
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            122,
+            142,
+            142
+          ],
+          "repeat": 512,
+          "repeat_bind": "echo.inspect.count",
+          "repeat_cols": 5,
+          "repeat_dx": 185,
+          "repeat_row_dy": 154,
+          "scroll": "inspect_equipment",
+          "need_bind": "echo.inspect.cell.{i}.selected",
+          "src": "module:echoes/assets/cursor/142/142",
+          "rect_alt": [
+            42,
             122,
             142,
             142
@@ -6557,7 +6649,30 @@
           "src_bind": "echo.inspect.cell.{i}.quantity_src",
           "id": "echo_equipment_piece_9_{i}",
           "rect_alt": [
-            64,
+            -20000,
+            214,
+            100,
+            48
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            214,
+            100,
+            48
+          ],
+          "repeat": 512,
+          "repeat_bind": "echo.inspect.count",
+          "repeat_cols": 5,
+          "repeat_dx": 185,
+          "repeat_row_dy": 154,
+          "scroll": "inspect_equipment",
+          "need_bind": "echo.inspect.populated",
+          "src_bind": "echo.inspect.cell.{i}.quantity_src",
+          "rect_alt": [
+            80,
             214,
             100,
             48
@@ -6581,7 +6696,30 @@
           "src_bind": "echo.inspect.cell.{i}.favorite",
           "id": "echo_equipment_piece_10_{i}",
           "rect_alt": [
-            28,
+            -20000,
+            208,
+            48,
+            48
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            208,
+            48,
+            48
+          ],
+          "repeat": 512,
+          "repeat_bind": "echo.inspect.count",
+          "repeat_cols": 5,
+          "repeat_dx": 185,
+          "repeat_row_dy": 154,
+          "scroll": "inspect_equipment",
+          "need_bind": "echo.inspect.populated",
+          "src_bind": "echo.inspect.cell.{i}.favorite",
+          "rect_alt": [
+            44,
             208,
             48,
             48
@@ -6605,7 +6743,30 @@
           "src_bind": "echo.inspect.cell.{i}.equipped_icon",
           "id": "echo_equipment_piece_11_{i}",
           "rect_alt": [
-            104,
+            -20000,
+            200,
+            64,
+            64
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            200,
+            64,
+            64
+          ],
+          "repeat": 512,
+          "repeat_bind": "echo.inspect.count",
+          "repeat_cols": 5,
+          "repeat_dx": 185,
+          "repeat_row_dy": 154,
+          "scroll": "inspect_equipment",
+          "need_bind": "echo.inspect.cell.{i}.equipped",
+          "src_bind": "echo.inspect.cell.{i}.equipped_icon",
+          "rect_alt": [
+            120,
             200,
             64,
             64
@@ -6631,7 +6792,32 @@
           "on_tap": "inspect",
           "tap_enabled_bind": "echo.inspect.input",
           "rect_alt": [
-            26,
+            -20000,
+            122,
+            142,
+            142
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            122,
+            142,
+            142
+          ],
+          "repeat": 512,
+          "repeat_bind": "echo.inspect.count",
+          "repeat_cols": 5,
+          "repeat_dx": 185,
+          "repeat_row_dy": 154,
+          "scroll": "inspect_equipment",
+          "need_bind": "echo.inspect.populated",
+          "payload": "$echo.inspect.cell.{i}.token",
+          "on_tap": "inspect",
+          "tap_enabled_bind": "echo.inspect.input",
+          "rect_alt": [
+            42,
             122,
             142,
             142
@@ -7112,7 +7298,30 @@
           "src": "module:echoes/assets/cell/142/142",
           "id": "echo_items_piece_5_{i}",
           "rect_alt": [
-            26,
+            -20000,
+            122,
+            142,
+            142
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            122,
+            142,
+            142
+          ],
+          "repeat": 512,
+          "repeat_bind": "echo.inspect.count",
+          "repeat_cols": 5,
+          "repeat_dx": 185,
+          "repeat_row_dy": 154,
+          "scroll": "inspect_items",
+          "need_bind": "echo.inspect.populated",
+          "src": "module:echoes/assets/cell/142/142",
+          "rect_alt": [
+            42,
             122,
             142,
             142
@@ -7136,7 +7345,30 @@
           "src_bind": "echo.inspect.cell.{i}.icon",
           "id": "echo_items_piece_6_{i}",
           "rect_alt": [
-            35,
+            -20000,
+            135,
+            124,
+            124
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            135,
+            124,
+            124
+          ],
+          "repeat": 512,
+          "repeat_bind": "echo.inspect.count",
+          "repeat_cols": 5,
+          "repeat_dx": 185,
+          "repeat_row_dy": 154,
+          "scroll": "inspect_items",
+          "need_bind": "echo.inspect.populated",
+          "src_bind": "echo.inspect.cell.{i}.icon",
+          "rect_alt": [
+            51,
             135,
             124,
             124
@@ -7160,9 +7392,32 @@
           "src_bind": "echo.inspect.cell.{i}.cost",
           "id": "echo_items_piece_7_{i}",
           "rect_alt": [
-            12,
+            -20000,
             106,
             170,
+            73
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            106,
+            170,
+            73
+          ],
+          "repeat": 512,
+          "repeat_bind": "echo.inspect.count",
+          "repeat_cols": 5,
+          "repeat_dx": 185,
+          "repeat_row_dy": 154,
+          "scroll": "inspect_items",
+          "need_bind": "echo.inspect.populated",
+          "src_bind": "echo.inspect.cell.{i}.cost",
+          "rect_alt": [
+            12,
+            106,
+            201,
             73
           ]
         },
@@ -7184,7 +7439,30 @@
           "src": "module:echoes/assets/cursor/142/142",
           "id": "echo_items_piece_8_{i}",
           "rect_alt": [
-            26,
+            -20000,
+            122,
+            142,
+            142
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            122,
+            142,
+            142
+          ],
+          "repeat": 512,
+          "repeat_bind": "echo.inspect.count",
+          "repeat_cols": 5,
+          "repeat_dx": 185,
+          "repeat_row_dy": 154,
+          "scroll": "inspect_items",
+          "need_bind": "echo.inspect.cell.{i}.selected",
+          "src": "module:echoes/assets/cursor/142/142",
+          "rect_alt": [
+            42,
             122,
             142,
             142
@@ -7208,7 +7486,30 @@
           "src_bind": "echo.inspect.cell.{i}.quantity_src",
           "id": "echo_items_piece_9_{i}",
           "rect_alt": [
-            64,
+            -20000,
+            214,
+            100,
+            48
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            214,
+            100,
+            48
+          ],
+          "repeat": 512,
+          "repeat_bind": "echo.inspect.count",
+          "repeat_cols": 5,
+          "repeat_dx": 185,
+          "repeat_row_dy": 154,
+          "scroll": "inspect_items",
+          "need_bind": "echo.inspect.populated",
+          "src_bind": "echo.inspect.cell.{i}.quantity_src",
+          "rect_alt": [
+            80,
             214,
             100,
             48
@@ -7232,7 +7533,30 @@
           "src_bind": "echo.inspect.cell.{i}.favorite",
           "id": "echo_items_piece_10_{i}",
           "rect_alt": [
-            28,
+            -20000,
+            208,
+            48,
+            48
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            208,
+            48,
+            48
+          ],
+          "repeat": 512,
+          "repeat_bind": "echo.inspect.count",
+          "repeat_cols": 5,
+          "repeat_dx": 185,
+          "repeat_row_dy": 154,
+          "scroll": "inspect_items",
+          "need_bind": "echo.inspect.populated",
+          "src_bind": "echo.inspect.cell.{i}.favorite",
+          "rect_alt": [
+            44,
             208,
             48,
             48
@@ -7256,7 +7580,30 @@
           "src_bind": "echo.inspect.cell.{i}.equipped_icon",
           "id": "echo_items_piece_11_{i}",
           "rect_alt": [
-            104,
+            -20000,
+            200,
+            64,
+            64
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            200,
+            64,
+            64
+          ],
+          "repeat": 512,
+          "repeat_bind": "echo.inspect.count",
+          "repeat_cols": 5,
+          "repeat_dx": 185,
+          "repeat_row_dy": 154,
+          "scroll": "inspect_items",
+          "need_bind": "echo.inspect.cell.{i}.equipped",
+          "src_bind": "echo.inspect.cell.{i}.equipped_icon",
+          "rect_alt": [
+            120,
             200,
             64,
             64
@@ -7282,7 +7629,32 @@
           "on_tap": "inspect",
           "tap_enabled_bind": "echo.inspect.input",
           "rect_alt": [
-            26,
+            -20000,
+            122,
+            142,
+            142
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            122,
+            142,
+            142
+          ],
+          "repeat": 512,
+          "repeat_bind": "echo.inspect.count",
+          "repeat_cols": 5,
+          "repeat_dx": 185,
+          "repeat_row_dy": 154,
+          "scroll": "inspect_items",
+          "need_bind": "echo.inspect.populated",
+          "payload": "$echo.inspect.cell.{i}.token",
+          "on_tap": "inspect",
+          "tap_enabled_bind": "echo.inspect.input",
+          "rect_alt": [
+            42,
             122,
             142,
             142
@@ -7819,7 +8191,30 @@
           "src": "module:echoes/assets/cell/128/128",
           "id": "echo_notebook_piece_8_{i}",
           "rect_alt": [
-            26,
+            -20000,
+            132,
+            128,
+            128
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            132,
+            128,
+            128
+          ],
+          "repeat": 512,
+          "repeat_bind": "echo.inspect.count",
+          "repeat_cols": 7,
+          "repeat_dx": 157,
+          "repeat_row_dy": 130,
+          "scroll": "inspect_notebook",
+          "need_bind": "echo.notebook.echoes",
+          "src": "module:echoes/assets/cell/128/128",
+          "rect_alt": [
+            39,
             132,
             128,
             128
@@ -7847,7 +8242,34 @@
           "tap_enabled_bind": "echo.inspect.input",
           "select_group": "echo_shortcuts",
           "rect_alt": [
-            26,
+            -20000,
+            132,
+            128,
+            128
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            132,
+            128,
+            128
+          ],
+          "repeat": 512,
+          "repeat_bind": "echo.inspect.count",
+          "repeat_cols": 7,
+          "repeat_dx": 157,
+          "repeat_row_dy": 130,
+          "scroll": "inspect_notebook",
+          "need_bind": "echo.notebook.echoes",
+          "src_bind": "echo.inspect.cell.{i}.icon",
+          "payload": "$echo.inspect.cell.{i}.token",
+          "on_tap": "inspect",
+          "tap_enabled_bind": "echo.inspect.input",
+          "select_group": "echo_shortcuts",
+          "rect_alt": [
+            39,
             132,
             128,
             128
@@ -7871,9 +8293,32 @@
           "src_bind": "echo.inspect.cell.{i}.cost",
           "id": "echo_notebook_piece_10_{i}",
           "rect_alt": [
-            14,
+            -20000,
             120,
             153,
+            66
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            120,
+            153,
+            66
+          ],
+          "repeat": 512,
+          "repeat_bind": "echo.inspect.count",
+          "repeat_cols": 7,
+          "repeat_dx": 157,
+          "repeat_row_dy": 130,
+          "scroll": "inspect_notebook",
+          "need_bind": "echo.notebook.echoes",
+          "src_bind": "echo.inspect.cell.{i}.cost",
+          "rect_alt": [
+            14,
+            120,
+            179,
             66
           ]
         },
@@ -7895,7 +8340,30 @@
           "src": "module:echoes/assets/cursor/128/128",
           "id": "echo_notebook_piece_11_{i}",
           "rect_alt": [
-            26,
+            -20000,
+            132,
+            128,
+            128
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            132,
+            128,
+            128
+          ],
+          "repeat": 512,
+          "repeat_bind": "echo.inspect.count",
+          "repeat_cols": 7,
+          "repeat_dx": 157,
+          "repeat_row_dy": 130,
+          "scroll": "inspect_notebook",
+          "need_bind": "echo.inspect.cell.{i}.echo_selected",
+          "src": "module:echoes/assets/cursor/128/128",
+          "rect_alt": [
+            39,
             132,
             128,
             128
@@ -7919,7 +8387,30 @@
           "src_bind": "echo.inspect.cell.{i}.favorite",
           "id": "echo_notebook_piece_12_{i}",
           "rect_alt": [
-            28,
+            -20000,
+            222,
+            36,
+            36
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            222,
+            36,
+            36
+          ],
+          "repeat": 512,
+          "repeat_bind": "echo.inspect.count",
+          "repeat_cols": 7,
+          "repeat_dx": 157,
+          "repeat_row_dy": 130,
+          "scroll": "inspect_notebook",
+          "need_bind": "echo.notebook.echoes",
+          "src_bind": "echo.inspect.cell.{i}.favorite",
+          "rect_alt": [
+            41,
             222,
             36,
             36
@@ -7943,7 +8434,30 @@
           "src_bind": "echo.inspect.cell.{i}.equipped_icon",
           "id": "echo_notebook_piece_13_{i}",
           "rect_alt": [
-            100,
+            -20000,
+            214,
+            48,
+            48
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            214,
+            48,
+            48
+          ],
+          "repeat": 512,
+          "repeat_bind": "echo.inspect.count",
+          "repeat_cols": 7,
+          "repeat_dx": 157,
+          "repeat_row_dy": 130,
+          "scroll": "inspect_notebook",
+          "need_bind": "echo.inspect.cell.{i}.echo_equipped",
+          "src_bind": "echo.inspect.cell.{i}.equipped_icon",
+          "rect_alt": [
+            113,
             214,
             48,
             48
@@ -7967,7 +8481,30 @@
           "src": "module:echoes/assets/cell/300/250",
           "id": "echo_notebook_piece_14_{i}",
           "rect_alt": [
-            108,
+            -20000,
+            132,
+            300,
+            250
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            132,
+            300,
+            250
+          ],
+          "repeat": 6,
+          "repeat_bind": "echo.inspect.count",
+          "repeat_cols": 3,
+          "repeat_dx": 371,
+          "repeat_row_dy": 260,
+          "scroll": "inspect_automatons",
+          "need_bind": "echo.notebook.machines",
+          "src": "module:echoes/assets/cell/300/250",
+          "rect_alt": [
+            57,
             132,
             300,
             250
@@ -7995,7 +8532,34 @@
           "tap_enabled_bind": "echo.inspect.input",
           "select_group": "echo_shortcuts",
           "rect_alt": [
-            143,
+            -20000,
+            142,
+            230,
+            230
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            142,
+            230,
+            230
+          ],
+          "repeat": 6,
+          "repeat_bind": "echo.inspect.count",
+          "repeat_cols": 3,
+          "repeat_dx": 371,
+          "repeat_row_dy": 260,
+          "scroll": "inspect_automatons",
+          "need_bind": "echo.notebook.machines",
+          "src_bind": "echo.inspect.cell.{i}.icon",
+          "payload": "$echo.inspect.cell.{i}.token",
+          "on_tap": "inspect",
+          "tap_enabled_bind": "echo.inspect.input",
+          "select_group": "echo_shortcuts",
+          "rect_alt": [
+            92,
             142,
             230,
             230
@@ -8019,7 +8583,30 @@
           "src": "module:echoes/assets/cursor/300/250",
           "id": "echo_notebook_piece_16_{i}",
           "rect_alt": [
-            108,
+            -20000,
+            132,
+            300,
+            250
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            132,
+            300,
+            250
+          ],
+          "repeat": 6,
+          "repeat_bind": "echo.inspect.count",
+          "repeat_cols": 3,
+          "repeat_dx": 371,
+          "repeat_row_dy": 260,
+          "scroll": "inspect_automatons",
+          "need_bind": "echo.inspect.cell.{i}.machine_selected",
+          "src": "module:echoes/assets/cursor/300/250",
+          "rect_alt": [
+            57,
             132,
             300,
             250
@@ -8043,7 +8630,30 @@
           "src_bind": "echo.inspect.cell.{i}.equipped_icon",
           "id": "echo_notebook_piece_17_{i}",
           "rect_alt": [
-            340,
+            -20000,
+            314,
+            48,
+            48
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            314,
+            48,
+            48
+          ],
+          "repeat": 6,
+          "repeat_bind": "echo.inspect.count",
+          "repeat_cols": 3,
+          "repeat_dx": 371,
+          "repeat_row_dy": 260,
+          "scroll": "inspect_automatons",
+          "need_bind": "echo.inspect.cell.{i}.machine_equipped",
+          "src_bind": "echo.inspect.cell.{i}.equipped_icon",
+          "rect_alt": [
+            289,
             314,
             48,
             48
@@ -8809,7 +9419,7 @@
           "rect_alt": [
             8,
             8,
-            1156,
+            1161,
             948
           ]
         },
@@ -8826,7 +9436,7 @@
           "rect_alt": [
             24,
             24,
-            1124,
+            1129,
             64
           ]
         },
@@ -8844,7 +9454,7 @@
           "rect_alt": [
             40,
             84,
-            879,
+            883,
             32
           ]
         },
@@ -8862,7 +9472,7 @@
           "rect_alt": [
             38,
             84,
-            1096,
+            1101,
             32
           ]
         },
@@ -8889,7 +9499,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -8916,7 +9526,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -8943,7 +9553,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -8970,7 +9580,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -8997,7 +9607,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9024,7 +9634,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9051,7 +9661,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9078,7 +9688,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9105,7 +9715,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9132,7 +9742,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9159,7 +9769,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9186,7 +9796,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9213,7 +9823,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9240,7 +9850,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9267,7 +9877,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9294,7 +9904,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9321,7 +9931,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9348,7 +9958,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9375,7 +9985,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9402,7 +10012,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9429,7 +10039,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9456,7 +10066,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9483,7 +10093,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9510,7 +10120,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9537,7 +10147,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9564,7 +10174,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9591,7 +10201,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9618,7 +10228,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9645,7 +10255,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9672,7 +10282,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9699,7 +10309,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9726,7 +10336,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9753,7 +10363,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9780,7 +10390,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9807,7 +10417,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9834,7 +10444,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9861,7 +10471,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9888,7 +10498,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9915,7 +10525,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9942,7 +10552,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9969,7 +10579,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -9996,7 +10606,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10023,7 +10633,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10050,7 +10660,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10077,7 +10687,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10104,7 +10714,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10131,7 +10741,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10158,7 +10768,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10185,7 +10795,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10212,7 +10822,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10239,7 +10849,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10266,7 +10876,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10293,7 +10903,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10320,7 +10930,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10347,7 +10957,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10374,7 +10984,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10401,7 +11011,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10428,7 +11038,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10455,7 +11065,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10482,7 +11092,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10509,7 +11119,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10536,7 +11146,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10563,7 +11173,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10590,7 +11200,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10615,7 +11225,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10640,7 +11250,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10665,7 +11275,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10690,7 +11300,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10715,7 +11325,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10740,7 +11350,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10765,7 +11375,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10790,7 +11400,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10815,7 +11425,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10840,7 +11450,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10865,7 +11475,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10890,7 +11500,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10915,7 +11525,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10940,7 +11550,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10965,7 +11575,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -10990,7 +11600,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11015,7 +11625,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11040,7 +11650,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11065,7 +11675,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11090,7 +11700,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11115,7 +11725,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11140,7 +11750,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11165,7 +11775,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11190,7 +11800,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11215,7 +11825,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11240,7 +11850,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11265,7 +11875,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11290,7 +11900,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11315,7 +11925,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11340,7 +11950,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11365,7 +11975,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11390,7 +12000,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11415,7 +12025,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11440,7 +12050,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11465,7 +12075,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11490,7 +12100,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11515,7 +12125,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11540,7 +12150,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11565,7 +12175,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11590,7 +12200,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11615,7 +12225,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11640,7 +12250,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11665,7 +12275,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11690,7 +12300,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11715,7 +12325,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11740,7 +12350,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11765,7 +12375,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11790,7 +12400,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11815,7 +12425,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11840,7 +12450,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11865,7 +12475,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11890,7 +12500,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11915,7 +12525,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11940,7 +12550,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11965,7 +12575,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -11990,7 +12600,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -12015,7 +12625,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -12040,7 +12650,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -12065,7 +12675,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -12090,7 +12700,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -12115,7 +12725,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -12140,7 +12750,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -12165,7 +12775,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -12190,7 +12800,7 @@
           "rect_alt": [
             24,
             106,
-            1124,
+            1129,
             842
           ]
         },
@@ -12208,7 +12818,7 @@
           "need_bind": "echo.map.label.0.visible",
           "id": "echo_map_piece_134",
           "rect_alt": [
-            163,
+            165,
             0,
             345,
             48
@@ -12228,7 +12838,7 @@
           "need_bind": "echo.map.label.1.visible",
           "id": "echo_map_piece_135",
           "rect_alt": [
-            163,
+            165,
             0,
             345,
             48
@@ -12248,7 +12858,7 @@
           "need_bind": "echo.map.label.2.visible",
           "id": "echo_map_piece_136",
           "rect_alt": [
-            163,
+            165,
             0,
             345,
             48
@@ -12268,7 +12878,7 @@
           "need_bind": "echo.map.label.3.visible",
           "id": "echo_map_piece_137",
           "rect_alt": [
-            163,
+            165,
             0,
             345,
             48
@@ -12288,7 +12898,7 @@
           "need_bind": "echo.map.label.4.visible",
           "id": "echo_map_piece_138",
           "rect_alt": [
-            163,
+            165,
             0,
             345,
             48
@@ -12308,7 +12918,7 @@
           "need_bind": "echo.map.label.5.visible",
           "id": "echo_map_piece_139",
           "rect_alt": [
-            163,
+            165,
             0,
             345,
             48
@@ -12328,7 +12938,7 @@
           "need_bind": "echo.map.label.6.visible",
           "id": "echo_map_piece_140",
           "rect_alt": [
-            163,
+            165,
             0,
             345,
             48
@@ -12348,7 +12958,7 @@
           "need_bind": "echo.map.label.7.visible",
           "id": "echo_map_piece_141",
           "rect_alt": [
-            163,
+            165,
             0,
             345,
             48
@@ -12368,7 +12978,7 @@
           "need_bind": "echo.map.label.8.visible",
           "id": "echo_map_piece_142",
           "rect_alt": [
-            163,
+            165,
             0,
             345,
             48
@@ -12388,7 +12998,7 @@
           "need_bind": "echo.map.label.9.visible",
           "id": "echo_map_piece_143",
           "rect_alt": [
-            163,
+            165,
             0,
             345,
             48
@@ -12408,7 +13018,7 @@
           "need_bind": "echo.map.label.10.visible",
           "id": "echo_map_piece_144",
           "rect_alt": [
-            163,
+            165,
             0,
             345,
             48
@@ -12428,7 +13038,7 @@
           "need_bind": "echo.map.label.11.visible",
           "id": "echo_map_piece_145",
           "rect_alt": [
-            163,
+            165,
             0,
             345,
             48
@@ -12448,7 +13058,7 @@
           "need_bind": "echo.map.label.12.visible",
           "id": "echo_map_piece_146",
           "rect_alt": [
-            163,
+            165,
             0,
             345,
             48
@@ -12468,7 +13078,7 @@
           "need_bind": "echo.map.label.13.visible",
           "id": "echo_map_piece_147",
           "rect_alt": [
-            163,
+            165,
             0,
             345,
             48
@@ -12488,7 +13098,7 @@
           "need_bind": "echo.map.label.14.visible",
           "id": "echo_map_piece_148",
           "rect_alt": [
-            163,
+            165,
             0,
             345,
             48
@@ -12508,7 +13118,7 @@
           "need_bind": "echo.map.label.15.visible",
           "id": "echo_map_piece_149",
           "rect_alt": [
-            163,
+            165,
             0,
             345,
             48
@@ -12528,7 +13138,7 @@
           "need_bind": "echo.map.label.16.visible",
           "id": "echo_map_piece_150",
           "rect_alt": [
-            163,
+            165,
             0,
             345,
             48
@@ -12548,7 +13158,7 @@
           "need_bind": "echo.map.label.17.visible",
           "id": "echo_map_piece_151",
           "rect_alt": [
-            163,
+            165,
             0,
             345,
             48
@@ -12568,7 +13178,7 @@
           "need_bind": "echo.map.label.18.visible",
           "id": "echo_map_piece_152",
           "rect_alt": [
-            163,
+            165,
             0,
             345,
             48
@@ -12588,7 +13198,7 @@
           "need_bind": "echo.map.label.19.visible",
           "id": "echo_map_piece_153",
           "rect_alt": [
-            163,
+            165,
             0,
             345,
             48
@@ -12608,7 +13218,7 @@
           "need_bind": "echo.map.label.20.visible",
           "id": "echo_map_piece_154",
           "rect_alt": [
-            163,
+            165,
             0,
             345,
             48
@@ -12628,7 +13238,7 @@
           "need_bind": "echo.map.label.21.visible",
           "id": "echo_map_piece_155",
           "rect_alt": [
-            163,
+            165,
             0,
             345,
             48
@@ -12648,7 +13258,7 @@
           "need_bind": "echo.map.label.22.visible",
           "id": "echo_map_piece_156",
           "rect_alt": [
-            163,
+            165,
             0,
             345,
             48
@@ -12668,7 +13278,7 @@
           "need_bind": "echo.map.label.23.visible",
           "id": "echo_map_piece_157",
           "rect_alt": [
-            163,
+            165,
             0,
             345,
             48
@@ -12688,7 +13298,7 @@
           "need_bind": "echo.map.label.24.visible",
           "id": "echo_map_piece_158",
           "rect_alt": [
-            163,
+            165,
             0,
             345,
             48
@@ -12708,7 +13318,7 @@
           "need_bind": "echo.map.label.25.visible",
           "id": "echo_map_piece_159",
           "rect_alt": [
-            163,
+            165,
             0,
             345,
             48
@@ -12728,7 +13338,7 @@
           "need_bind": "echo.dungeon.icon.0.visible",
           "id": "echo_map_piece_160",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -12748,7 +13358,7 @@
           "need_bind": "echo.dungeon.icon.1.visible",
           "id": "echo_map_piece_161",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -12768,7 +13378,7 @@
           "need_bind": "echo.dungeon.icon.2.visible",
           "id": "echo_map_piece_162",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -12788,7 +13398,7 @@
           "need_bind": "echo.dungeon.icon.3.visible",
           "id": "echo_map_piece_163",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -12808,7 +13418,7 @@
           "need_bind": "echo.dungeon.icon.4.visible",
           "id": "echo_map_piece_164",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -12828,7 +13438,7 @@
           "need_bind": "echo.dungeon.icon.5.visible",
           "id": "echo_map_piece_165",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -12848,7 +13458,7 @@
           "need_bind": "echo.dungeon.icon.6.visible",
           "id": "echo_map_piece_166",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -12868,7 +13478,7 @@
           "need_bind": "echo.dungeon.icon.7.visible",
           "id": "echo_map_piece_167",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -12888,7 +13498,7 @@
           "need_bind": "echo.dungeon.icon.8.visible",
           "id": "echo_map_piece_168",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -12908,7 +13518,7 @@
           "need_bind": "echo.dungeon.icon.9.visible",
           "id": "echo_map_piece_169",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -12928,7 +13538,7 @@
           "need_bind": "echo.dungeon.icon.10.visible",
           "id": "echo_map_piece_170",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -12948,7 +13558,7 @@
           "need_bind": "echo.dungeon.icon.11.visible",
           "id": "echo_map_piece_171",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -12968,7 +13578,7 @@
           "need_bind": "echo.dungeon.icon.12.visible",
           "id": "echo_map_piece_172",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -12988,7 +13598,7 @@
           "need_bind": "echo.dungeon.icon.13.visible",
           "id": "echo_map_piece_173",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13008,7 +13618,7 @@
           "need_bind": "echo.dungeon.icon.14.visible",
           "id": "echo_map_piece_174",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13028,7 +13638,7 @@
           "need_bind": "echo.dungeon.icon.15.visible",
           "id": "echo_map_piece_175",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13048,7 +13658,7 @@
           "need_bind": "echo.dungeon.icon.16.visible",
           "id": "echo_map_piece_176",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13068,7 +13678,7 @@
           "need_bind": "echo.dungeon.icon.17.visible",
           "id": "echo_map_piece_177",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13088,7 +13698,7 @@
           "need_bind": "echo.dungeon.icon.18.visible",
           "id": "echo_map_piece_178",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13108,7 +13718,7 @@
           "need_bind": "echo.dungeon.icon.19.visible",
           "id": "echo_map_piece_179",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13128,7 +13738,7 @@
           "need_bind": "echo.dungeon.icon.20.visible",
           "id": "echo_map_piece_180",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13148,7 +13758,7 @@
           "need_bind": "echo.dungeon.icon.21.visible",
           "id": "echo_map_piece_181",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13168,7 +13778,7 @@
           "need_bind": "echo.dungeon.icon.22.visible",
           "id": "echo_map_piece_182",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13188,7 +13798,7 @@
           "need_bind": "echo.dungeon.icon.23.visible",
           "id": "echo_map_piece_183",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13208,7 +13818,7 @@
           "need_bind": "echo.dungeon.icon.24.visible",
           "id": "echo_map_piece_184",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13228,7 +13838,7 @@
           "need_bind": "echo.dungeon.icon.25.visible",
           "id": "echo_map_piece_185",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13248,7 +13858,7 @@
           "need_bind": "echo.dungeon.icon.26.visible",
           "id": "echo_map_piece_186",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13268,7 +13878,7 @@
           "need_bind": "echo.dungeon.icon.27.visible",
           "id": "echo_map_piece_187",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13288,7 +13898,7 @@
           "need_bind": "echo.dungeon.icon.28.visible",
           "id": "echo_map_piece_188",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13308,7 +13918,7 @@
           "need_bind": "echo.dungeon.icon.29.visible",
           "id": "echo_map_piece_189",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13328,7 +13938,7 @@
           "need_bind": "echo.dungeon.icon.30.visible",
           "id": "echo_map_piece_190",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13348,7 +13958,7 @@
           "need_bind": "echo.dungeon.icon.31.visible",
           "id": "echo_map_piece_191",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13368,7 +13978,7 @@
           "need_bind": "echo.dungeon.icon.32.visible",
           "id": "echo_map_piece_192",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13388,7 +13998,7 @@
           "need_bind": "echo.dungeon.icon.33.visible",
           "id": "echo_map_piece_193",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13408,7 +14018,7 @@
           "need_bind": "echo.dungeon.icon.34.visible",
           "id": "echo_map_piece_194",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13428,7 +14038,7 @@
           "need_bind": "echo.dungeon.icon.35.visible",
           "id": "echo_map_piece_195",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13448,7 +14058,7 @@
           "need_bind": "echo.dungeon.icon.36.visible",
           "id": "echo_map_piece_196",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13468,7 +14078,7 @@
           "need_bind": "echo.dungeon.icon.37.visible",
           "id": "echo_map_piece_197",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13488,7 +14098,7 @@
           "need_bind": "echo.dungeon.icon.38.visible",
           "id": "echo_map_piece_198",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13508,7 +14118,7 @@
           "need_bind": "echo.dungeon.icon.39.visible",
           "id": "echo_map_piece_199",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13528,7 +14138,7 @@
           "need_bind": "echo.dungeon.icon.40.visible",
           "id": "echo_map_piece_200",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13548,7 +14158,7 @@
           "need_bind": "echo.dungeon.icon.41.visible",
           "id": "echo_map_piece_201",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13568,7 +14178,7 @@
           "need_bind": "echo.dungeon.icon.42.visible",
           "id": "echo_map_piece_202",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13588,7 +14198,7 @@
           "need_bind": "echo.dungeon.icon.43.visible",
           "id": "echo_map_piece_203",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13608,7 +14218,7 @@
           "need_bind": "echo.dungeon.icon.44.visible",
           "id": "echo_map_piece_204",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13628,7 +14238,7 @@
           "need_bind": "echo.dungeon.icon.45.visible",
           "id": "echo_map_piece_205",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13648,7 +14258,7 @@
           "need_bind": "echo.dungeon.icon.46.visible",
           "id": "echo_map_piece_206",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13668,7 +14278,7 @@
           "need_bind": "echo.dungeon.icon.47.visible",
           "id": "echo_map_piece_207",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13688,7 +14298,7 @@
           "need_bind": "echo.dungeon.icon.48.visible",
           "id": "echo_map_piece_208",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13708,7 +14318,7 @@
           "need_bind": "echo.dungeon.icon.49.visible",
           "id": "echo_map_piece_209",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13728,7 +14338,7 @@
           "need_bind": "echo.dungeon.icon.50.visible",
           "id": "echo_map_piece_210",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13748,7 +14358,7 @@
           "need_bind": "echo.dungeon.icon.51.visible",
           "id": "echo_map_piece_211",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13768,7 +14378,7 @@
           "need_bind": "echo.dungeon.icon.52.visible",
           "id": "echo_map_piece_212",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13788,7 +14398,7 @@
           "need_bind": "echo.dungeon.icon.53.visible",
           "id": "echo_map_piece_213",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13808,7 +14418,7 @@
           "need_bind": "echo.dungeon.icon.54.visible",
           "id": "echo_map_piece_214",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13828,7 +14438,7 @@
           "need_bind": "echo.dungeon.icon.55.visible",
           "id": "echo_map_piece_215",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13848,7 +14458,7 @@
           "need_bind": "echo.dungeon.icon.56.visible",
           "id": "echo_map_piece_216",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13868,7 +14478,7 @@
           "need_bind": "echo.dungeon.icon.57.visible",
           "id": "echo_map_piece_217",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13888,7 +14498,7 @@
           "need_bind": "echo.dungeon.icon.58.visible",
           "id": "echo_map_piece_218",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13908,7 +14518,7 @@
           "need_bind": "echo.dungeon.icon.59.visible",
           "id": "echo_map_piece_219",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13928,7 +14538,7 @@
           "need_bind": "echo.dungeon.icon.60.visible",
           "id": "echo_map_piece_220",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13948,7 +14558,7 @@
           "need_bind": "echo.dungeon.icon.61.visible",
           "id": "echo_map_piece_221",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13968,7 +14578,7 @@
           "need_bind": "echo.dungeon.icon.62.visible",
           "id": "echo_map_piece_222",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -13988,7 +14598,7 @@
           "need_bind": "echo.dungeon.icon.63.visible",
           "id": "echo_map_piece_223",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -14008,7 +14618,7 @@
           "need_bind": "echo.entrance.0.visible",
           "id": "echo_map_piece_224",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14028,7 +14638,7 @@
           "need_bind": "echo.entrance.1.visible",
           "id": "echo_map_piece_225",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14048,7 +14658,7 @@
           "need_bind": "echo.entrance.2.visible",
           "id": "echo_map_piece_226",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14068,7 +14678,7 @@
           "need_bind": "echo.entrance.3.visible",
           "id": "echo_map_piece_227",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14088,7 +14698,7 @@
           "need_bind": "echo.entrance.4.visible",
           "id": "echo_map_piece_228",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14108,7 +14718,7 @@
           "need_bind": "echo.entrance.5.visible",
           "id": "echo_map_piece_229",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14128,7 +14738,7 @@
           "need_bind": "echo.entrance.6.visible",
           "id": "echo_map_piece_230",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14148,7 +14758,7 @@
           "need_bind": "echo.entrance.7.visible",
           "id": "echo_map_piece_231",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14168,7 +14778,7 @@
           "need_bind": "echo.entrance.8.visible",
           "id": "echo_map_piece_232",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14188,7 +14798,7 @@
           "need_bind": "echo.entrance.9.visible",
           "id": "echo_map_piece_233",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14208,7 +14818,7 @@
           "need_bind": "echo.entrance.10.visible",
           "id": "echo_map_piece_234",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14228,7 +14838,7 @@
           "need_bind": "echo.entrance.11.visible",
           "id": "echo_map_piece_235",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14248,7 +14858,7 @@
           "need_bind": "echo.entrance.12.visible",
           "id": "echo_map_piece_236",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14268,7 +14878,7 @@
           "need_bind": "echo.entrance.13.visible",
           "id": "echo_map_piece_237",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14288,7 +14898,7 @@
           "need_bind": "echo.entrance.14.visible",
           "id": "echo_map_piece_238",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14308,7 +14918,7 @@
           "need_bind": "echo.entrance.15.visible",
           "id": "echo_map_piece_239",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14328,7 +14938,7 @@
           "need_bind": "echo.entrance.16.visible",
           "id": "echo_map_piece_240",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14348,7 +14958,7 @@
           "need_bind": "echo.entrance.17.visible",
           "id": "echo_map_piece_241",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14368,7 +14978,7 @@
           "need_bind": "echo.entrance.18.visible",
           "id": "echo_map_piece_242",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14388,7 +14998,7 @@
           "need_bind": "echo.entrance.19.visible",
           "id": "echo_map_piece_243",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14408,7 +15018,7 @@
           "need_bind": "echo.entrance.20.visible",
           "id": "echo_map_piece_244",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14428,7 +15038,7 @@
           "need_bind": "echo.entrance.21.visible",
           "id": "echo_map_piece_245",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14448,7 +15058,7 @@
           "need_bind": "echo.entrance.22.visible",
           "id": "echo_map_piece_246",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14468,7 +15078,7 @@
           "need_bind": "echo.entrance.23.visible",
           "id": "echo_map_piece_247",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14488,7 +15098,7 @@
           "need_bind": "echo.entrance.24.visible",
           "id": "echo_map_piece_248",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14508,7 +15118,7 @@
           "need_bind": "echo.entrance.25.visible",
           "id": "echo_map_piece_249",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14528,7 +15138,7 @@
           "need_bind": "echo.entrance.26.visible",
           "id": "echo_map_piece_250",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14548,7 +15158,7 @@
           "need_bind": "echo.entrance.27.visible",
           "id": "echo_map_piece_251",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14568,7 +15178,7 @@
           "need_bind": "echo.entrance.28.visible",
           "id": "echo_map_piece_252",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14588,7 +15198,7 @@
           "need_bind": "echo.entrance.29.visible",
           "id": "echo_map_piece_253",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14608,7 +15218,7 @@
           "need_bind": "echo.entrance.30.visible",
           "id": "echo_map_piece_254",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14628,7 +15238,7 @@
           "need_bind": "echo.entrance.31.visible",
           "id": "echo_map_piece_255",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14648,7 +15258,7 @@
           "need_bind": "echo.entrance.32.visible",
           "id": "echo_map_piece_256",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14668,7 +15278,7 @@
           "need_bind": "echo.entrance.33.visible",
           "id": "echo_map_piece_257",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14688,7 +15298,7 @@
           "need_bind": "echo.entrance.34.visible",
           "id": "echo_map_piece_258",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14708,7 +15318,7 @@
           "need_bind": "echo.entrance.35.visible",
           "id": "echo_map_piece_259",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14728,7 +15338,7 @@
           "need_bind": "echo.entrance.36.visible",
           "id": "echo_map_piece_260",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14748,7 +15358,7 @@
           "need_bind": "echo.entrance.37.visible",
           "id": "echo_map_piece_261",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14768,7 +15378,7 @@
           "need_bind": "echo.entrance.38.visible",
           "id": "echo_map_piece_262",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14788,7 +15398,7 @@
           "need_bind": "echo.entrance.39.visible",
           "id": "echo_map_piece_263",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14808,7 +15418,7 @@
           "need_bind": "echo.entrance.40.visible",
           "id": "echo_map_piece_264",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14828,7 +15438,7 @@
           "need_bind": "echo.entrance.41.visible",
           "id": "echo_map_piece_265",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14848,7 +15458,7 @@
           "need_bind": "echo.entrance.42.visible",
           "id": "echo_map_piece_266",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14868,7 +15478,7 @@
           "need_bind": "echo.entrance.43.visible",
           "id": "echo_map_piece_267",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14888,7 +15498,7 @@
           "need_bind": "echo.entrance.44.visible",
           "id": "echo_map_piece_268",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14908,7 +15518,7 @@
           "need_bind": "echo.entrance.45.visible",
           "id": "echo_map_piece_269",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14928,7 +15538,7 @@
           "need_bind": "echo.entrance.46.visible",
           "id": "echo_map_piece_270",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14948,7 +15558,7 @@
           "need_bind": "echo.entrance.47.visible",
           "id": "echo_map_piece_271",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14968,7 +15578,7 @@
           "need_bind": "echo.entrance.48.visible",
           "id": "echo_map_piece_272",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -14988,7 +15598,7 @@
           "need_bind": "echo.entrance.49.visible",
           "id": "echo_map_piece_273",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15008,7 +15618,7 @@
           "need_bind": "echo.entrance.50.visible",
           "id": "echo_map_piece_274",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15028,7 +15638,7 @@
           "need_bind": "echo.entrance.51.visible",
           "id": "echo_map_piece_275",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15048,7 +15658,7 @@
           "need_bind": "echo.entrance.52.visible",
           "id": "echo_map_piece_276",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15068,7 +15678,7 @@
           "need_bind": "echo.entrance.53.visible",
           "id": "echo_map_piece_277",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15088,7 +15698,7 @@
           "need_bind": "echo.entrance.54.visible",
           "id": "echo_map_piece_278",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15108,7 +15718,7 @@
           "need_bind": "echo.entrance.55.visible",
           "id": "echo_map_piece_279",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15128,7 +15738,7 @@
           "need_bind": "echo.entrance.56.visible",
           "id": "echo_map_piece_280",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15148,7 +15758,7 @@
           "need_bind": "echo.entrance.57.visible",
           "id": "echo_map_piece_281",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15168,7 +15778,7 @@
           "need_bind": "echo.entrance.58.visible",
           "id": "echo_map_piece_282",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15188,7 +15798,7 @@
           "need_bind": "echo.entrance.59.visible",
           "id": "echo_map_piece_283",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15208,7 +15818,7 @@
           "need_bind": "echo.entrance.60.visible",
           "id": "echo_map_piece_284",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15228,7 +15838,7 @@
           "need_bind": "echo.entrance.61.visible",
           "id": "echo_map_piece_285",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15248,7 +15858,7 @@
           "need_bind": "echo.entrance.62.visible",
           "id": "echo_map_piece_286",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15268,7 +15878,7 @@
           "need_bind": "echo.entrance.63.visible",
           "id": "echo_map_piece_287",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15288,7 +15898,7 @@
           "need_bind": "echo.entrance.64.visible",
           "id": "echo_map_piece_288",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15308,7 +15918,7 @@
           "need_bind": "echo.entrance.65.visible",
           "id": "echo_map_piece_289",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15328,7 +15938,7 @@
           "need_bind": "echo.entrance.66.visible",
           "id": "echo_map_piece_290",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15348,7 +15958,7 @@
           "need_bind": "echo.entrance.67.visible",
           "id": "echo_map_piece_291",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15368,7 +15978,7 @@
           "need_bind": "echo.entrance.68.visible",
           "id": "echo_map_piece_292",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15388,7 +15998,7 @@
           "need_bind": "echo.entrance.69.visible",
           "id": "echo_map_piece_293",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15408,7 +16018,7 @@
           "need_bind": "echo.entrance.70.visible",
           "id": "echo_map_piece_294",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15428,7 +16038,7 @@
           "need_bind": "echo.entrance.71.visible",
           "id": "echo_map_piece_295",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15448,7 +16058,7 @@
           "need_bind": "echo.entrance.72.visible",
           "id": "echo_map_piece_296",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15468,7 +16078,7 @@
           "need_bind": "echo.entrance.73.visible",
           "id": "echo_map_piece_297",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15488,7 +16098,7 @@
           "need_bind": "echo.entrance.74.visible",
           "id": "echo_map_piece_298",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15508,7 +16118,7 @@
           "need_bind": "echo.entrance.75.visible",
           "id": "echo_map_piece_299",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15528,7 +16138,7 @@
           "need_bind": "echo.entrance.76.visible",
           "id": "echo_map_piece_300",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15548,7 +16158,7 @@
           "need_bind": "echo.entrance.77.visible",
           "id": "echo_map_piece_301",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15568,7 +16178,7 @@
           "need_bind": "echo.entrance.78.visible",
           "id": "echo_map_piece_302",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15588,7 +16198,7 @@
           "need_bind": "echo.entrance.79.visible",
           "id": "echo_map_piece_303",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15608,7 +16218,7 @@
           "need_bind": "echo.entrance.80.visible",
           "id": "echo_map_piece_304",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15628,7 +16238,7 @@
           "need_bind": "echo.entrance.81.visible",
           "id": "echo_map_piece_305",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15648,7 +16258,7 @@
           "need_bind": "echo.entrance.82.visible",
           "id": "echo_map_piece_306",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15668,7 +16278,7 @@
           "need_bind": "echo.entrance.83.visible",
           "id": "echo_map_piece_307",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15688,7 +16298,7 @@
           "need_bind": "echo.entrance.84.visible",
           "id": "echo_map_piece_308",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15708,7 +16318,7 @@
           "need_bind": "echo.entrance.85.visible",
           "id": "echo_map_piece_309",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15728,7 +16338,7 @@
           "need_bind": "echo.entrance.86.visible",
           "id": "echo_map_piece_310",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15748,7 +16358,7 @@
           "need_bind": "echo.entrance.87.visible",
           "id": "echo_map_piece_311",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15768,7 +16378,7 @@
           "need_bind": "echo.entrance.88.visible",
           "id": "echo_map_piece_312",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15788,7 +16398,7 @@
           "need_bind": "echo.entrance.89.visible",
           "id": "echo_map_piece_313",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15808,7 +16418,7 @@
           "need_bind": "echo.entrance.90.visible",
           "id": "echo_map_piece_314",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15828,7 +16438,7 @@
           "need_bind": "echo.entrance.91.visible",
           "id": "echo_map_piece_315",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15848,7 +16458,7 @@
           "need_bind": "echo.entrance.92.visible",
           "id": "echo_map_piece_316",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15868,7 +16478,7 @@
           "need_bind": "echo.entrance.93.visible",
           "id": "echo_map_piece_317",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15888,7 +16498,7 @@
           "need_bind": "echo.entrance.94.visible",
           "id": "echo_map_piece_318",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15908,7 +16518,7 @@
           "need_bind": "echo.entrance.95.visible",
           "id": "echo_map_piece_319",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -15928,7 +16538,7 @@
           "need_bind": "echo.quest.0.visible",
           "id": "echo_map_piece_320",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -15948,7 +16558,7 @@
           "need_bind": "echo.quest.1.visible",
           "id": "echo_map_piece_321",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -15968,7 +16578,7 @@
           "need_bind": "echo.quest.2.visible",
           "id": "echo_map_piece_322",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -15988,7 +16598,7 @@
           "need_bind": "echo.quest.3.visible",
           "id": "echo_map_piece_323",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16008,7 +16618,7 @@
           "need_bind": "echo.quest.4.visible",
           "id": "echo_map_piece_324",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16028,7 +16638,7 @@
           "need_bind": "echo.quest.5.visible",
           "id": "echo_map_piece_325",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16048,7 +16658,7 @@
           "need_bind": "echo.quest.6.visible",
           "id": "echo_map_piece_326",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16068,7 +16678,7 @@
           "need_bind": "echo.quest.7.visible",
           "id": "echo_map_piece_327",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16088,7 +16698,7 @@
           "need_bind": "echo.quest.8.visible",
           "id": "echo_map_piece_328",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16108,7 +16718,7 @@
           "need_bind": "echo.quest.9.visible",
           "id": "echo_map_piece_329",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16128,7 +16738,7 @@
           "need_bind": "echo.quest.10.visible",
           "id": "echo_map_piece_330",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16148,7 +16758,7 @@
           "need_bind": "echo.quest.11.visible",
           "id": "echo_map_piece_331",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16168,7 +16778,7 @@
           "need_bind": "echo.quest.12.visible",
           "id": "echo_map_piece_332",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16188,7 +16798,7 @@
           "need_bind": "echo.quest.13.visible",
           "id": "echo_map_piece_333",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16208,7 +16818,7 @@
           "need_bind": "echo.quest.14.visible",
           "id": "echo_map_piece_334",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16228,7 +16838,7 @@
           "need_bind": "echo.quest.15.visible",
           "id": "echo_map_piece_335",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16248,7 +16858,7 @@
           "need_bind": "echo.quest.16.visible",
           "id": "echo_map_piece_336",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16268,7 +16878,7 @@
           "need_bind": "echo.quest.17.visible",
           "id": "echo_map_piece_337",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16288,7 +16898,7 @@
           "need_bind": "echo.quest.18.visible",
           "id": "echo_map_piece_338",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16308,7 +16918,7 @@
           "need_bind": "echo.quest.19.visible",
           "id": "echo_map_piece_339",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16328,7 +16938,7 @@
           "need_bind": "echo.quest.20.visible",
           "id": "echo_map_piece_340",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16348,7 +16958,7 @@
           "need_bind": "echo.quest.21.visible",
           "id": "echo_map_piece_341",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16368,7 +16978,7 @@
           "need_bind": "echo.quest.22.visible",
           "id": "echo_map_piece_342",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16388,7 +16998,7 @@
           "need_bind": "echo.quest.23.visible",
           "id": "echo_map_piece_343",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16408,7 +17018,7 @@
           "need_bind": "echo.quest.24.visible",
           "id": "echo_map_piece_344",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16428,7 +17038,7 @@
           "need_bind": "echo.quest.25.visible",
           "id": "echo_map_piece_345",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16448,7 +17058,7 @@
           "need_bind": "echo.quest.26.visible",
           "id": "echo_map_piece_346",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16468,7 +17078,7 @@
           "need_bind": "echo.quest.27.visible",
           "id": "echo_map_piece_347",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16488,7 +17098,7 @@
           "need_bind": "echo.quest.28.visible",
           "id": "echo_map_piece_348",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16508,7 +17118,7 @@
           "need_bind": "echo.quest.29.visible",
           "id": "echo_map_piece_349",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16528,7 +17138,7 @@
           "need_bind": "echo.quest.30.visible",
           "id": "echo_map_piece_350",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16548,7 +17158,7 @@
           "need_bind": "echo.quest.31.visible",
           "id": "echo_map_piece_351",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16568,7 +17178,7 @@
           "need_bind": "echo.landmark.0.visible",
           "id": "echo_map_piece_352",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -16588,7 +17198,7 @@
           "need_bind": "echo.landmark.1.visible",
           "id": "echo_map_piece_353",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -16608,7 +17218,7 @@
           "need_bind": "echo.landmark.2.visible",
           "id": "echo_map_piece_354",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -16628,7 +17238,7 @@
           "need_bind": "echo.landmark.3.visible",
           "id": "echo_map_piece_355",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -16648,7 +17258,7 @@
           "need_bind": "echo.landmark.4.visible",
           "id": "echo_map_piece_356",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -16668,7 +17278,7 @@
           "need_bind": "echo.landmark.5.visible",
           "id": "echo_map_piece_357",
           "rect_alt": [
-            163,
+            165,
             0,
             28,
             28
@@ -16688,7 +17298,7 @@
           "need_bind": "echo.warp.0.visible",
           "id": "echo_map_piece_358",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -16708,7 +17318,7 @@
           "need_bind": "echo.warp.0.selected",
           "id": "echo_map_piece_359",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16730,7 +17340,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_360",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16750,7 +17360,7 @@
           "need_bind": "echo.warp.1.visible",
           "id": "echo_map_piece_361",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -16770,7 +17380,7 @@
           "need_bind": "echo.warp.1.selected",
           "id": "echo_map_piece_362",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16792,7 +17402,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_363",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16812,7 +17422,7 @@
           "need_bind": "echo.warp.2.visible",
           "id": "echo_map_piece_364",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -16832,7 +17442,7 @@
           "need_bind": "echo.warp.2.selected",
           "id": "echo_map_piece_365",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16854,7 +17464,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_366",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16874,7 +17484,7 @@
           "need_bind": "echo.warp.3.visible",
           "id": "echo_map_piece_367",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -16894,7 +17504,7 @@
           "need_bind": "echo.warp.3.selected",
           "id": "echo_map_piece_368",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16916,7 +17526,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_369",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16936,7 +17546,7 @@
           "need_bind": "echo.warp.4.visible",
           "id": "echo_map_piece_370",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -16956,7 +17566,7 @@
           "need_bind": "echo.warp.4.selected",
           "id": "echo_map_piece_371",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16978,7 +17588,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_372",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -16998,7 +17608,7 @@
           "need_bind": "echo.warp.5.visible",
           "id": "echo_map_piece_373",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -17018,7 +17628,7 @@
           "need_bind": "echo.warp.5.selected",
           "id": "echo_map_piece_374",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -17040,7 +17650,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_375",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -17060,7 +17670,7 @@
           "need_bind": "echo.warp.6.visible",
           "id": "echo_map_piece_376",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -17080,7 +17690,7 @@
           "need_bind": "echo.warp.6.selected",
           "id": "echo_map_piece_377",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -17102,7 +17712,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_378",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -17122,7 +17732,7 @@
           "need_bind": "echo.warp.7.visible",
           "id": "echo_map_piece_379",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -17142,7 +17752,7 @@
           "need_bind": "echo.warp.7.selected",
           "id": "echo_map_piece_380",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -17164,7 +17774,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_381",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -17184,7 +17794,7 @@
           "need_bind": "echo.warp.8.visible",
           "id": "echo_map_piece_382",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -17204,7 +17814,7 @@
           "need_bind": "echo.warp.8.selected",
           "id": "echo_map_piece_383",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -17226,7 +17836,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_384",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -17246,7 +17856,7 @@
           "need_bind": "echo.warp.9.visible",
           "id": "echo_map_piece_385",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -17266,7 +17876,7 @@
           "need_bind": "echo.warp.9.selected",
           "id": "echo_map_piece_386",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -17288,7 +17898,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_387",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -17308,7 +17918,7 @@
           "need_bind": "echo.warp.10.visible",
           "id": "echo_map_piece_388",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -17328,7 +17938,7 @@
           "need_bind": "echo.warp.10.selected",
           "id": "echo_map_piece_389",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -17350,7 +17960,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_390",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -17370,7 +17980,7 @@
           "need_bind": "echo.warp.11.visible",
           "id": "echo_map_piece_391",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -17390,7 +18000,7 @@
           "need_bind": "echo.warp.11.selected",
           "id": "echo_map_piece_392",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -17412,7 +18022,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_393",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -17432,7 +18042,7 @@
           "need_bind": "echo.warp.12.visible",
           "id": "echo_map_piece_394",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -17452,7 +18062,7 @@
           "need_bind": "echo.warp.12.selected",
           "id": "echo_map_piece_395",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -17474,7 +18084,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_396",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -17494,7 +18104,7 @@
           "need_bind": "echo.warp.13.visible",
           "id": "echo_map_piece_397",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -17514,7 +18124,7 @@
           "need_bind": "echo.warp.13.selected",
           "id": "echo_map_piece_398",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -17536,7 +18146,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_399",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -17556,7 +18166,7 @@
           "need_bind": "echo.warp.14.visible",
           "id": "echo_map_piece_400",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -17576,7 +18186,7 @@
           "need_bind": "echo.warp.14.selected",
           "id": "echo_map_piece_401",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -17598,7 +18208,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_402",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -17618,7 +18228,7 @@
           "need_bind": "echo.warp.15.visible",
           "id": "echo_map_piece_403",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -17638,7 +18248,7 @@
           "need_bind": "echo.warp.15.selected",
           "id": "echo_map_piece_404",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -17660,7 +18270,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_405",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -17680,7 +18290,7 @@
           "need_bind": "echo.warp.16.visible",
           "id": "echo_map_piece_406",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -17700,7 +18310,7 @@
           "need_bind": "echo.warp.16.selected",
           "id": "echo_map_piece_407",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -17722,7 +18332,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_408",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -17742,7 +18352,7 @@
           "need_bind": "echo.warp.17.visible",
           "id": "echo_map_piece_409",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -17762,7 +18372,7 @@
           "need_bind": "echo.warp.17.selected",
           "id": "echo_map_piece_410",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -17784,7 +18394,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_411",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -17804,7 +18414,7 @@
           "need_bind": "echo.warp.18.visible",
           "id": "echo_map_piece_412",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -17824,7 +18434,7 @@
           "need_bind": "echo.warp.18.selected",
           "id": "echo_map_piece_413",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -17846,7 +18456,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_414",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -17866,7 +18476,7 @@
           "need_bind": "echo.warp.19.visible",
           "id": "echo_map_piece_415",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -17886,7 +18496,7 @@
           "need_bind": "echo.warp.19.selected",
           "id": "echo_map_piece_416",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -17908,7 +18518,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_417",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -17928,7 +18538,7 @@
           "need_bind": "echo.warp.20.visible",
           "id": "echo_map_piece_418",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -17948,7 +18558,7 @@
           "need_bind": "echo.warp.20.selected",
           "id": "echo_map_piece_419",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -17970,7 +18580,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_420",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -17990,7 +18600,7 @@
           "need_bind": "echo.warp.21.visible",
           "id": "echo_map_piece_421",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -18010,7 +18620,7 @@
           "need_bind": "echo.warp.21.selected",
           "id": "echo_map_piece_422",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -18032,7 +18642,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_423",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -18052,7 +18662,7 @@
           "need_bind": "echo.warp.22.visible",
           "id": "echo_map_piece_424",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -18072,7 +18682,7 @@
           "need_bind": "echo.warp.22.selected",
           "id": "echo_map_piece_425",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -18094,7 +18704,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_426",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -18114,7 +18724,7 @@
           "need_bind": "echo.warp.23.visible",
           "id": "echo_map_piece_427",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -18134,7 +18744,7 @@
           "need_bind": "echo.warp.23.selected",
           "id": "echo_map_piece_428",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -18156,7 +18766,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_429",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -18176,7 +18786,7 @@
           "need_bind": "echo.warp.24.visible",
           "id": "echo_map_piece_430",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -18196,7 +18806,7 @@
           "need_bind": "echo.warp.24.selected",
           "id": "echo_map_piece_431",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -18218,7 +18828,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_432",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -18238,7 +18848,7 @@
           "need_bind": "echo.warp.25.visible",
           "id": "echo_map_piece_433",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -18258,7 +18868,7 @@
           "need_bind": "echo.warp.25.selected",
           "id": "echo_map_piece_434",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -18280,7 +18890,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_435",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -18300,7 +18910,7 @@
           "need_bind": "echo.warp.26.visible",
           "id": "echo_map_piece_436",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -18320,7 +18930,7 @@
           "need_bind": "echo.warp.26.selected",
           "id": "echo_map_piece_437",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -18342,7 +18952,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_438",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -18362,7 +18972,7 @@
           "need_bind": "echo.warp.27.visible",
           "id": "echo_map_piece_439",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -18382,7 +18992,7 @@
           "need_bind": "echo.warp.27.selected",
           "id": "echo_map_piece_440",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -18404,7 +19014,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_441",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -18424,7 +19034,7 @@
           "need_bind": "echo.warp.28.visible",
           "id": "echo_map_piece_442",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -18444,7 +19054,7 @@
           "need_bind": "echo.warp.28.selected",
           "id": "echo_map_piece_443",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -18466,7 +19076,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_444",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -18486,7 +19096,7 @@
           "need_bind": "echo.warp.29.visible",
           "id": "echo_map_piece_445",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -18506,7 +19116,7 @@
           "need_bind": "echo.warp.29.selected",
           "id": "echo_map_piece_446",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -18528,7 +19138,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_447",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -18548,7 +19158,7 @@
           "need_bind": "echo.warp.30.visible",
           "id": "echo_map_piece_448",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -18568,7 +19178,7 @@
           "need_bind": "echo.warp.30.selected",
           "id": "echo_map_piece_449",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -18590,7 +19200,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_450",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -18610,7 +19220,7 @@
           "need_bind": "echo.warp.31.visible",
           "id": "echo_map_piece_451",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -18630,7 +19240,7 @@
           "need_bind": "echo.warp.31.selected",
           "id": "echo_map_piece_452",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -18652,7 +19262,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_453",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -18672,7 +19282,7 @@
           "need_bind": "echo.warp.32.visible",
           "id": "echo_map_piece_454",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -18692,7 +19302,7 @@
           "need_bind": "echo.warp.32.selected",
           "id": "echo_map_piece_455",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -18714,7 +19324,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_456",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -18734,7 +19344,7 @@
           "need_bind": "echo.warp.33.visible",
           "id": "echo_map_piece_457",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -18754,7 +19364,7 @@
           "need_bind": "echo.warp.33.selected",
           "id": "echo_map_piece_458",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -18776,7 +19386,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_459",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -18796,7 +19406,7 @@
           "need_bind": "echo.warp.34.visible",
           "id": "echo_map_piece_460",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -18816,7 +19426,7 @@
           "need_bind": "echo.warp.34.selected",
           "id": "echo_map_piece_461",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -18838,7 +19448,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_462",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -18858,7 +19468,7 @@
           "need_bind": "echo.warp.35.visible",
           "id": "echo_map_piece_463",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -18878,7 +19488,7 @@
           "need_bind": "echo.warp.35.selected",
           "id": "echo_map_piece_464",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -18900,7 +19510,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_465",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -18920,7 +19530,7 @@
           "need_bind": "echo.warp.36.visible",
           "id": "echo_map_piece_466",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -18940,7 +19550,7 @@
           "need_bind": "echo.warp.36.selected",
           "id": "echo_map_piece_467",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -18962,7 +19572,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_468",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -18982,7 +19592,7 @@
           "need_bind": "echo.warp.37.visible",
           "id": "echo_map_piece_469",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -19002,7 +19612,7 @@
           "need_bind": "echo.warp.37.selected",
           "id": "echo_map_piece_470",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -19024,7 +19634,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_471",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -19044,7 +19654,7 @@
           "need_bind": "echo.warp.38.visible",
           "id": "echo_map_piece_472",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -19064,7 +19674,7 @@
           "need_bind": "echo.warp.38.selected",
           "id": "echo_map_piece_473",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -19086,7 +19696,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_474",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -19106,7 +19716,7 @@
           "need_bind": "echo.warp.39.visible",
           "id": "echo_map_piece_475",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -19126,7 +19736,7 @@
           "need_bind": "echo.warp.39.selected",
           "id": "echo_map_piece_476",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -19148,7 +19758,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_477",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -19168,7 +19778,7 @@
           "need_bind": "echo.warp.40.visible",
           "id": "echo_map_piece_478",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -19188,7 +19798,7 @@
           "need_bind": "echo.warp.40.selected",
           "id": "echo_map_piece_479",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -19210,7 +19820,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_480",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -19230,7 +19840,7 @@
           "need_bind": "echo.warp.41.visible",
           "id": "echo_map_piece_481",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -19250,7 +19860,7 @@
           "need_bind": "echo.warp.41.selected",
           "id": "echo_map_piece_482",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -19272,7 +19882,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_483",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -19292,7 +19902,7 @@
           "need_bind": "echo.warp.42.visible",
           "id": "echo_map_piece_484",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -19312,7 +19922,7 @@
           "need_bind": "echo.warp.42.selected",
           "id": "echo_map_piece_485",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -19334,7 +19944,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_486",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -19354,7 +19964,7 @@
           "need_bind": "echo.warp.43.visible",
           "id": "echo_map_piece_487",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -19374,7 +19984,7 @@
           "need_bind": "echo.warp.43.selected",
           "id": "echo_map_piece_488",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -19396,7 +20006,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_489",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -19416,7 +20026,7 @@
           "need_bind": "echo.warp.44.visible",
           "id": "echo_map_piece_490",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -19436,7 +20046,7 @@
           "need_bind": "echo.warp.44.selected",
           "id": "echo_map_piece_491",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -19458,7 +20068,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_492",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -19478,7 +20088,7 @@
           "need_bind": "echo.warp.45.visible",
           "id": "echo_map_piece_493",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -19498,7 +20108,7 @@
           "need_bind": "echo.warp.45.selected",
           "id": "echo_map_piece_494",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -19520,7 +20130,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_495",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -19540,7 +20150,7 @@
           "need_bind": "echo.warp.46.visible",
           "id": "echo_map_piece_496",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -19560,7 +20170,7 @@
           "need_bind": "echo.warp.46.selected",
           "id": "echo_map_piece_497",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -19582,7 +20192,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_498",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -19602,7 +20212,7 @@
           "need_bind": "echo.warp.47.visible",
           "id": "echo_map_piece_499",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -19622,7 +20232,7 @@
           "need_bind": "echo.warp.47.selected",
           "id": "echo_map_piece_500",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -19644,7 +20254,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_501",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -19664,7 +20274,7 @@
           "need_bind": "echo.warp.48.visible",
           "id": "echo_map_piece_502",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -19684,7 +20294,7 @@
           "need_bind": "echo.warp.48.selected",
           "id": "echo_map_piece_503",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -19706,7 +20316,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_504",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -19726,7 +20336,7 @@
           "need_bind": "echo.warp.49.visible",
           "id": "echo_map_piece_505",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -19746,7 +20356,7 @@
           "need_bind": "echo.warp.49.selected",
           "id": "echo_map_piece_506",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -19768,7 +20378,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_507",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -19788,7 +20398,7 @@
           "need_bind": "echo.warp.50.visible",
           "id": "echo_map_piece_508",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -19808,7 +20418,7 @@
           "need_bind": "echo.warp.50.selected",
           "id": "echo_map_piece_509",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -19830,7 +20440,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_510",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -19850,7 +20460,7 @@
           "need_bind": "echo.warp.51.visible",
           "id": "echo_map_piece_511",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -19870,7 +20480,7 @@
           "need_bind": "echo.warp.51.selected",
           "id": "echo_map_piece_512",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -19892,7 +20502,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_513",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -19912,7 +20522,7 @@
           "need_bind": "echo.warp.52.visible",
           "id": "echo_map_piece_514",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -19932,7 +20542,7 @@
           "need_bind": "echo.warp.52.selected",
           "id": "echo_map_piece_515",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -19954,7 +20564,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_516",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -19974,7 +20584,7 @@
           "need_bind": "echo.warp.53.visible",
           "id": "echo_map_piece_517",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -19994,7 +20604,7 @@
           "need_bind": "echo.warp.53.selected",
           "id": "echo_map_piece_518",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -20016,7 +20626,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_519",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -20036,7 +20646,7 @@
           "need_bind": "echo.warp.54.visible",
           "id": "echo_map_piece_520",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -20056,7 +20666,7 @@
           "need_bind": "echo.warp.54.selected",
           "id": "echo_map_piece_521",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -20078,7 +20688,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_522",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -20098,7 +20708,7 @@
           "need_bind": "echo.warp.55.visible",
           "id": "echo_map_piece_523",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -20118,7 +20728,7 @@
           "need_bind": "echo.warp.55.selected",
           "id": "echo_map_piece_524",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -20140,7 +20750,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_525",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -20160,7 +20770,7 @@
           "need_bind": "echo.warp.56.visible",
           "id": "echo_map_piece_526",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -20180,7 +20790,7 @@
           "need_bind": "echo.warp.56.selected",
           "id": "echo_map_piece_527",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -20202,7 +20812,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_528",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -20222,7 +20832,7 @@
           "need_bind": "echo.warp.57.visible",
           "id": "echo_map_piece_529",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -20242,7 +20852,7 @@
           "need_bind": "echo.warp.57.selected",
           "id": "echo_map_piece_530",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -20264,7 +20874,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_531",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -20284,7 +20894,7 @@
           "need_bind": "echo.warp.58.visible",
           "id": "echo_map_piece_532",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -20304,7 +20914,7 @@
           "need_bind": "echo.warp.58.selected",
           "id": "echo_map_piece_533",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -20326,7 +20936,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_534",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -20346,7 +20956,7 @@
           "need_bind": "echo.warp.59.visible",
           "id": "echo_map_piece_535",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -20366,7 +20976,7 @@
           "need_bind": "echo.warp.59.selected",
           "id": "echo_map_piece_536",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -20388,7 +20998,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_537",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -20408,7 +21018,7 @@
           "need_bind": "echo.warp.60.visible",
           "id": "echo_map_piece_538",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -20428,7 +21038,7 @@
           "need_bind": "echo.warp.60.selected",
           "id": "echo_map_piece_539",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -20450,7 +21060,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_540",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -20470,7 +21080,7 @@
           "need_bind": "echo.warp.61.visible",
           "id": "echo_map_piece_541",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -20490,7 +21100,7 @@
           "need_bind": "echo.warp.61.selected",
           "id": "echo_map_piece_542",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -20512,7 +21122,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_543",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -20532,7 +21142,7 @@
           "need_bind": "echo.warp.62.visible",
           "id": "echo_map_piece_544",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -20552,7 +21162,7 @@
           "need_bind": "echo.warp.62.selected",
           "id": "echo_map_piece_545",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -20574,7 +21184,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_546",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -20594,7 +21204,7 @@
           "need_bind": "echo.warp.63.visible",
           "id": "echo_map_piece_547",
           "rect_alt": [
-            163,
+            165,
             0,
             56,
             56
@@ -20614,7 +21224,7 @@
           "need_bind": "echo.warp.63.selected",
           "id": "echo_map_piece_548",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -20636,7 +21246,7 @@
           "tap_enabled_bind": "echo.warp.panel",
           "id": "echo_map_piece_549",
           "rect_alt": [
-            163,
+            165,
             0,
             112,
             112
@@ -20656,7 +21266,7 @@
           "y_bind": "echo.map.marker.y",
           "need_bind": "echo.map.marker.visible",
           "rect_alt": [
-            163,
+            165,
             0,
             64,
             64
@@ -20674,9 +21284,9 @@
           "need_bind": "echo.map.waiting",
           "id": "echo_map_piece_551",
           "rect_alt": [
-            71,
+            72,
             204,
-            1009,
+            1013,
             584
           ]
         },
@@ -20694,7 +21304,7 @@
           "need_bind": "echo.stamp.0.visible",
           "id": "echo_map_piece_552",
           "rect_alt": [
-            163,
+            165,
             0,
             60,
             60
@@ -20714,7 +21324,7 @@
           "need_bind": "echo.stamp.1.visible",
           "id": "echo_map_piece_553",
           "rect_alt": [
-            163,
+            165,
             0,
             60,
             60
@@ -20734,7 +21344,7 @@
           "need_bind": "echo.stamp.2.visible",
           "id": "echo_map_piece_554",
           "rect_alt": [
-            163,
+            165,
             0,
             60,
             60
@@ -20754,7 +21364,7 @@
           "need_bind": "echo.stamp.3.visible",
           "id": "echo_map_piece_555",
           "rect_alt": [
-            163,
+            165,
             0,
             60,
             60
@@ -20774,7 +21384,7 @@
           "need_bind": "echo.stamp.4.visible",
           "id": "echo_map_piece_556",
           "rect_alt": [
-            163,
+            165,
             0,
             60,
             60
@@ -20794,7 +21404,7 @@
           "need_bind": "echo.stamp.5.visible",
           "id": "echo_map_piece_557",
           "rect_alt": [
-            163,
+            165,
             0,
             60,
             60
@@ -20814,7 +21424,7 @@
           "need_bind": "echo.stamp.6.visible",
           "id": "echo_map_piece_558",
           "rect_alt": [
-            163,
+            165,
             0,
             60,
             60
@@ -20834,7 +21444,7 @@
           "need_bind": "echo.stamp.7.visible",
           "id": "echo_map_piece_559",
           "rect_alt": [
-            163,
+            165,
             0,
             60,
             60
@@ -20854,7 +21464,7 @@
           "need_bind": "echo.stamp.8.visible",
           "id": "echo_map_piece_560",
           "rect_alt": [
-            163,
+            165,
             0,
             60,
             60
@@ -20874,7 +21484,7 @@
           "need_bind": "echo.stamp.9.visible",
           "id": "echo_map_piece_561",
           "rect_alt": [
-            163,
+            165,
             0,
             60,
             60
@@ -20894,7 +21504,7 @@
           "need_bind": "echo.stamp.10.visible",
           "id": "echo_map_piece_562",
           "rect_alt": [
-            163,
+            165,
             0,
             60,
             60
@@ -20914,7 +21524,7 @@
           "need_bind": "echo.stamp.11.visible",
           "id": "echo_map_piece_563",
           "rect_alt": [
-            163,
+            165,
             0,
             60,
             60
@@ -20934,7 +21544,7 @@
           "need_bind": "echo.stamp.12.visible",
           "id": "echo_map_piece_564",
           "rect_alt": [
-            163,
+            165,
             0,
             60,
             60
@@ -20954,7 +21564,7 @@
           "need_bind": "echo.stamp.13.visible",
           "id": "echo_map_piece_565",
           "rect_alt": [
-            163,
+            165,
             0,
             60,
             60
@@ -20974,7 +21584,7 @@
           "need_bind": "echo.stamp.14.visible",
           "id": "echo_map_piece_566",
           "rect_alt": [
-            163,
+            165,
             0,
             60,
             60
@@ -20994,7 +21604,7 @@
           "need_bind": "echo.stamp.15.visible",
           "id": "echo_map_piece_567",
           "rect_alt": [
-            163,
+            165,
             0,
             60,
             60
@@ -21014,7 +21624,7 @@
           "need_bind": "echo.stamp.16.visible",
           "id": "echo_map_piece_568",
           "rect_alt": [
-            163,
+            165,
             0,
             60,
             60
@@ -21034,7 +21644,7 @@
           "need_bind": "echo.stamp.17.visible",
           "id": "echo_map_piece_569",
           "rect_alt": [
-            163,
+            165,
             0,
             60,
             60
@@ -21054,7 +21664,7 @@
           "need_bind": "echo.stamp.18.visible",
           "id": "echo_map_piece_570",
           "rect_alt": [
-            163,
+            165,
             0,
             60,
             60
@@ -21074,7 +21684,7 @@
           "need_bind": "echo.stamp.19.visible",
           "id": "echo_map_piece_571",
           "rect_alt": [
-            163,
+            165,
             0,
             60,
             60
@@ -21094,7 +21704,7 @@
           "need_bind": "echo.stamp.20.visible",
           "id": "echo_map_piece_572",
           "rect_alt": [
-            163,
+            165,
             0,
             60,
             60
@@ -21114,7 +21724,7 @@
           "need_bind": "echo.stamp.21.visible",
           "id": "echo_map_piece_573",
           "rect_alt": [
-            163,
+            165,
             0,
             60,
             60
@@ -21134,7 +21744,7 @@
           "need_bind": "echo.stamp.22.visible",
           "id": "echo_map_piece_574",
           "rect_alt": [
-            163,
+            165,
             0,
             60,
             60
@@ -21154,7 +21764,7 @@
           "need_bind": "echo.stamp.23.visible",
           "id": "echo_map_piece_575",
           "rect_alt": [
-            163,
+            165,
             0,
             60,
             60
@@ -21172,7 +21782,7 @@
           "need_bind": "echo.map.reset.show",
           "id": "echo_map_piece_576",
           "rect_alt": [
-            45,
+            46,
             842,
             144,
             80
@@ -21190,7 +21800,7 @@
           "need_bind": "echo.map.reset.show",
           "id": "echo_map_piece_577",
           "rect_alt": [
-            45,
+            46,
             842,
             144,
             80
@@ -21210,7 +21820,7 @@
           "haptic": "off",
           "id": "echo_map_piece_578_{i}",
           "rect_alt": [
-            45,
+            46,
             822,
             144,
             112
@@ -21230,7 +21840,7 @@
           "haptic": "off",
           "id": "echo_map_piece_579_{i}",
           "rect_alt": [
-            45,
+            46,
             822,
             144,
             112
@@ -21248,7 +21858,7 @@
           "need_bind": "echo.rupees.valid",
           "id": "echo_map_piece_580",
           "rect_alt": [
-            1197,
+            1200,
             30,
             60,
             60
@@ -21266,7 +21876,7 @@
           "need_bind": "echo.rupees.valid",
           "id": "echo_map_piece_581",
           "rect_alt": [
-            1261,
+            1264,
             30,
             160,
             60
@@ -21284,7 +21894,7 @@
           "need_bind": "echo.warp.closed",
           "id": "echo_map_piece_582",
           "rect_alt": [
-            940,
+            945,
             16,
             80,
             80
@@ -21302,7 +21912,7 @@
           "need_bind": "echo.warp.closed",
           "id": "echo_map_piece_583",
           "rect_alt": [
-            952,
+            957,
             28,
             56,
             56
@@ -21320,7 +21930,7 @@
           "need_bind": "echo.warp.closed",
           "id": "echo_map_piece_584",
           "rect_alt": [
-            920,
+            925,
             0,
             112,
             112
@@ -21338,7 +21948,7 @@
           "need_bind": "echo.stamp.closed",
           "id": "echo_map_piece_585",
           "rect_alt": [
-            1052,
+            1057,
             16,
             80,
             80
@@ -21356,7 +21966,7 @@
           "need_bind": "echo.stamp.closed",
           "id": "echo_map_piece_586",
           "rect_alt": [
-            1062,
+            1067,
             26,
             60,
             60
@@ -21374,7 +21984,7 @@
           "need_bind": "echo.stamp.closed",
           "id": "echo_map_piece_587",
           "rect_alt": [
-            1032,
+            1037,
             0,
             112,
             112
@@ -21399,9 +22009,9 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1179,
+            1182,
             132,
-            251,
+            250,
             818
           ]
         },
@@ -21424,7 +22034,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1185,
+            1188,
             222,
             112,
             112
@@ -21449,7 +22059,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1211,
+            1214,
             248,
             60,
             60
@@ -21474,7 +22084,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1185,
+            1188,
             222,
             112,
             112
@@ -21499,7 +22109,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1185,
+            1188,
             222,
             112,
             112
@@ -21524,7 +22134,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1310,
+            1312,
             222,
             112,
             112
@@ -21549,7 +22159,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1336,
+            1338,
             248,
             60,
             60
@@ -21574,7 +22184,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1309,
+            1312,
             222,
             112,
             112
@@ -21599,7 +22209,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1310,
+            1312,
             222,
             112,
             112
@@ -21624,7 +22234,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1185,
+            1188,
             358,
             112,
             112
@@ -21649,7 +22259,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1211,
+            1214,
             384,
             60,
             60
@@ -21674,7 +22284,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1185,
+            1188,
             358,
             112,
             112
@@ -21699,7 +22309,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1185,
+            1188,
             358,
             112,
             112
@@ -21724,7 +22334,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1310,
+            1312,
             358,
             112,
             112
@@ -21749,7 +22359,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1336,
+            1338,
             384,
             60,
             60
@@ -21774,7 +22384,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1309,
+            1312,
             358,
             112,
             112
@@ -21799,7 +22409,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1310,
+            1312,
             358,
             112,
             112
@@ -21824,9 +22434,9 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1186,
+            1188,
             764,
-            237,
+            236,
             112
           ]
         },
@@ -21849,9 +22459,9 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1186,
+            1188,
             800,
-            237,
+            236,
             48
           ]
         },
@@ -21874,9 +22484,9 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1186,
+            1188,
             764,
-            237,
+            236,
             112
           ]
         },
@@ -21899,9 +22509,9 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1179,
+            1182,
             132,
-            251,
+            250,
             818
           ]
         },
@@ -21924,7 +22534,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1276,
+            1280,
             278,
             56,
             56
@@ -21949,7 +22559,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1185,
+            1188,
             596,
             236,
             112
@@ -21974,7 +22584,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1185,
+            1188,
             632,
             236,
             48
@@ -22000,7 +22610,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1185,
+            1188,
             596,
             236,
             112
@@ -22025,9 +22635,9 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1186,
+            1188,
             764,
-            237,
+            236,
             112
           ]
         },
@@ -22050,9 +22660,9 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1186,
+            1188,
             800,
-            237,
+            236,
             48
           ]
         },
@@ -22075,9 +22685,9 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1186,
+            1188,
             764,
-            237,
+            236,
             112
           ]
         },
@@ -22093,7 +22703,7 @@
           "need_bind": "echo.dungeon.ready",
           "id": "echo_map_piece_616",
           "rect_alt": [
-            972,
+            977,
             16,
             176,
             80
@@ -22111,7 +22721,7 @@
           "need_bind": "echo.dungeon.ready",
           "id": "echo_map_piece_617",
           "rect_alt": [
-            972,
+            977,
             38,
             176,
             36
@@ -22129,7 +22739,7 @@
           "need_bind": "echo.dungeon.ready",
           "id": "echo_map_piece_618",
           "rect_alt": [
-            1120,
+            1125,
             50,
             18,
             12
@@ -22147,7 +22757,7 @@
           "need_bind": "echo.dungeon.ready",
           "id": "echo_map_piece_619",
           "rect_alt": [
-            968,
+            973,
             0,
             176,
             112
@@ -22178,7 +22788,7 @@
             ]
           },
           "rect_alt": [
-            960,
+            965,
             112,
             188,
             160
@@ -22209,7 +22819,7 @@
             ]
           },
           "rect_alt": [
-            960,
+            965,
             112,
             188,
             200
@@ -22240,7 +22850,7 @@
             ]
           },
           "rect_alt": [
-            960,
+            965,
             112,
             188,
             288
@@ -22271,7 +22881,7 @@
             ]
           },
           "rect_alt": [
-            960,
+            965,
             112,
             188,
             376
@@ -22302,7 +22912,7 @@
             ]
           },
           "rect_alt": [
-            960,
+            965,
             112,
             188,
             464
@@ -22333,7 +22943,7 @@
             ]
           },
           "rect_alt": [
-            960,
+            965,
             112,
             188,
             552
@@ -22364,7 +22974,7 @@
             ]
           },
           "rect_alt": [
-            960,
+            965,
             112,
             188,
             640
@@ -22395,7 +23005,7 @@
             ]
           },
           "rect_alt": [
-            960,
+            965,
             112,
             188,
             728
@@ -22426,7 +23036,7 @@
             ]
           },
           "rect_alt": [
-            960,
+            965,
             112,
             188,
             816
@@ -22457,7 +23067,7 @@
             ]
           },
           "rect_alt": [
-            960,
+            965,
             112,
             188,
             818
@@ -22493,7 +23103,7 @@
             ]
           },
           "rect_alt": [
-            966,
+            971,
             124,
             176,
             80
@@ -22529,7 +23139,7 @@
             ]
           },
           "rect_alt": [
-            966,
+            971,
             146,
             176,
             36
@@ -22565,7 +23175,7 @@
             ]
           },
           "rect_alt": [
-            966,
+            971,
             124,
             176,
             80
@@ -22602,7 +23212,7 @@
             ]
           },
           "rect_alt": [
-            966,
+            971,
             124,
             176,
             80
@@ -22620,7 +23230,7 @@
           "need_bind": "echo.quick.visible",
           "id": "echo_map_piece_634",
           "rect_alt": [
-            1223,
+            1226,
             182,
             196,
             196
@@ -22638,7 +23248,7 @@
           "need_bind": "echo.quick.0.active",
           "id": "echo_map_piece_635",
           "rect_alt": [
-            1217,
+            1220,
             176,
             208,
             208
@@ -22657,7 +23267,7 @@
           "id": "echo_map_piece_636",
           "src_fade_ms": 150,
           "rect_alt": [
-            1246,
+            1249,
             205,
             150,
             150
@@ -22675,9 +23285,9 @@
           "need_bind": "echo.quick.0.valid",
           "id": "echo_map_piece_637",
           "rect_alt": [
-            1203,
+            1206,
             154,
-            239,
+            236,
             101
           ]
         },
@@ -22693,7 +23303,7 @@
           "need_bind": "echo.quick.0.active",
           "id": "echo_map_piece_638",
           "rect_alt": [
-            1209,
+            1212,
             308,
             76,
             76
@@ -22713,7 +23323,7 @@
           "tap_enabled_bind": "echo.quick.equip.ready",
           "id": "echo_map_piece_639",
           "rect_alt": [
-            1223,
+            1226,
             182,
             196,
             196
@@ -22731,7 +23341,7 @@
           "need_bind": "echo.quick.visible",
           "id": "echo_map_piece_640",
           "rect_alt": [
-            1191,
+            1194,
             453,
             196,
             196
@@ -22749,7 +23359,7 @@
           "need_bind": "echo.quick.1.active",
           "id": "echo_map_piece_641",
           "rect_alt": [
-            1185,
+            1188,
             447,
             208,
             208
@@ -22768,7 +23378,7 @@
           "id": "echo_map_piece_642",
           "src_fade_ms": 150,
           "rect_alt": [
-            1214,
+            1217,
             476,
             150,
             150
@@ -22786,9 +23396,9 @@
           "need_bind": "echo.quick.1.valid",
           "id": "echo_map_piece_643",
           "rect_alt": [
-            1169,
+            1174,
             425,
-            238,
+            236,
             101
           ]
         },
@@ -22804,7 +23414,7 @@
           "need_bind": "echo.quick.1.active",
           "id": "echo_map_piece_644",
           "rect_alt": [
-            1177,
+            1180,
             579,
             76,
             76
@@ -22824,7 +23434,7 @@
           "tap_enabled_bind": "echo.quick.equip.ready",
           "id": "echo_map_piece_645",
           "rect_alt": [
-            1191,
+            1194,
             453,
             196,
             196
@@ -22842,7 +23452,7 @@
           "need_bind": "echo.quick.visible",
           "id": "echo_map_piece_646",
           "rect_alt": [
-            1209,
+            1212,
             701,
             196,
             196
@@ -22860,7 +23470,7 @@
           "need_bind": "echo.quick.2.active",
           "id": "echo_map_piece_647",
           "rect_alt": [
-            1203,
+            1206,
             695,
             208,
             208
@@ -22879,7 +23489,7 @@
           "id": "echo_map_piece_648",
           "src_fade_ms": 150,
           "rect_alt": [
-            1232,
+            1235,
             724,
             150,
             150
@@ -22897,7 +23507,7 @@
           "need_bind": "echo.quick.2.valid",
           "id": "echo_map_piece_649",
           "rect_alt": [
-            1189,
+            1192,
             673,
             236,
             101
@@ -22915,7 +23525,7 @@
           "need_bind": "echo.quick.2.active",
           "id": "echo_map_piece_650",
           "rect_alt": [
-            1195,
+            1198,
             827,
             76,
             76
@@ -22935,7 +23545,7 @@
           "tap_enabled_bind": "echo.quick.equip.ready",
           "id": "echo_map_piece_651",
           "rect_alt": [
-            1209,
+            1212,
             701,
             196,
             196
@@ -22953,7 +23563,7 @@
           "need_bind": "echo.combat.visible",
           "id": "echo_map_piece_652",
           "rect_alt": [
-            1223,
+            1226,
             182,
             196,
             196
@@ -22971,7 +23581,7 @@
           "need_bind": "echo.combat.visible",
           "id": "echo_map_piece_653",
           "rect_alt": [
-            1246,
+            1249,
             205,
             150,
             150
@@ -22989,7 +23599,7 @@
           "need_bind": "echo.combat.visible",
           "id": "echo_map_piece_654",
           "rect_alt": [
-            1209,
+            1212,
             308,
             76,
             76
@@ -23008,7 +23618,7 @@
           "need_bind": "echo.combat.visible",
           "id": "echo_map_piece_655",
           "rect_alt": [
-            1223,
+            1226,
             182,
             196,
             196
@@ -23026,7 +23636,7 @@
           "need_bind": "echo.combat.visible",
           "id": "echo_map_piece_656",
           "rect_alt": [
-            1191,
+            1194,
             453,
             196,
             196
@@ -23044,7 +23654,7 @@
           "need_bind": "echo.combat.visible",
           "id": "echo_map_piece_657",
           "rect_alt": [
-            1214,
+            1217,
             476,
             150,
             150
@@ -23062,7 +23672,7 @@
           "need_bind": "echo.combat.visible",
           "id": "echo_map_piece_658",
           "rect_alt": [
-            1177,
+            1180,
             579,
             76,
             76
@@ -23081,7 +23691,7 @@
           "need_bind": "echo.combat.visible",
           "id": "echo_map_piece_659",
           "rect_alt": [
-            1191,
+            1194,
             453,
             196,
             196
@@ -23099,7 +23709,7 @@
           "need_bind": "echo.combat.visible",
           "id": "echo_map_piece_660",
           "rect_alt": [
-            1209,
+            1212,
             724,
             196,
             196
@@ -23117,7 +23727,7 @@
           "need_bind": "echo.combat.visible",
           "id": "echo_map_piece_661",
           "rect_alt": [
-            1232,
+            1235,
             747,
             150,
             150
@@ -23135,7 +23745,7 @@
           "need_bind": "echo.combat.visible",
           "id": "echo_map_piece_662",
           "rect_alt": [
-            1195,
+            1198,
             850,
             76,
             76
@@ -23154,7 +23764,7 @@
           "need_bind": "echo.combat.visible",
           "id": "echo_map_piece_663",
           "rect_alt": [
-            1209,
+            1212,
             724,
             196,
             196
@@ -23171,9 +23781,9 @@
           "src": "module:echoes/assets/bottom-button/397/132",
           "id": "echo_map_piece_664",
           "rect_alt": [
-            15,
+            13,
             948,
-            497,
+            463,
             132
           ]
         },
@@ -23188,9 +23798,9 @@
           "src_bind": "echo.nav.1.image",
           "id": "echo_map_piece_665",
           "rect_alt": [
-            23,
+            21,
             972,
-            481,
+            447,
             100
           ]
         },
@@ -23206,9 +23816,9 @@
           "tap_enabled_bind": "echo.home.enabled",
           "id": "echo_map_piece_666",
           "rect_alt": [
-            15,
+            13,
             948,
-            497,
+            463,
             132
           ]
         },
@@ -23223,9 +23833,9 @@
           "src": "module:echoes/assets/bottom-button/397/132",
           "id": "echo_map_piece_667",
           "rect_alt": [
-            533,
+            488,
             948,
-            475,
+            464,
             132
           ]
         },
@@ -23240,9 +23850,9 @@
           "src_bind": "echo.nav.2.image",
           "id": "echo_map_piece_668",
           "rect_alt": [
-            541,
+            496,
             972,
-            459,
+            448,
             100
           ]
         },
@@ -23258,9 +23868,9 @@
           "tap_enabled_bind": "echo.home.enabled",
           "id": "echo_map_piece_669",
           "rect_alt": [
-            533,
+            488,
             948,
-            475,
+            464,
             132
           ]
         },
@@ -23275,9 +23885,9 @@
           "src": "module:echoes/assets/bottom-button/397/132",
           "id": "echo_map_piece_670",
           "rect_alt": [
-            1020,
+            964,
             948,
-            404,
+            463,
             132
           ]
         },
@@ -23292,9 +23902,9 @@
           "src_bind": "echo.nav.3.image",
           "id": "echo_map_piece_671",
           "rect_alt": [
-            1028,
             972,
-            388,
+            972,
+            447,
             100
           ]
         },
@@ -23310,9 +23920,9 @@
           "tap_enabled_bind": "echo.home.enabled",
           "id": "echo_map_piece_672",
           "rect_alt": [
-            1020,
+            964,
             948,
-            404,
+            463,
             132
           ]
         }
@@ -23336,7 +23946,7 @@
           "bar": "#FFF3D99D",
           "bar_track": "#00151B25",
           "rect_alt": [
-            966,
+            971,
             124,
             182,
             796
@@ -23613,7 +24223,36 @@
           "scroll": "echo_grid",
           "need_bind": "echo.touch.echoes",
           "src": "module:echoes/assets/actor/188/242",
-          "id": "echo_held_piece_14_{i}"
+          "id": "echo_held_piece_14_{i}",
+          "rect_alt": [
+            -20000,
+            168,
+            188,
+            242
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            168,
+            188,
+            242
+          ],
+          "repeat": 127,
+          "repeat_bind": "echo.ui.count",
+          "repeat_cols": 6,
+          "repeat_dx": 237,
+          "repeat_row_dy": 250,
+          "scroll": "echo_grid",
+          "need_bind": "echo.touch.echoes",
+          "src": "module:echoes/assets/actor/188/242",
+          "rect_alt": [
+            34,
+            168,
+            188,
+            242
+          ]
         },
         {
           "type": "image",
@@ -23631,7 +24270,36 @@
           "scroll": "echo_grid",
           "need_bind": "echo.cell.{i}.echo_selected",
           "src": "module:echoes/assets/actor-focus/188/242",
-          "id": "echo_held_piece_15_{i}"
+          "id": "echo_held_piece_15_{i}",
+          "rect_alt": [
+            -20000,
+            168,
+            188,
+            242
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            168,
+            188,
+            242
+          ],
+          "repeat": 127,
+          "repeat_bind": "echo.ui.count",
+          "repeat_cols": 6,
+          "repeat_dx": 237,
+          "repeat_row_dy": 250,
+          "scroll": "echo_grid",
+          "need_bind": "echo.cell.{i}.echo_selected",
+          "src": "module:echoes/assets/actor-focus/188/242",
+          "rect_alt": [
+            34,
+            168,
+            188,
+            242
+          ]
         },
         {
           "type": "image",
@@ -23649,7 +24317,36 @@
           "scroll": "echo_grid",
           "need_bind": "echo.touch.echoes",
           "src_bind": "echo.cell.{i}.icon",
-          "id": "echo_held_piece_16_{i}"
+          "id": "echo_held_piece_16_{i}",
+          "rect_alt": [
+            -20000,
+            204,
+            160,
+            160
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            204,
+            160,
+            160
+          ],
+          "repeat": 127,
+          "repeat_bind": "echo.ui.count",
+          "repeat_cols": 6,
+          "repeat_dx": 237,
+          "repeat_row_dy": 250,
+          "scroll": "echo_grid",
+          "need_bind": "echo.touch.echoes",
+          "src_bind": "echo.cell.{i}.icon",
+          "rect_alt": [
+            46,
+            204,
+            160,
+            160
+          ]
         },
         {
           "type": "image",
@@ -23667,7 +24364,36 @@
           "scroll": "echo_grid",
           "need_bind": "echo.touch.echoes",
           "src_bind": "echo.cell.{i}.cost",
-          "id": "echo_held_piece_17_{i}"
+          "id": "echo_held_piece_17_{i}",
+          "rect_alt": [
+            -20000,
+            161,
+            203,
+            87
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            161,
+            203,
+            87
+          ],
+          "repeat": 127,
+          "repeat_bind": "echo.ui.count",
+          "repeat_cols": 6,
+          "repeat_dx": 237,
+          "repeat_row_dy": 250,
+          "scroll": "echo_grid",
+          "need_bind": "echo.touch.echoes",
+          "src_bind": "echo.cell.{i}.cost",
+          "rect_alt": [
+            8,
+            161,
+            236,
+            87
+          ]
         },
         {
           "type": "image",
@@ -23685,7 +24411,36 @@
           "scroll": "echo_grid",
           "need_bind": "echo.cell.{i}.echo_selected",
           "src": "module:echoes/assets/cursor/188/242",
-          "id": "echo_held_piece_18_{i}"
+          "id": "echo_held_piece_18_{i}",
+          "rect_alt": [
+            -20000,
+            168,
+            188,
+            242
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            168,
+            188,
+            242
+          ],
+          "repeat": 127,
+          "repeat_bind": "echo.ui.count",
+          "repeat_cols": 6,
+          "repeat_dx": 237,
+          "repeat_row_dy": 250,
+          "scroll": "echo_grid",
+          "need_bind": "echo.cell.{i}.echo_selected",
+          "src": "module:echoes/assets/cursor/188/242",
+          "rect_alt": [
+            34,
+            168,
+            188,
+            242
+          ]
         },
         {
           "type": "image",
@@ -23705,7 +24460,38 @@
           "id": "echo_cell_{i}",
           "payload": "$echo.cell.{i}.token",
           "on_tap": "select_echo",
-          "tap_enabled_bind": "echo.touch.input"
+          "tap_enabled_bind": "echo.touch.input",
+          "rect_alt": [
+            -20000,
+            168,
+            188,
+            242
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            168,
+            188,
+            242
+          ],
+          "repeat": 127,
+          "repeat_bind": "echo.ui.count",
+          "repeat_cols": 6,
+          "repeat_dx": 237,
+          "repeat_row_dy": 250,
+          "scroll": "echo_grid",
+          "need_bind": "echo.touch.echo.input",
+          "payload": "$echo.cell.{i}.token",
+          "on_tap": "select_echo",
+          "tap_enabled_bind": "echo.touch.input",
+          "rect_alt": [
+            34,
+            168,
+            188,
+            242
+          ]
         },
         {
           "type": "image",
@@ -23796,9 +24582,32 @@
           "src": "module:echoes/assets/actor/388/350",
           "id": "echo_held_piece_24_{i}",
           "rect_alt": [
-            83,
+            -20000,
             168,
             388,
+            350
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            168,
+            388,
+            350
+          ],
+          "repeat": 6,
+          "repeat_bind": "echo.ui.count",
+          "repeat_cols": 3,
+          "repeat_dx": 477,
+          "repeat_row_dy": 370,
+          "scroll": "automaton_grid",
+          "need_bind": "echo.touch.machines",
+          "src": "module:echoes/assets/actor/388/350",
+          "rect_alt": [
+            16,
+            168,
+            455,
             350
           ]
         },
@@ -23820,9 +24629,32 @@
           "src": "module:echoes/assets/actor-focus/388/350",
           "id": "echo_held_piece_25_{i}",
           "rect_alt": [
-            83,
+            -20000,
             168,
             388,
+            350
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            168,
+            388,
+            350
+          ],
+          "repeat": 6,
+          "repeat_bind": "echo.ui.count",
+          "repeat_cols": 3,
+          "repeat_dx": 477,
+          "repeat_row_dy": 370,
+          "scroll": "automaton_grid",
+          "need_bind": "echo.cell.{i}.machine_selected",
+          "src": "module:echoes/assets/actor-focus/388/350",
+          "rect_alt": [
+            16,
+            168,
+            455,
             350
           ]
         },
@@ -23844,7 +24676,30 @@
           "src_bind": "echo.cell.{i}.icon",
           "id": "echo_held_piece_26_{i}",
           "rect_alt": [
-            137,
+            -20000,
+            198,
+            280,
+            280
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            198,
+            280,
+            280
+          ],
+          "repeat": 6,
+          "repeat_bind": "echo.ui.count",
+          "repeat_cols": 3,
+          "repeat_dx": 477,
+          "repeat_row_dy": 370,
+          "scroll": "automaton_grid",
+          "need_bind": "echo.touch.machines",
+          "src_bind": "echo.cell.{i}.icon",
+          "rect_alt": [
+            103,
             198,
             280,
             280
@@ -23868,9 +24723,32 @@
           "src": "module:echoes/assets/cursor/388/350",
           "id": "echo_held_piece_27_{i}",
           "rect_alt": [
-            83,
+            -20000,
             168,
             388,
+            350
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            168,
+            388,
+            350
+          ],
+          "repeat": 6,
+          "repeat_bind": "echo.ui.count",
+          "repeat_cols": 3,
+          "repeat_dx": 477,
+          "repeat_row_dy": 370,
+          "scroll": "automaton_grid",
+          "need_bind": "echo.cell.{i}.machine_selected",
+          "src": "module:echoes/assets/cursor/388/350",
+          "rect_alt": [
+            16,
+            168,
+            455,
             350
           ]
         },
@@ -23894,9 +24772,34 @@
           "on_tap": "select_echo",
           "tap_enabled_bind": "echo.touch.input",
           "rect_alt": [
-            83,
+            -20000,
             168,
             388,
+            350
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            168,
+            388,
+            350
+          ],
+          "repeat": 6,
+          "repeat_bind": "echo.ui.count",
+          "repeat_cols": 3,
+          "repeat_dx": 477,
+          "repeat_row_dy": 370,
+          "scroll": "automaton_grid",
+          "need_bind": "echo.touch.machines",
+          "payload": "$echo.cell.{i}.token",
+          "on_tap": "select_echo",
+          "tap_enabled_bind": "echo.touch.input",
+          "rect_alt": [
+            16,
+            168,
+            455,
             350
           ]
         }

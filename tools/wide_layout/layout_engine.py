@@ -118,6 +118,8 @@ class Node:
     parent: "Node | None" = None
     shift: float = 0.0             # for rigid nodes
     span: tuple[float, float] | None = None   # new (x0, x1) for FREE nodes
+    terms: frozenset[str] | None = None       # gate terms override (grid family nodes)
+    grid: dict[str, Any] | None = None        # grid family: dx, ncols, c0, c1, card, pitch
 
     @property
     def area(self) -> int:
@@ -209,7 +211,7 @@ def make_widget_node(idx: int, w: dict[str, Any], text_points: bool = True) -> N
         y0, y1 = y, y + rh
     sid = w.get("scroll") if isinstance(w.get("scroll"), str) else None
     return Node("widget", w, idx, x, y, rw, rh, e0, e1, y0, y1, cost, sid, text=is_text,
-                wrap=wrap, container=cont and not is_hgrid(w))
+                wrap=wrap, container=cont and not is_hgrid(w) and not w.get("x_bind"))
 
 
 def make_scroll_node(s: dict[str, Any]) -> Node:
@@ -256,7 +258,7 @@ def build_tree(nodes: list[Node], scroll_nodes: dict[str, Node], root: Node,
 
     containers = [n for n in nodes if n.container and not is_backdrop(n)]
     order = {id(n): i for i, n in enumerate(nodes)}
-    terms = {id(n): gate_terms(n.obj) for n in nodes}
+    terms = {id(n): n.terms if n.terms is not None else gate_terms(n.obj) for n in nodes}
     for n in nodes:
         best: Node | None = None
         best_key: tuple = ()
@@ -296,6 +298,7 @@ def build_tree(nodes: list[Node], scroll_nodes: dict[str, Node], root: Node,
         for k in n.children:
             if (k.x, k.y, k.w, k.h) == (n.x, n.y, n.w, n.h) and k.cost > n.cost:
                 n.cost = k.cost
+    _make_row_families([root] + nodes + list(scroll_nodes.values()))
     # A container with an x_bind child: that child's travel is in 8:7 px, keep the track rigid.
     # A track (slider, timeline, gauge) with an x_bind marker: the marker travels in 8:7 px, so
     # keep the track rigid. Big panels that merely contain a moving cursor still widen.
@@ -348,10 +351,19 @@ class PMap:
         return s0 if abs(s1 - s0) < 0.5 else None
 
 
+def _is_floating(k: "Node", span: float) -> bool:
+    """A wide widget placed by x_bind (a pannable map / strip): it neither constrains nor
+    contains the layout; it keeps its size and moves with the container centre."""
+    return (k.kind == "widget" and k.obj is not None and bool(k.obj.get("x_bind"))
+            and k.w >= 0.5 * max(span, 1))
+
+
 def _is_marker(k: "Node", span: float) -> bool:
     """A narrow widget positioned by x_bind (a marker / sprite drawn at rect.x + module value)."""
+    # Only absolutely placed markers (rect x ~ 0: the module supplies the screen position).
+    # A bound widget with a real rect x is an offset from that anchor and moves with it.
     return (k.kind == "widget" and k.obj is not None and bool(k.obj.get("x_bind"))
-            and k.w < 0.5 * max(span, 1))
+            and k.w < 0.5 * max(span, 1) and abs(k.x) <= 16)
 
 
 def solve_map(o0: float, o1: float, n0: float, n1: float, kids: Iterable[Node]) -> tuple[PMap, int]:
@@ -360,7 +372,7 @@ def solve_map(o0: float, o1: float, n0: float, n1: float, kids: Iterable[Node]) 
     span = o1 - o0
     # Widgets placed by x_bind get their x from the module (8:7 px) and constrain nothing here;
     # a stretchable child spanning the whole container (a backdrop) does not cover a margin.
-    cons = [k for k in kids if not _is_marker(k, span)]
+    cons = [k for k in kids if not _is_marker(k, span) and not _is_floating(k, span)]
     cover = [k for k in cons if not (k.cost < HARD and k.e0 <= o0 + 4 and k.e1 >= o1 - 4 and span > 0)]
     if o1 - o0 <= 0:
         mid = (n0 + n1) / 2.0 - (o0 + o1) / 2.0
@@ -438,6 +450,9 @@ def _relation_ok(k: Node, a: float, b: float, sibs: list[Node], new_ext: dict[in
 def layout(node: Node, n0: float, n1: float) -> None:
     node.span = (n0, n1)
     o0, o1 = (node.x, node.x + node.w) if node.kind != "root" else (0, node.w)
+    if node.kind == "family":
+        _layout_family(node, n0, n1)
+        return
     if not node.children:
         return
     if node.kind == "scroll" and any(k.e1 > o1 + 8 or k.e0 < o0 - 8 for k in node.children):
@@ -500,8 +515,69 @@ def _marker_groups(kids: list[Node], span: float) -> list[list[Node]]:
     return groups
 
 
-def _layout_group(node: Node, kids: list[Node], o0: float, o1: float, n0: float, n1: float) -> None:
+def _clusters(kids: list[Node], lo, hi) -> list[list[Node]]:
+    """Split kids into groups whose [lo, hi) ranges overlap (transitively)."""
+    items = sorted(kids, key=lo)
+    out: list[list[Node]] = []
+    end = None
+    for k in items:
+        if out and end is not None and lo(k) < end - 1:
+            out[-1].append(k)
+            end = max(end, hi(k))
+        else:
+            out.append([k])
+            end = hi(k)
+    return out
+
+
+def _poor_fit(kids: list[Node], o0: float, o1: float, n0: float, n1: float) -> bool:
+    _, level = solve_map(o0, o1, n0, n1, kids)
+    return level >= MARGIN
+
+
+def _xy_split(node: Node, kids: list[Node], o0: float, o1: float, n0: float, n1: float) -> bool:
+    """Fallback when one map cannot place the extra width (rigid pieces in different rows cover
+    the whole span): lay out vertically separate bands independently, and inside a band, the
+    horizontally separate columns as stretchable groups. Returns False when nothing splits."""
+    flow = [k for k in kids if not _is_marker(k, o1 - o0) and not _is_floating(k, o1 - o0)
+            and not (k.cost < HARD and k.e1 - k.e0 >= 0.9 * (o1 - o0))]
+    if len(flow) < 2:
+        return False
+    bands = _clusters(flow, lambda k: k.y0, lambda k: k.y1)
+    if len(bands) > 1:
+        for band in bands:
+            grp = Node("group", None, -1, int(o0), int(min(k.y0 for k in band)), int(o1 - o0),
+                       1, o0, o1, 0, 1, FREE, node.scroll, container=True)
+            grp.children = band + [k for k in kids if k not in flow and band is bands[0]]
+            _layout_group(grp, grp.children, o0, o1, n0, n1)
+        return True
+    cols = _clusters(flow, lambda k: k.e0, lambda k: k.e1)
+    if len(cols) > 1:
+        vnodes = []
+        for col in cols:
+            c0 = min(k.e0 for k in col)
+            c1 = max(k.e1 for k in col)
+            y0 = min(k.y0 for k in col)
+            y1 = max(k.y1 for k in col)
+            v = Node("group", None, -1, int(c0), int(y0), int(round(c1)) - int(c0), int(y1 - y0),
+                     int(c0), int(round(c1)), y0, y1, FREE, node.scroll, container=True)
+            v.children = col
+            vnodes.append(v)
+        rest = [k for k in kids if k not in flow]
+        grp = Node("group", None, -1, int(o0), 0, int(o1 - o0), 1, o0, o1, 0, 1, FREE, node.scroll,
+                   container=True)
+        grp.children = vnodes + rest
+        _layout_group(grp, grp.children, o0, o1, n0, n1, allow_split=False)
+        return True
+    return False
+
+
+def _layout_group(node: Node, kids: list[Node], o0: float, o1: float, n0: float, n1: float,
+                  allow_split: bool = True) -> None:
     span = o1 - o0
+    if (allow_split and node.kind != "scroll" and (n1 - n0) - span > 0.5
+            and _poor_fit(kids, o0, o1, n0, n1) and _xy_split(node, kids, o0, o1, n0, n1)):
+        return
     groups = _marker_groups(kids, span)
     grouped: dict[int, tuple[float, float]] = {}
     virtual = []
@@ -528,6 +604,9 @@ def _layout_group(node: Node, kids: list[Node], o0: float, o1: float, n0: float,
             d = rs if rs is not None else (g(g0) + g(g1)) / 2.0 - (g0 + g1) / 2.0
             plan[id(k)] = ("rigid", d, 0.0)
             new_ext[id(k)] = (k.e0 + d, k.e1 + d)
+        elif _is_floating(k, o1 - o0):
+            plan[id(k)] = ("rigid", xb_shift, 0.0)
+            new_ext[id(k)] = (k.e0 + xb_shift, k.e1 + xb_shift)
         elif _is_marker(k, o1 - o0):
             # drawn at rect.x + module value: every bound widget of the container moves as one
             plan[id(k)] = ("rigid", xb_shift, 0.0)
@@ -596,6 +675,128 @@ def _layout_group(node: Node, kids: list[Node], o0: float, o1: float, n0: float,
             k.shift = 0.0
         else:
             _place_rigid(k, p)
+
+
+def _make_row_families(parents: list[Node]) -> None:
+    """Runs of >= 3 same-size siblings at one y with a constant pitch no wider than 1.3x their
+    width (cards, slots, cells drawn one by one) become a row family: their slots widen evenly
+    instead of the whole run moving as one rigid block."""
+    for par in parents:
+        kids = [k for k in par.children if k.kind == "widget" and not k.text and k.w > 0 and k.h > 0
+                and not (k.obj or {}).get("x_bind")]
+        by_shape: dict[tuple, list[Node]] = {}
+        for k in kids:
+            by_shape.setdefault((k.y, k.w, k.h, k.scroll), []).append(k)
+        for (y, w, h, sid), run in by_shape.items():
+            run.sort(key=lambda k: k.x)
+            # split into maximal regular runs
+            seqs: list[list[Node]] = []
+            cur = [run[0]]
+            for k in run[1:]:
+                pitch = k.x - cur[-1].x
+                if pitch <= 0:
+                    continue
+                if pitch <= 1.3 * w and (len(cur) < 2 or abs(pitch - (cur[1].x - cur[0].x)) <= 2):
+                    cur.append(k)
+                else:
+                    seqs.append(cur)
+                    cur = [k]
+            seqs.append(cur)
+            for seq in seqs:
+                if len(seq) < 3:
+                    continue
+                pitch = (seq[-1].x - seq[0].x) / (len(seq) - 1)
+                x0, x1 = seq[0].x, seq[-1].x + w
+                e0 = min(k.e0 for k in seq)
+                e1 = max(k.e1 for k in seq)
+                y0 = min(k.y0 for k in seq)
+                y1 = max(k.y1 for k in seq)
+                fam = Node("family", None, -1, x0, int(y0), x1 - x0, int(y1 - y0), e0, e1, y0, y1,
+                           FREE, sid, container=False,
+                           grid={"row": True, "pitch0": pitch, "ncols": len(seq), "w": w,
+                                 "card": all(k.cost < HARD for k in seq)})
+                # dividers / spacers in the gaps between cells travel with their gap
+                gap = pitch - w
+                gaps: list[tuple[Node, int, float]] = []
+                if gap > 0:
+                    for o in par.children:
+                        if o in seq or o.kind != "widget" or o.text or o.children:
+                            continue
+                        if o.y0 < y0 - 2 or o.y1 > y1 + 2:
+                            continue
+                        for i in range(len(seq) - 1):
+                            g0 = seq[i].x + w
+                            if g0 - 2 <= o.e0 and o.e1 <= g0 + gap + 2 and o.e1 - o.e0 <= gap + 4:
+                                rel = ((o.e0 + o.e1) / 2.0 - g0) / gap
+                                gaps.append((o, i, rel))
+                                break
+                        else:
+                            # a divider just outside either end follows that end's cell
+                            if seq[0].x - gap - 2 <= o.e0 and o.e1 <= seq[0].x + 1:
+                                gaps.append((o, -1, 0.0))
+                            elif seq[-1].x + w - 1 <= o.e0 and o.e1 <= seq[-1].x + w + gap + 2:
+                                gaps.append((o, len(seq), 0.0))
+                fam.grid["gaps"] = gaps
+                pos = min(par.children.index(k) for k in seq)
+                for k in seq + [g[0] for g in gaps]:
+                    par.children.remove(k)
+                    k.parent = fam
+                fam.children = seq
+                fam.parent = par
+                par.children.insert(pos, fam)
+
+
+def _layout_family(fam: Node, n0: float, n1: float) -> None:
+    """A grid family (horizontal repeats sharing one pitch and column count) widened to
+    [n0, n1]: every column slot grows by the same amount. A card filling its column widens with
+    the slot (its contents laid out inside it); otherwise the column content is centred in the
+    wider slot. The new pitch is stored for the wide-only twins."""
+    gd = fam.grid
+    assert gd is not None
+    if gd.get("row"):
+        n = gd["ncols"]
+        extra = max(0.0, (n1 - n0) - (fam.e1 - fam.e0))
+        base = n0 + (fam.x - fam.e0)
+        spans = []
+        cells = fam.children[:n]
+        for i, k in enumerate(cells):
+            if gd["card"]:
+                d = extra / n            # every slot (card) widens
+                left = base + i * (gd["pitch0"] + d)
+                if d > 0:
+                    layout(k, left, left + gd["w"] + d)
+                    k.shift = left - k.x
+                else:
+                    _place_rigid(k, left - k.x)
+                spans.append((left, left + gd["w"] + d))
+            else:
+                d = extra / (n - 1)      # fixed cells: the ends stay, the gaps widen
+                left = base + i * (gd["pitch0"] + d)
+                _place_rigid(k, left - k.x)
+                spans.append((left, left + gd["w"]))
+        for o, i, rel in gd.get("gaps", []):
+            if i < 0:
+                _place_rigid(o, spans[0][0] - cells[0].x)
+            elif i >= n:
+                _place_rigid(o, spans[-1][1] - (cells[-1].x + cells[-1].w))
+            else:
+                g0, g1 = spans[i][1], spans[i + 1][0]
+                _place_rigid(o, g0 + rel * (g1 - g0) - (o.e0 + o.e1) / 2.0)
+        return
+    col = fam.children[0]
+    ncols, dx = gd["ncols"], gd["dx"]
+    extra = (n1 - n0) - (fam.e1 - fam.e0)
+    d = max(0.0, extra / ncols)
+    if extra < 0.5:
+        gd["pitch"] = dx
+        _place_rigid(col, n0 - fam.e0)
+        return
+    gd["pitch"] = dx + d
+    c0, c1 = gd["c0"], gd["c1"]
+    if gd["card"]:
+        layout(col, n0, n0 + (c1 - c0) + d)
+    else:
+        _place_rigid(col, n0 + d / 2.0 - c0)
 
 
 def _place_rigid(n: Node, shift: float) -> None:
@@ -668,22 +869,39 @@ def unify_copies(nodes: list[Node], new: dict[int, list[int]]) -> None:
 
 
 _NAME = re.compile(r"^@?[A-Za-z_][A-Za-z0-9_.:]*$")
+_BARE = re.compile(r"^(@[A-Za-z0-9_.:]*|[A-Za-z_][A-Za-z0-9_.]*)$")
+_TPL = re.compile(r"\{i(?:\+(\d+))?\}")
 
 
-def wide_gate(need_bind: Any) -> tuple[str, dict[str, Any] | None] | None:
-    """need_bind for a wide-only twin of a widget gated by `need_bind`, plus the derived value
-    it needs (None if the twin can use @screen.canvas_alt directly). None: cannot be expressed."""
+def _expr_name(name: str) -> str:
+    return name if _BARE.match(name) else f"'{name}'"
+
+
+def wide_gate(need_bind: Any, count: int = 1) -> tuple[str, list[dict[str, Any]]] | None:
+    """need_bind for a wide-only twin of a widget gated by `need_bind`, plus the derived values
+    it needs ([] when the twin can use @screen.canvas_alt directly). A per-instance gate
+    ("x{i}.on", "x{i+12}.on") keeps its template; one derived value per instance 0..count-1.
+    None: cannot be expressed."""
     if need_bind is None:
-        return "@screen.canvas_alt", None
-    if not isinstance(need_bind, str):
+        return "@screen.canvas_alt", []
+    if not isinstance(need_bind, str) or not need_bind or "'" in need_bind or any(c.isspace() for c in need_bind):
         return None
     neg = need_bind.startswith("!")
     point = need_bind[1:] if neg else need_bind
-    if not _NAME.match(point):
+    if not point:
         return None
-    name = ("not." + point if neg else point).replace("@", "at.").replace(":", ".") + ".wide"
-    expr = f"{'!' if neg else ''}{point} && @screen.canvas_alt"
-    return name, {"name": name, "expr": expr}
+    gate = ("not." + point if neg else point).replace("@", "at.").replace(":", ".") + ".wide"
+    tpls = list(_TPL.finditer(point))
+    if "{" in _TPL.sub("", point) or "}" in _TPL.sub("", point):
+        return None
+    insts = range(max(1, count)) if tpls else [None]
+    derived = []
+    for i in insts:
+        def sub(text: str) -> str:
+            return text if i is None else _TPL.sub(lambda mo: str(i + int(mo.group(1) or 0)), text)
+        derived.append({"name": sub(gate),
+                        "expr": f"{'!' if neg else ''}{_expr_name(sub(point))} && @screen.canvas_alt"})
+    return gate, derived
 
 
 def tile_runs(widgets: list[dict[str, Any]], canvas_w: int = W) -> list[list[int]]:
@@ -741,6 +959,7 @@ def widen_page(page: dict[str, Any], *, canvas_w: int = W, canvas_h: int = H,
         nodes.append(make_widget_node(i, w))
     scroll_nodes = {s["id"]: make_scroll_node(s) for s in page.get("scrolls", [])
                     if isinstance(s.get("rect"), list) and len(s["rect"]) == 4 and "id" in s}
+    nodes, families = _make_families(nodes, page, canvas_w)
     if hints:
         for n in nodes + list(scroll_nodes.values()):
             hints(page, n)
@@ -749,9 +968,39 @@ def widen_page(page: dict[str, Any], *, canvas_w: int = W, canvas_h: int = H,
     build_tree(nodes, scroll_nodes, root, canvas_w, canvas_h)
     layout(root, 0, new_w)
 
-    new: dict[int, list[int]] = {n.idx: node_new_rect(n) for n in nodes}
-    unify_copies(nodes, new)
-    for n in nodes:
+    members = [m for f in families for m in f.children[0].children]
+    allw = [n for n in nodes if n.kind == "widget"] + members
+    new: dict[int, list[int]] = {n.idx: node_new_rect(n) for n in allw}
+    unify_copies(allw, new)
+    inserts: list[tuple[int, list[dict[str, Any]]]] = []
+    derived: list[dict[str, Any]] = []
+    regrid: set[int] = set()
+    for f in families:
+        gd = f.grid
+        assert gd is not None
+        pitch = int(round(gd.get("pitch", gd["dx"])))
+        if pitch == gd["dx"]:
+            continue
+        for m in f.children[0].children:
+            w = m.obj
+            assert w is not None
+            # The twin lives off canvas in 8:7 (rect) and at its 4:3 place (rect_alt); the
+            # original goes off canvas in 4:3. No gate needed; older runtimes never see the twin.
+            r = w["rect"]
+            t = {k: v for k, v in w.items() if k not in ("rect_alt", "wrap_width_alt", "id")}
+            t["rect"] = [HIDE_X, r[1], r[2], r[3]]
+            t["rect_alt"] = [int(v) for v in new[m.idx]]
+            t["repeat_dx"] = pitch
+            ww = wrap_width_new(m)
+            if ww is not None and ww != w.get("wrap_width"):
+                t["wrap_width_alt"] = ww
+            inserts.append((m.idx, [t]))
+            w["rect_alt"] = [HIDE_X, w["rect"][1], w["rect"][2], w["rect"][3]]
+            w.pop("wrap_width_alt", None)
+            regrid.add(m.idx)
+    for n in allw:
+        if n.idx in regrid:
+            continue
         w = n.obj
         assert w is not None
         _set_alt(w, new[n.idx])
@@ -770,14 +1019,12 @@ def widen_page(page: dict[str, Any], *, canvas_w: int = W, canvas_h: int = H,
         _set_alt(s.obj, node_new_rect(s))  # type: ignore[arg-type]
 
     # Tiled backdrops stay where they are; wide-only twins continue the row to the new edge.
-    derived: list[dict[str, Any]] = []
-    for run in sorted(runs, key=lambda r: -r[-1]):
+    for run in runs:
         last = widgets[run[-1]]
         x, y, rw, rh = last["rect"]
         overhang = x + rw - canvas_w
-        gate, d = wide_gate(last.get("need_bind"))  # type: ignore[misc]
-        if d is not None and d not in derived:
-            derived.append(d)
+        gate, dvs = wide_gate(last.get("need_bind"), _instances(last))  # type: ignore[misc]
+        derived += [dv for dv in dvs if dv not in derived]
         for i in run:
             widgets[i].pop("rect_alt", None)
         twins = []
@@ -788,8 +1035,100 @@ def widen_page(page: dict[str, Any], *, canvas_w: int = W, canvas_h: int = H,
             t["need_bind"] = gate
             twins.append(t)
             nx += rw
-        widgets[run[-1] + 1:run[-1] + 1] = twins
+        inserts.append((run[-1], twins))
+    for after, twins in sorted(inserts, key=lambda it: -it[0]):
+        widgets[after + 1:after + 1] = twins
     return derived
+
+
+HIDE_X = -20000   # rect_alt x of an original replaced by a wide-only twin (drawn off canvas)
+
+
+def _instances(w: dict[str, Any]) -> int:
+    try:
+        return max(1, int(w.get("repeat", 1) or 1))
+    except (TypeError, ValueError):
+        return 1
+
+
+def _make_families(nodes: list[Node], page: dict[str, Any], canvas_w: int) -> tuple[list[Node], list[Node]]:
+    """Group horizontal repeat grids sharing scroll, pitch and column count into family nodes
+    (a stretchable node holding one column node whose children are the members, instance 0)."""
+    xscroll = {s.get("id") for s in page.get("scrolls", []) if "x" in str(s.get("axes", "y"))}
+    groups: dict[tuple, list[Node]] = {}
+    for n in nodes:
+        w = n.obj
+        if n.kind != "widget" or w is None or not is_hgrid(w) or (w.get("x_bind") and abs(n.x) <= 16):
+            continue
+        dx = w.get("repeat_dx", 0)
+        if not isinstance(dx, int) or dx <= 0 or n.scroll in xscroll or isinstance(w.get("scroll"), dict):
+            continue
+        lo, hi = repeat_span(w)
+        ncols = hi // dx + 1
+        groups.setdefault((n.scroll, dx, ncols), []).append(n)
+    # split each pitch group into clusters whose first columns overlap (separate grids that
+    # happen to share a pitch stay separate)
+    clusters: list[tuple[tuple, list[Node]]] = []
+    for key, mem in groups.items():
+        spans = []
+        for m in mem:
+            a, b = (m.e0, m.e0 + 1) if m.text else (m.x, m.x + m.w)
+            spans.append((a, b, m))
+        spans.sort(key=lambda t: t[0])
+        cur: list[Node] = []
+        hi = None
+        for a, b, m in spans:
+            if cur and hi is not None and a > hi:
+                clusters.append((key, cur))
+                cur, hi = [], None
+            cur.append(m)
+            hi = b if hi is None else max(hi, b)
+        if cur:
+            clusters.append((key, cur))
+    families: list[Node] = []
+    taken: set[int] = set()
+    for (sid, dx, ncols), mem in clusters:
+        for m in mem:
+            single = {k: v for k, v in m.obj.items() if k not in ("repeat_dx",)}  # type: ignore[union-attr]
+            c, _ = classify(single, canvas_w)
+            m.cost = c
+            m.container = False
+            if m.text:
+                m.e1 = m.e0 + (m.e1 - m.e0)   # text extents are instance 0 already
+            else:
+                m.e0, m.e1 = m.x, m.x + m.w
+        c0 = min(m.e0 for m in mem)
+        c1 = max(m.e1 for m in mem)
+        if c1 - c0 <= 0 or c1 - c0 > 1.25 * dx + 4:
+            continue    # columns overlap heavily: not a clean grid
+        y0 = min(m.y0 for m in mem)
+        y1 = max(m.y1 for m in mem)
+        card = any(not m.text and m.cost < HARD and m.w >= 0.85 * (c1 - c0) for m in mem)
+        terms = frozenset.intersection(*[gate_terms(m.obj) for m in mem])
+        col = Node("column", None, -1, int(c0), int(y0), int(c1 - c0), int(y1 - y0), c0, c1, y0, y1,
+                   FREE, sid, container=True, terms=terms)
+        u1 = c1 + (ncols - 1) * dx
+        fam = Node("family", None, -1, int(c0), int(y0), int(u1 - c0), int(y1 - y0), c0, u1, y0, y1,
+                   FREE, sid, container=False, terms=terms,
+                   grid={"dx": dx, "ncols": ncols, "c0": c0, "c1": c1, "card": card})
+        for m in sorted(mem, key=lambda m: m.idx):
+            m.parent = col
+            col.children.append(m)
+            taken.add(id(m))
+        col.parent = fam
+        fam.children.append(col)
+        fam.idx = min(m.idx for m in mem)
+        families.append(fam)
+    rest = [n for n in nodes if id(n) not in taken]
+    # families take their first member's place in drawing order
+    out: list[Node] = []
+    pending = sorted(families, key=lambda f: f.idx)
+    for n in rest:
+        while pending and pending[0].idx < n.idx:
+            out.append(pending.pop(0))
+        out.append(n)
+    out += pending
+    return out, families
 
 
 def _set_alt(obj: dict[str, Any], r: list[int]) -> None:

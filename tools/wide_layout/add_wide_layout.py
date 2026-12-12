@@ -46,6 +46,7 @@ def strip_wide(manifest: dict[str, Any]) -> dict[str, Any]:
                 w for w in page["widgets"]
                 if w.get("need_bind") != "@screen.canvas_alt"
                 and not str(w.get("need_bind", "")).endswith(".wide")
+                and not (isinstance(w.get("rect"), list) and w["rect"] and w["rect"][0] <= layout_engine.HIDE_X)
             ]
             for w in page["widgets"]:
                 w.pop("rect_alt", None)
