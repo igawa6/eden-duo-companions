@@ -6349,9 +6349,9 @@
           "src": "romfs:/region_common/ui/Event_Title.arc#timg/__Combined.bntx#TitleWW_00^w",
           "id": "echo_waiting_piece_1",
           "rect_alt": [
-            260,
+            160,
             213,
-            920,
+            1120,
             654
           ]
         }
@@ -6401,9 +6401,9 @@
           "need_bind": "echo.inspect.ready",
           "id": "echo_equipment_piece_2",
           "rect_alt": [
-            114,
+            29,
             22,
-            460,
+            555,
             48
           ]
         },
@@ -6419,9 +6419,9 @@
           "need_bind": "echo.inspect.populated",
           "id": "echo_equipment_piece_3",
           "rect_alt": [
-            414,
+            391,
             24,
-            460,
+            554,
             40
           ]
         },
@@ -6437,9 +6437,9 @@
           "need_bind": "echo.inspect.ready",
           "id": "echo_equipment_piece_4",
           "rect_alt": [
-            114,
+            29,
             76,
-            836,
+            1008,
             40
           ]
         },
@@ -6461,7 +6461,7 @@
           "src": "module:echoes/assets/cell/142/142",
           "id": "echo_equipment_piece_5_{i}",
           "rect_alt": [
-            83,
+            27,
             122,
             142,
             142
@@ -6485,7 +6485,7 @@
           "src_bind": "echo.inspect.cell.{i}.icon",
           "id": "echo_equipment_piece_6_{i}",
           "rect_alt": [
-            92,
+            36,
             135,
             124,
             124
@@ -6509,7 +6509,7 @@
           "src_bind": "echo.inspect.cell.{i}.cost",
           "id": "echo_equipment_piece_7_{i}",
           "rect_alt": [
-            69,
+            13,
             106,
             170,
             73
@@ -6533,7 +6533,7 @@
           "src": "module:echoes/assets/cursor/142/142",
           "id": "echo_equipment_piece_8_{i}",
           "rect_alt": [
-            83,
+            27,
             122,
             142,
             142
@@ -6557,7 +6557,7 @@
           "src_bind": "echo.inspect.cell.{i}.quantity_src",
           "id": "echo_equipment_piece_9_{i}",
           "rect_alt": [
-            121,
+            65,
             214,
             100,
             48
@@ -6581,7 +6581,7 @@
           "src_bind": "echo.inspect.cell.{i}.favorite",
           "id": "echo_equipment_piece_10_{i}",
           "rect_alt": [
-            85,
+            29,
             208,
             48,
             48
@@ -6605,7 +6605,7 @@
           "src_bind": "echo.inspect.cell.{i}.equipped_icon",
           "id": "echo_equipment_piece_11_{i}",
           "rect_alt": [
-            161,
+            105,
             200,
             64,
             64
@@ -6631,7 +6631,7 @@
           "on_tap": "inspect",
           "tap_enabled_bind": "echo.inspect.input",
           "rect_alt": [
-            83,
+            27,
             122,
             142,
             142
@@ -6649,7 +6649,7 @@
           "need_bind": "echo.inspect.populated",
           "id": "echo_equipment_piece_13",
           "rect_alt": [
-            972,
+            1063,
             92,
             268,
             268
@@ -6667,9 +6667,9 @@
           "need_bind": "echo.inspect.description.64.show",
           "id": "echo_equipment_piece_14",
           "rect_alt": [
-            910,
+            989,
             382,
-            392,
+            417,
             64
           ]
         },
@@ -6685,9 +6685,9 @@
           "need_bind": "echo.inspect.description.136.show",
           "id": "echo_equipment_piece_15",
           "rect_alt": [
-            910,
+            989,
             382,
-            392,
+            417,
             136
           ]
         },
@@ -6703,9 +6703,9 @@
           "need_bind": "echo.inspect.description.180.show",
           "id": "echo_equipment_piece_16",
           "rect_alt": [
-            910,
+            989,
             382,
-            392,
+            417,
             180
           ]
         },
@@ -6722,9 +6722,9 @@
           "need_bind": "echo.inspect.populated",
           "id": "echo_equipment_piece_17",
           "rect_alt": [
-            910,
+            989,
             0,
-            392,
+            417,
             40
           ]
         },
@@ -6742,9 +6742,9 @@
           "need_bind": "echo.inspect.description.64.show",
           "id": "echo_equipment_piece_18_{i}",
           "rect_alt": [
-            910,
+            989,
             502,
-            392,
+            421,
             1024
           ]
         },
@@ -6762,9 +6762,9 @@
           "need_bind": "echo.inspect.description.136.show",
           "id": "echo_equipment_piece_19_{i}",
           "rect_alt": [
-            910,
+            989,
             574,
-            392,
+            421,
             1024
           ]
         },
@@ -6782,9 +6782,9 @@
           "need_bind": "echo.inspect.description.180.show",
           "id": "echo_equipment_piece_20_{i}",
           "rect_alt": [
-            910,
+            989,
             618,
-            392,
+            421,
             1024
           ]
         },
@@ -6800,9 +6800,9 @@
           "need_bind": "echo.inspect.action.show",
           "id": "echo_equipment_piece_21",
           "rect_alt": [
-            910,
+            989,
             836,
-            392,
+            417,
             112
           ]
         },
@@ -6818,9 +6818,9 @@
           "need_bind": "echo.inspect.action.show",
           "id": "echo_equipment_piece_22",
           "rect_alt": [
-            946,
+            1027,
             872,
-            320,
+            341,
             48
           ]
         },
@@ -6838,9 +6838,9 @@
           "tap_enabled_bind": "echo.inspect.action.ready",
           "id": "echo_equipment_piece_23",
           "rect_alt": [
-            910,
+            989,
             836,
-            392,
+            417,
             112
           ]
         },
@@ -6856,9 +6856,9 @@
           "need_bind": "echo.inspect.empty",
           "id": "echo_equipment_piece_24",
           "rect_alt": [
-            260,
+            186,
             100,
-            920,
+            1068,
             654
           ]
         },
@@ -6873,9 +6873,9 @@
           "src": "module:echoes/assets/bottom-button/1216/132",
           "id": "echo_equipment_piece_25",
           "rect_alt": [
-            57,
+            14,
             948,
-            1326,
+            1412,
             132
           ]
         },
@@ -6908,9 +6908,9 @@
           "tap_enabled_bind": "echo.map.enabled",
           "id": "echo_equipment_piece_27",
           "rect_alt": [
-            57,
+            14,
             948,
-            1326,
+            1412,
             132
           ]
         }
@@ -6934,9 +6934,9 @@
           "bar": "#FFF3D99D",
           "bar_track": "#00151B25",
           "rect_alt": [
-            75,
+            19,
             110,
-            819,
+            950,
             838
           ]
         },
@@ -6956,9 +6956,9 @@
           "bar": "#FFF3D99D",
           "bar_track": "#00151B25",
           "rect_alt": [
-            910,
+            989,
             502,
-            491,
+            441,
             316
           ]
         },
@@ -6978,9 +6978,9 @@
           "bar": "#FFF3D99D",
           "bar_track": "#00151B25",
           "rect_alt": [
-            910,
+            989,
             574,
-            491,
+            441,
             244
           ]
         },
@@ -7000,9 +7000,9 @@
           "bar": "#FFF3D99D",
           "bar_track": "#00151B25",
           "rect_alt": [
-            910,
+            989,
             618,
-            491,
+            441,
             200
           ]
         }
@@ -7052,9 +7052,9 @@
           "need_bind": "echo.inspect.ready",
           "id": "echo_items_piece_2",
           "rect_alt": [
-            114,
+            29,
             22,
-            460,
+            555,
             48
           ]
         },
@@ -7070,9 +7070,9 @@
           "need_bind": "echo.inspect.populated",
           "id": "echo_items_piece_3",
           "rect_alt": [
-            414,
+            391,
             24,
-            460,
+            554,
             40
           ]
         },
@@ -7088,9 +7088,9 @@
           "need_bind": "echo.inspect.ready",
           "id": "echo_items_piece_4",
           "rect_alt": [
-            114,
+            29,
             76,
-            836,
+            1008,
             40
           ]
         },
@@ -7112,7 +7112,7 @@
           "src": "module:echoes/assets/cell/142/142",
           "id": "echo_items_piece_5_{i}",
           "rect_alt": [
-            83,
+            27,
             122,
             142,
             142
@@ -7136,7 +7136,7 @@
           "src_bind": "echo.inspect.cell.{i}.icon",
           "id": "echo_items_piece_6_{i}",
           "rect_alt": [
-            92,
+            36,
             135,
             124,
             124
@@ -7160,7 +7160,7 @@
           "src_bind": "echo.inspect.cell.{i}.cost",
           "id": "echo_items_piece_7_{i}",
           "rect_alt": [
-            69,
+            13,
             106,
             170,
             73
@@ -7184,7 +7184,7 @@
           "src": "module:echoes/assets/cursor/142/142",
           "id": "echo_items_piece_8_{i}",
           "rect_alt": [
-            83,
+            27,
             122,
             142,
             142
@@ -7208,7 +7208,7 @@
           "src_bind": "echo.inspect.cell.{i}.quantity_src",
           "id": "echo_items_piece_9_{i}",
           "rect_alt": [
-            121,
+            65,
             214,
             100,
             48
@@ -7232,7 +7232,7 @@
           "src_bind": "echo.inspect.cell.{i}.favorite",
           "id": "echo_items_piece_10_{i}",
           "rect_alt": [
-            85,
+            29,
             208,
             48,
             48
@@ -7256,7 +7256,7 @@
           "src_bind": "echo.inspect.cell.{i}.equipped_icon",
           "id": "echo_items_piece_11_{i}",
           "rect_alt": [
-            161,
+            105,
             200,
             64,
             64
@@ -7282,7 +7282,7 @@
           "on_tap": "inspect",
           "tap_enabled_bind": "echo.inspect.input",
           "rect_alt": [
-            83,
+            27,
             122,
             142,
             142
@@ -7300,7 +7300,7 @@
           "need_bind": "echo.inspect.populated",
           "id": "echo_items_piece_13",
           "rect_alt": [
-            972,
+            1063,
             92,
             268,
             268
@@ -7318,9 +7318,9 @@
           "need_bind": "echo.inspect.description.64.show",
           "id": "echo_items_piece_14",
           "rect_alt": [
-            910,
+            989,
             382,
-            392,
+            417,
             64
           ]
         },
@@ -7336,9 +7336,9 @@
           "need_bind": "echo.inspect.description.136.show",
           "id": "echo_items_piece_15",
           "rect_alt": [
-            910,
+            989,
             382,
-            392,
+            417,
             136
           ]
         },
@@ -7354,9 +7354,9 @@
           "need_bind": "echo.inspect.description.180.show",
           "id": "echo_items_piece_16",
           "rect_alt": [
-            910,
+            989,
             382,
-            392,
+            417,
             180
           ]
         },
@@ -7373,9 +7373,9 @@
           "need_bind": "echo.inspect.populated",
           "id": "echo_items_piece_17",
           "rect_alt": [
-            910,
+            989,
             0,
-            392,
+            417,
             40
           ]
         },
@@ -7393,9 +7393,9 @@
           "need_bind": "echo.inspect.description.64.show",
           "id": "echo_items_piece_18_{i}",
           "rect_alt": [
-            910,
+            989,
             502,
-            392,
+            421,
             1024
           ]
         },
@@ -7413,9 +7413,9 @@
           "need_bind": "echo.inspect.description.136.show",
           "id": "echo_items_piece_19_{i}",
           "rect_alt": [
-            910,
+            989,
             574,
-            392,
+            421,
             1024
           ]
         },
@@ -7433,9 +7433,9 @@
           "need_bind": "echo.inspect.description.180.show",
           "id": "echo_items_piece_20_{i}",
           "rect_alt": [
-            910,
+            989,
             618,
-            392,
+            421,
             1024
           ]
         },
@@ -7451,9 +7451,9 @@
           "need_bind": "echo.inspect.action.show",
           "id": "echo_items_piece_21",
           "rect_alt": [
-            910,
+            989,
             836,
-            392,
+            417,
             112
           ]
         },
@@ -7469,9 +7469,9 @@
           "need_bind": "echo.inspect.action.show",
           "id": "echo_items_piece_22",
           "rect_alt": [
-            946,
+            1027,
             872,
-            320,
+            341,
             48
           ]
         },
@@ -7489,9 +7489,9 @@
           "tap_enabled_bind": "echo.inspect.action.ready",
           "id": "echo_items_piece_23",
           "rect_alt": [
-            910,
+            989,
             836,
-            392,
+            417,
             112
           ]
         },
@@ -7507,9 +7507,9 @@
           "need_bind": "echo.inspect.empty",
           "id": "echo_items_piece_24",
           "rect_alt": [
-            260,
+            186,
             100,
-            920,
+            1068,
             654
           ]
         },
@@ -7524,9 +7524,9 @@
           "src": "module:echoes/assets/bottom-button/1216/132",
           "id": "echo_items_piece_25",
           "rect_alt": [
-            57,
+            14,
             948,
-            1326,
+            1412,
             132
           ]
         },
@@ -7559,9 +7559,9 @@
           "tap_enabled_bind": "echo.map.enabled",
           "id": "echo_items_piece_27",
           "rect_alt": [
-            57,
+            14,
             948,
-            1326,
+            1412,
             132
           ]
         }
@@ -7585,9 +7585,9 @@
           "bar": "#FFF3D99D",
           "bar_track": "#00151B25",
           "rect_alt": [
-            75,
+            19,
             110,
-            819,
+            950,
             838
           ]
         },
@@ -7607,9 +7607,9 @@
           "bar": "#FFF3D99D",
           "bar_track": "#00151B25",
           "rect_alt": [
-            910,
+            989,
             502,
-            491,
+            441,
             316
           ]
         },
@@ -7629,9 +7629,9 @@
           "bar": "#FFF3D99D",
           "bar_track": "#00151B25",
           "rect_alt": [
-            910,
+            989,
             574,
-            491,
+            441,
             244
           ]
         },
@@ -7651,9 +7651,9 @@
           "bar": "#FFF3D99D",
           "bar_track": "#00151B25",
           "rect_alt": [
-            910,
+            989,
             618,
-            491,
+            441,
             200
           ]
         }
@@ -7701,7 +7701,13 @@
           ],
           "src_bind": "echo.notebook.tabs",
           "need_bind": "echo.inspect.ready",
-          "id": "echo_notebook_piece_2"
+          "id": "echo_notebook_piece_2",
+          "rect_alt": [
+            24,
+            8,
+            520,
+            112
+          ]
         },
         {
           "type": "image",
@@ -7713,7 +7719,13 @@
           ],
           "src_bind": "echo.notebook.tab.0",
           "need_bind": "echo.inspect.ready",
-          "id": "echo_notebook_piece_3"
+          "id": "echo_notebook_piece_3",
+          "rect_alt": [
+            24,
+            8,
+            260,
+            112
+          ]
         },
         {
           "type": "image",
@@ -7726,7 +7738,13 @@
           "on_tap": "notebook_category_0",
           "tap_enabled_bind": "echo.inspect.input",
           "need_bind": "echo.inspect.ready",
-          "id": "echo_notebook_piece_4"
+          "id": "echo_notebook_piece_4",
+          "rect_alt": [
+            24,
+            8,
+            260,
+            112
+          ]
         },
         {
           "type": "image",
@@ -7738,7 +7756,13 @@
           ],
           "src_bind": "echo.notebook.tab.1",
           "need_bind": "echo.inspect.ready",
-          "id": "echo_notebook_piece_5"
+          "id": "echo_notebook_piece_5",
+          "rect_alt": [
+            284,
+            8,
+            260,
+            112
+          ]
         },
         {
           "type": "image",
@@ -7751,7 +7775,13 @@
           "on_tap": "notebook_category_1",
           "tap_enabled_bind": "echo.inspect.input",
           "need_bind": "echo.inspect.ready",
-          "id": "echo_notebook_piece_6"
+          "id": "echo_notebook_piece_6",
+          "rect_alt": [
+            284,
+            8,
+            260,
+            112
+          ]
         },
         {
           "type": "image",
@@ -7763,7 +7793,13 @@
           ],
           "src_bind": "echo.inspect.count.image",
           "need_bind": "echo.inspect.populated",
-          "id": "echo_notebook_piece_7"
+          "id": "echo_notebook_piece_7",
+          "rect_alt": [
+            556,
+            44,
+            565,
+            40
+          ]
         },
         {
           "type": "image",
@@ -7895,7 +7931,7 @@
           "src": "module:echoes/assets/cell/300/250",
           "id": "echo_notebook_piece_14_{i}",
           "rect_alt": [
-            68,
+            109,
             132,
             300,
             250
@@ -7923,7 +7959,7 @@
           "tap_enabled_bind": "echo.inspect.input",
           "select_group": "echo_shortcuts",
           "rect_alt": [
-            103,
+            144,
             142,
             230,
             230
@@ -7947,7 +7983,7 @@
           "src": "module:echoes/assets/cursor/300/250",
           "id": "echo_notebook_piece_16_{i}",
           "rect_alt": [
-            68,
+            109,
             132,
             300,
             250
@@ -7971,7 +8007,7 @@
           "src_bind": "echo.inspect.cell.{i}.equipped_icon",
           "id": "echo_notebook_piece_17_{i}",
           "rect_alt": [
-            300,
+            341,
             314,
             48,
             48
@@ -7987,7 +8023,13 @@
           ],
           "src_bind": "echo.inspect.heading",
           "need_bind": "echo.inspect.description.64.show",
-          "id": "echo_notebook_piece_18"
+          "id": "echo_notebook_piece_18",
+          "rect_alt": [
+            24,
+            680,
+            692,
+            64
+          ]
         },
         {
           "type": "image",
@@ -8003,7 +8045,7 @@
           "rect_alt": [
             24,
             758,
-            1030,
+            1121,
             24
           ]
         },
@@ -8021,9 +8063,9 @@
           "need_bind": "echo.inspect.description.64.show",
           "id": "echo_notebook_piece_20_{i}",
           "rect_alt": [
-            74,
+            24,
             808,
-            930,
+            1121,
             1024
           ]
         },
@@ -8037,7 +8079,13 @@
           ],
           "src_bind": "echo.inspect.heading",
           "need_bind": "echo.inspect.description.136.show",
-          "id": "echo_notebook_piece_21"
+          "id": "echo_notebook_piece_21",
+          "rect_alt": [
+            24,
+            680,
+            692,
+            136
+          ]
         },
         {
           "type": "image",
@@ -8053,7 +8101,7 @@
           "rect_alt": [
             24,
             830,
-            1030,
+            1121,
             24
           ]
         },
@@ -8071,9 +8119,9 @@
           "need_bind": "echo.inspect.description.136.show",
           "id": "echo_notebook_piece_23_{i}",
           "rect_alt": [
-            74,
+            24,
             880,
-            930,
+            1121,
             1024
           ]
         },
@@ -8087,7 +8135,13 @@
           ],
           "src_bind": "echo.inspect.heading",
           "need_bind": "echo.inspect.description.180.show",
-          "id": "echo_notebook_piece_24"
+          "id": "echo_notebook_piece_24",
+          "rect_alt": [
+            24,
+            680,
+            692,
+            180
+          ]
         },
         {
           "type": "image",
@@ -8103,7 +8157,7 @@
           "rect_alt": [
             24,
             874,
-            1030,
+            1121,
             24
           ]
         },
@@ -8121,9 +8175,9 @@
           "need_bind": "echo.inspect.description.180.show",
           "id": "echo_notebook_piece_26_{i}",
           "rect_alt": [
-            74,
+            24,
             924,
-            930,
+            1121,
             1024
           ]
         },
@@ -8169,7 +8223,7 @@
           "need_bind": "echo.quick.visible",
           "id": "echo_notebook_piece_29",
           "rect_alt": [
-            1226,
+            1223,
             182,
             196,
             196
@@ -8187,7 +8241,7 @@
           "need_bind": "echo.quick.0.active",
           "id": "echo_notebook_piece_30",
           "rect_alt": [
-            1220,
+            1217,
             176,
             208,
             208
@@ -8206,7 +8260,7 @@
           "id": "echo_notebook_piece_31",
           "src_fade_ms": 150,
           "rect_alt": [
-            1249,
+            1246,
             205,
             150,
             150
@@ -8224,9 +8278,9 @@
           "need_bind": "echo.quick.0.valid",
           "id": "echo_notebook_piece_32",
           "rect_alt": [
-            1206,
+            1203,
             154,
-            236,
+            239,
             101
           ]
         },
@@ -8242,7 +8296,7 @@
           "need_bind": "echo.quick.0.active",
           "id": "echo_notebook_piece_33",
           "rect_alt": [
-            1212,
+            1209,
             308,
             76,
             76
@@ -8263,7 +8317,7 @@
           "tap_enabled_bind": "echo.quick.assign.ready",
           "id": "echo_notebook_piece_34",
           "rect_alt": [
-            1226,
+            1223,
             182,
             196,
             196
@@ -8281,7 +8335,7 @@
           "need_bind": "echo.quick.visible",
           "id": "echo_notebook_piece_35",
           "rect_alt": [
-            1194,
+            1191,
             453,
             196,
             196
@@ -8299,7 +8353,7 @@
           "need_bind": "echo.quick.1.active",
           "id": "echo_notebook_piece_36",
           "rect_alt": [
-            1188,
+            1185,
             447,
             208,
             208
@@ -8318,7 +8372,7 @@
           "id": "echo_notebook_piece_37",
           "src_fade_ms": 150,
           "rect_alt": [
-            1217,
+            1214,
             476,
             150,
             150
@@ -8336,9 +8390,9 @@
           "need_bind": "echo.quick.1.valid",
           "id": "echo_notebook_piece_38",
           "rect_alt": [
-            1174,
+            1170,
             425,
-            236,
+            237,
             101
           ]
         },
@@ -8354,7 +8408,7 @@
           "need_bind": "echo.quick.1.active",
           "id": "echo_notebook_piece_39",
           "rect_alt": [
-            1180,
+            1177,
             579,
             76,
             76
@@ -8375,7 +8429,7 @@
           "tap_enabled_bind": "echo.quick.assign.ready",
           "id": "echo_notebook_piece_40",
           "rect_alt": [
-            1194,
+            1191,
             453,
             196,
             196
@@ -8393,7 +8447,7 @@
           "need_bind": "echo.quick.visible",
           "id": "echo_notebook_piece_41",
           "rect_alt": [
-            1212,
+            1209,
             701,
             196,
             196
@@ -8411,7 +8465,7 @@
           "need_bind": "echo.quick.2.active",
           "id": "echo_notebook_piece_42",
           "rect_alt": [
-            1206,
+            1203,
             695,
             208,
             208
@@ -8430,7 +8484,7 @@
           "id": "echo_notebook_piece_43",
           "src_fade_ms": 150,
           "rect_alt": [
-            1235,
+            1232,
             724,
             150,
             150
@@ -8448,7 +8502,7 @@
           "need_bind": "echo.quick.2.valid",
           "id": "echo_notebook_piece_44",
           "rect_alt": [
-            1192,
+            1189,
             673,
             236,
             101
@@ -8466,7 +8520,7 @@
           "need_bind": "echo.quick.2.active",
           "id": "echo_notebook_piece_45",
           "rect_alt": [
-            1198,
+            1195,
             827,
             76,
             76
@@ -8487,7 +8541,7 @@
           "tap_enabled_bind": "echo.quick.assign.ready",
           "id": "echo_notebook_piece_46",
           "rect_alt": [
-            1212,
+            1209,
             701,
             196,
             196
@@ -8504,9 +8558,9 @@
           "src": "module:echoes/assets/bottom-button/1216/132",
           "id": "echo_notebook_piece_47",
           "rect_alt": [
-            12,
+            13,
             948,
-            1416,
+            1414,
             132
           ]
         },
@@ -8539,9 +8593,9 @@
           "tap_enabled_bind": "echo.map.enabled",
           "id": "echo_notebook_piece_49",
           "rect_alt": [
-            12,
+            13,
             948,
-            1416,
+            1414,
             132
           ]
         }
@@ -8567,7 +8621,7 @@
           "rect_alt": [
             16,
             132,
-            1038,
+            1129,
             518
           ]
         },
@@ -8590,7 +8644,7 @@
           "rect_alt": [
             16,
             130,
-            1038,
+            1129,
             528
           ]
         },
@@ -8612,7 +8666,7 @@
           "rect_alt": [
             24,
             808,
-            1030,
+            1121,
             140
           ]
         },
@@ -8634,7 +8688,7 @@
           "rect_alt": [
             24,
             880,
-            1030,
+            1121,
             68
           ]
         },
@@ -8656,7 +8710,7 @@
           "rect_alt": [
             24,
             924,
-            1030,
+            1121,
             24
           ]
         }
@@ -8703,7 +8757,13 @@
             948
           ],
           "src": "module:echoes/assets/panel/962/948",
-          "id": "echo_map_piece_2"
+          "id": "echo_map_piece_2",
+          "rect_alt": [
+            8,
+            8,
+            1152,
+            948
+          ]
         },
         {
           "type": "image",
@@ -8714,7 +8774,13 @@
             64
           ],
           "src_bind": "echo.map.heading",
-          "id": "echo_map_piece_3"
+          "id": "echo_map_piece_3",
+          "rect_alt": [
+            24,
+            24,
+            1120,
+            64
+          ]
         },
         {
           "type": "image",
@@ -8726,7 +8792,13 @@
           ],
           "src": "module:echoes/assets/map-line",
           "need_bind": "echo.map.field_scope",
-          "id": "echo_map_piece_4"
+          "id": "echo_map_piece_4",
+          "rect_alt": [
+            40,
+            84,
+            874,
+            32
+          ]
         },
         {
           "type": "image",
@@ -8738,7 +8810,13 @@
           ],
           "src": "module:echoes/assets/map-line",
           "need_bind": "echo.dungeon.supported",
-          "id": "echo_map_piece_5"
+          "id": "echo_map_piece_5",
+          "rect_alt": [
+            38,
+            84,
+            1092,
+            32
+          ]
         },
         {
           "type": "image",
@@ -8759,7 +8837,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -8780,7 +8864,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -8801,7 +8891,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -8822,7 +8918,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -8843,7 +8945,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -8864,7 +8972,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -8885,7 +8999,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -8906,7 +9026,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -8927,7 +9053,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -8948,7 +9080,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -8969,7 +9107,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -8990,7 +9134,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9011,7 +9161,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9032,7 +9188,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9053,7 +9215,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9074,7 +9242,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9095,7 +9269,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9116,7 +9296,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9137,7 +9323,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9158,7 +9350,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9179,7 +9377,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9200,7 +9404,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9221,7 +9431,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9242,7 +9458,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9263,7 +9485,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9284,7 +9512,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9305,7 +9539,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9326,7 +9566,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9347,7 +9593,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9368,7 +9620,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9389,7 +9647,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9410,7 +9674,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9431,7 +9701,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9452,7 +9728,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9473,7 +9755,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9494,7 +9782,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9515,7 +9809,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9536,7 +9836,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9557,7 +9863,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9578,7 +9890,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9599,7 +9917,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9620,7 +9944,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9641,7 +9971,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9662,7 +9998,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9683,7 +10025,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9704,7 +10052,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9725,7 +10079,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9746,7 +10106,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9767,7 +10133,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9788,7 +10160,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9809,7 +10187,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9830,7 +10214,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9851,7 +10241,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9872,7 +10268,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9893,7 +10295,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9914,7 +10322,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9935,7 +10349,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9956,7 +10376,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9977,7 +10403,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -9998,7 +10430,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10019,7 +10457,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10040,7 +10484,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10061,7 +10511,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10082,7 +10538,13 @@
           "view_cx_bind": "echo.map.view.center",
           "view_cy_bind": "echo.map.view.center",
           "on_tap": "stamp_tap",
-          "payload": "$tap"
+          "payload": "$tap",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10101,7 +10563,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.0.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10120,7 +10588,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.1.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10139,7 +10613,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.2.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10158,7 +10638,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.3.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10177,7 +10663,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.4.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10196,7 +10688,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.5.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10215,7 +10713,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.6.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10234,7 +10738,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.7.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10253,7 +10763,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.8.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10272,7 +10788,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.9.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10291,7 +10813,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.10.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10310,7 +10838,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.11.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10329,7 +10863,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.12.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10348,7 +10888,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.13.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10367,7 +10913,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.14.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10386,7 +10938,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.15.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10405,7 +10963,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.16.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10424,7 +10988,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.17.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10443,7 +11013,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.18.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10462,7 +11038,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.19.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10481,7 +11063,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.20.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10500,7 +11088,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.21.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10519,7 +11113,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.22.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10538,7 +11138,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.23.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10557,7 +11163,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.24.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10576,7 +11188,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.25.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10595,7 +11213,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.26.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10614,7 +11238,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.27.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10633,7 +11263,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.28.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10652,7 +11288,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.29.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10671,7 +11313,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.30.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10690,7 +11338,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.31.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10709,7 +11363,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.32.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10728,7 +11388,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.33.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10747,7 +11413,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.34.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10766,7 +11438,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.35.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10785,7 +11463,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.36.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10804,7 +11488,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.37.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10823,7 +11513,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.38.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10842,7 +11538,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.39.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10861,7 +11563,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.40.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10880,7 +11588,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.41.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10899,7 +11613,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.42.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10918,7 +11638,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.43.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10937,7 +11663,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.44.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10956,7 +11688,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.45.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10975,7 +11713,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.46.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -10994,7 +11738,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.47.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -11013,7 +11763,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.48.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -11032,7 +11788,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.49.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -11051,7 +11813,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.50.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -11070,7 +11838,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.51.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -11089,7 +11863,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.52.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -11108,7 +11888,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.53.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -11127,7 +11913,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.54.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -11146,7 +11938,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.55.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -11165,7 +11963,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.56.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -11184,7 +11988,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.57.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -11203,7 +12013,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.58.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -11222,7 +12038,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.59.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -11241,7 +12063,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.60.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -11260,7 +12088,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.61.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -11279,7 +12113,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.62.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -11298,7 +12138,13 @@
           "view_zoom_bind": "echo.dungeon.view.zoom",
           "view_reset_bind": "echo.dungeon.slot.63.visible",
           "view_cx_bind": "echo.dungeon.view.cx",
-          "view_cy_bind": "echo.dungeon.view.cy"
+          "view_cy_bind": "echo.dungeon.view.cy",
+          "rect_alt": [
+            24,
+            106,
+            1120,
+            842
+          ]
         },
         {
           "type": "image",
@@ -17276,7 +18122,13 @@
           ],
           "src": "romfs:/region_common/ui/Event_Title.arc#timg/__Combined.bntx#TitleWW_00^w",
           "need_bind": "echo.map.waiting",
-          "id": "echo_map_piece_551"
+          "id": "echo_map_piece_551",
+          "rect_alt": [
+            71,
+            204,
+            1005,
+            584
+          ]
         },
         {
           "type": "image",
@@ -17624,7 +18476,13 @@
           ],
           "src": "module:echoes/assets/bottom-button/144/80",
           "need_bind": "echo.map.reset.show",
-          "id": "echo_map_piece_576"
+          "id": "echo_map_piece_576",
+          "rect_alt": [
+            45,
+            842,
+            144,
+            80
+          ]
         },
         {
           "type": "image",
@@ -17636,7 +18494,13 @@
           ],
           "src_bind": "echo.map.reset.image",
           "need_bind": "echo.map.reset.show",
-          "id": "echo_map_piece_577"
+          "id": "echo_map_piece_577",
+          "rect_alt": [
+            45,
+            842,
+            144,
+            80
+          ]
         },
         {
           "type": "image",
@@ -17650,7 +18514,13 @@
           "on_tap": "map_reset_field_{i}",
           "need_bind": "echo.map.slot.{i}.reset",
           "haptic": "off",
-          "id": "echo_map_piece_578_{i}"
+          "id": "echo_map_piece_578_{i}",
+          "rect_alt": [
+            45,
+            822,
+            144,
+            112
+          ]
         },
         {
           "type": "image",
@@ -17664,7 +18534,13 @@
           "on_tap": "map_reset_dungeon_{i}",
           "need_bind": "echo.dungeon.slot.{i}.reset",
           "haptic": "off",
-          "id": "echo_map_piece_579_{i}"
+          "id": "echo_map_piece_579_{i}",
+          "rect_alt": [
+            45,
+            822,
+            144,
+            112
+          ]
         },
         {
           "type": "image",
@@ -17678,7 +18554,7 @@
           "need_bind": "echo.rupees.valid",
           "id": "echo_map_piece_580",
           "rect_alt": [
-            1091,
+            1194,
             30,
             60,
             60
@@ -17696,7 +18572,7 @@
           "need_bind": "echo.rupees.valid",
           "id": "echo_map_piece_581",
           "rect_alt": [
-            1155,
+            1258,
             30,
             160,
             60
@@ -17712,7 +18588,13 @@
           ],
           "src": "module:echoes/assets/button/80/80",
           "need_bind": "echo.warp.closed",
-          "id": "echo_map_piece_582"
+          "id": "echo_map_piece_582",
+          "rect_alt": [
+            936,
+            16,
+            80,
+            80
+          ]
         },
         {
           "type": "image",
@@ -17724,7 +18606,13 @@
           ],
           "src": "module:echoes/assets/warp-dark",
           "need_bind": "echo.warp.closed",
-          "id": "echo_map_piece_583"
+          "id": "echo_map_piece_583",
+          "rect_alt": [
+            948,
+            28,
+            56,
+            56
+          ]
         },
         {
           "type": "image",
@@ -17736,7 +18624,13 @@
           ],
           "on_tap": "warp_open",
           "need_bind": "echo.warp.closed",
-          "id": "echo_map_piece_584"
+          "id": "echo_map_piece_584",
+          "rect_alt": [
+            912,
+            0,
+            112,
+            112
+          ]
         },
         {
           "type": "image",
@@ -17748,7 +18642,13 @@
           ],
           "src": "module:echoes/assets/button/80/80",
           "need_bind": "echo.stamp.closed",
-          "id": "echo_map_piece_585"
+          "id": "echo_map_piece_585",
+          "rect_alt": [
+            1048,
+            16,
+            80,
+            80
+          ]
         },
         {
           "type": "image",
@@ -17760,7 +18660,13 @@
           ],
           "src": "module:echoes/assets/pin/1",
           "need_bind": "echo.stamp.closed",
-          "id": "echo_map_piece_586"
+          "id": "echo_map_piece_586",
+          "rect_alt": [
+            1058,
+            26,
+            60,
+            60
+          ]
         },
         {
           "type": "image",
@@ -17772,7 +18678,13 @@
           ],
           "on_tap": "stamp_kind_1",
           "need_bind": "echo.stamp.closed",
-          "id": "echo_map_piece_587"
+          "id": "echo_map_piece_587",
+          "rect_alt": [
+            1024,
+            0,
+            112,
+            112
+          ]
         },
         {
           "type": "image",
@@ -17793,9 +18705,9 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1073,
+            1176,
             132,
-            286,
+            252,
             818
           ]
         },
@@ -17818,7 +18730,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1094,
+            1182,
             222,
             112,
             112
@@ -17843,7 +18755,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1120,
+            1208,
             248,
             60,
             60
@@ -17868,7 +18780,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1079,
+            1182,
             222,
             112,
             112
@@ -17893,7 +18805,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1094,
+            1182,
             222,
             112,
             112
@@ -17918,7 +18830,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1218,
+            1308,
             222,
             112,
             112
@@ -17943,7 +18855,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1244,
+            1334,
             248,
             60,
             60
@@ -17968,7 +18880,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1203,
+            1306,
             222,
             112,
             112
@@ -17993,7 +18905,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1218,
+            1308,
             222,
             112,
             112
@@ -18018,7 +18930,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1094,
+            1182,
             358,
             112,
             112
@@ -18043,7 +18955,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1120,
+            1208,
             384,
             60,
             60
@@ -18068,7 +18980,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1079,
+            1182,
             358,
             112,
             112
@@ -18093,7 +19005,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1094,
+            1182,
             358,
             112,
             112
@@ -18118,7 +19030,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1218,
+            1308,
             358,
             112,
             112
@@ -18143,7 +19055,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1244,
+            1334,
             384,
             60,
             60
@@ -18168,7 +19080,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1203,
+            1306,
             358,
             112,
             112
@@ -18193,7 +19105,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1218,
+            1308,
             358,
             112,
             112
@@ -18218,9 +19130,9 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1098,
+            1183,
             764,
-            236,
+            238,
             112
           ]
         },
@@ -18243,9 +19155,9 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1098,
+            1183,
             800,
-            236,
+            238,
             48
           ]
         },
@@ -18268,9 +19180,9 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1098,
+            1183,
             764,
-            236,
+            238,
             112
           ]
         },
@@ -18293,9 +19205,9 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1073,
+            1176,
             132,
-            286,
+            252,
             818
           ]
         },
@@ -18318,7 +19230,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1188,
+            1274,
             278,
             56,
             56
@@ -18343,7 +19255,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1079,
+            1182,
             596,
             236,
             112
@@ -18368,7 +19280,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1079,
+            1182,
             632,
             236,
             48
@@ -18394,7 +19306,7 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1079,
+            1182,
             596,
             236,
             112
@@ -18419,9 +19331,9 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1098,
+            1183,
             764,
-            236,
+            238,
             112
           ]
         },
@@ -18444,9 +19356,9 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1098,
+            1183,
             800,
-            236,
+            238,
             48
           ]
         },
@@ -18469,9 +19381,9 @@
             "easing": "ease_out"
           },
           "rect_alt": [
-            1098,
+            1183,
             764,
-            236,
+            238,
             112
           ]
         },
@@ -18485,7 +19397,13 @@
           ],
           "src": "module:echoes/assets/button/176/80",
           "need_bind": "echo.dungeon.ready",
-          "id": "echo_map_piece_616"
+          "id": "echo_map_piece_616",
+          "rect_alt": [
+            968,
+            16,
+            176,
+            80
+          ]
         },
         {
           "type": "image",
@@ -18497,7 +19415,13 @@
           ],
           "src_bind": "echo.dungeon.floor.current",
           "need_bind": "echo.dungeon.ready",
-          "id": "echo_map_piece_617"
+          "id": "echo_map_piece_617",
+          "rect_alt": [
+            968,
+            38,
+            176,
+            36
+          ]
         },
         {
           "type": "image",
@@ -18509,7 +19433,13 @@
           ],
           "src": "module:echoes/assets/dropdown-chevron",
           "need_bind": "echo.dungeon.ready",
-          "id": "echo_map_piece_618"
+          "id": "echo_map_piece_618",
+          "rect_alt": [
+            1116,
+            50,
+            18,
+            12
+          ]
         },
         {
           "type": "image",
@@ -18521,7 +19451,13 @@
           ],
           "on_tap": "dungeon_floor_menu",
           "need_bind": "echo.dungeon.ready",
-          "id": "echo_map_piece_619"
+          "id": "echo_map_piece_619",
+          "rect_alt": [
+            960,
+            0,
+            176,
+            112
+          ]
         },
         {
           "type": "image",
@@ -18546,7 +19482,13 @@
               188,
               950
             ]
-          }
+          },
+          "rect_alt": [
+            956,
+            112,
+            188,
+            160
+          ]
         },
         {
           "type": "image",
@@ -18571,7 +19513,13 @@
               188,
               950
             ]
-          }
+          },
+          "rect_alt": [
+            956,
+            112,
+            188,
+            200
+          ]
         },
         {
           "type": "image",
@@ -18596,7 +19544,13 @@
               188,
               950
             ]
-          }
+          },
+          "rect_alt": [
+            956,
+            112,
+            188,
+            288
+          ]
         },
         {
           "type": "image",
@@ -18621,7 +19575,13 @@
               188,
               950
             ]
-          }
+          },
+          "rect_alt": [
+            956,
+            112,
+            188,
+            376
+          ]
         },
         {
           "type": "image",
@@ -18646,7 +19606,13 @@
               188,
               950
             ]
-          }
+          },
+          "rect_alt": [
+            956,
+            112,
+            188,
+            464
+          ]
         },
         {
           "type": "image",
@@ -18671,7 +19637,13 @@
               188,
               950
             ]
-          }
+          },
+          "rect_alt": [
+            956,
+            112,
+            188,
+            552
+          ]
         },
         {
           "type": "image",
@@ -18696,7 +19668,13 @@
               188,
               950
             ]
-          }
+          },
+          "rect_alt": [
+            956,
+            112,
+            188,
+            640
+          ]
         },
         {
           "type": "image",
@@ -18721,7 +19699,13 @@
               188,
               950
             ]
-          }
+          },
+          "rect_alt": [
+            956,
+            112,
+            188,
+            728
+          ]
         },
         {
           "type": "image",
@@ -18746,7 +19730,13 @@
               188,
               950
             ]
-          }
+          },
+          "rect_alt": [
+            956,
+            112,
+            188,
+            816
+          ]
         },
         {
           "type": "image",
@@ -18771,7 +19761,13 @@
               188,
               950
             ]
-          }
+          },
+          "rect_alt": [
+            956,
+            112,
+            188,
+            818
+          ]
         },
         {
           "type": "image",
@@ -18801,7 +19797,13 @@
               188,
               950
             ]
-          }
+          },
+          "rect_alt": [
+            962,
+            124,
+            176,
+            80
+          ]
         },
         {
           "type": "image",
@@ -18831,7 +19833,13 @@
               188,
               950
             ]
-          }
+          },
+          "rect_alt": [
+            962,
+            146,
+            176,
+            36
+          ]
         },
         {
           "type": "image",
@@ -18861,7 +19869,13 @@
               188,
               950
             ]
-          }
+          },
+          "rect_alt": [
+            962,
+            124,
+            176,
+            80
+          ]
         },
         {
           "type": "image",
@@ -18892,7 +19906,13 @@
               188,
               950
             ]
-          }
+          },
+          "rect_alt": [
+            962,
+            124,
+            176,
+            80
+          ]
         },
         {
           "type": "image",
@@ -18906,7 +19926,7 @@
           "need_bind": "echo.quick.visible",
           "id": "echo_map_piece_634",
           "rect_alt": [
-            1117,
+            1220,
             182,
             196,
             196
@@ -18924,7 +19944,7 @@
           "need_bind": "echo.quick.0.active",
           "id": "echo_map_piece_635",
           "rect_alt": [
-            1111,
+            1214,
             176,
             208,
             208
@@ -18943,7 +19963,7 @@
           "id": "echo_map_piece_636",
           "src_fade_ms": 150,
           "rect_alt": [
-            1140,
+            1243,
             205,
             150,
             150
@@ -18961,9 +19981,9 @@
           "need_bind": "echo.quick.0.valid",
           "id": "echo_map_piece_637",
           "rect_alt": [
-            1097,
+            1200,
             154,
-            345,
+            242,
             101
           ]
         },
@@ -18979,7 +19999,7 @@
           "need_bind": "echo.quick.0.active",
           "id": "echo_map_piece_638",
           "rect_alt": [
-            1103,
+            1206,
             308,
             76,
             76
@@ -18999,7 +20019,7 @@
           "tap_enabled_bind": "echo.quick.equip.ready",
           "id": "echo_map_piece_639",
           "rect_alt": [
-            1117,
+            1220,
             182,
             196,
             196
@@ -19017,7 +20037,7 @@
           "need_bind": "echo.quick.visible",
           "id": "echo_map_piece_640",
           "rect_alt": [
-            1085,
+            1188,
             453,
             196,
             196
@@ -19035,7 +20055,7 @@
           "need_bind": "echo.quick.1.active",
           "id": "echo_map_piece_641",
           "rect_alt": [
-            1079,
+            1182,
             447,
             208,
             208
@@ -19054,7 +20074,7 @@
           "id": "echo_map_piece_642",
           "src_fade_ms": 150,
           "rect_alt": [
-            1108,
+            1211,
             476,
             150,
             150
@@ -19072,9 +20092,9 @@
           "need_bind": "echo.quick.1.valid",
           "id": "echo_map_piece_643",
           "rect_alt": [
-            1010,
+            1165,
             425,
-            291,
+            239,
             101
           ]
         },
@@ -19090,7 +20110,7 @@
           "need_bind": "echo.quick.1.active",
           "id": "echo_map_piece_644",
           "rect_alt": [
-            1071,
+            1174,
             579,
             76,
             76
@@ -19110,7 +20130,7 @@
           "tap_enabled_bind": "echo.quick.equip.ready",
           "id": "echo_map_piece_645",
           "rect_alt": [
-            1085,
+            1188,
             453,
             196,
             196
@@ -19128,7 +20148,7 @@
           "need_bind": "echo.quick.visible",
           "id": "echo_map_piece_646",
           "rect_alt": [
-            1103,
+            1206,
             701,
             196,
             196
@@ -19146,7 +20166,7 @@
           "need_bind": "echo.quick.2.active",
           "id": "echo_map_piece_647",
           "rect_alt": [
-            1097,
+            1200,
             695,
             208,
             208
@@ -19165,7 +20185,7 @@
           "id": "echo_map_piece_648",
           "src_fade_ms": 150,
           "rect_alt": [
-            1126,
+            1229,
             724,
             150,
             150
@@ -19183,7 +20203,7 @@
           "need_bind": "echo.quick.2.valid",
           "id": "echo_map_piece_649",
           "rect_alt": [
-            1083,
+            1186,
             673,
             236,
             101
@@ -19201,7 +20221,7 @@
           "need_bind": "echo.quick.2.active",
           "id": "echo_map_piece_650",
           "rect_alt": [
-            1089,
+            1192,
             827,
             76,
             76
@@ -19221,7 +20241,7 @@
           "tap_enabled_bind": "echo.quick.equip.ready",
           "id": "echo_map_piece_651",
           "rect_alt": [
-            1103,
+            1206,
             701,
             196,
             196
@@ -19239,7 +20259,7 @@
           "need_bind": "echo.combat.visible",
           "id": "echo_map_piece_652",
           "rect_alt": [
-            1117,
+            1220,
             182,
             196,
             196
@@ -19257,7 +20277,7 @@
           "need_bind": "echo.combat.visible",
           "id": "echo_map_piece_653",
           "rect_alt": [
-            1140,
+            1243,
             205,
             150,
             150
@@ -19275,7 +20295,7 @@
           "need_bind": "echo.combat.visible",
           "id": "echo_map_piece_654",
           "rect_alt": [
-            1103,
+            1206,
             308,
             76,
             76
@@ -19294,7 +20314,7 @@
           "need_bind": "echo.combat.visible",
           "id": "echo_map_piece_655",
           "rect_alt": [
-            1117,
+            1220,
             182,
             196,
             196
@@ -19312,7 +20332,7 @@
           "need_bind": "echo.combat.visible",
           "id": "echo_map_piece_656",
           "rect_alt": [
-            1085,
+            1188,
             453,
             196,
             196
@@ -19330,7 +20350,7 @@
           "need_bind": "echo.combat.visible",
           "id": "echo_map_piece_657",
           "rect_alt": [
-            1108,
+            1211,
             476,
             150,
             150
@@ -19348,7 +20368,7 @@
           "need_bind": "echo.combat.visible",
           "id": "echo_map_piece_658",
           "rect_alt": [
-            1071,
+            1174,
             579,
             76,
             76
@@ -19367,7 +20387,7 @@
           "need_bind": "echo.combat.visible",
           "id": "echo_map_piece_659",
           "rect_alt": [
-            1085,
+            1188,
             453,
             196,
             196
@@ -19385,7 +20405,7 @@
           "need_bind": "echo.combat.visible",
           "id": "echo_map_piece_660",
           "rect_alt": [
-            1103,
+            1206,
             724,
             196,
             196
@@ -19403,7 +20423,7 @@
           "need_bind": "echo.combat.visible",
           "id": "echo_map_piece_661",
           "rect_alt": [
-            1126,
+            1229,
             747,
             150,
             150
@@ -19421,7 +20441,7 @@
           "need_bind": "echo.combat.visible",
           "id": "echo_map_piece_662",
           "rect_alt": [
-            1089,
+            1192,
             850,
             76,
             76
@@ -19440,7 +20460,7 @@
           "need_bind": "echo.combat.visible",
           "id": "echo_map_piece_663",
           "rect_alt": [
-            1103,
+            1206,
             724,
             196,
             196
@@ -19455,7 +20475,13 @@
             132
           ],
           "src": "module:echoes/assets/bottom-button/397/132",
-          "id": "echo_map_piece_664"
+          "id": "echo_map_piece_664",
+          "rect_alt": [
+            12,
+            948,
+            427,
+            132
+          ]
         },
         {
           "type": "image",
@@ -19466,7 +20492,13 @@
             100
           ],
           "src_bind": "echo.nav.1.image",
-          "id": "echo_map_piece_665"
+          "id": "echo_map_piece_665",
+          "rect_alt": [
+            21,
+            972,
+            410,
+            100
+          ]
         },
         {
           "type": "image",
@@ -19478,7 +20510,13 @@
           ],
           "on_tap": "page_equipment",
           "tap_enabled_bind": "echo.home.enabled",
-          "id": "echo_map_piece_666"
+          "id": "echo_map_piece_666",
+          "rect_alt": [
+            12,
+            948,
+            427,
+            132
+          ]
         },
         {
           "type": "image",
@@ -19489,7 +20527,13 @@
             132
           ],
           "src": "module:echoes/assets/bottom-button/397/132",
-          "id": "echo_map_piece_667"
+          "id": "echo_map_piece_667",
+          "rect_alt": [
+            448,
+            948,
+            544,
+            132
+          ]
         },
         {
           "type": "image",
@@ -19500,7 +20544,13 @@
             100
           ],
           "src_bind": "echo.nav.2.image",
-          "id": "echo_map_piece_668"
+          "id": "echo_map_piece_668",
+          "rect_alt": [
+            459,
+            972,
+            522,
+            100
+          ]
         },
         {
           "type": "image",
@@ -19512,7 +20562,13 @@
           ],
           "on_tap": "page_items",
           "tap_enabled_bind": "echo.home.enabled",
-          "id": "echo_map_piece_669"
+          "id": "echo_map_piece_669",
+          "rect_alt": [
+            448,
+            948,
+            544,
+            132
+          ]
         },
         {
           "type": "image",
@@ -19525,9 +20581,9 @@
           "src": "module:echoes/assets/bottom-button/397/132",
           "id": "echo_map_piece_670",
           "rect_alt": [
-            830,
+            1012,
             948,
-            488,
+            409,
             132
           ]
         },
@@ -19542,9 +20598,9 @@
           "src_bind": "echo.nav.3.image",
           "id": "echo_map_piece_671",
           "rect_alt": [
-            840,
+            1020,
             972,
-            468,
+            393,
             100
           ]
         },
@@ -19560,9 +20616,9 @@
           "tap_enabled_bind": "echo.home.enabled",
           "id": "echo_map_piece_672",
           "rect_alt": [
-            830,
+            1012,
             948,
-            488,
+            409,
             132
           ]
         }
@@ -19584,7 +20640,13 @@
           "fling": true,
           "bar_w": 8,
           "bar": "#FFF3D99D",
-          "bar_track": "#00151B25"
+          "bar_track": "#00151B25",
+          "rect_alt": [
+            962,
+            124,
+            182,
+            796
+          ]
         }
       ]
     },
@@ -19632,9 +20694,9 @@
           "need_bind": "echo.sort.ready",
           "id": "echo_held_piece_2",
           "rect_alt": [
-            66,
+            18,
             16,
-            960,
+            1138,
             112
           ]
         },
@@ -19650,9 +20712,9 @@
           "need_bind": "echo.sort.ready",
           "id": "echo_held_piece_3",
           "rect_alt": [
-            66,
+            18,
             16,
-            192,
+            228,
             112
           ]
         },
@@ -19669,9 +20731,9 @@
           "tap_enabled_bind": "echo.touch.input",
           "id": "echo_held_piece_4",
           "rect_alt": [
-            66,
+            18,
             16,
-            192,
+            228,
             112
           ]
         },
@@ -19687,9 +20749,9 @@
           "need_bind": "echo.sort.ready",
           "id": "echo_held_piece_5",
           "rect_alt": [
-            258,
+            246,
             16,
-            192,
+            227,
             112
           ]
         },
@@ -19706,9 +20768,9 @@
           "tap_enabled_bind": "echo.touch.input",
           "id": "echo_held_piece_6",
           "rect_alt": [
-            258,
+            246,
             16,
-            192,
+            227,
             112
           ]
         },
@@ -19724,9 +20786,9 @@
           "need_bind": "echo.sort.ready",
           "id": "echo_held_piece_7",
           "rect_alt": [
-            450,
+            473,
             16,
-            192,
+            228,
             112
           ]
         },
@@ -19743,9 +20805,9 @@
           "tap_enabled_bind": "echo.touch.input",
           "id": "echo_held_piece_8",
           "rect_alt": [
-            450,
+            473,
             16,
-            192,
+            228,
             112
           ]
         },
@@ -19761,9 +20823,9 @@
           "need_bind": "echo.sort.ready",
           "id": "echo_held_piece_9",
           "rect_alt": [
-            642,
+            701,
             16,
-            192,
+            228,
             112
           ]
         },
@@ -19780,9 +20842,9 @@
           "tap_enabled_bind": "echo.touch.input",
           "id": "echo_held_piece_10",
           "rect_alt": [
-            642,
+            701,
             16,
-            192,
+            228,
             112
           ]
         },
@@ -19798,9 +20860,9 @@
           "need_bind": "echo.sort.ready",
           "id": "echo_held_piece_11",
           "rect_alt": [
-            834,
+            929,
             16,
-            192,
+            227,
             112
           ]
         },
@@ -19817,9 +20879,9 @@
           "tap_enabled_bind": "echo.touch.input",
           "id": "echo_held_piece_12",
           "rect_alt": [
-            834,
+            929,
             16,
-            192,
+            227,
             112
           ]
         },
@@ -19835,7 +20897,7 @@
           "need_bind": "echo.touch.ready",
           "id": "echo_held_piece_13",
           "rect_alt": [
-            1131,
+            1184,
             28,
             238,
             64
@@ -19859,7 +20921,7 @@
           "src": "module:echoes/assets/actor/188/242",
           "id": "echo_held_piece_14_{i}",
           "rect_alt": [
-            50,
+            20,
             168,
             188,
             242
@@ -19883,7 +20945,7 @@
           "src": "module:echoes/assets/actor-focus/188/242",
           "id": "echo_held_piece_15_{i}",
           "rect_alt": [
-            50,
+            20,
             168,
             188,
             242
@@ -19907,7 +20969,7 @@
           "src_bind": "echo.cell.{i}.icon",
           "id": "echo_held_piece_16_{i}",
           "rect_alt": [
-            64,
+            34,
             204,
             160,
             160
@@ -19931,7 +20993,7 @@
           "src_bind": "echo.cell.{i}.cost",
           "id": "echo_held_piece_17_{i}",
           "rect_alt": [
-            42,
+            12,
             161,
             203,
             87
@@ -19955,7 +21017,7 @@
           "src": "module:echoes/assets/cursor/188/242",
           "id": "echo_held_piece_18_{i}",
           "rect_alt": [
-            50,
+            20,
             168,
             188,
             242
@@ -19981,7 +21043,7 @@
           "on_tap": "select_echo",
           "tap_enabled_bind": "echo.touch.input",
           "rect_alt": [
-            50,
+            20,
             168,
             188,
             242
@@ -20016,9 +21078,9 @@
           "need_bind": "echo.touch.ready",
           "id": "echo_held_piece_21",
           "rect_alt": [
-            104,
+            57,
             942,
-            1232,
+            1326,
             64
           ]
         },
@@ -20052,7 +21114,7 @@
           "need_bind": "echo.touch.machines",
           "id": "echo_held_piece_23",
           "rect_alt": [
-            78,
+            37,
             16,
             220,
             112
@@ -20076,7 +21138,7 @@
           "src": "module:echoes/assets/actor/388/350",
           "id": "echo_held_piece_24_{i}",
           "rect_alt": [
-            105,
+            85,
             168,
             388,
             350
@@ -20100,7 +21162,7 @@
           "src": "module:echoes/assets/actor-focus/388/350",
           "id": "echo_held_piece_25_{i}",
           "rect_alt": [
-            105,
+            85,
             168,
             388,
             350
@@ -20124,7 +21186,7 @@
           "src_bind": "echo.cell.{i}.icon",
           "id": "echo_held_piece_26_{i}",
           "rect_alt": [
-            159,
+            139,
             198,
             280,
             280
@@ -20148,7 +21210,7 @@
           "src": "module:echoes/assets/cursor/388/350",
           "id": "echo_held_piece_27_{i}",
           "rect_alt": [
-            105,
+            85,
             168,
             388,
             350
@@ -20174,7 +21236,7 @@
           "on_tap": "select_echo",
           "tap_enabled_bind": "echo.touch.input",
           "rect_alt": [
-            105,
+            85,
             168,
             388,
             350
@@ -20200,9 +21262,9 @@
           "bar": "#FFE8C873",
           "bar_track": "#00201B19",
           "rect_alt": [
-            42,
+            12,
             156,
-            1398,
+            1428,
             762
           ]
         },
@@ -20223,9 +21285,9 @@
           "bar_w": 8,
           "bar": "#FFE8C873",
           "rect_alt": [
-            42,
+            12,
             156,
-            1398,
+            1428,
             762
           ]
         }
@@ -20274,9 +21336,9 @@
           "src": "module:echoes/assets/panel/962/1064",
           "id": "echo_prologue_piece_2",
           "rect_alt": [
-            48,
+            10,
             8,
-            962,
+            1154,
             1064
           ]
         },
@@ -20291,9 +21353,9 @@
           "src_bind": "echo.prologue.heading",
           "id": "echo_prologue_piece_3",
           "rect_alt": [
-            64,
+            26,
             24,
-            930,
+            1122,
             64
           ]
         },
@@ -20308,9 +21370,9 @@
           "src": "module:echoes/assets/map-line",
           "id": "echo_prologue_piece_4",
           "rect_alt": [
-            76,
+            40,
             84,
-            906,
+            1094,
             32
           ]
         },
@@ -20325,9 +21387,9 @@
           "src": "romfs:/region_common/ui/Event_Title.arc#timg/__Combined.bntx#TitleWW_00^w",
           "id": "echo_prologue_piece_5",
           "rect_alt": [
-            112,
+            84,
             286,
-            834,
+            1006,
             594
           ]
         },
@@ -20343,7 +21405,7 @@
           "need_bind": "echo.prologue.link",
           "id": "echo_prologue_piece_6",
           "rect_alt": [
-            1123,
+            1222,
             182,
             196,
             196
@@ -20361,7 +21423,7 @@
           "need_bind": "echo.prologue.link",
           "id": "echo_prologue_piece_7",
           "rect_alt": [
-            1146,
+            1245,
             205,
             150,
             150
@@ -20379,7 +21441,7 @@
           "need_bind": "echo.prologue.link",
           "id": "echo_prologue_piece_8",
           "rect_alt": [
-            1109,
+            1208,
             308,
             76,
             76
@@ -20398,7 +21460,7 @@
           "need_bind": "echo.prologue.link",
           "id": "echo_prologue_piece_9",
           "rect_alt": [
-            1123,
+            1222,
             182,
             196,
             196
@@ -20416,7 +21478,7 @@
           "need_bind": "echo.prologue.link",
           "id": "echo_prologue_piece_10",
           "rect_alt": [
-            1091,
+            1190,
             453,
             196,
             196
@@ -20434,7 +21496,7 @@
           "need_bind": "echo.prologue.link",
           "id": "echo_prologue_piece_11",
           "rect_alt": [
-            1114,
+            1213,
             476,
             150,
             150
@@ -20452,7 +21514,7 @@
           "need_bind": "echo.prologue.link",
           "id": "echo_prologue_piece_12",
           "rect_alt": [
-            1077,
+            1176,
             579,
             76,
             76
@@ -20471,7 +21533,7 @@
           "need_bind": "echo.prologue.link",
           "id": "echo_prologue_piece_13",
           "rect_alt": [
-            1091,
+            1190,
             453,
             196,
             196
@@ -20489,7 +21551,7 @@
           "need_bind": "echo.prologue.link",
           "id": "echo_prologue_piece_14",
           "rect_alt": [
-            1109,
+            1208,
             724,
             196,
             196
@@ -20507,7 +21569,7 @@
           "need_bind": "echo.prologue.link",
           "id": "echo_prologue_piece_15",
           "rect_alt": [
-            1132,
+            1231,
             747,
             150,
             150
@@ -20525,7 +21587,7 @@
           "need_bind": "echo.prologue.link",
           "id": "echo_prologue_piece_16",
           "rect_alt": [
-            1095,
+            1194,
             850,
             76,
             76
@@ -20544,7 +21606,7 @@
           "need_bind": "echo.prologue.link",
           "id": "echo_prologue_piece_17",
           "rect_alt": [
-            1109,
+            1208,
             724,
             196,
             196

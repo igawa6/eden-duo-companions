@@ -3207,9 +3207,9 @@
           "color": "#FFFFFFFF",
           "need_bind": "visor_seam_closed",
           "rect_alt": [
+            100,
             0,
-            0,
-            320,
+            220,
             1080
           ]
         },
@@ -3259,7 +3259,7 @@
           "rect_alt": [
             1120,
             300,
-            320,
+            220,
             55
           ]
         },
@@ -3284,7 +3284,7 @@
           "rect_alt": [
             1120,
             355,
-            320,
+            220,
             725
           ]
         },
@@ -4012,7 +4012,7 @@
           "y_bind": "@flag:settings_open",
           "y_scale": 5,
           "rect_alt": [
-            1256,
+            1210,
             18,
             52,
             52
@@ -6469,7 +6469,7 @@
           "y_scale": 5,
           "x_bind": "visor.seam_x",
           "rect_alt": [
-            92,
+            142,
             153,
             112,
             112
@@ -6496,7 +6496,7 @@
           "y_scale": 5,
           "x_bind": "visor.seam_x",
           "rect_alt": [
-            92,
+            142,
             157,
             112,
             112
@@ -6517,7 +6517,7 @@
           "y_scale": 5,
           "x_bind": "visor.seam_x",
           "rect_alt": [
-            92,
+            142,
             365,
             112,
             112
@@ -6544,7 +6544,7 @@
           "y_scale": 5,
           "x_bind": "visor.seam_x",
           "rect_alt": [
-            92,
+            142,
             369,
             112,
             112
@@ -6565,7 +6565,7 @@
           "y_scale": 5,
           "x_bind": "visor.seam_x",
           "rect_alt": [
-            92,
+            142,
             577,
             112,
             112
@@ -6592,7 +6592,7 @@
           "y_scale": 5,
           "x_bind": "visor.seam_x",
           "rect_alt": [
-            92,
+            142,
             581,
             112,
             112
@@ -6613,7 +6613,7 @@
           "y_scale": 5,
           "x_bind": "visor.seam_x",
           "rect_alt": [
-            92,
+            142,
             789,
             112,
             112
@@ -6640,7 +6640,7 @@
           "y_scale": 5,
           "x_bind": "visor.seam_x",
           "rect_alt": [
-            92,
+            142,
             793,
             112,
             112
@@ -6661,7 +6661,7 @@
           "y_scale": 5,
           "x_bind": "beam.seam_x",
           "rect_alt": [
-            1240,
+            1190,
             157,
             104,
             104
@@ -6688,7 +6688,7 @@
           "y_scale": 5,
           "x_bind": "beam.seam_x",
           "rect_alt": [
-            1240,
+            1190,
             161,
             104,
             104
@@ -6709,7 +6709,7 @@
           "y_scale": 5,
           "x_bind": "beam.seam_x",
           "rect_alt": [
-            1240,
+            1190,
             369,
             104,
             104
@@ -6736,7 +6736,7 @@
           "y_scale": 5,
           "x_bind": "beam.seam_x",
           "rect_alt": [
-            1240,
+            1190,
             373,
             104,
             104
@@ -6757,7 +6757,7 @@
           "y_scale": 5,
           "x_bind": "beam.seam_x",
           "rect_alt": [
-            1240,
+            1190,
             581,
             104,
             104
@@ -6784,7 +6784,7 @@
           "y_scale": 5,
           "x_bind": "beam.seam_x",
           "rect_alt": [
-            1240,
+            1190,
             585,
             104,
             104
@@ -6805,7 +6805,7 @@
           "y_scale": 5,
           "x_bind": "beam.seam_x",
           "rect_alt": [
-            1240,
+            1190,
             793,
             104,
             104
@@ -6832,7 +6832,7 @@
           "y_scale": 5,
           "x_bind": "beam.seam_x",
           "rect_alt": [
-            1240,
+            1190,
             797,
             104,
             104

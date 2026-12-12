@@ -43,7 +43,8 @@ FREE = 0
 SOFT = 10
 HARD = 1000
 
-MARGIN_WEIGHT = 0.35   # outer margins (uncovered, touching the container edge) grow less
+MARGIN = 11            # cost of an outer margin (uncovered, touching the container edge):
+                       # free gaps and stretchable widgets grow first, then soft art, then margins
 TOL = 4                # containment tolerance in px
 
 _MARKUP = re.compile(r"\{/?c(?::[^}]*)?\}|\{[a-z_]+:[^}]*\}")
@@ -148,11 +149,11 @@ def classify(w: dict[str, Any], canvas_w: int = W) -> tuple[int, bool]:
         if w.get("fill") in ("slice", "tile"):
             return FREE, True
         ratio = rw / rh
-        if rw >= 0.85 * canvas_w:
-            return FREE, True          # page-wide backdrop: accept the stretch
+        if rw >= 0.5 * canvas_w or rw * rh >= 0.2 * canvas_w * H:
+            return FREE, True          # backdrop / big panel: accept the stretch
         if ratio >= 6 and rh <= 24:
             return FREE, True          # thin divider / rule
-        if (0.6 <= ratio <= 1.6) or (rw <= 128 and rh <= 128):
+        if (0.6 <= ratio <= 1.6 and max(rw, rh) <= 320) or (rw <= 128 and rh <= 128):
             return HARD, True          # icon / portrait / emblem
         return SOFT, True
     if t in ("rect", "button", "bar"):
@@ -243,7 +244,8 @@ def build_tree(nodes: list[Node], scroll_nodes: dict[str, Node], root: Node,
         # canvas edges anyway, and a separate map inside them would only split widgets that
         # straddle the band edge from their neighbours outside it.
         return (c.w >= 0.92 * canvas_w and c.h >= 0.8 * canvas_h) or (
-            c.x <= 4 and c.x + c.w >= canvas_w - 4)
+            c.x <= 4 and c.x + c.w >= canvas_w - 4) or (
+            c.x < -4 or c.x + c.w > canvas_w + 4)   # overhanging decoration, not a frame
 
     containers = [n for n in nodes if n.container and not is_backdrop(n)]
     order = {id(n): i for i, n in enumerate(nodes)}
@@ -351,10 +353,18 @@ def solve_map(o0: float, o1: float, n0: float, n1: float, kids: Iterable[Node]) 
     ivs = []
     for a, b in zip(xs, xs[1:]):
         cov = [k.cost for k in kids if k.e0 <= a + 1e-6 and k.e1 >= b - 1e-6]
-        cost = max(cov) if cov else FREE
         margin = not cov and (a == o0 or b == o1)
+        cost = max(cov) if cov else (MARGIN if margin else FREE)
         ivs.append((a, b, cost, margin))
-    level = min(c for _, _, c, _ in ivs) if ivs else FREE
+    # Lowest cost level whose intervals are long enough to take the extra width without a
+    # steep slope (at most ~2x); thin slivers of free space alone would make visible gaps.
+    level = FREE
+    for lv in sorted({c for _, _, c, _ in ivs}):
+        level = lv
+        if lv >= HARD or sum(b - a for a, b, c, _ in ivs if c <= lv) >= extra:
+            break
+    if level >= HARD and any(c < HARD for _, _, c, _ in ivs):
+        level = max(c for _, _, c, _ in ivs if c < HARD)
     if level >= HARD:
         # Everything is rigid: keep it tight and centred; the extra goes to two virtual margins.
         xs2 = [o0] + xs + [o1]
@@ -363,7 +373,7 @@ def solve_map(o0: float, o1: float, n0: float, n1: float, kids: Iterable[Node]) 
             ys2.append(ys2[-1] + (b - a))
         ys2.append(n1)
         return PMap(xs2, ys2), level
-    weights = [((b - a) * (MARGIN_WEIGHT if m else 1.0)) if c == level else 0.0 for a, b, c, m in ivs]
+    weights = [(b - a) if c <= level else 0.0 for a, b, c, m in ivs]
     total = sum(weights)
     if total <= 0:
         weights = [b - a for a, b, _, _ in ivs]
@@ -376,13 +386,6 @@ def solve_map(o0: float, o1: float, n0: float, n1: float, kids: Iterable[Node]) 
 
 
 # ---- layout ------------------------------------------------------------------------------------
-def _gate_key(w: dict[str, Any] | None) -> str:
-    w = w or {}
-    a = w.get("anim") or {}
-    return json.dumps((w.get("need_bind"), w.get("hide_bind"), w.get("hide_eq"), a.get("bind"),
-                       w.get("show_bind")), sort_keys=True, default=str)
-
-
 def _relation_ok(k: Node, a: float, b: float, sibs: list[Node], new_ext: dict[int, tuple[float, float]]) -> bool:
     """Moving k's extent to (a, b) keeps every vertically overlapping sibling's relation."""
     for s in sibs:
@@ -413,6 +416,12 @@ def layout(node: Node, n0: float, n1: float) -> None:
     o0, o1 = (node.x, node.x + node.w) if node.kind != "root" else (0, node.w)
     if not node.children:
         return
+    if node.kind == "scroll" and any(k.e1 > o1 + 8 or k.e0 < o0 - 8 for k in node.children):
+        # Content wider than the viewport (a horizontally scrolling strip): the viewport widens
+        # to show more of it; the content keeps its place relative to the viewport's left edge.
+        for k in node.children:
+            _place_rigid(k, n0 - o0)
+        return
     if node.cost >= SOFT and node.kind != "root" and abs((n1 - n0) - (o1 - o0)) < 0.5:
         shift = n0 - o0
         for k in node.children:
@@ -432,7 +441,7 @@ def _layout_group(node: Node, kids: list[Node], o0: float, o1: float, n0: float,
     plan: dict[int, tuple[str, float, float]] = {}
     new_ext: dict[int, tuple[float, float]] = {}
     for k in kids:
-        stretch = k.cost == FREE or (k.cost <= level and k.cost < HARD)
+        stretch = k.cost == FREE or (k.cost == SOFT and SOFT <= level < HARD)
         if stretch and not k.text:
             a, b = g.lo(k.x), g.hi(k.x + k.w)
             plan[id(k)] = ("box", a, b)
@@ -616,6 +625,8 @@ def widen_page(page: dict[str, Any], *, canvas_w: int = W, canvas_h: int = H,
         r = w.get("rect")
         if not isinstance(r, list) or len(r) != 4 or i in in_run:
             continue
+        if w.get("type") == "image" and 0 < r[2] <= 2 and 0 < r[3] <= 2:
+            continue    # 1x1 / 2x2 preloader: never seen, keep it as it is (no rect_alt)
         nodes.append(make_widget_node(i, w))
     scroll_nodes = {s["id"]: make_scroll_node(s) for s in page.get("scrolls", [])
                     if isinstance(s.get("rect"), list) and len(s["rect"]) == 4 and "id" in s}

@@ -20723,7 +20723,7 @@
           "tint": "#FFF4D9B4",
           "need_bind": "cur.ok",
           "rect_alt": [
-            722,
+            721,
             222,
             80,
             80
@@ -20740,7 +20740,7 @@
           "src": "module:p/pikachuu@80",
           "need_bind": "cur.ok",
           "rect_alt": [
-            726,
+            725,
             226,
             72,
             72
@@ -20759,7 +20759,7 @@
           "color": "#FF4A5468",
           "need_bind": "cur.ok",
           "rect_alt": [
-            825,
+            824,
             212,
             300,
             30
@@ -20779,7 +20779,7 @@
           "bind_text": "hm.mt",
           "need_bind": "cur.ok",
           "rect_alt": [
-            825,
+            824,
             248,
             420,
             40
@@ -20803,9 +20803,9 @@
           ],
           "need_bind": "cur.ok",
           "rect_alt": [
-            825,
+            824,
             292,
-            504,
+            507,
             16
           ]
         },
@@ -20831,9 +20831,9 @@
           "frame": 0,
           "need_bind": "cur.ok",
           "rect_alt": [
-            825,
+            824,
             292,
-            504,
+            507,
             16
           ]
         },
@@ -21072,7 +21072,7 @@
           "tint": "#FFF4D9B4",
           "need_bind": "!cur.ok",
           "rect_alt": [
-            722,
+            721,
             52,
             80,
             80
@@ -21089,7 +21089,7 @@
           "src": "module:p/pikachuu@80",
           "need_bind": "!cur.ok",
           "rect_alt": [
-            726,
+            725,
             56,
             72,
             72
@@ -21108,7 +21108,7 @@
           "color": "#FF4A5468",
           "need_bind": "!cur.ok",
           "rect_alt": [
-            825,
+            824,
             42,
             300,
             30
@@ -21128,7 +21128,7 @@
           "bind_text": "hm.mt",
           "need_bind": "!cur.ok",
           "rect_alt": [
-            825,
+            824,
             78,
             420,
             40
@@ -21152,9 +21152,9 @@
           ],
           "need_bind": "!cur.ok",
           "rect_alt": [
-            825,
+            824,
             122,
-            504,
+            507,
             16
           ]
         },
@@ -21180,9 +21180,9 @@
           "frame": 0,
           "need_bind": "!cur.ok",
           "rect_alt": [
-            825,
+            824,
             122,
-            504,
+            507,
             16
           ]
         },
@@ -21247,7 +21247,7 @@
           "color": "#FF4A5468",
           "need_bind": "cur.ok",
           "rect_alt": [
-            127,
+            126,
             342,
             300,
             30
@@ -21268,7 +21268,7 @@
           "bind_text": "tm.cnt",
           "need_bind": "cur.ok",
           "rect_alt": [
-            1328,
+            1329,
             342,
             280,
             30
@@ -21454,7 +21454,7 @@
           "color": "#FF4A5468",
           "need_bind": "!cur.ok",
           "rect_alt": [
-            127,
+            126,
             178,
             300,
             30
@@ -21475,7 +21475,7 @@
           "bind_text": "tm.cnt",
           "need_bind": "!cur.ok",
           "rect_alt": [
-            1328,
+            1329,
             178,
             280,
             30
@@ -22159,12 +22159,12 @@
           "fit_text": true,
           "text_min_scale": 5,
           "rect_alt": [
-            885,
+            884,
             820,
             300,
             40
           ],
-          "wrap_width_alt": 360
+          "wrap_width_alt": 362
         },
         {
           "type": "label",
@@ -22186,7 +22186,7 @@
             300,
             30
           ],
-          "wrap_width_alt": 360
+          "wrap_width_alt": 362
         },
         {
           "type": "image",
@@ -22206,9 +22206,9 @@
           ],
           "on_tap": "go:dungeons_1",
           "rect_alt": [
-            1264,
+            1265,
             826,
-            67,
+            68,
             56
           ]
         },
@@ -22223,7 +22223,7 @@
           "src": "file:ui/chev_r.png",
           "tint": "#FFFFFCF3",
           "rect_alt": [
-            1280,
+            1281,
             836,
             36,
             36
@@ -29842,7 +29842,7 @@
           ],
           "on_tap": "m:back_d",
           "rect_alt": [
-            51,
+            50,
             44,
             124,
             106
@@ -29859,7 +29859,7 @@
           "src": "file:ui/chev_l.png",
           "on_tap": "m:back_d",
           "rect_alt": [
-            85,
+            84,
             69,
             56,
             56
@@ -29880,12 +29880,12 @@
           "max_lines": 1,
           "bind_text": "dd.name",
           "rect_alt": [
-            203,
+            202,
             38,
             740,
             60
           ],
-          "wrap_width_alt": 862
+          "wrap_width_alt": 864
         },
         {
           "type": "label",
@@ -29902,12 +29902,12 @@
           "max_lines": 1,
           "bind_text": "dd.sub",
           "rect_alt": [
-            205,
+            204,
             124,
             740,
             36
           ],
-          "wrap_width_alt": 862
+          "wrap_width_alt": 864
         },
         {
           "type": "value",
@@ -29925,7 +29925,7 @@
           "max_sep": " / ",
           "need_bind": "dd.has",
           "rect_alt": [
-            1384,
+            1386,
             74,
             290,
             50
@@ -30098,7 +30098,7 @@
           "color": "#FF7A4A12",
           "need_bind": "dd.here",
           "rect_alt": [
-            820,
+            819,
             203,
             300,
             40
@@ -30119,7 +30119,7 @@
           "bind_text": "dng.floort",
           "need_bind": "dd.here",
           "rect_alt": [
-            1384,
+            1386,
             199,
             180,
             46
@@ -30584,7 +30584,7 @@
           "color": "#FF24324A",
           "need_bind": "dd.prev",
           "rect_alt": [
-            109,
+            106,
             1014,
             200,
             40
@@ -30628,7 +30628,7 @@
           "color": "#FF24324A",
           "need_bind": "dd.next",
           "rect_alt": [
-            1103,
+            1101,
             1014,
             200,
             40
@@ -30646,7 +30646,7 @@
           "tint": "#FF24324A",
           "need_bind": "dd.next",
           "rect_alt": [
-            1349,
+            1350,
             1012,
             40,
             40
@@ -31815,9 +31815,9 @@
           ],
           "on_tap": "m:back_m",
           "rect_alt": [
-            51,
+            50,
             44,
-            127,
+            129,
             106
           ]
         },
@@ -31853,12 +31853,12 @@
           "max_lines": 1,
           "bind_text": "mc.name",
           "rect_alt": [
-            207,
+            209,
             38,
             740,
             60
           ],
-          "wrap_width_alt": 885
+          "wrap_width_alt": 903
         },
         {
           "type": "label",
@@ -31875,12 +31875,12 @@
           "max_lines": 1,
           "bind_text": "mc.no",
           "rect_alt": [
-            209,
+            211,
             124,
             740,
             36
           ],
-          "wrap_width_alt": 885
+          "wrap_width_alt": 903
         },
         {
           "type": "label",
@@ -31978,9 +31978,9 @@
           "tint": "#FFC9C2A8",
           "need_bind": "mc.ty0",
           "rect_alt": [
-            67,
+            32,
             188,
-            422,
+            491,
             262
           ]
         },
@@ -31996,9 +31996,9 @@
           "tint": "#FFF0A070",
           "need_bind": "mc.ty1",
           "rect_alt": [
-            67,
+            32,
             188,
-            422,
+            491,
             262
           ]
         },
@@ -32014,9 +32014,9 @@
           "tint": "#FF8DB7EA",
           "need_bind": "mc.ty2",
           "rect_alt": [
-            67,
+            32,
             188,
-            422,
+            491,
             262
           ]
         },
@@ -32032,9 +32032,9 @@
           "tint": "#FF9CCB7E",
           "need_bind": "mc.ty3",
           "rect_alt": [
-            67,
+            32,
             188,
-            422,
+            491,
             262
           ]
         },
@@ -32050,9 +32050,9 @@
           "tint": "#FFF2D46A",
           "need_bind": "mc.ty4",
           "rect_alt": [
-            67,
+            32,
             188,
-            422,
+            491,
             262
           ]
         },
@@ -32068,9 +32068,9 @@
           "tint": "#FFA9DCE6",
           "need_bind": "mc.ty5",
           "rect_alt": [
-            67,
+            32,
             188,
-            422,
+            491,
             262
           ]
         },
@@ -32086,9 +32086,9 @@
           "tint": "#FFD98A7A",
           "need_bind": "mc.ty6",
           "rect_alt": [
-            67,
+            32,
             188,
-            422,
+            491,
             262
           ]
         },
@@ -32104,9 +32104,9 @@
           "tint": "#FFC497CF",
           "need_bind": "mc.ty7",
           "rect_alt": [
-            67,
+            32,
             188,
-            422,
+            491,
             262
           ]
         },
@@ -32122,9 +32122,9 @@
           "tint": "#FFDCC08A",
           "need_bind": "mc.ty8",
           "rect_alt": [
-            67,
+            32,
             188,
-            422,
+            491,
             262
           ]
         },
@@ -32140,9 +32140,9 @@
           "tint": "#FFB7C3F0",
           "need_bind": "mc.ty9",
           "rect_alt": [
-            67,
+            32,
             188,
-            422,
+            491,
             262
           ]
         },
@@ -32158,9 +32158,9 @@
           "tint": "#FFF29BB8",
           "need_bind": "mc.ty10",
           "rect_alt": [
-            67,
+            32,
             188,
-            422,
+            491,
             262
           ]
         },
@@ -32176,9 +32176,9 @@
           "tint": "#FFC4D46E",
           "need_bind": "mc.ty11",
           "rect_alt": [
-            67,
+            32,
             188,
-            422,
+            491,
             262
           ]
         },
@@ -32194,9 +32194,9 @@
           "tint": "#FFC9B880",
           "need_bind": "mc.ty12",
           "rect_alt": [
-            67,
+            32,
             188,
-            422,
+            491,
             262
           ]
         },
@@ -32212,9 +32212,9 @@
           "tint": "#FFA89BCB",
           "need_bind": "mc.ty13",
           "rect_alt": [
-            67,
+            32,
             188,
-            422,
+            491,
             262
           ]
         },
@@ -32230,9 +32230,9 @@
           "tint": "#FFA08EEB",
           "need_bind": "mc.ty14",
           "rect_alt": [
-            67,
+            32,
             188,
-            422,
+            491,
             262
           ]
         },
@@ -32248,9 +32248,9 @@
           "tint": "#FFA6968A",
           "need_bind": "mc.ty15",
           "rect_alt": [
-            67,
+            32,
             188,
-            422,
+            491,
             262
           ]
         },
@@ -32266,9 +32266,9 @@
           "tint": "#FFC0C6D6",
           "need_bind": "mc.ty16",
           "rect_alt": [
-            67,
+            32,
             188,
-            422,
+            491,
             262
           ]
         },
@@ -32284,9 +32284,9 @@
           "tint": "#FFF2B8D8",
           "need_bind": "mc.ty17",
           "rect_alt": [
-            67,
+            32,
             188,
-            422,
+            491,
             262
           ]
         },
@@ -32301,9 +32301,9 @@
           "src": "file:ui/tyfx.png",
           "need_bind": "mc.ok",
           "rect_alt": [
-            67,
+            32,
             188,
-            422,
+            491,
             262
           ]
         },
@@ -32368,9 +32368,9 @@
           ],
           "src": "file:ui/tyline.png",
           "rect_alt": [
-            67,
+            32,
             448,
-            422,
+            491,
             3
           ]
         },
@@ -32386,7 +32386,7 @@
           "text_scale": 4,
           "color": "#FF24324A",
           "rect_alt": [
-            83,
+            55,
             466,
             110,
             28
@@ -32430,7 +32430,7 @@
           "rect_alt": [
             259,
             472,
-            200,
+            222,
             16
           ]
         },
@@ -32457,7 +32457,7 @@
           "rect_alt": [
             259,
             472,
-            200,
+            222,
             16
           ]
         },
@@ -32473,7 +32473,7 @@
           "text_scale": 4,
           "color": "#FF24324A",
           "rect_alt": [
-            83,
+            55,
             499,
             110,
             28
@@ -32517,7 +32517,7 @@
           "rect_alt": [
             259,
             505,
-            200,
+            222,
             16
           ]
         },
@@ -32544,7 +32544,7 @@
           "rect_alt": [
             259,
             505,
-            200,
+            222,
             16
           ]
         },
@@ -32560,7 +32560,7 @@
           "text_scale": 4,
           "color": "#FF24324A",
           "rect_alt": [
-            83,
+            55,
             532,
             110,
             28
@@ -32604,7 +32604,7 @@
           "rect_alt": [
             259,
             538,
-            200,
+            222,
             16
           ]
         },
@@ -32631,7 +32631,7 @@
           "rect_alt": [
             259,
             538,
-            200,
+            222,
             16
           ]
         },
@@ -32647,7 +32647,7 @@
           "text_scale": 4,
           "color": "#FF24324A",
           "rect_alt": [
-            83,
+            55,
             565,
             110,
             28
@@ -32691,7 +32691,7 @@
           "rect_alt": [
             259,
             571,
-            200,
+            222,
             16
           ]
         },
@@ -32718,7 +32718,7 @@
           "rect_alt": [
             259,
             571,
-            200,
+            222,
             16
           ]
         },
@@ -32734,7 +32734,7 @@
           "text_scale": 4,
           "color": "#FF24324A",
           "rect_alt": [
-            83,
+            55,
             598,
             110,
             28
@@ -32778,7 +32778,7 @@
           "rect_alt": [
             259,
             604,
-            200,
+            222,
             16
           ]
         },
@@ -32805,7 +32805,7 @@
           "rect_alt": [
             259,
             604,
-            200,
+            222,
             16
           ]
         },
@@ -32821,7 +32821,7 @@
           "text_scale": 4,
           "color": "#FF24324A",
           "rect_alt": [
-            83,
+            55,
             631,
             110,
             28
@@ -32865,7 +32865,7 @@
           "rect_alt": [
             259,
             637,
-            200,
+            222,
             16
           ]
         },
@@ -32892,7 +32892,7 @@
           "rect_alt": [
             259,
             637,
-            200,
+            222,
             16
           ]
         },
@@ -32931,7 +32931,7 @@
           "text_scale": 5,
           "color": "#FF4A5468",
           "rect_alt": [
-            580,
+            578,
             206,
             300,
             30
@@ -32948,7 +32948,7 @@
           "src_bind": "mc.t1i",
           "need_bind": "mc.ok",
           "rect_alt": [
-            580,
+            578,
             242,
             52,
             52
@@ -32967,7 +32967,7 @@
           "color": "#FF24324A",
           "bind_text": "mc.t1",
           "rect_alt": [
-            647,
+            645,
             248,
             200,
             44
@@ -32984,7 +32984,7 @@
           "src_bind": "mc.t2i",
           "need_bind": "mc.ok",
           "rect_alt": [
-            915,
+            914,
             242,
             52,
             52
@@ -33021,7 +33021,7 @@
           "text_scale": 5,
           "color": "#FF4A5468",
           "rect_alt": [
-            580,
+            578,
             324,
             300,
             30
@@ -33044,12 +33044,12 @@
           "bind_text": "mc.camp",
           "need_bind": "mc.can",
           "rect_alt": [
-            580,
+            578,
             356,
             680,
             50
           ],
-          "wrap_width_alt": 794
+          "wrap_width_alt": 798
         },
         {
           "type": "label",
@@ -33064,7 +33064,7 @@
           "color": "#FF3F6B32",
           "need_bind": "mc.cown",
           "rect_alt": [
-            580,
+            578,
             412,
             680,
             30
@@ -33083,7 +33083,7 @@
           "color": "#FF7A4A12",
           "need_bind": "mc.cneed",
           "rect_alt": [
-            580,
+            578,
             412,
             680,
             30
@@ -33102,7 +33102,7 @@
           "color": "#FF6B6658",
           "need_bind": "mc.cant",
           "rect_alt": [
-            580,
+            578,
             356,
             680,
             50
@@ -33127,9 +33127,9 @@
           "on_tap": "m:tm",
           "need_bind": "mc.rec",
           "rect_alt": [
-            580,
+            578,
             550,
-            483,
+            485,
             84
           ]
         },
@@ -33147,7 +33147,7 @@
           "align": "center",
           "need_bind": "mc.rec",
           "rect_alt": [
-            822,
+            821,
             574,
             420,
             44
@@ -33172,9 +33172,9 @@
           "on_tap": "m:tm",
           "need_bind": "mc.nrec",
           "rect_alt": [
-            580,
+            578,
             550,
-            483,
+            485,
             84
           ]
         },
@@ -33192,7 +33192,7 @@
           "align": "center",
           "need_bind": "mc.nrec",
           "rect_alt": [
-            822,
+            821,
             576,
             420,
             44
@@ -33218,7 +33218,7 @@
           "rect_alt": [
             1092,
             550,
-            292,
+            294,
             84
           ]
         },
@@ -33238,12 +33238,12 @@
           "fit_text": true,
           "text_min_scale": 3,
           "rect_alt": [
-            1238,
+            1239,
             580,
             244,
             40
           ],
-          "wrap_width_alt": 277
+          "wrap_width_alt": 280
         },
         {
           "type": "image",
@@ -33538,7 +33538,7 @@
           "color": "#FF24324A",
           "need_bind": "mc.prev",
           "rect_alt": [
-            109,
+            106,
             1014,
             200,
             40
@@ -33582,7 +33582,7 @@
           "color": "#FF24324A",
           "need_bind": "mc.next",
           "rect_alt": [
-            1096,
+            1094,
             1014,
             200,
             40
@@ -33600,7 +33600,7 @@
           "tint": "#FF24324A",
           "need_bind": "mc.next",
           "rect_alt": [
-            1348,
+            1350,
             1012,
             40,
             40
@@ -33658,7 +33658,7 @@
           "align": "center",
           "need_bind": "wrongver",
           "rect_alt": [
-            99,
+            77,
             380,
             1120,
             90
@@ -33751,9 +33751,9 @@
           ],
           "on_tap": "m:back_m2",
           "rect_alt": [
-            51,
+            50,
             44,
-            127,
+            129,
             106
           ]
         },
@@ -33789,12 +33789,12 @@
           "max_lines": 1,
           "bind_text": "mc.name",
           "rect_alt": [
-            207,
+            209,
             38,
             740,
             60
           ],
-          "wrap_width_alt": 885
+          "wrap_width_alt": 903
         },
         {
           "type": "label",
@@ -33811,12 +33811,12 @@
           "max_lines": 1,
           "bind_text": "mc.no",
           "rect_alt": [
-            209,
+            211,
             124,
             740,
             36
           ],
-          "wrap_width_alt": 885
+          "wrap_width_alt": 903
         },
         {
           "type": "label",
@@ -34117,7 +34117,7 @@
           "text_scale": 6,
           "color": "#FF4A5468",
           "rect_alt": [
-            55,
+            54,
             450,
             600,
             36
@@ -34135,7 +34135,7 @@
           "text_scale": 6,
           "color": "#FF24324A",
           "rect_alt": [
-            55,
+            54,
             494,
             170,
             36
@@ -34177,9 +34177,9 @@
             11
           ],
           "rect_alt": [
-            371,
+            370,
             502,
-            315,
+            317,
             22
           ]
         },
@@ -34204,9 +34204,9 @@
           "bg": "#00000000",
           "frame": 0,
           "rect_alt": [
-            371,
+            370,
             502,
-            315,
+            317,
             22
           ]
         },
@@ -34222,7 +34222,7 @@
           "text_scale": 6,
           "color": "#FF24324A",
           "rect_alt": [
-            55,
+            54,
             546,
             170,
             36
@@ -34264,9 +34264,9 @@
             11
           ],
           "rect_alt": [
-            371,
+            370,
             554,
-            315,
+            317,
             22
           ]
         },
@@ -34291,9 +34291,9 @@
           "bg": "#00000000",
           "frame": 0,
           "rect_alt": [
-            371,
+            370,
             554,
-            315,
+            317,
             22
           ]
         },
@@ -34309,7 +34309,7 @@
           "text_scale": 6,
           "color": "#FF24324A",
           "rect_alt": [
-            55,
+            54,
             598,
             170,
             36
@@ -34351,9 +34351,9 @@
             11
           ],
           "rect_alt": [
-            371,
+            370,
             606,
-            315,
+            317,
             22
           ]
         },
@@ -34378,9 +34378,9 @@
           "bg": "#00000000",
           "frame": 0,
           "rect_alt": [
-            371,
+            370,
             606,
-            315,
+            317,
             22
           ]
         },
@@ -34415,7 +34415,7 @@
           "color": "#FF3F6B32",
           "align": "right",
           "rect_alt": [
-            1025,
+            1026,
             494,
             90,
             36
@@ -34438,9 +34438,9 @@
             11
           ],
           "rect_alt": [
-            1048,
+            1050,
             502,
-            315,
+            316,
             22
           ]
         },
@@ -34465,9 +34465,9 @@
           "bg": "#00000000",
           "frame": 0,
           "rect_alt": [
-            1048,
+            1050,
             502,
-            315,
+            316,
             22
           ]
         },
@@ -34502,7 +34502,7 @@
           "color": "#FF3F6B32",
           "align": "right",
           "rect_alt": [
-            1025,
+            1026,
             546,
             90,
             36
@@ -34525,9 +34525,9 @@
             11
           ],
           "rect_alt": [
-            1048,
+            1050,
             554,
-            315,
+            316,
             22
           ]
         },
@@ -34552,9 +34552,9 @@
           "bg": "#00000000",
           "frame": 0,
           "rect_alt": [
-            1048,
+            1050,
             554,
-            315,
+            316,
             22
           ]
         },
@@ -34589,7 +34589,7 @@
           "color": "#FF3F6B32",
           "align": "right",
           "rect_alt": [
-            1025,
+            1026,
             598,
             90,
             36
@@ -34612,9 +34612,9 @@
             11
           ],
           "rect_alt": [
-            1048,
+            1050,
             606,
-            315,
+            316,
             22
           ]
         },
@@ -34639,9 +34639,9 @@
           "bg": "#00000000",
           "frame": 0,
           "rect_alt": [
-            1048,
+            1050,
             606,
-            315,
+            316,
             22
           ]
         },
@@ -34944,7 +34944,7 @@
           ],
           "on_tap": "go:home",
           "rect_alt": [
-            51,
+            50,
             44,
             124,
             106
@@ -34961,7 +34961,7 @@
           "src": "file:ui/chev_l.png",
           "on_tap": "go:home",
           "rect_alt": [
-            85,
+            84,
             69,
             56,
             56
@@ -34982,12 +34982,12 @@
           "fit_text": true,
           "text_min_scale": 7,
           "rect_alt": [
-            203,
+            202,
             66,
             760,
             60
           ],
-          "wrap_width_alt": 886
+          "wrap_width_alt": 888
         },
         {
           "type": "value",
@@ -35005,7 +35005,7 @@
           "max_sep": " / ",
           "need_bind": "rl.ok",
           "rect_alt": [
-            1385,
+            1386,
             74,
             290,
             50
@@ -36242,7 +36242,7 @@
           ],
           "on_tap": "go:home",
           "rect_alt": [
-            51,
+            50,
             44,
             124,
             106
@@ -36259,7 +36259,7 @@
           "src": "file:ui/chev_l.png",
           "on_tap": "go:home",
           "rect_alt": [
-            85,
+            84,
             69,
             56,
             56
@@ -36280,12 +36280,12 @@
           "fit_text": true,
           "text_min_scale": 7,
           "rect_alt": [
-            203,
+            202,
             66,
             760,
             60
           ],
-          "wrap_width_alt": 886
+          "wrap_width_alt": 888
         },
         {
           "type": "label",
@@ -36301,7 +36301,7 @@
           "align": "right",
           "bind_text": "bg.cnt",
           "rect_alt": [
-            1385,
+            1386,
             62,
             330,
             50
@@ -36324,7 +36324,7 @@
             9
           ],
           "rect_alt": [
-            988,
+            989,
             126,
             397,
             18
@@ -36351,7 +36351,7 @@
           "bg": "#00000000",
           "frame": 0,
           "rect_alt": [
-            988,
+            989,
             126,
             397,
             18
@@ -37452,7 +37452,7 @@
           ],
           "on_tap": "go:home",
           "rect_alt": [
-            51,
+            50,
             44,
             124,
             106
@@ -37469,7 +37469,7 @@
           "src": "file:ui/chev_l.png",
           "on_tap": "go:home",
           "rect_alt": [
-            85,
+            84,
             69,
             56,
             56
@@ -37490,12 +37490,12 @@
           "fit_text": true,
           "text_min_scale": 7,
           "rect_alt": [
-            203,
+            202,
             66,
             760,
             60
           ],
-          "wrap_width_alt": 886
+          "wrap_width_alt": 888
         },
         {
           "type": "label",
@@ -37511,7 +37511,7 @@
           "align": "right",
           "bind_text": "wm.cnt",
           "rect_alt": [
-            1385,
+            1386,
             62,
             330,
             50
@@ -38427,7 +38427,7 @@
           ],
           "on_tap": "go:wmail",
           "rect_alt": [
-            51,
+            50,
             44,
             124,
             106
@@ -38444,7 +38444,7 @@
           "src": "file:ui/chev_l.png",
           "on_tap": "go:wmail",
           "rect_alt": [
-            85,
+            84,
             69,
             56,
             56
@@ -38465,12 +38465,12 @@
           "max_lines": 1,
           "bind_text": "wc.name",
           "rect_alt": [
-            203,
+            202,
             38,
             740,
             60
           ],
-          "wrap_width_alt": 863
+          "wrap_width_alt": 864
         },
         {
           "type": "label",
@@ -38487,12 +38487,12 @@
           "max_lines": 1,
           "bind_text": "wc.sub",
           "rect_alt": [
-            205,
+            204,
             124,
             740,
             36
           ],
-          "wrap_width_alt": 863
+          "wrap_width_alt": 864
         },
         {
           "type": "label",
@@ -38508,7 +38508,7 @@
           "align": "right",
           "bind_text": "wc.num",
           "rect_alt": [
-            1385,
+            1386,
             62,
             330,
             50
@@ -38549,7 +38549,7 @@
           "text_scale": 6,
           "color": "#FF4A5468",
           "rect_alt": [
-            58,
+            56,
             222,
             700,
             44
@@ -38572,9 +38572,9 @@
             28
           ],
           "rect_alt": [
-            66,
+            64,
             290,
-            1307,
+            1312,
             230
           ]
         },
@@ -38600,7 +38600,7 @@
             1080,
             110
           ],
-          "wrap_width_alt": 1265
+          "wrap_width_alt": 1272
         },
         {
           "type": "label",
@@ -38632,7 +38632,7 @@
           "src": "file:ui/disc.png",
           "tint": "#FFC9C2A8",
           "rect_alt": [
-            58,
+            56,
             596,
             112,
             112
@@ -38648,7 +38648,7 @@
           ],
           "src_bind": "wc.img",
           "rect_alt": [
-            58,
+            56,
             596,
             112,
             112
@@ -38666,7 +38666,7 @@
           "text_scale": 5,
           "color": "#FF4A5468",
           "rect_alt": [
-            202,
+            200,
             598,
             400,
             36
@@ -38687,12 +38687,12 @@
           "max_lines": 2,
           "bind_text": "wc.rw",
           "rect_alt": [
-            202,
+            200,
             640,
             560,
             72
           ],
-          "wrap_width_alt": 645
+          "wrap_width_alt": 647
         },
         {
           "type": "image",
@@ -38705,7 +38705,7 @@
           "src": "file:ui/chk.png",
           "need_bind": "wc.cl",
           "rect_alt": [
-            106,
+            104,
             664,
             48,
             48
@@ -38722,7 +38722,7 @@
           "src_bind": "wc.i0",
           "need_bind": "wc.h0",
           "rect_alt": [
-            202,
+            200,
             640,
             60,
             60
@@ -38744,7 +38744,7 @@
           "bind_text": "wc.n0",
           "need_bind": "wc.h0",
           "rect_alt": [
-            272,
+            270,
             636,
             156,
             34
@@ -38764,7 +38764,7 @@
           "bind_text": "wc.q0",
           "need_bind": "wc.h0",
           "rect_alt": [
-            272,
+            270,
             670,
             156,
             30
@@ -38781,7 +38781,7 @@
           "src_bind": "wc.i1",
           "need_bind": "wc.h1",
           "rect_alt": [
-            465,
+            464,
             640,
             60,
             60
@@ -38803,7 +38803,7 @@
           "bind_text": "wc.n1",
           "need_bind": "wc.h1",
           "rect_alt": [
-            535,
+            534,
             636,
             156,
             34
@@ -38823,7 +38823,7 @@
           "bind_text": "wc.q1",
           "need_bind": "wc.h1",
           "rect_alt": [
-            535,
+            534,
             670,
             156,
             30
@@ -38907,9 +38907,9 @@
           "on_tap": "m:wt",
           "need_bind": "wc.nc",
           "rect_alt": [
-            1006,
+            1007,
             612,
-            367,
+            369,
             84
           ]
         },
@@ -38927,7 +38927,7 @@
           "align": "center",
           "need_bind": "wc.nc",
           "rect_alt": [
-            1190,
+            1192,
             639,
             300,
             36
@@ -38952,9 +38952,9 @@
           "on_tap": "m:wt",
           "need_bind": "wc.cl",
           "rect_alt": [
-            1006,
+            1007,
             612,
-            367,
+            369,
             84
           ]
         },
@@ -38972,7 +38972,7 @@
           "align": "center",
           "need_bind": "wc.cl",
           "rect_alt": [
-            1190,
+            1192,
             639,
             300,
             36
@@ -39009,7 +39009,7 @@
           "align": "center",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            64,
             380,
             1120,
             90
@@ -39118,9 +39118,9 @@
           ],
           "on_tap": "go:bag",
           "rect_alt": [
-            51,
+            50,
             44,
-            127,
+            129,
             106
           ]
         },
@@ -39135,7 +39135,7 @@
           "src": "file:ui/chev_l.png",
           "on_tap": "go:bag",
           "rect_alt": [
-            87,
+            86,
             69,
             56,
             56
@@ -39156,12 +39156,12 @@
           "fit_text": true,
           "text_min_scale": 7,
           "rect_alt": [
-            206,
+            208,
             66,
             760,
             60
           ],
-          "wrap_width_alt": 907
+          "wrap_width_alt": 924
         },
         {
           "type": "image",
@@ -39197,7 +39197,7 @@
           "src": "file:ui/disc.png",
           "tint": "#FFC9C2A8",
           "rect_alt": [
-            58,
+            56,
             218,
             170,
             160
@@ -39213,7 +39213,7 @@
           ],
           "src_bind": "it.img",
           "rect_alt": [
-            70,
+            68,
             224,
             146,
             146
@@ -39235,12 +39235,12 @@
           "text_min_scale": 6,
           "bind_text": "it.name",
           "rect_alt": [
-            297,
+            295,
             218,
             880,
             70
           ],
-          "wrap_width_alt": 1052
+          "wrap_width_alt": 1055
         },
         {
           "type": "image",
@@ -39259,9 +39259,9 @@
             18
           ],
           "rect_alt": [
-            299,
+            298,
             304,
-            311,
+            312,
             46
           ]
         },
@@ -39279,7 +39279,7 @@
           "align": "center",
           "bind_text": "it.cat",
           "rect_alt": [
-            455,
+            454,
             311,
             260,
             34
@@ -39300,12 +39300,12 @@
           "max_lines": 3,
           "bind_text": "it.desc",
           "rect_alt": [
-            58,
+            56,
             396,
             1136,
             124
           ],
-          "wrap_width_alt": 1324
+          "wrap_width_alt": 1328
         },
         {
           "type": "image",
@@ -39520,7 +39520,7 @@
           "text_scale": 7,
           "color": "#FF24324A",
           "rect_alt": [
-            58,
+            57,
             674,
             700,
             44
@@ -39539,7 +39539,7 @@
           "color": "#FF4A5468",
           "need_bind": "it.none",
           "rect_alt": [
-            58,
+            57,
             740,
             1100,
             40
@@ -39565,9 +39565,9 @@
           "payload": "0",
           "need_bind": "it.d0.on",
           "rect_alt": [
-            53,
+            52,
             730,
-            649,
+            650,
             64
           ]
         },
@@ -39588,12 +39588,12 @@
           "bind_text": "it.d0.name",
           "need_bind": "it.d0.on",
           "rect_alt": [
-            74,
+            72,
             744,
             350,
             36
           ],
-          "wrap_width_alt": 411
+          "wrap_width_alt": 413
         },
         {
           "type": "image",
@@ -39615,7 +39615,7 @@
           "rect_alt": [
             487,
             742,
-            200,
+            201,
             40
           ]
         },
@@ -39634,7 +39634,7 @@
           "bind_text": "it.d0.cnt",
           "need_bind": "it.d0.on",
           "rect_alt": [
-            587,
+            588,
             747,
             170,
             32
@@ -39662,7 +39662,7 @@
           "rect_alt": [
             730,
             730,
-            648,
+            650,
             64
           ]
         },
@@ -39683,12 +39683,12 @@
           "bind_text": "it.d1.name",
           "need_bind": "it.d1.on",
           "rect_alt": [
-            751,
+            750,
             744,
             350,
             36
           ],
-          "wrap_width_alt": 411
+          "wrap_width_alt": 413
         },
         {
           "type": "image",
@@ -39708,9 +39708,9 @@
           ],
           "need_bind": "it.d1.on",
           "rect_alt": [
-            1164,
+            1165,
             742,
-            199,
+            201,
             40
           ]
         },
@@ -39729,7 +39729,7 @@
           "bind_text": "it.d1.cnt",
           "need_bind": "it.d1.on",
           "rect_alt": [
-            1264,
+            1266,
             747,
             170,
             32
@@ -39755,9 +39755,9 @@
           "payload": "2",
           "need_bind": "it.d2.on",
           "rect_alt": [
-            53,
+            52,
             800,
-            649,
+            650,
             64
           ]
         },
@@ -39778,12 +39778,12 @@
           "bind_text": "it.d2.name",
           "need_bind": "it.d2.on",
           "rect_alt": [
-            74,
+            72,
             814,
             350,
             36
           ],
-          "wrap_width_alt": 411
+          "wrap_width_alt": 413
         },
         {
           "type": "image",
@@ -39805,7 +39805,7 @@
           "rect_alt": [
             487,
             812,
-            200,
+            201,
             40
           ]
         },
@@ -39824,7 +39824,7 @@
           "bind_text": "it.d2.cnt",
           "need_bind": "it.d2.on",
           "rect_alt": [
-            587,
+            588,
             817,
             170,
             32
@@ -39852,7 +39852,7 @@
           "rect_alt": [
             730,
             800,
-            648,
+            650,
             64
           ]
         },
@@ -39873,12 +39873,12 @@
           "bind_text": "it.d3.name",
           "need_bind": "it.d3.on",
           "rect_alt": [
-            751,
+            750,
             814,
             350,
             36
           ],
-          "wrap_width_alt": 411
+          "wrap_width_alt": 413
         },
         {
           "type": "image",
@@ -39898,9 +39898,9 @@
           ],
           "need_bind": "it.d3.on",
           "rect_alt": [
-            1164,
+            1165,
             812,
-            199,
+            201,
             40
           ]
         },
@@ -39919,7 +39919,7 @@
           "bind_text": "it.d3.cnt",
           "need_bind": "it.d3.on",
           "rect_alt": [
-            1264,
+            1266,
             817,
             170,
             32
@@ -39945,9 +39945,9 @@
           "payload": "4",
           "need_bind": "it.d4.on",
           "rect_alt": [
-            53,
+            52,
             870,
-            649,
+            650,
             64
           ]
         },
@@ -39968,12 +39968,12 @@
           "bind_text": "it.d4.name",
           "need_bind": "it.d4.on",
           "rect_alt": [
-            74,
+            72,
             884,
             350,
             36
           ],
-          "wrap_width_alt": 411
+          "wrap_width_alt": 413
         },
         {
           "type": "image",
@@ -39995,7 +39995,7 @@
           "rect_alt": [
             487,
             882,
-            200,
+            201,
             40
           ]
         },
@@ -40014,7 +40014,7 @@
           "bind_text": "it.d4.cnt",
           "need_bind": "it.d4.on",
           "rect_alt": [
-            587,
+            588,
             887,
             170,
             32
@@ -40042,7 +40042,7 @@
           "rect_alt": [
             730,
             870,
-            648,
+            650,
             64
           ]
         },
@@ -40063,12 +40063,12 @@
           "bind_text": "it.d5.name",
           "need_bind": "it.d5.on",
           "rect_alt": [
-            751,
+            750,
             884,
             350,
             36
           ],
-          "wrap_width_alt": 411
+          "wrap_width_alt": 413
         },
         {
           "type": "image",
@@ -40088,9 +40088,9 @@
           ],
           "need_bind": "it.d5.on",
           "rect_alt": [
-            1164,
+            1165,
             882,
-            199,
+            201,
             40
           ]
         },
@@ -40109,7 +40109,7 @@
           "bind_text": "it.d5.cnt",
           "need_bind": "it.d5.on",
           "rect_alt": [
-            1264,
+            1266,
             887,
             170,
             32
@@ -40135,9 +40135,9 @@
           "payload": "6",
           "need_bind": "it.d6.on",
           "rect_alt": [
-            53,
+            52,
             940,
-            649,
+            650,
             64
           ]
         },
@@ -40158,12 +40158,12 @@
           "bind_text": "it.d6.name",
           "need_bind": "it.d6.on",
           "rect_alt": [
-            74,
+            72,
             954,
             350,
             36
           ],
-          "wrap_width_alt": 411
+          "wrap_width_alt": 413
         },
         {
           "type": "image",
@@ -40185,7 +40185,7 @@
           "rect_alt": [
             487,
             952,
-            200,
+            201,
             40
           ]
         },
@@ -40204,7 +40204,7 @@
           "bind_text": "it.d6.cnt",
           "need_bind": "it.d6.on",
           "rect_alt": [
-            587,
+            588,
             957,
             170,
             32
@@ -40232,7 +40232,7 @@
           "rect_alt": [
             730,
             940,
-            648,
+            650,
             64
           ]
         },
@@ -40253,12 +40253,12 @@
           "bind_text": "it.d7.name",
           "need_bind": "it.d7.on",
           "rect_alt": [
-            751,
+            750,
             954,
             350,
             36
           ],
-          "wrap_width_alt": 411
+          "wrap_width_alt": 413
         },
         {
           "type": "image",
@@ -40278,9 +40278,9 @@
           ],
           "need_bind": "it.d7.on",
           "rect_alt": [
-            1164,
+            1165,
             952,
-            199,
+            201,
             40
           ]
         },
@@ -40299,7 +40299,7 @@
           "bind_text": "it.d7.cnt",
           "need_bind": "it.d7.on",
           "rect_alt": [
-            1264,
+            1266,
             957,
             170,
             32
@@ -40336,7 +40336,7 @@
           "align": "center",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            64,
             380,
             1120,
             90

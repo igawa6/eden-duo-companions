@@ -1062,7 +1062,7 @@
      "text": "Ver. 2.0.0",
      "hide_bind": "module_error",
      "rect_alt": [
-      1403,
+      1417,
       1025,
       0,
       0
@@ -1079,9 +1079,9 @@
      "src": "module:fee:sprite/slab/1000x260/2462B0/92/85",
      "need_bind": "module_error",
      "rect_alt": [
-      220,
+      139,
       360,
-      1000,
+      1162,
       260
      ]
     },
@@ -1099,7 +1099,7 @@
      "text": "Fire Emblem Engage",
      "need_bind": "module_error",
      "rect_alt": [
-      270,
+      189,
       410,
       0,
       0
@@ -1119,7 +1119,7 @@
      "text": "The companion module did not start",
      "need_bind": "module_error",
      "rect_alt": [
-      270,
+      189,
       495,
       0,
       0
@@ -1141,11 +1141,12 @@
      "max_lines": 2,
      "need_bind": "module_error",
      "rect_alt": [
-      270,
+      189,
       550,
       0,
       0
-     ]
+     ],
+     "wrap_width_alt": 1061
     }
    ]
   },
@@ -1644,7 +1645,7 @@
      "rect_alt": [
       990,
       12,
-      450,
+      350,
       88
      ]
     },
@@ -1670,7 +1671,7 @@
      "rect_alt": [
       990,
       12,
-      450,
+      350,
       88
      ]
     },
@@ -1696,7 +1697,7 @@
      "rect_alt": [
       990,
       12,
-      450,
+      350,
       88
      ]
     },
@@ -1714,7 +1715,7 @@
      "text": "Turn",
      "need_bind": "ui.plate",
      "rect_alt": [
-      1013,
+      1008,
       50,
       0,
       0
@@ -1734,7 +1735,7 @@
      "align": "left",
      "need_bind": "ui.plate",
      "rect_alt": [
-      1101,
+      1076,
       44,
       0,
       0
@@ -1761,7 +1762,7 @@
      ],
      "need_bind": "ui.plate",
      "rect_alt": [
-      1407,
+      1314,
       50,
       0,
       0
@@ -1824,7 +1825,7 @@
      "rect_alt": [
       728,
       116,
-      612,
+      712,
       810
      ]
     },
@@ -1848,7 +1849,7 @@
      "rect_alt": [
       728,
       118,
-      612,
+      712,
       116
      ]
     },
@@ -1930,7 +1931,8 @@
       140,
       0,
       0
-     ]
+     ],
+     "wrap_width_alt": 410
     },
     {
      "type": "value",
@@ -1972,7 +1974,7 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      950,
+      991,
       242,
       16,
       16
@@ -1999,7 +2001,7 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      950,
+      991,
       242,
       16,
       16
@@ -2023,7 +2025,7 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      980,
+      1023,
       242,
       16,
       16
@@ -2050,7 +2052,7 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      980,
+      1023,
       242,
       16,
       16
@@ -2074,7 +2076,7 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      1010,
+      1056,
       242,
       16,
       16
@@ -2101,7 +2103,7 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      1010,
+      1056,
       242,
       16,
       16
@@ -2125,7 +2127,7 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      1040,
+      1088,
       242,
       16,
       16
@@ -2152,7 +2154,7 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      1040,
+      1088,
       242,
       16,
       16
@@ -2185,7 +2187,7 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      750,
+      754,
       238,
       0,
       0
@@ -2216,7 +2218,7 @@
      "rect_alt": [
       728,
       116,
-      612,
+      712,
       810
      ]
     },
@@ -2241,9 +2243,9 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      940,
+      979,
       200,
-      140,
+      154,
       112
      ]
     },
@@ -3971,7 +3973,7 @@
      "rect_alt": [
       728,
       116,
-      612,
+      712,
       810
      ]
     },
@@ -3988,7 +3990,7 @@
      "rect_alt": [
       728,
       118,
-      612,
+      712,
       116
      ]
     },
@@ -4014,7 +4016,8 @@
       160,
       0,
       0
-     ]
+     ],
+     "wrap_width_alt": 660
     },
     {
      "type": "image",
@@ -4027,9 +4030,9 @@
      "src": "module:fee:sprite/section/574",
      "need_bind": "ui.allnone",
      "rect_alt": [
-      746,
+      750,
       274,
-      574,
+      668,
       28
      ]
     },
@@ -4047,7 +4050,7 @@
      "text": "Forces",
      "need_bind": "ui.allnone",
      "rect_alt": [
-      766,
+      773,
       270,
       0,
       0
@@ -4067,7 +4070,7 @@
      "text": "Units",
      "need_bind": "ui.allnone",
      "rect_alt": [
-      760,
+      765,
       327,
       0,
       0
@@ -4087,7 +4090,7 @@
      "align": "right",
      "need_bind": "ui.allnone",
      "rect_alt": [
-      1308,
+      1403,
       326,
       0,
       0
@@ -4107,7 +4110,7 @@
      "text": "Units Ready",
      "need_bind": "ui.allnone",
      "rect_alt": [
-      760,
+      765,
       385,
       0,
       0
@@ -4127,7 +4130,7 @@
      "align": "right",
      "need_bind": "ui.allnone",
      "rect_alt": [
-      1308,
+      1403,
       384,
       0,
       0
@@ -4147,7 +4150,7 @@
      "text": "Enemies",
      "need_bind": "ui.allnone",
      "rect_alt": [
-      760,
+      765,
       443,
       0,
       0
@@ -4167,7 +4170,7 @@
      "align": "right",
      "need_bind": "ui.allnone",
      "rect_alt": [
-      1308,
+      1403,
       442,
       0,
       0
@@ -4348,7 +4351,7 @@
      "rect_alt": [
       728,
       116,
-      612,
+      712,
       810
      ]
     },
@@ -4365,7 +4368,7 @@
      "rect_alt": [
       728,
       118,
-      612,
+      712,
       116
      ]
     },
@@ -4391,7 +4394,8 @@
       160,
       0,
       0
-     ]
+     ],
+     "wrap_width_alt": 660
     },
     {
      "type": "image",
@@ -4404,9 +4408,9 @@
      "src": "module:fee:sprite/section/574",
      "need_bind": "ui.alltile",
      "rect_alt": [
-      746,
+      750,
       274,
-      574,
+      668,
       28
      ]
     },
@@ -4424,7 +4428,7 @@
      "text": "Terrain",
      "need_bind": "ui.alltile",
      "rect_alt": [
-      766,
+      773,
       270,
       0,
       0
@@ -4589,9 +4593,9 @@
      "src": "module:fee:sprite/section/574",
      "need_bind": "ui.alltile",
      "rect_alt": [
-      746,
+      750,
       436,
-      574,
+      668,
       28
      ]
     },
@@ -4609,7 +4613,7 @@
      "text": "Battle",
      "need_bind": "ui.alltile",
      "rect_alt": [
-      766,
+      773,
       432,
       0,
       0
@@ -4633,11 +4637,12 @@
      "text_min_scale": 4,
      "need_bind": "ui.alltile",
      "rect_alt": [
-      760,
+      765,
       479,
       0,
       0
-     ]
+     ],
+     "wrap_width_alt": 640
     },
     {
      "type": "label",
@@ -4653,7 +4658,7 @@
      "text": "Units Ready",
      "need_bind": "ui.alltile",
      "rect_alt": [
-      760,
+      765,
       541,
       0,
       0
@@ -4673,7 +4678,7 @@
      "align": "right",
      "need_bind": "ui.alltile",
      "rect_alt": [
-      1308,
+      1403,
       540,
       0,
       0
@@ -4693,7 +4698,7 @@
      "text": "Enemies",
      "need_bind": "ui.alltile",
      "rect_alt": [
-      760,
+      765,
       595,
       0,
       0
@@ -4713,7 +4718,7 @@
      "align": "right",
      "need_bind": "ui.alltile",
      "rect_alt": [
-      1308,
+      1403,
       594,
       0,
       0
@@ -5797,12 +5802,12 @@
      "text_min_scale": 4,
      "need_bind": "ui.p0",
      "rect_alt": [
-      54,
+      25,
       131,
       0,
       0
      ],
-     "wrap_width_alt": 414
+     "wrap_width_alt": 478
     },
     {
      "type": "label",
@@ -5818,7 +5823,7 @@
      "text": "Lvl",
      "need_bind": "ui.p0",
      "rect_alt": [
-      54,
+      25,
       176,
       0,
       0
@@ -5838,7 +5843,7 @@
      "align": "right",
      "need_bind": "ui.p0",
      "rect_alt": [
-      140,
+      133,
       171,
       0,
       0
@@ -5858,7 +5863,7 @@
      "text": "Mov",
      "need_bind": "ui.p0",
      "rect_alt": [
-      170,
+      171,
       176,
       0,
       0
@@ -5878,7 +5883,7 @@
      "align": "right",
      "need_bind": "ui.p0",
      "rect_alt": [
-      266,
+      292,
       171,
       0,
       0
@@ -5898,7 +5903,7 @@
      "text": "HP",
      "need_bind": "ui.p0",
      "rect_alt": [
-      54,
+      25,
       244,
       0,
       0
@@ -5918,7 +5923,7 @@
      "align": "left",
      "need_bind": "ui.p0",
      "rect_alt": [
-      110,
+      95,
       228,
       0,
       0
@@ -5941,7 +5946,7 @@
      "x_scale": 36,
      "need_bind": "ui.p0",
      "rect_alt": [
-      110,
+      95,
       238,
       0,
       0
@@ -5958,9 +5963,9 @@
      "src_bind": "war.s.hpimg2",
      "need_bind": "ui.p0",
      "rect_alt": [
-      61,
+      21,
       280,
-      398,
+      478,
       16
      ]
     },
@@ -5992,9 +5997,9 @@
      "src": "module:fee:sprite/section/376",
      "need_bind": "ui.p0",
      "rect_alt": [
-      72,
+      24,
       320,
-      376,
+      472,
       28
      ]
     },
@@ -6012,7 +6017,7 @@
      "text": "Combat Stats",
      "need_bind": "ui.p0",
      "rect_alt": [
-      92,
+      49,
       316,
       0,
       0
@@ -6112,7 +6117,7 @@
      "text": "Hit",
      "need_bind": "ui.p0",
      "rect_alt": [
-      60,
+      33,
       385,
       0,
       0
@@ -6172,7 +6177,7 @@
      "text": "Avo",
      "need_bind": "ui.p0",
      "rect_alt": [
-      60,
+      33,
       421,
       0,
       0
@@ -6232,7 +6237,7 @@
      "text": "Crit",
      "need_bind": "ui.p0",
      "rect_alt": [
-      252,
+      274,
       349,
       0,
       0
@@ -6292,7 +6297,7 @@
      "text": "Ddg",
      "need_bind": "ui.p0",
      "rect_alt": [
-      252,
+      274,
       385,
       0,
       0
@@ -6352,7 +6357,7 @@
      "text": "Rating",
      "need_bind": "ui.p0",
      "rect_alt": [
-      252,
+      274,
       421,
       0,
       0
@@ -6372,7 +6377,7 @@
      "align": "right",
      "need_bind": "ui.p0",
      "rect_alt": [
-      490,
+      508,
       421,
       0,
       0
@@ -6389,9 +6394,9 @@
      "src": "module:fee:sprite/section/376",
      "need_bind": "ui.p0",
      "rect_alt": [
-      72,
+      24,
       486,
-      376,
+      472,
       28
      ]
     },
@@ -6409,7 +6414,7 @@
      "text": "Basic Stats",
      "need_bind": "ui.p0",
      "rect_alt": [
-      92,
+      49,
       482,
       0,
       0
@@ -6429,7 +6434,7 @@
      "text": "Str",
      "need_bind": "ui.p0",
      "rect_alt": [
-      60,
+      33,
       515,
       0,
       0
@@ -6449,7 +6454,7 @@
      "align": "right",
      "need_bind": "ui.p0",
      "rect_alt": [
-      210,
+      221,
       515,
       0,
       0
@@ -6469,7 +6474,7 @@
      "text": "Mag",
      "need_bind": "ui.p0",
      "rect_alt": [
-      60,
+      33,
       551,
       0,
       0
@@ -6489,7 +6494,7 @@
      "align": "right",
      "need_bind": "ui.p0",
      "rect_alt": [
-      210,
+      221,
       551,
       0,
       0
@@ -6509,7 +6514,7 @@
      "text": "Dex",
      "need_bind": "ui.p0",
      "rect_alt": [
-      60,
+      33,
       587,
       0,
       0
@@ -6529,7 +6534,7 @@
      "align": "right",
      "need_bind": "ui.p0",
      "rect_alt": [
-      210,
+      221,
       587,
       0,
       0
@@ -6549,7 +6554,7 @@
      "text": "Spd",
      "need_bind": "ui.p0",
      "rect_alt": [
-      60,
+      33,
       623,
       0,
       0
@@ -6569,7 +6574,7 @@
      "align": "right",
      "need_bind": "ui.p0",
      "rect_alt": [
-      210,
+      221,
       623,
       0,
       0
@@ -6589,7 +6594,7 @@
      "text": "Def",
      "need_bind": "ui.p0",
      "rect_alt": [
-      252,
+      274,
       515,
       0,
       0
@@ -6609,7 +6614,7 @@
      "align": "right",
      "need_bind": "ui.p0",
      "rect_alt": [
-      424,
+      490,
       515,
       0,
       0
@@ -6629,7 +6634,7 @@
      "text": "Res",
      "need_bind": "ui.p0",
      "rect_alt": [
-      252,
+      274,
       551,
       0,
       0
@@ -6649,7 +6654,7 @@
      "align": "right",
      "need_bind": "ui.p0",
      "rect_alt": [
-      424,
+      490,
       551,
       0,
       0
@@ -6669,7 +6674,7 @@
      "text": "Lck",
      "need_bind": "ui.p0",
      "rect_alt": [
-      252,
+      274,
       587,
       0,
       0
@@ -6689,7 +6694,7 @@
      "align": "right",
      "need_bind": "ui.p0",
      "rect_alt": [
-      424,
+      490,
       587,
       0,
       0
@@ -6709,7 +6714,7 @@
      "text": "Bld",
      "need_bind": "ui.p0",
      "rect_alt": [
-      252,
+      274,
       623,
       0,
       0
@@ -6729,7 +6734,7 @@
      "align": "right",
      "need_bind": "ui.p0",
      "rect_alt": [
-      424,
+      490,
       623,
       0,
       0
@@ -10399,13 +10404,7 @@
       2
      ],
      "src_bind": "war.mapnext",
-     "need_bind": "ui.mapany",
-     "rect_alt": [
-      700,
-      1000,
-      2,
-      2
-     ]
+     "need_bind": "ui.mapany"
     },
     {
      "type": "image",
@@ -11406,9 +11405,9 @@
      "bar_track": "#22000000",
      "bar_w": 6,
      "rect_alt": [
-      768,
+      868,
       248,
-      672,
+      572,
       658
      ]
     },
@@ -11427,9 +11426,9 @@
      "bar_track": "#22000000",
      "bar_w": 6,
      "rect_alt": [
-      674,
+      752,
       112,
-      418,
+      451,
       794
      ]
     },
@@ -11448,9 +11447,9 @@
      "bar_track": "#22000000",
      "bar_w": 6,
      "rect_alt": [
-      768,
+      868,
       470,
-      672,
+      572,
       436
      ]
     }
@@ -11483,9 +11482,9 @@
      "src": "module:fee:sprite/slab/1000x260/2462B0/92/85",
      "need_bind": "hub.ready.nomap",
      "rect_alt": [
-      220,
+      139,
       360,
-      1000,
+      1162,
       260
      ]
     },
@@ -11507,11 +11506,12 @@
      "text_min_scale": 5,
      "need_bind": "hub.ready.nomap",
      "rect_alt": [
-      270,
+      189,
       420,
       0,
       0
-     ]
+     ],
+     "wrap_width_alt": 1081
     },
     {
      "type": "label",
@@ -11529,11 +11529,12 @@
      "max_lines": 2,
      "need_bind": "hub.ready.nomap",
      "rect_alt": [
-      270,
+      189,
       485,
       0,
       0
-     ]
+     ],
+     "wrap_width_alt": 1058
     },
     {
      "type": "rect",
@@ -11584,7 +11585,7 @@
      "src": "module:fee:hub/icon/Lueur",
      "need_bind": "hub.ready",
      "rect_alt": [
-      64,
+      25,
       26,
       52,
       52
@@ -11608,11 +11609,12 @@
      "text_min_scale": 5,
      "need_bind": "hub.ready.area",
      "rect_alt": [
-      130,
+      91,
       40,
       0,
       0
-     ]
+     ],
+     "wrap_width_alt": 368
     },
     {
      "type": "label",
@@ -11628,7 +11630,7 @@
      "text": "Somniel",
      "need_bind": "hub.ready.noarea",
      "rect_alt": [
-      130,
+      91,
       40,
       0,
       0
@@ -11650,11 +11652,12 @@
      "max_lines": 1,
      "need_bind": "hub.ready.tod",
      "rect_alt": [
-      444,
+      476,
       48,
       0,
       0
-     ]
+     ],
+     "wrap_width_alt": 288
     },
     {
      "type": "image",
@@ -11667,9 +11670,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/170x84/t0E224C",
      "need_bind": "hub.ready&som.ml0",
      "rect_alt": [
-      734,
+      826,
       10,
-      170,
+      184,
       84
      ]
     },
@@ -11684,9 +11687,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/170x84/t96EBE6",
      "need_bind": "hub.ready&som.ml0",
      "rect_alt": [
-      734,
+      826,
       10,
-      170,
+      184,
       84
      ]
     },
@@ -11704,7 +11707,7 @@
      "text": "Map",
      "need_bind": "hub.ready&som.ml0",
      "rect_alt": [
-      819,
+      918,
       41,
       0,
       0
@@ -11724,7 +11727,7 @@
      "text": "Map",
      "need_bind": "hub.ready&som.ml0.off",
      "rect_alt": [
-      819,
+      925,
       41,
       0,
       0
@@ -11744,9 +11747,9 @@
      "on_tap": "som.ml.0",
      "need_bind": "hub.ready",
      "rect_alt": [
-      734,
+      826,
       0,
-      176,
+      190,
       112
      ]
     },
@@ -11761,9 +11764,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/170x84/t0E224C",
      "need_bind": "hub.ready&som.ml1",
      "rect_alt": [
-      912,
+      1018,
       10,
-      170,
+      172,
       84
      ]
     },
@@ -11778,9 +11781,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/170x84/t96EBE6",
      "need_bind": "hub.ready&som.ml1",
      "rect_alt": [
-      912,
+      1018,
       10,
-      170,
+      172,
       84
      ]
     },
@@ -11798,7 +11801,7 @@
      "text": "People",
      "need_bind": "hub.ready&som.ml1",
      "rect_alt": [
-      997,
+      1104,
       41,
       0,
       0
@@ -11818,7 +11821,7 @@
      "text": "People",
      "need_bind": "hub.ready&som.ml1.off",
      "rect_alt": [
-      997,
+      1103,
       41,
       0,
       0
@@ -11838,9 +11841,9 @@
      "on_tap": "som.ml.1",
      "need_bind": "hub.ready",
      "rect_alt": [
-      912,
+      1018,
       0,
-      176,
+      180,
       112
      ]
     },
@@ -11855,9 +11858,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/170x84/t0E224C",
      "need_bind": "hub.ready&som.ml2",
      "rect_alt": [
-      1090,
+      1200,
       10,
-      170,
+      210,
       84
      ]
     },
@@ -11872,9 +11875,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/170x84/t96EBE6",
      "need_bind": "hub.ready&som.ml2",
      "rect_alt": [
-      1090,
+      1200,
       10,
-      170,
+      210,
       84
      ]
     },
@@ -11892,7 +11895,7 @@
      "text": "Legend",
      "need_bind": "hub.ready&som.ml2",
      "rect_alt": [
-      1175,
+      1305,
       41,
       0,
       0
@@ -11912,7 +11915,7 @@
      "text": "Legend",
      "need_bind": "hub.ready&som.ml2.off",
      "rect_alt": [
-      1175,
+      1305,
       41,
       0,
       0
@@ -11932,9 +11935,9 @@
      "on_tap": "som.ml.2",
      "need_bind": "hub.ready",
      "rect_alt": [
-      1090,
+      1200,
       0,
-      176,
+      218,
       112
      ]
     },
@@ -11949,9 +11952,9 @@
      "src": "module:fee:sprite/slab/716x804/2462B0/85/100",
      "need_bind": "som.mapv0",
      "rect_alt": [
-      48,
+      5,
       110,
-      716,
+      858,
       804
      ]
     },
@@ -11968,9 +11971,9 @@
      "frame": 0,
      "need_bind": "som.mapv0",
      "rect_alt": [
-      54,
+      11,
       116,
-      704,
+      846,
       792
      ]
     },
@@ -11994,9 +11997,9 @@
      "view_idle_ms": 8000,
      "need_bind": "som.mapv0",
      "rect_alt": [
-      54,
+      11,
       116,
-      704,
+      846,
       792
      ]
     },
@@ -12013,9 +12016,9 @@
      "frame": 0,
      "need_bind": "som.mapv0",
      "rect_alt": [
-      54,
+      11,
       114,
-      704,
+      846,
       2
      ]
     },
@@ -12032,9 +12035,9 @@
      "frame": 0,
      "need_bind": "som.mapv0",
      "rect_alt": [
-      54,
+      11,
       908,
-      704,
+      846,
       2
      ]
     },
@@ -12049,7 +12052,7 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/180x80/t0E224C",
      "need_bind": "som.mapv0&vc.som-map",
      "rect_alt": [
-      562,
+      657,
       812,
       180,
       80
@@ -12066,7 +12069,7 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/180x80/t96B6E8",
      "need_bind": "som.mapv0&vc.som-map",
      "rect_alt": [
-      562,
+      657,
       812,
       180,
       80
@@ -12086,7 +12089,7 @@
      "text": "Reset",
      "need_bind": "som.mapv0&vc.som-map",
      "rect_alt": [
-      652,
+      747,
       842,
       0,
       0
@@ -12106,9 +12109,9 @@
      "on_tap": "reset.som-map",
      "need_bind": "som.mapv0&vc.som-map",
      "rect_alt": [
-      552,
+      644,
       796,
-      200,
+      206,
       112
      ]
     },
@@ -12129,12 +12132,12 @@
      "max_lines": 2,
      "need_bind": "hub.ready.money&som.ml0",
      "rect_alt": [
-      1295,
+      1425,
       125,
       0,
       0
      ],
-     "wrap_width_alt": 522
+     "wrap_width_alt": 552
     },
     {
      "type": "label",
@@ -12153,12 +12156,12 @@
      "max_lines": 1,
      "need_bind": "hub.ready.money&som.ml0",
      "rect_alt": [
-      1295,
+      1425,
       205,
       0,
       0
      ],
-     "wrap_width_alt": 522
+     "wrap_width_alt": 552
     },
     {
      "type": "label",
@@ -12176,11 +12179,12 @@
      "max_lines": 2,
      "need_bind": "som.ml0&hub.nopeople",
      "rect_alt": [
-      1024,
+      1152,
       275,
       0,
       0
-     ]
+     ],
+     "wrap_width_alt": 527
     },
     {
      "type": "image",
@@ -12200,9 +12204,9 @@
      "scroll": "som.pr",
      "need_bind": "som.ml0&hub.ready",
      "rect_alt": [
-      821,
+      875,
       254,
-      500,
+      555,
       88
      ]
     },
@@ -12223,9 +12227,9 @@
      "scroll": "som.pr",
      "need_bind": "som.ml0&hub.ready",
      "rect_alt": [
-      821,
+      875,
       254,
-      500,
+      555,
       88
      ]
     },
@@ -12246,7 +12250,7 @@
      "scroll": "som.pr",
      "need_bind": "som.ml0&hub.ready",
      "rect_alt": [
-      831,
+      886,
       280,
       36,
       36
@@ -12277,11 +12281,12 @@
      "scroll": "som.pr",
      "need_bind": "som.ml0&hub.ready",
      "rect_alt": [
-      875,
+      929,
       287,
       0,
       0
-     ]
+     ],
+     "wrap_width_alt": 417
     },
     {
      "type": "value",
@@ -12304,7 +12309,7 @@
      "scroll": "som.pr",
      "need_bind": "som.ml0&hub.ready",
      "rect_alt": [
-      1303,
+      1412,
       287,
       0,
       0
@@ -12327,9 +12332,9 @@
      "scroll": "som.pr",
      "need_bind": "som.ml0&hub.ready",
      "rect_alt": [
-      818,
+      871,
       251,
-      506,
+      562,
       94
      ]
     },
@@ -12350,7 +12355,7 @@
      "scroll": "som.pr",
      "need_bind": "som.ml0&hub.ready",
      "rect_alt": [
-      835,
+      891,
       266,
       64,
       64
@@ -12380,11 +12385,12 @@
      "scroll": "som.pr",
      "need_bind": "som.ml0&hub.ready",
      "rect_alt": [
-      927,
+      987,
       287,
       0,
       0
-     ]
+     ],
+     "wrap_width_alt": 372
     },
     {
      "type": "image",
@@ -12403,7 +12409,7 @@
      "scroll": "som.pr",
      "need_bind": "som.ml0&hub.ready",
      "rect_alt": [
-      1267,
+      1374,
       278,
       40,
       40
@@ -12428,9 +12434,9 @@
      "scroll": "som.pr",
      "need_bind": "som.ml0&hub.ready",
      "rect_alt": [
-      821,
+      875,
       254,
-      500,
+      555,
       88
      ]
     },
@@ -12445,9 +12451,9 @@
      "src": "module:fee:sprite/slab/622x698/2462B0/85/100",
      "need_bind": "som.mapv1",
      "rect_alt": [
-      48,
+      5,
       110,
-      622,
+      742,
       698
      ]
     },
@@ -12464,9 +12470,9 @@
      "frame": 0,
      "need_bind": "som.mapv1",
      "rect_alt": [
-      54,
+      11,
       116,
-      610,
+      730,
       686
      ]
     },
@@ -12490,9 +12496,9 @@
      "view_idle_ms": 8000,
      "need_bind": "som.mapv1",
      "rect_alt": [
-      54,
+      11,
       116,
-      610,
+      730,
       686
      ]
     },
@@ -12509,9 +12515,9 @@
      "frame": 0,
      "need_bind": "som.mapv1",
      "rect_alt": [
-      54,
+      11,
       114,
-      610,
+      730,
       2
      ]
     },
@@ -12528,9 +12534,9 @@
      "frame": 0,
      "need_bind": "som.mapv1",
      "rect_alt": [
-      54,
+      11,
       802,
-      610,
+      730,
       2
      ]
     },
@@ -12545,7 +12551,7 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/180x80/t0E224C",
      "need_bind": "som.mapv1&vc.som-mapn",
      "rect_alt": [
-      468,
+      541,
       706,
       180,
       80
@@ -12562,7 +12568,7 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/180x80/t96B6E8",
      "need_bind": "som.mapv1&vc.som-mapn",
      "rect_alt": [
-      468,
+      541,
       706,
       180,
       80
@@ -12582,7 +12588,7 @@
      "text": "Reset",
      "need_bind": "som.mapv1&vc.som-mapn",
      "rect_alt": [
-      558,
+      631,
       736,
       0,
       0
@@ -12602,9 +12608,9 @@
      "on_tap": "reset.som-mapn",
      "need_bind": "som.mapv1&vc.som-mapn",
      "rect_alt": [
-      458,
+      528,
       690,
-      200,
+      206,
       112
      ]
     },
@@ -12619,9 +12625,9 @@
      "src": "module:fee:sprite/slab/610x90/2462B0/92/80",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      54,
+      12,
       816,
-      610,
+      728,
       90
      ]
     },
@@ -12638,7 +12644,7 @@
      "keep_min": 1,
      "need_bind": "som.ml1&hub.hassel",
      "rect_alt": [
-      70,
+      31,
       826,
       70,
       70
@@ -12662,11 +12668,12 @@
      "text_min_scale": 5,
      "need_bind": "som.ml1&hub.hassel",
      "rect_alt": [
-      154,
+      118,
       841,
       0,
       0
-     ]
+     ],
+     "wrap_width_alt": 272
     },
     {
      "type": "label",
@@ -12686,11 +12693,12 @@
      "max_lines": 1,
      "need_bind": "som.ml1&hub.hassel",
      "rect_alt": [
-      384,
+      402,
       846,
       0,
       0
-     ]
+     ],
+     "wrap_width_alt": 325
     },
     {
      "type": "label",
@@ -12713,11 +12721,12 @@
      "text_min_scale": 4,
      "need_bind": "som.ml1&hub.hassel",
      "rect_alt": [
-      384,
+      402,
       846,
       0,
       0
-     ]
+     ],
+     "wrap_width_alt": 325
     },
     {
      "type": "image",
@@ -12732,7 +12741,7 @@
      "keep_min": 1,
      "need_bind": "som.ml1&hub.hassel",
      "rect_alt": [
-      604,
+      674,
       843,
       36,
       36
@@ -12756,11 +12765,12 @@
      "text_min_scale": 4,
      "need_bind": "som.ml1&hub.nosel",
      "rect_alt": [
-      78,
+      39,
       846,
       0,
       0
-     ]
+     ],
+     "wrap_width_alt": 671
     },
     {
      "type": "label",
@@ -12778,11 +12788,12 @@
      "max_lines": 2,
      "need_bind": "som.ml1&hub.nopeople",
      "rect_alt": [
-      883,
+      977,
       275,
       0,
       0
-     ]
+     ],
+     "wrap_width_alt": 411
     },
     {
      "type": "image",
@@ -12802,9 +12813,9 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      680,
+      758,
       144,
-      406,
+      438,
       60
      ]
     },
@@ -12825,9 +12836,9 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      680,
+      758,
       144,
-      406,
+      438,
       60
      ]
     },
@@ -12848,7 +12859,7 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      690,
+      769,
       156,
       36,
       36
@@ -12879,11 +12890,12 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      734,
+      812,
       163,
       0,
       0
-     ]
+     ],
+     "wrap_width_alt": 302
     },
     {
      "type": "value",
@@ -12906,7 +12918,7 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      1068,
+      1178,
       163,
       0,
       0
@@ -12929,9 +12941,9 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      680,
+      758,
       120,
-      406,
+      438,
       102
      ]
     },
@@ -12952,9 +12964,9 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      677,
+      755,
       117,
-      412,
+      445,
       108
      ]
     },
@@ -12975,7 +12987,7 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      688,
+      767,
       132,
       66,
       66
@@ -13005,11 +13017,12 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      766,
+      848,
       151,
       0,
       0
-     ]
+     ],
+     "wrap_width_alt": 296
     },
     {
      "type": "image",
@@ -13028,7 +13041,7 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      1050,
+      1160,
       147,
       28,
       28
@@ -13055,9 +13068,9 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      680,
+      758,
       120,
-      406,
+      438,
       90
      ]
     },
@@ -13072,9 +13085,9 @@
      "src": "module:fee:sprite/slab/716x804/2462B0/85/100",
      "need_bind": "som.mapv2",
      "rect_alt": [
-      48,
+      5,
       110,
-      716,
+      858,
       804
      ]
     },
@@ -13091,9 +13104,9 @@
      "frame": 0,
      "need_bind": "som.mapv2",
      "rect_alt": [
-      54,
+      11,
       116,
-      704,
+      846,
       792
      ]
     },
@@ -13117,9 +13130,9 @@
      "view_idle_ms": 8000,
      "need_bind": "som.mapv2",
      "rect_alt": [
-      54,
+      11,
       116,
-      704,
+      846,
       792
      ]
     },
@@ -13136,9 +13149,9 @@
      "frame": 0,
      "need_bind": "som.mapv2",
      "rect_alt": [
-      54,
+      11,
       114,
-      704,
+      846,
       2
      ]
     },
@@ -13155,9 +13168,9 @@
      "frame": 0,
      "need_bind": "som.mapv2",
      "rect_alt": [
-      54,
+      11,
       908,
-      704,
+      846,
       2
      ]
     },
@@ -13172,7 +13185,7 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/180x80/t0E224C",
      "need_bind": "som.mapv2&vc.som-mapl",
      "rect_alt": [
-      562,
+      657,
       812,
       180,
       80
@@ -13189,7 +13202,7 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/180x80/t96B6E8",
      "need_bind": "som.mapv2&vc.som-mapl",
      "rect_alt": [
-      562,
+      657,
       812,
       180,
       80
@@ -13209,7 +13222,7 @@
      "text": "Reset",
      "need_bind": "som.mapv2&vc.som-mapl",
      "rect_alt": [
-      652,
+      747,
       842,
       0,
       0
@@ -13229,9 +13242,9 @@
      "on_tap": "reset.som-mapl",
      "need_bind": "som.mapv2&vc.som-mapl",
      "rect_alt": [
-      552,
+      644,
       796,
-      200,
+      206,
       112
      ]
     },
@@ -13246,9 +13259,9 @@
      "src": "module:fee:sprite/section/492",
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      778,
+      881,
       138,
-      492,
+      542,
       28
      ]
     },
@@ -13266,7 +13279,7 @@
      "text": "Markers",
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      798,
+      901,
       134,
       0,
       0
@@ -13286,7 +13299,7 @@
      "align": "right",
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      1258,
+      1411,
       138,
       0,
       0
@@ -13308,7 +13321,7 @@
      "repeat_row_dy": 58,
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      790,
+      896,
       182,
       44,
       44
@@ -13337,7 +13350,7 @@
      "repeat_row_dy": 58,
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      840,
+      946,
       193,
       0,
       0
@@ -13354,9 +13367,9 @@
      "src": "module:fee:sprite/section/492",
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      778,
+      881,
       436,
-      492,
+      542,
       28
      ]
     },
@@ -13374,7 +13387,7 @@
      "text": "Facilities",
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      798,
+      901,
       432,
       0,
       0
@@ -13394,7 +13407,7 @@
      "align": "right",
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      1258,
+      1411,
       436,
       0,
       0
@@ -13414,7 +13427,7 @@
      "text": "No facilities on this map",
      "need_bind": "som.ml2&hub.nofac",
      "rect_alt": [
-      798,
+      904,
       505,
       0,
       0
@@ -13435,7 +13448,7 @@
      "scroll": "som.lf",
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      793,
+      890,
       480,
       44,
       44
@@ -13463,12 +13476,12 @@
      "scroll": "som.lf",
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      853,
+      948,
       491,
       0,
       0
      ],
-     "wrap_width_alt": 557
+     "wrap_width_alt": 466
     },
     {
      "type": "image",
@@ -13479,13 +13492,7 @@
       2
      ],
      "src_bind": "hub.mapnext",
-     "need_bind": "hub.ready",
-     "rect_alt": [
-      644,
-      1000,
-      2,
-      2
-     ]
+     "need_bind": "hub.ready"
     },
     {
      "type": "image",
@@ -13523,7 +13530,7 @@
       "War"
      ],
      "rect_alt": [
-      362,
+      375,
       990,
       0,
       0
@@ -13549,7 +13556,7 @@
       "Units"
      ],
      "rect_alt": [
-      966,
+      1072,
       992,
       0,
       0
@@ -13568,9 +13575,9 @@
      "frame": 0,
      "on_tap": "tab.war",
      "rect_alt": [
-      68,
+      29,
       943,
-      588,
+      701,
       112
      ]
     },
@@ -13587,9 +13594,9 @@
      "frame": 0,
      "on_tap": "tab.units",
      "rect_alt": [
-      672,
+      750,
       943,
-      588,
+      660,
       112
      ]
     }
@@ -13613,9 +13620,9 @@
      "bar_track": "#22000000",
      "bar_w": 6,
      "rect_alt": [
-      745,
+      701,
       14,
-      695,
+      739,
       892
      ]
     }
@@ -13648,9 +13655,9 @@
      "src": "module:fee:sprite/slab/1000x260/2462B0/92/85",
      "need_bind": "gmap.ready.nodata",
      "rect_alt": [
-      220,
+      139,
       360,
-      1000,
+      1162,
       260
      ]
     },
@@ -13672,11 +13679,12 @@
      "text_min_scale": 5,
      "need_bind": "gmap.ready.nodata",
      "rect_alt": [
-      270,
+      189,
       420,
       0,
       0
-     ]
+     ],
+     "wrap_width_alt": 1081
     },
     {
      "type": "label",
@@ -13694,11 +13702,12 @@
      "max_lines": 2,
      "need_bind": "gmap.ready.nodata",
      "rect_alt": [
-      270,
+      189,
       485,
       0,
       0
-     ]
+     ],
+     "wrap_width_alt": 1058
     },
     {
      "type": "image",
@@ -13711,9 +13720,9 @@
      "src": "module:fee:sprite/panel/textures/WdwContent/560x640/a95",
      "need_bind": "gmap.hasdata",
      "rect_alt": [
-      165,
+      28,
       20,
-      560,
+      650,
       640
      ]
     },
@@ -13730,9 +13739,9 @@
      "frame": 0,
      "need_bind": "gmap.hasdata",
      "rect_alt": [
-      185,
+      48,
       40,
-      520,
+      610,
       50
      ]
     },
@@ -13747,9 +13756,9 @@
      "src_bind": "gmap.chapter.thumb",
      "need_bind": "gmap.hasdata",
      "rect_alt": [
-      215,
+      83,
       186,
-      460,
+      540,
       230
      ]
     },
@@ -13767,7 +13776,7 @@
      "text": "Victory:",
      "need_bind": "gmap.hasdata.rule",
      "rect_alt": [
-      201,
+      70,
       454,
       0,
       0
@@ -13791,11 +13800,12 @@
      "text_min_scale": 4,
      "need_bind": "gmap.hasdata.rule",
      "rect_alt": [
-      331,
+      221,
       453,
       0,
       0
-     ]
+     ],
+     "wrap_width_alt": 430
     },
     {
      "type": "label",
@@ -13811,7 +13821,7 @@
      "text": "Defeat:",
      "need_bind": "gmap.hasdata.rule",
      "rect_alt": [
-      201,
+      70,
       546,
       0,
       0
@@ -13835,11 +13845,12 @@
      "text_min_scale": 4,
      "need_bind": "gmap.hasdata.rule",
      "rect_alt": [
-      331,
+      221,
       545,
       0,
       0
-     ]
+     ],
+     "wrap_width_alt": 430
     },
     {
      "type": "label",
@@ -13859,11 +13870,12 @@
      "text_min_scale": 4,
      "need_bind": "gmap.hasdata",
      "rect_alt": [
-      445,
+      353,
       51,
       0,
       0
-     ]
+     ],
+     "wrap_width_alt": 590
     },
     {
      "type": "label",
@@ -13884,11 +13896,12 @@
      "text_min_scale": 5,
      "need_bind": "gmap.hasdata",
      "rect_alt": [
-      201,
+      67,
       110,
       0,
       0
-     ]
+     ],
+     "wrap_width_alt": 587
     },
     {
      "type": "label",
@@ -13907,11 +13920,12 @@
      "color_markup": true,
      "need_bind": "gmap.hasdata.sk",
      "rect_alt": [
-      181,
+      46,
       680,
       0,
       0
-     ]
+     ],
+     "wrap_width_alt": 615
     },
     {
      "type": "image",
@@ -13924,9 +13938,9 @@
      "src": "module:fee:sprite/slab/620x140/2462B0/90/75",
      "need_bind": "gmap.hasdata.none",
      "rect_alt": [
-      751,
+      708,
       20,
-      620,
+      720,
       140
      ]
     },
@@ -13946,11 +13960,12 @@
      "max_lines": 2,
      "need_bind": "gmap.hasdata.none",
      "rect_alt": [
-      781,
+      738,
       75,
       0,
       0
-     ]
+     ],
+     "wrap_width_alt": 670
     },
     {
      "type": "image",
@@ -13967,9 +13982,9 @@
      "scroll": "gmap.list",
      "need_bind": "gmap.hasdata.any",
      "rect_alt": [
-      773,
+      707,
       20,
-      620,
+      723,
       140
      ]
     },
@@ -13995,7 +14010,7 @@
      "scroll": "gmap.list",
      "need_bind": "gmap.hasdata.any",
      "rect_alt": [
-      803,
+      737,
       42,
       0,
       0
@@ -14023,11 +14038,12 @@
      "scroll": "gmap.list",
      "need_bind": "gmap.hasdata.any",
      "rect_alt": [
-      803,
+      737,
       79,
       0,
       0
-     ]
+     ],
+     "wrap_width_alt": 661
     },
     {
      "type": "label",
@@ -14051,11 +14067,12 @@
      "scroll": "gmap.list",
      "need_bind": "gmap.hasdata.any",
      "rect_alt": [
-      803,
+      737,
       117,
       0,
       0
-     ]
+     ],
+     "wrap_width_alt": 520
     },
     {
      "type": "value",
@@ -14076,7 +14093,7 @@
      "scroll": "gmap.list",
      "need_bind": "gmap.hasdata.any",
      "rect_alt": [
-      1369,
+      1406,
       122,
       0,
       0
@@ -14118,7 +14135,7 @@
       "War"
      ],
      "rect_alt": [
-      459,
+      369,
       990,
       0,
       0
@@ -14144,7 +14161,7 @@
       "Units"
      ],
      "rect_alt": [
-      1063,
+      1071,
       992,
       0,
       0
@@ -14163,9 +14180,9 @@
      "frame": 0,
      "on_tap": "tab.war",
      "rect_alt": [
-      165,
+      28,
       943,
-      588,
+      683,
       112
      ]
     },
@@ -14182,9 +14199,9 @@
      "frame": 0,
      "on_tap": "tab.units",
      "rect_alt": [
-      769,
+      729,
       943,
-      588,
+      683,
       112
      ]
     }
@@ -14262,7 +14279,13 @@
       88
      ],
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/120x88/t0E224C",
-     "need_bind": "roster.filter0"
+     "need_bind": "roster.filter0",
+     "rect_alt": [
+      12,
+      10,
+      120,
+      88
+     ]
     },
     {
      "type": "image",
@@ -14273,7 +14296,13 @@
       88
      ],
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/120x88/t96EBE6",
-     "need_bind": "roster.filter0"
+     "need_bind": "roster.filter0",
+     "rect_alt": [
+      12,
+      10,
+      120,
+      88
+     ]
     },
     {
      "type": "label",
@@ -14287,7 +14316,13 @@
      "color": "#FF96EBE6",
      "align": "center",
      "text": "All",
-     "need_bind": "roster.filter0"
+     "need_bind": "roster.filter0",
+     "rect_alt": [
+      72,
+      45,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -14301,7 +14336,13 @@
      "color": "#FFFFFFFF",
      "align": "center",
      "text": "All",
-     "need_bind": "roster.filter0.off"
+     "need_bind": "roster.filter0.off",
+     "rect_alt": [
+      72,
+      45,
+      0,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -14314,7 +14355,13 @@
      "bg": "#00000000",
      "color": "#00000000",
      "frame": 0,
-     "on_tap": "roster.filter0"
+     "on_tap": "roster.filter0",
+     "rect_alt": [
+      12,
+      0,
+      120,
+      112
+     ]
     },
     {
      "type": "image",
@@ -14325,7 +14372,13 @@
       88
      ],
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/206x88/t0E224C",
-     "need_bind": "roster.filter1"
+     "need_bind": "roster.filter1",
+     "rect_alt": [
+      140,
+      10,
+      244,
+      88
+     ]
     },
     {
      "type": "image",
@@ -14336,7 +14389,13 @@
       88
      ],
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/206x88/t96EBE6",
-     "need_bind": "roster.filter1"
+     "need_bind": "roster.filter1",
+     "rect_alt": [
+      140,
+      10,
+      244,
+      88
+     ]
     },
     {
      "type": "image",
@@ -14346,7 +14405,13 @@
       44,
       44
      ],
-     "src": "module:fee:sprite/icon/weapon/Sword/44"
+     "src": "module:fee:sprite/icon/weapon/Sword/44",
+     "rect_alt": [
+      162,
+      32,
+      44,
+      44
+     ]
     },
     {
      "type": "label",
@@ -14360,7 +14425,13 @@
      "color": "#FF96EBE6",
      "align": "center",
      "text": "Sword",
-     "need_bind": "roster.filter1"
+     "need_bind": "roster.filter1",
+     "rect_alt": [
+      289,
+      45,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -14374,7 +14445,13 @@
      "color": "#FFFFFFFF",
      "align": "center",
      "text": "Sword",
-     "need_bind": "roster.filter1.off"
+     "need_bind": "roster.filter1.off",
+     "rect_alt": [
+      285,
+      45,
+      0,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -14387,7 +14464,13 @@
      "bg": "#00000000",
      "color": "#00000000",
      "frame": 0,
-     "on_tap": "roster.filter1"
+     "on_tap": "roster.filter1",
+     "rect_alt": [
+      140,
+      0,
+      244,
+      112
+     ]
     },
     {
      "type": "image",
@@ -14398,7 +14481,13 @@
       88
      ],
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/206x88/t0E224C",
-     "need_bind": "roster.filter2"
+     "need_bind": "roster.filter2",
+     "rect_alt": [
+      391,
+      10,
+      233,
+      88
+     ]
     },
     {
      "type": "image",
@@ -14409,7 +14498,13 @@
       88
      ],
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/206x88/t96EBE6",
-     "need_bind": "roster.filter2"
+     "need_bind": "roster.filter2",
+     "rect_alt": [
+      391,
+      10,
+      233,
+      88
+     ]
     },
     {
      "type": "image",
@@ -14419,7 +14514,13 @@
       44,
       44
      ],
-     "src": "module:fee:sprite/icon/weapon/Lance/44"
+     "src": "module:fee:sprite/icon/weapon/Lance/44",
+     "rect_alt": [
+      414,
+      32,
+      44,
+      44
+     ]
     },
     {
      "type": "label",
@@ -14433,7 +14534,13 @@
      "color": "#FF96EBE6",
      "align": "center",
      "text": "Lance",
-     "need_bind": "roster.filter2"
+     "need_bind": "roster.filter2",
+     "rect_alt": [
+      534,
+      45,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -14447,7 +14554,13 @@
      "color": "#FFFFFFFF",
      "align": "center",
      "text": "Lance",
-     "need_bind": "roster.filter2.off"
+     "need_bind": "roster.filter2.off",
+     "rect_alt": [
+      532,
+      45,
+      0,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -14460,7 +14573,13 @@
      "bg": "#00000000",
      "color": "#00000000",
      "frame": 0,
-     "on_tap": "roster.filter2"
+     "on_tap": "roster.filter2",
+     "rect_alt": [
+      391,
+      0,
+      233,
+      112
+     ]
     },
     {
      "type": "image",
@@ -14471,7 +14590,13 @@
       88
      ],
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/206x88/t0E224C",
-     "need_bind": "roster.filter3"
+     "need_bind": "roster.filter3",
+     "rect_alt": [
+      631,
+      10,
+      245,
+      88
+     ]
     },
     {
      "type": "image",
@@ -14482,7 +14607,13 @@
       88
      ],
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/206x88/t96EBE6",
-     "need_bind": "roster.filter3"
+     "need_bind": "roster.filter3",
+     "rect_alt": [
+      631,
+      10,
+      245,
+      88
+     ]
     },
     {
      "type": "image",
@@ -14492,7 +14623,13 @@
       44,
       44
      ],
-     "src": "module:fee:sprite/icon/weapon/Ax/44"
+     "src": "module:fee:sprite/icon/weapon/Ax/44",
+     "rect_alt": [
+      654,
+      32,
+      44,
+      44
+     ]
     },
     {
      "type": "label",
@@ -14506,7 +14643,13 @@
      "color": "#FF96EBE6",
      "align": "center",
      "text": "Axe",
-     "need_bind": "roster.filter3"
+     "need_bind": "roster.filter3",
+     "rect_alt": [
+      781,
+      45,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -14520,7 +14663,13 @@
      "color": "#FFFFFFFF",
      "align": "center",
      "text": "Axe",
-     "need_bind": "roster.filter3.off"
+     "need_bind": "roster.filter3.off",
+     "rect_alt": [
+      777,
+      45,
+      0,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -14533,7 +14682,13 @@
      "bg": "#00000000",
      "color": "#00000000",
      "frame": 0,
-     "on_tap": "roster.filter3"
+     "on_tap": "roster.filter3",
+     "rect_alt": [
+      631,
+      0,
+      245,
+      112
+     ]
     },
     {
      "type": "image",
@@ -14544,7 +14699,13 @@
       88
      ],
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/206x88/t0E224C",
-     "need_bind": "roster.filter4"
+     "need_bind": "roster.filter4",
+     "rect_alt": [
+      883,
+      10,
+      233,
+      88
+     ]
     },
     {
      "type": "image",
@@ -14555,7 +14716,13 @@
       88
      ],
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/206x88/t96EBE6",
-     "need_bind": "roster.filter4"
+     "need_bind": "roster.filter4",
+     "rect_alt": [
+      883,
+      10,
+      233,
+      88
+     ]
     },
     {
      "type": "image",
@@ -14565,7 +14732,13 @@
       44,
       44
      ],
-     "src": "module:fee:sprite/icon/weapon/Bow/44"
+     "src": "module:fee:sprite/icon/weapon/Bow/44",
+     "rect_alt": [
+      905,
+      32,
+      44,
+      44
+     ]
     },
     {
      "type": "label",
@@ -14579,7 +14752,13 @@
      "color": "#FF96EBE6",
      "align": "center",
      "text": "Bow",
-     "need_bind": "roster.filter4"
+     "need_bind": "roster.filter4",
+     "rect_alt": [
+      1026,
+      45,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -14593,7 +14772,13 @@
      "color": "#FFFFFFFF",
      "align": "center",
      "text": "Bow",
-     "need_bind": "roster.filter4.off"
+     "need_bind": "roster.filter4.off",
+     "rect_alt": [
+      1019,
+      45,
+      0,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -14606,7 +14791,13 @@
      "bg": "#00000000",
      "color": "#00000000",
      "frame": 0,
-     "on_tap": "roster.filter4"
+     "on_tap": "roster.filter4",
+     "rect_alt": [
+      883,
+      0,
+      233,
+      112
+     ]
     },
     {
      "type": "image",
@@ -14617,7 +14808,13 @@
       88
      ],
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/172x88/t0E224C",
-     "need_bind": "roster.filter5"
+     "need_bind": "roster.filter5",
+     "rect_alt": [
+      1123,
+      10,
+      213,
+      88
+     ]
     },
     {
      "type": "image",
@@ -14628,7 +14825,13 @@
       88
      ],
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/172x88/t96EBE6",
-     "need_bind": "roster.filter5"
+     "need_bind": "roster.filter5",
+     "rect_alt": [
+      1123,
+      10,
+      213,
+      88
+     ]
     },
     {
      "type": "label",
@@ -14642,7 +14845,13 @@
      "color": "#FF96EBE6",
      "align": "center",
      "text": "No ring",
-     "need_bind": "roster.filter5"
+     "need_bind": "roster.filter5",
+     "rect_alt": [
+      1230,
+      45,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -14656,7 +14865,13 @@
      "color": "#FFFFFFFF",
      "align": "center",
      "text": "No ring",
-     "need_bind": "roster.filter5.off"
+     "need_bind": "roster.filter5.off",
+     "rect_alt": [
+      1230,
+      45,
+      0,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -14669,7 +14884,13 @@
      "bg": "#00000000",
      "color": "#00000000",
      "frame": 0,
-     "on_tap": "roster.filter5"
+     "on_tap": "roster.filter5",
+     "rect_alt": [
+      1123,
+      0,
+      213,
+      112
+     ]
     },
     {
      "type": "image",
@@ -15026,7 +15247,13 @@
       96
      ],
      "src_bind": "roster.s.dot",
-     "need_bind": "roster.hasunit"
+     "need_bind": "roster.hasunit",
+     "rect_alt": [
+      12,
+      6,
+      96,
+      96
+     ]
     },
     {
      "type": "label",
@@ -15043,7 +15270,14 @@
      "color_markup": true,
      "wrap_width": 880,
      "max_lines": 1,
-     "need_bind": "roster.hasunit"
+     "need_bind": "roster.hasunit",
+     "rect_alt": [
+      118,
+      45,
+      0,
+      0
+     ],
+     "wrap_width_alt": 1020
     },
     {
      "type": "image",
@@ -15054,7 +15288,13 @@
       818
      ],
      "src": "module:fee:sprite/column/420x818",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      0,
+      112,
+      470,
+      818
+     ]
     },
     {
      "type": "label",
@@ -15072,7 +15312,14 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      25,
+      131,
+      0,
+      0
+     ],
+     "wrap_width_alt": 429
     },
     {
      "type": "label",
@@ -15086,7 +15333,13 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Lvl",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      25,
+      176,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -15100,7 +15353,13 @@
      "text_scale": 5,
      "color": "#FFFFFFFF",
      "align": "right",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      122,
+      171,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -15114,7 +15373,13 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Mov",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      156,
+      176,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -15128,7 +15393,13 @@
      "text_scale": 5,
      "color": "#FFFFFFFF",
      "align": "right",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      264,
+      171,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -15142,7 +15413,13 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "HP",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      25,
+      244,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -15156,7 +15433,13 @@
      "text_scale": 8,
      "color": "#FFFFFFFF",
      "align": "left",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      88,
+      228,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -15173,7 +15456,13 @@
      "text": "/",
      "x_bind": "rhp.dw",
      "x_scale": 36,
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      88,
+      238,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -15184,7 +15473,13 @@
       16
      ],
      "src_bind": "roster.s.hpimg2",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      21,
+      280,
+      429,
+      16
+     ]
     },
     {
      "type": "image",
@@ -15195,7 +15490,13 @@
       220
      ],
      "src_bind": "roster.s.plate2",
-     "need_bind": "roster.p0.bust"
+     "need_bind": "roster.p0.bust",
+     "rect_alt": [
+      22,
+      676,
+      426,
+      220
+     ]
     },
     {
      "type": "image",
@@ -15206,7 +15507,13 @@
       28
      ],
      "src": "module:fee:sprite/section/376",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      23,
+      320,
+      424,
+      28
+     ]
     },
     {
      "type": "label",
@@ -15220,7 +15527,13 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Combat Stats",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      45,
+      316,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -15234,7 +15547,13 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Ph Atk",
-     "need_bind": "roster.p0.ph"
+     "need_bind": "roster.p0.ph",
+     "rect_alt": [
+      32,
+      354,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -15248,7 +15567,13 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Mag Atk",
-     "need_bind": "roster.p0.mg"
+     "need_bind": "roster.p0.mg",
+     "rect_alt": [
+      32,
+      354,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -15262,7 +15587,13 @@
      "text_scale": 5,
      "color": "#FFFFFFFF",
      "align": "right",
-     "need_bind": "roster.p0.ok"
+     "need_bind": "roster.p0.ok",
+     "rect_alt": [
+      216,
+      349,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -15276,7 +15607,13 @@
      "color": "#FFD4E2F3",
      "align": "right",
      "text": "-",
-     "need_bind": "roster.p0.na"
+     "need_bind": "roster.p0.na",
+     "rect_alt": [
+      216,
+      349,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -15290,7 +15627,13 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Hit",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      31,
+      385,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -15304,7 +15647,13 @@
      "text_scale": 5,
      "color": "#FF6EDEFF",
      "align": "right",
-     "need_bind": "roster.p0.ok"
+     "need_bind": "roster.p0.ok",
+     "rect_alt": [
+      216,
+      385,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -15318,7 +15667,13 @@
      "color": "#FFD4E2F3",
      "align": "right",
      "text": "-",
-     "need_bind": "roster.p0.na"
+     "need_bind": "roster.p0.na",
+     "rect_alt": [
+      216,
+      385,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -15332,7 +15687,13 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Avo",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      31,
+      421,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -15346,7 +15707,13 @@
      "text_scale": 5,
      "color": "#FF6EDEFF",
      "align": "right",
-     "need_bind": "roster.p0.ok"
+     "need_bind": "roster.p0.ok",
+     "rect_alt": [
+      216,
+      421,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -15360,7 +15727,13 @@
      "color": "#FFD4E2F3",
      "align": "right",
      "text": "-",
-     "need_bind": "roster.p0.na"
+     "need_bind": "roster.p0.na",
+     "rect_alt": [
+      216,
+      421,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -15374,7 +15747,13 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Crit",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      248,
+      349,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -15388,7 +15767,13 @@
      "text_scale": 5,
      "color": "#FFFFFFFF",
      "align": "right",
-     "need_bind": "roster.p0.ok"
+     "need_bind": "roster.p0.ok",
+     "rect_alt": [
+      456,
+      349,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -15402,7 +15787,13 @@
      "color": "#FFD4E2F3",
      "align": "right",
      "text": "-",
-     "need_bind": "roster.p0.na"
+     "need_bind": "roster.p0.na",
+     "rect_alt": [
+      456,
+      349,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -15416,7 +15807,13 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Ddg",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      248,
+      385,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -15430,7 +15827,13 @@
      "text_scale": 5,
      "color": "#FFFFFFFF",
      "align": "right",
-     "need_bind": "roster.p0.ok"
+     "need_bind": "roster.p0.ok",
+     "rect_alt": [
+      456,
+      385,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -15444,7 +15847,13 @@
      "color": "#FFD4E2F3",
      "align": "right",
      "text": "-",
-     "need_bind": "roster.p0.na"
+     "need_bind": "roster.p0.na",
+     "rect_alt": [
+      456,
+      385,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -15458,7 +15867,13 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Rating",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      248,
+      421,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -15472,7 +15887,13 @@
      "text_scale": 5,
      "color": "#FFFFFFFF",
      "align": "right",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      458,
+      421,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -15483,7 +15904,13 @@
       28
      ],
      "src": "module:fee:sprite/section/376",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      23,
+      486,
+      424,
+      28
+     ]
     },
     {
      "type": "label",
@@ -15497,7 +15924,13 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Basic Stats",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      45,
+      482,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -15511,7 +15944,13 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Str",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      31,
+      515,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -15525,7 +15964,13 @@
      "text_scale": 5,
      "color": "#FFFFFFFF",
      "align": "right",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      201,
+      515,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -15539,7 +15984,13 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Mag",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      31,
+      551,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -15553,7 +16004,13 @@
      "text_scale": 5,
      "color": "#FFFFFFFF",
      "align": "right",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      201,
+      551,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -15567,7 +16024,13 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Dex",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      31,
+      587,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -15581,7 +16044,13 @@
      "text_scale": 5,
      "color": "#FFFFFFFF",
      "align": "right",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      201,
+      587,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -15595,7 +16064,13 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Spd",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      31,
+      623,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -15609,7 +16084,13 @@
      "text_scale": 5,
      "color": "#FFFFFFFF",
      "align": "right",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      201,
+      623,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -15623,7 +16104,13 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Def",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      248,
+      515,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -15637,7 +16124,13 @@
      "text_scale": 5,
      "color": "#FF6CE076",
      "align": "right",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      442,
+      515,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -15651,7 +16144,13 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Res",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      248,
+      551,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -15665,7 +16164,13 @@
      "text_scale": 5,
      "color": "#FF6CE076",
      "align": "right",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      442,
+      551,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -15679,7 +16184,13 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Lck",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      248,
+      587,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -15693,7 +16204,13 @@
      "text_scale": 5,
      "color": "#FFFFFFFF",
      "align": "right",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      442,
+      587,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -15707,7 +16224,13 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Bld",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      248,
+      623,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -15721,7 +16244,13 @@
      "text_scale": 5,
      "color": "#FFFFFFFF",
      "align": "right",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      442,
+      623,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -15735,7 +16264,13 @@
      "hide_bind": "roster.s.itn",
      "keep_min": 1,
      "keep_max": 1,
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      490,
+      112,
+      451,
+      130
+     ]
     },
     {
      "type": "image",
@@ -15749,7 +16284,13 @@
      "hide_bind": "roster.s.itn",
      "keep_min": 2,
      "keep_max": 2,
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      490,
+      112,
+      451,
+      186
+     ]
     },
     {
      "type": "image",
@@ -15763,7 +16304,13 @@
      "hide_bind": "roster.s.itn",
      "keep_min": 3,
      "keep_max": 3,
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      490,
+      112,
+      451,
+      242
+     ]
     },
     {
      "type": "image",
@@ -15777,7 +16324,13 @@
      "hide_bind": "roster.s.itn",
      "keep_min": 4,
      "keep_max": 4,
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      490,
+      112,
+      451,
+      298
+     ]
     },
     {
      "type": "image",
@@ -15791,7 +16344,13 @@
      "hide_bind": "roster.s.itn",
      "keep_min": 5,
      "keep_max": 5,
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      490,
+      112,
+      451,
+      354
+     ]
     },
     {
      "type": "image",
@@ -15805,7 +16364,13 @@
      "hide_bind": "roster.s.itn",
      "keep_min": 6,
      "keep_max": 6,
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      490,
+      112,
+      451,
+      410
+     ]
     },
     {
      "type": "image",
@@ -15819,7 +16384,13 @@
      "hide_bind": "roster.s.itn",
      "keep_min": 7,
      "keep_max": 7,
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      490,
+      112,
+      451,
+      466
+     ]
     },
     {
      "type": "image",
@@ -15833,7 +16404,13 @@
      "hide_bind": "roster.s.itn",
      "keep_min": 8,
      "keep_max": 8,
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      490,
+      112,
+      451,
+      522
+     ]
     },
     {
      "type": "image",
@@ -15844,7 +16421,13 @@
       28
      ],
      "src": "module:fee:sprite/section/350",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      512,
+      130,
+      407,
+      28
+     ]
     },
     {
      "type": "label",
@@ -15858,7 +16441,13 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Items",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      535,
+      126,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -15872,7 +16461,13 @@
      "repeat": 8,
      "repeat_bind": "roster.s.itn",
      "repeat_dy": 56,
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      512,
+      171,
+      50,
+      50
+     ]
     },
     {
      "type": "label",
@@ -15893,7 +16488,14 @@
      "repeat": 8,
      "repeat_bind": "roster.s.itn",
      "repeat_dy": 56,
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      577,
+      182,
+      0,
+      0
+     ],
+     "wrap_width_alt": 336
     },
     {
      "type": "value",
@@ -15912,7 +16514,13 @@
      "repeat": 8,
      "repeat_bind": "roster.s.itn",
      "repeat_dy": 56,
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      917,
+      182,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -15926,7 +16534,13 @@
      "hide_bind": "roster.s.skn",
      "keep_min": 1,
      "keep_max": 1,
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      957,
+      112,
+      473,
+      130
+     ]
     },
     {
      "type": "image",
@@ -15940,7 +16554,13 @@
      "hide_bind": "roster.s.skn",
      "keep_min": 2,
      "keep_max": 2,
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      957,
+      112,
+      473,
+      186
+     ]
     },
     {
      "type": "image",
@@ -15954,7 +16574,13 @@
      "hide_bind": "roster.s.skn",
      "keep_min": 3,
      "keep_max": 3,
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      957,
+      112,
+      473,
+      242
+     ]
     },
     {
      "type": "image",
@@ -15968,7 +16594,13 @@
      "hide_bind": "roster.s.skn",
      "keep_min": 4,
      "keep_max": 4,
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      957,
+      112,
+      473,
+      298
+     ]
     },
     {
      "type": "image",
@@ -15982,7 +16614,13 @@
      "hide_bind": "roster.s.skn",
      "keep_min": 5,
      "keep_max": 5,
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      957,
+      112,
+      473,
+      354
+     ]
     },
     {
      "type": "image",
@@ -15996,7 +16634,13 @@
      "hide_bind": "roster.s.skn",
      "keep_min": 6,
      "keep_max": 6,
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      957,
+      112,
+      473,
+      410
+     ]
     },
     {
      "type": "image",
@@ -16010,7 +16654,13 @@
      "hide_bind": "roster.s.skn",
      "keep_min": 7,
      "keep_max": 7,
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      957,
+      112,
+      473,
+      466
+     ]
     },
     {
      "type": "image",
@@ -16024,7 +16674,13 @@
      "hide_bind": "roster.s.skn",
      "keep_min": 8,
      "keep_max": 8,
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      957,
+      112,
+      473,
+      522
+     ]
     },
     {
      "type": "image",
@@ -16038,7 +16694,13 @@
      "hide_bind": "roster.s.skn",
      "keep_min": 9,
      "keep_max": 9,
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      957,
+      112,
+      473,
+      578
+     ]
     },
     {
      "type": "image",
@@ -16052,7 +16714,13 @@
      "hide_bind": "roster.s.skn",
      "keep_min": 10,
      "keep_max": 10,
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      957,
+      112,
+      473,
+      634
+     ]
     },
     {
      "type": "image",
@@ -16066,7 +16734,13 @@
      "hide_bind": "roster.s.skn",
      "keep_min": 11,
      "keep_max": 11,
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      957,
+      112,
+      473,
+      690
+     ]
     },
     {
      "type": "image",
@@ -16080,7 +16754,13 @@
      "hide_bind": "roster.s.skn",
      "keep_min": 12,
      "keep_max": 12,
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      957,
+      112,
+      473,
+      746
+     ]
     },
     {
      "type": "image",
@@ -16091,7 +16771,13 @@
       28
      ],
      "src": "module:fee:sprite/section/352",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      979,
+      130,
+      424,
+      28
+     ]
     },
     {
      "type": "label",
@@ -16105,7 +16791,13 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Skills",
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      1003,
+      126,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -16119,7 +16811,13 @@
      "repeat": 12,
      "repeat_bind": "roster.s.skn",
      "repeat_dy": 56,
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      979,
+      172,
+      48,
+      48
+     ]
     },
     {
      "type": "label",
@@ -16140,7 +16838,14 @@
      "repeat": 12,
      "repeat_bind": "roster.s.skn",
      "repeat_dy": 56,
-     "need_bind": "roster.p0"
+     "need_bind": "roster.p0",
+     "rect_alt": [
+      1044,
+      182,
+      0,
+      0
+     ],
+     "wrap_width_alt": 371
     },
     {
      "type": "image",
@@ -16151,7 +16856,13 @@
       84
      ],
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/170x84/t10224A",
-     "need_bind": "roster.hasunit"
+     "need_bind": "roster.hasunit",
+     "rect_alt": [
+      1205,
+      14,
+      210,
+      84
+     ]
     },
     {
      "type": "image",
@@ -16162,7 +16873,13 @@
       84
      ],
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/170x84/t5A82BE",
-     "need_bind": "roster.hasunit"
+     "need_bind": "roster.hasunit",
+     "rect_alt": [
+      1205,
+      14,
+      210,
+      84
+     ]
     },
     {
      "type": "label",
@@ -16176,7 +16893,13 @@
      "color": "#FFFFFFFF",
      "align": "center",
      "text": "Back",
-     "need_bind": "roster.hasunit"
+     "need_bind": "roster.hasunit",
+     "rect_alt": [
+      1310,
+      46,
+      0,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -16192,9 +16915,9 @@
      "on_tap": "roster.close",
      "need_bind": "roster.hasunit",
      "rect_alt": [
-      1040,
+      1193,
       0,
-      400,
+      247,
       112
      ]
     },
@@ -16232,6 +16955,12 @@
       "Somniel",
       "World Map",
       "War"
+     ],
+     "rect_alt": [
+      354,
+      992,
+      0,
+      0
      ]
     },
     {
@@ -16252,6 +16981,12 @@
       "Roster",
       "Roster",
       "Units"
+     ],
+     "rect_alt": [
+      1047,
+      990,
+      0,
+      0
      ]
     },
     {
@@ -16265,7 +17000,13 @@
      "bg": "#00000000",
      "color": "#00000000",
      "frame": 0,
-     "on_tap": "tab.war"
+     "on_tap": "tab.war",
+     "rect_alt": [
+      26,
+      943,
+      662,
+      112
+     ]
     },
     {
      "type": "rect",
@@ -16278,7 +17019,13 @@
      "bg": "#00000000",
      "color": "#00000000",
      "frame": 0,
-     "on_tap": "tab.units"
+     "on_tap": "tab.units",
+     "rect_alt": [
+      705,
+      943,
+      705,
+      112
+     ]
     }
    ]
   }
