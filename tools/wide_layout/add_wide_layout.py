@@ -140,12 +140,13 @@ def process_package(pkg_name: str, write: bool = True) -> dict[str, Any]:
     src = json.loads(raw)
     updated = apply_wide_layout(pkg_name, src)
     if write and updated != json.loads(raw):   # unchanged content: keep the file's own format
+        ascii_only = raw.isascii()
         if is_compact:
-            text = json.dumps(updated, separators=(",", ":"), ensure_ascii=False) + "\n"
+            text = json.dumps(updated, separators=(",", ":"), ensure_ascii=ascii_only) + "\n"
         else:
-            text = json.dumps(updated, indent=indent, ensure_ascii=False) + "\n"
+            text = json.dumps(updated, indent=indent, ensure_ascii=ascii_only) + "\n"
             if len(text.encode("utf-8")) > 3_500_000:
-                text = json.dumps(updated, separators=(",", ":"), ensure_ascii=False) + "\n"
+                text = json.dumps(updated, separators=(",", ":"), ensure_ascii=ascii_only) + "\n"
         if not raw.endswith("\n"):
             text = text.rstrip("\n")
         mp.write_text(text, encoding="utf-8")
