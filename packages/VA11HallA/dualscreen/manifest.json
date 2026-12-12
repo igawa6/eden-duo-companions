@@ -1926,7 +1926,7 @@
      "align": "center",
      "color": "#FFF4F2F8",
      "rect_alt": [
-      382,
+      221,
       16,
       0,
       92
@@ -1943,9 +1943,9 @@
      "src": "module:gm:icesprite:0:4",
      "tint": "#FF505060",
      "rect_alt": [
-      154,
+      66,
       215,
-      235,
+      153,
       228
      ]
     },
@@ -1960,9 +1960,9 @@
      "src": "module:gm:icesprite:0:4",
      "need_bind": "ice_lit",
      "rect_alt": [
-      154,
+      66,
       215,
-      235,
+      153,
       228
      ]
     },
@@ -1977,9 +1977,9 @@
      "src": "module:gm:agesprite:0:4",
      "tint": "#FF505060",
      "rect_alt": [
-      154,
+      66,
       565,
-      235,
+      153,
       228
      ]
     },
@@ -1994,9 +1994,9 @@
      "src": "module:gm:agesprite:0:4",
      "need_bind": "age_lit",
      "rect_alt": [
-      154,
+      66,
       565,
-      235,
+      153,
       228
      ]
     },
@@ -2011,9 +2011,9 @@
      "src": "module:gm:resetsprite:0:3",
      "scale_bind": "va_reset_scale",
      "rect_alt": [
-      473,
+      317,
       862,
-      213,
+      247,
       75
      ]
     },
@@ -2030,9 +2030,9 @@
      "pulse": true,
      "need_bind": "va_fail_lock",
      "rect_alt": [
-      465,
+      308,
       854,
-      229,
+      266,
       91
      ]
     },
@@ -2049,9 +2049,9 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      1126,
+      1075,
       862,
-      213,
+      248,
       75
      ]
     },
@@ -2066,9 +2066,9 @@
      "src": "module:gm:mixspriteno:0:3:swaprg",
      "need_bind": "va_ok",
      "rect_alt": [
-      1126,
+      1075,
       862,
-      213,
+      248,
       75
      ]
     },
@@ -2089,7 +2089,7 @@
       "module:gm:slotout:0:3"
      ],
      "rect_alt": [
-      805,
+      759,
       31,
       213,
       75
@@ -2112,7 +2112,7 @@
       "module:gm:slotout:0:3"
      ],
      "rect_alt": [
-      1127,
+      1111,
       31,
       213,
       75
@@ -2131,7 +2131,7 @@
      "align": "center",
      "color": "#FFE9E4F0",
      "rect_alt": [
-      286,
+      143,
       164,
       146,
       40
@@ -2150,7 +2150,7 @@
      "align": "center",
      "color": "#FFE9E4F0",
      "rect_alt": [
-      286,
+      143,
       514,
       146,
       40
@@ -2169,7 +2169,7 @@
      "align": "center",
      "color": "#FFE9E4F0",
      "rect_alt": [
-      580,
+      441,
       169,
       316,
       40
@@ -2188,7 +2188,7 @@
      "align": "center",
      "color": "#FFE9E4F0",
      "rect_alt": [
-      905,
+      819,
       169,
       314,
       40
@@ -2207,7 +2207,7 @@
      "align": "center",
      "color": "#FFE9E4F0",
      "rect_alt": [
-      1232,
+      1198,
       169,
       315,
       40
@@ -2226,7 +2226,7 @@
      "align": "center",
      "color": "#FFE9E4F0",
      "rect_alt": [
-      580,
+      441,
       519,
       316,
       40
@@ -2245,7 +2245,7 @@
      "align": "center",
      "color": "#FFE9E4F0",
      "rect_alt": [
-      1232,
+      1198,
       519,
       315,
       40
@@ -2264,7 +2264,7 @@
      "align": "center",
      "color": "#FF3B2412",
      "rect_alt": [
-      579,
+      440,
       882,
       0,
       40
@@ -2286,7 +2286,7 @@
      "keep_min": 0,
      "keep_max": 0,
      "rect_alt": [
-      1232,
+      1198,
       882,
       0,
       40
@@ -2306,7 +2306,7 @@
      "color": "#FF3B1220",
      "need_bind": "va_btn_mixing",
      "rect_alt": [
-      1232,
+      1198,
       882,
       0,
       40
@@ -2326,7 +2326,7 @@
      "color": "#FF123B1E",
      "need_bind": "va_ok",
      "rect_alt": [
-      1232,
+      1198,
       882,
       0,
       40
@@ -2344,9 +2344,9 @@
      "frame": 0,
      "need_bind": "va_fail",
      "rect_alt": [
-      1126,
+      1075,
       862,
-      213,
+      248,
       75
      ]
     },
@@ -2363,7 +2363,7 @@
      "align": "center",
      "color": "#FF3B1220",
      "rect_alt": [
-      911,
+      865,
       51,
       0,
       40
@@ -2382,7 +2382,7 @@
      "align": "center",
      "color": "#FF3B1220",
      "rect_alt": [
-      1233,
+      1217,
       51,
       0,
       40
@@ -2419,9 +2419,9 @@
      "frame": 0,
      "on_tap": "ice_tap",
      "rect_alt": [
-      135,
+      58,
       147,
-      261,
+      170,
       336
      ]
     },
@@ -2437,9 +2437,9 @@
      "frame": 0,
      "on_tap": "age_tap",
      "rect_alt": [
-      135,
+      58,
       497,
-      261,
+      170,
       336
      ]
     },
@@ -2455,9 +2455,9 @@
      "frame": 0,
      "on_tap": "reset_tap",
      "rect_alt": [
-      422,
+      258,
       845,
-      316,
+      367,
       110
      ]
     },
@@ -2475,7 +2475,7 @@
      "frame": 0,
      "on_tap": "slot_1",
      "rect_alt": [
-      805,
+      759,
       31,
       213,
       75
@@ -2495,7 +2495,7 @@
      "frame": 0,
      "on_tap": "slot_2",
      "rect_alt": [
-      1127,
+      1111,
       31,
       213,
       75
@@ -2512,7 +2512,7 @@
      ],
      "src": "file:egg_heart.png",
      "rect_alt": [
-      259,
+      116,
       859,
       52,
       48
@@ -2532,9 +2532,9 @@
      "frame": 0,
      "on_tap": "egg_open",
      "rect_alt": [
-      129,
+      56,
       842,
-      267,
+      172,
       82
      ]
     },
@@ -2550,9 +2550,9 @@
      "frame": 0,
      "on_tap": "mix_tap",
      "rect_alt": [
-      1075,
+      1016,
       845,
-      315,
+      366,
       110
      ]
     },
@@ -2571,7 +2571,28 @@
      "repeat_row_dy": 72,
      "tint": "#4DFFFFFF",
      "rect_alt": [
-      558,
+      -20000,
+      297,
+      32,
+      68
+     ]
+    },
+    {
+     "type": "image",
+     "rect": [
+      -20000,
+      297,
+      32,
+      68
+     ],
+     "src": "module:gm:a_on:0:4",
+     "repeat": 10,
+     "repeat_cols": 5,
+     "repeat_dx": 42,
+     "repeat_row_dy": 72,
+     "tint": "#4DFFFFFF",
+     "rect_alt": [
+      419,
       297,
       32,
       68
@@ -2592,7 +2613,28 @@
      "repeat_row_dy": 72,
      "repeat_bind": "cells_adelhyde",
      "rect_alt": [
-      558,
+      -20000,
+      297,
+      32,
+      68
+     ]
+    },
+    {
+     "type": "image",
+     "rect": [
+      -20000,
+      297,
+      32,
+      68
+     ],
+     "src": "module:gm:a_on:0:4",
+     "repeat": 10,
+     "repeat_cols": 5,
+     "repeat_dx": 42,
+     "repeat_row_dy": 72,
+     "repeat_bind": "cells_adelhyde",
+     "rect_alt": [
+      419,
       297,
       32,
       68
@@ -2613,7 +2655,28 @@
      "repeat_row_dy": 72,
      "repeat_bind": "big_adelhyde",
      "rect_alt": [
-      558,
+      -20000,
+      297,
+      32,
+      68
+     ]
+    },
+    {
+     "type": "image",
+     "rect": [
+      -20000,
+      297,
+      32,
+      68
+     ],
+     "src": "module:gm:abig_on:0:4",
+     "repeat": 10,
+     "repeat_cols": 5,
+     "repeat_dx": 42,
+     "repeat_row_dy": 72,
+     "repeat_bind": "big_adelhyde",
+     "rect_alt": [
+      419,
       297,
       32,
       68
@@ -2634,7 +2697,28 @@
      "repeat_row_dy": 72,
      "tint": "#4DFFFFFF",
      "rect_alt": [
-      884,
+      -20000,
+      297,
+      32,
+      68
+     ]
+    },
+    {
+     "type": "image",
+     "rect": [
+      -20000,
+      297,
+      32,
+      68
+     ],
+     "src": "module:gm:b_on:0:4",
+     "repeat": 10,
+     "repeat_cols": 5,
+     "repeat_dx": 42,
+     "repeat_row_dy": 72,
+     "tint": "#4DFFFFFF",
+     "rect_alt": [
+      797,
       297,
       32,
       68
@@ -2655,7 +2739,28 @@
      "repeat_row_dy": 72,
      "repeat_bind": "cells_bronson",
      "rect_alt": [
-      884,
+      -20000,
+      297,
+      32,
+      68
+     ]
+    },
+    {
+     "type": "image",
+     "rect": [
+      -20000,
+      297,
+      32,
+      68
+     ],
+     "src": "module:gm:b_on:0:4",
+     "repeat": 10,
+     "repeat_cols": 5,
+     "repeat_dx": 42,
+     "repeat_row_dy": 72,
+     "repeat_bind": "cells_bronson",
+     "rect_alt": [
+      797,
       297,
       32,
       68
@@ -2676,7 +2781,28 @@
      "repeat_row_dy": 72,
      "repeat_bind": "big_bronson",
      "rect_alt": [
-      884,
+      -20000,
+      297,
+      32,
+      68
+     ]
+    },
+    {
+     "type": "image",
+     "rect": [
+      -20000,
+      297,
+      32,
+      68
+     ],
+     "src": "module:gm:bbig_on:0:4",
+     "repeat": 10,
+     "repeat_cols": 5,
+     "repeat_dx": 42,
+     "repeat_row_dy": 72,
+     "repeat_bind": "big_bronson",
+     "rect_alt": [
+      797,
       297,
       32,
       68
@@ -2697,7 +2823,28 @@
      "repeat_row_dy": 72,
      "tint": "#4DFFFFFF",
      "rect_alt": [
-      1211,
+      -20000,
+      297,
+      32,
+      68
+     ]
+    },
+    {
+     "type": "image",
+     "rect": [
+      -20000,
+      297,
+      32,
+      68
+     ],
+     "src": "module:gm:c_on:0:4",
+     "repeat": 10,
+     "repeat_cols": 5,
+     "repeat_dx": 42,
+     "repeat_row_dy": 72,
+     "tint": "#4DFFFFFF",
+     "rect_alt": [
+      1177,
       297,
       32,
       68
@@ -2718,7 +2865,28 @@
      "repeat_row_dy": 72,
      "repeat_bind": "cells_pwd_delta",
      "rect_alt": [
-      1211,
+      -20000,
+      297,
+      32,
+      68
+     ]
+    },
+    {
+     "type": "image",
+     "rect": [
+      -20000,
+      297,
+      32,
+      68
+     ],
+     "src": "module:gm:c_on:0:4",
+     "repeat": 10,
+     "repeat_cols": 5,
+     "repeat_dx": 42,
+     "repeat_row_dy": 72,
+     "repeat_bind": "cells_pwd_delta",
+     "rect_alt": [
+      1177,
       297,
       32,
       68
@@ -2739,7 +2907,28 @@
      "repeat_row_dy": 72,
      "repeat_bind": "big_pwd_delta",
      "rect_alt": [
-      1211,
+      -20000,
+      297,
+      32,
+      68
+     ]
+    },
+    {
+     "type": "image",
+     "rect": [
+      -20000,
+      297,
+      32,
+      68
+     ],
+     "src": "module:gm:cbig_on:0:4",
+     "repeat": 10,
+     "repeat_cols": 5,
+     "repeat_dx": 42,
+     "repeat_row_dy": 72,
+     "repeat_bind": "big_pwd_delta",
+     "rect_alt": [
+      1177,
       297,
       32,
       68
@@ -2760,7 +2949,28 @@
      "repeat_row_dy": 72,
      "tint": "#4DFFFFFF",
      "rect_alt": [
-      558,
+      -20000,
+      647,
+      32,
+      68
+     ]
+    },
+    {
+     "type": "image",
+     "rect": [
+      -20000,
+      647,
+      32,
+      68
+     ],
+     "src": "module:gm:d_on:0:4",
+     "repeat": 10,
+     "repeat_cols": 5,
+     "repeat_dx": 42,
+     "repeat_row_dy": 72,
+     "tint": "#4DFFFFFF",
+     "rect_alt": [
+      419,
       647,
       32,
       68
@@ -2781,7 +2991,28 @@
      "repeat_row_dy": 72,
      "repeat_bind": "cells_flanergide",
      "rect_alt": [
-      558,
+      -20000,
+      647,
+      32,
+      68
+     ]
+    },
+    {
+     "type": "image",
+     "rect": [
+      -20000,
+      647,
+      32,
+      68
+     ],
+     "src": "module:gm:d_on:0:4",
+     "repeat": 10,
+     "repeat_cols": 5,
+     "repeat_dx": 42,
+     "repeat_row_dy": 72,
+     "repeat_bind": "cells_flanergide",
+     "rect_alt": [
+      419,
       647,
       32,
       68
@@ -2802,7 +3033,28 @@
      "repeat_row_dy": 72,
      "repeat_bind": "big_flanergide",
      "rect_alt": [
-      558,
+      -20000,
+      647,
+      32,
+      68
+     ]
+    },
+    {
+     "type": "image",
+     "rect": [
+      -20000,
+      647,
+      32,
+      68
+     ],
+     "src": "module:gm:dbig_on:0:4",
+     "repeat": 10,
+     "repeat_cols": 5,
+     "repeat_dx": 42,
+     "repeat_row_dy": 72,
+     "repeat_bind": "big_flanergide",
+     "rect_alt": [
+      419,
       647,
       32,
       68
@@ -2823,7 +3075,28 @@
      "repeat_row_dy": 72,
      "tint": "#4DFFFFFF",
      "rect_alt": [
-      1211,
+      -20000,
+      647,
+      32,
+      68
+     ]
+    },
+    {
+     "type": "image",
+     "rect": [
+      -20000,
+      647,
+      32,
+      68
+     ],
+     "src": "module:gm:e_on:0:4",
+     "repeat": 10,
+     "repeat_cols": 5,
+     "repeat_dx": 42,
+     "repeat_row_dy": 72,
+     "tint": "#4DFFFFFF",
+     "rect_alt": [
+      1177,
       647,
       32,
       68
@@ -2844,7 +3117,28 @@
      "repeat_row_dy": 72,
      "repeat_bind": "cells_karmotrine",
      "rect_alt": [
-      1211,
+      -20000,
+      647,
+      32,
+      68
+     ]
+    },
+    {
+     "type": "image",
+     "rect": [
+      -20000,
+      647,
+      32,
+      68
+     ],
+     "src": "module:gm:e_on:0:4",
+     "repeat": 10,
+     "repeat_cols": 5,
+     "repeat_dx": 42,
+     "repeat_row_dy": 72,
+     "repeat_bind": "cells_karmotrine",
+     "rect_alt": [
+      1177,
       647,
       32,
       68
@@ -2865,7 +3159,28 @@
      "repeat_row_dy": 72,
      "repeat_bind": "big_karmotrine",
      "rect_alt": [
-      1211,
+      -20000,
+      647,
+      32,
+      68
+     ]
+    },
+    {
+     "type": "image",
+     "rect": [
+      -20000,
+      647,
+      32,
+      68
+     ],
+     "src": "module:gm:ebig_on:0:4",
+     "repeat": 10,
+     "repeat_cols": 5,
+     "repeat_dx": 42,
+     "repeat_row_dy": 72,
+     "repeat_bind": "big_karmotrine",
+     "rect_alt": [
+      1177,
       647,
       32,
       68
@@ -2890,7 +3205,7 @@
       "module:gm:adelhyde_hover:0:5:pad45x30"
      ],
      "rect_alt": [
-      401,
+      249,
       242,
       190,
       250
@@ -2909,7 +3224,7 @@
      "frame": 0,
      "need_bind": "lift_adelhyde",
      "rect_alt": [
-      446,
+      294,
       272,
       100,
       190
@@ -2934,7 +3249,7 @@
       "module:gm:bronson_hover:0:5:pad45x30"
      ],
      "rect_alt": [
-      625,
+      627,
       242,
       190,
       250
@@ -2953,7 +3268,7 @@
      "frame": 0,
      "need_bind": "lift_bronson",
      "rect_alt": [
-      670,
+      672,
       272,
       100,
       190
@@ -2978,7 +3293,7 @@
       "module:gm:delta_hover:0:5:pad45x30"
      ],
      "rect_alt": [
-      1054,
+      1007,
       241,
       190,
       250
@@ -2997,7 +3312,7 @@
      "frame": 0,
      "need_bind": "lift_pwd_delta",
      "rect_alt": [
-      1099,
+      1052,
       271,
       100,
       190
@@ -3022,7 +3337,7 @@
       "module:gm:flanergide_hover:0:5:pad45x30"
      ],
      "rect_alt": [
-      401,
+      249,
       592,
       190,
       250
@@ -3041,7 +3356,7 @@
      "frame": 0,
      "need_bind": "lift_flanergide",
      "rect_alt": [
-      446,
+      294,
       622,
       100,
       190
@@ -3066,7 +3381,7 @@
       "module:gm:karmotrine_hover:0:5:pad45x30"
      ],
      "rect_alt": [
-      1054,
+      1007,
       592,
       190,
       250
@@ -3085,7 +3400,7 @@
      "frame": 0,
      "need_bind": "lift_karmotrine",
      "rect_alt": [
-      1099,
+      1052,
       622,
       100,
       190
@@ -3104,9 +3419,9 @@
      "color": "#FF7AB6FF",
      "bg": "#00000000",
      "rect_alt": [
-      766,
+      657,
       881,
-      281,
+      327,
       53
      ]
     },
@@ -3122,9 +3437,9 @@
      "bg": "#FFC3ECFF",
      "frame": 0,
      "rect_alt": [
-      766,
+      657,
       881,
-      281,
+      327,
       53
      ]
     },
@@ -3139,7 +3454,7 @@
      "src": "module:gm:shaker_spr:0:4",
      "need_bind": "va_shaker_idle",
      "rect_alt": [
-      761,
+      675,
       560,
       288,
       272
@@ -3166,7 +3481,7 @@
      "keep_max": 1,
      "need_bind": "!shk_on",
      "rect_alt": [
-      761,
+      675,
       560,
       288,
       272
@@ -3197,7 +3512,7 @@
       "#19FFFFFF"
      ],
      "rect_alt": [
-      761,
+      675,
       560,
       288,
       272
@@ -3228,7 +3543,7 @@
       "#19FFFFFF"
      ],
      "rect_alt": [
-      761,
+      675,
       560,
       288,
       272
@@ -3259,7 +3574,7 @@
       "#19FFFFFF"
      ],
      "rect_alt": [
-      761,
+      675,
       560,
       288,
       272
@@ -3290,7 +3605,7 @@
       "#19FFFFFF"
      ],
      "rect_alt": [
-      761,
+      675,
       560,
       288,
       272
@@ -3321,7 +3636,7 @@
       "#19FFFFFF"
      ],
      "rect_alt": [
-      761,
+      675,
       560,
       288,
       272
@@ -3338,7 +3653,7 @@
      "src_bind": "va_drink_src",
      "need_bind": "va_result",
      "rect_alt": [
-      835,
+      749,
       590,
       140,
       212
@@ -3359,7 +3674,7 @@
      "color": "#FFE9E4F0",
      "need_bind": "va_result",
      "rect_alt": [
-      905,
+      819,
       836,
       0,
       30
@@ -3380,7 +3695,7 @@
      "color": "#FF8A93C8",
      "need_bind": "va_ok",
      "rect_alt": [
-      905,
+      819,
       866,
       0,
       20
@@ -3400,9 +3715,9 @@
      "accept_group": "can_adelhyde",
      "highlight_src": "module:gm:shake_hover_spr:0:4:pad40x30",
      "rect_alt": [
-      721,
+      605,
       530,
-      368,
+      427,
       332
      ]
     },
@@ -3420,9 +3735,9 @@
      "accept_group": "can_bronson",
      "highlight_src": "module:gm:shake_hover_spr:0:4:pad40x30",
      "rect_alt": [
-      721,
+      605,
       530,
-      368,
+      427,
       332
      ]
     },
@@ -3440,9 +3755,9 @@
      "accept_group": "can_pwd_delta",
      "highlight_src": "module:gm:shake_hover_spr:0:4:pad40x30",
      "rect_alt": [
-      721,
+      605,
       530,
-      368,
+      427,
       332
      ]
     },
@@ -3460,9 +3775,9 @@
      "accept_group": "can_flanergide",
      "highlight_src": "module:gm:shake_hover_spr:0:4:pad40x30",
      "rect_alt": [
-      721,
+      605,
       530,
-      368,
+      427,
       332
      ]
     },
@@ -3480,9 +3795,9 @@
      "accept_group": "can_karmotrine",
      "highlight_src": "module:gm:shake_hover_spr:0:4:pad40x30",
      "rect_alt": [
-      721,
+      605,
       530,
-      368,
+      427,
       332
      ]
     },
@@ -3527,9 +3842,9 @@
      ],
      "need_bind": "va_ok",
      "rect_alt": [
-      515,
+      366,
       535,
-      333,
+      387,
       211
      ]
     },
@@ -3565,9 +3880,9 @@
      "on_tap": "reset_tap",
      "need_bind": "va_fail_lock",
      "rect_alt": [
-      422,
+      258,
       845,
-      316,
+      367,
       110
      ]
     },
@@ -3603,9 +3918,9 @@
      "on_tap": "reset_tap",
      "need_bind": "va_mix_lock",
      "rect_alt": [
-      422,
+      258,
       845,
-      316,
+      367,
       110
      ]
     },
@@ -3622,9 +3937,9 @@
      "on_tap": "mix_tap",
      "need_bind": "va_mix_lock",
      "rect_alt": [
-      1075,
+      1016,
       845,
-      315,
+      366,
       110
      ]
     },
@@ -3684,7 +3999,7 @@
      "rect_alt": [
       0,
       560,
-      761,
+      675,
       272
      ]
     },
@@ -3702,9 +4017,9 @@
      "input_block": true,
      "need_bind": "tut_on",
      "rect_alt": [
-      1049,
+      963,
       560,
-      391,
+      477,
       272
      ]
     },
@@ -3742,9 +4057,9 @@
      ],
      "need_bind": "tut_on",
      "rect_alt": [
-      108,
+      46,
       480,
-      740,
+      707,
       512
      ]
     },
@@ -3760,7 +4075,7 @@
      "y_bind": "va_tut_bob",
      "need_bind": "tut_on",
      "rect_alt": [
-      1045,
+      1004,
       355,
       280,
       187
@@ -3779,9 +4094,9 @@
      "frame": 4,
      "need_bind": "tut_on",
      "rect_alt": [
-      108,
       40,
-      1292,
+      40,
+      1360,
       370
      ]
     },
@@ -3803,12 +4118,12 @@
      "need_bind": "tut_on",
      "text_center_h": 370,
      "rect_alt": [
-      754,
+      720,
       40,
       0,
       370
      ],
-     "wrap_width_alt": 1212
+     "wrap_width_alt": 1280
     },
     {
      "type": "rect",
@@ -3863,9 +4178,9 @@
      ],
      "need_bind": "tut_err_on",
      "rect_alt": [
-      -24,
+      -28,
       660,
-      632,
+      502,
       384
      ]
     },
@@ -3882,9 +4197,9 @@
      "frame": 4,
      "need_bind": "tut_err_on",
      "rect_alt": [
-      108,
+      40,
       46,
-      1292,
+      1360,
       390
      ]
     },
@@ -3906,12 +4221,12 @@
      "need_bind": "tut_err_on",
      "text_center_h": 390,
      "rect_alt": [
-      754,
+      720,
       46,
       0,
       390
      ],
-     "wrap_width_alt": 1212
+     "wrap_width_alt": 1280
     },
     {
      "type": "image",
@@ -3931,7 +4246,7 @@
      "need_bind": "va_err0",
      "on_tap": "close_err_0",
      "rect_alt": [
-      630,
+      523,
       590,
       289,
       181
@@ -3955,9 +4270,9 @@
      "need_bind": "va_err1",
      "on_tap": "close_err_1",
      "rect_alt": [
-      900,
+      784,
       620,
-      161,
+      220,
       100
      ]
     },
@@ -3979,7 +4294,7 @@
      "need_bind": "va_err2",
      "on_tap": "close_err_2",
      "rect_alt": [
-      760,
+      644,
       730,
       217,
       136
@@ -4003,9 +4318,9 @@
      "need_bind": "va_err3",
      "on_tap": "close_err_3",
      "rect_alt": [
-      600,
+      465,
       800,
-      161,
+      210,
       100
      ]
     },
@@ -4021,7 +4336,7 @@
      "y_bind": "va_tut_bob",
      "need_bind": "tut_err_hand",
      "rect_alt": [
-      960,
+      905,
       432,
       280,
       187
@@ -4243,9 +4558,9 @@
      },
      "need_bind": "va_jill_scene",
      "rect_alt": [
-      604,
+      469,
       184,
-      720,
+      836,
       776
      ]
     },
@@ -4266,9 +4581,9 @@
       "ms": 300
      },
      "rect_alt": [
-      604,
+      469,
       184,
-      720,
+      836,
       776
      ]
     },
@@ -4300,9 +4615,9 @@
       "ms": 300
      },
      "rect_alt": [
-      604,
+      469,
       184,
-      720,
+      836,
       776
      ]
     },
@@ -4367,9 +4682,9 @@
      },
      "need_bind": "va_jill_scene",
      "rect_alt": [
-      604,
+      469,
       184,
-      720,
+      836,
       776
      ]
     },
@@ -4443,7 +4758,7 @@
      },
      "need_bind": "va_jill_scene",
      "rect_alt": [
-      200,
+      154,
       960,
       1240,
       216
@@ -4467,7 +4782,7 @@
      },
      "need_bind": "va_jill_scene",
      "rect_alt": [
-      200,
+      154,
       960,
       1240,
       216
@@ -4492,7 +4807,7 @@
       "ms": 300
      },
      "rect_alt": [
-      370,
+      324,
       990,
       273,
       35
@@ -4518,7 +4833,7 @@
      "x_bind": "va_served_dx",
      "y_bind": "va_served_dy",
      "rect_alt": [
-      398,
+      352,
       682,
       245,
       371
@@ -4555,7 +4870,7 @@
       "ms": 300
      },
      "rect_alt": [
-      200,
+      154,
       0,
       7,
       7
@@ -4580,7 +4895,7 @@
       "ms": 300
      },
      "rect_alt": [
-      1178,
+      1132,
       990,
       273,
       35
@@ -4606,7 +4921,7 @@
      "x_bind": "va_served_dx",
      "y_bind": "va_served2_dy",
      "rect_alt": [
-      1178,
+      1132,
       682,
       245,
       371
@@ -4643,7 +4958,7 @@
       "ms": 300
      },
      "rect_alt": [
-      200,
+      154,
       0,
       7,
       7
@@ -4725,7 +5040,7 @@
       "ms": 300
      },
      "rect_alt": [
-      820,
+      720,
       950,
       0,
       60
@@ -4752,7 +5067,7 @@
       "ms": 300
      },
      "rect_alt": [
-      820,
+      720,
       950,
       0,
       60
@@ -4778,7 +5093,7 @@
       "ms": 300
      },
      "rect_alt": [
-      817,
+      717,
       950,
       0,
       60
@@ -4804,7 +5119,7 @@
       "ms": 300
      },
      "rect_alt": [
-      823,
+      723,
       950,
       0,
       60
@@ -4830,7 +5145,7 @@
       "ms": 300
      },
      "rect_alt": [
-      820,
+      720,
       947,
       0,
       60
@@ -4856,7 +5171,7 @@
       "ms": 300
      },
      "rect_alt": [
-      820,
+      720,
       953,
       0,
       60
@@ -4883,7 +5198,7 @@
       "ms": 300
      },
      "rect_alt": [
-      820,
+      720,
       950,
       0,
       60
@@ -4909,7 +5224,7 @@
       "ms": 300
      },
      "rect_alt": [
-      817,
+      717,
       950,
       0,
       60
@@ -4935,7 +5250,7 @@
       "ms": 300
      },
      "rect_alt": [
-      823,
+      723,
       950,
       0,
       60
@@ -4961,7 +5276,7 @@
       "ms": 300
      },
      "rect_alt": [
-      820,
+      720,
       947,
       0,
       60
@@ -4987,7 +5302,7 @@
       "ms": 300
      },
      "rect_alt": [
-      820,
+      720,
       953,
       0,
       60
@@ -5014,7 +5329,7 @@
       "ms": 300
      },
      "rect_alt": [
-      820,
+      720,
       950,
       0,
       60
@@ -5040,7 +5355,7 @@
       "ms": 300
      },
      "rect_alt": [
-      817,
+      717,
       950,
       0,
       60
@@ -5066,7 +5381,7 @@
       "ms": 300
      },
      "rect_alt": [
-      823,
+      723,
       950,
       0,
       60
@@ -5092,7 +5407,7 @@
       "ms": 300
      },
      "rect_alt": [
-      820,
+      720,
       947,
       0,
       60
@@ -5118,7 +5433,7 @@
       "ms": 300
      },
      "rect_alt": [
-      820,
+      720,
       953,
       0,
       60
@@ -5145,7 +5460,7 @@
       "ms": 300
      },
      "rect_alt": [
-      820,
+      720,
       950,
       0,
       60
@@ -5171,7 +5486,7 @@
       "ms": 300
      },
      "rect_alt": [
-      817,
+      717,
       950,
       0,
       60
@@ -5197,7 +5512,7 @@
       "ms": 300
      },
      "rect_alt": [
-      823,
+      723,
       950,
       0,
       60
@@ -5223,7 +5538,7 @@
       "ms": 300
      },
      "rect_alt": [
-      820,
+      720,
       947,
       0,
       60
@@ -5249,7 +5564,7 @@
       "ms": 300
      },
      "rect_alt": [
-      820,
+      720,
       953,
       0,
       60
@@ -5276,7 +5591,7 @@
       "ms": 300
      },
      "rect_alt": [
-      820,
+      720,
       950,
       0,
       60
@@ -5383,9 +5698,9 @@
      "frame": 4,
      "need_bind": "egg_on",
      "rect_alt": [
-      273,
+      128,
       160,
-      1057,
+      1184,
       900
      ]
     },
@@ -5401,7 +5716,7 @@
      "src": "file:egg_drawing.png",
      "need_bind": "egg_on",
      "rect_alt": [
-      501,
+      420,
       205,
       600,
       416
@@ -5424,12 +5739,12 @@
      "color": "#FFF4F2F8",
      "need_bind": "egg_on",
      "rect_alt": [
-      801,
+      720,
       665,
       0,
       60
      ],
-     "wrap_width_alt": 937
+     "wrap_width_alt": 1065
     },
     {
      "type": "label",
@@ -5446,7 +5761,7 @@
      "color": "#FFFF82CE",
      "need_bind": "egg_on",
      "rect_alt": [
-      801,
+      720,
       915,
       0,
       60
@@ -5467,7 +5782,7 @@
      "color": "#FF6E6684",
      "need_bind": "egg_on",
      "rect_alt": [
-      801,
+      720,
       1006,
       0,
       36

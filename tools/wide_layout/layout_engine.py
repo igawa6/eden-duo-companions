@@ -358,6 +358,30 @@ class PMap:
         return s0 if abs(s1 - s0) < 0.5 else None
 
 
+# x_bind names used as slide offsets on the current page (some widget has a real rect x): their
+# widgets are laid out by their rect and move as one block. Other binds give absolute positions.
+_REL_BINDS: set[str] = set()
+
+
+def relative_binds(widgets: list[dict[str, Any]], canvas_w: int = W) -> set[str]:
+    """Binds used as a slide offset by a compact block (a sliding side panel and its buttons):
+    some member has a real rect x and all members fit in half the canvas width. Cursors spread
+    over a whole grid stay markers (they follow their host panel)."""
+    ext: dict[str, list[float]] = {}
+    rel = set()
+    for w in widgets:
+        xb = w.get("x_bind")
+        r = w.get("rect") or [0, 0, 0, 0]
+        if not xb:
+            continue
+        e = ext.setdefault(str(xb), [r[0], r[0] + r[2]])
+        e[0] = min(e[0], r[0])
+        e[1] = max(e[1], r[0] + r[2])
+        if abs(r[0]) > 16:
+            rel.add(str(xb))
+    return {b for b in rel if ext[b][1] - ext[b][0] < 0.5 * canvas_w}
+
+
 def _is_floating(k: "Node", span: float) -> bool:
     """A wide widget placed by x_bind (a pannable map / strip): it neither constrains nor
     contains the layout; it keeps its size and moves with the container centre."""
@@ -370,7 +394,7 @@ def _is_marker(k: "Node", span: float) -> bool:
     # Only absolutely placed markers (rect x ~ 0: the module supplies the screen position).
     # A bound widget with a real rect x is an offset from that anchor and moves with it.
     return (k.kind == "widget" and k.obj is not None and bool(k.obj.get("x_bind"))
-            and k.w < 0.5 * max(span, 1) and abs(k.x) <= 16)
+            and k.w < 0.5 * max(span, 1) and str(k.obj.get("x_bind")) not in _REL_BINDS)
 
 
 def solve_map(o0: float, o1: float, n0: float, n1: float, kids: Iterable[Node]) -> tuple[PMap, int]:
@@ -541,6 +565,17 @@ def _poor_fit(kids: list[Node], o0: float, o1: float, n0: float, n1: float) -> b
     gm, level = solve_map(o0, o1, n0, n1, kids)
     if level >= HARD:
         return True
+    extra_ = (n1 - n0) - (o1 - o0)
+    # Any visibility state whose content spans most of the box must gain most of the extra.
+    for members in _gate_sets(kids):
+        body_ = [k for k in members if not _is_marker(k, o1 - o0) and not _is_floating(k, o1 - o0)
+                 and not k.text and not (k.cost < HARD and k.e1 - k.e0 >= 0.9 * (o1 - o0))]
+        if not body_:
+            continue
+        lo_, hi_ = min(k.e0 for k in body_), max(k.e1 for k in body_)
+        lo_, hi_ = max(lo_, o0), min(hi_, o1)
+        if hi_ - lo_ >= 0.7 * (o1 - o0) and (gm(hi_) - gm(lo_)) - (hi_ - lo_) < 0.5 * extra_:
+            return True
     extra0 = (n1 - n0) - (o1 - o0)
     if level < MARGIN:
         # Thin slivers taking all the extra (a stripe of free space beside rigid content) would
@@ -564,6 +599,62 @@ def _poor_fit(kids: list[Node], o0: float, o1: float, n0: float, n1: float) -> b
     lo = min(k.e0 for k in body)
     hi = max(k.e1 for k in body)
     return (hi - lo) >= 0.7 * (o1 - o0) and (gm(hi) - gm(lo)) - (hi - lo) < 0.25 * extra
+
+
+def _terms_of(k: Node) -> frozenset[str]:
+    return k.terms if k.terms is not None else gate_terms(k.obj)
+
+
+def _walk(nodes: list[Node]):
+    for n in nodes:
+        yield n
+        yield from _walk(n.children)
+
+
+def _snapshot(nodes: list[Node]) -> list[tuple[Node, float, Any, Any]]:
+    return [(n, n.shift, n.span, dict(n.grid) if n.grid else None) for n in _walk(nodes)]
+
+
+def _restore(saved: list[tuple[Node, float, Any, Any]]) -> None:
+    for n, sh, sp, gd in saved:
+        n.shift, n.span = sh, sp
+        if gd is not None:
+            n.grid = gd
+
+
+def _new_x(k: Node) -> tuple[float, float]:
+    if k.kind in ("widget", "scroll"):
+        r = node_new_rect(k)
+        return r[0] + (k.e0 - k.x), r[0] + r[2] + (k.e1 - k.x - k.w)
+    if k.span is not None:
+        return k.span[0] + (k.e0 - k.x), k.span[1] + (k.e1 - k.x - k.w)
+    return k.e0 + k.shift, k.e1 + k.shift
+
+
+def _relations_kept(always: list[Node], gated: list[Node]) -> bool:
+    """Widgets that are always visible against gated ones laid out with another map: whatever
+    contained / sat beside / sat apart from each other in 8:7 must still do so."""
+    for u in always:
+        if u.text or u.e1 - u.e0 < 24:
+            continue
+        ua, ub = _new_x(u)
+        for v in gated:
+            if v.text or v.e1 - v.e0 < 24 or min(u.y1, v.y1) - max(u.y0, v.y0) <= 0:
+                continue
+            va, vb = _new_x(v)
+            if u.e0 - 1 <= v.e0 and v.e1 <= u.e1 + 1:
+                if not (ua - 2 <= va and vb <= ub + 2):
+                    return False
+            elif v.e0 - 1 <= u.e0 and u.e1 <= v.e1 + 1:
+                if not (va - 2 <= ua and ub <= vb + 2):
+                    return False
+            elif u.e1 <= v.e0 + 1:
+                if ub > va + 2:
+                    return False
+            elif v.e1 <= u.e0 + 1:
+                if vb > ua + 2:
+                    return False
+    return True
 
 
 def _gate_sets(kids: list[Node]) -> list[list[Node]]:
@@ -605,12 +696,18 @@ def _xy_split(node: Node, kids: list[Node], o0: float, o1: float, n0: float, n1:
     # Mutually exclusive states (different gates) never show together: give each its own map.
     gsets = _gate_sets(kids)
     if len(gsets) > 1:
+        saved = _snapshot(kids)
         for gi, members in enumerate(gsets):
             grp = Node("group", None, -1, int(o0), 0, int(o1 - o0), 1, o0, o1, 0, 1, FREE,
                        node.scroll, container=True)
             grp.children = members
             _layout_group(grp, members, o0, o1, n0, n1)
-        return True
+        always = [k for k in next((g_ for g_ in gsets if not _terms_of(g_[0])), [])
+                  if k.obj is not None or not any(gate_terms(c.obj) for c in _walk(k.children) if c.obj)]
+        if always and not _relations_kept(always, [k for k in kids if _terms_of(k)]):
+            _restore(saved)
+        else:
+            return True
     bands = _clusters(flow, lambda k: k.y0, lambda k: k.y1)
     if len(bands) > 1:
         for band in bands:
@@ -700,6 +797,13 @@ def _layout_group(node: Node, kids: list[Node], o0: float, o1: float, n0: float,
             _proportional(kids, o0, o1, n0, n1)
             return
     groups = _marker_groups(kids, span)
+    taken = {id(x) for grp in groups for x in grp}
+    by_bind: dict[str, list[Node]] = {}
+    for k in kids:
+        if (k.kind == "widget" and k.obj is not None and k.obj.get("x_bind") and id(k) not in taken
+                and str(k.obj["x_bind"]) in _REL_BINDS and not _is_floating(k, span)):
+            by_bind.setdefault(str(k.obj["x_bind"]), []).append(k)
+    groups += [g_ for g_ in by_bind.values() if len(g_) >= 2]
     grouped: dict[int, tuple[float, float]] = {}
     virtual = []
     for grp in groups:
@@ -799,7 +903,7 @@ def _layout_group(node: Node, kids: list[Node], o0: float, o1: float, n0: float,
 
 
 def _make_row_families(parents: list[Node]) -> None:
-    """Runs of >= 3 same-size siblings at one y with a constant pitch no wider than 1.3x their
+    """Runs of >= 3 same-size siblings in a row (or a slanted row) with a constant pitch no wider than 1.3x their
     width (cards, slots, cells drawn one by one) become a row family: their slots widen evenly
     instead of the whole run moving as one rigid block."""
     for par in parents:
@@ -807,22 +911,36 @@ def _make_row_families(parents: list[Node]) -> None:
                 and not (k.obj or {}).get("x_bind")]
         by_shape: dict[tuple, list[Node]] = {}
         for k in kids:
-            by_shape.setdefault((k.y, k.w, k.h, k.scroll), []).append(k)
-        for (y, w, h, sid), run in by_shape.items():
-            run.sort(key=lambda k: k.x)
-            # split into maximal regular runs
+            by_shape.setdefault((k.w, k.h, k.scroll), []).append(k)
+        for (w, h, sid), run in by_shape.items():
+            run.sort(key=lambda k: (k.x, k.y))
+            # chain each cell to its right neighbour (same row, or a slanted row with a constant
+            # y step), then split the chains into maximal regular runs (constant dx and dy)
+            succ: dict[int, Node] = {}
+            used: set[int] = set()
+            for k in run:
+                cands = [o for o in run if 0 < o.x - k.x <= 1.3 * w and abs(o.y - k.y) < h / 2.0
+                         and id(o) not in used]
+                if cands:
+                    o = min(cands, key=lambda o: (abs(o.y - k.y) > 2, o.x - k.x, abs(o.y - k.y)))
+                    succ[id(k)] = o
+                    used.add(id(o))
             seqs: list[list[Node]] = []
-            cur = [run[0]]
-            for k in run[1:]:
-                pitch = k.x - cur[-1].x
-                if pitch <= 0:
+            for k in run:
+                if id(k) in used:
                     continue
-                if pitch <= 1.3 * w and (len(cur) < 2 or abs(pitch - (cur[1].x - cur[0].x)) <= 2):
-                    cur.append(k)
-                else:
-                    seqs.append(cur)
-                    cur = [k]
-            seqs.append(cur)
+                chain = [k]
+                while id(chain[-1]) in succ:
+                    chain.append(succ[id(chain[-1])])
+                cur = [chain[0]]
+                for o in chain[1:]:
+                    if len(cur) < 2 or (abs((o.x - cur[-1].x) - (cur[1].x - cur[0].x)) <= 2
+                                        and abs((o.y - cur[-1].y) - (cur[1].y - cur[0].y)) <= 2):
+                        cur.append(o)
+                    else:
+                        seqs.append(cur)
+                        cur = [o]
+                seqs.append(cur)
             for seq in seqs:
                 if len(seq) < 3:
                     continue
@@ -1068,6 +1186,8 @@ def widen_page(page: dict[str, Any], *, canvas_w: int = W, canvas_h: int = H,
     Returns the derived values the page's wide-only twins need (the caller adds them to the
     manifest's `derived` list)."""
     widgets = page.get("widgets", [])
+    _REL_BINDS.clear()
+    _REL_BINDS.update(relative_binds(widgets, canvas_w))
     runs = [r for r in tile_runs(widgets, canvas_w) if wide_gate(widgets[r[0]].get("need_bind"))]
     in_run = {i for r in runs for i in r}
     nodes = []
@@ -1179,7 +1299,7 @@ def _make_families(nodes: list[Node], page: dict[str, Any], canvas_w: int) -> tu
     groups: dict[tuple, list[Node]] = {}
     for n in nodes:
         w = n.obj
-        if n.kind != "widget" or w is None or not is_hgrid(w) or (w.get("x_bind") and abs(n.x) <= 16):
+        if n.kind != "widget" or w is None or not is_hgrid(w) or (w.get("x_bind") and str(w.get("x_bind")) not in _REL_BINDS):
             continue
         dx = w.get("repeat_dx", 0)
         if not isinstance(dx, int) or dx <= 0 or n.scroll in xscroll or isinstance(w.get("scroll"), dict):

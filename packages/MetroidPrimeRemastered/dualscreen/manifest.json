@@ -3121,13 +3121,7 @@
           ],
           "src": "file:arm-cannon/housing-left-panel.png",
           "color": "#FFFFFFFF",
-          "x_bind": "visor.seam_x",
-          "rect_alt": [
-            100,
-            0,
-            132,
-            1080
-          ]
+          "x_bind": "visor.seam_x"
         },
         {
           "type": "image",
@@ -3157,13 +3151,7 @@
           ],
           "src": "file:arm-cannon/housing-visor-strip.png",
           "color": "#FFFFFFFF",
-          "x_bind": "visor.seam_x",
-          "rect_alt": [
-            100,
-            1010,
-            132,
-            70
-          ]
+          "x_bind": "visor.seam_x"
         },
         {
           "type": "image",
@@ -4733,7 +4721,7 @@
           "rect_alt": [
             260,
             134,
-            303,
+            302,
             54
           ]
         },
@@ -4779,9 +4767,9 @@
           "bg": "#FF56391E",
           "color": "#FFFFC477",
           "rect_alt": [
-            570,
+            569,
             134,
-            282,
+            302,
             54
           ]
         },
@@ -4827,9 +4815,9 @@
           "bg": "#FF56391E",
           "color": "#FFFFC477",
           "rect_alt": [
-            859,
+            878,
             134,
-            320,
+            301,
             54
           ]
         },
@@ -5247,7 +5235,7 @@
           "rect_alt": [
             543,
             140,
-            194,
+            206,
             60
           ]
         },
@@ -5287,7 +5275,7 @@
           "frame": 3,
           "need_bind": "settings_pickups_collected",
           "rect_alt": [
-            744,
+            755,
             140,
             206,
             60
@@ -5329,9 +5317,9 @@
           "frame": 3,
           "need_bind": "settings_pickups_all",
           "rect_alt": [
-            959,
+            967,
             140,
-            214,
+            206,
             60
           ]
         },
@@ -5457,7 +5445,7 @@
           "rect_alt": [
             737,
             304,
-            91,
+            103,
             60
           ]
         },
@@ -5497,9 +5485,9 @@
           "frame": 3,
           "need_bind": "settings_map_fps_10",
           "rect_alt": [
-            836,
+            848,
             304,
-            108,
+            103,
             60
           ]
         },
@@ -5539,9 +5527,9 @@
           "frame": 3,
           "need_bind": "settings_map_fps_15",
           "rect_alt": [
-            956,
+            959,
             304,
-            102,
+            103,
             60
           ]
         },
@@ -5581,9 +5569,9 @@
           "frame": 3,
           "need_bind": "settings_map_fps_20",
           "rect_alt": [
-            1066,
+            1070,
             304,
-            107,
+            103,
             60
           ]
         },
@@ -5759,13 +5747,7 @@
           "color": "#00000000",
           "x_bind": "visor.seam_x",
           "on_tap": "visor_combat_default",
-          "need_bind": "combat_visor_owned_default",
-          "rect_alt": [
-            88,
-            120,
-            220,
-            202
-          ]
+          "need_bind": "combat_visor_owned_default"
         },
         {
           "type": "button",
@@ -5781,13 +5763,7 @@
           "color": "#00000000",
           "x_bind": "visor.seam_x",
           "on_tap": "visor_scan_default",
-          "need_bind": "scan_visor_owned_default",
-          "rect_alt": [
-            88,
-            332,
-            220,
-            202
-          ]
+          "need_bind": "scan_visor_owned_default"
         },
         {
           "type": "button",
@@ -5803,13 +5779,7 @@
           "color": "#00000000",
           "x_bind": "visor.seam_x",
           "on_tap": "visor_thermal_default",
-          "need_bind": "thermal_visor_owned_default",
-          "rect_alt": [
-            88,
-            544,
-            220,
-            202
-          ]
+          "need_bind": "thermal_visor_owned_default"
         },
         {
           "type": "button",
@@ -5825,13 +5795,7 @@
           "color": "#00000000",
           "x_bind": "visor.seam_x",
           "on_tap": "visor_xray_default",
-          "need_bind": "xray_visor_owned_default",
-          "rect_alt": [
-            88,
-            756,
-            220,
-            202
-          ]
+          "need_bind": "xray_visor_owned_default"
         },
         {
           "type": "button",
@@ -5935,13 +5899,7 @@
           "color": "#00000000",
           "x_bind": "visor.seam_x",
           "on_tap": "visor_combat_swapped",
-          "need_bind": "combat_visor_owned_swapped",
-          "rect_alt": [
-            88,
-            120,
-            220,
-            202
-          ]
+          "need_bind": "combat_visor_owned_swapped"
         },
         {
           "type": "button",
@@ -5957,13 +5915,7 @@
           "color": "#00000000",
           "x_bind": "visor.seam_x",
           "on_tap": "visor_scan_swapped",
-          "need_bind": "scan_visor_owned_swapped",
-          "rect_alt": [
-            88,
-            332,
-            220,
-            202
-          ]
+          "need_bind": "scan_visor_owned_swapped"
         },
         {
           "type": "button",
@@ -5979,13 +5931,7 @@
           "color": "#00000000",
           "x_bind": "visor.seam_x",
           "on_tap": "visor_thermal_swapped",
-          "need_bind": "thermal_visor_owned_swapped",
-          "rect_alt": [
-            88,
-            544,
-            220,
-            202
-          ]
+          "need_bind": "thermal_visor_owned_swapped"
         },
         {
           "type": "button",
@@ -6001,13 +5947,7 @@
           "color": "#00000000",
           "x_bind": "visor.seam_x",
           "on_tap": "visor_xray_swapped",
-          "need_bind": "xray_visor_owned_swapped",
-          "rect_alt": [
-            88,
-            756,
-            220,
-            202
-          ]
+          "need_bind": "xray_visor_owned_swapped"
         },
         {
           "type": "button",
