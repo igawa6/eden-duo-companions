@@ -1825,7 +1825,7 @@
      "src": "file:ui/icon_person.png",
      "tint": "#FFC9A24A",
      "rect_alt": [
-      58,
+      54,
       810,
       28,
       28
@@ -1843,7 +1843,7 @@
      "text_scale": 3,
      "color": "#FFA3917C",
      "rect_alt": [
-      100,
+      93,
       812,
       150,
       34
@@ -1901,7 +1901,7 @@
      "src": "file:ui/icon_skull.png",
      "tint": "#FFC9A24A",
      "rect_alt": [
-      338,
+      334,
       810,
       28,
       28
@@ -1919,7 +1919,7 @@
      "text_scale": 3,
      "color": "#FFA3917C",
      "rect_alt": [
-      380,
+      373,
       812,
       150,
       34
@@ -1977,7 +1977,7 @@
      "src": "file:ui/icon_glass.png",
      "tint": "#FFC9A24A",
      "rect_alt": [
-      618,
+      614,
       810,
       28,
       28
@@ -1995,7 +1995,7 @@
      "text_scale": 3,
      "color": "#FFA3917C",
      "rect_alt": [
-      660,
+      653,
       812,
       150,
       34
@@ -2053,7 +2053,7 @@
      "src": "file:ui/icon_dung.png",
      "tint": "#FFC9A24A",
      "rect_alt": [
-      898,
+      894,
       810,
       28,
       28
@@ -2071,7 +2071,7 @@
      "text_scale": 3,
      "color": "#FFA3917C",
      "rect_alt": [
-      940,
+      933,
       812,
       150,
       34
@@ -2129,7 +2129,7 @@
      "src": "file:ui/icon_grave.png",
      "tint": "#FFC9A24A",
      "rect_alt": [
-      1178,
+      1174,
       810,
       28,
       28
@@ -2147,7 +2147,7 @@
      "text_scale": 3,
      "color": "#FFA3917C",
      "rect_alt": [
-      1220,
+      1213,
       812,
       150,
       34

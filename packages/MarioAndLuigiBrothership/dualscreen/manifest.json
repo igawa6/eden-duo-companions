@@ -23728,7 +23728,7 @@
      "need_bind": "battle.card.on.0",
      "x_bind": "battle.card.dx.0",
      "rect_alt": [
-      92,
+      52,
       146,
       572,
       700
@@ -23748,7 +23748,7 @@
      "need_bind": "battle.card.on.1",
      "x_bind": "battle.card.dx.1",
      "rect_alt": [
-      776,
+      816,
       146,
       572,
       700

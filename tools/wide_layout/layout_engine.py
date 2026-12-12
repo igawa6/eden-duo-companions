@@ -242,8 +242,15 @@ def gate_terms(w: dict[str, Any] | None) -> frozenset[str]:
 
 
 def _encloses(c: Node, n: Node) -> bool:
-    return (c.x - TOL <= n.e0 and n.e1 <= c.x + c.w + TOL
-            and c.y - TOL <= n.y0 and n.y1 <= c.y + c.h + TOL)
+    if not (c.y - TOL <= n.y0 and n.y1 <= c.y + c.h + TOL):
+        return False
+    if c.x - TOL <= n.e0 and n.e1 <= c.x + c.w + TOL:
+        return True
+    # A piece that pokes slightly past the container edge (a 3-slice bar whose cap overlaps the
+    # panel border) still belongs to it, or it would get a different map than its other caps.
+    over = max(0.0, c.x - n.e0) + max(0.0, n.e1 - (c.x + c.w))
+    return n.w > 0 and over <= 12 and over <= 0.1 * (n.e1 - n.e0) and n.e0 > c.x - 12 \
+        and n.e1 < c.x + c.w + 12
 
 
 def build_tree(nodes: list[Node], scroll_nodes: dict[str, Node], root: Node,
@@ -516,12 +523,12 @@ def _marker_groups(kids: list[Node], span: float) -> list[list[Node]]:
 
 
 def _clusters(kids: list[Node], lo, hi) -> list[list[Node]]:
-    """Split kids into groups whose [lo, hi) ranges overlap (transitively)."""
+    """Split kids into groups whose [lo, hi) ranges overlap or touch (transitively)."""
     items = sorted(kids, key=lo)
     out: list[list[Node]] = []
     end = None
     for k in items:
-        if out and end is not None and lo(k) < end - 1:
+        if out and end is not None and lo(k) <= end + 2:
             out[-1].append(k)
             end = max(end, hi(k))
         else:
@@ -531,8 +538,60 @@ def _clusters(kids: list[Node], lo, hi) -> list[list[Node]]:
 
 
 def _poor_fit(kids: list[Node], o0: float, o1: float, n0: float, n1: float) -> bool:
-    _, level = solve_map(o0, o1, n0, n1, kids)
-    return level >= MARGIN
+    gm, level = solve_map(o0, o1, n0, n1, kids)
+    if level >= HARD:
+        return True
+    extra0 = (n1 - n0) - (o1 - o0)
+    if level < MARGIN:
+        # Thin slivers taking all the extra (a stripe of free space beside rigid content) would
+        # only open a gap; widths that grow more than ~4x mean the content is not filling.
+        grow = [((yb - ya) - (b - a), b - a) for a, b, ya, yb in zip(gm.xs, gm.xs[1:], gm.ys, gm.ys[1:])]
+        recv = sum(w for e, w in grow if e > 0.5)
+        return recv < 0.25 * extra0
+    # Margins only: fine when the extra is shared by both sides, poor when one side takes it
+    # all (the content would just slide over).
+    extra = (n1 - n0) - (o1 - o0)
+    mid = (o0 + o1) / 2.0
+    left = sum((yb - ya) - (b - a) for a, b, ya, yb in zip(gm.xs, gm.xs[1:], gm.ys, gm.ys[1:])
+               if (a + b) / 2.0 < mid)
+    if max(left, extra - left) > 0.85 * extra:
+        return True
+    # Both margins grow: poor when the content gains nothing although it spans most of the box.
+    body = [k for k in kids if not _is_marker(k, o1 - o0) and not _is_floating(k, o1 - o0)
+            and not (k.cost < HARD and k.e1 - k.e0 >= 0.9 * (o1 - o0))]
+    if not body:
+        return False
+    lo = min(k.e0 for k in body)
+    hi = max(k.e1 for k in body)
+    return (hi - lo) >= 0.7 * (o1 - o0) and (gm(hi) - gm(lo)) - (hi - lo) < 0.25 * extra
+
+
+def _gate_sets(kids: list[Node]) -> list[list[Node]]:
+    """Partition kids by visibility: kids whose gate-term sets nest (one a subset of the other)
+    share a group; ungated kids form their own group. One group means no split."""
+    def terms(k: Node) -> frozenset[str]:
+        if k.terms is not None:
+            return k.terms
+        return gate_terms(k.obj)
+
+    keys = sorted({terms(k) for k in kids if terms(k)}, key=len)
+    parent = {key: key for key in keys}
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for i, a in enumerate(keys):
+        for b in keys[i + 1:]:
+            if a <= b or b <= a:
+                parent[find(b)] = find(a)
+    groups: dict[Any, list[Node]] = {}
+    for k in kids:
+        t = terms(k)
+        groups.setdefault(find(t) if t else None, []).append(k)
+    return list(groups.values())
 
 
 def _xy_split(node: Node, kids: list[Node], o0: float, o1: float, n0: float, n1: float) -> bool:
@@ -543,6 +602,15 @@ def _xy_split(node: Node, kids: list[Node], o0: float, o1: float, n0: float, n1:
             and not (k.cost < HARD and k.e1 - k.e0 >= 0.9 * (o1 - o0))]
     if len(flow) < 2:
         return False
+    # Mutually exclusive states (different gates) never show together: give each its own map.
+    gsets = _gate_sets(kids)
+    if len(gsets) > 1:
+        for gi, members in enumerate(gsets):
+            grp = Node("group", None, -1, int(o0), 0, int(o1 - o0), 1, o0, o1, 0, 1, FREE,
+                       node.scroll, container=True)
+            grp.children = members
+            _layout_group(grp, members, o0, o1, n0, n1)
+        return True
     bands = _clusters(flow, lambda k: k.y0, lambda k: k.y1)
     if len(bands) > 1:
         for band in bands:
@@ -572,12 +640,65 @@ def _xy_split(node: Node, kids: list[Node], o0: float, o1: float, n0: float, n1:
     return False
 
 
+def _proportional(kids: list[Node], o0: float, o1: float, n0: float, n1: float) -> None:
+    """Last resort when rigid pieces interleave across the whole span: fixed-size pieces keep
+    their size and move their centre (text: anchor) proportionally; stretchable pieces scale
+    their edges and then re-touch the fixed neighbours they touched in 8:7. Centres only move
+    apart, so nothing overlaps."""
+    sc = (n1 - n0) / (o1 - o0) if o1 > o0 else 1.0
+
+    def p(x: float) -> float:
+        return n0 + (x - o0) * sc
+
+    plan: dict[int, tuple[str, float, float]] = {}
+    for k in kids:
+        if _is_marker(k, o1 - o0) or _is_floating(k, o1 - o0):
+            c = (o0 + o1) / 2.0
+            plan[id(k)] = ("rigid", p(c) - c, 0.0)
+        elif k.text and not k.wrap:
+            plan[id(k)] = ("rigid", p(k.x) - k.x, 0.0)
+        elif k.wrap:
+            plan[id(k)] = ("wrap", p(k.e0), p(k.e1))
+        elif k.cost < HARD:
+            plan[id(k)] = ("box", p(k.x), p(k.x + k.w))
+        else:
+            c = (k.e0 + k.e1) / 2.0
+            plan[id(k)] = ("rigid", p(c) - c, 0.0)
+    rigid = [k for k in kids if plan[id(k)][0] == "rigid" and not k.text]
+    for k in kids:
+        kind, a, b = plan[id(k)]
+        if kind != "box":
+            continue
+        for r in rigid:
+            if min(r.y1, k.y1) - max(r.y0, k.y0) <= 0:
+                continue
+            sh = plan[id(r)][1]
+            if abs(r.e1 - k.x) <= 1:
+                a = min(a, r.e1 + sh)
+            if abs(k.x + k.w - r.e0) <= 1:
+                b = max(b, r.e0 + sh)
+        plan[id(k)] = (kind, a, b)
+    for k in kids:
+        kind, a, b = plan[id(k)]
+        if kind == "box":
+            k.shift = a - k.x
+            layout(k, a, b)
+        elif kind == "wrap":
+            k.span = (a, b)
+            k.shift = 0.0
+        else:
+            _place_rigid(k, a)
+
+
 def _layout_group(node: Node, kids: list[Node], o0: float, o1: float, n0: float, n1: float,
                   allow_split: bool = True) -> None:
     span = o1 - o0
-    if (allow_split and node.kind != "scroll" and (n1 - n0) - span > 0.5
-            and _poor_fit(kids, o0, o1, n0, n1) and _xy_split(node, kids, o0, o1, n0, n1)):
-        return
+    if allow_split and node.kind != "scroll" and (n1 - n0) - span > 0.5 and _poor_fit(kids, o0, o1, n0, n1):
+        if _xy_split(node, kids, o0, o1, n0, n1):
+            return
+        if len(kids) >= 2:
+            _proportional(kids, o0, o1, n0, n1)
+            return
     groups = _marker_groups(kids, span)
     grouped: dict[int, tuple[float, float]] = {}
     virtual = []

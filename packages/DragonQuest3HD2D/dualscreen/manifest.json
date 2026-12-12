@@ -4842,7 +4842,7 @@
      "src": "module:dq3:mapbtn/88",
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      1240,
+      1238,
       264,
       88,
       88
@@ -4862,7 +4862,7 @@
      "on_tap": "fullmap",
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      1240,
+      1238,
       264,
       88,
       88
@@ -4883,9 +4883,9 @@
      "keep_max": 1,
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      752,
+      854,
       264,
-      157,
+      187,
       44
      ]
     },
@@ -4904,9 +4904,9 @@
      "keep_max": 2,
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      756,
+      859,
       264,
-      148,
+      178,
       44
      ]
     },
@@ -4925,9 +4925,9 @@
      "keep_max": 3,
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      744,
+      844,
       264,
-      173,
+      205,
       44
      ]
     },
@@ -4946,9 +4946,9 @@
      "keep_max": 4,
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      738,
+      837,
       264,
-      184,
+      217,
       44
      ]
     },
@@ -4967,9 +4967,9 @@
      "keep_max": 5,
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      744,
+      844,
       264,
-      171,
+      203,
       44
      ]
     },
@@ -5008,7 +5008,7 @@
      "src": "module:dq3:win/124x88/120",
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      895,
+      998,
       828,
       124,
       88
@@ -5030,7 +5030,7 @@
      "outline_px": 1,
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      957,
+      1060,
       868,
       0,
       0
@@ -5050,7 +5050,7 @@
      "on_tap": "map_reset_n",
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      895,
+      998,
       828,
       124,
       88
@@ -5068,7 +5068,7 @@
      "src": "module:dq3:win/88x88/120",
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      1079,
+      1136,
       828,
       88,
       88
@@ -5090,7 +5090,7 @@
      "outline_px": 1,
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      1123,
+      1180,
       871,
       0,
       0
@@ -5111,7 +5111,7 @@
      "tap_enabled_bind": "dq3.m.zoom.in",
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      1079,
+      1136,
       828,
       88,
       88
@@ -5129,7 +5129,7 @@
      "src": "module:dq3:win/88x88/120",
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      1220,
+      1238,
       828,
       88,
       88
@@ -5151,7 +5151,7 @@
      "outline_px": 1,
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      1264,
+      1282,
       871,
       0,
       0
@@ -5172,7 +5172,7 @@
      "tap_enabled_bind": "dq3.m.zoom.out",
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      1220,
+      1238,
       828,
       88,
       88
@@ -10079,9 +10079,9 @@
      "repeat_row_dy": 98,
      "scroll": "dq3.jr.grid",
      "rect_alt": [
-      567,
+      549,
       292,
-      156,
+      193,
       92
      ]
     },
@@ -10625,7 +10625,7 @@
      "frame": 0,
      "need_bind": "dq3.fb.notice",
      "rect_alt": [
-      324,
+      316,
       504,
       24,
       24
@@ -15564,9 +15564,9 @@
      "keep_min": 4,
      "keep_max": 4,
      "rect_alt": [
-      124,
+      110,
       950,
-      160,
+      188,
       84
      ]
     },
@@ -15774,7 +15774,7 @@
      "keep_min": 4,
      "keep_max": 4,
      "rect_alt": [
-      207,
+      204,
       -15,
       0,
       0

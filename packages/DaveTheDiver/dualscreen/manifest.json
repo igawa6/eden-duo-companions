@@ -12626,7 +12626,13 @@
       0
      ],
      "hide_bind": "dive.map",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      30,
+      100,
+      156,
+      146
+     ]
     },
     {
      "type": "image",
@@ -12652,7 +12658,13 @@
       0
      ],
      "hide_bind": "dive.map",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      30,
+      100,
+      156,
+      146
+     ]
     },
     {
      "type": "rect",
@@ -12715,7 +12727,13 @@
      "color": "#FFFFFFFF",
      "tint": "#FF0B1E30",
      "hide_bind": "dive.map",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      76,
+      120,
+      228,
+      228
+     ]
     },
     {
      "type": "bar",
@@ -12741,7 +12759,13 @@
      ],
      "need_bind": "in_dive",
      "hide_bind": "dive.map",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      76,
+      120,
+      228,
+      228
+     ]
     },
     {
      "type": "image",
@@ -12754,7 +12778,13 @@
      "src": "module:frame/UI_O2_Stroke_re",
      "color": "#FFFFFFFF",
      "hide_bind": "dive.map",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      72,
+      116,
+      236,
+      236
+     ]
     },
     {
      "type": "label",
@@ -12769,7 +12799,13 @@
      "text_scale": 6,
      "align": "right",
      "hide_bind": "dive.map",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      187,
+      160,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -12783,7 +12819,13 @@
      "color": "#FFFFFFFF",
      "text_scale": 4,
      "hide_bind": "dive.map",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      189,
+      170,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -12799,7 +12841,13 @@
      "align": "center",
      "need_bind": "in_dive",
      "hide_bind": "dive.map",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      190,
+      212,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -12815,7 +12863,13 @@
      "align": "center",
      "need_bind": "!in_dive",
      "hide_bind": "dive.map",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      190,
+      212,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -12831,7 +12885,13 @@
      "align": "center",
      "need_bind": "!in_dive",
      "hide_bind": "dive.map",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      190,
+      356,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -12847,7 +12907,13 @@
      "align": "center",
      "need_bind": "o2_ok",
      "hide_bind": "dive.map",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      190,
+      356,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -12863,7 +12929,13 @@
      "align": "center",
      "need_bind": "o2_low",
      "hide_bind": "dive.map",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      190,
+      356,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -12879,7 +12951,13 @@
      "align": "center",
      "need_bind": "o2_crit",
      "hide_bind": "dive.map",
-     "hide_eq": 1
+     "hide_eq": 1,
+     "rect_alt": [
+      190,
+      356,
+      0,
+      0
+     ]
     },
     {
      "type": "rect",
@@ -45735,7 +45813,7 @@
      "color": "#FFFFFFFF",
      "need_bind": "pinsel.on",
      "rect_alt": [
-      200,
+      171,
       420,
       80,
       80
@@ -45754,7 +45832,7 @@
      "text_scale": 4,
      "need_bind": "pinsel.on",
      "rect_alt": [
-      353,
+      279,
       424,
       0,
       0
@@ -76461,9 +76539,9 @@
      "frame": 0,
      "on_tap": "to_shop",
      "rect_alt": [
-      20,
+      21,
       166,
-      446,
+      444,
       320
      ]
     },
@@ -76516,9 +76594,9 @@
      "frame": 0,
      "on_tap": "to_idv",
      "rect_alt": [
-      490,
+      498,
       166,
-      460,
+      445,
       320
      ]
     },
@@ -76571,9 +76649,9 @@
      "frame": 0,
      "on_tap": "to_call",
      "rect_alt": [
-      989,
+      976,
       166,
-      431,
+      444,
       320
      ]
     },
@@ -76626,9 +76704,9 @@
      "frame": 0,
      "on_tap": "to_mail",
      "rect_alt": [
-      20,
+      21,
       546,
-      446,
+      444,
       320
      ]
     },
@@ -76681,9 +76759,9 @@
      "frame": 0,
      "on_tap": "to_calc",
      "rect_alt": [
-      490,
+      498,
       546,
-      460,
+      445,
       320
      ]
     },
@@ -76736,9 +76814,9 @@
      "frame": 0,
      "on_tap": "to_eco",
      "rect_alt": [
-      989,
+      976,
       546,
-      431,
+      444,
       320
      ]
     },
@@ -77288,9 +77366,9 @@
       0
      ],
      "rect_alt": [
-      490,
+      498,
       648,
-      270,
+      255,
       52
      ]
     },
@@ -77309,9 +77387,9 @@
      "noframe": true,
      "need_bind": "ld.menu",
      "rect_alt": [
-      490,
+      498,
       648,
-      460,
+      445,
       104
      ]
     },
