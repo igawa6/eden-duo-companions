@@ -23,7 +23,8 @@ layouts without changing the default 8:7 (`1240×1080`) layout.
 4. Wide-only twins use `need_bind: "@screen.canvas_alt"`, or a derived value named `<gate>.wide`
    (`"<gate> && @screen.canvas_alt"`) when the original widget has its own gate. Removing
    `canvas_wide`, every `rect_alt` / `wrap_width_alt`, these twins and the `.wide` derived values
-   gives back the `origin/main` manifest exactly.
+   gives back the `origin/main` manifest exactly. So does removing the off-canvas grid twins
+   (`rect` x = -20000, see below).
 5. Only `rect`, `wrap_width` and scroll `rect` switch with the canvas. `anim.box` does not: an
    animated group moved past x = 1240 is clipped while it animates (about 200 ms) and then draws
    normally.
@@ -51,6 +52,28 @@ Only x positions and widths change.
    scrolling region keeps its place; the viewport shows more of it.
 5. A row of identical tiles that already overflows both canvas edges stays where it is and gets
    wide-only twin tiles out to the new edge. 1×1 / 2×2 preloader pictures are left alone.
+6. **Grids and rows.** A `repeat_dx` grid is one block whose columns all grow by the same amount.
+   Its new pitch can't go in `rect_alt`, so the original gets `rect_alt` x = -20000 (off canvas
+   in 4:3) and an off-canvas twin (`rect` x = -20000, no `id`) carries the 4:3 rect and the new
+   `repeat_dx`. Old runtimes never draw the twin, and removing the twins gives back `origin/main`.
+   Three or more same-size cells drawn one by one at a constant pitch (in a row, or in a slanted
+   row with a constant y step) form a row family: cards widen evenly, fixed cells keep their size
+   and only the gaps grow. Dividers in the gaps move with their gap.
+7. **Fallback when one map cannot fill.** A map counts as poor if everything in it is rigid, if
+   one side's margin takes almost all the extra, if thin slivers take it, or if any visibility
+   state spanning 70%+ of the box gains less than half of it. The engine then lays out each
+   visibility state on its own (only if every always-visible widget keeps its 8:7 relation to the
+   gated ones), then separate horizontal bands, then separate columns.
+8. **`x_bind`.** A bind whose widgets all sit at x ≈ 0 gives absolute 8:7 positions; those
+   markers follow their host panel. A bind used as a slide offset by a compact block (a sliding
+   side panel and its buttons) moves as one rigid block that docks to its edge. A wide bound
+   widget (a pannable map) keeps its size and moves with its container's centre. If
+   module-placed markers sized in whole cells (a cursor, item sprites) can be drawn over a run
+   of cells, that run stays one rigid block (with its dividers and end caps) and the markers take
+   its shift, so they still land on their cells.
+9. Shapes drawn as stacks of thin slices (rounded or gradient highlights) widen as one shape.
+   Pieces that poke a few px past a panel edge still belong to that panel. Art hanging off the
+   left edge never moves further out.
 
 ## Usage
 
@@ -58,7 +81,7 @@ Only x positions and widths change.
 python3 tools/wide_layout/add_wide_layout.py --all          # apply to every configured package
 python3 tools/wide_layout/add_wide_layout.py MetroidDread   # or one package
 python3 tools/wide_layout/add_wide_layout.py --check --all  # parity / idempotency / scroll checks
-python3 tools/wide_layout/audit.py --all                    # overlap / order / split / escape audit
+python3 tools/wide_layout/audit.py --all                    # overlap / order / split / escape audit, plus nofill (a visibility state spanning 70%+ of the 8:7 width that gains < 150 px)
 python3 tools/wide_layout/audit.py Persona5Royal -v         # every finding for one package
 python3 tools/wide_layout/preview.py                        # simulator at http://127.0.0.1:8765
 python3 tools/wide_layout/capture.py out.png ResidentEvil4 case 'key:1,other:0'

@@ -1157,6 +1157,44 @@ def unify_copies(nodes: list[Node], new: dict[int, list[int]]) -> None:
                 new[m.idx] = [m.x + dx, r[1], r[2], r[3]]
 
 
+def unify_slice_stacks(nodes: list[Node], new: dict[int, list[int]]) -> None:
+    """Shapes drawn as stacks of thin horizontal slices (rounded / gradient highlights: rows of
+    1-8 px, each a few px narrower or wider than the next) must widen as one shape: every slice
+    takes the transform of the stack's biggest slice and keeps its own inset."""
+    thin = [n for n in nodes if n.kind == "widget" and not n.text and n.obj is not None
+            and not n.obj.get("x_bind") and 0 < n.h <= 8 and n.w > 8]
+    thin.sort(key=lambda n: (n.scroll or "", n.y, n.x))
+    used: set[int] = set()
+    for a in thin:
+        if id(a) in used:
+            continue
+        stack = [a]
+        used.add(id(a))
+        grown = True
+        while grown:
+            grown = False
+            for b in thin:
+                if id(b) in used or b.scroll != a.scroll:
+                    continue
+                for c in stack:
+                    if not (abs(b.y - (c.y + c.h)) <= 1 or abs(c.y - (b.y + b.h)) <= 1):
+                        continue
+                    lo, hi = max(b.x, c.x), min(b.x + b.w, c.x + c.w)
+                    if hi - lo >= 0.9 * max(b.w, c.w) and abs(b.x - c.x) <= 8 \
+                            and abs((b.x + b.w) - (c.x + c.w)) <= 8:
+                        stack.append(b)
+                        used.add(id(b))
+                        grown = True
+                        break
+        if len(stack) < 3:
+            continue
+        ref = max(stack, key=lambda n: (n.h, n.w))
+        rx, _, rw, _ = new[ref.idx]
+        for m in stack:
+            r = new[m.idx]
+            new[m.idx] = [rx + (m.x - ref.x), r[1], max(1, rw - (ref.w - m.w)), r[3]]
+
+
 _NAME = re.compile(r"^@?[A-Za-z_][A-Za-z0-9_.:]*$")
 _BARE = re.compile(r"^(@[A-Za-z0-9_.:]*|[A-Za-z_][A-Za-z0-9_.]*)$")
 _TPL = re.compile(r"\{i(?:\+(\d+))?\}")
@@ -1273,6 +1311,12 @@ def widen_page(page: dict[str, Any], *, canvas_w: int = W, canvas_h: int = H,
     allw = [n for n in nodes if n.kind == "widget"] + members
     new: dict[int, list[int]] = {n.idx: node_new_rect(n) for n in allw}
     unify_copies(allw, new)
+    unify_slice_stacks(allw, new)
+    for n in allw:
+        r = new[n.idx]
+        if n.x < 0 and r[0] < n.x and r[2] > 0:
+            # art hanging off the left edge never moves further out
+            new[n.idx] = [n.x, r[1], max(1, r[2] - (n.x - r[0])), r[3]]
     inserts: list[tuple[int, list[dict[str, Any]]]] = []
     derived: list[dict[str, Any]] = []
     regrid: set[int] = set()
