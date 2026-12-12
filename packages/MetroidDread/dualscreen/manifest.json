@@ -1419,7 +1419,7 @@
      "hide_bind": "build_match",
      "hide_eq": 1,
      "rect_alt": [
-      720,
+      718,
       636,
       0,
       0
@@ -1465,7 +1465,7 @@
      "hide_bind": "build_match",
      "hide_eq": 1,
      "rect_alt": [
-      600,
+      598,
       728,
       64,
       64
@@ -1490,7 +1490,7 @@
      "hide_bind": "build_match",
      "hide_eq": 1,
      "rect_alt": [
-      688,
+      686,
       728,
       64,
       64
@@ -1515,7 +1515,7 @@
      "hide_bind": "build_match",
      "hide_eq": 1,
      "rect_alt": [
-      826,
+      774,
       728,
       64,
       64
@@ -1638,7 +1638,7 @@
      "hide_eq": 1,
      "need_bind": "build_match",
      "rect_alt": [
-      720,
+      718,
       636,
       0,
       0
@@ -1664,7 +1664,7 @@
      "hide_eq": 1,
      "need_bind": "build_match",
      "rect_alt": [
-      600,
+      598,
       684,
       64,
       64
@@ -1690,7 +1690,7 @@
      "hide_eq": 1,
      "need_bind": "build_match",
      "rect_alt": [
-      688,
+      686,
       684,
       64,
       64
@@ -1716,7 +1716,7 @@
      "hide_eq": 1,
      "need_bind": "build_match",
      "rect_alt": [
-      826,
+      774,
       684,
       64,
       64
@@ -1968,9 +1968,9 @@
      "color": "#00000000",
      "need_bind": "map_ready",
      "rect_alt": [
-      460,
+      457,
       66,
-      96,
+      97,
       5
      ]
     },
@@ -1986,9 +1986,9 @@
      "color": "#00000000",
      "need_bind": "map_ready",
      "rect_alt": [
-      884,
+      882,
       66,
-      96,
+      101,
       5
      ]
     },
@@ -2029,7 +2029,7 @@
      "flip_x": true,
      "need_bind": "map_ready",
      "rect_alt": [
-      551,
+      549,
       66,
       56,
       24
@@ -2053,7 +2053,7 @@
      ],
      "need_bind": "map_ready",
      "rect_alt": [
-      833,
+      831,
       66,
       56,
       24
@@ -2078,7 +2078,7 @@
      "flip_x": true,
      "need_bind": "map_ready",
      "rect_alt": [
-      551,
+      549,
       67,
       56,
       24
@@ -2102,7 +2102,7 @@
      ],
      "need_bind": "map_ready",
      "rect_alt": [
-      833,
+      831,
       67,
       56,
       24
@@ -2127,7 +2127,7 @@
      "flip_x": true,
      "need_bind": "map_ready",
      "rect_alt": [
-      551,
+      549,
       68,
       56,
       24
@@ -2151,7 +2151,7 @@
      ],
      "need_bind": "map_ready",
      "rect_alt": [
-      833,
+      831,
       68,
       56,
       24
@@ -2176,7 +2176,7 @@
      "flip_x": true,
      "need_bind": "map_ready",
      "rect_alt": [
-      551,
+      549,
       69,
       56,
       24
@@ -2200,7 +2200,7 @@
      ],
      "need_bind": "map_ready",
      "rect_alt": [
-      833,
+      831,
       69,
       56,
       24
@@ -2218,7 +2218,7 @@
      "color": "#00000000",
      "need_bind": "map_ready",
      "rect_alt": [
-      529,
+      527,
       76,
       24,
       3
@@ -2236,7 +2236,7 @@
      "color": "#00000000",
      "need_bind": "map_ready",
      "rect_alt": [
-      887,
+      885,
       76,
       24,
       3
@@ -2262,7 +2262,7 @@
      "keep_max": 0,
      "need_bind": "map_ready",
      "rect_alt": [
-      464,
+      462,
       96,
       35,
       22
@@ -2288,7 +2288,7 @@
      "keep_max": 1,
      "need_bind": "map_ready",
      "rect_alt": [
-      464,
+      462,
       96,
       35,
       22
@@ -2314,7 +2314,7 @@
      "keep_max": 2,
      "need_bind": "map_ready",
      "rect_alt": [
-      464,
+      462,
       96,
       35,
       22
@@ -2340,7 +2340,7 @@
      "keep_max": 3,
      "need_bind": "map_ready",
      "rect_alt": [
-      464,
+      462,
       96,
       35,
       22
@@ -2367,7 +2367,7 @@
      "keep_max": 4,
      "need_bind": "map_ready",
      "rect_alt": [
-      464,
+      462,
       96,
       35,
       22
@@ -2394,7 +2394,7 @@
      "keep_max": 5,
      "need_bind": "map_ready",
      "rect_alt": [
-      464,
+      462,
       96,
       35,
       22
@@ -2417,7 +2417,7 @@
      ],
      "need_bind": "map_ready",
      "rect_alt": [
-      501,
+      499,
       89,
       29,
       38
@@ -2438,7 +2438,7 @@
      "color": "#FFFFFFFF",
      "need_bind": "map_ready",
      "rect_alt": [
-      532,
+      530,
       99,
       0,
       0
@@ -2483,7 +2483,7 @@
      ],
      "need_bind": "map_ready",
      "rect_alt": [
-      847,
+      845,
       82,
       46,
       45
@@ -2504,7 +2504,7 @@
      "color": "#FFFFFFFF",
      "need_bind": "map_ready",
      "rect_alt": [
-      897,
+      895,
       99,
       0,
       0
@@ -2529,7 +2529,7 @@
      "keep_min": 1,
      "need_bind": "map_ready",
      "rect_alt": [
-      848,
+      846,
       133,
       43,
       42
@@ -2552,7 +2552,7 @@
      "keep_min": 1,
      "need_bind": "map_ready",
      "rect_alt": [
-      897,
+      895,
       144,
       0,
       0
@@ -2589,9 +2589,9 @@
      "actor_reveal_required": true,
      "need_bind": "map_ready",
      "rect_alt": [
-      16,
+      20,
       184,
-      1408,
+      1400,
       880
      ]
     },
@@ -2615,9 +2615,9 @@
      "hide_bind": "view_custom:dread_map",
      "hide_eq": 0,
      "rect_alt": [
-      1228,
+      1171,
       988,
-      196,
+      249,
       56
      ]
     },
@@ -2652,7 +2652,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_MISSIONLOG_TITLE",
      "rect_alt": [
-      80,
+      51,
       200,
       0,
       0
@@ -2670,9 +2670,9 @@
      "color": "#00000000",
      "need_bind": "menu_open",
      "rect_alt": [
-      80,
+      51,
       240,
-      660,
+      647,
       3
      ]
     },
@@ -2691,7 +2691,7 @@
      "keep_min": 1,
      "need_bind": "menu_open",
      "rect_alt": [
-      80,
+      51,
       260,
       0,
       0
@@ -2712,7 +2712,7 @@
      "keep_min": 2,
      "need_bind": "menu_open",
      "rect_alt": [
-      80,
+      51,
       320,
       0,
       0
@@ -2733,7 +2733,7 @@
      "keep_min": 3,
      "need_bind": "menu_open",
      "rect_alt": [
-      80,
+      51,
       380,
       0,
       0
@@ -2754,7 +2754,7 @@
      "keep_min": 4,
      "need_bind": "menu_open",
      "rect_alt": [
-      80,
+      51,
       440,
       0,
       0
@@ -2775,7 +2775,7 @@
      "keep_min": 5,
      "need_bind": "menu_open",
      "rect_alt": [
-      80,
+      51,
       500,
       0,
       0
@@ -2796,7 +2796,7 @@
      "keep_min": 6,
      "need_bind": "menu_open",
      "rect_alt": [
-      80,
+      51,
       560,
       0,
       0
@@ -2817,7 +2817,7 @@
      "keep_min": 7,
      "need_bind": "menu_open",
      "rect_alt": [
-      80,
+      51,
       620,
       0,
       0
@@ -2838,7 +2838,7 @@
      "keep_min": 8,
      "need_bind": "menu_open",
      "rect_alt": [
-      80,
+      51,
       680,
       0,
       0
@@ -2859,7 +2859,7 @@
      "keep_min": 9,
      "need_bind": "menu_open",
      "rect_alt": [
-      80,
+      51,
       740,
       0,
       0
@@ -2880,7 +2880,7 @@
      "keep_min": 10,
      "need_bind": "menu_open",
      "rect_alt": [
-      80,
+      51,
       800,
       0,
       0
@@ -2899,7 +2899,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_TITLE",
      "rect_alt": [
-      810,
+      758,
       200,
       0,
       0
@@ -2917,9 +2917,9 @@
      "color": "#00000000",
      "need_bind": "menu_open",
      "rect_alt": [
-      810,
+      758,
       240,
-      540,
+      631,
       3
      ]
     },
@@ -2936,7 +2936,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_SECTION_BEAMS",
      "rect_alt": [
-      810,
+      758,
       256,
       0,
       0
@@ -2954,9 +2954,9 @@
      "color": "#00000000",
      "need_bind": "menu_open",
      "rect_alt": [
-      810,
+      758,
       280,
-      240,
+      251,
       2
      ]
     },
@@ -2973,7 +2973,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_POWER_BEAM",
      "rect_alt": [
-      822,
+      770,
       300,
       0,
       0
@@ -2994,7 +2994,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_WIDE_BEAM",
      "rect_alt": [
-      822,
+      770,
       330,
       0,
       0
@@ -3015,7 +3015,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_WIDE_BEAM",
      "rect_alt": [
-      822,
+      770,
       330,
       0,
       0
@@ -3036,7 +3036,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_PLASMA_BEAM",
      "rect_alt": [
-      822,
+      770,
       360,
       0,
       0
@@ -3057,7 +3057,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_PLASMA_BEAM",
      "rect_alt": [
-      822,
+      770,
       360,
       0,
       0
@@ -3078,7 +3078,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_WAVE_BEAM",
      "rect_alt": [
-      822,
+      770,
       390,
       0,
       0
@@ -3099,7 +3099,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_WAVE_BEAM",
      "rect_alt": [
-      822,
+      770,
       390,
       0,
       0
@@ -3120,7 +3120,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_HYPER_BEAM",
      "rect_alt": [
-      822,
+      770,
       420,
       0,
       0
@@ -3141,7 +3141,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_HYPER_BEAM",
      "rect_alt": [
-      822,
+      770,
       420,
       0,
       0
@@ -3162,7 +3162,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_CHARGE_BEAM",
      "rect_alt": [
-      822,
+      770,
       450,
       0,
       0
@@ -3183,7 +3183,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_CHARGE_BEAM",
      "rect_alt": [
-      822,
+      770,
       450,
       0,
       0
@@ -3204,7 +3204,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_DIFUSSION_CHARGE",
      "rect_alt": [
-      822,
+      770,
       480,
       0,
       0
@@ -3225,7 +3225,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_DIFUSSION_CHARGE",
      "rect_alt": [
-      822,
+      770,
       480,
       0,
       0
@@ -3246,7 +3246,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_GRAPPLE_BEAM",
      "rect_alt": [
-      822,
+      770,
       510,
       0,
       0
@@ -3267,7 +3267,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_GRAPPLE_BEAM",
      "rect_alt": [
-      822,
+      770,
       510,
       0,
       0
@@ -3286,7 +3286,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_SECTION_MISSILE",
      "rect_alt": [
-      810,
+      758,
       554,
       0,
       0
@@ -3304,9 +3304,9 @@
      "color": "#00000000",
      "need_bind": "menu_open",
      "rect_alt": [
-      810,
+      758,
       578,
-      240,
+      251,
       2
      ]
     },
@@ -3323,7 +3323,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_MISSILE",
      "rect_alt": [
-      822,
+      770,
       598,
       0,
       0
@@ -3344,7 +3344,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_SUPER_MISSILE",
      "rect_alt": [
-      822,
+      770,
       628,
       0,
       0
@@ -3365,7 +3365,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_SUPER_MISSILE",
      "rect_alt": [
-      822,
+      770,
       628,
       0,
       0
@@ -3386,7 +3386,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_ICE_MISSILE",
      "rect_alt": [
-      822,
+      770,
       658,
       0,
       0
@@ -3407,7 +3407,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_ICE_MISSILE",
      "rect_alt": [
-      822,
+      770,
       658,
       0,
       0
@@ -3428,7 +3428,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_MULTI_LOCKON_MISSILE",
      "rect_alt": [
-      822,
+      770,
       688,
       0,
       0
@@ -3449,7 +3449,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_MULTI_LOCKON_MISSILE",
      "rect_alt": [
-      822,
+      770,
       688,
       0,
       0
@@ -3468,7 +3468,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_SECTION_BOMBS",
      "rect_alt": [
-      810,
+      758,
       732,
       0,
       0
@@ -3486,9 +3486,9 @@
      "color": "#00000000",
      "need_bind": "menu_open",
      "rect_alt": [
-      810,
+      758,
       756,
-      240,
+      251,
       2
      ]
     },
@@ -3507,7 +3507,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_BOMB",
      "rect_alt": [
-      822,
+      770,
       776,
       0,
       0
@@ -3528,7 +3528,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_BOMB",
      "rect_alt": [
-      822,
+      770,
       776,
       0,
       0
@@ -3549,7 +3549,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_LINE_BOMB",
      "rect_alt": [
-      822,
+      770,
       806,
       0,
       0
@@ -3570,7 +3570,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_LINE_BOMB",
      "rect_alt": [
-      822,
+      770,
       806,
       0,
       0
@@ -3591,7 +3591,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_POWER_BOMB",
      "rect_alt": [
-      822,
+      770,
       836,
       0,
       0
@@ -3612,7 +3612,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_POWER_BOMB",
      "rect_alt": [
-      822,
+      770,
       836,
       0,
       0
@@ -3631,7 +3631,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_SECTION_AEION",
      "rect_alt": [
-      1090,
+      1059,
       256,
       0,
       0
@@ -3649,9 +3649,9 @@
      "color": "#00000000",
      "need_bind": "menu_open",
      "rect_alt": [
-      1090,
+      1059,
       280,
-      240,
+      305,
       2
      ]
     },
@@ -3670,7 +3670,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_OPTICAL_CAMO",
      "rect_alt": [
-      1102,
+      1075,
       300,
       0,
       0
@@ -3691,7 +3691,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_OPTICAL_CAMO",
      "rect_alt": [
-      1102,
+      1075,
       300,
       0,
       0
@@ -3712,7 +3712,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_GHOST_DASH",
      "rect_alt": [
-      1102,
+      1075,
       330,
       0,
       0
@@ -3733,7 +3733,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_GHOST_DASH",
      "rect_alt": [
-      1102,
+      1075,
       330,
       0,
       0
@@ -3754,7 +3754,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_SONAR",
      "rect_alt": [
-      1102,
+      1075,
       360,
       0,
       0
@@ -3775,7 +3775,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_SONAR",
      "rect_alt": [
-      1102,
+      1075,
       360,
       0,
       0
@@ -3794,7 +3794,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_SECTION_SUIT",
      "rect_alt": [
-      1090,
+      1059,
       404,
       0,
       0
@@ -3812,9 +3812,9 @@
      "color": "#00000000",
      "need_bind": "menu_open",
      "rect_alt": [
-      1090,
+      1059,
       428,
-      240,
+      305,
       2
      ]
     },
@@ -3831,7 +3831,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_POWER_SUIT",
      "rect_alt": [
-      1102,
+      1075,
       448,
       0,
       0
@@ -3852,7 +3852,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_VARIA_SUIT",
      "rect_alt": [
-      1102,
+      1075,
       478,
       0,
       0
@@ -3873,7 +3873,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_VARIA_SUIT",
      "rect_alt": [
-      1102,
+      1075,
       478,
       0,
       0
@@ -3894,7 +3894,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_GRAVITY_SUIT",
      "rect_alt": [
-      1102,
+      1075,
       508,
       0,
       0
@@ -3915,7 +3915,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_GRAVITY_SUIT",
      "rect_alt": [
-      1102,
+      1075,
       508,
       0,
       0
@@ -3936,7 +3936,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_HYPER_SUIT",
      "rect_alt": [
-      1102,
+      1075,
       538,
       0,
       0
@@ -3957,7 +3957,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_HYPER_SUIT",
      "rect_alt": [
-      1102,
+      1075,
       538,
       0,
       0
@@ -3976,7 +3976,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_SECTION_MORPHBALL",
      "rect_alt": [
-      1090,
+      1059,
       582,
       0,
       0
@@ -3994,9 +3994,9 @@
      "color": "#00000000",
      "need_bind": "menu_open",
      "rect_alt": [
-      1090,
+      1059,
       606,
-      240,
+      305,
       2
      ]
     },
@@ -4015,7 +4015,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_MORPHBALL",
      "rect_alt": [
-      1102,
+      1075,
       626,
       0,
       0
@@ -4036,7 +4036,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_MORPHBALL",
      "rect_alt": [
-      1102,
+      1075,
       626,
       0,
       0
@@ -4055,7 +4055,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_SECTION_MISC",
      "rect_alt": [
-      1090,
+      1059,
       670,
       0,
       0
@@ -4073,9 +4073,9 @@
      "color": "#00000000",
      "need_bind": "menu_open",
      "rect_alt": [
-      1090,
+      1059,
       694,
-      240,
+      305,
       2
      ]
     },
@@ -4094,7 +4094,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_SPIDER_MAGNET",
      "rect_alt": [
-      1102,
+      1075,
       714,
       0,
       0
@@ -4115,7 +4115,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_SPIDER_MAGNET",
      "rect_alt": [
-      1102,
+      1075,
       714,
       0,
       0
@@ -4136,7 +4136,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_SPEED_BOOSTER",
      "rect_alt": [
-      1102,
+      1075,
       744,
       0,
       0
@@ -4157,7 +4157,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_SPEED_BOOSTER",
      "rect_alt": [
-      1102,
+      1075,
       744,
       0,
       0
@@ -4178,7 +4178,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_DOUBLE_JUMP",
      "rect_alt": [
-      1102,
+      1075,
       774,
       0,
       0
@@ -4199,7 +4199,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_DOUBLE_JUMP",
      "rect_alt": [
-      1102,
+      1075,
       774,
       0,
       0
@@ -4220,7 +4220,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_SPACE_JUMP",
      "rect_alt": [
-      1102,
+      1075,
       804,
       0,
       0
@@ -4241,7 +4241,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_SPACE_JUMP",
      "rect_alt": [
-      1102,
+      1075,
       804,
       0,
       0
@@ -4262,7 +4262,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_SCREW_ATTACK",
      "rect_alt": [
-      1102,
+      1075,
       834,
       0,
       0
@@ -4283,7 +4283,7 @@
      "need_bind": "menu_open",
      "bind_text": "loc:GUI_SAMUSMENU_NAME_SCREW_ATTACK",
      "rect_alt": [
-      1102,
+      1075,
       834,
       0,
       0

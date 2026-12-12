@@ -20506,9 +20506,9 @@
           ],
           "need_bind": "cur.ok",
           "rect_alt": [
-            43,
+            104,
             210,
-            663,
+            573,
             114
           ]
         },
@@ -20530,9 +20530,9 @@
           ],
           "need_bind": "cur.ok",
           "rect_alt": [
-            38,
+            94,
             204,
-            663,
+            579,
             114
           ]
         },
@@ -20548,7 +20548,7 @@
           "tint": "#FFF4D9B4",
           "need_bind": "cur.ok",
           "rect_alt": [
-            55,
+            116,
             222,
             80,
             80
@@ -20565,7 +20565,7 @@
           "src": "module:ci/bg052/on@88",
           "need_bind": "cur.ok",
           "rect_alt": [
-            59,
+            120,
             226,
             72,
             72
@@ -20584,7 +20584,7 @@
           "color": "#FF4A5468",
           "need_bind": "cur.ok",
           "rect_alt": [
-            199,
+            216,
             212,
             300,
             30
@@ -20604,9 +20604,9 @@
           "bind_text": "hm.co",
           "need_bind": "cur.ok",
           "rect_alt": [
-            155,
+            216,
             248,
-            515,
+            420,
             40
           ]
         },
@@ -20628,9 +20628,9 @@
           ],
           "need_bind": "cur.ok",
           "rect_alt": [
-            173,
+            216,
             292,
-            503,
+            435,
             16
           ]
         },
@@ -20656,9 +20656,9 @@
           "frame": 0,
           "need_bind": "cur.ok",
           "rect_alt": [
-            173,
+            216,
             292,
-            503,
+            435,
             16
           ]
         },
@@ -20680,9 +20680,9 @@
           ],
           "need_bind": "cur.ok",
           "rect_alt": [
-            743,
+            709,
             210,
-            664,
+            648,
             114
           ]
         },
@@ -20705,9 +20705,9 @@
           "on_tap": "go:rlog",
           "need_bind": "cur.ok",
           "rect_alt": [
-            739,
+            705,
             204,
-            663,
+            641,
             114
           ]
         },
@@ -20723,7 +20723,7 @@
           "tint": "#FFF4D9B4",
           "need_bind": "cur.ok",
           "rect_alt": [
-            755,
+            722,
             222,
             80,
             80
@@ -20740,7 +20740,7 @@
           "src": "module:p/pikachuu@80",
           "need_bind": "cur.ok",
           "rect_alt": [
-            759,
+            726,
             226,
             72,
             72
@@ -20759,7 +20759,7 @@
           "color": "#FF4A5468",
           "need_bind": "cur.ok",
           "rect_alt": [
-            899,
+            825,
             212,
             300,
             30
@@ -20779,9 +20779,9 @@
           "bind_text": "hm.mt",
           "need_bind": "cur.ok",
           "rect_alt": [
-            855,
+            825,
             248,
-            516,
+            420,
             40
           ]
         },
@@ -20803,9 +20803,9 @@
           ],
           "need_bind": "cur.ok",
           "rect_alt": [
-            874,
+            825,
             292,
-            502,
+            504,
             16
           ]
         },
@@ -20831,9 +20831,9 @@
           "frame": 0,
           "need_bind": "cur.ok",
           "rect_alt": [
-            874,
+            825,
             292,
-            502,
+            504,
             16
           ]
         },
@@ -20855,9 +20855,9 @@
           ],
           "need_bind": "!cur.ok",
           "rect_alt": [
-            43,
+            104,
             40,
-            663,
+            573,
             114
           ]
         },
@@ -20879,9 +20879,9 @@
           ],
           "need_bind": "!cur.ok",
           "rect_alt": [
-            38,
+            94,
             34,
-            663,
+            579,
             114
           ]
         },
@@ -20897,7 +20897,7 @@
           "tint": "#FFF4D9B4",
           "need_bind": "!cur.ok",
           "rect_alt": [
-            60,
+            116,
             52,
             80,
             80
@@ -20914,7 +20914,7 @@
           "src": "module:ci/bg052/on@88",
           "need_bind": "!cur.ok",
           "rect_alt": [
-            64,
+            120,
             56,
             72,
             72
@@ -20933,7 +20933,7 @@
           "color": "#FF4A5468",
           "need_bind": "!cur.ok",
           "rect_alt": [
-            199,
+            216,
             48,
             300,
             30
@@ -20953,9 +20953,9 @@
           "bind_text": "hm.co",
           "need_bind": "!cur.ok",
           "rect_alt": [
-            155,
+            216,
             78,
-            515,
+            420,
             40
           ]
         },
@@ -20977,9 +20977,9 @@
           ],
           "need_bind": "!cur.ok",
           "rect_alt": [
-            173,
+            216,
             122,
-            503,
+            435,
             16
           ]
         },
@@ -21005,9 +21005,9 @@
           "frame": 0,
           "need_bind": "!cur.ok",
           "rect_alt": [
-            173,
+            216,
             122,
-            503,
+            435,
             16
           ]
         },
@@ -21029,9 +21029,9 @@
           ],
           "need_bind": "!cur.ok",
           "rect_alt": [
-            743,
+            709,
             40,
-            664,
+            648,
             114
           ]
         },
@@ -21054,9 +21054,9 @@
           "on_tap": "go:rlog",
           "need_bind": "!cur.ok",
           "rect_alt": [
-            739,
+            705,
             34,
-            663,
+            641,
             114
           ]
         },
@@ -21072,7 +21072,7 @@
           "tint": "#FFF4D9B4",
           "need_bind": "!cur.ok",
           "rect_alt": [
-            755,
+            722,
             52,
             80,
             80
@@ -21089,7 +21089,7 @@
           "src": "module:p/pikachuu@80",
           "need_bind": "!cur.ok",
           "rect_alt": [
-            759,
+            726,
             56,
             72,
             72
@@ -21108,7 +21108,7 @@
           "color": "#FF4A5468",
           "need_bind": "!cur.ok",
           "rect_alt": [
-            899,
+            825,
             42,
             300,
             30
@@ -21128,9 +21128,9 @@
           "bind_text": "hm.mt",
           "need_bind": "!cur.ok",
           "rect_alt": [
-            855,
+            825,
             78,
-            516,
+            420,
             40
           ]
         },
@@ -21152,9 +21152,9 @@
           ],
           "need_bind": "!cur.ok",
           "rect_alt": [
-            874,
+            825,
             122,
-            502,
+            504,
             16
           ]
         },
@@ -21180,9 +21180,9 @@
           "frame": 0,
           "need_bind": "!cur.ok",
           "rect_alt": [
-            874,
+            825,
             122,
-            502,
+            504,
             16
           ]
         },
@@ -21204,9 +21204,9 @@
           ],
           "need_bind": "cur.ok",
           "rect_alt": [
-            43,
+            104,
             338,
-            1364,
+            1253,
             206
           ]
         },
@@ -21228,9 +21228,9 @@
           ],
           "need_bind": "cur.ok",
           "rect_alt": [
-            38,
+            94,
             332,
-            1364,
+            1252,
             206
           ]
         },
@@ -21247,7 +21247,7 @@
           "color": "#FF4A5468",
           "need_bind": "cur.ok",
           "rect_alt": [
-            65,
+            127,
             342,
             300,
             30
@@ -21268,7 +21268,7 @@
           "bind_text": "tm.cnt",
           "need_bind": "cur.ok",
           "rect_alt": [
-            1379,
+            1328,
             342,
             280,
             30
@@ -21288,12 +21288,12 @@
           "wrap_width": 1100,
           "need_bind": "tm.no1",
           "rect_alt": [
-            65,
+            131,
             410,
-            1296,
+            1100,
             60
           ],
-          "wrap_width_alt": 1296
+          "wrap_width_alt": 1106
         },
         {
           "type": "image",
@@ -21313,7 +21313,7 @@
           "repeat_dx": 187,
           "repeat_row_dy": 0,
           "rect_alt": [
-            174,
+            142,
             376,
             120,
             120
@@ -21336,7 +21336,7 @@
           "repeat_dx": 187,
           "repeat_row_dy": 0,
           "rect_alt": [
-            159,
+            127,
             361,
             150,
             150
@@ -21359,7 +21359,7 @@
           "repeat_dx": 187,
           "repeat_row_dy": 0,
           "rect_alt": [
-            186,
+            154,
             388,
             96,
             96
@@ -21387,7 +21387,7 @@
           "repeat_dx": 187,
           "repeat_row_dy": 0,
           "rect_alt": [
-            234,
+            202,
             500,
             180,
             28
@@ -21411,9 +21411,9 @@
           ],
           "need_bind": "!cur.ok",
           "rect_alt": [
-            43,
+            104,
             174,
-            1364,
+            1253,
             370
           ]
         },
@@ -21435,9 +21435,9 @@
           ],
           "need_bind": "!cur.ok",
           "rect_alt": [
-            38,
+            94,
             168,
-            1364,
+            1252,
             370
           ]
         },
@@ -21454,7 +21454,7 @@
           "color": "#FF4A5468",
           "need_bind": "!cur.ok",
           "rect_alt": [
-            64,
+            127,
             178,
             300,
             30
@@ -21475,7 +21475,7 @@
           "bind_text": "tm.cnt",
           "need_bind": "!cur.ok",
           "rect_alt": [
-            1378,
+            1328,
             178,
             280,
             30
@@ -21495,12 +21495,12 @@
           "wrap_width": 1100,
           "need_bind": "tm.no2",
           "rect_alt": [
-            65,
+            131,
             320,
-            1296,
+            1100,
             60
           ],
-          "wrap_width_alt": 1296
+          "wrap_width_alt": 1106
         },
         {
           "type": "image",
@@ -21520,7 +21520,7 @@
           "repeat_dx": 187,
           "repeat_row_dy": 0,
           "rect_alt": [
-            99,
+            118,
             254,
             168,
             168
@@ -21543,7 +21543,7 @@
           "repeat_dx": 187,
           "repeat_row_dy": 0,
           "rect_alt": [
-            93,
+            112,
             248,
             180,
             180
@@ -21566,7 +21566,7 @@
           "repeat_dx": 187,
           "repeat_row_dy": 0,
           "rect_alt": [
-            111,
+            130,
             266,
             144,
             144
@@ -21594,7 +21594,7 @@
           "repeat_dx": 187,
           "repeat_row_dy": 0,
           "rect_alt": [
-            234,
+            202,
             438,
             180,
             28
@@ -21617,9 +21617,9 @@
             30
           ],
           "rect_alt": [
-            43,
+            104,
             556,
-            1364,
+            1253,
             236
           ]
         },
@@ -21640,9 +21640,9 @@
             22
           ],
           "rect_alt": [
-            38,
+            94,
             550,
-            1364,
+            1252,
             236
           ]
         },
@@ -21665,9 +21665,9 @@
           "on_tap": "go:bag",
           "need_bind": "bg.ok",
           "rect_alt": [
-            38,
+            94,
             550,
-            1364,
+            1252,
             236
           ]
         },
@@ -21683,7 +21683,7 @@
           "text_scale": 5,
           "color": "#FF4A5468",
           "rect_alt": [
-            65,
+            168,
             560,
             300,
             30
@@ -21704,7 +21704,7 @@
           "bind_text": "bg.cnt",
           "need_bind": "bg.ok",
           "rect_alt": [
-            1379,
+            1321,
             560,
             280,
             30
@@ -21724,12 +21724,11 @@
           "wrap_width": 1100,
           "need_bind": "!bg.ok",
           "rect_alt": [
-            65,
+            168,
             640,
-            1296,
+            1100,
             60
-          ],
-          "wrap_width_alt": 1296
+          ]
         },
         {
           "type": "label",
@@ -21745,12 +21744,11 @@
           "wrap_width": 1100,
           "need_bind": "bg.empty",
           "rect_alt": [
-            65,
+            168,
             640,
-            1296,
+            1100,
             60
-          ],
-          "wrap_width_alt": 1296
+          ]
         },
         {
           "type": "image",
@@ -21774,7 +21772,7 @@
           "repeat_dx": 386,
           "repeat_row_dy": 46,
           "rect_alt": [
-            153,
+            158,
             600,
             372,
             40
@@ -21795,7 +21793,7 @@
           "repeat_dx": 386,
           "repeat_row_dy": 46,
           "rect_alt": [
-            155,
+            160,
             603,
             34,
             34
@@ -21822,7 +21820,7 @@
           "repeat_dx": 386,
           "repeat_row_dy": 46,
           "rect_alt": [
-            195,
+            200,
             606,
             214,
             28
@@ -21847,7 +21845,7 @@
           "repeat_dx": 386,
           "repeat_row_dy": 46,
           "rect_alt": [
-            509,
+            514,
             606,
             86,
             28
@@ -21872,9 +21870,9 @@
           "on_tap": "go:bag",
           "need_bind": "bg.more",
           "rect_alt": [
-            958,
+            930,
             738,
-            435,
+            372,
             40
           ]
         },
@@ -21893,7 +21891,7 @@
           "bind_text": "bg.moretxt",
           "need_bind": "bg.more",
           "rect_alt": [
-            1176,
+            1116,
             748,
             372,
             28
@@ -21916,9 +21914,9 @@
             30
           ],
           "rect_alt": [
-            43,
+            104,
             810,
-            663,
+            573,
             108
           ]
         },
@@ -21940,9 +21938,9 @@
           ],
           "on_tap": "go:camps_1",
           "rect_alt": [
-            38,
+            94,
             804,
-            663,
+            579,
             108
           ]
         },
@@ -21957,9 +21955,9 @@
           "src": "file:ui/cell.png",
           "tint": "#FFE9DFC6",
           "rect_alt": [
-            47,
+            108,
             812,
-            176,
+            150,
             92
           ]
         },
@@ -21974,9 +21972,9 @@
           "src": "module:tl/bg045",
           "on_tap": "go:camps_1",
           "rect_alt": [
-            47,
+            108,
             812,
-            176,
+            150,
             92
           ]
         },
@@ -21995,11 +21993,12 @@
           "fit_text": true,
           "text_min_scale": 5,
           "rect_alt": [
-            269,
+            276,
             820,
             300,
             40
-          ]
+          ],
+          "wrap_width_alt": 304
         },
         {
           "type": "label",
@@ -22016,11 +22015,12 @@
           "fit_text": true,
           "text_min_scale": 3,
           "rect_alt": [
-            271,
+            278,
             868,
             300,
             30
-          ]
+          ],
+          "wrap_width_alt": 304
         },
         {
           "type": "image",
@@ -22040,9 +22040,9 @@
           ],
           "on_tap": "go:camps_1",
           "rect_alt": [
-            626,
+            596,
             826,
-            56,
+            57,
             56
           ]
         },
@@ -22057,7 +22057,7 @@
           "src": "file:ui/chev_r.png",
           "tint": "#FFFFFCF3",
           "rect_alt": [
-            636,
+            606,
             836,
             36,
             36
@@ -22080,9 +22080,9 @@
             30
           ],
           "rect_alt": [
-            743,
+            709,
             810,
-            664,
+            648,
             108
           ]
         },
@@ -22104,9 +22104,9 @@
           ],
           "on_tap": "go:dungeons_1",
           "rect_alt": [
-            739,
+            705,
             804,
-            663,
+            641,
             108
           ]
         },
@@ -22121,9 +22121,9 @@
           "src": "file:ui/cell.png",
           "tint": "#FFE9DFC6",
           "rect_alt": [
-            748,
+            713,
             812,
-            175,
+            150,
             92
           ]
         },
@@ -22138,9 +22138,9 @@
           "src": "module:tl/bg031",
           "on_tap": "go:dungeons_1",
           "rect_alt": [
-            748,
+            713,
             812,
-            175,
+            150,
             92
           ]
         },
@@ -22159,11 +22159,12 @@
           "fit_text": true,
           "text_min_scale": 5,
           "rect_alt": [
-            969,
+            885,
             820,
             300,
             40
-          ]
+          ],
+          "wrap_width_alt": 360
         },
         {
           "type": "label",
@@ -22180,11 +22181,12 @@
           "fit_text": true,
           "text_min_scale": 3,
           "rect_alt": [
-            972,
+            887,
             868,
             300,
             30
-          ]
+          ],
+          "wrap_width_alt": 360
         },
         {
           "type": "image",
@@ -22204,9 +22206,9 @@
           ],
           "on_tap": "go:dungeons_1",
           "rect_alt": [
-            1327,
+            1264,
             826,
-            56,
+            67,
             56
           ]
         },
@@ -22221,7 +22223,7 @@
           "src": "file:ui/chev_r.png",
           "tint": "#FFFFFCF3",
           "rect_alt": [
-            1337,
+            1280,
             836,
             36,
             36
@@ -22245,9 +22247,9 @@
           ],
           "need_bind": "cur.ok",
           "rect_alt": [
-            43,
+            104,
             64,
-            1354,
+            1232,
             120
           ]
         },
@@ -22262,9 +22264,9 @@
           "src_bind": "cur.st",
           "need_bind": "cur.ok",
           "rect_alt": [
-            43,
+            104,
             64,
-            1354,
+            1232,
             120
           ]
         },
@@ -22287,9 +22289,9 @@
           "need_bind": "cur.ok",
           "on_tap": "m:ocur",
           "rect_alt": [
-            43,
+            104,
             64,
-            1354,
+            1232,
             120
           ]
         },
@@ -22311,9 +22313,9 @@
           ],
           "need_bind": "cur.ok",
           "rect_alt": [
-            78,
+            139,
             38,
-            292,
+            250,
             52
           ]
         },
@@ -22331,7 +22333,7 @@
           "align": "center",
           "need_bind": "cur.ok",
           "rect_alt": [
-            224,
+            264,
             54,
             250,
             34
@@ -22353,12 +22355,12 @@
           "bind_text": "cur.name",
           "need_bind": "cur.ok",
           "rect_alt": [
-            79,
+            142,
             100,
-            1054,
+            860,
             50
           ],
-          "wrap_width_alt": 1054
+          "wrap_width_alt": 918
         },
         {
           "type": "label",
@@ -22373,9 +22375,9 @@
           "color": "#FF4A5468",
           "need_bind": "cur.ok",
           "rect_alt": [
-            81,
+            145,
             148,
-            1054,
+            860,
             30
           ]
         },
@@ -22391,7 +22393,7 @@
           "tint": "#FF24324A",
           "need_bind": "cur.ok",
           "rect_alt": [
-            1250,
+            1189,
             76,
             100,
             100
@@ -22411,7 +22413,7 @@
           "align": "center",
           "need_bind": "cur.ok",
           "rect_alt": [
-            1288,
+            1239,
             86,
             100,
             24
@@ -22435,7 +22437,7 @@
           "bind_text": "dng.floort",
           "need_bind": "cur.ok",
           "rect_alt": [
-            1287,
+            1239,
             112,
             100,
             52
@@ -22459,9 +22461,9 @@
           ],
           "on_tap": "open_settings",
           "rect_alt": [
-            43,
+            104,
             940,
-            668,
+            577,
             84
           ]
         },
@@ -22478,7 +22480,7 @@
           "color": "#FF24324A",
           "align": "center",
           "rect_alt": [
-            377,
+            392,
             964,
             572,
             40
@@ -22502,9 +22504,9 @@
           ],
           "on_tap": "go:wmail",
           "rect_alt": [
-            729,
+            697,
             940,
-            668,
+            639,
             84
           ]
         },
@@ -22521,7 +22523,7 @@
           "color": "#FF24324A",
           "align": "center",
           "rect_alt": [
-            1063,
+            1016,
             964,
             572,
             40
@@ -22558,7 +22560,7 @@
           "align": "center",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            129,
             380,
             1120,
             90
@@ -22581,12 +22583,12 @@
           "bind_text": "module_error_message",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            94,
             490,
             1120,
             200
           ],
-          "wrap_width_alt": 1316
+          "wrap_width_alt": 1189
         }
       ]
     },
@@ -22643,9 +22645,9 @@
             26
           ],
           "rect_alt": [
-            24,
+            124,
             22,
-            1392,
+            1192,
             150
           ]
         },
@@ -22665,7 +22667,13 @@
             30,
             30
           ],
-          "on_tap": "go:home"
+          "on_tap": "go:home",
+          "rect_alt": [
+            146,
+            44,
+            106,
+            106
+          ]
         },
         {
           "type": "image",
@@ -22676,7 +22684,13 @@
             56
           ],
           "src": "file:ui/chev_l.png",
-          "on_tap": "go:home"
+          "on_tap": "go:home",
+          "rect_alt": [
+            171,
+            69,
+            56,
+            56
+          ]
         },
         {
           "type": "label",
@@ -22693,12 +22707,11 @@
           "fit_text": true,
           "text_min_scale": 7,
           "rect_alt": [
-            176,
+            276,
             66,
-            960,
+            760,
             60
-          ],
-          "wrap_width_alt": 960
+          ]
         },
         {
           "type": "value",
@@ -22716,7 +22729,7 @@
           "max_sep": " / ",
           "suffix": " owned",
           "rect_alt": [
-            1390,
+            1290,
             74,
             330,
             50
@@ -22733,7 +22746,13 @@
           "text": "Reading your game data…",
           "text_scale": 7,
           "color": "#FF4A5468",
-          "need_bind": "db.wait"
+          "need_bind": "db.wait",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            40
+          ]
         },
         {
           "type": "label",
@@ -22747,7 +22766,13 @@
           "text_scale": 7,
           "color": "#FF4A5468",
           "wrap_width": 1160,
-          "need_bind": "db.fail"
+          "need_bind": "db.fail",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            120
+          ]
         },
         {
           "type": "label",
@@ -22761,7 +22786,13 @@
           "text_scale": 7,
           "color": "#FF4A5468",
           "wrap_width": 1160,
-          "need_bind": "!rtdx.live"
+          "need_bind": "!rtdx.live",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            120
+          ]
         },
         {
           "type": "image",
@@ -22989,9 +23020,9 @@
           ],
           "on_tap": "go:camps_2",
           "rect_alt": [
-            1066,
+            1016,
             996,
-            350,
+            300,
             72
           ]
         },
@@ -23007,9 +23038,9 @@
           "text_scale": 7,
           "color": "#FF24324A",
           "rect_alt": [
-            1096,
+            1046,
             1014,
-            250,
+            200,
             40
           ]
         },
@@ -23024,7 +23055,7 @@
           "src": "file:ui/chev_r.png",
           "tint": "#FF24324A",
           "rect_alt": [
-            1354,
+            1254,
             1012,
             40,
             40
@@ -23080,7 +23111,7 @@
           "align": "center",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            160,
             380,
             1120,
             90
@@ -23103,11 +23134,12 @@
           "bind_text": "module_error_message",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            110,
             490,
             1120,
             200
-          ]
+          ],
+          "wrap_width_alt": 1220
         }
       ]
     },
@@ -23164,9 +23196,9 @@
             26
           ],
           "rect_alt": [
-            24,
+            124,
             22,
-            1392,
+            1192,
             150
           ]
         },
@@ -23186,7 +23218,13 @@
             30,
             30
           ],
-          "on_tap": "go:home"
+          "on_tap": "go:home",
+          "rect_alt": [
+            146,
+            44,
+            106,
+            106
+          ]
         },
         {
           "type": "image",
@@ -23197,7 +23235,13 @@
             56
           ],
           "src": "file:ui/chev_l.png",
-          "on_tap": "go:home"
+          "on_tap": "go:home",
+          "rect_alt": [
+            171,
+            69,
+            56,
+            56
+          ]
         },
         {
           "type": "label",
@@ -23214,12 +23258,11 @@
           "fit_text": true,
           "text_min_scale": 7,
           "rect_alt": [
-            176,
+            276,
             66,
-            960,
+            760,
             60
-          ],
-          "wrap_width_alt": 960
+          ]
         },
         {
           "type": "value",
@@ -23237,7 +23280,7 @@
           "max_sep": " / ",
           "suffix": " owned",
           "rect_alt": [
-            1390,
+            1290,
             74,
             330,
             50
@@ -23254,7 +23297,13 @@
           "text": "Reading your game data…",
           "text_scale": 7,
           "color": "#FF4A5468",
-          "need_bind": "db.wait"
+          "need_bind": "db.wait",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            40
+          ]
         },
         {
           "type": "label",
@@ -23268,7 +23317,13 @@
           "text_scale": 7,
           "color": "#FF4A5468",
           "wrap_width": 1160,
-          "need_bind": "db.fail"
+          "need_bind": "db.fail",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            120
+          ]
         },
         {
           "type": "label",
@@ -23282,7 +23337,13 @@
           "text_scale": 7,
           "color": "#FF4A5468",
           "wrap_width": 1160,
-          "need_bind": "!rtdx.live"
+          "need_bind": "!rtdx.live",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            120
+          ]
         },
         {
           "type": "image",
@@ -23510,9 +23571,9 @@
           ],
           "on_tap": "go:camps_1",
           "rect_alt": [
-            24,
+            124,
             996,
-            350,
+            300,
             72
           ]
         },
@@ -23525,7 +23586,13 @@
             40
           ],
           "src": "file:ui/chev_l.png",
-          "tint": "#FF24324A"
+          "tint": "#FF24324A",
+          "rect_alt": [
+            146,
+            1012,
+            40,
+            40
+          ]
         },
         {
           "type": "label",
@@ -23539,9 +23606,9 @@
           "text_scale": 7,
           "color": "#FF24324A",
           "rect_alt": [
-            96,
+            196,
             1014,
-            250,
+            200,
             40
           ]
         },
@@ -23563,9 +23630,9 @@
           ],
           "on_tap": "go:camps_3",
           "rect_alt": [
-            1066,
+            1016,
             996,
-            350,
+            300,
             72
           ]
         },
@@ -23581,9 +23648,9 @@
           "text_scale": 7,
           "color": "#FF24324A",
           "rect_alt": [
-            1096,
+            1046,
             1014,
-            250,
+            200,
             40
           ]
         },
@@ -23598,7 +23665,7 @@
           "src": "file:ui/chev_r.png",
           "tint": "#FF24324A",
           "rect_alt": [
-            1354,
+            1254,
             1012,
             40,
             40
@@ -23654,7 +23721,7 @@
           "align": "center",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            160,
             380,
             1120,
             90
@@ -23677,11 +23744,12 @@
           "bind_text": "module_error_message",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            110,
             490,
             1120,
             200
-          ]
+          ],
+          "wrap_width_alt": 1220
         }
       ]
     },
@@ -23738,9 +23806,9 @@
             26
           ],
           "rect_alt": [
-            24,
+            124,
             22,
-            1392,
+            1192,
             150
           ]
         },
@@ -23760,7 +23828,13 @@
             30,
             30
           ],
-          "on_tap": "go:home"
+          "on_tap": "go:home",
+          "rect_alt": [
+            146,
+            44,
+            106,
+            106
+          ]
         },
         {
           "type": "image",
@@ -23771,7 +23845,13 @@
             56
           ],
           "src": "file:ui/chev_l.png",
-          "on_tap": "go:home"
+          "on_tap": "go:home",
+          "rect_alt": [
+            171,
+            69,
+            56,
+            56
+          ]
         },
         {
           "type": "label",
@@ -23788,12 +23868,11 @@
           "fit_text": true,
           "text_min_scale": 7,
           "rect_alt": [
-            176,
+            276,
             66,
-            960,
+            760,
             60
-          ],
-          "wrap_width_alt": 960
+          ]
         },
         {
           "type": "value",
@@ -23811,7 +23890,7 @@
           "max_sep": " / ",
           "suffix": " owned",
           "rect_alt": [
-            1390,
+            1290,
             74,
             330,
             50
@@ -23828,7 +23907,13 @@
           "text": "Reading your game data…",
           "text_scale": 7,
           "color": "#FF4A5468",
-          "need_bind": "db.wait"
+          "need_bind": "db.wait",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            40
+          ]
         },
         {
           "type": "label",
@@ -23842,7 +23927,13 @@
           "text_scale": 7,
           "color": "#FF4A5468",
           "wrap_width": 1160,
-          "need_bind": "db.fail"
+          "need_bind": "db.fail",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            120
+          ]
         },
         {
           "type": "label",
@@ -23856,7 +23947,13 @@
           "text_scale": 7,
           "color": "#FF4A5468",
           "wrap_width": 1160,
-          "need_bind": "!rtdx.live"
+          "need_bind": "!rtdx.live",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            120
+          ]
         },
         {
           "type": "image",
@@ -24084,9 +24181,9 @@
           ],
           "on_tap": "go:camps_2",
           "rect_alt": [
-            24,
+            124,
             996,
-            350,
+            300,
             72
           ]
         },
@@ -24099,7 +24196,13 @@
             40
           ],
           "src": "file:ui/chev_l.png",
-          "tint": "#FF24324A"
+          "tint": "#FF24324A",
+          "rect_alt": [
+            146,
+            1012,
+            40,
+            40
+          ]
         },
         {
           "type": "label",
@@ -24113,9 +24216,9 @@
           "text_scale": 7,
           "color": "#FF24324A",
           "rect_alt": [
-            96,
+            196,
             1014,
-            250,
+            200,
             40
           ]
         },
@@ -24137,9 +24240,9 @@
           ],
           "on_tap": "go:camps_4",
           "rect_alt": [
-            1066,
+            1016,
             996,
-            350,
+            300,
             72
           ]
         },
@@ -24155,9 +24258,9 @@
           "text_scale": 7,
           "color": "#FF24324A",
           "rect_alt": [
-            1096,
+            1046,
             1014,
-            250,
+            200,
             40
           ]
         },
@@ -24172,7 +24275,7 @@
           "src": "file:ui/chev_r.png",
           "tint": "#FF24324A",
           "rect_alt": [
-            1354,
+            1254,
             1012,
             40,
             40
@@ -24228,7 +24331,7 @@
           "align": "center",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            160,
             380,
             1120,
             90
@@ -24251,11 +24354,12 @@
           "bind_text": "module_error_message",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            110,
             490,
             1120,
             200
-          ]
+          ],
+          "wrap_width_alt": 1220
         }
       ]
     },
@@ -24312,9 +24416,9 @@
             26
           ],
           "rect_alt": [
-            24,
+            124,
             22,
-            1392,
+            1192,
             150
           ]
         },
@@ -24334,7 +24438,13 @@
             30,
             30
           ],
-          "on_tap": "go:home"
+          "on_tap": "go:home",
+          "rect_alt": [
+            146,
+            44,
+            106,
+            106
+          ]
         },
         {
           "type": "image",
@@ -24345,7 +24455,13 @@
             56
           ],
           "src": "file:ui/chev_l.png",
-          "on_tap": "go:home"
+          "on_tap": "go:home",
+          "rect_alt": [
+            171,
+            69,
+            56,
+            56
+          ]
         },
         {
           "type": "label",
@@ -24362,12 +24478,11 @@
           "fit_text": true,
           "text_min_scale": 7,
           "rect_alt": [
-            176,
+            276,
             66,
-            960,
+            760,
             60
-          ],
-          "wrap_width_alt": 960
+          ]
         },
         {
           "type": "value",
@@ -24385,7 +24500,7 @@
           "max_sep": " / ",
           "suffix": " owned",
           "rect_alt": [
-            1390,
+            1290,
             74,
             330,
             50
@@ -24402,7 +24517,13 @@
           "text": "Reading your game data…",
           "text_scale": 7,
           "color": "#FF4A5468",
-          "need_bind": "db.wait"
+          "need_bind": "db.wait",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            40
+          ]
         },
         {
           "type": "label",
@@ -24416,7 +24537,13 @@
           "text_scale": 7,
           "color": "#FF4A5468",
           "wrap_width": 1160,
-          "need_bind": "db.fail"
+          "need_bind": "db.fail",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            120
+          ]
         },
         {
           "type": "label",
@@ -24430,7 +24557,13 @@
           "text_scale": 7,
           "color": "#FF4A5468",
           "wrap_width": 1160,
-          "need_bind": "!rtdx.live"
+          "need_bind": "!rtdx.live",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            120
+          ]
         },
         {
           "type": "image",
@@ -24658,9 +24791,9 @@
           ],
           "on_tap": "go:camps_3",
           "rect_alt": [
-            24,
+            124,
             996,
-            350,
+            300,
             72
           ]
         },
@@ -24673,7 +24806,13 @@
             40
           ],
           "src": "file:ui/chev_l.png",
-          "tint": "#FF24324A"
+          "tint": "#FF24324A",
+          "rect_alt": [
+            146,
+            1012,
+            40,
+            40
+          ]
         },
         {
           "type": "label",
@@ -24687,9 +24826,9 @@
           "text_scale": 7,
           "color": "#FF24324A",
           "rect_alt": [
-            96,
+            196,
             1014,
-            250,
+            200,
             40
           ]
         },
@@ -24711,9 +24850,9 @@
           ],
           "on_tap": "go:camps_5",
           "rect_alt": [
-            1066,
+            1016,
             996,
-            350,
+            300,
             72
           ]
         },
@@ -24729,9 +24868,9 @@
           "text_scale": 7,
           "color": "#FF24324A",
           "rect_alt": [
-            1096,
+            1046,
             1014,
-            250,
+            200,
             40
           ]
         },
@@ -24746,7 +24885,7 @@
           "src": "file:ui/chev_r.png",
           "tint": "#FF24324A",
           "rect_alt": [
-            1354,
+            1254,
             1012,
             40,
             40
@@ -24802,7 +24941,7 @@
           "align": "center",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            160,
             380,
             1120,
             90
@@ -24825,11 +24964,12 @@
           "bind_text": "module_error_message",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            110,
             490,
             1120,
             200
-          ]
+          ],
+          "wrap_width_alt": 1220
         }
       ]
     },
@@ -24886,9 +25026,9 @@
             26
           ],
           "rect_alt": [
-            24,
+            124,
             22,
-            1392,
+            1192,
             150
           ]
         },
@@ -24908,7 +25048,13 @@
             30,
             30
           ],
-          "on_tap": "go:home"
+          "on_tap": "go:home",
+          "rect_alt": [
+            146,
+            44,
+            106,
+            106
+          ]
         },
         {
           "type": "image",
@@ -24919,7 +25065,13 @@
             56
           ],
           "src": "file:ui/chev_l.png",
-          "on_tap": "go:home"
+          "on_tap": "go:home",
+          "rect_alt": [
+            171,
+            69,
+            56,
+            56
+          ]
         },
         {
           "type": "label",
@@ -24936,12 +25088,11 @@
           "fit_text": true,
           "text_min_scale": 7,
           "rect_alt": [
-            176,
+            276,
             66,
-            960,
+            760,
             60
-          ],
-          "wrap_width_alt": 960
+          ]
         },
         {
           "type": "value",
@@ -24959,7 +25110,7 @@
           "max_sep": " / ",
           "suffix": " owned",
           "rect_alt": [
-            1390,
+            1290,
             74,
             330,
             50
@@ -24976,7 +25127,13 @@
           "text": "Reading your game data…",
           "text_scale": 7,
           "color": "#FF4A5468",
-          "need_bind": "db.wait"
+          "need_bind": "db.wait",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            40
+          ]
         },
         {
           "type": "label",
@@ -24990,7 +25147,13 @@
           "text_scale": 7,
           "color": "#FF4A5468",
           "wrap_width": 1160,
-          "need_bind": "db.fail"
+          "need_bind": "db.fail",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            120
+          ]
         },
         {
           "type": "label",
@@ -25004,7 +25167,13 @@
           "text_scale": 7,
           "color": "#FF4A5468",
           "wrap_width": 1160,
-          "need_bind": "!rtdx.live"
+          "need_bind": "!rtdx.live",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            120
+          ]
         },
         {
           "type": "image",
@@ -25232,9 +25401,9 @@
           ],
           "on_tap": "go:camps_4",
           "rect_alt": [
-            24,
+            124,
             996,
-            350,
+            300,
             72
           ]
         },
@@ -25247,7 +25416,13 @@
             40
           ],
           "src": "file:ui/chev_l.png",
-          "tint": "#FF24324A"
+          "tint": "#FF24324A",
+          "rect_alt": [
+            146,
+            1012,
+            40,
+            40
+          ]
         },
         {
           "type": "label",
@@ -25261,9 +25436,9 @@
           "text_scale": 7,
           "color": "#FF24324A",
           "rect_alt": [
-            96,
+            196,
             1014,
-            250,
+            200,
             40
           ]
         },
@@ -25317,7 +25492,7 @@
           "align": "center",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            160,
             380,
             1120,
             90
@@ -25340,11 +25515,12 @@
           "bind_text": "module_error_message",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            110,
             490,
             1120,
             200
-          ]
+          ],
+          "wrap_width_alt": 1220
         }
       ]
     },
@@ -25555,9 +25731,9 @@
             26
           ],
           "rect_alt": [
-            24,
+            124,
             22,
-            1392,
+            1192,
             150
           ]
         },
@@ -25577,7 +25753,13 @@
             30,
             30
           ],
-          "on_tap": "m:back_c"
+          "on_tap": "m:back_c",
+          "rect_alt": [
+            146,
+            44,
+            106,
+            106
+          ]
         },
         {
           "type": "image",
@@ -25588,7 +25770,13 @@
             56
           ],
           "src": "file:ui/chev_l.png",
-          "on_tap": "m:back_c"
+          "on_tap": "m:back_c",
+          "rect_alt": [
+            171,
+            69,
+            56,
+            56
+          ]
         },
         {
           "type": "label",
@@ -25605,12 +25793,11 @@
           "max_lines": 1,
           "bind_text": "cd.name",
           "rect_alt": [
-            176,
+            276,
             38,
-            940,
+            740,
             60
-          ],
-          "wrap_width_alt": 940
+          ]
         },
         {
           "type": "label",
@@ -25627,12 +25814,11 @@
           "max_lines": 1,
           "bind_text": "cd.sub",
           "rect_alt": [
-            178,
+            278,
             124,
-            940,
+            740,
             36
-          ],
-          "wrap_width_alt": 940
+          ]
         },
         {
           "type": "image",
@@ -25653,9 +25839,9 @@
           "on_tap": "m:tco",
           "need_bind": "cd.own",
           "rect_alt": [
-            1094,
+            1040,
             48,
-            292,
+            250,
             98
           ]
         },
@@ -25673,7 +25859,7 @@
           "align": "center",
           "need_bind": "cd.own",
           "rect_alt": [
-            1240,
+            1165,
             77,
             250,
             44
@@ -25698,9 +25884,9 @@
           "on_tap": "m:tco",
           "need_bind": "cd.nown",
           "rect_alt": [
-            1094,
+            1040,
             48,
-            292,
+            250,
             98
           ]
         },
@@ -25718,7 +25904,7 @@
           "align": "center",
           "need_bind": "cd.nown",
           "rect_alt": [
-            1240,
+            1165,
             81,
             250,
             44
@@ -25735,7 +25921,13 @@
           "text": "Reading your game data…",
           "text_scale": 7,
           "color": "#FF4A5468",
-          "need_bind": "db.wait"
+          "need_bind": "db.wait",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            40
+          ]
         },
         {
           "type": "label",
@@ -25749,7 +25941,13 @@
           "text_scale": 7,
           "color": "#FF4A5468",
           "wrap_width": 1160,
-          "need_bind": "db.fail"
+          "need_bind": "db.fail",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            120
+          ]
         },
         {
           "type": "label",
@@ -25763,7 +25961,13 @@
           "text_scale": 7,
           "color": "#FF4A5468",
           "wrap_width": 1160,
-          "need_bind": "!rtdx.live"
+          "need_bind": "!rtdx.live",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            120
+          ]
         },
         {
           "type": "image",
@@ -25782,9 +25986,9 @@
             18
           ],
           "rect_alt": [
-            24,
+            124,
             182,
-            1392,
+            1192,
             52
           ]
         },
@@ -25798,7 +26002,13 @@
           ],
           "text": "Tap to mark as recruited  ·  hold for profile",
           "text_scale": 5,
-          "color": "#FF4A5468"
+          "color": "#FF4A5468",
+          "rect_alt": [
+            142,
+            194,
+            640,
+            30
+          ]
         },
         {
           "type": "value",
@@ -25817,7 +26027,7 @@
           "suffix": " recruited",
           "need_bind": "cd.ok",
           "rect_alt": [
-            1378,
+            1278,
             192,
             478,
             34
@@ -26117,7 +26327,7 @@
           "align": "center",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            160,
             380,
             1120,
             90
@@ -26140,11 +26350,12 @@
           "bind_text": "module_error_message",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            110,
             490,
             1120,
             200
-          ]
+          ],
+          "wrap_width_alt": 1220
         }
       ]
     },
@@ -26355,9 +26566,9 @@
             26
           ],
           "rect_alt": [
-            24,
+            124,
             22,
-            1392,
+            1192,
             150
           ]
         },
@@ -26377,7 +26588,13 @@
             30,
             30
           ],
-          "on_tap": "m:back_c"
+          "on_tap": "m:back_c",
+          "rect_alt": [
+            146,
+            44,
+            106,
+            106
+          ]
         },
         {
           "type": "image",
@@ -26388,7 +26605,13 @@
             56
           ],
           "src": "file:ui/chev_l.png",
-          "on_tap": "m:back_c"
+          "on_tap": "m:back_c",
+          "rect_alt": [
+            171,
+            69,
+            56,
+            56
+          ]
         },
         {
           "type": "label",
@@ -26405,12 +26628,11 @@
           "max_lines": 1,
           "bind_text": "cd.name",
           "rect_alt": [
-            176,
+            276,
             38,
-            940,
+            740,
             60
-          ],
-          "wrap_width_alt": 940
+          ]
         },
         {
           "type": "label",
@@ -26427,12 +26649,11 @@
           "max_lines": 1,
           "bind_text": "cd.sub",
           "rect_alt": [
-            178,
+            278,
             124,
-            940,
+            740,
             36
-          ],
-          "wrap_width_alt": 940
+          ]
         },
         {
           "type": "image",
@@ -26453,9 +26674,9 @@
           "on_tap": "m:tco",
           "need_bind": "cd.own",
           "rect_alt": [
-            1094,
+            1040,
             48,
-            292,
+            250,
             98
           ]
         },
@@ -26473,7 +26694,7 @@
           "align": "center",
           "need_bind": "cd.own",
           "rect_alt": [
-            1240,
+            1165,
             77,
             250,
             44
@@ -26498,9 +26719,9 @@
           "on_tap": "m:tco",
           "need_bind": "cd.nown",
           "rect_alt": [
-            1094,
+            1040,
             48,
-            292,
+            250,
             98
           ]
         },
@@ -26518,7 +26739,7 @@
           "align": "center",
           "need_bind": "cd.nown",
           "rect_alt": [
-            1240,
+            1165,
             81,
             250,
             44
@@ -26535,7 +26756,13 @@
           "text": "Reading your game data…",
           "text_scale": 7,
           "color": "#FF4A5468",
-          "need_bind": "db.wait"
+          "need_bind": "db.wait",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            40
+          ]
         },
         {
           "type": "label",
@@ -26549,7 +26776,13 @@
           "text_scale": 7,
           "color": "#FF4A5468",
           "wrap_width": 1160,
-          "need_bind": "db.fail"
+          "need_bind": "db.fail",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            120
+          ]
         },
         {
           "type": "label",
@@ -26563,7 +26796,13 @@
           "text_scale": 7,
           "color": "#FF4A5468",
           "wrap_width": 1160,
-          "need_bind": "!rtdx.live"
+          "need_bind": "!rtdx.live",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            120
+          ]
         },
         {
           "type": "image",
@@ -26582,9 +26821,9 @@
             18
           ],
           "rect_alt": [
-            24,
+            124,
             182,
-            1392,
+            1192,
             52
           ]
         },
@@ -26598,7 +26837,13 @@
           ],
           "text": "Tap to mark as recruited  ·  hold for profile",
           "text_scale": 5,
-          "color": "#FF4A5468"
+          "color": "#FF4A5468",
+          "rect_alt": [
+            142,
+            194,
+            640,
+            30
+          ]
         },
         {
           "type": "value",
@@ -26617,7 +26862,7 @@
           "suffix": " recruited",
           "need_bind": "cd.ok",
           "rect_alt": [
-            1378,
+            1278,
             192,
             478,
             34
@@ -26917,7 +27162,7 @@
           "align": "center",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            160,
             380,
             1120,
             90
@@ -26940,11 +27185,12 @@
           "bind_text": "module_error_message",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            110,
             490,
             1120,
             200
-          ]
+          ],
+          "wrap_width_alt": 1220
         }
       ]
     },
@@ -27001,9 +27247,9 @@
             26
           ],
           "rect_alt": [
-            24,
+            124,
             22,
-            1392,
+            1192,
             150
           ]
         },
@@ -27023,7 +27269,13 @@
             30,
             30
           ],
-          "on_tap": "go:home"
+          "on_tap": "go:home",
+          "rect_alt": [
+            146,
+            44,
+            106,
+            106
+          ]
         },
         {
           "type": "image",
@@ -27034,7 +27286,13 @@
             56
           ],
           "src": "file:ui/chev_l.png",
-          "on_tap": "go:home"
+          "on_tap": "go:home",
+          "rect_alt": [
+            171,
+            69,
+            56,
+            56
+          ]
         },
         {
           "type": "label",
@@ -27051,12 +27309,11 @@
           "fit_text": true,
           "text_min_scale": 7,
           "rect_alt": [
-            176,
+            276,
             46,
-            960,
+            760,
             60
-          ],
-          "wrap_width_alt": 960
+          ]
         },
         {
           "type": "label",
@@ -27073,12 +27330,11 @@
           "fit_text": true,
           "text_min_scale": 4,
           "rect_alt": [
-            178,
+            278,
             118,
-            960,
+            760,
             36
-          ],
-          "wrap_width_alt": 960
+          ]
         },
         {
           "type": "label",
@@ -27091,7 +27347,13 @@
           "text": "Reading your game data…",
           "text_scale": 7,
           "color": "#FF4A5468",
-          "need_bind": "db.wait"
+          "need_bind": "db.wait",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            40
+          ]
         },
         {
           "type": "label",
@@ -27105,7 +27367,13 @@
           "text_scale": 7,
           "color": "#FF4A5468",
           "wrap_width": 1160,
-          "need_bind": "db.fail"
+          "need_bind": "db.fail",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            120
+          ]
         },
         {
           "type": "label",
@@ -27119,7 +27387,13 @@
           "text_scale": 7,
           "color": "#FF4A5468",
           "wrap_width": 1160,
-          "need_bind": "!rtdx.live"
+          "need_bind": "!rtdx.live",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            120
+          ]
         },
         {
           "type": "image",
@@ -27245,9 +27519,9 @@
           ],
           "on_tap": "go:dungeons_2",
           "rect_alt": [
-            1066,
+            1016,
             996,
-            350,
+            300,
             72
           ]
         },
@@ -27263,9 +27537,9 @@
           "text_scale": 7,
           "color": "#FF24324A",
           "rect_alt": [
-            1096,
+            1046,
             1014,
-            250,
+            200,
             40
           ]
         },
@@ -27280,7 +27554,7 @@
           "src": "file:ui/chev_r.png",
           "tint": "#FF24324A",
           "rect_alt": [
-            1354,
+            1254,
             1012,
             40,
             40
@@ -27336,7 +27610,7 @@
           "align": "center",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            160,
             380,
             1120,
             90
@@ -27359,11 +27633,12 @@
           "bind_text": "module_error_message",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            110,
             490,
             1120,
             200
-          ]
+          ],
+          "wrap_width_alt": 1220
         }
       ]
     },
@@ -27420,9 +27695,9 @@
             26
           ],
           "rect_alt": [
-            24,
+            124,
             22,
-            1392,
+            1192,
             150
           ]
         },
@@ -27442,7 +27717,13 @@
             30,
             30
           ],
-          "on_tap": "go:home"
+          "on_tap": "go:home",
+          "rect_alt": [
+            146,
+            44,
+            106,
+            106
+          ]
         },
         {
           "type": "image",
@@ -27453,7 +27734,13 @@
             56
           ],
           "src": "file:ui/chev_l.png",
-          "on_tap": "go:home"
+          "on_tap": "go:home",
+          "rect_alt": [
+            171,
+            69,
+            56,
+            56
+          ]
         },
         {
           "type": "label",
@@ -27470,12 +27757,11 @@
           "fit_text": true,
           "text_min_scale": 7,
           "rect_alt": [
-            176,
+            276,
             46,
-            960,
+            760,
             60
-          ],
-          "wrap_width_alt": 960
+          ]
         },
         {
           "type": "label",
@@ -27492,12 +27778,11 @@
           "fit_text": true,
           "text_min_scale": 4,
           "rect_alt": [
-            178,
+            278,
             118,
-            960,
+            760,
             36
-          ],
-          "wrap_width_alt": 960
+          ]
         },
         {
           "type": "label",
@@ -27510,7 +27795,13 @@
           "text": "Reading your game data…",
           "text_scale": 7,
           "color": "#FF4A5468",
-          "need_bind": "db.wait"
+          "need_bind": "db.wait",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            40
+          ]
         },
         {
           "type": "label",
@@ -27524,7 +27815,13 @@
           "text_scale": 7,
           "color": "#FF4A5468",
           "wrap_width": 1160,
-          "need_bind": "db.fail"
+          "need_bind": "db.fail",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            120
+          ]
         },
         {
           "type": "label",
@@ -27538,7 +27835,13 @@
           "text_scale": 7,
           "color": "#FF4A5468",
           "wrap_width": 1160,
-          "need_bind": "!rtdx.live"
+          "need_bind": "!rtdx.live",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            120
+          ]
         },
         {
           "type": "image",
@@ -27664,9 +27967,9 @@
           ],
           "on_tap": "go:dungeons_1",
           "rect_alt": [
-            24,
+            124,
             996,
-            350,
+            300,
             72
           ]
         },
@@ -27679,7 +27982,13 @@
             40
           ],
           "src": "file:ui/chev_l.png",
-          "tint": "#FF24324A"
+          "tint": "#FF24324A",
+          "rect_alt": [
+            146,
+            1012,
+            40,
+            40
+          ]
         },
         {
           "type": "label",
@@ -27693,9 +28002,9 @@
           "text_scale": 7,
           "color": "#FF24324A",
           "rect_alt": [
-            96,
+            196,
             1014,
-            250,
+            200,
             40
           ]
         },
@@ -27717,9 +28026,9 @@
           ],
           "on_tap": "go:dungeons_3",
           "rect_alt": [
-            1066,
+            1016,
             996,
-            350,
+            300,
             72
           ]
         },
@@ -27735,9 +28044,9 @@
           "text_scale": 7,
           "color": "#FF24324A",
           "rect_alt": [
-            1096,
+            1046,
             1014,
-            250,
+            200,
             40
           ]
         },
@@ -27752,7 +28061,7 @@
           "src": "file:ui/chev_r.png",
           "tint": "#FF24324A",
           "rect_alt": [
-            1354,
+            1254,
             1012,
             40,
             40
@@ -27808,7 +28117,7 @@
           "align": "center",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            160,
             380,
             1120,
             90
@@ -27831,11 +28140,12 @@
           "bind_text": "module_error_message",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            110,
             490,
             1120,
             200
-          ]
+          ],
+          "wrap_width_alt": 1220
         }
       ]
     },
@@ -27892,9 +28202,9 @@
             26
           ],
           "rect_alt": [
-            24,
+            124,
             22,
-            1392,
+            1192,
             150
           ]
         },
@@ -27914,7 +28224,13 @@
             30,
             30
           ],
-          "on_tap": "go:home"
+          "on_tap": "go:home",
+          "rect_alt": [
+            146,
+            44,
+            106,
+            106
+          ]
         },
         {
           "type": "image",
@@ -27925,7 +28241,13 @@
             56
           ],
           "src": "file:ui/chev_l.png",
-          "on_tap": "go:home"
+          "on_tap": "go:home",
+          "rect_alt": [
+            171,
+            69,
+            56,
+            56
+          ]
         },
         {
           "type": "label",
@@ -27942,12 +28264,11 @@
           "fit_text": true,
           "text_min_scale": 7,
           "rect_alt": [
-            176,
+            276,
             46,
-            960,
+            760,
             60
-          ],
-          "wrap_width_alt": 960
+          ]
         },
         {
           "type": "label",
@@ -27964,12 +28285,11 @@
           "fit_text": true,
           "text_min_scale": 4,
           "rect_alt": [
-            178,
+            278,
             118,
-            960,
+            760,
             36
-          ],
-          "wrap_width_alt": 960
+          ]
         },
         {
           "type": "label",
@@ -27982,7 +28302,13 @@
           "text": "Reading your game data…",
           "text_scale": 7,
           "color": "#FF4A5468",
-          "need_bind": "db.wait"
+          "need_bind": "db.wait",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            40
+          ]
         },
         {
           "type": "label",
@@ -27996,7 +28322,13 @@
           "text_scale": 7,
           "color": "#FF4A5468",
           "wrap_width": 1160,
-          "need_bind": "db.fail"
+          "need_bind": "db.fail",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            120
+          ]
         },
         {
           "type": "label",
@@ -28010,7 +28342,13 @@
           "text_scale": 7,
           "color": "#FF4A5468",
           "wrap_width": 1160,
-          "need_bind": "!rtdx.live"
+          "need_bind": "!rtdx.live",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            120
+          ]
         },
         {
           "type": "image",
@@ -28136,9 +28474,9 @@
           ],
           "on_tap": "go:dungeons_2",
           "rect_alt": [
-            24,
+            124,
             996,
-            350,
+            300,
             72
           ]
         },
@@ -28151,7 +28489,13 @@
             40
           ],
           "src": "file:ui/chev_l.png",
-          "tint": "#FF24324A"
+          "tint": "#FF24324A",
+          "rect_alt": [
+            146,
+            1012,
+            40,
+            40
+          ]
         },
         {
           "type": "label",
@@ -28165,9 +28509,9 @@
           "text_scale": 7,
           "color": "#FF24324A",
           "rect_alt": [
-            96,
+            196,
             1014,
-            250,
+            200,
             40
           ]
         },
@@ -28189,9 +28533,9 @@
           ],
           "on_tap": "go:dungeons_4",
           "rect_alt": [
-            1066,
+            1016,
             996,
-            350,
+            300,
             72
           ]
         },
@@ -28207,9 +28551,9 @@
           "text_scale": 7,
           "color": "#FF24324A",
           "rect_alt": [
-            1096,
+            1046,
             1014,
-            250,
+            200,
             40
           ]
         },
@@ -28224,7 +28568,7 @@
           "src": "file:ui/chev_r.png",
           "tint": "#FF24324A",
           "rect_alt": [
-            1354,
+            1254,
             1012,
             40,
             40
@@ -28280,7 +28624,7 @@
           "align": "center",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            160,
             380,
             1120,
             90
@@ -28303,11 +28647,12 @@
           "bind_text": "module_error_message",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            110,
             490,
             1120,
             200
-          ]
+          ],
+          "wrap_width_alt": 1220
         }
       ]
     },
@@ -28364,9 +28709,9 @@
             26
           ],
           "rect_alt": [
-            24,
+            124,
             22,
-            1392,
+            1192,
             150
           ]
         },
@@ -28386,7 +28731,13 @@
             30,
             30
           ],
-          "on_tap": "go:home"
+          "on_tap": "go:home",
+          "rect_alt": [
+            146,
+            44,
+            106,
+            106
+          ]
         },
         {
           "type": "image",
@@ -28397,7 +28748,13 @@
             56
           ],
           "src": "file:ui/chev_l.png",
-          "on_tap": "go:home"
+          "on_tap": "go:home",
+          "rect_alt": [
+            171,
+            69,
+            56,
+            56
+          ]
         },
         {
           "type": "label",
@@ -28414,12 +28771,11 @@
           "fit_text": true,
           "text_min_scale": 7,
           "rect_alt": [
-            176,
+            276,
             46,
-            960,
+            760,
             60
-          ],
-          "wrap_width_alt": 960
+          ]
         },
         {
           "type": "label",
@@ -28436,12 +28792,11 @@
           "fit_text": true,
           "text_min_scale": 4,
           "rect_alt": [
-            178,
+            278,
             118,
-            960,
+            760,
             36
-          ],
-          "wrap_width_alt": 960
+          ]
         },
         {
           "type": "label",
@@ -28454,7 +28809,13 @@
           "text": "Reading your game data…",
           "text_scale": 7,
           "color": "#FF4A5468",
-          "need_bind": "db.wait"
+          "need_bind": "db.wait",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            40
+          ]
         },
         {
           "type": "label",
@@ -28468,7 +28829,13 @@
           "text_scale": 7,
           "color": "#FF4A5468",
           "wrap_width": 1160,
-          "need_bind": "db.fail"
+          "need_bind": "db.fail",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            120
+          ]
         },
         {
           "type": "label",
@@ -28482,7 +28849,13 @@
           "text_scale": 7,
           "color": "#FF4A5468",
           "wrap_width": 1160,
-          "need_bind": "!rtdx.live"
+          "need_bind": "!rtdx.live",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            120
+          ]
         },
         {
           "type": "image",
@@ -28608,9 +28981,9 @@
           ],
           "on_tap": "go:dungeons_3",
           "rect_alt": [
-            24,
+            124,
             996,
-            350,
+            300,
             72
           ]
         },
@@ -28623,7 +28996,13 @@
             40
           ],
           "src": "file:ui/chev_l.png",
-          "tint": "#FF24324A"
+          "tint": "#FF24324A",
+          "rect_alt": [
+            146,
+            1012,
+            40,
+            40
+          ]
         },
         {
           "type": "label",
@@ -28637,9 +29016,9 @@
           "text_scale": 7,
           "color": "#FF24324A",
           "rect_alt": [
-            96,
+            196,
             1014,
-            250,
+            200,
             40
           ]
         },
@@ -28661,9 +29040,9 @@
           ],
           "on_tap": "go:dungeons_5",
           "rect_alt": [
-            1066,
+            1016,
             996,
-            350,
+            300,
             72
           ]
         },
@@ -28679,9 +29058,9 @@
           "text_scale": 7,
           "color": "#FF24324A",
           "rect_alt": [
-            1096,
+            1046,
             1014,
-            250,
+            200,
             40
           ]
         },
@@ -28696,7 +29075,7 @@
           "src": "file:ui/chev_r.png",
           "tint": "#FF24324A",
           "rect_alt": [
-            1354,
+            1254,
             1012,
             40,
             40
@@ -28752,7 +29131,7 @@
           "align": "center",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            160,
             380,
             1120,
             90
@@ -28775,11 +29154,12 @@
           "bind_text": "module_error_message",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            110,
             490,
             1120,
             200
-          ]
+          ],
+          "wrap_width_alt": 1220
         }
       ]
     },
@@ -28836,9 +29216,9 @@
             26
           ],
           "rect_alt": [
-            24,
+            124,
             22,
-            1392,
+            1192,
             150
           ]
         },
@@ -28858,7 +29238,13 @@
             30,
             30
           ],
-          "on_tap": "go:home"
+          "on_tap": "go:home",
+          "rect_alt": [
+            146,
+            44,
+            106,
+            106
+          ]
         },
         {
           "type": "image",
@@ -28869,7 +29255,13 @@
             56
           ],
           "src": "file:ui/chev_l.png",
-          "on_tap": "go:home"
+          "on_tap": "go:home",
+          "rect_alt": [
+            171,
+            69,
+            56,
+            56
+          ]
         },
         {
           "type": "label",
@@ -28886,12 +29278,11 @@
           "fit_text": true,
           "text_min_scale": 7,
           "rect_alt": [
-            176,
+            276,
             46,
-            960,
+            760,
             60
-          ],
-          "wrap_width_alt": 960
+          ]
         },
         {
           "type": "label",
@@ -28908,12 +29299,11 @@
           "fit_text": true,
           "text_min_scale": 4,
           "rect_alt": [
-            178,
+            278,
             118,
-            960,
+            760,
             36
-          ],
-          "wrap_width_alt": 960
+          ]
         },
         {
           "type": "label",
@@ -28926,7 +29316,13 @@
           "text": "Reading your game data…",
           "text_scale": 7,
           "color": "#FF4A5468",
-          "need_bind": "db.wait"
+          "need_bind": "db.wait",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            40
+          ]
         },
         {
           "type": "label",
@@ -28940,7 +29336,13 @@
           "text_scale": 7,
           "color": "#FF4A5468",
           "wrap_width": 1160,
-          "need_bind": "db.fail"
+          "need_bind": "db.fail",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            120
+          ]
         },
         {
           "type": "label",
@@ -28954,7 +29356,13 @@
           "text_scale": 7,
           "color": "#FF4A5468",
           "wrap_width": 1160,
-          "need_bind": "!rtdx.live"
+          "need_bind": "!rtdx.live",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            120
+          ]
         },
         {
           "type": "image",
@@ -29080,9 +29488,9 @@
           ],
           "on_tap": "go:dungeons_4",
           "rect_alt": [
-            24,
+            124,
             996,
-            350,
+            300,
             72
           ]
         },
@@ -29095,7 +29503,13 @@
             40
           ],
           "src": "file:ui/chev_l.png",
-          "tint": "#FF24324A"
+          "tint": "#FF24324A",
+          "rect_alt": [
+            146,
+            1012,
+            40,
+            40
+          ]
         },
         {
           "type": "label",
@@ -29109,9 +29523,9 @@
           "text_scale": 7,
           "color": "#FF24324A",
           "rect_alt": [
-            96,
+            196,
             1014,
-            250,
+            200,
             40
           ]
         },
@@ -29165,7 +29579,7 @@
           "align": "center",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            160,
             380,
             1120,
             90
@@ -29188,11 +29602,12 @@
           "bind_text": "module_error_message",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            110,
             490,
             1120,
             200
-          ]
+          ],
+          "wrap_width_alt": 1220
         }
       ]
     },
@@ -29403,9 +29818,9 @@
             26
           ],
           "rect_alt": [
-            24,
+            28,
             22,
-            1392,
+            1384,
             150
           ]
         },
@@ -29425,7 +29840,13 @@
             30,
             30
           ],
-          "on_tap": "m:back_d"
+          "on_tap": "m:back_d",
+          "rect_alt": [
+            51,
+            44,
+            124,
+            106
+          ]
         },
         {
           "type": "image",
@@ -29436,7 +29857,13 @@
             56
           ],
           "src": "file:ui/chev_l.png",
-          "on_tap": "m:back_d"
+          "on_tap": "m:back_d",
+          "rect_alt": [
+            85,
+            69,
+            56,
+            56
+          ]
         },
         {
           "type": "label",
@@ -29453,12 +29880,12 @@
           "max_lines": 1,
           "bind_text": "dd.name",
           "rect_alt": [
-            176,
+            203,
             38,
-            940,
+            740,
             60
           ],
-          "wrap_width_alt": 940
+          "wrap_width_alt": 862
         },
         {
           "type": "label",
@@ -29475,12 +29902,12 @@
           "max_lines": 1,
           "bind_text": "dd.sub",
           "rect_alt": [
-            178,
+            205,
             124,
-            940,
+            740,
             36
           ],
-          "wrap_width_alt": 940
+          "wrap_width_alt": 862
         },
         {
           "type": "value",
@@ -29498,7 +29925,7 @@
           "max_sep": " / ",
           "need_bind": "dd.has",
           "rect_alt": [
-            1390,
+            1384,
             74,
             290,
             50
@@ -29522,9 +29949,9 @@
           ],
           "on_tap": "m:tab0",
           "rect_alt": [
-            24,
+            28,
             184,
-            350,
+            351,
             70
           ]
         },
@@ -29541,7 +29968,7 @@
           "color": "#FFFBF7EC",
           "align": "center",
           "rect_alt": [
-            199,
+            203,
             202,
             300,
             44
@@ -29565,9 +29992,9 @@
           ],
           "on_tap": "m:tab1",
           "rect_alt": [
-            393,
+            397,
             184,
-            350,
+            351,
             70
           ]
         },
@@ -29584,7 +30011,7 @@
           "color": "#FF24324A",
           "align": "center",
           "rect_alt": [
-            568,
+            573,
             198,
             300,
             44
@@ -29608,9 +30035,9 @@
           ],
           "need_bind": "!dd.here",
           "rect_alt": [
-            916,
+            921,
             190,
-            500,
+            491,
             58
           ]
         },
@@ -29628,7 +30055,7 @@
           "align": "right",
           "need_bind": "!dd.here",
           "rect_alt": [
-            1400,
+            1394,
             203,
             520,
             40
@@ -29652,9 +30079,9 @@
           ],
           "need_bind": "dd.here",
           "rect_alt": [
-            790,
+            795,
             184,
-            626,
+            617,
             70
           ]
         },
@@ -29671,9 +30098,9 @@
           "color": "#FF7A4A12",
           "need_bind": "dd.here",
           "rect_alt": [
-            832,
+            820,
             203,
-            372,
+            300,
             40
           ]
         },
@@ -29692,7 +30119,7 @@
           "bind_text": "dng.floort",
           "need_bind": "dd.here",
           "rect_alt": [
-            1390,
+            1384,
             199,
             180,
             46
@@ -29711,9 +30138,9 @@
           "color": "#FF4A5468",
           "need_bind": "db.wait",
           "rect_alt": [
-            40,
+            47,
             302,
-            1360,
+            1160,
             40
           ]
         },
@@ -29731,12 +30158,12 @@
           "wrap_width": 1160,
           "need_bind": "db.fail",
           "rect_alt": [
-            40,
+            47,
             300,
-            1360,
+            1160,
             120
           ],
-          "wrap_width_alt": 1360
+          "wrap_width_alt": 1346
         },
         {
           "type": "label",
@@ -29752,12 +30179,12 @@
           "wrap_width": 1160,
           "need_bind": "!rtdx.live",
           "rect_alt": [
-            40,
+            47,
             300,
-            1360,
+            1160,
             120
           ],
-          "wrap_width_alt": 1360
+          "wrap_width_alt": 1346
         },
         {
           "type": "label",
@@ -29772,9 +30199,9 @@
           "color": "#FF4A5468",
           "need_bind": "dd.empty",
           "rect_alt": [
-            40,
+            47,
             302,
-            1360,
+            1160,
             40
           ]
         },
@@ -29802,9 +30229,9 @@
           "repeat": 7,
           "repeat_dy": 98,
           "rect_alt": [
-            24,
+            28,
             270,
-            1392,
+            1384,
             92
           ]
         },
@@ -29832,9 +30259,9 @@
           "repeat": 7,
           "repeat_dy": 98,
           "rect_alt": [
-            24,
+            28,
             270,
-            1392,
+            1384,
             92
           ]
         },
@@ -29850,7 +30277,13 @@
           "tint": "#FFC9C2A8",
           "need_bind": "dr{i}.on",
           "repeat": 7,
-          "repeat_dy": 98
+          "repeat_dy": 98,
+          "rect_alt": [
+            35,
+            276,
+            80,
+            80
+          ]
         },
         {
           "type": "image",
@@ -29863,7 +30296,13 @@
           "src_bind": "dr{i}.img",
           "need_bind": "dr{i}.on",
           "repeat": 7,
-          "repeat_dy": 98
+          "repeat_dy": 98,
+          "rect_alt": [
+            35,
+            276,
+            80,
+            80
+          ]
         },
         {
           "type": "image",
@@ -29885,9 +30324,9 @@
           "repeat": 7,
           "repeat_dy": 98,
           "rect_alt": [
-            527,
+            524,
             300,
-            92,
+            107,
             32
           ]
         },
@@ -29907,7 +30346,7 @@
           "repeat": 7,
           "repeat_dy": 98,
           "rect_alt": [
-            573,
+            577,
             306,
             92,
             22
@@ -29931,11 +30370,12 @@
           "repeat": 7,
           "repeat_dy": 98,
           "rect_alt": [
-            177,
+            145,
             284,
             430,
             32
-          ]
+          ],
+          "wrap_width_alt": 503
         },
         {
           "type": "label",
@@ -29955,11 +30395,12 @@
           "repeat": 7,
           "repeat_dy": 98,
           "rect_alt": [
-            179,
+            147,
             328,
             430,
             22
-          ]
+          ],
+          "wrap_width_alt": 503
         },
         {
           "type": "label",
@@ -29976,7 +30417,7 @@
           "repeat": 7,
           "repeat_dy": 98,
           "rect_alt": [
-            694,
+            655,
             288,
             520,
             24
@@ -29997,7 +30438,7 @@
           "repeat": 7,
           "repeat_dy": 98,
           "rect_alt": [
-            694,
+            655,
             288,
             520,
             24
@@ -30021,11 +30462,12 @@
           "repeat": 7,
           "repeat_dy": 98,
           "rect_alt": [
-            695,
+            655,
             318,
             540,
             32
-          ]
+          ],
+          "wrap_width_alt": 631
         },
         {
           "type": "label",
@@ -30042,7 +30484,7 @@
           "repeat": 7,
           "repeat_dy": 98,
           "rect_alt": [
-            760,
+            655,
             299,
             600,
             32
@@ -30061,7 +30503,7 @@
           "repeat": 7,
           "repeat_dy": 98,
           "rect_alt": [
-            1332,
+            1323,
             288,
             56,
             56
@@ -30080,7 +30522,7 @@
           "repeat": 7,
           "repeat_dy": 98,
           "rect_alt": [
-            1332,
+            1323,
             288,
             56,
             56
@@ -30105,9 +30547,9 @@
           "on_tap": "m:dprev",
           "need_bind": "dd.prev",
           "rect_alt": [
-            24,
+            28,
             996,
-            350,
+            351,
             72
           ]
         },
@@ -30121,7 +30563,13 @@
           ],
           "src": "file:ui/chev_l.png",
           "tint": "#FF24324A",
-          "need_bind": "dd.prev"
+          "need_bind": "dd.prev",
+          "rect_alt": [
+            54,
+            1012,
+            40,
+            40
+          ]
         },
         {
           "type": "label",
@@ -30136,9 +30584,9 @@
           "color": "#FF24324A",
           "need_bind": "dd.prev",
           "rect_alt": [
-            96,
+            109,
             1014,
-            250,
+            200,
             40
           ]
         },
@@ -30161,9 +30609,9 @@
           "on_tap": "m:dnext",
           "need_bind": "dd.next",
           "rect_alt": [
-            1066,
+            1071,
             996,
-            350,
+            341,
             72
           ]
         },
@@ -30180,9 +30628,9 @@
           "color": "#FF24324A",
           "need_bind": "dd.next",
           "rect_alt": [
-            1096,
+            1103,
             1014,
-            250,
+            200,
             40
           ]
         },
@@ -30198,7 +30646,7 @@
           "tint": "#FF24324A",
           "need_bind": "dd.next",
           "rect_alt": [
-            1354,
+            1349,
             1012,
             40,
             40
@@ -30280,7 +30728,7 @@
           "align": "center",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            70,
             380,
             1120,
             90
@@ -30303,11 +30751,12 @@
           "bind_text": "module_error_message",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            112,
             490,
             1120,
             200
-          ]
+          ],
+          "wrap_width_alt": 1225
         }
       ]
     },
@@ -30518,9 +30967,9 @@
             26
           ],
           "rect_alt": [
-            24,
+            124,
             22,
-            1392,
+            1192,
             150
           ]
         },
@@ -30540,7 +30989,13 @@
             30,
             30
           ],
-          "on_tap": "m:back_d"
+          "on_tap": "m:back_d",
+          "rect_alt": [
+            146,
+            44,
+            106,
+            106
+          ]
         },
         {
           "type": "image",
@@ -30551,7 +31006,13 @@
             56
           ],
           "src": "file:ui/chev_l.png",
-          "on_tap": "m:back_d"
+          "on_tap": "m:back_d",
+          "rect_alt": [
+            171,
+            69,
+            56,
+            56
+          ]
         },
         {
           "type": "label",
@@ -30568,12 +31029,11 @@
           "max_lines": 1,
           "bind_text": "dd.name",
           "rect_alt": [
-            176,
+            276,
             38,
-            940,
+            740,
             60
-          ],
-          "wrap_width_alt": 940
+          ]
         },
         {
           "type": "label",
@@ -30590,12 +31050,11 @@
           "max_lines": 1,
           "bind_text": "dd.sub",
           "rect_alt": [
-            178,
+            278,
             124,
-            940,
+            740,
             36
-          ],
-          "wrap_width_alt": 940
+          ]
         },
         {
           "type": "value",
@@ -30613,7 +31072,7 @@
           "max_sep": " / ",
           "need_bind": "dd.has",
           "rect_alt": [
-            1390,
+            1290,
             74,
             290,
             50
@@ -30637,9 +31096,9 @@
           ],
           "on_tap": "m:tab0",
           "rect_alt": [
-            24,
+            124,
             184,
-            350,
+            300,
             70
           ]
         },
@@ -30656,7 +31115,7 @@
           "color": "#FF24324A",
           "align": "center",
           "rect_alt": [
-            199,
+            274,
             198,
             300,
             44
@@ -30680,9 +31139,9 @@
           ],
           "on_tap": "m:tab1",
           "rect_alt": [
-            393,
+            440,
             184,
-            350,
+            300,
             70
           ]
         },
@@ -30699,7 +31158,7 @@
           "color": "#FFFBF7EC",
           "align": "center",
           "rect_alt": [
-            568,
+            590,
             202,
             300,
             44
@@ -30723,9 +31182,9 @@
           ],
           "need_bind": "!dd.here",
           "rect_alt": [
-            916,
+            888,
             190,
-            500,
+            428,
             58
           ]
         },
@@ -30743,7 +31202,7 @@
           "align": "right",
           "need_bind": "!dd.here",
           "rect_alt": [
-            1400,
+            1300,
             203,
             520,
             40
@@ -30767,9 +31226,9 @@
           ],
           "need_bind": "dd.here",
           "rect_alt": [
-            790,
+            780,
             184,
-            626,
+            536,
             70
           ]
         },
@@ -30786,9 +31245,9 @@
           "color": "#FF7A4A12",
           "need_bind": "dd.here",
           "rect_alt": [
-            832,
+            804,
             203,
-            372,
+            300,
             40
           ]
         },
@@ -30807,7 +31266,7 @@
           "bind_text": "dng.floort",
           "need_bind": "dd.here",
           "rect_alt": [
-            1390,
+            1290,
             199,
             180,
             46
@@ -30824,7 +31283,13 @@
           "text": "Reading your game data…",
           "text_scale": 7,
           "color": "#FF4A5468",
-          "need_bind": "db.wait"
+          "need_bind": "db.wait",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            40
+          ]
         },
         {
           "type": "label",
@@ -30838,7 +31303,13 @@
           "text_scale": 7,
           "color": "#FF4A5468",
           "wrap_width": 1160,
-          "need_bind": "db.fail"
+          "need_bind": "db.fail",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            120
+          ]
         },
         {
           "type": "label",
@@ -30852,7 +31323,13 @@
           "text_scale": 7,
           "color": "#FF4A5468",
           "wrap_width": 1160,
-          "need_bind": "!rtdx.live"
+          "need_bind": "!rtdx.live",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            120
+          ]
         },
         {
           "type": "label",
@@ -30865,7 +31342,13 @@
           "text": "No floor items listed for this dungeon.",
           "text_scale": 7,
           "color": "#FF4A5468",
-          "need_bind": "dd.noitems"
+          "need_bind": "dd.noitems",
+          "rect_alt": [
+            140,
+            300,
+            1160,
+            40
+          ]
         },
         {
           "type": "image",
@@ -31030,7 +31513,13 @@
           "text": "",
           "text_scale": 5,
           "color": "#FF4A5468",
-          "bind_text": "dd.inote"
+          "bind_text": "dd.inote",
+          "rect_alt": [
+            130,
+            1010,
+            1180,
+            40
+          ]
         },
         {
           "type": "image",
@@ -31063,7 +31552,7 @@
           "align": "center",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            160,
             380,
             1120,
             90
@@ -31086,11 +31575,12 @@
           "bind_text": "module_error_message",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            110,
             490,
             1120,
             200
-          ]
+          ],
+          "wrap_width_alt": 1220
         }
       ]
     },
@@ -31301,9 +31791,9 @@
             26
           ],
           "rect_alt": [
-            24,
+            28,
             22,
-            1392,
+            1384,
             150
           ]
         },
@@ -31323,7 +31813,13 @@
             30,
             30
           ],
-          "on_tap": "m:back_m"
+          "on_tap": "m:back_m",
+          "rect_alt": [
+            51,
+            44,
+            127,
+            106
+          ]
         },
         {
           "type": "image",
@@ -31334,7 +31830,13 @@
             56
           ],
           "src": "file:ui/chev_l.png",
-          "on_tap": "m:back_m"
+          "on_tap": "m:back_m",
+          "rect_alt": [
+            87,
+            69,
+            56,
+            56
+          ]
         },
         {
           "type": "label",
@@ -31351,12 +31853,12 @@
           "max_lines": 1,
           "bind_text": "mc.name",
           "rect_alt": [
-            176,
+            207,
             38,
-            940,
+            740,
             60
           ],
-          "wrap_width_alt": 940
+          "wrap_width_alt": 885
         },
         {
           "type": "label",
@@ -31373,12 +31875,12 @@
           "max_lines": 1,
           "bind_text": "mc.no",
           "rect_alt": [
-            178,
+            209,
             124,
-            940,
+            740,
             36
           ],
-          "wrap_width_alt": 940
+          "wrap_width_alt": 885
         },
         {
           "type": "label",
@@ -31391,7 +31893,13 @@
           "text": "Reading your game data…",
           "text_scale": 7,
           "color": "#FF4A5468",
-          "need_bind": "db.wait"
+          "need_bind": "db.wait",
+          "rect_alt": [
+            46,
+            300,
+            1160,
+            40
+          ]
         },
         {
           "type": "label",
@@ -31405,7 +31913,14 @@
           "text_scale": 7,
           "color": "#FF4A5468",
           "wrap_width": 1160,
-          "need_bind": "db.fail"
+          "need_bind": "db.fail",
+          "rect_alt": [
+            46,
+            300,
+            1160,
+            120
+          ],
+          "wrap_width_alt": 1347
         },
         {
           "type": "label",
@@ -31419,7 +31934,14 @@
           "text_scale": 7,
           "color": "#FF4A5468",
           "wrap_width": 1160,
-          "need_bind": "!rtdx.live"
+          "need_bind": "!rtdx.live",
+          "rect_alt": [
+            46,
+            300,
+            1160,
+            120
+          ],
+          "wrap_width_alt": 1347
         },
         {
           "type": "image",
@@ -31438,9 +31960,9 @@
             22
           ],
           "rect_alt": [
-            26,
+            30,
             186,
-            498,
+            495,
             476
           ]
         },
@@ -31456,9 +31978,9 @@
           "tint": "#FFC9C2A8",
           "need_bind": "mc.ty0",
           "rect_alt": [
-            29,
+            67,
             188,
-            492,
+            422,
             262
           ]
         },
@@ -31474,9 +31996,9 @@
           "tint": "#FFF0A070",
           "need_bind": "mc.ty1",
           "rect_alt": [
-            29,
+            67,
             188,
-            492,
+            422,
             262
           ]
         },
@@ -31492,9 +32014,9 @@
           "tint": "#FF8DB7EA",
           "need_bind": "mc.ty2",
           "rect_alt": [
-            29,
+            67,
             188,
-            492,
+            422,
             262
           ]
         },
@@ -31510,9 +32032,9 @@
           "tint": "#FF9CCB7E",
           "need_bind": "mc.ty3",
           "rect_alt": [
-            29,
+            67,
             188,
-            492,
+            422,
             262
           ]
         },
@@ -31528,9 +32050,9 @@
           "tint": "#FFF2D46A",
           "need_bind": "mc.ty4",
           "rect_alt": [
-            29,
+            67,
             188,
-            492,
+            422,
             262
           ]
         },
@@ -31546,9 +32068,9 @@
           "tint": "#FFA9DCE6",
           "need_bind": "mc.ty5",
           "rect_alt": [
-            29,
+            67,
             188,
-            492,
+            422,
             262
           ]
         },
@@ -31564,9 +32086,9 @@
           "tint": "#FFD98A7A",
           "need_bind": "mc.ty6",
           "rect_alt": [
-            29,
+            67,
             188,
-            492,
+            422,
             262
           ]
         },
@@ -31582,9 +32104,9 @@
           "tint": "#FFC497CF",
           "need_bind": "mc.ty7",
           "rect_alt": [
-            29,
+            67,
             188,
-            492,
+            422,
             262
           ]
         },
@@ -31600,9 +32122,9 @@
           "tint": "#FFDCC08A",
           "need_bind": "mc.ty8",
           "rect_alt": [
-            29,
+            67,
             188,
-            492,
+            422,
             262
           ]
         },
@@ -31618,9 +32140,9 @@
           "tint": "#FFB7C3F0",
           "need_bind": "mc.ty9",
           "rect_alt": [
-            29,
+            67,
             188,
-            492,
+            422,
             262
           ]
         },
@@ -31636,9 +32158,9 @@
           "tint": "#FFF29BB8",
           "need_bind": "mc.ty10",
           "rect_alt": [
-            29,
+            67,
             188,
-            492,
+            422,
             262
           ]
         },
@@ -31654,9 +32176,9 @@
           "tint": "#FFC4D46E",
           "need_bind": "mc.ty11",
           "rect_alt": [
-            29,
+            67,
             188,
-            492,
+            422,
             262
           ]
         },
@@ -31672,9 +32194,9 @@
           "tint": "#FFC9B880",
           "need_bind": "mc.ty12",
           "rect_alt": [
-            29,
+            67,
             188,
-            492,
+            422,
             262
           ]
         },
@@ -31690,9 +32212,9 @@
           "tint": "#FFA89BCB",
           "need_bind": "mc.ty13",
           "rect_alt": [
-            29,
+            67,
             188,
-            492,
+            422,
             262
           ]
         },
@@ -31708,9 +32230,9 @@
           "tint": "#FFA08EEB",
           "need_bind": "mc.ty14",
           "rect_alt": [
-            29,
+            67,
             188,
-            492,
+            422,
             262
           ]
         },
@@ -31726,9 +32248,9 @@
           "tint": "#FFA6968A",
           "need_bind": "mc.ty15",
           "rect_alt": [
-            29,
+            67,
             188,
-            492,
+            422,
             262
           ]
         },
@@ -31744,9 +32266,9 @@
           "tint": "#FFC0C6D6",
           "need_bind": "mc.ty16",
           "rect_alt": [
-            29,
+            67,
             188,
-            492,
+            422,
             262
           ]
         },
@@ -31762,9 +32284,9 @@
           "tint": "#FFF2B8D8",
           "need_bind": "mc.ty17",
           "rect_alt": [
-            29,
+            67,
             188,
-            492,
+            422,
             262
           ]
         },
@@ -31779,9 +32301,9 @@
           "src": "file:ui/tyfx.png",
           "need_bind": "mc.ok",
           "rect_alt": [
-            29,
+            67,
             188,
-            492,
+            422,
             262
           ]
         },
@@ -31796,7 +32318,7 @@
           "src": "file:ui/disc.png",
           "tint": "#E6FBF6EA",
           "rect_alt": [
-            150,
+            153,
             193,
             250,
             250
@@ -31813,7 +32335,7 @@
           "src_bind": "mc.spr",
           "need_bind": "mc.us",
           "rect_alt": [
-            150,
+            153,
             193,
             250,
             250
@@ -31830,7 +32352,7 @@
           "src_bind": "mc.img",
           "need_bind": "mc.ui",
           "rect_alt": [
-            195,
+            198,
             238,
             160,
             160
@@ -31846,9 +32368,9 @@
           ],
           "src": "file:ui/tyline.png",
           "rect_alt": [
-            29,
+            67,
             448,
-            492,
+            422,
             3
           ]
         },
@@ -31862,7 +32384,13 @@
           ],
           "text": "HP",
           "text_scale": 4,
-          "color": "#FF24324A"
+          "color": "#FF24324A",
+          "rect_alt": [
+            83,
+            466,
+            110,
+            28
+          ]
         },
         {
           "type": "value",
@@ -31877,7 +32405,7 @@
           "color": "#FF3F6B32",
           "align": "right",
           "rect_alt": [
-            234,
+            243,
             466,
             56,
             28
@@ -31900,9 +32428,9 @@
             8
           ],
           "rect_alt": [
-            253,
+            259,
             472,
-            233,
+            200,
             16
           ]
         },
@@ -31927,9 +32455,9 @@
           "bg": "#00000000",
           "frame": 0,
           "rect_alt": [
-            253,
+            259,
             472,
-            233,
+            200,
             16
           ]
         },
@@ -31943,7 +32471,13 @@
           ],
           "text": "Attack",
           "text_scale": 4,
-          "color": "#FF24324A"
+          "color": "#FF24324A",
+          "rect_alt": [
+            83,
+            499,
+            110,
+            28
+          ]
         },
         {
           "type": "value",
@@ -31958,7 +32492,7 @@
           "color": "#FF3F6B32",
           "align": "right",
           "rect_alt": [
-            234,
+            243,
             499,
             56,
             28
@@ -31981,9 +32515,9 @@
             8
           ],
           "rect_alt": [
-            253,
+            259,
             505,
-            233,
+            200,
             16
           ]
         },
@@ -32008,9 +32542,9 @@
           "bg": "#00000000",
           "frame": 0,
           "rect_alt": [
-            253,
+            259,
             505,
-            233,
+            200,
             16
           ]
         },
@@ -32024,7 +32558,13 @@
           ],
           "text": "Sp. Atk",
           "text_scale": 4,
-          "color": "#FF24324A"
+          "color": "#FF24324A",
+          "rect_alt": [
+            83,
+            532,
+            110,
+            28
+          ]
         },
         {
           "type": "value",
@@ -32039,7 +32579,7 @@
           "color": "#FF3F6B32",
           "align": "right",
           "rect_alt": [
-            234,
+            243,
             532,
             56,
             28
@@ -32062,9 +32602,9 @@
             8
           ],
           "rect_alt": [
-            253,
+            259,
             538,
-            233,
+            200,
             16
           ]
         },
@@ -32089,9 +32629,9 @@
           "bg": "#00000000",
           "frame": 0,
           "rect_alt": [
-            253,
+            259,
             538,
-            233,
+            200,
             16
           ]
         },
@@ -32105,7 +32645,13 @@
           ],
           "text": "Defense",
           "text_scale": 4,
-          "color": "#FF24324A"
+          "color": "#FF24324A",
+          "rect_alt": [
+            83,
+            565,
+            110,
+            28
+          ]
         },
         {
           "type": "value",
@@ -32120,7 +32666,7 @@
           "color": "#FF3F6B32",
           "align": "right",
           "rect_alt": [
-            234,
+            243,
             565,
             56,
             28
@@ -32143,9 +32689,9 @@
             8
           ],
           "rect_alt": [
-            253,
+            259,
             571,
-            233,
+            200,
             16
           ]
         },
@@ -32170,9 +32716,9 @@
           "bg": "#00000000",
           "frame": 0,
           "rect_alt": [
-            253,
+            259,
             571,
-            233,
+            200,
             16
           ]
         },
@@ -32186,7 +32732,13 @@
           ],
           "text": "Sp. Def",
           "text_scale": 4,
-          "color": "#FF24324A"
+          "color": "#FF24324A",
+          "rect_alt": [
+            83,
+            598,
+            110,
+            28
+          ]
         },
         {
           "type": "value",
@@ -32201,7 +32753,7 @@
           "color": "#FF3F6B32",
           "align": "right",
           "rect_alt": [
-            234,
+            243,
             598,
             56,
             28
@@ -32224,9 +32776,9 @@
             8
           ],
           "rect_alt": [
-            253,
+            259,
             604,
-            233,
+            200,
             16
           ]
         },
@@ -32251,9 +32803,9 @@
           "bg": "#00000000",
           "frame": 0,
           "rect_alt": [
-            253,
+            259,
             604,
-            233,
+            200,
             16
           ]
         },
@@ -32267,7 +32819,13 @@
           ],
           "text": "Speed",
           "text_scale": 4,
-          "color": "#FF24324A"
+          "color": "#FF24324A",
+          "rect_alt": [
+            83,
+            631,
+            110,
+            28
+          ]
         },
         {
           "type": "value",
@@ -32282,7 +32840,7 @@
           "color": "#FF3F6B32",
           "align": "right",
           "rect_alt": [
-            234,
+            243,
             631,
             56,
             28
@@ -32305,9 +32863,9 @@
             8
           ],
           "rect_alt": [
-            253,
+            259,
             637,
-            233,
+            200,
             16
           ]
         },
@@ -32332,9 +32890,9 @@
           "bg": "#00000000",
           "frame": 0,
           "rect_alt": [
-            253,
+            259,
             637,
-            233,
+            200,
             16
           ]
         },
@@ -32355,9 +32913,9 @@
             22
           ],
           "rect_alt": [
-            547,
+            548,
             186,
-            867,
+            862,
             476
           ]
         },
@@ -32373,7 +32931,7 @@
           "text_scale": 5,
           "color": "#FF4A5468",
           "rect_alt": [
-            577,
+            580,
             206,
             300,
             30
@@ -32390,7 +32948,7 @@
           "src_bind": "mc.t1i",
           "need_bind": "mc.ok",
           "rect_alt": [
-            577,
+            580,
             242,
             52,
             52
@@ -32409,7 +32967,7 @@
           "color": "#FF24324A",
           "bind_text": "mc.t1",
           "rect_alt": [
-            641,
+            647,
             248,
             200,
             44
@@ -32426,7 +32984,7 @@
           "src_bind": "mc.t2i",
           "need_bind": "mc.ok",
           "rect_alt": [
-            923,
+            915,
             242,
             52,
             52
@@ -32445,7 +33003,7 @@
           "color": "#FF24324A",
           "bind_text": "mc.t2",
           "rect_alt": [
-            1010,
+            981,
             248,
             200,
             44
@@ -32463,7 +33021,7 @@
           "text_scale": 5,
           "color": "#FF4A5468",
           "rect_alt": [
-            577,
+            580,
             324,
             300,
             30
@@ -32486,12 +33044,12 @@
           "bind_text": "mc.camp",
           "need_bind": "mc.can",
           "rect_alt": [
-            577,
+            580,
             356,
-            805,
+            680,
             50
           ],
-          "wrap_width_alt": 805
+          "wrap_width_alt": 794
         },
         {
           "type": "label",
@@ -32506,9 +33064,9 @@
           "color": "#FF3F6B32",
           "need_bind": "mc.cown",
           "rect_alt": [
-            577,
+            580,
             412,
-            805,
+            680,
             30
           ]
         },
@@ -32525,9 +33083,9 @@
           "color": "#FF7A4A12",
           "need_bind": "mc.cneed",
           "rect_alt": [
-            577,
+            580,
             412,
-            805,
+            680,
             30
           ]
         },
@@ -32544,9 +33102,9 @@
           "color": "#FF6B6658",
           "need_bind": "mc.cant",
           "rect_alt": [
-            577,
+            580,
             356,
-            805,
+            680,
             50
           ]
         },
@@ -32569,9 +33127,9 @@
           "on_tap": "m:tm",
           "need_bind": "mc.rec",
           "rect_alt": [
-            582,
+            580,
             550,
-            491,
+            483,
             84
           ]
         },
@@ -32589,7 +33147,7 @@
           "align": "center",
           "need_bind": "mc.rec",
           "rect_alt": [
-            828,
+            822,
             574,
             420,
             44
@@ -32614,9 +33172,9 @@
           "on_tap": "m:tm",
           "need_bind": "mc.nrec",
           "rect_alt": [
-            582,
+            580,
             550,
-            491,
+            483,
             84
           ]
         },
@@ -32634,7 +33192,7 @@
           "align": "center",
           "need_bind": "mc.nrec",
           "rect_alt": [
-            828,
+            822,
             576,
             420,
             44
@@ -32658,9 +33216,9 @@
           ],
           "on_tap": "m:ms",
           "rect_alt": [
-            1101,
+            1092,
             550,
-            285,
+            292,
             84
           ]
         },
@@ -32680,12 +33238,12 @@
           "fit_text": true,
           "text_min_scale": 3,
           "rect_alt": [
-            1244,
+            1238,
             580,
             244,
             40
           ],
-          "wrap_width_alt": 271
+          "wrap_width_alt": 277
         },
         {
           "type": "image",
@@ -32704,9 +33262,9 @@
             22
           ],
           "rect_alt": [
-            26,
+            30,
             678,
-            1388,
+            1380,
             304
           ]
         },
@@ -32727,9 +33285,9 @@
             26
           ],
           "rect_alt": [
-            47,
+            160,
             686,
-            206,
+            176,
             52
           ]
         },
@@ -32746,7 +33304,7 @@
           "color": "#FFF3B562",
           "align": "center",
           "rect_alt": [
-            150,
+            248,
             699,
             176,
             34
@@ -32767,7 +33325,7 @@
           "bind_text": "mc.found",
           "need_bind": "mc.ok",
           "rect_alt": [
-            1390,
+            1306,
             698,
             550,
             30
@@ -32786,9 +33344,9 @@
           "color": "#FF4A5468",
           "need_bind": "mc.reading",
           "rect_alt": [
-            50,
+            166,
             755,
-            1300,
+            1100,
             40
           ]
         },
@@ -32805,9 +33363,9 @@
           "color": "#FF4A5468",
           "need_bind": "mc.none",
           "rect_alt": [
-            50,
+            166,
             755,
-            1300,
+            1100,
             40
           ]
         },
@@ -32835,7 +33393,7 @@
           "repeat_dx": 596,
           "repeat_row_dy": 46,
           "rect_alt": [
-            140,
+            156,
             744,
             568,
             42
@@ -32865,7 +33423,7 @@
           "repeat_dx": 596,
           "repeat_row_dy": 46,
           "rect_alt": [
-            140,
+            156,
             744,
             568,
             42
@@ -32891,7 +33449,7 @@
           "repeat_dx": 596,
           "repeat_row_dy": 46,
           "rect_alt": [
-            158,
+            174,
             745,
             270,
             30
@@ -32918,7 +33476,7 @@
           "repeat_dx": 596,
           "repeat_row_dy": 46,
           "rect_alt": [
-            690,
+            706,
             748,
             262,
             24
@@ -32943,9 +33501,9 @@
           "on_tap": "m:mp_prev",
           "need_bind": "mc.prev",
           "rect_alt": [
-            24,
+            28,
             996,
-            350,
+            348,
             72
           ]
         },
@@ -32959,7 +33517,13 @@
           ],
           "src": "file:ui/chev_l.png",
           "tint": "#FF24324A",
-          "need_bind": "mc.prev"
+          "need_bind": "mc.prev",
+          "rect_alt": [
+            54,
+            1012,
+            40,
+            40
+          ]
         },
         {
           "type": "label",
@@ -32974,9 +33538,9 @@
           "color": "#FF24324A",
           "need_bind": "mc.prev",
           "rect_alt": [
-            96,
+            109,
             1014,
-            250,
+            200,
             40
           ]
         },
@@ -32999,9 +33563,9 @@
           "on_tap": "m:mp_next",
           "need_bind": "mc.next",
           "rect_alt": [
-            1066,
+            1064,
             996,
-            350,
+            348,
             72
           ]
         },
@@ -33020,7 +33584,7 @@
           "rect_alt": [
             1096,
             1014,
-            250,
+            200,
             40
           ]
         },
@@ -33036,7 +33600,7 @@
           "tint": "#FF24324A",
           "need_bind": "mc.next",
           "rect_alt": [
-            1354,
+            1348,
             1012,
             40,
             40
@@ -33094,7 +33658,7 @@
           "align": "center",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            99,
             380,
             1120,
             90
@@ -33117,12 +33681,12 @@
           "bind_text": "module_error_message",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            110,
             490,
             1120,
             200
           ],
-          "wrap_width_alt": 1192
+          "wrap_width_alt": 1220
         }
       ]
     },
@@ -33163,9 +33727,9 @@
             26
           ],
           "rect_alt": [
-            24,
+            28,
             22,
-            1392,
+            1384,
             150
           ]
         },
@@ -33185,7 +33749,13 @@
             30,
             30
           ],
-          "on_tap": "m:back_m2"
+          "on_tap": "m:back_m2",
+          "rect_alt": [
+            51,
+            44,
+            127,
+            106
+          ]
         },
         {
           "type": "image",
@@ -33196,7 +33766,13 @@
             56
           ],
           "src": "file:ui/chev_l.png",
-          "on_tap": "m:back_m2"
+          "on_tap": "m:back_m2",
+          "rect_alt": [
+            87,
+            69,
+            56,
+            56
+          ]
         },
         {
           "type": "label",
@@ -33213,12 +33789,12 @@
           "max_lines": 1,
           "bind_text": "mc.name",
           "rect_alt": [
-            176,
+            207,
             38,
-            940,
+            740,
             60
           ],
-          "wrap_width_alt": 940
+          "wrap_width_alt": 885
         },
         {
           "type": "label",
@@ -33235,12 +33811,12 @@
           "max_lines": 1,
           "bind_text": "mc.no",
           "rect_alt": [
-            178,
+            209,
             124,
-            940,
+            740,
             36
           ],
-          "wrap_width_alt": 940
+          "wrap_width_alt": 885
         },
         {
           "type": "label",
@@ -33255,9 +33831,9 @@
           "color": "#FF4A5468",
           "need_bind": "db.wait",
           "rect_alt": [
-            40,
+            46,
             300,
-            1360,
+            1160,
             40
           ]
         },
@@ -33275,12 +33851,12 @@
           "wrap_width": 1160,
           "need_bind": "db.fail",
           "rect_alt": [
-            40,
+            46,
             300,
-            1360,
+            1160,
             120
           ],
-          "wrap_width_alt": 1360
+          "wrap_width_alt": 1347
         },
         {
           "type": "label",
@@ -33296,12 +33872,12 @@
           "wrap_width": 1160,
           "need_bind": "!rtdx.live",
           "rect_alt": [
-            40,
+            46,
             300,
-            1360,
+            1160,
             120
           ],
-          "wrap_width_alt": 1360
+          "wrap_width_alt": 1347
         },
         {
           "type": "image",
@@ -33320,9 +33896,9 @@
             22
           ],
           "rect_alt": [
-            24,
+            28,
             184,
-            1392,
+            1384,
             244
           ]
         },
@@ -33337,7 +33913,13 @@
           "text": "Evolves from",
           "text_scale": 4,
           "color": "#FF4A5468",
-          "need_bind": "mc.hasevf"
+          "need_bind": "mc.hasevf",
+          "rect_alt": [
+            126,
+            202,
+            190,
+            34
+          ]
         },
         {
           "type": "label",
@@ -33356,12 +33938,11 @@
           "bind_text": "mc.evf",
           "need_bind": "mc.hasevf",
           "rect_alt": [
-            252,
+            328,
             194,
-            900,
+            700,
             50
-          ],
-          "wrap_width_alt": 900
+          ]
         },
         {
           "type": "label",
@@ -33376,9 +33957,9 @@
           "color": "#FF4A5468",
           "need_bind": "mc.base",
           "rect_alt": [
-            50,
+            126,
             200,
-            900,
+            700,
             34
           ]
         },
@@ -33395,9 +33976,9 @@
           "color": "#FF4A5468",
           "need_bind": "mc.noev",
           "rect_alt": [
-            50,
+            126,
             200,
-            900,
+            700,
             34
           ]
         },
@@ -33412,7 +33993,13 @@
           "text": "Evolves into",
           "text_scale": 4,
           "color": "#FF4A5468",
-          "need_bind": "mc.hasevt"
+          "need_bind": "mc.hasevt",
+          "rect_alt": [
+            126,
+            248,
+            400,
+            24
+          ]
         },
         {
           "type": "image",
@@ -33436,7 +34023,7 @@
           "repeat_dx": 590,
           "repeat_row_dy": 36,
           "rect_alt": [
-            136,
+            112,
             278,
             570,
             32
@@ -33462,7 +34049,7 @@
           "repeat_dx": 590,
           "repeat_row_dy": 36,
           "rect_alt": [
-            150,
+            126,
             281,
             190,
             26
@@ -33489,7 +34076,7 @@
           "repeat_dx": 590,
           "repeat_row_dy": 36,
           "rect_alt": [
-            688,
+            664,
             284,
             346,
             22
@@ -33512,9 +34099,9 @@
             22
           ],
           "rect_alt": [
-            24,
+            28,
             440,
-            1392,
+            1384,
             214
           ]
         },
@@ -33528,7 +34115,13 @@
           ],
           "text": "Base stats",
           "text_scale": 6,
-          "color": "#FF4A5468"
+          "color": "#FF4A5468",
+          "rect_alt": [
+            55,
+            450,
+            600,
+            36
+          ]
         },
         {
           "type": "label",
@@ -33540,7 +34133,13 @@
           ],
           "text": "HP",
           "text_scale": 6,
-          "color": "#FF24324A"
+          "color": "#FF24324A",
+          "rect_alt": [
+            55,
+            494,
+            170,
+            36
+          ]
         },
         {
           "type": "value",
@@ -33555,7 +34154,7 @@
           "color": "#FF3F6B32",
           "align": "right",
           "rect_alt": [
-            346,
+            347,
             494,
             90,
             36
@@ -33578,7 +34177,7 @@
             11
           ],
           "rect_alt": [
-            370,
+            371,
             502,
             315,
             22
@@ -33605,7 +34204,7 @@
           "bg": "#00000000",
           "frame": 0,
           "rect_alt": [
-            370,
+            371,
             502,
             315,
             22
@@ -33621,7 +34220,13 @@
           ],
           "text": "Attack",
           "text_scale": 6,
-          "color": "#FF24324A"
+          "color": "#FF24324A",
+          "rect_alt": [
+            55,
+            546,
+            170,
+            36
+          ]
         },
         {
           "type": "value",
@@ -33636,7 +34241,7 @@
           "color": "#FF3F6B32",
           "align": "right",
           "rect_alt": [
-            346,
+            347,
             546,
             90,
             36
@@ -33659,7 +34264,7 @@
             11
           ],
           "rect_alt": [
-            370,
+            371,
             554,
             315,
             22
@@ -33686,7 +34291,7 @@
           "bg": "#00000000",
           "frame": 0,
           "rect_alt": [
-            370,
+            371,
             554,
             315,
             22
@@ -33702,7 +34307,13 @@
           ],
           "text": "Sp. Atk",
           "text_scale": 6,
-          "color": "#FF24324A"
+          "color": "#FF24324A",
+          "rect_alt": [
+            55,
+            598,
+            170,
+            36
+          ]
         },
         {
           "type": "value",
@@ -33717,7 +34328,7 @@
           "color": "#FF3F6B32",
           "align": "right",
           "rect_alt": [
-            346,
+            347,
             598,
             90,
             36
@@ -33740,7 +34351,7 @@
             11
           ],
           "rect_alt": [
-            370,
+            371,
             606,
             315,
             22
@@ -33767,7 +34378,7 @@
           "bg": "#00000000",
           "frame": 0,
           "rect_alt": [
-            370,
+            371,
             606,
             315,
             22
@@ -33785,7 +34396,7 @@
           "text_scale": 6,
           "color": "#FF24324A",
           "rect_alt": [
-            746,
+            733,
             494,
             170,
             36
@@ -33804,7 +34415,7 @@
           "color": "#FF3F6B32",
           "align": "right",
           "rect_alt": [
-            1024,
+            1025,
             494,
             90,
             36
@@ -33827,7 +34438,7 @@
             11
           ],
           "rect_alt": [
-            1047,
+            1048,
             502,
             315,
             22
@@ -33854,7 +34465,7 @@
           "bg": "#00000000",
           "frame": 0,
           "rect_alt": [
-            1047,
+            1048,
             502,
             315,
             22
@@ -33872,7 +34483,7 @@
           "text_scale": 6,
           "color": "#FF24324A",
           "rect_alt": [
-            746,
+            733,
             546,
             170,
             36
@@ -33891,7 +34502,7 @@
           "color": "#FF3F6B32",
           "align": "right",
           "rect_alt": [
-            1024,
+            1025,
             546,
             90,
             36
@@ -33914,7 +34525,7 @@
             11
           ],
           "rect_alt": [
-            1047,
+            1048,
             554,
             315,
             22
@@ -33941,7 +34552,7 @@
           "bg": "#00000000",
           "frame": 0,
           "rect_alt": [
-            1047,
+            1048,
             554,
             315,
             22
@@ -33959,7 +34570,7 @@
           "text_scale": 6,
           "color": "#FF24324A",
           "rect_alt": [
-            746,
+            733,
             598,
             170,
             36
@@ -33978,7 +34589,7 @@
           "color": "#FF3F6B32",
           "align": "right",
           "rect_alt": [
-            1024,
+            1025,
             598,
             90,
             36
@@ -34001,7 +34612,7 @@
             11
           ],
           "rect_alt": [
-            1047,
+            1048,
             606,
             315,
             22
@@ -34028,7 +34639,7 @@
           "bg": "#00000000",
           "frame": 0,
           "rect_alt": [
-            1047,
+            1048,
             606,
             315,
             22
@@ -34051,9 +34662,9 @@
             22
           ],
           "rect_alt": [
-            24,
+            28,
             666,
-            1392,
+            1384,
             400
           ]
         },
@@ -34067,7 +34678,13 @@
           ],
           "text": "Level-up moves",
           "text_scale": 6,
-          "color": "#FF4A5468"
+          "color": "#FF4A5468",
+          "rect_alt": [
+            208,
+            676,
+            600,
+            36
+          ]
         },
         {
           "type": "label",
@@ -34082,9 +34699,9 @@
           "color": "#FF4A5468",
           "need_bind": "mc.nomoves",
           "rect_alt": [
-            50,
+            208,
             730,
-            1300,
+            1100,
             40
           ]
         },
@@ -34110,7 +34727,7 @@
           "repeat_dx": 396,
           "repeat_row_dy": 38,
           "rect_alt": [
-            140,
+            198,
             722,
             380,
             34
@@ -34133,7 +34750,7 @@
           "repeat_dx": 396,
           "repeat_row_dy": 38,
           "rect_alt": [
-            154,
+            212,
             731,
             40,
             22
@@ -34155,7 +34772,7 @@
           "repeat_dx": 396,
           "repeat_row_dy": 38,
           "rect_alt": [
-            190,
+            248,
             726,
             50,
             26
@@ -34181,7 +34798,7 @@
           "repeat_dx": 396,
           "repeat_row_dy": 38,
           "rect_alt": [
-            248,
+            306,
             726,
             262,
             26
@@ -34218,7 +34835,7 @@
           "align": "center",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            70,
             380,
             1120,
             90
@@ -34241,12 +34858,12 @@
           "bind_text": "module_error_message",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            110,
             490,
             1120,
             200
           ],
-          "wrap_width_alt": 1320
+          "wrap_width_alt": 1220
         }
       ]
     },
@@ -34303,9 +34920,9 @@
             26
           ],
           "rect_alt": [
-            24,
+            28,
             22,
-            1392,
+            1384,
             150
           ]
         },
@@ -34325,7 +34942,13 @@
             30,
             30
           ],
-          "on_tap": "go:home"
+          "on_tap": "go:home",
+          "rect_alt": [
+            51,
+            44,
+            124,
+            106
+          ]
         },
         {
           "type": "image",
@@ -34336,7 +34959,13 @@
             56
           ],
           "src": "file:ui/chev_l.png",
-          "on_tap": "go:home"
+          "on_tap": "go:home",
+          "rect_alt": [
+            85,
+            69,
+            56,
+            56
+          ]
         },
         {
           "type": "label",
@@ -34353,12 +34982,12 @@
           "fit_text": true,
           "text_min_scale": 7,
           "rect_alt": [
-            176,
+            203,
             66,
-            960,
+            760,
             60
           ],
-          "wrap_width_alt": 960
+          "wrap_width_alt": 886
         },
         {
           "type": "value",
@@ -34376,7 +35005,7 @@
           "max_sep": " / ",
           "need_bind": "rl.ok",
           "rect_alt": [
-            1390,
+            1385,
             74,
             290,
             50
@@ -34401,9 +35030,9 @@
           "on_tap": "m:rf0",
           "need_bind": "rl.f0",
           "rect_alt": [
-            24,
+            28,
             184,
-            350,
+            348,
             70
           ]
         },
@@ -34421,7 +35050,7 @@
           "align": "center",
           "need_bind": "rl.f0",
           "rect_alt": [
-            199,
+            202,
             202,
             300,
             44
@@ -34446,9 +35075,9 @@
           "on_tap": "m:rf0",
           "need_bind": "rl.nf0",
           "rect_alt": [
-            24,
+            28,
             184,
-            350,
+            348,
             70
           ]
         },
@@ -34466,7 +35095,7 @@
           "align": "center",
           "need_bind": "rl.nf0",
           "rect_alt": [
-            199,
+            202,
             202,
             300,
             44
@@ -34491,9 +35120,9 @@
           "on_tap": "m:rf1",
           "need_bind": "rl.f1",
           "rect_alt": [
-            393,
+            395,
             184,
-            350,
+            348,
             70
           ]
         },
@@ -34511,7 +35140,7 @@
           "align": "center",
           "need_bind": "rl.f1",
           "rect_alt": [
-            568,
+            569,
             202,
             300,
             44
@@ -34536,9 +35165,9 @@
           "on_tap": "m:rf1",
           "need_bind": "rl.nf1",
           "rect_alt": [
-            393,
+            395,
             184,
-            350,
+            348,
             70
           ]
         },
@@ -34556,7 +35185,7 @@
           "align": "center",
           "need_bind": "rl.nf1",
           "rect_alt": [
-            568,
+            569,
             202,
             300,
             44
@@ -34583,7 +35212,7 @@
           "rect_alt": [
             762,
             184,
-            350,
+            348,
             70
           ]
         },
@@ -34601,7 +35230,7 @@
           "align": "center",
           "need_bind": "rl.f2",
           "rect_alt": [
-            937,
+            936,
             202,
             300,
             44
@@ -34628,7 +35257,7 @@
           "rect_alt": [
             762,
             184,
-            350,
+            348,
             70
           ]
         },
@@ -34646,7 +35275,7 @@
           "align": "center",
           "need_bind": "rl.nf2",
           "rect_alt": [
-            937,
+            936,
             202,
             300,
             44
@@ -34671,9 +35300,9 @@
           "on_tap": "m:rg0",
           "need_bind": "rl.g0",
           "rect_alt": [
-            24,
+            28,
             264,
-            271,
+            269,
             56
           ]
         },
@@ -34691,7 +35320,7 @@
           "align": "center",
           "need_bind": "rl.g0",
           "rect_alt": [
-            160,
+            163,
             274,
             232,
             36
@@ -34716,9 +35345,9 @@
           "on_tap": "m:rg0",
           "need_bind": "rl.ng0",
           "rect_alt": [
-            24,
+            28,
             264,
-            271,
+            269,
             56
           ]
         },
@@ -34736,7 +35365,7 @@
           "align": "center",
           "need_bind": "rl.ng0",
           "rect_alt": [
-            160,
+            163,
             274,
             232,
             36
@@ -34761,9 +35390,9 @@
           "on_tap": "m:rg1",
           "need_bind": "rl.g1",
           "rect_alt": [
-            304,
+            307,
             264,
-            271,
+            269,
             56
           ]
         },
@@ -34781,7 +35410,7 @@
           "align": "center",
           "need_bind": "rl.g1",
           "rect_alt": [
-            440,
+            441,
             274,
             232,
             36
@@ -34806,9 +35435,9 @@
           "on_tap": "m:rg1",
           "need_bind": "rl.ng1",
           "rect_alt": [
-            304,
+            307,
             264,
-            271,
+            269,
             56
           ]
         },
@@ -34826,7 +35455,7 @@
           "align": "center",
           "need_bind": "rl.ng1",
           "rect_alt": [
-            440,
+            441,
             274,
             232,
             36
@@ -34941,9 +35570,9 @@
           "on_tap": "m:rg3",
           "need_bind": "rl.g3",
           "rect_alt": [
-            865,
+            864,
             264,
-            271,
+            269,
             56
           ]
         },
@@ -34961,7 +35590,7 @@
           "align": "center",
           "need_bind": "rl.g3",
           "rect_alt": [
-            1000,
+            999,
             274,
             232,
             36
@@ -34986,9 +35615,9 @@
           "on_tap": "m:rg3",
           "need_bind": "rl.ng3",
           "rect_alt": [
-            865,
+            864,
             264,
-            271,
+            269,
             56
           ]
         },
@@ -35006,7 +35635,7 @@
           "align": "center",
           "need_bind": "rl.ng3",
           "rect_alt": [
-            1000,
+            999,
             274,
             232,
             36
@@ -35031,9 +35660,9 @@
           "on_tap": "m:rg4",
           "need_bind": "rl.g4",
           "rect_alt": [
-            1145,
+            1143,
             264,
-            271,
+            269,
             56
           ]
         },
@@ -35051,7 +35680,7 @@
           "align": "center",
           "need_bind": "rl.g4",
           "rect_alt": [
-            1280,
+            1277,
             274,
             232,
             36
@@ -35076,9 +35705,9 @@
           "on_tap": "m:rg4",
           "need_bind": "rl.ng4",
           "rect_alt": [
-            1145,
+            1143,
             264,
-            271,
+            269,
             56
           ]
         },
@@ -35096,7 +35725,7 @@
           "align": "center",
           "need_bind": "rl.ng4",
           "rect_alt": [
-            1280,
+            1277,
             274,
             232,
             36
@@ -35119,9 +35748,9 @@
             8
           ],
           "rect_alt": [
-            24,
+            28,
             342,
-            1392,
+            1384,
             16
           ]
         },
@@ -35146,9 +35775,9 @@
           "bg": "#00000000",
           "frame": 0,
           "rect_alt": [
-            24,
+            28,
             342,
-            1392,
+            1384,
             16
           ]
         },
@@ -35163,7 +35792,13 @@
           "text": "Reading your game data…",
           "text_scale": 7,
           "color": "#FF4A5468",
-          "need_bind": "db.wait"
+          "need_bind": "db.wait",
+          "rect_alt": [
+            46,
+            300,
+            1160,
+            40
+          ]
         },
         {
           "type": "label",
@@ -35179,12 +35814,12 @@
           "wrap_width": 1160,
           "need_bind": "db.fail",
           "rect_alt": [
-            40,
+            46,
             300,
-            1360,
+            1160,
             120
           ],
-          "wrap_width_alt": 1360
+          "wrap_width_alt": 1347
         },
         {
           "type": "label",
@@ -35200,12 +35835,12 @@
           "wrap_width": 1160,
           "need_bind": "!rtdx.live",
           "rect_alt": [
-            40,
+            46,
             300,
-            1360,
+            1160,
             120
           ],
-          "wrap_width_alt": 1360
+          "wrap_width_alt": 1347
         },
         {
           "type": "label",
@@ -35218,7 +35853,13 @@
           "text": "Nothing here yet.",
           "text_scale": 7,
           "color": "#FF4A5468",
-          "need_bind": "rl.empty"
+          "need_bind": "rl.empty",
+          "rect_alt": [
+            46,
+            402,
+            1160,
+            40
+          ]
         },
         {
           "type": "image",
@@ -35245,7 +35886,7 @@
           "repeat_bind": "rl.n",
           "scroll": "rl.s",
           "rect_alt": [
-            132,
+            100,
             372,
             139,
             142
@@ -35277,7 +35918,7 @@
           "repeat_bind": "rl.n",
           "scroll": "rl.s",
           "rect_alt": [
-            132,
+            100,
             372,
             139,
             142
@@ -35300,7 +35941,7 @@
           "repeat_bind": "rl.n",
           "scroll": "rl.s",
           "rect_alt": [
-            161,
+            129,
             380,
             80,
             80
@@ -35323,7 +35964,7 @@
           "repeat_bind": "rl.n",
           "scroll": "rl.s",
           "rect_alt": [
-            161,
+            129,
             380,
             80,
             80
@@ -35346,7 +35987,7 @@
           "repeat_bind": "rl.n",
           "scroll": "rl.s",
           "rect_alt": [
-            161,
+            129,
             380,
             80,
             80
@@ -35370,7 +36011,7 @@
           "repeat_bind": "rl.n",
           "scroll": "rl.s",
           "rect_alt": [
-            161,
+            129,
             380,
             80,
             80
@@ -35400,7 +36041,7 @@
           "repeat_bind": "rl.n",
           "scroll": "rl.s",
           "rect_alt": [
-            201,
+            169,
             468,
             131,
             40
@@ -35430,7 +36071,7 @@
           "repeat_bind": "rl.n",
           "scroll": "rl.s",
           "rect_alt": [
-            201,
+            169,
             468,
             131,
             40
@@ -35467,7 +36108,7 @@
           "align": "center",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            70,
             380,
             1120,
             90
@@ -35490,11 +36131,12 @@
           "bind_text": "module_error_message",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            110,
             490,
             1120,
             200
-          ]
+          ],
+          "wrap_width_alt": 1220
         }
       ],
       "scrolls": [
@@ -35515,9 +36157,9 @@
           "bar_track": "#30000000",
           "bar_w": 8,
           "rect_alt": [
-            24,
+            28,
             372,
-            1392,
+            1384,
             644
           ]
         }
@@ -35576,9 +36218,9 @@
             26
           ],
           "rect_alt": [
-            24,
+            28,
             22,
-            1392,
+            1384,
             150
           ]
         },
@@ -35598,7 +36240,13 @@
             30,
             30
           ],
-          "on_tap": "go:home"
+          "on_tap": "go:home",
+          "rect_alt": [
+            51,
+            44,
+            124,
+            106
+          ]
         },
         {
           "type": "image",
@@ -35609,7 +36257,13 @@
             56
           ],
           "src": "file:ui/chev_l.png",
-          "on_tap": "go:home"
+          "on_tap": "go:home",
+          "rect_alt": [
+            85,
+            69,
+            56,
+            56
+          ]
         },
         {
           "type": "label",
@@ -35626,12 +36280,12 @@
           "fit_text": true,
           "text_min_scale": 7,
           "rect_alt": [
-            176,
+            203,
             66,
-            960,
+            760,
             60
           ],
-          "wrap_width_alt": 960
+          "wrap_width_alt": 886
         },
         {
           "type": "label",
@@ -35647,7 +36301,7 @@
           "align": "right",
           "bind_text": "bg.cnt",
           "rect_alt": [
-            1390,
+            1385,
             62,
             330,
             50
@@ -35670,7 +36324,7 @@
             9
           ],
           "rect_alt": [
-            989,
+            988,
             126,
             397,
             18
@@ -35697,7 +36351,7 @@
           "bg": "#00000000",
           "frame": 0,
           "rect_alt": [
-            989,
+            988,
             126,
             397,
             18
@@ -35722,9 +36376,9 @@
           "on_tap": "m:bf0",
           "need_bind": "bp.f0",
           "rect_alt": [
-            24,
+            28,
             186,
-            166,
+            165,
             62
           ]
         },
@@ -35742,7 +36396,7 @@
           "align": "center",
           "need_bind": "bp.f0",
           "rect_alt": [
-            107,
+            110,
             204,
             142,
             40
@@ -35767,9 +36421,9 @@
           "on_tap": "m:bf0",
           "need_bind": "bp.nf0",
           "rect_alt": [
-            24,
+            28,
             186,
-            166,
+            165,
             62
           ]
         },
@@ -35787,7 +36441,7 @@
           "align": "center",
           "need_bind": "bp.nf0",
           "rect_alt": [
-            107,
+            110,
             204,
             142,
             40
@@ -35812,9 +36466,9 @@
           "on_tap": "m:bf1",
           "need_bind": "bp.f1",
           "rect_alt": [
-            199,
+            202,
             186,
-            166,
+            165,
             62
           ]
         },
@@ -35832,7 +36486,7 @@
           "align": "center",
           "need_bind": "bp.f1",
           "rect_alt": [
-            282,
+            285,
             204,
             142,
             40
@@ -35857,9 +36511,9 @@
           "on_tap": "m:bf1",
           "need_bind": "bp.nf1",
           "rect_alt": [
-            199,
+            202,
             186,
-            166,
+            165,
             62
           ]
         },
@@ -35877,7 +36531,7 @@
           "align": "center",
           "need_bind": "bp.nf1",
           "rect_alt": [
-            282,
+            285,
             204,
             142,
             40
@@ -35902,9 +36556,9 @@
           "on_tap": "m:bf2",
           "need_bind": "bp.f2",
           "rect_alt": [
-            374,
+            376,
             186,
-            166,
+            165,
             62
           ]
         },
@@ -35922,7 +36576,7 @@
           "align": "center",
           "need_bind": "bp.f2",
           "rect_alt": [
-            457,
+            459,
             204,
             142,
             40
@@ -35947,9 +36601,9 @@
           "on_tap": "m:bf2",
           "need_bind": "bp.nf2",
           "rect_alt": [
-            374,
+            376,
             186,
-            166,
+            165,
             62
           ]
         },
@@ -35967,7 +36621,7 @@
           "align": "center",
           "need_bind": "bp.nf2",
           "rect_alt": [
-            457,
+            459,
             204,
             142,
             40
@@ -36012,7 +36666,7 @@
           "align": "center",
           "need_bind": "bp.f3",
           "rect_alt": [
-            632,
+            633,
             204,
             142,
             40
@@ -36057,7 +36711,7 @@
           "align": "center",
           "need_bind": "bp.nf3",
           "rect_alt": [
-            632,
+            633,
             204,
             142,
             40
@@ -36102,7 +36756,7 @@
           "align": "center",
           "need_bind": "bp.f4",
           "rect_alt": [
-            808,
+            807,
             204,
             142,
             40
@@ -36147,7 +36801,7 @@
           "align": "center",
           "need_bind": "bp.nf4",
           "rect_alt": [
-            808,
+            807,
             204,
             142,
             40
@@ -36172,9 +36826,9 @@
           "on_tap": "m:bf5",
           "need_bind": "bp.f5",
           "rect_alt": [
-            900,
+            899,
             186,
-            166,
+            165,
             62
           ]
         },
@@ -36192,7 +36846,7 @@
           "align": "center",
           "need_bind": "bp.f5",
           "rect_alt": [
-            983,
+            981,
             204,
             142,
             40
@@ -36217,9 +36871,9 @@
           "on_tap": "m:bf5",
           "need_bind": "bp.nf5",
           "rect_alt": [
-            900,
+            899,
             186,
-            166,
+            165,
             62
           ]
         },
@@ -36237,7 +36891,7 @@
           "align": "center",
           "need_bind": "bp.nf5",
           "rect_alt": [
-            983,
+            981,
             204,
             142,
             40
@@ -36262,9 +36916,9 @@
           "on_tap": "m:bf6",
           "need_bind": "bp.f6",
           "rect_alt": [
-            1075,
+            1073,
             186,
-            166,
+            165,
             62
           ]
         },
@@ -36282,7 +36936,7 @@
           "align": "center",
           "need_bind": "bp.f6",
           "rect_alt": [
-            1158,
+            1155,
             204,
             142,
             40
@@ -36307,9 +36961,9 @@
           "on_tap": "m:bf6",
           "need_bind": "bp.nf6",
           "rect_alt": [
-            1075,
+            1073,
             186,
-            166,
+            165,
             62
           ]
         },
@@ -36327,7 +36981,7 @@
           "align": "center",
           "need_bind": "bp.nf6",
           "rect_alt": [
-            1158,
+            1155,
             204,
             142,
             40
@@ -36352,9 +37006,9 @@
           "on_tap": "m:bf7",
           "need_bind": "bp.f7",
           "rect_alt": [
-            1250,
+            1247,
             186,
-            166,
+            165,
             62
           ]
         },
@@ -36372,7 +37026,7 @@
           "align": "center",
           "need_bind": "bp.f7",
           "rect_alt": [
-            1333,
+            1330,
             204,
             142,
             40
@@ -36397,9 +37051,9 @@
           "on_tap": "m:bf7",
           "need_bind": "bp.nf7",
           "rect_alt": [
-            1250,
+            1247,
             186,
-            166,
+            165,
             62
           ]
         },
@@ -36417,7 +37071,7 @@
           "align": "center",
           "need_bind": "bp.nf7",
           "rect_alt": [
-            1333,
+            1330,
             204,
             142,
             40
@@ -36434,7 +37088,13 @@
           "text": "Nothing in your bag here.",
           "text_scale": 7,
           "color": "#FF4A5468",
-          "need_bind": "bp.empty"
+          "need_bind": "bp.empty",
+          "rect_alt": [
+            46,
+            300,
+            1160,
+            40
+          ]
         },
         {
           "type": "image",
@@ -36658,7 +37318,7 @@
           "align": "center",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            70,
             380,
             1120,
             90
@@ -36681,11 +37341,12 @@
           "bind_text": "module_error_message",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            110,
             490,
             1120,
             200
-          ]
+          ],
+          "wrap_width_alt": 1220
         }
       ],
       "scrolls": [
@@ -36706,9 +37367,9 @@
           "bar_track": "#30000000",
           "bar_w": 8,
           "rect_alt": [
-            24,
+            28,
             258,
-            1392,
+            1384,
             758
           ]
         }
@@ -36767,9 +37428,9 @@
             26
           ],
           "rect_alt": [
-            24,
+            28,
             22,
-            1392,
+            1384,
             150
           ]
         },
@@ -36789,7 +37450,13 @@
             30,
             30
           ],
-          "on_tap": "go:home"
+          "on_tap": "go:home",
+          "rect_alt": [
+            51,
+            44,
+            124,
+            106
+          ]
         },
         {
           "type": "image",
@@ -36800,7 +37467,13 @@
             56
           ],
           "src": "file:ui/chev_l.png",
-          "on_tap": "go:home"
+          "on_tap": "go:home",
+          "rect_alt": [
+            85,
+            69,
+            56,
+            56
+          ]
         },
         {
           "type": "label",
@@ -36817,12 +37490,12 @@
           "fit_text": true,
           "text_min_scale": 7,
           "rect_alt": [
-            176,
+            203,
             66,
-            960,
+            760,
             60
           ],
-          "wrap_width_alt": 960
+          "wrap_width_alt": 886
         },
         {
           "type": "label",
@@ -36838,7 +37511,7 @@
           "align": "right",
           "bind_text": "wm.cnt",
           "rect_alt": [
-            1390,
+            1385,
             62,
             330,
             50
@@ -36863,9 +37536,9 @@
           "on_tap": "m:wf0",
           "need_bind": "wm.f0",
           "rect_alt": [
-            24,
+            28,
             186,
-            166,
+            165,
             62
           ]
         },
@@ -36883,7 +37556,7 @@
           "align": "center",
           "need_bind": "wm.f0",
           "rect_alt": [
-            107,
+            110,
             204,
             142,
             40
@@ -36908,9 +37581,9 @@
           "on_tap": "m:wf0",
           "need_bind": "wm.nf0",
           "rect_alt": [
-            24,
+            28,
             186,
-            166,
+            165,
             62
           ]
         },
@@ -36928,7 +37601,7 @@
           "align": "center",
           "need_bind": "wm.nf0",
           "rect_alt": [
-            107,
+            110,
             204,
             142,
             40
@@ -36953,9 +37626,9 @@
           "on_tap": "m:wf1",
           "need_bind": "wm.f1",
           "rect_alt": [
-            199,
+            202,
             186,
-            166,
+            165,
             62
           ]
         },
@@ -36973,7 +37646,7 @@
           "align": "center",
           "need_bind": "wm.f1",
           "rect_alt": [
-            282,
+            285,
             204,
             142,
             40
@@ -36998,9 +37671,9 @@
           "on_tap": "m:wf1",
           "need_bind": "wm.nf1",
           "rect_alt": [
-            199,
+            202,
             186,
-            166,
+            165,
             62
           ]
         },
@@ -37018,7 +37691,7 @@
           "align": "center",
           "need_bind": "wm.nf1",
           "rect_alt": [
-            282,
+            285,
             204,
             142,
             40
@@ -37043,9 +37716,9 @@
           "on_tap": "m:wf2",
           "need_bind": "wm.f2",
           "rect_alt": [
-            374,
+            376,
             186,
-            166,
+            165,
             62
           ]
         },
@@ -37063,7 +37736,7 @@
           "align": "center",
           "need_bind": "wm.f2",
           "rect_alt": [
-            457,
+            459,
             204,
             142,
             40
@@ -37088,9 +37761,9 @@
           "on_tap": "m:wf2",
           "need_bind": "wm.nf2",
           "rect_alt": [
-            374,
+            376,
             186,
-            166,
+            165,
             62
           ]
         },
@@ -37108,7 +37781,7 @@
           "align": "center",
           "need_bind": "wm.nf2",
           "rect_alt": [
-            457,
+            459,
             204,
             142,
             40
@@ -37125,7 +37798,13 @@
           "text": "Nothing here.",
           "text_scale": 7,
           "color": "#FF4A5468",
-          "need_bind": "wm.empty"
+          "need_bind": "wm.empty",
+          "rect_alt": [
+            46,
+            300,
+            1160,
+            40
+          ]
         },
         {
           "type": "image",
@@ -37533,7 +38212,13 @@
           "text": "Reading your game data…",
           "text_scale": 7,
           "color": "#FF4A5468",
-          "need_bind": "db.wait"
+          "need_bind": "db.wait",
+          "rect_alt": [
+            46,
+            300,
+            1160,
+            40
+          ]
         },
         {
           "type": "label",
@@ -37547,7 +38232,14 @@
           "text_scale": 7,
           "color": "#FF4A5468",
           "wrap_width": 1160,
-          "need_bind": "db.fail"
+          "need_bind": "db.fail",
+          "rect_alt": [
+            46,
+            300,
+            1160,
+            120
+          ],
+          "wrap_width_alt": 1347
         },
         {
           "type": "label",
@@ -37561,7 +38253,14 @@
           "text_scale": 7,
           "color": "#FF4A5468",
           "wrap_width": 1160,
-          "need_bind": "!rtdx.live"
+          "need_bind": "!rtdx.live",
+          "rect_alt": [
+            46,
+            300,
+            1160,
+            120
+          ],
+          "wrap_width_alt": 1347
         },
         {
           "type": "image",
@@ -37594,7 +38293,7 @@
           "align": "center",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            70,
             380,
             1120,
             90
@@ -37617,11 +38316,12 @@
           "bind_text": "module_error_message",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            110,
             490,
             1120,
             200
-          ]
+          ],
+          "wrap_width_alt": 1220
         }
       ],
       "scrolls": [
@@ -37642,9 +38342,9 @@
           "bar_track": "#30000000",
           "bar_w": 8,
           "rect_alt": [
-            24,
+            28,
             258,
-            1392,
+            1384,
             758
           ]
         }
@@ -37703,9 +38403,9 @@
             26
           ],
           "rect_alt": [
-            24,
+            28,
             22,
-            1392,
+            1384,
             150
           ]
         },
@@ -37725,7 +38425,13 @@
             30,
             30
           ],
-          "on_tap": "go:wmail"
+          "on_tap": "go:wmail",
+          "rect_alt": [
+            51,
+            44,
+            124,
+            106
+          ]
         },
         {
           "type": "image",
@@ -37736,7 +38442,13 @@
             56
           ],
           "src": "file:ui/chev_l.png",
-          "on_tap": "go:wmail"
+          "on_tap": "go:wmail",
+          "rect_alt": [
+            85,
+            69,
+            56,
+            56
+          ]
         },
         {
           "type": "label",
@@ -37753,12 +38465,12 @@
           "max_lines": 1,
           "bind_text": "wc.name",
           "rect_alt": [
-            176,
+            203,
             38,
-            940,
+            740,
             60
           ],
-          "wrap_width_alt": 940
+          "wrap_width_alt": 863
         },
         {
           "type": "label",
@@ -37775,12 +38487,12 @@
           "max_lines": 1,
           "bind_text": "wc.sub",
           "rect_alt": [
-            178,
+            205,
             124,
-            940,
+            740,
             36
           ],
-          "wrap_width_alt": 940
+          "wrap_width_alt": 863
         },
         {
           "type": "label",
@@ -37796,7 +38508,7 @@
           "align": "right",
           "bind_text": "wc.num",
           "rect_alt": [
-            1390,
+            1385,
             62,
             330,
             50
@@ -37819,9 +38531,9 @@
             22
           ],
           "rect_alt": [
-            24,
+            28,
             200,
-            1392,
+            1384,
             520
           ]
         },
@@ -37837,9 +38549,9 @@
           "text_scale": 6,
           "color": "#FF4A5468",
           "rect_alt": [
-            52,
+            58,
             222,
-            900,
+            700,
             44
           ]
         },
@@ -37862,7 +38574,7 @@
           "rect_alt": [
             66,
             290,
-            1308,
+            1307,
             230
           ]
         },
@@ -37887,7 +38599,8 @@
             346,
             1080,
             110
-          ]
+          ],
+          "wrap_width_alt": 1265
         },
         {
           "type": "label",
@@ -37917,7 +38630,13 @@
             112
           ],
           "src": "file:ui/disc.png",
-          "tint": "#FFC9C2A8"
+          "tint": "#FFC9C2A8",
+          "rect_alt": [
+            58,
+            596,
+            112,
+            112
+          ]
         },
         {
           "type": "image",
@@ -37927,7 +38646,13 @@
             112,
             112
           ],
-          "src_bind": "wc.img"
+          "src_bind": "wc.img",
+          "rect_alt": [
+            58,
+            596,
+            112,
+            112
+          ]
         },
         {
           "type": "label",
@@ -37941,7 +38666,7 @@
           "text_scale": 5,
           "color": "#FF4A5468",
           "rect_alt": [
-            251,
+            202,
             598,
             400,
             36
@@ -37962,11 +38687,12 @@
           "max_lines": 2,
           "bind_text": "wc.rw",
           "rect_alt": [
-            265,
+            202,
             640,
             560,
             72
-          ]
+          ],
+          "wrap_width_alt": 645
         },
         {
           "type": "image",
@@ -37977,7 +38703,13 @@
             48
           ],
           "src": "file:ui/chk.png",
-          "need_bind": "wc.cl"
+          "need_bind": "wc.cl",
+          "rect_alt": [
+            106,
+            664,
+            48,
+            48
+          ]
         },
         {
           "type": "image",
@@ -37990,7 +38722,7 @@
           "src_bind": "wc.i0",
           "need_bind": "wc.h0",
           "rect_alt": [
-            223,
+            202,
             640,
             60,
             60
@@ -38012,7 +38744,7 @@
           "bind_text": "wc.n0",
           "need_bind": "wc.h0",
           "rect_alt": [
-            310,
+            272,
             636,
             156,
             34
@@ -38032,7 +38764,7 @@
           "bind_text": "wc.q0",
           "need_bind": "wc.h0",
           "rect_alt": [
-            310,
+            272,
             670,
             156,
             30
@@ -38049,7 +38781,7 @@
           "src_bind": "wc.i1",
           "need_bind": "wc.h1",
           "rect_alt": [
-            487,
+            465,
             640,
             60,
             60
@@ -38071,7 +38803,7 @@
           "bind_text": "wc.n1",
           "need_bind": "wc.h1",
           "rect_alt": [
-            574,
+            535,
             636,
             156,
             34
@@ -38091,7 +38823,7 @@
           "bind_text": "wc.q1",
           "need_bind": "wc.h1",
           "rect_alt": [
-            574,
+            535,
             670,
             156,
             30
@@ -38108,7 +38840,7 @@
           "src_bind": "wc.i2",
           "need_bind": "wc.h2",
           "rect_alt": [
-            751,
+            728,
             640,
             60,
             60
@@ -38130,7 +38862,7 @@
           "bind_text": "wc.n2",
           "need_bind": "wc.h2",
           "rect_alt": [
-            838,
+            798,
             636,
             156,
             34
@@ -38150,7 +38882,7 @@
           "bind_text": "wc.q2",
           "need_bind": "wc.h2",
           "rect_alt": [
-            838,
+            798,
             670,
             156,
             30
@@ -38175,9 +38907,9 @@
           "on_tap": "m:wt",
           "need_bind": "wc.nc",
           "rect_alt": [
-            1024,
+            1006,
             612,
-            350,
+            367,
             84
           ]
         },
@@ -38195,7 +38927,7 @@
           "align": "center",
           "need_bind": "wc.nc",
           "rect_alt": [
-            1199,
+            1190,
             639,
             300,
             36
@@ -38220,9 +38952,9 @@
           "on_tap": "m:wt",
           "need_bind": "wc.cl",
           "rect_alt": [
-            1024,
+            1006,
             612,
-            350,
+            367,
             84
           ]
         },
@@ -38240,7 +38972,7 @@
           "align": "center",
           "need_bind": "wc.cl",
           "rect_alt": [
-            1199,
+            1190,
             639,
             300,
             36
@@ -38300,12 +39032,12 @@
           "bind_text": "module_error_message",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            110,
             490,
             1120,
             200
           ],
-          "wrap_width_alt": 1320
+          "wrap_width_alt": 1220
         }
       ]
     },
@@ -38362,9 +39094,9 @@
             26
           ],
           "rect_alt": [
-            24,
+            28,
             22,
-            1392,
+            1384,
             150
           ]
         },
@@ -38384,7 +39116,13 @@
             30,
             30
           ],
-          "on_tap": "go:bag"
+          "on_tap": "go:bag",
+          "rect_alt": [
+            51,
+            44,
+            127,
+            106
+          ]
         },
         {
           "type": "image",
@@ -38395,7 +39133,13 @@
             56
           ],
           "src": "file:ui/chev_l.png",
-          "on_tap": "go:bag"
+          "on_tap": "go:bag",
+          "rect_alt": [
+            87,
+            69,
+            56,
+            56
+          ]
         },
         {
           "type": "label",
@@ -38412,12 +39156,12 @@
           "fit_text": true,
           "text_min_scale": 7,
           "rect_alt": [
-            176,
+            206,
             66,
-            960,
+            760,
             60
           ],
-          "wrap_width_alt": 960
+          "wrap_width_alt": 907
         },
         {
           "type": "image",
@@ -38436,9 +39180,9 @@
             22
           ],
           "rect_alt": [
-            24,
+            28,
             196,
-            1392,
+            1384,
             332
           ]
         },
@@ -38451,7 +39195,13 @@
             160
           ],
           "src": "file:ui/disc.png",
-          "tint": "#FFC9C2A8"
+          "tint": "#FFC9C2A8",
+          "rect_alt": [
+            58,
+            218,
+            170,
+            160
+          ]
         },
         {
           "type": "image",
@@ -38461,7 +39211,13 @@
             146,
             146
           ],
-          "src_bind": "it.img"
+          "src_bind": "it.img",
+          "rect_alt": [
+            70,
+            224,
+            146,
+            146
+          ]
         },
         {
           "type": "label",
@@ -38479,12 +39235,12 @@
           "text_min_scale": 6,
           "bind_text": "it.name",
           "rect_alt": [
-            280,
+            297,
             218,
-            1080,
+            880,
             70
           ],
-          "wrap_width_alt": 1080
+          "wrap_width_alt": 1052
         },
         {
           "type": "image",
@@ -38503,9 +39259,9 @@
             18
           ],
           "rect_alt": [
-            325,
+            299,
             304,
-            304,
+            311,
             46
           ]
         },
@@ -38523,7 +39279,7 @@
           "align": "center",
           "bind_text": "it.cat",
           "rect_alt": [
-            477,
+            455,
             311,
             260,
             34
@@ -38544,12 +39300,12 @@
           "max_lines": 3,
           "bind_text": "it.desc",
           "rect_alt": [
-            52,
+            58,
             396,
-            1336,
+            1136,
             124
           ],
-          "wrap_width_alt": 1336
+          "wrap_width_alt": 1324
         },
         {
           "type": "image",
@@ -38568,9 +39324,9 @@
             22
           ],
           "rect_alt": [
-            24,
+            28,
             548,
-            453,
+            450,
             96
           ]
         },
@@ -38586,9 +39342,9 @@
           "text_scale": 5,
           "color": "#FF4A5468",
           "rect_alt": [
-            46,
+            53,
             554,
-            409,
+            344,
             34
           ]
         },
@@ -38605,9 +39361,9 @@
           "color": "#FF24324A",
           "bind_text": "it.have",
           "rect_alt": [
-            46,
+            53,
             588,
-            409,
+            344,
             50
           ]
         },
@@ -38628,9 +39384,9 @@
             22
           ],
           "rect_alt": [
-            493,
+            495,
             548,
-            454,
+            450,
             96
           ]
         },
@@ -38646,9 +39402,9 @@
           "text_scale": 5,
           "color": "#FF4A5468",
           "rect_alt": [
-            515,
+            520,
             554,
-            410,
+            344,
             34
           ]
         },
@@ -38664,9 +39420,9 @@
           "text_scale": 9,
           "color": "#FF24324A",
           "rect_alt": [
-            515,
+            520,
             588,
-            410,
+            344,
             50
           ]
         },
@@ -38687,9 +39443,9 @@
             22
           ],
           "rect_alt": [
-            963,
+            962,
             548,
-            453,
+            450,
             96
           ]
         },
@@ -38705,9 +39461,9 @@
           "text_scale": 5,
           "color": "#FF4A5468",
           "rect_alt": [
-            985,
+            987,
             554,
-            409,
+            344,
             34
           ]
         },
@@ -38723,9 +39479,9 @@
           "text_scale": 9,
           "color": "#FF24324A",
           "rect_alt": [
-            985,
+            987,
             588,
-            409,
+            344,
             50
           ]
         },
@@ -38746,9 +39502,9 @@
             22
           ],
           "rect_alt": [
-            24,
+            28,
             664,
-            1392,
+            1384,
             356
           ]
         },
@@ -38764,9 +39520,9 @@
           "text_scale": 7,
           "color": "#FF24324A",
           "rect_alt": [
-            52,
+            58,
             674,
-            900,
+            700,
             44
           ]
         },
@@ -38783,9 +39539,9 @@
           "color": "#FF4A5468",
           "need_bind": "it.none",
           "rect_alt": [
-            52,
+            58,
             740,
-            1300,
+            1100,
             40
           ]
         },
@@ -38809,7 +39565,7 @@
           "payload": "0",
           "need_bind": "it.d0.on",
           "rect_alt": [
-            52,
+            53,
             730,
             649,
             64
@@ -38832,12 +39588,12 @@
           "bind_text": "it.d0.name",
           "need_bind": "it.d0.on",
           "rect_alt": [
-            72,
+            74,
             744,
-            443,
+            350,
             36
           ],
-          "wrap_width_alt": 443
+          "wrap_width_alt": 411
         },
         {
           "type": "image",
@@ -38857,9 +39613,9 @@
           ],
           "need_bind": "it.d0.on",
           "rect_alt": [
-            486,
+            487,
             742,
-            199,
+            200,
             40
           ]
         },
@@ -38878,7 +39634,7 @@
           "bind_text": "it.d0.cnt",
           "need_bind": "it.d0.on",
           "rect_alt": [
-            586,
+            587,
             747,
             170,
             32
@@ -38904,9 +39660,9 @@
           "payload": "1",
           "need_bind": "it.d1.on",
           "rect_alt": [
-            729,
             730,
-            650,
+            730,
+            648,
             64
           ]
         },
@@ -38927,12 +39683,12 @@
           "bind_text": "it.d1.name",
           "need_bind": "it.d1.on",
           "rect_alt": [
-            749,
+            751,
             744,
-            444,
+            350,
             36
           ],
-          "wrap_width_alt": 444
+          "wrap_width_alt": 411
         },
         {
           "type": "image",
@@ -38954,7 +39710,7 @@
           "rect_alt": [
             1164,
             742,
-            198,
+            199,
             40
           ]
         },
@@ -38973,7 +39729,7 @@
           "bind_text": "it.d1.cnt",
           "need_bind": "it.d1.on",
           "rect_alt": [
-            1263,
+            1264,
             747,
             170,
             32
@@ -38999,7 +39755,7 @@
           "payload": "2",
           "need_bind": "it.d2.on",
           "rect_alt": [
-            52,
+            53,
             800,
             649,
             64
@@ -39022,12 +39778,12 @@
           "bind_text": "it.d2.name",
           "need_bind": "it.d2.on",
           "rect_alt": [
-            72,
+            74,
             814,
-            443,
+            350,
             36
           ],
-          "wrap_width_alt": 443
+          "wrap_width_alt": 411
         },
         {
           "type": "image",
@@ -39047,9 +39803,9 @@
           ],
           "need_bind": "it.d2.on",
           "rect_alt": [
-            486,
+            487,
             812,
-            199,
+            200,
             40
           ]
         },
@@ -39068,7 +39824,7 @@
           "bind_text": "it.d2.cnt",
           "need_bind": "it.d2.on",
           "rect_alt": [
-            586,
+            587,
             817,
             170,
             32
@@ -39094,9 +39850,9 @@
           "payload": "3",
           "need_bind": "it.d3.on",
           "rect_alt": [
-            729,
+            730,
             800,
-            650,
+            648,
             64
           ]
         },
@@ -39117,12 +39873,12 @@
           "bind_text": "it.d3.name",
           "need_bind": "it.d3.on",
           "rect_alt": [
-            749,
+            751,
             814,
-            444,
+            350,
             36
           ],
-          "wrap_width_alt": 444
+          "wrap_width_alt": 411
         },
         {
           "type": "image",
@@ -39144,7 +39900,7 @@
           "rect_alt": [
             1164,
             812,
-            198,
+            199,
             40
           ]
         },
@@ -39163,7 +39919,7 @@
           "bind_text": "it.d3.cnt",
           "need_bind": "it.d3.on",
           "rect_alt": [
-            1263,
+            1264,
             817,
             170,
             32
@@ -39189,7 +39945,7 @@
           "payload": "4",
           "need_bind": "it.d4.on",
           "rect_alt": [
-            52,
+            53,
             870,
             649,
             64
@@ -39212,12 +39968,12 @@
           "bind_text": "it.d4.name",
           "need_bind": "it.d4.on",
           "rect_alt": [
-            72,
+            74,
             884,
-            443,
+            350,
             36
           ],
-          "wrap_width_alt": 443
+          "wrap_width_alt": 411
         },
         {
           "type": "image",
@@ -39237,9 +39993,9 @@
           ],
           "need_bind": "it.d4.on",
           "rect_alt": [
-            486,
+            487,
             882,
-            199,
+            200,
             40
           ]
         },
@@ -39258,7 +40014,7 @@
           "bind_text": "it.d4.cnt",
           "need_bind": "it.d4.on",
           "rect_alt": [
-            586,
+            587,
             887,
             170,
             32
@@ -39284,9 +40040,9 @@
           "payload": "5",
           "need_bind": "it.d5.on",
           "rect_alt": [
-            729,
+            730,
             870,
-            650,
+            648,
             64
           ]
         },
@@ -39307,12 +40063,12 @@
           "bind_text": "it.d5.name",
           "need_bind": "it.d5.on",
           "rect_alt": [
-            749,
+            751,
             884,
-            444,
+            350,
             36
           ],
-          "wrap_width_alt": 444
+          "wrap_width_alt": 411
         },
         {
           "type": "image",
@@ -39334,7 +40090,7 @@
           "rect_alt": [
             1164,
             882,
-            198,
+            199,
             40
           ]
         },
@@ -39353,7 +40109,7 @@
           "bind_text": "it.d5.cnt",
           "need_bind": "it.d5.on",
           "rect_alt": [
-            1263,
+            1264,
             887,
             170,
             32
@@ -39379,7 +40135,7 @@
           "payload": "6",
           "need_bind": "it.d6.on",
           "rect_alt": [
-            52,
+            53,
             940,
             649,
             64
@@ -39402,12 +40158,12 @@
           "bind_text": "it.d6.name",
           "need_bind": "it.d6.on",
           "rect_alt": [
-            72,
+            74,
             954,
-            443,
+            350,
             36
           ],
-          "wrap_width_alt": 443
+          "wrap_width_alt": 411
         },
         {
           "type": "image",
@@ -39427,9 +40183,9 @@
           ],
           "need_bind": "it.d6.on",
           "rect_alt": [
-            486,
+            487,
             952,
-            199,
+            200,
             40
           ]
         },
@@ -39448,7 +40204,7 @@
           "bind_text": "it.d6.cnt",
           "need_bind": "it.d6.on",
           "rect_alt": [
-            586,
+            587,
             957,
             170,
             32
@@ -39474,9 +40230,9 @@
           "payload": "7",
           "need_bind": "it.d7.on",
           "rect_alt": [
-            729,
+            730,
             940,
-            650,
+            648,
             64
           ]
         },
@@ -39497,12 +40253,12 @@
           "bind_text": "it.d7.name",
           "need_bind": "it.d7.on",
           "rect_alt": [
-            749,
+            751,
             954,
-            444,
+            350,
             36
           ],
-          "wrap_width_alt": 444
+          "wrap_width_alt": 411
         },
         {
           "type": "image",
@@ -39524,7 +40280,7 @@
           "rect_alt": [
             1164,
             952,
-            198,
+            199,
             40
           ]
         },
@@ -39543,7 +40299,7 @@
           "bind_text": "it.d7.cnt",
           "need_bind": "it.d7.on",
           "rect_alt": [
-            1263,
+            1264,
             957,
             170,
             32
@@ -39603,12 +40359,12 @@
           "bind_text": "module_error_message",
           "need_bind": "wrongver",
           "rect_alt": [
-            66,
+            110,
             490,
             1120,
             200
           ],
-          "wrap_width_alt": 1185
+          "wrap_width_alt": 1220
         }
       ]
     }

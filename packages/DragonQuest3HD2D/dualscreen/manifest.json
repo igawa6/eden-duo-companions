@@ -522,7 +522,7 @@
      "repeat": 1,
      "repeat_dx": 1176,
      "rect_alt": [
-      136,
+      135,
       32,
       1168,
       188
@@ -553,7 +553,7 @@
      "repeat": 1,
      "repeat_dx": 1176,
      "rect_alt": [
-      136,
+      135,
       32,
       1168,
       188
@@ -580,7 +580,7 @@
      "repeat_dx": 1176,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      234,
+      233,
       57,
       0,
       0
@@ -604,7 +604,7 @@
      "repeat": 1,
      "repeat_dx": 1176,
      "rect_alt": [
-      234,
+      233,
       46,
       28,
       28
@@ -628,7 +628,7 @@
      "repeat": 1,
      "repeat_dx": 1176,
      "rect_alt": [
-      234,
+      233,
       46,
       28,
       28
@@ -658,7 +658,7 @@
      "repeat_dx": 1176,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      234,
+      233,
       57,
       0,
       0
@@ -684,7 +684,7 @@
      "repeat_dx": 1176,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      234,
+      233,
       137,
       0,
       0
@@ -712,7 +712,7 @@
      "repeat_dx": 1176,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      742,
+      741,
       138,
       0,
       0
@@ -735,7 +735,7 @@
      "repeat_dx": 1176,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      232,
+      231,
       158,
       512,
       18
@@ -769,7 +769,7 @@
      "repeat_dx": 1176,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      234,
+      233,
       160,
       508,
       14
@@ -795,7 +795,7 @@
      "repeat_dx": 1176,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      782,
+      781,
       137,
       0,
       0
@@ -823,7 +823,7 @@
      "repeat_dx": 1176,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      1290,
+      1289,
       138,
       0,
       0
@@ -846,7 +846,7 @@
      "repeat_dx": 1176,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      780,
+      779,
       158,
       512,
       18
@@ -880,7 +880,7 @@
      "repeat_dx": 1176,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      782,
+      781,
       160,
       508,
       14
@@ -905,7 +905,7 @@
      "repeat": 2,
      "repeat_dx": 588,
      "rect_alt": [
-      136,
+      135,
       32,
       580,
       188
@@ -936,7 +936,7 @@
      "repeat": 2,
      "repeat_dx": 588,
      "rect_alt": [
-      136,
+      135,
       32,
       580,
       188
@@ -963,7 +963,7 @@
      "repeat_dx": 588,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      234,
+      233,
       57,
       0,
       0
@@ -987,7 +987,7 @@
      "repeat": 2,
      "repeat_dx": 588,
      "rect_alt": [
-      234,
+      233,
       46,
       28,
       28
@@ -1011,7 +1011,7 @@
      "repeat": 2,
      "repeat_dx": 588,
      "rect_alt": [
-      234,
+      233,
       46,
       28,
       28
@@ -1041,7 +1041,7 @@
      "repeat_dx": 588,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      234,
+      233,
       57,
       0,
       0
@@ -1067,7 +1067,7 @@
      "repeat_dx": 588,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      234,
+      233,
       117,
       0,
       0
@@ -1095,7 +1095,7 @@
      "repeat_dx": 588,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      702,
+      701,
       118,
       0,
       0
@@ -1118,7 +1118,7 @@
      "repeat_dx": 588,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      232,
+      231,
       138,
       472,
       16
@@ -1152,7 +1152,7 @@
      "repeat_dx": 588,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      234,
+      233,
       140,
       468,
       12
@@ -1178,7 +1178,7 @@
      "repeat_dx": 588,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      234,
+      233,
       169,
       0,
       0
@@ -1206,7 +1206,7 @@
      "repeat_dx": 588,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      702,
+      701,
       170,
       0,
       0
@@ -1229,7 +1229,7 @@
      "repeat_dx": 588,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      232,
+      231,
       190,
       472,
       16
@@ -1263,7 +1263,7 @@
      "repeat_dx": 588,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      234,
+      233,
       192,
       468,
       12
@@ -1288,7 +1288,7 @@
      "repeat": 3,
      "repeat_dx": 392,
      "rect_alt": [
-      136,
+      135,
       32,
       384,
       188
@@ -1319,7 +1319,7 @@
      "repeat": 3,
      "repeat_dx": 392,
      "rect_alt": [
-      136,
+      135,
       32,
       384,
       188
@@ -1346,7 +1346,7 @@
      "repeat_dx": 392,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      234,
+      233,
       57,
       0,
       0
@@ -1370,7 +1370,7 @@
      "repeat": 3,
      "repeat_dx": 392,
      "rect_alt": [
-      234,
+      233,
       46,
       28,
       28
@@ -1394,7 +1394,7 @@
      "repeat": 3,
      "repeat_dx": 392,
      "rect_alt": [
-      234,
+      233,
       46,
       28,
       28
@@ -1423,7 +1423,7 @@
      "repeat_dx": 392,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      234,
+      233,
       87,
       0,
       0
@@ -1449,7 +1449,7 @@
      "repeat_dx": 392,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      234,
+      233,
       125,
       0,
       0
@@ -1477,7 +1477,7 @@
      "repeat_dx": 392,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      506,
+      505,
       126,
       0,
       0
@@ -1500,7 +1500,7 @@
      "repeat_dx": 392,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      232,
+      231,
       146,
       276,
       14
@@ -1534,7 +1534,7 @@
      "repeat_dx": 392,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      234,
+      233,
       148,
       272,
       10
@@ -1560,7 +1560,7 @@
      "repeat_dx": 392,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      234,
+      233,
       173,
       0,
       0
@@ -1588,7 +1588,7 @@
      "repeat_dx": 392,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      506,
+      505,
       174,
       0,
       0
@@ -1611,7 +1611,7 @@
      "repeat_dx": 392,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      232,
+      231,
       194,
       276,
       14
@@ -1645,7 +1645,7 @@
      "repeat_dx": 392,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      234,
+      233,
       196,
       272,
       10
@@ -1670,7 +1670,7 @@
      "repeat": 4,
      "repeat_dx": 294,
      "rect_alt": [
-      136,
+      135,
       32,
       286,
       188
@@ -1701,7 +1701,7 @@
      "repeat": 4,
      "repeat_dx": 294,
      "rect_alt": [
-      136,
+      135,
       32,
       286,
       188
@@ -1728,7 +1728,7 @@
      "repeat_dx": 294,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      234,
+      233,
       57,
       0,
       0
@@ -1752,7 +1752,7 @@
      "repeat": 4,
      "repeat_dx": 294,
      "rect_alt": [
-      234,
+      233,
       46,
       28,
       28
@@ -1776,7 +1776,7 @@
      "repeat": 4,
      "repeat_dx": 294,
      "rect_alt": [
-      234,
+      233,
       46,
       28,
       28
@@ -1805,7 +1805,7 @@
      "repeat_dx": 294,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      234,
+      233,
       87,
       0,
       0
@@ -1831,7 +1831,7 @@
      "repeat_dx": 294,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      234,
+      233,
       125,
       0,
       0
@@ -1859,7 +1859,7 @@
      "repeat_dx": 294,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      408,
+      407,
       126,
       0,
       0
@@ -1882,7 +1882,7 @@
      "repeat_dx": 294,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      232,
+      231,
       146,
       178,
       14
@@ -1916,7 +1916,7 @@
      "repeat_dx": 294,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      234,
+      233,
       148,
       174,
       10
@@ -1942,7 +1942,7 @@
      "repeat_dx": 294,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      234,
+      233,
       173,
       0,
       0
@@ -1970,7 +1970,7 @@
      "repeat_dx": 294,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      408,
+      407,
       174,
       0,
       0
@@ -1993,7 +1993,7 @@
      "repeat_dx": 294,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      232,
+      231,
       194,
       178,
       14
@@ -2027,7 +2027,7 @@
      "repeat_dx": 294,
      "need_bind": "dq3.p{i}.on",
      "rect_alt": [
-      234,
+      233,
       196,
       174,
       10
@@ -2047,9 +2047,9 @@
      "hide_bind": "dq3.m.full",
      "hide_eq": 1,
      "rect_alt": [
-      39,
+      135,
       960,
-      1362,
+      1168,
       88
      ]
     },
@@ -2070,13 +2070,7 @@
      "x_bind": "dq3.ftab0.x",
      "need_bind": "dq3.ready",
      "hide_bind": "dq3.m.full",
-     "hide_eq": 1,
-     "rect_alt": [
-      100,
-      1001,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "rect",
@@ -2094,9 +2088,9 @@
      "hide_bind": "dq3.m.full",
      "hide_eq": 1,
      "rect_alt": [
-      44,
+      139,
       960,
-      331,
+      284,
       88
      ]
     },
@@ -2117,13 +2111,7 @@
      "x_bind": "dq3.ftab1.x",
      "need_bind": "dq3.ready",
      "hide_bind": "dq3.m.full",
-     "hide_eq": 1,
-     "rect_alt": [
-      100,
-      1001,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "rect",
@@ -2141,9 +2129,9 @@
      "hide_bind": "dq3.m.full",
      "hide_eq": 1,
      "rect_alt": [
-      384,
+      431,
       960,
-      331,
+      284,
       88
      ]
     },
@@ -2164,13 +2152,7 @@
      "x_bind": "dq3.ftab2.x",
      "need_bind": "dq3.ready",
      "hide_bind": "dq3.m.full",
-     "hide_eq": 1,
-     "rect_alt": [
-      100,
-      1001,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "rect",
@@ -2188,9 +2170,9 @@
      "hide_bind": "dq3.m.full",
      "hide_eq": 1,
      "rect_alt": [
-      725,
+      723,
       960,
-      331,
+      284,
       88
      ]
     },
@@ -2211,13 +2193,7 @@
      "x_bind": "dq3.ftab3.x",
      "need_bind": "dq3.ready",
      "hide_bind": "dq3.m.full",
-     "hide_eq": 1,
-     "rect_alt": [
-      100,
-      1001,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "rect",
@@ -2235,9 +2211,9 @@
      "hide_bind": "dq3.m.full",
      "hide_eq": 1,
      "rect_alt": [
-      1065,
+      1015,
       960,
-      331,
+      284,
       88
      ]
     },
@@ -2253,9 +2229,9 @@
      "src": "module:dq3:titlebg/384x60",
      "need_bind": "dq3.mv.l",
      "rect_alt": [
-      39,
+      135,
       228,
-      448,
+      384,
       60
      ]
     },
@@ -2277,7 +2253,7 @@
      "y_bind": "dq3.m.title.dy",
      "need_bind": "dq3.mv.l",
      "rect_alt": [
-      263,
+      327,
       243,
       0,
       0
@@ -2295,9 +2271,9 @@
      "src": "module:dq3:mlight/384x464",
      "need_bind": "dq3.mv.l",
      "rect_alt": [
-      39,
+      135,
       296,
-      448,
+      384,
       464
      ]
     },
@@ -2313,7 +2289,7 @@
      "src_bind": "dq3.m.time_src",
      "need_bind": "dq3.m.time.on",
      "rect_alt": [
-      67,
+      161,
       320,
       38,
       38
@@ -2333,7 +2309,7 @@
      "color_markup": true,
      "need_bind": "dq3.m.time.on",
      "rect_alt": [
-      117,
+      211,
       335,
       0,
       0
@@ -2351,7 +2327,7 @@
      "src": "module:dq3:coin/0/34",
      "need_bind": "dq3.mv.l",
      "rect_alt": [
-      72,
+      163,
       366,
       34,
       34
@@ -2371,7 +2347,7 @@
      "color_markup": true,
      "need_bind": "dq3.mv.l",
      "rect_alt": [
-      120,
+      211,
       380,
       0,
       0
@@ -2390,9 +2366,9 @@
      "frame": 0,
      "need_bind": "dq3.mv.l",
      "rect_alt": [
-      70,
+      161,
       410,
-      388,
+      333,
       1
      ]
     },
@@ -2409,7 +2385,7 @@
      "need_bind": "dq3.m.l0.on",
      "y_bind": "dq3.m.l0.y",
      "rect_alt": [
-      65,
+      161,
       422,
       38,
       38
@@ -2430,7 +2406,7 @@
      "need_bind": "dq3.m.l0.on",
      "y_bind": "dq3.m.l0.y",
      "rect_alt": [
-      122,
+      213,
       437,
       0,
       0
@@ -2449,7 +2425,7 @@
      "need_bind": "dq3.m.l1.on",
      "y_bind": "dq3.m.l1.y",
      "rect_alt": [
-      65,
+      161,
       422,
       38,
       38
@@ -2470,7 +2446,7 @@
      "need_bind": "dq3.m.l1.on",
      "y_bind": "dq3.m.l1.y",
      "rect_alt": [
-      122,
+      213,
       437,
       0,
       0
@@ -2489,7 +2465,7 @@
      "need_bind": "dq3.m.l2.on",
      "y_bind": "dq3.m.l2.y",
      "rect_alt": [
-      65,
+      161,
       422,
       38,
       38
@@ -2510,7 +2486,7 @@
      "need_bind": "dq3.m.l2.on",
      "y_bind": "dq3.m.l2.y",
      "rect_alt": [
-      122,
+      213,
       437,
       0,
       0
@@ -2529,7 +2505,7 @@
      "need_bind": "dq3.m.l3.on",
      "y_bind": "dq3.m.l3.y",
      "rect_alt": [
-      65,
+      161,
       422,
       38,
       38
@@ -2550,7 +2526,7 @@
      "need_bind": "dq3.m.l3.on",
      "y_bind": "dq3.m.l3.y",
      "rect_alt": [
-      122,
+      213,
       437,
       0,
       0
@@ -2569,7 +2545,7 @@
      "need_bind": "dq3.m.l4.on",
      "y_bind": "dq3.m.l4.y",
      "rect_alt": [
-      65,
+      161,
       422,
       38,
       38
@@ -2590,7 +2566,7 @@
      "need_bind": "dq3.m.l4.on",
      "y_bind": "dq3.m.l4.y",
      "rect_alt": [
-      122,
+      213,
       437,
       0,
       0
@@ -2609,7 +2585,7 @@
      "need_bind": "dq3.m.l5.on",
      "y_bind": "dq3.m.l5.y",
      "rect_alt": [
-      65,
+      161,
       422,
       38,
       38
@@ -2630,7 +2606,7 @@
      "need_bind": "dq3.m.l5.on",
      "y_bind": "dq3.m.l5.y",
      "rect_alt": [
-      122,
+      213,
       437,
       0,
       0
@@ -2649,7 +2625,7 @@
      "need_bind": "dq3.m.l6.on",
      "y_bind": "dq3.m.l6.y",
      "rect_alt": [
-      65,
+      161,
       422,
       38,
       38
@@ -2670,7 +2646,7 @@
      "need_bind": "dq3.m.l6.on",
      "y_bind": "dq3.m.l6.y",
      "rect_alt": [
-      122,
+      213,
       437,
       0,
       0
@@ -2688,7 +2664,7 @@
      "src": "module:dq3:quill/38",
      "need_bind": "dq3.m.live.on",
      "rect_alt": [
-      65,
+      161,
       422,
       38,
       38
@@ -2708,7 +2684,7 @@
      "color_markup": true,
      "need_bind": "dq3.m.live.on",
      "rect_alt": [
-      122,
+      213,
       437,
       0,
       0
@@ -2727,7 +2703,7 @@
      "text": "",
      "need_bind": "dq3.m.flo",
      "rect_alt": [
-      70,
+      161,
       435,
       0,
       0
@@ -2745,9 +2721,9 @@
      "src": "module:dq3:selrow/344x48",
      "need_bind": "dq3.m.f0.here",
      "rect_alt": [
-      63,
+      155,
       464,
-      401,
+      344,
       48
      ]
     },
@@ -2765,7 +2741,7 @@
      "color_markup": true,
      "need_bind": "dq3.m.f0.oth",
      "rect_alt": [
-      79,
+      171,
       485,
       0,
       0
@@ -2787,7 +2763,7 @@
      "outline_px": 1,
      "need_bind": "dq3.m.f0.here",
      "rect_alt": [
-      79,
+      171,
       485,
       0,
       0
@@ -2809,7 +2785,7 @@
      "outline_px": 1,
      "need_bind": "dq3.m.f0.hint",
      "rect_alt": [
-      452,
+      487,
       484,
       0,
       0
@@ -2827,9 +2803,9 @@
      "src": "module:dq3:selrow/344x48",
      "need_bind": "dq3.m.f1.here",
      "rect_alt": [
-      63,
+      155,
       516,
-      401,
+      344,
       48
      ]
     },
@@ -2847,7 +2823,7 @@
      "color_markup": true,
      "need_bind": "dq3.m.f1.oth",
      "rect_alt": [
-      80,
+      171,
       537,
       0,
       0
@@ -2869,7 +2845,7 @@
      "outline_px": 1,
      "need_bind": "dq3.m.f1.here",
      "rect_alt": [
-      80,
+      171,
       537,
       0,
       0
@@ -2891,7 +2867,7 @@
      "outline_px": 1,
      "need_bind": "dq3.m.f1.hint",
      "rect_alt": [
-      440,
+      487,
       536,
       0,
       0
@@ -2909,9 +2885,9 @@
      "src": "module:dq3:selrow/344x48",
      "need_bind": "dq3.m.f2.here",
      "rect_alt": [
-      63,
+      155,
       568,
-      401,
+      344,
       48
      ]
     },
@@ -2929,7 +2905,7 @@
      "color_markup": true,
      "need_bind": "dq3.m.f2.oth",
      "rect_alt": [
-      80,
+      171,
       589,
       0,
       0
@@ -2951,7 +2927,7 @@
      "outline_px": 1,
      "need_bind": "dq3.m.f2.here",
      "rect_alt": [
-      80,
+      171,
       589,
       0,
       0
@@ -2973,7 +2949,7 @@
      "outline_px": 1,
      "need_bind": "dq3.m.f2.hint",
      "rect_alt": [
-      440,
+      487,
       588,
       0,
       0
@@ -2991,9 +2967,9 @@
      "src": "module:dq3:selrow/344x48",
      "need_bind": "dq3.m.f3.here",
      "rect_alt": [
-      63,
+      155,
       620,
-      401,
+      344,
       48
      ]
     },
@@ -3011,7 +2987,7 @@
      "color_markup": true,
      "need_bind": "dq3.m.f3.oth",
      "rect_alt": [
-      80,
+      171,
       641,
       0,
       0
@@ -3033,7 +3009,7 @@
      "outline_px": 1,
      "need_bind": "dq3.m.f3.here",
      "rect_alt": [
-      80,
+      171,
       641,
       0,
       0
@@ -3055,7 +3031,7 @@
      "outline_px": 1,
      "need_bind": "dq3.m.f3.hint",
      "rect_alt": [
-      450,
+      487,
       640,
       0,
       0
@@ -3074,7 +3050,7 @@
      "text": "",
      "need_bind": "dq3.m.lobj.on",
      "rect_alt": [
-      70,
+      161,
       435,
       0,
       0
@@ -3097,12 +3073,11 @@
      "line_gap": 25,
      "need_bind": "dq3.m.lobj.on",
      "rect_alt": [
-      70,
+      161,
       477,
       0,
       0
-     ],
-     "wrap_width_alt": 373
+     ]
     },
     {
      "type": "image",
@@ -3117,7 +3092,7 @@
      "need_bind": "dq3.m.chest.on",
      "y_bind": "dq3.m.chest.y",
      "rect_alt": [
-      70,
+      161,
       472,
       34,
       34
@@ -3138,7 +3113,7 @@
      "need_bind": "dq3.m.chest.on",
      "y_bind": "dq3.m.chest.y",
      "rect_alt": [
-      113,
+      205,
       486,
       0,
       0
@@ -3158,9 +3133,9 @@
      "hide_bind": "dq3.heal.msg.on",
      "hide_eq": 1,
      "rect_alt": [
-      39,
+      135,
       768,
-      448,
+      384,
       88
      ]
     },
@@ -3181,7 +3156,7 @@
      "hide_bind": "dq3.heal.msg.on",
      "hide_eq": 1,
      "rect_alt": [
-      104,
+      195,
       808,
       0,
       0
@@ -3204,9 +3179,9 @@
      "hide_bind": "dq3.heal.msg.on",
      "hide_eq": 1,
      "rect_alt": [
-      39,
+      135,
       768,
-      448,
+      384,
       88
      ]
     },
@@ -3224,9 +3199,9 @@
      "hide_bind": "dq3.heal.msg.on",
      "hide_eq": 1,
      "rect_alt": [
-      39,
+      135,
       864,
-      448,
+      384,
       88
      ]
     },
@@ -3247,7 +3222,7 @@
      "hide_bind": "dq3.heal.msg.on",
      "hide_eq": 1,
      "rect_alt": [
-      99,
+      195,
       904,
       0,
       0
@@ -3270,9 +3245,9 @@
      "hide_bind": "dq3.heal.msg.on",
      "hide_eq": 1,
      "rect_alt": [
-      39,
+      135,
       864,
-      448,
+      384,
       88
      ]
     },
@@ -3288,9 +3263,9 @@
      "src": "module:dq3:win/384x184",
      "need_bind": "dq3.heal.msg.on",
      "rect_alt": [
-      39,
+      135,
       768,
-      448,
+      384,
       184
      ]
     },
@@ -3313,12 +3288,11 @@
      "line_gap": 21,
      "need_bind": "dq3.heal.msg.on",
      "rect_alt": [
-      68,
+      159,
       805,
       0,
       0
-     ],
-     "wrap_width_alt": 378
+     ]
     },
     {
      "type": "image",
@@ -3332,9 +3306,9 @@
      "src_bind": "dq3.m.card",
      "need_bind": "dq3.mv.c",
      "rect_alt": [
-      39,
+      135,
       228,
-      1362,
+      1168,
       724
      ]
     },
@@ -3355,7 +3329,7 @@
      "x_bind": "dq3.m.obj.x",
      "need_bind": "dq3.m.obj.on",
      "rect_alt": [
-      39,
+      135,
       648,
       0,
       0
@@ -3373,9 +3347,9 @@
      "src_bind": "dq3.m.art",
      "need_bind": "dq3.mv.p",
      "rect_alt": [
-      531,
+      557,
       258,
-      835,
+      716,
       664
      ]
     },
@@ -3391,9 +3365,9 @@
      "src": "module:dq3:mframe/776x724",
      "need_bind": "dq3.mv.p",
      "rect_alt": [
-      496,
+      527,
       228,
-      905,
+      776,
       724
      ]
     },
@@ -3414,7 +3388,7 @@
      "outline_px": 2,
      "need_bind": "dq3.mv.p",
      "rect_alt": [
-      948,
+      915,
       697,
       0,
       0
@@ -3437,7 +3411,7 @@
      "outline_px": 2,
      "need_bind": "dq3.mv.p",
      "rect_alt": [
-      948,
+      915,
       743,
       0,
       0
@@ -3455,9 +3429,9 @@
      "src": "module:dq3:townbtn/273x88",
      "need_bind": "dq3.m.town.on",
      "rect_alt": [
-      790,
+      779,
       824,
-      318,
+      273,
       88
      ]
     },
@@ -3477,7 +3451,7 @@
      "outline_px": 1,
      "need_bind": "dq3.m.town.on",
      "rect_alt": [
-      874,
+      863,
       864,
       0,
       0
@@ -3497,9 +3471,9 @@
      "on_tap": "fullmap",
      "need_bind": "dq3.m.town.on",
      "rect_alt": [
-      790,
+      779,
       824,
-      318,
+      273,
       88
      ]
     },
@@ -3516,7 +3490,7 @@
      "id": "dq3_map_next_n",
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      524,
+      542,
       243,
       1,
       1
@@ -3542,9 +3516,9 @@
      "view_reset_bind": "dq3.m.view.reset",
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      531,
+      557,
       258,
-      835,
+      716,
       664
      ]
     },
@@ -3560,9 +3534,9 @@
      "src": "module:dq3:mframe/776x724",
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      496,
+      527,
       228,
-      905,
+      776,
       724
      ]
     },
@@ -3579,7 +3553,7 @@
      "id": "dq3_map_next_f",
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      55,
+      150,
       47,
       1,
       1
@@ -3605,9 +3579,9 @@
      "view_reset_bind": "dq3.m.view.reset",
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      74,
+      166,
       62,
-      1292,
+      1108,
       956
      ]
     },
@@ -3623,9 +3597,9 @@
      "src": "module:dq3:mframe/1168x1016",
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      39,
+      135,
       32,
-      1362,
+      1168,
       1016
      ]
     },
@@ -3641,9 +3615,9 @@
      "src_bind": "dq3.m.step.src",
      "need_bind": "dq3.m.step.n",
      "rect_alt": [
-      538,
+      563,
       828,
-      287,
+      246,
       88
      ]
     },
@@ -3664,7 +3638,7 @@
      "outline_px": 1,
      "need_bind": "dq3.m.step.n",
      "rect_alt": [
-      681,
+      686,
       870,
       0,
       0
@@ -3684,7 +3658,7 @@
      "on_tap": "floor_up",
      "need_bind": "dq3.m.step.n",
      "rect_alt": [
-      531,
+      563,
       828,
       88,
       88
@@ -3704,7 +3678,7 @@
      "on_tap": "floor_down",
      "need_bind": "dq3.m.step.n",
      "rect_alt": [
-      737,
+      721,
       828,
       88,
       88
@@ -3722,7 +3696,7 @@
      "src": "module:dq3:mapbtn/88",
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      1277,
+      1179,
       264,
       88,
       88
@@ -3742,7 +3716,7 @@
      "on_tap": "fullmap",
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      1277,
+      1179,
       264,
       88,
       88
@@ -3763,9 +3737,9 @@
      "keep_max": 1,
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      858,
+      837,
       264,
-      183,
+      157,
       44
      ]
     },
@@ -3784,9 +3758,9 @@
      "keep_max": 2,
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      862,
+      841,
       264,
-      173,
+      148,
       44
      ]
     },
@@ -3805,9 +3779,9 @@
      "keep_max": 3,
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      848,
+      829,
       264,
-      202,
+      173,
       44
      ]
     },
@@ -3826,9 +3800,9 @@
      "keep_max": 4,
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      841,
+      823,
       264,
-      215,
+      184,
       44
      ]
     },
@@ -3847,9 +3821,9 @@
      "keep_max": 5,
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      848,
+      829,
       264,
-      200,
+      171,
       44
      ]
     },
@@ -3870,7 +3844,7 @@
      "outline_px": 1,
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      948,
+      915,
       280,
       0,
       0
@@ -3888,7 +3862,7 @@
      "src": "module:dq3:win/124x88/120",
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      1000,
+      951,
       828,
       124,
       88
@@ -3910,7 +3884,7 @@
      "outline_px": 1,
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      1062,
+      1013,
       868,
       0,
       0
@@ -3930,9 +3904,9 @@
      "on_tap": "map_reset_n",
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      990,
+      951,
       828,
-      145,
+      124,
       88
      ]
     },
@@ -3948,7 +3922,7 @@
      "src": "module:dq3:win/88x88/120",
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      1152,
+      1083,
       828,
       88,
       88
@@ -3970,7 +3944,7 @@
      "outline_px": 1,
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      1196,
+      1127,
       871,
       0,
       0
@@ -3991,7 +3965,7 @@
      "tap_enabled_bind": "dq3.m.zoom.in",
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      1152,
+      1083,
       828,
       88,
       88
@@ -4009,7 +3983,7 @@
      "src": "module:dq3:win/88x88/120",
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      1277,
+      1179,
       828,
       88,
       88
@@ -4031,7 +4005,7 @@
      "outline_px": 1,
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      1308,
+      1223,
       871,
       0,
       0
@@ -4052,7 +4026,7 @@
      "tap_enabled_bind": "dq3.m.zoom.out",
      "need_bind": "dq3.mv.n",
      "rect_alt": [
-      1277,
+      1179,
       828,
       88,
       88
@@ -4070,9 +4044,9 @@
      "src_bind": "dq3.m.step.src",
      "need_bind": "dq3.m.step.f",
      "rect_alt": [
-      81,
+      171,
       924,
-      287,
+      246,
       88
      ]
     },
@@ -4093,7 +4067,7 @@
      "outline_px": 1,
      "need_bind": "dq3.m.step.f",
      "rect_alt": [
-      224,
+      294,
       966,
       0,
       0
@@ -4113,7 +4087,7 @@
      "on_tap": "floor_up",
      "need_bind": "dq3.m.step.f",
      "rect_alt": [
-      81,
+      171,
       924,
       88,
       88
@@ -4133,7 +4107,7 @@
      "on_tap": "floor_down",
      "need_bind": "dq3.m.step.f",
      "rect_alt": [
-      280,
+      329,
       924,
       88,
       88
@@ -4151,7 +4125,7 @@
      "src": "module:dq3:win/88x88/120",
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      1272,
+      1180,
       68,
       88,
       88
@@ -4173,7 +4147,7 @@
      "outline_px": 1,
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      1307,
+      1224,
       111,
       0,
       0
@@ -4193,7 +4167,7 @@
      "on_tap": "fullmap",
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      1272,
+      1180,
       68,
       88,
       88
@@ -4214,9 +4188,9 @@
      "keep_max": 1,
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      629,
+      642,
       68,
-      183,
+      157,
       44
      ]
     },
@@ -4235,9 +4209,9 @@
      "keep_max": 2,
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      634,
+      646,
       68,
-      172,
+      148,
       44
      ]
     },
@@ -4256,9 +4230,9 @@
      "keep_max": 3,
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      620,
+      634,
       68,
-      201,
+      173,
       44
      ]
     },
@@ -4277,9 +4251,9 @@
      "keep_max": 4,
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      613,
+      628,
       68,
-      214,
+      184,
       44
      ]
     },
@@ -4298,9 +4272,9 @@
      "keep_max": 5,
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      620,
+      634,
       68,
-      199,
+      171,
       44
      ]
     },
@@ -4339,7 +4313,7 @@
      "src": "module:dq3:win/124x88/120",
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      1000,
+      952,
       924,
       124,
       88
@@ -4361,7 +4335,7 @@
      "outline_px": 1,
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      1062,
+      1014,
       964,
       0,
       0
@@ -4381,9 +4355,9 @@
      "on_tap": "map_reset_f",
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      990,
+      952,
       924,
-      145,
+      124,
       88
      ]
     },
@@ -4399,7 +4373,7 @@
      "src": "module:dq3:win/88x88/120",
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      1133,
+      1084,
       924,
       88,
       88
@@ -4421,7 +4395,7 @@
      "outline_px": 1,
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      1196,
+      1128,
       967,
       0,
       0
@@ -4442,7 +4416,7 @@
      "tap_enabled_bind": "dq3.m.zoom.in",
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      1133,
+      1084,
       924,
       88,
       88
@@ -4460,7 +4434,7 @@
      "src": "module:dq3:win/88x88/120",
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      1276,
+      1180,
       924,
       88,
       88
@@ -4482,7 +4456,7 @@
      "outline_px": 1,
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      1307,
+      1224,
       967,
       0,
       0
@@ -4503,7 +4477,7 @@
      "tap_enabled_bind": "dq3.m.zoom.out",
      "need_bind": "dq3.mv.f",
      "rect_alt": [
-      1276,
+      1180,
       924,
       88,
       88
@@ -4521,9 +4495,9 @@
      "src": "module:dq3:light/566x724",
      "need_bind": "dq3.tab.party",
      "rect_alt": [
-      39,
+      135,
       228,
-      660,
+      566,
       724
      ]
     },
@@ -4539,9 +4513,9 @@
      "src": "module:dq3:win/594x724",
      "need_bind": "dq3.tab.party",
      "rect_alt": [
-      708,
+      709,
       228,
-      693,
+      594,
       724
      ]
     },
@@ -4557,7 +4531,7 @@
      "src_bind": "dq3.pp.portrait",
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      69,
+      161,
       252,
       112,
       112
@@ -4577,7 +4551,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      219,
+      289,
       267,
       0,
       0
@@ -4597,7 +4571,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      219,
+      289,
       299,
       0,
       0
@@ -4617,7 +4591,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.pers.on",
      "rect_alt": [
-      218,
+      289,
       329,
       0,
       0
@@ -4637,7 +4611,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      218,
+      289,
       358,
       0,
       0
@@ -4656,7 +4630,7 @@
      "text": "",
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      70,
+      161,
       399,
       0,
       0
@@ -4677,7 +4651,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      372,
+      408,
       399,
       0,
       0
@@ -4696,9 +4670,9 @@
      "frame": 0,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      70,
+      161,
       422,
-      288,
+      247,
       1
      ]
     },
@@ -4715,7 +4689,7 @@
      "text": "",
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      381,
+      428,
       399,
       0,
       0
@@ -4736,7 +4710,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      673,
+      675,
       399,
       0,
       0
@@ -4755,9 +4729,9 @@
      "frame": 0,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      381,
+      428,
       422,
-      288,
+      247,
       1
      ]
     },
@@ -4774,7 +4748,7 @@
      "text": "",
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      65,
+      161,
       439,
       0,
       0
@@ -4795,7 +4769,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      366,
+      408,
       439,
       0,
       0
@@ -4814,9 +4788,9 @@
      "frame": 0,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      70,
+      161,
       462,
-      288,
+      247,
       1
      ]
     },
@@ -4833,7 +4807,7 @@
      "text": "",
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      381,
+      428,
       439,
       0,
       0
@@ -4854,7 +4828,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      673,
+      675,
       439,
       0,
       0
@@ -4873,9 +4847,9 @@
      "frame": 0,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      381,
+      428,
       462,
-      288,
+      247,
       1
      ]
     },
@@ -4892,7 +4866,7 @@
      "text": "",
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      69,
+      161,
       479,
       0,
       0
@@ -4913,7 +4887,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      358,
+      408,
       479,
       0,
       0
@@ -4932,9 +4906,9 @@
      "frame": 0,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      70,
+      161,
       502,
-      288,
+      247,
       1
      ]
     },
@@ -4951,7 +4925,7 @@
      "text": "",
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      381,
+      428,
       479,
       0,
       0
@@ -4972,7 +4946,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      673,
+      675,
       479,
       0,
       0
@@ -4991,9 +4965,9 @@
      "frame": 0,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      381,
+      428,
       502,
-      288,
+      247,
       1
      ]
     },
@@ -5010,7 +4984,7 @@
      "text": "",
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      69,
+      161,
       519,
       0,
       0
@@ -5031,7 +5005,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      358,
+      408,
       519,
       0,
       0
@@ -5050,9 +5024,9 @@
      "frame": 0,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      70,
+      161,
       542,
-      288,
+      247,
       1
      ]
     },
@@ -5069,7 +5043,7 @@
      "text": "",
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      381,
+      428,
       519,
       0,
       0
@@ -5090,7 +5064,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      673,
+      675,
       519,
       0,
       0
@@ -5109,9 +5083,9 @@
      "frame": 0,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      381,
+      428,
       542,
-      288,
+      247,
       1
      ]
     },
@@ -5128,7 +5102,7 @@
      "text": "",
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      69,
+      161,
       559,
       0,
       0
@@ -5149,7 +5123,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      358,
+      408,
       559,
       0,
       0
@@ -5168,9 +5142,9 @@
      "frame": 0,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      70,
+      161,
       582,
-      288,
+      247,
       1
      ]
     },
@@ -5187,7 +5161,7 @@
      "text": "",
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      381,
+      428,
       559,
       0,
       0
@@ -5208,7 +5182,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      673,
+      675,
       559,
       0,
       0
@@ -5227,9 +5201,9 @@
      "frame": 0,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      381,
+      428,
       582,
-      288,
+      247,
       1
      ]
     },
@@ -5247,7 +5221,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      69,
+      161,
       601,
       0,
       0
@@ -5265,9 +5239,9 @@
      "src": "module:dq3:box/253x80/slot",
      "need_bind": "dq3.pp.e0.off",
      "rect_alt": [
-      70,
+      161,
       626,
-      295,
+      253,
       80
      ]
     },
@@ -5283,9 +5257,9 @@
      "src": "module:dq3:box/253x80/slotsel",
      "need_bind": "dq3.pp.e0.sel",
      "rect_alt": [
-      70,
+      161,
       626,
-      295,
+      253,
       80
      ]
     },
@@ -5301,7 +5275,7 @@
      "src": "module:dq3:win/40x40/90",
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      75,
+      167,
       646,
       40,
       40
@@ -5373,7 +5347,7 @@
       }
      ],
      "rect_alt": [
-      79,
+      171,
       650,
       32,
       32
@@ -5393,7 +5367,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      124,
+      215,
       643,
       0,
       0
@@ -5413,7 +5387,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.e0.on",
      "rect_alt": [
-      123,
+      215,
       675,
       0,
       0
@@ -5433,9 +5407,9 @@
      "on_tap": "party_slot_0",
      "need_bind": "dq3.pp.e0.on",
      "rect_alt": [
-      70,
+      161,
       626,
-      295,
+      253,
       80
      ]
     },
@@ -5451,9 +5425,9 @@
      "src": "module:dq3:box/253x80/slot",
      "need_bind": "dq3.pp.e1.off",
      "rect_alt": [
-      374,
+      422,
       626,
-      295,
+      253,
       80
      ]
     },
@@ -5469,9 +5443,9 @@
      "src": "module:dq3:box/253x80/slotsel",
      "need_bind": "dq3.pp.e1.sel",
      "rect_alt": [
-      374,
+      422,
       626,
-      295,
+      253,
       80
      ]
     },
@@ -5487,7 +5461,7 @@
      "src": "module:dq3:win/40x40/90",
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      393,
+      428,
       646,
       40,
       40
@@ -5559,7 +5533,7 @@
       }
      ],
      "rect_alt": [
-      397,
+      432,
       650,
       32,
       32
@@ -5579,7 +5553,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      437,
+      476,
       643,
       0,
       0
@@ -5599,7 +5573,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.e1.on",
      "rect_alt": [
-      437,
+      476,
       675,
       0,
       0
@@ -5619,9 +5593,9 @@
      "on_tap": "party_slot_1",
      "need_bind": "dq3.pp.e1.on",
      "rect_alt": [
-      374,
+      422,
       626,
-      295,
+      253,
       80
      ]
     },
@@ -5637,9 +5611,9 @@
      "src": "module:dq3:box/253x80/slot",
      "need_bind": "dq3.pp.e2.off",
      "rect_alt": [
-      70,
+      161,
       712,
-      295,
+      253,
       80
      ]
     },
@@ -5655,9 +5629,9 @@
      "src": "module:dq3:box/253x80/slotsel",
      "need_bind": "dq3.pp.e2.sel",
      "rect_alt": [
-      70,
+      161,
       712,
-      295,
+      253,
       80
      ]
     },
@@ -5673,7 +5647,7 @@
      "src": "module:dq3:win/40x40/90",
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      76,
+      167,
       732,
       40,
       40
@@ -5745,7 +5719,7 @@
       }
      ],
      "rect_alt": [
-      80,
+      171,
       736,
       32,
       32
@@ -5765,7 +5739,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      124,
+      215,
       729,
       0,
       0
@@ -5785,7 +5759,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.e2.on",
      "rect_alt": [
-      124,
+      215,
       761,
       0,
       0
@@ -5805,9 +5779,9 @@
      "on_tap": "party_slot_2",
      "need_bind": "dq3.pp.e2.on",
      "rect_alt": [
-      70,
+      161,
       712,
-      295,
+      253,
       80
      ]
     },
@@ -5823,9 +5797,9 @@
      "src": "module:dq3:box/253x80/slot",
      "need_bind": "dq3.pp.e3.off",
      "rect_alt": [
-      374,
+      422,
       712,
-      295,
+      253,
       80
      ]
     },
@@ -5841,9 +5815,9 @@
      "src": "module:dq3:box/253x80/slotsel",
      "need_bind": "dq3.pp.e3.sel",
      "rect_alt": [
-      374,
+      422,
       712,
-      295,
+      253,
       80
      ]
     },
@@ -5859,7 +5833,7 @@
      "src": "module:dq3:win/40x40/90",
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      380,
+      428,
       732,
       40,
       40
@@ -5931,7 +5905,7 @@
       }
      ],
      "rect_alt": [
-      384,
+      432,
       736,
       32,
       32
@@ -5951,7 +5925,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      428,
+      476,
       729,
       0,
       0
@@ -5971,7 +5945,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.e3.on",
      "rect_alt": [
-      428,
+      476,
       761,
       0,
       0
@@ -5991,9 +5965,9 @@
      "on_tap": "party_slot_3",
      "need_bind": "dq3.pp.e3.on",
      "rect_alt": [
-      374,
+      422,
       712,
-      295,
+      253,
       80
      ]
     },
@@ -6009,9 +5983,9 @@
      "src": "module:dq3:box/253x80/slot",
      "need_bind": "dq3.pp.e4.off",
      "rect_alt": [
-      70,
+      161,
       798,
-      295,
+      253,
       80
      ]
     },
@@ -6027,9 +6001,9 @@
      "src": "module:dq3:box/253x80/slotsel",
      "need_bind": "dq3.pp.e4.sel",
      "rect_alt": [
-      70,
+      161,
       798,
-      295,
+      253,
       80
      ]
     },
@@ -6045,7 +6019,7 @@
      "src": "module:dq3:win/40x40/90",
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      76,
+      167,
       818,
       40,
       40
@@ -6117,7 +6091,7 @@
       }
      ],
      "rect_alt": [
-      80,
+      171,
       822,
       32,
       32
@@ -6137,7 +6111,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      124,
+      215,
       815,
       0,
       0
@@ -6157,7 +6131,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.e4.on",
      "rect_alt": [
-      124,
+      215,
       847,
       0,
       0
@@ -6177,9 +6151,9 @@
      "on_tap": "party_slot_4",
      "need_bind": "dq3.pp.e4.on",
      "rect_alt": [
-      70,
+      161,
       798,
-      295,
+      253,
       80
      ]
     },
@@ -6195,9 +6169,9 @@
      "src": "module:dq3:box/253x80/slot",
      "need_bind": "dq3.pp.e5.off",
      "rect_alt": [
-      374,
+      422,
       798,
-      295,
+      253,
       80
      ]
     },
@@ -6213,9 +6187,9 @@
      "src": "module:dq3:box/253x80/slotsel",
      "need_bind": "dq3.pp.e5.sel",
      "rect_alt": [
-      374,
+      422,
       798,
-      295,
+      253,
       80
      ]
     },
@@ -6231,7 +6205,7 @@
      "src": "module:dq3:win/40x40/90",
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      380,
+      428,
       818,
       40,
       40
@@ -6303,7 +6277,7 @@
       }
      ],
      "rect_alt": [
-      384,
+      432,
       822,
       32,
       32
@@ -6323,7 +6297,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.on",
      "rect_alt": [
-      428,
+      476,
       815,
       0,
       0
@@ -6343,7 +6317,7 @@
      "color_markup": true,
      "need_bind": "dq3.pp.e5.on",
      "rect_alt": [
-      428,
+      476,
       847,
       0,
       0
@@ -6363,9 +6337,9 @@
      "on_tap": "party_slot_5",
      "need_bind": "dq3.pp.e5.on",
      "rect_alt": [
-      374,
+      422,
       798,
-      295,
+      253,
       80
      ]
     },
@@ -6381,7 +6355,7 @@
      "src_bind": "dq3.pr.head",
      "need_bind": "dq3.pr.on",
      "rect_alt": [
-      722,
+      723,
       246,
       40,
       32
@@ -6403,7 +6377,7 @@
      "outline_px": 1,
      "need_bind": "dq3.pr.on",
      "rect_alt": [
-      770,
+      771,
       257,
       0,
       0
@@ -6426,7 +6400,7 @@
      "outline_px": 1,
      "need_bind": "dq3.pr.on",
      "rect_alt": [
-      1387,
+      1289,
       255,
       0,
       0
@@ -6444,7 +6418,7 @@
      "src": "module:dq3:box/130x44/sub",
      "need_bind": "dq3.pr.t0.sel",
      "rect_alt": [
-      736,
+      723,
       288,
       130,
       44
@@ -6466,7 +6440,7 @@
      "outline_px": 1,
      "need_bind": "dq3.pr.t0.sel",
      "rect_alt": [
-      800,
+      788,
       304,
       0,
       0
@@ -6488,7 +6462,7 @@
      "outline_px": 1,
      "need_bind": "dq3.pr.t0.off",
      "rect_alt": [
-      800,
+      788,
       304,
       0,
       0
@@ -6508,9 +6482,9 @@
      "on_tap": "party_tab_0",
      "need_bind": "dq3.pr.on",
      "rect_alt": [
-      725,
+      723,
       288,
-      151,
+      130,
       44
      ]
     },
@@ -6526,7 +6500,7 @@
      "src": "module:dq3:box/105x44/sub",
      "need_bind": "dq3.pr.t1.sel",
      "rect_alt": [
-      896,
+      861,
       288,
       105,
       44
@@ -6548,7 +6522,7 @@
      "outline_px": 1,
      "need_bind": "dq3.pr.t1.sel",
      "rect_alt": [
-      946,
+      913,
       304,
       0,
       0
@@ -6570,7 +6544,7 @@
      "outline_px": 1,
      "need_bind": "dq3.pr.t1.off",
      "rect_alt": [
-      946,
+      913,
       304,
       0,
       0
@@ -6590,7 +6564,7 @@
      "on_tap": "party_tab_1",
      "need_bind": "dq3.pr.on",
      "rect_alt": [
-      896,
+      861,
       288,
       105,
       44
@@ -6612,7 +6586,7 @@
      "outline_px": 1,
      "need_bind": "dq3.pr.empty",
      "rect_alt": [
-      728,
+      727,
       369,
       0,
       0
@@ -6635,7 +6609,7 @@
      "repeat_row_dy": 106,
      "scroll": "dq3.pr.grid",
      "rect_alt": [
-      762,
+      715,
       338,
       156,
       124
@@ -6659,7 +6633,7 @@
      "repeat_row_dy": 106,
      "scroll": "dq3.pr.grid",
      "rect_alt": [
-      762,
+      715,
       338,
       156,
       124
@@ -6737,7 +6711,7 @@
      "repeat_row_dy": 106,
      "scroll": "dq3.pr.grid",
      "rect_alt": [
-      822,
+      775,
       358,
       36,
       36
@@ -6769,7 +6743,7 @@
      "repeat_row_dy": 106,
      "scroll": "dq3.pr.grid",
      "rect_alt": [
-      840,
+      793,
       390,
       0,
       0
@@ -6795,7 +6769,7 @@
      "repeat_row_dy": 106,
      "scroll": "dq3.pr.grid",
      "rect_alt": [
-      774,
+      727,
       350,
       132,
       100
@@ -6818,9 +6792,9 @@
      "repeat_dy": 50,
      "scroll": "dq3.ps.list",
      "rect_alt": [
-      734,
+      731,
       350,
-      630,
+      540,
       1
      ]
     },
@@ -6842,7 +6816,7 @@
      "rect_alt": [
       715,
       344,
-      667,
+      572,
       62
      ]
     },
@@ -6900,7 +6874,7 @@
      "repeat_dy": 50,
      "scroll": "dq3.ps.list",
      "rect_alt": [
-      732,
+      731,
       357,
       36,
       36
@@ -6960,7 +6934,7 @@
      "repeat_dy": 50,
      "scroll": "dq3.ps.list",
      "rect_alt": [
-      732,
+      731,
       357,
       36,
       36
@@ -6985,7 +6959,7 @@
      "repeat_dy": 50,
      "scroll": "dq3.ps.list",
      "rect_alt": [
-      778,
+      777,
       371,
       0,
       0
@@ -7012,7 +6986,7 @@
      "repeat_dy": 50,
      "scroll": "dq3.ps.list",
      "rect_alt": [
-      1357,
+      1263,
       371,
       0,
       0
@@ -7036,9 +7010,9 @@
      "repeat_dy": 50,
      "scroll": "dq3.ps.list",
      "rect_alt": [
-      724,
+      723,
       352,
-      649,
+      556,
       46
      ]
     },
@@ -7055,9 +7029,9 @@
      "frame": 0,
      "need_bind": "dq3.dt.on",
      "rect_alt": [
-      729,
+      727,
       676,
-      651,
+      558,
       1
      ]
     },
@@ -7073,7 +7047,7 @@
      "src": "module:dq3:win/72x72",
      "need_bind": "dq3.dt.on",
      "rect_alt": [
-      726,
+      727,
       688,
       72,
       72
@@ -7145,7 +7119,7 @@
       }
      ],
      "rect_alt": [
-      739,
+      740,
       701,
       46,
       46
@@ -7201,7 +7175,7 @@
       }
      ],
      "rect_alt": [
-      739,
+      740,
       701,
       46,
       46
@@ -7257,7 +7231,7 @@
       }
      ],
      "rect_alt": [
-      739,
+      740,
       701,
       46,
       46
@@ -7279,7 +7253,7 @@
      "outline_px": 1,
      "need_bind": "dq3.dt.on",
      "rect_alt": [
-      832,
+      815,
       705,
       0,
       0
@@ -7302,7 +7276,7 @@
      "outline_px": 1,
      "need_bind": "dq3.dt.sub.on",
      "rect_alt": [
-      1383,
+      1285,
       703,
       0,
       0
@@ -7324,7 +7298,7 @@
      "outline_px": 1,
      "need_bind": "dq3.dt.f0.on",
      "rect_alt": [
-      832,
+      815,
       737,
       0,
       0
@@ -7349,7 +7323,7 @@
      "line_gap": 19,
      "need_bind": "dq3.dt.text.on",
      "rect_alt": [
-      729,
+      727,
       785,
       0,
       0
@@ -7367,9 +7341,9 @@
      "src": "module:dq3:win/1168x724",
      "need_bind": "dq3.tab.bag",
      "rect_alt": [
-      39,
+      135,
       228,
-      1362,
+      1168,
       724
      ]
     },
@@ -7385,7 +7359,7 @@
      "src": "module:dq3:ui/bag/38x31",
      "need_bind": "dq3.bg.on",
      "rect_alt": [
-      53,
+      149,
       246,
       38,
       31
@@ -7407,7 +7381,7 @@
      "outline_px": 1,
      "need_bind": "dq3.bg.on",
      "rect_alt": [
-      103,
+      199,
       257,
       0,
       0
@@ -7430,7 +7404,7 @@
      "outline_px": 1,
      "need_bind": "dq3.bg.on",
      "rect_alt": [
-      1387,
+      1289,
       257,
       0,
       0
@@ -7449,7 +7423,7 @@
      "need_bind": "dq3.bg.b0.sel",
      "x_bind": "dq3.bg.subx",
      "rect_alt": [
-      103,
+      199,
       242,
       101,
       44
@@ -7472,7 +7446,7 @@
      "need_bind": "dq3.bg.b0.sel",
      "x_bind": "dq3.bg.subx",
      "rect_alt": [
-      153,
+      249,
       258,
       0,
       0
@@ -7495,7 +7469,7 @@
      "need_bind": "dq3.bg.b0.off",
      "x_bind": "dq3.bg.subx",
      "rect_alt": [
-      153,
+      249,
       258,
       0,
       0
@@ -7516,7 +7490,7 @@
      "need_bind": "dq3.bg.on",
      "x_bind": "dq3.bg.subx",
      "rect_alt": [
-      103,
+      199,
       242,
       101,
       44
@@ -7535,7 +7509,7 @@
      "need_bind": "dq3.bg.b1.sel",
      "x_bind": "dq3.bg.subx",
      "rect_alt": [
-      212,
+      308,
       242,
       171,
       44
@@ -7558,7 +7532,7 @@
      "need_bind": "dq3.bg.b1.sel",
      "x_bind": "dq3.bg.subx",
      "rect_alt": [
-      297,
+      393,
       258,
       0,
       0
@@ -7581,7 +7555,7 @@
      "need_bind": "dq3.bg.b1.off",
      "x_bind": "dq3.bg.subx",
      "rect_alt": [
-      297,
+      393,
       258,
       0,
       0
@@ -7602,7 +7576,7 @@
      "need_bind": "dq3.bg.on",
      "x_bind": "dq3.bg.subx",
      "rect_alt": [
-      212,
+      308,
       242,
       171,
       44
@@ -7621,7 +7595,7 @@
      "need_bind": "dq3.bg.b2.sel",
      "x_bind": "dq3.bg.subx",
      "rect_alt": [
-      391,
+      487,
       242,
       161,
       44
@@ -7644,7 +7618,7 @@
      "need_bind": "dq3.bg.b2.sel",
      "x_bind": "dq3.bg.subx",
      "rect_alt": [
-      471,
+      567,
       258,
       0,
       0
@@ -7667,7 +7641,7 @@
      "need_bind": "dq3.bg.b2.off",
      "x_bind": "dq3.bg.subx",
      "rect_alt": [
-      471,
+      567,
       258,
       0,
       0
@@ -7688,7 +7662,7 @@
      "need_bind": "dq3.bg.on",
      "x_bind": "dq3.bg.subx",
      "rect_alt": [
-      391,
+      487,
       242,
       161,
       44
@@ -7710,7 +7684,7 @@
      "outline_px": 1,
      "need_bind": "dq3.bg.empty",
      "rect_alt": [
-      65,
+      159,
       319,
       0,
       0
@@ -7733,9 +7707,9 @@
      "repeat_dy": 50,
      "scroll": "dq3.bg.list",
      "rect_alt": [
-      65,
+      157,
       298,
-      658,
+      564,
       1
      ]
     },
@@ -7755,9 +7729,9 @@
      "repeat_dy": 50,
      "scroll": "dq3.bg.list",
      "rect_alt": [
-      46,
+      141,
       292,
-      695,
+      596,
       62
      ]
     },
@@ -7831,7 +7805,7 @@
      "repeat_dy": 50,
      "scroll": "dq3.bg.list",
      "rect_alt": [
-      65,
+      159,
       307,
       32,
       32
@@ -7856,7 +7830,7 @@
      "repeat_dy": 50,
      "scroll": "dq3.bg.list",
      "rect_alt": [
-      109,
+      203,
       319,
       0,
       0
@@ -7882,7 +7856,7 @@
      "repeat_dy": 50,
      "scroll": "dq3.bg.list",
      "rect_alt": [
-      715,
+      713,
       319,
       0,
       0
@@ -7906,9 +7880,9 @@
      "repeat_dy": 50,
      "scroll": "dq3.bg.list",
      "rect_alt": [
-      55,
+      149,
       300,
-      677,
+      580,
       46
      ]
     },
@@ -7925,7 +7899,7 @@
      "frame": 0,
      "need_bind": "dq3.bg.on",
      "rect_alt": [
-      754,
+      755,
       298,
       1,
       640
@@ -7943,7 +7917,7 @@
      "src": "module:dq3:win/84x84",
      "need_bind": "dq3.bd.on",
      "rect_alt": [
-      772,
+      769,
       302,
       84,
       84
@@ -8015,7 +7989,7 @@
       }
      ],
      "rect_alt": [
-      787,
+      784,
       317,
       54,
       54
@@ -8037,7 +8011,7 @@
      "outline_px": 1,
      "need_bind": "dq3.bd.on",
      "rect_alt": [
-      890,
+      869,
       321,
       0,
       0
@@ -8059,7 +8033,7 @@
      "outline_px": 1,
      "need_bind": "dq3.bd.held.on",
      "rect_alt": [
-      895,
+      869,
       359,
       0,
       0
@@ -8102,7 +8076,7 @@
      "outline_px": 1,
      "need_bind": "dq3.bd.on",
      "rect_alt": [
-      937,
+      905,
       415,
       0,
       0
@@ -8121,9 +8095,9 @@
      "frame": 0,
      "need_bind": "dq3.bd.on",
      "rect_alt": [
-      778,
+      769,
       450,
-      606,
+      520,
       1
      ]
     },
@@ -8143,7 +8117,7 @@
      "outline_px": 1,
      "need_bind": "dq3.bd.fact.on",
      "rect_alt": [
-      768,
+      769,
       477,
       0,
       0
@@ -8169,12 +8143,11 @@
      "need_bind": "dq3.bd.text.on",
      "y_bind": "dq3.bd.ty",
      "rect_alt": [
-      768,
+      769,
       477,
       0,
       0
-     ],
-     "wrap_width_alt": 611
+     ]
     },
     {
      "type": "image",
@@ -8188,9 +8161,9 @@
      "src": "module:dq3:light/470x724",
      "need_bind": "dq3.tab.journal",
      "rect_alt": [
-      39,
+      135,
       228,
-      548,
+      470,
       724
      ]
     },
@@ -8206,9 +8179,9 @@
      "src": "module:dq3:win/690x724",
      "need_bind": "dq3.tab.journal",
      "rect_alt": [
-      596,
+      613,
       228,
-      805,
+      690,
       724
      ]
     },
@@ -8224,7 +8197,7 @@
      "src": "module:dq3:ui/nextguide/34x34",
      "need_bind": "dq3.jn.on",
      "rect_alt": [
-      65,
+      161,
       254,
       34,
       34
@@ -8243,7 +8216,7 @@
      "text": "",
      "need_bind": "dq3.jn.on",
      "rect_alt": [
-      111,
+      207,
       269,
       0,
       0
@@ -8266,12 +8239,11 @@
      "line_gap": 21,
      "need_bind": "dq3.jo.on",
      "rect_alt": [
-      69,
+      161,
       313,
       0,
       0
-     ],
-     "wrap_width_alt": 512
+     ]
     },
     {
      "type": "label",
@@ -8290,12 +8262,11 @@
      "y_bind": "dq3.jo.sub.y",
      "need_bind": "dq3.jo.sub.on",
      "rect_alt": [
-      67,
+      161,
       349,
       0,
       0
-     ],
-     "wrap_width_alt": 515
+     ]
     },
     {
      "type": "label",
@@ -8310,7 +8281,7 @@
      "text": "",
      "need_bind": "dq3.jo.none",
      "rect_alt": [
-      69,
+      161,
       313,
       0,
       0
@@ -8329,9 +8300,9 @@
      "frame": 0,
      "need_bind": "dq3.jn.on",
      "rect_alt": [
-      70,
+      161,
       390,
-      487,
+      418,
       1
      ]
     },
@@ -8347,7 +8318,7 @@
      "src": "module:dq3:itemicon/6/38",
      "need_bind": "dq3.jn.on",
      "rect_alt": [
-      70,
+      161,
       406,
       38,
       38
@@ -8366,7 +8337,7 @@
      "text": "",
      "need_bind": "dq3.jn.on",
      "rect_alt": [
-      118,
+      209,
       422,
       0,
       0
@@ -8391,12 +8362,11 @@
      "repeat_dy": 44,
      "scroll": "dq3.jt.list",
      "rect_alt": [
-      76,
+      167,
       473,
       0,
       0
-     ],
-     "wrap_width_alt": 389
+     ]
     },
     {
      "type": "label",
@@ -8416,7 +8386,7 @@
      "repeat_dy": 44,
      "scroll": "dq3.jt.list",
      "rect_alt": [
-      557,
+      579,
       473,
       0,
       0
@@ -8435,9 +8405,9 @@
      "frame": 0,
      "need_bind": "dq3.jn.on",
      "rect_alt": [
-      70,
+      161,
       648,
-      487,
+      418,
       1
      ]
     },
@@ -8453,7 +8423,7 @@
      "src": "module:dq3:ui/medal/36x36",
      "need_bind": "dq3.jn.on",
      "rect_alt": [
-      69,
+      161,
       664,
       36,
       36
@@ -8472,7 +8442,7 @@
      "text": "",
      "need_bind": "dq3.jn.on",
      "rect_alt": [
-      117,
+      209,
       679,
       0,
       0
@@ -8493,7 +8463,7 @@
      "color_markup": true,
      "need_bind": "dq3.jn.on",
      "rect_alt": [
-      557,
+      579,
       679,
       0,
       0
@@ -8516,12 +8486,11 @@
      "line_gap": 21,
      "need_bind": "dq3.jm.next.on",
      "rect_alt": [
-      70,
+      161,
       721,
       0,
       0
-     ],
-     "wrap_width_alt": 460
+     ]
     },
     {
      "type": "label",
@@ -8538,7 +8507,7 @@
      "outline_px": 1,
      "need_bind": "dq3.jn.on",
      "rect_alt": [
-      613,
+      627,
       257,
       0,
       0
@@ -8561,7 +8530,7 @@
      "outline_px": 1,
      "need_bind": "dq3.jn.on",
      "rect_alt": [
-      1387,
+      1289,
       255,
       0,
       0
@@ -8585,7 +8554,7 @@
      "repeat_row_dy": 98,
      "scroll": "dq3.jr.grid",
      "rect_alt": [
-      573,
+      619,
       280,
       180,
       116
@@ -8618,7 +8587,7 @@
      "repeat_row_dy": 98,
      "scroll": "dq3.jr.grid",
      "rect_alt": [
-      637,
+      683,
       312,
       52,
       52
@@ -8642,7 +8611,7 @@
      "repeat_row_dy": 98,
      "scroll": "dq3.jr.grid",
      "rect_alt": [
-      573,
+      619,
       280,
       180,
       116
@@ -8668,7 +8637,7 @@
      "repeat_row_dy": 98,
      "scroll": "dq3.jr.grid",
      "rect_alt": [
-      585,
+      631,
       292,
       156,
       92
@@ -8687,9 +8656,9 @@
      "frame": 0,
      "need_bind": "dq3.jn.on",
      "rect_alt": [
-      617,
+      631,
       594,
-      763,
+      654,
       1
      ]
     },
@@ -8705,7 +8674,7 @@
      "src_bind": "dq3.jr.d.sprite",
      "need_bind": "dq3.jr.d.on",
      "rect_alt": [
-      629,
+      631,
       610,
       110,
       110
@@ -8723,7 +8692,7 @@
      "src": "module:dq3:shadowq/52",
      "need_bind": "dq3.jr.d.q",
      "rect_alt": [
-      658,
+      660,
       639,
       52,
       52
@@ -8745,7 +8714,7 @@
      "outline_px": 1,
      "need_bind": "dq3.jr.d.on",
      "rect_alt": [
-      754,
+      755,
       621,
       0,
       0
@@ -8770,12 +8739,11 @@
      "line_gap": 15,
      "need_bind": "dq3.jr.d.hab.on",
      "rect_alt": [
-      754,
+      755,
       655,
       0,
       0
-     ],
-     "wrap_width_alt": 629
+     ]
     },
     {
      "type": "label",
@@ -8793,7 +8761,7 @@
      "outline_px": 1,
      "need_bind": "dq3.jr.d.more",
      "rect_alt": [
-      754,
+      755,
       715,
       0,
       0
@@ -8815,7 +8783,7 @@
      "outline_px": 1,
      "need_bind": "dq3.jr.d.more",
      "rect_alt": [
-      754,
+      755,
       745,
       0,
       0
@@ -8840,12 +8808,11 @@
      "line_gap": 15,
      "need_bind": "dq3.jr.d.flav.on",
      "rect_alt": [
-      617,
+      631,
       781,
       0,
       0
-     ],
-     "wrap_width_alt": 687
+     ]
     },
     {
      "type": "image",
@@ -8981,9 +8948,9 @@
      "need_bind": "dq3.wp.notice",
      "on_tap": "wp_ok",
      "rect_alt": [
-      487,
+      519,
       786,
-      256,
+      220,
       72
      ]
     },
@@ -9039,9 +9006,9 @@
      "frame": 0,
      "need_bind": "dq3.fb.on",
      "rect_alt": [
-      44,
+      140,
       40,
-      1352,
+      1160,
       1000
      ]
     },
@@ -9058,9 +9025,9 @@
      "frame": 3,
      "need_bind": "dq3.fb.on",
      "rect_alt": [
-      72,
+      163,
       64,
-      1296,
+      1112,
       952
      ]
     },
@@ -9078,7 +9045,7 @@
      "need_bind": "dq3.fb.on",
      "align": "center",
      "rect_alt": [
-      720,
+      719,
       130,
       0,
       0
@@ -9098,7 +9065,7 @@
      "need_bind": "dq3.fb.on",
      "align": "center",
      "rect_alt": [
-      720,
+      719,
       230,
       0,
       0
@@ -9118,7 +9085,7 @@
      "need_bind": "dq3.fb.on",
      "align": "center",
      "rect_alt": [
-      720,
+      719,
       920,
       0,
       0
@@ -9138,7 +9105,7 @@
      "need_bind": "dq3.fb.on",
      "align": "center",
      "rect_alt": [
-      720,
+      719,
       960,
       0,
       0
@@ -9157,9 +9124,9 @@
      "frame": 4,
      "need_bind": "dq3.fb.notice",
      "rect_alt": [
-      126,
+      209,
       340,
-      1188,
+      1020,
       520
      ]
     },
@@ -9176,9 +9143,9 @@
      "frame": 5,
      "need_bind": "dq3.fb.notice",
      "rect_alt": [
-      207,
+      279,
       450,
-      210,
+      180,
       180
      ]
     },
@@ -9195,7 +9162,7 @@
      "frame": 0,
      "need_bind": "dq3.fb.notice",
      "rect_alt": [
-      283,
+      333,
       480,
       72,
       24
@@ -9214,7 +9181,7 @@
      "frame": 0,
      "need_bind": "dq3.fb.notice",
      "rect_alt": [
-      331,
+      381,
       504,
       24,
       24
@@ -9233,7 +9200,7 @@
      "frame": 0,
      "need_bind": "dq3.fb.notice",
      "rect_alt": [
-      307,
+      357,
       528,
       24,
       24
@@ -9252,7 +9219,7 @@
      "frame": 0,
      "need_bind": "dq3.fb.notice",
      "rect_alt": [
-      307,
+      357,
       576,
       24,
       24
@@ -9271,7 +9238,7 @@
      "color": "#FFE2C687",
      "need_bind": "dq3.fb.notice",
      "rect_alt": [
-      487,
+      519,
       400,
       0,
       0
@@ -9290,7 +9257,7 @@
      "color": "#FFECE8DC",
      "need_bind": "dq3.fb.notice",
      "rect_alt": [
-      472,
+      519,
       470,
       0,
       0
@@ -9309,7 +9276,7 @@
      "color": "#FFECE8DC",
      "need_bind": "dq3.fb.notice",
      "rect_alt": [
-      472,
+      519,
       506,
       0,
       0
@@ -9328,7 +9295,7 @@
      "color": "#FFECE8DC",
      "need_bind": "dq3.fb.notice",
      "rect_alt": [
-      472,
+      519,
       556,
       0,
       0
@@ -9349,7 +9316,7 @@
      "max_lines": 3,
      "need_bind": "dq3.fb.host",
      "rect_alt": [
-      487,
+      519,
       610,
       0,
       0
@@ -9369,9 +9336,9 @@
      "need_bind": "dq3.fb.notice",
      "on_tap": "wp_ok",
      "rect_alt": [
-      487,
+      519,
       720,
-      233,
+      200,
       68
      ]
     },
@@ -9388,7 +9355,7 @@
      "frame": 0,
      "need_bind": "dq3.fb.notice",
      "rect_alt": [
-      505,
+      537,
       732,
       44,
       44
@@ -9408,7 +9375,7 @@
      "need_bind": "dq3.fb.notice",
      "align": "center",
      "rect_alt": [
-      534,
+      559,
       742,
       0,
       0
@@ -9428,7 +9395,7 @@
      "need_bind": "dq3.fb.notice",
      "align": "center",
      "rect_alt": [
-      641,
+      651,
       739,
       0,
       0
@@ -9516,7 +9483,7 @@
      "rect_alt": [
       715,
       338,
-      672,
+      576,
       330
      ]
     },
@@ -9539,7 +9506,7 @@
      "rect_alt": [
       715,
       344,
-      672,
+      576,
       312
      ]
     },
@@ -9560,9 +9527,9 @@
      "bar_track": "#FF46423A",
      "bar_w": 6,
      "rect_alt": [
-      46,
+      141,
       292,
-      700,
+      600,
       612
      ]
     },
@@ -9581,9 +9548,9 @@
      "bar_track": "#FFC8B48C",
      "bar_w": 6,
      "rect_alt": [
-      70,
+      161,
       456,
-      501,
+      430,
       176
      ]
     },
@@ -9605,9 +9572,9 @@
      "bar_track": "#FF46423A",
      "bar_w": 6,
      "rect_alt": [
-      603,
+      619,
       280,
-      784,
+      672,
       306
      ]
     }
@@ -9643,13 +9610,7 @@
       88
      ],
      "color": "#FFFFFFFF",
-     "src_bind": "dq3.b.tabs",
-     "rect_alt": [
-      934,
-      32,
-      467,
-      88
-     ]
+     "src_bind": "dq3.b.tabs"
     },
     {
      "type": "label",
@@ -9665,13 +9626,7 @@
      "color_markup": true,
      "outline": "#FF100E0A",
      "outline_px": 1,
-     "x_bind": "dq3.b.tab0x",
-     "rect_alt": [
-      100,
-      73,
-      0,
-      0
-     ]
+     "x_bind": "dq3.b.tab0x"
     },
     {
      "type": "label",
@@ -9687,13 +9642,7 @@
      "color_markup": true,
      "outline": "#FF100E0A",
      "outline_px": 1,
-     "x_bind": "dq3.b.tab1x",
-     "rect_alt": [
-      100,
-      73,
-      0,
-      0
-     ]
+     "x_bind": "dq3.b.tab1x"
     },
     {
      "type": "rect",
@@ -9706,13 +9655,7 @@
      "color": "#00000000",
      "bg": "#00000000",
      "frame": 0,
-     "on_tap": "bfollow_0",
-     "rect_alt": [
-      934,
-      32,
-      234,
-      88
-     ]
+     "on_tap": "bfollow_0"
     },
     {
      "type": "rect",
@@ -9725,13 +9668,7 @@
      "color": "#00000000",
      "bg": "#00000000",
      "frame": 0,
-     "on_tap": "bfollow_1",
-     "rect_alt": [
-      1168,
-      32,
-      233,
-      88
-     ]
+     "on_tap": "bfollow_1"
     },
     {
      "type": "image",
@@ -9744,13 +9681,7 @@
      "color": "#FFFFFFFF",
      "src": "module:dq3:titlebg/252x48",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      39,
-      72,
-      294,
-      48
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -9767,13 +9698,7 @@
      "outline": "#FF100E0A",
      "outline_px": 1,
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      186,
-      93,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "image",
@@ -9786,13 +9711,7 @@
      "color": "#FFFFFFFF",
      "src": "module:dq3:titlebg/252x48",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      39,
-      748,
-      294,
-      48
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -9809,13 +9728,7 @@
      "outline": "#FF100E0A",
      "outline_px": 1,
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      186,
-      769,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "image",
@@ -9829,13 +9742,7 @@
      "src": "module:dq3:win/1168x244",
      "need_bind": "dq3.b.names",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      39,
-      128,
-      1362,
-      244
-     ]
+     "hide_eq": 1
     },
     {
      "type": "image",
@@ -9849,13 +9756,7 @@
      "src": "module:dq3:win/1168x172",
      "need_bind": "dq3.b.bare",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      39,
-      128,
-      1362,
-      172
-     ]
+     "hide_eq": 1
     },
     {
      "type": "image",
@@ -9869,13 +9770,7 @@
      "src": "module:dq3:win/1168x244",
      "need_bind": "dq3.b.names",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      39,
-      804,
-      1362,
-      244
-     ]
+     "keep_min": 1
     },
     {
      "type": "image",
@@ -9890,13 +9785,7 @@
      "x_bind": "dq3.e{i}.x",
      "y_bind": "dq3.e{i}.y",
      "need_bind": "dq3.e{i}.on_n",
-     "repeat": 10,
-     "rect_alt": [
-      88,
-      -12,
-      245,
-      124
-     ]
+     "repeat": 10
     },
     {
      "type": "rect",
@@ -9913,13 +9802,7 @@
      "x_bind": "dq3.e{i}.x",
      "y_bind": "dq3.e{i}.y",
      "need_bind": "dq3.e{i}.on_n",
-     "repeat": 10,
-     "rect_alt": [
-      100,
-      0,
-      221,
-      100
-     ]
+     "repeat": 10
     },
     {
      "type": "image",
@@ -9934,13 +9817,7 @@
      "x_bind": "dq3.e{i}.x",
      "y_bind": "dq3.e{i}.y",
      "need_bind": "dq3.e{i}.on_b",
-     "repeat": 10,
-     "rect_alt": [
-      88,
-      -12,
-      245,
-      88
-     ]
+     "repeat": 10
     },
     {
      "type": "rect",
@@ -9957,13 +9834,7 @@
      "x_bind": "dq3.e{i}.x",
      "y_bind": "dq3.e{i}.y",
      "need_bind": "dq3.e{i}.on_b",
-     "repeat": 10,
-     "rect_alt": [
-      100,
-      0,
-      221,
-      64
-     ]
+     "repeat": 10
     },
     {
      "type": "label",
@@ -9983,13 +9854,7 @@
      "x_bind": "dq3.e{i}.lx",
      "y_bind": "dq3.e{i}.ly",
      "need_bind": "dq3.e{i}.on_n",
-     "repeat": 10,
-     "rect_alt": [
-      100,
-      0,
-      0,
-      0
-     ]
+     "repeat": 10
     },
     {
      "type": "image",
@@ -10006,13 +9871,7 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pn",
      "keep_min": 1,
-     "keep_max": 1,
-     "rect_alt": [
-      136,
-      676,
-      1168,
-      280
-     ]
+     "keep_max": 1
     },
     {
      "type": "image",
@@ -10029,13 +9888,7 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pl",
      "keep_min": 1,
-     "keep_max": 1,
-     "rect_alt": [
-      136,
-      806,
-      1168,
-      150
-     ]
+     "keep_max": 1
     },
     {
      "type": "image",
@@ -10052,13 +9905,7 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pl",
      "keep_min": 5,
-     "keep_max": 5,
-     "rect_alt": [
-      136,
-      128,
-      1168,
-      150
-     ]
+     "keep_max": 5
     },
     {
      "type": "image",
@@ -10075,13 +9922,7 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pn",
      "keep_min": 1,
-     "keep_max": 1,
-     "rect_alt": [
-      136,
-      806,
-      1168,
-      242
-     ]
+     "keep_max": 1
     },
     {
      "type": "image",
@@ -10098,13 +9939,7 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pn",
      "keep_min": 1,
-     "keep_max": 1,
-     "rect_alt": [
-      136,
-      806,
-      1168,
-      242
-     ]
+     "keep_max": 1
     },
     {
      "type": "image",
@@ -10121,13 +9956,7 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pn",
      "keep_min": 1,
-     "keep_max": 1,
-     "rect_alt": [
-      640,
-      690,
-      160,
-      116
-     ]
+     "keep_max": 1
     },
     {
      "type": "image",
@@ -10144,13 +9973,7 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pn",
      "keep_min": 1,
-     "keep_max": 1,
-     "rect_alt": [
-      640,
-      950,
-      160,
-      84
-     ]
+     "keep_max": 1
     },
     {
      "type": "rect",
@@ -10169,13 +9992,7 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pn",
      "keep_min": 1,
-     "keep_max": 1,
-     "rect_alt": [
-      136,
-      676,
-      1168,
-      280
-     ]
+     "keep_max": 1
     },
     {
      "type": "rect",
@@ -10194,13 +10011,7 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pl",
      "keep_min": 1,
-     "keep_max": 1,
-     "rect_alt": [
-      136,
-      806,
-      1168,
-      242
-     ]
+     "keep_max": 1
     },
     {
      "type": "rect",
@@ -10219,13 +10030,7 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pl",
      "keep_min": 5,
-     "keep_max": 5,
-     "rect_alt": [
-      136,
-      128,
-      1168,
-      150
-     ]
+     "keep_max": 5
     },
     {
      "type": "label",
@@ -10249,13 +10054,7 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pn",
      "keep_min": 1,
-     "keep_max": 1,
-     "rect_alt": [
-      720,
-      -15,
-      0,
-      0
-     ]
+     "keep_max": 1
     },
     {
      "type": "image",
@@ -10274,13 +10073,7 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pn",
      "keep_min": 1,
-     "keep_max": 1,
-     "rect_alt": [
-      720,
-      -27,
-      30,
-      30
-     ]
+     "keep_max": 1
     },
     {
      "type": "image",
@@ -10299,13 +10092,7 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pn",
      "keep_min": 1,
-     "keep_max": 1,
-     "rect_alt": [
-      720,
-      -27,
-      30,
-      30
-     ]
+     "keep_max": 1
     },
     {
      "type": "image",
@@ -10324,13 +10111,7 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pn",
      "keep_min": 1,
-     "keep_max": 1,
-     "rect_alt": [
-      720,
-      -27,
-      30,
-      30
-     ]
+     "keep_max": 1
     },
     {
      "type": "label",
@@ -10351,13 +10132,7 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pn",
      "keep_min": 1,
-     "keep_max": 1,
-     "rect_alt": [
-      240,
-      38,
-      0,
-      0
-     ]
+     "keep_max": 1
     },
     {
      "type": "label",
@@ -10380,13 +10155,7 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pn",
      "keep_min": 1,
-     "keep_max": 1,
-     "rect_alt": [
-      700,
-      40,
-      0,
-      0
-     ]
+     "keep_max": 1
     },
     {
      "type": "image",
@@ -10404,13 +10173,7 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pn",
      "keep_min": 1,
-     "keep_max": 1,
-     "rect_alt": [
-      282,
-      37,
-      358,
-      14
-     ]
+     "keep_max": 1
     },
     {
      "type": "bar",
@@ -10439,13 +10202,7 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pn",
      "keep_min": 1,
-     "keep_max": 1,
-     "rect_alt": [
-      284,
-      39,
-      354,
-      10
-     ]
+     "keep_max": 1
     },
     {
      "type": "label",
@@ -10466,13 +10223,7 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pn",
      "keep_min": 1,
-     "keep_max": 1,
-     "rect_alt": [
-      740,
-      38,
-      0,
-      0
-     ]
+     "keep_max": 1
     },
     {
      "type": "label",
@@ -10495,13 +10246,7 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pn",
      "keep_min": 1,
-     "keep_max": 1,
-     "rect_alt": [
-      1280,
-      40,
-      0,
-      0
-     ]
+     "keep_max": 1
     },
     {
      "type": "image",
@@ -10519,13 +10264,7 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pn",
      "keep_min": 1,
-     "keep_max": 1,
-     "rect_alt": [
-      845,
-      37,
-      358,
-      14
-     ]
+     "keep_max": 1
     },
     {
      "type": "bar",
@@ -10554,13 +10293,7 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pn",
      "keep_min": 1,
-     "keep_max": 1,
-     "rect_alt": [
-      847,
-      39,
-      354,
-      10
-     ]
+     "keep_max": 1
     },
     {
      "type": "image",
@@ -10577,13 +10310,7 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pl",
      "keep_min": 1,
-     "keep_max": 1,
-     "rect_alt": [
-      136,
-      958,
-      1168,
-      90
-     ]
+     "keep_max": 1
     },
     {
      "type": "label",
@@ -10605,13 +10332,7 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pl",
      "keep_min": 1,
-     "keep_max": 1,
-     "rect_alt": [
-      720,
-      975,
-      0,
-      0
-     ]
+     "keep_max": 1
     },
     {
      "type": "image",
@@ -10628,13 +10349,7 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pl",
      "keep_min": 1,
-     "keep_max": 1,
-     "rect_alt": [
-      708,
-      996,
-      24,
-      24
-     ]
+     "keep_max": 1
     },
     {
      "type": "label",
@@ -10656,13 +10371,7 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pl",
      "keep_min": 1,
-     "keep_max": 1,
-     "rect_alt": [
-      720,
-      1023,
-      0,
-      0
-     ]
+     "keep_max": 1
     },
     {
      "type": "image",
@@ -10679,13 +10388,7 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pl",
      "keep_min": 5,
-     "keep_max": 5,
-     "rect_alt": [
-      136,
-      280,
-      1168,
-      90
-     ]
+     "keep_max": 5
     },
     {
      "type": "label",
@@ -10707,13 +10410,7 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pl",
      "keep_min": 5,
-     "keep_max": 5,
-     "rect_alt": [
-      720,
-      297,
-      0,
-      0
-     ]
+     "keep_max": 5
     },
     {
      "type": "image",
@@ -10730,13 +10427,7 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pl",
      "keep_min": 5,
-     "keep_max": 5,
-     "rect_alt": [
-      708,
-      318,
-      24,
-      24
-     ]
+     "keep_max": 5
     },
     {
      "type": "label",
@@ -10758,13 +10449,7 @@
      "repeat_dx": 1176,
      "hide_bind": "dq3.b.pl",
      "keep_min": 5,
-     "keep_max": 5,
-     "rect_alt": [
-      720,
-      345,
-      0,
-      0
-     ]
+     "keep_max": 5
     },
     {
      "type": "image",
@@ -10781,13 +10466,7 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pn",
      "keep_min": 2,
-     "keep_max": 2,
-     "rect_alt": [
-      136,
-      676,
-      580,
-      280
-     ]
+     "keep_max": 2
     },
     {
      "type": "image",
@@ -10804,13 +10483,7 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pl",
      "keep_min": 2,
-     "keep_max": 2,
-     "rect_alt": [
-      136,
-      806,
-      580,
-      150
-     ]
+     "keep_max": 2
     },
     {
      "type": "image",
@@ -10827,13 +10500,7 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pl",
      "keep_min": 6,
-     "keep_max": 6,
-     "rect_alt": [
-      136,
-      128,
-      580,
-      150
-     ]
+     "keep_max": 6
     },
     {
      "type": "image",
@@ -10850,13 +10517,7 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pn",
      "keep_min": 2,
-     "keep_max": 2,
-     "rect_alt": [
-      136,
-      806,
-      580,
-      242
-     ]
+     "keep_max": 2
     },
     {
      "type": "image",
@@ -10873,13 +10534,7 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pn",
      "keep_min": 2,
-     "keep_max": 2,
-     "rect_alt": [
-      136,
-      806,
-      580,
-      242
-     ]
+     "keep_max": 2
     },
     {
      "type": "image",
@@ -10896,13 +10551,7 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pn",
      "keep_min": 2,
-     "keep_max": 2,
-     "rect_alt": [
-      346,
-      690,
-      160,
-      116
-     ]
+     "keep_max": 2
     },
     {
      "type": "image",
@@ -10919,13 +10568,7 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pn",
      "keep_min": 2,
-     "keep_max": 2,
-     "rect_alt": [
-      346,
-      950,
-      160,
-      84
-     ]
+     "keep_max": 2
     },
     {
      "type": "rect",
@@ -10944,13 +10587,7 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pn",
      "keep_min": 2,
-     "keep_max": 2,
-     "rect_alt": [
-      136,
-      676,
-      580,
-      280
-     ]
+     "keep_max": 2
     },
     {
      "type": "rect",
@@ -10969,13 +10606,7 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pl",
      "keep_min": 2,
-     "keep_max": 2,
-     "rect_alt": [
-      136,
-      806,
-      580,
-      242
-     ]
+     "keep_max": 2
     },
     {
      "type": "rect",
@@ -10994,13 +10625,7 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pl",
      "keep_min": 6,
-     "keep_max": 6,
-     "rect_alt": [
-      136,
-      128,
-      580,
-      150
-     ]
+     "keep_max": 6
     },
     {
      "type": "label",
@@ -11024,13 +10649,7 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pn",
      "keep_min": 2,
-     "keep_max": 2,
-     "rect_alt": [
-      426,
-      -15,
-      0,
-      0
-     ]
+     "keep_max": 2
     },
     {
      "type": "image",
@@ -11049,13 +10668,7 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pn",
      "keep_min": 2,
-     "keep_max": 2,
-     "rect_alt": [
-      426,
-      -27,
-      30,
-      30
-     ]
+     "keep_max": 2
     },
     {
      "type": "image",
@@ -11074,13 +10687,7 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pn",
      "keep_min": 2,
-     "keep_max": 2,
-     "rect_alt": [
-      426,
-      -27,
-      30,
-      30
-     ]
+     "keep_max": 2
     },
     {
      "type": "image",
@@ -11099,13 +10706,7 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pn",
      "keep_min": 2,
-     "keep_max": 2,
-     "rect_alt": [
-      426,
-      -27,
-      30,
-      30
-     ]
+     "keep_max": 2
     },
     {
      "type": "label",
@@ -11126,13 +10727,7 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pn",
      "keep_min": 2,
-     "keep_max": 2,
-     "rect_alt": [
-      150,
-      38,
-      0,
-      0
-     ]
+     "keep_max": 2
     },
     {
      "type": "label",
@@ -11155,13 +10750,7 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pn",
      "keep_min": 2,
-     "keep_max": 2,
-     "rect_alt": [
-      406,
-      40,
-      0,
-      0
-     ]
+     "keep_max": 2
     },
     {
      "type": "image",
@@ -11179,13 +10768,7 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pn",
      "keep_min": 2,
-     "keep_max": 2,
-     "rect_alt": [
-      192,
-      37,
-      154,
-      14
-     ]
+     "keep_max": 2
     },
     {
      "type": "bar",
@@ -11214,13 +10797,7 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pn",
      "keep_min": 2,
-     "keep_max": 2,
-     "rect_alt": [
-      194,
-      39,
-      150,
-      10
-     ]
+     "keep_max": 2
     },
     {
      "type": "label",
@@ -11241,13 +10818,7 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pn",
      "keep_min": 2,
-     "keep_max": 2,
-     "rect_alt": [
-      446,
-      38,
-      0,
-      0
-     ]
+     "keep_max": 2
     },
     {
      "type": "label",
@@ -11270,13 +10841,7 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pn",
      "keep_min": 2,
-     "keep_max": 2,
-     "rect_alt": [
-      702,
-      40,
-      0,
-      0
-     ]
+     "keep_max": 2
     },
     {
      "type": "image",
@@ -11294,13 +10859,7 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pn",
      "keep_min": 2,
-     "keep_max": 2,
-     "rect_alt": [
-      488,
-      37,
-      154,
-      14
-     ]
+     "keep_max": 2
     },
     {
      "type": "bar",
@@ -11329,13 +10888,7 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pn",
      "keep_min": 2,
-     "keep_max": 2,
-     "rect_alt": [
-      490,
-      39,
-      150,
-      10
-     ]
+     "keep_max": 2
     },
     {
      "type": "image",
@@ -11352,13 +10905,7 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pl",
      "keep_min": 2,
-     "keep_max": 2,
-     "rect_alt": [
-      136,
-      958,
-      580,
-      90
-     ]
+     "keep_max": 2
     },
     {
      "type": "label",
@@ -11380,13 +10927,7 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pl",
      "keep_min": 2,
-     "keep_max": 2,
-     "rect_alt": [
-      426,
-      975,
-      0,
-      0
-     ]
+     "keep_max": 2
     },
     {
      "type": "image",
@@ -11403,13 +10944,7 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pl",
      "keep_min": 2,
-     "keep_max": 2,
-     "rect_alt": [
-      414,
-      996,
-      24,
-      24
-     ]
+     "keep_max": 2
     },
     {
      "type": "label",
@@ -11431,13 +10966,7 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pl",
      "keep_min": 2,
-     "keep_max": 2,
-     "rect_alt": [
-      426,
-      1023,
-      0,
-      0
-     ]
+     "keep_max": 2
     },
     {
      "type": "image",
@@ -11454,13 +10983,7 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pl",
      "keep_min": 6,
-     "keep_max": 6,
-     "rect_alt": [
-      136,
-      280,
-      580,
-      90
-     ]
+     "keep_max": 6
     },
     {
      "type": "label",
@@ -11482,13 +11005,7 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pl",
      "keep_min": 6,
-     "keep_max": 6,
-     "rect_alt": [
-      426,
-      297,
-      0,
-      0
-     ]
+     "keep_max": 6
     },
     {
      "type": "image",
@@ -11505,13 +11022,7 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pl",
      "keep_min": 6,
-     "keep_max": 6,
-     "rect_alt": [
-      414,
-      318,
-      24,
-      24
-     ]
+     "keep_max": 6
     },
     {
      "type": "label",
@@ -11533,13 +11044,7 @@
      "repeat_dx": 588,
      "hide_bind": "dq3.b.pl",
      "keep_min": 6,
-     "keep_max": 6,
-     "rect_alt": [
-      426,
-      345,
-      0,
-      0
-     ]
+     "keep_max": 6
     },
     {
      "type": "image",
@@ -11556,13 +11061,7 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pn",
      "keep_min": 3,
-     "keep_max": 3,
-     "rect_alt": [
-      136,
-      676,
-      384,
-      280
-     ]
+     "keep_max": 3
     },
     {
      "type": "image",
@@ -11579,13 +11078,7 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pl",
      "keep_min": 3,
-     "keep_max": 3,
-     "rect_alt": [
-      136,
-      806,
-      384,
-      150
-     ]
+     "keep_max": 3
     },
     {
      "type": "image",
@@ -11602,13 +11095,7 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pl",
      "keep_min": 7,
-     "keep_max": 7,
-     "rect_alt": [
-      136,
-      128,
-      384,
-      150
-     ]
+     "keep_max": 7
     },
     {
      "type": "image",
@@ -11625,13 +11112,7 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pn",
      "keep_min": 3,
-     "keep_max": 3,
-     "rect_alt": [
-      136,
-      806,
-      384,
-      242
-     ]
+     "keep_max": 3
     },
     {
      "type": "image",
@@ -11648,13 +11129,7 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pn",
      "keep_min": 3,
-     "keep_max": 3,
-     "rect_alt": [
-      136,
-      806,
-      384,
-      242
-     ]
+     "keep_max": 3
     },
     {
      "type": "image",
@@ -11671,13 +11146,7 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pn",
      "keep_min": 3,
-     "keep_max": 3,
-     "rect_alt": [
-      172,
-      690,
-      160,
-      116
-     ]
+     "keep_max": 3
     },
     {
      "type": "image",
@@ -11694,13 +11163,7 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pn",
      "keep_min": 3,
-     "keep_max": 3,
-     "rect_alt": [
-      248,
-      950,
-      160,
-      84
-     ]
+     "keep_max": 3
     },
     {
      "type": "rect",
@@ -11719,13 +11182,7 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pn",
      "keep_min": 3,
-     "keep_max": 3,
-     "rect_alt": [
-      136,
-      676,
-      384,
-      280
-     ]
+     "keep_max": 3
     },
     {
      "type": "rect",
@@ -11744,13 +11201,7 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pl",
      "keep_min": 3,
-     "keep_max": 3,
-     "rect_alt": [
-      136,
-      806,
-      384,
-      242
-     ]
+     "keep_max": 3
     },
     {
      "type": "rect",
@@ -11769,13 +11220,7 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pl",
      "keep_min": 7,
-     "keep_max": 7,
-     "rect_alt": [
-      136,
-      128,
-      384,
-      150
-     ]
+     "keep_max": 7
     },
     {
      "type": "label",
@@ -11799,13 +11244,7 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pn",
      "keep_min": 3,
-     "keep_max": 3,
-     "rect_alt": [
-      328,
-      -15,
-      0,
-      0
-     ]
+     "keep_max": 3
     },
     {
      "type": "image",
@@ -11824,13 +11263,7 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pn",
      "keep_min": 3,
-     "keep_max": 3,
-     "rect_alt": [
-      328,
-      -27,
-      30,
-      30
-     ]
+     "keep_max": 3
     },
     {
      "type": "image",
@@ -11849,13 +11282,7 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pn",
      "keep_min": 3,
-     "keep_max": 3,
-     "rect_alt": [
-      328,
-      -27,
-      30,
-      30
-     ]
+     "keep_max": 3
     },
     {
      "type": "image",
@@ -11874,13 +11301,7 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pn",
      "keep_min": 3,
-     "keep_max": 3,
-     "rect_alt": [
-      328,
-      -27,
-      30,
-      30
-     ]
+     "keep_max": 3
     },
     {
      "type": "label",
@@ -11901,13 +11322,7 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pn",
      "keep_min": 3,
-     "keep_max": 3,
-     "rect_alt": [
-      150,
-      32,
-      0,
-      0
-     ]
+     "keep_max": 3
     },
     {
      "type": "label",
@@ -11930,13 +11345,7 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pn",
      "keep_min": 3,
-     "keep_max": 3,
-     "rect_alt": [
-      506,
-      34,
-      0,
-      0
-     ]
+     "keep_max": 3
     },
     {
      "type": "image",
@@ -11954,13 +11363,7 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pn",
      "keep_min": 3,
-     "keep_max": 3,
-     "rect_alt": [
-      192,
-      31,
-      254,
-      14
-     ]
+     "keep_max": 3
     },
     {
      "type": "bar",
@@ -11989,13 +11392,7 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pn",
      "keep_min": 3,
-     "keep_max": 3,
-     "rect_alt": [
-      194,
-      33,
-      250,
-      10
-     ]
+     "keep_max": 3
     },
     {
      "type": "label",
@@ -12016,13 +11413,7 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pn",
      "keep_min": 3,
-     "keep_max": 3,
-     "rect_alt": [
-      74,
-      74,
-      0,
-      0
-     ]
+     "keep_max": 3
     },
     {
      "type": "label",
@@ -12045,13 +11436,7 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pn",
      "keep_min": 3,
-     "keep_max": 3,
-     "rect_alt": [
-      506,
-      76,
-      0,
-      0
-     ]
+     "keep_max": 3
     },
     {
      "type": "image",
@@ -12069,13 +11454,7 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pn",
      "keep_min": 3,
-     "keep_max": 3,
-     "rect_alt": [
-      116,
-      73,
-      254,
-      14
-     ]
+     "keep_max": 3
     },
     {
      "type": "bar",
@@ -12104,13 +11483,7 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pn",
      "keep_min": 3,
-     "keep_max": 3,
-     "rect_alt": [
-      118,
-      75,
-      250,
-      10
-     ]
+     "keep_max": 3
     },
     {
      "type": "image",
@@ -12127,13 +11500,7 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pl",
      "keep_min": 3,
-     "keep_max": 3,
-     "rect_alt": [
-      136,
-      958,
-      384,
-      90
-     ]
+     "keep_max": 3
     },
     {
      "type": "label",
@@ -12155,13 +11522,7 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pl",
      "keep_min": 3,
-     "keep_max": 3,
-     "rect_alt": [
-      328,
-      975,
-      0,
-      0
-     ]
+     "keep_max": 3
     },
     {
      "type": "image",
@@ -12178,13 +11539,7 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pl",
      "keep_min": 3,
-     "keep_max": 3,
-     "rect_alt": [
-      316,
-      996,
-      24,
-      24
-     ]
+     "keep_max": 3
     },
     {
      "type": "label",
@@ -12206,13 +11561,7 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pl",
      "keep_min": 3,
-     "keep_max": 3,
-     "rect_alt": [
-      328,
-      1023,
-      0,
-      0
-     ]
+     "keep_max": 3
     },
     {
      "type": "image",
@@ -12229,13 +11578,7 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pl",
      "keep_min": 7,
-     "keep_max": 7,
-     "rect_alt": [
-      136,
-      280,
-      384,
-      90
-     ]
+     "keep_max": 7
     },
     {
      "type": "label",
@@ -12257,13 +11600,7 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pl",
      "keep_min": 7,
-     "keep_max": 7,
-     "rect_alt": [
-      328,
-      297,
-      0,
-      0
-     ]
+     "keep_max": 7
     },
     {
      "type": "image",
@@ -12280,13 +11617,7 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pl",
      "keep_min": 7,
-     "keep_max": 7,
-     "rect_alt": [
-      316,
-      318,
-      24,
-      24
-     ]
+     "keep_max": 7
     },
     {
      "type": "label",
@@ -12308,13 +11639,7 @@
      "repeat_dx": 392,
      "hide_bind": "dq3.b.pl",
      "keep_min": 7,
-     "keep_max": 7,
-     "rect_alt": [
-      328,
-      345,
-      0,
-      0
-     ]
+     "keep_max": 7
     },
     {
      "type": "image",
@@ -12331,13 +11656,7 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pn",
      "keep_min": 4,
-     "keep_max": 4,
-     "rect_alt": [
-      136,
-      676,
-      286,
-      280
-     ]
+     "keep_max": 4
     },
     {
      "type": "image",
@@ -12354,13 +11673,7 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pl",
      "keep_min": 4,
-     "keep_max": 4,
-     "rect_alt": [
-      136,
-      806,
-      286,
-      150
-     ]
+     "keep_max": 4
     },
     {
      "type": "image",
@@ -12377,13 +11690,7 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pl",
      "keep_min": 8,
-     "keep_max": 8,
-     "rect_alt": [
-      136,
-      128,
-      286,
-      150
-     ]
+     "keep_max": 8
     },
     {
      "type": "image",
@@ -12400,13 +11707,7 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pn",
      "keep_min": 4,
-     "keep_max": 4,
-     "rect_alt": [
-      136,
-      806,
-      286,
-      242
-     ]
+     "keep_max": 4
     },
     {
      "type": "image",
@@ -12423,13 +11724,7 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pn",
      "keep_min": 4,
-     "keep_max": 4,
-     "rect_alt": [
-      136,
-      806,
-      286,
-      242
-     ]
+     "keep_max": 4
     },
     {
      "type": "image",
@@ -12446,13 +11741,7 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pn",
      "keep_min": 4,
-     "keep_max": 4,
-     "rect_alt": [
-      123,
-      690,
-      160,
-      116
-     ]
+     "keep_max": 4
     },
     {
      "type": "image",
@@ -12469,13 +11758,7 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pn",
      "keep_min": 4,
-     "keep_max": 4,
-     "rect_alt": [
-      199,
-      950,
-      160,
-      84
-     ]
+     "keep_max": 4
     },
     {
      "type": "rect",
@@ -12494,13 +11777,7 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pn",
      "keep_min": 4,
-     "keep_max": 4,
-     "rect_alt": [
-      136,
-      676,
-      286,
-      280
-     ]
+     "keep_max": 4
     },
     {
      "type": "rect",
@@ -12519,13 +11796,7 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pl",
      "keep_min": 4,
-     "keep_max": 4,
-     "rect_alt": [
-      136,
-      806,
-      286,
-      242
-     ]
+     "keep_max": 4
     },
     {
      "type": "rect",
@@ -12544,13 +11815,7 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pl",
      "keep_min": 8,
-     "keep_max": 8,
-     "rect_alt": [
-      136,
-      128,
-      286,
-      150
-     ]
+     "keep_max": 8
     },
     {
      "type": "label",
@@ -12574,13 +11839,7 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pn",
      "keep_min": 4,
-     "keep_max": 4,
-     "rect_alt": [
-      279,
-      -15,
-      0,
-      0
-     ]
+     "keep_max": 4
     },
     {
      "type": "image",
@@ -12599,13 +11858,7 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pn",
      "keep_min": 4,
-     "keep_max": 4,
-     "rect_alt": [
-      279,
-      -27,
-      30,
-      30
-     ]
+     "keep_max": 4
     },
     {
      "type": "image",
@@ -12624,13 +11877,7 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pn",
      "keep_min": 4,
-     "keep_max": 4,
-     "rect_alt": [
-      279,
-      -27,
-      30,
-      30
-     ]
+     "keep_max": 4
     },
     {
      "type": "image",
@@ -12649,13 +11896,7 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pn",
      "keep_min": 4,
-     "keep_max": 4,
-     "rect_alt": [
-      279,
-      -27,
-      30,
-      30
-     ]
+     "keep_max": 4
     },
     {
      "type": "label",
@@ -12676,13 +11917,7 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pn",
      "keep_min": 4,
-     "keep_max": 4,
-     "rect_alt": [
-      150,
-      32,
-      0,
-      0
-     ]
+     "keep_max": 4
     },
     {
      "type": "label",
@@ -12705,13 +11940,7 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pn",
      "keep_min": 4,
-     "keep_max": 4,
-     "rect_alt": [
-      408,
-      34,
-      0,
-      0
-     ]
+     "keep_max": 4
     },
     {
      "type": "image",
@@ -12729,13 +11958,7 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pn",
      "keep_min": 4,
-     "keep_max": 4,
-     "rect_alt": [
-      192,
-      31,
-      156,
-      14
-     ]
+     "keep_max": 4
     },
     {
      "type": "bar",
@@ -12764,13 +11987,7 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pn",
      "keep_min": 4,
-     "keep_max": 4,
-     "rect_alt": [
-      194,
-      33,
-      152,
-      10
-     ]
+     "keep_max": 4
     },
     {
      "type": "label",
@@ -12791,13 +12008,7 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pn",
      "keep_min": 4,
-     "keep_max": 4,
-     "rect_alt": [
-      74,
-      74,
-      0,
-      0
-     ]
+     "keep_max": 4
     },
     {
      "type": "label",
@@ -12820,13 +12031,7 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pn",
      "keep_min": 4,
-     "keep_max": 4,
-     "rect_alt": [
-      408,
-      76,
-      0,
-      0
-     ]
+     "keep_max": 4
     },
     {
      "type": "image",
@@ -12844,13 +12049,7 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pn",
      "keep_min": 4,
-     "keep_max": 4,
-     "rect_alt": [
-      116,
-      73,
-      156,
-      14
-     ]
+     "keep_max": 4
     },
     {
      "type": "bar",
@@ -12879,13 +12078,7 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pn",
      "keep_min": 4,
-     "keep_max": 4,
-     "rect_alt": [
-      118,
-      75,
-      152,
-      10
-     ]
+     "keep_max": 4
     },
     {
      "type": "image",
@@ -12902,13 +12095,7 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pl",
      "keep_min": 4,
-     "keep_max": 4,
-     "rect_alt": [
-      136,
-      958,
-      286,
-      90
-     ]
+     "keep_max": 4
     },
     {
      "type": "label",
@@ -12930,13 +12117,7 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pl",
      "keep_min": 4,
-     "keep_max": 4,
-     "rect_alt": [
-      279,
-      975,
-      0,
-      0
-     ]
+     "keep_max": 4
     },
     {
      "type": "image",
@@ -12953,13 +12134,7 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pl",
      "keep_min": 4,
-     "keep_max": 4,
-     "rect_alt": [
-      267,
-      996,
-      24,
-      24
-     ]
+     "keep_max": 4
     },
     {
      "type": "label",
@@ -12981,13 +12156,7 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pl",
      "keep_min": 4,
-     "keep_max": 4,
-     "rect_alt": [
-      279,
-      1023,
-      0,
-      0
-     ]
+     "keep_max": 4
     },
     {
      "type": "image",
@@ -13004,13 +12173,7 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pl",
      "keep_min": 8,
-     "keep_max": 8,
-     "rect_alt": [
-      136,
-      280,
-      286,
-      90
-     ]
+     "keep_max": 8
     },
     {
      "type": "label",
@@ -13032,13 +12195,7 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pl",
      "keep_min": 8,
-     "keep_max": 8,
-     "rect_alt": [
-      279,
-      297,
-      0,
-      0
-     ]
+     "keep_max": 8
     },
     {
      "type": "image",
@@ -13055,13 +12212,7 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pl",
      "keep_min": 8,
-     "keep_max": 8,
-     "rect_alt": [
-      267,
-      318,
-      24,
-      24
-     ]
+     "keep_max": 8
     },
     {
      "type": "label",
@@ -13083,13 +12234,7 @@
      "repeat_dx": 294,
      "hide_bind": "dq3.b.pl",
      "keep_min": 8,
-     "keep_max": 8,
-     "rect_alt": [
-      279,
-      345,
-      0,
-      0
-     ]
+     "keep_max": 8
     },
     {
      "type": "image",
@@ -13103,13 +12248,7 @@
      "src": "module:dq3:light/1168x418",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      39,
-      380,
-      1362,
-      418
-     ]
+     "hide_eq": 1
     },
     {
      "type": "image",
@@ -13123,13 +12262,7 @@
      "src_bind": "dq3.ed.sprite",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      65,
-      400,
-      240,
-      258
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -13144,13 +12277,7 @@
      "text": "",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      75,
-      677,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -13167,13 +12294,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      345,
-      677,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "image",
@@ -13188,13 +12309,7 @@
      "x_bind": "dq3.ed.atk.fx0.x",
      "need_bind": "dq3.ed.atk.fx0.on",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      301,
-      669,
-      28,
-      28
-     ]
+     "hide_eq": 1
     },
     {
      "type": "image",
@@ -13209,13 +12324,7 @@
      "x_bind": "dq3.ed.atk.fx1.x",
      "need_bind": "dq3.ed.atk.fx1.on",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      301,
-      669,
-      28,
-      28
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -13230,13 +12339,7 @@
      "text": "",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      75,
-      715,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -13253,13 +12356,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      345,
-      715,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "image",
@@ -13274,13 +12371,7 @@
      "x_bind": "dq3.ed.def.fx0.x",
      "need_bind": "dq3.ed.def.fx0.on",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      301,
-      707,
-      28,
-      28
-     ]
+     "hide_eq": 1
     },
     {
      "type": "image",
@@ -13295,13 +12386,7 @@
      "x_bind": "dq3.ed.def.fx1.x",
      "need_bind": "dq3.ed.def.fx1.on",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      301,
-      707,
-      28,
-      28
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -13316,13 +12401,7 @@
      "text": "",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      75,
-      753,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -13339,13 +12418,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      343,
-      753,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "image",
@@ -13360,13 +12433,7 @@
      "x_bind": "dq3.ed.agi.fx0.x",
      "need_bind": "dq3.ed.agi.fx0.on",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      301,
-      745,
-      28,
-      28
-     ]
+     "hide_eq": 1
     },
     {
      "type": "image",
@@ -13381,13 +12448,7 @@
      "x_bind": "dq3.ed.agi.fx1.x",
      "need_bind": "dq3.ed.agi.fx1.on",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      301,
-      745,
-      28,
-      28
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -13403,13 +12464,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      385,
-      419,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -13426,13 +12481,7 @@
      "x_bind": "dq3.ed.lvx",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      340,
-      419,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -13449,13 +12498,7 @@
      "color_markup": true,
      "need_bind": "dq3.ed.group.on",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      1375,
-      417,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "image",
@@ -13470,13 +12513,7 @@
      "x_bind": "dq3.ed.act.ar0",
      "need_bind": "dq3.ed.act.on",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      1181,
-      408,
-      26,
-      26
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -13493,13 +12530,7 @@
      "x_bind": "dq3.ed.act.cmdx",
      "need_bind": "dq3.ed.act.on",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      1181,
-      417,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "image",
@@ -13514,13 +12545,7 @@
      "x_bind": "dq3.ed.act.ar1",
      "need_bind": "dq3.ed.act.tgt.on",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      1181,
-      408,
-      26,
-      26
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -13537,13 +12562,7 @@
      "x_bind": "dq3.ed.act.tgtx",
      "need_bind": "dq3.ed.act.tgt.on",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      1181,
-      417,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -13558,13 +12577,7 @@
      "text": "",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      384,
-      461,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -13581,13 +12594,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      1375,
-      462,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "image",
@@ -13601,13 +12608,7 @@
      "src": "module:dq3:track/612x16",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      438,
-      460,
-      713,
-      16
-     ]
+     "hide_eq": 1
     },
     {
      "type": "bar",
@@ -13632,13 +12633,7 @@
      "color": "#00000000",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      440,
-      462,
-      709,
-      12
-     ]
+     "hide_eq": 1
     },
     {
      "type": "image",
@@ -13652,13 +12647,7 @@
      "src": "module:dq3:affgrid/516x232/3/2",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      384,
-      492,
-      603,
-      233
-     ]
+     "hide_eq": 1
     },
     {
      "type": "image",
@@ -13672,13 +12661,7 @@
      "src_bind": "dq3.ed.a0.icon",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      392,
-      500,
-      56,
-      56
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -13694,13 +12677,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      454,
-      523,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -13717,13 +12694,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      484,
-      575,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "image",
@@ -13737,13 +12708,7 @@
      "src": "module:dq3:shadowq/36",
      "need_bind": "dq3.ed.a0.q",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      452,
-      556,
-      36,
-      36
-     ]
+     "hide_eq": 1
     },
     {
      "type": "image",
@@ -13757,13 +12722,7 @@
      "src_bind": "dq3.ed.a1.icon",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      599,
-      500,
-      56,
-      56
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -13779,13 +12738,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      666,
-      523,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -13802,13 +12755,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      685,
-      575,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "image",
@@ -13822,13 +12769,7 @@
      "src": "module:dq3:shadowq/36",
      "need_bind": "dq3.ed.a1.q",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      668,
-      556,
-      36,
-      36
-     ]
+     "hide_eq": 1
     },
     {
      "type": "image",
@@ -13842,13 +12783,7 @@
      "src_bind": "dq3.ed.a2.icon",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      799,
-      500,
-      56,
-      56
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -13864,13 +12799,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      867,
-      523,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -13887,13 +12816,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      886,
-      575,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "image",
@@ -13907,13 +12830,7 @@
      "src": "module:dq3:shadowq/36",
      "need_bind": "dq3.ed.a2.q",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      882,
-      556,
-      36,
-      36
-     ]
+     "hide_eq": 1
     },
     {
      "type": "image",
@@ -13927,13 +12844,7 @@
      "src_bind": "dq3.ed.a3.icon",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      392,
-      616,
-      56,
-      56
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -13949,13 +12860,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      454,
-      639,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -13972,13 +12877,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      484,
-      691,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "image",
@@ -13992,13 +12891,7 @@
      "src": "module:dq3:shadowq/36",
      "need_bind": "dq3.ed.a3.q",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      452,
-      672,
-      36,
-      36
-     ]
+     "hide_eq": 1
     },
     {
      "type": "image",
@@ -14012,13 +12905,7 @@
      "src_bind": "dq3.ed.a4.icon",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      599,
-      616,
-      56,
-      56
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -14034,13 +12921,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      666,
-      639,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -14057,13 +12938,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      685,
-      691,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "image",
@@ -14077,13 +12952,7 @@
      "src": "module:dq3:shadowq/36",
      "need_bind": "dq3.ed.a4.q",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      668,
-      672,
-      36,
-      36
-     ]
+     "hide_eq": 1
     },
     {
      "type": "image",
@@ -14097,13 +12966,7 @@
      "src_bind": "dq3.ed.a5.icon",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      799,
-      616,
-      56,
-      56
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -14119,13 +12982,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      867,
-      639,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -14142,13 +12999,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      886,
-      691,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "image",
@@ -14162,13 +13013,7 @@
      "src": "module:dq3:shadowq/36",
      "need_bind": "dq3.ed.a5.q",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      882,
-      672,
-      36,
-      36
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -14183,13 +13028,7 @@
      "text": "",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      1019,
-      509,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -14207,13 +13046,7 @@
      "y_bind": "dq3.ed.sp0.y",
      "need_bind": "dq3.ed.sp0.on",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      879,
-      553,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -14231,13 +13064,7 @@
      "y_bind": "dq3.ed.sp1.y",
      "need_bind": "dq3.ed.sp1.on",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      879,
-      553,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -14255,13 +13082,7 @@
      "y_bind": "dq3.ed.sp2.y",
      "need_bind": "dq3.ed.sp2.on",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      879,
-      553,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -14279,13 +13100,7 @@
      "y_bind": "dq3.ed.sp3.y",
      "need_bind": "dq3.ed.sp3.on",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      879,
-      553,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -14303,13 +13118,7 @@
      "y_bind": "dq3.ed.sp4.y",
      "need_bind": "dq3.ed.sp4.on",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      879,
-      553,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -14327,13 +13136,7 @@
      "y_bind": "dq3.ed.sp5.y",
      "need_bind": "dq3.ed.sp5.on",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      879,
-      553,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -14351,13 +13154,7 @@
      "y_bind": "dq3.ed.sp6.y",
      "need_bind": "dq3.ed.sp6.on",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      879,
-      553,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -14375,13 +13172,7 @@
      "y_bind": "dq3.ed.sp7.y",
      "need_bind": "dq3.ed.sp7.on",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      879,
-      553,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -14396,13 +13187,7 @@
      "text": "",
      "need_bind": "dq3.ed.sp.none",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      1019,
-      553,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "label",
@@ -14417,13 +13202,7 @@
      "text": "",
      "need_bind": "dq3.ed.sp.unavailable",
      "hide_bind": "dq3.b.swap",
-     "hide_eq": 1,
-     "rect_alt": [
-      1019,
-      553,
-      0,
-      0
-     ]
+     "hide_eq": 1
     },
     {
      "type": "image",
@@ -14437,13 +13216,7 @@
      "src": "module:dq3:light/1168x368",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      39,
-      374,
-      1362,
-      368
-     ]
+     "keep_min": 1
     },
     {
      "type": "image",
@@ -14457,13 +13230,7 @@
      "src_bind": "dq3.ed.sprite",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      70,
-      394,
-      240,
-      208
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -14478,13 +13245,7 @@
      "text": "",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      75,
-      621,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -14501,13 +13262,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      345,
-      621,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "image",
@@ -14522,13 +13277,7 @@
      "x_bind": "dq3.ed.atk.fx0.x",
      "need_bind": "dq3.ed.atk.fx0.on",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      301,
-      613,
-      28,
-      28
-     ]
+     "keep_min": 1
     },
     {
      "type": "image",
@@ -14543,13 +13292,7 @@
      "x_bind": "dq3.ed.atk.fx1.x",
      "need_bind": "dq3.ed.atk.fx1.on",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      301,
-      613,
-      28,
-      28
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -14564,13 +13307,7 @@
      "text": "",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      75,
-      659,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -14587,13 +13324,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      345,
-      659,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "image",
@@ -14608,13 +13339,7 @@
      "x_bind": "dq3.ed.def.fx0.x",
      "need_bind": "dq3.ed.def.fx0.on",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      301,
-      651,
-      28,
-      28
-     ]
+     "keep_min": 1
     },
     {
      "type": "image",
@@ -14629,13 +13354,7 @@
      "x_bind": "dq3.ed.def.fx1.x",
      "need_bind": "dq3.ed.def.fx1.on",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      301,
-      651,
-      28,
-      28
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -14650,13 +13369,7 @@
      "text": "",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      75,
-      697,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -14673,13 +13386,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      345,
-      697,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "image",
@@ -14694,13 +13401,7 @@
      "x_bind": "dq3.ed.agi.fx0.x",
      "need_bind": "dq3.ed.agi.fx0.on",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      301,
-      689,
-      28,
-      28
-     ]
+     "keep_min": 1
     },
     {
      "type": "image",
@@ -14715,13 +13416,7 @@
      "x_bind": "dq3.ed.agi.fx1.x",
      "need_bind": "dq3.ed.agi.fx1.on",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      301,
-      689,
-      28,
-      28
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -14737,13 +13432,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      385,
-      413,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -14760,13 +13449,7 @@
      "x_bind": "dq3.ed.lvx",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      340,
-      413,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -14783,13 +13466,7 @@
      "color_markup": true,
      "need_bind": "dq3.ed.group.on",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      1375,
-      411,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "image",
@@ -14804,13 +13481,7 @@
      "x_bind": "dq3.ed.act.ar0",
      "need_bind": "dq3.ed.act.on",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      1181,
-      402,
-      26,
-      26
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -14827,13 +13498,7 @@
      "x_bind": "dq3.ed.act.cmdx",
      "need_bind": "dq3.ed.act.on",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      1181,
-      411,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "image",
@@ -14848,13 +13513,7 @@
      "x_bind": "dq3.ed.act.ar1",
      "need_bind": "dq3.ed.act.tgt.on",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      1181,
-      402,
-      26,
-      26
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -14871,13 +13530,7 @@
      "x_bind": "dq3.ed.act.tgtx",
      "need_bind": "dq3.ed.act.tgt.on",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      1181,
-      411,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -14892,13 +13545,7 @@
      "text": "",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      384,
-      455,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -14915,13 +13562,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      1375,
-      456,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "image",
@@ -14935,13 +13576,7 @@
      "src": "module:dq3:track/612x16",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      438,
-      454,
-      713,
-      16
-     ]
+     "keep_min": 1
     },
     {
      "type": "bar",
@@ -14966,13 +13601,7 @@
      "color": "#00000000",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      440,
-      456,
-      709,
-      12
-     ]
+     "keep_min": 1
     },
     {
      "type": "image",
@@ -14986,13 +13615,7 @@
      "src": "module:dq3:affgrid/516x232/3/2",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      384,
-      486,
-      603,
-      233
-     ]
+     "keep_min": 1
     },
     {
      "type": "image",
@@ -15006,13 +13629,7 @@
      "src_bind": "dq3.ed.a0.icon",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      392,
-      494,
-      56,
-      56
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -15028,13 +13645,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      454,
-      517,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -15051,13 +13662,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      484,
-      569,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "image",
@@ -15071,13 +13676,7 @@
      "src": "module:dq3:shadowq/36",
      "need_bind": "dq3.ed.a0.q",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      452,
-      550,
-      36,
-      36
-     ]
+     "keep_min": 1
     },
     {
      "type": "image",
@@ -15091,13 +13690,7 @@
      "src_bind": "dq3.ed.a1.icon",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      599,
-      494,
-      56,
-      56
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -15113,13 +13706,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      666,
-      517,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -15136,13 +13723,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      685,
-      569,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "image",
@@ -15156,13 +13737,7 @@
      "src": "module:dq3:shadowq/36",
      "need_bind": "dq3.ed.a1.q",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      668,
-      550,
-      36,
-      36
-     ]
+     "keep_min": 1
     },
     {
      "type": "image",
@@ -15176,13 +13751,7 @@
      "src_bind": "dq3.ed.a2.icon",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      799,
-      494,
-      56,
-      56
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -15198,13 +13767,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      867,
-      517,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -15221,13 +13784,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      886,
-      569,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "image",
@@ -15241,13 +13798,7 @@
      "src": "module:dq3:shadowq/36",
      "need_bind": "dq3.ed.a2.q",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      882,
-      550,
-      36,
-      36
-     ]
+     "keep_min": 1
     },
     {
      "type": "image",
@@ -15261,13 +13812,7 @@
      "src_bind": "dq3.ed.a3.icon",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      392,
-      610,
-      56,
-      56
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -15283,13 +13828,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      454,
-      633,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -15306,13 +13845,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      484,
-      685,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "image",
@@ -15326,13 +13859,7 @@
      "src": "module:dq3:shadowq/36",
      "need_bind": "dq3.ed.a3.q",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      452,
-      666,
-      36,
-      36
-     ]
+     "keep_min": 1
     },
     {
      "type": "image",
@@ -15346,13 +13873,7 @@
      "src_bind": "dq3.ed.a4.icon",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      599,
-      610,
-      56,
-      56
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -15368,13 +13889,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      666,
-      633,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -15391,13 +13906,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      685,
-      685,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "image",
@@ -15411,13 +13920,7 @@
      "src": "module:dq3:shadowq/36",
      "need_bind": "dq3.ed.a4.q",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      668,
-      666,
-      36,
-      36
-     ]
+     "keep_min": 1
     },
     {
      "type": "image",
@@ -15431,13 +13934,7 @@
      "src_bind": "dq3.ed.a5.icon",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      799,
-      610,
-      56,
-      56
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -15453,13 +13950,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      867,
-      633,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -15476,13 +13967,7 @@
      "color_markup": true,
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      886,
-      685,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "image",
@@ -15496,13 +13981,7 @@
      "src": "module:dq3:shadowq/36",
      "need_bind": "dq3.ed.a5.q",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      882,
-      666,
-      36,
-      36
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -15517,13 +13996,7 @@
      "text": "",
      "need_bind": "dq3.b.m_enemy",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      1019,
-      503,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -15541,13 +14014,7 @@
      "y_bind": "dq3.ed.sp0.y",
      "need_bind": "dq3.ed.sp0.on",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      879,
-      547,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -15565,13 +14032,7 @@
      "y_bind": "dq3.ed.sp1.y",
      "need_bind": "dq3.ed.sp1.on",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      879,
-      547,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -15589,13 +14050,7 @@
      "y_bind": "dq3.ed.sp2.y",
      "need_bind": "dq3.ed.sp2.on",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      879,
-      547,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -15613,13 +14068,7 @@
      "y_bind": "dq3.ed.sp3.y",
      "need_bind": "dq3.ed.sp3.on",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      879,
-      547,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -15637,13 +14086,7 @@
      "y_bind": "dq3.ed.sp4.y",
      "need_bind": "dq3.ed.sp4.on",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      879,
-      547,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -15661,13 +14104,7 @@
      "y_bind": "dq3.ed.sp5.y",
      "need_bind": "dq3.ed.sp5.on",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      879,
-      547,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -15685,13 +14122,7 @@
      "y_bind": "dq3.ed.sp6.y",
      "need_bind": "dq3.ed.sp6.on",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      879,
-      547,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -15709,13 +14140,7 @@
      "y_bind": "dq3.ed.sp7.y",
      "need_bind": "dq3.ed.sp7.on",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      879,
-      547,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -15730,13 +14155,7 @@
      "text": "",
      "need_bind": "dq3.ed.sp.none",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      1019,
-      547,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "label",
@@ -15751,13 +14170,7 @@
      "text": "",
      "need_bind": "dq3.ed.sp.unavailable",
      "hide_bind": "dq3.b.swap",
-     "keep_min": 1,
-     "rect_alt": [
-      1019,
-      547,
-      0,
-      0
-     ]
+     "keep_min": 1
     },
     {
      "type": "image",
@@ -15769,13 +14182,7 @@
      ],
      "color": "#FFFFFFFF",
      "src": "module:dq3:light/1168x490",
-     "need_bind": "dq3.b.m_party",
-     "rect_alt": [
-      39,
-      308,
-      1362,
-      490
-     ]
+     "need_bind": "dq3.b.m_party"
     },
     {
      "type": "label",
@@ -15789,13 +14196,7 @@
      "color": "#FF281C0E",
      "bind_text": "dq3.pd.name",
      "color_markup": true,
-     "need_bind": "dq3.b.m_party",
-     "rect_alt": [
-      65,
-      347,
-      0,
-      0
-     ]
+     "need_bind": "dq3.b.m_party"
     },
     {
      "type": "image",
@@ -15808,13 +14209,7 @@
      "color": "#FFFFFFFF",
      "src": "module:dq3:chev/26",
      "x_bind": "dq3.pd.ar0",
-     "need_bind": "dq3.pd.mv",
-     "rect_alt": [
-      65,
-      338,
-      26,
-      26
-     ]
+     "need_bind": "dq3.pd.mv"
     },
     {
      "type": "label",
@@ -15829,13 +14224,7 @@
      "bind_text": "dq3.pd.cmd",
      "color_markup": true,
      "x_bind": "dq3.pd.cmdx",
-     "need_bind": "dq3.pd.mv",
-     "rect_alt": [
-      65,
-      347,
-      0,
-      0
-     ]
+     "need_bind": "dq3.pd.mv"
     },
     {
      "type": "image",
@@ -15848,13 +14237,7 @@
      "color": "#FFFFFFFF",
      "src": "module:dq3:chev/26",
      "x_bind": "dq3.pd.ar1",
-     "need_bind": "dq3.pd.mvt",
-     "rect_alt": [
-      65,
-      338,
-      26,
-      26
-     ]
+     "need_bind": "dq3.pd.mvt"
     },
     {
      "type": "label",
@@ -15869,13 +14252,7 @@
      "bind_text": "dq3.pd.tgt",
      "color_markup": true,
      "x_bind": "dq3.pd.tgtx",
-     "need_bind": "dq3.pd.mvt",
-     "rect_alt": [
-      65,
-      347,
-      0,
-      0
-     ]
+     "need_bind": "dq3.pd.mvt"
     },
     {
      "type": "label",
@@ -15888,13 +14265,7 @@
      "text_scale": 3,
      "color": "#FF18500E",
      "text": "",
-     "need_bind": "dq3.b.m_party",
-     "rect_alt": [
-      65,
-      397,
-      0,
-      0
-     ]
+     "need_bind": "dq3.b.m_party"
     },
     {
      "type": "label",
@@ -15909,13 +14280,7 @@
      "align": "right",
      "bind_text": "dq3.pd.hp_t",
      "color_markup": true,
-     "need_bind": "dq3.b.m_party",
-     "rect_alt": [
-      697,
-      397,
-      0,
-      0
-     ]
+     "need_bind": "dq3.b.m_party"
     },
     {
      "type": "image",
@@ -15927,13 +14292,7 @@
      ],
      "color": "#FFFFFFFF",
      "src": "module:dq3:track/542x16",
-     "need_bind": "dq3.b.m_party",
-     "rect_alt": [
-      67,
-      422,
-      632,
-      16
-     ]
+     "need_bind": "dq3.b.m_party"
     },
     {
      "type": "bar",
@@ -15956,13 +14315,7 @@
      "frame": 0,
      "bg": "#00000000",
      "color": "#00000000",
-     "need_bind": "dq3.b.m_party",
-     "rect_alt": [
-      70,
-      424,
-      627,
-      12
-     ]
+     "need_bind": "dq3.b.m_party"
     },
     {
      "type": "label",
@@ -15975,13 +14328,7 @@
      "text_scale": 3,
      "color": "#FF0E3C82",
      "text": "",
-     "need_bind": "dq3.b.m_party",
-     "rect_alt": [
-      65,
-      461,
-      0,
-      0
-     ]
+     "need_bind": "dq3.b.m_party"
     },
     {
      "type": "label",
@@ -15996,13 +14343,7 @@
      "align": "right",
      "bind_text": "dq3.pd.mp_t",
      "color_markup": true,
-     "need_bind": "dq3.b.m_party",
-     "rect_alt": [
-      697,
-      461,
-      0,
-      0
-     ]
+     "need_bind": "dq3.b.m_party"
     },
     {
      "type": "image",
@@ -16014,13 +14355,7 @@
      ],
      "color": "#FFFFFFFF",
      "src": "module:dq3:track/542x16",
-     "need_bind": "dq3.b.m_party",
-     "rect_alt": [
-      67,
-      486,
-      632,
-      16
-     ]
+     "need_bind": "dq3.b.m_party"
     },
     {
      "type": "bar",
@@ -16043,13 +14378,7 @@
      "frame": 0,
      "bg": "#00000000",
      "color": "#00000000",
-     "need_bind": "dq3.b.m_party",
-     "rect_alt": [
-      70,
-      488,
-      627,
-      12
-     ]
+     "need_bind": "dq3.b.m_party"
     },
     {
      "type": "label",
@@ -16062,13 +14391,7 @@
      "text_scale": 3,
      "color": "#FF4A361E",
      "text": "",
-     "need_bind": "dq3.b.m_party",
-     "rect_alt": [
-      65,
-      541,
-      0,
-      0
-     ]
+     "need_bind": "dq3.b.m_party"
     },
     {
      "type": "label",
@@ -16083,13 +14406,7 @@
      "align": "right",
      "bind_text": "dq3.pd.s0",
      "color_markup": true,
-     "need_bind": "dq3.b.m_party",
-     "rect_alt": [
-      369,
-      541,
-      0,
-      0
-     ]
+     "need_bind": "dq3.b.m_party"
     },
     {
      "type": "image",
@@ -16102,13 +14419,7 @@
      "color": "#FFFFFFFF",
      "src_bind": "dq3.pd.s0.fx0.src",
      "x_bind": "dq3.pd.s0.fx0.x",
-     "need_bind": "dq3.pd.s0.fx0.on",
-     "rect_alt": [
-      371,
-      533,
-      28,
-      28
-     ]
+     "need_bind": "dq3.pd.s0.fx0.on"
     },
     {
      "type": "image",
@@ -16121,13 +14432,7 @@
      "color": "#FFFFFFFF",
      "src_bind": "dq3.pd.s0.fx1.src",
      "x_bind": "dq3.pd.s0.fx1.x",
-     "need_bind": "dq3.pd.s0.fx1.on",
-     "rect_alt": [
-      371,
-      533,
-      28,
-      28
-     ]
+     "need_bind": "dq3.pd.s0.fx1.on"
     },
     {
      "type": "label",
@@ -16140,13 +14445,7 @@
      "text_scale": 3,
      "color": "#FF4A361E",
      "text": "",
-     "need_bind": "dq3.b.m_party",
-     "rect_alt": [
-      395,
-      541,
-      0,
-      0
-     ]
+     "need_bind": "dq3.b.m_party"
     },
     {
      "type": "label",
@@ -16161,13 +14460,7 @@
      "align": "right",
      "bind_text": "dq3.pd.s1",
      "color_markup": true,
-     "need_bind": "dq3.b.m_party",
-     "rect_alt": [
-      697,
-      541,
-      0,
-      0
-     ]
+     "need_bind": "dq3.b.m_party"
     },
     {
      "type": "image",
@@ -16180,13 +14473,7 @@
      "color": "#FFFFFFFF",
      "src_bind": "dq3.pd.s1.fx0.src",
      "x_bind": "dq3.pd.s1.fx0.x",
-     "need_bind": "dq3.pd.s1.fx0.on",
-     "rect_alt": [
-      652,
-      533,
-      28,
-      28
-     ]
+     "need_bind": "dq3.pd.s1.fx0.on"
     },
     {
      "type": "image",
@@ -16199,13 +14486,7 @@
      "color": "#FFFFFFFF",
      "src_bind": "dq3.pd.s1.fx1.src",
      "x_bind": "dq3.pd.s1.fx1.x",
-     "need_bind": "dq3.pd.s1.fx1.on",
-     "rect_alt": [
-      652,
-      533,
-      28,
-      28
-     ]
+     "need_bind": "dq3.pd.s1.fx1.on"
     },
     {
      "type": "label",
@@ -16218,13 +14499,7 @@
      "text_scale": 3,
      "color": "#FF4A361E",
      "text": "",
-     "need_bind": "dq3.b.m_party",
-     "rect_alt": [
-      65,
-      585,
-      0,
-      0
-     ]
+     "need_bind": "dq3.b.m_party"
     },
     {
      "type": "label",
@@ -16239,13 +14514,7 @@
      "align": "right",
      "bind_text": "dq3.pd.s2",
      "color_markup": true,
-     "need_bind": "dq3.b.m_party",
-     "rect_alt": [
-      369,
-      585,
-      0,
-      0
-     ]
+     "need_bind": "dq3.b.m_party"
     },
     {
      "type": "image",
@@ -16258,13 +14527,7 @@
      "color": "#FFFFFFFF",
      "src_bind": "dq3.pd.s2.fx0.src",
      "x_bind": "dq3.pd.s2.fx0.x",
-     "need_bind": "dq3.pd.s2.fx0.on",
-     "rect_alt": [
-      371,
-      577,
-      28,
-      28
-     ]
+     "need_bind": "dq3.pd.s2.fx0.on"
     },
     {
      "type": "image",
@@ -16277,13 +14540,7 @@
      "color": "#FFFFFFFF",
      "src_bind": "dq3.pd.s2.fx1.src",
      "x_bind": "dq3.pd.s2.fx1.x",
-     "need_bind": "dq3.pd.s2.fx1.on",
-     "rect_alt": [
-      371,
-      577,
-      28,
-      28
-     ]
+     "need_bind": "dq3.pd.s2.fx1.on"
     },
     {
      "type": "label",
@@ -16296,13 +14553,7 @@
      "text_scale": 3,
      "color": "#FF4A361E",
      "text": "",
-     "need_bind": "dq3.b.m_party",
-     "rect_alt": [
-      395,
-      585,
-      0,
-      0
-     ]
+     "need_bind": "dq3.b.m_party"
     },
     {
      "type": "label",
@@ -16317,13 +14568,7 @@
      "align": "right",
      "bind_text": "dq3.pd.s3",
      "color_markup": true,
-     "need_bind": "dq3.b.m_party",
-     "rect_alt": [
-      697,
-      585,
-      0,
-      0
-     ]
+     "need_bind": "dq3.b.m_party"
     },
     {
      "type": "label",
@@ -16336,13 +14581,7 @@
      "text_scale": 3,
      "color": "#FF4A361E",
      "text": "",
-     "need_bind": "dq3.b.m_party",
-     "rect_alt": [
-      65,
-      629,
-      0,
-      0
-     ]
+     "need_bind": "dq3.b.m_party"
     },
     {
      "type": "label",
@@ -16357,13 +14596,7 @@
      "align": "right",
      "bind_text": "dq3.pd.s4",
      "color_markup": true,
-     "need_bind": "dq3.b.m_party",
-     "rect_alt": [
-      369,
-      629,
-      0,
-      0
-     ]
+     "need_bind": "dq3.b.m_party"
     },
     {
      "type": "label",
@@ -16376,13 +14609,7 @@
      "text_scale": 3,
      "color": "#FF4A361E",
      "text": "",
-     "need_bind": "dq3.b.m_party",
-     "rect_alt": [
-      395,
-      629,
-      0,
-      0
-     ]
+     "need_bind": "dq3.b.m_party"
     },
     {
      "type": "label",
@@ -16397,13 +14624,7 @@
      "align": "right",
      "bind_text": "dq3.pd.s5",
      "color_markup": true,
-     "need_bind": "dq3.b.m_party",
-     "rect_alt": [
-      697,
-      629,
-      0,
-      0
-     ]
+     "need_bind": "dq3.b.m_party"
     },
     {
      "type": "rect",
@@ -16416,13 +14637,7 @@
      "bg": "#FFBEA578",
      "color": "#00000000",
      "frame": 0,
-     "need_bind": "dq3.b.m_party",
-     "rect_alt": [
-      720,
-      332,
-      1,
-      442
-     ]
+     "need_bind": "dq3.b.m_party"
     },
     {
      "type": "label",
@@ -16436,13 +14651,7 @@
      "color": "#FF281C0E",
      "bind_text": "dq3.pd.job",
      "color_markup": true,
-     "need_bind": "dq3.b.m_party",
-     "rect_alt": [
-      743,
-      347,
-      0,
-      0
-     ]
+     "need_bind": "dq3.b.m_party"
     },
     {
      "type": "label",
@@ -16457,13 +14666,7 @@
      "align": "right",
      "bind_text": "dq3.pd.lv",
      "color_markup": true,
-     "need_bind": "dq3.b.m_party",
-     "rect_alt": [
-      1375,
-      347,
-      0,
-      0
-     ]
+     "need_bind": "dq3.b.m_party"
     },
     {
      "type": "label",
@@ -16476,13 +14679,7 @@
      "text_scale": 3,
      "color": "#FF4A361E",
      "text": "",
-     "need_bind": "dq3.b.m_party",
-     "rect_alt": [
-      743,
-      389,
-      0,
-      0
-     ]
+     "need_bind": "dq3.b.m_party"
     },
     {
      "type": "label",
@@ -16495,13 +14692,7 @@
      "text_scale": 3,
      "color": "#FF4A361E",
      "text": "",
-     "need_bind": "dq3.pd.sp.none",
-     "rect_alt": [
-      743,
-      427,
-      0,
-      0
-     ]
+     "need_bind": "dq3.pd.sp.none"
     },
     {
      "type": "label",
@@ -16518,13 +14709,7 @@
      "repeat": 128,
      "repeat_bind": "dq3.pd.sp.count",
      "repeat_dy": 40,
-     "scroll": "dq3.pd.spells",
-     "rect_alt": [
-      743,
-      427,
-      0,
-      0
-     ]
+     "scroll": "dq3.pd.spells"
     },
     {
      "type": "label",
@@ -16542,13 +14727,7 @@
      "repeat": 128,
      "repeat_bind": "dq3.pd.sp.count",
      "repeat_dy": 40,
-     "scroll": "dq3.pd.spells",
-     "rect_alt": [
-      1345,
-      427,
-      0,
-      0
-     ]
+     "scroll": "dq3.pd.spells"
     }
    ],
    "scrolls": [
@@ -16566,13 +14745,7 @@
      "bar_track": "#FFC8B48C",
      "bar_w": 6,
      "show_bind": "dq3.b.m_party",
-     "reset_bind": "dq3.pd.name",
-     "rect_alt": [
-      734,
-      412,
-      636,
-      360
-     ]
+     "reset_bind": "dq3.pd.name"
     }
    ]
   }

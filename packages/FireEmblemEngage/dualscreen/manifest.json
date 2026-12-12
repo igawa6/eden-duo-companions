@@ -1062,7 +1062,7 @@
      "text": "Ver. 2.0.0",
      "hide_bind": "module_error",
      "rect_alt": [
-      1420,
+      1403,
       1025,
       0,
       0
@@ -1079,9 +1079,9 @@
      "src": "module:fee:sprite/slab/1000x260/2462B0/92/85",
      "need_bind": "module_error",
      "rect_alt": [
-      137,
+      220,
       360,
-      1166,
+      1000,
       260
      ]
     },
@@ -1099,7 +1099,7 @@
      "text": "Fire Emblem Engage",
      "need_bind": "module_error",
      "rect_alt": [
-      187,
+      270,
       410,
       0,
       0
@@ -1119,7 +1119,7 @@
      "text": "The companion module did not start",
      "need_bind": "module_error",
      "rect_alt": [
-      187,
+      270,
       495,
       0,
       0
@@ -1141,12 +1141,11 @@
      "max_lines": 2,
      "need_bind": "module_error",
      "rect_alt": [
-      187,
+      270,
       550,
       0,
       0
-     ],
-     "wrap_width_alt": 1066
+     ]
     }
    ]
   },
@@ -1208,7 +1207,7 @@
      "y_bind": "war.map.dy",
      "need_bind": "ui.mapall",
      "rect_alt": [
-      8,
+      104,
       116,
       624,
       812
@@ -1230,7 +1229,13 @@
      "on_pinch": "war.map_pinch",
      "x_bind": "war.map.dx",
      "y_bind": "war.map.dy",
-     "need_bind": "ui.mapmap"
+     "need_bind": "ui.mapmap",
+     "rect_alt": [
+      100,
+      114,
+      1240,
+      816
+     ]
     },
     {
      "type": "image",
@@ -1246,7 +1251,7 @@
      "id": "war-cur-all",
      "need_bind": "ui.curall",
      "rect_alt": [
-      5,
+      104,
       116,
       56,
       56
@@ -1266,7 +1271,7 @@
      "id": "war-cur-map",
      "need_bind": "ui.curmap",
      "rect_alt": [
-      1,
+      100,
       114,
       72,
       72
@@ -1324,7 +1329,7 @@
      "text": "Matchup",
      "need_bind": "ui.p3",
      "rect_alt": [
-      37,
+      136,
       40,
       0,
       0
@@ -1343,9 +1348,9 @@
      "frame": 0,
      "need_bind": "ui.p3",
      "rect_alt": [
-      39,
+      136,
       100,
-      175,
+      150,
       6
      ]
     },
@@ -1363,7 +1368,7 @@
      "text": "Combat forecast",
      "need_bind": "ui.p3.pre",
      "rect_alt": [
-      300,
+      360,
       46,
       0,
       0
@@ -1383,7 +1388,7 @@
      "text": "In combat",
      "need_bind": "ui.p3.combat",
      "rect_alt": [
-      300,
+      360,
       46,
       0,
       0
@@ -1403,7 +1408,7 @@
      "text": "All",
      "need_bind": "ui.m0",
      "rect_alt": [
-      112,
+      199,
       38,
       0,
       0
@@ -1423,7 +1428,7 @@
      "text": "All",
      "need_bind": "ui.nm0",
      "rect_alt": [
-      112,
+      199,
       43,
       0,
       0
@@ -1442,9 +1447,9 @@
      "frame": 0,
      "need_bind": "ui.m0",
      "rect_alt": [
-      49,
+      144,
       100,
-      128,
+      110,
       6
      ]
     },
@@ -1462,9 +1467,9 @@
      "on_tap": "war.modea",
      "need_bind": "war.noatk",
      "rect_alt": [
-      25,
+      124,
       0,
-      175,
+      150,
       112
      ]
     },
@@ -1482,7 +1487,7 @@
      "text": "Map",
      "need_bind": "ui.m1",
      "rect_alt": [
-      296,
+      357,
       38,
       0,
       0
@@ -1502,7 +1507,7 @@
      "text": "Map",
      "need_bind": "ui.nm1",
      "rect_alt": [
-      296,
+      357,
       43,
       0,
       0
@@ -1521,9 +1526,9 @@
      "frame": 0,
      "need_bind": "ui.m1",
      "rect_alt": [
-      233,
+      302,
       100,
-      128,
+      110,
       6
      ]
     },
@@ -1541,9 +1546,9 @@
      "on_tap": "war.modem",
      "need_bind": "war.noatk",
      "rect_alt": [
-      209,
+      282,
       0,
-      175,
+      150,
       112
      ]
     },
@@ -1561,7 +1566,7 @@
      "text": "Char",
      "need_bind": "ui.m2",
      "rect_alt": [
-      481,
+      515,
       38,
       0,
       0
@@ -1581,7 +1586,7 @@
      "text": "Char",
      "need_bind": "ui.nm2",
      "rect_alt": [
-      481,
+      515,
       43,
       0,
       0
@@ -1600,9 +1605,9 @@
      "frame": 0,
      "need_bind": "ui.m2",
      "rect_alt": [
-      417,
+      460,
       100,
-      128,
+      110,
       6
      ]
     },
@@ -1620,9 +1625,9 @@
      "on_tap": "war.modec",
      "need_bind": "war.noatk",
      "rect_alt": [
-      394,
+      440,
       0,
-      174,
+      150,
       112
      ]
     },
@@ -1637,9 +1642,9 @@
      "src": "module:fee:sprite/slab/350x88/2462B0/95/92",
      "need_bind": "ui.plate",
      "rect_alt": [
-      1035,
+      990,
       12,
-      405,
+      450,
       88
      ]
     },
@@ -1663,9 +1668,9 @@
       "bind": "war.fx.turn"
      },
      "rect_alt": [
-      1035,
+      990,
       12,
-      405,
+      450,
       88
      ]
     },
@@ -1689,9 +1694,9 @@
       "bind": "war.fx.phase"
      },
      "rect_alt": [
-      1035,
+      990,
       12,
-      405,
+      450,
       88
      ]
     },
@@ -1709,7 +1714,7 @@
      "text": "Turn",
      "need_bind": "ui.plate",
      "rect_alt": [
-      1053,
+      1013,
       50,
       0,
       0
@@ -1729,7 +1734,7 @@
      "align": "left",
      "need_bind": "ui.plate",
      "rect_alt": [
-      1121,
+      1101,
       44,
       0,
       0
@@ -1756,7 +1761,7 @@
      ],
      "need_bind": "ui.plate",
      "rect_alt": [
-      1414,
+      1407,
       50,
       0,
       0
@@ -1773,7 +1778,7 @@
      "src": "module:fee:sprite/gear/64/FFFFFF",
      "need_bind": "ui.setbtn",
      "rect_alt": [
-      880,
+      853,
       24,
       64,
       64
@@ -1793,9 +1798,9 @@
      "on_tap": "open_settings",
      "need_bind": "ui.setbtn",
      "rect_alt": [
-      847,
+      829,
       0,
-      131,
+      112,
       112
      ]
     },
@@ -1817,9 +1822,9 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      729,
+      728,
       116,
-      711,
+      612,
       810
      ]
     },
@@ -1841,9 +1846,9 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      729,
+      728,
       118,
-      711,
+      612,
       116
      ]
     },
@@ -1865,7 +1870,7 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      760,
+      730,
       124,
       96,
       96
@@ -1889,7 +1894,7 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      814,
+      784,
       124,
       96,
       96
@@ -1921,7 +1926,7 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      901,
+      876,
       140,
       0,
       0
@@ -1943,7 +1948,7 @@
      "color_markup": true,
      "need_bind": "ui.allgod",
      "rect_alt": [
-      1412,
+      1314,
       163,
       0,
       0
@@ -1967,7 +1972,7 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      989,
+      950,
       242,
       16,
       16
@@ -1994,7 +1999,7 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      989,
+      950,
       242,
       16,
       16
@@ -2018,7 +2023,7 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      1024,
+      980,
       242,
       16,
       16
@@ -2045,7 +2050,7 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      1024,
+      980,
       242,
       16,
       16
@@ -2069,7 +2074,7 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      1059,
+      1010,
       242,
       16,
       16
@@ -2096,7 +2101,7 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      1059,
+      1010,
       242,
       16,
       16
@@ -2120,7 +2125,7 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      1094,
+      1040,
       242,
       16,
       16
@@ -2147,7 +2152,7 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      1094,
+      1040,
       242,
       16,
       16
@@ -2180,7 +2185,7 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      754,
+      750,
       238,
       0,
       0
@@ -2209,9 +2214,9 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      729,
+      728,
       116,
-      711,
+      612,
       810
      ]
     },
@@ -2236,9 +2241,9 @@
       "bind": "ui.allsel"
      },
      "rect_alt": [
-      976,
+      940,
       200,
-      164,
+      140,
       112
      ]
     },
@@ -2262,9 +2267,9 @@
       "bind": "war.fx.cardp"
      },
      "rect_alt": [
-      729,
+      728,
       236,
-      711,
+      712,
       690
      ]
     },
@@ -2279,7 +2284,7 @@
      "src_bind": "war.s.bust",
      "need_bind": "ui.c0.bust",
      "rect_alt": [
-      748,
+      742,
       312,
       230,
       180
@@ -2303,12 +2308,11 @@
      "text_min_scale": 4,
      "need_bind": "ui.c0",
      "rect_alt": [
-      1026,
+      990,
       293,
       0,
       0
-     ],
-     "wrap_width_alt": 354
+     ]
     },
     {
      "type": "label",
@@ -2324,7 +2328,7 @@
      "text": "Lvl",
      "need_bind": "ui.c0",
      "rect_alt": [
-      1035,
+      990,
       338,
       0,
       0
@@ -2344,7 +2348,7 @@
      "align": "right",
      "need_bind": "ui.c0",
      "rect_alt": [
-      1135,
+      1076,
       333,
       0,
       0
@@ -2364,7 +2368,7 @@
      "text": "Mov",
      "need_bind": "ui.c0",
      "rect_alt": [
-      1168,
+      1104,
       338,
       0,
       0
@@ -2384,7 +2388,7 @@
      "align": "right",
      "need_bind": "ui.c0",
      "rect_alt": [
-      1277,
+      1198,
       333,
       0,
       0
@@ -2404,7 +2408,7 @@
      "text": "HP",
      "need_bind": "ui.c0",
      "rect_alt": [
-      1035,
+      990,
       412,
       0,
       0
@@ -2424,7 +2428,7 @@
      "align": "left",
      "need_bind": "ui.c0",
      "rect_alt": [
-      1098,
+      1044,
       396,
       0,
       0
@@ -2447,7 +2451,7 @@
      "x_scale": 36,
      "need_bind": "ui.c0",
      "rect_alt": [
-      1050,
+      1044,
       406,
       0,
       0
@@ -2464,9 +2468,9 @@
      "src_bind": "war.s.hpimg",
      "need_bind": "ui.c0",
      "rect_alt": [
-      1030,
+      986,
       450,
-      385,
+      330,
       16
      ]
     },
@@ -2490,9 +2494,9 @@
       "bind": "war.fx.hp"
      },
      "rect_alt": [
-      1025,
+      982,
       382,
-      397,
+      340,
       90
      ]
     },
@@ -2507,7 +2511,7 @@
      "src_bind": "war.s.eq.img",
      "need_bind": "ui.c0.eq",
      "rect_alt": [
-      1033,
+      986,
       480,
       44,
       44
@@ -2531,7 +2535,7 @@
      "text_min_scale": 4,
      "need_bind": "ui.c0.eq",
      "rect_alt": [
-      1090,
+      1038,
       489,
       0,
       0
@@ -2548,9 +2552,9 @@
      "src": "module:fee:sprite/section/574",
      "need_bind": "ui.c0",
      "rect_alt": [
-      750,
+      746,
       562,
-      669,
+      574,
       28
      ]
     },
@@ -2568,7 +2572,7 @@
      "text": "Combat Stats",
      "need_bind": "ui.c0",
      "rect_alt": [
-      770,
+      766,
       558,
       0,
       0
@@ -2588,7 +2592,7 @@
      "text": "Ph Atk",
      "need_bind": "ui.c0.ph",
      "rect_alt": [
-      758,
+      754,
       597,
       0,
       0
@@ -2608,7 +2612,7 @@
      "text": "Mag Atk",
      "need_bind": "ui.c0.mg",
      "rect_alt": [
-      758,
+      754,
       597,
       0,
       0
@@ -2628,7 +2632,7 @@
      "align": "right",
      "need_bind": "ui.c0.ok",
      "rect_alt": [
-      1051,
+      1004,
       592,
       0,
       0
@@ -2648,7 +2652,7 @@
      "text": "-",
      "need_bind": "ui.c0.na",
      "rect_alt": [
-      1051,
+      1004,
       592,
       0,
       0
@@ -2668,7 +2672,7 @@
      "text": "Hit",
      "need_bind": "ui.c0",
      "rect_alt": [
-      756,
+      754,
       637,
       0,
       0
@@ -2688,7 +2692,7 @@
      "align": "right",
      "need_bind": "ui.c0.ok",
      "rect_alt": [
-      1051,
+      1004,
       632,
       0,
       0
@@ -2708,7 +2712,7 @@
      "text": "-",
      "need_bind": "ui.c0.na",
      "rect_alt": [
-      1051,
+      1004,
       632,
       0,
       0
@@ -2728,7 +2732,7 @@
      "text": "Avo",
      "need_bind": "ui.c0",
      "rect_alt": [
-      758,
+      754,
       677,
       0,
       0
@@ -2748,7 +2752,7 @@
      "align": "right",
      "need_bind": "ui.c0.ok",
      "rect_alt": [
-      1051,
+      1004,
       672,
       0,
       0
@@ -2768,7 +2772,7 @@
      "text": "-",
      "need_bind": "ui.c0.na",
      "rect_alt": [
-      1051,
+      1004,
       672,
       0,
       0
@@ -2788,7 +2792,7 @@
      "text": "Crit",
      "need_bind": "ui.c0",
      "rect_alt": [
-      758,
+      754,
       717,
       0,
       0
@@ -2808,7 +2812,7 @@
      "align": "right",
      "need_bind": "ui.c0.ok",
      "rect_alt": [
-      1051,
+      1004,
       712,
       0,
       0
@@ -2828,7 +2832,7 @@
      "text": "-",
      "need_bind": "ui.c0.na",
      "rect_alt": [
-      1051,
+      1004,
       712,
       0,
       0
@@ -2848,7 +2852,7 @@
      "text": "Def",
      "need_bind": "ui.c0",
      "rect_alt": [
-      1114,
+      1058,
       597,
       0,
       0
@@ -2868,7 +2872,7 @@
      "align": "right",
      "need_bind": "ui.c0",
      "rect_alt": [
-      1407,
+      1308,
       592,
       0,
       0
@@ -2888,7 +2892,7 @@
      "text": "Res",
      "need_bind": "ui.c0",
      "rect_alt": [
-      1114,
+      1058,
       637,
       0,
       0
@@ -2908,7 +2912,7 @@
      "align": "right",
      "need_bind": "ui.c0",
      "rect_alt": [
-      1408,
+      1308,
       632,
       0,
       0
@@ -2928,7 +2932,7 @@
      "text": "Spd",
      "need_bind": "ui.c0",
      "rect_alt": [
-      1114,
+      1058,
       677,
       0,
       0
@@ -2948,7 +2952,7 @@
      "align": "right",
      "need_bind": "ui.c0",
      "rect_alt": [
-      1407,
+      1308,
       672,
       0,
       0
@@ -2968,7 +2972,7 @@
      "text": "Ddg",
      "need_bind": "ui.c0",
      "rect_alt": [
-      1114,
+      1058,
       717,
       0,
       0
@@ -2988,7 +2992,7 @@
      "align": "right",
      "need_bind": "ui.c0.ok",
      "rect_alt": [
-      1407,
+      1308,
       712,
       0,
       0
@@ -3008,7 +3012,7 @@
      "text": "-",
      "need_bind": "ui.c0.na",
      "rect_alt": [
-      1407,
+      1308,
       712,
       0,
       0
@@ -3025,9 +3029,9 @@
      "src": "module:fee:sprite/section/574",
      "need_bind": "ui.c0.god",
      "rect_alt": [
-      750,
+      746,
       798,
-      669,
+      574,
       28
      ]
     },
@@ -3045,7 +3049,7 @@
      "text": "Engage",
      "need_bind": "ui.c0.god",
      "rect_alt": [
-      770,
+      766,
       794,
       0,
       0
@@ -3062,9 +3066,9 @@
      "src_bind": "war.s.engimg",
      "need_bind": "ui.c0.gauge",
      "rect_alt": [
-      755,
+      750,
       828,
-      664,
+      570,
       30
      ]
     },
@@ -3082,7 +3086,7 @@
      "text": "Engaged",
      "need_bind": "ui.c0.engd",
      "rect_alt": [
-      783,
+      774,
       829,
       0,
       0
@@ -3110,7 +3114,7 @@
       "bind": "war.s.engleft"
      },
      "rect_alt": [
-      1395,
+      1296,
       826,
       0,
       0
@@ -3127,7 +3131,7 @@
      "src_bind": "war.s.engatk.img",
      "need_bind": "ui.c0.eatk",
      "rect_alt": [
-      767,
+      750,
       870,
       48,
       48
@@ -3151,7 +3155,7 @@
      "text_min_scale": 4,
      "need_bind": "ui.c0.eatk",
      "rect_alt": [
-      828,
+      812,
       879,
       0,
       0
@@ -3168,9 +3172,9 @@
      "src": "module:fee:sprite/section/574",
      "need_bind": "ui.c1",
      "rect_alt": [
-      750,
+      746,
       286,
-      669,
+      574,
       28
      ]
     },
@@ -3188,7 +3192,7 @@
      "text": "Basic Stats",
      "need_bind": "ui.c1",
      "rect_alt": [
-      770,
+      766,
       282,
       0,
       0
@@ -3208,7 +3212,7 @@
      "text": "Str",
      "need_bind": "ui.c1",
      "rect_alt": [
-      758,
+      754,
       319,
       0,
       0
@@ -3228,7 +3232,7 @@
      "align": "right",
      "need_bind": "ui.c1",
      "rect_alt": [
-      1040,
+      1004,
       319,
       0,
       0
@@ -3248,7 +3252,7 @@
      "text": "Mag",
      "need_bind": "ui.c1",
      "rect_alt": [
-      760,
+      754,
       359,
       0,
       0
@@ -3268,7 +3272,7 @@
      "align": "right",
      "need_bind": "ui.c1",
      "rect_alt": [
-      1051,
+      1004,
       359,
       0,
       0
@@ -3288,7 +3292,7 @@
      "text": "Dex",
      "need_bind": "ui.c1",
      "rect_alt": [
-      760,
+      754,
       399,
       0,
       0
@@ -3308,7 +3312,7 @@
      "align": "right",
      "need_bind": "ui.c1",
      "rect_alt": [
-      1051,
+      1004,
       399,
       0,
       0
@@ -3328,7 +3332,7 @@
      "text": "Lck",
      "need_bind": "ui.c1",
      "rect_alt": [
-      1114,
+      1058,
       319,
       0,
       0
@@ -3348,7 +3352,7 @@
      "align": "right",
      "need_bind": "ui.c1",
      "rect_alt": [
-      1407,
+      1308,
       319,
       0,
       0
@@ -3368,7 +3372,7 @@
      "text": "Bld",
      "need_bind": "ui.c1",
      "rect_alt": [
-      1114,
+      1058,
       359,
       0,
       0
@@ -3388,7 +3392,7 @@
      "align": "right",
      "need_bind": "ui.c1",
      "rect_alt": [
-      1407,
+      1308,
       359,
       0,
       0
@@ -3408,7 +3412,7 @@
      "text": "Rating",
      "need_bind": "ui.c1",
      "rect_alt": [
-      1114,
+      1058,
       399,
       0,
       0
@@ -3428,7 +3432,7 @@
      "align": "right",
      "need_bind": "ui.c1",
      "rect_alt": [
-      1405,
+      1308,
       399,
       0,
       0
@@ -3445,9 +3449,9 @@
      "src": "module:fee:sprite/section/574",
      "need_bind": "ui.c1",
      "rect_alt": [
-      750,
+      746,
       476,
-      669,
+      574,
       28
      ]
     },
@@ -3465,7 +3469,7 @@
      "text": "Items",
      "need_bind": "ui.c1",
      "rect_alt": [
-      770,
+      766,
       472,
       0,
       0
@@ -3485,7 +3489,7 @@
      "repeat_dy": 52,
      "need_bind": "ui.c1",
      "rect_alt": [
-      754,
+      746,
       508,
       44,
       44
@@ -3512,12 +3516,11 @@
      "repeat_dy": 52,
      "need_bind": "ui.c1",
      "rect_alt": [
-      802,
+      798,
       517,
       0,
       0
-     ],
-     "wrap_width_alt": 515
+     ]
     },
     {
      "type": "value",
@@ -3538,7 +3541,7 @@
      "repeat_dy": 52,
      "need_bind": "ui.c1",
      "rect_alt": [
-      1407,
+      1308,
       517,
       0,
       0
@@ -3555,9 +3558,9 @@
      "src": "module:fee:sprite/section/574",
      "need_bind": "ui.c2",
      "rect_alt": [
-      750,
+      746,
       286,
-      669,
+      574,
       28
      ]
     },
@@ -3575,7 +3578,7 @@
      "text": "Skills",
      "need_bind": "ui.c2",
      "rect_alt": [
-      770,
+      766,
       282,
       0,
       0
@@ -3595,7 +3598,7 @@
      "repeat_dy": 52,
      "need_bind": "ui.c2",
      "rect_alt": [
-      754,
+      746,
       318,
       44,
       44
@@ -3622,12 +3625,11 @@
      "repeat_dy": 52,
      "need_bind": "ui.c2",
      "rect_alt": [
-      802,
+      798,
       327,
       0,
       0
-     ],
-     "wrap_width_alt": 595
+     ]
     },
     {
      "type": "image",
@@ -3640,7 +3642,7 @@
      "src_bind": "war.s.godbustsm",
      "need_bind": "ui.c3.god",
      "rect_alt": [
-      748,
+      742,
       282,
       230,
       260
@@ -3657,7 +3659,7 @@
      "src_bind": "war.s.ring",
      "need_bind": "ui.c3.god",
      "rect_alt": [
-      1032,
+      990,
       288,
       52,
       52
@@ -3681,12 +3683,11 @@
      "text_min_scale": 5,
      "need_bind": "ui.c3.god",
      "rect_alt": [
-      1107,
+      1052,
       298,
       0,
       0
-     ],
-     "wrap_width_alt": 294
+     ]
     },
     {
      "type": "label",
@@ -3702,7 +3703,7 @@
      "text": "Bond",
      "need_bind": "ui.c3.god",
      "rect_alt": [
-      1035,
+      990,
       366,
       0,
       0
@@ -3722,7 +3723,7 @@
      "align": "left",
      "need_bind": "ui.c3.god",
      "rect_alt": [
-      1128,
+      1070,
       350,
       0,
       0
@@ -3739,9 +3740,9 @@
      "src": "module:fee:sprite/section/330",
      "need_bind": "ui.c3.god",
      "rect_alt": [
-      1030,
+      986,
       416,
-      385,
+      330,
       28
      ]
     },
@@ -3759,7 +3760,7 @@
      "text": "Engage Skill",
      "need_bind": "ui.c3.god",
      "rect_alt": [
-      1054,
+      1006,
       412,
       0,
       0
@@ -3779,7 +3780,7 @@
      "repeat_dy": 52,
      "need_bind": "ui.c3.god",
      "rect_alt": [
-      1030,
+      986,
       448,
       44,
       44
@@ -3806,12 +3807,11 @@
      "repeat_dy": 52,
      "need_bind": "ui.c3.god",
      "rect_alt": [
-      1082,
+      1038,
       457,
       0,
       0
-     ],
-     "wrap_width_alt": 335
+     ]
     },
     {
      "type": "image",
@@ -3824,9 +3824,9 @@
      "src": "module:fee:sprite/section/574",
      "need_bind": "ui.c3.god",
      "rect_alt": [
-      750,
+      746,
       562,
-      669,
+      574,
       28
      ]
     },
@@ -3844,7 +3844,7 @@
      "text": "Engage Weapons",
      "need_bind": "ui.c3.god",
      "rect_alt": [
-      770,
+      766,
       558,
       0,
       0
@@ -3864,7 +3864,7 @@
      "repeat_dy": 56,
      "need_bind": "ui.c3.god",
      "rect_alt": [
-      750,
+      746,
       594,
       44,
       44
@@ -3891,12 +3891,11 @@
      "repeat_dy": 56,
      "need_bind": "ui.c3.god",
      "rect_alt": [
-      802,
+      798,
       603,
       0,
       0
-     ],
-     "wrap_width_alt": 595
+     ]
     },
     {
      "type": "image",
@@ -3909,7 +3908,7 @@
      "src": "module:fee:sprite/ghostring/160",
      "need_bind": "ui.c3.nogod",
      "rect_alt": [
-      783,
+      777,
       312,
       160,
       160
@@ -3931,7 +3930,7 @@
      "max_lines": 1,
      "need_bind": "ui.c3.nogod",
      "rect_alt": [
-      1035,
+      990,
       357,
       0,
       0
@@ -3953,7 +3952,7 @@
      "max_lines": 2,
      "need_bind": "ui.c3.nogod",
      "rect_alt": [
-      1035,
+      990,
       406,
       0,
       0
@@ -3970,9 +3969,9 @@
      "src": "module:fee:sprite/column/612x810",
      "need_bind": "ui.allnone",
      "rect_alt": [
-      729,
+      728,
       116,
-      711,
+      612,
       810
      ]
     },
@@ -3987,9 +3986,9 @@
      "src": "module:fee:sprite/panel/textures/WdwNameBlue/612x116",
      "need_bind": "ui.allnone",
      "rect_alt": [
-      729,
+      728,
       118,
-      711,
+      612,
       116
      ]
     },
@@ -4011,7 +4010,7 @@
      "text_min_scale": 4,
      "need_bind": "ui.allnone",
      "rect_alt": [
-      762,
+      756,
       160,
       0,
       0
@@ -4028,9 +4027,9 @@
      "src": "module:fee:sprite/section/574",
      "need_bind": "ui.allnone",
      "rect_alt": [
-      750,
+      746,
       274,
-      669,
+      574,
       28
      ]
     },
@@ -4048,7 +4047,7 @@
      "text": "Forces",
      "need_bind": "ui.allnone",
      "rect_alt": [
-      770,
+      766,
       270,
       0,
       0
@@ -4068,7 +4067,7 @@
      "text": "Units",
      "need_bind": "ui.allnone",
      "rect_alt": [
-      764,
+      760,
       327,
       0,
       0
@@ -4088,7 +4087,7 @@
      "align": "right",
      "need_bind": "ui.allnone",
      "rect_alt": [
-      1407,
+      1308,
       326,
       0,
       0
@@ -4108,7 +4107,7 @@
      "text": "Units Ready",
      "need_bind": "ui.allnone",
      "rect_alt": [
-      766,
+      760,
       385,
       0,
       0
@@ -4128,7 +4127,7 @@
      "align": "right",
      "need_bind": "ui.allnone",
      "rect_alt": [
-      1405,
+      1308,
       384,
       0,
       0
@@ -4148,7 +4147,7 @@
      "text": "Enemies",
      "need_bind": "ui.allnone",
      "rect_alt": [
-      764,
+      760,
       443,
       0,
       0
@@ -4168,7 +4167,7 @@
      "align": "right",
      "need_bind": "ui.allnone",
      "rect_alt": [
-      1407,
+      1308,
       442,
       0,
       0
@@ -4188,7 +4187,7 @@
      "text": "Allies",
      "need_bind": "ui.allnone.ally",
      "rect_alt": [
-      764,
+      760,
       501,
       0,
       0
@@ -4208,7 +4207,7 @@
      "align": "right",
      "need_bind": "ui.allnone.ally",
      "rect_alt": [
-      1407,
+      1308,
       500,
       0,
       0
@@ -4225,9 +4224,9 @@
      "src": "module:fee:sprite/section/574",
      "need_bind": "ui.allnone.rule",
      "rect_alt": [
-      750,
+      746,
       584,
-      669,
+      574,
       28
      ]
     },
@@ -4245,7 +4244,7 @@
      "text": "Victory",
      "need_bind": "ui.allnone.rule",
      "rect_alt": [
-      770,
+      766,
       580,
       0,
       0
@@ -4269,12 +4268,11 @@
      "text_min_scale": 4,
      "need_bind": "ui.allnone.rule",
      "rect_alt": [
-      762,
+      760,
       627,
       0,
       0
-     ],
-     "wrap_width_alt": 648
+     ]
     },
     {
      "type": "image",
@@ -4287,9 +4285,9 @@
      "src": "module:fee:sprite/section/574",
      "need_bind": "ui.allnone.rule",
      "rect_alt": [
-      750,
+      746,
       780,
-      669,
+      574,
       28
      ]
     },
@@ -4307,7 +4305,7 @@
      "text": "Defeat",
      "need_bind": "ui.allnone.rule",
      "rect_alt": [
-      770,
+      766,
       776,
       0,
       0
@@ -4331,7 +4329,7 @@
      "text_min_scale": 4,
      "need_bind": "ui.allnone.rule",
      "rect_alt": [
-      766,
+      760,
       823,
       0,
       0
@@ -4348,9 +4346,9 @@
      "src": "module:fee:sprite/column/612x810",
      "need_bind": "ui.alltile",
      "rect_alt": [
-      729,
+      728,
       116,
-      711,
+      612,
       810
      ]
     },
@@ -4365,9 +4363,9 @@
      "src": "module:fee:sprite/panel/textures/WdwNameBlue/612x116",
      "need_bind": "ui.alltile",
      "rect_alt": [
-      729,
+      728,
       118,
-      711,
+      612,
       116
      ]
     },
@@ -4389,7 +4387,7 @@
      "text_min_scale": 4,
      "need_bind": "ui.alltile",
      "rect_alt": [
-      762,
+      756,
       160,
       0,
       0
@@ -4406,9 +4404,9 @@
      "src": "module:fee:sprite/section/574",
      "need_bind": "ui.alltile",
      "rect_alt": [
-      750,
+      746,
       274,
-      669,
+      574,
       28
      ]
     },
@@ -4426,7 +4424,7 @@
      "text": "Terrain",
      "need_bind": "ui.alltile",
      "rect_alt": [
-      770,
+      766,
       270,
       0,
       0
@@ -4446,7 +4444,7 @@
      "text": "Def",
      "need_bind": "ui.alltile.eff",
      "rect_alt": [
-      767,
+      760,
       332,
       0,
       0
@@ -4468,7 +4466,7 @@
      "text": "+",
      "need_bind": "ui.alltile.eff",
      "rect_alt": [
-      953,
+      920,
       326,
       0,
       0
@@ -4488,7 +4486,7 @@
      "text": "Avo",
      "need_bind": "ui.alltile.eff",
      "rect_alt": [
-      988,
+      950,
       332,
       0,
       0
@@ -4510,7 +4508,7 @@
      "text": "+",
      "need_bind": "ui.alltile.eff",
      "rect_alt": [
-      1174,
+      1110,
       326,
       0,
       0
@@ -4530,7 +4528,7 @@
      "text": "Heal",
      "need_bind": "ui.alltile.eff",
      "rect_alt": [
-      1210,
+      1140,
       332,
       0,
       0
@@ -4552,7 +4550,7 @@
      "text": "",
      "need_bind": "ui.alltile.eff",
      "rect_alt": [
-      1399,
+      1300,
       326,
       0,
       0
@@ -4574,7 +4572,7 @@
      "max_lines": 1,
      "need_bind": "ui.alltile.none",
      "rect_alt": [
-      767,
+      760,
       331,
       0,
       0
@@ -4591,9 +4589,9 @@
      "src": "module:fee:sprite/section/574",
      "need_bind": "ui.alltile",
      "rect_alt": [
-      750,
+      746,
       436,
-      669,
+      574,
       28
      ]
     },
@@ -4611,7 +4609,7 @@
      "text": "Battle",
      "need_bind": "ui.alltile",
      "rect_alt": [
-      770,
+      766,
       432,
       0,
       0
@@ -4635,12 +4633,11 @@
      "text_min_scale": 4,
      "need_bind": "ui.alltile",
      "rect_alt": [
-      764,
+      760,
       479,
       0,
       0
-     ],
-     "wrap_width_alt": 645
+     ]
     },
     {
      "type": "label",
@@ -4656,7 +4653,7 @@
      "text": "Units Ready",
      "need_bind": "ui.alltile",
      "rect_alt": [
-      767,
+      760,
       541,
       0,
       0
@@ -4676,7 +4673,7 @@
      "align": "right",
      "need_bind": "ui.alltile",
      "rect_alt": [
-      1404,
+      1308,
       540,
       0,
       0
@@ -4696,7 +4693,7 @@
      "text": "Enemies",
      "need_bind": "ui.alltile",
      "rect_alt": [
-      764,
+      760,
       595,
       0,
       0
@@ -4716,7 +4713,7 @@
      "align": "right",
      "need_bind": "ui.alltile",
      "rect_alt": [
-      1407,
+      1308,
       594,
       0,
       0
@@ -4733,9 +4730,9 @@
      "src": "module:fee:sprite/section/574",
      "need_bind": "ui.alltile.rule",
      "rect_alt": [
-      750,
+      746,
       684,
-      669,
+      574,
       28
      ]
     },
@@ -4753,7 +4750,7 @@
      "text": "Victory",
      "need_bind": "ui.alltile.rule",
      "rect_alt": [
-      770,
+      766,
       680,
       0,
       0
@@ -4777,12 +4774,11 @@
      "text_min_scale": 4,
      "need_bind": "ui.alltile.rule",
      "rect_alt": [
-      762,
+      760,
       727,
       0,
       0
-     ],
-     "wrap_width_alt": 648
+     ]
     },
     {
      "type": "label",
@@ -4798,7 +4794,7 @@
      "text": "Defeat:",
      "need_bind": "ui.alltile.rule",
      "rect_alt": [
-      766,
+      760,
       816,
       0,
       0
@@ -4822,7 +4818,7 @@
      "text_min_scale": 4,
      "need_bind": "ui.alltile.rule",
      "rect_alt": [
-      767,
+      760,
       851,
       0,
       0
@@ -4839,9 +4835,9 @@
      "src": "module:fee:sprite/slab/330x278/2462B0/95/92",
      "need_bind": "ui.mapmap",
      "rect_alt": [
-      8,
+      108,
       640,
-      383,
+      330,
       278
      ]
     },
@@ -4859,7 +4855,7 @@
      "text": "Units",
      "need_bind": "ui.mapmap.norule",
      "rect_alt": [
-      25,
+      124,
       704,
       0,
       0
@@ -4879,7 +4875,7 @@
      "text": "Player",
      "need_bind": "ui.mapmap.norule",
      "rect_alt": [
-      25,
+      124,
       751,
       0,
       0
@@ -4899,7 +4895,7 @@
      "align": "right",
      "need_bind": "ui.mapmap.norule",
      "rect_alt": [
-      380,
+      416,
       751,
       0,
       0
@@ -4919,7 +4915,7 @@
      "text": "Enemy",
      "need_bind": "ui.mapmap.norule",
      "rect_alt": [
-      25,
+      124,
       801,
       0,
       0
@@ -4939,7 +4935,7 @@
      "align": "right",
      "need_bind": "ui.mapmap.norule",
      "rect_alt": [
-      380,
+      416,
       801,
       0,
       0
@@ -4959,7 +4955,7 @@
      "text": "Ally",
      "need_bind": "ui.mapmap.norule",
      "rect_alt": [
-      25,
+      124,
       851,
       0,
       0
@@ -4979,7 +4975,7 @@
      "align": "right",
      "need_bind": "ui.mapmap.norule",
      "rect_alt": [
-      380,
+      416,
       851,
       0,
       0
@@ -4997,7 +4993,13 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Victory:",
-     "need_bind": "ui.mapmap.rule"
+     "need_bind": "ui.mapmap.rule",
+     "rect_alt": [
+      124,
+      656,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -5017,12 +5019,11 @@
      "text_min_scale": 4,
      "need_bind": "ui.mapmap.rule",
      "rect_alt": [
-      25,
+      124,
       687,
       0,
       0
-     ],
-     "wrap_width_alt": 365
+     ]
     },
     {
      "type": "label",
@@ -5038,7 +5039,7 @@
      "text": "Defeat:",
      "need_bind": "ui.mapmap.rule",
      "rect_alt": [
-      25,
+      124,
       810,
       0,
       0
@@ -5062,12 +5063,11 @@
      "text_min_scale": 4,
      "need_bind": "ui.mapmap.rule",
      "rect_alt": [
-      25,
+      124,
       839,
       0,
       0
-     ],
-     "wrap_width_alt": 363
+     ]
     },
     {
      "type": "rect",
@@ -5082,7 +5082,7 @@
      "frame": 0,
      "need_bind": "ui.mapmap",
      "rect_alt": [
-      1039,
+      992,
       708,
       26,
       26
@@ -5102,7 +5102,7 @@
      "text": "Move",
      "need_bind": "ui.mapmap",
      "rect_alt": [
-      1079,
+      1028,
       710,
       0,
       0
@@ -5121,7 +5121,7 @@
      "frame": 0,
      "need_bind": "ui.mapmap",
      "rect_alt": [
-      1207,
+      1136,
       708,
       26,
       26
@@ -5141,7 +5141,7 @@
      "text": "Attack",
      "need_bind": "ui.mapmap",
      "rect_alt": [
-      1247,
+      1172,
       710,
       0,
       0
@@ -5160,7 +5160,7 @@
      "frame": 0,
      "need_bind": "ui.mapmap",
      "rect_alt": [
-      1039,
+      992,
       744,
       26,
       26
@@ -5180,7 +5180,7 @@
      "text": "Danger Radius",
      "need_bind": "ui.mapmap",
      "rect_alt": [
-      1079,
+      1028,
       746,
       0,
       0
@@ -5197,9 +5197,9 @@
      "src": "module:fee:sprite/slab/350x112/1E4682/80/95",
      "need_bind": "ui.mapmap",
      "rect_alt": [
-      1025,
+      982,
       790,
-      407,
+      350,
       112
      ]
     },
@@ -5216,7 +5216,7 @@
      "frame": 0,
      "need_bind": "ui.mapmap",
      "rect_alt": [
-      1026,
+      982,
       794,
       5,
       104
@@ -5236,7 +5236,7 @@
      "text": "Danger Radius",
      "need_bind": "ui.mapmap",
      "rect_alt": [
-      1060,
+      1012,
       816,
       0,
       0
@@ -5267,7 +5267,7 @@
       "bind": "fee.danger"
      },
      "rect_alt": [
-      1060,
+      1012,
       851,
       0,
       0
@@ -5287,9 +5287,9 @@
      "on_tap": "war.danger_tog",
      "need_bind": "ui.mapmap",
      "rect_alt": [
-      1025,
+      982,
       790,
-      407,
+      350,
       112
      ]
     },
@@ -5304,9 +5304,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/200x84/t0E224C",
      "need_bind": "ui.viewall",
      "rect_alt": [
-      478,
+      512,
       800,
-      233,
+      200,
       84
      ]
     },
@@ -5321,9 +5321,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/200x84/t96B6E8",
      "need_bind": "ui.viewall",
      "rect_alt": [
-      478,
+      512,
       800,
-      233,
+      200,
       84
      ]
     },
@@ -5341,7 +5341,7 @@
      "text": "Reset View",
      "need_bind": "ui.viewall",
      "rect_alt": [
-      594,
+      612,
       832,
       0,
       0
@@ -5361,9 +5361,9 @@
      "on_tap": "war.view_reset",
      "need_bind": "ui.viewall",
      "rect_alt": [
-      466,
+      502,
       786,
-      256,
+      220,
       112
      ]
     },
@@ -5378,9 +5378,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/200x84/t0E224C",
      "need_bind": "ui.viewmap",
      "rect_alt": [
-      603,
+      620,
       806,
-      234,
+      200,
       84
      ]
     },
@@ -5395,9 +5395,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/200x84/t96B6E8",
      "need_bind": "ui.viewmap",
      "rect_alt": [
-      603,
+      620,
       806,
-      234,
+      200,
       84
      ]
     },
@@ -5435,9 +5435,9 @@
      "on_tap": "war.view_reset",
      "need_bind": "ui.viewmap",
      "rect_alt": [
-      592,
+      610,
       792,
-      256,
+      220,
       112
      ]
     },
@@ -5459,7 +5459,7 @@
       "bind": "ui.charsel"
      },
      "rect_alt": [
-      584,
+      596,
       6,
       96,
       96
@@ -5489,7 +5489,7 @@
       "bind": "ui.charsel"
      },
      "rect_alt": [
-      699,
+      702,
       27,
       0,
       0
@@ -5521,7 +5521,7 @@
       "bind": "ui.charsel"
      },
      "rect_alt": [
-      699,
+      702,
       72,
       0,
       0
@@ -5545,7 +5545,7 @@
       "bind": "ui.charsel"
      },
      "rect_alt": [
-      1314,
+      1235,
       46,
       16,
       16
@@ -5572,7 +5572,7 @@
       "bind": "ui.charsel"
      },
      "rect_alt": [
-      1314,
+      1235,
       46,
       16,
       16
@@ -5596,7 +5596,7 @@
       "bind": "ui.charsel"
      },
      "rect_alt": [
-      1346,
+      1261,
       46,
       16,
       16
@@ -5623,7 +5623,7 @@
       "bind": "ui.charsel"
      },
      "rect_alt": [
-      1346,
+      1261,
       46,
       16,
       16
@@ -5647,7 +5647,7 @@
       "bind": "ui.charsel"
      },
      "rect_alt": [
-      1387,
+      1287,
       46,
       16,
       16
@@ -5674,7 +5674,7 @@
       "bind": "ui.charsel"
      },
      "rect_alt": [
-      1387,
+      1287,
       46,
       16,
       16
@@ -5727,9 +5727,9 @@
       "bind": "ui.charsel"
      },
      "rect_alt": [
-      1279,
+      1200,
       0,
-      151,
+      130,
       112
      ]
     },
@@ -5775,7 +5775,7 @@
      "rect_alt": [
       0,
       112,
-      487,
+      520,
       818
      ]
     },
@@ -5797,12 +5797,12 @@
      "text_min_scale": 4,
      "need_bind": "ui.p0",
      "rect_alt": [
-      25,
+      54,
       131,
       0,
       0
      ],
-     "wrap_width_alt": 478
+     "wrap_width_alt": 414
     },
     {
      "type": "label",
@@ -5816,7 +5816,13 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Lvl",
-     "need_bind": "ui.p0"
+     "need_bind": "ui.p0",
+     "rect_alt": [
+      54,
+      176,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -5832,7 +5838,7 @@
      "align": "right",
      "need_bind": "ui.p0",
      "rect_alt": [
-      126,
+      140,
       171,
       0,
       0
@@ -5852,7 +5858,7 @@
      "text": "Mov",
      "need_bind": "ui.p0",
      "rect_alt": [
-      161,
+      170,
       176,
       0,
       0
@@ -5872,7 +5878,7 @@
      "align": "right",
      "need_bind": "ui.p0",
      "rect_alt": [
-      273,
+      266,
       171,
       0,
       0
@@ -5890,7 +5896,13 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "HP",
-     "need_bind": "ui.p0"
+     "need_bind": "ui.p0",
+     "rect_alt": [
+      54,
+      244,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -5904,7 +5916,13 @@
      "text_scale": 8,
      "color": "#FFFFFFFF",
      "align": "left",
-     "need_bind": "ui.p0"
+     "need_bind": "ui.p0",
+     "rect_alt": [
+      110,
+      228,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -5921,7 +5939,13 @@
      "text": "/",
      "x_bind": "hp.dw",
      "x_scale": 36,
-     "need_bind": "ui.p0"
+     "need_bind": "ui.p0",
+     "rect_alt": [
+      110,
+      238,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -5934,9 +5958,9 @@
      "src_bind": "war.s.hpimg2",
      "need_bind": "ui.p0",
      "rect_alt": [
-      21,
+      61,
       280,
-      443,
+      398,
       16
      ]
     },
@@ -5951,9 +5975,9 @@
      "src_bind": "war.s.plate2",
      "need_bind": "ui.p0.bust",
      "rect_alt": [
-      21,
+      120,
       676,
-      443,
+      380,
       220
      ]
     },
@@ -5968,9 +5992,9 @@
      "src": "module:fee:sprite/section/376",
      "need_bind": "ui.p0",
      "rect_alt": [
-      21,
+      72,
       320,
-      438,
+      376,
       28
      ]
     },
@@ -5988,7 +6012,7 @@
      "text": "Combat Stats",
      "need_bind": "ui.p0",
      "rect_alt": [
-      41,
+      92,
       316,
       0,
       0
@@ -6008,7 +6032,7 @@
      "text": "Ph Atk",
      "need_bind": "ui.p0.ph",
      "rect_alt": [
-      31,
+      130,
       354,
       0,
       0
@@ -6028,7 +6052,7 @@
      "text": "Mag Atk",
      "need_bind": "ui.p0.mg",
      "rect_alt": [
-      31,
+      130,
       354,
       0,
       0
@@ -6048,7 +6072,7 @@
      "align": "right",
      "need_bind": "ui.p0.ok",
      "rect_alt": [
-      238,
+      306,
       349,
       0,
       0
@@ -6068,7 +6092,7 @@
      "text": "-",
      "need_bind": "ui.p0.na",
      "rect_alt": [
-      238,
+      306,
       349,
       0,
       0
@@ -6088,7 +6112,7 @@
      "text": "Hit",
      "need_bind": "ui.p0",
      "rect_alt": [
-      33,
+      60,
       385,
       0,
       0
@@ -6108,7 +6132,7 @@
      "align": "right",
      "need_bind": "ui.p0.ok",
      "rect_alt": [
-      237,
+      306,
       385,
       0,
       0
@@ -6128,7 +6152,7 @@
      "text": "-",
      "need_bind": "ui.p0.na",
      "rect_alt": [
-      237,
+      306,
       385,
       0,
       0
@@ -6148,7 +6172,7 @@
      "text": "Avo",
      "need_bind": "ui.p0",
      "rect_alt": [
-      31,
+      60,
       421,
       0,
       0
@@ -6168,7 +6192,7 @@
      "align": "right",
      "need_bind": "ui.p0.ok",
      "rect_alt": [
-      238,
+      306,
       421,
       0,
       0
@@ -6188,7 +6212,7 @@
      "text": "-",
      "need_bind": "ui.p0.na",
      "rect_alt": [
-      238,
+      306,
       421,
       0,
       0
@@ -6208,7 +6232,7 @@
      "text": "Crit",
      "need_bind": "ui.p0",
      "rect_alt": [
-      256,
+      252,
       349,
       0,
       0
@@ -6228,7 +6252,7 @@
      "align": "right",
      "need_bind": "ui.p0.ok",
      "rect_alt": [
-      475,
+      508,
       349,
       0,
       0
@@ -6248,7 +6272,7 @@
      "text": "-",
      "need_bind": "ui.p0.na",
      "rect_alt": [
-      475,
+      508,
       349,
       0,
       0
@@ -6268,7 +6292,7 @@
      "text": "Ddg",
      "need_bind": "ui.p0",
      "rect_alt": [
-      256,
+      252,
       385,
       0,
       0
@@ -6288,7 +6312,7 @@
      "align": "right",
      "need_bind": "ui.p0.ok",
      "rect_alt": [
-      473,
+      508,
       385,
       0,
       0
@@ -6308,7 +6332,7 @@
      "text": "-",
      "need_bind": "ui.p0.na",
      "rect_alt": [
-      473,
+      508,
       385,
       0,
       0
@@ -6328,7 +6352,7 @@
      "text": "Rating",
      "need_bind": "ui.p0",
      "rect_alt": [
-      256,
+      252,
       421,
       0,
       0
@@ -6348,7 +6372,7 @@
      "align": "right",
      "need_bind": "ui.p0",
      "rect_alt": [
-      473,
+      490,
       421,
       0,
       0
@@ -6365,9 +6389,9 @@
      "src": "module:fee:sprite/section/376",
      "need_bind": "ui.p0",
      "rect_alt": [
-      21,
+      72,
       486,
-      438,
+      376,
       28
      ]
     },
@@ -6385,7 +6409,7 @@
      "text": "Basic Stats",
      "need_bind": "ui.p0",
      "rect_alt": [
-      41,
+      92,
       482,
       0,
       0
@@ -6405,7 +6429,7 @@
      "text": "Str",
      "need_bind": "ui.p0",
      "rect_alt": [
-      31,
+      60,
       515,
       0,
       0
@@ -6425,7 +6449,7 @@
      "align": "right",
      "need_bind": "ui.p0",
      "rect_alt": [
-      207,
+      210,
       515,
       0,
       0
@@ -6445,7 +6469,7 @@
      "text": "Mag",
      "need_bind": "ui.p0",
      "rect_alt": [
-      31,
+      60,
       551,
       0,
       0
@@ -6465,7 +6489,7 @@
      "align": "right",
      "need_bind": "ui.p0",
      "rect_alt": [
-      207,
+      210,
       551,
       0,
       0
@@ -6485,7 +6509,7 @@
      "text": "Dex",
      "need_bind": "ui.p0",
      "rect_alt": [
-      31,
+      60,
       587,
       0,
       0
@@ -6505,7 +6529,7 @@
      "align": "right",
      "need_bind": "ui.p0",
      "rect_alt": [
-      207,
+      210,
       587,
       0,
       0
@@ -6525,7 +6549,7 @@
      "text": "Spd",
      "need_bind": "ui.p0",
      "rect_alt": [
-      31,
+      60,
       623,
       0,
       0
@@ -6545,7 +6569,7 @@
      "align": "right",
      "need_bind": "ui.p0",
      "rect_alt": [
-      207,
+      210,
       623,
       0,
       0
@@ -6565,7 +6589,7 @@
      "text": "Def",
      "need_bind": "ui.p0",
      "rect_alt": [
-      256,
+      252,
       515,
       0,
       0
@@ -6585,7 +6609,7 @@
      "align": "right",
      "need_bind": "ui.p0",
      "rect_alt": [
-      457,
+      424,
       515,
       0,
       0
@@ -6605,7 +6629,7 @@
      "text": "Res",
      "need_bind": "ui.p0",
      "rect_alt": [
-      256,
+      252,
       551,
       0,
       0
@@ -6625,7 +6649,7 @@
      "align": "right",
      "need_bind": "ui.p0",
      "rect_alt": [
-      460,
+      424,
       551,
       0,
       0
@@ -6645,7 +6669,7 @@
      "text": "Lck",
      "need_bind": "ui.p0",
      "rect_alt": [
-      256,
+      252,
       587,
       0,
       0
@@ -6665,7 +6689,7 @@
      "align": "right",
      "need_bind": "ui.p0",
      "rect_alt": [
-      460,
+      424,
       587,
       0,
       0
@@ -6685,7 +6709,7 @@
      "text": "Bld",
      "need_bind": "ui.p0",
      "rect_alt": [
-      256,
+      252,
       623,
       0,
       0
@@ -6705,7 +6729,7 @@
      "align": "right",
      "need_bind": "ui.p0",
      "rect_alt": [
-      460,
+      424,
       623,
       0,
       0
@@ -6725,9 +6749,9 @@
      "keep_max": 1,
      "need_bind": "ui.p0",
      "rect_alt": [
-      506,
+      536,
       112,
-      454,
+      390,
       130
      ]
     },
@@ -6745,9 +6769,9 @@
      "keep_max": 2,
      "need_bind": "ui.p0",
      "rect_alt": [
-      506,
+      536,
       112,
-      454,
+      390,
       186
      ]
     },
@@ -6765,9 +6789,9 @@
      "keep_max": 3,
      "need_bind": "ui.p0",
      "rect_alt": [
-      506,
+      536,
       112,
-      454,
+      390,
       242
      ]
     },
@@ -6785,9 +6809,9 @@
      "keep_max": 4,
      "need_bind": "ui.p0",
      "rect_alt": [
-      506,
+      536,
       112,
-      454,
+      390,
       298
      ]
     },
@@ -6805,9 +6829,9 @@
      "keep_max": 5,
      "need_bind": "ui.p0",
      "rect_alt": [
-      506,
+      536,
       112,
-      454,
+      390,
       354
      ]
     },
@@ -6825,9 +6849,9 @@
      "keep_max": 6,
      "need_bind": "ui.p0",
      "rect_alt": [
-      506,
+      536,
       112,
-      454,
+      390,
       410
      ]
     },
@@ -6845,9 +6869,9 @@
      "keep_max": 7,
      "need_bind": "ui.p0",
      "rect_alt": [
-      506,
+      536,
       112,
-      454,
+      390,
       466
      ]
     },
@@ -6865,9 +6889,9 @@
      "keep_max": 8,
      "need_bind": "ui.p0",
      "rect_alt": [
-      506,
+      536,
       112,
-      454,
+      390,
       522
      ]
     },
@@ -6882,9 +6906,9 @@
      "src": "module:fee:sprite/section/350",
      "need_bind": "ui.p0",
      "rect_alt": [
-      527,
+      554,
       130,
-      407,
+      350,
       28
      ]
     },
@@ -6902,7 +6926,7 @@
      "text": "Items",
      "need_bind": "ui.p0",
      "rect_alt": [
-      550,
+      574,
       126,
       0,
       0
@@ -6922,7 +6946,7 @@
      "repeat_dy": 56,
      "need_bind": "ui.p0",
      "rect_alt": [
-      531,
+      554,
       171,
       50,
       50
@@ -6949,7 +6973,7 @@
      "repeat_dy": 56,
      "need_bind": "ui.p0",
      "rect_alt": [
-      599,
+      616,
       182,
       0,
       0
@@ -6974,7 +6998,7 @@
      "repeat_dy": 56,
      "need_bind": "ui.p0",
      "rect_alt": [
-      932,
+      902,
       182,
       0,
       0
@@ -6991,9 +7015,9 @@
      "src": "module:fee:sprite/slab/390x250/182846/95/95",
      "need_bind": "ui.p0",
      "rect_alt": [
-      506,
+      536,
       646,
-      454,
+      390,
       250
      ]
     },
@@ -7011,7 +7035,7 @@
      "text": "Terrain",
      "need_bind": "ui.p0",
      "rect_alt": [
-      529,
+      556,
       666,
       0,
       0
@@ -7035,7 +7059,7 @@
      "text_min_scale": 5,
      "need_bind": "ui.p0.ter",
      "rect_alt": [
-      529,
+      556,
       704,
       0,
       0
@@ -7055,7 +7079,7 @@
      "text": "Def",
      "need_bind": "ui.p0.ter",
      "rect_alt": [
-      526,
+      556,
       752,
       0,
       0
@@ -7076,7 +7100,7 @@
      "suffix": "",
      "need_bind": "ui.p0.ter",
      "rect_alt": [
-      522,
+      556,
       787,
       0,
       0
@@ -7096,7 +7120,7 @@
      "text": "Avo",
      "need_bind": "ui.p0.ter",
      "rect_alt": [
-      669,
+      676,
       752,
       0,
       0
@@ -7117,7 +7141,7 @@
      "suffix": "",
      "need_bind": "ui.p0.ter",
      "rect_alt": [
-      669,
+      676,
       787,
       0,
       0
@@ -7137,7 +7161,7 @@
      "text": "Heal",
      "need_bind": "ui.p0.ter",
      "rect_alt": [
-      809,
+      796,
       752,
       0,
       0
@@ -7158,7 +7182,7 @@
      "suffix": " %",
      "need_bind": "ui.p0.ter",
      "rect_alt": [
-      800,
+      796,
       787,
       0,
       0
@@ -7177,9 +7201,9 @@
      "frame": 0,
      "need_bind": "ui.p0",
      "rect_alt": [
-      524,
+      552,
       830,
-      417,
+      358,
       1
      ]
     },
@@ -7197,7 +7221,7 @@
      "text": "Skill Effects",
      "need_bind": "ui.p0",
      "rect_alt": [
-      522,
+      556,
       852,
       0,
       0
@@ -7217,7 +7241,7 @@
      "text": "–",
      "need_bind": "ui.p0",
      "rect_alt": [
-      937,
+      906,
       847,
       0,
       0
@@ -7237,9 +7261,9 @@
      "keep_max": 1,
      "need_bind": "ui.p0",
      "rect_alt": [
-      976,
+      940,
       112,
-      456,
+      392,
       130
      ]
     },
@@ -7257,9 +7281,9 @@
      "keep_max": 2,
      "need_bind": "ui.p0",
      "rect_alt": [
-      976,
+      940,
       112,
-      456,
+      392,
       186
      ]
     },
@@ -7277,9 +7301,9 @@
      "keep_max": 3,
      "need_bind": "ui.p0",
      "rect_alt": [
-      976,
+      940,
       112,
-      456,
+      392,
       242
      ]
     },
@@ -7297,9 +7321,9 @@
      "keep_max": 4,
      "need_bind": "ui.p0",
      "rect_alt": [
-      976,
+      940,
       112,
-      456,
+      392,
       298
      ]
     },
@@ -7317,9 +7341,9 @@
      "keep_max": 5,
      "need_bind": "ui.p0",
      "rect_alt": [
-      976,
+      940,
       112,
-      456,
+      392,
       354
      ]
     },
@@ -7337,9 +7361,9 @@
      "keep_max": 6,
      "need_bind": "ui.p0",
      "rect_alt": [
-      976,
+      940,
       112,
-      456,
+      392,
       410
      ]
     },
@@ -7357,9 +7381,9 @@
      "keep_max": 7,
      "need_bind": "ui.p0",
      "rect_alt": [
-      976,
+      940,
       112,
-      456,
+      392,
       466
      ]
     },
@@ -7377,9 +7401,9 @@
      "keep_max": 8,
      "need_bind": "ui.p0",
      "rect_alt": [
-      976,
+      940,
       112,
-      456,
+      392,
       522
      ]
     },
@@ -7397,9 +7421,9 @@
      "keep_max": 9,
      "need_bind": "ui.p0",
      "rect_alt": [
-      976,
+      940,
       112,
-      456,
+      392,
       578
      ]
     },
@@ -7417,9 +7441,9 @@
      "keep_max": 10,
      "need_bind": "ui.p0",
      "rect_alt": [
-      976,
+      940,
       112,
-      456,
+      392,
       634
      ]
     },
@@ -7437,9 +7461,9 @@
      "keep_max": 11,
      "need_bind": "ui.p0",
      "rect_alt": [
-      976,
+      940,
       112,
-      456,
+      392,
       690
      ]
     },
@@ -7457,9 +7481,9 @@
      "keep_max": 12,
      "need_bind": "ui.p0",
      "rect_alt": [
-      976,
+      940,
       112,
-      456,
+      392,
       746
      ]
     },
@@ -7474,9 +7498,9 @@
      "src": "module:fee:sprite/section/352",
      "need_bind": "ui.p0",
      "rect_alt": [
-      997,
+      958,
       130,
-      411,
+      352,
       28
      ]
     },
@@ -7494,7 +7518,7 @@
      "text": "Skills",
      "need_bind": "ui.p0",
      "rect_alt": [
-      1020,
+      978,
       126,
       0,
       0
@@ -7514,7 +7538,7 @@
      "repeat_dy": 56,
      "need_bind": "ui.p0",
      "rect_alt": [
-      994,
+      958,
       172,
       48,
       48
@@ -7541,7 +7565,7 @@
      "repeat_dy": 56,
      "need_bind": "ui.p0",
      "rect_alt": [
-      1070,
+      1020,
       182,
       0,
       0
@@ -7558,9 +7582,9 @@
      "src_bind": "war.s.godbust",
      "need_bind": "ui.p1.god",
      "rect_alt": [
-      21,
       120,
-      466,
+      120,
+      400,
       400
      ]
     },
@@ -7573,7 +7597,13 @@
       84
      ],
      "src_bind": "war.s.ringbig",
-     "need_bind": "ui.p1.god"
+     "need_bind": "ui.p1.god",
+     "rect_alt": [
+      132,
+      132,
+      84,
+      84
+     ]
     },
     {
      "type": "image",
@@ -7586,9 +7616,9 @@
      "src": "module:fee:sprite/slab/400x72/2462B0/95/90",
      "need_bind": "ui.p1.god",
      "rect_alt": [
-      21,
+      120,
       444,
-      466,
+      400,
       72
      ]
     },
@@ -7610,12 +7640,11 @@
      "text_min_scale": 4,
      "need_bind": "ui.p1.god",
      "rect_alt": [
-      41,
+      140,
       464,
       0,
       0
-     ],
-     "wrap_width_alt": 316
+     ]
     },
     {
      "type": "label",
@@ -7631,7 +7660,7 @@
      "text": "Bond",
      "need_bind": "ui.p1.god",
      "rect_alt": [
-      347,
+      400,
       474,
       0,
       0
@@ -7651,7 +7680,7 @@
      "align": "right",
      "need_bind": "ui.p1.god",
      "rect_alt": [
-      471,
+      504,
       468,
       0,
       0
@@ -7668,9 +7697,9 @@
      "src": "module:fee:sprite/section/394",
      "need_bind": "ui.p1.god",
      "rect_alt": [
-      21,
+      120,
       554,
-      459,
+      394,
       28
      ]
     },
@@ -7688,7 +7717,7 @@
      "text": "Engage",
      "need_bind": "ui.p1.god",
      "rect_alt": [
-      41,
+      140,
       550,
       0,
       0
@@ -7705,9 +7734,9 @@
      "src_bind": "war.s.engimg2",
      "need_bind": "ui.p1.gauge",
      "rect_alt": [
-      25,
+      124,
       590,
-      455,
+      390,
       34
      ]
     },
@@ -7725,7 +7754,7 @@
      "text": "Engaged",
      "need_bind": "ui.p1.engd",
      "rect_alt": [
-      49,
+      148,
       595,
       0,
       0
@@ -7753,7 +7782,7 @@
       "bind": "war.s.engleft"
      },
      "rect_alt": [
-      466,
+      500,
       592,
       0,
       0
@@ -7770,9 +7799,9 @@
      "src": "module:fee:sprite/section/774",
      "need_bind": "ui.p1.god",
      "rect_alt": [
-      515,
+      544,
       134,
-      902,
+      774,
       28
      ]
     },
@@ -7790,7 +7819,7 @@
      "text": "Engage Skill",
      "need_bind": "ui.p1.god",
      "rect_alt": [
-      537,
+      564,
       130,
       0,
       0
@@ -7810,7 +7839,7 @@
      "repeat_dy": 60,
      "need_bind": "ui.p1.god",
      "rect_alt": [
-      515,
+      540,
       168,
       48,
       48
@@ -7837,7 +7866,7 @@
      "repeat_dy": 60,
      "need_bind": "ui.p1.god",
      "rect_alt": [
-      576,
+      596,
       179,
       0,
       0
@@ -7854,9 +7883,9 @@
      "src": "module:fee:sprite/section/774",
      "need_bind": "ui.p1.god",
      "rect_alt": [
-      515,
+      544,
       270,
-      902,
+      774,
       28
      ]
     },
@@ -7874,7 +7903,7 @@
      "text": "Engage Weapons",
      "need_bind": "ui.p1.god",
      "rect_alt": [
-      535,
+      564,
       266,
       0,
       0
@@ -7894,7 +7923,7 @@
      "repeat_dy": 60,
      "need_bind": "ui.p1.god",
      "rect_alt": [
-      511,
+      540,
       304,
       48,
       48
@@ -7921,12 +7950,11 @@
      "repeat_dy": 60,
      "need_bind": "ui.p1.god",
      "rect_alt": [
-      567,
+      596,
       315,
       0,
       0
-     ],
-     "wrap_width_alt": 828
+     ]
     },
     {
      "type": "image",
@@ -7941,9 +7969,9 @@
      "y_scale": 60,
      "need_bind": "ui.p1.eatk",
      "rect_alt": [
-      515,
+      544,
       326,
-      902,
+      774,
       28
      ]
     },
@@ -7963,7 +7991,7 @@
      "y_scale": 60,
      "need_bind": "ui.p1.eatk",
      "rect_alt": [
-      535,
+      564,
       322,
       0,
       0
@@ -7982,7 +8010,7 @@
      "y_scale": 60,
      "need_bind": "ui.p1.eatk",
      "rect_alt": [
-      514,
+      540,
       360,
       48,
       48
@@ -8006,12 +8034,11 @@
      "y_scale": 60,
      "need_bind": "ui.p1.eatk",
      "rect_alt": [
-      566,
+      596,
       371,
       0,
       0
-     ],
-     "wrap_width_alt": 764
+     ]
     },
     {
      "type": "image",
@@ -8026,9 +8053,9 @@
      "y_scale": 60,
      "need_bind": "ui.p1.be",
      "rect_alt": [
-      515,
+      544,
       442,
-      902,
+      774,
       28
      ]
     },
@@ -8048,7 +8075,7 @@
      "y_scale": 60,
      "need_bind": "ui.p1.be",
      "rect_alt": [
-      535,
+      564,
       438,
       0,
       0
@@ -8120,9 +8147,9 @@
      "src": "module:fee:sprite/section/394",
      "need_bind": "ui.p1.bonus",
      "rect_alt": [
-      21,
+      120,
       700,
-      459,
+      394,
       28
      ]
     },
@@ -8140,7 +8167,7 @@
      "text": "While Engaged",
      "need_bind": "ui.p1.bonus",
      "rect_alt": [
-      41,
+      140,
       696,
       0,
       0
@@ -8163,12 +8190,11 @@
      "max_lines": 2,
      "need_bind": "ui.p1.bonus",
      "rect_alt": [
-      25,
+      124,
       735,
       0,
       0
-     ],
-     "wrap_width_alt": 465
+     ]
     },
     {
      "type": "image",
@@ -8181,9 +8207,9 @@
      "src": "module:fee:sprite/frame/400x400",
      "need_bind": "ui.p1.nogod",
      "rect_alt": [
-      21,
       120,
-      466,
+      120,
+      400,
       400
      ]
     },
@@ -8198,7 +8224,7 @@
      "src": "module:fee:sprite/ghostring/240",
      "need_bind": "ui.p1.nogod",
      "rect_alt": [
-      164,
+      200,
       180,
       240,
       240
@@ -8215,9 +8241,9 @@
      "src": "module:fee:sprite/slab/400x72/2462B0/60/90",
      "need_bind": "ui.p1.nogod",
      "rect_alt": [
-      21,
+      120,
       444,
-      466,
+      400,
       72
      ]
     },
@@ -8237,12 +8263,11 @@
      "max_lines": 1,
      "need_bind": "ui.p1.nogod",
      "rect_alt": [
-      41,
+      140,
       469,
       0,
       0
-     ],
-     "wrap_width_alt": 436
+     ]
     },
     {
      "type": "image",
@@ -8255,9 +8280,9 @@
      "src": "module:fee:sprite/section/774",
      "need_bind": "ui.p1.nogod",
      "rect_alt": [
-      515,
+      544,
       134,
-      902,
+      774,
       28
      ]
     },
@@ -8275,7 +8300,7 @@
      "text": "Engage Skill",
      "need_bind": "ui.p1.nogod",
      "rect_alt": [
-      537,
+      564,
       130,
       0,
       0
@@ -8297,7 +8322,7 @@
      "max_lines": 2,
      "need_bind": "ui.p1.nogod",
      "rect_alt": [
-      539,
+      564,
       185,
       0,
       0
@@ -8314,9 +8339,9 @@
      "src": "module:fee:sprite/section/594",
      "need_bind": "ui.p2",
      "rect_alt": [
-      21,
+      120,
       128,
-      692,
+      594,
       28
      ]
     },
@@ -8332,7 +8357,13 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Bond",
-     "need_bind": "ui.p2"
+     "need_bind": "ui.p2",
+     "rect_alt": [
+      140,
+      124,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -8347,9 +8378,9 @@
      "keep_max": 0,
      "need_bind": "ui.p2",
      "rect_alt": [
-      10,
+      110,
       156,
-      687,
+      590,
       80
      ]
     },
@@ -8364,7 +8395,13 @@
      "src": "module:fee:sprite/ghostring/56",
      "hide_bind": "war.s.gbn",
      "keep_max": 0,
-     "need_bind": "ui.p2"
+     "need_bind": "ui.p2",
+     "rect_alt": [
+      122,
+      168,
+      56,
+      56
+     ]
     },
     {
      "type": "label",
@@ -8383,7 +8420,12 @@
      "hide_bind": "war.s.gbn",
      "keep_max": 0,
      "need_bind": "ui.p2",
-     "wrap_width_alt": 577
+     "rect_alt": [
+      196,
+      181,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -8399,9 +8441,9 @@
      "repeat_dy": 86,
      "need_bind": "ui.p2",
      "rect_alt": [
-      10,
+      110,
       156,
-      687,
+      590,
       80
      ]
     },
@@ -8417,7 +8459,13 @@
      "repeat": 9,
      "repeat_bind": "war.s.gbn",
      "repeat_dy": 86,
-     "need_bind": "ui.p2"
+     "need_bind": "ui.p2",
+     "rect_alt": [
+      122,
+      168,
+      56,
+      56
+     ]
     },
     {
      "type": "label",
@@ -8440,12 +8488,11 @@
      "repeat_dy": 86,
      "need_bind": "ui.p2",
      "rect_alt": [
-      97,
+      196,
       169,
       0,
       0
-     ],
-     "wrap_width_alt": 428
+     ]
     },
     {
      "type": "label",
@@ -8464,7 +8511,13 @@
      "repeat": 9,
      "repeat_bind": "war.s.gbn",
      "repeat_dy": 86,
-     "need_bind": "ui.p2"
+     "need_bind": "ui.p2",
+     "rect_alt": [
+      196,
+      206,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -8483,7 +8536,7 @@
      "repeat_dy": 86,
      "need_bind": "ui.p2",
      "rect_alt": [
-      522,
+      550,
       184,
       0,
       0
@@ -8508,7 +8561,7 @@
      "repeat_dy": 86,
      "need_bind": "ui.p2",
      "rect_alt": [
-      679,
+      685,
       172,
       0,
       0
@@ -8533,7 +8586,7 @@
      "repeat_dy": 86,
      "need_bind": "ui.p2",
      "rect_alt": [
-      682,
+      685,
       181,
       0,
       0
@@ -8558,7 +8611,7 @@
      "repeat_dy": 86,
      "need_bind": "ui.p2",
      "rect_alt": [
-      682,
+      685,
       212,
       0,
       0
@@ -8584,7 +8637,7 @@
      "repeat_dy": 86,
      "need_bind": "ui.p2",
      "rect_alt": [
-      682,
+      685,
       212,
       0,
       0
@@ -8601,9 +8654,9 @@
      "src": "module:fee:sprite/panel/textures/WdwContent/570x740/a95",
      "need_bind": "ui.p2.bl",
      "rect_alt": [
-      743,
+      740,
       144,
-      665,
+      570,
       740
      ]
     },
@@ -8620,9 +8673,9 @@
      "frame": 0,
      "need_bind": "ui.p2.bl",
      "rect_alt": [
-      743,
+      740,
       144,
-      665,
+      570,
       46
      ]
     },
@@ -8640,7 +8693,7 @@
      "text": "Bond Effects",
      "need_bind": "ui.p2.bl",
      "rect_alt": [
-      1075,
+      1025,
       157,
       0,
       0
@@ -8663,9 +8716,9 @@
      "scroll": "bl.list",
      "need_bind": "ui.p2.bl",
      "rect_alt": [
-      752,
+      748,
       246,
-      647,
+      554,
       1
      ]
     },
@@ -8687,7 +8740,7 @@
      "scroll": "bl.list",
      "need_bind": "ui.p2.bl",
      "rect_alt": [
-      767,
+      760,
       212,
       0,
       0
@@ -8711,7 +8764,7 @@
      "scroll": "bl.list",
      "need_bind": "ui.p2.bl",
      "rect_alt": [
-      874,
+      840,
       209,
       0,
       0
@@ -8732,7 +8785,7 @@
      "scroll": "bl.list",
      "need_bind": "ui.p2.bl",
      "rect_alt": [
-      890,
+      856,
       198,
       44,
       44
@@ -8762,7 +8815,7 @@
      "scroll": "bl.list",
      "need_bind": "ui.p2.bl",
      "rect_alt": [
-      944,
+      912,
       209,
       0,
       0
@@ -8792,7 +8845,7 @@
      "scroll": "bl.list",
      "need_bind": "ui.p2.bl",
      "rect_alt": [
-      944,
+      912,
       209,
       0,
       0
@@ -8809,9 +8862,9 @@
      "src": "module:fee:sprite/panel/battleinfo/WdwNameBlue/600x124",
      "need_bind": "ui.p3",
      "rect_alt": [
-      10,
+      110,
       140,
-      698,
+      600,
       124
      ]
     },
@@ -8824,7 +8877,13 @@
       96
      ],
      "src_bind": "war.s.face",
-     "need_bind": "ui.p3.hasface"
+     "need_bind": "ui.p3.hasface",
+     "rect_alt": [
+      124,
+      148,
+      96,
+      96
+     ]
     },
     {
      "type": "image",
@@ -8835,7 +8894,13 @@
       96
      ],
      "src_bind": "war.s.dot",
-     "need_bind": "ui.p3.noface"
+     "need_bind": "ui.p3.noface",
+     "rect_alt": [
+      124,
+      148,
+      96,
+      96
+     ]
     },
     {
      "type": "label",
@@ -8855,12 +8920,11 @@
      "text_min_scale": 4,
      "need_bind": "ui.p3",
      "rect_alt": [
-      147,
+      228,
       167,
       0,
       0
-     ],
-     "wrap_width_alt": 558
+     ]
     },
     {
      "type": "image",
@@ -8873,7 +8937,7 @@
      "src_bind": "war.fc.a.eq.img",
      "need_bind": "ui.p3.eq",
      "rect_alt": [
-      151,
+      228,
       210,
       40,
       40
@@ -8897,7 +8961,7 @@
      "text_min_scale": 4,
      "need_bind": "ui.p3.eq",
      "rect_alt": [
-      208,
+      280,
       217,
       0,
       0
@@ -8917,7 +8981,7 @@
      "text": "HP",
      "need_bind": "ui.p3",
      "rect_alt": [
-      35,
+      134,
       350,
       0,
       0
@@ -8937,7 +9001,7 @@
      "align": "left",
      "need_bind": "ui.p3",
      "rect_alt": [
-      89,
+      188,
       334,
       0,
       0
@@ -8960,7 +9024,7 @@
      "x_scale": 36,
      "need_bind": "ui.p3",
      "rect_alt": [
-      89,
+      188,
       344,
       0,
       0
@@ -8977,9 +9041,9 @@
      "src_bind": "war.s.hpimg3",
      "need_bind": "ui.p3",
      "rect_alt": [
-      37,
+      134,
       388,
-      643,
+      552,
       16
      ]
     },
@@ -8994,9 +9058,9 @@
      "src": "module:fee:sprite/panel/battleinfo/WdwNameRed/600x124",
      "need_bind": "ui.p3.foe",
      "rect_alt": [
-      732,
+      730,
       140,
-      698,
+      600,
       124
      ]
     },
@@ -9011,7 +9075,7 @@
      "src_bind": "war.fc.foe.face",
      "need_bind": "ui.p3.foe.face",
      "rect_alt": [
-      747,
+      744,
       148,
       96,
       96
@@ -9028,7 +9092,7 @@
      "src_bind": "war.fc.foe.dot",
      "need_bind": "ui.p3.foe.dot",
      "rect_alt": [
-      747,
+      744,
       148,
       96,
       96
@@ -9052,7 +9116,7 @@
      "text_min_scale": 4,
      "need_bind": "ui.p3.foe",
      "rect_alt": [
-      869,
+      848,
       167,
       0,
       0
@@ -9069,7 +9133,7 @@
      "src_bind": "war.fc.foe.eq.img",
      "need_bind": "ui.p3.foe",
      "rect_alt": [
-      882,
+      848,
       210,
       40,
       40
@@ -9093,7 +9157,7 @@
      "text_min_scale": 4,
      "need_bind": "ui.p3.foe",
      "rect_alt": [
-      930,
+      900,
       217,
       0,
       0
@@ -9113,7 +9177,7 @@
      "text": "HP",
      "need_bind": "ui.p3.foe",
      "rect_alt": [
-      760,
+      754,
       350,
       0,
       0
@@ -9133,7 +9197,7 @@
      "align": "left",
      "need_bind": "ui.p3.foe",
      "rect_alt": [
-      823,
+      808,
       334,
       0,
       0
@@ -9156,7 +9220,7 @@
      "x_scale": 36,
      "need_bind": "ui.p3.foe",
      "rect_alt": [
-      779,
+      808,
       344,
       0,
       0
@@ -9173,9 +9237,9 @@
      "src_bind": "war.fc.foe.hpimg",
      "need_bind": "ui.p3.foe",
      "rect_alt": [
-      760,
+      754,
       388,
-      643,
+      552,
       16
      ]
     },
@@ -9193,7 +9257,7 @@
      "text": "Dmg",
      "need_bind": "ui.p3.fc",
      "rect_alt": [
-      35,
+      134,
       430,
       0,
       0
@@ -9214,7 +9278,7 @@
      "suffix": "",
      "need_bind": "ui.p3.fc",
      "rect_alt": [
-      422,
+      464,
       425,
       0,
       0
@@ -9234,7 +9298,7 @@
      "text": "Hit",
      "need_bind": "ui.p3.fc",
      "rect_alt": [
-      35,
+      134,
       470,
       0,
       0
@@ -9255,7 +9319,7 @@
      "suffix": " %",
      "need_bind": "ui.p3.fc",
      "rect_alt": [
-      431,
+      464,
       465,
       0,
       0
@@ -9276,7 +9340,7 @@
      "text": "×",
      "need_bind": "ui.p3.fc.a2",
      "rect_alt": [
-      575,
+      604,
       460,
       0,
       0
@@ -9296,7 +9360,7 @@
      "text": "Dmg",
      "need_bind": "ui.p3.fc",
      "rect_alt": [
-      758,
+      754,
       430,
       0,
       0
@@ -9317,7 +9381,7 @@
      "suffix": "",
      "need_bind": "ui.p3.fc",
      "rect_alt": [
-      1144,
+      1084,
       425,
       0,
       0
@@ -9337,7 +9401,7 @@
      "text": "Hit",
      "need_bind": "ui.p3.fc",
      "rect_alt": [
-      758,
+      754,
       470,
       0,
       0
@@ -9358,7 +9422,7 @@
      "suffix": " %",
      "need_bind": "ui.p3.fc",
      "rect_alt": [
-      1144,
+      1084,
       465,
       0,
       0
@@ -9379,7 +9443,7 @@
      "text": "×",
      "need_bind": "ui.p3.fc.d2",
      "rect_alt": [
-      1308,
+      1224,
       460,
       0,
       0
@@ -9396,9 +9460,9 @@
      "src": "module:fee:sprite/slab/600x150/2462B0/90/85",
      "need_bind": "ui.p3.fc",
      "rect_alt": [
-      10,
+      110,
       584,
-      698,
+      600,
       150
      ]
     },
@@ -9416,7 +9480,7 @@
      "text": "Weapon Triangle",
      "need_bind": "ui.p3.fc",
      "rect_alt": [
-      35,
+      134,
       606,
       0,
       0
@@ -9433,7 +9497,7 @@
      "src_bind": "war.fc.a.eq.img",
      "need_bind": "ui.p3.fc.aeq",
      "rect_alt": [
-      35,
+      134,
       646,
       64,
       64
@@ -9453,7 +9517,7 @@
      "text": "vs",
      "need_bind": "ui.p3.fc",
      "rect_alt": [
-      140,
+      222,
       672,
       0,
       0
@@ -9470,7 +9534,7 @@
      "src_bind": "war.fc.foe.eq.img",
      "need_bind": "ui.p3.fc",
      "rect_alt": [
-      173,
+      246,
       646,
       64,
       64
@@ -9490,7 +9554,7 @@
      "text": "Break",
      "need_bind": "ui.p3.fc.brk",
      "rect_alt": [
-      682,
+      684,
       666,
       0,
       0
@@ -9510,7 +9574,7 @@
      "text": "–",
      "need_bind": "ui.p3.fc.nobrk",
      "rect_alt": [
-      682,
+      684,
       666,
       0,
       0
@@ -9527,9 +9591,9 @@
      "src": "module:fee:sprite/slab/600x150/8C2846/90/85",
      "need_bind": "ui.p3.fc",
      "rect_alt": [
-      732,
+      730,
       584,
-      698,
+      600,
       150
      ]
     },
@@ -9547,7 +9611,7 @@
      "text": "Effective",
      "need_bind": "ui.p3.fc",
      "rect_alt": [
-      758,
+      754,
       606,
       0,
       0
@@ -9567,7 +9631,7 @@
      "text": "Effective",
      "need_bind": "ui.p3.fc.eff",
      "rect_alt": [
-      756,
+      754,
       666,
       0,
       0
@@ -9587,7 +9651,7 @@
      "text": "–",
      "need_bind": "ui.p3.fc.noeff",
      "rect_alt": [
-      756,
+      754,
       666,
       0,
       0
@@ -9604,9 +9668,9 @@
      "src": "module:fee:sprite/slab/1220x144/8C2846/90/85",
      "need_bind": "ui.p3.foe",
      "rect_alt": [
-      10,
+      110,
       752,
-      1420,
+      1220,
       144
      ]
     },
@@ -9624,7 +9688,7 @@
      "text": "Class",
      "need_bind": "ui.p3.foe",
      "rect_alt": [
-      35,
+      134,
       770,
       0,
       0
@@ -9648,12 +9712,11 @@
      "text_min_scale": 5,
      "need_bind": "ui.p3.foe",
      "rect_alt": [
-      35,
+      134,
       820,
       0,
       0
-     ],
-     "wrap_width_alt": 623
+     ]
     },
     {
      "type": "label",
@@ -9669,7 +9732,7 @@
      "text": "Mov",
      "need_bind": "ui.p3.foe",
      "rect_alt": [
-      758,
+      754,
       770,
       0,
       0
@@ -9691,7 +9754,7 @@
      "keep_min": 0,
      "need_bind": "ui.p3.foe",
      "rect_alt": [
-      758,
+      754,
       814,
       0,
       0
@@ -9711,7 +9774,7 @@
      "text": "Range",
      "need_bind": "ui.p3.foe",
      "rect_alt": [
-      1046,
+      1000,
       770,
       0,
       0
@@ -9731,7 +9794,7 @@
      "bind_text": "war.fc.foe.rng",
      "need_bind": "ui.p3.foe",
      "rect_alt": [
-      1046,
+      1000,
       814,
       0,
       0
@@ -9748,9 +9811,9 @@
      "src": "module:fee:sprite/slab/1220x150/2462B0/90/85",
      "need_bind": "ui.p3.nofc",
      "rect_alt": [
-      10,
+      110,
       584,
-      1420,
+      1220,
       150
      ]
     },
@@ -9768,7 +9831,7 @@
      "text": "Combat forecast",
      "need_bind": "ui.p3.nofc",
      "rect_alt": [
-      35,
+      134,
       610,
       0,
       0
@@ -9789,7 +9852,12 @@
      "wrap_width": 1160,
      "max_lines": 2,
      "need_bind": "ui.p3.noreach",
-     "wrap_width_alt": 1258
+     "rect_alt": [
+      134,
+      655,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -9806,7 +9874,12 @@
      "wrap_width": 1160,
      "max_lines": 2,
      "need_bind": "ui.p3.wait",
-     "wrap_width_alt": 1258
+     "rect_alt": [
+      134,
+      655,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -9819,9 +9892,9 @@
      "src": "module:fee:sprite/slab/1160x220/2462B0/95/90",
      "need_bind": "ui.charnone",
      "rect_alt": [
-      44,
+      140,
       152,
-      1352,
+      1160,
       220
      ]
     },
@@ -9837,7 +9910,13 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Turn",
-     "need_bind": "ui.charnone"
+     "need_bind": "ui.charnone",
+     "rect_alt": [
+      180,
+      257,
+      0,
+      0
+     ]
     },
     {
      "type": "value",
@@ -9853,7 +9932,7 @@
      "align": "left",
      "need_bind": "ui.charnone",
      "rect_alt": [
-      208,
+      280,
       240,
       0,
       0
@@ -9880,7 +9959,7 @@
      ],
      "need_bind": "ui.charnone",
      "rect_alt": [
-      81,
+      180,
       317,
       0,
       0
@@ -9904,7 +9983,7 @@
      "text_min_scale": 4,
      "need_bind": "ui.charnone",
      "rect_alt": [
-      650,
+      660,
       207,
       0,
       0
@@ -9924,7 +10003,7 @@
      "text": "Units Ready:",
      "need_bind": "ui.charnone",
      "rect_alt": [
-      650,
+      660,
       272,
       0,
       0
@@ -9944,7 +10023,7 @@
      "align": "left",
      "need_bind": "ui.charnone",
      "rect_alt": [
-      883,
+      860,
       264,
       0,
       0
@@ -9964,7 +10043,7 @@
      "text": "Enemies:",
      "need_bind": "ui.charnone",
      "rect_alt": [
-      650,
+      660,
       322,
       0,
       0
@@ -9984,7 +10063,7 @@
      "align": "left",
      "need_bind": "ui.charnone",
      "rect_alt": [
-      883,
+      860,
       314,
       0,
       0
@@ -10001,9 +10080,9 @@
      "src": "module:fee:sprite/slab/1160x188/2462B0/95/90",
      "need_bind": "ui.rule",
      "rect_alt": [
-      44,
+      140,
       402,
-      1352,
+      1160,
       188
      ]
     },
@@ -10021,7 +10100,7 @@
      "text": "Victory:",
      "need_bind": "ui.rule",
      "rect_alt": [
-      81,
+      180,
       442,
       0,
       0
@@ -10045,7 +10124,7 @@
      "text_min_scale": 4,
      "need_bind": "ui.rule",
      "rect_alt": [
-      266,
+      330,
       441,
       0,
       0
@@ -10065,7 +10144,7 @@
      "text": "Defeat:",
      "need_bind": "ui.rule",
      "rect_alt": [
-      81,
+      180,
       512,
       0,
       0
@@ -10089,7 +10168,7 @@
      "text_min_scale": 4,
      "need_bind": "ui.rule",
      "rect_alt": [
-      266,
+      330,
       511,
       0,
       0
@@ -10108,9 +10187,9 @@
      "y_scale": 200,
      "need_bind": "ui.cmd",
      "rect_alt": [
-      63,
+      158,
       406,
-      1310,
+      1124,
       28
      ]
     },
@@ -10130,7 +10209,7 @@
      "y_scale": 200,
      "need_bind": "ui.cmd",
      "rect_alt": [
-      79,
+      178,
       402,
       0,
       0
@@ -10152,9 +10231,9 @@
      "y_scale": 200,
      "need_bind": "ui.cmd",
      "rect_alt": [
-      44,
+      140,
       438,
-      1352,
+      1160,
       92
      ]
     },
@@ -10174,7 +10253,7 @@
      "y_scale": 200,
      "need_bind": "ui.cmd",
      "rect_alt": [
-      53,
+      152,
       444,
       80,
       80
@@ -10201,12 +10280,11 @@
      "y_scale": 200,
      "need_bind": "ui.cmd",
      "rect_alt": [
-      172,
+      250,
       453,
       0,
       0
-     ],
-     "wrap_width_alt": 586
+     ]
     },
     {
      "type": "label",
@@ -10229,12 +10307,11 @@
      "y_scale": 200,
      "need_bind": "ui.cmd",
      "rect_alt": [
-      172,
+      250,
       498,
       0,
       0
-     ],
-     "wrap_width_alt": 582
+     ]
     },
     {
      "type": "label",
@@ -10255,7 +10332,7 @@
      "y_scale": 200,
      "need_bind": "ui.cmd",
      "rect_alt": [
-      804,
+      800,
       478,
       0,
       0
@@ -10282,7 +10359,7 @@
      "y_scale": 200,
      "need_bind": "ui.cmd",
      "rect_alt": [
-      892,
+      868,
       475,
       0,
       0
@@ -10307,7 +10384,7 @@
      "y_scale": 200,
      "need_bind": "ui.cmd",
      "rect_alt": [
-      1379,
+      1280,
       475,
       0,
       0
@@ -10324,7 +10401,7 @@
      "src_bind": "war.mapnext",
      "need_bind": "ui.mapany",
      "rect_alt": [
-      699,
+      700,
       1000,
       2,
       2
@@ -10366,7 +10443,7 @@
       "War"
      ],
      "rect_alt": [
-      368,
+      418,
       990,
       0,
       0
@@ -10392,7 +10469,7 @@
       "Units"
      ],
      "rect_alt": [
-      1072,
+      1022,
       992,
       0,
       0
@@ -10411,9 +10488,9 @@
      "frame": 0,
      "on_tap": "tab.war",
      "rect_alt": [
-      25,
+      124,
       943,
-      686,
+      588,
       112
      ]
     },
@@ -10430,9 +10507,9 @@
      "frame": 0,
      "on_tap": "tab.units",
      "rect_alt": [
-      729,
+      728,
       943,
-      686,
+      588,
       112
      ]
     }
@@ -10452,9 +10529,9 @@
      "bar_track": "#22000000",
      "bar_w": 6,
      "rect_alt": [
-      743,
+      740,
       192,
-      665,
+      570,
       680
      ]
     }
@@ -10534,9 +10611,9 @@
      "src": "module:fee:sprite/section/1194",
      "need_bind": "war.ready",
      "rect_alt": [
-      21,
+      27,
       18,
-      1391,
+      1386,
       28
      ]
     },
@@ -10554,7 +10631,7 @@
      "text": "Deployed",
      "need_bind": "war.ready",
      "rect_alt": [
-      41,
+      50,
       14,
       0,
       0
@@ -10574,7 +10651,7 @@
      "align": "left",
      "need_bind": "war.dmax.no",
      "rect_alt": [
-      196,
+      197,
       14,
       0,
       0
@@ -10596,7 +10673,7 @@
      "max_sep": "/",
      "need_bind": "war.dmax.ok",
      "rect_alt": [
-      196,
+      197,
       14,
       0,
       0
@@ -10619,7 +10696,7 @@
      "scroll": "u.list",
      "need_bind": "war.ready",
      "rect_alt": [
-      109,
+      110,
       48,
       605,
       96
@@ -10645,7 +10722,7 @@
      "scroll": "u.list",
      "need_bind": "war.ready",
      "rect_alt": [
-      106,
+      107,
       45,
       611,
       102
@@ -10670,7 +10747,7 @@
      "scroll": "u.list",
      "need_bind": "war.ready",
      "rect_alt": [
-      115,
+      116,
       53,
       104,
       86
@@ -10730,7 +10807,7 @@
      "scroll": "u.list",
      "need_bind": "war.ready",
      "rect_alt": [
-      233,
+      234,
       108,
       0,
       0
@@ -10816,7 +10893,7 @@
      "scroll": "u.list",
      "need_bind": "war.ready",
      "rect_alt": [
-      496,
+      497,
       66,
       0,
       0
@@ -10920,7 +10997,7 @@
      "scroll": "u.list",
      "need_bind": "war.ready",
      "rect_alt": [
-      698,
+      699,
       105,
       0,
       0
@@ -10947,7 +11024,7 @@
      "scroll": "u.list",
      "need_bind": "war.ready",
      "rect_alt": [
-      109,
+      110,
       48,
       605,
       96
@@ -10969,9 +11046,9 @@
      "scroll": "u.list",
      "need_bind": "war.bench",
      "rect_alt": [
-      23,
+      120,
       76,
-      1387,
+      1194,
       28
      ]
     },
@@ -10994,7 +11071,7 @@
      "scroll": "u.list",
      "need_bind": "war.bench",
      "rect_alt": [
-      43,
+      140,
       72,
       0,
       0
@@ -11078,7 +11155,7 @@
      "scroll": "u.list",
      "need_bind": "war.bench",
      "rect_alt": [
-      233,
+      234,
       117,
       0,
       0
@@ -11140,7 +11217,7 @@
      "scroll": "u.list",
      "need_bind": "war.bench",
      "rect_alt": [
-      698,
+      699,
       117,
       0,
       0
@@ -11196,7 +11273,7 @@
      "scroll": "u.list",
      "need_bind": "war.bench",
      "rect_alt": [
-      534,
+      535,
       117,
       0,
       0
@@ -11238,7 +11315,7 @@
       "War"
      ],
      "rect_alt": [
-      368,
+      369,
       992,
       0,
       0
@@ -11264,7 +11341,7 @@
       "Units"
      ],
      "rect_alt": [
-      1072,
+      1071,
       990,
       0,
       0
@@ -11283,9 +11360,9 @@
      "frame": 0,
      "on_tap": "tab.war",
      "rect_alt": [
-      25,
+      28,
       943,
-      686,
+      683,
       112
      ]
     },
@@ -11304,7 +11381,7 @@
      "rect_alt": [
       729,
       943,
-      686,
+      683,
       112
      ]
     }
@@ -11329,9 +11406,9 @@
      "bar_track": "#22000000",
      "bar_w": 6,
      "rect_alt": [
-      841,
+      768,
       248,
-      599,
+      672,
       658
      ]
     },
@@ -11350,9 +11427,9 @@
      "bar_track": "#22000000",
      "bar_w": 6,
      "rect_alt": [
-      732,
+      674,
       112,
-      487,
+      418,
       794
      ]
     },
@@ -11371,9 +11448,9 @@
      "bar_track": "#22000000",
      "bar_w": 6,
      "rect_alt": [
-      841,
+      768,
       470,
-      599,
+      672,
       436
      ]
     }
@@ -11406,9 +11483,9 @@
      "src": "module:fee:sprite/slab/1000x260/2462B0/92/85",
      "need_bind": "hub.ready.nomap",
      "rect_alt": [
-      137,
+      220,
       360,
-      1166,
+      1000,
       260
      ]
     },
@@ -11430,12 +11507,11 @@
      "text_min_scale": 5,
      "need_bind": "hub.ready.nomap",
      "rect_alt": [
-      187,
+      270,
       420,
       0,
       0
-     ],
-     "wrap_width_alt": 1086
+     ]
     },
     {
      "type": "label",
@@ -11453,12 +11529,11 @@
      "max_lines": 2,
      "need_bind": "hub.ready.nomap",
      "rect_alt": [
-      187,
+      270,
       485,
       0,
       0
-     ],
-     "wrap_width_alt": 1066
+     ]
     },
     {
      "type": "rect",
@@ -11507,7 +11582,13 @@
       52
      ],
      "src": "module:fee:hub/icon/Lueur",
-     "need_bind": "hub.ready"
+     "need_bind": "hub.ready",
+     "rect_alt": [
+      64,
+      26,
+      52,
+      52
+     ]
     },
     {
      "type": "label",
@@ -11525,7 +11606,13 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 5,
-     "need_bind": "hub.ready.area"
+     "need_bind": "hub.ready.area",
+     "rect_alt": [
+      130,
+      40,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -11539,7 +11626,13 @@
      "color": "#FFFFFFFF",
      "align": "left",
      "text": "Somniel",
-     "need_bind": "hub.ready.noarea"
+     "need_bind": "hub.ready.noarea",
+     "rect_alt": [
+      130,
+      40,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -11557,7 +11650,7 @@
      "max_lines": 1,
      "need_bind": "hub.ready.tod",
      "rect_alt": [
-      465,
+      444,
       48,
       0,
       0
@@ -11574,9 +11667,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/170x84/t0E224C",
      "need_bind": "hub.ready&som.ml0",
      "rect_alt": [
-      802,
+      734,
       10,
-      198,
+      170,
       84
      ]
     },
@@ -11591,9 +11684,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/170x84/t96EBE6",
      "need_bind": "hub.ready&som.ml0",
      "rect_alt": [
-      802,
+      734,
       10,
-      198,
+      170,
       84
      ]
     },
@@ -11611,7 +11704,7 @@
      "text": "Map",
      "need_bind": "hub.ready&som.ml0",
      "rect_alt": [
-      901,
+      819,
       41,
       0,
       0
@@ -11631,7 +11724,7 @@
      "text": "Map",
      "need_bind": "hub.ready&som.ml0.off",
      "rect_alt": [
-      901,
+      819,
       41,
       0,
       0
@@ -11651,9 +11744,9 @@
      "on_tap": "som.ml.0",
      "need_bind": "hub.ready",
      "rect_alt": [
-      802,
+      734,
       0,
-      205,
+      176,
       112
      ]
     },
@@ -11668,9 +11761,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/170x84/t0E224C",
      "need_bind": "hub.ready&som.ml1",
      "rect_alt": [
-      1009,
+      912,
       10,
-      198,
+      170,
       84
      ]
     },
@@ -11685,9 +11778,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/170x84/t96EBE6",
      "need_bind": "hub.ready&som.ml1",
      "rect_alt": [
-      1009,
+      912,
       10,
-      198,
+      170,
       84
      ]
     },
@@ -11705,7 +11798,7 @@
      "text": "People",
      "need_bind": "hub.ready&som.ml1",
      "rect_alt": [
-      1108,
+      997,
       41,
       0,
       0
@@ -11725,7 +11818,7 @@
      "text": "People",
      "need_bind": "hub.ready&som.ml1.off",
      "rect_alt": [
-      1108,
+      997,
       41,
       0,
       0
@@ -11745,9 +11838,9 @@
      "on_tap": "som.ml.1",
      "need_bind": "hub.ready",
      "rect_alt": [
-      1009,
+      912,
       0,
-      205,
+      176,
       112
      ]
     },
@@ -11762,9 +11855,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/170x84/t0E224C",
      "need_bind": "hub.ready&som.ml2",
      "rect_alt": [
-      1217,
+      1090,
       10,
-      198,
+      170,
       84
      ]
     },
@@ -11779,9 +11872,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/170x84/t96EBE6",
      "need_bind": "hub.ready&som.ml2",
      "rect_alt": [
-      1217,
+      1090,
       10,
-      198,
+      170,
       84
      ]
     },
@@ -11799,7 +11892,7 @@
      "text": "Legend",
      "need_bind": "hub.ready&som.ml2",
      "rect_alt": [
-      1316,
+      1175,
       41,
       0,
       0
@@ -11819,7 +11912,7 @@
      "text": "Legend",
      "need_bind": "hub.ready&som.ml2.off",
      "rect_alt": [
-      1316,
+      1175,
       41,
       0,
       0
@@ -11839,9 +11932,9 @@
      "on_tap": "som.ml.2",
      "need_bind": "hub.ready",
      "rect_alt": [
-      1217,
+      1090,
       0,
-      205,
+      176,
       112
      ]
     },
@@ -11856,9 +11949,9 @@
      "src": "module:fee:sprite/slab/716x804/2462B0/85/100",
      "need_bind": "som.mapv0",
      "rect_alt": [
-      4,
+      48,
       110,
-      833,
+      716,
       804
      ]
     },
@@ -11875,9 +11968,9 @@
      "frame": 0,
      "need_bind": "som.mapv0",
      "rect_alt": [
-      10,
+      54,
       116,
-      820,
+      704,
       792
      ]
     },
@@ -11901,9 +11994,9 @@
      "view_idle_ms": 8000,
      "need_bind": "som.mapv0",
      "rect_alt": [
-      10,
+      54,
       116,
-      820,
+      704,
       792
      ]
     },
@@ -11920,9 +12013,9 @@
      "frame": 0,
      "need_bind": "som.mapv0",
      "rect_alt": [
-      10,
+      54,
       114,
-      820,
+      704,
       2
      ]
     },
@@ -11939,9 +12032,9 @@
      "frame": 0,
      "need_bind": "som.mapv0",
      "rect_alt": [
-      10,
+      54,
       908,
-      820,
+      704,
       2
      ]
     },
@@ -11956,9 +12049,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/180x80/t0E224C",
      "need_bind": "som.mapv0&vc.som-map",
      "rect_alt": [
-      601,
+      562,
       812,
-      210,
+      180,
       80
      ]
     },
@@ -11973,9 +12066,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/180x80/t96B6E8",
      "need_bind": "som.mapv0&vc.som-map",
      "rect_alt": [
-      601,
+      562,
       812,
-      210,
+      180,
       80
      ]
     },
@@ -11993,7 +12086,7 @@
      "text": "Reset",
      "need_bind": "som.mapv0&vc.som-map",
      "rect_alt": [
-      706,
+      652,
       842,
       0,
       0
@@ -12013,9 +12106,9 @@
      "on_tap": "reset.som-map",
      "need_bind": "som.mapv0&vc.som-map",
      "rect_alt": [
-      589,
+      552,
       796,
-      234,
+      200,
       112
      ]
     },
@@ -12036,11 +12129,12 @@
      "max_lines": 2,
      "need_bind": "hub.ready.money&som.ml0",
      "rect_alt": [
-      1428,
+      1295,
       125,
       0,
       0
-     ]
+     ],
+     "wrap_width_alt": 522
     },
     {
      "type": "label",
@@ -12059,11 +12153,12 @@
      "max_lines": 1,
      "need_bind": "hub.ready.money&som.ml0",
      "rect_alt": [
-      1428,
+      1295,
       205,
       0,
       0
-     ]
+     ],
+     "wrap_width_alt": 522
     },
     {
      "type": "label",
@@ -12081,7 +12176,7 @@
      "max_lines": 2,
      "need_bind": "som.ml0&hub.nopeople",
      "rect_alt": [
-      1138,
+      1024,
       275,
       0,
       0
@@ -12105,9 +12200,9 @@
      "scroll": "som.pr",
      "need_bind": "som.ml0&hub.ready",
      "rect_alt": [
-      848,
+      821,
       254,
-      580,
+      500,
       88
      ]
     },
@@ -12128,9 +12223,9 @@
      "scroll": "som.pr",
      "need_bind": "som.ml0&hub.ready",
      "rect_alt": [
-      848,
+      821,
       254,
-      580,
+      500,
       88
      ]
     },
@@ -12151,7 +12246,7 @@
      "scroll": "som.pr",
      "need_bind": "som.ml0&hub.ready",
      "rect_alt": [
-      858,
+      831,
       280,
       36,
       36
@@ -12182,12 +12277,11 @@
      "scroll": "som.pr",
      "need_bind": "som.ml0&hub.ready",
      "rect_alt": [
-      902,
+      875,
       287,
       0,
       0
-     ],
-     "wrap_width_alt": 450
+     ]
     },
     {
      "type": "value",
@@ -12210,7 +12304,7 @@
      "scroll": "som.pr",
      "need_bind": "som.ml0&hub.ready",
      "rect_alt": [
-      1410,
+      1303,
       287,
       0,
       0
@@ -12233,9 +12327,9 @@
      "scroll": "som.pr",
      "need_bind": "som.ml0&hub.ready",
      "rect_alt": [
-      844,
+      818,
       251,
-      588,
+      506,
       94
      ]
     },
@@ -12256,7 +12350,7 @@
      "scroll": "som.pr",
      "need_bind": "som.ml0&hub.ready",
      "rect_alt": [
-      862,
+      835,
       266,
       64,
       64
@@ -12286,12 +12380,11 @@
      "scroll": "som.pr",
      "need_bind": "som.ml0&hub.ready",
      "rect_alt": [
-      971,
+      927,
       287,
       0,
       0
-     ],
-     "wrap_width_alt": 410
+     ]
     },
     {
      "type": "image",
@@ -12310,7 +12403,7 @@
      "scroll": "som.pr",
      "need_bind": "som.ml0&hub.ready",
      "rect_alt": [
-      1374,
+      1267,
       278,
       40,
       40
@@ -12335,9 +12428,9 @@
      "scroll": "som.pr",
      "need_bind": "som.ml0&hub.ready",
      "rect_alt": [
-      848,
+      821,
       254,
-      580,
+      500,
       88
      ]
     },
@@ -12352,9 +12445,9 @@
      "src": "module:fee:sprite/slab/622x698/2462B0/85/100",
      "need_bind": "som.mapv1",
      "rect_alt": [
-      4,
+      48,
       110,
-      723,
+      622,
       698
      ]
     },
@@ -12371,9 +12464,9 @@
      "frame": 0,
      "need_bind": "som.mapv1",
      "rect_alt": [
-      10,
+      54,
       116,
-      710,
+      610,
       686
      ]
     },
@@ -12397,9 +12490,9 @@
      "view_idle_ms": 8000,
      "need_bind": "som.mapv1",
      "rect_alt": [
-      10,
+      54,
       116,
-      710,
+      610,
       686
      ]
     },
@@ -12416,9 +12509,9 @@
      "frame": 0,
      "need_bind": "som.mapv1",
      "rect_alt": [
-      10,
+      54,
       114,
-      710,
+      610,
       2
      ]
     },
@@ -12435,9 +12528,9 @@
      "frame": 0,
      "need_bind": "som.mapv1",
      "rect_alt": [
-      10,
+      54,
       802,
-      710,
+      610,
       2
      ]
     },
@@ -12452,9 +12545,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/180x80/t0E224C",
      "need_bind": "som.mapv1&vc.som-mapn",
      "rect_alt": [
-      492,
+      468,
       706,
-      209,
+      180,
       80
      ]
     },
@@ -12469,9 +12562,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/180x80/t96B6E8",
      "need_bind": "som.mapv1&vc.som-mapn",
      "rect_alt": [
-      492,
+      468,
       706,
-      209,
+      180,
       80
      ]
     },
@@ -12489,7 +12582,7 @@
      "text": "Reset",
      "need_bind": "som.mapv1&vc.som-mapn",
      "rect_alt": [
-      596,
+      558,
       736,
       0,
       0
@@ -12509,9 +12602,9 @@
      "on_tap": "reset.som-mapn",
      "need_bind": "som.mapv1&vc.som-mapn",
      "rect_alt": [
-      480,
+      458,
       690,
-      233,
+      200,
       112
      ]
     },
@@ -12526,9 +12619,9 @@
      "src": "module:fee:sprite/slab/610x90/2462B0/92/80",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      10,
+      54,
       816,
-      710,
+      610,
       90
      ]
     },
@@ -12543,7 +12636,13 @@
      "src_bind": "hub.s.face",
      "hide_bind": "hub.s.hasface",
      "keep_min": 1,
-     "need_bind": "som.ml1&hub.hassel"
+     "need_bind": "som.ml1&hub.hassel",
+     "rect_alt": [
+      70,
+      826,
+      70,
+      70
+     ]
     },
     {
      "type": "label",
@@ -12563,7 +12662,7 @@
      "text_min_scale": 5,
      "need_bind": "som.ml1&hub.hassel",
      "rect_alt": [
-      126,
+      154,
       841,
       0,
       0
@@ -12587,7 +12686,7 @@
      "max_lines": 1,
      "need_bind": "som.ml1&hub.hassel",
      "rect_alt": [
-      394,
+      384,
       846,
       0,
       0
@@ -12614,7 +12713,7 @@
      "text_min_scale": 4,
      "need_bind": "som.ml1&hub.hassel",
      "rect_alt": [
-      394,
+      384,
       846,
       0,
       0
@@ -12633,7 +12732,7 @@
      "keep_min": 1,
      "need_bind": "som.ml1&hub.hassel",
      "rect_alt": [
-      643,
+      604,
       843,
       36,
       36
@@ -12656,7 +12755,12 @@
      "fit_text": true,
      "text_min_scale": 4,
      "need_bind": "som.ml1&hub.nosel",
-     "wrap_width_alt": 662
+     "rect_alt": [
+      78,
+      846,
+      0,
+      0
+     ]
     },
     {
      "type": "label",
@@ -12674,12 +12778,11 @@
      "max_lines": 2,
      "need_bind": "som.ml1&hub.nopeople",
      "rect_alt": [
-      974,
+      883,
       275,
       0,
       0
-     ],
-     "wrap_width_alt": 466
+     ]
     },
     {
      "type": "image",
@@ -12699,9 +12802,9 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      739,
+      680,
       144,
-      473,
+      406,
       60
      ]
     },
@@ -12722,9 +12825,9 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      739,
+      680,
       144,
-      473,
+      406,
       60
      ]
     },
@@ -12745,7 +12848,7 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      749,
+      690,
       156,
       36,
       36
@@ -12776,12 +12879,11 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      793,
+      734,
       163,
       0,
       0
-     ],
-     "wrap_width_alt": 343
+     ]
     },
     {
      "type": "value",
@@ -12804,7 +12906,7 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      1191,
+      1068,
       163,
       0,
       0
@@ -12827,9 +12929,9 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      739,
+      680,
       120,
-      473,
+      406,
       102
      ]
     },
@@ -12850,9 +12952,9 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      735,
+      677,
       117,
-      481,
+      412,
       108
      ]
     },
@@ -12873,7 +12975,7 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      747,
+      688,
       132,
       66,
       66
@@ -12903,12 +13005,11 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      825,
+      766,
       151,
       0,
       0
-     ],
-     "wrap_width_alt": 337
+     ]
     },
     {
      "type": "image",
@@ -12927,7 +13028,7 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      1172,
+      1050,
       147,
       28,
       28
@@ -12954,9 +13055,9 @@
      "scroll": "som.pc",
      "need_bind": "som.ml1&hub.ready",
      "rect_alt": [
-      739,
+      680,
       120,
-      473,
+      406,
       90
      ]
     },
@@ -12971,9 +13072,9 @@
      "src": "module:fee:sprite/slab/716x804/2462B0/85/100",
      "need_bind": "som.mapv2",
      "rect_alt": [
-      4,
+      48,
       110,
-      833,
+      716,
       804
      ]
     },
@@ -12990,9 +13091,9 @@
      "frame": 0,
      "need_bind": "som.mapv2",
      "rect_alt": [
-      10,
+      54,
       116,
-      820,
+      704,
       792
      ]
     },
@@ -13016,9 +13117,9 @@
      "view_idle_ms": 8000,
      "need_bind": "som.mapv2",
      "rect_alt": [
-      10,
+      54,
       116,
-      820,
+      704,
       792
      ]
     },
@@ -13035,9 +13136,9 @@
      "frame": 0,
      "need_bind": "som.mapv2",
      "rect_alt": [
-      10,
+      54,
       114,
-      820,
+      704,
       2
      ]
     },
@@ -13054,9 +13155,9 @@
      "frame": 0,
      "need_bind": "som.mapv2",
      "rect_alt": [
-      10,
+      54,
       908,
-      820,
+      704,
       2
      ]
     },
@@ -13071,9 +13172,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/180x80/t0E224C",
      "need_bind": "som.mapv2&vc.som-mapl",
      "rect_alt": [
-      601,
+      562,
       812,
-      210,
+      180,
       80
      ]
     },
@@ -13088,9 +13189,9 @@
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/180x80/t96B6E8",
      "need_bind": "som.mapv2&vc.som-mapl",
      "rect_alt": [
-      601,
+      562,
       812,
-      210,
+      180,
       80
      ]
     },
@@ -13108,7 +13209,7 @@
      "text": "Reset",
      "need_bind": "som.mapv2&vc.som-mapl",
      "rect_alt": [
-      706,
+      652,
       842,
       0,
       0
@@ -13128,9 +13229,9 @@
      "on_tap": "reset.som-mapl",
      "need_bind": "som.mapv2&vc.som-mapl",
      "rect_alt": [
-      589,
+      552,
       796,
-      234,
+      200,
       112
      ]
     },
@@ -13145,9 +13246,9 @@
      "src": "module:fee:sprite/section/492",
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      853,
+      778,
       138,
-      573,
+      492,
       28
      ]
     },
@@ -13165,7 +13266,7 @@
      "text": "Markers",
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      873,
+      798,
       134,
       0,
       0
@@ -13185,7 +13286,7 @@
      "align": "right",
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      1414,
+      1258,
       138,
       0,
       0
@@ -13207,7 +13308,7 @@
      "repeat_row_dy": 58,
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      882,
+      790,
       182,
       44,
       44
@@ -13236,7 +13337,7 @@
      "repeat_row_dy": 58,
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      932,
+      840,
       193,
       0,
       0
@@ -13253,9 +13354,9 @@
      "src": "module:fee:sprite/section/492",
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      853,
+      778,
       436,
-      573,
+      492,
       28
      ]
     },
@@ -13273,7 +13374,7 @@
      "text": "Facilities",
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      873,
+      798,
       432,
       0,
       0
@@ -13293,7 +13394,7 @@
      "align": "right",
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      1414,
+      1258,
       436,
       0,
       0
@@ -13313,7 +13414,7 @@
      "text": "No facilities on this map",
      "need_bind": "som.ml2&hub.nofac",
      "rect_alt": [
-      876,
+      798,
       505,
       0,
       0
@@ -13334,7 +13435,7 @@
      "scroll": "som.lf",
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      871,
+      793,
       480,
       44,
       44
@@ -13362,11 +13463,12 @@
      "scroll": "som.lf",
      "need_bind": "som.ml2&hub.ready",
      "rect_alt": [
-      932,
+      853,
       491,
       0,
       0
-     ]
+     ],
+     "wrap_width_alt": 557
     },
     {
      "type": "image",
@@ -13379,7 +13481,7 @@
      "src_bind": "hub.mapnext",
      "need_bind": "hub.ready",
      "rect_alt": [
-      699,
+      644,
       1000,
       2,
       2
@@ -13421,7 +13523,7 @@
       "War"
      ],
      "rect_alt": [
-      368,
+      362,
       990,
       0,
       0
@@ -13447,7 +13549,7 @@
       "Units"
      ],
      "rect_alt": [
-      1072,
+      966,
       992,
       0,
       0
@@ -13466,9 +13568,9 @@
      "frame": 0,
      "on_tap": "tab.war",
      "rect_alt": [
-      25,
+      68,
       943,
-      686,
+      588,
       112
      ]
     },
@@ -13485,9 +13587,9 @@
      "frame": 0,
      "on_tap": "tab.units",
      "rect_alt": [
-      729,
+      672,
       943,
-      686,
+      588,
       112
      ]
     }
@@ -13511,9 +13613,9 @@
      "bar_track": "#22000000",
      "bar_w": 6,
      "rect_alt": [
-      701,
+      745,
       14,
-      739,
+      695,
       892
      ]
     }
@@ -13546,9 +13648,9 @@
      "src": "module:fee:sprite/slab/1000x260/2462B0/92/85",
      "need_bind": "gmap.ready.nodata",
      "rect_alt": [
-      137,
+      220,
       360,
-      1166,
+      1000,
       260
      ]
     },
@@ -13570,12 +13672,11 @@
      "text_min_scale": 5,
      "need_bind": "gmap.ready.nodata",
      "rect_alt": [
-      196,
+      270,
       420,
       0,
       0
-     ],
-     "wrap_width_alt": 996
+     ]
     },
     {
      "type": "label",
@@ -13593,12 +13694,11 @@
      "max_lines": 2,
      "need_bind": "gmap.ready.nodata",
      "rect_alt": [
-      187,
+      270,
       485,
       0,
       0
-     ],
-     "wrap_width_alt": 1066
+     ]
     },
     {
      "type": "image",
@@ -13611,9 +13711,9 @@
      "src": "module:fee:sprite/panel/textures/WdwContent/560x640/a95",
      "need_bind": "gmap.hasdata",
      "rect_alt": [
-      25,
+      165,
       20,
-      653,
+      560,
       640
      ]
     },
@@ -13630,9 +13730,9 @@
      "frame": 0,
      "need_bind": "gmap.hasdata",
      "rect_alt": [
-      49,
+      185,
       40,
-      606,
+      520,
       50
      ]
     },
@@ -13647,9 +13747,9 @@
      "src_bind": "gmap.chapter.thumb",
      "need_bind": "gmap.hasdata",
      "rect_alt": [
-      84,
+      215,
       186,
-      536,
+      460,
       230
      ]
     },
@@ -13667,7 +13767,7 @@
      "text": "Victory:",
      "need_bind": "gmap.hasdata.rule",
      "rect_alt": [
-      61,
+      201,
       454,
       0,
       0
@@ -13691,7 +13791,7 @@
      "text_min_scale": 4,
      "need_bind": "gmap.hasdata.rule",
      "rect_alt": [
-      207,
+      331,
       453,
       0,
       0
@@ -13711,7 +13811,7 @@
      "text": "Defeat:",
      "need_bind": "gmap.hasdata.rule",
      "rect_alt": [
-      61,
+      201,
       546,
       0,
       0
@@ -13735,7 +13835,7 @@
      "text_min_scale": 4,
      "need_bind": "gmap.hasdata.rule",
      "rect_alt": [
-      207,
+      331,
       545,
       0,
       0
@@ -13759,7 +13859,7 @@
      "text_min_scale": 4,
      "need_bind": "gmap.hasdata",
      "rect_alt": [
-      352,
+      445,
       51,
       0,
       0
@@ -13784,12 +13884,11 @@
      "text_min_scale": 5,
      "need_bind": "gmap.hasdata",
      "rect_alt": [
-      61,
+      201,
       110,
       0,
       0
-     ],
-     "wrap_width_alt": 593
+     ]
     },
     {
      "type": "label",
@@ -13806,7 +13905,13 @@
      "wrap_width": 530,
      "max_lines": 2,
      "color_markup": true,
-     "need_bind": "gmap.hasdata.sk"
+     "need_bind": "gmap.hasdata.sk",
+     "rect_alt": [
+      181,
+      680,
+      0,
+      0
+     ]
     },
     {
      "type": "image",
@@ -13819,9 +13924,9 @@
      "src": "module:fee:sprite/slab/620x140/2462B0/90/75",
      "need_bind": "gmap.hasdata.none",
      "rect_alt": [
-      708,
+      751,
       20,
-      722,
+      620,
       140
      ]
     },
@@ -13841,12 +13946,11 @@
      "max_lines": 2,
      "need_bind": "gmap.hasdata.none",
      "rect_alt": [
-      738,
+      781,
       75,
       0,
       0
-     ],
-     "wrap_width_alt": 672
+     ]
     },
     {
      "type": "image",
@@ -13863,9 +13967,9 @@
      "scroll": "gmap.list",
      "need_bind": "gmap.hasdata.any",
      "rect_alt": [
-      708,
+      773,
       20,
-      720,
+      620,
       140
      ]
     },
@@ -13891,7 +13995,7 @@
      "scroll": "gmap.list",
      "need_bind": "gmap.hasdata.any",
      "rect_alt": [
-      738,
+      803,
       42,
       0,
       0
@@ -13919,12 +14023,11 @@
      "scroll": "gmap.list",
      "need_bind": "gmap.hasdata.any",
      "rect_alt": [
-      738,
+      803,
       79,
       0,
       0
-     ],
-     "wrap_width_alt": 662
+     ]
     },
     {
      "type": "label",
@@ -13948,12 +14051,11 @@
      "scroll": "gmap.list",
      "need_bind": "gmap.hasdata.any",
      "rect_alt": [
-      738,
+      803,
       117,
       0,
       0
-     ],
-     "wrap_width_alt": 542
+     ]
     },
     {
      "type": "value",
@@ -13974,7 +14076,7 @@
      "scroll": "gmap.list",
      "need_bind": "gmap.hasdata.any",
      "rect_alt": [
-      1406,
+      1369,
       122,
       0,
       0
@@ -14016,7 +14118,7 @@
       "War"
      ],
      "rect_alt": [
-      368,
+      459,
       990,
       0,
       0
@@ -14042,7 +14144,7 @@
       "Units"
      ],
      "rect_alt": [
-      1072,
+      1063,
       992,
       0,
       0
@@ -14061,9 +14163,9 @@
      "frame": 0,
      "on_tap": "tab.war",
      "rect_alt": [
-      25,
+      165,
       943,
-      686,
+      588,
       112
      ]
     },
@@ -14080,9 +14182,9 @@
      "frame": 0,
      "on_tap": "tab.units",
      "rect_alt": [
-      729,
+      769,
       943,
-      686,
+      588,
       112
      ]
     }
@@ -14160,13 +14262,7 @@
       88
      ],
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/120x88/t0E224C",
-     "need_bind": "roster.filter0",
-     "rect_alt": [
-      20,
-      10,
-      120,
-      88
-     ]
+     "need_bind": "roster.filter0"
     },
     {
      "type": "image",
@@ -14177,13 +14273,7 @@
       88
      ],
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/120x88/t96EBE6",
-     "need_bind": "roster.filter0",
-     "rect_alt": [
-      20,
-      10,
-      120,
-      88
-     ]
+     "need_bind": "roster.filter0"
     },
     {
      "type": "label",
@@ -14197,13 +14287,7 @@
      "color": "#FF96EBE6",
      "align": "center",
      "text": "All",
-     "need_bind": "roster.filter0",
-     "rect_alt": [
-      80,
-      45,
-      0,
-      0
-     ]
+     "need_bind": "roster.filter0"
     },
     {
      "type": "label",
@@ -14217,13 +14301,7 @@
      "color": "#FFFFFFFF",
      "align": "center",
      "text": "All",
-     "need_bind": "roster.filter0.off",
-     "rect_alt": [
-      80,
-      45,
-      0,
-      0
-     ]
+     "need_bind": "roster.filter0.off"
     },
     {
      "type": "rect",
@@ -14236,13 +14314,7 @@
      "bg": "#00000000",
      "color": "#00000000",
      "frame": 0,
-     "on_tap": "roster.filter0",
-     "rect_alt": [
-      10,
-      0,
-      139,
-      112
-     ]
+     "on_tap": "roster.filter0"
     },
     {
      "type": "image",
@@ -14253,13 +14325,7 @@
       88
      ],
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/206x88/t0E224C",
-     "need_bind": "roster.filter1",
-     "rect_alt": [
-      156,
-      10,
-      240,
-      88
-     ]
+     "need_bind": "roster.filter1"
     },
     {
      "type": "image",
@@ -14270,13 +14336,7 @@
       88
      ],
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/206x88/t96EBE6",
-     "need_bind": "roster.filter1",
-     "rect_alt": [
-      156,
-      10,
-      240,
-      88
-     ]
+     "need_bind": "roster.filter1"
     },
     {
      "type": "image",
@@ -14286,13 +14346,7 @@
       44,
       44
      ],
-     "src": "module:fee:sprite/icon/weapon/Sword/44",
-     "rect_alt": [
-      174,
-      32,
-      44,
-      44
-     ]
+     "src": "module:fee:sprite/icon/weapon/Sword/44"
     },
     {
      "type": "label",
@@ -14306,13 +14360,7 @@
      "color": "#FF96EBE6",
      "align": "center",
      "text": "Sword",
-     "need_bind": "roster.filter1",
-     "rect_alt": [
-      303,
-      45,
-      0,
-      0
-     ]
+     "need_bind": "roster.filter1"
     },
     {
      "type": "label",
@@ -14326,13 +14374,7 @@
      "color": "#FFFFFFFF",
      "align": "center",
      "text": "Sword",
-     "need_bind": "roster.filter1.off",
-     "rect_alt": [
-      303,
-      45,
-      0,
-      0
-     ]
+     "need_bind": "roster.filter1.off"
     },
     {
      "type": "rect",
@@ -14345,13 +14387,7 @@
      "bg": "#00000000",
      "color": "#00000000",
      "frame": 0,
-     "on_tap": "roster.filter1",
-     "rect_alt": [
-      156,
-      0,
-      240,
-      112
-     ]
+     "on_tap": "roster.filter1"
     },
     {
      "type": "image",
@@ -14362,13 +14398,7 @@
       88
      ],
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/206x88/t0E224C",
-     "need_bind": "roster.filter2",
-     "rect_alt": [
-      403,
-      10,
-      240,
-      88
-     ]
+     "need_bind": "roster.filter2"
     },
     {
      "type": "image",
@@ -14379,13 +14409,7 @@
       88
      ],
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/206x88/t96EBE6",
-     "need_bind": "roster.filter2",
-     "rect_alt": [
-      403,
-      10,
-      240,
-      88
-     ]
+     "need_bind": "roster.filter2"
     },
     {
      "type": "image",
@@ -14395,13 +14419,7 @@
       44,
       44
      ],
-     "src": "module:fee:sprite/icon/weapon/Lance/44",
-     "rect_alt": [
-      421,
-      32,
-      44,
-      44
-     ]
+     "src": "module:fee:sprite/icon/weapon/Lance/44"
     },
     {
      "type": "label",
@@ -14415,13 +14433,7 @@
      "color": "#FF96EBE6",
      "align": "center",
      "text": "Lance",
-     "need_bind": "roster.filter2",
-     "rect_alt": [
-      550,
-      45,
-      0,
-      0
-     ]
+     "need_bind": "roster.filter2"
     },
     {
      "type": "label",
@@ -14435,13 +14447,7 @@
      "color": "#FFFFFFFF",
      "align": "center",
      "text": "Lance",
-     "need_bind": "roster.filter2.off",
-     "rect_alt": [
-      550,
-      45,
-      0,
-      0
-     ]
+     "need_bind": "roster.filter2.off"
     },
     {
      "type": "rect",
@@ -14454,13 +14460,7 @@
      "bg": "#00000000",
      "color": "#00000000",
      "frame": 0,
-     "on_tap": "roster.filter2",
-     "rect_alt": [
-      403,
-      0,
-      240,
-      112
-     ]
+     "on_tap": "roster.filter2"
     },
     {
      "type": "image",
@@ -14471,13 +14471,7 @@
       88
      ],
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/206x88/t0E224C",
-     "need_bind": "roster.filter3",
-     "rect_alt": [
-      650,
-      10,
-      240,
-      88
-     ]
+     "need_bind": "roster.filter3"
     },
     {
      "type": "image",
@@ -14488,13 +14482,7 @@
       88
      ],
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/206x88/t96EBE6",
-     "need_bind": "roster.filter3",
-     "rect_alt": [
-      650,
-      10,
-      240,
-      88
-     ]
+     "need_bind": "roster.filter3"
     },
     {
      "type": "image",
@@ -14504,13 +14492,7 @@
       44,
       44
      ],
-     "src": "module:fee:sprite/icon/weapon/Ax/44",
-     "rect_alt": [
-      668,
-      32,
-      44,
-      44
-     ]
+     "src": "module:fee:sprite/icon/weapon/Ax/44"
     },
     {
      "type": "label",
@@ -14524,13 +14506,7 @@
      "color": "#FF96EBE6",
      "align": "center",
      "text": "Axe",
-     "need_bind": "roster.filter3",
-     "rect_alt": [
-      797,
-      45,
-      0,
-      0
-     ]
+     "need_bind": "roster.filter3"
     },
     {
      "type": "label",
@@ -14544,13 +14520,7 @@
      "color": "#FFFFFFFF",
      "align": "center",
      "text": "Axe",
-     "need_bind": "roster.filter3.off",
-     "rect_alt": [
-      797,
-      45,
-      0,
-      0
-     ]
+     "need_bind": "roster.filter3.off"
     },
     {
      "type": "rect",
@@ -14563,13 +14533,7 @@
      "bg": "#00000000",
      "color": "#00000000",
      "frame": 0,
-     "on_tap": "roster.filter3",
-     "rect_alt": [
-      650,
-      0,
-      240,
-      112
-     ]
+     "on_tap": "roster.filter3"
     },
     {
      "type": "image",
@@ -14580,13 +14544,7 @@
       88
      ],
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/206x88/t0E224C",
-     "need_bind": "roster.filter4",
-     "rect_alt": [
-      897,
-      10,
-      240,
-      88
-     ]
+     "need_bind": "roster.filter4"
     },
     {
      "type": "image",
@@ -14597,13 +14555,7 @@
       88
      ],
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/206x88/t96EBE6",
-     "need_bind": "roster.filter4",
-     "rect_alt": [
-      897,
-      10,
-      240,
-      88
-     ]
+     "need_bind": "roster.filter4"
     },
     {
      "type": "image",
@@ -14613,13 +14565,7 @@
       44,
       44
      ],
-     "src": "module:fee:sprite/icon/weapon/Bow/44",
-     "rect_alt": [
-      915,
-      32,
-      44,
-      44
-     ]
+     "src": "module:fee:sprite/icon/weapon/Bow/44"
     },
     {
      "type": "label",
@@ -14633,13 +14579,7 @@
      "color": "#FF96EBE6",
      "align": "center",
      "text": "Bow",
-     "need_bind": "roster.filter4",
-     "rect_alt": [
-      1044,
-      45,
-      0,
-      0
-     ]
+     "need_bind": "roster.filter4"
     },
     {
      "type": "label",
@@ -14653,13 +14593,7 @@
      "color": "#FFFFFFFF",
      "align": "center",
      "text": "Bow",
-     "need_bind": "roster.filter4.off",
-     "rect_alt": [
-      1044,
-      45,
-      0,
-      0
-     ]
+     "need_bind": "roster.filter4.off"
     },
     {
      "type": "rect",
@@ -14672,13 +14606,7 @@
      "bg": "#00000000",
      "color": "#00000000",
      "frame": 0,
-     "on_tap": "roster.filter4",
-     "rect_alt": [
-      897,
-      0,
-      240,
-      112
-     ]
+     "on_tap": "roster.filter4"
     },
     {
      "type": "image",
@@ -14689,13 +14617,7 @@
       88
      ],
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/172x88/t0E224C",
-     "need_bind": "roster.filter5",
-     "rect_alt": [
-      1144,
-      10,
-      201,
-      88
-     ]
+     "need_bind": "roster.filter5"
     },
     {
      "type": "image",
@@ -14706,13 +14628,7 @@
       88
      ],
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/172x88/t96EBE6",
-     "need_bind": "roster.filter5",
-     "rect_alt": [
-      1144,
-      10,
-      201,
-      88
-     ]
+     "need_bind": "roster.filter5"
     },
     {
      "type": "label",
@@ -14726,13 +14642,7 @@
      "color": "#FF96EBE6",
      "align": "center",
      "text": "No ring",
-     "need_bind": "roster.filter5",
-     "rect_alt": [
-      1244,
-      45,
-      0,
-      0
-     ]
+     "need_bind": "roster.filter5"
     },
     {
      "type": "label",
@@ -14746,13 +14656,7 @@
      "color": "#FFFFFFFF",
      "align": "center",
      "text": "No ring",
-     "need_bind": "roster.filter5.off",
-     "rect_alt": [
-      1244,
-      45,
-      0,
-      0
-     ]
+     "need_bind": "roster.filter5.off"
     },
     {
      "type": "rect",
@@ -14765,13 +14669,7 @@
      "bg": "#00000000",
      "color": "#00000000",
      "frame": 0,
-     "on_tap": "roster.filter5",
-     "rect_alt": [
-      1144,
-      0,
-      201,
-      112
-     ]
+     "on_tap": "roster.filter5"
     },
     {
      "type": "image",
@@ -14841,7 +14739,7 @@
      "scroll": "r.list",
      "need_bind": "roster.ready",
      "rect_alt": [
-      49,
+      116,
       117,
       104,
       86
@@ -14901,7 +14799,7 @@
      "scroll": "r.list",
      "need_bind": "roster.ready",
      "rect_alt": [
-      167,
+      234,
       172,
       0,
       0
@@ -14927,7 +14825,7 @@
      "scroll": "r.list",
      "need_bind": "roster.ready",
      "rect_alt": [
-      430,
+      497,
       130,
       0,
       0
@@ -15006,7 +14904,7 @@
      "scroll": "r.list",
      "need_bind": "roster.ready",
      "rect_alt": [
-      426,
+      493,
       170,
       30,
       30
@@ -15031,7 +14929,7 @@
      "scroll": "r.list",
      "need_bind": "roster.ready",
      "rect_alt": [
-      539,
+      537,
       176,
       154,
       18
@@ -15145,14 +15043,7 @@
      "color_markup": true,
      "wrap_width": 880,
      "max_lines": 1,
-     "need_bind": "roster.hasunit",
-     "rect_alt": [
-      133,
-      45,
-      0,
-      0
-     ],
-     "wrap_width_alt": 899
+     "need_bind": "roster.hasunit"
     },
     {
      "type": "image",
@@ -15163,13 +15054,7 @@
       818
      ],
      "src": "module:fee:sprite/column/420x818",
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      0,
-      112,
-      487,
-      818
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "label",
@@ -15187,8 +15072,7 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 4,
-     "need_bind": "roster.p0",
-     "wrap_width_alt": 447
+     "need_bind": "roster.p0"
     },
     {
      "type": "label",
@@ -15216,13 +15100,7 @@
      "text_scale": 5,
      "color": "#FFFFFFFF",
      "align": "right",
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      128,
-      171,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "label",
@@ -15236,13 +15114,7 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Mov",
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      162,
-      176,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "value",
@@ -15256,13 +15128,7 @@
      "text_scale": 5,
      "color": "#FFFFFFFF",
      "align": "right",
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      274,
-      171,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "label",
@@ -15318,13 +15184,7 @@
       16
      ],
      "src_bind": "roster.s.hpimg2",
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      21,
-      280,
-      443,
-      16
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "image",
@@ -15335,13 +15195,7 @@
       220
      ],
      "src_bind": "roster.s.plate2",
-     "need_bind": "roster.p0.bust",
-     "rect_alt": [
-      21,
-      676,
-      443,
-      220
-     ]
+     "need_bind": "roster.p0.bust"
     },
     {
      "type": "image",
@@ -15352,13 +15206,7 @@
       28
      ],
      "src": "module:fee:sprite/section/376",
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      21,
-      320,
-      438,
-      28
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "label",
@@ -15372,13 +15220,7 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Combat Stats",
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      41,
-      316,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "label",
@@ -15392,13 +15234,7 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Ph Atk",
-     "need_bind": "roster.p0.ph",
-     "rect_alt": [
-      31,
-      354,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0.ph"
     },
     {
      "type": "label",
@@ -15412,13 +15248,7 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Mag Atk",
-     "need_bind": "roster.p0.mg",
-     "rect_alt": [
-      31,
-      354,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0.mg"
     },
     {
      "type": "value",
@@ -15432,13 +15262,7 @@
      "text_scale": 5,
      "color": "#FFFFFFFF",
      "align": "right",
-     "need_bind": "roster.p0.ok",
-     "rect_alt": [
-      238,
-      349,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0.ok"
     },
     {
      "type": "label",
@@ -15452,13 +15276,7 @@
      "color": "#FFD4E2F3",
      "align": "right",
      "text": "-",
-     "need_bind": "roster.p0.na",
-     "rect_alt": [
-      238,
-      349,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0.na"
     },
     {
      "type": "label",
@@ -15486,13 +15304,7 @@
      "text_scale": 5,
      "color": "#FF6EDEFF",
      "align": "right",
-     "need_bind": "roster.p0.ok",
-     "rect_alt": [
-      239,
-      385,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0.ok"
     },
     {
      "type": "label",
@@ -15506,13 +15318,7 @@
      "color": "#FFD4E2F3",
      "align": "right",
      "text": "-",
-     "need_bind": "roster.p0.na",
-     "rect_alt": [
-      239,
-      385,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0.na"
     },
     {
      "type": "label",
@@ -15540,13 +15346,7 @@
      "text_scale": 5,
      "color": "#FF6EDEFF",
      "align": "right",
-     "need_bind": "roster.p0.ok",
-     "rect_alt": [
-      239,
-      421,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0.ok"
     },
     {
      "type": "label",
@@ -15560,13 +15360,7 @@
      "color": "#FFD4E2F3",
      "align": "right",
      "text": "-",
-     "need_bind": "roster.p0.na",
-     "rect_alt": [
-      239,
-      421,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0.na"
     },
     {
      "type": "label",
@@ -15580,13 +15374,7 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Crit",
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      256,
-      349,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "value",
@@ -15600,13 +15388,7 @@
      "text_scale": 5,
      "color": "#FFFFFFFF",
      "align": "right",
-     "need_bind": "roster.p0.ok",
-     "rect_alt": [
-      475,
-      349,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0.ok"
     },
     {
      "type": "label",
@@ -15620,13 +15402,7 @@
      "color": "#FFD4E2F3",
      "align": "right",
      "text": "-",
-     "need_bind": "roster.p0.na",
-     "rect_alt": [
-      475,
-      349,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0.na"
     },
     {
      "type": "label",
@@ -15640,13 +15416,7 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Ddg",
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      257,
-      385,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "value",
@@ -15660,13 +15430,7 @@
      "text_scale": 5,
      "color": "#FFFFFFFF",
      "align": "right",
-     "need_bind": "roster.p0.ok",
-     "rect_alt": [
-      475,
-      385,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0.ok"
     },
     {
      "type": "label",
@@ -15680,13 +15444,7 @@
      "color": "#FFD4E2F3",
      "align": "right",
      "text": "-",
-     "need_bind": "roster.p0.na",
-     "rect_alt": [
-      475,
-      385,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0.na"
     },
     {
      "type": "label",
@@ -15700,13 +15458,7 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Rating",
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      257,
-      421,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "value",
@@ -15720,13 +15472,7 @@
      "text_scale": 5,
      "color": "#FFFFFFFF",
      "align": "right",
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      475,
-      421,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "image",
@@ -15737,13 +15483,7 @@
       28
      ],
      "src": "module:fee:sprite/section/376",
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      21,
-      486,
-      438,
-      28
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "label",
@@ -15757,13 +15497,7 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Basic Stats",
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      41,
-      482,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "label",
@@ -15777,13 +15511,7 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Str",
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      31,
-      515,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "value",
@@ -15797,13 +15525,7 @@
      "text_scale": 5,
      "color": "#FFFFFFFF",
      "align": "right",
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      207,
-      515,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "label",
@@ -15831,13 +15553,7 @@
      "text_scale": 5,
      "color": "#FFFFFFFF",
      "align": "right",
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      209,
-      551,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "label",
@@ -15865,13 +15581,7 @@
      "text_scale": 5,
      "color": "#FFFFFFFF",
      "align": "right",
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      209,
-      587,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "label",
@@ -15899,13 +15609,7 @@
      "text_scale": 5,
      "color": "#FFFFFFFF",
      "align": "right",
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      209,
-      623,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "label",
@@ -15919,13 +15623,7 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Def",
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      256,
-      515,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "value",
@@ -15939,13 +15637,7 @@
      "text_scale": 5,
      "color": "#FF6CE076",
      "align": "right",
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      457,
-      515,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "label",
@@ -15959,13 +15651,7 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Res",
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      257,
-      551,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "value",
@@ -15979,13 +15665,7 @@
      "text_scale": 5,
      "color": "#FF6CE076",
      "align": "right",
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      461,
-      551,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "label",
@@ -15999,13 +15679,7 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Lck",
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      257,
-      587,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "value",
@@ -16019,13 +15693,7 @@
      "text_scale": 5,
      "color": "#FFFFFFFF",
      "align": "right",
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      461,
-      587,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "label",
@@ -16039,13 +15707,7 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Bld",
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      257,
-      623,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "value",
@@ -16059,13 +15721,7 @@
      "text_scale": 5,
      "color": "#FFFFFFFF",
      "align": "right",
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      461,
-      623,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "image",
@@ -16079,13 +15735,7 @@
      "hide_bind": "roster.s.itn",
      "keep_min": 1,
      "keep_max": 1,
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      506,
-      112,
-      454,
-      130
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "image",
@@ -16099,13 +15749,7 @@
      "hide_bind": "roster.s.itn",
      "keep_min": 2,
      "keep_max": 2,
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      506,
-      112,
-      454,
-      186
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "image",
@@ -16119,13 +15763,7 @@
      "hide_bind": "roster.s.itn",
      "keep_min": 3,
      "keep_max": 3,
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      506,
-      112,
-      454,
-      242
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "image",
@@ -16139,13 +15777,7 @@
      "hide_bind": "roster.s.itn",
      "keep_min": 4,
      "keep_max": 4,
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      506,
-      112,
-      454,
-      298
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "image",
@@ -16159,13 +15791,7 @@
      "hide_bind": "roster.s.itn",
      "keep_min": 5,
      "keep_max": 5,
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      506,
-      112,
-      454,
-      354
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "image",
@@ -16179,13 +15805,7 @@
      "hide_bind": "roster.s.itn",
      "keep_min": 6,
      "keep_max": 6,
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      506,
-      112,
-      454,
-      410
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "image",
@@ -16199,13 +15819,7 @@
      "hide_bind": "roster.s.itn",
      "keep_min": 7,
      "keep_max": 7,
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      506,
-      112,
-      454,
-      466
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "image",
@@ -16219,13 +15833,7 @@
      "hide_bind": "roster.s.itn",
      "keep_min": 8,
      "keep_max": 8,
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      506,
-      112,
-      454,
-      522
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "image",
@@ -16236,13 +15844,7 @@
       28
      ],
      "src": "module:fee:sprite/section/350",
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      527,
-      130,
-      407,
-      28
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "label",
@@ -16256,13 +15858,7 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Items",
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      550,
-      126,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "image",
@@ -16276,13 +15872,7 @@
      "repeat": 8,
      "repeat_bind": "roster.s.itn",
      "repeat_dy": 56,
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      524,
-      171,
-      50,
-      50
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "label",
@@ -16303,14 +15893,7 @@
      "repeat": 8,
      "repeat_bind": "roster.s.itn",
      "repeat_dy": 56,
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      586,
-      182,
-      0,
-      0
-     ],
-     "wrap_width_alt": 346
+     "need_bind": "roster.p0"
     },
     {
      "type": "value",
@@ -16329,13 +15912,7 @@
      "repeat": 8,
      "repeat_bind": "roster.s.itn",
      "repeat_dy": 56,
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      936,
-      182,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "image",
@@ -16349,13 +15926,7 @@
      "hide_bind": "roster.s.skn",
      "keep_min": 1,
      "keep_max": 1,
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      976,
-      112,
-      456,
-      130
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "image",
@@ -16369,13 +15940,7 @@
      "hide_bind": "roster.s.skn",
      "keep_min": 2,
      "keep_max": 2,
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      976,
-      112,
-      456,
-      186
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "image",
@@ -16389,13 +15954,7 @@
      "hide_bind": "roster.s.skn",
      "keep_min": 3,
      "keep_max": 3,
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      976,
-      112,
-      456,
-      242
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "image",
@@ -16409,13 +15968,7 @@
      "hide_bind": "roster.s.skn",
      "keep_min": 4,
      "keep_max": 4,
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      976,
-      112,
-      456,
-      298
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "image",
@@ -16429,13 +15982,7 @@
      "hide_bind": "roster.s.skn",
      "keep_min": 5,
      "keep_max": 5,
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      976,
-      112,
-      456,
-      354
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "image",
@@ -16449,13 +15996,7 @@
      "hide_bind": "roster.s.skn",
      "keep_min": 6,
      "keep_max": 6,
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      976,
-      112,
-      456,
-      410
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "image",
@@ -16469,13 +16010,7 @@
      "hide_bind": "roster.s.skn",
      "keep_min": 7,
      "keep_max": 7,
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      976,
-      112,
-      456,
-      466
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "image",
@@ -16489,13 +16024,7 @@
      "hide_bind": "roster.s.skn",
      "keep_min": 8,
      "keep_max": 8,
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      976,
-      112,
-      456,
-      522
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "image",
@@ -16509,13 +16038,7 @@
      "hide_bind": "roster.s.skn",
      "keep_min": 9,
      "keep_max": 9,
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      976,
-      112,
-      456,
-      578
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "image",
@@ -16529,13 +16052,7 @@
      "hide_bind": "roster.s.skn",
      "keep_min": 10,
      "keep_max": 10,
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      976,
-      112,
-      456,
-      634
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "image",
@@ -16549,13 +16066,7 @@
      "hide_bind": "roster.s.skn",
      "keep_min": 11,
      "keep_max": 11,
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      976,
-      112,
-      456,
-      690
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "image",
@@ -16569,13 +16080,7 @@
      "hide_bind": "roster.s.skn",
      "keep_min": 12,
      "keep_max": 12,
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      976,
-      112,
-      456,
-      746
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "image",
@@ -16586,13 +16091,7 @@
       28
      ],
      "src": "module:fee:sprite/section/352",
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      997,
-      130,
-      411,
-      28
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "label",
@@ -16606,13 +16105,7 @@
      "color": "#FFD4E2F3",
      "align": "left",
      "text": "Skills",
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      1020,
-      126,
-      0,
-      0
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "image",
@@ -16626,13 +16119,7 @@
      "repeat": 12,
      "repeat_bind": "roster.s.skn",
      "repeat_dy": 56,
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      994,
-      172,
-      48,
-      48
-     ]
+     "need_bind": "roster.p0"
     },
     {
      "type": "label",
@@ -16653,14 +16140,7 @@
      "repeat": 12,
      "repeat_bind": "roster.s.skn",
      "repeat_dy": 56,
-     "need_bind": "roster.p0",
-     "rect_alt": [
-      1056,
-      182,
-      0,
-      0
-     ],
-     "wrap_width_alt": 364
+     "need_bind": "roster.p0"
     },
     {
      "type": "image",
@@ -16671,13 +16151,7 @@
       84
      ],
      "src": "module:fee:sprite/panel/menucursor/CursorMenuBg/170x84/t10224A",
-     "need_bind": "roster.hasunit",
-     "rect_alt": [
-      1221,
-      14,
-      198,
-      84
-     ]
+     "need_bind": "roster.hasunit"
     },
     {
      "type": "image",
@@ -16688,13 +16162,7 @@
       84
      ],
      "src": "module:fee:sprite/panel/menucursor/CursorMenu/170x84/t5A82BE",
-     "need_bind": "roster.hasunit",
-     "rect_alt": [
-      1221,
-      14,
-      198,
-      84
-     ]
+     "need_bind": "roster.hasunit"
     },
     {
      "type": "label",
@@ -16708,13 +16176,7 @@
      "color": "#FFFFFFFF",
      "align": "center",
      "text": "Back",
-     "need_bind": "roster.hasunit",
-     "rect_alt": [
-      1320,
-      46,
-      0,
-      0
-     ]
+     "need_bind": "roster.hasunit"
     },
     {
      "type": "rect",
@@ -16730,9 +16192,9 @@
      "on_tap": "roster.close",
      "need_bind": "roster.hasunit",
      "rect_alt": [
-      1210,
+      1040,
       0,
-      230,
+      400,
       112
      ]
     },
@@ -16770,12 +16232,6 @@
       "Somniel",
       "World Map",
       "War"
-     ],
-     "rect_alt": [
-      368,
-      992,
-      0,
-      0
      ]
     },
     {
@@ -16796,12 +16252,6 @@
       "Roster",
       "Roster",
       "Units"
-     ],
-     "rect_alt": [
-      1072,
-      990,
-      0,
-      0
      ]
     },
     {
@@ -16815,13 +16265,7 @@
      "bg": "#00000000",
      "color": "#00000000",
      "frame": 0,
-     "on_tap": "tab.war",
-     "rect_alt": [
-      25,
-      943,
-      686,
-      112
-     ]
+     "on_tap": "tab.war"
     },
     {
      "type": "rect",
@@ -16834,13 +16278,7 @@
      "bg": "#00000000",
      "color": "#00000000",
      "frame": 0,
-     "on_tap": "tab.units",
-     "rect_alt": [
-      729,
-      943,
-      686,
-      112
-     ]
+     "on_tap": "tab.units"
     }
    ]
   }

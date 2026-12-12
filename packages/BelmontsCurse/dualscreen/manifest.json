@@ -1789,9 +1789,9 @@
           "max_lines": 1,
           "need_bind": "!ui.native",
           "rect_alt": [
-            80,
+            180,
             300,
-            1280,
+            1080,
             100
           ]
         },
@@ -1812,9 +1812,9 @@
           "need_bind": "module_error",
           "bind_text": "module_error_message",
           "rect_alt": [
-            80,
+            180,
             440,
-            1280,
+            1080,
             240
           ]
         },
@@ -1834,9 +1834,9 @@
           "max_lines": 2,
           "need_bind": "!ui.native",
           "rect_alt": [
-            80,
+            180,
             720,
-            1280,
+            1080,
             110
           ]
         },
@@ -1898,7 +1898,7 @@
           "rect_alt": [
             -60,
             520,
-            1224,
+            1124,
             601
           ]
         },
@@ -1926,9 +1926,9 @@
             ]
           },
           "rect_alt": [
-            560,
+            660,
             600,
-            1122,
+            1022,
             358
           ]
         },
@@ -1958,7 +1958,7 @@
           "rect_alt": [
             -120,
             680,
-            1224,
+            1124,
             423
           ]
         },
@@ -1986,9 +1986,9 @@
             ]
           },
           "rect_alt": [
-            520,
+            620,
             640,
-            1224,
+            1124,
             543
           ]
         },
@@ -2044,9 +2044,9 @@
             ]
           },
           "rect_alt": [
+            100,
             0,
-            0,
-            720,
+            620,
             503
           ]
         },
@@ -2076,7 +2076,7 @@
           "rect_alt": [
             720,
             0,
-            720,
+            620,
             503
           ]
         },
@@ -2132,7 +2132,7 @@
             ]
           },
           "rect_alt": [
-            250,
+            187,
             755,
             300,
             255
@@ -2290,9 +2290,9 @@
             ]
           },
           "rect_alt": [
-            130,
+            230,
             278,
-            1180,
+            980,
             484
           ]
         },
@@ -2453,7 +2453,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            105,
+            4,
+            349,
+            186
+          ]
         },
         {
           "type": "image",
@@ -2487,7 +2493,7 @@
             ]
           },
           "rect_alt": [
-            1065,
+            965,
             4,
             371,
             249
@@ -2523,7 +2529,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            104,
+            825,
+            399,
+            251
+          ]
         },
         {
           "type": "image",
@@ -2558,7 +2570,7 @@
             ]
           },
           "rect_alt": [
-            1086,
+            986,
             890,
             349,
             186
@@ -2594,7 +2606,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            114,
+            26,
+            288,
+            385
+          ]
         },
         {
           "type": "image",
@@ -2626,7 +2644,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            402,
+            26,
+            242,
+            385
+          ]
         },
         {
           "type": "image",
@@ -2658,7 +2682,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            644,
+            26,
+            370,
+            385
+          ]
         },
         {
           "type": "image",
@@ -2689,7 +2719,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            114,
+            26,
+            288,
+            385
+          ]
         },
         {
           "type": "image",
@@ -2720,7 +2756,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            402,
+            26,
+            242,
+            385
+          ]
         },
         {
           "type": "image",
@@ -2751,7 +2793,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            644,
+            26,
+            370,
+            385
+          ]
         },
         {
           "type": "label",
@@ -2782,7 +2830,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            489,
+            60,
+            0,
+            50
+          ]
         },
         {
           "type": "label",
@@ -2813,7 +2867,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            489,
+            112,
+            0,
+            40
+          ]
         },
         {
           "type": "image",
@@ -2842,7 +2902,7 @@
           "rect_alt": [
             618,
             962,
-            203,
+            204,
             13
           ]
         },
@@ -3000,11 +3060,12 @@
             ]
           },
           "rect_alt": [
-            618,
+            568,
             996,
             0,
             34
-          ]
+          ],
+          "wrap_width_alt": 1220
         },
         {
           "type": "label",
@@ -3036,11 +3097,12 @@
             ]
           },
           "rect_alt": [
-            618,
+            568,
             996,
             0,
             34
-          ]
+          ],
+          "wrap_width_alt": 1220
         },
         {
           "type": "label",
@@ -3072,11 +3134,12 @@
             ]
           },
           "rect_alt": [
-            821,
+            871,
             996,
             0,
             34
-          ]
+          ],
+          "wrap_width_alt": 1220
         },
         {
           "type": "label",
@@ -3108,11 +3171,12 @@
             ]
           },
           "rect_alt": [
-            821,
+            871,
             996,
             0,
             34
-          ]
+          ],
+          "wrap_width_alt": 1220
         },
         {
           "type": "button",
@@ -3217,7 +3281,7 @@
             ]
           },
           "rect_alt": [
-            1080,
+            980,
             944,
             336,
             84
@@ -3253,11 +3317,12 @@
             ]
           },
           "rect_alt": [
-            1248,
+            1198,
             966,
             0,
             40
-          ]
+          ],
+          "wrap_width_alt": 1220
         },
         {
           "type": "button",
@@ -3288,7 +3353,7 @@
             ]
           },
           "rect_alt": [
-            1080,
+            980,
             930,
             336,
             112
@@ -3323,7 +3388,7 @@
             ]
           },
           "rect_alt": [
-            1080,
+            980,
             930,
             336,
             112
@@ -3342,9 +3407,9 @@
           ],
           "src_bind": "belmont.objective_image",
           "rect_alt": [
-            100,
+            200,
             220,
-            1300,
+            1100,
             64
           ]
         },
@@ -3368,7 +3433,7 @@
           "hide_eq": 1,
           "tint": "#FF5E5E5E",
           "rect_alt": [
-            1128,
+            1028,
             48,
             288,
             72
@@ -3395,7 +3460,7 @@
           "tint": "#FFA6A6A6",
           "id": "pin_leather_armed",
           "rect_alt": [
-            1128,
+            1028,
             48,
             288,
             72
@@ -3417,7 +3482,7 @@
           "max_lines": 1,
           "need_bind": "ui.pin_idle",
           "rect_alt": [
-            1272,
+            1172,
             66,
             0,
             44
@@ -3438,7 +3503,7 @@
           "need_bind": "ui.pin_idle",
           "on_tap": "pin_open",
           "rect_alt": [
-            1128,
+            1028,
             28,
             288,
             112
@@ -3460,7 +3525,7 @@
           "max_lines": 1,
           "need_bind": "ui.pin_armed",
           "rect_alt": [
-            1272,
+            1172,
             66,
             0,
             44
@@ -3481,7 +3546,7 @@
           "need_bind": "ui.pin_armed",
           "on_tap": "pin_cancel",
           "rect_alt": [
-            1128,
+            1028,
             28,
             288,
             112
@@ -3631,7 +3696,13 @@
               1240,
               779
             ]
-          }
+          },
+          "rect_alt": [
+            124,
+            190,
+            192,
+            116
+          ]
         },
         {
           "type": "image",
@@ -3697,7 +3768,7 @@
             ]
           },
           "rect_alt": [
-            1224,
+            1124,
             190,
             192,
             116
@@ -3729,7 +3800,13 @@
               1240,
               779
             ]
-          }
+          },
+          "rect_alt": [
+            310,
+            207,
+            0,
+            44
+          ]
         },
         {
           "type": "label",
@@ -3793,7 +3870,7 @@
             ]
           },
           "rect_alt": [
-            1212,
+            1112,
             207,
             0,
             44
@@ -3914,7 +3991,13 @@
               368,
               600
             ]
-          }
+          },
+          "rect_alt": [
+            310,
+            808,
+            0,
+            44
+          ]
         },
         {
           "type": "image",
@@ -4067,7 +4150,13 @@
               368,
               236
             ]
-          }
+          },
+          "rect_alt": [
+            310,
+            870,
+            0,
+            44
+          ]
         },
         {
           "type": "image",
@@ -4080,7 +4169,7 @@
           "src": "module:native:atlas-t_ui_commongame_slots_assets_all_61b979ae308a40dc07803d10b84457da.bundle#-4040006041819812751",
           "need_bind": "ui.eq_charm_0",
           "rect_alt": [
-            1028,
+            928,
             380,
             144,
             144
@@ -4098,7 +4187,7 @@
           "need_bind": "ui.eq_charm_0_empty",
           "tint": "#FF88713E",
           "rect_alt": [
-            1052,
+            952,
             404,
             96,
             96
@@ -4116,7 +4205,7 @@
           "need_bind": "ui.eq_charm_0_art",
           "src_bind": "belmont.equipment_charm_0_image",
           "rect_alt": [
-            1044,
+            944,
             396,
             112,
             112
@@ -4139,7 +4228,7 @@
           "need_bind": "ui.eq_charm_0_art",
           "bind_text": "belmont.equipment_charm_0_name",
           "rect_alt": [
-            1208,
+            1108,
             690,
             0,
             88
@@ -4156,7 +4245,7 @@
           "src": "module:native:atlas-t_ui_commongame_slots_assets_all_61b979ae308a40dc07803d10b84457da.bundle#-4040006041819812751",
           "need_bind": "ui.eq_charm_1",
           "rect_alt": [
-            1140,
+            1040,
             330,
             144,
             144
@@ -4174,7 +4263,7 @@
           "need_bind": "ui.eq_charm_1_empty",
           "tint": "#FF88713E",
           "rect_alt": [
-            1164,
+            1064,
             354,
             96,
             96
@@ -4192,7 +4281,7 @@
           "need_bind": "ui.eq_charm_1_art",
           "src_bind": "belmont.equipment_charm_1_image",
           "rect_alt": [
-            1156,
+            1056,
             346,
             112,
             112
@@ -4215,7 +4304,7 @@
           "need_bind": "ui.eq_charm_1_art",
           "bind_text": "belmont.equipment_charm_1_name",
           "rect_alt": [
-            1208,
+            1108,
             766,
             0,
             88
@@ -4232,7 +4321,7 @@
           "src": "module:native:atlas-t_ui_commongame_slots_assets_all_61b979ae308a40dc07803d10b84457da.bundle#-4040006041819812751",
           "need_bind": "ui.eq_charm_2",
           "rect_alt": [
-            1248,
+            1148,
             380,
             144,
             144
@@ -4250,7 +4339,7 @@
           "need_bind": "ui.eq_charm_2_empty",
           "tint": "#FF88713E",
           "rect_alt": [
-            1272,
+            1172,
             404,
             96,
             96
@@ -4268,7 +4357,7 @@
           "need_bind": "ui.eq_charm_2_art",
           "src_bind": "belmont.equipment_charm_2_image",
           "rect_alt": [
-            1264,
+            1164,
             396,
             112,
             112
@@ -4291,7 +4380,7 @@
           "need_bind": "ui.eq_charm_2_art",
           "bind_text": "belmont.equipment_charm_2_name",
           "rect_alt": [
-            1208,
+            1108,
             842,
             0,
             88
@@ -4327,9 +4416,9 @@
             ]
           },
           "rect_alt": [
+            124,
             24,
-            24,
-            1148,
+            948,
             124
           ]
         },
@@ -4359,7 +4448,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            284,
+            46,
+            0,
+            40
+          ]
         },
         {
           "type": "label",
@@ -4377,7 +4472,13 @@
           "max_lines": 1,
           "need_bind": "ui.equipment_page",
           "hide_bind": "ui.eq_atk",
-          "hide_eq": 1
+          "hide_eq": 1,
+          "rect_alt": [
+            376,
+            34,
+            0,
+            60
+          ]
         },
         {
           "type": "label",
@@ -4394,7 +4495,13 @@
           "need_bind": "ui.eq_atk",
           "bind_text": "belmont.equipment_atk_text",
           "wrap_width": 144,
-          "max_lines": 1
+          "max_lines": 1,
+          "rect_alt": [
+            376,
+            34,
+            0,
+            60
+          ]
         },
         {
           "type": "label",
@@ -4422,7 +4529,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            284,
+            98,
+            0,
+            40
+          ]
         },
         {
           "type": "label",
@@ -4440,7 +4553,13 @@
           "max_lines": 1,
           "need_bind": "ui.equipment_page",
           "hide_bind": "ui.eq_def",
-          "hide_eq": 1
+          "hide_eq": 1,
+          "rect_alt": [
+            376,
+            86,
+            0,
+            60
+          ]
         },
         {
           "type": "label",
@@ -4457,7 +4576,13 @@
           "need_bind": "ui.eq_def",
           "bind_text": "belmont.equipment_def_text",
           "wrap_width": 144,
-          "max_lines": 1
+          "max_lines": 1,
+          "rect_alt": [
+            376,
+            86,
+            0,
+            60
+          ]
         },
         {
           "type": "label",
@@ -4485,7 +4610,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            470,
+            46,
+            0,
+            40
+          ]
         },
         {
           "type": "label",
@@ -4560,7 +4691,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            470,
+            98,
+            0,
+            40
+          ]
         },
         {
           "type": "label",
@@ -4666,7 +4803,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            105,
+            4,
+            349,
+            186
+          ]
         },
         {
           "type": "image",
@@ -4698,7 +4841,7 @@
             ]
           },
           "rect_alt": [
-            1065,
+            965,
             4,
             371,
             249
@@ -4732,7 +4875,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            104,
+            825,
+            399,
+            251
+          ]
         },
         {
           "type": "image",
@@ -4765,7 +4914,7 @@
             ]
           },
           "rect_alt": [
-            1086,
+            986,
             890,
             349,
             186
@@ -4789,7 +4938,13 @@
           ],
           "hide_bind": "ui.equipment_page",
           "hide_eq": 1,
-          "tint": "#FF5E5E5E"
+          "tint": "#FF5E5E5E",
+          "rect_alt": [
+            124,
+            950,
+            288,
+            72
+          ]
         },
         {
           "type": "label",
@@ -4807,7 +4962,13 @@
           "max_lines": 1,
           "need_bind": "ui.equipment_available",
           "hide_bind": "ui.equipment_page",
-          "hide_eq": 1
+          "hide_eq": 1,
+          "rect_alt": [
+            268,
+            968,
+            0,
+            44
+          ]
         },
         {
           "type": "button",
@@ -4823,7 +4984,13 @@
           "need_bind": "ui.equipment_available",
           "on_tap": "equipment_open",
           "hide_bind": "ui.equipment_page",
-          "hide_eq": 1
+          "hide_eq": 1,
+          "rect_alt": [
+            124,
+            930,
+            288,
+            112
+          ]
         },
         {
           "type": "image",
@@ -4855,7 +5022,7 @@
             ]
           },
           "rect_alt": [
-            1128,
+            1028,
             950,
             288,
             72
@@ -4889,7 +5056,7 @@
             ]
           },
           "rect_alt": [
-            1272,
+            1172,
             968,
             0,
             44
@@ -4921,7 +5088,7 @@
             ]
           },
           "rect_alt": [
-            1128,
+            1028,
             930,
             288,
             112
@@ -5011,7 +5178,7 @@
           "src_bind": "belmont.health_upgrade_4_image",
           "need_bind": "ui.eq_health_upgrades",
           "rect_alt": [
-            1024,
+            924,
             38,
             48,
             48
@@ -5029,7 +5196,7 @@
           "src_bind": "belmont.health_upgrade_5_image",
           "need_bind": "ui.eq_health_upgrades",
           "rect_alt": [
-            1072,
+            972,
             38,
             48,
             48
@@ -5119,7 +5286,7 @@
           "src_bind": "belmont.mana_upgrade_4_image",
           "need_bind": "ui.eq_mana_upgrades",
           "rect_alt": [
-            1024,
+            924,
             90,
             48,
             48
@@ -5137,7 +5304,7 @@
           "src_bind": "belmont.mana_upgrade_5_image",
           "need_bind": "ui.eq_mana_upgrades",
           "rect_alt": [
-            1072,
+            972,
             90,
             48,
             48
@@ -5158,7 +5325,7 @@
           "align": "center",
           "need_bind": "ui.eq_level",
           "rect_alt": [
-            1300,
+            1200,
             62,
             0,
             44
@@ -5228,9 +5395,9 @@
             ]
           },
           "rect_alt": [
-            208,
+            308,
             150,
-            1024,
+            824,
             766
           ]
         },
@@ -6268,7 +6435,13 @@
           "bg": "#00000000",
           "border": 0,
           "need_bind": "ui.eq_overview",
-          "on_tap": "equipment_category_2"
+          "on_tap": "equipment_category_2",
+          "rect_alt": [
+            124,
+            190,
+            368,
+            730
+          ]
         },
         {
           "type": "button",
@@ -6374,7 +6547,13 @@
               1240,
               856
             ]
-          }
+          },
+          "rect_alt": [
+            124,
+            190,
+            192,
+            116
+          ]
         },
         {
           "type": "image",
@@ -6440,7 +6619,7 @@
             ]
           },
           "rect_alt": [
-            1224,
+            1124,
             190,
             192,
             116
@@ -6497,7 +6676,13 @@
           "repeat_cols": 3,
           "repeat_dx": 394,
           "repeat_row_dy": 310,
-          "scroll": "equipment_picker"
+          "scroll": "equipment_picker",
+          "rect_alt": [
+            230,
+            312,
+            192,
+            192
+          ]
         },
         {
           "type": "image",
@@ -6514,7 +6699,13 @@
           "repeat_cols": 3,
           "repeat_dx": 394,
           "repeat_row_dy": 310,
-          "scroll": "equipment_picker"
+          "scroll": "equipment_picker",
+          "rect_alt": [
+            230,
+            312,
+            192,
+            192
+          ]
         },
         {
           "type": "image",
@@ -6534,7 +6725,13 @@
           "repeat_row_dy": 310,
           "scroll": "equipment_picker",
           "hide_bind": "ui.eq_picker_grid",
-          "hide_eq": 0
+          "hide_eq": 0,
+          "rect_alt": [
+            230,
+            312,
+            192,
+            192
+          ]
         },
         {
           "type": "image",
@@ -6554,7 +6751,13 @@
           "repeat_row_dy": 310,
           "scroll": "equipment_picker",
           "hide_bind": "ui.eq_picker_arcana",
-          "hide_eq": 0
+          "hide_eq": 0,
+          "rect_alt": [
+            230,
+            312,
+            192,
+            192
+          ]
         },
         {
           "type": "image",
@@ -6583,7 +6786,13 @@
               1240,
               856
             ]
-          }
+          },
+          "rect_alt": [
+            246,
+            328,
+            160,
+            160
+          ]
         },
         {
           "type": "label",
@@ -6608,7 +6817,13 @@
           "repeat_row_dy": 310,
           "scroll": "equipment_picker",
           "hide_bind": "ui.eq_picker",
-          "hide_eq": 0
+          "hide_eq": 0,
+          "rect_alt": [
+            326,
+            516,
+            0,
+            92
+          ]
         },
         {
           "type": "button",
@@ -6632,7 +6847,13 @@
           "id": "equipment_slot_{i}",
           "payload": "$belmont.picker_slot_{i}_token",
           "hide_bind": "ui.eq_picker",
-          "hide_eq": 0
+          "hide_eq": 0,
+          "rect_alt": [
+            144,
+            304,
+            364,
+            304
+          ]
         },
         {
           "type": "image",
@@ -6662,7 +6883,13 @@
               1240,
               856
             ]
-          }
+          },
+          "rect_alt": [
+            124,
+            950,
+            288,
+            72
+          ]
         },
         {
           "type": "label",
@@ -6690,7 +6917,13 @@
               1240,
               856
             ]
-          }
+          },
+          "rect_alt": [
+            268,
+            968,
+            0,
+            44
+          ]
         },
         {
           "type": "button",
@@ -6704,7 +6937,13 @@
           "bg": "#00000000",
           "border": 0,
           "on_tap": "equipment_back",
-          "need_bind": "ui.eq_picker_control"
+          "need_bind": "ui.eq_picker_control",
+          "rect_alt": [
+            124,
+            930,
+            288,
+            112
+          ]
         },
         {
           "type": "image",
@@ -6717,7 +6956,13 @@
           ],
           "src_bind": "belmont.pending_map_key",
           "color": "#00FFFFFF",
-          "need_bind": "belmont.ui_world"
+          "need_bind": "belmont.ui_world",
+          "rect_alt": [
+            100,
+            0,
+            1,
+            1
+          ]
         },
         {
           "type": "rect",
@@ -6763,9 +7008,9 @@
           "bar_track": "#40231813",
           "bar_w": 6,
           "rect_alt": [
-            24,
+            124,
             304,
-            1392,
+            1192,
             614
           ]
         }

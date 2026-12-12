@@ -51,6 +51,9 @@
   #toast { margin-left: auto; color: #f2cc60; font-family: ui-monospace, monospace; font-size: 11px; }
 
   #workspace { flex: 1; display: flex; min-height: 0; overflow: hidden; }
+  body.capture #sidebar, body.capture header, body.capture #topbar, body.capture .toolbar, body.capture #mock-bar,
+  body.capture #footer, body.capture footer, body.capture #ref-panel, body.capture #mockbar, body.capture #bottombar, body.capture #ref-drawer, body.capture .canvas-hdr { display: none !important; }
+  body.capture #stage { padding: 0 !important; gap: 8px !important; overflow: visible !important; justify-content: flex-start !important; }
   #stage { flex: 1; display: flex; gap: 14px; padding: 10px 14px; overflow: auto; align-items: flex-start; justify-content: center; background: #070a0e; }
   .canvas-card { display: flex; flex-direction: column; gap: 5px; align-items: center; }
   .canvas-hdr { width: 100%; display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 600; color: var(--muted); }
@@ -1367,7 +1370,7 @@ function drawCanvas(canvas, isWide) {
   const stage = document.getElementById('stage');
   const maxH = Math.max(360, stage.clientHeight - 46);
   const maxTotalW = Math.max(600, stage.clientWidth - 44);
-  const scale = Math.min(maxH / ch, maxTotalW / ((m.canvas_w || 1240) + (m.canvas_wide ? m.canvas_wide.w : 1240)));
+  const scale = app.captureScale || Math.min(maxH / ch, maxTotalW / ((m.canvas_w || 1240) + (m.canvas_wide ? m.canvas_wide.w : 1240)));
 
   canvas.width = Math.round(cw * scale);
   canvas.height = Math.round(ch * scale);
@@ -1986,8 +1989,33 @@ window.addEventListener('keydown', e => {
   renderSidebar();
   const params = new URLSearchParams(location.search);
   const reqPkg = params.get('pkg');
+  // Automated capture: ?pkg=X&page=<id|index>&set=key:val,key:val&scale=0.5&capture=1
+  if (params.get('capture')) {
+    app.captureScale = Number(params.get('scale') || 0.5);
+    document.body.classList.add('capture');
+  }
   const first = (reqPkg && app.packages.find(p => p.name === reqPkg)) || app.packages.find(p => p.has_wide) || app.packages[0];
-  if (first) selectPackage(first.name);
+  if (first) await selectPackage(first.name);
+  const reqPage = params.get('page');
+  if (reqPage !== null && app.manifest) {
+    const pages = app.manifest.pages || [];
+    let idx = pages.findIndex(p => p.id === reqPage);
+    if (idx < 0 && /^\d+$/.test(reqPage)) idx = Number(reqPage);
+    if (idx >= 0 && idx < pages.length) app.curPageIdx = idx;
+  }
+  const reqSet = params.get('set');
+  if (reqSet) {
+    for (const kv of reqSet.split(',')) {
+      const i = kv.lastIndexOf(':');
+      if (i <= 0) continue;
+      const k = kv.slice(0, i), v = kv.slice(i + 1);
+      if (/^-?[\d.]+$/.test(v)) { app.vals[k] = Number(v); app.vals['@flag:' + k] = Number(v); }
+      else app.texts[k] = v;
+    }
+    recomputeDerived(false);
+  }
+  if (reqPage !== null || reqSet) { renderPageTabs(); renderBoth(); }
+  document.body.dataset.ready = '1';
 })();
 </script>
 </body>

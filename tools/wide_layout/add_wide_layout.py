@@ -30,6 +30,9 @@ W_WIDE = 1440
 DX = W_WIDE - W      # 200
 HALF_DX = DX // 2    # 100
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import layout_engine  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 PKGS_DIR = ROOT / "packages"
 
@@ -69,6 +72,8 @@ def strip_wide(manifest: dict[str, Any]) -> dict[str, Any]:
             d for d in out["derived"]
             if not (isinstance(d, dict) and str(d.get("name", "")).endswith(".wide"))
         ]
+        if not out["derived"] and not manifest.get("derived"):
+            del out["derived"]
     return out
 
 
@@ -746,6 +751,29 @@ def transform_va11halla(manifest: dict[str, Any]) -> None:
                 set_alt(w, shift_x(r, HALF_DX))
 
 
+def transform_engine(manifest: dict[str, Any], hints: Any = None) -> None:
+    """Relationship-preserving widening of every page (layout_engine.widen_page)."""
+    needed: list[dict[str, Any]] = []
+    for page in manifest["pages"]:
+        if "widgets" in page:
+            for d in layout_engine.widen_page(page, hints=hints):
+                if d not in needed:
+                    needed.append(d)
+    if needed:
+        derived = manifest.setdefault("derived", [])
+        for d in needed:
+            if d not in derived:
+                derived.append(d)
+
+
+ENGINE_PACKAGES = sorted([
+    "BelmontsCurse", "BindingOfIsaac", "CultOfTheLamb", "DaveTheDiver", "DragonQuest3HD2D",
+    "EchoesOfWisdom", "ExplorersJournal", "FinalFantasyVI", "FireEmblemEngage",
+    "FireEmblemThreeHouses", "LinksAwakening", "MarioAndLuigiBrothership", "MetroidDread",
+    "MetroidPrimeRemastered", "MonsterSanctuary", "Persona3Portable", "Persona5Royal",
+    "ResidentEvil4", "StarOceanTheSecondStoryR", "VA11HallA", "XenobladeChronicles3",
+])
+
 # Package registry: maps package directory name -> transform function
 PACKAGES: dict[str, Any] = {
     "BelmontsCurse": transform_belmonts_curse,
@@ -770,6 +798,9 @@ PACKAGES: dict[str, Any] = {
     "VA11HallA": transform_va11halla,
     "XenobladeChronicles3": transform_xc3,
 }
+
+for _pkg in ENGINE_PACKAGES:
+    PACKAGES[_pkg] = transform_engine
 
 NATIVE_GEN_PACKAGES = [
     "MarioKart8Deluxe",
