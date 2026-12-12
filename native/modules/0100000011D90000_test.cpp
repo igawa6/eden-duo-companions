@@ -25,6 +25,7 @@
 #include <cstdio>
 #include <cmath>
 #include <cstring>
+#include <limits>
 #include <map>
 
 namespace {
@@ -2789,7 +2790,64 @@ void TestMenuCursorResetRace() {
     assert(MenuCursor(12, 5, false, false, 2, 2, true) == CursorStep::Done);
 }
 
+void TestEarlyRunClock() {
+    // early Run: Unity's Time.timeScale (TimeManager +0xFC behind the manager-table slot) and the
+    // battle sequence player's per-frame clamp (ViewSystem +0x40, byte +0xA3)
+    using namespace lp_live;
+    constexpr u64 Main = 0x80000000, Method = 0x100000, Klass = 0x101000, Statics = 0x102000, Bvc = 0x103000;
+    constexpr u64 Vs = 0x104000, Seq = 0x105000, Tm = 0x106000;
+    FakeMemory mem;
+    for (const auto& f : off::Fingerprints) mem.W64(Main + f.slot, Main + f.target);
+    mem.W64(Main + off::BattleViewCoreGetInstance, Method);
+    mem.W64(Method + off::MethodKlass, Klass);
+    mem.W64(Klass + off::KlassStatics, Statics);
+    mem.W64(Statics, Bvc);
+    mem.W64(Bvc + off::BvcViewSystem, Vs);
+    Guest g;
+    g.main_base = Main;
+    g.read = [&](u64 a, void* o, size_t n) { return mem.Read(a, o, n); };
+    g.write = [&](u64 a, const void* data, size_t size) { return mem.Write(a, data, size); };
+    Reader r(g);
+    const auto scale = [&] { float v = 0; assert(mem.Read(Tm + off::TimeScale, &v, 4)); return v; };
+    const auto put_scale = [&](float v) { assert(mem.Write(Tm + off::TimeScale, &v, 4)); };
+    assert(std::isnan(r.TimeScale()) && !r.SetTimeScale(16.0f)); // not resolved yet
+    assert(r.Resolve(0));
+    if constexpr (off::TimeManagerSlot == 0) { // Shining Pearl: not located, never written
+        assert(std::isnan(r.TimeScale()) && !r.SetTimeScale(16.0f));
+        return;
+    }
+    assert(std::isnan(r.TimeScale()) && !r.SetTimeScale(16.0f)); // no TimeManager yet
+    mem.W64(Main + off::TimeManagerSlot, Tm);
+    put_scale(1.0f);
+    assert(r.TimeScale() == 1.0f);
+    assert(r.SetTimeScale(16.0f) && scale() == 16.0f && r.TimeScale() == 16.0f);
+    assert(r.SetTimeScale(1.0f) && scale() == 1.0f);
+    for (float bad : {0.0f, -1.0f, 33.0f, std::numeric_limits<float>::quiet_NaN()})
+        assert(!r.SetTimeScale(bad) && scale() == 1.0f);
+    put_scale(1000.0f); // not a value this layout would hold: left alone
+    assert(!r.SetTimeScale(1.0f) && scale() == 1000.0f);
+    put_scale(1.0f);
+
+    // the sequence clamp: cleared only on a player that looks like one
+    assert(!r.UnclampBattleSequence()); // no player
+    mem.W64(Vs + off::VsSequence, Seq);
+    mem.W32(Seq + off::SeqLength, 131);
+    const float t = 0.5f;
+    assert(mem.Write(Seq + off::SeqTime, &t, 4));
+    mem.W8(Seq + off::SeqClamp, 1);
+    mem.W8(Seq + off::SeqClamp - 1, 1); // the neighbouring flag is not touched
+    const auto byte = [&](u64 a) { u8 v = 0; assert(mem.Read(a, &v, 1)); return v; };
+    assert(r.UnclampBattleSequence() && byte(Seq + off::SeqClamp) == 0 && byte(Seq + off::SeqClamp - 1) == 1);
+    assert(r.UnclampBattleSequence() && byte(Seq + off::SeqClamp) == 0); // already clear
+    mem.W8(Seq + off::SeqClamp, 7);
+    assert(!r.UnclampBattleSequence() && byte(Seq + off::SeqClamp) == 7);
+    mem.W8(Seq + off::SeqClamp, 1);
+    mem.W32(Seq + off::SeqLength, static_cast<u32>(-5));
+    assert(!r.UnclampBattleSequence() && byte(Seq + off::SeqClamp) == 1);
+}
+
 int main() {
+    TestEarlyRunClock();
     TestMenuCursorResetRace();
     TestAnimation();
     TestDelayedFieldInputs();

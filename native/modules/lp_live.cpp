@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cstring>
 #include <iterator>
+#include <limits>
 
 namespace lp_live {
 namespace {
@@ -1265,6 +1266,43 @@ std::vector<int> Reader::DexStatuses(bool packed) const {
         result[i+1]=static_cast<int>(value);
     }
     return result;
+}
+
+float Reader::TimeScale() const {
+    if (!resolved || !off::TimeManagerSlot)
+        return std::numeric_limits<float>::quiet_NaN();
+    const u64 tm = Ptr(Slot(off::TimeManagerSlot));
+    return Rd<float>(tm ? tm + off::TimeScale : 0).value_or(std::numeric_limits<float>::quiet_NaN());
+}
+
+bool Reader::SetTimeScale(float value) {
+    if (!guest.write || !resolved || !off::TimeManagerSlot || !(value > 0.0f && value <= 32.0f))
+        return false;
+    const u64 tm = Ptr(Slot(off::TimeManagerSlot));
+    const auto now = Rd<float>(tm ? tm + off::TimeScale : 0);
+    if (!now || !(*now >= 0.0f && *now <= 32.0f)) // not a TimeManager we recognise
+        return false;
+    return *now == value || guest.write(tm + off::TimeScale, &value, 4);
+}
+
+bool Reader::UnclampBattleSequence() {
+    if (!guest.write || !resolved)
+        return false;
+    const u64 bvc = BattleViewCore();
+    const u64 vs = bvc ? Ptr(bvc + off::BvcViewSystem) : 0;
+    const u64 seq = vs ? Ptr(vs + off::VsSequence) : 0;
+    if (!seq)
+        return false;
+    const auto clamp = Rd<u8>(seq + off::SeqClamp);
+    const auto length = Rd<std::int32_t>(seq + off::SeqLength);
+    const auto time = Rd<float>(seq + off::SeqTime);
+    if (!clamp || *clamp > 1 || !length || *length < 0 || *length > 1'000'000 || !time ||
+        !(*time >= 0.0f && *time < 100000.0f))
+        return false; // not the player this layout describes
+    if (*clamp == 0)
+        return true;
+    const u8 zero = 0;
+    return guest.write(seq + off::SeqClamp, &zero, 1);
 }
 
 bool Reader::SetActionIndex(int index) {

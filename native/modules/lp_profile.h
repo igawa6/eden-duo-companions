@@ -27,6 +27,8 @@ struct Profile {
     // distinct from PlayerWorkTypeInfo above (which is PlayerWork.SaveData_TypeInfo, a nested
     // type; confirmed by RE 2026-11-02, see contracts/safari-menu-bd130.md and STATUS.md).
     u64 PlayerWorkClassTypeInfo;
+    // Unity's TimeManager: main .bss manager-table slot (GetManagerFromContext(7)); 0 = unknown.
+    u64 TimeManagerSlot;
 };
 
 // Exact 1.3.0 base executables. LP retains these build IDs. Metadata roots and method RVAs
@@ -43,7 +45,10 @@ inline constexpr Profile Diamond{
     // PlayerWork_TypeInfo slot (il2cppdumper out-bd130 script.json). get_SafariBallNum() (RVA
     // 0x2CF48C0) reaches it through a .got pointer at 0x4B79518 (ldr x19,[0x4B79518]; ldr x0,[x19]);
     // like every other slot here, the profile holds the slot itself, not that .got pointer.
-    0x4C59B58
+    0x4C59B58,
+    // Time.set_timeScale icall (RVA 0xE19E40) -> GetTimeManager (0x5FB120: GetManagerFromContext(7),
+    // table at 0x4F3E088) -> SetTimeScale (0x5FAED4: str s0, [x0, #0xFC]).
+    0x4F3E0C0
 };
 inline constexpr Profile Pearl{
     UINT64_C(0x010018E011D92000),
@@ -56,7 +61,8 @@ inline constexpr Profile Pearl{
     0x4E70C50, 0x25EE490, 0x23BB7D0, 0x4E75678,
     // PlayerWork_TypeInfo slot (il2cppdumper out-sp130 script.json); 0x2170D8 past Diamond's, like
     // every other pair.
-    0x4E70C30
+    0x4E70C30,
+    0 // TimeManager not located in Shining Pearl yet
 };
 
 #if defined(LP_PEARL) && LP_PEARL

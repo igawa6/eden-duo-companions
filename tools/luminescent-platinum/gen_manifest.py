@@ -771,8 +771,24 @@ def battle_dims():
 
 
 BATTLE_DIM_DERIVED = [
+    # early Run: tappable during the battle's intro, bracketed once armed (early_run_button)
+    {"name": "lp.bt.run.tap", "expr": "lp.bt.run.early == 1 || lp.bt.run.armed == 1"},
     {"name": "lp.bt.overlay.dim", "expr": "lp.bt.bagwin == 1 || lp.bt.sw.on == 1"},
     {"name": "lp.bt.busy.dim", "expr": "lp.bt.input != 1 && lp.bt.menu.opening != 1 && lp.bt.bagwin != 1 && lp.bt.sw.on != 1"}]
+
+
+def early_run_button():
+    """Run during the battle's intro, before the game opens its first command menu: the Run button
+    in both layouts (pane shown: the stack's last slot; hidden: the centred one), drawn over the
+    dims and the busy veil. A tap arms it (the module runs the game at full speed and drives Run as
+    soon as the menu opens); the brackets show it is armed, and a second tap cancels it."""
+    out = []
+    for layout, r, scale, min_scale in (
+            ("lp.cfg.pane", [CMD_X[3], CMD_Y0 + 3 * (CMD_H + CMD_GAP), CMD_W, CMD_H], 8, 6),
+            ("!lp.cfg.pane", HIDDEN_RUN, 9, 5)):
+        button = command_button(r, 4, "cmd_run", scale, "cmd_run_early", min_scale=min_scale)
+        out += gated_group(gated_group(button, "lp.bt.run.tap") + brackets(r, "lp.bt.run.armed"), layout)
+    return out
 
 
 def busy_veil(x0=0):
@@ -2725,6 +2741,7 @@ def page_battle():
     w += battle_dims()
     w += gated_group(busy_veil(24 + STRIP_W), "lp.cfg.pane_card")
     w += gated_group(busy_veil(0), "!lp.cfg.pane_card")
+    w += early_run_button()
     w += pane
     w += gated_group(safari_ball_window(0, SAFARI_WIN_Y), "lp.bt.safari")
     # the type chart shortcut, left of the X Poké Ball button (same body, same row)
@@ -2914,6 +2931,8 @@ def actions():
         "cmd_pokemon": {"kind": "module", "action": "command", "argument": 1, "enabled_bind": "lp.bt.input"},
         "cmd_bag": {"kind": "module", "action": "command", "argument": 2, "enabled_bind": "lp.bt.input"},
         "cmd_run": {"kind": "module", "action": "command", "argument": 3, "enabled_bind": "lp.bt.input"},
+        # Run armed during the battle's intro (module StepEarlyRun); a second tap cancels it
+        "cmd_run_early": {"kind": "module", "action": "runearly", "argument": 0, "enabled_bind": "lp.bt.run.tap"},
         "cmd_ball": {"kind": "module", "action": "ballkey", "argument": 0, "enabled_bind": "lp.bt.input"},
         # Safari (companions #10 fix (b)): Ball/Bait/Mud/Run are absolute action indices 5..8, all
         # plain single-select commands (none opens a sub-list the way Fight does), so they drive
@@ -2994,7 +3013,7 @@ def actions():
     # (haptics.refused); a hold is "heavy" and a swipe "light" (the runtime's own kinds).
     click = ["go_moves", "cmd_pokemon", "cmd_bag", "cmd_ball",  # open a game menu, decide nothing yet
              "pkt_touch", "pkt_next"]                           # a Pokétch key, its red button
-    confirm = (["cmd_run", "balluse", "fly", "mapfly", "baguse", "bagopen",
+    confirm = (["cmd_run", "cmd_run_early", "balluse", "fly", "mapfly", "baguse", "bagopen",
                 "cmd_safari_ball", "cmd_safari_bait", "cmd_safari_mud", "cmd_safari_run"]
                + [f"move{k}" for k in range(4)] + [f"fwuse{k}" for k in range(4)]
                + [f"bagtarget{k}" for k in range(6)] + [f"bagmove{k}" for k in range(4)])

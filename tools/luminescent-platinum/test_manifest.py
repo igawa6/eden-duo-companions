@@ -226,6 +226,23 @@ class ManifestTests(unittest.TestCase):
         # no name cloud any more: the selection box and the info box replace it
         self.assertFalse([w for w in self.widgets if w.get('x_bind') == 'lp.map.sel.x'])
 
+    def test_battle_run_can_be_armed_during_the_intro(self):
+        # Run is tappable before the game's first command menu: one early copy per layout, over the
+        # busy veil (drawn after it), armed through the module's "runearly"
+        page = next(p for p in gen.manifest()['pages'] if p['id'] == 'battle')
+        widgets = page['widgets']
+        veils = [i for i, w in enumerate(widgets) if w.get('input_block') and w.get('hide_bind') == 'lp.bt.input']
+        early = [i for i, w in enumerate(widgets) if w.get('on_tap') == 'cmd_run_early']
+        self.assertTrue(veils and early)
+        self.assertGreater(min(early), max(veils))
+        rects = {tuple(widgets[i]['rect']) for i in early if widgets[i]['type'] == 'rect'}
+        self.assertEqual(rects, {(gen.CMD_X[3], gen.CMD_Y0 + 3 * (gen.CMD_H + gen.CMD_GAP), gen.CMD_W, gen.CMD_H),
+                                 tuple(gen.HIDDEN_RUN)})
+        action = gen.manifest()['actions']['cmd_run_early']
+        self.assertEqual((action['action'], action['enabled_bind']), ('runearly', 'lp.bt.run.tap'))
+        self.assertIn('lp.bt.run.early', self.derived['lp.bt.run.tap'])
+        self.assertIn('lp.bt.run.armed', self.derived['lp.bt.run.tap'])
+
     def test_map_band_shows_the_story_guidance(self):
         # the band: the goal flag and the guidance, at 6 fit down to 4, on up to two lines centred in it
         rows = [w for w in self.widgets if w.get('bind_text') == 'lp.map.goal.message']

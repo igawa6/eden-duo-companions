@@ -177,6 +177,11 @@ constexpr u64 VsMainModule = 0x10, VsClient = 0x18;
 constexpr u64 MainSetup = 0x10, MainRule = 0x70, MainMyClient = 0x94, MainMyOrgPos = 0x95;
 constexpr u64 SetupMultiMode = 0x39;
 constexpr u64 ClientProcPokeIdx = 0x198;
+constexpr u64 TimeManagerSlot = lp_profile::Active.TimeManagerSlot, TimeScale = 0xFC;
+// ViewSystem +0x40 the sequence player (BD 1.3.0 update at RVA 0x1E3CA3C, mirrored into ViewSystem
+// +0xB0/+0xB4 by RVA 0x1C911FC): +0x78 frame step, +0x7C time (s), +0x80 end-time extension,
+// +0x90 frame, +0x94 length in frames, +0xA3 clamp (each step over 1/30 s extends the end instead).
+constexpr u64 VsSequence = 0x40, SeqTime = 0x7C, SeqFrame = 0x90, SeqLength = 0x94, SeqClamp = 0xA3;
 constexpr u64 UiTargetSelect = 0x80, CanvasIsValid = 0x62, TargetSingle = 0xAC;
 constexpr u64 CanvasIsTransition = 0x63; // BattleViewUICanvasBase._IsTransition (a show / hide slide)
 constexpr int RuleDouble = 1, RuleSafari = 3, ClientNone = 5, ViewNone = 255;
@@ -435,6 +440,14 @@ public:
     // Park the command list and the move list off-screen (slide transition with equal hide/show
     // anchors); `false` writes the originals back. Includes the Poké Ball quick list.
     bool HideBattleMenus(bool hide);
+    // Unity's Time.timeScale (TimeManager.m_TimeScale): the game's own clock rate, independent of
+    // the frame rate. NaN when unknown; SetTimeScale only stores a sane value over a sane one.
+    float TimeScale() const;
+    bool SetTimeScale(float value);
+    // The battle view's sequence player (the intro, send-outs, ...) clamps its clock to 1/30 s per
+    // frame (a lag guard: any larger step only pushes the sequence's end out); lifting the clamp
+    // lets a fast Time.timeScale reach the sequence. True when the current player is unclamped.
+    bool UnclampBattleSequence();
     // Field party edits through the atomic write batch (every op checks the bytes it replaces).
     bool SwapParty(int a, int b);
     bool SwapMoves(int slot, int a, int b, const lp_pk8::Mon& expected);

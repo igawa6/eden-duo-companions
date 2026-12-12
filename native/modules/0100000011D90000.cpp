@@ -104,6 +104,7 @@ public:
         // (destroy runs on the tick thread while the host is still alive).
         try {
             RestoreShortcut();
+            FollowTimeScale(false); // never leave the game's clock fast
             if (menus_parked)
                 live.HideBattleMenus(false);
         } catch (...) {
@@ -555,6 +556,20 @@ public:
         }
         if (!snap.in_battle)
             return EDEN_DSMOD_FALSE;
+        if (action == "runearly") {
+            // Run before the game's first command menu (StepEarlyRun); a second tap cancels it
+            if (fleeing)
+                return EDEN_DSMOD_FALSE;
+            if (early_run) {
+                early_run = false;
+                return EDEN_DSMOD_TRUE;
+            }
+            if (cmd_seen)
+                return EDEN_DSMOD_FALSE;
+            early_run = true;
+            early_run_at = std::chrono::steady_clock::now();
+            return EDEN_DSMOD_TRUE;
+        }
         if (drive.kind != Drive::Kind::None)
             return EDEN_DSMOD_FALSE; // one operation at a time
         Drive d;
@@ -1970,6 +1985,48 @@ private:
         I64("lp.bt.mt.foe", on ? foe_left : 0);
     }
 
+    // Run from the battle's intro on (before the game's first command menu): a tap arms it, and the
+    // game's own clock (Unity Time.timeScale, not the frame rate) runs IntroTimeScale times faster
+    // until the menu opens, with the battle sequences' 1/30 s-per-frame clamp lifted so the intro
+    // follows it; Run is then driven at once and the escape plays fast too. The game has the last
+    // word: a trainer battle or a failed escape brings the menu back, and normal time with it. The
+    // scale is only ever moved 1 -> fast -> 1 by this module (FollowTimeScale).
+    void StepEarlyRun(bool cmd_focus) {
+        if (!snap.in_battle)
+            early_run = fleeing = cmd_seen = false;
+        if (cmd_focus)
+            cmd_seen = true;
+        if ((early_run || fleeing) && std::chrono::steady_clock::now() - early_run_at > EarlyRunMax)
+            early_run = fleeing = false; // never leave the game fast
+        if (early_run && cmd_focus && drive.kind == Drive::Kind::None && pending_press == Btn::None) {
+            early_run = false;
+            fleeing = OnAction("command", snap.action_min + 3) == EDEN_DSMOD_TRUE; // Run (Safari too)
+        } else if (fleeing && cmd_focus && drive.kind == Drive::Kind::None) {
+            fleeing = false; // the menu is back: no escape this time
+        }
+        FollowTimeScale(early_run || fleeing);
+        if (time_fast)
+            live.UnclampBattleSequence(); // each new sequence starts clamped again
+        I64("lp.bt.run.early", snap.in_battle && !cmd_seen && !early_run && !fleeing ? 1 : 0);
+        I64("lp.bt.run.armed", early_run || fleeing ? 1 : 0);
+    }
+
+    // Moves Time.timeScale between 1 and IntroTimeScale, and only from a value this module expects:
+    // a scale the game set itself (a pause, a cutscene) is never overwritten.
+    void FollowTimeScale(bool fast) {
+        if (fast == time_fast)
+            return;
+        const float now = live.TimeScale();
+        if (fast) {
+            // refused (another scale, Shining Pearl): Run stays queued at the game's own pace
+            time_fast = now == 1.0f && live.SetTimeScale(IntroTimeScale);
+            return;
+        }
+        if (now == IntroTimeScale)
+            live.SetTimeScale(1.0f);
+        time_fast = false;
+    }
+
     void PublishBattle() {
         // Keep page changes and the scene refresh in the same sample so shared cards repaint.
         if (!snap.in_battle) {
@@ -1990,6 +2047,7 @@ private:
             dbl_turn = -2;
             type_chart_open = false;
             trainer_battle = false;
+            early_run = fleeing = cmd_seen = false;
         }
         pane_in_battle = snap.in_battle;
         PublishPartyMeters();
@@ -2062,6 +2120,7 @@ private:
         if constexpr (DebugKeys) I64("lp.field", snap.field ? 1 : 0);
         if (!battle) {
             continue_hold.Reset(); // battle end: a later battle starts the hold fresh
+            StepEarlyRun(false);
             return;
         }
         // runtime 18 runs modules before PublishFlags: no flag is visible here, so the menus are always parked
@@ -2109,6 +2168,7 @@ private:
         if (cmd_focus && !last_cmd_focus && drive.kind == Drive::Kind::None)
             pick = -1;
         last_cmd_focus = cmd_focus;
+        StepEarlyRun(cmd_focus);
         // the pane's battlers: you / the foe (a double: the focused battler and its counterpart) and
         // the Pokémon whose moves are listed (the move page: the one choosing its command)
         const DoubleView dv = PublishDouble();
@@ -4121,6 +4181,14 @@ private:
     int party_move = -1;        // inspection only; never submits/uses a move
     int pick = -1;               // highlighted native move or most recently submitted tap (-1 none)
     bool last_cmd_focus = false;
+    // early Run (StepEarlyRun): armed during the intro; Run driven, the escape still playing; this
+    // battle's command menu has opened; when it was armed (full speed never outlasts EarlyRunMax)
+    bool early_run = false, fleeing = false, cmd_seen = false;
+    std::chrono::steady_clock::time_point early_run_at{};
+    static constexpr auto EarlyRunMax = std::chrono::seconds(25);
+    // Time.timeScale is at IntroTimeScale by FollowTimeScale's hand (restored in ~Module)
+    bool time_fast = false;
+    static constexpr float IntroTimeScale = 16.0f;
     int battle_view = 0;
     // the move page saw the game's move list focused (a commit can return it to the command page),
     // and the samples since the list and the target select lost their focus
