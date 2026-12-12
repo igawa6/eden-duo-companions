@@ -981,7 +981,11 @@ def page_map():
          "image_bind": "lp.map.image", "pan_zoom": True, "min_zoom": 1.0, "max_zoom": 4.0,
          "view_rect_x0_bind": "lp.map.v.x0", "view_rect_y0_bind": "lp.map.v.y0",
          "view_rect_x1_bind": "lp.map.v.x1", "view_rect_y1_bind": "lp.map.v.y1",
-         "area_label": False, "on_map_tap": "map_tap"}]
+         "area_label": False, "on_map_tap": "map_tap",
+         # opaque: the picture covers the whole widget at every zoom (clamp_view), and an opaque
+         # map lets the runtime skip the panel and shadows under it on every pan / zoom frame
+         # (sea colour, shown only before the module's picture lands)
+         "bg": "#FF29C2D6"}]
     # the panel and the map need the Town Map; the background's faint balls keep their theme gate
     for widget in w:
         if widget.get("rect", [0, 0])[1] >= 22 and widget.get("type") != "rect":
