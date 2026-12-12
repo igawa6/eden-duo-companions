@@ -292,9 +292,12 @@ def build_tree(nodes: list[Node], scroll_nodes: dict[str, Node], root: Node,
             if (k.x, k.y, k.w, k.h) == (n.x, n.y, n.w, n.h) and k.cost > n.cost:
                 n.cost = k.cost
     # A container with an x_bind child: that child's travel is in 8:7 px, keep the track rigid.
+    # A track (slider, timeline, gauge) with an x_bind marker: the marker travels in 8:7 px, so
+    # keep the track rigid. Big panels that merely contain a moving cursor still widen.
     for n in nodes + list(scroll_nodes.values()):
-        if n.cost < HARD and any(k.obj is not None and k.obj.get("x_bind") and k.kind == "widget"
-                                 and not k.text for k in n.children):
+        if n.cost < HARD and n.w < 0.5 * canvas_w and any(
+                k.obj is not None and k.obj.get("x_bind") and k.kind == "widget" and not k.text
+                for k in n.children):
             n.cost = HARD
 
 

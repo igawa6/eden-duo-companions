@@ -59185,9 +59185,9 @@
      "view_cy_bind": "map.vy",
      "view_idle_ms": 1000,
      "rect_alt": [
-      268,
+      195,
       40,
-      904,
+      1050,
       904
      ]
     },
@@ -59204,9 +59204,9 @@
      "src_hold": true,
      "need_bind": "map.wmarker",
      "rect_alt": [
-      268,
+      195,
       40,
-      904,
+      1050,
       904
      ]
     },
