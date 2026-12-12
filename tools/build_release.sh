@@ -58,7 +58,7 @@
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
 # LA_VERSION, MK8D_VERSION, WONDER_VERSION, LP_VERSION, LP_PEARL_VERSION, CTR_VERSION, DQ3_VERSION,
 # CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.0
-# FFR_VERSION to 1.0.8, TOTK_VERSION to 1.0.0, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.1, MLB_VERSION to 1.0.0, MPR_VERSION to 1.0.0, XC3_VERSION to 1.0.0 and FF6_VERSION to 1.0.1.
+# FFR_VERSION to 1.0.8, TOTK_VERSION to 1.0.0, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.2, MLB_VERSION to 1.0.0, MPR_VERSION to 1.0.0, XC3_VERSION to 1.0.0 and FF6_VERSION to 1.0.1.
 # GAMES selects which archives to build (default: "p5r dread la mk8d wonder acnh fe3h isaac
 # lp lp-pearl ctr dq3 ce p3p"); only the selected
 # games' modules are required.
@@ -307,7 +307,7 @@ fi
 if want rtdx; then
   # Game 1.0.0 to 1.0.2: builds CA19D0695861144B..., 9DDA1EFEEF70DE46... and 3AB632DEE82D5944... in one package
   # (one module, the build id picks the pins); other builds are refused and the pages say so.
-  pkg ExplorersJournal ExplorersJournal "${RTDX_VERSION:-1.0.1}" --min-runtime 18 \
+  pkg ExplorersJournal ExplorersJournal "${RTDX_VERSION:-1.0.2}" --min-runtime 18 \
     --module "linux-x86_64=$RTDX_LINUX_SO" --module "android-arm64-v8a=$RTDX_ANDROID_SO" \
     --build-id 9DDA1EFEEF70DE46821AEA8429CA22CF00000000000000000000000000000000 \
     --build-id CA19D0695861144B8A0FD0C438264A7600000000000000000000000000000000 \
