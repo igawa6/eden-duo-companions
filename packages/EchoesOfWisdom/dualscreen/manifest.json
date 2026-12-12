@@ -25,7 +25,7 @@
   "font": "module:echoes/body-font",
   "font_atlas": "module:echoes/body-atlas?p={p}",
   "font_page_h": 512,
-  "_about": "Native Equipment, Items and Notebooks with assignable Echo shortcuts that otherwise follow your own favourites and Last Used order, and native held grids for update 1.1.0. Physical Right/Left D-pad holds own native selection and release. Touch jumps to verified native selections and refreshes the original carousel; sort tabs request one native sort operation. Field terrain follows native discovery, story and weather; supported locations show Zelda\u2019s native marker. No game artwork, strings or font files are bundled.",
+  "_about": "Native Equipment, Items and Notebooks with assignable Echo shortcuts that otherwise follow your own favourites and Last Used order, and native held grids for update 1.1.0. Physical Right/Left D-pad holds own native selection and release. Touch jumps to verified native selections and refreshes the original carousel; sort tabs request one native sort operation. Field terrain follows native discovery, story and weather; supported locations show Zelda’s native marker. No game artwork, strings or font files are bundled.",
   "_development": "Selected native Notebook/Map/ActorSelect redesign; mock geometry reviewed. Desktop and Thor NCE field/held selection exercised; major-dungeon live qualification pending.",
   "flags": {
     "eow_stamp0": 0,
@@ -6873,9 +6873,9 @@
           "src": "module:echoes/assets/bottom-button/1216/132",
           "id": "echo_equipment_piece_25",
           "rect_alt": [
-            13,
+            12,
             948,
-            1414,
+            1416,
             132
           ]
         },
@@ -6890,9 +6890,9 @@
           "src_bind": "echo.back.image",
           "id": "echo_equipment_piece_26",
           "rect_alt": [
-            431,
+            430,
             972,
-            578,
+            580,
             100
           ]
         },
@@ -6908,9 +6908,9 @@
           "tap_enabled_bind": "echo.map.enabled",
           "id": "echo_equipment_piece_27",
           "rect_alt": [
-            13,
+            12,
             948,
-            1414,
+            1416,
             132
           ]
         }
@@ -7524,9 +7524,9 @@
           "src": "module:echoes/assets/bottom-button/1216/132",
           "id": "echo_items_piece_25",
           "rect_alt": [
-            13,
+            12,
             948,
-            1414,
+            1416,
             132
           ]
         },
@@ -7541,9 +7541,9 @@
           "src_bind": "echo.back.image",
           "id": "echo_items_piece_26",
           "rect_alt": [
-            431,
+            430,
             972,
-            578,
+            580,
             100
           ]
         },
@@ -7559,9 +7559,9 @@
           "tap_enabled_bind": "echo.map.enabled",
           "id": "echo_items_piece_27",
           "rect_alt": [
-            13,
+            12,
             948,
-            1414,
+            1416,
             132
           ]
         }
@@ -8606,9 +8606,9 @@
           "src": "module:echoes/assets/bottom-button/1216/132",
           "id": "echo_notebook_piece_47",
           "rect_alt": [
-            13,
+            12,
             948,
-            1414,
+            1416,
             132
           ]
         },
@@ -8623,9 +8623,9 @@
           "src_bind": "echo.back.image",
           "id": "echo_notebook_piece_48",
           "rect_alt": [
-            431,
+            430,
             972,
-            578,
+            580,
             100
           ]
         },
@@ -8641,9 +8641,9 @@
           "tap_enabled_bind": "echo.map.enabled",
           "id": "echo_notebook_piece_49",
           "rect_alt": [
-            13,
+            12,
             948,
-            1414,
+            1416,
             132
           ]
         }
@@ -23736,9 +23736,9 @@
           "need_bind": "echo.touch.ready",
           "id": "echo_held_piece_21",
           "rect_alt": [
-            57,
+            48,
             942,
-            1326,
+            1344,
             64
           ]
         },
@@ -24045,9 +24045,9 @@
           "src": "romfs:/region_common/ui/Event_Title.arc#timg/__Combined.bntx#TitleWW_00^w",
           "id": "echo_prologue_piece_5",
           "rect_alt": [
-            82,
+            72,
             286,
-            1012,
+            1032,
             594
           ]
         },

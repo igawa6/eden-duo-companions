@@ -8197,9 +8197,9 @@
      "frame": 0,
      "need_bind": "module_error",
      "rect_alt": [
-      305,
+      303,
       368,
-      830,
+      834,
       112
      ]
     },
@@ -8256,9 +8256,9 @@
      "frame": 0,
      "need_bind": "module_error",
      "rect_alt": [
-      305,
+      303,
       496,
-      830,
+      834,
       184
      ]
     },
@@ -8285,7 +8285,7 @@
       704,
       0
      ],
-     "wrap_width_alt": 791
+     "wrap_width_alt": 795
     },
     {
      "type": "label",
@@ -26318,9 +26318,9 @@
      "frame": 0,
      "need_bind": "module_error",
      "rect_alt": [
-      304,
+      302,
       368,
-      832,
+      836,
       112
      ]
     },
@@ -26377,9 +26377,9 @@
      "frame": 0,
      "need_bind": "module_error",
      "rect_alt": [
-      304,
+      302,
       496,
-      832,
+      836,
       184
      ]
     },
@@ -26406,7 +26406,7 @@
       704,
       0
      ],
-     "wrap_width_alt": 792
+     "wrap_width_alt": 796
     },
     {
      "type": "label",
@@ -33791,9 +33791,9 @@
      "frame": 0,
      "need_bind": "module_error",
      "rect_alt": [
-      304,
+      302,
       368,
-      832,
+      836,
       112
      ]
     },
@@ -33850,9 +33850,9 @@
      "frame": 0,
      "need_bind": "module_error",
      "rect_alt": [
-      304,
+      302,
       496,
-      832,
+      836,
       184
      ]
     },
@@ -33879,7 +33879,7 @@
       704,
       0
      ],
-     "wrap_width_alt": 792
+     "wrap_width_alt": 796
     },
     {
      "type": "label",
@@ -72679,9 +72679,9 @@
      "frame": 0,
      "need_bind": "module_error",
      "rect_alt": [
-      342,
+      341,
       368,
-      756,
+      758,
       112
      ]
     },
@@ -72738,9 +72738,9 @@
      "frame": 0,
      "need_bind": "module_error",
      "rect_alt": [
-      342,
+      341,
       496,
-      756,
+      758,
       184
      ]
     },
@@ -72767,7 +72767,7 @@
       704,
       0
      ],
-     "wrap_width_alt": 716
+     "wrap_width_alt": 717
     },
     {
      "type": "label",

@@ -1079,9 +1079,9 @@
      "src": "module:fee:sprite/slab/1000x260/2462B0/92/85",
      "need_bind": "module_error",
      "rect_alt": [
-      129,
+      120,
       360,
-      1182,
+      1200,
       260
      ]
     },
@@ -1097,13 +1097,7 @@
      "color": "#FFFFFFFF",
      "align": "left",
      "text": "Fire Emblem Engage",
-     "need_bind": "module_error",
-     "rect_alt": [
-      179,
-      410,
-      0,
-      0
-     ]
+     "need_bind": "module_error"
     },
     {
      "type": "label",
@@ -1117,13 +1111,7 @@
      "color": "#FFFF9A8C",
      "align": "left",
      "text": "The companion module did not start",
-     "need_bind": "module_error",
-     "rect_alt": [
-      179,
-      495,
-      0,
-      0
-     ]
+     "need_bind": "module_error"
     },
     {
      "type": "label",
@@ -1140,13 +1128,7 @@
      "wrap_width": 900,
      "max_lines": 2,
      "need_bind": "module_error",
-     "rect_alt": [
-      179,
-      550,
-      0,
-      0
-     ],
-     "wrap_width_alt": 1082
+     "wrap_width_alt": 1100
     }
    ]
   },
@@ -5946,7 +5928,7 @@
      "x_scale": 36,
      "need_bind": "ui.p0",
      "rect_alt": [
-      126,
+      130,
       238,
       0,
       0
@@ -5997,9 +5979,9 @@
      "src": "module:fee:sprite/section/376",
      "need_bind": "ui.p0",
      "rect_alt": [
-      26,
+      22,
       320,
-      468,
+      476,
       28
      ]
     },
@@ -6017,7 +5999,7 @@
      "text": "Combat Stats",
      "need_bind": "ui.p0",
      "rect_alt": [
-      51,
+      47,
       316,
       0,
       0
@@ -6394,9 +6376,9 @@
      "src": "module:fee:sprite/section/376",
      "need_bind": "ui.p0",
      "rect_alt": [
-      26,
+      22,
       486,
-      468,
+      476,
       28
      ]
     },
@@ -6414,7 +6396,7 @@
      "text": "Basic Stats",
      "need_bind": "ui.p0",
      "rect_alt": [
-      51,
+      47,
       482,
       0,
       0
@@ -13756,9 +13738,9 @@
      "src_bind": "gmap.chapter.thumb",
      "need_bind": "gmap.hasdata",
      "rect_alt": [
-      87,
+      74,
       186,
-      527,
+      552,
       230
      ]
     },
@@ -15458,7 +15440,7 @@
      "x_scale": 36,
      "need_bind": "roster.p0",
      "rect_alt": [
-      104,
+      106,
       238,
       0,
       0
@@ -15509,9 +15491,9 @@
      "src": "module:fee:sprite/section/376",
      "need_bind": "roster.p0",
      "rect_alt": [
-      24,
+      22,
       320,
-      424,
+      428,
       28
      ]
     },
@@ -15529,7 +15511,7 @@
      "text": "Combat Stats",
      "need_bind": "roster.p0",
      "rect_alt": [
-      47,
+      45,
       316,
       0,
       0
@@ -15906,9 +15888,9 @@
      "src": "module:fee:sprite/section/376",
      "need_bind": "roster.p0",
      "rect_alt": [
-      24,
+      22,
       486,
-      424,
+      428,
       28
      ]
     },
@@ -15926,7 +15908,7 @@
      "text": "Basic Stats",
      "need_bind": "roster.p0",
      "rect_alt": [
-      47,
+      45,
       482,
       0,
       0

@@ -457,6 +457,22 @@ def layout(node: Node, n0: float, n1: float) -> None:
     _layout_group(node, node.children, o0, o1, n0, n1)
 
 
+def _alone_in_row(k: Node, kids: list[Node], o0: float, o1: float) -> bool:
+    """A wide (>= 60% of the container) child that no sibling overlaps vertically (full-width
+    stretchable siblings -- backdrops, bands -- widen edge to edge anyway and do not count)."""
+    span = o1 - o0
+    if k.w < 0.6 * span or k.h < 24:
+        return False
+    for s in kids:
+        if s is k or _is_marker(s, span):
+            continue
+        if s.cost < HARD and s.e0 <= o0 + 4 and s.e1 >= o1 - 4:
+            continue
+        if min(s.y1, k.y1) - max(s.y0, k.y0) > 2:
+            return False
+    return True
+
+
 def _marker_groups(kids: list[Node], span: float) -> list[list[Node]]:
     """Markers (x_bind) that may sit over any of several horizontally separate panels sharing
     their gate: those panels, the markers and whatever sits on the panels must move as one block
@@ -516,6 +532,11 @@ def _layout_group(node: Node, kids: list[Node], o0: float, o1: float, n0: float,
             # drawn at rect.x + module value: every bound widget of the container moves as one
             plan[id(k)] = ("rigid", xb_shift, 0.0)
             new_ext[id(k)] = (k.e0 + xb_shift, k.e1 + xb_shift)
+        elif stretch and not k.text and _alone_in_row(k, kids, o0, o1):
+            # a wide panel with nothing beside it: dock both edges to the container's new edges
+            a, b = n0 + (k.x - o0), n1 - (o1 - (k.x + k.w))
+            plan[id(k)] = ("box", a, b)
+            new_ext[id(k)] = (a + (k.e0 - k.x), b + (k.e1 - k.x - k.w))
         elif stretch and not k.text:
             a, b = g.lo(k.x), g.hi(k.x + k.w)
             plan[id(k)] = ("box", a, b)
