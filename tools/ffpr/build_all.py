@@ -1,0 +1,320 @@
+#!/usr/bin/env python3
+# SPDX-FileCopyrightText: Copyright 2026 SeverusQT
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Build, test and package the FINAL FANTASY I-V (Pixel Remaster) companions.
+
+    python tools/ffpr/build_all.py --sdk <host source>/src [--out <folder>]
+
+For each of the five games: compiles the Android arm64 module from
+native/modules/ffpr, compiles and runs the simulated-memory tests on the build
+machine, writes packages/FinalFantasy<N>/dualscreen/manifest.json, writes one
+<title id>-FF<N>_Live_Map_and_HP-<version>.dsmod.zip into the build folder and
+opens every package again to check it. No game file is read and nothing from a
+game goes into a package.
+
+  --sdk    the folder that holds core/mods/dsmod_module_abi.h and
+           dsmod_module_extensions.h, that is <Eden Duo checkout>/src (see
+           native/README.md). Default: FFPR_SDK_INCLUDE, else
+           EDEN_SOURCE_ROOT/src.
+  --out    where the modules, the test programs, the packages and
+           build_report.json go. Default: build/ffpr at the repository root
+           (build/ is git-ignored).
+
+Environment:
+  FFPR_LLVM_BIN        the 'bin' folder of an LLVM toolchain with clang, lld and
+                       llvm-readelf (the packages were built with llvm-mingw
+                       20261202). Unset: the tools are taken from PATH.
+  FFPR_HOST_CC         the compiler for the tests. Unset:
+                       x86_64-w64-mingw32-clang if the toolchain has it, else
+                       clang.
+  FFPR_RUNTIME_PARSER  optional: the runtime's mod_manifest.cpp. When set, every
+                       manifest key must be one that parser reads. Unset: that
+                       one check is skipped and the build says so.
+"""
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+sys.dont_write_bytecode = True  # keep tools/ffpr free of __pycache__
+from dashboard import GAME_THEME, THEMES, live_manifest
+
+# Values the runtime provides itself; everything else must come from the module.
+HOST_VALUES = {"module_ready", "module_error", "module_error_message", "@flag:details", "@flag:theme"}
+
+REPO = Path(__file__).resolve().parents[2]
+ROOT = REPO / "native" / "modules" / "ffpr"
+PACKAGES = REPO / "packages"
+GAMES = [
+    # number, roman, title id, source, test, package version, party size
+    (1, "I", "01000EA014150000", ROOT / "ffi_live.c", ROOT / "test_ffi_live.c", "2.1.0", 4),
+    (2, "II", "01006B7014156000", ROOT / "live.c", ROOT / "test_live.c", "2.1.0", 4),
+    (3, "III", "01002E2014158000", ROOT / "live.c", ROOT / "test_live.c", "2.1.0", 4),
+    (4, "IV", "01004B301415A000", ROOT / "live.c", ROOT / "test_live.c", "2.1.0", 5),
+    (5, "V", "0100AA201415C000", ROOT / "live.c", ROOT / "test_live.c", "2.1.0", 4),
+]
+# Set by main() from the command line and the environment.
+BUILD = REPO / "build" / "ffpr"
+FLAGS = []
+PARSER = None
+
+
+def tool(name):
+    """One toolchain program: from FFPR_LLVM_BIN when that is set, else from PATH."""
+    folder = os.environ.get("FFPR_LLVM_BIN")
+    found = shutil.which(name, path=folder) if folder else shutil.which(name)
+    if not found:
+        where = f"FFPR_LLVM_BIN ({folder})" if folder else "PATH"
+        raise SystemExit(f"{name} was not found in {where}")
+    return found
+
+
+def host_compiler():
+    """The compiler for the tests, which run on the build machine."""
+    named = os.environ.get("FFPR_HOST_CC")
+    if named:
+        return tool(named) if not Path(named).is_file() else named
+    folder = os.environ.get("FFPR_LLVM_BIN")
+    cross = "x86_64-w64-mingw32-clang"
+    if os.name == "nt" and (shutil.which(cross, path=folder) if folder else shutil.which(cross)):
+        return tool(cross)
+    return tool("clang")
+
+
+def run(*command):
+    result = subprocess.run([str(part) for part in command], capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit(f"FAILED: {' '.join(map(str, command[:3]))}...\n{result.stdout}{result.stderr}")
+    return result.stdout
+
+
+def add(archive, path, data):
+    entry = ZipInfo(path)
+    entry.compress_type = ZIP_DEFLATED
+    archive.writestr(entry, data)
+
+
+def build_id(number):
+    """The build gate compiled into the module, and the extras profile's."""
+    if number == 1:
+        text = (ROOT / "ffi_live.c").read_text(encoding="utf8")
+        gate = re.search(r'build_hex\[\] =\s*"([0-9A-F]{64})"', text).group(1)
+    else:
+        gate = json.loads((ROOT / f"ff{number}/info.json").read_bytes())["build_id"]
+    extras = (ROOT / f"ff{number}/extras_profile.h").read_text(encoding="utf8")
+    if f'#define EXTRAS_BUILD "{gate}"' not in extras:
+        raise SystemExit(f"FF{number}: extras profile was generated for another build")
+    return gate
+
+
+def compile_and_test(number, title, source, test):
+    include = f"-I{ROOT / f'ff{number}'}"
+    module = BUILD / f"{title}.so"
+    run(tool("clang"), "--target=aarch64-linux-android24", "-O2", *FLAGS, "-Werror", include,
+        "-ffreestanding", "-fno-builtin", "-fPIC", "-fvisibility=hidden", "-mno-outline-atomics",
+        "-nostdlib", "-fuse-ld=lld", "-shared", source,
+        f"-Wl,--no-undefined,-z,max-page-size=16384,-soname,{title}.so", "-o", module)
+    program = BUILD / (f"test_ff{number}.exe" if os.name == "nt" else f"test_ff{number}")
+    run(host_compiler(), "-O1", "-g", *FLAGS,
+        "-Wno-incompatible-library-redeclaration", include, test, "-o", program)
+    return module, run(program).strip().splitlines()
+
+
+def check_module(path):
+    data = path.read_bytes()
+    if data[:6] != b"\x7fELF\x02\x01" or data[16:20] != b"\x03\x00\xb7\x00":
+        raise SystemExit(f"{path.name}: not an ELF64 AArch64 shared object")
+    symbols = run(tool("llvm-readelf"), "--dyn-syms", "-d", path)
+    exported = set(re.findall(r"GLOBAL +DEFAULT +\d+ (\w+)", symbols))
+    wanted = {"eden_dsmod_get_module", "eden_dsmod_get_extensions", "eden_dsmod_get_texture_extensions"}
+    if exported != wanted or "NEEDED" in symbols or re.search(r"UND \w", symbols):
+        raise SystemExit(f"{path.name}: unexpected exports or imports")
+    return data
+
+
+def check_package(path, title, gate, version, binary, published, theme):
+    parser = PARSER.read_text(encoding="utf8", errors="replace") if PARSER else None
+    with ZipFile(path) as archive:
+        names = archive.namelist()
+        module_path = f"dualscreen/modules/android-arm64-v8a/{title}.so"
+        if sorted(names) != sorted(["package.json", "dualscreen/manifest.json", module_path]):
+            raise SystemExit(f"{path.name}: unexpected files {names}")
+        package = json.loads(archive.read("package.json"))
+        manifest = json.loads(archive.read("dualscreen/manifest.json"))
+        packed = archive.read(module_path)
+    digest = hashlib.sha256(packed).hexdigest()
+    for block in (package, manifest):
+        library = block["module"]["libraries"]["android-arm64-v8a"]
+        assert block["format"] == 1 and block["title_id"] == title and block["min_runtime"] == 25
+        assert block["module"]["build_ids"] == [gate] and block["module"]["abi"] == 1
+        assert library["sha256"] == digest and library["path"] == module_path[len("dualscreen/"):]
+    assert packed == binary and package["version"] == version and package["type"] == "dual-screen-mod"
+    assert manifest["module"]["texture_readback"] is True
+    widgets = [w for page in manifest["pages"] for w in page["widgets"]]
+    keys = {key for widget in widgets for key in widget} | set(manifest) | {
+        key for action in manifest["actions"].values() for key in action}
+    # requires_module is read by the package loader, not the widget parser;
+    # the FFI 0.2.2 manifest carries it too.
+    unknown = sorted(key for key in keys - {"requires_module"}
+                     if parser is not None and f'"{key}"' not in parser)
+    if unknown:
+        raise SystemExit(f"{path.name}: keys the runtime parser does not read: {unknown}")
+    types = {widget["type"] for widget in widgets}
+    assert types <= {"label", "rect", "image", "value", "bar", "button", "chart"}, types
+    for widget in widgets:
+        assert len(widget["rect"]) == 4 and all(isinstance(n, int) for n in widget["rect"])
+        assert 0 <= widget["rect"][0] <= 1240 and 0 <= widget["rect"][1] <= 1080
+        for key in ("bg", "color"):
+            assert key not in widget or re.fullmatch(r"#[0-9A-F]{8}", widget[key])
+        if "on_tap" in widget:
+            assert widget["on_tap"] in manifest["actions"]
+        assert widget["rect"][0] + widget["rect"][2] <= 1240 and widget["rect"][1] + widget["rect"][3] <= 1080
+        # Every value a widget waits for must be one the module really publishes
+        # (or one the runtime itself provides), or the widget would never show.
+        for key in ("bind", "max_bind", "bind_text", "need_bind", "hide_bind", "src_bind", "x_bind", "y_bind",
+                    "view_zoom_bind", "view_cx_bind", "view_cy_bind"):
+            name = widget.get(key, "").lstrip("!")
+            # Slot values exist only while the slot is in use, so compare by
+            # kind of value ("enemy.N.name"), not by slot number.
+            name = re.sub(r"\.\d+\.", ".N.", name)
+            if name and name not in published and name not in HOST_VALUES:
+                raise SystemExit(f"{path.name}: widget waits for '{name}', which the module never publishes")
+        if "hide_bind" in widget:
+            assert 0 <= widget["keep_min"] == widget["keep_max"] < (
+                len(THEMES) if widget["hide_bind"] == "theme" else 3)
+        for key in ("on_swipe_left", "on_swipe_right"):
+            assert key not in widget or widget[key] in manifest["actions"]
+    # Saved switches: details off, the game's own theme, whole-map zoom, and the
+    # four totals kept between sessions.
+    life = ["life_battles", "life_defeated", "life_dealt", "life_minutes"]
+    assert manifest["flags"] == {"details": 0, "theme": theme, "zoom": 0, **{name: 0 for name in life}}
+    assert manifest["persist_flags"] == ["details", "theme", "zoom", *life] and 0 <= theme < len(THEMES)
+    assert manifest["actions"]["next_theme"] == {"kind": "flag", "flag": "theme", "cycle": len(THEMES)}
+    assert manifest["actions"]["next_zoom"] == {"kind": "flag", "flag": "zoom", "cycle": 3}
+    # each total is stored from a number the module publishes, by a rule that runs now and then
+    for name in life:
+        action = manifest["actions"][f"keep_{name}"]
+        assert action["kind"] == "flag" and action["flag"] == name and action["value"][0] == "$"
+        assert action["value"][1:] in published
+        assert {"action": f"keep_{name}", "every_ms": 20000} in manifest["enforce"]
+    assert len(manifest["enforce"]) == len(life)
+    # The map picture is a bound view with a tap layer over it that takes every touch.
+    field = manifest["pages"][0]["widgets"]
+    view = [w for w in field if w.get("pan_zoom")]
+    cover = [w for w in field if w.get("input_block")]
+    assert len(view) == 1 and len(cover) == 1 and view[0]["rect"] == cover[0]["rect"] == [40, 136, 704, 704]
+    assert field.index(cover[0]) > field.index(view[0]) and cover[0]["on_tap"] == "next_zoom"
+    assert view[0]["need_bind"] == cover[0]["need_bind"] == "minimap.ready" and view[0]["src_hold"] is False
+    assert "transition" not in manifest["actions"]["show_field"] and view[0]["max_zoom"] == 64
+    # the helper that loads the next stitched picture: one visible pixel under the map, drawn before it
+    ahead = [w for w in field if w.get("src_bind") == "minimap.next"]
+    assert len(ahead) == 1 and ahead[0]["rect"] == [392, 488, 1, 1] and field.index(ahead[0]) < field.index(view[0])
+    assert ahead[0]["need_bind"] == "minimap.ready" and ahead[0]["src_hold"] is False
+    # Pages: the four tabbed pages each carry all four tabs and the theme
+    # switch; the screen-off page has one full-screen button back to the map.
+    tabs = {"show_field", "show_party", "show_stats", "show_log"}
+    assert [page["id"] for page in manifest["pages"]] == ["field", "party", "stats", "log", "off"]
+    for page in manifest["pages"]:
+        ids = [w["id"] for w in page["widgets"] if "id" in w]
+        assert len(ids) == len(set(ids)), page["id"]
+        taps = {w["on_tap"] for w in page["widgets"] if "on_tap" in w}
+        if page["id"] == "off":
+            assert taps == {"show_field"} and page["widgets"][0]["rect"] == [0, 0, 1240, 1080]
+        else:
+            assert tabs | {"next_theme"} <= taps, page["id"]
+            swipes = [w for w in page["widgets"] if "on_swipe_left" in w]
+            assert len(swipes) == 1 and swipes[0]["on_swipe_left"] != swipes[0]["on_swipe_right"]
+    assert "show_off" in {w.get("on_tap") for w in manifest["pages"][2]["widgets"]}
+    for name, target in (("show_field", "field"), ("show_party", "party"), ("show_stats", "stats"),
+                         ("show_log", "log"), ("show_off", "off")):
+        assert manifest["actions"][name]["kind"] == "page" and manifest["actions"][name]["page"] == target
+    for page in manifest["pages"][:4]:      # every theme is complete on every tabbed page
+        own = [w for w in page["widgets"] if w.get("hide_bind") == "theme"]
+        assert own and all(sum(w["keep_min"] == index for w in own) == len(own) // len(THEMES)
+                           for index in range(len(THEMES))), page["id"]
+    themed = [w for w in widgets if w.get("hide_bind") == "theme"]
+    assert all(sum(w["keep_min"] == index for w in themed) == len(themed) // len(THEMES)
+               for index in range(len(THEMES)))
+    return len(widgets)
+
+
+def main():
+    global BUILD, FLAGS, PARSER
+    options = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    options.add_argument("--sdk", help="folder that holds core/mods/dsmod_module_abi.h "
+                         "(default: FFPR_SDK_INCLUDE, else EDEN_SOURCE_ROOT/src)")
+    options.add_argument("--out", help="build folder (default: build/ffpr at the repository root)")
+    chosen = options.parse_args()
+    sdk = chosen.sdk or os.environ.get("FFPR_SDK_INCLUDE")
+    if not sdk and os.environ.get("EDEN_SOURCE_ROOT"):
+        sdk = str(Path(os.environ["EDEN_SOURCE_ROOT"]) / "src")
+    if not sdk:
+        raise SystemExit("The module SDK headers are needed: pass --sdk <Eden Duo checkout>/src "
+                         "or set FFPR_SDK_INCLUDE (see native/README.md)")
+    sdk = Path(sdk).resolve()
+    for name in ("dsmod_module_abi.h", "dsmod_module_extensions.h"):
+        if not (sdk / "core" / "mods" / name).is_file():
+            raise SystemExit(f"core/mods/{name} was not found under the SDK folder that was given")
+    FLAGS = ["-Wall", "-Wextra", f"-I{sdk}", f"-I{ROOT}"]
+    if chosen.out:
+        BUILD = Path(chosen.out).resolve()
+    BUILD.mkdir(parents=True, exist_ok=True)
+    if os.environ.get("FFPR_RUNTIME_PARSER"):
+        PARSER = Path(os.environ["FFPR_RUNTIME_PARSER"])
+        if not PARSER.is_file():
+            raise SystemExit("FFPR_RUNTIME_PARSER does not name a file")
+        print("Manifest keys are checked against the runtime parser source.")
+    else:
+        print("FFPR_RUNTIME_PARSER is not set: the check of manifest keys against the runtime "
+              "parser source is skipped.")
+    report = []
+    for number, roman, title, source, test, version, party in GAMES:
+        gate = build_id(number)
+        module, lines = compile_and_test(number, title, source, test)
+        if sum(line.startswith("Passed") for line in lines) != 3:
+            raise SystemExit(f"FF{roman}: tests did not all pass\n" + "\n".join(lines))
+        binary = check_module(module)
+        name = f"FF{roman} Pixel Remaster Live Minimap and Party HP" if number == 1 else \
+            f"Final Fantasy {roman} Pixel Remaster Live Minimap and Party HP"
+        module_path = f"modules/android-arm64-v8a/{title}.so"
+        block = {"abi": 1, "build_ids": [gate], "libraries": {"android-arm64-v8a": {
+            "path": module_path, "sha256": hashlib.sha256(binary).hexdigest()}}}
+        manifest = live_manifest(title, name, f"Final Fantasy {roman}", block, party, version,
+                                 GAME_THEME[roman])
+        package = {"format": 1, "type": "dual-screen-mod", "title_id": title, "name": name,
+                   "version": version, "min_runtime": manifest["min_runtime"],
+                   "requires_module": True, "module": manifest["module"]}
+        manifest_text = (json.dumps(manifest, indent=2) + "\n").encode("utf8")
+        committed = PACKAGES / f"FinalFantasy{roman}" / "dualscreen" / "manifest.json"
+        committed.parent.mkdir(parents=True, exist_ok=True)
+        committed.write_bytes(manifest_text)
+        path = BUILD / f"{title}-FF{roman}_Live_Map_and_HP-{version}.dsmod.zip"
+        with ZipFile(path, "w") as archive:
+            add(archive, "package.json", json.dumps(package, indent=2) + "\n")
+            add(archive, "dualscreen/manifest.json", manifest_text)
+            add(archive, f"dualscreen/{module_path}", binary)
+        published = {re.sub(r"\.\d+\.", ".N.", name) for line in lines if line.startswith("Keys ")
+                     for name in line.split()[1:]}
+        assert len(published) > 40
+        widgets = check_package(path, title, gate, version, binary, published, GAME_THEME[roman])
+        with ZipFile(path) as archive:
+            assert archive.read("dualscreen/manifest.json") == committed.read_bytes()
+        report.append({"game": f"FF{roman}", "package": path.name, "version": version,
+                       "build_id": gate[:32], "module_bytes": len(binary), "widgets": widgets,
+                       "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                       "tests": lines})
+        print(f"FF{roman}: {path.name}  ({len(binary)} byte module, {widgets} widgets, 3 test groups passed)")
+
+    (BUILD / "build_report.json").write_bytes((json.dumps(report, indent=2) + "\n").encode("utf8"))
+    print(f"Packages and build_report.json are in {BUILD}")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

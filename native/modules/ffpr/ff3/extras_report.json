@@ -1,0 +1,72 @@
+{
+  "build_id": "A2FD98846A80B5918DAB52822AD807AE00000000000000000000000000000000",
+  "features": {
+    "ENEMIES": true,
+    "STATUS": true,
+    "TARGET": true,
+    "LANDMARKS": true,
+    "DETAILS": true,
+    "PARTYINFO": true,
+    "GAMEINFO": true,
+    "TREASURE": true,
+    "OPENING": true,
+    "FOESTATS": true,
+    "EXP": true,
+    "AREAINFO": true,
+    "ENCOUNTER": true,
+    "STITCH": true
+  },
+  "missing": [],
+  "condition_labels": [
+    "KO",
+    "Stone",
+    "Poison",
+    "Sleep",
+    "Paralyze",
+    "Silence",
+    "Blind",
+    "Confuse",
+    "Toad",
+    "Mini",
+    "Pig",
+    "Curse",
+    "Zombie",
+    "Berserk",
+    "Slow",
+    "Stop",
+    "Petrifying",
+    "Old",
+    "Critical"
+  ],
+  "attribute_labels": [
+    "Fire",
+    "Ice",
+    "Ice",
+    "Lightning",
+    "Earth",
+    "Earth",
+    "Poison",
+    "Holy",
+    "Water",
+    "Wind"
+  ],
+  "icon_kinds": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "shop_labels": [
+    "Weapons",
+    "Armor",
+    "Items",
+    "White Magic",
+    "Black Magic",
+    "Inn",
+    "Accessories",
+    "Pub",
+    "Chocobo",
+    "Magic"
+  ]
+}
