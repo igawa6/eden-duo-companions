@@ -25,6 +25,7 @@
 #   0100A00019DE0000-HadesII-<ver>.dsmod.zip (opt-in GAMES=hades2)
 #   0100755017EE0000-FantasyLifeI-<ver>.dsmod.zip (opt-in GAMES=fli)
 #   01004D300C5AE000-KirbyAndTheForgottenLand-<ver>.dsmod.zip (opt-in GAMES=kfl)
+#   010035F022078000-DragonBallSparkingZero-<ver>.dsmod.zip (opt-in GAMES=sz)
 #
 # usage: tools/build_release.sh [out dir]            (default: dist)
 #
@@ -61,10 +62,11 @@
 #   HADES2_LINUX_SO / HADES2_ANDROID_SO Hades II (dsmod-hades2, opt-in GAMES=hades2)
 #   FLI_LINUX_SO / FLI_ANDROID_SO       FANTASY LIFE i: The Girl Who Steals Time (dsmod-fli, opt-in GAMES=fli)
 #   KFL_LINUX_SO / KFL_ANDROID_SO       Kirby and the Forgotten Land (dsmod-kfl, opt-in GAMES=kfl)
+#   SZ_LINUX_SO / SZ_ANDROID_SO         DRAGON BALL Sparking! ZERO (dsmod-sz, opt-in GAMES=sz)
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
 # LA_VERSION, MK8D_VERSION, WONDER_VERSION, LP_VERSION, LP_PEARL_VERSION, CTR_VERSION, DQ3_VERSION,
 # CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.0
-# FFR_VERSION to 1.0.9, TOTK_VERSION to 1.0.0, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.1, MLB_VERSION to 1.0.0, MPR_VERSION to 1.0.0, XC3_VERSION to 1.0.0, FF6_VERSION to 1.0.1, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0 and KFL_VERSION to 1.0.0.
+# FFR_VERSION to 1.0.9, TOTK_VERSION to 1.0.0, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.1, MLB_VERSION to 1.0.0, MPR_VERSION to 1.0.0, XC3_VERSION to 1.0.0, FF6_VERSION to 1.0.1, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0, KFL_VERSION to 1.0.0 and SZ_VERSION to 1.0.0.
 # GAMES selects which archives to build (default: "p5r dread la mk8d wonder acnh fe3h isaac
 # lp lp-pearl ctr dq3 ce p3p"); only the selected
 # games' modules are required.
@@ -158,6 +160,9 @@ if want fli; then
 fi
 if want kfl; then
   : "${KFL_LINUX_SO:?set KFL_LINUX_SO}" "${KFL_ANDROID_SO:?set KFL_ANDROID_SO}"
+fi
+if want sz; then
+  : "${SZ_LINUX_SO:?set SZ_LINUX_SO}" "${SZ_ANDROID_SO:?set SZ_ANDROID_SO}"
 fi
 PY=${PYTHON:-python3}
 export PYTHONDONTWRITEBYTECODE=1
@@ -374,5 +379,13 @@ if want kfl; then
   pkg KirbyAndTheForgottenLand KirbyAndTheForgottenLand "${KFL_VERSION:-1.0.0}" --min-runtime 22 \
     --module "linux-x86_64=$KFL_LINUX_SO" --module "android-arm64-v8a=$KFL_ANDROID_SO" \
     $(build_ids KirbyAndTheForgottenLand)
+fi
+if want sz; then
+  # Game update 2.0.76 (main build 68EDAFD68C7BC1A1...; the module compares all 32 bytes). The pictures, fonts and text are
+  # drawn at runtime from the player's own game files; nothing of the game ships. min_runtime 17.
+  # shellcheck disable=SC2046
+  pkg SparkingZero DragonBallSparkingZero "${SZ_VERSION:-1.0.0}" --min-runtime 17 \
+    --module "linux-x86_64=$SZ_LINUX_SO" --module "android-arm64-v8a=$SZ_ANDROID_SO" \
+    $(build_ids SparkingZero)
 fi
 (cd "$OUT" && sha256sum ./*.dsmod.zip)
