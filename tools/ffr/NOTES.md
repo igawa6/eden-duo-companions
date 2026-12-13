@@ -317,3 +317,15 @@ name pool from startup: `Sound.UI.Cursor`, `Sound.UI.Cancel`, `Sound.UI.Error`, 
   resistance, bIsAnalyzed}, 3 bytes) change at once; the save takes them when the battle ends. HitPointVM +0x90 -> CPP_VM_Point
   MaxPoint +0xbc is the max HP the game shows (UnitParameter +0x120 is the unscaled one). What Libra shows (HP, MP, race, items)
   waits for a scan (Scanned); the affinities for the element's reveal.
+- Companion 1.0.9: a town drawn in several captures (Olderion is four) has its icon areas 0 and up, and the game names one area
+  (0) while the player walks across the others, so an icon is kept when its area matches, area 0 included, or, without an area,
+  when it lies on any capture the minimap draws (OnDrawnMap; each covers a square of side max(bw, bh)). The interiors' entries
+  sit far away (x about 57000 and 107000) and stay out. In battle, an esper the party summons comes in as an enemy unit with a
+  vision's id (10000 to 13999) and no owner among the units; it is the party's and stays off the Enemies view.
+- Logs: the scroll region runs to the tab bar and Latest is drawn over its foot only while the window is scrolled up (derived
+  values from `@scroll` / `@scroll_max`). Those derived values read 0 at touch-down (the host evaluates them after its gestures),
+  so an `input_block` gated on them never blocks; the block under Latest is gated on `ffr.dialog` instead, and a drag that starts
+  on that 360 x 72 spot does not scroll the log.
+- Map Home: the host eases a map view home (zoom 1, no pan) and holds the module's window still meanwhile, then eases the window
+  to the module's newest. Taking a pinch into the module's zoom on Home made that second ease zoom back in after the first zoomed
+  out, so Home keeps the module's zoom (+/- while following) and a pinch is let go.
