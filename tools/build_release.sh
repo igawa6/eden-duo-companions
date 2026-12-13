@@ -22,6 +22,7 @@
 #   010012101468C000-MetroidPrimeRemasteredDS-<ver>.dsmod.zip (opt-in GAMES=mpr)
 #   010074F013262000-XenobladeChronicles3-<ver>.dsmod.zip (opt-in GAMES=xc3)
 #   0100AA001415E000-FinalFantasyVI-<ver>.dsmod.zip (opt-in GAMES=ff6)
+#   0100A00019DE0000-HadesII-<ver>.dsmod.zip (opt-in GAMES=hades2)
 #
 # usage: tools/build_release.sh [out dir]            (default: dist)
 #
@@ -55,10 +56,11 @@
 #   MPR_LINUX_SO / MPR_ANDROID_SO       Metroid Prime Remastered (dsmod-mpr, opt-in GAMES=mpr)
 #   XC3_LINUX_SO / XC3_ANDROID_SO       Xenoblade Chronicles 3 (dsmod-xc3, opt-in GAMES=xc3)
 #   FF6_LINUX_SO / FF6_ANDROID_SO       FINAL FANTASY VI (Pixel Remaster) (dsmod-ff6, opt-in GAMES=ff6)
+#   HADES2_LINUX_SO / HADES2_ANDROID_SO Hades II (dsmod-hades2, opt-in GAMES=hades2)
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
 # LA_VERSION, MK8D_VERSION, WONDER_VERSION, LP_VERSION, LP_PEARL_VERSION, CTR_VERSION, DQ3_VERSION,
 # CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.0
-# FFR_VERSION to 1.0.8, TOTK_VERSION to 1.0.0, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.1, MLB_VERSION to 1.0.0, MPR_VERSION to 1.0.0, XC3_VERSION to 1.0.0 and FF6_VERSION to 1.0.1.
+# FFR_VERSION to 1.0.8, TOTK_VERSION to 1.0.0, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.1, MLB_VERSION to 1.0.0, MPR_VERSION to 1.0.0, XC3_VERSION to 1.0.0, FF6_VERSION to 1.0.1 and HADES2_VERSION to 1.0.0.
 # GAMES selects which archives to build (default: "p5r dread la mk8d wonder acnh fe3h isaac
 # lp lp-pearl ctr dq3 ce p3p"); only the selected
 # games' modules are required.
@@ -143,6 +145,9 @@ if want xc3; then
 fi
 if want ff6; then
   : "${FF6_LINUX_SO:?set FF6_LINUX_SO}" "${FF6_ANDROID_SO:?set FF6_ANDROID_SO}"
+fi
+if want hades2; then
+  : "${HADES2_LINUX_SO:?set HADES2_LINUX_SO}" "${HADES2_ANDROID_SO:?set HADES2_ANDROID_SO}"
 fi
 PY=${PYTHON:-python3}
 export PYTHONDONTWRITEBYTECODE=1
@@ -336,5 +341,12 @@ if want ff6; then
   pkg FinalFantasyVI FinalFantasyVI "${FF6_VERSION:-1.0.1}" --min-runtime 25 \
     --module "linux-x86_64=$FF6_LINUX_SO" --module "android-arm64-v8a=$FF6_ANDROID_SO" \
     $(build_ids FinalFantasyVI)
+fi
+if want hades2; then
+  # Base v0 (5219053E5EB156BE) & Update v655360 (A862861FA2EEEDEA). Reads Lua 5.2 VM, RomFS .pkg/.bntx, XNB font and .sjson.
+  # shellcheck disable=SC2046
+  pkg HadesII HadesII "${HADES2_VERSION:-1.0.0}" --min-runtime 25 \
+    --module "linux-x86_64=$HADES2_LINUX_SO" --module "android-arm64-v8a=$HADES2_ANDROID_SO" \
+    $(build_ids HadesII)
 fi
 (cd "$OUT" && sha256sum ./*.dsmod.zip)
