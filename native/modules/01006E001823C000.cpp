@@ -17,9 +17,16 @@
 #include "core/mods/dsmod_module_extensions.h"
 #include "core/mods/modules/dsmod_module_sdk.h"
 
+#if defined(__GNUC__)   // the vendored rasteriser as it is (the module itself builds with -Wall -Wextra -Werror)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-function"
+#endif
 #define STB_TRUETYPE_IMPLEMENTATION
 #define STBTT_STATIC
 #include "third_party/stb_truetype.h"
+#if defined(__GNUC__)
+#pragma GCC diagnostic pop
+#endif
 #include "cw_assets.h"
 
 #include <algorithm>
@@ -115,20 +122,9 @@ struct Module {
     std::array<int, 64> pak_state{}; // 0 not tried, 1 open, 2 absent
     std::mutex pak_mutex;
     int hud_hidden{};
-    // character select
-    std::vector<u64> sel_windows;
-    std::vector<int> sel_chars;  // each grid button's EDriverId
-    u64 sel_buttons_ptr{};
-    int sel_focus{-1}, sel_target{-1};
-    double sel_press_at{}, sel_target_at{};
-    bool sel_confirm{};
-    std::vector<u64> all_images;        // every Image widget (from the last scan)
-    std::vector<u64> sel_images;        // the pictures of the select window (the grid on the top screen)
-    std::unordered_map<u64, u8> sel_shown_as;
-    u64 sel_images_for{};
-    size_t sel_hide_at{};
-    int sel_hidden{};
-    int kart_moved{};
+    // the course map's pictures this module hid: by picture, its class then and the draw type it had (HideTopMap); for the HUD widget map_shown_for only
+    std::unordered_map<u64, std::pair<u64, u8>> map_shown_as;
+    u64 map_shown_for{};
     double last_mapview{}, last_dots{};
     std::array<s64, 12> dot_x{}, dot_y{};
     std::mutex img_mutex;
@@ -325,26 +321,12 @@ void ScanInstances(Module& m) {
     });
     // the HUD widget's class (a widget blueprint class, not a plain Class): every distinct class's name, each read once
     m.class_names.clear(); // read afresh each scan: a freed class's address is reused by another (the HUD's widget class loads with the race)
-    if (n_hud != UINT32_MAX || m.want["WBP_CharaSelect_Sub_Window_C"] != UINT32_MAX)
+    if (n_hud != UINT32_MAX)
         for (auto& [o, c] : objs) {
             auto it = m.class_names.find(c);
             if (it == m.class_names.end()) it = m.class_names.emplace(c, Rw(h, c + 0x18)).first;
             if (it->second == n_hud) hud_cls = c;
         }
-    u64 sel_cls = 0;
-    const u32 n_sel = m.want["WBP_CharaSelect_Sub_Window_C"], n_sel_def = m.want["Default__WBP_CharaSelect_Sub_Window_C"];
-    if (n_sel != UINT32_MAX)
-        for (auto& [c, nm] : m.class_names) if (nm == n_sel) { sel_cls = c; break; }
-    std::vector<u64> sels;
-    if (sel_cls)
-        for (auto& [o, c] : objs) if (c == sel_cls && Rw(h, o + 0x18) != n_sel_def) sels.push_back(o);
-    m.sel_windows = std::move(sels);
-    {   // every Image widget, for hiding the select grid on the top screen
-        u64 img_cls = 0;
-        const u32 n_img = m.want["Image"];
-        for (auto& [c, nm] : m.class_names) if (nm == n_img && Rq(h, c + 0x10) == m.cls_class) { img_cls = c; break; }
-        m.all_images.clear();
-    }
     if (hud_cls)
         for (auto& [o, c] : objs)
             if (c == hud_cls && Rw(h, o + 0x18) != n_hud_def) {
@@ -391,6 +373,7 @@ u64 FieldProp(Module& m, u64 cls, const char* name) {
 void HideTopMap(Module& m, u64 widget) {
     const auto& h = *m.host;
     if (!h.write_memory) return;
+    if (widget != m.map_shown_for) { m.map_shown_as.clear(); m.map_shown_for = widget; }   // another HUD: what was saved was for pictures that are gone
     int hidden = 0;
     for (const char* field : {"DMY_CourseMapTexture", "DMY_CourseMapTextureRT"}) {
         const int io = FieldOffset(m, Rq(h, widget + 0x10), field);
@@ -409,16 +392,14 @@ void HideTopMap(Module& m, u64 widget) {
         u8 cur{};
         if (!Rd(h, img + bo + da, cur) || cur > 5) continue; // ESlateBrushDrawType: 0 = NoDrawType
         // only while the second screen shows this page: on one screen (or with the pane closed) the game's own map stays
-        static std::unordered_map<u64, u8> shown_as;
         const bool aux = !h.get_i64 || h.get_i64(h.userdata, "__aux_present", 1) != 0;
-        if (cur != 0) shown_as[img] = cur;
         if (aux) {
-            if (cur != 0) { const u8 zero = 0; h.write_memory(h.userdata, img + bo + da, &zero, 1); }
+            if (cur != 0) { m.map_shown_as[img] = {icls, cur}; const u8 zero = 0; h.write_memory(h.userdata, img + bo + da, &zero, 1); }
             ++hidden;
-        } else if (cur == 0) {
-            const auto it = shown_as.find(img);
-            const u8 back = it != shown_as.end() ? it->second : u8(3); // 3 = Image
-            h.write_memory(h.userdata, img + bo + da, &back, 1);
+        } else if (cur == 0) {   // put back only what this module hid, onto the same picture (its class unchanged)
+            const auto it = m.map_shown_as.find(img);
+            if (it != m.map_shown_as.end() && it->second.first == icls) h.write_memory(h.userdata, img + bo + da, &it->second.second, 1);
+            if (it != m.map_shown_as.end()) m.map_shown_as.erase(it);
         }
     }
     m.hud_hidden = hidden;
@@ -490,7 +471,6 @@ const ItemLook Items[]{{"", ""}, {"Ring Pack", "PackagingRing_01"}, {"Homing Pun
     {"Bomb", "Bomb_01"}, {"Bomb", "Bomb_02"}, {"Bomb", "Bomb_03"}, {"Warp Ring", "WarpRing_01"}, {"Omochao", "OmoChao_01"}, {"Shield", "Shield_01"},
     {"Boost x2", "WhiteBoost_02"}, {"Homing Punch x2", "HomingPunch_02"}, {"Homing Punch x3", "HomingPunch_03"}, {"Rocket Punch x2", "RocketPunch_02"},
     {"Rocket Punch x3", "RocketPunch_03"}, {"Warp Ring", "WarpRing_01"}, {"Weight", "Weight_01"}, {"Item", "Extnd09_01"}};
-bool PublishSelect(Module& m);
 void PublishRace(Module& m) {
     const auto& h = *m.host;
     auto P = [&](const char* n, s64 v) { h.publish_i64(h.userdata, n, v); };
@@ -672,116 +652,12 @@ void PublishRace(Module& m) {
     }
 }
 
-// The character select grid: the buttons of the window's panel (8 a row), each with its EDriverId, and the focused one.
-// A tap asks for a cell: the module then asks the page for D-pad presses (nav.*) until the game's cursor is there.
-bool PublishSelect(Module& m) {
-    const auto& h = *m.host;
-    auto P = [&](const char* n, s64 v) { h.publish_i64(h.userdata, n, v); };
-    auto T = [&](const char* n, const std::string& v) { h.publish_text(h.userdata, n, v.c_str()); };
-    u64 win = 0;
-    for (u64 w : m.sel_windows) {
-        const int go = FieldOffset(m, Rq(h, w + 0x10), "UniformGridPanelCharaIcon");
-        if (go >= 0 && Rq(h, w + go)) { win = w; break; }
-    }
-    int dir_up = 0, dir_down = 0, dir_left = 0, dir_right = 0, press_a = 0;
-    bool ok = false;
-    if (win) {
-        const int po = FieldOffset(m, Rq(h, win + 0x10), "ButtonsPanel");
-        const u64 panel = po >= 0 ? Rq(h, win + po) : 0;
-        const u64 pcls = panel ? Rq(h, panel + 0x10) : 0;
-        const int bo = pcls ? FieldOffset(m, pcls, "Buttons") : -1, fo = pcls ? FieldOffset(m, pcls, "LastFocusedButtonIndex") : -1;
-        if (bo >= 0 && fo >= 0) {
-            const u64 ptr = Rq(h, panel + bo);
-            const s32 n = s32(Rw(h, panel + bo + 8));
-            if (ptr && n > 0 && n <= 64) {
-                if (ptr != m.sel_buttons_ptr || int(m.sel_chars.size()) != n) {
-                    m.sel_chars.assign(n, -1);
-                    for (s32 i = 0; i < n; ++i) {
-                        const u64 b = Rq(h, ptr + i * 8ull);
-                        const int co = b ? FieldOffset(m, Rq(h, b + 0x10), "CharaIndex") : -1;
-                        s32 ci = -1;
-                        if (co >= 0) Rd(h, b + co, ci);
-                        m.sel_chars[i] = ci;
-                    }
-                    m.sel_buttons_ptr = ptr;
-                }
-                s32 focus = -1;
-                Rd(h, panel + fo, focus);
-                m.sel_focus = focus;
-                ok = true;
-                const double now = NowS();
-                if (m.sel_target >= n || now - m.sel_target_at > 5.0) { m.sel_target = -1; m.sel_confirm = false; }
-                if (m.sel_target >= 0 && now - m.sel_press_at > 0.2) {
-                    if (focus == m.sel_target) { if (m.sel_confirm) press_a = 1; m.sel_target = -1; m.sel_confirm = false; }
-                    else {
-                        const int fr = focus / 8, fc = focus % 8, tr = m.sel_target / 8, tc = m.sel_target % 8;
-                        // along the row first while the cursor's row has that column, then between rows
-                        if (fc != tc && (tr == fr || (fr * 8 + tc) < n)) (tc > fc ? dir_right : dir_left) = 1;
-                        else if (fr != tr) (tr > fr ? dir_down : dir_up) = 1;
-                        else (tc > fc ? dir_right : dir_left) = 1;
-                    }
-                    m.sel_press_at = now;
-                }
-                char key[48];
-                for (int i = 0; i < 24; ++i) {
-                    const bool v = i < n && m.sel_chars[i] >= 0;
-                    std::snprintf(key, sizeof key, "c%d.v", i); P(key, v);
-                    std::snprintf(key, sizeof key, "c%d.f", i); P(key, v && i == focus);
-                    std::string icon;
-                    if (v) {
-                        auto nit = m.driver_names.find(u32(m.sel_chars[i]));
-                        if (const char* code = IconCode(nit != m.driver_names.end() ? nit->second : "")) icon = std::string("module:cw:icon:") + code + ":sq";
-                    }
-                    std::snprintf(key, sizeof key, "c%d.icon", i); T(key, icon);
-                }
-                auto nit = focus >= 0 && focus < n ? m.driver_names.find(u32(m.sel_chars[focus])) : m.driver_names.end();
-                T("sel.name", nit != m.driver_names.end() ? nit->second : "");
-            }
-        }
-    }
-    // the grid on the top screen: its pictures are not drawn while the second screen shows it (and are put back without one)
-    if (ok && h.write_memory) {
-        if (m.sel_images_for != win && !m.all_images.empty()) {
-            m.sel_images.clear();
-            for (u64 img : m.all_images) {
-                u64 o = img;
-                for (int d = 0; d < 10 && o; ++d) { o = Rq(h, o + 0x20); if (o == win) { m.sel_images.push_back(img); break; } }
-            }
-            m.sel_images_for = win; m.sel_hide_at = 0; m.sel_hidden = 0;
-        }
-        static int bo = -1, da = -1;
-        if (!m.sel_images.empty() && (bo < 0 || da < 0)) {
-            const u64 icls = Rq(h, m.sel_images[0] + 0x10);
-            bo = FieldOffset(m, icls, "Brush");
-            const u64 bprop = FieldProp(m, icls, "Brush");
-            const u64 bstruct = bprop ? Rq(h, bprop + 0x70) : 0;
-            da = bstruct ? FieldOffset(m, bstruct, "DrawAs") : -1;
-        }
-        if (bo >= 0 && da >= 0 && da <= 0xC0 && !m.sel_images.empty()) {
-            const bool aux = !h.get_i64 || h.get_i64(h.userdata, "__aux_present", 1) != 0;
-            const size_t batch = m.sel_hidden < int(m.sel_images.size()) ? 600 : 120;
-            for (size_t k = 0; k < batch; ++k) {
-                const u64 img = m.sel_images[m.sel_hide_at % m.sel_images.size()];
-                ++m.sel_hide_at;
-                u8 cur{};
-                if (!Rd(h, img + bo + da, cur) || cur > 5) continue;
-                if (cur != 0) m.sel_shown_as[img] = cur;
-                if (aux) { if (cur != 0) { const u8 z = 0; h.write_memory(h.userdata, img + bo + da, &z, 1); } ++m.sel_hidden; }
-                else if (cur == 0) { const auto it = m.sel_shown_as.find(img); if (it != m.sel_shown_as.end()) h.write_memory(h.userdata, img + bo + da, &it->second, 1); }
-            }
-        }
-    }
-    P("nav.up", dir_up); P("nav.down", dir_down); P("nav.left", dir_left); P("nav.right", dir_right); P("nav.a", press_a);
-    P("nav.any", dir_up | dir_down | dir_left | dir_right | press_a);
-    return ok;
-}
-
 void Diag(Module& m, int count) {
     const auto& h = *m.host;
     char d[480];
-    std::snprintf(d, sizeof d, "CW: %s (%.0f ms) | names %d status %llx info %llx enum %llx offs %d | objs %d boot %d | records %zu racers %zu raceinfo %llx hud %llx hid %d kart %d map %s",
+    std::snprintf(d, sizeof d, "CW: %s (%.0f ms) | names %d status %llx info %llx enum %llx offs %d | objs %d boot %d | records %zu racers %zu raceinfo %llx hud %llx hid %d map %s",
                   m.stage, m.stage_ms, m.names_ok, (unsigned long long)m.cls_status, (unsigned long long)m.cls_raceinfo, (unsigned long long)m.enum_driver,
-                  m.offs_ok, count, m.booted, m.status_objs.size(), m.racers.size(), (unsigned long long)m.raceinfo, (unsigned long long)m.hud_map, m.hud_hidden, m.kart_moved,
+                  m.offs_ok, count, m.booted, m.status_objs.size(), m.racers.size(), (unsigned long long)m.raceinfo, (unsigned long long)m.hud_map, m.hud_hidden,
                   m.mapv.ok ? m.mapv.tex.c_str() + std::min<size_t>(m.mapv.tex.size(), 40) : m.map_why);
     if (h.log) h.log(h.userdata, EDEN_DSMOD_LOG_WARNING, d);
     h.publish_text(h.userdata, "cw.dbg", d);
@@ -1114,8 +990,7 @@ void* Create(const EdenDsmodHostApi* host, const char*) {
                               "AppCurrentDomainPosition", "RacerIndex", "MinutePart", "SecondPart", "MillimeterSecondPart",
                               "IsRaceStateCountdown", "IsRaceStateOnRace", "IsRaceStateFinish", "RaceCountDownValue",
                               "WBP_Race_HUD_CourseMap_C", "DMY_CourseMapTexture", "Brush", "MinimapCourseRate", "MinimapCourseAngle",
-                              "MinimapCourseOffset", "bMirrorCourse", "Default__WBP_Race_HUD_CourseMap_C", "DMY_CourseMapTextureRT", "DrawAs", "ItemInfo", "WBP_CharaSelect_Sub_Window_C", "Default__WBP_CharaSelect_Sub_Window_C",
-                              "UniformGridPanelCharaIcon", "ButtonsPanel", "Buttons", "LastFocusedButtonIndex", "CharaIndex", "Image", "DMY_3DMachine", "Slot", "LayoutData", "CanvasPanelSlot"})
+                              "MinimapCourseOffset", "bMirrorCourse", "Default__WBP_Race_HUD_CourseMap_C", "DMY_CourseMapTextureRT", "DrawAs", "ItemInfo"})
             m->want[n] = UINT32_MAX;
         return m;
     } catch (...) {
@@ -1151,17 +1026,7 @@ void TickCallback(void* p, const EdenDsmodHostApi* host) {
     }
 }
 void ConfigureCallback(void*, const EdenDsmodHostExtensions*) {}
-EdenDsmodBool ActionCallback(void* p, const char* action, std::int64_t argument) {
-    if (!p || !action) return EDEN_DSMOD_FALSE;
-    auto* m = static_cast<Module*>(p);
-    if (std::strcmp(action, "sel_tap") == 0) { // a cell of the character grid: move the game's cursor there; the focused cell: confirm
-        if (argument < 0 || argument >= int(m->sel_chars.size())) return EDEN_DSMOD_FALSE;
-        m->sel_confirm = argument == m->sel_focus;
-        m->sel_target = int(argument); m->sel_target_at = NowS(); m->sel_press_at = 0;
-        return EDEN_DSMOD_TRUE;
-    }
-    return EDEN_DSMOD_FALSE;
-}
+EdenDsmodBool ActionCallback(void*, const char*, std::int64_t) { return EDEN_DSMOD_FALSE; }   // the pages ask for no action
 EdenDsmodBool LoadImageCallback(void* p, const EdenDsmodHostApi* host, const char* key, void* receiver, EdenDsmodImageSink sink) {
     try {
         if (!p || !key || !sink) return EDEN_DSMOD_FALSE;

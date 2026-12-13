@@ -2190,3 +2190,5 @@ dsmod_add_module(dsmod-crossworlds EXCLUDE_FROM_ALL
     TITLE 01006E001823C000
     SOURCES 01006E001823C000.cpp cw_assets.h third_party/tiny_aes/aes.c ${DQ3_OOZ_SOURCES}
     EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions)
+# the module's own code with every warning an error, as the other modules; ooz and tiny-AES build as they are
+set_source_files_properties(01006E001823C000.cpp PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Werror")

@@ -22,9 +22,16 @@ extern "C" {
 }
 int Kraken_Decompress(const uint8_t* src, size_t src_len, uint8_t* dst, size_t dst_len);
 
+#if defined(__GNUC__)   // the vendored decoder as it is: only BC7 is used here
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-function"
+#endif
 #define BCDEC_IMPLEMENTATION
 #define BCDEC_STATIC
 #include "third_party/bcdec/bcdec.h"
+#if defined(__GNUC__)
+#pragma GCC diagnostic pop
+#endif
 
 namespace cw {
 using u8 = std::uint8_t;
@@ -129,7 +136,7 @@ public:
                 blocks.push_back({cur, s});
                 cur += enc ? (s + 15) & ~15u : s;
             }
-        if (raw > (64u << 20)) return false;
+        if (raw > MaxRead) return false;   // the whole file too (its blocks are each read through ReadAt)
         if (!meth) return ReadAt(h, off + (blocks.empty() ? 53 : blocks[0].first), size, enc, out);
         if (meth > methods_.size() || methods_[meth - 1] != "Oodle") return false;
         out.assign(size_t(raw) + 64, 0);
@@ -171,8 +178,11 @@ private:
         o += chars * 2;
         return true;
     }
+    // Every read of the pak (the index, the directory, each block) is refused above MaxRead: a damaged pak cannot ask for gigabytes
+    static constexpr u64 MaxRead = 64ull << 20;
     bool ReadAt(const EdenDsmodHostApi& h, u64 off, u64 n, bool enc, std::vector<u8>& out) {
         if (enc && !have_key_) return false;
+        if (n > MaxRead) return false;
         const u64 want = enc ? (n + 15) & ~u64(15) : n;
         out.resize(size_t(want));
         for (u64 done = 0; done < want;) {
