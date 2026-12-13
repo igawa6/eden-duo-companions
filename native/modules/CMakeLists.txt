@@ -1705,7 +1705,7 @@ if(BUILD_TESTING AND NOT ANDROID)
     dsmod_add_test(dsmod-dsts KEEP_ASSERTS SOURCES 010062E01FE0C000_test.cpp 010062E01FE0C000.cpp)
 endif()
 
-# Pokemon Mystery Dungeon: Rescue Team DX 1.0.0 (builds 9DDA1EFEEF70DE46 and CA19D0695861144B): Explorer's Journal.
+# Pokemon Mystery Dungeon: Rescue Team DX 1.0.1 (builds 9DDA1EFEEF70DE46, CA19D0695861144B and 3AB632DEE82D5944): Explorer's Journal.
 # Pictures, the game's font, text and the guide's game data (camps, dungeons, items, Wonder Mail) are read at
 # runtime from the player's own romfs and asset bundles; the package ships identifiers, offsets and hashes only
 # (tools/rescue-team-dx). Test: synthetic tables, no game files needed.

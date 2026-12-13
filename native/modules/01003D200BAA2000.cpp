@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: Copyright 2026 Eden DSMod fork
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Rescue Team DX (01003D200BAA2000) live module for Eden Duo.
-// Freestanding C: no libc, no allocation. Builds: Eden Duo 9DDA1EFEEF70DE46821AEA8429CA22CF and
-// Peanuts Native CA19D0695861144B8A0FD0C438264A76 (see supports_build).
+// Freestanding C: no libc, no allocation. Builds: update v65536 9DDA1EFEEF70DE46821AEA8429CA22CF (Eden Duo's),
+// base 1.0.0 CA19D0695861144B8A0FD0C438264A76 and update 1.0.2 3AB632DEE82D59448599B2291F30994A (see supports_build).
 //
 // Publishes (every sample):
 //   rtdx.live            1 while the module runs (enforce gate)
@@ -73,7 +73,18 @@ static const Pin kPins2[] = {
 // Peanuts Native base game 1.0.0 (main build id ca19d069...): the same code, moved
 static const Pin kPinsN[] = {{0x7ba1c0,0xb0022368},{0x7ba1c4,0xf9414108},{0x7ba1c8,0xf9400108},{0x7ba1d0,0xf9405d08},{0x261842c,0x90013457},{0x2618430,0xf940aef7},{0x2618444,0xf94002e0},{0x2631584,0x8b212c08},{0x2631588,0xf9400900},{0x26317b0,0x39400800},{0x26317c0,0x39400c00},{0x2627df0,0xb940bc00},{0x26711a8,0xf0013168},{0x26711ac,0xf9441108},{0x26711b0,0xf9400108},{0x26711b4,0x3860c908}};
 static const Pin kPins2N[] = {{0x261a6bc,0xd0013434},{0x261a6c0,0xf9408294},{0x281af18,0xf0007768},{0x281af1c,0x9131c108},{0x281af20,0xf861d908},{0x281af3c,0x8b080e68},{0x281af40,0xf9659d00},{0x26c8ae0,0xb9401400},{0x26c8a70,0xb9401000},{0x26c8f60,0xf9400408},{0x26c8f64,0xf861d900},{0x281f240,0x528a5c08},{0x281f244,0xb8686800},{0x2817eb4,0x9b280028},{0x2817eb8,0x528a3009},{0x2817ebc,0x8b090100},{0x281acb0,0x52896508},{0x281acb4,0xb8686800},{0x261a910,0xb9400808}};
-static u32 g_nb;  // 1 when running the 1.0.0 build
+// Update 1.0.2 (main build id 3ab632de...): the same code again, moved
+static const Pin kPinsU2[] = {{0x20c320,0xd0024fa8},{0x20c324,0xf9412d08},{0x20c328,0xf9400108},{0x20c330,0xf9405d08},{0x261846c,0xb0013457},{0x2618470,0xf9430ef7},{0x2618484,0xf94002e0},{0x2631634,0x8b212c08},{0x2631638,0xf9400900},{0x2631860,0x39400800},{0x2631870,0x39400c00},{0x2627ea0,0xb940bc00},{0x2671308,0x90013188},{0x267130c,0xf9467508},{0x2671310,0xf9400108},{0x2671314,0x3860c908}};
+static const Pin kPins2U2[] = {{0x261a76c,0xf0013434},{0x261a770,0xf942e294},{0x281b478,0xf0007148},{0x281b47c,0x9132c108},{0x281b480,0xf861d908},{0x281b49c,0x8b080e68},{0x281b4a0,0xf9659d00},{0x26c8ca0,0xb9401400},{0x26c8c30,0xb9401000},{0x26c9120,0xf9400408},{0x26c9124,0xf861d900},{0x281f550,0x528a5c08},{0x281f554,0xb8686800},{0x2818414,0x9b280028},{0x2818418,0x528a3009},{0x281841c,0x8b090100},{0x281b210,0x52896508},{0x281b214,0xb8686800},{0x261a9c0,0xb9400808}};
+static u32 g_nb;  // the running build: 0 update v65536 (Eden Duo's), 1 base 1.0.0, 2 update 1.0.2 (v131072)
+// Where each build keeps what the module reads besides its pins: the four ADRP + LDR pairs (dungeon, warehouse, camp, manager) and the two bag tables
+typedef struct { const Pin* pins; u32 npins; const Pin* pins2; u32 npins2; u32 dng, wh, camp, mgr; u64 bag_map, bag_slot; } BuildTab;
+#define NPIN(a) ((u32)(sizeof(a) / sizeof((a)[0])))
+static const BuildTab kTab[3] = {
+    {kPins, NPIN(kPins), kPins2, NPIN(kPins2), 0x20c260, 0x261836c, 0x2671158, 0x261a66c, 0x363D000ull + 3900, 0x3646000ull + 2960},
+    {kPinsN, NPIN(kPinsN), kPins2N, NPIN(kPins2N), 0x7ba1c0, 0x261842c, 0x26711a8, 0x261a6bc, 0x37041dcull, 0x3709c70ull},
+    {kPinsU2, NPIN(kPinsU2), kPins2U2, NPIN(kPins2U2), 0x20c320, 0x261846c, 0x2671308, 0x261a76c, 0x363e05cull, 0x3646cb0ull},
+};
 
 // ADRP at pc + LDR Xt,[Xn,#imm] at pc+4 -> address the LDR reads
 static int adrp_ldr(u64 base, u32 off, u64* out) {
@@ -110,6 +121,7 @@ static const u8 kBuild[16] = {0x9D, 0xDA, 0x1E, 0xFE, 0xEF, 0x70, 0xDE, 0x46,
                               0x82, 0x1A, 0xEA, 0x84, 0x29, 0xCA, 0x22, 0xCF};
 
 static const u8 kBuildPn[16] = {0xCA, 0x19, 0xD0, 0x69, 0x58, 0x61, 0x14, 0x4B, 0x8A, 0x0F, 0xD0, 0xC4, 0x38, 0x26, 0x4A, 0x76};
+static const u8 kBuildU2[16] = {0x3A, 0xB6, 0x32, 0xDE, 0xE8, 0x2D, 0x59, 0x44, 0x85, 0x99, 0xB2, 0x29, 0x1F, 0x30, 0x99, 0x4A};
 
 static EdenDsmodBool build_is(const char* b, const char* want) {
     for (int i = 0; i < 32; i++)
@@ -120,9 +132,10 @@ static EdenDsmodBool build_is(const char* b, const char* want) {
 }
 
 static EdenDsmodBool supports_build(const char* b) {
-    // Eden Duo's build, then the base game 1.0.0 as Peanuts Native reports it
+    // Eden Duo's build (update v65536), the base game 1.0.0 as Peanuts Native reports it, and update 1.0.2
     if (build_is(b, "9DDA1EFEEF70DE46821AEA8429CA22CF")) return EDEN_DSMOD_TRUE;
     if (build_is(b, "CA19D0695861144B8A0FD0C438264A76")) return EDEN_DSMOD_TRUE;
+    if (build_is(b, "3AB632DEE82D59448599B2291F30994A")) return EDEN_DSMOD_TRUE;
     return EDEN_DSMOD_FALSE;
 }
 
@@ -132,13 +145,14 @@ static void* create(const EdenDsmodHostApi* host, const char* cfg) {
         host->abi_hash != EDEN_DSMOD_MODULE_ABI_HASH)
         return 0;
     {
-        int ok_eden = 1, ok_pn = 1;
+        int ok_eden = 1, ok_pn = 1, ok_u2 = 1;
         for (int i = 0; i < 16; i++) {
             if (host->build_id[i] != kBuild[i]) ok_eden = 0;
             if (host->build_id[i] != kBuildPn[i]) ok_pn = 0;
+            if (host->build_id[i] != kBuildU2[i]) ok_u2 = 0;
         }
-        if (!ok_eden && !ok_pn) return 0;
-        g_nb = ok_pn ? 1u : 0u;
+        if (!ok_eden && !ok_pn && !ok_u2) return 0;
+        g_nb = ok_u2 ? 2u : ok_pn ? 1u : 0u;
     }
     if (g_live) return 0;
     g_fhost = host;
@@ -152,27 +166,29 @@ static void destroy(void* p) { (void)p; g_live = 0; }
 static void check_pins(Inst* s, u64 base) {
     s->pins_checked = 1;
     s->pins_ok = 0;
-    const Pin* pins = g_nb ? kPinsN : kPins;
-    size_t np_ = g_nb ? sizeof(kPinsN) / sizeof(kPinsN[0]) : sizeof(kPins) / sizeof(kPins[0]);
+    const BuildTab* t = &kTab[g_nb];
+    const Pin* pins = t->pins;
+    size_t np_ = t->npins;
     for (size_t i = 0; i < np_; i++) {
         u32 w;
         if (!rd32(base + pins[i].off, &w) || w != pins[i].word) return;
     }
-    if (!adrp_ldr(base, g_nb ? 0x7ba1c0 : 0x20c260, &s->got_dng)) return;
-    if (!adrp_ldr(base, g_nb ? 0x261842c : 0x261836c, &s->got_wh)) return;
-    if (!adrp_ldr(base, g_nb ? 0x26711a8 : 0x2671158, &s->got_camp)) return;
+    if (!adrp_ldr(base, t->dng, &s->got_dng)) return;
+    if (!adrp_ldr(base, t->wh, &s->got_wh)) return;
+    if (!adrp_ldr(base, t->camp, &s->got_camp)) return;
     s->pins_ok = 1;
 }
 
 static void check_pins2(Inst* s, u64 base) {
     s->tb_pins = 0;
-    const Pin* pins = g_nb ? kPins2N : kPins2;
-    size_t np_ = g_nb ? sizeof(kPins2N) / sizeof(kPins2N[0]) : sizeof(kPins2) / sizeof(kPins2[0]);
+    const BuildTab* t = &kTab[g_nb];
+    const Pin* pins = t->pins2;
+    size_t np_ = t->npins2;
     for (size_t i = 0; i < np_; i++) {
         u32 w;
         if (!rd32(base + pins[i].off, &w) || w != pins[i].word) return;
     }
-    if (!adrp_ldr(base, g_nb ? 0x261a6bc : 0x261a66c, &s->got_mgr)) return;
+    if (!adrp_ldr(base, t->mgr, &s->got_mgr)) return;
     s->tb_pins = 1;
 }
 
@@ -215,8 +231,8 @@ static void do_team_bag(Inst* s, u64 base) {
     u64 slotv = 0, bag = 0;
     u32 mapv = 0;
     rd32(mgr + 0x4B28, &type);
-    if (type < 4 && rd32(base + (g_nb ? 0x37041dcull : 0x363D000ull + 3900) + 4 * (u64)type, &mapv) &&
-        rd64(base + (g_nb ? 0x3709c70ull : 0x3646000ull + 2960) + 8 * (u64)type, &slotv) && slotv < 4 &&
+    if (type < 4 && rd32(base + kTab[g_nb].bag_map + 4 * (u64)type, &mapv) &&
+        rd64(base + kTab[g_nb].bag_slot + 8 * (u64)type, &slotv) && slotv < 4 &&
         rd64(mgr + 19256 + 8 * slotv, &bag) && bag) {
         u64 arr = 0;
         u32 cap = 0, cnt = 0;
