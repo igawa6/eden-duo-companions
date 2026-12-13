@@ -45,7 +45,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 25 | [Octopath Traveler 0](#octopath-traveler-0) | `01005270232F2000` | 1.0.5 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/octopath-traveler-0-1.0.0) | 🥇<br><a href="https://ko-fi.com/W7W1DAK7T"><img src="https://img.shields.io/badge/TwoBitSprite-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="TwoBitSprite"></a> |
 | 26 | [Pokémon Sword](#pokemon-sword) | `0100ABF008968000` | 1.3.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/pokemon-sword-1.0.2) | 🥇<br><a href="https://ko-fi.com/Y1Q8291E0L"><img src="https://img.shields.io/badge/Khaz_Otter-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Khaz Otter"></a> |
 | 27 | [Pokémon Shield](#pokemon-shield) | `01008DB008C2C000` | 1.3.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/pokemon-shield-1.0.2) | 🥇<br><a href="https://ko-fi.com/Y1Q8291E0L"><img src="https://img.shields.io/badge/Khaz_Otter-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Khaz Otter"></a> |
-| 28 | [Cult of the Lamb](#cult-of-the-lamb) | `01002E7016C46000` | 1.5.27, 1.5.28 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/cult-of-the-lamb-1.1.0) | ⭐<br><a href="https://github.com/AlterDigga"><img src="https://img.shields.io/badge/AlterDigga-181717?style=flat-square&logo=github&logoColor=white" alt="AlterDigga"></a> |
+| 28 | [Cult of the Lamb](#cult-of-the-lamb) | `01002E7016C46000` | 1.5.27, 1.5.28 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/cult-of-the-lamb-1.1.0) | ⭐<br><a href="https://github.com/AlterDigga"><img src="https://img.shields.io/badge/AlterDigga-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="AlterDigga"></a> |
 | 29 | [Kirby's Return to Dream Land Deluxe](#kirbys-return-to-dream-land-deluxe) | `01006B601380E000` | 1.0.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/kirbys-return-to-dream-land-deluxe-1.0.0) | ⭐<br><a href="https://ko-fi.com/fabvx"><img src="https://img.shields.io/badge/fabvx-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Support fabvx on Ko-fi"></a> |
 | 30 | [Monster Sanctuary](#monster-sanctuary) | `0100A0F00DA68000` | 2.1.0.32 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/monster-sanctuary-1.0.0) | 🥇<br><a href="https://ko-fi.com/igawa6/commissions"><img src="https://img.shields.io/badge/Anon.-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Anon."></a> |
 | 31 | [My Time at Sandrock](#my-time-at-sandrock) | `0100B63016916000` | 1.4.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/my-time-at-sandrock-1.0.0) | 🥇<br><a href="https://ko-fi.com/U7U71VTM7K"><img src="https://img.shields.io/badge/Helen_Tracy-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Helen Tracy"></a> |
@@ -66,6 +66,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 46 | [FINAL FANTASY VI (Pixel Remaster)](#final-fantasy-vi-pixel-remaster) | `0100AA001415E000` | update v458752 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-vi-pixel-remaster-1.0.1) | ⭐<br><a href="https://github.com/blocker-3"><img src="https://img.shields.io/badge/blocker--3-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="blocker-3"></a> |
 | 47 | [Hades II](#hades-ii) | `0100A00019DE0000` | Base, v655360 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/hades-ii-1.0.0) | ⭐<br><a href="https://ko-fi.com/sickops"><img src="https://img.shields.io/badge/Sickops-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Support Sickops on Ko-fi"></a> |
 | 48 | [FANTASY LIFE i: The Girl Who Steals Time](#fantasy-life-i-the-girl-who-steals-time) | `0100755017EE0000` | 2.2.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/fantasy-life-i-the-girl-who-steals-time-1.0.0) | ⭐<br><a href="https://github.com/blocker-3"><img src="https://img.shields.io/badge/blocker--3-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="blocker-3"></a> |
+| 49 | [Kirby and the Forgotten Land](#kirby-and-the-forgotten-land) | `01004D300C5AE000` | 1.1.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/kirby-and-the-forgotten-land-1.0.0) | ⭐<br><a href="https://github.com/AlterDigga"><img src="https://img.shields.io/badge/AlterDigga-181717?style=flat-square&logo=github&logoColor=white" alt="AlterDigga"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1624,6 +1625,33 @@ A status companion for the second screen, with four tabs: Status (your card with
 - **Assets.** The companion ships no game art, fonts or text; everything is read from your own game files at runtime.
 
 Contributed by [blocker-3](https://github.com/blocker-3). Code: GPL-3.0-or-later. [Build and test](packages/FantasyLifeI/README.md)
+
+</details>
+
+---
+
+<a id="kirby-and-the-forgotten-land"></a>
+
+## Kirby and the Forgotten Land
+
+<details>
+<summary>Details</summary>
+
+`01004D300C5AE000` · game version 1.1.0 (build `A6CE40DC3AEDB1BE`) · companion 1.0.0 · runtime 22
+
+| Now | Town | Collection |
+|:---:|:---:|:---:|
+| <img src="screenshots/kirby-forgotten-land/now.png" width="300" alt="Kirby and the Forgotten Land: Now"> | <img src="screenshots/kirby-forgotten-land/town.png" width="300" alt="Kirby and the Forgotten Land: Town"> | <img src="screenshots/kirby-forgotten-land/collection.png" width="300" alt="Kirby and the Forgotten Land: Collection"> |
+
+Four tabs drawn in the game's own style (its font, icons and mission stars): **Now** shows the stage being played with its Waddle Dees and missions, **Town** the rescued Waddle Dees, the town level and the places that are open, **Collection** the Star Coins, Rare Stones, Copy Abilities and their evolutions (tap one for its description and the shop's stars), figures and Treasure Roads, and **Stages** the reached worlds stage by stage. The page follows the game: Now in a stage, Town in Waddle Dee Town, Collection on the world map; swipe to change tabs.
+
+- **Live in a stage.** Missions and cages tick off the moment they are done, before the game saves them at the end of the stage, and counted missions show how far they are (`2/5`). Loading screens inside a stage keep the page as it was.
+- **No spoilers.** Missions not yet revealed show as `???`, worlds not reached yet are not listed, figures not owned are question marks.
+- **How it works.** The module reads the live save tree from the current scene's script VM, the current map path, and the stage's mission manager; it writes nothing to the game.
+- **Compatibility.** Game version 1.1.0 only (other builds are refused). Tested on Peanuts Native on an AYN Thor Max; Eden Duo was tested headless only.
+
+The companion ships no game art or text: names, texts, pictures and the font come from your own game at run time.
+Contributed by [AlterDigga](https://github.com/AlterDigga). Code: GPL-3.0-or-later. [Build and test](packages/KirbyAndTheForgottenLand/README.md)
 
 </details>
 

@@ -24,6 +24,7 @@
 #   0100AA001415E000-FinalFantasyVI-<ver>.dsmod.zip (opt-in GAMES=ff6)
 #   0100A00019DE0000-HadesII-<ver>.dsmod.zip (opt-in GAMES=hades2)
 #   0100755017EE0000-FantasyLifeI-<ver>.dsmod.zip (opt-in GAMES=fli)
+#   01004D300C5AE000-KirbyAndTheForgottenLand-<ver>.dsmod.zip (opt-in GAMES=kfl)
 #
 # usage: tools/build_release.sh [out dir]            (default: dist)
 #
@@ -59,10 +60,11 @@
 #   FF6_LINUX_SO / FF6_ANDROID_SO       FINAL FANTASY VI (Pixel Remaster) (dsmod-ff6, opt-in GAMES=ff6)
 #   HADES2_LINUX_SO / HADES2_ANDROID_SO Hades II (dsmod-hades2, opt-in GAMES=hades2)
 #   FLI_LINUX_SO / FLI_ANDROID_SO       FANTASY LIFE i: The Girl Who Steals Time (dsmod-fli, opt-in GAMES=fli)
+#   KFL_LINUX_SO / KFL_ANDROID_SO       Kirby and the Forgotten Land (dsmod-kfl, opt-in GAMES=kfl)
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
 # LA_VERSION, MK8D_VERSION, WONDER_VERSION, LP_VERSION, LP_PEARL_VERSION, CTR_VERSION, DQ3_VERSION,
 # CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.0
-# FFR_VERSION to 1.0.8, TOTK_VERSION to 1.0.0, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.1, MLB_VERSION to 1.0.0, MPR_VERSION to 1.0.0, XC3_VERSION to 1.0.0, FF6_VERSION to 1.0.1, HADES2_VERSION to 1.0.0 and FLI_VERSION to 1.0.0.
+# FFR_VERSION to 1.0.8, TOTK_VERSION to 1.0.0, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.1, MLB_VERSION to 1.0.0, MPR_VERSION to 1.0.0, XC3_VERSION to 1.0.0, FF6_VERSION to 1.0.1, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0 and KFL_VERSION to 1.0.0.
 # GAMES selects which archives to build (default: "p5r dread la mk8d wonder acnh fe3h isaac
 # lp lp-pearl ctr dq3 ce p3p"); only the selected
 # games' modules are required.
@@ -153,6 +155,9 @@ if want hades2; then
 fi
 if want fli; then
   : "${FLI_LINUX_SO:?set FLI_LINUX_SO}" "${FLI_ANDROID_SO:?set FLI_ANDROID_SO}"
+fi
+if want kfl; then
+  : "${KFL_LINUX_SO:?set KFL_LINUX_SO}" "${KFL_ANDROID_SO:?set KFL_ANDROID_SO}"
 fi
 PY=${PYTHON:-python3}
 export PYTHONDONTWRITEBYTECODE=1
@@ -360,5 +365,14 @@ if want fli; then
   pkg FantasyLifeI FantasyLifeI "${FLI_VERSION:-1.0.0}" --min-runtime 25 \
     --module "linux-x86_64=$FLI_LINUX_SO" --module "android-arm64-v8a=$FLI_ANDROID_SO" \
     $(build_ids FantasyLifeI)
+fi
+if want kfl; then
+  # Game version 1.1.0 (main build A6CE40DC3AEDB1BE...); other builds are refused. Pictures and the font
+  # are decoded from the player's romfs at runtime (kirby_assets, kirby_font); nothing of the game ships.
+  # min_runtime 22: the manifest uses the top-level "preload" key.
+  # shellcheck disable=SC2046
+  pkg KirbyAndTheForgottenLand KirbyAndTheForgottenLand "${KFL_VERSION:-1.0.0}" --min-runtime 22 \
+    --module "linux-x86_64=$KFL_LINUX_SO" --module "android-arm64-v8a=$KFL_ANDROID_SO" \
+    $(build_ids KirbyAndTheForgottenLand)
 fi
 (cd "$OUT" && sha256sum ./*.dsmod.zip)
