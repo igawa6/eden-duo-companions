@@ -699,8 +699,8 @@ own `open_icon`, `collected_icon`, `collectible` or `structural` still wins.
 | `player_blink_period`, `player_blink_low` | 48, 0.55 | The atlas player marker's pulse |
 | `pin_outer`, `pin_inner`, `pin_core` | 22, 18, 8 | The fallback player pin (no atlas cell): two diamonds of these radii and a square core, px (0–256) |
 
-**Map tint (runtime 27).** On a map widget, `tint`, `tint_bind` and `tint_colors` multiply the base
-picture only (the area image, including its turned and cross-faded forms). Markers, pins, labels,
+**Map tint (runtime 27).** Since runtime 27, on a map widget, `tint`, `tint_bind` and `tint_colors`
+multiply the base picture only (the area image, including its turned and cross-faded forms). Markers, pins, labels,
 overlays and the live marker are not tinted. The tint's alpha scales the base picture's opacity.
 A time-of-day colour on the map is one `tint_bind` on a clock-derived index. An older runtime
 leaves the map untinted, a cosmetic fallback (§6). See §3.14 for the keys, §3.15 for `tint_blend`.
@@ -803,7 +803,7 @@ still reports y in the virtual stacked atlas.
 "font":"module:game_font_metrics","font_atlas":"module:game_font_page_{p}","font_page_h":1024
 ```
 
-**Text colour (runtime 27).** A label, value or button can take `tint`, `tint_bind` and
+**Text colour (runtime 27).** Since runtime 27, a label, value or button can take `tint`, `tint_bind` and
 `tint_colors`, the same three keys image and pips use since runtime 16 (§3.15). The tint replaces
 `color` as the colour of the text. `tint_bind` names a point, and its value picks an entry of
 `tint_colors` (0 is the first). When the value is missing, negative or past the end of the list,
@@ -854,10 +854,11 @@ All keys are optional; without them a widget draws exactly as before.
   pips, bar, label, value, button, map), a fractional bound value blends between its two
   neighbouring colours: 1.5 is the middle of `tint_colors[1]` and `tint_colors[2]`. Each channel,
   alpha included, is mixed separately and rounded to the nearest whole value. The float form of
-  the point is read first, so an eased value (§3.10) keeps its fraction. Between the last index
-  and the end of the list the last colour is held (3.5 of four colours is `tint_colors[3]`); at
-  or past the end the usual fallback applies (`tint`, then `color`), except that a value up to 1
-  beyond either end (an overshooting eased bind such as `back_out`) is clamped to that end colour. Without `tint_blend` the
+  the point is read first, so an eased value (§3.10) keeps its fraction. Values from -1 up to the
+  last index plus 1 are clamped to the first or last colour; with four colours (last index 3),
+  -1 to 0 is `tint_colors[0]` and 3 to 4 is `tint_colors[3]`, so an overshooting eased bind such
+  as `back_out` keeps the end colour. A value below -1 or above the last index plus 1 uses the
+  usual fallback (`tint`, then `color`). Without `tint_blend` the
   bound value is truncated to a whole index, so 1.7 picks `tint_colors[1]`. An older runtime
   ignores the key and picks whole entries, a cosmetic fallback (§6).
 
@@ -878,7 +879,7 @@ Text and map tint, and `tint_blend` (runtime 27, illustrative; no shipped packag
 
 ```json
 {"type":"label","rect":[40,60,200,20],"text":"Low!","tint_bind":"hp.state","tint_colors":["#FFFFFFFF","#FFFF4040"]}
-{"type":"map","rect":[0,0,640,480],"tint_bind":"tod.f","tint_blend":true,"tint_colors":["#FF8090C0","#FFFFFFFF","#FFFFC890","#FF6070A0"]}
+{"type":"map","rect":[0,0,640,480],"area":"overworld","tint_bind":"tod.f","tint_blend":true,"tint_colors":["#FF8090C0","#FFFFFFFF","#FFFFC890","#FF6070A0"]}
 ```
 
 A `pan_zoom` widget's view, as drawn, is also published every tick as `@view_zoom:<id>` /
