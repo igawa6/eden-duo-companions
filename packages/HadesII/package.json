@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "type": "dual-screen-mod",
+  "title_id": "0100A00019DE0000",
+  "name": "Hades II Nocturnal Grimoire",
+  "version": "1.0.0",
+  "requires_module": true,
+  "module": {
+    "abi": 1,
+    "build_ids": [
+      "A862861FA2EEEDEA",
+      "5219053E5EB156BE"
+    ]
+  },
+  "min_runtime": 25
+}

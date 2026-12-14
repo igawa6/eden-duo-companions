@@ -82,6 +82,7 @@ constexpr int kDrawerRowW = kDrawerW - 4, kDrawerListY = kDrawerY + kDrawerHeadH
 // name, lit with a gold frame when on (that group shown), dim when off (hidden)
 constexpr int kToggleSide = 88, kToggleX = kMapX + kMapW - 16 - kToggleSide, kToggleY = kMapY + kMapH - 104 - 98 - 98;
 Canvas MapToggle(const Image* icon, const char* name, bool on, const Font& f);
+Canvas LatestButton(int newer, const Font& f);  // the Logs' Latest, kDialogLatestW x (kDialogLatestH - 12)
 // The battle page's content, down to the foot of the screen (one tap area, the module hit-tests the tap point: BattleHit)
 constexpr int kBattleY = kHeaderH, kBattleH = kH - kHeaderH;
 // The victory header's switch between its Rewards and its Report (two taps in the manifest), ending before the separator, ending before the separator
@@ -103,7 +104,7 @@ HeaderSpec HeaderOf(const GameState& s, const View& v);
 // The Logs page: its window over the log (GameState::dialog) as one picture the whole width, in strips of kDialogStripH that the host
 // scrolls itself inside the manifest's region (kDialogDoc*); Earlier heads it while lines come before the window. Latest sits below
 // the region, so that its tap is not a touch on the list (the host follows the picture's foot only without one).
-constexpr int kDialogDocY = kHeaderH + 6, kDialogLatestY = kTabBarY - 86, kDialogLatestH = 76, kDialogDocH = kDialogLatestY - 8 - kDialogDocY;
+constexpr int kDialogDocY = kHeaderH + 6, kDialogLatestY = kTabBarY - 86, kDialogLatestH = 76, kDialogLatestW = 360, kDialogDocH = kTabBarY - 6 - kDialogDocY;  // (down to the tabs: Latest floats over its foot, only while scrolled up)
 constexpr int kDialogStripH = 128, kDialogStripMax = 512, kDialogEarlierH = kDialogStripH;
 
 // The Bestiary tab: the enemy list on the left, the card on the right. The list is the host's own scroll region (kDexList*): one
