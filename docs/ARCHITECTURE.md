@@ -469,14 +469,15 @@ per-widget draw times.
 
 **Redraw log (`mod_redraw_log.h`).** A developer who wants to know why the second screen repainted,
 how much of it, and how long that took sets `EDEN_DSMOD_REDRAW_LOG=1` (or `=2`), plays the page,
-and reads the emulator log. The switch is read once and only in a build with
+and reads the emulator log. Only `1` and `2` turn the log on; any other value (`0`, `3`, `12`,
+empty) leaves it off. The switch is read once and only in a build with
 `EDEN_DSMOD_BUILD_DEV_TOOLS` on (the CMake default); a build with it off compiles the log out. It
 changes nothing on screen, and there is no manifest key for it.
 
 At level 1, every published frame writes one line:
 
 ```text
-DSMod redraw partial reason=partial rects=2 area=10.0% box=10,20,30,40;100,0,5,5 draw_ms=1.23 page=home tick=4242 via=worker gen=311
+DSMod redraw partial reason=partial rects=2 area=1.6% box=40,120,300,24;1100,20,160,48 draw_ms=1.23 page=home tick=4242 via=worker gen=311
 DSMod redraw full reason=new-page rects=1 area=100.0% box=0,0,1280,720 draw_ms=14.80 page=map tick=4250 via=worker gen=312
 ```
 
