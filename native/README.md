@@ -35,6 +35,11 @@ cmake --build build-native-linux --parallel 4 --target \
   dsmod-lp dsmod-lp-pearl dsmod-ctr dsmod-dq3 dsmod-ce dsmod-p3p dsmod-fee dsmod-mpr
 ```
 
+The same commands build the modules for aarch64 Linux when run on an aarch64 Linux machine (an ARM handheld running a desktop
+Linux, such as an AYN Thor or Odin with Armada). Hosts there load a package's `linux-aarch64` module; pass each one to
+`tools/build_release.sh` as `<PREFIX>_LINUX_ARM64_SO` (`DREAD_LINUX_ARM64_SO`, `MK8D_LINUX_ARM64_SO`, ...). It is optional:
+a package without it is built as before.
+
 To run the existing synthetic tests, configure another build with `-DBUILD_TESTING=ON`, build
 its default target, then run `ctest --test-dir <build-directory> --output-on-failure`.
 Tests requiring your own game dump skip without it, except `dsmod-isaac-reader`: it fails unless
