@@ -223,7 +223,7 @@ Names that binds, derived values and `$refs` can use:
 | `mirror` | [x,y,w,h] floats | — | | Shows a normalised crop of the game frame instead of widgets |
 | `no_auto_leave` | bool | false | | `page_binds` never navigate away from this page |
 | `nav_order` | string array | — | 17 | Controller focus order, as widget ids (§3.17) |
-| `anim_groups` | object array | — | 27 | Shared widget animations by area. Each entry is an `anim` object (see the widget `anim` row: `bind` required, `group`, `from`, `ms`, `easing`, `dist`) plus a required sized `box` `[x, y, w, h]`. Every widget of the page without its own `anim` whose `rect` lies inside `box` (edges included; an unsized label by its anchor point; an unsized rect or image never) takes the entry as its `anim`. The first matching entry wins, and an own `anim` always wins. Members form one anim group whose box is the entry's `box`. An entry without a sized box or a bind is skipped with a warning. Membership is fixed at load and uses `rect`, not `rect_alt`. |
+| `anim_groups` | object array | — | 27 | Shared widget animations by area. Each entry is an `anim` object (see the widget `anim` row: `bind` required, `group`, `from`, `ms`, `easing`, `dist`) plus a required sized `box` `[x, y, w, h]`. Every widget of the page without its own `anim` whose `rect` lies inside `box` (edges included; an unsized label by its anchor point; an unsized rect or image never) takes the entry as its `anim`. The first matching entry wins, and an own `anim` always wins. Members form one anim group whose box is the entry's `box`. `group` defaults to the `bind`, so two entries with the same bind (and no `group`) share one group: they open and close together, with the box and motion of the entry taken by the first such widget of the page. An entry without a sized box or a bind is skipped with a warning. Membership is fixed at load and uses `rect`, not `rect_alt`. An older runtime ignores `anim_groups`: the widgets appear and disappear without motion. |
 
 ```json
 "anim_groups": [
@@ -294,7 +294,7 @@ any widget.
 by a constant (a payload that also encodes a tab: `"{i+1000}"`). Since runtime 17 it is replaced in every string field of a
 repeat template, except three that cannot vary per element: `scroll` (it places the template),
 the page-level `anim` group, and the map widget's shared extras (`groups`, `overlays`,
-`label_style` and the tap keys). From runtime 27, a page's `anim_groups` assigns these groups by area instead of per widget (§3.4). Earlier runtimes replace it only in a subset:
+`label_style` and the tap keys). A page's `anim_groups` (runtime 27, §3.4) does not change this: a repeat template joins a group by its own `rect`, and every element shares that one group, so it cannot make a group per row. Earlier runtimes replace it only in a subset:
 
 | Runtime | Fields where `{i}` is replaced |
 |---|---|
