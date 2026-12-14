@@ -87,13 +87,25 @@ class Manifest(unittest.TestCase):
                           "reset_bind": "ffr.dlog.reset", "show_bind": "ffr.dialog", "fling": True})
         self.assertEqual((strips["src_bind"], strips["payload"], strips["repeat_bind"], strips["repeat_dy"], strips["rect"][3]),
                          ("ffr.dlog.{i}", "{i}", "ffr.dlog.n", 128, 128))
-        self.assertEqual((strips["repeat"], region["rect"]), (512, [0, 118, 1240, 756]))
+        self.assertEqual((strips["repeat"], region["rect"]), (512, [0, 118, 1240, 844]))
         self.assertIn("bar", region)
-        # Latest below the region (a touch on the list holds off the host's follow), the only other tap on the log
+        # Latest over the region's foot (drawn and hit-tested on top of it), the only other tap on the log
         latest = next(w for w in widgets if w.get("on_tap") == "dlatest")
-        self.assertGreaterEqual(latest["rect"][1], region["rect"][1] + region["rect"][3])
-        self.assertEqual(latest["need_bind"], "ffr.dialog")
-        self.assertEqual([w.get("on_tap") for w in widgets if w.get("need_bind") == "ffr.dialog"], ["dearlier", "dlatest"])
+        self.assertLess(widgets.index(strips), widgets.index(latest))
+        self.assertLessEqual(latest["rect"][1] + latest["rect"][3], region["rect"][1] + region["rect"][3])
+        self.assertEqual((latest["rect"][0], latest["rect"][2]), ((1240 - 360) // 2, 360))
+        # beneath it, on the same place while the log shows, a block: the touch is the button's, not the list's (no follow held off)
+        block = widgets[widgets.index(latest) - 1]
+        self.assertEqual((block.get("input_block"), block["rect"], block["need_bind"], "on_tap" in block), (True, latest["rect"], "ffr.dialog", False))
+        # Latest (its picture and its tap) only while the log is scrolled up: the host's offset more than 24 px above its foot
+        self.assertEqual(latest["need_bind"], "ffr.dlog.latest")
+        self.assertEqual([w.get("on_tap") for w in widgets if w.get("need_bind") == "ffr.dialog"], ["dearlier", None])
+        picture = next(w for w in widgets if w.get("src_bind") == "ffr.dlog.latest_src")
+        self.assertEqual(picture["need_bind"], "ffr.dlog.latest")
+        derived = {d["name"]: d for d in manifest["derived"]}
+        self.assertEqual(derived["ffr.dlog.left"]["terms"], [["@scroll_max:ffr.dlog", 1], ["@scroll:ffr.dlog", -1]])
+        self.assertEqual((derived["ffr.dlog.up"]["cmp"], derived["ffr.dlog.up"]["a"], derived["ffr.dlog.up"]["b"]), ("gt", "ffr.dlog.left", 24))
+        self.assertEqual(derived["ffr.dlog.latest"]["all_nonzero"], ["ffr.dialog", "ffr.dlog.up"])
 
     def test_bestiary_sort(self):
         manifest = json.loads(MANIFEST.read_text())

@@ -22,6 +22,10 @@
 #   010012101468C000-MetroidPrimeRemasteredDS-<ver>.dsmod.zip (opt-in GAMES=mpr)
 #   010074F013262000-XenobladeChronicles3-<ver>.dsmod.zip (opt-in GAMES=xc3)
 #   0100AA001415E000-FinalFantasyVI-<ver>.dsmod.zip (opt-in GAMES=ff6)
+#   0100A00019DE0000-HadesII-<ver>.dsmod.zip (opt-in GAMES=hades2)
+#   0100755017EE0000-FantasyLifeI-<ver>.dsmod.zip (opt-in GAMES=fli)
+#   01004D300C5AE000-KirbyAndTheForgottenLand-<ver>.dsmod.zip (opt-in GAMES=kfl)
+#   010035F022078000-DragonBallSparkingZero-<ver>.dsmod.zip (opt-in GAMES=sz)
 #
 # usage: tools/build_release.sh [out dir]            (default: dist)
 #
@@ -55,13 +59,17 @@
 #   MPR_LINUX_SO / MPR_ANDROID_SO       Metroid Prime Remastered (dsmod-mpr, opt-in GAMES=mpr)
 #   XC3_LINUX_SO / XC3_ANDROID_SO       Xenoblade Chronicles 3 (dsmod-xc3, opt-in GAMES=xc3)
 #   FF6_LINUX_SO / FF6_ANDROID_SO       FINAL FANTASY VI (Pixel Remaster) (dsmod-ff6, opt-in GAMES=ff6)
+#   HADES2_LINUX_SO / HADES2_ANDROID_SO Hades II (dsmod-hades2, opt-in GAMES=hades2)
+#   FLI_LINUX_SO / FLI_ANDROID_SO       FANTASY LIFE i: The Girl Who Steals Time (dsmod-fli, opt-in GAMES=fli)
+#   KFL_LINUX_SO / KFL_ANDROID_SO       Kirby and the Forgotten Land (dsmod-kfl, opt-in GAMES=kfl)
+#   SZ_LINUX_SO / SZ_ANDROID_SO         DRAGON BALL Sparking! ZERO (dsmod-sz, opt-in GAMES=sz)
 # Each game also takes an optional linux-aarch64 build of its module as <PREFIX>_LINUX_ARM64_SO
 # (DREAD_LINUX_ARM64_SO, MK8D_LINUX_ARM64_SO, ...): built natively on aarch64 Linux as in native/README.md, for
 # hosts on ARM handhelds running a desktop Linux. A package without it loads on those hosts with no module.
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
 # LA_VERSION, MK8D_VERSION, WONDER_VERSION, LP_VERSION, LP_PEARL_VERSION, CTR_VERSION, DQ3_VERSION,
 # CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.0
-# FFR_VERSION to 1.0.8, TOTK_VERSION to 1.0.0, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.0, MLB_VERSION to 1.0.0, MPR_VERSION to 1.0.0, XC3_VERSION to 1.0.0 and FF6_VERSION to 1.0.1.
+# FFR_VERSION to 1.0.9, TOTK_VERSION to 1.0.0, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.1, MLB_VERSION to 1.0.0, MPR_VERSION to 1.0.0, XC3_VERSION to 1.0.0, FF6_VERSION to 1.0.1, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0, KFL_VERSION to 1.0.0 and SZ_VERSION to 1.0.0.
 # GAMES selects which archives to build (default: "p5r dread la mk8d wonder acnh fe3h isaac
 # lp lp-pearl ctr dq3 ce p3p"); only the selected
 # games' modules are required.
@@ -146,6 +154,18 @@ if want xc3; then
 fi
 if want ff6; then
   : "${FF6_LINUX_SO:?set FF6_LINUX_SO}" "${FF6_ANDROID_SO:?set FF6_ANDROID_SO}"
+fi
+if want hades2; then
+  : "${HADES2_LINUX_SO:?set HADES2_LINUX_SO}" "${HADES2_ANDROID_SO:?set HADES2_ANDROID_SO}"
+fi
+if want fli; then
+  : "${FLI_LINUX_SO:?set FLI_LINUX_SO}" "${FLI_ANDROID_SO:?set FLI_ANDROID_SO}"
+fi
+if want kfl; then
+  : "${KFL_LINUX_SO:?set KFL_LINUX_SO}" "${KFL_ANDROID_SO:?set KFL_ANDROID_SO}"
+fi
+if want sz; then
+  : "${SZ_LINUX_SO:?set SZ_LINUX_SO}" "${SZ_ANDROID_SO:?set SZ_ANDROID_SO}"
 fi
 PY=${PYTHON:-python3}
 export PYTHONDONTWRITEBYTECODE=1
@@ -283,7 +303,7 @@ if want echoes; then
 fi
 if want ffr; then
   # Update 1.0.1; other builds are refused.
-  pkg FinalFantasyResonance FinalFantasyResonance "${FFR_VERSION:-1.0.8}" --min-runtime 25 \
+  pkg FinalFantasyResonance FinalFantasyResonance "${FFR_VERSION:-1.0.9}" --min-runtime 25 \
     --module "linux-x86_64=$FFR_LINUX_SO" --module "android-arm64-v8a=$FFR_ANDROID_SO" ${FFR_LINUX_ARM64_SO:+--module "linux-aarch64=$FFR_LINUX_ARM64_SO"} \
     --build-id 84E182F72EE1DA4F477804BD05B54C1500000000000000000000000000000000
 fi
@@ -308,12 +328,13 @@ if want dsts; then
     --build-id 135C83CDEA06AEC2
 fi
 if want rtdx; then
-  # Game 1.0.0: Eden Duo build 9DDA1EFEEF70DE46... and Peanuts Native build CA19D0695861144B... in one package
+  # Game 1.0.0 to 1.0.2: builds CA19D0695861144B..., 9DDA1EFEEF70DE46... and 3AB632DEE82D5944... in one package
   # (one module, the build id picks the pins); other builds are refused and the pages say so.
-  pkg ExplorersJournal ExplorersJournal "${RTDX_VERSION:-1.0.0}" --min-runtime 18 \
+  pkg ExplorersJournal ExplorersJournal "${RTDX_VERSION:-1.0.1}" --min-runtime 18 \
     --module "linux-x86_64=$RTDX_LINUX_SO" --module "android-arm64-v8a=$RTDX_ANDROID_SO" ${RTDX_LINUX_ARM64_SO:+--module "linux-aarch64=$RTDX_LINUX_ARM64_SO"} \
     --build-id 9DDA1EFEEF70DE46821AEA8429CA22CF00000000000000000000000000000000 \
-    --build-id CA19D0695861144B8A0FD0C438264A7600000000000000000000000000000000
+    --build-id CA19D0695861144B8A0FD0C438264A7600000000000000000000000000000000 \
+    --build-id 3AB632DEE82D59448599B2291F30994A00000000000000000000000000000000
 fi
 if want mlb; then
   # Game version 1.0.1 (main build BF0607AC795B593A...); other builds are refused and the page says so. The load plan
@@ -338,5 +359,36 @@ if want ff6; then
   pkg FinalFantasyVI FinalFantasyVI "${FF6_VERSION:-1.0.1}" --min-runtime 25 \
     --module "linux-x86_64=$FF6_LINUX_SO" --module "android-arm64-v8a=$FF6_ANDROID_SO" ${FF6_LINUX_ARM64_SO:+--module "linux-aarch64=$FF6_LINUX_ARM64_SO"} \
     $(build_ids FinalFantasyVI)
+fi
+if want hades2; then
+  # Base v0 (5219053E5EB156BE) & Update v655360 (A862861FA2EEEDEA). Reads Lua 5.2 VM, RomFS .pkg/.bntx, XNB font and .sjson.
+  # shellcheck disable=SC2046
+  pkg HadesII HadesII "${HADES2_VERSION:-1.0.0}" --min-runtime 25 \
+    --module "linux-x86_64=$HADES2_LINUX_SO" --module "android-arm64-v8a=$HADES2_ANDROID_SO" ${HADES2_LINUX_ARM64_SO:+--module "linux-aarch64=$HADES2_LINUX_ARM64_SO"} \
+    $(build_ids HadesII)
+fi
+if want fli; then
+  # Game 2.2.0 (main build 6E4502B822CB1204...; the module compares all 32 bytes). min_runtime 25.
+  # shellcheck disable=SC2046
+  pkg FantasyLifeI FantasyLifeI "${FLI_VERSION:-1.0.0}" --min-runtime 25 \
+    --module "linux-x86_64=$FLI_LINUX_SO" --module "android-arm64-v8a=$FLI_ANDROID_SO" ${FLI_LINUX_ARM64_SO:+--module "linux-aarch64=$FLI_LINUX_ARM64_SO"} \
+    $(build_ids FantasyLifeI)
+fi
+if want kfl; then
+  # Game version 1.1.0 (main build A6CE40DC3AEDB1BE...); other builds are refused. Pictures and the font
+  # are decoded from the player's romfs at runtime (kirby_assets, kirby_font); nothing of the game ships.
+  # min_runtime 22: the manifest uses the top-level "preload" key.
+  # shellcheck disable=SC2046
+  pkg KirbyAndTheForgottenLand KirbyAndTheForgottenLand "${KFL_VERSION:-1.0.0}" --min-runtime 22 \
+    --module "linux-x86_64=$KFL_LINUX_SO" --module "android-arm64-v8a=$KFL_ANDROID_SO" ${KFL_LINUX_ARM64_SO:+--module "linux-aarch64=$KFL_LINUX_ARM64_SO"} \
+    $(build_ids KirbyAndTheForgottenLand)
+fi
+if want sz; then
+  # Game update 2.0.76 (main build 68EDAFD68C7BC1A1...; the module compares all 32 bytes). The pictures, fonts and text are
+  # drawn at runtime from the player's own game files; nothing of the game ships. min_runtime 17.
+  # shellcheck disable=SC2046
+  pkg SparkingZero DragonBallSparkingZero "${SZ_VERSION:-1.0.0}" --min-runtime 17 \
+    --module "linux-x86_64=$SZ_LINUX_SO" --module "android-arm64-v8a=$SZ_ANDROID_SO" ${SZ_LINUX_ARM64_SO:+--module "linux-aarch64=$SZ_LINUX_ARM64_SO"} \
+    $(build_ids SparkingZero)
 fi
 (cd "$OUT" && sha256sum ./*.dsmod.zip)

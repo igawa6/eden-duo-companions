@@ -1272,6 +1272,19 @@ void RankGoals(std::vector<MapState::Goal>& goals, size_t max) {
     std::stable_sort(goals.begin(), goals.end(), [](const MapState::Goal& a, const MapState::Goal& b) { return a.main > b.main; });
 }
 
+namespace {
+// In the current area's box, or in a capture the minimap draws (each covers a square of side max(bw, bh), as the module draws it)
+bool OnDrawnMap(const MapState& m, double x, double y) {
+    if (!(m.bw > 0)) return true;
+    if (std::abs(x - m.wx) <= m.bw / 2 && std::abs(y - m.wy) <= m.bh / 2) return true;
+    for (const MapState::Layer& l : m.layers) {
+        const double sd = std::max(l.bw, l.bh);
+        if (sd > 0 && std::abs(x - l.wx) <= sd / 2 && std::abs(y - l.wy) <= sd / 2) return true;
+    }
+    return false;
+}
+} // namespace
+
 // The minimap's entries (CPP_MiniMapSubsystem.EntryDataMap): the interact tag says what it is, the reference actor where it is.
 // Only the current area's (indoors, the town's entries stay in the map), and never treasure: the game's map does not show it.
 // An entry is an objective when the game marks it as the quest target, or when one of its quests (FieldObjectCoreData
@@ -1305,7 +1318,8 @@ void Reader::ReadIcons(MapState& m) {
         }
         const bool quest_place = m.world && (nids > 0 || (tail.goal & 1));  // (kept for the world view from a town)
         if (!icon && !kind && !quest_place) return true;
-        if (!m.world && tail.area > 0 && m.area_id > 0 && tail.area != m.area_id) return true;
+        // (area 0 is one too: a town drawn in several captures has its areas 0 and up; the interiors' entries are far away)
+        if (!m.world && tail.area > 0 && m.area_id >= 0 && tail.area != m.area_id) return true;
         struct { int32_t index, serial; } weak{};
         if (!g_.Read(v + 0x60 + 0x30, &weak, sizeof weak)) return true;
         const uint64_t actor = Resolve(weak.index, weak.serial);
@@ -1313,8 +1327,9 @@ void Reader::ReadIcons(MapState& m) {
         struct { double x, y, z; } loc{};
         if (!root || !g_.Read(root + kSceneWorldLoc, &loc, sizeof loc) || !std::isfinite(loc.x) || !std::isfinite(loc.y)) return true;
         const double x = loc.y, y = -loc.x;
-        // an entry without an area: keep it when it lies in the current area's box
-        if (!m.world && tail.area <= 0 && m.bw > 0 && (std::abs(x - m.wx) > m.bw / 2 || std::abs(y - m.wy) > m.bh / 2)) return true;
+        // an entry without an area: keep it when it lies on the map the companion draws, the current area's box or another capture
+        // the game's minimap shows here (Olderion is four: the player walks across them while the game names one area)
+        if (!m.world && tail.area <= 0 && !OnDrawnMap(m, x, y)) return true;
         if (kind) AddGoal(m.goals, x, y, kind, tracked, 50, loc.z);
         if (quest_place) spots.push_back({x, y, std::vector<int32_t>(ids, ids + nids), (tail.goal & 1) != 0});
         if (icon) m.icons.push_back({x, y, loc.z, icon});  // (Frame drops the duplicates, then keeps the manifest's 64 markers)
@@ -1415,13 +1430,15 @@ void Reader::ReadBattle(GameState& s) {
             }
         const uint64_t owner = g_.Get<uint64_t>(param + kBtlVisionOwner);
         if (b.enemy && owner) { visions.push_back({b, owner}); continue; }
+        if (b.enemy && b.id >= 10000 && b.id < 14000) b.enemy = false;  // an esper the party summoned (a vision's id, no owner): the party's
         ally_unit[u] = !b.enemy;
         SetBreak(b, b.bp, b.max_bp);
         (b.enemy ? enemies : allies).push_back(b);
     }
     for (auto& v : visions) {  // a vision equipped to a party member stands with the party, beside its owner
         auto it = ally_unit.find(v.owner);
-        v.b.enemy = !(it != ally_unit.end() && it->second);
+        // (an owner not among the units: a summon of the party's when its id is a vision's, as above)
+        v.b.enemy = it != ally_unit.end() ? !it->second : !(v.b.id >= 10000 && v.b.id < 14000);
         if (!v.b.enemy) v.b.owner = v.owner;
         SetBreak(v.b, v.b.bp, v.b.max_bp);
         (v.b.enemy ? enemies : allies).push_back(v.b);
