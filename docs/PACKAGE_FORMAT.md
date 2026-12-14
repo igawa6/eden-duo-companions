@@ -253,7 +253,7 @@ any widget.
 | `hide_bind`, `keep_min`, `keep_max`, `hide_eq`, `need_bind` | — | | Visibility. `hide_eq` must be an integer; a string there **throws** |
 | `tap_block`, `input_block` | false | | Absorb touches |
 | `x_bind`, `y_bind`, `x_scale`, `y_scale` | — | | Offset the widget by a published value |
-| `anim` | — | | Animation (`ParseWidgetAnim`): `bind` (required gate), `group`, `from` (right/left/top/bottom/fade/`widget:<id>`), `ms` (≤5000), `easing` (`linear`, `ease_in`, `ease_out`, `ease_in_out`; `back_out` since 27, which overshoots the end once and settles on it; an older runtime warns and uses its default easing), `box` |
+| `anim` | — | | Animation (`ParseWidgetAnim`): `bind` (required gate), `group`, `from` (right/left/top/bottom/fade/`widget:<id>`), `ms` (≤5000), `easing` (`linear`, `ease_in`, `ease_out`, `ease_in_out`; `back_out` since 27; an older runtime warns and uses its default easing), `box`. With `back_out`, a right/left/top/bottom slide passes its rest by up to about 10% of the group box and comes back, but the group is still clipped to its box, so the overshoot is cut at the box edge unless the `box` leaves room for it; a `fade` is clamped to full opacity and shows no overshoot |
 | `haptic` | — | | Per-widget haptic override |
 | `outline`, `outline_px` | none, 2 | 15 | Game-font text: an outline ring of `outline_px` px (0–12) in the `outline` colour (§3.14) |
 | `rise` | 0 | 15 | Game-font text: digit *i* is drawn *i* × `rise` px higher (−8 to 8) (§3.14) |
@@ -383,7 +383,7 @@ dragged or selected widget's payload), `"$<name>"` (any published value, e.g. `$
 | Kind | Keys | Real example |
 |---|---|---|
 | `button` | `button` (A B X Y L R ZL ZR Plus Minus DUp DDown DLeft DRight; since runtime 25 also `L3` / `R3` (aliases `StickL` / `StickR`), the virtual stick clicks; a stick shove `LX+`, `LY-`, `RX+`, …; since runtime 15 a two-button chord such as `"L+R"`, all pressed on the same tick; since runtime 20 an arbitrary stick vector or diagonal alias, and chords mixing sticks with buttons — see below), `frames` (4), `repeat`, `counter`, `target`, `modulo`, `delta`, `button_neg` (the same chord syntax), `gap` (18 ticks), `hold_map` | `{"kind":"button","button":"Minus","frames":8}` (HollowKnight) |
-| `page` | `page`, `transition` (slide_up, slide_down, grow, shrink, fade, none), `duration_ms` (≤2000), `easing`, `shadow`, `origin`. Since runtime 17, `page` may be `"@settings"` (the built-in settings page) or `"@back"` (the page shown when `@settings` opened; §3.18) | `{"kind":"page","page":"map","transition":"fade","duration_ms":200,"easing":"ease_in"}` (LinksAwakening) |
+| `page` | `page`, `transition` (slide_up, slide_down, grow, shrink, fade, none), `duration_ms` (≤2000), `easing` (as for `anim`; `back_out` since runtime 27 is clamped here, so the transition reaches its end early and holds, with no overshoot), `shadow`, `origin`. Since runtime 17, `page` may be `"@settings"` (the built-in settings page) or `"@back"` (the page shown when `@settings` opened; §3.18) | `{"kind":"page","page":"map","transition":"fade","duration_ms":200,"easing":"ease_in"}` (LinksAwakening) |
 | `module` | `action` (string passed to the module's `on_action`), `argument`. Since runtime 16, a module that returns false (or throws) **refuses** the action: the `refused` haptic plays and nothing after it runs | `{"kind":"module","action":"calendar_select","argument":"$payload","enabled_bind":"calendar.ready"}` (Persona5Royal) |
 | `flag` / `set_value` | `flag`, `value` (omit to toggle), `cycle` | `{"kind":"flag","flag":"pin_panel"}` (LinksAwakening) |
 | `write` | `point`, `value`, `swap_point` | `{"kind":"write","point":"equip_x","value":"$payload","swap_point":"equip_y"}` (LinksAwakening) |
@@ -480,7 +480,7 @@ a `name` and exactly one form. Evaluation checks the forms in this order:
 | countdown | 16 | `countdown` (constant or name), `now` (name, default `"@clock.epoch"`) | max(0, target − now); missing when either side is missing |
 | expr | 17 | `expr` (string), `floor` / `round` | The expression's value (below) |
 | ease | 27 | `ease` (source name), `ms` (default 200, 0..60000), `easing` (default `ease_out`), `floor` / `round` | Follows the source; a changed source moves from the value now shown to the new one over `ms`. Missing when the source is missing |
-| pulse | 27 | `pulse` (source name), `ms` (default 200, 0..60000), `from` (default 1000), `peak` (default 1150), `peak_at` (0..1, default 0.4), `easing` (default `ease_out`), `floor` / `round` | `from` at rest; a changed source plays `from` to `peak` and back. Publishes `from` while the source is missing |
+| pulse | 27 | `pulse` (source name), `ms` (default 200, 0..60000), `from` (default 1000), `peak` (default 1150), `peak_at` (0..1, default 0.4), `easing` (rise only, default `ease_out`), `floor` / `round` | `from` at rest; a changed source plays `from` to `peak` and back. Publishes `from` while the source is missing |
 
 An older runtime ignores `countdown`, `expr`, `ease` and `pulse`; such an entry then has no form and publishes
 `add` (default 0). Declare the matching `min_runtime` (27 for `ease` and `pulse`).
@@ -537,9 +537,10 @@ steady clock, read when the entry is evaluated), so a move lasts `ms` whatever t
   published value, not to the motion: use `"round": true` for a counting number.
 - **`pulse`.** At rest the entry publishes `from`. First sight of the source does not pulse. When
   the source changes, the value goes from `from` to `peak` over the first `peak_at` of `ms`
-  (along `easing`), then back to `from` over the rest (`ease_in_out`), and rests. A change during
+  (along `easing`; with `back_out` the value passes `peak` and comes back), then back to `from` over the rest (`ease_in_out`), and rests. A change during
   a pulse plays it again from rest. While the source is missing the entry publishes `from`. The
   defaults suit a `scale_bind` pop (1000 = 1x, peak 1.15x, §3.15).
+- **Numbers.** A non-numeric `ms`, `from`, `peak` or `peak_at` falls back to its default.
 - **What is published.** Like other derived values, an eased value is published as a float
   (exact) and as an integer (truncated). A **bar** whose `bind` names an `ease` or `pulse` entry
   fills from the float form, so it moves by fractions of a unit (fill px = width × value / max,
@@ -547,7 +548,9 @@ steady clock, read when the entry is evaluated), so a move lasts `ms` whatever t
   as before: a value widget shows the integer, so use `round`.
 - **Redraw.** While any `ease` or `pulse` entry is moving, the page counts as animating, like a
   group slide: it republishes at `anim_hz`, and stops (cost 0) once every entry has settled. The
-  settled value is published once. Only the widgets that read the eased value are redrawn.
+  settled value is published once. Only the widgets that read the eased value are redrawn, but
+  the page republishes at `anim_hz` while any entry moves, even one that nothing on screen reads:
+  remove `ease` and `pulse` entries no widget uses.
 - **Volatile.** An entry is re-evaluated in the post-tap pass only when its source is.
 - **Both keys.** An entry with both `ease` and `pulse` is an `ease` entry.
 
