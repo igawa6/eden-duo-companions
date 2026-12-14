@@ -67,6 +67,66 @@ class PackageError(ValueError):
 # package.json, dualscreen/manifest.json and per-build data files: runtime 19+ MaxPackageMetadataBytes.
 MAX_METADATA_BYTES = 4 * 1024 * 1024  # runtime 26 and below
 MAX_METADATA_BYTES_27 = 8 * 1024 * 1024  # runtime 27 and above
+UNKNOWN_RUNTIME = 0xFFFFFFFF
+DATA_FILE_RE = re.compile(r"(?:data|[0-9A-Fa-f]{16})\.json", re.IGNORECASE)
+
+
+def compact_json(value: object) -> bytes:
+    """The manifest bytes a release archive ships (compact_zip.py writes exactly these)."""
+    return (json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
+
+
+def declared_min_runtime(document: object) -> int:
+    """One file's min_runtime, read as the runtime's PackageMinRuntime reads it."""
+    if not isinstance(document, dict) or document.get("min_runtime") is None:
+        return 0
+    value = document["min_runtime"]
+    if isinstance(value, bool):
+        return UNKNOWN_RUNTIME
+    if isinstance(value, int):
+        return UNKNOWN_RUNTIME if value < 0 else min(value, UNKNOWN_RUNTIME)
+    if isinstance(value, str) and 0 < len(value) <= 9 and all("0" <= c <= "9" for c in value):
+        return int(value)
+    return UNKNOWN_RUNTIME
+
+
+def effective_min_runtime(manifest: object, package_manifest: object) -> int:
+    """The larger min_runtime of dualscreen/manifest.json and package.json, as the runtime gates."""
+    return max(declared_min_runtime(manifest), declared_min_runtime(package_manifest))
+
+
+def is_metadata_member(name: str) -> bool:
+    """Archive members the runtime reads with the metadata bound."""
+    if name in ("package.json", "dualscreen/manifest.json"):
+        return True
+    folder, _, leaf = name.rpartition("/")
+    return folder == "dualscreen" and DATA_FILE_RE.fullmatch(leaf) is not None
+
+
+def check_metadata_sizes(sizes: dict[str, int], manifest: object, package_manifest: object) -> None:
+    """Refuse a metadata file over 4 MiB, or over 8 MiB when min_runtime is 27 or more.
+
+    ``sizes`` maps archive member names to the bytes the release archive ships, so the manifest
+    is measured in its compact form. min_runtime is the larger of the two declarations, as the
+    runtime reads it; a file over 4 MiB also needs package.json itself to declare 27, because an
+    older installer reads only package.json to show its update message.
+    """
+    min_runtime = effective_min_runtime(manifest, package_manifest)
+    limit = MAX_METADATA_BYTES_27 if min_runtime >= 27 else MAX_METADATA_BYTES
+    for name, size in sizes.items():
+        if size > limit:
+            raise PackageError(
+                f"{name} is {size} bytes; Eden Duo reads at most {MAX_METADATA_BYTES} bytes (4 MiB) "
+                f"of package metadata, or {MAX_METADATA_BYTES_27} bytes (8 MiB) when the package "
+                f"declares min_runtime 27 (this one: {min_runtime}), and refuses a larger file "
+                "(PACKAGE_FORMAT.md section 1)"
+            )
+    large = [name for name, size in sizes.items() if size > MAX_METADATA_BYTES]
+    if large and declared_min_runtime(package_manifest) < 27:
+        raise PackageError(
+            f"{large[0]} is {sizes[large[0]]} bytes, over 4 MiB, so package.json must declare "
+            '"min_runtime": 27 or higher; an older installer reads only package.json'
+        )
 
 
 def title_id(value: str, where: str = "title_id") -> str:
@@ -173,25 +233,15 @@ def validate_staged_package(staged: Path, package_manifest: dict, expected_title
     # MaxPackageMetadataBytes). The Android installer refuses a larger package.json or
     # manifest.json; installed by other means, the package is skipped with only a log line. A
     # larger per-build data file (<BUILD16>.json, data.json) is skipped too: the package loads
-    # without its points. Caught here, before any of that.
-    data_files = [
-        path
-        for path in sorted((staged / "dualscreen").glob("*.json"))
-        if path.name.lower() == "data.json" or re.fullmatch(r"[0-9A-Fa-f]{16}\.json", path.name)
-    ]
-    # Runtime 27 raises the bound to 8 MiB; an older runtime drops such a package, so the larger
-    # bound applies only when the package declares min_runtime 27 or more.
-    declared = package_manifest.get("min_runtime")
-    limit = MAX_METADATA_BYTES_27 if isinstance(declared, int) and declared >= 27 else MAX_METADATA_BYTES
-    for metadata in (staged / "package.json", staged / "dualscreen" / "manifest.json", *data_files):
-        size = metadata.stat().st_size
-        if size > limit:
-            raise PackageError(
-                f"{metadata.relative_to(staged).as_posix()} is {size} bytes; Eden Duo reads at "
-                f"most {MAX_METADATA_BYTES} bytes (4 MiB) of package metadata, or "
-                f"{MAX_METADATA_BYTES_27} bytes (8 MiB) when the package declares min_runtime 27, "
-                "and refuses a larger file (PACKAGE_FORMAT.md section 1)"
-            )
+    # without its points. The manifest is measured compact, as the release flow ships it.
+    staged_manifest = read_json(staged / "dualscreen" / "manifest.json")
+    sizes = {
+        path.relative_to(staged).as_posix(): path.stat().st_size
+        for path in sorted(staged.glob("*.json")) + sorted((staged / "dualscreen").glob("*.json"))
+        if is_metadata_member(path.relative_to(staged).as_posix())
+    }
+    sizes["dualscreen/manifest.json"] = len(compact_json(staged_manifest))
+    check_metadata_sizes(sizes, staged_manifest, package_manifest)
     if package_manifest.get("format") != 1:
         raise PackageError("package.json format must be 1")
     if package_manifest.get("type") != "dual-screen-mod":
@@ -382,10 +432,16 @@ def build_package(
             "name": package_name,
             "version": version,
         }
-        if min_runtime is not None:
-            if min_runtime < 1:
-                raise PackageError("--min-runtime must be positive")
-            package_manifest["min_runtime"] = min_runtime
+        if min_runtime is not None and min_runtime < 1:
+            raise PackageError("--min-runtime must be positive")
+        declared = effective_min_runtime(staged_manifest, {"min_runtime": min_runtime})
+        if declared == UNKNOWN_RUNTIME:
+            raise PackageError(
+                "min_runtime (dualscreen/manifest.json or --min-runtime) must be an integer or "
+                "digit string below 4294967295; Eden Duo refuses to load the package otherwise"
+            )
+        if declared:
+            package_manifest["min_runtime"] = declared
         if source_manifest.get("requires_module", False):
             package_manifest["requires_module"] = True
         if parsed_modules:
