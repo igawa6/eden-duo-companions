@@ -250,7 +250,9 @@ Redraws are skipped whenever possible, at three levels (all in `mod_redraw.cpp`)
      page is still redrawn when something other than an Image widget asked for the picture (a
      map, bar, pips, font or composite layer), when no Image widget on the current page names it,
      when the page changed since the last frame, when more than 256 landings wait for a publish
-     (many pictures at once), and under `EDEN_DSMOD_FORCE_FULL_REDRAW=1`. The result on screen is
+     (many pictures at once), and under `EDEN_DSMOD_FORCE_FULL_REDRAW=1`. The runtime remembers up
+     to 256 pending pictures asked for by something other than an Image widget; past that it
+     cannot tell who asked, so every landing repaints the whole page until no picture is pending. The result on screen is
      the same as a full redraw; only the work is smaller. There is no manifest key and no runtime
      number: it applies to every package.
 
