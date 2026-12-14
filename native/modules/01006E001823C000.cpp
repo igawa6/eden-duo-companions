@@ -112,6 +112,8 @@ struct Module {
     // last result (menu page)
     int last_rank{-1};
     std::string last_time;
+    std::string run_time;  // the race clock at the last read before the player crossed the line
+    std::string goal_time; // kept from run_time at the line: by the first read with bInGoal set the game's clock already reads 9:59.999
     // font
     std::mutex font_mutex;
     std::vector<u8> font_rgba;
@@ -547,7 +549,8 @@ void PublishRace(Module& m) {
     P("cw.race", in_race ? 1 : 0);
     P("cw.sel", sel ? 1 : 0);
     P("cw.menu", (!in_race && !sel && m.booted) ? 1 : 0);
-    if (!in_race) return;
+    if (!in_race || !me || !me->goal) m.goal_time.clear();
+    if (!in_race) { m.run_time.clear(); return; }
 
     // trail: every racer's cell in its domain
     {
@@ -580,15 +583,18 @@ void PublishRace(Module& m) {
         T("map.key", key);
     }
 
-    // header
-    T("race.time", tbuf);
+    // header: once the player is in, the lap reads GOAL and the clock stays at the finish
+    const bool clock_maxed = mi == 9 && se == 59 && ms >= 999; // the game's stopped clock, never a real race time
+    if (me && !me->goal && !clock_maxed) m.run_time = tbuf;
+    if (me && me->goal && m.goal_time.empty()) m.goal_time = m.run_time.empty() ? std::string(tbuf) : m.run_time;
+    T("race.time", m.goal_time.empty() ? std::string(tbuf) : m.goal_time);
     P("race.countdown", countdown && !onrace ? 1 : 0);
     P("race.cd", cdv);
     P("race.finish", finish ? 1 : 0);
     if (me) {
         T("race.pos", Ordinal(me->rank + 1));
         T("race.of", "/ " + std::to_string(m.racers.size()));
-        T("race.lap", "LAP " + std::to_string(std::max(1, me->lap + 1)));
+        T("race.lap", me->goal ? std::string("GOAL") : "LAP " + std::to_string(std::max(1, me->lap + 1)));
         T("race.rings", std::to_string(me->rings));
         // the held item: state 1-2 the roulette, 3 held, 4 in use
         const bool held = me->item > 0 && me->item < int(std::size(Items)) && me->item_state >= 3;
@@ -598,7 +604,7 @@ void PublishRace(Module& m) {
         P("item.pic", held && *il.icon ? 1 : 0); P("item.txt", held && !*il.icon ? 1 : 0);
         T("item.icon", held && *il.icon ? std::string("module:cw:item:") + il.icon : std::string());
         T("item.name", held ? il.name : "");
-        if (finish || me->goal) { m.last_rank = me->rank + 1; m.last_time = tbuf; }
+        if (me->goal) { m.last_rank = me->rank + 1; m.last_time = m.goal_time; }
     }
 
     // standings (by rank) and map dots (same order)
