@@ -801,7 +801,9 @@ label uses the middle of the whole block.
 - **Cost when unused.** A widget without `scale_bind` pays one empty check per draw; the glyph
   loop is unchanged at scale 1.
 - **`min_runtime`.** An older runtime ignores `scale_bind` and `pivot` on text, so it draws at its
-  normal size. That is a cosmetic fallback, so a package may leave it to degrade (§6).
+  normal size. That is a cosmetic fallback, so a package may leave it to degrade (§6). A `pulse`
+  value (§3.10) that also drives an image `scale_bind` needs `min_runtime` 27: an older runtime
+  reads the pulse entry as 0 (no form, `add` default 0), and an image at scale 0 draws nothing.
 
 ```json
 {"type":"value","rect":[40,20,120,24],"bind":"coins.shown","group":true,"scale_bind":"coins.pop"}
