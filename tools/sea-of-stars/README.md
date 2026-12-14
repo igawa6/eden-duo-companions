@@ -1,0 +1,43 @@
+# Sea of Stars Thor Companion
+
+For Switch title `01008C0016544000`, game version **3.0.60151a** (update `v983040`).
+The package requires companion runtime 25 and currently builds an Android ARM64 module.
+The contributor tested the original 2.2.1 build using Peanuts Native 0.2.1 on an AYN Thor.
+The build from this directory reads locally generated artwork and chart data from the player's user folder.
+
+- Follow the party's live HP and MP during exploration and combat.
+- Browse the charts, gear, skills, bag, relics, lineup and bestiary on the touchscreen.
+- Inspect combatants, action timing, locks, shields and affinities when the game exposes the corresponding state.
+- Use the native menu shortcuts when the guest helper is unavailable.
+
+## Build from your own game files
+
+Use Python 3.10 or newer with Pillow, UnityPy and lz4, an LLVM toolchain with Clang and LLD, and
+the companion SDK headers from the Eden Duo source tree. The include directory passed to
+`--sdk` must contain `core/mods/dsmod_module_abi.h` and
+`core/mods/dsmod_module_extensions.h`.
+
+Set `SEA_OF_STARS_DUMP` to the directory containing these paths:
+
+| Path | Contents |
+| --- | --- |
+| `base/romfs/Data/StreamingAssets/aa` | Base game's Unity addressables |
+| `update/fake/Data/StreamingAssets/aa` | Update's Unity addressables, from its `fake` tree |
+| `update/exefs/main` | Updated main NSO |
+
+Run from this directory. Chart extraction can take several minutes.
+
+```sh
+python -m pip install Pillow UnityPy lz4
+python make_charts.py
+python make_navigation.py
+python extract_portraits.py
+python extract_icons.py
+python extract_enemies.py
+python package.py --sdk /path/to/eden-duo/src --llvm-bin /path/to/llvm/bin
+```
+
+Install the ZIP from `dist/` through the game's **Add-ons** menu. Copy the contents of
+`dist/user/01008C0016544000/` into the title's `dualscreen/user/01008C0016544000/`
+directory before launching. The root is `<app private files>/peanuts-rt/` for Peanuts Native
+and the Eden Duo data directory for Eden Duo. Keep the local user data with your own game files.

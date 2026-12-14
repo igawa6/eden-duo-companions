@@ -1,0 +1,16 @@
+/__pycache__/
+/base/
+/update/
+/charts/
+/enemies/
+/icons/
+/portraits/
+/dist/
+/touch-build-*/
+/*.nsp
+/*.xci
+/*.exe
+/*.so
+/charted_areas.h
+/enemy_portraits.h
+/menu_icons.h
