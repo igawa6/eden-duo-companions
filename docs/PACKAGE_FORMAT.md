@@ -861,7 +861,15 @@ for its own `{i}` picture. A hidden widget draws nothing, with or without the ke
 pictures inside a sheet, panel or card that slides in, so the motion does not start with an empty
 frame. Without the key, a hidden image asks for nothing, as before. (The manifest's top-level
 `preload` list, §3.1, decodes fixed sources once at load; this key follows the widget's current
-source.)
+source.) The budget, eviction and refusal rules below apply only to `module:` pictures; a preload
+of any other source (§3.11) is requested like a draw would request it, without that protection.
+A landed preload is cheap: it repaints nothing while its widget is hidden
+([ARCHITECTURE.md §2.6](ARCHITECTURE.md#26-the-redraw-decision-and-the-worker), "A landed module
+picture").
+
+```json
+{"type":"image","src_format":"module:acnh:face/%d","bind":"talk.npc","rect":[24,600,160,160],"preload":true,"anim":{"bind":"talk.open","from":"bottom"}} // runtime 27, illustrative
+```
 
 - A preloaded picture shares the 64 MiB module picture budget with every other picture, but it
   does not push out a picture drawn since the last full redraw of the page (one exception: a
@@ -869,9 +877,11 @@ source.)
   reached yet; it loads again when drawn). When a preloaded picture lands and the budget is
   full, it first replaces pictures no draw has used since the last full redraw of the page (the
   least recently used first: pictures of a page or tab left behind), then other preloaded pictures
-  that have not been drawn yet. If there is still no room, it is dropped and not asked for again until the widget is shown and draws it.
-  The same holds for a preloaded picture that is pushed out before it is drawn, so each hidden
-  picture is decoded at most once while it stays hidden. A preloaded picture counts as on screen
+  that have not been drawn yet. If there is still no room, it is dropped and not asked for again
+  until any ask that is not a preload (the widget shown and drawing it, or any other use) clears
+  the refusal. The same holds for a preloaded picture that is pushed out before it is drawn, so
+  each hidden picture is decoded at most once while it stays hidden. Up to 4096 refused pictures
+  are remembered; past that, a refused picture can be preloaded again. A preloaded picture counts as on screen
   from its first draw.
 - Preload a few pictures, not a page. The budget holds the pictures on screen first; preload is
   for the handful a sheet or card needs the moment it appears (a face, a card's art). Marking every
