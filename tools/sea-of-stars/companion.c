@@ -104,7 +104,9 @@ typedef struct State {
     Point position;
     float position_y;
     const ChartArea *current_chart, *armed_chart;
-    Waypoint waypoints[sizeof(charted_areas) / sizeof(*charted_areas)];
+    struct { Waypoint pins[3]; int selected; } waypoints[sizeof(charted_areas) / sizeof(*charted_areas)];
+    Point chart_player;
+    int can_bookmark;
     int pin_pending;
     int64_t last_map_tap;
     uint64_t next_activity;
@@ -129,7 +131,7 @@ typedef struct State {
     uint64_t battle_encounter, inspect_enemy, main_target, splash_targets[EnemyMax];
     int splash_count, inspect_details;
     BattleLogEntry battle_log[BattleLogRows];
-    int log_start, log_count, battle_view;
+    int log_start, log_count, battle_view, sort_hp;
     int hp_lost, hp_restored, peak_loss, show_recap;
     // Offset zero always refers to the live or most recently finished fight.
     struct { int lost, restored, peak; char name[96]; const char *art; } earlier[4];
@@ -1207,6 +1209,17 @@ static int point_on_chart(const ChartArea *chart, Point point) {
            point.z >= chart->bottom && point.z <= chart->top;
 }
 
+// Angles are measured on the displayed chart, where positive Z is up.
+static const char *pin_direction(float x, float z) {
+    float ax = x < 0 ? -x : x, az = z < 0 ? -z : z;
+    if (ax * ax + az * az <= 1.0f) return "Here";
+    // tan(22.5 degrees) separates the eight compass sectors.
+    if (ax < az * 0.41421356f) return z > 0 ? "N" : "S";
+    if (az < ax * 0.41421356f) return x > 0 ? "E" : "W";
+    if (x > 0) return z > 0 ? "NE" : "SE";
+    return z > 0 ? "NW" : "SW";
+}
+
 static void publish_navigation(State *data, const EdenDsmodHostApi *host, const ChartArea *chart, Point player) {
     int64_t seq = host->get_i64 ? host->get_i64(host->userdata, "@map_tap_seq", 0) : 0;
     if (data->current_chart != chart || data->tab != 0) {
@@ -1214,11 +1227,15 @@ static void publish_navigation(State *data, const EdenDsmodHostApi *host, const 
         data->pin_pending = 0;
     }
     data->current_chart = chart;
+    data->chart_player = player;
+    data->can_bookmark = data->tab == 0 && point_on_chart(chart, player);
     if (!chart) {
         data->last_map_tap = seq;
         return;
     }
-    Waypoint *pin = &data->waypoints[chart - charted_areas];
+    int area = (int)(chart - charted_areas);
+    int slot = data->waypoints[area].selected;
+    Waypoint *pin = &data->waypoints[area].pins[slot];
     if (data->pin_pending && data->armed_chart == chart && seq != data->last_map_tap) {
         if (host->get_f64) {
             Point next = {(float)host->get_f64(host->userdata, "@map_tap_x", -1000000),
@@ -1240,6 +1257,21 @@ static void publish_navigation(State *data, const EdenDsmodHostApi *host, const 
     pub_int(host, "chart.pin_button", !data->armed_chart);
     pub_int(host, "chart.pin_armed", data->armed_chart == chart);
     pub_int(host, "chart.pin_set", pin->placed);
+    for (int i = 0; i < 3; ++i) {
+        slot_int(host, "pin_slot", i, "selected", i == slot);
+        slot_int(host, "pin_slot", i, "saved", data->waypoints[area].pins[i].placed);
+    }
+    int guide = pin->placed && can_follow && !data->armed_chart;
+    pub_int(host, "chart.guide", guide);
+    pub_int(host, "chart.pin_here", data->can_bookmark && !data->armed_chart && !pin->placed);
+    pub_int(host, "chart.pin_clear", pin->placed && !data->armed_chart);
+    pub_int(host, "chart.pin_remote", pin->placed && !can_follow && !data->armed_chart);
+    pub_int(host, "chart.pin_empty", !pin->placed && !data->armed_chart);
+    if (guide) {
+        float x = pin->position.x - player.x, z = pin->position.z - player.z;
+        pub_text(host, "chart.bearing", pin_direction(x, z));
+        pub_int(host, "chart.distance", (int)(__builtin_sqrtf(x*x + z*z) + 0.5f));
+    }
     if (!host->publish_f64) return;
     if (pin->placed) {
         host->publish_f64(host->userdata, "pin.x", pin->position.x);
@@ -1794,12 +1826,18 @@ static void publish_threats(const State *data, const EdenDsmodHostApi *host) {
         if (!enemy->hp) continue;
         ready += enemy->turns == 0;
         int position = count++;
-        while (position && threat_countdown(order[position - 1]) > threat_countdown(enemy)) {
+        while (position) {
+            const Enemy *prior = order[position - 1];
+            if (data->sort_hp && prior->hp != enemy->hp) {
+                if (prior->hp < enemy->hp) break;
+            } else if (threat_countdown(prior) <= threat_countdown(enemy)) break;
             order[position] = order[position - 1];
             --position;
         }
         order[position] = enemy;
     }
+    pub_int(host, "threat.by_hp", data->sort_hp);
+    pub_int(host, "threat.by_turn", !data->sort_hp);
     pub_int(host, "threat.ready_count", ready);
     pub_int(host, "threat.ready_show", count > 0);
     pub_int(host, "threat.empty", count == 0);
@@ -2218,6 +2256,12 @@ static EdenDsmodBool on_touch(void *memory, const char *action, int64_t argument
     if (data->tab == BestiaryTab) return bestiary_touch(data, action, argument);
     if (data->tab == 0 && data->combat) {
         if (text_equal(action, "battle_bestiary")) return open_bestiary_entry(data, argument);
+        if (text_equal(action, "threat_sort")) {
+            if (data->battle_view != BattleThreats || data->inspect_enemy ||
+                (argument != 0 && argument != 1)) return 0;
+            data->sort_hp = (int)argument;
+            return 1;
+        }
         if (text_equal(action, "threat_inspect") && data->battle_view == BattleThreats && !data->inspect_enemy) {
             const Enemy *enemy = find_enemy_tap(data, argument);
             if (!enemy || !enemy->hp) return 0;
@@ -2267,13 +2311,24 @@ static EdenDsmodBool on_touch(void *memory, const char *action, int64_t argument
         return 1;
     }
     if (data->tab == 0 && data->current_chart) {
-        if (text_equal(action, "waypoint_arm")) {
+        int area = (int)(data->current_chart - charted_areas);
+        Waypoint *pin = &data->waypoints[area].pins[data->waypoints[area].selected];
+        if (text_equal(action, "waypoint_slot")) {
+            if (argument < 0 || argument >= 3) return 0;
+            data->waypoints[area].selected = (int)argument;
+            data->armed_chart = 0;
+            data->pin_pending = 0;
+        } else if (text_equal(action, "waypoint_here")) {
+            if (!data->can_bookmark || data->armed_chart || pin->placed) return 0;
+            pin->position = data->chart_player;
+            pin->placed = 1;
+        } else if (text_equal(action, "waypoint_arm")) {
             data->armed_chart = data->armed_chart ? 0 : data->current_chart;
             data->pin_pending = 0;
         } else if (text_equal(action, "waypoint_tap") && data->armed_chart == data->current_chart) {
             data->pin_pending = 1;
         } else if (text_equal(action, "waypoint_clear")) {
-            data->waypoints[data->current_chart - charted_areas].placed = 0;
+            pin->placed = 0;
             data->armed_chart = 0;
             data->pin_pending = 0;
         } else return 0;

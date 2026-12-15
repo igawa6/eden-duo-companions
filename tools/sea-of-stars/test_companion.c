@@ -8,7 +8,8 @@ static unsigned char heap[128 * 1024];
 static uint64_t clock_tick, arena = 0x1000;
 static int team_low, team_down, team_hp, team_focus, team_percent;
 static int battle, party_hp, enemy_hp, route_show, selected_chart, ui_tab;
-static int follow, pin_set, follow_show;
+static int follow, pin_set, follow_show, distance_to_pin;
+static char bearing[16];
 static int64_t map_tap_sequence;
 static double map_tap_x, map_tap_y, follow_x0, follow_x1;
 static int chart_show, trail_show, edit_ready;
@@ -227,6 +228,7 @@ static void integer_published(void *opaque, const char *key, int64_t value) {
     if (!strcmp(key, "battle.inspect")) inspected = (int)value;
     if (!strcmp(key, "hpchange.0.delta")) hp_delta = (int)value;
     if (!strcmp(key, "hpchange.0.after")) hp_after = (int)value;
+    if (!strcmp(key, "chart.distance")) distance_to_pin = (int)value;
     if (!strcmp(key, "chart.pin_set")) pin_set = (int)value;
     if (!strcmp(key, "chart.follow")) follow_show = (int)value;
 }
@@ -242,6 +244,7 @@ static void float_published(void *opaque, const char *key, double value) {
 static void text_published(void *opaque, const char *key, const char *value) {
     (void)opaque;
     if (!strcmp(key, "area.name")) copy_text(area_string, sizeof(area_string), value);
+    if (!strcmp(key, "chart.bearing")) copy_text(bearing, sizeof(bearing), value);
     if (!strcmp(key, "party.0.name")) copy_text(party_name, sizeof(party_name), value);
     if (!strcmp(key, "party.0.portrait")) copy_text(party_portrait, sizeof(party_portrait), value);
     if (!strcmp(key, "chart.area")) copy_text(chart_area, sizeof(chart_area), value);
@@ -338,6 +341,16 @@ static void test_threats(const EdenDsmodHostApi *host) {
     assert((uint64_t)threat_id[0] == enemy_tap_id(&fight, &fight.enemies[2]));
     assert((uint64_t)threat_id[1] == enemy_tap_id(&fight, &fight.enemies[1]));
     assert((uint64_t)threat_id[2] == enemy_tap_id(&fight, &fight.enemies[4]));
+    assert((uint64_t)threat_id[3] == enemy_tap_id(&fight, &fight.enemies[0]));
+    fight.enemies[0].hp = 1;
+    assert(on_touch(&fight, "threat_sort", 1));
+    publish_enemies(&fight, host);
+    assert((uint64_t)threat_id[0] == enemy_tap_id(&fight, &fight.enemies[0]));
+    assert(on_touch(&fight, "threat_inspect", threat_id[0]));
+    assert(fight.inspect_enemy == 0x1000 && !on_touch(&fight, "threat_sort", 0));
+    assert(on_touch(&fight, "battle_back", 0));
+    assert(on_touch(&fight, "threat_sort", 0));
+    publish_enemies(&fight, host);
     assert((uint64_t)threat_id[3] == enemy_tap_id(&fight, &fight.enemies[0]));
     assert(!on_touch(&fight, "threat_inspect", (int64_t)enemy_tap_id(&fight, &fight.enemies[3])));
     assert(on_touch(&fight, "threat_inspect", threat_id[1]));
@@ -473,6 +486,7 @@ int main(void) {
     selected_chart = 2;
     api->sample(data, &host);
     assert(chart_show && !trail_show && !strcmp(chart_area, "WorldMap2"));
+    assert(!on_touch(data, "waypoint_here", 0));
     assert(chart_x == -1000000 && chart_z == -1000000);
     copy_text(data->level_id, sizeof(data->level_id), "WorldMap2");
     data->position = (Point){59.47446f, 46.87399f};
@@ -488,7 +502,22 @@ int main(void) {
     ++map_tap_sequence;
     publish_chart(data, &host);
     assert(pin_set && !data->armed_chart && !data->pin_pending);
-    assert(data->waypoints[data->current_chart - charted_areas].position.x == 328.5f);
+    assert(distance_to_pin == 29 && !strcmp(bearing, "SE"));
+    assert(!on_touch(data, "waypoint_here", 0));
+    assert(!on_touch(data, "waypoint_slot", 3));
+    assert(on_touch(data, "waypoint_slot", 1));
+    publish_chart(data, &host);
+    assert(!pin_set && on_touch(data, "waypoint_here", 0));
+    publish_chart(data, &host);
+    assert(pin_set && distance_to_pin == 0 && !strcmp(bearing, "Here"));
+    assert(on_touch(data, "waypoint_slot", 2));
+    assert(on_touch(data, "waypoint_arm", 0));
+    assert(on_touch(data, "waypoint_tap", 0));
+    assert(on_touch(data, "waypoint_slot", 0));
+    assert(!data->armed_chart && !data->pin_pending);
+    publish_chart(data, &host);
+    assert(pin_set && distance_to_pin == 29);
+    assert(data->waypoints[data->current_chart - charted_areas].pins[0].position.x == 328.5f);
     follow = 1;
     publish_chart(data, &host);
     assert(follow_show && follow_x0 > 153.49 && follow_x1 < 455.51);
@@ -497,6 +526,7 @@ int main(void) {
     assert(chart_z > 182.25 && chart_z < 182.28);
     selected_chart = 1;
     publish_chart(data, &host);
+    assert(!on_touch(data, "waypoint_here", 0));
     assert(chart_x == -1000000 && chart_z == -1000000 && !pin_set && !follow_show);
     selected_chart = 2;
     publish_chart(data, &host);

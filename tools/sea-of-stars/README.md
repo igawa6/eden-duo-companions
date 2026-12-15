@@ -10,6 +10,18 @@ The build from this directory reads locally generated artwork and chart data fro
 - Inspect combatants, action timing, locks, shields and affinities when the game exposes the corresponding state.
 - Use the native menu shortcuts when the guest helper is unavailable.
 
+## Version 3.3.0
+
+Each chart keeps three waypoint slots for this session. Select A, B or C.
+Gold marks saved slots and teal marks the active slot. Tap Pin and then a
+position on the map, or tap Here on an empty slot to mark your position.
+Clear removes only the active pin. Switching slots cancels a pending tap.
+Only the selected pin appears. The compass gives a straight-line bearing and
+distance in chart units when the player is on that chart. It ignores obstacles.
+
+In battle, open Threats and choose Next turn or Lowest HP. The HP order uses
+current HP, with the countdown breaking ties. Tap an enemy for details.
+
 ## Version 3.2.0
 
 Tap Recap, then Older or Newer to browse the five latest encounters in this

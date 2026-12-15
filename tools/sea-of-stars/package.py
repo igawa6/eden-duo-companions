@@ -16,7 +16,7 @@ from hud_icons import TYPE_ART, hud_icon_pngs
 
 ROOT = Path(__file__).resolve().parent
 TITLE = "01008C0016544000"
-VERSION = "3.2.0"
+VERSION = "3.3.0"
 NAME = "Sea of Stars — Thor Companion"
 INK = "#FFF1F4F2"
 MUTED = "#FFB3CDE4"
@@ -200,13 +200,16 @@ def threat_widgets(chart):
     widgets = [
         box(54, 242, 654, 702, PANEL, **visible),
         label(76, 261, 430, "Enemy threats", color=GOLD, scale=5, **visible),
-        label(77, 313, 490, "Soonest visible countdown first", color=MUTED, scale=3, **visible),
+        box(77, 334, 178, 3, TEAL, need_bind="threat.by_turn", **chart),
+        box(267, 334, 178, 3, TEAL, need_bind="threat.by_hp", **chart),
         value(680, 313, 0, "Ready ", "threat.ready_count", color=GOLD, align="right",
               text_scale=3, need_bind="threat.ready_show", **chart),
         label(77, 395, 600, "No living enemies", color=MUTED, scale=3, need_bind="threat.empty", **chart),
         portrait(78, 339, 24, "battle.move_art", "threat.move_art_show", **chart),
         label(113, 342, 545, bind="battle.move", color=TEAL, scale=3, need_bind="threat.move_show", **chart),
     ]
+    widgets += touch_button("sort_turn", "Next turn", 77, 292, 178, 42, **visible)
+    widgets += touch_button("sort_hp", "Lowest HP", 267, 292, 178, 42, **visible)
     widgets += touch_button("battle_threats_close", "Back", 536, 253, 146, 50, **visible)
     for i in range(8):
         key, y = f"threat.{i}", 370 + 70 * i
@@ -431,7 +434,7 @@ def touch_button(action, text, x, y, w, h, **gate):
         {"type": "button", "id": action, "rect": [x, y, w, h], "text": "",
          "bg": "#FF204262", "border": 0, "on_tap": action, **gate},
         label(x + w // 2, y + (h - 19) // 2, 0, text, align="center",
-              scale=2 if len(text) > 7 else 3, **gate),
+              scale=2 if len(text) > 7 and w < 178 else 3, **gate),
     ]
 
 
@@ -800,6 +803,8 @@ def manifest(module, sprite_map):
     explored = {"need_bind": "chart.trail", **chart}
     widgets.extend([
         label(62, 189, 284, bind="chart.heading", color=GOLD, scale=5, **field),
+        label(64, 225, 126, "Save point", scale=2, color=TEAL, need_bind="chart.local", **chart),
+        label(196, 225, 84, "Exit", scale=2, color=GOLD, need_bind="chart.local", **chart),
         box(72, 251, 618, 590, "#FF13232D", EDGE, **field),
         label(96, 273, 530, "Waiting for field movement", color=MUTED,
               need_bind="chart.wait", **chart),
@@ -812,10 +817,12 @@ def manifest(module, sprite_map):
          "need_bind": "chart.follow", "on_map_tap": "waypoint_tap", "tap_enabled_bind": "chart.pin_armed",
          "view_rect_x0_bind": "follow.x0", "view_rect_y0_bind": "follow.z0",
          "view_rect_x1_bind": "follow.x1", "view_rect_y1_bind": "follow.z1", **chart},
-        label(76, 860, 127, "Save point", color=TEAL, scale=2, need_bind="chart.local", **chart),
-        label(206, 860, 85, "Exit", color=GOLD, scale=2, need_bind="chart.local", **chart),
-        label(332, 860, 144, "Tap chart", color="#FFC1A5FF", scale=2, need_bind="chart.pin_armed", **chart),
-        label(311, 875, 164, "Waypoint", color="#FFC1A5FF", scale=2, need_bind="chart.pin_set", **chart),
+        label(276, 861, 191, "Empty slot", color=MUTED, scale=3, need_bind="chart.pin_empty", **chart),
+        label(276, 861, 191, "Tap chart", color=LAVENDER, scale=3, need_bind="chart.pin_armed", **chart),
+        label(276, 861, 191, "Pin saved", color=LAVENDER, scale=3, need_bind="chart.pin_remote", **chart),
+        label(276, 861, 60, bind="chart.bearing", color=TEAL, scale=3, need_bind="chart.guide", **chart),
+        value(463, 861, 0, "", "chart.distance", suffix=" units", align="right", color=INK,
+              text_scale=3, need_bind="chart.guide", **chart),
         label(42, 973, 128, "Activity", scale=3, color=GOLD, need_bind="chart.activity_show", **chart),
         label(172, 973, 550, bind="chart.activity", scale=3, need_bind="chart.activity_show", **chart),
         label(42, 1013, 128, "Destination", scale=3, color=GOLD, need_bind="chart.destination_show", **chart),
@@ -959,6 +966,8 @@ def manifest(module, sprite_map):
     actions["battle_log_close"] = actions["battle_back"]
     actions["battle_threats"] = {"kind": "module", "action": "battle_threats", "argument": 0}
     actions["battle_threats_close"] = actions["battle_back"]
+    actions["sort_turn"] = {"kind": "module", "action": "threat_sort", "argument": 0}
+    actions["sort_hp"] = {"kind": "module", "action": "threat_sort", "argument": 1}
     actions["threat_inspect"] = {"kind": "module", "action": "threat_inspect", "argument": "$payload"}
     for i in range(8):
         actions[f"inspect_foe_{i}"] = {"kind": "module", "action": "battle_inspect", "argument": i}
@@ -991,10 +1000,17 @@ def manifest(module, sprite_map):
     ):
         widgets += touch_button(name, text, 351, 190, 103, 46, need_bind=bind, **chart)
         actions[name] = {"kind": "flag", "flag": "chart_follow", "value": value_}
+    for i, letter in enumerate("ABC"):
+        name, x = f"pin_{i}", 72 + 64 * i
+        widgets += touch_button(name, letter, x, 848, 58, 45, need_bind="chart.active", **chart)
+        widgets += [box(x + 4, 889, 50, 4, TEAL, need_bind=f"pin_slot.{i}.selected", **chart),
+                    box(x + 45, 853, 7, 7, GOLD, need_bind=f"pin_slot.{i}.saved", **chart)]
+        actions[name] = {"kind": "module", "action": "waypoint_slot", "argument": i}
     for name, text, x, bind, operation in (
+        ("pin_here", "Here", 588, "chart.pin_here", "waypoint_here"),
         ("pin_add", "Pin", 477, "chart.pin_button", "waypoint_arm"),
         ("pin_cancel", "Cancel", 477, "chart.pin_armed", "waypoint_arm"),
-        ("pin_clear", "Clear", 588, "chart.pin_set", "waypoint_clear"),
+        ("pin_clear", "Clear", 588, "chart.pin_clear", "waypoint_clear"),
     ):
         widgets += touch_button(name, text, x, 848, 102, 45, need_bind=bind, **chart)
         actions[name] = {"kind": "module", "action": operation, "argument": 0}
