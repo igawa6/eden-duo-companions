@@ -92,7 +92,7 @@ typedef struct State {
     uint64_t skill_actor, skill_move, skills_ids[RowMax];
     const char *skills_art[RowMax], *selected_skill_art;
     char skill_actor_name[96], skill_name[120], skill_description[288];
-    int skill_type_count;
+    int skill_type_count, mp_shortfall[RowMax], selected_shortfall;
     uint8_t skill_type_indices[SkillTypeBadges];
     InventoryOption inventory_options[TouchRows], selected_item;
     uint64_t inventory_target, next_inventory;
@@ -130,6 +130,14 @@ typedef struct State {
     int splash_count, inspect_details;
     BattleLogEntry battle_log[BattleLogRows];
     int log_start, log_count, battle_view;
+    int hp_lost, hp_restored, peak_loss, show_recap;
+    // Offset zero always refers to the live or most recently finished fight.
+    struct { int lost, restored, peak; char name[96]; const char *art; } earlier[4];
+    char peak_name[96];
+    const char *peak_art;
+    int prior_count, recap_offset;
+    int gold_initialized, starting_gold, show_net;
+    int skill_cost[RowMax], selected_cost, selected_mp;
     BestiaryEntry bestiary[BestiaryCapacity];
     uint16_t bestiary_az[BestiaryCapacity];
     uint32_t battle_serial;
@@ -506,6 +514,7 @@ static void read_ultimate(State *data, const EdenDsmodHostApi *host, uint64_t pa
 
 static void read_skills(State *data, const EdenDsmodHostApi *host, uint64_t locale) {
     data->skills.count = 0;
+    data->selected_shortfall = data->selected_cost = 0;
     data->selected_skill_art = 0;
     data->skill_actor_name[0] = data->skill_name[0] = data->skill_description[0] = 0;
     data->skill_type_count = 0;
@@ -532,12 +541,17 @@ static void read_skills(State *data, const EdenDsmodHostApi *host, uint64_t loca
         if (!move || !skill_unlocked(host, move, unlocked)) continue;
         localized(host, locale, move + 0x70, name, sizeof(name), "");
         if (!name[0] && !string(host, ptr(host, move + 0x20), name, sizeof(name))) continue;
+        if (text_equal(name, "SunBoyBasicAttack") || text_equal(name, "MoonGirlBasicAttack"))
+            copy_text(name, sizeof(name), "Basic Attack");
         data->skills_ids[data->skills.count] = move;
         data->skills_art[data->skills.count] = menu_art(host, ptr(host, move + 0x20),
                                                    move_icons, sizeof(move_icons) / sizeof(*move_icons));
         Row *next = row(&data->skills);
         copy_text(next->left, sizeof(next->left), name);
         int combo = number(host, move + 0x28, 0), mp = number(host, move + 0xc0, 0);
+        int cost = !between(combo, 1, 30) && between(mp, 1, 100) ? mp : 0;
+        data->skill_cost[data->skills.count - 1] = cost;
+        data->mp_shortfall[data->skills.count - 1] = cost > actor->mp ? cost - actor->mp : 0;
         if (between(combo, 1, 30)) { copy_text(next->right, 52, "Combo "); decimal(next->right + 6, combo); }
         else if (between(mp, 1, 100)) { copy_text(next->right, 52, "MP "); decimal(next->right + 3, mp); }
     }
@@ -545,6 +559,9 @@ static void read_skills(State *data, const EdenDsmodHostApi *host, uint64_t loca
     for (int i = 0; i < data->skills.count; ++i) {
         if (!move || data->skills_ids[i] == data->skill_move) {
             move = data->skills_ids[i];
+            data->selected_shortfall = data->mp_shortfall[i];
+            data->selected_cost = data->skill_cost[i];
+            data->selected_mp = actor->mp;
             data->selected_skill_art = data->skills_art[i];
             copy_text(data->skill_name, sizeof(data->skill_name), data->skills.rows[i].left);
         }
@@ -975,7 +992,25 @@ static void read_enemies(State *data, const EdenDsmodHostApi *host, uint64_t loc
                          uint64_t encounter, int refresh_names) {
     if (encounter != data->battle_encounter) {
         data->battle_encounter = encounter;
-        if (encounter) ++data->battle_serial;
+        // Retain the last encounter on the field. Totals outlive the rolling log.
+        if (encounter) {
+            if (data->battle_serial) {
+                if (data->prior_count < 4) ++data->prior_count;
+                for (int i = data->prior_count - 1; i > 0; --i)
+                    data->earlier[i] = data->earlier[i - 1];
+                data->earlier[0].lost = data->hp_lost;
+                data->earlier[0].restored = data->hp_restored;
+                data->earlier[0].peak = data->peak_loss;
+                copy_text(data->earlier[0].name, sizeof(data->earlier[0].name), data->peak_name);
+                data->earlier[0].art = data->peak_art;
+            }
+            data->recap_offset = 0;
+            data->peak_name[0] = 0;
+            data->peak_art = 0;
+            ++data->battle_serial;
+            data->hp_lost = data->hp_restored = data->peak_loss = 0;
+            data->show_recap = 0;
+        }
         data->foes = 0;
         data->inspect_enemy = 0;
         data->log_start = data->log_count = 0;
@@ -985,6 +1020,7 @@ static void read_enemies(State *data, const EdenDsmodHostApi *host, uint64_t loc
         uint64_t target;
         int hp, changes[HistoryRows], after[HistoryRows];
     } previous[EnemyMax];
+    int peak_slot = -1;
     int previous_count = data->foes, inspect_found = 0;
     for (int i = 0; i < previous_count; ++i) {
         const Enemy *enemy = &data->enemies[i];
@@ -1048,6 +1084,15 @@ static void read_enemies(State *data, const EdenDsmodHostApi *host, uint64_t loc
             if (!actor->named) copy_text(actor->name, sizeof(actor->name), "Enemy");
         }
         if (change) {
+            if (change < 0) {
+                data->hp_lost += -change;
+                if (-change > data->peak_loss) {
+                    data->peak_loss = -change;
+                    peak_slot = (int)(actor - data->enemies);
+                }
+            } else {
+                data->hp_restored += change;
+            }
             data->log_start = (data->log_start + BattleLogRows - 1) % BattleLogRows;
             if (data->log_count < BattleLogRows) ++data->log_count;
             BattleLogEntry *entry = &data->battle_log[data->log_start];
@@ -1059,6 +1104,11 @@ static void read_enemies(State *data, const EdenDsmodHostApi *host, uint64_t loc
     }
     if (!inspect_found) data->inspect_enemy = 0;
     read_enemy_snapshot(data, encounter);
+    if (peak_slot >= 0) {
+        const Enemy *peak = &data->enemies[peak_slot];
+        copy_text(data->peak_name, sizeof(data->peak_name), peak->name);
+        data->peak_art = peak->portrait;
+    }
     record_bestiary(data, host);
 }
 
@@ -2140,6 +2190,26 @@ static EdenDsmodBool bestiary_touch(State *data, const char *action, int64_t arg
 
 static EdenDsmodBool on_touch(void *memory, const char *action, int64_t argument) {
     State *data = memory;
+    if (text_equal(action, "toggle_gold")) {
+        if (!data->members || !data->gold_initialized || !between(data->gold, 0, 99999999)) return 0;
+        data->show_net = !data->show_net;
+        return 1;
+    }
+    if (text_equal(action, "recap_page")) {
+        if (!data->show_recap || data->tab == BestiaryTab || !between(data->members, 1, 4) ||
+            (argument != -1 && argument != 1)) return 0;
+        int page = data->recap_offset + (int)argument;
+        if (!between(page, 0, data->prior_count)) return 0;
+        data->recap_offset = page;
+        return 1;
+    }
+    if (text_equal(action, "toggle_recap")) {
+
+        if (data->tab == BestiaryTab || !between(data->members, 1, 4) || !data->battle_serial) return 0;
+        data->recap_offset = 0;
+        data->show_recap = !data->show_recap;
+        return 1;
+    }
     if (text_equal(action, "companion_tab") && argument >= 0 && argument <= BestiaryTab) {
         data->requested_tab = (int)argument;
         return 1;
@@ -2215,6 +2285,7 @@ static EdenDsmodBool on_touch(void *memory, const char *action, int64_t argument
             data->skill_actor = data->roster[argument].key;
             data->skill_move = 0;
             data->skills.count = 0;
+            data->selected_shortfall = data->selected_cost = 0;
         } else if (text_equal(action, "skill_select") && argument >= 0 && argument < data->skills.count) {
             data->skill_move = data->skills_ids[argument];
         } else return 0;
@@ -2432,7 +2503,21 @@ static void sample(void *memory, const EdenDsmodHostApi *host) {
     pub_int(host, "battle.ultimate_max", data->ultimate_max);
     pub_int(host, "party.level_show", data->members && between(data->level, 1, 100));
     pub_int(host, "party.level", data->level);
-    pub_int(host, "party.gold_show", data->members && between(data->gold, 0, 99999999));
+    int gold_valid = data->members && between(data->gold, 0, 99999999);
+    if (gold_valid && !data->gold_initialized) {
+        data->starting_gold = data->gold;
+        data->gold_initialized = 1;
+    }
+    pub_int(host, "party.gold_show", gold_valid);
+    pub_int(host, "party.balance", gold_valid && !data->show_net);
+    pub_int(host, "party.net", gold_valid && data->show_net);
+    if (gold_valid && data->show_net) {
+        int delta = data->gold - data->starting_gold;
+        char net[24] = "Net +";
+        if (delta < 0) net[4] = '-';
+        decimal(net + 5, delta < 0 ? -delta : delta);
+        pub_text(host, "party.net_text", net);
+    }
     pub_int(host, "party.gold", data->gold);
     pub_int(host, "party.time_show", data->members && data->play_time[0]);
     pub_text(host, "party.time", data->play_time);
@@ -2440,11 +2525,25 @@ static void sample(void *memory, const EdenDsmodHostApi *host) {
 #ifdef COMPANION_VERSION
     pub_text(host, "companion.diag", "Sea of Stars Thor " COMPANION_VERSION);
 #endif
+    int team_hp = 0, team_mp = 0, hp_cap = 0, mp_cap = 0;
+    int known_hp = 0, known_mp = 0, least_mp = 0, focus = -1, down_count = 0, low_count = 0;
     int portraits = 0;
     for (int i = 0; i < data->members; ++i) {
         Actor *actor = &data->roster[i];
         int down = data->combat && actor->hp == 0;
         int low = data->combat && actor->hp > 0 && actor->maximum > 0 && actor->hp * 4 <= actor->maximum;
+        team_hp += actor->hp;
+        team_mp += actor->mp;
+        if (actor->mp < data->roster[least_mp].mp) least_mp = i;
+        hp_cap += actor->maximum;
+        mp_cap += actor->maximum_mp;
+        known_hp += actor->maximum > 0;
+        known_mp += actor->maximum_mp > 0;
+        down_count += down;
+        low_count += low;
+        if (actor->maximum > 0 && (focus < 0 ||
+                actor->hp * data->roster[focus].maximum < data->roster[focus].hp * actor->maximum))
+            focus = i;
         slot_int(host, "party", i, "show", 1);
         slot_int(host, "party", i, "down", down);
         slot_int(host, "party", i, "low", low);
@@ -2469,11 +2568,74 @@ static void sample(void *memory, const EdenDsmodHostApi *host) {
         slot_text(host, "party", i, "portrait", src);
         slot_text(host, "party", i, "name", actor->name);
     }
+    // The sidebar has room for the totals below six rows and a focus card below four.
+    int compact = between(data->members, 1, 6);
+    int room = between(data->members, 1, 4);
+    pub_int(host, "session.show", data->members && data->tab != 0);
+    pub_int(host, "session.battles", data->battle_serial);
+    pub_int(host, "session.species", data->bestiary_count);
+    int can_switch = room && data->battle_serial && data->tab != BestiaryTab;
+    int recap = can_switch && data->show_recap;
+    pub_int(host, "team.recap", recap);
+    pub_int(host, "team.switch", can_switch);
+    pub_int(host, "team.open_recap", can_switch && !recap);
+    int previous = data->recap_offset - 1;
+    pub_int(host, "team.older", recap && data->recap_offset < data->prior_count);
+    pub_int(host, "team.newer", recap && previous >= 0);
+    pub_int(host, "team.history", recap && data->prior_count > 0);
+    pub_int(host, "team.fight", data->battle_serial - data->recap_offset);
+    pub_text(host, "team.recap_title", previous >= 0 ? "Earlier battle" :
+             data->combat ? "Live enemy HP" : "Last battle");
+    pub_int(host, "team.lost", previous >= 0 ? data->earlier[previous].lost : data->hp_lost);
+    pub_int(host, "team.restored", previous >= 0 ? data->earlier[previous].restored : data->hp_restored);
+    pub_int(host, "team.peak", previous >= 0 ? data->earlier[previous].peak : data->peak_loss);
+    const char *name = previous >= 0 ? data->earlier[previous].name : data->peak_name;
+    const char *art = previous >= 0 ? data->earlier[previous].art : data->peak_art;
+    int show_peak = recap && data->members <= 3 && name[0];
+    pub_int(host, "team.peak_show", show_peak);
+    pub_int(host, "team.peak_image", show_peak && art);
+    if (show_peak) {
+        pub_text(host, "team.peak_name", name);
+        if (art) pub_text(host, "team.peak_art", art);
+    }
+    int history = recap && data->prior_count > 0;
+    room = room && !recap;
+    int measured = room && known_hp == data->members && focus >= 0;
+    pub_int(host, "team.show", compact);
+    pub_int(host, "team.hp", team_hp);
+    pub_int(host, "team.mp", team_mp);
+    pub_int(host, "team.hp_cap", hp_cap);
+    pub_int(host, "team.mp_cap", mp_cap);
+    pub_int(host, "team.hp_bar", compact && known_hp == data->members);
+    pub_int(host, "team.mp_bar", compact && known_mp == data->members);
+    pub_int(host, "team.field", compact && !history && !data->combat);
+    pub_int(host, "team.battle", compact && !history && data->combat);
+    pub_int(host, "team.low", low_count);
+    pub_int(host, "team.down", down_count);
+    pub_int(host, "team.focus", measured);
+    pub_int(host, "team.overview", room && !measured);
+    pub_int(host, "team.count", data->members);
+    pub_int(host, "team.card", room);
+    if (room) {
+        Actor *chosen = &data->roster[measured ? focus : least_mp];
+        char src[64];
+        portrait_src(src, sizeof(src), chosen->portrait);
+        pub_text(host, "team.face", src);
+        pub_text(host, "team.name", chosen->name);
+        pub_int(host, "team.percent", measured ? 100 * chosen->hp / chosen->maximum : 0);
+        pub_int(host, "team.missing", measured ? chosen->maximum - chosen->hp : 0);
+        pub_int(host, "team.least_mp", chosen->mp);
+    }
     pub_int(host, "party_portraits_supported", portraits);
     publish_enemies(data, host);
     publish_bestiary(data, host);
     pub_int(host, "skills.ready", data->skills.count);
     pub_int(host, "skills.selected", data->skills.count > 0 && data->skill_move != 0);
+    pub_int(host, "skills.shortfall", data->selected_shortfall);
+    int castable = data->skills.count && data->selected_cost && !data->selected_shortfall;
+    pub_int(host, "skills.castable", castable);
+    pub_int(host, "skills.casts", castable ? data->selected_mp / data->selected_cost : 0);
+    pub_int(host, "skills.after", castable ? data->selected_mp - data->selected_cost : 0);
     pub_text(host, "skills.actor", data->skill_actor_name);
     pub_text(host, "skills.name", data->skill_name);
     pub_text(host, "skills.description", data->skill_description);
@@ -2487,6 +2649,7 @@ static void sample(void *memory, const EdenDsmodHostApi *host) {
     if (data->skills.count && data->selected_skill_art) pub_text(host, "skills.art", data->selected_skill_art);
     publish_page(host, "skills", &data->skills);
     for (int i = 0; i < data->skills.count; ++i) {
+        slot_int(host, "skills", i, "short", data->mp_shortfall[i]);
         slot_int(host, "skills", i, "pick", data->skills_ids[i] == data->skill_move);
         slot_int(host, "skills", i, "art_show", data->skills_art[i] != 0);
         if (data->skills_art[i]) slot_text(host, "skills", i, "art", data->skills_art[i]);

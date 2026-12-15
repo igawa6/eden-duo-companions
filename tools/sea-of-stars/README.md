@@ -10,6 +10,39 @@ The build from this directory reads locally generated artwork and chart data fro
 - Inspect combatants, action timing, locks, shields and affinities when the game exposes the corresponding state.
 - Use the native menu shortcuts when the guest helper is unavailable.
 
+## Version 3.2.0
+
+Tap Recap, then Older or Newer to browse the five latest encounters in this
+session, including the current fight. Tap Party to restore the status card.
+With up to three members, the recap identifies the enemy with the largest
+observed HP drop and shows its portrait when available. Four members leave
+space for the totals only. A new encounter returns to the party view.
+
+Tap Gold to toggle between the balance and the change since the first valid
+balance this session. Loading another save can affect this difference. Tap
+Species in the session footer to open the Bestiary.
+
+## Version 3.1.0
+
+Tap the party focus card to switch between party status and the enemy HP
+recap during or after an encounter. The recap tracks observed HP loss, healing
+and the largest single drop between samples. Several hits can occur between
+samples. The next fight resets these totals. This card fits up to four party members.
+
+Skills shows how many casts the selected member can afford and the remaining MP
+after one cast. It uses the displayed MP cost only and excludes combo moves.
+Outside Chart, the footer counts battles and distinct recorded species for this session.
+
+## Version 3.0.0
+
+The party sidebar shows total HP and MP for up to six members. Bars appear only
+when every member has a known maximum for that stat. With up to four members,
+the sidebar highlights the lowest HP percentage, or the lowest current MP if
+HP limits are unknown. Battle counters replace the field shortcuts during combat.
+
+Skills with an orange mark cost more MP than the selected character has.
+Select a move to see the shortfall. Combo costs are separate.
+
 ## Build from your own game files
 
 Use Python 3.10 or newer with Pillow, UnityPy and lz4, an LLVM toolchain with Clang and LLD, and
@@ -36,6 +69,12 @@ python extract_icons.py
 python extract_enemies.py
 python package.py --sdk /path/to/eden-duo/src --llvm-bin /path/to/llvm/bin
 ```
+
+The default build uses the game's Copy 10/56 bitmap font. Add `--font kroeger` to
+`package.py` for Kroeger, or `--font builtin` for the runtime lettering. The two
+bitmap faces are extracted from the local update into the title's user directory
+under `fonts/`. Keep the metrics and PNG files together. No font data goes into
+the mod ZIP.
 
 Install the ZIP from `dist/` through the game's **Add-ons** menu. Copy the contents of
 `dist/user/01008C0016544000/` into the title's `dualscreen/user/01008C0016544000/`

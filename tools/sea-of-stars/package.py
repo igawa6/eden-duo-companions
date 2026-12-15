@@ -16,14 +16,14 @@ from hud_icons import TYPE_ART, hud_icon_pngs
 
 ROOT = Path(__file__).resolve().parent
 TITLE = "01008C0016544000"
-VERSION = "2.2.1"
+VERSION = "3.2.0"
 NAME = "Sea of Stars — Thor Companion"
 INK = "#FFF1F4F2"
-MUTED = "#FFAAC0C4"
-PANEL = "#FF182A36"
-EDGE = "#FF294350"
-GOLD = "#FFFFD681"
-TEAL = "#FF81E1C9"
+MUTED = "#FFB3CDE4"
+PANEL = "#FF111F39"
+EDGE = "#FF345472"
+GOLD = "#FFFFDA89"
+TEAL = "#FF6BF2DD"
 CORAL = "#FFDE9A70"
 LAVENDER = "#FFC1A5FF"
 TABS = ("Chart", "Gear", "Skills", "Bag", "Relics", "Lineup", "Bestiary")
@@ -64,7 +64,7 @@ def battle_inspector():
     chart = tab_gate(0)
     picked = {"need_bind": "battle.inspect", **chart}
     widgets = [
-        box(58, 278, 646, 655, "#FF1B303C", EDGE, **picked),
+        box(58, 278, 646, 655, "#FF142943", EDGE, **picked),
         box(77, 290, 122, 128, "#FF132630", EDGE, **picked),
         portrait(82, 298, 111, "inspect.art", "inspect.art_show", **chart),
         value(138, 343, 0, "Foe ", "inspect.index", align="center", text_scale=3,
@@ -96,7 +96,7 @@ def battle_inspector():
               need_bind="affinity.unavailable", **chart),
         label(78, 514, 590, "No weaknesses or resistances", color=MUTED, scale=3,
               need_bind="affinity.neutral", **chart),
-        box(78, 807, 598, 54, "#FF203743", EDGE, need_bind="affinity.move_show", **chart),
+        box(78, 807, 598, 54, "#FF1B3250", EDGE, need_bind="affinity.move_show", **chart),
         label(92, 825, 403, "Listed move types", color=TEAL, scale=3,
               need_bind="affinity.move_show", **chart),
         label(660, 821, 0, bind="affinity.move_factor", color=TEAL, align="right",
@@ -125,7 +125,7 @@ def battle_inspector():
         key, y = f"shield.{i}", 552 + 61 * i
         show = {"need_bind": key + ".show", **chart}
         widgets.extend([
-            box(78, y, 598, 52, "#FF203743", EDGE, **show),
+            box(78, y, 598, 52, "#FF1B3250", EDGE, **show),
             label(95, y + 13, 285, bind=key + ".name", **show),
             value(661, y + 15, 0, "", key + ".remaining", color=LAVENDER, align="right",
                   text_scale=3, suffix=" HP left", need_bind=key + ".hp", **chart),
@@ -137,7 +137,7 @@ def battle_inspector():
         x, y = 78 + 201 * (i % 3), 505 + 57 * (i // 3)
         show = {"need_bind": key + ".show", **chart}
         widgets.extend([
-            box(x, y, 195, 50, "#FF203743", EDGE, **show),
+            box(x, y, 195, 50, "#FF1B3250", EDGE, **show),
             box(x, y, 195, 50, "#FF254753", TEAL, need_bind=key + ".match", **chart),
             portrait(x + 8, y + 9, 33, key + ".type", key + ".show", **chart),
             label(x + 49, y + 6, 134, bind=key + ".type", scale=3, **show),
@@ -158,7 +158,7 @@ def battle_inspector():
     for i in range(4):
         key, y = f"hpchange.{i}", 722 + 39 * i
         widgets.extend([
-            box(77, y, 600, 38, "#FF203743", need_bind=key + ".show", **chart),
+            box(77, y, 600, 38, "#FF1B3250", need_bind=key + ".show", **chart),
             value(93, y + 7, 240, "", key + ".delta", color=CORAL, text_scale=3,
                   need_bind=key + ".loss", **chart),
             value(93, y + 7, 240, "+", key + ".delta", color=TEAL, text_scale=3,
@@ -183,7 +183,7 @@ def battle_log_widgets(chart):
         key, y = f"blog.{i}", 356 + 70 * i
         show = {"need_bind": key + ".show", **chart}
         widgets.extend([
-            box(75, y, 609, 62, "#FF203743" if i % 2 == 0 else "#FF1B303C", **show),
+            box(75, y, 609, 62, "#FF1B3250" if i % 2 == 0 else "#FF142943", **show),
             value(89, y + 21, 36, "", key + ".index", color=MUTED, text_scale=3, **show),
             label(135, y + 19, 260, bind=key + ".name", **show),
             value(519, y + 20, 0, "", key + ".delta", color=CORAL, align="right", text_scale=3,
@@ -214,7 +214,7 @@ def threat_widgets(chart):
         hit = touch_row(f"threat_row_{i}", 66, y, 627, 64, **show)
         hit.update(on_tap="threat_inspect", payload="$" + key + ".id")
         widgets.extend([
-            box(66, y, 627, 64, "#FF203743", **show),
+            box(66, y, 627, 64, "#FF1B3250", **show),
             box(66, y, 627, 64, "#FF303D40", GOLD, need_bind=key + ".ready", **chart),
             box(66, y, 627, 64, "#FF254753", TEAL, need_bind=key + ".target", **chart),
             portrait(73, y + 5, 53, key + ".art", key + ".art_show", **chart),
@@ -300,7 +300,7 @@ def bestiary_panel():
         actions[action] = {"kind": "module", "action": "book_filter", "argument": argument}
     widgets += [
         touch_row("book_sort", 540, 237, 163, 45, **gate),
-        box(540, 237, 163, 45, "#FF264452", **gate),
+        box(540, 237, 163, 45, "#FF204262", **gate),
         label(622, 251, 0, "A-Z", color=TEAL, align="center", scale=3, need_bind="book.az", **gate),
         label(622, 251, 0, "Discovery order", align="center", scale=2, need_bind="book.discovery", **gate),
     ]
@@ -324,7 +324,7 @@ def bestiary_panel():
         hit = touch_row(f"book_entry_{i}", 59, y, 644, 64, **show)
         hit.update(on_tap="book_select", payload="$" + key + ".id")
         widgets += [
-            box(59, y, 644, 64, "#FF203743", **show),
+            box(59, y, 644, 64, "#FF1B3250", **show),
             box(59, y, 644, 64, "#FF254753", TEAL, need_bind=key + ".pick", **gate),
             portrait(71, y + 4, 56, key + ".art", key + ".art_show", **gate),
             hud_icon("bestiary", 83, y + 16, 32, need_bind=key + ".no_art", **gate),
@@ -339,7 +339,7 @@ def bestiary_panel():
         x, y = 763 + 209 * (i % 2), 526 + 52 * (i // 2)
         show = {"need_bind": key + ".show", **gate}
         widgets.extend([
-            box(x, y, 203, 47, "#FF203743", EDGE, **show),
+            box(x, y, 203, 47, "#FF1B3250", EDGE, **show),
             portrait(x + 7, y + 8, 29, key + ".type", key + ".show", **gate),
             label(x + 43, y + 6, 155, bind=key + ".type", scale=3, **show),
             label(x + 194, y + 26, 0, bind=key + ".factor", align="right", scale=2, **show),
@@ -353,7 +353,7 @@ def bestiary_panel():
         hit = touch_row(f"booklive_target_{i}", 763, y, 414, 49, **show)
         hit.update(on_tap="book_inspect", payload="$" + key + ".id")
         widgets += [
-            box(763, y, 414, 49, "#FF203743", **show),
+            box(763, y, 414, 49, "#FF1B3250", **show),
             box(763, y, 414, 49, "#FF254753", TEAL, need_bind=key + ".target", **gate),
             portrait(769, y + 4, 41, key + ".art", key + ".art_show", **gate),
             hud_icon("bestiary", 779, y + 14, 21, need_bind=key + ".no_art", **gate),
@@ -381,19 +381,25 @@ def skills_panel():
                label(689, 201, 0, bind="skills.actor", color=TEAL, align="right",
                      scale=4, need_bind="party.ready", **gate),
                label(72, 272, 595, "No skills available", color=MUTED, need_bind="!skills.ready", **gate),
-               box(58, 744, 646, 184, "#FF1B303C", EDGE, **selected),
-               portrait(72, 758, 58, "skills.art", "skills.art_show", **gate),
-               label(145, 760, 531, bind="skills.name", color=GOLD, **selected),
-               label(145, 805, 531, bind="skills.description", scale=3, max_lines=3,
-                     rect=[145, 805, 531, 78], **selected),
+               value(75, 735, 0, "Casts with current MP  ", "skills.casts", text_scale=3,
+                     color=TEAL, need_bind="skills.castable", **gate),
+               value(686, 735, 0, "MP after one cast  ", "skills.after", text_scale=3,
+                     color=LAVENDER, align="right", need_bind="skills.castable", **gate),
+               box(58, 763, 646, 165, "#FF142943", EDGE, **selected),
+               portrait(72, 776, 58, "skills.art", "skills.art_show", **gate),
+               label(145, 778, 324, bind="skills.name", color=GOLD, **selected),
+               value(684, 781, 0, "Need ", "skills.shortfall", suffix=" more MP",
+                     color=CORAL, align="right", text_scale=3, need_bind="skills.shortfall", **gate),
+               label(145, 814, 531, bind="skills.description", scale=3, max_lines=3,
+                     rect=[145, 814, 531, 66], **selected),
                value(688, 892, 0, "+", "skills.more_types", color=MUTED, align="right", text_scale=3,
                      need_bind="skills.more_types_show", **gate),
-               label(871, 201, 201, "Tap a member", color=MUTED, scale=3, need_bind="party.ready", **gate)]
+               label(906, 201, 171, "Tap member", color=MUTED, scale=3, need_bind="edit.ready", **gate)]
     for i in range(5):
         key, x = f"skilltype.{i}", 145 + 102 * i
         show = {"need_bind": key + ".show", **gate}
         widgets.extend([
-            box(x, 883, 96, 34, "#FF203743", EDGE, **show),
+            box(x, 883, 96, 34, "#FF1B3250", EDGE, **show),
             portrait(x + 4, 887, 26, key + ".name", key + ".show", **gate),
             label(x + 35, 893, 58, bind=key + ".name", color=TEAL, scale=2, **show),
         ])
@@ -403,8 +409,9 @@ def skills_panel():
         key = f"skills.{slot}"
         name = f"skill_{slot}"
         show = {"need_bind": key + ".show", **gate}
-        widgets.extend([box(58, y, 646, 39, "#FF203743", **show),
+        widgets.extend([box(58, y, 646, 39, "#FF1B3250", **show),
                         box(58, y, 646, 39, "#FF254753", "#FF4E7D83", need_bind=key + ".pick", **gate),
+                        box(58, y, 5, 39, CORAL, need_bind=key + ".short", **gate),
                         portrait(73, y + 3, 33, key + ".art", key + ".art_show", **gate),
                         label(117, y + 8, 431, bind=key + ".left", scale=3, **show),
                         label(684, y + 8, 0, bind=key + ".right", align="right",
@@ -422,7 +429,7 @@ def skills_panel():
 def touch_button(action, text, x, y, w, h, **gate):
     return [
         {"type": "button", "id": action, "rect": [x, y, w, h], "text": "",
-         "bg": "#FF264452", "border": 0, "on_tap": action, **gate},
+         "bg": "#FF204262", "border": 0, "on_tap": action, **gate},
         label(x + w // 2, y + (h - 19) // 2, 0, text, align="center",
               scale=2 if len(text) > 7 else 3, **gate),
     ]
@@ -444,7 +451,7 @@ def inventory_controls():
             label(62, 189, 315, title, color=GOLD, scale=5, **gate),
             label(72, 270, 595, "No items in this view", color=MUTED,
                   need_bind="!inventory.ready", **gate),
-            box(58, 734, 646, 170, "#FF1B303C", EDGE, need_bind="inventory.selected", **gate),
+            box(58, 734, 646, 170, "#FF142943", EDGE, need_bind="inventory.selected", **gate),
             portrait(72, 749, 62, "inventory.art", "inventory.art_show", **gate),
             label(148, 748, 370 if mode == 3 else 539, bind="inventory.name", color=GOLD,
                   need_bind="inventory.selected", **gate),
@@ -456,7 +463,7 @@ def inventory_controls():
             y, key = 248 + 54 * i, f"inventory.{i}"
             show = {"need_bind": f"{key}.show", **gate}
             widgets.extend([
-                box(58, y, 646, 47, "#FF203743", **show),
+                box(58, y, 646, 47, "#FF1B3250", **show),
                 box(58, y, 646, 47, "#FF254753", "#FF4E7D83", need_bind=f"{key}.pick", **gate),
                 portrait(72, y + 4, 39, f"{key}.art", f"{key}.art_show", **gate),
                 label(125, y + 10, 430, bind=f"{key}.left", **show),
@@ -527,7 +534,7 @@ def comparison_widgets(gate):
     preview = {"need_bind": "gear.preview", **gate}
     compared = {"need_bind": "gear.compared", **gate}
     widgets = [
-        box(58, 309, 144, 144, "#FF203743", EDGE, **preview),
+        box(58, 309, 144, 144, "#FF1B3250", EDGE, **preview),
         portrait(62, 313, 136, "gear.portrait", "gear.portrait_show", **gate),
         label(217, 314, 475, bind="gear.character", color=GOLD, scale=5, **preview),
         label(217, 363, 114, "Wearing", color=MUTED, scale=3, **preview),
@@ -547,7 +554,7 @@ def comparison_widgets(gate):
     for i, stat in enumerate(("Max HP", "Max MP", "Attack", "Defense", "Magic atk", "Magic def")):
         y = 514 + 43 * i
         key = f"stat.{i}"
-        widgets += [box(58, y, 648, 39, "#FF203743", **compared),
+        widgets += [box(58, y, 648, 39, "#FF1B3250", **compared),
                     label(72, y + 10, 183, stat, scale=3, **compared),
                     *[value(x, y + 10, 0, "", key + "." + field, align="right", **compared)
                       for x, field in ((318, "current"), (449, "old"), (577, "new"))],
@@ -601,7 +608,7 @@ def gear_controls():
         name = f"gear_item_{i}"
         key = f"choice.{i}"
         show = {"need_bind": key + ".show", **gear}
-        widgets += [box(58, y, 648, 54, "#FF203743", **show),
+        widgets += [box(58, y, 648, 54, "#FF1B3250", **show),
                     label(72, y + 12, 445, bind=key + ".left", **show),
                     label(689, y + 14, 0, bind=key + ".right", align="right",
                           color=TEAL, scale=3, **show)]
@@ -625,29 +632,111 @@ def gear_controls():
     return widgets, actions
 
 
+def team_panel():
+    show = {"need_bind": "team.show"}
+    card = {"need_bind": "team.card"}
+    recap = {"need_bind": "team.recap"}
+    battle = {"need_bind": "team.battle"}
+    widgets = [
+        box(760, 610, 422, 132, "#FF152E4B", EDGE, **card),
+        box(760, 610, 4, 132, GOLD, **card),
+        portrait(778, 634, 84, "team.face", "team.card"),
+        label(882, 627, 268, "Lowest HP ratio", scale=3, color=GOLD, need_bind="team.focus"),
+        label(882, 627, 268, "Lowest MP", scale=3, color=LAVENDER, need_bind="team.overview"),
+        label(882, 660, 278, bind="team.name", scale=5, **card),
+        value(882, 702, 0, "", "team.percent", suffix="%", color=TEAL,
+              text_scale=3, need_bind="team.focus"),
+        value(1160, 702, 0, "", "team.missing", suffix=" HP missing", align="right",
+              text_scale=3, need_bind="team.focus"),
+        value(882, 702, 0, "MP ", "team.least_mp", text_scale=3, need_bind="team.overview"),
+        label(1162, 627, 0, "Recap", align="right", scale=3, color=TEAL,
+              need_bind="team.open_recap"),
+        box(760, 509, 422, 92, "#FF1B3250", EDGE, need_bind="team.peak_show"),
+        portrait(770, 515, 80, "team.peak_art", "team.peak_image"),
+        label(865, 523, 300, "Largest HP drop", color=MUTED, scale=3, need_bind="team.peak_show"),
+        label(865, 560, 300, bind="team.peak_name", color=GOLD, scale=4, need_bind="team.peak_show"),
+        box(760, 610, 422, 132, "#FF152E4B", EDGE, **recap),
+        box(760, 610, 4, 132, CORAL, **recap),
+        label(780, 624, 260, bind="team.recap_title", scale=4, color=GOLD, **recap),
+        label(1162, 627, 0, "Party", align="right", scale=3, color=TEAL, **recap),
+        label(780, 661, 108, "HP lost", scale=3, color=MUTED, **recap),
+        label(905, 661, 115, "Healed", scale=3, color=MUTED, **recap),
+        label(1032, 661, 139, "Peak loss", scale=3, color=MUTED, **recap),
+        value(780, 698, 0, "", "team.lost", color=CORAL, text_scale=3, **recap),
+        value(905, 698, 0, "", "team.restored", color=TEAL, text_scale=3, **recap),
+        value(1032, 698, 0, "", "team.peak", color=GOLD, text_scale=3, **recap),
+        touch_row("toggle_recap", 760, 610, 422, 132, need_bind="team.switch"),
+        box(760, 765, 422, 2, EDGE, **show),
+        label(768, 781, 250, "Party totals", color=GOLD, scale=4, **show),
+        value(1170, 784, 0, "", "team.count", suffix=" in party", text_scale=3,
+              color=MUTED, align="right", **show),
+        value(771, 906, 0, "Low HP  ", "team.low", color=GOLD, **battle),
+        value(1165, 906, 0, "KO  ", "team.down", color=CORAL, align="right", **battle),
+    ]
+    widgets += touch_button("recap_older", "Older", 760, 886, 130, 54, need_bind="team.older")
+    widgets += touch_button("recap_newer", "Newer", 1052, 886, 130, 54, need_bind="team.newer")
+    widgets.append(value(971, 904, 0, "Battle ", "team.fight", text_scale=3, color=GOLD,
+                         align="center", need_bind="team.history"))
+    for x, stat, icon, color in [(768, "hp", "health", TEAL), (978, "mp", "mana", LAVENDER)]:
+        widgets += [
+            hud_icon(icon, x, 819, 30, **show),
+            value(x + 39, 823, 0, stat.upper() + " ", "team." + stat, color=color, **show),
+            {"type": "bar", "rect": [x, 859, 190, 6], "bg": EDGE, "color": color,
+             "bind": "team." + stat, "max_bind": "team." + stat + "_cap",
+             "need_bind": "team." + stat + "_bar"},
+        ]
+    for i, (tab, title) in enumerate([(2, "Skills"), (3, "Bag"), (5, "Lineup")]):
+        x = 760 + i * 144
+        gate = {"need_bind": "team.field"}
+        hit = touch_row("quick_" + str(tab), x, 886, 134, 54, **gate)
+        hit["on_tap"] = "show_" + str(tab)
+        widgets += [box(x, 886, 134, 54, "#FF204262", EDGE, **gate),
+                    hud_icon(title.lower(), x + 9, 900, 25, **gate),
+                    label(x + 82, 904, 0, title, align="center", scale=3, **gate), hit]
+    return widgets
+
+
 def manifest(module, sprite_map):
-    widgets = [label(42, 31, 680, bind="area.name", scale=7),
+    widgets = [hud_icon("eclipse", 40, 23, 56),
+               label(114, 31, 596, bind="area.name", scale=7),
                label(1198, 40, 0, "SEA OF STARS", color=GOLD, align="right", need_bind="!battle.strip"),
                box(40, 100, 1160, 2, EDGE),
                box(40, 173, 682, 788, PANEL, EDGE), box(742, 173, 458, 788, PANEL, EDGE),
-               label(766, 192, 218, "Party", color=GOLD, scale=5),
+               box(40, 100, 138, 3, GOLD),
+               box(42, 175, 678, 3, TEAL), box(744, 175, 454, 3, GOLD),
+               label(766, 195, 120, "Party", color=GOLD, scale=4),
                value(1175, 198, 0, "Lv ", "party.level", align="right",
                      need_bind="party.level_show", color=TEAL),
                label(770, 260, 385, "Waiting for your party", color=MUTED, need_bind="!party.ready"),
                label(42, 992, 1100, bind="module_error_message", color=GOLD, need_bind="module_error"),
-               box(760, 975, 260, 51, "#FF203743", EDGE, need_bind="party.gold_show"),
+               box(760, 975, 260, 51, "#FF1B3250", EDGE, need_bind="party.gold_show"),
                hud_icon("gold", 773, 982, 36, need_bind="party.gold_show"),
                value(820, 992, 180, "Gold ", "party.gold", color=GOLD, text_scale=3,
-                     group=True, need_bind="party.gold_show"),
-               box(1030, 975, 152, 51, "#FF203743", EDGE, need_bind="party.time_show"),
+                     group=True, need_bind="party.balance"),
+               label(820, 992, 180, bind="party.net_text", scale=3, color=GOLD, need_bind="party.net"),
+               touch_row("toggle_gold", 760, 975, 260, 51, need_bind="party.gold_show"),
+               box(1030, 975, 152, 51, "#FF1B3250", EDGE, need_bind="party.time_show"),
                hud_icon("clock", 1040, 985, 30, need_bind="party.time_show"),
                label(1080, 992, 92, bind="party.time", color=MUTED, scale=3, need_bind="party.time_show")]
+    widgets += team_panel()
+    session = {"need_bind": "session.show", "hide_bind": "module_error", "keep_max": 0}
+    widgets += [
+        box(40, 975, 682, 51, "#FF152E4B", EDGE, **session),
+        hud_icon("moon", 55, 986, 28, **session),
+        label(95, 992, 174, "This session", color=GOLD, scale=3, **session),
+        value(281, 992, 0, "Battles  ", "session.battles", color=INK, text_scale=3, **session),
+        hud_icon("bestiary", 485, 986, 28, **session),
+        value(525, 992, 0, "Species  ", "session.species", color=TEAL, text_scale=3, **session),
+    ]
+    species_link = touch_row("session_book", 476, 975, 246, 51, **session)
+    species_link["on_tap"] = "show_6"
+    widgets.append(species_link)
     for i in range(8):
         x, key = 728 + 58 * i, f"enemy_strip.{i}"
         hit = touch_row(f"enemy_strip_{i}", x, 21, 54, 63, need_bind=key + ".show")
         hit.update(payload="$" + key + ".id", on_tap="strip_inspect")
         widgets.extend([
-            box(x, 21, 54, 63, "#FF203743", EDGE, need_bind=key + ".show"),
+            box(x, 21, 54, 63, "#FF1B3250", EDGE, need_bind=key + ".show"),
             box(x, 21, 54, 63, "#FF274E56", TEAL, need_bind=key + ".target"),
             portrait(x + 3, 24, 48, key + ".art", key + ".art_show"),
             value(x + 27, 42, 0, "", key + ".index", color=MUTED, align="center",
@@ -661,17 +750,17 @@ def manifest(module, sprite_map):
         x = 40 + 166 * index
         widgets.extend([
             {"type": "button", "id": f"tab_{index}", "rect": [x, 114, 164, 45],
-             "text": "", "bg": "#FF1D3440", "border": 0, "on_tap": f"show_{index}"},
-            box(x, 114, 164, 45, "#FF2A505A", **tab_gate(index)),
+             "text": "", "bg": "#FF162A47", "border": 0, "on_tap": f"show_{index}"},
+            box(x, 114, 164, 45, "#FF215473", **tab_gate(index)),
             box(x + 6, 153, 152, 3, TEAL, **tab_gate(index)),
             hud_icon(text.lower(), x + 8, 123, 25),
-            label(x + 97, 123, 0, text, align="center", scale=4),
+            label(x + 97, 126, 0, text, align="center", scale=3 if len(text) >= 7 else 4),
         ])
     for slot in range(8):
         y = 247 + 86 * slot
         key = f"party.{slot}"
         show = {"need_bind": key + ".show"}
-        widgets.extend([box(760, y, 422, 75, "#FF203743", **show),
+        widgets.extend([box(760, y, 422, 75, "#FF1B3250", **show),
                         box(760, y, 422, 75, "#FF38313C", "#FF95656E", need_bind=key + ".low"),
                         box(760, y, 422, 75, "#FF342934", CORAL, need_bind=key + ".down"),
                         portrait(767, y + 4, 66, key + ".portrait", key + ".portrait_show"),
@@ -846,7 +935,7 @@ def manifest(module, sprite_map):
         y = 244 + 49 * i
         key = f"party.{i}"
         show = {"need_bind": key + ".show", **lineup}
-        widgets.extend([box(58, y, 646, 43, "#FF203743", **show),
+        widgets.extend([box(58, y, 646, 43, "#FF1B3250", **show),
                         label(79, y + 9, 49, str(i + 1), color=MUTED, scale=3, **show),
                         portrait(122, y + 2, 39, key + ".portrait", key + ".portrait_show", **lineup),
                         label(181, y + 9, 485, bind=key + ".name", scale=3, **show)])
@@ -854,6 +943,10 @@ def manifest(module, sprite_map):
     book_widgets, book_actions = bestiary_panel()
     widgets += book_widgets
     actions.update(book_actions)
+    actions["toggle_gold"] = {"kind": "module", "action": "toggle_gold", "argument": 0}
+    actions["recap_older"] = {"kind": "module", "action": "recap_page", "argument": 1}
+    actions["recap_newer"] = {"kind": "module", "action": "recap_page", "argument": -1}
+    actions["toggle_recap"] = {"kind": "module", "action": "toggle_recap", "argument": 0}
     actions["strip_inspect"] = {"kind": "module", "action": "strip_inspect", "argument": "$payload"}
     actions["battle_bestiary"] = {"kind": "module", "action": "battle_bestiary", "argument": "$payload"}
     actions["battle_back"] = {"kind": "module", "action": "battle_back", "argument": 0}
@@ -914,7 +1007,7 @@ def manifest(module, sprite_map):
         actions[action] = {"kind": "flag", "flag": "chart", "value": i}
     return {"format": 1, "title_id": TITLE, "name": NAME, "version": VERSION,
             "min_runtime": 25, "canvas_w": 1240, "canvas_h": 1080,
-            "background": "#FF101D28", "requires_module": True, "module": module,
+            "background": "#FF080F24", "requires_module": True, "module": module,
             "nav": False, "flags": {"chart": 0, "chart_follow": 0}, "actions": actions,
             "sprite_map": sprite_map,
             "map": {"areas_src": "module:sea-of-stars:areas",
@@ -937,6 +1030,7 @@ def main():
     parser.add_argument("--sdk", required=True, type=Path, help="Include root containing core/mods")
     parser.add_argument("--llvm-bin", required=True, type=Path, help="LLVM toolchain bin directory")
     parser.add_argument("--output", type=Path, default=ROOT / "dist")
+    parser.add_argument("--font", choices=("copy1056", "kroeger", "builtin"), default="copy1056")
     args = parser.parse_args()
     source = ROOT / "companion.c"
     areas = json.loads((ROOT / "charts" / "areas.json").read_text(encoding="utf-8"))
@@ -1005,6 +1099,10 @@ def main():
                "requires_module": True, "module": module}
     args.output.mkdir(parents=True, exist_ok=True)
     user_data = args.output / "user" / TITLE
+    if args.font != "builtin":
+        from extract_fonts import export_fonts
+        export_fonts(user_data / "fonts")
+        ui.update(font=f"user:fonts/{args.font}.mfnt", font_atlas=f"user:fonts/{args.font}.png")
     for path in sorted({area["image"] for area in areas.values()} | set(art_paths)):
         destination = user_data / path
         destination.parent.mkdir(parents=True, exist_ok=True)

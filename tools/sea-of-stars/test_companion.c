@@ -6,6 +6,7 @@
 
 static unsigned char heap[128 * 1024];
 static uint64_t clock_tick, arena = 0x1000;
+static int team_low, team_down, team_hp, team_focus, team_percent;
 static int battle, party_hp, enemy_hp, route_show, selected_chart, ui_tab;
 static int follow, pin_set, follow_show;
 static int64_t map_tap_sequence;
@@ -150,6 +151,11 @@ static double get_float(void *unused, const char *key, double fallback) {
 static void integer_published(void *opaque, const char *key, int64_t value) {
     (void)opaque;
     if (!strcmp(key, "battle.active")) battle = (int)value;
+    if (!strcmp(key, "team.hp")) team_hp = (int)value;
+    if (!strcmp(key, "team.low")) team_low = (int)value;
+    if (!strcmp(key, "team.down")) team_down = (int)value;
+    if (!strcmp(key, "team.focus")) team_focus = (int)value;
+    if (!strcmp(key, "team.percent")) team_percent = (int)value;
     if (!strcmp(key, "party.0.hp")) party_hp = (int)value;
     if (!strcmp(key, "foe.0.hp")) enemy_hp = (int)value;
     if (!strcmp(key, "route.ready")) route_show = (int)value;
@@ -608,10 +614,12 @@ int main(void) {
     clock_tick = 28;
     api->sample(data, &host);
     assert(party_low && !party_down);
+    assert(team_hp >= 11 && team_low == 1 && !team_down && team_focus && team_percent == 25);
     int_at(member + 0x68, 0);
     data->next_read = clock_tick;
     api->sample(data, &host);
     assert(!party_low && party_down);
+    assert(team_down == 1 && !team_low && !team_percent);
     int_at(member + 0x68, 12);
     data->next_read = clock_tick;
     api->sample(data, &host);
@@ -789,6 +797,9 @@ int main(void) {
     int_at(target + 0x9c, 33);
     read_enemies(data, &host, locale, encounter, 0);
     publish_enemies(data, &host);
+    assert(data->hp_lost == 12 && data->hp_restored == 4 && data->peak_loss == 12);
+    assert(on_touch(data, "toggle_recap", 0) && data->show_recap);
+    assert(on_touch(data, "toggle_recap", 0) && !data->show_recap);
     assert(inspected && hp_delta == 4 && hp_after == 33 && data->enemies[1].changes[1] == -12 &&
            inspect_art_show && !strcmp(inspect_art, tinted_bile));
     assert(on_touch(data, "battle_log", 0));
@@ -808,6 +819,32 @@ int main(void) {
     link_at(scene + 0x10, managed_string("next level"));
     clock_tick = 40;
     api->sample(data, &host);
+    assert(data->hp_lost >= 12 && data->hp_restored >= 4);
+    static State next_fight;
+    next_fight = *data;
+    assert(on_touch(&next_fight, "toggle_recap", 0));
+    read_enemies(&next_fight, &host, locale, encounter, 0);
+    assert(!next_fight.hp_lost && !next_fight.hp_restored && !next_fight.peak_loss);
+    assert(!next_fight.show_recap && next_fight.battle_serial == data->battle_serial + 1);
+    assert(next_fight.prior_count && next_fight.earlier[0].peak == data->peak_loss);
+    assert(data->peak_name[0] && !strcmp(next_fight.earlier[0].name, data->peak_name));
+    assert(!next_fight.peak_art && !next_fight.peak_name[0]);
+    assert(!on_touch(&next_fight, "recap_page", 1));
+    for (int i = 1; i <= 6; ++i) {
+        next_fight.hp_lost = i * 10;
+        read_enemies(&next_fight, &host, locale, 0, 0);
+        read_enemies(&next_fight, &host, locale, encounter, 0);
+    }
+    assert(next_fight.prior_count == 4 && next_fight.earlier[3].lost == 30);
+    assert(on_touch(&next_fight, "toggle_recap", 0));
+    for (int i = 1; i <= 4; ++i) assert(on_touch(&next_fight, "recap_page", 1));
+    assert(!on_touch(&next_fight, "recap_page", 1));
+    assert(on_touch(&next_fight, "recap_page", -1) && next_fight.recap_offset == 3);
+    next_fight.gold = 50;
+    next_fight.gold_initialized = 1;
+    assert(on_touch(&next_fight, "toggle_gold", 0) && next_fight.show_net);
+    next_fight.gold = -1;
+    assert(!on_touch(&next_fight, "toggle_gold", 0));
     assert(!battle && data->foes == 0 && !log_show && !data->log_count &&
            route_show && data->points == 1 && trail_show && !chart_show);
 
@@ -924,6 +961,8 @@ int main(void) {
     link_at(class_b + 0xf0, book_b);
     link_at(book_a + 0x20, fake_list(move_a));
     link_at(book_b + 0x20, fake_list(move_b));
+    int_at(move_a + 0xc0, 8);
+    data->roster[0].mp = 3;
     link_at(move_a + 0x20, managed_string("Moon Skill"));
     link_at(move_b + 0x20, key_b);
     link_at(move_b + 0x58, fake_list(type));
@@ -933,6 +972,14 @@ int main(void) {
     copy_text(data->roster[1].name, sizeof(data->roster[1].name), "Zale");
     read_skills(data, &host, locale);
     assert(data->skills.count == 1 && !strcmp(data->skill_name, "Moon Skill"));
+    assert(data->selected_shortfall == 5 && data->selected_cost == 8 && data->selected_mp == 3);
+    data->roster[0].mp = 8;
+    read_skills(data, &host, locale);
+    assert(data->selected_shortfall == 0);
+    int_at(move_a + 0x28, 1);
+    data->roster[0].mp = 3;
+    read_skills(data, &host, locale);
+    assert(!data->selected_shortfall && !data->selected_cost);
     assert(touch_api->on_action(data, "skill_actor", 1));
     read_skills(data, &host, locale);
     assert(!strcmp(data->skill_actor_name, "Zale") && !strcmp(data->skill_name, "Sun Slash") &&
