@@ -756,7 +756,7 @@ pages.append({"id": "item", "title": "Item", "widgets": w})
 
 # wrong game build: the host refuses the module and publishes module_error; cover every page
 cover = [dict(bg("home"), need_bind="wrongver"),
-         dict(label([60, 380, 1120, 90], "Needs Rescue Team DX 1.0.0", 7, INK, align="center"), need_bind="wrongver"),
+         dict(label([60, 380, 1120, 90], "Needs Rescue Team DX 1.0.0 to 1.0.2", 7, INK, align="center"), need_bind="wrongver"),
          dict(label([60, 490, 1120, 200], "", 4, MUTED, align="center", wrap_width=1120, max_lines=4),
               bind_text="module_error_message", need_bind="wrongver")]
 for _p in pages:
@@ -771,9 +771,9 @@ manifest = {
     "canvas_w": 1240, "canvas_h": 1080,
     "background": "#FFF5EFDF",
     "font": "file:ui/font.txt", "font_atlas": "module:fa/0",
-    "_note": "Ships no game pictures, text or data: the native module reads them from the player's own game files (Rescue Team DX 1.0.0; Eden Duo build 9DDA1EFEEF70DE46821AEA8429CA22CF, Peanuts Native build CA19D0695861144B8A0FD0C438264A76).",
+    "_note": "Ships no game pictures, text or data: the native module reads them from the player's own game files (Rescue Team DX 1.0.0 to 1.0.2; builds CA19D0695861144B8A0FD0C438264A76, 9DDA1EFEEF70DE46821AEA8429CA22CF and 3AB632DEE82D59448599B2291F30994A).",
     "requires_module": True,
-    "module": {"abi": 1, "build_ids": ["9DDA1EFEEF70DE46821AEA8429CA22CF00000000000000000000000000000000", "CA19D0695861144B8A0FD0C438264A7600000000000000000000000000000000"]},
+    "module": {"abi": 1, "build_ids": ["9DDA1EFEEF70DE46821AEA8429CA22CF00000000000000000000000000000000", "CA19D0695861144B8A0FD0C438264A7600000000000000000000000000000000", "3AB632DEE82D59448599B2291F30994A00000000000000000000000000000000"]},
     "haptics": {"enabled": True, "respect_system": True, "tap": "click"},
     "flags": flags,
     "persist_flags": sorted(f for f in flags if not f.startswith("nv")),
