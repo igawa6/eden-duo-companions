@@ -140,9 +140,13 @@ static int member_read(const EdenDsmodHostApi *host, uint64_t owned,
     if (!parameter || !save || !read_value(host, current + CurrentHp, &hp, sizeof(hp)) ||
         hp < 0 || hp > 9999) return 0;
     int base = integer(host, current + BaseMaxHp);
-    if (base < 1 || base > 9999) return 0;
     uint64_t stats = pointer(host, parameter + ParameterSave);
-    int64_t max = (int64_t)base + integer(host, stats + ExtraMaxHp) +
+    int extra = integer(host, stats + ExtraMaxHp);
+    /* FF V can store the entire HP maximum in the additional field. */
+    if (base < 0 || base > 9999) return 0;
+    if (!base && (GAME_TITLE_ID != UINT64_C(0x0100AA201415C000) ||
+                  extra < 1 || extra > 9999)) return 0;
+    int64_t max = (int64_t)base + extra +
         integer(host, current + TempMaxHp) + equipment_hp(host, parameter);
     member->parameter = current;
     member->save = save;
@@ -288,6 +292,20 @@ static void map_tick(Map *state, const EdenDsmodHostApi *host, uint64_t user,
     uint64_t ui = singleton(host, MapUiSlot);
     uint64_t monitor = pointer(host, ui + PlayerMonitor);
     int active = have_party && !in_battle && (map_id > 0 || (world && monitor));
+#ifdef MinimapRenderTexture
+    /* During the FF V opening, the field UI precedes the saved location. */
+    if (user && !have_party && !in_battle && pointer(host, ui + MinimapRenderTexture)) {
+        uint64_t displayed = pointer(host, ui + GpsCommon);
+        if (integer(host, displayed + GpsMapId) > 0) {
+            map_id = integer(host, displayed + GpsMapId);
+            area_id = integer(host, displayed + GpsAreaId);
+        }
+        world = 0;
+        width = TextureSide;
+        crop = FieldSide;
+        active = 1;
+    }
+#endif
     if (!active || state->area != area || state->area_id != area_id || state->map_id != map_id) {
         cancel_readback(state);
         changed = 1;

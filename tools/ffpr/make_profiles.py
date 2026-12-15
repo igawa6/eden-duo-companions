@@ -88,7 +88,11 @@ def field_profile(root):
     data = json.loads((root / "il2cpp/script.json").read_bytes())
     slots = {entry["Name"]: entry["Address"] for entry in data["ScriptMetadata"]}
     offsets = {key: slots[name] for key, name in TYPE_SLOTS.items()}
-    for typ, mapping in CLASSES.items():
+    classes = dict(CLASSES)
+    if root.name == "ff5-update":
+        classes["GpsCommonData"] = dict(classes["GpsCommonData"], GpsAreaId="<CurrentAreaId>k__BackingField")
+        classes["MapUIManager"] = dict(classes["MapUIManager"], MinimapRenderTexture="originalMinimapRenderTexture")
+    for typ, mapping in classes.items():
         pattern = re.compile(
             r"(?m)^public (?:abstract )?class " + typ + r"\b[^\n]*\n"
             r"\{\n\s*// Fields\n(.*?)(?=\n\s*// (?:Properties|Methods)|\n\})",

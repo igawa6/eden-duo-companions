@@ -201,10 +201,19 @@ int main(int argc, char **argv) {
     const uint16_t raw_name[] = {'A', 'd', 'a'};
     put(0x1400 + StringData, raw_name, sizeof(raw_name));
     u32(0x1000 + CurrentHp, 25);
+#if GAME_TITLE_ID == UINT64_C(0x0100AA201415C000)
+    /* FF V can have a zero base even with a damaged, active member. */
+    u32(0x1000 + BaseMaxHp, 0);
+#else
     u32(0x1000 + BaseMaxHp, 30);
+#endif
     u32(0x1000 + TempMaxHp, 2);
     u64(0x1000 + ParameterSave, guest + 0x1500);
+#if GAME_TITLE_ID == UINT64_C(0x0100AA201415C000)
+    u32(0x1500 + ExtraMaxHp, 33);
+#else
     u32(0x1500 + ExtraMaxHp, 3);
+#endif
     u64(0x1000 + ParameterTypes, guest + 0x1600);
     u64(0x1600 + 0x18, guest + 0x1700);
     u32(0x1600 + 0x20, 1);
