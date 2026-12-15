@@ -17,7 +17,8 @@
     "STITCH": true,
     "NEXTEXP": true,
     "MAPINFO": true,
-    "VEHICLES": true
+    "VEHICLES": true,
+    "ITEMS": true
   },
   "missing": [],
   "condition_labels": [

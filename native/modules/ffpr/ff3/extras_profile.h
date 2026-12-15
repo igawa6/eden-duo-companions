@@ -130,6 +130,22 @@
 #define TransportCurrent 0x20
 #define TransportInfoId 0x60
 #define TransportInfoType 0x6c
+#define FEATURE_ITEMS 1
+#define OwnedItems 0x10
+#define ItemSortIds 0x28
+#define ItemSave 0x78
+#define ItemContent 0x80
+#define ItemRow 0x48
+#define ItemCount 0x14
+#define ContentNameIndex 0x0
+#define ItemDictBuckets 0x10
+#define ItemDictEntries 0x18
+#define ItemDictCount 0x20
+#define ItemEntryHash 0x0
+#define ItemEntryNext 0x4
+#define ItemEntryKey 0x8
+#define ItemEntryValue 0x10
+#define ItemEntrySize 0x18
 static const IdLabel condition_labels[] = {
     {5, "KO"},
     {11, "Stone"},

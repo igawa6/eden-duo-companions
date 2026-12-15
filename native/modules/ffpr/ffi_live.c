@@ -115,6 +115,7 @@ static void read_name(const EdenDsmodHostApi *host, uint64_t save, char out[64])
     out[written] = 0;
 }
 
+#include "art.h"
 #include "extras.h"
 #define STITCH_KEY "module:ffi:minimap:s0000000"
 #include "stitch.h"
@@ -479,6 +480,7 @@ static void sample(void *instance, const EdenDsmodHostApi *host) {
         char hp[] = "party.0.hp", max_hp[] = "party.0.max_hp";
         present[6] = name[6] = hp[6] = max_hp[6] = (char)('0' + i);
         host->publish_i64(host->userdata, present, i < count);
+        publish_party_art(host, i, i < count ? members[i].save : 0);
         /* level first: LEVEL UP takes the place of the buff line */
         publish_member_info(host, &extras, i, i < count, members[i].parameter);
         publish_member_state(host, &extras, i, i < count, in_battle, members[i].parameter, members[i].hp,
@@ -487,6 +489,7 @@ static void sample(void *instance, const EdenDsmodHostApi *host) {
                            members[i].maximum);
         publish_member_more(host, &extras, i, i < count, members[i].owned, members[i].save, members[i].hp,
                             members[i].maximum);
+        note_member(host, &extras, i, i < count, members[i].name[0] ? members[i].name : "Party member");
         if (i >= count) continue;
         host->publish_text(host->userdata, name, members[i].name[0] ? members[i].name : "Party member");
         host->publish_i64(host->userdata, hp, members[i].hp);
@@ -498,6 +501,9 @@ static void sample(void *instance, const EdenDsmodHostApi *host) {
     publish_battle(host, &extras, battle, in_battle);
     publish_theme(host);
     map_tick(instance, host, user, count > 0, in_battle);
+    publish_area(host, &extras, in_battle);
+    publish_hud(host, &extras, in_battle);
+    publish_items(host, &extras, user, in_battle);
 }
 
 static void module_tick(void *instance, const EdenDsmodHostApi *host) {
@@ -516,6 +522,8 @@ static EdenDsmodBool load_image(void *instance, const EdenDsmodHostApi *host,
                               const char *key, void *receiver, EdenDsmodImageSink sink) {
     Map *state = instance;
     if (!key || !sink) return EDEN_DSMOD_FALSE;
+    if (ui_atlas_load(key, receiver, sink)) return EDEN_DSMOD_TRUE;
+    if (art_load(host, key, receiver, sink)) return EDEN_DSMOD_TRUE;
     if (same_text(key, world_source) && host && host->read_romfs) {
         int status = __atomic_load_n(&state->world_state, __ATOMIC_ACQUIRE);
         if (!status) {

@@ -1705,7 +1705,7 @@ Contributed by [bitesnake3](https://github.com/bitesnake3). Code: GPL-3.0-or-lat
 <details>
 <summary>Details</summary>
 
-Five companions, one package per game · companion 2.2.0 · min_runtime 25 (Peanuts Native runtime numbering)
+Five companions, one package per game · I–IV 3.1.0 · V 3.1.2 · min_runtime 25 (Peanuts Native runtime numbering)
 
 | Game | Title ID | Game update | Build |
 |---|---|---|---|
@@ -1715,29 +1715,14 @@ Five companions, one package per game · companion 2.2.0 · min_runtime 25 (Pean
 | FINAL FANTASY IV | `01004B301415A000` | v262144 | `820F132913929855` |
 | FINAL FANTASY V | `0100AA201415C000` | v327680 | `398E519CEA82A9BD` |
 
-**The pictures below are PC renderings of the pages with test data. They are not device screenshots.**
+The Field page puts the map and party side by side. During battle the dashboard shows monster sprites, targets and enemy HP. Party shows character sprites, HP history and status. Map expands the map, Items lists inventory, Enemies records encounters, History shows recent fights and Options controls the display.
 
-| Town map | Zoomed map | Battle |
-|:---:|:---:|:---:|
-| <img src="screenshots/final-fantasy-i-v/map-town.png" width="300" alt="FINAL FANTASY I: Town map (PC rendering, test data)"> | <img src="screenshots/final-fantasy-i-v/map-zoom.png" width="300" alt="FINAL FANTASY I: Zoomed map (PC rendering, test data)"> | <img src="screenshots/final-fantasy-i-v/battle.png" width="300" alt="FINAL FANTASY I: Battle (PC rendering, test data)"> |
+The read-only Android modules load character and monster sprites from the player's matching game files at runtime. The lookup tables contain identifiers, byte ranges and checksums. The packages include original interface icons and ship no game sprites. Some enemies or jobs may lack a matching image.
 
-| World map with vehicles | Party (FINAL FANTASY IV) | Stats |
-|:---:|:---:|:---:|
-| <img src="screenshots/final-fantasy-i-v/map-world.png" width="300" alt="FINAL FANTASY I: World map with vehicle squares, made-up map picture (PC rendering, test data)"> | <img src="screenshots/final-fantasy-i-v/party.png" width="300" alt="FINAL FANTASY IV: Party, five members in battle (PC rendering, test data)"> | <img src="screenshots/final-fantasy-i-v/stats.png" width="300" alt="FINAL FANTASY I: Stats (PC rendering, test data)"> |
+All five companions launched and responded to the Party tab on an AYN Thor running Peanuts Native 0.2.1. The FF I battle check covered Goblin art and target changes. The FF V world-map check covered Bartz, Lenna and Galuf with their sprites and live HP and MP. These were targeted checks. Eden Duo remains untested.
 
-| Themes |
-|:---:|
-| <img src="screenshots/final-fantasy-i-v/themes.png" width="640" alt="FINAL FANTASY I: Classic, Crystal and Tower themes (PC rendering, test data)"> |
+[View the Thor screenshots on the contributor’s evidence branch](https://github.com/SeverusQT/eden-duo-companions/tree/49c72457062718a513cfc9d73629d15d4c9af694/screenshots/final-fantasy-i-v/thor)
 
-A map, battle and party panel for the second screen, the same for all five games. The Map page shows the game's own minimap inside towns and dungeons (read back from the GPU with the runtime's texture readback) or the world map (decoded from your own game files), with a red marker that glides with the party, a short trail and, on the world map, squares for places, exits and gates with a "Visited n of m" count; the place the party is next to or inside is named with its shop types and chest count. Tap the map to zoom in two steps; zoomed, it follows the party. Beside the map, one row per party member shows name, level, HP numbers and bar, magic (MP, or spell charges in I and III) and ailments, with low HP in amber and KO in red. In a fight the map panel becomes an enemy list by itself and returns afterwards: up to nine enemies, each instance separate, with HP numbers and bars, ailments, hit numbers, a highlight on the targeted enemy, how the fight opened ("Preemptive strike", "Back attack", "Enemies strike first", "No escape") and a fight summary. An **Enemy details** switch (off by default) adds enemy level, attack, defence, weaknesses and resistances, and a Danger bar for the next random encounter. Three more tabs: Party (a wide card per member with experience and a two-minute HP chart), Stats (session records, the last four fights, all-time totals kept between sessions, and a Screen off button) and Enemies (every kind met this session, up to fourteen). Nine colour themes; each game starts on its own and the choice is kept.
-
-- **How it works.** Each module reads the game's own managers and data tables from memory and writes nothing to the game: no memory writes, no guest helper, no button presses, no save data. Each package works with one exact game build (table above); on any other build the module does not load.
-- **Scrolling town map (2.1.0).** On a town or dungeon larger than the game's 34-tile minimap window, the fetched pictures are stitched into one picture of the whole map and the page slides a window over it, instead of jumping twice a second.
-- **New in 2.2.0.** A boss tag in the enemy list, buffs (Haste, Protect, Shell and others) beside each member in battle, experience to the next level on the Party page (once the game has worked it out, for example in its status menu), the place name above the map in towns and dungeons, white squares for parked ships and other vehicles on the world map, a readable highlight on the targeted enemy in every theme, the same loading and error lines on every page, a tidier Party page that also shows each member's last HP change (FINAL FANTASY II's cards have no Lv or EXP line), and no blank flash when a small map's picture changes.
-- **Limits.** Maximum HP leaves out passive ability bonuses. Enemy attack and defence are the table values. The Danger bar is a gauge, not a step count. FINAL FANTASY II has no levels or experience, so neither is shown. The module's own labels are in English.
-- **Compatibility.** Host tested: Peanuts Native 0.2.0 on an AYN Thor. Only FINAL FANTASY I has run on the device (companion 0.4.0, 1.0.0 and 2.0.0). Versions 2.1.0 (stitched scrolling town map) and 2.2.0 are tested on a PC only, against simulated game memory. FINAL FANTASY II, III, IV and V have never run on a device. Not tested on Eden Duo.
-
-The companions ship no game art or text: the minimap is read from the running game, the world map from your own game files, and names from game memory. The per-game headers hold only build IDs, field offsets, enum numbers, checksums and, for II to V, a short numeric map-ID-to-picture table, all generated from the contributor's own game files.
 Contributed by [SeverusQT](https://github.com/SeverusQT). Code: GPL-3.0-or-later. Build and test: [I](packages/FinalFantasyI/README.md) · [II](packages/FinalFantasyII/README.md) · [III](packages/FinalFantasyIII/README.md) · [IV](packages/FinalFantasyIV/README.md) · [V](packages/FinalFantasyV/README.md) · [tools](tools/ffpr/README.md)
 
 </details>

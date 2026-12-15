@@ -43,6 +43,9 @@ OWNED_DATA = ["OwnedCharacterData : IReadOnlyOwnedCharacterData, IFieldReadOnlyO
               "OwnedCharacterData : IReadOnlyOwnedCharacterData"]
 FIELD_CONTROLLER = "FieldController : IMapAccessor, IFieldResource, IMapEncounter, IEntityAccessor, IFilterAccessor, IPlayerAccessor"
 MAP_UI = "MapUIManager : SingletonMonoBehaviour<MapUIManager>"
+USER_DATA = "UserDataManager : OwnedItemClient.IOwnedItemClient, CorpsClient.ICorpsClient, OwnedCharacterClient.IOwnedCharacterClient"
+OWNED_ITEM = "OwnedItemData : IReadOnlyOwnedItemData"
+OWNED_ITEM_SAVE = "OwnedItemSaveData : ISaveData"
 VEHICLE_MONITOR = "GpsTransportationMonitor : GpsEntityMonitor"
 # feature -> list of (macro, namespace, class head, field name)
 FIELDS = {
@@ -162,6 +165,19 @@ FIELDS = {
         ("TransportInfoId", "Last.Map", "TransportationInfo", "id"),
         ("TransportInfoType", "Last.Map", "TransportationInfo", "type"),
     ],
+    # 3.0.0 inventory: the owned items keyed by content id (SearchOwnedItem), the
+    # game's own item order (a list of content ids; the battle item list follows
+    # it, see ItemUtility.GetSortedDataList), each item's count and name, and its
+    # Item master row (null for weapons and armor). The dictionary layout comes
+    # from il2cpp.h, see dictionary_layout.
+    "ITEMS": [
+        ("OwnedItems", "Last.Management", USER_DATA, "normalOwnedItems"),
+        ("ItemSortIds", "Last.Management", USER_DATA, "<NormalOwnedItemSortIdList>k__BackingField"),
+        ("ItemSave", "Last.Data.User", OWNED_ITEM, "saveData"),
+        ("ItemContent", "Last.Data.User", OWNED_ITEM, "content"),
+        ("ItemRow", "Last.Data.User", OWNED_ITEM, "<Item>k__BackingField"),
+        ("ItemCount", "Last.Data.User", OWNED_ITEM_SAVE, "count"),
+    ],
 }
 # feature -> list of (macro, namespace or None, class/enum head, constant)
 CONSTS = {
@@ -187,6 +203,7 @@ CONSTS = {
         ("MonsterBossIndex", "Last.Data.Master", "Monster : MasterBase", "_index_boss"),
     ],
     "MAPINFO": [("MapTitleIndex", "Last.Data.Master", "Map : MasterBase", "_index_map_title")],
+    "ITEMS": [("ContentNameIndex", "Last.Data.Master", "Content : MasterBase", "_index_mes_id_name")],
     "STATUS": [
         ("ConditionTypeIndex", "Last.Data.Master", "Condition : MasterBase", "_index_condition_type"),
         ("ConditionTargetIndex", "Last.Data.Master", "Condition : MasterBase", "_index_target_type"),
@@ -259,6 +276,30 @@ class Dump:
         match = re.search(r"struct Last_UI_BattleUIManager_Fields[^{]*\{(.*?)\n\};", header, re.S)
         self.key_input_ui = bool(match and re.search(
             r"struct Last_UI_KeyInput_BattleMenuController_o\* controller;", match.group(1)))
+        self.header = header
+
+    def layout(self, struct, base, wanted):
+        """Offsets of the named members of one il2cpp.h struct, laid out with
+        natural alignment from `base`, and the struct's end rounded to 8."""
+        match = re.search(r"(?m)^struct " + re.escape(struct) + r" \{\n(.*?)\n\};", self.header, re.S)
+        if not match:
+            raise LookupError(f"{struct}: struct not found in il2cpp.h")
+        offsets, at = {}, base
+        for line in match.group(1).splitlines():
+            member = re.fullmatch(r"\t(.+?)\s*(\**)\s*(\w+);", line)
+            if not member:
+                raise LookupError(f"{struct}: member line not understood: {line.strip()}")
+            kind, stars, name = member.groups()
+            size = 8 if stars or kind.endswith("*") else {"int32_t": 4, "uint32_t": 4, "bool": 1}.get(kind)
+            if size is None:
+                raise LookupError(f"{struct}.{name}: size of {kind} unknown")
+            at = (at + size - 1) // size * size
+            offsets[name] = at
+            at += size
+        missing = [name for name in wanted if name not in offsets]
+        if missing:
+            raise LookupError(f"{struct}: members {missing} not found")
+        return {name: offsets[name] for name in wanted}, (at + 7) // 8 * 8
 
     def body(self, namespace, head):
         hits = [body for space, body in self.types.get(head, ())
@@ -289,6 +330,20 @@ class Dump:
         return {name: int(value) for name, value in CONST.findall(self.body(namespace, head))}
 
 
+def dictionary_layout(dump):
+    """The Dictionary<int, OwnedItemData> the inventory is kept in: its buckets,
+    entries and count, and the entry record (hashCode, next, key, value). The
+    entry type is shared by every Dictionary<int, reference type>."""
+    head, _ = dump.layout("System_Collections_Generic_Dictionary_int__OwnedItemData__Fields", 0x10,
+                          ("buckets", "entries", "count"))
+    entry, size = dump.layout("System_Collections_Generic_Dictionary_Entry_int__object__Fields", 0,
+                              ("hashCode", "next", "key", "value"))
+    return [("ItemDictBuckets", head["buckets"]), ("ItemDictEntries", head["entries"]),
+            ("ItemDictCount", head["count"]), ("ItemEntryHash", entry["hashCode"]),
+            ("ItemEntryNext", entry["next"]), ("ItemEntryKey", entry["key"]),
+            ("ItemEntryValue", entry["value"]), ("ItemEntrySize", size)]
+
+
 def profile(game):
     root = WORK / f"ff{game}-update"
     gate = build_id(root / "exefs/main")
@@ -307,7 +362,7 @@ def profile(game):
     report = {"build_id": gate, "features": {}, "missing": []}
     for feature in ("ENEMIES", "STATUS", "TARGET", "LANDMARKS", "DETAILS", "PARTYINFO", "GAMEINFO", "TREASURE",
                     "OPENING", "FOESTATS", "EXP", "AREAINFO", "ENCOUNTER", "STITCH", "NEXTEXP",
-                    "MAPINFO", "VEHICLES"):
+                    "MAPINFO", "VEHICLES", "ITEMS"):
         values, problems = [], []
         for macro, namespace, head, name in FIELDS.get(feature, ()):
             # a list of heads: the class is declared differently between the games
@@ -332,6 +387,11 @@ def profile(game):
                 values.append((macro, dump.slots[name]))
             else:
                 problems.append(f"{name}: type slot not found")
+        if feature == "ITEMS":
+            try:
+                values += dictionary_layout(dump)
+            except LookupError as error:
+                problems.append(str(error))
         if feature == "TARGET" and not dump.key_input_ui:
             problems.append("BattleUIManager.controller is not the key-input menu controller")
         ok = not problems

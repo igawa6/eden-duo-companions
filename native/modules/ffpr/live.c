@@ -103,6 +103,7 @@ static void read_name(const EdenDsmodHostApi *host, uint64_t save, char out[64])
     out[written] = 0;
 }
 
+#include "art.h"
 #include "extras.h"
 #define STITCH_KEY "module:ffpr:minimap:s0000000"
 #include "stitch.h"
@@ -286,26 +287,29 @@ static void map_tick(Map *state, const EdenDsmodHostApi *host, uint64_t user,
     int map_id = integer(host, user + MapId);
     uint64_t now = host->get_tick(host->userdata);
     int changed = 0;
-    int world = area == 0;
-    int width = world ? WorldSide : TextureSide;
-    int crop = world ? WorldSide : FieldSide;
     uint64_t ui = singleton(host, MapUiSlot);
     uint64_t monitor = pointer(host, ui + PlayerMonitor);
-    int active = have_party && !in_battle && (map_id > 0 || (world && monitor));
+    uint64_t gps = pointer(host, ui + GpsCommon);
 #ifdef MinimapRenderTexture
-    /* During the FF V opening, the field UI precedes the saved location. */
-    if (user && !have_party && !in_battle && pointer(host, ui + MinimapRenderTexture)) {
-        uint64_t displayed = pointer(host, ui + GpsCommon);
-        if (integer(host, displayed + GpsMapId) > 0) {
-            map_id = integer(host, displayed + GpsMapId);
-            area_id = integer(host, displayed + GpsAreaId);
+    /* In the opening ride the map UI is initialized ahead of the save fields. */
+    int local_minimap = pointer(host, ui + MinimapRenderTexture) != 0;
+    if (!have_party && local_minimap && gps) {
+        int displayed_map = integer(host, gps + GpsMapId);
+        if (displayed_map > 0) {
+            map_id = displayed_map;
+            area_id = integer(host, gps + GpsAreaId);
         }
-        world = 0;
-        width = TextureSide;
-        crop = FieldSide;
-        active = 1;
     }
+#else
+    int local_minimap = 0;
 #endif
+    int world = area == 0 && (have_party || !local_minimap);
+    int width = world ? WorldSide : TextureSide;
+    int crop = world ? WorldSide : FieldSide;
+    int gps_for_map = gps && map_id > 0 && integer(host, gps + GpsMapId) == map_id;
+    /* A field scene can draw its minimap before the playable roster exists. */
+    int active = user && !in_battle &&
+        ((have_party && map_id > 0) || (monitor && (world || gps_for_map)) || local_minimap);
     if (!active || state->area != area || state->area_id != area_id || state->map_id != map_id) {
         cancel_readback(state);
         changed = 1;
@@ -318,7 +322,7 @@ static void map_tick(Map *state, const EdenDsmodHostApi *host, uint64_t user,
         state->next_tick = now + 20;
         plain_forget(state);
     }
-    publish_map_title(host, &extras, monitor, map_id, have_party, in_battle, now);
+    publish_map_title(host, &extras, monitor, map_id, have_party || active, in_battle, now);
     /* Towns and dungeons: is this map drawn from a stitched picture? */
     float camera_offset[2] = {0};
     int offset_read = active && !world && monitor &&
@@ -328,8 +332,7 @@ static void map_tick(Map *state, const EdenDsmodHostApi *host, uint64_t user,
     /* the plain picture of this map, if one was made, is out of date by the
      * time it would be needed again: start it afresh then */
     if (stitch.live) state->ready = state->pictures = 0;
-    uint64_t gps = pointer(host, ui + GpsCommon);
-    int gps_id = integer(host, gps + GpsMapId) == map_id ? integer(host, gps + GpsId) : 0;
+    int gps_id = gps_for_map ? integer(host, gps + GpsId) : 0;
     const WorldTexture *recipe = active && world ? select_world(map_id, gps_id) : NULL;
     int direct_world = recipe && host->read_romfs &&
         !(__atomic_load_n(&state->unavailable_worlds, __ATOMIC_ACQUIRE) &
@@ -484,6 +487,7 @@ static void sample(void *instance, const EdenDsmodHostApi *host) {
         char hp[] = "party.0.hp", max_hp[] = "party.0.max_hp";
         present[6] = name[6] = hp[6] = max_hp[6] = (char)('0' + i);
         host->publish_i64(host->userdata, present, i < count);
+        publish_party_art(host, i, i < count ? members[i].save : 0);
         /* level first: LEVEL UP takes the place of the buff line */
         publish_member_info(host, &extras, i, i < count, members[i].parameter);
         publish_member_state(host, &extras, i, i < count, in_battle, members[i].parameter, members[i].hp,
@@ -492,6 +496,7 @@ static void sample(void *instance, const EdenDsmodHostApi *host) {
                            members[i].maximum);
         publish_member_more(host, &extras, i, i < count, members[i].owned, members[i].save, members[i].hp,
                             members[i].maximum);
+        note_member(host, &extras, i, i < count, members[i].name[0] ? members[i].name : "Party member");
         if (i >= count) continue;
         host->publish_text(host->userdata, name, members[i].name[0] ? members[i].name : "Party member");
         host->publish_i64(host->userdata, hp, members[i].hp);
@@ -503,6 +508,9 @@ static void sample(void *instance, const EdenDsmodHostApi *host) {
     publish_battle(host, &extras, battle, in_battle);
     publish_theme(host);
     map_tick(instance, host, user, count > 0, in_battle);
+    publish_area(host, &extras, in_battle);
+    publish_hud(host, &extras, in_battle);
+    publish_items(host, &extras, user, in_battle);
 }
 
 static void module_tick(void *instance, const EdenDsmodHostApi *host) {
@@ -520,6 +528,8 @@ static EdenDsmodBool load_image(void *instance, const EdenDsmodHostApi *host,
                               const char *key, void *receiver, EdenDsmodImageSink sink) {
     Map *state = instance;
     if (!key || !sink) return EDEN_DSMOD_FALSE;
+    if (ui_atlas_load(key, receiver, sink)) return EDEN_DSMOD_TRUE;
+    if (art_load(host, key, receiver, sink)) return EDEN_DSMOD_TRUE;
     for (size_t i = 0; i < WorldCount; ++i) {
         const WorldTexture *recipe = &worlds[i];
         if (!same_text(key, recipe->source)) continue;

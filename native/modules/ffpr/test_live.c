@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "live.c"
+#include "test_art.h"
 
 static const uint64_t guest = UINT64_C(0x20000000);
 static const uint64_t main_base = UINT64_C(0x40000000);
@@ -146,6 +147,11 @@ static void world_sink(void *unused, uint32_t width, uint32_t height,
 #include "test_extras.h"
 
 int main(int argc, char **argv) {
+    test_sprite_orientation();
+    if (argc == 4 && strcmp(argv[1], "--sprite-romfs") == 0) {
+        verify_art_files(argv[2], argv[3]);
+        return 0;
+    }
     EdenDsmodHostApi host = {
         .abi_version = EDEN_DSMOD_MODULE_ABI_VERSION, .abi_hash = EDEN_DSMOD_MODULE_ABI_HASH,
         .struct_size = sizeof(host), .title_id = title_id, .main_base = main_base,
@@ -181,6 +187,31 @@ int main(int argc, char **argv) {
     float dot[] = {12.0f, -6.0f};
     put(0x800 + MonitorPosition, dot, sizeof(dot));
 
+    /* FF V's opening ride has a minimap before the game populates the party. */
+    u32(0x500 + AreaType, 1);
+#ifdef MinimapRenderTexture
+    u32(0x500 + AreaType, 0);
+    u64(0x700 + MinimapRenderTexture, guest + 0x1a00);
+#else
+    u32(0x500 + MapId, 3);
+#endif
+    u64(0x700 + GpsCommon, guest + 0x1900);
+    u32(0x1900 + GpsMapId, 3);
+    api->sample(instance, &host);
+    tick += 21;
+    api->sample(instance, &host);
+    api->sample(instance, &host);
+    assert(!ready && image_ready && requests == 1);
+    u64(0x700 + GpsCommon, 0);
+#ifdef MinimapRenderTexture
+    u64(0x700 + MinimapRenderTexture, 0);
+#endif
+    api->destroy(instance);
+    instance = api->create(&host, NULL);
+    assert(instance);
+    configure_texture(instance, &textures);
+    requests = 0;
+
     u64(0x500 + OwnedCharacters, guest + 0x900);
     u64(0x500 + CorpsList, guest + 0xa00);
     u64(0x900 + ListArray, guest + 0xb00);
@@ -196,6 +227,8 @@ int main(int argc, char **argv) {
     u64(0xd00 + CharacterParameter, guest + 0x1000);
     u64(0xd00 + CharacterSave, guest + 0x1300);
     u32(0x1300 + CharacterId, 1);
+    u32(0x1300 + ART_CHARACTER_STATUS, party_art[0].character);
+    u32(0x1300 + ART_CHARACTER_JOB, party_art[0].job);
     u64(0x1300 + CharacterName, guest + 0x1400);
     u32(0x1400 + StringLength, 3);
     const uint16_t raw_name[] = {'A', 'd', 'a'};
@@ -228,6 +261,7 @@ int main(int argc, char **argv) {
     ++tick;
     api->sample(instance, &host);
     assert(ready && hp == 25 && maximum == 40 && same_text(displayed_name, "Ada"));
+    assert(num("party.0.art_show") && !strncmp(txt("party.0.art"), ART_KEY, sizeof(ART_KEY) - 1));
     assert(!image_ready);
     tick += 21;
     api->sample(instance, &host);

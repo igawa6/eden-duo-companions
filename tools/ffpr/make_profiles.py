@@ -136,7 +136,7 @@ def bundle_table(path):
     return raw, packed_at, blocks, directory
 
 
-def texture_recipe(path, screen, table, obj):
+def stream_recipe(screen, table, obj):
     raw, packed_at, blocks, directory = table
     name = obj.m_StreamData.path.rsplit("/", 1)[-1]
     offset, size = directory[name]
@@ -164,11 +164,16 @@ def texture_recipe(path, screen, table, obj):
     h = 2166136261
     for b in resolved:
         h = ((h ^ b) * 16777619) & 0xFFFFFFFF
+    return len(raw), count, h, slices
+
+
+def texture_recipe(path, screen, table, obj):
+    length, count, hash_, slices = stream_recipe(screen, table, obj)
     fmt = int(obj.m_TextureFormat)
     if fmt not in (4, 10, 12) or (obj.m_Width, obj.m_Height) != (800, 800):
         raise ValueError(f"Unsupported texture {screen} in {path.name}")
     gobs = 0 if fmt == 4 else 1 << obj.m_PlatformBlob[8]
-    return len(raw), count, h, fmt, gobs, slices
+    return length, count, hash_, fmt, gobs, slices
 
 
 def world_profile(root):

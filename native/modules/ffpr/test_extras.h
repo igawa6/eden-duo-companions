@@ -5,7 +5,7 @@
  * memory image laid out with the title's generated offsets. It cannot prove
  * that the running game really keeps its data there. */
 
-enum { StoreSize = 1024, HeapStart = 0x10000, ClassMessage = 0x7000, ClassBattleUi = 0x7100 };
+enum { StoreSize = 2048, HeapStart = 0x10000, ClassMessage = 0x7000, ClassBattleUi = 0x7100 };
 
 static struct { char name[40]; int64_t number; char text[128]; } store[StoreSize];
 static int store_count;
@@ -26,6 +26,25 @@ static void record_text(const char *name, const char *value) {
 }
 static int64_t num(const char *name) { return store[store_slot(name)].number; }
 static const char *txt(const char *name) { return store[store_slot(name)].text; }
+/* Whether the module has published this name at all (without adding it to the
+ * list of names, as num and txt do). */
+static int published(const char *name) {
+    for (int i = 0; i < store_count; ++i)
+        if (same_text(store[i].name, name)) return 1;
+    return 0;
+}
+/* The same without adding the name to the list of published names: 0 or "" when
+ * the module has not published it. */
+static int64_t seen_num(const char *name) {
+    for (int i = 0; i < store_count; ++i)
+        if (same_text(store[i].name, name)) return store[i].number;
+    return 0;
+}
+static const char *seen_txt(const char *name) {
+    for (int i = 0; i < store_count; ++i)
+        if (same_text(store[i].name, name)) return store[i].text;
+    return "";
+}
 
 static int zoom_flag;
 static double map_zoom, map_cx, map_cy;
@@ -189,6 +208,7 @@ static uint64_t make_resistances(const int *pairs, int count) {
 typedef struct FakeFoe { uint64_t object, parameter; } FakeFoe;
 static int foe_exp, foe_gil, foe_level, foe_attack, foe_defense;   /* what the next made-up enemy carries, and its level */
 static int foe_boss, foe_columns = 38;   /* its boss column, and how many integer columns its row has */
+static int foe_art_asset;
 
 static FakeFoe make_enemy(const char *message_id, int hp, int maximum) {
     FakeFoe foe;
@@ -197,8 +217,10 @@ static FakeFoe make_enemy(const char *message_id, int hp, int maximum) {
     u32(parameter + BaseMaxHp, (uint32_t)maximum);
     u64(unit + UnitParameter, guest + parameter);
     u64(enemy + UnitInfo, guest + unit);
-    int carried[40] = {0};
-    assert(foe_columns <= 40);
+    int carried[ART_MONSTER_ASSET_COLUMN + 1] = {0};
+    int columns = foe_art_asset ? ART_MONSTER_ASSET_COLUMN + 1 : foe_columns;
+    assert(columns <= (int)(sizeof(carried) / sizeof(*carried)));
+    carried[ART_MONSTER_ASSET_COLUMN] = foe_art_asset;
 #if FEATURE_FOESTATS
     carried[MonsterBossIndex] = foe_boss;
 #endif
@@ -207,16 +229,130 @@ static FakeFoe make_enemy(const char *message_id, int hp, int maximum) {
     carried[MonsterExpIndex] = foe_exp;
     carried[MonsterGilIndex] = foe_gil;
     carried[MonsterLevelIndex] = foe_level;
-    u64(enemy + EnemyMaster, make_master(message_id, carried, foe_columns));
+    u64(enemy + EnemyMaster, make_master(message_id, carried, columns));
     foe.object = guest + enemy;
     foe.parameter = parameter;
     return foe;
+}
+
+/* What the dashboard check (build_all.py EMPTY_WHEN_OFF, IMPLIES, EXCLUSIVE_KEYS)
+ * relies on, after every sample: a footer or chip text is empty while its switch
+ * is off, LAST EXP never shows without a number, and the session line and the
+ * recap never show together. */
+static void check_chrome_rules(void) {
+    static const char *const pairs[][2] = {
+        {"foot.gil", "foot.gil_show"}, {"foot.time", "foot.time_show"}, {"foot.exp", "foot.exp_show"},
+        {"hud.area", "hud.area_show"}, {"chip.opening", "chip.opening_show"},
+    };
+    for (size_t i = 0; i < sizeof(pairs) / sizeof(*pairs); ++i)
+        assert(num(pairs[i][1]) || !txt(pairs[i][0])[0]);
+    assert(!num("foot.exp_last") || num("foot.exp_show"));
+    assert(!(num("session.show") && num("recap.show")));
+    /* the HUD page (build_all.py EXCLUSIVE, EXCLUSIVE_KEYS): a shown hint or log
+     * line has exactly one colour switch and a text, a hidden one none of either */
+    static const char *const kinds[] = {".info", ".warn", ".bad", ".good", ".muted"};
+    for (int n = 0; n < ClogSlots; ++n) {
+        char key[40];
+        int lit = 0;
+        for (int line = 0; line < 2; ++line) {
+            if (line && n >= HintSlots) break;
+            const char *prefix = line ? "hint." : "clog.";
+            lit = 0;
+            for (int k = 0; k < 5; ++k) {
+                slot_key(key, prefix, n, kinds[k]);
+                lit += (int)num(key);
+            }
+            slot_key(key, prefix, n, ".show");
+            int shown = (int)num(key);
+            slot_key(key, prefix, n, ".text");
+            assert(lit == shown && (shown ? txt(key)[0] != 0 : !txt(key)[0]));
+        }
+    }
+    assert(!(num("focus.details") && num("focus.nodetails")));
+    assert(!(num("minimap.ready") && num("battle.active")));   /* no map is read in a fight */
+    assert(!(num("party.0.status_ok") && num("party.0.ailing")));
+    if (SpellCharges) {                   /* a row says "no spells" only where no level has charges */
+        int cells = 0;
+        for (int level = 0; level < ChargeLevels; ++level) {
+            char key[40];
+            snprintf(key, sizeof(key), "party.0.ch.%d.left", level);
+            cells += (int)num(key);
+            snprintf(key, sizeof(key), "party.0.ch.%d.out", level);
+            cells += (int)num(key);
+        }
+        assert(!(num("party.0.nocast") && cells) && num("party.0.nocast") == (num("party.0.present") && !num("party.0.casts")));
+    }
+    /* the item list (build_all.py check_gate_pairs): the HUD's magic panel
+     * follows the fight and the list's switch; a hidden item row has no text.
+     * Looked at without listing names, so a build without the list stays
+     * without item.* and inv.* names. */
+    assert(num("hud.magic") == (num("battle.active") ? 1 + num("items.on") : 0));
+    assert(num("hud.quick") == (num("hud.magic") == 2));
+    assert(seen_num("inv.none") == (num("items.on") && published("inv.total") && !seen_num("inv.total")));
+    for (int k = 0; k < InvSlots; ++k) {
+        char key[40];
+        slot_key(key, "inv.", k, ".show");
+        int shown = (int)seen_num(key);
+        slot_key(key, "inv.", k, ".name");
+        assert(shown ? seen_txt(key)[0] != 0 : !seen_txt(key)[0]);
+        if (k >= QuickSlots) continue;
+        slot_key(key, "item.", k, ".show");
+        shown = (int)seen_num(key);
+        slot_key(key, "item.", k, ".name");
+        assert(shown ? seen_txt(key)[0] != 0 : !seen_txt(key)[0]);
+    }
+    assert(!num("focus.weak_none") || num("focus.details"));
+    assert(!num("focus.res_none") || num("focus.details"));
+    assert(num("focus.present") == num("focus.boss_alive") + num("focus.plain_alive"));
+    assert(num("focus.present") == num("focus.high") + num("focus.mid") + num("focus.low"));
+    assert(!(num("hint.none") && num("hint.0.show")) && !(num("clog.none") && num("clog.0.show")));
+    for (int m = 0; m < FoeRows; ++m) {
+        char key[40];
+        slot_key(key, "foe.", m, ".present");
+        int present = (int)num(key), alive = 0, health = 0;
+        slot_key(key, "foe.", m, ".plain_alive");
+        alive += (int)num(key);
+        slot_key(key, "foe.", m, ".boss_alive");
+        alive += (int)num(key);
+        slot_key(key, "foe.", m, ".down");
+        health += (int)num(key) + alive;
+        assert(health == present && alive <= 1);
+    }
+}
+
+
+/* The hint line that reads exactly this, or -1. */
+static int hint_line(const char *text) {
+    for (int n = 0; n < HintSlots; ++n) {
+        char key[40];
+        slot_key(key, "hint.", n, ".text");
+        if (same_text(txt(key), text)) return n;
+    }
+    return -1;
+}
+
+/* The kind switch that is on for hint or log line n: 0 info .. 4 muted, -1 none. */
+static int line_kind(const char *prefix, int n) {
+    static const char *const kinds[] = {".info", ".warn", ".bad", ".good", ".muted"};
+    for (int k = 0; k < 5; ++k) {
+        char key[40];
+        slot_key(key, prefix, n, kinds[k]);
+        if (num(key)) return k;
+    }
+    return -1;
+}
+
+static const char *clog_line(int n) {
+    static char key[40];
+    slot_key(key, "clog.", n, ".text");
+    return txt(key);
 }
 
 static void run(const EdenDsmodModuleApi *api, void *instance, const EdenDsmodHostApi *host, int samples) {
     for (int i = 0; i < samples; ++i) {
         ++tick;
         api->sample(instance, host);
+        check_chrome_rules();
     }
 }
 
@@ -738,6 +874,674 @@ static void test_plain_map(const EdenDsmodModuleApi *api, void *instance, const 
     capture_fill = NULL;
 }
 
+/* ---- the companion's own picture atlas (ui_art.h) ---- */
+static uint8_t atlas_copy[UiAtlasSide * UiAtlasSide * 4], atlas_again[UiAtlasSide * UiAtlasSide * 4];
+static int atlas_calls;
+static uint32_t atlas_w, atlas_h;
+static size_t atlas_size;
+
+static void atlas_sink(void *unused, uint32_t w, uint32_t h, const uint8_t *pixels, size_t size) {
+    (void)unused;
+    ++atlas_calls;
+    atlas_w = w;
+    atlas_h = h;
+    atlas_size = size;
+    memcpy(atlas_copy, pixels, size < sizeof(atlas_copy) ? size : sizeof(atlas_copy));
+}
+
+static uint32_t fnv1a(const uint8_t *data, size_t size) {
+    uint32_t h = UINT32_C(0x811C9DC5);
+    for (size_t i = 0; i < size; ++i) h = (h ^ data[i]) * UINT32_C(0x01000193);
+    return h;
+}
+
+static void test_ui_atlas(void *instance, const EdenDsmodHostApi *host) {
+    /* only the one key, exactly: near misses and other ui keys are refused untouched */
+    static const char *const wrong[] = {"module:ffpr:ui:atlasX", "module:ffpr:ui:atla", "module:ffpr:ui:",
+                                        "module:ffpr:ui:icons", "MODULE:FFPR:UI:ATLAS", "module:ffi:ui:atlas", ""};
+    atlas_calls = 0;
+    for (size_t i = 0; i < sizeof(wrong) / sizeof(*wrong); ++i)
+        assert(!load_image(instance, host, wrong[i], NULL, atlas_sink));
+    assert(atlas_calls == 0);
+    assert(load_image(instance, host, "module:ffpr:ui:atlas", NULL, atlas_sink));
+    assert(atlas_calls == 1 && atlas_w == 256 && atlas_h == 256 && atlas_size == sizeof(atlas_copy));
+    /* the pinned hash (written by make_ui_art.py from its own rendering of the art):
+     * the module's build lays every picture down exactly as the generator did */
+    assert(fnv1a(atlas_copy, atlas_size) == UI_ATLAS_FNV1A);
+    /* deterministic: a second request and a fresh build give the same bytes */
+    ui_art_build(atlas_again);
+    assert(memcmp(atlas_again, atlas_copy, sizeof(atlas_copy)) == 0);
+    assert(load_image(instance, host, UI_ATLAS_KEY, NULL, atlas_sink) && atlas_calls == 2);
+    assert(memcmp(atlas_again, atlas_copy, sizeof(atlas_copy)) == 0);
+    /* crisp under nearest sampling: alpha is 0 or 255, and a clear pixel is all zero */
+    for (size_t i = 0; i < sizeof(atlas_copy); i += 4) {
+        assert(atlas_copy[i + 3] == 0 || atlas_copy[i + 3] == 255);
+        if (!atlas_copy[i + 3]) assert(!atlas_copy[i] && !atlas_copy[i + 1] && !atlas_copy[i + 2]);
+    }
+    /* every cell inside the atlas, apart from every other, with rows of its own width
+     * and at least one drawn pixel; nothing is drawn outside the cells */
+    static uint8_t owner[UiAtlasSide * UiAtlasSide];
+    memset(owner, 0, sizeof(owner));
+    for (int c = 0; c < UiCellCount; ++c) {
+        const UiCell *cell = &ui_cells[c];
+        assert(cell->x >= 0 && cell->y >= 0 && cell->w > 0 && cell->h > 0 &&
+               cell->x + cell->w <= UiAtlasSide && cell->y + cell->h <= UiAtlasSide);
+        for (int d = 0; d < c; ++d) assert(!same_text(ui_cells[d].name, cell->name));
+        int drawn = 0;
+        for (int y = 0; y < cell->h; ++y) {
+            assert((int)strlen(cell->rows[y]) == cell->w);
+            for (int x = 0; x < cell->w; ++x) {
+                size_t at = (size_t)(cell->y + y) * UiAtlasSide + (size_t)(cell->x + x);
+                assert(!owner[at]);
+                owner[at] = 1;
+                drawn += atlas_copy[at * 4 + 3] != 0;
+                assert((atlas_copy[at * 4 + 3] != 0) == (cell->rows[y][x] != '.'));
+            }
+        }
+        assert(drawn > 0);
+    }
+    for (size_t at = 0; at < sizeof(owner); ++at)
+        if (!owner[at]) assert(atlas_copy[at * 4 + 3] == 0);
+}
+
+#if FEATURE_TARGET && FEATURE_FOESTATS && FEATURE_DETAILS && FEATURE_OPENING && FEATURE_STATUS
+static void set_member_name(const char *name) {
+    uint16_t units[16];
+    int length = (int)strlen(name);
+    for (int i = 0; i < length; ++i) units[i] = (uint8_t)name[i];
+    u32(0x1400 + StringLength, (uint32_t)length);
+    put(0x1400 + StringData, units, (size_t)length * 2);
+}
+
+/* ---- the HUD page's keys: focus card, enemy rows, combat log, hints ----
+ * Runs with the battle structures test_extras has set up (the enemy list in
+ * `info`, the opening record `pop`, the target cursor state `target` and
+ * `cursor`) and the one party member at `member` (40 maximum HP). */
+static void test_hud(const EdenDsmodModuleApi *api, void *instance, const EdenDsmodHostApi *host,
+                     uint64_t battle, uint64_t info, uint64_t member, uint64_t pop, uint64_t target,
+                     uint64_t cursor) {
+    set_member_name("Mira");
+    u32(member + CurrentHp, 40);
+    u64(member + ConditionList, 0);
+    u32(battle + BattleActive, 0);
+    u32(target + StateTag, 0);
+    u32(pop + PopFixedState, 0);
+    u32(battle + BattleEscapeType, 4);
+    details_flag = 0;
+    run(api, instance, host, 2);
+    /* outside a fight: no focus card, no enemy rows; a healthy party has nothing to point out */
+    assert(!num("focus.present") && same_text(txt("focus.name"), "") && !num("foe.0.present"));
+    assert(num("hint.count") == 0 && num("hint.none") == 1 && !num("hint.0.show"));
+    assert(same_text(txt("party.0.initial"), "M") && num("party.0.status_ok") == 1);
+
+    /* element numbers: every attribute name the profile has maps to its icon,
+     * the aliases too (two attribute ids are both Ice, two both Earth) */
+    {
+        static const char *const order[] = {"Fire", "Ice", "Lightning", "Earth", "Poison", "Holy", "Water",
+                                            "Wind", "Dark"};
+        size_t rows = sizeof(attribute_labels) / sizeof(*attribute_labels);
+        assert(rows >= 9);
+        for (size_t i = 0; i < rows; ++i) {
+            int number = element_number(attribute_labels[i].label);
+            assert(number >= 1 && number <= 9 && same_text(order[number - 1], attribute_labels[i].label));
+        }
+        assert(!element_number("Gravity") && !element_number(NULL) && element_number("Dark") == 9);
+    }
+
+    /* three Raiders: weak to Fire (given by the profile's second Ice id as well, to
+     * show an alias lands on its icon), Lightning halved, Earth nulled, Holy absorbed */
+    foe_exp = 54;
+    foe_gil = 40;
+    foe_level = 9;
+    foe_attack = 22;
+    foe_defense = 8;
+    foe_art_asset = enemy_art[0].asset;
+    FakeFoe raider[3];
+    for (int i = 0; i < 3; ++i) raider[i] = make_enemy("MSG_MON_NAME_10", 96, 96);
+    foe_art_asset = 0;
+    foe_exp = foe_gil = foe_level = foe_attack = foe_defense = 0;
+    int ice_alias = -1;
+    for (size_t i = 0; i < sizeof(attribute_labels) / sizeof(*attribute_labels); ++i)
+        if (same_text(attribute_labels[i].label, "Ice") && attribute_labels[i].id != ID(attribute_labels, "Ice"))
+            ice_alias = attribute_labels[i].id;
+    assert(ice_alias > 0);
+    int resists[] = {
+        ID(attribute_labels, "Fire"), ResistWeak, ice_alias, ResistWeak, ID(attribute_labels, "Lightning"), ResistHalf, ID(attribute_labels, "Earth"), ResistInvalid,
+        ID(attribute_labels, "Holy"), ResistAbsorb, 9999, ResistWeak,
+    };
+    for (int i = 0; i < 3; ++i) u64(raider[i].parameter + ResistAttributes, make_resistances(resists, 6));
+    uint64_t trio[3] = {raider[0].object, raider[1].object, raider[2].object};
+    u64(info + BattleEnemies, make_list(trio, 3));
+    u32(battle + BattleActive, 1);
+    run(api, instance, host, 1);
+    /* a new fight starts an empty combat log */
+    assert(num("clog.count") == 0 && num("clog.none") == 1 && !num("clog.0.show"));
+    /* the THIS FIGHT column, number by number */
+    assert(num("battle.left") == 3 && num("battle.total") == 3 && !num("battle.dealt") && !num("battle.taken") &&
+           same_text(txt("battle.clock"), "0:00"));
+    /* no cursor: the focus is the first enemy standing; the rows are the others, in order */
+    assert(num("focus.present") == 1 && same_text(txt("focus.name"), "Raider A") && !num("focus.targeted"));
+    char sprite_key[32];
+    art_key(sprite_key, enemy_art[0].texture);
+    assert(num("focus.art_show") && same_text(txt("focus.art"), sprite_key));
+    assert(num("focus.plain_alive") == 1 && !num("focus.boss_alive") && num("focus.high") == 1);
+    assert(num("focus.roll") == 96 && num("focus.max_hp") == 96 && num("focus.bar") == 96 * 64);
+    assert(same_text(txt("foe.0.name"), "Raider B") && same_text(txt("foe.1.name"), "Raider C"));
+    assert(num("foe.0.present") == 1 && num("foe.1.present") == 1 && !num("foe.2.present"));
+    assert(num("foe.0.fine") == 1 && num("foe.0.plain_alive") == 1 && num("foe.0.roll") == 96);
+    /* details off: nothing of the details is published, and the card says so */
+    assert(!num("focus.details") && num("focus.nodetails") == 1 && same_text(txt("focus.stats"), ""));
+    assert(!num("focus.weak.0") && !num("focus.res.0") && !num("focus.res_kind.0") && !num("focus.level") &&
+           !num("focus.atk") && !num("focus.def") && !num("focus.gil") && !num("focus.exp"));
+    assert(!num("focus.weak_none") && !num("focus.res_none"));
+    /* the hints: nothing to point out but that the details are off */
+    assert(num("hint.count") == 1 && same_text(txt("hint.0.text"), "Enemy details off") && line_kind("hint.", 0) == 4);
+    details_flag = 1;
+    run(api, instance, host, 1);
+    assert(num("focus.details") == 1 && !num("focus.nodetails") &&
+           same_text(txt("focus.stats"), "Lv 9   Atk 22   Def 8") && num("focus.level") == 9);
+    assert(num("focus.atk") == 22 && num("focus.def") == 8 && num("focus.gil") == 40 &&
+           num("focus.exp") == (HasLevels ? 54 : 0) && num("focus.exp_show") == HasLevels);
+    /* weak: Fire, then Ice by its alias; the unknown id adds nothing */
+    assert(num("focus.weak.0") == 1 && num("focus.weak.1") == 2 && !num("focus.weak.2") && !num("focus.weak.3"));
+    assert(num("focus.res.0") == 3 && num("focus.res_kind.0") == 1 && num("focus.res.1") == 4 &&
+           num("focus.res_kind.1") == 2 && num("focus.res.2") == 6 && num("focus.res_kind.2") == 3 &&
+           !num("focus.res.3") && !num("focus.res_kind.3"));
+    assert(!num("focus.weak_none") && !num("focus.res_none"));
+    /* the three Raiders' weakness is one line, by their name without the letter */
+    assert(num("hint.count") == 1 && same_text(txt("hint.0.text"), "Raider: weak to Fire, Ice") &&
+           line_kind("hint.", 0) == 0);
+
+    /* the game's cursor on the second enemy: it becomes the focus, the rows keep their order */
+    u32(target + StateTag, TargetStateEnemy);
+    u32(cursor + CursorIndex, 1);
+    run(api, instance, host, 1);
+    assert(same_text(txt("focus.name"), "Raider B") && num("focus.targeted") == 1);
+    assert(same_text(txt("foe.0.name"), "Raider A") && same_text(txt("foe.1.name"), "Raider C") &&
+           !num("foe.0.target") && !num("foe.1.target"));
+    /* both remaining rows targeted when the cursor takes all: the focus is the first of them */
+    u32(target + StateTag, TargetStateEnemyAll);
+    run(api, instance, host, 1);
+    assert(same_text(txt("focus.name"), "Raider A") && num("focus.targeted") == 1 &&
+           num("foe.0.target") == 1 && num("foe.1.target") == 1);
+    u32(target + StateTag, TargetStateEnemy);
+    run(api, instance, host, 1);
+
+    /* ---- combat log ---- */
+    u32(raider[1].parameter + CurrentHp, 72);   /* the focus loses 24 */
+    run(api, instance, host, 1);
+    assert(num("clog.count") == 1 && same_text(clog_line(0), "Raider B -24 HP") && line_kind("clog.", 0) == 2);
+    assert(num("focus.hurt") == 1 && same_text(txt("focus.hit"), "-24") && num("focus.high") == 1);
+    u32(member + CurrentHp, 37);                 /* the member loses 3 */
+    run(api, instance, host, 1);
+    assert(num("clog.count") == 2 && same_text(clog_line(0), "Mira -3 HP") && line_kind("clog.", 0) == 2 &&
+           same_text(clog_line(1), "Raider B -24 HP"));
+    u32(member + CurrentHp, 39);                 /* healed */
+    run(api, instance, host, 1);
+    assert(same_text(clog_line(0), "Mira +2 HP") && line_kind("clog.", 0) == 3);
+    /* two blows within one sample make one line */
+    u32(raider[1].parameter + CurrentHp, 60);
+    u32(raider[1].parameter + CurrentHp, 40);
+    run(api, instance, host, 1);
+    assert(num("clog.count") == 4 && same_text(clog_line(0), "Raider B -32 HP"));
+    assert(num("focus.mid") == 1 && !num("focus.high") && !num("focus.low"));   /* 40 of 96 */
+    assert(hint_line("Raider B low 40 / 96") < 0);   /* 41%: not low yet */
+    u32(raider[1].parameter + CurrentHp, 24);    /* a quarter or less */
+    run(api, instance, host, 1);
+    assert(num("focus.low") == 1 && !num("focus.mid"));
+    /* below 30%: a hint, after the weakness */
+    assert(hint_line("Raider B low 24 / 96") == 1 && line_kind("hint.", 1) == 3);
+    /* the blow that defeats it is logged as the defeat; the cursor's enemy is gone,
+     * so the cursor (still on index 1 of the ones standing) moves to Raider C */
+    u32(raider[1].parameter + CurrentHp, 0);
+    run(api, instance, host, 1);
+    assert(same_text(clog_line(0), "Raider B defeated") && line_kind("clog.", 0) == 4 &&
+           same_text(clog_line(1), "Raider B -16 HP"));
+    assert(same_text(txt("focus.name"), "Raider C") && same_text(txt("foe.0.name"), "Raider A") &&
+           same_text(txt("foe.1.name"), "Raider B") && num("foe.1.down") == 1 && !num("foe.1.plain_alive"));
+    assert(num("battle.left") == 2 && num("battle.total") == 3 && num("battle.dealt") == 96 &&
+           num("battle.taken") == 3 && same_text(txt("battle.clock"), "0:00"));
+    /* no cursor: the first standing enemy */
+    u32(target + StateTag, 0);
+    run(api, instance, host, 1);
+    assert(same_text(txt("focus.name"), "Raider A") && !num("focus.targeted"));
+    /* the member is knocked out: one line, the KO */
+    u32(member + CurrentHp, 0);
+    run(api, instance, host, 1);
+    assert(same_text(clog_line(0), "Mira KO") && line_kind("clog.", 0) == 2 && same_text(clog_line(1), "Raider B defeated"));
+    assert(hint_line("Mira KO") == 0 && line_kind("hint.", 0) == 2);
+    u32(member + CurrentHp, 40);
+    run(api, instance, host, 1);
+    assert(same_text(clog_line(0), "Mira +40 HP"));
+    /* the ring holds the newest sixteen */
+    for (int i = 1; i <= 20; ++i) {
+        u32(raider[0].parameter + CurrentHp, (uint32_t)(96 - i));
+        run(api, instance, host, 1);
+    }
+    assert(num("clog.count") == ClogSlots && same_text(clog_line(0), "Raider A -1 HP") && num("clog.15.show") == 1);
+    assert(same_text(txt("clog.15.text"), "Raider A -1 HP"));
+    u32(raider[0].parameter + CurrentHp, 96);
+    run(api, instance, host, 1);
+    assert(same_text(clog_line(0), "Raider A +20 HP") && line_kind("clog.", 0) == 3);
+
+    /* ---- hints: each rule, in order, at most four ---- */
+    /* a member low on HP, an ailment, the game barring escape, a boss */
+    u32(member + CurrentHp, 10);
+    uint64_t poison = make_condition(ID(condition_labels, "Poison"), 0);
+    u64(member + ConditionList, make_list(&poison, 1));
+    run(api, instance, host, 1);
+    assert(hint_line("Mira low HP 10 / 40") == 0 && line_kind("hint.", 0) == 2);
+    assert(hint_line("Mira: Poison") == 1 && line_kind("hint.", 1) == 1);
+    assert(hint_line("Raider: weak to Fire, Ice") == 2 && num("hint.count") == 3);
+    assert(!num("party.0.status_ok"));
+    u32(battle + BattleEscapeType, EscapeAll);
+    run(api, instance, host, 1);
+    assert(hint_line("No escape") == 0 && hint_line("Mira low HP 10 / 40") == 1 && num("hint.count") == 4);
+    assert(hint_line("Raider: weak to Fire, Ice") == 3);
+    /* details off: the weakness goes, and the last line is kept for saying so, also
+     * when a fourth rule (an enemy low) would have taken it */
+    details_flag = 0;
+    u32(raider[2].parameter + CurrentHp, 20);
+    run(api, instance, host, 1);
+    assert(num("hint.count") == 4 && hint_line("No escape") == 0 && hint_line("Mira low HP 10 / 40") == 1 &&
+           hint_line("Mira: Poison") == 2 && hint_line("Enemy details off") == 3 && hint_line("Raider C low 20 / 96") < 0);
+    u32(raider[2].parameter + CurrentHp, 96);
+    run(api, instance, host, 1);
+    assert(!num("focus.details") && !num("focus.weak.0"));
+    details_flag = 1;
+    u32(battle + BattleEscapeType, 4);
+    u64(member + ConditionList, 0);
+    u32(member + CurrentHp, 40);
+    /* out of magic: the first spell level's charges (I, III) or under 15% MP (II, IV, V) */
+    {
+        int most[] = {1, 3}, none[] = {1, 0};
+        u64(member + MpCountBase, make_resistances(most, 1));
+        u64(member + MpCounts, make_resistances(none, 1));
+        u32(member + CurrentMp, 5);
+        u32(member + BaseMaxMp, 40);
+        run(api, instance, host, InfoPeriod);
+        if (SpellCharges) {
+            assert(hint_line("Mira: no L1 charges") == 1 && line_kind("hint.", 1) == 1);
+            assert(num("party.0.ch.0.n") == 0 && num("party.0.ch.0.max") == 3 && num("party.0.ch.0.out") == 1 &&
+                   !num("party.0.ch.0.left") && num("party.0.casts") == 1 && !num("party.0.mp_bar"));
+        } else {
+            assert(hint_line("Mira low MP 5 / 40") == 1 && line_kind("hint.", 1) == 1);
+            assert(num("party.0.mp_bar") == 1 && num("party.0.mp_now") == 5 && num("party.0.mp_most") == 40);
+        }
+        u32(member + CurrentMp, 6);              /* 15% exactly is not low */
+        u64(member + MpCounts, make_resistances(most, 1));
+        run(api, instance, host, InfoPeriod);
+        assert(hint_line("Mira low MP 6 / 40") < 0 && hint_line("Mira: no L1 charges") < 0);
+        u64(member + MpCountBase, 0);
+        u64(member + MpCounts, 0);
+        u32(member + CurrentMp, 0);
+        u32(member + BaseMaxMp, 0);
+        run(api, instance, host, InfoPeriod);
+    }
+    /* a boss: named second, after the bar on running */
+    foe_boss = 1;
+    FakeFoe warden = make_enemy("MSG_MON_NAME_9", 900, 900);
+    foe_boss = 0;
+    /* weak to Ice under both of the game's Ice ids: one icon */
+    int twice[] = {ID(attribute_labels, "Ice"), ResistWeak, ice_alias, ResistWeak};
+    u64(warden.parameter + ResistAttributes, make_resistances(twice, 2));
+    uint64_t with_boss[4] = {raider[0].object, raider[1].object, raider[2].object, warden.object};
+    u64(info + BattleEnemies, make_list(with_boss, 4));
+    u32(battle + BattleEscapeType, EscapeAll);
+    run(api, instance, host, 1);
+    assert(hint_line("No escape") == 0 && hint_line("Boss: Iron Warden") == 1 && line_kind("hint.", 1) == 1);
+    assert(same_text(txt("foe.2.name"), "Iron Warden") && num("foe.2.boss_alive") == 1 && !num("foe.2.plain_alive"));
+    u32(battle + BattleEscapeType, 4);
+    u32(target + StateTag, TargetStateEnemy);    /* the cursor on the boss: index 2 of the ones standing */
+    u32(cursor + CursorIndex, 2);
+    run(api, instance, host, 1);
+    assert(same_text(txt("focus.name"), "Iron Warden") && num("focus.boss_alive") == 1 && !num("focus.plain_alive"));
+    assert(!num("focus.weak_none") && num("focus.res_none") == 1 && num("focus.weak.0") == 2 && !num("focus.weak.1"));
+    u32(target + StateTag, 0);
+
+    /* every enemy down: no focus, the rows all down; the fight ends won */
+    for (int i = 0; i < 3; ++i) u32(raider[i].parameter + CurrentHp, 0);
+    u32(warden.parameter + CurrentHp, 0);
+    run(api, instance, host, 1);
+    assert(!num("focus.present") && same_text(txt("focus.name"), "") && !num("focus.high") && !num("focus.low"));
+    assert(num("foe.0.down") == 1 && num("foe.3.down") == 1 && !num("foe.4.present"));
+    u32(battle + BattleActive, 0);
+    run(api, instance, host, 1);
+    assert(same_text(clog_line(0), "Battle won") && line_kind("clog.", 0) == 3);
+    int kept = (int)num("clog.count");
+    assert(!num("foe.0.present") && !num("focus.present"));
+    /* outside a fight nothing joins the log */
+    u32(member + CurrentHp, 30);
+    run(api, instance, host, 2);
+    assert(num("clog.count") == kept && same_text(clog_line(0), "Battle won"));
+    assert(!num("battle.left") && !num("battle.total") && !num("battle.dealt") && same_text(txt("battle.clock"), ""));
+    /* a fifth party slot where the game has one (IV): its card has its own keys */
+    assert(PartySize < 5 || (published("party.4.status_ok") && published("party.4.initial") &&
+                             published("party.4.mp_bar")));
+
+    /* nine enemies: the focus and eight rows */
+    {
+        FakeFoe nine[9];
+        uint64_t objects[9];
+        for (int i = 0; i < 9; ++i) {
+            nine[i] = make_enemy("MSG_MON_NAME_12", 10 + i, 20);
+            objects[i] = nine[i].object;
+        }
+        u64(info + BattleEnemies, make_list(objects, 9));
+        u32(battle + BattleActive, 1);
+        run(api, instance, host, 1);
+        assert(same_text(txt("focus.name"), "Shade A") && num("clog.count") == 0);
+        for (int m = 0; m < FoeRows; ++m) {
+            char key[40], expected[16];
+            slot_key(key, "foe.", m, ".name");
+            snprintf(expected, sizeof(expected), "Shade %c", 'B' + m);
+            assert(same_text(txt(key), expected));
+        }
+        assert(!published("foe.8.present"));
+        /* a fight that ends with an enemy standing is not called won */
+        u32(nine[0].parameter + CurrentHp, 0);
+        run(api, instance, host, 1);
+        u32(battle + BattleActive, 0);
+        run(api, instance, host, 1);
+        assert(same_text(clog_line(0), "Battle over") && line_kind("clog.", 0) == 4 &&
+               same_text(clog_line(1), "Shade A defeated"));
+    }
+    /* the level line: "Lv N" where the game has levels; FF II publishes none */
+    assert(HasLevels ? txt("party.0.lvline")[0] == 'L' : !published("party.0.lvline"));
+    assert(SpellCharges ? published("party.0.ch.7.max") : !published("party.0.ch.0.n"));
+    details_flag = 0;
+    u32(member + CurrentHp, 25);
+    set_member_name("Ada");
+    run(api, instance, host, 1);
+}
+#endif
+
+/* ---- the item list (ITEMS) ---- */
+#if FEATURE_ITEMS && FEATURE_ENEMIES
+enum { ItemBuckets = 7 };
+
+/* An owned item: its count in the save record, its name key in the content
+ * row's name column, and an Item row unless it is a weapon or armor. Content
+ * rows are shared by name and one Item row by all, to spare the fake memory;
+ * test_items forgets them when it starts (the memory image is new each run). */
+static const char *item_row_keys[16];
+static uint64_t item_rows[16], item_row;
+static int item_row_count;
+
+static uint64_t make_item(const char *name_key, int count, int usable) {
+    uint64_t item = take(0x90), save = take(0x20), content = 0;
+    for (int i = 0; i < item_row_count && !content; ++i)
+        if (same_text(item_row_keys[i], name_key)) content = item_rows[i];
+    if (!content) {
+        uint64_t strings[ContentNameIndex + 1];
+        content = take(0x20);
+        for (int i = 0; i < ContentNameIndex; ++i) strings[i] = make_string("unused");
+        strings[ContentNameIndex] = make_string(name_key);
+        u64(content + MasterStrings, make_array(strings, ContentNameIndex + 1));
+        if (item_row_count < 16) {
+            item_row_keys[item_row_count] = name_key;
+            item_rows[item_row_count++] = content;
+        }
+    }
+    if (!item_row) item_row = take(0x20);
+    u32(save + ItemCount, (uint32_t)count);
+    u64(item + ItemSave, guest + save);
+    u64(item + ItemContent, guest + content);
+    if (usable) u64(item + ItemRow, guest + item_row);
+    return guest + item;
+}
+
+/* Dictionary<int, OwnedItemData> filled the way the runtime adds: entry i goes
+ * to the front of its bucket's chain, the bucket holding the index (-1 empty).
+ * A value of 0 makes a freed entry (hash -1). */
+static uint64_t make_item_dictionary(const int *keys, const uint64_t *values, int count) {
+    uint64_t at = take(0x40), buckets = take(ArrayData + ItemBuckets * 4);
+    uint64_t entries = take(ArrayData + (size_t)count * ItemEntrySize);
+    u32(buckets + ArrayCount, ItemBuckets);
+    u32(entries + ArrayCount, (uint32_t)count);
+    for (int b = 0; b < ItemBuckets; ++b) u32(buckets + ArrayData + (size_t)b * 4, (uint32_t)-1);
+    for (int i = 0; i < count; ++i) {
+        uint64_t entry = entries + ArrayData + (size_t)i * ItemEntrySize;
+        uint64_t slot = buckets + ArrayData + (size_t)(keys[i] % ItemBuckets) * 4;
+        int32_t first;
+        memcpy(&first, memory + slot, 4);
+        u32(entry + ItemEntryKey, (uint32_t)keys[i]);
+        if (!values[i]) {
+            u32(entry + ItemEntryHash, (uint32_t)-1);
+            u32(entry + ItemEntryNext, (uint32_t)-1);
+            continue;
+        }
+        u32(entry + ItemEntryHash, (uint32_t)keys[i]);
+        u32(entry + ItemEntryNext, (uint32_t)first);
+        u64(entry + ItemEntryValue, values[i]);
+        u32(slot, (uint32_t)i);
+    }
+    u64(at + ItemDictBuckets, guest + buckets);
+    u64(at + ItemDictEntries, guest + entries);
+    u32(at + ItemDictCount, (uint32_t)count);
+    return guest + at;
+}
+
+static uint64_t make_int_list(const int *values, int count) {
+    uint64_t at = take(0x20), array = take(ArrayData + (size_t)(count ? count : 1) * 4);
+    u32(array + ArrayCount, (uint32_t)count);
+    for (int i = 0; i < count; ++i) u32(array + ArrayData + (size_t)i * 4, (uint32_t)values[i]);
+    u64(at + ListArray, guest + array);
+    u32(at + ListCount, (uint32_t)count);
+    return guest + at;
+}
+
+/* The Items page and the quick items as published: names and counts in order,
+ * and nothing after them. */
+static void expect_items(const char *prefix, const char *const *names, const int *counts, int count, int slots) {
+    char key[40];
+    for (int k = 0; k < slots; ++k) {
+        int shown = k < count;
+        slot_key(key, prefix, k, ".show");
+        assert(num(key) == shown);
+        slot_key(key, prefix, k, ".name");
+        assert(same_text(txt(key), shown ? names[k] : ""));
+        slot_key(key, prefix, k, ".count");
+        assert(num(key) == (shown ? counts[k] : 0));
+    }
+}
+
+static void test_items(const EdenDsmodModuleApi *api, void *instance, const EdenDsmodHostApi *host,
+                       uint64_t user, uint64_t battle) {
+    item_row_count = 0;
+    item_row = 0;
+    assert(ItemContent + 8 <= 0x90 && ItemSave + 8 <= 0x90 && ItemRow + 8 <= 0x90);
+    /* no item list yet: nothing shown, the page says so */
+    u64(user + OwnedItems, 0);
+    u64(user + ItemSortIds, 0);
+    run(api, instance, host, ItemPeriod);
+    assert(num("items.on") == 1 && num("inv.total") == 0 && num("inv.none") == 1 && num("item.none") == 1);
+    assert(!num("inv.0.show") && !num("item.0.show") && !num("hud.magic"));
+    /* the owned items in the dictionary's order: a weapon (no Item row), one with
+     * a count of 0, a freed entry, and 11 and 25 sharing a bucket (25 % 7 == 11 % 7) */
+    const int keys[] = {11, 12, 13, 14, 15, 16, 18, 25};
+    const uint64_t values[] = {
+        make_item("MSG_ITM_1", 5, 1), make_item("MSG_ITM_5", 1, 0), make_item("MSG_ITM_2", 0, 1),
+        make_item("MSG_ITM_3", 3, 1), make_item("MSG_ITM_4", 2, 1), make_item("MSG_ITM_6", 1, 1), 0,
+        make_item("MSG_ITM_7", 7, 1),
+    };
+    uint64_t dictionary = make_item_dictionary(keys, values, 8);
+    {   /* the freed entry still points at an item (a stale value): it is skipped all the same */
+        uint64_t entries = pointer(host, dictionary + ItemDictEntries) - guest;
+        u64(entries + ArrayData + 6 * ItemEntrySize + ItemEntryValue, make_item("MSG_ITM_2", 4, 1));
+    }
+    /* the game's order: 14 first, then the weapon, the empty one, an id not
+     * owned, 11, 14 again, and 25 (11 comes after it in their shared bucket's chain) */
+    const int order[] = {14, 12, 13, 99, 11, 14, 25};
+    uint64_t list = make_int_list(order, 7);
+    u64(user + OwnedItems, dictionary);
+    u64(user + ItemSortIds, list);
+    /* the list is read every ItemPeriod samples: the next reading comes within
+     * that many, and from then on every ItemPeriod samples exactly */
+    for (int waited = 0; !num("inv.total"); ++waited) {
+        assert(waited < ItemPeriod);
+        run(api, instance, host, 1);
+    }
+    {
+        static const char *const names[] = {"Ember Vial", "Arden Blade", "Mint Salve", "Corr Tea", "Lantern Oil",
+                                            "Tobin Charm"};
+        static const int counts[] = {3, 1, 5, 7, 2, 1};
+        expect_items("inv.", names, counts, 6, InvSlots);
+        assert(num("inv.total") == 6 && !num("inv.none") && !num("inv.more") && !num("inv.extra"));
+        /* quick items: the first four that are items, the weapon left out */
+        static const char *const quick[] = {"Ember Vial", "Mint Salve", "Corr Tea", "Lantern Oil"};
+        static const int quick_counts[] = {3, 5, 7, 2};
+        expect_items("item.", quick, quick_counts, 4, QuickSlots);
+        assert(!num("item.none") && !published("inv.40.show") && !published("item.4.show"));
+    }
+    /* a count goes down (an item used): seen at the next reading, ItemPeriod
+     * samples after the last one, not before */
+    uint64_t vial_save = pointer(host, values[3] + ItemSave) - guest;
+    u32(vial_save + ItemCount, 1);
+    for (int sample = 0; sample < ItemPeriod - 1; ++sample) {
+        /* The real runtime starts each tick without the previous inventory values. */
+        record_number("inv.0.count", 0);
+        record_number("inv.0.show", 0);
+        record_text("item.0.name", "");
+        run(api, instance, host, 1);
+        assert(num("inv.0.show") && num("inv.0.count") == 3 &&
+               same_text(txt("item.0.name"), "Ember Vial"));
+    }
+    run(api, instance, host, 1);
+    assert(num("inv.0.count") == 1 && num("item.0.count") == 1);
+    /* used up: gone from both lists, the rest move up */
+    u32(vial_save + ItemCount, 0);
+    run(api, instance, host, ItemPeriod);
+    assert(same_text(txt("inv.0.name"), "Arden Blade") && same_text(txt("item.0.name"), "Mint Salve") &&
+           num("inv.total") == 5 && same_text(txt("item.3.name"), "Tobin Charm"));
+    u32(vial_save + ItemCount, 3);
+    /* a broken item (no save record) and one whose name is not in the message
+     * table: both left out, the rest still shown */
+    {
+        uint64_t nameless = make_item("MSG_NOT_THERE", 4, 1), broken = make_item("MSG_ITM_2", 4, 1);
+        uint64_t garbage = make_item("MSG_ITM_4", 70000, 1);   /* no count the game would keep */
+        u64(broken - guest + ItemSave, 0);
+        const int odd_keys[] = {11, 12, 13, 14, 15}, odd_order[] = {13, 12, 15, 14, 11};
+        const uint64_t odd_values[] = {values[0], broken, nameless, values[3], garbage};
+        u64(user + OwnedItems, make_item_dictionary(odd_keys, odd_values, 5));
+        u64(user + ItemSortIds, make_int_list(odd_order, 5));
+        run(api, instance, host, ItemPeriod);
+        static const char *const names[] = {"Ember Vial", "Mint Salve"};
+        static const int counts[] = {3, 5};
+        expect_items("inv.", names, counts, 2, InvSlots);
+        expect_items("item.", names, counts, 2, QuickSlots);
+    }
+    /* a bucket chain that loops back on itself: the look-up gives up after
+     * ItemProbes steps, the reading ends, and what was found stays */
+    {
+        const int loop_keys[] = {11, 18}, loop_order[] = {4, 18};   /* 4, 11 and 18 share a bucket */
+        const uint64_t loop_values[] = {values[0], values[3]};
+        uint64_t loop = make_item_dictionary(loop_keys, loop_values, 2);
+        uint64_t entries = pointer(host, loop + ItemDictEntries) - guest;
+        u32(entries + ArrayData + 1 * ItemEntrySize + ItemEntryNext, 1);
+        u64(user + OwnedItems, loop);
+        u64(user + ItemSortIds, make_int_list(loop_order, 2));
+        run(api, instance, host, ItemPeriod);
+        static const char *const names[] = {"Ember Vial", "Mint Salve"};
+        static const int counts[] = {3, 5};
+        expect_items("inv.", names, counts, 2, InvSlots);
+    }
+    /* a dictionary that counts more entries than its array holds: the items
+     * found through the order list stay, the rest of it is not walked */
+    {
+        const int short_keys[] = {11, 14, 40}, short_order[] = {14};
+        const uint64_t short_values[] = {values[0], values[3], values[4]};
+        uint64_t odd = make_item_dictionary(short_keys, short_values, 3);
+        u32(pointer(host, odd + ItemDictEntries) - guest + ArrayCount, 2);   /* the third entry is past the array */
+        u64(user + OwnedItems, odd);
+        u64(user + ItemSortIds, make_int_list(short_order, 1));
+        run(api, instance, host, ItemPeriod);
+        assert(num("inv.total") == 1 && same_text(txt("inv.0.name"), "Ember Vial") && !num("inv.1.show"));
+    }
+    /* broken pointers: an unreadable entries array and an odd dictionary
+     * address publish nothing */
+    {
+        uint64_t bad = take(0x40);
+        memcpy(memory + bad, memory + (dictionary - guest), 0x40);
+        u64(bad + ItemDictEntries, UINT64_C(0x7ff000000000));
+        u64(user + OwnedItems, guest + bad);
+        u64(user + ItemSortIds, list);
+        run(api, instance, host, ItemPeriod);
+        assert(num("inv.total") == 0 && num("inv.none") == 1 && !num("inv.0.show") && num("item.none") == 1);
+        u64(user + OwnedItems, dictionary + 4);
+        run(api, instance, host, ItemPeriod);
+        assert(num("inv.total") == 0 && !num("item.0.show"));
+    }
+    /* caps: 45 items show the first InvSlots and count the rest; a sort list
+     * longer than ItemOrderCap is read that far, the rest come in the
+     * dictionary's order */
+    {
+        enum { Many = 45, Ids = 276 };    /* the plan's cap: the first 256 ids are read */
+        static int many_keys[Many], long_order[Ids];
+        static uint64_t many_values[Many];
+        for (int i = 0; i < Many; ++i) {
+            many_keys[i] = 100 + i;
+            many_values[i] = make_item(i == 0 ? "MSG_ITM_1" : i == 1 ? "MSG_ITM_4" : "MSG_ITM_6", i + 1, 1);
+        }
+        for (int i = 0; i < Ids; ++i) long_order[i] = 1000 + i;   /* none of these is owned */
+        long_order[3] = 101;                                      /* read: Lantern Oil first */
+        long_order[261] = 144;                                    /* past the cap: not first */
+        uint64_t many = make_item_dictionary(many_keys, many_values, Many);
+        u64(user + OwnedItems, many);
+        u64(user + ItemSortIds, make_int_list(long_order, Ids));
+        run(api, instance, host, ItemPeriod);
+        assert(num("inv.total") == Many && num("inv.more") == 1 && num("inv.extra") == Many - InvSlots);
+        assert(same_text(txt("inv.0.name"), "Lantern Oil") && num("inv.0.count") == 2);
+        assert(same_text(txt("inv.1.name"), "Mint Salve") && num("inv.1.count") == 1);   /* then 100, 102, ... */
+        assert(num("inv.2.count") == 3 && num("inv.39.show") == 1 && num("inv.39.count") == 40);
+        assert(!published("inv.40.show") && num("item.3.count") == 4 && same_text(txt("item.0.name"), "Lantern Oil"));
+        /* exactly InvSlots items: all on the page, none "more" */
+        u32(many - guest + ItemDictCount, InvSlots);
+        run(api, instance, host, ItemPeriod);
+        assert(num("inv.total") == InvSlots && !num("inv.more") && !num("inv.extra") && num("inv.39.show") == 1);
+    }
+    /* only a weapon: on the page, but no quick item */
+    {
+        const int blade_key[] = {12};
+        const uint64_t blade[] = {values[1]};
+        u64(user + OwnedItems, make_item_dictionary(blade_key, blade, 1));
+        u64(user + ItemSortIds, 0);
+        run(api, instance, host, ItemPeriod);
+        assert(num("inv.total") == 1 && same_text(txt("inv.0.name"), "Arden Blade") && num("item.none") == 1 &&
+               !num("item.0.show") && !num("inv.none"));
+    }
+    /* in a fight the HUD's magic panel makes room for the quick items */
+    u64(user + OwnedItems, dictionary);
+    u64(user + ItemSortIds, list);
+    u32(battle + BattleActive, 1);
+    run(api, instance, host, 1);
+    assert(num("hud.magic") == 2 && num("battle.active") == 1);
+    u32(battle + BattleActive, 0);
+    run(api, instance, host, ItemPeriod);
+    assert(!num("hud.magic") && same_text(txt("inv.0.name"), "Ember Vial"));
+    u64(user + OwnedItems, 0);
+    u64(user + ItemSortIds, 0);
+    run(api, instance, host, ItemPeriod);
+    assert(num("inv.none") == 1);
+}
+#else
+/* Built without the item list: no item.* or inv.* value, and the HUD keeps its
+ * magic panel in a fight. */
+static void test_items(const EdenDsmodModuleApi *api, void *instance, const EdenDsmodHostApi *host,
+                       uint64_t user, uint64_t battle) {
+    (void)user;
+    run(api, instance, host, ItemPeriod);
+    assert(!num("items.on") && !num("hud.magic"));
+    u32(battle + BattleActive, 1);
+    run(api, instance, host, 1);
+    assert(num("hud.magic") == (FEATURE_ENEMIES ? 1 : 0));
+    u32(battle + BattleActive, 0);
+    run(api, instance, host, 1);
+    for (int i = 0; i < store_count; ++i)
+        assert(strncmp(store[i].name, "inv.", 4) && strncmp(store[i].name, "item.", 5));
+}
+#endif
+
 static void test_extras(const EdenDsmodModuleApi *api, void *instance, const EdenDsmodHostApi *host,
                         int bias) {
     const uint64_t user = 0x500, battle = 0x600, ui = 0x700, monitor = 0x800, member = 0x1000;
@@ -746,6 +1550,7 @@ static void test_extras(const EdenDsmodModuleApi *api, void *instance, const Ede
     wrong_dimensions = 0;
     details_flag = theme_flag = zoom_flag = 0;
     memset(memory + HeapStart, 0, sizeof(memory) - HeapStart);
+    test_ui_atlas(instance, host);
 
     /* message table */
     static const char *const messages[] = {
@@ -754,6 +1559,9 @@ static void test_extras(const EdenDsmodModuleApi *api, void *instance, const Ede
         "MSG_MON_NAME_9", "Iron Warden", "MSG_MON_NAME_10", "Raider", "MSG_MON_NAME_11", "Imp",
         "MSG_MON_NAME_12", "Shade", "MSG_MAP_TITLE_1", "Glass Spire 1F", "MSG_MAP_TITLE_2", "Glass Spire 2F",
         "None", "Never shown", "MSG_MAP_EMPTY", "", "MSG_SHIP", "Ship", "MSG_CANOE", "Canoe",
+        /* made-up item names for the item list */
+        "MSG_ITM_1", "Mint Salve", "MSG_ITM_2", "Clear Drop", "MSG_ITM_3", "Ember Vial", "MSG_ITM_4", "Lantern Oil",
+        "MSG_ITM_5", "Arden Blade", "MSG_ITM_6", "Tobin Charm", "MSG_ITM_7", "Corr Tea",
     };
     uint64_t manager = take(0x60);
     u64(ClassMessage + StaticFields, guest + ClassMessage + 0x40);
@@ -781,9 +1589,13 @@ static void test_extras(const EdenDsmodModuleApi *api, void *instance, const Ede
     run(api, instance, host, 1);
     assert(same_text(txt("party.0.status"), "Poison, Sleep") && num("party.0.ailing") == 1);
     assert(num("party.0.low") == 1 && !num("party.0.ok") && !num("party.0.ko") && hp == 10);
+    /* the field's hints: low HP first, then the first ailment */
+    assert(num("hint.count") == 2 && hint_line("Ada low HP 10 / 40") == 0 && line_kind("hint.", 0) == 2 &&
+           hint_line("Ada: Poison") == 1 && line_kind("hint.", 1) == 1 && !num("party.0.status_ok"));
     u32(member + CurrentHp, 11);          /* 11 of 40 is above a quarter */
     run(api, instance, host, 1);
     assert(num("party.0.ok") == 1 && !num("party.0.low"));
+    assert(num("hint.count") == 1 && hint_line("Ada: Poison") == 0);
     /* one ailment cured, then all of them */
     u32((ailment_list - guest) + ListCount, 1);
     run(api, instance, host, 1);
@@ -798,6 +1610,8 @@ static void test_extras(const EdenDsmodModuleApi *api, void *instance, const Ede
     run(api, instance, host, 1);
     assert(num("party.0.ko") == 1 && !num("party.0.low") && !num("party.0.ok"));
     assert(same_text(txt("party.0.status"), "KO"));
+    /* KO is said once: not as low HP, not as an ailment; outside a fight it adds no log line */
+    assert(num("hint.count") == 1 && hint_line("Ada KO") == 0 && line_kind("hint.", 0) == 2 && !num("clog.count"));
     u64(member + ConditionList, 0);
     run(api, instance, host, 1);
     assert(num("party.0.ko") == 1 && same_text(txt("party.0.status"), "KO"));
@@ -843,6 +1657,19 @@ static void test_extras(const EdenDsmodModuleApi *api, void *instance, const Ede
     u64(member + MpCountAdd, make_resistances(spare_charges, 1));
     run(api, instance, host, InfoPeriod);
     assert(same_text(txt("party.0.mp"), SpellCharges ? "Spells 3-0-0" : "MP 50 / 50"));
+    /* the same charges per level for the HUD's cells: level 1 has 3 of 4 left, level 2
+     * none of 2, level 3 none of 1 (the spare table's), level 4 none to cast */
+    if (SpellCharges) {
+        assert(num("party.0.ch.0.n") == 3 && num("party.0.ch.0.max") == 4 && num("party.0.ch.0.left") == 1 &&
+               !num("party.0.ch.0.out"));
+        assert(num("party.0.ch.1.n") == 0 && num("party.0.ch.1.max") == 2 && num("party.0.ch.1.out") == 1 &&
+               !num("party.0.ch.1.left") && num("party.0.ch.2.max") == 1 && num("party.0.ch.2.out") == 1);
+        assert(!num("party.0.ch.3.max") && !num("party.0.ch.3.left") && !num("party.0.ch.3.out") &&
+               num("party.0.casts") == 1 && !num("party.0.mp_bar") && !num("party.1.casts") && !num("party.0.nocast"));
+    } else {
+        assert(!published("party.0.ch.0.n") && !published("party.0.casts"));
+        assert(num("party.0.mp_bar") == 1 && num("party.0.mp_now") == 50 && num("party.0.mp_most") == 50);
+    }
     u64(member + MpCountBase, 0);
     u64(member + MpCountAdd, 0);
     u64(member + MpCounts, 0);
@@ -851,6 +1678,7 @@ static void test_extras(const EdenDsmodModuleApi *api, void *instance, const Ede
     u32(stats + AddMaxMp, 0);
     run(api, instance, host, InfoPeriod);
     assert(!num("party.0.mp_show"));      /* no MP at all: no line */
+    assert(!num("party.0.mp_bar") && num("party.0.mp_most") == 1 && (!SpellCharges || !num("party.0.casts")));
     u32(0xa00 + ListCount, 0);            /* member gone: level and MP go with them */
     run(api, instance, host, InfoPeriod);
     assert(!num("party.0.level_show") && !num("party.0.mp_show"));
@@ -863,8 +1691,10 @@ static void test_extras(const EdenDsmodModuleApi *api, void *instance, const Ede
     u32(member + TempLevel, 13);          /* level 13 -> 14 while in the party */
     run(api, instance, host, InfoPeriod);
     assert(num("party.0.levelup") == HasLevels && num("party.0.level") == (HasLevels ? 14 : 0));
+    assert(HasLevels ? hint_line("Ada level up") == 0 && line_kind("hint.", 0) == 3 : !num("hint.count"));
+    assert(HasLevels ? same_text(txt("party.0.lvline"), "Lv 14") : !published("party.0.lvline"));
     run(api, instance, host, LevelUpTicks);
-    assert(!num("party.0.levelup"));      /* the flash ends on its own */
+    assert(!num("party.0.levelup") && !num("hint.count"));   /* the flash ends on its own */
     u32(member + TempLevel, 12);
     run(api, instance, host, InfoPeriod);
     assert(!num("party.0.levelup"));      /* a level going down is not announced */
@@ -879,9 +1709,13 @@ static void test_extras(const EdenDsmodModuleApi *api, void *instance, const Ede
     u64(user + UserSave, guest + record);
     run(api, instance, host, 1);
     assert(num("info.show") == 1 && same_text(txt("info.text"), "Gil 1234   Time 1:02"));
+    /* the footer's cells: gil with separators, the clock with seconds */
+    assert(num("foot.gil_show") == 1 && same_text(txt("foot.gil"), "1,234"));
+    assert(num("foot.time_show") == 1 && same_text(txt("foot.time"), "1:02:05"));
     u32(record + SaveGil, 1200);
     run(api, instance, host, 1);
     assert(same_text(txt("info.text"), "Gil 1200 (-34)   Time 1:02"));   /* the change shows for a moment */
+    assert(same_text(txt("foot.gil"), "1,200"));   /* the footer shows the amount only */
     u32(record + SaveGil, 1250);
     run(api, instance, host, 1);
     assert(same_text(txt("info.text"), "Gil 1250 (+50)   Time 1:02"));
@@ -891,16 +1725,46 @@ static void test_extras(const EdenDsmodModuleApi *api, void *instance, const Ede
     u32(record + SaveGil, (uint32_t)-5);  /* nonsense values are left out, not shown */
     run(api, instance, host, 1);
     assert(same_text(txt("info.text"), "Time 1:02"));
+    assert(!num("foot.gil_show") && same_text(txt("foot.gil"), "") && num("foot.time_show") == 1);
     u32(record + SaveGil, 1200);
     run(api, instance, host, 1);          /* a value after none is not a change */
     assert(same_text(txt("info.text"), "Gil 1200   Time 1:02"));
+    {   /* separators at every third digit; the clock past ten hours and at a minute's edge */
+        static const struct { int gil; const char *text; } grouped[] = {
+            {0, "0"}, {999, "999"}, {1000, "1,000"}, {12345, "12,345"}, {999999, "999,999"},
+            {1000000, "1,000,000"}, {99999999, "99,999,999"},
+        };
+        for (size_t i = 0; i < sizeof(grouped) / sizeof(*grouped); ++i) {
+            u32(record + SaveGil, (uint32_t)grouped[i].gil);
+            run(api, instance, host, 1);
+            assert(same_text(txt("foot.gil"), grouped[i].text));
+        }
+        double later = 36.0 * 3600 + 9 * 60 + 59.9;   /* 36 h 9 min 59.9 s: seconds are cut, not rounded */
+        put(record + SavePlayTime, &later, sizeof(later));
+        run(api, instance, host, 1);
+        assert(same_text(txt("foot.time"), "36:09:59"));
+        double none = -1.0;                 /* a nonsense time is left out */
+        put(record + SavePlayTime, &none, sizeof(none));
+        run(api, instance, host, 1);
+        assert(!num("foot.time_show") && same_text(txt("foot.time"), ""));
+        put(record + SavePlayTime, &played, sizeof(played));
+        u32(record + SaveGil, 1200);
+        run(api, instance, host, GilTicks + 1);
+        assert(same_text(txt("info.text"), "Gil 1200   Time 1:02") && same_text(txt("foot.time"), "1:02:05"));
+    }
 
     /* ---- theme: the saved switch, kept inside the known themes ---- */
     assert(num("theme") == 0);
     theme_flag = 2;
     run(api, instance, host, 1);
     assert(num("theme") == 2);
+    theme_flag = 9;                       /* Battle HUD, the tenth theme */
+    run(api, instance, host, 1);
+    assert(ThemeCount == 10 && num("theme") == 9);
     theme_flag = ThemeCount;
+    run(api, instance, host, 1);
+    assert(num("theme") == 0);
+    theme_flag = -1;
     run(api, instance, host, 1);
     assert(num("theme") == 0);
     theme_flag = 0;
@@ -909,9 +1773,12 @@ static void test_extras(const EdenDsmodModuleApi *api, void *instance, const Ede
     int battles_before = (int)num("session.battles"), defeated_before = (int)num("session.defeated");
     int64_t dealt_before = num("stats.dealt"), taken_before = num("stats.taken"), gil_before = num("stats.gil");
     assert(!num("battle.summary_show") && !num("battle.reward_show"));
+    assert(!num("foot.exp_show") && !num("foot.exp_last") && same_text(txt("foot.exp"), ""));
     foe_exp = foe_gil = 6;
+    foe_art_asset = enemy_art[0].asset;
     FakeFoe goblin_a = make_enemy("MSG_MON_NAME_1", 8, 8);
     FakeFoe goblin_b = make_enemy("MSG_MON_NAME_1", 8, 8);
+    foe_art_asset = 0;
     foe_exp = 24;
     foe_gil = 30;
     foe_level = 5;
@@ -951,6 +1818,10 @@ static void test_extras(const EdenDsmodModuleApi *api, void *instance, const Ede
     assert(num("enemy.0.bar") == 8 * 64 && num("enemy.0.bar_max") == 8 * 64 && num("enemy.2.bar") == 20 * 64);
     assert(num("party.0.bar") == 25 * 64 && num("party.0.bar_max") == num("party.0.max_hp") * 64);
     assert(same_text(txt("battle.stats"), "Time 0:00   Dealt 0   Taken 0") && !num("recap.show"));
+    /* EXP in the footer is a detail: hidden in a fight while details are off */
+    assert(!num("foot.exp_show") && !num("foot.exp_last") && same_text(txt("foot.exp"), ""));
+    /* an ordinary opening: no chip text, and no claim either way about running */
+    assert(!num("chip.opening_show") && same_text(txt("chip.opening"), "") && !num("chip.no_escape"));
 
     /* damage, then death of one of two enemies with the same name */
     u32(goblin_b.parameter + CurrentHp, 3);
@@ -1074,6 +1945,10 @@ static void test_extras(const EdenDsmodModuleApi *api, void *instance, const Ede
     assert(num("battle.details") == 1 && num("enemy.2.note_show") == 1);
     assert(num("battle.reward_show") == 1 && same_text(txt("battle.reward"),
            HasLevels ? "Enemies carry 36 EXP, 42 gil" : "Enemies carry 42 gil"));
+    /* with details on: only the defeated goblin's 6 EXP counts, also after the game
+     * dropped it from its list; a game without levels has no EXP cell */
+    assert(num("foot.exp_show") == HasLevels && !num("foot.exp_last") &&
+           same_text(txt("foot.exp"), HasLevels ? "+6" : ""));
     assert(same_text(txt("enemy.2.note"), "Poison   Lv 5   Atk 12   Def 4   Weak: Fire   Resists: Lightning, Earth (absorbs)"));
     assert(!num("enemy.1.note_show") && !num("enemy.0.note_show"));
     u64(wolf.parameter + ConditionList, 0);
@@ -1083,6 +1958,7 @@ static void test_extras(const EdenDsmodModuleApi *api, void *instance, const Ede
     run(api, instance, host, 1);
     assert(!num("enemy.2.note_show") && !num("battle.details"));
     assert(same_text(txt("info.text"), "Gil 1200   Time 1:02"));   /* gil line stays live in battle */
+    assert(!num("foot.exp_show"));
 
     /* ---- battle exit, then a new encounter ---- */
     u32(battle + BattleActive, 0);
@@ -1090,6 +1966,9 @@ static void test_extras(const EdenDsmodModuleApi *api, void *instance, const Ede
     assert(!num("battle.active") && !num("battle.enemies"));
     assert(!num("battle.summary_show") && !num("battle.reward_show") && !num("enemy.1.fine"));
     assert(num("hist.0.show") == 1 && same_text(txt("hist.0.text"), "0:02   Dealt 14   Taken 6"));
+    /* after the fight the footer shows its EXP as LAST EXP, details on or off */
+    assert(num("foot.exp_show") == HasLevels && num("foot.exp_last") == HasLevels &&
+           same_text(txt("foot.exp"), HasLevels ? "+6" : ""));
     /* the recap takes the session line's place for a while, with the gil gained */
     assert(num("recap.show") == 1 && !num("session.show") && same_text(txt("recap.text"), "Last fight 0:02"));
     u32(record + SaveGil, 1218);
@@ -1119,8 +1998,18 @@ static void test_extras(const EdenDsmodModuleApi *api, void *instance, const Ede
     assert(num("session.battles") == battles_before + 2 && !num("enemy.0.hurt") && !num("enemy.0.healed"));
     assert(same_text(txt("battle.summary"), "Left 2 of 2   Total HP 105 / 105"));
     assert(same_text(txt("battle.stats"), "Time 0:00   Dealt 0   Taken 0") && !num("recap.show"));
+    /* a new fight starts its EXP from nothing: none defeated yet */
+    assert(!num("foot.exp_show") && !num("foot.exp_last"));
+    details_flag = 1;
+    run(api, instance, host, 1);
+    assert(num("foot.exp_show") == HasLevels && same_text(txt("foot.exp"), HasLevels ? "+0" : ""));
+    details_flag = 0;
+    run(api, instance, host, 1);
     /* enemy log: one row per kind, in the order met; the nameless one is listed as "Enemy" */
     assert(!num("log.none") && same_text(txt("log.0.name"), "Goblin") && same_text(txt("log.1.name"), "Wolf"));
+    char goblin_art[32];
+    art_key(goblin_art, enemy_art[0].texture);
+    assert(num("log.0.art_show") && same_text(txt("log.0.art"), goblin_art));
     assert(same_text(txt("log.0.line"), "HP 8   Met 2   Defeated 1"));   /* two goblins met, one killed */
     assert(same_text(txt("log.1.line"), "HP 20   Met 1   Defeated 0") && !num("log.1.extra_show"));
     assert(same_text(txt("log.2.name"), "Ogre") && same_text(txt("log.2.line"), "HP 100   Met 1   Defeated 0"));
@@ -1297,10 +2186,29 @@ static void test_extras(const EdenDsmodModuleApi *api, void *instance, const Ede
     run(api, instance, host, 2);
     assert(num("landmark.near") == 1 && same_text(txt("landmark.name"), "Brightwater"));
     assert(num("landmark.shops_known") == 1 && same_text(txt("landmark.shops"), "Inn, Weapons"));
+    /* the header's area line on the world map: the map and the place stood by */
+    assert(num("hud.area_show") == 1 && same_text(txt("hud.area"), "World map - Brightwater"));
+    /* the game names no battle area: a fight keeps the line it started with, though
+     * the world map's places are cleared for it */
+    u32(battle + BattleActive, 1);
+    run(api, instance, host, 1);
+    assert(!num("landmark.near") && same_text(txt("hud.area"), "World map - Brightwater"));
+    u32(battle + BattleActive, 0);
+    for (int waited = 0; !num("landmark.near") && waited < 400; ++waited) run(api, instance, host, 1);
+    assert(num("landmark.near") == 1 && same_text(txt("hud.area"), "World map - Brightwater"));
     assert(num("landmark.chests_known") == 1 && same_text(txt("landmark.chests"), "Chests 2 / 5"));
+    assert(hint_line("3 chests not opened here") >= 0);
     u32((points[0] - guest) + PointTreasure + TreasureValue, 3);   /* a chest is opened */
     run(api, instance, host, LandmarkPeriod + 1);
-    assert(same_text(txt("landmark.chests"), "Chests 3 / 5"));
+    assert(same_text(txt("landmark.chests"), "Chests 3 / 5") && hint_line("2 chests not opened here") >= 0);
+    u32((points[0] - guest) + PointTreasure + TreasureValue, 4);
+    run(api, instance, host, LandmarkPeriod + 1);
+    assert(hint_line("1 chest not opened here") >= 0);
+    u32((points[0] - guest) + PointTreasure + TreasureValue, 5);   /* all opened: no line */
+    run(api, instance, host, LandmarkPeriod + 1);
+    assert(!num("hint.count") && num("hint.none") == 1);
+    u32((points[0] - guest) + PointTreasure + TreasureValue, 3);
+    run(api, instance, host, LandmarkPeriod + 1);
     u32((points[0] - guest) + PointTreasure + TreasureMax, 0);     /* a place with no chests: no line */
     run(api, instance, host, LandmarkPeriod + 1);
     assert(!num("landmark.chests_known"));
@@ -1386,6 +2294,7 @@ static void test_extras(const EdenDsmodModuleApi *api, void *instance, const Ede
     run(api, instance, host, 2);
     assert(num("landmark.near") == 1 && same_text(txt("landmark.name"), "Ship"));
     assert(!num("landmark.shops_known") && !num("landmark.chests_known"));
+    assert(same_text(txt("hud.area"), "World map"));   /* a vehicle is not an area */
     put(monitor + MonitorPosition, world_spot, sizeof(world_spot));
     run(api, instance, host, 2);
     assert(same_text(txt("landmark.name"), "Brightwater") && num("landmark.chests_known") == 1);
@@ -1595,9 +2504,20 @@ static void test_extras(const EdenDsmodModuleApi *api, void *instance, const Ede
     u32(lot + LotCounter, 14);
     run(api, instance, host, 1);
     assert(num("encounter.show") == 1 && num("encounter.value") == 14 && num("encounter.max") == 40);
+    assert(hint_line("Danger high") < 0);
+    u32(lot + LotCounter, 30);                    /* three quarters exactly is not high */
+    run(api, instance, host, 1);
+    assert(hint_line("Danger high") < 0);
+    u32(lot + LotCounter, 31);
+    run(api, instance, host, 1);
+    assert(hint_line("Danger high") >= 0 && line_kind("hint.", hint_line("Danger high")) == 1);
+    details_flag = 0;                             /* a detail: gone with the switch */
+    run(api, instance, host, 1);
+    assert(hint_line("Danger high") < 0);
+    details_flag = 1;
     u32(lot + LotCounter, 55);
     run(api, instance, host, 1);
-    assert(num("encounter.value") == 40);
+    assert(num("encounter.value") == 40 && hint_line("Danger high") >= 0);
     u32(lot + LotTarget, 90);                     /* a target kept from another map is still the target */
     run(api, instance, host, 1);
     assert(num("encounter.show") == 1 && num("encounter.max") == 90 && num("encounter.value") == 55);
@@ -1621,6 +2541,7 @@ static void test_extras(const EdenDsmodModuleApi *api, void *instance, const Ede
     run(api, instance, host, LandmarkPeriod + 1);  /* a pointer that appears later is found at the next try */
     assert(num("map.title_show") == 1 && num("map.title_or_battle") == 1 &&
            same_text(txt("map.title"), "Glass Spire 1F"));
+    assert(num("hud.area_show") == 1 && same_text(txt("hud.area"), "Glass Spire 1F"));
     /* the same map is not read again: a changed row shows nothing new */
     u64((first_floor - guest) + MasterStrings, make_array((uint64_t[]){make_string("a"), make_string("b"),
         make_string("MSG_MAP_TITLE_2")}, 3));
@@ -1630,6 +2551,7 @@ static void test_extras(const EdenDsmodModuleApi *api, void *instance, const Ede
     u32(user + MapId, 50);
     run(api, instance, host, LandmarkPeriod * 2);
     assert(!num("map.title_show") && same_text(txt("map.title"), ""));
+    assert(!num("hud.area_show") && same_text(txt("hud.area"), ""));   /* never the old map's name */
     u64(model + MapModelMaster, second_floor);     /* now the game has set the new map up */
     run(api, instance, host, LandmarkPeriod + 1);
     assert(num("map.title_show") == 1 && same_text(txt("map.title"), "Glass Spire 2F"));
@@ -1638,6 +2560,7 @@ static void test_extras(const EdenDsmodModuleApi *api, void *instance, const Ede
     u32(battle + BattleActive, 1);
     run(api, instance, host, 1);
     assert(!num("map.title_show") && num("map.title_or_battle") == 1);
+    assert(num("hud.area_show") == 1 && same_text(txt("hud.area"), "Glass Spire 2F"));   /* kept in the fight */
     u32(battle + BattleActive, 0);
     run(api, instance, host, 1);
     assert(num("map.title_show") == 1 && same_text(txt("map.title"), "Glass Spire 2F"));
@@ -1687,7 +2610,7 @@ static void test_extras(const EdenDsmodModuleApi *api, void *instance, const Ede
      * the old map's row is still in place: that row is not the new title */
     u32(0xa00 + ListCount, 0);
     run(api, instance, host, 2);
-    assert(!num("party.ready") && !num("map.title_show"));
+    assert(!num("party.ready") && !num("map.title_show") && !num("hud.area_show"));
     u32(user + MapId, 65);
     run(api, instance, host, 2);
     u32(0xa00 + ListCount, 1);
@@ -1712,16 +2635,36 @@ static void test_extras(const EdenDsmodModuleApi *api, void *instance, const Ede
     u32(battle + BattleActive, 1);
     run(api, instance, host, 2);
     assert(num("battle.opening_show") == 1 && same_text(txt("battle.opening"), "Back attack   No escape"));
+    assert(num("chip.opening_show") == 1 && same_text(txt("chip.opening"), "Back attack") && num("chip.no_escape") == 1);
     assert(!num("encounter.show"));
+    {   /* every opening the game names has a short chip name */
+        static const struct { int kind; const char *chip; } openings[] = {
+            {OpeningFirst, "Preemptive"}, {OpeningBack, "Back attack"}, {OpeningEnemyFirst, "Enemy first"},
+            {OpeningEnemySide, "Pincer"}, {OpeningSide, "Side attack"},
+        };
+        for (size_t i = 0; i < sizeof(openings) / sizeof(*openings); ++i) {
+            u32(pop + PopFixedState, (uint32_t)openings[i].kind);
+            run(api, instance, host, 1);
+            assert(num("chip.opening_show") == 1 && same_text(txt("chip.opening"), openings[i].chip));
+        }
+    }
     u32(pop + PopFixedState, 0);
     run(api, instance, host, 1);
     assert(same_text(txt("battle.opening"), "No escape"));
+    assert(!num("chip.opening_show") && same_text(txt("chip.opening"), "") && num("chip.no_escape") == 1);
     u32(battle + BattleEscapeType, 4);            /* only the enemies cannot run */
     run(api, instance, host, 1);
-    assert(!num("battle.opening_show"));
+    assert(!num("battle.opening_show") && !num("chip.no_escape"));
+    u32(battle + BattleEscapeType, EscapeAll);
+    u32(pop + PopFixedState, OpeningBack);
+    run(api, instance, host, 1);
+    assert(num("chip.no_escape") == 1);
     u32(battle + BattleActive, 0);
     run(api, instance, host, 1);
     assert(!num("battle.opening_show"));
+    assert(!num("chip.opening_show") && !num("chip.no_escape"));   /* the chips are for a fight only */
+    u32(battle + BattleEscapeType, 4);
+    u32(pop + PopFixedState, 0);
     assert(num("life.battles") == LifeBattles + num("session.battles") &&
            num("life.defeated") == LifeDefeated + num("session.defeated") &&
            num("life.dealt") == LifeDealt + num("stats.dealt") && num("life.minutes") >= LifeMinutes);
@@ -1854,12 +2797,19 @@ static void test_extras(const EdenDsmodModuleApi *api, void *instance, const Ede
     assert(num("party.0.pct") >= 0 && num("party.0.pct") <= 100);
     u32(0x1300 + SaveExp, 0);
 
+#if FEATURE_TARGET && FEATURE_FOESTATS && FEATURE_DETAILS && FEATURE_OPENING && FEATURE_STATUS
+    test_hud(api, instance, host, battle, info, member, pop, state, cursor);
+#endif
+
     test_town(api, instance, host, user, battle, monitor, controller);
     test_plain_map(api, instance, host, user, monitor);
+    test_items(api, instance, host, user, battle);
 
     printf("Passed extras (table layout %d): " STITCH_TEST_NAME "blink-free plain map, even marker speed, zoomed view, place info inside towns, encounter meter, battle opening, experience, saved totals, ailments and low HP, enemy HP with duplicate names, "
            "boss tag, party buffs, experience to next level, map title, vehicle markers, damage, death, hit numbers, gliding bars, low enemy HP, fight summary, fight clock, last-fight recap, level-up, session count and records, fight history, enemy log, rolling numbers, marker trail, world progress, gil change, enemy level, targeting, enemy ailments, details switch, battle exit, marker easing, "
-           "landmarks, unvisited places, chest counts, level and MP, spell charges, gil and play time, theme.\n", bias);
+           "landmarks, unvisited places, chest counts, level and MP, spell charges, gil and play time, theme, picture atlas, footer cells, area line, opening chips, "
+           "HUD focus card, enemy rows, element icons, combat log, hints, spell charge cells, fight numbers, "
+           "item list%s.\n", bias, FEATURE_ITEMS && FEATURE_ENEMIES ? "" : " (switched off)");
     if (!bias) {                          /* every name published, for the dashboard check */
         printf("Keys");
         for (int i = 0; i < store_count; ++i) printf(" %s", store[i].name);

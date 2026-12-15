@@ -12,12 +12,19 @@ typedef struct IdLabel { int id; const char *label; } IdLabel;
 typedef struct IdKind { int id; int kind; } IdKind;
 
 #include "extras_profile.h"
+#include "ui_art.h"
 
 /* build_all.py builds the tests once more with the vehicle markers switched
  * off, to prove that the module then publishes none of their values. */
 #ifdef FFPR_TEST_WITHOUT_VEHICLES
 #undef FEATURE_VEHICLES
 #define FEATURE_VEHICLES 0
+#endif
+/* ... and once with the item list switched off, which must then publish no
+ * item.* or inv.* value and leave the HUD on its magic panel. */
+#ifdef FFPR_TEST_WITHOUT_ITEMS
+#undef FEATURE_ITEMS
+#define FEATURE_ITEMS 0
 #endif
 
 enum {
@@ -35,6 +42,7 @@ enum {
 };
 
 typedef struct Foe {
+    int asset;
     uint64_t object;      /* BattleEnemyData address: one per enemy instance */
     uint64_t master;
     int hp, maximum, alive, targeted, letter;
@@ -43,9 +51,19 @@ typedef struct Foe {
     int exp, gil, level, attack, defense;
     int boss;             /* the game's own boss flag for this kind of enemy */
     int log;              /* this enemy's row in the session's enemy log, or -1 */
+    /* the same weaknesses and resistances as element numbers (1 Fire .. 9 Dark, see
+     * element_number) for the HUD's icons, and each resistance's kind (1 half,
+     * 2 none, 3 absorbs) */
+    int weak_element[4], resist_element[4], resist_kind[4], weak_count, resist_count;
     char name[NameBytes];
     char weak[TextBytes], resist[TextBytes], ailments[TextBytes], buffs[TextBytes];
 } Foe;
+
+/* The HUD page's derived lines: the combat log (newest first), the hints, the
+ * enemy rows beside the focus card, and the spell levels whose charges are shown. */
+enum { ClogSlots = 16, HintSlots = 4, FoeRows = 8, ChargeLevels = 8, LineBytes = 64 };
+/* how a combat log or hint line is coloured; one switch per kind is published */
+enum { KindInfo, KindWarn, KindBad, KindGood, KindMuted, KindCount };
 
 /* One kind of enemy met this session, for the Enemies page. */
 enum { LogSlots = 14, HistorySlots = 4, TrailSlots = 6 };
@@ -53,7 +71,7 @@ typedef struct LogEntry {
     char name[NameBytes];
     char weak[TextBytes], resist[TextBytes];
     int maximum, level, exp, gil, met, defeated;
-    int boss;
+    int boss, asset;
 } LogEntry;
 
 typedef struct Fight { int seconds, dealt, taken, gil; } Fight;
@@ -88,6 +106,10 @@ typedef struct Extras {
     int fight_ticks, dealt, taken, gil, gil_at_start;
     /* the fight that just ended, shown for a while on the field */
     int recap_ticks, recap_seconds, recap_gil_start;
+    /* EXP the enemies defeated so far in this fight carry, and the last fight's total */
+    int fight_exp, last_exp, last_exp_known;
+    /* the header's area line, kept through a fight */
+    char area[NameBytes + 16];
     /* a change in gil, shown beside it for a moment */
     int gil_seen, gil_last, gil_change, gil_ticks;
     /* session records, for the Stats page */
@@ -126,6 +148,21 @@ typedef struct Extras {
     char map_title[NameBytes];
     int title_map, title_done, title_wait;
     uint64_t title_master, title_stale, title_tick;
+    /* ---- for the HUD page ----
+     * the combat log: a ring of ClogSlots lines, emptied when a fight begins */
+    char clog_text[ClogSlots][LineBytes];
+    int clog_kind[ClogSlots], clog_head, clog_count;
+    /* each party slot as last seen: name, HP, KO, first ailment, and the HP change
+     * of this sample (for the combat log) */
+    int member_present[8], member_hp[8], member_max[8], member_ko[8], member_ko_before[8], member_change[8];
+    char member_name[8][NameBytes], member_ailment[8][TextBytes];
+    /* spell charges left and most per spell level (I, III), or MP now and most */
+    int info_charges[8][ChargeLevels], info_charge_max[8][ChargeLevels], info_mp_now[8], info_mp_most[8];
+    /* facts the hints use: the game bars running, the encounter meter, the chests here */
+    int no_escape, danger_show, danger_value, danger_most, chests_have, chests_most;
+    /* samples until the item list is read again (0: read it in this sample) */
+    int item_wait;
+    uint64_t item_user;
 } Extras;
 
 /* With the enemy list on screen the map panel needs no "In battle" text. */
@@ -177,6 +214,47 @@ static int text_number(char *out, int used, int capacity, int64_t value) {
     return used;
 }
 
+static void art_key(char key[32], int index) {
+    key[0] = 0;
+    if (index >= 0) text_number(key, text_append(key, 0, 32, ART_KEY), 32, index);
+}
+
+static void publish_party_art(const EdenDsmodHostApi *host, int slot, uint64_t save) {
+    char key[32];
+    art_key(key, party_art_index(host, save));
+    slot_number(host, "party.", slot, ".art_show", key[0] != 0);
+    slot_text(host, "party.", slot, ".art", key);
+}
+
+/* A number with thousands separators: 12480 -> "12,480". */
+static int text_grouped(char *out, int used, int capacity, int64_t value) {
+    char digits[24];
+    int count = text_number(digits, 0, (int)sizeof(digits), value);
+    for (int i = 0; i < count; ++i) {
+        if (i && (count - i) % 3 == 0) used = text_append(out, used, capacity, ",");
+        char one[2] = {digits[i], 0};
+        used = text_append(out, used, capacity, one);
+    }
+    return used;
+}
+
+/* ---- the companion's own pictures ------------------------------------------
+ * One atlas (ui_art.h), built on first request and then only copied. load_image
+ * runs on the host's single asset worker, so the build is never raced. Only the
+ * exact key is answered; any other module:ffpr:ui: key is refused. */
+static uint8_t ui_atlas[UiAtlasSide * UiAtlasSide * 4];
+static int ui_atlas_built;
+
+static int ui_atlas_load(const char *key, void *receiver, EdenDsmodImageSink sink) {
+    if (!key || !sink || !same_text(key, UI_ATLAS_KEY)) return 0;
+    if (!ui_atlas_built) {
+        ui_art_build(ui_atlas);
+        ui_atlas_built = 1;
+    }
+    sink(receiver, UiAtlasSide, UiAtlasSide, ui_atlas, sizeof(ui_atlas));
+    return 1;
+}
+
 /* Reads a Dictionary<int, int> into parallel arrays. Returns the pair count. */
 static int int_dictionary(const EdenDsmodHostApi *host, uint64_t dictionary,
                           int *keys, int *values, int capacity) {
@@ -201,6 +279,17 @@ static const char *label_for(const IdLabel *table, size_t count, int id) {
 }
 
 #define LABEL(table, id) label_for(table, sizeof(table) / sizeof(*table), id)
+
+/* The HUD's element icons by number, from the element names make_extras gives
+ * the game's attribute ids (its ATTRIBUTES table: Flame and Fire are both Fire).
+ * 0 for a name that has no icon. */
+static int element_number(const char *label) {
+    static const char *const elements[] = {"Fire", "Ice", "Lightning", "Earth", "Poison",
+                                           "Holy", "Water", "Wind", "Dark"};
+    for (int i = 0; label && i < 9; ++i)
+        if (same_text(label, elements[i])) return i + 1;
+    return 0;
+}
 
 /* Reads a managed string as UTF-16 units. Returns the unit count or 0. */
 static int string_units(const EdenDsmodHostApi *host, uint64_t string,
@@ -353,7 +442,7 @@ static int condition_text(const EdenDsmodHostApi *host, uint64_t parameter,
  * party.N.buffs_short as the first one and how many more ("Haste +2"). The
  * buffs share their place with LEVEL UP, which wins, so this runs after
  * publish_member_info. */
-static void publish_member_state(const EdenDsmodHostApi *host, const Extras *state, int slot, int present,
+static void publish_member_state(const EdenDsmodHostApi *host, Extras *state, int slot, int present,
                                  int in_battle, uint64_t parameter, int hp, int maximum) {
     char status[TextBytes], buffs[TextBytes], short_buffs[TextBytes];
     int ko = 0, buff_count = 0;
@@ -384,6 +473,38 @@ static void publish_member_state(const EdenDsmodHostApi *host, const Extras *sta
     slot_number(host, "party.", slot, ".ok", present && !ko && !low);
     slot_number(host, "party.", slot, ".ailing", present && status[0] != 0);
     slot_text(host, "party.", slot, ".status", present ? status : "");
+    /* the HUD's STATUS OK: present, standing and free of ailments */
+    slot_number(host, "party.", slot, ".status_ok", present && !ko && !status[0]);
+    if (slot >= 0 && slot < 8) {          /* kept for the hints */
+        state->member_present[slot] = present;
+        state->member_hp[slot] = present ? hp : 0;
+        state->member_max[slot] = present ? maximum : 0;
+        state->member_ko[slot] = ko;
+        /* the first ailment only, never KO (the KO rule names that) */
+        int used = 0;
+        state->member_ailment[slot][0] = 0;
+        while (present && !ko && status[used] && status[used] != ',' && used < TextBytes - 1) {
+            state->member_ailment[slot][used] = status[used];
+            state->member_ailment[slot][++used] = 0;
+        }
+    }
+}
+
+/* The name each party slot shows, for the hints and the combat log, and its
+ * first letter for the HUD's crest (a whole UTF-8 character). */
+static void note_member(const EdenDsmodHostApi *host, Extras *state, int slot, int present, const char *name) {
+    char initial[8];
+    int used = 0;
+    if (slot < 0 || slot >= 8) return;
+    state->member_name[slot][0] = 0;
+    if (present && name) text_append(state->member_name[slot], 0, NameBytes, name);
+    initial[0] = 0;
+    if (present && name && name[0]) {
+        initial[used++] = name[0];
+        while (used < 4 && ((unsigned char)name[used] & 0xC0) == 0x80) { initial[used] = name[used]; ++used; }
+        initial[used] = 0;
+    }
+    slot_text(host, "party.", slot, ".initial", initial);
 }
 
 /* A signed HP change as text: "-12" for damage, "+30" for healing. */
@@ -402,6 +523,7 @@ static void publish_member_hit(const EdenDsmodHostApi *host, Extras *state, int 
     char text[16];
     text[0] = 0;
     if (slot < 0 || slot >= 8) return;
+    state->member_change[slot] = 0;       /* this sample's change only, for the combat log */
     if (!present || parameter != state->hit_owner[slot]) {
         state->hit_owner[slot] = present ? parameter : 0;
         state->hit_seen[slot] = 0;
@@ -410,6 +532,7 @@ static void publish_member_hit(const EdenDsmodHostApi *host, Extras *state, int 
     if (present) {
         if (state->hit_seen[slot] && hp != state->hit_last[slot]) {
             state->hit_change[slot] = hp - state->hit_last[slot];
+            state->member_change[slot] = (hp < 0 ? 0 : hp) - state->hit_last[slot];
             state->hit_ticks[slot] = HitTicks;
             if (state->was_battle && hp < state->hit_last[slot]) {
                 state->taken += state->hit_last[slot] - hp;
@@ -442,9 +565,13 @@ static void publish_member_hit(const EdenDsmodHostApi *host, Extras *state, int 
  * show current / maximum MP. The
  * maximum leaves out equipment and passive bonuses, like maximum HP. */
 static int read_member_info(const EdenDsmodHostApi *host, int present, uint64_t parameter,
-                            char line[TextBytes]) {
+                            char line[TextBytes], int charges[ChargeLevels], int charge_max[ChargeLevels],
+                            int *mp_now, int *mp_most) {
     int level = 0, used = 0;
     line[0] = 0;
+    /* the same numbers for the HUD: charges per spell level 1..8, or MP */
+    for (int i = 0; i < ChargeLevels; ++i) charges[i] = charge_max[i] = 0;
+    *mp_now = *mp_most = 0;
 #if FEATURE_PARTYINFO
     if (present && parameter) {
         uint64_t save = pointer(host, parameter + ParameterSave);
@@ -469,6 +596,10 @@ static int read_member_info(const EdenDsmodHostApi *host, int present, uint64_t 
                 if (i > 1) used = text_append(line, used, TextBytes, "-");
                 used = text_number(line, used, TextBytes, left[i]);
             }
+            for (int i = 1; i <= ChargeLevels; ++i) {
+                charge_max[i - 1] = most[i] > 99 ? 99 : most[i];
+                charges[i - 1] = most[i] > 0 ? left[i] : 0;
+            }
         } else {
             int mp = integer(host, parameter + CurrentMp);
             int64_t maximum = (int64_t)integer(host, parameter + BaseMaxMp) +
@@ -479,6 +610,8 @@ static int read_member_info(const EdenDsmodHostApi *host, int present, uint64_t 
                 used = text_number(line, used, TextBytes, mp);
                 used = text_append(line, used, TextBytes, " / ");
                 used = text_number(line, used, TextBytes, maximum);
+                *mp_now = mp;
+                *mp_most = (int)maximum;
             }
         }
     }
@@ -503,9 +636,13 @@ static void publish_member_info(const EdenDsmodHostApi *host, Extras *state, int
         state->info_level[slot] = 0;
         state->levelup_ticks[slot] = 0;
         state->info_mp[slot][0] = 0;
+        state->info_mp_now[slot] = state->info_mp_most[slot] = 0;
+        for (int i = 0; i < ChargeLevels; ++i) state->info_charges[slot][i] = state->info_charge_max[slot][i] = 0;
     }
     if (present && (!state->info_known[slot] || (state->clock + (uint64_t)slot * 3) % InfoPeriod == 0)) {
-        int level = read_member_info(host, present, parameter, state->info_mp[slot]);
+        int level = read_member_info(host, present, parameter, state->info_mp[slot], state->info_charges[slot],
+                                     state->info_charge_max[slot], &state->info_mp_now[slot],
+                                     &state->info_mp_most[slot]);
         if (state->info_known[slot] && state->info_level[slot] > 0 && level > state->info_level[slot])
             state->levelup_ticks[slot] = LevelUpTicks;
         state->info_level[slot] = level;
@@ -518,6 +655,41 @@ static void publish_member_info(const EdenDsmodHostApi *host, Extras *state, int
     slot_number(host, "party.", slot, ".levelup", present && state->levelup_ticks[slot] > 0);
     slot_number(host, "party.", slot, ".mp_show", present && state->info_mp[slot][0] != 0);
     slot_text(host, "party.", slot, ".mp", present ? state->info_mp[slot] : "");
+    /* The HUD card's level line ("Lv 12"; a job name joins it once jobs are
+     * read). A game without levels (II) has none at all. */
+    if (HasLevels) {
+        char line[24];
+        line[0] = 0;
+        if (level > 0) text_number(line, text_append(line, 0, 24, "Lv "), 24, level);
+        slot_text(host, "party.", slot, ".lvline", line);
+    }
+    /* MP as two numbers for the HUD's MP bar (the games that use MP) */
+    int mp_bar = present && state->info_mp_most[slot] > 0;
+    slot_number(host, "party.", slot, ".mp_bar", mp_bar);
+    slot_number(host, "party.", slot, ".mp_now", mp_bar ? state->info_mp_now[slot] : 0);
+    slot_number(host, "party.", slot, ".mp_most", mp_bar ? state->info_mp_most[slot] : 1);
+    /* Charges per spell level for the HUD's SPELL CHARGES cells (I and III
+     * only; the other games publish none): party.N.ch.L.n left, .max most, and
+     * one of .left / .out for a level the member can cast (some left / none). */
+    if (SpellCharges) {
+        int casts = 0;
+        for (int i = 0; i < ChargeLevels; ++i) {
+            char suffix[12] = ".ch.0.n";
+            int most = present ? state->info_charge_max[slot][i] : 0;
+            int left = most > 0 ? state->info_charges[slot][i] : 0;
+            casts |= most > 0;
+            suffix[4] = (char)('0' + i);
+            slot_number(host, "party.", slot, suffix, left);
+            text_append(suffix, 5, 12, ".max");
+            slot_number(host, "party.", slot, suffix, most);
+            text_append(suffix, 5, 12, ".left");
+            slot_number(host, "party.", slot, suffix, most > 0 && left > 0);
+            text_append(suffix, 5, 12, ".out");
+            slot_number(host, "party.", slot, suffix, most > 0 && left <= 0);
+        }
+        slot_number(host, "party.", slot, ".casts", casts);
+        slot_number(host, "party.", slot, ".nocast", present && !casts);   /* "no spells" in its row */
+    }
 }
 
 /* Total experience as the game itself computes it: the character's starting
@@ -583,19 +755,40 @@ static int ease_bar(int shown, int goal) {
 
 /* The dashboard's colour theme: a saved switch the player cycles by tapping.
  * Published as a plain number because widgets are hidden by number range. */
-enum { ThemeCount = 9 };
+enum { ThemeCount = 10 };
 static void publish_theme(const EdenDsmodHostApi *host) {
     int64_t theme = host->get_i64 ? host->get_i64(host->userdata, "@flag:theme", 0) : 0;
     if (theme < 0 || theme >= ThemeCount) theme = 0;
     host->publish_i64(host->userdata, "theme", theme);
 }
 
+/* The header's area line: the map's own title, or on the world map "World map"
+ * and the place the party stands by. The game names no battle area, so a fight
+ * keeps the line it started with. Called after map_tick has read both. */
+static void publish_area(const EdenDsmodHostApi *host, Extras *state, int in_battle) {
+    if (!in_battle) {
+        int capacity = (int)sizeof(state->area), used = 0;
+        state->area[0] = 0;
+        if (state->map_title[0]) {
+            text_append(state->area, 0, capacity, state->map_title);
+        } else if (state->landmark_count > 0) {
+            used = text_append(state->area, 0, capacity, "World map");
+            if (state->near_name[0] && !state->near_vehicle) {
+                used = text_append(state->area, used, capacity, " - ");
+                text_append(state->area, used, capacity, state->near_name);
+            }
+        }
+    }
+    host->publish_i64(host->userdata, "hud.area_show", state->area[0] != 0);
+    host->publish_text(host->userdata, "hud.area", state->area);
+}
+
 /* Gil and play time from the live save record. The stored step counter stayed
  * at 0 on the device while the party walked, so it is not shown. */
 static void publish_game_info(const EdenDsmodHostApi *host, Extras *state, uint64_t user) {
     state->gil = -1;
-    char line[TextBytes];
-    line[0] = 0;
+    char line[TextBytes], gil_text[24], time_text[24];
+    line[0] = gil_text[0] = time_text[0] = 0;
 #if FEATURE_GAMEINFO
     uint64_t save = pointer(host, user + UserSave);
     int gil = -1, used = 0;
@@ -610,6 +803,7 @@ static void publish_game_info(const EdenDsmodHostApi *host, Extras *state, uint6
         state->gil_last = gil;
         used = text_append(line, used, TextBytes, "Gil ");
         used = text_number(line, used, TextBytes, gil);
+        text_grouped(gil_text, 0, (int)sizeof(gil_text), gil);
         if (state->gil_ticks > 0) {       /* "Gil 450 (-50)" for a moment after it changes */
             --state->gil_ticks;
             used = text_append(line, used, TextBytes, state->gil_change < 0 ? " (-" : " (+");
@@ -628,12 +822,23 @@ static void publish_game_info(const EdenDsmodHostApi *host, Extras *state, uint6
         used = text_number(line, used, TextBytes, total / 3600);
         used = text_append(line, used, TextBytes, minutes < 10 ? ":0" : ":");
         used = text_number(line, used, TextBytes, minutes);
+        /* the footer's clock keeps the seconds: "14:32:09" */
+        int length = text_number(time_text, 0, (int)sizeof(time_text), total / 3600);
+        length = text_append(time_text, length, (int)sizeof(time_text), minutes < 10 ? ":0" : ":");
+        length = text_number(time_text, length, (int)sizeof(time_text), minutes);
+        length = text_append(time_text, length, (int)sizeof(time_text), total % 60 < 10 ? ":0" : ":");
+        text_number(time_text, length, (int)sizeof(time_text), total % 60);
     }
 #else
     (void)user;
 #endif
     host->publish_i64(host->userdata, "info.show", line[0] != 0);
     host->publish_text(host->userdata, "info.text", line);
+    /* the same two numbers for the footer cells, each on its own */
+    host->publish_i64(host->userdata, "foot.gil_show", gil_text[0] != 0);
+    host->publish_text(host->userdata, "foot.gil", gil_text);
+    host->publish_i64(host->userdata, "foot.time_show", time_text[0] != 0);
+    host->publish_text(host->userdata, "foot.time", time_text);
 }
 
 /* ---- battle enemies ----------------------------------------------------- */
@@ -641,6 +846,7 @@ static void publish_game_info(const EdenDsmodHostApi *host, Extras *state, uint6
 #if FEATURE_ENEMIES
 static void resistance_text(const EdenDsmodHostApi *host, uint64_t parameter, Foe *foe) {
     foe->weak[0] = foe->resist[0] = 0;
+    foe->weak_count = foe->resist_count = 0;
 #if FEATURE_DETAILS
     int keys[32], values[32];
     int count = int_dictionary(host, pointer(host, parameter + ResistAttributes), keys, values, 32);
@@ -648,15 +854,24 @@ static void resistance_text(const EdenDsmodHostApi *host, uint64_t parameter, Fo
     for (int i = 0; i < count; ++i) {
         const char *element = LABEL(attribute_labels, keys[i]);
         if (!element) continue;
+        int number = element_number(element), known = 0;
         if (values[i] == ResistWeak) {
             if (weak) weak = text_append(foe->weak, weak, TextBytes, ", ");
             weak = text_append(foe->weak, weak, TextBytes, element);
+            /* the icons: each element once, the first four */
+            for (int k = 0; k < foe->weak_count; ++k) known |= foe->weak_element[k] == number;
+            if (number && !known && foe->weak_count < 4) foe->weak_element[foe->weak_count++] = number;
         } else if (values[i] == ResistHalf || values[i] == ResistInvalid ||
                    values[i] == ResistAbsorb) {
             if (resist) resist = text_append(foe->resist, resist, TextBytes, ", ");
             resist = text_append(foe->resist, resist, TextBytes, element);
             if (values[i] == ResistInvalid) resist = text_append(foe->resist, resist, TextBytes, " (immune)");
             if (values[i] == ResistAbsorb) resist = text_append(foe->resist, resist, TextBytes, " (absorbs)");
+            for (int k = 0; k < foe->resist_count; ++k) known |= foe->resist_element[k] == number;
+            if (number && !known && foe->resist_count < 4) {
+                foe->resist_element[foe->resist_count] = number;
+                foe->resist_kind[foe->resist_count++] = values[i] == ResistHalf ? 1 : values[i] == ResistInvalid ? 2 : 3;
+            }
         }
     }
 #else
@@ -681,6 +896,7 @@ static void log_enemy(Extras *state, Foe *foe) {
         entry->level = foe->level;
         entry->exp = foe->exp;
         entry->gil = foe->gil;
+        entry->asset = foe->asset;
     }
     state->log[foe->log].boss |= foe->boss;
     ++state->log[foe->log].met;
@@ -777,6 +993,7 @@ static void battle_enemies(const EdenDsmodHostApi *host, Extras *state, uint64_t
             memset(foe, 0, sizeof(*foe));
             foe->object = enemy;
             foe->master = pointer(host, enemy + EnemyMaster);
+            foe->asset = master_int(host, foe->master, ART_MONSTER_ASSET_COLUMN);
             uint64_t names = pointer(host, foe->master + MasterStrings);
             if (integer(host, names + ArrayCount) > MonsterNameIndex)
                 message_text(host, pointer(host, names + ArrayData + MonsterNameIndex * 8),
@@ -821,16 +1038,163 @@ static void battle_enemies(const EdenDsmodHostApi *host, Extras *state, uint64_t
 }
 #endif
 
+/* An enemy's name as shown, with its letter when the name repeats: "Raider B". */
+static void foe_label(const Foe *foe, char out[NameBytes]) {
+    int used = text_append(out, 0, NameBytes - 3, foe->name);
+    if (foe->letter > 0 && foe->letter <= 26) {
+        out[used++] = ' ';
+        out[used++] = (char)('A' + foe->letter - 1);
+        out[used] = 0;
+    }
+}
+
+/* Adds one line to the combat log: who, then what ("Raider B -24 HP"). The
+ * oldest line goes once the ring is full. */
+static void clog_push(Extras *state, const char *who, const char *what, int kind) {
+    state->clog_head = (state->clog_head + 1) % ClogSlots;
+    char *line = state->clog_text[state->clog_head];
+    int used = text_append(line, 0, LineBytes, who);
+    text_append(line, used, LineBytes, what);
+    state->clog_kind[state->clog_head] = kind;
+    if (state->clog_count < ClogSlots) ++state->clog_count;
+}
+
+/* " -24 HP" or " +18 HP" */
+static void clog_change(Extras *state, const char *who, int change) {
+    char what[24];
+    int used = text_append(what, 0, 24, change < 0 ? " -" : " +");
+    used = text_number(what, used, 24, change < 0 ? -(int64_t)change : change);
+    text_append(what, used, 24, " HP");
+    clog_push(state, who, what, change < 0 ? KindBad : KindGood);
+}
+
+/* One "kind" switch per line kind, so a dashboard line is drawn in exactly one colour. */
+static void publish_kinds(const EdenDsmodHostApi *host, const char *prefix, int slot, int shown, int kind) {
+    static const char *const names[KindCount] = {".info", ".warn", ".bad", ".good", ".muted"};
+    for (int k = 0; k < KindCount; ++k) slot_number(host, prefix, slot, names[k], shown && kind == k);
+}
+
+/* The HUD page's enemy side. The focus card shows the enemy under the game's
+ * target cursor, else the first one standing in slot order, else nothing; the
+ * rows beside it list the other enemies (foe.M, M = 0..7) in slot order. The
+ * details (level, attack, defence, weaknesses, resistances, what it carries)
+ * are published only while Enemy details is on; otherwise they read as
+ * nothing. Element icons: focus.weak.K / focus.res.K hold an element number
+ * 1..9 (0 = none), focus.res_kind.K 1 half, 2 none, 3 absorbs. Runs before the
+ * enemy rows of the Map page, which count down the hit numbers. */
+static void publish_focus(const EdenDsmodHostApi *host, Extras *state, int shown) {
+    int focus = -1;
+    for (int i = 0; i < shown && focus < 0; ++i)
+        if (state->roster[i].alive && state->roster[i].targeted) focus = i;
+    for (int i = 0; i < shown && focus < 0; ++i)
+        if (state->roster[i].alive) focus = i;
+    const Foe *foe = focus >= 0 ? &state->roster[focus] : NULL;
+    int details = foe && state->details;
+    char name[NameBytes], hit[16], stats[TextBytes], status[2 * TextBytes + 8];
+    name[0] = hit[0] = stats[0] = status[0] = 0;
+    int flash = foe && foe->change_ticks > 0;
+    if (foe) {
+        foe_label(foe, name);
+        if (flash) change_text(hit, 16, foe->change);
+        int used = 0;
+        if (foe->ailments[0]) used = text_append(status, used, (int)sizeof(status), foe->ailments);
+        if (foe->buffs[0]) {
+            if (used) used = text_append(status, used, (int)sizeof(status), "   ");
+            text_append(status, used, (int)sizeof(status), foe->buffs);
+        }
+        if (details) {
+            used = 0;
+            if (foe->level > 0) used = text_number(stats, text_append(stats, 0, TextBytes, "Lv "), TextBytes, foe->level);
+            if (foe->attack > 0 || foe->defense > 0) {
+                used = text_append(stats, used, TextBytes, used ? "   Atk " : "Atk ");
+                used = text_number(stats, used, TextBytes, foe->attack);
+                used = text_append(stats, used, TextBytes, "   Def ");
+                text_number(stats, used, TextBytes, foe->defense);
+            }
+        }
+    }
+    int high = foe && foe->hp * 2 > foe->maximum, low = foe && (int64_t)foe->hp * 4 <= foe->maximum;
+    host->publish_i64(host->userdata, "focus.present", foe != NULL);
+    host->publish_text(host->userdata, "focus.name", name);
+    char picture[32];
+    art_key(picture, foe ? enemy_art_index(foe->asset) : -1);
+    host->publish_i64(host->userdata, "focus.art_show", picture[0] != 0);
+    host->publish_text(host->userdata, "focus.art", picture);
+    host->publish_i64(host->userdata, "focus.boss_alive", foe && foe->boss);
+    host->publish_i64(host->userdata, "focus.plain_alive", foe && !foe->boss);
+    host->publish_i64(host->userdata, "focus.targeted", foe && foe->targeted);
+    host->publish_i64(host->userdata, "focus.hp", foe ? foe->hp : 0);
+    host->publish_i64(host->userdata, "focus.roll", foe ? (foe->bar + 32) / 64 : 0);
+    host->publish_i64(host->userdata, "focus.max_hp", foe && foe->maximum > 0 ? foe->maximum : 1);
+    host->publish_i64(host->userdata, "focus.bar", foe ? foe->bar : 0);
+    host->publish_i64(host->userdata, "focus.bar_max", foe && foe->maximum > 0 ? (int64_t)foe->maximum * 64 : 64);
+    /* the bar's colour: over half, over a quarter, a quarter or less */
+    host->publish_i64(host->userdata, "focus.high", high);
+    host->publish_i64(host->userdata, "focus.mid", foe && !high && !low);
+    host->publish_i64(host->userdata, "focus.low", low);
+    host->publish_i64(host->userdata, "focus.hurt", flash && foe->change < 0);
+    host->publish_i64(host->userdata, "focus.healed", flash && foe->change > 0);
+    host->publish_text(host->userdata, "focus.hit", hit);
+    host->publish_i64(host->userdata, "focus.status_show", status[0] != 0);
+    host->publish_text(host->userdata, "focus.status", status);
+    host->publish_i64(host->userdata, "focus.details", details);
+    host->publish_i64(host->userdata, "focus.nodetails", foe && !details);
+    host->publish_i64(host->userdata, "focus.stats_show", stats[0] != 0);
+    host->publish_text(host->userdata, "focus.stats", stats);
+    host->publish_i64(host->userdata, "focus.level", details ? foe->level : 0);
+    host->publish_i64(host->userdata, "focus.atk", details && foe->attack > 0 ? foe->attack : 0);
+    host->publish_i64(host->userdata, "focus.def", details && foe->defense > 0 ? foe->defense : 0);
+    host->publish_i64(host->userdata, "focus.gil", details ? foe->gil : 0);
+    host->publish_i64(host->userdata, "focus.exp", details && HasLevels ? foe->exp : 0);
+    host->publish_i64(host->userdata, "focus.exp_show", details && HasLevels);
+    host->publish_i64(host->userdata, "focus.weak_none", details && !foe->weak_count);
+    host->publish_i64(host->userdata, "focus.res_none", details && !foe->resist_count);
+    for (int k = 0; k < 4; ++k) {
+        slot_number(host, "focus.weak.", k, "", details && k < foe->weak_count ? foe->weak_element[k] : 0);
+        slot_number(host, "focus.res.", k, "", details && k < foe->resist_count ? foe->resist_element[k] : 0);
+        slot_number(host, "focus.res_kind.", k, "", details && k < foe->resist_count ? foe->resist_kind[k] : 0);
+    }
+    /* the other enemies, in slot order */
+    int row = 0;
+    for (int i = 0; i < shown && row < FoeRows; ++i) {
+        if (i == focus) continue;
+        const Foe *other = &state->roster[i];
+        int weak_now = other->alive && (int64_t)other->hp * 4 <= other->maximum;
+        foe_label(other, name);
+        slot_number(host, "foe.", row, ".present", 1);
+        slot_text(host, "foe.", row, ".name", name);
+        slot_number(host, "foe.", row, ".plain_alive", other->alive && !other->boss);
+        slot_number(host, "foe.", row, ".boss_alive", other->alive && other->boss);
+        slot_number(host, "foe.", row, ".down", !other->alive);
+        slot_number(host, "foe.", row, ".fine", other->alive && !weak_now);
+        slot_number(host, "foe.", row, ".low", weak_now);
+        slot_number(host, "foe.", row, ".target", other->alive && other->targeted);
+        slot_number(host, "foe.", row, ".roll", other->alive ? (other->bar + 32) / 64 : 0);
+        slot_number(host, "foe.", row, ".max_hp", other->maximum > 0 ? other->maximum : 1);
+        slot_number(host, "foe.", row, ".bar", other->alive ? other->bar : 0);
+        slot_number(host, "foe.", row, ".bar_max", other->maximum > 0 ? (int64_t)other->maximum * 64 : 64);
+        ++row;
+    }
+    for (; row < FoeRows; ++row) {
+        static const char *const off[] = {".present", ".plain_alive", ".boss_alive", ".down", ".fine", ".low",
+                                          ".target"};
+        for (size_t k = 0; k < sizeof(off) / sizeof(*off); ++k) slot_number(host, "foe.", row, off[k], 0);
+        slot_text(host, "foe.", row, ".name", "");
+    }
+}
+
 static void publish_battle(const EdenDsmodHostApi *host, Extras *state, uint64_t battle, int in_battle) {
 #if FEATURE_ENEMIES
     ++state->clock;
     if (in_battle) {
         if (!state->was_battle) {
+            state->clog_count = 0;        /* a new fight starts a new combat log */
             state->roster_count = 0;
             state->fight_ticks = state->dealt = state->taken = 0;
             state->gil_at_start = state->gil;
             state->fight_gil_last = state->gil;
             state->recap_ticks = 0;
+            state->fight_exp = 0;
         }
         ++state->fight_ticks;
         ++state->battle_ticks;
@@ -845,6 +1209,14 @@ static void publish_battle(const EdenDsmodHostApi *host, Extras *state, uint64_t
             for (int i = HistorySlots - 1; i > 0; --i) state->history[i] = state->history[i - 1];
             state->history[0] = (Fight){state->recap_seconds, state->dealt, state->taken, 0};
             if (state->history_count < HistorySlots) ++state->history_count;
+            state->last_exp = state->fight_exp;
+            state->last_exp_known = 1;
+            /* the log's last line: won when every enemy was down at the end; the
+             * game's reason for any other end (running, an event) is not read */
+            int standing = 0;
+            for (int i = 0; i < state->roster_count; ++i) standing += state->roster[i].alive;
+            if (standing) clog_push(state, "Battle over", "", KindMuted);
+            else clog_push(state, "Battle won", "", KindGood);
         }
         state->roster_count = 0;
     }
@@ -857,13 +1229,18 @@ static void publish_battle(const EdenDsmodHostApi *host, Extras *state, uint64_t
     host->publish_i64(host->userdata, "battle.details", in_battle && state->details);
     /* Whole-fight summary. Every enemy counts, also past the rows shown. */
     int alive = 0, total = 0;
-    int64_t hp_now = 0, hp_all = 0, exp = 0, gil = 0;
+    int64_t hp_now = 0, hp_all = 0, exp = 0, gil = 0, won_exp = 0;
     for (int i = 0; in_battle && i < state->roster_count; ++i) {
         Foe *foe = &state->roster[i];
         int now = foe->alive ? foe->hp : 0;
         if (foe->seen && now != foe->last_hp) {
             foe->change = now - foe->last_hp;
             foe->change_ticks = HitTicks;
+            /* the combat log: the blow that defeats an enemy is logged as its defeat */
+            char who[NameBytes];
+            foe_label(foe, who);
+            if (!now && foe->last_hp > 0) clog_push(state, who, " defeated", KindMuted);
+            else clog_change(state, who, foe->change);
             if (now < foe->last_hp) {
                 state->dealt += foe->last_hp - now;
                 state->total_dealt += foe->last_hp - now;
@@ -885,7 +1262,9 @@ static void publish_battle(const EdenDsmodHostApi *host, Extras *state, uint64_t
         hp_all += foe->maximum;
         exp += foe->exp;
         gil += foe->gil;
+        if (!foe->alive) won_exp += foe->exp;   /* defeated or removed this fight */
     }
+    if (in_battle) state->fight_exp = won_exp > 99999999 ? 99999999 : (int)won_exp;
     char summary[TextBytes], reward[TextBytes], session[TextBytes];
     int used = text_append(summary, 0, TextBytes, "Left ");
     used = text_number(summary, used, TextBytes, alive);
@@ -925,11 +1304,23 @@ static void publish_battle(const EdenDsmodHostApi *host, Extras *state, uint64_t
     used = text_append(stats, used, TextBytes, "   Taken ");
     text_number(stats, used, TextBytes, state->taken);
     host->publish_text(host->userdata, "battle.stats", in_battle && total > 0 ? stats : "");
+    /* the same numbers one by one, for the HUD's THIS FIGHT column */
+    host->publish_i64(host->userdata, "battle.left", in_battle ? alive : 0);
+    host->publish_i64(host->userdata, "battle.total", in_battle ? total : 0);
+    host->publish_i64(host->userdata, "battle.dealt", in_battle ? state->dealt : 0);
+    host->publish_i64(host->userdata, "battle.taken", in_battle ? state->taken : 0);
+    {
+        char clock[16];
+        int length = text_number(clock, 0, 16, seconds / 60);
+        length = text_append(clock, length, 16, seconds % 60 < 10 ? ":0" : ":");
+        text_number(clock, length, 16, seconds % 60);
+        host->publish_text(host->userdata, "battle.clock", in_battle && total > 0 ? clock : "");
+    }
     /* How the fight opened and whether the party can run, from the game's own
      * battle record. Nothing is shown for an ordinary opening. */
     /* A boss still standing is named between the two: "Back attack   Boss   No escape". */
     char opening[TextBytes];
-    const char *label = NULL;
+    const char *label = NULL, *chip = "";
     int no_escape = 0, boss_standing = 0;
     opening[0] = 0;
 #if FEATURE_OPENING
@@ -939,6 +1330,10 @@ static void publish_battle(const EdenDsmodHostApi *host, Extras *state, uint64_t
         label = kind == OpeningFirst ? "Preemptive strike" :
             kind == OpeningBack ? "Back attack" : kind == OpeningEnemyFirst ? "Enemies strike first" :
             kind == OpeningEnemySide ? "Pincer attack" : kind == OpeningSide ? "Side attack" : NULL;
+        /* the bottom row's chip is 166 px wide: the same openings, shorter */
+        chip = kind == OpeningFirst ? "Preemptive" :
+            kind == OpeningBack ? "Back attack" : kind == OpeningEnemyFirst ? "Enemy first" :
+            kind == OpeningEnemySide ? "Pincer" : kind == OpeningSide ? "Side attack" : "";
         no_escape = escape == EscapeAll || escape == EscapeAllRedraw || escape == EscapePlayer;
     }
 #endif
@@ -949,6 +1344,25 @@ static void publish_battle(const EdenDsmodHostApi *host, Extras *state, uint64_t
     if (no_escape) text_append(opening, used, TextBytes, used ? "   No escape" : "No escape");
     host->publish_i64(host->userdata, "battle.opening_show", opening[0] != 0);
     host->publish_text(host->userdata, "battle.opening", opening);
+    /* The same two facts for the bottom row's read-only chips, each on its own. */
+    host->publish_i64(host->userdata, "chip.opening_show", chip[0] != 0);
+    host->publish_text(host->userdata, "chip.opening", chip);
+    host->publish_i64(host->userdata, "chip.no_escape", no_escape);
+    state->no_escape = no_escape;
+    /* The footer's EXP cell: in a fight, what the enemies defeated so far carry
+     * (a detail, so only with Enemy details on); after it, the last fight's total. */
+    {
+        int fighting = in_battle && state->roster_count > 0;
+        int value = fighting ? state->fight_exp : state->last_exp;
+        int show = HasLevels && (fighting ? state->details : !in_battle && state->last_exp_known);
+        char exp_text[24];
+        text_number(exp_text, text_append(exp_text, 0, (int)sizeof(exp_text), "+"), (int)sizeof(exp_text),
+                    value);
+        host->publish_i64(host->userdata, "foot.exp_show", show);
+        host->publish_text(host->userdata, "foot.exp", show ? exp_text : "");
+        /* LAST EXP only with a number to show: the label never stands over the dash */
+        host->publish_i64(host->userdata, "foot.exp_last", !fighting && show);
+    }
     /* Totals over every session: the saved switches hold the totals up to the
      * start of this session (read once), and the dashboard stores the sums
      * published here back into them every little while. */
@@ -1045,6 +1459,10 @@ static void publish_battle(const EdenDsmodHostApi *host, Extras *state, uint64_t
             }
         }
         slot_number(host, "log.", i, ".show", listed);
+        char picture[32];
+        art_key(picture, listed ? enemy_art_index(entry->asset) : -1);
+        slot_text(host, "log.", i, ".art", picture);
+        slot_number(host, "log.", i, ".art_show", picture[0] != 0);
         slot_text(host, "log.", i, ".name", listed ? entry->name : "");
         slot_text(host, "log.", i, ".line", row);
         slot_number(host, "log.", i, ".extra_show", extra[0] != 0);
@@ -1082,6 +1500,7 @@ static void publish_battle(const EdenDsmodHostApi *host, Extras *state, uint64_t
     host->publish_i64(host->userdata, "session.defeated", state->defeated);
     host->publish_i64(host->userdata, "session.show", state->battles > 0 && !recap[0]);
     host->publish_text(host->userdata, "session.text", state->battles > 0 ? session : "");
+    publish_focus(host, state, shown);
     for (int i = 0; i < EnemySlots; ++i) {
         Foe *foe = &state->roster[i];
         int present = i < shown;
@@ -1157,6 +1576,17 @@ static void publish_battle(const EdenDsmodHostApi *host, Extras *state, uint64_t
     (void)state; (void)battle;
     host->publish_i64(host->userdata, "battle.active", 0);
     host->publish_i64(host->userdata, "battle.fallback", in_battle);
+    host->publish_i64(host->userdata, "chip.opening_show", 0);
+    host->publish_text(host->userdata, "chip.opening", "");
+    host->publish_i64(host->userdata, "chip.no_escape", 0);
+    host->publish_i64(host->userdata, "foot.exp_show", 0);
+    host->publish_text(host->userdata, "foot.exp", "");
+    host->publish_i64(host->userdata, "foot.exp_last", 0);
+    static const char *const fight[] = {"battle.left", "battle.total", "battle.dealt", "battle.taken"};
+    for (int i = 0; i < 4; ++i) host->publish_i64(host->userdata, fight[i], 0);
+    host->publish_text(host->userdata, "battle.clock", "");
+    state->no_escape = 0;
+    publish_focus(host, state, 0);        /* no enemies are read: an empty focus card */
 #endif
 }
 
@@ -1478,6 +1908,9 @@ static void publish_encounter(const EdenDsmodHostApi *host, Extras *state, uint6
 #else
     (void)monitor; (void)allowed;
 #endif
+    state->danger_show = show;            /* for the hints */
+    state->danger_value = value;
+    state->danger_most = most;
     host->publish_i64(host->userdata, "encounter.show", show);
     host->publish_i64(host->userdata, "encounter.value", value);
     host->publish_i64(host->userdata, "encounter.max", most);
@@ -1740,12 +2173,15 @@ static void publish_landmarks(const EdenDsmodHostApi *host, Extras *state, uint6
     }
     char chests[40];
     chests[0] = 0;
+    state->chests_have = state->chests_most = 0;
 #if FEATURE_TREASURE
     if (nearest && !state->near_vehicle) {
         /* The game's own counter for the place, shown as it shows it. */
         int most = integer(host, nearest + PointTreasure + TreasureMax);
         int have = integer(host, nearest + PointTreasure + TreasureValue);
         if (most >= 1 && most <= 999 && have >= 0 && have <= most) {
+            state->chests_have = have;    /* for the hints, while the name shows too */
+            state->chests_most = state->near_name[0] ? most : 0;
             int length = text_append(chests, 0, 40, "Chests ");
             length = text_number(chests, length, 40, have);
             length = text_append(chests, length, 40, " / ");
@@ -1810,5 +2246,279 @@ static void publish_landmarks(const EdenDsmodHostApi *host, Extras *state, uint6
 #else
     (void)host; (void)state; (void)ui; (void)monitor; (void)active; (void)reset; (void)now; (void)crop;
     (void)player_x; (void)player_y; (void)player_known; (void)area_id;
+#endif
+}
+
+/* ---- the HUD page's hints and combat log ---------------------------------
+ *
+ * Hints are rules over facts the companion reads; every line states one such
+ * fact and none tells the player what to cast. In a fight, in this order, one
+ * line per match, the same line never twice, at most HintSlots lines: the game
+ * bars running; a boss still standing; a member KO; a member with a quarter of
+ * their HP or less; a member's ailment; (Enemy details on) an enemy's
+ * weakness; an enemy below 30% HP; a member out of first-level charges (I,
+ * III) or under 15% MP. With Enemy details off the last line says so instead.
+ * On the field: KO, low HP and ailments, the encounter meter over three
+ * quarters (details on), a level just gained, and chests not yet opened in
+ * the place the party is at. */
+typedef struct Hints { char text[HintSlots][LineBytes]; int kind[HintSlots], count, room; } Hints;
+
+static void hint_add(Hints *hints, int kind, const char *first, const char *second, const char *third) {
+    char line[LineBytes];
+    int used = text_append(line, 0, LineBytes, first);
+    used = text_append(line, used, LineBytes, second);
+    text_append(line, used, LineBytes, third);
+    if (hints->count >= hints->room || !line[0]) return;
+    for (int i = 0; i < hints->count; ++i)
+        if (same_text(hints->text[i], line)) return;
+    text_append(hints->text[hints->count], 0, LineBytes, line);
+    hints->kind[hints->count++] = kind;
+}
+
+/* "6 / 33" */
+static void pair_text(char *out, int capacity, int have, int most) {
+    int used = text_number(out, 0, capacity, have);
+    used = text_append(out, used, capacity, " / ");
+    text_number(out, used, capacity, most);
+}
+
+/* The party's rules, in a fight and on the field: KO, low HP, ailments. */
+static void party_hints(Hints *hints, const Extras *state) {
+    char numbers[32];
+    for (int i = 0; i < 8; ++i)
+        if (state->member_present[i] && state->member_ko[i]) hint_add(hints, KindBad, state->member_name[i], " KO", "");
+    for (int i = 0; i < 8; ++i) {
+        if (!state->member_present[i] || state->member_ko[i] || state->member_max[i] <= 0 ||
+            (int64_t)state->member_hp[i] * 4 > state->member_max[i]) continue;
+        pair_text(numbers, 32, state->member_hp[i], state->member_max[i]);
+        hint_add(hints, KindBad, state->member_name[i], " low HP ", numbers);
+    }
+    for (int i = 0; i < 8; ++i)
+        if (state->member_present[i] && state->member_ailment[i][0])
+            hint_add(hints, KindWarn, state->member_name[i], ": ", state->member_ailment[i]);
+}
+
+static void battle_hints(Hints *hints, const Extras *state) {
+    char numbers[32];
+    int room = hints->room;
+    if (!state->details) hints->room = room - 1;   /* the last line is kept for "Enemy details off" */
+    if (state->no_escape) hint_add(hints, KindWarn, "No escape", "", "");
+    for (int i = 0; i < state->roster_count && i < EnemySlots; ++i)
+        if (state->roster[i].alive && state->roster[i].boss) hint_add(hints, KindWarn, "Boss: ", state->roster[i].name, "");
+    party_hints(hints, state);
+    /* by name without the letter that tells repeats apart, so three Raiders
+     * weak to Fire make one line */
+    for (int i = 0; state->details && i < state->roster_count && i < EnemySlots; ++i)
+        if (state->roster[i].alive && state->roster[i].weak[0])
+            hint_add(hints, KindInfo, state->roster[i].name, ": weak to ", state->roster[i].weak);
+    for (int i = 0; i < state->roster_count && i < EnemySlots; ++i) {
+        const Foe *foe = &state->roster[i];
+        char name[NameBytes];
+        if (!foe->alive || foe->maximum <= 0 || (int64_t)foe->hp * 10 >= (int64_t)foe->maximum * 3) continue;
+        foe_label(foe, name);
+        pair_text(numbers, 32, foe->hp, foe->maximum);
+        hint_add(hints, KindGood, name, " low ", numbers);
+    }
+    for (int i = 0; i < 8; ++i) {
+        if (!state->member_present[i] || state->member_ko[i]) continue;
+        if (SpellCharges && state->info_charge_max[i][0] > 0 && state->info_charges[i][0] <= 0)
+            hint_add(hints, KindWarn, state->member_name[i], ": no L1 charges", "");
+        if (!SpellCharges && state->info_mp_most[i] > 0 &&
+            (int64_t)state->info_mp_now[i] * 100 < (int64_t)state->info_mp_most[i] * 15) {
+            pair_text(numbers, 32, state->info_mp_now[i], state->info_mp_most[i]);
+            hint_add(hints, KindWarn, state->member_name[i], " low MP ", numbers);
+        }
+    }
+    hints->room = room;
+    if (!state->details) hint_add(hints, KindMuted, "Enemy details off", "", "");
+}
+
+static void field_hints(Hints *hints, const Extras *state) {
+    char numbers[32];
+    party_hints(hints, state);
+    if (state->details && state->danger_show && state->danger_most > 0 &&
+        (int64_t)state->danger_value * 4 > (int64_t)state->danger_most * 3)
+        hint_add(hints, KindWarn, "Danger high", "", "");
+    for (int i = 0; i < 8; ++i)
+        if (state->member_present[i] && state->levelup_ticks[i] > 0)
+            hint_add(hints, KindGood, state->member_name[i], " level up", "");
+    if (state->chests_most > state->chests_have) {
+        text_number(numbers, 0, 32, state->chests_most - state->chests_have);
+        hint_add(hints, KindInfo, numbers, state->chests_most - state->chests_have == 1 ? " chest" : " chests",
+                 " not opened here");
+    }
+}
+
+/* Runs last in a sample, after the party, the battle and the map. In a fight
+ * the party's HP changes join the combat log: "Mira -12 HP", "Mira +30 HP",
+ * and "Lise KO" for the change (or the KO without one) that knocks a member
+ * out. Outside a fight nothing is added; the log keeps the last fight. */
+static void publish_hud(const EdenDsmodHostApi *host, Extras *state, int in_battle) {
+    for (int i = 0; i < 8; ++i) {
+        int knocked = state->member_present[i] && state->member_ko[i] && !state->member_ko_before[i];
+        if (in_battle && state->member_present[i] && knocked) clog_push(state, state->member_name[i], " KO", KindBad);
+        else if (in_battle && state->member_present[i] && state->member_change[i])
+            clog_change(state, state->member_name[i], state->member_change[i]);
+        state->member_ko_before[i] = state->member_present[i] && state->member_ko[i];
+    }
+    host->publish_i64(host->userdata, "clog.count", state->clog_count);
+    host->publish_i64(host->userdata, "clog.none", !state->clog_count);
+    for (int n = 0; n < ClogSlots; ++n) {
+        int shown = n < state->clog_count;
+        int at = ((state->clog_head - n) % ClogSlots + ClogSlots) % ClogSlots;
+        slot_number(host, "clog.", n, ".show", shown);
+        slot_text(host, "clog.", n, ".text", shown ? state->clog_text[at] : "");
+        publish_kinds(host, "clog.", n, shown, state->clog_kind[at]);
+    }
+    Hints hints;
+    hints.count = 0;
+    hints.room = HintSlots;
+    int party = 0;
+    for (int i = 0; i < 8; ++i) party |= state->member_present[i];
+    if (party && in_battle) battle_hints(&hints, state);
+    else if (party) field_hints(&hints, state);
+    host->publish_i64(host->userdata, "hint.count", hints.count);
+    host->publish_i64(host->userdata, "hint.none", party && !hints.count);
+    for (int n = 0; n < HintSlots; ++n) {
+        int shown = n < hints.count;
+        slot_number(host, "hint.", n, ".show", shown);
+        slot_text(host, "hint.", n, ".text", shown ? hints.text[n] : "");
+        publish_kinds(host, "hint.", n, shown, shown ? hints.kind[n] : 0);
+    }
+}
+
+/* ---- the item list (ITEMS) ------------------------------------------------
+ *
+ * The party's items, as the game keeps them: UserDataManager.normalOwnedItems,
+ * a Dictionary<int, OwnedItemData> keyed by content id, and the game's own item
+ * order, NormalOwnedItemSortIdList, a list of content ids. The battle item list
+ * puts the items in that order and then adds the rest in the dictionary's own
+ * order (ItemUtility.GetSortedDataList); the companion does the same. An item
+ * with a count of 0 is left out. Each item's name is its content row's name
+ * column through the message table.
+ *
+ * Published every sample: items.on (this build reads the list), hud.magic (0
+ * outside a fight; in a fight 1 for the magic panel alone, 2 for quick items
+ * above a compact magic list) and hud.quick (hud.magic is 2). With the list on,
+ * read every ItemPeriod samples (the first sample at once): inv.K.show / .name
+ * / .count for the first InvSlots items, inv.total, inv.more and inv.extra
+ * (items past the page), inv.none, and item.K.show / .name / .count for the
+ * first QuickSlots items that are items rather than weapons or armor (they
+ * have an Item row), item.none. Nothing is guessed: an unreadable dictionary,
+ * list or name leaves the item out. */
+enum { InvSlots = 40, QuickSlots = 4, ItemPeriod = 30, ItemOrderCap = 256, ItemEntryCap = 1024, ItemProbes = 64 };
+
+#if FEATURE_ITEMS && FEATURE_ENEMIES
+typedef struct ItemLine { char name[NameBytes]; int count; } ItemLine;
+typedef struct ItemList {
+    ItemLine shown[InvSlots], quick[QuickSlots];
+    int total, quick_count;
+} ItemList;
+
+/* Looks a content id up in the Dictionary<int, OwnedItemData>: the bucket holds
+ * the first entry's index (-1 when empty), Int32's hash is the value itself, and
+ * the chain is followed at most ItemProbes steps with the key compared exactly
+ * (the game's own FindEntry; re_tools/verify_new_features.py checks it). */
+static uint64_t item_find(const EdenDsmodHostApi *host, uint64_t dictionary, int id) {
+    uint64_t buckets = pointer(host, dictionary + ItemDictBuckets);
+    uint64_t entries = pointer(host, dictionary + ItemDictEntries);
+    int size = integer(host, buckets + ArrayCount), capacity = integer(host, entries + ArrayCount);
+    if (!buckets || !entries || size < 1 || capacity < 1 || id < 0) return 0;
+    int index = integer(host, buckets + ArrayData + (size_t)(id % size) * 4);
+    for (int steps = 0; steps < ItemProbes && index >= 0 && index < capacity; ++steps) {
+        uint64_t entry = entries + ArrayData + (size_t)index * ItemEntrySize;
+        if (integer(host, entry + ItemEntryHash) == id && integer(host, entry + ItemEntryKey) == id)
+            return pointer(host, entry + ItemEntryValue);
+        index = integer(host, entry + ItemEntryNext);
+    }
+    return 0;
+}
+
+/* One owned item into the list: its count (left out at 0) and its name. */
+static void item_take(const EdenDsmodHostApi *host, uint64_t item, ItemList *list) {
+    ItemLine line;
+    uint64_t save = pointer(host, item + ItemSave);
+    line.count = integer(host, save + ItemCount);
+    if (!item || !save || line.count < 1 || line.count > 9999) return;
+    uint64_t strings = pointer(host, pointer(host, item + ItemContent) + MasterStrings);
+    if (integer(host, strings + ArrayCount) <= ContentNameIndex ||
+        !message_text(host, pointer(host, strings + ArrayData + (size_t)ContentNameIndex * 8), line.name, NameBytes))
+        return;
+    if (list->total < InvSlots) list->shown[list->total] = line;
+    ++list->total;
+    if (pointer(host, item + ItemRow) && list->quick_count < QuickSlots) list->quick[list->quick_count++] = line;
+}
+
+static void read_items(const EdenDsmodHostApi *host, uint64_t user, ItemList *list) {
+    int ids[ItemOrderCap], id_count = 0;
+    list->total = list->quick_count = 0;
+    uint64_t dictionary = user ? pointer(host, user + OwnedItems) : 0;
+    if (!dictionary) return;
+    /* the game's order first (a list longer than ItemOrderCap is read that far;
+     * the rest come with the dictionary's order below) */
+    uint64_t order = pointer(host, user + ItemSortIds), array = pointer(host, order + ListArray);
+    int length = integer(host, order + ListCount);
+    if (order && array && length > 0 && length <= 65536 && integer(host, array + ArrayCount) >= length) {
+        if (length > ItemOrderCap) length = ItemOrderCap;
+        for (int i = 0; i < length; ++i) {
+            int id = integer(host, array + ArrayData + (size_t)i * 4), again = 0;
+            for (int j = 0; j < id_count && !again; ++j) again = ids[j] == id;
+            if (again) continue;
+            ids[id_count++] = id;
+            item_take(host, item_find(host, dictionary, id), list);
+        }
+    }
+    /* then every other item, in the dictionary's own order (freed entries hold a
+     * negative hash) */
+    uint64_t entries = pointer(host, dictionary + ItemDictEntries);
+    int used = integer(host, dictionary + ItemDictCount);
+    if (!entries || used < 1 || used > 65536 || integer(host, entries + ArrayCount) < used) return;
+    if (used > ItemEntryCap) used = ItemEntryCap;
+    for (int i = 0; i < used; ++i) {
+        uint64_t entry = entries + ArrayData + (size_t)i * ItemEntrySize;
+        int key = integer(host, entry + ItemEntryKey), listed = 0;
+        if (integer(host, entry + ItemEntryHash) < 0) continue;
+        for (int j = 0; j < id_count && !listed; ++j) listed = ids[j] == key;
+        if (!listed) item_take(host, pointer(host, entry + ItemEntryValue), list);
+    }
+}
+#endif
+
+static void publish_items(const EdenDsmodHostApi *host, Extras *state, uint64_t user, int in_battle) {
+    const int on = FEATURE_ITEMS && FEATURE_ENEMIES;
+    host->publish_i64(host->userdata, "items.on", on);
+    /* follows battle.active, which stays 0 in a build without the enemy list */
+    host->publish_i64(host->userdata, "hud.magic", FEATURE_ENEMIES && in_battle ? 1 + on : 0);
+    host->publish_i64(host->userdata, "hud.quick", FEATURE_ENEMIES && in_battle && on);
+#if FEATURE_ITEMS && FEATURE_ENEMIES
+    static ItemList list;
+    if (state->item_wait > 0 && state->item_user == user) {
+        --state->item_wait;
+    } else {
+        read_items(host, user, &list);
+        state->item_wait = ItemPeriod - 1;
+        state->item_user = user;
+    }
+    /* Peanuts rebuilds the display snapshot every sample, even between inventory reads. */
+    host->publish_i64(host->userdata, "inv.total", list.total);
+    host->publish_i64(host->userdata, "inv.none", !list.total);
+    host->publish_i64(host->userdata, "inv.extra", list.total > InvSlots ? list.total - InvSlots : 0);
+    host->publish_i64(host->userdata, "inv.more", list.total > InvSlots);
+    for (int k = 0; k < InvSlots; ++k) {
+        int shown = k < list.total;
+        slot_number(host, "inv.", k, ".show", shown);
+        slot_text(host, "inv.", k, ".name", shown ? list.shown[k].name : "");
+        slot_number(host, "inv.", k, ".count", shown ? list.shown[k].count : 0);
+    }
+    host->publish_i64(host->userdata, "item.none", !list.quick_count);
+    for (int k = 0; k < QuickSlots; ++k) {
+        int shown = k < list.quick_count;
+        slot_number(host, "item.", k, ".show", shown);
+        slot_text(host, "item.", k, ".name", shown ? list.quick[k].name : "");
+        slot_number(host, "item.", k, ".count", shown ? list.quick[k].count : 0);
+    }
+#else
+    (void)state;
+    (void)user;
 #endif
 }

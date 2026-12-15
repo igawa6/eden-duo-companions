@@ -23,6 +23,82 @@ def rva(lines, cls_pat, method):
 def dis(n, addr, count):
     return subprocess.run([sys.executable, str(TOOLS / "disasm.py"), str(n), addr, str(count)],
                           capture_output=True, text=True).stdout
+_methods = {}
+def method_at(n, name):
+    """A method's address by its full script.json name, as hex for disasm.py."""
+    if n not in _methods:
+        data = json.loads((WORK / f"ff{n}-update/il2cpp/script.json").read_bytes())
+        _methods[n] = {m["Name"]: m["Address"] for m in data["ScriptMethod"]}
+    return "%X" % _methods[n][name]
+def item_checks(n, lines, prof, h):
+    """3.0.0 inventory (ITEMS): the owned items dictionary is keyed by content
+    id, the sort list holds content ids in the order the battle item list
+    uses, and count, name and Item row are read where the profile says. The
+    dictionary layout (buckets, entries, entry size, hash, key, next, value)
+    is the one the game's own Dictionary<int, object>.FindEntry and
+    TryGetValue use, and a bucket holds the entry index itself (-1 empty)."""
+    if prof.get("FEATURE_ITEMS") != "1":
+        return [("item list (ITEMS group missing)", False)]
+    item = r"^public class OwnedItemData : IReadOnlyOwnedItemData"
+    mgr = r"^public class UserDataManager "
+    checks = []
+    text = dis(n, rva(lines, item, "public int get_Count()"), 6)
+    checks.append(("item count", re.search(r"ldr\s+(x\d+), \[x0, " + h("ItemSave") + r"\][^\n]*\n(.*\n){0,2}.*ldr\s+w0, \[\1, "
+                                           + h("ItemCount") + r"\]", text) is not None))
+    text = dis(n, rva(lines, item, "public string get_Name()"), 60)
+    checks.append(("item name", re.search(r"ldr\s+x0, \[x\d+, " + h("ItemContent") + r"\](\n.*){1,6}"
+                                          r"Content\$\$get_MesIdName", text) is not None))
+    text = dis(n, rva(lines, item, "public int get_ContentId()"), 4)
+    checks.append(("item content id", h("ItemContent") + "]" in text and "Content$$get_Id" in text))
+    text = dis(n, rva(lines, r"^public class Content : MasterBase", "public string get_MesIdName()"), 8)
+    want = "#" + hex(0x20 + 8 * int(prof["ContentNameIndex"], 0)) + "]"
+    checks.append(("item name column", h("MasterStrings") + "]" in text and want in text))
+    text = dis(n, rva(lines, mgr, "public List<int> get_NormalOwnedItemSortIdList()"), 2)
+    checks.append(("item order list", re.search(r"ldr\s+x0, \[x0, " + h("ItemSortIds") + r"\]", text) is not None))
+    # SearchOwnedItem(int contentId) is normalOwnedItems.TryGetValue(contentId)
+    text = dis(n, rva(lines, mgr, "public OwnedItemData SearchOwnedItem(int contentId)"), 40)
+    checks.append(("items by content id", re.search(r"ldr\s+x0, \[x\d+, " + h("OwnedItems") + r"\]", text) is not None
+                   and "$$TryGetValue" in text))
+    # the battle item list: the usable items put in the order of the sort list
+    text = dis(n, method_at(n, "Last.UI.KeyInput.BattleInfomationController$$UseItemSelectInit"), 400)
+    checks.append(("battle list in item order", re.search(
+        r"UserDataManager\$\$Instance\n(.*cbz.*\n)?.*ldr\s+x1, \[x0, " + h("ItemSortIds") + r"\][^\n]*\n(.*\n){0,3}.*"
+        r"ItemUtility\$\$GetSortedDataList", text) is not None))
+    text = dis(n, method_at(n, "Last.Systems.ItemUtility.<>c__DisplayClass0_0$$<GetSortedDataList>b__0"), 12)
+    checks.append(("item order by content id", "OwnedItemData$$get_ContentId" in text and "cset" in text))
+    # AddOwnedItem: the Item row decides between the important and the normal items
+    adds = [a for name, a in _methods[n].items() if name == "Last.Management.OwnedItemClient$$AddOwnedItem"]
+    rows = any(re.search(r"ldr\s+x0, \[x0, " + h("ItemRow") + r"\][^\n]*\n(.*\n){0,2}.*Item\$\$IsImportant",
+                         dis(n, "%X" % a, 200)) for a in adds)
+    checks.append(("item row", rows))
+    # Dictionary<int, reference>: the layout make_extras took from il2cpp.h, as the
+    # game's own FindEntry reads it: the bucket array (its length for the modulo
+    # of the masked hash), a bucket holding the entry index itself (negative:
+    # none), the entry array and its stride, and in each entry the hash, the key
+    # and the next index, in that order of use
+    text = dis(n, method_at(n, "System.Collections.Generic.Dictionary<int, object>$$FindEntry"), 140)
+    size = int(prof["ItemEntrySize"], 0)
+    entry = lambda k: hex(0x20 + int(prof[k], 0))
+    uses = [offset for _, offset in re.findall(r"madd\s+(x\d+),[^\n]*\n[^\n]*ldr\s+w\d+, \[\1, #(0x[0-9a-f]+)\]", text)]
+    checks.append(("item dictionary", re.search(
+        r"ldr\s+(x\d+), \[x\d+, " + h("ItemDictBuckets") + r"\][^\n]*\n(?:.*\n){0,2}.*ldr\s+w\d+, \[\1, #0x18\]"
+        r"[^\n]*\n(?:.*\n){0,1}.*sdiv", text) is not None
+        and re.search(r"and\s+w\d+, w0, #0x7fffffff", text) is not None
+        and re.search(r"ldr\s+(w\d+), \[x\d+, #0x20\][^\n]*\n\s*\S+\s+tbnz\s+\1, #0x1f", text) is not None
+        and re.search(r"ldr\s+(x\d+), \[x\d+, " + h("ItemDictEntries") + r"\][^\n]*\n(?:.*\n){0,2}.*"
+                      r"ldr\s+[wx]\d+, \[\1, #0x18\]", text) is not None
+        and re.search(r"mov\s+w\d+, #" + hex(size) + r"\b", text) is not None
+        and uses[:3] == [entry("ItemEntryHash"), entry("ItemEntryKey"), entry("ItemEntryNext")]))
+    # TryGetValue: the entry FindEntry found, at index * stride in the entry array, hands out its value
+    search = dis(n, rva(lines, mgr, "public OwnedItemData SearchOwnedItem(int contentId)"), 40)
+    target = re.search(r"bl\s+#0x([0-9a-f]+)\s+; [^\n]*\$\$TryGetValue", search)
+    text = dis(n, target.group(1), 24) if target else ""
+    checks.append(("item dictionary value", re.search(
+        r"ldr\s+(x\d+), \[x\d+, " + h("ItemDictEntries") + r"\][^\n]*\n(?:.*\n){0,1}.*ldr\s+w\d+, \[\1, #0x18\]",
+        text) is not None and re.search(
+        r"mov\s+w(\d+), #" + hex(size) + r"\n(?:.*\n){0,1}.*u?maddl?\s+(x\d+), w\d+, w\1, x\d+\n(?:.*\n){0,2}"
+        r".*ldr\s+x\d+, \[\2, #" + entry("ItemEntryValue") + r"\]", text) is not None))
+    return checks
 ok_all = True
 for n in range(1, 6):
     lines = (WORK / f"ff{n}-update/il2cpp/dump.cs").read_text(encoding="utf8", errors="replace").splitlines()
@@ -103,6 +179,7 @@ for n in range(1, 6):
     text = dis(n, rva(lines, r"^public class TransportationController : ITransportation",
                       "ITransportation.GetCurrentTransportationId()"), 6)
     checks.append(("current transport id", h("TransportCurrent") + "]" in text and h("TransportInfoId") + "]" in text))
+    checks += item_checks(n, lines, prof, h)
     bad = [c for c, good in checks if not good]
     ok_all &= not bad
     print(f"FF{n}: {len(checks) - len(bad)} of {len(checks)} code checks agree" + (f"; DISAGREE: {bad}" if bad else ""))

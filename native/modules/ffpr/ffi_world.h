@@ -24,28 +24,28 @@ static size_t lz4_length(const uint8_t **input, const uint8_t *end, size_t initi
     return byte == 255 ? SIZE_MAX : initial;
 }
 
-static int unfold_world_block(const uint8_t *input, size_t size) {
+static int unpack_world(const uint8_t *input, size_t size, size_t expanded) {
     const uint8_t *end = input + size;
     size_t written = 0;
     while (input < end) {
         uint8_t token = *input++;
         size_t literal = lz4_length(&input, end, token >> 4);
-        if (literal > (size_t)(end - input) || literal > WorldBlockSize - written) return 0;
+        if (literal > (size_t)(end - input) || literal > expanded - written) return 0;
         memcpy(world_block + written, input, literal);
         input += literal;
         written += literal;
-        if (input == end) return written == WorldBlockSize;
+        if (input == end) return written == expanded;
         if (end - input < 2) return 0;
         size_t distance = (size_t)input[0] | ((size_t)input[1] << 8);
         input += 2;
         size_t match = lz4_length(&input, end, token & 15);
-        if (!distance || distance > written || match > WorldBlockSize - written ||
-            WorldBlockSize - written - match < 4) return 0;
+        if (!distance || distance > written || match > expanded - written ||
+            expanded - written - match < 4) return 0;
         match += 4;
         for (size_t i = 0; i < match; ++i, ++written)
             world_block[written] = world_block[written - distance];
     }
-    return written == WorldBlockSize;
+    return written == expanded;
 }
 
 static uint16_t bc_color(const uint8_t *p, uint8_t rgb[3]) {
@@ -102,7 +102,7 @@ static int load_world_pixels(const EdenDsmodHostApi *host) {
     for (size_t i = 0; i < sizeof(blocks) / sizeof(blocks[0]); ++i) {
         if (host->read_romfs(host->userdata, world_path, blocks[i].offset,
                              world_compressed, blocks[i].compressed) != blocks[i].compressed ||
-            !unfold_world_block(world_compressed, blocks[i].compressed)) return 0;
+            !unpack_world(world_compressed, blocks[i].compressed, WorldBlockSize)) return 0;
         memcpy(world_texture + written, world_block + blocks[i].start, blocks[i].count);
         written += blocks[i].count;
     }

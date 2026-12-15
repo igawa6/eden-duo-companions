@@ -1,4 +1,4 @@
-# FINAL FANTASY II (Pixel Remaster) companion 2.2.0
+# FINAL FANTASY II (Pixel Remaster) companion 3.1.0
 
 A second-screen companion for FINAL FANTASY II (Pixel Remaster): the game's minimap and world map with the party marker, an enemy list with HP during battles, party HP and status, session statistics and a list of the enemies met.
 
@@ -7,59 +7,29 @@ A second-screen companion for FINAL FANTASY II (Pixel Remaster): the game's mini
 | Game | FINAL FANTASY II (Pixel Remaster), title ID `01006B7014156000`, game update v196608 (display version 1.2.0; main NSO build ID `C3E3F12D5C46367DA151BE3710FE2B84`) |
 | Runtime | min_runtime **25** or newer (the runtime numbering of Peanuts Native, the host it was tested on), Android arm64-v8a. The package holds an Android module only; there is no Linux module. |
 
-On any other game version the module does not load and nothing is read. The party panel then says "Reader has not started". If the host reports a loader error, the bottom of the Map page shows "Companion loader error" with the host's reason.
+The reader requires the exact game build above. It reads game memory and files without modifying your save.
 
-## This companion does not change your game
+## Dashboard
 
-The module only reads game memory. It never calls the host's memory write function, installs no guest helper and presses no controller buttons. It does not touch save data. The only things stored are the companion's own saved switches on the host side: the theme, the Enemy details switch, the zoom level and four all-time totals.
+The Field page puts the map and party side by side. During battle the dashboard shows monster sprites, targets and enemy HP. Party shows character sprites, HP history and status. Map expands the map, Items lists inventory, Enemies records encounters, History shows recent fights and Options controls the display.
 
-## Tested
+The read-only Android modules load character and monster sprites from the player's matching game files at runtime. The lookup tables contain identifiers, byte ranges and checksums. The packages include original interface icons and ship no game sprites. Some enemies or jobs may lack a matching image.
 
-This companion has never run on a device. It has been tested on a PC only, against simulated game memory: the tests compile the module's source for the PC and feed it fake guest memory. Whether the running game keeps its data where its program file says, and how the page looks on a real screen, is not confirmed.
+## Device checks
 
-Of the five FINAL FANTASY I-V companions only FINAL FANTASY I has run on a device (Peanuts Native 0.2.0 on an AYN Thor, versions 0.4.0, 1.0.0 and 2.0.0). Versions 2.1.0 (the stitched scrolling town map) and 2.2.0 (the features listed under "New in 2.2.0") are tested on the PC only for all five. Not tested on Eden Duo.
-
-The pictures in the repository README (`screenshots/final-fantasy-i-v/`) are PC renderings of the manifest with test data. They are not device screenshots.
-
-## Pages
-
-Four tabs at the top (Map, Party, Stats, Enemies) switch pages. A sideways swipe outside the map also changes page. A **Theme** button on each of the four tabbed pages steps through nine themes: Midnight, Classic, Black, Crystal, Light, Rose, Tower, Lunar and Wind. This game starts on **Rose**. The choice is remembered.
-
-| Page | What it shows |
-| --- | --- |
-| **Map** | Left: the game's own minimap inside towns and dungeons, or the world map, with a red party marker that glides at a constant speed between position changes and a short trail of dots. Tap the map to step through the whole view, zoom 1 and zoom 2; zoomed, the map follows the party. On the world map, squares mark places, exits and gates, grey for places not visited yet, with a "Visited n of m" count. Under the map: the name of the place the party is next to or inside, its shop types and its chest count. Right: one row per party member (4 rows) with name, HP numbers and bar, MP and ailments. HP turns amber when low and red at KO and the last HP change shows for a moment. Bottom: gil and play time, battles and enemies defeated this session, and the **Enemy details** switch (off by default, remembered). |
-| **Map, during a battle** | The map panel becomes the enemy list: up to nine enemies, each instance separate even when names repeat, with HP numbers and bar, ailments, the last hit, a highlight on the enemy being targeted and "Defeated" when it falls. Above the list: "Preemptive strike", "Back attack" or "Enemies strike first", and "No escape" when the game says the party cannot run. Below it: a summary of the fight. With Enemy details on, each enemy also shows level, attack, defence, weaknesses and resistances, and a line shows the gil the enemies carry. After the fight a short recap shows on the field and the map comes back. |
-| **Party** | One wide card per member: name, HP with bar, MP, ailments and a line chart of HP as a share of maximum over the last two minutes. |
-| **Stats** | This session: session time, time in battle, battles, enemies defeated, damage dealt, biggest hit, damage taken and gil from fights, plus the last four fights. All time: battles, defeated, damage and time, kept between sessions. A diagnostic line "Scrolling map pictures N dropped M" for the stitched map. A **Screen off** button shows a black page; a tap anywhere brings the Map page back. |
-| **Enemies** | Every kind of enemy met this session, up to fourteen, with maximum HP, how many were met and defeated and, with Enemy details on, level, weaknesses and resistances. |
-
-With Enemy details on, the Map page also shows a **Danger** bar on maps with random encounters: how close the next one is, from the game's own counter.
-
-## New in 2.2.0
-
-All of this has been tested on a PC only, against simulated game memory. None of it has run on the device yet.
-
-- **Boss tag.** While a boss is still standing, its name in the enemy list is drawn in yellow (the colour of place squares) and the line above the list says "Boss" (for example "Back attack   Boss   No escape"). The Enemies page marks it "Boss", also with Enemy details off. The game's own boss flag is used (the enemy table column the game itself checks).
-- **Buffs in battle.** Haste, Protect, Shell, Reflect, Regen, Float, Image and Invisible show for each party member during a fight: on the Map page as the first buff plus a count (for example "Haste +2"), on the Party page in full. Buffs on an enemy are added to its ailment line. Ailments always come first. While "LEVEL UP" shows for a member, it takes the place of that member's buff line. Whether FINAL FANTASY II puts these spells into the same status list as the later games is not confirmed; if it does not, the line stays empty.
-- **Experience to the next level** is not shown: FINAL FANTASY II has no levels.
-- **Place name above the map.** Inside towns and dungeons the header over the map shows the place's name as the game's own map title gives it, in place of "Minimap". It is read once per map. It is made not to show the previous map's name while the game is still setting up the new map (checked on the PC only).
-- **Ships and other vehicles on the world map.** Parked vehicles show as white squares on the world map. A "Vehicle" entry appears under the map while no shop line is shown there. A vehicle parked on a place's square is drawn under it and hidden. The one the party is riding is not marked. Standing next to one names it under the map when no place is nearer.
-- **Easier-to-read target.** The enemy being targeted keeps a dark row with a coloured frame, so its text stays readable in every theme. The build now checks every text against every colour that can sit under it.
-- **The same loading and error lines on every tab.** The Map, Party, Stats and Enemies pages each say "Reader has not started" when the module is not running, and show the loader error and the version line.
-- **Tidier Party page.** Without levels, the Lv and EXP lines are gone and MP and ailments move up; the last HP change shows on the right of each card.
-- **No blank flash on small maps.** On a town or dungeon map that is not stitched, a changed picture is fetched in the background first and swapped in once it has arrived, so the map no longer goes blank for a moment while the picture changes.
+All five companions launched and responded to the Party tab on an AYN Thor running Peanuts Native 0.2.1. The FF I battle check covered Goblin art and target changes. The FF V world-map check covered Bartz, Lenna and Galuf with their sprites and live HP and MP. These were targeted checks. Eden Duo remains untested.
 
 ## The stitched town map (new in 2.1.0)
 
 Inside a town or dungeon the game's minimap is a window 34 tiles wide and tall. On a larger map the game scrolls the picture under a marker that stays where it is, and the host can fetch a new picture only about twice a second. Since 2.1.0 the module pastes every fetched picture into one picture of the whole map, at the place the game's minimap camera says it shows, and the page looks at that picture through a window (28 tiles) that follows the camera on every sample. Ground not seen yet is dark and fills in as you walk. Maps of 34 tiles or less, maps that wrap round and maps larger than 126 tiles a side are drawn the old way.
 
-This part has been tested on a PC only. It has not been seen on a real screen.
+Stitching has been tested with simulated data. Coverage of scrolling maps on hardware is incomplete.
 
 ## Limits
 
 - One exact game build only (see the table above).
 - The boss tag, buffs, place name and vehicle squares are read from fields found in the game's program file. They have not been seen working in the running game.
-- Only the eight buffs above are listed; other positive effects are not shown.
+- Only eight buffs are listed; other positive effects are not shown.
 - Vehicle squares are plain white squares with no label or icon on the map (the nearest one is named under the map); at most six are shown. A vehicle parked on a place's square is hidden under it.
 - Maximum HP is the sum of the base, permanent, temporary and equipment values. Bonuses from passive abilities are left out, so a member with one can show a lower maximum than the game does. Maximum MP is the base, permanent and temporary values, without equipment. This game has no character levels, so no level or experience is shown.
 - Enemy attack and defence are the fixed numbers from the game's enemy table, not values changed during the fight.

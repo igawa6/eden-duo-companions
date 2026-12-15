@@ -4,25 +4,25 @@ Build, test and packaging tools for the five companions in `packages/FinalFantas
 
 | File | What it does |
 | --- | --- |
-| `build_all.py` | For each of the five games: compiles the Android arm64 module, compiles the simulated-memory test program for the PC and runs it, checks the module (ELF64 AArch64 shared object, exactly the three `eden_dsmod_get_*` entry points, no imports), generates the manifest, writes `<TITLEID>-FF<roman>_Live_Map_and_HP-<version>.dsmod.zip` (for example `01000EA014150000-FFI_Live_Map_and_HP-2.2.0.dsmod.zip`) and opens the package again to check it. |
-| `dashboard.py` | The page generator. `live_manifest()` returns the whole `dualscreen/manifest.json` for one game: the Map page (minimap or world map, enemy list in battle, party column), the Party, Stats and Enemies pages, the screen-off page, nine themes, the saved switches and the actions. Standard library only. Imported by `build_all.py`. |
-| `make_extras.py` | Generates `native/modules/ffpr/ff<n>/extras_profile.h` and `extras_report.json` for all five games from a local IL2CPP dump: field offsets, type slots and enum numbers for the enemy list, ailments, target highlight, landmarks, details, party info, chests, battle opening, experience, encounter counter and the stitched map. A class, field or enum that is missing or ambiguous turns its feature off (`FEATURE_... 0`) and is listed in the report; nothing is guessed. |
+| `build_all.py` | For each of the five games: compiles the Android arm64 module, compiles the simulated-memory test program for the PC and runs it, checks the module (ELF64 AArch64 shared object, exactly the three `eden_dsmod_get_*` entry points, no imports), generates the manifest, writes `<TITLEID>-FF<roman>_Live_Map_and_HP-<version>.dsmod.zip` (for example `01000EA014150000-FFI_Live_Map_and_HP-3.1.0.dsmod.zip`) and opens the package again to check it. |
+| `dashboard.py` | Generates Field, Party, Map, Items, Enemies, History and Options, including the battle view and saved preferences. |
+| `make_extras.py` | Generates `native/modules/ffpr/ff<n>/extras_profile.h` and `extras_report.json` for all five games from a local IL2CPP dump: field offsets, type slots and enum numbers for the enemy list, ailments, target highlight, landmarks, details, party info, chests, battle opening, experience, encounter counter, the stitched map and (3.0.0) the item list: the owned items dictionary, the game's own item order, each item's count, name column and Item row, and the dictionary's layout, read from `il2cpp.h` by member name. A class, field or enum that is missing or ambiguous turns its feature off (`FEATURE_... 0`) and is listed in the report; nothing is guessed. |
 | `make_profiles.py` | Generates `game_profile.h`, `world_profile.h` and `info.json` for FINAL FANTASY II to V from a local dump: the build gate, the party and map field offsets, and for each world map picture the place of its bytes in the game's bundle and a checksum. FINAL FANTASY I keeps the same values by hand in `ffi_live.c` and `ffi_world.h`. |
 | `re_tools/disasm.py` | Disassembles one function of a locally dumped main NSO and labels calls with names from the IL2CPP `script.json`. |
 | `re_tools/xref.py` | Lists the functions that call a given function. |
 | `re_tools/find.py` | Lists the addresses of the FINAL FANTASY I methods and type slots the companion relies on (reads ff1-update/il2cpp/script.json). |
 | `re_tools/verify_semantics.py` | Checks, per game, that the game's own code reads the fields the companion relies on in the way the companion assumes. |
-| `re_tools/verify_new_features.py` | The same kind of check for the fields added in 2.0.0, 2.1.0 and 2.2.0. |
+| `re_tools/verify_new_features.py` | The same kind of check for the fields added in 2.0.0, 2.1.0, 2.2.0 and 3.0.0 (the item list: its getters, the battle item list's use of the item order, and the game's own `Dictionary<int, object>.FindEntry` and `TryGetValue` for the dictionary layout). |
 
 The tools in `re_tools/` read your own dump and print parts of the game's code. Their output is for your own PC and must not be committed or posted.
 
+## Sprite profiles
+
+Run `python tools/ffpr/make_art_profiles.py <folder>` with UnityPy and the five matching game dumps to regenerate the sprite lookup tables. The checked-in profiles are sufficient for a normal build. Run `python tools/ffpr/make_ui_art.py --check` to verify the original interface icon atlas.
+
 ## What has been tested
 
-- Host: Peanuts Native 0.2.0 on an AYN Thor. Not tested on Eden Duo.
-- Only FINAL FANTASY I has run on the device, in versions 0.4.0, 1.0.0 and 2.0.0.
-- Versions 2.1.0 (the stitched scrolling town map) and 2.2.0 are tested on a PC only, against simulated game memory.
-- FINAL FANTASY II-V have never run on a device.
-- Each package declares min_runtime 25 (Peanuts Native runtime numbering).
+All five companions launched and responded to the Party tab on an AYN Thor running Peanuts Native 0.2.1. The FF I battle check covered Goblin art and target changes. The FF V world-map check covered Bartz, Lenna and Galuf with their sprites and live HP and MP. These were targeted checks. Eden Duo remains untested.
 
 ## Requirements
 
@@ -58,9 +58,9 @@ The tests (`test_ffi_live.c` for FINAL FANTASY I, `test_live.c` for II to V, bot
 
 The test program also prints every value name the module publishes. `build_all.py` uses that list to check that every value a widget waits for is really published, and that every theme is complete on every page.
 
-Two layout checks run on every manifest. Contrast: every text, in every theme, is checked against each background that can be under it (the gates of both are respected), and must reach 3:1 at text scale 4 or more and 4.5:1 at scale 3 or less; a text that `fit_text` may shrink counts at its smallest scale. Only the screen-off page's dim "Tap to wake" is exempt. Overlap: on the Party, Stats, Enemies and screen-off pages no two texts may overlap at their widest (`WORST_TEXT` and `WORST_NUMBER` in `build_all.py`, else the wrap width) unless their gates are never set together (`EXCLUSIVE` and `EXCLUSIVE_KEYS`). The Map page as a whole is left out of the overlap check: its map and battle states share one panel by design. Its enemy rows are checked on their own (name, HP numbers at five digits, the last hit and "Defeated" must not meet), and its parked-vehicle squares must be drawn before the landmark squares, with a "Vehicle" legend entry gated on `vehicle.any`. The Party page's card grid is checked as well, including FINAL FANTASY II's cards, which have no Lv and EXP line.
+The build checks text contrast, party cards, enemy rows, atlas coordinates and page layouts. For an additional sprite check, run `test_ff<N> --sprite-romfs <base-root> <update-root>` with each root pointing to the directory containing `Data/`.
 
-For FINAL FANTASY I and II (one of each module source) the tests are built and run once more with `FFPR_TEST_WITHOUT_VEHICLES`, which switches the vehicle markers off; they must still pass and publish no vehicle value ("tests also pass with the vehicle markers switched off").
+For FINAL FANTASY I and II (one of each module source) the tests are built and run once more with `FFPR_TEST_WITHOUT_VEHICLES`, which switches the vehicle markers off; they must still pass and publish no vehicle value ("tests also pass with the vehicle markers switched off"). For every game that reads the item list they are also run with `FFPR_TEST_WITHOUT_ITEMS`: they must pass and publish no `item.*` or `inv.*` value, and the HUD keeps its magic panel ("tests also pass with the item list switched off"). The manifest carries both layouts: the fourth tab and the bottom row's cell read ITEMS while the module publishes `items.on`, STATS otherwise, and the HUD's magic panel follows `hud.magic` (1: magic rows alone, 2: QUICK ITEMS above smaller rows); `check_gate_pairs` checks that every item widget waits for one of these switches.
 
 What the tests prove is the logic. They cannot prove that the running game keeps its data where its program file says, or how the page looks on a screen.
 
@@ -68,7 +68,7 @@ Run with two arguments, the test programs also decode the world maps from your o
 
 ## Packaging and the committed manifests
 
-Each manifest carries the SHA-256 of its module, so the committed manifests belong to the modules this build produces: with llvm-mingw 20261202 the build reproduces the 2.2.0 packages byte for byte. The modules are packaged as the linker wrote them (not stripped; they hold no debug sections and no build paths). Package them only with `build_all.py`, not with `tools/build_dualscreen_package.py` or `tools/build_release.sh`: that packager refuses any library that still has a `.symtab` section, and the committed manifests pin the SHA-256 of these unstripped modules.
+Each manifest pins the SHA-256 of its Android module. Run `build_all.py` to regenerate the development packages. Release builds must update the hash after stripping the module.
 
 ## Supported builds
 
