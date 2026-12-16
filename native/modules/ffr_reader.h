@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <array>
+#include <bitset>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -615,6 +616,16 @@ struct EnemyInfo {
     std::vector<Unit> units;
 };
 
+// The pickups the loaded save has collected (only those whose state it records: the world map's pickups by their actors' unique
+// ids, the radar treasures by their completion flags, the Tablet Shards by their floors' pickups)
+struct WorldCollection {
+    std::bitset<256> pickups;         // the world map's opened pickups, by actor id
+    std::bitset<16> radar_treasures;  // in the order of their flags (ffr_collectibles.h kFirstRadarTreasureFlag)
+    std::bitset<128> tablet_shards;   // by shard index
+    std::vector<int> visions;         // the Visions the player has (their item ids: ST_VisionName), in the save's order
+    bool operator==(const WorldCollection&) const = default;
+};
+
 struct GameState {
     bool in_game = false;  // a field (or card game) game mode is running: not the title or boot screens
     bool save_ok = false;
@@ -628,6 +639,7 @@ struct GameState {
     std::vector<UnitState> units;
     std::vector<ItemStack> inventory;
     MapState map;
+    WorldCollection collected;  // (ReadSave)
     bool in_battle = false;
     std::vector<BattleUnit> battle;
     std::vector<EnemyInfo> enemies;  // one per kind of enemy in the battle, in the order they stand
@@ -870,6 +882,7 @@ private:
     void LoadEffects(uint64_t effects, uint64_t passives, uint64_t skills);
     // the save's records (RecordLayoutOf) and the unit table's affinities (AffinityLayoutOf), found by name in the reflection
     void ReadEnemyRecords(GameState& s, uint64_t save);
+    void ReadCollected(GameState& s, uint64_t save);
     void LoadUnitTable();
     uint64_t TableNamed(const std::string& row_struct);
     void LoadStatusInfo();

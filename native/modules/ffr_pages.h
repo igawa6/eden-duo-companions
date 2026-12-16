@@ -96,6 +96,9 @@ struct SpoilerRow {
 };
 inline constexpr SpoilerRow kSpoilerRows[] = {
     {1u << 0, "ffr.reveal_places", "Places", "Towns, dungeons and shrines not found yet"},
+    {1u << 1, "ffr.reveal_treasure", "Treasure", "Chests, items, equipment and Magic Pots"},
+    {1u << 2, "ffr.reveal_shards", "Tablet Shards", "Every shard, in its dungeon and at its door"},
+    {1u << 3, "ffr.reveal_crystals", "Vision Crystals", "Where each crystal lies"},
 };
 constexpr int kSpoilRows = int(sizeof kSpoilerRows / sizeof kSpoilerRows[0]);
 constexpr int kSpoilH = kSpoilHeadH + kSpoilRows * kSpoilRowH + 12;

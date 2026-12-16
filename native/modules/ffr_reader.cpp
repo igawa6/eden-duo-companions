@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Daniel Vergara
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ffr_reader.h"
+#include "ffr_collectibles.h"
 #include "ffr_rich.h"
 
 #include <cctype>
@@ -496,6 +497,7 @@ void Reader::ReadSave(GameState& s) {
                 int32_t id, awk;
                 std::memcpy(&id, e, 4), std::memcpy(&awk, e + 4, 4);
                 VisionPoints& vp = vision_points_[id];
+                s.collected.visions.push_back(id);
                 vp.awakening = awk;
                 ForEachMap(g_, vis.data + 0x58ull * size_t(i) + 8, 0x10, [&](uint64_t p) {
                     int32_t pair[2]{};
@@ -511,6 +513,47 @@ void Reader::ReadSave(GameState& s) {
     }
     s.save_ok = !s.units.empty();
     ReadEnemyRecords(s, save);
+    if (s.save_ok) ReadCollected(s, save);
+}
+
+// The pickups the save has collected. SaveData_Map.mapGimmick (+0x70): Map<int map id, SaveData_MapGimmick (0x110 element)>, each
+// value starting with its treasure boxes, TArray<{id, uniqueId, bOpen, ..} 0x0c> (BP_MapGimmick_FieldItem's IsOpenTreasureBox looks
+// a pickup up there by its map and unique actor id). The radar treasures: their completion flags in SaveData_Progress.eventFlag
+// (TArray<bool>, by flag number).
+void Reader::ReadCollected(GameState& s, uint64_t save) {
+    WorldCollection& c = s.collected;
+    ForEachMap(g_, save + kSaveMap + 0x70, 0x110, [&](uint64_t e) {
+        const int map_id = g_.Get<int32_t>(e);
+        const auto floor = std::equal_range(std::begin(kFloorCollectibles), std::end(kFloorCollectibles), map_id,
+                                            [](const auto& a, const auto& b) {
+                                                if constexpr (std::is_same_v<std::decay_t<decltype(a)>, int>) return a < b.map_id;
+                                                else return a.map_id < b;
+                                            });
+        const bool shards = std::any_of(floor.first, floor.second, [](const FloorCollectible& f) { return f.shard_index >= 0; });
+        if (map_id != kWorldMapId && !shards) return true;
+        const TArr boxes = g_.Get<TArr>(e + 8);
+        struct Box { int32_t id, unique_id; uint8_t open, disable_trap, unlock; };
+        static_assert(sizeof(Box) == 0x0c && offsetof(Box, open) == 8);
+        if (boxes.num <= 0 || boxes.num > boxes.max || boxes.num > 1024 || !boxes.data) return true;
+        std::vector<Box> rows(size_t(boxes.num));
+        if (!g_.Read(boxes.data, rows.data(), rows.size() * sizeof(Box))) return true;
+        std::bitset<256> opened;
+        for (const Box& b : rows)
+            if (b.open && b.unique_id > 0 && b.unique_id < int(opened.size())) opened.set(size_t(b.unique_id));
+        if (map_id == kWorldMapId) c.pickups = opened;
+        for (auto it = floor.first; it != floor.second; ++it)
+            if (it->shard_index >= 0 && size_t(it->shard_index) < kTabletShardCount &&
+                kWorldShardPins[it->shard_index].pickup_id < opened.size() && opened[kWorldShardPins[it->shard_index].pickup_id])
+                c.tablet_shards.set(size_t(it->shard_index));
+        return true;
+    });
+    const TArr flags = g_.Get<TArr>(save + kSaveProgress + 0x10);
+    if (flags.data && flags.num > int(kFirstRadarTreasureFlag) && flags.num <= flags.max) {
+        uint8_t radar[kRadarTreasureCount] = {};
+        const size_t n = std::min<size_t>(kRadarTreasureCount, size_t(flags.num) - kFirstRadarTreasureFlag);
+        if (g_.Read(flags.data + kFirstRadarTreasureFlag, radar, n))
+            for (size_t i = 0; i < n; ++i) c.radar_treasures.set(i, radar[i] != 0);
+    }
 }
 
 // The save's per-unit records: read again when another save object shows, and at most every 2 s (a scan made in a battle shows then)
