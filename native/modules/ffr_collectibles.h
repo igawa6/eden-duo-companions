@@ -1,0 +1,64 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// FINAL FANTASY RESONANCE: where the game's pickups lie (Switch update 1.0.1), for the map's spoilers. The game shows none of them
+// on its own maps; the companion shows them only when the player turns on the matching spoiler (and those already collected).
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+
+namespace ffr {
+
+// The picture a pickup's pin shows (the game's menu icon for it where there is one)
+enum class LootIcon : uint8_t {
+    Item, Potion, Sword, Bow, Hammer, Book, Whip, Gun, Rod,
+    LightArmor, HeavyArmor, Robe, Accessory, Scroll, Throwing, Bomb,
+    Feather, Key, Material, Tablet, Vision, Gil, Pot, Count,
+};
+
+// What kind of pickup it is (each belongs to one of the map's spoiler switches: LootSpoiler)
+enum LootKind : unsigned {
+    kGroundItems = 1u << 0,       // an item on a floor
+    kEquipmentPickups = 1u << 1,  // a piece of equipment on the world map
+    kTreasureChests = 1u << 2,
+    kTabletShards = 1u << 3,
+    kRadarTreasure = 1u << 4,     // buried, found with the Mysidia Radar
+    kVisionCrystals = 1u << 5,
+    kMagicPots = 1u << 6,
+    kWorldGroundItems = 1u << 7,  // an item on the world map
+};
+
+// World coordinates are the companion's land axes. Floor coordinates are 0..1 of the capture's square, left to right and top to
+// bottom.
+struct Collectible {
+    float x, y;
+    LootKind kind;
+    const char* name;
+    LootIcon icon;
+    uint16_t amount = 1;
+    uint8_t radar_level = 0;  // the Mysidia Radar's upgrade it needs (radar treasures)
+    bool katana = false;      // (the greatsword's icon, a katana for whom can equip it)
+    uint16_t save_id = 0;     // the world pickup's actor id, or the radar treasure's completion flag: its collected state
+};
+
+// A pickup in a town or dungeon: the map and the capture (one floor's picture) it lies on
+struct FloorCollectible {
+    int map_id;
+    const char* capture;
+    Collectible item;
+    int shard_index = -1;  // a Tablet Shard: its index among the 99 (the same shard can lie on several story variants of a map)
+};
+
+// Each Tablet Shard on the world map, by its area's entrance: the shard's own floor, and its pickup's id on that floor's save map
+struct WorldShardPin {
+    float x, y;
+    uint16_t pickup_id;
+    const FloorCollectible* floor;
+};
+
+#include "ffr_collectible_data.inc"
+
+inline constexpr size_t kTabletShardCount = sizeof kWorldShardPins / sizeof kWorldShardPins[0];
+inline constexpr unsigned kFirstRadarTreasureFlag = 704;  // the event flags marking the radar treasures dug up, in order
+inline constexpr unsigned kRadarTreasureCount = 13;
+
+}  // namespace ffr

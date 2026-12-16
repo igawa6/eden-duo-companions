@@ -23,7 +23,9 @@ BUTTONS = {"a": "A", "b": "B", "up": "DUp", "down": "DDown", "left": "DLeft", "r
 # the game's minimap switch in the field)
 MAX_MARKS = 128  # the world map's places (kMaxMarks): the game's own, then the catalog's when Places spoilers are on
 # The map's spoilers (ffr_pages.h kSpoilerRows, in order): a persisted flag each, off unless the player turns it on
-SPOILERS = ["ffr.reveal_places"]
+SPOILERS = ["ffr.reveal_places", "ffr.reveal_treasure", "ffr.reveal_shards", "ffr.reveal_crystals"]
+# The pickups' pins (kMaxLoot), in each map's "lm" group after the places' slots (a tap's slot tells the module which was tapped)
+MAX_LOOT = 128
 MAX_DOTS = 256  # a town's people to talk to (kMaxDots; the host draws up to 4096 slots of a group)
 CURSOR = 120  # the world map's cursor picture (cur:0 / cur:1 in the module)
 MAX_DWELLINGS = 24  # the world map's spots: dwellings, marked points, doors, the airship (kMaxDwellings)
@@ -68,8 +70,8 @@ def main():
              "marker_src": "module:ffr:ui:Icon/MAP/ICON_MAP_Player", "marker_size": [64, 64],
              "view_rect_x0_bind": "ffr.map.vx0", "view_rect_y0_bind": "ffr.map.vy0",
              "view_rect_x1_bind": "ffr.map.vx1", "view_rect_y1_bind": "ffr.map.vy1", "view_rect_pad": 0}
-        if area == "ffr_world":  # a place tapped: its card (the module), from the places' markers only
-            w.update({"on_marker_tap": "mark", "marker_tap_groups": ["lm"], "marker_hit_px": 44})
+        # a place or a pickup tapped: its card (the module), from the "lm" group only
+        w.update({"on_marker_tap": "mark", "marker_tap_groups": ["lm"], "marker_hit_px": 44})
         if area == "ffr_town":
             w["image_bind"] = "ffr.map.base"
             # The game's menu art fixed behind the map (the capture picture is transparent around the area): only the map moves
@@ -133,6 +135,25 @@ def main():
     cw, ch = 620, 124
     cx, cy = MAP[0] + 440, MAP[1] + MAP[3] - 16 - ch  # between Back (left) and Home (right)
     widgets.append({"type": "image", "rect": [cx, cy, cw, ch], "src_bind": "ffr.map.card_src", "need_bind": "ffr.map.card"})
+    # what the place holds that the map shows (its spoilers on, or collected): a row over its card
+    widgets.append({"type": "image", "rect": [cx, cy - 48, cw, 48], "src_bind": "ffr.map.inside_src", "need_bind": "ffr.map.card_inside"})
+    actions["inside"] = {"kind": "module", "action": "inside", "argument": 0}
+    widgets.append(tap([cx, cy - 48, cw, 48], "inside", "ffr.map.card_inside", haptic="light"))
+    # Its list above (the module's kInside*): the place's contents, a row each (and each section's heading) in the host's own scroll
+    # region under the panel's header; the map's drags held as the drawers' are
+    IX, IY, IW = cx, MAP[1] + 114, cw
+    IH, IHEAD, IROW, IMAX = cy - 48 - 8 - IY, 64, 72, 48
+    widgets.append({"type": "image", "rect": [IX, IY, IW, IH], "src_bind": "ffr.map.in_src", "need_bind": "ffr.map.in_open"})
+    # a list that fits: the panel as tall as its rows, at the foot of the square (the module draws them in it); its drags held there
+    for r in range(1, (IH - IHEAD - 2) // IROW + 1):
+        ph = min(IH, IHEAD + r * IROW + 8)
+        widgets.append({"type": "rect", "rect": [IX, IY + IH - ph, IW, ph], "color": "#00000000", "need_bind": f"ffr.map.in_fit{r}", "input_block": True})
+    widgets.append({"type": "rect", "rect": [IX, IY, IW, IHEAD], "color": "#00000000", "need_bind": "ffr.map.in_more", "input_block": True})
+    widgets.append({"type": "image", "rect": [IX + 2, IY + IHEAD, IW - 4, IROW], "src_bind": "ffr.map.in.row{i}", "src_hold": False,
+                    "need_bind": "ffr.map.in_open", "repeat": IMAX, "repeat_bind": "ffr.map.in.n", "repeat_dy": IROW, "id": "ffr_in_{i}",
+                    "scroll": {"id": "ffr.map.in", "rect": [IX + 2, IY + IHEAD, IW - 4, IH - IHEAD - 2], "row_h": IROW,
+                               "count_bind": "ffr.map.in.n", "reset_bind": "ffr.map.in_reset", "show_bind": "ffr.map.in_open", "fling": True,
+                               "bar": "#FFE0B860", "bar_track": "#40FFFFFF", "bar_w": 6}})
     widgets.append(tap([cx, cy, cw - 224, ch], "mark_close", "ffr.map.card"))
     widgets.append(tap([cx + cw - 224, cy, 224, ch], "travel", "ffr.map.card_go", haptic="light"))
     widgets.append(tap([cx + cw - 224, cy, 224, ch], "travel_cancel", "ffr.map.card_cancel", haptic="light"))
@@ -327,7 +348,7 @@ def main():
     # both maps; and for each one out of view, an arrow at the edge of the map in its colour, pointing the way (kMaxGoals)
     goal = {"group": "goal", "count": MAX_GOALS, "x": "ffr.map.goal{i}.x", "y": "ffr.map.goal{i}.y",
             "icon_src_bind": "ffr.map.goal{i}.src", "size": 54}
-    marks = {"group": "lm", "count": MAX_MARKS, "x": "ffr.map.lm{i}.x", "y": "ffr.map.lm{i}.y",
+    marks = {"group": "lm", "count": MAX_MARKS + MAX_LOOT, "x": "ffr.map.lm{i}.x", "y": "ffr.map.lm{i}.y",
              "icon_src_bind": "ffr.map.lm{i}.src", "size": 60}
     # each place's name, in a tag under its pin (a square picture centred on the pin; drawn before the pins, never tapped)
     names = {"group": "lmn", "count": MAX_MARKS, "x": "ffr.map.lmn{i}.x", "y": "ffr.map.lmn{i}.y",
@@ -353,7 +374,7 @@ def main():
               for c, period, size, alpha, lo in (("g", 2000, 190, 0.75, 0.28), ("y", 1000, 224, 0.85, 0.24), ("r", 500, 256, 1.0, 0.21))]
     map_cfg = {"style": {"background": "#FF0A131B"}, "areas": {
         "ffr_town": {"min": [-TOWN_PAD, 0], "max": [TOWN_N + TOWN_PAD, TOWN_N], "image": "module:ffr:blank",
-                     "dynamic_markers": pulses + [dots, icons, goal, arrow]},
+                     "dynamic_markers": pulses + [dots, icons, marks, goal, arrow]},
         "ffr_world": {"min": [0, 0], "max": [WORLD_N, WORLD_N], "image": "module:ffr:blank",
                       "dynamic_markers": islands + tiles + areas + pulses + [dwellings, names, marks, cursor, goal, arrow]},
     }}

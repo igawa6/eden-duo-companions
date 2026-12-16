@@ -171,6 +171,11 @@
    "action": "travel_cancel",
    "argument": 0
   },
+  "inside": {
+   "kind": "module",
+   "action": "inside",
+   "argument": 0
+  },
   "mrow": {
    "kind": "module",
    "action": "mrow",
@@ -202,6 +207,18 @@
   "reveal_places": {
    "kind": "flag",
    "flag": "ffr.reveal_places"
+  },
+  "reveal_treasure": {
+   "kind": "flag",
+   "flag": "ffr.reveal_treasure"
+  },
+  "reveal_shards": {
+   "kind": "flag",
+   "flag": "ffr.reveal_shards"
+  },
+  "reveal_crystals": {
+   "kind": "flag",
+   "flag": "ffr.reveal_crystals"
   },
   "btap": {
    "kind": "module",
@@ -486,13 +503,19 @@
   "ffr.turn_view": 0,
   "ffr.hide_quests": 0,
   "ffr.hide_interactive": 0,
-  "ffr.reveal_places": 0
+  "ffr.reveal_places": 0,
+  "ffr.reveal_treasure": 0,
+  "ffr.reveal_shards": 0,
+  "ffr.reveal_crystals": 0
  },
  "persist_flags": [
   "ffr.turn_view",
   "ffr.hide_quests",
   "ffr.hide_interactive",
-  "ffr.reveal_places"
+  "ffr.reveal_places",
+  "ffr.reveal_treasure",
+  "ffr.reveal_shards",
+  "ffr.reveal_crystals"
  ],
  "enforce_gate": {
   "point": "ffr.drv.pending",
@@ -592,6 +615,14 @@
       "y": "ffr.map.icon{i}.y",
       "icon_src_bind": "ffr.map.icon{i}.src",
       "size": 52
+     },
+     {
+      "group": "lm",
+      "count": 256,
+      "x": "ffr.map.lm{i}.x",
+      "y": "ffr.map.lm{i}.y",
+      "icon_src_bind": "ffr.map.lm{i}.src",
+      "size": 60
      },
      {
       "group": "goal",
@@ -823,7 +854,7 @@
      },
      {
       "group": "lm",
-      "count": 128,
+      "count": 256,
       "x": "ffr.map.lm{i}.x",
       "y": "ffr.map.lm{i}.y",
       "icon_src_bind": "ffr.map.lm{i}.src",
@@ -1065,6 +1096,11 @@
      "view_rect_x1_bind": "ffr.map.vx1",
      "view_rect_y1_bind": "ffr.map.vy1",
      "view_rect_pad": 0,
+     "on_marker_tap": "mark",
+     "marker_tap_groups": [
+      "lm"
+     ],
+     "marker_hit_px": 44,
      "image_bind": "ffr.map.base"
     },
     {
@@ -1439,6 +1475,158 @@
      "need_bind": "ffr.map.card"
     },
     {
+     "type": "image",
+     "rect": [
+      470,
+      764,
+      620,
+      48
+     ],
+     "src_bind": "ffr.map.inside_src",
+     "need_bind": "ffr.map.card_inside"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      470,
+      764,
+      620,
+      48
+     ],
+     "color": "#00000000",
+     "on_tap": "inside",
+     "need_bind": "ffr.map.card_inside",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      470,
+      242,
+      620,
+      514
+     ],
+     "src_bind": "ffr.map.in_src",
+     "need_bind": "ffr.map.in_open"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      470,
+      612,
+      620,
+      144
+     ],
+     "color": "#00000000",
+     "need_bind": "ffr.map.in_fit1",
+     "input_block": true
+    },
+    {
+     "type": "rect",
+     "rect": [
+      470,
+      540,
+      620,
+      216
+     ],
+     "color": "#00000000",
+     "need_bind": "ffr.map.in_fit2",
+     "input_block": true
+    },
+    {
+     "type": "rect",
+     "rect": [
+      470,
+      468,
+      620,
+      288
+     ],
+     "color": "#00000000",
+     "need_bind": "ffr.map.in_fit3",
+     "input_block": true
+    },
+    {
+     "type": "rect",
+     "rect": [
+      470,
+      396,
+      620,
+      360
+     ],
+     "color": "#00000000",
+     "need_bind": "ffr.map.in_fit4",
+     "input_block": true
+    },
+    {
+     "type": "rect",
+     "rect": [
+      470,
+      324,
+      620,
+      432
+     ],
+     "color": "#00000000",
+     "need_bind": "ffr.map.in_fit5",
+     "input_block": true
+    },
+    {
+     "type": "rect",
+     "rect": [
+      470,
+      252,
+      620,
+      504
+     ],
+     "color": "#00000000",
+     "need_bind": "ffr.map.in_fit6",
+     "input_block": true
+    },
+    {
+     "type": "rect",
+     "rect": [
+      470,
+      242,
+      620,
+      64
+     ],
+     "color": "#00000000",
+     "need_bind": "ffr.map.in_more",
+     "input_block": true
+    },
+    {
+     "type": "image",
+     "rect": [
+      472,
+      306,
+      616,
+      72
+     ],
+     "src_bind": "ffr.map.in.row{i}",
+     "src_hold": false,
+     "need_bind": "ffr.map.in_open",
+     "repeat": 48,
+     "repeat_bind": "ffr.map.in.n",
+     "repeat_dy": 72,
+     "id": "ffr_in_{i}",
+     "scroll": {
+      "id": "ffr.map.in",
+      "rect": [
+       472,
+       306,
+       616,
+       448
+      ],
+      "row_h": 72,
+      "count_bind": "ffr.map.in.n",
+      "reset_bind": "ffr.map.in_reset",
+      "show_bind": "ffr.map.in_open",
+      "fling": true,
+      "bar": "#FFE0B860",
+      "bar_track": "#40FFFFFF",
+      "bar_w": 6
+     }
+    },
+    {
      "type": "rect",
      "rect": [
       470,
@@ -1740,7 +1928,7 @@
       596,
       242,
       500,
-      196
+      484
      ],
      "src_bind": "ffr.map.spoil_panel_src",
      "need_bind": "ffr.map.spoil_open"
@@ -1751,7 +1939,7 @@
       596,
       242,
       500,
-      196
+      484
      ],
      "color": "#00000000",
      "need_bind": "ffr.map.spoil_open",
@@ -1767,6 +1955,45 @@
      ],
      "color": "#00000000",
      "on_tap": "reveal_places",
+     "need_bind": "ffr.map.spoil_open",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      596,
+      426,
+      500,
+      96
+     ],
+     "color": "#00000000",
+     "on_tap": "reveal_treasure",
+     "need_bind": "ffr.map.spoil_open",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      596,
+      522,
+      500,
+      96
+     ],
+     "color": "#00000000",
+     "on_tap": "reveal_shards",
+     "need_bind": "ffr.map.spoil_open",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      596,
+      618,
+      500,
+      96
+     ],
+     "color": "#00000000",
+     "on_tap": "reveal_crystals",
      "need_bind": "ffr.map.spoil_open",
      "haptic": "light"
     },
