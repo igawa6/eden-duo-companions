@@ -1,7 +1,7 @@
-// 0.0.20: the map probe, second version (map-research/CORRECTIONS.md has the device facts of run 16b it is built on). A log-only look at the places in the
+// the map probe, second version. A log-only look at the places in the
 // game's memory that an always-on map on the second screen could be built from. It READS and LOGS; it writes nothing to the game, in every package.
 // Off unless the manifest says "mcd_map_probe": 1. Build 13f573e3 only (the module's build gate; the probe is never created otherwise).
-// Every log line starts with "map probe: " and a short fixed tag (inst, hero, world, reg, tex, buf, level, cmp, gbp, stat, players, tim, grid, rgrid); formats in map-research/PROBE.md.
+// Every log line starts with "map probe: " and a short fixed tag (inst, hero, world, reg, tex, buf, level, cmp, gbp, stat, players, tim, grid, rgrid).
 #pragma once
 #include <cstdint>
 #include <deque>
@@ -20,7 +20,7 @@ using McdUe::u32;
 using McdUe::u64;
 using McdUe::u8;
 
-// ---- native layout (CORRECTIONS.md; V = verified in the disassembly or on the device) ----
+// ---- native layout (V = verified in the disassembly or on the device) ----
 namespace L {
 inline constexpr u64 TexWidth = 0x38, TexHeight = 0x3c, TexBpp = 0x40, TexMode = 0x44, TexScale = 0x48, TexBuf = 0x58, TexBufSize = 0x60, TexRunning = 0x68, TexStart = 0x6c, TexStep = 0x70;
 inline constexpr std::size_t TexBlock = 0x80;
@@ -66,13 +66,13 @@ struct PixelStats {
     u64 nonzero{};
     u64 b0[5]{};   // byte 0 = 0, 1, 2, 3, other
     u64 b1[4]{};   // byte 1 = 0, 1, 99, other
-    u64 mix[2][3]{}; // [byte 0 non-zero][byte 1 = 0, 1, other]: what the game draws where its reveal is 0 (0.0.21)
+    u64 mix[2][3]{}; // [byte 0 non-zero][byte 1 = 0, 1, other]: what the game draws where its reveal is 0
     int x0{-1}, y0{-1}, x1{-1}, y1{-1};
 };
 // Pure functions (tested on their own)
 PixelStats Analyze(const u8* buf, std::size_t n);
 std::string Downsample(const u8* buf, int byte, int row);  // one row (0..63) of 64 characters of a 64x64 picture of byte 0 or byte 1
-// Rule B (CORRECTIONS.md B): one pixel from a coarse cell's type, height (u16) and reveal, the hero's fine z cell and the texture's step.
+// Rule B: one pixel from a coarse cell's type, height (u16) and reveal, the hero's fine z cell and the texture's step.
 void RuleB(u8 type, std::uint16_t height, u32 reveal, int fz, int step, u8& b0, u8& b1);
 
 struct Cell {
@@ -110,7 +110,7 @@ private:
         int step{6};
         u64 grid{}, started{}, reads{};
         int k{}, r{}, lo{}, hi{}, bad_rows{};
-        int empty_rows[3]{}, full_rows[3]{}; // 0.0.21: rows with begin == end (the layer default) and rows with cells, per layer of the job
+        int empty_rows[3]{}, full_rows[3]{}; // rows with begin == end (the layer default) and rows with cells, per layer of the job
         bool hdr_ok{};
         std::vector<u64> hdr;
         u64 beg[3]{}, end[3]{};

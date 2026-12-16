@@ -118,8 +118,22 @@ inline std::uint32_t Pow2Ceil(std::uint32_t v) {
     return p;
 }
 // `lin`: wb blocks x hb rows of bpb bytes. Returns the padded block-linear bytes (whole GOB columns x padded rows).
+inline std::uint32_t BlockHeightFor(std::uint32_t rows, std::uint32_t bpb, std::uint32_t cap_bh) { // the module's rule, written out here again
+    std::uint32_t bh;
+    if (bpb == 4) {
+        const std::uint64_t r = static_cast<std::uint64_t>(rows) + rows / 2;
+        bh = r >= 128 ? 16 : r >= 64 ? 8 : r >= 32 ? 4 : r >= 16 ? 2 : 1;
+    } else {
+        bh = Pow2Ceil((rows + 7) / 8);
+    }
+    return std::min(cap_bh, bh);
+}
+inline Bytes SwizzleBh(const Bytes& lin, std::uint32_t wb, std::uint32_t hb, std::uint32_t bpb, std::uint32_t bh);
 inline Bytes Swizzle(const Bytes& lin, std::uint32_t wb, std::uint32_t hb, std::uint32_t bpb, std::uint32_t cap_bh) {
-    const std::uint32_t bh = std::min(cap_bh, Pow2Ceil((hb + 7) / 8));
+    return SwizzleBh(lin, wb, hb, bpb, BlockHeightFor(hb, bpb, cap_bh));
+}
+// the same with the block height given (the real textures' heights, measured on their pictures)
+inline Bytes SwizzleBh(const Bytes& lin, std::uint32_t wb, std::uint32_t hb, std::uint32_t bpb, std::uint32_t bh) {
     const std::uint32_t gh = (hb + 8 * bh - 1) / (8 * bh) * bh * 8;
     const std::uint32_t row_bytes = wb * bpb;
     const std::uint32_t wg = (row_bytes + 63) / 64;

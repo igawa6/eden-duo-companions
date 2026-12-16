@@ -1,4 +1,4 @@
-// 0.0.20: the map probe, second version (see mcd_map.h). Reads and logs only: nothing in this file calls write_memory.
+// the map probe, second version (see mcd_map.h). Reads and logs only: nothing in this file calls write_memory.
 #include "mcd_map.h"
 
 #include <algorithm>
@@ -98,7 +98,7 @@ std::string Downsample(const u8* buf, int byte, int row) {
     return s;
 }
 
-// CORRECTIONS.md B. hq = (fz / step) * step with C division, as u16; diff = |hq - h|; hq < h: class 3 when diff > step else 2; otherwise 2 when diff <= step else 1;
+// Rule B. hq = (fz / step) * step with C division, as u16; diff = |hq - h|; hq < h: class 3 when diff > step else 2; otherwise 2 when diff <= step else 1;
 // byte 0 is the class for type 0 or 3 and 0 for any other type; byte 1: reveal 0 -> 0, 1 -> 1, else 99.
 void RuleB(u8 type, std::uint16_t height, u32 reveal, int fz, int step, u8& b0, u8& b1) {
     b0 = 0;
@@ -244,6 +244,7 @@ void Probe::ResetWorld(const std::string& why) {
     AbortWork();
     tex_hash_.clear();
     tex_cell_.clear();
+    cls_cat_.clear(); // keyed by class address
     zero_logged_.clear();
     nz_logged_.clear();
     snap_pending_ = false;
@@ -664,7 +665,7 @@ void Probe::JobStep(u64 tick) {
         if (ry < job_.lo || ry >= job_.hi)
             continue; // outside the rows: the layer's default (already in the window)
         const u64 b = job_.hdr[static_cast<std::size_t>(ry - job_.lo) * 3], e = job_.hdr[static_cast<std::size_t>(ry - job_.lo) * 3 + 1];
-        if (e == b) { // an empty row ({0, 0, 0} included) is the layer's default, not an error (run 17: the 32 "bad rows" were these)
+        if (e == b) { // an empty row ({0, 0, 0} included) is the layer's default, not an error
             ++job_.empty_rows[job_.k];
             continue;
         }
@@ -779,7 +780,7 @@ void Probe::CmpStep(u64) {
     ++cmp_.idx;
 }
 
-// The game clips its picture to the placed tile the hero stands in (coordinator's disassembly notes, H until this runs): O = u64[GameBP+0x488], T = O + 0x428; the tile id grid at T+0x1d8 (u16
+// The game clips its picture to the placed tile the hero stands in (from the disassembly, H = not yet seen on a device): O = u64[GameBP+0x488], T = O + 0x428; the tile id grid at T+0x1d8 (u16
 // default, rows vector begin/end at +0x1e0/+0x1e8); id = rows[fy][fx] with the hero's FINE cell; id 0 = between tiles; tile = u64[[T+0x1a8] + (id-1)*8]; idx = i32[tile+0x2b8];
 // the box = 24 bytes at u64[T+0x1c0] + idx*64 - 0x30, six int32 {minX, minHeight, minRow, maxX, maxHeight, maxRow} in fine cells, max exclusive. Every pointer is range checked.
 bool Probe::TileBox(const Cell& hero, int box[6], std::string& raw) {

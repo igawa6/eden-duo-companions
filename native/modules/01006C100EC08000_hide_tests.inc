@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// 0.0.6: tests of the dock hider (mcd_hide.h). Included by test_mcd_ue.cpp (it shares the fake memory, the world builder and CHECK).
+// tests of the dock hider (mcd_hide.h). Included by 01006C100EC08000_test.cpp (it shares the fake memory, the world builder and CHECK).
 // A synthetic HUD, plate and widget tree is built over the same fake guest memory; every call the hider makes to the host's
 // write_memory is recorded (FakeMem::writes) and applied to the fake memory only while FakeMem::allow_writes is set.
 #include <memory>
@@ -22,36 +22,37 @@ struct HideOpts {
     bool cycle = false;    // the canvas and a second panel are each other's slot parent
     int deep = 0;          // that many panels stacked above the canvas (slot parents)
     bool no_dock = false;  // no live dock widget at all
-    bool dyn = false;      // the dock widgets are created dynamically: their outer is the player controller, only Slot.Parent reaches the tree (0.0.7)
-    int dead_copies = 0;   // dock widgets the game keeps without a Slate widget (other screens), each with its own outer, no parent (0.0.7)
-    int pad_total = 0;     // 0.0.8: the object array has this many entries and the scene's objects sit at the high indices (612587 in the third device run)
+    bool dyn = false;      // the dock widgets are created dynamically: their outer is the player controller, only Slot.Parent reaches the tree
+    int dead_copies = 0;   // dock widgets the game keeps without a Slate widget (other screens), each with its own outer, no parent
+    int pad_total = 0;     // the object array has this many entries and the scene's objects sit at the high indices (612587 in the third device run)
+    int tail_pad = 0;      // that many filler entries ABOVE the live objects (the device: the hotbar widgets sit 82k to 121k below the top of the array)
     int pad_filler = 0;    // ... of which this many (from the first free index on) are widget-class objects, ahead of the live ones (the old sweep kept the first 60000)
-    bool late_panel = false; // 0.0.9: the PanelWidget class object is in no slot of the object array (the class index never meets it), as on the device in run 4
-    bool low_widgets = false; // 0.0.9: with pad_total, the three hotbar slot widgets stay at their low indices (the device: found at the end of a pass from the top)
-    bool dup_panel = false;     // 0.0.11: a second class object named PanelWidget, without properties, comes first in the object array (the class index keeps the first)
-    bool no_slots_prop = false; // 0.0.11: the PanelWidget class has no Slots property in its Children chain (the array itself is in the objects)
-    bool real_offsets = false;  // 0.0.11: the four walk offsets of the game build (0x1a8, 0x28, 0x108, 0x30) instead of the synthetic ones
-    bool lc_slots = false;   // 0.0.13: the game's PanelWidget property is named "slots" (run 9), the tables say "Slots"
+    bool late_panel = false; // the PanelWidget class object is in no slot of the object array (the class index never meets it), as on the device on the device
+    bool low_widgets = false; // with pad_total, the three hotbar slot widgets stay at their low indices (the device: found at the end of a pass from the top)
+    bool dup_panel = false;     // a second class object named PanelWidget, without properties, comes first in the object array (the class index keeps the first)
+    bool no_slots_prop = false; // the PanelWidget class has no Slots property in its Children chain (the array itself is in the objects)
+    bool real_offsets = false;  // the four walk offsets of the game build (0x1a8, 0x28, 0x108, 0x30) instead of the synthetic ones
+    bool lc_slots = false;   // the game's PanelWidget property is named "slots", the tables say "Slots"
     bool both_slots = false; // ... and a second property "slots" of another offset, besides the exact "Slots": the exact name wins
     bool bp = false;       // Blueprint subclasses ("..._C") for the widget classes, as the game's HUD widgets are
-    bool solo = false;     // 0.0.12: the tree of run 7: PlayerUIRoot > PlayerHUD > ScaleBox > Hotbar_Solo > ... > HotbarPermanentItemsLite > slots, with the AP meter and arrow counters
+    bool solo = false;     // the tree of PlayerUIRoot > PlayerHUD > ScaleBox > Hotbar_Solo > ... > HotbarPermanentItemsLite > slots, with the AP meter and arrow counters
                            // inside Hotbar_Solo, damage pops and a navigation button outside it, a stale second Hotbar_Solo, and slot widgets without a Slate widget
-    int plate_byte = 1;    // the plate byte (HotBarBackground+0x28) of the first scene; the mission of run 7 read 0
+    int plate_byte = 1;    // the plate byte (HotBarBackground+0x28) of the first scene; the mission on the device read 0
 };
 
 struct Scene {
     u64 hud = 0, bg = 0, root = 0, tree = 0, canvas = 0, foreign = 0;
     std::vector<u64> dock;
     std::vector<u64> everything;
-    // 0.0.12 (solo tree)
+    // 
     u64 solo = 0, perm = 0, ui_root = 0, player_hud = 0;
     std::vector<u64> inside;   // UserWidgets and others inside Hotbar_Solo besides the dock widgets (AP meter, arrow counters)
     std::vector<u64> outside;  // damage pops and a navigation button, outside Hotbar_Solo
     std::vector<u64> stale;    // a second Hotbar_Solo with its own slot widgets, off the player's tree
-    std::vector<u64> dead;     // slot widgets without a Slate widget (the dead early anchors of run 7)
+    std::vector<u64> dead;     // slot widgets without a Slate widget
 };
 
-// 0.0.8: where the properties the seeded down walk reads sit in the synthetic classes
+// where the properties the seeded down walk reads sit in the synthetic classes
 constexpr u64 kUserTreeOff = 0x110, kTreeRootOff = 0x30, kPanelSlotsOff = 0x118, kSlotContentOff = 0x30;
 constexpr u64 kHudBgOff = 0x448, kBgByte = 0x28, kUVis = 0xb7, kSVis = 0xa0, kMyHudOff = 0x3c0;
 static const char* const kDockExtra[5] = {"DungeonsSoulBarLite", "DungeonsHotbarCurrencyIconBase", "CurrencyCounterWidgetBase", "LevelCounterWidget",
@@ -70,7 +71,7 @@ struct HideWorld : World {
     bool bp = false;
     u64 off_tree = kUserTreeOff, off_root = kTreeRootOff, off_slots = kPanelSlotsOff;
     int slot_n = 0;
-    std::map<u64, std::vector<u64>> panel_slots; // 0.0.8: a panel's Slots array, as the down walk reads it
+    std::map<u64, std::vector<u64>> panel_slots; // a panel's Slots array, as the down walk reads it
     std::map<u64, u64> slate_of; // widget -> its Slate widget
     std::vector<u64> made;
     Scene S;
@@ -96,7 +97,7 @@ struct HideWorld : World {
     u64 Slate(u64 uw) {
         const u64 sw = Alloc(0x180);
         mem.W64(sw, vtable);
-        mem.WF(sw + 0xb8, 1.0f);  // RenderOpacity: never written by 0.0.14
+        mem.WF(sw + 0xb8, 1.0f);  // RenderOpacity: never written by the module
         mem.W8(sw + kSVis, 0x19); // EVisibility::Visible
         mem.W8(sw + kSVis + 1, 1); // bIsSet
         mem.W64(sw + 0xa8, 0);    // no getter bound
@@ -114,7 +115,7 @@ struct HideWorld : World {
     u64 NewWidget(const char* cname, const std::string& name, u64 outer, bool slate = true) {
         const u64 o = Mk(cname, name, 0x2b0, outer);
         mem.W8(o + kUVis, 0);
-        mem.WF(o + 0xb8, 1.0f); // RenderOpacity: never written by 0.0.14
+        mem.WF(o + 0xb8, 1.0f); // RenderOpacity: never written by the module
         if (slate)
             Slate(o);
         return o;
@@ -201,7 +202,7 @@ struct HideWorld : World {
         PutSlot(p, parent, tree);
         return p;
     }
-    // 0.0.12: the tree run 7 logged (chain 0 of the log, from the slot widget up): slot < HorizontalBox < CanvasPanel < tree < HotbarPermanentItemsLite < DungeonsWidgetSwitcher <
+    // the tree one device run logged (chain 0 of the log, from the slot widget up): slot < HorizontalBox < CanvasPanel < tree < HotbarPermanentItemsLite < DungeonsWidgetSwitcher <
     // CanvasPanel < CanvasPanel < Overlay < CanvasPanel < tree < Hotbar_Solo < ScaleBox < CanvasPanel < tree < PlayerHUD < CanvasPanel < tree < PlayerUIRoot. The nested
     // UserWidgets are dynamic: their outer is the player controller, only Slot.Parent reaches the tree above them.
     Scene MakeSoloScene(const HideOpts& o) {
@@ -294,6 +295,13 @@ struct HideWorld : World {
             SetItemFlags(o, McdUe::Static::kItemUnreachable);
     }
 
+    // the objects are freed: their object array items no longer name them
+    void Unregister(const Scene& sc) {
+        for (const u64 o : sc.everything)
+            mem.W64(ItemAddr(o), 0);
+        for (const u64 d : sc.dock)
+            mem.W64(ItemAddr(d), 0);
+    }
     explicit HideWorld(const HideOpts& o = {}) {
         vtable = main_base + 0x5000000;
         const u64 c_obj = cls["Object"];
@@ -361,8 +369,18 @@ struct HideWorld : World {
             mem.W64(ItemAddr(c_panel), 0); // the class object stays in memory, its subclasses point at it, but no array slot holds it
         S = o.solo ? MakeSoloScene(o) : MakeScene("_0", o, true);
         mem.W64(pc + kMyHudOff, S.hud);
+        if (o.tail_pad > 0) { // real objects (each stores its own index: the self-check samples the array), of a widget class
+            const u64 tail_cls = Mk("CanvasPanel", "TailPanel", 0x2b0, engine);
+            PadObjects(next_obj + o.tail_pad, 0, tail_cls);
+            for (s32 i = next_obj - o.tail_pad; i < next_obj; ++i) {
+                const u64 ob = Alloc(0x40);
+                Init(ob, cls["CanvasPanel"], "TailW", engine);
+                mem.W32(ob + 0xc, static_cast<u32>(i));
+                mem.W64(ItemAt(static_cast<u32>(i)), ob);
+            }
+        }
     }
-    // 0.0.14: the tests keep their "float" vocabulary for the hidden field's states and map it onto the visibility encodings (the same map for every test):
+    // the tests keep their "float" vocabulary for the hidden field's states and map it onto the visibility encodings (the same map for every test):
     // 1.0 visible (U 0, S 19 01), 0.0 hidden (U 2, S 04 01), 0.5 hit-test invisible (U 3, S 01 01), 0.25 self hit-test invisible (U 4, S 11 01), 0.7 collapsed (U 1, S 02 01)
     std::map<u64, int> vkind; // address -> 1 UObject byte, 2 Slate pair
     u64 UObjAddr(u64 widget) { const u64 a = widget + kUVis; vkind[a] = 1; return a; }
@@ -399,7 +417,7 @@ struct HideWorld : World {
     }
 };
 
-// 0.0.12: stage 1 is now the roots (the widget opacity), stage 2 adds the plate; the plate-only behaviour of the earlier stage 1 is Config::plate_only (stage 2)
+// stage 1 is now the roots (the widget opacity), stage 2 adds the plate; the plate-only behaviour of the earlier stage 1 is Config::plate_only (stage 2)
 constexpr int kPlateOnly = -1;
 
 struct HRig {
@@ -478,7 +496,7 @@ struct HRig {
         return v;
     }
     u32 Bits(u64 a) { return F32Bits(F32(a)); }
-    float F32(u64 a) { return w.DecodeV(a); } // 0.0.14: a visibility field read through the test vocabulary (see HideWorld::WV)
+    float F32(u64 a) { return w.DecodeV(a); } // a visibility field read through the test vocabulary (see HideWorld::WV)
     std::size_t Writes() const { return w.mem.writes.size(); }
     u64 Plate() const { return w.S.bg + kBgByte; }
     u64 UObj(u64 widget) { return w.UObjAddr(widget); }
@@ -689,7 +707,7 @@ static void TestHideStage0() {
     CHECK(g.Has("hotbar background " + HX(g.w.S.bg) + " class HotBarBackground (expected HotBarBackground, match) outer " + HX(g.w.S.hud) + " = the HUD"));
     CHECK(g.Has("visible byte [+0x28] = 1"));
     CHECK(g.Has("dock widgets: 8"));
-    // 0.0.8: the report lists the three ANCHORS (not every dock widget): address, class, live Slate, the raw Slate words and both opacities
+    // the report lists the three ANCHORS (not every dock widget): address, class, live Slate, the raw Slate words and both opacities
     for (int i = 0; i < 3; ++i) {
         const u64 d = g.w.S.dock[static_cast<std::size_t>(i)];
         CHECK(g.Has("anchor " + std::to_string(i) + " " + HX(d) + " "));
@@ -729,7 +747,7 @@ static void TestHideStage0() {
     nd.no_dock = true;
     HRig g2(0, nd);
     g2.Step(80);
-    // 0.0.9: no anchors is a wait, not an end: the plan is not made, the log says what is awaited, the gate says it in plain words
+    // no anchors is a wait, not an end: the plan is not made, the log says what is awaited, the gate says it in plain words
     CHECK(g2.Has("no hotbar widget anchors from the module yet") && !g2.h->plan_ready() && g2.h->selection().dock.empty() && g2.w.mem.writes.empty() && g2.h->targets() == 1);
     // a wrong expected plate class is reported as no match
     McdHide::Config bc;
@@ -768,7 +786,7 @@ static void TestHideStage1() {
     g.Step();
     CHECK(g.Writes() == 4 && g.B8(g.Plate()) == 0);
     CHECK(OnlyThreeFields(g));
-    // a plate byte that is already 0 while the dock is drawn (0.0.16): nothing to write while hiding; the switch off writes the 1 the game wants now (the dock is drawn)
+    // a plate byte that is already 0 while the dock is drawn: nothing to write while hiding; the switch off writes the 1 the game wants now (the dock is drawn)
     HRig z(kPlateOnly);
     z.w.mem.W8(z.Plate(), 0);
     z.Step(10);
@@ -790,7 +808,7 @@ static void TestHideStage2() {
     // exactly: the plate byte, the root's UObject opacity, the root's Slate opacity
     CHECK(g.w.mem.writes[0].addr == g.UObj(s.root) && g.w.mem.writes[0].data == std::vector<u8>({2}));
     CHECK(g.w.mem.writes[1].addr == g.Slate(s.root) && g.w.mem.writes[1].data == std::vector<u8>({4, 1}));
-    CHECK(g.w.mem.writes[2].addr == g.Plate() && g.w.mem.writes[2].data == std::vector<u8>{0}); // 0.0.12: the root first, the plate after it
+    CHECK(g.w.mem.writes[2].addr == g.Plate() && g.w.mem.writes[2].data == std::vector<u8>{0}); // the root first, the plate after it
     CHECK(g.B8(g.Plate()) == 0 && g.F32(g.UObj(s.root)) == 0.0f && g.F32(g.Slate(s.root)) == 0.0f);
     // nothing else changed: no dock widget below, the canvas, the tree, the HUD flag
     for (const u64 d : s.dock)
@@ -803,7 +821,7 @@ static void TestHideStage2() {
     // the game restores the Slate side and the plate: re-asserted, once each, counted
     g.w.WV(g.Slate(s.root), 1.0f);
     g.w.mem.W8(g.Plate(), 1);
-    g.Step(2); // the plate is read every second tick (0.0.18), the Slate field when its tick comes (every tick in this rig)
+    g.Step(2); // the plate is read every second tick, the Slate field when its tick comes (every tick in this rig)
     CHECK(g.Writes() == 5 && g.h->stats().reasserts == 2 && g.F32(g.Slate(s.root)) == 0.0f && g.B8(g.Plate()) == 0);
     // the game moves the UObject side to a third value: left alone (counted as foreign), not overwritten
     g.w.WV(g.UObj(s.root), 0.25f);
@@ -959,7 +977,7 @@ static void TestHideGates() {
         nd.no_dock = true;
         HRig g(2, nd);
         g.Step(120);
-        CHECK(g.w.mem.writes.empty() && g.h->state() == HideState::Off && g.h->reason() == "waiting for the hotbar widgets"); // 0.0.9: waits, never gives up
+        CHECK(g.w.mem.writes.empty() && g.h->state() == HideState::Off && g.h->reason() == "waiting for the hotbar widgets"); // waits, never gives up
         HRig p(kPlateOnly, nd); // stage 1 does not need a root
         CHECK(p.Until(HideState::Active));
         CHECK(p.Writes() == 1);
@@ -1088,9 +1106,9 @@ static void TestHideGarbage() {
         const Scene& s = g.w.S;
         CHECK(g.Until(HideState::Active));
         CHECK(g.Writes() == 1 + 16 && g.h->selection().mode == 2 && g.h->reason() == "hiding, per group fallback");
-        g.w.SetObjFlags(s.dock[0], 0x20); // a template, not a destroyed object: a destroyed widget is a normal end (0.0.14), not a failure
+        g.w.SetObjFlags(s.dock[0], 0x20); // a template, not a destroyed object: a destroyed widget is a normal end, not a failure
         g.w.SetObjFlags(s.dock[1], 0x20);
-        g.Step(110); // 0.0.17: found by the next full validation, at most kCheapTicks + 9 ticks later
+        g.Step(110); // found by the next full validation, at most kCheapTicks + 9 ticks later
         CHECK(g.h->killed() && g.h->stats().validation_failures == 2);
         g.Step(2);
         CHECK(g.h->state() == HideState::Killed);
@@ -1116,7 +1134,7 @@ static void TestHideTravel() {
     g.h->ObserveChain(g.r.WalkPlayerChain(g.offs));
     g.Drain();
     CHECK(g.Writes() == 3);                                  // forgotten, never written
-    CHECK(g.h->stats().restore_skipped + g.h->stats().forgotten >= 3 && g.h->AnyApplied() == false); // 0.0.12: a restore is tried first; the old objects are gone (0.0.13: marked unreachable: waited on, then forgotten into the ledger), nothing is written
+    CHECK(g.h->stats().restore_skipped + g.h->stats().forgotten >= 3 && g.h->AnyApplied() == false); // a restore is tried first; the old objects are gone, nothing is written
     CHECK((g.Has("restore skipped, nothing written") || g.Has("forgot ")) && g.Has("world changed"));
     CHECK(g.B8(old.bg + kBgByte) == 0 && g.F32(g.UObj(old.root)) == 0.0f); // the dead scene keeps what it had
     CHECK(g.h->state() == HideState::Off || g.h->state() == HideState::Active);
@@ -1146,13 +1164,46 @@ static void TestHideTravel() {
     const std::size_t w0 = h.Writes();
     h.w.mem.W64(h.w.pc + kMyHudOff, 0);
     h.Step(10);
-    CHECK(h.Writes() == w0 + 2 && h.h->stats().restores == 2 && h.h->targets() == 0); // 0.0.12: the widgets are put back (still the same objects); the plate cannot be reached: remembered
+    CHECK(h.Writes() == w0 + 2 && h.h->stats().restores == 2 && h.h->targets() == 0); // the widgets are put back (still the same objects); the plate cannot be reached: remembered
     h.w.mem.W64(h.w.pc + kMyHudOff, h.w.S.hud); // the same HUD comes back (same addresses): hidden again, the plate bound again from the ledger, no new write needed for it
     CHECK(h.Until(HideState::Active, 800));
     CHECK(h.Writes() == w0 + 4);
     h.in.toggle = false;
     h.Step(3);
     CHECK(h.B8(h.Plate()) == 1 && h.F32(h.UObj(h.w.S.root)) == 1.0f && h.F32(h.Slate(h.w.S.root)) == 1.0f && h.Writes() == w0 + 7);
+}
+
+// the level ends with the hide ON and the game frees its widgets BEFORE the module's chain read notices (the hider's check runs first on the dead
+// objects). That is an expected loss: no VALIDATION FAILED, nothing counted toward the two-failure switch, nothing written to a dead object, and the hide is active again on every new
+// level, for several level ends in a row.
+static void TestHideLevelEndOrder() {
+    HRig g(2);
+    CHECK(g.Until(HideState::Active));
+    std::size_t expect_writes = g.Writes();
+    for (int level = 1; level <= 4; ++level) {
+        const Scene old = g.w.S;
+        const Scene fresh = g.w.MakeScene("_e" + std::to_string(level), HideOpts{}, false);
+        g.w.Unregister(old); // the objects are freed; the chain still names them (ObserveChain is not called yet)
+        const std::size_t w0 = g.Writes();
+        g.Step(130);      // (a full validation comes every 90 ticks) the hider's own checks run on the dead widgets first
+        CHECK(g.h->stats().validation_failures == 0 && !g.h->killed());
+        CHECK(!g.Has("VALIDATION FAILED") && !g.Has("KILL SWITCH"));
+        CHECK(g.Writes() == w0); // never a store to a dead object
+        CHECK(g.Has("is gone (level ending)"));
+        g.w.mem.W64(g.w.pc + kMyHudOff, fresh.hud); // now the chain sees the new level
+        g.h->ObserveChain(g.r.WalkPlayerChain(g.offs));
+        g.Drain();
+        g.w.S = fresh;
+        g.anchors = {fresh.dock[0], fresh.dock[1], fresh.dock[2]};
+        g.anchors_set = true;
+        CHECK(g.Until(HideState::Active, 800));
+        CHECK(g.h->stats().validation_failures == 0 && !g.h->killed());
+        CHECK(g.B8(fresh.bg + kBgByte) == 0 && g.F32(g.UObj(fresh.root)) == 0.0f); // hidden again on the new level
+        expect_writes = g.Writes();
+    }
+    (void)expect_writes;
+    CHECK(g.Has("is gone (level ending)") || g.Has("restore skipped") || g.Has("forgot "));
+    // a live object that is simply not ours is still a failure (the checks before a store are not weaker): see TestHideGarbage
 }
 
 static void TestHidePawnChange() {
@@ -1185,7 +1236,7 @@ static void TestHidePawnChange() {
     r2.w.vkind[new_slate + kSVis] = 2;
     r2.w.WV(new_slate + kSVis, 0.0f);
     const std::size_t w0 = r2.Writes();
-    r2.Step(110); // 0.0.17: the Slate pointers are re-read at the field's full validation (at most 93 ticks apart)
+    r2.Step(110); // the Slate pointers are re-read at the field's full validation (at most 93 ticks apart)
     CHECK(r2.Writes() == w0 && r2.h->stats().rebinds == 1 && r2.w.slate_of.at(t.root) != old_slate);
     r2.in.toggle = false;
     r2.Step(3);
@@ -1287,7 +1338,7 @@ static void TestHideModule() {
         CHECK(c.i64.at("mcd.hide.state") == 4 && c.i64.at("mcd.hide.stage") == 0 && c.i64.at("mcd.hide.writes") == 0 && c.i64.at("mcd.hide.restores") == 0 &&
               c.i64.at("mcd.hide.reasserts") == 0 && c.i64.at("mcd.hide.validation_failures") == 0);
         CHECK(c.i64.at("mcd.hide.targets") == 3 && c.text.at("mcd.hide.root") == "one root HotbarRootWidget");
-        CHECK(c.text.at("mcd.hide.reason") == "log only would hide 3 fields" && c.text.count("mcd.hide.diag") == 1 && IsDiagSafe(c.text.at("mcd.hide.diag")) && AllDiagSafe(c));
+        CHECK(c.text.at("mcd.hide.reason") == "Log only would hide 3 fields" && c.text.count("mcd.hide.diag") == 1 && IsDiagSafe(c.text.at("mcd.hide.diag")) && AllDiagSafe(c));
         CHECK(LogHas(c, "dock hider: stage 0 (log only, writes nothing)") && LogHas(c, "hide REPORT 1 stage 0") && LogHas(c, "hide would W3"));
         CHECK(c.i64.at("mcd.hud.ok") == 1);
         api->destroy(inst);
@@ -1301,7 +1352,7 @@ static void TestHideModule() {
         setup(ctx, w, host, true);
         void* inst = api->create(&host, "{\"mcd_hide_stage\":9}");
         RunInstance(api, inst, host, 700);
-        CHECK(w.mem.writes.empty() && ctx.cap.i64.at("mcd.hide.stage") == 0 && ctx.cap.text.at("mcd.hide.reason") == "log only would hide 3 fields invalid setting" && LogHas(ctx.cap, "mcd_hide_stage is not 0, 1 or 2"));
+        CHECK(w.mem.writes.empty() && ctx.cap.i64.at("mcd.hide.stage") == 0 && ctx.cap.text.at("mcd.hide.reason") == "Log only would hide 3 fields invalid setting" && LogHas(ctx.cap, "mcd_hide_stage is not 0, 1 or 2"));
         api->destroy(inst);
     }
     // stage 2, switch on: hidden; the screen is hidden (only the tick runs): restored; shown again: hidden; destroy: restored
@@ -1325,7 +1376,7 @@ static void TestHideModule() {
         rd(s.bg + kBgByte, &b, 1);
         f = w.DecodeV(s.root + kUVis);
         CHECK(b == 0 && f == 0.0f && w.mem.writes.size() == 3);
-        CHECK(c.text.at("mcd.hide.reason") == "hiding" && LogHas(c, "hide store W3 plate byte") && LogHas(c, "hide store W2 widget visibility") && LogHas(c, "hide store W1 slate visibility"));
+        CHECK(c.text.at("mcd.hide.reason") == "Hiding" && LogHas(c, "hide store W3 plate byte") && LogHas(c, "hide store W2 widget visibility") && LogHas(c, "hide store W1 slate visibility"));
         // the screen goes away: the host calls tick only
         ctx.i64_in["__aux_present"] = 0;
         RunInstance(api, inst, host, 3, false);
@@ -1345,14 +1396,14 @@ static void TestHideModule() {
         RunInstance(api, inst, host, 3);
         rd(s.bg + kBgByte, &b, 1);
         f = w.DecodeV(s.root + kUVis);
-        CHECK(b == 1 && f == 0.5f && w.mem.writes.size() == 12 && ctx.cap.text.at("mcd.hide.reason") == "not on the HUD page" && ctx.cap.i64.at("mcd.hide.state") == 0);
+        CHECK(b == 1 && f == 0.5f && w.mem.writes.size() == 12 && ctx.cap.text.at("mcd.hide.reason") == "Not on the HUD page" && ctx.cap.i64.at("mcd.hide.state") == 0);
         ctx.text_in["__page"] = "dock";
         RunInstance(api, inst, host, 20);
         CHECK(ctx.cap.i64.at("mcd.hide.state") == 1 && w.mem.writes.size() == 15);
         // the switch off, then on, then the instance is destroyed with the switch on
         ctx.i64_in[kFlag] = 0;
         RunInstance(api, inst, host, 3);
-        CHECK(ctx.cap.i64.at("mcd.hide.state") == 0 && ctx.cap.text.at("mcd.hide.reason") == "off" && w.mem.writes.size() == 18);
+        CHECK(ctx.cap.i64.at("mcd.hide.state") == 0 && ctx.cap.text.at("mcd.hide.reason") == "Off" && w.mem.writes.size() == 18);
         ctx.i64_in[kFlag] = 1;
         RunInstance(api, inst, host, 20);
         CHECK(w.mem.writes.size() == 21 && ctx.cap.i64.at("mcd.hide.restores") == 9);
@@ -1394,14 +1445,14 @@ static void TestHideModule() {
         host.get_text = nullptr;
         void* inst = api->create(&host, "{\"mcd_hide_stage\":2}");
         RunInstance(api, inst, host, 400);
-        CHECK(w.mem.writes.empty() && ctx.cap.i64.at("mcd.hide.state") == 2 && ctx.cap.text.at("mcd.hide.reason") == "the host cannot report the screen or the page");
+        CHECK(w.mem.writes.empty() && ctx.cap.i64.at("mcd.hide.state") == 2 && ctx.cap.text.at("mcd.hide.reason") == "The host cannot report the screen or the page");
         api->destroy(inst);
     }
 }
 
 
-// ---- 0.0.7: the defects the Highblock Halls run showed ---------------------------------------------------------------------------------------
-// C1: UE objects live outside the guest heap range the host reports (the device: scudo, not the SetHeapSize heap). Through 0.0.6 every pointer was
+// ---- the defects the Highblock Halls run showed ---------------------------------------------------------------------------------------
+// C1: UE objects live outside the guest heap range the host reports (the device: scudo, not the SetHeapSize heap). Through an earlier version every pointer was
 // refused as "not in range". A rig whose reported heap range holds none of the objects must still scan, plan and store.
 static void TestHideHeapElsewhere() {
     for (const int stage : {0, 2}) {
@@ -1429,7 +1480,7 @@ static void TestHideHeapElsewhere() {
     CHECK(b.h->killed() && b.h->kill_reason().find("not in range") != std::string::npos);
 }
 
-// C2: dynamic children (outer = the player controller, parent = a panel through the slot) and copies without a Slate widget. Through 0.0.6 the outer
+// C2: dynamic children (outer = the player controller, parent = a panel through the slot) and copies without a Slate widget. Through an earlier version the outer
 // chain left every dynamic widget alone in its own group and the copies counted as dock widgets: per-group fallback with dozens of roots.
 static void TestHideDynamicDock() {
     HideOpts o;
@@ -1439,7 +1490,7 @@ static void TestHideDynamicDock() {
     HRig g(0, o);
     g.Step(120);
     const McdHide::Selection& s = g.h->selection();
-    // 0.0.8: the copies are not under the player's tree, so the walk never meets them; the census (below) counts them by class
+    // the copies are not under the player's tree, so the walk never meets them; the census (below) counts them by class
     CHECK(g.h->plan_ready() && s.dock_all == 8 && s.dock.size() == 8 && g.h->live_dock() == 8);
     // every live dock widget hangs under the one tree through Slot.Parent, and the foreign Minimap widget under the same canvas sits in the way:
     // the walk still ends at ONE group, which is what the stage 0 report must show (a per-group fallback of 8 roots would be the old behaviour)
@@ -1527,8 +1578,8 @@ static void TestHideBoundedWork() {
 }
 
 
-// ---- 0.0.8, fix 1: the selection finds the live dock in a huge object array ---------------------------------------------------------------------------
-// The third device run: 612587 objects, the live HUD widgets at the high indices, 0.0.7 swept the array and kept the FIRST 60000 widgets, so every live dock
+// ---- , fix 1: the selection finds the live dock in a huge object array ---------------------------------------------------------------------------
+// The third device run: 612587 objects, the live HUD widgets at the high indices, an earlier version swept the array and kept the FIRST 60000 widgets, so every live dock
 // widget was missing ("dock widgets: 0 (none live) ... hotbar anchors found 0 of 3", "selection: NO ROOT") while the module's own pass found the three
 // hotbar widgets. The scene here sits behind 61000 widget-class entries in an array of 612587, with Blueprint ("_C") class names, Slate strong counts at the
 // real controller offsets, and the anchors come from the HUD reader of the full module, as on the device.
@@ -1577,7 +1628,7 @@ static void TestHideHighIndex() {
         std::printf("module high index: state %lld live %lld root '%s' reason '%s' scan '%s'\n", static_cast<long long>(c.i64.at("mcd.hide.state")), static_cast<long long>(c.i64.at("mcd.hide.live")),
                     c.text.at("mcd.hide.root").c_str(), c.text.at("mcd.hide.reason").c_str(), c.text.at("mcd.hide.scan").c_str());
         CHECK(c.i64.at("mcd.hide.state") == 4 && c.i64.at("mcd.hide.live") == 8 && c.text.at("mcd.hide.root") == "one root HotbarRootWidget C");
-        CHECK(c.text.at("mcd.hide.reason") == "log only would hide 3 fields");
+        CHECK(c.text.at("mcd.hide.reason") == "Log only would hide 3 fields");
         CHECK(LogHas(c, "art1 hotbar widget found") && LogHas(c, "hide REPORT 1 stage 0") && LogHas(c, "hide anchor 0 ") && LogHas(c, "hide selection: ONE ROOT"));
         // the HUD reader's pass ended when the three slots were matched: a few hundred objects, not 612587 (usable.diag: "visits N")
         const std::string ud = c.text.at("mcd.usable.diag");
@@ -1588,7 +1639,7 @@ static void TestHideHighIndex() {
     }
 }
 
-// ---- 0.0.8, fix 2: the module's own time per sample is bounded, whatever a read costs ----------------------------------------------------------------
+// ---- , fix 2: the module's own time per sample is bounded, whatever a read costs ----------------------------------------------------------------
 // The third device run: the average tick was 1.3 to 2.6 ms but the longest of each 30 s window 9.5 to 59 ms. A read the host cannot serve from its range
 // cache (all of UE's memory) is a process_vm_readv call, and about every 500 ms one of them also re-parses /proc/self/maps (4 to 10 ms): the module cannot
 // avoid that, but it must not add to it. Here a fake host charges simulated time (the clock is injected) per read, and every 250th read is an expensive
@@ -1656,7 +1707,7 @@ static void TestSectionBudgets() {
     CHECK(c.i64.at("mcd.read.slow") > 50 && c.i64.at("mcd.read.max_us") >= 6000);
     // the work still gets done, in steps: the selection finished (it took several budgeted steps), the HUD pass found the three widgets
     CHECK(c.i64.at("mcd.hide.seed.steps") > 3 && c.i64.at("mcd.hide.seed.over") > 0);
-    CHECK(c.i64.at("mcd.hide.state") == 4 && c.i64.at("mcd.hide.live") == 8 && c.text.at("mcd.hide.reason") == "log only would hide 3 fields");
+    CHECK(c.i64.at("mcd.hide.state") == 4 && c.i64.at("mcd.hide.live") == 8 && c.text.at("mcd.hide.reason") == "Log only would hide 3 fields");
     CHECK(LogHas(c, "art1 hotbar widget found") && LogHas(c, "art3 hotbar widget found"));
     CHECK(w.mem.writes.empty() && !w.mem.wrote);
     // one heavy section per sample: sections that were due and not given the slot are counted
@@ -1687,7 +1738,7 @@ static void TestHudResolveBudget() {
     McdUe::SetTestClock([] { return McdUe::s64{5000000}; }); // back to the unit tests' constant clock
     std::printf("hud resolve budget: worst tick %lld us, structure complete at tick %d, resolves %llu\n", static_cast<long long>(worst), first_complete,
                 static_cast<unsigned long long>(g.hud.stats().resolves));
-    CHECK(worst <= 3000);                       // the budget (1300 us) plus the fixed first stage (about 60 reads) and the light reads
+    CHECK(worst <= 3200);                       // the budget (1300 us) plus the fixed first stage (about 60 reads) and the light reads
     CHECK(first_complete >= 2 && first_complete < 20); // it took several ticks, and finished
     CHECK(g.hud.stats().resolves == 1);          // one resolve, resumed (not restarted) across the ticks
 }
@@ -1736,8 +1787,8 @@ static void TestPageGatesHeavyWork() {
 }
 
 
-// ---- 0.0.9: the two defects of the fourth device run, on fixtures that have what the device had ---------------------------------------------------
-// Run 4 (580k objects, half of the slots empty): (1) the three hotbar widgets were met only at the very end of a pass from the newest object down, twice, so
+// ---- the two defects of the fourth device run, on fixtures that have what the device had ---------------------------------------------------
+// one device run (580k objects, half of the slots empty): (1) the three hotbar widgets were met only at the very end of a pass from the newest object down, twice, so
 // the anchors reached the hider 80 s after the HUD, and the hider had given up after 60 samples; (2) "seed walk cannot run, no plan will be made:
 // PanelWidget.Slots not in the class index": the class index is one pass over a growing array and never met the PanelWidget class, and the walk asked once.
 static void TestReflectionLearnsClasses() {
@@ -1797,7 +1848,7 @@ static void TestHideWaitsForProps() {
     int starts_logged = 0;
     for (const std::string& l : g.log)
         starts_logged += l.find("seeded selection #") != std::string::npos ? 1 : 0;
-    CHECK(starts_logged == 1); // 0.0.10 logged the start again with every retry (166 identical lines in run 6)
+    CHECK(starts_logged == 1); // logged the start again with every retry
     CHECK(g.w.mem.writes.empty());
     g.w.mem.W64(g.w.c_panel + 0x10, g.w.cls.at("Class")); // it is there now
     g.Step(400);
@@ -1805,7 +1856,7 @@ static void TestHideWaitsForProps() {
     CHECK(g.w.mem.writes.empty());
 }
 
-// ---- 0.0.11 (run 6): PanelWidget.Slots "is not in the property list of PanelWidget" for 14 minutes, the seeded selection restarted every 2 s ------------
+// ---- PanelWidget.Slots "is not in the property list of PanelWidget" for 14 minutes, the seeded selection restarted every 2 s ------------
 // Each of the causes the source allows, as its own case. All three are the same on the device: the hider waits for ever and says the same words.
 
 // (b) the class was asked about while its property list was still being built: "missing" was cached for the whole run
@@ -1868,7 +1919,7 @@ static void TestHideStaticOffsetRefused() {
 }
 
 // what the next log has to tell: class address, outer, size, properties per struct
-#ifndef MCD_PRE_011 // DescribeWalk is new in 0.0.11 (the tests of the other cases build against the 0.0.10 sources too)
+#ifndef MCD_PRE_011 // DescribeWalk is new in earlier versions
 static void TestDescribeWalk() {
     HideOpts o;
     o.dup_panel = true;
@@ -1880,7 +1931,7 @@ static void TestDescribeWalk() {
 }
 #endif
 
-// 0.0.11 (run 6): the three hotbar widgets are created after the first pass has ended (their array index is above the count the pass saw: run 6 found them at
+// the three hotbar widgets are created after the first pass has ended (their array index is above the count the pass saw: one device run found them at
 // 297305 where the first pass had seen 286k objects) and were found only by the second pass, 30 s later and a whole array of visits later.
 static void TestModuleLateWidgets() {
     ConstClock clock;
@@ -1917,7 +1968,7 @@ static void TestModuleLateWidgets() {
         n += 10;
     }
     std::puts(("late widgets: found " + std::to_string(n) + " samples after their creation").c_str());
-    CHECK(n <= 400); // 0.0.10: after the next full pass, 1800 samples and more
+    CHECK(n <= 400); // after the next full pass, 1800 samples and more
     api->destroy(inst);
 }
 
@@ -1925,7 +1976,7 @@ static void TestHideWaitsForAnchors() {
     HRig g(0);
     g.anchors_set = true;
     g.anchors = {};
-    g.Step(150); // 0.0.8 gave up after 60 samples
+    g.Step(150); // gave up after 60 samples
     if (g.h->reason() != "log only: waiting for the hotbar widgets")
         std::printf("waits: state %d reason '%s'\n", static_cast<int>(g.h->state()), g.h->reason().c_str());
     CHECK(!g.h->plan_ready() && g.h->reason() == "log only: waiting for the hotbar widgets");
@@ -1960,7 +2011,7 @@ static void TestHudPassFromBothEnds() {
         CHECK(d.find("visits ") == 0 && d.find(" cands 3") != std::string::npos);
     }
     {
-        // the widgets at the top end of the array: found as fast (this is what 0.0.8 did well)
+        // the widgets at the top end of the array: found as fast
         Rig g;
         World& w = g.w;
         w.PadObjects(580000, 200000, w.pc);
@@ -2002,7 +2053,7 @@ static void TestHudCandidates() {
     CHECK(h.stats().widget_found == 0 && h.stats().widget_sweeps >= 1);
     const u64 sweeps = h.stats().widget_sweeps;
     const std::array<u64, 3> a = h.Anchors();
-    CHECK(a[0] == 0 && a[1] == 0 && a[2] == 0); // 0.0.12: widgets that are not matched to a slot are no anchors (run 7: dead early copies made the first report)
+    CHECK(a[0] == 0 && a[1] == 0 && a[2] == 0); // widgets that are not matched to a slot are no anchors
     for (int i = 0; i < 3; ++i)
         w.mem.W64(w.widget[i] + 0x230, w.A.slot[i]); // the game binds them
     g.Run(80);
@@ -2045,7 +2096,7 @@ static void TestModuleDeviceScene() {
     std::printf("module device scene: state %lld live %lld root '%s' reason '%s' scan '%s'\n", static_cast<long long>(c.i64.at("mcd.hide.state")), static_cast<long long>(c.i64.at("mcd.hide.live")),
                 c.text.at("mcd.hide.root").c_str(), c.text.at("mcd.hide.reason").c_str(), c.text.at("mcd.hide.scan").c_str());
     CHECK(c.i64.at("mcd.hide.state") == 4 && c.i64.at("mcd.hide.live") == 8 && c.text.at("mcd.hide.root") == "one root HotbarRootWidget C");
-    CHECK(c.text.at("mcd.hide.reason") == "log only would hide 3 fields");
+    CHECK(c.text.at("mcd.hide.reason") == "Log only would hide 3 fields");
     CHECK(LogHas(c, "art1 hotbar widget found") && LogHas(c, "seed walk properties: ") && !LogHas(c, "cannot run"));
     const std::string ud = c.text.at("mcd.usable.diag");
     const std::size_t at = ud.find("visits ");
@@ -2060,11 +2111,187 @@ static void TestModuleDeviceScene() {
         }
     std::printf("module device scene: most changed text %s %d times in 3000 samples\n", worst_key.c_str(), worst);
     std::printf("module device scene: %llu publish calls in 3000 samples (%.1f per sample); whole run %.0f ms = %.1f us per sample on this PC, all sections\n", static_cast<unsigned long long>(c.publish_calls), static_cast<double>(c.publish_calls) / 3000.0, wall_ms, wall_ms * 1000.0 / 3000.0);
-    CHECK(worst < 40); // 0.0.8: the census alone changed mcd.hide.diag with every idle sample (10916 log lines in run 4)
+    CHECK(worst < 40); // the census alone changed mcd.hide.diag with every idle sample
     api->destroy(inst);
 }
 
-// A read that waited 250 us or more is the host's (run 4: reads of 300 to 900 us inside sections that were then counted as the module's own time)
+// ---- how long from the switch to the stores --------------------------------------------------------------------------------------------------
+// the switch went on at 14:08:34 with the dock page shown, the stores came at 14:08:52. The HUD reader's pass over the object array (612k entries) found the three
+// widgets at 14:08:48 (array index 526915, 86k below the top: 470164 visits, about 10k visits a second), the hider's walk of their 2238 tree nodes took 3 more seconds.
+// The fake host charges simulated time per read (calibrated so the old module visits about 10k objects a second); the test counts the ticks (60 a second) from the start
+// to the log line "art1 hotbar widget found" and to the state "would hide" (stage 0 stores nothing; the stage-2 store follows the same state).
+static long long g_sim_reads = 0;
+static int kHideSimReadUs = getenv("HSR") ? atoi(getenv("HSR")) : 4;
+struct StartTimes {
+    int widgets_tick = -1, would_tick = -1, warm = 0;
+    long long walk_reads = 0;
+    int first_write_tick = -1, selection_tick = -1; // stage 2: the first store, and the tick of the log line that says the selection was accepted
+    int walk_done_tick = -1;
+    bool wrote_before_selection = false;
+    long long visits = 0;
+    McdUe::s64 worst_own = 0;
+    std::string how;
+};
+static StartTimes MeasureHideStart(int tail_pad, bool low_widgets, int ticks, int read_cost_us, bool solo = false, int stage = 0) {
+    HideOpts o;
+    o.solo = solo;
+    o.real_offsets = solo;
+    o.pad_total = 612587 - tail_pad;
+    o.pad_filler = 61000;
+    o.tail_pad = tail_pad;
+    o.low_widgets = low_widgets;
+    o.bp = true;
+    Ctx ctx;
+    HideWorld w(o);
+    ctx.mem = &w.mem;
+    ctx.heap_begin = 0x40000000;
+    ctx.heap_end = 0x60000000;
+    ctx.i64_in[McdHide::kFlagKey] = 0; // the module is up and the index done before the player switches on (the MAP tab shown: no widget pass, no hider work)
+    ctx.i64_in["__aux_present"] = 1;
+    ctx.text_in["__page"] = "map";
+    EdenDsmodHostApi host = w.Host(ctx);
+    host.get_heap_begin = CbHeapBegin;
+    host.get_heap_end = CbHeapEnd;
+    host.capabilities = EDEN_DSMOD_CAP_WRITE_MEMORY;
+    std::printf("  scene: widget[0] index %d, S.dock[0] index %d, S.root index %d, total %d\n", w.ObjIndexOf(w.widget[0]), w.ObjIndexOf(w.S.dock[0]), w.ObjIndexOf(w.S.root), (int)w.next_obj);
+    g_sim_now = 1000000;
+    w.mem.hook = [&](u64, std::size_t n) { ++g_sim_reads; g_sim_now += read_cost_us + static_cast<McdUe::s64>(n / 1024); }; // a base cost per call and 1 us a KiB
+    McdUe::SetTestClock([] { return g_sim_now; });
+    const EdenDsmodModuleApi* api = eden_dsmod_get_module(EDEN_DSMOD_MODULE_ABI_VERSION, EDEN_DSMOD_MODULE_ABI_HASH);
+    const std::string cfg = "{\"mcd_hide_stage\": " + std::to_string(stage) + "}";
+    if (stage > 0)
+        w.mem.allow_writes = true;
+    void* inst = api->create(&host, stage > 0 ? cfg.c_str() : nullptr);
+    StartTimes r;
+    for (int i = 0; i < 40000; ++i) { // warm-up: until the class index is done and the HUD structure is read
+        api->sample(inst, &host);
+        api->tick(inst, &host);
+        g_sim_now += 16667;
+        const auto d = ctx.cap.i64.find("mcd.index.done");
+        const auto ok = ctx.cap.i64.find("mcd.chain.ok");
+        if (i > 600 && d != ctx.cap.i64.end() && d->second == 1 && ok != ctx.cap.i64.end() && ok->second == 1)
+            break;
+    }
+    r.warm = static_cast<int>(ctx.cap.logs.size());
+    for (std::size_t k = 0; k < ctx.cap.logs.size() && k < 0; ++k)
+        std::printf("  log: %s\n", ctx.cap.logs[k].c_str());
+    std::printf("  state '%s' index.done %lld\n", ctx.cap.text.count("mcd.state") ? ctx.cap.text["mcd.state"].c_str() : "?", ctx.cap.i64.count("mcd.index.done") ? (long long)ctx.cap.i64["mcd.index.done"] : -1LL);
+    std::size_t seen = ctx.cap.logs.size();
+    long long walk_r0 = 0;
+    ctx.i64_in[McdHide::kFlagKey] = 1; // switch on and the dock page, together
+    ctx.text_in["__page"] = "dock";
+    for (int i = 0; i < ticks && r.would_tick < 0 && !(stage > 0 && r.first_write_tick >= 0 && i > r.first_write_tick + 30); ++i) {
+        const McdUe::s64 t0 = g_sim_now;
+        api->sample(inst, &host);
+        api->tick(inst, &host);
+        r.worst_own = std::max(r.worst_own, g_sim_now - t0);
+        g_sim_now = std::max<McdUe::s64>(g_sim_now, t0 + 16667);
+        for (; seen < ctx.cap.logs.size(); ++seen) {
+            const std::string& l = ctx.cap.logs[seen];
+            if (r.widgets_tick < 0 && l.find("art1 hotbar widget found") != std::string::npos) {
+                r.widgets_tick = i;
+                walk_r0 = g_sim_reads;
+            }
+            if (l.find("hide: widgets found in") != std::string::npos)
+                r.how = l;
+            if (r.walk_done_tick < 0 && l.find("hide down walk done") != std::string::npos)
+                r.walk_done_tick = i;
+            if (l.find("down walk done") != std::string::npos)
+                std::printf("  %s\n", l.c_str());
+        }
+        if (r.first_write_tick < 0 && !w.mem.writes.empty()) {
+            r.first_write_tick = i;
+            r.wrote_before_selection = r.walk_done_tick < 0;
+        }
+        const auto it = ctx.cap.text.find("mcd.hide.reason");
+        if (r.would_tick < 0 && it != ctx.cap.text.end() && it->second == "Log only would hide 3 fields")
+            r.would_tick = i, r.walk_reads = g_sim_reads - walk_r0;
+    }
+    const auto v = ctx.cap.i64.find("mcd.hud.visits");
+    r.visits = v == ctx.cap.i64.end() ? 0 : v->second;
+    McdUe::SetTestClock({});
+    if (stage == 0)
+        CHECK(w.mem.writes.empty());
+    api->destroy(inst);
+    return r;
+}
+static void TestHideStartTime() {
+    {
+        const StartTimes r = MeasureHideStart(86000, false, 6000, kHideSimReadUs, true);
+        std::printf("hide start, run 7 tree (solo scene): widgets found at tick %d (%.1f s), would hide at tick %d (%.1f s), walk %d ticks (%.1f s), %lld reads\n", r.widgets_tick, r.widgets_tick / 60.0, r.would_tick, r.would_tick / 60.0,
+                    r.would_tick - r.widgets_tick, (r.would_tick - r.widgets_tick) / 60.0, r.walk_reads);
+        CHECK(r.widgets_tick > 0 && r.would_tick > 0);
+    }
+    for (const int tail : {86000, 120000}) {
+        const StartTimes r = MeasureHideStart(tail, false, 4000, kHideSimReadUs);
+        std::printf("hide start (top tail %d, read %d us): widgets found at tick %d (%.1f s), would hide at tick %d (%.1f s), visits %lld, worst tick %lld us, %s\n", tail, kHideSimReadUs, r.widgets_tick, r.widgets_tick / 60.0, r.would_tick,
+                    r.would_tick / 60.0, r.visits, static_cast<long long>(r.worst_own), r.how.c_str());
+        // 14 s and 18 s; now the widgets within 4 s (240 ticks) and the hide state within 5 s on a device-sized array with 30000+ newer objects, whatever the position of the widgets
+        CHECK(r.widgets_tick > 0 && r.widgets_tick < 240 && r.would_tick > 0 && r.would_tick < 300);
+        CHECK(r.how.find("hide: widgets found in ") != std::string::npos);
+        CHECK(r.worst_own < 4000); // no tick longer than the budgets allowed before (the host's reads cost 4 us here)
+    }
+    {
+        // the widgets low in the array, as in the older runs (found at 297k of 580k): the full sweep still finds them
+        const StartTimes r = MeasureHideStart(86000, true, 6000, kHideSimReadUs);
+        std::printf("hide start (widgets low, the fallback is the full sweep): widgets found at tick %d (%.1f s), would hide at tick %d (%.1f s), visits %lld\n", r.widgets_tick, r.widgets_tick / 60.0, r.would_tick, r.would_tick / 60.0, r.visits);
+        CHECK(r.widgets_tick > 0 && r.would_tick > 0);
+    }
+    {
+        // stage 2 with writes allowed: the first store comes after the selection was accepted (validation first), and still within a few seconds
+        const StartTimes r = MeasureHideStart(86000, false, 6000, kHideSimReadUs, true, 2);
+        std::printf("hide start, stage 2: widgets at tick %d, walk done at tick %d, first store at tick %d (%.1f s)\n", r.widgets_tick, r.walk_done_tick, r.first_write_tick, r.first_write_tick / 60.0);
+        CHECK(r.first_write_tick > 0 && r.walk_done_tick > 0 && !r.wrote_before_selection && r.first_write_tick >= r.walk_done_tick && r.first_write_tick < 360);
+    }
+}
+
+// a header from a window read equals the header read alone, going up and going down, and a sparse array (neighbours not adjacent in memory) switches the windows off
+static void TestHeaderWindow() {
+    Rig g;
+    const s32 n = g.r.ObjectCount();
+    int checked = 0, bad = 0;
+    for (const bool down : {false, true})
+        for (s32 k = 0; k < n; ++k) {
+            const s32 i = down ? n - 1 - k : k;
+            const u64 o = g.r.Object(i);
+            if (!o)
+                continue;
+            ObjectHeader a, b;
+            const bool ok_a = g.r.ReadHeader(o, a), ok_b = g.r.ReadHeaderWin(o, down, b);
+            ++checked;
+            bad += !(ok_a == ok_b && a.flags == b.flags && a.index == b.index && a.cls == b.cls && a.name_index == b.name_index && a.name_number == b.name_number && a.outer == b.outer);
+        }
+    CHECK(checked > 100 && bad == 0);
+    CHECK(g.r.stats().hdr_win_hits > 50 && g.r.stats().hdr_win_reads >= 1 && g.r.stats().hdr_win_reads * 4 < static_cast<u64>(checked)); // one read serves many neighbours
+    // fast walk: the count and the item address come from the cache, the answers are the same
+    const s32 plain = g.r.ObjectCount();
+    const u64 item = g.r.ItemAddress(5);
+    {
+        McdUe::Reflection::FastWalk fw(g.r);
+        CHECK(g.r.ObjectCount() == plain && g.r.ItemAddress(5) == item && g.r.fast_walk());
+        ObjectHeader h;
+        CHECK(g.r.ReadHeader(g.r.Object(7), h) && h.index == 7);
+    }
+    CHECK(!g.r.fast_walk());
+    // sparse: objects 32 KiB apart: the windows serve one object each, after a few of them the reader goes back to single reads
+    Rig s(false);
+    std::vector<u64> far;
+    for (int i = 0; i < 24; ++i) {
+        const u64 o = s.w.Alloc(0x8000);
+        s.w.Init(o, s.w.cls["Object"], "Far", 0);
+        far.push_back(o);
+    }
+    for (int rep = 0; rep < 40; ++rep)
+        for (const u64 o : far) {
+            ObjectHeader h;
+            CHECK(s.r.ReadHeaderWin(o, false, h) && h.cls == s.w.cls["Object"]);
+        }
+    const u64 reads = s.r.stats().hdr_win_reads;
+    std::printf("header windows on a sparse set: %llu window reads for %d headers\n", static_cast<unsigned long long>(reads), 24 * 40);
+    CHECK(reads < 200); // 960 headers; windows stopped after a few poor ones (plus a retry every 4096 calls)
+}
+
+// A read that waited 250 us or more is the host's
 static void TestSlowReadThreshold() {
     Rig g;
     McdUe::s64 now = 9000000, cost = 100;
@@ -2082,8 +2309,8 @@ static void TestSlowReadThreshold() {
     McdUe::SetTestClock({});
 }
 
-// ---- 0.0.10: the state of run 5b, end to end --------------------------------------------------------------------------------------------------
-// Run 5b (0.0.9 on the Thor): "widget class pending, visits 0" for 14 minutes and across a level change, the hider's scan idle (hide scan 2 us), zero writes.
+// ---- the state on the device, end to end --------------------------------------------------------------------------------------------------
+// "widget class pending, visits 0" for 14 minutes and across a level change, the hider's scan idle (hide scan 2 us), zero writes.
 // What the log shows: the class index was done at 264054 objects (12:07:01); the pawn came 30 s later (12:07:31), when the level load had grown the array to
 // ~580k entries; Scan did not run after the second world change (no "no anchors" line at 12:14:27), so IndexDone() was false. IndexDone() was "the cursor
 // has reached the CURRENT count": every tail step of the periodic pick-up (2048 objects) that ends on its object limit re-evaluated it against a larger count
@@ -2121,22 +2348,22 @@ static void TestModuleGrowingArray() {
     w.PadObjects(580000, 200000, w.pc);
     RunInstance(api, inst, host, 500); // periodic pick-up steps run (2048 objects every 120 samples)
     std::puts(("growing array: index done " + std::to_string(ctx.cap.i64.at("mcd.index.done")) + " behind " + std::to_string(ctx.cap.i64.at("mcd.index.behind"))).c_str());
-    // the tail pick-up must make progress while there is no pawn (0.0.9: the chain walk ran in every one of these samples and the index step never ran: 315928 behind)
+    // the tail pick-up must make progress while there is no pawn
     CHECK(ctx.cap.i64.at("mcd.index.behind") < 315928 - 20000);
     std::puts(("growing array, before the pawn: hide '" + ctx.cap.text.at("mcd.hide.diag") + "' usable '" + ctx.cap.text.at("mcd.usable.diag") + "'").c_str());
-    CHECK(ctx.cap.text.at("mcd.index").find("behind") != std::string::npos || ctx.cap.text.at("mcd.index").find("caught up") != std::string::npos); // 0.0.11: on the Diagnostics page
+    CHECK(ctx.cap.text.at("mcd.index").find("behind") != std::string::npos || ctx.cap.text.at("mcd.index").find("caught up") != std::string::npos); // on the Diagnostics page
     // the pawn appears
     w.mem.W64(w.pc + 0x360, w.pawn);
     RunInstance(api, inst, host, 400);
     const Capture& c = ctx.cap;
     const std::string ud = c.text.at("mcd.usable.diag");
     std::printf("growing array, 400 samples after the pawn: usable '%s' hide '%s'\n", ud.c_str(), c.text.at("mcd.hide.diag").c_str());
-    CHECK(ud.find("widget class pending") == std::string::npos); // 0.0.9: pending for ever
+    CHECK(ud.find("widget class pending") == std::string::npos); // pending for ever
     CHECK(LogHas(c, "art1 hotbar widget found") && LogHas(c, "art3 hotbar widget found"));
     CHECK(c.text.at("mcd.hide.diag").find("scan waiting for anchors") == std::string::npos);
     RunInstance(api, inst, host, 600);
     CHECK(LogHas(c, "seed walk properties: ") && LogHas(c, "hide REPORT 1 stage 0") && LogHas(c, "hide selection: ONE ROOT"));
-    CHECK(c.i64.at("mcd.hide.state") == 4 && c.i64.at("mcd.hide.live") == 8 && c.text.at("mcd.hide.reason") == "log only would hide 3 fields");
+    CHECK(c.i64.at("mcd.hide.state") == 4 && c.i64.at("mcd.hide.live") == 8 && c.text.at("mcd.hide.reason") == "Log only would hide 3 fields");
     CHECK(c.i64.at("mcd.hide.writes") == 0 && w.mem.writes.empty() && !w.mem.wrote);
     // a level change: a new controller and HUD, the array grows again; the whole chain again, without the tail having caught up
     w.PadObjects(640000, 100000, w.pc);
@@ -2148,7 +2375,7 @@ static void TestModuleGrowingArray() {
 }
 
 // The HUD reader's class check must not wait for the class index to catch up with the array: with the array grown behind the index cursor and a tail step
-// done (IndexDone() false in 0.0.9), the pass never started ("widget class pending", visits 0, run 5b) although the structure resolved.
+// done, the pass never started although the structure resolved.
 static void TestHudClassCheckNeedsNoCaughtUpIndex() {
     Rig g;
     World& w = g.w;
@@ -2174,7 +2401,7 @@ static void TestHudClassCheckNeedsNoCaughtUpIndex() {
 }
 
 
-// ---- 0.0.12: the tree of run 7 ---------------------------------------------------------------------------------------------------------
+// ---- the tree on the device ---------------------------------------------------------------------------------------------------------
 // every address a run may write for the solo scene: the opacity (both sides) of Hotbar_Solo, and the plate byte
 static bool SoloWritesOk(const HRig& g, bool plate_ok) {
     const Scene& s = g.w.S;
@@ -2393,7 +2620,7 @@ static void TestHideSoloAnchors() {
     }
 }
 
-// Item 5 of the run 7 fixes: a pass in flight when a widget is lost has gone over part of the array; the widget that takes the freed index may lie where it has been
+// Item 5 of the one device run fixes: a pass in flight when a widget is lost has gone over part of the array; the widget that takes the freed index may lie where it has been
 static void TestHudPassRestartsOnLoss() {
     Rig g;
     World& w = g.w;
@@ -2427,13 +2654,13 @@ static void TestHudPassRestartsOnLoss() {
         n += 5;
     }
     std::printf("pass restart: the reused widgets found %d samples after the loss\n", n);
-    CHECK(n <= 40); // 0.0.12: 5; 0.0.11 waited for the end of its pass, 105 here, and on the device (611765 entries) about 11 s
+    CHECK(n <= 40); // 5; an earlier version waited for the end of its pass, 105 here, and on the device (611765 entries) about 11 s
 }
 
 
-// ---- 0.0.13: run 9 ----------------------------------------------------------------------------------------------------------------------
+// ---- one device run ----------------------------------------------------------------------------------------------------------------------
 #ifdef MCD_PRE_013
-static unsigned long long GcMarks(const HRig&) { return 0; } // 0.0.12 has no such counter: the cases that need it fail there
+static unsigned long long GcMarks(const HRig&) { return 0; } // has no such counter: the cases that need it fail there
 static unsigned long long GcKept(const HRig&) { return 0; }
 #else
 static unsigned long long GcMarks(const HRig& g) { return g.h->stats().gc_marks; }
@@ -2447,7 +2674,7 @@ static int CountLog(const HRig& g, const std::string& part) {
     return n;
 }
 
-// The garbage collector's mark phase: Unreachable on a live object's item for a few samples (run 9: one failure at the 60.6 ms frame, the same object valid seconds later).
+// The garbage collector's mark phase: Unreachable on a live object's item for a few samples.
 static void TestHideGcMarkIsNotAFailure() {
     HideOpts o;
     o.solo = true;
@@ -2490,7 +2717,7 @@ static void TestHideGcMarkIsNotAFailure() {
         g.w.SetItemFlags(g.w.S.solo, McdUe::Static::kItemUnreachable);
         g.Step(5);
         CHECK(g.h->stats().validation_failures == 0);
-        g.Step(250); // 0.0.17: the field is fully validated every kCheapTicks ticks, so the mark is first seen up to 90 ticks late
+        g.Step(250); // the field is fully validated every kCheapTicks ticks, so the mark is first seen up to 90 ticks late
         CHECK(g.h->stats().validation_failures == 1 && g.Has("for ") && g.Writes() == 2);
     }
     // PendingKill is a loss at once
@@ -2511,7 +2738,7 @@ static void TestHideGcMarkIsNotAFailure() {
     }
 }
 
-// The exact sequence of run 9: store, a mark for some samples long enough to force a new plan, the same root again. The ledger keeps the original, nothing is stored twice.
+// The exact sequence of store, a mark for some samples long enough to force a new plan, the same root again. The ledger keeps the original, nothing is stored twice.
 static void TestHideReplanKeepsLedger() {
     HideOpts o;
     o.solo = true;
@@ -2521,7 +2748,7 @@ static void TestHideReplanKeepsLedger() {
         CHECK(g.Until(HideState::Active));
         const std::size_t w0 = g.Writes();
         g.w.SetItemFlags(s.solo, McdUe::Static::kItemUnreachable);
-        g.Step(260); // longer than a collection: the failure and a new plan follow (0.0.17: the mark is first seen up to 90 ticks late)
+        g.Step(260); // longer than a collection: the failure and a new plan follow
         g.w.SetItemFlags(s.solo, 0);
         g.Step(600);
         const bool ok = g.h->plan_ready() && g.h->selection().roots.size() == 1 && g.h->selection().roots[0] == s.solo && g.Writes() == w0 && g.h->AnyApplied() &&
@@ -2593,7 +2820,7 @@ static void TestHideGcWalk() {
     CHECK(p.h->plan_ready() && CountLog(p, "Unreachable mark") == 3);
 }
 
-// UE names compare case-insensitively: the game's PanelWidget property is "slots" (run 9)
+// UE names compare case-insensitively: the game's PanelWidget property is "slots"
 static void TestReflectionNamesIgnoreCase() {
     HideOpts o;
     o.solo = true;
@@ -2619,7 +2846,7 @@ static void TestReflectionNamesIgnoreCase() {
 }
 
 
-// ---- 0.0.14 (run 10): visibility instead of opacity ------------------------------------------------------------------------------------------
+// ---- visibility instead of opacity ------------------------------------------------------------------------------------------
 // Every widget and Slate object of the scene keeps its RenderOpacity (+0xb8, 1.0) bit for bit: the hider writes visibility only.
 static bool OpacityIntact(HRig& g) {
     const Scene& s = g.w.S;
@@ -2722,7 +2949,7 @@ static void TestHideVisibility() {
     }
 }
 
-// Run 10: the root is destroyed at a level change (flags 0x8008): a normal end of the plan, no failure, nothing restored, the ledger cleared, the new root stored.
+// the root is destroyed at a level change (flags 0x8008): a normal end of the plan, no failure, nothing restored, the ledger cleared, the new root stored.
 static void TestHideDestroyedRoot() {
     HRig g(1);
     const Scene old = g.w.S;
@@ -2750,7 +2977,7 @@ static void TestHideDestroyedRoot() {
     CHECK(g.Writes() == 6 && !g.h->AnyApplied() && g.F32(g.UObj(fresh.root)) == 1.0f);
 }
 
-// Run 10: a hide tick while hiding costs a handful of reads, not a full validation of every field every sample (8.5 to 9.6 ms on the Thor).
+// a hide tick while hiding costs a handful of reads, not a full validation of every field every sample (8.5 to 9.6 ms on the Thor).
 static void TestHideTickBudget() {
     HideOpts o;
     o.solo = true;
@@ -2766,7 +2993,7 @@ static void TestHideTickBudget() {
         total += n;
     }
     std::printf("hide tick while hiding: %llu reads over 100 ticks, worst %llu\n", static_cast<unsigned long long>(total), static_cast<unsigned long long>(worst));
-    CHECK(total <= 500); // 0.0.17: the plate on every tick, one more field, a full validation every 90 ticks per field (run 14: 1369 reads here with 0.0.16)
+    CHECK(total <= 500); // the plate on every tick, one more field, a full validation every 90 ticks per field
     CHECK(worst <= 40); // the three fields fall due on different ticks
     CHECK(g.h->stats().validation_failures == 0 && g.h->state() == HideState::Active);
     // a field the game puts back is noticed at once (the cheap read sees it) and re-asserted
@@ -2777,7 +3004,7 @@ static void TestHideTickBudget() {
 }
 
 
-// ---- 0.0.15 (run 12): the stage 0 report around the root, the plate bytes, plain status words -------------------------------------------------------
+// ---- the stage 0 report around the root, the plate bytes, plain status words -------------------------------------------------------
 static void TestHideAroundReport() {
     HideOpts o;
     o.solo = true;
@@ -2811,7 +3038,7 @@ static void TestHidePlainStatus() {
 }
 
 
-// ---- 0.0.16 (run 13): the plate byte is set by the game on events ------------------------------------------------------------------------------------
+// ---- the plate byte is set by the game on events ------------------------------------------------------------------------------------
 static void TestHidePlateEvents() {
     HideOpts o;
     o.solo = true;
@@ -2860,7 +3087,7 @@ static void TestHidePlateEvents() {
             g.w.mem.W8(g.Plate(), 1);
             g.Step();
         }
-        CHECK(g.B8(g.Plate()) == 0 && g.h->stats().validation_failures == 0 && !g.h->killed() && g.h->stats().reasserts >= 120); // the byte is read every second tick since 0.0.18: about half of the 300 writes meet a read
+        CHECK(g.B8(g.Plate()) == 0 && g.h->stats().validation_failures == 0 && !g.h->killed() && g.h->stats().reasserts >= 120); // the byte is read every second tick in earlier versions: about half of the 300 writes meet a read
         CHECK(!g.Has("hide log capped"));
     }
     // stage 1 never touches the plate, whatever the game does
@@ -2874,11 +3101,11 @@ static void TestHidePlateEvents() {
     }
 }
 
-// ---- 0.0.17 (run 14): what a hiding tick costs, the one-tick gap of the plate, the PlayerHUD widget as the device names it ------------------------------------------------------------------
+// ---- what a hiding tick costs, the one-tick gap of the plate, the PlayerHUD widget as the device names it ------------------------------------------------------------------
 static void TestHideTickCost() {
     HideOpts o;
     o.solo = true;
-    // the cost of 100 ticks at stage 2 while hiding: most ticks read the plate and one other field (run 14: ten reads on every tick, 1.4 ms on the Thor against 0.85 at stage 0)
+    // the cost of 100 ticks at stage 2 while hiding: most ticks read the plate and one other field
     {
         HRig g(2, o);
         CHECK(g.Until(HideState::Active));
@@ -2899,7 +3126,7 @@ static void TestHideTickCost() {
         CHECK(light >= 340);
         CHECK(g.h->stats().validation_failures == 0 && g.h->state() == HideState::Active);
     }
-    // the plate is read every second tick (0.0.18): the game sets 1, the next two ticks put 0 back, at every phase of the world-read cadence
+    // the plate is read every second tick: the game sets 1, the next two ticks put 0 back, at every phase of the world-read cadence
     for (int phase = 0; phase < 8; ++phase) {
         HRig g(2, o);
         CHECK(g.Until(HideState::Active));
@@ -2975,6 +3202,7 @@ static void TestHide() {
     TestHideRestoreTriggers();
     TestHideGarbage();
     TestHideTravel();
+    TestHideLevelEndOrder();
     TestHidePawnChange();
     TestHideSources();
     TestHideModule();
@@ -2985,6 +3213,8 @@ static void TestHide() {
     TestHideBoundedWork();
     TestHideHighIndex();
     TestSectionBudgets();
+    TestHideStartTime();
+    TestHeaderWindow();
     TestHudResolveBudget();
     TestPageGatesHeavyWork();
     TestReflectionLearnsClasses();

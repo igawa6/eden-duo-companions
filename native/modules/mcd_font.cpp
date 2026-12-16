@@ -73,7 +73,7 @@ bool ValidateSfnt(const u8* d, std::size_t n) {
     return has_cmap && has_head && has_glyphs;
 }
 
-bool RasteriseFont(const u8* data, std::size_t n, FontAtlas& out, int atlas_px, std::string* why) {
+bool RasteriseFont(const u8* data, std::size_t n, FontAtlas& out, int atlas_px, std::string* why, bool smooth) {
     out = {};
     if (!ValidateSfnt(data, n))
         return Fail(why, "not a valid OpenType file");
@@ -85,11 +85,12 @@ bool RasteriseFont(const u8* data, std::size_t n, FontAtlas& out, int atlas_px, 
         return Fail(why, "no capital H");
     // The design pixel: the largest unit that divides the capital's height and width (70 units for MinecraftTen).
     const int unit = std::gcd(by1 - by0, bx1 - bx0);
-    const bool pixel_font = unit >= 20 && unit <= 250 && (by1 - by0) / unit >= 4 && (by1 - by0) / unit <= 24;
+    out.smooth = smooth;
+    const bool pixel_font = !smooth && unit >= 20 && unit <= 250 && (by1 - by0) / unit >= 4 && (by1 - by0) / unit <= 24;
     float scale;
     int cap_px;
     if (pixel_font) {
-        out.px_per_design_px = std::clamp(atlas_px, 1, 4);
+        out.px_per_design_px = std::clamp(atlas_px, 1, 8); // was 1..4, which turned the loading screen title (asked for 6) into 4: 40 px capitals instead of 60
         out.design_unit = unit;
         scale = static_cast<float>(out.px_per_design_px) / static_cast<float>(unit);
         cap_px = (by1 - by0) / unit * out.px_per_design_px;

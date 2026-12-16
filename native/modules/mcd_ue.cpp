@@ -1,4 +1,4 @@
-// UE 4.22 reflection reader for Minecraft Dungeons 1.17.0.0. See mcd_ue.h. Draft 0.0.3 (one device run so far, see followup/LIVE.md).
+// UE 4.22 reflection reader for Minecraft Dungeons 1.17.0.0. See mcd_ue.h.
 #include "mcd_ue.h"
 #include <cstdio>
 #include <cstdlib>
@@ -15,7 +15,7 @@ namespace {
 constexpr bool EndsWith(std::string_view s, std::string_view suffix) {
     return s.size() >= suffix.size() && s.substr(s.size() - suffix.size()) == suffix;
 }
-// 0.0.13: UE FNames compare case-insensitively (the game's PanelWidget property is "slots", the tables say "Slots": run 9).
+// UE FNames compare case-insensitively.
 bool EqualsNoCase(std::string_view a, std::string_view b) {
     if (a.size() != b.size())
         return false;
@@ -100,7 +100,7 @@ const OffsetRow kOffsetRows[] = {
     {"Controller.Pawn", Off::ControllerPawn, 'V'},
     {"Actor.RootComponent", Off::ActorRoot, 'R'},
     {"Actor.Owner", Off::ActorOwner, 'R'},
-    // FINDINGS (cooldown-xp), facts without a UProperty; D = verified statically, I = inferred
+    // the static analysis, facts without a UProperty; D = verified statically, I = inferred
     {"Static.AscWorld", Static::AscWorld, 'D'},
     {"Static.WorldTimeSeconds", Static::WorldTimeSeconds, 'D'},
     {"Static.EffData", Static::EffData, 'D'},
@@ -122,6 +122,15 @@ const OffsetRow kOffsetRows[] = {
     {"Static.EmeraldKeyGlobal", Static::EmeraldKeyGlobal, 'I'},
     {"Static.ArrowWeakPtr", Static::ArrowWeakPtr, 'D'},
     {"Static.WidgetDisabled", Static::WidgetDisabled, 'D'}, // location and writer D; polarity (1 = greyed) I
+    {"Static.SlotBlockedByte", Static::SlotBlockedByte, 'D'},
+    {"Static.InstItemKey", Static::InstItemKey, 'D'},
+    {"Static.TogglableOn", Static::TogglableOn, 'D'},
+    {"Static.ArrowCraftBusy", Static::ArrowCraftBusy, 'D'},
+    {"Static.ArrowCraftWeak", Static::ArrowCraftWeak, 'D'},
+    {"Static.BeeBusyByte", Static::BeeBusyByte, 'D'},
+    {"Static.FishHookPtr", Static::FishHookPtr, 'D'},
+    {"Static.ItemDefRegistry", Static::ItemDefRegistry, 'I'},
+    {"Static.ItemDefCost", Static::ItemDefCost, 'D'},
 };
 const std::size_t kOffsetRowCount = sizeof(kOffsetRows) / sizeof(kOffsetRows[0]);
 
@@ -223,7 +232,7 @@ s64 NowUs() {
 }
 void SetTestClock(std::function<s64()> fn) { TestClock() = std::move(fn); }
 
-// 0.0.8: one call, no is_mapped first. The host's read_memory checks the range itself and answers false for what it cannot read (the Peanuts host
+// one call, no is_mapped first. The host's read_memory checks the range itself and answers false for what it cannot read (the Peanuts host
 // checks it with two reads of its own, so the module's own check made every read two reads dearer: five reads of memory per Read, now three).
 // The call is timed: a read over kSlowReadUs is a stall of the host's side (see ReadStats).
 bool Reflection::Read(u64 at, void* out, std::size_t size) {
@@ -423,20 +432,48 @@ std::string Reflection::FName(u32 index, u32 number) {
 
 // ---- objects ----------------------------------------------------------------------------------------------------
 s32 Reflection::ObjectCount() {
+    if (fast_walk_ && fw_count_ > 0 && NowUs() - fw_count_t_ < 50000)
+        return fw_count_;
     s32 n = 0;
     if (!Attached() || !Get(roots_.object_array + Off::ObjNum, n) || n <= 0 || n > kMaxObjects)
         return 0;
+    if (fast_walk_) {
+        fw_count_ = n;
+        fw_count_t_ = NowUs();
+    }
     return n;
+}
+
+u64 Reflection::ItemAddress(s32 index) {
+    if (index < 0)
+        return 0;
+    const u32 ci = static_cast<u32>(index) >> Off::ObjChunkShift;
+    u64 chunk = 0;
+    if (fast_walk_ && ci < 64 && fw_chunks_[ci] && NowUs() - fw_chunk_t_ < 1000000) {
+        chunk = fw_chunks_[ci];
+    } else {
+        u64 table = 0;
+        if (!ReadPtr(roots_.object_array + Off::ObjTable, table) || !table || !ReadPtr(table + 8ull * ci, chunk) || !chunk)
+            return 0;
+        if (fast_walk_ && ci < 64) {
+            if (NowUs() - fw_chunk_t_ >= 1000000) {
+                for (u64& c : fw_chunks_)
+                    c = 0;
+                fw_chunk_t_ = NowUs();
+            }
+            fw_chunks_[ci] = chunk;
+        }
+    }
+    return chunk + Off::ItemSize * (static_cast<u32>(index) & Off::ObjChunkMask);
 }
 
 u64 Reflection::Object(s32 index) {
     const s32 n = ObjectCount();
     if (index < 0 || index >= n)
         return 0;
-    u64 table = 0, chunk = 0, object = 0;
-    if (!ReadPtr(roots_.object_array + Off::ObjTable, table) || !table ||
-        !ReadPtr(table + 8ull * (static_cast<u32>(index) >> Off::ObjChunkShift), chunk) || !chunk ||
-        !ReadPtr(chunk + Off::ItemSize * (static_cast<u32>(index) & Off::ObjChunkMask), object))
+    u64 object = 0;
+    const u64 item = ItemAddress(index);
+    if (!item || !ReadPtr(item, object))
         return 0;
     return object;
 }
@@ -445,6 +482,12 @@ bool Reflection::ReadHeader(u64 object, ObjectHeader& out) {
     out = {};
     if (!PlausiblePtr(object))
         return false;
+    if (fast_walk_ && hdr_win_off_ == 0 && !in_win_read_) { // a window read serves the neighbours of the objects a selection step walks
+        in_win_read_ = true;
+        const bool ok = ReadHeaderWin(object, false, out);
+        in_win_read_ = false;
+        return ok;
+    }
     u8 b[Off::ObjSize];
     if (!Read(object, b, sizeof b))
         return false;
@@ -457,6 +500,70 @@ bool Reflection::ReadHeader(u64 object, ObjectHeader& out) {
     return true;
 }
 
+static inline void ParseHeader(const u8* b, ObjectHeader& out) {
+    out.flags = Le32(b + Off::ObjFlags);
+    out.index = static_cast<s32>(Le32(b + Off::ObjIndex));
+    out.cls = Le64(b + Off::ObjClass);
+    out.name_index = Le32(b + Off::ObjName);
+    out.name_number = Le32(b + Off::ObjName + 4);
+    out.outer = Le64(b + Off::ObjOuter);
+}
+
+bool Reflection::ReadHeaderWin(u64 object, bool down, ObjectHeader& out) {
+    out = {};
+    if (!PlausiblePtr(object))
+        return false;
+    constexpr std::size_t kWin = 8192;
+    if (hdr_win_off_ > 0) { // the last windows served almost nothing (the objects are not allocated next to each other): single reads for a while, then try windows again
+        --hdr_win_off_;
+        const bool was = fast_walk_;
+        fast_walk_ = false;
+        const bool ok = ReadHeader(object, out);
+        fast_walk_ = was;
+        return ok;
+    }
+    if (!hdr_win_.empty() && object >= hdr_win_base_ && object + Off::ObjSize <= hdr_win_base_ + hdr_win_.size()) {
+        ParseHeader(&hdr_win_[static_cast<std::size_t>(object - hdr_win_base_)], out);
+        ++hdr_win_served_;
+        ++stats_.hdr_win_hits;
+        return true;
+    }
+    // a new window: [object, object + kWin) going up, [object + 0x28 - kWin, object + 0x28) going down; on a failed read only the object's own page part
+    for (int attempt = 0; attempt < 2; ++attempt) {
+        u64 lo, hi;
+        if (down) {
+            hi = object + Off::ObjSize;
+            lo = attempt == 0 ? (hi > kWin ? hi - kWin : object) : (object & ~0xFFFull);
+        } else {
+            lo = object;
+            hi = attempt == 0 ? object + kWin : std::max<u64>((object | 0xFFFull) + 1, object + Off::ObjSize);
+        }
+        if (hi - lo < Off::ObjSize || hi - lo > kWin + 0x1000)
+            continue;
+        std::vector<u8> buf(static_cast<std::size_t>(hi - lo));
+        if (Read(lo, buf.data(), buf.size())) {
+            hdr_win_poor_ = !hdr_win_.empty() && hdr_win_served_ < 3 ? hdr_win_poor_ + 1 : 0;
+            if (hdr_win_poor_ >= 4) {
+                hdr_win_poor_ = 0;
+                hdr_win_off_ = 4096;
+            }
+            hdr_win_served_ = 1;
+            hdr_win_base_ = lo;
+            hdr_win_ = std::move(buf);
+            ++stats_.hdr_win_reads;
+            ParseHeader(&hdr_win_[static_cast<std::size_t>(object - lo)], out);
+            return true;
+        }
+        ++stats_.hdr_win_fail;
+    }
+    hdr_win_.clear();
+    const bool was = fast_walk_;
+    fast_walk_ = false; // the plain read, not the window again
+    const bool ok = ReadHeader(object, out);
+    fast_walk_ = was;
+    return ok;
+}
+
 std::string Reflection::ObjectName(u64 object) {
     ObjectHeader h;
     return ReadHeader(object, h) ? FName(h.name_index, h.name_number) : std::string{};
@@ -465,6 +572,22 @@ std::string Reflection::ObjectName(u64 object) {
 u64 Reflection::ClassOf(u64 object) {
     ObjectHeader h;
     return ReadHeader(object, h) && PlausiblePtr(h.cls) ? h.cls : 0;
+}
+
+bool Reflection::ObjectIdentity(u64 object, ObjectIdent& out) {
+    out = ObjectIdent{};
+    ObjectHeader h;
+    if (!ReadHeader(object, h))
+        return false;
+    out.index = h.index;
+    out.cls = h.cls;
+    out.name_index = h.name_index;
+    out.name_number = h.name_number;
+    const u64 item = ItemAddress(h.index);
+    s32 serial = 0;
+    if (item && Read(item + 0x10, &serial, 4))
+        out.serial = serial;
+    return true;
 }
 
 Reflection::ClassCache* Reflection::ClassInfo(u64 cls) {
@@ -566,7 +689,7 @@ bool Reflection::IndexStep(int max_objects, int budget_us) {
         return false;
     const s64 start = NowUs();
     int processed = 0;
-    constexpr s32 kBatch = 64; // 0.0.8: was 256; an item read that is thrown away at the budget costs 1.5 KB, not 6
+    constexpr s32 kBatch = 64; // was 256; an item read that is thrown away at the budget costs 1.5 KB, not 6
     while (index_cursor_ < count && processed < max_objects) {
         if (NowUs() - start > budget_us)
             return false;
@@ -585,7 +708,7 @@ bool Reflection::IndexStep(int max_objects, int budget_us) {
             continue;
         }
         for (s32 i = 0; i < batch; ++i) {
-            // 0.0.8: the clock is read before EVERY object (a header read is a system call or three; 16 of them between two checks was the 0.0.7 rule)
+            // the clock is read before EVERY object
             if (NowUs() - start > budget_us) {
                 index_cursor_ += i;
                 return false;
@@ -628,6 +751,7 @@ bool Reflection::IndexStep(int max_objects, int budget_us) {
 }
 
 s32 Reflection::SweepObjects(s32 cursor, int max_objects, int budget_us, const std::function<void(u64, const ObjectHeader&, u32)>& visit) {
+    hdr_win_.clear(); // a window lives within one sweep call
     const s32 count = Attached() ? ObjectCount() : 0;
     if (count <= 0 || cursor < 0)
         return count > 0 ? count : 0;
@@ -652,7 +776,7 @@ s32 Reflection::SweepObjects(s32 cursor, int max_objects, int budget_us, const s
                 if (!PlausiblePtr(object))
                     continue;
                 ObjectHeader h;
-                if (!ReadHeader(object, h) || !PlausiblePtr(h.cls) || h.index != cursor + i)
+                if (!ReadHeaderWin(object, false, h) || !PlausiblePtr(h.cls) || h.index != cursor + i)
                     continue;
                 visit(object, h, Le32(item + 8));
             }
@@ -666,6 +790,7 @@ s32 Reflection::SweepObjects(s32 cursor, int max_objects, int budget_us, const s
 }
 
 s32 Reflection::SweepObjectsDown(s32 cursor, int max_objects, int budget_us, const std::function<void(u64, const ObjectHeader&, u32)>& visit) {
+    hdr_win_.clear();
     const s32 count = Attached() ? ObjectCount() : 0;
     if (count <= 0 || cursor < 0)
         return -1;
@@ -695,7 +820,7 @@ s32 Reflection::SweepObjectsDown(s32 cursor, int max_objects, int budget_us, con
                 if (!PlausiblePtr(object))
                     continue;
                 ObjectHeader h;
-                if (!ReadHeader(object, h) || !PlausiblePtr(h.cls) || h.index != static_cast<s32>(first) + i)
+                if (!ReadHeaderWin(object, true, h) || !PlausiblePtr(h.cls) || h.index != static_cast<s32>(first) + i)
                     continue;
                 visit(object, h, Le32(item + 8));
             }
@@ -724,7 +849,7 @@ int Reflection::LearnClassChain(u64 cls) {
             ++added;
             ++stats_.classes_learned;
         } else if (ins.first->second != cls) {
-            AddClassAlt(cname, cls); // 0.0.11: the index holds another object under this name; this one is a candidate too
+            AddClassAlt(cname, cls); // the index holds another object under this name; this one is a candidate too
         }
         cls = Super(cls);
     }
@@ -811,7 +936,7 @@ std::string Reflection::WhyNoProperty(std::string_view class_name, std::string_v
         return "class " + std::string(class_name) + " is not indexed";
     if (FindPropertyInfo(class_name, prop_name))
         return {};
-    // 0.0.11: a fresh walk of every class object of the name. 0.0.10 stopped the walk at the property and still called the walk "complete": a stale "missing"
+    // a fresh walk of every class object of the name. An earlier version stopped the walk at the property and still called the walk "complete": a stale "missing"
     // answer in the cache then read as "not in the property list" although the walk had found it. A fresh find is cached and means: no problem.
     bool every_complete = true;
     for (const u64 cls : all) {
@@ -851,7 +976,7 @@ u64 Reflection::FindClass(std::string_view name) const {
     const auto it = classes_.find(std::string(name));
     if (it != classes_.end())
         return it->second;
-    const auto lc = classes_lc_.find(LowerCase(name)); // 0.0.13: only when the exact name is not a class
+    const auto lc = classes_lc_.find(LowerCase(name)); // only when the exact name is not a class
     return lc == classes_lc_.end() ? 0 : lc->second;
 }
 
@@ -997,7 +1122,7 @@ bool Reflection::FindProperty(u64 strct, std::string_view name, PropInfo& out) {
         }
         return true;
     });
-    if (!found && ci_found) { // 0.0.13: a name that differs only by case (an exact match, where there is one, wins)
+    if (!found && ci_found) { // a name that differs only by case (an exact match, where there is one, wins)
         out = ci;
         found = true;
     }
@@ -1011,8 +1136,8 @@ std::optional<PropInfo> Reflection::FindPropertyInfo(std::string_view class_name
     const auto hit = prop_cache_.find(key);
     if (hit != prop_cache_.end())
         return hit->second;
-    // 0.0.11: "missing" is believed for 2 s, not for good. 0.0.10 cached it for the whole run: a class met while it was still being built has a short property
-    // list, and the answer given then stood after the class was complete (run 6: PanelWidget.Slots "not in the property list" for 14 minutes).
+    // "missing" is believed for 2 s, not for good. An earlier version cached it for the whole run: a class met while it was still being built has a short property
+    // list, and the answer given then stood after the class was complete.
     const auto neg = prop_neg_.find(key);
     if (neg != prop_neg_.end()) {
         if (NowUs() - neg->second < kNegativeTtlUs)
@@ -1036,7 +1161,7 @@ std::optional<PropInfo> Reflection::FindPropertyInfo(std::string_view class_name
             return true;
         });
         if (!result && ci)
-            result = ci; // 0.0.13: case-insensitive; exact preferred
+            result = ci; // case-insensitive; exact preferred
         if (result) {
             prop_cache_.emplace(std::move(key), result);
             return result;
@@ -1190,7 +1315,7 @@ ChainOffsets Reflection::ResolveChainOffsets() {
 PlayerChain Reflection::WalkPlayerChain(const ChainOffsets& o) {
     PlayerChain c;
     ++chain_walks_;
-    // 0.0.18: while the module walks the chain at the sample rate, an object that sits where it sat at the last check (same pointer, read again on every walk) is checked for its class again every
+    // while the module walks the chain at the sample rate, an object that sits where it sat at the last check (same pointer, read again on every walk) is checked for its class again every
     // chain_recheck_ walks, not on every one (each check was about 3 of the 24 reads of a walk)
     const auto is_a = [&](int slot, u64 p, const char* cls) {
         if (chain_recheck_ > 1 && isa_ptr_[slot] == p && chain_walks_ - isa_walk_[slot] < chain_recheck_)
@@ -1378,7 +1503,7 @@ SelfCheckResult Reflection::SelfCheck() {
         }
         add("objprop_class_0x70", true, pass, d);
     }
-    // cross-checks (not part of the VERIFY.md list)
+    // cross-checks (not part of the self-check)
     {
         u64 e = 0;
         const bool ok = StablePtr(roots_.engine_slot, e) && e && VerifyObject(e);
@@ -1403,7 +1528,7 @@ SelfCheckResult Reflection::SelfCheck() {
 }
 
 // =====================================================================================================================
-// HUD values: level curve, cooldown arithmetic, slots, effects, arrows, emeralds (see mcd_ue.h and FINDINGS.md)
+// HUD values: level curve, cooldown arithmetic, slots, effects, arrows, emeralds
 // =====================================================================================================================
 const SlotRow kSlotRows[kSlotCount] = {
     {"art1", "ArtifactItemSlot1", "Cooldown.Slot1", 12},
@@ -1495,7 +1620,7 @@ std::string DiagSafe(std::string_view s, std::size_t max_len) {
     return out;
 }
 
-// ---- field table: every UProperty FINDINGS names, resolved by name; `fixed` is the FINDINGS offset (cross-check) -------------
+// ---- field table: every UProperty the static analysis names, resolved by name; `fixed` is the analysis offset (cross-check) -------------
 namespace {
 struct HudRow {
     HudField id;
@@ -1503,6 +1628,7 @@ struct HudRow {
     const char* prop;
     u32 fixed;
     const char* types; // accepted property classes, '|' separated
+    bool optional = false; // a missing row does not make the offsets "unresolved" (only the feature that reads it is off)
 };
 constexpr HudRow kHudRows[] = {
     {F_AckPawn, "PlayerController", "AcknowledgedPawn", 0x3b0, "ObjectProperty"},
@@ -1522,6 +1648,8 @@ constexpr HudRow kHudRows[] = {
     {F_SaveData, "CharacterSerializeComponent", "mSaveData", 0x100, "ObjectProperty"},
     {F_WidgetSlot, "DungeonsHotbarSlotItemSlotLite", "ItemSlot", 0x230, "ObjectProperty"},
     {F_ItemIdName, "ItemInstance", "ItemIdName", 0x450, "NameProperty"},
+    {F_AmmoSlot, "RangedAttackComponent", "AmmoSlot", 0x360, "WeakObjectProperty", true},
+    {F_AmmoClass, "ArrowItemSlot", "AmmoCounterLiteContentWidgetClass", 0x268, "ClassProperty", true},
 };
 
 bool TypeOk(const std::string& type, const char* accepted) {
@@ -1563,6 +1691,8 @@ std::string HudOffsets::Describe() const {
     for (int i = 0; i < F_N; ++i) {
         const FieldRef& r = f[i];
         const HudRow& row = RowOf(static_cast<HudField>(i));
+        if (row.optional && !r.by_name)
+            continue; // not in this build: the special arrows are off, the log says so (ammo diag)
         const char* what = !r.by_name ? "unresolved" : r.bad_type ? "badtype" : r.mismatch ? "mismatch" : nullptr;
         if (!what)
             continue;
@@ -1587,7 +1717,7 @@ void Hud::ResolveOffsets() {
             f.value = info->offset;
             f.mismatch = f.value != row.fixed;
             f.bad_type = !TypeOk(info->type, row.types);
-        } else {
+        } else if (!row.optional) {
             all = false;
         }
         off_.f[row.id] = f;
@@ -1657,6 +1787,7 @@ void Hud::Reset() {
         widget_[i] = 0;
         usable_[i] = false;
         usable_until_[i] = 0;
+        busy_until_[i] = 0; busy_logged_[i] = -1;
         usable_raw_[i] = 0;
     }
     sweeping_ = false;
@@ -1665,10 +1796,31 @@ void Hud::Reset() {
     next_sweep_ = 0;
     next_recheck_ = 0;
     cand_.clear();
+    path_ctrl_ = 0; // the next PathStep starts a new world's path (PathWorldChange)
+    path_delivered_ = false;
+    path_fallback_ = false;
     widget_class_cache_.clear();
+    path_classes_.clear(); // keyed by class address
     arrows_ = 0;
     arrows_until_ = 0;
+    for (int i = 0; i < 3; ++i) {
+        rb_inst_[i] = 0;
+        rb_cost_[i] = -1;
+        rb_streak_[i] = 0;
+        rb_disagree_[i] = false;
+        rb_last_[i] = -1;
+    }
+    rb_bow_until_ = 0;
+    ammo_ = {};
+    ammo_w_ = {-1, 0};
+    ammo_obj_ = 0;
+    ammo_check_ = 0;
+    ammo_until_ = 0;
+    ammo_last_obj_ = ~0ull;
+    ammo_last_special_ = false;
+    ammo_last_count_ = -2;
     arrow_weak_ok_ = false;
+    arrow_known_ = false;
     emeralds_ = 0;
     emeralds_until_ = 0;
     emerald_status_ = "none";
@@ -1676,11 +1828,18 @@ void Hud::Reset() {
 }
 
 void Hud::SetPawn(u64 pawn, u64 controller) {
+    const u64 old_controller = controller_;
     controller_ = controller;
-    if (pawn == pawn_)
+    if (pawn == pawn_) {
+        if (old_controller && controller && old_controller != controller) { // another controller, the same pawn: the widgets belong to the old controller's HUD
+            DropWidgets();
+            world_t0_ = NowUs();
+        }
         return;
+    }
     Reset();
     pawn_ = pawn;
+    pawn_t0_ = world_t0_ = pawn ? NowUs() : 0; // the hero's arrival: the time the path and the fallback rule count from
 }
 
 // ---- Hud: structure (ASC, attribute sets, components, slots) -----------------------------------------------------------------
@@ -1725,7 +1884,7 @@ void Hud::CollectComponents(std::vector<u64>& out) {
     }
 }
 
-// 0.0.8: the structure is found in stages, each ending on a clock check, so the roughly 160 components of a real pawn (about 4000 reads, the 17 to 27 ms
+// the structure is found in stages, each ending on a clock check, so the roughly 160 components of a real pawn (about 4000 reads, the 17 to 27 ms
 // `hud` sections of the third device run after every pawn change) spread over several samples instead of one. The partly filled `st_` is safe to read
 // meanwhile: every reader checks its own pointer, as it does before the first resolve.
 void Hud::ResolveStep(s64 deadline) {
@@ -1785,20 +1944,33 @@ void Hud::ResolveStep(s64 deadline) {
     resolving_ = false;
     res_comps_.clear();
     structure_valid_ = true;
+    ChooseNormalSlot();
+    ammo_last_obj_ = ~0ull;
+    ammo_w_ = {-1, 0};
+    ammo_obj_ = 0;
+    if (st_.ammo.size() > 1 || st_.ranged)
+        AmmoLog("structure found");
     if (StructureComplete()) {
         next_resolve_ = UINT64_MAX;
-        next_verify_ = sample_ + (period_ > 1 ? 360 : 120); // 0.0.18: every 6 s at the sample rate (the module's chain walk sees a new pawn at once)
+        next_verify_ = sample_ + (period_ > 1 ? 360 : 120); // every 6 s at the sample rate (the module's chain walk sees a new pawn at once)
     } else {
         next_resolve_ = sample_ + (resolve_attempts_ < 10 ? 120 : 600);
     }
 }
 
 void Hud::ResolveComponent(u64 c) {
-    if (!ue_.VerifyObject(c) || !ue_.InstanceIsA(c, "ItemSlot"))
+    if (!ue_.VerifyObject(c))
+        return;
+    if (!st_.ranged && off_.f[F_AmmoSlot].by_name && ue_.InstanceIsA(c, "RangedAttackComponent")) { // the component whose AmmoSlot is the game's current ammunition
+        st_.ranged = c;
+        return;
+    }
+    if (!ue_.InstanceIsA(c, "ItemSlot"))
         return;
     if (ue_.InstanceIsA(c, "ArrowItemSlot")) {
         if (!st_.arrow)
             st_.arrow = c;
+        AmmoRecOf(c, true);
         return;
     }
     const std::string name = ue_.ObjectName(c);
@@ -1855,14 +2027,14 @@ bool Hud::StructureComplete() const {
 
 void Hud::VerifyStructure() {
     bool ok = Ptr(pawn_, F_PawnAsc) == st_.asc && Ptr(pawn_, F_PawnXp) == st_.xp && ue_.VerifyObject(pawn_);
-    for (const u64 o : {st_.asc, st_.xp, st_.lazy, st_.equip, st_.arrow})
+    for (const u64 o : {st_.asc, st_.xp, st_.lazy, st_.equip, st_.arrow, st_.ranged})
         ok = ok && (o == 0 || ue_.VerifyObject(o));
     for (int i = 0; i < kSlotCount; ++i)
         ok = ok && (st_.slot[i] == 0 || ue_.VerifyObject(st_.slot[i]));
     for (const u64 p : st_.spawned)
         ok = ok && ue_.VerifyObject(p);
     if (ok) {
-        next_verify_ = sample_ + (period_ > 1 ? 360 : 120); // 0.0.18: every 6 s at the sample rate (the module's chain walk sees a new pawn at once)
+        next_verify_ = sample_ + (period_ > 1 ? 360 : 120); // every 6 s at the sample rate (the module's chain walk sees a new pawn at once)
     } else {
         next_resolve_ = sample_; // something stopped being the object it was: find everything again now
         resolve_attempts_ = 0;
@@ -1900,16 +2072,19 @@ void Hud::Tick(u64 sample, bool heavy_ok) {
     // The heavy part of one tick has a time budget: the structure step, the widget pass step and the effect walk share it, each checks the clock before it
     // starts, and what does not fit stays due for the next sample the module gives this section the heavy slot.
     const s64 t_end = NowUs() + kTickBudgetUs;
-    HudHead(sample, heavy_ok, t_end);
+    // the effect walk (cooldowns, potion) is due before the widget pass is allowed to take the tick: the pass keeps its 800 us out of what is left after the walk's reserve, so a pass
+    // over the object array no longer starves it. The walk then runs whatever the clock says (it ran in every non-sweep tick before).
+    const bool walk_due = heavy_ok && !resolving_ && sample >= next_walk_;
+    HudHead(sample, heavy_ok, t_end, walk_due ? t_end - kWalkReserveUs - kWalkMarginUs : t_end);
     const bool light = sample >= next_light_;
-    const bool heavy = heavy_ok && !resolving_ && sample >= next_walk_ && NowUs() + kWalkReserveUs < t_end;
+    const bool heavy = walk_due && !resolving_;
     if (light)
         next_light_ = sample + kWalkEvery;
     if (heavy)
         next_walk_ = sample + kWalkEvery;
     if (light || heavy)
         SlowStep(light, heavy);
-    // 0.0.23: the emerald count has its own step, not behind the heavy part's time reserve. While the HUD looks for the hotbar widgets (the dock page is shown and a widget is missing: a pass over
+    // the emerald count has its own step, not behind the heavy part's time reserve. While the HUD looks for the hotbar widgets (the dock page is shown and a widget is missing: a pass over
     // the whole object array, about 20 s on the device) the widget pass uses the tick's budget, the heavy part never got its reserve, and the count expired: the dock's emerald tile showed
     // a dash in runs 15, 18c and 19b while the diagnostics page (no widget pass) read it. It is a handful of reads.
     if (!resolving_ && sample >= next_emerald_) {
@@ -1919,7 +2094,10 @@ void Hud::Tick(u64 sample, bool heavy_ok) {
 }
 
 // The structure, arrows and widget part of a tick (what Tick does before the slow reads); the same code for a whole tick and for part 0 of a paced pass.
-void Hud::HudHead(u64 sample, bool heavy_ok, s64 t_end) {
+void Hud::HudHead(u64 sample, bool heavy_ok, s64 t_end, s64 widget_end) {
+    if (widget_end == 0)
+        widget_end = t_end;
+    PathStep(); // the hotbar widgets by the direct path (a few reads), before the pass over the object array is even considered
     if (heavy_ok) {
         if (!off_.resolved && ue_.IndexDone() && sample >= next_offsets_) {
             ResolveOffsets();
@@ -1931,12 +2109,12 @@ void Hud::HudHead(u64 sample, bool heavy_ok, s64 t_end) {
             VerifyStructure();
     }
     ArrowStep();
-    if (heavy_ok && !resolving_ && NowUs() + kWidgetReserveUs < t_end)
-        WidgetStep(t_end); // every granted sample: a pass over the object array is spread over many samples
-    else if (want_widgets_ && WidgetSweepWanted() && (sweeping_ || sample >= next_sweep_))
+    if (heavy_ok && !resolving_ && NowUs() + kWidgetReserveUs < widget_end)
+        WidgetStep(widget_end); // every granted sample: a pass over the object array is spread over many samples
+    else if (want_widgets_ && WidgetSweepWanted() && (sweeping_ || (SweepAllowed() && sample >= next_sweep_)))
         ++(!heavy_ok ? stats_.widget_skip_heavy : resolving_ ? stats_.widget_skip_resolving : stats_.widget_skip_budget); // due and not run: which of the three
     if (want_widgets_ && sample >= next_state_log_ && (widget_[0] == 0 || widget_[1] == 0 || widget_[2] == 0) && st_.slot[0] != 0) {
-        // 0.0.10: one line per 30 s while a hotbar widget is missing: what keeps the pass from running (run 5b could not tell: "pending" for 14 minutes)
+        // one line per 30 s while a hotbar widget is missing: what keeps the pass from running
         next_state_log_ = sample + 1800;
         Event(std::string("hotbar pass state: gate ") + gate_ + ", class " + (widget_cls_ ? "found" : widget_class_checked_ ? "missing" : "by name") + ", index " +
               (ue_.IndexDone() ? "primed" : "not primed") + (ue_.IndexCaughtUp() ? " caught up" : " behind by " + std::to_string(std::max<s32>(0, ue_.ObjectCount() - ue_.IndexCursor()))) +
@@ -1945,7 +2123,7 @@ void Hud::HudHead(u64 sample, bool heavy_ok, s64 t_end) {
     }
 }
 
-// 0.0.18: one part of a paced pass (the module gives each part its own tick). Part 0 the structure, arrows, widgets, the controller's pawn check, slot presence and item ids; 1 the hotbar widgets'
+// one part of a paced pass (the module gives each part its own tick). Part 0 the structure, arrows, widgets, the controller's pawn check, slot presence and item ids; 1 the hotbar widgets'
 // usable bytes; 2 the effect walk and tag counts; 3 emeralds and the arrow weak pointer. Parts 0, 2 and 3 wait for the module's heavy slot (heavy_ok); false = not run, still due.
 bool Hud::TickPart(u64 sample, bool heavy_ok, int part) {
     sample_ = sample;
@@ -1978,10 +2156,8 @@ bool Hud::TickPart(u64 sample, bool heavy_ok, int part) {
             return false;
         if (!resolving_) {
             ReadEmeralds();
-            if (st_.arrow && (++weak_n_ % 10) == 0) { // 0.0.18: a diagnostic, every tenth pass
-                std::array<s32, 2> w{};
-                arrow_weak_ok_ = ue_.Stable(st_.arrow + Static::ArrowWeakPtr, w) && w[0] >= 0 && w[1] != 0 && ue_.Object(w[0]) != 0;
-            }
+            if (st_.arrow && (!arrow_known_ || (++weak_n_ % 10) == 0)) // a diagnostic, every tenth pass; every pass until the count is known
+                CheckArrowWeak();
         }
         return true;
     }
@@ -2011,6 +2187,10 @@ bool Hud::Settled() const {
     return true;
 }
 
+bool Hud::SweepUrgent() const {
+    return pawn_ && want_widgets_ && sweeping_ && WidgetSweepWanted() && (widget_[0] == 0 || widget_[1] == 0 || widget_[2] == 0);
+}
+
 bool Hud::WidgetSweepWanted() const {
     if (widget_too_small_ || !Usable(F_WidgetSlot))
         return false;
@@ -2026,20 +2206,211 @@ bool Hud::HeavyDue(u64 sample) const {
     if (resolving_ || (!off_.resolved && ue_.IndexDone() && sample >= next_offsets_) || (next_resolve_ != UINT64_MAX && sample >= next_resolve_) || sample >= next_verify_ ||
         sample >= next_walk_)
         return true;
-    return want_widgets_ && WidgetSweepWanted() && (sweeping_ || sample >= next_sweep_);
+    return want_widgets_ && WidgetSweepWanted() && (sweeping_ || (SweepAllowed() && sample >= next_sweep_)); // the pass waits for the path (see SweepAllowed)
+}
+
+// the game's GetCount returns Count only while the slot's weak pointer to its item is valid. after a level load the slot reads Count 0 for about 2 s (weak pointer not valid, then valid with 0)
+// before the game fills in 53, and the page showed that 0. The count counts as known once the weak pointer has been valid for this pawn; until then Arrows() has nothing.
+void Hud::CheckArrowWeak() {
+    std::array<s32, 2> w{};
+    arrow_weak_ok_ = ue_.Stable(st_.arrow + Static::ArrowWeakPtr, w) && w[0] >= 0 && w[1] != 0 && ue_.Object(w[0]) != 0;
+    if (arrow_weak_ok_)
+        arrow_known_ = true;
 }
 
 void Hud::ArrowStep() {
     s32 c = 0;
-    if (!st_.arrow || !Usable(F_SlotCount) || !ue_.Stable(st_.arrow + off_.f[F_SlotCount].value, c) || c < 0 || c > 100000)
+    if (st_.arrow && Usable(F_SlotCount) && ue_.Stable(st_.arrow + off_.f[F_SlotCount].value, c) && c >= 0 && c <= 100000) {
+        arrows_ = c;
+        arrows_until_ = sample_ + hold_scalar_;
+    }
+    AmmoStep();
+}
+
+// ---- Hud: the current ammo slot -------------------------------------------------------------------------------------
+const char* AmmoKindName(int kind) {
+    static const char* const k[AK_N] = {"normal", "fire", "lightning", "harpoon", "rocket", "conduit", "poison", "tnt", "torment", "trident", "void", "other"};
+    return kind >= 0 && kind < AK_N ? k[kind] : "unknown";
+}
+
+// The counter widget classes the game's hexagon creates.
+int AmmoKindOfWidget(std::string_view n) {
+    struct Row {
+        const char* part;
+        int kind;
+    };
+    static const Row rows[] = {{"UMG_ArrowCounter_NormalLite", AK_Normal},    {"UMG_ArrowCounter_FireLite", AK_Fire},         {"UMG_ArrowCounter_LightningLite", AK_Lightning},
+                               {"UMG_ArrowCounter_HarpoonLite", AK_Harpoon},  {"UMG_ArrowCounter_RocketLite", AK_Rocket},     {"UMG_ArrowCounter_ConduitLite", AK_Conduit},
+                               {"UMG_ArrowCounter_PoisonArrowLite", AK_Poison}, {"UMG_ArrowCounter_TNTLite", AK_Tnt},         {"UMG_ArrowCounter_TormentLite", AK_Torment},
+                               {"UMG_ArrowCounter_TridentLite", AK_Trident},  {"UMG_ArrowCounter_VoidArrowLite", AK_Void}};
+    for (const Row& r : rows)
+        if (n.rfind(r.part, 0) == 0)
+            return r.kind;
+    return n.rfind("UMG_ArrowCounter_", 0) == 0 ? static_cast<int>(AK_Other) : -1;
+}
+
+// The component variables of BP_PlayerCharacter (the names in the pawn blueprint's export table: BurningArrowSlot_GEN_VARIABLE and so on). The instance carries the variable's name, possibly with a
+// numeric suffix. Only a cross-check of the widget class (and the fallback when the class is not readable).
+int AmmoKindOfSlotName(std::string_view n) {
+    struct Row {
+        const char* name;
+        int kind;
+    };
+    static const Row rows[] = {{"ArrowItemSlot", AK_Normal},   {"BurningArrowSlot", AK_Fire},  {"ThunderingArrowSlot", AK_Lightning}, {"HeavyHarpoonSlot", AK_Harpoon},
+                               {"FireworksArrowSlot", AK_Rocket}, {"ConduitArrowSlot", AK_Conduit}, {"PoisonArrowSlot", AK_Poison},   {"TNTArrowSlot", AK_Tnt},
+                               {"TormentProjectileSlot", AK_Torment}, {"TridentArrowSlot", AK_Trident}, {"VoidArrowSlot", AK_Void}};
+    for (const Row& r : rows) {
+        const std::string_view rn(r.name);
+        if (n.rfind(rn, 0) == 0 && (n.size() == rn.size() || n[rn.size()] == '_' || (n[rn.size()] >= '0' && n[rn.size()] <= '9')))
+            return r.kind;
+    }
+    return -1;
+}
+
+// The slot record of an ArrowItemSlot (name, counter widget class, kind). `create`: make it when the slot is not known yet (a component made after the structure was found).
+Hud::Structure::AmmoRec* Hud::AmmoRecOf(u64 obj, bool create) {
+    for (Structure::AmmoRec& r : st_.ammo)
+        if (r.obj == obj)
+            return &r;
+    if (!create || st_.ammo.size() >= 24 || !Good(obj, "ArrowItemSlot"))
+        return nullptr;
+    Structure::AmmoRec r;
+    r.obj = obj;
+    r.name = DiagSafe(ue_.ObjectName(obj), 40);
+    if (off_.f[F_AmmoClass].by_name && !off_.f[F_AmmoClass].bad_type) {
+        u64 cls = 0;
+        if (ue_.StablePtr(obj + off_.f[F_AmmoClass].value, cls) && cls && ue_.VerifyObject(cls))
+            r.widget = DiagSafe(ue_.ObjectName(cls), 56);
+    }
+    r.kind = AmmoKindOfWidget(r.widget);
+    const int by_name = AmmoKindOfSlotName(ue_.ObjectName(obj));
+    if (r.kind < 0)
+        r.kind = by_name >= 0 ? by_name : static_cast<int>(AK_Other);
+    st_.ammo.push_back(std::move(r));
+    return &st_.ammo.back();
+}
+
+// The normal arrow slot: the one whose counter is the normal one, else the one named ArrowItemSlot, else the first one found.
+void Hud::ChooseNormalSlot() {
+    u64 pick = 0;
+    for (const Structure::AmmoRec& r : st_.ammo)
+        if (!pick && r.kind == AK_Normal && (r.widget.empty() ? true : AmmoKindOfWidget(r.widget) == AK_Normal))
+            pick = r.obj;
+    if (pick)
+        st_.arrow = pick;
+}
+
+// A weak pointer {index, serial} to the object: the object array's item must hold an object and the same serial, and the object must not be unreachable or pending kill.
+u64 Hud::WeakObject(const std::array<s32, 2>& w) {
+    if (w[0] < 0 || w[1] == 0 || w[0] >= ue_.ObjectCount())
+        return 0;
+    const u64 at = ue_.ItemAddress(w[0]);
+    u8 item[Off::ItemSize + 8] = {};
+    if (!at || !ue_.Read(at, item, Off::ItemSize))
+        return 0;
+    u64 obj = 0;
+    u32 flags = 0, serial = 0;
+    std::memcpy(&obj, item, 8);
+    std::memcpy(&flags, item + 8, 4);
+    std::memcpy(&serial, item + 0x10, 4);
+    if (!obj || static_cast<s32>(serial) != w[1] || (flags & (Static::kItemUnreachable | Static::kItemPendingKill)) != 0)
+        return 0;
+    return obj;
+}
+
+// Every tick: one 8-byte read of RangedAttackComponent.AmmoSlot. While it names the same slot nothing else is read but that slot's Count (and only when it is not the normal one, whose Count ArrowStep
+// has read already); a changed pointer is resolved and the slot classified once (its name and counter class are cached per slot).
+void Hud::AmmoStep() {
+    if (!st_.ranged || !off_.f[F_AmmoSlot].by_name || off_.f[F_AmmoSlot].bad_type || !st_.arrow)
         return;
-    arrows_ = c;
-    arrows_until_ = sample_ + hold_scalar_;
+    std::array<s32, 2> w{};
+    if (!ue_.Get(st_.ranged + off_.f[F_AmmoSlot].value, w))
+        return;
+    u64 obj = 0;
+    if (w[0] >= 0 && w[1] != 0) {
+        if (w == ammo_w_ && ammo_obj_ && sample_ < ammo_check_) {
+            obj = ammo_obj_;
+        } else {
+            obj = WeakObject(w);
+            ammo_check_ = sample_ + (period_ > 1 ? 18 : 30); // the same object is looked at again now and then (a freed slot with the same pair)
+        }
+    }
+    ammo_w_ = w;
+    ammo_obj_ = obj;
+    AmmoInfo a;
+    a.normal = arrows_until_ != 0 && sample_ <= arrows_until_ && arrow_known_ ? arrows_ : -1;
+    Structure::AmmoRec* rec = obj ? AmmoRecOf(obj, true) : nullptr;
+    if (rec) {
+        a.valid = true;
+        a.slot = obj;
+        a.kind = rec->kind;
+        a.name = rec->name;
+        a.widget = rec->widget;
+        if (obj == st_.arrow) {
+            a.count = arrows_;
+        } else if (Usable(F_SlotCount)) {
+            s32 c = 0;
+            if (ue_.Stable(obj + off_.f[F_SlotCount].value, c) && c >= 0 && c <= 100000)
+                a.count = c;
+        }
+        // special: a slot of its own kind with arrows in it (a quiver whose arrows are used up hands the counter back to the normal slot: 0 is not shown as a type)
+        a.special = obj != st_.arrow && rec->kind != AK_Normal && a.count > 0;
+    }
+    if (a.valid)
+        ammo_until_ = sample_ + hold_scalar_;
+    else if (ammo_until_ != 0 && sample_ <= ammo_until_ && !(w[0] < 0 || w[1] == 0))
+        a = ammo_; // an unreadable pointer for a moment: the last answer stands for the hold time
+    ammo_ = a;
+    if (obj != ammo_last_obj_ || a.special != ammo_last_special_ || (a.special && a.count != ammo_last_count_)) {
+        ++ammo_changes_;
+        AmmoLog("current slot");
+        ammo_last_obj_ = obj;
+        ammo_last_special_ = a.special;
+        ammo_last_count_ = a.special ? a.count : -2;
+        ammo_last_kind_ = a.kind;
+    }
+}
+
+// One line per change (a limit of 120 lines, then one line saying so): the current slot, its kind and counter class, both counts, and every other arrow slot with its Count (the log-only probe of
+// the candidates: what a quiver does to the slots, whichever of them the game makes current).
+void Hud::AmmoLog(const char* why) {
+    if (ammo_logs_ > 120)
+        return;
+    if (++ammo_logs_ > 120) {
+        Event("ammo log capped at 120 lines");
+        return;
+    }
+    std::string s = std::string("ammo ") + why + ": " + (ammo_.valid ? ammo_.name : std::string("none")) + " kind " + AmmoKindName(ammo_.kind) + " counter '" + ammo_.widget + "' count " +
+                    std::to_string(ammo_.count) + " normal " + std::to_string(ammo_.normal) + (ammo_.special ? " SPECIAL" : "") + "; slots";
+    for (const Structure::AmmoRec& r : st_.ammo) {
+        s32 c = -1;
+        if (Usable(F_SlotCount))
+            ue_.Stable(r.obj + off_.f[F_SlotCount].value, c);
+        s += " " + r.name + "=" + std::to_string(c) + (r.obj == st_.arrow ? "(normal)" : "");
+    }
+    Event(std::move(s));
+}
+
+Hud::AmmoInfo Hud::Ammo() const {
+    if (!ammo_.valid || ammo_until_ == 0 || sample_ > ammo_until_)
+        return AmmoInfo{};
+    return ammo_;
+}
+
+std::string Hud::DiagAmmo() const {
+    std::string s = !st_.ranged ? "no ranged component" : !off_.f[F_AmmoSlot].by_name ? "no AmmoSlot property" : "ok";
+    s += " slots " + std::to_string(st_.ammo.size());
+    if (ammo_.valid)
+        s += std::string(" current ") + AmmoKindName(ammo_.kind) + (ammo_.special ? " special" : "");
+    else
+        s += " no current slot";
+    s += " changes " + std::to_string(ammo_changes_ < 1000 ? ammo_changes_ : 1000);
+    return DiagSafe(s, 120);
 }
 
 // The reads of every sixth sample. `light` ones are a few dozen reads (the pawn acknowledgement, which items the slots hold, their ids, the widgets'
 // byte); `heavy` ones are the effect walk (up to 256 effects), the tag counts and the emerald vector. In the original order, so a sample that does
-// both is what 0.0.7 did.
+// both is what an earlier version did.
 void Hud::SlowStep(bool light, bool heavy) {
     if (light && controller_ && Usable(F_AckPawn)) {
         u64 a = 0;
@@ -2054,10 +2425,8 @@ void Hud::SlowStep(bool light, bool heavy) {
         ReadUsable();
     }
     if (heavy) {
-        if (st_.arrow && (period_ <= 1 || (++weak_n_ % 10) == 0)) { // the game's GetCount returns Count only while this weak pointer is valid: checked as a diagnostic (0.0.18: every tenth pass at the sample rate)
-            std::array<s32, 2> w{};
-            arrow_weak_ok_ = ue_.Stable(st_.arrow + Static::ArrowWeakPtr, w) && w[0] >= 0 && w[1] != 0 && ue_.Object(w[0]) != 0;
-        }
+        if (st_.arrow && (period_ <= 1 || !arrow_known_ || (++weak_n_ % 10) == 0)) // the game's GetCount returns Count only while this weak pointer is valid
+            CheckArrowWeak();
     }
 }
 
@@ -2067,7 +2436,7 @@ void Hud::ReadPresence() {
         pres_ptr_ok_[i] = false;
         if (!st_.slot[i] || !Usable(F_SlotInstance) || !ue_.StablePtr(st_.slot[i] + off_.f[F_SlotInstance].value, p))
             continue;
-        pres_ptr_[i] = p; // 0.0.18: the item ids use the same pointer in the same tick, no second read of it
+        pres_ptr_[i] = p; // the item ids use the same pointer in the same tick, no second read of it
         pres_ptr_ok_[i] = true;
         pres_sample_ = sample_;
         present_[i] = p != 0;
@@ -2158,8 +2527,8 @@ bool Hud::Walk() {
     bool ex_match[kSlotCount]{}, sk_match[kSlotCount]{}, fb_hit[kSlotCount]{};
     float walk_now = -1.0f;
     s32 n_effects = 0;
-    // 0.0.18: the tag counts are read first. While the module reads at the sample rate (period_ > 1) and the count says that nothing cools (and no cooldown is shown), the effects are
-    // not read in two of three passes: a cooldown that starts shows in the count at the same time as the effect or earlier (the count led the walk in run 8), and the third pass
+    // the tag counts are read first. While the module reads at the sample rate (period_ > 1) and the count says that nothing cools (and no cooldown is shown), the effects are
+    // not read in two of three passes: a cooldown that starts shows in the count at the same time as the effect or earlier, and the third pass
     // still reads every effect, so an effect the count does not show is found within one second.
     bool cooling[kSlotCount];
     const bool count_ok = TagCounts(cooling);
@@ -2207,7 +2576,7 @@ bool Hud::Walk() {
         walk_now = now;
         n_effects = num;
         int bad_reads = 0, good_reads = 0;
-        // 0.0.18: the effects are read in groups of up to 16, twice per group (one read each of about 12 KB), not twice per effect: the cost of a read is about the same for 700 bytes and for
+        // the effects are read in groups of up to 16, twice per group (one read each of about 12 KB), not twice per effect: the cost of a read is about the same for 700 bytes and for
         // 12 KB. A group that cannot be read in one piece (the memory ends inside it) is read effect by effect as before.
         constexpr s32 kGroup = 16;
         static_assert(Static::EffStride * (kGroup - 1) + Static::EffBlock <= kMaxRead, "a group of effects is one read");
@@ -2264,7 +2633,7 @@ bool Hud::Walk() {
             // slots whose tag it did not carry in this effect (a fallback that is counted and reported).
             bool hit_a[kSlotCount]{}, hit_b[kSlotCount]{}, hit_c[kSlotCount]{};
             const u64 def = Le64(a + Static::EffSpec);
-            // 0.0.18: what an effect's tag arrays say about the four slot tags does not change while the effect lives, and reading them was 12 reads per effect. At the sample rate the answer
+            // what an effect's tag arrays say about the four slot tags does not change while the effect lives, and reading them was 12 reads per effect. At the sample rate the answer
             // is kept for an effect (same address, definition, start time and duration) and read again after kTagCacheAge walks; it is dropped when the slots' tags change.
             TagCacheEntry* ce = nullptr;
             bool cached = false;
@@ -2341,7 +2710,7 @@ bool Hud::Walk() {
 
     if (walk_ok) {
         walk_ever_ok_ = true;
-        clock_running_ = last_walk_now_ < 0.0f || walk_now > last_walk_now_ + 0.001f; // 0.0.18: the game clock stood still since the last walk: a pause
+        clock_running_ = last_walk_now_ < 0.0f || walk_now > last_walk_now_ + 0.001f; // the game clock stood still since the last walk: a pause
         last_walk_now_ = walk_now;
     } else {
         ++stats_.walk_fail;
@@ -2563,9 +2932,9 @@ void Hud::WidgetVisit(u64 object, const ObjectHeader& h, u32 item_flags) {
 }
 
 void Hud::WidgetStep(s64 t_end) {
-    // 0.0.10: the class is looked up whenever it is not known yet, and the pass does not wait for it: the pass tests every object's class by NAME up the Super
+    // the class is looked up whenever it is not known yet, and the pass does not wait for it: the pass tests every object's class by NAME up the Super
     // chain (widget_class_cache_), so a class the index does not hold (yet) costs nothing; it is learned from the first instance the pass meets
-    // (LearnClassChain), and the size check follows. 0.0.9 waited for IndexDone() here, which it made false again with every tail step of a growing array.
+    // (LearnClassChain), and the size check follows. An earlier version waited for IndexDone() here, which it made false again with every tail step of a growing array.
     if (!widget_class_checked_ && sample_ >= next_class_try_) {
         next_class_try_ = sample_ + 120;
         widget_cls_ = ue_.FindClass("DungeonsHotbarSlotItemSlotLite");
@@ -2584,6 +2953,12 @@ void Hud::WidgetStep(s64 t_end) {
         return;
     }
     if (!sweeping_) {
+        if (!SweepAllowed()) { // the direct path looks for the widgets first; the pass is its fallback (and its comparison, in the log-only variants)
+            gate_ = "waiting for the path";
+            return;
+        }
+        if (widget_[0] != 0 && widget_[1] != 0 && widget_[2] != 0)
+            sweep_t0_ = 0;
         if (!want_widgets_ || sample_ < next_sweep_) {
             gate_ = !want_widgets_ ? "page is not the dock" : "next pass later";
             if (want_widgets_)
@@ -2591,12 +2966,17 @@ void Hud::WidgetStep(s64 t_end) {
             return;
         }
         sweeping_ = true;
+        sweep_started_ = true;
+        if (sweep_t0_ == 0)
+            sweep_t0_ = NowUs();
+        found_logged_ = false;
         gate_ = "pass running";
-        // 0.0.9: from BOTH ends of the object array. Run 4 (580k entries, about half of them empty): the three live widgets were met only at the very end of a
+        // from BOTH ends of the object array. one device run (580k entries, about half of them empty): the three live widgets were met only at the very end of a
         // pass from the newest object down, twice (a new object takes a freed low index, so "newest first" is not a position: UE reuses indices), and a pass
         // took 25 s. From the two ends a widget at either end is met in the first seconds; a widget in the middle costs the same as before.
         sweep_cursor_ = ue_.ObjectCount() - 1;
         pass_count_ = ue_.ObjectCount(); // what the tail step looks at later: the objects above this count
+        sweep_start_count_ = pass_count_;
         tail_active_ = false;
         sweep_lo_ = 0;
         for (u64& m : sweep_map_)
@@ -2627,6 +3007,15 @@ void Hud::WidgetStep(s64 t_end) {
     ++stats_.widget_sweeps;
     tail_cursor_ = pass_count_;
     next_tail_ = sample_ + 180;
+    sweep_end_us_ = NowUs(); // what the pass found, kept for the comparison with the path (hudpath line)
+    for (int i = 0; i < 3; ++i)
+        sweep_final_[i] = sweep_map_[i];
+    sweep_final_set_ = true;
+    if (path_delivered_ && PathHeld()) { // the path named the widgets already: the pass only compared; the path's widgets stay
+        next_sweep_ = UINT64_MAX / 2;
+        PathCompare(false);
+        return;
+    }
     AdoptMatches(sweep_map_);
     bool all = true;
     for (int i = 0; i < 3; ++i)
@@ -2677,14 +3066,35 @@ void Hud::AdoptMatches(const u64 (&map)[3]) {
         if (w != widget_[i]) {
             if (w) {
                 ++stats_.widget_found;
-                // where it sat in the object array, so the next run can tell a low, a middle and a high index apart (run 4: found at the end of a pass, the position unknown)
+                // where it sat in the object array, so the next run can tell a low, a middle and a high index apart
                 ObjectHeader h;
                 const std::string at = ue_.ReadHeader(w, h) ? ", array index " + std::to_string(h.index) + " of " + std::to_string(ue_.ObjectCount()) : std::string{};
                 Event(std::string(kSlotRows[i].key) + " hotbar widget found" + at + ", " + std::to_string(stats_.widget_visits) + " visits, " + std::to_string(stats_.widget_sweeps) + " passes done");
             }
             widget_[i] = w;
             usable_until_[i] = 0;
+            busy_until_[i] = 0;
         }
+    }
+    // how long the three hotbar widgets took (the dock hider starts from them): the line the one device run questions ask for. "how" is what found them: the pass over the object array (cursor positions
+    // say where), the instances an earlier pass had seen (matched again without a pass), or the tail step. The indices are logged to learn where the widgets sit next to the objects we hold.
+    bool all = true;
+    for (int i = 0; i < 3; ++i)
+        all = all && (st_.slot[i] == 0 || widget_[i] != 0);
+    if (all && !found_logged_ && (widget_[0] || widget_[1] || widget_[2])) {
+        found_logged_ = true;
+        const double ms = sweep_t0_ ? static_cast<double>(NowUs() - sweep_t0_) / 1000.0 : 0.0;
+        sweep_t0_ = 0;
+        const std::string how = path_adopting_ ? "path" : sweeping_ ? "full sweep" : tail_active_ ? "tail step" : "candidates matched again";
+        ObjectHeader h;
+        std::string idx;
+        for (int i = 0; i < 3; ++i)
+            idx += (i ? " " : "") + std::string(ue_.ReadHeader(widget_[i], h) ? std::to_string(h.index) : "-");
+        const std::string pos = " (" + how + "; " + std::to_string(stats_.widget_visits) + " visits, top cursor " + std::to_string(sweep_cursor_) + " of " + std::to_string(sweep_start_count_) + ", bottom cursor " + std::to_string(sweep_lo_) +
+                                "; header windows " + std::to_string(ue_.stats().hdr_win_hits) + " served by " + std::to_string(ue_.stats().hdr_win_reads) + " reads, " + std::to_string(ue_.stats().hdr_win_fail) + " failed; widget indices " + idx + ")";
+        char b[64];
+        std::snprintf(b, sizeof b, "hide: widgets found in %.0f ms", ms);
+        Event(std::string(b) + pos);
     }
 }
 
@@ -2693,7 +3103,7 @@ void Hud::AdoptMatches(const u64 (&map)[3]) {
 void Hud::RecheckCandidates() {
     if (sample_ < next_recheck_ || cand_.empty())
         return;
-    next_recheck_ = sample_ + (period_ > 1 ? 90 : 30); // 0.0.18: every 1.5 s at the sample rate
+    next_recheck_ = sample_ + (sweeping_ ? 12 : period_ > 1 ? 90 : 30); // every 1.5 s at the sample rate; every 12 ticks while the pass runs (a few reads: a widget the pass met before its slot was known is matched at once)
     u64 map[3] = {widget_[0], widget_[1], widget_[2]};
     bool changed = false;
     for (std::size_t k = 0; k < cand_.size();) {
@@ -2717,11 +3127,575 @@ void Hud::RecheckCandidates() {
     }
 }
 
-// 0.0.12: the matched widgets only (found by their slot: the player's own, live). 0.0.9 to 0.0.11 filled a missing anchor with a widget the pass had
-// merely SEEN; run 7's first report came from such copies (no Slate widget, a dead early copy) and said NO ROOT.
+// ---- Hud: the direct path to the hotbar widgets ----------------------------------------------------------------------
+// the static analysis: controller.SharedUI -> SharedUI.PlayerHUD -> PlayerHUD.UMG_Hotbar_Solo / P1..P4 / XCloud -> hotbar.PermanentItemSlotsLite -> PermanentItem1Lite / 2Lite / 3Lite.
+// Every step is by property name; the offset is read from the live object's own class (cached per class pointer: the classes are the same in every level). The chain is null for a while after a
+// world change and the HUD setup sets controller.HudSetupDone when it is done, so nothing is read below the controller before that. the pass over the object array needed 15 to 37 s
+// after every level change; the path is 2 reads a tick while the chain is null and about 15 once it is complete, then 5 reads a second to keep watch.
+namespace {
+constexpr const char* kPathHotbars[6] = {"UMG_Hotbar_Solo", "UMG_Hotbar_P1", "UMG_Hotbar_P2", "UMG_Hotbar_P3", "UMG_Hotbar_P4", "UMG_Hotbar_XCloud"};
+constexpr const char* kPathItems[3] = {"PermanentItem1Lite", "PermanentItem2Lite", "PermanentItem3Lite"};
+std::string PathHex(u64 v) {
+    char b[24];
+    std::snprintf(b, sizeof b, "0x%llX", static_cast<unsigned long long>(v));
+    return b;
+}
+} // namespace
+
+// The properties of one class that the path asks for, found in ONE walk of its property chain (own class first: the walk stops when every name was met exactly). At most one walk a tick (a class
+// with a long chain costs hundreds of reads); an answer that lacks a name is believed for 2 s, then the class is walked again (a class met while it was still being built has a short list).
+const Hud::PathClassInfo* Hud::PathClass(u64 cls, std::initializer_list<const char*> names) {
+    path_find_cls_ = cls;
+    const auto it = path_classes_.find(cls);
+    if (it != path_classes_.end()) {
+        bool all = true;
+        for (const char* n : names)
+            all = all && it->second.found.count(n) != 0;
+        // an answer from a walk that did not finish (a read failed: an object that is being torn down) is believed for 0.3 s only
+        if (all || NowUs() - it->second.learned_us < (it->second.complete ? 2000000 : 300000))
+            return &it->second;
+    }
+    if (path_learn_tick_ == sample_)
+        return nullptr; // pending: one walk a tick
+    path_learn_tick_ = sample_;
+    ++path_stats_.learns;
+    PathClassInfo ci;
+    ci.learned_us = NowUs();
+    std::map<std::string, PropInfo> loose;
+    std::size_t exact = 0;
+    ci.complete = ue_.WalkProperties(cls, true, [&](const PropInfo& p) {
+        for (const char* n : names) {
+            if (p.name == n) {
+                if (ci.found.emplace(n, p).second)
+                    ++exact;
+            } else if (EqualsNoCase(p.name, n)) {
+                loose.emplace(n, p);
+            }
+        }
+        return exact < names.size();
+    });
+    for (const auto& kv : loose)
+        ci.found.emplace(kv.first, kv.second); // a name that differs only by case (an exact match wins)
+    path_classes_[cls] = std::move(ci);
+    return &path_classes_[cls];
+}
+
+const PropInfo* Hud::PathFind(const PathClassInfo* ci, const char* name, const char* type) {
+    const auto it = ci ? ci->found.find(name) : std::map<std::string, PropInfo>::const_iterator{};
+    if (!ci || it == ci->found.end() || it->second.type != type) {
+        path_missing_ = true; // a property name (or its type) is not what the path expects in the live class: the fallback pass starts when it stays so (PathStep)
+        path_missing_what_ = std::string("property ") + name + " (" + type + ") not in class '" + McdUe::DiagSafe(path_find_cls_ ? ue_.ObjectName(path_find_cls_) : std::string(), 50) + "' (" +
+                             (!ci ? "no answer" : ci->complete ? "walk complete, " + std::to_string(ci->found.size()) + " of the names met" : "walk incomplete, " + std::to_string(ci->found.size()) + " of the names met") + ")";
+        return nullptr;
+    }
+    return &it->second;
+}
+
+bool Hud::PathClassIs(u64 cls, int id, const char* name) {
+    const auto key = std::make_pair(cls, id);
+    const auto it = path_cls_ok_.find(key);
+    if (it != path_cls_ok_.end())
+        return it->second;
+    const bool ok = ue_.ClassIsA(cls, name);
+    path_cls_ok_[key] = ok;
+    return ok;
+}
+
+// The whole chain, from the live controller. views: every hotbar of the PlayerHUD that has a PermanentItemSlotsLite, the one whose PlayerController is ours first. trace: how far the walk got
+// (for the probe line). False: not complete (a null step, still pending, a refused class, a missing property); nothing is stored in that case.
+bool Hud::PathResolve(PathView& tr, std::vector<PathView>& views) {
+    views.clear();
+    tr = PathView{};
+    tr.ctrl = controller_;
+    if (!controller_ || !PlausiblePtr(controller_)) {
+        path_missing_ = true;
+        path_missing_what_ = "no controller";
+        return false;
+    }
+    const u64 cc = ue_.ClassOf(controller_);
+    if (!cc)
+        return false;
+    const PathClassInfo* ci = PathClass(cc, {"SharedUI", "HudSetupDone"});
+    if (!ci)
+        return false;
+    const PropInfo* ps = PathFind(ci, "SharedUI", "ObjectProperty");
+    if (!ps)
+        return false;
+    tr.off_shared = ps->offset;
+    if (const PropInfo* pd = PathFind(ci, "HudSetupDone", "BoolProperty")) {
+        const auto b = ue_.ReadBoolProp(controller_, *pd);
+        tr.setup = b ? (*b ? 1 : 0) : -1;
+    }
+    if (tr.setup == 0)
+        return false; // the game has not finished the HUD setup (the chain below is null or half built)
+    if (!ue_.ReadPtr(controller_ + ps->offset, tr.shared) || !tr.shared)
+        return false;
+    const u64 sc = ue_.ClassOf(tr.shared);
+    if (!sc)
+        return false;
+    if (!PathClassIs(sc, 1, "BP_PlayerControllerSharedUI_C")) {
+        ++path_stats_.rejected;
+        return false;
+    }
+    ci = PathClass(sc, {"PlayerHUD"});
+    const PropInfo* pp = ci ? PathFind(ci, "PlayerHUD", "ObjectProperty") : nullptr;
+    if (!pp)
+        return false;
+    tr.off_phud = pp->offset;
+    if (!ue_.ReadPtr(tr.shared + pp->offset, tr.phud) || !tr.phud)
+        return false;
+    const u64 hc = ue_.ClassOf(tr.phud);
+    if (!hc)
+        return false;
+    if (!PathClassIs(hc, 2, "UMG_PlayerHUD_C")) {
+        ++path_stats_.rejected;
+        return false;
+    }
+    ci = PathClass(hc, {kPathHotbars[0], kPathHotbars[1], kPathHotbars[2], kPathHotbars[3], kPathHotbars[4], kPathHotbars[5]});
+    if (!ci)
+        return false;
+    u32 hoff[6] = {};
+    bool hhave[6] = {};
+    u32 lo = ~0u, hi = 0;
+    int present = 0;
+    for (int k = 0; k < 6; ++k) {
+        const auto it = ci->found.find(kPathHotbars[k]);
+        if (it == ci->found.end() || it->second.type != "ObjectProperty")
+            continue;
+        hoff[k] = it->second.offset;
+        hhave[k] = true;
+        ++present;
+        lo = std::min(lo, hoff[k]);
+        hi = std::max(hi, hoff[k] + 8);
+    }
+    if (present == 0) {
+        path_missing_ = true;
+        path_missing_what_ = "no hotbar property in class '" + McdUe::DiagSafe(ue_.ObjectName(hc), 50) + "'";
+        return false;
+    }
+    u64 hb[6] = {};
+    if (hi - lo <= 1024) { // the six pointers sit close together: one read
+        u8 buf[1024];
+        if (!ue_.Read(tr.phud + lo, buf, hi - lo))
+            return false;
+        for (int k = 0; k < 6; ++k) {
+            u64 v = 0;
+            if (hhave[k]) {
+                std::memcpy(&v, buf + (hoff[k] - lo), 8);
+                hb[k] = PlausiblePtr(v) ? v : 0;
+            }
+        }
+    } else {
+        for (int k = 0; k < 6; ++k)
+            if (hhave[k] && !ue_.ReadPtr(tr.phud + hoff[k], hb[k]))
+                hb[k] = 0;
+    }
+    int cands = 0;
+    for (const u64 p : hb)
+        cands += p != 0;
+    if (cands == 0)
+        return false;
+    std::vector<PathView> mine, other;
+    for (int k = 0; k < 6; ++k) {
+        if (!hb[k])
+            continue;
+        PathView v = tr;
+        v.hotbar = hb[k];
+        v.hotbar_ix = k;
+        v.hotbar_name = kPathHotbars[k];
+        v.off_hotbar = hoff[k];
+        const u64 xc = ue_.ClassOf(v.hotbar);
+        if (!xc)
+            continue;
+        if (!PathClassIs(xc, 3, "UMG_Hotbar2_C")) {
+            ++path_stats_.rejected;
+            continue;
+        }
+        const PathClassInfo* cx = PathClass(xc, {"PlayerController", "PermanentItemSlotsLite"});
+        if (!cx)
+            return false; // pending: next tick
+        const PropInfo* psl = PathFind(cx, "PermanentItemSlotsLite", "ObjectProperty");
+        if (!psl)
+            continue;
+        v.off_slots = psl->offset;
+        const auto pcp = cx->found.find("PlayerController");
+        if (cands > 1 && pcp != cx->found.end() && pcp->second.type == "ObjectProperty")
+            ue_.ReadPtr(v.hotbar + pcp->second.offset, v.pc);
+        if (!ue_.ReadPtr(v.hotbar + psl->offset, v.slots) || !v.slots)
+            continue;
+        const u64 sc2 = ue_.ClassOf(v.slots);
+        if (!sc2)
+            continue;
+        if (!PathClassIs(sc2, 4, "UMG_HotbarPermanentItemsLite_C")) {
+            ++path_stats_.rejected;
+            continue;
+        }
+        const PathClassInfo* cs = PathClass(sc2, {kPathItems[0], kPathItems[1], kPathItems[2]});
+        if (!cs)
+            return false;
+        u32 ilo = ~0u, ihi = 0;
+        bool good = true;
+        for (int i = 0; i < 3; ++i) {
+            const auto it = cs->found.find(kPathItems[i]);
+            if (it == cs->found.end() || it->second.type != "ObjectProperty") {
+                path_missing_ = true;
+                good = false;
+                break;
+            }
+            v.off_item[i] = it->second.offset;
+            ilo = std::min(ilo, v.off_item[i]);
+            ihi = std::max(ihi, v.off_item[i] + 8);
+        }
+        if (!good)
+            continue;
+        if (ihi - ilo <= 1024) {
+            u8 buf[1024];
+            if (!ue_.Read(v.slots + ilo, buf, ihi - ilo))
+                continue;
+            for (int i = 0; i < 3; ++i) {
+                u64 w = 0;
+                std::memcpy(&w, buf + (v.off_item[i] - ilo), 8);
+                v.item[i] = PlausiblePtr(w) ? w : 0;
+            }
+        } else {
+            for (int i = 0; i < 3; ++i)
+                ue_.ReadPtr(v.slots + v.off_item[i], v.item[i]);
+        }
+        (v.pc == controller_ && v.pc != 0 ? mine : other).push_back(v);
+    }
+    views = std::move(mine);
+    for (PathView& v : other)
+        views.push_back(std::move(v));
+    if (!views.empty())
+        tr = views.front();
+    return !views.empty();
+}
+
+// While held: the five pointers of the chain again (controller.SharedUI, .PlayerHUD, .hotbar, .PermanentItemSlotsLite and the three items in one read). True when all are as they were.
+bool Hud::PathRecheck() {
+    const PathView& v = path_view_;
+    u64 shared = 0, phud = 0, hotbar = 0, slots = 0;
+    if (!ue_.ReadPtr(controller_ + v.off_shared, shared) || shared != v.shared || !ue_.ReadPtr(shared + v.off_phud, phud) || phud != v.phud || !ue_.ReadPtr(phud + v.off_hotbar, hotbar) || hotbar != v.hotbar ||
+        !ue_.ReadPtr(hotbar + v.off_slots, slots) || slots != v.slots)
+        return false;
+    u32 lo = ~0u, hi = 0;
+    for (int i = 0; i < 3; ++i) {
+        lo = std::min(lo, v.off_item[i]);
+        hi = std::max(hi, v.off_item[i] + 8);
+    }
+    if (hi - lo > 1024)
+        return false;
+    u8 buf[1024];
+    if (!ue_.Read(slots + lo, buf, hi - lo))
+        return false;
+    for (int i = 0; i < 3; ++i) {
+        u64 w = 0;
+        std::memcpy(&w, buf + (v.off_item[i] - lo), 8);
+        if (w != v.item[i])
+            return false;
+    }
+    return true;
+}
+
+bool Hud::AllHeld() const {
+    bool any = false;
+    for (int i = 0; i < 3; ++i) {
+        if (st_.slot[i] == 0)
+            continue;
+        any = true;
+        if (widget_[i] == 0)
+            return false;
+    }
+    return any;
+}
+
+bool Hud::PathHeld() const {
+    if (!path_delivered_)
+        return false;
+    bool any = false;
+    for (int i = 0; i < 3; ++i) {
+        if (st_.slot[i] == 0)
+            continue;
+        any = true;
+        if (widget_[i] == 0 || widget_[i] != path_map_[i])
+            return false;
+    }
+    return any;
+}
+
+void Hud::DropWidgets() {
+    for (int i = 0; i < 3; ++i) {
+        widget_[i] = 0;
+        usable_[i] = false;
+        usable_until_[i] = 0;
+        busy_until_[i] = 0; busy_logged_[i] = -1;
+        usable_raw_[i] = 0;
+        path_map_[i] = path_checked_[i] = 0;
+    }
+    path_delivered_ = false;
+    sweeping_ = false;
+    next_sweep_ = 0;
+    cand_.clear();
+}
+
+// The same live-object checks the pass makes of an instance (WidgetVisit), before a widget the path named is handed on: a registered object, not being destroyed, not unreachable, of the hotbar slot widget class.
+bool Hud::PathWidgetOk(u64 w, int slot) {
+    if (path_checked_[slot] == w)
+        return true;
+    ObjectHeader h;
+    if (!ue_.VerifyObject(w) || !ue_.ReadHeader(w, h) || (h.flags & (Static::kObjClassDefault | Static::kObjBeginDestroyed | Static::kObjFinishDestroyed)) != 0)
+        return false;
+    u32 item_flags = 0;
+    const u64 ia = ue_.ItemAddress(h.index);
+    if (!ia || !ue_.Get(ia + 8, item_flags) || (item_flags & (Static::kItemUnreachable | Static::kItemPendingKill)) != 0)
+        return false;
+    auto it = widget_class_cache_.find(h.cls);
+    if (it == widget_class_cache_.end())
+        it = widget_class_cache_.emplace(h.cls, ue_.ClassIsA(h.cls, "DungeonsHotbarSlotItemSlotLite")).first;
+    if (!it->second)
+        return false;
+    path_checked_[slot] = w;
+    return true;
+}
+
+void Hud::PathOpenFallback(const char* why) {
+    if (path_fallback_)
+        return;
+    path_fallback_ = true;
+    ++path_stats_.fallback_opened;
+    next_sweep_ = 0;
+    Event(std::string("hudpath: the pass over the object array starts as the fallback: ") + why);
+}
+
+// The views the walk found, matched to the pawn's slots by the widget's ItemSlot; the matches are checked as a swept widget would be, then handed on exactly as the pass hands its matches (AdoptMatches).
+void Hud::PathMatch(const std::vector<PathView>& views) {
+    u64 best[3] = {};
+    int best_n = 0, slots_known = 0;
+    const PathView* bv = nullptr;
+    for (int i = 0; i < 3; ++i)
+        slots_known += st_.slot[i] != 0;
+    for (const PathView& v : views) {
+        u64 m[3] = {};
+        for (int k = 0; k < 3; ++k) {
+            if (!v.item[k])
+                continue;
+            const u64 slot = Ptr(v.item[k], F_WidgetSlot);
+            for (int i = 0; slot && i < 3; ++i)
+                if (slot == st_.slot[i] && !m[i])
+                    m[i] = v.item[k];
+        }
+        const int n = (m[0] != 0) + (m[1] != 0) + (m[2] != 0);
+        if (n > best_n) {
+            std::memcpy(best, m, sizeof best);
+            best_n = n;
+            bv = &v;
+        }
+        if (n >= slots_known)
+            break;
+    }
+    if (!bv)
+        return; // no hotbar shows one of the pawn's slots (yet): the chain is read again in a few ticks
+    for (int i = 0; i < 3; ++i)
+        if (best[i] && !PathWidgetOk(best[i], i)) {
+            ++path_stats_.rejected;
+            best[i] = 0;
+        }
+    if (!best[0] && !best[1] && !best[2])
+        return;
+    u64 map[3] = {widget_[0], widget_[1], widget_[2]};
+    bool changed = false;
+    for (int i = 0; i < 3; ++i)
+        if (best[i] && best[i] != widget_[i]) {
+            map[i] = best[i];
+            changed = true;
+        }
+    path_view_ = *bv;
+    for (int i = 0; i < 3; ++i)
+        path_map_[i] = best[i] ? best[i] : path_map_[i];
+    if (!path_delivered_) {
+        path_us_ = NowUs(); // when the path named them (also when the pass had found the same objects first: the comparison line)
+        path_delivered_ = true;
+    }
+    if (!changed)
+        return;
+    ++path_stats_.delivered;
+    sweep_t0_ = pawn_t0_ ? pawn_t0_ : NowUs();
+    path_adopting_ = true;
+    AdoptMatches(map);
+    path_adopting_ = false;
+    if (sweeping_ && !path_probe_ && AllHeld()) { // the path was faster: the pass has nothing left to find
+        sweeping_ = false;
+        tail_active_ = false;
+        next_sweep_ = UINT64_MAX / 2;
+    }
+}
+
+void Hud::PathWorldChange() {
+    path_ctrl_ = controller_;
+    path_held_seen_ = false;
+    path_wait_t0_ = 0; // counted again from the new world's hero (PathStep)
+    path_delivered_ = false;
+    path_fallback_ = false;
+    path_missing_t0_ = 0;
+    for (int i = 0; i < 3; ++i)
+        path_map_[i] = sweep_final_[i] = path_checked_[i] = 0;
+    path_view_ = PathView{};
+    path_trace_ = PathView{};
+    path_sig_.clear();
+    path_lines_world_ = 0;
+    cmp_logged_ = false;
+    sweep_final_set_ = sweep_started_ = false;
+    path_us_ = sweep_end_us_ = 0;
+    next_path_check_ = next_path_log_ = path_retry_at_ = 0;
+    found_logged_ = false;
+    if (sweeping_) { // a pass that was looking for the old world's widgets
+        sweeping_ = false;
+        tail_active_ = false;
+        next_sweep_ = 0;
+    }
+    if (!world_t0_)
+        world_t0_ = NowUs();
+}
+
+// The probe line: the state of the chain, once for a world change and then once for each change of it (at most one every half second, 24 a world).
+void Hud::PathLog(const PathView& v, bool force) {
+    const std::string setup = v.setup < 0 ? "n/a" : std::to_string(v.setup);
+    std::string line = "controller " + PathHex(v.ctrl) + " SharedUI off " + PathHex(v.off_shared) + " " + PathHex(v.shared) + " PlayerHUD off " + PathHex(v.off_phud) + " " + PathHex(v.phud) + " hotbar " +
+                       (v.hotbar_name.empty() ? "-" : v.hotbar_name) + " off " + PathHex(v.off_hotbar) + " " + PathHex(v.hotbar) + " slots off " + PathHex(v.off_slots) + " " + PathHex(v.slots) + " item1/2/3 off " +
+                       PathHex(v.off_item[0]) + "/" + PathHex(v.off_item[1]) + "/" + PathHex(v.off_item[2]) + " " + PathHex(v.item[0]) + "/" + PathHex(v.item[1]) + "/" + PathHex(v.item[2]) + " HudSetupDone " + setup;
+    if (!path_offsets_logged_ && v.slots && v.item[0]) {
+        path_offsets_logged_ = true; // once per run: what the research inferred against what the live classes say
+        Event("hudpath: offsets read PlayerHUD " + PathHex(v.off_phud) + " (inferred 0x60, or 0x38 if the engine links Children in reverse), items " + PathHex(v.off_item[0]) + "/" + PathHex(v.off_item[1]) + "/" +
+              PathHex(v.off_item[2]) + " (inferred 0x238/0x240/0x248, or 0x250/0x248/0x240 in reverse)");
+    }
+    if (line == path_sig_ && !force)
+        return;
+    if (path_lines_world_ >= 24 || (!force && sample_ < next_path_log_))
+        return;
+    path_sig_ = line;
+    next_path_log_ = sample_ + 30;
+    ++path_lines_world_;
+    ++path_stats_.lines;
+    Event("hudpath: " + line);
+}
+
+// The one line that compares the two ways of finding the widgets: when the path has delivered and the pass has ended (or, without the comparison pass, at once; or after 90 s).
+void Hud::PathCompare(bool force) {
+    if (cmp_logged_ || !path_delivered_)
+        return;
+    if (!force && path_probe_ && !sweep_final_set_ && NowUs() - path_us_ < 90000000)
+        return;
+    cmp_logged_ = true;
+    char b[96];
+    std::string line = "hudpath: widgets by path ";
+    std::snprintf(b, sizeof b, "%.0f ms after the world line (%.0f ms after the hero), by sweep ", static_cast<double>(path_us_ - world_t0_) / 1000.0, static_cast<double>(path_us_ - pawn_t0_) / 1000.0);
+    line += b;
+    bool same = true, comparable = false;
+    if (sweep_final_set_) {
+        std::snprintf(b, sizeof b, "%.0f ms", static_cast<double>(sweep_end_us_ - world_t0_) / 1000.0);
+        line += b;
+        for (int i = 0; i < 3; ++i)
+            if (sweep_final_[i] && path_map_[i]) {
+                comparable = true;
+                same = same && sweep_final_[i] == path_map_[i];
+            }
+    } else {
+        line += sweep_started_ ? "not finished" : "not run";
+    }
+    line += std::string("; same objects: ") + (!comparable ? "n/a" : same ? "yes" : "no");
+    line += "; reads: " + std::to_string(path_stats_.resolve_reads) + " in " + std::to_string(path_stats_.resolves) + " walks, held " + std::to_string(path_stats_.recheck_reads) + " in " + std::to_string(path_stats_.rechecks) + " checks";
+    Event(line);
+}
+
+// Every tick (the HUD head): the path while the three widgets are missing, a cheap re-read every kPathRecheck ticks while it holds them.
+void Hud::PathStep() {
+    if (!pawn_)
+        return;
+    if (controller_ != path_ctrl_)
+        PathWorldChange();
+    // the 5 s of the fallback count time in which the widgets are NOT held in this world. They were counted from the hero's arrival, so when held widgets were lost at the end of a
+    // mission (the old controller's chain went null) the fallback opened in the same tick. Held: the count is off; lost: it starts again; never held: it starts at the hero.
+    if (AllHeld()) {
+        path_held_seen_ = true;
+        path_wait_t0_ = 0;
+        // the three widgets are held, so no pass has anything to find. The fallback opened after a slow path (5.4 s, 5.5 s) stayed open and next_sweep_ stayed 0
+        // when the path delivered while the MAP page was shown (no pass was running to be dropped, see PathMatch), so the first tick of the dock page started a pass over the whole
+        // object array that ran for 16 s. A held set drops the fallback, a pass in flight and the pending request; a loss opens them again (the loss branch below and the recheck).
+        if (!path_probe_) {
+            path_fallback_ = false;
+            if (sweeping_) {
+                sweeping_ = false;
+                tail_active_ = false;
+            }
+            next_sweep_ = UINT64_MAX / 2;
+        }
+    } else if (path_held_seen_) {
+        path_held_seen_ = false;
+        path_wait_t0_ = NowUs();
+        path_fallback_ = false; // a fallback opened earlier in this world served its purpose; a missing property opens it again at once
+    } else if (path_wait_t0_ == 0) {
+        path_wait_t0_ = pawn_t0_ ? pawn_t0_ : NowUs();
+    }
+    const u64 r0 = ue_.stats().ok + ue_.stats().bad;
+    const bool held_path = PathHeld();
+    if (held_path) {
+        if (sample_ < next_path_check_)
+            return;
+        next_path_check_ = sample_ + kPathRecheck;
+        const bool same = PathRecheck();
+        ++path_stats_.rechecks;
+        path_stats_.recheck_reads += ue_.stats().ok + ue_.stats().bad - r0;
+        if (same) {
+            PathCompare(false);
+            return;
+        }
+    } else if (AllHeld()) { // held by the pass: the path only watches, for the comparison line, when the probe is on
+        if (!path_probe_ || sample_ < next_path_check_ || cmp_logged_)
+            return;
+        next_path_check_ = sample_ + kPathRecheck;
+    } else if (sample_ < path_retry_at_) {
+        return;
+    }
+    path_missing_ = false;
+    PathView trace;
+    std::vector<PathView> views;
+    const u64 r1 = ue_.stats().ok + ue_.stats().bad;
+    const bool ok = PathResolve(trace, views);
+    ++path_stats_.resolves;
+    const u64 used = ue_.stats().ok + ue_.stats().bad - r1;
+    path_stats_.resolve_reads += used;
+    path_stats_.resolve_max = std::max(path_stats_.resolve_max, used);
+    path_trace_ = trace;
+    PathLog(trace, ok); // a complete chain is always logged (the throttle is for the half-built states)
+    if (ok) {
+        const bool known = WidgetSweepWanted();
+        if (known)
+            PathMatch(views);
+        if (!AllHeld())
+            path_retry_at_ = sample_ + 6; // a complete chain that shows none of the pawn's slots yet: look again in 6 ticks
+    }
+    // the missing property was read from a controller that was being torn down at a level change (the class of a dying object has no SharedUI), and the pass over the
+    // object array started for a world that was already gone. A missing property now has to stay missing for kPathGraceUs (a retry every 6 ticks) before it counts.
+    if (path_missing_) {
+        if (!path_missing_t0_)
+            path_missing_t0_ = NowUs();
+        if (path_missing_grace_us_ > 0 && path_retry_at_ < sample_ + 6)
+            path_retry_at_ = sample_ + 6;
+        if (NowUs() - path_missing_t0_ >= path_missing_grace_us_)
+            PathOpenFallback(("a property of the path is missing in the live class (for 5 s): " + path_missing_what_).c_str());
+    } else {
+        path_missing_t0_ = 0;
+    }
+    if (!path_fallback_ && !AllHeld() && path_wait_t0_ && NowUs() - path_wait_t0_ >= kPathGraceUs)
+        PathOpenFallback("the path has not delivered within 5 s (counted from the hero, or from the loss of the held widgets)");
+    PathCompare(false);
+}
+
+// the matched widgets only (found by their slot: the player's own, live). earlier versions filled a missing anchor with a widget the pass had
+// merely SEEN; one device run's first report came from such copies (no Slate widget, a dead early copy) and said NO ROOT.
 std::array<u64, 3> Hud::Anchors() {
 #ifdef MCD_PRE_012
-    // 0.0.9 to 0.0.11 (kept only so the tests can show the new cases failing on that behaviour): a missing anchor is filled with a candidate the pass had merely seen
+    // a missing anchor is filled with a candidate the pass had merely seen
     std::array<u64, 3> a{widget_[0], widget_[1], widget_[2]};
     std::size_t next = 0;
     for (int i = 0; i < 3; ++i) {
@@ -2745,11 +3719,11 @@ std::array<u64, 3> Hud::Anchors() {
 void Hud::ReadUsable() {
     RecheckCandidates();
     // every 30 samples: the widget is still a live object (not being destroyed, not unreachable). A widget the game dropped and rebuilt would otherwise
-    // keep a frozen byte (0.0.7 found the new one by its periodic pass, which 0.0.8 no longer makes).
+    // keep a frozen byte.
     const bool deep = sample_ >= widget_check_at_;
     if (deep)
         widget_check_at_ = sample_ + 30;
-    // 0.0.18: while the module reads at the sample rate the widget is verified about once a second (every third pass); the passes in between read only the byte
+    // while the module reads at the sample rate the widget is verified about once a second (every third pass); the passes in between read only the byte
     const bool verify = period_ <= 1 || (usable_pass_++ % 3) == 0;
     for (int i = 0; i < 3; ++i) {
         if (!widget_[i])
@@ -2764,30 +3738,373 @@ void Hud::ReadUsable() {
             Event(std::string(kSlotRows[i].key) + " hotbar widget lost");
             widget_[i] = 0;
             usable_until_[i] = 0;
+            busy_until_[i] = 0;
             next_sweep_ = sample_;
-            // 0.0.12: a pass in flight has already gone over part of the array; the widget that replaces this one (a level change frees its index, the game gives
-            // it to the next object) may sit where the pass has been. Run 7, mission: found 11 s after the loss, by a later pass. A new pass starts at once.
+            // a pass in flight has already gone over part of the array; the widget that replaces this one (a level change frees its index, the game gives
+            // it to the next object) may sit where the pass has been. one device run, mission: found 11 s after the loss, by a later pass. A new pass starts at once.
 #ifndef MCD_PRE_012
             sweeping_ = false;
             tail_active_ = false;
 #endif
             continue;
         }
-        u8 b = 0;
-        if (!ue_.Stable(widget_[i] + Static::WidgetDisabled, b))
+        // one 8-byte read at +0x2a8 holds three things the widget's Tick stores: the activation flash timer (float, +0x2a8), the busy byte (+0x2ac) and the disabled byte
+        // (+0x2ad, what the page's greyed look follows). An earlier version read the disabled byte alone (1 read, with its stability check); the three together cost the same.
+        u64 blk = 0;
+        if (!ue_.Stable(widget_[i] + Static::WidgetFlash, blk))
             continue;
+        const u8 b = static_cast<u8>(blk >> 40);
+        const u8 bb = static_cast<u8>(blk >> 32);
         if (b > 1) {
             ++stats_.usable_bad; // not a flag: this is not the byte the code stores
             usable_until_[i] = 0;
+            busy_until_[i] = 0;
             continue;
         }
-        if (usable_until_[i] == 0 || usable_raw_[i] != b)
+        // the line follows the byte itself, kept apart from usable_raw_, which the rebuild writes while the dock is hidden
+        if (!widget_byte_seen_[i] || widget_byte_[i] != b)
             Event(std::string(kSlotRows[i].key) + " widget disabled byte " + std::to_string(b));
+        widget_byte_seen_[i] = true;
+        widget_byte_[i] = b;
+        ++stats_.usable_reads;
+        // while the dock is hidden the widget does not tick, so its bytes are frozen: they do not reach the page. The rebuild publishes (RebuildStep); when it cannot, the last
+        // rebuilt value stays until its hold ends and then the slot is absent.
+        if (dock_hidden_)
+            continue;
         usable_raw_[i] = b;
         usable_[i] = b == 0;
         usable_until_[i] = sample_ + hold_slow_;
-        ++stats_.usable_reads;
+        float f2 = 0;
+        const u32 fl = static_cast<u32>(blk);
+        std::memcpy(&f2, &fl, sizeof f2);
+        // the busy byte, the game's "active" border (see Static::WidgetBusy). A byte that is not 0 or 1 is not this flag: no value, no border.
+        if (bb <= 1) {
+            busy_[i] = bb != 0;
+            busy_until_[i] = sample_ + hold_slow_;
+            if (busy_logged_[i] != bb) { // every change, so a device run can set it against the main screen (a first read of 0 is not logged)
+                if (busy_logged_[i] >= 0 || bb != 0) {
+                    char tail[64];
+                    std::snprintf(tail, sizeof tail, "%.2f", static_cast<double>(f2));
+                    Event(std::string(kSlotRows[i].key) + " active " + std::to_string(busy_logged_[i] < 0 ? 0 : busy_logged_[i]) + " -> " + std::to_string(bb) + " (widget busy byte +0x2ac; flash timer " + tail + ")");
+                }
+                busy_logged_[i] = bb;
+            }
+        } else {
+            busy_until_[i] = 0;
+        }
+        // probe (every variant, 60 lines at most): the activation flash of the widget (ActivatedFrameLite, a ~1 s fade after an item is used) starting, so a device run can tell which of
+        // the two game frames the player means by "active": the flash (here) or the busy frame (the "active" lines above)
+        {
+            const bool on = f2 > 0.5f && f2 <= 1.5f;
+            if (on && !flash_on_[i] && flash_logs_ < 60) {
+                ++flash_logs_;
+                char tail[32];
+                std::snprintf(tail, sizeof tail, "%.2f", static_cast<double>(f2));
+                Event(std::string(kSlotRows[i].key) + " activation flash started (widget +0x2a8 = " + tail + "; busy byte " + std::to_string(busy_until_[i] ? (busy_[i] ? 1 : 0) : -1) + ")");
+            }
+            flash_on_[i] = on;
+        }
     }
+    RebuildStep();
+}
+
+// ---- Hud: usable and busy rebuilt from game state --------------------------------------------------------------------
+// The widget byte is what the page followed in earlier versions. The widget does not tick while the dock is hidden, so the bytes froze. What the widget's refresh (0x604400) stores is
+//   disabled = !CanActivateSlot(slot)  (then, when it can: 0xd51ef0, a global state flag not rebuilt, taken as 0)
+//   CanActivateSlot = Instance != 0 && Count != 0 && slot+0x224 == 0 && owner not dead && Instance->CanActivate()       (0xd55d00)
+//   ItemInstance::CanActivate (0xcea370) = !blocker(+0x4b8 vfunc 0x18) && cost <= floor(souls), cost = definition+0x94 found by ItemId in the table at main+0x850a2c0
+//   Togglable (0x731120): while on, the byte +0x4e7; else the base. ArrowCrafting (0xced5a0): false while the weak target at +0x520 has a count above 0; else blocker, cost, IsBusy (+0x51c), and the
+//   equipment's slot of type 0xf must hold an instance. BeeNest (0xceec70) and FishingRod (0xd00750): blocker, cost, and not IsBusy.
+//   busy = IsBusy (0xd55d80): Togglable +0x4e6, ArrowCrafting +0x51c, BeeNest +0x508 or +0x500 != 0, FishingRod +0x508 != 0, every other class false (0xcea430).
+// Not rebuilt: the blocker interface (+0x4b8: where it points was not found; the cooldown stands in for it, inferred), the owner-dead test (the pawn is gone then and every value is absent), 0xd51ef0,
+// and Blueprint overrides of the vtable slots (an artifact class of the game's Blueprints that overrides CanActivate is treated as the base).
+float Hud::ItemCost(u64 inst) {
+    const u64 main_base = ue_.roots().main_base;
+    if (!main_base || !inst)
+        return -1;
+    std::array<s32, 2> key{};
+    if (!ue_.Stable(inst + Static::InstItemKey, key))
+        return -1;
+    const u64 reg = main_base + Static::ItemDefRegistry;
+    u8 hdr[0x4c];
+    if (!ue_.Read(reg, hdr, sizeof hdr))
+        return -1;
+    u64 entries = 0, big = 0;
+    s32 nb = 0;
+    std::memcpy(&entries, hdr, 8);
+    std::memcpy(&big, hdr + 0x40, 8);
+    std::memcpy(&nb, hdr + 0x48, 4);
+    if (!entries || nb <= 0 || (nb & (nb - 1)) != 0 || nb > (1 << 20))
+        return -1;
+    const u64 table = big ? big : reg + 0x38;
+    s32 e = 0;
+    if (!ue_.Get(table + 4ull * static_cast<u32>((key[0] + key[1]) & (nb - 1)), e))
+        return -1;
+    for (int n = 0; n < 24 && e >= 0; ++n) {
+        u8 ent[0x18];
+        if (!ue_.Read(entries + 0x18ull * static_cast<u32>(e), ent, sizeof ent))
+            return -1;
+        s32 k0 = 0, k1 = 0, next = -1;
+        u64 def = 0;
+        std::memcpy(&k0, ent, 4);
+        std::memcpy(&k1, ent + 4, 4);
+        std::memcpy(&def, ent + 8, 8);
+        std::memcpy(&next, ent + 0x10, 4);
+        if (k0 == key[0] && k1 == key[1]) {
+            float cost = 0;
+            if (!def || !ue_.Stable(def + Static::ItemDefCost, cost) || !(cost >= 0.0f && cost <= 5000.0f))
+                return -1;
+            return cost;
+        }
+        e = next;
+    }
+    return -1;
+}
+
+// "the bow": the equipment slot of type 0xf holds an instance (looked at about every half second)
+bool Hud::BowEquipped(u64 equip) {
+    if (rb_bow_until_ != 0 && sample_ <= rb_bow_until_)
+        return rb_bow_;
+    rb_bow_until_ = sample_ + 30;
+    rb_bow_ = false;
+    TArrayHeader h;
+    if (!equip || !Usable(F_EquipSlots) || !Usable(F_SlotType) || !Usable(F_SlotInstance) || !StableHeader(equip + off_.f[F_EquipSlots].value, h) || h.num <= 0 || h.num > 64)
+        return false;
+    for (s32 k = 0; k < h.num; ++k) {
+        u64 s = 0;
+        u8 type = 0;
+        if (!ue_.ReadPtr(h.data + 8ull * static_cast<u64>(k), s) || !s || !ue_.Get(s + off_.f[F_SlotType].value, type) || type != 0xf)
+            continue;
+        u64 inst = 0;
+        rb_bow_ = ue_.ReadPtr(s + off_.f[F_SlotInstance].value, inst) && inst != 0;
+        break;
+    }
+    return rb_bow_;
+}
+
+bool Hud::RebuildSlot(int i, Rebuilt& r) {
+    r = {};
+    const u64 slot = st_.slot[i];
+    if (!slot || !Usable(F_SlotInstance) || !Usable(F_SlotCount) || !structure_valid_)
+        return false;
+    const u64 inst = id_instance_[i];
+    if (!inst) { // an empty slot: CanActivateSlot is false
+        r.known = r.empty = r.disabled = true;
+        r.why = "empty";
+        return true;
+    }
+    if (!id_ok_[i])
+        return false;
+    if (rb_inst_[i] != inst) { // a new item: its class and its cost
+        rb_inst_[i] = inst;
+        rb_cost_[i] = -1;
+        rb_cost_retry_[i] = 0;
+        rb_cost_tries_[i] = 0;
+        rb_hold_valid_[i] = false;
+        rb_cls_[i] = ue_.InstanceIsA(inst, "TogglableItemInstance") ? 1 : ue_.InstanceIsA(inst, "ArrowCraftingItemInstance") ? 2 : ue_.InstanceIsA(inst, "BeeNestItemInstance") ? 3 : ue_.InstanceIsA(inst, "FishingRodItemInstance") ? 4 : 0;
+    }
+    r.cls = rb_cls_[i];
+    if (rb_cost_[i] < 0 && sample_ >= rb_cost_retry_[i]) {
+        rb_cost_[i] = ItemCost(inst);
+        if (rb_cost_[i] < 0 && rb_cost_tries_[i] < 255)
+            ++rb_cost_tries_[i];
+        rb_cost_retry_[i] = sample_ + 60;
+    }
+    r.cost = rb_cost_[i];
+    // a cost above 0 and no souls yet (the level has just started), or a cost that has not been found yet: the state is not known, so nothing is published for it. The widget writes
+    // its own 0, 1, 0 in the first 2.5 s of a camp as the souls are read and fill; guessing "usable" first would add a flicker of its own.
+    if (r.cost < 0 && rb_cost_tries_[i] < 3)
+        return false;
+    if (r.cost > 0 && !souls_ok_)
+        return false;
+    if (!health_ok_) // whether the hero is dead is not known
+        return false;
+    const bool dead = health_ <= 0.0;
+    // the slot: Count and the busy byte in one read
+    u8 sb[0x30];
+    s32 count = 0;
+    u8 blocked = 0;
+    if (off_.f[F_SlotCount].value == Static::SlotCountToBlocked) {
+        if (!ue_.Read(slot + Static::SlotCountToBlocked, sb, Static::SlotBlockedByte - Static::SlotCountToBlocked + 1))
+            return false;
+        std::memcpy(&count, sb, 4);
+        blocked = sb[Static::SlotBlockedByte - Static::SlotCountToBlocked];
+    } else {
+        return false;
+    }
+    if (count < 0 || count > 100000 || blocked > 1)
+        return false;
+    r.count = count;
+    r.blocked = blocked != 0;
+    const auto cd = Cooldown(i);
+    r.cooling = cd.has_value() && *cd > 0;
+    const bool soul_short = r.cost >= 0 && souls_ok_ && static_cast<double>(r.cost) > std::floor(souls_);
+    auto fail = [&](const char* w) {
+        r.disabled = true;
+        if (r.why.empty())
+            r.why = w;
+    };
+    // the class bytes
+    u8 b[0x20] = {};
+    bool toggled = false;
+    std::string free_why; // why CanActivate is false for a class rule (0xced5a0: arrows left, no bow)
+    switch (r.cls) {
+    case 1:
+        if (!ue_.Read(inst + Static::TogglableOn, b, 2) || b[0] > 1 || b[1] > 1)
+            return false;
+        toggled = b[0] != 0;
+        r.busy = toggled;
+        r.toggled = toggled;
+        break;
+    case 2: {
+        u8 c[0x14];
+        if (!ue_.Read(inst + Static::ArrowCraftBusy, c, sizeof c) || c[0] > 1)
+            return false;
+        r.busy = c[0] != 0;
+        std::array<s32, 2> w{};
+        std::memcpy(&w, c + 4, 8);
+        u64 equip = 0;
+        std::memcpy(&equip, c + 0x0c, 8);
+        const u64 target = WeakObject(w);
+        if (target) {
+            s32 tc = 0;
+            if (ue_.Stable(target + off_.f[F_SlotCount].value, tc) && tc > 0)
+                free_why = "quiver arrows left";
+        }
+        if (free_why.empty() && !soul_short && !r.cooling && !BowEquipped(equip))
+            free_why = "no bow";
+        break;
+    }
+    case 3:
+        if (!ue_.Read(inst + Static::BeeNestPtr, b, 9))
+            return false;
+        {
+            u64 nest = 0;
+            std::memcpy(&nest, b, 8);
+            r.busy = b[8] != 0 || nest != 0;
+        }
+        break;
+    case 4: {
+        u64 hook = 0;
+        if (!ue_.ReadPtr(inst + Static::FishHookPtr, hook))
+            return false;
+        r.busy = hook != 0;
+        break;
+    }
+    default:
+        break;
+    }
+    // the widget's Tick (0x6042c0) asks IsBusy first (0x604310) and calls the refresh (0x604400, the only writer of the disabled byte +0x2ad that was found) only when the slot is NOT
+    // busy. While an item is in use the byte keeps what the last refresh before the use wrote. A quiver in use with arrows left showed disabled 0 for 80 s, a toggled item in use likewise. So:
+    // not busy: the state is CanActivate (count, the slot's busy byte, cooldown, souls, the class rule); busy: the state of the last pass in which it was not busy.
+    if (count == 0)
+        fail("count 0");
+    if (r.blocked)
+        fail("slot busy byte");
+    if (dead)
+        fail("hero dead");
+    if (r.cooling)
+        fail("cooling down");
+    if (soul_short)
+        fail("souls below the cost");
+    if (!free_why.empty())
+        fail(free_why.c_str());
+    if (r.busy) {
+        r.held = true;
+        r.disabled = rb_hold_valid_[i] ? rb_hold_[i] : false; // never seen not busy: it was started, so it could be started
+        r.why = rb_hold_valid_[i] ? (r.disabled ? "held while active (greyed before)" : "") : "";
+    } else {
+        rb_hold_[i] = r.disabled;
+        rb_hold_valid_[i] = true;
+    }
+    r.known = true;
+    return true;
+}
+
+void Hud::RebuildStep() {
+    ++rb_pass_;
+    const bool hidden = dock_hidden_;
+    if (rb_pause_) { // a level is loading: no comparison (the old slots have no instance); the streaks start again
+        for (int i = 0; i < 3; ++i)
+            rb_streak_[i] = 0;
+        if (!hidden || rb_freeze_) { // visible: nothing to publish. Hidden before the loading screen is shown: nothing changes yet. Hidden behind the screen: the rebuild runs (below)
+            ++rb_pause_n_;
+            return;
+        }
+    }
+    if (hidden != rb_hidden_last_) {
+        rb_hidden_last_ = hidden;
+        for (int i = 0; i < 3; ++i) {
+            rb_streak_[i] = 0;
+            rb_last_[i] = -1;
+        }
+        if (rb_mode_logs_ < 40) {
+            ++rb_mode_logs_;
+            Event(std::string("rebuild: dock ") + (hidden ? "hidden, usable and active come from game state" : "visible, the widget bytes are used again"));
+        }
+    }
+    // visible: the rebuild runs now and then, only to be compared with the widget byte
+    if (!hidden && (rb_pass_ % 4) != 0)
+        return;
+    for (int i = 0; i < 3; ++i) {
+        Rebuilt r;
+        if (!RebuildSlot(i, r) || !r.known) {
+            // not known (souls or cost not read yet, a failed read): nothing is published. While hidden the page keeps the last rebuilt value until its hold (hold_slow_) ends and then the
+            // slot is absent; the frozen widget byte never reaches it (ReadUsable skips it while hidden).
+            ++rb_unknown_n_;
+            continue;
+        }
+        const s32 code = (r.disabled ? 1 : 0) | (r.busy ? 2 : 0);
+        if (hidden) {
+            usable_[i] = !r.disabled;
+            usable_until_[i] = sample_ + hold_slow_;
+            usable_raw_[i] = r.disabled ? 1 : 0;
+            busy_[i] = r.busy;
+            busy_until_[i] = sample_ + hold_slow_;
+            if (rb_last_[i] != code) {
+                if (rb_logs_ < 100) {
+                    ++rb_logs_;
+                    Event(std::string(kSlotRows[i].key) + " rebuilt (dock hidden): " + (r.disabled ? "greyed (" + r.why + ")" : std::string("usable")) + (r.busy ? ", active" : ", not active") + ", class " +
+                          std::to_string(r.cls) + ", cost " + std::to_string(static_cast<int>(r.cost)) + ", souls " + std::to_string(souls_ok_ ? static_cast<int>(souls_) : -1) + ", count " + std::to_string(r.count));
+                }
+                rb_last_[i] = code;
+            }
+            ++rb_used_n_;
+            continue;
+        }
+        // visible: compare with the byte the widget wrote (read this pass)
+        if (usable_until_[i] == 0 || sample_ > usable_until_[i])
+            continue;
+        const bool game_dis = usable_raw_[i] != 0;
+        const bool have_busy = busy_until_[i] != 0 && sample_ <= busy_until_[i];
+        const bool dis_diff = game_dis != r.disabled, busy_diff = have_busy && busy_[i] != r.busy;
+        if (!dis_diff && !busy_diff) {
+            ++rb_agree_n_;
+            if (rb_disagree_[i] && rb_logs_ < 100) {
+                ++rb_logs_;
+                Event(std::string(kSlotRows[i].key) + " rebuild agrees with the widget again");
+            }
+            rb_streak_[i] = 0;
+            rb_disagree_[i] = false;
+            continue;
+        }
+        if (rb_streak_[i] < 255)
+            ++rb_streak_[i];
+        if (rb_streak_[i] >= 3 && !rb_disagree_[i]) { // three passes in a row: not the widget lagging a pass behind
+            rb_disagree_[i] = true;
+            ++rb_disagree_n_;
+            if (rb_logs_ < 100) {
+                ++rb_logs_;
+                Event(std::string(kSlotRows[i].key) + " REBUILD DISAGREES: widget greyed " + (game_dis ? "1" : "0") + " rebuilt " + (r.disabled ? "1 (" + r.why + ")" : std::string("0")) + "; widget busy " +
+                      (have_busy ? (busy_[i] ? "1" : "0") : "?") + " rebuilt " + (r.busy ? "1" : "0") + "; class " + std::to_string(r.cls) + " cost " + std::to_string(static_cast<int>(r.cost)) + " souls " +
+                      std::to_string(souls_ok_ ? static_cast<int>(souls_) : -1) + " health " + std::to_string(health_ok_ ? static_cast<int>(health_) : -1) + " count " + std::to_string(r.count) + " blocked " + (r.blocked ? "1" : "0") + " cooling " + (r.cooling ? "1" : "0"));
+            }
+        }
+    }
+}
+
+std::string Hud::DiagRebuild() const {
+    return DiagSafe("rebuild used " + std::to_string(rb_used_n_) + " agree " + std::to_string(rb_agree_n_) + " disagree " + std::to_string(rb_disagree_n_) + " unknown " + std::to_string(rb_unknown_n_) + " paused " + std::to_string(rb_pause_n_) + (dock_hidden_ ? " hidden" : " visible"), 100);
 }
 
 std::optional<bool> Hud::SlotUsable(int slot) const {
@@ -2796,10 +4113,16 @@ std::optional<bool> Hud::SlotUsable(int slot) const {
     return usable_[slot];
 }
 
+std::optional<bool> Hud::SlotActive(int slot) const {
+    if (slot < 0 || slot >= 3 || busy_until_[slot] == 0 || sample_ > busy_until_[slot])
+        return std::nullopt;
+    return busy_[slot];
+}
+
 static u64 coarse(u64 n);
 
 std::string Hud::DiagUsable() const {
-    // 0.0.9: the host writes a log line for every change of a published text (run 4: 682 lines of this one, 10916 of the hider's), so a number that changes
+    // the host writes a log line for every change of a published text, so a number that changes
     // every sample is rounded down to a power of two from 16 on (a count that grows every sample changes this text 12 times in 4000 samples, not 4000).
     const u64 vis = coarse(stats_.widget_visits);
     std::string s = "visits " + std::to_string(vis) + " widget class " + std::string(widget_cls_ ? (widget_too_small_ ? "toosmall" : "ok") : (widget_class_checked_ ? "missing" : "byname")) + " sweeps " +
@@ -2830,7 +4153,7 @@ void Hud::ReadEmeralds() {
         }
         save_verified_ = save;
     }
-    // 0.0.18: the key (a global the game sets once) is read again every tenth pass at the sample rate, not on every one
+    // the key (a global the game sets once) is read again every tenth pass at the sample rate, not on every one
     if (period_ > 1 && em_key_ != 0 && em_key_save_ == save && (++em_key_n_ % 10) != 0) {
         key = em_key_;
     } else {
@@ -2916,7 +4239,7 @@ void Hud::ReadEmeralds() {
 std::optional<s32> Hud::Cooldown(int slot) const {
     if (slot < 0 || slot >= kSlotCount || cd_until_[slot] == 0 || sample_ > cd_until_[slot])
         return std::nullopt;
-    // 0.0.18: between two passes a running cooldown advances on the module's monotonic clock (the pass reads its remaining time and duration and the game clock); while the game clock
+    // between two passes a running cooldown advances on the module's monotonic clock (the pass reads its remaining time and duration and the game clock); while the game clock
     // did not move between the last two passes (a pause) it stands still. The next pass puts it right. Not more than two pass lengths ahead.
     if (period_ > 1 && cd_src_[slot] == 1 && cd_rem_[slot] > 0.0f && cd_dur_[slot] > 0.0f && clock_running_) {
         float el = static_cast<float>(static_cast<double>(NowUs() - cd_clock_us_[slot]) / 1e6);
@@ -2935,7 +4258,9 @@ std::optional<bool> Hud::Present(int slot) const {
     return present_[slot];
 }
 std::optional<s32> Hud::Arrows() const {
-    if (arrows_until_ == 0 || sample_ > arrows_until_)
+    if (arrows_until_ == 0 || sample_ > arrows_until_ || !arrow_known_)
+        return std::nullopt;
+    if (arrows_ == 0 && arrow_zero_hold_)
         return std::nullopt;
     return arrows_;
 }
@@ -2946,7 +4271,7 @@ std::optional<s32> Hud::Emeralds() const {
 }
 
 // ---- Hud: diagnostics and the live-run checklist -------------------------------------------------------------------------------
-// 0.0.9: a count for a published text, rounded down to a power of two from 16 on (see DiagUsable)
+// a count for a published text, rounded down to a power of two from 16 on (see DiagUsable)
 static u64 coarse(u64 n) {
     if (n < 16)
         return n;

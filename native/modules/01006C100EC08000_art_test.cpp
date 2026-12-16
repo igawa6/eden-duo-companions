@@ -3,7 +3,7 @@
 // constants (art_fixtures.h); no game data is read unless MCD_DUMP names a dump folder (the optional real-data section at the end,
 // which compares decoded textures with PNG references the art probe made).
 //
-//   build: see build_test.sh        run: ./test_mcd_art      exit code 0 = every check passed
+//   build and run: the CMake test dsmod-mcd-art; exit code 0 = every check passed
 #include <array>
 #include <cstdio>
 #include <cstdlib>
@@ -290,6 +290,20 @@ static void TestDeswizzle() {
                     Bytes back;
                     CHECK(Deswizzle(sw.data(), sw.size(), w, h, bpb, cap, back) && back == lin);
                 }
+    // the real textures' block heights, measured on their pictures (70 x 84 dungeon_door: 8; 40 x 40 T_Buff_Wither_Icon: 4; 55 x 66 Power_on_track: 8; 82 x 82: 8; 60 x 71: 8; 34 x 34: 4;
+    // 118 rows: 16; 18 rows: 2; 24 rows: 4). The fixture swizzles with the stated block height (the address formula), the decoder has to pick the same one from the size alone. The
+    // earlier rule (next power of two of the GOB count) gave 16, 8, 16, 16, 16, 8, 16, 4, 4 and tore the first seven.
+    struct Real {
+        std::uint32_t w, h, bh;
+    };
+    for (const Real& r : {Real{70, 84, 8}, Real{40, 40, 4}, Real{55, 66, 8}, Real{82, 82, 8}, Real{60, 71, 8}, Real{34, 34, 4}, Real{84, 118, 16}, Real{44, 18, 2}, Real{39, 24, 4}, Real{64, 64, 8}, Real{50, 50, 8}}) {
+        Bytes lin(static_cast<std::size_t>(r.w) * r.h * 4);
+        for (std::size_t i = 0; i < lin.size(); ++i)
+            lin[i] = static_cast<std::uint8_t>((i * 29 + r.w * 3 + r.h) & 0xFF);
+        const Bytes sw = fx::SwizzleBh(lin, r.w, r.h, 4, r.bh);
+        Bytes back;
+        CHECK(Deswizzle(sw.data(), sw.size(), r.w, r.h, 4, 16, back) && back == lin);
+    }
     // failures
     CHECK(!Deswizzle(src.data(), 511, 16, 8, 4, 16, out) && out.empty());          // not a whole number of GOBs
     CHECK(!Deswizzle(src.data(), 0, 16, 8, 4, 16, out));
@@ -653,9 +667,18 @@ static void TestArt() {
     fx::Files fl = MakeGame();
     Art art(fl.Fn());
     CHECK(!art.IndexReady() && art.n_entries == 0 && !art.HudArtPresent());
-    CHECK(art.EnsureIndex() && art.IndexReady() && art.n_paks_ok == 1 && art.n_paks_failed == 4 && art.n_entries == 10 && art.n_icons == 4);
+    CHECK(art.EnsureIndex() && art.IndexReady() && art.n_paks_ok == 1 && art.n_paks_failed == 5 && art.n_entries == 10 && art.n_icons == 4);
     CHECK(art.HudArtPresent() && art.HasTexture("UI/Materials/HotBar/heart_frame") && !art.HasTexture("UI/Materials/HotBar/nothing") && !art.HasTexture("../x"));
-    CHECK(art.IndexReport().find("paks 1 ok 4 failed") != std::string::npos);
+    CHECK(art.IndexReport().find("paks 1 ok 5 failed") != std::string::npos);
+    // the titles and the face order on a game whose font files are not fonts (the fixture's MinecraftTen is 600 zero bytes): nothing is served, nothing breaks
+    {
+        std::uint32_t tw = 0, th = 0;
+        CHECK(Art::TitleSize(0, tw, th) && tw == 600 && th == 48 && Art::TitleSize(1, tw, th) && tw == 140 && Art::TitleSize(2, tw, th) && tw == 280 && th == 38 && Art::TitleSize(3, tw, th) && tw == 320 && th == 72 && !Art::TitleSize(4, tw, th) && !Art::TitleSize(-1, tw, th));
+        CHECK(art.TitleFontPresent());
+        Image t;
+        CHECK(!art.LoadKey("module:mcd:title:0", t) && !art.LoadKey("module:mcd:title:7", t) && !art.LoadKey("module:mcd:title:", t));
+        CHECK(art.FontFace().empty() && art.Font() == nullptr && art.FontFace().empty());
+    }
     const int reads = fl.reads;
     CHECK(art.EnsureIndex() && fl.reads == reads); // parsed once, kept in memory
     // keys
@@ -737,7 +760,7 @@ static void TestArt() {
 static void TestKeysAndConfig() {
     CHECK(IconKey("soulhealer", 74) == "module:mcd:icon:soulhealer:74" && IconKey("", 9) == "module:mcd:icon::9");
     CHECK(GreyKey("module:mcd:icon:a:74", 55) == "module:mcd:icon:a:74:g55" && GreyKey("", 55).empty());
-    // 0.0.8: what the diagnostics say about an item id: the potion slot is drawn with the game's own HUD bottle, which is not an item icon
+    // what the diagnostics say about an item id: the potion slot is drawn with the game's own HUD bottle, which is not an item icon
     CHECK(IconDiagText("art1", "AnItem", "", "none") == "id AnItem has no icon");
     CHECK(IconDiagText("potion", "HealthPotion", "", "none") == "id HealthPotion has no item icon of its own, the page draws the game HUD bottle potion empty");
     CHECK(IconDiagText("art2", "Bow", "icons/bow", "exact") == "id Bow icon icons/bow by exact" && IconDiagText("potion", "X", "icons/x", "fuzzy") == "id X icon icons/x by fuzzy");
@@ -769,7 +792,7 @@ static void TestArtMissing() {
     // a corrupt pak among good ones is skipped
     fl.f["Dungeons/Content/Paks/pakchunk4-Switch.pak"] = Bytes(1000, 0xAB);
     Art a3(fl.Fn());
-    CHECK(a3.EnsureIndex() && a3.n_paks_ok == 1 && a3.n_paks_failed == 4 && a3.LoadKey("module:mcd:tex:UI/Materials/HotBar2/SlotBig/bigslot", im));
+    CHECK(a3.EnsureIndex() && a3.n_paks_ok == 1 && a3.n_paks_failed == 5 && a3.LoadKey("module:mcd:tex:UI/Materials/HotBar2/SlotBig/bigslot", im));
 }
 
 // ---------------------------------------------------------------------------------------------------- optional: real data
@@ -964,15 +987,213 @@ static void TestReal() {
     CHECK(art.LoadKey("module:mcd:tex:UI/Materials/HotBar2/SlotBig/bigslot", im) && im.w == 184 && im.h == 184);
     CHECK(art.LoadKey("module:mcd:icon:soulhealer:96", im) && im.w == 96);
     CHECK(art.MatchIcon("SoulHealer").key == "soulhealer");
+    // the game logo of the loading screen, read at run time (the crop that leaves the opaque black padding out, resampled to 480 x 120): timed, and its corners are transparent
+    {
+        const auto t0 = std::chrono::steady_clock::now();
+        Image lg;
+        CHECK(art.LoadKey("module:mcd:crop:UI/Materials/Menu/logo_mainscreen:0:0:961:241:480:120", lg) && lg.w == 480 && lg.h == 120);
+        const auto ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+        std::size_t clear = 0, solid = 0;
+        const std::size_t npx = static_cast<std::size_t>(lg.w) * lg.h;
+        for (std::size_t i = 0; i < npx; ++i) {
+            clear += lg.rgba[i * 4 + 3] == 0;
+            solid += lg.rgba[i * 4 + 3] == 255;
+        }
+        std::printf("logo: 480x120 read and decoded in %.1f ms (transparent %zu of %zu, opaque %zu)\n", ms, clear, npx, solid);
+        CHECK(clear > npx / 10 && solid > npx / 4);
+        CHECK(lg.rgba[3] == 0 && lg.rgba[(npx - 1) * 4 + 3] < 255); // the corners: transparent (the padding is gone)
+        CHECK(art.HasTexture("UI/Materials/Menu/logo_mainscreen"));
+    }
+    // every title image measured against the player's font file. LOADING came out 40 px high and 205 px wide where the page expects 60 and 320, because the rasteriser
+    // clamped the pixel size to 4 and the title asked for 6. So: the rasteriser must give the size that was asked (px_per_design_px == atlas_px, capitals 10 design px high), the letters
+    // of the image must measure what the font says (the sum of the advances, less the last glyph's side bearing), and each image must fit its canvas with room.
+    {
+        std::vector<std::uint8_t> ten;
+        CHECK(art.ReadEntry("dungeons/content/fonts/minecraftten.ufont", ten));
+        for (int id = 0; id < 4; ++id) {
+            const char* text = nullptr;
+            int px = 0;
+            std::uint32_t cw = 0, ch = 0;
+            CHECK(Art::TitleSpecOf(id, text, px) && Art::TitleSize(id, cw, ch));
+            FontAtlas fa;
+            CHECK(RasteriseFont(ten.data(), ten.size(), fa, px, nullptr, false) && fa.px_per_design_px == px && fa.line_height == static_cast<std::uint32_t>(10 * px));
+            Image t;
+            CHECK(art.Title(id, t) && t.w == cw && t.h == ch);
+            int x0 = 1 << 20, y0 = 1 << 20, x1 = -1, y1 = -1;
+            for (std::uint32_t y = 0; y < t.h; ++y)
+                for (std::uint32_t x = 0; x < t.w; ++x)
+                    if (t.rgba[(static_cast<std::size_t>(y) * t.w + x) * 4 + 3]) {
+                        x0 = std::min(x0, static_cast<int>(x));
+                        x1 = std::max(x1, static_cast<int>(x));
+                        y0 = std::min(y0, static_cast<int>(y));
+                        y1 = std::max(y1, static_cast<int>(y));
+                    }
+            int adv = 0, left = 0, right_bearing = 0;
+            bool first = true;
+            for (const char* c = text; *c; ++c) {
+                const AtlasGlyph& g = fa.glyphs[static_cast<std::uint8_t>(*c) - fa.first_codepoint];
+                if (first && g.w) {
+                    left = g.bearing_x;
+                    first = false;
+                }
+                right_bearing = g.w ? static_cast<int>(g.advance) - (g.bearing_x + static_cast<int>(g.w)) : static_cast<int>(g.advance);
+                adv += g.advance;
+            }
+            const int expect_w = adv - left - right_bearing; // from the first ink to the last
+            const int ink_w = x1 - x0 + 1, ink_h = y1 - y0 + 1;
+            std::printf("title %d '%s': atlas %d, canvas %ux%u, ink x %d..%d y %d..%d = %d x %d (the font: %d wide, capitals %d high)\n", id, text, px, cw, ch, x0, x1, y0, y1, ink_w, ink_h, expect_w, fa.line_height);
+            CHECK(x1 >= 0 && std::abs(ink_w - expect_w) <= 1);         // as wide as the font says (to a pixel: the last glyph's edge)
+            CHECK(ink_h >= static_cast<int>(fa.line_height) && ink_h <= static_cast<int>(fa.line_height) + 2 * px); // capitals (some glyphs reach a little above or below)
+            CHECK(x0 >= 0 && x1 < static_cast<int>(cw) - 2 && y0 >= 0 && y1 < static_cast<int>(ch) - 2); // fits, with room (nothing cut at the canvas edge)
+        }
+        // the loading screen's title: capitals 60 px, the word 312 wide at the layout's place (mcd_loading_art.h / gen_manifest.py)
+        Image t3;
+        CHECK(art.Title(3, t3));
+        int xmax = -1, ymax = -1, ymin = 1 << 20;
+        for (std::uint32_t y = 0; y < t3.h; ++y)
+            for (std::uint32_t x = 0; x < t3.w; ++x)
+                if (t3.rgba[(static_cast<std::size_t>(y) * t3.w + x) * 4 + 3]) {
+                    xmax = std::max(xmax, static_cast<int>(x));
+                    ymax = std::max(ymax, static_cast<int>(y));
+                    ymin = std::min(ymin, static_cast<int>(y));
+                }
+        CHECK(ymax - ymin + 1 >= 60 && xmax + 1 >= 300 && xmax + 1 <= 320);
+    }
     const auto font = art.Font();
-    CHECK(font && font->line_height == 20 && font->present > 200 && font->pages.size() >= 1);
+    // the page face is NotoSans-Bold, smooth, capital 40 px (the pixel-grid guess would take its capital H for a 17-pixel grid)
+    CHECK(font && font->smooth && font->px_per_design_px == 0 && font->line_height == 40 && font->present > 200 && font->pages.size() >= 1);
+    CHECK(art.FontFace().find("NotoSans-Bold (smooth, capital 40 px)") == 0 && art.FontFace().find("fallback") == std::string::npos);
     Image page;
     CHECK(art.FontPage(0, page) && page.w == 512 && page.h == 512);
     if (font) {
         const AtlasGlyph& h = font->glyphs['H' - font->first_codepoint];
-        CHECK(h.w > 0 && h.h == 20 && h.advance > 0);
+        CHECK(h.w > 0 && h.h >= 38 && h.h <= 42 && h.advance > 0);
+        std::size_t px = 0;
+        for (const auto& pg : font->pages)
+            px += pg.size();
+        std::printf("font atlas: %zu pages, %zu coverage bytes (%zu glyphs, %u present), as RGBA pages %zu bytes\n", font->pages.size(), px, font->glyphs.size(), font->present, px * 4);
+        // lower case is there and taller than half the capital (a mixed-case page needs it)
+        const AtlasGlyph& x = font->glyphs['x' - font->first_codepoint];
+        CHECK(x.h >= 20 && x.advance > 10);
     }
-    // the dock's art at the exact sizes the page asks for (0.0.5): every key loads, at that size, and greyed twins keep alpha
+    // the map pins the page and the map draw, from the UPDATE's paks alone (no base game): the door and the two higher chests live in pakchunk10
+    {
+        Art upd(read);
+        CHECK(upd.EnsureIndex(false));
+        for (const char* t : {"UI/Materials/Map/Pins/mapicon_chest", "UI/Materials/Map/Pins/mapicon_chest_lev2", "UI/Materials/Map/Pins/mapicon_chest_lev3", "UI/Materials/Map/Pins/dungeon_door",
+                              "UI/Materials/Map/Pins/questmarker", "UI/Materials/Map/treasuremarker"})
+            CHECK(upd.HasTexture(t));
+        Image dim;
+        CHECK(upd.LoadKey("module:mcd:tex:UI/Materials/Map/Pins/dungeon_door:s26x32", dim) && dim.w == 26 && dim.h == 32);
+        // the other pins' pictures (the textures of the pin widgets UMG_MysteryTokenMapPin ... UMG_PointOfInterest), update paks only (chunks 0, 4 and 50): found, decoded, drawn
+        // in the sizes the map asks for, with some opaque pixels and some transparent ones
+        {
+            struct T {
+                const char* path;
+                std::uint32_t w, h;
+            };
+            for (const T& t : {T{"Actors/Items/Tokens/MysteryToken/mapicon_mystery", 30, 30}, T{"Actors/Items/Tokens/DifficultyToken/mapicon_raidcaptain", 30, 30}, T{"Actors/Items/Tokens/DifficultyToken/mapicon_dificulty", 30, 30},
+                               T{"UI/Materials/MissionSelectMap/legend/Marker_merchant", 30, 28}, T{"UI/Materials/MissionSelectMap/legend/Marker_TowerSavePoint", 30, 28},
+                               T{"Effects/Materials/Bubbles/mapicon_Bubble", 26, 26}, T{"UI/Materials/Notification/node_event_inline", 24, 24}, T{"UI/Materials/Hints/objective_marker", 64, 64}, T{"UI/Materials/Hints/objective_marker", 28, 28}, T{"UI/Materials/Hints/objective_marker", 128, 128}, T{"UI/Materials/Map/mini-icon_secrets_found", 28, 26}}) {
+                Image pic;
+                CHECK(upd.HasTexture(t.path));
+                const bool ok = upd.LoadKey(std::string("module:mcd:tex:") + t.path + ":s" + std::to_string(t.w) + "x" + std::to_string(t.h), pic) && pic.w == t.w && pic.h == t.h;
+                CHECK(ok);
+                if (ok && std::getenv("MCD_PIN_RAW")) { // a look at the picture: raw RGBA, w x h in the name (scratch, not a check)
+                    std::string n = t.path;
+                    n = std::string(std::getenv("MCD_PIN_RAW")) + "/" + n.substr(n.find_last_of('/') + 1) + "_" + std::to_string(t.w) + "x" + std::to_string(t.h) + ".rgba";
+                    if (FILE* f = std::fopen(n.c_str(), "wb")) {
+                        std::fwrite(pic.rgba.data(), 1, pic.rgba.size(), f);
+                        std::fclose(f);
+                    }
+                }
+                std::size_t opaque_px = 0;
+                if (ok)
+                    for (std::size_t i = 3; i < pic.rgba.size(); i += 4)
+                        opaque_px += pic.rgba[i] > 128;
+                std::printf("pin texture %s: %zu of %u pixels opaque\n", t.path, opaque_px, t.w * t.h);
+                CHECK(opaque_px > 40); // the difficulty token's texture is a full square (DXT1), the others have a shape
+            }
+        }
+        // the door is one symmetric picture (an arch with a lit slit, transparent corners). With the earlier block height (16 for its 84 rows; the file has 8) it came out in pieces: an arch on
+        // the left and a speck at the top right. The two halves of the alpha channel mirror each other, and the lit slit (yellow) is in the middle columns.
+        Image full;
+        CHECK(upd.LoadKey("module:mcd:tex:UI/Materials/Map/Pins/dungeon_door", full) && full.w == 70 && full.h == 84);
+        if (full.w == 70 && full.h == 84) {
+            std::size_t asym = 0, opaque = 0;
+            for (std::uint32_t y = 0; y < full.h; ++y)
+                for (std::uint32_t x = 0; x < full.w / 2; ++x) {
+                    const bool a = full.rgba[(std::size_t{y} * full.w + x) * 4 + 3] > 0, b = full.rgba[(std::size_t{y} * full.w + (full.w - 1 - x)) * 4 + 3] > 0;
+                    asym += a != b;
+                    opaque += a || b;
+                }
+            std::size_t yellow_mid = 0;
+            for (std::uint32_t y = 0; y < full.h; ++y)
+                for (std::uint32_t x = 20; x < 50; ++x) {
+                    const std::uint8_t* q = &full.rgba[(std::size_t{y} * full.w + x) * 4];
+                    yellow_mid += q[3] > 0 && q[0] > 200 && q[1] > 150 && q[2] < 140;
+                }
+            std::printf("dungeon_door: %zu of %zu alpha pairs differ, %zu gold pixels in the middle columns\n", asym, opaque, yellow_mid);
+            CHECK(opaque > 1500 && asym * 20 < opaque && yellow_mid > 100);
+        }
+    }
+    // the titles in MinecraftTen
+    {
+        CHECK(art.TitleFontPresent());
+        std::size_t bytes = 0;
+        for (int id = 0; id < 4; ++id) {
+            Image t;
+            std::uint32_t w = 0, h = 0;
+            CHECK(Art::TitleSize(id, w, h) && art.LoadKey("module:mcd:title:" + std::to_string(id), t) && t.w == w && t.h == h && t.rgba.size() == std::size_t{w} * h * 4);
+            std::size_t lit = 0;
+            std::uint32_t maxx = 0;
+            for (std::uint32_t y = 0; y < t.h; ++y)
+                for (std::uint32_t x = 0; x < t.w; ++x)
+                    if (t.rgba[(std::size_t{y} * t.w + x) * 4 + 3]) {
+                        ++lit;
+                        maxx = std::max(maxx, x);
+                    }
+            CHECK(lit > 100 && maxx + 8 < t.w); // drawn, and the text fits the canvas with room
+            std::printf("title %d: canvas %ux%u, text ends at x=%u, %zu lit pixels\n", id, t.w, t.h, maxx, lit);
+            bytes += t.rgba.size();
+        }
+        std::printf("titles: %zu RGBA bytes in all\n", bytes);
+        Image bad;
+        CHECK(!art.LoadKey("module:mcd:title:4", bad) && !art.LoadKey("module:mcd:title:x", bad));
+    }
+    // the explicit smooth rule against the guess: MinecraftTen is a pixel face by the grid guess and smooth when told so; NotoSans-Bold is smooth by the guess too (NotoSans-Regular is the one the guess misreads)
+    {
+        std::vector<std::uint8_t> ten, noto;
+        FontAtlas pa, sa, na, ng;
+        CHECK(art.ReadEntry("dungeons/content/fonts/minecraftten.ufont", ten) && art.ReadEntry("dungeons/content/fonts/notosans-bold.ufont", noto));
+        CHECK(RasteriseFont(ten.data(), ten.size(), pa, 2) && !pa.smooth && pa.px_per_design_px == 2 && pa.line_height == 20);
+        CHECK(RasteriseFont(ten.data(), ten.size(), sa, 20, nullptr, true) && sa.smooth && sa.px_per_design_px == 0 && sa.line_height == 20);
+        CHECK(RasteriseFont(noto.data(), noto.size(), na, 40, nullptr, true) && na.smooth && na.line_height == 40);
+        CHECK(RasteriseFont(noto.data(), noto.size(), ng, 40) && !ng.smooth); // the guess agrees on this file
+        std::printf("noto by guess: px_per_design_px %d line_height %u; explicit smooth: line_height %u\n", ng.px_per_design_px, ng.line_height, na.line_height);
+    }
+    // NotoSans-Bold unreadable: MinecraftTen follows (pixel, capital 20) and the face line says why
+    {
+        Art probe(read);
+        CHECK(probe.EnsureIndex(true));
+        const PakEntry* noto = probe.pak().Find("dungeons/content/fonts/notosans-bold.ufont");
+        CHECK(noto != nullptr);
+        if (noto) {
+            const std::uint64_t lo = noto->offset, hi = noto->offset + noto->size + 64;
+            McdArt::ReadFn blocked = [&](const std::string& path, std::uint64_t off, void* out, std::size_t n) -> std::size_t {
+                const std::string& pk = probe.pak().paks()[noto->pak];
+                if (out && path.find(pk) != std::string::npos && off + n > lo && off < hi)
+                    return 0;
+                return read(path, off, out, n);
+            };
+            Art art2(blocked);
+            const auto f2 = art2.Font();
+            CHECK(f2 && !f2->smooth && f2->line_height == 20);
+            CHECK(art2.FontFace().find("MinecraftTen (pixel, capital 20 px); fallback after: NotoSans-Bold") == 0);
+            std::printf("fallback face line: %s\n", art2.FontFace().c_str());
+        }
+    }
+    // the dock's art at the exact sizes the page asks for: every key loads, at that size, and greyed twins keep alpha
     {
         struct K { const char* key; unsigned w, h; };
         const K dock[] = {
@@ -999,7 +1220,7 @@ static void TestReal() {
         }
         std::printf("healing potion icon match: '%s' (%s)\n", art.MatchIcon("HealthPotion").key.c_str(), art.MatchIcon("HealthPotion").how.c_str());
     }
-    // 0.0.23: the map tab's marker pictures, by the exact names the map view requests (mcd_mapview.cpp FetchArt), from the real paks. The index kept only the HUD and icon folders in 0.0.22, so
+    // the map tab's marker pictures, by the exact names the map view requests (mcd_mapview.cpp FetchArt), from the real paks. The index kept only the HUD and icon folders in earlier versions, so
     // all three were "entry not found" on the device. The reason text tells "not in the index" from "found but unreadable".
     {
         struct M { const char* tex; unsigned w, h; };

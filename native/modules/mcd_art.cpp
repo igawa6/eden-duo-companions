@@ -15,15 +15,33 @@ using u32 = std::uint32_t;
 
 // Highest priority first. The overlay (update over base) resolves each path to the update's file when it has one; the base
 // game's own paks come second and only when something is missing.
+// pakchunk10 holds the map pins mapicon_chest_lev2 / _lev3 and dungeon_door in the update
 constexpr const char* kOverlayPaks[] = {"Dungeons/Content/Paks/pakchunk50-Switch.pak", "Dungeons/Content/Paks/pakchunk40-Switch.pak",
-                                        "Dungeons/Content/Paks/pakchunk5-Switch.pak",  "Dungeons/Content/Paks/pakchunk4-Switch.pak",
-                                        "Dungeons/Content/Paks/pakchunk0-Switch.pak"};
+                                        "Dungeons/Content/Paks/pakchunk10-Switch.pak", "Dungeons/Content/Paks/pakchunk5-Switch.pak",
+                                        "Dungeons/Content/Paks/pakchunk4-Switch.pak",  "Dungeons/Content/Paks/pakchunk0-Switch.pak"};
 constexpr const char* kBasePaks[] = {"Dungeons/Content/Paks/pakchunk50-Switch.pak", "Dungeons/Content/Paks/pakchunk40-Switch.pak",
                                      "Dungeons/Content/Paks/pakchunk4-Switch.pak", "Dungeons/Content/Paks/pakchunk0-Switch.pak"};
 
-// The UI face. MinecraftTen is the game's HUD and title face (see ui/DESIGN.md); Seven and Five are tried if it is missing.
-constexpr const char* kFontPaths[] = {"dungeons/content/fonts/minecraftten.ufont", "dungeons/content/fonts/minecraftseven.ufont",
-                                      "dungeons/content/fonts/minecraftfive.ufont"};
+// The UI face. MinecraftTen is the game's HUD and title face; Seven and Five are tried if it is missing.
+// the page face is NotoSans-Bold, a smooth face drawn at a 40 px capital atlas (the runtime scales a glyph by 5 * text_scale / 40, so text scale 4 is exactly 1/2 and 8 exactly 1);
+// when it is missing or unusable the pixel faces follow as before (MinecraftTen, Seven, Five) and the log line names the one in use.
+struct FaceSpec {
+    const char* path;
+    const char* name;
+    bool smooth;
+    int atlas_px;
+};
+constexpr FaceSpec kFaces[] = {{"dungeons/content/fonts/notosans-bold.ufont", "NotoSans-Bold", true, 40},
+                               {"dungeons/content/fonts/minecraftten.ufont", "MinecraftTen", false, 2},
+                               {"dungeons/content/fonts/minecraftseven.ufont", "MinecraftSeven", false, 2},
+                               {"dungeons/content/fonts/minecraftfive.ufont", "MinecraftFive", false, 2}};
+constexpr const char* kTenPath = "dungeons/content/fonts/minecraftten.ufont";
+struct TitleSpec {
+    const char* text;
+    int atlas_px; // atlas pixels per design pixel of MinecraftTen = screen pixels per design pixel (4: what text scale 8 was, 3: scale 6)
+    std::uint32_t w, h;
+};
+constexpr TitleSpec kTitleSpecs[4] = {{"MINECRAFT DUNGEONS", 4, 600, 48}, {"MAP", 4, 140, 48}, {"DIAGNOSTICS", 3, 280, 38}, {"LOADING", 6, 320, 72}}; // id 3, the loading screen (mcd_loading_art.h kTitle*)
 
 bool EndsWith(std::string_view s, std::string_view suffix) { return s.size() >= suffix.size() && s.compare(s.size() - suffix.size(), suffix.size(), suffix) == 0; }
 bool StartsWith(std::string_view s, std::string_view p) { return s.size() >= p.size() && s.compare(0, p.size(), p) == 0; }
@@ -102,8 +120,22 @@ bool KeepEntry(std::string_view p) {
         return p.find("/content/fonts/") != std::string_view::npos;
     if (p.find("/content/ui/materials/hotbar") != std::string_view::npos || p.find("/content/ui/materials/gamepad/_switch/") != std::string_view::npos)
         return true;
-    // 0.0.23: the map tab's marker pictures (Pins/questmarker, Pins/player_dot, treasuremarker) live under ui/materials/map/; the index did not keep them (device run 19b: "entry not found")
+    // the map tab's marker pictures (Pins/questmarker, Pins/player_dot, treasuremarker) live under ui/materials/map/; the index did not keep them
     if (p.find("/content/ui/materials/map/") != std::string_view::npos)
+        return true;
+    // the pictures of the other map pins (the textures their widgets name): the token and captain icons, the merchant and podium markers (MissionSelectMap/legend), the oxygen bubble and the
+    // point of interest. Only these files: the index is kept small.
+    if (p.find("/content/ui/materials/menu/logo_mainscreen.uexp") != std::string_view::npos) // the game logo of the loading screen
+        return true;
+    if (p.find("/content/ui/materials/hints/objective_marker.uexp") != std::string_view::npos) // the objective marker of the HUD (UMG_ObjectiveMarker)
+        return true;
+    if (p.find("/content/actors/items/tokens/") != std::string_view::npos && p.find("/mapicon_") != std::string_view::npos)
+        return true;
+    if (p.find("/content/ui/materials/missionselectmap/legend/marker_") != std::string_view::npos || p.find("/content/ui/materials/notification/node_event_") != std::string_view::npos ||
+        p.find("/content/effects/materials/bubbles/mapicon_") != std::string_view::npos)
+        return true;
+    // the pictures of the arrow counter (the hexagon): the game's counter widgets name one texture per ammunition type (T_*_AmmoIcon, T_*Counter, T_TNTBox_Icon_inventory)
+    if (p.find("/actors/items/") != std::string_view::npos && (EndsWith(p, "_ammoicon.uexp") || EndsWith(p, "counter.uexp") || EndsWith(p, "/t_tntbox_icon_inventory.uexp")))
         return true;
     return EndsWith(p, "_icon.uexp") || EndsWith(p, "_gearicon.uexp");
 }
@@ -394,23 +426,92 @@ std::shared_ptr<const FontAtlas> Art::Font() {
     if (!ready_.load(std::memory_order_acquire) && !EnsureIndex())
         return nullptr;
     const auto t0 = std::chrono::steady_clock::now();
-    for (const char* path : kFontPaths) {
+    std::string skipped;
+    for (const FaceSpec& f : kFaces) {
         std::vector<u8> bytes;
-        if (!ReadEntry(path, bytes))
+        if (!ReadEntry(f.path, bytes)) {
+            skipped += std::string(skipped.empty() ? "" : ", ") + f.name + " missing";
             continue;
+        }
         auto atlas = std::make_shared<FontAtlas>();
         std::string why;
-        if (RasteriseFont(bytes.data(), bytes.size(), *atlas, 2, &why)) {
+        if (RasteriseFont(bytes.data(), bytes.size(), *atlas, f.atlas_px, &why, f.smooth)) {
             std::lock_guard<std::mutex> lk(mu_);
             font_ = atlas;
+            font_face_ = std::string(f.name) + (f.smooth ? " (smooth, capital " : " (pixel, capital ") + std::to_string(atlas->line_height) + " px)" + (skipped.empty() ? "" : "; fallback after: " + skipped);
             font_ms.store(MsSince(t0), std::memory_order_relaxed);
             font_ready_.store(true, std::memory_order_release);
             return font_;
         }
+        skipped += std::string(skipped.empty() ? "" : ", ") + f.name + " unusable: " + why;
         std::lock_guard<std::mutex> lk(mu_);
-        error_ = std::string("font ") + path + ": " + why;
+        error_ = std::string("font ") + f.path + ": " + why;
     }
     return nullptr;
+}
+
+std::string Art::FontFace() const {
+    std::lock_guard<std::mutex> lk(mu_);
+    return font_face_;
+}
+
+bool Art::TitleSize(int id, u32& w, u32& h) {
+    if (id < 0 || id >= kTitles)
+        return false;
+    w = kTitleSpecs[id].w;
+    h = kTitleSpecs[id].h;
+    return true;
+}
+
+bool Art::TitleSpecOf(int id, const char*& text, int& atlas_px) {
+    if (id < 0 || id >= kTitles)
+        return false;
+    text = kTitleSpecs[id].text;
+    atlas_px = kTitleSpecs[id].atlas_px;
+    return true;
+}
+
+bool Art::TitleFontPresent() const {
+    std::lock_guard<std::mutex> lk(mu_);
+    return pak_.Find(kTenPath) != nullptr;
+}
+
+// A title: its text in MinecraftTen on a transparent canvas, white with the coverage in alpha, the capitals' top 4 pixels below the canvas top (the page puts the image 4 px above where the label's cap top was).
+bool Art::Title(int id, Image& out) {
+    out = {};
+    u32 w = 0, h = 0;
+    if (!TitleSize(id, w, h))
+        return false;
+    std::vector<u8> bytes;
+    FontAtlas a;
+    if (!ReadEntry(kTenPath, bytes) || !RasteriseFont(bytes.data(), bytes.size(), a, kTitleSpecs[id].atlas_px, nullptr, false) || a.glyphs.empty())
+        return false;
+    out.w = w;
+    out.h = h;
+    out.rgba.assign(static_cast<std::size_t>(w) * h * 4, 0);
+    for (std::size_t i = 0; i < out.rgba.size(); i += 4)
+        out.rgba[i] = out.rgba[i + 1] = out.rgba[i + 2] = 255;
+    const int base = 4 + static_cast<int>(a.line_height); // the baseline row
+    int pen = 0;
+    for (const char* c = kTitleSpecs[id].text; *c; ++c) {
+        const u32 cp = static_cast<u8>(*c);
+        if (cp < a.first_codepoint || cp - a.first_codepoint >= a.glyphs.size())
+            continue;
+        const AtlasGlyph& g = a.glyphs[cp - a.first_codepoint];
+        for (u32 y = 0; y < g.h; ++y)
+            for (u32 x = 0; x < g.w; ++x) {
+                const u32 sy = g.y + y;
+                const u32 page = sy / FontAtlas::kPageH;
+                if (page >= a.pages.size())
+                    continue;
+                const u8 cov = a.pages[page][(sy % FontAtlas::kPageH) * FontAtlas::kPageW + g.x + x];
+                const int dx = pen + g.bearing_x + static_cast<int>(x), dy = base - g.bearing_y + static_cast<int>(y);
+                if (cov && dx >= 0 && dy >= 0 && dx < static_cast<int>(w) && dy < static_cast<int>(h))
+                    out.rgba[(static_cast<std::size_t>(dy) * w + static_cast<std::size_t>(dx)) * 4 + 3] = cov;
+            }
+        pen += g.advance;
+    }
+    return true;
 }
 
 bool Art::FontPage(u32 page, Image& out) {
@@ -487,6 +588,10 @@ bool Art::LoadKey(const std::string& key, Image& out) {
         u32 size = 0;
         if (ParseUint(parts[2], 256, size))
             ok = LoadIcon(std::string(parts[1]), size, out);
+    } else if (parts.size() == 2 && parts[0] == "title") {
+        u32 id = 0;
+        if (ParseUint(parts[1], 9, id))
+            ok = Title(static_cast<int>(id), out);
     } else if (parts.size() == 2 && parts[0] == "fontpage") {
         u32 page = 0;
         if (ParseUint(parts[1], FontAtlas::kMaxPages, page))

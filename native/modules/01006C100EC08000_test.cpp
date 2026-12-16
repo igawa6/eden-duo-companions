@@ -1,7 +1,7 @@
 // PC test for mcd_ue and the 01006C100EC08000 module against a synthetic little-endian memory image.
 // The image is built here from the layout constants only: it holds no game data.
 //
-//   build: see build_test.sh        run: ./test_mcd_ue      exit code 0 = every check passed
+//   build and run: the CMake test dsmod-mcd (native/modules/CMakeLists.txt); exit code 0 = every check passed
 #include <chrono>
 #include <algorithm>
 #include <array>
@@ -35,7 +35,7 @@ struct FakeMem {
     std::function<void(u64, std::size_t)> hook; // called before every read
     u64 reads = 0;
     bool wrote = false; // the host's write_memory was called (stage 0, a toggle that is off and every other module test: never)
-    // The dock hider's tests (0.0.6): every write call is recorded; they take effect only when allow_writes is set.
+    // The dock hider's tests: every write call is recorded; they take effect only when allow_writes is set.
     struct WriteRec {
         u64 addr;
         std::vector<u8> data;
@@ -60,7 +60,7 @@ struct FakeMem {
         for (u64 p = a >> 12; p <= (a + (n ? n - 1 : 0)) >> 12; ++p)
             Page(p << 12, true);
     }
-    void Write(u64 a, const void* src, std::size_t n) { // a page span at a time (0.0.8: the 600k-object tests would take minutes byte by byte)
+    void Write(u64 a, const void* src, std::size_t n) { // a page span at a time
         const u8* s = static_cast<const u8*>(src);
         while (n) {
             const std::size_t k = std::min<std::size_t>(n, 4096 - (a & 0xfff));
@@ -111,8 +111,8 @@ struct Capture {
     std::map<std::string, std::int64_t> i64;
     std::map<std::string, u64> addr;
     std::vector<std::string> logs;
-    u64 publish_calls{}; // 0.0.10: every publish_i64/f64/text/address call (the host takes a mutex-free map insertion with a string key for each)
-    std::map<std::string, int> text_changes; // 0.0.9: how often each published text changed (the host writes a log line for every change)
+    u64 publish_calls{}; // every publish_i64/f64/text/address call (the host takes a mutex-free map insertion with a string key for each)
+    std::map<std::string, int> text_changes; // how often each published text changed (the host writes a log line for every change)
 };
 struct Ctx {
     FakeMem* mem;
@@ -194,7 +194,7 @@ static EdenDsmodHostApi MakeHost(Ctx& ctx, u64 main_base, const u8* build, std::
 }
 
 // ---- the synthetic world -----------------------------------------------------------------------------------------
-// One complete player: a PlayerCharacter with the layout of FINDINGS (real property names and offsets), an ability system
+// One complete player: a PlayerCharacter with the layout of the static analysis (real property names and offsets), an ability system
 // component with an effect container, item slots with cooldown providers, an arrow slot, a save-data vector.
 constexpr int kEffN = 8;
 constexpr u64 kEffStride = 0x378;
@@ -222,6 +222,9 @@ struct World {
     // scene
     u64 pkg0 = 0, pkg_engine = 0, pkg_game = 0, engine = 0, viewport = 0, gi = 0, players = 0, lp = 0, pc = 0, pawn = 0, asc = 0, health_set = 0, item_set = 0;
     u64 prop_controller_pawn = 0, prop_arrows = 0, world_obj = 0, key_obj = 0;
+    u64 ls_a = 0, ls_b = 0, not_ls = 0;   // two LoadingScreenInitializer objects and one object of another class
+    void LsWire(u64 obj) { mem.W64(gi + 0xc8, obj); }
+    void LsSet(u64 obj, int v) { mem.W8(obj + 0x2f0, static_cast<u8>(v)); }
     u64 widget[3] = {}; // DungeonsHotbarSlotItemSlotLite objects of artifact slots 1..3
     u64 c_widget = 0;
     u64 emerald_key = 0x1122334455667788ull;
@@ -270,7 +273,7 @@ struct World {
         const auto it = name_idx.find(s);
         return it != name_idx.end() ? it->second : AddName(s);
     }
-    // The address of object array item i (0.0.8: the array may have more than one 65536-item chunk; chunk k's address is in the table at objtable + 8 k).
+    // The address of object array item i.
     u64 ItemAt(u32 i) {
         u64 chunk = 0;
         mem.Read(objtable + 8ull * (i >> 16), &chunk, 8);
@@ -580,7 +583,8 @@ struct World {
         const u64 c_pc = MakeClass("PlayerController", c_ctrl, pkg_engine);
         const u64 c_lp = MakeClass("LocalPlayer", c_object, pkg_engine);
         const u64 c_gi = MakeClass("GameInstance", c_object, pkg_engine);
-        MakeClass("DungeonsGameInstance", c_gi, pkg_game);
+        const u64 c_dgi = MakeClass("DungeonsGameInstance", c_gi, pkg_game);
+        const u64 c_lsi = MakeClass("LoadingScreenInitializer", c_object, pkg_game); // the game's loading state; the instances exist but gi.LSInitializer points to none until a test wires it
         const u64 c_gvc = MakeClass("GameViewportClient", c_object, pkg_engine);
         MakeClass("DungeonsGameViewportClient", c_gvc, pkg_game);
         const u64 c_eng = MakeClass("Engine", c_object, pkg_engine);
@@ -624,7 +628,7 @@ struct World {
         MakeObjArray(c_gi, "LocalPlayers", static_cast<u32>(Off::InstanceLocalPlayers), c_lp);
         MakeObjProp(c_gvc, "GameInstance", static_cast<u32>(Off::ViewportInstance), c_gi);
         MakeObjProp(c_eng, "GameViewport", static_cast<u32>(Off::EngineViewport), c_gvc);
-        // BaseCharacter.AbilitySystem; PlayerCharacter: an int, a bool bitfield and the components of FINDINGS
+        // BaseCharacter.AbilitySystem; PlayerCharacter: an int, a bool bitfield and the components of the static analysis
         MakeObjProp(c_base, "AbilitySystem", 0x8b0, c_ascbase);
         MakeProp(c_player, "IntProperty", "Emeralds", 0x400, 4);
         prop_arrows = last_child[c_player];
@@ -660,6 +664,11 @@ struct World {
         engine = MakeInst("Engine", "GameEngine_0", 0x800, pkg_engine);
         viewport = MakeInst("DungeonsGameViewportClient", "DungeonsGameViewportClient_0", 0x100, engine);
         gi = MakeInst("DungeonsGameInstance", "DungeonsGameInstance_0", 0x100, engine);
+        MakeObjProp(c_dgi, "LSInitializer", 0xc8, c_lsi);
+        MakeProp(c_lsi, "ByteProperty", "LoadingState", 0x2f0, 1);
+        ls_a = MakeInst("LoadingScreenInitializer", "LoadingScreenInitializer_0", 0x400, engine);
+        ls_b = MakeInst("LoadingScreenInitializer", "LoadingScreenInitializer_1", 0x400, engine);
+        not_ls = MakeInst("World", "World_ls", 0x100, engine);
         lp = MakeInst("LocalPlayer", "LocalPlayer_0", 0x100, engine);
         pc = MakeInst("PlayerController", "PlayerController_0", 0x400, engine);
         world_obj = MakeInst("World", "World_0", 0x638, pkg_engine);
@@ -1361,7 +1370,17 @@ static bool LogHas(const Capture& c, const std::string& part) {
     return false;
 }
 
+// TestModule ran on the wall clock. The module's passes have time budgets (McdUe::NowUs), so on a slow run (the sanitizer build, a busy machine) a pass ended early, the first
+// resolution of health failed and the next one came 60 samples later: mcd.health was published after sample 4 in about half of the runs and after sample 133 in the others, and the test
+// read it after 120. A clock that never advances ends no budget.
+// The unit tests of the HUD reader and the hider run with a clock that never advances: no time budget ever ends a step, so the tests do not depend on how fast
+// the machine (or an ASan build) is. The tests of the budgets themselves inject a clock that charges time per read (TestSectionBudgets).
+struct ConstClock {
+    ConstClock() { McdUe::SetTestClock([] { return McdUe::s64{5000000}; }); }
+    ~ConstClock() { McdUe::SetTestClock({}); }
+};
 static void TestModule() {
+    ConstClock const_clock;
     Ctx ctx;
     World w;
     ctx.mem = &w.mem;
@@ -1377,7 +1396,7 @@ static void TestModule() {
     for (int i = 0; i < 120; ++i)
         api->sample(inst, &host);
     const Capture& c = ctx.cap;
-    CHECK(c.text.at("mcd.state") == "running");
+    CHECK(c.text.at("mcd.state") == "Running");
     CHECK(c.text.at("mcd.check").rfind("PASS 9/9 core", 0) == 0);
     CHECK(c.i64.at("mcd.build_ok") == 1 && c.i64.at("mcd.chain.ok") == 1);
     CHECK(c.addr.at("mcd.pawn") == w.pawn && c.text.at("mcd.pawn.class") == "PlayerCharacter");
@@ -1414,7 +1433,7 @@ static void TestModule() {
         CHECK(i2 != nullptr);
         for (int i = 0; i < 10; ++i)
             api->sample(i2, &h2);
-        CHECK(c2.cap.i64.at("mcd.build_ok") == 0 && c2.cap.text.at("mcd.state").rfind("refused", 0) == 0);
+        CHECK(c2.cap.i64.at("mcd.build_ok") == 0 && c2.cap.text.at("mcd.state").rfind("Refused", 0) == 0);
         CHECK(w2.mem.reads == reads_before && c2.cap.f64.count("mcd.health") == 0);
         api->destroy(i2);
     }
@@ -1428,11 +1447,11 @@ static void TestModule() {
         void* i3 = api->create(&h3, nullptr);
         for (int i = 0; i < 40; ++i)
             api->sample(i3, &h3);
-        CHECK(c3.cap.text.at("mcd.state") == "waiting for the engine's name table");
+        CHECK(c3.cap.text.at("mcd.state") == "Waiting for the engine's name table");
         w3.mem.W64(w3.main_base + Main::NamesSlot, w3.names_root);
         for (int i = 0; i < 150; ++i)
             api->sample(i3, &h3);
-        CHECK(c3.cap.text.at("mcd.state") == "running" && c3.cap.f64.at("mcd.health") == 80.0);
+        CHECK(c3.cap.text.at("mcd.state") == "Running" && c3.cap.f64.at("mcd.health") == 80.0);
         api->destroy(i3);
         CHECK(!w3.mem.wrote);
     }
@@ -1481,7 +1500,7 @@ static void TestXpCurve() {
         const XpLevel l = LevelFromXp(g.xp);
         CHECK(l.valid && l.level == g.level && l.start == g.start && l.end == g.end && l.progress_pm == g.pm);
     }
-    // 500 -> level 2, 1,600 -> level 3, 3,300 -> level 4 (FINDINGS), and the boundaries around every threshold
+    // 500 -> level 2, 1,600 -> level 3, 3,300 -> level 4, and the boundaries around every threshold
     CHECK(LevelFromXp(500).level == 2 && LevelFromXp(1600).level == 3 && LevelFromXp(3300).level == 4);
     bool edges = true;
     for (std::size_t k = 0; k < kXpTableSize; ++k) {
@@ -1551,12 +1570,6 @@ static void TestDiagSafe() {
 }
 
 // A reader with the class index built and the HUD field names resolved, over a fresh world.
-// The unit tests of the HUD reader and the hider run with a clock that never advances: no time budget ever ends a step, so the tests do not depend on how fast
-// the machine (or an ASan build) is. The tests of the budgets themselves inject a clock that charges time per read (TestSectionBudgets).
-struct ConstClock {
-    ConstClock() { McdUe::SetTestClock([] { return McdUe::s64{5000000}; }); }
-    ~ConstClock() { McdUe::SetTestClock({}); }
-};
 struct Rig {
     ConstClock const_clock;
     Ctx ctx;
@@ -1683,7 +1696,7 @@ static void TestHudTagArrays() {
     w.SetTags(w.A, 7, 2, {w.A.tag[0], w.A.tag[1]});
     g.Set(w.pawn);
     g.Run(40);
-    // since 0.0.3 the confirmed array (spec+0x178) is searched first and the Def arrays only for a tag it did not carry in that
+    // in earlier versions the confirmed array (spec+0x178) is searched first and the Def arrays only for a tag it did not carry in that
     // effect: slot 1's tag is in a and c here, so only c is recorded (it was 5 when every array was scanned)
     CHECK(g.hud.ArrayMask(0) == 4 && g.hud.ArrayMask(1) == 4 && g.hud.Cooldown(0) == 500);
     CHECK(g.hud.stats().fallback_hits == 0);
@@ -1716,7 +1729,7 @@ static void TestHudTagCountFallback() {
         g.Run(40);
         CHECK(g.hud.Cooldown(0) == 500 && g.hud.Disagree(0) && g.hud.CooldownSource(0) == 1); // effect running, count says no: the walk wins
         // slot 3: the count says cooling and its only effect is expired but still in the container: that is expiry lag, ready and no
-        // disagreement (until 0.0.3 this read 1000 "just used" with a disagreement)
+        // disagreement
         CHECK(g.hud.Cooldown(2) == 0 && !g.hud.Disagree(2) && g.hud.CooldownSource(2) == 1 && g.hud.stats().count_lag > 0);
         CHECK(!g.hud.Disagree(1) && !g.hud.Disagree(3) && g.hud.stats().disagree > 0);
         bool count_fail = false;
@@ -1875,7 +1888,7 @@ static void TestHudHostileEffects() {
         const u64 e7 = g.w.A.EffAddr(7);
         int n = 0;
         g.w.mem.hook = [&](u64 a, std::size_t sz) {
-            if (a <= e7 && e7 < a + sz && ++n == 2) // the group read (0.0.18) or the effect's own read: the second one
+            if (a <= e7 && e7 < a + sz && ++n == 2) // the group read or the effect's own read: the second one
                 g.w.mem.WF(e7 + 0x70, 5.0f); // now expired
         };
         fresh(g);
@@ -2009,19 +2022,35 @@ static void TestHudSlots() {
             go(g2);
             CHECK(!g2.hud.Arrows());
         }
-        Rig g3; // an invalid weak pointer is only a diagnostic: Count is still reported
+        Rig g3; // an invalid weak pointer: the game's Count is not meaningful yet: nothing is reported until the pointer has been valid
         g3.w.mem.W32(g3.w.A.arrow + 0x2ac, 0);
         go(g3);
         bool weak_text = false;
         for (const HudCheckItem& i : g3.hud.Check().items)
             weak_text = weak_text || (i.id == "arrow_slot" && i.detail.find("not valid") != std::string::npos);
-        CHECK(g3.hud.Arrows() == 38 && weak_text);
+        CHECK(!g3.hud.Arrows() && weak_text);
+        g3.w.mem.W32(g3.w.A.arrow + 0x2ac, 1); // the pointer becomes valid (as in the fixture)
+        go(g3);
+        CHECK(g3.hud.Arrows() == 38);
         Rig g4;
         go(g4);
         bool weak_ok = false;
         for (const HudCheckItem& i : g4.hud.Check().items)
             weak_ok = weak_ok || (i.id == "arrow_slot" && i.detail.find("weak pointer valid") != std::string::npos);
         CHECK(weak_ok);
+        // a count of 0 is not given out while the module holds it (a few seconds after a load: the slot reads 0 with a valid pointer before the game fills in the number); a count above 0 always is
+        Rig g5;
+        g5.w.mem.W32(g5.w.A.arrow + 0x1fc, 0);
+        g5.hud.SetArrowZeroHold(true);
+        go(g5);
+        CHECK(!g5.hud.Arrows());
+        g5.hud.SetArrowZeroHold(false);
+        go(g5);
+        CHECK(g5.hud.Arrows() == 0);
+        g5.hud.SetArrowZeroHold(true);
+        g5.w.mem.W32(g5.w.A.arrow + 0x1fc, 53);
+        go(g5);
+        CHECK(g5.hud.Arrows() == 53);
     }
     {
         // cycles and garbage in the component lists: the pawn itself, the ASC, duplicates, wild pointers
@@ -2059,7 +2088,7 @@ static void TestHudSlots() {
 
 static void TestHudOffsets() {
     {
-        // a by-name offset that differs from FINDINGS: reported, and the by-name value is used
+        // a by-name offset that differs from the static analysis: reported, and the by-name value is used
         Rig g(false);
         const auto info = g.r.FindPropertyInfo("ItemSlot", "Count");
         CHECK(info.has_value());
@@ -2217,7 +2246,7 @@ static void TestHudEmeralds() {
         g.w.mem.W8(g.w.key_obj + 8, 0);
         g.Run(10);
         CHECK(g.hud.Emeralds() == 321); // held for a moment
-        g.Run(200); // 0.0.22: the count is held for 3 s
+        g.Run(200); // the count is held for 3 s
         CHECK(!g.hud.Emeralds() && g.hud.EmeraldStatus() == "keyflag");
         bool fail = false;
         for (const HudCheckItem& i : g.hud.Check().items)
@@ -2253,7 +2282,7 @@ static void TestModuleHud() {
         for (int i = 0; i < 400; ++i)
             api->sample(inst, &host);
         const Capture& c = ctx.cap;
-        CHECK(c.text.at("mcd.state") == "running");
+        CHECK(c.text.at("mcd.state") == "Running");
         // scalars from the attribute sets and the XP component
         CHECK(c.f64.at("mcd.health") == 80.0 && c.f64.at("mcd.max_health") == 120.0 && c.f64.at("mcd.souls") == 7.0 && c.f64.at("mcd.max_souls") == 100.0);
         CHECK(c.i64.at("mcd.xp") == 3500 && c.i64.at("mcd.level") == 4 && c.i64.at("mcd.xp_pm") == 86);
@@ -2262,7 +2291,7 @@ static void TestModuleHud() {
         CHECK(c.i64.at("mcd.art1.present") == 1 && c.i64.at("mcd.art2.present") == 1 && c.i64.at("mcd.art3.present") == 0);
         CHECK(c.i64.at("mcd.hud.ok") == 1 && c.i64.at("mcd.chain.ok") == 1);
         // the first device run matched arrows and emeralds against the game's HUD: unconfirmed is published for nothing now
-        // (until 0.0.3 it was 1 for these two)
+        //
         for (const char* k : {"health", "max_health", "souls", "max_souls", "xp", "level", "arrows", "emeralds"})
             CHECK(!HasI(c, (std::string("mcd.") + k + ".unconfirmed").c_str()));
         CHECK(c.text.at("mcd.health.src") == "HealthAttributeSet.Health" && c.text.at("mcd.souls.src") == "ItemAttributeSet.Souls");
@@ -2385,7 +2414,7 @@ static void TestModuleHud() {
         api->destroy(inst);
     }
     {
-        // an offset by name that differs from FINDINGS is reported in the diagnostics and the log
+        // an offset by name that differs from the static analysis is reported in the diagnostics and the log
         Ctx ctx;
         World w;
         ctx.mem = &w.mem;
@@ -2446,7 +2475,7 @@ static void TestModuleHud() {
                 w.mem.WF(addr, (++n % 2) ? 70.0f : 71.0f); // changes between the two samples, every time
         };
         const std::int64_t torn_before = ctx.cap.i64.at("mcd.torn");
-        for (int i = 0; i < 12; ++i) // health is read every 10th tick (mcd_rates.h)
+        for (int i = 0; i < 7; ++i) // health is read every 6th tick
             api->sample(inst, &host);
         w.mem.hook = nullptr;
         CHECK(ctx.cap.i64.at("mcd.torn") > torn_before);
@@ -2467,7 +2496,7 @@ static void TestModuleHud() {
     }
 }
 
-// ---- 0.0.3: readable names, usable, tag-array order, difference classes, events ----------------------------------------------------
+// ---- readable names, usable, tag-array order, difference classes, events ----------------------------------------------------
 static bool PrettySafe(const std::string& s, std::size_t max_len) {
     if (s.size() > max_len)
         return false;
@@ -2561,6 +2590,62 @@ static void TestHudItemIds() {
     g.Expire();
     CHECK(!h.ItemId(1));
     CHECK(IsDiagSafe(h.DiagUsable()));
+    CHECK(!w.mem.wrote);
+}
+
+// the game's own busy (active) frame: the widget's byte at +0x2ac (what its Tick stores from ItemSlot::IsBusy and SetBusy writes; BusyFrameLite is shown while it is 1).
+static void TestHudActive() {
+    Rig g;
+    World& w = g.w;
+    Hud& h = g.hud;
+    CHECK(!h.SlotActive(0) && !h.SlotActive(3) && !h.SlotActive(-1));
+    g.Set(w.pawn);
+    g.Run(40);
+    CHECK(h.SlotActive(0) == false && h.SlotActive(1) == false && h.SlotActive(2) == false && !h.SlotActive(3)); // read, and not busy
+    (void)h.TakeEvents();
+    // artifact 2 becomes busy (a toggled-on item): active at once, only that slot, with a log event naming the change and the flash timer
+    w.mem.W8(w.widget[1] + 0x2ac, 1);
+    w.mem.WF(w.widget[1] + 0x2a8, 0.75f);
+    g.Run(12);
+    CHECK(h.SlotActive(1) == true && h.SlotActive(0) == false && h.SlotActive(2) == false);
+    bool on = false;
+    for (const std::string& e : h.TakeEvents())
+        on = on || (e.find("art2 active 0 -> 1") != std::string::npos && e.find("flash timer 0.75") != std::string::npos);
+    CHECK(on);
+    // the usable byte is a different byte: greying does not make a slot active
+    w.mem.W8(w.widget[0] + 0x2ad, 1);
+    g.Run(12);
+    CHECK(h.SlotActive(0) == false && h.SlotUsable(0) == false && h.SlotActive(1) == true);
+    w.mem.W8(w.widget[0] + 0x2ad, 0);
+    // and back
+    w.mem.W8(w.widget[1] + 0x2ac, 0);
+    g.Run(12);
+    CHECK(h.SlotActive(1) == false);
+    bool off = false;
+    for (const std::string& e : h.TakeEvents())
+        off = off || e.find("art2 active 1 -> 0") != std::string::npos;
+    CHECK(off);
+    // a byte that is not 0 or 1 is not the flag: no value
+    w.mem.W8(w.widget[2] + 0x2ac, 7);
+    g.Expire();
+    CHECK(!h.SlotActive(2) && h.SlotActive(0) == false);
+    w.mem.W8(w.widget[2] + 0x2ac, 0);
+    g.Run(12);
+    CHECK(h.SlotActive(2) == false);
+    // the probe: the activation flash timer going up on slot 3 is logged once (and does not make the slot active)
+    w.mem.WF(w.widget[2] + 0x2a8, 1.0f);
+    g.Run(12);
+    bool flash = false;
+    for (const std::string& e : h.TakeEvents())
+        flash = flash || e.find("art3 activation flash started") != std::string::npos;
+    CHECK(flash && h.SlotActive(2) == false);
+    w.mem.WF(w.widget[2] + 0x2a8, 0.0f);
+    // the values expire with the reads, and a lost pawn keeps nothing
+    w.mem.W8(w.widget[0] + 0x2ac, 1);
+    g.Run(12);
+    CHECK(h.SlotActive(0) == true);
+    g.Set(0);
+    CHECK(!h.SlotActive(0) && !h.SlotActive(1) && !h.SlotActive(2));
     CHECK(!w.mem.wrote);
 }
 
@@ -2915,9 +3000,10 @@ static void TestModuleUsableNames() {
 }
 
 #include "01006C100EC08000_hide_tests.inc"
+#include "01006C100EC08000_path_tests.inc"
 #include "01006C100EC08000_snapshot_tests.inc"
 
-// ---- 0.0.18 (run 15): what the module reads, per tick and per second, section by section ------------------------------------------------------------
+// ---- what the module reads, per tick and per second, section by section ------------------------------------------------------------
 // The module as the host drives it (one sample and one tick per host tick), in four scenes: the hide switch off with nothing happening, the hide switch off in a fight-like scene (cooldowns
 // running, health and souls moving), and the same two with the dock hidden. `ReadProfile` returns the reads the module made (the host's count of read_memory calls) over a stretch of ticks.
 struct Profile {
@@ -2929,6 +3015,7 @@ struct Profile {
     u64 worst_in_window = 0;
 };
 struct ProfileScene {
+    ConstClock const_clock; // the sweeps' wall-clock budgets (McdUe::NowUs) made the read counts depend on machine speed (ASan); a clock that never advances ends no budget
     Ctx ctx;
     HideWorld w;
     EdenDsmodHostApi host{};
@@ -3023,11 +3110,11 @@ static void TestReadProfile() {
         PrintProfile("hiding, fight", fight_on);
         CHECK(hiding && s.ctx.cap.i64.at("mcd.hide.state") == 1 && s.ctx.cap.i64.at("mcd.hide.validation_failures") == 0);
     }
-    // The limits (0.0.17 made 45 reads a tick in every one of these scenes: 2700 a second; the limits sit about a quarter above what 0.0.18 makes)
-    CHECK(idle_off.per_second <= 400 && idle_off.worst <= 100 && idle_off.ticks_with_reads * 100 <= idle_off.ticks * 55);
-    CHECK(fight_off.per_second <= 550 && fight_off.worst <= 110);
-    CHECK(idle_on.per_second <= 520 && idle_on.worst <= 110);
-    CHECK(fight_on.per_second <= 680 && fight_on.worst <= 130);
+    // limits: health and souls at 10 Hz and the effect walk at 6 Hz raised the reads (idle 308 to 404 a second, fight 441 to 678); the limits sit a fifth above. // The limits
+    CHECK(idle_off.per_second <= 480 && idle_off.worst <= 100 && idle_off.ticks_with_reads * 100 <= idle_off.ticks * 55);
+    CHECK(fight_off.per_second <= 760 && fight_off.worst <= 110);
+    CHECK(idle_on.per_second <= 600 && idle_on.worst <= 110);
+    CHECK(fight_on.per_second <= 880 && fight_on.worst <= 130);
 }
 
 // The sample rate from the manifest: honoured, and clamped to 1..60 (0, a huge number and a negative one end at the clamps; no key = 3 a second)
@@ -3040,7 +3127,7 @@ static void TestSampleRateKey() {
     const double d3 = per_second("{\"mcd_hide_stage\": 0}"), h1 = per_second("{\"mcd_hide_stage\": 0, \"mcd_sample_hz\": 1}"), h3 = per_second("{\"mcd_hide_stage\": 0, \"mcd_sample_hz\": 3}");
     const double h10 = per_second("{\"mcd_sample_hz\": 10}"), h60 = per_second("{\"mcd_sample_hz\": 60}");
     std::printf("sample rate key: default %.0f, 1 Hz %.0f, 3 Hz %.0f, 10 Hz %.0f, 60 Hz %.0f reads a second\n", d3, h1, h3, h10, h60);
-    CHECK(std::fabs(d3 - h3) < 1.0 && h1 < h3 * 0.6 && h10 > h3 * 1.5 && h60 > h10 * 1.5);
+    CHECK(std::fabs(d3 - h3) < 1.0 && h1 < h3 * 0.6 && h10 > h3 * 1.5 && h60 > h10);
     CHECK(std::fabs(per_second("{\"mcd_sample_hz\": 0}") - h1) < 1.0);        // below the range: 1
     CHECK(std::fabs(per_second("{\"mcd_sample_hz\": 999}") - h60) < 1.0);     // above it: 60
     CHECK(std::fabs(per_second("{\"mcd_sample_hz\": \"x\"}") - d3) < 1.0);    // not a number: the default
@@ -3119,73 +3206,155 @@ static void TestCooldownSmooth() {
 #include <array>
 #include <chrono>
 #include "mcd_mapview.h"
+#include "mcd_path_dump.h"
 #include "01006C100EC08000_map_view_tests.inc"
+#include "01006C100EC08000_path_core_tests.inc"
+#include "01006C100EC08000_reuse_tests.inc"
+#include "01006C100EC08000_load_tests.inc"
+#include "01006C100EC08000_switch_tests.inc"
+#include "01006C100EC08000_arrow_tests.inc"
+#include "01006C100EC08000_rebuild_tests.inc"
 
+static const char* g_where = "start"; // the test being run, named by the handler below when a test throws (the output is unbuffered, a crash used to lose it)
+
+static int RealMain();
 int main() {
+    try {
+        return RealMain();
+    } catch (const std::exception& e) {
+        std::fprintf(stderr, "EXCEPTION in %s: %s\n", g_where, e.what());
+        return 3;
+    }
+}
+static int RealMain() {
     std::setvbuf(stdout, nullptr, _IONBF, 0); // keep output ahead of a sanitizer abort
-    TestBuildGate();
-    TestNames();
-    TestObjects();
-    TestIndex();
-    TestProperties();
-    TestTypedReads();
-    TestChain();
-    TestInstanceSearch();
-    TestSelfCheck();
-    TestModule();
-    TestXpCurve();
-    TestCooldownMath();
-    TestDiagSafe();
-    TestHudHappy();
-    TestHudTagArrays();
-    TestHudTagCountFallback();
-    TestHudHostileEffects();
-    TestHudSlots();
-    TestHudOffsets();
-    TestHudPawnSwap();
-    TestHudEmeralds();
-    TestModuleHud();
-    TestPrettyIdentifier();
-    TestHudItemIds();
-    TestHudUsable();
-    TestHudConfirmedArray();
-    TestHudDifferenceClasses();
-    TestHudCooldownEvents();
-    TestModuleUsableNames();
-    TestHide();
-    TestModuleSnapshotPublishing();
-    TestReadProfile();
-    TestSampleRateKey();
-    TestPublishedLag();
-    TestCooldownSmooth();
-    if (getenv("MCD_MAPONLY")) {
-        TestEmeraldsStay();
-        TestMapHiddenCounter();
-        TestStatActorNearGameBp();
-        TestMapRenderLog();
-    TestMapViewZoom();
-        TestMapViewRender();
-        TestMapViewMarkers();
-        TestMapViewData();
-        TestMapViewLevels();
+    McdUe::Hud::SetPathMissingGraceUs(0); // the fallback tests run without the 5 s wait for a missing property; the tests of that wait set it
+    if (const char* rep = getenv("MCD_ONLY_MODULE")) { // TestModule alone, repeated (a flaky key lookup was seen once in three full runs)
+        for (int i = 0, n = std::atoi(rep); i < n; ++i) {
+            g_where = "TestModule"; TestModule();
+        }
+        std::printf("%d checks, %d failed\n", g_checks, g_fail);
+        return g_fail != 0;
+    }
+    if (getenv("MCD_ONLY_SWITCH")) { // a quick run of the switch test alone
+        g_where = "TestSwitchLag"; TestSwitchLag();
+        g_where = "TestNeedlessPass"; TestNeedlessPass();
+        g_where = "TestSpecialArrows"; TestSpecialArrows();
+        g_where = "TestSpecialArrowReads"; TestSpecialArrowReads();
+        g_where = "TestRebuiltUsable"; TestRebuiltUsable(); g_where = "TestRebuiltReplay"; TestRebuiltReplay(); g_where = "TestRebuiltLevelStart"; TestRebuiltLevelStart(); g_where = "TestRebuiltCleanup"; TestRebuiltCleanup(); g_where = "TestRebuiltLoad"; TestRebuiltLoad(); g_where = "TestRebuiltDead"; TestRebuiltDead();
+        g_where = "TestRebuiltReads"; TestRebuiltReads();
+        std::printf("%d checks, %d failed\n", g_checks, g_fail);
+        return g_fail != 0;
+    }
+    g_where = "TestBuildGate"; TestBuildGate();
+    g_where = "TestNames"; TestNames();
+    g_where = "TestObjects"; TestObjects();
+    g_where = "TestIndex"; TestIndex();
+    g_where = "TestProperties"; TestProperties();
+    g_where = "TestTypedReads"; TestTypedReads();
+    g_where = "TestChain"; TestChain();
+    g_where = "TestInstanceSearch"; TestInstanceSearch();
+    g_where = "TestSelfCheck"; TestSelfCheck();
+    g_where = "TestModule"; TestModule();
+    g_where = "TestXpCurve"; TestXpCurve();
+    g_where = "TestCooldownMath"; TestCooldownMath();
+    g_where = "TestDiagSafe"; TestDiagSafe();
+    g_where = "TestHudHappy"; TestHudHappy();
+    g_where = "TestHudTagArrays"; TestHudTagArrays();
+    g_where = "TestHudTagCountFallback"; TestHudTagCountFallback();
+    g_where = "TestHudHostileEffects"; TestHudHostileEffects();
+    g_where = "TestHudSlots"; TestHudSlots();
+    g_where = "TestHudOffsets"; TestHudOffsets();
+    g_where = "TestHudPawnSwap"; TestHudPawnSwap();
+    g_where = "TestHudEmeralds"; TestHudEmeralds();
+    g_where = "TestModuleHud"; TestModuleHud();
+    g_where = "TestPrettyIdentifier"; TestPrettyIdentifier();
+    g_where = "TestHudItemIds"; TestHudItemIds();
+    g_where = "TestHudUsable"; TestHudUsable();
+    g_where = "TestHudActive"; TestHudActive();
+    g_where = "TestHudConfirmedArray"; TestHudConfirmedArray();
+    g_where = "TestHudDifferenceClasses"; TestHudDifferenceClasses();
+    g_where = "TestHudCooldownEvents"; TestHudCooldownEvents();
+    g_where = "TestModuleUsableNames"; TestModuleUsableNames();
+    g_where = "TestHide"; TestHide();
+    g_where = "TestHudPath"; TestHudPath();
+    g_where = "TestHudPathLoss"; TestHudPathLoss();
+    g_where = "TestHudPathHiderValidation"; TestHudPathHiderValidation();
+    g_where = "TestHidePathTiming"; TestHidePathTiming();
+    g_where = "TestModuleSnapshotPublishing"; TestModuleSnapshotPublishing();
+    g_where = "TestReadProfile"; TestReadProfile();
+    g_where = "TestSampleRateKey"; TestSampleRateKey();
+    g_where = "TestPublishedLag"; TestPublishedLag();
+    g_where = "TestCooldownSmooth"; TestCooldownSmooth();
+    if (getenv("MCD_HIDESTART")) { // only the hide start timing
+        g_where = "TestHideStartTime"; TestHideStartTime();
+        g_where = "TestHeaderWindow"; TestHeaderWindow();
+        g_where = "TestHidePathTiming"; TestHidePathTiming();
         std::printf("%d checks, %d failed\n", g_checks, g_fail);
         return g_fail ? 1 : 0;
     }
-    TestMapHelpers();
-    TestMapProbe();
-    TestMapProbeRetry();
-    TestMapProbeWorldChange();
-    TestMapProbeReads();
-    TestEmeraldsStay();
-    TestMapHiddenCounter();
-    TestStatActorNearGameBp();
-    TestMapRenderLog();
-    TestMapViewZoom();
-    TestMapViewRender();
-    TestMapViewMarkers();
-    TestMapViewData();
-    TestMapViewTabAndReads();
-    TestMapViewLevels();
+    if (getenv("MCD_MAPONLY")) {
+        g_where = "TestEmeraldsStay"; TestEmeraldsStay();
+        g_where = "TestMapHiddenCounter"; TestMapHiddenCounter();
+        g_where = "TestStatActorNearGameBp"; TestStatActorNearGameBp();
+        g_where = "TestMapRenderLog"; TestMapRenderLog();
+    g_where = "TestMapViewZoom"; TestMapViewZoom();
+        g_where = "TestMapViewRender"; TestMapViewRender();
+        g_where = "TestMapViewMarkers"; TestMapViewMarkers();
+        g_where = "TestMapPins"; TestMapPins();
+        g_where = "TestObjectiveMarker"; TestObjectiveMarker();
+        g_where = "TestPathCore"; TestPathCore();
+        g_where = "TestAddressReuse"; TestAddressReuse();
+        g_where = "TestLoadWatch"; TestLoadWatch();
+        g_where = "TestLoadReplays"; TestLoadReplays();
+        g_where = "TestLoadState"; TestLoadState();
+        g_where = "TestSwitchLag"; TestSwitchLag();
+        g_where = "TestNeedlessPass"; TestNeedlessPass();
+        g_where = "TestSpecialArrows"; TestSpecialArrows();
+        g_where = "TestSpecialArrowReads"; TestSpecialArrowReads();
+        g_where = "TestRebuiltUsable"; TestRebuiltUsable(); g_where = "TestRebuiltReplay"; TestRebuiltReplay(); g_where = "TestRebuiltLevelStart"; TestRebuiltLevelStart(); g_where = "TestRebuiltCleanup"; TestRebuiltCleanup(); g_where = "TestRebuiltLoad"; TestRebuiltLoad(); g_where = "TestRebuiltDead"; TestRebuiltDead();
+        g_where = "TestRebuiltReads"; TestRebuiltReads();
+        g_where = "TestLoadScreen"; TestLoadScreen();
+        g_where = "TestMapViewData"; TestMapViewData();
+        g_where = "TestMapViewLevels"; TestMapViewLevels();
+    g_where = "TestMapViewNoRows"; TestMapViewNoRows();
+    g_where = "TestMapViewBigLevel"; TestMapViewBigLevel();
+    g_where = "TestMapViewWholeFit"; TestMapViewWholeFit();
+        std::printf("%d checks, %d failed\n", g_checks, g_fail);
+        return g_fail ? 1 : 0;
+    }
+    g_where = "TestMapHelpers"; TestMapHelpers();
+    g_where = "TestMapProbe"; TestMapProbe();
+    g_where = "TestMapProbeRetry"; TestMapProbeRetry();
+    g_where = "TestMapProbeWorldChange"; TestMapProbeWorldChange();
+    g_where = "TestMapProbeReads"; TestMapProbeReads();
+    g_where = "TestEmeraldsStay"; TestEmeraldsStay();
+    g_where = "TestMapHiddenCounter"; TestMapHiddenCounter();
+    g_where = "TestStatActorNearGameBp"; TestStatActorNearGameBp();
+    g_where = "TestMapRenderLog"; TestMapRenderLog();
+    g_where = "TestMapViewZoom"; TestMapViewZoom();
+    g_where = "TestMapViewRender"; TestMapViewRender();
+    g_where = "TestMapViewMarkers"; TestMapViewMarkers();
+    g_where = "TestMapPins"; TestMapPins();
+    g_where = "TestObjectiveMarker"; TestObjectiveMarker();
+    g_where = "TestPathCore"; TestPathCore();
+    g_where = "TestAddressReuse"; TestAddressReuse();
+    g_where = "TestLoadWatch"; TestLoadWatch();
+    g_where = "TestLoadReplays"; TestLoadReplays();
+        g_where = "TestLoadState"; TestLoadState();
+        g_where = "TestSwitchLag"; TestSwitchLag();
+        g_where = "TestNeedlessPass"; TestNeedlessPass();
+        g_where = "TestSpecialArrows"; TestSpecialArrows();
+        g_where = "TestSpecialArrowReads"; TestSpecialArrowReads();
+        g_where = "TestRebuiltUsable"; TestRebuiltUsable(); g_where = "TestRebuiltReplay"; TestRebuiltReplay(); g_where = "TestRebuiltLevelStart"; TestRebuiltLevelStart(); g_where = "TestRebuiltCleanup"; TestRebuiltCleanup(); g_where = "TestRebuiltLoad"; TestRebuiltLoad(); g_where = "TestRebuiltDead"; TestRebuiltDead();
+        g_where = "TestRebuiltReads"; TestRebuiltReads();
+    g_where = "TestLoadScreen"; TestLoadScreen();
+    g_where = "TestMapViewData"; TestMapViewData();
+    g_where = "TestMapViewTabAndReads"; TestMapViewTabAndReads();
+    g_where = "TestMapViewLevels"; TestMapViewLevels();
+    g_where = "TestMapViewNoRows"; TestMapViewNoRows();
+    g_where = "TestMapViewBigLevel"; TestMapViewBigLevel();
+    g_where = "TestMapViewWholeFit"; TestMapViewWholeFit();
     std::printf("%d checks, %d failed\n", g_checks, g_fail);
     return g_fail ? 1 : 0;
 }

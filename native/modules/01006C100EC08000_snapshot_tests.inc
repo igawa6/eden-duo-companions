@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// 0.0.7: the module against a host that behaves like the real one in the one way that hid the 0.0.6 defects: it clears its snapshot of
+// the module against a host that behaves like the real one in the one way that hid the earlier defects: it clears its snapshot of
 // published values before every tick (mod_runtime.cpp), so a value counts only if it was published in THAT call pair (sample, then tick).
 // The Capture used by the other module tests keeps every value ever published, which is why they passed while the device showed no icons,
-// no names and no art diagnostics. Included by test_mcd_ue.cpp.
+// no names and no art diagnostics. Included by 01006C100EC08000_test.cpp.
 #include "01006C100EC08000_art_fixtures.h"
 #include "core/mods/dsmod_module_extensions.h"
 

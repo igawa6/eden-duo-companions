@@ -11,6 +11,7 @@
 //   module:mcd:crop:<path>:<x>:<y>:<w>:<h>[:<outw>:<outh>]                          a rectangle of mip 0 (box-resampled to outw x outh when given)
 //   module:mcd:icon:<normalised item id>:<N>                                        the item's icon, N x N (4..256)
 //   module:mcd:fontpage:<p>                                                         page p of the UI font atlas (RGBA, white, coverage in alpha)
+//   module:mcd:title:<0..2>                                                         a page title in MinecraftTen (0 MINECRAFT DUNGEONS, 1 MAP, 2 DIAGNOSTICS) on a fixed transparent canvas, white, coverage in alpha
 // Any of the four may end in ":g<percent>" (1..100): the image is made grey (Rec. 601 luma) and multiplied by percent / 100, alpha kept.
 //   Every image is served at the exact size the page draws it (the resize happens here, box filter in premultiplied alpha), so the
 //   page's nearest-neighbour blit is 1:1.
@@ -69,7 +70,7 @@ public:
     std::string IndexReport() const; // "paks 5 ok 0 failed, entries 3112, icons 1087" (takes the lock)
     // The same numbers without a lock (for the sampling thread).
     std::atomic<std::uint32_t> n_paks_ok{0}, n_paks_failed{0}, n_entries{0}, n_icons{0};
-    // 0.0.7: how long the work took (milliseconds, 0 = not done yet): the first index (the update's paks), the base game's paks, the font.
+    // how long the work took (milliseconds, 0 = not done yet): the first index (the update's paks), the base game's paks, the font.
     std::atomic<std::uint32_t> index_ms{0}, base_ms{0}, font_ms{0};
     bool FontReady() const { return font_ready_.load(std::memory_order_acquire); }
 
@@ -98,6 +99,15 @@ public:
 
     // The UI font (built once, shared). Null when the font could not be read or parsed.
     std::shared_ptr<const FontAtlas> Font();
+    // which face Font() settled on ("NotoSans-Bold (smooth, capital 40 px)", with a note when an earlier choice was missing or unusable); empty until then.
+    std::string FontFace() const;
+    // the page titles in MinecraftTen as module images (id 0 MINECRAFT DUNGEONS, 1 MAP, 2 DIAGNOSTICS): white coverage on a fixed canvas, tinted by the page.
+    static constexpr int kTitles = 4;
+    static bool TitleSize(int id, std::uint32_t& w, std::uint32_t& h);
+    static bool TitleSpecOf(int id, const char*& text, int& atlas_px); // what a title asks of the rasteriser (the art test measures the result against it)
+    bool Title(int id, Image& out);
+    // True when the index holds MinecraftTen (so the titles can be made); no pak I/O.
+    bool TitleFontPresent() const;
     // Page p of the font atlas as RGBA8.
     bool FontPage(std::uint32_t page, Image& out);
 
@@ -105,7 +115,7 @@ public:
 
     // counters (diagnostics)
     std::atomic<std::uint32_t> images_served{0}, images_failed{0};
-    // by kind of key (0.0.7): item icons and font pages (the rest is the HUD art: tex / crop keys)
+    // by kind of key: item icons and font pages (the rest is the HUD art: tex / crop keys)
     std::atomic<std::uint32_t> served_icons{0}, failed_icons{0}, served_fontpages{0}, failed_fontpages{0};
 
 private:
@@ -123,6 +133,7 @@ private:
     std::atomic<bool> ready_{false};
     std::shared_ptr<const FontAtlas> font_;
     std::atomic<bool> font_ready_{false};
+    std::string font_face_;
     std::atomic<bool> hud_art_{false};
     bool HasLocked(const std::string& texture) const; // mu_ held
 };

@@ -34,6 +34,7 @@ struct FontAtlas {
     static constexpr std::uint32_t kMaxPages = 8;
     std::uint32_t line_height{};  // capital height in atlas pixels
     std::uint32_t first_codepoint{kFirstCodepoint};
+    bool smooth{};                // rasterised as a smooth (anti-aliased) face on request, not by the pixel-grid guess
     int px_per_design_px{};       // N (0: the face is not a pixel font, glyphs are anti-aliased at the capital height)
     int design_unit{};            // font units per design pixel (0: not a pixel font)
     std::vector<AtlasGlyph> glyphs;                // dense: codepoint = first_codepoint + index; absent glyphs have w = h = 0
@@ -47,7 +48,9 @@ bool ValidateSfnt(const std::uint8_t* data, std::size_t n);
 
 // Rasterises ASCII, Latin-1, Latin Extended-A, general punctuation and a few symbols. `atlas_px` is the atlas pixels per design
 // pixel for a pixel font (default 2) or the capital height for another face. False when the file is not a usable Latin font.
-bool RasteriseFont(const std::uint8_t* data, std::size_t n, FontAtlas& out, int atlas_px = 2, std::string* why = nullptr);
+// `smooth` says the face is NOT a pixel font whatever its capital H measures: the pixel-grid guess (the gcd of the capital's size) misreads some smooth faces (NotoSans-Regular's
+// capital H gives a gcd of 86 and passes for a 17-pixel grid); a smooth face is drawn anti-aliased at a capital height of atlas_px (clamped 8..64).
+bool RasteriseFont(const std::uint8_t* data, std::size_t n, FontAtlas& out, int atlas_px = 2, std::string* why = nullptr, bool smooth = false);
 
 // One page as RGBA8: white, coverage in alpha, kPageW x kPageH.
 void PageToRgba(const FontAtlas& a, std::uint32_t page, std::vector<std::uint8_t>& rgba);

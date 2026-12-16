@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The dock hider (see mcd_hide.h). Everything that writes game memory is in this file, and only HudHider::Store calls the host's
-// write_memory. A grep of the module's sources for that name finds this one call (test_mcd_ue.cpp checks it).
+// write_memory. A grep of the module's sources for that name finds this one call (01006C100EC08000_test.cpp checks it).
 #include "mcd_hide.h"
 
 #include <algorithm>
@@ -29,10 +29,11 @@ u64 Le64(const u8* p) {
 }
 
 constexpr s64 kSeedBudgetUs = 700;              // one sample step of the seeded selection (a clock check before every node)
+constexpr u64 kAnchorSettle = 12;               // samples (ticks) the anchors must stand still before the selection starts; the selection is validated in full as before
 constexpr s64 kCensusBudgetUs = 300;            // one step of the background census (and at most 48 objects)
 constexpr u64 kRescanEmpty = 600;               // samples (10 s) before another selection when no dock widget or no root was found: the seed is cheap now
 constexpr std::size_t kLedgerMax = 64;
-constexpr u64 kGcPersistTicks = 30; // 0.0.13: an Unreachable mark seen this long (and still there) is a loss, not a collection
+constexpr u64 kGcPersistTicks = 30; // an Unreachable mark seen this long (and still there) is a loss, not a collection
 constexpr u64 kLogMax = 900;                    // lines of the hide report per session; the rest is dropped
 
 std::string Hex(u64 v) {
@@ -133,7 +134,7 @@ Config ParseConfig(const char* json) {
 // ---- pure root selection ----------------------------------------------------------------------------------------------------------
 bool IsContainerClass(const std::string& name) { return name.rfind(kContainerPrefix, 0) == 0; }
 
-// Classes the log of run 7 showed under UMG_PlayerHUD_C / UMG_PlayerUIRoot_C and NOT under UMG_Hotbar_Solo_C (the Solo list was complete up to "UMG_Ho" and the
+// Classes the log on the device showed under UMG_PlayerHUD_C / UMG_PlayerUIRoot_C and NOT under UMG_Hotbar_Solo_C (the Solo list was complete up to "UMG_Ho" and the
 // other lists are alphabetical): the whole-HUD widgets themselves, damage numbers, the navigation bar, context prompts, the adventure hub, armor notifications,
 // 9-slice windows, request timers, affector info.
 bool IsVetoClass(const std::string& name) {
@@ -200,7 +201,7 @@ Selection SelectRoots(const std::vector<Obj>& objs, const ClassTable& classes, c
         return cur->addr;
     };
 
-    // 0.0.12: the hotbar container of the anchors' own chain (see the header). Only live anchors count.
+    // the hotbar container of the anchors' own chain (see the header). Only live anchors count.
     u64 container = 0;
     std::string container_refusal;
     {
@@ -272,7 +273,7 @@ Selection SelectRoots(const std::vector<Obj>& objs, const ClassTable& classes, c
             if (!o.live)
                 continue; // a copy the game keeps without a Slate widget (another screen, not built, being torn down): it draws nothing
             if (container && !under_container(o))
-                continue; // 0.0.12: another player's hotbar or a stale copy: not on the live anchors' own chain, not in the plan
+                continue; // another player's hotbar or a stale copy: not on the live anchors' own chain, not in the plan
             dock.push_back(&o);
             sel.dock.push_back(o.addr);
             const u64 t = top_of(o);
@@ -430,7 +431,7 @@ HudHider::HudHider(McdUe::Reflection& ue, const EdenDsmodHostApi& host, Config c
 bool HudHider::InMain(u64 p) const { return host_.main_size != 0 && p >= host_.main_base && p - host_.main_base < host_.main_size; }
 
 // A pointer the hider is willing to read through: plausible and mapped (n bytes) as the host sees it. It is NOT limited to the guest's SetHeapSize
-// range: through 0.0.6 it was, and every UE object was refused ("pointer ... not in range"), because UE allocates from the host's own allocator
+// range: through an earlier version it was, and every UE object was refused ("pointer ... not in range"), because UE allocates from the host's own allocator
 // (scudo), which that range does not cover. What keeps a write honest is not where the pointer lies but how it was reached: a store goes only to an
 // address Revalidate has just derived from a validated object chain (object array item, class, outer, serial) and granted (see Grant, Store).
 bool HudHider::InRange(u64 p, std::size_t n) const {
@@ -439,7 +440,7 @@ bool HudHider::InRange(u64 p, std::size_t n) const {
 
 // The grant: Revalidate calls it as its last step, with the field it has just proven reachable. Store refuses any other address.
 bool HudHider::Grant(u64 addr, u8 size) {
-    // 0.0.14: a byte field (UWidget +0xb7) is not 8-aligned: the 8-byte word that holds it must be plausible and mapped, and the field must lie inside that word
+    // a byte field (UWidget +0xb7) is not 8-aligned: the 8-byte word that holds it must be plausible and mapped, and the field must lie inside that word
     if (size == 0 || (addr & 7) + size > 8 || !InRange(addr & ~u64{7}, 8))
         return false;
     grant_addr_ = addr;
@@ -451,12 +452,11 @@ bool HudHider::ItemInfo(s32 index, u64 object, u32& flags, u32& serial) {
     namespace O = McdUe::Off;
     if (index < 0 || index >= ue_.ObjectCount())
         return false;
-    u64 table = 0, chunk = 0;
-    if (!ue_.ReadPtr(ue_.roots().object_array + O::ObjTable, table) || !table ||
-        !ue_.ReadPtr(table + 8ull * (static_cast<u32>(index) >> O::ObjChunkShift), chunk) || !chunk)
+    const u64 item_at = ue_.ItemAddress(index);
+    if (!item_at)
         return false;
     u8 item[O::ItemSize];
-    if (!ue_.Read(chunk + O::ItemSize * (static_cast<u32>(index) & O::ObjChunkMask), item, sizeof item) || Le64(item) != object)
+    if (!ue_.Read(item_at, item, sizeof item) || Le64(item) != object)
         return false;
     flags = Le32(item + 8);
     serial = Le32(item + 0x10);
@@ -464,11 +464,12 @@ bool HudHider::ItemInfo(s32 index, u64 object, u32& flags, u32& serial) {
 }
 
 // A live object: plausible and mapped, header consistent with the object array, not a template, not being destroyed, not unreachable.
-// FINDINGS "live instance test", plus RF_ArchetypeObject (0x20), so a widget template is never written.
+// the static analysis ("live instance test"), plus RF_ArchetypeObject (0x20), so a widget template is never written.
 bool HudHider::ReadLive(u64 object, Live& out, std::string& why) {
     namespace S = McdUe::Static;
     out = {};
     destroyed_ = false;
+    gone_ = false;
     if (!InRange(object, McdUe::Off::ObjSize)) {
         why = "pointer " + Hex(object) + " not in range";
         return false;
@@ -476,6 +477,7 @@ bool HudHider::ReadLive(u64 object, Live& out, std::string& why) {
     McdUe::ObjectHeader h;
     if (!ue_.ReadHeader(object, h) || !PlausiblePtr(h.cls) || !ue_.VerifyObject(object)) {
         why = "object " + Hex(object) + " is not a registered object";
+        gone_ = true; // the address holds no object any more (freed at a level end): Store ends the plan quietly instead of counting a failure
         return false;
     }
     if (!ItemInfo(h.index, object, out.item_flags, out.serial)) {
@@ -492,7 +494,7 @@ bool HudHider::ReadLive(u64 object, Live& out, std::string& why) {
         return false;
     }
     if ((out.item_flags & (S::kItemUnreachable | S::kItemPendingKill)) != 0) {
-        out.gc_mark = (out.item_flags & S::kItemPendingKill) == 0; // 0.0.13: PendingKill is a real loss; Unreachable alone may be the collector's mark phase
+        out.gc_mark = (out.item_flags & S::kItemPendingKill) == 0; // PendingKill is a real loss; Unreachable alone may be the collector's mark phase
         why = "object " + Hex(object) + " is unreachable or pending kill (item flags " + Hex(out.item_flags) + ")";
         return false;
     }
@@ -508,7 +510,7 @@ bool HudHider::ReadLive(u64 object, Live& out, std::string& why) {
     return true;
 }
 
-// 0.0.13 (run 9): UE 4.22 marks every object Unreachable at the start of a collection and clears the flag on those it reaches; a read during the pause sees the mark on a
+// UE 4.22 marks every object Unreachable at the start of a collection and clears the flag on those it reaches; a read during the pause sees the mark on a
 // live object (the failure came with a 60.6 ms frame). Seen for fewer than kGcPersistTicks ticks it is waited out: no failure, no store. PendingKill, or a mark that stays,
 // is a real loss.
 bool HudHider::ReadLiveR(u64 object, Live& out, std::string& why, bool& defer) {
@@ -531,7 +533,7 @@ bool HudHider::ReadLiveR(u64 object, Live& out, std::string& why, bool& defer) {
     return false;
 }
 
-// 0.0.14: both visibility fields of a widget root, read only (the report and the checks).
+// both visibility fields of a widget root, read only (the report and the checks).
 bool HudHider::ReadVis(u64 uw, u64 sw, VisRead& out) {
     out = {};
     out.ok_u = uw && ue_.Read(uw + Lay::WidgetVisibility, &out.uvis, 1);
@@ -596,7 +598,7 @@ int HudHider::ResolveSlateCode(u64 uw, SlateRef& out, std::string& why) {
 bool HudHider::ResolveSlate(u64 uw, SlateRef& out, std::string& why) { return ResolveSlateCode(uw, out, why) == 0; }
 
 
-// By-name layout checks, once: where the class index knows a property, it must sit where FINDINGS says; a difference means the
+// By-name layout checks, once: where the class index knows a property, it must sit where the static analysis says; a difference means the
 // disassembled offset is not what this build uses and nothing is written.
 bool HudHider::LayoutOk() {
     if (layout_checked_)
@@ -616,7 +618,7 @@ bool HudHider::LayoutOk() {
         }
         use = info->offset;
     };
-    // 0.0.14: the field written is Widget.Visibility (+0xb7); the class index must not place it elsewhere (its type name is not checked: an enum property is a ByteProperty in 4.22)
+    // the field written is Widget.Visibility (+0xb7); the class index must not place it elsewhere (its type name is not checked: an enum property is a ByteProperty in 4.22)
     if (const auto v = ue_.FindPropertyInfo("Widget", "Visibility"))
         if (v->offset != Lay::WidgetVisibility) {
             layout_ok_ = false;
@@ -817,7 +819,7 @@ bool HudHider::Revalidate(Cell& c, std::string& why, bool& defer, Facts& f) {
 
 static const char* FieldName(int kind) { return kind == 0 ? "W3 plate byte" : kind == 1 ? "W2 widget visibility" : "W1 slate visibility"; }
 
-// 0.0.15: the full-validation period of a field. Different periods per field kind, so the three fields do not all fall due on the same tick (a tick that validated
+// the full-validation period of a field. Different periods per field kind, so the three fields do not all fall due on the same tick (a tick that validated
 // two or three fields at once cost 3 to 5 times a tick that validated one).
 bool HudHider::CheapEligible(const Cell& c) const {
     return c.have && (c.applied || c.kind == Kind::Plate) && c.at_ours && c.full_tick != 0 && ticks_ - c.full_tick < CheapPeriod(c) && !killed_ && gate_open_;
@@ -825,7 +827,7 @@ bool HudHider::CheapEligible(const Cell& c) const {
 
 u64 HudHider::CheapPeriod(const Cell& c) { return c.kind == Kind::UObj ? kCheapTicks : c.kind == Kind::Slate ? kCheapTicks + 3 : kCheapTicks + 9; }
 
-// 0.0.15: the short plain words the second screen shows for a wait (the detail stays in the log and the diagnostics line).
+// the short plain words the second screen shows for a wait (the detail stays in the log and the diagnostics line).
 static std::string PlainWait(const std::string& note) {
     const auto has = [&](const char* s) { return note.find(s) != std::string::npos; };
     if (has("garbage collector"))
@@ -844,7 +846,7 @@ static std::string PlainWait(const std::string& note) {
 // THE store. The only caller of the host's write_memory in the module. Order: static gates, a fresh validation of everything the field
 // hangs on, the value rules (original or our own value only), the store of exactly the field's size, a read back.
 HudHider::Res HudHider::Store(Op op, Cell& c) {
-    // 0.0.14: between full validations a hidden field is only read (no write on this path): about every kCheapTicks-th tick re-validates everything (run 10: a full
+    // between full validations a hidden field is only read (no write on this path): about every kCheapTicks-th tick re-validates everything (a full
     // validation of every field on every sample cost 8.5 to 9.6 ms against a 500 us budget). A field that no longer reads our value falls through to the full path.
     if (op == Op::Hide && CheapEligible(c)) {
         u8 cur0[4] = {};
@@ -856,7 +858,7 @@ HudHider::Res HudHider::Store(Op op, Cell& c) {
                 return Res::NoChange;
             }
         }
-        // 0.0.17: the plate reads something else (the game set it: a pause, the map or the inventory closed): the store needs a fresh world; it is read now if this tick did not
+        // the plate reads something else (the game set it: a pause, the map or the inventory closed): the store needs a fresh world; it is read now if this tick did not
         if (c.kind == Kind::Plate && world_tick_ != ticks_) {
             world_stale_ = true;
             return Res::NoChange;
@@ -879,7 +881,7 @@ HudHider::Res HudHider::Store(Op op, Cell& c) {
             wait_note_ = why;
             return Res::Deferred;
         }
-        if (c.kind != Kind::Plate && destroyed_) { // 0.0.14 (run 10): the widget is being destroyed (a level change): the plan ends normally, no failure
+        if (c.kind != Kind::Plate && destroyed_) { // the widget is being destroyed (a level change): the plan ends normally, no failure
             destroyed_ = false;
             DropLedger(c.addr);
             ++stats_.ended;
@@ -889,6 +891,22 @@ HudHider::Res HudHider::Store(Op op, Cell& c) {
             c = Cell{};
             return Res::Skipped;
         }
+        // a target that is no longer a registered object is a level ending (the game frees its widgets before the module's chain read sees the pawn go; the
+        // order depends on the sample phase). Nothing is written to it (Revalidate already refused), the plan ends as a normal event and the new level is planned afresh. It does
+        // not count toward the two-failure switch. Real surprises keep counting: a live object of the wrong class or a foreign value is a different reason, and so is a
+        // world that loses more than kGoneBudget targets without ever changing.
+        if (op == Op::Hide && gone_ && (c.have || c.applied) && gone_in_world_ < kGoneBudget) { // only a target we had bound and read before: a never-validated garbage pointer is still a failure
+            gone_ = false;
+            ++gone_in_world_;
+            ++stats_.ended;
+            DropLedger(c.addr);
+            Log("hide target " + Hex(c.owner ? c.owner : c.addr) + " is gone (level ending): its plan ends, nothing written, no failure counted (" + why + ")");
+            if (c.kind != Kind::Plate)
+                plan_end_ = true;
+            c = Cell{};
+            return Res::Skipped;
+        }
+        gone_ = false;
         if (op == Op::Hide) {
             const bool replaced = replaced_;
             replaced_ = false;
@@ -903,7 +921,7 @@ HudHider::Res HudHider::Store(Op op, Cell& c) {
         ++stats_.restore_skipped;
         Log("restore skipped, nothing written: " + why);
         if (c.have && c.applied)
-            RememberLedger(c); // 0.0.12: the same object seen again is put back to its true original, not taken for an original that is our value
+            RememberLedger(c); // the same object seen again is put back to its true original, not taken for an original that is our value
         else
             DropLedger(c.addr);
         c = Cell{};
@@ -923,7 +941,7 @@ HudHider::Res HudHider::Store(Op op, Cell& c) {
     if (c.kind == Kind::Plate)
         plate_seen_ = cur[0];
     if (c.kind == Kind::Plate) {
-        // 0.0.16 (run 13): the byte is set by the game's own Blueprint on events (SetHotbarBackgroundVisibility 0x1008960, called from its exec thunk 0x14c43c0): 1 while the dock is drawn, 0 on the map
+        // the byte is set by the game's own Blueprint on events (SetHotbarBackgroundVisibility 0x1008960, called from its exec thunk 0x14c43c0): 1 while the dock is drawn, 0 on the map
         // screen, in cutscenes, on the death screen and in the pause menu. So there is no "original" to remember: while hiding, a 1 is put back to 0 whenever the game sets it (a normal event);
         // on a restore the byte becomes what the game wants NOW: 1 when the dock is being drawn (DockDrawn), else it stays 0.
         if (op == Op::Hide) {
@@ -967,7 +985,7 @@ HudHider::Res HudHider::Store(Op op, Cell& c) {
             }
             std::memcpy(c.orig, cur, c.size);
             c.have = true;
-            holds_ours = std::memcmp(cur, c.ours, c.size) == 0; // 0.0.13: nothing of ours is remembered for it: the game (or an earlier session) put this value there; never restored
+            holds_ours = std::memcmp(cur, c.ours, c.size) == 0; // nothing of ours is remembered for it: the game (or an earlier session) put this value there; never restored
         }
         if (via_ledger)
             Log(std::string("original of ") + (FieldName(static_cast<int>(c.kind))) + " at " + Hex(c.addr) +
@@ -1031,7 +1049,7 @@ HudHider::Res HudHider::Store(Op op, Cell& c) {
         return Res::Failed;
     }
     if (c.kind == Kind::Plate)
-        plate_seen_ = back[0]; // 0.0.18: the byte after the store (the next read of it is up to two ticks away)
+        plate_seen_ = back[0]; // the byte after the store (the next read of it is up to two ticks away)
     if (op == Op::Hide) {
         const bool again = c.stored_once;
         ++stats_.writes;
@@ -1150,7 +1168,7 @@ void HudHider::RefreshWorld() {
     const bool soft = !hard && nw.pawn != world_.pawn;
     if (hard) {
 #ifndef MCD_PRE_012
-        RestoreAll("the world changed"); // 0.0.12: what was written is put back where the object is still the same one; a gone object is skipped
+        RestoreAll("the world changed"); // what was written is put back where the object is still the same one; a gone object is skipped
 #endif
         Forget("controller, HUD or plate changed");
         roots_.clear();
@@ -1162,6 +1180,7 @@ void HudHider::RefreshWorld() {
         tops_.clear();
         census_ = Census{};
         stats_.census_done = false;
+        gone_in_world_ = 0;
         seeded_anchors_ = {};
         no_anchor_logged_ = false;
         wait_text_.clear();
@@ -1195,9 +1214,9 @@ void HudHider::HideRoot(RootT& r) {
         u.addr = r.uw + Lay::WidgetVisibility;
         u.ours[0] = Lay::UvHidden; // ESlateVisibility::Hidden: the neighbours keep their places (Collapsed would take the dock's space away)
     }
-    // 0.0.17: a field inside its validation period is read on every second tick (the UObject byte on even ticks, the Slate pair on odd ones): the game has never written either back, and the plate
+    // a field inside its validation period is read on every second tick (the UObject byte on even ticks, the Slate pair on odd ones): the game has never written either back, and the plate
     // byte (the one it does write) is read on every tick. A field whose period is over is validated on its own tick as before.
-    const bool u_skip = CheapEligible(u) && ticks_ % solo_every_ != McdRates::kPhaseSoloU % solo_every_; // 0.0.18: the Solo fields at the sample rate, not every second tick
+    const bool u_skip = CheapEligible(u) && ticks_ % solo_every_ != McdRates::kPhaseSoloU % solo_every_; // the Solo fields at the sample rate, not every second tick
     const Res a = u_skip ? Res::NoChange : Store(Op::Hide, u);
     if (a == Res::Failed) {
         r.dead = true;
@@ -1208,9 +1227,9 @@ void HudHider::HideRoot(RootT& r) {
     if (a != Res::Written && a != Res::NoChange)
         return;
     Cell& s = r.slate;
-    if (s.addr != 0 && CheapEligible(s)) { // 0.0.15: between full validations no Slate pointers are re-read either
+    if (s.addr != 0 && CheapEligible(s)) { // between full validations no Slate pointers are re-read either
         if (ticks_ % solo_every_ != McdRates::kPhaseSoloS % solo_every_)
-            return; // 0.0.18: read at the sample rate, on another tick than the UObject byte
+            return; // read at the sample rate, on another tick than the UObject byte
         Store(Op::Hide, s);
         return;
     }
@@ -1252,14 +1271,14 @@ void HudHider::HideRoot(RootT& r) {
 
 void HudHider::HideAll() {
     wait_note_.clear();
-    // 0.0.12: the root's visibility first (the one write that is seen), the plate byte after it (stage 2 only; it is written only where it reads 1)
+    // the root's visibility first (the one write that is seen), the plate byte after it (stage 2 only; it is written only where it reads 1)
     if (RootsStage() && plan_ready_) {
         for (RootT& r : roots_) {
             HideRoot(r);
             if (plan_end_)
                 break;
         }
-        if (plan_end_) { // 0.0.14: a root widget was destroyed (a level change): the whole plan ends, as a normal event; the new level is planned afresh
+        if (plan_end_) { // a root widget was destroyed (a level change): the whole plan ends, as a normal event; the new level is planned afresh
             plan_end_ = false;
             for (RootT& r : roots_) {
                 if (r.uobj.addr)
@@ -1290,7 +1309,7 @@ void HudHider::HideAll() {
             plate_.addr = world_.bg + Lay::BgVisible;
             plate_.ours[0] = 0;
         }
-        // 0.0.18: inside its validation period the plate byte is read every kPlateEvery-th tick (30 Hz); a full validation, a first store and a changed byte are not held back
+        // inside its validation period the plate byte is read every kPlateEvery-th tick (30 Hz); a full validation, a first store and a changed byte are not held back
         if (!(CheapEligible(plate_) && ticks_ % McdRates::kPlateEvery != 0))
             Store(Op::Hide, plate_);
     }
@@ -1324,8 +1343,8 @@ void HudHider::Tick(const Inputs& in) {
     if (toggle_edge)
         around_demand_ = true; // the report of the surroundings is made when the switch is turned on, so a screenshot and the report show the same moment
     prev_toggle_ = in.toggle;
-    // 0.0.17: two pointer reads per tick were a fifth of a hiding tick. While hiding steadily the world is read every 4th tick (and at once when the plate needs a store, see Store).
-    // 0.0.18: while the switch is off nothing here reads the game (the module's chain walk, at the sample rate, brings the world up to date through ObserveChain); with the switch on and
+    // two pointer reads per tick were a fifth of a hiding tick. While hiding steadily the world is read every 4th tick (and at once when the plate needs a store, see Store).
+    // while the switch is off nothing here reads the game (the module's chain walk, at the sample rate, brings the world up to date through ObserveChain); with the switch on and
     // not yet hiding the pointers are read every kPlateEvery-th tick and at once when the switch was just turned on; while hiding steadily every kWorldEvery-th tick.
     {
         const bool steady = state_ == HideState::Active && gate_open_;
@@ -1336,7 +1355,7 @@ void HudHider::Tick(const Inputs& in) {
             RefreshWorld();
         }
     }
-    // 0.0.12: the plan belongs to the anchors it was made from. When they are lost or replaced, whatever was written is put back and the plan is dropped; the
+    // the plan belongs to the anchors it was made from. When they are lost or replaced, whatever was written is put back and the plan is dropped; the
     // selection starts again when the module hands over matched widgets.
 #ifdef MCD_PRE_012
     if (false) {
@@ -1464,7 +1483,7 @@ void HudHider::UpdateState(const Inputs& in) {
                 reason_ = wait_note_.empty() ? "waiting" : "waiting: " + PlainWait(wait_note_);
         }
     }
-    // 0.0.17: the text (and the reads it needs: the root's class name, HUD bIsVisible, PlayerHUD) is rebuilt when something it shows changed, and at most 30 ticks apart. Run 14 measured the text
+    // the text (and the reads it needs: the root's class name, HUD bIsVisible, PlayerHUD) is rebuilt when something it shows changed, and at most 30 ticks apart. one device run measured the text
     // costing about half of a hiding tick (the class name of the root alone is three reads).
     {
         DiagSig sg;
@@ -1524,10 +1543,10 @@ std::string HudHider::WouldText() {
 bool HudHider::rescan_pending() const { return scan_phase_ != 0 || (rescan_ && !plan_ready_); }
 
 // ---- scan and report ------------------------------------------------------------------------------------------------------------------------------
-// Since 0.0.8 the selection is SEEDED. The module's own hotbar pass names the three live slot widgets (the anchors); this code walks up from each by
+// Since an earlier version the selection is SEEDED. The module's own hotbar pass names the three live slot widgets (the anchors); this code walks up from each by
 // "Slot.Parent, else the WidgetTree's owner" to the top of its tree, walks down every top by the engine's own properties (UserWidget.WidgetTree,
 // WidgetTree.RootWidget, PanelWidget.Slots, PanelSlot.Content), and runs the pure SelectRoots on the nodes it has seen. It never sweeps the object
-// array to find widgets: 0.0.7 did, kept the first 60000 widgets of 612587 objects (the live ones sit at the high indices), and reported "NO ROOT".
+// array to find widgets: an earlier version did, kept the first 60000 widgets of 612587 objects (the live ones sit at the high indices), and reported "NO ROOT".
 // Every step ends on a clock check, a node count is capped, and the whole thing resumes in the next sample the module grants the heavy slot.
 bool HudHider::FillClass(u64 cls, ClassFacts& f) {
     f = {};
@@ -1536,7 +1555,7 @@ bool HudHider::FillClass(u64 cls, ClassFacts& f) {
     f.tree = ue_.ClassIsA(cls, "WidgetTree");
     if (!f.widget && !f.tree)
         return true;
-    ue_.LearnClassChain(cls); // 0.0.9: the index may not hold it; this object's class and its supers are real
+    ue_.LearnClassChain(cls); // the index may not hold it; this object's class and its supers are real
     f.user = ue_.ClassIsA(cls, "UserWidget");
     f.inval = ue_.ClassIsA(cls, "InvalidationBox");
     f.panel = f.widget && ue_.ClassIsA(cls, "PanelWidget");
@@ -1557,12 +1576,12 @@ const ClassFacts& HudHider::FactsOf(u64 cls) {
     return it->second;
 }
 
-// 0.0.9: asked again until it holds; it never decides for good. Run 4: "PanelWidget.Slots not in the class index" ended the selection (0.0.8 asked once,
+// asked again until it holds; it never decides for good. "PanelWidget.Slots not in the class index" ended the selection (an earlier version asked once,
 // after the index was done, and gave up). A class the index missed (the index is one pass over a growing array) is learned from the live widgets the up
 // walk has met (FillClass -> Reflection::LearnClassChain), so this runs after the up walk, and when something is still missing the selection waits and
 // asks again, with the reason in the log (class not indexed / property not in the list / list not readable).
 namespace {
-// 0.0.11: the four offsets of the seed walk as the static analysis of build 13F573E3017996E4 has them (cooldown-xp/props.tsv, rows verified there; the module
+// the four offsets of the seed walk as the static analysis of build 13F573E3017996E4 has them (cooldown-xp/props.tsv, rows verified there; the module
 // is gated to that build). They are used only when the live property lookup finds nothing or something else, and only after StaticSane has checked them on live
 // objects of the right class.
 struct StaticWalkProp {
@@ -1649,11 +1668,11 @@ bool HudHider::StaticSane(int k, u64 off, std::string& detail) {
     return agree > 0 && bad == 0;
 }
 
-// 0.0.9: asked again until it holds; it never decides for good. Run 4: "PanelWidget.Slots not in the class index" ended the selection (0.0.8 asked once,
+// asked again until it holds; it never decides for good. "PanelWidget.Slots not in the class index" ended the selection (an earlier version asked once,
 // after the index was done, and gave up). A class the index missed (the index is one pass over a growing array) is learned from the live widgets the up
 // walk has met (FillClass -> Reflection::LearnClassChain), so this runs after the up walk, and when something is still missing the selection waits and
 // asks again, with the reason in the log (class not indexed / property not in the list / list not readable).
-// 0.0.11: run 6 had every property but PanelWidget.Slots, "not in the property list of PanelWidget", for 14 minutes. Three things changed: the lookup no longer
+// one device run had every property but PanelWidget.Slots, "not in the property list of PanelWidget", for 14 minutes. Three things changed: the lookup no longer
 // believes an old "missing" (Reflection::FindPropertyInfo asks again after 2 s, tries every class object of the name), the log says what was walked
 // (Reflection::DescribeWalk: class address, outer, size, properties per struct, cache state), and a property that is still not found live takes the static
 // offset of this build after StaticSane has checked it on live objects. Which source was used is in the log.
@@ -1719,7 +1738,7 @@ bool HudHider::WalkPropsOk() {
         }
         *out[k] = use;
         if (use && use == sp.off && live[k] != sp.off && !wp_.detail_logged[k]) {
-            // 0.0.12: the live walk and the static table disagree: say what each one sees (run 7 used the static offset without ever saying why the walk missed it)
+            // the live walk and the static table disagree: say what each one sees
             wp_.detail_logged[k] = true;
             Log("seed walk detail: " + ue_.DescribeWalk(sp.cls, sp.prop));
             const u64 cls = ue_.FindClass(sp.cls);
@@ -1787,7 +1806,7 @@ int HudHider::AddNode(u64 addr, u64 parent) {
     u32 item_flags = 0, serial = 0;
     if (ItemInfo(h.index, addr, item_flags, serial) && (item_flags & (McdUe::Static::kItemUnreachable | McdUe::Static::kItemPendingKill)) != 0) {
         if ((item_flags & McdUe::Static::kItemPendingKill) == 0)
-            gc_hit_ = true; // 0.0.13: possibly the collector's mark: the walk is repeated, see Scan
+            gc_hit_ = true; // possibly the collector's mark: the walk is repeated, see Scan
         return -1; // an object the game has dropped (an anchor kept from before a level change)
     }
     const ClassFacts& f = FactsOf(h.cls);
@@ -1838,7 +1857,7 @@ bool HudHider::HeavyDue(u64 sample) const {
     bool any = false;
     for (const u64 a : anchors_)
         any = any || a != 0;
-    return rescan_ && any && sample >= next_scan_ && sample - anchor_change_ >= 30;
+    return rescan_ && any && sample >= next_scan_ && sample - anchor_change_ >= kAnchorSettle;
 }
 
 bool HudHider::IdleDue() const {
@@ -1855,7 +1874,7 @@ std::string HudHider::ScanText() const {
     }
     if (census_.done)
         return "census done";
-    if (census_.active) // 0.0.9: tens of percent (the host logs every change of a published text: a count that moves every sample wrote 10916 lines in run 4)
+    if (census_.active) // tens of percent
         return "census " + std::to_string(census_.total > 0 ? (census_.total - std::max<s32>(census_.cursor, -1) - 1) * 10 / census_.total * 10 : 0) + " percent";
     return plan_ready_ ? "idle" : "waiting for anchors";
 }
@@ -1877,7 +1896,7 @@ void HudHider::BeginSeed(u64 sample) {
     link_cursor_ = 0;
     report_step_ = 0;
     root_hist_.clear();
-    if (!seed_retry_) // 0.0.11: a start that follows a wait for the walk properties is not logged again (run 6: 166 identical lines, one every 2 s)
+    if (!seed_retry_) // a start that follows a wait for the walk properties is not logged again
         Log("seeded selection #" + std::to_string(stats_.scans + 1) + " starts at sample " + std::to_string(sample) + " from the anchors " + Hex(anchors_[0]) + " " + Hex(anchors_[1]) + " " +
             Hex(anchors_[2]));
 }
@@ -2012,8 +2031,9 @@ bool HudHider::LinkStep(s64 deadline) {
     return true;
 }
 
-void HudHider::Scan(u64 sample, bool core_ready, bool heavy_ok) {
+void HudHider::Scan(u64 sample, bool core_ready, bool heavy_ok, int idle_arg) {
     last_sample_ = sample;
+    const bool idle_ok = idle_arg < 0 ? heavy_ok : idle_arg != 0;
     if (!core_ready || !chain_pawn_ || !world_.valid) {
         if (scan_phase_ && !chain_pawn_)
             scan_phase_ = 0;
@@ -2027,7 +2047,7 @@ void HudHider::Scan(u64 sample, bool core_ready, bool heavy_ok) {
         for (const u64 x : anchors_)
             any = any || x != 0;
         if (scan_phase_ == 0 && !any && !plan_ready_) {
-            // 0.0.9: no anchors is a wait, not an end. (0.0.8 made an empty plan after 60 samples; run 4's anchors came 80 s later.) The plan stays "not ready",
+            // no anchors is a wait, not an end. The plan stays "not ready",
             // the reason says what is awaited, and the selection starts by itself when the module hands over anchors (NoteAnchors) or the world changes.
             wait_text_ = "waiting for the hotbar widgets";
             if (!no_anchor_logged_ && sample - anchor_change_ >= 60) {
@@ -2038,7 +2058,7 @@ void HudHider::Scan(u64 sample, bool core_ready, bool heavy_ok) {
     }
     if (scan_phase_ == 0 && !HeavyDue(sample) && !IdleDue())
         return;
-    if (scan_phase_ == 0 && heavy_ok && (around_active_ || (around_demand_ && plan_ready_ && !roots_.empty()))) { // 0.0.16: the AROUND report on demand (the switch was turned on)
+    if (scan_phase_ == 0 && heavy_ok && (around_active_ || (around_demand_ && plan_ready_ && !roots_.empty()))) { // the AROUND report on demand (the switch was turned on)
         if (!around_active_) {
             around_demand_ = false;
             AroundBegin(roots_[0].uw);
@@ -2057,10 +2077,12 @@ void HudHider::Scan(u64 sample, bool core_ready, bool heavy_ok) {
         if (HeavyDue(sample)) {
             BeginSeed(sample);
         } else {
-            CensusStep(McdUe::NowUs() + kCensusBudgetUs);
+            if (idle_ok)
+                CensusStep(McdUe::NowUs() + kCensusBudgetUs); // the census waits for a sample nothing else wants
             return;
         }
     }
+    McdUe::Reflection::FastWalk fast(ue_); // this step's reads are cheaper (see Reflection::SetFastWalk); the stores and their validation run elsewhere
     ++stats_.seed_steps;
     ++link_ticks_;
     stats_.link_ticks = link_ticks_;
@@ -2089,7 +2111,7 @@ void HudHider::Scan(u64 sample, bool core_ready, bool heavy_ok) {
     if (finished && scan_phase_ == 3) {
         finished = LinkStep(deadline);
         if (finished) {
-            // 0.0.12: no selection and no report from widgets that are not live: a dead early copy made run 7's first report (NO ROOT)
+            // no selection and no report from widgets that are not live: a dead early copy made one device run's first report (NO ROOT)
 #ifdef MCD_PRE_012
             const std::string dead;
 #else
@@ -2109,7 +2131,7 @@ void HudHider::Scan(u64 sample, bool core_ready, bool heavy_ok) {
                 return;
             }
             dead_logged_.clear();
-            if (gc_hit_ && gc_repeats_ < 3) { // 0.0.13: a node carried the Unreachable mark during the walk (a collection in progress, or a dropped object): walk again, report nothing from this one
+            if (gc_hit_ && gc_repeats_ < 3) { // a node carried the Unreachable mark during the walk (a collection in progress, or a dropped object): walk again, report nothing from this one
                 gc_hit_ = false;
                 ++gc_repeats_;
                 Log("the walk met an Unreachable mark (garbage collection?): repeated, no selection from this walk");
@@ -2130,7 +2152,7 @@ void HudHider::Scan(u64 sample, bool core_ready, bool heavy_ok) {
     if (!finished)
         ++stats_.seed_over;
     else if (scan_phase_ == 4 && McdUe::NowUs() < deadline) {
-        if (ReportStep()) {
+        if (ReportStep(idle_ok)) {
             scan_phase_ = 0;
             objs_.clear();
             objs_.shrink_to_fit();
@@ -2188,7 +2210,7 @@ void HudHider::CensusStep(s64 deadline) {
         Log("  stray " + Hex(s.addr) + " " + s.cls + " at index " + std::to_string(s.index));
 }
 
-// 0.0.12: the root is found by structure, so the walk can stay below it: the chain nodes up to the hotbar container, and the container's own subtree. Run 7 walked
+// the root is found by structure, so the walk can stay below it: the chain nodes up to the hotbar container, and the container's own subtree. one device run walked
 // the whole UMG_PlayerUIRoot_C (3300 nodes, the node cap 4096, 47 of 63 dock widgets, stale copies and other players' panels with them). When the chains name no
 // container (an older layout, another game build) nothing changes: the whole top tree is walked as before.
 void HudHider::RestrictToContainer() {
@@ -2260,7 +2282,7 @@ void HudHider::Analyze(u64 sample) {
         if (a)
             av.push_back(a);
 #ifdef MCD_PRE_012
-    av.clear(); // 0.0.11: the root is chosen by the foreign-class rule alone
+    av.clear(); // the root is chosen by the foreign-class rule alone
 #endif
     sel_ = SelectRoots(objs_, classes_, av);
     BuildPlan();
@@ -2304,8 +2326,8 @@ void HudHider::Analyze(u64 sample) {
     next_scan_ = sample + (rescan_ ? kRescanEmpty : 0); // a plan with dock widgets is not made again on a timer, only when the anchors change
 }
 
-// 0.0.13 (run 9): a new plan onto the SAME root (same address, index and serial) keeps that root's remembered fields: the original stays the original, and nothing is
-// stored again while the fields hold our value. 0.0.12 forgot the cells into the ledger first and rebuilt them from it; the log then read "remember original ... 1.0"
+// a new plan onto the SAME root (same address, index and serial) keeps that root's remembered fields: the original stays the original, and nothing is
+// stored again while the fields hold our value. An earlier version forgot the cells into the ledger first and rebuilt them from it; the log then read "remember original ... 1.0"
 // for a field that held our 0.0. A root that is not in the new plan is put back first (after the usual validation); a restore that cannot be done now stays in the ledger.
 void HudHider::BuildPlan() {
     std::vector<RootT> old = std::move(roots_);
@@ -2315,7 +2337,7 @@ void HudHider::BuildPlan() {
         Live lo;
         std::string why;
         if (!ReadLive(a, lo, why)) {
-            if (!lo.gc_mark) { // 0.0.13: a collector mark on a live root is not a reason to drop it; the stores wait for it to clear
+            if (!lo.gc_mark) { // a collector mark on a live root is not a reason to drop it; the stores wait for it to clear
                 Log("root " + Hex(a) + " dropped from the plan: " + why);
                 continue;
             }
@@ -2397,8 +2419,12 @@ std::string HudHider::ChainText(const Chain& c) {
     return out + " | end: " + c.end;
 }
 
-bool HudHider::ReportStep() {
-    if (report_count_ >= 4) { // the full report is for the first runs; later selections log one line
+bool HudHider::ReportStep(bool idle_ok) {
+    // the long report is the log-only package's (stage 0), and only on a sample no other section wants; every other selection logs one line (the report of the default package
+    // took the heavy slot for 1 s after every switch to the HUD page)
+    const bool long_form = cfg_.stage == 0 && report_count_ < 4;
+    (void)idle_ok; // the long report runs in the HIDE lane's own samples (its lane gets one sample in four while the HUD lane has a pass to run, the HUD lane's reads are not in it)
+    if (!long_form) { // one line
         Log("selection " + std::to_string(stats_.scans) + ": " + std::to_string(objs_.size()) + " nodes, dock widgets " + std::to_string(sel_.dock.size()) + ", mode " + std::to_string(sel_.mode) +
             ", " + sel_.reason);
         ++report_count_;
@@ -2511,7 +2537,7 @@ bool HudHider::ReportStep() {
         Log("invalidation boxes on the anchors' paths:" + (boxes.empty() ? std::string(" none") : boxes));
         return false;
     }
-    if (step >= 6) { // 0.0.15: what is around the root (the black bar of run 12 is not in the dock), and the plate object's bytes
+    if (step >= 6) { // what is around the root, and the plate object's bytes
         if (!around_active_ && step == 6) {
             if (!roots_.empty())
                 AroundBegin(roots_[0].uw);
@@ -2571,7 +2597,7 @@ bool HudHider::ReportStep() {
             Log("would W1 (stage 1): not possible now: " + sw_why);
     }
     {
-        // 0.0.12: every UserWidget class the walk reached below the chosen root(s), so one report shows whether anything outside the dock is in the plan
+        // every UserWidget class the walk reached below the chosen root(s), so one report shows whether anything outside the dock is in the plan
         std::map<std::string, int> per;
         for (const Obj& o : objs_) {
             const auto cf = classes_.find(o.cls);
@@ -2595,7 +2621,7 @@ bool HudHider::ReportStep() {
     return false;
 }
 
-// ---- 0.0.15: the surroundings of the root (stage 0 report, read only) --------------------------------------------------------------------------------
+// ---- the surroundings of the root (stage 0 report, read only) --------------------------------------------------------------------------------
 static std::string Flt(float v) {
     char b[32];
     std::snprintf(b, sizeof b, "%g", static_cast<double>(v));
@@ -2718,7 +2744,7 @@ bool HudHider::AroundStep(int max_tasks) {
     return false;
 }
 
-// 0.0.17 (run 14): on the device the widget is the object 'UMG_PlayerHUD_C_0' of the class UMG_PlayerHUD_C, not an object named PlayerHUD (0.0.16 matched the name only and never found it).
+// on the device the widget is the object 'UMG_PlayerHUD_C_0' of the class UMG_PlayerHUD_C, not an object named PlayerHUD.
 bool HudHider::IsPlayerHud(u64 w) {
     const std::string n = LowerAscii(ue_.ObjectName(w));
     if (n == "playerhud" || n.compare(0, 15, "umg_playerhud_c") == 0)
@@ -2758,7 +2784,7 @@ u64 HudHider::FindPlayerHud(bool force) {
     return 0;
 }
 
-// The rule that decides what the plate byte is restored to (run 13: the byte is 1 whenever the dock is drawn and 0 on the map screen, in cutscenes, on the death screen and in the pause menu).
+// The rule that decides what the plate byte is restored to.
 bool HudHider::DockDrawn(std::string& why) {
     u8 hv = 0xff;
     if (!world_.hud || !ue_.Read(world_.hud + Lay::HudVisible, &hv, 1) || hv == 0) {
@@ -2790,8 +2816,8 @@ void HudHider::RefreshTimeline() {
     if (world_.valid) {
         u8 hv = 0xff;
         ue_.Read(world_.hud + Lay::HudVisible, &hv, 1);
-        // 0.0.18: the byte is shown only while the module holds it (hiding), or in the log-only stage (one read per text). With the switch off nothing reads it, so the text shows a dash instead of the
-        // value of the last time (run 15 showed a stale 0 with the switch off).
+        // the byte is shown only while the module holds it (hiding), or in the log-only stage (one read per text). With the switch off nothing reads it, so the text shows a dash instead of the
+        // value of the last time.
         std::string pb = "-";
         if (cfg_.stage == 0) {
             ue_.Read(world_.bg + Lay::BgVisible, &plate_seen_, 1);

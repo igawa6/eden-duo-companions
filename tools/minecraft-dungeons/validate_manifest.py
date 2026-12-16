@@ -3,13 +3,9 @@
 
 There is no schema and no shipped manifest validator in eden-duo-companions (PACKAGE_FORMAT.md section 5: "Treat the C++
 parser as authoritative"; the validators under tools/ are per package). This script is the stand-in for this package:
-it parses the manifest and checks it against the Peanuts host's parser source (mod_manifest.cpp and neighbours), so a
+it parses the manifest and checks it against the host's parser source (mod_manifest.cpp and neighbours), so a
 key the parser would ignore, a widget type that would silently become a label, or an action kind that would be dropped
 is an error here. It does NOT run the C++ parser.
-
-The parser check is optional: pass --parser <path to dm/peanuts/rt/mods/mod_manifest.cpp from the peanuts-native repository>, or set
-PEANUTS_MOD_MANIFEST to that path. Without it the script uses an embedded snapshot of the accepted types and kinds and
-checks fewer keys.
 
 Checks:
   1. JSON parses; top-level keys, widget keys and action keys are all read somewhere in the parser (file:line given).
@@ -79,7 +75,7 @@ class Src:
         return out
 
 
-# Fallbacks used when the parser source is not given; they are the snapshot of dm/peanuts/rt/mods/mod_manifest.cpp
+# Fallbacks used when the parser source is not given; they are the snapshot of the runtime's mod_manifest.cpp
 # (Eden Duo v1.4.0, runtime 25) read on 2026-12-07.
 WIDGET_TYPES = {'rect': 184, 'value': 186, 'bar': 188, 'button': 190, 'pips': 192, 'image': 194, 'map': 196,
                 'chart': 198, 'label': 0}
@@ -159,7 +155,7 @@ if M.get('requires_module') and 'module' not in M:
 for k in M:
     if TOP_KEYS and k not in TOP_KEYS and not k.startswith('_') and k not in ('module', 'title_id', 'mcd_discover',
                                                                              'module_outputs', 'requires_module', 'mcd_icon_px',
-                                                                             'mcd_hide_stage', 'mcd_hide_bg_class', 'mcd_hide_neutral', 'mcd_sample_hz', 'mcd_map_probe', 'mcd_map'):
+                                                                             'mcd_hide_stage', 'mcd_hide_bg_class', 'mcd_hide_neutral', 'mcd_sample_hz', 'mcd_map_probe', 'mcd_map', 'mcd_load_screen'):
         warn('top-level key %r is not read by ParseManifestJson (ignored)' % k)
 for k in ('canvas_w', 'canvas_h'):
     if not isinstance(M.get(k), int):
@@ -210,12 +206,12 @@ for n in range(4):
 if not any(d.get('name') == 'hud.map.zoom' for d in M.get('derived', [])):
     err('derived value hud.map.zoom (the clamped level the zoom buttons are gated on) is missing')
 # 0.0.17: the words of the switch. The status word LOG ONLY belongs to the log-only variant (stage 0) only; the other builds show HIDING, OFF, WAITING, STOPPED or UNAVAILABLE.
-if HS == 0 and '"LOG ONLY"' not in raw:
+if HS == 0 and '"Log only"' not in raw:          # 0.0.34: sentence case (the page face has lower case)
     err('the log-only variant (mcd_hide_stage 0) must carry the status word LOG ONLY')
-if HS != 0 and ('LOG ONLY' in raw or 'log-only' in raw.lower() and False):
+if HS != 0 and '"Log only"' in raw:
     err('a build with the hider enabled (mcd_hide_stage %s) must not carry the status word LOG ONLY' % HS)
 if HS != 0:
-    for w in ('"HIDING"', '"OFF"', '"WAITING"', '"STOPPED"', '"UNAVAILABLE"'):
+    for w in ('"Hiding"', '"Off"', '"Waiting"', '"Stopped"', '"Unavailable"'):
         if w not in raw:
             err('the switch status word %s is missing' % w)
 if HIDE_FLAG not in M.get('persist_flags', []):
@@ -242,9 +238,9 @@ else:
     _imgs = [w for w in _pages['map'].get('widgets', []) if w.get('type') == 'image' and w.get('src_bind') == 'mcd.map.img']
     if len(_imgs) != 1:
         err('the map page needs exactly one image bound to mcd.map.img (has %d)' % len(_imgs))
-    elif _imgs[0].get('rect', [0, 0, 0, 0])[2:] != [1240, 900]:
-        err('the map image must be 1240 x 900, the size the module draws (mcd_mapview.h kImgW x kImgH); it is %s' % _imgs[0].get('rect'))
-    if any('src' in w for w in _pages['map'].get('widgets', []) if w.get('type') == 'image'):
+    elif _imgs[0].get('rect', [0, 0, 0, 0])[2:] != [1144, 764]:
+        err('the map image must be 1144 x 764, the size the module draws (mcd_mapview.h kImgW x kImgH); it is %s' % _imgs[0].get('rect'))
+    if any('src' in w and not str(w['src']).startswith('module:mcd:') for w in _pages['map'].get('widgets', []) if w.get('type') == 'image'):   # 0.0.29: the frames are module keys (served from the player's files), never a file
         err('the map page names an image file: the package carries no pictures')
     for _pid, _pg in _pages.items():
         _taps = {w.get('on_tap') for w in _pg.get('widgets', []) if w.get('type') == 'button'}
@@ -254,6 +250,8 @@ else:
     for _a in ('go.dock', 'go.map', 'go.diag'):
         if M.get('actions', {}).get(_a, {}).get('page') != _a[3:]:
             err('action %s must open the page %s' % (_a, _a[3:]))
+if 'mcd_load_screen' in M and M['mcd_load_screen'] not in (0, 1):
+    err('mcd_load_screen must be 0 or 1 (omit it for the default, 1)')
 if 'mcd_map' in M and M['mcd_map'] not in (0, 1):
     err('mcd_map must be 0 or 1 (omit it for the default, 1)')
 
@@ -450,7 +448,7 @@ for name, a in ACTIONS.items():
         continue
     KINDS_USED.setdefault(kind, []).append(name)
     if kind in ('call', 'sequence'):
-        err('action %s: %s does nothing on this host (PORT.md)' % (name, kind))
+        err('action %s: %s does nothing on this host' % (name, kind))
     for k in a:
         if k not in ACTION_PARSER_KEYS:
             warn('action %s: key %r is not an action key' % (name, k))
@@ -556,6 +554,8 @@ tmin = min((s for s, *_ in tap_sizes), default=0)
 MCD_TEX = re.compile(r'^module:mcd:tex:[A-Za-z0-9_/.\-]+(:m\d{1,2}|:s\d{1,4}x\d{1,4})?(:g\d{1,3})?$')
 MCD_CROP = re.compile(r'^module:mcd:crop:[A-Za-z0-9_/.\-]+(:\d{1,4}){4}(:\d{1,4}:\d{1,4})?(:g\d{1,3})?$')
 MCD_PAGE = re.compile(r'^module:mcd:fontpage:(\{p\}|\d)$')
+MCD_TITLE = re.compile(r'^module:mcd:title:[0-3]$')           # 0.0.34: the page titles in MinecraftTen (0.0.44: 3 = LOADING)
+MCD_LOAD = re.compile(r'^module:mcd:load:scene:(\d{1,2})$')     # 0.0.44: the loading screen's frames, drawn by the module from code (mcd_loading_art.h kFrames = 72)
 ART_KEYS = []
 
 
@@ -566,7 +566,7 @@ def check_key(where, k, rect=None, slice_=False):
     if len(k) > 300:
         err('%s: key longer than the module accepts (300)' % where)
     ART_KEYS.append(k)
-    if not (MCD_TEX.match(k) or MCD_CROP.match(k)):
+    if not (MCD_TEX.match(k) or MCD_CROP.match(k) or MCD_TITLE.match(k)):
         err('%s: key %r is not in the module grammar (mcd_art.h)' % (where, k))
         return
     gm = re.search(r':g(\d+)$', k)
@@ -594,7 +594,7 @@ for pg in M['pages']:
             check_key(where, w['image'], w, w.get('fill') == 'slice')
         if 'src_bind' in w:
             nm = w['src_bind']
-            if not (re.match(r'^mcd\.(art[123]|potion)\.icon(_g)?$', nm) or nm == 'mcd.map.img'):
+            if not (re.match(r'^mcd\.(art[123]|potion)\.icon(_g)?$', nm) or nm in ('mcd.map.img', 'mcd.load.frame', 'mcd.arrow.sp_s', 'mcd.arrow.sp_m', 'mcd.arrow.sp_l')):
                 err('%s: src_bind %r is not an icon key the module publishes' % (where, nm))
             if w.get('tint') != '#FFFFFFFF':
                 warn('%s: an image without tint #FFFFFFFF takes the slow tint path' % where)
@@ -606,9 +606,19 @@ if not MCD_PAGE.match(M.get('font_atlas', '')):
     err('font_atlas must be module:mcd:fontpage:{p}')
 if M.get('font_page_h') != 512:
     err('font_page_h must be 512 (the module serves 512 x 512 pages)')
-for k in ('sprite_map', 'preload'):
+for k in ('sprite_map',):
     if k in M or any(k in w for p in M['pages'] for w in p['widgets']):
         err('%r present: not used by this package' % k)
+# 0.0.44: "preload" is allowed for exactly the loading screen's pictures: its 72 frames, the title LOADING and the game logo (a crop key: the player's own file, read at run time), nothing else
+pre = M.get('preload')
+if any('preload' in w for p in M['pages'] for w in p['widgets']):
+    err("'preload' is a manifest key, not a widget key")
+if pre is not None:
+    want = ['module:mcd:load:scene:%d' % k for k in range(72)] + ['module:mcd:title:3', 'module:mcd:crop:UI/Materials/Menu/logo_mainscreen:0:0:961:241:480:120']
+    if pre != want:
+        err("'preload' must be the 72 loading frames, module:mcd:title:3 and the logo crop (got %d entries)" % len(pre))
+    if M.get('mcd_load_screen') != 1:
+        err("'preload' without \"mcd_load_screen\": 1")
 if re.search(r'"(file|romfs|base|aoc|user|sysfont|composite|map|icon):[A-Za-z0-9_/]', raw):
     err('a non-module asset source prefix appears in the manifest')
 if re.search(r'[A-Za-z]:[\/]|/Users/|/home/', raw):

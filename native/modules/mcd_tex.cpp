@@ -28,6 +28,21 @@ u32 Pow2Ceil(u32 v) {
     return p;
 }
 
+// The block height (GOBs) the game's textures are stored with. 4-byte pixels (BGRA8): a block of 1, 2, 4, 8 or 16 GOBs picked from the row count with the 1.5 factor of the Tegra layout
+// (rows + rows / 2 >= 16, 32, 64, 128 give 2, 4, 8, 16). the earlier rule, the next power of two of the GOB count, gave 16 for 65 to 88 rows and 8 for 33 to 40 rows, so every such texture
+// came out torn (dungeon_door.uexp, 70 x 84: the door's arch in pieces; T_Buff_Wither_Icon, 40 x 40). Checked on the pictures: 70 x 84, 40 x 40 and 55 x 66 read right with 8, 4 and 8 and are
+// torn with the old 16, 8 and 16. Block-compressed formats keep the earlier rule (their sizes decode right with it; not re-measured).
+u32 BlockHeightFor(u32 rows, u32 bytes_per_block, u32 cap_bh) {
+    u32 bh;
+    if (bytes_per_block == 4) {
+        const u64 r = u64(rows) + rows / 2;
+        bh = r >= 128 ? 16 : r >= 64 ? 8 : r >= 32 ? 4 : r >= 16 ? 2 : 1;
+    } else {
+        bh = Pow2Ceil((rows + 7) / 8);
+    }
+    return std::min(cap_bh, bh);
+}
+
 u32 BytesPerBlock(PixelFormat f) {
     switch (f) {
     case PixelFormat::BGRA8: return 4;
@@ -128,7 +143,7 @@ bool Deswizzle(const u8* src, std::size_t size, u32 wb, u32 hb, u32 bpb, u32 cap
     out.clear();
     if (!src || wb == 0 || hb == 0 || bpb == 0 || cap_bh == 0 || wb > 65536 || hb > 65536)
         return false;
-    const u32 bh = std::min(cap_bh, Pow2Ceil((hb + 7) / 8));
+    const u32 bh = BlockHeightFor(hb, bpb, cap_bh);
     const u64 gh = (u64(hb) + 8ull * bh - 1) / (8ull * bh) * bh * 8; // padded rows
     const u64 row_bytes = u64(wb) * bpb;
     if (gh * 64 == 0 || size % (gh * 64) != 0)

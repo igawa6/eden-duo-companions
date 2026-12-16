@@ -1,5 +1,5 @@
-// ---- 0.0.20: the map probe, second version (mcd_map.h): a GameBP that owns a grid, a MapTexture2D, a MapStatActor and the registry ----------------------------
-// The scene follows map-research/CORRECTIONS.md: GameBP +0x4d8 -> a 0x108-byte grid of eight layers (coarse and fine, ragged rows, each row its own block), lists at +0x648 / +0x6a0, a stat actor with
+// ---- the map probe, second version (mcd_map.h): a GameBP that owns a grid, a MapTexture2D, a MapStatActor and the registry ----------------------------
+// The scene follows the game's layout: GameBP +0x4d8 -> a 0x108-byte grid of eight layers (coarse and fine, ragged rows, each row its own block), lists at +0x648 / +0x6a0, a stat actor with
 // 8-byte elements, a registry at main+0x8506680. The test builds the game's picture with its own copy of rule B (RefRuleB, written separately from the module's RuleB).
 struct MapOpts {
     float x_cm = 14150.0f, y_cm = 12150.0f, z_cm = 8750.0f; // fine cell 141,121, fz 87; coarse centre 70,60
@@ -11,12 +11,13 @@ struct MapScene {
     std::vector<std::vector<u64>> rowaddr; // [layer][row] block address
     u64 rowvec[8] = {};
 };
-static int MapRows(int layer) { return layer == 3 || layer == 5 || layer == 7 ? 120 : (layer == 2 || layer == 4 || layer == 6) ? 240 : 4; }
+static int g_map_rows = 120, g_map_len = 100; // the big-level test sets 1226 rows of 320..379 cells (Treetop Tangle: 1226 coarse rows) and puts them back
+static int MapRows(int layer) { return layer == 3 || layer == 5 || layer == 7 ? g_map_rows : (layer == 2 || layer == 4 || layer == 6) ? 2 * g_map_rows : 4; }
 static int MapLen(int layer, int r) {
     if (layer == 3 || layer == 5 || layer == 7)
-        return 100 + (r * 13) % 60;
+        return g_map_len + (r * 13) % 60;
     if (layer == 2 || layer == 4 || layer == 6)
-        return 2 * (100 + ((r / 2) * 13) % 60);
+        return 2 * (g_map_len + ((r / 2) * 13) % 60);
     return 8;
 }
 static unsigned MapCell(int layer, int x, int y) {
@@ -33,7 +34,7 @@ static unsigned MapCell(int layer, int x, int y) {
 static unsigned MapDefault(int layer) { return layer == 5 ? 7u : (layer == 3 || layer == 7) ? 0u : 1u; }
 static u64 MapEs(int layer) { return layer == 2 || layer == 3 ? 2 : layer == 6 || layer == 7 ? 4 : 1; }
 
-// the test's own rule B: written out from CORRECTIONS.md B, not shared with the module
+// the test's own rule B: written out again from the rule, not shared with the module
 static void RefRuleB(unsigned type, unsigned h, unsigned rev, int fz, int step, int& b0, int& b1) {
     const unsigned hq = static_cast<unsigned>((fz / step) * step) & 0xffffu;
     const unsigned d = hq > h ? hq - h : h - hq;
@@ -68,6 +69,7 @@ static MapScene AddMapScene(World& w, const MapOpts& o = MapOpts{}) {
         w.MakeClass("LovikaLevelActor", c_actor, w.pkg_game);
         const u64 c_gbp = w.MakeClass("GameBP", c_actor, w.pkg_game);
         w.MakeClass("BP_GameBP_C", c_gbp, w.pkg_game);
+        w.MakeClass("BP_LobbyBP_C", w.MakeClass("LobbyBP", c_gbp, w.pkg_game), w.pkg_game); // the camp's GameBP class
         w.MakeClass("MapStatActor", c_actor, w.pkg_game);
         w.MakeClass("UMG_MapCanvas_C", c_obj, w.pkg_game);
     }
@@ -259,7 +261,10 @@ static void TestMapHelpers() {
 }
 
 static void TestMapProbe() {
-    // off by default and without the key: no line, and the reads are those of 0.0.18 (the probe is not even created)
+    // The module's sweeps end a step by wall-clock budget (McdUe::NowUs). With the real clock two identical runs read a few percent different amounts (a tick can differ by hundreds of
+    // reads), so the comparisons below flaked under ASan. A clock that never advances ends no budget: both runs do exactly the same work and differ only by what the probe adds.
+    ConstClock const_clock;
+    // off by default and without the key: no line, and the reads are those of an earlier version (the probe is not even created)
     {
         MapRun off("{\"mcd_hide_stage\": 0}");
         off.Run(400);
@@ -496,6 +501,9 @@ static void TestMapProbeWorldChange() {
 // Reads a tick the probe adds (the same scene without the key is the baseline, tick by tick): the first whole-array pass and the level load (census, first window job) in a
 // 300000-entry array, a quiet time (normal passes, a window job every 10 s), a compare after the game draws its picture, and a world change.
 static void TestMapProbeReads() {
+    // The module's sweeps end a step by wall-clock budget (McdUe::NowUs). With the real clock two identical runs read a few percent different amounts (a tick can differ by hundreds of
+    // reads), so the comparisons below flaked under ASan. A clock that never advances ends no budget: both runs do exactly the same work and differ only by what the probe adds.
+    ConstClock const_clock;
     HideOpts big; // a level's object array: 300000 entries
     big.pad_total = 300000;
     big.pad_filler = 61000;

@@ -2,36 +2,33 @@
 //
 // Minecraft Dungeons companion module, title 01006C100EC08000, game 1.17.0.0 (main build ID 13F573E3017996E41E3018A128EA6944).
 //
-// Draft 0.0.24 (the map tab with zoom controls; the notes on the earlier versions follow). 0.0.3 ran once on a device. Everything is read only EXCEPT the optional dock hider
-// (mcd_hide.h), which is the module's first write to game memory: three fields, staged by the manifest's "mcd_hide_stage" (default 0 =
-// log only, writes nothing), only with the page's switch on, always restored. All of it, and the only call of the host's write
-// function, is in mcd_hide.cpp.
-// 0.0.9: the HUD reader's pass runs from both ends of the object array and keeps the hotbar widgets it meets; the hider waits for its anchors and for
-// the classes of its walk (learned from live widgets) instead of giving up; published texts change rarely (the host logs every change); reads of 250 us or more are the host's.
-// 0.0.8: the dock hider selects from the three live hotbar widgets (no sweep of the object array), one heavy section per sample, per-section budgets and counters, no is_mapped probe before a read, a descending early-stopping widget pass.
-// 0.0.7: every published value is published on every sample (the host clears its snapshot each tick), art diagnostics, dock hider range check and
-// root finding, log-only switch, slow-sample profile. 0.0.6: the dock hider. 0.0.5: every image is served at its exact page size (box filter), a greyed icon key, the icon size from the manifest. 0.0.4 added the asset layer (mcd_art.h): the page's art, item icons and UI font are read from the player's own paks at run time.
+// What it does: reads the game's HUD (the three artifact slots with ready / in use / cooldown, special arrows, health, potion, arrows,
+// emeralds, level and XP), the level's map with its pins and the objective marker, and draws a loading screen while a level loads. The
+// art and the font come from the player's own game files at run time. Everything is read only EXCEPT the optional dock hider
+// (mcd_hide.h): three fields of the game's own bottom HUD, written only while the page's switch is on and always restored. All of it,
+// and the only call of the host's write function, is in mcd_hide.cpp.
 //
 //  1. Build gate: supports_build() and create() accept only this build (mcd_ue.h, BuildIdMatches).
-//  2. Waits for the engine's name table, sweeps the object array once for classes, then runs the self-check (the live-run
-//     checklist of VERIFY.md) and publishes its result as text.
+//  2. Waits for the engine's name table, sweeps the object array once for classes, then runs the self-check (the checks that the
+//     class index and the engine chain are right) and publishes its result as text.
 //  3. Walks GEngine -> GameViewport -> GameInstance -> LocalPlayers[0] -> PlayerController -> Pawn, by property name when the
 //     class index has the names and by the verified fixed offset otherwise, and cross-checks the two.
 //  4. Discovery mode: logs and publishes the property list (name, type, offset) of a list of class names, so the right
 //     names can be picked on the first device run. The list comes from "mcd_discover" in the manifest or the default below.
-//  5. HUD values (cooldown-xp/FINDINGS.md, all static analysis, none seen on a live process):
+//  5. HUD values:
 //       health, max health, souls, max souls   plain floats on the attribute sets of the pawn's ability system component
 //       xp, level, xp_pm                       PlayerExperienceComponent.mXp (int32) and the game's level curve
 //       arrows                                 ItemSlot.Count of the ArrowItemSlot component
 //       art1..art3 / potion cooldown, present  the active gameplay effect whose tag is the slot's cooldown tag
 //       emeralds                               the save-data vector, through a key the first device run confirmed
-//       art1..art3 usable                      the game's own hotbar widget: its greyed-out byte (0.0.3; not enough souls, busy, ...)
+//       art1..art3 usable                      the game's own hotbar widget: its greyed-out byte
 //       art1..art3 / potion name               the item's internal id (ItemInstance.ItemIdName), made readable by rule
 //     Every property is resolved by name (mcd_ue.h Hud, kCandidates below); the static offset is a cross-check that shows up in
 //     the diagnostics. A value that cannot be read is published as kAbsent (-2000000000) once it has been published before, so
 //     the host never keeps showing an old number. mcd.<k>.unconfirmed = 1 is published only for a value whose source is still
 //     unconfirmed; since the first device run that is none (arrows and emeralds matched the game's HUD).
 #include <algorithm>
+#include <atomic>
 #include <cctype>
 #include <chrono>
 #include <cmath>
@@ -41,6 +38,7 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <vector>
 
@@ -48,12 +46,21 @@
 #include "core/mods/modules/dsmod_module_sdk.h"
 #include "mcd_art.h"
 #include "mcd_hide.h"
+#include "mcd_loading_art.h"
+#include "mcd_loadwatch.h"
 #include "mcd_map.h"
 #include "mcd_mapview.h"
 #include "mcd_rates.h"
 #include "mcd_ue.h"
 
 namespace {
+
+// the page face has lower case: the module's short sentences (state, hide reason) start with a capital
+std::string Sentence(std::string s) {
+    if (!s.empty() && s[0] >= 'a' && s[0] <= 'z')
+        s[0] = static_cast<char>(s[0] - 32);
+    return s;
+}
 
 using u32 = std::uint32_t;
 using u64 = std::uint64_t;
@@ -64,12 +71,12 @@ constexpr u64 kTitleId = UINT64_C(0x01006C100EC08000);
 constexpr std::int64_t kAbsent = -2000000000;
 
 // ---- scalar candidates (class, property) ---------------------------------------------------------------------------------
-// Source: cooldown-xp/FINDINGS.md and props.tsv (decoded from the game's generated property tables). Status D = verified
+// Source: the game's generated property tables and its disassembly. Status D = verified
 // statically, not on a live process. The previous guesses are gone: level, emeralds and arrows have no property at all
 // (level comes from mXp, emeralds from the save data, arrows from the ArrowItemSlot; see mcd_ue.h Hud).
 //   AttrSet     the instance is the attribute set of class `holder_name` among ASC.SpawnedAttributes (picked by class name)
 //   PawnMember  the instance is the component the pawn's property `holder_name` points at
-// `fixed` is the offset FINDINGS gives; the property is found by name, and a different offset is reported (and the by-name
+// `fixed` is the offset the static analysis gives; the property is found by name, and a different offset is reported (and the by-name
 // value used).
 enum class Holder { AttrSet, PawnMember };
 enum class Kind { None, F32, S32 };
@@ -119,7 +126,7 @@ const char* const kDefaultDiscover[] = {
     "ItemStashComponent",
     "DungeonsAbilitySystemComponent",
     "GameplayAttributeData",
-    // the live-run items of FINDINGS
+    // the live-run items of the static analysis
     "AbilitySystemComponent",
     "ItemSlot",
     "ArrowItemSlot",
@@ -141,6 +148,8 @@ enum Ch {
     C_ART1_CD, C_ART2_CD, C_ART3_CD, C_POTION_CD,            // i64
     C_ART1_PRESENT, C_ART2_PRESENT, C_ART3_PRESENT,          // i64
     C_ART1_USABLE, C_ART2_USABLE, C_ART3_USABLE,             // i64, 1 usable, 0 greyed by the game
+    C_ART1_ACTIVE, C_ART2_ACTIVE, C_ART3_ACTIVE,             // i64, 1 while the game's own busy (active) frame is shown on the slot
+    C_ARROWS_N, C_ARROW_SP, C_ARROW_KIND, C_ARROW_ICON,                // i64: the normal arrows' count; 1 while a quiver's special arrows are the game's counter; their kind (AmmoKind)
     C_N
 };
 struct ChanDef {
@@ -153,6 +162,8 @@ constexpr ChanDef kChan[C_N] = {
     {"mcd.art1.cd", false}, {"mcd.art2.cd", false}, {"mcd.art3.cd", false}, {"mcd.potion.cd", false},
     {"mcd.art1.present", false}, {"mcd.art2.present", false}, {"mcd.art3.present", false},
     {"mcd.art1.usable", false}, {"mcd.art2.usable", false}, {"mcd.art3.usable", false},
+    {"mcd.art1.active", false}, {"mcd.art2.active", false}, {"mcd.art3.active", false},
+    {"mcd.arrows_n", false}, {"mcd.arrow.sp", false}, {"mcd.arrow.kind", false}, {"mcd.arrow.icon", false},
 };
 
 struct Slot {
@@ -264,18 +275,18 @@ struct Instance {
     bool publish_candidates{true};
     u64 samples{};
     double sample_us_avg{};
-    // 0.0.7: where a sample's time goes. The longest samples of a 30 s window name their sections (log and Diagnostics), so a spike in the
+    // where a sample's time goes. The longest samples of a 30 s window name their sections (log and Diagnostics), so a spike in the
     // host's 30 s line can be told apart from the host's own work (a /proc/self/maps parse, the page redraw) on the next run.
-    // 0.0.8: every section has a budget of its own time and two counters. `over`: the section's own time (its time minus the reads that each took 1 ms
+    // every section has a budget of its own time and two counters. `over`: the section's own time (its time minus the reads that each took 1 ms
     // or more: those are the host's, see Reflection::Read) was above the budget, which is a bug in the module. `stall`: the section was above the budget only
-    // because of such slow reads: a host or kernel stall the module cannot bound without a host change (HOST.md).
+    // because of such slow reads: a host or kernel stall the module cannot bound without a host change.
     enum Sec { S_INDEX, S_CHAIN, S_HUD, S_SLOTS, S_CHECK, S_HIDE_SCAN, S_DIAG, S_DISC, S_PUBLISH, S_HIDE_TICK, S_N };
     static constexpr const char* kSecName[S_N] = {"index", "chain", "hud", "slots", "check", "hide scan", "diag", "discover", "publish", "hide tick"};
     static constexpr const char* kSecKey[S_N] = {"index", "chain", "hud", "slots", "check", "hscan", "diag", "disc", "pub", "htick"};
     static constexpr double kSecBudgetUs[S_N] = {1200, 1000, 1500, 600, 1000, 1500, 600, 600, 800, 500};
     double sec_us[S_N]{}, sec_slow_us[S_N]{}, sec_max[S_N]{}, sec_max_pub[S_N]{};
     u64 sec_over[S_N]{}, sec_stall[S_N]{};
-    // 0.0.18: where the reads go. Each module read is three reads on the Peanuts host (two range probes and the copy; run 15: 237 kernel reads a tick were about 80 module reads),
+    // where the reads go. Each module read is three reads on the Peanuts host,
     // so reads are the cost of a tick. Per section: the reads and the microseconds of this sample, and their sums over the 30 s window (the window line prints the averages).
     u64 sec_reads[S_N]{}, sec_reads_sum[S_N]{}, sec_reads_max[S_N]{}, win_reads_total{}, win_reads_worst{}, win_calls{};
     double sec_us_sum[S_N]{};
@@ -336,8 +347,19 @@ struct Instance {
             sec_us[i] = sec_slow_us[i] = 0;
             sec_reads[i] = 0;
         }
+        if (counts)
+            TrackAges();
         if (counts && ++window_n >= kMaxWindow) {
             window_n = 0;
+            {
+                std::string ages;
+                for (int i = 0; i < A_N; ++i) {
+                    ages += std::string(ages.empty() ? "" : ", ") + kAgeName[i] + " " + std::to_string(static_cast<long long>(age_max[i])) + " ms";
+                    age_max[i] = 0;
+                }
+                Logf("value age (the longest since the last read, 30 s window): " + ages);
+                Logf("hud " + hud.DiagRebuild()); // silence of the rebuild lines can be told from "did not run"
+            }
             max_pub_us = max_cur_us;
             max_pub_what = max_cur_what;
             max_cur_us = 0;
@@ -350,7 +372,7 @@ struct Instance {
                             " us over " + std::to_string(sec_over[i]) + " stall " + std::to_string(sec_stall[i]);
                 sec_max[i] = 0;
             }
-            {   // 0.0.10: the text is built here once per window, over and stall counts included (0.0.9 built them live: they moved, the text changed 1899 times in run 5b, a host log line each)
+            {   // the text is built here once per window, over and stall counts included
                 int order[S_N];
                 for (int i = 0; i < S_N; ++i)
                     order[i] = i;
@@ -365,7 +387,7 @@ struct Instance {
                 }
                 sec_text = McdUe::DiagSafe(worst, 120);
             }
-            {   // 0.0.18: the average cost of a call, section by section: module reads and microseconds (the max is in the line below)
+            {   // the average cost of a call, section by section: module reads and microseconds (the max is in the line below)
                 std::string avg;
                 u64 in_sections = 0;
                 const double n = win_calls ? static_cast<double>(win_calls) : 1.0;
@@ -391,8 +413,22 @@ struct Instance {
                  std::to_string(heavy_deferred[L_HUD]) + " hide " + std::to_string(heavy_deferred[L_HIDE]));
         }
     }
+    // the age of each value when the page could take it: time since the last successful read, the largest seen in the window (logged with the sections line)
+    enum { A_HEALTH, A_SOULS, A_WALK, A_USABLE, A_ARROWS, A_N };
+    static constexpr const char* kAgeName[A_N] = {"health", "souls", "cooldown walk", "usable", "arrows"};
+    McdUe::s64 stamp[A_N]{};
+    McdUe::s32 last_arrows{-2};
+    int arrow_logs{};
+    double age_max[A_N]{};
+    void TrackAges() {
+        const McdUe::s64 now = McdUe::NowUs();
+        for (int i = 0; i < A_N; ++i)
+            if (stamp[i] > 0 && chain.pawn != 0)
+                age_max[i] = std::max(age_max[i], static_cast<double>(now - stamp[i]) / 1000.0);
+    }
+    u64 age_usable_reads{}, age_walks{}; // what the unpaced path last counted, for the value age stamps
     u64 window_n{};
-    std::string sec_text{"first 30 s window running"}; // 0.0.10: the window's worst three sections, fixed at the window's end
+    std::string sec_text{"first 30 s window running"}; // the window's worst three sections, fixed at the window's end
 
     std::string state{"starting"}, check_summary, index_text;
     McdUe::SelfCheckResult check;
@@ -400,22 +436,59 @@ struct Instance {
     McdUe::PlayerChain chain;
     std::string last_failed_at{"?"}, pawn_class;
     u64 last_pawn{};
+    McdUe::ObjectIdent last_pawn_id;
+    bool last_pawn_id_ok{};
+    // the loading screen (mcd_loadwatch.h decides when, mcd_loading_art.h draws). Off with the manifest's "mcd_load_screen": 0.
+    bool load_enabled{true};
+    McdLoad::Watch load_watch;
+    std::uint64_t pawn_change_seq{}, pawn_change_seen{}; // bumped by ChainStep when the pawn is a different object (an identity change, or another address while one was there)
+    std::int64_t load_poll_at{}, load_start_ms{-1}, load_shown_ms{-1};
+    bool load_hero_ok{};
+    std::int32_t load_hx{}, load_hy{};
+    bool load_prev_show{};
+    McdLoad::Kind load_prev_kind{McdLoad::Kind::None};
+    bool load_ready_logged{};
+    static constexpr std::int64_t kArrowZeroHoldMs = 6000; // an arrow count of 0 is not shown for this long after a load or a new hero
+    std::int64_t arrow_zero_until{};
+    // the game's loading state, read every sample (ReadLoadingState)
+    std::int64_t ls_now{-1};                  // -1 not readable, else 0 Idle, 1 Loading, 2 TearingDown
+    std::int64_t ls_changed_ms{-1};           // clock of the last change (or of the first read)
+    u64 ls_obj{};                             // the LoadingScreenInitializer last seen (identity checked once, when it changes)
+    bool ls_obj_ok{};
+    std::optional<std::size_t> ls_off_gi, ls_off_state;
+    std::int64_t ls_find_at{}, ls_poll_at{};
+    std::uint64_t load_world_base{};
+    int ls_log_lines{};
+    std::int64_t pawn_ctl_change_ms{-1};      // clock of the last change of the pawn or controller (for the log line of a state change)
+    bool pawn_ctl_prev_pawn{}, pawn_ctl_prev_ctl{};
+    bool arrow_wait_ls{};                     // after a load: the arrow hold counts from the state going to 0
+    std::int64_t arrow_wait_until{};
+    // the log-only probe of the game's own loading state, see ProbeLoading
+    std::int64_t probe_until_ms{}, probe_next_ms{};
+    int probe_lines{};
+    std::string probe_last;
+    // the logo: the asset worker thread sets these when it serves McdLoad::kLogoKey; Sample reads them
+    std::atomic<int> logo_state{0};              // 0 not read yet, 1 ready, 2 unavailable (the player's files have no such texture, or it does not decode)
+    std::atomic<int> logo_fails{0};
+    std::atomic<std::int64_t> logo_ready_at{-1}; // clock ms of the first successful read
+    std::atomic<std::int64_t> logo_us{0};        // how long the read and decode took
+    int logo_logged{0};
 
     Slot slots[kKeyCount];
     u64 retry_at[kKeyCount]{};
-    // 0.0.18: the pacing (mcd_rates.h). `period` ticks between two passes; a section whose pass is not due makes no game read and its last values are published again.
+    // the pacing (mcd_rates.h). `period` ticks between two passes; a section whose pass is not due makes no game read and its last values are published again.
     u64 period{McdRates::PeriodFor(McdRates::kDefaultSampleHz)};
     u64 health_every{McdRates::kHealthEvery};
     unsigned hud_parts{};   // the parts of the HUD pass that are due (bit k = part k, see Hud::TickPart)
     bool slots_due{}, health_due{};
-    std::unique_ptr<McdMapView::View> mapview; // 0.0.21: the map tab (reads only; no read at all while the page is not "map")
-    std::unique_ptr<McdMap::Probe> probe; // 0.0.19: the log-only map probe (manifest "mcd_map_probe": 1; never written to the game)
+    std::unique_ptr<McdMapView::View> mapview; // the map tab (reads only; no read at all while the page is not "map")
+    std::unique_ptr<McdMap::Probe> probe; // the log-only map probe (manifest "mcd_map_probe": 1; never written to the game)
     bool index_behind_known{};
     std::int64_t index_behind{};
     u64 slot_pass{};
     u64 paced_ticks{}, unpaced_ticks{};
     int resolve_cursor{};
-    std::string cand_mismatch; // "Class Prop" of scalar rows whose by-name offset differs from FINDINGS
+    std::string cand_mismatch; // "Class Prop" of scalar rows whose by-name offset differs from the static analysis
     bool ever[C_N]{};          // published at least once: from then on an unreadable value is published as kAbsent
 
     // texts for the *.diag keys: letters, digits and spaces only (the host's built-in font drops other characters)
@@ -436,6 +509,7 @@ struct Instance {
     bool art_hud_decided{}, art_hud_ok{};
     std::chrono::steady_clock::time_point t_create{std::chrono::steady_clock::now()};
     std::int64_t art_ready_at_ms{}, art_font_at_ms{};
+    bool art_font_logged{};
     std::int64_t MsSinceCreate() const { return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t_create).count(); }
     u64 events_logged{};
 
@@ -458,9 +532,10 @@ struct Instance {
         art = std::make_unique<McdArt::Art>([r = romfs](const std::string& path, std::uint64_t off, void* out, std::size_t n) { return r->Read(path, off, out, n); });
         build_ok = dsmod_sdk::HostAbiMatches(&h) && McdUe::FixedRoots(h, roots);
         publish_candidates = BoolFromJson(config_json, "mcd_candidates", true);
+        load_enabled = McdArt::UintFromJson(config_json, "mcd_load_screen", 0, 1, 1) == 1; // default on; the generator's --no-loading-screen writes 0 and leaves the widgets out
         ExtractStringArray(config_json, "mcd_discover", discover);
         icon_px = McdArt::UintFromJson(config_json, "mcd_icon_px", 16, 256, kIconPxDefault);
-        // 0.0.18: how often the game is read (1..60 a second; a value outside is clamped; none = 3)
+        // how often the game is read (1..60 a second; a value outside is clamped; none = 3)
         period = McdRates::PeriodFor(McdArt::UintFromJson(config_json, "mcd_sample_hz", McdRates::kMinSampleHz, McdRates::kMaxSampleHz, McdRates::kDefaultSampleHz));
         health_every = std::min<u64>(McdRates::kHealthEvery, period);
         hud.SetPeriod(std::max(period, health_every));
@@ -482,6 +557,7 @@ struct Instance {
                     return out.Valid();
                 });
             mapview->SetPeriod(period);
+            mapview->SetProbe(probe != nullptr); // the map probe variant logs every pin component met
         }
         ue.SetChainRecheck(period > 1 ? 4 : 1);
         Logf("read rates: the game is read every " + std::to_string(period) + " ticks (" + std::to_string(McdRates::kTickHz / period) + " a second), health every " + std::to_string(health_every) + " ticks; no read on the ticks in between");
@@ -491,6 +567,7 @@ struct Instance {
                 hc.stage = 0; // another build: the hider never runs (the module is refused anyway)
             hider = std::make_unique<McdHide::HudHider>(ue, host, std::move(hc));
             hider->SetSoloEvery(period);
+            hud.SetPathProbe(hider->stage() == 0); // the log-only and probe variants run the pass over the object array beside the path, to compare them
             Logf("dock hider: stage " + std::to_string(hider->stage()) + (hider->stage() == 0 ? " (log only, writes nothing)" : hider->stage() == 1 ? " (root widget visibility, with the page's switch on)" : " (root widget visibility and the plate byte, with the page's switch on)") +
                  (hider->config().problem.empty() ? std::string{} : "; " + hider->config().problem));
         }
@@ -519,7 +596,7 @@ struct Instance {
                 kind = Kind::F32;
             else if (info->type == "IntProperty")
                 kind = Kind::S32;
-            if (kind != c.kind) { // not the type FINDINGS says: fail closed
+            if (kind != c.kind) { // not the type the static analysis says: fail closed
                 Logf(std::string("candidate ") + c.cls + "." + c.prop + " is " + info->type + ", not what the reader expects: not used");
                 continue;
             }
@@ -638,6 +715,50 @@ struct Instance {
         ever[c] = true;
         host.publish_i64(host.userdata, kChan[c].key, valid ? v : kAbsent);
     }
+    // the special arrow's picture at the three sizes of the hexagon's five arrows, read at run time from the player's own files (crop keys of the art layer). Published only for a kind whose texture the
+    // index holds and the art layer decodes (checked against this install); for any other kind nothing is published and the page keeps the normal arrow with the right number, never a wrong type.
+    struct AmmoArt {
+        const char* tex;
+        int w, h; // the part of the texture that holds the picture
+    };
+    static const AmmoArt* AmmoArtOf(int kind) {
+        static const AmmoArt fire{"Actors/Items/BurningArrow/T_BurningArrow_AmmoIcon", 80, 165};
+        static const AmmoArt thunder{"Content_DLC4/Actors/Items/ThunderingArrow/T_ThunderingArrow_AmmoIcon", 80, 165};
+        static const AmmoArt voidarrow{"Content_DLC6/Actors/Items/VoidArrow/T_VoidArrow_AmmoIcon", 80, 165};
+        static const AmmoArt poison{"Content_DLC6/Actors/Items/PoisonArrow/T_PoisonArrow_AmmoIcon", 80, 165};
+        static const AmmoArt torment{"Actors/Items/TormentQuiver/T_TormentArrowCounter", 128, 256};
+        switch (kind) {
+        case McdUe::AK_Fire: return &fire;
+        case McdUe::AK_Lightning: return &thunder;
+        case McdUe::AK_Void: return &voidarrow;
+        case McdUe::AK_Poison: return &poison;
+        case McdUe::AK_Torment: return &torment;
+        default: return nullptr;
+        }
+    }
+    int ammo_icon_state[McdUe::AK_N]{}; // 0 not decided, 1 published, 2 no picture
+    bool PutAmmoIcons(int kind) {
+        if (kind < 0 || kind >= McdUe::AK_N || !art || !art->IndexReady())
+            return false;
+        const AmmoArt* a = AmmoArtOf(kind);
+        if (ammo_icon_state[kind] == 0) {
+            ammo_icon_state[kind] = a && art->HasTexture(a->tex) ? 1 : 2;
+            if (ammo_logs_m < 20) {
+                ++ammo_logs_m;
+                Logf(std::string("ammo picture for ") + McdUe::AmmoKindName(kind) + ": " + (ammo_icon_state[kind] == 1 ? "texture found, shown on the page" : "none, the page keeps the normal arrow with this number"));
+            }
+        }
+        if (ammo_icon_state[kind] != 1)
+            return false;
+        static const int sz[3][2] = {{14, 30}, {23, 48}, {32, 68}};
+        static const char* const keys[3] = {"mcd.arrow.sp_s", "mcd.arrow.sp_m", "mcd.arrow.sp_l"};
+        for (int i = 0; i < 3; ++i) {
+            const std::string key = std::string("module:mcd:crop:") + a->tex + ":0:0:" + std::to_string(a->w) + ":" + std::to_string(a->h) + ":" + std::to_string(sz[i][0] * 2) + ":" + std::to_string(sz[i][1] * 2);
+            host.publish_text(host.userdata, keys[i], key.c_str());
+        }
+        return true;
+    }
+    int ammo_logs_m{};
     void PutF(Ch c, bool valid, double v) {
         if (!valid && !ever[c])
             return;
@@ -652,7 +773,7 @@ struct Instance {
 
     void RefreshDiag() {
         if (phase != Phase::Indexing && phase != Phase::WaitNames && phase != Phase::Refused && !index_text.empty()) {
-            // 0.0.11: the class index keeps up with the object array after its first pass; the text says how far behind it is (thousands; no host log line: not a .diag key)
+            // the class index keeps up with the object array after its first pass; the text says how far behind it is (thousands; no host log line: not a .diag key)
             const long long behind = std::max<long long>(0, static_cast<long long>(ue.ObjectCount()) - ue.IndexCursor());
             index_text = std::to_string(ue.IndexCursor()) + "/" + std::to_string(ue.ObjectCount()) + " objects, " + std::to_string(ue.IndexedClasses()) + " classes, " +
                          (ue.IndexCaughtUp() ? std::string("caught up") : "behind " + std::to_string(behind / 1000) + " thousand");
@@ -694,15 +815,17 @@ struct Instance {
     // Every cooldown event and item id the HUD reader saw since the last call goes to the log, oldest first (one line each).
     void DrainEvents() {
         for (const std::string& e : hud.TakeEvents()) {
-            if (++events_logged <= 400)
-                Logf("cd " + e);
+            if (e.rfind("ammo ", 0) == 0 || e.find(" rebuilt (") != std::string::npos || e.find("REBUILD DISAGREES") != std::string::npos || e.find("rebuild ") != std::string::npos || e.rfind("rebuild:", 0) == 0)
+                Logf(e); // the ammo lines have their own limit (120 in the reader), outside the cooldown lines' 400
+            else if (++events_logged <= 400)
+                Logf(e.rfind("hide: ", 0) == 0 || e.rfind("hudpath: ", 0) == 0 ? e : "cd " + e);
             else if (events_logged == 401)
                 Logf("cd event log capped at 400 lines");
         }
     }
 
     // The item's icon key, published on EVERY sample. The host clears its snapshot of published values before each tick (mod_runtime.cpp:
-    // snapshot.texts.clear() ...), so a value published only when it changed is there for one tick and then gone: that is why the 0.0.6
+    // snapshot.texts.clear() ...), so a value published only when it changed is there for one tick and then gone: that is why the an earlier version
     // icons, names and art diagnostics never reached the page although the log said they matched. What changes only when the item
     // changes is the decision (the match is made once per raw id, never on this thread's critical path: the icon index is built by the
     // asset worker, the first image or font request) and the log line; the publication repeats the decision each sample.
@@ -770,13 +893,21 @@ struct Instance {
         if (art->FontReady()) {
             if (art_font_at_ms == 0)
                 art_font_at_ms = std::max<std::int64_t>(1, MsSinceCreate());
-            font = "ready in " + std::to_string(art->font_ms.load()) + " ms at " + std::to_string(art_font_at_ms) + " ms";
+            const std::string face = art->FontFace();
+            // the page's row is short (it sits beside other numbers): the face's name, a note when it is a fallback, the time; the log line has the whole text
+            font = face.substr(0, face.find(" (")) + (face.find("fallback after") != std::string::npos ? " (fallback)" : "") + " " + std::to_string(art->font_ms.load()) + " ms";
+            if (!art_font_logged) {
+                art_font_logged = true;
+                Logf("font: page face " + face + ", ready in " + std::to_string(art->font_ms.load()) + " ms at " + std::to_string(art_font_at_ms) + " ms"); // names the face in use and why a fallback
+            }
         } else if (const std::string err = McdUe::DiagSafe(art->last_error(), 60); !err.empty()) {
             font += " " + err;
         }
         host.publish_text(host.userdata, "mcd.art.font", font.c_str());
         host.publish_text(host.userdata, "mcd.art.font.diag", font.c_str());
         host.publish_i64(host.userdata, "mcd.art.ready", ready ? 1 : 0);
+        // the page titles are module images in MinecraftTen; the page shows a plain label instead when the face is not in the paks
+        host.publish_i64(host.userdata, "mcd.art.title", ready && art->TitleFontPresent() ? 1 : 0);
         host.publish_i64(host.userdata, "mcd.art.index_ms", art->index_ms.load());
         host.publish_i64(host.userdata, "mcd.art.font_ms", art->font_ms.load());
         host.publish_i64(host.userdata, "mcd.art.paks_ok", art->n_paks_ok.load());
@@ -820,7 +951,7 @@ struct Instance {
             host.publish_i64(host.userdata, (base + ".over").c_str(), static_cast<std::int64_t>(sec_over[i]));
             host.publish_i64(host.userdata, (base + ".stall").c_str(), static_cast<std::int64_t>(sec_stall[i]));
         }
-        // 0.0.10: not a ".diag" key: the host writes a log line for every change of those (see sec_text)
+        // not a ".diag" key: the host writes a log line for every change of those (see sec_text)
         host.publish_text(host.userdata, "mcd.sec.text", sec_text.c_str());
     }
 
@@ -831,7 +962,7 @@ struct Instance {
         const McdHide::Stats& st = hider->stats();
         host.publish_i64(host.userdata, "mcd.hide.state", static_cast<std::int64_t>(hider->state()));
         host.publish_i64(host.userdata, "mcd.hide.stage", hider->stage());
-        host.publish_text(host.userdata, "mcd.hide.reason", McdUe::DiagSafe(hider->reason(), 120).c_str());
+        host.publish_text(host.userdata, "mcd.hide.reason", Sentence(McdUe::DiagSafe(hider->reason(), 120)).c_str()); // sentence case for the mixed-case page face
         host.publish_text(host.userdata, "mcd.hide.diag", hider->diag().c_str());
         host.publish_text(host.userdata, "mcd.hide.root", hider->root_text().c_str());
         host.publish_i64(host.userdata, "mcd.hide.targets", hider->targets());
@@ -839,7 +970,7 @@ struct Instance {
         host.publish_i64(host.userdata, "mcd.hide.restores", static_cast<std::int64_t>(st.restores));
         host.publish_i64(host.userdata, "mcd.hide.reasserts", static_cast<std::int64_t>(st.reasserts));
         host.publish_i64(host.userdata, "mcd.hide.validation_failures", static_cast<std::int64_t>(st.validation_failures));
-        // 0.0.7: the log-only mode (stage 0): the switch can be flipped, nothing is written; `would` is 1 while every condition of a hide holds
+        // the log-only mode (stage 0): the switch can be flipped, nothing is written; `would` is 1 while every condition of a hide holds
         host.publish_i64(host.userdata, "mcd.hide.would", hider->would_hide() ? 1 : 0);
         host.publish_i64(host.userdata, "mcd.hide.live", hider->live_dock());
         host.publish_i64(host.userdata, "mcd.hide.groups", hider->dock_groups());
@@ -903,20 +1034,294 @@ struct Instance {
             Logf(std::string(McdUe::kSlotRows[slot].key) + " name '" + text + "' from item id '" + McdUe::DiagSafe(*id, 60) + "'");
     }
 
+    // the hero's x and y (cm) from the pawn's root component: the same two reads as the map view's ReadHero (pawn+0x158 -> root, root+0x1a0). Only called while a load is being watched.
+    bool ReadHeroXY(u64 pawn, std::int32_t& x, std::int32_t& y) {
+        u64 root = 0;
+        float p[3];
+        if (!pawn || !ue.ReadPtr(pawn + 0x158, root) || !root || !ue.Read(root + 0x1a0, p, sizeof p))
+            return false;
+        for (const float f : p)
+            if (!(f > -3.0e6f && f < 3.0e6f))
+                return false;
+        x = static_cast<std::int32_t>(p[0]);
+        y = static_cast<std::int32_t>(p[1]);
+        return true;
+    }
+
+    static std::int64_t LoadClockMs() { return McdLoad::test_clock_ms ? McdLoad::test_clock_ms() : McdUe::NowUs() / 1000; }
+
+    // the asset worker's side: the logo's key was asked for and the art layer answered (ok), or could not. An unreadable romfs is not an answer (the caller never gets here).
+    void LogoResult(bool ok, std::int64_t us) {
+        if (ok) {
+            logo_us.store(us);
+            if (logo_state.load() != 1)
+                logo_ready_at.store(LoadClockMs());
+            logo_state.store(1);
+        } else if (art && (art->IndexReady() || logo_fails.fetch_add(1) + 1 >= 3)) {
+            logo_state.store(2); // the index is built and has no such texture (or it does not decode), or three requests failed: use the title lettering
+        }
+    }
+
+    // the game's LoadingState (DungeonsGameInstance.LSInitializer -> LoadingScreenInitializer.LoadingState), two reads per sample: the pointer and the byte. The object is
+    // checked as a LoadingScreenInitializer once, when its address is a new one. -1 when anything is missing.
+    std::int64_t ReadLoadingState() {
+        if (phase != Phase::Run || !ue.Attached() || !chain.game_instance)
+            return -1;
+        if (!ls_off_gi || !ls_off_state) {
+            const std::int64_t t = LoadClockMs();
+            if (t < ls_find_at)
+                return -1;
+            ls_find_at = t + 1000;
+            ls_off_gi = ue.FindPropertyOffset("DungeonsGameInstance", "LSInitializer");
+            ls_off_state = ue.FindPropertyOffset("LoadingScreenInitializer", "LoadingState");
+            if (!ls_off_gi || !ls_off_state)
+                return -1;
+        }
+        u64 lsp = 0;
+        if (!ue.ReadPtr(chain.game_instance + *ls_off_gi, lsp) || !lsp)
+            return -1;
+        if (lsp != ls_obj) {
+            const bool ok = ue.InstanceIsA(lsp, "LoadingScreenInitializer");
+            char b[160];
+            std::snprintf(b, sizeof b, "loading: state object 0x%llx -> 0x%llx (%s)", static_cast<unsigned long long>(ls_obj), static_cast<unsigned long long>(lsp), ok ? "a LoadingScreenInitializer" : "not a LoadingScreenInitializer: not used");
+            Logf(b);
+            ls_obj = lsp;
+            ls_obj_ok = ok;
+        }
+        if (!ls_obj_ok)
+            return -1;
+        std::uint8_t v = 0;
+        if (!ue.Get(lsp + *ls_off_state, v) || v > 2)
+            return -1;
+        return v;
+    }
+
+    void PublishLoading() {
+        if (!load_enabled)
+            return;
+        const std::int64_t now = LoadClockMs();
+        // the loading state, every sample; every change is logged (also outside a load) with how long ago the pawn or controller last changed, so the log shows whether the state
+        // rises before the pawn goes
+        if ((chain.pawn != 0) != pawn_ctl_prev_pawn || (chain.controller != 0) != pawn_ctl_prev_ctl) {
+            pawn_ctl_prev_pawn = chain.pawn != 0;
+            pawn_ctl_prev_ctl = chain.controller != 0;
+            pawn_ctl_change_ms = now;
+        }
+        if (now >= ls_poll_at || (load_watch.kind() != McdLoad::Kind::None && !load_watch.ending()) || ls_now > 0) { // 10 Hz while nothing happens (two reads), every sample while a load is on or the state is not 0
+            ls_poll_at = now + 100;
+            const std::int64_t s = ReadLoadingState();
+            if (s != ls_now) {
+                if (ls_log_lines < 400) {
+                    ++ls_log_lines;
+                    Logf("loading: state " + (ls_now < 0 ? std::string("unreadable") : std::to_string(ls_now)) + " -> " + (s < 0 ? std::string("unreadable") : std::to_string(s)) + " (after " +
+                         (ls_changed_ms >= 0 ? std::to_string(now - ls_changed_ms) : std::string("-")) + " ms; pawn " + (chain.pawn != 0 ? "1" : "0") + ", controller " + (chain.controller != 0 ? "1" : "0") +
+                         ", they last changed " + (pawn_ctl_change_ms >= 0 ? std::to_string(now - pawn_ctl_change_ms) + " ms ago" : std::string("never")) + "; load " +
+                         (load_watch.kind() == McdLoad::Kind::None ? "off" : load_watch.kind() == McdLoad::Kind::Boot ? "boot" : "on") + ")");
+                }
+                ls_now = s;
+                ls_changed_ms = now;
+            }
+        }
+        const bool usable = phase != Phase::Refused && !(phase == Phase::Run && !core_ok); // a build the module does not support, or a failed self-check: no screen
+        McdLoad::Observation o;
+        o.now_ms = now;
+        o.running = phase == Phase::Run;
+        o.controller = chain.controller != 0;
+        o.pawn_alive = chain.pawn != 0;
+        o.pawn_changed = pawn_change_seq != pawn_change_seen;
+        pawn_change_seen = pawn_change_seq;
+        const McdLoad::Kind before = load_watch.kind();
+        if (before != McdLoad::Kind::None && o.pawn_alive && now >= load_poll_at) { // 10 Hz, and only while a load is being watched: normal play reads nothing here
+            load_poll_at = now + McdLoad::kHeroPollMs;
+            load_hero_ok = ReadHeroXY(chain.pawn, load_hx, load_hy);
+        }
+        if (before == McdLoad::Kind::None || !o.pawn_alive)
+            load_hero_ok = false;
+        o.hero_valid = load_hero_ok;
+        o.hero_x_cm = load_hx;
+        o.hero_y_cm = load_hy;
+        // the readiness inputs
+        o.ready_known = phase == Phase::Run && core_ok;
+        o.health_ok = chain.pawn != 0 && SlotValid(K_HEALTH) && SlotValid(K_MAX_HEALTH);
+        o.slots_known = hud.Present(0).has_value() && hud.Present(1).has_value() && hud.Present(2).has_value();
+        o.potion_item = hud.ItemId(3).has_value();
+        o.ls_state = static_cast<int>(ls_now);
+        {   // the world seen by the map view: a changed one since the load began means a real level load (the blip rule of mcd_loadwatch.h)
+            const std::uint64_t wc = mapview ? mapview->WorldChanges() : 0;
+            if (before == McdLoad::Kind::None)
+                load_world_base = wc;
+            o.world_changed = wc != load_world_base;
+        }
+        hud_potion_now = o.potion_item;
+        McdLoad::Output out;
+        if (usable)
+            out = load_watch.Step(o);
+        else
+            load_watch = McdLoad::Watch();
+        // the three log lines of a load: start, shown, end (with the reason and the times)
+        const McdLoad::Kind kind = load_watch.kind();
+        if (before == McdLoad::Kind::None && kind != McdLoad::Kind::None) {
+            load_start_ms = now;
+            load_shown_ms = -1;
+            Logf(std::string("loading: start (") + (kind == McdLoad::Kind::Boot ? "boot" : "level") + ", " + McdLoad::CauseName(load_watch.cause()) + "), state " + (ls_now < 0 ? std::string("unreadable") : std::to_string(ls_now)) +
+                 (ls_changed_ms >= 0 ? " for " + std::to_string(now - ls_changed_ms) + " ms" : std::string()));
+        }
+        if (out.show && !load_prev_show) {
+            load_shown_ms = now;
+            Logf(std::string("loading: shown (") + (kind == McdLoad::Kind::Boot ? "boot" : "level") + ") " + std::to_string(now - load_start_ms) + " ms after the start, logo " +
+                 (logo_state.load() == 1 ? "ready" : logo_state.load() == 2 ? "unavailable (title lettering)" : "not read yet"));
+        }
+        if (logo_state.load() != logo_logged && logo_state.load() != 0) {
+            logo_logged = logo_state.load();
+            Logf(logo_logged == 1 ? "loading: logo ready (read and decode " + std::to_string(logo_us.load() / 1000) + " ms on the asset worker thread)"
+                                  : std::string("loading: logo unavailable: the title lettering is used"));
+        }
+        if (load_prev_kind != McdLoad::Kind::None && kind == McdLoad::Kind::None) {
+            McdLoad::EndReason why = load_watch.end_reason();
+            if (why == McdLoad::EndReason::None)
+                why = McdLoad::EndReason::Gap;
+            const char* shown_txt = load_shown_ms >= 0 ? " ms" : " (never shown)";
+            Logf(std::string("loading: end (") + McdLoad::EndName(why) + ") after " + std::to_string(now - load_start_ms) + " ms, on screen " +
+                 std::to_string(load_shown_ms >= 0 ? now - load_shown_ms : 0) + shown_txt +
+                 (why == McdLoad::EndReason::Boot || why == McdLoad::EndReason::Gap || why == McdLoad::EndReason::Title ? std::string() : load_ready_logged ? "; inventory was in" : "; inventory not seen"));
+            if (why == McdLoad::EndReason::Title && mapview)
+                mapview->Clear("the title menu: no level"); // the last level's map does not stay on the page at the title menu
+        }
+        if (kind == McdLoad::Kind::Level && o.pawn_alive && !load_ready_logged && o.health_ok && o.slots_known && o.potion_item) {
+            load_ready_logged = true;
+            Logf("loading: inventory in (health, slots, potion item; hotbar widgets " + std::string(hud.PathHeld() ? "found by path" : "not found") + ") " + std::to_string(now - load_start_ms) + " ms after the start" +
+                 (hud.Arrows().has_value() ? ", arrows " + std::to_string(*hud.Arrows()) : std::string(", arrows not known")));
+        }
+        if (kind == McdLoad::Kind::Level && before == McdLoad::Kind::None)
+            load_ready_logged = false;
+        ProbeLoading(now, kind);
+        if (load_prev_kind != McdLoad::Kind::None && kind == McdLoad::Kind::None) {
+            arrow_zero_until = now + kArrowZeroHoldMs; // after a load the count 0 is not shown for a few seconds (see Hud::SetArrowZeroHold)
+            // the 6 s count from the game's own end of the load (state 0), not from our end, which may come earlier
+            hud_snaps.clear(); // the ring holds only samples taken after this load: a load that follows soon does not hold a page from before this one
+            arrow_wait_ls = ls_now > 0;
+            arrow_wait_until = now + 20000;
+        }
+        if (arrow_wait_ls) {
+            if (ls_now <= 0 || now >= arrow_wait_until)
+                arrow_wait_ls = false;
+            arrow_zero_until = std::max(arrow_zero_until, now + kArrowZeroHoldMs);
+        }
+        if (o.pawn_changed)
+            arrow_zero_until = std::max(arrow_zero_until, now + kArrowZeroHoldMs); // a new hero object (a respawn too): the inventory is filled in again
+        hud.SetArrowZeroHold(kind != McdLoad::Kind::None || now < arrow_zero_until);
+        load_prev_show = out.show;
+        load_prev_kind = kind;
+        load_hold = kind == McdLoad::Kind::Level; // held for the whole load, not only until the screen is shown
+        host.publish_i64(host.userdata, "mcd.load.show", out.show ? 1 : 0);
+        host.publish_i64(host.userdata, "mcd.load.dots", out.show ? McdLoad::DotsAt(static_cast<std::uint64_t>(out.on_ms)) : 0);
+        // the logo: drawn only once it is read (a screen without it looks complete: the scene and LOADING), or the title lettering when the file is not there. It fades in over
+        // kLogoFadeMs through kLogoSteps opacity steps from the later of "screen shown" and "logo ready", so a logo that arrives late does not pop.
+        const int ls = logo_state.load();
+        int step = 0;
+        if (out.show && ls != 0) {
+            const std::int64_t from = ls == 1 ? std::max(load_shown_ms, logo_ready_at.load()) : load_shown_ms;
+            step = static_cast<int>(std::clamp<std::int64_t>((now - from) * McdLoad::kLogoSteps / McdLoad::kLogoFadeMs, 0, McdLoad::kLogoSteps - 1));
+        }
+        host.publish_i64(host.userdata, "mcd.load.logo_on", out.show && ls == 1 ? 1 : 0);
+        host.publish_i64(host.userdata, "mcd.load.logo_fb", out.show && ls == 2 ? 1 : 0);
+        host.publish_i64(host.userdata, "mcd.load.logo_a", step);
+        if (out.show) {
+            const std::uint64_t ms = static_cast<std::uint64_t>(out.on_ms);
+            host.publish_text(host.userdata, "mcd.load.frame", ("module:mcd:load:scene:" + std::to_string(McdLoad::FrameAt(ms))).c_str());
+        }
+    }
+
+    // LOG-ONLY probe of the game's own loading state, for the next device run. Candidates, read about 10 times a second from the start of a level load to 10 s after its end:
+    //   ls     DungeonsGameInstance.LSInitializer -> LoadingScreenInitializer.LoadingState (ELoadingState: Idle / Loading / TearingDown; the game's own screen controller, which also has
+    //          the delegates LoadingScreenStarted / LoadingScreenTornDown), raw 32 bits beside the byte because the enum's width is not known;
+    //   cin    World.GameState -> DungeonsGameState.mLoadingCinematic set (1) or not (0);
+    //   trav   World.AuthorityGameMode -> GameMode.NumTravellingPlayers.
+    // One line per change: "loading: probe +<ms after the start> ls ... cin ... trav ...". Nothing here decides anything yet: the end follows the inventory (mcd_loadwatch.h), and the next run
+    // says whether ls (or one of the others) ends the screen closer to the game's own end, and whether it comes up before the pawn goes.
+    void ProbeLoading(std::int64_t now, McdLoad::Kind kind) {
+        if (kind == McdLoad::Kind::Level && load_prev_kind == McdLoad::Kind::None) {
+            probe_until_ms = now + 70000;
+            probe_lines = 0;
+            probe_last.clear();
+        } else if (kind == McdLoad::Kind::None && load_prev_kind != McdLoad::Kind::None) {
+            probe_until_ms = std::min(probe_until_ms, now + 10000);
+        }
+        if (now > probe_until_ms || now < probe_next_ms || phase != Phase::Run || !ue.Attached() || probe_lines >= 160)
+            return;
+        probe_next_ms = now + 100;
+        std::string cur;
+        u64 gi = chain.game_instance, lsp = 0;
+        std::int64_t ls = -1;
+        std::uint32_t raw32 = 0;
+        if (gi) {
+            const auto o = ue.FindPropertyOffset("DungeonsGameInstance", "LSInitializer");
+            if (o && ue.ReadPtr(gi + *o, lsp) && lsp && ue.InstanceIsA(lsp, "LoadingScreenInitializer")) {
+                const auto so = ue.FindPropertyOffset("LoadingScreenInitializer", "LoadingState");
+                std::uint8_t b = 0;
+                if (so && ue.Get(lsp + *so, b)) {
+                    ls = b;
+                    ue.Get(lsp + *so, raw32);
+                }
+            }
+        }
+        int cin = -1;
+        std::int64_t trav = -1;
+        const u64 world = hud.World();
+        if (world) {
+            u64 gs = 0, gm = 0;
+            const auto go = ue.FindPropertyOffset("World", "GameState");
+            if (go && ue.ReadPtr(world + *go, gs) && gs && ue.InstanceIsA(gs, "DungeonsGameState")) {
+                const auto co = ue.FindPropertyOffset("DungeonsGameState", "mLoadingCinematic");
+                u64 c = 0;
+                if (co && ue.ReadPtr(gs + *co, c))
+                    cin = c != 0 ? 1 : 0;
+            }
+            const auto mo = ue.FindPropertyOffset("World", "AuthorityGameMode");
+            if (mo && ue.ReadPtr(world + *mo, gm) && gm && ue.InstanceIsA(gm, "GameMode")) {
+                const auto to = ue.FindPropertyOffset("GameMode", "NumTravellingPlayers");
+                std::int32_t n = 0;
+                if (to && ue.Get(gm + *to, n))
+                    trav = n;
+            }
+        }
+        char buf[200];
+        std::snprintf(buf, sizeof buf, "ls %lld (raw %08x, object %llx) cin %d trav %lld pawn %d ctl %d", static_cast<long long>(ls), raw32, static_cast<unsigned long long>(lsp), cin, static_cast<long long>(trav),
+                      chain.pawn != 0 ? 1 : 0, chain.controller != 0 ? 1 : 0);
+        cur = buf;
+        if (cur != probe_last) {
+            probe_last = cur;
+            ++probe_lines;
+            Logf("loading: probe +" + std::to_string(now - load_start_ms) + " ms " + cur + (load_watch.kind() == McdLoad::Kind::None ? " (load over)" : ""));
+        }
+    }
+
     void Publish() {
+        PublishLoading(); // first: the screen also covers the start (no controller yet) and every sample publishes it (values live one tick)
         if (diag_state_src != state) {
             diag_state_src = state;
             diag_state = McdUe::DiagSafe(state);
         }
-        host.publish_text(host.userdata, "mcd.state", state.c_str());
+        host.publish_text(host.userdata, "mcd.state", Sentence(state).c_str());
         host.publish_text(host.userdata, "mcd.state.diag", diag_state.c_str());
-        if (mapview) { // 0.0.21: the map tab's texts (the picture is named by revision: "module:mcd:map:<n>")
+        if (mapview) { // the map tab's texts (the picture is named by revision: "module:mcd:map:<n>")
+            BeginHudRecord(); // the map's texts are held like the HUD values during a level load
             host.publish_text(host.userdata, "mcd.map.img", mapview->image_key().c_str());
             host.publish_text(host.userdata, "mcd.map.status", mapview->status().c_str());
             host.publish_text(host.userdata, "mcd.map.counts", mapview->counts().c_str());
             host.publish_text(host.userdata, "mcd.map.world", mapview->world_name().c_str());
+            host.publish_text(host.userdata, "mcd.map.whole_fit", mapview->whole_fit().c_str()); // 
+            host.publish_i64(host.userdata, "mcd.map.art_chest", mapview->chest_art() ? 1 : 0); // the legend draws the game's icon only when it was found
+            host.publish_i64(host.userdata, "mcd.map.art_door", mapview->door_art() ? 1 : 0);
+            host.publish_i64(host.userdata, "mcd.map.art_objective", mapview->objective_art() ? 1 : 0); // the legend's objective and secrets icons
+            host.publish_i64(host.userdata, "mcd.map.art_secrets", mapview->secrets_art() ? 1 : 0);
+            host.publish_text(host.userdata, "mcd.map.chests", mapview->chests().c_str()); // the legend card
+            host.publish_text(host.userdata, "mcd.map.secrets", mapview->secrets().c_str());
+            host.publish_text(host.userdata, "mcd.map.objective", mapview->objective().c_str());
+            host.publish_i64(host.userdata, "mcd.map.objective_m", mapview->objective_m());
             host.publish_text(host.userdata, "mcd.map.info", mapview->diag().c_str());
             host.publish_i64(host.userdata, "mcd.map.shown", mapview->shown() ? 1 : 0);
+            PauseHudRecord();
         }
         host.publish_i64(host.userdata, "mcd.build_ok", build_ok ? 1 : 0);
         host.publish_f64(host.userdata, "mcd.sample_us", sample_us_avg);
@@ -929,8 +1334,8 @@ struct Instance {
         host.publish_i64(host.userdata, "mcd.read.slow", static_cast<std::int64_t>(st.slow_reads));
         host.publish_i64(host.userdata, "mcd.read.slow_ms", static_cast<std::int64_t>(st.slow_us / 1000));
         host.publish_i64(host.userdata, "mcd.read.max_us", static_cast<std::int64_t>(st.max_read_us));
-        // 0.0.10: how far the class index is behind the object array (the gate of the HUD pass and the hider was "caught up" until 0.0.9)
-        // 0.0.18: refreshed with the diagnostics (every 30 ticks): ObjectCount() reads the game, and this line read it on every tick
+        // how far the class index is behind the object array
+        // refreshed with the diagnostics (every 30 ticks): ObjectCount() reads the game, and this line read it on every tick
         if (samples % 30 == 0 || !index_behind_known) {
             index_behind_known = true;
             index_behind = ue.Attached() ? std::max<std::int64_t>(0, static_cast<std::int64_t>(ue.ObjectCount()) - ue.IndexCursor()) : 0;
@@ -958,8 +1363,11 @@ struct Instance {
         }
         PutArtDiag();
         PutHide();
-        if (phase != Phase::Run)
+        if (phase != Phase::Run) {
+            if (hud_paused)
+                EndHudRecord();
             return;
+        }
         host.publish_i64(host.userdata, "mcd.chain.ok", chain.ok() ? 1 : 0);
         host.publish_text(host.userdata, "mcd.chain.failed_at", chain.failed_at.c_str());
         host.publish_text(host.userdata, "mcd.chain.offsets", offsets.Describe().c_str());
@@ -969,6 +1377,149 @@ struct Instance {
             host.publish_text(host.userdata, "mcd.pawn.class", pawn_class.c_str());
         }
 
+        // the HUD values go through a recorder. While a level load has started but the loading screen is not up yet (the first 0.5 s), the page would show
+        // "No hero in the world yet" and empty slots behind it: the values of the last live sample are published again instead, until the screen is shown
+        // or the load turns out to be none. The HUD pass itself (its state, its logs, hud_ok_, drawing_) runs as before; only what it publishes is replaced.
+        if (hud_paused)
+            ResumeHudRecord();
+        else
+            BeginHudRecord();
+        PublishHud();
+        EndHudRecord();
+    }
+
+    // ---- the recorder ----
+    struct HudRec {
+        int kind; // 0 i64, 1 f64, 2 text, 3 address
+        std::string key, s;
+        std::int64_t i;
+        double f;
+    };
+    // A snapshot every 100 ms, the last twenty (the game starts tearing the level down up to about 60 ms before the watcher sees the pawn go, the arrow count read
+    // 53 then 0 within 16 to 61 ms before every start; an earlier version held the sample 250 ms back, which one device run showed too late).
+    // that was not enough (the page was already empty 100 ms before the start; the game clears the hero's data before the pawn goes, and the load now begins from
+    // the loading state, which may come earlier or later than that). The ring now keeps 2 s of samples with a score each, and a load holds the newest sample with the highest score:
+    // the last one before anything was cleared. A sample taken during a load is never added.
+    static constexpr std::int64_t kSnapEveryMs = 100;
+    static constexpr std::size_t kSnapCount = 20;
+    struct HudSnap {
+        std::int64_t ms;
+        std::vector<HudRec> rec;
+        int score = 0;        // potion item 8, arrows above 0 2, each artifact slot with an item 4
+        bool complete = false; // health, max health and the three artifact slots were known
+    };
+    int hud_score_now = 0;    // set by PublishHud for this sample (from the values it publishes: no extra reads)
+    bool hud_complete_now = false, hud_potion_now = false;
+    std::vector<HudSnap> hud_snaps;
+    std::vector<HudRec> hud_rec_now;
+    EdenDsmodHostApi hud_real{};
+    bool hud_recording = false, hud_swallow = false;
+    const HudSnap* hud_pick = nullptr;               // the snapshot being held (points into hud_snaps, which is not touched while holding)
+    std::unordered_set<std::string> hud_pick_keys;   // its keys
+    bool HeldKey(const std::string& k) const { return hud_swallow && hud_pick_keys.count(k) != 0; } // true: this publish is replaced by the snapshot's value
+    bool load_hold = false; // set by PublishLoading: a level load is pending (started, screen not shown)
+    static inline Instance* g_rec_self = nullptr; // the recorder's instance (only set inside Publish, on the sampling thread; host.userdata stays the real host's)
+    static Instance* RecSelf(void*) { return g_rec_self; }
+    static void RecI64(void* ud, const char* k, std::int64_t v) {
+        Instance* s = RecSelf(ud);
+        s->hud_rec_now.push_back({0, k, {}, v, 0});
+        if (!s->HeldKey(k))
+            s->hud_real.publish_i64(s->hud_real.userdata, k, v);
+    }
+    static void RecF64(void* ud, const char* k, double v) {
+        Instance* s = RecSelf(ud);
+        s->hud_rec_now.push_back({1, k, {}, 0, v});
+        if (!s->HeldKey(k))
+            s->hud_real.publish_f64(s->hud_real.userdata, k, v);
+    }
+    static void RecText(void* ud, const char* k, const char* v) {
+        Instance* s = RecSelf(ud);
+        s->hud_rec_now.push_back({2, k, v ? v : "", 0, 0});
+        if (!s->HeldKey(k))
+            s->hud_real.publish_text(s->hud_real.userdata, k, v);
+    }
+    static void RecAddr(void* ud, const char* k, std::uint64_t v) {
+        Instance* s = RecSelf(ud);
+        s->hud_rec_now.push_back({3, k, {}, static_cast<std::int64_t>(v), 0});
+        if (!s->HeldKey(k))
+            s->hud_real.publish_address(s->hud_real.userdata, k, v);
+    }
+    bool hud_paused = false; // the map texts were recorded; the HUD values follow in the same record
+    void InstallRec() {
+        host.publish_i64 = RecI64;
+        host.publish_f64 = RecF64;
+        host.publish_text = RecText;
+        host.publish_address = RecAddr;
+        g_rec_self = this;
+        hud_recording = true;
+    }
+    void BeginHudRecord() {
+        hud_rec_now.clear();
+        hud_real = host;
+        hud_pick = nullptr;
+        hud_pick_keys.clear();
+        hud_swallow = false;
+        if (load_hold && !hud_snaps.empty()) {
+            // the snapshot to hold: of the complete ones with the hero live (mcd.hud.ok 1) the newest with the highest score. A key the snapshot does not have is published live.
+            const HudSnap* pick = nullptr;
+            for (const HudSnap& sn : hud_snaps) {
+                if (!sn.complete)
+                    continue;
+                bool live = false;
+                for (const HudRec& r : sn.rec)
+                    live = live || (r.kind == 0 && r.key == "mcd.hud.ok" && r.i == 1);
+                if (live && (!pick || sn.score >= pick->score))
+                    pick = &sn;
+            }
+            if (pick) {
+                hud_pick = pick;
+                for (const HudRec& r : pick->rec)
+                    hud_pick_keys.insert(r.key);
+                hud_swallow = true;
+            }
+        }
+        InstallRec();
+    }
+    void PauseHudRecord() {
+        host = hud_real;
+        g_rec_self = nullptr;
+        hud_recording = false;
+        hud_paused = true;
+    }
+    void ResumeHudRecord() {
+        hud_paused = false;
+        InstallRec();
+    }
+    void EndHudRecord() {
+        hud_paused = false;
+        host = hud_real;
+        g_rec_self = nullptr;
+        hud_recording = false;
+        if (hud_swallow && hud_pick) { // the values of a sample from before the teardown stand in
+            for (const HudRec& r : hud_pick->rec) {
+                if (r.kind == 0)
+                    host.publish_i64(host.userdata, r.key.c_str(), r.i);
+                else if (r.kind == 1)
+                    host.publish_f64(host.userdata, r.key.c_str(), r.f);
+                else if (r.kind == 2)
+                    host.publish_text(host.userdata, r.key.c_str(), r.s.c_str());
+                else
+                    host.publish_address(host.userdata, r.key.c_str(), static_cast<std::uint64_t>(r.i));
+            }
+        } else if (!load_hold) { // a sample taken while a level load is on is never added: its values may be cleared ones
+            const std::int64_t now = LoadClockMs();
+            if (hud_snaps.empty() || now - hud_snaps.back().ms >= kSnapEveryMs) {
+                if (hud_snaps.size() >= kSnapCount)
+                    hud_snaps.erase(hud_snaps.begin());
+                hud_snaps.push_back({now, {}, hud_score_now, hud_complete_now});
+                hud_snaps.back().rec.swap(hud_rec_now);
+            }
+        }
+        hud_swallow = false;
+        hud_pick = nullptr;
+    }
+
+    void PublishHud() {
         // ---- the HUD values (a dead pawn, or candidates switched off: everything is absent) ----
         const bool live = core_ok && publish_candidates && chain.pawn != 0;
         const bool health_ok = live && SlotValid(K_HEALTH), max_health_ok = live && SlotValid(K_MAX_HEALTH);
@@ -994,10 +1545,24 @@ struct Instance {
             PutSrc("mcd.level", "level curve of PlayerExperienceComponent.mXp", false);
         }
 
-        const auto arrows = live ? hud.Arrows() : std::nullopt;
+        // the game's counter is its current ammo slot: while a quiver's special arrows are loaded the page shows their number and type (mcd.arrows is that number then; the normal count is mcd.arrows_n)
+        const auto normal_arrows = live ? hud.Arrows() : std::nullopt;
+        const McdUe::Hud::AmmoInfo ammo = live ? hud.Ammo() : McdUe::Hud::AmmoInfo{};
+        const bool special = ammo.special && ammo.count > 0;
+        const auto arrows = special ? std::optional<McdUe::s32>(ammo.count) : normal_arrows;
+        PutI(C_ARROWS_N, normal_arrows.has_value(), normal_arrows.value_or(0));
+        PutI(C_ARROW_SP, live && ammo.valid, special ? 1 : 0);
+        PutI(C_ARROW_KIND, special, ammo.kind);
+        PutI(C_ARROW_ICON, special, special && PutAmmoIcons(ammo.kind) ? 1 : 0); // 1 only while the three picture keys are published this sample
         PutI(C_ARROWS, arrows.has_value(), arrows.value_or(0));
+        if (arrows.value_or(-1) != last_arrows && arrow_logs < 200) { // every change of the count the page shows, with the age of the last read
+            ++arrow_logs;
+            Logf("arrows " + (last_arrows < 0 ? std::string("none") : std::to_string(last_arrows)) + " -> " + (arrows ? std::to_string(*arrows) : std::string("none")) + " (ArrowItemSlot.Count, read " +
+                 std::to_string(stamp[A_ARROWS] > 0 ? static_cast<long long>((McdUe::NowUs() - stamp[A_ARROWS]) / 1000) : -1LL) + " ms ago)" + (special ? std::string(", ") + McdUe::AmmoKindName(ammo.kind) + " arrows, slot " + ammo.name : std::string()));
+            last_arrows = arrows.value_or(-1);
+        }
         if (arrows)
-            PutSrc("mcd.arrows", "ArrowItemSlot.Count", false); // matched the game's HUD on the first device run
+            PutSrc("mcd.arrows", special ? "ArrowItemSlot.Count of RangedAttackComponent.AmmoSlot" : "ArrowItemSlot.Count", false); // matched the game's HUD on the first device run
         const auto emeralds = live ? hud.Emeralds() : std::nullopt;
         PutI(C_EMERALDS, emeralds.has_value(), emeralds.value_or(0));
         if (emeralds)
@@ -1007,15 +1572,27 @@ struct Instance {
             const auto cd = live ? hud.Cooldown(i) : std::nullopt;
             PutI(static_cast<Ch>(C_ART1_CD + i), cd.has_value(), cd.value_or(0));
         }
+        int present_n = 0, known_n = 0;
         for (int i = 0; i < 3; ++i) {
             const auto pr = live ? hud.Present(i) : std::nullopt;
             PutI(static_cast<Ch>(C_ART1_PRESENT + i), pr.has_value(), pr.value_or(false) ? 1 : 0);
+            known_n += pr.has_value() ? 1 : 0;
+            present_n += pr.value_or(false) ? 1 : 0;
         }
+        // what this sample is worth as a page to hold (see HudSnap)
+        hud_complete_now = health_ok && max_health_ok && known_n == 3;
+        hud_score_now = (hud_potion_now ? 8 : 0) + (arrows.value_or(0) > 0 ? 2 : 0) + 4 * present_n;
         // usable: the game's own greyed-out state of the hotbar widget (absent while no widget was found for the slot)
         for (int i = 0; i < 3; ++i) {
             ever[C_ART1_USABLE + i] = true; // always published from the first sample on (absent until a widget is found): the dock's state expression reads it
             const auto us = live ? hud.SlotUsable(i) : std::nullopt;
             PutI(static_cast<Ch>(C_ART1_USABLE + i), us.has_value(), us.value_or(false) ? 1 : 0);
+        }
+        // active: the game's busy frame on the hotbar widget (the gold border while a toggled or running item is on): the widget's busy byte, absent until read
+        for (int i = 0; i < 3; ++i) {
+            ever[C_ART1_ACTIVE + i] = true;
+            const auto ac = live ? hud.SlotActive(i) : std::nullopt;
+            PutI(static_cast<Ch>(C_ART1_ACTIVE + i), ac.has_value(), ac.value_or(false) ? 1 : 0);
         }
         // names: the internal item id made readable by rule (PrettyIdentifier); "" once an id is gone
         for (int i = 0; i < McdUe::kSlotCount; ++i)
@@ -1067,7 +1644,7 @@ struct Instance {
             SecTimer t(*this, S_INDEX);
             const bool done = ue.IndexStep(4096, 1000);
             const std::string full = std::to_string(ue.IndexCursor()) + "/" + std::to_string(ue.ObjectCount()) + " objects, " + std::to_string(ue.IndexedClasses()) + " classes";
-            // 0.0.9: the published text moves in tens of percent (the host logs every change of a published text), the log line says it all
+            // the published text moves in tens of percent (the host logs every change of a published text), the log line says it all
             index_text = done ? full : "indexing " + std::to_string(ue.ObjectCount() > 0 ? static_cast<long long>(ue.IndexCursor()) * 10 / ue.ObjectCount() * 10 : 0) + " percent";
             state = "indexing classes";
             if (done) {
@@ -1119,6 +1696,23 @@ struct Instance {
             Logf("chain: " + (c.failed_at.empty() ? std::string("reached the pawn") : "stopped at " + c.failed_at));
             last_failed_at = c.failed_at;
         }
+        // a pawn at the same address can be a new object (the allocator reuses freed addresses): the identity (slot, serial, class, name) decides, not the address alone
+        McdUe::ObjectIdent pawn_id;
+        const bool pawn_id_ok = c.pawn && ue.ObjectIdentity(c.pawn, pawn_id);
+        const bool pawn_reborn = c.pawn && c.pawn == last_pawn && pawn_id_ok && last_pawn_id_ok && pawn_id != last_pawn_id;
+        if (pawn_reborn || (c.pawn && last_pawn && c.pawn != last_pawn))
+            ++pawn_change_seq; // the loading watcher's "new pawn" (a pawn that never read as 0 in between is still a new one)
+        if (pawn_id_ok) {
+            last_pawn_id = pawn_id;
+            last_pawn_id_ok = true;
+        } else if (!c.pawn) {
+            last_pawn_id_ok = false;
+        }
+        if (pawn_reborn) {
+            Logf("pawn " + std::to_string(c.pawn) + " is a new object at the same address");
+            hud.SetPawn(0, 0); // forgets everything cached for the old pawn
+            last_pawn = 0;
+        }
         if (c.pawn != last_pawn) {
             pawn_class = c.pawn ? ue.ClassName(c.pawn) : std::string{};
             Logf("pawn " + std::to_string(c.pawn) + " class '" + pawn_class + "' outer path '" + (c.pawn ? ue.OuterPath(c.pawn) : std::string{}) + "'");
@@ -1137,21 +1731,26 @@ struct Instance {
     void RunStep() {
         const bool pawn_ok = core_ok && publish_candidates && chain.pawn != 0;
         // What is due now. A section the heavy slot is not granted to stays due (a flag, not the sample number) and runs in a later sample.
-        // 0.0.10: pick up classes loaded after the first sweep (cheap: only new objects); every 120 samples, and every 4th sample while the array is still ahead of the index
+        // pick up classes loaded after the first sweep (cheap: only new objects); every 120 samples, and every 4th sample while the array is still ahead of the index
         if (samples % 120 == 0 || (samples % 4 == 0 && !ue.IndexCaughtUp()))
             index_pending = true;
         if (samples % 120 == 60)
             check_pending = true;
         if (samples % 8 == 4 && disc_next < discover.size())
             disc_pending = true; // discovery: one class per 8 samples
-        // 0.0.18: once the HUD reader has settled the game is read in passes (see mcd_rates.h): the chain check, the HUD pass, the scalar reads and the health read each on their own tick
+        // once the HUD reader has settled the game is read in passes (see mcd_rates.h): the chain check, the HUD pass, the scalar reads and the health read each on their own tick
         const bool paced = period > 1 && pawn_ok && hud.Settled();
         if (paced) {
             ++paced_ticks;
             // the four parts of the HUD pass on their own ticks, kHudGap apart
-            for (int k = 0; k < McdUe::Hud::kPassParts; ++k)
-                if (samples % period == (McdRates::kPhaseHud + static_cast<u64>(k) * std::max<u64>(1, period / 5)) % period)
+            for (int k = 0; k < McdUe::Hud::kPassParts; ++k) {
+                const u64 ph = (McdRates::kPhaseHud + static_cast<u64>(k) * std::max<u64>(1, period / 5)) % period;
+                if (samples % period == ph)
                     hud_parts |= 1u << k;
+                // the usable flags and busy byte (part 1) and the effect walk (part 2: cooldowns, potion) run twice a period (6 Hz at the default 3 Hz pass): a cooldown starts to show within about 170 ms
+                if ((k == 1 || k == 2) && period >= 4 && samples % period == (ph + period / 2) % period)
+                    hud_parts |= 1u << k;
+            }
             if (samples % period == McdRates::kPhaseSlots % period)
                 slots_due = true;
             if (samples % health_every == McdRates::kPhaseHealth % health_every)
@@ -1166,9 +1765,17 @@ struct Instance {
         // the HUD reader looks for lost hotbar widgets only while the page shows the dock; an unknown page counts as the dock (an older host)
         const char* page = host.get_text ? host.get_text(host.userdata, "__page") : nullptr;
         hud.SetWantWidgets(page == nullptr || std::strcmp(page, McdHide::kDockPage) == 0);
+        hud.SetDockHidden(hider && hider->state() == McdHide::HideState::Active); // the widgets do not tick while the dock is hidden: usable and active are rebuilt from game state
+        hud.SetSouls(core_ok && SlotValid(K_SOULS), slots[K_SOULS].value);
+        hud.SetHealth(core_ok && SlotValid(K_HEALTH), slots[K_HEALTH].value); // the dead hero greys the slots
+        hud.SetRebuildPause(load_watch.kind() == McdLoad::Kind::Level || ls_now == 1 || ls_now == 2, load_watch.kind() == McdLoad::Kind::Level && load_shown_ms < 0); // a level is loading: the old slots are empty
         const bool due[L_N] = {index_pending || chain_pending || (check_pending && pawn_ok) || disc_pending, pawn_ok && (paced ? (hud_parts & 0xdu) != 0 : hud.HeavyDue(samples)),
                                hider && core_ok && hider->HeavyDue(samples)};
         int lane = -1;
+        // while the HUD's widget pass runs (the dock page is shown and a hotbar widget is missing) it gets the heavy slot on three ticks of four (it had one in three and
+        // needed 14 s; the dock hider waits for its result). Each step keeps its own time budget, so no tick gets longer; the other lanes keep one tick in four.
+        if (pawn_ok && due[L_HUD] && hud.SweepUrgent() && (samples & 3) != 3)
+            lane = L_HUD;
         for (u64 k = 0; k < L_N && lane < 0; ++k) {
             const int l = static_cast<int>((samples + k) % L_N);
             if (due[l])
@@ -1179,7 +1786,7 @@ struct Instance {
                 ++heavy_deferred[l];
 
         if (lane == L_CORE) { // one of them per sample, the chain first
-            // 0.0.10: the chain walk is due every sample while there is no pawn and used to win every time, so the index never caught up on a growing array (run 5b); they alternate now
+            // the chain walk is due every sample while there is no pawn and used to win every time, so the index never caught up on a growing array; they alternate now
             const bool index_first = index_pending && chain_pending && (samples & 1) != 0;
             if (chain_pending && !index_first) {
                 chain_pending = false;
@@ -1203,15 +1810,34 @@ struct Instance {
             if (!paced) {
                 SecTimer t(*this, S_HUD);
                 hud.Tick(samples, lane == L_HUD);
+                // the value age line counted only the paced reads, so every pass over the object array (the HUD reads unpaced then) showed up as a 16 s gap on the device although the values were read
+                const McdUe::HudStats& hs0 = hud.stats();
+                const McdUe::s64 tnow = McdUe::NowUs();
+                stamp[A_ARROWS] = tnow;
+                if (hs0.usable_reads != age_usable_reads) {
+                    age_usable_reads = hs0.usable_reads;
+                    stamp[A_USABLE] = tnow;
+                }
+                if (hs0.walks != age_walks) {
+                    age_walks = hs0.walks;
+                    stamp[A_WALK] = tnow;
+                }
             } else if (hud_parts != 0) {
                 SecTimer t(*this, S_HUD);
-                if ((hud_parts & 2u) && hud.TickPart(samples, true, 1))
+                if ((hud_parts & 2u) && hud.TickPart(samples, true, 1)) {
                     hud_parts &= ~2u;
+                    stamp[A_USABLE] = McdUe::NowUs();
+                }
                 if (lane == L_HUD) { // one heavy part per tick, the earliest due
                     for (int k : {0, 2, 3})
                         if ((hud_parts & (1u << k)) != 0) {
-                            if (hud.TickPart(samples, true, k))
+                            if (hud.TickPart(samples, true, k)) {
                                 hud_parts &= ~(1u << k);
+                                if (k == 2)
+                                    stamp[A_WALK] = McdUe::NowUs();
+                                if (k == 3)
+                                    stamp[A_ARROWS] = McdUe::NowUs();
+                            }
                             break;
                         }
                 }
@@ -1238,6 +1864,7 @@ struct Instance {
                 for (Slot& s : slots)
                     if (s.resolved)
                         ReadSlot(s);
+                stamp[A_HEALTH] = stamp[A_SOULS] = McdUe::NowUs();
             } else {
                 if (health_due) {
                     if (!ReadPair(K_HEALTH, K_MAX_HEALTH)) {
@@ -1245,13 +1872,16 @@ struct Instance {
                             if (slots[k].resolved)
                                 ReadSlot(slots[k]);
                     }
-                }
-                if (slots_due) {
+                    stamp[A_HEALTH] = McdUe::NowUs();
+                    // souls with health (10 Hz): they gate which artifacts are usable and move with every kill
                     if (!ReadPair(K_SOULS, K_MAX_SOULS)) {
                         for (const int k : {static_cast<int>(K_SOULS), static_cast<int>(K_MAX_SOULS)})
                             if (slots[k].resolved)
                                 ReadSlot(slots[k]);
                     }
+                    stamp[A_SOULS] = McdUe::NowUs();
+                }
+                if (slots_due) {
                     if (slots[K_XP].resolved)
                         ReadSlot(slots[K_XP]);
                 }
@@ -1266,7 +1896,7 @@ struct Instance {
         if (hider) {
             {
                 SecTimer t(*this, S_HIDE_SCAN);
-                hider->Scan(samples, core_ok && ue.IndexDone(), lane == L_HIDE || lane < 0); // nothing else due: the background census may use the slot
+                hider->Scan(samples, core_ok && ue.IndexDone(), lane == L_HIDE || lane < 0, lane < 0); // the log-only report, the AROUND report and the census only when no other section is due // nothing else due: the background census may use the slot
             }
             DrainHideLog();
         }
@@ -1304,7 +1934,7 @@ void* Create(const EdenDsmodHostApi* host, const char* config_json) {
         auto* in = new Instance;
         in->Init(*host, config_json);
         if (host->log)
-            host->log(host->userdata, EDEN_DSMOD_LOG_INFO, "[mcd] Minecraft Dungeons companion module draft 0.0.24 (HUD values, usable, item names, run-time art layer, optional dock hider seeded from the hotbar widgets, one heavy section per sample, section budgets, a pass from both ends, a hider that waits, a class index that catches up, a hider that knows what it walked, a look at new objects every 3 s)");
+            host->log(host->userdata, EDEN_DSMOD_LOG_INFO, "[mcd] Minecraft Dungeons companion module draft 0.0.55 (HUD values, usable, item names, run-time art layer, optional dock hider seeded from the hotbar widgets, one heavy section per sample, section budgets, a pass from both ends, a hider that waits, a class index that catches up, a hider that knows what it walked, a look at new objects every 3 s)");
         return in;
     } catch (...) {
         return nullptr;
@@ -1349,6 +1979,19 @@ EdenDsmodBool LoadImage(void* instance, const EdenDsmodHostApi* host, const char
         if (!instance || !host || !key || !sink)
             return EDEN_DSMOD_FALSE;
         auto* in = static_cast<Instance*>(instance);
+        // the loading screen's frames are drawn from code (mcd_loading_art.cpp): no game state, no file, so a request at any time succeeds (the preload runs at the package's second tick)
+        if (std::strncmp(key, "module:mcd:load:scene:", 22) == 0) {
+            const char* d = key + 22;
+            int k = 0, n = 0;
+            for (; d[n] >= '0' && d[n] <= '9' && n < 4; ++n)
+                k = k * 10 + (d[n] - '0');
+            if (n == 0 || d[n] != 0 || k >= McdLoad::kFrames)
+                return EDEN_DSMOD_FALSE;
+            std::vector<std::uint8_t> frame(static_cast<std::size_t>(McdLoad::kSceneW) * McdLoad::kSceneH * 4);
+            McdLoad::RenderScene(k, frame.data());
+            sink(receiver, McdLoad::kSceneW, McdLoad::kSceneH, frame.data(), frame.size());
+            return EDEN_DSMOD_TRUE;
+        }
         if (in->mapview && std::strncmp(key, "module:mcd:map:", 15) == 0) { // the map's picture needs no file: it is drawn from the module's own data
             int w = 0, hh = 0;
             std::vector<std::uint8_t> rgba;
@@ -1361,8 +2004,15 @@ EdenDsmodBool LoadImage(void* instance, const EdenDsmodHostApi* host, const char
             return EDEN_DSMOD_FALSE;
         in->romfs->Set(*host);
         McdArt::Image img;
-        if (!in->art || !in->art->LoadKey(key, img) || !img.Valid())
+        const bool is_logo = std::strcmp(key, McdLoad::kLogoKey) == 0;
+        const McdUe::s64 t0 = is_logo ? McdUe::NowUs() : 0;
+        if (!in->art || !in->art->LoadKey(key, img) || !img.Valid()) {
+            if (is_logo)
+                in->LogoResult(false, 0);
             return EDEN_DSMOD_FALSE;
+        }
+        if (is_logo)
+            in->LogoResult(true, McdUe::NowUs() - t0);
         sink(receiver, img.w, img.h, img.rgba.data(), img.rgba.size());
         return EDEN_DSMOD_TRUE;
     } catch (...) {

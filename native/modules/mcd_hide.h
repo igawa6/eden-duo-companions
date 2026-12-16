@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// The dock hider: the module's ONLY code that writes game memory (since 0.0.6). Optional, staged, fully reversible.
-// Design, facts and evidence tags (D = disassembly, I = inferred): ../hide-hud/FINDINGS.md and ../hide-hud/IMPLEMENTATION.md.
+// The dock hider: the module's ONLY code that writes game memory. Optional, staged, fully reversible.
+// Evidence tags used in the comments: D = disassembly, I = inferred.
 //
 // Three fields, nothing else, ever:
 //   W3  hotbar background plate   1 byte   [[HUD + 0x448] + 0x28]     = 0       (stage 1 and 2)
 //   W2  UObject visibility        1 byte   [widget + 0xb7]            = 2 (ESlateVisibility::Hidden)   (stage 1, on each root widget)
 //   W1  Slate  visibility         2 bytes  [slate widget + 0xa0]      = 04 01 (EVisibility::Hidden, IsSet)   (stage 1, on each root widget)
-// 0.0.14: NO opacity is written, ever (run 10: opacity on the root poisoned the InvalidationBox caches below it).
+// NO opacity is written, ever.
 // Stage 0 (the default) writes nothing: it finds, validates and LOGS what stages 1 and 2 would write.
 //
 // Every write goes through HudHider::Store (mcd_hide.cpp), the only caller of the host's write_memory in the whole module.
@@ -39,7 +39,7 @@ using s64 = std::int64_t;
 inline constexpr char kFlagKey[] = "@flag:mcd.hide_dock"; // the page's persisted toggle (manifest flags / persist_flags)
 inline constexpr char kDockPage[] = "dock";               // the page id whose widgets mirror the game's dock
 
-// ---- layout, main build 13F573E3017996E41E3018A128EA6944 only (FINDINGS: D = disassembly) ----------------------------------
+// ---- layout, main build 13F573E3017996E41E3018A128EA6944 only ----------------------------------
 namespace Lay {
 inline constexpr u64 WidgetOpacity = 0xb8;      // D  UWidget::RenderOpacity float, and the same offset in the SWidget (UWidget::SetRenderOpacity 0x26f4970)
 inline constexpr u64 WidgetVisibility = 0xb7;   // D  UWidget visibility byte (logged only, never written)
@@ -50,8 +50,8 @@ inline constexpr u64 WidgetMyCtl = 0xe0;
 inline constexpr u64 WidgetMyGc = 0xe8;         // D  UWidget::MyGCWidget (TSharedPtr<SWidget>): object pointer, controller at +0xf0
 inline constexpr u64 WidgetMyGcCtl = 0xf0;
 inline constexpr u64 CtlStrong = 8;             // D  shared reference controller: int32 strong count
-inline constexpr u64 WidgetMinClassSize = 0xb8; // the widget class must hold the visibility byte (0.0.14: the field written is +0xb7)
-// 0.0.14: the Slate side. SWidget::Visibility is a TAttribute<EVisibility> in this build: value byte +0xa0, bIsSet +0xa1, getter delegate pointer +0xa8, its size +0xb0
+inline constexpr u64 WidgetMinClassSize = 0xb8; // the widget class must hold the visibility byte
+// the Slate side. SWidget::Visibility is a TAttribute<EVisibility> in this build: value byte +0xa0, bIsSet +0xa1, getter delegate pointer +0xa8, its size +0xb0
 // (SWidget ctor 0x1b0a110.., SWidget::SetVisibility 0x1b0a6d0 = vtable slot 0x1d0, which then calls SWidget::Invalidate 0x1b067d0 with flags 7).
 inline constexpr u64 SlateVis = 0xa0;           // D  EVisibility value byte
 inline constexpr u64 SlateVisSet = 0xa1;        // D  bIsSet
@@ -64,14 +64,14 @@ inline constexpr u8 UvHidden = 2;               // D  ESlateVisibility::Hidden (
 inline constexpr u8 EvOf(u8 u) { return u == 0 ? EvVisible : u == 1 ? EvCollapsed : u == 2 ? EvHidden : u == 3 ? EvHitTestInvisible : u == 4 ? EvSelfHitTestInvisible : u8{0}; }
 inline constexpr bool EvKnown(u8 e) { return e == EvVisible || e == EvCollapsed || e == EvHidden || e == EvHitTestInvisible || e == EvSelfHitTestInvisible; }
 inline constexpr u64 ControllerMyHud = 0x3c0;   // D  APlayerController::MyHUD (found by name when possible)
-inline constexpr u64 ControllerHudFlag = 0x87c; // D  logged only (FINDINGS: "!= 4" means the HUD exists)
+inline constexpr u64 ControllerHudFlag = 0x87c; // D  logged only
 inline constexpr u64 HudBackground = 0x448;     // D  DungeonHUD: HotBarBackground* (a UObject made by NewObject, outer = the HUD; code 0x1008490)
 inline constexpr u64 HudVisible = 0x420;        // D  DungeonHUD::bIsVisible: NEVER written (it also hides world health bars and objectives)
 inline constexpr u64 BgVisible = 0x28;          // D  HotBarBackground: first member after the 0x28 byte UObject; Draw returns when it is 0 (0x1009090)
 inline constexpr u64 BgMinClassSize = 0x29;
 } // namespace Lay
 
-// The dock's own widget classes (FINDINGS "Targets"). A widget whose class derives from one of these is a dock widget.
+// The dock's own widget classes. A widget whose class derives from one of these is a dock widget.
 inline constexpr const char* kDockClasses[] = {"DungeonsHotbarSlotItemSlotLite", "DungeonsSoulBarLite", "DungeonsHotbarCurrencyIconBase",
                                                "CurrencyCounterWidgetBase", "LevelCounterWidget", "HotbarConnectionStatusWidget"};
 inline constexpr std::size_t kDockClassCount = sizeof kDockClasses / sizeof kDockClasses[0];
@@ -85,7 +85,7 @@ struct Config {
     std::string bg_class{"HotBarBackground"};
     std::vector<std::string> neutral;
     std::string problem; // non-empty when a setting was invalid (the stage is then 0)
-    bool plate_only{};   // tests only (never set by ParseConfig): stage 2 writes the plate byte and no widget, the behaviour of stage 1 up to 0.0.11
+    bool plate_only{};   // tests only (never set by ParseConfig): stage 2 writes the plate byte and no widget, the behaviour of stage 1 up to an earlier version
 };
 Config ParseConfig(const char* json);
 
@@ -110,18 +110,18 @@ struct Stats {
     u64 refused{};              // stores refused by a static gate (stage, build, conditions, killed)
     u64 deferred{};             // stores postponed (a value is not settled yet): not a failure
     u64 foreign{};              // fields found holding neither the original nor our value: left alone
-    u64 gc_marks{};             // 0.0.13: validations that saw a garbage-collector mark and waited instead of failing
-    u64 kept{};                 // 0.0.13: remembered fields carried over to the same root by a re-plan (no write, no new original)
-    u64 plate_reasserts{};      // 0.0.16: the game set the plate byte to 1 again while hiding and it was put back to 0 (a normal event)
-    u64 ended{};                // 0.0.14: roots whose widget was destroyed (level change): a normal end of the plan, not a failure
-    u64 cheap_checks{};         // 0.0.14: hide-tick samples that read only the field (no full validation)
+    u64 gc_marks{};             // validations that saw a garbage-collector mark and waited instead of failing
+    u64 kept{};                 // remembered fields carried over to the same root by a re-plan (no write, no new original)
+    u64 plate_reasserts{};      // the game set the plate byte to 1 again while hiding and it was put back to 0 (a normal event)
+    u64 ended{};                // roots whose widget was destroyed (level change): a normal end of the plan, not a failure
+    u64 cheap_checks{};         // hide-tick samples that read only the field (no full validation)
     u64 forgotten{};            // remembered fields dropped without a write (world change, restore not safe)
     u64 restore_skipped{};      // restores not done because the field no longer held our value
     u64 rebinds{};              // a Slate widget replaced under a root: bound again without a write to the old one
     u64 scans{}, scan_widgets{}, link_ticks{};
     u64 seed_steps{};           // sample steps spent on the seeded selection (up walk, down walk, links, report)
     u64 seed_over{};            // steps that ended on the time budget with work left (resumed in a later sample)
-    u64 props_waits{};          // 0.0.9: selections that waited because a class or property of the seed walk was not known yet
+    u64 props_waits{};          // selections that waited because a class or property of the seed walk was not known yet
     u64 deferred_scans{};       // samples the module gave the heavy slot to another section while this one was due
     u64 census_objects{}, census_dock{}, census_live{}, census_strays{}; // the background census of the whole object array (report only)
     bool census_done{};
@@ -162,12 +162,12 @@ struct Selection {
     std::vector<u64> roots;
     std::vector<Candidate> candidates;
     std::string reason;
-    bool by_container{};        // 0.0.12: the root is the hotbar container of the anchors' chain
+    bool by_container{};        // the root is the hotbar container of the anchors' chain
 };
 inline constexpr int kMaxChain = 64;   // depth cap of the logged outer / parent chains
 inline constexpr int kMaxUp = 256;     // depth cap of the selection's up and down walks (a cycle ends them earlier: every walk keeps a visited set)
-// 0.0.12: `anchors` are the player's own hotbar slot widgets (the module's matched ones). With them the root is chosen by STRUCTURE: the highest UserWidget on the
-// anchors' own up-chain whose class name starts with kContainerPrefix ("UMG_Hotbar_": run 7 logged UMG_Hotbar_Solo_C and UMG_Hotbar_XCloud_C), below the first
+// `anchors` are the player's own hotbar slot widgets (the module's matched ones). With them the root is chosen by STRUCTURE: the highest UserWidget on the
+// anchors' own up-chain whose class name starts with kContainerPrefix, below the first
 // HUD-level widget (IsVetoClass). Everything under it is the dock, so the "foreign UserWidget" rule does not apply to it; a widget under it whose class
 // IsVetoClass names (damage pops, navigation bar, adventure hub, armor notifications, the whole-HUD widgets) refuses the container (no plan).
 Selection SelectRoots(const std::vector<Obj>& objs, const ClassTable& classes, const std::vector<u64>& anchors = {});
@@ -186,10 +186,10 @@ public:
     HudHider& operator=(const HudHider&) = delete;
 
     int stage() const { return cfg_.stage; }
-    void SetSoloEvery(u64 n) { solo_every_ = n ? n : 1; } // 0.0.18: the sample rate, in ticks (mcd_rates.h)
-    // 0.0.12: stage 1 writes the root widget's opacity (W2 on the UObject, W1 on its Slate widget); stage 2 adds the plate byte (W3), and only where it reads 1.
+    void SetSoloEvery(u64 n) { solo_every_ = n ? n : 1; } // the sample rate, in ticks (mcd_rates.h)
+    // stage 1 writes the root widget's opacity (W2 on the UObject, W1 on its Slate widget); stage 2 adds the plate byte (W3), and only where it reads 1.
 #ifdef MCD_PRE_012
-    // 0.0.11 (kept only so the tests can show the new cases failing on that behaviour): stage 1 = the plate alone, stage 2 = the plate and the roots
+    // stage 1 = the plate alone, stage 2 = the plate and the roots
     bool RootsStage() const { return cfg_.stage >= 2 && !cfg_.plate_only; }
     bool PlateStage() const { return cfg_.stage >= 1; }
 #else
@@ -201,15 +201,15 @@ public:
     // The engine chain (sample: after its own walk; hidden tick: a private walk). A change of controller, HUD or plate is a world
     // change: everything remembered is forgotten WITHOUT a write.
     void ObserveChain(const McdUe::PlayerChain& chain);
-    // The hotbar slot widgets the module's own pass matched to the player's three artifact slots (0 = none): the player's live dock. Since 0.0.8
+    // The hotbar slot widgets the module's own pass matched to the player's three artifact slots (0 = none): the player's live dock. Since an earlier version
     // they are the SEED of the selection: the hider walks up from them to the top of their tree, then down that tree, and never sweeps the object array
-    // to find widgets (0.0.7 did, kept the first 60000 widgets of 612587 objects, and so never saw the live ones at high indices).
+    // to find widgets.
     void ObserveAnchors(const std::array<u64, 3>& a) { anchors_ = a; }
 
     // sample side: the seeded selection and its report, in steps that each end on a clock check. `core_ready` is true once the class index exists;
     // `heavy_ok` false means the module gave this sample's one heavy slot to another section (the scan waits, nothing is lost). It runs only while the
     // dock page is shown (the HUD reader finds the anchors only then).
-    void Scan(u64 sample, bool core_ready, bool heavy_ok = true);
+    void Scan(u64 sample, bool core_ready, bool heavy_ok = true, int idle_ok = -1); // idle_ok: no other section is due (-1: as heavy_ok); the log-only work (reports, census) runs only then
     // True when Scan would do selection work now (a seed or a report in progress, or one due and settled): it wants the heavy slot.
     bool HeavyDue(u64 sample) const;
     bool around_busy() const { return around_active_ || around_demand_; }
@@ -265,7 +265,7 @@ private:
         bool stored_once{};  // a store of ours happened since the last restore: the next one is a re-assert
         bool inherit{};      // a rebuilt Slate widget: its original is the UObject side's (`inh`)
         u8 inh[4]{};
-        u64 full_tick{};     // 0.0.14: the tick of the last full validation; between full ones a hide tick only reads the field
+        u64 full_tick{};     // the tick of the last full validation; between full ones a hide tick only reads the field
     };
     struct RootT {
         u64 uw{};
@@ -284,16 +284,16 @@ private:
         u32 index{}, serial{}, flags{}, item_flags{};
         u64 cls{}, outer{};
         std::string cls_name;
-        bool gc_mark{}; // 0.0.13: only the Unreachable item flag is set (and not PendingKill): what the garbage collector's mark phase leaves on a live object for a moment
+        bool gc_mark{}; // only the Unreachable item flag is set (and not PendingKill): what the garbage collector's mark phase leaves on a live object for a moment
     };
     struct Facts { // read just before a store
-        u8 uvis{0xff}, svis{0xff}, sset{0xff}; // 0.0.14: ESlateVisibility on the UObject, EVisibility value and bIsSet on the Slate widget
+        u8 uvis{0xff}, svis{0xff}, sset{0xff}; // ESlateVisibility on the UObject, EVisibility value and bIsSet on the Slate widget
         u64 getter{};                          // the Slate widget's visibility getter delegate pointer and size (non-zero: bound, refused)
         u32 gsize{};
         u8 plate{};
         u64 addr{};
     };
-    struct VisRead { // 0.0.14: both visibility fields of a root, for the report and for the checks
+    struct VisRead { // both visibility fields of a root, for the report and for the checks
         bool ok_u{}, ok_s{};
         u8 uvis{0xff}, svis{0xff}, sset{0xff};
         u64 getter{}, cache{}, cache_ctl{};
@@ -312,7 +312,7 @@ private:
     bool InRange(u64 p, std::size_t n) const;
     bool Grant(u64 addr, u8 size);
     bool ReadLive(u64 object, Live& out, std::string& why);
-    // 0.0.13: ReadLive for a store's validation: a garbage-collector mark seen for less than kGcPersistTicks ticks is not a fault: `defer` is set and nothing is stored.
+    // ReadLive for a store's validation: a garbage-collector mark seen for less than kGcPersistTicks ticks is not a fault: `defer` is set and nothing is stored.
     bool ReadLiveR(u64 object, Live& out, std::string& why, bool& defer);
     bool ItemInfo(s32 index, u64 object, u32& flags, u32& serial);
     bool ResolveSlate(u64 uw, SlateRef& out, std::string& why);
@@ -356,7 +356,7 @@ private:
         u64 user_tree{}, tree_root{}, panel_slots{}, slot_content{};
         std::string missing, logged, source;
         bool described{}; // the long walk description was logged for the current reason
-        bool detail_logged[4]{}; // 0.0.12: the live-versus-static detail of property k was logged
+        bool detail_logged[4]{}; // the live-versus-static detail of property k was logged
     };
     bool StaticSane(int k, u64 off, std::string& detail);
     void RestrictToContainer();
@@ -365,7 +365,7 @@ private:
     std::string dead_logged_;
     bool seed_retry_{}; // the last selection ended in WaitProps: the next start is a retry, its start line is not logged again
     bool no_anchor_logged_{};
-    std::string wait_text_;   // 0.0.9: why there is no plan yet, in plain words ("waiting for the hotbar widgets"); shown while the plan is not ready
+    std::string wait_text_;   // why there is no plan yet, in plain words ("waiting for the hotbar widgets"); shown while the plan is not ready
     void WaitProps(u64 sample);
     bool WantScan() const { return in_.page_known && in_.page_dock; }
     void NoteAnchors(u64 sample);
@@ -377,18 +377,18 @@ private:
     bool DownStep(s64 deadline);
     bool LinkStep(s64 deadline);
     void CensusStep(s64 deadline);
-    bool ReportStep();
-    std::string DescribeWidget(u64 w);     // 0.0.15: one line: class, name, visibility on both sides, opacity, slot
-    // 0.0.16: the AROUND report as steps (a few lines per call), also started on demand when the switch is turned on
+    bool ReportStep(bool idle_ok = true);
+    std::string DescribeWidget(u64 w);     // one line: class, name, visibility on both sides, opacity, slot
+    // the AROUND report as steps (a few lines per call), also started on demand when the switch is turned on
     struct AroundTask { int kind{}; u64 a{}; int n{}; };
     void AroundBegin(u64 root);
     bool AroundStep(int max_tasks);   // true when done
     u64 FindPlayerHud(bool force = false); // the ancestor UMG_PlayerHUD_C (cached per plan), 0 if none; force: a walk now (a restore decides with it)
-    bool IsPlayerHud(u64 widget);     // 0.0.17: class UMG_PlayerHUD_C (the device names the object UMG_PlayerHUD_C_0), or an object named PlayerHUD
-    void RefreshTimeline();           // 0.0.17: the reads for the diag line (HUD bIsVisible, PlayerHUD), only when the diag is rebuilt
-    bool CheapEligible(const Cell& c) const; // 0.0.17: a hidden field inside its full-validation period (read only)
-    bool DockDrawn(std::string& why); // 0.0.16: the rule that decides what the plate byte is restored to
-    void ReportPlate();                    // 0.0.15: the HUD plate object's bytes around +0x28
+    bool IsPlayerHud(u64 widget);     // class UMG_PlayerHUD_C (the device names the object UMG_PlayerHUD_C_0), or an object named PlayerHUD
+    void RefreshTimeline();           // the reads for the diag line (HUD bIsVisible, PlayerHUD), only when the diag is rebuilt
+    bool CheapEligible(const Cell& c) const; // a hidden field inside its full-validation period (read only)
+    bool DockDrawn(std::string& why); // the rule that decides what the plate byte is restored to
+    void ReportPlate();                    // the HUD plate object's bytes around +0x28
     std::string WouldText();
     void Analyze(u64 sample);
     void BuildPlan();
@@ -422,30 +422,33 @@ private:
         bool valid{};
     } world_;
     u64 ticks_{};
-    u64 gc_obj_{}, gc_first_{};  // 0.0.13: the object whose Unreachable mark is being waited out, and the tick it was first seen
+    u64 gc_obj_{}, gc_first_{};  // the object whose Unreachable mark is being waited out, and the tick it was first seen
     int gc_repeats_{};
-    bool destroyed_{};           // 0.0.14: the last ReadLive refused an object that is being destroyed (BeginDestroyed or FinishDestroyed): a level change, not a fault
-    bool plan_end_{};            // 0.0.14: a root widget was destroyed: the plan ends normally after this pass
-    static constexpr u64 kCheapTicks = 90;  // 0.0.14: full validation of a hidden field every this many ticks; the ticks between read only the field
+    bool destroyed_{};           // the last ReadLive refused an object that is being destroyed (BeginDestroyed or FinishDestroyed): a level change, not a fault
+    bool gone_{};                // the last ReadLive found no registered object at the address (freed: a level ends); an expected loss, never a validation failure
+    u32 gone_in_world_{};        // such losses since the world last changed; more than kGoneBudget in one world is a real surprise and counts as a failure again
+    static constexpr u32 kGoneBudget = 4;
+    bool plan_end_{};            // a root widget was destroyed: the plan ends normally after this pass
+    static constexpr u64 kCheapTicks = 90;  // full validation of a hidden field every this many ticks; the ticks between read only the field
     std::vector<AroundTask> around_q_;
     std::size_t around_i_{};
     bool around_active_{}, around_demand_{}, prev_toggle_{};
     u64 around_root_{};
     std::vector<u64> around_panels_;
-    u64 hud_panel_{};            // 0.0.16: the widget named PlayerHUD above the root (cached per plan)
+    u64 hud_panel_{};            // the widget named PlayerHUD above the root (cached per plan)
     int hud_find_tries_{};
     u64 hud_find_tick_{};
-    u64 solo_every_{1};            // 0.0.18: ticks between two reads of the two Solo visibility fields (the sample rate), set through SetSoloEvery
-    u8 plate_seen_{0xff};        // 0.0.17: the plate byte as the last cheap or full read saw it (no extra read for the diag)
-    u64 world_tick_{};           // 0.0.17: the tick of the last world read; while hiding steadily it runs every 4th tick
+    u64 solo_every_{1};            // ticks between two reads of the two Solo visibility fields (the sample rate), set through SetSoloEvery
+    u8 plate_seen_{0xff};        // the plate byte as the last cheap or full read saw it (no extra read for the diag)
+    u64 world_tick_{};           // the tick of the last world read; while hiding steadily it runs every 4th tick
     bool world_stale_{};         // a plate store was due on a tick without a fresh world read: read it, then try again
     u64 diag_tick_{};
     std::string timeline_, diag_reason_;
     struct DiagSig { int state{-1}; u64 writes{}, restores{}, fails{}, reasserts{}; u8 plate{0xff}; bool valid{}, plan{}; std::size_t roots{}; } diag_sig_;
-    bool plate_want_{};          // 0.0.16: what the plate byte is restored to: 1 only when the dock is being drawn
+    bool plate_want_{};          // what the plate byte is restored to: 1 only when the dock is being drawn
     std::string plate_why_;
-    bool gc_hit_{};              // 0.0.13: the walk met an Unreachable mark: it is repeated, a report from it would miss the marked nodes
-    std::string replan_note_;    // 0.0.13: "kept N field(s)": the last re-plan carried existing remembered fields over to the same root
+    bool gc_hit_{};              // the walk met an Unreachable mark: it is repeated, a report from it would miss the marked nodes
+    std::string replan_note_;    // "kept N field(s)": the last re-plan carried existing remembered fields over to the same root
     Inputs in_{};
 
     // scan

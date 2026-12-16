@@ -2040,7 +2040,7 @@ endif()
 # object array, reads the HUD values, the map and the chest and secret counts through UE reflection, and decodes the HUD pictures,
 # the map pictures and the UI font from the player's own paks at runtime. Its only write is the "Hide in-game dock" option (three
 # fields of the game's own HUD widgets, put back afterwards), all of it in mcd_hide.cpp.
-set(MCD_SOURCES 01006C100EC08000.cpp mcd_ue.cpp mcd_art.cpp mcd_pak.cpp mcd_tex.cpp mcd_font.cpp mcd_hide.cpp mcd_map.cpp mcd_mapview.cpp)
+set(MCD_SOURCES 01006C100EC08000.cpp mcd_ue.cpp mcd_art.cpp mcd_pak.cpp mcd_tex.cpp mcd_font.cpp mcd_hide.cpp mcd_map.cpp mcd_mapview.cpp mcd_loading_art.cpp)
 dsmod_add_module(dsmod-mcd EXCLUDE_FROM_ALL
     TITLE 01006C100EC08000
     SOURCES ${MCD_SOURCES} third_party/stb_truetype.h

@@ -28,7 +28,7 @@ X
 "$CXX" -std=c++20 -O2 -shared -fPIC -fvisibility=hidden -Wall -Wextra \
     "-Wl,--version-script=$OUT/01006C100EC08000.exports" "-I$EDEN_SOURCE_ROOT/src" "-I$SRC" \
     "$SRC/01006C100EC08000.cpp" "$SRC/mcd_ue.cpp" "$SRC/mcd_art.cpp" "$SRC/mcd_pak.cpp" "$SRC/mcd_tex.cpp" \
-    "$SRC/mcd_font.cpp" "$SRC/mcd_hide.cpp" "$SRC/mcd_map.cpp" "$SRC/mcd_mapview.cpp" \
+    "$SRC/mcd_font.cpp" "$SRC/mcd_hide.cpp" "$SRC/mcd_map.cpp" "$SRC/mcd_mapview.cpp" "$SRC/mcd_loading_art.cpp" \
     -o "$OUT/01006C100EC08000.so" -static-libstdc++ -Wl,-z,max-page-size=16384
 "$BIN/llvm-strip$EXE" --strip-all "$OUT/01006C100EC08000.so"
 ls -l "$OUT/01006C100EC08000.so"
