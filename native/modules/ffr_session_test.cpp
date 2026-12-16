@@ -13,6 +13,8 @@ struct GateHost {
     std::map<std::string, std::string> texts;
     std::set<std::string> floats;
     int64_t turn_view = 0, hide_quests = 0, hide_interactive = 0;
+    std::map<std::string, int64_t> flags;  // any other persisted flag, by name
+    std::map<std::string, double> values;  // the host's own values the module reads (a map view's centre and scale), by name
 
     GateHost() {
         api.userdata = this;
@@ -20,10 +22,16 @@ struct GateHost {
         api.publish_f64 = [](void* p, const char* k, double) { static_cast<GateHost*>(p)->floats.insert(k); };
         api.publish_text = [](void* p, const char* k, const char* v) { static_cast<GateHost*>(p)->texts[k] = v; };
         api.read_memory = [](void*, uint64_t, void*, size_t) -> EdenDsmodBool { return EDEN_DSMOD_FALSE; };
+        api.get_f64 = [](void* p, const char* k, double fallback) -> double {
+            const auto* h = static_cast<GateHost*>(p);
+            const auto it = h->values.find(k);
+            return it == h->values.end() ? fallback : it->second;
+        };
         api.get_i64 = [](void* p, const char* k, int64_t fallback) -> int64_t {
             const auto* h = static_cast<GateHost*>(p);
             if (std::strcmp(k, "@flag:ffr.hide_quests") == 0) return h->hide_quests;
             if (std::strcmp(k, "@flag:ffr.hide_interactive") == 0) return h->hide_interactive;
+            if (std::strncmp(k, "@flag:", 6) == 0 && h->flags.count(k + 6)) return h->flags.at(k + 6);
             return std::strcmp(k, "@flag:ffr.turn_view") == 0 ? h->turn_view : fallback;
         };
     }
@@ -488,6 +496,47 @@ void SessionChecks() {
     assert(groups(Published(world, 1, 0)) == Groups({"isl", "lm", "lmn", "esp", "area"}));
     assert(groups(Published(world, 0, 1)) == Groups({"isl", "goal"}));
     assert(groups(Published(world, 1, 1)) == Groups({"isl"}));
+
+    // Spoilers: a place of the game's catalog it does not show yet stays off the map, card included, until the player turns
+    // Places on; then it shows in lavender, its card saying it is not found yet, with the game's danger level. Turned off again:
+    // gone, its card with it. The Spoilers panel opens over the map, the drawers making way.
+    Instance spoil;
+    MapState(spoil, true, false, -1);
+    ffr::Landmark hidden;
+    hidden.key = 10003, hidden.map_id = 3040, hidden.known = false, hidden.x = 200, hidden.y = 200, hidden.danger = 7, hidden.name = "Kolobos Ruins";
+    spoil.state.map.landmarks.push_back(hidden);
+    spoil.frame = Frame(spoil.state.map);
+    auto sp_places = [](const GateHost& h) {  // the places' pins published (not their name tags)
+        std::vector<std::string> out;
+        for (const auto& [k, v] : h.texts)
+            if (k.rfind("ffr.map.lm", 0) == 0 && k.rfind("ffr.map.lmn", 0) != 0 && k.size() > 4 && k.compare(k.size() - 4, 4, ".src") == 0) out.push_back(v);
+        return out;
+    };
+    auto sp_with = [&](Instance& in, int64_t places_on) {
+        GateHost h;
+        h.flags["ffr.reveal_places"] = places_on;
+        // the world map's view as the host drew it: so wide that every place is in it
+        h.values["@map_view_cx:ffr_world"] = 2048, h.values["@map_view_cy:ffr_world"] = 2048, h.values["@map_view_ppw:ffr_world"] = 1e-4;
+        in.ticks = 1;
+        Sample(&in, &h.api);
+        return h;
+    };
+    auto sp_quiet = sp_with(spoil, 0);
+    assert(sp_places(sp_quiet).size() == 1 && spoil.reveal == 0 && sp_quiet.texts["ffr.map.spoil_src"] == "module:ffr:tog:s:0");
+    spoil.card = 3040;
+    assert(sp_with(spoil, 0).ints["ffr.map.card"] == 0);  // (no card for a place not shown)
+    auto sp_shown = sp_with(spoil, 1);
+    assert(spoil.reveal == kRevealPlaces && sp_places(sp_shown).size() == 2 && sp_shown.texts["ffr.map.lm1.src"] == "module:ffr:lm:u1t");
+    assert(sp_shown.texts["ffr.map.lmn1.src"] == "module:ffr:lmn:u:Kolobos Ruins" && sp_shown.texts["ffr.map.spoil_src"] == "module:ffr:tog:s:1");
+    assert(sp_shown.ints["ffr.map.card"] == 1 && sp_shown.ints["ffr.map.card_go"] == 0);
+    assert(sp_shown.texts["ffr.map.card_src"] == "module:ffr:card:U:Place:7:Kolobos Ruins");
+    auto sp_again = sp_with(spoil, 0);
+    assert(sp_places(sp_again).size() == 1 && sp_again.ints["ffr.map.card"] == 0);
+    spoil.view.drawer_loot = true;
+    assert(OnAction(&spoil, "spoil", 0) == EDEN_DSMOD_TRUE && spoil.spoil_open && !spoil.view.drawer_loot);
+    auto sp_panel = sp_with(spoil, 1);
+    assert(sp_panel.ints["ffr.map.spoil_open"] == 1 && sp_panel.texts["ffr.map.spoil_panel_src"] == "module:ffr:spoil:1");
+    assert(OnAction(&spoil, "spoil", 0) == EDEN_DSMOD_TRUE && !spoil.spoil_open);
 
     // the Items tab's lists are the host's scroll regions: an inventory of 600 items publishes every row's key and the gate of its own
     // region (one at a time), a tap on the last row chooses it (again: none), a new category goes back to the top; the equipment's

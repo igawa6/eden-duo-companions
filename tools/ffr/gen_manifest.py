@@ -21,7 +21,9 @@ AREA_SIZES, AREAS_PER_CLASS = [1024, 512, 256], 6  # kAreaSizes, kAreasPerClass 
 BUTTONS = {"a": "A", "b": "B", "up": "DUp", "down": "DDown", "left": "DLeft", "right": "DRight",
            "minus": "Minus", "zl": "ZL", "r": "R", "rs": "StickR"}  # (Minus, ZL, R: a fast travel through the game's world map; StickR:
 # the game's minimap switch in the field)
-MAX_MARKS = 64  # the world map's places (kMaxMarks)
+MAX_MARKS = 128  # the world map's places (kMaxMarks): the game's own, then the catalog's when Places spoilers are on
+# The map's spoilers (ffr_pages.h kSpoilerRows, in order): a persisted flag each, off unless the player turns it on
+SPOILERS = ["ffr.reveal_places"]
 MAX_DOTS = 256  # a town's people to talk to (kMaxDots; the host draws up to 4096 slots of a group)
 CURSOR = 120  # the world map's cursor picture (cur:0 / cur:1 in the module)
 MAX_DWELLINGS = 24  # the world map's spots: dwellings, marked points, doors, the airship (kMaxDwellings)
@@ -169,6 +171,20 @@ def main():
         actions[name] = {"kind": "flag", "flag": f"ffr.{name}"}
         widgets.append({"type": "image", "rect": [MX, y, MS, MS], "src_bind": f"ffr.map.{name}_src", "need_bind": "ffr.map.toggles"})
         widgets.append(tap([MX - 6, y - 6, MS + 12, MS + 4], name, "ffr.map.toggles", haptic="light"))
+    # The Spoilers switch left of zoom-in (ffr_pages.h kSpoilBtn*), and its panel under it (kSpoil*): a row per spoiler, its tap
+    # toggling that persisted flag (the module reads the flags every sample). The panel holds the map's drags while it is open.
+    SPB_X, SPB_Y = MX - 98, MAP[1] + 16
+    SP_W, SP_HEAD, SP_ROW = 500, 88, 96
+    SP_X, SP_Y, SP_H = MX - 10 - SP_W, SPB_Y + MS + 10, SP_HEAD + len(SPOILERS) * SP_ROW + 12
+    actions["spoil"] = {"kind": "module", "action": "spoil", "argument": 0}
+    widgets.append({"type": "image", "rect": [SPB_X, SPB_Y, MS, MS], "src_bind": "ffr.map.spoil_src", "need_bind": "ffr.map.spoil"})
+    widgets.append(tap([SPB_X - 6, SPB_Y - 6, MS + 10, MS + 12], "spoil", "ffr.map.spoil", haptic="light"))
+    widgets.append({"type": "image", "rect": [SP_X, SP_Y, SP_W, SP_H], "src_bind": "ffr.map.spoil_panel_src", "need_bind": "ffr.map.spoil_open"})
+    widgets.append({"type": "rect", "rect": [SP_X, SP_Y, SP_W, SP_H], "color": "#00000000", "need_bind": "ffr.map.spoil_open", "input_block": True})
+    for i, flag in enumerate(SPOILERS):
+        name = "reveal_" + flag.split("reveal_")[1]
+        actions[name] = {"kind": "flag", "flag": flag}
+        widgets.append(tap([SP_X, SP_Y + SP_HEAD + i * SP_ROW, SP_W, SP_ROW], name, "ffr.map.spoil_open", haptic="light"))
     # The battle page (the whole screen below the header): the module hit-tests the tap point against the layout it drew
     actions["btap"] = {"kind": "module", "action": "btap", "argument": "$payload"}
     widgets.append(tap([0, HEADER_H, W, H - HEADER_H], "btap", "ffr.battle_menu", payload="$tap"))
@@ -372,8 +388,8 @@ def main():
         "actions": actions,
         "derived": derived,
         "enforce": enforce,
-        "flags": {"ffr.turn_view": 0, "ffr.hide_quests": 0, "ffr.hide_interactive": 0},
-        "persist_flags": ["ffr.turn_view", "ffr.hide_quests", "ffr.hide_interactive"],
+        "flags": {"ffr.turn_view": 0, "ffr.hide_quests": 0, "ffr.hide_interactive": 0, **{f: 0 for f in SPOILERS}},
+        "persist_flags": ["ffr.turn_view", "ffr.hide_quests", "ffr.hide_interactive", *SPOILERS],
         "enforce_gate": {"point": "ffr.drv.pending", "max": 1},
         "map": map_cfg,
         "pages": [{"id": "main", "widgets": widgets}],

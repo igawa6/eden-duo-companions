@@ -318,6 +318,10 @@ void Reader::Scan() {
                 if (Name(h.name) == "DA_LandmarkList") lm_list_ = {a, h.cls, uint32_t(h.index)};
                 continue;
             }
+            if (cn == "CPP_DA_MapLandmark") {  // a single entrance's landmark data, loaded with its area
+                if (Name(h.name).rfind("Default__", 0) != 0) CacheLandmarkAsset(a);
+                continue;
+            }
             if (cn == "CPP_GameWidgetManagerSubsystem") {
                 if (Name(h.name).rfind("Default__", 0) != 0) gwm = {a, h.cls, uint32_t(h.index)};
                 continue;
@@ -839,6 +843,36 @@ void Reader::ReadDwellings(MapState& m) {
     }
 }
 
+// A row of the game's landmark data (MAP_LANDMARK_DATA_LIST, 0x50): its variants at +0x08 ({Condition, mapId +0x10}, 0x18 each),
+// its world location at +0x18. False when it could not be read whole (read again later).
+bool Reader::ReadCatalogRow(uint64_t entry, CatalogRow& row) {
+    TArr ld{};
+    if (!g_.Read(entry + 8, &ld, sizeof ld)) return false;
+    if (ld.num == 0) return true;  // (a row without a map: nothing to show)
+    if (!ld.data || ld.num < 0 || ld.num > 32 || ld.max < ld.num) return false;
+    struct { double x, y, z; } loc{};
+    if (!g_.Read(entry + 0x18, &loc, sizeof loc)) return false;
+    if (!std::isfinite(loc.x) || !std::isfinite(loc.y) || std::fabs(loc.x) > 1e8 || std::fabs(loc.y) > 1e8) return true;
+    row.x = loc.x, row.y = loc.y;
+    for (int32_t j = 0; j < ld.num; ++j) {
+        int32_t id = 0;
+        if (!g_.Read(ld.data + 0x18ull * uint32_t(j) + 0x10, &id, sizeof id)) return false;
+        if (id > 0 && std::find(row.ids.begin(), row.ids.end(), id) == row.ids.end()) row.ids.push_back(id);
+    }
+    return true;
+}
+
+// A loaded DA_MapLandmark: its one row inline at +0x38, kept (once) for the catalog
+void Reader::CacheLandmarkAsset(uint64_t asset) {
+    if (landmark_assets_.size() >= 256) return;
+    CatalogRow row;
+    row.key = 20000 + int(landmark_assets_.size());
+    if (!ReadCatalogRow(asset + 0x38, row) || row.ids.empty()) return;
+    for (const CatalogRow& r : landmark_assets_)
+        if (r.ids == row.ids && r.x == row.x && r.y == row.y) return;
+    landmark_assets_.push_back(std::move(row));
+}
+
 // The places the world map shows, whether each was visited, and the one the player is in.
 void Reader::ReadLandmarks(MapState& m) {
     std::unordered_map<int, uint8_t> flags;  // CPP_MuchaGameSaveData.Map.perMapSaveDataMap: Map<int, SaveData_PerMap{known, visited, cleared}>
@@ -860,8 +894,9 @@ void Reader::ReadLandmarks(MapState& m) {
         l.ids = std::move(ids);
         l.visited = flag(l.ids, 2);
         const MapRow& r = MapInfo(id);
-        l.type = r.type, l.name = r.name;
+        l.type = r.type, l.name = r.name, l.danger = r.danger;
         for (size_t j = 0; l.name.empty() && j < l.ids.size(); ++j) l.name = MapInfo(l.ids[j]).name;  // (a variant row may lack it)
+        for (size_t j = 0; l.danger < 0 && j < l.ids.size(); ++j) l.danger = MapInfo(l.ids[j]).danger;
         if (l.name.empty()) {
             l.name_ns = r.name_ns, l.name_src = r.name_src;
             for (size_t j = 0; l.name_src.empty() && j < l.ids.size(); ++j) {
@@ -906,7 +941,46 @@ void Reader::ReadLandmarks(MapState& m) {
             if (pick > 0 && g_.Read(e + 0x18, &loc, sizeof loc) && std::isfinite(loc.x) && std::isfinite(loc.y)) add(10000 + i, pick, ids, loc.x, loc.y);
         }
     }
-    std::sort(m.landmarks.begin(), m.landmarks.end(), [](const Landmark& a, const Landmark& b) { return a.key < b.key; });
+    // The rest of the game's landmark catalog: every entrance the places above do not already hold, as places the game does not
+    // show yet (known false). The list's rows are static: read once per list, and again until every row read whole.
+    if (Alive(lm_list_) && lm_list_.addr != catalog_src_) {
+        const TArr rows = g_.Get<TArr>(lm_list_.addr + 0x38);
+        std::vector<CatalogRow> read;
+        bool whole = rows.data && rows.num > 0 && rows.num <= 512 && rows.max >= rows.num;
+        for (int32_t i = 0; whole && i < rows.num; ++i) {
+            CatalogRow row;
+            row.key = 10000 + i;
+            whole = ReadCatalogRow(rows.data + 0x50ull * uint32_t(i), row);
+            if (!row.ids.empty()) read.push_back(std::move(row));
+        }
+        if (whole && !read.empty()) catalog_ = std::move(read), catalog_src_ = lm_list_.addr;
+    }
+    auto held = [&](const CatalogRow& row) {
+        std::vector<int> ids;  // its maps and their groups
+        for (int id : row.ids)
+            for (int j : Mates(id))
+                if (std::find(ids.begin(), ids.end(), j) == ids.end()) ids.push_back(j);
+        for (size_t i = 0; i < m.landmarks.size(); ++i) {
+            const Landmark& l = m.landmarks[i];
+            for (int id : ids)
+                if (std::find(l.ids.begin(), l.ids.end(), id) != l.ids.end()) return true;
+            // (another story variant of an entrance already there: a dungeon group's entrances share ids only sometimes)
+            if (std::hypot(l.x - row.y, l.y + row.x) < 50) return true;
+        }
+        return false;
+    };
+    for (const auto* rows : {&catalog_, &landmark_assets_})
+        for (const CatalogRow& row : *rows) {
+            if (m.landmarks.size() >= 160 || held(row)) continue;
+            int pick = -1;  // the variant the save knows, else the first with a map row
+            for (int id : row.ids) if (pick < 0 && flag({id}, 1)) pick = id;
+            for (int id : row.ids) if (pick < 0 && MapInfo(id).found) pick = id;
+            add(row.key, pick > 0 ? pick : row.ids.front(), row.ids, row.x, row.y);
+            m.landmarks.back().known = false;
+        }
+    std::sort(m.landmarks.begin(), m.landmarks.end(), [](const Landmark& a, const Landmark& b) {
+        return a.known != b.known ? a.known : a.key < b.key;  // (the game's own places first)
+    });
     if (m.world) return;
     if (m.map_id > 0) m.map_type = MapInfo(m.map_id).type;  // (DA_WldMapParameter.FastTravelMapTypeEnableMap {Dungeon: 0})
     // Where the player is: the place that is this map (or one of its group: a dungeon's floors); inside a building with a map of
