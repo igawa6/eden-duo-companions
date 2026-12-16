@@ -713,6 +713,134 @@ void SessionChecks() {
     assert(lt_with(lt_town, 1, 0).texts["ffr.map.card_src"] == "module:ffr:loot:C?:1:0:1:Ether");
     assert(lt_with(lt_town, 0, 0).ints["ffr.map.card"] == 0 && !lt_town.loot);  // (hidden again: its card closes)
 
+    // Search: what the map shows, no more. Its words: case, apostrophes and punctuation aside; every word of the query found, the
+    // name itself first, then names starting with it, holding it, the rest
+    assert(ffr::SearchText("  Y\u2019shtola's  Sanctum!! ") == "yshtolas sanctum" && ffr::SearchText("") == "");
+    {
+        const std::vector<ffr::SearchEntry> es = {{"Lanzelt Caves", "Dungeon"}, {"Caves", "Dungeon"}, {"Old Caves Gate", "Town"}, {"Potion", "Lanzelt Caves item"}};
+        assert(ffr::SearchMatches(es, "caves") == std::vector<size_t>({1, 0, 2, 3}) && ffr::SearchMatches(es, "  ").empty());
+        assert(ffr::SearchMatches(es, "potion lanzelt") == std::vector<size_t>({3}) && ffr::SearchMatches(es, "town").size() == 1);
+    }
+    auto sr_at = [](const ffr::SearchRect& r) { return int64_t(uint64_t(uint32_t(r.x + r.w / 2)) << 32 | uint32_t(r.y + r.h / 2)); };
+    auto sr_type = [&](Instance& in, const std::string& text) {
+        for (char ch : text) {
+            int64_t at = -1;
+            if (ch == ' ') at = sr_at(ffr::kSearchSpace);
+            for (int r = 0; r < int(std::size(ffr::kSearchKeys)); ++r)
+                for (int c = 0; c < int(ffr::kSearchKeys[r].size()); ++c)
+                    if (ffr::kSearchKeys[r][size_t(c)] == std::toupper(static_cast<unsigned char>(ch))) at = sr_at(ffr::SearchKey(r, c));
+            assert(at >= 0 && OnAction(&in, "stap", at) == EDEN_DSMOD_TRUE);
+        }
+    };
+    const EdenDsmodImageSink sr_none = [](void*, uint32_t, uint32_t, const uint8_t*, size_t) {};
+    pl_held.card = -1, pl_held.inside_open = false;
+    pl_held.frame = Frame(pl_held.state.map, 0, &pl_held.state.collected);
+    auto sr = in_with(pl_held, 0);
+    assert(sr.ints["ffr.map.search"] == 1 && sr.ints["ffr.map.search_open"] == 0 && sr.texts["ffr.map.search_btn_src"] == "module:ffr:tog:f:0");
+    assert(OnAction(&pl_held, "stap", sr_at(ffr::SearchKey(1, 0))) == EDEN_DSMOD_FALSE);  // (shut: no taps)
+    pl_held.spoil_open = true;
+    assert(OnAction(&pl_held, "search", 0) == EDEN_DSMOD_TRUE && pl_held.search_open && !pl_held.spoil_open);
+    sr = in_with(pl_held, 0);
+    assert(sr.ints["ffr.map.search"] == 0 && sr.ints["ffr.map.search_open"] == 1);
+    const std::string sr_empty = sr.texts["ffr.map.search_src"];
+    assert(sr_empty.rfind("module:ffr:search:", 0) == 0 && MapPicture(&pl_held, sr_empty.substr(std::strlen(kKeys)), nullptr, sr_none));
+    // (the places the game shows, by name; the one not found is not there to find)
+    sr_type(pl_held, "kol");
+    assert(pl_held.search_query == "Kol" && pl_held.search_hits.empty());
+    sr = in_with(pl_held, kRevealPlaces);
+    pl_held.frame = Frame(pl_held.state.map, kRevealPlaces, &pl_held.state.collected);  // (as the next full read does)
+    RunSearch(&pl_held, true);
+    assert(pl_held.search_hits.size() == 1 && pl_held.search_all[pl_held.search_hits[0]].name == "Kolobos Ruins");
+    assert(pl_held.search_all[pl_held.search_hits[0]].what == SearchHit::kPlace && !pl_held.search_all[pl_held.search_hits[0]].known);
+    assert(in_with(pl_held, kRevealPlaces).texts["ffr.map.search_src"] != sr_empty);
+    // (the shards on, the places off: the ruins hold two, found as an unknown place's, never by its name)
+    sr = in_with(pl_held, kRevealShards);
+    pl_held.frame = Frame(pl_held.state.map, kRevealShards, &pl_held.state.collected);
+    RunSearch(&pl_held, true);
+    assert(pl_held.search_hits.empty());
+    assert(OnAction(&pl_held, "stap", sr_at(ffr::kSearchClear)) == EDEN_DSMOD_TRUE && pl_held.search_query.empty());
+    assert(OnAction(&pl_held, "stap", sr_at(ffr::kSearchErase)) == EDEN_DSMOD_FALSE);  // (nothing to erase)
+    sr_type(pl_held, "tablet shard");
+    assert(pl_held.search_query == "Tablet Shard" && pl_held.search_hits.size() == 5);
+    {
+        int lanzelt = 0, unknown = 0, got = 0;
+        for (size_t i : pl_held.search_hits) {
+            const SearchHit& h = pl_held.search_all[i];
+            assert(h.what == SearchHit::kInside && h.name == "Tablet Shard");
+            lanzelt += h.where.rfind("Lanzelt Caves  \xC2\xB7  Area ", 0) == 0, unknown += h.where == "Unknown place", got += h.got == 1;
+        }
+        assert(lanzelt == 3 && unknown == 2 && got == 1);
+    }
+    sr_type(pl_held, " u");  // (and where it is)
+    assert(pl_held.search_hits.size() == 2);
+    assert(OnAction(&pl_held, "stap", sr_at(ffr::kSearchErase)) == EDEN_DSMOD_TRUE && pl_held.search_query == "Tablet Shard ");
+    assert(OnAction(&pl_held, "stap", sr_at(ffr::kSearchSpace)) == EDEN_DSMOD_FALSE);  // (one space between words)
+    assert(OnAction(&pl_held, "stap", sr_at(ffr::kSearchNext)) == EDEN_DSMOD_FALSE);  // (one page)
+    sr = in_with(pl_held, kRevealShards);
+    assert(MapPicture(&pl_held, sr.texts["ffr.map.search_src"].substr(std::strlen(kKeys)), nullptr, sr_none));
+    assert(MapPicture(&pl_held, "tog:f:1", nullptr, sr_none));
+    assert(OnAction(&pl_held, "stap", sr_at(ffr::SearchRow(4))) == EDEN_DSMOD_TRUE);  // (the last: one of the ruins')
+    // a result chosen: the panel shut, its place's card with its Inside list open, the view centred there until Home
+    {
+        const auto mi = size_t(std::find(pl_held.frame.mark_ids.begin(), pl_held.frame.mark_ids.end(), 3040) - pl_held.frame.mark_ids.begin());
+        assert(!pl_held.search_open && pl_held.card == 3040 && pl_held.inside_open && pl_held.inside_for == 3040);
+        assert(pl_held.focus_kind == 1 && pl_held.focus_x == pl_held.frame.marks[mi].x && pl_held.pin == 3040);
+    }
+    sr = in_with(pl_held, kRevealShards);
+    assert(sr.ints["ffr.map.world_reset"] == 1 && sr.ints["ffr.map.in_open"] == 1 && sr.ints["ffr.map.search"] == 1);
+    assert(sr.texts["ffr.map.search_btn_src"] == "module:ffr:tog:f:1" && sr.texts["ffr.map.card_src"] == "module:ffr:card:U:Place:-1:Unknown place");
+    {   // (the result first in its list, under its own heading, and lit there and in its place)
+        const std::string src = sr.texts["ffr.map.in_src"];
+        assert(src.find(":f|r") != std::string::npos && std::count(src.begin(), src.end(), '*') == 2);
+        assert(MapPicture(&pl_held, src.substr(std::strlen(kKeys)), nullptr, sr_none));
+        assert(MapPicture(&pl_held, "inf:", nullptr, sr_none) && MapPicture(&pl_held, "inr:0:0:s", nullptr, sr_none));
+    }
+    {   // (the cursor stays on it while the view eases there, a moment at most)
+        GateHost far;
+        far.flags["ffr.reveal_shards"] = 1;
+        far.values["@map_view_cx:ffr_world"] = pl_held.focus_x + 400, far.values["@map_view_cy:ffr_world"] = pl_held.focus_y, far.values["@map_view_ppw:ffr_world"] = 1;
+        assert(pl_held.pin == 3040 && pl_held.pin_settle == 0);  // (the last view was there already: at that scale, within 12 px)
+        pl_held.pin_settle = NowMs() + 1500;  // (as just chosen)
+        pl_held.ticks = 1;
+        Sample(&pl_held, &far.api);
+        assert(pl_held.pin == 3040);
+        pl_held.pin_settle = 1;
+        Sample(&pl_held, &far.api);
+        assert(pl_held.pin == -1);
+    }
+    assert(OnAction(&pl_held, "home", 0) == EDEN_DSMOD_TRUE && pl_held.focus_kind == -1);
+    // (Interactive off: no places, no pickups on the map, nothing to find)
+    assert(OnAction(&pl_held, "search", 0) == EDEN_DSMOD_TRUE && pl_held.search_open && pl_held.search_query == "Tablet Shard ");  // (its query kept)
+    {
+        GateHost off;
+        off.hide_interactive = 1;
+        pl_held.ticks = 1;
+        Sample(&pl_held, &off.api);
+        RunSearch(&pl_held, true);
+        assert(pl_held.search_all.empty() && pl_held.search_hits.empty());
+        assert(MapPicture(&pl_held, off.texts["ffr.map.search_src"].substr(std::strlen(kKeys)), nullptr, sr_none));
+    }
+    // (the other panels make way for each other)
+    assert(OnAction(&pl_held, "spoil", 0) == EDEN_DSMOD_TRUE && pl_held.spoil_open && !pl_held.search_open);
+    assert(OnAction(&pl_held, "search", 0) == EDEN_DSMOD_TRUE && !pl_held.spoil_open);
+    assert(OnAction(&pl_held, "stap", sr_at(ffr::kSearchClose)) == EDEN_DSMOD_TRUE && !pl_held.search_open);
+    // in a town: its own pickups found there (its map, not the world's); one chosen: its card on the town's map, centred there
+    lt_with(lt_town, 1, 0);
+    assert(OnAction(&lt_town, "search", 0) == EDEN_DSMOD_TRUE);
+    {
+        size_t here = 0;
+        const SearchHit* ether = nullptr;
+        for (const SearchHit& h : lt_town.search_all)
+            if (h.what == SearchHit::kHere) ++here, ether = h.name == "Ether" && !ether ? &h : ether;
+        assert(here == on_capture && ether && ether->where == "Here  \xC2\xB7  this map");
+        lt_town.world_view = true;
+        const SearchHit pick = *ether;
+        assert(SearchFocus(&lt_town, pick) && !lt_town.world_view && lt_town.loot == pick.item && lt_town.focus_kind == 0 && lt_town.reset == 0);
+        auto ts = lt_with(lt_town, 1, 0);
+        assert(ts.ints["ffr.map.town_reset"] == 1 && ts.ints["ffr.map.card"] == 1 && ts.texts["ffr.map.card_src"] == "module:ffr:loot:C?:1:0:1:Ether");
+        assert(OnAction(&lt_town, "scope", 1) == EDEN_DSMOD_TRUE && lt_town.focus_kind == -1);
+    }
+
     // the Items tab's lists are the host's scroll regions: an inventory of 600 items publishes every row's key and the gate of its own
     // region (one at a time), a tap on the last row chooses it (again: none), a new category goes back to the top; the equipment's
     // choices likewise, Remove first on a worn accessory, a new member or slot back to the top

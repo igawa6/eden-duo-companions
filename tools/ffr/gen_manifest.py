@@ -206,6 +206,17 @@ def main():
         name = "reveal_" + flag.split("reveal_")[1]
         actions[name] = {"kind": "flag", "flag": flag}
         widgets.append(tap([SP_X, SP_Y + SP_HEAD + i * SP_ROW, SP_W, SP_ROW], name, "ffr.map.spoil_open", haptic="light"))
+    # The Search button left of Spoilers, and its panel over the map's left while open (ffr_map_search.h kSearch*): one picture
+    # with its own keyboard, the module hit-testing the tap point (the host has no text input). It holds the map's drags.
+    SB_X = SPB_X - 98
+    SR_X, SR_Y, SR_W, SR_H = MAP[0] + 16, MAP[1] + 16, 944, 792
+    actions["search"] = {"kind": "module", "action": "search", "argument": 0}
+    actions["stap"] = {"kind": "module", "action": "stap", "argument": "$payload"}
+    widgets.append({"type": "image", "rect": [SB_X, SPB_Y, MS, MS], "src_bind": "ffr.map.search_btn_src", "need_bind": "ffr.map.search"})
+    widgets.append(tap([SB_X - 6, SPB_Y - 6, MS + 10, MS + 12], "search", "ffr.map.search", haptic="light"))
+    widgets.append({"type": "image", "rect": [SR_X, SR_Y, SR_W, SR_H], "src_bind": "ffr.map.search_src", "need_bind": "ffr.map.search_open"})
+    widgets.append({"type": "rect", "rect": [SR_X, SR_Y, SR_W, SR_H], "color": "#00000000", "need_bind": "ffr.map.search_open", "input_block": True})
+    widgets.append(tap([SR_X, SR_Y, SR_W, SR_H], "stap", "ffr.map.search_open", payload="$tap", haptic="light"))
     # The battle page (the whole screen below the header): the module hit-tests the tap point against the layout it drew
     actions["btap"] = {"kind": "module", "action": "btap", "argument": "$payload"}
     widgets.append(tap([0, HEADER_H, W, H - HEADER_H], "btap", "ffr.battle_menu", payload="$tap"))

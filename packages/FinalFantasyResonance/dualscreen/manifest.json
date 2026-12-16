@@ -220,6 +220,16 @@
    "kind": "flag",
    "flag": "ffr.reveal_crystals"
   },
+  "search": {
+   "kind": "module",
+   "action": "search",
+   "argument": 0
+  },
+  "stap": {
+   "kind": "module",
+   "action": "stap",
+   "argument": "$payload"
+  },
   "btap": {
    "kind": "module",
    "action": "btap",
@@ -1995,6 +2005,67 @@
      "color": "#00000000",
      "on_tap": "reveal_crystals",
      "need_bind": "ffr.map.spoil_open",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      910,
+      144,
+      88,
+      88
+     ],
+     "src_bind": "ffr.map.search_btn_src",
+     "need_bind": "ffr.map.search"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      904,
+      138,
+      98,
+      100
+     ],
+     "color": "#00000000",
+     "on_tap": "search",
+     "need_bind": "ffr.map.search",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      46,
+      144,
+      944,
+      792
+     ],
+     "src_bind": "ffr.map.search_src",
+     "need_bind": "ffr.map.search_open"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      46,
+      144,
+      944,
+      792
+     ],
+     "color": "#00000000",
+     "need_bind": "ffr.map.search_open",
+     "input_block": true
+    },
+    {
+     "type": "rect",
+     "rect": [
+      46,
+      144,
+      944,
+      792
+     ],
+     "color": "#00000000",
+     "on_tap": "stap",
+     "need_bind": "ffr.map.search_open",
+     "payload": "$tap",
      "haptic": "light"
     },
     {
