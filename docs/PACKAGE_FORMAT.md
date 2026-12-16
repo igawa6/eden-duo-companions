@@ -1140,6 +1140,8 @@ is not read. A point without an address source is **dropped silently**.
 | Unknown transition, easing, haptic or anim `from` | Falls back, with a warning |
 | Wrong JSON type for a typed key (e.g. `"pad":"3"`, `"hide_eq":"1"`, a sequence without `steps`) | The parser throws, and **the whole package is rejected** with "DSMod: ignoring invalid package …". Discovery moves on to the next folder |
 | JSON syntax error | The folder is skipped; the error is logged |
+| `package.json` or `manifest.json` over 4 MiB (4 194 304 bytes), or over 8 MiB when `min_runtime` (the larger of `manifest.json` and `package.json`) is 27 or more | The Android installer refuses the archive. A package installed another way is not read: it does not load, and only the log says why. `tools/build_dualscreen_package.py` and `tools/compact_zip.py` refuse it, measuring the manifest in the compact form a release archive ships. A file over 4 MiB also needs `"min_runtime": 27` in `package.json` itself, which an older installer reads; the builder writes the larger `min_runtime` there |
+| Per-build data file (`<BUILD16>.json`, `data.json`) over 4 MiB (8 MiB with `min_runtime` 27) | Not read: the package loads without points. `tools/build_dualscreen_package.py` and `tools/compact_zip.py` refuse it |
 | Malformed data file | Skipped. The package loads without points |
 | `min_runtime` newer than the runtime | The "UPDATE EDEN DUO" page is shown, and scanning stops |
 

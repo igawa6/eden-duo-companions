@@ -3,7 +3,7 @@
 | Path | What it does |
 |------|--------------|
 | `build_dualscreen_package.py` | Packs a `packages/<Game>/` directory plus optional native modules into a reproducible `<TITLEID>.dsmod.zip`. It validates the package first: `file:` references, module sha256 pins, build IDs and JSON. |
-| `compact_zip.py` | Rewrites `dualscreen/manifest.json` inside an archive without whitespace. The Android installer caps that file at 4 MiB. |
+| `compact_zip.py` | Rewrites `dualscreen/manifest.json` inside an archive without whitespace, then refuses package metadata over 4 MiB, or over 8 MiB at `min_runtime` 27 (PACKAGE_FORMAT.md section 5). |
 | `build_release.sh` | Builds release archives with their release names, `<TITLEID>-<Name>DS-<version>.dsmod.zip`. `GAMES` picks a subset. |
 | `p5r/` | Persona 5 Royal page generators: manifest, art recipe table and package directory. See [`p5r/README.md`](p5r/README.md). |
 | `cotl/` | Cult of the Lamb manifest and table generators. See [`cotl/README.md`](cotl/README.md). |
