@@ -57,7 +57,9 @@ Parser locations (all in the [Eden Duo](https://github.com/igawa6/eden-duo) repo
   - only `package.json` and `dualscreen/…` at the top level;
   - nothing under `dualscreen/modules/` except `<platform>/<TITLEID>.so`;
   - at most 512 MiB compressed, 1 GiB expanded, 512 MiB per entry and 10 000 entries;
-  - at most 4 MiB each for `package.json` and `manifest.json`;
+  - at most 4 MiB each for `package.json` and `manifest.json`; from runtime 27, up to 8 MiB when
+    the package declares `min_runtime` 27 or higher (§6). Data files are not checked here; the
+    runtime checks them when it loads the package;
   - zip-slip, `..` and duplicate-entry checks.
 
 ## 2. `package.json`
@@ -134,7 +136,7 @@ cell means runtime 13 or earlier. A package that uses a key from runtime N shoul
 | `nav` | bool / object | on with `min_runtime` ≥ 17, else off | 17 | Controller navigation of the second screen (§3.17) |
 | `enforce`, `enforce_gate` | array / object | — | | Periodic actions (§3.9) |
 | `module_tick_hidden` | bool | unset | 15 | Tick the native module while the second screen is hidden (`true`) or not (`false`). Unset: the module's own flag decides ([MODULE_GUIDE.md §1.2](MODULE_GUIDE.md#12-lifecycle-and-threads)). A non-bool value throws |
-| `load_plan`, `load_plan_module` | string | — | | Load-time patches (`DiscoverModLoadPlan`); runtime 19 accepts metadata ≤4 MiB, while the plan itself stays ≤1 MiB. Runtime 18 limits discovery metadata to 1 MiB |
+| `load_plan`, `load_plan_module` | string | — | | Load-time patches (`DiscoverModLoadPlan`); runtime 19 accepts metadata ≤4 MiB, runtime 27 ≤8 MiB for a package with `min_runtime` ≥27, while the plan itself stays ≤1 MiB. Runtime 18 limits discovery metadata to 1 MiB |
 | `module_outputs` | array | — | | **Ignored by the runtime.** It only documents a module's output names |
 | `_about`, `_note`, `_*` | any | — | | Ignored (comments) |
 
@@ -1204,6 +1206,16 @@ Platinum BD/SP (approximately 3.435 MB per manifest), so an older host cannot si
 helper. Runtime 19 consistently bounds `package.json`, `manifest.json` and companion
 JSON metadata at 4 MiB and checks exact reads. Actual load-plan JSON remains 1 MiB; native
 libraries remain 64 MiB. These are per-file limits, not a total module heap quota.
+
+Runtime 27 raises the metadata bound to 8 MiB for a package that declares `min_runtime` 27 or
+higher (the larger of `manifest.json` and `package.json`); for any other package it stays 4 MiB.
+The runtime applies this to `package.json`, `manifest.json` and the per-build data file, after the
+`min_runtime` gate, so a package for a newer runtime still gets its update page. The Android
+installer applies it to `package.json` and `manifest.json` only. Plans stay 1 MiB, native
+libraries 64 MiB. An older runtime (26 or earlier) reads `manifest.json` and `package.json` with
+its 4 MiB bound before it reads `min_runtime`: a larger file is skipped with a log line and no
+update page. Its installer still reads `min_runtime` from `package.json` and refuses the package
+as needing runtime 27, so declare it in `package.json` when a file is over 4 MiB.
 
 Reload validates a temporary replacement and package minimum before shutting down the active
 module. Invalid replacements preserve the current manifest. This does not replace game-build,
