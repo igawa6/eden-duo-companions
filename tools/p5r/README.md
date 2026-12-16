@@ -55,9 +55,10 @@ python tools/p5r/build_asia_package.py --output dist \
   --module linux-x86_64=/path/to/linux/01004B10157F2000.so
 ```
 
-The Asia package inherits the current shared manifest and recipes. The script
-adds a 1440×1080 alternate canvas while retaining the original 1240×1080 default
-and the original positions within each scroll grid.
+The Asia package takes its version, layouts and art recipes from
+`packages/Persona5Royal`. The builder preserves the shared manifest's
+`canvas_wide`, alternate rectangles and off-canvas widgets when present.
+A shared manifest with only the default layout produces a default-only build.
 
 ## Inputs
 

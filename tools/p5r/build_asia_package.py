@@ -22,21 +22,6 @@ def change_region(source):
     source["module"].pop("libraries", None)
 
 
-def add_wide_layout(manifest):
-    manifest["canvas_wide"] = {"w": 1440, "h": 1080}
-    for page in manifest["pages"]:
-        for widget in page["widgets"]:
-            x, y, width, height = widget["rect"]
-            if x == 0 and width == 1240 and widget["type"] in {"image", "rect"}:
-                widget["rect_alt"] = [x, y, 1440, height]
-            else:
-                widget["rect_alt"] = [x + 100, y, width, height]
-        # Keep repeated cells, text, and hit targets on the same origin and pitch.
-        for region in page.get("scrolls", []):
-            x, y, width, height = region["rect"]
-            region["rect_alt"] = [x + 100, y, width, height]
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
@@ -49,7 +34,6 @@ def main():
     manifest = json.loads((SOURCE / "dualscreen/manifest.json").read_bytes())
     change_region(package)
     change_region(manifest)
-    add_wide_layout(manifest)
     with TemporaryDirectory(prefix="p5r-asia-", dir=output) as temp:
         staging = Path(temp) / "source"
         ds = staging / "dualscreen"
