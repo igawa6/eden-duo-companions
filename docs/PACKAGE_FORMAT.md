@@ -225,6 +225,25 @@ Names that binds, derived values and `$refs` can use:
 | `mirror` | [x,y,w,h] floats | — | | Shows a normalised crop of the game frame instead of widgets |
 | `no_auto_leave` | bool | false | | `page_binds` never navigate away from this page |
 | `nav_order` | string array | — | 17 | Controller focus order, as widget ids (§3.17) |
+| `anim_groups` | object array | — | 27 | Shared widget animations by area. Each entry is an `anim` object (see the widget `anim` row: `bind` required, `group`, `from`, `ms`, `easing`, `dist`, `box_alt`) plus a required sized `box` `[x, y, w, h]`. Every widget of the page without its own `anim` whose `rect` lies inside `box` (edges included; an unsized label by its anchor point; an unsized rect or image never) takes the entry as its `anim`. The first matching entry wins, and an own `anim` always wins. Members form one anim group whose box is the entry's `box` (on the alternate canvas: `box_alt`, or `box` grown to hold the members, below). `group` defaults to the `bind`, so two entries with the same bind (and no `group`) share one group: they open and close together, with the box and motion of the entry taken by the first such widget of the page. An entry without a sized box or a bind is skipped with a warning. Membership is fixed at load and uses `rect`, not `rect_alt`. An older runtime ignores `anim_groups`: the widgets get no `anim`, so they appear without motion and the entry's `bind` no longer hides them (give them a `need_bind` or `hide_bind` on the same point, or declare `"min_runtime": 27`). |
+
+```json
+"anim_groups": [
+  {"group": "card", "bind": "mo.card", "from": "bottom", "dist": 10, "ms": 267,
+   "easing": "ease_in_out", "box": [20, 125, 1200, 665]}
+]
+```
+
+Every widget inside the card rises 10 px and fades in over 267 ms when `mo.card` turns on. This is one entry instead of an `anim` on each widget.
+
+On the alternate canvas (since runtime 27). When the manifest's `canvas_alt` is the active canvas, members draw at their `rect_alt`, which can lie outside `box`. The group then uses the entry's `box_alt` `[x, y, w, h]` if it has a sized one. Without it, the group box is `box` grown to hold every sized member's current rect, so no sized member is clipped; an unsized label that moves is not measured, so give `box_alt` for a group with one. `dist` grows whichever box is used, as on the default canvas. Membership does not change on a canvas switch: it is picked once from `rect` and `box`. The box is worked out again on every canvas switch.
+
+```json
+"anim_groups": [
+  {"group": "card", "bind": "mo.card", "from": "bottom", "dist": 10,
+   "box": [20, 125, 1200, 665], "box_alt": [10, 110, 700, 1150]}
+]
+```
 
 ### 3.5 Widgets
 
@@ -255,7 +274,7 @@ any widget.
 | `hide_bind`, `keep_min`, `keep_max`, `hide_eq`, `need_bind` | — | | Visibility. `hide_eq` must be an integer; a string there **throws** |
 | `tap_block`, `input_block` | false | | Absorb touches |
 | `x_bind`, `y_bind`, `x_scale`, `y_scale` | — | | Offset the widget by a published value |
-| `anim` | — | | Animation (`ParseWidgetAnim`): `bind` (required gate), `group`, `from` (right/left/top/bottom/fade/`widget:<id>`), `ms` (≤5000), `easing` (`linear`, `ease_in`, `ease_out`, `ease_in_out`; `back_out` since 27; an older runtime warns and uses its default easing), `box`. With `back_out`, a right/left/top/bottom slide passes its rest by up to about 10% of the group box and comes back, but the group is still clipped to its box, so the overshoot is cut at the box edge unless the `box` leaves room for it; a `fade` is clamped to full opacity and shows no overshoot |
+| `anim` | — | | Animation (`ParseWidgetAnim`): `bind` (required gate), `group`, `from` (right/left/top/bottom/fade/`widget:<id>`), `ms` (≤5000), `easing` (`linear`, `ease_in`, `ease_out`, `ease_in_out`; `back_out` since 27; an older runtime warns and uses its default easing), `box`, `box_alt` (since 27; `[x, y, w, h]`: the box while the manifest's `canvas_alt` is the active canvas, as `rect_alt` is the rect there; unset or unsized: `box` grown to hold every sized member's rect on that canvas), `dist` (since 27; px, 0–4096, default 0): a right/left/top/bottom slide travels `dist` px instead of the whole box and fades in as it travels. The group box grows by `dist` on the side it comes from, so the clip and redraw cover the travel. `fade` and `widget:` ignore it, and an older runtime slides the whole box. With `back_out`, a right/left/top/bottom slide passes its rest by up to about 10% of the group box and comes back, but the group is still clipped to its box, so the overshoot is cut at the box edge unless the `box` leaves room for it; a `fade` is clamped to full opacity and shows no overshoot |
 | `haptic` | — | | Per-widget haptic override |
 | `outline`, `outline_px` | none, 2 | 15 | Game-font text: an outline ring of `outline_px` px (0–12) in the `outline` colour (§3.14) |
 | `rise` | 0 | 15 | Game-font text: digit *i* is drawn *i* × `rise` px higher (−8 to 8) (§3.14) |
@@ -286,7 +305,7 @@ any widget.
 by a constant (a payload that also encodes a tab: `"{i+1000}"`). Since runtime 17 it is replaced in every string field of a
 repeat template, except three that cannot vary per element: `scroll` (it places the template),
 the page-level `anim` group, and the map widget's shared extras (`groups`, `overlays`,
-`label_style` and the tap keys). Earlier runtimes replace it only in a subset:
+`label_style` and the tap keys). A page's `anim_groups` (runtime 27, §3.4) does not change this: a repeat template joins a group by its own `rect`, and every element shares that one group, so it cannot make a group per row. Earlier runtimes replace it only in a subset:
 
 | Runtime | Fields where `{i}` is replaced |
 |---|---|
