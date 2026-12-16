@@ -702,6 +702,8 @@ own `open_icon`, `collected_icon`, `collectible` or `structural` still wins.
 **Map tint (runtime 27).** Since runtime 27, on a map widget, `tint`, `tint_bind` and `tint_colors`
 multiply the base picture only (the area image, including its turned and cross-faded forms). Markers, pins, labels,
 overlays and the live marker are not tinted. The tint's alpha scales the base picture's opacity.
+During an area cross-fade with a translucent tint, the CPU canvas tints each layer and the GPU path mixes the layers
+first and tints once, so pixels can differ slightly while the fade runs; an opaque tint matches exactly.
 A time-of-day colour on the map is one `tint_bind` on a clock-derived index. An older runtime
 leaves the map untinted, a cosmetic fallback (§6). See §3.14 for the keys, §3.15 for `tint_blend`.
 
