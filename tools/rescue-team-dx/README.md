@@ -1,9 +1,9 @@
 # Pokémon Mystery Dungeon: Rescue Team DX: Explorer's Journal
 
-Generator, recipes and tests for the Explorer's Journal package (`packages/ExplorersJournal`, game 1.0.0,
-Eden Duo build `9DDA1EFEEF70DE46821AEA8429CA22CF` and Peanuts Native build `CA19D0695861144B8A0FD0C438264A76`).
+Generator, recipes and tests for the Explorer's Journal package (`packages/ExplorersJournal`, games 1.0.0 to 1.0.2,
+builds `CA19D0695861144B8A0FD0C438264A76`, `9DDA1EFEEF70DE46821AEA8429CA22CF` and `3AB632DEE82D59448599B2291F30994A`).
 Native module: `native/modules/01003D200BAA2000.cpp` plus `rtdx_art.cpp`, `rtdx_db.cpp` and `rtdx_ui.cpp`
-(CMake target `dsmod-rtdx`). One package serves both builds: the module picks the right code pins from the
+(CMake target `dsmod-rtdx`). One package serves all three builds: the module picks the right code pins from the
 build id.
 
 Nothing from the game is kept here: no pictures, no text and no game data.
@@ -26,7 +26,7 @@ Needs Python 3 with Pillow. No game files are needed: the manifest and every pic
 
 ```sh
 python3 art.py /tmp/rtdx-art          # our own pictures: backgrounds, panels, buttons, badges
-python3 gen3.py /tmp/rtdx-pkg 1.0.0   # manifest + generated pictures (same as packages/ExplorersJournal/dualscreen)
+python3 gen3.py /tmp/rtdx-pkg 1.0.1   # manifest + generated pictures (same as packages/ExplorersJournal/dualscreen)
 ```
 
 The output (including the placeholder `ui/font.txt`) matches the committed `packages/ExplorersJournal/dualscreen`.
@@ -60,7 +60,7 @@ ctest --test-dir build -R dsmod-rtdx
 ```
 
 `dsmod-rtdx-test` with no arguments is a synthetic self-test: it builds a small `wonder_mail.bin` and
-`reward.bin` in memory with made-up values, checks the table reader, and checks that the module accepts both
+`reward.bin` in memory with made-up values, checks the table reader, and checks that the module accepts all three
 supported builds, refuses another one, and keeps running with no game files. No game files are needed.
 
 With `--romfs <native_data folder>` it prints the Wonder Mail table read from your own game, and

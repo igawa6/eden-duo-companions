@@ -1705,7 +1705,7 @@ if(BUILD_TESTING AND NOT ANDROID)
     dsmod_add_test(dsmod-dsts KEEP_ASSERTS SOURCES 010062E01FE0C000_test.cpp 010062E01FE0C000.cpp)
 endif()
 
-# Pokemon Mystery Dungeon: Rescue Team DX 1.0.0 (builds 9DDA1EFEEF70DE46 and CA19D0695861144B): Explorer's Journal.
+# Pokemon Mystery Dungeon: Rescue Team DX 1.0.1 (builds 9DDA1EFEEF70DE46, CA19D0695861144B and 3AB632DEE82D5944): Explorer's Journal.
 # Pictures, the game's font, text and the guide's game data (camps, dungeons, items, Wonder Mail) are read at
 # runtime from the player's own romfs and asset bundles; the package ships identifiers, offsets and hashes only
 # (tools/rescue-team-dx). Test: synthetic tables, no game files needed.
@@ -2061,3 +2061,160 @@ if(BUILD_TESTING AND NOT ANDROID)
             COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/minecraft-dungeons/validate_manifest.py")
     endif()
 endif()
+
+# Hades II (base 5219053E5EB156BE + update v655360 A862861FA2EEEDEA): Lua 5.2 VM memory reader + SJSON + PKG/BNTX + Font.
+file(GLOB HADES2_LZ4_DIR LIST_DIRECTORIES true "${EDEN_CPM_CACHE}/lz4/*/lib")
+list(LENGTH HADES2_LZ4_DIR hades2_lz4_count)
+if(NOT hades2_lz4_count EQUAL 1)
+    message(FATAL_ERROR "Expected one lz4 source in ${EDEN_CPM_CACHE}/lz4; configure the compatible Eden Duo checkout first")
+endif()
+dsmod_add_module(dsmod-hades2 EXCLUDE_FROM_ALL TITLE 0100A00019DE0000
+    SOURCES 0100A00019DE0000.cpp hades2_lua.cpp hades2_lua.h hades2_reader.cpp hades2_reader.h
+        hades2_i18n.h hades2_sjson.cpp hades2_sjson.h hades2_art.cpp hades2_art.h hades2_pkg.cpp hades2_pkg.h
+        third_party/stb_truetype.h
+        "${HADES2_LZ4_DIR}/lz4.c"
+        "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+    INCLUDE_DIRECTORIES "${HADES2_LZ4_DIR}" "${EDEN_SOURCE_ROOT}/externals/bc_decoder"
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions)
+target_compile_options(dsmod-hades2 PRIVATE -Wall -Wextra -Werror)
+if(ANDROID)
+    target_link_libraries(dsmod-hades2 PRIVATE log)
+endif()
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-hades2-sjson KEEP_ASSERTS SOURCES hades2_sjson_test.cpp hades2_sjson.cpp hades2_sjson.h)
+    dsmod_add_test(dsmod-hades2-reader KEEP_ASSERTS
+        SOURCES hades2_reader_test.cpp hades2_reader.cpp hades2_reader.h hades2_i18n.h
+            hades2_lua.cpp hades2_lua.h hades2_sjson.cpp hades2_sjson.h)
+endif()
+
+# FANTASY LIFE i: The Girl Who Steals Time (game 2.2.0 only, all 32 bytes of the build ID compared; Unreal Engine 4.27). The
+# module finds FNamePool/GUObjectArray (known roots for 2.2.0, else a scan of main), reads the player, party, quests and Lives
+# through UE reflection, and decodes the minimap, logo, text and font from the player's own paks at runtime. Its only writes
+# are the two hide options (RenderOpacity of the game's HUD card widgets, put back afterwards). The UE reflection and ADRP
+# decoders started as copies of the Mario & Luigi ones (fli_ue, fli_pin).
+dsmod_add_module(dsmod-fli EXCLUDE_FROM_ALL
+    TITLE 0100755017EE0000
+    SOURCES 0100755017EE0000.cpp fli_game.cpp fli_game.h fli_pin.cpp fli_pin.h fli_ue.cpp fli_ue.h
+            fli_iostore.cpp fli_iostore.h fli_texture.cpp fli_texture.h fli_map.cpp fli_map.h fli_art.cpp fli_art.h fli_text.cpp fli_text.h fli_font.cpp fli_font.h fli_rt.cpp fli_rt.h
+            ${DQ3_OOZ_SOURCES} "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+    INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder"
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions eden_dsmod_get_texture_extensions)
+# -Wall -Wextra -Werror on the module's own files (ooz and bc_decoder are third-party sources and keep their own flags)
+set(FLI_SOURCES 0100755017EE0000.cpp fli_game.cpp fli_pin.cpp fli_ue.cpp fli_iostore.cpp fli_texture.cpp fli_map.cpp fli_art.cpp
+    fli_text.cpp fli_font.cpp fli_rt.cpp)
+set_source_files_properties(${FLI_SOURCES} PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Werror")
+# Tests: dsmod-fli, the IoStore container, the zen name map / text rows and the Texture2D reader on synthetic byte buffers
+# (no game, no ooz: the test stands in for the Oodle decoder); dsmod-fli-manifest (tools/fantasy-life-i/test_manifest.py), the
+# committed manifest is the generator's, one build ID (game 2.2.0), one version, and the waiting page's "Needs game 2.2.0".
+set_source_files_properties(0100755017EE0000_test.cpp PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Werror")
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-fli KEEP_ASSERTS
+        SOURCES 0100755017EE0000_test.cpp fli_iostore.cpp fli_text.cpp fli_texture.cpp
+                "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+        INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
+    find_package(Python3 COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME dsmod-fli-manifest
+            COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/fantasy-life-i/test_manifest.py")
+    endif()
+endif()
+
+# --- Kirby and the Forgotten Land (dsmod-kfl) ---
+# Reads the live save tree, the current map path and the stage's live missions from the scene's
+# Basil VM heaps; names, mission texts, pictures and the font come from the player's romfs through
+# the Return to Dream Land decoders (kirby_assets, kirby_font). Game 1.1.0 only (build A6CE40DC3AEDB1BE...).
+set(KFL_MODULE_SOURCES
+    01004D300C5AE000.cpp
+    kfl_anim.cpp
+    kfl_anim.h
+    kfl_data.cpp
+    kfl_data.h
+    kfl_enums.h
+    kfl_live.cpp
+    kfl_live.h
+    kfl_place.cpp
+    kfl_place.h
+    kfl_progress.cpp
+    kfl_progress.h
+    kfl_reader.cpp
+    kfl_reader.h
+    kfl_scan.h
+    kfl_scene.cpp
+    kfl_scene.h
+    kfl_view.cpp
+    kfl_view.h
+    kirby_assets.cpp
+    kirby_assets.h
+    kirby_font.cpp
+    kirby_font.h
+    third_party/stb_truetype.h
+    "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+    ${WONDER_ZSTD_SOURCES}
+    ${KIRBY_LZ4_SOURCES})
+dsmod_add_module(dsmod-kfl EXCLUDE_FROM_ALL
+    TITLE 01004D300C5AE000
+    SOURCES ${KFL_MODULE_SOURCES}
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions
+    INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder" "${WONDER_ZSTD_LIB}" "${KIRBY_LZ4_LIB}")
+target_compile_options(dsmod-kfl PRIVATE -Wall -Wextra -Werror)
+if(BUILD_TESTING AND NOT ANDROID)
+    # synthetic memory, saves and romfs files; no game data
+    dsmod_add_test(dsmod-kfl-reader KEEP_ASSERTS SOURCES kfl_reader_test.cpp kfl_reader.cpp)
+    dsmod_add_test(dsmod-kfl-progress KEEP_ASSERTS SOURCES kfl_progress_test.cpp kfl_progress.cpp)
+    dsmod_add_test(dsmod-kfl-place KEEP_ASSERTS SOURCES kfl_place_test.cpp kfl_place.cpp)
+    dsmod_add_test(dsmod-kfl-scene KEEP_ASSERTS SOURCES kfl_scene_test.cpp kfl_scene.cpp)
+    dsmod_add_test(dsmod-kfl-anim KEEP_ASSERTS SOURCES kfl_anim_test.cpp kfl_anim.cpp)
+    dsmod_add_test(dsmod-kfl-live KEEP_ASSERTS SOURCES kfl_live_test.cpp kfl_live.cpp)
+    dsmod_add_test(dsmod-kfl-data KEEP_ASSERTS
+        SOURCES kfl_data_test.cpp kfl_data.cpp kirby_assets.cpp
+            "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp" ${WONDER_ZSTD_SOURCES} ${KIRBY_LZ4_SOURCES}
+        INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder" "${WONDER_ZSTD_LIB}" "${KIRBY_LZ4_LIB}")
+    dsmod_add_test(dsmod-kfl-view KEEP_ASSERTS
+        SOURCES kfl_view_test.cpp kfl_view.cpp kfl_data.cpp kirby_assets.cpp
+            "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp" ${WONDER_ZSTD_SOURCES} ${KIRBY_LZ4_SOURCES}
+        INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder" "${WONDER_ZSTD_LIB}" "${KIRBY_LZ4_LIB}")
+endif()
+if(BUILD_TESTING AND NOT ANDROID AND Python3_Interpreter_FOUND)
+    # the committed manifest is what tools/kirby-forgotten-land/gen_manifest.py makes
+    add_test(NAME dsmod-kfl-manifest
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/kirby-forgotten-land/gen_manifest.py"
+            --check)
+endif()
+# --- end dsmod-kfl ---
+
+# DRAGON BALL Sparking! ZERO update 2.0.76 (main 68EDAFD68C7BC1A1AF50B82AAC838018): HUD, move buttons, Zen-Oh's Orders and
+# Episode objectives, battle stats. Every picture is drawn by the module from the player's own game: fonts and English text
+# from pakchunk0-Switch.pak (UE pak v11, AES via tiny-AES, Oodle via the vendored ooz), 34 UI textures from IoStore (BC7 /
+# ASTC via the host decoder), and the companion's own drawing steps (sz_art_recipes_gen.h, generated by tools/sparking-zero).
+# The pak key is found at run time in the game's own code; none is stored. SupportsBuild and Create compare all 32 bytes of
+# the build ID. Tests: dsmod-sz (build gate, recipe table).
+set(SZ_THIRD_PARTY_SOURCES sz_stb.cpp third_party/tiny_aes/aes.c ${DQ3_OOZ_SOURCES}
+    "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp")
+enable_language(C)
+set_source_files_properties(third_party/tiny_aes/aes.c PROPERTIES COMPILE_OPTIONS "-w")
+set_source_files_properties(sz_stb.cpp PROPERTIES COMPILE_OPTIONS "-w")
+set_source_files_properties("${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp" PROPERTIES COMPILE_OPTIONS "-w")
+dsmod_add_module(dsmod-sz EXCLUDE_FROM_ALL
+    TITLE 010035F022078000
+    SOURCES 010035F022078000.cpp ${SZ_THIRD_PARTY_SOURCES}
+    INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder"
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions)
+set_source_files_properties(010035F022078000.cpp PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Werror")
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-sz KEEP_ASSERTS SOURCES 010035F022078000_test.cpp ${SZ_THIRD_PARTY_SOURCES}
+        INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder"
+        COMPILE_OPTIONS -Wall -Wextra -Werror)
+endif()
+
+# Sonic Racing CrossWorlds update 2.00 (main D2B8094093CE27AE8C624765C054360F): race standings with the racers' portraits,
+# the course map traced from where the racers drive, position, lap and time, and key art on the menu pages. The race is read
+# through the engine's own reflection (GUObjectArray and FNamePool at fixed places in main for this build; fields by name).
+# Pictures come from the player's own paks (UE pak v11, AES-256 via tiny-AES, Oodle via the vendored ooz, BC7 via bcdec);
+# text uses the console's shared font through stb_truetype. The pak key is read from the running game; none is stored.
+# (tiny-AES is the same copy dsmod-sz vendors; built without warnings, as set above)
+dsmod_add_module(dsmod-crossworlds EXCLUDE_FROM_ALL
+    TITLE 01006E001823C000
+    SOURCES 01006E001823C000.cpp cw_assets.h third_party/tiny_aes/aes.c ${DQ3_OOZ_SOURCES}
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions)
+# the module's own code with every warning an error, as the other modules; ooz and tiny-AES build as they are
+set_source_files_properties(01006E001823C000.cpp PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Werror")

@@ -495,7 +495,6 @@ struct Instance {
     uint64_t ui_ms = 0;
     std::vector<std::array<std::string, 3>> icon_keys, dot_keys, goal_keys, arrow_keys, mark_keys, name_keys, dwelling_keys, island_keys[kIslandClasses], area_keys[kAreaClasses];
     double zoom[2] = {1.0, 1.0};  // the following zoom: town, world
-    double view_zoom[2] = {1.0, 1.0};  // the host's own view zoom on top (a pinch), as last read
     int reset = -1;               // Home: the map view the host is to send home on this sample (enforce), -1 none
     uint64_t serial = 0, last_key = 0, map_serial = 0;
     std::time_t wall_minute = -1;
@@ -1348,7 +1347,6 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
             const double vpx = host->get_f64 ? host->get_f64(host->userdata, ("@view_pan_x:" + w).c_str(), 0.0) : 0.0;
             const double vpy = host->get_f64 ? host->get_f64(host->userdata, ("@view_pan_y:" + w).c_str(), 0.0) : 0.0;
             look = std::fabs(vz - 1.0) > 0.001 || std::fabs(vpx) > 0.5 || std::fabs(vpy) > 0.5;
-            if (std::isfinite(vz) && vz > 0) in->view_zoom[kind] = vz;
             host->publish_i64(host->userdata, kind ? "ffr.map.world_follow" : "ffr.map.town_follow", !look);
             host->publish_i64(host->userdata, kind ? "ffr.map.world_look" : "ffr.map.town_look", look);
         }
@@ -1705,6 +1703,9 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         while (int(in->dlog_names.size()) < n) in->dlog_names.push_back("ffr.dlog." + std::to_string(in->dlog_names.size()));
         const std::string key = std::string(kKeys) + "dl:" + std::to_string(serial) + ":";
         for (int i = 0; i < n; ++i) host->publish_text(host->userdata, in->dlog_names[size_t(i)].c_str(), (key + std::to_string(i)).c_str());
+        const ffr::GameState& gs = in->state;  // Latest's picture, with the lines after the window (the host shows it while scrolled up)
+        const int newer = std::max(0, gs.dialog_total - gs.dialog_first - int(gs.dialog.size()));
+        host->publish_text(host->userdata, "ffr.dlog.latest_src", (std::string(kKeys) + "latest:" + std::to_string(newer)).c_str());
     }
     const int tab = in->view.tab;
     host->publish_i64(host->userdata, "ffr.tab", tab);
@@ -1851,11 +1852,13 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         if (t.phase == Travel::kDialog) t.cancel = true;
         else if (t.phase < Travel::kCloseList) t.phase = Travel::kCloseList, t.presses = 0;
         ++in->map_serial;
-    } else if (a == "home") {  // back to the player, at the zoom on screen: the module's times the host's (a pinch)
+    } else if (a == "home") {  // back to the player, at the map's own zoom (the one it followed at)
+        // The host eases its view home (zoom 1, no pan) over the module's window, which it holds still meanwhile, then eases
+        // that window to the module's newest. Taking a pinch into the module's zoom here made the second ease zoom back in
+        // after the first zoomed out; keeping the module's zoom leaves one ease, home to the player.
         if (!in->frame.mode) return EDEN_DSMOD_FALSE;
-        const bool wv = in->world_view && in->frame.mode == 1;  // the world from a town: centred on the town again, at the zoom on screen
+        const bool wv = in->world_view && in->frame.mode == 1;  // the world from a town: centred on the town again
         const int kind = in->frame.mode == 2 || wv ? 1 : 0;
-        in->zoom[kind] = std::clamp(in->zoom[kind] * in->view_zoom[kind], kZoomMin[kind], kZoomMax[kind]);
         in->reset = kind;
         ++in->map_serial;
     } else if (a == "party_page") {
@@ -2587,6 +2590,7 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         const bool monsters = k[3] == 'm';
         return send(ffr::DrawerHandle(img(ffr::TabIcon(monsters ? ffr::kTabBestiary : ffr::kTabItems)), monsters, k[5] == '1'));
     }
+    if (k.rfind("latest:", 0) == 0) return send(ffr::LatestButton(std::atoi(k.c_str() + 7), in->assets.bold));  // the Logs' Latest
     if (k == "blank") return send(ffr::Canvas(4, 4));  // transparent
     return false;
 }
