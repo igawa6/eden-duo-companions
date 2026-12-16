@@ -152,6 +152,7 @@ def label(rect, text=None, bind_text=None, scale=6, color=DARK, **kw):
 # scale) is the module-measured width of that text (lp.t.<key>.w<scale>) for x_bind; tsum() a row of
 # them added up. The generator writes the registry into native/modules/lp_strings_data.h.
 import lp_strings as LS  # noqa: E402  (tools/luminescent-platinum, next to this file)
+from wide_layout import add_wide_layout  # noqa: E402
 
 STRINGS = LS.load()
 USED: dict[str, None] = {}
@@ -3159,7 +3160,7 @@ def main():
                     help="game title/profile to generate; vanilla and Luminescent share each edition's package")
     ap.add_argument("--package-dir", type=Path,
                     help="override the generated package directory (defaults to packages/<edition package>)")
-    ap.add_argument("--version", default="1.0.3", help="package release version")
+    ap.add_argument("--version", default="1.0.4", help="package release version")
     ap.add_argument("--lib", action="append", default=[], metavar="PLATFORM=PATH",
                     help="pin a built module (copied to dualscreen/modules/<platform>/), e.g. linux-x86_64=build/0100000011D90000.so")
     args = ap.parse_args()
@@ -3168,6 +3169,7 @@ def main():
     d = PKG / "dualscreen"
     d.mkdir(parents=True, exist_ok=True)
     m = manifest()
+    add_wide_layout(m)
     for spec in args.lib:
         platform, path = spec.split("=", 1)
         data = Path(path).read_bytes()
