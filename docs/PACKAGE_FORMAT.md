@@ -735,6 +735,12 @@ own `open_icon`, `collected_icon`, `collectible` or `structural` still wins.
 | `player_blink_period`, `player_blink_low` | 48, 0.55 | The atlas player marker's pulse |
 | `pin_outer`, `pin_inner`, `pin_core` | 22, 18, 8 | The fallback player pin (no atlas cell): two diamonds of these radii and a square core, px (0–256) |
 
+**Map tint (runtime 27).** Since runtime 27, on a map widget, `tint`, `tint_bind` and `tint_colors`
+multiply the base picture only (the area image, including its turned and cross-faded forms). Markers, pins, labels,
+overlays and the live marker are not tinted. The tint's alpha scales the base picture's opacity.
+A time-of-day colour on the map is one `tint_bind` on a clock-derived index. An older runtime
+leaves the map untinted, a cosmetic fallback (§6). See §3.14 for the keys, §3.15 for `tint_blend`.
+
 ### 3.13 Gestures: swipes, hold and drag (runtimes 14–16)
 
 **Swipes** (`mod_input_swipe.h`). A widget with `on_swipe_left` / `on_swipe_right` (runtime 14)
@@ -833,6 +839,21 @@ still reports y in the virtual stacked atlas.
 "font":"module:game_font_metrics","font_atlas":"module:game_font_page_{p}","font_page_h":1024
 ```
 
+**Text colour (runtime 27).** Since runtime 27, a label, value or button can take `tint`, `tint_bind` and
+`tint_colors`, the same three keys image and pips use since runtime 16 (§3.15). The tint replaces
+`color` as the colour of the text. `tint_bind` names a point, and its value picks an entry of
+`tint_colors` (0 is the first). When the value is missing, negative or past the end of the list,
+the text uses `tint` if the widget has one, otherwise `color`.
+
+- Colour markup spans (`{c:#AARRGGBB}`, above) still override the tint for their own characters.
+- A button's frame or pill border keeps `color`; only its caption is tinted. The outline colour
+  of a text widget is unchanged. An `outline_copy` widget that declares a tint is drawn in the
+  tint: the tint replaces `color` on whatever widget declares it.
+- **Cost when unused.** A widget without these keys pays one empty check per draw
+  (`tint_colors`).
+- **`min_runtime`.** An older runtime ignores them on text, which is drawn in `color`. That is a
+  cosmetic fallback, so a package may leave it to degrade (§6).
+
 ### 3.15 Images, bars and views (runtimes 15–16, 21)
 
 All keys are optional; without them a widget draws exactly as before.
@@ -843,9 +864,10 @@ All keys are optional; without them a widget draws exactly as before.
 | `rotate_bind` | name | — | 16 | image | Degrees added to `rotate` (missing = 0) |
 | `scale_bind` | name | — | 16 | image | Scale × 1000 (1000 = 1×), about `pivot`, clamped to 0–16×; missing = 1× |
 | `pivot` | `[x, y]` px | rect centre | 16 | image | Rotate and scale centre, from the rect's top-left |
-| `tint` | colour | unset | 16 | image, pips, bar `image` | Multiplies the texels. Replaces `color` as an image's tint and as the lit pips' colour (unlit pips still use `bg`); tints a bar's `image` (default white) |
+| `tint` | colour | unset | 16 | image, pips, bar `image`; label, value, button text and map base picture (27, §3.14, §3.12) | Multiplies the texels. Replaces `color` as an image's tint and as the lit pips' colour (unlit pips still use `bg`); tints a bar's `image` (default white) |
 | `tint_bind` | name | — | 16 | same | Index into `tint_colors`; out of range or missing falls back to `tint`, then `color` |
 | `tint_colors` | colour array | `[]` | 16 | same | The colours `tint_bind` picks from |
+| `tint_blend` | bool | false | 27 | any widget with `tint_colors` | A fractional bound value blends between its two neighbouring colours (see below) |
 | `fill` | `"stretch"` / `"tile"` / `"slice"` | `"stretch"` | 16 | image, bar `image` | `tile` repeats the source region at its own pixel size from the top-left, clipped; `slice` is a 9-slice |
 | `slice` | `[l, t, r, b]` source px | `[0,0,0,0]` | 16 | same | 9-slice insets. Corners keep their size and shrink in proportion when the rect is smaller than two corners |
 | `fill_dir` | `"right"` / `"left"` / `"up"` / `"down"` | `"right"` | 16 | bar | The side the bar fills from |
@@ -864,6 +886,17 @@ All keys are optional; without them a widget draws exactly as before.
   `view_reset_bind` changes. A map widget uses `view_rect_*_bind` instead (§3.12).
 - **Rendering path.** Image, pips, bar and chart always draw on the CPU canvas, also with
   `gpu_composite`, so these keys need no fallback.
+- **`tint_blend` (runtime 27).** With `tint_blend: true` (any widget with `tint_colors`: image,
+  pips, bar, label, value, button, map), a fractional bound value blends between its two
+  neighbouring colours: 1.5 is the middle of `tint_colors[1]` and `tint_colors[2]`. Each channel,
+  alpha included, is mixed separately and rounded to the nearest whole value. The float form of
+  the point is read first, so an eased value (§3.10) keeps its fraction. Values from -1 up to the
+  last index plus 1 are clamped to the first or last colour; with four colours (last index 3),
+  -1 to 0 is `tint_colors[0]` and 3 to 4 is `tint_colors[3]`, so an overshooting eased bind such
+  as `back_out` keeps the end colour. A value below -1 or above the last index plus 1 uses the
+  usual fallback (`tint`, then `color`). Without `tint_blend` the
+  bound value is truncated to a whole index, so 1.7 picks `tint_colors[1]`. An older runtime
+  ignores the key and picks whole entries, a cosmetic fallback (§6).
 
 ```json
 {"type":"image","rect":[100,40,8,60],"src":"file:hand.png","rotate_bind":"clock_deg","pivot":[4,56]}
@@ -877,6 +910,13 @@ All keys are optional; without them a widget draws exactly as before.
 ```
 
 The last example (`pan_bounds`, runtime 21) is illustrative; no shipped package uses it yet.
+
+Text and map tint, and `tint_blend` (runtime 27, illustrative; no shipped package uses them yet):
+
+```json
+{"type":"label","rect":[40,60,200,20],"text":"Low!","tint_bind":"hp.state","tint_colors":["#FFFFFFFF","#FFFF4040"]}
+{"type":"map","rect":[0,0,640,480],"area":"overworld","tint_bind":"tod.f","tint_blend":true,"tint_colors":["#FF8090C0","#FFFFFFFF","#FFFFC890","#FF6070A0"]}
+```
 
 A `pan_zoom` widget's view, as drawn, is also published every tick as `@view_zoom:<id>` /
 `@view_pan_x:<id>` / `@view_pan_y:<id>` (runtime 22, §3.3), next to `view_custom:<id>`, and a
