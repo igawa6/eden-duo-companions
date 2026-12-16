@@ -69,7 +69,15 @@ constexpr int kMaxLoot = 128;
 constexpr int kInsideX = ffr::kMapX + 440, kInsideY = ffr::kMapY + 114, kInsideW = 620;
 constexpr int kInsideH = ffr::kMapY + ffr::kMapH - 16 - 124 - 48 - 8 - kInsideY;
 constexpr int kInsideHeadH = 64, kInsideRowH = 72, kInsideMaxRows = 48, kInsideListH = kInsideH - kInsideHeadH - 2;
-constexpr int kInsideFitRows = kInsideListH / kInsideRowH;  // (the most a list that fits holds: the manifest's in_fit<rows> blocks)
+constexpr int kInsideFitRows = kInsideListH / kInsideRowH;
+// A floor's preview in the Inside list's panel (a row tapped): Back to the list and the previous and next of its pickups in the
+// header, the pickup's row, then its floor's picture with it (and the others the map shows there) in its box. Relative to the panel.
+struct PanelRect {
+    int x, y, w, h;
+    constexpr bool Hit(int px, int py) const { return x <= px && px < x + w && y <= py && py < y + h; }
+};
+constexpr PanelRect kPreviewBack{8, 8, 132, 48}, kPreviewPrev{474, 8, 64, 48}, kPreviewNext{546, 8, 64, 48};
+constexpr PanelRect kPreviewBox{12, kInsideHeadH + kInsideRowH + 6, kInsideW - 24, kInsideH - kInsideHeadH - kInsideRowH - 18};  // (the most a list that fits holds: the manifest's in_fit<rows> blocks)
 constexpr int kLootSnap = 1000000;  // the cursor on a pickup (Instance::snap, pin): this plus its index (a place's: its map id)
 constexpr int kMaxSpoilNames = 24;  // their name tags at once (those in view nearest its centre: see the marks' publishing)
 constexpr int kMaxDots = 256;  // a town's people to talk to (the manifest's MAX_DOTS; the host draws up to 4096 of a group)
@@ -527,6 +535,21 @@ struct Assets {
         }
         return (images[path] = std::move(im)).get();
     }
+    // A town's or dungeon's capture (one floor's picture) by its name, as ffr_collectibles.h names it (the texture's file name):
+    // its path in the container, from the MapCapture folder listed once; empty if there is none
+    std::unordered_map<std::string, std::string> capture_paths;
+    bool captures_listed = false;
+    std::string CapturePath(const std::string& capture) {
+        if (!captures_listed) {
+            captures_listed = true;
+            for (const std::string& p : io.List("FFRS/Content/UI/Textures/MapCapture/")) {
+                std::string stem = p.substr(p.rfind('/') + 1);
+                if (stem.size() > 7 && stem.compare(stem.size() - 7, 7, ".uasset") == 0) capture_paths.emplace(stem.substr(0, stem.size() - 7), p);
+            }
+        }
+        const auto it = capture_paths.find(capture);
+        return it == capture_paths.end() ? std::string() : it->second;
+    }
     // Pictures that could not be read or decoded, for the tick thread (MapAvailable) without taking mu
     std::mutex failed_mu;
     std::unordered_set<std::string> failed;
@@ -588,6 +611,10 @@ struct Instance {
     double focus_x = 0, focus_y = 0;
     int inside_for = -1, inside_reset = 0;
     const ffr::FloorCollectible* inside_pick = nullptr;  // a search result in the Inside list: first, and lit in its place
+    // The Inside list's rows as published (nullptr: a heading), for a row's tap; its pickups once each in its order (the
+    // preview's previous and next); the pickup whose floor the panel shows in place of the list, nullptr none
+    std::vector<const ffr::FloorCollectible*> inside_rows, inside_order;
+    const ffr::FloorCollectible* preview = nullptr;
     bool focus_side = false;    // the search result's list is open over the map's middle: it shows left of it
     // The world map's cursor: in the middle of the map while the player looks around (drags or pinches), it snaps onto the
     // nearest place within kSnapPx, as the game's own world-map cursor does, and opens that place's card (snap_card: the card is
@@ -971,6 +998,7 @@ bool SearchFocus(Instance* in, const SearchHit& h) {
             in->card = -1, in->loot = h.item;
         } else {
             in->card = h.place, in->loot = nullptr;
+            in->preview = nullptr;
             if (h.what == SearchHit::kInside) in->inside_for = h.place, in->inside_open = true, in->inside_pick = h.fc, ++in->inside_reset;
             else in->inside_open = false, in->inside_pick = nullptr;
         }
@@ -2047,13 +2075,17 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
             }
         // the Inside list: its rows, each section's heading first where the place has more than one; open until its card goes
         std::vector<std::string> rows;
+        std::vector<const ffr::FloorCollectible*> row_fc;  // (each row's pickup, nullptr a heading)
+        std::vector<const MapFrame::Inside*> order;
+        std::vector<const char*> areas;                    // (the place's captures, in order: Area 1, 2, ..)
+        std::vector<MapFrame::Inside> items;
         int have = 0, sure = 0;
         if (!inside.empty()) {
-            std::vector<MapFrame::Inside> items = f.mark_inside[ci];
-            auto order = [](const MapFrame::Inside& x) { return int(&LootStyleOf(x.fc->item.kind) - kLootStyles); };
+            items = f.mark_inside[ci];
+            auto kind_order = [](const MapFrame::Inside& x) { return int(&LootStyleOf(x.fc->item.kind) - kLootStyles); };
             std::stable_sort(items.begin(), items.end(), [&](const MapFrame::Inside& a, const MapFrame::Inside& b) {
                 const int c = std::strcmp(a.fc->capture, b.fc->capture);
-                return c != 0 ? c < 0 : order(a) < order(b);
+                return c != 0 ? c < 0 : kind_order(a) < kind_order(b);
             });
             const bool sections = std::any_of(items.begin(), items.end(), [&](const MapFrame::Inside& x) { return std::strcmp(x.fc->capture, items[0].fc->capture) != 0; });
             const char* last = nullptr;
@@ -2063,20 +2095,28 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
             };
             // (a search result: on top, under its own heading, as the list opens at its top; lit in its place too)
             for (const MapFrame::Inside& x : items)
-                if (x.fc == in->inside_pick) rows.push_back(std::string(kKeys) + "inf:"), rows.push_back(row(x));
+                if (x.fc == in->inside_pick) rows.push_back(std::string(kKeys) + "inf:"), row_fc.push_back(nullptr), rows.push_back(row(x)), row_fc.push_back(x.fc);
             for (const MapFrame::Inside& x : items) {
-                if (int(rows.size()) >= kInsideMaxRows - 1) break;
-                if (sections && (!last || std::strcmp(last, x.fc->capture) != 0))
-                    rows.push_back(std::string(kKeys) + "inh:Area " + std::to_string(++area));
+                if (!last || std::strcmp(last, x.fc->capture) != 0) areas.push_back(x.fc->capture);
+                if (int(rows.size()) < kInsideMaxRows - 1) {
+                    if (sections && (!last || std::strcmp(last, x.fc->capture) != 0))
+                        rows.push_back(std::string(kKeys) + "inh:Area " + std::to_string(++area)), row_fc.push_back(nullptr);
+                    rows.push_back(row(x)), row_fc.push_back(x.fc);
+                }
                 last = x.fc->capture;
-                rows.push_back(row(x));
+                order.push_back(&x);
                 have += x.got == 1, sure += x.got >= 0;
             }
         }
         if (in->card != in->inside_for) in->inside_for = in->card, in->inside_open = false, in->inside_pick = nullptr;
         if (rows.empty()) in->inside_open = false;
         const bool list = in->inside_open;
-        const bool fits = int(rows.size()) * kInsideRowH <= kInsideListH;
+        in->inside_rows = list ? row_fc : std::vector<const ffr::FloorCollectible*>();
+        in->inside_order.clear();
+        for (const MapFrame::Inside* x : order) in->inside_order.push_back(x->fc);
+        if (!list || std::find(in->inside_order.begin(), in->inside_order.end(), in->preview) == in->inside_order.end()) in->preview = nullptr;
+        const bool view = in->preview != nullptr;  // (a floor's preview in the list's place)
+        const bool fits = !view && int(rows.size()) * kInsideRowH <= kInsideListH;
         host->publish_i64(host->userdata, "ffr.map.card_inside", !inside.empty());
         if (!inside.empty()) host->publish_text(host->userdata, "ffr.map.inside_src", (std::string(kKeys) + "inside:" + (list ? "1:" : "0:") + inside).c_str());
         // a list that fits: drawn in the panel, as tall as it needs (ffr.map.in_fit<rows> holds the map's drags over it alone); one that
@@ -2084,8 +2124,9 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         host->publish_i64(host->userdata, "ffr.map.in_open", list);
         for (int r = 1; r <= kInsideFitRows; ++r)
             host->publish_i64(host->userdata, ("ffr.map.in_fit" + std::to_string(r)).c_str(), list && fits && int(rows.size()) == r);
-        host->publish_i64(host->userdata, "ffr.map.in_more", list && !fits);
-        host->publish_i64(host->userdata, "ffr.map.in.n", list && !fits ? int(rows.size()) : 0);
+        host->publish_i64(host->userdata, "ffr.map.in_more", list && !fits && !view);
+        host->publish_i64(host->userdata, "ffr.map.in.n", list && !fits && !view ? int(rows.size()) : 0);
+        host->publish_i64(host->userdata, "ffr.map.in_view", list && view);
         host->publish_i64(host->userdata, "ffr.map.in_reset", in->inside_reset);
         if (list) {
             const std::string name = ghost ? std::string("Unknown place") : PlaceName(in, *cl);
@@ -2105,9 +2146,28 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
                     }
                 }
             }
-            host->publish_text(host->userdata, "ffr.map.in_src", (std::string(kKeys) + "inp:" + std::to_string(have) + ":" + std::to_string(sure) + ":" +
-                                                                  std::to_string(f.mark_inside[ci].size()) + ":" + drawn + ":" + name).c_str());
-            if (!fits)
+            if (view) {
+                // inv:<pickup>:<state>:<area>:<areas>:<its place in the list>:<of>:<the floor's pickups the map shows: index.state | ..>:<place>
+                const ffr::FloorCollectible* pv = in->preview;
+                const MapFrame::Inside* sel = nullptr;
+                std::string there;
+                for (const MapFrame::Inside& x : items)
+                    if (std::strcmp(x.fc->capture, pv->capture) == 0) {
+                        if (x.fc == pv) sel = &x;
+                        there += (there.empty() ? "" : "|") + std::to_string(x.fc - ffr::kFloorCollectibles) + "." + std::to_string(x.got);
+                    }
+                const auto at = std::find(in->inside_order.begin(), in->inside_order.end(), pv) - in->inside_order.begin();
+                const auto area_at = std::find_if(areas.begin(), areas.end(), [&](const char* c) { return std::strcmp(c, pv->capture) == 0; }) - areas.begin();
+                char head[96];
+                std::snprintf(head, sizeof head, "inv:%d:%d:%d:%d:%d:%d:", int(pv - ffr::kFloorCollectibles), sel ? sel->got : -1, int(area_at) + 1,
+                              int(areas.size()), int(at) + 1, int(in->inside_order.size()));
+                drawn = head + there + ":" + name;
+                host->publish_text(host->userdata, "ffr.map.in_src", (std::string(kKeys) + drawn).c_str());
+            } else {
+                host->publish_text(host->userdata, "ffr.map.in_src", (std::string(kKeys) + "inp:" + std::to_string(have) + ":" + std::to_string(sure) + ":" +
+                                                                      std::to_string(f.mark_inside[ci].size()) + ":" + drawn + ":" + name).c_str());
+            }
+            if (!fits && !view)
                 for (size_t i = 0; i < rows.size(); ++i) host->publish_text(host->userdata, ("ffr.map.in.row" + std::to_string(i)).c_str(), rows[i].c_str());
         }
         if (card) {
@@ -2353,10 +2413,38 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         const bool on_map = v.tab == ffr::kTabMap && v.map_ok && in->frame.mode;
         if (!on_map || in->card < 0 || in->card != in->inside_for) return EDEN_DSMOD_FALSE;
         in->inside_open = !in->inside_open;
+        in->preview = nullptr;
         if (!in->inside_open) in->inside_pick = nullptr, in->focus_side = false;
         if (in->inside_open) v.drawer_monsters = v.drawer_loot = false, in->spoil_open = false, in->search_open = false, ++in->inside_reset;
         in->snap_card = false;  // (the player's own: the cursor moving off keeps it)
         Play(in, in->inside_open ? kSndCursor : kSndCancel);
+        ++in->map_serial;
+    } else if (a == "inrow" || a == "intap") {  // a row of the Inside list: its floor's preview. inrow: the host's row (a list that
+        // scrolls); intap: the point packed as x << 32 | y on the rows of a list that fits (the panel draws them from its top)
+        if (!in->inside_open || in->card != in->inside_for || in->preview) return EDEN_DSMOD_FALSE;
+        const int64_t row = a == "inrow" ? arg : int64_t(int32_t(uint64_t(arg) & 0xffffffffu)) / kInsideRowH;
+        if (row < 0 || row >= int64_t(in->inside_rows.size()) || !in->inside_rows[size_t(row)]) return EDEN_DSMOD_FALSE;
+        in->preview = in->inside_rows[size_t(row)];
+        in->snap_card = false;
+        Play(in, kSndCursor);
+        ++in->map_serial;
+    } else if (a == "inview") {  // a tap on a floor's preview (the point as intap's, on the panel): Back, or the previous or next pickup
+        if (!in->inside_open || !in->preview) return EDEN_DSMOD_FALSE;
+        const int x = int(int32_t(uint64_t(arg) >> 32)), y = int(int32_t(uint64_t(arg) & 0xffffffffu));
+        const auto& o = in->inside_order;
+        const auto at = std::find(o.begin(), o.end(), in->preview);
+        if (kPreviewBack.Hit(x, y)) {
+            in->preview = nullptr;
+            Play(in, kSndCancel);
+        } else if (kPreviewPrev.Hit(x, y) && at != o.end() && at != o.begin()) {
+            in->preview = *(at - 1);
+            Play(in, kSndCursor);
+        } else if (kPreviewNext.Hit(x, y) && at != o.end() && at + 1 != o.end()) {
+            in->preview = *(at + 1);
+            Play(in, kSndCursor);
+        } else {
+            return EDEN_DSMOD_FALSE;
+        }
         ++in->map_serial;
     } else if (a == "spoil") {  // the Spoilers switch: its panel open or closed (the drawers make way)
         const bool on_map = v.tab == ffr::kTabMap && v.map_ok && in->frame.mode;
@@ -3373,6 +3461,110 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         c.Text(in->assets.regular, count, kInsideW - 20 - cw, y0 + 40, 22, kDim, ffr::Align::Left);
         c.Fill(14, y0 + kInsideHeadH - 2, kInsideW - 28, 1, ffr::C(0xFF2A3A46));
         for (size_t i = 0; i < toks.size(); ++i) inside_row(c, 2, y0 + kInsideHeadH + int(i) * kInsideRowH, toks[i]);
+        return send(c);
+    }
+    // A floor's preview in the Inside list's panel: inv:<pickup>:<state>:<area>:<areas>:<n>:<of>:<the floor's pickups the map shows,
+    // index.state | ..>:<place>. Its row as the list draws it, then its floor's picture (the capture, in the game's land colour as on
+    // the town map), framed on the land and the pickups, each a pin in its kind's colour, the chosen one large.
+    if (k.rfind("inv:", 0) == 0) {
+        const int sel = std::atoi(upto(field(k, 1)).c_str()), got = std::atoi(upto(field(k, 2)).c_str());
+        const int area = std::atoi(upto(field(k, 3)).c_str()), areas = std::atoi(upto(field(k, 4)).c_str());
+        const int pos = std::atoi(upto(field(k, 5)).c_str()), of = std::atoi(upto(field(k, 6)).c_str());
+        const std::string there = upto(field(k, 7)), place = field(k, 8);
+        if (sel < 0 || size_t(sel) >= std::size(ffr::kFloorCollectibles)) return false;
+        const ffr::FloorCollectible& pv = ffr::kFloorCollectibles[sel];
+        const ffr::Rgba line = ffr::C(0xFF2A3A46), key_bg = ffr::C(0xFF1B2C38);
+        ffr::Canvas c(kInsideW, kInsideH);
+        c.Fill(0, 0, kInsideW, kInsideH, ffr::C(0xFF0E1A23));
+        c.Frame(0, 0, kInsideW, kInsideH, 2, kFrameBlue);
+        // the header: Back, the place, the previous and next pickup
+        auto button = [&](const PanelRect& r, bool on) {
+            c.Fill(r.x, r.y, r.w, r.h, on ? key_bg : ffr::C(0x80142836));
+            c.Frame(r.x, r.y, r.w, r.h, 2, on ? line : ffr::C(0x602A3A46));
+        };
+        button(kPreviewBack, true);
+        c.Triangle(kPreviewBack.x + 18.f, kPreviewBack.y + 24.f, kPreviewBack.x + 30.f, kPreviewBack.y + 13.f, kPreviewBack.x + 30.f, kPreviewBack.y + 35.f, kInk);
+        c.Text(in->assets.bold, "List", kPreviewBack.x + 42.f, kPreviewBack.y + 33.f, 24, kInk, ffr::Align::Left);
+        const bool prev = pos > 1, next = pos < of;
+        button(kPreviewPrev, prev), button(kPreviewNext, next);
+        {
+            const float py = kPreviewPrev.y + kPreviewPrev.h / 2.f, lx = kPreviewPrev.x + kPreviewPrev.w / 2.f, rx = kPreviewNext.x + kPreviewNext.w / 2.f;
+            c.Triangle(lx - 8, py, lx + 6, py - 12, lx + 6, py + 12, prev ? kInk : ffr::C(0xFF4A5A66));
+            c.Triangle(rx + 8, py, rx - 6, py - 12, rx - 6, py + 12, next ? kInk : ffr::C(0xFF4A5A66));
+        }
+        const ffr::Font& title = in->assets.title.ok() ? in->assets.title : in->assets.bold;
+        const float tx = kPreviewBack.x + kPreviewBack.w + 16.f, troom = float(kPreviewPrev.x - 12) - tx;
+        c.Text(title, place, tx, 32, 26, kGold, ffr::Align::Left, troom);
+        std::string sub = std::to_string(pos) + " of " + std::to_string(of);
+        if (areas > 1) sub = "Area " + std::to_string(area) + "  \xC2\xB7  " + sub;
+        c.Text(in->assets.regular, sub, tx, 54, 18, kDim, ffr::Align::Left, troom);
+        c.Fill(14, kInsideHeadH - 2, kInsideW - 28, 1, line);
+        inside_row(c, 2, kInsideHeadH, "r" + std::to_string(sel) + "." + std::to_string(got));
+        // the floor
+        const PanelRect& b = kPreviewBox;
+        c.Fill(b.x, b.y, b.w, b.h, ffr::C(0xFF07121A));
+        c.Frame(b.x, b.y, b.w, b.h, 1, line);
+        const std::string path = in->assets.CapturePath(pv.capture);
+        const ffr::Image* im = path.empty() ? nullptr : img(path);
+        if (!im || !im->ok()) {
+            c.Text(in->assets.regular, "No map of this area", b.x + b.w / 2.f, b.y + b.h / 2.f + 8, 22, kDim, ffr::Align::Center);
+            return send(c);
+        }
+        struct Pin { const ffr::Collectible* it; int got; bool chosen; };
+        std::vector<Pin> pins;
+        for (size_t at = 0; at <= there.size();) {
+            size_t end = there.find('|', at);
+            if (end == std::string::npos) end = there.size();
+            const std::string t = there.substr(at, end - at);
+            at = end + 1;
+            const size_t dot = t.find('.');
+            const int idx = dot == std::string::npos ? -1 : std::atoi(t.c_str());
+            if (idx < 0 || size_t(idx) >= std::size(ffr::kFloorCollectibles)) continue;
+            pins.push_back({&ffr::kFloorCollectibles[idx].item, std::atoi(t.c_str() + dot + 1), idx == sel});
+        }
+        // the land's bounds in the picture (its opaque pixels), and the pickups', with a margin
+        double u0 = 1, v0 = 1, u1 = 0, v1 = 0;
+        const int step = std::max(1, std::max(im->w, im->h) / 512);
+        for (int y = 0; y < im->h; y += step)
+            for (int x = 0; x < im->w; x += step)
+                if (im->rgba[(size_t(y) * im->w + x) * 4 + 3] > 24) {
+                    const double u = (x + .5) / im->w, v = (y + .5) / im->h;
+                    u0 = std::min(u0, u), u1 = std::max(u1, u), v0 = std::min(v0, v), v1 = std::max(v1, v);
+                }
+        for (const Pin& p : pins) u0 = std::min(u0, double(p.it->x)), u1 = std::max(u1, double(p.it->x)), v0 = std::min(v0, double(p.it->y)), v1 = std::max(v1, double(p.it->y));
+        if (u1 <= u0 || v1 <= v0) u0 = v0 = 0, u1 = v1 = 1;
+        // (fitted inside the box less a pin's reach, so one at the land's edge shows whole; no closer than 2.5 of the picture's
+        // pixels to one, so a small room stays sharp)
+        const double reach = 34;
+        const double side = std::min({(b.w - 2 * reach) / (u1 - u0), (b.h - 2 * reach) / (v1 - v0), 2.5 * std::max(im->w, im->h)});  // (the whole picture's side, px)
+        const double ox = b.x + b.w / 2.0 - (u0 + u1) / 2 * side, oy = b.y + b.h / 2.0 - (v0 + v1) / 2 * side;
+        auto srgb = [](double lin) {
+            lin = std::clamp(lin, 0.0, 1.0);
+            return uint8_t(std::lround((lin <= 0.0031308 ? 12.92 * lin : 1.055 * std::pow(lin, 1 / 2.4) - 0.055) * 255));
+        };
+        const double shade = 1.6;  // (brighter than the town map's: no art behind it here)
+        c.SetClip(b.x + 1, b.y + 1, b.w - 2, b.h - 2);
+        c.Blit(*im, int(std::lround(ox)), int(std::lround(oy)), int(std::lround(side)), int(std::lround(side)), 1.f,
+               ffr::Rgba{srgb(0.13 * shade), srgb(0.099 * shade), srgb(0.041 * shade), 255});
+        // the others first, small; the chosen one last, large, ringed in gold
+        std::stable_sort(pins.begin(), pins.end(), [](const Pin& a, const Pin& p) { return !a.chosen && p.chosen; });
+        for (const Pin& p : pins) {
+            const float px = float(ox + p.it->x * side), py = float(oy + p.it->y * side);
+            const LootStyle& sty = LootStyleOf(p.it->kind);
+            const bool done = p.got == 1;
+            const ffr::Rgba col = done ? ffr::C(0xFF8C8C8C) : ffr::C(sty.argb);
+            if (!p.chosen) {
+                c.Disc(px, py, 9, kNavy), c.Disc(px, py, 7, col);
+                continue;
+            }
+            c.Disc(px, py, 27, ffr::C(0x90000000));
+            c.Disc(px, py, 25, kGold);
+            c.Disc(px, py, 21, col);
+            c.Disc(px, py, 18, done ? ffr::C(0xFF2E3338) : kNavy);
+            if (sty.key == 'C') DrawChest(c, int(px), int(py), 28, done);
+            else DrawLootSymbol(c, in->assets, p.it->icon, int(px), int(py), 26);
+        }
+        c.ResetClip();
         return send(c);
     }
     if (k.rfind("inh:", 0) == 0 || k.rfind("inr:", 0) == 0 || k.rfind("inf:", 0) == 0) {

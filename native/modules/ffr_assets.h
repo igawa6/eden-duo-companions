@@ -26,6 +26,7 @@ class IoStore {
 public:
     bool Open(const RomRead& read, const std::string& utoc, const std::string& ucas, std::string& err);
     bool Has(const std::string& path) const { return files_.count(path) != 0; }
+    std::vector<std::string> List(const std::string& prefix) const;  // every file whose path starts with prefix
     bool Read(const std::string& path, std::vector<uint8_t>& out) const;
     size_t FileCount() const { return files_.size(); }
 

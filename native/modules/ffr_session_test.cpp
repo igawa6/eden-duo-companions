@@ -667,9 +667,34 @@ void SessionChecks() {
         const EdenDsmodImageSink none = [](void*, uint32_t, uint32_t, const uint8_t*, size_t) {};
         assert(MapPicture(&pl_held, src.substr(std::strlen(kKeys)), nullptr, none));
     }
+    // a row tapped: its floor's preview in the list's place (a heading: nothing); Back, the previous and the next of its pickups
+    {
+        auto pv_at = [](const PanelRect& r) { return int64_t(uint64_t(uint32_t(r.x + r.w / 2)) << 32 | uint32_t(r.y + r.h / 2)); };
+        assert(pl_held.inside_rows.size() == 5 && !pl_held.inside_rows[0] && pl_held.inside_rows[1] && pl_held.inside_order.size() == 3);
+        assert(OnAction(&pl_held, "intap", 10) == EDEN_DSMOD_FALSE && !pl_held.preview);
+        assert(OnAction(&pl_held, "inrow", 3) == EDEN_DSMOD_FALSE);  // (Area 2's heading)
+        assert(OnAction(&pl_held, "intap", kInsideRowH + 5) == EDEN_DSMOD_TRUE && pl_held.preview == pl_held.inside_order[0]);
+        auto pv = in_with(pl_held, kRevealShards);
+        std::string src = pv.texts["ffr.map.in_src"];
+        assert(pv.ints["ffr.map.in_view"] == 1 && pv.ints["ffr.map.in_open"] == 1 && pv.ints["ffr.map.in_more"] == 0 && pv.ints["ffr.map.in.n"] == 0);
+        for (int r = 1; r <= kInsideFitRows; ++r) assert(pv.ints["ffr.map.in_fit" + std::to_string(r)] == 0);
+        assert(src.rfind("module:ffr:inv:", 0) == 0 && src.find(":1:2:1:3:") != std::string::npos && ends(src, ":Lanzelt Caves"));
+        const EdenDsmodImageSink none = [](void*, uint32_t, uint32_t, const uint8_t*, size_t) {};
+        assert(MapPicture(&pl_held, src.substr(std::strlen(kKeys)), nullptr, none));
+        assert(OnAction(&pl_held, "intap", kInsideRowH + 5) == EDEN_DSMOD_FALSE);  // (the list is not there)
+        assert(OnAction(&pl_held, "inview", pv_at(kPreviewPrev)) == EDEN_DSMOD_FALSE);  // (the first)
+        assert(OnAction(&pl_held, "inview", pv_at(kPreviewNext)) == EDEN_DSMOD_TRUE && pl_held.preview == pl_held.inside_order[1]);
+        assert(OnAction(&pl_held, "inview", pv_at(kPreviewNext)) == EDEN_DSMOD_TRUE && pl_held.preview == pl_held.inside_order[2]);
+        assert(OnAction(&pl_held, "inview", pv_at(kPreviewNext)) == EDEN_DSMOD_FALSE);  // (the last)
+        src = in_with(pl_held, kRevealShards).texts["ffr.map.in_src"];
+        assert(src.find(":2:2:3:3:") != std::string::npos);  // (Area 2 of 2, 3 of 3)
+        assert(OnAction(&pl_held, "inview", pv_at(kPreviewBack)) == EDEN_DSMOD_TRUE && !pl_held.preview);
+        assert(in_with(pl_held, kRevealShards).ints["ffr.map.in_view"] == 0);
+        pl_held.preview = pl_held.inside_order[0];
+    }
     pl_held.card = 3040;
     pl_lit = in_with(pl_held, kRevealShards);
-    assert(!pl_held.inside_open && pl_lit.ints["ffr.map.in_open"] == 0);
+    assert(!pl_held.inside_open && pl_lit.ints["ffr.map.in_open"] == 0 && !pl_held.preview && pl_lit.ints["ffr.map.in_view"] == 0);
     pl_held.card = 3030;
     pl_held.card = 3040;
     pl_lit = in_with(pl_held, kRevealShards);

@@ -144,16 +144,24 @@ def main():
     IX, IY, IW = cx, MAP[1] + 114, cw
     IH, IHEAD, IROW, IMAX = cy - 48 - 8 - IY, 64, 72, 48
     widgets.append({"type": "image", "rect": [IX, IY, IW, IH], "src_bind": "ffr.map.in_src", "need_bind": "ffr.map.in_open"})
-    # a list that fits: the panel as tall as its rows, at the foot of the square (the module draws them in it); its drags held there
+    # a list that fits: the panel as tall as its rows, at the foot of the square (the module draws them in it); its drags held there.
+    # A row tapped (the module finds it from the point): its floor's preview
+    actions["intap"] = {"kind": "module", "action": "intap", "argument": "$payload"}
+    actions["inrow"] = {"kind": "module", "action": "inrow", "argument": "$payload"}
+    actions["inview"] = {"kind": "module", "action": "inview", "argument": "$payload"}
     for r in range(1, (IH - IHEAD - 2) // IROW + 1):
         ph = min(IH, IHEAD + r * IROW + 8)
         widgets.append({"type": "rect", "rect": [IX, IY + IH - ph, IW, ph], "color": "#00000000", "need_bind": f"ffr.map.in_fit{r}", "input_block": True})
+        widgets.append(tap([IX, IY + IH - ph + IHEAD, IW, r * IROW], "intap", f"ffr.map.in_fit{r}", payload="$tap", haptic="light"))
+    # a floor's preview in the list's place (the module's inv: picture, kPreview*): Back, the previous and next pickup
+    widgets.append({"type": "rect", "rect": [IX, IY, IW, IH], "color": "#00000000", "need_bind": "ffr.map.in_view", "input_block": True})
+    widgets.append(tap([IX, IY, IW, IH], "inview", "ffr.map.in_view", payload="$tap", haptic="light"))
     widgets.append({"type": "rect", "rect": [IX, IY, IW, IHEAD], "color": "#00000000", "need_bind": "ffr.map.in_more", "input_block": True})
     widgets.append({"type": "image", "rect": [IX + 2, IY + IHEAD, IW - 4, IROW], "src_bind": "ffr.map.in.row{i}", "src_hold": False,
                     "need_bind": "ffr.map.in_open", "repeat": IMAX, "repeat_bind": "ffr.map.in.n", "repeat_dy": IROW, "id": "ffr_in_{i}",
                     "scroll": {"id": "ffr.map.in", "rect": [IX + 2, IY + IHEAD, IW - 4, IH - IHEAD - 2], "row_h": IROW,
                                "count_bind": "ffr.map.in.n", "reset_bind": "ffr.map.in_reset", "show_bind": "ffr.map.in_open", "fling": True,
-                               "bar": "#FFE0B860", "bar_track": "#40FFFFFF", "bar_w": 6}})
+                               "bar": "#FFE0B860", "bar_track": "#40FFFFFF", "bar_w": 6}, "on_tap": "inrow", "payload": "{i}"})
     widgets.append(tap([cx, cy, cw - 224, ch], "mark_close", "ffr.map.card"))
     widgets.append(tap([cx + cw - 224, cy, 224, ch], "travel", "ffr.map.card_go", haptic="light"))
     widgets.append(tap([cx + cw - 224, cy, 224, ch], "travel_cancel", "ffr.map.card_cancel", haptic="light"))
