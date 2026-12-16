@@ -26,6 +26,11 @@
 #   0100755017EE0000-FantasyLifeI-<ver>.dsmod.zip (opt-in GAMES=fli)
 #   01004D300C5AE000-KirbyAndTheForgottenLand-<ver>.dsmod.zip (opt-in GAMES=kfl)
 #   010035F022078000-DragonBallSparkingZero-<ver>.dsmod.zip (opt-in GAMES=sz)
+#   01000EA014150000-FinalFantasyI-<ver>.dsmod.zip (opt-in GAMES=ff1)
+#   01006B7014156000-FinalFantasyII-<ver>.dsmod.zip (opt-in GAMES=ff2)
+#   01002E2014158000-FinalFantasyIII-<ver>.dsmod.zip (opt-in GAMES=ff3)
+#   01004B301415A000-FinalFantasyIV-<ver>.dsmod.zip (opt-in GAMES=ff4)
+#   0100AA201415C000-FinalFantasyV-<ver>.dsmod.zip (opt-in GAMES=ff5)
 #
 # usage: tools/build_release.sh [out dir]            (default: dist)
 #
@@ -63,10 +68,15 @@
 #   FLI_LINUX_SO / FLI_ANDROID_SO       FANTASY LIFE i: The Girl Who Steals Time (dsmod-fli, opt-in GAMES=fli)
 #   KFL_LINUX_SO / KFL_ANDROID_SO       Kirby and the Forgotten Land (dsmod-kfl, opt-in GAMES=kfl)
 #   SZ_LINUX_SO / SZ_ANDROID_SO         DRAGON BALL Sparking! ZERO (dsmod-sz, opt-in GAMES=sz)
+#   FF1_ANDROID_SO                      FINAL FANTASY I (Pixel Remaster) (01000EA014150000.so from tools/ffpr/build_all.py, Android only, opt-in GAMES=ff1)
+#   FF2_ANDROID_SO                      FINAL FANTASY II (Pixel Remaster) (01006B7014156000.so from tools/ffpr/build_all.py, Android only, opt-in GAMES=ff2)
+#   FF3_ANDROID_SO                      FINAL FANTASY III (Pixel Remaster) (01002E2014158000.so from tools/ffpr/build_all.py, Android only, opt-in GAMES=ff3)
+#   FF4_ANDROID_SO                      FINAL FANTASY IV (Pixel Remaster) (01004B301415A000.so from tools/ffpr/build_all.py, Android only, opt-in GAMES=ff4)
+#   FF5_ANDROID_SO                      FINAL FANTASY V (Pixel Remaster) (0100AA201415C000.so from tools/ffpr/build_all.py, Android only, opt-in GAMES=ff5)
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
 # LA_VERSION, MK8D_VERSION, WONDER_VERSION, LP_VERSION, LP_PEARL_VERSION, CTR_VERSION, DQ3_VERSION,
 # CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.0
-# FFR_VERSION to 1.0.9, TOTK_VERSION to 1.0.0, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.1, MLB_VERSION to 1.0.0, MPR_VERSION to 1.0.0, XC3_VERSION to 1.0.0, FF6_VERSION to 1.0.1, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0, KFL_VERSION to 1.0.0 and SZ_VERSION to 1.0.0.
+# FFR_VERSION to 1.0.9, TOTK_VERSION to 1.0.0, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.1, MLB_VERSION to 1.0.0, MPR_VERSION to 1.0.0, XC3_VERSION to 1.0.0, FF6_VERSION to 1.0.1, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0, KFL_VERSION to 1.0.0, SZ_VERSION to 1.0.0 and FF1_VERSION to FF5_VERSION to 1.0.0.
 # GAMES selects which archives to build (default: "p5r dread la mk8d wonder acnh fe3h isaac
 # lp lp-pearl ctr dq3 ce p3p"); only the selected
 # games' modules are required.
@@ -163,6 +173,21 @@ if want kfl; then
 fi
 if want sz; then
   : "${SZ_LINUX_SO:?set SZ_LINUX_SO}" "${SZ_ANDROID_SO:?set SZ_ANDROID_SO}"
+fi
+if want ff1; then
+  : "${FF1_ANDROID_SO:?set FF1_ANDROID_SO}"
+fi
+if want ff2; then
+  : "${FF2_ANDROID_SO:?set FF2_ANDROID_SO}"
+fi
+if want ff3; then
+  : "${FF3_ANDROID_SO:?set FF3_ANDROID_SO}"
+fi
+if want ff4; then
+  : "${FF4_ANDROID_SO:?set FF4_ANDROID_SO}"
+fi
+if want ff5; then
+  : "${FF5_ANDROID_SO:?set FF5_ANDROID_SO}"
 fi
 PY=${PYTHON:-python3}
 export PYTHONDONTWRITEBYTECODE=1
@@ -387,5 +412,50 @@ if want sz; then
   pkg SparkingZero DragonBallSparkingZero "${SZ_VERSION:-1.0.0}" --min-runtime 17 \
     --module "linux-x86_64=$SZ_LINUX_SO" --module "android-arm64-v8a=$SZ_ANDROID_SO" \
     $(build_ids SparkingZero)
+fi
+if want ff1; then
+  # Update v262144 (main build 6B0BD4F481C41149...; the module compares all 32 bytes). Plain C module built, tested and stripped by
+  # tools/ffpr/build_all.py (Android arm64 only); it reads the game and writes nothing. Sprites and the world map come
+  # from the player's own romfs at runtime; nothing of the game ships. min_runtime 25: texture readback.
+  # shellcheck disable=SC2046
+  pkg FinalFantasyI FinalFantasyI "${FF1_VERSION:-1.0.0}" --min-runtime 25 \
+    --module "android-arm64-v8a=$FF1_ANDROID_SO" \
+    $(build_ids FinalFantasyI)
+fi
+if want ff2; then
+  # Update v196608 (main build C3E3F12D5C46367D...; the module compares all 32 bytes). Plain C module built, tested and stripped by
+  # tools/ffpr/build_all.py (Android arm64 only); it reads the game and writes nothing. Sprites and the world map come
+  # from the player's own romfs at runtime; nothing of the game ships. min_runtime 25: texture readback.
+  # shellcheck disable=SC2046
+  pkg FinalFantasyII FinalFantasyII "${FF2_VERSION:-1.0.0}" --min-runtime 25 \
+    --module "android-arm64-v8a=$FF2_ANDROID_SO" \
+    $(build_ids FinalFantasyII)
+fi
+if want ff3; then
+  # Update v196608 (main build A2FD98846A80B591...; the module compares all 32 bytes). Plain C module built, tested and stripped by
+  # tools/ffpr/build_all.py (Android arm64 only); it reads the game and writes nothing. Sprites and the world map come
+  # from the player's own romfs at runtime; nothing of the game ships. min_runtime 25: texture readback.
+  # shellcheck disable=SC2046
+  pkg FinalFantasyIII FinalFantasyIII "${FF3_VERSION:-1.0.0}" --min-runtime 25 \
+    --module "android-arm64-v8a=$FF3_ANDROID_SO" \
+    $(build_ids FinalFantasyIII)
+fi
+if want ff4; then
+  # Update v262144 (main build 820F132913929855...; the module compares all 32 bytes). Plain C module built, tested and stripped by
+  # tools/ffpr/build_all.py (Android arm64 only); it reads the game and writes nothing. Sprites and the world map come
+  # from the player's own romfs at runtime; nothing of the game ships. min_runtime 25: texture readback.
+  # shellcheck disable=SC2046
+  pkg FinalFantasyIV FinalFantasyIV "${FF4_VERSION:-1.0.0}" --min-runtime 25 \
+    --module "android-arm64-v8a=$FF4_ANDROID_SO" \
+    $(build_ids FinalFantasyIV)
+fi
+if want ff5; then
+  # Update v327680 (main build 398E519CEA82A9BD...; the module compares all 32 bytes). Plain C module built, tested and stripped by
+  # tools/ffpr/build_all.py (Android arm64 only); it reads the game and writes nothing. Sprites and the world map come
+  # from the player's own romfs at runtime; nothing of the game ships. min_runtime 25: texture readback.
+  # shellcheck disable=SC2046
+  pkg FinalFantasyV FinalFantasyV "${FF5_VERSION:-1.0.0}" --min-runtime 25 \
+    --module "android-arm64-v8a=$FF5_ANDROID_SO" \
+    $(build_ids FinalFantasyV)
 fi
 (cd "$OUT" && sha256sum ./*.dsmod.zip)

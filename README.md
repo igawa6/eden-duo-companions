@@ -68,6 +68,11 @@ This repository holds the companion source code, packages, documentation and scr
 | 48 | [FANTASY LIFE i: The Girl Who Steals Time](#fantasy-life-i-the-girl-who-steals-time) | `0100755017EE0000` | 2.2.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/fantasy-life-i-the-girl-who-steals-time-1.0.0) | ⭐<br><a href="https://github.com/blocker-3"><img src="https://img.shields.io/badge/blocker--3-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="blocker-3"></a> |
 | 49 | [Kirby and the Forgotten Land](#kirby-and-the-forgotten-land) | `01004D300C5AE000` | 1.1.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/kirby-and-the-forgotten-land-1.0.0) | ⭐<br><a href="https://github.com/AlterDigga"><img src="https://img.shields.io/badge/AlterDigga-181717?style=flat-square&logo=github&logoColor=white" alt="AlterDigga"></a> |
 | 50 | [DRAGON BALL Sparking! ZERO](#dragon-ball-sparking-zero) | `010035F022078000` | 2.0.76 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-ball-sparking-zero-1.0.0) | ⭐<br><a href="https://github.com/bitesnake3"><img src="https://img.shields.io/badge/bitesnake3-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="bitesnake3"></a> |
+| 51 | [FINAL FANTASY I (Pixel Remaster)](#final-fantasy-i-v-pixel-remaster) | `01000EA014150000` | update v262144 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-i-pixel-remaster-1.0.0) | ⭐<br><a href="https://github.com/SeverusQT"><img src="https://img.shields.io/badge/SeverusQT-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="SeverusQT"></a> |
+| 52 | [FINAL FANTASY II (Pixel Remaster)](#final-fantasy-i-v-pixel-remaster) | `01006B7014156000` | update v196608 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-ii-pixel-remaster-1.0.0) | ⭐<br><a href="https://github.com/SeverusQT"><img src="https://img.shields.io/badge/SeverusQT-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="SeverusQT"></a> |
+| 53 | [FINAL FANTASY III (Pixel Remaster)](#final-fantasy-i-v-pixel-remaster) | `01002E2014158000` | update v196608 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-iii-pixel-remaster-1.0.0) | ⭐<br><a href="https://github.com/SeverusQT"><img src="https://img.shields.io/badge/SeverusQT-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="SeverusQT"></a> |
+| 54 | [FINAL FANTASY IV (Pixel Remaster)](#final-fantasy-i-v-pixel-remaster) | `01004B301415A000` | update v262144 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-iv-pixel-remaster-1.0.0) | ⭐<br><a href="https://github.com/SeverusQT"><img src="https://img.shields.io/badge/SeverusQT-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="SeverusQT"></a> |
+| 55 | [FINAL FANTASY V (Pixel Remaster)](#final-fantasy-i-v-pixel-remaster) | `0100AA201415C000` | update v327680 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-v-pixel-remaster-1.0.0) | ⭐<br><a href="https://github.com/SeverusQT"><img src="https://img.shields.io/badge/SeverusQT-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="SeverusQT"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1688,6 +1693,43 @@ A battle companion in the game's own look. **HUD**: both fighters' health, Ki, S
 
 The companion ships no game art, text or fonts.
 Contributed by [bitesnake3](https://github.com/bitesnake3). Code: GPL-3.0-or-later. [Build and test](packages/SparkingZero/README.md)
+
+</details>
+
+---
+
+<a id="final-fantasy-i-v-pixel-remaster"></a>
+
+## FINAL FANTASY I-V (Pixel Remaster)
+
+<details>
+<summary>Details</summary>
+
+Five companions, one package per game · companion 1.0.0 · runtime 25
+
+| Game | Title ID | Game update | Build |
+|---|---|---|---|
+| FINAL FANTASY I | `01000EA014150000` | v262144 | `6B0BD4F481C41149` |
+| FINAL FANTASY II | `01006B7014156000` | v196608 | `C3E3F12D5C46367D` |
+| FINAL FANTASY III | `01002E2014158000` | v196608 | `A2FD98846A80B591` |
+| FINAL FANTASY IV | `01004B301415A000` | v262144 | `820F132913929855` |
+| FINAL FANTASY V | `0100AA201415C000` | v327680 | `398E519CEA82A9BD` |
+
+| FINAL FANTASY I: Battle | FINAL FANTASY II: Party | FINAL FANTASY III: Party |
+|:---:|:---:|:---:|
+| <img src="screenshots/final-fantasy-i-v/ff1-battle.png" width="300" alt="FINAL FANTASY I: Battle"> | <img src="screenshots/final-fantasy-i-v/ff2-party.png" width="300" alt="FINAL FANTASY II: Party"> | <img src="screenshots/final-fantasy-i-v/ff3-party.png" width="300" alt="FINAL FANTASY III: Party"> |
+
+| FINAL FANTASY IV: Party | FINAL FANTASY IV: Battle | FINAL FANTASY V: Battle |
+|:---:|:---:|:---:|
+| <img src="screenshots/final-fantasy-i-v/ff4-party.png" width="300" alt="FINAL FANTASY IV: Party"> | <img src="screenshots/final-fantasy-i-v/ff4-battle.png" width="300" alt="FINAL FANTASY IV: Battle"> | <img src="screenshots/final-fantasy-i-v/ff5-battle.png" width="300" alt="FINAL FANTASY V: Battle"> |
+
+One dashboard shared by the five games. The Field page puts the map and party side by side. During battle the dashboard shows monster sprites, targets and enemy HP. Party shows character sprites, HP history and status. Map expands the map, Items lists inventory, Enemies records encounters, History shows recent fights and Options controls the display.
+
+- **How it works.** Each module reads the game from memory and writes nothing to it; your save is not changed. Character and monster sprites and the world map are decoded at run time from your own game files; the module only holds where their bytes lie and checksums. The minimap is read back from the running game. Some enemies or jobs may lack a matching image. Each package works with the one game update listed above; on other builds the module does not load.
+- **Compatibility.** All five were tested by the author on Peanuts Native 0.2.1 on an AYN Thor: each game launched and showed its party, and a live battle showed the right enemy sprite in every game.
+
+The companion ships no game art or text. The interface icons were drawn by hand by the author for this companion; the page uses the host's built-in font.
+Contributed by [SeverusQT](https://github.com/SeverusQT). Code: GPL-3.0-or-later. Build and test: [I](packages/FinalFantasyI/README.md) · [II](packages/FinalFantasyII/README.md) · [III](packages/FinalFantasyIII/README.md) · [IV](packages/FinalFantasyIV/README.md) · [V](packages/FinalFantasyV/README.md) · [tools](tools/ffpr/README.md)
 
 </details>
 
