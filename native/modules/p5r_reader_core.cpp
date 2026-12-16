@@ -27,6 +27,8 @@ void Reader::Sample(const EdenDsmodHostApi& api) {
         std::memcmp(api.build_id, host.build_id, sizeof(api.build_id))) {
         resolved = false;
         social_age = SocialPeriod;
+        save_loaded = guide_entry_pending = false;
+        guide_date = {};
     }
     host = api;
     EnsureText();
@@ -38,7 +40,7 @@ void Reader::Sample(const EdenDsmodHostApi& api) {
         host.log(host.userdata, EDEN_DSMOD_LOG_INFO,
                  oled.Active() ? "P5R OLED protection started" : "P5R OLED protection ended");
     }
-    // Leave the first automatic route out of the waiting page armed while protection is on.
+    // Hold ordinary page changes while protection is on. The Guide has its own wake-up route.
     const bool hold_page = last_mode >= 0 && oled.Active();
     if ((resolved || Resolve()) && ReadSnapshot(next)) {
         next.ready = true;
@@ -72,10 +74,11 @@ void Reader::Sample(const EdenDsmodHostApi& api) {
         if (dreq.pending)
             DirectFinish(false, "left gameplay");
         idrv.button = -1;
-        if (ui_page != PageNone && last_mode > 0 && !was_protected && !hold_page)
-            ui_page = PageNone; // the page binds send the companion to waiting
-        if (last_mode >= 0)
+        if (next.scene == 1) {
+            if (!was_protected && !hold_page)
+                ui_page = PageNone;
             last_mode = 0;
+        }
         social_age = SocialPeriod;
         persona_age = PersonaPeriod;
     }
@@ -92,7 +95,11 @@ void Reader::Sample(const EdenDsmodHostApi& api) {
     SampleBgm(next.ready);
     // the page status line keeps a drive's result for ~10 s (60 Hz samples), then clears
     drive_quiet = DriveBusy() ? 0 : std::min<unsigned>(drive_quiet + 1, DriveResultShown);
-    Publish(next, hold_page);
+    const char* page_name = host.get_text ? host.get_text(host.userdata, "__page") : nullptr;
+    const std::string_view page = page_name ? page_name : "";
+    const bool guide_visible = page.empty() ? ui_page == PageGuide : page == "guide";
+    const bool recover_guide = UpdateGuideSession(next, page);
+    Publish(next, hold_page, recover_guide, guide_visible);
     battle_seen = next.ready && next.battle.active && next.battle.ready;
     battle_stats_wanted = false;
     if (battle_seen)
@@ -101,6 +108,34 @@ void Reader::Sample(const EdenDsmodHostApi& api) {
                 battle_stats_wanted = true;
     ui_reopen = false;
     opening_map = false;
+}
+
+bool Reader::UpdateGuideSession(const Snapshot& out, std::string_view page) {
+    const bool loaded_before = save_loaded;
+    if (out.scene == 1) { // TITLE, including the save selection screen
+        save_loaded = guide_entry_pending = false;
+        guide_date = {};
+    } else if (out.ready || out.save_observed) {
+        save_loaded = true;
+        guide_entry_pending |= !loaded_before;
+        // A missing date during a cutscene or a scene transition leaves the schedule intact.
+        const GameDate& date = out.date;
+        if (date.ready && date != guide_date) {
+            const auto prefix = std::to_string(date.month) + "/" + std::to_string(date.day) +
+                                " " + Weekdays[date.weekday] + "  ";
+            live_date_label = prefix + Phases[date.phase];
+            guide_date_label = prefix + (date.phase < 5 ? "DAY" : "EVENING");
+            guide_date = date;
+        }
+    }
+
+    // Page binds arm on their first value. Publish a baseline before asking to leave waiting,
+    // even if the first sample is already in a loaded save.
+    const bool recover = loaded_before && save_loaded && !oled.Active() &&
+                         (page.empty() ? guide_entry_pending : page == "waiting");
+    if (recover || (!page.empty() && page != "waiting"))
+        guide_entry_pending = false;
+    return recover;
 }
 // Resolve ADRP + unsigned-immediate LDR/ADD. Require the expected opcode and registers;
 // only page/offset immediates may vary. This reads the actual updated executable's globals.
@@ -325,10 +360,21 @@ bool Reader::ReadSnapshot(Snapshot& out) const {
     if (!Scene(context, flags, out.scene) || (flags & 1) ||
         (out.scene != 4 && out.scene != 5 && out.scene != 7))
         return false;
-    // EVENT (registry 7, live D4B1 index) cutscene text uses the same message context slots
-    // as dialogue: publish only while one of them shows a message.
-    if (out.scene == 7 && !Dialogue(out.talk))
+    const auto scene_unchanged = [&] {
+        u64 check_context{};
+        u32 check_flags{};
+        s32 check_scene{};
+        return Scene(check_context, check_flags, check_scene) && check_context == context &&
+               check_scene == out.scene && !(check_flags & 1);
+    };
+    // EVENT can run for a long time without a message. At cold attach, check the save below
+    // even in that gap. Once confirmed, the Guide can follow the date without reading the party.
+    const bool event_gap = out.scene == 7 && !Dialogue(out.talk);
+    if (event_gap && save_loaded) {
+        out.date = ReadDate();
+        out.save_observed = out.date.ready && scene_unchanged();
         return false;
+    }
     u64 field_context{};
     if (out.scene == 4 && !Field(field_context, out.field_major, out.field_minor, out.at_dungeon))
         return false;
@@ -350,11 +396,20 @@ bool Reader::ReadSnapshot(Snapshot& out) const {
     }
     if (!any)
         return false;
+    const auto core_unchanged = [&] {
+        std::array<u16, RosterMax> check_ids{};
+        return Read(units + 0x1ce0, check_ids) && check_ids == ids && scene_unchanged();
+    };
+    if (event_gap) {
+        out.date = ReadDate();
+        out.save_observed = out.date.ready && core_unchanged();
+        return false;
+    }
     // The rosters are needed by the member-list pages and the native-menu drivers only.
     ReadRosters(ids, out,
                 NeedPersona() || NeedInventory() || DriveBusy() ||
                     (battle_seen && bally_age + 1 >= PersonaPeriod));
-    ReadDate(out);
+    out.date = ReadDate();
     // One walk of the task lists serves the battle, camp-menu and Map probes.
     p5r_tasks::Take([&](u64 at, void* dst, size_t size) { return ReadBytes(at, dst, size); },
                     host.main_base, task_walk);
@@ -380,10 +435,6 @@ bool Reader::ReadSnapshot(Snapshot& out) const {
     }
     RecheckAnalysis(out);
     // Reject a torn sample if a scene transition or party change began during the reads.
-    std::array<u16, RosterMax> check_ids{};
-    u64 check_context{};
-    u32 check_flags{};
-    s32 check_scene{};
     u16 check_major{}, check_minor{}, check_dungeon{};
     u64 check_field_context{};
     if (out.scene == 4 && (!Field(check_field_context, check_major, check_minor, check_dungeon) ||
@@ -398,10 +449,7 @@ bool Reader::ReadSnapshot(Snapshot& out) const {
             out.map_ready = false;
         }
     }
-    const bool ok = Read(units + 0x1ce0, check_ids) && check_ids == ids &&
-                    Scene(check_context, check_flags, check_scene) && check_context == context &&
-                    check_scene == out.scene && !(check_flags & 1);
-    return ok;
+    return core_unchanged();
 }
 bool Reader::Field(u64& context, u16& field_major, u16& field_minor, u16& at_dungeon) const {
     u64 task{}, token{}, task_token{};
@@ -449,31 +497,30 @@ u64 Reader::FindTask(std::string_view wanted, u64 target) const {
     }
     return 0;
 }
-void Reader::ReadDate(Snapshot& out) const {
+GameDate Reader::ReadDate() const {
     u64 date_ptr{};
     std::array<u8, 3> date{};
     if (!Read(date_slot, date_ptr) || !Read(date_ptr, date))
-        return;
+        return {};
     const u16 day = static_cast<u16>(date[0] | u16{date[1]} << 8);
     if (date[2] >= Phases.size())
-        return;
+        return {};
     constexpr std::array<int, 12> Lengths{30, 31, 30, 31, 31, 30, 31, 30, 31, 31, 28, 31};
     unsigned rest = day % 365, index = 0;
     while (index < 11 && rest >= static_cast<unsigned>(Lengths[index]))
         rest -= Lengths[index++];
     const unsigned month = (index + 3) % 12 + 1;
-    out.date_month = static_cast<u8>(month);
-    out.date_day = static_cast<u8>(rest + 1);
-    out.date_weekday = static_cast<u8>((day + 5) % 7);
-    out.date_phase = date[2];
-    out.date = std::to_string(month) + "/" + std::to_string(rest + 1) + " " +
-               Weekdays[out.date_weekday] + "  " + Phases[out.date_phase];
-    out.date_ready = true;
+    const auto weekday = static_cast<u8>((day + 5) % 7);
+    return {true, static_cast<u8>(month), static_cast<u8>(rest + 1), weekday, date[2]};
 }
-void Reader::Publish(const Snapshot& out, bool hold_page) const {
+void Reader::Publish(const Snapshot& out, bool hold_page, bool recover_guide,
+                     bool guide_visible) const {
     if (host.begin_output)
         host.begin_output(host.userdata);
     I64("live.ready", out.ready);
+    I64("save.loaded", save_loaded);
+    I64("guide.recover", recover_guide);
+    I64("guide.visible", guide_visible);
     I64("oled.active", oled.Active());
     I64("oled.elapsed_ms", oled.Elapsed().count());
     I64("oled.hold_page", hold_page);
@@ -498,13 +545,14 @@ void Reader::Publish(const Snapshot& out, bool hold_page) const {
     I64("controls.map_unavailable", field_controls && !map_ready);
     PublishMap(out, map_ready);
     PublishBattle(out);
-    I64("date.ready", out.ready && out.date_ready);
-    I64("date.month", out.ready && out.date_ready ? out.date_month : 0);
-    I64("date.day", out.ready && out.date_ready ? out.date_day : 0);
-    I64("date.weekday", out.ready && out.date_ready ? out.date_weekday : 0);
-    I64("date.phase", out.ready && out.date_ready ? out.date_phase : 0);
-    Text("live.date", out.ready && out.date_ready ? out.date.c_str() : "");
-    if (out.ready && out.date_ready && (ui_page == PageNone || ui_page == PageGuide)) {
+    I64("date.ready", guide_date.ready);
+    I64("date.month", guide_date.month);
+    I64("date.day", guide_date.day);
+    I64("date.weekday", guide_date.weekday);
+    I64("date.phase", guide_date.phase);
+    Text("live.date", guide_date.ready ? live_date_label.c_str() : "");
+    Text("guide.date", guide_date.ready ? guide_date_label.c_str() : "");
+    if (guide_date.ready && (guide_visible || ui_page == PageNone || recover_guide)) {
         // Each source GIF frame lasts 40 ms. A monotonic clock preserves its cadence even
         // when the host samples at a different rate.
         const auto elapsed = std::chrono::steady_clock::now().time_since_epoch();

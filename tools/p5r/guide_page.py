@@ -32,6 +32,7 @@ DIM = "#FFAAA0A5"
 GREY = "#FF3A3236"
 BAR_Y = 972
 GUIDE_PAGE_ID = 23
+GUIDE_RECOVERY_ROUTE = 90
 GUIDE_MIN_RUNTIME = 19  # Measures the full height of a wrapped label inside a scroll region.
 
 
@@ -181,6 +182,49 @@ def set_page_backgrounds(manifest: dict) -> None:
                 widget["color"] = BLACK
 
 
+def add_guide_session_routes(manifest: dict) -> None:
+    outputs = manifest.setdefault("module_outputs", [])
+    for name in ("save.loaded", "guide.recover", "guide.visible", "guide.date"):
+        if name not in outputs:
+            outputs.append(name)
+
+    # Game-data readiness can drop in movies, in dialogue gaps, and during transitions.
+    # Route 71 has no page bind and leaves the current page in place.
+    derived = manifest["derived"]
+    if not any(d["name"] == "ui.pb.game" for d in derived):
+        next(d for d in derived if d["name"] == "ui.pb.pg")["name"] = "ui.pb.game"
+    add_derived(
+        manifest, "ui.pb.pg",
+        expr=f"guide.recover ? {GUIDE_RECOVERY_ROUTE} : "
+             "(!save.loaded ? (oled.hold_page ? 71 : 10) : "
+             "(ui.pb.game == 10 ? 71 : ui.pb.game))",
+    )
+    # Keep an open Guide in place through story/field switches and dialogue choices. The
+    # binds arm again when leaving the Guide, so they won't override a manual page change.
+    auto_blocked = add_derived(manifest, "guide.auto_blocked",
+                               expr="guide.visible || oled.hold_page")
+    field_blocked = add_derived(manifest, "guide.field_auto_blocked",
+                                expr=f"{auto_blocked} || pdrv.busy")
+    page_binds = manifest["page_binds"]
+    page_binds[:] = [
+        b for b in page_binds
+        if not (b.get("point") == "ui.pb.pg" and b.get("equals") == GUIDE_RECOVERY_ROUTE)
+    ]
+    for bind in page_binds:
+        if bind.get("point") != "ui.pb.pg":
+            continue
+        if bind.get("equals") == 10:
+            bind.pop("ready_bind", None)
+        elif bind.get("equals") == 20:
+            bind["ready_bind"] = f"!{field_blocked}"
+        elif bind.get("equals") in {40, 70}:
+            bind["ready_bind"] = f"!{auto_blocked}"
+    page_binds.append({
+        "point": "ui.pb.pg", "equals": GUIDE_RECOVERY_ROUTE,
+        "when_equal": {"page": "guide", "transition": "fade", "duration_ms": 250},
+    })
+
+
 def add_oled_protection(manifest: dict, root: Path) -> None:
     active, message, hold_page = "oled.active", "oled.message", "oled.hold_page"
     elapsed = "oled.elapsed_ms"
@@ -199,6 +243,10 @@ def add_oled_protection(manifest: dict, root: Path) -> None:
         "!ui.pb.lost": add_derived(manifest, "oled.menu_blocked", expr=f"ui.pb.lost || {hold_page}"),
     }
     for bind in manifest["page_binds"]:
+        # These routes already account for OLED in the point value. Keep their edge detectors
+        # armed through protection so a save loaded under the overlay can open the Guide on tap.
+        if bind.get("point") == "ui.pb.pg" and bind.get("equals") in {10, GUIDE_RECOVERY_ROUTE}:
+            continue
         ready = bind.get("ready_bind")
         if ready in blocked:
             bind["ready_bind"] = f"!{blocked[ready]}"
@@ -416,7 +464,7 @@ def main() -> None:
         image(banner_src, [0, 24, 760, 92], color=RED),
         label(36, 53, "GUIDE", 7),
         label(1208, 41, "PERFECT SCHEDULE", 5, RED, align="right"),
-        label(1208, 78, bind_text="live.date", scale=6, align="right", need_bind="date.ready"),
+        label(1208, 78, bind_text="guide.date", scale=6, align="right", need_bind="date.ready"),
         label(40, 146, scale=7, text_bind=date_key, text_map=dates, need_bind="date.ready"),
         box([618, 215, 4, 674], "#FF574C53", need_bind=both_view),
     ]
@@ -513,6 +561,7 @@ def main() -> None:
     pages.append({"id": "guide", "title": "GUIDE", "scrolls": scrolls, "widgets": guide})
     manifest["pages"] = pages
     set_page_backgrounds(manifest)
+    add_guide_session_routes(manifest)
     add_oled_protection(manifest, root)
     arrow_source = PACKAGE / "dualscreen" / SCROLL_ARROW
     arrow_target = root / SCROLL_ARROW

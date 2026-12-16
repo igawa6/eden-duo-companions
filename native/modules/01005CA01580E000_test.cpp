@@ -63,6 +63,7 @@ struct Host {
     std::map<std::string, int64_t> nums;
     std::map<std::string, double> floats;
     std::map<std::string, std::string> texts;
+    std::string companion_page;
     U base = 0x80400000, units = 0x226ee60, money = 0x22725cc, date = 0x22162c8, scene = 0x22c9160;
     U task = 0x90000000, ctx = 0x90000100, dateptr = 0x90000200;
     U fieldtask = 0x90001000, fieldctx = 0x90002000;
@@ -2519,17 +2520,107 @@ void CheckOledTimer() {
     check(oled.Active() && oled.Elapsed() == 0ms, "OLED starts again at one minute");
 }
 
+void CheckGuideSession(const EdenDsmodModuleApi& module) {
+    Host h;
+    h.api.read_romfs = nullptr;
+    h.api.get_text = [](void* data, const char* key) -> const char* {
+        return std::strcmp(key, "__page") == 0
+                   ? static_cast<Host*>(data)->companion_page.c_str()
+                   : nullptr;
+    };
+    h.companion_page = "waiting";
+    h.put(h.ctx + 4, int32_t(1));
+    auto* reader = module.create(&h.api, "{}");
+    check(reader, "create Guide reader");
+    const auto sample = [&] {
+        h.party_reads = 0;
+        module.sample(reader, &h.api);
+    };
+    sample();
+    check(!h.nums.at("save.loaded") && !h.nums.at("date.ready"), "title clears loaded save and date");
+
+    h.put(h.ctx + 4, int32_t(7));
+    sample();
+    check(h.nums.at("save.loaded") && !h.nums.at("live.ready") && h.nums.at("date.ready"),
+          "save can load into a story scene without a message");
+    check(!h.nums.at("guide.recover"), "Guide route publishes a baseline");
+    sample();
+    check(h.nums.at("guide.recover"), "loaded save takes waiting page to Guide");
+
+    h.companion_page = "guide";
+    constexpr U message = 0x90004000;
+    h.put(h.base + 0x1eacf38, int32_t(30));
+    h.put(h.base + 0x231a820 + 30 * 0x40, message);
+    h.put(message + 0x38, U(0x90009000));
+    h.put(message + 0x40, int8_t(1));
+    h.put(h.base + h.date, U(0));
+    sample();
+    check(h.nums.at("guide.visible") && h.nums.at("dialogue.ready") &&
+              h.nums.at("date.ready") && h.texts.at("guide.date") == "5/13 FRI  EVENING",
+          "Guide keeps its last date during dialogue with an unreadable date");
+    h.put(h.base + h.date, h.dateptr);
+    h.put(message + 0x40, int8_t(0));
+
+    h.put(h.ctx + 4, int32_t(9));
+    sample();
+    check(h.nums.at("save.loaded") && h.nums.at("guide.visible") && !h.nums.at("guide.recover") &&
+              h.nums.at("date.phase") == 5 && h.texts.at("guide.date") == "5/13 FRI  EVENING",
+          "cutscene preserves Guide and its date");
+    h.put(h.ctx + 4, int32_t(7));
+    h.put(h.dateptr + 2, uint8_t(6));
+    sample();
+    check(h.texts.at("guide.date") == "5/13 FRI  EVENING" &&
+              h.texts.at("live.date") == "5/13 FRI  Late Night",
+          "time changes within Evening leave Guide text in place");
+    h.put(h.ctx, uint32_t(1));
+    h.put(h.dateptr + 2, uint8_t(3));
+    sample();
+    check(h.nums.at("date.phase") == 6, "Guide ignores a date sampled during an unfinished scene");
+    h.put(h.ctx, uint32_t(0));
+    sample();
+    check(h.nums.at("date.phase") == 3 && h.texts.at("guide.date") == "5/13 FRI  DAY",
+          "Guide refreshes when Day begins between story messages");
+    h.put(h.dateptr + 2, uint8_t(5));
+    sample();
+    check(h.texts.at("guide.date") == "5/13 FRI  EVENING", "Guide refreshes when Evening begins");
+    h.put(h.dateptr, uint16_t(43));
+    sample();
+    check(h.nums.at("date.day") == 14 && h.texts.at("guide.date") == "5/14 SAT  EVENING",
+          "Guide refreshes on a new date");
+    h.companion_page = "live";
+    sample();
+    check(!h.nums.at("guide.visible"), "leaving the Guide re-enables automatic navigation");
+    h.put(h.ctx + 4, int32_t(1));
+    sample();
+    check(!h.nums.at("save.loaded") && !h.nums.at("date.ready"), "return to title clears Guide state");
+    module.destroy(reader);
+
+    h.reset();
+    h.api.get_text = nullptr;
+    reader = module.create(&h.api, "{}");
+    check(reader, "create Guide reader with old host");
+    sample();
+    check(!h.nums.at("guide.recover"), "old host arms the Guide route on a cold save");
+    sample();
+    check(h.nums.at("guide.recover"), "old host opens Guide on the next sample");
+    sample();
+    check(!h.nums.at("guide.recover"), "old host Guide entry is a single edge");
+    module.destroy(reader);
+    std::cout << "PASS Guide save routing\n";
+}
+
 int main() {
     CheckOledTimer();
+    const auto* m =
+        eden_dsmod_get_module(EDEN_DSMOD_MODULE_ABI_VERSION, EDEN_DSMOD_MODULE_ABI_HASH);
+    check(m, "export");
+    CheckGuideSession(*m);
     // The game-text checks read the player's own romfs (P5R_ROMFS); without one the test is
     // skipped (exit code 77 = CTest SKIP_RETURN_CODE).
     if (!std::ifstream{RomfsRoot() + "/CPK/ALL_USEU.CPK"}) {
         std::cout << "SKIP p5r reader tests: set P5R_ROMFS to a romfs dump (CPK/ALL_USEU.CPK)\n";
         return 77;
     }
-    const auto* m =
-        eden_dsmod_get_module(EDEN_DSMOD_MODULE_ABI_VERSION, EDEN_DSMOD_MODULE_ABI_HASH);
-    check(m, "export");
     check(!eden_dsmod_get_module(99, EDEN_DSMOD_MODULE_ABI_HASH), "wrong ABI");
     check(!m->supports_build("708BCACA873EA32B"), "wrong BID");
     Host h;
@@ -3181,8 +3272,8 @@ int main() {
     h.put(h.ctx + 4, int32_t(3));
     sample();
     check(!h.nums["live.ready"] && !h.nums["live.money"] && !h.nums["party.0.present"] &&
-              h.texts["live.date"].empty(),
-          "loading clears previous");
+              h.nums["date.ready"],
+          "loading clears live data and keeps the calendar");
     h.put(h.ctx + 4, int32_t(4));
     h.put(h.ctx, uint32_t(1));
     sample();
@@ -3198,7 +3289,8 @@ int main() {
     h.put(h.base + h.units + 0x1ce2, uint16_t(2));
     h.put(h.dateptr + 2, uint8_t(99));
     sample();
-    check(h.nums["live.ready"] && !h.nums["date.ready"], "invalid date isolated");
+    check(h.nums["live.ready"] && h.nums["date.ready"] && h.nums["date.phase"] == 5,
+          "invalid date preserves the last valid calendar");
     h.put(h.dateptr + 2, uint8_t(5));
     h.put(h.base + h.scene, U(-0x40));
     sample();
