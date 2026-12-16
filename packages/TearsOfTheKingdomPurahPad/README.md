@@ -1,7 +1,9 @@
 # The Legend of Zelda: Tears of the Kingdom Purah Pad
 
 Title `0100F2C0115B6000`, supported game versions **1.2.0** (`6F32C68DD3BC7D77`) and **1.4.3** (`277178B7DBA1B6D4`). Other game versions (**1.0.0 – 1.1.2**, **1.2.1**) are refused and the companion says so. Players on game versions 1.0.0 to 1.1.2 should keep Purah Pad `1.0.0-sickops`; this update no longer supports those versions.
-Companion `1.0.0-sickops.2` for Eden Duo (`min_runtime: 22` or newer) and Peanuts Native.
+Companion `1.0.0-sickops.3` for Eden Duo (`min_runtime: 22` or newer) and Peanuts Native.
+
+Eden Duo 1.4.2 adds the optional 1440×1080 layout on wide panes alongside the default 1240×1080 layout.
 
 > **This companion changes your game.** Equip, fuse, pouch edits, meals/elixirs and fast travel act directly on the running game. On both supported versions (1.2.0 and 1.4.3) it also patches the game's code when the game loads (a small helper for hold, fuse, Purah Sensor+, and Zonai capsule actions), and for some actions it presses buttons for you. Keep a backup of your save.
 
