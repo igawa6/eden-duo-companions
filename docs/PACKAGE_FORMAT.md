@@ -234,7 +234,7 @@ Names that binds, derived values and `$refs` can use:
 
 Every widget inside the card rises 10 px and fades in over 267 ms when `mo.card` turns on. This is one entry instead of an `anim` on each widget.
 
-On the alternate canvas (since runtime 27). When the manifest's `canvas_alt` is the active canvas, members draw at their `rect_alt`, which can lie outside `box`. The group then uses the entry's `box_alt` `[x, y, w, h]` if it has a sized one. Without it, the group box is `box` grown to hold every sized member's current rect, so no sized member is clipped; an unsized label that moves is not measured, so give `box_alt` for a group with one. `dist` grows whichever box is used, as on the default canvas. Membership does not change on a canvas switch: it is picked once from `rect` and `box`. The box is worked out again on every canvas switch.
+On the alternate canvas (since runtime 27). When the manifest's `canvas_alt` is the active canvas, members draw at their `rect_alt`, which can lie outside `box`. The group then uses the entry's `box_alt` `[x, y, w, h]` if it has a sized one. Without it, the group box is `box` grown to hold every sized member's current rect, so no sized member is clipped; an unsized label that moves is not measured, so give `box_alt` for a group with one. `dist` grows whichever box is used, as on the default canvas. Membership does not change on a canvas switch: members are picked once, by their default-canvas `rect` against `box`, never by `rect_alt`. The box is worked out again on every canvas switch.
 
 ```json
 "anim_groups": [
