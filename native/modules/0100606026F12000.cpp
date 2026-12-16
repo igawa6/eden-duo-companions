@@ -52,7 +52,10 @@ constexpr double kIslandSizes[] = {1024, 724, 512, 362, 256, 181};
 // there, so a view as wide as the widget stays on the picture.
 constexpr int kTownPad = 904;
 constexpr int kIslandClasses = 6, kIslandsPerClass = 12, kMaxIcons = 64, kMaxGoals = 16;  // (the manifest's MAX_GOALS)
-constexpr int kMaxMarks = 64;  // the world map's places (the manifest's MAX_MARKS)
+constexpr int kMaxMarks = 128;  // the world map's places (the manifest's MAX_MARKS): the game's own, then the catalog's (spoilers)
+// What the player asked the map to show beyond what the game has shown them (ffr_pages.h kSpoilerRows: a persisted flag each)
+constexpr unsigned kRevealPlaces = 1u << 0;  // the places the game does not show yet (Landmark::known false)
+constexpr int kMaxSpoilNames = 24;  // their name tags at once (those in view nearest its centre: see the marks' publishing)
 constexpr int kMaxDots = 256;  // a town's people to talk to (the manifest's MAX_DOTS; the host draws up to 4096 of a group)
 constexpr int kMaxDwellings = 24;  // the world map's spots: dwellings, marked points, doors, the airship (the manifest's MAX_DWELLINGS)
 constexpr double kAreaSizes[] = {1024, 512, 256};  // the area circles' world sizes (the manifest's AREA_SIZES)
@@ -141,8 +144,9 @@ void GoalsInto(MapFrame& f, const std::vector<ffr::MapState::Goal>& goals) {  //
     }
 }
 
-void MarksInto(MapFrame& f, const ffr::MapState& m) {  // the world map's places
+void MarksInto(MapFrame& f, const ffr::MapState& m, unsigned reveal) {  // the world map's places (the others, too, when asked)
     for (auto& l : m.landmarks) {
+        if (!l.known && !(reveal & kRevealPlaces)) continue;
         const double x = f.X(l.x), y = f.Y(l.y);
         if (x < 0 || y < 0 || x > f.n || y > f.n || int(f.marks.size()) >= kMaxMarks) continue;
         f.marks.push_back({x, y, ""});
@@ -175,12 +179,12 @@ void AreasInto(MapFrame& f, const ffr::MapState& m) {
     }
 }
 
-MapFrame Frame(const ffr::MapState& m) {
+MapFrame Frame(const ffr::MapState& m, unsigned reveal = 0) {
     MapFrame f;
     if (!m.valid) return f;
     if (m.world) {
         if (!WorldInto(f, m.islands)) return f;
-        MarksInto(f, m);
+        MarksInto(f, m, reveal);
         DwellingsInto(f, m);
         AreasInto(f, m);
         // The default view follows the player (Sample), about as close as the game's own map opens
@@ -253,11 +257,11 @@ MapFrame Frame(const ffr::MapState& m) {
 
 // The world map seen from a town or dungeon (the scope switch): its islands and places, read in any map. On the world map, the
 // frame itself.
-MapFrame WorldFrame(const ffr::MapState& m) {
-    if (m.world) return Frame(m);
+MapFrame WorldFrame(const ffr::MapState& m, unsigned reveal = 0) {
+    if (m.world) return Frame(m, reveal);
     MapFrame f;
     if (!m.valid || !WorldInto(f, m.world_islands)) return MapFrame{};
-    MarksInto(f, m);
+    MarksInto(f, m, reveal);
     DwellingsInto(f, m);
     GoalsInto(f, m.world_goals);  // the quests' places out in the world, the tracked one's among them
     return f;
@@ -402,6 +406,8 @@ struct Instance {
     MapFrame wframe;            // the world map for the scope switch (in a town or dungeon), the frame itself on the world map
     bool world_view = false;    // World chosen on the scope switch in a town or dungeon
     int card = -1;              // the place whose card shows at the foot of the world map (map id), -1 none
+    unsigned reveal = 0;        // the spoilers the player turned on (kReveal*: the persisted flags of ffr_pages.h kSpoilerRows)
+    bool spoil_open = false;    // the Spoilers panel is open
     // The world map's cursor: in the middle of the map while the player looks around (drags or pinches), it snaps onto the
     // nearest place within kSnapPx, as the game's own world-map cursor does, and opens that place's card (snap_card: the card is
     // the cursor's, so it closes again when the cursor moves off). snap_t / snap_dx, snap_dy: when it snapped and from where (px
@@ -636,6 +642,14 @@ void StepDrive(Instance* in) {
 // English from the game's localization files
 std::string PlaceName(const Instance* in, const ffr::Landmark& l) {
     return !l.name.empty() ? l.name : in->assets.English(l.name_ns, l.name_src);
+}
+
+// What a place is, for its card: by the game's map type, where the monsters' caves and the Sanctums share the shrines' type (4),
+// told apart by their names
+const char* PlaceKind(const ffr::Landmark& l, const std::string& name) {
+    if (l.type == 4 && name.find("Cave") != std::string::npos) return "Cave";
+    if (l.type == 4 && name.rfind("Sanctum", 0) == 0) return "Sanctum";
+    return l.type == 0 ? "Town" : l.type == 1 ? "Dungeon" : l.type == 4 ? "Shrine" : l.type == 2 ? "Field" : "Place";
 }
 
 // One step of a fast travel (state_mu held); every tick while one runs, after the battle drive (never both: no travel in a battle).
@@ -1183,8 +1197,8 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         v.map_ok = MapAvailable(in, s);
         if (!v.map_ok && v.tab == ffr::kTabMap) v.tab = ffr::kTabParty, v.member = -1, in->map_fallback = true;
         if (v.map_ok && in->map_fallback && v.tab == ffr::kTabParty && v.member < 0) v.tab = ffr::kTabMap, in->map_fallback = false;
-        in->frame = Frame(s.map);
-        in->wframe = WorldFrame(s.map);
+        in->frame = Frame(s.map, in->reveal);
+        in->wframe = WorldFrame(s.map, in->reveal);
         if (in->frame.mode == 1) {
             std::lock_guard<std::mutex> lk(in->caps_mu);
             const std::string k = in->frame.base.substr(std::strlen(kKeys));
@@ -1229,6 +1243,15 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         // the map's two switches (persisted flags too, off unless turned on)
         in->view.hide_quests = host->get_i64 && host->get_i64(host->userdata, "@flag:ffr.hide_quests", 0) != 0;
         in->view.hide_interactive = host->get_i64 && host->get_i64(host->userdata, "@flag:ffr.hide_interactive", 0) != 0;
+        // the spoilers the player turned on (persisted flags too, all off unless turned on); a change rebuilds the map at once
+        unsigned reveal = 0;
+        for (const ffr::SpoilerRow& r : ffr::kSpoilerRows)
+            if (host->get_i64 && host->get_i64(host->userdata, (std::string("@flag:") + r.flag).c_str(), 0) != 0) reveal |= r.bit;
+        if (reveal != in->reveal) {
+            in->reveal = reveal;
+            in->frame = Frame(in->state.map, reveal), in->wframe = WorldFrame(in->state.map, reveal);
+            ++in->map_serial;
+        }
     }
     StepDrive(in);
     if (in->helper.Bound()) {  // the guest helper ticks with the game: its heartbeat says it runs
@@ -1401,21 +1424,38 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
                 const int id = f.mark_ids[i];
                 const ffr::Landmark* l = nullptr;
                 for (auto& x : ms.landmarks) if (x.map_id == id) l = &x;
-                const char st = l && here && l->map_id == here->map_id ? 'h' : l && l->CanTravel() ? 't' : 'd';
+                // (u: a place the game does not show yet, shown as a spoiler)
+                const char st = l && here && l->map_id == here->map_id ? 'h' : l && l->CanTravel() ? 't' : l && !l->known ? 'u' : 'd';
                 // the game's icon (DA_MapIconBinding): by map id first (the colosseum, 2016; the castles and the five towns
                 // with their own tags all use the town's picture), then by map type (1 cave, 4 shrine, else town)
                 const bool colosseum = l && std::find(l->ids.begin(), l->ids.end(), 2016) != l->ids.end();
-                const char ic = colosseum ? 'o' : l && l->type == 1 ? 'c' : l && l->type == 4 ? 's' : 't';
+                const bool cave = l && (l->type == 1 || std::strcmp(PlaceKind(*l, PlaceName(in, *l)), "Cave") == 0);
+                const char ic = colosseum ? 'o' : cave ? 'c' : l && l->type == 4 ? 's' : 't';
                 marks[i].src = std::string(kKeys) + "lm:" + st + (id == in->card ? "1" : "0") + ic;
             }
-            // each place's name in a tag under its pin, coloured like the pin (an unnamed place gets none)
+            // each place's name in a tag under its pin, coloured like the pin (an unnamed place gets none). A spoiler's tag only in
+            // view, and only the kMaxSpoilNames nearest the view's centre: each tag is a large picture, and the host holds 64 MiB of
+            // them (past that it drops pictures in use, the islands' too, and the map flickers)
             std::vector<MapFrame::Pin> names = f.marks;
+            std::vector<std::pair<double, size_t>> spoil_names;  // (distance from the view's centre, mark)
+            const bool view_known = std::isfinite(mcx) && std::isfinite(mcy) && std::isfinite(ppw) && ppw > 0;
             for (size_t i = 0; i < names.size(); ++i) {
                 const ffr::Landmark* l = nullptr;
                 for (auto& x : ms.landmarks) if (x.map_id == f.mark_ids[i]) l = &x;
                 const char st = marks[i].src.size() > std::strlen(kKeys) + 3 ? marks[i].src[std::strlen(kKeys) + 3] : 'd';
                 const std::string nm = l ? PlaceName(in, *l) : std::string();
                 names[i].src = nm.empty() ? std::string() : std::string(kKeys) + "lmn:" + st + ":" + nm;
+                if (st != 'u' || names[i].src.empty()) continue;
+                const double dx = (names[i].x - mcx) * ppw, dy = (names[i].y - mcy) * ppw;
+                if (view_known && std::fabs(dx) < ffr::kMapW / 2.0 + 120 && std::fabs(dy) < ffr::kMapH / 2.0 + 60) spoil_names.push_back({dx * dx + dy * dy, i});
+                names[i].src.clear();
+            }
+            std::sort(spoil_names.begin(), spoil_names.end());
+            for (size_t j = 0; j < spoil_names.size() && j < size_t(kMaxSpoilNames); ++j) {
+                const size_t i = spoil_names[j].second;
+                const ffr::Landmark* l = nullptr;
+                for (auto& x : ms.landmarks) if (x.map_id == f.mark_ids[i]) l = &x;
+                if (l) names[i].src = std::string(kKeys) + "lmn:u:" + PlaceName(in, *l);
             }
             pins(names, in->name_keys, "lmn", kMaxMarks);
             pins(marks, in->mark_keys, "lm", kMaxMarks);
@@ -1551,7 +1591,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
             host->publish_text(host->userdata, "ffr.map.back_src", (std::string(kKeys) + "back:" + place).c_str());
         }
         const ffr::Landmark* cl = nullptr;
-        for (auto& x : ms.landmarks) if (x.map_id == in->card) cl = &x;
+        for (auto& x : ms.landmarks) if (x.map_id == in->card && (x.known || (in->reveal & kRevealPlaces))) cl = &x;  // (a spoiler's: while shown)
         const bool card = on_map && f.mode == 2 && cl;
         const uint64_t now = NowMs();
         if (card && !in->travel.Busy() && now - in->ui_ms > 150) {  // is the player free in the field? (the button follows it)
@@ -1568,6 +1608,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
             else if (in->travel_failed > now && in->ui.Free()) st = 'F';
             else if (in->travel_refused) st = 'R';
             else if (here && here->map_id == cl->map_id) st = 'H';
+            else if (!cl->known) st = 'U';
             else if (!cl->visited) st = 'V';
             else if (ms.map_type == 1) st = 'D';
             else if (!in->ui.Free()) st = 'B';
@@ -1577,12 +1618,20 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         host->publish_i64(host->userdata, "ffr.map.card_go", card && (st == 'T' || st == 'F') && !in->travel.Busy());
         host->publish_i64(host->userdata, "ffr.map.card_cancel", card && st == 'O');
         if (card) {
-            const char* kind = cl->type == 0 ? "Town" : cl->type == 1 ? "Dungeon" : cl->type == 4 ? "Shrine" : cl->type == 2 ? "Field" : "Place";
+            const char* kind = PlaceKind(*cl, PlaceName(in, *cl));
             const char why = in->travel.Busy() ? in->travel.refused : in->travel_refused;
-            host->publish_text(host->userdata, "ffr.map.card_src", (std::string(kKeys) + "card:" + st + (st == 'R' ? std::string(1, why ? why : '?') : "") + ":" + kind + ":" + PlaceName(in, *cl)).c_str());
+            // the game's danger level for it: once visited, or as a spoiler
+            const int danger = cl->danger > 0 && (cl->visited || (in->reveal & kRevealPlaces)) ? cl->danger : -1;  // (a town's is 0: none)
+            host->publish_text(host->userdata, "ffr.map.card_src", (std::string(kKeys) + "card:" + st + (st == 'R' ? std::string(1, why ? why : '?') : "") + ":" + kind + ":" + std::to_string(danger) + ":" + PlaceName(in, *cl)).c_str());
         }
     }
     host->publish_i64(host->userdata, "ffr.map.toggles", on_map);
+    {  // the Spoilers switch (lit while any is on) and its panel
+        host->publish_i64(host->userdata, "ffr.map.spoil", on_map);
+        host->publish_i64(host->userdata, "ffr.map.spoil_open", on_map && in->spoil_open);
+        if (on_map) host->publish_text(host->userdata, "ffr.map.spoil_src", (std::string(kKeys) + "tog:s:" + (in->reveal ? "1" : "0")).c_str());
+        if (on_map && in->spoil_open) host->publish_text(host->userdata, "ffr.map.spoil_panel_src", (std::string(kKeys) + "spoil:" + std::to_string(in->reveal)).c_str());
+    }
     if (on_map) host->publish_text(host->userdata, "ffr.map.hide_quests_src", (std::string(kKeys) + "tog:q:" + (in->view.hide_quests ? "0" : "1")).c_str());
     if (on_map) host->publish_text(host->userdata, "ffr.map.hide_interactive_src", (std::string(kKeys) + "tog:i:" + (in->view.hide_interactive ? "0" : "1")).c_str());
     {  // the drawers: the monsters met on the map shown and their loot, each handle only with something in it; their rows a
@@ -1790,8 +1839,15 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         if (!on_map || (arg != 0 && arg != 1) || !full) return EDEN_DSMOD_FALSE;
         bool& open = arg == 0 ? v.drawer_monsters : v.drawer_loot;
         open = !open;
-        if (open) ++in->drawer_reset;  // (its list from the top)
+        if (open) ++in->drawer_reset, in->spoil_open = false;  // (its list from the top; the Spoilers panel makes way)
         Play(in, open ? kSndCursor : kSndCancel);
+    } else if (a == "spoil") {  // the Spoilers switch: its panel open or closed (the drawers make way)
+        const bool on_map = v.tab == ffr::kTabMap && v.map_ok && in->frame.mode;
+        if (!on_map) return EDEN_DSMOD_FALSE;
+        in->spoil_open = !in->spoil_open;
+        if (in->spoil_open) v.drawer_monsters = v.drawer_loot = false;
+        Play(in, in->spoil_open ? kSndCursor : kSndCancel);
+        ++in->map_serial;
     } else if (a == "mrow") {  // a monster's row in the drawer (the host names the row): the Bestiary card of the monster it showed
         if (v.tab != ffr::kTabMap || !v.drawer_monsters || arg < 0 || arg >= int64_t(in->drawer_ids.size())) return EDEN_DSMOD_FALSE;
         OpenBestiary(in, in->drawer_ids[size_t(arg)]);
@@ -2415,6 +2471,7 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
     // The world map's places, the scope switch, Back and the place card: the game's map palette (deep navy, its light blue
     // frame, gold for the player and what can be done)
     const ffr::Rgba kInk = ffr::C(0xFFF2F5F7), kNavy = ffr::C(0xFF101E28), kFrameBlue = ffr::C(0xFF5EC4E6), kDim = ffr::C(0xFF8A99A6);
+    const ffr::Rgba kSpoil = ffr::C(0xFFB2A5D4);  // a spoiler: a place the game does not show yet (lavender)
     auto pill = [](ffr::Canvas& c, float x, float y, float w, float h, ffr::Rgba col) {
         const float r = h / 2;
         c.Disc(x + r, y + r, r, col);
@@ -2438,12 +2495,12 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         const bool sel = k[4] == '1';
         const char icon = k.size() > 5 ? k[5] : 't';
         ffr::Canvas c(112, 112);
-        const ffr::Rgba ring = st == 'h' ? kGold : st == 't' ? kFrameBlue : kDim;
+        const ffr::Rgba ring = st == 'h' ? kGold : st == 't' ? kFrameBlue : st == 'u' ? kSpoil : kDim;
         if (sel) c.Disc(56, 56, 54, ffr::C(0xC0F2F5F7));
         c.Disc(56, 56, 46, ffr::C(0x90000000));
         c.Disc(56, 56, 42, ring);
-        c.Disc(56, 56, 36, st == 'd' ? ffr::C(0xFF1A2630) : kNavy);
-        if (const ffr::Image* ic = place_icon(icon)) c.Blit(*ic, 22, 22, 68, 68, st == 'd' ? 0.45f : 1.f);
+        c.Disc(56, 56, 36, st == 'd' || st == 'u' ? ffr::C(0xFF1A2630) : kNavy);
+        if (const ffr::Image* ic = place_icon(icon)) c.Blit(*ic, 22, 22, 68, 68, st == 'd' ? 0.45f : st == 'u' ? 0.7f : 1.f);
         else c.Disc(56, 56, 14, ring);
         return send(c);
     }
@@ -2455,7 +2512,7 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         const ffr::Font& f = in->assets.bold;
         const float px = 22, tw = std::min(float(n - 28), f.Measure(name, px));
         const float w = tw + 24, h = 32, x = (n - w) / 2, y = n / 2 + 34;
-        const ffr::Rgba ink = st == 'h' ? kGold : st == 't' ? kInk : kDim;
+        const ffr::Rgba ink = st == 'h' ? kGold : st == 't' ? kInk : st == 'u' ? kSpoil : kDim;
         pill(c, x - 2, y - 2, w + 4, h + 4, ffr::C(0x90000000));
         pill(c, x, y, w, h, ffr::C(0xE0101E28));
         c.Text(f, name, n / 2.f, y + 23, px, ink, ffr::Align::Center, float(n - 28));
@@ -2486,9 +2543,10 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         c.Text(in->assets.bold, "Back to " + field(k, 1), 80, 49, 30, kNavy, ffr::Align::Left, float(w - 104));
         return send(c);
     }
-    if (k.rfind("card:", 0) == 0) {  // card:<state>:<kind>:<name>: a place tapped on the world map, and its fast travel
+    if (k.rfind("card:", 0) == 0) {  // card:<state>:<kind>:<danger, -1 none>:<name>: a place tapped on the world map, and its fast travel
         const char st = k.size() > 5 ? k[5] : 'T';
-        const std::string kind = upto(field(k, 2)), name = field(k, 3).empty() ? kind : field(k, 3);
+        const std::string kind = upto(field(k, 2)), name = field(k, 4).empty() ? kind : field(k, 4);
+        const int danger = std::atoi(upto(field(k, 3)).c_str());
         const int w = 620, h = 124;
         ffr::Canvas c(w, h);
         c.Fill(0, 0, w, h, kFrameBlue);
@@ -2496,10 +2554,10 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         c.GradientV(2, 2, w - 4, h / 2, ffr::C(0xFF1B2C38), ffr::C(0xFF0E1A23));
         const bool here = st == 'H', can = st == 'T' || st == 'O' || st == 'R' || st == 'C' || st == 'F' || st == 'B' || st == 'D';
         const char why = st == 'R' && k.size() > 6 ? k[6] : '?';
-        const ffr::Rgba ring = here ? kGold : can ? kFrameBlue : kDim;
+        const ffr::Rgba ring = here ? kGold : can ? kFrameBlue : st == 'U' ? kSpoil : kDim;
         c.Disc(62, 62, 40, ring);
         c.Disc(62, 62, 34, kNavy);
-        if (const ffr::Image* ic = place_icon(kind == "Dungeon" ? 'c' : kind == "Shrine" ? 's' : 't')) c.Blit(*ic, 30, 30, 64, 64, can || here ? 1.f : 0.5f);
+        if (const ffr::Image* ic = place_icon(kind == "Dungeon" || kind == "Cave" ? 'c' : kind == "Shrine" || kind == "Sanctum" ? 's' : 't')) c.Blit(*ic, 30, 30, 64, 64, can || here ? 1.f : 0.5f);
         const ffr::Font& title = in->assets.title.ok() ? in->assets.title : in->assets.bold;
         const int bx = w - 216, bw = 200;  // the button (or the status) on the right
         const bool button = st == 'T' || st == 'F' || st == 'O';
@@ -2509,6 +2567,7 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         switch (st) {
         case 'H': sub += "  \xC2\xB7  You are here"; break;
         case 'V': sub += "  \xC2\xB7  Not visited yet"; break;
+        case 'U': sub += "  \xC2\xB7  Not found yet"; break;
         case 'O': sub = "Travelling\xE2\x80\xA6"; break;
         case 'R':
             sub = why == 'E' ? "Not now: a story event is under way" : why == 'L' ? "That place is closed for now"
@@ -2520,6 +2579,7 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         case 'D': sub = "Leave the dungeon to fast travel"; break;
         default: sub += "  \xC2\xB7  Fast travel"; break;
         }
+        if (danger >= 0 && (st == 'H' || st == 'V' || st == 'U' || st == 'T')) sub += "  \xC2\xB7  Danger " + std::to_string(danger);
         c.Text(in->assets.regular, sub, 118, 96, 25, st == 'R' || st == 'F' || st == 'B' || st == 'D' ? kGold : kDim, ffr::Align::Left, text_w);
         if (st == 'T' || st == 'F') {  // Fast Travel (again after a failure)
             pill(c, bx, 26, bw, 72, ffr::C(0xFF8A6A1E));
@@ -2581,6 +2641,9 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         return s && send(ffr::ItemRowPicture(k, *s, PageArt(in)));
     }
     if (k.rfind("rl:", 0) == 0) return send(ffr::RailPicture(k, PageArt(in)));    // a cell of its rail
+    if (k.rfind("tog:s:", 0) == 0 && k.size() == 7)  // tog:s:<any on>: the Spoilers switch (the game's map check icon)
+        return send(ffr::MapToggle(img("FFRS/Content/UI/Textures/Icon/MAP/ICON_MAP_L_Check.uasset"), "Spoilers", k[6] == '1', in->assets.bold));
+    if (k.rfind("spoil:", 0) == 0) return send(ffr::SpoilerPanel(unsigned(std::strtoul(k.c_str() + 6, nullptr, 10)), PageArt(in)));
     if (k.rfind("tog:", 0) == 0 && k.size() == 7) {  // tog:<q|i>:<shown>: a map switch, Quests (the game's book) or Interactive (its shop), lit while its group shows
         const bool q = k[4] == 'q';
         const ffr::Image* icon = img(q ? "FFRS/Content/UI/Textures/Icon/Menu/ICON_Item_Book.uasset" : "FFRS/Content/UI/Textures/Icon/MAP/ICON_MAP_L_Shop.uasset");

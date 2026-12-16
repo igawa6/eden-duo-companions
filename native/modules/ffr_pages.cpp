@@ -1345,6 +1345,30 @@ Canvas MapToggle(const Image* icon, const char* name, bool on, const Font& f) {
     return c;
 }
 
+Canvas SpoilerPanel(unsigned on, const Art& a) {
+    Canvas c(kSpoilW, kSpoilH);
+    c.Fill(0, 0, kSpoilW, kSpoilH, C(0xF40E1A23));
+    c.Frame(0, 0, kSpoilW, kSpoilH, 2, kLine);
+    if (!a.bold || !a.regular) return c;
+    c.Text(*a.bold, "Spoilers", 24, 44, 30, kGold, Align::Left, kSpoilW - 48);
+    c.Text(*a.regular, "Off: only what the game has shown you", 24, 74, 19, kInkDim, Align::Left, kSpoilW - 48);
+    for (int i = 0; i < kSpoilRows; ++i) {
+        const SpoilerRow& r = kSpoilerRows[i];
+        const int y = kSpoilHeadH + i * kSpoilRowH;
+        const bool lit = (on & r.bit) != 0;
+        c.Fill(16, y, kSpoilW - 32, 1, kLineDim);
+        c.Text(*a.bold, r.name, 24, y + 42, 26, lit ? kInk : kInkDim, Align::Left, kSpoilW - 160);
+        c.Text(*a.regular, r.what, 24, y + 74, 19, kInkDim, Align::Left, kSpoilW - 160);
+        // its switch: a track with a knob, gold and to the right when on
+        const float sw = 88, sh = 44, sx = kSpoilW - 24 - sw, sy = y + (kSpoilRowH - sh) / 2, rr = sh / 2;
+        const Rgba track = lit ? kGold : C(0xFF2A3A46);
+        c.Disc(sx + rr, sy + rr, rr, track), c.Disc(sx + sw - rr, sy + rr, rr, track);
+        c.Fill(int(sx + rr), int(sy), int(sw - 2 * rr), int(sh), track);
+        c.Disc(lit ? sx + sw - rr : sx + rr, sy + rr, rr - 5, lit ? kNavy : kInkDim);
+    }
+    return c;
+}
+
 Canvas DrawerHandle(const Image* icon, bool left, bool open) {
     Canvas c(kHandleW, kHandleH);
     c.Fill(0, 0, kHandleW, kHandleH, C(0xF00E1A23));

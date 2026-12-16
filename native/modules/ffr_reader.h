@@ -267,11 +267,14 @@ struct Island {
     double wx = 0, wy = 0, bw = 0, bh = 0;
 };
 
-// A place the world map shows (CPP_UI_WldMapSubsystem.FldObjDataMap: the known ones), in land coordinates.
+// A place the world map shows (CPP_UI_WldMapSubsystem.FldObjDataMap: the known ones), in land coordinates. Besides those, every
+// other entrance of the game's own landmark catalog (known false): the module shows them only when the player asks for spoilers.
 struct Landmark {
     int key = 0, map_id = 0;  // the field object's id, the map it leads to (RelatedMapId)
     double x = 0, y = 0;
+    bool known = true;        // the game itself shows this place now (its world map's table, or a known map of its catalog row)
     bool visited = false;     // SaveData_PerMap.bIsVisited
+    int danger = -1;          // MAP_DATA's danger level (the level the game suggests for it), -1 not known
     int type = -1;            // MAP_DATA.MapType (eMapType: 0 town, 1 dungeon, 2 field, 3 underworld, 4 shrine)
     int landing = -1;         // StaticFieldObjectData.LandingPointId (known once the world map's own table is filled)
     std::string name;
@@ -798,6 +801,17 @@ private:
     std::vector<int> Mates(int id);  // the maps that are the same place: its group or same-map id
     int last_here_ = -1;  // the last place found for the player (map id): kept inside a building or a dungeon floor without one
     Obj lm_list_;          // DA_LandmarkList (always loaded): the places when the world map's own table is empty
+    // Every entrance in the game's landmark data (static, read once per list or asset): DA_LandmarkList's rows and each loaded
+    // DA_MapLandmark (one row each). The places the game does not show yet come from these.
+    struct CatalogRow {
+        int key = 0;
+        std::vector<int> ids;  // its map ids (story variants)
+        double x = 0, y = 0;   // world axes
+    };
+    bool ReadCatalogRow(uint64_t entry, CatalogRow& row);
+    void CacheLandmarkAsset(uint64_t asset);
+    uint64_t catalog_src_ = 0;
+    std::vector<CatalogRow> catalog_, landmark_assets_;
     const MapRow& MapInfo(int id);  // the game's map table row (MAP_DATA), cached once found
     std::unordered_map<int, MapRow> map_rows_;
     Obj wld_sub_, wld_vm_, wld_list_, dialogs_, main_vm_;  // (main_vm_: CPP_VM_MainMenu)

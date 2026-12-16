@@ -194,6 +194,15 @@
    "kind": "flag",
    "flag": "ffr.hide_interactive"
   },
+  "spoil": {
+   "kind": "module",
+   "action": "spoil",
+   "argument": 0
+  },
+  "reveal_places": {
+   "kind": "flag",
+   "flag": "ffr.reveal_places"
+  },
   "btap": {
    "kind": "module",
    "action": "btap",
@@ -476,12 +485,14 @@
  "flags": {
   "ffr.turn_view": 0,
   "ffr.hide_quests": 0,
-  "ffr.hide_interactive": 0
+  "ffr.hide_interactive": 0,
+  "ffr.reveal_places": 0
  },
  "persist_flags": [
   "ffr.turn_view",
   "ffr.hide_quests",
-  "ffr.hide_interactive"
+  "ffr.hide_interactive",
+  "ffr.reveal_places"
  ],
  "enforce_gate": {
   "point": "ffr.drv.pending",
@@ -804,7 +815,7 @@
      },
      {
       "group": "lmn",
-      "count": 64,
+      "count": 128,
       "x": "ffr.map.lmn{i}.x",
       "y": "ffr.map.lmn{i}.y",
       "icon_src_bind": "ffr.map.lmn{i}.src",
@@ -812,7 +823,7 @@
      },
      {
       "group": "lm",
-      "count": 64,
+      "count": 128,
       "x": "ffr.map.lm{i}.x",
       "y": "ffr.map.lm{i}.y",
       "icon_src_bind": "ffr.map.lm{i}.src",
@@ -1697,6 +1708,66 @@
      "color": "#00000000",
      "on_tap": "hide_interactive",
      "need_bind": "ffr.map.toggles",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1008,
+      144,
+      88,
+      88
+     ],
+     "src_bind": "ffr.map.spoil_src",
+     "need_bind": "ffr.map.spoil"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1002,
+      138,
+      98,
+      100
+     ],
+     "color": "#00000000",
+     "on_tap": "spoil",
+     "need_bind": "ffr.map.spoil",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      596,
+      242,
+      500,
+      196
+     ],
+     "src_bind": "ffr.map.spoil_panel_src",
+     "need_bind": "ffr.map.spoil_open"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      596,
+      242,
+      500,
+      196
+     ],
+     "color": "#00000000",
+     "need_bind": "ffr.map.spoil_open",
+     "input_block": true
+    },
+    {
+     "type": "rect",
+     "rect": [
+      596,
+      330,
+      500,
+      96
+     ],
+     "color": "#00000000",
+     "on_tap": "reveal_places",
+     "need_bind": "ffr.map.spoil_open",
      "haptic": "light"
     },
     {
