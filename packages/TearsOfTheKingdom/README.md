@@ -1,11 +1,13 @@
 # The Legend of Zelda: Tears of the Kingdom companion
 
 Title `0100F2C0115B6000`, game version 1.4.3 (update v720896), main NSO build id
-`277178b7dba1b6d4949a84778d4abc58` (package gate: first 8 bytes `277178B7DBA1B6D4`). Companion 1.0.0, runtime 22 or
+`277178b7dba1b6d4949a84778d4abc58` (package gate: first 8 bytes `277178B7DBA1B6D4`). Companion 1.0.1, runtime 22 or
 newer. On any other game version the module does not load, nothing is read, and every page shows
 "Requires game version 1.4.3".
 
 A read-only companion in the game's own look. It reads the running game and never changes it.
+
+Eden Duo 1.4.2 adds the optional 1440×1080 layout on wide panes alongside the default 1240×1080 layout.
 
 * **Status**: the place (Sky, Surface or Depths) and Link's position, rupees and poes, hearts as heart icons in quarters
   (bonus hearts yellow, gloom hearts purple) with the number, stamina wheels, battery, the equipped weapon, bow, shield
