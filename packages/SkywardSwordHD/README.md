@@ -3,7 +3,7 @@
 Title `01002DA013484000`, game version 1.0.1 (update v65536, main build
 `5441AF3C89F97E1D25A8CCF14C742BF82336D8A8`). Requires Eden Duo 1.3.3 or newer (runtime 23). The
 module refuses other builds; the companion displays an unsupported-build message. Current package:
-`1.0.0`.
+`1.0.1`.
 
 The eight pages cover:
 

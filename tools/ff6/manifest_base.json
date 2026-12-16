@@ -1,0 +1,694 @@
+{
+  "format": 1,
+  "title_id": "0100AA001415E000",
+  "name": "FINAL FANTASY VI dual screen",
+  "min_runtime": 25,
+  "requires_module": true,
+  "load_plan": "guest/<build>/load-plan.json",
+  "module": {
+    "abi": 1,
+    "build_ids": [
+      "E77331AA7883B588"
+    ],
+    "texture_readback": true
+  },
+  "_about": "FINAL FANTASY VI (Pixel Remaster) dual-screen companion 0.8.0: place, party with HP/MP bars and status effects, quick buttons, reference lists (items, key items, espers, each party member's magic) on a Lists page, a records and settings page (with a choice of colour theme: Charcoal, Classic blue, Parchment), a Map page (the game's field minimap, read back from the GPU, with an arrow for the party, pointing the way it faces) and a battle page (enemies, party, ATB gauges) that the screen switches to by itself while a fight runs. Values come from the native module (read only). One option changes the game: \"Hide battle menu on top\" (off by default; a guest helper in the package's load plan keeps the game's own battle menu windows invisible on the first screen while it is on). The font is Fira Sans (SIL OFL 1.1), see LICENSE-FiraSans.txt.",
+  "_note_nav": "nav.toggle must be a chord of two or more buttons; Minus+ZR is used because L3 and R3 belong to the game's field controls.",
+  "canvas_w": 1240,
+  "canvas_h": 1080,
+  "background": "#FF060C2A",
+  "font": "file:ff6_font.mfnt",
+  "font_atlas": "file:ff6_font.png",
+  "nav": {
+    "toggle": "Minus+ZR",
+    "color": "#FFFFD35A",
+    "frame": 3,
+    "haptic": "light"
+  },
+  "haptics": {
+    "enabled": true,
+    "respect_system": true,
+    "tap": "light"
+  },
+  "tables": {
+    "row": [
+      "",
+      "Front",
+      "Back"
+    ]
+  },
+  "actions": {
+    "q.menu": {
+      "kind": "button",
+      "button": "X",
+      "frames": 6,
+      "haptic": "click"
+    },
+    "q.map": {
+      "kind": "button",
+      "button": "Y",
+      "frames": 6,
+      "haptic": "click"
+    },
+    "q.enc": {
+      "kind": "button",
+      "button": "R3",
+      "frames": 6,
+      "haptic": "click"
+    },
+    "q.auto": {
+      "kind": "button",
+      "button": "Y",
+      "frames": 6,
+      "haptic": "click"
+    },
+    "go.records": {
+      "kind": "page",
+      "transition": "fade",
+      "duration_ms": 150,
+      "haptic": "click",
+      "page": "records"
+    },
+    "go.status": {
+      "kind": "page",
+      "transition": "fade",
+      "duration_ms": 150,
+      "haptic": "click",
+      "page": "status"
+    },
+    "bc_cmd_0": {
+      "kind": "module",
+      "action": "bc_cmd",
+      "argument": 0
+    },
+    "bc_cmd_1": {
+      "kind": "module",
+      "action": "bc_cmd",
+      "argument": 1
+    },
+    "bc_cmd_2": {
+      "kind": "module",
+      "action": "bc_cmd",
+      "argument": 2
+    },
+    "bc_cmd_3": {
+      "kind": "module",
+      "action": "bc_cmd",
+      "argument": 3
+    },
+    "bc_cmd_4": {
+      "kind": "module",
+      "action": "bc_cmd",
+      "argument": 4
+    },
+    "bc_cmd_5": {
+      "kind": "module",
+      "action": "bc_cmd",
+      "argument": 5
+    },
+    "bc_cmd_6": {
+      "kind": "module",
+      "action": "bc_cmd",
+      "argument": 6
+    },
+    "bc_cmd_7": {
+      "kind": "module",
+      "action": "bc_cmd",
+      "argument": 7
+    },
+    "bc_en_0": {
+      "kind": "module",
+      "action": "bc_en",
+      "argument": 0
+    },
+    "bc_en_1": {
+      "kind": "module",
+      "action": "bc_en",
+      "argument": 1
+    },
+    "bc_en_2": {
+      "kind": "module",
+      "action": "bc_en",
+      "argument": 2
+    },
+    "bc_en_3": {
+      "kind": "module",
+      "action": "bc_en",
+      "argument": 3
+    },
+    "bc_en_4": {
+      "kind": "module",
+      "action": "bc_en",
+      "argument": 4
+    },
+    "bc_en_5": {
+      "kind": "module",
+      "action": "bc_en",
+      "argument": 5
+    },
+    "bc_pt_0": {
+      "kind": "module",
+      "action": "bc_pt",
+      "argument": 0
+    },
+    "bc_pt_1": {
+      "kind": "module",
+      "action": "bc_pt",
+      "argument": 1
+    },
+    "bc_pt_2": {
+      "kind": "module",
+      "action": "bc_pt",
+      "argument": 2
+    },
+    "bc_pt_3": {
+      "kind": "module",
+      "action": "bc_pt",
+      "argument": 3
+    },
+    "bc_back": {
+      "kind": "module",
+      "action": "bc_back",
+      "argument": 0
+    },
+    "bc_prev": {
+      "kind": "module",
+      "action": "bc_page",
+      "argument": -1
+    },
+    "bc_next": {
+      "kind": "module",
+      "action": "bc_page",
+      "argument": 1
+    },
+    "bc.press.a": {
+      "kind": "button",
+      "button": "A",
+      "frames": 6,
+      "enabled_bind": "bc.drv.a"
+    },
+    "bc.press.b": {
+      "kind": "button",
+      "button": "B",
+      "frames": 6,
+      "enabled_bind": "bc.drv.b"
+    },
+    "bc.press.up": {
+      "kind": "button",
+      "button": "DUp",
+      "frames": 6,
+      "enabled_bind": "bc.drv.up"
+    },
+    "bc.press.down": {
+      "kind": "button",
+      "button": "DDown",
+      "frames": 6,
+      "enabled_bind": "bc.drv.down"
+    },
+    "bc.press.left": {
+      "kind": "button",
+      "button": "DLeft",
+      "frames": 6,
+      "enabled_bind": "bc.drv.left"
+    },
+    "bc.press.right": {
+      "kind": "button",
+      "button": "DRight",
+      "frames": 6,
+      "enabled_bind": "bc.drv.right"
+    },
+    "bc.tab.left": {
+      "kind": "button",
+      "button": "DLeft",
+      "frames": 6,
+      "haptic": "click",
+      "enabled_bind": "bc.tabs"
+    },
+    "bc.tab.right": {
+      "kind": "button",
+      "button": "DRight",
+      "frames": 6,
+      "haptic": "click",
+      "enabled_bind": "bc.tabs"
+    },
+    "ref_tab_0": {
+      "kind": "module",
+      "action": "ref_tab",
+      "argument": 0
+    },
+    "ref_tab_1": {
+      "kind": "module",
+      "action": "ref_tab",
+      "argument": 1
+    },
+    "ref_tab_2": {
+      "kind": "module",
+      "action": "ref_tab",
+      "argument": 2
+    },
+    "ref_tab_3": {
+      "kind": "module",
+      "action": "ref_tab",
+      "argument": 3
+    },
+    "ref_char_0": {
+      "kind": "module",
+      "action": "ref_char",
+      "argument": 0
+    },
+    "ref_char_1": {
+      "kind": "module",
+      "action": "ref_char",
+      "argument": 1
+    },
+    "ref_char_2": {
+      "kind": "module",
+      "action": "ref_char",
+      "argument": 2
+    },
+    "ref_char_3": {
+      "kind": "module",
+      "action": "ref_char",
+      "argument": 3
+    },
+    "ref_sel_0": {
+      "kind": "module",
+      "action": "ref_sel",
+      "argument": 0
+    },
+    "ref_sel_1": {
+      "kind": "module",
+      "action": "ref_sel",
+      "argument": 1
+    },
+    "ref_sel_2": {
+      "kind": "module",
+      "action": "ref_sel",
+      "argument": 2
+    },
+    "ref_sel_3": {
+      "kind": "module",
+      "action": "ref_sel",
+      "argument": 3
+    },
+    "ref_sel_4": {
+      "kind": "module",
+      "action": "ref_sel",
+      "argument": 4
+    },
+    "ref_sel_5": {
+      "kind": "module",
+      "action": "ref_sel",
+      "argument": 5
+    },
+    "ref_sel_6": {
+      "kind": "module",
+      "action": "ref_sel",
+      "argument": 6
+    },
+    "ref_sel_7": {
+      "kind": "module",
+      "action": "ref_sel",
+      "argument": 7
+    },
+    "ref_sel_8": {
+      "kind": "module",
+      "action": "ref_sel",
+      "argument": 8
+    },
+    "ref_sel_9": {
+      "kind": "module",
+      "action": "ref_sel",
+      "argument": 9
+    },
+    "ref_sel_10": {
+      "kind": "module",
+      "action": "ref_sel",
+      "argument": 10
+    },
+    "ref_sel_11": {
+      "kind": "module",
+      "action": "ref_sel",
+      "argument": 11
+    },
+    "ref_sel_12": {
+      "kind": "module",
+      "action": "ref_sel",
+      "argument": 12
+    },
+    "ref_sel_13": {
+      "kind": "module",
+      "action": "ref_sel",
+      "argument": 13
+    },
+    "ref_sel_14": {
+      "kind": "module",
+      "action": "ref_sel",
+      "argument": 14
+    },
+    "ref_sel_15": {
+      "kind": "module",
+      "action": "ref_sel",
+      "argument": 15
+    },
+    "ref_sel_16": {
+      "kind": "module",
+      "action": "ref_sel",
+      "argument": 16
+    },
+    "ref_sel_17": {
+      "kind": "module",
+      "action": "ref_sel",
+      "argument": 17
+    },
+    "ref_sel_18": {
+      "kind": "module",
+      "action": "ref_sel",
+      "argument": 18
+    },
+    "ref_sel_19": {
+      "kind": "module",
+      "action": "ref_sel",
+      "argument": 19
+    },
+    "ref_prev": {
+      "kind": "module",
+      "action": "ref_page",
+      "argument": -1
+    },
+    "ref_next": {
+      "kind": "module",
+      "action": "ref_page",
+      "argument": 1
+    },
+    "go.lists": {
+      "kind": "page",
+      "transition": "fade",
+      "duration_ms": 150,
+      "haptic": "click",
+      "page": "lists"
+    },
+    "bc_ent_0": {
+      "kind": "module",
+      "action": "bc_ent",
+      "argument": 0
+    },
+    "bc_ent_1": {
+      "kind": "module",
+      "action": "bc_ent",
+      "argument": 1
+    },
+    "bc_ent_2": {
+      "kind": "module",
+      "action": "bc_ent",
+      "argument": 2
+    },
+    "bc_ent_3": {
+      "kind": "module",
+      "action": "bc_ent",
+      "argument": 3
+    },
+    "bc_ent_4": {
+      "kind": "module",
+      "action": "bc_ent",
+      "argument": 4
+    },
+    "bc_ent_5": {
+      "kind": "module",
+      "action": "bc_ent",
+      "argument": 5
+    },
+    "bc_ent_6": {
+      "kind": "module",
+      "action": "bc_ent",
+      "argument": 6
+    },
+    "bc_ent_7": {
+      "kind": "module",
+      "action": "bc_ent",
+      "argument": 7
+    },
+    "bc_ent_8": {
+      "kind": "module",
+      "action": "bc_ent",
+      "argument": 8
+    },
+    "bc_ent_9": {
+      "kind": "module",
+      "action": "bc_ent",
+      "argument": 9
+    },
+    "bc_ent_10": {
+      "kind": "module",
+      "action": "bc_ent",
+      "argument": 10
+    },
+    "bc_ent_11": {
+      "kind": "module",
+      "action": "bc_ent",
+      "argument": 11
+    },
+    "bc_ent_12": {
+      "kind": "module",
+      "action": "bc_ent",
+      "argument": 12
+    },
+    "bc_ent_13": {
+      "kind": "module",
+      "action": "bc_ent",
+      "argument": 13
+    },
+    "bc_ent_14": {
+      "kind": "module",
+      "action": "bc_ent",
+      "argument": 14
+    },
+    "bc_ent_15": {
+      "kind": "module",
+      "action": "bc_ent",
+      "argument": 15
+    },
+    "bc_ent_16": {
+      "kind": "module",
+      "action": "bc_ent",
+      "argument": 16
+    },
+    "bc_ent_17": {
+      "kind": "module",
+      "action": "bc_ent",
+      "argument": 17
+    },
+    "bc_itm_0": {
+      "kind": "module",
+      "action": "bc_ent",
+      "argument": 0
+    },
+    "bc_itm_1": {
+      "kind": "module",
+      "action": "bc_ent",
+      "argument": 1
+    },
+    "bc_itm_2": {
+      "kind": "module",
+      "action": "bc_ent",
+      "argument": 2
+    },
+    "bc_itm_3": {
+      "kind": "module",
+      "action": "bc_ent",
+      "argument": 3
+    },
+    "bc_itm_4": {
+      "kind": "module",
+      "action": "bc_ent",
+      "argument": 4
+    },
+    "bc_itm_5": {
+      "kind": "module",
+      "action": "bc_ent",
+      "argument": 5
+    },
+    "bc_itm_6": {
+      "kind": "module",
+      "action": "bc_ent",
+      "argument": 6
+    },
+    "bc_itm_7": {
+      "kind": "module",
+      "action": "bc_ent",
+      "argument": 7
+    },
+    "bc_itm_8": {
+      "kind": "module",
+      "action": "bc_ent",
+      "argument": 8
+    },
+    "bc_itm_9": {
+      "kind": "module",
+      "action": "bc_ent",
+      "argument": 9
+    },
+    "bc_itm_10": {
+      "kind": "module",
+      "action": "bc_ent",
+      "argument": 10
+    },
+    "bc_itm_11": {
+      "kind": "module",
+      "action": "bc_ent",
+      "argument": 11
+    },
+    "bc_itm_12": {
+      "kind": "module",
+      "action": "bc_ent",
+      "argument": 12
+    },
+    "bc_itm_13": {
+      "kind": "module",
+      "action": "bc_ent",
+      "argument": 13
+    },
+    "go.map": {
+      "kind": "page",
+      "transition": "fade",
+      "duration_ms": 150,
+      "haptic": "click",
+      "page": "map"
+    },
+    "opt_hide": {
+      "kind": "flag",
+      "flag": "ff6.hide_menu",
+      "haptic": "light"
+    }
+  },
+  "page_binds": [
+    {
+      "point": "ff6.ready",
+      "equals": 1,
+      "when_equal": {
+        "page": "status",
+        "transition": "fade",
+        "duration_ms": 200
+      },
+      "when_not_equal": {
+        "page": "waiting",
+        "transition": "fade",
+        "duration_ms": 200
+      }
+    },
+    {
+      "point": "battle.active",
+      "equals": 1,
+      "ready_bind": "ff6.ret_party",
+      "when_equal": {
+        "page": "battle",
+        "transition": "fade",
+        "duration_ms": 200
+      },
+      "when_not_equal": {
+        "page": "status",
+        "transition": "fade",
+        "duration_ms": 200
+      }
+    },
+    {
+      "point": "battle.active",
+      "equals": 1,
+      "ready_bind": "ff6.ret_map",
+      "when_equal": {
+        "page": "battle",
+        "transition": "fade",
+        "duration_ms": 200
+      },
+      "when_not_equal": {
+        "page": "map",
+        "transition": "fade",
+        "duration_ms": 200
+      }
+    },
+    {
+      "point": "battle.active",
+      "equals": 1,
+      "ready_bind": "ff6.ret_lists",
+      "when_equal": {
+        "page": "battle",
+        "transition": "fade",
+        "duration_ms": 200
+      },
+      "when_not_equal": {
+        "page": "lists",
+        "transition": "fade",
+        "duration_ms": 200
+      }
+    },
+    {
+      "point": "battle.active",
+      "equals": 1,
+      "ready_bind": "ff6.ret_records",
+      "when_equal": {
+        "page": "battle",
+        "transition": "fade",
+        "duration_ms": 200
+      },
+      "when_not_equal": {
+        "page": "records",
+        "transition": "fade",
+        "duration_ms": 200
+      }
+    }
+  ],
+  "enforce": [
+    {
+      "action": "bc.press.a",
+      "every_ms": 1
+    },
+    {
+      "action": "bc.press.b",
+      "every_ms": 1
+    },
+    {
+      "action": "bc.press.up",
+      "every_ms": 1
+    },
+    {
+      "action": "bc.press.down",
+      "every_ms": 1
+    },
+    {
+      "action": "bc.press.left",
+      "every_ms": 1
+    },
+    {
+      "action": "bc.press.right",
+      "every_ms": 1
+    }
+  ],
+  "flags": {
+    "ff6.hide_menu": 0
+  },
+  "persist_flags": [
+    "ff6.hide_menu"
+  ],
+  "derived": [
+    {
+      "name": "ff6.ret_party",
+      "expr": "ff6.ready && @flag:ff6.tab == 1"
+    },
+    {
+      "name": "ff6.ret_map",
+      "expr": "ff6.ready && @flag:ff6.tab == 2"
+    },
+    {
+      "name": "ff6.ret_lists",
+      "expr": "ff6.ready && @flag:ff6.tab == 3"
+    },
+    {
+      "name": "ff6.ret_records",
+      "expr": "ff6.ready && @flag:ff6.tab == 4"
+    },
+    {
+      "name": "ff6.can_set",
+      "expr": "bc.back == 0 && @flag:ff6.tab != 4"
+    }
+  ]
+}

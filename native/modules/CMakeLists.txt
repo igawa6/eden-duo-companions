@@ -36,12 +36,15 @@ endforeach()
 set(EDEN_CPM_CACHE "${EDEN_SOURCE_ROOT}/.cache/cpm" CACHE PATH
     "Eden CPM cache containing header-only module dependencies")
 
-find_path(EDEN_FMT_INCLUDE_DIR fmt/format.h
-    HINTS "${EDEN_CPM_CACHE}/fmt/12.1.0/include"
-    NO_CMAKE_FIND_ROOT_PATH REQUIRED)
-find_path(EDEN_NLOHMANN_JSON_INCLUDE_DIR nlohmann/json.hpp
-    HINTS "${EDEN_CPM_CACHE}/nlohmann_json/v3.12.0/include"
-    NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+option(EDEN_MPR_STANDALONE "Configure only the Metroid Prime Remastered module" OFF)
+if(NOT EDEN_MPR_STANDALONE)
+    find_path(EDEN_FMT_INCLUDE_DIR fmt/format.h
+        HINTS "${EDEN_CPM_CACHE}/fmt/12.1.0/include"
+        NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+    find_path(EDEN_NLOHMANN_JSON_INCLUDE_DIR nlohmann/json.hpp
+        HINTS "${EDEN_CPM_CACHE}/nlohmann_json/v3.12.0/include"
+        NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+endif()
 
 # dsmod_add_module(<target> TITLE <title id> SOURCES <file>... EXPORTS <symbol>...
 #                  [EXCLUDE_FROM_ALL] [INCLUDE_DIRECTORIES <dir>...] [COMPILE_DEFINITIONS <def>...])
@@ -142,6 +145,27 @@ dsmod_add_module(dsmod-dread EXCLUDE_FROM_ALL
         eden_dsmod_get_data_extensions
     INCLUDE_DIRECTORIES "${EDEN_FMT_INCLUDE_DIR}" "${EDEN_NLOHMANN_JSON_INCLUDE_DIR}"
     COMPILE_DEFINITIONS FMT_HEADER_ONLY=1)
+
+# Metroid Prime Remastered 1.0.0: live status, Inventory and Log Book readers, plus a map and
+# selector art decoded from the player's own PAK files. mpr_pak_paths.inc contains paths only.
+dsmod_add_module(dsmod-mpr EXCLUDE_FROM_ALL
+    TITLE 010012101468C000
+    SOURCES 010012101468C000.cpp mpr_pak_paths.inc
+        "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions
+    INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
+# Module table, exact build gate and a start with no game files, linked against the built module.
+if(BUILD_TESTING AND NOT ANDROID)
+    add_executable(mpr-module-test 010012101468C000_test.cpp)
+    target_compile_features(mpr-module-test PRIVATE cxx_std_20)
+    target_include_directories(mpr-module-test PRIVATE "${EDEN_SOURCE_ROOT}/src")
+    target_compile_options(mpr-module-test PRIVATE -UNDEBUG)
+    target_link_libraries(mpr-module-test PRIVATE dsmod-mpr)
+    add_test(NAME dsmod-mpr COMMAND mpr-module-test)
+endif()
+if(EDEN_MPR_STANDALONE)
+    return()
+endif()
 
 # MK8D: ABI glue (0100152000022000.cpp), the reader (mk8d_reader + its generated code pins:
 # mk8d_pins.inc for 4.0.0, mk8d_pins401.inc for 4.0.1, mk8d_pins303.inc + mk8d_pins303_ctgp.inc for 3.0.3 and CTGP-DX), the
@@ -730,10 +754,10 @@ set(DQ3_OOZ_SOURCES
 
 dsmod_add_module(dsmod-za EXCLUDE_FROM_ALL
     TITLE 0100F43008C44000
-    SOURCES 0100F43008C44000.cpp za_live.cpp za_save.cpp za_assets.cpp
+    SOURCES 0100F43008C44000.cpp za_live.cpp za_save.cpp za_assets.cpp za_font.cpp
         ${DQ3_OOZ_SOURCES} "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
     INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder"
-    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_save_extensions)
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_save_extensions eden_dsmod_get_font_extensions)
 if(BUILD_TESTING AND NOT ANDROID)
     dsmod_add_test(dsmod-za-save KEEP_ASSERTS SOURCES 0100F43008C44000_test.cpp za_save.cpp)
     dsmod_add_test(dsmod-za-live KEEP_ASSERTS SOURCES za_live_test.cpp za_save.cpp)
@@ -1622,8 +1646,11 @@ dsmod_add_module(dsmod-ffr EXCLUDE_FROM_ALL
     INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
 if(BUILD_TESTING AND NOT ANDROID)
     dsmod_add_test(dsmod-ffr KEEP_ASSERTS
-        SOURCES 0100606026F12000_test.cpp 0100606026F12000.cpp ${FFR_CORE_SOURCES}
+        SOURCES 0100606026F12000_test.cpp ffr_session_test.cpp ${FFR_CORE_SOURCES}
         INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    add_test(NAME dsmod-ffr-manifest COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/ffr_manifest_test.py" $<TARGET_FILE:dsmod-ffr-test>)
 endif()
 
 # The Legend of Zelda: Tears of the Kingdom 1.4.3 (v720896): read-only status, map, items. Reads the GameData
@@ -1635,4 +1662,520 @@ dsmod_add_module(dsmod-totk EXCLUDE_FROM_ALL
     EXPORTS eden_dsmod_get_module)
 if(BUILD_TESTING AND NOT ANDROID)
     dsmod_add_test(dsmod-totk KEEP_ASSERTS SOURCES 0100F2C0115B6000_test.cpp 0100F2C0115B6000.cpp)
+endif()
+
+# The Legend of Zelda: Tears of the Kingdom 1.2.0 and 1.4.3 (title 0100F2C0115B6000): Purah Pad edition (Sickops).
+# Icons, map tiles, game font and localized text are decoded at runtime from the player's own RomFS.
+# Same title as dsmod-totk, so the library goes to its own folder (totk-purahpad/0100F2C0115B6000.so)
+# and both targets can be built in one tree.
+dsmod_add_module(dsmod-totk-purahpad EXCLUDE_FROM_ALL
+    TITLE 0100F2C0115B6000
+    SOURCES totk_purahpad.cpp totk_assets.cpp totk_assets.h
+        totk_bonus_data.h totk_boss_data.h totk_bridge.h totk_combat_data.h
+        totk_data.h totk_extra_data.h totk_i18n.h totk_icon_aliases.h
+        totk_korok_hashes.h totk_msbt.h totk_quest_coords.h
+        totk_recipes.h totk_recipes_catalog.h totk_warp_unlock.h
+        ${WONDER_ZSTD_SOURCES}
+        "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions
+    INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder" "${WONDER_ZSTD_LIB}" "${WONDER_ZSTD_LIB}/common")
+set_target_properties(dsmod-totk-purahpad PROPERTIES
+    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/totk-purahpad")
+if(ANDROID)
+    target_link_libraries(dsmod-totk-purahpad PRIVATE log)
+endif()
+if(BUILD_TESTING AND NOT ANDROID)
+    add_executable(dsmod-totk-purahpad-test totk_purahpad_test.cpp)
+    target_compile_features(dsmod-totk-purahpad-test PRIVATE cxx_std_20)
+    target_include_directories(dsmod-totk-purahpad-test PRIVATE "${EDEN_SOURCE_ROOT}/src")
+    target_link_libraries(dsmod-totk-purahpad-test PRIVATE dsmod-totk-purahpad)
+    add_test(NAME dsmod-totk-purahpad COMMAND dsmod-totk-purahpad-test)
+endif()
+
+# Digimon Story Time Stranger 1.2.2 (build 135C83CDEA06AEC2): the Time Stranger Field Guide. Game pictures,
+# the game's menu font, game text and the guide's game data (prices, item descriptions, chests, wild Digimon,
+# side-quest rewards) are read at runtime from the player's own app_0 / app_text01 archives; the package ships
+# identifiers only (tools/digimon-time-stranger). Test: synthetic tables, no game files needed. The same test
+# program is the harness tools/digimon-time-stranger/check_gamedata.py runs against your own game files.
+dsmod_add_module(dsmod-dsts EXCLUDE_FROM_ALL
+    TITLE 010062E01FE0C000
+    SOURCES 010062E01FE0C000.cpp 010062E01FE0C000_font.inc 010062E01FE0C000_data.inc
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions)
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-dsts KEEP_ASSERTS SOURCES 010062E01FE0C000_test.cpp 010062E01FE0C000.cpp)
+endif()
+
+# Pokemon Mystery Dungeon: Rescue Team DX 1.0.1 (builds 9DDA1EFEEF70DE46, CA19D0695861144B and 3AB632DEE82D5944): Explorer's Journal.
+# Pictures, the game's font, text and the guide's game data (camps, dungeons, items, Wonder Mail) are read at
+# runtime from the player's own romfs and asset bundles; the package ships identifiers, offsets and hashes only
+# (tools/rescue-team-dx). Test: synthetic tables, no game files needed.
+dsmod_add_module(dsmod-rtdx EXCLUDE_FROM_ALL
+    TITLE 01003D200BAA2000
+    SOURCES 01003D200BAA2000.cpp rtdx_art.cpp rtdx_db.cpp rtdx_ui.cpp
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions)
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-rtdx KEEP_ASSERTS SOURCES 01003D200BAA2000_test.cpp 01003D200BAA2000.cpp rtdx_art.cpp rtdx_ui.cpp)
+endif()
+if(BUILD_TESTING AND NOT ANDROID AND Python3_Interpreter_FOUND)
+    add_test(NAME dsmod-rtdx-package
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/rescue-team-dx/check_package.py")
+    set_tests_properties(dsmod-rtdx-package PROPERTIES SKIP_RETURN_CODE 77)
+endif()
+
+# Pokemon Legends: Arceus 1.1.1: map and guarded native throw selector; reuse the companion BNTX decoder.
+set(PLA_SOURCES 01001F5010DFA000.cpp pla_font.cpp pla_packed_ui.cpp ${DQ3_OOZ_SOURCES} acnh_tex.cpp
+    "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp")
+dsmod_add_module(dsmod-pokemon-legends-arceus EXCLUDE_FROM_ALL TITLE 01001F5010DFA000
+    SOURCES ${PLA_SOURCES}
+    INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder"
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions)
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-pokemon-legends-arceus-helper KEEP_ASSERTS SOURCES pla_select_test.cpp)
+    dsmod_add_test(dsmod-pokemon-legends-arceus-battle KEEP_ASSERTS SOURCES pla_battle_page_test.cpp)
+    dsmod_add_test(dsmod-pokemon-legends-arceus KEEP_ASSERTS
+        SOURCES pla_test.cpp ${PLA_SOURCES}
+        INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
+    add_test(NAME dsmod-pokemon-legends-arceus-romfs COMMAND dsmod-pokemon-legends-arceus-test --romfs)
+    set_tests_properties(dsmod-pokemon-legends-arceus-romfs PROPERTIES SKIP_RETURN_CODE 77)
+    find_package(Python3 COMPONENTS Interpreter REQUIRED)
+    add_test(NAME dsmod-pokemon-legends-arceus-party-private
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/pokemon-legends-arceus/private_party_test.py" $<TARGET_FILE:dsmod-pokemon-legends-arceus-test>)
+    set_tests_properties(dsmod-pokemon-legends-arceus-party-private PROPERTIES SKIP_RETURN_CODE 77)
+    add_test(NAME dsmod-pokemon-legends-arceus-metadata-private
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/pokemon-legends-arceus/private_pokemon_metadata_test.py")
+    set_tests_properties(dsmod-pokemon-legends-arceus-metadata-private PROPERTIES SKIP_RETURN_CODE 77)
+    add_test(NAME dsmod-pokemon-legends-arceus-pokedex-private
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/pokemon-legends-arceus/private_pokedex_test.py")
+    set_tests_properties(dsmod-pokemon-legends-arceus-pokedex-private PROPERTIES SKIP_RETURN_CODE 77)
+    add_test(NAME dsmod-pokemon-legends-arceus-pokedex-text-private
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/pokemon-legends-arceus/private_pokedex_text_test.py")
+    set_tests_properties(dsmod-pokemon-legends-arceus-pokedex-text-private PROPERTIES SKIP_RETURN_CODE 77)
+    add_test(NAME dsmod-pokemon-legends-arceus-asset-cache
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/pokemon-legends-arceus/private_asset_cache_test.py")
+    add_test(NAME dsmod-pokemon-legends-arceus-missions-private
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/pokemon-legends-arceus/private_missions_test.py" $<TARGET_FILE:dsmod-pokemon-legends-arceus-test>)
+    set_tests_properties(dsmod-pokemon-legends-arceus-missions-private PROPERTIES SKIP_RETURN_CODE 77)
+    add_test(NAME dsmod-pokemon-legends-arceus-mission-page-private
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/pokemon-legends-arceus/private_mission_page_test.py")
+    set_tests_properties(dsmod-pokemon-legends-arceus-mission-page-private PROPERTIES SKIP_RETURN_CODE 77)
+    add_test(NAME dsmod-pokemon-legends-arceus-recipes-private
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/pokemon-legends-arceus/private_recipes_test.py")
+    set_tests_properties(dsmod-pokemon-legends-arceus-recipes-private PROPERTIES SKIP_RETURN_CODE 77)
+    add_test(NAME dsmod-pokemon-legends-arceus-blocks-private
+        COMMAND dsmod-pokemon-legends-arceus-test --live-blocks)
+    set_tests_properties(dsmod-pokemon-legends-arceus-blocks-private PROPERTIES SKIP_RETURN_CODE 77)
+    add_test(NAME dsmod-pokemon-legends-arceus-package
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/pokemon-legends-arceus/package_test.py")
+endif()
+
+if(BUILD_TESTING AND NOT ANDROID)
+    add_test(NAME dsmod-pokemon-legends-arceus-helper-plan
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/pokemon-legends-arceus/helper_plan_test.py")
+    add_test(NAME dsmod-pokemon-legends-arceus-plan-private
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/pokemon-legends-arceus/helper_plan_test.py" --nso)
+    set_tests_properties(dsmod-pokemon-legends-arceus-plan-private PROPERTIES SKIP_RETURN_CODE 77)
+endif()
+
+# Xenoblade Chronicles X: Definitive Edition 1.0.2: party, Skell, map and battle pages, HUD hide, character switch and Board/Exit Skell.
+# Runtime assets come only from the player's arh2/xbc1/LAHD/LAFT archive.
+dsmod_add_module(dsmod-xcx EXCLUDE_FROM_ALL
+    TITLE 0100453019AA8000
+    SOURCES 0100453019AA8000.cpp xcx_reader.cpp xcx_profile.cpp xcx_assets.cpp xcx_view.cpp xcx_view_battle.cpp xcx_view_map.cpp xcx_avatar.cpp xcx_map.cpp xcx_maptiles.cpp xcx_mapbuilder.cpp xcx_segments.cpp
+        xcx_model.cpp xcx_weapons.cpp xcx_still.cpp xcx_still_cache.cpp
+        dread_mapgen_util.cpp ${WONDER_ZSTD_SOURCES}
+        "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_write_extensions
+    INCLUDE_DIRECTORIES "${WONDER_ZSTD_LIB}" "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
+# The Settings page's "Companion Ver." is the package's own version (manifest.json "version").
+set(XCX_MANIFEST "${CMAKE_CURRENT_LIST_DIR}/../../packages/XenobladeChroniclesXDefinitiveEdition/dualscreen/manifest.json")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${XCX_MANIFEST}")
+file(READ "${XCX_MANIFEST}" XCX_MANIFEST_TEXT)
+string(JSON XCX_COMPANION_VERSION GET "${XCX_MANIFEST_TEXT}" version)
+target_compile_definitions(dsmod-xcx PRIVATE XCX_COMPANION_VERSION="${XCX_COMPANION_VERSION}")
+# The offline preview's environment switches (XCX_BATTLE_FLAG, XCX_STILL, ...) exist only in the test tree.
+if(BUILD_TESTING)
+    target_compile_definitions(dsmod-xcx PRIVATE XCX_TEST_SWITCHES=1)
+endif()
+if(NOT ANDROID)
+    add_executable(xcx-preview EXCLUDE_FROM_ALL ../../tools/xcx/preview.cpp xcx_reader.cpp xcx_profile.cpp)
+    target_compile_features(xcx-preview PRIVATE cxx_std_20)
+    target_include_directories(xcx-preview PRIVATE "${CMAKE_CURRENT_LIST_DIR}" "${EDEN_SOURCE_ROOT}/src" "${EDEN_NLOHMANN_JSON_INCLUDE_DIR}")
+    target_link_libraries(xcx-preview PRIVATE ${CMAKE_DL_LIBS})
+endif()
+# Map page: which picture belongs to the player's area and the world -> map01 transform. The world
+# map shows the continents the save has activity on and draws the others dark; XCX_MAP_FULL_ART=ON
+# shows every continent.
+option(XCX_MAP_FULL_ART "XCX: show all of the Mira world map (spoils unvisited continents)" OFF)
+if(XCX_MAP_FULL_ART)
+    target_compile_definitions(dsmod-xcx PRIVATE XCX_MAP_FULL_ART=1)
+endif()
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-xcx-map KEEP_ASSERTS SOURCES xcx_map_test.cpp xcx_map.cpp)
+    dsmod_add_test(dsmod-xcx-maptiles KEEP_ASSERTS SOURCES xcx_maptiles_test.cpp xcx_maptiles.cpp xcx_map.cpp xcx_reader.cpp xcx_profile.cpp)
+    # Segments: synthetic checks always; with XCX_COMMON_BDAT (+ XCX_FLAGS_FRESH / XCX_FLAGS_PROGRESS)
+    # the real lattices and flag areas are read too (header of xcx_segments_test.cpp).
+    dsmod_add_test(dsmod-xcx-segments KEEP_ASSERTS
+        SOURCES xcx_segments_test.cpp xcx_segments.cpp xcx_map.cpp)
+endif()
+
+# Board / Exit Skell guest helper: module-side mailbox client and Skell button controller against a
+# fake mailbox, a fake guest and a fake clock; and the shipped format-2 plan against the assembly
+# (tools/xcx/verify_helper_plan.py; with XCX_MAIN_IMG + XCX_NSO it also checks every byte and
+# relocation target against the player's main image).
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-xcx-helper KEEP_ASSERTS SOURCES xcx_helper_mailbox_test.cpp)
+    dsmod_add_test(dsmod-xcx-face KEEP_ASSERTS SOURCES xcx_face_test.cpp)
+    find_package(Python3 COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME dsmod-xcx-helper-plan
+            COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_LIST_DIR}/../../tools/xcx/verify_helper_plan.py"
+                    --plan-only)
+        set_tests_properties(dsmod-xcx-helper-plan PROPERTIES SKIP_RETURN_CODE 77)
+        # The relocated machine code run in Unicorn against fake game memory (every protocol path,
+        # register/stack contract of the reproduced entry instruction). Skipped without unicorn.
+        add_test(NAME dsmod-xcx-helper-emulation
+            COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_LIST_DIR}/../../tools/xcx/emulate_helper.py")
+        set_tests_properties(dsmod-xcx-helper-emulation PROPERTIES SKIP_RETURN_CODE 77)
+    endif()
+endif()
+
+# Motion and haptics pass: the pure motion helpers (HP roll, picture fade, page-bind points) on a
+# fake clock, and the manifest's motion/haptics contract (pages, page_binds, flags, limits).
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-xcx-motion KEEP_ASSERTS SOURCES xcx_motion_test.cpp)
+    # Battle page content rules (live vs pending, chip, cards) on synthetic snapshots.
+    dsmod_add_test(dsmod-xcx-battle KEEP_ASSERTS SOURCES xcx_battle_test.cpp)
+    # Non-gameplay states (title / loading / live) and their 300 ms hold.
+    dsmod_add_test(dsmod-xcx-lifecycle KEEP_ASSERTS SOURCES xcx_lifecycle_test.cpp)
+    # Top-HUD hide on a fake game: the player's saved Mini-map value survives observer changes, read
+    # failures and teardown while a commit is in flight.
+    dsmod_add_test(dsmod-xcx-hud KEEP_ASSERTS SOURCES xcx_hud_test.cpp)
+    # Party profile (PARTY-PROFILE-1): record/stat decoders always; with XCX_COMMON_BDAT +
+    # XCX_COMMON_MS_BDAT the names resolve from the player's files, with XCX_SAVE_PAYLOAD (a decoded
+    # gamedata payload) the fixture members' records decode to the native Status lists.
+    dsmod_add_test(dsmod-xcx-profile KEEP_ASSERTS SOURCES xcx_profile_test.cpp xcx_profile.cpp)
+    find_package(Python3 COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME dsmod-xcx-manifest-motion
+            COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_LIST_DIR}/../../tools/xcx/test_manifest_motion.py")
+        add_test(NAME dsmod-xcx-manifest-map
+            COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_LIST_DIR}/../../tools/xcx/test_manifest_map.py")
+        # Battle tab: 5-slot tab bar on every page, the Battle page's rects, Battle Commands = +.
+        add_test(NAME dsmod-xcx-manifest-battle
+            COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_LIST_DIR}/../../tools/xcx/test_manifest_battle.py")
+        # Non-gameplay states: wrong-build refusal on every page, Title/Loading tab gating, Settings rows.
+        add_test(NAME dsmod-xcx-manifest-profile
+            COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_LIST_DIR}/../../tools/xcx/test_manifest_profile.py")
+        add_test(NAME dsmod-xcx-manifest-states
+            COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_LIST_DIR}/../../tools/xcx/test_manifest_states.py")
+    endif()
+endif()
+
+# Skell still: synthetic checks always; with XCX_ROMFS (the player's merged RomFS) the real
+# fixture frames render, are measured against stored metrics, and the cache/cancel/refusal
+# paths run on real data. See the header of xcx_still_test.cpp for the optional inputs.
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-xcx-still KEEP_ASSERTS
+        SOURCES xcx_still_test.cpp xcx_still_cache.cpp xcx_still.cpp xcx_model.cpp xcx_weapons.cpp xcx_assets.cpp
+            dread_mapgen_util.cpp ${WONDER_ZSTD_SOURCES}
+            "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+        INCLUDE_DIRECTORIES "${WONDER_ZSTD_LIB}" "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
+    find_package(Threads)
+    if(Threads_FOUND)
+        target_link_libraries(dsmod-xcx-still-test PRIVATE Threads::Threads)
+    endif()
+endif()
+
+# Avatar name and portrait: synthetic checks always; with XCX_ROMFS the BDAT hair/palette lookups
+# and the Zanemato / Terra portraits run on the player's archive.
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-xcx-avatar KEEP_ASSERTS
+        SOURCES xcx_avatar_test.cpp xcx_avatar.cpp xcx_reader.cpp xcx_profile.cpp xcx_assets.cpp
+            dread_mapgen_util.cpp ${WONDER_ZSTD_SOURCES}
+            "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+        INCLUDE_DIRECTORIES "${WONDER_ZSTD_LIB}" "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
+endif()
+
+# The model/still decoders as a library for the offline tools (xcx-model-probe, xcx-still-tool).
+# The same sources are linked into dsmod-xcx, which renders the Skell still at run time from the
+# player's own archive; nothing decoded is ever packaged.
+add_library(xcx-model-data STATIC EXCLUDE_FROM_ALL xcx_model.cpp xcx_weapons.cpp xcx_still.cpp xcx_assets.cpp
+    dread_mapgen_util.cpp ${WONDER_ZSTD_SOURCES}
+    "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp")
+target_compile_features(xcx-model-data PRIVATE cxx_std_20)
+target_include_directories(xcx-model-data PUBLIC "${CMAKE_CURRENT_LIST_DIR}" "${EDEN_SOURCE_ROOT}/src"
+    PRIVATE "${WONDER_ZSTD_LIB}" "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
+if(NOT ANDROID)
+    add_executable(xcx-model-probe EXCLUDE_FROM_ALL ../../tools/xcx/model_probe.cpp)
+    target_compile_features(xcx-model-probe PRIVATE cxx_std_20)
+    target_include_directories(xcx-model-probe PRIVATE "${EDEN_NLOHMANN_JSON_INCLUDE_DIR}")
+    target_link_libraries(xcx-model-probe PRIVATE xcx-model-data)
+    add_executable(xcx-still-tool EXCLUDE_FROM_ALL ../../tools/xcx/still_tool.cpp)
+    target_compile_features(xcx-still-tool PRIVATE cxx_std_20)
+    target_link_libraries(xcx-still-tool PRIVATE xcx-model-data)
+endif()
+
+# Mario & Luigi: Brothership 1.0.1 (main build BF0607AC795B593A): every picture, font and text decoded at runtime from
+# the player's own IoStore and pak files (Oodle through the vendored ooz above, BC textures, stb_truetype).
+# mlb_hook.s is not built here: tools/mlb/gen_load_plan.py assembles it into the package's load plan.
+file(READ "${CMAKE_CURRENT_LIST_DIR}/../../packages/MarioAndLuigiBrothership/package.json" MLB_PACKAGE)
+string(JSON MLB_VERSION GET "${MLB_PACKAGE}" version)
+set(MLB_MODULE_SOURCES
+    mlb_art.cpp mlb_art.h mlb_assets.cpp mlb_assets.h mlb_assets_battle.cpp mlb_assets_challenges.cpp
+    mlb_assets_chart.cpp mlb_assets_field.cpp mlb_assets_items.cpp mlb_assets_missions.cpp
+    mlb_assets_plugs.cpp mlb_assets_settings.cpp mlb_battle_art.cpp mlb_battle_art.h mlb_battle_layout.h
+    mlb_battle_page.cpp mlb_battle_page.h mlb_challenge_art.cpp mlb_challenge_art.h mlb_challenge_page.cpp
+    mlb_challenge_page.h mlb_chart.cpp mlb_chart.h mlb_field_art.cpp mlb_field_art.h mlb_field_page.cpp
+    mlb_field_page.h mlb_fps.cpp mlb_fps.h mlb_game.cpp mlb_game.h mlb_game_battle.cpp mlb_game_challenges.cpp
+    mlb_game_damage.cpp mlb_game_field.cpp mlb_game_gear.cpp mlb_game_items.cpp mlb_game_missions.cpp
+    mlb_game_ocean.cpp mlb_game_plugs.cpp mlb_game_settings.cpp mlb_gear_page.cpp mlb_gear_page.h
+    mlb_iostore.cpp mlb_iostore.h mlb_item_art.cpp mlb_item_art.h mlb_item_page.cpp mlb_item_page.h
+    mlb_locres.cpp mlb_locres.h mlb_map_pins.cpp mlb_map_pins.h mlb_mission_art.cpp mlb_mission_art.h
+    mlb_mission_page.cpp mlb_mission_page.h mlb_ocean_page.cpp mlb_ocean_page.h mlb_pak.cpp mlb_pak.h
+    mlb_pin.cpp mlb_pin.h mlb_plug_art.cpp mlb_plug_art.h mlb_plug_page.cpp mlb_plug_page.h mlb_research.cpp
+    mlb_research.h mlb_save_settings.cpp mlb_save_settings.h mlb_settings_page.cpp mlb_settings_page.h
+    mlb_ship_art.cpp mlb_ship_art.h mlb_stats.cpp mlb_stats.h mlb_tables.cpp mlb_tables.h mlb_texture.cpp
+    mlb_texture.h mlb_title.cpp mlb_title.h mlb_ue.cpp mlb_ue.h)
+# EDEN_MLB_BUILD_DEV compiles in the research tools (the ue_* actions bound by gen_manifest.py --dev and
+# user:ue_query.txt); the release module leaves them out.
+option(EDEN_MLB_BUILD_DEV "Include the Mario & Luigi: Brothership research tools" OFF)
+dsmod_add_module(dsmod-mlb EXCLUDE_FROM_ALL
+    TITLE 01006D0017F7A000
+    SOURCES 01006D0017F7A000.cpp ${MLB_MODULE_SOURCES} ${DQ3_OOZ_SOURCES}
+        "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions
+    INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder" "${CMAKE_CURRENT_LIST_DIR}/third_party"
+    COMPILE_DEFINITIONS MLB_VERSION="${MLB_VERSION}" MLB_DEV=$<BOOL:${EDEN_MLB_BUILD_DEV}>)
+if(BUILD_TESTING AND NOT ANDROID)
+    # the module table, the build gate and the actions it accepts, without a game; the -dev build (MLB_DEV, the
+    # research tools) must keep compiling and accept the research actions the release build refuses
+    dsmod_add_test(dsmod-mlb-module KEEP_ASSERTS
+        SOURCES mlb_module_test.cpp 01006D0017F7A000.cpp ${MLB_MODULE_SOURCES} ${DQ3_OOZ_SOURCES}
+            "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+        INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder" "${CMAKE_CURRENT_LIST_DIR}/third_party"
+        COMPILE_DEFINITIONS MLB_VERSION="${MLB_VERSION}" MLB_DEV=0)
+    dsmod_add_test(dsmod-mlb-module-dev KEEP_ASSERTS
+        SOURCES mlb_module_test.cpp 01006D0017F7A000.cpp ${MLB_MODULE_SOURCES} ${DQ3_OOZ_SOURCES}
+            "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+        INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder" "${CMAKE_CURRENT_LIST_DIR}/third_party"
+        COMPILE_DEFINITIONS MLB_VERSION="${MLB_VERSION}" MLB_DEV=1)
+endif()
+if(BUILD_TESTING AND NOT ANDROID)
+    find_package(Python3 COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+        # the committed manifest and load plan are what tools/mlb/gen_manifest.py and gen_load_plan.py make; the load
+        # plan's check assembles mlb_hook.s with the Android NDK's clang (EDEN_MLB_NDK or $NDK) and is skipped without it
+        add_test(NAME dsmod-mlb-manifest
+            COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/mlb/gen_manifest.py" --check)
+        set(EDEN_MLB_NDK "$ENV{NDK}" CACHE PATH "Android NDK root for the Brothership load plan check")
+        add_test(NAME dsmod-mlb-load-plan
+            COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/mlb/gen_load_plan.py" --check)
+        set_tests_properties(dsmod-mlb-load-plan PROPERTIES SKIP_RETURN_CODE 77)
+        if(EDEN_MLB_NDK)
+            set_tests_properties(dsmod-mlb-load-plan PROPERTIES ENVIRONMENT "NDK=${EDEN_MLB_NDK}")
+        endif()
+    endif()
+endif()
+# Xenoblade Chronicles 3 Ver. 2.2.0: region map pictures and areas decoded from the player's romfs
+# (bf3.arh/ard, xbc1 zstd, LAHD/LAGP Mibl), the game font (LAFT) and menu icons, and the player,
+# objective, region and party found in
+# memory (xc3_locate.h). EDEN_XC3_BUILD_PROBE compiles in the development memory
+# probe (xc3_probe.h); the release module leaves it out.
+option(EDEN_XC3_BUILD_PROBE "Include the XC3 development memory probe" OFF)
+set(XC3_ASSET_SOURCES xc3_assets.cpp xc3_assets.h
+    "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp" ${WONDER_ZSTD_SOURCES})
+set(XC3_INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder"
+    "${EDEN_SOURCE_ROOT}/externals/stb" "${WONDER_ZSTD_LIB}" "${EDEN_FMT_INCLUDE_DIR}")
+set(XC3_PROBE_SOURCES)
+if (EDEN_XC3_BUILD_PROBE)
+    set(XC3_PROBE_SOURCES xc3_probe.cpp xc3_probe.h)
+endif()
+dsmod_add_module(dsmod-xc3 EXCLUDE_FROM_ALL
+    TITLE 010074F013262000
+    SOURCES 010074F013262000.cpp xc3_chars.cpp xc3_chars.h xc3_fog.cpp xc3_fog.h xc3_items.h xc3_layout.h xc3_locate.cpp
+            xc3_locate.h xc3_progress.cpp xc3_progress.h ${XC3_PROBE_SOURCES}
+            ${XC3_ASSET_SOURCES}
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_data_extensions
+            eden_dsmod_get_font_extensions
+    INCLUDE_DIRECTORIES ${XC3_INCLUDE_DIRECTORIES}
+    COMPILE_DEFINITIONS FMT_HEADER_ONLY=1 XC3_PROBE=$<BOOL:${EDEN_XC3_BUILD_PROBE}>)
+if (NOT ANDROID)
+    add_executable(xc3-map-tool EXCLUDE_FROM_ALL xc3_map_tool.cpp xc3_progress.cpp xc3_fog.cpp
+        ${XC3_ASSET_SOURCES})
+    target_compile_features(xc3-map-tool PRIVATE cxx_std_20)
+    target_include_directories(xc3-map-tool PRIVATE "${CMAKE_CURRENT_LIST_DIR}" "${EDEN_SOURCE_ROOT}/src"
+        ${XC3_INCLUDE_DIRECTORIES})
+    target_compile_definitions(xc3-map-tool PRIVATE FMT_HEADER_ONLY=1)
+endif()
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-xc3-items KEEP_ASSERTS SOURCES xc3_items_test.cpp)
+    dsmod_add_test(dsmod-xc3-helper-mailbox KEEP_ASSERTS SOURCES xc3_helper_mailbox_test.cpp)
+    dsmod_add_test(dsmod-xc3-fog KEEP_ASSERTS SOURCES xc3_fog_test.cpp xc3_fog.cpp)
+    dsmod_add_test(dsmod-xc3-chars KEEP_ASSERTS SOURCES xc3_chars_test.cpp xc3_chars.cpp)
+endif()
+
+# FINAL FANTASY VI (Pixel Remaster) update v458752 (build E77331AA7883B588): party, gil, play time, counters and battle read from
+# the game's UserDataManager (Unity IL2CPP); the one option that changes the game, "Hide battle menu on top" (0.7.0), goes through the
+# package's guest helper, native/helper/ff6_guest_helper.S. The helper is not built here: tools/ff6/build_helper_plan.py assembles
+# it (clang, aarch64-none-elf) from the player's own main and writes packages/FinalFantasyVI/dualscreen/guest/<build>/load-plan.json,
+# the same way tools/monster-sanctuary/build_helper_plan.py does for ms_guest_helper.S. No game assets are read or shipped.
+# Tests: dsmod-ff6, the build gate (all 32 bytes of the build ID) and two samples on fake guest memory, no game loaded and
+# a synthetic one-member save; dsmod-ff6-manifest (tools/ff6/test_manifest.py), the committed manifest is the generator's,
+# one build ID in the manifest, module and README, the waiting page's "Needs update v458752", and the font metrics.
+dsmod_add_module(dsmod-ff6 EXCLUDE_FROM_ALL
+    TITLE 0100AA001415E000
+    SOURCES 0100AA001415E000.cpp
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_texture_extensions)
+target_compile_options(dsmod-ff6 PRIVATE -Wall -Wextra -Werror)
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-ff6 KEEP_ASSERTS SOURCES 0100AA001415E000_test.cpp COMPILE_OPTIONS -Wall -Wextra -Werror)
+    find_package(Python3 COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME dsmod-ff6-manifest
+            COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/ff6/test_manifest.py")
+    endif()
+endif()
+
+# Hades II (base 5219053E5EB156BE + update v655360 A862861FA2EEEDEA): Lua 5.2 VM memory reader + SJSON + PKG/BNTX + Font.
+file(GLOB HADES2_LZ4_DIR LIST_DIRECTORIES true "${EDEN_CPM_CACHE}/lz4/*/lib")
+list(LENGTH HADES2_LZ4_DIR hades2_lz4_count)
+if(NOT hades2_lz4_count EQUAL 1)
+    message(FATAL_ERROR "Expected one lz4 source in ${EDEN_CPM_CACHE}/lz4; configure the compatible Eden Duo checkout first")
+endif()
+dsmod_add_module(dsmod-hades2 EXCLUDE_FROM_ALL TITLE 0100A00019DE0000
+    SOURCES 0100A00019DE0000.cpp hades2_lua.cpp hades2_lua.h hades2_reader.cpp hades2_reader.h
+        hades2_i18n.h hades2_sjson.cpp hades2_sjson.h hades2_art.cpp hades2_art.h hades2_pkg.cpp hades2_pkg.h
+        third_party/stb_truetype.h
+        "${HADES2_LZ4_DIR}/lz4.c"
+        "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+    INCLUDE_DIRECTORIES "${HADES2_LZ4_DIR}" "${EDEN_SOURCE_ROOT}/externals/bc_decoder"
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions)
+target_compile_options(dsmod-hades2 PRIVATE -Wall -Wextra -Werror)
+if(ANDROID)
+    target_link_libraries(dsmod-hades2 PRIVATE log)
+endif()
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-hades2-sjson KEEP_ASSERTS SOURCES hades2_sjson_test.cpp hades2_sjson.cpp hades2_sjson.h)
+    dsmod_add_test(dsmod-hades2-reader KEEP_ASSERTS
+        SOURCES hades2_reader_test.cpp hades2_reader.cpp hades2_reader.h hades2_i18n.h
+            hades2_lua.cpp hades2_lua.h hades2_sjson.cpp hades2_sjson.h)
+endif()
+
+# FANTASY LIFE i: The Girl Who Steals Time (game 2.2.0 only, all 32 bytes of the build ID compared; Unreal Engine 4.27). The
+# module finds FNamePool/GUObjectArray (known roots for 2.2.0, else a scan of main), reads the player, party, quests and Lives
+# through UE reflection, and decodes the minimap, logo, text and font from the player's own paks at runtime. Its only writes
+# are the two hide options (RenderOpacity of the game's HUD card widgets, put back afterwards). The UE reflection and ADRP
+# decoders started as copies of the Mario & Luigi ones (fli_ue, fli_pin).
+dsmod_add_module(dsmod-fli EXCLUDE_FROM_ALL
+    TITLE 0100755017EE0000
+    SOURCES 0100755017EE0000.cpp fli_game.cpp fli_game.h fli_pin.cpp fli_pin.h fli_ue.cpp fli_ue.h
+            fli_iostore.cpp fli_iostore.h fli_texture.cpp fli_texture.h fli_map.cpp fli_map.h fli_art.cpp fli_art.h fli_text.cpp fli_text.h fli_font.cpp fli_font.h fli_rt.cpp fli_rt.h
+            ${DQ3_OOZ_SOURCES} "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+    INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder"
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions eden_dsmod_get_texture_extensions)
+# -Wall -Wextra -Werror on the module's own files (ooz and bc_decoder are third-party sources and keep their own flags)
+set(FLI_SOURCES 0100755017EE0000.cpp fli_game.cpp fli_pin.cpp fli_ue.cpp fli_iostore.cpp fli_texture.cpp fli_map.cpp fli_art.cpp
+    fli_text.cpp fli_font.cpp fli_rt.cpp)
+set_source_files_properties(${FLI_SOURCES} PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Werror")
+# Tests: dsmod-fli, the IoStore container, the zen name map / text rows and the Texture2D reader on synthetic byte buffers
+# (no game, no ooz: the test stands in for the Oodle decoder); dsmod-fli-manifest (tools/fantasy-life-i/test_manifest.py), the
+# committed manifest is the generator's, one build ID (game 2.2.0), one version, and the waiting page's "Needs game 2.2.0".
+set_source_files_properties(0100755017EE0000_test.cpp PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Werror")
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-fli KEEP_ASSERTS
+        SOURCES 0100755017EE0000_test.cpp fli_iostore.cpp fli_text.cpp fli_texture.cpp
+                "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+        INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
+    find_package(Python3 COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME dsmod-fli-manifest
+            COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/fantasy-life-i/test_manifest.py")
+    endif()
+endif()
+
+# --- Kirby and the Forgotten Land (dsmod-kfl) ---
+# Reads the live save tree, the current map path and the stage's live missions from the scene's
+# Basil VM heaps; names, mission texts, pictures and the font come from the player's romfs through
+# the Return to Dream Land decoders (kirby_assets, kirby_font). Game 1.1.0 only (build A6CE40DC3AEDB1BE...).
+set(KFL_MODULE_SOURCES
+    01004D300C5AE000.cpp
+    kfl_anim.cpp
+    kfl_anim.h
+    kfl_data.cpp
+    kfl_data.h
+    kfl_enums.h
+    kfl_live.cpp
+    kfl_live.h
+    kfl_place.cpp
+    kfl_place.h
+    kfl_progress.cpp
+    kfl_progress.h
+    kfl_reader.cpp
+    kfl_reader.h
+    kfl_scan.h
+    kfl_scene.cpp
+    kfl_scene.h
+    kfl_view.cpp
+    kfl_view.h
+    kirby_assets.cpp
+    kirby_assets.h
+    kirby_font.cpp
+    kirby_font.h
+    third_party/stb_truetype.h
+    "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+    ${WONDER_ZSTD_SOURCES}
+    ${KIRBY_LZ4_SOURCES})
+dsmod_add_module(dsmod-kfl EXCLUDE_FROM_ALL
+    TITLE 01004D300C5AE000
+    SOURCES ${KFL_MODULE_SOURCES}
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions
+    INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder" "${WONDER_ZSTD_LIB}" "${KIRBY_LZ4_LIB}")
+target_compile_options(dsmod-kfl PRIVATE -Wall -Wextra -Werror)
+if(BUILD_TESTING AND NOT ANDROID)
+    # synthetic memory, saves and romfs files; no game data
+    dsmod_add_test(dsmod-kfl-reader KEEP_ASSERTS SOURCES kfl_reader_test.cpp kfl_reader.cpp)
+    dsmod_add_test(dsmod-kfl-progress KEEP_ASSERTS SOURCES kfl_progress_test.cpp kfl_progress.cpp)
+    dsmod_add_test(dsmod-kfl-place KEEP_ASSERTS SOURCES kfl_place_test.cpp kfl_place.cpp)
+    dsmod_add_test(dsmod-kfl-scene KEEP_ASSERTS SOURCES kfl_scene_test.cpp kfl_scene.cpp)
+    dsmod_add_test(dsmod-kfl-anim KEEP_ASSERTS SOURCES kfl_anim_test.cpp kfl_anim.cpp)
+    dsmod_add_test(dsmod-kfl-live KEEP_ASSERTS SOURCES kfl_live_test.cpp kfl_live.cpp)
+    dsmod_add_test(dsmod-kfl-data KEEP_ASSERTS
+        SOURCES kfl_data_test.cpp kfl_data.cpp kirby_assets.cpp
+            "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp" ${WONDER_ZSTD_SOURCES} ${KIRBY_LZ4_SOURCES}
+        INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder" "${WONDER_ZSTD_LIB}" "${KIRBY_LZ4_LIB}")
+    dsmod_add_test(dsmod-kfl-view KEEP_ASSERTS
+        SOURCES kfl_view_test.cpp kfl_view.cpp kfl_data.cpp kirby_assets.cpp
+            "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp" ${WONDER_ZSTD_SOURCES} ${KIRBY_LZ4_SOURCES}
+        INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder" "${WONDER_ZSTD_LIB}" "${KIRBY_LZ4_LIB}")
+endif()
+if(BUILD_TESTING AND NOT ANDROID AND Python3_Interpreter_FOUND)
+    # the committed manifest is what tools/kirby-forgotten-land/gen_manifest.py makes
+    add_test(NAME dsmod-kfl-manifest
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/kirby-forgotten-land/gen_manifest.py"
+            --check)
+endif()
+# --- end dsmod-kfl ---
+
+# DRAGON BALL Sparking! ZERO update 2.0.76 (main 68EDAFD68C7BC1A1AF50B82AAC838018): HUD, move buttons, Zen-Oh's Orders and
+# Episode objectives, battle stats. Every picture is drawn by the module from the player's own game: fonts and English text
+# from pakchunk0-Switch.pak (UE pak v11, AES via tiny-AES, Oodle via the vendored ooz), 34 UI textures from IoStore (BC7 /
+# ASTC via the host decoder), and the companion's own drawing steps (sz_art_recipes_gen.h, generated by tools/sparking-zero).
+# The pak key is found at run time in the game's own code; none is stored. SupportsBuild and Create compare all 32 bytes of
+# the build ID. Tests: dsmod-sz (build gate, recipe table).
+set(SZ_THIRD_PARTY_SOURCES sz_stb.cpp third_party/tiny_aes/aes.c ${DQ3_OOZ_SOURCES}
+    "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp")
+enable_language(C)
+set_source_files_properties(third_party/tiny_aes/aes.c PROPERTIES COMPILE_OPTIONS "-w")
+set_source_files_properties(sz_stb.cpp PROPERTIES COMPILE_OPTIONS "-w")
+set_source_files_properties("${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp" PROPERTIES COMPILE_OPTIONS "-w")
+dsmod_add_module(dsmod-sz EXCLUDE_FROM_ALL
+    TITLE 010035F022078000
+    SOURCES 010035F022078000.cpp ${SZ_THIRD_PARTY_SOURCES}
+    INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder"
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions)
+set_source_files_properties(010035F022078000.cpp PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Werror")
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-sz KEEP_ASSERTS SOURCES 010035F022078000_test.cpp ${SZ_THIRD_PARTY_SOURCES}
+        INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder"
+        COMPILE_OPTIONS -Wall -Wextra -Werror)
 endif()

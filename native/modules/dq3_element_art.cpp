@@ -19,7 +19,12 @@
 namespace dq3 {
 namespace {
 
+namespace v110 {
 #include "dq3_element_pins.inc"
+} // namespace v110
+namespace v112 {
+#include "dq3_element_pins_112.inc"
+} // namespace v112
 
 using art_util::Split;
 
@@ -235,7 +240,7 @@ std::shared_ptr<const Image> tile_cell; // StatusIcon_00 cell 13
 std::vector<std::pair<u32, std::shared_ptr<const Image>>> chip_cache;
 
 std::optional<Image> LoadEffect(const RangeReader& read, ElemTex id, std::string* why) {
-    const EffectTexturePin& pin = ElementTexturePinsTable[static_cast<std::size_t>(id)];
+    const EffectTexturePin& pin = DQ3_BY_BUILD(ElementTexturePinsTable)[static_cast<std::size_t>(id)];
     std::string reason;
     const auto uexp = ReadMember(read, pin.uexp, &reason);
     if (!uexp) {
@@ -481,7 +486,7 @@ std::optional<Image> Tile(const RangeReader& read, u32 px, std::string* why) {
 } // namespace
 
 std::span<const EffectTexturePin> ElementTexturePins() {
-    return ElementTexturePinsTable;
+    return DQ3_BY_BUILD(ElementTexturePinsTable);
 }
 
 #ifdef DQ3_TEST_API
@@ -619,6 +624,15 @@ std::optional<Image> ComposeElementArt(const RangeReader& read, std::string_view
             *why = "element art exception";
         return std::nullopt;
     }
+}
+
+/// Drops this file's process-wide caches of archive data (dq3_build.h ResetArchiveCaches).
+void ResetElementArtCaches() {
+    std::scoped_lock lock{elem_mutex};
+    for (auto& e : glyph_cache)
+        e = nullptr;
+    tile_cell = {};
+    chip_cache = {};
 }
 
 } // namespace dq3

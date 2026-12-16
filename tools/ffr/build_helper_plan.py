@@ -8,7 +8,8 @@ packages/FinalFantasyResonance/dualscreen/guest/<build>/load-plan.json.
 
     python3 tools/ffr/build_helper_plan.py --nso <exefs/main> --main-bin <flat image of main>
 
---nso is the game's own exefs `main` (NSO0: build id and segment layout). --main-bin is a flat image of the same main
+--nso is the game's own exefs `main` (NSO0: build id and segment layout); without it the layout of the plan already in the
+package is kept (same build). --main-bin is a flat image of the same main
 (file offset == offset from main's base), for instance a pack's flat image of main: every word the plan depends on is
 checked against it (the hooked instruction and the first instruction of each game function the helper calls), so a plan is
 never built for another build of the game. Neither file is part of this repository.
@@ -82,12 +83,19 @@ def word(img: bytes, off: int) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--nso", type=Path, required=True)
+    ap.add_argument("--nso", type=Path)
     ap.add_argument("--main-bin", type=Path, required=True)
     ap.add_argument("--work", type=Path, default=Path(os.environ.get("TMPDIR", "/tmp")) / "ffr-helper")
     a = ap.parse_args()
 
-    layout, build = nso_layout(a.nso.read_bytes()[:0x100])
+    out = OUT / BUILD_ID / "load-plan.json"
+    if a.nso:
+        layout, build = nso_layout(a.nso.read_bytes()[:0x100])
+    elif out.exists():
+        old = json.loads(out.read_text())
+        layout, build = old["layout"], old["build_id"]
+    else:
+        sys.exit("--nso is needed: there is no plan to take the layout from")
     if build != BUILD_ID:
         sys.exit(f"main's build id is {build}, the helper is for {BUILD_ID}")
     img = a.main_bin.read_bytes()
@@ -139,7 +147,6 @@ def main() -> int:
         }],
         "guest_code": {"bytes": code.hex(), "relocations": relocs},
     }
-    out = OUT / BUILD_ID / "load-plan.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(plan, indent=1) + "\n")
     print(f"wrote {out.relative_to(REPO)}: {len(code)} bytes of code, {len(relocs)} relocations")

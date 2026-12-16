@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // Read-only battle reader for Dragon Quest III HD-2D Remake, Switch 1.1.0.0 (build
-// 4F41309B39EEBE5E).
+// 4F41309B39EEBE5E) and 1.1.2 (build A6BD61CFB142E663). Offsets below are 1.1.0.0's; each build has its
+// own profile (dq3_build.h, the 1.1.2 values in dq3_battle.cpp).
 //
 // Routes (main-relative code, checked word by word at resolve time):
 //   0x6e5834  GetUnitById: bl GetG; ldr x8,[x0,#0x38]; ldr x8,[x8,#0x150]; ldr x8,[x8,#0x28];

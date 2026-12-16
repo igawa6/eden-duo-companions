@@ -307,6 +307,15 @@ public:
             ++scene_revision;
             return EDEN_DSMOD_TRUE;
         }
+        if (action == "typechart") {
+            // the battle page's type chart overlay: 1 open, 0 close; companion-only state (no button
+            // press), closed again when the battle ends
+            if (!snap.in_battle && arg != 0)
+                return EDEN_DSMOD_FALSE;
+            type_chart_open = arg != 0;
+            ++scene_revision;
+            return EDEN_DSMOD_TRUE;
+        }
         if (action == "battleinspect") {
             // a move chip on the command page: show that move on the Move tab (no drive)
             if (!snap.in_battle || battle_view != 0 || snap.waza.focus || drive.kind != Drive::Kind::None ||
@@ -1869,11 +1878,55 @@ private:
         }
     }
 
+    // the game's party ball strip (sharedui btl_pl_status_ball_01 with the btl_ico_ball_01_*
+    // balls the top screen shows under your HP box) for both sides of a trainer battle, drawn under
+    // the header cards. lp.bt.mt.on: show the strips (trainer battles only); lp.bt.mt.o<k> /
+    // lp.bt.mt.f<k>: slot k's ball (healthy, fainted, status; the trainer intro's empty ring,
+    // btl_ico_ball_encount_04, for a slot without a Pokémon or an Egg); lp.bt.mt.own / .foe: how many
+    // can still fight. lp.bt.chart: the type chart overlay is open.
+    void PublishPartyMeters() {
+        if (snap.in_battle && !snap.ball_enabled && !snap.action_safari)
+            trainer_battle = true;
+        const bool on = snap.in_battle && trainer_battle;
+        I64("lp.bt.mt.on", on ? 1 : 0);
+        const bool chart = snap.in_battle && type_chart_open;
+        I64("lp.bt.chart", chart ? 1 : 0);
+        for (int k = 0; k < 18; ++k) // the chart's row labels: the TYPE pill in the game's language
+            Text("lp.chart.t" + std::to_string(k), chart ? TypeTag(k) : std::string{});
+        const auto ball = [](const lp_live::BattleMon* m) {
+            if (!m || !m->valid || m->is_egg || m->species == 0)
+                return lp_assets::UiKey("sharedui", "btl_ico_ball_encount_04");
+            if (ShownHp(*m) == 0) // fainted once the top screen's gauge has drained, not when the hit lands
+                return lp_assets::UiKey("sharedui", "btl_ico_ball_01_02");
+            if (m->status > 0)
+                return lp_assets::UiKey("sharedui", "btl_ico_ball_01_03");
+            return lp_assets::UiKey("sharedui", "btl_ico_ball_01_01");
+        };
+        const auto alive = [](const lp_live::BattleMon* m) {
+            return m && m->valid && !m->is_egg && m->species != 0 && ShownHp(*m) > 0;
+        };
+        const int own_n = std::clamp(snap.own_count, 0, 6);
+        const int foe_n = static_cast<int>(std::min<std::size_t>(snap.opponents.size(), 6));
+        int own_left = 0, foe_left = 0;
+        for (int k = 0; k < 6; ++k) {
+            const lp_live::BattleMon* o = k < own_n ? &snap.own[static_cast<std::size_t>(k)] : nullptr;
+            const lp_live::BattleMon* f = k < foe_n ? &snap.opponents[static_cast<std::size_t>(k)] : nullptr;
+            own_left += alive(o);
+            foe_left += alive(f);
+            Text("lp.bt.mt.o" + std::to_string(k), on ? ball(o) : std::string{});
+            Text("lp.bt.mt.f" + std::to_string(k), on ? ball(f) : std::string{});
+        }
+        I64("lp.bt.mt.own", on ? own_left : 0);
+        I64("lp.bt.mt.foe", on ? foe_left : 0);
+    }
+
     void PublishBattle() {
         // Keep page changes and the scene refresh in the same sample so shared cards repaint.
         if (!snap.in_battle) {
             last_cmd_focus = false;
             battle_view = 0;
+            type_chart_open = false;
+            trainer_battle = false;
         }
         if (snap.in_battle && !pane_in_battle) {
             // a new battle: the command page's pane opens on the foe, the move page's on the move
@@ -1885,8 +1938,22 @@ private:
             // and a double starts from the game's choice, not the last battle's tapped focus
             dbl_focus = dbl_game = dbl_manual = dbl_last_foe = -1;
             dbl_turn = -2;
+            type_chart_open = false;
+            trainer_battle = false;
         }
         pane_in_battle = snap.in_battle;
+        PublishPartyMeters();
+        // the shift prompt announces the next foe: show its page once, as it starts
+        {
+            const bool next = NextFoeOn();
+            if (next && (!next_foe_shown || snap.switch_foe.id != next_foe_id)) {
+                tab_cmd = 0;
+                tab_fight = 0;
+                ++scene_revision;
+            }
+            next_foe_shown = next;
+            next_foe_id = next ? snap.switch_foe.id : -1;
+        }
         if (snap.action.focus && !last_cmd_focus) {
             battle_view = 0;
             ++scene_revision;
@@ -2179,6 +2246,14 @@ private:
     bool DoubleOn() const {
         return snap.in_battle && snap.dbl.valid && snap.dbl.is_double;
     }
+    // a single battle's foe for the header card and the Foe page: while the game asks
+    // "<trainer> is about to use <Pokémon>. Change Pokémon?" (the shift rule), the announced one
+    bool NextFoeOn() const {
+        return snap.in_battle && !DoubleOn() && snap.switch_prompt && snap.switch_foe.valid;
+    }
+    const lp_live::BattleMon& ShownFoe() const {
+        return NextFoeOn() ? snap.switch_foe : snap.front[1];
+    }
     // the pane page of a view position: far (odd) = the foe page 0, near = the You page 1
     static int SideOf(int view) {
         return view & 1 ? 0 : 1;
@@ -2258,11 +2333,11 @@ private:
             dbl_focus = dbl_game = dbl_manual = dbl_last_foe = -1;
             dbl_turn = -2;
             v.own = snap.front[0];
-            v.foe = snap.front[1];
+            v.foe = ShownFoe();
             v.moves = snap.front[0];
             v.moves_key = snap.front[0].species;
-            if (typed(snap.front[1]))
-                v.targets.push_back({std::string{}, BattleTypes(snap.front[1])});
+            if (typed(v.foe))
+                v.targets.push_back({std::string{}, BattleTypes(v.foe)});
             for (int k = 0; k < 4; ++k)
                 I64("lp.bt.d" + std::to_string(k) + ".on", 0);
             return v;
@@ -2344,6 +2419,12 @@ private:
             if (e >= 0)
                 v.foe_line = "{c:#FF8A8E96}" + assets.WazaName(in_play) + "{/c}   " + EffLong(e);
         }
+        // the opposing cards' caught mark, from the Pokédex's obtained state (read at most every 2 s)
+        if (!dbl_dex_read || tick > dbl_dex_tick + 120) {
+            dbl_dex = live.DexStatuses(lumi == 1);
+            dbl_dex_tick = tick;
+            dbl_dex_read = true;
+        }
         // the cards
         for (int k = 0; k < 4; ++k) {
             const auto& sl = slot(k);
@@ -2351,6 +2432,8 @@ private:
             const auto& m = sl.mon;
             I64(p + "on", sl.exists ? 1 : 0);
             I64(p + "valid", m.valid ? 1 : 0);
+            I64(p + "caught", k % 2 == 1 && m.valid && !m.is_egg && m.species < dbl_dex.size() &&
+                                      dbl_dex[m.species] == 3 ? 1 : 0);
             // HP, the fainted dim and "Fainted" follow the top screen's gauge (ShownHp)
             const int hp = ShownHp(m);
             I64(p + "dim", sl.exists && !(m.valid && hp > 0) ? 1 : 0);
@@ -2988,14 +3071,16 @@ private:
         Text(q + "name", pm.valid ? name : std::string{});
         I64(q + "tx", pm.valid ? FitWidth(name, BodyScale, 3, PartyNameW) + 12 : 0);
         TypeTags12(q, BattleTypes(pm));
-        I64(q + "hp", pm.hp);
+        // HP and the fainted dim follow the top screen's gauge (ShownHp), as the header does
+        const int hp = ShownHp(pm);
+        I64(q + "hp", hp);
         I64(q + "hpmax", pm.hp_max);
         I64(q + "level", pm.level);
-        const int zone = HpZone(pm.hp, pm.hp_max);
+        const int zone = HpZone(hp, pm.hp_max);
         I64(q + "hpg", zone == 3);
         I64(q + "hpy", zone == 2);
         I64(q + "hpr", zone == 1);
-        I64(q + "fainted", pm.valid && pm.hp == 0);
+        I64(q + "fainted", pm.valid && hp == 0);
     }
 
     // moves_on: the You page lists `own`'s moves (a double's move page lists only the chooser's);
@@ -3150,6 +3235,33 @@ private:
         I64(o + "rk", (own.valid ? own.species : 0) * 8 + (DoubleOn() ? 4 + (dbl_focus & 3) : 0));
         PaneTypeTags(o, own_t);
         PublishCondItem(o, own);
+        // your Pokémon's matchups (Weak to / Resists / No effect), as the Foe page has them
+        int onw = 0, onr = 0, oni = 0;
+        const bool own_typed = own.valid && Eff16(0, own_t) >= 0;
+        if (own_typed)
+            for (int attack = 0; attack < 18; ++attack) {
+                const int e = Eff16(attack, own_t);
+                const auto tag = TypeTag(attack);
+                if (e > 16) {
+                    const auto q = o + "wk" + std::to_string(onw++) + ".";
+                    Text(q + "tag", tag);
+                    Text(q + "f", FactorText(e));
+                    I64(q + "strong", e >= 64);
+                } else if (e == 0) {
+                    Text(o + "im" + std::to_string(oni++) + ".tag", tag);
+                } else if (e >= 0 && e < 16) {
+                    const auto q = o + "rs" + std::to_string(onr++) + ".";
+                    Text(q + "tag", tag);
+                    Text(q + "f", FactorText(e));
+                    I64(q + "strong", 0);
+                }
+            }
+        I64(o + "wk.count", own_on ? onw : 0);
+        I64(o + "rs.count", own_on ? onr : 0);
+        I64(o + "im.count", own_on ? oni : 0);
+        I64(o + "wk.none", own_typed && onw == 0);
+        I64(o + "rs.none", own_typed && onr == 0);
+        I64(o + "im.none", own_typed && oni == 0);
         for (int k = 0; k < 6; ++k) {
             const auto q = o + "st" + std::to_string(k) + ".";
             Text(q + "name", S(StatNames[k]));
@@ -3189,8 +3301,6 @@ private:
         // the move page's Move tab: the highlighted move's card from the top (a new move scrolls back)
         I64("lp.bt.pk.rk", waza * 8 + (shown & 7));
         I64("lp.bt.rows.move.n", rows(PanePad + MoveDescY + TextHeight(desc, BodyScale, PaneGeoms[0].cw) + 24));
-        const int ym = StatsTop + SecH + 6 * OwnStatDy + (own_accev.empty() ? 0 : AccLine) + SecGap;
-        I64(o + "ym", ym);
         const int own_ability = own.ability > 0 ? own.ability : copy ? copy->ability : 0;
         const auto own_ab = own_ability > 0 ? AbilityText(own_ability) : std::string{};
         Text(o + "ab.text", own_ab);
@@ -3199,6 +3309,16 @@ private:
         I64(o + "effects.on", !own_effects.empty());
         for (const auto& g : PaneGeoms) {
             const std::string s = g.sfx;
+            // the matchup lists start where the stats used to (StatsTop); the stats follow them
+            const auto r = [&g](int n) { return std::max(1, (n + g.cols - 1) / g.cols); };
+            const int y1 = StatsTop + SecH + r(onw) * GridDy + SecGap;
+            const int y2 = y1 + SecH + r(onr) * GridDy + SecGap;
+            const int y3 = y2 + SecH + r(oni) * GridDy + SecGap;
+            I64(o + "y1." + s, y1);
+            I64(o + "y2." + s, y2);
+            I64(o + "y3." + s, y3);
+            const int ym = y3 + SecH + 6 * OwnStatDy + (own_accev.empty() ? 0 : AccLine) + SecGap;
+            I64(o + "ym." + s, ym);
             const int chips = g.chips ? std::max(1, (wc + 1) / 2) * ChipDy + 6 : 0;
             const int yd = ym + SecH + chips;
             const int ya = wc > 0 ? yd + MoveDescY + TextHeight(desc, BodyScale, g.cw) + 8 + SecGap : ym;
@@ -3298,6 +3418,7 @@ private:
         const std::string key = std::to_string(tab) + "/" + std::to_string(shown) + "/" +
                                 std::to_string(own.species) + "/" + std::to_string(foe.species) + "/" +
                                 std::to_string(nw) + "." + std::to_string(nr) + "." + std::to_string(ni) + "/" +
+                                std::to_string(onw) + "." + std::to_string(onr) + "." + std::to_string(oni) + "/" +
                                 std::to_string(ne) + "/" + std::to_string(party) + "." + std::to_string(ep) + "/" +
                                 std::to_string(foe_accev.size()) + "." + std::to_string(own_accev.size()) + "/" +
                                 std::to_string(fld.valid) + "/" + std::to_string(own.waza_count) + "/" +
@@ -3837,7 +3958,7 @@ private:
         };
         for (int c = 0; c < 2; ++c) {
             auto& b = anim_single[static_cast<std::size_t>(c)];
-            observe(b, snap.front[static_cast<std::size_t>(c)], battle && !dbl);
+            observe(b, c == 1 ? ShownFoe() : snap.front[0], battle && !dbl);
             PublishPose(c == 0 ? "lp.am.bo." : "lp.am.bf.", b.At(now, lp_anim::FaintPx), true, false);
         }
         for (int k = 0; k < 4; ++k) {
@@ -3964,6 +4085,14 @@ private:
     int tab_cmd = 0, tab_fight = 0;
     int64_t battle_seq = 0;
     bool pane_in_battle = false;
+    // the type chart overlay (typechart action) and this battle's trainer latch (the game turns
+    // the Poké Ball command off in trainer battles; seen once, kept until the battle ends)
+    bool type_chart_open = false, trainer_battle = false;
+    std::vector<int> dbl_dex; // Pokédex statuses for the double cards' caught mark (3 = obtained)
+    u64 dbl_dex_tick = 0;
+    bool dbl_dex_read = false;
+    bool next_foe_shown = false; // the shift prompt's announced foe was shown last sample
+    int next_foe_id = -1;
     int foe_dex_species = -1, foe_caught = -1; // Pokédex obtained state of the foe's species (-1 unknown)
     u64 foe_dex_tick = 0;
     std::string last_pane_key;

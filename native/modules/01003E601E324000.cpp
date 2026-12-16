@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: Copyright 2026 Eden DSMod fork
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Dragon Quest III HD-2D Remake (01003E601E324000) companion module, Switch 1.1.0.0 only
-// (build 4F41309B39EEBE5E1B8F2729B8105C35): the field top cards, the field tabs (Map, Party, Bag,
+// Dragon Quest III HD-2D Remake (01003E601E324000) companion module, Switch 1.1.0.0 (build
+// 4F41309B39EEBE5E1B8F2729B8105C35) and 1.1.2 (build A6BD61CFB142E663F59F4D92B4ED0474; addresses found
+// by mikikanez, eden-duo-companions #62). Create() selects the build profile (dq3_build.h) from the
+// running build id; every pinned value comes from that profile. The field top cards, the field tabs (Map, Party, Bag,
 // Journal), the battle page, the native Heal All / Handy Heal All (the game's own field-menu routine,
 // run on the game thread by the guest load plan: no input, no menu, dq3_heal.h), and one native drive
 // that presses ordinary buttons (the top-card party reorder through the native Line-Up).
@@ -11,7 +13,8 @@
 // the Misc menu's Heal All case when the module asks through the mailbox; the game does the healing,
 // the MP costs and the checks. Game state comes from dq3_reader / dq3_map /
 // dq3_info / dq3_battle (code-pinned routes); art, tables and the font are decoded at runtime from
-// the player's own Nicola-Switch.pak (dq3_pak, dq3_art, dq3_font). The package ships no game data.
+// the player's own archive (Nicola-Switch.pak on 1.1.0.0, Nicola-Switch_0_P.pak on 1.1.2; dq3_pak,
+// dq3_art, dq3_font). The package ships no game data.
 //
 // Outputs (the host clears the snapshot every tick, so values are published every sample; gate ints
 // marked * only while non-zero, since a missing gate reads as closed):
@@ -97,8 +100,7 @@ using namespace dsmod_sdk::int_types;
 namespace keys = dq3::keys;
 
 constexpr u64 TitleId = 0x01003E601E324000ULL;
-constexpr std::string_view BuildId =
-    "4F41309B39EEBE5E1B8F2729B8105C3500000000000000000000000000000000";
+// The supported builds (1.1.0.0 and 1.1.2) are dq3::BuildIds (dq3_build.h).
 constexpr std::string_view KeyPrefix = "module:dq3:";
 constexpr int ReadEvery = 6;       // samples between party reads (10 Hz at 60 Hz)
 constexpr int HoldInvalid = 30;    // samples a rejected read may reuse the last good snapshot
@@ -118,23 +120,25 @@ std::string BuildHex(const EdenDsmodHostApi& h) {
     return out;
 }
 
-// PakPath views a string literal, so its data() is NUL-terminated (no per-read std::string).
-static_assert(dq3::PakPath.data()[dq3::PakPath.size()] == '\0');
+// The pak paths view string literals, so their data() is NUL-terminated (no per-read std::string).
+static_assert(dq3::Pak110.path.data()[dq3::Pak110.path.size()] == '\0');
+static_assert(dq3::Pak112.path.data()[dq3::Pak112.path.size()] == '\0');
 
 /// `size_ok` latches the pinned archive size (checked until it matches; the romfs may open late). It is the
-/// Module's, shared by its readers: a new game session (a new Module) checks again.
+/// Module's, shared by its readers: a new game session (a new Module) checks again. The archive (path and
+/// size) is the active build profile's (dq3_build.h, set by Create()).
 dq3::RangeReader MakePakReader(const EdenDsmodHostApi& h, std::shared_ptr<std::atomic<bool>> size_ok) {
-    return [read_romfs = h.read_romfs, userdata = h.userdata, size_ok = std::move(size_ok)](
-               u64 offset, void* out, std::size_t size) {
-        if (!read_romfs || size == 0 || size > 64 * 1024 * 1024 || offset > dq3::PakSize ||
-            size > dq3::PakSize - offset)
+    return [read_romfs = h.read_romfs, userdata = h.userdata, size_ok = std::move(size_ok),
+            pak = dq3::ActivePak()](u64 offset, void* out, std::size_t size) {
+        if (!read_romfs || size == 0 || size > 64 * 1024 * 1024 || offset > pak.size ||
+            size > pak.size - offset)
             return false;
         if (!size_ok->load(std::memory_order_acquire)) {
-            if (read_romfs(userdata, dq3::PakPath.data(), 0, nullptr, 0) != dq3::PakSize)
+            if (read_romfs(userdata, pak.path.data(), 0, nullptr, 0) != pak.size)
                 return false;
             size_ok->store(true, std::memory_order_release);
         }
-        return read_romfs(userdata, dq3::PakPath.data(), offset, out, size) == size;
+        return read_romfs(userdata, pak.path.data(), offset, out, size) == size;
     };
 }
 
@@ -2163,14 +2167,18 @@ private:
 EdenDsmodBool SupportsBuild(const char* build_id) {
     if (TestRefuse() == "build")
         return EDEN_DSMOD_FALSE; // controlled test of the host's refusal (TestRefuse)
-    return build_id && std::string_view{build_id} == BuildId ? EDEN_DSMOD_TRUE : EDEN_DSMOD_FALSE;
+    return build_id && dq3::BuildFromId(build_id) ? EDEN_DSMOD_TRUE : EDEN_DSMOD_FALSE;
 }
 
 void* Create(const EdenDsmodHostApi* host, const char*) {
     try {
         if (!dsmod_sdk::HostAbiMatches(host) || host->title_id != TitleId || !host->is_mapped ||
-            !host->read_memory || !host->read_romfs || BuildHex(*host) != BuildId)
+            !host->read_memory || !host->read_romfs)
             return nullptr;
+        const auto build = dq3::BuildFromId(BuildHex(*host));
+        if (!build)
+            return nullptr;
+        dq3::SelectBuild(*build); // the build profile: pins, offsets and the archive (dq3_build.h)
         return new Module{*host};
     } catch (...) {
         return nullptr;

@@ -277,3 +277,55 @@ name pool from startup: `Sound.UI.Cursor`, `Sound.UI.Cancel`, `Sound.UI.Error`, 
 `Sound.UI.` (a live dump of the pool, 2026-11-24). Their indices depend on the session, so the module looks them up by name
 (`Reader::FindNames`, one 128 KiB pool block per tick). The helper plays them on a channel of their own in the mailbox
 (sound_seq 0x078, sound_ack 0x07C, tag 0x080) at the start of each tick, so a sound never waits on a request.
+
+### Dialog log, turn order, scene backdrop (2026-11-26, checked live)
+
+- The backlog: `CPP_BacklogSubsystem` (a GameInstanceSubsystem, no reflected fields) +0x30 `TArray<BacklogData>` (0x48 each:
+  SpeakerName FText +0, Text FText +0x10, VoiceCueSheetName +0x30, VoiceCueIndex +0x40). It keeps the newest 30 lines (a window that
+  slides) and still holds the last conversation's lines afterwards. The newest is the line in the talk window.
+- The talk window: the `UI.Layer.Event` stack's widget that IsA `CPP_WBP_Talk` (WBP_TalkEventLayout_C) -> WindowManager +0x598
+  -> m_pWindow +0x190 (`CPP_WBP_TalkWindow`, one per window type) -> m_pTextBlock +0x558 (text FText +0x188, the generated string)
+  and m_pSpeaker +0x5a0 (`CPP_WBP_TalkSpeaker`) -> m_pTexture +0x348: the speaker's bust, `/Game/Chara/Face/<chara>_<emotion>_BU`
+  (1024 square, the figure standing on the foot; e.g. 0010 Rain, 0020 Lasswell, 0030 Fina, 0220 Emma). The backlog has no
+  portrait, so the module keeps the bust it saw for each line and speaker. WBP_TalkWindow_C's Text_Name (+0x688) holds the name.
+- The timeline: `CPP_VM_BtlTimeLine` (BtlTimeLineDA +0x68, TimelineUnified +0x70, TurnVMMap +0xd8 Map<EUIBtlTurnTimeLine 0 Current /
+  1 Next / 2 Additional, CPP_VM_BtlTurn*>). `CPP_VM_BtlTurn.EntryDataList` +0xa8 (BtlTimelineEntryData 0x14: UnitUniqueId +0,
+  DuplicateCount +4, BelongTimeline +8, BelongPhaseType +9: 0 Normal, 1 Additional (an extra action), 2 Finish (the visions'
+  resonance: UnitUniqueId -1)). Unique ids are `CPP_VM_BtlUnitParam.UniqueID` (+0x198), and 0 is a real one (the first party
+  member). The Current list holds only those still to act: a unit leaves it as its turn begins, so the one acting is the first of
+  the previous order that is gone. Visions have no timeline entries of their own (no unit view model either).
+- Extra actions and the finish break that rule. A stagger's bonus phase appends an Additional entry for the unit that staggered;
+  it stays at the head of the Current list while that unit acts and leaves only as the next one starts (the finish's entry, or
+  the new turn's list). The finish's entry does the same until the new turn's list replaces it. `CPP_UI_BtlCmdManager.CmdType`
+  (+0x30: 0 Normal, 1 Additional, 2 Finish) tells which phase is on, and `CPP_BtlUnitManager.m_pCmdSelectUnit` is not updated
+  for either: it still names the last unit to act, an enemy or another ally. Checked live over three battles.
+- The results: `CPP_VM_BattleResult` (in the MVVM collection, kept for the session) BtlResultData +0x68 (`BTL_RESULT_DATA` 0xc0:
+  itemDataList +0 (ItemId, Num, acquireLimitOverNum), unitDataList +0x10 (`BTL_RESULT_UNIT_DATA` 0xd8: UnitId, before/after EXP,
+  before/after level, ap +0x14, IsDead +0xce), enemyDataList +0x20, visionDataList +0x30 (`BTL_RESULT_VISION_DATA` 0x30: VisionId,
+  before/after MR, before/after AP, ap +0x14, UnitId +0x18), base/bonus/total EXP +0x40, base/before/bonus/total money +0x4c,
+  base/bonus/total AP +0x5c). It keeps the last battle's numbers after, so whether they show comes from the layout:
+  `WBP_Btl_ResultLayout_C` (`CPP_WBP_Btl_ResultLayout`, a CommonActivatableWidget under WBP_OverAllLayout) bIsActive +0x3e0 is set
+  while the results show and cleared when they close (IsFinishPage +0x5c8 is set just before). The battle manager's units are
+  still there until then, so the battle is still on.
+- Timeline faces: `UI/Textures/Icon/Unit_Face_Timeline/ICON_UnitFace_unit<id>` (party), `summon<vision id>`, `mons<%04d FaceIconId>`.
+  FaceIconId is UNIT_PARAMETER +0x188, held by the live unit parameter at +0xc8 (+0x250); IsBoss +0x150 (+0x218).
+- The backdrop: the dialog log and turn order use a solid background. The earlier blurred copy of the scene (texture readback, runtime 24)
+  was removed in 1.0.8 and the module no longer exports a texture extension.
+- Companion 1.0.8: the save's records (`SaveData_Unit`, by SaveId) are filed under every unit whose UNIT_PARAMETER SaveId (+0x34)
+  matches (Reader::RecordsByUnit); the unit id is SortId (+0x30) and need not equal the SaveId, and variants share one. Libra
+  live: `CPP_VM_BtlUnitParam.bIsAnalyzed` +0x1b8 and `CPP_VM_UnitParam.ElemResistDataList` +0x100 (UIUnitElemResistData {element,
+  resistance, bIsAnalyzed}, 3 bytes) change at once; the save takes them when the battle ends. HitPointVM +0x90 -> CPP_VM_Point
+  MaxPoint +0xbc is the max HP the game shows (UnitParameter +0x120 is the unscaled one). What Libra shows (HP, MP, race, items)
+  waits for a scan (Scanned); the affinities for the element's reveal.
+- Companion 1.0.9: a town drawn in several captures (Olderion is four) has its icon areas 0 and up, and the game names one area
+  (0) while the player walks across the others, so an icon is kept when its area matches, area 0 included, or, without an area,
+  when it lies on any capture the minimap draws (OnDrawnMap; each covers a square of side max(bw, bh)). The interiors' entries
+  sit far away (x about 57000 and 107000) and stay out. In battle, an esper the party summons comes in as an enemy unit with a
+  vision's id (10000 to 13999) and no owner among the units; it is the party's and stays off the Enemies view.
+- Logs: the scroll region runs to the tab bar and Latest is drawn over its foot only while the window is scrolled up (derived
+  values from `@scroll` / `@scroll_max`). Those derived values read 0 at touch-down (the host evaluates them after its gestures),
+  so an `input_block` gated on them never blocks; the block under Latest is gated on `ffr.dialog` instead, and a drag that starts
+  on that 360 x 72 spot does not scroll the log.
+- Map Home: the host eases a map view home (zoom 1, no pan) and holds the module's window still meanwhile, then eases the window
+  to the module's newest. Taking a pinch into the module's zoom on Home made that second ease zoom back in after the first zoomed
+  out, so Home keeps the module's zoom (+/- while following) and a pinch is let go.

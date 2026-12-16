@@ -1,0 +1,97 @@
+{
+  "_game": "Metroid Prime Remastered",
+  "_version": "1.0.0 / v0",
+  "_build_id": "67C9CA1428222752F951021464A7B3597EB98FEC000000000000000000000000",
+  "_validation_status": "Validated on AYN Thor with Eden Duo 1.4.0 against Metroid Prime Remastered v1.0.0",
+  "_root_provenance": "Public Atmosphere chain main+0x459CC70 -> +0x20 agrees with PrimeRecomp gpGameState and CGameStateMP1::GetPlayerState.",
+  "_layout_provenance": "PrimeRecomp runtime/hle/cheats.c and playlog.c document CPlayerStateMP1 offsets and item indices.",
+  "derived": [
+    {
+      "name": "build_supported",
+      "terms": [],
+      "add": 1
+    }
+  ],
+  "points": {
+    "energy": {
+      "type": "f32",
+      "ptr": ["main+0x459CC70", "0x20", "0x0"],
+      "offset": "0x0C"
+    },
+    "missiles": {
+      "type": "u32",
+      "ptr": ["main+0x459CC70", "0x20", "0x0"],
+      "offset": "0x4C"
+    },
+    "missile_max": {
+      "type": "u32",
+      "ptr": ["main+0x459CC70", "0x20", "0x0"],
+      "offset": "0x50"
+    },
+    "power_bombs": {
+      "type": "u32",
+      "ptr": ["main+0x459CC70", "0x20", "0x0"],
+      "offset": "0x64"
+    },
+    "power_bomb_max": {
+      "type": "u32",
+      "ptr": ["main+0x459CC70", "0x20", "0x0"],
+      "offset": "0x68"
+    },
+    "energy_tanks": {
+      "type": "u32",
+      "ptr": ["main+0x459CC70", "0x20", "0x0"],
+      "offset": "0xF0"
+    },
+    "current_beam": {
+      "type": "u32",
+      "ptr": ["main+0x459CC70", "0x20", "0x0"],
+      "offset": "0x08"
+    },
+    "current_visor": {
+      "type": "u32",
+      "ptr": ["main+0x459CC70", "0x20", "0x0"],
+      "offset": "0x18"
+    },
+    "power_beam_owned": {
+      "type": "u32",
+      "ptr": ["main+0x459CC70", "0x20", "0x0"],
+      "offset": "0x30"
+    },
+    "ice_beam_owned": {
+      "type": "u32",
+      "ptr": ["main+0x459CC70", "0x20", "0x0"],
+      "offset": "0x38"
+    },
+    "wave_beam_owned": {
+      "type": "u32",
+      "ptr": ["main+0x459CC70", "0x20", "0x0"],
+      "offset": "0x40"
+    },
+    "plasma_beam_owned": {
+      "type": "u32",
+      "ptr": ["main+0x459CC70", "0x20", "0x0"],
+      "offset": "0x48"
+    },
+    "scan_visor_owned": {
+      "type": "u32",
+      "ptr": ["main+0x459CC70", "0x20", "0x0"],
+      "offset": "0x58"
+    },
+    "thermal_visor_owned": {
+      "type": "u32",
+      "ptr": ["main+0x459CC70", "0x20", "0x0"],
+      "offset": "0x78"
+    },
+    "xray_visor_owned": {
+      "type": "u32",
+      "ptr": ["main+0x459CC70", "0x20", "0x0"],
+      "offset": "0x98"
+    },
+    "combat_visor_owned": {
+      "type": "u32",
+      "ptr": ["main+0x459CC70", "0x20", "0x0"],
+      "offset": "0xB8"
+    }
+  }
+}

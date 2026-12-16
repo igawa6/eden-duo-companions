@@ -18,7 +18,13 @@
 namespace dq3 {
 namespace {
 
+namespace v110 {
 #include "dq3_sprite_pins.inc"
+} // namespace v110
+namespace v112 {
+#include "dq3_sprite_pins_112.inc"
+} // namespace v112
+using v110::LooksRowsTable, v110::TextColorAt; // the same in both builds
 
 using cooked::Le32;
 float LeF(const u8* p) {
@@ -48,14 +54,14 @@ constexpr std::size_t FrameCacheMax = 16;
 } // namespace
 
 const PakMember& NounAssetMember() {
-    return NounAsset;
+    return DQ3_BY_BUILD(NounAsset);
 }
 const PakMember& NounExpMember() {
-    return NounExp;
+    return DQ3_BY_BUILD(NounExp);
 }
 
 std::span<const SpritePin> SpritePins() {
-    return SpritePinsTable;
+    return DQ3_BY_BUILD(SpritePinsTable);
 }
 std::span<const LooksRow> LooksRows() {
     return LooksRowsTable;
@@ -260,9 +266,9 @@ std::shared_ptr<const GameText> LoadGameText(const RangeReader& read, std::strin
             return text_cache;
     }
     std::string reason;
-    const auto asset = ReadMember(read, NounAsset, &reason);
-    const auto exp = asset ? ReadMember(read, NounExp, &reason) : std::nullopt;
-    const auto mat = exp ? ReadMember(read, TextColorMaterial, &reason) : std::nullopt;
+    const auto asset = ReadMember(read, DQ3_BY_BUILD(NounAsset), &reason);
+    const auto exp = asset ? ReadMember(read, DQ3_BY_BUILD(NounExp), &reason) : std::nullopt;
+    const auto mat = exp ? ReadMember(read, DQ3_BY_BUILD(TextColorMaterial), &reason) : std::nullopt;
     if (!mat) {
         if (why)
             *why = reason;
@@ -285,6 +291,13 @@ std::shared_ptr<const GameText> LoadGameText(const RangeReader& read, std::strin
 std::shared_ptr<const GameText> CachedGameText() {
     std::scoped_lock lock{text_mutex};
     return text_cache;
+}
+
+/// Drops this file's process-wide caches of archive data (dq3_build.h ResetArchiveCaches).
+void ResetSpriteCaches() {
+    std::scoped_lock lock{text_mutex, frame_mutex};
+    text_cache = {};
+    frame_cache = {};
 }
 
 } // namespace dq3

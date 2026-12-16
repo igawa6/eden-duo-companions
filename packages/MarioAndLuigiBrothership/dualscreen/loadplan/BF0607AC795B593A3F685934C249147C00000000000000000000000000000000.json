@@ -1,0 +1,203 @@
+{
+ "format": 2,
+ "module": "main",
+ "title_id": "01006D0017F7A000",
+ "build_id": "BF0607AC795B593A3F685934C249147C00000000000000000000000000000000",
+ "layout": {
+  "segments": [
+   {
+    "location": 0,
+    "size": 67722512
+   },
+   {
+    "location": 67723264,
+    "size": 27709136
+   },
+   {
+    "location": 95432704,
+    "size": 10120720
+   }
+  ],
+  "bss_size": 18780656
+ },
+ "mailbox_size": 8192,
+ "patches": [
+  {
+   "offset": 8979064,
+   "expected": "03000014",
+   "replacement": "00000014",
+   "relocations": [
+    {
+     "offset": 0,
+     "kind": "aarch64_branch26",
+     "target": "code",
+     "addend": 0
+    }
+   ]
+  },
+  {
+   "offset": 9992004,
+   "expected": "d022fc97",
+   "replacement": "00000094",
+   "relocations": [
+    {
+     "offset": 0,
+     "kind": "aarch64_branch26",
+     "target": "code",
+     "addend": 0
+    }
+   ]
+  },
+  {
+   "offset": 14189800,
+   "expected": "fd7bbca9",
+   "replacement": "00000014",
+   "relocations": [
+    {
+     "offset": 0,
+     "kind": "aarch64_branch26",
+     "target": "code",
+     "addend": 328
+    }
+   ]
+  },
+  {
+   "offset": 55564556,
+   "expected": "a01b40bd",
+   "replacement": "00000014",
+   "relocations": [
+    {
+     "offset": 0,
+     "kind": "aarch64_branch26",
+     "target": "code",
+     "addend": 428
+    }
+   ]
+  }
+ ],
+ "guest_code": {
+  "bytes": "ffc301d1fd7b06a9fd830191f76305a9f55b04a9f35303a9e02f00bdf30300aa1400009094020091882a40b908050011882a00b995fedf88880640b9bf02086b2007005448008052880e00b9763641f9760600b4880a40b91f050071400100541f090071800100541f0d0071a00100541f110071e00300541f1500714004005427000014e00316aa814200910000009421000014e00316aa000000941e000014e00313aa000000941f0016eb81030054290080d22900c0f2c8c20a91e82700a988620091e82701a9e00313aae1030091e2430091e3031f2a00000094e00316aac1c20a9182420091000000940a000014800a40f9400100b4801a40bd0000009405000014c05641f9a00000b4801a40bd0000009428008052880e00b98812009115fd9f883f000094e00313aae02f40bdf35343a9f55b44a9f76345a9fd7b46a9ffc30191000000141000009010020091a10200b4117240f93f0201ebe0000054117640f93f0201eb80000054117a40f93f0201eb81010054fd7bbda9fd030091e00701a9e21300f908fa40b90805001108fa00b923000094e00741a9e21340f9fd7bc3a8fd7bbca900000014a01b40bd09000090290100912a7142f90a0300b46b0a40f90c0180527f010aebc00000546b0200b46b2140f98c05007161ffff540f0000142ae944b96b6a6ab87f0100718c9d80d20d9e80d28cc18d9a21696cbc0008211e8d9e80d20e9f80d2adc18e9a2e696db8ce0500112e692db800000014fd7bbca9fd030091f35301a9f55b02a9f71b00f9140000909402009188c2009115fddf88883640b9bf02086b00010054801e40f9800000b48102019100000094805200b988d2009115fd9f888802049115fddf88880641b9bf02086b00020054960a41b9dfa20071680100549742049136010034e00640a9e20a40f9f7620091d606005160ffffb441ffffb400000094f8ffff178812049115fd9f88f35341a9f55b42a9f71b40f9fd7bc4a8c0035fd6",
+  "relocations": [
+   {
+    "offset": 32,
+    "kind": "aarch64_adrp",
+    "target": "mailbox",
+    "addend": 0
+   },
+   {
+    "offset": 36,
+    "kind": "aarch64_add_lo12",
+    "target": "mailbox",
+    "addend": 0
+   },
+   {
+    "offset": 140,
+    "kind": "aarch64_branch26",
+    "target": "main",
+    "addend": 9039096
+   },
+   {
+    "offset": 152,
+    "kind": "aarch64_branch26",
+    "target": "main",
+    "addend": 9039628
+   },
+   {
+    "offset": 164,
+    "kind": "aarch64_branch26",
+    "target": "main",
+    "addend": 9022892
+   },
+   {
+    "offset": 216,
+    "kind": "aarch64_branch26",
+    "target": "main",
+    "addend": 9023984
+   },
+   {
+    "offset": 232,
+    "kind": "aarch64_branch26",
+    "target": "main",
+    "addend": 9025388
+   },
+   {
+    "offset": 252,
+    "kind": "aarch64_branch26",
+    "target": "main",
+    "addend": 34655416
+   },
+   {
+    "offset": 272,
+    "kind": "aarch64_branch26",
+    "target": "main",
+    "addend": 8864600
+   },
+   {
+    "offset": 324,
+    "kind": "aarch64_branch26",
+    "target": "main",
+    "addend": 8979076
+   },
+   {
+    "offset": 328,
+    "kind": "aarch64_adrp",
+    "target": "mailbox",
+    "addend": 0
+   },
+   {
+    "offset": 332,
+    "kind": "aarch64_add_lo12",
+    "target": "mailbox",
+    "addend": 0
+   },
+   {
+    "offset": 424,
+    "kind": "aarch64_branch26",
+    "target": "main",
+    "addend": 14189804
+   },
+   {
+    "offset": 432,
+    "kind": "aarch64_adrp",
+    "target": "mailbox",
+    "addend": 0
+   },
+   {
+    "offset": 436,
+    "kind": "aarch64_add_lo12",
+    "target": "mailbox",
+    "addend": 0
+   },
+   {
+    "offset": 540,
+    "kind": "aarch64_branch26",
+    "target": "main",
+    "addend": 55564560
+   },
+   {
+    "offset": 564,
+    "kind": "aarch64_adrp",
+    "target": "mailbox",
+    "addend": 0
+   },
+   {
+    "offset": 568,
+    "kind": "aarch64_add_lo12",
+    "target": "mailbox",
+    "addend": 0
+   },
+   {
+    "offset": 604,
+    "kind": "aarch64_branch26",
+    "target": "main",
+    "addend": 285680
+   },
+   {
+    "offset": 684,
+    "kind": "aarch64_branch26",
+    "target": "main",
+    "addend": 14189800
+   }
+  ]
+ }
+}

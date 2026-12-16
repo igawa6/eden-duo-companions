@@ -21,15 +21,15 @@ This repository holds the companion source code, packages, documentation and scr
 | 1 | [Persona 5 Royal](#persona-5-royal) | `01005CA01580E000` | 1.0.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/persona5royal-1.2.0) | 🥇<br><a href="https://www.reddit.com/user/gymgooner123"><img src="https://img.shields.io/badge/gymgooner123-FF4500?style=flat-square&logo=reddit&logoColor=white" style="vertical-align: middle;" alt="gymgooner123"></a> |
 | 2 | [Metroid Dread](#metroid-dread) | `010093801237C000` | 2.1.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/metroid-dread-1.0.0) | |
 | 3 | [The Legend of Zelda: Link's Awakening](#the-legend-of-zelda-links-awakening) | `01006BB00C6F0000` | 1.0.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/links-awakening-1.0.0) | |
-| 4 | [Mario Kart 8 Deluxe](#mario-kart-8-deluxe) (also with CTGP-DX v1.1.1) | `0100152000022000` | 4.0.1, 4.0.0, 3.0.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/mario-kart-8-deluxe-1.0.1) | |
+| 4 | [Mario Kart 8 Deluxe](#mario-kart-8-deluxe) (also with CTGP-DX v1.1.1) | `0100152000022000` | 4.0.1, 4.0.0, 3.0.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/mario-kart-8-deluxe-1.0.2) | |
 | 5 | [Super Mario Bros. Wonder](#super-mario-bros-wonder) | `010015100B514000` | 1.2.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/super-mario-bros-wonder-1.0.2) | ⭐<br><a href="https://www.patreon.com/cw/KalebPowell"><img src="https://img.shields.io/badge/KalebPowell-FF424D?style=flat-square&logo=patreon&logoColor=white" style="vertical-align: middle;" alt="KalebPowell"></a> |
 | 6 | [Animal Crossing: New Horizons](#animal-crossing-new-horizons) | `01006F8002326000` | 3.0.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/animal-crossing-new-horizons-1.0.0) | 🥇<br><a href="https://ko-fi.com/W5J3253HW9"><img src="https://img.shields.io/badge/MsMeriBerry-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="MsMeriBerry"></a> |
 | 7 | [Fire Emblem: Three Houses](#fire-emblem-three-houses) | `010055D009F78000` | 1.2.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/fire-emblem-three-houses-1.0.3) | |
 | 8 | [The Binding of Isaac: Afterbirth+ and Repentance DLC](#the-binding-of-isaac-afterbirth-and-repentance-dlc) | `010021C000B6A000` | 1.7.9b | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/the-binding-of-isaac-1.0.2) | 🥇<br><a href="https://ko-fi.com/U3I527XBIL"><img src="https://img.shields.io/badge/Armando_Chacon-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Armando Chacon"></a> |
-| 9 | [Pokémon Brilliant Diamond / Luminescent Platinum](#pokemon-brilliant-diamond-luminescent-platinum) | `0100000011D90000` | 1.3.0 (vanilla or Luminescent Platinum 2.2F) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/pokemon-luminescent-platinum-1.0.2) | 🗳️<br><a href="https://ko-fi.com/polls/Next-Switch-Game-on-Eden-Duo-M0V127VUYA"><img src="https://img.shields.io/badge/Poll_Winner-1ABC9C?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Poll Winner"></a> |
-| 10 | [Pokémon Shining Pearl / Luminescent Platinum](#pokemon-shining-pearl-luminescent-platinum) | `010018E011D92000` | 1.3.0 (vanilla or Luminescent Platinum 2.2F) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/pokemon-shining-pearl-1.0.2) | 🗳️<br><a href="https://ko-fi.com/polls/Next-Switch-Game-on-Eden-Duo-M0V127VUYA"><img src="https://img.shields.io/badge/Poll_Winner-1ABC9C?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Poll Winner"></a> |
+| 9 | [Pokémon Brilliant Diamond / Luminescent Platinum](#pokemon-brilliant-diamond-luminescent-platinum) | `0100000011D90000` | 1.3.0 (vanilla or Luminescent Platinum 2.2F) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/pokemon-luminescent-platinum-1.0.3) | 🗳️<br><a href="https://ko-fi.com/polls/Next-Switch-Game-on-Eden-Duo-M0V127VUYA"><img src="https://img.shields.io/badge/Poll_Winner-1ABC9C?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Poll Winner"></a> |
+| 10 | [Pokémon Shining Pearl / Luminescent Platinum](#pokemon-shining-pearl-luminescent-platinum) | `010018E011D92000` | 1.3.0 (vanilla or Luminescent Platinum 2.2F) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/pokemon-shining-pearl-1.0.3) | 🗳️<br><a href="https://ko-fi.com/polls/Next-Switch-Game-on-Eden-Duo-M0V127VUYA"><img src="https://img.shields.io/badge/Poll_Winner-1ABC9C?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Poll Winner"></a> |
 | 11 | [Crash Team Racing Nitro-Fueled](#crash-team-racing-nitro-fueled) | `0100F9F00C696000` | 1.0.15 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/crash-team-racing-nitro-fueled-1.0.0) | |
-| 12 | [Dragon Quest III HD-2D Remake](#dragon-quest-iii-hd-2d-remake) | `01003E601E324000` | 1.1.0.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-iii-hd-2d-remake-1.0.0) | 🥇<br><a href="https://ko-fi.com/G0I027XSOG"><img src="https://img.shields.io/badge/jzc-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="jzc"></a> |
+| 12 | [Dragon Quest III HD-2D Remake](#dragon-quest-iii-hd-2d-remake) | `01003E601E324000` | 1.1.0, 1.1.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-iii-hd-2d-remake-1.1.0) | 🥇<br><a href="https://ko-fi.com/G0I027XSOG"><img src="https://img.shields.io/badge/jzc-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="jzc"></a> |
 | 13 | [Chained Echoes](#chained-echoes) | `0100C510166F0000` | 1.41 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/chained-echoes-1.0.0) | 🥇<br><a href="https://ko-fi.com/U7U31RLL6S"><img src="https://img.shields.io/badge/Jadesigns-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Jadesigns"></a> |
 | 14 | [Yoru Tomosu](#yoru-tomosu) | `0100C2901153C000` | 1.0.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/yoru-tomosu-1.0.0) | 🥇<br><a href="https://ko-fi.com/igawa6/commissions"><img src="https://img.shields.io/badge/Anon.-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Anon."></a> |
 | 15 | [Diablo III: Eternal Collection](#diablo-iii-eternal-collection) | `01001B300B9BE000` | 2.7.7, 2.7.6 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/diablo-iii-eternal-collection-1.0.0) | 🥇<br><a href="https://ko-fi.com/Z2B723BQK6"><img src="https://img.shields.io/badge/shy-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="shy"></a> |
@@ -40,21 +40,34 @@ This repository holds the companion source code, packages, documentation and scr
 | 20 | [Super Mario Odyssey](#super-mario-odyssey) | `0100000000010000` | 1.4.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/super-mario-odyssey-1.0.0) | 🥈<br><a href="https://ko-fi.com/s/9e92af191b"><img src="https://img.shields.io/badge/Chip_In-C0C0C0?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Chip In"></a> |
 | 21 | [The Legend of Zelda: Echoes of Wisdom](#the-legend-of-zelda-echoes-of-wisdom) | `01008CF01BAAC000` | 1.1.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/echoes-of-wisdom-1.0.2) | 🗳️<br><a href="https://ko-fi.com/polls/3rd-Poll-Next-Switch-Game-on-Eden-Duo-C7J128KB48"><img src="https://img.shields.io/badge/Poll_Winner-1ABC9C?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Poll Winner"></a> |
 | 22 | [Dave the Diver](#dave-the-diver) | `010097F018538000` | 1.0.6.1267 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dave-the-diver-1.0.1) | ⭐<br><a href="https://discord.gg/r6vBWKAqCK"><img src="https://img.shields.io/badge/jadesigns.-5865F2?style=flat-square&logo=discord&logoColor=white" style="vertical-align: middle;" alt="jadesigns."></a> |
-| 23 | [Persona 3 Portable](#persona-3-portable) | `0100DCD01525A000` | 1.0.0 (base game) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/persona-3-portable-1.0.1) | ⭐<br><a href="https://github.com/jschroeder1"><img src="https://img.shields.io/badge/jschroeder1-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="jschroeder1"></a> |
+| 23 | [Persona 3 Portable](#persona-3-portable) | `0100DCD01525A000` | 1.0.0 (base game) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/persona-3-portable-1.1.0) | ⭐<br><a href="https://github.com/jschroeder1"><img src="https://img.shields.io/badge/jschroeder1-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="jschroeder1"></a><br><a href="https://github.com/speerit1"><img src="https://img.shields.io/badge/speerit1-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="speerit1"></a> |
 | 24 | [Fire Emblem Engage](#fire-emblem-engage) | `0100A6301214E000` | 2.0.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/fire-emblem-engage-1.0.0) | 🥇<br><a href="https://ko-fi.com/igawa6/commissions"><img src="https://img.shields.io/badge/Anon.-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Anon."></a> |
 | 25 | [Octopath Traveler 0](#octopath-traveler-0) | `01005270232F2000` | 1.0.5 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/octopath-traveler-0-1.0.0) | 🥇<br><a href="https://ko-fi.com/W7W1DAK7T"><img src="https://img.shields.io/badge/TwoBitSprite-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="TwoBitSprite"></a> |
 | 26 | [Pokémon Sword](#pokemon-sword) | `0100ABF008968000` | 1.3.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/pokemon-sword-1.0.2) | 🥇<br><a href="https://ko-fi.com/Y1Q8291E0L"><img src="https://img.shields.io/badge/Khaz_Otter-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Khaz Otter"></a> |
 | 27 | [Pokémon Shield](#pokemon-shield) | `01008DB008C2C000` | 1.3.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/pokemon-shield-1.0.2) | 🥇<br><a href="https://ko-fi.com/Y1Q8291E0L"><img src="https://img.shields.io/badge/Khaz_Otter-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Khaz Otter"></a> |
-| 28 | [Cult of the Lamb](#cult-of-the-lamb) | `01002E7016C46000` | 1.5.27, 1.5.28 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/cult-of-the-lamb-1.1.0) | ⭐<br><a href="https://github.com/AlterDigga"><img src="https://img.shields.io/badge/AlterDigga-181717?style=flat-square&logo=github&logoColor=white" alt="AlterDigga"></a> |
-| 29 | [Kirby's Return to Dream Land Deluxe](#kirbys-return-to-dream-land-deluxe) | `01006B601380E000` | 1.0.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/kirbys-return-to-dream-land-deluxe-1.0.0) | ⭐<br><img src="https://img.shields.io/badge/fabvx-5865F2?style=flat-square&logo=discord&logoColor=white" style="vertical-align: middle;" alt="fabvx"> |
+| 28 | [Cult of the Lamb](#cult-of-the-lamb) | `01002E7016C46000` | 1.5.27, 1.5.28 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/cult-of-the-lamb-1.1.0) | ⭐<br><a href="https://github.com/AlterDigga"><img src="https://img.shields.io/badge/AlterDigga-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="AlterDigga"></a> |
+| 29 | [Kirby's Return to Dream Land Deluxe](#kirbys-return-to-dream-land-deluxe) | `01006B601380E000` | 1.0.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/kirbys-return-to-dream-land-deluxe-1.0.0) | ⭐<br><a href="https://ko-fi.com/fabvx"><img src="https://img.shields.io/badge/fabvx-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Support fabvx on Ko-fi"></a> |
 | 30 | [Monster Sanctuary](#monster-sanctuary) | `0100A0F00DA68000` | 2.1.0.32 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/monster-sanctuary-1.0.0) | 🥇<br><a href="https://ko-fi.com/igawa6/commissions"><img src="https://img.shields.io/badge/Anon.-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Anon."></a> |
 | 31 | [My Time at Sandrock](#my-time-at-sandrock) | `0100B63016916000` | 1.4.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/my-time-at-sandrock-1.0.0) | 🥇<br><a href="https://ko-fi.com/U7U71VTM7K"><img src="https://img.shields.io/badge/Helen_Tracy-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Helen Tracy"></a> |
 | 32 | [Resident Evil 4](#resident-evil-4) | `010099A00BC1E000` | 1.0.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/resident-evil-4-1.0.0) | 🗳️<br><a href="https://ko-fi.com/polls/4rd-Poll-Next-Switch-Game-on-Eden-Duo-I7Z428XZNI"><img src="https://img.shields.io/badge/Poll_Winner-1ABC9C?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Poll Winner"></a> |
-| 33 | [The Legend of Zelda: Skyward Sword HD](#the-legend-of-zelda-skyward-sword-hd) | `01002DA013484000` | 1.0.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/skyward-sword-hd-1.0.0) | 🥇<br><a href="https://discord.gg/r6vBWKAqCK"><img src="https://img.shields.io/badge/eminham-5865F2?style=flat-square&logo=discord&logoColor=white" style="vertical-align: middle;" alt="eminham"></a> |
+| 33 | [The Legend of Zelda: Skyward Sword HD](#the-legend-of-zelda-skyward-sword-hd) | `01002DA013484000` | 1.0.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/skyward-sword-hd-1.0.1) | 🥇<br><a href="https://discord.gg/r6vBWKAqCK"><img src="https://img.shields.io/badge/eminham-5865F2?style=flat-square&logo=discord&logoColor=white" style="vertical-align: middle;" alt="eminham"></a> |
 | 34 | [Star Ocean: The Second Story R](#star-ocean-the-second-story-r) | `010065301A2E0000` | 1.1.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/star-ocean-the-second-story-r-1.0.1) | ⭐<br><a href="https://discord.gg/r6vBWKAqCK"><img src="https://img.shields.io/badge/jadesigns.-5865F2?style=flat-square&logo=discord&logoColor=white" style="vertical-align: middle;" alt="jadesigns."></a> |
-| 35 | [Pokémon Legends: Z-A](#pokemon-legends-za) | `0100F43008C44000` | 2.0.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/pokemon-legends-z-a-1.0.0) | ⭐<br><a href="https://ko-fi.com/sickops"><img src="https://img.shields.io/badge/Sickops-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Support Sickops on Ko-fi"></a> |
-| 36 | [FINAL FANTASY RESONANCE](#final-fantasy-resonance) | `0100606026F12000` | 1.0.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-resonance-1.0.1) | ⭐<br><a href="https://github.com/danielcamilo1"><img src="https://img.shields.io/badge/danielcamilo1-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="danielcamilo1"></a> |
+| 35 | [Pokémon Legends: Z-A](#pokemon-legends-za) | `0100F43008C44000` | 2.0.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/pokemon-legends-z-a-1.1.0) | ⭐<br><a href="https://ko-fi.com/sickops"><img src="https://img.shields.io/badge/Sickops-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Support Sickops on Ko-fi"></a><br><a href="https://github.com/ddagent"><img src="https://img.shields.io/badge/ddagent-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="ddagent"></a> |
+| 36 | [FINAL FANTASY RESONANCE](#final-fantasy-resonance) | `0100606026F12000` | 1.0.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-resonance-1.0.9) | ⭐<br><a href="https://github.com/danielcamilo1"><img src="https://img.shields.io/badge/danielcamilo1-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="danielcamilo1"></a><br><a href="https://github.com/victorcarre6"><img src="https://img.shields.io/badge/victorcarre6-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="victorcarre6"></a> |
 | 37 | [The Legend of Zelda: Tears of the Kingdom](#the-legend-of-zelda-tears-of-the-kingdom) | `0100F2C0115B6000` | 1.4.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/tears-of-the-kingdom-1.0.0) | ⭐<br><a href="https://github.com/aldotms89"><img src="https://img.shields.io/badge/aldotms89-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="aldotms89"></a> |
+| 38 | [Digimon Story Time Stranger](#digimon-story-time-stranger) | `010062E01FE0C000` | 1.2.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/digimon-story-time-stranger-1.0.0) | ⭐<br><a href="https://github.com/TorchicIsla"><img src="https://img.shields.io/badge/TorchicIsla-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="TorchicIsla"></a> |
+| 39 | [Pokémon Legends: Arceus](#pokemon-legends-arceus) | `01001F5010DFA000` | 1.1.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/pokemon-legends-arceus-1.0.1) | 🗳️<br><a href="https://ko-fi.com/polls/5th-Poll-Next-Switch-Game-on-Eden-Duo-Y2S729BJ48"><img src="https://img.shields.io/badge/Poll_Winner-1ABC9C?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Poll Winner"></a> |
+| 40 | [Xenoblade Chronicles X: Definitive Edition](#xenoblade-chronicles-x-definitive-edition) | `0100453019AA8000` | 1.0.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/xenoblade-chronicles-x-definitive-edition-1.0.0) | 🥇<br><a href="https://ko-fi.com/Q5X32A9KIV"><img src="https://img.shields.io/badge/Pokemonlover-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Pokemonlover"></a> |
+| 41 | [Pokémon Mystery Dungeon: Rescue Team DX](#pokemon-mystery-dungeon-rescue-team-dx) | `01003D200BAA2000` | 1.0.0 to 1.0.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/pokemon-mystery-dungeon-rescue-team-dx-1.0.1) | ⭐<br><a href="https://github.com/TorchicIsla"><img src="https://img.shields.io/badge/TorchicIsla-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="TorchicIsla"></a> |
+| 42 | [Mario & Luigi: Brothership](#mario--luigi-brothership) | `01006D0017F7A000` | 1.0.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/mario-and-luigi-brothership-1.0.0) | ⭐<br><a href="https://ko-fi.com/fabvx"><img src="https://img.shields.io/badge/fabvx-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Support fabvx on Ko-fi"></a> |
+| 43 | [Metroid Prime Remastered](#metroid-prime-remastered) | `010012101468C000` | 1.0.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/metroid-prime-remastered-1.0.0) | ⭐<br><a href="https://github.com/dhjohn0"><img src="https://img.shields.io/badge/dhjohn0-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="dhjohn0"></a> |
+| 44 | [The Legend of Zelda: Tears of the Kingdom Purah Pad](#the-legend-of-zelda-tears-of-the-kingdom-purah-pad) | `0100F2C0115B6000` | 1.2.0, 1.4.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/tears-of-the-kingdom-purah-pad-1.0.0-sickops.2) | ⭐<br><a href="https://ko-fi.com/sickops"><img src="https://img.shields.io/badge/Sickops-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Support Sickops on Ko-fi"></a> |
+| 45 | [Xenoblade Chronicles 3](#xenoblade-chronicles-3) | `010074F013262000` | 2.2.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/xenoblade-chronicles-3-1.0.0) | ⭐<br><a href="https://github.com/arlomonroe"><img src="https://img.shields.io/badge/arlomonroe-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="arlomonroe"></a> |
+| 46 | [FINAL FANTASY VI (Pixel Remaster)](#final-fantasy-vi-pixel-remaster) | `0100AA001415E000` | update v458752 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-vi-pixel-remaster-1.0.1) | ⭐<br><a href="https://github.com/blocker-3"><img src="https://img.shields.io/badge/blocker--3-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="blocker-3"></a> |
+| 47 | [Hades II](#hades-ii) | `0100A00019DE0000` | Base, v655360 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/hades-ii-1.0.0) | ⭐<br><a href="https://ko-fi.com/sickops"><img src="https://img.shields.io/badge/Sickops-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Support Sickops on Ko-fi"></a> |
+| 48 | [FANTASY LIFE i: The Girl Who Steals Time](#fantasy-life-i-the-girl-who-steals-time) | `0100755017EE0000` | 2.2.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/fantasy-life-i-the-girl-who-steals-time-1.0.0) | ⭐<br><a href="https://github.com/blocker-3"><img src="https://img.shields.io/badge/blocker--3-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="blocker-3"></a> |
+| 49 | [Kirby and the Forgotten Land](#kirby-and-the-forgotten-land) | `01004D300C5AE000` | 1.1.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/kirby-and-the-forgotten-land-1.0.0) | ⭐<br><a href="https://github.com/AlterDigga"><img src="https://img.shields.io/badge/AlterDigga-181717?style=flat-square&logo=github&logoColor=white" alt="AlterDigga"></a> |
+| 50 | [DRAGON BALL Sparking! ZERO](#dragon-ball-sparking-zero) | `010035F022078000` | 2.0.76 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-ball-sparking-zero-1.0.0) | ⭐<br><a href="https://github.com/bitesnake3"><img src="https://img.shields.io/badge/bitesnake3-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="bitesnake3"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -176,7 +189,7 @@ The companion ships no game art: it uses your own game files.
 <details>
 <summary>Screenshots and details</summary>
 
-`0100152000022000` · game version 4.0.1, 4.0.0 or 3.0.3 (CTGP-DX v1.1.1 on 3.0.3) · companion 1.0.1
+`0100152000022000` · game version 4.0.1, 4.0.0 or 3.0.3 (CTGP-DX v1.1.1 on 3.0.3) · companion 1.0.2
 
 Game version 4.0.1 support by [AntonyKor](https://github.com/AntonyKor).
 
@@ -195,6 +208,7 @@ The race screen of the Wii U GamePad, on your second screen:
 - **Two row formats and two themes.** Hold the rank bar to switch between short rows (icon and items) and long rows (with names). Hold the horn or the map to switch between the light and the dark theme. Both changes are animated, and taps and holds give haptic feedback.
 - **Next race, loading and idle screens** on the game's own loading-screen art, with the course picture, cup and class.
 - **CTGP-DX v1.1.1** on game version 3.0.3: custom tracks show their own maps, pictures and names. Install CTGP-DX in Eden Duo as a normal game mod (**Add-ons**, **Install**, **Mods**), next to the companion.
+- **Custom cups.** Custom cups added by mods in Peanuts Native (game version 4.0.1) get the loading card and race page too.
 - **Other versions.** On an unsupported game version the companion shows which version it found and which ones it supports, and reads nothing.
 
 The companion ships no game art: icons, maps, emblems, backgrounds, the font and all text are read from your own game files.
@@ -204,7 +218,7 @@ Limitations:
 - One local player only. Local multiplayer (split screen) is not supported.
 - Tested in Grand Prix races. VS races and Time Trials are untested.
 - An item that is being used, such as an active Bullet Bill, is not shown in the rank bar.
-- CTGP-DX is supported on game version 3.0.3 only, not on 4.0.0.
+- In Eden Duo, CTGP-DX is supported on game version 3.0.3 only, not on 4.0.0.
 
 </details>
 
@@ -337,7 +351,7 @@ The launcher must be updated to 1.7.9b in either edition; unpatched base v0 is n
 
 🗳️ <a href="https://ko-fi.com/polls/Next-Switch-Game-on-Eden-Duo-M0V127VUYA"><img src="https://img.shields.io/badge/Poll_Winner-1ABC9C?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Poll Winner"></a>
 
-`0100000011D90000` (Brilliant Diamond) · game version 1.3.0 (vanilla or Luminescent Platinum 2.2F) · companion 1.0.2
+`0100000011D90000` (Brilliant Diamond) · game version 1.3.0 (vanilla or Luminescent Platinum 2.2F) · companion 1.0.3
 
 | Map | Party | Battle |
 |:---:|:---:|:---:|
@@ -353,7 +367,7 @@ Keep the map, party and battle controls on the second screen.
 - **Party.** Inspect Pokémon and moves, drag to reorder party members and move slots, and use supported medicine actions.
 - **Bag and Pokédex.** Browse native items and recorded Pokémon, with pocket and sort controls.
 - **Pokétch.** Use supported apps with their game artwork and LCD controls.
-- **Battle.** Native command and move controls, party status and supported target selection.
+- **Battle.** Native command and move controls, party status and supported target selection, trainer party balls, a type chart and the next foe the trainer sends out.
 
 The companion ships no game art: pictures, fonts and text are read from your own game files.
 
@@ -370,7 +384,7 @@ Limitations:
 
 🗳️ <a href="https://ko-fi.com/polls/Next-Switch-Game-on-Eden-Duo-M0V127VUYA"><img src="https://img.shields.io/badge/Poll_Winner-1ABC9C?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Poll Winner"></a>
 
-`010018E011D92000` · game version 1.3.0 (vanilla or Luminescent Platinum 2.2F) · companion 1.0.2
+`010018E011D92000` · game version 1.3.0 (vanilla or Luminescent Platinum 2.2F) · companion 1.0.3
 
 | Map | Party | Pokétch |
 |:---:|:---:|:---:|
@@ -424,7 +438,7 @@ Limitations:
 <details>
 <summary>Screenshots and details</summary>
 
-`01003E601E324000` · game version 1.1.0.0 · companion 1.0.0
+`01003E601E324000` · game versions 1.1.0 and 1.1.2 · companion 1.1.0
 
 | Map | Party | Battle |
 |:---:|:---:|:---:|
@@ -444,7 +458,7 @@ The companion ships no game art: pictures, fonts and text are read from your own
 
 Limitations:
 
-- Supports executable build 4F41309B39EEBE5E; other builds are not validated.
+- Supports game version 1.1.0 (executable build 4F41309B39EEBE5E) and 1.1.2 (executable build A6BD61CFB142E663, addresses found by mikikanez); other builds are refused, and the companion says so.
 
 </details>
 
@@ -726,26 +740,20 @@ Requires Eden Duo 1.1.0 or newer.
 
 ## Persona 3 Portable
 
-⭐ <a href="https://github.com/jschroeder1"><img src="https://img.shields.io/badge/jschroeder1-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="jschroeder1"></a>
+⭐ <a href="https://github.com/jschroeder1"><img src="https://img.shields.io/badge/jschroeder1-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="jschroeder1"></a> <a href="https://github.com/speerit1"><img src="https://img.shields.io/badge/speerit1-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="speerit1"></a>
+
+Community companion by [jschroeder1](https://github.com/jschroeder1), redesigned by [speerit1](https://github.com/speerit1).
 
 <details>
 <summary>Screenshots and details</summary>
 
-`0100DCD01525A000` · game version 1.0.0 (base game) · companion 1.0.1
+`0100DCD01525A000` · game version 1.0.0 (base game) · companion 1.1.0 · needs Eden Duo 1.3.0 or later (runtime 22)
 
-Tested on **AYN Thor with Eden Duo 1.3.2.2**. Declares runtime 19 as its minimum;
-older Eden Duo versions have not been validated. The UI font and help text use English
-game resources; full multilingual support is not claimed.
-
-| Menu | Battle | Tartarus |
+| Start | Main | Battle |
 |:---:|:---:|:---:|
-| <img src="screenshots/persona3portable/hub.png" width="300" alt="Persona 3 Portable: Menu"> | <img src="screenshots/persona3portable/battle.png" width="300" alt="Persona 3 Portable: Battle"> | <img src="screenshots/persona3portable/map.png" width="300" alt="Persona 3 Portable: Tartarus map"> |
+| <img src="screenshots/persona3portable/start.png" width="300" alt="Persona 3 Portable: Start"> | <img src="screenshots/persona3portable/hub.png" width="300" alt="Persona 3 Portable: Main"> | <img src="screenshots/persona3portable/battle.png" width="300" alt="Persona 3 Portable: Battle"> |
 
-| Dialogue | Persona | Social Links |
-|:---:|:---:|:---:|
-| <img src="screenshots/persona3portable/talk.png" width="300" alt="Persona 3 Portable: Dialogue"> | <img src="screenshots/persona3portable/persona.png" width="300" alt="Persona 3 Portable: Persona"> | <img src="screenshots/persona3portable/social_links.png" width="300" alt="Persona 3 Portable: Social Links"> |
-
-A bottom-screen version of the camp menu, in blue or pink to match the protagonist:
+A bottom-screen version of the camp menu, in blue or pink to match the protagonist. Companion 1.0.1 was tested on AYN Thor with Eden Duo 1.3.2.2; the 1.1.0 redesign was checked on AYN Thor on the Start, Main and Battle pages (male route). The screenshots are bottom-screen captures from an AYN Thor. The UI font and help text use English game resources; full multilingual support is not claimed.
 
 - **Skill, Item, Persona, Equip, Status, S.Link, Calendar.** Laid out like the native camp menu, with the game's own descriptions for items, equipment and skills.
   - Persona shows stats, affinities, skills, skill card and the next skill to learn.
@@ -758,7 +766,9 @@ A bottom-screen version of the camp menu, in blue or pink to match the protagoni
 
 The companion ships no game art: menus, fonts, portraits and text are read from your own game files.
 
-Requires Eden Duo 1.2.0 or newer. Contributed by [jschroeder1](https://github.com/jschroeder1).
+Other game versions are refused, and the companion says so.
+
+[Package details](packages/Persona3Portable/README.md) · [Tools and build](tools/p3p/README.md)
 
 </details>
 
@@ -1069,7 +1079,7 @@ Code: GPL-3.0-or-later.
 <details>
 <summary>Screenshots and details</summary>
 
-`01002DA013484000` · game version 1.0.1 (update v65536) · companion 1.0.0
+`01002DA013484000` · game version 1.0.1 (update v65536) · companion 1.0.1
 
 | Ready | Map | Flying |
 |:---:|:---:|:---:|
@@ -1120,20 +1130,20 @@ Requires Eden Duo 1.3.2.2 or newer (runtime 22). Game version 1.1.0 only.
 
 ## Pokémon Legends: Z-A
 
-⭐ <a href="https://ko-fi.com/sickops"><img src="https://img.shields.io/badge/Sickops-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Support Sickops on Ko-fi"></a>
+⭐ <a href="https://ko-fi.com/sickops"><img src="https://img.shields.io/badge/Sickops-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Support Sickops on Ko-fi"></a> <a href="https://github.com/ddagent"><img src="https://img.shields.io/badge/ddagent-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="ddagent"></a>
 
-Community companion by [Sickops](https://github.com/Sickops).
+Community companion by [Sickops](https://github.com/Sickops) and [ddagent](https://github.com/ddagent).
 
 <details>
 <summary>Screenshots and details</summary>
 
-`0100F43008C44000` · game version 2.0.2 · companion 1.0.0 · needs Eden Duo 1.4.0 or later (runtime 25)
+`0100F43008C44000` · game version 2.0.2 · companion 1.1.0 · needs Eden Duo 1.4.0 or later (runtime 25)
 
 | Team | Map | Pokédex |
 |:---:|:---:|:---:|
 | <img src="screenshots/pokemon-legends-za/01-team.png" width="300" alt="Party and touch move buttons"> | <img src="screenshots/pokemon-legends-za/10-map.png" width="300" alt="Lumiose map with a highlighted mission"> | <img src="screenshots/pokemon-legends-za/05-pokedex.png" width="300" alt="Lumiose Pokédex with Chikorita selected"> |
 
-Keep the game on the main screen and use the touchscreen for the live party, Lumiose map, and reference screens. The contributor tested it on Pocket DS with Eden Duo 1.4.0 (runtime 25). The screenshots show example data for the live-only controls and map states.
+Keep the game on the main screen and use the touchscreen for the live party, Lumiose map, and reference screens. Tested on Pocket DS and AYN Thor with Eden Duo 1.4.0 (runtime 25). The screenshots are live captures from an AYN Thor.
 
 **This companion changes your game.** Replacing a move, swapping a boxed Pokémon with a party member, changing held items, using medicine, placing a waypoint, requesting fast travel, and the touch buttons that press game buttons all act on the running game. What they change is written to your save the next time the game saves. Use them at your own risk and keep a backup of your save. Only Pokémon Legends: Z-A 2.0.2 is supported; on any other version the companion shows a message and does nothing.
 
@@ -1142,7 +1152,7 @@ Keep the game on the main screen and use the touchscreen for the live party, Lum
 - **Pokédex and Boxes.** Search stored Pokémon and browse the Lumiose, Mega Dimension, and Mega Evolution catalogs. Inspect stats and moves, or swap a boxed Pokémon with a party member.
 - **Bag and planning.** Use supported medicine and held-item actions, follow Mable's research and Z-A Royale progress, and pin goals in the Notebook to build a capture plan.
 
-The companion reads Pokémon artwork, map art, and game text from the player's own game files.
+The companion reads Pokémon artwork, UI icons, map art, font, and game text from the player's own game files.
 
 [Full feature list and installation](packages/PokemonLegendsZA/README.md) · [Build the Android package](tools/za/README.md)
 
@@ -1154,35 +1164,51 @@ The companion reads Pokémon artwork, map art, and game text from the player's o
 
 ## FINAL FANTASY RESONANCE
 
-⭐ <a href="https://github.com/danielcamilo1"><img src="https://img.shields.io/badge/danielcamilo1-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="danielcamilo1"></a>
+⭐ <a href="https://github.com/danielcamilo1"><img src="https://img.shields.io/badge/danielcamilo1-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="danielcamilo1"></a> <a href="https://github.com/victorcarre6"><img src="https://img.shields.io/badge/victorcarre6-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="victorcarre6"></a>
 
 <details>
 <summary>Screenshots and details</summary>
 
-`0100606026F12000` · game version 1.0.1 · companion 1.0.1
+`0100606026F12000` · game version 1.0.1 · companion 1.0.9 · runtime 25
 
 | Map | Equipment | Battle |
 |:---:|:---:|:---:|
 | <img src="screenshots/final-fantasy-resonance/map.png" width="300" alt="FINAL FANTASY RESONANCE: Map"> | <img src="screenshots/final-fantasy-resonance/equipment.png" width="300" alt="FINAL FANTASY RESONANCE: Equipment"> | <img src="screenshots/final-fantasy-resonance/battle.png" width="300" alt="FINAL FANTASY RESONANCE: Battle"> |
 
+| Dialog log | Turn order | Victory |
+|:---:|:---:|:---:|
+| <img src="screenshots/final-fantasy-resonance/dialog-log.png" width="300" alt="FINAL FANTASY RESONANCE: Dialog log"> | <img src="screenshots/final-fantasy-resonance/turn-order.png" width="300" alt="FINAL FANTASY RESONANCE: Turn order"> | <img src="screenshots/final-fantasy-resonance/victory.png" width="300" alt="FINAL FANTASY RESONANCE: Victory"> |
+
+| Dungeon Map | Enemies |
+|:---:|:---:|
+| <img src="screenshots/final-fantasy-resonance/dungeon-map.png" width="300" alt="FINAL FANTASY RESONANCE: Dungeon Map"> | <img src="screenshots/final-fantasy-resonance/enemies.png" width="300" alt="FINAL FANTASY RESONANCE: Enemies"> |
+
 The map, your party, your items, your quests and the battle on the second screen, drawn in the game's own look. Requires runtime 25 (Eden Duo 1.4.0 or later).
 
-- **Map.** The default tab. The current town's or dungeon's floor plan, or the world map with its islands over the game's sea chart, which stays still while the map moves and zooms. Your position and heading move live: you stay in the centre and the map moves around you, at the zoom you set with +/-, kept for the next visit. Drag or pinch to look around; Home brings the map back to you at the zoom on screen and follows you again. Shops, the inn and save points are marked with the game's own icons. The story objective is marked in gold and side quests in progress in blue. An arrow at the edge of the map points to each objective that is out of view.
-- **Fast travel.** On the world map, the places you know are marked; tap one for its card, then Fast Travel. The game's own travel runs, with its own rules: no travel out of a dungeon, during a story event or to a place you have not visited, and the card says why when the game refuses. In a town or dungeon, a World switch shows the world map, and Back returns to where you are.
-- **Party.** Your party and the members who have joined, with the game's character art, HP and MP, and the equipped weapon, armor and vision. Stats and max HP/MP include the vision's mastery bonuses. Tap a member for the full portrait, stats and every equipment slot.
-- **Items.** Outside battle, use recovery items with one finger: tap a Potion, then tap the member to heal. The members it can help light up, the others say why not ("HP is full", "KO"), and the card shows "+120 HP". Party items heal everyone in one tap. Key Items and Artifacts are listed with the game's descriptions.
+- **Map.** The default tab. The current town's or dungeon's floor plan, or the world map with its islands over the game's sea chart, which stays still while the map moves and zooms. Your position and heading move live: you stay in the centre and the map moves around you, at the zoom you set with +/-, kept for the next visit. Drag or pinch to look around; Home brings the map back to you at the zoom you set with +/- and follows you again. Shops, the inn and save points are marked with the game's own icons. On the world map, each esper's dwelling the game has marked (once you hear the rumor) shows with its own icon, and goes when the game removes it. Doors, the airship, the colosseum and the quest givers are marked as the game's minimap marks them, and the people you can talk to show as small dots. In a town or dungeon, the floor you are on is drawn clear and the dungeon's other floors faint around it. A pulse around you grows and changes colour as a random battle comes closer, as on the game's minimap. A minimap switch under the zoom buttons follows the game's own and hides or shows the game's minimap on the top screen. Its three modes are shown, hidden in this zone and automatic hiding in new zones. Quests and Interactive control separate marker groups. The beast and bag drawers list monsters observed here and their loot. On the world map, a cursor snaps to the nearest place as you drag and offers Fast Travel, and the map is drawn sharper. The story objective is marked in gold and side quests in progress in blue. An arrow at the edge of the map points to each objective that is out of view.
+- **Fast travel.** On the world map, the places you know are marked with their names; tap one for its card, then Fast Travel. The game's own travel runs, with its own rules: no travel out of a dungeon, during a story event or to a place you have not visited, and the card says why when the game refuses. In a town or dungeon, a World switch shows the world map, and Back returns to where you are.
+- **Party.** Your party and the members who have joined, with the game's character art, HP and MP, and the equipped weapon, armor and vision. The detail page includes EXP to the next level and Vision progression. Stats and max HP/MP include the vision's mastery bonuses. Tap a member for the full portrait, stats and every equipment slot.
+- **Items.** Outside battle, use recovery items with one finger: tap a Potion, then tap the member to heal. The members it can help light up, the others say why not ("HP is full", "KO"), and the card shows "+120 HP". Party items heal everyone in one tap. Scroll the inventory, then tap a row to select it. Changing category returns to the top. Key Items and Artifacts are listed with the game's descriptions.
 - **Equipment.** Pick a member, a slot, then a piece: only the pieces the game lets that member wear are listed, each with its stat changes in the game's stat icons and its description in the game's words (such as more EXP or gil). One tap equips it, and accessories can be removed. Both work with the game's own menu open.
-- **Quests.** The game's journal with its Main and Side tabs: each quest's place and story so far. Track or stop tracking a side quest, as the journal's Track does; the map's objective follows it.
+- **Quests.** The game's journal with its Main and Side tabs: each quest's place and story so far, which scrolls under your finger when it is long. Track or stop tracking a side quest, as the journal's Track does; the map's objective follows it.
+- **Logs.** The full-width journal opens during dialogue, keeps lines observed on the current save across scenes, battles and map changes, and returns to the previous tab. Browse with Earlier or inertial scrolling; Latest appears over the log while you read earlier lines. Bold and italic text keep their formatting.
+- **Bestiary.** Lists the monsters you have met, scanned or beaten. Sort by Recent, Name, Level or Wins in either direction. Browse race groups or a flat list, filter by Boss or Here and inspect revealed affinities, stats and loot.
+- **No spoilers.** Only what the game has shown you: a monster's HP, MP, type and items wait for Libra, and each weakness stays a "?" until Libra or a hit with that element reveals it.
+- **Enemies.** A third battle view shows what the game's Libra window shows for every kind of enemy at once, with an HP bar for each enemy (A, B, C...), and follows Libra as soon as you use it.
 - **Battle.** Opens by itself and takes the whole screen; the tabs come back when the battle ends. Enemies on the left, the party and any guest ally on the right, with HP and MP, a tag on staggered enemies, and each vision beside the character it is equipped to.
+  The cards show statuses, Limit Burst, revealed affinities and predicted target HP. The skill banner resolves tokens and Turn Order includes an HP/MP log.
+- **Turn order.** A switch in the battle header shows the game's timeline on a solid background: who acts now (the character you are choosing a command for, or the enemy attacking), then who comes next this turn and in the next turn, with the game's own timeline faces and HP. Extra actions (the bonus phase after a stagger) and the visions' resonance finish are followed as they happen and marked. The view you pick is kept for the next battles.
+- **Victory.** While the game shows a battle's results, the battle page shows what it brought: EXP, gil with your new total, and AP, with any bonus; each member's EXP, AP and level, with level ups marked; each vision's AP and rank; and the items found.
+  The Report view shows observed damage, healing, KOs and elapsed time.
 - **Battle commands by touch.** The command window is mirrored: tap a command, skill or item, then a target. The game's target pointer is shown, and the resonance wheel's choices can be tapped too. Limit Bursts appear only when the game lists them.
 - **Sounds.** Taps play the game's own menu sounds: the cursor, equip and unequip, heal, error, and tracking on or off.
-- **How commands work.** Battle commands are ordinary button presses, one at a time, sent only while the game shows the matching menu. Fast travel, items, equipment, quest tracking and the sounds call the game's own code through a small guest helper, on the game's thread, with the game's own checks. Without the helper, fast travel falls back to button presses through the game's map. The companion never writes the game's memory or saves itself; what the game's code changes is saved by the game as usual.
-- **Limits.** English text only. Game version 1.0.1 only; other builds are refused, and the page says so. Tested on Peanuts Native on an AYN Thor; not yet verified on Eden Duo. On Peanuts Native, start the game with frame generation off (it keeps the helper from installing at launch) and turn it on once the game is running. An item count already on screen in the game's open menu updates when you reopen it.
+- **How commands work.** Battle commands are ordinary button presses, one at a time, sent only while the game shows the matching menu. The Map tab's minimap switch presses the right stick (RS), the game's own minimap switch, for you, only while the field is free. Fast travel, items, equipment, quest tracking and the sounds call the game's own code through a small guest helper, on the game's thread, with the game's own checks. Without the helper, fast travel falls back to button presses through the game's map. The companion never writes the game's memory or saves itself; what the game's code changes is saved by the game as usual.
+- **Limits.** English text only. Game version 1.0.1 only; other builds are refused, and the page says so. Tested on Android (AYN Thor). Linux testing is pending. On Peanuts Native, start the game with frame generation off (it keeps the helper from installing at launch) and turn it on once the game is running. An item count already on screen in the game's open menu updates when you reopen it.
 
-**Warning: this companion changes your game.** Fast travel, using items, equipping and unequipping, tracking a quest and the menu sounds run the game's own code, so items are used up, gear changes and your party travels, as if you had done it in the game's menus. The game saves those changes at its next save, as usual. The helper's hook stays installed until the game closes.
+**Warning: this companion changes your game.** Fast travel, using items, equipping and unequipping, tracking a quest and the menu sounds run the game's own code, so items are used up, gear changes and your party travels, as if you had done it in the game's menus. The minimap switch presses the right stick for you to hide or show the game's minimap, and repeats the hide action in new zones when automatic mode is armed. The game saves those changes at its next save, as usual. The helper's hook stays installed until the game closes.
 
 The companion ships no game art: fonts, icons, portraits, map captures, menu art and text are read from your own game files.
-Contributed by [danielcamilo1](https://github.com/danielcamilo1). Code: GPL-3.0-or-later.
+Daniel Vergara built the companion and its official 1.0.6 update. Victor ported the journal, Bestiary, battle report and map changes onto that base (1.0.7); 1.0.8 adds the snapping world map cursor, the Enemies view and hides what the game has not shown yet; 1.0.9 fixes the town map icons, keeps summoned espers off the Enemies view and gives the log more room. Contributors: [danielcamilo1](https://github.com/danielcamilo1) and [victorcarre6](https://github.com/victorcarre6). [Controls and known limits](packages/FinalFantasyResonance/README.md). Code: GPL-3.0-or-later.
 
 </details>
 
@@ -1215,6 +1241,461 @@ A read-only second screen in the game's own look. It reads the running game and 
 Tested on Peanuts Native on an AYN Thor; not yet verified on Eden Duo. Parts of the reader are ported from [TotK Native](https://github.com/AurelioB/totk-android) (MIT, see `packages/TearsOfTheKingdom/dualscreen/NOTICE-TotKNative.txt`).
 
 Contributed by [aldotms89](https://github.com/aldotms89). Code: GPL-3.0-or-later, with the MIT-licensed parts noted above.
+
+</details>
+
+---
+
+<a id="the-legend-of-zelda-tears-of-the-kingdom-purah-pad"></a>
+
+## The Legend of Zelda: Tears of the Kingdom Purah Pad
+
+⭐ <a href="https://ko-fi.com/sickops"><img src="https://img.shields.io/badge/Sickops-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Support Sickops on Ko-fi"></a>
+
+<details>
+<summary>Screenshots and details</summary>
+
+`0100F2C0115B6000` · game versions **1.2.0** (`6F32C68DD3BC7D77`) and **1.4.3** (`277178B7DBA1B6D4`) · companion 1.0.0-sickops.2 · runtime 22
+
+| Purah Pad (HUD) | Hyrule Map (3 Layers) | Pouch & Gear |
+|:---:|:---:|:---:|
+| <img src="screenshots/tears-of-the-kingdom-purah-pad/01-tablette.png" width="300" alt="The Legend of Zelda: Tears of the Kingdom Purah Pad: HUD"> | <img src="screenshots/tears-of-the-kingdom-purah-pad/02-carte.png" width="300" alt="The Legend of Zelda: Tears of the Kingdom Purah Pad: Map"> | <img src="screenshots/tears-of-the-kingdom-purah-pad/03-sac.png" width="300" alt="The Legend of Zelda: Tears of the Kingdom Purah Pad: Pouch"> |
+
+| Compendium | Adventure Log | Armor Sets |
+|:---:|:---:|:---:|
+| <img src="screenshots/tears-of-the-kingdom-purah-pad/04-encyclopedie.png" width="300" alt="The Legend of Zelda: Tears of the Kingdom Purah Pad: Compendium"> | <img src="screenshots/tears-of-the-kingdom-purah-pad/05-journal.png" width="300" alt="The Legend of Zelda: Tears of the Kingdom Purah Pad: Adventure Log"> | <img src="screenshots/tears-of-the-kingdom-purah-pad/06-sets-armures.png" width="300" alt="The Legend of Zelda: Tears of the Kingdom Purah Pad: Armor Sets"> |
+
+| Recipe Grimoire | Fuse Simulator |
+|:---:|:---:|
+| <img src="screenshots/tears-of-the-kingdom-purah-pad/07-grimoire.png" width="300" alt="The Legend of Zelda: Tears of the Kingdom Purah Pad: Recipe Grimoire"> | <img src="screenshots/tears-of-the-kingdom-purah-pad/08-amalgame.png" width="300" alt="The Legend of Zelda: Tears of the Kingdom Purah Pad: Fuse Simulator"> |
+
+The Purah Pad by Sickops: an interactive second screen for game versions 1.2.0 and 1.4.3, designed for 4:3 handhelds (tested on Pocket DS with Eden Duo and Peanuts Native). Icons, map tiles, game font, and localized text (shrines, quests, bosses, items, buffs/effects, regions, and recipes) are decoded at runtime directly from the player's own RomFS — no external art pack required.
+
+**This companion changes your game.** Equip, fuse, pouch edits, meals and fast travel act directly on the running game. On both supported versions (1.2.0 and 1.4.3) it also patches the game's code when the game loads, and for some actions it presses buttons for you. Keep a backup of your save.
+
+**Tested versions.** Verified end-to-end on Pocket DS for **1.2.0** (Eden Duo) and **1.4.3** (Eden Duo and Peanuts Native, with no issues found so far in my testing; happy to look into and fix any bug if one comes up). Players on game version **1.4.3** can choose this companion or the [other Tears of the Kingdom companion](#the-legend-of-zelda-tears-of-the-kingdom) by aldotms89 (read-only; same title ID, so installing one replaces the other). Players on game versions **1.0.0** to **1.1.2** should keep Purah Pad 1.0.0-sickops, because this update no longer supports those versions (1.2.1 is not supported either).
+
+- **Purah Pad (HUD).** Live mini-map centered on Link with `-`/`+` zoom, hearts with quarter-heart and gloom-broken precision (+ yellow bonus hearts), stamina wheel, Zonai battery (`X / 16`), weather forecast, active food buff, Sage Vow toggles, 1-tap Purah Pad abilities, and equipped Weapon/Bow/Shield cards with Fuse info and durability gauges.
+- **Map (3-Layer Hyrule Map).** Switch between Sky, Surface, and Depths with real-time completion tracking (152 Shrines, 120 Lightroots, 15 Skyview Towers, 900 Koroks, 260 Major Bosses), To-Do / All filter, custom pins (`0/8`), Purah Sensor+, and 1-tap Fast Travel.
+- **Pouch & Crafting.** Browse all 8 pouch categories (Weapons, Bows, Shields, Armor, Materials, Meals/Elixirs, Zonai Devices, Key Items) with real RomFS icons, equip gear, save custom outfit sets, inspect Great Fairy upgrade materials & set bonus requirements (`2*`), simulate weapon fusions, hold/fuse items, and browse the Recipe Grimoire.
+- **Compendium & Adventure Log.** Track all 509 Compendium entries with missing/acquired filters and 1-tap Sensor+, and all 285 Quests across 4 categories with map pinning.
+
+[Full feature list and build instructions](packages/TearsOfTheKingdomPurahPad/README.md) · [Tools and load plan notes](tools/totk-purahpad/README.md) · Contributed by [Sickops](https://ko-fi.com/sickops). Code: GPL-3.0-or-later.
+
+</details>
+
+---
+
+<a id="digimon-story-time-stranger"></a>
+
+## Digimon Story Time Stranger
+
+⭐ <a href="https://github.com/TorchicIsla"><img src="https://img.shields.io/badge/TorchicIsla-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="TorchicIsla"></a>
+
+<details>
+<summary>Screenshots and details</summary>
+
+`010062E01FE0C000` · game version 1.2.2 (build `135C83CDEA06AEC2`) · companion 1.0.0 (Time Stranger Field Guide) · runtime 19
+
+| Now | Wild Digimon | Chests |
+|:---:|:---:|:---:|
+| <img src="screenshots/digimon-story-time-stranger/now.png" width="300" alt="Digimon Story Time Stranger: Now page with the live area and party"> | <img src="screenshots/digimon-story-time-stranger/area.png" width="300" alt="Digimon Story Time Stranger: wild Digimon in an area"> | <img src="screenshots/digimon-story-time-stranger/chests.png" width="300" alt="Digimon Story Time Stranger: the chests in an area"> |
+
+A field guide on the second screen. It reads the running game and never changes it.
+
+- **Now.** A location bar with the area you are in. Tap it to open that area's guide. The page also shows your party (three battle and three reserve Digimon, with live levels), the current mission and tips for this part of the story.
+- **Quests.** All 42 main missions, with spoilers hidden until you show them. Each mission has the game's own objective list and boss cards: weaknesses, picks and tips. The side quests are listed under the mission they open in, with when they open, the fight, the reward and a done box.
+- **Digimon dex.** Every Digimon by rank, by first letter or by type. Tick a Digimon to record it. Hold a row to open its summary: portrait, type matchups, how to get it, the areas it is found wild in, and what it digivolves into.
+- **Type chart, tips, items and area guide.** Every item has its description, price and the chests it is in. Every area lists its chests and its wild Digimon. Tap a wild Digimon to open its dex page.
+- **From your game files.** The package ships no game pictures, text or data. Portraits, icons, the menu font, names and descriptions are read from your own game at run time, and so are prices, chests, wild Digimon and rewards.
+- **Limits.** English text only. Game version 1.2.2 only; on any other version every page says "Needs game version 1.2.2". Missions done and Digimon recorded are ticked by hand (the game's own records are not read). Tested on Eden Duo on an AYN Thor.
+
+Requires Eden Duo 1.2.0 or newer.
+
+Contributed by [TorchicIsla](https://github.com/TorchicIsla). Code: GPL-3.0-or-later. [Build and test](tools/digimon-time-stranger/README.md)
+
+</details>
+
+---
+
+<a id="pokemon-legends-arceus"></a>
+
+## Pokémon Legends: Arceus
+
+🗳️ <a href="https://ko-fi.com/polls/5th-Poll-Next-Switch-Game-on-Eden-Duo-Y2S729BJ48"><img src="https://img.shields.io/badge/Poll_Winner-1ABC9C?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Poll Winner"></a> Poll winner. Thanks to everyone who voted!
+
+<details>
+<summary>Screenshots and details</summary>
+
+`01001F5010DFA000` · game version 1.1.1 (build `AEE8F150DDA1B5A8`) · companion 1.0.1
+
+| Map | Pokémon | Pokédex |
+|:---:|:---:|:---:|
+| <img src="screenshots/pokemon-legends-arceus/map.png" width="300" alt="Pokémon Legends: Arceus: Map"> | <img src="screenshots/pokemon-legends-arceus/pokemon.png" width="300" alt="Pokémon Legends: Arceus: Pokémon"> | <img src="screenshots/pokemon-legends-arceus/pokedex.png" width="300" alt="Pokémon Legends: Arceus: Pokédex"> |
+
+The area map, your party, the Pokédex, the Satchel and your missions on the second screen, so the top screen stays on Hisui. Requires Eden Duo 1.4.0 or newer (runtime 25).
+
+- **Map.** The game's own area map with your marker, turning the way you travel. It follows you; pinch to zoom, drag to look around, and one button glides back to you. With a game menu open it shows the whole area.
+- **Throw dock.** Below the map, the Poké Balls and items of the game's throw selector and your six party Pokémon. Tap one to select it in the game.
+- **Pokémon.** The party with HP and level, and a card with Stats (effort levels), Moves (power, accuracy, PP, style effects) and Weak (type matchups).
+- **Pokédex.** Seen and Caught counts per area, the list with research levels, and Entry, Research tasks and Weak for each species. Order by number or research level, or show only species with unreported research.
+- **Satchel.** Everyday Items, Key Items and Recipes, with how many of each recipe you can craft from what the Satchel holds.
+- **Missions.** Missions and Requests with the tracked one first, and an Active only filter.
+- **Battle.** Replaces the Map during a turn battle: your Pokémon and the opponent, HP, status, moves with PP and effectiveness, the action order and the party. The Map returns when the battle ends.
+- **Settings.** Follow player, Reduced motion, Haptics, and Show throw selector on top.
+- **Limits.** Companion text is English whatever language the game uses. Game version 1.1.1 only; on other builds the companion shows a notice and reads nothing. Tested on desktop Eden Duo.
+
+**This companion changes your game.** Tapping the throw dock makes the game select that ball, item or Pokémon, through a small hook in the game's code that runs the game's own selector code. The hook stays installed until the game closes and acts only after a tap. While the Map tab is shown, the companion also hides the game's throw selector on the top screen by clearing one visibility flag; it puts it back on every other tab and when the companion closes, and the setting Show throw selector on top keeps it visible. Your save file is not changed.
+
+The companion ships no game art: map art, portraits, icons, fonts and text are read from your own game files.
+Code: GPL-3.0-or-later.
+
+</details>
+
+---
+
+<a id="xenoblade-chronicles-x-definitive-edition"></a>
+
+## Xenoblade Chronicles X: Definitive Edition
+
+🥇 <a href="https://ko-fi.com/Q5X32A9KIV"><img src="https://img.shields.io/badge/Pokemonlover-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Pokemonlover"></a>
+
+<details>
+<summary>Screenshots and details</summary>
+
+`0100453019AA8000` · game version 1.0.2 (update v131072) · companion 1.0.0
+
+| Map | Battle | Skell |
+|:---:|:---:|:---:|
+| <img src="screenshots/xenoblade-chronicles-x-definitive-edition/map.png" width="300" alt="Xenoblade Chronicles X: Definitive Edition: Map"> | <img src="screenshots/xenoblade-chronicles-x-definitive-edition/battle.png" width="300" alt="Xenoblade Chronicles X: Definitive Edition: Battle"> | <img src="screenshots/xenoblade-chronicles-x-definitive-edition/skell.png" width="300" alt="Xenoblade Chronicles X: Definitive Edition: Skell"> |
+
+The FrontierNav map, your party and your Skell on the second screen, so the top screen stays on Mira. Requires Eden Duo 1.4.0 or newer (runtime 25).
+
+- **Map.** The FrontierNav map of Mira with its hex grid, NLA and the BLADE Barracks. Overworld shows the whole planet, Area the district around you. The game's own arrow follows you and turns with you, and a parked Skell has its own icon. Drag to pan, pinch to zoom, Find Self to come back. The right pane lists your party with HP and your Skell's fuel and HP. Tap a member to take control of them.
+- **Party.** Your four members with HP and TP. Pick one for their profile: class, level, rank, the full stats table with all six resistances, and their ground gear with levels and Additional Effects.
+- **Skell.** Your Skell in its own paint with its weapons, with fuel, HP, GP and Skell Insurance.
+- **Battle.** Opens by itself when a fight starts and closes after it ends. HP, TP and GP for the whole party, who is down, your Skell, and a Battle Commands button that opens the game's battle menu.
+- **Skell button.** Board or Exit when your Skell is close, hold Return to Skell when it is far away, from any page.
+- **Top screen.** The minimap and the Skell fuel gauge are hidden on the top screen while the companion runs. Your saved Display Settings are never changed, and both can be shown again in Settings.
+- **Title and loading.** The game's logo on the title screen, and a loading plate while the game loads. Pages dim while a game menu is open.
+- **Limits.** Game version 1.0.2 only; on other builds the companion shows a notice and reads nothing. Tested on desktop Eden Duo.
+
+**This companion changes your game.** Hiding the minimap and the Skell fuel gauge writes to the running game, and Board, Exit, Return to Skell and switching the controlled character run the game's own functions through a small in-game helper, as if you had done them yourself. Battle Commands presses + for you. They run only when the game would allow them; otherwise the companion says Not available now. Your saved settings are not changed. The helper's hook stays installed until the game closes.
+
+The companion ships no game art: the map, UI frames, icons, fonts, portraits, names and the Skell model are read from your own game files.
+Code: GPL-3.0-or-later.
+
+</details>
+
+---
+
+<a id="pokemon-mystery-dungeon-rescue-team-dx"></a>
+
+## Pokémon Mystery Dungeon: Rescue Team DX
+
+⭐ <a href="https://github.com/TorchicIsla"><img src="https://img.shields.io/badge/TorchicIsla-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="TorchicIsla"></a>
+
+<details>
+<summary>Screenshots and details</summary>
+
+`01003D200BAA2000` · game versions 1.0.0 to 1.0.2 (builds `CA19D0695861144B8A0FD0C438264A76`, `9DDA1EFEEF70DE46821AEA8429CA22CF` and `3AB632DEE82D59448599B2291F30994A`) · companion 1.0.1 (Explorer's Journal) · runtime 18
+
+| Home | Bag | Wonder Mail |
+|:---:|:---:|:---:|
+| <img src="screenshots/pokemon-mystery-dungeon-rescue-team-dx/home.png" width="300" alt="Rescue Team DX: the home page with your team, bag and rescue camps"> | <img src="screenshots/pokemon-mystery-dungeon-rescue-team-dx/bag.png" width="300" alt="Rescue Team DX: the bag with item icons and category tabs"> | <img src="screenshots/pokemon-mystery-dungeon-rescue-team-dx/wondermail.png" width="300" alt="Rescue Team DX: a Wonder Mail code page with reward icons (code blurred)"> |
+
+An explorer's journal on the second screen. It reads the running game and never changes it.
+
+- **Home.** Your team, your bag and the dungeon you are in, always one glance away.
+- **Rescue camps.** Every camp, its residents, what you own and what is left to unlock. Tap a resident to mark it recruited, or hold for its profile, moves and where to find it.
+- **Dungeon guide.** The Pokémon on each floor with their levels, the items you can find, and whether their camp is ready.
+- **Recruit log.** Your collection by generation, filtered by recruited or missing.
+- **Your bag.** Read from your save, duplicates merged into counts. Tap an item for what it does and which dungeons drop it.
+- **Wonder Mail.** All 74 Wonder Mails with their name, reward icons and code, ready to type in at the counter. Filter by what is left to claim.
+- **From your game files.** The package ships no game pictures, text or data. Portraits, item and mail icons, backdrops, the menu font, names, descriptions, mail titles, codes and rewards are read from your own game at run time.
+- **Limits.** English text only. Game versions 1.0.0 to 1.0.2; on any other version every page says "Needs Rescue Team DX 1.0.0 to 1.0.2". Recruited Pokémon can follow your game or be ticked by hand (a setting); claimed Wonder Mail is ticked by hand, because the game's own record of used codes is not read. Tested on Eden Duo and Peanuts Native on an AYN Thor.
+
+Requires Eden Duo 1.1.0 or newer (runtime 18), or Peanuts Native.
+
+Contributed by [TorchicIsla](https://github.com/TorchicIsla). Code: GPL-3.0-or-later. [Build and test](tools/rescue-team-dx/README.md)
+
+</details>
+
+---
+
+<a id="mario--luigi-brothership"></a>
+
+## Mario & Luigi: Brothership
+
+⭐ Contributed by Fab (fabvx on Discord).
+
+<details>
+<summary>Screenshots and details</summary>
+
+`01006D0017F7A000` · game version 1.0.1 · companion 1.0.0
+
+| Map | Ocean Map | Battle |
+|:---:|:---:|:---:|
+| <img src="screenshots/mario-and-luigi-brothership/map.png" width="300" alt="Mario & Luigi: Brothership: Map"> | <img src="screenshots/mario-and-luigi-brothership/ocean.png" width="300" alt="Mario & Luigi: Brothership: Ocean Map"> | <img src="screenshots/mario-and-luigi-brothership/battle.png" width="300" alt="Mario & Luigi: Brothership: Battle"> |
+
+The island map, the Ocean Map, your items and gear and the brothers' battle logbooks on the second screen, drawn with the game's own art and fonts. Requires Eden Duo 1.3.0 or newer (runtime 22).
+
+**This companion changes your game.** Using items, changing gear and Battle Plugs, and setting sail or warping from the second screen act in the game as if you did them in its menus, and the game saves those changes as usual. The game runs at 60 fps, with the Bros. Attack timing and sound adjusted to match. Hard Mode (off until you turn it on) raises enemy damage and defence and the BP cost of Bros. Attacks. Keep a backup of your save.
+
+- **Title.** The title's sea and island, the game's logo in your language, and Resume and New Game buttons. The autosave notice gets an OK button.
+- **Map.** The island's guide map with the brothers and the current objective. It zooms and holds up to 100 pins per save file.
+- **Ocean Map.** The sea chart with the currents and the ship. Tap a current to see the route and tap again to set sail; fast sailing and, once the game unlocks it, warping.
+- **Items, Gear and Battle Plugs.** Drag an item onto a brother to use it, a piece of gear to equip it (with the stat changes) or a plug into an outlet.
+- **Challenges, Side Quests and the Gold Pipe.** The challenge board, the quest list with each quest's details, and a Gold Pipe button.
+- **Battle.** Both brothers' logbooks with their stats, a sticky note over a stat a battle effect changed, the status ailment and its chance to wear off, the buttons that work at that moment and a Battle Plugs button.
+- **Settings.** Rumble, Luigi uses B, and Hard Mode. Luigi uses B and Hard Mode are kept per save file.
+- **Limits.** Game version 1.0.1 only; other builds are refused. Tested on Eden Duo 1.3.0 on desktop and by beta testers on an AYN Thor.
+
+The companion ships no game art: pictures, fonts and text are read from your own game files.
+Code: GPL-3.0-or-later.
+
+</details>
+
+---
+
+<a id="metroid-prime-remastered"></a>
+
+## Metroid Prime Remastered
+
+⭐ <a href="https://github.com/dhjohn0"><img src="https://img.shields.io/badge/dhjohn0-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="dhjohn0"></a>
+
+<details>
+<summary>Screenshots and details</summary>
+
+`010012101468C000` · game version 1.0.0 (build `67C9CA1428222752`) · companion 1.0.0 · runtime 17
+
+| Map | Morph Ball | Lock-on |
+|:---:|:---:|:---:|
+| <img src="screenshots/metroid-prime-remastered/minimum-equipment.png" width="300" alt="Metroid Prime Remastered: the live map with a Save Station icon"> | <img src="screenshots/metroid-prime-remastered/morph-ball.png" width="300" alt="Metroid Prime Remastered: the map turning with Samus in Morph Ball"> | <img src="screenshots/metroid-prime-remastered/lock-on-popup.png" width="300" alt="Metroid Prime Remastered: the Log Book popup for a locked-on Space Pirate"> |
+
+| Inventory | Log Book | Settings |
+|:---:|:---:|:---:|
+| <img src="screenshots/metroid-prime-remastered/inventory.png" width="300" alt="Metroid Prime Remastered: the Inventory with the Power Beam description"> | <img src="screenshots/metroid-prime-remastered/log-book.png" width="300" alt="Metroid Prime Remastered: the Log Book with a Space Pirate Data entry"> | <img src="screenshots/metroid-prime-remastered/settings.png" width="300" alt="Metroid Prime Remastered: the settings page"> |
+
+Samus's status and a live map beside the action, with touch buttons for beams and visors, the
+Inventory and the Log Book. It reads the running game and never changes it.
+
+- **Map.** The room you are in and the rooms around it, built from your own game files, with
+  doors, pickups, Chozo Artifacts and the game's map icons. It turns with Samus, also in Morph Ball.
+- **Status.** Energy, energy tanks, missiles and power bombs.
+- **Beams and visors.** Touch buttons for the ones you have. They follow the game's Swap Beam and
+  Visor setting and send the same buttons you would press.
+- **Inventory.** Your upgrades, suits, visors, movement and Chozo Artifacts with the game's own
+  descriptions.
+- **Log Book.** Your completed scans by category with their text, and an optional popup when you
+  lock on to something you have scanned.
+- **Settings.** Which pickups the map shows, the lock-on popup, and a frame rate cap for the map.
+- **Limits.** Game version 1.0.0 only; on any other version the companion says so. Tested on an
+  AYN Thor with Eden Duo 1.4.0.
+
+The map, icons and text are read from your own game files. The companion's own pictures are
+original art ([ASSETS.md](packages/MetroidPrimeRemastered/ASSETS.md)).
+
+Requires Eden Duo 1.1.0 or newer (runtime 17).
+
+Contributed by [dhjohn0](https://github.com/dhjohn0). Code: GPL-3.0-or-later. [Build and test](packages/MetroidPrimeRemastered/README.md)
+
+</details>
+
+---
+
+<a id="xenoblade-chronicles-3"></a>
+
+## Xenoblade Chronicles 3
+
+⭐ <a href="https://github.com/arlomonroe"><img src="https://img.shields.io/badge/arlomonroe-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="arlomonroe"></a>
+
+<details>
+<summary>Screenshots and details</summary>
+
+`010074F013262000` · game version 2.2.0 (main `82D187FE9EF9BE92`) · companion 1.0.0 · runtime 25
+
+| Map | Party | Character |
+|:---:|:---:|:---:|
+| <img src="screenshots/xenoblade-chronicles-3/map.png" width="300" alt="Xenoblade Chronicles 3: area map"> | <img src="screenshots/xenoblade-chronicles-3/party.png" width="300" alt="Xenoblade Chronicles 3: party"> | <img src="screenshots/xenoblade-chronicles-3/character.png" width="300" alt="Xenoblade Chronicles 3: character"> |
+
+| Quests | Items |
+|:---:|:---:|
+| <img src="screenshots/xenoblade-chronicles-3/quests.png" width="300" alt="Xenoblade Chronicles 3: quests"> | <img src="screenshots/xenoblade-chronicles-3/items.png" width="300" alt="Xenoblade Chronicles 3: items"> |
+
+The area map, the party, quests and items on the second screen, drawn with the game's own menu art. Requires Eden Duo 1.4.0 or newer (runtime 25).
+
+**This companion changes your game.** It installs a small helper in the running game that calls the game's own routines. Skip travel, placing and removing the user marker, equipping accessories and gems, changing class, setting arts and master skills, acquiring Soul Tree nodes, activating a quest and quick save all go through that helper, as if you had done them in the game's menus. Soul Tree nodes spend SP. These actions only run when you're free to move in the field. The game saves those changes as usual. Keep a backup of your save.
+
+- **Map.** The area map of the floor you are on, with your arrow, the explored fog, and the region and floor name. Discovered landmarks, colonies, locations, secrets and rest spots, and the main story and tracked quest markers. Gimmick icons from the game's own area-map sheet: containers, ether channels, named graves, doors, elevators, ladders, climbable walls, grapple points, fabricators, supply drops and points of interest. Opened containers stay hidden. Filter chips for each group. Drag to pan and pinch to zoom.
+- **Marker.** Place, move and remove your own marker on the floor.
+- **Skip travel.** A list of the region's discovered landmarks and rest spots.
+- **World map.** The game's world painting. Discovered regions can be tapped to open that region's map, and a region with more than one floor has a Regions list.
+- **Party.** The six members with portrait, class, role, rank, level and HP, plus the meal effect and its time left, Nopon coins and ether cylinders.
+- **Character.** Class, CP, talent art, class arts, master arts, skills, gems, accessories and stats. Open another class to change to it. Interlink shows its arts and skills, SP and Soul Tree progress, and a Soul Tree node can be acquired. Gems and accessories can be equipped or removed, and class arts and master skills can be set.
+- **Quests.** Story, standard, hero and completed quests, with the summary, conditions, rewards and an Activate button for a quest that is not tracked. Colony cards list what a colony still needs and where it grows.
+- **Items.** Key items, collectibles, accessories, gems, precious items and pouch items, with rarity, value, how many you own and, for collectibles, where they are found. The list can be sorted.
+- **Gold and quick save.** Shown on every page. Quick save runs the game's own autosave.
+- **Limits.** Game version 2.2.0 only; on any other version the companion says so. Soldier's husks are not shown. A gimmick is hidden by the fog and, for a container, once it is opened; the game's other show conditions are not applied. Tested on an AYN Thor.
+
+The companion ships no game art: the maps, icons, portraits, fonts and text are read from your own game files.
+Contributed by [arlomonroe](https://github.com/arlomonroe). Code: GPL-3.0-or-later. [Build and test](packages/XenobladeChronicles3/README.md)
+
+</details>
+
+---
+
+<a id="final-fantasy-vi-pixel-remaster"></a>
+
+## FINAL FANTASY VI (Pixel Remaster)
+
+<details>
+<summary>Details</summary>
+
+`0100AA001415E000` · game update v458752 (build `E77331AA7883B588`) · companion 1.0.1 · runtime 25
+
+| Party | Minimap | Battle |
+|:---:|:---:|:---:|
+| <img src="screenshots/final-fantasy-vi/status.png" width="300" alt="FINAL FANTASY VI: Party"> | <img src="screenshots/final-fantasy-vi/minimap.png" width="300" alt="FINAL FANTASY VI: Minimap"> | <img src="screenshots/final-fantasy-vi/battle.png" width="300" alt="FINAL FANTASY VI: Battle"> |
+
+| Magitek list | Lists | World map |
+|:---:|:---:|:---:|
+| <img src="screenshots/final-fantasy-vi/battle-magic.png" width="300" alt="FINAL FANTASY VI: Battle, Magitek list"> | <img src="screenshots/final-fantasy-vi/lists.png" width="300" alt="FINAL FANTASY VI: Lists"> | <img src="screenshots/final-fantasy-vi/world-map.png" width="300" alt="FINAL FANTASY VI: World map"> |
+
+| Themes |
+|:---:|
+| <img src="screenshots/final-fantasy-vi/themes.png" width="640" alt="FINAL FANTASY VI: Themes"> |
+
+A status page for the second screen (with battle input: tap a command, spell, item or target and the game's own cursor walks there): play time, gil and the current place, the four party slots with name, level, row (Front or Back), HP and MP bars and status effects, and quick buttons for Menu (X), Map (Y), Encounters (R3) and, in battle, Auto-battle (Y). In a fight the screen switches by itself to a battle page with the enemies (HP, status), the party (HP, MP, status, ATB gauge, the character choosing a command highlighted) and the Auto button, and back afterwards. A Lists page shows items, key items, espers and each party member's magic as paged lists. A Minimap button opens a Map page that shows the game's own field minimap (read back from the GPU with the runtime's texture readback; it scrolls smoothly with the party and a red arrow shows the way the party faces; the game's minimap stays on the first screen too). On the world map the page shows the world-map picture with the same arrow, but only on Peanuts Native: that needs a block-compressed texture readback that Eden Duo does not offer, so on Eden Duo the world map shows "No map here". The tab you had open comes back after a battle. A Records and settings page holds the step, battle, defeated, escape, chest and save counters and a Theme choice (Charcoal, Classic blue or Parchment; Charcoal is the default and the choice is kept). One option, **Hide battle menu on top** (a switch on the battle page, off by default), hides the game's own battle menu windows on the first screen while the second screen shows them; the party HP/ATB window and the enemy names stay. **This companion changes your game:** while that option is on, a guest helper keeps those windows at a scale too small to see, and gives them back when the option is turned off, the companion closes or the game quits. Hold Minus and press ZR to move focus with the D-pad. Until a game is loaded it shows the game's own gallery illustration of Terra on the Magitek armor, read from your game files, with "Waiting for a game to be loaded" in a strip below it.
+
+- **How it works.** The module reads the game's own `UserDataManager` and writes nothing to the game, except for the hide option above: its guest helper (a format-2 load plan, `native/helper/FF6-HELPER.md`) writes only the scale of eight battle menu windows, never gameplay values or the save. Update v458752 only; on other builds the module does not load, no helper is installed and the second screen says "Needs update v458752".
+- **Names.** The page uses the bundled Fira Sans font (SIL OFL 1.1), so names and places are shown in Latin letters only.
+- **Maximum HP and MP.** Computed without the percentage bonus of learned esper abilities, so a member with one can show a lower maximum than the game does.
+- **Compatibility.** Tested on Peanuts Native on a Retroid Pocket Duo; not tested on Eden Duo.
+
+The companion ships no game art or text: the waiting page's illustration and the map pictures come from your own game at run time. Its Fira Sans font is under the SIL OFL 1.1.
+Contributed by [blocker-3](https://github.com/blocker-3). Code: GPL-3.0-or-later. [Build and test](packages/FinalFantasyVI/README.md)
+
+</details>
+
+---
+
+<a id="hades-ii"></a>
+
+## Hades II
+
+<details>
+<summary>Details</summary>
+
+⭐ <a href="https://ko-fi.com/sickops"><img src="https://img.shields.io/badge/Sickops-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Support Sickops on Ko-fi"></a>
+
+`0100A00019DE0000` · Base (`5219053E5EB156BE`), Update v655360 (`A862861FA2EEEDEA`) · companion 1.0.0 · runtime 25
+
+| Current Night | Active Boons | Altar of Ashes | Book of Shadows |
+|:---:|:---:|:---:|:---:|
+| <img src="screenshots/hades-ii/01-run.png" width="220" alt="Hades II: Current Night"> | <img src="screenshots/hades-ii/02-boons.png" width="220" alt="Hades II: Active Boons"> | <img src="screenshots/hades-ii/03-altar.png" width="220" alt="Hades II: Altar of Ashes"> | <img src="screenshots/hades-ii/04-grimoire.png" width="220" alt="Hades II: Book of Shadows"> |
+
+A 26-page touchscreen Nocturnal Grimoire designed for 4:3 dual-screen handhelds (tested on AYANEO Pocket DS with Eden Duo and Peanuts Native, plus Windows desktop Eden). Reads Hades II's Lua 5.2 VM live state and decodes textures, icons, XNB font (`P22UndergroundSCHeavy.xnb`), and localized `.sjson` texts directly from the player's own RomFS.
+
+- **Current Night & Boon Choice Helper.** Tracks Life, Death Defiances, Magick (including primed Magick), Gold Crowns, Nocturnal Arm & Aspect, Selene Hex & unlocked Talents, Biome room progress & last 6 chamber reward icons, active Chaos curse, available vs. collected room bonuses (greyed out once collected), and Exit Doors with `DUO!` synergy indicators. Automatically opens a live **Boon Choice Helper** when choosing boons to highlight Duo unlocks, Legendaries, Elemental Infusions, and slot replacements.
+- **Boons, Duos, Oath & Fated List.** Full Boon inspector with next-Pom scaling, Elemental affinities & active/pending Infusion status, interactive Duo tracker with instant bonus details & prerequisites, active Vows & Total Fear, Forget-Me-Not Pinned Recipes (`StoreItemPins`) alerts, and Records per Arm.
+- **Altar, Armory, Familiars & Crossroads.** Inspect Arcana ranks and next-tier costs, all 6 Arms & 24 Aspects, Animal Familiars, Keepsake chamber evolution, Garden plots & remaining combat timers, Cauldron Incantations, Wretched Broker, and Charon's Orders.
+- **Codex, Bonds & Inventory.** 160-entry categorized Codex, Olympian & Chthonic Bond heart gauges, Fated List prophecies with completion checklists, and Resource Inventory. Follows the game's active language across 15 supported RomFS locales (`ui.*` localized in EN/FR/DE/ES/IT/PT).
+
+The companion is **100% read-only** and ships **no game assets**: all artwork, icons, fonts, and localized `.sjson` game texts are read at runtime from the player's own RomFS.
+Contributed by [Sickops](https://ko-fi.com/sickops). Code: GPL-3.0-or-later. [Full feature list and build guide](packages/HadesII/README.md) · [Tools and reader notes](tools/hades2/README.md)
+
+</details>
+
+---
+
+<a id="fantasy-life-i-the-girl-who-steals-time"></a>
+
+## FANTASY LIFE i: The Girl Who Steals Time
+
+<details>
+<summary>Details</summary>
+
+`0100755017EE0000` · game 2.2.0 (build `6E4502B822CB1204`) · companion 1.0.0 · runtime 25
+
+| Status | Map | Quests |
+|:---:|:---:|:---:|
+| <img src="screenshots/fantasy-life-i/status.png" width="300" alt="FANTASY LIFE i: Status"> | <img src="screenshots/fantasy-life-i/map.png" width="300" alt="FANTASY LIFE i: Map"> | <img src="screenshots/fantasy-life-i/quests.png" width="300" alt="FANTASY LIFE i: Quests"> |
+
+| Lives | Waiting |
+|:---:|:---:|
+| <img src="screenshots/fantasy-life-i/lives.png" width="300" alt="FANTASY LIFE i: Lives"> | <img src="screenshots/fantasy-life-i/waiting.png" width="300" alt="FANTASY LIFE i: Waiting for a save"> |
+
+A status companion for the second screen, with four tabs: Status (your card with HP, SP and EXP gauges and a card for each of up to three companions, with a round minimap of the area), Map (a large pan and zoom map), Quests (main quest and accepted requests) and Lives (all your Lives with rank and progress). The minimap uses the game's own minimap data for every area that has one, the HUD's tiled map for Ginormosia, and a radar where the game has none. Until a save is loaded it shows a waiting page with the game's own logo.
+
+- **This companion changes your game.** Two switches on the Status page, **Hide my card up top** and **Hide party up top**, hide the game's own HUD cards on the first screen by setting those widgets' opacity to 0. The original opacity is put back when the switch is turned off, the companion closes or the game quits. Nothing else is written: no save data, stats or items.
+- **Game version.** 2.2.0 only; on another version the companion does not load and the waiting page says "Needs game 2.2.0".
+- **Tested on.** Tested by the author on Peanuts Native (Retroid Pocket Duo and AYN Thor) and on Eden Duo 1.4.1 on an AYN Thor. On Eden Duo the game itself may freeze in the opening ship scene, with or without the companion.
+- **Assets.** The companion ships no game art, fonts or text; everything is read from your own game files at runtime.
+
+Contributed by [blocker-3](https://github.com/blocker-3). Code: GPL-3.0-or-later. [Build and test](packages/FantasyLifeI/README.md)
+
+</details>
+
+---
+
+<a id="kirby-and-the-forgotten-land"></a>
+
+## Kirby and the Forgotten Land
+
+<details>
+<summary>Details</summary>
+
+`01004D300C5AE000` · game version 1.1.0 (build `A6CE40DC3AEDB1BE`) · companion 1.0.0 · runtime 22
+
+| Now | Town | Collection |
+|:---:|:---:|:---:|
+| <img src="screenshots/kirby-forgotten-land/now.png" width="300" alt="Kirby and the Forgotten Land: Now"> | <img src="screenshots/kirby-forgotten-land/town.png" width="300" alt="Kirby and the Forgotten Land: Town"> | <img src="screenshots/kirby-forgotten-land/collection.png" width="300" alt="Kirby and the Forgotten Land: Collection"> |
+
+Four tabs drawn in the game's own style (its font, icons and mission stars): **Now** shows the stage being played with its Waddle Dees and missions, **Town** the rescued Waddle Dees, the town level and the places that are open, **Collection** the Star Coins, Rare Stones, Copy Abilities and their evolutions (tap one for its description and the shop's stars), figures and Treasure Roads, and **Stages** the reached worlds stage by stage. The page follows the game: Now in a stage, Town in Waddle Dee Town, Collection on the world map; swipe to change tabs.
+
+- **Live in a stage.** Missions and cages tick off the moment they are done, before the game saves them at the end of the stage, and counted missions show how far they are (`2/5`). Loading screens inside a stage keep the page as it was.
+- **No spoilers.** Missions not yet revealed show as `???`, worlds not reached yet are not listed, figures not owned are question marks.
+- **How it works.** The module reads the live save tree from the current scene's script VM, the current map path, and the stage's mission manager; it writes nothing to the game.
+- **Compatibility.** Game version 1.1.0 only (other builds are refused). Tested on Peanuts Native on an AYN Thor Max; Eden Duo was tested headless only.
+
+The companion ships no game art or text: names, texts, pictures and the font come from your own game at run time.
+Contributed by [AlterDigga](https://github.com/AlterDigga). Code: GPL-3.0-or-later. [Build and test](packages/KirbyAndTheForgottenLand/README.md)
+
+</details>
+
+---
+
+<a id="dragon-ball-sparking-zero"></a>
+
+## DRAGON BALL Sparking! ZERO
+
+<details>
+<summary>Details</summary>
+
+`010035F022078000` · game update 2.0.76 (build `68EDAFD68C7BC1A1`) · companion 1.0.0 · runtime 17
+
+| HUD | Battle | Objectives |
+|:---:|:---:|:---:|
+| <img src="screenshots/sparking-zero/hud.jpg" width="300" alt="DRAGON BALL Sparking! ZERO: HUD"> | <img src="screenshots/sparking-zero/battle.jpg" width="300" alt="DRAGON BALL Sparking! ZERO: Battle"> | <img src="screenshots/sparking-zero/objectives.jpg" width="300" alt="DRAGON BALL Sparking! ZERO: Zen-Oh's Orders"> |
+
+| My fighters | Stats | Global |
+|:---:|:---:|:---:|
+| <img src="screenshots/sparking-zero/objectives-my-fighters.jpg" width="300" alt="DRAGON BALL Sparking! ZERO: My fighters"> | <img src="screenshots/sparking-zero/stats.jpg" width="300" alt="DRAGON BALL Sparking! ZERO: Battle stats"> | <img src="screenshots/sparking-zero/stats-global.jpg" width="300" alt="DRAGON BALL Sparking! ZERO: Battle Record"> |
+
+| Episode objectives | Routes | Episode details |
+|:---:|:---:|:---:|
+| <img src="screenshots/sparking-zero/episode-objectives.jpg" width="300" alt="DRAGON BALL Sparking! ZERO: Episode objectives"> | <img src="screenshots/sparking-zero/episode-map-routes.jpg" width="300" alt="DRAGON BALL Sparking! ZERO: Routes"> | <img src="screenshots/sparking-zero/episode-details-battle.jpg" width="300" alt="DRAGON BALL Sparking! ZERO: Episode details"> |
+
+A battle companion in the game's own look. **HUD**: both fighters' health, Ki, Skill Count, Sparking! state and switch and transform readiness; while this tab is open the game's own HUD on the first screen is hidden. **Battle**: your Blasts, Ultimate, Skills, transformations and team switches as touch buttons with their costs, what you still need and which moves you can use right now; hold one for its details. **Objectives**: Zen-Oh's Orders that can still move in this battle, closest first and counted live, for all orders or only your team's fighters; in an Episode Battle, its objective, alternate objective and failure conditions with time left, and the saga's routes, with each episode's details on the Episode map (touch and hold). **Stats**: this battle's numbers for your team or one fighter against the opponent, or your all-time Battle Record. Until the save has loaded every tab shows one "Waiting for game data" screen.
+
+**This companion changes your game.** While the HUD tab is open in a battle, it hides the game's own HUD on the first screen by writing the visibility byte of each top-level HUD widget, and turns off the game's UI invalidation flag so that change is drawn. It puts both back when you leave the tab or the battle, or close the companion.
+
+- **How it works.** The module reads the battle from memory and draws every picture itself from the companion's own drawing steps and your own game files (fonts and English text tables from `pakchunk0-Switch.pak`, UI textures and portraits from the IoStore containers). The pak key is found at run time in the game's code; none is stored. The move buttons press controller buttons, and the HUD tab hides the game's HUD as described above; nothing else is written, and your save is not changed. Update 2.0.76 only; on other builds the module does not load and the second screen says "Needs game update 2.0.76".
+- **Compatibility.** Tested on Peanuts Native on an AYN Thor and on the Eden Duo desktop build.
+
+The companion ships no game art, text or fonts.
+Contributed by [bitesnake3](https://github.com/bitesnake3). Code: GPL-3.0-or-later. [Build and test](packages/SparkingZero/README.md)
 
 </details>
 
@@ -1268,4 +1749,4 @@ These companions were developed with AI assistance. The companion modules, the r
 
 ## License
 
-Companion packages and tools are free software, released under the [GNU General Public License v3.0](LICENSE). They are not affiliated with or endorsed by Nintendo, HAL Laboratory, Atlus, SEGA, Sukeban Games, Ysbryd Games, the CTGP-DX team, or the Eden project. All trademarks belong to their respective owners.
+Companion packages and tools are free software, released under the [GNU General Public License v3.0](LICENSE). They are not affiliated with or endorsed by Nintendo, Retro Studios, Monolith Soft, HAL Laboratory, Acquire, Atlus, SEGA, Sukeban Games, Ysbryd Games, the CTGP-DX team, or the Eden project. All trademarks belong to their respective owners.

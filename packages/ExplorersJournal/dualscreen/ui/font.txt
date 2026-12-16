@@ -1,0 +1,1 @@
+Explorer's Journal: the game font (glyph layout and pixels) is read from the player's own game files by the module (decode_font); this file only has to be non-empty.

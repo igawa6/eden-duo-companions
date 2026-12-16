@@ -333,4 +333,10 @@ std::shared_ptr<const BattleData> CachedBattleData() {
     return data_cache;
 }
 
+/// Drops this file's process-wide caches of archive data (dq3_build.h ResetArchiveCaches).
+void ResetBattleDataCache() {
+    std::scoped_lock lock{data_mutex};
+    data_cache = {};
+}
+
 } // namespace dq3

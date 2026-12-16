@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""gen_load_plan.py [--verify <main NSO>] - Dragon Quest III HD-2D Remake guest load plan (Switch 1.1.0.0,
-main build 4F41309B39EEBE5E).
+"""gen_load_plan.py [--verify <main NSO>] - Dragon Quest III HD-2D Remake guest load plans, one per
+supported build: Switch 1.1.0.0 (main build 4F41309B39EEBE5E) and Switch 1.1.2 (main build A6BD61CFB142E663,
+addresses found by mikikanez, eden-duo-companions #62). Each is written to guest/<build>/load-plan.json.
 
 Heal All and Handy Heal All run the game's own field-menu routine on the game thread, with no input and
 no menu. The plan (format 1, runtime 18+) patches one `bl` in the engine main loop to a stub in the zero
@@ -15,8 +16,9 @@ mailbox, then continues to the original callee with every argument register (x0-
           +0x18 u64 result     (stub)   the helper's return value (below)
           +0x20 ...            (helper) scratch: FName, map context, the two outcome bytes, SE FName
 
-The helper repeats the Misc menu's own Heal All / Handy Heal All case (main+0xBA0130 / +0xBA0174 and
-their continuations +0xBA04A8 / +0xBA0514), minus the message window:
+The helper repeats the Misc menu's own Heal All / Handy Heal All case (1.1.0.0 addresses below; 1.1.2 in
+PROFILES: main+0xBA0130 / +0xBA0174 and their continuations +0xBA04A8 / +0xBA0514), minus the message
+window:
 
   1. IsLuaFlag(FName "FE169") (+0x9CE070; the Romaria throne): set -> return 0x20 | royal kind << 8
      (+0xBA08A0, its low byte: 1 King, 2 Queen); the menu only shows the King / Queen line, heals nobody.
@@ -27,8 +29,9 @@ their continuations +0xBA04A8 / +0xBA0514), minus the message window:
      the menu's failure (6 / 6 "Nothing happens", else "the magic couldn't be cast"); otherwise it
      healed and the helper plays SYSSE_HEAL (+0xA57328) as the menu does. Return 0x10000 | a | b << 8.
 
-usage: gen_load_plan.py [--verify NSO]   (checks layout, the hook, the cave and every callee's
-call site in the menu routine against the NSO or the decompressed image)
+usage: gen_load_plan.py [--verify NSO [--build ID]]   (writes every build's plan; --verify checks the
+layout, the hook, the cave and every callee's call site in the menu routine against the NSO or the
+decompressed image, for the NSO's own build or --build)
 """
 import argparse
 import json
@@ -38,32 +41,59 @@ import struct
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 PKG = ROOT / "packages/DragonQuest3HD2D/dualscreen"
 TITLE = "01003E601E324000"
-BUILD = "4F41309B39EEBE5E1B8F2729B8105C35" + "0" * 32
-SEGMENTS = [(0x0, 0x44FE090), (0x44FF000, 0x7B5E48), (0x4CB5000, 0x92F4E8)]
-BSS = 0x2450B18
-# The engine main loop (GameThread, once per frame): `bl 0x33BE740` with x0 = &global+0x450, w1 = flag.
-HOOK, CALLEE = 0xCF90, 0x33BE740
-CAVE = 0x44FE090  # .text ends at 0x44FE090; .rodata starts at 0x44FF000 (zero padding, executable)
 MAILBOX_SIZE = 0x1000
 
-FNAME_CTOR = 0x1129B70     # FName(this, const TCHAR*, EFindName = 1)
-IS_LUA_FLAG = 0x9CE070     # bool (FName)
-ROYAL_KIND = 0xBA08A0      # 1 King, 2 Queen (Misc menu King/Queen message choice)
-AREA_CONTEXT = 0xA058A0    # -> object whose first qword the area query takes
-AREA_INFO = 0x66A7B8       # (&context, 0) -> info; byte +0x43 = spells usable
-HEAL_ALL = 0x8B9A00        # (mode, u8* a, u8* b)
-PLAY_SE = 0xA57328         # (FName*)
-TXT_FE169 = 0x46FD2F6      # L"FE169"
-TXT_SYSSE_HEAL = 0x48D0640  # L"SYSSE_HEAL"
 
-# The Misc menu routine's own uses (call site -> callee; ADRP/ADD site -> string): --verify checks them,
-# so the helper calls exactly what the menu calls.
-MENU_CALLS = [(0xBA0140, FNAME_CTOR), (0xBA0148, IS_LUA_FLAG), (0xBA0150, ROYAL_KIND),
-              (0xBA0174 + 0x10, FNAME_CTOR), (0xBA018C, IS_LUA_FLAG), (0xBA0194, ROYAL_KIND),
-              (0xBA04A8, AREA_CONTEXT), (0xBA04C0, AREA_INFO), (0xBA04DC, HEAL_ALL),
-              (0xBA0514, AREA_CONTEXT), (0xBA052C, AREA_INFO), (0xBA0548, HEAL_ALL),
-              (0xBA0868, FNAME_CTOR), (0xBA0870, PLAY_SE)]
-MENU_STRINGS = [(0xBA0130, TXT_FE169), (0xBA0858, TXT_SYSSE_HEAL)]
+def _profile(build, text_end, callee, fname_ctor, is_lua_flag, royal_kind, area_context, area_info, heal_all,
+             play_se, txt_fe169, txt_sysse_heal, misc):
+    """One build's addresses. `misc` = the Misc menu case (main+0xBA0130 on 1.1.0.0): its call and string
+    sites sit at the same distances from it in every build."""
+    return {
+        "BUILD": build + "0" * 32,
+        "SEGMENTS": [(0x0, text_end), (0x44FF000, 0x7B5E48), (0x4CB5000, 0x92F4E8)],
+        "BSS": 0x2450B18,
+        # The engine main loop (GameThread, once per frame): `bl CALLEE` with x0 = &global+0x450, w1 = flag.
+        "HOOK": 0xCF90, "CALLEE": callee,
+        "CAVE": text_end,  # .text ends here; .rodata starts at 0x44FF000 (zero padding, executable)
+        "FNAME_CTOR": fname_ctor,      # FName(this, const TCHAR*, EFindName = 1)
+        "IS_LUA_FLAG": is_lua_flag,    # bool (FName)
+        "ROYAL_KIND": royal_kind,      # 1 King, 2 Queen (Misc menu King/Queen message choice)
+        "AREA_CONTEXT": area_context,  # -> object whose first qword the area query takes
+        "AREA_INFO": area_info,        # (&context, 0) -> info; byte +0x43 = spells usable
+        "HEAL_ALL": heal_all,          # (mode, u8* a, u8* b)
+        "PLAY_SE": play_se,            # (FName*)
+        "TXT_FE169": txt_fe169,        # L"FE169"
+        "TXT_SYSSE_HEAL": txt_sysse_heal,  # L"SYSSE_HEAL"
+        # The Misc menu routine's own uses (call site -> callee; ADRP/ADD site -> string): --verify checks
+        # them, so the helper calls exactly what the menu calls.
+        "MENU_CALLS": [(misc + 0x10, fname_ctor), (misc + 0x18, is_lua_flag), (misc + 0x20, royal_kind),
+                       (misc + 0x44 + 0x10, fname_ctor), (misc + 0x5C, is_lua_flag), (misc + 0x64, royal_kind),
+                       (misc + 0x378, area_context), (misc + 0x390, area_info), (misc + 0x3AC, heal_all),
+                       (misc + 0x3E4, area_context), (misc + 0x3FC, area_info), (misc + 0x418, heal_all),
+                       (misc + 0x738, fname_ctor), (misc + 0x740, play_se)],
+        "MENU_STRINGS": [(misc, txt_fe169), (misc + 0x728, txt_sysse_heal)],
+    }
+
+
+PROFILES = {p["BUILD"]: p for p in (
+    # Switch 1.1.0.0
+    _profile("4F41309B39EEBE5E1B8F2729B8105C35", text_end=0x44FE090, callee=0x33BE740, fname_ctor=0x1129B70,
+             is_lua_flag=0x9CE070, royal_kind=0xBA08A0, area_context=0xA058A0, area_info=0x66A7B8,
+             heal_all=0x8B9A00, play_se=0xA57328, txt_fe169=0x46FD2F6, txt_sysse_heal=0x48D0640, misc=0xBA0130),
+    # Switch 1.1.2 (eden-duo-companions #62): code from 0x7240fc on moved by +0xA0
+    _profile("A6BD61CFB142E663F59F4D92B4ED0474", text_end=0x44FE130, callee=0x33BE7E0, fname_ctor=0x1129C10,
+             is_lua_flag=0x9CE110, royal_kind=0xBA0940, area_context=0xA05940, area_info=0x66A7B8,
+             heal_all=0x8B9AA0, play_se=0xA573C8, txt_fe169=0x46FD2E4, txt_sysse_heal=0x48D062E, misc=0xBA01D0),
+)}
+BUILDS = list(PROFILES)
+
+
+def use(build):
+    """Makes `build` the profile the functions below (and test_load_plan.py) read."""
+    globals().update(PROFILES[build])
+
+
+use(BUILDS[0])
 
 # llvm-mc -triple=aarch64 of the stub and the helper; zero words / placeholders are filled by fixups().
 STUB = [
@@ -259,18 +289,28 @@ def verify(path, plan):
         check(image[string:string + len(raw)] == raw, f"string {text}")
 
 
+def nso_build(path):
+    d = pathlib.Path(path).read_bytes()[:0x60]
+    return d[0x40:0x60].hex().upper() if d[:4] == b"NSO0" else None
+
+
 def main():
-    ap = argparse.ArgumentParser(description="Write the DQ3 guest load plan (and optionally check it).")
-    ap.add_argument("--verify", metavar="NSO", help="main NSO (or decompressed image) to check the plan against")
+    ap = argparse.ArgumentParser(description="Write the DQ3 guest load plans (and optionally check one).")
+    ap.add_argument("--verify", metavar="NSO", help="main NSO (or decompressed image) to check its build's plan against")
+    ap.add_argument("--build", choices=BUILDS, help="the build of a decompressed --verify image (an NSO names its own)")
     args = ap.parse_args()
-    plan = make_plan()
     if args.verify:
-        verify(args.verify, plan)
-        print("verified against", args.verify)
-    out = PKG / "guest" / BUILD / "load-plan.json"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(plan, indent=1) + "\n")
-    print("wrote", out.relative_to(ROOT))
+        build = args.build or nso_build(args.verify)
+        check(build in PROFILES, "the image's build is not a supported one (pass --build for a decompressed image)")
+        use(build)
+        verify(args.verify, make_plan())
+        print("verified", build[:16], "against", args.verify)
+    for build in BUILDS:
+        use(build)
+        out = PKG / "guest" / BUILD / "load-plan.json"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(make_plan(), indent=1) + "\n")
+        print("wrote", out.relative_to(ROOT))
 
 
 if __name__ == "__main__":

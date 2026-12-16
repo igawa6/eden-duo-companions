@@ -403,6 +403,9 @@ struct Snapshot {
     std::vector<BattleMon> opponents;
     BattleField battle_field;
     BattleMon switch_foe; // exact opponent announced by the native shift-rule prompt
+    // the shift-rule prompt ("<trainer> is about to use <Pokémon>...") is running, from its
+    // message through the replacement list; switch_foe holds the announced Pokémon
+    bool switch_prompt = false;
     std::vector<int> balls; // item ids in the ball quick list order
     bool ball_enabled = true; // false in trainer battles
     // the game's own window over the battle menu (top screen): 0 none, off::WindowIdBag (the Bag) or

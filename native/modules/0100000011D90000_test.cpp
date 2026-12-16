@@ -1653,9 +1653,19 @@ void TestDoubleBattle() {
     mem.W32(Args + off::ArrayData + 4, 31); // no native Pokémon
     assert(!r.Sample().switch_foe.valid);
     mem.W32(Args + off::ArrayData + 4, 6);
-    mem.W32(Client + 0x208, 2); // announcement not yet waiting for the player
-    assert(!r.Sample().switch_foe.valid);
-    mem.W32(Client + 0x208, 3);
+    assert(r.Sample().switch_prompt);
+    // the prompt itself ("<trainer> is about to use <Pokémon>...", before the list opens)
+    // already names the announced foe, with or without the Pokémon list window
+    mem.W32(Client + 0x208, 2);
+    assert(r.Sample().switch_foe.valid && r.Sample().switch_foe.species == 81 && r.Sample().switch_prompt);
+    mem.W8(Ui + off::UiMenuEnd, 1);
+    assert(r.Sample().switch_foe.valid && r.Sample().switch_prompt);
+    mem.W32(Client + 0x208, 3); // waiting for the replacement: only with the list open, as before
+    assert(!r.Sample().switch_foe.valid && !r.Sample().switch_prompt);
+    mem.W8(Ui + off::UiMenuEnd, 0);
+    mem.W64(Client + 0x200, 0); // the subprocedure has ended
+    assert(!r.Sample().switch_foe.valid && !r.Sample().switch_prompt);
+    mem.W64(Client + 0x200, Proc);
     mem.W64(Proc + 0x10, Main + lp_profile::Active.ConfirmIrekae + 4);
     assert(!r.Sample().switch_foe.valid);
     mem.W64(Proc + 0x10, Main + lp_profile::Active.ConfirmIrekae);
@@ -1663,7 +1673,7 @@ void TestDoubleBattle() {
     assert(!r.Sample().switch_foe.valid);
     mem.W32(Args + off::ArrayData, 1);
     mem.W8(Ui + off::UiMenuEnd, 1);
-    assert(!r.Sample().switch_foe.valid); // stale pooled window / finished menu
+    assert(!r.Sample().switch_foe.valid); // stale pooled window / finished menu (sequence 3)
 
     // Gender comes from each battler's actual encrypted PokémonParam, including foes.
     constexpr u64 Source = 0x340000, SourceCore = 0x341000, SourceCalc = 0x342000;
@@ -2296,6 +2306,8 @@ void TestHpGaugeAndFoeStages() {
     s = r.Sample();
     assert(s.front[0].hp_view == 197 && s.front[1].hp_view == 261 && s.foe[0].hp_view == 261);
     assert(s.front[1].hp == 207); // the real HP is unchanged
+    // the opponents list (the ball strip, the Field tab) carries the same gauge
+    assert(!s.opponents.empty() && s.opponents[0].hp_view == 261 && s.opponents[0].hp == 207);
     // mid-drain: (int)(0.866 * 261 + 0.5) = 226, as HpBar.UpdateHp prints it
     float mid = 0.866f;
     std::uint32_t raw = 0;

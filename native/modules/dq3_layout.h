@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: Copyright 2026 Eden DSMod fork
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Shared build-pinned guest layout of Dragon Quest III HD-2D Remake 1.1.0.0 (build 4F41309B39EEBE5E):
-// the offsets more than one reader walks. Each value is pinned by the code named next to it (the
-// pins themselves live with the reader that checks them: dq3_reader.cpp Pins(), dq3_map.cpp
-// MapPins(), dq3_info.cpp InfoPins()). Internal header.
+// Shared build-pinned guest layout of Dragon Quest III HD-2D Remake 1.1.0.0 (build 4F41309B39EEBE5E),
+// used as is for 1.1.2 (build A6BD61CFB142E663): the offsets more than one reader walks. Each value is
+// pinned by the code named next to it (the pins themselves live with the reader that checks them, one
+// set per build: dq3_reader.cpp Pins(), dq3_map.cpp MapPins(), dq3_info.cpp InfoPins()). Internal header.
 #pragma once
 
 #include <cstdint>

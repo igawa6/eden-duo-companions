@@ -60,6 +60,8 @@ bool Font::Load(std::vector<uint8_t> ttf) {
     return ok_;
 }
 
+bool Font::Has(uint32_t cp) const { return ok_ && stbtt_FindGlyphIndex(&impl_->info, int(cp)) != 0; }
+
 float Font::Measure(const std::string& s, float px) const {
     if (!ok_) return 0;
     const float sc = stbtt_ScaleForPixelHeight(&impl_->info, px);
@@ -76,6 +78,7 @@ float Font::Measure(const std::string& s, float px) const {
     }
     return w;
 }
+
 
 void Canvas::SetClip(int x, int y, int w, int h) {
     cx0_ = std::max(0, x);
@@ -102,8 +105,24 @@ void Canvas::Clear(Rgba c) {
 }
 
 void Canvas::Fill(int x, int y, int w, int h, Rgba c) {
-    for (int j = std::max(y, cy0_); j < std::min(y + h, cy1_); ++j)
-        for (int i = std::max(x, cx0_); i < std::min(x + w, cx1_); ++i) Blend(i, j, c, 1.f);
+    const int left = std::max(x, cx0_), right = std::min(x + w, cx1_);
+    if (left >= right || !c.a) return;
+    const float alpha = c.a / 255.f, back = 1.f - alpha;
+    const float red = c.r * alpha, green = c.g * alpha, blue = c.b * alpha;
+    for (int j = std::max(y, cy0_); j < std::min(y + h, cy1_); ++j) {
+        uint8_t* pixel = &px_[(size_t(j) * w_ + left) * 4];
+        for (int i = left; i < right; ++i, pixel += 4) {
+            if (c.a == 255) {
+                std::memcpy(pixel, &c, 4);
+            } else if (pixel[3] == 255) {
+                pixel[0] = uint8_t(red + pixel[0] * back + .5f);
+                pixel[1] = uint8_t(green + pixel[1] * back + .5f);
+                pixel[2] = uint8_t(blue + pixel[2] * back + .5f);
+            } else {
+                Blend(i, j, c, 1.f);
+            }
+        }
+    }
 }
 
 static Rgba Lerp(Rgba a, Rgba b, float t) {
@@ -127,6 +146,14 @@ void Canvas::Disc(float cx, float cy, float r, Rgba c) {
         for (int i = int(cx - r - 1); i <= int(cx + r + 1); ++i) {
             const float d = std::sqrt((i + .5f - cx) * (i + .5f - cx) + (j + .5f - cy) * (j + .5f - cy));
             const float cov = std::clamp(r - d + .5f, 0.f, 1.f);
+            if (cov > 0) Blend(i, j, c, cov);
+        }
+}
+void Canvas::Ring(float cx, float cy, float r0, float r1, Rgba c) {
+    for (int j = int(cy - r1 - 1); j <= int(cy + r1 + 1); ++j)
+        for (int i = int(cx - r1 - 1); i <= int(cx + r1 + 1); ++i) {
+            const float d = std::sqrt((i + .5f - cx) * (i + .5f - cx) + (j + .5f - cy) * (j + .5f - cy));
+            const float cov = std::min(std::clamp(r1 - d + .5f, 0.f, 1.f), std::clamp(d - r0 + .5f, 0.f, 1.f));
             if (cov > 0) Blend(i, j, c, cov);
         }
 }
@@ -218,7 +245,7 @@ void Canvas::NineSlice(const Image& s, int x, int y, int w, int h, int b, float 
             Blit(s, dx[i], dy[j], dx[i + 1] - dx[i], dy[j + 1] - dy[j], alpha, tint, sx[i], sy[j], sx[i + 1] - sx[i], sy[j + 1] - sy[j]);
 }
 
-float Canvas::Text(const Font& f, const std::string& in, float x, float y, float px, Rgba c, Align a, float maxw, Rgba shadow) {
+float Canvas::Text(const Font& f, const std::string& in, float x, float y, float px, Rgba c, Align a, float maxw, Rgba shadow, float slant) {
     if (!f.ok_ || in.empty()) return 0;
     std::string s = in;
     float w = f.Measure(s, px);
@@ -233,7 +260,7 @@ float Canvas::Text(const Font& f, const std::string& in, float x, float y, float
         w = f.Measure(s, px);
     }
     float pen = a == Align::Left ? x : a == Align::Center ? x - w / 2 : x - w;
-    if (shadow.a) Text(f, s, pen + px * 0.06f, y + px * 0.06f, px, shadow, Align::Left);
+    if (shadow.a) Text(f, s, pen + px * 0.06f, y + px * 0.06f, px, shadow, Align::Left, 0, {0, 0, 0, 0}, slant);
     auto& im = *f.impl_;
     std::lock_guard<std::mutex> lk(im.mu);
     const float sc = stbtt_ScaleForPixelHeight(&im.info, px);
@@ -244,11 +271,22 @@ float Canvas::Text(const Font& f, const std::string& in, float x, float y, float
         if (prev) pen += sc * stbtt_GetGlyphKernAdvance(&im.info, prev, gi);
         const auto& g = im.Get(cp, px);
         const int ox = int(std::lround(pen)) + g.xo, oy = int(std::lround(y)) + g.yo;
-        for (int j = 0; j < g.h; ++j)
+        for (int j = 0; j < g.h; ++j) {
+            // (slanted: the row moves right by its height over the baseline, its coverage split over two pixels)
+            const float sh = slant > 0 ? -slant * float(g.yo + j) : 0.f;
+            const int si = int(std::floor(sh));
+            const float sf = sh - float(si);
             for (int k = 0; k < g.w; ++k) {
                 const uint8_t v = g.a[size_t(j) * g.w + k];
-                if (v) Blend(ox + k, oy + j, c, v / 255.f);
+                if (!v) continue;
+                if (sf <= 0.f) {
+                    Blend(ox + k + si, oy + j, c, v / 255.f);
+                } else {
+                    Blend(ox + k + si, oy + j, c, v / 255.f * (1.f - sf));
+                    Blend(ox + k + si + 1, oy + j, c, v / 255.f * sf);
+                }
             }
+        }
         int adv, lsb;
         stbtt_GetGlyphHMetrics(&im.info, gi, &adv, &lsb);
         pen += sc * adv;

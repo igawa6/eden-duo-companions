@@ -841,7 +841,7 @@ class ManifestTest(unittest.TestCase):
         self.assertEqual((cone['x'], cone['y']), ('sshd.sk.lu', 'sshd.sk.lv'))
         derived = {d['name']: d for d in manifest['derived']}
         for i in range(9):
-            self.assertIn(f'stage.id == {generator.stage_u64(f"D003_{i}")}', derived['stage.is_D003']['expr'])
+            self.assertIn(generator.stage_match(f'D003_{i}'), derived['stage.is_D003']['expr'])
         pages = {p['id']: p['widgets'] for p in manifest['pages']}
         maps = [w for pg in ('ready', 'mapfull') for w in pages[pg] if w.get('type') == 'map' and w['area'].startswith('D003')]
         self.assertTrue(maps)
@@ -2195,6 +2195,83 @@ class Dev48Test(unittest.TestCase):
         for f in files:
             text = f.read_text()
             self.assertNotRegex(text, r'steward S\d|hardening [HM]\d|audit R\d|owner design call|20261115-ui-polish', f.name)
+
+class StageNameTest(unittest.TestCase):
+    """Issue #59: the game writes a shorter stage name with its NUL but keeps the old bytes after it,
+    so "F300" entered from "F300_4" reads F 3 0 0 \\0 4 \\0 \\0. Stages match up to their terminator."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.manifest, cls.data = generator.build()
+        cls.derived = {d['name']: d for d in cls.manifest['derived']}
+
+    def points_for(self, raw):
+        raw = raw.ljust(8, b'\0')
+        pts = {'stage.id4': int.from_bytes(raw[:4], 'little')}
+        for name in self.data['points']:
+            if re.fullmatch(r'stage\.b\d', name):
+                pts[name] = raw[int(name[7:])]
+        return pts
+
+    def eval_derived(self, name, pts, depth=0):
+        d = self.derived[name]
+        self.assertIn('expr', d, name)
+        self.assertLess(len(d['expr']), 4096, name)
+        expr = d['expr']
+
+        def sub(m):
+            n = m[0]
+            if n in pts:
+                return str(pts[n])
+            return str(int(self.eval_derived(n, pts, depth + 1)))
+        expr = re.sub(r'stage\.[A-Za-z0-9_.]+', sub, expr)
+        expr = expr.replace('&&', ' and ').replace('||', ' or ').replace('!(', ' not (')
+        return bool(eval(expr, {'__builtins__': {}}, {}))
+
+    def matching(self, raw):
+        pts = self.points_for(raw)
+        names = [n for n in self.derived if n.startswith('stage.is_')]
+        return sorted(n for n in names if self.eval_derived(n, pts)), self.eval_derived('stage.unknown', pts)
+
+    def test_points_split_name_into_u32_and_bytes(self):
+        p = self.data['points']
+        self.assertNotIn('stage.id', p)
+        self.assertEqual(p['stage.id4'], {'type': 'u32', 'addr': 'main+0x5af0070'})
+        self.assertEqual([p[f'stage.b{i}'] for i in (4, 5, 6)],
+                         [{'type': 'u8', 'addr': f'main+0x5af007{i}'} for i in (4, 5, 6)])
+        self.assertEqual(p['stage.name']['addr'], 'main+0x5af0070')
+
+    def test_short_name_with_stale_byte_after_terminator(self):
+        self.assertEqual(self.matching(b'F300\x004'), (['stage.is_F300'], False))
+        self.assertEqual(self.matching(b'F100\x001'), (['stage.is_F100'], False))
+        self.assertEqual(self.matching(b'D300\x001'), (['stage.is_D300'], False))
+        self.assertEqual(self.matching(b'F020\x00_5'), (['stage.is_F020'], False))
+        self.assertEqual(self.matching(b'F023\x00_1'), (['stage.is_F023'], False))
+        self.assertEqual(self.matching(b'F010r\x001'), (['stage.is_F010r'], False))
+
+    def test_six_letter_names_match_only_themselves(self):
+        self.assertEqual(self.matching(b'F301_4'), (['stage.is_F301_4'], False))
+        self.assertEqual(self.matching(b'F301_1'), (['stage.is_F301_1'], False))
+        self.assertEqual(self.matching(b'D300_1'), (['stage.is_D300'], False))
+        self.assertEqual(self.matching(b'D003_7'), (['stage.is_D003'], False))
+        # generic six-letter stages (module sshd_stages.inc) stay unknown, so the generic map shows
+        self.assertEqual(self.matching(b'F300_4'), ([], True))
+        self.assertEqual(self.matching(b'F300_1'), ([], True))
+        self.assertEqual(self.matching(b'F100_1'), ([], True))
+        self.assertEqual(self.matching(b'D003_9'), ([], True))
+        self.assertEqual(self.matching(b'F301_4x'), ([], True))
+
+    def test_every_dedicated_name_matches_once_with_any_stale_tail(self):
+        for st, *_ in generator.AREAS:
+            for name in [st] + generator.ALIASES.get(st, []):
+                for tail in (b'', b'_4x', b'\xff\xff\xff'):
+                    raw = (name.encode() + b'\0' + tail)[:8]
+                    self.assertEqual(self.matching(raw), (['stage.is_' + st], False), raw)
+
+    def test_page_mode_empty_stage_reads_first_four_bytes(self):
+        self.assertIn('stage.id4 == 0', self.derived['page.mode']['expr'])
+        self.assertNotRegex(json.dumps(self.manifest), r'stage\.id\b(?!4)')
+
 
 if __name__ == '__main__':
     unittest.main()

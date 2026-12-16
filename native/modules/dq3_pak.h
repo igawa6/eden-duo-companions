@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: Copyright 2026 Eden DSMod fork
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Dragon Quest III HD-2D Remake (01003E601E324000, Switch 1.1.0.0): build-pinned access to a few
-// members of the player's own Nicola/Content/Paks/Nicola-Switch.pak (UE4 pak v11, the merged
-// base + v131072 update archive).
+// Dragon Quest III HD-2D Remake (01003E601E324000): build-pinned access to a few members of the
+// player's own archive (UE4 pak v11): on 1.1.0.0 Nicola/Content/Paks/Nicola-Switch.pak (the merged
+// base + v131072 update archive), on 1.1.2 Nicola/Content/Paks/Nicola-Switch_0_P.pak. One pinned
+// table per build (dq3_build.h).
 //
 // Only the pak INDEX is AES-encrypted; every member used here is stored unencrypted, so no key is
 // needed: the module carries a pinned table {offset, sizes, block list, hashes} for exactly the
@@ -35,6 +36,8 @@
 #include <string_view>
 #include <vector>
 
+#include "dq3_build.h"
+
 namespace dq3 {
 
 using u8 = std::uint8_t;
@@ -53,9 +56,18 @@ inline u64 Le64(const u8* p) {
     return u64{Le32(p)} | u64{Le32(p + 4)} << 32;
 }
 
-/// romfs path of the archive and its pinned size (merged base + update, Switch 1.1.0.0).
-inline constexpr std::string_view PakPath = "romfs:Nicola/Content/Paks/Nicola-Switch.pak";
-inline constexpr u64 PakSize = 7392078816ULL;
+/// romfs path of the archive and its pinned size, per build (dq3_build.h).
+struct PakArchive {
+    std::string_view path; ///< views a string literal: data() is NUL-terminated
+    u64 size;
+};
+/// 1.1.0.0: the merged base + v131072 update archive.
+inline constexpr PakArchive Pak110{"romfs:Nicola/Content/Paks/Nicola-Switch.pak", 7392078816ULL};
+/// 1.1.2: the update's patch archive, which holds every pinned member.
+inline constexpr PakArchive Pak112{"romfs:Nicola/Content/Paks/Nicola-Switch_0_P.pak", 7392407840ULL};
+inline const PakArchive& ActivePak() noexcept {
+    return ByBuild(Pak110, Pak112);
+}
 
 struct Block {
     u64 start; ///< relative to the member offset

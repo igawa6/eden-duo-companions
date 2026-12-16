@@ -10,22 +10,27 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <ctime>
 #include <map>
 #include <memory>
 #include <mutex>
+#include <set>
 #include <string>
 #include <unordered_set>
 
 #include "ffr_assets.h"
 #include "ffr_draw.h"
 #include "ffr_helper_mailbox.h"
+#include "ffr_minimap.h"
 #include "ffr_pages.h"
 #include "ffr_reader.h"
+#include "ffr_rich.h"
 
 
 namespace {
@@ -48,6 +53,18 @@ constexpr double kIslandSizes[] = {1024, 724, 512, 362, 256, 181};
 constexpr int kTownPad = 904;
 constexpr int kIslandClasses = 6, kIslandsPerClass = 12, kMaxIcons = 64, kMaxGoals = 16;  // (the manifest's MAX_GOALS)
 constexpr int kMaxMarks = 64;  // the world map's places (the manifest's MAX_MARKS)
+constexpr int kMaxDots = 256;  // a town's people to talk to (the manifest's MAX_DOTS; the host draws up to 4096 of a group)
+constexpr int kMaxDwellings = 24;  // the world map's spots: dwellings, marked points, doors, the airship (the manifest's MAX_DWELLINGS)
+constexpr double kAreaSizes[] = {1024, 512, 256};  // the area circles' world sizes (the manifest's AREA_SIZES)
+constexpr int kAreaClasses = 3, kAreasPerClass = 6, kAreaPx = 512;
+constexpr int kPulsePx = 256;  // the encounter sensor's ring picture
+// The world map's detail tiles: the host draws its pictures nearest-neighbour, so an island's capture turns blocky once the view
+// magnifies it. Past kTileFromPpw (canvas px per map unit) the module draws the islands itself instead, smoothed, in square tiles
+// of kTilePx pixels; the tile's world size halves per level (level L: kWorldN / 2^L), and the level is the one whose tiles show
+// at 0.7-1.4 times their own size, so each is drawn close to 1:1. Only tiles in view that touch an island are made.
+constexpr int kTilePx = 512, kTileLv0 = 3, kTileLevels = 6, kTilesPerLv = 20;
+constexpr double kTileFromPpw = 1.0;
+constexpr double kSnapPx = 72;  // the world map's cursor snaps onto a place this close to it (canvas px), lets go at 1.5 times that
 // The map's own zoom (the +/- buttons; the map always follows the player at it; 1 = a town's whole picture, the world's usual window), kept
 // per kind of map for the next visit
 constexpr double kZoomStep = 1.25, kZoomMin[2] = {0.5, 0.2}, kZoomMax[2] = {40.0, 40.0};
@@ -56,10 +73,20 @@ const char* kMapArea[2] = {"ffr_town", "ffr_world"};
 struct MapFrame {
     int mode = 0;  // 0 none, 1 an area's capture, 2 the world
     double ox = 0, oy = 0, k = 1, n = kTownN;  // map = (land - origin) * k, y flipped
-    std::string base;                         // mode 1: the capture picture's key
+    std::string base;                         // mode 1: the capture picture's key ("caps:<hash>", its layers in caps)
+    // mode 1: the areas the game's minimap draws, in picture units (0..1 of the frame's square, y down), in its order;
+    // cap_px: the picture's side for the square
+    struct Cap { std::string tex; double x0 = 0, y0 = 0, w = 0, h = 0; float shade = 1, alpha = 1; };
+    std::vector<Cap> caps;
+    int cap_px = 1024;
     double v[4] = {};                         // the default view: x0 y0 x1 y1
-    struct Pin { double x, y; std::string src; int cls = 0; bool main = true; };
-    std::vector<Pin> islands, icons, goal;
+    struct Pin { double x, y; std::string src; int cls = 0; bool main = true; double z = 0; };
+    std::vector<Pin> islands, icons, dots, goal;  // dots: the people to talk to, their own group under the icons
+    std::vector<Pin> dwellings;  // the world map's spots the game marks: dwellings, marked points, doors, the airship
+    std::vector<Pin> areas;      // the circles around some of them (cls: the size class, kAreaSizes)
+    struct Isl { double cx, cy, side; std::string tex; };  // every island's capture square in map units (the detail tiles)
+    std::vector<Isl> isl_boxes;
+    uint64_t isl_sig = 0;
     std::vector<Pin> marks;     // the world map's places (the reader's landmarks), their picture chosen when published
     std::vector<int> mark_ids;  // each one's map id
     double X(double lx) const { return (lx - ox) * k; }
@@ -85,6 +112,9 @@ bool WorldInto(MapFrame& f, const std::vector<ffr::Island>& isl) {
     int per[kIslandClasses] = {};
     for (auto& is : isl) {
         const double sz = std::max(is.bw, is.bh) * f.k;
+        f.isl_boxes.push_back({f.X(is.wx), f.Y(is.wy), sz, is.texture});
+        for (char ch : is.texture) f.isl_sig = f.isl_sig * 131 + uint8_t(ch);
+        f.isl_sig = f.isl_sig * 1000003 + uint64_t(std::llround(f.X(is.wx) * 8)) * 7 + uint64_t(std::llround(f.Y(is.wy) * 8)) + uint64_t(sz);
         int c = 0;
         while (c + 1 < kIslandClasses && kIslandSizes[c + 1] >= sz) ++c;
         if (per[c] >= kIslandsPerClass) continue;
@@ -99,6 +129,18 @@ bool WorldInto(MapFrame& f, const std::vector<ffr::Island>& isl) {
     return true;
 }
 
+void GoalsInto(MapFrame& f, const std::vector<ffr::MapState::Goal>& goals) {  // the objectives, gold over blue
+    for (auto& g : goals) {
+        const double x = f.X(g.x), y = f.Y(g.y);
+        if (x < 0 || y < 0 || x > f.n || y > f.n || int(f.goal.size()) >= kMaxGoals) continue;
+        // (cls: 0 the story only, 1 a side quest, 2 the tracked side quest; the picture is the game's own quest icon for it)
+        // 3 a side quest to take (its giver: the game's NoOrderStory icon, never an edge arrow)
+        const int cls = g.side ? (g.tracked && !g.main ? 2 : 1) : g.main ? 0 : 3;
+        if (cls == 3 && !g.avail) continue;
+        f.goal.push_back({x, y, std::string(kKeys) + (g.main && g.side ? "goal:both" : g.main ? "goal" : cls == 2 ? "goal:pref" : cls == 3 ? "goal:avail" : "goal:side"), cls, g.main, g.z});
+    }
+}
+
 void MarksInto(MapFrame& f, const ffr::MapState& m) {  // the world map's places
     for (auto& l : m.landmarks) {
         const double x = f.X(l.x), y = f.Y(l.y);
@@ -108,31 +150,103 @@ void MarksInto(MapFrame& f, const ffr::MapState& m) {  // the world map's places
     }
 }
 
+void DwellingsInto(MapFrame& f, const ffr::MapState& m) {  // the world map's spots, each in the game's own icon
+    for (auto& d : m.dwellings) {
+        const double x = f.X(d.x), y = f.Y(d.y);
+        if (x < 0 || y < 0 || x > f.n || y > f.n || int(f.dwellings.size()) >= kMaxDwellings) continue;
+        f.dwellings.push_back({x, y, std::string(kKeys) + "ui:Icon/MAP/" + d.icon});
+    }
+}
+
+// The areas the game circles on its world map, as markers of a few world sizes like the islands: each circle drawn at its fraction
+// of its class's square ("area:<fraction>")
+void AreasInto(MapFrame& f, const ffr::MapState& m) {
+    int per[kAreaClasses] = {};
+    for (auto& a : m.areas) {
+        const double x = f.X(a.x), y = f.Y(a.y), sz = a.d * f.k;
+        if (x < 0 || y < 0 || x > f.n || y > f.n || sz <= 0) continue;
+        int c = 0;
+        while (c + 1 < kAreaClasses && kAreaSizes[c + 1] >= sz) ++c;
+        if (per[c] >= kAreasPerClass) continue;
+        ++per[c];
+        char key[32];
+        std::snprintf(key, sizeof key, "area:%.3f", std::min(1.0, sz / kAreaSizes[c]));
+        f.areas.push_back({x, y, std::string(kKeys) + key, c});
+    }
+}
+
 MapFrame Frame(const ffr::MapState& m) {
     MapFrame f;
     if (!m.valid) return f;
     if (m.world) {
         if (!WorldInto(f, m.islands)) return f;
         MarksInto(f, m);
+        DwellingsInto(f, m);
+        AreasInto(f, m);
         // The default view follows the player (Sample), about as close as the game's own map opens
     } else if (!m.texture.empty() && m.bw > 0 && m.bh > 0) {
-        const double side = std::max(m.bw, m.bh);
+        // The square holds every area the game's minimap draws here (a dungeon's other floors and rooms, faint), each capture
+        // covering a square of side max(bw, bh) around its location; the view's zoom stays the current area's (f.v)
+        std::vector<ffr::MapState::Layer> ls = m.layers;
+        if (ls.empty()) ls.push_back({m.texture, m.wx, m.wy, m.bw, m.bh, 1.f, 1.f, true});
+        const double cur = std::max(m.bw, m.bh);
+        double x0 = m.wx - cur / 2, x1 = m.wx + cur / 2, y0 = m.wy - cur / 2, y1 = m.wy + cur / 2;
+        for (auto& l : ls) {
+            const double sd = std::max(l.bw, l.bh);
+            if (!(sd > 0 && sd < 1e8)) continue;
+            x0 = std::min(x0, l.wx - sd / 2), x1 = std::max(x1, l.wx + sd / 2);
+            y0 = std::min(y0, l.wy - sd / 2), y1 = std::max(y1, l.wy + sd / 2);
+        }
+        const double side = std::max(x1 - x0, y1 - y0);
         f.mode = 1, f.n = kTownN, f.k = kTownN / side;
-        f.ox = m.wx - side / 2, f.oy = m.wy - side / 2;
-        f.base = std::string(kKeys) + "cap:" + m.texture;
+        f.ox = (x0 + x1) / 2 - side / 2, f.oy = (y0 + y1) / 2 - side / 2;
+        // more pixels when the others widen the square, so the current area keeps its detail (within the host's picture memory)
+        f.cap_px = std::clamp(int(std::lround(1024 * side / cur / 128)) * 128, 1024, 1536);
+        uint64_t h = 1469598103934665603ull;
+        auto mix = [&](const void* d, size_t n) { for (size_t i = 0; i < n; ++i) h = (h ^ static_cast<const uint8_t*>(d)[i]) * 1099511628211ull; };
+        for (auto& l : ls) {
+            const double sd = std::max(l.bw, l.bh);
+            if (!(sd > 0 && sd < 1e8)) continue;
+            MapFrame::Cap c;
+            c.tex = l.texture, c.shade = l.shade, c.alpha = l.alpha;
+            c.x0 = (l.wx - sd / 2 - f.ox) / side, c.y0 = (l.wy - sd / 2 - f.oy) / side, c.w = c.h = sd / side;  // (land y runs down the picture)
+            mix(c.tex.data(), c.tex.size());
+            const int q[5] = {int(std::lround(c.x0 * 1e5)), int(std::lround(c.y0 * 1e5)), int(std::lround(c.w * 1e5)), int(std::lround(c.shade * 100)), int(std::lround(c.alpha * 100))};
+            mix(q, sizeof q);
+            f.caps.push_back(std::move(c));
+        }
+        mix(&f.cap_px, sizeof f.cap_px);
+        char key[40];
+        std::snprintf(key, sizeof key, "caps:%016llx", static_cast<unsigned long long>(h));
+        f.base = std::string(kKeys) + key;
         f.v[0] = f.X(m.wx - m.bw / 2), f.v[2] = f.X(m.wx + m.bw / 2), f.v[1] = f.Y(m.wy + m.bh / 2), f.v[3] = f.Y(m.wy - m.bh / 2);
     } else {
         return f;
     }
-    for (auto& g : m.goals) {  // the objectives in this map
-        const double x = f.X(g.x), y = f.Y(g.y);
-        if (x < 0 || y < 0 || x > f.n || y > f.n || int(f.goal.size()) >= kMaxGoals) continue;
-        f.goal.push_back({x, y, std::string(kKeys) + (g.main && g.side ? "goal:both" : g.main ? "goal" : "goal:side"), g.side ? 1 : 0, g.main});
-    }
-    for (auto& ic : m.icons) {  // (the reader leaves the world map's empty)
+    GoalsInto(f, m.goals);  // the objectives in this map
+    // A town's or dungeon's marker more than 600 above or below the player gets the game's arrow up or down on it, as on its
+    // minimap (DA_MiniMapRelativeAltitude: SameRange -600..600, UI.Map.Icon.Altitude.Above / .Below: Icon_quest_up / _down)
+    auto alt = [&](double z, const std::string& key) {
+        if (f.mode != 1 || !m.valid) return key;
+        const double dz = z - m.pz;
+        return dz > 600 ? std::string(kKeys) + "alt:u:" + key.substr(std::strlen(kKeys))
+             : dz < -600 ? std::string(kKeys) + "alt:d:" + key.substr(std::strlen(kKeys)) : key;
+    };
+    for (auto& g : f.goal) g.src = alt(g.z, g.src);
+    // (the reader leaves the world map's empty). People's dots have their own group, drawn under the icons.
+    for (auto& ic : m.icons) {
         const double x = f.X(ic.x), y = f.Y(ic.y);
-        if (x < 0 || y < 0 || x > f.n || y > f.n || int(f.icons.size()) >= kMaxIcons) continue;
-        f.icons.push_back({x, y, std::string(kKeys) + "ui:Icon/MAP/" + ic.icon});
+        if (x < 0 || y < 0 || x > f.n || y > f.n) continue;
+        if (ic.icon == ffr::kDotIcon) {
+            if (int(f.dots.size()) < kMaxDots) f.dots.push_back({x, y, std::string(kKeys) + "dot"});
+            continue;
+        }
+        if (int(f.icons.size()) >= kMaxIcons) continue;
+        const std::string src = alt(ic.z, std::string(kKeys) + "ui:Icon/MAP/" + ic.icon);
+        const bool duplicate = std::any_of(f.icons.begin(), f.icons.end(), [&](const MapFrame::Pin& p) {
+            return p.x == x && p.y == y && p.src == src;
+        });
+        if (!duplicate) f.icons.push_back({x, y, src});
     }
     return f;
 }
@@ -144,14 +258,16 @@ MapFrame WorldFrame(const ffr::MapState& m) {
     MapFrame f;
     if (!m.valid || !WorldInto(f, m.world_islands)) return MapFrame{};
     MarksInto(f, m);
+    DwellingsInto(f, m);
+    GoalsInto(f, m.world_goals);  // the quests' places out in the world, the tracked one's among them
     return f;
 }
 
 // Taps on the command window become the presses a player would make. One press at a time; the next only once the game's
 // cursor has had time to move, and A only when the cursor (or the target) is the one tapped.
-enum Btn { kBtnNone = -1, kBtnA, kBtnB, kBtnUp, kBtnDown, kBtnLeft, kBtnRight, kBtnMinus, kBtnZL, kBtnR, kBtnCount };
+enum Btn { kBtnNone = -1, kBtnA, kBtnB, kBtnUp, kBtnDown, kBtnLeft, kBtnRight, kBtnMinus, kBtnZL, kBtnR, kBtnRS, kBtnCount };
 const char* kBtnPoints[kBtnCount] = {"ffr.drv.a", "ffr.drv.b", "ffr.drv.up", "ffr.drv.down", "ffr.drv.left", "ffr.drv.right",
-                                     "ffr.drv.minus", "ffr.drv.zl", "ffr.drv.r"};
+                                     "ffr.drv.minus", "ffr.drv.zl", "ffr.drv.r", "ffr.drv.rs"};
 struct Drive {
     int kind = 0;       // 0 idle, 1 choose an entry, 2 choose a target, 3 back, 4 a resonance (want: its EUINavigation direction)
     int want = -1;      // the entry index
@@ -186,11 +302,14 @@ struct Travel {
 struct Assets {
     std::mutex mu;
     bool tried = false, ok = false;
+    std::atomic<bool> ready{false};  // loaded: loc and text_keys are read without the lock from here on (they no longer change)
     std::string why;
+    std::string markup;  // the tags in the game's English texts, with counts (logged once)
+    bool markup_logged = false;
     ffr::IoStore io;
     ffr::Pak pak;
     std::unordered_map<std::string, std::string> loc;
-    std::unordered_map<std::string, std::string> quest_keys;  // "<namespace>\x1f<Japanese text>" -> key, for the quest tables (ja locres)
+    std::unordered_map<std::string, std::string> text_keys;  // "<namespace>\x1f<Japanese text>" -> key (ja locres)
     ffr::Font regular, bold, title;
     std::map<std::string, std::unique_ptr<ffr::Image>> images;  // nullptr value = failed
     EdenDsmodHostApi host{};                                    // the worker's host copy for romfs reads
@@ -207,14 +326,18 @@ struct Assets {
         if (!pak.Open(rd, "romfs:/FFRS/Content/Paks/FFRS-Switch.pak", err)) { why = "pak: " + err; return false; }
         std::vector<uint8_t> b, t;
         if (pak.Read("FFRS/Content/Localization/Game/en/Game.locres", b)) ffr::ParseLocres(b, loc);
-        // A quest name the game has not looked up yet comes as its Japanese source text (Reader::StringTableSource): the
-        // game's ja locres gives its key, and en its English
+        {  // the markup the game's texts use (ffr_rich.h draws italic, bold, colour and line breaks; any other tag only drops out)
+            std::map<std::string, int> tags;
+            for (auto& [k, text] : loc) ffr::CollectTags(text, tags);
+            for (auto& [t, n] : tags) markup += (markup.empty() ? "" : ", ") + ("<" + t + "> x" + std::to_string(n));
+        }
+        // A text the game has not looked up yet (a quest's name, a place's) comes as its Japanese source text
+        // (Reader::StringTableSource): the game's ja locres gives its key, and en its English
         std::unordered_map<std::string, std::string> ja;
         if (pak.Read("FFRS/Content/Localization/Game/ja/Game.locres", b) && ffr::ParseLocres(b, ja))
             for (auto& [k, text] : ja) {
                 const size_t sep = k.find('\x1f');
-                if (sep != std::string::npos && k.find("Quest") < sep)  // (the quest tables only: ST_EventQuestTitle ...)
-                    quest_keys.emplace(k.substr(0, sep + 1) + text, k.substr(sep + 1));
+                if (sep != std::string::npos) text_keys.emplace(k.substr(0, sep + 1) + text, k.substr(sep + 1));
             }
         auto font = [&](const char* f, ffr::Font& out) {
             if (pak.Read(std::string("FFRS/Content/UI/Font/FontFace/SE/") + f, b) && ffr::UnwrapFontFace(b, t)) out.Load(t);
@@ -224,7 +347,16 @@ struct Assets {
         font("SE-GARRITHR.ufont", title);
         ok = regular.ok() && bold.ok() && title.ok();
         if (!ok) why = "fonts";
+        ready = ok;
         return ok;
+    }
+    // The English of a text by its string table and Japanese source text ("" while not loaded or not found)
+    std::string English(const std::string& ns, const std::string& src) const {
+        if (!ready || src.empty()) return {};
+        const auto k = text_keys.find(ns + '\x1f' + src);
+        if (k == text_keys.end()) return {};
+        const auto t = loc.find(ns + '\x1f' + k->second);
+        return t == loc.end() ? std::string() : t->second;
     }
     const ffr::Image* Image(const std::string& path) {
         auto it = images.find(path);
@@ -256,10 +388,13 @@ struct Instance {
     Assets assets;
     std::mutex state_mu;
     ffr::GameState state;  // latest, read on the tick thread
+    ffr::BattleChanges battle_changes;
     ffr::View view;
     int before_tab = ffr::kTabMap, before_member = -1;  // what was open when the battle took over the screen
     bool map_fallback = false;  // Map was open but this place has no map: Party is shown, and Map comes back with one
     MapFrame frame;             // the map widgets' coordinates for the current place (full read)
+    std::mutex caps_mu;         // the town and dungeon pictures' layers by key ("caps:<hash>"), for the picture thread
+    std::map<std::string, std::pair<int, std::vector<MapFrame::Cap>>> caps;
     ffr::MapState live;         // the player, read 30 times a second
     bool have_live = false;
     Drive drive;
@@ -267,6 +402,32 @@ struct Instance {
     MapFrame wframe;            // the world map for the scope switch (in a town or dungeon), the frame itself on the world map
     bool world_view = false;    // World chosen on the scope switch in a town or dungeon
     int card = -1;              // the place whose card shows at the foot of the world map (map id), -1 none
+    // The world map's cursor: in the middle of the map while the player looks around (drags or pinches), it snaps onto the
+    // nearest place within kSnapPx, as the game's own world-map cursor does, and opens that place's card (snap_card: the card is
+    // the cursor's, so it closes again when the cursor moves off). snap_t / snap_dx, snap_dy: when it snapped and from where (px
+    // from the place), so it glides onto the place instead of jumping.
+    int snap = -1;
+    bool snap_card = false;
+    uint64_t snap_t = 0;
+    double snap_dx = 0, snap_dy = 0;
+    // A place tapped on the world map takes the cursor (pin) until the view moves again (pin_cx, pin_cy: the view's centre then);
+    // cur_x, cur_y: where the cursor was last drawn (map units), so a new place is glided to from there
+    int pin = -1;
+    double pin_cx = NAN, pin_cy = NAN, cur_x = NAN, cur_y = NAN;
+    std::vector<std::array<std::string, 3>> cur_keys;
+    // The detail tiles (kTilePx): the islands they are drawn from, for LoadImage (its own mutex; gen in every key, so a new
+    // island set is new keys), which tiles have been made, and on the sampling side the wanted set and the last complete one
+    struct Tiles {
+        std::mutex mu;
+        uint64_t gen = 0, sig = 0;
+        std::vector<MapFrame::Isl> isl;
+        std::set<std::string> made;
+        std::map<std::string, std::vector<ffr::Image>> mips;  // a capture halved 1, 2, .. times (LoadImage, assets.mu held)
+    } tiles;
+    bool tiles_on = false;
+    int tiles_ready = 0;                                       // ticks the wanted set has been complete
+    std::vector<std::pair<int, MapFrame::Pin>> tiles_prev;    // the last complete set (level, pin): kept while a new one loads
+    std::vector<std::array<std::string, 3>> tile_keys[kTileLevels];
     Travel travel;
     ffr_helper::Client helper;    // the guest helper's mailbox (bound when the package's load plan was installed)
     // A request of the Items tab to the helper (one at a time, never while a fast travel uses the mailbox)
@@ -289,6 +450,26 @@ struct Instance {
     std::vector<std::pair<ffr::View::Fx, uint64_t>> fx;  // what just happened, and until when it shows
     // the game's answer for which pieces a member can wear: (unit, the ids asked) -> the ones it can
     int quest_shown = -1;          // the quest shown on the Quests tab (its id: it keeps its place as the list moves)
+    // The chosen quest's detail picture (ffr::QuestDoc), made while the page is composed (the fonts are at hand there) and served
+    // in strips to the manifest's scroll region; the host scrolls it itself. Its own mutex: LoadImage reads it without state_mu.
+    struct QuestDocPic {
+        std::mutex mu;
+        uint64_t sig = 0;     // what it shows (the quest and its texts); 0 none
+        int quest = -1;       // the quest's id
+        int serial = 0;       // in the strips' keys: a new picture is new keys
+        int text_h = 0, w = 0, h = 0;
+        std::vector<uint8_t> px;
+    } qdoc;
+    // The Logs window's picture, laid out with the page (ffr::DialogDoc) and drawn a strip at a time for the manifest's region; Latest
+    // and the opening of the tab start it again at its foot (dialog_reset, then the follow of its last pixel). Its own mutex likewise.
+    struct DialogDocPic {
+        std::mutex mu;
+        uint64_t sig = 0;  // what it shows (the window's lines and their place in the log); 0 none
+        int serial = 0;    // in the strips' keys
+        std::shared_ptr<const ffr::DialogLayout> d;
+    } ddoc;
+    int dialog_reset = 0;
+    std::vector<std::string> dlog_names;
     int wear_unit = -1;
     std::vector<int> wear_ids, wear_ok;
     bool wear_known = false;
@@ -296,6 +477,14 @@ struct Instance {
     uint64_t helper_beat_ms = 0;
     bool helper_logged = false;
     bool HelperAlive(uint64_t now) const { return helper.Bound() && helper_beat_ms && now - helper_beat_ms < 1000; }
+    ffr::MinimapSwitch hud;
+    // The minimap's encounter sensor, read 10 times a second while the map is up: the pulse around the player on our map
+    ffr::EncounterSensor sensor;
+    // The game starts the count over the moment a random battle triggers, a second or so before the battle shows: a fall from
+    // near the top (sensor_prev, the last progress read) hides the pulse until that battle is over (or a few seconds, if none
+    // comes), so it never flashes green on the way into the battle
+    float sensor_prev = 0;
+    uint64_t pulse_hold_until = 0;
     std::vector<uint32_t> snd_ids;  // the game's UI sound tags (FNames, kSndNames), looked up once the helper runs
     bool snd_done = false;
     uint64_t snd_retry_ms = 0;
@@ -304,13 +493,44 @@ struct Instance {
     ffr::WorldMenu wm;
     ffr::UiState ui;              // who has the game's controls (read while a card shows or a travel runs)
     uint64_t ui_ms = 0;
-    std::vector<std::array<std::string, 3>> icon_keys, goal_keys, arrow_keys, mark_keys, island_keys[kIslandClasses];
+    std::vector<std::array<std::string, 3>> icon_keys, dot_keys, goal_keys, arrow_keys, mark_keys, name_keys, dwelling_keys, island_keys[kIslandClasses], area_keys[kAreaClasses];
     double zoom[2] = {1.0, 1.0};  // the following zoom: town, world
-    double view_zoom[2] = {1.0, 1.0};  // the host's own view zoom on top (a pinch), as last read
     int reset = -1;               // Home: the map view the host is to send home on this sample (enforce), -1 none
     uint64_t serial = 0, last_key = 0, map_serial = 0;
+    std::time_t wall_minute = -1;
+    int local_minute = -1;
     uint32_t ticks = 0;
     std::string page_key;
+    // The conversation log: the game's backlog merged into a log of the whole conversation (the backlog keeps only its newest
+    // lines), each line with the bust its speaker showed while it was on screen
+    struct Talk : ffr::TalkLog {        // the log itself: seen, window (ffr_reader.h)
+        bool on = false;                // scene latch, including brief cuts between shots
+        bool automatic = false, seed_pending = false, loading = false;
+        uint64_t save_object = 0;
+        uint64_t off_ms = 0;            // when the game's talk window went away (the page stays a moment: windows close between shots)
+        int before_tab = ffr::kTabMap, before_member = -1;
+    } talk;
+    ffr::BestiaryLog dex;               // the enemies met in this game (cleared with the dialog log when another game is loaded)
+    ffr::BattleStats stats;             // the battle's own record (the victory's Report)
+    // The Bestiary's list, scrolled by the host: its rows' keys (made again with a new page), a jump (a reset of the region, then
+    // its follow target, held a moment so that it lands, then let go: -1, the finger's again)
+    std::vector<std::string> dex_keys, dex_names, rail_keys, rail_names;
+    std::string dex_keys_page;
+    int dex_reset = 0, dex_follow = -1;
+    uint64_t dex_follow_until = 0;
+    // The Items tab's open list, scrolled by the host too: its rows' keys (made again with a new page), the region's reset (a new
+    // category, member or slot), and the state its pictures are drawn from, kept with the keys for the picture thread
+    std::vector<std::string> item_keys, item_names;
+    std::string item_keys_page;
+    int item_reset = 0;
+    // the drawers' rows: the monsters' ids as last published (a row tapped opens the one it showed), and their lists' reset
+    // (another map shown, or a drawer opened: from the top)
+    std::vector<int> drawer_ids;
+    int drawer_map = -1, drawer_reset = 0;
+    std::mutex rows_mu;
+    std::shared_ptr<const ffr::GameState> rows_state;
+    bool field_seen = false;            // the last full read was out of a battle: the next battle's start is seen
+
 };
 
 void Log(const EdenDsmodHostApi* h, uint32_t lvl, const std::string& s) {
@@ -364,6 +584,12 @@ bool MapAvailable(Instance* in, const ffr::GameState& s) {  // the Map tab has a
     return !m.texture.empty() && m.bw > 0 && m.bh > 0 && !in->assets.Failed(m.texture);
 }
 
+// The world from a town or dungeon (the scope switch) shows instead of the place's own map
+bool ShowWorld(const Instance* in) { return in->world_view && in->frame.mode == 1 && in->wframe.mode == 2; }
+
+// The map the Map tab shows: the one the player is in (the world map too: its battles keep its id), or the world seen from a town
+int ShownMap(const Instance* in) { return ShowWorld(in) ? ffr::kWorldMapId : in->state.map.map_id; }
+
 // One step of a tap's drive; called every tick while one runs (state_mu held)
 void StepDrive(Instance* in) {
     Drive& d = in->drive;
@@ -404,6 +630,12 @@ void StepDrive(Instance* in) {
         finish(kBtnB);
         break;
     }
+}
+
+// A place's name: the game's own text, else (a place the player is not in, whose name the game has not looked up) its
+// English from the game's localization files
+std::string PlaceName(const Instance* in, const ffr::Landmark& l) {
+    return !l.name.empty() ? l.name : in->assets.English(l.name_ns, l.name_src);
 }
 
 // One step of a fast travel (state_mu held); every tick while one runs, after the battle drive (never both: no travel in a battle).
@@ -605,6 +837,15 @@ void StepJobs(Instance* in, const EdenDsmodHostApi* host) {
     }
     if (j.kind == J::kNone) return;
     if (!in->helper.Busy() && j.start == 0) {  // stage it
+        // The game can switch to a shop between queuing a job and writing to the mailbox.
+        in->reader.ReadUi(host, in->ui);
+        in->ui_ms = now;
+        const bool allowed = j.kind == J::kTrack ? in->ui.Free() : in->ui.Quiet();
+        if (!allowed || in->state.in_battle) {
+            j = J{};
+            return;
+        }
+
         ffr_helper::Request r;
         r.a = j.unit;
         if (j.kind == J::kUse) {
@@ -672,6 +913,32 @@ void StepJobs(Instance* in, const EdenDsmodHostApi* host) {
     ++in->map_serial;
 }
 
+// The game's minimap on the top screen (state_mu held, every tick): whether the game's own switch (RS, the right stick's click, in the field) has it hidden,
+// read 5 times a second (WBP_MiniMap's Visibility: Collapsed while hidden). The Map tab's switch shows that and, tapped, presses RS
+// for the player, only in the field with nothing else on (no menu, talk, battle, fast travel or battle drive), so the two never
+// disagree.
+constexpr uint8_t kCollapsed = 1;
+void StepMinimap(Instance* in, const EdenDsmodHostApi* host) {
+    auto& h = in->hud;
+    const uint64_t now = NowMs();
+    if (!in->reader_ok || now - h.check_ms < 200) return;
+    h.check_ms = now;
+    ffr::Minimap mm;
+    ffr::UiState ui;
+    const bool ok = in->reader.ReadMinimap(host, mm, &ui) && mm.inner && mm.inner_vis;
+    const bool field = ok && ui.Free() && !in->state.in_battle && !in->travel.Busy() && !in->drive.kind;
+    const auto& map = in->state.map;
+    const int zone = !in->state.in_battle && map.valid ? map.map_id : -1;
+    const bool old_known = h.known, old_hidden = h.hidden, old_field = h.field;
+    const auto old_mode = h.mode;
+    if (h.Observe(zone, ok ? mm.inner : 0, ok && mm.inner_vis == kCollapsed, field, in->press == kBtnNone, now)) {
+        in->press = kBtnRS;
+        if (h.tapped) Play(in, kSndCursor);
+    }
+    if (old_known != h.known || old_hidden != h.hidden || old_field != h.field || old_mode != h.mode)
+        ++in->map_serial;
+}
+
 // What the Items tab shows of the game and the helper (state_mu held, every tick)
 void ItemsView(Instance* in, const EdenDsmodHostApi* host) {
     ffr::View& v = in->view;
@@ -720,10 +987,6 @@ void ItemsView(Instance* in, const EdenDsmodHostApi* host) {
             in->job.kind = Instance::Job::kWearable, in->job.unit = unit, in->job.ids = every;
         }
     }
-    if (v.tab == ffr::kTabItems && v.item_cat == 1) {
-        const int rows = ffr::ListRows(v), n = ffr::ListCount(in->state, v);
-        v.eq_scroll = std::max(0, std::min(v.eq_scroll, n - rows));
-    }
     // Quests: the shown quest stays the same one as the list changes order (tracking moves it to the top)
     const auto quests = ffr::QuestsOf(in->state, v.quest_cat);
     if (in->quest_shown > 0) {
@@ -732,17 +995,129 @@ void ItemsView(Instance* in, const EdenDsmodHostApi* host) {
         v.quest_sel = at;
     }
     if (v.quest_sel >= int(quests.size())) v.quest_sel = -1;
+    // Bestiary: the shown enemy is kept by its id; the scroll stays inside the list
+    {
+        const auto& dex = in->state.bestiary;  // (the enemies met and the save's monsters)
+        if (std::none_of(dex.begin(), dex.end(), [&](const ffr::BestiaryEntry& e) { return e.id == v.dex_sel; })) v.dex_sel = -1;
+    }
     v.quest_scroll = std::max(0, std::min(v.quest_scroll, int(quests.size()) - ffr::kQuestRows));
 }
 
+// The game's texts (no pictures, no fonts): what the module needs to sort by name; "" while the game files are not read
+ffr::Art Words(Instance* in) {
+    ffr::Art a;
+    a.text = [in](const std::string& ns, const std::string& k) {
+        if (!in->assets.ready) return std::string();
+        auto it = in->assets.loc.find(ns + '\x1f' + k);
+        return it == in->assets.loc.end() ? std::string() : it->second;
+    };
+
+    return a;
+}
+
+// What the module's pictures draw with: the game's texts, pictures and fonts (assets.mu held, the game files read)
+ffr::Art PageArt(Instance* in) {
+    ffr::Art a = Words(in);
+    a.image = [in](const std::string& path) { return in->assets.Image(path); };
+    a.regular = &in->assets.regular;
+    a.bold = &in->assets.bold;
+    a.title = &in->assets.title;
+    a.source_text = [in](const std::string& ns, const std::string& src) { return in->assets.English(ns, src); };
+
+    return a;
+}
+
 uint64_t ViewKey(const ffr::View& v) {
-    uint64_t k = uint64_t(v.map_ok) << 60 | uint64_t(v.tab) | uint64_t(v.member + 1) << 4 | uint64_t(v.item_cat) << 12 | uint64_t(v.item_scroll) << 16 | uint64_t(v.item_sel + 1) << 32;
+    uint64_t k = uint64_t(v.map_ok) << 60 | uint64_t(v.tab) | uint64_t(v.member + 1) << 4 | uint64_t(v.item_cat) << 12 | uint64_t(v.item_sel + 1) << 32;
     auto mix = [&](uint64_t x) { k = (k ^ x) * 1099511628211ull; };
-    mix(uint64_t(v.eq_member)), mix(uint64_t(v.eq_slot)), mix(uint64_t(v.eq_scroll)), mix(uint64_t(v.act)), mix(uint64_t(v.quest_act)), mix(uint64_t(v.wearable_known));
+    mix(uint64_t(v.eq_member)), mix(uint64_t(v.eq_slot)), mix(uint64_t(v.act)), mix(uint64_t(v.quest_act)), mix(uint64_t(v.wearable_known));
     mix(uint64_t(v.busy_unit + 1)), mix(uint64_t(v.busy_slot + 1)), mix(uint64_t(v.quest_cat)), mix(uint64_t(v.quest_scroll)), mix(uint64_t(v.quest_sel + 1));
+    mix(uint64_t(v.party_page)), mix(uint64_t(v.battle_view)), mix(uint64_t(v.victory_view)), mix(uint64_t(v.drawer_monsters)), mix(uint64_t(v.drawer_loot) + 2), mix(uint64_t(v.hide_quests) + 4), mix(uint64_t(v.hide_interactive) + 6), mix(uint64_t(v.dialog_first + 1)), mix(uint64_t(v.dex_sel + 1)), mix(uint64_t(v.dex_sort)), mix(uint64_t(v.dex_reverse) + 20), mix(uint64_t(v.dex_filters) + 8), mix(uint64_t(v.dex_races) + 12), mix(uint64_t(v.dex_rail + 1) + 16);
+    for (int race : v.dex_folded) mix(uint64_t(race) + 32);
     for (int id : v.wearable) mix(uint64_t(id));
     for (auto& f : v.fx) { mix(uint64_t(f.unit)), mix(uint64_t(f.slot + 1)); for (char ch : f.text) mix(uint64_t(uint8_t(ch))); }
     return k;
+}
+
+// ---- The conversation log ----
+// The game's backlog holds the newest lines (30); the log keeps all of this game's (ffr::MergeTalk), also those read in a battle
+// (the page only opens outside one). The page gets a window over it (ffr::TalkWindow), never the whole log.
+
+// state_mu held. The page's window: the newest lines, or those from the view's first after Earlier
+void FillDialog(Instance* in, ffr::GameState& s) {
+    s.dialog_total = int(in->talk.seen.size());
+    s.dialog_first = 0;
+    if (in->view.tab == ffr::kTabDialog) s.dialog_first = ffr::TalkWindow(in->talk, in->view.dialog_first, s.dialog);
+    else s.dialog.clear();
+}
+
+// state_mu held. The Logs window back to the newest lines, at the picture's foot
+void DialogLatest(Instance* in) {
+    in->view.dialog_first = -1;
+    ++in->dialog_reset;
+}
+
+// state_mu held. t: this read's conversation; s: the state being made (its dialog and in_dialog are filled here)
+void StepTalk(Instance* in, const ffr::TalkState& t, ffr::GameState& s) {
+    Instance::Talk& k = in->talk;
+    ffr::View& v = in->view;
+    const uint64_t now = NowMs();
+    // A failed read also occurs at zone boundaries. Only compare valid saves.
+    const bool valid = s.in_game && s.save_ok;
+    if (t.load_menu) k.loading = true;
+    const bool replaced = k.save_object && s.save_object && k.save_object != s.save_object;
+    const bool fresh = valid && ffr::NewGame(k, k.loading && replaced, s.play_time);
+    if (valid) {
+        if (s.save_object) k.save_object = s.save_object;
+        if (!t.load_menu) k.loading = false;
+    }
+    if (fresh) {
+        in->hud = {};
+        k.seed_pending = true;
+        k.on = k.automatic = false;
+        k.off_ms = 0;
+        const ffr::View kept = v;  // (the Bestiary's sort and filters hold for the launch)
+        v = ffr::View{};
+        v.dex_sort = kept.dex_sort, v.dex_reverse = kept.dex_reverse, v.dex_filters = kept.dex_filters, v.dex_folded = kept.dex_folded, v.dex_races = kept.dex_races;
+        in->dex = {};
+        in->battle_changes = {};
+    }
+    bool ok = valid && t.valid;
+    for (auto& line : t.backlog) ok = ok && !line.text.empty();
+    if (ok && k.seed_pending) {
+        ffr::SeedTalk(k, t.backlog);
+        k.seed_pending = false;
+    } else if (ok) {
+        ffr::MergeTalk(k, t.backlog);
+    }
+    const bool talking = t.active && !s.in_battle && s.in_game && s.save_ok;
+    if (talking) k.off_ms = 0;
+    if (talking && !k.on) {  // a conversation starts: the Dialog page takes the screen, at the newest line
+        k.on = true;
+        k.automatic = v.tab != ffr::kTabDialog;
+        if (k.automatic) {
+            k.before_tab = v.tab;
+            k.before_member = v.member;
+            v.tab = ffr::kTabDialog;
+            v.member = -1;
+            DialogLatest(in);
+        }
+    }
+    if (k.on && !talking) {
+        if (!k.off_ms) k.off_ms = now;
+        if (s.in_battle || now - k.off_ms > 900) {  // over (the window also closes for a moment between shots)
+            k.on = false;
+            if (k.automatic && v.tab == ffr::kTabDialog) v.tab = k.before_tab, v.member = k.before_member;
+            k.automatic = false;
+        }
+    }
+    s.in_dialog = k.on;
+    FillDialog(in, s);
+}
+
+// state_mu held. s: the new read. Each victory opens on its Rewards (the results showing again after a battle).
+void StepResults(Instance* in, const ffr::GameState& s) {
+    if (s.result.showing && !in->state.result.showing) in->view.victory_view = 0;
 }
 
 void NewPageIfChanged(Instance* in) {  // state_mu held
@@ -750,6 +1125,27 @@ void NewPageIfChanged(Instance* in) {  // state_mu held
     if (key != in->last_key || in->page_key.empty()) {
         in->last_key = key;
         in->page_key = kPrefix + std::to_string(++in->serial);
+    }
+}
+
+void UpdateHeader(Instance* in, const EdenDsmodHostApi* host, std::time_t now, ffr::GameState& s) {
+    if (now >= 0 && in->wall_minute != now / 60) {
+        std::tm local{};
+#ifdef _WIN32
+        const bool ok = localtime_s(&local, &now) == 0;
+#else
+        const bool ok = localtime_r(&now, &local) != nullptr;
+#endif
+        in->local_minute = ok ? 60 * local.tm_hour + local.tm_min : -1;
+        in->wall_minute = now / 60;
+    }
+    s.clock_minute = in->local_minute;
+    s.battery_pct = -1;
+    s.charging = false;
+    if (host->get_i64 && host->get_i64(host->userdata, "@device.battery_present", 0) == 1) {
+        const auto pct = host->get_i64(host->userdata, "@device.battery_pct", -1);
+        if (pct >= 0 && pct <= 100) s.battery_pct = int(pct);
+        s.charging = host->get_i64(host->userdata, "@device.charging", 0) == 1;
     }
 }
 
@@ -761,11 +1157,14 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         ffr::GameState s;
         if (in->reader_ok) in->reader.Update(host, s);
         else s.status = "Unsupported game version";
+        if (s.save_ok) UpdateHeader(in, host, std::time(nullptr), s);  // (the header's device block, in a battle too)
+        ffr::TalkState talk;
+        if (in->reader_ok && s.in_game) in->reader.ReadTalk(host, talk, !s.in_battle);  // (also in a battle, without the object rescan: the log keeps its lines)
         std::lock_guard<std::mutex> lk(in->state_mu);
         ffr::View& v = in->view;
-        if (s.in_game && s.save_ok && !(in->state.in_game && in->state.save_ok)) v = ffr::View{};  // a game was loaded: start on Party
         if (s.in_battle && !in->state.in_battle) {  // battle starts: follow it, and remember what was open
             in->before_tab = v.tab, in->before_member = v.member;
+            if (v.tab == ffr::kTabDialog && in->talk.automatic) in->before_tab = in->talk.before_tab, in->before_member = in->talk.before_member;
             v.tab = ffr::kTabBattle;
             v.member = -1;
         }
@@ -775,25 +1174,62 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         }
         // keep the selection valid as the data changes
         auto roster = ffr::Roster(s);
-        if (v.member >= int(roster.size())) v.member = -1;
+        if (s.save_ok && v.member >= int(roster.size())) v.member = -1;
+        if (s.save_ok && !roster.empty())
+            v.party_page = std::min(v.party_page, (int(roster.size()) - 1) / ffr::kPartyCards);
         const int n = int(ffr::ItemsOf(s, v.item_cat).size());
         if (v.item_sel >= n) v.item_sel = -1;
-        v.item_scroll = std::max(0, std::min(v.item_scroll, n - ffr::kItemRows));
         // No map picture for this place: the Map tab is dimmed and closed, and an open Map tab moves to Party until there is one
         v.map_ok = MapAvailable(in, s);
         if (!v.map_ok && v.tab == ffr::kTabMap) v.tab = ffr::kTabParty, v.member = -1, in->map_fallback = true;
         if (v.map_ok && in->map_fallback && v.tab == ffr::kTabParty && v.member < 0) v.tab = ffr::kTabMap, in->map_fallback = false;
         in->frame = Frame(s.map);
         in->wframe = WorldFrame(s.map);
+        if (in->frame.mode == 1) {
+            std::lock_guard<std::mutex> lk(in->caps_mu);
+            const std::string k = in->frame.base.substr(std::strlen(kKeys));
+            if (!in->caps.count(k)) {
+                if (in->caps.size() >= 8) in->caps.clear();  // (a few places' worth; a key no longer known just reloads)
+                in->caps[k] = {in->frame.cap_px, in->frame.caps};
+            }
+        }
         if (s.map.map_id != in->state.map.map_id) in->world_view = false, in->card = -1;  // a new place: its own map first
         if (in->wframe.mode != 2 || in->frame.mode == 2) in->world_view = false;
+        StepTalk(in, talk, s);
+        ffr::NoteEnemies(in->dex, s.battle, s.in_battle, s.map);
+        s.bestiary = ffr::DexOrder(ffr::MergeBestiary(in->dex.entries, s), in->view, Words(in));
+        ffr::NoteBattleChanges(in->battle_changes, s);
+        ffr::NoteBattleStats(in->stats, s, NowMs(), in->field_seen);
+        in->field_seen = s.in_game && s.save_ok && !s.in_battle;
+        s.stats = in->stats;
+        StepResults(in, s);
         in->state = std::move(s);
-        NewPageIfChanged(in);
     } else if (in->ticks % 2 == 1 && in->reader_ok) {  // in a battle, HP, MP and the command cursor in between: ~30 times a second
         std::lock_guard<std::mutex> lk(in->state_mu);
-        if (in->state.in_battle && in->reader.RefreshBattle(host, in->state) && in->reader.RefreshMenu(host, in->state)) NewPageIfChanged(in);
+        if (in->state.in_battle) {
+            if (in->reader.RefreshBattle(host, in->state)) {
+                in->reader.RefreshMenu(host, in->state);
+                ffr::NoteBattleChanges(in->battle_changes, in->state);
+                ffr::NoteBattleStats(in->stats, in->state, NowMs(), in->field_seen);
+                in->state.stats = in->stats;
+            } else {
+                in->battle_changes.previous.clear();
+            }
+        }
     }
+    // (the page key is computed once, below, before ffr.page is published)
     std::lock_guard<std::mutex> lk(in->state_mu);
+    {  // the battle view the player chose (a persisted flag the header's switch sets): kept for every battle and session
+        const int64_t fv = host->get_i64 ? host->get_i64(host->userdata, "@flag:ffr.turn_view", 0) : 0;
+        const int tv = fv == 1 || fv == 2 ? int(fv) : 0;
+        if (tv != in->view.battle_view) {
+            if (in->state.in_battle) Play(in, kSndCursor);
+            in->view.battle_view = tv;
+        }
+        // the map's two switches (persisted flags too, off unless turned on)
+        in->view.hide_quests = host->get_i64 && host->get_i64(host->userdata, "@flag:ffr.hide_quests", 0) != 0;
+        in->view.hide_interactive = host->get_i64 && host->get_i64(host->userdata, "@flag:ffr.hide_interactive", 0) != 0;
+    }
     StepDrive(in);
     if (in->helper.Bound()) {  // the guest helper ticks with the game: its heartbeat says it runs
         const uint64_t now = NowMs();
@@ -813,6 +1249,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
     }
     StepTravel(in, host);
     StepJobs(in, host);
+    StepMinimap(in, host);
     ItemsView(in, host);
     NewPageIfChanged(in);
     for (int b = 0; b < kBtnCount; ++b) host->publish_i64(host->userdata, kBtnPoints[b], in->press == b);
@@ -821,16 +1258,22 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
     host->publish_i64(host->userdata, "ffr.map.world_reset", in->reset == 1);
     host->publish_i64(host->userdata, "ffr.drv.pending", in->press != kBtnNone || in->reset >= 0);
     in->reset = -1;
-    host->publish_i64(host->userdata, "ffr.battle_menu", in->view.tab == ffr::kTabBattle && in->state.in_battle);
+    host->publish_i64(host->userdata, "ffr.battle_menu", in->view.tab == ffr::kTabBattle && in->state.in_battle && !in->state.result.showing && in->view.battle_view == 0);
     // The live map: the frame's statics and the player, every tick (the host keeps nothing between samples)
     // In a town or dungeon the scope switch may show the world instead (its own frame, the player at the place they are in)
-    const bool show_world = in->world_view && in->frame.mode == 1 && in->wframe.mode == 2;
+    const bool show_world = ShowWorld(in);
     const MapFrame& f = show_world ? in->wframe : in->frame;
     const ffr::MapState& ms = in->state.map;
     const ffr::Landmark* here = ms.here >= 0 && ms.here < int(ms.landmarks.size()) ? &ms.landmarks[size_t(ms.here)] : nullptr;
     const bool on_map = in->view.tab == ffr::kTabMap && in->view.map_ok && in->state.in_game && in->state.save_ok && f.mode;
     host->publish_i64(host->userdata, "ffr.map.town", on_map && f.mode == 1);
     host->publish_i64(host->userdata, "ffr.map.world", on_map && f.mode == 2);
+    {  // the minimap switch under the zoom buttons: the game's own minimap switch, as it stands (dimmed while it can't be pressed)
+        const auto& h = in->hud;
+        host->publish_i64(host->userdata, "ffr.map.hud", on_map);
+        host->publish_i64(host->userdata, "ffr.map.hud_tap", on_map && h.known && h.field && !h.pending);
+        if (on_map) host->publish_text(host->userdata, "ffr.map.hud_src", (std::string(kKeys) + h.Icon() + (h.known && !h.field ? ":dim" : "")).c_str());
+    }
     if (on_map) {
         // The player 30 times a second; the last position is published on every tick, as the host keeps nothing between samples
         if (in->ticks % 2 == 0 && in->reader_ok && in->reader.ReadPlayer(host, in->live)) in->have_live = true;
@@ -842,6 +1285,35 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
             host->publish_f64(host->userdata, "ffr.map.px", f.X(in->live.px));
             host->publish_f64(host->userdata, "ffr.map.py", f.Y(in->live.py));
             host->publish_f64(host->userdata, "ffr.map.yaw", in->live.yaw);
+        }
+        // The encounter sensor's pulse, as on the game's minimap: a ring that grows out of the player and fades, in the level's
+        // colour (green, yellow, red as a battle comes closer). The host animates it on its own clock (the manifest's pulse
+        // groups, one per level with the game's blink speed and size), so the ring moves smoothly from one still picture; only
+        // the shown level's group is open, and with none the map is a still picture again.
+        if (in->ticks % 3 == 0 && in->reader_ok) {
+            if (!in->reader.ReadSensor(host, in->sensor)) in->sensor = ffr::EncounterSensor{};
+            const ffr::EncounterSensor& e = in->sensor;
+            if (e.level >= 0) {
+                if (in->sensor_prev >= 0.7f && e.progress < in->sensor_prev - 0.5f) in->pulse_hold_until = NowMs() + 5000;
+                in->sensor_prev = e.progress;
+            }
+        }
+        if (in->pulse_hold_until && in->state.in_battle) in->pulse_hold_until = NowMs() + 300;  // (the battle came: until it ends)
+        if (in->pulse_hold_until && NowMs() >= in->pulse_hold_until) in->pulse_hold_until = 0;
+        {
+            const ffr::EncounterSensor& e = in->sensor;
+            const int lv = !show_world && in->have_live && e.level >= 0 && !in->pulse_hold_until ? std::min(e.level, 2) : -1;
+            static const char* kGate[3] = {"ffr.map.pulse_g", "ffr.map.pulse_y", "ffr.map.pulse_r"};
+            for (int i = 0; i < 3; ++i) host->publish_i64(host->userdata, kGate[i], lv == i);
+            if (lv >= 0) {
+                auto byte = [](float v) { return std::clamp(int(std::lround(v * 255)), 0, 255); };
+                char key[64];
+                std::snprintf(key, sizeof key, "%spulse:%02x%02x%02x", kKeys, byte(e.r), byte(e.g), byte(e.b));
+                const std::string b = std::string("ffr.map.pulse_") + "gyr"[lv] + "0";
+                host->publish_f64(host->userdata, (b + ".x").c_str(), f.X(in->live.px));
+                host->publish_f64(host->userdata, (b + ".y").c_str(), f.Y(in->live.py));
+                host->publish_text(host->userdata, (b + ".src").c_str(), key);
+            }
         }
         if (f.mode == 1) host->publish_text(host->userdata, "ffr.map.base", f.base.c_str());
         // The window the map shows: around the player at the map's own zoom (+/-, Home), centred on them. The host holds a
@@ -868,13 +1340,13 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         if (f.mode == 1 || in->have_live || show_world)
             for (int i = 0; i < 4; ++i) host->publish_f64(host->userdata, kView[i], v[i]);
         // Has the player moved the view (the host's own test, view_custom)? Then +/- zoom that view, not the following one.
+        bool look = false;
         {
             const std::string w = kMapWidget[kind];
             const double vz = host->get_f64 ? host->get_f64(host->userdata, ("@view_zoom:" + w).c_str(), 1.0) : 1.0;
             const double vpx = host->get_f64 ? host->get_f64(host->userdata, ("@view_pan_x:" + w).c_str(), 0.0) : 0.0;
             const double vpy = host->get_f64 ? host->get_f64(host->userdata, ("@view_pan_y:" + w).c_str(), 0.0) : 0.0;
-            const bool look = std::fabs(vz - 1.0) > 0.001 || std::fabs(vpx) > 0.5 || std::fabs(vpy) > 0.5;
-            if (std::isfinite(vz) && vz > 0) in->view_zoom[kind] = vz;
+            look = std::fabs(vz - 1.0) > 0.001 || std::fabs(vpx) > 0.5 || std::fabs(vpy) > 0.5;
             host->publish_i64(host->userdata, kind ? "ffr.map.world_follow" : "ffr.map.town_follow", !look);
             host->publish_i64(host->userdata, kind ? "ffr.map.world_look" : "ffr.map.town_look", look);
         }
@@ -888,6 +1360,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         if (std::isfinite(mcx) && std::isfinite(mcy) && std::isfinite(ppw) && ppw > 0) {
             const double halfw = ffr::kMapW / 2.0, halfh = ffr::kMapH / 2.0;
             for (auto& g : f.goal) {
+                if (g.cls == 3) continue;  // (a quest giver: the game marks it on its minimap only, so no arrow)
                 const double dx = (g.x - mcx) * ppw, dy = (mcy - g.y) * ppw;  // px from the centre on screen (the map's y is up)
                 if (std::fabs(dx) < halfw - 12 && std::fabs(dy) < halfh - 12) continue;  // in view: its own marker shows it
                 // on the edge, inset by the arrow's size (and on the right, clear of the zoom buttons)
@@ -896,7 +1369,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
                 const double deg = std::atan2(dy, dx) * 180 / M_PI;  // 0 = right, clockwise on screen
                 const int bucket = (int(std::lround(deg / 15)) % 24 + 24) % 24;
                 arrows.push_back({mcx + dx * t / ppw, mcy - dy * t / ppw,
-                                  std::string(kKeys) + "arrow:" + (g.main && g.cls ? "b" : g.main ? "m" : "s") + ":" + std::to_string(bucket), 0, g.main});
+                                  std::string(kKeys) + "arrow:" + (g.main && g.cls ? "b" : g.main ? "m" : g.cls == 2 ? "p" : "s") + ":" + std::to_string(bucket), 0, g.main});
             }
             // the gold ones drawn last, over the others
             std::stable_sort(arrows.begin(), arrows.end(), [](const MapFrame::Pin& p, const MapFrame::Pin& q) { return p.main < q.main; });
@@ -913,29 +1386,157 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
                 host->publish_text(host->userdata, keys[i][2].c_str(), v[i].src.c_str());
             }
         };
-        if (!show_world) {  // (a town's own icons and objectives are in its coordinates)
-            pins(f.icons, in->icon_keys, "icon", kMaxIcons);
-            std::vector<MapFrame::Pin> goals(f.goal.rbegin(), f.goal.rend());  // the gold ones (first) drawn last
-            pins(goals, in->goal_keys, "goal", kMaxGoals);
-            pins(arrows, in->arrow_keys, "arrow", kMaxGoals);
-        }
-        if (f.mode == 2) {  // the places: where the player is (gold), where they can travel (bright), the others (dim)
+        // the markers but those a switch hides (nothing published: the host keeps none between samples). Quests: the objectives and
+        // the edge arrows; Interactive: the rest
+        const bool quests = !in->view.hide_quests, markers = !in->view.hide_interactive;
+        if (!show_world && markers) pins(f.dots, in->dot_keys, "dot", kMaxDots);  // (a town's own icons are in its coordinates)
+        if (!show_world && markers) pins(f.icons, in->icon_keys, "icon", kMaxIcons);
+        // the objectives: the town's own, or, in the world view from it, the world's (each frame holds its own)
+        std::vector<MapFrame::Pin> goals(f.goal.rbegin(), f.goal.rend());  // the gold ones (first) drawn last
+        if (quests) pins(goals, in->goal_keys, "goal", kMaxGoals), pins(arrows, in->arrow_keys, "arrow", kMaxGoals);
+        if (f.mode == 2 && markers) pins(f.dwellings, in->dwelling_keys, "esp", kMaxDwellings);  // (drawn under the places' pins)
+        if (f.mode == 2 && markers) {  // the places: where the player is (gold), where they can travel (bright), the others (dim)
             std::vector<MapFrame::Pin> marks = f.marks;
             for (size_t i = 0; i < marks.size(); ++i) {
                 const int id = f.mark_ids[i];
                 const ffr::Landmark* l = nullptr;
                 for (auto& x : ms.landmarks) if (x.map_id == id) l = &x;
                 const char st = l && here && l->map_id == here->map_id ? 'h' : l && l->CanTravel() ? 't' : 'd';
-                const char ic = l && l->type == 1 ? 'c' : l && l->type == 4 ? 's' : 't';  // the game's icon: cave, shrine, town
+                // the game's icon (DA_MapIconBinding): by map id first (the colosseum, 2016; the castles and the five towns
+                // with their own tags all use the town's picture), then by map type (1 cave, 4 shrine, else town)
+                const bool colosseum = l && std::find(l->ids.begin(), l->ids.end(), 2016) != l->ids.end();
+                const char ic = colosseum ? 'o' : l && l->type == 1 ? 'c' : l && l->type == 4 ? 's' : 't';
                 marks[i].src = std::string(kKeys) + "lm:" + st + (id == in->card ? "1" : "0") + ic;
             }
+            // each place's name in a tag under its pin, coloured like the pin (an unnamed place gets none)
+            std::vector<MapFrame::Pin> names = f.marks;
+            for (size_t i = 0; i < names.size(); ++i) {
+                const ffr::Landmark* l = nullptr;
+                for (auto& x : ms.landmarks) if (x.map_id == f.mark_ids[i]) l = &x;
+                const char st = marks[i].src.size() > std::strlen(kKeys) + 3 ? marks[i].src[std::strlen(kKeys) + 3] : 'd';
+                const std::string nm = l ? PlaceName(in, *l) : std::string();
+                names[i].src = nm.empty() ? std::string() : std::string(kKeys) + "lmn:" + st + ":" + nm;
+            }
+            pins(names, in->name_keys, "lmn", kMaxMarks);
             pins(marks, in->mark_keys, "lm", kMaxMarks);
         }
-        for (int c = 0; c < kIslandClasses; ++c) {
+        // The detail tiles once the view magnifies the islands' captures (see kTilePx); the islands' own pictures go once a set
+        // of tiles is complete
+        bool tiled = false;
+        if (f.mode == 2 && std::isfinite(mcx) && std::isfinite(mcy) && std::isfinite(ppw) && ppw > 0 && !f.isl_boxes.empty()) {
+            in->tiles_on = ppw > kTileFromPpw * (in->tiles_on ? 0.95 : 1.05);
+            if (in->tiles_on) {
+                if (f.isl_sig != in->tiles.sig) {
+                    std::lock_guard<std::mutex> tk(in->tiles.mu);
+                    in->tiles.sig = f.isl_sig, in->tiles.isl = f.isl_boxes, ++in->tiles.gen, in->tiles.made.clear();
+                    in->tiles_prev.clear(), in->tiles_ready = 0;
+                }
+                const int lv = std::clamp(int(std::lround(std::log2(ppw * kWorldN / kTilePx))), kTileLv0, kTileLv0 + kTileLevels - 1);
+                const double size = kWorldN / double(1 << lv);
+                const double hw = ffr::kMapW / 2.0 / ppw + size * 0.15, hh = ffr::kMapH / 2.0 / ppw + size * 0.15;
+                const int n = 1 << lv;
+                const int tx0 = std::max(0, int(std::floor((mcx - hw) / size))), tx1 = std::min(n - 1, int(std::floor((mcx + hw) / size)));
+                const int ty0 = std::max(0, int(std::floor((mcy - hh) / size))), ty1 = std::min(n - 1, int(std::floor((mcy + hh) / size)));
+                std::vector<MapFrame::Pin> want;
+                bool ready = true;
+                {
+                    std::lock_guard<std::mutex> tk(in->tiles.mu);
+                    for (int ty = ty0; ty <= ty1; ++ty)
+                        for (int tx = tx0; tx <= tx1 && int(want.size()) < kTilesPerLv; ++tx) {
+                            const double x0 = tx * size, y0 = ty * size;
+                            bool land = false;  // (open sea: no tile, the ocean behind the map shows)
+                            for (auto& b : f.isl_boxes)
+                                if (b.cx + b.side / 2 > x0 && b.cx - b.side / 2 < x0 + size && b.cy + b.side / 2 > y0 && b.cy - b.side / 2 < y0 + size) { land = true; break; }
+                            if (!land) continue;
+                            char key[96];
+                            std::snprintf(key, sizeof key, "wt:%llu:%d:%d:%d", (unsigned long long)in->tiles.gen, lv, tx, ty);
+                            if (!in->tiles.made.count(key + 0)) ready = false;
+                            want.push_back({x0 + size / 2, y0 + size / 2, std::string(kKeys) + key, lv});
+                        }
+                }
+                in->tiles_ready = ready ? in->tiles_ready + 1 : 0;
+                if (in->tiles_ready >= 3) {  // (made a few ticks ago: the host has it on screen by now)
+                    in->tiles_prev.clear();
+                    for (auto& p : want) in->tiles_prev.push_back({lv, p});
+                }
+                // the last complete set under the wanted one (its gaps fill as the new tiles come), each level in its own group
+                std::vector<MapFrame::Pin> per[kTileLevels];
+                for (auto& p : want) per[lv - kTileLv0].push_back(p);
+                for (auto& [l, p] : in->tiles_prev) {
+                    auto& v = per[l - kTileLv0];
+                    if (int(v.size()) < kTilesPerLv && std::none_of(v.begin(), v.end(), [&](const MapFrame::Pin& q) { return q.src == p.src; })) v.push_back(p);
+                }
+                for (int l = 0; l < kTileLevels; ++l) pins(per[l], in->tile_keys[l], ("wt" + std::to_string(l + kTileLv0) + "_").c_str(), kTilesPerLv);
+                tiled = !in->tiles_prev.empty();
+            } else {
+                in->tiles_prev.clear(), in->tiles_ready = 0;
+            }
+        }
+        for (int c = 0; c < kIslandClasses && !tiled; ++c) {
             std::vector<MapFrame::Pin> v;
             for (auto& p : f.islands)
                 if (p.cls == c) v.push_back(p);
             pins(v, in->island_keys[c], ("isl" + std::to_string(c) + "_").c_str(), kIslandsPerClass);
+        }
+        if (f.mode == 2 && markers)
+            for (int c = 0; c < kAreaClasses; ++c) {
+                std::vector<MapFrame::Pin> v;
+                for (auto& p : f.areas)
+                    if (p.cls == c) v.push_back(p);
+                pins(v, in->area_keys[c], ("area" + std::to_string(c) + "_").c_str(), kAreasPerClass);
+            }
+        // The cursor (the world map, while the player looks around): free in the middle of the map (a still picture over the
+        // widget's centre, so it never lags the drag), or snapped onto the nearest place, gliding there over a moment, with that
+        // place's card open (its Fast Travel). The view is the host's last drawn one.
+        {
+            const bool view_ok = f.mode == 2 && std::isfinite(mcx) && std::isfinite(mcy) && std::isfinite(ppw) && ppw > 0;
+            if (in->pin >= 0 && view_ok) {  // a tapped place holds the cursor until the player moves the view again
+                if (!std::isfinite(in->pin_cx)) in->pin_cx = mcx, in->pin_cy = mcy;
+                else if (std::hypot((mcx - in->pin_cx) * ppw, (mcy - in->pin_cy) * ppw) > 12) in->pin = -1;
+            }
+            if (in->pin >= 0 && (!view_ok || std::find(f.mark_ids.begin(), f.mark_ids.end(), in->pin) == f.mark_ids.end())) in->pin = -1;
+            const bool cur = view_ok && (look || in->pin >= 0);
+            const uint64_t now = NowMs();
+            int snap = -1;
+            if (cur && in->pin >= 0) {
+                snap = in->pin;
+            } else if (cur) {
+                double best = kSnapPx, keep = 1e18;
+                for (size_t i = 0; i < f.marks.size() && i < f.mark_ids.size(); ++i) {
+                    const double d = std::hypot((f.marks[i].x - mcx) * ppw, (f.marks[i].y - mcy) * ppw);
+                    if (d < best) best = d, snap = f.mark_ids[i];
+                    if (f.mark_ids[i] == in->snap) keep = d;
+                }
+                if (snap < 0 && in->snap >= 0 && keep < kSnapPx * 1.5) snap = in->snap;  // (it lets go a little further out)
+            }
+            if (in->travel.Busy()) snap = cur ? in->snap : -1;  // (a travel under way keeps its card)
+            if (snap != in->snap) {
+                if (in->snap >= 0 && in->snap_card && in->card == in->snap && !in->travel.Busy()) in->card = -1, in->travel_refused = 0;
+                in->snap_card = false;
+                if (snap >= 0) {
+                    // glide from where the cursor is (the place it was on, else the middle of the map)
+                    const double fx = in->snap >= 0 && std::isfinite(in->cur_x) ? in->cur_x : mcx, fy = in->snap >= 0 && std::isfinite(in->cur_y) ? in->cur_y : mcy;
+                    for (size_t i = 0; i < f.marks.size() && i < f.mark_ids.size(); ++i)
+                        if (f.mark_ids[i] == snap) in->snap_dx = (fx - f.marks[i].x) * ppw, in->snap_dy = (fy - f.marks[i].y) * ppw;
+                    in->snap_t = now;
+                    if (in->card != snap) Play(in, kSndTrackOn);  // the game's world-map sound for a place under its cursor
+                    in->card = snap, in->snap_card = snap != in->pin, in->travel_refused = 0;  // (a tapped place's card is the player's)
+                }
+                in->snap = snap;
+                ++in->map_serial;
+            }
+            host->publish_i64(host->userdata, "ffr.map.cur_free", cur && snap < 0);
+            if (cur && snap >= 0) {
+                const MapFrame::Pin* p = nullptr;
+                for (size_t i = 0; i < f.marks.size() && i < f.mark_ids.size(); ++i)
+                    if (f.mark_ids[i] == snap) p = &f.marks[i];
+                if (p) {
+                    const double t = std::min(1.0, double(now - in->snap_t) / 140.0), left = (1 - t) * (1 - t) * (1 - t);
+                    std::vector<MapFrame::Pin> v{{p->x + in->snap_dx * left / ppw, p->y + in->snap_dy * left / ppw, std::string(kKeys) + "cur:1"}};
+                    in->cur_x = v[0].x, in->cur_y = v[0].y;
+                    pins(v, in->cur_keys, "cur", 1);
+                }
+            }
         }
     }
     // The scope switch (World > this place) in a town or dungeon with a world map to show, Back while the world shows, and the
@@ -978,10 +1579,134 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         if (card) {
             const char* kind = cl->type == 0 ? "Town" : cl->type == 1 ? "Dungeon" : cl->type == 4 ? "Shrine" : cl->type == 2 ? "Field" : "Place";
             const char why = in->travel.Busy() ? in->travel.refused : in->travel_refused;
-            host->publish_text(host->userdata, "ffr.map.card_src", (std::string(kKeys) + "card:" + st + (st == 'R' ? std::string(1, why ? why : '?') : "") + ":" + kind + ":" + cl->name).c_str());
+            host->publish_text(host->userdata, "ffr.map.card_src", (std::string(kKeys) + "card:" + st + (st == 'R' ? std::string(1, why ? why : '?') : "") + ":" + kind + ":" + PlaceName(in, *cl)).c_str());
         }
     }
+    host->publish_i64(host->userdata, "ffr.map.toggles", on_map);
+    if (on_map) host->publish_text(host->userdata, "ffr.map.hide_quests_src", (std::string(kKeys) + "tog:q:" + (in->view.hide_quests ? "0" : "1")).c_str());
+    if (on_map) host->publish_text(host->userdata, "ffr.map.hide_interactive_src", (std::string(kKeys) + "tog:i:" + (in->view.hide_interactive ? "0" : "1")).c_str());
+    {  // the drawers: the monsters met on the map shown and their loot, each handle only with something in it; their rows a
+        // picture each (named by its monster or item) in the host's scroll region. A list that fits: the whole panel holds the map's
+        // drags; one that scrolls: its header alone (the region takes the drags over the rows)
+        const int shown = ShownMap(in);
+        const auto met = on_map ? ffr::DrawerMonsters(in->state, shown) : std::vector<const ffr::BestiaryEntry*>();
+        const auto drops = on_map ? ffr::DrawerLoot(in->state, shown) : std::vector<ffr::LootRow>();
+        if (shown != in->drawer_map) in->drawer_map = shown, ++in->drawer_reset;
+        const int nm = std::min(int(met.size()), ffr::kDrawerMaxRows), nl = std::min(int(drops.size()), ffr::kDrawerMaxRows);
+        const bool monsters = nm > 0, loot = nl > 0;
+        const bool dm_open = monsters && in->view.drawer_monsters, dl_open = loot && in->view.drawer_loot;
+        const bool dm_fits = nm * ffr::kDrawerRowH <= ffr::kDrawerListH, dl_fits = nl * ffr::kDrawerRowH <= ffr::kDrawerListH;
+        host->publish_i64(host->userdata, "ffr.map.dm", monsters);
+        host->publish_i64(host->userdata, "ffr.map.dm_open", dm_open);
+        host->publish_i64(host->userdata, "ffr.map.dm_fit", dm_open && dm_fits);
+        host->publish_i64(host->userdata, "ffr.map.dm_more", dm_open && !dm_fits);
+        host->publish_i64(host->userdata, "ffr.map.dm.n", nm);
+        host->publish_i64(host->userdata, "ffr.map.dl", loot);
+        host->publish_i64(host->userdata, "ffr.map.dl_open", dl_open);
+        host->publish_i64(host->userdata, "ffr.map.dl_fit", dl_open && dl_fits);
+        host->publish_i64(host->userdata, "ffr.map.dl_more", dl_open && !dl_fits);
+        host->publish_i64(host->userdata, "ffr.map.dl.n", nl);
+        host->publish_i64(host->userdata, "ffr.map.drawer_reset", in->drawer_reset);
+        const std::string panel = std::to_string(shown) + ":" + std::to_string(in->serial);  // (a new page: drawn again)
+
+        // one row each
+        in->drawer_ids.clear();
+        for (int i = 0; i < nm; ++i) {
+            const int id = met[size_t(i)]->id;
+            in->drawer_ids.push_back(id);
+            const std::string key = std::string(kKeys) + "dmr:" + std::to_string(shown) + ":" + std::to_string(id) + ":" + std::to_string(in->serial);
+            host->publish_text(host->userdata, ("ffr.map.dm.row" + std::to_string(i)).c_str(), key.c_str());
+        }
+        for (int i = 0; i < nl; ++i) {
+            const std::string key = std::string(kKeys) + "dlr:" + std::to_string(shown) + ":" + std::to_string(drops[size_t(i)].item) + ":" + std::to_string(in->serial);
+            host->publish_text(host->userdata, ("ffr.map.dl.row" + std::to_string(i)).c_str(), key.c_str());
+        }
+        if (monsters) {
+            host->publish_text(host->userdata, "ffr.map.dm_src", (std::string(kKeys) + "drw:m:" + panel).c_str());
+            host->publish_text(host->userdata, "ffr.map.dmh_src", (std::string(kKeys) + "dh:m:" + (in->view.drawer_monsters ? "1" : "0")).c_str());
+        }
+        if (loot) {
+            host->publish_text(host->userdata, "ffr.map.dl_src", (std::string(kKeys) + "drw:l:" + panel).c_str());
+            host->publish_text(host->userdata, "ffr.map.dlh_src", (std::string(kKeys) + "dh:l:" + (in->view.drawer_loot ? "1" : "0")).c_str());
+        }
+    }
+    {  // the Bestiary's list: its rows' keys while it shows (made again with each new page), its size and its jump always
+        const auto rows = ffr::DexList(in->state, in->view);
+        const int n = std::min(int(rows.size()), ffr::kDexMaxRows);
+        if (in->dex_keys_page != in->page_key) {
+            in->dex_keys_page = in->page_key;
+            in->dex_keys.clear();
+            for (int i = 0; i < n; ++i) in->dex_keys.push_back(std::string(kKeys) + ffr::DexRowKey(in->state, in->view, rows[size_t(i)]));
+            in->rail_keys.clear();
+            for (const ffr::Race& r : ffr::DexRaces(in->state, in->view)) in->rail_keys.push_back(std::string(kKeys) + ffr::RailKey(r, in->view));
+        }
+        while (in->rail_names.size() < in->rail_keys.size()) in->rail_names.push_back("ffr.dex.rail" + std::to_string(in->rail_names.size()));
+        host->publish_i64(host->userdata, "ffr.dex.rails", int64_t(in->rail_keys.size()));
+        while (int(in->dex_names.size()) < n) in->dex_names.push_back("ffr.dex.row" + std::to_string(in->dex_names.size()));
+        host->publish_i64(host->userdata, "ffr.dex.n", n);
+        host->publish_i64(host->userdata, "ffr.dex.h", int64_t(n) * ffr::kDexRowH);
+        host->publish_i64(host->userdata, "ffr.dex.reset", in->dex_reset);
+        host->publish_i64(host->userdata, "ffr.dex.follow", NowMs() < in->dex_follow_until ? in->dex_follow : -1);
+        if (in->view.tab == ffr::kTabBestiary) {
+            for (int i = 0; i < n && i < int(in->dex_keys.size()); ++i) host->publish_text(host->userdata, in->dex_names[size_t(i)].c_str(), in->dex_keys[size_t(i)].c_str());
+            for (size_t i = 0; i < in->rail_keys.size(); ++i) host->publish_text(host->userdata, in->rail_names[i].c_str(), in->rail_keys[i].c_str());
+        }
+    }
+    {  // the Items tab's open list: its rows' keys while it shows (made again with each new page, with the state their pictures are
+        // drawn from), its gate (one region per layout), its size and its reset always
+        const bool items = in->view.tab == ffr::kTabItems;
+        if (in->item_keys_page != in->page_key) {
+            in->item_keys_page = in->page_key;
+            in->item_keys = items ? ffr::ItemRowKeys(in->state, in->view) : std::vector<std::string>();
+            if (in->item_keys.size() > size_t(ffr::kItemMaxRows)) in->item_keys.resize(size_t(ffr::kItemMaxRows));
+            std::lock_guard<std::mutex> lk(in->rows_mu);
+            in->rows_state = items ? std::make_shared<const ffr::GameState>(in->state) : nullptr;
+        }
+        const int n = int(in->item_keys.size()), cat = in->view.item_cat;
+        while (int(in->item_names.size()) < n) in->item_names.push_back("ffr.items.row" + std::to_string(in->item_names.size()));
+        host->publish_i64(host->userdata, "ffr.items.use", items && cat == 0);
+        host->publish_i64(host->userdata, "ffr.items.eq", items && cat == 1);
+        host->publish_i64(host->userdata, "ffr.items.list", items && cat >= 2);
+        host->publish_i64(host->userdata, "ffr.items.n", n);
+        host->publish_i64(host->userdata, "ffr.items.reset", in->item_reset);
+        for (int i = 0; i < n; ++i) host->publish_text(host->userdata, in->item_names[size_t(i)].c_str(), (std::string(kKeys) + in->item_keys[size_t(i)]).c_str());
+    }
     host->publish_text(host->userdata, "ffr.page", in->page_key.c_str());
+    {  // the quest's detail picture: its strips while it shows the chosen quest (ffr.qtext_id: a new quest scrolls back to the top)
+        int sel = -1;
+        if (in->view.tab == ffr::kTabQuests) {
+            const auto list = ffr::QuestsOf(in->state, in->view.quest_cat);
+            if (in->view.quest_sel >= 0 && in->view.quest_sel < int(list.size())) sel = list[size_t(in->view.quest_sel)]->id;
+        }
+        std::lock_guard<std::mutex> lk(in->qdoc.mu);
+        const auto& d = in->qdoc;
+        const int n = sel >= 0 && d.quest == sel ? d.h / ffr::kQuestStripH : 0;
+        host->publish_i64(host->userdata, "ffr.qtext_n", n);
+        host->publish_i64(host->userdata, "ffr.qtext_h", n ? d.text_h : 0);
+        host->publish_i64(host->userdata, "ffr.qtext_id", sel);
+        for (int i = 0; i < n; ++i)
+            host->publish_text(host->userdata, ("ffr.qtext." + std::to_string(i)).c_str(),
+                               (std::string(kKeys) + "qtext:" + std::to_string(d.serial) + ":" + std::to_string(i)).c_str());
+    }
+    {  // the Logs window's picture: its strips while it shows, its height, and its foot followed while the window follows the log
+        std::shared_ptr<const ffr::DialogLayout> d;
+        int serial = 0;
+        {
+            std::lock_guard<std::mutex> lk(in->ddoc.mu);
+            d = in->ddoc.d, serial = in->ddoc.serial;
+        }
+        const int h = d && in->view.tab == ffr::kTabDialog ? d->h : 0, n = (h + ffr::kDialogStripH - 1) / ffr::kDialogStripH;
+        host->publish_i64(host->userdata, "ffr.dlog.h", h);
+        host->publish_i64(host->userdata, "ffr.dlog.n", n);
+        host->publish_i64(host->userdata, "ffr.dlog.reset", in->dialog_reset);
+        host->publish_i64(host->userdata, "ffr.dlog.follow", h && in->view.dialog_first < 0 ? h - 1 : -1);
+        while (int(in->dlog_names.size()) < n) in->dlog_names.push_back("ffr.dlog." + std::to_string(in->dlog_names.size()));
+        const std::string key = std::string(kKeys) + "dl:" + std::to_string(serial) + ":";
+        for (int i = 0; i < n; ++i) host->publish_text(host->userdata, in->dlog_names[size_t(i)].c_str(), (key + std::to_string(i)).c_str());
+        const ffr::GameState& gs = in->state;  // Latest's picture, with the lines after the window (the host shows it while scrolled up)
+        const int newer = std::max(0, gs.dialog_total - gs.dialog_first - int(gs.dialog.size()));
+        host->publish_text(host->userdata, "ffr.dlog.latest_src", (std::string(kKeys) + "latest:" + std::to_string(newer)).c_str());
+    }
     const int tab = in->view.tab;
     host->publish_i64(host->userdata, "ffr.tab", tab);
     host->publish_i64(host->userdata, "ffr.in_game", in->state.in_game && in->state.save_ok);
@@ -990,11 +1715,40 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
     host->publish_i64(host->userdata, "ffr.party_detail", tab == ffr::kTabParty && in->view.member >= 0);
     host->publish_i64(host->userdata, "ffr.items", tab == ffr::kTabItems && in->state.save_ok);
     host->publish_i64(host->userdata, "ffr.quests", tab == ffr::kTabQuests && in->state.save_ok);
-    host->publish_i64(host->userdata, "ffr.tabs", in->state.in_game && !in->state.in_battle);  // a battle takes the whole screen
-    host->publish_i64(host->userdata, "ffr.in_battle", in->state.in_battle);
+    const bool bestiary = tab == ffr::kTabBestiary && in->state.save_ok;
+    host->publish_i64(host->userdata, "ffr.bestiary", bestiary);
+    host->publish_i64(host->userdata, "ffr.dex.races", bestiary && in->view.dex_races);  // (the list's two regions, and the rail)
+    host->publish_i64(host->userdata, "ffr.dex.flat", bestiary && !in->view.dex_races);
+    host->publish_i64(host->userdata, "ffr.tabs", in->state.in_game && in->state.save_ok && !in->state.in_battle);
+    host->publish_i64(host->userdata, "ffr.dialog", tab == ffr::kTabDialog);
+    host->publish_i64(host->userdata, "ffr.in_battle", in->state.in_battle && !in->state.result.showing);  // (the view switch: not over the results)
+    host->publish_i64(host->userdata, "ffr.victory", tab == ffr::kTabBattle && in->state.in_battle && in->state.result.showing);  // (its own)
 }
 
 void Tick(void*, const EdenDsmodHostApi*) {}
+
+// state_mu held. The Bestiary's list to this row (ffr::DexJumpTarget): the region resets, then follows the target a moment
+void JumpDex(Instance* in, int row) {
+    in->dex_follow = ffr::DexJumpTarget(ffr::DexList(in->state, in->view), row);
+    in->dex_follow_until = NowMs() + 500;
+    ++in->dex_reset;
+}
+
+// state_mu held. The Bestiary on this monster, its row in view (its group's header with it when both fit): the filters that hide it
+// are lifted
+void OpenBestiary(Instance* in, int id) {
+    ffr::View& v = in->view;
+    v.tab = ffr::kTabBestiary, v.member = -1, v.dex_sel = id;
+    in->talk.automatic = false, in->map_fallback = false;
+    for (const ffr::BestiaryEntry& e : in->state.bestiary)
+        if (e.id == id) {  // (its group unfolded too)
+            v.dex_filters &= ~ffr::DexHiding(e, in->state, v.dex_filters);
+            v.dex_folded.erase(std::remove(v.dex_folded.begin(), v.dex_folded.end(), e.race.value), v.dex_folded.end());
+        }
+    const auto rows = ffr::DexList(in->state, v);
+    for (int i = 0; i < int(rows.size()); ++i)
+        if (!rows[size_t(i)].header && in->state.bestiary[size_t(rows[size_t(i)].entry)].id == id) JumpDex(in, i);
+}
 
 EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
     auto* in = static_cast<Instance*>(p);
@@ -1002,10 +1756,13 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
     ffr::View& v = in->view;
     const std::string a = action ? action : "";
     if (a == "tab") {
-        if (arg < 0 || arg >= ffr::kTabCount) return EDEN_DSMOD_FALSE;
+        if (in->state.in_battle || arg < 0 || arg >= ffr::kTabCount) return EDEN_DSMOD_FALSE;
         if (arg == ffr::kTabMap && !v.map_ok) return EDEN_DSMOD_FALSE;  // no map picture here (MapAvailable)
         if (int(arg) != v.tab) Play(in, kSndCursor);
+        in->talk.automatic = false;
         v.tab = int(arg);
+        if (v.tab == ffr::kTabDialog) DialogLatest(in);  // (the log opens at its newest line)
+        FillDialog(in, in->state);
         v.member = -1;
         in->map_fallback = false;
     } else if (a == "btap") {  // the battle page: the tap point packed as x << 32 | y, relative to the page's content
@@ -1022,6 +1779,26 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         else return EDEN_DSMOD_FALSE;  // nothing the game would take now
         in->drive = d;
         return EDEN_DSMOD_TRUE;
+    } else if (a == "vview") {  // the victory's switch: 0 its Rewards, 1 its Report
+        const bool won = v.tab == ffr::kTabBattle && in->state.in_battle && in->state.result.showing;
+        if (!won || (arg != 0 && arg != 1) || arg == v.victory_view) return EDEN_DSMOD_FALSE;
+        v.victory_view = int(arg);
+        Play(in, kSndCursor);
+    } else if (a == "drawer") {  // a drawer's handle on the Map tab: 0 the monsters, 1 their loot (open or closed)
+        const bool on_map = v.tab == ffr::kTabMap && v.map_ok && in->frame.mode;
+        const bool full = arg == 0 ? !ffr::DrawerMonsters(in->state, ShownMap(in)).empty() : !ffr::DrawerLoot(in->state, ShownMap(in)).empty();
+        if (!on_map || (arg != 0 && arg != 1) || !full) return EDEN_DSMOD_FALSE;
+        bool& open = arg == 0 ? v.drawer_monsters : v.drawer_loot;
+        open = !open;
+        if (open) ++in->drawer_reset;  // (its list from the top)
+        Play(in, open ? kSndCursor : kSndCancel);
+    } else if (a == "mrow") {  // a monster's row in the drawer (the host names the row): the Bestiary card of the monster it showed
+        if (v.tab != ffr::kTabMap || !v.drawer_monsters || arg < 0 || arg >= int64_t(in->drawer_ids.size())) return EDEN_DSMOD_FALSE;
+        OpenBestiary(in, in->drawer_ids[size_t(arg)]);
+        Play(in, kSndCursor);
+    } else if (a == "hud") {  // the minimap switch: the game's own RS press, sent by StepMinimap once the field is free
+        if (!in->hud.Tap(NowMs())) return EDEN_DSMOD_FALSE;
+        ++in->map_serial;
     } else if (a == "zoom") {  // the map's following zoom: in (> 0) or out, refused at the limit
         const int kind = in->frame.mode == 2 || (in->world_view && in->frame.mode == 1) ? 1 : 0;
         const double z = std::clamp(in->zoom[kind] * (arg > 0 ? kZoomStep : 1 / kZoomStep), kZoomMin[kind], kZoomMax[kind]);
@@ -1039,7 +1816,11 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         const MapFrame& f = in->world_view && in->frame.mode == 1 ? in->wframe : in->frame;
         const int id = arg >= 0 && arg < int(f.mark_ids.size()) ? f.mark_ids[size_t(arg)] : -1;
         if (in->travel.Busy()) return EDEN_DSMOD_FALSE;  // the card shows the travel until it is over
+        if (id < 0 && in->card < 0) return EDEN_DSMOD_FALSE;
+        Play(in, id >= 0 && id != in->card ? kSndCursor : kSndCancel);  // the game's menu sounds: a place chosen, its card closed
         in->card = id == in->card ? -1 : id;
+        in->pin = in->card, in->pin_cx = in->pin_cy = NAN;  // the cursor goes to the tapped place (closed: lets go of it)
+        in->snap_card = false;  // (the player's own choice: the cursor moving off does not close it)
         in->travel_refused = 0;
         ++in->map_serial;
     } else if (a == "travel") {  // Fast Travel on the card
@@ -1071,16 +1852,27 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         if (t.phase == Travel::kDialog) t.cancel = true;
         else if (t.phase < Travel::kCloseList) t.phase = Travel::kCloseList, t.presses = 0;
         ++in->map_serial;
-    } else if (a == "home") {  // back to the player, at the zoom on screen: the module's times the host's (a pinch)
+    } else if (a == "home") {  // back to the player, at the map's own zoom (the one it followed at)
+        // The host eases its view home (zoom 1, no pan) over the module's window, which it holds still meanwhile, then eases
+        // that window to the module's newest. Taking a pinch into the module's zoom here made the second ease zoom back in
+        // after the first zoomed out; keeping the module's zoom leaves one ease, home to the player.
         if (!in->frame.mode) return EDEN_DSMOD_FALSE;
-        const bool wv = in->world_view && in->frame.mode == 1;  // the world from a town: centred on the town again, at the zoom on screen
+        const bool wv = in->world_view && in->frame.mode == 1;  // the world from a town: centred on the town again
         const int kind = in->frame.mode == 2 || wv ? 1 : 0;
-        in->zoom[kind] = std::clamp(in->zoom[kind] * in->view_zoom[kind], kZoomMin[kind], kZoomMax[kind]);
         in->reset = kind;
         ++in->map_serial;
+    } else if (a == "party_page") {
+        if (v.tab != ffr::kTabParty || v.member >= 0 || (arg != -1 && arg != 1)) return EDEN_DSMOD_FALSE;
+        const int next = v.party_page + int(arg);
+        const int count = int(ffr::Roster(in->state).size());
+        if (next < 0 || next * ffr::kPartyCards >= count) return EDEN_DSMOD_FALSE;
+        v.party_page = next;
+        Play(in, kSndCursor);
     } else if (a == "member") {
-        if (arg < 0 || arg >= int(ffr::Roster(in->state).size())) return EDEN_DSMOD_FALSE;
-        v.member = int(arg);
+        if (arg < 0 || arg >= ffr::kPartyCards) return EDEN_DSMOD_FALSE;
+        const int next = v.party_page * ffr::kPartyCards + int(arg);
+        if (next >= int(ffr::Roster(in->state).size())) return EDEN_DSMOD_FALSE;
+        v.member = next;
         Play(in, kSndCursor);
     } else if (a == "back") {
         v.member = -1;
@@ -1089,11 +1881,12 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         if (arg < 0 || arg > 3) return EDEN_DSMOD_FALSE;
         if (int(arg) != v.item_cat) Play(in, kSndCursor);
         v.item_cat = int(arg);
-        v.item_scroll = 0;
         v.item_sel = -1;
-    } else if (a == "itap") {  // the Items tab: the tap point packed as x << 32 | y, relative to the area below the categories
+        ++in->item_reset;  // (the list from its top)
+    } else if (a == "itap" || a == "irow") {  // the Items tab: a row of its open list (the host names it), or the tap point elsewhere
+        // packed as x << 32 | y, relative to the area below the categories
         const int x = int(int32_t(uint64_t(arg) >> 32)), y = int(int32_t(uint64_t(arg) & 0xffffffffu)) + ffr::kItemListY;
-        const ffr::ItemsTap t = ffr::ItemsHit(in->state, v, x, y);
+        const ffr::ItemsTap t = a == "irow" ? ffr::ItemRowTap(in->state, v, int(arg)) : ffr::ItemsHit(in->state, v, x, y);
         using T = ffr::ItemsTap;
         const auto roster = ffr::Roster(in->state);
         switch (t.kind) {
@@ -1119,12 +1912,12 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         }
         case T::kMember:
             if (t.index == v.eq_member) return EDEN_DSMOD_FALSE;
-            v.eq_member = t.index, v.eq_scroll = 0;
+            v.eq_member = t.index, ++in->item_reset;
             Play(in, kSndCursor);
             break;
         case T::kSlot:
             if (t.index == v.eq_slot) return EDEN_DSMOD_FALSE;
-            v.eq_slot = t.index, v.eq_scroll = 0;
+            v.eq_slot = t.index, ++in->item_reset;
             Play(in, kSndCursor);
             break;
         case T::kChoice:
@@ -1148,8 +1941,10 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
             return EDEN_DSMOD_FALSE;
         }
         ++in->map_serial;
-    } else if (a == "qtap") {  // the Quests tab: the tap point packed as x << 32 | y, relative to the area below the header
-        const int x = int(int32_t(uint64_t(arg) >> 32)), y = int(int32_t(uint64_t(arg) & 0xffffffffu)) + ffr::kQuestCatY;
+    } else if (a == "qtap" || a == "qtapc" || a == "qtapd") {  // the Quests tab: the tap point packed as x << 32 | y, relative to its area
+        // the areas' corners: qtap the tabs and the list (from the left), qtapc the tabs' right part, qtapd Track
+        const int ox = a == "qtap" ? 0 : ffr::kQuestTextX, oy = a == "qtapd" ? ffr::kQuestTrackY : ffr::kQuestCatY;
+        const int x = int(int32_t(uint64_t(arg) >> 32)) + ox, y = int(int32_t(uint64_t(arg) & 0xffffffffu)) + oy;
         const ffr::QuestsTap t = ffr::QuestsHit(in->state, v, x, y);
         const auto quests = ffr::QuestsOf(in->state, v.quest_cat);
         switch (t.kind) {
@@ -1174,9 +1969,77 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
             return EDEN_DSMOD_FALSE;
         }
         ++in->map_serial;
-    } else if (a == "scroll") {
-        const int n = ffr::ListCount(in->state, v), rows = ffr::ListRows(v);
-        int& first = v.tab == ffr::kTabQuests ? v.quest_scroll : v.item_cat == 1 ? v.eq_scroll : v.item_scroll;
+    } else if (a == "dearlier") {  // a strip of the Logs window (the host names it): its first is Earlier, while lines come before
+        int first = 0;
+        {
+            std::lock_guard<std::mutex> lk(in->ddoc.mu);
+            first = in->ddoc.d ? in->ddoc.d->first : 0;  // (as laid out: past the strips, its oldest lines may be left out)
+        }
+        if (v.tab != ffr::kTabDialog || arg != 0 || first <= 0) return EDEN_DSMOD_FALSE;
+        v.dialog_first = std::max(0, first - ffr::kTalkWindow + ffr::kTalkOverlap);
+        ++in->dialog_reset;  // (the earlier window from its top: a touch on the list holds off the host's follow)
+        FillDialog(in, in->state);
+        Play(in, kSndCursor);
+    } else if (a == "dlatest") {  // always: the reader may have left the foot by hand, which the module cannot see
+        if (v.tab != ffr::kTabDialog) return EDEN_DSMOD_FALSE;
+        DialogLatest(in);
+        FillDialog(in, in->state);
+        Play(in, kSndCursor);
+    } else if (a == "drow") {  // a row of the Bestiary's list (the host names it): an entry is chosen (again: none), a header folds
+        const auto rows = ffr::DexList(in->state, v);
+        if (v.tab != ffr::kTabBestiary || arg < 0 || arg >= int64_t(rows.size())) return EDEN_DSMOD_FALSE;
+        const ffr::BestiaryEntry& e = in->state.bestiary[size_t(rows[size_t(arg)].entry)];
+        if (rows[size_t(arg)].header) {  // its group folded to it, or unfolded
+            const auto at = std::find(v.dex_folded.begin(), v.dex_folded.end(), e.race.value);
+            if (at == v.dex_folded.end()) v.dex_folded.push_back(e.race.value);
+            else v.dex_folded.erase(at);
+            Play(in, kSndCursor);
+        } else {
+            v.dex_sel = v.dex_sel == e.id ? -1 : e.id;
+            Play(in, v.dex_sel < 0 ? kSndCancel : kSndCursor);
+        }
+    } else if (a == "dsort") {  // a tab of the Bestiary's sorts: its sort (the shown one again: the other way), the list at once, from its top
+        if (v.tab != ffr::kTabBestiary || arg < 0 || arg >= ffr::kDexSortCount) return EDEN_DSMOD_FALSE;
+        v.dex_reverse = arg == v.dex_sort && !v.dex_reverse;
+        v.dex_sort = int(arg);
+        ++in->dex_reset;  // (the list from its top)
+        in->state.bestiary = ffr::DexOrder(ffr::MergeBestiary(in->dex.entries, in->state), v, Words(in));
+        Play(in, kSndCursor);
+    } else if (a == "drail") {  // a cell of the Bestiary's rail: the list to its group's header, the cell lit
+        const auto races = ffr::DexRaces(in->state, v);
+        if (v.tab != ffr::kTabBestiary || arg < 0 || arg >= int64_t(races.size())) return EDEN_DSMOD_FALSE;
+        v.dex_rail = races[size_t(arg)].value;
+        v.dex_folded.erase(std::remove(v.dex_folded.begin(), v.dex_folded.end(), v.dex_rail), v.dex_folded.end());  // (unfolded)
+        const auto rows = ffr::DexList(in->state, v);
+        for (int i = 0; i < int(rows.size()); ++i)
+            if (rows[size_t(i)].header && in->state.bestiary[size_t(rows[size_t(i)].entry)].race.value == v.dex_rail) {
+                JumpDex(in, i);
+                break;
+            }
+        Play(in, kSndCursor);
+    } else if (a == "draces") {  // Races: the Bestiary's groups and their rail, or one list in the sort's order; the list from its top
+        if (v.tab != ffr::kTabBestiary) return EDEN_DSMOD_FALSE;
+        v.dex_races = !v.dex_races;
+        ++in->dex_reset;
+        in->state.bestiary = ffr::DexOrder(ffr::MergeBestiary(in->dex.entries, in->state), v, Words(in));
+        Play(in, kSndCursor);
+    } else if (a == "dfilter") {  // a filter of the Bestiary (0 Boss, 1 Here): on or off, the list from its top
+        const bool here_off = arg == 1 && !ffr::DexHereKnown(in->state) && !(v.dex_filters & ffr::kDexHere);
+        if (v.tab != ffr::kTabBestiary || arg < 0 || arg > 1 || here_off) return EDEN_DSMOD_FALSE;
+        v.dex_filters ^= 1 << arg;
+        ++in->dex_reset;
+        // the choice stays on a monster still shown, else goes to the first one shown
+        const auto& dex = in->state.bestiary;
+        const auto chosen = std::find_if(dex.begin(), dex.end(), [&](const ffr::BestiaryEntry& e) { return e.id == v.dex_sel; });
+        if (chosen != dex.end() && ffr::DexHiding(*chosen, in->state, v.dex_filters)) {
+            const auto first = std::find_if(dex.begin(), dex.end(), [&](const ffr::BestiaryEntry& e) { return !ffr::DexHiding(e, in->state, v.dex_filters); });
+            v.dex_sel = first == dex.end() ? -1 : first->id;
+        }
+        Play(in, kSndCursor);
+    } else if (a == "scroll") {  // the Quests' list (the host scrolls the Bestiary's and the Items')
+        if (v.tab != ffr::kTabQuests) return EDEN_DSMOD_FALSE;
+        const int n = int(ffr::QuestsOf(in->state, v.quest_cat).size()), rows = ffr::kQuestRows;
+        int& first = v.quest_scroll;
         const int s = std::max(0, std::min(first + int(arg) * (rows - 1), n - rows));
         if (s == first) return EDEN_DSMOD_FALSE;
         first = s;
@@ -1191,32 +2054,114 @@ constexpr ffr::Rgba kGold = ffr::C(0xFFE6C36B), kBlue = ffr::C(0xFF5AA8F0);  // 
 
 // The map's pictures: the area's capture in the game's map tone, an island padded into its marker square, a UI texture as is,
 // the objectives and their arrows, and the zoom buttons.
+// The chosen quest's detail picture, remade when what it shows changes (assets.mu held: the page is being composed)
+void MakeQuestDoc(Instance* in, const ffr::GameState& s, const ffr::View& v, const ffr::Art& a, bool art) {
+    const ffr::Quest* q = nullptr;
+    if (v.tab == ffr::kTabQuests) {
+        const auto list = ffr::QuestsOf(s, v.quest_cat);
+        if (v.quest_sel >= 0 && v.quest_sel < int(list.size())) q = list[size_t(v.quest_sel)];
+    }
+    uint64_t sig = 0;
+    if (q) {
+        sig = 1469598103934665603ull;
+        auto mix = [&](const std::string& t) { for (unsigned char ch : t) sig = (sig ^ ch) * 1099511628211ull; sig = (sig ^ 0xff) * 1099511628211ull; };
+        mix(std::to_string(q->id)), mix(q->name), mix(q->subtitle), mix(q->place), mix(q->desc), mix(art ? "a" : "-");
+        for (auto& l : q->log) mix(l);
+    }
+    {
+        std::lock_guard<std::mutex> lk(in->qdoc.mu);
+        if (sig == in->qdoc.sig) return;
+    }
+    int text_h = 0;
+    ffr::Canvas c = q ? ffr::QuestDoc(*q, a, &text_h) : ffr::Canvas(1, 1);
+    std::lock_guard<std::mutex> lk(in->qdoc.mu);
+    in->qdoc.sig = sig, in->qdoc.quest = q ? q->id : -1, ++in->qdoc.serial;
+    in->qdoc.text_h = q ? text_h : 0, in->qdoc.w = c.w(), in->qdoc.h = q ? c.h() : 0;
+    in->qdoc.px = q ? c.pixels() : std::vector<uint8_t>();
+}
+
+// The Logs window's picture, laid out again when what it shows changes (assets.mu held: the page is being composed)
+void MakeDialogDoc(Instance* in, const ffr::GameState& s, const ffr::View& v, const ffr::Art& a) {
+    uint64_t sig = 0;
+    if (v.tab == ffr::kTabDialog && s.dialog_total) {
+        sig = 1469598103934665603ull;
+        auto mix = [&](const std::string& t) { for (unsigned char ch : t) sig = (sig ^ ch) * 1099511628211ull; sig = (sig ^ 0xff) * 1099511628211ull; };
+        mix(std::to_string(s.dialog_first)), mix(std::to_string(s.dialog_total));
+        for (const auto& l : s.dialog) mix(l.speaker), mix(l.text);
+    }
+    {
+        std::lock_guard<std::mutex> lk(in->ddoc.mu);
+        if (sig == in->ddoc.sig) return;
+    }
+    auto d = sig ? std::make_shared<const ffr::DialogLayout>(ffr::DialogDoc(s, a)) : nullptr;
+    std::lock_guard<std::mutex> lk(in->ddoc.mu);
+    in->ddoc.sig = sig, in->ddoc.d = std::move(d), ++in->ddoc.serial;
+}
+
 bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodImageSink sink) {
     auto send = [&](const ffr::Canvas& c) { sink(receiver, uint32_t(c.w()), uint32_t(c.h()), c.pixels().data(), c.pixels().size()); return true; };
     auto img = [&](const std::string& path) { return in->assets.Image(path); };
+    if (k.rfind("dl:", 0) == 0) {  // dl:<serial>:<strip>: a strip of the Logs window's picture
+        unsigned serial = 0, strip = 0;
+        if (std::sscanf(k.c_str() + 3, "%u:%u", &serial, &strip) != 2) return false;
+        std::shared_ptr<const ffr::DialogLayout> d;
+        {
+            std::lock_guard<std::mutex> lk(in->ddoc.mu);
+            if (int(serial) == in->ddoc.serial) d = in->ddoc.d;
+        }
+        if (!d || int(strip) * ffr::kDialogStripH >= d->h) return false;
+        return send(ffr::DialogStrip(*d, int(strip), PageArt(in)));
+    }
+    if (k.rfind("qtext:", 0) == 0) {  // qtext:<serial>:<strip>: a strip of the quest's detail picture
+        unsigned serial = 0, strip = 0;
+        if (std::sscanf(k.c_str() + 6, "%u:%u", &serial, &strip) != 2) return false;
+        std::lock_guard<std::mutex> lk(in->qdoc.mu);
+        const auto& d = in->qdoc;
+        if (int(serial) != d.serial || int(strip + 1) * ffr::kQuestStripH > d.h) return false;
+        const size_t row = size_t(d.w) * 4, at = size_t(strip) * ffr::kQuestStripH * row;
+        sink(receiver, uint32_t(d.w), uint32_t(ffr::kQuestStripH), d.px.data() + at, row * ffr::kQuestStripH);
+        return true;
+    }
     if (k.rfind("ui:", 0) == 0) {
         const ffr::Image* im = img("FFRS/Content/UI/Textures/" + k.substr(3) + ".uasset");
         if (!im) return false;
         sink(receiver, uint32_t(im->w), uint32_t(im->h), im->rgba.data(), im->rgba.size());
         return true;
     }
-    if (k.rfind("cap:", 0) == 0) {
-        const ffr::Image* im = img(k.substr(4));
-        if (!im) return false;
-        // The capture in the middle square, transparent around it: the menu art ("bg:map") sits fixed behind the widget, so only
-        // the map moves when it follows the player
-        const int n = 1024, pad = int(std::lround(double(n) * kTownPad / kTownN)), w = n + 2 * pad;
-        ffr::Canvas c(w, n);
-        c.Blit(*im, pad, 0, n, n, 0.95f, ffr::C(0xFFC4D4DE));
+    if (k == "dot") {  // a person to talk to: the game's dot (12 of its 64-px icon square, white at 0.8), a faint rim to read on any map
+        ffr::Canvas c(64, 64);
+        c.Disc(32, 32, 7.2f, ffr::C(0x70000000));
+        c.Disc(32, 32, 6.f, ffr::C(0xCCFFFFFF));
         return send(c);
     }
-    if (k.rfind("bg:", 0) == 0) {  // bg:<w>x<h>: the game's menu art (cover, aspect kept) at a widget's size, darkened so the map reads first
-        int w = 0, h = 0;
-        if (std::sscanf(k.c_str() + 3, "%dx%d", &w, &h) != 2 || w < 16 || h < 16 || w > 2048 || h > 2048) return false;
-        ffr::Canvas c(w, h);
-        c.Clear(ffr::C(0xFF0A131B));
-        if (const ffr::Image* bg = img("FFRS/Content/UI/MainMenu/Common/BG/Textures/T_MenuBG001.uasset")) c.BlitFit(*bg, 0, 0, w, h, 1.f, true);
-        c.Fill(0, 0, w, h, ffr::C(0xB0000000));
+    if (k.rfind("caps:", 0) == 0) {
+        // A town's or dungeon's areas in the middle square, transparent around it (the common background sits fixed behind the
+        // widget, so only the map moves when it follows the player): each capture in the land colour of the game's minimap
+        // (DA_MapLandProperty.DefaultProperty, linear 0.13 0.099 0.041) times its clarity, in the game's order
+        std::pair<int, std::vector<MapFrame::Cap>> e;
+        {
+            std::lock_guard<std::mutex> lk(in->caps_mu);
+            auto it = in->caps.find(k);
+            if (it == in->caps.end()) return false;
+            e = it->second;
+        }
+        const int n = std::clamp(e.first, 256, 2048), pad = int(std::lround(double(n) * kTownPad / kTownN)), w = n + 2 * pad;
+        ffr::Canvas c(w, n);
+        auto srgb = [](double lin) {
+            lin = std::clamp(lin, 0.0, 1.0);
+            const double v = lin <= 0.0031308 ? 12.92 * lin : 1.055 * std::pow(lin, 1 / 2.4) - 0.055;
+            return uint8_t(std::lround(v * 255));
+        };
+        bool any = false;
+        for (auto& l : e.second) {
+            const ffr::Image* im = img(l.tex);
+            if (!im) continue;
+            any = true;
+            const ffr::Rgba tint{srgb(0.13 * l.shade), srgb(0.099 * l.shade), srgb(0.041 * l.shade), 255};
+            const int x = pad + int(std::lround(l.x0 * n)), y = int(std::lround(l.y0 * n)), d = std::max(1, int(std::lround(l.w * n)));
+            c.Blit(*im, x, y, d, d, l.alpha, tint);
+        }
+        if (!any) return false;
         return send(c);
     }
     if (k.rfind("isl:", 0) == 0) {  // isl:<picture size>:<fraction of the marker square>:<texture>
@@ -1231,19 +2176,165 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         c.Blit(*im, (n - d) / 2, (n - d) / 2, d, d);
         return send(c);
     }
+    if (k.rfind("wt:", 0) == 0) {  // wt:<gen>:<level>:<tx>:<ty>: a detail tile of the world map (kTilePx), its islands smoothed
+        unsigned long long gen = 0;
+        int lv = 0, tx = 0, ty = 0;
+        if (std::sscanf(k.c_str() + 3, "%llu:%d:%d:%d", &gen, &lv, &tx, &ty) != 4 || lv < kTileLv0 || lv >= kTileLv0 + kTileLevels) return false;
+        std::vector<MapFrame::Isl> isl;
+        {
+            std::lock_guard<std::mutex> tk(in->tiles.mu);
+            if (gen != in->tiles.gen) return false;
+            isl = in->tiles.isl;
+        }
+        const double size = kWorldN / double(1 << lv), scale = kTilePx / size, x0 = tx * size, ytop = (ty + 1) * size;
+        ffr::Canvas c(kTilePx, kTilePx);
+        for (auto& b : isl) {
+            const double h = b.side / 2;
+            if (b.cx + h <= x0 || b.cx - h >= x0 + size || b.cy + h <= ytop - size || b.cy - h >= ytop) continue;
+            const ffr::Image* im = img(b.tex);
+            if (!im) continue;
+            // the tile's pixel grid is the world's at this level (x0 * scale is a whole number of tiles), so neighbours meet exactly
+            const long long ax = std::llround(b.cx * scale - h * scale), ay = std::llround((kWorldN - b.cy) * scale - h * scale);
+            const int dx = int(ax - std::llround(x0 * scale)), dy = int(ay - std::llround((kWorldN - ytop) * scale));
+            const int d = std::max(1, int(std::llround(b.side * scale)));
+            // Drawn much smaller than the capture, a bilinear blit would skip texels and shimmer: halve it first (2x2 boxes) until
+            // it is less than twice the size drawn
+            auto& mips = in->tiles.mips[b.tex];
+            const ffr::Image* src = im;
+            for (size_t m = 0; src->w >= 2 * d && src->w >= 4; ++m) {
+                if (mips.size() <= m) {
+                    if (in->tiles.mips.size() > 32) break;  // (bounded: a handful of islands)
+                    const ffr::Image& a = *src;
+                    ffr::Image hlf;
+                    hlf.w = a.w / 2, hlf.h = a.h / 2, hlf.rgba.resize(size_t(hlf.w) * hlf.h * 4);
+                    for (int y = 0; y < hlf.h; ++y)
+                        for (int x = 0; x < hlf.w; ++x) {
+                            const uint8_t* q[4] = {&a.rgba[(size_t(2 * y) * a.w + 2 * x) * 4], &a.rgba[(size_t(2 * y) * a.w + 2 * x + 1) * 4],
+                                                   &a.rgba[(size_t(2 * y + 1) * a.w + 2 * x) * 4], &a.rgba[(size_t(2 * y + 1) * a.w + 2 * x + 1) * 4]};
+                            uint8_t* o = &hlf.rgba[(size_t(y) * hlf.w + x) * 4];
+                            const int as = q[0][3] + q[1][3] + q[2][3] + q[3][3];
+                            for (int ch = 0; ch < 3; ++ch)  // (alpha-weighted, so the sea's transparent texels do not darken the coast)
+                                o[ch] = as ? uint8_t((q[0][ch] * q[0][3] + q[1][ch] * q[1][3] + q[2][ch] * q[2][3] + q[3][ch] * q[3][3]) / as) : 0;
+                            o[3] = uint8_t(as / 4);
+                        }
+                    mips.push_back(std::move(hlf));
+                }
+                src = &mips[m];
+            }
+            c.Blit(*src, dx, dy, d, d);
+        }
+        {
+            std::lock_guard<std::mutex> tk(in->tiles.mu);
+            if (gen == in->tiles.gen) in->tiles.made.insert(k);
+        }
+        return send(c);
+    }
+    if (k.rfind("alt:", 0) == 0 && k.size() > 6) {  // alt:<u|d>:<key>: that marker with the game's arrow up or down on it
+        std::vector<uint8_t> px;
+        uint32_t w = 0, h = 0;
+        struct Cap { std::vector<uint8_t>* px; uint32_t *w, *h; } cap{&px, &w, &h};
+        auto grab = [](void* r, uint32_t iw, uint32_t ih, const uint8_t* data, size_t n) {
+            auto* c = static_cast<Cap*>(r);
+            c->px->assign(data, data + n), *c->w = iw, *c->h = ih;
+        };
+        if (!MapPicture(in, k.substr(6), &cap, grab) || !w || !h || px.size() != size_t(w) * h * 4)
+            return false;
+        ffr::Canvas c{int(w), int(h)};
+        c.CopyFrom(px);
+        // (an objective is drawn at 54 px, three quarters of the others' 72: its arrow grows by as much to keep its size on screen)
+        const float share = k.compare(6, 4, "goal") == 0 ? 0.46f / 0.75f : 0.46f;
+        const int s = int(std::min(w, h) * share), x = int(w) - s, y = 0;
+        c.Disc(x + s / 2.f, y + s / 2.f, s * 0.5f, ffr::C(0xA0000000));
+        if (const ffr::Image* a = img(std::string("FFRS/Content/UI/Textures/Icon/Menu/Icon_quest_") + (k[4] == 'u' ? "up" : "down") + ".uasset"))
+            c.Blit(*a, x, y, s, s);
+        return send(c);
+    }
+    if (k.rfind("area:", 0) == 0) {  // area:<fraction of the square>: a circle the world map draws around a spot, as the game's
+        const float frac = std::clamp(float(std::atof(k.c_str() + 5)), 0.02f, 1.f);
+        const int n = kAreaPx;
+        const float r = std::max(3.f, frac * n / 2 - 3);
+        const ffr::Rgba ring = ffr::C(0xFFF5CE3E), fill = ffr::C(0x7BFFEFA6);  // a yellow ring over a light yellow wash
+        std::vector<uint8_t> px(size_t(n) * n * 4, 0);
+        const float lo = n / 2.f - r - 3, hi = n / 2.f + r + 3;
+        for (int j = std::max(0, int(lo)); j < std::min(n, int(hi) + 1); ++j)
+            for (int i = std::max(0, int(lo)); i < std::min(n, int(hi) + 1); ++i) {
+                const float d = std::hypot(i + .5f - n / 2.f, j + .5f - n / 2.f);
+                const float in_c = std::clamp(r - d + .5f, 0.f, 1.f);           // inside the circle
+                const float edge = std::clamp(1.6f - std::fabs(d - (r - 1.2f)), 0.f, 1.f);  // the ring, about 3 px
+                const float fa = fill.a / 255.f * in_c, ea = edge;
+                const float a = ea + fa * (1 - ea);
+                if (a <= 0.004f) continue;
+                uint8_t* p = &px[(size_t(j) * n + i) * 4];
+                auto mix = [&](uint8_t e, uint8_t f2) { return uint8_t((e * ea + f2 * fa * (1 - ea)) / a + .5f); };
+                p[0] = mix(ring.r, fill.r), p[1] = mix(ring.g, fill.g), p[2] = mix(ring.b, fill.b), p[3] = uint8_t(a * 255 + .5f);
+            }
+        ffr::Canvas c(n, n);
+        c.CopyFrom(px);
+        return send(c);
+    }
+    if (k.rfind("pulse:", 0) == 0) {  // pulse:<RRGGBB>: the encounter sensor's ring at its full size (the host grows and fades it)
+        unsigned rgb = 0;
+        if (std::sscanf(k.c_str() + 6, "%6x", &rgb) != 1) return false;
+        const int n = kPulsePx;
+        const float r = n / 2.f - 10;  // the ring near the edge, with room for its glow
+        const float cr = float(rgb >> 16), cg = float((rgb >> 8) & 0xFF), cb = float(rgb & 0xFF);
+        std::vector<uint8_t> px(size_t(n) * n * 4, 0);
+        for (int j = 0; j < n; ++j)
+            for (int i = 0; i < n; ++i) {
+                const float d = std::hypot(i + .5f - n / 2.f, j + .5f - n / 2.f);
+                const float core = std::exp(-((d - r) * (d - r)) / (2 * 2.2f * 2.2f));   // a crisp ring
+                const float glow = 0.45f * std::exp(-((d - r) * (d - r)) / (2 * 7.f * 7.f));  // its soft halo
+                const float fill = d < r ? 0.16f * std::pow(d / r, 2.f) : 0;            // a faint wash, brightest at the ring
+                const float a = std::clamp(core + glow + fill, 0.f, 1.f);
+                if (a <= 0.004f) continue;
+                uint8_t* p = &px[(size_t(j) * n + i) * 4];
+                // the ring's middle whitened a little, so it reads as light over the map
+                const float w = 0.35f * core;
+                p[0] = uint8_t(cr + (255 - cr) * w), p[1] = uint8_t(cg + (255 - cg) * w), p[2] = uint8_t(cb + (255 - cb) * w);
+                p[3] = uint8_t(a * 255 + .5f);
+            }
+        ffr::Canvas c(n, n);
+        c.CopyFrom(px);
+        return send(c);
+    }
     if (k.rfind("btn:", 0) == 0) {  // a round map button: zoom in, zoom out
         ffr::Canvas c(96, 96);
-        c.Disc(48, 48, 44, ffr::C(0xFF5EC4E6));
-        c.Disc(48, 48, 41, ffr::C(0xF0101E28));
+        const bool gray = k.rfind("btn:hud_auto", 0) == 0;
+        c.Disc(48, 48, 44, gray ? ffr::C(0xFFACACAC) : ffr::C(0xFF5EC4E6));
+        c.Disc(48, 48, 41, gray ? ffr::C(0xF01B1B1B) : ffr::C(0xF0101E28));
         const ffr::Rgba ink = ffr::C(0xFFF2F5F7);
         const std::string b = k.substr(4);
         if (b == "in" || b == "out") c.Fill(28, 45, 40, 6, ink);
         if (b == "in") c.Fill(45, 28, 6, 40, ink);
-        if (b == "home") {
-            c.Disc(48, 48, 20, ink);
+        if (b == "home" || b == "home_on") {
+            // home_on: the map follows the player (a gold rim, the sight lit); home: they looked away (a dim sight to tap back)
+            const bool on = b == "home_on";
+            const ffr::Rgba sight = on ? ffr::C(0xFFFFE7A0) : ffr::C(0xFF8A99A6), dot = on ? ffr::C(0xFFE6C36B) : ffr::C(0xFF5A6875);
+            if (on) {
+                c.Disc(48, 48, 44, ffr::C(0xFFE6C36B));
+                c.Disc(48, 48, 41, ffr::C(0xF0182A36));
+            }
+            c.Disc(48, 48, 20, sight);
             c.Disc(48, 48, 15, ffr::C(0xF0101E28));
-            c.Disc(48, 48, 7, ffr::C(0xFFE6C36B));
-            c.Fill(46, 18, 4, 12, ink), c.Fill(46, 66, 4, 12, ink), c.Fill(18, 46, 12, 4, ink), c.Fill(66, 46, 12, 4, ink);
+            c.Disc(48, 48, 7, dot);
+            c.Fill(46, 18, 4, 12, sight), c.Fill(46, 66, 4, 12, sight), c.Fill(18, 46, 12, 4, sight), c.Fill(66, 46, 12, 4, sight);
+        }
+        if (b.rfind("hud", 0) == 0) {  // the game's minimap: hud (shown), hud_off (hidden: struck through), hud_na (no field HUD);
+            // ":dim": the switch can't be pressed now (a menu, a talk, a battle): dimmed, as it stands
+            const bool dim = b.size() > 4 && b.compare(b.size() - 4, 4, ":dim") == 0;
+            const bool automatic = b.rfind("hud_auto", 0) == 0;
+            const bool off = b.rfind("hud_off", 0) == 0 || b.rfind("hud_auto_off", 0) == 0, na = b.rfind("hud_na", 0) == 0 || dim;
+            const ffr::Rgba fg = automatic ? ffr::C(0xFFA0A0A0) : na ? ffr::C(0xFF6A7884) : ink, bgc = ffr::C(0xF0101E28);
+            const ffr::Rgba face = automatic ? ffr::C(0xFF383838) : ffr::C(0xFF1E3A4C);
+            c.Disc(48, 48, 24, fg);  // a round minimap with the player's arrow in it
+            c.Disc(48, 48, 20, face);
+            c.Triangle(48, 34, 39, 58, 57, 58, automatic ? ffr::C(0xFFDDDDDD) : na ? fg : ffr::C(0xFFE6C36B));
+            c.Triangle(48, 52, 41, 58, 55, 58, face);
+            if (off)  // a stroke from the upper left to the lower right, on a dark edge so it reads over the icon
+                for (int i = -3; i <= 3; ++i) {
+                    const float w = std::abs(i) == 3 ? 0.f : 1.f;
+                    c.Triangle(24 + i, 22 - i, 74 + i, 72 - i, 72 + i, 74 - i, w ? ffr::C(0xFFFF6B5E) : bgc);
+                }
         }
         return send(c);
     }
@@ -1255,21 +2346,55 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         c.Fill(int(cx - r * 0.12f), int(cy - r * 0.5f), int(r * 0.24f) + 1, int(r * 0.55f), ffr::C(0xFFF2F5F7));
         c.Fill(int(cx - r * 0.12f), int(cy + r * 0.18f), int(r * 0.24f) + 1, int(r * 0.24f) + 1, ffr::C(0xFFF2F5F7));
     };
-    if (k == "goal" || k == "goal:side" || k == "goal:both") {  // an objective: the game's quest map icon on a gold (side quests: blue) badge
+    // The quest icons the game's own minimap shows over a quest's NPC (DT_QuestIcon: UI.Common.Quest.Icon.Main, .Sub, .Sub.Preferred,
+    // .Sub.Available)
+    auto quest_icon = [&](char kind) -> const ffr::Image* {
+        const char* n = kind == 'm' ? "ICON_Menu_MainStory" : kind == 'p' ? "ICON_Menu_PriorityStory" : kind == 'a' ? "ICON_Menu_NoOrderStory" : "ICON_Menu_SubStory";
+        return img(std::string("FFRS/Content/UI/Textures/Icon/Menu/") + n + ".uasset");
+    };
+    if (k == "goal" || k == "goal:side" || k == "goal:both" || k == "goal:pref" || k == "goal:avail") {  // the game's quest icon as it draws it
         ffr::Canvas c(128, 128);
-        const bool both = k == "goal:both";
+        const bool both = k == "goal:both", main = k == "goal" || both;
+        const ffr::Image* ic = quest_icon(main ? 'm' : k == "goal:pref" ? 'p' : k == "goal:avail" ? 'a' : 's');
+        if (ic) {
+            if (main)  // the story's ripple (MI_MainQuestRipples): a soft gold glow around it
+                for (int r = 62; r >= 44; r -= 6) c.Disc(64, 64, float(r), ffr::C(0x1CE6C36B));
+            c.Blit(*ic, 16, 16, 96, 96);  // (the game's icon has its own dark edge: drawn as it is)
+            if (both)
+                if (const ffr::Image* side = quest_icon('s')) c.Blit(*side, 76, 76, 52, 52);
+            return send(c);
+        }
+        // (without the game's icon: the earlier badge)
         const float r = both ? 46.f : 54.f, cx = both ? 56.f : 64.f;
         c.Disc(cx, cx, r + 6, ffr::C(0x60000000));
-        c.Disc(cx, cx, r, k == "goal:side" ? kBlue : kGold);
+        c.Disc(cx, cx, r, main ? kGold : kBlue);
         c.Disc(cx, cx, r - 7, ffr::C(0xF0182C3A));
         const int is = int(r * 1.48f);
-        if (const ffr::Image* ic = img("FFRS/Content/UI/Textures/Icon/MAP/ICON_MAP_L_Check.uasset")) c.Blit(*ic, int(cx) - is / 2, int(cx) - is / 2, is, is);
-        else c.Fill(int(cx) - 6, int(cx) - 30, 12, 40, ffr::C(0xFFF2F5F7)), c.Fill(int(cx) - 6, int(cx) + 18, 12, 12, ffr::C(0xFFF2F5F7));
+        if (const ffr::Image* ck = img("FFRS/Content/UI/Textures/Icon/MAP/ICON_MAP_L_Check.uasset")) c.Blit(*ck, int(cx) - is / 2, int(cx) - is / 2, is, is);
         if (both) side_badge(c, 100, 100, 22);
         return send(c);
     }
-    if (k.rfind("arrow:", 0) == 0 && k.size() >= 9) {  // arrow:<m|s|b (main, side, both)>:<15 degree step, 0 = right, clockwise>
-        const ffr::Rgba col = k[6] == 's' ? kBlue : kGold;
+    if (k.rfind("cur:", 0) == 0 && k.size() >= 5) {  // cur:<0 free | 1 on a place>: the world map's cursor (a 120 px square)
+        ffr::Canvas c(120, 120);
+        const bool on = k[4] == '1';
+        const ffr::Rgba col = on ? kGold : ffr::C(0xFF5EC4E6), shade = ffr::C(0x90000000);
+        const float r = on ? 38.f : 22.f;  // on a place: around its pin (60 px)
+        c.Ring(60, 60, r - 3.5f, r + 3.5f, shade);
+        c.Ring(60, 60, r - 2.f, r + 2.f, col);
+        for (int q = 0; q < 4; ++q) {  // four ticks pointing in, as a sight
+            const double a = q * M_PI / 2 + (on ? M_PI / 4 : 0), ux = std::cos(a), uy = std::sin(a);
+            const float o = r + (on ? 16.f : 18.f), in_ = r + 4.f, w = on ? 9.f : 7.f;
+            c.Triangle(float(60 + ux * (o + 2)) - float(uy) * (w + 2), float(60 + uy * (o + 2)) + float(ux) * (w + 2),
+                       float(60 + ux * (o + 2)) + float(uy) * (w + 2), float(60 + uy * (o + 2)) - float(ux) * (w + 2),
+                       float(60 + ux * (in_ - 2)), float(60 + uy * (in_ - 2)), shade);
+            c.Triangle(float(60 + ux * o) - float(uy) * w, float(60 + uy * o) + float(ux) * w, float(60 + ux * o) + float(uy) * w,
+                       float(60 + uy * o) - float(ux) * w, float(60 + ux * in_), float(60 + uy * in_), col);
+        }
+        if (!on) c.Disc(60, 60, 5.f, shade), c.Disc(60, 60, 3.5f, col);
+        return send(c);
+    }
+    if (k.rfind("arrow:", 0) == 0 && k.size() >= 9) {  // arrow:<m|s|p|b (main, side, tracked side, both)>:<15 degree step, 0 = right, clockwise>
+        const ffr::Rgba col = k[6] == 's' || k[6] == 'p' ? kBlue : kGold;
         const double rad = std::atoi(k.c_str() + 8) * 15 * M_PI / 180, ux = std::cos(rad), uy = std::sin(rad);
         ffr::Canvas c(128, 128);
         auto tri = [&](double tip, double back, double half, ffr::Rgba cc) {  // a point toward the objective
@@ -1281,7 +2406,8 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         c.Disc(64, 64, 34, ffr::C(0x70000000));
         c.Disc(64, 64, 31, col);
         c.Disc(64, 64, 26, ffr::C(0xF0182C3A));
-        if (const ffr::Image* ic = img("FFRS/Content/UI/Textures/Icon/MAP/ICON_MAP_L_Check.uasset")) c.Blit(*ic, 38, 38, 52, 52);
+        if (const ffr::Image* qi = quest_icon(k[6] == 'b' ? 'm' : k[6])) c.Blit(*qi, 36, 36, 56, 56);  // the game's quest icon inside
+        else if (const ffr::Image* ic = img("FFRS/Content/UI/Textures/Icon/MAP/ICON_MAP_L_Check.uasset")) c.Blit(*ic, 38, 38, 52, 52);
         else c.Fill(60, 46, 8, 22, ffr::C(0xFFF2F5F7)), c.Fill(60, 72, 8, 8, ffr::C(0xFFF2F5F7));
         if (k[6] == 'b') side_badge(c, 64 - float(ux) * 30 + float(uy) * 22, 64 - float(uy) * 30 - float(ux) * 22, 15);  // behind, off to one side
         return send(c);
@@ -1304,7 +2430,8 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
     auto upto = [](const std::string& v) { const size_t c = v.find(':'); return c == std::string::npos ? v : v.substr(0, c); };
     // the game's map icon for a kind of place: c a dungeon (its cave), s a shrine, t a town
     auto place_icon = [&](char ic) {
-        return img(std::string("FFRS/Content/UI/Textures/Icon/MAP/ICON_MAP_L_") + (ic == 'c' ? "Cave" : ic == 's' ? "Shrine" : "Town") + ".uasset");
+        return img(std::string("FFRS/Content/UI/Textures/Icon/MAP/ICON_MAP_L_") +
+                   (ic == 'c' ? "Cave" : ic == 's' ? "Shrine" : ic == 'o' ? "ColosseumRank" : "Town") + ".uasset");
     };
     if (k.rfind("lm:", 0) == 0 && k.size() >= 5) {  // lm:<h here | t can travel | d cannot><1 selected><icon>
         const char st = k[3];
@@ -1318,6 +2445,20 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         c.Disc(56, 56, 36, st == 'd' ? ffr::C(0xFF1A2630) : kNavy);
         if (const ffr::Image* ic = place_icon(icon)) c.Blit(*ic, 22, 22, 68, 68, st == 'd' ? 0.45f : 1.f);
         else c.Disc(56, 56, 14, ring);
+        return send(c);
+    }
+    if (k.rfind("lmn:", 0) == 0 && k.size() > 6) {  // lmn:<h | t | d>:<name>: a place's name tag, under its pin (centred)
+        const char st = k[4];
+        const std::string name = k.substr(6);
+        const int n = 320;  // square (the host's markers are); the pin (60 px) sits at the centre, the tag just below it
+        ffr::Canvas c(n, n);
+        const ffr::Font& f = in->assets.bold;
+        const float px = 22, tw = std::min(float(n - 28), f.Measure(name, px));
+        const float w = tw + 24, h = 32, x = (n - w) / 2, y = n / 2 + 34;
+        const ffr::Rgba ink = st == 'h' ? kGold : st == 't' ? kInk : kDim;
+        pill(c, x - 2, y - 2, w + 4, h + 4, ffr::C(0x90000000));
+        pill(c, x, y, w, h, ffr::C(0xE0101E28));
+        c.Text(f, name, n / 2.f, y + 23, px, ink, ffr::Align::Center, float(n - 28));
         return send(c);
     }
     if (k.rfind("scope:", 0) == 0) {  // scope:<1 world shown | 0 the place>:<place name>: World > Village of Kol
@@ -1402,6 +2543,54 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         if (im) c.BlitFit(*im, 0, 0, w, h, 1.f, true);
         return send(c);
     }
+    if (k.rfind("drw:", 0) == 0 && k.size() > 6) {  // drw:<m monsters | l loot>:<map id>:<page serial>: a drawer's panel
+        ffr::GameState s;
+        {
+            std::lock_guard<std::mutex> lk(in->state_mu);
+            s = in->state;
+        }
+        const int map_id = std::atoi(k.c_str() + 6);
+        const ffr::Art a = PageArt(in);
+        return send(k[4] == 'm' ? ffr::MonsterDrawer(s, map_id, a) : ffr::LootDrawer(s, map_id, a));
+    }
+    if ((k.rfind("dmr:", 0) == 0 || k.rfind("dlr:", 0) == 0) && k.size() > 6) {  // dmr:<map>:<unit id>:<serial>, dlr:<map>:<item>:<serial>: a drawer's row
+        ffr::GameState s;
+        {
+            std::lock_guard<std::mutex> lk(in->state_mu);
+            s = in->state;
+        }
+        int map_id = 0, id = 0;
+        if (std::sscanf(k.c_str() + 4, "%d:%d", &map_id, &id) != 2) return false;
+        const ffr::Art a = PageArt(in);
+        if (k[1] == 'm') {
+            for (const ffr::BestiaryEntry* e : ffr::DrawerMonsters(s, map_id))
+                if (e->id == id) return send(ffr::MonsterDrawerRow(*e, s, a));
+            return false;
+        }
+        for (const ffr::LootRow& r : ffr::DrawerLoot(s, map_id))
+            if (r.item == id) return send(ffr::LootDrawerRow(r, s, a));
+        return false;
+    }
+    if (k.rfind("dx:", 0) == 0) return send(ffr::DexRowPicture(k, PageArt(in)));  // a row of the Bestiary's list
+    if (k.rfind("ir:", 0) == 0) {  // a row of the Items tab's open list, from the state its keys were made with
+        std::shared_ptr<const ffr::GameState> s;
+        {
+            std::lock_guard<std::mutex> lk(in->rows_mu);
+            s = in->rows_state;
+        }
+        return s && send(ffr::ItemRowPicture(k, *s, PageArt(in)));
+    }
+    if (k.rfind("rl:", 0) == 0) return send(ffr::RailPicture(k, PageArt(in)));    // a cell of its rail
+    if (k.rfind("tog:", 0) == 0 && k.size() == 7) {  // tog:<q|i>:<shown>: a map switch, Quests (the game's book) or Interactive (its shop), lit while its group shows
+        const bool q = k[4] == 'q';
+        const ffr::Image* icon = img(q ? "FFRS/Content/UI/Textures/Icon/Menu/ICON_Item_Book.uasset" : "FFRS/Content/UI/Textures/Icon/MAP/ICON_MAP_L_Shop.uasset");
+        return send(ffr::MapToggle(icon, q ? "Quests" : "Interactive", k[6] == '1', in->assets.bold));
+    }
+    if (k.rfind("dh:", 0) == 0 && k.size() >= 6) {  // dh:<m | l>:<open>: the game's icon of the Bestiary's tab, or the Items'
+        const bool monsters = k[3] == 'm';
+        return send(ffr::DrawerHandle(img(ffr::TabIcon(monsters ? ffr::kTabBestiary : ffr::kTabItems)), monsters, k[5] == '1'));
+    }
+    if (k.rfind("latest:", 0) == 0) return send(ffr::LatestButton(std::atoi(k.c_str() + 7), in->assets.bold));  // the Logs' Latest
     if (k == "blank") return send(ffr::Canvas(4, 4));  // transparent
     return false;
 }
@@ -1421,6 +2610,10 @@ EdenDsmodBool LoadImage(void* p, const EdenDsmodHostApi* host, const char* key, 
     try {
         std::lock_guard<std::mutex> alk(in->assets.mu);
         const bool art = in->assets.Ensure(host);
+        if (art && !in->assets.markup_logged) {
+            in->assets.markup_logged = true;
+            Log(host, EDEN_DSMOD_LOG_INFO, "text markup: " + (in->assets.markup.empty() ? std::string("none") : in->assets.markup));
+        }
         ffr::GameState s;
         ffr::View v;
         {
@@ -1430,29 +2623,25 @@ EdenDsmodBool LoadImage(void* p, const EdenDsmodHostApi* host, const char* key, 
         }
         for (auto& q : s.quests)  // names the game has not looked up yet: through its own localization files
             if (q.name.empty() && !q.name_src.empty()) {
-                const auto k = in->assets.quest_keys.find(q.name_ns + '\x1f' + q.name_src);
-                if (k == in->assets.quest_keys.end()) continue;
-                const auto t = in->assets.loc.find(q.name_ns + '\x1f' + k->second);
-                if (t != in->assets.loc.end()) q.name = t->second;
+                q.name = in->assets.English(q.name_ns, q.name_src);
             }
+        auto english = [&](ffr::TextRef& t) { if (t.text.empty() && !t.src.empty()) t.text = in->assets.English(t.ns, t.src); };
+        for (auto& [k, t] : s.libra_text) english(t);  // the Libra's labels and the enemies' texts, the same way
+        for (auto& e : s.enemies) {
+            english(e.name);
+            for (auto& t : e.traits) english(t);
+        }
         ffr::Canvas c(ffr::kW, ffr::kH);
         if (!art) {
-            static ffr::Font none;
-            c.Clear(ffr::C(0xFF0A131B));
+            ffr::Background(c);
             Log(host, EDEN_DSMOD_LOG_WARNING, "game files: " + in->assets.why);
             sink(receiver, uint32_t(c.w()), uint32_t(c.h()), c.pixels().data(), c.pixels().size());
             return EDEN_DSMOD_TRUE;
         }
-        ffr::Art a;
-        a.image = [&](const std::string& path) { return in->assets.Image(path); };
-        a.text = [&](const std::string& ns, const std::string& k) {
-            auto it = in->assets.loc.find(ns + '\x1f' + k);
-            return it == in->assets.loc.end() ? std::string() : it->second;
-        };
-        a.regular = &in->assets.regular;
-        a.bold = &in->assets.bold;
-        a.title = &in->assets.title;
+        const ffr::Art a = PageArt(in);
         ffr::ComposePage(c, s, v, a);
+        MakeQuestDoc(in, s, v, a, art);
+        MakeDialogDoc(in, s, v, a);
         sink(receiver, uint32_t(c.w()), uint32_t(c.h()), c.pixels().data(), c.pixels().size());
         return EDEN_DSMOD_TRUE;
     } catch (...) {
@@ -1475,7 +2664,6 @@ const EdenDsmodModuleApi kApi = {
 const EdenDsmodModuleExtensions kExt = {
     EDEN_DSMOD_EXT_VERSION, sizeof(EdenDsmodModuleExtensions), EDEN_DSMOD_EXT_HASH, Configure, OnAction, LoadImage,
 };
-
 } // namespace
 
 extern "C" __attribute__((visibility("default"))) const EdenDsmodModuleApi* eden_dsmod_get_module(uint32_t v, uint64_t h) {
