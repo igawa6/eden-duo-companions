@@ -73,6 +73,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 53 | [FINAL FANTASY III (Pixel Remaster)](#final-fantasy-i-v-pixel-remaster) | `01002E2014158000` | update v196608 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-iii-pixel-remaster-1.0.0) | ⭐<br><a href="https://github.com/SeverusQT"><img src="https://img.shields.io/badge/SeverusQT-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="SeverusQT"></a> |
 | 54 | [FINAL FANTASY IV (Pixel Remaster)](#final-fantasy-i-v-pixel-remaster) | `01004B301415A000` | update v262144 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-iv-pixel-remaster-1.0.0) | ⭐<br><a href="https://github.com/SeverusQT"><img src="https://img.shields.io/badge/SeverusQT-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="SeverusQT"></a> |
 | 55 | [FINAL FANTASY V (Pixel Remaster)](#final-fantasy-i-v-pixel-remaster) | `0100AA201415C000` | update v327680 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-v-pixel-remaster-1.0.0) | ⭐<br><a href="https://github.com/SeverusQT"><img src="https://img.shields.io/badge/SeverusQT-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="SeverusQT"></a> |
+| 56 | [Sonic Racing CrossWorlds](#sonic-racing-crossworlds) | `01006E001823C000` | 2.00 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/sonic-racing-crossworlds-1.0.0) | ⭐<br><a href="https://github.com/aaron4567891-prog"><img src="https://img.shields.io/badge/aaron4567891--prog-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="aaron4567891-prog"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1730,6 +1731,33 @@ One dashboard shared by the five games. The Field page puts the map and party si
 
 The companion ships no game art or text. The interface icons were drawn by hand by the author for this companion; the page uses the host's built-in font.
 Contributed by [SeverusQT](https://github.com/SeverusQT). Code: GPL-3.0-or-later. Build and test: [I](packages/FinalFantasyI/README.md) · [II](packages/FinalFantasyII/README.md) · [III](packages/FinalFantasyIII/README.md) · [IV](packages/FinalFantasyIV/README.md) · [V](packages/FinalFantasyV/README.md) · [tools](tools/ffpr/README.md)
+
+</details>
+
+---
+
+<a id="sonic-racing-crossworlds"></a>
+
+## Sonic Racing CrossWorlds
+
+<details>
+<summary>Details</summary>
+
+`01006E001823C000` · game update 2.00 (build `D2B8094093CE27AE`) · companion 1.0.0 · runtime 23
+
+| Race | Finish | Menu |
+|:---:|:---:|:---:|
+| <img src="screenshots/sonic-racing-crossworlds/race.jpg" width="300" alt="Sonic Racing CrossWorlds: Race"> | <img src="screenshots/sonic-racing-crossworlds/finish.jpg" width="300" alt="Sonic Racing CrossWorlds: Finish"> | <img src="screenshots/sonic-racing-crossworlds/menu.jpg" width="300" alt="Sonic Racing CrossWorlds: Menu"> |
+
+A race page for the second screen: every racer in order with portrait, full name, lap and rings, your own row marked; the course map with the racers on it, traced from where they drive, one picture per world; your position, lap and race time (GOAL and your finishing time once you are in); and the item box (tap to use an item, the same as L). The menus show the game's key art and logo. The page follows the game: the race page opens when a race starts.
+
+**This companion changes your game.** While the second screen is shown, it hides the game's own course map on the first screen by writing the draw type of the HUD's course-map pictures. Without a second screen (a one-screen device, the pane closed, the display unplugged) it puts the map back, and the value is never saved, so the next start of the game shows the map again.
+
+- **How it works.** The module reads the race through the engine's own reflection (the object array and name pool at fixed places in `main` for update 2.00, every field looked up by name). Portraits, the key art and the logo are decoded at run time from your own paks; the pak key is read from the running game and none is stored. The item box presses L; besides the course map nothing else is written, and your save is not changed. Update 2.00 only; on other builds the module does not load.
+- **Compatibility.** Tested by the author on Peanuts Native on an AYN Thor, in races and menus and with the second screen closed.
+
+The companion ships no game art, text or fonts: text uses the console's shared font (`sysfont:`), drawn with [stb_truetype](https://github.com/nothings/stb) (public domain or MIT). Paks are read with [tiny-AES](https://github.com/kokke/tiny-AES-c) (the Unlicense), [ooz](https://github.com/powzix/ooz) (GPL-3.0-or-later) and [bcdec](https://github.com/iOrange/bcdec) (MIT or the Unlicense).
+Contributed by [aaron4567891-prog](https://github.com/aaron4567891-prog). Code: GPL-3.0-or-later. [Build](packages/SonicRacingCrossWorlds/README.md)
 
 </details>
 
