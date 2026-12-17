@@ -1,6 +1,12 @@
 # Sea of Stars Thor Companion
 
 For Switch title `01008C0016544000`, game version **3.0.60151a** (update `v983040`).
+Companion **3.3.0** checks all 32 bytes of this update's main NSO build ID.
+
+```text
+A98AED47B317106CCE87C4A68291621600000000000000000000000000000000
+```
+
 The package requires companion runtime 25 and currently builds an Android ARM64 module.
 The contributor tested the original 2.2.1 build using Peanuts Native 0.2.1 on an AYN Thor.
 The build from this directory reads locally generated artwork and chart data from the player's user folder.
@@ -56,6 +62,13 @@ Skills with an orange mark cost more MP than the selected character has.
 Select a move to see the shortfall. Combo costs are separate.
 
 ## Build from your own game files
+
+The three checked-in headers let you compile `companion.c` and run `test_companion.c`
+with the SDK before extracting any game files. `charted_areas.h` maps level IDs to
+chart bounds. `menu_icons.h` maps item and move IDs to local icon filenames.
+`enemy_portraits.h` maps atlas and palette hashes to local portrait filenames.
+The headers contain no pixels, fonts or localized strings. The full packaging
+steps below regenerate the headers and require the player's own dump.
 
 Use Python 3.10 or newer with Pillow, UnityPy and lz4, an LLVM toolchain with Clang and LLD, and
 the companion SDK headers from the Eden Duo source tree. The include directory passed to
