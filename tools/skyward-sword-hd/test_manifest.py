@@ -1241,6 +1241,17 @@ class Dev39Test(unittest.TestCase):
         self.assertEqual([int(v) for v in m[2].split(',')], pads['stickpad_1'])
         c = re.search(r'kCanvas = \{0, 0, (\d+), (\d+)\};', self.cpp)
         self.assertEqual((int(c[1]), int(c[2])), (self.manifest['canvas_w'], self.manifest['canvas_h']))
+        # wide 1440x1080 alternate canvas pads & bounds
+        pads_w = {w['id']: w.get('rect_alt', w['rect'])
+                  for w in self.ready if str(w.get('id', '')).startswith('stickpad_')}
+        mw = re.search(r'kPadRectsWide\[2\] = \{\{([\d, ]+)\}, \{([\d, ]+)\}\};', self.cpp)
+        self.assertIsNotNone(mw)
+        self.assertEqual([int(v) for v in mw[1].split(',')], pads_w['stickpad_0'])
+        self.assertEqual([int(v) for v in mw[2].split(',')], pads_w['stickpad_1'])
+        cw = re.search(r'kCanvasWide = \{0, 0, (\d+), (\d+)\};', self.cpp)
+        self.assertIsNotNone(cw)
+        self.assertEqual((int(cw[1]), int(cw[2])),
+                         (self.manifest['canvas_wide']['w'], self.manifest['canvas_wide']['h']))
         # and the sparkle's size: half the drawn box at scale 1000
         self.assertIn(f'kDotHalf = {generator.TRAIL_PX // 2};', self.stroke)
 

@@ -1,4 +1,4 @@
-# FINAL FANTASY VI (Pixel Remaster) companion 1.0.1
+# FINAL FANTASY VI (Pixel Remaster) companion 1.0.2
 
 A second-screen companion for FINAL FANTASY VI (Pixel Remaster): party status, a battle page you can play from, a minimap, and item and magic lists.
 

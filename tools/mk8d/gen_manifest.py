@@ -164,6 +164,8 @@ BAD_RED = "#FFE0303A"
 
 # ---- geometry -----------------------------------------------------------------------------------
 W, H = 1240, 1080                 # the aux canvas
+W_WIDE = 1440                     # 4:3 alternate canvas (Eden Duo 1.4.2+ canvas_wide)
+DX_WIDE = W_WIDE - W              # 200 px extra width in 4:3
 RH = H // N_RACERS                # row pitch: 12 rows = 1080 -> 90
 NW = 100                          # number cell width
 PX = NW + 4                       # row plate x
@@ -260,6 +262,43 @@ def value(x, y, bind, scale=5, color="#FFFFFFFF", align=None, **kw):
         d["align"] = align
     d.update(kw)
     return d
+
+
+def shift_alt(ws, dx):
+    """Attach 4:3 rect_alt shifted horizontally by dx to every widget in ws."""
+    out = []
+    for w in ws:
+        nw = dict(w)
+        if "rect_alt" not in nw:
+            x, y, ww, hh = nw["rect"]
+            nw["rect_alt"] = [x + dx, y, ww, hh]
+        out.append(nw)
+    return out
+
+
+# Hand-placed 1440-centered positions for the loading-screen bottom parade & MARIOKART letters
+# (centers MARIOKART at x=720 with symmetric 40 px gaps to Bowser / Mario and 25 px right spacing).
+LOAD_BAND_WIDE = {
+    "ym_LoadChara_Pch_00^s": [293, 990, 108, 60],
+    "ym_LoadChara_Mro_00^s": [910, 993, 84, 54],
+    "ym_LoadChara_Kno_00^s": [1122, 994, 46, 52],
+    "ym_LoadChara_Dkg_00^s": [1298, 984, 117, 72],
+    "ym_LoadChara_Knc_00^s": [179, 994, 74, 52],
+    "ym_LoadChara_Kop_00^s": [441, 967, 90, 106],
+    "ym_LoadChara_Ysi_00^s": [1019, 981, 78, 78],
+    "ym_LoadChara_Dsy_00^s": [1193, 989, 80, 62],
+}
+LOAD_LOGO_WIDE = [
+    [571, 1008, 43, 24],  # M
+    [613, 1008, 36, 24],  # A
+    [648, 1008, 37, 24],  # R
+    [684, 1008, 14, 24],  # I
+    [698, 1008, 35, 24],  # O
+    [731, 1008, 36, 24],  # K
+    [765, 1008, 36, 24],  # A
+    [800, 1008, 37, 24],  # R
+    [834, 1008, 36, 24],  # T
+]
 
 
 def image(x, y, w, h, color="#FFFFFFFF", **kw):
@@ -480,7 +519,7 @@ def load_background(t):
     shifted by half a tile) over the base colour, and the kart / MARIOKART band near the bottom
     (static: the runtime has no cheap continuous scroll)."""
     tw, th = LOAD_PTN_W, LOAD_PTN_H
-    ws = [rect(0, 0, W, H, t["load_base"])]
+    ws = [rect(0, 0, W, H, t["load_base"], rect_alt=[0, 0, W_WIDE, H])]
     for row0, dx in ((0, 0), (1, -tw // 2)):
         rows = [r for r in range(0, (H + th - 1) // th) if r % 2 == row0]
         if not rows:
@@ -493,19 +532,27 @@ def load_background(t):
         x = cx0 + px - w // 2
         if x + w < 0 or x > W:
             continue
-        ws.append(image(x, band_y - h // 2, w, h, t["load_band"], src=LOAD_LYT + tex))
-    for ch, px, w in LOAD_LOGO:
+        ra = LOAD_BAND_WIDE.get(tex) or [x + DX_WIDE // 2, band_y - h // 2, w, h]
+        assert tex in LOAD_BAND_WIDE, f"no 4:3 position for loading-band sprite {tex}"
+        ws.append(image(x, band_y - h // 2, w, h, t["load_band"], src=LOAD_LYT + tex, rect_alt=ra))
+    for i, (ch, px, w) in enumerate(LOAD_LOGO):
         x = cx0 + px - w // 2
-        ws.append(image(x, band_y - 12, w, 24, t["load_band"], src=LOAD_LYT + f"ym_LoadLogo_{ch}^s"))
+        ra = LOAD_LOGO_WIDE[i] if i < len(LOAD_LOGO_WIDE) else [x + DX_WIDE // 2, band_y - 12, w, 24]
+        ws.append(image(x, band_y - 12, w, 24, t["load_band"], src=LOAD_LYT + f"ym_LoadLogo_{ch}^s",
+                        rect_alt=ra))
     return ws
 
 
 def background(t):
     """Race pages: theme colour + the menu checker tiled over the whole canvas."""
     cols, rows = -(-W // CHECK_PX), -(-H // CHECK_PX)      # 10 x 9
-    return [rect(0, 0, W, H, t["bg"]),
+    extra_cols = -(-W_WIDE // CHECK_PX) - cols             # 2 extra cols (x=1280..1536) for 4:3
+    return [rect(0, 0, W, H, t["bg"], rect_alt=[0, 0, W_WIDE, H]),
             image(0, 0, CHECK_PX, CHECK_PX, t["check"], src=CHECKER, repeat=cols * rows,
-                  repeat_cols=cols, repeat_dx=CHECK_PX, repeat_row_dy=CHECK_PX)]
+                  repeat_cols=cols, repeat_dx=CHECK_PX, repeat_row_dy=CHECK_PX),
+            image(cols * CHECK_PX, 0, CHECK_PX, CHECK_PX, t["check"], src=CHECKER,
+                  repeat=extra_cols * rows, repeat_cols=extra_cols, repeat_dx=CHECK_PX,
+                  repeat_row_dy=CHECK_PX, need_bind="@screen.canvas_alt")]
 
 
 # ---- page pieces: the rank table ------------------------------------------------------------
@@ -895,6 +942,7 @@ def race_page(mode, theme):
                "box": [x0, 0, x1 - x0, H]}
         content = horn_block(fmt) if mode == "horn" else map_block(t, fmt)
         content += buttons(t, mode, fmt)
+        content = shift_alt(content, DX_WIDE // 2)
         for w in content:
             # a widget with its own anim (the horn press) keeps it; it gets the format gate
             ws.append(dict(w, need_bind=w.get("need_bind", gate)) if "anim" in w
@@ -905,7 +953,8 @@ def race_page(mode, theme):
         ws.append(rect(0, 0, tx, H, 0, need_bind=gate, on_hold="ui.format", hold_ms=HOLD_MS,
                        id=f"hold_rows_{fmt}"))
         ws.append(rect(tx, 0, W - tx, BTN_Y - 6, 0, need_bind=gate, on_hold="ui.theme",
-                       hold_ms=HOLD_MS, id=f"hold_theme_{fmt}"))
+                       hold_ms=HOLD_MS, id=f"hold_theme_{fmt}",
+                       rect_alt=[tx, 0, W_WIDE - tx, BTN_Y - 6]))
     ws.append(mock_label(PX + 10, H - 26, t))
     return ws
 
@@ -1016,20 +1065,20 @@ def pre_page(theme):
     t = THEMES[theme]
     dark = theme == "dark"
     ws = load_background(t)
-    ws += waiting_cards(t)
-    ws += badver_card(t)
+    centered_ws = waiting_cards(t) + badver_card(t)
     cx = W // 2
     for gate, mode in (("go.horn", "horn"), ("go.map", "map")):
         action = f"go.{mode}.{theme}"
-        ws.append(disc(cx - 300, H - 250, 600, 100, "#FF3F4247", ME_YELLOW, need_bind=gate,
-                       on_tap=action))
-        ws.append(label(cx, H - 250 + centered(0, 100, 6), "Race in progress - show", scale=6,
-                        align="center", color="#FFFFFFFF", need_bind=gate, on_tap=action))
-    ws += corner_theme(t, dark)
+        centered_ws.append(disc(cx - 300, H - 250, 600, 100, "#FF3F4247", ME_YELLOW, need_bind=gate,
+                                on_tap=action))
+        centered_ws.append(label(cx, H - 250 + centered(0, 100, 6), "Race in progress - show", scale=6,
+                                 align="center", color="#FFFFFFFF", need_bind=gate, on_tap=action))
+    ws += shift_alt(centered_ws, DX_WIDE // 2)
+    ws += shift_alt(corner_theme(t, dark), DX_WIDE)
     # discoverability of the race-page holds (unobtrusive, waiting screen only)
-    ws.append(label(W // 2, 920, "In a race: hold the horn or map for light / dark,  hold the "
-                    "ranking for names", scale=3, color=t["title_on_load"], align="center",
-                    need_bind="ui.okver", hide_bind="ui.race", hide_eq=1))
+    ws += shift_alt([label(W // 2, 920, "In a race: hold the horn or map for light / dark,  hold the "
+                           "ranking for names", scale=3, color=t["title_on_load"], align="center",
+                           need_bind="ui.okver", hide_bind="ui.race", hide_eq=1)], DX_WIDE // 2)
     ws.append(mock_label(20, 20, t))
     return ws
 
@@ -1038,11 +1087,12 @@ def load_page(theme):
     t = THEMES[theme]
     cx = W // 2
     ws = load_background(t)
-    ws += card(cx - 380, 110, 760, 780, t, ME_YELLOW, "LOADING", need_bind="ui.card")
-    ws += course_block(t, cx, 250, "ui.card")
-    ws.append(image(cx - 40, 770, 80, 80, src=FLAG, spin=240.0, need_bind="ui.card"))
-    ws += big_flag(t, "LOADING", spin=True)
-    ws += corner_theme(t, theme == "dark")
+    centered_ws = card(cx - 380, 110, 760, 780, t, ME_YELLOW, "LOADING", need_bind="ui.card")
+    centered_ws += course_block(t, cx, 250, "ui.card")
+    centered_ws.append(image(cx - 40, 770, 80, 80, src=FLAG, spin=240.0, need_bind="ui.card"))
+    centered_ws += big_flag(t, "LOADING", spin=True)
+    ws += shift_alt(centered_ws, DX_WIDE // 2)
+    ws += shift_alt(corner_theme(t, theme == "dark"), DX_WIDE)
     ws.append(mock_label(20, 20, t))
     return ws
 
@@ -1096,6 +1146,7 @@ manifest = {
     "module": {"abi": 1, "build_ids": MODULE_BUILDS},
     "canvas_w": W,
     "canvas_h": H,
+    "canvas_wide": {"w": W_WIDE, "h": H},
     "background": THEMES["light"]["bg"],
     "font": "romfs:/UI/USen/font.sarc#turbo_MARIOFont.bffnt",
     "font_atlas": "romfs:/UI/USen/font.sarc#turbo_MARIOFont.bffnt",
@@ -1154,7 +1205,7 @@ DATA["data.json"] = data_file("any other build", 0, 0, "fallback for unknown bui
 
 # ---- bind check: every name a widget, action, page bind or derived value reads must exist ------
 def check_binds():
-    known = set(MODULE_OUTPUTS) | {d["name"] for d in derived} | set(manifest["flags"])
+    known = set(MODULE_OUTPUTS) | {d["name"] for d in derived} | set(manifest["flags"]) | {"@screen.canvas_alt"}
     known |= {d["name"] for f in DATA.values() for d in f["derived"]}
     keys = ("bind", "need_bind", "hide_bind", "x_bind", "y_bind", "src_bind", "bind_text",
             "enabled_bind")

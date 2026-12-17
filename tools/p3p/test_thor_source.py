@@ -30,9 +30,15 @@ def walk_images(node):
 
 class SourcePackageTests(unittest.TestCase):
     def test_single_manifest_source(self):
+        import sys
+        sys.path.insert(0,str(ROOT/"tools/p3p"))
+        sys.path.insert(0,str(ROOT/"tools/wide_layout"))
+        import gen_manifest
+        from add_wide_layout import strip_wide
         original=json.loads(SOURCE.read_text(encoding="utf-8"))
         packed=json.loads((PACKAGE/"dualscreen/manifest.json").read_text(encoding="utf-8"))
-        self.assertEqual(original,packed)
+        self.assertEqual(original,strip_wide(packed))
+        self.assertEqual(gen_manifest.build(),packed)
         self.assertEqual((len(packed["pages"]),len(packed["actions"]),
                           len(packed["module_outputs"])),(12,61,2798))
         self.assertEqual(packed["module"]["libraries"],{})

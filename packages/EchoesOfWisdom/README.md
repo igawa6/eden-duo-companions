@@ -1,7 +1,7 @@
 # The Legend of Zelda: Echoes of Wisdom companion
 
 Title `01008CF01BAAC000`, game update 1.1.0 (build `9F221E1AFA65BA5443E955158AB97DA871E5E41F…`).
-Companion 1.0.2 for Eden Duo 1.3.2 (runtime 22) or newer. Any other build shows a notice and
+Companion 1.0.3 for Eden Duo 1.3.2 (runtime 22) or newer. Any other build shows a notice and
 reads nothing.
 
 The Field player marker follows the live native position across conservative fog boundaries

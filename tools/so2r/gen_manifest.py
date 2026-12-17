@@ -24,7 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "packages" / "StarOceanTheSecondStoryR" / "dualscreen" / "manifest.json"
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 TITLE = "010065301A2E0000"
 BUILD = "D214BA64D902AEDA"
 MIN_RUNTIME = 22          # derived expr, value group, image fill/slice, bar image (PACKAGE_FORMAT.md section 6)
@@ -1169,6 +1169,10 @@ def main():
         for k, v in (o.items() if isinstance(o, dict) else enumerate(o) if isinstance(o, list) else []):
             no_nulls(v, f"{path}/{k}")
     no_nulls(m, "")
+    import sys
+    sys.path.insert(0, str(ROOT / "tools" / "wide_layout"))
+    from add_wide_layout import apply_wide_layout
+    m = apply_wide_layout("StarOceanTheSecondStoryR", m)
     OUT.write_text(json.dumps(m, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"wrote {OUT.relative_to(ROOT)} ({'diag' if a.diag else 'beta'})")
 

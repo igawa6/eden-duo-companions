@@ -159,7 +159,7 @@ MISSION_MARKS = 16   # loose mission items (module kMm)
 AMMO_MARKS, POD_MARKS = 24, 24   # 0.37.22 (module kAm, kPd)
 FISH_MARKS = 32      # fish (module kFm): live fish, then spawn spots
 BUILD16 = "F74B633E480E4E16"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 BEI_ICON = "Bei32"    # 0.38.54: the green Bei coin (index run)
 # 0.37.36: the escape pod picture (Pod_ex is the pod hanging on its cables; rows 244..400 of 400 are the pod)
 POD_SRC = [0.0, 0.61, 1.0, 1.0]
@@ -2087,6 +2087,10 @@ for name, act in manifest["actions"].items():
 manifest["page_binds"] = [{"point": "ui.page", "equals": k, "when_equal": {"page": pid, "transition": "fade", "duration_ms": 150}}
                           for k, pid in enumerate(PAGE_IDS)]
 ROOT.mkdir(parents=True, exist_ok=True)
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "wide_layout"))
+from add_wide_layout import apply_wide_layout
+manifest = apply_wide_layout("DaveTheDiver", manifest)
 (ROOT / f"{BUILD16}.json").write_text(json.dumps(data, indent=1) + "\n")
 (ROOT / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n")
 pkg = json.loads((PKG / "package.json").read_text())

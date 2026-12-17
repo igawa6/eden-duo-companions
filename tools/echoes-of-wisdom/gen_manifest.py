@@ -500,8 +500,10 @@ def main():
     # Feedback passes run last over the finished manifest: haptics (one shared
     # vocabulary) and motion (short eased transitions, always on). Each owns
     # its own file so layout code stays untouched.
-    import feedback_haptics, feedback_motion, feedback_popups
-    result = feedback_popups.apply(feedback_motion.apply(feedback_haptics.apply(manifest())))
+    import sys, feedback_haptics, feedback_motion, feedback_popups
+    sys.path.insert(0, str(ROOT / "tools" / "wide_layout"))
+    from add_wide_layout import apply_wide_layout
+    result = apply_wide_layout("EchoesOfWisdom", feedback_popups.apply(feedback_motion.apply(feedback_haptics.apply(manifest()))))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(OUT.relative_to(ROOT))

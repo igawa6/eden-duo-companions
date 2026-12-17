@@ -77,8 +77,8 @@
 #   CROSSWORLDS_LINUX_SO / CROSSWORLDS_ANDROID_SO Sonic Racing CrossWorlds (dsmod-crossworlds, opt-in GAMES=crossworlds)
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
 # LA_VERSION, MK8D_VERSION, WONDER_VERSION, LP_VERSION, LP_PEARL_VERSION, CTR_VERSION, DQ3_VERSION,
-# CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.0
-# FFR_VERSION to 1.0.9, TOTK_VERSION to 1.0.1, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.1, MLB_VERSION to 1.0.0, MPR_VERSION to 1.0.0, XC3_VERSION to 1.0.0, FF6_VERSION to 1.0.1, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0, KFL_VERSION to 1.0.0, SZ_VERSION to 1.0.0, FF1_VERSION to FF5_VERSION to 1.0.0 and CROSSWORLDS_VERSION to 1.0.0.
+# CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.1
+# FFR_VERSION to 1.0.9, TOTK_VERSION to 1.0.1, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.2, MLB_VERSION to 1.0.1, MPR_VERSION to 1.0.1, XC3_VERSION to 1.0.1, FF6_VERSION to 1.0.2, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0, KFL_VERSION to 1.0.0, SZ_VERSION to 1.0.0, FF1_VERSION to FF5_VERSION to 1.0.0 and CROSSWORLDS_VERSION to 1.0.0.
 # GAMES selects which archives to build (default: "p5r dread la mk8d wonder acnh fe3h isaac
 # lp lp-pearl ctr dq3 ce p3p"); only the selected
 # games' modules are required.
@@ -220,37 +220,37 @@ pkg() {
 
 if want p5r; then
   # shellcheck disable=SC2046
-  pkg Persona5Royal Persona5RoyalDS "${P5R_VERSION:-1.1.0}" \
+  pkg Persona5Royal Persona5RoyalDS "${P5R_VERSION:-1.1.1}" \
     --module "android-arm64-v8a=$P5R_ANDROID_SO" --module "linux-x86_64=$P5R_LINUX_SO" \
     $(build_ids Persona5Royal)
 fi
 if want dread; then
   # shellcheck disable=SC2046
-  pkg MetroidDread MetroidDreadDS "${DREAD_VERSION:-1.0.0}" \
+  pkg MetroidDread MetroidDreadDS "${DREAD_VERSION:-1.0.1}" \
     --module "android-arm64-v8a=$DREAD_ANDROID_SO" --module "linux-x86_64=$DREAD_LINUX_SO" \
     $(build_ids MetroidDread)
 fi
 if want mpr; then
   # Game version 1.0.0 (main build 67C9CA1428222752...); other builds are refused and the pages say so.
   # shellcheck disable=SC2046
-  pkg MetroidPrimeRemastered MetroidPrimeRemasteredDS "${MPR_VERSION:-1.0.0}" --min-runtime 17 \
+  pkg MetroidPrimeRemastered MetroidPrimeRemasteredDS "${MPR_VERSION:-1.0.1}" --min-runtime 17 \
     --module "android-arm64-v8a=$MPR_ANDROID_SO" --module "linux-x86_64=$MPR_LINUX_SO" \
     $(build_ids MetroidPrimeRemastered)
 fi
 if want la; then
-  pkg LinksAwakening LinkAwakeningDS "${LA_VERSION:-1.0.0}"
+  pkg LinksAwakening LinkAwakeningDS "${LA_VERSION:-1.0.1}"
 fi
 if want mk8d; then
   # One module serves 4.0.0 and 3.0.3 (with or without CTGP-DX); build_ids lists both.
   # shellcheck disable=SC2046
-  pkg MarioKart8Deluxe MarioKart8DeluxeDS "${MK8D_VERSION:-1.0.2}" \
+  pkg MarioKart8Deluxe MarioKart8DeluxeDS "${MK8D_VERSION:-1.0.3}" \
     --module "android-arm64-v8a=$MK8D_ANDROID_SO" --module "linux-x86_64=$MK8D_LINUX_SO" \
     $(build_ids MarioKart8Deluxe)
 fi
 if want wonder; then
   # build_ids lists 1.2.1 and the two older builds the module answers with the wrong-pipe page.
   # shellcheck disable=SC2046
-  pkg SuperMarioWonder SuperMarioWonderDS "${WONDER_VERSION:-1.0.2}" \
+  pkg SuperMarioWonder SuperMarioWonderDS "${WONDER_VERSION:-1.0.3}" \
     --module "android-arm64-v8a=$WONDER_ANDROID_SO" --module "linux-x86_64=$WONDER_LINUX_SO" \
     $(build_ids SuperMarioWonder)
 fi
@@ -262,13 +262,13 @@ if want acnh; then
 fi
 if want fe3h; then
   # shellcheck disable=SC2046
-  pkg FireEmblemThreeHouses FireEmblemThreeHousesDS "${FE3H_VERSION:-1.0.3}" \
+  pkg FireEmblemThreeHouses FireEmblemThreeHousesDS "${FE3H_VERSION:-1.0.4}" \
     --module "android-arm64-v8a=$FE3H_ANDROID_SO" --module "linux-x86_64=$FE3H_LINUX_SO" \
     $(build_ids FireEmblemThreeHouses)
 fi
 if want isaac; then
   # shellcheck disable=SC2046
-  pkg BindingOfIsaac BindingOfIsaacDS "${ISAAC_VERSION:-1.0.2}" --min-runtime 18 \
+  pkg BindingOfIsaac BindingOfIsaacDS "${ISAAC_VERSION:-1.0.3}" --min-runtime 18 \
     --module "android-arm64-v8a=$ISAAC_ANDROID_SO" --module "linux-x86_64=$ISAAC_LINUX_SO" \
     $(build_ids BindingOfIsaac)
 fi
@@ -296,7 +296,7 @@ if want ctr; then
     --build-id D614A20DDE59E4D7 --build-id DFCFAFF44673EF2B
 fi
 if want dq3; then
-  pkg DragonQuest3HD2D DragonQuest3HD2DDS "${DQ3_VERSION:-1.1.0}" --min-runtime 18 \
+  pkg DragonQuest3HD2D DragonQuest3HD2DDS "${DQ3_VERSION:-1.1.1}" --min-runtime 18 \
     --module "linux-x86_64=$DQ3_LINUX_SO" --module "android-arm64-v8a=$DQ3_ANDROID_SO" \
     --build-id 4F41309B39EEBE5E --build-id A6BD61CFB142E663
 fi
@@ -307,7 +307,7 @@ if want ce; then
 fi
 if want p3p; then
   # shellcheck disable=SC2046
-  pkg Persona3Portable Persona3PortableDS "${P3P_VERSION:-1.1.0}" --min-runtime 22 \
+  pkg Persona3Portable Persona3PortableDS "${P3P_VERSION:-1.1.1}" --min-runtime 22 \
     --module "linux-x86_64=$P3P_LINUX_SO" --module "android-arm64-v8a=$P3P_ANDROID_SO" \
     $(build_ids Persona3Portable)
 fi
@@ -318,13 +318,13 @@ if want ot0; then
 fi
 if want cotl; then
   # Game versions 1.5.27 and 1.5.28 share this build.
-  pkg CultOfTheLamb CultOfTheLambDS "${COTL_VERSION:-1.1.0}" --min-runtime 25 \
+  pkg CultOfTheLamb CultOfTheLambDS "${COTL_VERSION:-1.1.1}" --min-runtime 25 \
     --module "linux-x86_64=$COTL_LINUX_SO" --module "android-arm64-v8a=$COTL_ANDROID_SO" \
     --build-id 316A4D4881A9F1E077A07262E917917C00000000000000000000000000000000
 fi
 if want echoes; then
   # shellcheck disable=SC2046
-  pkg EchoesOfWisdom EchoesOfWisdom "${ECHOES_VERSION:-1.0.2}" --min-runtime 25 \
+  pkg EchoesOfWisdom EchoesOfWisdom "${ECHOES_VERSION:-1.0.3}" --min-runtime 25 \
     --module "linux-x86_64=$ECHOES_LINUX_SO" --module "android-arm64-v8a=$ECHOES_ANDROID_SO" \
     $(build_ids EchoesOfWisdom)
 fi
@@ -357,7 +357,7 @@ fi
 if want rtdx; then
   # Game 1.0.0 to 1.0.2: builds CA19D0695861144B..., 9DDA1EFEEF70DE46... and 3AB632DEE82D5944... in one package
   # (one module, the build id picks the pins); other builds are refused and the pages say so.
-  pkg ExplorersJournal ExplorersJournal "${RTDX_VERSION:-1.0.1}" --min-runtime 18 \
+  pkg ExplorersJournal ExplorersJournal "${RTDX_VERSION:-1.0.2}" --min-runtime 18 \
     --module "linux-x86_64=$RTDX_LINUX_SO" --module "android-arm64-v8a=$RTDX_ANDROID_SO" \
     --build-id 9DDA1EFEEF70DE46821AEA8429CA22CF00000000000000000000000000000000 \
     --build-id CA19D0695861144B8A0FD0C438264A7600000000000000000000000000000000 \
@@ -367,7 +367,7 @@ if want mlb; then
   # Game version 1.0.1 (main build BF0607AC795B593A...); other builds are refused and the page says so. The load plan
   # (dualscreen/loadplan/<build>.json, from tools/mlb/gen_load_plan.py) is packaged with the manifest.
   # shellcheck disable=SC2046
-  pkg MarioAndLuigiBrothership MarioAndLuigiBrothership "${MLB_VERSION:-1.0.0}" --min-runtime 22 \
+  pkg MarioAndLuigiBrothership MarioAndLuigiBrothership "${MLB_VERSION:-1.0.1}" --min-runtime 22 \
     --module "linux-x86_64=$MLB_LINUX_SO" --module "android-arm64-v8a=$MLB_ANDROID_SO" \
     $(build_ids MarioAndLuigiBrothership)
 fi
@@ -375,7 +375,7 @@ if want xc3; then
   # Game version 2.2.0 (main build 82D187FE9EF9BE92...). min_runtime 25: image src_hold and a format-2 guest helper.
   # The load plan (dualscreen/guest/<build>/load-plan.json) comes from tools/xenoblade-chronicles-3/build_helper_plan.py.
   # shellcheck disable=SC2046
-  pkg XenobladeChronicles3 XenobladeChronicles3 "${XC3_VERSION:-1.0.0}" --min-runtime 25 \
+  pkg XenobladeChronicles3 XenobladeChronicles3 "${XC3_VERSION:-1.0.1}" --min-runtime 25 \
     --module "linux-x86_64=$XC3_LINUX_SO" --module "android-arm64-v8a=$XC3_ANDROID_SO" \
     $(build_ids XenobladeChronicles3)
 fi
@@ -383,7 +383,7 @@ if want ff6; then
   # Update v458752 (main build E77331AA7883B588...). min_runtime 25: a format-2 guest helper and the R3 button.
   # The load plan (dualscreen/guest/<build>/load-plan.json) comes from tools/ff6/build_helper_plan.py.
   # shellcheck disable=SC2046
-  pkg FinalFantasyVI FinalFantasyVI "${FF6_VERSION:-1.0.1}" --min-runtime 25 \
+  pkg FinalFantasyVI FinalFantasyVI "${FF6_VERSION:-1.0.2}" --min-runtime 25 \
     --module "linux-x86_64=$FF6_LINUX_SO" --module "android-arm64-v8a=$FF6_ANDROID_SO" \
     $(build_ids FinalFantasyVI)
 fi
