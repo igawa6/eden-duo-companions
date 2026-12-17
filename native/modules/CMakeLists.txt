@@ -2221,3 +2221,33 @@ if(BUILD_TESTING AND NOT ANDROID AND Python3_Interpreter_FOUND)
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/dragon-quest-builders/gen_manifest.py" --check)
 endif()
 # --- end dsmod-dqb1 ---
+
+# --- Dragon Quest Builders 2 (dsmod-dqb2) ---
+# Stats, worn gear, items, island map and time of day from the player's data, found through main's writable data and accepted
+# only when every field behind it is in range. The map is drawn by the module from the game's own explored squares. Item
+# names are copied from the game's own text table in memory; none are shipped. Reads only. Game 1.7.3 (build
+# 4F3D7E03666AF9B8...).
+set(DQB2_MODULE_SOURCES
+    010042000A986000.cpp
+    dqb2_items.inc
+    dqb2_map.cpp
+    dqb2_map.h
+    dqb2_names.cpp
+    dqb2_names.h
+    dqb2_reader.cpp
+    dqb2_reader.h)
+dsmod_add_module(dsmod-dqb2 EXCLUDE_FROM_ALL
+    TITLE 010042000A986000
+    SOURCES ${DQB2_MODULE_SOURCES}
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions)
+target_compile_options(dsmod-dqb2 PRIVATE -Wall -Wextra -Werror)
+if(BUILD_TESTING AND NOT ANDROID)
+    # the whole module on a made-up game in memory; no game data
+    dsmod_add_test(dsmod-dqb2-reader KEEP_ASSERTS SOURCES dqb2_reader_test.cpp ${DQB2_MODULE_SOURCES})
+endif()
+if(BUILD_TESTING AND NOT ANDROID AND Python3_Interpreter_FOUND)
+    # the committed manifest is what tools/dragon-quest-builders-2/gen_manifest.py makes
+    add_test(NAME dsmod-dqb2-manifest
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/dragon-quest-builders-2/gen_manifest.py" --check)
+endif()
+# --- end dsmod-dqb2 ---

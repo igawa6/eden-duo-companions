@@ -75,6 +75,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 55 | [FINAL FANTASY V (Pixel Remaster)](#final-fantasy-i-v-pixel-remaster) | `0100AA201415C000` | update v327680 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-v-pixel-remaster-1.0.0) | ⭐<br><a href="https://github.com/SeverusQT"><img src="https://img.shields.io/badge/SeverusQT-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="SeverusQT"></a> |
 | 56 | [Sonic Racing CrossWorlds](#sonic-racing-crossworlds) | `01006E001823C000` | 2.00 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/sonic-racing-crossworlds-1.0.0) | ⭐<br><a href="https://github.com/aaron4567891-prog"><img src="https://img.shields.io/badge/aaron4567891--prog-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="aaron4567891-prog"></a> |
 | 57 | [Dragon Quest Builders](#dragon-quest-builders) | `010008900705C000` | 1.0.0, 1.0.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-builders-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
+| 58 | [Dragon Quest Builders 2](#dragon-quest-builders-2) | `010042000A986000` | 1.7.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-builders-2-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1787,6 +1788,35 @@ Three tabs for the first Dragon Quest Builders: **You** shows your builder's nam
 
 The companion ships no game art or text: item names come from your own running game, and every picture is its own. Font: Exo 2 (SIL OFL 1.1).
 Contributed by [mrsnicoleahall](https://github.com/mrsnicoleahall). Code: GPL-3.0-or-later. [Build and test](packages/DragonQuestBuilders/README.md)
+
+</details>
+
+---
+
+<a id="dragon-quest-builders-2"></a>
+
+## Dragon Quest Builders 2
+
+<details>
+<summary>Details</summary>
+
+`010042000A986000` · game version 1.7.3 (build `4F3D7E03666AF9B8`) · companion 1.0.0 · runtime 22
+
+| You | Items | Map | Island |
+|:---:|:---:|:---:|:---:|
+| <img src="screenshots/dragon-quest-builders-2/you.png" width="220" alt="Dragon Quest Builders 2: You"> | <img src="screenshots/dragon-quest-builders-2/items.png" width="220" alt="Dragon Quest Builders 2: Items"> | <img src="screenshots/dragon-quest-builders-2/map.png" width="220" alt="Dragon Quest Builders 2: Map"> | <img src="screenshots/dragon-quest-builders-2/island.png" width="220" alt="Dragon Quest Builders 2: Island"> |
+
+<sub>Pages drawn by Eden Duo's own renderer with invented data.</sub>
+
+Four tabs for Dragon Quest Builders 2: **You** shows your builder's name, level, HP, hunger, attack, defence and worn gear, **Items** the 15 slots you carry and the 420 in the bag, **Map** the island as far as you have explored it with your place on it, and **Island** the gratitude points, how far through the day it is, bag space and your position.
+
+- **Find things.** Search by name on an on-screen keyboard, show one type at a time, sort by bag order, name or amount, and look at what is on you or in the bag on its own. Stacks of one thing are added up.
+- **The map fills in as you explore.** Pinch to zoom, drag to move, and the round button brings you back to yourself. Places the game keeps no map for say so.
+- **How it works.** The module finds the player's data in the game's memory and accepts it only when every value behind it is in range. The map picture is drawn by the module from the squares the game marks as explored. Item names are copied once from the game's own text table in memory, a few seconds after a save loads; until then it shows `Item 123`. It writes nothing to the game or your save.
+- **Compatibility.** Game 1.7.3 only (build `4F3D7E03666AF9B8`). Tested by the author on Eden Duo 1.4.1 on an AYN Thor Max, early in the story: a full bag, travelling between islands and a long session have not been tried yet. English only so far.
+
+The companion ships no game art or text: item names come from your own running game, and every picture is its own. Font: Exo 2 (SIL OFL 1.1).
+Contributed by [mrsnicoleahall](https://github.com/mrsnicoleahall). Code: GPL-3.0-or-later. [Build and test](packages/DragonQuestBuilders2/README.md)
 
 </details>
 

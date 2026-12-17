@@ -33,6 +33,7 @@
 #   0100AA201415C000-FinalFantasyV-<ver>.dsmod.zip (opt-in GAMES=ff5)
 #   01006E001823C000-SonicRacingCrossWorlds-<ver>.dsmod.zip (opt-in GAMES=crossworlds)
 #   010008900705C000-DragonQuestBuilders-<ver>.dsmod.zip (opt-in GAMES=dqb1)
+#   010042000A986000-DragonQuestBuilders2-<ver>.dsmod.zip (opt-in GAMES=dqb2)
 #
 # usage: tools/build_release.sh [out dir]            (default: dist)
 #
@@ -77,10 +78,11 @@
 #   FF5_ANDROID_SO                      FINAL FANTASY V (Pixel Remaster) (0100AA201415C000.so from tools/ffpr/build_all.py, Android only, opt-in GAMES=ff5)
 #   CROSSWORLDS_LINUX_SO / CROSSWORLDS_ANDROID_SO Sonic Racing CrossWorlds (dsmod-crossworlds, opt-in GAMES=crossworlds)
 #   DQB1_LINUX_SO / DQB1_ANDROID_SO     Dragon Quest Builders (dsmod-dqb1, opt-in GAMES=dqb1)
+#   DQB2_LINUX_SO / DQB2_ANDROID_SO     Dragon Quest Builders 2 (dsmod-dqb2, opt-in GAMES=dqb2)
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
 # LA_VERSION, MK8D_VERSION, WONDER_VERSION, LP_VERSION, LP_PEARL_VERSION, CTR_VERSION, DQ3_VERSION,
 # CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.1
-# FFR_VERSION to 1.0.9, TOTK_VERSION to 1.0.1, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.2, MLB_VERSION to 1.0.1, MPR_VERSION to 1.0.1, XC3_VERSION to 1.0.1, FF6_VERSION to 1.0.2, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0, KFL_VERSION to 1.0.0, SZ_VERSION to 1.0.0, FF1_VERSION to FF5_VERSION to 1.0.0, CROSSWORLDS_VERSION to 1.0.0 and DQB1_VERSION to 1.0.0.
+# FFR_VERSION to 1.0.9, TOTK_VERSION to 1.0.1, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.2, MLB_VERSION to 1.0.1, MPR_VERSION to 1.0.1, XC3_VERSION to 1.0.1, FF6_VERSION to 1.0.2, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0, KFL_VERSION to 1.0.0, SZ_VERSION to 1.0.0, FF1_VERSION to FF5_VERSION to 1.0.0, CROSSWORLDS_VERSION to 1.0.0, DQB1_VERSION to 1.0.0 and DQB2_VERSION to 1.0.0.
 # GAMES selects which archives to build (default: "p5r dread la mk8d wonder acnh fe3h isaac
 # lp lp-pearl ctr dq3 ce p3p"); only the selected
 # games' modules are required.
@@ -198,6 +200,9 @@ if want crossworlds; then
 fi
 if want dqb1; then
   : "${DQB1_LINUX_SO:?set DQB1_LINUX_SO}" "${DQB1_ANDROID_SO:?set DQB1_ANDROID_SO}"
+fi
+if want dqb2; then
+  : "${DQB2_LINUX_SO:?set DQB2_LINUX_SO}" "${DQB2_ANDROID_SO:?set DQB2_ANDROID_SO}"
 fi
 PY=${PYTHON:-python3}
 export PYTHONDONTWRITEBYTECODE=1
@@ -484,5 +489,13 @@ if want dqb1; then
   pkg DragonQuestBuilders DragonQuestBuilders "${DQB1_VERSION:-1.0.0}" --min-runtime 22 \
     --module "linux-x86_64=$DQB1_LINUX_SO" --module "android-arm64-v8a=$DQB1_ANDROID_SO" \
     $(build_ids DragonQuestBuilders)
+fi
+if want dqb2; then
+  # Game 1.7.3 (main build 4F3D7E03666AF9B8...). Reads only; item names are copied from the running game, so nothing of
+  # the game ships. min_runtime 22: the manifest uses the top-level "preload" key.
+  # shellcheck disable=SC2046
+  pkg DragonQuestBuilders2 DragonQuestBuilders2 "${DQB2_VERSION:-1.0.0}" --min-runtime 22 \
+    --module "linux-x86_64=$DQB2_LINUX_SO" --module "android-arm64-v8a=$DQB2_ANDROID_SO" \
+    $(build_ids DragonQuestBuilders2)
 fi
 (cd "$OUT" && sha256sum ./*.dsmod.zip)

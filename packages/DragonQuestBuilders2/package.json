@@ -1,0 +1,9 @@
+{
+ "format": 1,
+ "type": "dual-screen-mod",
+ "title_id": "010042000A986000",
+ "name": "Dragon Quest Builders 2 dual screen",
+ "version": "1.0.0",
+ "requires_module": true,
+ "min_runtime": 22
+}
