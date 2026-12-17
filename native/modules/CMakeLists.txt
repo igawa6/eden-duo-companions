@@ -2192,3 +2192,32 @@ dsmod_add_module(dsmod-crossworlds EXCLUDE_FROM_ALL
     EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions)
 # the module's own code with every warning an error, as the other modules; ooz and tiny-AES build as they are
 set_source_files_properties(01006E001823C000.cpp PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Werror")
+
+# --- Dragon Quest Builders (dsmod-dqb1) ---
+# Stats, worn gear, carried and stored items and position from the player's data, reached by a fixed pointer in main. Item
+# names are copied from the game's own text table in memory; none are shipped. Reads only. Game 1.0.0 and 1.0.1, which are
+# the same program (build 93A84D948C179001...).
+set(DQB1_MODULE_SOURCES
+    010008900705C000.cpp
+    dqb1_items.inc
+    dqb1_names.cpp
+    dqb1_names.h
+    dqb1_reader.cpp
+    dqb1_reader.h)
+dsmod_add_module(dsmod-dqb1 EXCLUDE_FROM_ALL
+    TITLE 010008900705C000
+    SOURCES ${DQB1_MODULE_SOURCES}
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions)
+target_compile_options(dsmod-dqb1 PRIVATE -Wall -Wextra -Werror)
+if(BUILD_TESTING AND NOT ANDROID)
+    # the whole module on a made-up game in memory; no game data
+    dsmod_add_test(dsmod-dqb1-reader KEEP_ASSERTS SOURCES dqb1_reader_test.cpp ${DQB1_MODULE_SOURCES})
+endif()
+if(BUILD_TESTING AND NOT ANDROID AND Python3_Interpreter_FOUND)
+    # the committed tables and manifest are what tools/dragon-quest-builders makes
+    add_test(NAME dsmod-dqb1-items
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/dragon-quest-builders/gen_items.py" --check)
+    add_test(NAME dsmod-dqb1-manifest
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/dragon-quest-builders/gen_manifest.py" --check)
+endif()
+# --- end dsmod-dqb1 ---
