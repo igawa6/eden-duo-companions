@@ -1772,19 +1772,20 @@ Contributed by [aaron4567891-prog](https://github.com/aaron4567891-prog). Code: 
 <details>
 <summary>Details</summary>
 
-`010008900705C000` · game version 1.0.0, 1.0.1 (build `93A84D948C179001`) · companion 1.0.0 · runtime 22
+`010008900705C000` · game version 1.0.0, 1.0.1 (build `93A84D948C179001`) · companion 1.1.0 · runtime 22
 
-| You | Items | Island |
-|:---:|:---:|:---:|
-| <img src="screenshots/dragon-quest-builders/you.png" width="300" alt="Dragon Quest Builders: You"> | <img src="screenshots/dragon-quest-builders/items.png" width="300" alt="Dragon Quest Builders: Items"> | <img src="screenshots/dragon-quest-builders/island.png" width="300" alt="Dragon Quest Builders: Island"> |
+| You | Items | Map | Island |
+|:---:|:---:|:---:|:---:|
+| <img src="screenshots/dragon-quest-builders/you.png" width="220" alt="Dragon Quest Builders: You"> | <img src="screenshots/dragon-quest-builders/items.png" width="220" alt="Dragon Quest Builders: Items"> | <img src="screenshots/dragon-quest-builders/map.png" width="220" alt="Dragon Quest Builders: Map"> | <img src="screenshots/dragon-quest-builders/island.png" width="220" alt="Dragon Quest Builders: Island"> |
 
 <sub>Pages drawn by Eden Duo's own renderer with invented data.</sub>
 
-Three tabs for the first Dragon Quest Builders: **You** shows your builder's name, HP, hunger, attack, defence and everything being worn (five weapons or tools, armour, shield, two accessories), **Items** the 15 items and 16 pieces of gear you carry and the colossal coffer (192 items, 64 pieces of gear), and **Island** how full your pockets and the coffer are and where you are standing.
+Four tabs for the first Dragon Quest Builders: **You** shows your builder's name, HP, hunger, attack, defence and everything being worn (five weapons or tools, armour, shield, two accessories), **Items** the 15 items and 16 pieces of gear you carry and the colossal coffer (192 items, 64 pieces of gear), **Map** the island you are on with your place on it, and **Island** how full your pockets and the coffer are and where you are standing.
 
 - **Find things.** Search by name on an on-screen keyboard, show one type at a time, sort by order, name or amount, and look at what is on you or in the coffer on its own. Stacks of one thing are added up.
+- **A map of your island.** Drawn from the world as it is now, so what you build shows up on it. Pinch to zoom, drag to move, and the round button brings you back to yourself. Other islands appear once you reach them.
 - **How it works.** The module reads the player's data through one fixed pointer in the game's program. Item names are copied once from the game's own text table in memory, a few seconds at most after a save loads; until then, and for a few items the table has no name for, it shows `Item 123`. It writes nothing to the game or your save.
-- **Compatibility.** Game 1.0.0 and 1.0.1 only (they are the same program). Tested by the author on Eden Duo 1.4.1 on an AYN Thor Max, early in the game: the coffer, the shield, the accessories and tools 2 to 5 follow the same layout but have not been compared with the game's screens yet. English only so far.
+- **Compatibility.** Game 1.0.0 and 1.0.1 only (they are the same program). Tested by the author on Eden Duo 1.4.2 on an AYN Thor Max, early in the game: the coffer, the shield, the accessories and tools 2 to 5 follow the same layout but have not been compared with the game's screens yet, and the map has only been tried in chapter 1. English only so far.
 
 The companion ships no game art or text: item names come from your own running game, and every picture is its own. Font: Exo 2 (SIL OFL 1.1).
 Contributed by [mrsnicoleahall](https://github.com/mrsnicoleahall). Code: GPL-3.0-or-later. [Build and test](packages/DragonQuestBuilders/README.md)

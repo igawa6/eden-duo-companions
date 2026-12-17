@@ -7,4 +7,4 @@
 | `gen_art.py` | Draws every picture and the font atlas of the package. Needs Pillow and the Exo 2 font file. |
 
 The module is `native/modules/010008900705C000.cpp` with `dqb1_reader` (the player's data and the values the
-pages bind) and `dqb1_names` (the item names, copied from the running game).
+pages bind), `dqb1_map` (the island map, read from the world and drawn) and `dqb1_names` (the item names, copied from the running game).

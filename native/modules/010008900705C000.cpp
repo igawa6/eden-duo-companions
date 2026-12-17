@@ -51,9 +51,17 @@ EdenDsmodBool OnAction(void* p, const char* action, std::int64_t argument) {
         return EDEN_DSMOD_FALSE;
     }
 }
-// Every picture of this companion is a file in the package.
-EdenDsmodBool LoadImage(void*, const EdenDsmodHostApi*, const char*, void*, EdenDsmodImageSink) {
-    return EDEN_DSMOD_FALSE;
+EdenDsmodBool LoadImage(void* p, const EdenDsmodHostApi*, const char* key, void* receiver,
+                        EdenDsmodImageSink sink) {
+    try {
+        dqb1::Picture pic;
+        if (!p || !key || !sink || !static_cast<dqb1::Reader*>(p)->LoadMap(key, pic))
+            return EDEN_DSMOD_FALSE;
+        sink(receiver, pic.side, pic.side, pic.rgba.data(), pic.rgba.size());
+        return EDEN_DSMOD_TRUE;
+    } catch (...) {
+        return EDEN_DSMOD_FALSE;
+    }
 }
 const EdenDsmodModuleApi Api{EDEN_DSMOD_MODULE_ABI_VERSION, sizeof(EdenDsmodModuleApi), 0,
                              EDEN_DSMOD_MODULE_ABI_HASH, TitleId, "Dragon Quest Builders",
