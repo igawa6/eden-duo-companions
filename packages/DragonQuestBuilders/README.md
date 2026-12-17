@@ -52,8 +52,26 @@ It only reads the game. Nothing is written to it or to your save.
 On the device above, early in the game: name, HP, hunger, attack, defence, the worn weapon and armour, the
 carried items and the position. The game ran at 49 to 60 frames a second.
 
+The map, with the same device and a save from chapter 1: in the first cave, on the hill outside it and at the
+base in Cantlin. The marker follows the builder, north is up against the game's compass, and the ruins, lake,
+trees and cliffs are where the game shows them. The game stayed at 59.6 frames a second with the Map page open.
+
+## Graphics drivers on the AYN Thor Max
+
+The driver decides how well the game itself runs:
+
+| Driver | What happened |
+|---|---|
+| The device's own (Qualcomm 676.53) | Clean text and picture, and what I use. The game closed twice at the moment the builder leaves the first cave, with the same backtrace as Eden Duo issue 24. |
+| Qualcomm 819.2 | Clean text, and it got past that moment, but both screens flicker. |
+| Turnip, every version I tried from 24.1.0 to 27.0.0-devel | The game's own text is unreadable. |
+
+The companion was installed each time; I have not repeated the crash without it. Saving often at the banner is a
+good idea.
+
 ## Not checked yet
 
+- A block placed by the player, watched appearing on the map. The tests cover it with an invented game.
 - The map in chapters 2 to 4 and in free build: the world there should have the same layout, but my save is in
   chapter 1.
 - The coffer, the shield, the accessories and tools 2 to 5: they follow the same layout, but the save used
