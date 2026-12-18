@@ -2200,6 +2200,8 @@ set_source_files_properties(01006E001823C000.cpp PROPERTIES COMPILE_OPTIONS "-Wa
 set(DQB1_MODULE_SOURCES
     010008900705C000.cpp
     dqb1_items.inc
+    dqb1_map.cpp
+    dqb1_map.h
     dqb1_names.cpp
     dqb1_names.h
     dqb1_reader.cpp

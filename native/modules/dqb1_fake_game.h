@@ -57,6 +57,28 @@ struct Game {
         Map(at, t.size());
         Put(at, t.data(), t.size());
     }
+    // A made-up world: a square island of grass with a strip of shallow water, and two more across the sea.
+    static constexpr u64 WorldAt = 0x3C00000150ull, Data = 0x3D00000400ull;
+    static u64 BlockAt(int k, int x, int y, int z) { return BlocksAt + k * BlockBytes + y * 1024 + z * 32 + x; }
+    static u32 Placed(u32 id, int x, int y, int z) { return id | x << 9 | y << 14 | z << 19 | 1u << 28; }
+    void Block(int bx, int y, int bz, u8 v) { // world squares, 0 to 1535
+        const int k = Le(bz / 32 * 48 + bx / 32); if (k < 700) Put(Data + BlockAt(k, bx % 32, y, bz % 32), &v, 1); }
+    int Le(int cell) { const u64 a = Data + cell * 2; const auto& p = pages.at(a & ~0xFFFull); return p[a & 0xFFF] | p[(a & 0xFFF) + 1] << 8; }
+    void Isle() {
+        Map(WorldAt, 0x1000); Map(Data, PlacedAt + MaxChunks * PlacedBytes);
+        Set<u64>(Owner + 0x20, WorldAt); Set<u64>(WorldAt + 0x140, Data);
+        for (int i = 0; i < 2304; ++i) Set<u16>(Data + i * 2, 0xFFFF);
+        Set<u32>(Data + 0x1200, 2304); Set<u32>(Data + 0x1204, 6); Set<u16>(Data + 0x1208, 1536); Set<u16>(Data + 0x120A, 1536);
+        const int at[6]{26 * 48 + 37, 26 * 48 + 38, 27 * 48 + 37, 27 * 48 + 38, 26 * 48 + 42, 5 * 48 + 5}; // the player stands in 38, 27
+        for (int k = 0; k < 6; ++k) {
+            Set<u16>(Data + at[k] * 2, (u16)k);
+            for (int z = 0; z < 32; ++z) for (int x = 0; x < 32; ++x) {
+                const u64 wet = Data + WetAt + k * WetBytes + 512 + (z * 32 + x) / 2; const bool shore = x < 3 && (k == 0 || k == 2);
+                const u8 low = 1, mud = 2, grass = 3; Put(Data + BlockAt(k, x, 0, z), &low, 1); Put(Data + BlockAt(k, x, 1, z), &mud, 1);
+                if (shore) { u8 v = 1 | 1 << 4; Put(wet, &v, 1); if (x == 2) { v = 1; Put(wet, &v, 1); } continue; }
+                Put(Data + BlockAt(k, x, 2, z), &grass, 1);
+            } }
+    }
     explicit Game(const char* build = "93A84D948C179001") {
         Map(Main + 0x9EE000, 0x1000); Map(Owner, 0x1000); Map(Base, 0x40000);
         Set<u64>(Main + 0x9EE8D0, Owner); Set<u64>(Owner + 0x48, Base);

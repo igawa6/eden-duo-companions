@@ -82,6 +82,15 @@ def search(d, s, c):
     d.ellipse((s*12, s*12, s*66, s*66), outline=c, width=int(s*10)); d.line((s*60, s*60, s*88, s*88), fill=c, width=int(s*13))
 def bag(d, s, c):
     d.arc((s*32, s*6, s*68, s*46), 180, 360, fill=c, width=int(s*8)); d.rounded_rectangle((s*14, s*28, s*86, s*92), int(s*16), fill=c); d.rounded_rectangle((s*32, s*52, s*68, s*76), int(s*7), fill=(10, 10, 34))
+def chart(d, s, c):
+    for k, (x, top) in enumerate(((8, 24), (36, 12), (64, 24))):
+        o = 12 if k % 2 == 0 else -12; a = (s*x, s*top); b = (s*(x + 26), s*(top - o)); d.polygon([a, b, (b[0], b[1] + s*64), (a[0], a[1] + s*64)], fill=c)
+    d.line((s*20, s*66, s*34, s*50), fill=(10, 10, 34), width=int(s*6)); d.line((s*44, s*52, s*56, s*58), fill=(10, 10, 34), width=int(s*6)); d.ellipse((s*68, s*34, s*82, s*48), fill=(10, 10, 34))
+def aim(d, s, c):
+    d.ellipse((s*20, s*20, s*80, s*80), outline=c, width=int(s*9)); d.ellipse((s*40, s*40, s*60, s*60), fill=c)
+    for a in ((50, 4, 50, 24), (50, 76, 50, 96), (4, 50, 24, 50), (76, 50, 96, 50)): d.line([s*v for v in a], fill=c, width=int(s*9))
+def pin(d, s, c):
+    d.ellipse((s*10, s*10, s*90, s*90), fill=(255, 255, 255)); d.ellipse((s*18, s*18, s*82, s*82), fill=(26, 20, 70)); d.ellipse((s*28, s*28, s*72, s*72), fill=c); d.ellipse((s*36, s*34, s*52, s*48), fill=(255, 255, 255))
 def person(d, s, c):
     d.ellipse((s*30, s*8, s*70, s*48), fill=c); d.pieslice((s*12, s*54, s*88, s*130), 180, 360, fill=c)
 def island(d, s, c):
@@ -126,7 +135,7 @@ save(isle, "isle.png")
 
 wait = base.copy(); panel(wait, (120, 300, 1120, 760)); stamp(wait, island, MINT, (560, 344), 120); save(wait, "wait.png")
 
-for n, fn in (("tab_you", person), ("tab_bag", bag), ("tab_isle", island), ("find", search)):
+for n, fn in (("tab_you", person), ("tab_bag", bag), ("tab_isle", island), ("tab_map", chart), ("aim", aim), ("find", search)):
     icon(fn, (255, 255, 255, 255), 54).save(IMG / f"{n}.png")
 
 
@@ -140,5 +149,8 @@ def fill(name, a, b, w, h=44):
     g = Image.new("RGB", (w, 1)); [g.putpixel((x, 0), tuple(int(p + (q - p) * x / (w - 1)) for p, q in zip(a, b))) for x in range(w)]
     g = g.resize((w, h)); d = ImageDraw.Draw(g, "RGBA"); d.rectangle((0, 4, w, 12), fill=(255, 255, 255, 60)); g.save(IMG / name)
 fill("hp.png", (214, 52, 108), (255, 134, 160), 1000); fill("food.png", (214, 112, 40), (255, 200, 110), 1000)
+icon(pin, GOLD + (255,), 64).save(IMG / "me.png")
+Image.new("RGB", (8, 8), (36, 56, 168)).save(IMG / "sea.png")
+mapp = base.copy(); panel(mapp, (24, 22, 1216, 944)); save(mapp, "map.png")
 fill("bagfill.png", (48, 170, 140), (140, 244, 214), 506, 44)
 print(sum(p.stat().st_size for p in OUT.rglob("*") if p.is_file()) // 1024, "KB")

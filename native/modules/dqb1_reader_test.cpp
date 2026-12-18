@@ -2,6 +2,10 @@
 // Runs the real module, through its exported C ABI, against a made-up game in memory.
 #include "dqb1_fake_game.h"
 static int checks, failed;
+struct Shot { int w{}, h{}; std::vector<u8> px; u32 at(int x, int y) const { const u8* p = &px[(size_t(y) * w + x) * 4]; return p[0] << 16 | p[1] << 8 | p[2]; } };
+static bool Load(Run& r, const std::string& key, Shot& s) {
+    return r.x->load_image(r.p, &r.g.api, key.c_str(), &s, [](void* o, uint32_t w, uint32_t h, const uint8_t* p, size_t n) { auto& s = *(Shot*)o; s.w = w; s.h = h; s.px.assign(p, p + n); });
+}
 #define CHECK(x) do { ++checks; if (!(x)) { ++failed; std::printf("FAIL %d: %s\n", __LINE__, #x); } } while (0)
 
 int main() {
@@ -66,6 +70,43 @@ int main() {
     { Game t; for (auto it = t.pages.begin(); it != t.pages.end();) it = it->first >= (Game::Base & ~0xFFFull) ? t.pages.erase(it) : std::next(it); Run q(t); q.Step(50); CHECK(t.ints["dq.ready"] == 0 && t.writes == 0); }
     CHECK(g.writes == 0);
     for (u32 i = 0; i < ItemCount; ++i) if (ItemGroup[i] >= GroupCount) { CHECK(false); break; }
+
+    // -- the map ---------------------------------------------------------------------------------
+    { std::vector<u8> b(BlockBytes), w(WetBytes), p(PlacedBytes); const auto at = [&](int x, int y, int z) -> u8& { return b[y * 1024 + z * 32 + x]; };
+      at(3, 0, 4) = 1; at(3, 1, 4) = 2; at(3, 2, 4) = 3; at(3, 3, 4) = 255;   // grass with a tree on it
+      at(9, 1, 4) = 2; at(9, 8, 4) = 43; at(9, 12, 4) = 250;                  // a wooden wall under something unseen
+      w[512 + (4 * 32 + 20) / 2] = 1; w[512 + (4 * 32 + 23) / 2] = 3 << 4; at(20, 1, 4) = 8; at(23, 1, 4) = 17;
+      const u32 things[]{Game::Placed(29, 3, 3, 4), Game::Placed(90, 9, 2, 4)}; p[0] = 2; std::memcpy(&p[4], things, 8);
+      const Top t = LookDown(b.data(), w.data(), p.data()); const int r4 = 4 * 32;
+      CHECK(t.block[r4 + 3] == 3 && t.height[r4 + 3] == 2 && t.thing[r4 + 3] == Thing::Tree); CHECK(t.block[r4 + 9] == 43 && t.height[r4 + 9] == 8 && t.thing[r4 + 9] == Thing::None); // the table is indoors
+      CHECK(t.block[r4 + 5] == 0 && t.wet[r4 + 20] == 1 && t.wet[r4 + 23] == 3 && t.wet[r4 + 21] == 0);
+      p[0] = 0xFF; p[1] = 0xFF; CHECK(LookDown(b.data(), w.data(), p.data()).thing[r4 + 3] == Thing::None); }
+    { std::vector<u8> head(HeadBytes, 0xFF); Grid q; CHECK(!ParseGrid(head.data(), q)); std::fill(head.begin(), head.end(), u8{0}); CHECK(!ParseGrid(head.data(), q)); }
+    { Game t; t.page = "you"; t.Isle(); const float home[3]{448.75f, 3.f, 99.58f}; t.Put(Game::Base + 0x1E360, home, 12); Run q(t); q.Step(40); t.page = "map"; q.Step(60);
+      CHECK(t.ints["map.on"] == 1 && t.ints["map.off"] == 0);
+      const std::string first = t.texts["map.next"]; CHECK(first.starts_with("module:dqb1:map/") && t.texts["map.src"].empty()); // shown only once drawn
+      Shot s; CHECK(Load(q, first, s) && s.w == s.h && s.w >= 600 && s.w <= 2048); q.Step(60); CHECK(t.texts["map.src"] == first); CHECK(!Load(q, "module:dqb1:other", s));
+      bool opaque = true; for (size_t i = 3; i < s.px.size(); i += 4) opaque &= s.px[i] == 255; CHECK(opaque);
+      // The builder is at 448.75, 99.58: square 1216.75, 867.58 of the world. The land runs from 1184 to 1247 and 832 to 895.
+      const int side = 64 + 2 * 14 < 96 ? 96 : 92, x0 = 1216 - side / 2, z0 = 864 - side / 2, px = s.w / side; const double k = 1000.0 / side;
+      CHECK(px * side == s.w); CHECK(std::abs(t.floats["map.me_x"] - (1216.75 - x0) * k) < 0.2 && std::abs(t.floats["map.me_y"] - (1000 - (867.58 - z0) * k)) < 0.2);
+      CHECK(t.ints["map.x0"] >= 0 && t.ints["map.x1"] <= 1000 && t.ints["map.x0"] < t.floats["map.me_x"] && t.floats["map.me_x"] < t.ints["map.x1"]);
+      const auto look = [&](int bx, int bz) { return s.at((bx - x0) * px + px / 2, (bz - z0) * px + px / 2); };
+      const auto green = [](u32 c) { return (int)(c >> 8 & 255) > (int)(c >> 16) && (c >> 8 & 255) > (c & 255); }; const auto blue = [](u32 c) { return (c & 255) > (c >> 8 & 255) && (c & 255) > (c >> 16); };
+      CHECK(green(look(1230, 870)) && green(look(1190, 840)) && blue(look(1185, 850)) && blue(look(1175, 850)) && blue(look(1260, 870)));
+      // Nothing changed: nothing is redrawn. A new block: a new picture, and the old one stays up until it is drawn.
+      q.Step(600); CHECK(t.texts["map.next"] == first);
+      t.Block(1230, 3, 870, 94); t.Block(1230, 4, 870, 94); q.Step(200); const std::string second = t.texts["map.next"]; CHECK(second != first && t.texts["map.src"] == first);
+      CHECK(Load(q, second, s)); q.Step(60); CHECK(t.texts["map.src"] == second); const u32 red = look(1230, 870); CHECK((red >> 16) > 2 * (red >> 8 & 255)); CHECK(green(look(1234, 874)));
+      // Building on another island is no reason to redraw this one; going there is.
+      t.Block(1350, 3, 840, 94); q.Step(400); CHECK(t.texts["map.next"] == second);
+      const float there[3]{592.f, 3.f, 80.f}; t.Put(Game::Base + 0x1E360, there, 12); q.Step(200); const std::string third = t.texts["map.next"]; CHECK(third != second && Load(q, third, s)); q.Step(60); CHECK(t.texts["map.src"] == third && t.ints["map.on"] == 1);
+      // Out at sea, the last island stays. A chapter being swapped: no map, and it comes back by itself.
+      const float sea[3]{0.f, 3.f, 0.f}; t.Put(Game::Base + 0x1E360, sea, 12); q.Step(200); CHECK(t.texts["map.next"] == third && t.ints["map.on"] == 1);
+      t.Set<u32>(Game::Data + 0x1204, 0); q.Step(60); CHECK(t.ints["map.on"] == 0 && t.ints["map.off"] == 1 && t.ints["dq.ready"] == 1);
+      t.Set<u32>(Game::Data + 0x1204, 6); t.Put(Game::Base + 0x1E360, there, 12); q.Step(200); CHECK(t.ints["map.on"] == 1);
+      t.Set<u64>(Game::WorldAt + 0x140, 0x7000000000ull); q.Step(60); CHECK(t.ints["map.on"] == 0); CHECK(t.writes == 0); }
+    { Game t; t.page = "map"; Run q(t); q.Step(60); CHECK(t.ints["map.on"] == 0 && t.ints["map.off"] == 1); } // a world that cannot be found
 
     // -- the names ------------------------------------------------------------------------------
     { const Names& names = ((Reader*)r.p)->ItemNames();

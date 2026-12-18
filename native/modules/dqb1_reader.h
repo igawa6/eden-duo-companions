@@ -10,6 +10,7 @@
 #include "core/mods/dsmod_module_abi.h"
 #include "core/mods/dsmod_module_extensions.h"
 #include "core/mods/modules/dsmod_module_sdk.h"
+#include "dqb1_map.h"
 #include "dqb1_names.h"
 #include <array>
 #include <iterator>
@@ -58,6 +59,8 @@ public:
     bool Action(const char* action, s64 argument);
     bool Ready() const { return ready; }
     const Names& ItemNames() const { return names; }
+    // Draws one "module:dqb1:map/<n>" picture. Called from the host's picture worker.
+    bool LoadMap(const std::string& key, Picture& out) { return map.Load(key, out); }
 
 private:
     struct Live {
@@ -75,11 +78,12 @@ private:
     void PublishBag(const EdenDsmodHostApi& h, const char* page);
 
     bool ready{};
-    u64 base{};
+    u64 owner{}, base{};
     Live live{};
     std::array<Slot, AllSlots> slots{};
     int bad_samples{}, slot_timer{};
     Names names;
+    IslandMap map;
 
     Filter filter;
     std::vector<Row> rows;

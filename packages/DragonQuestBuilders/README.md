@@ -7,7 +7,7 @@ A second-screen companion for the first Dragon Quest Builders, made by mrsnicole
 | Title ID | `010008900705C000` |
 | Game version | 1.0.0 and 1.0.1, which are the same program: main build `93A84D948C179001...` (the only build the module reads) |
 | Package | `min_runtime` 22, native module required |
-| Tested with | Eden Duo 1.4.1 on an AYN Thor Max (Android arm64), 16 December 2026 |
+| Tested with | Eden Duo 1.4.2 on an AYN Thor Max (Android arm64), 17 December 2026 |
 | Languages | English |
 
 ## What the bottom screen shows
@@ -16,6 +16,8 @@ A second-screen companion for the first Dragon Quest Builders, made by mrsnicole
   shield, two accessories).
 - **Items**: the 15 items and 16 pieces of gear you carry, and the colossal coffer (192 items, 64 pieces
   of gear), with search, types and sorting.
+- **Map**: the island you are on, drawn from the world as it is now, your own buildings included, with your
+  place on it. Pinch to zoom, drag to move; the round button comes back to you.
 - **Island**: how full your pockets and the coffer are, and where you are standing.
 
 It only reads the game. Nothing is written to it or to your save.
@@ -26,6 +28,16 @@ It only reads the game. Nothing is written to it or to your save.
   are where the public Switch cheat codes for this build have them; the coffer follows turtle-insect's
   save editor; the name and the worn gear were found for this companion. Every value is checked against a
   sensible range before anything is shown.
+- **The map.** This game keeps no mini-map of the island, so the module draws one from the world itself.
+  `[[owner+20]+140]` is the world in the same layout as the save file: a grid of 48 x 48 chunks, 32 x 32 x 32
+  blocks of one byte for each chunk, half a byte of water for each square, and a list of the things placed in
+  each chunk. The grid and the blocks follow turtle-insect's save editor and Sapphire645's chunk editor; the
+  water and the packing of placed things were worked out for this companion. For every square the module keeps
+  the top block, its height, the water and what stands there.
+- The world is read once when a save loads, 12 chunks a sample, and after that only while the Map page is
+  open, 5 chunks a sample. A new picture is drawn only when something on this island changed.
+- Only the land joined to where you stand is shown. Other islands stay off the map until you reach them. The
+  game has no record of explored ground that I could find, so the island you are on is shown whole.
 - **Item names** come from the game's own item text table, which stays in memory while the game runs. The
   module looks for it around the player's data, 128 KB a sample, recognises it by its exact shape, copies
   the names once and stops looking. `native/modules/dqb1_items.inc` holds numbers only: for each item id,
@@ -40,8 +52,20 @@ It only reads the game. Nothing is written to it or to your save.
 On the device above, early in the game: name, HP, hunger, attack, defence, the worn weapon and armour, the
 carried items and the position. The game ran at 49 to 60 frames a second.
 
+The map, with the same device and a save from chapter 1: in the first cave, on the hill outside it and at the
+base in Cantlin. The marker follows the builder, north is up against the game's compass, and the ruins, lake,
+trees and cliffs are where the game shows them. The game stayed at 59.6 frames a second with the Map page open.
+
+## Graphics drivers
+
+Text rendering and stability depend on the GPU driver and the emulator. If something looks wrong in the game
+itself (not the companion), please report it to Eden Duo.
+
 ## Not checked yet
 
+- A block placed by the player, watched appearing on the map. The tests cover it with an invented game.
+- The map in chapters 2 to 4 and in free build: the world there should have the same layout, but my save is in
+  chapter 1.
 - The coffer, the shield, the accessories and tools 2 to 5: they follow the same layout, but the save used
   for testing had none of them.
 - Languages other than English.
@@ -52,7 +76,7 @@ carried items and the position. The game ran at 49 to 60 frames a second.
     cmake --build <dir> --target dsmod-dqb1 dsmod-dqb1-reader-test && ctest --test-dir <dir> -R dsmod-dqb1
 
     python3 tools/build_dualscreen_package.py --package packages/DragonQuestBuilders --output out/ \
-      --version 1.0.0 --min-runtime 22 --abi 1 --build-id 93A84D948C179001 \
+      --version 1.1.0 --min-runtime 22 --abi 1 --build-id 93A84D948C179001 \
       --module android-arm64-v8a=<path to the module>
 
 The tests run the whole module on an invented game in memory. The pictures in `screenshots/` are the pages
@@ -61,6 +85,6 @@ drawn by Eden Duo's own renderer with the same kind of invented data.
 ## Licence and credits
 
 GPL-3.0-or-later. Every picture is drawn by `tools/dragon-quest-builders/gen_art.py`; the font is Exo 2
-(SIL OFL 1.1, `dualscreen/LICENSE-Exo2.txt`). Thanks to turtle-insect for the save editor, to the authors
+(SIL OFL 1.1, `dualscreen/LICENSE-Exo2.txt`). Thanks to turtle-insect for the save editor, to Sapphire645 for the chunk editor, to the authors
 of the public cheat codes, and to the players who listed the item numbers (the vitacheat wiki and the Steam
 forum).

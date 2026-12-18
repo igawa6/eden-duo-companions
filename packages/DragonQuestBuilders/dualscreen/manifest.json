@@ -17,6 +17,25 @@
  "font": "file:font.mfnt",
  "font_atlas": "file:font.png",
  "nav": false,
+ "map": {
+  "style": {
+   "background": "#FF2438A8"
+  },
+  "areas": {
+   "isle": {
+    "min": [
+     0,
+     0
+    ],
+    "max": [
+     1000,
+     1000
+    ],
+    "image": "file:img/sea.png",
+    "no_pin": false
+   }
+  }
+ },
  "haptics": {
   "enabled": true,
   "respect_system": true,
@@ -25,6 +44,7 @@
  "preload": [
   "file:img/bag.png",
   "file:img/isle.png",
+  "file:img/map.png",
   "file:img/search.png",
   "file:img/types.png",
   "file:img/you.png"
@@ -33,6 +53,12 @@
   "go.bag": {
    "kind": "page",
    "page": "bag",
+   "transition": "fade",
+   "duration_ms": 140
+  },
+  "go.map": {
+   "kind": "page",
+   "page": "map",
    "transition": "fade",
    "duration_ms": 140
   },
@@ -284,6 +310,10 @@
    "kind": "module",
    "action": "group",
    "argument": 11
+  },
+  "find_me": {
+   "kind": "view_reset",
+   "view": "isle_map"
   }
  },
  "page_binds": [
@@ -858,7 +888,7 @@
      "rect": [
       24,
       962,
-      386,
+      286,
       98
      ],
      "src": "file:img/chip_on.png",
@@ -874,7 +904,7 @@
     {
      "type": "image",
      "rect": [
-      136,
+      86,
       984,
       54,
       54
@@ -885,7 +915,7 @@
     {
      "type": "label",
      "rect": [
-      208,
+      158,
       994,
       0,
       0
@@ -898,9 +928,9 @@
     {
      "type": "image",
      "rect": [
-      427,
+      326,
       962,
-      386,
+      286,
       98
      ],
      "src": "file:img/chip.png",
@@ -916,7 +946,7 @@
     {
      "type": "image",
      "rect": [
-      523,
+      372,
       984,
       54,
       54
@@ -927,7 +957,7 @@
     {
      "type": "label",
      "rect": [
-      595,
+      444,
       994,
       0,
       0
@@ -940,9 +970,9 @@
     {
      "type": "rect",
      "rect": [
-      427,
+      326,
       962,
-      386,
+      286,
       98
      ],
      "color": "#00000000",
@@ -953,9 +983,9 @@
     {
      "type": "image",
      "rect": [
-      830,
+      628,
       962,
-      386,
+      286,
       98
      ],
      "src": "file:img/chip.png",
@@ -971,7 +1001,62 @@
     {
      "type": "image",
      "rect": [
-      918,
+      686,
+      984,
+      54,
+      54
+     ],
+     "src": "file:img/tab_map.png",
+     "color": "#FFFFFFFF"
+    },
+    {
+     "type": "label",
+     "rect": [
+      758,
+      994,
+      0,
+      0
+     ],
+     "text_scale": 6,
+     "color": "#FFFFFFFF",
+     "align": "left",
+     "text": "Map"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      628,
+      962,
+      286,
+      98
+     ],
+     "color": "#00000000",
+     "bg": "#00000000",
+     "frame": 0,
+     "on_tap": "go.map"
+    },
+    {
+     "type": "image",
+     "rect": [
+      930,
+      962,
+      286,
+      98
+     ],
+     "src": "file:img/chip.png",
+     "color": "#FFFFFFFF",
+     "fill": "slice",
+     "slice": [
+      26,
+      26,
+      26,
+      26
+     ]
+    },
+    {
+     "type": "image",
+     "rect": [
+      968,
       984,
       54,
       54
@@ -982,7 +1067,7 @@
     {
      "type": "label",
      "rect": [
-      990,
+      1040,
       994,
       0,
       0
@@ -995,9 +1080,9 @@
     {
      "type": "rect",
      "rect": [
-      830,
+      930,
       962,
-      386,
+      286,
       98
      ],
      "color": "#00000000",
@@ -1622,7 +1707,7 @@
      "rect": [
       24,
       962,
-      386,
+      286,
       98
      ],
      "src": "file:img/chip.png",
@@ -1638,7 +1723,7 @@
     {
      "type": "image",
      "rect": [
-      136,
+      86,
       984,
       54,
       54
@@ -1649,7 +1734,7 @@
     {
      "type": "label",
      "rect": [
-      208,
+      158,
       994,
       0,
       0
@@ -1664,7 +1749,7 @@
      "rect": [
       24,
       962,
-      386,
+      286,
       98
      ],
      "color": "#00000000",
@@ -1675,9 +1760,9 @@
     {
      "type": "image",
      "rect": [
-      427,
+      326,
       962,
-      386,
+      286,
       98
      ],
      "src": "file:img/chip_on.png",
@@ -1693,7 +1778,7 @@
     {
      "type": "image",
      "rect": [
-      523,
+      372,
       984,
       54,
       54
@@ -1704,7 +1789,7 @@
     {
      "type": "label",
      "rect": [
-      595,
+      444,
       994,
       0,
       0
@@ -1717,9 +1802,9 @@
     {
      "type": "image",
      "rect": [
-      830,
+      628,
       962,
-      386,
+      286,
       98
      ],
      "src": "file:img/chip.png",
@@ -1735,7 +1820,62 @@
     {
      "type": "image",
      "rect": [
-      918,
+      686,
+      984,
+      54,
+      54
+     ],
+     "src": "file:img/tab_map.png",
+     "color": "#FFFFFFFF"
+    },
+    {
+     "type": "label",
+     "rect": [
+      758,
+      994,
+      0,
+      0
+     ],
+     "text_scale": 6,
+     "color": "#FFFFFFFF",
+     "align": "left",
+     "text": "Map"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      628,
+      962,
+      286,
+      98
+     ],
+     "color": "#00000000",
+     "bg": "#00000000",
+     "frame": 0,
+     "on_tap": "go.map"
+    },
+    {
+     "type": "image",
+     "rect": [
+      930,
+      962,
+      286,
+      98
+     ],
+     "src": "file:img/chip.png",
+     "color": "#FFFFFFFF",
+     "fill": "slice",
+     "slice": [
+      26,
+      26,
+      26,
+      26
+     ]
+    },
+    {
+     "type": "image",
+     "rect": [
+      968,
       984,
       54,
       54
@@ -1746,7 +1886,7 @@
     {
      "type": "label",
      "rect": [
-      990,
+      1040,
       994,
       0,
       0
@@ -1759,9 +1899,9 @@
     {
      "type": "rect",
      "rect": [
-      830,
+      930,
       962,
-      386,
+      286,
       98
      ],
      "color": "#00000000",
@@ -4146,7 +4286,7 @@
      "rect": [
       24,
       962,
-      386,
+      286,
       98
      ],
      "src": "file:img/chip.png",
@@ -4162,7 +4302,7 @@
     {
      "type": "image",
      "rect": [
-      136,
+      86,
       984,
       54,
       54
@@ -4173,7 +4313,7 @@
     {
      "type": "label",
      "rect": [
-      208,
+      158,
       994,
       0,
       0
@@ -4188,7 +4328,7 @@
      "rect": [
       24,
       962,
-      386,
+      286,
       98
      ],
      "color": "#00000000",
@@ -4199,9 +4339,9 @@
     {
      "type": "image",
      "rect": [
-      427,
+      326,
       962,
-      386,
+      286,
       98
      ],
      "src": "file:img/chip_on.png",
@@ -4217,7 +4357,7 @@
     {
      "type": "image",
      "rect": [
-      523,
+      372,
       984,
       54,
       54
@@ -4228,7 +4368,7 @@
     {
      "type": "label",
      "rect": [
-      595,
+      444,
       994,
       0,
       0
@@ -4241,9 +4381,9 @@
     {
      "type": "rect",
      "rect": [
-      427,
+      326,
       962,
-      386,
+      286,
       98
      ],
      "color": "#00000000",
@@ -4254,9 +4394,9 @@
     {
      "type": "image",
      "rect": [
-      830,
+      628,
       962,
-      386,
+      286,
       98
      ],
      "src": "file:img/chip.png",
@@ -4272,7 +4412,62 @@
     {
      "type": "image",
      "rect": [
-      918,
+      686,
+      984,
+      54,
+      54
+     ],
+     "src": "file:img/tab_map.png",
+     "color": "#FFFFFFFF"
+    },
+    {
+     "type": "label",
+     "rect": [
+      758,
+      994,
+      0,
+      0
+     ],
+     "text_scale": 6,
+     "color": "#FFFFFFFF",
+     "align": "left",
+     "text": "Map"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      628,
+      962,
+      286,
+      98
+     ],
+     "color": "#00000000",
+     "bg": "#00000000",
+     "frame": 0,
+     "on_tap": "go.map"
+    },
+    {
+     "type": "image",
+     "rect": [
+      930,
+      962,
+      286,
+      98
+     ],
+     "src": "file:img/chip.png",
+     "color": "#FFFFFFFF",
+     "fill": "slice",
+     "slice": [
+      26,
+      26,
+      26,
+      26
+     ]
+    },
+    {
+     "type": "image",
+     "rect": [
+      968,
       984,
       54,
       54
@@ -4283,7 +4478,7 @@
     {
      "type": "label",
      "rect": [
-      990,
+      1040,
       994,
       0,
       0
@@ -4296,9 +4491,334 @@
     {
      "type": "rect",
      "rect": [
-      830,
+      930,
       962,
-      386,
+      286,
+      98
+     ],
+     "color": "#00000000",
+     "bg": "#00000000",
+     "frame": 0,
+     "on_tap": "go.isle"
+    }
+   ]
+  },
+  {
+   "id": "map",
+   "title": "map",
+   "widgets": [
+    {
+     "type": "image",
+     "rect": [
+      0,
+      0,
+      1240,
+      1080
+     ],
+     "src": "file:img/map.png",
+     "color": "#FFFFFFFF"
+    },
+    {
+     "type": "map",
+     "id": "isle_map",
+     "rect": [
+      36,
+      34,
+      1168,
+      898
+     ],
+     "area": "isle",
+     "area_label": false,
+     "bg": "#FF2438A8",
+     "need_bind": "map.on",
+     "pan_zoom": true,
+     "min_zoom": 1,
+     "max_zoom": 8,
+     "image_bind": "map.src",
+     "marker_x_bind": "map.me_x",
+     "marker_y_bind": "map.me_y",
+     "marker_src": "file:img/me.png",
+     "marker_size": [
+      56,
+      56
+     ],
+     "view_rect_x0_bind": "map.x0",
+     "view_rect_y0_bind": "map.y0",
+     "view_rect_x1_bind": "map.x1",
+     "view_rect_y1_bind": "map.y1",
+     "view_rect_pad": 0
+    },
+    {
+     "type": "image",
+     "rect": [
+      1135,
+      865,
+      2,
+      2
+     ],
+     "src_bind": "map.next",
+     "color": "#FFFFFFFF",
+     "need_bind": "map.on"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1086,
+      818,
+      100,
+      96
+     ],
+     "src": "file:img/chip.png",
+     "color": "#FFFFFFFF",
+     "fill": "slice",
+     "slice": [
+      26,
+      26,
+      26,
+      26
+     ],
+     "need_bind": "map.on"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1109,
+      839,
+      54,
+      54
+     ],
+     "src": "file:img/aim.png",
+     "color": "#FFFFFFFF",
+     "need_bind": "map.on"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1086,
+      818,
+      100,
+      96
+     ],
+     "color": "#00000000",
+     "bg": "#00000000",
+     "frame": 0,
+     "on_tap": "find_me",
+     "need_bind": "map.on"
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      440,
+      0,
+      0
+     ],
+     "text_scale": 8,
+     "color": "#FFC9CEF6",
+     "align": "center",
+     "need_bind": "map.off",
+     "text": "The map appears once you are on land"
+    },
+    {
+     "type": "image",
+     "rect": [
+      24,
+      962,
+      286,
+      98
+     ],
+     "src": "file:img/chip.png",
+     "color": "#FFFFFFFF",
+     "fill": "slice",
+     "slice": [
+      26,
+      26,
+      26,
+      26
+     ]
+    },
+    {
+     "type": "image",
+     "rect": [
+      86,
+      984,
+      54,
+      54
+     ],
+     "src": "file:img/tab_you.png",
+     "color": "#FFFFFFFF"
+    },
+    {
+     "type": "label",
+     "rect": [
+      158,
+      994,
+      0,
+      0
+     ],
+     "text_scale": 6,
+     "color": "#FFFFFFFF",
+     "align": "left",
+     "text": "You"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      24,
+      962,
+      286,
+      98
+     ],
+     "color": "#00000000",
+     "bg": "#00000000",
+     "frame": 0,
+     "on_tap": "go.you"
+    },
+    {
+     "type": "image",
+     "rect": [
+      326,
+      962,
+      286,
+      98
+     ],
+     "src": "file:img/chip.png",
+     "color": "#FFFFFFFF",
+     "fill": "slice",
+     "slice": [
+      26,
+      26,
+      26,
+      26
+     ]
+    },
+    {
+     "type": "image",
+     "rect": [
+      372,
+      984,
+      54,
+      54
+     ],
+     "src": "file:img/tab_bag.png",
+     "color": "#FFFFFFFF"
+    },
+    {
+     "type": "label",
+     "rect": [
+      444,
+      994,
+      0,
+      0
+     ],
+     "text_scale": 6,
+     "color": "#FFFFFFFF",
+     "align": "left",
+     "text": "Items"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      326,
+      962,
+      286,
+      98
+     ],
+     "color": "#00000000",
+     "bg": "#00000000",
+     "frame": 0,
+     "on_tap": "go.bag"
+    },
+    {
+     "type": "image",
+     "rect": [
+      628,
+      962,
+      286,
+      98
+     ],
+     "src": "file:img/chip_on.png",
+     "color": "#FFFFFFFF",
+     "fill": "slice",
+     "slice": [
+      26,
+      26,
+      26,
+      26
+     ]
+    },
+    {
+     "type": "image",
+     "rect": [
+      686,
+      984,
+      54,
+      54
+     ],
+     "src": "file:img/tab_map.png",
+     "color": "#FFFFFFFF"
+    },
+    {
+     "type": "label",
+     "rect": [
+      758,
+      994,
+      0,
+      0
+     ],
+     "text_scale": 6,
+     "color": "#FFFFFFFF",
+     "align": "left",
+     "text": "Map"
+    },
+    {
+     "type": "image",
+     "rect": [
+      930,
+      962,
+      286,
+      98
+     ],
+     "src": "file:img/chip.png",
+     "color": "#FFFFFFFF",
+     "fill": "slice",
+     "slice": [
+      26,
+      26,
+      26,
+      26
+     ]
+    },
+    {
+     "type": "image",
+     "rect": [
+      968,
+      984,
+      54,
+      54
+     ],
+     "src": "file:img/tab_isle.png",
+     "color": "#FFFFFFFF"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1040,
+      994,
+      0,
+      0
+     ],
+     "text_scale": 6,
+     "color": "#FFFFFFFF",
+     "align": "left",
+     "text": "Island"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      930,
+      962,
+      286,
       98
      ],
      "color": "#00000000",
@@ -4535,7 +5055,7 @@
      "rect": [
       24,
       962,
-      386,
+      286,
       98
      ],
      "src": "file:img/chip.png",
@@ -4551,7 +5071,7 @@
     {
      "type": "image",
      "rect": [
-      136,
+      86,
       984,
       54,
       54
@@ -4562,7 +5082,7 @@
     {
      "type": "label",
      "rect": [
-      208,
+      158,
       994,
       0,
       0
@@ -4577,7 +5097,7 @@
      "rect": [
       24,
       962,
-      386,
+      286,
       98
      ],
      "color": "#00000000",
@@ -4588,9 +5108,9 @@
     {
      "type": "image",
      "rect": [
-      427,
+      326,
       962,
-      386,
+      286,
       98
      ],
      "src": "file:img/chip.png",
@@ -4606,7 +5126,7 @@
     {
      "type": "image",
      "rect": [
-      523,
+      372,
       984,
       54,
       54
@@ -4617,7 +5137,7 @@
     {
      "type": "label",
      "rect": [
-      595,
+      444,
       994,
       0,
       0
@@ -4630,9 +5150,9 @@
     {
      "type": "rect",
      "rect": [
-      427,
+      326,
       962,
-      386,
+      286,
       98
      ],
      "color": "#00000000",
@@ -4643,9 +5163,64 @@
     {
      "type": "image",
      "rect": [
-      830,
+      628,
       962,
-      386,
+      286,
+      98
+     ],
+     "src": "file:img/chip.png",
+     "color": "#FFFFFFFF",
+     "fill": "slice",
+     "slice": [
+      26,
+      26,
+      26,
+      26
+     ]
+    },
+    {
+     "type": "image",
+     "rect": [
+      686,
+      984,
+      54,
+      54
+     ],
+     "src": "file:img/tab_map.png",
+     "color": "#FFFFFFFF"
+    },
+    {
+     "type": "label",
+     "rect": [
+      758,
+      994,
+      0,
+      0
+     ],
+     "text_scale": 6,
+     "color": "#FFFFFFFF",
+     "align": "left",
+     "text": "Map"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      628,
+      962,
+      286,
+      98
+     ],
+     "color": "#00000000",
+     "bg": "#00000000",
+     "frame": 0,
+     "on_tap": "go.map"
+    },
+    {
+     "type": "image",
+     "rect": [
+      930,
+      962,
+      286,
       98
      ],
      "src": "file:img/chip_on.png",
@@ -4661,7 +5236,7 @@
     {
      "type": "image",
      "rect": [
-      918,
+      968,
       984,
       54,
       54
@@ -4672,7 +5247,7 @@
     {
      "type": "label",
      "rect": [
-      990,
+      1040,
       994,
       0,
       0

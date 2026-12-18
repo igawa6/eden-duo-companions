@@ -146,12 +146,14 @@ void Reader::Sample(const EdenDsmodHostApi& h) {
     if (!Find(h, o, b) || !ReadLive(h, b, v, !ready) || (!ready && !ReadSlots(h, b, got))) {
         if (ready && ++bad_samples > 90) { // a second and a half of nonsense: back at the title
             ready = false;
-            base = 0;
+            owner = base = 0;
+            map.Forget();
         }
     } else {
         if (!ready || b != base)
             slot_timer = 0;
         ready = true;
+        owner = o;
         base = b;
         live = v;
         bad_samples = 0;
@@ -211,6 +213,8 @@ void Reader::Publish(const EdenDsmodHostApi& h) {
     num("coffer.full", used[2] >= CofferSlots - 10);
 
     const char* page = h.get_text ? h.get_text(h.userdata, "__page") : nullptr;
+    map.Update(h, owner, live.x, live.z, page && std::strcmp(page, "map") == 0);
+    map.Publish(h, live.x, live.z);
     PublishBag(h, page ? page : "bag");
 }
 
