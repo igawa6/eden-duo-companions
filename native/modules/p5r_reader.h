@@ -60,7 +60,6 @@
 #include "p5r_map_assets.h"
 #include "p5r_map_overlay.h"
 #include "p5r_map_reader.h"
-#include "p5r_oled_protection.h"
 #include "p5r_persona_reader.h"
 #include "p5r_prewarm.h"
 #include "p5r_publish_filter.h"
@@ -612,7 +611,7 @@ private:
     u64 FindTask(std::string_view wanted, u64 target = 0) const;
     GameDate ReadDate() const;
     bool UpdateGuideSession(const Snapshot& out, std::string_view page);
-    void Publish(const Snapshot& out, bool hold_page, bool recover_guide, bool guide_visible) const;
+    void Publish(const Snapshot& out, bool recover_guide, bool guide_visible) const;
     // ---- party members and the camp rosters (p5r_reader_party.cpp) ----
     bool ReadMember(u16 id, Member& member) const;
     std::optional<bool> GameFlag(u32 flag) const;
@@ -720,7 +719,7 @@ public:
 private:
     static int ModeOf(const Snapshot& out);
     static bool ChoiceOf(const Snapshot& out);
-    void TrackPage(const Snapshot& next, bool preserve_page);
+    void TrackPage(const Snapshot& next);
 
 public:
     bool OnAction(std::string_view action, s64 argument);
@@ -862,7 +861,6 @@ private:
     std::string live_date_label, guide_date_label;
     bool opening_map{};
     bool ui_reopen{};
-    OledProtection oled;
     unsigned drive_quiet{DriveResultShown};
     bool last_choice{};
     s64 persona_follow{-1};

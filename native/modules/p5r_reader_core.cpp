@@ -33,15 +33,6 @@ void Reader::Sample(const EdenDsmodHostApi& api) {
     host = api;
     EnsureText();
     Snapshot next;
-    const auto now = OledProtection::Clock::now();
-    const bool was_protected = oled.Active();
-    oled.Update(now);
-    if (was_protected != oled.Active() && host.log) {
-        host.log(host.userdata, EDEN_DSMOD_LOG_INFO,
-                 oled.Active() ? "P5R OLED protection started" : "P5R OLED protection ended");
-    }
-    // Hold ordinary page changes while protection is on. The Guide has its own wake-up route.
-    const bool hold_page = last_mode >= 0 && oled.Active();
     if ((resolved || Resolve()) && ReadSnapshot(next)) {
         next.ready = true;
         // Save-state values; only exposed while the gameplay gate above holds. They change
@@ -58,7 +49,7 @@ void Reader::Sample(const EdenDsmodHostApi& api) {
             }
             next.social = social_cache;
         }
-        TrackPage(next, was_protected || hold_page);
+        TrackPage(next);
         SamplePersona(next);
         SampleBattleAllies(next);
         last_party = next.party;
@@ -75,8 +66,7 @@ void Reader::Sample(const EdenDsmodHostApi& api) {
             DirectFinish(false, "left gameplay");
         idrv.button = -1;
         if (next.scene == 1) {
-            if (!was_protected && !hold_page)
-                ui_page = PageNone;
+            ui_page = PageNone;
             last_mode = 0;
         }
         social_age = SocialPeriod;
@@ -99,7 +89,7 @@ void Reader::Sample(const EdenDsmodHostApi& api) {
     const std::string_view page = page_name ? page_name : "";
     const bool guide_visible = page.empty() ? ui_page == PageGuide : page == "guide";
     const bool recover_guide = UpdateGuideSession(next, page);
-    Publish(next, hold_page, recover_guide, guide_visible);
+    Publish(next, recover_guide, guide_visible);
     battle_seen = next.ready && next.battle.active && next.battle.ready;
     battle_stats_wanted = false;
     if (battle_seen)
@@ -131,7 +121,7 @@ bool Reader::UpdateGuideSession(const Snapshot& out, std::string_view page) {
 
     // Page binds arm on their first value. Publish a baseline before asking to leave waiting,
     // even if the first sample is already in a loaded save.
-    const bool recover = loaded_before && save_loaded && !oled.Active() &&
+    const bool recover = loaded_before && save_loaded &&
                          (page.empty() ? guide_entry_pending : page == "waiting");
     if (recover || (!page.empty() && page != "waiting"))
         guide_entry_pending = false;
@@ -513,17 +503,13 @@ GameDate Reader::ReadDate() const {
     const auto weekday = static_cast<u8>((day + 5) % 7);
     return {true, static_cast<u8>(month), static_cast<u8>(rest + 1), weekday, date[2]};
 }
-void Reader::Publish(const Snapshot& out, bool hold_page, bool recover_guide,
-                     bool guide_visible) const {
+void Reader::Publish(const Snapshot& out, bool recover_guide, bool guide_visible) const {
     if (host.begin_output)
         host.begin_output(host.userdata);
     I64("live.ready", out.ready);
     I64("save.loaded", save_loaded);
     I64("guide.recover", recover_guide);
     I64("guide.visible", guide_visible);
-    I64("oled.active", oled.Active());
-    I64("oled.elapsed_ms", oled.Elapsed().count());
-    I64("oled.hold_page", hold_page);
     I64("live.money", out.ready ? out.money : 0);
     I64("state.scene", out.scene);
     // FLD_CHECK_DUNGEON tests this major-field range; +0x1fe stays zero even inside a

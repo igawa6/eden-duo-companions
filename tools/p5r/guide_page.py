@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import copy
 import datetime as dt
-import itertools
 import json
 import shutil
 import sys
@@ -196,15 +195,13 @@ def add_guide_session_routes(manifest: dict) -> None:
     add_derived(
         manifest, "ui.pb.pg",
         expr=f"guide.recover ? {GUIDE_RECOVERY_ROUTE} : "
-             "(!save.loaded ? (oled.hold_page ? 71 : 10) : "
+             "(!save.loaded ? 10 : "
              "(ui.pb.game == 10 ? 71 : ui.pb.game))",
     )
     # Keep an open Guide in place through story/field switches and dialogue choices. The
     # binds arm again when leaving the Guide, so they won't override a manual page change.
-    auto_blocked = add_derived(manifest, "guide.auto_blocked",
-                               expr="guide.visible || oled.hold_page")
     field_blocked = add_derived(manifest, "guide.field_auto_blocked",
-                                expr=f"{auto_blocked} || pdrv.busy")
+                                expr="guide.visible || pdrv.busy")
     page_binds = manifest["page_binds"]
     page_binds[:] = [
         b for b in page_binds
@@ -218,118 +215,11 @@ def add_guide_session_routes(manifest: dict) -> None:
         elif bind.get("equals") == 20:
             bind["ready_bind"] = f"!{field_blocked}"
         elif bind.get("equals") in {40, 70}:
-            bind["ready_bind"] = f"!{auto_blocked}"
+            bind["ready_bind"] = "!guide.visible"
     page_binds.append({
         "point": "ui.pb.pg", "equals": GUIDE_RECOVERY_ROUTE,
         "when_equal": {"page": "guide", "transition": "fade", "duration_ms": 250},
     })
-
-
-def add_oled_protection(manifest: dict, root: Path) -> None:
-    active, message, hold_page = "oled.active", "oled.message", "oled.hold_page"
-    elapsed = "oled.elapsed_ms"
-    outputs = manifest["module_outputs"]
-    if message in outputs:
-        outputs.remove(message)
-    for output in (active, elapsed, hold_page):
-        if output not in outputs:
-            outputs.append(output)
-
-    # Suppress automatic navigation while the overlay is up, preserving the page and its scroll.
-    blocked = {
-        None: hold_page,
-        "!oled.active": hold_page,
-        "!pdrv.busy": add_derived(manifest, "oled.drive_blocked", expr=f"pdrv.busy || {hold_page}"),
-        "!ui.pb.lost": add_derived(manifest, "oled.menu_blocked", expr=f"ui.pb.lost || {hold_page}"),
-    }
-    for bind in manifest["page_binds"]:
-        # These routes already account for OLED in the point value. Keep their edge detectors
-        # armed through protection so a save loaded under the overlay can open the Guide on tap.
-        if bind.get("point") == "ui.pb.pg" and bind.get("equals") in {10, GUIDE_RECOVERY_ROUTE}:
-            continue
-        ready = bind.get("ready_bind")
-        if ready in blocked:
-            bind["ready_bind"] = f"!{blocked[ready]}"
-
-    action = "oled.dismiss"
-    manifest["actions"][action] = {
-        "kind": "module", "action": "oled_dismiss", "argument": 0,
-        "enabled_bind": active, "haptic": "off",
-    }
-    width, height = manifest["canvas_w"], manifest["canvas_h"]
-    canvas = [0, 0, width, height]
-    y = height // 2 - 16
-    backdrop_fade, text_fade = 300, 250
-    fade_out = text_fade + 4000
-    text_end = fade_out + text_fade
-    image_widgets = []
-    preload = []
-    animation = PACKAGE / "dualscreen" / "oled"
-    timing = animation / "animation.json"
-    animation_ms = 0
-    if timing.exists():
-        settings = json.loads(timing.read_text(encoding="utf-8"))
-        frame_width, frame_height = settings["size"]
-        delays = settings["delays_ms"]
-        if (not delays or any(type(value) is not int or value <= 0
-                              for value in (frame_width, frame_height, *delays))):
-            fail("OLED animation needs positive frame dimensions and durations")
-        animation_ms = sum(delays)
-        sources = []
-        for index in range(len(delays)):
-            name = f"frame-{index:04}.png"
-            src = animation / name
-            if not src.is_file():
-                fail(f"missing OLED animation frame {src}")
-            dest = root / "oled" / name
-            if dest.resolve() != src:
-                dest.parent.mkdir(exist_ok=True)
-                shutil.copyfile(src, dest)
-            sources.append(f"file:oled/{name}")
-        scale = min(1.0, width / frame_width, height / frame_height)
-        w = max(1, round(frame_width * scale))
-        h = max(1, round(frame_height * scale))
-        thresholds = [
-            {"le": end - 1, "src": source}
-            for end, source in zip(itertools.accumulate(delays), sources)
-        ]
-        image_widgets.append(image(
-            "", [(width - w) // 2, (height - h) // 2, w, h], id="oled.animation",
-            bind="oled.animation_ms", need_bind="oled.animation_visible", src_thresholds=thresholds,
-        ))
-        # Runtime 19 can warm images through transparent widgets on the starting page.
-        preload = [image(src, [0, 0, 1, 1], id=f"oled.preload.{i}", color="#00000000")
-                   for i, src in enumerate(sources)]
-
-    cycle_length = text_end + (2 * animation_ms if animation_ms else 5000)
-    phase = add_derived(manifest, "oled.phase",
-                        expr=f"{elapsed} < {backdrop_fade} ? -1 : "
-                             f"({elapsed} - {backdrop_fade}) % {cycle_length}")
-    started = add_derived(manifest, "oled.text_started", cmp="ge", a=phase, b=0)
-    before_fade = add_derived(manifest, "oled.text_before_fade", cmp="lt", a=phase, b=fade_out)
-    add_derived(manifest, message, all_nonzero=[started, before_fade])
-    if animation_ms:
-        add_derived(manifest, "oled.animation_visible", cmp="ge", a=phase, b=text_end)
-        add_derived(manifest, "oled.animation_ms", expr=f"({phase} - {text_end}) % {animation_ms}")
-    overlay = [
-        box(canvas, BLACK, id="oled.backdrop",
-            anim={"bind": active, "from": "fade", "ms": backdrop_fade, "box": canvas}),
-        label(width // 2, y, "OLED Protection. Tap to resume.", 4, "#FFE2E2E2",
-              align="center", id="oled.message",
-              anim={"bind": message, "from": "fade", "ms": text_fade, "box": [0, y, width, 40]},
-              **({"need_bind": "!oled.animation_visible"} if animation_ms else {})),
-        *image_widgets,
-        box(canvas, "#00000000", id="oled.tap", need_bind=active, input_block=True, on_tap=action),
-    ]
-    for i, page in enumerate(manifest["pages"]):
-        widgets = [
-            widget for widget in page["widgets"] if not widget.get("id", "").startswith("oled.")
-        ]
-        for widget in widgets:
-            # Eden paints the Item drop-target highlights after the normal widget stack.
-            if widget.get("highlight_color") or widget.get("highlight_src"):
-                widget["hide_bind"] = active
-        page["widgets"] = widgets + (preload if i == 0 else []) + overlay
 
 
 def main() -> None:
@@ -562,7 +452,6 @@ def main() -> None:
     manifest["pages"] = pages
     set_page_backgrounds(manifest)
     add_guide_session_routes(manifest)
-    add_oled_protection(manifest, root)
     arrow_source = PACKAGE / "dualscreen" / SCROLL_ARROW
     arrow_target = root / SCROLL_ARROW
     if arrow_target.resolve() != arrow_source:

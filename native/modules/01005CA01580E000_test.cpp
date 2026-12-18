@@ -23,7 +23,6 @@
 #include "core/mods/dsmod_module_abi.h"
 #include "core/mods/dsmod_module_extensions.h"
 #include "p5r_data2_reader.h"
-#include "p5r_oled_protection.h"
 #include "p5r_romfs_local.h"
 #include "p5r_social_menu_reader.h"
 using U = uint64_t;
@@ -2502,24 +2501,6 @@ void PackageConfigTests(const EdenDsmodModuleApi* m) {
     m->destroy(r);
 }
 
-void CheckOledTimer() {
-    using namespace std::chrono_literals;
-    p5r_module::OledProtection oled;
-    const auto start = p5r_module::OledProtection::Clock::time_point{};
-    oled.Update(start);
-    oled.Update(start + 59999ms);
-    check(!oled.Active(), "OLED waits for the full minute");
-    oled.Update(start + 1min);
-    check(oled.Active() && oled.Elapsed() == 0ms, "OLED starts at one minute");
-    oled.Update(start + 5min);
-    check(oled.Active(), "OLED remains active until tapped");
-    check(oled.Dismiss(start + 5min), "OLED accepts a tap");
-    oled.Update(start + 5min + 59999ms);
-    check(!oled.Active(), "tap restarts the full minute");
-    oled.Update(start + 6min);
-    check(oled.Active() && oled.Elapsed() == 0ms, "OLED starts again at one minute");
-}
-
 void CheckGuideSession(const EdenDsmodModuleApi& module) {
     Host h;
     h.api.read_romfs = nullptr;
@@ -2610,7 +2591,6 @@ void CheckGuideSession(const EdenDsmodModuleApi& module) {
 }
 
 int main() {
-    CheckOledTimer();
     const auto* m =
         eden_dsmod_get_module(EDEN_DSMOD_MODULE_ABI_VERSION, EDEN_DSMOD_MODULE_ABI_HASH);
     check(m, "export");

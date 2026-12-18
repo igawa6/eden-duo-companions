@@ -9,8 +9,8 @@
 //   2. Action       confidant_select
 //   3. Data2Action  calendar_select, request_tab
 //   4. ItemAction   item_tab, item_select, item_use, equip_change, equip_select
-//   5. UiAction     oled_dismiss, ui_open, equip_pick, item_use_sel, equip_change_sel,
-//                   persona_change_sel, skill_use_sel
+//   5. UiAction     ui_open, equip_pick, item_use_sel, equip_change_sel, persona_change_sel,
+//                   skill_use_sel
 // The names are disjoint, and every handler returns false both for a name it does not own and
 // for a refused argument, so the order only decides which handler looks first.
 // Page tracking: ui_open sets ui.page (OpenPage); TrackPage mirrors the manifest's own page_binds
@@ -54,8 +54,6 @@ bool Reader::UiAction(const char* name, s64 argument) {
     if (!name)
         return false;
     const std::string_view a{name};
-    if (a == "oled_dismiss")
-        return oled.Dismiss(OledProtection::Clock::now());
     if (a == "ui_open") {
         if (!ValidPage(argument))
             return false;
@@ -212,11 +210,11 @@ bool Reader::ChoiceOf(const Snapshot& out) {
 }
 // Mirror of the manifest's automatic page switches: an edge into a bound state.mode value
 // (all but 4) or any controls.choice edge moves the companion off the START MENU pages.
-// Keep the selected page while the OLED overlay blocks navigation or a menu drive runs.
-void Reader::TrackPage(const Snapshot& next, bool preserve_page) {
+// While a drive runs those binds are held (ready_bind !pdrv.busy), so is this.
+void Reader::TrackPage(const Snapshot& next) {
     const int mode = ModeOf(next);
     const bool choice = ChoiceOf(next);
-    if (!preserve_page && last_mode >= 0 && !DriveBusy() &&
+    if (last_mode >= 0 && !DriveBusy() &&
         ((mode != last_mode && mode != 4) || choice != last_choice))
         ui_page = PageNone;
     last_mode = mode;
