@@ -5,6 +5,8 @@
 // World save IDs are the actors' unique IDs or the matching radar completion flags.
 // Chests: the save map that keeps the box, and its ID in the game's treasure table (MAP_GIMMICK_TREASURE_BOX_DATA, matched by
 // place, item and amount); a chest the table does not hold has none.
+// Capture "": no spot on the maps. The table's chests not pinned (with their box), and rewards won at events or from bosses
+// (the game's talk events and DT_TalkEventData_StrongEnemy), each with how it is won.
 
 inline constexpr Collectible kWorldCollectibles[] = {
     {21319.66980f, -17269.23495f, kWorldGroundItems, "Potion", LootIcon::Potion, 1, 0, false, 150},
@@ -122,10 +124,12 @@ inline constexpr FloorCollectible kFloorCollectibles[] = {
     {2000, "Town_01Gra_20_1", {0.77749f, 0.48547f, kTreasureChests, "Ether", LootIcon::Potion}, -1, {2000, 4}},
     {2000, "Town_01Gra_20_1", {0.88675f, 0.24730f, kTreasureChests, "Phoenix Down", LootIcon::Feather}, -1, {2000, 1}},
     {2000, "Town_01Gra_20_4", {0.10056f, 0.67667f, kTreasureChests, "Tent", LootIcon::Potion}, -1, {2000, 2}},
+    {2000, "", {0, 0, kRewards, "Mage\u2019s Glasses", LootIcon::Accessory}, -1, {}, "Given for a conversation in town"},
     {2010, "Town_01Gra_01_1", {0.45618f, 0.10545f, kTreasureChests, "400 gil", LootIcon::Gil}},
     {2010, "Town_01Gra_01_1", {0.59413f, 0.08646f, kTreasureChests, "Ether", LootIcon::Potion}},
     {2011, "Town_01Gra_02_1", {0.45625f, 0.10545f, kTreasureChests, "400 gil", LootIcon::Gil}, -1, {2001, 2}},
     {2011, "Town_01Gra_02_1", {0.59348f, 0.08646f, kTreasureChests, "Phoenix Down", LootIcon::Feather, 3}, -1, {2001, 0}},
+    {2011, "", {0, 0, kTreasureChests, "Premium Card", LootIcon::Key}, -1, {2011, 1}},
     {2012, "Town_01Gra_21_2", {0.93995f, 0.55462f, kTreasureChests, "Flame Scroll I", LootIcon::Scroll, 3}, -1, {2012, 1}},
     {2012, "Town_01Gra_21_5", {0.10758f, 0.43309f, kTreasureChests, "Black Garb", LootIcon::LightArmor}, -1, {2012, 7}},
     {2012, "Town_01Gra_21_5", {0.28603f, 0.40962f, kTreasureChests, "Phoenix Down", LootIcon::Feather}, -1, {2012, 5}},
@@ -133,6 +137,9 @@ inline constexpr FloorCollectible kFloorCollectibles[] = {
     {2012, "Town_01Gra_21_6", {0.26369f, 0.36935f, kTreasureChests, "Mist Turbo Ether", LootIcon::Potion}, -1, {2012, 8}},
     {2012, "Town_01Gra_21_6", {0.26369f, 0.66935f, kTreasureChests, "Hoodwink Garb", LootIcon::LightArmor}, -1, {2012, 0}},
     {2012, "Town_01Gra_21_6", {0.49036f, 0.78569f, kTreasureChests, "Mist Hi-Potion", LootIcon::Potion, 2}, -1, {2012, 9}},
+    {2012, "", {0, 0, kTreasureChests, "Cotton Robe", LootIcon::Robe}, -1, {2012, 2}},
+    {2012, "", {0, 0, kTreasureChests, "Antidote Herb", LootIcon::Potion, 4}, -1, {2012, 3}},
+    {2012, "", {0, 0, kTreasureChests, "Flame Scroll I", LootIcon::Scroll, 2}, -1, {2012, 4}},
     {2014, "Town_01Gra_22_2", {0.93995f, 0.55462f, kTreasureChests, "Potion or 500 gil", LootIcon::Potion}},
     {2014, "Town_01Gra_22_3", {0.76332f, 0.44864f, kTreasureChests, "Potion or 800 gil", LootIcon::Potion}},
     {2014, "Town_01Gra_22_5", {0.01171f, 0.57594f, kTreasureChests, "Phoenix Down", LootIcon::Feather}},
@@ -143,6 +150,8 @@ inline constexpr FloorCollectible kFloorCollectibles[] = {
     {2015, "Town_01Gra_04_3", {0.33165f, 0.53598f, kTabletShards, "Tablet Shard", LootIcon::Tablet}, 64},
     {2015, "Town_01Gra_04_3", {0.72222f, 0.26826f, kTreasureChests, "Healing Spring", LootIcon::Potion}, -1, {2015, 5}},
     {2016, "Town_01Gra_05_4", {0.16330f, 0.40890f, kTabletShards, "Tablet Shard", LootIcon::Tablet}, 65},
+    {2016, "", {0, 0, kRewards, "Lunar Sword", LootIcon::Sword}, -1, {}, "Given for a conversation at the Colosseum"},
+    {2016, "", {0, 0, kRewards, "Brigandine", LootIcon::LightArmor}, -1, {}, "Given for a conversation at the Colosseum"},
     {2020, "Town_02Lan_20_0", {0.18758f, 0.38032f, kTabletShards, "Tablet Shard", LootIcon::Tablet}, 66},
     {2020, "Town_02Lan_20_1", {0.66172f, 0.33345f, kTreasureChests, "Tent", LootIcon::Potion}, -1, {2020, 0}},
     {2020, "Town_02Lan_20_2", {0.95131f, 0.24326f, kTreasureChests, "Antidote Herb", LootIcon::Potion, 3}, -1, {2020, 1}},
@@ -254,6 +263,7 @@ inline constexpr FloorCollectible kFloorCollectibles[] = {
     {3000, "Dng_01Gra_40_4", {0.44955f, 0.25495f, kTreasureChests, "Potion", LootIcon::Potion, 3}, -1, {3000, 4}},
     {3000, "Dng_01Gra_40_4", {0.49967f, 0.25495f, kTreasureChests, "Bulletproof Vest", LootIcon::Accessory}, -1, {3000, 5}},
     {3000, "Dng_01Gra_40_4", {0.54980f, 0.25495f, kTreasureChests, "400 gil", LootIcon::Gil}, -1, {3000, 6}},
+    {3000, "", {0, 0, kTreasureChests, "Stout Armor", LootIcon::HeavyArmor}, -1, {3000, 0}},
     {3001, "Dng_01Gra_43_0", {0.58149f, 0.25505f, kTreasureChests, "Potion", LootIcon::Potion}, -1, {3001, 0}},
     {3001, "Dng_01Gra_43_0", {0.61734f, 0.25505f, kTreasureChests, "Ether", LootIcon::Potion}, -1, {3001, 1}},
     {3010, "Dng_01Gra_41_1", {0.07623f, 0.50354f, kTreasureChests, "Analysis Hammer", LootIcon::Hammer}, -1, {3010, 6}},
@@ -273,6 +283,7 @@ inline constexpr FloorCollectible kFloorCollectibles[] = {
     {3020, "Dng_01Gra_42_6", {0.25702f, 0.36935f, kTreasureChests, "Mist Turbo Ether", LootIcon::Potion}, -1, {3020, 8}},
     {3020, "Dng_01Gra_42_6", {0.25702f, 0.66935f, kTreasureChests, "Hoodwink Garb", LootIcon::LightArmor}, -1, {3020, 0}},
     {3020, "Dng_01Gra_42_6", {0.49036f, 0.78569f, kTreasureChests, "Mist Hi-Potion", LootIcon::Potion, 2}, -1, {3020, 9}},
+    {3020, "", {0, 0, kTreasureChests, "Cotton Robe", LootIcon::Robe}, -1, {3020, 2}},
     {3030, "Dng_02Lan_40_0", {0.47975f, 0.84275f, kTreasureChests, "Ether", LootIcon::Potion, 2}, -1, {3030, 5}},
     {3030, "Dng_02Lan_40_1", {0.37226f, 0.50083f, kTreasureChests, "Echo Herb", LootIcon::Potion, 2}, -1, {3030, 0}},
     {3030, "Dng_02Lan_40_2", {0.54967f, 0.51314f, kMagicPots, "Citrine Pot", LootIcon::Pot}},
@@ -314,6 +325,7 @@ inline constexpr FloorCollectible kFloorCollectibles[] = {
     {3070, "Dng_04Dir_42_4", {0.71808f, 0.49661f, kTreasureChests, "Tsukiyo no Tachi", LootIcon::Sword, 1, 0, true}, -1, {3070, 2}},
     {3070, "Dng_04Dir_42_7", {0.81618f, 0.49706f, kMagicPots, "Viridian Pot", LootIcon::Pot}},
     {3070, "Dng_04Dir_42_8", {0.09200f, 0.51022f, kTreasureChests, "Armor of Gales", LootIcon::HeavyArmor}, -1, {3070, 4}},
+    {3070, "", {0, 0, kTreasureChests, "Mist Hi-Potion", LootIcon::Potion}, -1, {3070, 1}},
     {3080, "Dng_05Old_40_1", {0.20763f, 0.64051f, kTreasureChests, "Magicite Shard", LootIcon::Material}, -1, {3080, 0}},
     {3080, "Dng_05Old_40_1", {0.46136f, 0.76186f, kTabletShards, "Tablet Shard", LootIcon::Tablet}, 16},
     {3080, "Dng_05Old_40_2", {0.89053f, 0.60526f, kTreasureChests, "Total Calisthenics", LootIcon::Book}, -1, {3080, 1}},
@@ -343,6 +355,7 @@ inline constexpr FloorCollectible kFloorCollectibles[] = {
     {3110, "Dng_05Old_44_6", {0.36500f, 0.72333f, kTabletShards, "Tablet Shard", LootIcon::Tablet}, 24},
     {3110, "Dng_05Old_44_9", {0.58493f, 0.23932f, kTreasureChests, "Scale Mail", LootIcon::HeavyArmor}, -1, {3110, 0}},
     {3110, "Dng_05Old_44_9", {0.86965f, 0.29251f, kTreasureChests, "Magicite Shard", LootIcon::Material}, -1, {3110, 1}},
+    {3111, "", {0, 0, kRewards, "Carbuncle", LootIcon::Item}, -1, {}, "Joins once all three Ruby Fragments are set on the cave\u2019s stele"},
     {3130, "Dng_06Zol_41_1", {0.02976f, 0.42857f, kTreasureChests, "Knife of Blind", LootIcon::Throwing, 3}, -1, {3130, 2}},
     {3130, "Dng_06Zol_41_2", {0.01440f, 0.72213f, kTabletShards, "Tablet Shard", LootIcon::Tablet}, 26},
     {3130, "Dng_06Zol_41_3", {0.54054f, 0.41892f, kTreasureChests, "Lightning Scroll I", LootIcon::Scroll, 3}, -1, {3130, 4}},
@@ -350,6 +363,7 @@ inline constexpr FloorCollectible kFloorCollectibles[] = {
     {3130, "Dng_06Zol_41_4", {0.14329f, 0.58740f, kTabletShards, "Tablet Shard", LootIcon::Tablet}, 25},
     {3130, "Dng_06Zol_41_4", {0.25131f, 0.02337f, kTreasureChests, "Magicite", LootIcon::Material}, -1, {3130, 1}},
     {3130, "Dng_06Zol_41_4", {0.74312f, 0.02055f, kTreasureChests, "Hoodwink Garb", LootIcon::LightArmor}, -1, {3130, 0}},
+    {3130, "", {0, 0, kTreasureChests, "Mist Potion", LootIcon::Potion, 3}, -1, {3130, 3}},
     {3140, "Dng_06Zol_42_0", {0.41434f, 0.72390f, kTreasureChests, "Mist Turbo Ether", LootIcon::Potion}, -1, {3140, 0}},
     {3140, "Dng_06Zol_42_2", {0.03488f, 0.60465f, kTreasureChests, "Ether", LootIcon::Potion, 2}, -1, {3140, 4}},
     {3140, "Dng_06Zol_42_3", {0.40622f, 0.93731f, kMagicPots, "Crimson Pot", LootIcon::Pot}},
@@ -370,6 +384,7 @@ inline constexpr FloorCollectible kFloorCollectibles[] = {
     {3160, "Dng_06Zol_44_1", {0.87003f, 0.37266f, kTreasureChests, "Kikokusenga", LootIcon::Sword, 1, 0, true}, -1, {3160, 1}},
     {3160, "Dng_06Zol_44_2", {0.44708f, 0.11639f, kTreasureChests, "Kaiser Sword", LootIcon::Sword}, -1, {3160, 2}},
     {3160, "Dng_06Zol_44_3", {0.18197f, 0.35083f, kTreasureChests, "Mist Turbo Ether", LootIcon::Potion}, -1, {3160, 0}},
+    {3160, "", {0, 0, kRewards, "Hairpin of Grace", LootIcon::Accessory}, -1, {}, "Given in the story event in the throne room"},
     {3180, "Dng_07Mys_41_0", {0.20820f, 0.59794f, kTreasureChests, "Magi-Blaster", LootIcon::Gun}, -1, {3180, 0}},
     {3180, "Dng_07Mys_41_0", {0.30444f, 0.44111f, kTabletShards, "Tablet Shard", LootIcon::Tablet}, 33},
     {3180, "Dng_07Mys_41_0", {0.63400f, 0.45292f, kTreasureChests, "Tyr\u2019s Armor", LootIcon::HeavyArmor}, -1, {3180, 4}},
@@ -459,13 +474,56 @@ inline constexpr FloorCollectible kFloorCollectibles[] = {
     {3280, "Dng_10Cry_40_9", {0.44453f, 0.96399f, kTreasureChests, "Hastur Long Barrel", LootIcon::Gun}, -1, {3280, 8}},
     {3280, "Dng_10Cry_40_9", {0.47943f, 0.18032f, kTreasureChests, "Faerie Bow", LootIcon::Bow}, -1, {3280, 2}},
     {3280, "Dng_10Cry_40_9", {0.59124f, 0.18032f, kTreasureChests, "Magicite Cryst", LootIcon::Material}, -1, {3280, 5}},
+    {3280, "", {0, 0, kTreasureChests, "Book of Eibon", LootIcon::Book}, -1, {3280, 6}},
+    {3280, "", {0, 0, kTreasureChests, "Dragon Whisker", LootIcon::Whip}, -1, {3280, 7}},
+    {3290, "", {0, 0, kRewards, "Ragnarok", LootIcon::Sword}, -1, {}, "The prize for winning its trial"},
+    {3290, "", {0, 0, kRewards, "Ragnarok+", LootIcon::Sword}, -1, {}, "The prize for winning its trial\u2019s rematch"},
+    {3290, "", {0, 0, kRewards, "Sasuke\u2019s Blade", LootIcon::Sword, 1, 0, true}, -1, {}, "The prize for winning its trial"},
+    {3290, "", {0, 0, kRewards, "Sasuke\u2019s Blade+", LootIcon::Sword, 1, 0, true}, -1, {}, "The prize for winning its trial\u2019s rematch"},
+    {3290, "", {0, 0, kRewards, "Artemis Bow", LootIcon::Bow}, -1, {}, "The prize for winning its trial"},
+    {3290, "", {0, 0, kRewards, "Artemis Bow+", LootIcon::Bow}, -1, {}, "The prize for winning its trial\u2019s rematch"},
+    {3290, "", {0, 0, kRewards, "Thor\u2019s Hammer", LootIcon::Hammer}, -1, {}, "The prize for winning its trial"},
+    {3290, "", {0, 0, kRewards, "Thor\u2019s Hammer+", LootIcon::Hammer}, -1, {}, "The prize for winning its trial\u2019s rematch"},
+    {3290, "", {0, 0, kRewards, "Last Resort", LootIcon::Book}, -1, {}, "The prize for winning its trial"},
+    {3290, "", {0, 0, kRewards, "Last Resort+", LootIcon::Book}, -1, {}, "The prize for winning its trial\u2019s rematch"},
+    {3290, "", {0, 0, kRewards, "Arcturus", LootIcon::Gun}, -1, {}, "The prize for winning its trial"},
+    {3290, "", {0, 0, kRewards, "Arcturus+", LootIcon::Gun}, -1, {}, "The prize for winning its trial\u2019s rematch"},
+    {3290, "", {0, 0, kRewards, "Wizard\u2019s Rod", LootIcon::Rod}, -1, {}, "The prize for winning its trial"},
+    {3290, "", {0, 0, kRewards, "Wizard\u2019s Rod+", LootIcon::Rod}, -1, {}, "The prize for winning its trial\u2019s rematch"},
+    {3290, "", {0, 0, kRewards, "Fire Birch", LootIcon::Whip}, -1, {}, "The prize for winning its trial"},
+    {3290, "", {0, 0, kRewards, "Fire Birch+", LootIcon::Whip}, -1, {}, "The prize for winning its trial\u2019s rematch"},
+    {3290, "", {0, 0, kRewards, "Tatenashi Armor", LootIcon::HeavyArmor}, -1, {}, "The prize for winning its trial"},
+    {3290, "", {0, 0, kRewards, "Tatenashi Armor+", LootIcon::HeavyArmor}, -1, {}, "The prize for winning its trial\u2019s rematch"},
+    {3290, "", {0, 0, kRewards, "Mirage Vest", LootIcon::LightArmor}, -1, {}, "The prize for winning its trial"},
+    {3290, "", {0, 0, kRewards, "Mirage Vest+", LootIcon::LightArmor}, -1, {}, "The prize for winning its trial\u2019s rematch"},
+    {3290, "", {0, 0, kRewards, "Lordly Robes", LootIcon::Robe}, -1, {}, "The prize for winning its trial"},
+    {3290, "", {0, 0, kRewards, "Lordly Robes+", LootIcon::Robe}, -1, {}, "The prize for winning its trial\u2019s rematch"},
+    {3290, "", {0, 0, kRewards, "Gold Hairpin", LootIcon::Accessory}, -1, {}, "The prize for winning its trial"},
+    {3290, "", {0, 0, kRewards, "Gold Hairpin+", LootIcon::Accessory}, -1, {}, "The prize for winning its trial\u2019s rematch"},
     {5156, "Dng_08Gro_40_0", {0.31201f, 0.45981f, kGroundItems, "Level 1 Lab Key Card", LootIcon::Key}},
     {5156, "Dng_08Gro_40_1", {0.62477f, 0.80975f, kGroundItems, "Level 2 Lab Key Card", LootIcon::Key}},
     {5156, "Dng_08Gro_40_10", {0.66875f, 0.51250f, kGroundItems, "Level 3 Lab Key Card", LootIcon::Key}},
     {5156, "Dng_08Gro_40_3", {0.70417f, 0.54792f, kTabletShards, "Tablet Shard", LootIcon::Tablet}, 45},
     {5156, "Dng_08Gro_40_6", {0.56633f, 0.05800f, kTabletShards, "Tablet Shard", LootIcon::Tablet}, 46},
     {5156, "Dng_08Gro_40_7", {0.62790f, 0.55307f, kTabletShards, "Tablet Shard", LootIcon::Tablet}, 47},
+    {10001, "", {0, 0, kTreasureChests, "Fuma Shuriken", LootIcon::Throwing, 3}, -1, {10001, 0}},
+    {10001, "", {0, 0, kTreasureChests, "Remedy", LootIcon::Potion}, -1, {10001, 1}},
     {10031, "Dng_06Zol_48_0", {0.50311f, 0.09318f, kTreasureChests, "Ancient Accessory", LootIcon::Accessory}, -1, {10031, 0}},
+    {10051, "", {0, 0, kRewards, "Magicite Shard", LootIcon::Material}, -1, {}, "The prize for beating the cave\u2019s boss"},
+    {10052, "", {0, 0, kRewards, "Magicite Shard", LootIcon::Material}, -1, {}, "The prize for beating the cave\u2019s boss"},
+    {10053, "", {0, 0, kRewards, "Magicite Shard", LootIcon::Material}, -1, {}, "The prize for beating the cave\u2019s boss"},
+    {10054, "", {0, 0, kRewards, "Magicite", LootIcon::Material}, -1, {}, "The prize for beating the cave\u2019s boss"},
+    {10055, "", {0, 0, kRewards, "Magicite", LootIcon::Material}, -1, {}, "The prize for beating the cave\u2019s boss"},
+    {10056, "", {0, 0, kRewards, "Magicite", LootIcon::Material}, -1, {}, "The prize for beating the cave\u2019s boss"},
+    {10057, "", {0, 0, kRewards, "Magicite", LootIcon::Material}, -1, {}, "The prize for beating the cave\u2019s boss"},
+    {10058, "", {0, 0, kRewards, "Magicite", LootIcon::Material}, -1, {}, "The prize for beating the cave\u2019s boss"},
+    {10059, "", {0, 0, kRewards, "Magicite", LootIcon::Material}, -1, {}, "The prize for beating the cave\u2019s boss"},
+    {10061, "", {0, 0, kRewards, "Magicite Cryst", LootIcon::Material}, -1, {}, "The prize for beating the cave\u2019s boss"},
+    {10062, "", {0, 0, kRewards, "Magicite Cryst", LootIcon::Material}, -1, {}, "The prize for beating the cave\u2019s boss"},
+    {10063, "", {0, 0, kRewards, "Magicite Cryst", LootIcon::Material}, -1, {}, "The prize for beating the cave\u2019s boss"},
+    {10064, "", {0, 0, kRewards, "Magicite Cryst", LootIcon::Material}, -1, {}, "The prize for beating the cave\u2019s boss"},
+    {10065, "", {0, 0, kRewards, "Magicite Cryst", LootIcon::Material}, -1, {}, "The prize for beating the cave\u2019s boss"},
+    {10066, "", {0, 0, kRewards, "Magicite Cryst", LootIcon::Material}, -1, {}, "The prize for beating the cave\u2019s boss"},
     {10200, "Com_00Com_200_0", {0.43719f, 0.20653f, kVisionCrystals, "Tidus", LootIcon::Vision}},
     {10201, "Com_00Com_201_0", {0.43719f, 0.20653f, kVisionCrystals, "Terra", LootIcon::Vision}},
     {10202, "Com_00Com_202_0", {0.43719f, 0.20653f, kVisionCrystals, "Noctis", LootIcon::Vision}},
@@ -503,103 +561,103 @@ inline constexpr FloorCollectible kFloorCollectibles[] = {
 // Each proxy is offset from the world entrance so the shards can be tapped separately.
 // Coordinates use the DA_LandmarkList entrances and the Crystal Tower transition trigger.
 inline constexpr WorldShardPin kWorldShardPins[] = {
-    {-10007.16f, 10922.84f, 4, &kFloorCollectibles[141]},  // Dng_01Gra_41_1
-    {10032.84f, -12284.16f, 6, &kFloorCollectibles[165]},  // Dng_02Lan_40_6
-    {9363.63f, -12463.47f, 7, &kFloorCollectibles[161]},  // Dng_02Lan_40_3
-    {9853.53f, -12953.37f, 8, &kFloorCollectibles[162]},  // Dng_02Lan_40_3
-    {11287.84f, -14392.16f, 0, &kFloorCollectibles[167]},  // Dng_02Lan_44_0
-    {16352.53f, -4139.49f, 14, &kFloorCollectibles[171]},  // Dng_03Kol_40_9
-    {15786.84f, -4705.18f, 15, &kFloorCollectibles[170]},  // Dng_03Kol_40_9
-    {4843.84f, -15544.16f, 21, &kFloorCollectibles[177]},  // Dng_04Dir_40_0
-    {4174.63f, -15723.47f, 22, &kFloorCollectibles[178]},  // Dng_04Dir_40_0
-    {4664.53f, -16213.37f, 23, &kFloorCollectibles[175]},  // Dng_04Dir_40_0
-    {-952.16f, -18432.16f, 71, &kFloorCollectibles[188]},  // Dng_04Dir_41_4
-    {-1621.37f, -18611.47f, 78, &kFloorCollectibles[182]},  // Dng_04Dir_41_2
-    {-1131.47f, -19101.37f, 79, &kFloorCollectibles[186]},  // Dng_04Dir_41_2
-    {2015.53f, -20599.49f, 59, &kFloorCollectibles[191]},  // Dng_04Dir_42_3
-    {1346.32f, -20778.81f, 60, &kFloorCollectibles[189]},  // Dng_04Dir_42_1
-    {1836.21f, -21268.71f, 61, &kFloorCollectibles[193]},  // Dng_04Dir_42_4
-    {4583.84f, -1480.16f, 38, &kFloorCollectibles[198]},  // Dng_05Old_40_1
-    {3914.63f, -1659.47f, 40, &kFloorCollectibles[201]},  // Dng_05Old_40_7
-    {4404.53f, -2149.37f, 39, &kFloorCollectibles[200]},  // Dng_05Old_40_3
-    {-167.16f, -1928.16f, 11, &kFloorCollectibles[212]},  // Dng_05Old_43_3
-    {-836.37f, -2107.47f, 12, &kFloorCollectibles[214]},  // Dng_05Old_43_7
-    {-346.47f, -2597.37f, 13, &kFloorCollectibles[215]},  // Dng_05Old_43_8
-    {-1437.16f, -6257.16f, 58, &kFloorCollectibles[222]},  // Dng_05Old_44_5
-    {-2106.37f, -6436.47f, 59, &kFloorCollectibles[220]},  // Dng_05Old_44_13
-    {-1616.47f, -6926.37f, 60, &kFloorCollectibles[223]},  // Dng_05Old_44_6
-    {18729.08f, 10386.66f, 45, &kFloorCollectibles[230]},  // Dng_06Zol_41_4
-    {18163.40f, 9820.98f, 46, &kFloorCollectibles[227]},  // Dng_06Zol_41_2
-    {13596.84f, 9133.84f, 10, &kFloorCollectibles[239]},  // Dng_06Zol_42_4
-    {13210.47f, 9237.37f, 11, &kFloorCollectibles[238]},  // Dng_06Zol_42_4
-    {12927.63f, 8954.53f, 2, &kFloorCollectibles[242]},  // Dng_06Zol_43_2
-    {13031.16f, 8568.16f, 3, &kFloorCollectibles[245]},  // Dng_06Zol_43_6
-    {7545.76f, 7071.20f, 10, &kFloorCollectibles[248]},  // Dng_06Zol_44_1
-    {7110.40f, 7118.40f, 11, &kFloorCollectibles[249]},  // Dng_06Zol_44_1
-    {-7567.16f, 19617.84f, 13, &kFloorCollectibles[254]},  // Dng_07Mys_41_0
-    {-8132.84f, 19052.16f, 14, &kFloorCollectibles[258]},  // Dng_07Mys_41_2
-    {-7566.86f, 17888.14f, 25, &kFloorCollectibles[262]},  // Dng_07Mys_42_5
-    {-7893.13f, 18040.28f, 26, &kFloorCollectibles[267]},  // Dng_07Mys_42_9
-    {-9237.16f, 17095.84f, 4, &kFloorCollectibles[275]},  // Dng_07Mys_43_4
-    {-9802.84f, 17095.84f, 5, &kFloorCollectibles[276]},  // Dng_07Mys_43_4
-    {-9802.84f, 16530.16f, 6, &kFloorCollectibles[274]},  // Dng_07Mys_43_4
-    {-9237.16f, 16530.16f, 7, &kFloorCollectibles[269]},  // Dng_07Mys_43_1
-    {-8240.86f, 17947.11f, 26, &kFloorCollectibles[277]},  // Dng_07Mys_44_1
-    {-8447.35f, 17652.21f, 3, &kFloorCollectibles[281]},  // Dng_07Mys_45_6
-    {-8415.98f, 17293.58f, 4, &kFloorCollectibles[279]},  // Dng_07Mys_45_1
-    {-8161.42f, 17039.02f, 4, &kFloorCollectibles[282]},  // Dng_07Mys_46_0
-    {-10687.16f, -19582.16f, 34, &kFloorCollectibles[287]},  // Dng_08Gro_40_3
-    {-11356.37f, -19761.47f, 36, &kFloorCollectibles[291]},  // Dng_08Gro_40_6
-    {-10866.47f, -20251.37f, 35, &kFloorCollectibles[294]},  // Dng_08Gro_40_7
-    {-17464.03f, -18013.88f, 6, &kFloorCollectibles[300]},  // Dng_08Gro_41_1
-    {-18029.72f, -18579.57f, 7, &kFloorCollectibles[298]},  // Dng_08Gro_41_0
-    {-20019.47f, -11719.49f, 8, &kFloorCollectibles[307]},  // Dng_08Gro_42_6
-    {-20688.68f, -11898.81f, 9, &kFloorCollectibles[304]},  // Dng_08Gro_42_4
-    {-20198.79f, -12388.71f, 10, &kFloorCollectibles[303]},  // Dng_08Gro_42_3
-    {-16620.79f, -11408.68f, 82, &kFloorCollectibles[313]},  // Dng_08Gro_43_9
-    {-17186.47f, -11974.36f, 84, &kFloorCollectibles[309]},  // Dng_08Gro_43_19
-    {-17404.16f, 6474.84f, 7, &kFloorCollectibles[315]},  // Dng_09Pha_40_3
-    {-17969.84f, 5909.16f, 8, &kFloorCollectibles[318]},  // Dng_09Pha_40_5
-    {-14782.16f, 8407.84f, 1, &kFloorCollectibles[323]},  // Dng_09Pha_42_1
-    {-15347.84f, 7842.16f, 2, &kFloorCollectibles[320]},  // Dng_09Pha_42_0
-    {-14475.16f, 7698.84f, 0, &kFloorCollectibles[325]},  // Dng_09Pha_43_0
-    {-15040.84f, 7133.16f, 1, &kFloorCollectibles[326]},  // Dng_09Pha_43_0
-    {-8156.99f, 3780.38f, 124, &kFloorCollectibles[338]},  // Dng_10Cry_40_8
-    {-8826.21f, 3601.07f, 125, &kFloorCollectibles[336]},  // Dng_10Cry_40_8
-    {-8336.31f, 3111.17f, 126, &kFloorCollectibles[332]},  // Dng_10Cry_40_6
-    {20982.84f, -12567.16f, 4, &kFloorCollectibles[23]},  // Town_01Gra_04_3
-    {20417.16f, -13132.84f, 2, &kFloorCollectibles[25]},  // Town_01Gra_05_4
-    {15282.84f, -12492.16f, 5, &kFloorCollectibles[26]},  // Town_02Lan_20_0
-    {9217.84f, -10404.16f, 8, &kFloorCollectibles[32]},  // Town_02Lan_21_1
-    {8652.16f, -10969.84f, 9, &kFloorCollectibles[30]},  // Town_02Lan_21_0
-    {14308.38f, -5541.38f, 8, &kFloorCollectibles[58]},  // Town_03Kol_20_0
-    {13742.70f, -6107.07f, 9, &kFloorCollectibles[61]},  // Town_03Kol_20_0
-    {2737.84f, -13717.16f, 5, &kFloorCollectibles[69]},  // Town_04Dir_01_0
-    {2172.16f, -13717.16f, 6, &kFloorCollectibles[71]},  // Town_04Dir_01_0
-    {2172.16f, -14282.84f, 12, &kFloorCollectibles[74]},  // Town_04Dir_02_2
-    {2737.84f, -14282.84f, 13, &kFloorCollectibles[76]},  // Town_04Dir_02_2
-    {-57.16f, -15887.16f, 5, &kFloorCollectibles[68]},  // Town_04Dir_20_2
-    {-622.84f, -16452.84f, 6, &kFloorCollectibles[64]},  // Town_04Dir_20_1
-    {2697.84f, 37.84f, 26, &kFloorCollectibles[84]},  // Town_05Old_01_3
-    {2132.16f, 37.84f, 29, &kFloorCollectibles[83]},  // Town_05Old_01_3
-    {2132.16f, -527.84f, 27, &kFloorCollectibles[80]},  // Town_05Old_01_1
-    {2697.84f, -527.84f, 28, &kFloorCollectibles[78]},  // Town_05Old_01_0
-    {-241.16f, -3585.16f, 6, &kFloorCollectibles[87]},  // Town_05Old_21_0
-    {-806.84f, -4150.84f, 7, &kFloorCollectibles[86]},  // Town_05Old_21_0
-    {6896.92f, 6699.43f, 4, &kFloorCollectibles[93]},  // Town_06Zol_02_0
-    {7229.43f, 6366.92f, 4, &kFloorCollectibles[94]},  // Town_06Zol_04_0
-    {7648.40f, 6580.40f, 2, &kFloorCollectibles[96]},  // Town_06Zol_05_0
-    {14305.00f, 3844.38f, 2, &kFloorCollectibles[90]},  // Town_06Zol_20_1
-    {13417.53f, 8464.63f, 10, &kFloorCollectibles[98]},  // Town_06Zol_21_0
-    {13700.37f, 8747.47f, 11, &kFloorCollectibles[100]},  // Town_06Zol_21_3
-    {8157.84f, 7292.84f, 1, &kFloorCollectibles[91]},  // Town_06Zol_23_1
-    {-7802.79f, 17007.65f, 16, &kFloorCollectibles[103]},  // Town_07Mys_01_0
-    {-7507.89f, 17214.14f, 17, &kFloorCollectibles[104]},  // Town_07Mys_01_0
-    {-7414.72f, 17561.87f, 18, &kFloorCollectibles[108]},  // Town_07Mys_01_6
-    {-3378.16f, 17774.84f, 3, &kFloorCollectibles[110]},  // Town_07Mys_20_0
-    {-3943.84f, 17209.16f, 4, &kFloorCollectibles[114]},  // Town_07Mys_20_0
-    {-14401.67f, -19194.75f, 9, &kFloorCollectibles[119]},  // Town_08Gro_01_0
-    {-18301.02f, -15236.77f, 3, &kFloorCollectibles[122]},  // Town_08Gro_20_0
-    {-17152.16f, 3434.84f, 4, &kFloorCollectibles[126]},  // Town_09Pha_01_0
-    {-15957.16f, 8522.84f, 0, &kFloorCollectibles[129]},  // Town_09Pha_20_0
+    {-10007.16f, 10922.84f, 4, &kFloorCollectibles[149]},  // Dng_01Gra_41_1
+    {10032.84f, -12284.16f, 6, &kFloorCollectibles[174]},  // Dng_02Lan_40_6
+    {9363.63f, -12463.47f, 7, &kFloorCollectibles[170]},  // Dng_02Lan_40_3
+    {9853.53f, -12953.37f, 8, &kFloorCollectibles[171]},  // Dng_02Lan_40_3
+    {11287.84f, -14392.16f, 0, &kFloorCollectibles[176]},  // Dng_02Lan_44_0
+    {16352.53f, -4139.49f, 14, &kFloorCollectibles[180]},  // Dng_03Kol_40_9
+    {15786.84f, -4705.18f, 15, &kFloorCollectibles[179]},  // Dng_03Kol_40_9
+    {4843.84f, -15544.16f, 21, &kFloorCollectibles[186]},  // Dng_04Dir_40_0
+    {4174.63f, -15723.47f, 22, &kFloorCollectibles[187]},  // Dng_04Dir_40_0
+    {4664.53f, -16213.37f, 23, &kFloorCollectibles[184]},  // Dng_04Dir_40_0
+    {-952.16f, -18432.16f, 71, &kFloorCollectibles[197]},  // Dng_04Dir_41_4
+    {-1621.37f, -18611.47f, 78, &kFloorCollectibles[191]},  // Dng_04Dir_41_2
+    {-1131.47f, -19101.37f, 79, &kFloorCollectibles[195]},  // Dng_04Dir_41_2
+    {2015.53f, -20599.49f, 59, &kFloorCollectibles[200]},  // Dng_04Dir_42_3
+    {1346.32f, -20778.81f, 60, &kFloorCollectibles[198]},  // Dng_04Dir_42_1
+    {1836.21f, -21268.71f, 61, &kFloorCollectibles[202]},  // Dng_04Dir_42_4
+    {4583.84f, -1480.16f, 38, &kFloorCollectibles[208]},  // Dng_05Old_40_1
+    {3914.63f, -1659.47f, 40, &kFloorCollectibles[211]},  // Dng_05Old_40_7
+    {4404.53f, -2149.37f, 39, &kFloorCollectibles[210]},  // Dng_05Old_40_3
+    {-167.16f, -1928.16f, 11, &kFloorCollectibles[222]},  // Dng_05Old_43_3
+    {-836.37f, -2107.47f, 12, &kFloorCollectibles[224]},  // Dng_05Old_43_7
+    {-346.47f, -2597.37f, 13, &kFloorCollectibles[225]},  // Dng_05Old_43_8
+    {-1437.16f, -6257.16f, 58, &kFloorCollectibles[232]},  // Dng_05Old_44_5
+    {-2106.37f, -6436.47f, 59, &kFloorCollectibles[230]},  // Dng_05Old_44_13
+    {-1616.47f, -6926.37f, 60, &kFloorCollectibles[233]},  // Dng_05Old_44_6
+    {18729.08f, 10386.66f, 45, &kFloorCollectibles[241]},  // Dng_06Zol_41_4
+    {18163.40f, 9820.98f, 46, &kFloorCollectibles[238]},  // Dng_06Zol_41_2
+    {13596.84f, 9133.84f, 10, &kFloorCollectibles[251]},  // Dng_06Zol_42_4
+    {13210.47f, 9237.37f, 11, &kFloorCollectibles[250]},  // Dng_06Zol_42_4
+    {12927.63f, 8954.53f, 2, &kFloorCollectibles[254]},  // Dng_06Zol_43_2
+    {13031.16f, 8568.16f, 3, &kFloorCollectibles[257]},  // Dng_06Zol_43_6
+    {7545.76f, 7071.20f, 10, &kFloorCollectibles[260]},  // Dng_06Zol_44_1
+    {7110.40f, 7118.40f, 11, &kFloorCollectibles[261]},  // Dng_06Zol_44_1
+    {-7567.16f, 19617.84f, 13, &kFloorCollectibles[267]},  // Dng_07Mys_41_0
+    {-8132.84f, 19052.16f, 14, &kFloorCollectibles[271]},  // Dng_07Mys_41_2
+    {-7566.86f, 17888.14f, 25, &kFloorCollectibles[275]},  // Dng_07Mys_42_5
+    {-7893.13f, 18040.28f, 26, &kFloorCollectibles[280]},  // Dng_07Mys_42_9
+    {-9237.16f, 17095.84f, 4, &kFloorCollectibles[288]},  // Dng_07Mys_43_4
+    {-9802.84f, 17095.84f, 5, &kFloorCollectibles[289]},  // Dng_07Mys_43_4
+    {-9802.84f, 16530.16f, 6, &kFloorCollectibles[287]},  // Dng_07Mys_43_4
+    {-9237.16f, 16530.16f, 7, &kFloorCollectibles[282]},  // Dng_07Mys_43_1
+    {-8240.86f, 17947.11f, 26, &kFloorCollectibles[290]},  // Dng_07Mys_44_1
+    {-8447.35f, 17652.21f, 3, &kFloorCollectibles[294]},  // Dng_07Mys_45_6
+    {-8415.98f, 17293.58f, 4, &kFloorCollectibles[292]},  // Dng_07Mys_45_1
+    {-8161.42f, 17039.02f, 4, &kFloorCollectibles[295]},  // Dng_07Mys_46_0
+    {-10687.16f, -19582.16f, 34, &kFloorCollectibles[300]},  // Dng_08Gro_40_3
+    {-11356.37f, -19761.47f, 36, &kFloorCollectibles[304]},  // Dng_08Gro_40_6
+    {-10866.47f, -20251.37f, 35, &kFloorCollectibles[307]},  // Dng_08Gro_40_7
+    {-17464.03f, -18013.88f, 6, &kFloorCollectibles[313]},  // Dng_08Gro_41_1
+    {-18029.72f, -18579.57f, 7, &kFloorCollectibles[311]},  // Dng_08Gro_41_0
+    {-20019.47f, -11719.49f, 8, &kFloorCollectibles[320]},  // Dng_08Gro_42_6
+    {-20688.68f, -11898.81f, 9, &kFloorCollectibles[317]},  // Dng_08Gro_42_4
+    {-20198.79f, -12388.71f, 10, &kFloorCollectibles[316]},  // Dng_08Gro_42_3
+    {-16620.79f, -11408.68f, 82, &kFloorCollectibles[326]},  // Dng_08Gro_43_9
+    {-17186.47f, -11974.36f, 84, &kFloorCollectibles[322]},  // Dng_08Gro_43_19
+    {-17404.16f, 6474.84f, 7, &kFloorCollectibles[328]},  // Dng_09Pha_40_3
+    {-17969.84f, 5909.16f, 8, &kFloorCollectibles[331]},  // Dng_09Pha_40_5
+    {-14782.16f, 8407.84f, 1, &kFloorCollectibles[336]},  // Dng_09Pha_42_1
+    {-15347.84f, 7842.16f, 2, &kFloorCollectibles[333]},  // Dng_09Pha_42_0
+    {-14475.16f, 7698.84f, 0, &kFloorCollectibles[338]},  // Dng_09Pha_43_0
+    {-15040.84f, 7133.16f, 1, &kFloorCollectibles[339]},  // Dng_09Pha_43_0
+    {-8156.99f, 3780.38f, 124, &kFloorCollectibles[351]},  // Dng_10Cry_40_8
+    {-8826.21f, 3601.07f, 125, &kFloorCollectibles[349]},  // Dng_10Cry_40_8
+    {-8336.31f, 3111.17f, 126, &kFloorCollectibles[345]},  // Dng_10Cry_40_6
+    {20982.84f, -12567.16f, 4, &kFloorCollectibles[28]},  // Town_01Gra_04_3
+    {20417.16f, -13132.84f, 2, &kFloorCollectibles[30]},  // Town_01Gra_05_4
+    {15282.84f, -12492.16f, 5, &kFloorCollectibles[33]},  // Town_02Lan_20_0
+    {9217.84f, -10404.16f, 8, &kFloorCollectibles[39]},  // Town_02Lan_21_1
+    {8652.16f, -10969.84f, 9, &kFloorCollectibles[37]},  // Town_02Lan_21_0
+    {14308.38f, -5541.38f, 8, &kFloorCollectibles[65]},  // Town_03Kol_20_0
+    {13742.70f, -6107.07f, 9, &kFloorCollectibles[68]},  // Town_03Kol_20_0
+    {2737.84f, -13717.16f, 5, &kFloorCollectibles[76]},  // Town_04Dir_01_0
+    {2172.16f, -13717.16f, 6, &kFloorCollectibles[78]},  // Town_04Dir_01_0
+    {2172.16f, -14282.84f, 12, &kFloorCollectibles[81]},  // Town_04Dir_02_2
+    {2737.84f, -14282.84f, 13, &kFloorCollectibles[83]},  // Town_04Dir_02_2
+    {-57.16f, -15887.16f, 5, &kFloorCollectibles[75]},  // Town_04Dir_20_2
+    {-622.84f, -16452.84f, 6, &kFloorCollectibles[71]},  // Town_04Dir_20_1
+    {2697.84f, 37.84f, 26, &kFloorCollectibles[91]},  // Town_05Old_01_3
+    {2132.16f, 37.84f, 29, &kFloorCollectibles[90]},  // Town_05Old_01_3
+    {2132.16f, -527.84f, 27, &kFloorCollectibles[87]},  // Town_05Old_01_1
+    {2697.84f, -527.84f, 28, &kFloorCollectibles[85]},  // Town_05Old_01_0
+    {-241.16f, -3585.16f, 6, &kFloorCollectibles[94]},  // Town_05Old_21_0
+    {-806.84f, -4150.84f, 7, &kFloorCollectibles[93]},  // Town_05Old_21_0
+    {6896.92f, 6699.43f, 4, &kFloorCollectibles[100]},  // Town_06Zol_02_0
+    {7229.43f, 6366.92f, 4, &kFloorCollectibles[101]},  // Town_06Zol_04_0
+    {7648.40f, 6580.40f, 2, &kFloorCollectibles[103]},  // Town_06Zol_05_0
+    {14305.00f, 3844.38f, 2, &kFloorCollectibles[97]},  // Town_06Zol_20_1
+    {13417.53f, 8464.63f, 10, &kFloorCollectibles[105]},  // Town_06Zol_21_0
+    {13700.37f, 8747.47f, 11, &kFloorCollectibles[107]},  // Town_06Zol_21_3
+    {8157.84f, 7292.84f, 1, &kFloorCollectibles[98]},  // Town_06Zol_23_1
+    {-7802.79f, 17007.65f, 16, &kFloorCollectibles[110]},  // Town_07Mys_01_0
+    {-7507.89f, 17214.14f, 17, &kFloorCollectibles[111]},  // Town_07Mys_01_0
+    {-7414.72f, 17561.87f, 18, &kFloorCollectibles[115]},  // Town_07Mys_01_6
+    {-3378.16f, 17774.84f, 3, &kFloorCollectibles[117]},  // Town_07Mys_20_0
+    {-3943.84f, 17209.16f, 4, &kFloorCollectibles[121]},  // Town_07Mys_20_0
+    {-14401.67f, -19194.75f, 9, &kFloorCollectibles[126]},  // Town_08Gro_01_0
+    {-18301.02f, -15236.77f, 3, &kFloorCollectibles[129]},  // Town_08Gro_20_0
+    {-17152.16f, 3434.84f, 4, &kFloorCollectibles[133]},  // Town_09Pha_01_0
+    {-15957.16f, 8522.84f, 0, &kFloorCollectibles[136]},  // Town_09Pha_20_0
 };
