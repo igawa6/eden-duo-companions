@@ -1,4 +1,4 @@
-"""Convert the local v983040 TextMesh Pro bitmap fonts to Peanuts MFNT."""
+"""Convert the local v983040 TextMesh Pro bitmap fonts to the MFNT metrics the companion runtime reads."""
 from struct import pack, pack_into, unpack_from
 
 from PIL import Image

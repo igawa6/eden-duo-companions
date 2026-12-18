@@ -8,7 +8,7 @@ enum { TouchWeapon = 1, TouchArmor, TouchTrinket1, TouchTrinket2, TouchGroup, To
 enum { TouchApplied = 1, TouchChanged, TouchUnavailable, TouchIncompatible, TouchCompared,
        TouchNoBenefit };
 enum { TouchPreview = 0x100, GearCanEquip = 1, GearAlreadyWorn = 2, GearSpecialEffects = 4 };
-enum { TouchMailboxSize = 768, BattleTargets = 8, VitalActors = 8, GearStats = 6, GearDescription = 96 };
+enum { TouchMailboxSize = 4096, BattleTargets = 8, VitalActors = 8, GearStats = 6, GearDescription = 96 };
 enum {
     StatsManager = 0x65af740, CombatManager = 0x65af7f8,
     InventoryManager = 0x65afa08, LevelManager = 0x65afa78, PartyManager = 0x65afc78,

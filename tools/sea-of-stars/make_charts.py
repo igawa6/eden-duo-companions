@@ -1,4 +1,4 @@
-"""Extract private charts from the local Switch dump for the Thor companion."""
+"""Extract private charts from the local Switch dump for the companion."""
 import base64
 from collections import defaultdict
 import gc

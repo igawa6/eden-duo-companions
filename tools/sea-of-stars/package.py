@@ -1,4 +1,20 @@
-"""Build the Android companion and package its single-screen canvas for the Thor."""
+"""Generate, build and check the Sea of Stars companion.
+
+    python3 tools/sea-of-stars/package.py manifest
+        Writes packages/SeaOfStars/dualscreen/manifest.json, the HUD icons and the chart marker
+        atlas. Needs Pillow only: no game files.
+    python3 tools/sea-of-stars/package.py module --sdk <Eden Duo checkout>/src --llvm-bin <bin> [--out DIR]
+        Builds the stripped Android arm64 module and runs the module tests on this machine.
+    python3 tools/sea-of-stars/package.py load-plan --llvm-bin <bin> [--nso <update exefs main> | --layout JSON]
+        Writes packages/SeaOfStars/dualscreen/guest/<build>/load-plan.json from the update's main NSO
+        (default: $SEA_OF_STARS_DUMP/update/exefs/main; needs lz4), or from the layout numbers of
+        its header given as JSON.
+    python3 tools/sea-of-stars/package.py user-folder [--out DIR]
+        Writes the player's user folder (charts, icons, portraits, enemy portraits, fonts) from the
+        extraction outputs next to this script. Needs the player's own dump; nothing of it is shipped.
+    python3 tools/sea-of-stars/package.py headers
+        Regenerates the three lookup headers from the extraction outputs (maintainers only).
+"""
 
 import argparse
 import hashlib
@@ -9,15 +25,20 @@ import re
 import shutil
 from struct import iter_unpack
 import subprocess
-from zipfile import ZIP_DEFLATED, ZipFile
-from build_touch import compile_plan
-from hud_icons import TYPE_ART, hud_icon_pngs
+from hud_icons import TYPE_ART, hud_icon_pngs, navigation_atlas_png
+from extract_portraits import OPTIONAL as OPTIONAL_PORTRAITS, PORTRAITS
 
 
 ROOT = Path(__file__).resolve().parent
+REPO = ROOT.parents[1]
+SOURCE = REPO / "native" / "modules" / "sea-of-stars"
+PACKAGE = REPO / "packages" / "SeaOfStars" / "dualscreen"
 TITLE = "01008C0016544000"
-VERSION = "3.3.0"
-NAME = "Sea of Stars — Thor Companion"
+VERSION = "1.0.0"
+NAME = "Sea of Stars"
+BUILD = re.search(r'#define BUILD "([0-9A-F]{64})"', (SOURCE / "companion.c").read_text())[1]
+DEFAULT_FONT = "copy1056"
+MIN_RUNTIME = 25
 INK = "#FFF1F4F2"
 MUTED = "#FFB3CDE4"
 PANEL = "#FF111F39"
@@ -1022,7 +1043,7 @@ def manifest(module, sprite_map):
                            need_bind=f"chart_tab.{i}.pick", **chart))
         actions[action] = {"kind": "flag", "flag": "chart", "value": i}
     return {"format": 1, "title_id": TITLE, "name": NAME, "version": VERSION,
-            "min_runtime": 25, "canvas_w": 1240, "canvas_h": 1080,
+            "min_runtime": MIN_RUNTIME, "canvas_w": 1240, "canvas_h": 1080,
             "background": "#FF080F24", "requires_module": True, "module": module,
             "nav": False, "flags": {"chart": 0, "chart_follow": 0}, "actions": actions,
             "sprite_map": sprite_map,
@@ -1031,7 +1052,7 @@ def manifest(module, sprite_map):
                     "icons": {"save": {"r": 0, "c": 0}, "exit": {"r": 0, "c": 1},
                               "waypoint": {"r": 0, "c": 2}}},
             "load_plan": "guest/<build>/load-plan.json",
-            "pages": [{"id": "thor", "title": "Sea of Stars", "widgets": widgets}]}
+            "pages": [{"id": "main", "title": "Sea of Stars", "widgets": widgets}]}
 
 
 def asset_hash(name):
@@ -1041,85 +1062,142 @@ def asset_hash(name):
     return result
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--sdk", required=True, type=Path, help="Include root containing core/mods")
-    parser.add_argument("--llvm-bin", required=True, type=Path, help="LLVM toolchain bin directory")
-    parser.add_argument("--output", type=Path, default=ROOT / "dist")
-    parser.add_argument("--font", choices=("copy1056", "kroeger", "builtin"), default="copy1056")
-    args = parser.parse_args()
-    source = ROOT / "companion.c"
+def header_art():
+    """The user-folder art the module names, read from the committed lookup headers."""
+    paths = set()
+    for header in ("menu_icons.h", "enemy_portraits.h"):
+        paths.update(re.findall(r'"file:((?:icons|enemies)/[0-9a-f]{20}\.png)"',
+                                (SOURCE / header).read_text(encoding="utf-8")))
+    paths.update(f"portraits/{key}.png" for key in (*PORTRAITS, *OPTIONAL_PORTRAITS))
+    return sorted(paths)
+
+
+def font_keys(font):
+    return {} if font == "builtin" else {"font": f"user:fonts/{font}.mfnt",
+                                         "font_atlas": f"user:fonts/{font}.png"}
+
+
+def write_manifest(args):
+    sprite_map = {f"file:{path}": f"user:{path}" for path in header_art()}
+    sprite_map.update({kind: f"file:hud/{name}.png" for kind, name in TYPE_ART.items()})
+    ui = manifest({"abi": 1, "build_ids": [BUILD]}, sprite_map)
+    ui.update(font_keys(args.font))
+    hud_art = hud_icon_pngs()
+    if os.path.isdir(PACKAGE / "hud"):
+        shutil.rmtree(PACKAGE / "hud")
+    for path, contents in sorted({**hud_art, "charts/navigation-icons.png": navigation_atlas_png()}.items()):
+        (PACKAGE / path).parent.mkdir(parents=True, exist_ok=True)
+        (PACKAGE / path).write_bytes(contents)
+    hud_sources = {widget["src"][5:] for page in ui["pages"] for widget in page["widgets"]
+                   if widget.get("src", "").startswith("file:hud/")}
+    hud_sources.update(path[5:] for path in sprite_map.values() if path.startswith("file:hud/"))
+    if hud_sources != hud_art.keys():
+        raise ValueError("The manifest and the generated HUD icons differ")
+    (PACKAGE / "manifest.json").write_text(json.dumps(ui, indent=1, ensure_ascii=False) + "\n",
+                                           encoding="utf-8")
+    print(PACKAGE / "manifest.json")
+
+
+def tool(directory, name):
+    return str(directory / (name + (".exe" if os.name == "nt" else "")))
+
+
+def build_module(args):
+    toolchain = args.llvm_bin.resolve()
+    args.out.mkdir(parents=True, exist_ok=True)
+    so = args.out / f"{TITLE}.so"
+    common = ["-O2", "-Wall", "-Wextra", "-Werror", f'-DCOMPANION_VERSION="{VERSION}"',
+              f"-I{args.sdk.resolve()}", f"-ffile-prefix-map={REPO}=."]
+    subprocess.run([tool(toolchain, "clang"), "--target=aarch64-linux-android24", *common,
+                    "-ffreestanding", "-fno-builtin", "-fPIC", "-fvisibility=hidden",
+                    "-mno-outline-atomics", "-nostdlib", "-fuse-ld=lld", "-shared",
+                    str(SOURCE / "companion.c"),
+                    f"-Wl,--no-undefined,-z,max-page-size=16384,-soname,{TITLE}.so", "-o", str(so)],
+                   check=True)
+    subprocess.run([tool(toolchain, "llvm-strip"), "--strip-all", str(so)], check=True)
+    binary = so.read_bytes()
+    if binary[:6] != b"\x7fELF\x02\x01" or binary[16:20] != b"\x03\x00\xb7\x00":
+        raise ValueError("Companion must be an AArch64 shared library")
+    test = args.out / ("test_companion" + (".exe" if os.name == "nt" else ""))
+    subprocess.run([args.host_cc, *common, "-g0", str(SOURCE / "test_companion.c"), "-o", str(test)],
+                   check=True)
+    subprocess.run([str(test)], check=True)
+    print(f"{so} sha256 {hashlib.sha256(binary).hexdigest()}")
+
+
+def build_load_plan(args):
+    from build_touch import MAILBOX_SIZE, compile_plan, nso_layout
+    abi = (SOURCE / "touch_abi.h").read_text(encoding="utf-8")
+    if not re.search(rf"TouchMailboxSize = {MAILBOX_SIZE}\b", abi):
+        raise ValueError("touch_abi.h and build_touch.py disagree on the mailbox size")
+    if args.layout:
+        # The seven numbers of the NSO header, for a maintainer without the executable. The
+        # runtime still checks the hooked instruction when it applies the plan.
+        layout = json.loads(args.layout)
+    else:
+        layout = nso_layout(args.nso or Path(os.environ.get("SEA_OF_STARS_DUMP", ROOT)) / "update/exefs/main",
+                            BUILD)
+    plan = compile_plan(SOURCE, layout, args.llvm_bin.resolve(), TITLE, BUILD)
+    output = PACKAGE / "guest" / BUILD / "load-plan.json"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(plan + "\n", encoding="utf-8")
+    print(output)
+
+
+def generated_headers():
     areas = json.loads((ROOT / "charts" / "areas.json").read_text(encoding="utf-8"))
-    markers = json.loads((ROOT / "charts" / "markers.json").read_bytes())
     icons = json.loads((ROOT / "icons" / "icons.json").read_bytes())
     portraits = json.loads((ROOT / "enemies" / "enemies.json").read_bytes())
     enemy_art = sorted((asset_hash(atlas), asset_hash(palette) if palette else 0, name)
                        for atlas, variants in portraits.items() for palette, name in variants.items())
     if len({(atlas, palette) for atlas, palette, _ in enemy_art}) != len(enemy_art):
         raise ValueError("Enemy portrait IDs collide")
-    (ROOT / "enemy_portraits.h").write_text(
-        "typedef struct EnemyPortrait { uint64_t atlas, palette; const char *source; } EnemyPortrait;\n"
-        "static const EnemyPortrait enemy_portraits[] = {\n"
-        + "".join(f'    {{UINT64_C(0x{atlas:016x}), UINT64_C(0x{palette:016x}), "file:enemies/{name}"}},\n'
-                  for atlas, palette, name in enemy_art) + "};\n", encoding="ascii")
     if not {"WorldMap1", "WorldMap2", "SeaOfNightmare", "TormentPeak"} <= areas.keys():
         raise ValueError("The world charts and Torment Peak must be present")
-    (ROOT / "charted_areas.h").write_text(
-        "typedef struct ChartArea { const char *name; float left, bottom, right, top; } ChartArea;\n"
-        "static const ChartArea charted_areas[] = {\n"
-        + "".join(f"    {{{json.dumps(name)}, {', '.join(str(float(n)) + 'f' for n in area['min'] + area['max'])}}},\n"
-                  for name, area in sorted(areas.items())) + "};\n", encoding="utf-8")
-    (ROOT / "menu_icons.h").write_text(
-        "typedef struct MenuIcon { const char *id, *source; } MenuIcon;\n"
-        + "".join(f"static const MenuIcon {category}_icons[] = {{\n"
-                  + "".join(f"    {{{json.dumps(key)}, {json.dumps('file:icons/' + name)}}},\n"
-                            for key, name in sorted(icons[group].items())) + "};\n"
-                  for category, group in (("item", "items"), ("move", "moves"))), encoding="utf-8")
-    icon_files = sorted({name for group in icons.values() for name in group.values()})
-    party_art = sorted((ROOT / "portraits").glob("*.png"))
-    if not {"valere.png", "zale.png", "garl.png"} <= {p.name for p in party_art}:
+    return {
+        "enemy_portraits.h":
+            "typedef struct EnemyPortrait { uint64_t atlas, palette; const char *source; } EnemyPortrait;\n"
+            "static const EnemyPortrait enemy_portraits[] = {\n"
+            + "".join(f'    {{UINT64_C(0x{atlas:016x}), UINT64_C(0x{palette:016x}), "file:enemies/{name}"}},\n'
+                      for atlas, palette, name in enemy_art) + "};\n",
+        "charted_areas.h":
+            "typedef struct ChartArea { const char *name; float left, bottom, right, top; } ChartArea;\n"
+            "static const ChartArea charted_areas[] = {\n"
+            + "".join(f"    {{{json.dumps(name)}, {', '.join(str(float(n)) + 'f' for n in area['min'] + area['max'])}}},\n"
+                      for name, area in sorted(areas.items())) + "};\n",
+        "menu_icons.h":
+            "typedef struct MenuIcon { const char *id, *source; } MenuIcon;\n"
+            + "".join(f"static const MenuIcon {category}_icons[] = {{\n"
+                      + "".join(f"    {{{json.dumps(key)}, {json.dumps('file:icons/' + name)}}},\n"
+                                for key, name in sorted(icons[group].items())) + "};\n"
+                      for category, group in (("item", "items"), ("move", "moves"))),
+    }
+
+
+def write_headers(args):
+    for name, text in generated_headers().items():
+        (SOURCE / name).write_text(text, encoding="utf-8")
+        print(SOURCE / name)
+
+
+def write_user_folder(args):
+    # The module was built against the committed headers: a dump that gives other ids or bounds
+    # would show the wrong pictures, so refuse it instead of writing a mismatched folder.
+    for name, text in generated_headers().items():
+        if (SOURCE / name).read_text(encoding="utf-8") != text:
+            raise ValueError(f"{name} made from these files differs from the committed one, so the "
+                             "companion would not find its pictures: use game update v983040 "
+                             "(3.0.60151a) and the extraction tools in this folder")
+    areas = json.loads((ROOT / "charts" / "areas.json").read_text(encoding="utf-8"))
+    markers = json.loads((ROOT / "charts" / "markers.json").read_bytes())
+    party_art = {path.name for path in (ROOT / "portraits").glob("*.png")}
+    if not {f"{key}.png" for key in PORTRAITS} <= party_art:
         raise ValueError("Extract the party portraits before building")
-    art_paths = sorted({f"icons/{name}" for name in icon_files}
-                       | {f"enemies/{name}" for _, _, name in enemy_art}
-                       | {f"portraits/{path.name}" for path in party_art})
-    hud_art = hud_icon_pngs()
-    # Keep the native module's identifiers stable and resolve the images in the user folder.
-    sprite_map = {f"file:{path}": f"user:{path}" for path in art_paths}
-    sprite_map.update({kind: f"file:hud/{name}.png" for kind, name in TYPE_ART.items()})
-    nso = Path(os.environ.get("SEA_OF_STARS_DUMP", ROOT)) / "update/exefs/main"
-    with nso.open("rb") as image:
-        header = image.read(0x60)
-    build = header[0x40:0x60].hex().upper()
-    if header[:4] != b"NSO0" or re.search(r'#define BUILD "([0-9A-F]+)"', source.read_text())[1] != build:
-        raise ValueError("The companion offsets do not match the local main NSO")
-    toolchain = args.llvm_bin.resolve()
-    plan = compile_plan(ROOT, nso, toolchain, TITLE, build)
-    so = ROOT / f"{TITLE}.so"
-    clang = "clang.exe" if os.name == "nt" else "clang"
-    subprocess.run([str(toolchain / clang), "--target=aarch64-linux-android24", "-O2",
-                    "-Wall", "-Wextra", "-Werror", "-ffreestanding", "-fno-builtin", "-fPIC",
-                    "-fvisibility=hidden", "-mno-outline-atomics", "-nostdlib", "-fuse-ld=lld",
-                    "-shared", f'-DCOMPANION_VERSION="{VERSION}"', f"-I{args.sdk.resolve()}", str(source),
-                    f"-Wl,--no-undefined,-z,max-page-size=16384,-soname,{TITLE}.so", "-o", str(so)],
-                   check=True)
-    binary = so.read_bytes()
-    if binary[:6] != b"\x7fELF\x02\x01" or binary[16:20] != b"\x03\x00\xb7\x00":
-        raise ValueError("Companion must be an AArch64 shared library")
-    relative = f"modules/android-arm64-v8a/{TITLE}.so"
-    checksum = hashlib.sha256(binary).hexdigest()
-    module = {"abi": 1, "build_ids": [build],
-              "libraries": {"android-arm64-v8a": {"path": relative, "sha256": checksum}}}
-    ui = manifest(module, sprite_map)
-    package = {"format": 1, "type": "dual-screen-mod", "title_id": TITLE,
-               "name": NAME, "version": VERSION, "min_runtime": ui["min_runtime"],
-               "requires_module": True, "module": module}
-    args.output.mkdir(parents=True, exist_ok=True)
-    user_data = args.output / "user" / TITLE
-    if args.font != "builtin":
-        from extract_fonts import export_fonts
-        export_fonts(user_data / "fonts")
-        ui.update(font=f"user:fonts/{args.font}.mfnt", font_atlas=f"user:fonts/{args.font}.png")
-    for path in sorted({area["image"] for area in areas.values()} | set(art_paths)):
+    user_data = args.out / "user" / TITLE
+    from extract_fonts import export_fonts
+    export_fonts(user_data / "fonts")
+    art = [path for path in header_art() if (ROOT / path).is_file() or not path.startswith("portraits/")]
+    for path in sorted({area["image"] for area in areas.values()} | set(art)):
         destination = user_data / path
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / path, destination)
@@ -1135,32 +1213,37 @@ def main():
     if len(areas_json) > 512 * 1024:
         raise ValueError("Chart data exceeds the native module's 512 KiB limit")
     (user_data / "charts" / "map-areas.json").write_bytes(areas_json)
-    output = args.output / f"{TITLE}-Sea_of_Stars_Thor-{VERSION}.dsmod.zip"
-    with ZipFile(output, "w", ZIP_DEFLATED) as archive:
-        archive.writestr("package.json", json.dumps(package, indent=2))
-        archive.writestr("dualscreen/manifest.json", json.dumps(ui, indent=2))
-        archive.writestr(f"dualscreen/{relative}", binary)
-        archive.writestr(f"dualscreen/guest/{build}/load-plan.json", plan)
-        archive.write(ROOT / "charts/navigation-icons.png", "dualscreen/charts/navigation-icons.png")
-        for path, contents in sorted(hud_art.items()):
-            archive.writestr(f"dualscreen/{path}", contents)
-    with ZipFile(output) as archive:
-        assert not archive.testzip()
-        assert hashlib.sha256(archive.read(f"dualscreen/{relative}")).hexdigest() == checksum
-        packaged_ui = json.loads(archive.read("dualscreen/manifest.json"))
-        assert packaged_ui["module"] == package["module"]
-        assert packaged_ui["sprite_map"] == sprite_map
-        hud_sources = {widget["src"][5:] for page in packaged_ui["pages"] for widget in page["widgets"]
-                       if widget.get("src", "").startswith("file:hud/")}
-        hud_sources.update(path[5:] for path in packaged_ui["sprite_map"].values() if path.startswith("file:hud/"))
-        assert hud_sources == hud_art.keys()
-        for path in hud_sources:
-            assert archive.read("dualscreen/" + path) == hud_art[path]
-        for path in (*sprite_map.values(), *(area["image"] for area in map_areas.values())):
-            if path.startswith("user:"):
-                with (user_data / path[5:]).open("rb") as image:
-                    assert image.read(8) == b"\x89PNG\r\n\x1a\n"
-    print(output)
+    for path in [*art, *(area["image"] for area in areas.values())]:
+        with (user_data / path).open("rb") as image:
+            if image.read(8) != b"\x89PNG\r\n\x1a\n":
+                raise ValueError(f"{path} is not a PNG")
+    print(user_data)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    commands = parser.add_subparsers(dest="command", required=True)
+    step = commands.add_parser("manifest")
+    step.add_argument("--font", choices=("copy1056", "kroeger", "builtin"), default=DEFAULT_FONT)
+    step.set_defaults(run=write_manifest)
+    step = commands.add_parser("module")
+    step.add_argument("--sdk", required=True, type=Path, help="Include root containing core/mods")
+    step.add_argument("--llvm-bin", required=True, type=Path, help="LLVM toolchain bin directory")
+    step.add_argument("--host-cc", default=os.environ.get("CC", "cc"), help="Compiler for the tests")
+    step.add_argument("--out", type=Path, default=ROOT / "dist")
+    step.set_defaults(run=build_module)
+    step = commands.add_parser("load-plan")
+    step.add_argument("--llvm-bin", required=True, type=Path, help="LLVM toolchain bin directory")
+    step.add_argument("--nso", type=Path, help="The update's main NSO")
+    step.add_argument("--layout", help='Instead of the NSO: {"segments": [{"location", "size"} x3], "bss_size"}')
+    step.set_defaults(run=build_load_plan)
+    step = commands.add_parser("user-folder")
+    step.add_argument("--out", type=Path, default=ROOT / "dist")
+    step.set_defaults(run=write_user_folder)
+    step = commands.add_parser("headers")
+    step.set_defaults(run=write_headers)
+    args = parser.parse_args()
+    args.run(args)
 
 
 if __name__ == "__main__":

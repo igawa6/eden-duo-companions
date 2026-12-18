@@ -2578,7 +2578,7 @@ static void sample(void *memory, const EdenDsmodHostApi *host) {
     pub_text(host, "party.time", data->play_time);
     pub_text(host, "area.name", data->members && data->area[0] ? data->area : "Sea of Stars");
 #ifdef COMPANION_VERSION
-    pub_text(host, "companion.diag", "Sea of Stars Thor " COMPANION_VERSION);
+    pub_text(host, "companion.diag", "Sea of Stars " COMPANION_VERSION);
 #endif
     int team_hp = 0, team_mp = 0, hp_cap = 0, mp_cap = 0;
     int known_hp = 0, known_mp = 0, least_mp = 0, focus = -1, down_count = 0, low_count = 0;
@@ -2736,7 +2736,7 @@ EXPORT const EdenDsmodModuleApi *eden_dsmod_get_module(uint32_t version, uint64_
     static const EdenDsmodModuleApi api = {
         .abi_version = EDEN_DSMOD_MODULE_ABI_VERSION, .struct_size = sizeof(api),
         .abi_hash = EDEN_DSMOD_MODULE_ABI_HASH, .title_id = TITLE,
-        .name = "Sea of Stars Thor Companion",
+        .name = "Sea of Stars",
         .capabilities = EDEN_DSMOD_CAP_NO_TICK_WHEN_HIDDEN | EDEN_DSMOD_CAP_EXTENSIONS,
         .supports_build = supports, .create = create, .destroy = destroy, .sample = sample, .tick = tick,
     };

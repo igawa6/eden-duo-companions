@@ -77,6 +77,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 57 | [Dragon Quest Builders](#dragon-quest-builders) | `010008900705C000` | 1.0.0, 1.0.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-builders-1.1.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
 | 58 | [Dragon Quest Builders 2](#dragon-quest-builders-2) | `010042000A986000` | 1.7.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-builders-2-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
 | 59 | [Disney Dreamlight Valley](#disney-dreamlight-valley) | `0100D39012C1A000` | 1.25.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/disney-dreamlight-valley-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
+| 60 | [Sea of Stars](#sea-of-stars) | `01008C0016544000` | 3.0.60151a | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/sea-of-stars-1.0.0) | ⭐<br><a href="https://github.com/SeverusQT"><img src="https://img.shields.io/badge/SeverusQT-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="SeverusQT"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1851,6 +1852,31 @@ The valley map on the bottom screen, with your place on it as you walk around, a
 
 The companion ships no game art or text: the map pictures and area names are read from your own copy of the game, and the marker and name pill are its own. For that reason there are no screenshots here. Font: Exo 2 (SIL OFL 1.1).
 Contributed by [mrsnicoleahall](https://github.com/mrsnicoleahall). Code: GPL-3.0-or-later. [Build and test](packages/DisneyDreamlightValley/README.md)
+
+</details>
+
+---
+
+<a id="sea-of-stars"></a>
+
+## Sea of Stars
+
+<details>
+<summary>Details</summary>
+
+`01008C0016544000` · game version 3.0.60151a, update v983040 (build `A98AED47B317106C`) · companion 1.0.0 · runtime 25
+
+No screenshots yet.
+
+One page with seven tabs for Sea of Stars: **Chart** shows the area you are in, or either world or the Sea of Nightmare, with save points, exits and three waypoint slots and a compass to the one you pick, **Gear** each member's weapon, armour and trinkets with the stat change before you equip, **Skills** moves and MP costs with how many casts the MP allows, **Bag** and **Relics** what you carry and wear, **Lineup** the party order, and **Bestiary** the species met. In battle it shows enemy HP, turn countdowns, locks, shields and affinities, a Threats list by next turn or lowest HP, and a recap of the last five fights. A sidebar keeps the party's HP and MP.
+
+**This companion changes your game.** A small helper is put into the game's code when the game loads (a hook in the camera update that runs once a frame). After a tap it calls the game's own functions to equip a weapon, armour or trinket, swap two lineup members, use a snack or put a relic on or off, only while you are free to move in the field or on the world map. A used snack is gone, and gear, lineup and relics change as if you had used the game's menus; the game writes that into your save the next time it saves. The companion never writes your save file itself. The hook stays installed until the game closes. Keep a backup of your save.
+
+- **Your pictures, from your game.** The charts, portraits, icons, enemy portraits and the game's bitmap font are not in the package. You make them once from your own dump of the game with the tools in `tools/sea-of-stars/` and copy them into the title's user folder (`dualscreen/user/01008C0016544000/`); the steps are in the [package README](packages/SeaOfStars/README.md#make-your-user-folder). Without them the companion runs with empty charts and pictures and the built-in lettering.
+- **Compatibility.** Game update 3.0.60151a (v983040) only; on any other build the module does not load. Android only.
+
+The companion ships no game art, text or fonts: those come from your own game files, and the HUD icons are drawn in code by the author.
+Contributed by [SeverusQT](https://github.com/SeverusQT). Code: GPL-3.0-or-later. [Build and test](packages/SeaOfStars/README.md)
 
 </details>
 

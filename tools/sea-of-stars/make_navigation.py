@@ -5,8 +5,7 @@ import gc
 import json
 from struct import unpack_from
 
-from PIL import Image, ImageDraw
-
+from hud_icons import navigation_atlas_png
 from make_charts import BASE, PATCH, OUTPUT, UnityPy, candidates, catalog
 
 
@@ -15,18 +14,7 @@ MARKERS = {"Savepoint": "save", "LevelLoadingZone": "exit", "WorldMapLevelLoadin
 
 
 def make_atlas():
-    atlas = Image.new("RGBA", (72, 24))
-    draw = ImageDraw.Draw(atlas)
-    draw.rounded_rectangle((1, 1, 22, 22), radius=4, fill="#142530", outline="#81E1C9", width=2)
-    draw.rectangle((6, 6, 17, 17), fill="#81E1C9")
-    draw.rectangle((8, 6, 14, 9), fill="#142530")
-    draw.rectangle((9, 13, 14, 17), fill="#142530")
-    draw.rounded_rectangle((25, 1, 46, 22), radius=4, fill="#142530", outline="#FFD681", width=2)
-    draw.polygon(((30, 10), (36, 10), (36, 6), (42, 12), (36, 18), (36, 14), (30, 14)),
-                 fill="#FFD681")
-    draw.polygon(((60, 1), (71, 12), (60, 23), (49, 12)), fill="#142530", outline="#FFFFFF", width=2)
-    draw.polygon(((60, 5), (67, 12), (60, 19), (53, 12)), fill="#C1A5FF")
-    atlas.save(OUTPUT / "navigation-icons.png")
+    (OUTPUT / "navigation-icons.png").write_bytes(navigation_atlas_png())
 
 
 def world_position(transform):

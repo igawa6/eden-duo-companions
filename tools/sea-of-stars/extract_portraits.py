@@ -1,8 +1,6 @@
 """Collect character portraits from the user's extracted Switch assets."""
 from pathlib import Path
 from PIL import Image
-import UnityPy
-from make_charts import BASE, PATCH, catalog
 
 ROOT = Path(__file__).resolve().parent
 PORTRAITS = {
@@ -14,6 +12,8 @@ OPTIONAL = {"valere-circus": "valereDLCThroes", "zale-circus": "zaleDLCThroes"}
 
 
 def extract():
+    import UnityPy
+    from make_charts import BASE, PATCH, catalog
     directory = ROOT / "portraits"
     directory.mkdir(exist_ok=True)
     for source, files in ((BASE, PORTRAITS), (PATCH, OPTIONAL)):

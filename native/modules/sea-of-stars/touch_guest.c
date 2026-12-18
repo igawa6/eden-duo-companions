@@ -1,4 +1,4 @@
-/* Game-thread half of the Peanuts Native companion. Only stock game actions mutate game state. */
+/* Game-thread half of the Sea of Stars companion. Only stock game actions mutate game state. */
 #include "touch_abi.h"
 
 __asm__(
