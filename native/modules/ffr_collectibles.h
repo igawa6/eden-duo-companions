@@ -25,6 +25,7 @@ enum LootKind : unsigned {
     kVisionCrystals = 1u << 5,
     kMagicPots = 1u << 6,
     kWorldGroundItems = 1u << 7,  // an item on the world map
+    kRewards = 1u << 8,           // an event's or a boss's reward (no spot on a map: its place's, with how it is won)
 };
 
 // World coordinates are the companion's land axes. Floor coordinates are 0..1 of the capture's square, left to right and top to
@@ -46,13 +47,15 @@ struct ChestRef {
     int map = 0, id = -1;
 };
 
-// A pickup in a town or dungeon: the map and the capture (one floor's picture) it lies on
+// A pickup in a town or dungeon: the map and the capture (one floor's picture) it lies on. Capture "": no spot on the maps (a
+// chest of the treasure table not pinned, a reward): its place's alone, its x and y unused.
 struct FloorCollectible {
     int map_id;
     const char* capture;
     Collectible item;
     int shard_index = -1;  // a Tablet Shard: its index among the 99 (the same shard can lie on several story variants of a map)
     ChestRef chest{};
+    const char* how = nullptr;  // a reward: how it is won
 };
 
 // Each Tablet Shard on the world map, by its area's entrance: the shard's own floor, and its pickup's id on that floor's save map

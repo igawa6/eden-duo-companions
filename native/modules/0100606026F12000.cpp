@@ -220,8 +220,9 @@ std::vector<MapFrame::Inside> InsideOf(const ffr::Landmark& l, const ffr::WorldC
             const ffr::Collectible& c = it->item;
             const bool twin = std::any_of(out.begin(), out.end(), [&](const MapFrame::Inside& o) {
                 const ffr::Collectible& d = o.fc->item;
-                return it->shard_index >= 0 ? o.fc->shard_index == it->shard_index
-                                            : d.kind == c.kind && d.x == c.x && d.y == c.y && d.amount == c.amount && std::strcmp(d.name, c.name) == 0;
+                if (it->shard_index >= 0) return o.fc->shard_index == it->shard_index;
+                if (it->chest.id >= 0 && o.fc->chest.id >= 0) return o.fc->chest.map == it->chest.map && o.fc->chest.id == it->chest.id;
+                return d.kind == c.kind && d.x == c.x && d.y == c.y && d.amount == c.amount && std::strcmp(d.name, c.name) == 0;
             });
             if (twin) continue;
             int g = -1;
@@ -295,6 +296,7 @@ constexpr LootStyle kLootStyles[] = {
     {ffr::kRadarTreasure, 'R', "Radar treasure", 0xFFE5AFF3},
     {ffr::kVisionCrystals, 'V', "Vision Crystal", 0xFF91BAFF},
     {ffr::kMagicPots, 'P', "Magic Pot", 0xFFF2A6B6},
+    {ffr::kRewards, 'W', "Reward", 0xFFC9D6E3},
 };
 const LootStyle& LootStyleOf(unsigned kind) {
     for (const LootStyle& st : kLootStyles)
@@ -920,7 +922,7 @@ void BuildSearch(Instance* in) {
         // its areas numbered as its Inside list numbers them (its captures in their sorted order), when there is more than one
         std::vector<const char*> caps;
         for (const MapFrame::Inside& x : wf->mark_inside[i])
-            if (std::none_of(caps.begin(), caps.end(), [&](const char* c) { return std::strcmp(c, x.fc->capture) == 0; })) caps.push_back(x.fc->capture);
+            if (*x.fc->capture && std::none_of(caps.begin(), caps.end(), [&](const char* c) { return std::strcmp(c, x.fc->capture) == 0; })) caps.push_back(x.fc->capture);
         std::sort(caps.begin(), caps.end(), [](const char* p, const char* q) { return std::strcmp(p, q) < 0; });
         for (const MapFrame::Inside& x : wf->mark_inside[i]) {
             if (std::find(own.begin(), own.end(), x.fc) != own.end()) continue;
@@ -928,7 +930,7 @@ void BuildSearch(Instance* in) {
             h.what = SearchHit::kInside, h.place = l->map_id, h.item = &x.fc->item, h.fc = x.fc, h.got = x.got;
             h.name = x.fc->item.name ? x.fc->item.name : "";
             h.where = name.empty() ? std::string("Unknown place") : name;
-            if (caps.size() > 1) {
+            if (caps.size() > 1 && *x.fc->capture) {
                 const auto at = std::find_if(caps.begin(), caps.end(), [&](const char* c) { return std::strcmp(c, x.fc->capture) == 0; });
                 h.where += "  \xC2\xB7  Area " + std::to_string(at - caps.begin() + 1);
             }
@@ -956,6 +958,7 @@ std::string SearchWords(const SearchHit& h) {
     case 'P': kind = "magic pot"; break;
     case 'E': kind = "equipment gear"; break;
     case 'R': kind = "radar buried treasure"; break;
+    case 'W': return h.where + " reward " + (h.fc && h.fc->how ? h.fc->how : "");  // (how it is won: a boss, a trial, ..)
     default: break;
     }
     return h.where + " " + kind;
@@ -2097,10 +2100,16 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
             items = f.mark_inside[ci];
             auto kind_order = [](const MapFrame::Inside& x) { return int(&LootStyleOf(x.fc->item.kind) - kLootStyles); };
             std::stable_sort(items.begin(), items.end(), [&](const MapFrame::Inside& a, const MapFrame::Inside& b) {
-                const int c = std::strcmp(a.fc->capture, b.fc->capture);
+                const bool ua = !*a.fc->capture, ub = !*b.fc->capture;  // (no spot on the maps: last)
+                const int c = ua != ub ? (ua ? 1 : -1) : std::strcmp(a.fc->capture, b.fc->capture);
                 return c != 0 ? c < 0 : kind_order(a) < kind_order(b);
             });
-            const bool sections = std::any_of(items.begin(), items.end(), [&](const MapFrame::Inside& x) { return std::strcmp(x.fc->capture, items[0].fc->capture) != 0; });
+            // (headings: each area where there are more than one, and what has no spot where there is anything else)
+            const auto spotless = std::count_if(items.begin(), items.end(), [](const MapFrame::Inside& x) { return !*x.fc->capture; });
+            const bool sections = std::any_of(items.begin(), items.end(), [&](const MapFrame::Inside& x) {
+                return *x.fc->capture && std::strcmp(x.fc->capture, items[0].fc->capture) != 0;
+            });
+            const bool unmapped_head = spotless > 0 && size_t(spotless) < items.size();
             const char* last = nullptr;
             int area = 0;  // (each of the place's captures in turn: Area 1, 2, ..)
             auto row = [&](const MapFrame::Inside& x) {
@@ -2110,10 +2119,12 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
             for (const MapFrame::Inside& x : items)
                 if (x.fc == in->inside_pick) rows.push_back(std::string(kKeys) + "inf:"), row_fc.push_back(nullptr), rows.push_back(row(x)), row_fc.push_back(x.fc);
             for (const MapFrame::Inside& x : items) {
-                if (!last || std::strcmp(last, x.fc->capture) != 0) areas.push_back(x.fc->capture);
+                const bool first = !last || std::strcmp(last, x.fc->capture) != 0, spot = *x.fc->capture;
+                if (first && spot) areas.push_back(x.fc->capture);
                 if (int(rows.size()) < kInsideMaxRows - 1) {
-                    if (sections && (!last || std::strcmp(last, x.fc->capture) != 0))
+                    if (first && spot && sections)
                         rows.push_back(std::string(kKeys) + "inh:Area " + std::to_string(++area)), row_fc.push_back(nullptr);
+                    if (first && !spot && unmapped_head) rows.push_back(std::string(kKeys) + "inh:Unmapped"), row_fc.push_back(nullptr);
                     rows.push_back(row(x)), row_fc.push_back(x.fc);
                 }
                 last = x.fc->capture;
@@ -2150,7 +2161,8 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
                     const std::string t = r.substr(std::strlen(kKeys));
                     if (!drawn.empty()) drawn += "|";
                     if (t.rfind("inh:", 0) == 0) {
-                        drawn += "h" + t.substr(t.rfind(' ') + 1);
+                        const std::string label = t.substr(4);
+                        drawn += "h" + (label.rfind("Area ", 0) == 0 ? label.substr(5) : label);
                     } else if (t.rfind("inf:", 0) == 0) {
                         drawn += "f";
                     } else {
@@ -2170,7 +2182,8 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
                         there += (there.empty() ? "" : "|") + std::to_string(x.fc - ffr::kFloorCollectibles) + "." + std::to_string(x.got);
                     }
                 const auto at = std::find(in->inside_order.begin(), in->inside_order.end(), pv) - in->inside_order.begin();
-                const auto area_at = std::find_if(areas.begin(), areas.end(), [&](const char* c) { return std::strcmp(c, pv->capture) == 0; }) - areas.begin();
+                const auto area_at = !*pv->capture ? -1  // (no spot: no area)
+                                   : std::find_if(areas.begin(), areas.end(), [&](const char* c) { return std::strcmp(c, pv->capture) == 0; }) - areas.begin();
                 char head[96];
                 std::snprintf(head, sizeof head, "inv:%d:%d:%d:%d:%d:%d:", int(pv - ffr::kFloorCollectibles), sel ? sel->got : -1, int(area_at) + 1,
                               int(areas.size()), int(at) + 1, int(in->inside_order.size()));
@@ -3413,7 +3426,7 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
     }
     // The Inside list. inp:<collected>:<known of them>:<count>:<rows | ->:<place>: its panel; rows (a list that fits: drawn in it,
     // the panel as tall as they need, at the foot of its square over the Inside row): r<index in kFloorCollectibles>.<1 collected |
-    // 0 not | -1 unknown> or h<area>, '|' between; - (a list that scrolls): the full panel, its rows the host's (inh:Area <n>,
+    // 0 not | -1 unknown> or h<area> (hUnmapped: what has no spot), '|' between; - (a list that scrolls): the full panel, its rows the host's (inh:Area <n>,
     // inr:<index>:<state>: a section's heading, a pickup's row).
     auto inside_row = [&](ffr::Canvas& c, int ox, int oy, const std::string& tok) {
         if (tok.empty()) return false;
@@ -3423,7 +3436,8 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
             return true;
         }
         if (tok[0] == 'h') {
-            c.Text(in->assets.bold, "Area " + tok.substr(1), ox + 18, oy + kInsideRowH - 20, 22, kGold, ffr::Align::Left);
+            const std::string label = tok == "hUnmapped" ? std::string("Not on the map") : "Area " + tok.substr(1);
+            c.Text(in->assets.bold, label, ox + 18, oy + kInsideRowH - 20, 22, kGold, ffr::Align::Left);
             c.Fill(ox + 18, oy + kInsideRowH - 8, kInsideW - 40, 1, ffr::C(0x80E6C36B));
             return true;
         }
@@ -3431,7 +3445,8 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         if (tok[0] != 'r' || dot == std::string::npos) return false;
         const int idx = std::atoi(tok.c_str() + 1), got = std::atoi(tok.c_str() + dot + 1);
         if (idx < 0 || size_t(idx) >= std::size(ffr::kFloorCollectibles)) return false;
-        const ffr::Collectible& it = ffr::kFloorCollectibles[idx].item;
+        const ffr::FloorCollectible& fc = ffr::kFloorCollectibles[idx];
+        const ffr::Collectible& it = fc.item;
         const LootStyle& sty = LootStyleOf(it.kind);
         const bool done = got == 1;
         const int cy = oy + kInsideRowH / 2;
@@ -3449,7 +3464,7 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         const float sw = *status ? in->assets.regular.Measure(status, 21) : 0;
         const bool kind = std::strcmp(it.name ? it.name : "", sty.label) != 0;  // (a Tablet Shard is named as its kind: one line)
         c.Text(in->assets.bold, name, ox + 88, oy + (kind ? 34 : 46), 26, done ? kDim : kInk, ffr::Align::Left, kInsideW - 120 - sw);
-        if (kind) c.Text(in->assets.regular, sty.label, ox + 88, oy + 60, 19, kDim, ffr::Align::Left);
+        if (kind) c.Text(in->assets.regular, fc.how ? fc.how : sty.label, ox + 88, oy + 60, 19, kDim, ffr::Align::Left, kInsideW - 120 - sw);
         if (*status) c.Text(in->assets.regular, status, ox + kInsideW - 28 - sw, oy + 46, 21, done ? kDim : kGold, ffr::Align::Left);
         return true;
     };
@@ -3511,7 +3526,7 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         const float tx = kPreviewBack.x + kPreviewBack.w + 16.f, troom = float(kPreviewPrev.x - 12) - tx;
         c.Text(title, place, tx, 32, 26, kGold, ffr::Align::Left, troom);
         std::string sub = std::to_string(pos) + " of " + std::to_string(of);
-        if (areas > 1) sub = "Area " + std::to_string(area) + "  \xC2\xB7  " + sub;
+        if (areas > 1 && area > 0) sub = "Area " + std::to_string(area) + "  \xC2\xB7  " + sub;
         c.Text(in->assets.regular, sub, tx, 54, 18, kDim, ffr::Align::Left, troom);
         c.Fill(14, kInsideHeadH - 2, kInsideW - 28, 1, line);
         inside_row(c, 2, kInsideHeadH, "r" + std::to_string(sel) + "." + std::to_string(got));
@@ -3519,6 +3534,12 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         const PanelRect& b = kPreviewBox;
         c.Fill(b.x, b.y, b.w, b.h, ffr::C(0xFF07121A));
         c.Frame(b.x, b.y, b.w, b.h, 1, line);
+        if (!*pv.capture) {  // (no spot on the maps: somewhere in the place, or won as it says)
+            const float mx = b.x + b.w / 2.f, my = b.y + b.h / 2.f;
+            c.Text(in->assets.bold, "Not on the map", mx, my - 8, 26, kInk, ffr::Align::Center);
+            c.Text(in->assets.regular, pv.how ? pv.how : "Somewhere in this place; its spot isn't on our maps", mx, my + 26, 21, kDim, ffr::Align::Center, float(b.w - 40));
+            return send(c);
+        }
         const std::string path = in->assets.CapturePath(pv.capture);
         const ffr::Image* im = path.empty() ? nullptr : img(path);
         if (!im || !im->ok()) {

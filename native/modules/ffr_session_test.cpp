@@ -724,6 +724,60 @@ void SessionChecks() {
         assert(sanct < vf.mark_inside.size() && lost_s < vf.mark_inside.size());
         assert(vf.mark_inside[sanct][0].got == 0 && vf.mark_inside[lost_s][0].got == 1);  // (Terra's not had; Noctis's had, Sanctum unseen)
     }
+    // what has no spot on the maps: a chest of the treasure table not pinned (its box in the save), a reward (how it is won). Last in
+    // its place's list, under its own heading where the place holds others; its preview has no floor
+    {
+        Instance rw;
+        MapState(rw, true, false, -1);
+        ffr::Landmark tower;
+        tower.map_id = 3280, tower.ids = {3280}, tower.visited = true, tower.x = 120, tower.y = 120, tower.name = "Crystal Tower";
+        ffr::Landmark chamber = tower;
+        chamber.map_id = 3290, chamber.ids = {3290}, chamber.x = 200, chamber.name = "Chamber";
+        rw.state.map.landmarks = {tower, chamber};
+        rw.frame = Frame(rw.state.map, kRevealTreasure, &rw.state.collected);
+        size_t spotless = 0, rewards = 0;
+        for (const auto& fc : ffr::kFloorCollectibles) {
+            if (!*fc.capture) assert(fc.chest.id >= 0 ? fc.item.kind == ffr::kTreasureChests && !fc.how : fc.item.kind == ffr::kRewards && fc.how && *fc.how);
+            spotless += fc.map_id == 3280 && !*fc.capture, rewards += fc.map_id == 3290;
+        }
+        assert(spotless == 2 && rewards == 24);
+        rw.card = 3280;
+        in_with(rw, kRevealTreasure);
+        assert(OnAction(&rw, "inside", 0) == EDEN_DSMOD_TRUE && rw.inside_open);
+        auto g = in_with(rw, kRevealTreasure);
+        const auto& rows = rw.inside_rows;
+        assert(rows.size() > 4 && rows[rows.size() - 3] == nullptr && rows.back() && !*rows.back()->capture && !*rows[rows.size() - 2]->capture);
+        assert(std::none_of(rows.begin(), rows.end() - 3, [](const ffr::FloorCollectible* f) { return f && !*f->capture; }));
+        const std::string head = g.ints["ffr.map.in.n"] > 0 ? g.texts["ffr.map.in.row" + std::to_string(rows.size() - 3)] : g.texts["ffr.map.in_src"];
+        assert(head.find(g.ints["ffr.map.in.n"] > 0 ? "inh:Unmapped" : "|hUnmapped|") != std::string::npos);
+        const ffr::FloorCollectible* eibon = rows.back()->item.name == std::string("Dragon Whisker") ? rows[rows.size() - 2] : rows.back();
+        assert(std::string(eibon->item.name) == "Book of Eibon" && FloorGot(rw.state.collected, *eibon) == 0);
+        rw.state.collected.chests = {ffr::WorldCollection::ChestKey(eibon->chest.map, eibon->chest.id)};
+        assert(FloorGot(rw.state.collected, *eibon) == 1);
+        rw.preview = eibon;
+        const std::string src = in_with(rw, kRevealTreasure).texts["ffr.map.in_src"];
+        const std::string want = "module:ffr:inv:" + std::to_string(eibon - ffr::kFloorCollectibles) + ":0:0:";  // (not collected as the frame read it; no area)
+        assert(src.rfind(want, 0) == 0);
+        const EdenDsmodImageSink none = [](void*, uint32_t, uint32_t, const uint8_t*, size_t) {};
+        assert(MapPicture(&rw, src.substr(std::strlen(kKeys)), nullptr, none));
+        {  // (a reward found by how it is won)
+            SearchHit h;
+            h.what = SearchHit::kInside, h.where = "Chamber";
+            for (const auto& fc : ffr::kFloorCollectibles)
+                if (fc.map_id == 3290 && !h.fc) h.fc = &fc, h.item = &fc.item;
+            const std::string w = SearchWords(h);
+            assert(w.find("reward") != std::string::npos && w.find("trial") != std::string::npos && w.find("boss") == std::string::npos);
+        }
+        // a place holding rewards alone: no heading; their state unknown
+        rw.card = 3290;
+        g = in_with(rw, kRevealTreasure);
+        assert(g.texts["ffr.map.inside_src"] == "module:ffr:inside:0:W?/24" && !rw.inside_open);
+        assert(OnAction(&rw, "inside", 0) == EDEN_DSMOD_TRUE);
+        g = in_with(rw, kRevealTreasure);
+        assert(rw.inside_rows.size() == 24 && std::all_of(rw.inside_rows.begin(), rw.inside_rows.end(), [](const ffr::FloorCollectible* f) { return f && f->how; }));
+        assert(g.ints["ffr.map.in.n"] == 24 && MapPicture(&rw, g.texts["ffr.map.in.row0"].substr(std::strlen(kKeys)), nullptr, none));
+        assert(in_with(rw, 0).ints["ffr.map.card_inside"] == 0);  // (the spoiler off: nothing)
+    }
     // a town: its chests on its capture, collected or not unknown
     Instance lt_town;
     MapState(lt_town, false, false, -1);
@@ -757,13 +811,14 @@ void SessionChecks() {
         assert(lt_with(lt_town, 0, 0).texts["ffr.map.card_src"] == "module:ffr:loot:CC:1:0:1:Ether");
         assert(OnAction(&lt_town, "mark", kMaxMarks) == EDEN_DSMOD_TRUE && !lt_town.loot);
         lt_town.state.collected.chests.clear();
-        size_t mapped = 0, none = 0;
+        size_t mapped = 0, none = 0, spotless = 0;  // (pinned with their box, pinned without, the table's others with no spot)
         for (const auto& f : ffr::kFloorCollectibles)
             if (f.item.kind == ffr::kTreasureChests) {
-                if (f.chest.id >= 0) ++mapped;
+                if (!*f.capture) ++spotless, assert(f.chest.id >= 0);
+                else if (f.chest.id >= 0) ++mapped;
                 else ++none, assert(FloorGot(lt_town.state.collected, f) == -1);
             } else assert(f.chest.id < 0);
-        assert(mapped == 221 && none == 8);
+        assert(mapped == 221 && none == 8 && spotless == 12);
     }
 
     // Search: what the map shows, no more. Its words: case, apostrophes and punctuation aside; every word of the query found, the
