@@ -86,6 +86,16 @@ void Run(bool matching_build) {
     if (matching_build) {
         assert(h.ints.at("lp.lumi") == 0 && h.ints.at("lp.catalog") == 0);
         assert(h.texts.count("lp.t.toast_cant_now")); // the string table is published every sample
+        // the Map's corner buttons: their text with spaces for the icon on the outer side
+        const std::string legend = h.texts.at("lp.map.btn.legend"), route = h.texts.at("lp.map.btn.route");
+        const auto lead = legend.find_first_not_of(' ');
+        assert(lead >= 5 && lead != std::string::npos && legend.substr(lead) == h.texts.at("lp.t.map_legend"));
+        assert(route.size() == h.texts.at("lp.t.map_route_pokemon").size() + lead &&
+               route.rfind(h.texts.at("lp.t.map_route_pokemon"), 0) == 0 && route.back() == ' ');
+        // and the Fly box's, whose icon is smaller
+        const std::string fly = h.texts.at("lp.map.btn.fly");
+        const auto fly_lead = fly.find_first_not_of(' ');
+        assert(fly_lead > 0 && fly_lead < lead && fly.substr(fly_lead) == h.texts.at("lp.t.fly"));
 #if !defined(LP_DEBUG_KEYS) || !LP_DEBUG_KEYS
         // harness / console values stay out of a release build
         for (const char* k : {"lp.ready", "lp.delta", "lp.guest", "lp.lang", "lp.drive.busy"})
