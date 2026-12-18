@@ -13,6 +13,8 @@ struct GateHost {
     std::map<std::string, std::string> texts;
     std::set<std::string> floats;
     int64_t turn_view = 0, hide_quests = 0, hide_interactive = 0;
+    std::map<std::string, int64_t> flags;  // any other persisted flag, by name
+    std::map<std::string, double> values;  // the host's own values the module reads (a map view's centre and scale), by name
 
     GateHost() {
         api.userdata = this;
@@ -20,10 +22,16 @@ struct GateHost {
         api.publish_f64 = [](void* p, const char* k, double) { static_cast<GateHost*>(p)->floats.insert(k); };
         api.publish_text = [](void* p, const char* k, const char* v) { static_cast<GateHost*>(p)->texts[k] = v; };
         api.read_memory = [](void*, uint64_t, void*, size_t) -> EdenDsmodBool { return EDEN_DSMOD_FALSE; };
+        api.get_f64 = [](void* p, const char* k, double fallback) -> double {
+            const auto* h = static_cast<GateHost*>(p);
+            const auto it = h->values.find(k);
+            return it == h->values.end() ? fallback : it->second;
+        };
         api.get_i64 = [](void* p, const char* k, int64_t fallback) -> int64_t {
             const auto* h = static_cast<GateHost*>(p);
             if (std::strcmp(k, "@flag:ffr.hide_quests") == 0) return h->hide_quests;
             if (std::strcmp(k, "@flag:ffr.hide_interactive") == 0) return h->hide_interactive;
+            if (std::strncmp(k, "@flag:", 6) == 0 && h->flags.count(k + 6)) return h->flags.at(k + 6);
             return std::strcmp(k, "@flag:ffr.turn_view") == 0 ? h->turn_view : fallback;
         };
     }
@@ -288,6 +296,11 @@ void SessionChecks() {
     Instance pictures;
     const EdenDsmodImageSink drop = [](void*, uint32_t, uint32_t, const uint8_t*, size_t) {};
     assert(MapPicture(&pictures, "goal:avail", nullptr, drop) && !MapPicture(&pictures, "goal:available", nullptr, drop));
+    // the map's pickups and places' contents: each picture made (the pins, the cards, the Inside row, list panel and rows)
+    for (const char* key : {"pickup:I0:1", "pickup:S3:19", "loot:IC:1:0:1:Potion", "loot:R?:0:2:1:Elixir", "lm:t0t:3", "lm:u1s:c",
+                            "inside:0:S1/3,C?/4,V0/1=Terra", "inside:1:P?/1", "inp:1:3:7:-:Kolobos Ruins", "inp:0:0:2:h1|r0.-1|r1.1:Grandport", "inh:Section 2", "inr:0:-1", "inr:0:1"})
+        assert(MapPicture(&pictures, key, nullptr, drop));
+    assert(!MapPicture(&pictures, "pickup:Z0:1", nullptr, drop) && !MapPicture(&pictures, "inr:99999:0", nullptr, drop));
 
     // the objectives drawn at 54 px instead of 72 (the manifest): the altitude arrow in an objective's picture grows by 1/0.75 so that
     // it keeps its size on screen; a minimap icon's arrow stays as it was
@@ -488,6 +501,453 @@ void SessionChecks() {
     assert(groups(Published(world, 1, 0)) == Groups({"isl", "lm", "lmn", "esp", "area"}));
     assert(groups(Published(world, 0, 1)) == Groups({"isl", "goal"}));
     assert(groups(Published(world, 1, 1)) == Groups({"isl"}));
+
+    // Spoilers: a place of the game's catalog it does not show yet stays off the map, card included, until the player turns
+    // Places on; then it shows in lavender, its card saying it is not found yet, with the game's danger level. Turned off again:
+    // gone, its card with it. The Spoilers panel opens over the map, the drawers making way.
+    Instance spoil;
+    MapState(spoil, true, false, -1);
+    ffr::Landmark hidden;
+    hidden.key = 10003, hidden.map_id = 3040, hidden.known = false, hidden.x = 200, hidden.y = 200, hidden.danger = 7, hidden.name = "Kolobos Ruins";
+    spoil.state.map.landmarks.push_back(hidden);
+    spoil.frame = Frame(spoil.state.map);
+    auto sp_places = [](const GateHost& h) {  // the places' pins published (not their name tags)
+        std::vector<std::string> out;
+        for (const auto& [k, v] : h.texts)
+            if (k.rfind("ffr.map.lm", 0) == 0 && k.rfind("ffr.map.lmn", 0) != 0 && k.size() > 4 && k.compare(k.size() - 4, 4, ".src") == 0) out.push_back(v);
+        return out;
+    };
+    auto sp_with = [&](Instance& in, int64_t places_on) {
+        GateHost h;
+        h.flags["ffr.reveal_places"] = places_on;
+        // the world map's view as the host drew it: so wide that every place is in it
+        h.values["@map_view_cx:ffr_world"] = 2048, h.values["@map_view_cy:ffr_world"] = 2048, h.values["@map_view_ppw:ffr_world"] = 1e-4;
+        in.ticks = 1;
+        Sample(&in, &h.api);
+        return h;
+    };
+    auto sp_quiet = sp_with(spoil, 0);
+    assert(sp_places(sp_quiet).size() == 1 && spoil.reveal == 0 && sp_quiet.texts["ffr.map.spoil_src"] == "module:ffr:tog:s:0");
+    spoil.card = 3040;
+    assert(sp_with(spoil, 0).ints["ffr.map.card"] == 0);  // (no card for a place not shown)
+    auto sp_shown = sp_with(spoil, 1);
+    assert(spoil.reveal == kRevealPlaces && sp_places(sp_shown).size() == 2 && sp_shown.texts["ffr.map.lm1.src"] == "module:ffr:lm:u1t");
+    assert(sp_shown.texts["ffr.map.lmn1.src"] == "module:ffr:lmn:u:Kolobos Ruins" && sp_shown.texts["ffr.map.spoil_src"] == "module:ffr:tog:s:1");
+    assert(sp_shown.ints["ffr.map.card"] == 1 && sp_shown.ints["ffr.map.card_go"] == 0);
+    assert(sp_shown.texts["ffr.map.card_src"] == "module:ffr:card:U:Place:7:Kolobos Ruins");
+    auto sp_again = sp_with(spoil, 0);
+    assert(sp_places(sp_again).size() == 1 && sp_again.ints["ffr.map.card"] == 0);
+    spoil.view.drawer_loot = true;
+    assert(OnAction(&spoil, "spoil", 0) == EDEN_DSMOD_TRUE && spoil.spoil_open && !spoil.view.drawer_loot);
+    auto sp_panel = sp_with(spoil, 1);
+    assert(sp_panel.ints["ffr.map.spoil_open"] == 1 && sp_panel.texts["ffr.map.spoil_panel_src"] == "module:ffr:spoil:1");
+    assert(OnAction(&spoil, "spoil", 0) == EDEN_DSMOD_TRUE && !spoil.spoil_open);
+
+    // Pickups: none on the map until a spoiler shows its kind, but one collected already shows anyway (greyed). Each keeps its own
+    // slot after the places' (lm kMaxMarks + its index), so a tap opens its card; again: closed. A town's chests show on its own
+    // capture, their card unsure whether they are collected (the save does not say).
+    assert(std::is_sorted(std::begin(ffr::kFloorCollectibles), std::end(ffr::kFloorCollectibles),
+                          [](const ffr::FloorCollectible& a, const ffr::FloorCollectible& b) { return a.map_id < b.map_id; }));
+    for (const ffr::WorldShardPin& p : ffr::kWorldShardPins) assert(p.floor && p.floor->item.kind == ffr::kTabletShards);
+    Instance loot;
+    MapState(loot, true, false, -1);
+    auto lt_with = [&](Instance& in, int64_t treasure, int64_t shards) {
+        GateHost h;
+        h.flags["ffr.reveal_treasure"] = treasure, h.flags["ffr.reveal_shards"] = shards;
+        h.values["@map_view_cx:ffr_world"] = 2048, h.values["@map_view_cy:ffr_world"] = 2048, h.values["@map_view_ppw:ffr_world"] = 1e-4;
+        in.ticks = 1;
+        Sample(&in, &h.api);
+        return h;
+    };
+    auto lt_pins = [](const GateHost& h) {  // the pickups' pins published (lm kMaxMarks and up)
+        std::map<int, std::string> out;
+        for (const auto& [k, v] : h.texts)
+            if (k.rfind("ffr.map.lm", 0) == 0 && k.rfind("ffr.map.lmn", 0) != 0 && std::atoi(k.c_str() + 10) >= kMaxMarks) out[std::atoi(k.c_str() + 10)] = v;
+        return out;
+    };
+    const size_t world_loot = std::size(ffr::kWorldCollectibles);
+    assert(loot.frame.loot.size() == world_loot);
+    assert(lt_pins(lt_with(loot, 0, 0)).empty());
+    auto lt_on = lt_pins(lt_with(loot, 1, 0));
+    assert(lt_on.size() == world_loot);
+    assert(lt_on[kMaxMarks] == "module:ffr:pickup:I0:1");  // (the first: a Potion on the ground)
+    assert(lt_pins(lt_with(loot, 0, 1)).empty());  // (the shards lie inside places: their places hold them)
+    loot.state.collected.pickups.set(ffr::kWorldCollectibles[0].save_id);
+    auto lt_got = lt_pins(lt_with(loot, 0, 0));
+    assert(lt_got.size() == 1 && lt_got[kMaxMarks] == "module:ffr:pickup:I2:1");
+    assert(OnAction(&loot, "mark", kMaxMarks + 1) == EDEN_DSMOD_FALSE);  // (hidden: no pin to tap)
+    assert(OnAction(&loot, "mark", kMaxMarks) == EDEN_DSMOD_TRUE && loot.loot == &ffr::kWorldCollectibles[0] && loot.card == -1);
+    auto lt_card = lt_with(loot, 0, 0);
+    assert(lt_card.ints["ffr.map.card"] == 1 && lt_card.ints["ffr.map.card_go"] == 0);
+    assert(lt_card.texts["ffr.map.card_src"] == "module:ffr:loot:IC:1:0:1:Potion");
+    assert(lt_pins(lt_card)[kMaxMarks] == "module:ffr:pickup:I3:1");
+    assert(OnAction(&loot, "mark", 0) == EDEN_DSMOD_TRUE && loot.loot == nullptr && loot.card == 3000);  // (a place: its card instead)
+    assert(OnAction(&loot, "mark", kMaxMarks) == EDEN_DSMOD_TRUE && loot.loot && loot.card == -1);
+    assert(OnAction(&loot, "mark", -1) == EDEN_DSMOD_TRUE && !loot.loot);
+    // a radar treasure dug up: its flag
+    size_t radar = 0;
+    while (radar < std::size(ffr::kWorldCollectibles) && ffr::kWorldCollectibles[radar].kind != ffr::kRadarTreasure) ++radar;
+    assert(radar < std::size(ffr::kWorldCollectibles));
+    loot.state.collected.radar_treasures.set(ffr::kWorldCollectibles[radar].save_id - ffr::kFirstRadarTreasureFlag);
+    assert(lt_pins(lt_with(loot, 0, 0)).count(kMaxMarks + int(radar)));
+    // the cursor, looking around, snaps onto a pickup as onto a place: its card, the cursor's (gone as it moves off)
+    {
+        const MapFrame::Loot& first = loot.frame.loot[0];
+        GateHost look_h;
+        look_h.flags["ffr.reveal_treasure"] = 1, look_h.values["@view_pan_x:ffr_world_map"] = 40;  // (the player looks around)
+        look_h.values["@map_view_cx:ffr_world"] = first.x + 1, look_h.values["@map_view_cy:ffr_world"] = first.y, look_h.values["@map_view_ppw:ffr_world"] = 1;
+        loot.ticks = 1;
+        Sample(&loot, &look_h.api);
+        assert(loot.loot == first.item && loot.snap == kLootSnap && loot.card == -1);
+        Sample(&loot, &look_h.api);
+        assert(look_h.ints["ffr.map.card"] == 1 && look_h.texts["ffr.map.card_src"].rfind("module:ffr:loot:I", 0) == 0);
+        look_h.values["@map_view_cx:ffr_world"] = first.x + 500;
+        Sample(&loot, &look_h.api);
+        assert(!loot.loot && loot.snap == -1);
+    }
+
+    // What a place holds inside lies on its place: a bubble on its pin (how many left, a check once all are collected) and a row
+    // over its card, only for what a spoiler shows or the save says is collected. A place not found holding such: a nameless pin.
+    auto in_with = [&](Instance& in, unsigned bits) {
+        GateHost h;
+        for (const ffr::SpoilerRow& r : ffr::kSpoilerRows) h.flags[r.flag] = (bits & r.bit) != 0;
+        h.values["@map_view_cx:ffr_world"] = 2048, h.values["@map_view_cy:ffr_world"] = 2048, h.values["@map_view_ppw:ffr_world"] = 1e-4;
+        in.ticks = 1;
+        Sample(&in, &h.api);
+        return h;
+    };
+    auto ends = [](const std::string& v, const std::string& tail) { return v.size() >= tail.size() && v.compare(v.size() - tail.size(), tail.size(), tail) == 0; };
+    int shards3030 = 0, first3030 = -1;
+    for (const auto& fc : ffr::kFloorCollectibles)
+        if (fc.map_id == 3030 && fc.shard_index >= 0) first3030 = first3030 < 0 ? fc.shard_index : first3030, ++shards3030;
+    assert(shards3030 == 3);
+    Instance pl_held;
+    MapState(pl_held, true, false, -1);
+    ffr::Landmark dng;
+    dng.map_id = 3030, dng.ids = {3030}, dng.visited = true, dng.x = 120, dng.y = 120, dng.name = "Lanzelt Caves";
+    ffr::Landmark lost = dng;
+    lost.map_id = 3040, lost.ids = {3040}, lost.known = false, lost.visited = false, lost.x = 160, lost.name = "Kolobos Ruins";
+    ffr::Landmark sanctum = dng;
+    sanctum.map_id = 10221, sanctum.ids = {10201}, sanctum.type = 4, sanctum.x = 200, sanctum.name = "Sanctum of Light";
+    ffr::Landmark unseen = sanctum;
+    unseen.map_id = 10202, unseen.ids = {10202}, unseen.known = false, unseen.visited = false, unseen.x = 240, unseen.name = "Sanctum";
+    pl_held.state.map.landmarks = {pl_held.state.map.landmarks[0], dng, lost, sanctum, unseen};
+    pl_held.frame = Frame(pl_held.state.map, 0, &pl_held.state.collected);
+    auto pl_quiet = in_with(pl_held, 0);
+    // (nothing turned on: the places the game shows; the Sanctum's crystal taken (its named map): a check)
+    assert(pl_held.frame.mark_ids == std::vector<int>({3000, 3030, 10221}));
+    assert(pl_quiet.texts["ffr.map.lm1.src"].find(':', std::strlen("module:ffr:lm:")) == std::string::npos);
+    assert(ends(pl_quiet.texts["ffr.map.lm2.src"], ":c"));
+    pl_held.card = 10221;
+    pl_quiet = in_with(pl_held, 0);
+    assert(pl_quiet.ints["ffr.map.card_inside"] == 1 && pl_quiet.texts["ffr.map.inside_src"] == "module:ffr:inside:0:V1/1=Terra");
+    // the shards on: the dungeon's three (none collected), and the place not found that holds two, nameless
+    auto pl_lit = in_with(pl_held, kRevealShards);
+    assert(pl_held.frame.mark_ids == std::vector<int>({3000, 3030, 3040, 10221}));
+    assert(ends(pl_lit.texts["ffr.map.lm1.src"], ":3") && ends(pl_lit.texts["ffr.map.lm2.src"], ":2"));
+    assert(pl_lit.texts["ffr.map.lmn2.src"].empty() && pl_lit.texts["ffr.map.lm2.src"].rfind("module:ffr:lm:u", 0) == 0);
+    pl_held.card = 3030;
+    pl_lit = in_with(pl_held, kRevealShards);
+    assert(pl_lit.texts["ffr.map.inside_src"] == "module:ffr:inside:0:S0/3");
+    // its list: shut until the row is tapped; then the panel, the three shards' rows (a heading for each section where they
+    // lie in more than one), the Spoilers panel making way; another card shuts it
+    assert(pl_lit.ints["ffr.map.in_open"] == 0 && pl_lit.ints["ffr.map.in.n"] == 0);
+    pl_held.spoil_open = true;
+    assert(OnAction(&pl_held, "inside", 0) == EDEN_DSMOD_TRUE && pl_held.inside_open && !pl_held.spoil_open);
+    pl_lit = in_with(pl_held, kRevealShards);
+    assert(pl_lit.ints["ffr.map.in_open"] == 1 && pl_lit.ints["ffr.map.in_more"] == 0 && pl_lit.ints["ffr.map.in.n"] == 0);
+    assert(pl_lit.texts["ffr.map.inside_src"] == "module:ffr:inside:1:S0/3");
+    {   // (a list that fits: its rows drawn in the panel, as tall as they need; the block over just that)
+        const std::string src = pl_lit.texts["ffr.map.in_src"];
+        assert(src.rfind("module:ffr:inp:0:3:3:", 0) == 0 && ends(src, ":Lanzelt Caves"));
+        const std::string rows = src.substr(std::strlen("module:ffr:inp:0:3:3:"), src.rfind(':') - std::strlen("module:ffr:inp:0:3:3:"));
+        int items = 0, all = 1;
+        for (size_t at = 0; at < rows.size(); ++at) items += (at == 0 || rows[at - 1] == '|') && rows[at] == 'r', all += rows[at] == '|';
+        assert(items == 3 && ends(rows, ".0") && pl_lit.ints["ffr.map.in_fit" + std::to_string(all)] == 1);
+        const EdenDsmodImageSink none = [](void*, uint32_t, uint32_t, const uint8_t*, size_t) {};
+        assert(MapPicture(&pl_held, src.substr(std::strlen(kKeys)), nullptr, none));
+    }
+    // a row tapped: its floor's preview in the list's place (a heading: nothing); Back, the previous and the next of its pickups
+    {
+        auto pv_at = [](const PanelRect& r) { return int64_t(uint64_t(uint32_t(r.x + r.w / 2)) << 32 | uint32_t(r.y + r.h / 2)); };
+        assert(pl_held.inside_rows.size() == 5 && !pl_held.inside_rows[0] && pl_held.inside_rows[1] && pl_held.inside_order.size() == 3);
+        assert(OnAction(&pl_held, "intap", 10) == EDEN_DSMOD_FALSE && !pl_held.preview);
+        assert(OnAction(&pl_held, "inrow", 3) == EDEN_DSMOD_FALSE);  // (Area 2's heading)
+        assert(OnAction(&pl_held, "intap", kInsideRowH + 5) == EDEN_DSMOD_TRUE && pl_held.preview == pl_held.inside_order[0]);
+        auto pv = in_with(pl_held, kRevealShards);
+        std::string src = pv.texts["ffr.map.in_src"];
+        assert(pv.ints["ffr.map.in_view"] == 1 && pv.ints["ffr.map.in_open"] == 1 && pv.ints["ffr.map.in_more"] == 0 && pv.ints["ffr.map.in.n"] == 0);
+        for (int r = 1; r <= kInsideFitRows; ++r) assert(pv.ints["ffr.map.in_fit" + std::to_string(r)] == 0);
+        assert(src.rfind("module:ffr:inv:", 0) == 0 && src.find(":1:2:1:3:") != std::string::npos && ends(src, ":Lanzelt Caves"));
+        const EdenDsmodImageSink none = [](void*, uint32_t, uint32_t, const uint8_t*, size_t) {};
+        assert(MapPicture(&pl_held, src.substr(std::strlen(kKeys)), nullptr, none));
+        assert(OnAction(&pl_held, "intap", kInsideRowH + 5) == EDEN_DSMOD_FALSE);  // (the list is not there)
+        assert(OnAction(&pl_held, "inview", pv_at(kPreviewPrev)) == EDEN_DSMOD_FALSE);  // (the first)
+        assert(OnAction(&pl_held, "inview", pv_at(kPreviewNext)) == EDEN_DSMOD_TRUE && pl_held.preview == pl_held.inside_order[1]);
+        assert(OnAction(&pl_held, "inview", pv_at(kPreviewNext)) == EDEN_DSMOD_TRUE && pl_held.preview == pl_held.inside_order[2]);
+        assert(OnAction(&pl_held, "inview", pv_at(kPreviewNext)) == EDEN_DSMOD_FALSE);  // (the last)
+        src = in_with(pl_held, kRevealShards).texts["ffr.map.in_src"];
+        assert(src.find(":2:2:3:3:") != std::string::npos);  // (Area 2 of 2, 3 of 3)
+        assert(OnAction(&pl_held, "inview", pv_at(kPreviewBack)) == EDEN_DSMOD_TRUE && !pl_held.preview);
+        assert(in_with(pl_held, kRevealShards).ints["ffr.map.in_view"] == 0);
+        pl_held.preview = pl_held.inside_order[0];
+    }
+    pl_held.card = 3040;
+    pl_lit = in_with(pl_held, kRevealShards);
+    assert(!pl_held.inside_open && pl_lit.ints["ffr.map.in_open"] == 0 && !pl_held.preview && pl_lit.ints["ffr.map.in_view"] == 0);
+    pl_held.card = 3030;
+    pl_held.card = 3040;
+    pl_lit = in_with(pl_held, kRevealShards);
+    assert(pl_lit.texts["ffr.map.card_src"] == "module:ffr:card:U:Place:-1:Unknown place" && pl_lit.texts["ffr.map.inside_src"] == "module:ffr:inside:0:S0/2");
+    // one of the dungeon's collected: two left; the spoiler off, only that one, a check
+    pl_held.state.collected.tablet_shards.set(size_t(first3030));
+    pl_held.frame = Frame(pl_held.state.map, kRevealShards, &pl_held.state.collected);  // (as the next full read does)
+    pl_held.card = 3030;
+    pl_lit = in_with(pl_held, kRevealShards);
+    assert(ends(pl_lit.texts["ffr.map.lm1.src"], ":2") && pl_lit.texts["ffr.map.inside_src"] == "module:ffr:inside:0:S1/3");
+    pl_quiet = in_with(pl_held, 0);
+    assert(ends(pl_quiet.texts["ffr.map.lm1.src"], ":c") && pl_quiet.texts["ffr.map.inside_src"] == "module:ffr:inside:0:S1/1");
+    // the crystals on: the Sanctum not found holds Noctis's, its state unknown
+    pl_held.card = 10202;
+    pl_lit = in_with(pl_held, kRevealCrystals);
+    assert(pl_lit.texts["ffr.map.inside_src"] == "module:ffr:inside:0:V?/1=Noctis" && ends(pl_lit.texts["ffr.map.lm3.src"], ":1"));
+    pl_held.card = 3000;
+    assert(in_with(pl_held, kRevealCrystals | kRevealShards).ints["ffr.map.card_inside"] == 0);  // (a place holding nothing shown)
+    // the Visions the player has, by name: a crystal of one collected, wherever its Sanctum (the game's apostrophe or a plain one)
+    assert(HasVision({"Vision of Terra"}, "Terra") && !HasVision({"Vision of Terra"}, "Tidus") && !HasVision({}, "Terra"));
+    assert(HasVision({"Y'shtola"}, "Y\u2019shtola") && HasVision({"WARRIOR OF LIGHT"}, "Warrior of Light"));
+    {
+        const std::vector<std::string> owned = {"Noctis"};
+        const MapFrame vf = Frame(pl_held.state.map, kRevealCrystals, &pl_held.state.collected, &owned);
+        const size_t sanct = size_t(std::find(vf.mark_ids.begin(), vf.mark_ids.end(), 10221) - vf.mark_ids.begin());
+        const size_t lost_s = size_t(std::find(vf.mark_ids.begin(), vf.mark_ids.end(), 10202) - vf.mark_ids.begin());
+        assert(sanct < vf.mark_inside.size() && lost_s < vf.mark_inside.size());
+        assert(vf.mark_inside[sanct][0].got == 0 && vf.mark_inside[lost_s][0].got == 1);  // (Terra's not had; Noctis's had, Sanctum unseen)
+    }
+    // what has no spot on the maps: a chest of the treasure table not pinned (its box in the save), a reward (how it is won). Last in
+    // its place's list, under its own heading where the place holds others; its preview has no floor
+    {
+        Instance rw;
+        MapState(rw, true, false, -1);
+        ffr::Landmark tower;
+        tower.map_id = 3280, tower.ids = {3280}, tower.visited = true, tower.x = 120, tower.y = 120, tower.name = "Crystal Tower";
+        ffr::Landmark chamber = tower;
+        chamber.map_id = 3290, chamber.ids = {3290}, chamber.x = 200, chamber.name = "Chamber";
+        rw.state.map.landmarks = {tower, chamber};
+        rw.frame = Frame(rw.state.map, kRevealTreasure, &rw.state.collected);
+        size_t spotless = 0, rewards = 0;
+        for (const auto& fc : ffr::kFloorCollectibles) {
+            if (!*fc.capture) assert(fc.chest.id >= 0 ? fc.item.kind == ffr::kTreasureChests && !fc.how : fc.item.kind == ffr::kRewards && fc.how && *fc.how);
+            spotless += fc.map_id == 3280 && !*fc.capture, rewards += fc.map_id == 3290;
+        }
+        assert(spotless == 2 && rewards == 24);
+        rw.card = 3280;
+        in_with(rw, kRevealTreasure);
+        assert(OnAction(&rw, "inside", 0) == EDEN_DSMOD_TRUE && rw.inside_open);
+        auto g = in_with(rw, kRevealTreasure);
+        const auto& rows = rw.inside_rows;
+        assert(rows.size() > 4 && rows[rows.size() - 3] == nullptr && rows.back() && !*rows.back()->capture && !*rows[rows.size() - 2]->capture);
+        assert(std::none_of(rows.begin(), rows.end() - 3, [](const ffr::FloorCollectible* f) { return f && !*f->capture; }));
+        const std::string head = g.ints["ffr.map.in.n"] > 0 ? g.texts["ffr.map.in.row" + std::to_string(rows.size() - 3)] : g.texts["ffr.map.in_src"];
+        assert(head.find(g.ints["ffr.map.in.n"] > 0 ? "inh:Unmapped" : "|hUnmapped|") != std::string::npos);
+        const ffr::FloorCollectible* eibon = rows.back()->item.name == std::string("Dragon Whisker") ? rows[rows.size() - 2] : rows.back();
+        assert(std::string(eibon->item.name) == "Book of Eibon" && FloorGot(rw.state.collected, *eibon) == 0);
+        rw.state.collected.chests = {ffr::WorldCollection::ChestKey(eibon->chest.map, eibon->chest.id)};
+        assert(FloorGot(rw.state.collected, *eibon) == 1);
+        rw.preview = eibon;
+        const std::string src = in_with(rw, kRevealTreasure).texts["ffr.map.in_src"];
+        const std::string want = "module:ffr:inv:" + std::to_string(eibon - ffr::kFloorCollectibles) + ":0:0:";  // (not collected as the frame read it; no area)
+        assert(src.rfind(want, 0) == 0);
+        const EdenDsmodImageSink none = [](void*, uint32_t, uint32_t, const uint8_t*, size_t) {};
+        assert(MapPicture(&rw, src.substr(std::strlen(kKeys)), nullptr, none));
+        {  // (a reward found by how it is won)
+            SearchHit h;
+            h.what = SearchHit::kInside, h.where = "Chamber";
+            for (const auto& fc : ffr::kFloorCollectibles)
+                if (fc.map_id == 3290 && !h.fc) h.fc = &fc, h.item = &fc.item;
+            const std::string w = SearchWords(h);
+            assert(w.find("reward") != std::string::npos && w.find("trial") != std::string::npos && w.find("boss") == std::string::npos);
+        }
+        // a place holding rewards alone: no heading; their state unknown
+        rw.card = 3290;
+        g = in_with(rw, kRevealTreasure);
+        assert(g.texts["ffr.map.inside_src"] == "module:ffr:inside:0:W?/24" && !rw.inside_open);
+        assert(OnAction(&rw, "inside", 0) == EDEN_DSMOD_TRUE);
+        g = in_with(rw, kRevealTreasure);
+        assert(rw.inside_rows.size() == 24 && std::all_of(rw.inside_rows.begin(), rw.inside_rows.end(), [](const ffr::FloorCollectible* f) { return f && f->how; }));
+        assert(g.ints["ffr.map.in.n"] == 24 && MapPicture(&rw, g.texts["ffr.map.in.row0"].substr(std::strlen(kKeys)), nullptr, none));
+        assert(in_with(rw, 0).ints["ffr.map.card_inside"] == 0);  // (the spoiler off: nothing)
+    }
+    // a town: its chests on its capture, collected or not unknown
+    Instance lt_town;
+    MapState(lt_town, false, false, -1);
+    lt_town.state.map.map_id = ffr::kFloorCollectibles[0].map_id;
+    lt_town.state.map.texture = std::string("FFRS/Content/UI/Textures/MapCapture/") + ffr::kFloorCollectibles[0].capture + ".uasset";
+    lt_town.frame = Frame(lt_town.state.map);
+    size_t on_capture = 0;
+    for (const auto& f : ffr::kFloorCollectibles) on_capture += f.map_id == ffr::kFloorCollectibles[0].map_id && std::strcmp(f.capture, ffr::kFloorCollectibles[0].capture) == 0;
+    assert(on_capture > 0 && lt_town.frame.loot.size() == on_capture);
+    assert(lt_pins(lt_with(lt_town, 0, 0)).empty() && lt_pins(lt_with(lt_town, 1, 0)).size() == on_capture);
+    assert(OnAction(&lt_town, "mark", kMaxMarks) == EDEN_DSMOD_TRUE);
+    assert(lt_with(lt_town, 1, 0).texts["ffr.map.card_src"] == "module:ffr:loot:CN:1:0:1:Ether");
+    assert(lt_with(lt_town, 0, 0).ints["ffr.map.card"] == 0 && !lt_town.loot);  // (hidden again: its card closes)
+    // its chests opened, as the save keeps their boxes (their save map, their table ID): two Ethers alike count once both are open;
+    // shown greyed with the spoiler off; a chest the treasure table does not hold stays unknown
+    {
+        const ffr::FloorCollectible& ether = ffr::kFloorCollectibles[0];
+        std::vector<const ffr::FloorCollectible*> alike;
+        for (const auto& f : ffr::kFloorCollectibles)
+            if (f.chest.id >= 0 && f.chest.map == ether.chest.map && std::strcmp(f.item.name, ether.item.name) == 0 && f.item.amount == ether.item.amount) alike.push_back(&f);
+        assert(ether.chest.id >= 0 && alike.size() == 2 && std::strcmp(alike[1]->capture, ether.capture) == 0);
+        assert(FloorGot(lt_town.state.collected, ether) == 0);
+        lt_town.state.collected.chests = {ffr::WorldCollection::ChestKey(ether.chest.map, ether.chest.id)};
+        assert(lt_town.state.collected.ChestOpen(ether.chest.map, ether.chest.id) && FloorGot(lt_town.state.collected, ether) == 0);
+        assert(lt_pins(lt_with(lt_town, 0, 0)).empty());
+        lt_town.state.collected.chests.push_back(ffr::WorldCollection::ChestKey(alike[1]->chest.map, alike[1]->chest.id));
+        std::sort(lt_town.state.collected.chests.begin(), lt_town.state.collected.chests.end());
+        assert(FloorGot(lt_town.state.collected, ether) == 1 && FloorGot(lt_town.state.collected, *alike[1]) == 1);
+        assert(lt_pins(lt_with(lt_town, 0, 0)).size() == 2);
+        assert(OnAction(&lt_town, "mark", kMaxMarks) == EDEN_DSMOD_TRUE);
+        assert(lt_with(lt_town, 0, 0).texts["ffr.map.card_src"] == "module:ffr:loot:CC:1:0:1:Ether");
+        assert(OnAction(&lt_town, "mark", kMaxMarks) == EDEN_DSMOD_TRUE && !lt_town.loot);
+        lt_town.state.collected.chests.clear();
+        size_t mapped = 0, none = 0, spotless = 0;  // (pinned with their box, pinned without, the table's others with no spot)
+        for (const auto& f : ffr::kFloorCollectibles)
+            if (f.item.kind == ffr::kTreasureChests) {
+                if (!*f.capture) ++spotless, assert(f.chest.id >= 0);
+                else if (f.chest.id >= 0) ++mapped;
+                else ++none, assert(FloorGot(lt_town.state.collected, f) == -1);
+            } else assert(f.chest.id < 0);
+        assert(mapped == 221 && none == 8 && spotless == 12);
+    }
+
+    // Search: what the map shows, no more. Its words: case, apostrophes and punctuation aside; every word of the query found, the
+    // name itself first, then names starting with it, holding it, the rest
+    assert(ffr::SearchText("  Y\u2019shtola's  Sanctum!! ") == "yshtolas sanctum" && ffr::SearchText("") == "");
+    {
+        const std::vector<ffr::SearchEntry> es = {{"Lanzelt Caves", "Dungeon"}, {"Caves", "Dungeon"}, {"Old Caves Gate", "Town"}, {"Potion", "Lanzelt Caves item"}};
+        assert(ffr::SearchMatches(es, "caves") == std::vector<size_t>({1, 0, 2, 3}) && ffr::SearchMatches(es, "  ").empty());
+        assert(ffr::SearchMatches(es, "potion lanzelt") == std::vector<size_t>({3}) && ffr::SearchMatches(es, "town").size() == 1);
+    }
+    auto sr_at = [](const ffr::SearchRect& r) { return int64_t(uint64_t(uint32_t(r.x + r.w / 2)) << 32 | uint32_t(r.y + r.h / 2)); };
+    auto sr_type = [&](Instance& in, const std::string& text) {
+        for (char ch : text) {
+            int64_t at = -1;
+            if (ch == ' ') at = sr_at(ffr::kSearchSpace);
+            for (int r = 0; r < int(std::size(ffr::kSearchKeys)); ++r)
+                for (int c = 0; c < int(ffr::kSearchKeys[r].size()); ++c)
+                    if (ffr::kSearchKeys[r][size_t(c)] == std::toupper(static_cast<unsigned char>(ch))) at = sr_at(ffr::SearchKey(r, c));
+            assert(at >= 0 && OnAction(&in, "stap", at) == EDEN_DSMOD_TRUE);
+        }
+    };
+    const EdenDsmodImageSink sr_none = [](void*, uint32_t, uint32_t, const uint8_t*, size_t) {};
+    pl_held.card = -1, pl_held.inside_open = false;
+    pl_held.frame = Frame(pl_held.state.map, 0, &pl_held.state.collected);
+    auto sr = in_with(pl_held, 0);
+    assert(sr.ints["ffr.map.search"] == 1 && sr.ints["ffr.map.search_open"] == 0 && sr.texts["ffr.map.search_btn_src"] == "module:ffr:tog:f:0");
+    assert(OnAction(&pl_held, "stap", sr_at(ffr::SearchKey(1, 0))) == EDEN_DSMOD_FALSE);  // (shut: no taps)
+    pl_held.spoil_open = true;
+    assert(OnAction(&pl_held, "search", 0) == EDEN_DSMOD_TRUE && pl_held.search_open && !pl_held.spoil_open);
+    sr = in_with(pl_held, 0);
+    assert(sr.ints["ffr.map.search"] == 0 && sr.ints["ffr.map.search_open"] == 1);
+    const std::string sr_empty = sr.texts["ffr.map.search_src"];
+    assert(sr_empty.rfind("module:ffr:search:", 0) == 0 && MapPicture(&pl_held, sr_empty.substr(std::strlen(kKeys)), nullptr, sr_none));
+    // (the places the game shows, by name; the one not found is not there to find)
+    sr_type(pl_held, "kol");
+    assert(pl_held.search_query == "Kol" && pl_held.search_hits.empty());
+    sr = in_with(pl_held, kRevealPlaces);
+    pl_held.frame = Frame(pl_held.state.map, kRevealPlaces, &pl_held.state.collected);  // (as the next full read does)
+    RunSearch(&pl_held, true);
+    assert(pl_held.search_hits.size() == 1 && pl_held.search_all[pl_held.search_hits[0]].name == "Kolobos Ruins");
+    assert(pl_held.search_all[pl_held.search_hits[0]].what == SearchHit::kPlace && !pl_held.search_all[pl_held.search_hits[0]].known);
+    assert(in_with(pl_held, kRevealPlaces).texts["ffr.map.search_src"] != sr_empty);
+    // (the shards on, the places off: the ruins hold two, found as an unknown place's, never by its name)
+    sr = in_with(pl_held, kRevealShards);
+    pl_held.frame = Frame(pl_held.state.map, kRevealShards, &pl_held.state.collected);
+    RunSearch(&pl_held, true);
+    assert(pl_held.search_hits.empty());
+    assert(OnAction(&pl_held, "stap", sr_at(ffr::kSearchClear)) == EDEN_DSMOD_TRUE && pl_held.search_query.empty());
+    assert(OnAction(&pl_held, "stap", sr_at(ffr::kSearchErase)) == EDEN_DSMOD_FALSE);  // (nothing to erase)
+    sr_type(pl_held, "tablet shard");
+    assert(pl_held.search_query == "Tablet Shard" && pl_held.search_hits.size() == 5);
+    {
+        int lanzelt = 0, unknown = 0, got = 0;
+        for (size_t i : pl_held.search_hits) {
+            const SearchHit& h = pl_held.search_all[i];
+            assert(h.what == SearchHit::kInside && h.name == "Tablet Shard");
+            lanzelt += h.where.rfind("Lanzelt Caves  \xC2\xB7  Area ", 0) == 0, unknown += h.where == "Unknown place", got += h.got == 1;
+        }
+        assert(lanzelt == 3 && unknown == 2 && got == 1);
+    }
+    sr_type(pl_held, " u");  // (and where it is)
+    assert(pl_held.search_hits.size() == 2);
+    assert(OnAction(&pl_held, "stap", sr_at(ffr::kSearchErase)) == EDEN_DSMOD_TRUE && pl_held.search_query == "Tablet Shard ");
+    assert(OnAction(&pl_held, "stap", sr_at(ffr::kSearchSpace)) == EDEN_DSMOD_FALSE);  // (one space between words)
+    assert(OnAction(&pl_held, "stap", sr_at(ffr::kSearchNext)) == EDEN_DSMOD_FALSE);  // (one page)
+    sr = in_with(pl_held, kRevealShards);
+    assert(MapPicture(&pl_held, sr.texts["ffr.map.search_src"].substr(std::strlen(kKeys)), nullptr, sr_none));
+    assert(MapPicture(&pl_held, "tog:f:1", nullptr, sr_none));
+    assert(OnAction(&pl_held, "stap", sr_at(ffr::SearchRow(4))) == EDEN_DSMOD_TRUE);  // (the last: one of the ruins')
+    // a result chosen: the panel shut, its place's card with its Inside list open, the view centred there until Home
+    {
+        const auto mi = size_t(std::find(pl_held.frame.mark_ids.begin(), pl_held.frame.mark_ids.end(), 3040) - pl_held.frame.mark_ids.begin());
+        assert(!pl_held.search_open && pl_held.card == 3040 && pl_held.inside_open && pl_held.inside_for == 3040);
+        assert(pl_held.focus_kind == 1 && pl_held.focus_x == pl_held.frame.marks[mi].x && pl_held.pin == 3040);
+    }
+    sr = in_with(pl_held, kRevealShards);
+    assert(sr.ints["ffr.map.world_reset"] == 1 && sr.ints["ffr.map.in_open"] == 1 && sr.ints["ffr.map.search"] == 1);
+    assert(sr.texts["ffr.map.search_btn_src"] == "module:ffr:tog:f:1" && sr.texts["ffr.map.card_src"] == "module:ffr:card:U:Place:-1:Unknown place");
+    {   // (the result first in its list, under its own heading, and lit there and in its place)
+        const std::string src = sr.texts["ffr.map.in_src"];
+        assert(src.find(":f|r") != std::string::npos && std::count(src.begin(), src.end(), '*') == 2);
+        assert(MapPicture(&pl_held, src.substr(std::strlen(kKeys)), nullptr, sr_none));
+        assert(MapPicture(&pl_held, "inf:", nullptr, sr_none) && MapPicture(&pl_held, "inr:0:0:s", nullptr, sr_none));
+    }
+    {   // (the cursor stays on it while the view eases there, a moment at most)
+        GateHost far;
+        far.flags["ffr.reveal_shards"] = 1;
+        far.values["@map_view_cx:ffr_world"] = pl_held.focus_x + 400, far.values["@map_view_cy:ffr_world"] = pl_held.focus_y, far.values["@map_view_ppw:ffr_world"] = 1;
+        assert(pl_held.pin == 3040 && pl_held.pin_settle == 0);  // (the last view was there already: at that scale, within 12 px)
+        pl_held.pin_settle = NowMs() + 1500;  // (as just chosen)
+        pl_held.ticks = 1;
+        Sample(&pl_held, &far.api);
+        assert(pl_held.pin == 3040);
+        pl_held.pin_settle = 1;
+        Sample(&pl_held, &far.api);
+        assert(pl_held.pin == -1);
+    }
+    assert(OnAction(&pl_held, "home", 0) == EDEN_DSMOD_TRUE && pl_held.focus_kind == -1);
+    // (Interactive off: no places, no pickups on the map, nothing to find)
+    assert(OnAction(&pl_held, "search", 0) == EDEN_DSMOD_TRUE && pl_held.search_open && pl_held.search_query == "Tablet Shard ");  // (its query kept)
+    {
+        GateHost off;
+        off.hide_interactive = 1;
+        pl_held.ticks = 1;
+        Sample(&pl_held, &off.api);
+        RunSearch(&pl_held, true);
+        assert(pl_held.search_all.empty() && pl_held.search_hits.empty());
+        assert(MapPicture(&pl_held, off.texts["ffr.map.search_src"].substr(std::strlen(kKeys)), nullptr, sr_none));
+    }
+    // (the other panels make way for each other)
+    assert(OnAction(&pl_held, "spoil", 0) == EDEN_DSMOD_TRUE && pl_held.spoil_open && !pl_held.search_open);
+    assert(OnAction(&pl_held, "search", 0) == EDEN_DSMOD_TRUE && !pl_held.spoil_open);
+    assert(OnAction(&pl_held, "stap", sr_at(ffr::kSearchClose)) == EDEN_DSMOD_TRUE && !pl_held.search_open);
+    // in a town: its own pickups found there (its map, not the world's); one chosen: its card on the town's map, centred there
+    lt_with(lt_town, 1, 0);
+    assert(OnAction(&lt_town, "search", 0) == EDEN_DSMOD_TRUE);
+    {
+        size_t here = 0;
+        const SearchHit* ether = nullptr;
+        for (const SearchHit& h : lt_town.search_all)
+            if (h.what == SearchHit::kHere) ++here, ether = h.name == "Ether" && !ether ? &h : ether;
+        assert(here == on_capture && ether && ether->where == "Here  \xC2\xB7  this map");
+        lt_town.world_view = true;
+        const SearchHit pick = *ether;
+        assert(SearchFocus(&lt_town, pick) && !lt_town.world_view && lt_town.loot == pick.item && lt_town.focus_kind == 0 && lt_town.reset == 0);
+        auto ts = lt_with(lt_town, 1, 0);
+        assert(ts.ints["ffr.map.town_reset"] == 1 && ts.ints["ffr.map.card"] == 1 && ts.texts["ffr.map.card_src"] == "module:ffr:loot:CN:1:0:1:Ether");
+        assert(OnAction(&lt_town, "scope", 1) == EDEN_DSMOD_TRUE && lt_town.focus_kind == -1);
+    }
 
     // the Items tab's lists are the host's scroll regions: an inventory of 600 items publishes every row's key and the gate of its own
     // region (one at a time), a tap on the last row chooses it (again: none), a new category goes back to the top; the equipment's
