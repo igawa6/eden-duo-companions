@@ -190,7 +190,7 @@ pkg() {
 
 if want p5r; then
   # shellcheck disable=SC2046
-  pkg Persona5Royal Persona5RoyalDS "${P5R_VERSION:-1.1.0}" \
+  pkg Persona5Royal Persona5RoyalDS "${P5R_VERSION:-1.1.2}" \
     --module "android-arm64-v8a=$P5R_ANDROID_SO" --module "linux-x86_64=$P5R_LINUX_SO" \
     $(build_ids Persona5Royal)
 fi
