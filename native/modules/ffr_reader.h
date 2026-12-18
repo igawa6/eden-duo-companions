@@ -623,6 +623,9 @@ struct WorldCollection {
     std::bitset<16> radar_treasures;  // in the order of their flags (ffr_collectibles.h kFirstRadarTreasureFlag)
     std::bitset<128> tablet_shards;   // by shard index
     std::vector<int> visions;         // the Visions the player has (their item ids: ST_VisionName), in the save's order
+    std::vector<int> chests;          // the town's and dungeon's chests opened: ChestKey(save map, box id), sorted
+    static int ChestKey(int map, int id) { return map * 256 + id; }
+    bool ChestOpen(int map, int id) const { return id >= 0 && id < 256 && std::binary_search(chests.begin(), chests.end(), ChestKey(map, id)); }
     bool operator==(const WorldCollection&) const = default;
 };
 

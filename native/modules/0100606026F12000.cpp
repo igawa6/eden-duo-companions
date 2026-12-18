@@ -196,6 +196,19 @@ bool HasVision(const std::vector<std::string>& visions, const char* who) {
     return !w.empty() && std::any_of(visions.begin(), visions.end(), [&](const std::string& v) { return fold(v).find(w) != std::string::npos; });
 }
 
+// A town's or dungeon's own pickup, collected or not as the save says: a Tablet Shard (its own floor's save), a chest of the game's
+// treasure table (its box). Identical chests kept on the same save map (the same item and amount: which is which the data cannot
+// tell) count as collected once all of them are open. -1: unknown (an item on a floor, a chest the table does not hold).
+int FloorGot(const ffr::WorldCollection& c, const ffr::FloorCollectible& f) {
+    if (f.shard_index >= 0) return size_t(f.shard_index) < c.tablet_shards.size() && c.tablet_shards[size_t(f.shard_index)];
+    if (f.chest.id < 0) return -1;
+    for (const ffr::FloorCollectible& o : ffr::kFloorCollectibles)
+        if (o.chest.id >= 0 && o.chest.map == f.chest.map && o.item.amount == f.item.amount && std::strcmp(o.item.name, f.item.name) == 0 &&
+            !c.ChestOpen(o.chest.map, o.chest.id))
+            return 0;
+    return 1;
+}
+
 std::vector<MapFrame::Inside> InsideOf(const ffr::Landmark& l, const ffr::WorldCollection* got, const std::vector<std::string>* visions) {
     std::vector<MapFrame::Inside> out;
     std::vector<int> ids = l.ids;
@@ -212,7 +225,7 @@ std::vector<MapFrame::Inside> InsideOf(const ffr::Landmark& l, const ffr::WorldC
             });
             if (twin) continue;
             int g = -1;
-            if (it->shard_index >= 0) g = got && size_t(it->shard_index) < got->tablet_shards.size() && got->tablet_shards[size_t(it->shard_index)];
+            if (it->shard_index >= 0 || it->chest.id >= 0) g = got ? FloorGot(*got, *it) : it->shard_index >= 0 ? 0 : -1;
             else if (c.kind == ffr::kVisionCrystals && visions && !visions->empty()) g = HasVision(*visions, c.name);
             else if (c.kind == ffr::kVisionCrystals && l.known) g = l.map_id >= 10220 && l.map_id <= 10236;  // (the names not read yet)
             out.push_back({&*it, g});
@@ -294,11 +307,11 @@ const LootStyle* LootStyleOf(char key) {
     return nullptr;
 }
 
-// Collected already, as the save says: a world pickup (its actor's id), a radar treasure (its flag), a Tablet Shard (its own floor's
-// save). A town's or dungeon's chest or item: unknown (false).
+// Collected already, as the save says: a world pickup (its actor's id), a radar treasure (its flag), a town's or dungeon's pickup
+// as FloorGot says (unknown: false).
 bool LootCollected(const ffr::WorldCollection& c, const MapFrame::Loot& l) {
     const ffr::Collectible& it = *l.item;
-    if (l.floor) return l.floor->shard_index >= 0 && size_t(l.floor->shard_index) < c.tablet_shards.size() && c.tablet_shards[size_t(l.floor->shard_index)];
+    if (l.floor) return FloorGot(c, *l.floor) == 1;
     if (it.kind == ffr::kRadarTreasure) {
         const unsigned i = unsigned(it.save_id) - ffr::kFirstRadarTreasureFlag;
         return it.save_id >= ffr::kFirstRadarTreasureFlag && i < c.radar_treasures.size() && c.radar_treasures[i];
@@ -884,7 +897,7 @@ void BuildSearch(Instance* in) {
             SearchHit h;
             h.what = SearchHit::kHere, h.item = l.item, h.fc = l.floor, h.name = l.item->name ? l.item->name : "";
             h.where = here_name + "  \xC2\xB7  this map";
-            h.got = !l.floor || l.floor->shard_index >= 0 ? int(LootCollected(in->state.collected, l)) : -1;
+            h.got = l.floor ? FloorGot(in->state.collected, *l.floor) : int(LootCollected(in->state.collected, l));
             out.push_back(std::move(h));
         }
     if (!wf) return;
@@ -2178,9 +2191,9 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
             const std::string name = ghost ? std::string("Unknown place") : PlaceName(in, *cl);
             host->publish_text(host->userdata, "ffr.map.card_src", (std::string(kKeys) + "card:" + st + (st == 'R' ? std::string(1, why ? why : '?') : "") + ":" + kind + ":" + std::to_string(danger) + ":" + name).c_str());
         } else if (sel) {
-            // collected or not: known for the world's pickups and the Tablet Shards, not for a town's or dungeon's chests
+            // collected or not: known for the world's pickups, and for a town's or dungeon's as FloorGot says
             const ffr::Collectible& it = *sel->item;
-            const bool known = !sel->floor || sel->floor->shard_index >= 0;
+            const bool known = !sel->floor || FloorGot(in->state.collected, *sel->floor) >= 0;
             const char got = !known ? '?' : LootCollected(in->state.collected, *sel) ? 'C' : 'N';
             char head[64];
             std::snprintf(head, sizeof head, "loot:%c%c:%d:%d:%d:", LootStyleOf(it.kind).key, got, int(it.icon), int(it.radar_level), int(it.amount));
@@ -3337,16 +3350,18 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         c.GradientV(2, 2, w - 4, h / 2, ffr::C(0xFF1B2C38), ffr::C(0xFF0E1A23));
         badge(c, 62, 62, 34, false);
         const int radar = std::atoi(upto(field(k, 3)).c_str()), amount = std::atoi(upto(field(k, 4)).c_str());
-        std::string name = field(k, 5);
-        if (amount > 1) name += "  \xC3\x97" + std::to_string(amount);
+        const std::string name = field(k, 5), count = amount > 1 ? "  \xC3\x97" + std::to_string(amount) : std::string();
         const ffr::Font& title = in->assets.title.ok() ? in->assets.title : in->assets.bold;
+        const ffr::Font& digits = title.Has(0xD7) ? title : in->assets.bold;  // (the game's title face has no multiplication sign)
         std::string sub = style->label;
         if (spec[1] == 'C') sub += "  \xC2\xB7  Collected";
         else if (spec[1] == 'N') sub += "  \xC2\xB7  Not collected yet";
         const char* need = radar == 1 ? "Needs the radar's first upgrade (Magi-tenna)" : radar == 2 ? "Needs the radar's second upgrade (Resonance Stone)"
                          : radar == 3 ? "Needs the radar's third upgrade (High-Power Generator)" : nullptr;
         const int ty = need ? 46 : 58;
-        c.Text(title, name, 118, ty, 34, collected ? kDim : kInk, ffr::Align::Left, float(w - 118 - 24));
+        const float count_w = count.empty() ? 0 : digits.Measure(count, 34);
+        const float name_w = c.Text(title, name, 118, ty, 34, collected ? kDim : kInk, ffr::Align::Left, float(w - 118 - 24) - count_w);
+        if (!count.empty()) c.Text(digits, count, 118 + name_w, ty, 34, collected ? kDim : kInk, ffr::Align::Left);
         c.Text(in->assets.regular, sub, 118, ty + 34, 24, kDim, ffr::Align::Left, float(w - 118 - 24));
         if (need) c.Text(in->assets.regular, need, 118, ty + 64, 22, kGold, ffr::Align::Left, float(w - 118 - 24));
         return send(c);
