@@ -18,7 +18,10 @@ and the host's image LRU keeps them warm while the host page is drawn. The hub t
 the cache and is complete in its first fade frame.
 
   field, battle, dialogue, social, analysis (MENU button, or the game's own menu) -> live
-  live -> the 8 hub pages;  m_equip -> m_equipc;  m_confidant -> m_cfdetail
+  live -> SKILL, ITEM and EQUIP;  m_equip -> m_equipc;  m_confidant -> m_cfdetail
+
+The other five menu pages load their art on demand. Hosts that invalidate drawing when an
+image lands can fill in a cold page as its images become ready.
 
 Preloaded: every fixed "module:p5r:" src of the target's image widgets, the distinct entries of
 a src_names list with at most MAX_NAMES distinct images (money digits, party heads, arcana cards,
@@ -27,7 +30,7 @@ confidant portraits, calendar day glyphs), and the whole family of the menu's sr
 the title playing is already on screen in every page's bottom bar. Ids that the host page already
 draws without a gate are skipped.
 
-Memory: hub art ~16 MB on the game-state pages, the 8 hub pages ~43 MB on the hub. The host keeps
+Memory: hub art ~16 MB on the game-state pages. The host keeps
 module images in a 64 MiB LRU; one page's full draw must stay below that, or a redraw would evict
 and rebuild its own images in a loop, so main() refuses a page whose art passes BUDGET_MB. Cost
 per full redraw: one cache lookup and a clipped 1x1 blit per widget (a partial redraw rejects them
@@ -42,10 +45,8 @@ MAX_NAMES = 40
 BUDGET_MB = 60  # the host keeps module images in a 64 MiB (67.1 MB) LRU
 PREFIX = 'module:p5r:'
 HUB_HOSTS = ['field', 'battle', 'dialogue', 'social', 'analysis']
-# The hub's pages in tile order: the host loads the preloads in widget order, 4 per tick (~1.5 s
-# for all of them), so the first tiles' pages are ready first.
-HUB_TARGETS = ['m_skill', 'm_item', 'm_equip', 'm_persona', 'm_stats', 'm_confidant', 'm_request',
-               'm_calendar']
+# Warm the common action pages in tile order. The remaining submenus load on first use.
+HUB_TARGETS = ['m_skill', 'm_item', 'm_equip']
 PLAN = {**{h: ['live'] for h in HUB_HOSTS}, 'live': HUB_TARGETS, 'm_equip': ['m_equipc'],
         'm_confidant': ['m_cfdetail']}
 GATES = ('need_bind', 'hide_bind', 'show_bind', 'bind', 'src_names', 'src_format', 'src_bind')
@@ -92,7 +93,7 @@ def art_mb(ids, table, cache):
 
 def main(dual):
     mp = Path(dual) / 'manifest.json'
-    m = json.loads(mp.read_text())
+    m = json.loads(mp.read_text(encoding='utf-8'))
     rec_ids = {l.split(' ', 1)[0] for l in (Path(dual) / 'p5r_art.rec').read_text().splitlines()[1:]
                if l and l[0] not in '@#'}
     pages = {p['id']: p for p in m['pages']}
@@ -114,7 +115,7 @@ def main(dual):
         mb = art_mb(dict.fromkeys(page_art(hp, rec_ids)), table, sizes)
         assert mb <= BUDGET_MB, f'{host}: {mb:.1f} MB of art per full draw (budget {BUDGET_MB})'
         report.append(f'{host}+{len(want)} ({mb:.0f} MB)')
-    mp.write_text(json.dumps(m, ensure_ascii=False, separators=(',', ':')) + '\n')
+    mp.write_text(json.dumps(m, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
     print('preload: ' + ', '.join(report))
 
 

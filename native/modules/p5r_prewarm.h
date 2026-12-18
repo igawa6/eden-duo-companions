@@ -3,9 +3,8 @@
 #pragma once
 // Recipe prewarm list: the asset-free package builds every image on first use (recipes over the
 // game's romfs). The START MENU hub (~0.4 s on x86) and the CONFIDANT list (~0.35-0.9 s) were
-// built only when first opened. The module reads the page -> "module:p5r:<id>" references from
-// the manifest create() receives and prebuilds the menu pages on a low-priority worker while the
-// game boots, so a first open is a cache hit. Only the PrewarmPages, in that order.
+// built only when first opened. The module reads "module:p5r:<id>" from the manifest and warms the
+// Start Menu hub and common action pages on a low-priority worker while the game boots.
 #include <array>
 #include <string>
 #include <string_view>
@@ -15,10 +14,9 @@
 namespace p5r_prewarm {
 
 // Pages the host shows by itself at boot (waiting, field) are not listed: their images are
-// requested immediately anyway. Menu pages first (hub, then the heaviest), battle/music last.
-constexpr std::array<std::string_view, 14> PrewarmPages{
-    "live",      "m_confidant", "m_skill",    "m_item",   "m_equip", "m_stats", "m_persona",
-    "m_request", "m_calendar",  "m_cfdetail", "m_equipc", "social",  "battle",  "analysis"};
+// requested immediately anyway. Pages beyond these common menus load on demand.
+constexpr std::array<std::string_view, 4> PrewarmPages{
+    "live", "m_skill", "m_item", "m_equip"};
 
 // Recipe ids per page, in the priority order above (deduplicated). Plain JSON scan: top-level
 // "pages" array, each page object's "id", every "module:p5r:<id>" string value inside it
