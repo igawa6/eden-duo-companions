@@ -3671,6 +3671,116 @@ def settings_page():
     return {"id": "@settings", "title": "SETTINGS", "no_auto_leave": True, "widgets": b}
 
 
+def add_wide_layout(manifest):
+    """Add 4:3 geometry while keeping the existing 8:7 layout as the default."""
+    extra = 200
+    if manifest.get("canvas_alt", {}).get("when") == "wide":
+        manifest.pop("canvas_alt")
+    manifest["canvas_wide"] = {"w": W + extra, "h": H}
+    for page in manifest["pages"]:
+        name = page["id"]
+        widgets = page["widgets"]
+        indices = {w["id"]: i for i, w in enumerate(widgets) if "id" in w}
+        rail_start = indices.get("tab_map")
+        if name in {"map", "fly", "route", "pokemon", "pokedex", "bag", "league_card"}:
+            expected_tabs = {f"tab_{tab[0]}{suffix}" for tab in TABS for suffix in ("", "_rm")}
+            if rail_start is None or any(
+                tab not in indices or not rail_start <= indices[tab] < rail_start + 26
+                for tab in expected_tabs
+            ):
+                raise ValueError(f"Expected the five-tab navigation block on the Sword/Shield {name} page")
+        # The title page uses the same five slots without the touch layers or selection arrow.
+        rail_count = 26
+        if name == "title":
+            title_tabs = [i for i, w in enumerate(widgets) if w.get("src") == "module:sw:ui/disc_white"]
+            if len(title_tabs) != len(TABS) or title_tabs != list(range(title_tabs[0], title_tabs[0] + 15, 3)):
+                raise ValueError("Expected five three-widget navigation slots on the Sword/Shield title page")
+            rail_start = title_tabs[0]
+            rail_count = 15
+        dex_tabs_end = indices.get("dex_region_2", -1)
+        bag_rows_end = indices.get("bag_row_btn_{i}", -1)
+        if name == "pokedex" and not all(
+            3 <= indices.get(f"dex_region_{i}", -1) <= dex_tabs_end for i in range(3)
+        ):
+            raise ValueError("Expected three region tabs on the Sword/Shield Pokédex page")
+        if name == "bag" and not 0 <= bag_rows_end < rail_start:
+            raise ValueError("Expected the item row block before navigation on the Sword/Shield Bag page")
+        for i, widget in enumerate(widgets):
+            widget.pop("rect_alt", None)
+            widget.pop("wrap_width_alt", None)
+            x, y, width, height = widget["rect"]
+            src = widget.get("src", "")
+            key = widget.get("id", "")
+            shift = growth = 0
+            if (x == 0 and width == W
+                    or (i < 3 and name in {"title", "map", "fly", "route", "pokemon",
+                                          "pokedex", "bag", "league_card"}
+                        and src.startswith("file:img/"))):
+                growth = extra
+            elif widget.get("hide_bind") == "build_match":
+                shift = extra // 2
+            elif rail_start is not None and rail_start <= i < rail_start + rail_count:
+                slot = x // (W // len(TABS))
+                if key.startswith("tab_"):
+                    shift = slot * (extra // len(TABS))
+                    growth = extra // len(TABS)
+                else:
+                    shift = (2 * slot + 1) * extra // (2 * len(TABS))
+            elif name in {"title", "loading", "league_card", "fly", "@settings"}:
+                # Translate whole controls and lists together. Keep the shell wedge
+                # against the widened panel's original top-left corner.
+                if src != "file:img/wedge.png":
+                    shift = extra // 2
+            elif name == "pokedex" and 3 <= i <= dex_tabs_end:
+                slot = (x - 24) // 404
+                if width == 388 and height == 106:
+                    shift = round(slot * extra / 3)
+                    growth = round((slot + 1) * extra / 3) - shift
+                else:
+                    shift = round((slot + 0.5) * extra / 3)
+            elif name == "pokedex" and y >= 40 and x >= 596:
+                shift = extra
+            elif name == "pokedex" and widget.get("scroll") == "dex_rows":
+                if key.startswith(("dex_row_bg_", "dex_row_btn_")):
+                    growth = extra
+                elif key.startswith("dex_row_got_"):
+                    shift = extra
+                elif key.startswith("dex_row_name_") and "wrap_width" in widget:
+                    widget["wrap_width_alt"] = widget["wrap_width"] + extra
+            elif name == "bag":
+                if y == 38 and (width, height) == (92, 92):
+                    shift = round((x - 50) * extra / (8 * 126))
+                elif y == 144 and x == 12 and width == 674:
+                    growth = extra
+                elif y == 144 and x == 686:
+                    shift = extra
+                elif widget.get("scroll") == "bag_rows":
+                    if key.startswith(("bag_row_bg_", "bag_row_btn_")):
+                        growth = extra
+                    elif key.startswith(("bag_row_pill_", "bag_row_edge_", "bag_row_cnt_")):
+                        shift = extra
+                elif rail_start is not None and 0 <= bag_rows_end < i < rail_start and x >= 724:
+                    shift = extra
+            elif name == "pokemon" and widget.get("need_bind") == "d.party.none":
+                if width == 1216:
+                    growth = extra
+                else:
+                    shift = extra // 2
+
+            # Map and battle groups share fixed world bounds or animation boxes.
+            # Their base coordinates continue to drive the wide canvas as well.
+            if shift or growth:
+                widget["rect_alt"] = [x + shift, y, width + growth, height]
+        for scroll in page.get("scrolls", []):
+            x, y, width, height = scroll["rect"]
+            if scroll["id"] in {"dex_rows", "bag_rows"}:
+                scroll["rect_alt"] = [x, y, width + extra, height]
+            elif scroll["id"] == "dex_evolution":
+                scroll["rect_alt"] = [x + extra, y, width, height]
+            elif name == "fly":
+                scroll["rect_alt"] = [x + extra // 2, y, width, height]
+
+
 def main():
     global VARIANT, OUT, TITLE_ARC
     ap = argparse.ArgumentParser(description="Generate the companion manifest of one game variant.")
@@ -3796,6 +3906,7 @@ def main():
     missing_img = sorted({m for m in re.findall(r'"file:(img/[^"#]+)"', json.dumps(manifest)) if not (img_dir / m).exists()})
     if missing_img:
         raise SystemExit(f"manifest names images the package does not have: {missing_img}")
+    add_wide_layout(manifest)
     write_strings_header()
     OUT.write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print("wrote", OUT, len(json.dumps(manifest)) // 1024, "KiB")

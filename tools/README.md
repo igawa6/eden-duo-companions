@@ -3,7 +3,7 @@
 | Path | What it does |
 |------|--------------|
 | `build_dualscreen_package.py` | Packs a `packages/<Game>/` directory plus optional native modules into a reproducible `<TITLEID>.dsmod.zip`. It validates the package first: `file:` references, module sha256 pins, build IDs and JSON. |
-| `compact_zip.py` | Rewrites `dualscreen/manifest.json` inside an archive without whitespace. The Android installer caps that file at 4 MiB. |
+| `compact_zip.py` | Rewrites `dualscreen/manifest.json` inside an archive without whitespace, then refuses package metadata over 4 MiB, or over 8 MiB at `min_runtime` 27 (PACKAGE_FORMAT.md section 5). |
 | `build_release.sh` | Builds release archives with their release names, `<TITLEID>-<Name>DS-<version>.dsmod.zip`. `GAMES` picks a subset. |
 | `p5r/` | Persona 5 Royal page generators: manifest, art recipe table and package directory. See [`p5r/README.md`](p5r/README.md). |
 | `cotl/` | Cult of the Lamb manifest and table generators. See [`cotl/README.md`](cotl/README.md). |
@@ -18,6 +18,7 @@
 | `za/` | Pokémon Legends: Z-A manifest, Android package, and guest load-plan generators. See [the build guide](za/README.md). |
 | `chained-echoes/` | Chained Echoes page generator. |
 | `xenoblade-chronicles-3/` | Xenoblade Chronicles 3 manifest generator and format-2 guest load-plan builder. See [`packages/XenobladeChronicles3/README.md`](../packages/XenobladeChronicles3/README.md). |
+| `ffpr/` | FINAL FANTASY I-V (Pixel Remaster): build, test and packaging script, page generator and offset generators. See [`ffpr/README.md`](ffpr/README.md). |
 | `fantasy-life-i/` | FANTASY LIFE i: The Girl Who Steals Time page generator (`gen_manifest.py`, standard library only). See [`packages/FantasyLifeI/README.md`](../packages/FantasyLifeI/README.md). |
 
 ## Requirements

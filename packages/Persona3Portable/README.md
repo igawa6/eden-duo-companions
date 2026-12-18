@@ -1,4 +1,4 @@
-# Persona 3 Portable Companion 1.1.0
+# Persona 3 Portable Companion 1.1.1
 
 A second-screen companion for Eden Duo that puts a version of the camp menu, the battle readout, the Tartarus map and dialogue choices on the bottom screen while the game stays on the top screen.
 
@@ -40,7 +40,7 @@ Bottom screen captured on an AYN Thor. The save name is blurred.
 
 ## Install
 
-1. Use the archive `0100DCD01525A000-Persona3PortableDS-1.1.0.dsmod.zip`. Keep its filename.
+1. Use the archive `0100DCD01525A000-Persona3PortableDS-1.1.1.dsmod.zip`. Keep its filename.
 2. In Eden Duo, long-press Persona 3 Portable, open **Add-ons**, choose **Install**, and select the ZIP. It installs over 1.0.1.
 3. Start the game. The companion appears on the second screen.
 

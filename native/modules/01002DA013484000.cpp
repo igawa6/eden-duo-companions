@@ -264,6 +264,9 @@ struct GateIn {
 // trail stays inside the pads (sshd::FingerTrail::SetArea); test_manifest checks them against the manifest
 constexpr sshd::FingerTrail::Box kPadRects[2] = {{220, 0, 800, 916}, {0, 220, 220, 640}};
 constexpr sshd::FingerTrail::Box kCanvas = {0, 0, 1240, 1080};
+// 4:3 wide canvas (Eden Duo 1.4.2+ canvas_wide: 1440x1080; @screen.canvas_alt == 1)
+constexpr sshd::FingerTrail::Box kPadRectsWide[2] = {{220, 0, 1000, 916}, {0, 220, 220, 640}};
+constexpr sshd::FingerTrail::Box kCanvasWide = {0, 0, 1440, 1080};
 
 struct Instance {
     EdenDsmodHostApi host{}; // copy: callback pointers are only borrowed
@@ -329,6 +332,7 @@ struct Instance {
     // dev.39: the trail under the finger where the runtime tells where it is (25,
     // @view_touch_x/y:stickpad_<i>); else dev.38's trail out of the minimap centre (stroke.Trail)
     sshd::FingerTrail ftrail;
+    bool wide_canvas = false;   // true when @screen.canvas_alt == 1 (1440x1080 wide layout active)
     struct Land {
         bool on = false;
         double x = 0, y = 0;
@@ -4100,6 +4104,7 @@ void Sample(void* instance, const EdenDsmodHostApi* host) {
 // that got through only in its last ticks, and one that ran under a sequence: SwipeEnded).
 // SSHD_DIAG_LEGACY_PAD=1 runs the dev.17..37 logic instead (LegacyPadMirror; the measurement's "before").
 constexpr double kStrokeAnchor[2] = {620, 430}; // the minimap centre (gen_manifest MX, MY): the trail's origin
+constexpr double kStrokeAnchorWide[2] = {720, 430}; // wide 1440x1080 minimap centre
 constexpr int kStrokePost = 30;      // ticks the diagnostics keep watching the player after a lift
 
 // Link's action id for the stroke log: u32 +0x468 of the player behind main+0x1826AD0 (SwimState's
@@ -4390,6 +4395,11 @@ void StickMirror(void* instance, const EdenDsmodHostApi* host) {
         LegacyPadMirror(inst, host);
         return;
     }
+    const bool wide = host->get_i64 != nullptr && host->get_i64(host->userdata, "@screen.canvas_alt", 0) != 0;
+    if (wide != inst->wide_canvas) {
+        inst->wide_canvas = wide;
+        inst->ftrail.SetArea(wide ? kPadRectsWide : kPadRects, 2, wide ? kCanvasWide : kCanvas);
+    }
     // each pad's finger from its pan (PanStroke); a finger strokes one pad at a time
     static constexpr const char* kPads[][2] = {{"@view_pan_x:stickpad_0", "@view_pan_y:stickpad_0"},
                                                {"@view_pan_x:stickpad_1", "@view_pan_y:stickpad_1"}};
@@ -4422,9 +4432,10 @@ void StickMirror(void* instance, const EdenDsmodHostApi* host) {
         }
     }
     const bool drag = f.down;
-    const double fx = kStrokeAnchor[0] + f.dx, fy = kStrokeAnchor[1] + f.dy;
+    const double* anchor = inst->wide_canvas ? kStrokeAnchorWide : kStrokeAnchor;
+    const double fx = anchor[0] + f.dx, fy = anchor[1] + f.dy;
     const bool was = inst->stroke.Active();
-    const sshd::StrokeVec v = inst->stroke.Step(drag, fx, fy, kStrokeAnchor[0], kStrokeAnchor[1]);
+    const sshd::StrokeVec v = inst->stroke.Step(drag, fx, fy, anchor[0], anchor[1]);
     auto& d = inst->sdiag;
     if (drag && !was) { // a new stroke
         StrokeDiag(inst, host, true);

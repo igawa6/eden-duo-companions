@@ -1,7 +1,7 @@
 # Super Mario Odyssey companion
 
 Title `0100000000010000`, game version 1.4.1 (build `B424BE150A8E7D78701CBE7A439D9EBF…`).
-Companion 1.0.0 for Eden Duo 1.3.2 (runtime 22) or newer.
+Companion 1.0.1 for Eden Duo 1.3.2 (runtime 22) or newer.
 
 A travel-brochure Map/Tasks/Stats panel for the second screen.
 
@@ -73,7 +73,7 @@ Strip both outputs (`llvm-strip --strip-all`) before packaging. Package:
 
 ```sh
 tools/build_dualscreen_package.py --package packages/SuperMarioOdyssey --output dist \
-    --version 1.0.0 --name "Super Mario Odyssey companion" --min-runtime 22 \
+    --version 1.0.1 --name "Super Mario Odyssey companion" --min-runtime 22 \
     --module linux-x86_64=out/smo-release/linux-x86_64/0100000000010000.so \
     --module android-arm64-v8a=out/smo-release/android-arm64-v8a/0100000000010000.so \
     --build-id B424BE150A8E7D78701CBE7A439D9EBF00000000000000000000000000000000
@@ -81,8 +81,8 @@ tools/compact_zip.py dist/0100000000010000.dsmod.zip
 ```
 
 With the same stripped modules this reproduces the published
-`0100000000010000-SuperMarioOdyssey-1.0.0.dsmod.zip`
-(sha256 `b5571382663f0b97ac78f0cc7d959f0d78f062dc00b4e288e71bf141960a93fa`). The Linux module is
+`0100000000010000-SuperMarioOdyssey-1.0.1.dsmod.zip`
+(sha256 `4a7ed518316373d9255c8427e6b7589051fe7ecad339726ef7a2e5e1e6888b16`). The Linux module is
 byte-for-byte reproducible from a clean build; the Android module differs only in its linker's
 self-referential 20-byte `.note.gnu.build-id` value across separate clean builds (verified by a
 byte-level diff against a second clean rebuild) -- every other byte, including all code and

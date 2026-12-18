@@ -2,7 +2,7 @@
 
 Title `010099A00BC1E000`, game 1.0.2 / update v131072
 (build `82C2A04A21D3E0B850F273D4149C9003…`).
-Companion 1.0.0 for Eden Duo 1.4.0 (runtime 25) or newer; any other build shows a notice and reads nothing.
+Companion 1.0.1 for Eden Duo 1.4.0 (runtime 25) or newer; any other build shows a notice and reads nothing.
 
 The bottom screen keeps the Field map, weapons and inventory within reach while you play.
 
@@ -102,7 +102,7 @@ These checks do not replace live rendering or device verification.
 `tools/resident-evil-4/gen_hud_helper.py --elf <main.elf> --nso <main> --output <load-plan.json>`
 regenerates the guest load plan with clang and LLVM tools. It refuses mismatched executable
 hashes, build IDs and hook instructions. Package with `tools/build_dualscreen_package.py`,
-passing `--version 1.0.0 --min-runtime 25`, both stripped module libraries and the full supported
+passing `--version 1.0.1 --min-runtime 25`, both stripped module libraries and the full supported
 build ID. Release versioning is supplied by the packager.
 
 ## Credits

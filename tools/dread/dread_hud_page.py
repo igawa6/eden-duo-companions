@@ -319,6 +319,9 @@ def main():
         sys.path.insert(0, str(Path(__file__).resolve().parent / "dread_af"))
         from dread_af_manifest import bind_loc_labels
         bind_loc_labels(man)
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "wide_layout"))
+    from add_wide_layout import apply_wide_layout
+    man = apply_wide_layout("MetroidDread", man)
     with open(PKG / "manifest.json", "w") as f:
         json.dump(man, f, indent=1)
         f.write("\n")

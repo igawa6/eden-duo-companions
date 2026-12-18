@@ -5,6 +5,10 @@
   "min_runtime": 22,
   "canvas_w": 1240,
   "canvas_h": 1080,
+  "canvas_wide": {
+    "w": 1440,
+    "h": 1080
+  },
   "background": "#FF1D1916",
   "nav": false,
   "requires_module": true,
@@ -1783,7 +1787,14 @@
           "align": "left",
           "wrap_width": 1080,
           "max_lines": 1,
-          "need_bind": "!ui.native"
+          "need_bind": "!ui.native",
+          "rect_alt": [
+            118,
+            300,
+            1080,
+            100
+          ],
+          "wrap_width_alt": 1218
         },
         {
           "type": "label",
@@ -1800,7 +1811,14 @@
           "wrap_width": 1080,
           "max_lines": 4,
           "need_bind": "module_error",
-          "bind_text": "module_error_message"
+          "bind_text": "module_error_message",
+          "rect_alt": [
+            118,
+            440,
+            1080,
+            240
+          ],
+          "wrap_width_alt": 1218
         },
         {
           "type": "label",
@@ -1816,7 +1834,14 @@
           "align": "left",
           "wrap_width": 1080,
           "max_lines": 2,
-          "need_bind": "!ui.native"
+          "need_bind": "!ui.native",
+          "rect_alt": [
+            118,
+            720,
+            1080,
+            110
+          ],
+          "wrap_width_alt": 1218
         },
         {
           "type": "rect",
@@ -1842,7 +1867,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            0,
+            0,
+            1440,
+            1080
+          ]
         },
         {
           "type": "image",
@@ -1866,7 +1897,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            -60,
+            520,
+            1200,
+            601
+          ]
         },
         {
           "type": "image",
@@ -1890,7 +1927,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            648,
+            600,
+            1034,
+            358
+          ]
         },
         {
           "type": "image",
@@ -1914,7 +1957,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            -120,
+            680,
+            1200,
+            423
+          ]
         },
         {
           "type": "image",
@@ -1938,7 +1987,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            604,
+            640,
+            1140,
+            543
+          ]
         },
         {
           "type": "image",
@@ -1961,7 +2016,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            0,
+            547,
+            1440,
+            593
+          ]
         },
         {
           "type": "image",
@@ -1984,7 +2045,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            0,
+            0,
+            734,
+            503
+          ]
         },
         {
           "type": "image",
@@ -2008,7 +2075,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            734,
+            0,
+            706,
+            503
+          ]
         },
         {
           "type": "image",
@@ -2031,7 +2104,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            492,
+            110,
+            456,
+            652
+          ]
         },
         {
           "type": "image",
@@ -2054,7 +2133,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            218,
+            755,
+            300,
+            255
+          ]
         },
         {
           "type": "image",
@@ -2078,7 +2163,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            0,
+            0,
+            1440,
+            1080
+          ]
         },
         {
           "type": "rect",
@@ -2104,7 +2195,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            0,
+            0,
+            1440,
+            1080
+          ]
         },
         {
           "type": "image",
@@ -2133,7 +2230,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            0,
+            0,
+            1440,
+            1080
+          ]
         },
         {
           "type": "rect",
@@ -2159,7 +2262,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            0,
+            0,
+            1440,
+            1080
+          ]
         },
         {
           "type": "image",
@@ -2182,7 +2291,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            172,
+            278,
+            1096,
+            484
+          ]
         },
         {
           "type": "image",
@@ -2206,7 +2321,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            0,
+            0,
+            1440,
+            1080
+          ]
         },
         {
           "type": "map",
@@ -2266,7 +2387,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            0,
+            0,
+            1440,
+            930
+          ]
         },
         {
           "type": "image",
@@ -2292,7 +2419,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            0,
+            0,
+            1440,
+            1080
+          ]
         },
         {
           "type": "image",
@@ -2323,7 +2456,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            10,
+            4,
+            412,
+            186
+          ]
         },
         {
           "type": "image",
@@ -2355,7 +2494,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            1041,
+            4,
+            390,
+            249
+          ]
         },
         {
           "type": "image",
@@ -2387,7 +2532,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            9,
+            825,
+            462,
+            251
+          ]
         },
         {
           "type": "image",
@@ -2420,7 +2571,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            1062,
+            890,
+            368,
+            186
+          ]
         },
         {
           "type": "image",
@@ -2452,7 +2609,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            23,
+            26,
+            347,
+            385
+          ]
         },
         {
           "type": "image",
@@ -2484,7 +2647,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            370,
+            26,
+            258,
+            385
+          ]
         },
         {
           "type": "image",
@@ -2516,7 +2685,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            628,
+            26,
+            462,
+            385
+          ]
         },
         {
           "type": "image",
@@ -2547,7 +2722,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            23,
+            26,
+            347,
+            385
+          ]
         },
         {
           "type": "image",
@@ -2578,7 +2759,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            370,
+            26,
+            258,
+            385
+          ]
         },
         {
           "type": "image",
@@ -2609,7 +2796,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            628,
+            26,
+            462,
+            385
+          ]
         },
         {
           "type": "label",
@@ -2640,7 +2833,14 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            482,
+            60,
+            0,
+            50
+          ],
+          "wrap_width_alt": 693
         },
         {
           "type": "label",
@@ -2671,7 +2871,14 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            482,
+            112,
+            0,
+            40
+          ],
+          "wrap_width_alt": 693
         },
         {
           "type": "image",
@@ -2696,7 +2903,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            588,
+            962,
+            264,
+            13
+          ]
         },
         {
           "type": "image",
@@ -2721,7 +2934,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            586,
+            956,
+            32,
+            25
+          ]
         },
         {
           "type": "image",
@@ -2746,7 +2965,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            849,
+            956,
+            32,
+            25
+          ]
         },
         {
           "type": "image",
@@ -2771,7 +2996,13 @@
               1240,
               118
             ]
-          }
+          },
+          "rect_alt": [
+            570,
+            936,
+            64,
+            64
+          ]
         },
         {
           "type": "image",
@@ -2796,7 +3027,13 @@
               1240,
               118
             ]
-          }
+          },
+          "rect_alt": [
+            833,
+            936,
+            64,
+            64
+          ]
         },
         {
           "type": "label",
@@ -2826,7 +3063,14 @@
               1240,
               118
             ]
-          }
+          },
+          "rect_alt": [
+            606,
+            996,
+            0,
+            34
+          ],
+          "wrap_width_alt": 1296
         },
         {
           "type": "label",
@@ -2856,7 +3100,14 @@
               1240,
               118
             ]
-          }
+          },
+          "rect_alt": [
+            606,
+            996,
+            0,
+            34
+          ],
+          "wrap_width_alt": 1296
         },
         {
           "type": "label",
@@ -2886,7 +3137,14 @@
               1240,
               118
             ]
-          }
+          },
+          "rect_alt": [
+            855,
+            996,
+            0,
+            34
+          ],
+          "wrap_width_alt": 1252
         },
         {
           "type": "label",
@@ -2916,7 +3174,14 @@
               1240,
               118
             ]
-          }
+          },
+          "rect_alt": [
+            855,
+            996,
+            0,
+            34
+          ],
+          "wrap_width_alt": 1252
         },
         {
           "type": "button",
@@ -2945,7 +3210,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            484,
+            930,
+            250,
+            112
+          ]
         },
         {
           "type": "button",
@@ -2974,7 +3245,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            734,
+            930,
+            264,
+            112
+          ]
         },
         {
           "type": "image",
@@ -3007,7 +3284,13 @@
               764,
               136
             ]
-          }
+          },
+          "rect_alt": [
+            1056,
+            944,
+            346,
+            84
+          ]
         },
         {
           "type": "label",
@@ -3037,7 +3320,14 @@
               764,
               136
             ]
-          }
+          },
+          "rect_alt": [
+            1190,
+            966,
+            0,
+            40
+          ],
+          "wrap_width_alt": 1236
         },
         {
           "type": "button",
@@ -3066,7 +3356,13 @@
               764,
               136
             ]
-          }
+          },
+          "rect_alt": [
+            1056,
+            930,
+            346,
+            112
+          ]
         },
         {
           "type": "button",
@@ -3095,7 +3391,13 @@
               764,
               136
             ]
-          }
+          },
+          "rect_alt": [
+            1056,
+            930,
+            346,
+            112
+          ]
         },
         {
           "need_bind": "belmont.objective_ready",
@@ -3108,7 +3410,13 @@
             1100,
             64
           ],
-          "src_bind": "belmont.objective_image"
+          "src_bind": "belmont.objective_image",
+          "rect_alt": [
+            146,
+            220,
+            1234,
+            64
+          ]
         },
         {
           "type": "image",
@@ -3128,7 +3436,13 @@
           ],
           "hide_bind": "ui.equipment_page",
           "hide_eq": 1,
-          "tint": "#FF5E5E5E"
+          "tint": "#FF5E5E5E",
+          "rect_alt": [
+            1104,
+            48,
+            298,
+            72
+          ]
         },
         {
           "type": "image",
@@ -3149,7 +3463,13 @@
           "hide_bind": "ui.equipment_page",
           "hide_eq": 1,
           "tint": "#FFA6A6A6",
-          "id": "pin_leather_armed"
+          "id": "pin_leather_armed",
+          "rect_alt": [
+            1104,
+            48,
+            298,
+            72
+          ]
         },
         {
           "type": "label",
@@ -3165,7 +3485,14 @@
           "align": "center",
           "wrap_width": 256,
           "max_lines": 1,
-          "need_bind": "ui.pin_idle"
+          "need_bind": "ui.pin_idle",
+          "rect_alt": [
+            1250,
+            66,
+            0,
+            44
+          ],
+          "wrap_width_alt": 259
         },
         {
           "type": "button",
@@ -3180,7 +3507,13 @@
           "bg": "#00000000",
           "border": 0,
           "need_bind": "ui.pin_idle",
-          "on_tap": "pin_open"
+          "on_tap": "pin_open",
+          "rect_alt": [
+            1104,
+            28,
+            298,
+            112
+          ]
         },
         {
           "type": "label",
@@ -3196,7 +3529,14 @@
           "align": "center",
           "wrap_width": 256,
           "max_lines": 1,
-          "need_bind": "ui.pin_armed"
+          "need_bind": "ui.pin_armed",
+          "rect_alt": [
+            1250,
+            66,
+            0,
+            44
+          ],
+          "wrap_width_alt": 259
         },
         {
           "type": "button",
@@ -3211,7 +3551,13 @@
           "bg": "#00000000",
           "border": 0,
           "need_bind": "ui.pin_armed",
-          "on_tap": "pin_cancel"
+          "on_tap": "pin_cancel",
+          "rect_alt": [
+            1104,
+            28,
+            298,
+            112
+          ]
         },
         {
           "type": "label",
@@ -3229,7 +3575,14 @@
           "align": "center",
           "wrap_width": 1000,
           "max_lines": 1,
-          "need_bind": "ui.pin_armed"
+          "need_bind": "ui.pin_armed",
+          "rect_alt": [
+            720,
+            874,
+            0,
+            44
+          ],
+          "wrap_width_alt": 1121
         },
         {
           "type": "image",
@@ -3258,7 +3611,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            0,
+            0,
+            1440,
+            1080
+          ]
         },
         {
           "type": "image",
@@ -3281,7 +3640,13 @@
               1240,
               779
             ]
-          }
+          },
+          "rect_alt": [
+            0,
+            272,
+            1440,
+            673
+          ]
         },
         {
           "type": "image",
@@ -3304,7 +3669,13 @@
               1240,
               779
             ]
-          }
+          },
+          "rect_alt": [
+            32,
+            344,
+            961,
+            413
+          ]
         },
         {
           "type": "image",
@@ -3333,7 +3704,13 @@
               1240,
               779
             ]
-          }
+          },
+          "rect_alt": [
+            38,
+            190,
+            246,
+            116
+          ]
         },
         {
           "type": "image",
@@ -3362,7 +3739,13 @@
               1240,
               779
             ]
-          }
+          },
+          "rect_alt": [
+            284,
+            190,
+            916,
+            116
+          ]
         },
         {
           "type": "image",
@@ -3391,7 +3774,13 @@
               1240,
               779
             ]
-          }
+          },
+          "rect_alt": [
+            1200,
+            190,
+            202,
+            116
+          ]
         },
         {
           "type": "label",
@@ -3419,7 +3808,14 @@
               1240,
               779
             ]
-          }
+          },
+          "rect_alt": [
+            254,
+            207,
+            0,
+            44
+          ],
+          "wrap_width_alt": 388
         },
         {
           "type": "label",
@@ -3447,7 +3843,14 @@
               1240,
               779
             ]
-          }
+          },
+          "rect_alt": [
+            706,
+            207,
+            0,
+            44
+          ],
+          "wrap_width_alt": 448
         },
         {
           "type": "label",
@@ -3475,7 +3878,13 @@
               1240,
               779
             ]
-          }
+          },
+          "rect_alt": [
+            1188,
+            207,
+            0,
+            44
+          ]
         },
         {
           "type": "image",
@@ -3498,7 +3907,13 @@
               368,
               600
             ]
-          }
+          },
+          "rect_alt": [
+            99,
+            276,
+            322,
+            520
+          ]
         },
         {
           "type": "image",
@@ -3522,7 +3937,13 @@
               368,
               600
             ]
-          }
+          },
+          "rect_alt": [
+            112,
+            276,
+            296,
+            520
+          ]
         },
         {
           "type": "image",
@@ -3545,7 +3966,13 @@
               368,
               600
             ]
-          }
+          },
+          "rect_alt": [
+            99,
+            276,
+            322,
+            520
+          ]
         },
         {
           "type": "label",
@@ -3574,7 +4001,14 @@
               368,
               600
             ]
-          }
+          },
+          "rect_alt": [
+            254,
+            808,
+            0,
+            44
+          ],
+          "wrap_width_alt": 392
         },
         {
           "type": "image",
@@ -3598,7 +4032,13 @@
               288,
               504
             ]
-          }
+          },
+          "rect_alt": [
+            521,
+            322,
+            339,
+            480
+          ]
         },
         {
           "type": "image",
@@ -3621,7 +4061,13 @@
               288,
               504
             ]
-          }
+          },
+          "rect_alt": [
+            521,
+            322,
+            339,
+            480
+          ]
         },
         {
           "type": "label",
@@ -3650,7 +4096,14 @@
               408,
               112
             ]
-          }
+          },
+          "rect_alt": [
+            695,
+            830,
+            0,
+            88
+          ],
+          "wrap_width_alt": 470
         },
         {
           "type": "image",
@@ -3674,7 +4127,13 @@
               368,
               236
             ]
-          }
+          },
+          "rect_alt": [
+            226,
+            702,
+            104,
+            104
+          ]
         },
         {
           "type": "label",
@@ -3703,7 +4162,14 @@
               368,
               236
             ]
-          }
+          },
+          "rect_alt": [
+            254,
+            870,
+            0,
+            44
+          ],
+          "wrap_width_alt": 392
         },
         {
           "type": "image",
@@ -3714,7 +4180,13 @@
             144
           ],
           "src": "module:native:atlas-t_ui_commongame_slots_assets_all_61b979ae308a40dc07803d10b84457da.bundle#-4040006041819812751",
-          "need_bind": "ui.eq_charm_0"
+          "need_bind": "ui.eq_charm_0",
+          "rect_alt": [
+            1004,
+            380,
+            144,
+            144
+          ]
         },
         {
           "type": "image",
@@ -3726,7 +4198,13 @@
           ],
           "src": "module:native:ui-items_assets_all_b43d65be14dfeab613bf4484f610b996.bundle#3721789137048354554",
           "need_bind": "ui.eq_charm_0_empty",
-          "tint": "#FF88713E"
+          "tint": "#FF88713E",
+          "rect_alt": [
+            1028,
+            404,
+            96,
+            96
+          ]
         },
         {
           "type": "image",
@@ -3738,7 +4216,13 @@
           ],
           "src": "",
           "need_bind": "ui.eq_charm_0_art",
-          "src_bind": "belmont.equipment_charm_0_image"
+          "src_bind": "belmont.equipment_charm_0_image",
+          "rect_alt": [
+            1020,
+            396,
+            112,
+            112
+          ]
         },
         {
           "type": "label",
@@ -3755,7 +4239,14 @@
           "wrap_width": 380,
           "max_lines": 2,
           "need_bind": "ui.eq_charm_0_art",
-          "bind_text": "belmont.equipment_charm_0_name"
+          "bind_text": "belmont.equipment_charm_0_name",
+          "rect_alt": [
+            1183,
+            690,
+            0,
+            88
+          ],
+          "wrap_width_alt": 387
         },
         {
           "type": "image",
@@ -3766,7 +4257,13 @@
             144
           ],
           "src": "module:native:atlas-t_ui_commongame_slots_assets_all_61b979ae308a40dc07803d10b84457da.bundle#-4040006041819812751",
-          "need_bind": "ui.eq_charm_1"
+          "need_bind": "ui.eq_charm_1",
+          "rect_alt": [
+            1116,
+            330,
+            144,
+            144
+          ]
         },
         {
           "type": "image",
@@ -3778,7 +4275,13 @@
           ],
           "src": "module:native:ui-items_assets_all_b43d65be14dfeab613bf4484f610b996.bundle#3721789137048354554",
           "need_bind": "ui.eq_charm_1_empty",
-          "tint": "#FF88713E"
+          "tint": "#FF88713E",
+          "rect_alt": [
+            1140,
+            354,
+            96,
+            96
+          ]
         },
         {
           "type": "image",
@@ -3790,7 +4293,13 @@
           ],
           "src": "",
           "need_bind": "ui.eq_charm_1_art",
-          "src_bind": "belmont.equipment_charm_1_image"
+          "src_bind": "belmont.equipment_charm_1_image",
+          "rect_alt": [
+            1132,
+            346,
+            112,
+            112
+          ]
         },
         {
           "type": "label",
@@ -3807,7 +4316,14 @@
           "wrap_width": 380,
           "max_lines": 2,
           "need_bind": "ui.eq_charm_1_art",
-          "bind_text": "belmont.equipment_charm_1_name"
+          "bind_text": "belmont.equipment_charm_1_name",
+          "rect_alt": [
+            1183,
+            766,
+            0,
+            88
+          ],
+          "wrap_width_alt": 387
         },
         {
           "type": "image",
@@ -3818,7 +4334,13 @@
             144
           ],
           "src": "module:native:atlas-t_ui_commongame_slots_assets_all_61b979ae308a40dc07803d10b84457da.bundle#-4040006041819812751",
-          "need_bind": "ui.eq_charm_2"
+          "need_bind": "ui.eq_charm_2",
+          "rect_alt": [
+            1224,
+            380,
+            144,
+            144
+          ]
         },
         {
           "type": "image",
@@ -3830,7 +4352,13 @@
           ],
           "src": "module:native:ui-items_assets_all_b43d65be14dfeab613bf4484f610b996.bundle#3721789137048354554",
           "need_bind": "ui.eq_charm_2_empty",
-          "tint": "#FF88713E"
+          "tint": "#FF88713E",
+          "rect_alt": [
+            1248,
+            404,
+            96,
+            96
+          ]
         },
         {
           "type": "image",
@@ -3842,7 +4370,13 @@
           ],
           "src": "",
           "need_bind": "ui.eq_charm_2_art",
-          "src_bind": "belmont.equipment_charm_2_image"
+          "src_bind": "belmont.equipment_charm_2_image",
+          "rect_alt": [
+            1240,
+            396,
+            112,
+            112
+          ]
         },
         {
           "type": "label",
@@ -3859,7 +4393,14 @@
           "wrap_width": 380,
           "max_lines": 2,
           "need_bind": "ui.eq_charm_2_art",
-          "bind_text": "belmont.equipment_charm_2_name"
+          "bind_text": "belmont.equipment_charm_2_name",
+          "rect_alt": [
+            1183,
+            842,
+            0,
+            88
+          ],
+          "wrap_width_alt": 387
         },
         {
           "type": "image",
@@ -3889,7 +4430,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            38,
+            24,
+            1110,
+            124
+          ]
         },
         {
           "type": "label",
@@ -3917,7 +4464,14 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            228,
+            46,
+            0,
+            40
+          ],
+          "wrap_width_alt": 173
         },
         {
           "type": "label",
@@ -3935,7 +4489,13 @@
           "max_lines": 1,
           "need_bind": "ui.equipment_page",
           "hide_bind": "ui.eq_atk",
-          "hide_eq": 1
+          "hide_eq": 1,
+          "rect_alt": [
+            344,
+            34,
+            0,
+            60
+          ]
         },
         {
           "type": "label",
@@ -3952,7 +4512,13 @@
           "need_bind": "ui.eq_atk",
           "bind_text": "belmont.equipment_atk_text",
           "wrap_width": 144,
-          "max_lines": 1
+          "max_lines": 1,
+          "rect_alt": [
+            344,
+            34,
+            0,
+            60
+          ]
         },
         {
           "type": "label",
@@ -3980,7 +4546,14 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            228,
+            98,
+            0,
+            40
+          ],
+          "wrap_width_alt": 173
         },
         {
           "type": "label",
@@ -3998,7 +4571,13 @@
           "max_lines": 1,
           "need_bind": "ui.equipment_page",
           "hide_bind": "ui.eq_def",
-          "hide_eq": 1
+          "hide_eq": 1,
+          "rect_alt": [
+            344,
+            86,
+            0,
+            60
+          ]
         },
         {
           "type": "label",
@@ -4015,7 +4594,13 @@
           "need_bind": "ui.eq_def",
           "bind_text": "belmont.equipment_def_text",
           "wrap_width": 144,
-          "max_lines": 1
+          "max_lines": 1,
+          "rect_alt": [
+            344,
+            86,
+            0,
+            60
+          ]
         },
         {
           "type": "label",
@@ -4043,7 +4628,14 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            516,
+            46,
+            0,
+            40
+          ],
+          "wrap_width_alt": 173
         },
         {
           "type": "label",
@@ -4061,7 +4653,14 @@
           "max_lines": 1,
           "need_bind": "ui.equipment_page",
           "hide_bind": "ui.eq_hp",
-          "hide_eq": 1
+          "hide_eq": 1,
+          "rect_alt": [
+            607,
+            34,
+            0,
+            60
+          ],
+          "wrap_width_alt": 329
         },
         {
           "type": "label",
@@ -4078,7 +4677,14 @@
           "need_bind": "ui.eq_hp",
           "bind_text": "belmont.equipment_hp_text",
           "wrap_width": 272,
-          "max_lines": 1
+          "max_lines": 1,
+          "rect_alt": [
+            607,
+            34,
+            0,
+            60
+          ],
+          "wrap_width_alt": 329
         },
         {
           "type": "label",
@@ -4106,7 +4712,14 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            516,
+            98,
+            0,
+            40
+          ],
+          "wrap_width_alt": 173
         },
         {
           "type": "label",
@@ -4124,7 +4737,14 @@
           "max_lines": 1,
           "need_bind": "ui.equipment_page",
           "hide_bind": "ui.eq_mp",
-          "hide_eq": 1
+          "hide_eq": 1,
+          "rect_alt": [
+            607,
+            86,
+            0,
+            60
+          ],
+          "wrap_width_alt": 329
         },
         {
           "type": "label",
@@ -4141,7 +4761,14 @@
           "need_bind": "ui.eq_mp",
           "bind_text": "belmont.equipment_mp_text",
           "wrap_width": 272,
-          "max_lines": 1
+          "max_lines": 1,
+          "rect_alt": [
+            607,
+            86,
+            0,
+            60
+          ],
+          "wrap_width_alt": 329
         },
         {
           "type": "image",
@@ -4165,7 +4792,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            0,
+            0,
+            1440,
+            1080
+          ]
         },
         {
           "type": "image",
@@ -4194,7 +4827,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            10,
+            4,
+            412,
+            186
+          ]
         },
         {
           "type": "image",
@@ -4224,7 +4863,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            1041,
+            4,
+            390,
+            249
+          ]
         },
         {
           "type": "image",
@@ -4254,7 +4899,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            9,
+            825,
+            462,
+            251
+          ]
         },
         {
           "type": "image",
@@ -4285,7 +4936,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            1062,
+            890,
+            368,
+            186
+          ]
         },
         {
           "type": "image",
@@ -4305,7 +4962,13 @@
           ],
           "hide_bind": "ui.equipment_page",
           "hide_eq": 1,
-          "tint": "#FF5E5E5E"
+          "tint": "#FF5E5E5E",
+          "rect_alt": [
+            38,
+            950,
+            342,
+            72
+          ]
         },
         {
           "type": "label",
@@ -4323,7 +4986,14 @@
           "max_lines": 1,
           "need_bind": "ui.equipment_available",
           "hide_bind": "ui.equipment_page",
-          "hide_eq": 1
+          "hide_eq": 1,
+          "rect_alt": [
+            209,
+            968,
+            0,
+            44
+          ],
+          "wrap_width_alt": 310
         },
         {
           "type": "button",
@@ -4339,7 +5009,13 @@
           "need_bind": "ui.equipment_available",
           "on_tap": "equipment_open",
           "hide_bind": "ui.equipment_page",
-          "hide_eq": 1
+          "hide_eq": 1,
+          "rect_alt": [
+            38,
+            930,
+            342,
+            112
+          ]
         },
         {
           "type": "image",
@@ -4369,7 +5045,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            1104,
+            950,
+            307,
+            72
+          ]
         },
         {
           "type": "label",
@@ -4397,7 +5079,14 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            1257,
+            968,
+            0,
+            44
+          ],
+          "wrap_width_alt": 275
         },
         {
           "type": "button",
@@ -4423,7 +5112,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            1104,
+            930,
+            307,
+            112
+          ]
         },
         {
           "type": "image",
@@ -4435,7 +5130,13 @@
             48
           ],
           "src_bind": "belmont.health_upgrade_0_image",
-          "need_bind": "ui.eq_health_upgrades"
+          "need_bind": "ui.eq_health_upgrades",
+          "rect_alt": [
+            751,
+            38,
+            48,
+            48
+          ]
         },
         {
           "type": "image",
@@ -4447,7 +5148,13 @@
             48
           ],
           "src_bind": "belmont.health_upgrade_1_image",
-          "need_bind": "ui.eq_health_upgrades"
+          "need_bind": "ui.eq_health_upgrades",
+          "rect_alt": [
+            810,
+            38,
+            48,
+            48
+          ]
         },
         {
           "type": "image",
@@ -4459,7 +5166,13 @@
             48
           ],
           "src_bind": "belmont.health_upgrade_2_image",
-          "need_bind": "ui.eq_health_upgrades"
+          "need_bind": "ui.eq_health_upgrades",
+          "rect_alt": [
+            870,
+            38,
+            48,
+            48
+          ]
         },
         {
           "type": "image",
@@ -4471,7 +5184,13 @@
             48
           ],
           "src_bind": "belmont.health_upgrade_3_image",
-          "need_bind": "ui.eq_health_upgrades"
+          "need_bind": "ui.eq_health_upgrades",
+          "rect_alt": [
+            929,
+            38,
+            48,
+            48
+          ]
         },
         {
           "type": "image",
@@ -4483,7 +5202,13 @@
             48
           ],
           "src_bind": "belmont.health_upgrade_4_image",
-          "need_bind": "ui.eq_health_upgrades"
+          "need_bind": "ui.eq_health_upgrades",
+          "rect_alt": [
+            989,
+            38,
+            48,
+            48
+          ]
         },
         {
           "type": "image",
@@ -4495,7 +5220,13 @@
             48
           ],
           "src_bind": "belmont.health_upgrade_5_image",
-          "need_bind": "ui.eq_health_upgrades"
+          "need_bind": "ui.eq_health_upgrades",
+          "rect_alt": [
+            1048,
+            38,
+            48,
+            48
+          ]
         },
         {
           "type": "image",
@@ -4507,7 +5238,13 @@
             48
           ],
           "src_bind": "belmont.mana_upgrade_0_image",
-          "need_bind": "ui.eq_mana_upgrades"
+          "need_bind": "ui.eq_mana_upgrades",
+          "rect_alt": [
+            751,
+            90,
+            48,
+            48
+          ]
         },
         {
           "type": "image",
@@ -4519,7 +5256,13 @@
             48
           ],
           "src_bind": "belmont.mana_upgrade_1_image",
-          "need_bind": "ui.eq_mana_upgrades"
+          "need_bind": "ui.eq_mana_upgrades",
+          "rect_alt": [
+            810,
+            90,
+            48,
+            48
+          ]
         },
         {
           "type": "image",
@@ -4531,7 +5274,13 @@
             48
           ],
           "src_bind": "belmont.mana_upgrade_2_image",
-          "need_bind": "ui.eq_mana_upgrades"
+          "need_bind": "ui.eq_mana_upgrades",
+          "rect_alt": [
+            870,
+            90,
+            48,
+            48
+          ]
         },
         {
           "type": "image",
@@ -4543,7 +5292,13 @@
             48
           ],
           "src_bind": "belmont.mana_upgrade_3_image",
-          "need_bind": "ui.eq_mana_upgrades"
+          "need_bind": "ui.eq_mana_upgrades",
+          "rect_alt": [
+            929,
+            90,
+            48,
+            48
+          ]
         },
         {
           "type": "image",
@@ -4555,7 +5310,13 @@
             48
           ],
           "src_bind": "belmont.mana_upgrade_4_image",
-          "need_bind": "ui.eq_mana_upgrades"
+          "need_bind": "ui.eq_mana_upgrades",
+          "rect_alt": [
+            989,
+            90,
+            48,
+            48
+          ]
         },
         {
           "type": "image",
@@ -4567,7 +5328,13 @@
             48
           ],
           "src_bind": "belmont.mana_upgrade_5_image",
-          "need_bind": "ui.eq_mana_upgrades"
+          "need_bind": "ui.eq_mana_upgrades",
+          "rect_alt": [
+            1048,
+            90,
+            48,
+            48
+          ]
         },
         {
           "type": "value",
@@ -4582,7 +5349,13 @@
           "text_scale": 6,
           "color": "#FFFFE99F",
           "align": "center",
-          "need_bind": "ui.eq_level"
+          "need_bind": "ui.eq_level",
+          "rect_alt": [
+            1276,
+            62,
+            0,
+            44
+          ]
         },
         {
           "type": "rect",
@@ -4610,7 +5383,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            0,
+            0,
+            1440,
+            1080
+          ]
         },
         {
           "type": "image",
@@ -4640,7 +5419,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            276,
+            150,
+            932,
+            766
+          ]
         },
         {
           "type": "label",
@@ -4668,7 +5453,14 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            742,
+            190,
+            0,
+            52
+          ],
+          "wrap_width_alt": 808
         },
         {
           "type": "image",
@@ -4691,7 +5483,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            415,
+            280,
+            128,
+            128
+          ]
         },
         {
           "type": "image",
@@ -4714,7 +5512,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            431,
+            296,
+            96,
+            96
+          ]
         },
         {
           "type": "button",
@@ -4741,7 +5545,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            396,
+            272,
+            165,
+            144
+          ]
         },
         {
           "type": "image",
@@ -4764,7 +5574,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            678,
+            280,
+            128,
+            128
+          ]
         },
         {
           "type": "image",
@@ -4787,7 +5603,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            694,
+            296,
+            96,
+            96
+          ]
         },
         {
           "type": "button",
@@ -4814,7 +5636,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            660,
+            272,
+            165,
+            144
+          ]
         },
         {
           "type": "image",
@@ -4837,7 +5665,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            942,
+            280,
+            128,
+            128
+          ]
         },
         {
           "type": "image",
@@ -4860,7 +5694,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            958,
+            296,
+            96,
+            96
+          ]
         },
         {
           "type": "button",
@@ -4887,7 +5727,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            923,
+            272,
+            165,
+            144
+          ]
         },
         {
           "type": "image",
@@ -4910,7 +5756,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            415,
+            446,
+            128,
+            128
+          ]
         },
         {
           "type": "image",
@@ -4933,7 +5785,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            431,
+            462,
+            96,
+            96
+          ]
         },
         {
           "type": "button",
@@ -4960,7 +5818,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            396,
+            438,
+            165,
+            144
+          ]
         },
         {
           "type": "image",
@@ -4983,7 +5847,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            678,
+            446,
+            128,
+            128
+          ]
         },
         {
           "type": "image",
@@ -5006,7 +5876,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            694,
+            462,
+            96,
+            96
+          ]
         },
         {
           "type": "button",
@@ -5033,7 +5909,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            660,
+            438,
+            165,
+            144
+          ]
         },
         {
           "type": "image",
@@ -5056,7 +5938,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            942,
+            446,
+            128,
+            128
+          ]
         },
         {
           "type": "image",
@@ -5079,7 +5967,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            958,
+            462,
+            96,
+            96
+          ]
         },
         {
           "type": "button",
@@ -5106,7 +6000,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            923,
+            438,
+            165,
+            144
+          ]
         },
         {
           "type": "image",
@@ -5129,7 +6029,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            415,
+            612,
+            128,
+            128
+          ]
         },
         {
           "type": "image",
@@ -5152,7 +6058,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            431,
+            628,
+            96,
+            96
+          ]
         },
         {
           "type": "button",
@@ -5179,7 +6091,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            396,
+            604,
+            165,
+            144
+          ]
         },
         {
           "type": "image",
@@ -5202,7 +6120,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            678,
+            612,
+            128,
+            128
+          ]
         },
         {
           "type": "image",
@@ -5225,7 +6149,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            694,
+            628,
+            96,
+            96
+          ]
         },
         {
           "type": "button",
@@ -5252,7 +6182,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            660,
+            604,
+            165,
+            144
+          ]
         },
         {
           "type": "image",
@@ -5275,7 +6211,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            942,
+            612,
+            128,
+            128
+          ]
         },
         {
           "type": "image",
@@ -5298,7 +6240,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            958,
+            628,
+            96,
+            96
+          ]
         },
         {
           "type": "button",
@@ -5325,7 +6273,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            923,
+            604,
+            165,
+            144
+          ]
         },
         {
           "type": "image",
@@ -5355,7 +6309,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            388,
+            798,
+            396,
+            72
+          ]
         },
         {
           "type": "label",
@@ -5383,7 +6343,14 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            586,
+            816,
+            0,
+            52
+          ],
+          "wrap_width_alt": 348
         },
         {
           "type": "button",
@@ -5409,7 +6376,13 @@
               1240,
               1080
             ]
-          }
+          },
+          "rect_alt": [
+            388,
+            778,
+            396,
+            112
+          ]
         },
         {
           "type": "image",
@@ -5427,7 +6400,13 @@
             0.529296875,
             0.8251953125
           ],
-          "tint": "#FF5E5E5E"
+          "tint": "#FF5E5E5E",
+          "rect_alt": [
+            751,
+            798,
+            345,
+            72
+          ]
         },
         {
           "type": "label",
@@ -5443,7 +6422,14 @@
           "align": "center",
           "wrap_width": 240,
           "max_lines": 1,
-          "need_bind": "ui.pin_editing"
+          "need_bind": "ui.pin_editing",
+          "rect_alt": [
+            924,
+            816,
+            0,
+            52
+          ],
+          "wrap_width_alt": 297
         },
         {
           "type": "button",
@@ -5457,7 +6443,13 @@
           "bg": "#00000000",
           "border": 0,
           "on_tap": "pin_delete",
-          "need_bind": "ui.pin_editing"
+          "need_bind": "ui.pin_editing",
+          "rect_alt": [
+            751,
+            778,
+            345,
+            112
+          ]
         },
         {
           "type": "button",
@@ -5472,7 +6464,13 @@
           "bg": "#00000000",
           "border": 0,
           "need_bind": "ui.eq_overview",
-          "on_tap": "equipment_category_2"
+          "on_tap": "equipment_category_2",
+          "rect_alt": [
+            38,
+            190,
+            422,
+            730
+          ]
         },
         {
           "type": "button",
@@ -5487,7 +6485,13 @@
           "bg": "#00000000",
           "border": 0,
           "need_bind": "ui.eq_overview",
-          "on_tap": "equipment_category_1"
+          "on_tap": "equipment_category_1",
+          "rect_alt": [
+            480,
+            190,
+            455,
+            730
+          ]
         },
         {
           "type": "button",
@@ -5502,7 +6506,13 @@
           "bg": "#00000000",
           "border": 0,
           "need_bind": "ui.eq_overview",
-          "on_tap": "equipment_category_3"
+          "on_tap": "equipment_category_3",
+          "rect_alt": [
+            970,
+            190,
+            432,
+            730
+          ]
         },
         {
           "type": "image",
@@ -5531,7 +6541,13 @@
               1240,
               856
             ]
-          }
+          },
+          "rect_alt": [
+            0,
+            194,
+            1440,
+            702
+          ]
         },
         {
           "type": "image",
@@ -5560,7 +6576,13 @@
               1240,
               856
             ]
-          }
+          },
+          "rect_alt": [
+            38,
+            190,
+            246,
+            116
+          ]
         },
         {
           "type": "image",
@@ -5589,7 +6611,13 @@
               1240,
               856
             ]
-          }
+          },
+          "rect_alt": [
+            284,
+            190,
+            916,
+            116
+          ]
         },
         {
           "type": "image",
@@ -5618,7 +6646,13 @@
               1240,
               856
             ]
-          }
+          },
+          "rect_alt": [
+            1200,
+            190,
+            202,
+            116
+          ]
         },
         {
           "type": "label",
@@ -5647,7 +6681,14 @@
               1240,
               856
             ]
-          }
+          },
+          "rect_alt": [
+            742,
+            207,
+            0,
+            52
+          ],
+          "wrap_width_alt": 908
         },
         {
           "type": "image",
@@ -5665,7 +6706,37 @@
           "repeat_cols": 3,
           "repeat_dx": 394,
           "repeat_row_dy": 310,
-          "scroll": "equipment_picker"
+          "scroll": "equipment_picker",
+          "rect_alt": [
+            -20000,
+            312,
+            192,
+            192
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            312,
+            192,
+            192
+          ],
+          "src": "module:native:atlas-t_ui_overlay_weaponinventory_atlas_assets_all_670723fc58e8a2e715424b182c3a6751.bundle#-9017979426341355189",
+          "need_bind": "ui.eq_picker_grid",
+          "tint": "#FFBABABA",
+          "repeat": 128,
+          "repeat_bind": "belmont.picker_count",
+          "repeat_cols": 3,
+          "repeat_dx": 451,
+          "repeat_row_dy": 310,
+          "scroll": "equipment_picker",
+          "rect_alt": [
+            173,
+            312,
+            192,
+            192
+          ]
         },
         {
           "type": "image",
@@ -5682,7 +6753,36 @@
           "repeat_cols": 3,
           "repeat_dx": 394,
           "repeat_row_dy": 310,
-          "scroll": "equipment_picker"
+          "scroll": "equipment_picker",
+          "rect_alt": [
+            -20000,
+            312,
+            192,
+            192
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            312,
+            192,
+            192
+          ],
+          "src": "module:native:atlas-t_ui_commongame_slots_assets_all_61b979ae308a40dc07803d10b84457da.bundle#-8197146339764736911",
+          "need_bind": "ui.eq_picker_arcana",
+          "repeat": 128,
+          "repeat_bind": "belmont.picker_count",
+          "repeat_cols": 3,
+          "repeat_dx": 451,
+          "repeat_row_dy": 310,
+          "scroll": "equipment_picker",
+          "rect_alt": [
+            173,
+            312,
+            192,
+            192
+          ]
         },
         {
           "type": "image",
@@ -5702,7 +6802,39 @@
           "repeat_row_dy": 310,
           "scroll": "equipment_picker",
           "hide_bind": "ui.eq_picker_grid",
-          "hide_eq": 0
+          "hide_eq": 0,
+          "rect_alt": [
+            -20000,
+            312,
+            192,
+            192
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            312,
+            192,
+            192
+          ],
+          "src": "module:native:atlas-t_ui_overlay_weaponinventory_atlas_assets_all_670723fc58e8a2e715424b182c3a6751.bundle#-9017979426341355189",
+          "tint": "#FFFFE99F",
+          "need_bind": "belmont.picker_slot_{i}_selected",
+          "repeat": 128,
+          "repeat_bind": "belmont.picker_count",
+          "repeat_cols": 3,
+          "repeat_dx": 451,
+          "repeat_row_dy": 310,
+          "scroll": "equipment_picker",
+          "hide_bind": "ui.eq_picker_grid",
+          "hide_eq": 0,
+          "rect_alt": [
+            173,
+            312,
+            192,
+            192
+          ]
         },
         {
           "type": "image",
@@ -5722,7 +6854,39 @@
           "repeat_row_dy": 310,
           "scroll": "equipment_picker",
           "hide_bind": "ui.eq_picker_arcana",
-          "hide_eq": 0
+          "hide_eq": 0,
+          "rect_alt": [
+            -20000,
+            312,
+            192,
+            192
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            312,
+            192,
+            192
+          ],
+          "src": "module:native:atlas-t_ui_commongame_slots_assets_all_61b979ae308a40dc07803d10b84457da.bundle#-8197146339764736911",
+          "tint": "#FFFFE99F",
+          "need_bind": "belmont.picker_slot_{i}_selected",
+          "repeat": 128,
+          "repeat_bind": "belmont.picker_count",
+          "repeat_cols": 3,
+          "repeat_dx": 451,
+          "repeat_row_dy": 310,
+          "scroll": "equipment_picker",
+          "hide_bind": "ui.eq_picker_arcana",
+          "hide_eq": 0,
+          "rect_alt": [
+            173,
+            312,
+            192,
+            192
+          ]
         },
         {
           "type": "image",
@@ -5751,7 +6915,48 @@
               1240,
               856
             ]
-          }
+          },
+          "rect_alt": [
+            -20000,
+            328,
+            160,
+            160
+          ]
+        },
+        {
+          "type": "image",
+          "rect": [
+            -20000,
+            328,
+            160,
+            160
+          ],
+          "src_bind": "belmont.picker_slot_{i}_image",
+          "need_bind": "ui.eq_picker",
+          "repeat": 128,
+          "repeat_bind": "belmont.picker_count",
+          "repeat_cols": 3,
+          "repeat_dx": 451,
+          "repeat_row_dy": 310,
+          "scroll": "equipment_picker",
+          "anim": {
+            "bind": "ui.eq_picker",
+            "from": "fade",
+            "ms": 160,
+            "easing": "ease_out",
+            "box": [
+              0,
+              178,
+              1240,
+              856
+            ]
+          },
+          "rect_alt": [
+            189,
+            328,
+            160,
+            160
+          ]
         },
         {
           "type": "label",
@@ -5776,7 +6981,44 @@
           "repeat_row_dy": 310,
           "scroll": "equipment_picker",
           "hide_bind": "ui.eq_picker",
-          "hide_eq": 0
+          "hide_eq": 0,
+          "rect_alt": [
+            -20000,
+            516,
+            0,
+            92
+          ]
+        },
+        {
+          "type": "label",
+          "rect": [
+            -20000,
+            516,
+            0,
+            92
+          ],
+          "text": "",
+          "bind_text": "belmont.picker_slot_{i}_name",
+          "text_scale": 6,
+          "color": "#FFFFE99F",
+          "align": "center",
+          "wrap_width": 384,
+          "max_lines": 2,
+          "need_bind": "belmont.picker_slot_{i}_ready",
+          "repeat": 128,
+          "repeat_bind": "belmont.picker_count",
+          "repeat_cols": 3,
+          "repeat_dx": 452,
+          "repeat_row_dy": 310,
+          "scroll": "equipment_picker",
+          "hide_bind": "ui.eq_picker",
+          "hide_eq": 0,
+          "rect_alt": [
+            268,
+            516,
+            0,
+            92
+          ]
         },
         {
           "type": "button",
@@ -5800,7 +7042,42 @@
           "id": "equipment_slot_{i}",
           "payload": "$belmont.picker_slot_{i}_token",
           "hide_bind": "ui.eq_picker",
-          "hide_eq": 0
+          "hide_eq": 0,
+          "rect_alt": [
+            -20000,
+            304,
+            364,
+            304
+          ]
+        },
+        {
+          "type": "button",
+          "rect": [
+            -20000,
+            304,
+            364,
+            304
+          ],
+          "text": "",
+          "bg": "#00000000",
+          "border": 0,
+          "on_tap": "equipment_pick",
+          "need_bind": "belmont.picker_slot_{i}_ready",
+          "repeat": 128,
+          "repeat_bind": "belmont.picker_count",
+          "repeat_cols": 3,
+          "repeat_dx": 451,
+          "repeat_row_dy": 310,
+          "scroll": "equipment_picker",
+          "payload": "$belmont.picker_slot_{i}_token",
+          "hide_bind": "ui.eq_picker",
+          "hide_eq": 0,
+          "rect_alt": [
+            59,
+            304,
+            421,
+            304
+          ]
         },
         {
           "type": "image",
@@ -5830,7 +7107,13 @@
               1240,
               856
             ]
-          }
+          },
+          "rect_alt": [
+            38,
+            950,
+            342,
+            72
+          ]
         },
         {
           "type": "label",
@@ -5858,7 +7141,14 @@
               1240,
               856
             ]
-          }
+          },
+          "rect_alt": [
+            209,
+            968,
+            0,
+            44
+          ],
+          "wrap_width_alt": 310
         },
         {
           "type": "button",
@@ -5872,7 +7162,13 @@
           "bg": "#00000000",
           "border": 0,
           "on_tap": "equipment_back",
-          "need_bind": "ui.eq_picker_control"
+          "need_bind": "ui.eq_picker_control",
+          "rect_alt": [
+            38,
+            930,
+            342,
+            112
+          ]
         },
         {
           "type": "image",
@@ -5901,7 +7197,13 @@
           "need_bind": "belmont.presentation_dim",
           "input_block": true,
           "color": "#00000000",
-          "frame": 0
+          "frame": 0,
+          "rect_alt": [
+            0,
+            0,
+            1440,
+            1080
+          ]
         }
       ],
       "scrolls": [
@@ -5923,7 +7225,13 @@
           "friction": 0.135,
           "bar": "#FFC9B46A",
           "bar_track": "#40231813",
-          "bar_w": 6
+          "bar_w": 6,
+          "rect_alt": [
+            38,
+            304,
+            1364,
+            614
+          ]
         }
       ]
     }

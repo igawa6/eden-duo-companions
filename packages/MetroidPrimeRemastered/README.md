@@ -1,7 +1,7 @@
 # Metroid Prime Remastered companion
 
 Title `010012101468C000`, game version 1.0.0 (main build
-`67C9CA1428222752F951021464A7B3597EB98FEC`). Companion 1.0.0, by
+`67C9CA1428222752F951021464A7B3597EB98FEC`). Companion 1.0.1, by
 [dhjohn0](https://github.com/dhjohn0). Requires Eden Duo 1.1.0 or newer (runtime 17).
 
 The companion only reads the game. It never writes game memory or patches game code. Touching a

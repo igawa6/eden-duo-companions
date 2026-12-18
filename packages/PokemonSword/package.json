@@ -3,7 +3,7 @@
  "type": "dual-screen-mod",
  "title_id": "0100ABF008968000",
  "name": "Pokemon Sword dual screen",
- "version": "1.0.2",
+ "version": "1.0.3",
  "requires_module": true,
  "min_runtime": 22,
  "module": {

@@ -27,7 +27,7 @@ Parser locations (all in the [Eden Duo](https://github.com/igawa6/eden-duo) repo
   geometry (runtime 25)
 - `mod_view_default.h`: pan/zoom bound views and `pan_bounds` (`ClampPanAxis`, runtime 21)
 - `mod_redraw.cpp`: `SelectCanvasAspect`, `ModRuntime::SelectCanvas` / `ApplyCanvasVariant`
-  (`canvas_alt`, runtime 25)
+  (`canvas_alt`, runtime 25; `canvas_wide` and `@screen.canvas_alt`, runtime 26)
 - `mod_actions.cpp`: `ParseButton` (adds `L3` / `R3` / `StickL` / `StickR`, runtime 25)
 - Android (`src/android/.../utils/DualScreenPackageInstaller.kt`):
   `DualScreenPackageInstaller.validateExtractedPackage`
@@ -57,7 +57,9 @@ Parser locations (all in the [Eden Duo](https://github.com/igawa6/eden-duo) repo
   - only `package.json` and `dualscreen/…` at the top level;
   - nothing under `dualscreen/modules/` except `<platform>/<TITLEID>.so`;
   - at most 512 MiB compressed, 1 GiB expanded, 512 MiB per entry and 10 000 entries;
-  - at most 4 MiB each for `package.json` and `manifest.json`;
+  - at most 4 MiB each for `package.json` and `manifest.json`; from runtime 27, up to 8 MiB when
+    the package declares `min_runtime` 27 or higher (§6). Data files are not checked here; the
+    runtime checks them when it loads the package;
   - zip-slip, `..` and duplicate-entry checks.
 
 ## 2. `package.json`
@@ -117,6 +119,7 @@ cell means runtime 13 or earlier. A package that uses a key from runtime N shoul
 | `min_runtime` | uint / digit string | — | 11 | See §6 and [ARCHITECTURE.md §4](ARCHITECTURE.md#4-runtime-version-and-min_runtime) |
 | `canvas_w`, `canvas_h` | uint | 0 (panel size) | | Logical canvas; stretched to the panel |
 | `canvas_alt` | object | — | 25 | `{"w", "h", "when": "portrait" (default) \| "narrow"}`: a second canvas size the runtime switches to when it fits the companion pane better than `canvas_w`/`canvas_h` (`SelectCanvasAspect`). "portrait" switches only in a pane taller than wide; "narrow" also switches in a pane narrower, in aspect, than the default canvas while still wider than tall (a Simulated side-by-side column). Debounced ~150 ms. Absent, or a malformed object (missing/zero `w`/`h`), means no alternate canvas — behaviour is unaffected. See §3.5 / §3.6 `rect_alt` |
+| `canvas_wide` | object | — | 26 | `{"w", "h"}`: an alternate canvas for panes wider than the default, sharing the one alternate slot and the same `rect_alt` / `wrap_width_alt` keys as `canvas_alt`. Chosen only when the pane is strictly wider than `canvas_w`/`canvas_h` **and** its aspect is above the geometric mean of the default and alternate aspects (`pw²·dh·ah > ph²·dw·aw`; ties keep the default). For a 1240x1080 default and a 1440x1080 alternate the threshold is about 1.237:1, so 5:4, 4:3, 16:10 and 16:9 panes get it, while 8:7, square and portrait panes never do. Debounced like `canvas_alt`. Ignored (logged) when `w`/`h` or `canvas_w`/`canvas_h` are zero, or when the alternate is not wider in aspect than the default; if both `canvas_alt` and `canvas_wide` are given, `canvas_alt` wins when it parses into a usable alternate, otherwise `canvas_wide` is used. Runtime 25 and older ignore the key, so a package keeps its `min_runtime` and older hosts show the default canvas. On Android in Automatic mode the companion pane is fixed to 8:7, so the wide canvas shows on real 4:3 screens and Custom panes. Runtime 26 also accepts `canvas_alt` with `"when": "wide"` as an alias with the same checks, but runtime 25 reads that as portrait: use `canvas_wide` |
 | `background` | colour | — | | |
 | `poll_hz` | uint | 60 | | Legacy; the tick is fixed at 60 Hz |
 | `anim_hz` | number | 60 | | 1–240. At ≥60, animations publish every tick |
@@ -133,7 +136,7 @@ cell means runtime 13 or earlier. A package that uses a key from runtime N shoul
 | `nav` | bool / object | on with `min_runtime` ≥ 17, else off | 17 | Controller navigation of the second screen (§3.17) |
 | `enforce`, `enforce_gate` | array / object | — | | Periodic actions (§3.9) |
 | `module_tick_hidden` | bool | unset | 15 | Tick the native module while the second screen is hidden (`true`) or not (`false`). Unset: the module's own flag decides ([MODULE_GUIDE.md §1.2](MODULE_GUIDE.md#12-lifecycle-and-threads)). A non-bool value throws |
-| `load_plan`, `load_plan_module` | string | — | | Load-time patches (`DiscoverModLoadPlan`); runtime 19 accepts metadata ≤4 MiB, while the plan itself stays ≤1 MiB. Runtime 18 limits discovery metadata to 1 MiB |
+| `load_plan`, `load_plan_module` | string | — | | Load-time patches (`DiscoverModLoadPlan`); runtime 19 accepts metadata ≤4 MiB, runtime 27 ≤8 MiB for a package with `min_runtime` ≥27, while the plan itself stays ≤1 MiB. Runtime 18 limits discovery metadata to 1 MiB |
 | `module_outputs` | array | — | | **Ignored by the runtime.** It only documents a module's output names |
 | `_about`, `_note`, `_*` | any | — | | Ignored (comments) |
 
@@ -203,6 +206,7 @@ Names that binds, derived values and `$refs` can use:
 | `@perf.fps`, `@perf.speed_pct`, `@perf.frametime_ms`, `@perf.frametime_x10` | 21 | Game FPS, emulation speed in percent, host time per emulated frame excluding waits (ms), and `frametime_ms` × 10 rounded (a `value` widget draws integers only). Computed over 500 ms windows, so they change at most twice a second; nothing is published before the first window. Published only when the manifest or data file mentions `@perf.`. A module reads every `@device.*` / `@perf.*` value through `get_i64` / `get_f64` regardless of whether the manifest names them (MODULE_GUIDE.md §1.3) |
 | `@screen.pane_w`, `@screen.pane_h` | 25 | The companion pane's own size in panel pixels (not the logical `canvas_w`/`canvas_h`): `AuxRouting::width`/`height`, the same values Fit letterboxes into. Updated every tick, no interval to wait out. Published only when the manifest or data file mentions `@screen.`; a module reads them through `get_i64` regardless |
 | `@screen.orientation`, `@screen.mode` | 25 | Text values: `orientation` is `"landscape"` (pane width ≥ height) or `"portrait"`; `mode` is `"physical"` (a real second display) or `"simulated"` (Stage 1 single-window dual screen). Read-only, best effort — `mode` reflects the *requested* dual-screen setting, not whether a real second display happened to win over it on this exact frame. Same publishing rule as `@screen.pane_w`; a module reads them through `get_text` (`@device.*` / `@perf.*` / `@screen.pane_*` have no `get_text` answer) |
+| `@screen.canvas_alt` | 26 | 1 while the manifest's alternate canvas (`canvas_alt` or `canvas_wide`) is the one drawn, else 0. It is published only when the manifest or data file mentions `@screen.`. It is the committed (debounced) choice, set in the same tick as the `rect_alt` swap, so a widget gated on it directly (`hide_bind` / `need_bind` naming `@screen.canvas_alt`, which is what makes the manifest name it) always agrees with the rects on screen; a derived value built from it, and a module reading it with `get_i64`, follow about one tick later. Use it for a twin Image whose picture must differ on the alternate canvas. Always answered to a module's `get_i64`; older runtimes answer nothing, so a gate on it falls back to the default layout |
 | `@nav.active`, `@nav.index`, `@nav.count`, `@nav.x`, `@nav.y`, `@nav.w`, `@nav.h` | 17 | Controller focus state (§3.17) |
 | `@chart:<key>` | 17 | Number of samples a chart widget has taken (§3.16) |
 | `@<counter>` | | Button-action counters |
@@ -223,6 +227,25 @@ Names that binds, derived values and `$refs` can use:
 | `mirror` | [x,y,w,h] floats | — | | Shows a normalised crop of the game frame instead of widgets |
 | `no_auto_leave` | bool | false | | `page_binds` never navigate away from this page |
 | `nav_order` | string array | — | 17 | Controller focus order, as widget ids (§3.17) |
+| `anim_groups` | object array | — | 27 | Shared widget animations by area. Each entry is an `anim` object (see the widget `anim` row: `bind` required, `group`, `from`, `ms`, `easing`, `dist`, `box_alt`) plus a required sized `box` `[x, y, w, h]`. Every widget of the page without its own `anim` whose `rect` lies inside `box` (edges included; an unsized label by its anchor point; an unsized rect or image never) takes the entry as its `anim`. The first matching entry wins, and an own `anim` always wins. Members form one anim group whose box is the entry's `box` (on the alternate canvas: `box_alt`, or `box` grown to hold the members, below). `group` defaults to the `bind`, so two entries with the same bind (and no `group`) share one group: they open and close together, with the box and motion of the entry taken by the first such widget of the page. An entry without a sized box or a bind is skipped with a warning. Membership is fixed at load: group members are picked by their default canvas rects (`rect`, not `rect_alt`), and `box_alt` applies on the alternate canvas. An older runtime ignores `anim_groups`: the widgets get no `anim`, so they appear without motion and the entry's `bind` no longer hides them (give them a `need_bind` or `hide_bind` on the same point, or declare `"min_runtime": 27`). |
+
+```json
+"anim_groups": [
+  {"group": "card", "bind": "mo.card", "from": "bottom", "dist": 10, "ms": 267,
+   "easing": "ease_in_out", "box": [20, 125, 1200, 665]}
+]
+```
+
+Every widget inside the card rises 10 px and fades in over 267 ms when `mo.card` turns on. This is one entry instead of an `anim` on each widget.
+
+On the alternate canvas (since runtime 27). When the manifest's `canvas_alt` is the active canvas, members draw at their `rect_alt`, which can lie outside `box`. The group then uses the entry's `box_alt` `[x, y, w, h]` if it has a sized one. Without it, the group box is `box` grown to hold every sized member's current rect, so no sized member is clipped; an unsized label that moves is not measured, so give `box_alt` for a group with one. `dist` grows whichever box is used, as on the default canvas. Membership does not change on a canvas switch: it is picked once from `rect` and `box`. The box is worked out again on every canvas switch.
+
+```json
+"anim_groups": [
+  {"group": "card", "bind": "mo.card", "from": "bottom", "dist": 10,
+   "box": [20, 125, 1200, 665], "box_alt": [10, 110, 700, 1150]}
+]
+```
 
 ### 3.5 Widgets
 
@@ -237,7 +260,7 @@ any widget.
 | Key | Default | Since | Meaning |
 |---|---|---|---|
 | `rect` | — | | `[x, y, w, h]` in canvas pixels (exactly 4 numbers) |
-| `rect_alt` | unset | 25 | `[x, y, w, h]`: this widget's rect while the manifest's `canvas_alt` is the active canvas; unset keeps `rect` on both canvases. Swapped in and out atomically on a canvas switch (`ApplyCanvasVariant`); module state and the current page are untouched |
+| `rect_alt` | unset | 25 | `[x, y, w, h]`: this widget's rect while the manifest's `canvas_alt` (or, runtime 26, `canvas_wide`) is the active canvas; unset keeps `rect` on both canvases. Swapped in and out atomically on a canvas switch (`ApplyCanvasVariant`); module state and the current page are untouched. Only the rect (and `wrap_width_alt`) change: animation `origin` and `repeat_dx`/`row_dy` keep their default-canvas values, and so does a widget's own `anim` `box`, so for those use twin widgets gated on `@screen.canvas_alt`. An `anim_groups` entry (runtime 27) has its own `box_alt` for the group box on the alternate canvas. There is no `src_alt`; a picture that must differ on the alternate canvas also needs a twin |
 | `id` | "" | | Target for anims, `origin`, `view_reset` and `nav_order`; names a chart's buffer |
 | `text`, `bind` | "" | | Literal text; published value |
 | `color`, `bg` | `#FFE6ECF2`, 0 | | Foreground and background |
@@ -253,7 +276,7 @@ any widget.
 | `hide_bind`, `keep_min`, `keep_max`, `hide_eq`, `need_bind` | — | | Visibility. `hide_eq` must be an integer; a string there **throws** |
 | `tap_block`, `input_block` | false | | Absorb touches |
 | `x_bind`, `y_bind`, `x_scale`, `y_scale` | — | | Offset the widget by a published value |
-| `anim` | — | | Animation (`ParseWidgetAnim`): `bind` (required gate), `group`, `from` (right/left/top/bottom/fade/`widget:<id>`), `ms` (≤5000), `easing`, `box` |
+| `anim` | — | | Animation (`ParseWidgetAnim`): `bind` (required gate), `group`, `from` (right/left/top/bottom/fade/`widget:<id>`), `ms` (≤5000), `easing` (`linear`, `ease_in`, `ease_out`, `ease_in_out`; `back_out` since 27; an older runtime warns and uses its default easing), `box`, `box_alt` (since 27; `[x, y, w, h]`: the box while the manifest's `canvas_alt` is the active canvas, as `rect_alt` is the rect there; unset or unsized: `box` grown to hold every sized member's rect on that canvas), `dist` (since 27; px, 0–4096, default 0): a right/left/top/bottom slide travels `dist` px instead of the whole box and fades in as it travels. The group box grows by `dist` on the side it comes from, so the clip and redraw cover the travel. `fade` and `widget:` ignore it, and an older runtime slides the whole box. With `back_out`, a right/left/top/bottom slide passes its rest by up to about 10% of the group box and comes back, but the group is still clipped to its box, so the overshoot is cut at the box edge unless the `box` leaves room for it; a `fade` is clamped to full opacity and shows no overshoot. A `widget:<id>` group lerps its clip from the origin widget's rect to the group box, and the clip never leaves the group box: an overshooting easing is clamped, so there is no overshoot there either |
 | `haptic` | — | | Per-widget haptic override |
 | `outline`, `outline_px` | none, 2 | 15 | Game-font text: an outline ring of `outline_px` px (0–12) in the `outline` colour (§3.14) |
 | `rise` | 0 | 15 | Game-font text: digit *i* is drawn *i* × `rise` px higher (−8 to 8) (§3.14) |
@@ -284,7 +307,7 @@ any widget.
 by a constant (a payload that also encodes a tab: `"{i+1000}"`). Since runtime 17 it is replaced in every string field of a
 repeat template, except three that cannot vary per element: `scroll` (it places the template),
 the page-level `anim` group, and the map widget's shared extras (`groups`, `overlays`,
-`label_style` and the tap keys). Earlier runtimes replace it only in a subset:
+`label_style` and the tap keys). A page's `anim_groups` (runtime 27, §3.4) does not change this: a repeat template joins a group by its own `rect`, and every element shares that one group, so it cannot make a group per row. Earlier runtimes replace it only in a subset:
 
 | Runtime | Fields where `{i}` is replaced |
 |---|---|
@@ -329,7 +352,7 @@ apart, inside the region `mem_ui.skm`:
 | `lock_axis` | false | Runtime 22, with `axes: "xy"`: a two-axis drag follows only the axis it started along, so a frozen header row or label column stays readable |
 | `content_w`, `content_h` | 0, 0 | Runtime 22. Content extent in canvas px on that axis, replacing the `row_h` × rows computation — lets one element wider or taller than the rect (a module-rendered pane picture) scroll over its full extent |
 | `content_w_bind`, `content_h_bind` | — | Runtime 22. The same, read from a published value (a live content size) instead of a fixed number |
-| `rect_alt` | unset | Runtime 25. `[x, y, w, h]`: this region's `rect` while the manifest's `canvas_alt` is the active canvas; unset keeps `rect` on both canvases. Swapped in and out atomically on a canvas switch (`ApplyCanvasVariant`), same as a widget's own `rect_alt` (§3.5) — everything the region's rect drives (clip, scrollbar track, hit-testing, content/max offset, `scroll_follow`, two-axis scroll) recomputes from it; the published `@scroll:<id>` offset is untouched by the swap and simply clamps to whichever rect is active. `repeat_cols` / `repeat_dx` / `repeat_row_dy` on a template inside the region are unaffected — only the viewport moves |
+| `rect_alt` | unset | Runtime 25. `[x, y, w, h]`: this region's `rect` while the manifest's `canvas_alt` (or, runtime 26, `canvas_wide`) is the active canvas; unset keeps `rect` on both canvases. Swapped in and out atomically on a canvas switch (`ApplyCanvasVariant`), same as a widget's own `rect_alt` (§3.5) — everything the region's rect drives (clip, scrollbar track, hit-testing, content/max offset, `scroll_follow`, two-axis scroll) recomputes from it; the published `@scroll:<id>` offset is untouched by the swap and simply clamps to whichever rect is active. `repeat_cols` / `repeat_dx` / `repeat_row_dy` on a template inside the region are unaffected — only the viewport moves |
 
 ```json
 {"id":"mem_ui.skm","rect":[24,132,472,640],"count_bind":"roster.count","row_h":92,
@@ -383,7 +406,7 @@ dragged or selected widget's payload), `"$<name>"` (any published value, e.g. `$
 | Kind | Keys | Real example |
 |---|---|---|
 | `button` | `button` (A B X Y L R ZL ZR Plus Minus DUp DDown DLeft DRight; since runtime 25 also `L3` / `R3` (aliases `StickL` / `StickR`), the virtual stick clicks; a stick shove `LX+`, `LY-`, `RX+`, …; since runtime 15 a two-button chord such as `"L+R"`, all pressed on the same tick; since runtime 20 an arbitrary stick vector or diagonal alias, and chords mixing sticks with buttons — see below), `frames` (4), `repeat`, `counter`, `target`, `modulo`, `delta`, `button_neg` (the same chord syntax), `gap` (18 ticks), `hold_map` | `{"kind":"button","button":"Minus","frames":8}` (HollowKnight) |
-| `page` | `page`, `transition` (slide_up, slide_down, grow, shrink, fade, none), `duration_ms` (≤2000), `easing`, `shadow`, `origin`. Since runtime 17, `page` may be `"@settings"` (the built-in settings page) or `"@back"` (the page shown when `@settings` opened; §3.18) | `{"kind":"page","page":"map","transition":"fade","duration_ms":200,"easing":"ease_in"}` (LinksAwakening) |
+| `page` | `page`, `transition` (slide_up, slide_down, grow, shrink, fade, none), `duration_ms` (≤2000), `easing` (as for `anim`; `back_out` since runtime 27 is clamped here, so the transition reaches its end early and holds, with no overshoot), `shadow`, `origin`. Since runtime 17, `page` may be `"@settings"` (the built-in settings page) or `"@back"` (the page shown when `@settings` opened; §3.18) | `{"kind":"page","page":"map","transition":"fade","duration_ms":200,"easing":"ease_in"}` (LinksAwakening) |
 | `module` | `action` (string passed to the module's `on_action`), `argument`. Since runtime 16, a module that returns false (or throws) **refuses** the action: the `refused` haptic plays and nothing after it runs | `{"kind":"module","action":"calendar_select","argument":"$payload","enabled_bind":"calendar.ready"}` (Persona5Royal) |
 | `flag` / `set_value` | `flag`, `value` (omit to toggle), `cycle` | `{"kind":"flag","flag":"pin_panel"}` (LinksAwakening) |
 | `write` | `point`, `value`, `swap_point` | `{"kind":"write","point":"equip_x","value":"$payload","swap_point":"equip_y"}` (LinksAwakening) |
@@ -392,6 +415,7 @@ dragged or selected widget's payload), `"$<name>"` (any published value, e.g. `$
 | `sequence` | `sequence` (a name in `sequences`) | `{"kind":"sequence","sequence":"hud_on"}` (MetroidDread) |
 | `view_reset` | `view` (widget id) | `{"kind":"view_reset","view":"dread_map"}` (MetroidDread) |
 | `view_zoom_step` | `view` (widget id, like `view_reset`), `factor` (> 1 zooms in, < 1 zooms out; <= 0 or missing refuses the action). Since runtime 25. Steps the view's zoom about its OWN current centre -- the same anchor math a pinch of that size would apply, centred on the view -- clamped to the widget's own zoom limits and, for a map, its follow bounds, or for an image, its `pan_bounds` | `{"kind":"view_zoom_step","view":"sandrock_map","factor":1.25}` (MyTimeAtSandrock) |
+| `restart_module` | none. Since runtime 27. Starts a native module again after it failed, for a "Try again" button on the page a `module_error` page bind shows (§3.8). The action only sets a flag. A restart runs on a later tick when `module_error` is set and no module instance is running, and not while the module host is busy: it waits while the game is inside a guest call, a spy is armed, or the emulator is pausing or resuming, and runs on its own as soon as that ends. A package that installs guest hooks through the mailbox (a load plan) cannot restart its module: the press is dropped with a log line and the error stays until the game is restarted. A restart that runs clears `module_error` and loads the module again. If that works it re-arms the `module_error` bind, decodes a module font that never loaded, and leaves the error page: back to the page that bind switched away from, else the first page. This leave step runs even if the player is no longer on the error page: the runtime switches to that page from whichever page is shown. If it fails again, the error page stays and shows the new `module_error_message`. Does nothing unless the module failed (no module, or a healthy one, drops the press with a log line). At most one restart per 60 ticks; a press inside that gap waits, and nothing restarts without a press. Older runtimes drop the unknown kind, so declare `"min_runtime": 27` | `{"kind":"restart_module"}` (no shipped package yet) |
 | `map_select` | `group`, `value` | No example in a shipped package |
 
 - **Input chords and stick vectors (runtime 20, `mod_input_tokens.h`).** A `button` /
@@ -439,6 +463,14 @@ same keys as a `page` action. A bind fires on the edge into or out of `equals`.
 {"point":"state.mode","equals":0,"when_equal":{"page":"waiting","transition":"fade","duration_ms":250}} // Persona5Royal
 ```
 
+Since runtime 27 a `restart_module` action (§3.7) re-arms a bind on `module_error` after it starts the module again, so the bind fires again if the module fails later.
+
+```json
+{"point":"module_error","equals":1,"when_equal":{"page":"error"}}   // page_binds, runtime 27 (illustrative)
+"actions": {"retry": {"kind":"restart_module"}}
+{"type":"button","rect":[300,400,0,48],"text":"Try again","align":"center","auto_w":true,"pad":18,"on_tap":"retry"} // on the "error" page
+```
+
 ### 3.9 `flags`, `enforce`, `haptics`
 
 ```json
@@ -467,7 +499,7 @@ same keys as a `page` action. A bind fires on the edge into or out of `equals`.
 the data file; a data-file entry with the same `name` replaces the manifest entry. Each entry has
 a `name` and exactly one form. Evaluation checks the forms in this order:
 `any_eq` > `select` > `hold_last_nonzero` > `cmp` > `all_nonzero` / `any_nonzero` > `countdown`
-> `expr` > `terms`.
+> `expr` > `ease` / `pulse` > `terms`.
 
 | Form | Since | Keys | Result |
 |---|---|---|---|
@@ -479,9 +511,11 @@ a `name` and exactly one form. Evaluation checks the forms in this order:
 | all_nonzero / any_nonzero | | list of names | 1 or 0. Fails closed if any source is missing |
 | countdown | 16 | `countdown` (constant or name), `now` (name, default `"@clock.epoch"`) | max(0, target − now); missing when either side is missing |
 | expr | 17 | `expr` (string), `floor` / `round` | The expression's value (below) |
+| ease | 27 | `ease` (source name), `ms` (default 200, 0..60000), `easing` (default `ease_out`), `floor` / `round` | Follows the source; a changed source moves from the value now shown to the new one over `ms`. Missing when the source is missing |
+| pulse | 27 | `pulse` (source name), `ms` (default 200, 0..60000), `from` (default 1000), `peak` (default 1150), `peak_at` (0..1, default 0.4), `easing` (rise only, default `ease_out`), `floor` / `round` | `from` at rest; a changed source plays `from` to `peak` and back. Publishes `from` while the source is missing |
 
-An older runtime ignores `countdown` and `expr`; such an entry then has no form and publishes
-`add` (default 0). Declare the matching `min_runtime`.
+An older runtime ignores `countdown`, `expr`, `ease` and `pulse`; such an entry then has no form and publishes
+`add` (default 0). Declare the matching `min_runtime` (27 for `ease` and `pulse`).
 
 **`expr` (runtime 17, `mod_expr.cpp`).** The expression is compiled once at load.
 
@@ -516,9 +550,41 @@ An older runtime ignores `countdown` and `expr`; such an entry then has no form 
 {"name":"boot_timer","countdown":300,"now":"@game.seconds"}                        // runtime 16
 {"name":"hp_pct","expr":"hp * 100 / max(hp_max, 1)","floor":true}                 // runtime 17
 {"name":"night","expr":"@clock.hour >= 19 || @clock.hour < 6"}                    // runtime 17
+{"name":"hp.eased","ease":"hp","ms":280,"easing":"ease_out"}                       // runtime 27
+{"name":"coins.shown","ease":"coins","ms":400,"easing":"ease_in_out","round":true} // runtime 27
+{"name":"count.pop","pulse":"count","ms":200,"from":1000,"peak":1150,"peak_at":0.4} // runtime 27
 ```
 
-The runtime 16 and 17 lines are illustrations, not from a shipped package.
+The runtime 16, 17 and 27 lines are illustrations, not from a shipped package.
+
+**`ease` and `pulse` (runtime 27, `mod_ease.h`).** Both follow a source value in real time (the
+steady clock, read when the entry is evaluated), so a move lasts `ms` whatever the frame rate.
+
+- **`ease`.** The first time the source is read, the entry publishes it as it is, with no motion.
+  When the source later changes, the entry moves from the value it is showing now to the new
+  value over `ms`, along `easing` (`linear`, `ease_in`, `ease_out`, `ease_in_out`, `back_out`).
+  If the source changes again during a move, the new move starts from the value on screen, not
+  from the old target. When the source is missing the entry is missing; when it comes back, that
+  is a first sight again and the value jumps. `ms` 0 never moves. `floor` / `round` apply to the
+  published value, not to the motion: use `"round": true` for a counting number.
+- **`pulse`.** At rest the entry publishes `from`. First sight of the source does not pulse. When
+  the source changes, the value goes from `from` to `peak` over the first `peak_at` of `ms`
+  (along `easing`; with `back_out` the value passes `peak` and comes back), then back to `from` over the rest (`ease_in_out`), and rests. A change during
+  a pulse plays it again from rest. While the source is missing the entry publishes `from`. The
+  defaults suit a `scale_bind` pop (1000 = 1x, peak 1.15x, §3.15).
+- **Numbers.** A non-numeric `ms`, `from`, `peak` or `peak_at` falls back to its default.
+- **What is published.** Like other derived values, an eased value is published as a float
+  (exact) and as an integer (truncated). A **bar** whose `bind` names an `ease` or `pulse` entry
+  fills from the float form, so it moves by fractions of a unit (fill px = width × value / max,
+  truncated to whole pixels, as before). Any other bar, and every other widget, reads the integer
+  as before: a value widget shows the integer, so use `round`.
+- **Redraw.** While any `ease` or `pulse` entry is moving, the page counts as animating, like a
+  group slide: it republishes at `anim_hz`, and stops (cost 0) once every entry has settled. The
+  settled value is published once. Only the widgets that read the eased value are redrawn, but
+  the page republishes at `anim_hz` while any entry moves, even one that nothing on screen reads:
+  remove `ease` and `pulse` entries no widget uses.
+- **Volatile.** An entry is re-evaluated in the post-tap pass only when its source is.
+- **Both keys.** An entry with both `ease` and `pulse` is an `ease` entry.
 
 ### 3.11 Image, font and data sources
 
@@ -699,6 +765,12 @@ own `open_icon`, `collected_icon`, `collectible` or `structural` still wins.
 | `player_blink_period`, `player_blink_low` | 48, 0.55 | The atlas player marker's pulse |
 | `pin_outer`, `pin_inner`, `pin_core` | 22, 18, 8 | The fallback player pin (no atlas cell): two diamonds of these radii and a square core, px (0–256) |
 
+**Map tint (runtime 27).** Since runtime 27, on a map widget, `tint`, `tint_bind` and `tint_colors`
+multiply the base picture only (the area image, including its turned and cross-faded forms). Markers, pins, labels,
+overlays and the live marker are not tinted. The tint's alpha scales the base picture's opacity.
+A time-of-day colour on the map is one `tint_bind` on a clock-derived index. An older runtime
+leaves the map untinted, a cosmetic fallback (§6). See §3.14 for the keys, §3.15 for `tint_blend`.
+
 ### 3.13 Gestures: swipes, hold and drag (runtimes 14–16)
 
 **Swipes** (`mod_input_swipe.h`). A widget with `on_swipe_left` / `on_swipe_right` (runtime 14)
@@ -780,6 +852,38 @@ being published before the taps (§3.3), an `enabled_bind` can judge a drop befo
 The second label's `bind_text` might hold `"Bring {c:#FFFF4040}3 apples{/c} home"`. The last two
 examples (runtime 22) are illustrative; no shipped package uses `slant_deg` / `italic` yet.
 
+**Text scale (runtime 27).** A label, value or button caption can take `scale_bind` and `pivot`, the
+same two keys an image uses since runtime 16 (§3.15). `scale_bind` names a point whose value is the
+scale × 1000: 1000 is the normal size, 1500 is one and a half times, 0 draws nothing. The value is
+clamped to 0–16000 (0× to 16×). A missing point is 1000, so the text draws as if the key were
+absent. `pivot` is the point the text grows and shrinks about, in pixels from the rect's top-left
+corner. Without it the pivot is the middle of the drawn text: horizontally the middle of the
+measured line (for a left-aligned widget that is x plus half the width, for a centred one x, for a
+right-aligned one x minus half the width), vertically the middle of the line box; a multi-line
+label uses the middle of the whole block.
+
+- Every glyph is drawn larger or smaller from the same font picture, so scaled text stays crisp
+  and no offscreen buffer is used. The distance between glyphs, the outline ring, the rise,
+  inline icons and the built-in font's cells scale with it.
+- Layout does not change: wrapping, alignment, `fit_text` and the measured width are worked out
+  at the normal size, then the result is scaled about the pivot. Neighbouring widgets do not move.
+- The redrawn area covers the larger of the scaled and the normal size, so shrinking still
+  clears the old pixels. Taps keep the normal rect: a button popped to 1.5× is still pressed
+  inside its own rect. A single `{i}` in `scale_bind` expands as in other binds.
+- **Cost when unused.** A widget without `scale_bind` pays one empty check per draw; the glyph
+  loop is unchanged at scale 1.
+- **`min_runtime`.** An older runtime ignores `scale_bind` and `pivot` on text, so it draws at its
+  normal size. That is a cosmetic fallback, so a package may leave it to degrade (§6). A `pulse`
+  value (§3.10) that also drives an image `scale_bind` needs `min_runtime` 27: an older runtime
+  reads the pulse entry as 0 (no form, `add` default 0), and an image at scale 0 draws nothing.
+
+```json
+{"type":"value","rect":[40,20,120,24],"bind":"coins.shown","group":true,"scale_bind":"coins.pop"}
+```
+
+This line is an illustration, not from a shipped package. Pair `scale_bind` with a derived
+`pulse` value (§3.10) for a label that pops.
+
 **Paged font atlases (runtime 17, `mod_font_pages.cpp`).** With `{p}` in `font_atlas` and
 `font_page_h` > 0, the atlas is split into pages of `font_page_h` rows. Glyph y counts down
 through the pages stacked top to bottom (page = y / `font_page_h`), so a module's `decode_font`
@@ -797,6 +901,21 @@ still reports y in the virtual stacked atlas.
 "font":"module:game_font_metrics","font_atlas":"module:game_font_page_{p}","font_page_h":1024
 ```
 
+**Text colour (runtime 27).** Since runtime 27, a label, value or button can take `tint`, `tint_bind` and
+`tint_colors`, the same three keys image and pips use since runtime 16 (§3.15). The tint replaces
+`color` as the colour of the text. `tint_bind` names a point, and its value picks an entry of
+`tint_colors` (0 is the first). When the value is missing, negative or past the end of the list,
+the text uses `tint` if the widget has one, otherwise `color`.
+
+- Colour markup spans (`{c:#AARRGGBB}`, above) still override the tint for their own characters.
+- A button's frame or pill border keeps `color`; only its caption is tinted. The outline colour
+  of a text widget is unchanged. An `outline_copy` widget that declares a tint is drawn in the
+  tint: the tint replaces `color` on whatever widget declares it.
+- **Cost when unused.** A widget without these keys pays one empty check per draw
+  (`tint_colors`).
+- **`min_runtime`.** An older runtime ignores them on text, which is drawn in `color`. That is a
+  cosmetic fallback, so a package may leave it to degrade (§6).
+
 ### 3.15 Images, bars and views (runtimes 15–16, 21)
 
 All keys are optional; without them a widget draws exactly as before.
@@ -805,11 +924,12 @@ All keys are optional; without them a widget draws exactly as before.
 |---|---|---|---|---|---|
 | `rotate` | degrees | 0 | 16 | image | Fixed rotation, clockwise, about `pivot` |
 | `rotate_bind` | name | — | 16 | image | Degrees added to `rotate` (missing = 0) |
-| `scale_bind` | name | — | 16 | image | Scale × 1000 (1000 = 1×), about `pivot`, clamped to 0–16×; missing = 1× |
-| `pivot` | `[x, y]` px | rect centre | 16 | image | Rotate and scale centre, from the rect's top-left |
-| `tint` | colour | unset | 16 | image, pips, bar `image` | Multiplies the texels. Replaces `color` as an image's tint and as the lit pips' colour (unlit pips still use `bg`); tints a bar's `image` (default white) |
+| `scale_bind` | name | — | 16 | image; label, value, button text (27, §3.14) | Scale × 1000 (1000 = 1×), about `pivot`, clamped to 0–16×; missing = 1× |
+| `pivot` | `[x, y]` px | rect centre (text: middle of the drawn text) | 16 | image; label, value, button text (27) | Rotate and scale centre, from the rect's top-left |
+| `tint` | colour | unset | 16 | image, pips, bar `image`; label, value, button text and map base picture (27, §3.14, §3.12) | Multiplies the texels. Replaces `color` as an image's tint and as the lit pips' colour (unlit pips still use `bg`); tints a bar's `image` (default white) |
 | `tint_bind` | name | — | 16 | same | Index into `tint_colors`; out of range or missing falls back to `tint`, then `color` |
 | `tint_colors` | colour array | `[]` | 16 | same | The colours `tint_bind` picks from |
+| `tint_blend` | bool | false | 27 | any widget with `tint_colors` | A fractional bound value blends between its two neighbouring colours (see below) |
 | `fill` | `"stretch"` / `"tile"` / `"slice"` | `"stretch"` | 16 | image, bar `image` | `tile` repeats the source region at its own pixel size from the top-left, clipped; `slice` is a 9-slice |
 | `slice` | `[l, t, r, b]` source px | `[0,0,0,0]` | 16 | same | 9-slice insets. Corners keep their size and shrink in proportion when the rect is smaller than two corners |
 | `fill_dir` | `"right"` / `"left"` / `"up"` / `"down"` | `"right"` | 16 | bar | The side the bar fills from |
@@ -828,6 +948,19 @@ All keys are optional; without them a widget draws exactly as before.
   `view_reset_bind` changes. A map widget uses `view_rect_*_bind` instead (§3.12).
 - **Rendering path.** Image, pips, bar and chart always draw on the CPU canvas, also with
   `gpu_composite`, so these keys need no fallback.
+- **`tint_blend` (runtime 27).** With `tint_blend: true` (any widget with `tint_colors`: image,
+  pips, bar, label, value, button, map), a fractional bound value blends between its two
+  neighbouring colours: 1.5 is the middle of `tint_colors[1]` and `tint_colors[2]`. Each channel,
+  alpha included, is mixed separately and rounded to the nearest whole value. The float form of
+  the point is read first, so an eased value (§3.10) keeps its fraction. Values from -1 up to the
+  last index plus 1 are clamped to the first or last colour; with four colours (last index 3),
+  -1 to 0 is `tint_colors[0]` and 3 to 4 is `tint_colors[3]`, so an overshooting eased bind such
+  as `back_out` keeps the end colour. A value below -1 or above the last index plus 1 uses the
+  usual fallback (`tint`, then `color`). Without `tint_blend` the
+  bound value is truncated to a whole index, so 1.7 picks `tint_colors[1]`. An older runtime
+  ignores the key and picks whole entries, a cosmetic fallback (§6).
+- **CPU and GPU.** A translucent tint can differ slightly between the CPU and the GPU path during a
+  cross-fade; an opaque tint matches exactly.
 
 ```json
 {"type":"image","rect":[100,40,8,60],"src":"file:hand.png","rotate_bind":"clock_deg","pivot":[4,56]}
@@ -841,6 +974,13 @@ All keys are optional; without them a widget draws exactly as before.
 ```
 
 The last example (`pan_bounds`, runtime 21) is illustrative; no shipped package uses it yet.
+
+Text and map tint, and `tint_blend` (runtime 27, illustrative; no shipped package uses them yet):
+
+```json
+{"type":"label","rect":[40,60,200,20],"text":"Low!","tint_bind":"hp.state","tint_colors":["#FFFFFFFF","#FFFF4040"]}
+{"type":"map","rect":[0,0,640,480],"area":"overworld","tint_bind":"tod.f","tint_blend":true,"tint_colors":["#FF8090C0","#FFFFFFFF","#FFFFC890","#FF6070A0"]}
+```
 
 A `pan_zoom` widget's view, as drawn, is also published every tick as `@view_zoom:<id>` /
 `@view_pan_x:<id>` / `@view_pan_y:<id>` (runtime 22, §3.3), next to `view_custom:<id>`, and a
@@ -1002,6 +1142,8 @@ is not read. A point without an address source is **dropped silently**.
 | Unknown transition, easing, haptic or anim `from` | Falls back, with a warning |
 | Wrong JSON type for a typed key (e.g. `"pad":"3"`, `"hide_eq":"1"`, a sequence without `steps`) | The parser throws, and **the whole package is rejected** with "DSMod: ignoring invalid package …". Discovery moves on to the next folder |
 | JSON syntax error | The folder is skipped; the error is logged |
+| `package.json` or `manifest.json` over 4 MiB (4 194 304 bytes), or over 8 MiB when `min_runtime` (the larger of `manifest.json` and `package.json`) is 27 or more | The Android installer refuses the archive. A package installed another way is not read: it does not load, and only the log says why. `tools/build_dualscreen_package.py` and `tools/compact_zip.py` refuse it, measuring the manifest in the compact form a release archive ships. A file over 4 MiB also needs `"min_runtime": 27` in `package.json` itself, which an older installer reads; the builder writes the larger `min_runtime` there |
+| Per-build data file (`<BUILD16>.json`, `data.json`) over 4 MiB (8 MiB with `min_runtime` 27) | Not read: the package loads without points. `tools/build_dualscreen_package.py` and `tools/compact_zip.py` refuse it |
 | Malformed data file | Skipped. The package loads without points |
 | `min_runtime` newer than the runtime | The "UPDATE EDEN DUO" page is shown, and scanning stops |
 
@@ -1034,6 +1176,8 @@ package format:
 | 23 | `sysfont:` source: the console's shared system fonts as TrueType bytes, real firmware only (empty otherwise), for Korean / Chinese text a game takes from the firmware; a module's `read_romfs` reads it |
 | 24 | The module texture readback extension (with its render-target / sRGB / UNORM / redrawn selector flags) and the manifest's `module.texture_readback` (MODULE_GUIDE §2.7); map overlay `mask_bind` |
 | 25 | Pane geometry: `@screen.pane_w` / `pane_h` / `orientation` / `mode`, published for a package that names them and answered to a module's `get_i64` / `get_text` regardless (same rule as `@device.*` / `@perf.*`). Optional alternate canvas `canvas_alt` (`{"w","h","when"}`) plus per-widget and per-scroll-region `rect_alt` and per-widget `wrap_width_alt` (a label's `wrap_width` swapped alongside `rect_alt`), the runtime switching canvases by aspect fit, debounced, with module state and the current page preserved. Virtual button tokens `L3` / `R3` (aliases `StickL` / `StickR`) for a `button` action. The `view_zoom_step` action: a generic map/image `pan_zoom` +/- zoom step about the view's own current centre, clamped to its zoom limits and follow/pan bounds, like a pinch of that size. A `pan_zoom` gesture's own live finger, read-only: `@view_touch_x:<id>` / `@view_touch_y:<id>` (canvas px, absent with no finger down) and `@view_touch_down:<id>` (1/0, always answered), next to `@view_zoom`/`@view_pan_x`/`@view_pan_y`. Module ABI 1 unchanged Image widget `src_hold: false` opts out of the last-known-good picture hold and cross-fade. Map overlays hold their last picture/mask while a replacement decodes; overlay `src_hold: false` opts out. |
+| 26 | Wide alternate canvas `canvas_wide` (`{"w","h"}`) with the existing `rect_alt` / `wrap_width_alt`, chosen only on panes clearly wider than the default canvas (strictly wider and above the geometric mean of both aspects; portrait and square panes never); `canvas_alt` `"when": "wide"` accepted as an alias. Host value `@screen.canvas_alt` (the committed alternate choice). The built-in settings page lays out on the active canvas (its rects swap; its text scale stays the default canvas's). Module ABI 1 unchanged |
+| 27 | Derived `ease` and `pulse` (§3.10), a bar bound to one fills from its float value, and the `back_out` easing (also in page transitions and clipped group slides, where it never overshoots the box). `tint` / `tint_bind` / `tint_colors` on label, value and button text (§3.14) and on a map's base picture (§3.12), and `tint_blend` for any widget with `tint_colors` (§3.15). Text `scale_bind` / `pivot` on label, value and button text (§3.14). The `restart_module` action (§3.7): a failed native module starts again from a button on the error page; refused when the package's guest hooks are installed, which needs a game restart. Page `anim_groups` (shared anims by box), anim `dist`, and anim `box_alt` (the group box on the alternate canvas). Package metadata (`package.json`, `manifest.json`, data json) up to 8 MiB; a file over 4 MiB needs `min_runtime` 27 or higher (§5). Module ABI 1 unchanged |
 
 Runtimes 14 and 15 were first released together, so the outline, rise and chord keys, whose exact
 version the source does not record, are listed under 15.
@@ -1066,6 +1210,16 @@ Platinum BD/SP (approximately 3.435 MB per manifest), so an older host cannot si
 helper. Runtime 19 consistently bounds `package.json`, `manifest.json` and companion
 JSON metadata at 4 MiB and checks exact reads. Actual load-plan JSON remains 1 MiB; native
 libraries remain 64 MiB. These are per-file limits, not a total module heap quota.
+
+Runtime 27 raises the metadata bound to 8 MiB for a package that declares `min_runtime` 27 or
+higher (the larger of `manifest.json` and `package.json`); for any other package it stays 4 MiB.
+The runtime applies this to `package.json`, `manifest.json` and the per-build data file, after the
+`min_runtime` gate, so a package for a newer runtime still gets its update page. The Android
+installer applies it to `package.json` and `manifest.json` only. Plans stay 1 MiB, native
+libraries 64 MiB. An older runtime (26 or earlier) reads `manifest.json` and `package.json` with
+its 4 MiB bound before it reads `min_runtime`: a larger file is skipped with a log line and no
+update page. Its installer still reads `min_runtime` from `package.json` and refuses the package
+as needing runtime 27, so declare it in `package.json` when a file is over 4 MiB.
 
 Reload validates a temporary replacement and package minimum before shutting down the active
 module. Invalid replacements preserve the current manifest. This does not replace game-build,

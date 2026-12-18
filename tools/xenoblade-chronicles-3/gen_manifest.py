@@ -1476,6 +1476,10 @@ def dump(m):
     return "\n".join(lines) + "\n"
 
 
+import sys as _sys
+_sys.path.insert(0, str(ROOT / "tools" / "wide_layout"))
+from add_wide_layout import apply_wide_layout
+manifest = apply_wide_layout("XenobladeChronicles3", manifest)
 OUT.write_text(dump(manifest))
 json.loads(OUT.read_text())
 print("ok")

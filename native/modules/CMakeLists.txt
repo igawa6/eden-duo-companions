@@ -2179,3 +2179,77 @@ if(BUILD_TESTING AND NOT ANDROID)
         INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder"
         COMPILE_OPTIONS -Wall -Wextra -Werror)
 endif()
+
+# Sonic Racing CrossWorlds update 2.00 (main D2B8094093CE27AE8C624765C054360F): race standings with the racers' portraits,
+# the course map traced from where the racers drive, position, lap and time, and key art on the menu pages. The race is read
+# through the engine's own reflection (GUObjectArray and FNamePool at fixed places in main for this build; fields by name).
+# Pictures come from the player's own paks (UE pak v11, AES-256 via tiny-AES, Oodle via the vendored ooz, BC7 via bcdec);
+# text uses the console's shared font through stb_truetype. The pak key is read from the running game; none is stored.
+# (tiny-AES is the same copy dsmod-sz vendors; built without warnings, as set above)
+dsmod_add_module(dsmod-crossworlds EXCLUDE_FROM_ALL
+    TITLE 01006E001823C000
+    SOURCES 01006E001823C000.cpp cw_assets.h third_party/tiny_aes/aes.c ${DQ3_OOZ_SOURCES}
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions)
+# the module's own code with every warning an error, as the other modules; ooz and tiny-AES build as they are
+set_source_files_properties(01006E001823C000.cpp PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Werror")
+
+# --- Dragon Quest Builders (dsmod-dqb1) ---
+# Stats, worn gear, carried and stored items and position from the player's data, reached by a fixed pointer in main. Item
+# names are copied from the game's own text table in memory; none are shipped. Reads only. Game 1.0.0 and 1.0.1, which are
+# the same program (build 93A84D948C179001...).
+set(DQB1_MODULE_SOURCES
+    010008900705C000.cpp
+    dqb1_items.inc
+    dqb1_map.cpp
+    dqb1_map.h
+    dqb1_names.cpp
+    dqb1_names.h
+    dqb1_reader.cpp
+    dqb1_reader.h)
+dsmod_add_module(dsmod-dqb1 EXCLUDE_FROM_ALL
+    TITLE 010008900705C000
+    SOURCES ${DQB1_MODULE_SOURCES}
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions)
+target_compile_options(dsmod-dqb1 PRIVATE -Wall -Wextra -Werror)
+if(BUILD_TESTING AND NOT ANDROID)
+    # the whole module on a made-up game in memory; no game data
+    dsmod_add_test(dsmod-dqb1-reader KEEP_ASSERTS SOURCES dqb1_reader_test.cpp ${DQB1_MODULE_SOURCES})
+endif()
+if(BUILD_TESTING AND NOT ANDROID AND Python3_Interpreter_FOUND)
+    # the committed tables and manifest are what tools/dragon-quest-builders makes
+    add_test(NAME dsmod-dqb1-items
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/dragon-quest-builders/gen_items.py" --check)
+    add_test(NAME dsmod-dqb1-manifest
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/dragon-quest-builders/gen_manifest.py" --check)
+endif()
+# --- end dsmod-dqb1 ---
+
+# --- Dragon Quest Builders 2 (dsmod-dqb2) ---
+# Stats, worn gear, items, island map and time of day from the player's data, found through main's writable data and accepted
+# only when every field behind it is in range. The map is drawn by the module from the game's own explored squares. Item
+# names are copied from the game's own text table in memory; none are shipped. Reads only. Game 1.7.3 (build
+# 4F3D7E03666AF9B8...).
+set(DQB2_MODULE_SOURCES
+    010042000A986000.cpp
+    dqb2_items.inc
+    dqb2_map.cpp
+    dqb2_map.h
+    dqb2_names.cpp
+    dqb2_names.h
+    dqb2_reader.cpp
+    dqb2_reader.h)
+dsmod_add_module(dsmod-dqb2 EXCLUDE_FROM_ALL
+    TITLE 010042000A986000
+    SOURCES ${DQB2_MODULE_SOURCES}
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions)
+target_compile_options(dsmod-dqb2 PRIVATE -Wall -Wextra -Werror)
+if(BUILD_TESTING AND NOT ANDROID)
+    # the whole module on a made-up game in memory; no game data
+    dsmod_add_test(dsmod-dqb2-reader KEEP_ASSERTS SOURCES dqb2_reader_test.cpp ${DQB2_MODULE_SOURCES})
+endif()
+if(BUILD_TESTING AND NOT ANDROID AND Python3_Interpreter_FOUND)
+    # the committed manifest is what tools/dragon-quest-builders-2/gen_manifest.py makes
+    add_test(NAME dsmod-dqb2-manifest
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/dragon-quest-builders-2/gen_manifest.py" --check)
+endif()
+# --- end dsmod-dqb2 ---

@@ -3,7 +3,7 @@
  "type": "dual-screen-mod",
  "title_id": "01008DB008C2C000",
  "name": "Pokemon Shield dual screen",
- "version": "1.0.2",
+ "version": "1.0.3",
  "requires_module": true,
  "min_runtime": 22,
  "module": {

@@ -1,6 +1,6 @@
 # Pokémon Mystery Dungeon: Rescue Team DX: Explorer's Journal
 
-Companion 1.0.1 for Pokémon Mystery Dungeon: Rescue Team DX (`01003D200BAA2000`), game versions 1.0.0 to 1.0.2
+Companion 1.0.2 for Pokémon Mystery Dungeon: Rescue Team DX (`01003D200BAA2000`), game versions 1.0.0 to 1.0.2
 (builds `CA19D0695861144B8A0FD0C438264A76`, `9DDA1EFEEF70DE46821AEA8429CA22CF` and `3AB632DEE82D59448599B2291F30994A`).
 Requires Eden Duo 1.1.0 or newer (runtime 18), or Peanuts Native. Read-only: it reads the running game and never
 changes it.

@@ -2,7 +2,7 @@
 
 Title `01007EF00011E000`, game versions 1.6.0 (`8E9978D50BDD20B4…`) and 1.9.0
 (`CD57B23FA4BBAD65…`), with or without the DLC.
-Companion 1.1.0 for Eden Duo 1.3.2 (runtime 22) or newer.
+Companion 1.1.1 for Eden Duo 1.3.2 (runtime 22) or newer.
 
 The Sheikah Slate moves to the second screen: equip, eat, plan and travel without opening the
 pause menu.
@@ -64,7 +64,7 @@ Package:
 
 ```sh
 tools/build_dualscreen_package.py --package packages/BreathOfTheWild --output dist \
-    --version 1.1.0 --min-runtime 22 \
+    --version 1.1.1 --min-runtime 22 \
     --module linux-x86_64=build-botw/linux-x86_64/01007EF00011E000.so \
     --module android-arm64-v8a=build-botw/android-arm64-v8a/01007EF00011E000.so \
     --build-id 8E9978D50BDD20B4C8395A106C27FFDE00000000000000000000000000000000 \
@@ -73,8 +73,8 @@ tools/compact_zip.py dist/01007EF00011E000.dsmod.zip
 ```
 
 With the byte-identical modules this reproduces the published
-`01007EF00011E000-BreathOfTheWild-1.1.0.dsmod.zip`
-(sha256 `d15996f09ea850fe406d94545d530c61b6bc66680b36efe96578d13367ff998b`).
+`01007EF00011E000-BreathOfTheWild-1.1.1.dsmod.zip`
+(sha256 `7cacdc918c6642750814359b299121c1f11503a3692b8e02768804f850fe35a7`).
 
 The manifest and the code-drawn assets are committed as package source. The scripts that first
 generated them worked on local research data and game files, so they are not part of this

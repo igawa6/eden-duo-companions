@@ -30,7 +30,10 @@ def build() -> dict:
     libs=ui.get("module",{}).get("libraries")
     if libs!={}:
         raise ValueError("Source must not pin old prebuilt native modules")
-    return ui
+    import sys
+    sys.path.insert(0,str(ROOT/"tools/wide_layout"))
+    from add_wide_layout import apply_wide_layout
+    return apply_wide_layout("Persona3Portable",ui)
 
 
 def main() -> None:
