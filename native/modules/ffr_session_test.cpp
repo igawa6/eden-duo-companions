@@ -735,8 +735,36 @@ void SessionChecks() {
     assert(on_capture > 0 && lt_town.frame.loot.size() == on_capture);
     assert(lt_pins(lt_with(lt_town, 0, 0)).empty() && lt_pins(lt_with(lt_town, 1, 0)).size() == on_capture);
     assert(OnAction(&lt_town, "mark", kMaxMarks) == EDEN_DSMOD_TRUE);
-    assert(lt_with(lt_town, 1, 0).texts["ffr.map.card_src"] == "module:ffr:loot:C?:1:0:1:Ether");
+    assert(lt_with(lt_town, 1, 0).texts["ffr.map.card_src"] == "module:ffr:loot:CN:1:0:1:Ether");
     assert(lt_with(lt_town, 0, 0).ints["ffr.map.card"] == 0 && !lt_town.loot);  // (hidden again: its card closes)
+    // its chests opened, as the save keeps their boxes (their save map, their table ID): two Ethers alike count once both are open;
+    // shown greyed with the spoiler off; a chest the treasure table does not hold stays unknown
+    {
+        const ffr::FloorCollectible& ether = ffr::kFloorCollectibles[0];
+        std::vector<const ffr::FloorCollectible*> alike;
+        for (const auto& f : ffr::kFloorCollectibles)
+            if (f.chest.id >= 0 && f.chest.map == ether.chest.map && std::strcmp(f.item.name, ether.item.name) == 0 && f.item.amount == ether.item.amount) alike.push_back(&f);
+        assert(ether.chest.id >= 0 && alike.size() == 2 && std::strcmp(alike[1]->capture, ether.capture) == 0);
+        assert(FloorGot(lt_town.state.collected, ether) == 0);
+        lt_town.state.collected.chests = {ffr::WorldCollection::ChestKey(ether.chest.map, ether.chest.id)};
+        assert(lt_town.state.collected.ChestOpen(ether.chest.map, ether.chest.id) && FloorGot(lt_town.state.collected, ether) == 0);
+        assert(lt_pins(lt_with(lt_town, 0, 0)).empty());
+        lt_town.state.collected.chests.push_back(ffr::WorldCollection::ChestKey(alike[1]->chest.map, alike[1]->chest.id));
+        std::sort(lt_town.state.collected.chests.begin(), lt_town.state.collected.chests.end());
+        assert(FloorGot(lt_town.state.collected, ether) == 1 && FloorGot(lt_town.state.collected, *alike[1]) == 1);
+        assert(lt_pins(lt_with(lt_town, 0, 0)).size() == 2);
+        assert(OnAction(&lt_town, "mark", kMaxMarks) == EDEN_DSMOD_TRUE);
+        assert(lt_with(lt_town, 0, 0).texts["ffr.map.card_src"] == "module:ffr:loot:CC:1:0:1:Ether");
+        assert(OnAction(&lt_town, "mark", kMaxMarks) == EDEN_DSMOD_TRUE && !lt_town.loot);
+        lt_town.state.collected.chests.clear();
+        size_t mapped = 0, none = 0;
+        for (const auto& f : ffr::kFloorCollectibles)
+            if (f.item.kind == ffr::kTreasureChests) {
+                if (f.chest.id >= 0) ++mapped;
+                else ++none, assert(FloorGot(lt_town.state.collected, f) == -1);
+            } else assert(f.chest.id < 0);
+        assert(mapped == 221 && none == 8);
+    }
 
     // Search: what the map shows, no more. Its words: case, apostrophes and punctuation aside; every word of the query found, the
     // name itself first, then names starting with it, holding it, the rest
@@ -862,7 +890,7 @@ void SessionChecks() {
         const SearchHit pick = *ether;
         assert(SearchFocus(&lt_town, pick) && !lt_town.world_view && lt_town.loot == pick.item && lt_town.focus_kind == 0 && lt_town.reset == 0);
         auto ts = lt_with(lt_town, 1, 0);
-        assert(ts.ints["ffr.map.town_reset"] == 1 && ts.ints["ffr.map.card"] == 1 && ts.texts["ffr.map.card_src"] == "module:ffr:loot:C?:1:0:1:Ether");
+        assert(ts.ints["ffr.map.town_reset"] == 1 && ts.ints["ffr.map.card"] == 1 && ts.texts["ffr.map.card_src"] == "module:ffr:loot:CN:1:0:1:Ether");
         assert(OnAction(&lt_town, "scope", 1) == EDEN_DSMOD_TRUE && lt_town.focus_kind == -1);
     }
 

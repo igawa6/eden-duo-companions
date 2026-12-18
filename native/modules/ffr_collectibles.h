@@ -40,12 +40,19 @@ struct Collectible {
     uint16_t save_id = 0;     // the world pickup's actor id, or the radar treasure's completion flag: its collected state
 };
 
+// A chest of the game's treasure table (MAP_GIMMICK_TREASURE_BOX_DATA): the save map that keeps its box (not always the map it lies
+// on) and its ID there, the box's id in the save; id -1: none (a chest the table does not hold)
+struct ChestRef {
+    int map = 0, id = -1;
+};
+
 // A pickup in a town or dungeon: the map and the capture (one floor's picture) it lies on
 struct FloorCollectible {
     int map_id;
     const char* capture;
     Collectible item;
     int shard_index = -1;  // a Tablet Shard: its index among the 99 (the same shard can lie on several story variants of a map)
+    ChestRef chest{};
 };
 
 // Each Tablet Shard on the world map, by its area's entrance: the shard's own floor, and its pickup's id on that floor's save map
