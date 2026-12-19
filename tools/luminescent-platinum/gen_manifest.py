@@ -60,6 +60,10 @@ START_ANIM_MS = 450  # start screen: silhouettes cross-fade to colour once
 # manifest gates every channel with the Animations setting (lp.an.* = the pose, or the rest value when off)
 # and binds it to the sprite. Channels: x / y offset px, r degrees, s scale x1000, a fade (a tint index).
 ANIM_FLAG = "lp_anim"
+# The "Run during the battle intro" setting (off by default): it changes the game's own speed, so it is
+# opt-in. The module cannot read flags (runtime 18 runs it before they are published), so the manifest
+# gates the early Run button with it: off, the module never receives "runearly" (early_run_button).
+FAST_RUN_FLAG = "lp_intro_run"
 ANIM_REST = {"x": 0, "y": 0, "r": 0, "s": 1000, "a": 0}
 ANIM_FADE_STEPS = 8  # lp_anim::FadeSteps: opaque .. a third
 ANIM_FADE = ["#%02XFFFFFF" % round(255 - k * (255 - 0x55) / ANIM_FADE_STEPS) for k in range(ANIM_FADE_STEPS + 1)]
@@ -772,8 +776,26 @@ def battle_dims():
 
 
 BATTLE_DIM_DERIVED = [
+    # early Run: tappable during the battle's intro, bracketed once armed (early_run_button); only
+    # with its setting on
+    {"name": "lp.bt.run.tap",
+     "expr": f"@flag:{FAST_RUN_FLAG} == 1 && (lp.bt.run.early == 1 || lp.bt.run.armed == 1)"},
     {"name": "lp.bt.overlay.dim", "expr": "lp.bt.bagwin == 1 || lp.bt.sw.on == 1"},
     {"name": "lp.bt.busy.dim", "expr": "lp.bt.input != 1 && lp.bt.menu.opening != 1 && lp.bt.bagwin != 1 && lp.bt.sw.on != 1"}]
+
+
+def early_run_button():
+    """Run during the battle's intro, before the game opens its first command menu: the Run button
+    in both layouts (pane shown: the stack's last slot; hidden: the centred one), drawn over the
+    dims and the busy veil. A tap arms it (the module runs the game at full speed and drives Run as
+    soon as the menu opens); the brackets show it is armed, and a second tap cancels it."""
+    out = []
+    for layout, r, scale, min_scale in (
+            ("lp.cfg.pane", [CMD_X[3], CMD_Y0 + 3 * (CMD_H + CMD_GAP), CMD_W, CMD_H], 8, 6),
+            ("!lp.cfg.pane", HIDDEN_RUN, 9, 5)):
+        button = command_button(r, 4, "cmd_run", scale, "cmd_run_early", min_scale=min_scale)
+        out += gated_group(gated_group(button, "lp.bt.run.tap") + brackets(r, "lp.bt.run.armed"), layout)
+    return out
 
 
 def busy_veil(x0=0):
@@ -2670,6 +2692,7 @@ def page_battle():
     w += battle_dims()
     w += gated_group(busy_veil(24 + STRIP_W), "lp.cfg.pane_card")
     w += gated_group(busy_veil(0), "!lp.cfg.pane_card")
+    w += early_run_button()
     w += pane
     w += gated_group(safari_ball_window(0, SAFARI_WIN_Y), "lp.bt.safari")
     # the type chart shortcut, left of the X Poké Ball button (same body, same row)
@@ -2854,6 +2877,8 @@ def actions():
         "cmd_pokemon": {"kind": "module", "action": "command", "argument": 1, "enabled_bind": "lp.bt.input"},
         "cmd_bag": {"kind": "module", "action": "command", "argument": 2, "enabled_bind": "lp.bt.input"},
         "cmd_run": {"kind": "module", "action": "command", "argument": 3, "enabled_bind": "lp.bt.input"},
+        # Run armed during the battle's intro (module StepEarlyRun); a second tap cancels it
+        "cmd_run_early": {"kind": "module", "action": "runearly", "argument": 0, "enabled_bind": "lp.bt.run.tap"},
         "cmd_ball": {"kind": "module", "action": "ballkey", "argument": 0, "enabled_bind": "lp.bt.input"},
         # Safari (companions #10 fix (b)): Ball/Bait/Mud/Run are absolute action indices 5..8, all
         # plain single-select commands (none opens a sub-list the way Fight does), so they drive
@@ -2934,7 +2959,7 @@ def actions():
     # (haptics.refused); a hold is "heavy" and a swipe "light" (the runtime's own kinds).
     click = ["go_moves", "cmd_pokemon", "cmd_bag", "cmd_ball",  # open a game menu, decide nothing yet
              "pkt_touch", "pkt_next"]                           # a Pokétch key, its red button
-    confirm = (["cmd_run", "balluse", "fly", "mapfly", "baguse", "bagopen",
+    confirm = (["cmd_run", "cmd_run_early", "balluse", "fly", "mapfly", "baguse", "bagopen",
                 "cmd_safari_ball", "cmd_safari_bait", "cmd_safari_mud", "cmd_safari_run"]
                + [f"move{k}" for k in range(4)] + [f"fwuse{k}" for k in range(4)]
                + [f"bagtarget{k}" for k in range(6)] + [f"bagmove{k}" for k in range(4)])
@@ -2972,7 +2997,7 @@ def manifest():
         # publishes flags and derived values, so a settings toggle could never reach it.
         # lp_pane_hidden: the battle info card's fold state (manifest-only gate, same pattern as
         # platinum_theme; the module never reads it). 0 = shown.
-        "flags": {"platinum_theme": 0, ANIM_FLAG: 1, "lp_pane_hidden": 0},
+        "flags": {"platinum_theme": 0, ANIM_FLAG: 1, "lp_pane_hidden": 0, FAST_RUN_FLAG: 0},
         # the Town Map picture (1266x732 px) as a map area: world = picture px, y up
         "map": {"areas": {"townmap": {"min": [0, 0], "max": [1266, 732], "clamp_view": True, "no_pin": True,
             "dynamic_markers": [
@@ -2986,7 +3011,10 @@ def manifest():
                      # "on = pane shown": lp_pane_hidden is 0 by default, so the custom choices read
                      # directly as the card's own state instead of an inverted ON/OFF
                      {"flag": "lp_pane_hidden", "label": "Battle info card", "type": "toggle",
-                      "default": 0, "choices": ["Shown", "Hidden"]}],
+                      "default": 0, "choices": ["Shown", "Hidden"]},
+                     # speeds the game itself up, in both editions
+                     {"flag": FAST_RUN_FLAG, "label": "Run during battle intro (fast-forwards the game)",
+                      "type": "toggle", "default": 0}],
         "pages": [page_wait_lineup(), page_field(), page_map(), page_route(), page_poketch(), page_poketch_full(), page_inventory(4), page_inventory(5), page_battle(), page_moves(), page_balls()],
         "page_binds": [
             {"point": "lp.page", "equals": 0, "when_equal": {"page": "wait", **FADE_START}},

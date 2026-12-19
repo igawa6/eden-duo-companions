@@ -368,6 +368,7 @@ Keep the map, party and battle controls on the second screen.
 - **Bag and Pokédex.** Browse native items and recorded Pokémon, with pocket and sort controls.
 - **Pokétch.** Use supported apps with their game artwork and LCD controls.
 - **Battle.** Native command and move controls, party status and supported target selection, trainer party balls, a type chart and the next foe the trainer sends out.
+- **Run during the battle intro** (setting, off by default). With it on, Run can be tapped while a battle's intro plays: the companion runs the game's own clock 16× faster until the command menu opens, picks Run, then returns to normal speed. In a trainer battle, or after a failed escape, the menu comes back at normal speed.
 
 The companion ships no game art: pictures, fonts and text are read from your own game files.
 
@@ -394,7 +395,7 @@ The Shining Pearl companion shows the Sinnoh map, party details and its own Pok�
 
 Requires Eden Duo 1.2.1 or newer.
 
-It has the same Map, Party, Bag, Pokédex, Pokétch and Battle pages as the Brilliant Diamond companion. Install this package for Shining Pearl, vanilla or with Luminescent Platinum 2.2F.
+It has the same Map, Party, Bag, Pokédex, Pokétch and Battle pages as the Brilliant Diamond companion, and the same **Run during the battle intro** setting (off by default). Install this package for Shining Pearl, vanilla or with Luminescent Platinum 2.2F.
 
 The companion ships no game art: pictures, fonts and text are read from your own game files.
 

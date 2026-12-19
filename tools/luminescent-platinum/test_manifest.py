@@ -213,6 +213,37 @@ class ManifestTests(unittest.TestCase):
             self.assertTrue(any(w.get('need_bind') == gate for w in self.widgets))
         self.assertTrue(any('lp.map.sel.top' in expr for expr in self.derived.values()))
 
+    def test_battle_run_can_be_armed_during_the_intro(self):
+        # Run is tappable before the game's first command menu: one early copy per layout, over the
+        # busy veil (drawn after it), armed through the module's "runearly"
+        manifest = gen.manifest()
+        page = next(p for p in manifest['pages'] if p['id'] == 'battle')
+        widgets = page['widgets']
+        veils = [i for i, w in enumerate(widgets) if w.get('input_block') and w.get('hide_bind') == 'lp.bt.input']
+        early = [i for i, w in enumerate(widgets) if w.get('on_tap') == 'cmd_run_early']
+        self.assertTrue(veils and early)
+        self.assertGreater(min(early), max(veils))
+        rects = {tuple(widgets[i]['rect']) for i in early if widgets[i]['type'] == 'rect'}
+        self.assertEqual(rects, {(gen.CMD_X[3], gen.CMD_Y0 + 3 * (gen.CMD_H + gen.CMD_GAP), gen.CMD_W, gen.CMD_H),
+                                 tuple(gen.HIDDEN_RUN)})
+        action = manifest['actions']['cmd_run_early']
+        self.assertEqual((action['action'], action['enabled_bind']), ('runearly', 'lp.bt.run.tap'))
+        self.assertIn('lp.bt.run.early', self.derived['lp.bt.run.tap'])
+        self.assertIn('lp.bt.run.armed', self.derived['lp.bt.run.tap'])
+        # it changes the game's own speed, so it is a setting, off by default: with it off the early
+        # button is never drawn nor enabled, and the module never sees "runearly"
+        setting = [s for s in manifest['settings'] if s['flag'] == gen.FAST_RUN_FLAG]
+        self.assertEqual([(s['type'], s['default']) for s in setting], [('toggle', 0)])
+        self.assertEqual(manifest['flags'][gen.FAST_RUN_FLAG], 0)
+        self.assertIn(f'@flag:{gen.FAST_RUN_FLAG} == 1', self.derived['lp.bt.run.tap'])
+        def depends_on(gate, target, seen=()):
+            if gate == target:
+                return True
+            return any(depends_on(token, target, seen + (gate,))
+                       for token in re.findall(r"[A-Za-z0-9_.]+", self.derived.get(gate, ''))
+                       if token in self.derived and token not in seen)
+        self.assertTrue(all(depends_on(widgets[i]['need_bind'], 'lp.bt.run.tap') for i in early))
+
     def test_bag_command_keeps_native_icon_for_both_players_and_themes(self):
         rows = [w for w in self.widgets if w.get('bind') == 'lp.bt.bag.style']
         # 9 regions of the nine-sliced Bag body, twice over: the small command stack (pane shown)
