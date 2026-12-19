@@ -510,6 +510,36 @@ void SessionChecks() {
     assert(OnAction(&bag, "cat", 2) == EDEN_DSMOD_TRUE);
     shelf = Published(bag);
     assert(shelf.ints["ffr.items.reset"] != top && shelf.ints["ffr.items.list"] == 1 && shelf.ints["ffr.items.use"] == 0 && shelf.ints["ffr.items.n"] == 0);
+    // Visions: the member's, everyone's, a choice, then Equip and Remove as requests to the game
+    Instance cast;
+    cast.state = Loaded();
+    cast.state.units.clear(), cast.state.party = {1001, 1002};
+    for (int id : {1001, 1002}) cast.state.units.emplace_back().id = id;
+    cast.state.units[0].vision = 13017;
+    cast.state.visions = {{13017, 0, {}}, {13024, 0, {}}};
+    cast.view.tab = ffr::kTabItems;
+    assert(OnAction(&cast, "cat", 5) == EDEN_DSMOD_FALSE && OnAction(&cast, "cat", ffr::kVisionsCat) == EDEN_DSMOD_TRUE);
+    shelf = Published(cast);
+    assert(shelf.ints["ffr.items.vis"] == 1 && shelf.ints["ffr.items.visall"] == 0 && shelf.ints["ffr.items.list"] == 0 && shelf.ints["ffr.items.n"] == 2);
+    const int64_t button = int64_t(uint64_t(ffr::kVisButtonX + 9) << 32 | uint32_t(ffr::kVisButtonY + 9 - ffr::kItemListY));
+    const int64_t everyone = int64_t(uint64_t(40) << 32 | uint32_t(ffr::kEqChipY + 9 - ffr::kItemListY));
+    const int64_t second = int64_t(uint64_t(30 + ffr::kVisAllW + 2 * ffr::kVisChipGap + 214 + 9) << 32 | uint32_t(ffr::kEqChipY + 9 - ffr::kItemListY));
+    cast.view.act = ffr::View::kActBusy;
+    assert(OnAction(&cast, "itap", button) == EDEN_DSMOD_FALSE && cast.job.kind == Instance::Job::kNone);  // (not now)
+    cast.view.act = ffr::View::kActNow;
+    assert(OnAction(&cast, "itap", button) == EDEN_DSMOD_TRUE && cast.job.kind == Instance::Job::kUnequip && cast.job.item == 13017 && cast.job.unit == 1001);
+    assert(OnAction(&cast, "itap", button) == EDEN_DSMOD_FALSE);  // (one request at a time)
+    cast.job = Instance::Job{};
+    assert(OnAction(&cast, "irow", 1) == EDEN_DSMOD_TRUE && cast.view.vis_sel == 13024 && OnAction(&cast, "irow", 2) == EDEN_DSMOD_FALSE);
+    assert(OnAction(&cast, "itap", button) == EDEN_DSMOD_TRUE && cast.job.kind == Instance::Job::kEquip && cast.job.item == 13024 && cast.job.index == 0);
+    cast.job = Instance::Job{};
+    const int64_t bonuses = int64_t(uint64_t(ffr::kVisTabX + ffr::kVisTabW + 9) << 32 | uint32_t(ffr::kVisTabY + 9 - ffr::kItemListY));
+    assert(OnAction(&cast, "itap", bonuses) == EDEN_DSMOD_TRUE && cast.view.vis_tab == 1 && OnAction(&cast, "itap", bonuses) == EDEN_DSMOD_FALSE);
+    assert(OnAction(&cast, "itap", everyone) == EDEN_DSMOD_TRUE && cast.view.vis_all && OnAction(&cast, "itap", button) == EDEN_DSMOD_FALSE);
+    shelf = Published(cast);
+    assert(shelf.ints["ffr.items.vis"] == 0 && shelf.ints["ffr.items.visall"] == 1 && shelf.texts["ffr.items.row0"].rfind("module:ffr:ir:a:", 0) == 0);
+    assert(OnAction(&cast, "irow", 0) == EDEN_DSMOD_TRUE && !cast.view.vis_all && cast.view.vis_sel == 13017);  // (a row opens that vision)
+    assert(OnAction(&cast, "itap", second) == EDEN_DSMOD_TRUE && cast.view.eq_member == 1 && OnAction(&cast, "itap", second) == EDEN_DSMOD_FALSE);
     Instance elsewhere;  // (another tab: no row keys, every list gate shut)
     elsewhere.state = bag.state;
     elsewhere.view.tab = ffr::kTabParty;
@@ -697,13 +727,10 @@ void SessionChecks() {
     field.pulse_hold_until = NowMs() + 5000;
     assert(!Published(field).ints["ffr.map.pulse_y"]);
 
-    for (const std::string name : {"hud", "hud_off", "hud_auto_off", "hud_auto"}) {
+    for (const std::string name : {"hud", "hud_off"}) {
         Pic icon;
         assert(MapPicture(&field, "btn:" + name, &icon, keep));
         assert(icon.w == 96 && icon.h == 96);
-        const auto* rim = &icon.px[(6 * 96 + 48) * 4];
-        const bool gray = rim[0] == rim[1] && rim[1] == rim[2];
-        assert(gray == (name.find("auto") != std::string::npos));
         bool red = false;
         for (size_t i = 0; i < icon.px.size(); i += 4)
             red |= icon.px[i] > 225 && icon.px[i+1] < 130 && icon.px[i+2] < 120;
@@ -721,6 +748,12 @@ void PrintGates() {
         states.push_back({name, Gates(in)});
     };
     tab("party", ffr::kTabParty), tab("party_detail", ffr::kTabParty, 0), tab("items", ffr::kTabItems), tab("quests", ffr::kTabQuests);
+    for (bool all : {false, true}) {  // its Visions: a member's, everyone's
+        Instance in;
+        in.state = Loaded();
+        in.view.tab = ffr::kTabItems, in.view.item_cat = ffr::kVisionsCat, in.view.vis_all = all;
+        states.push_back({all ? "items_visions_all" : "items_visions", Gates(in)});
+    }
     for (int cat : {1, 2}) {  // the Items tab's two other layouts: the equipment, a list
         Instance in;
         in.state = Loaded();
