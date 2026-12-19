@@ -1238,6 +1238,10 @@ void TestCjkMeasure() {
     assert(m.Lines("가가 가가 가가", 4, 100) == 2 && m.Lines("가가 가가", 4, 100) == 1);
     // colour tags take no room
     assert(m.Width("{c:#FFFF0000}猫{/c}", 4) == 24);
+    // an auto_w box is as wide as the widest line, as wrapped
+    assert(m.BlockWidth(ten, 4, 100) == 96 && m.BlockWidth("猫\n{c:#FFFF0000}猫猫{/c}\n猫", 4, 100) == 48);
+    assert(m.BlockWidth("가가 가가 가가", 4, 100) == m.Width("가가 가가", 4) && m.BlockWidth(ten, 4, 0) == m.Width(ten, 4));
+    assert(m.BlockWidth("", 4, 100) == 0);
 }
 
 // Battle-time battler state (stages, ability, stats, status, types) and the field block over the

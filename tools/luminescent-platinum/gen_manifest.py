@@ -943,121 +943,180 @@ def field_navigation():
     return out
 
 
-FLY_W = 160
 # The Map's name cloud: its white capsule ends CLOUD_BOTTOM px above the selected place; the whole
 # cloud stays attached to its world location and is hidden when it would leave the map viewport.
 CLOUD_BOTTOM = 40
 
 
-def fly_button(x, y, action, need, key="fly", width=FLY_W):
-    """The orange Fly button (Map and Route): 88 tall, label 6 in white on a brown outline."""
-    return panel([x, y, width, 88], color="#FFE8A33C", shadow=False, on_tap=action, need_bind=need) + [
-        label([x+width//2, y, width-20, 0], bind_text=t(key), scale=6, color=WHITE, align="center",
+def fly_button(x, y, action, need, key, width, height, scale):
+    """The orange Fly button (Route Pokémon's band): its label in white on a brown outline."""
+    return panel([x, y, width, height], color="#FFE8A33C", shadow=False, on_tap=action, need_bind=need) + [
+        label([x+width//2, y, width-20, 0], bind_text=t(key), scale=scale, color=WHITE, align="center",
               outline="#FF8A4A10", outline_px=3, fit_text=True, text_min_scale=4, wrap_width=width-20, max_lines=1,
-              text_center_h=88, on_tap=action, need_bind=need)]
+              text_center_h=height, on_tap=action, need_bind=need)]
 
 
-# @map_view_* is published after native module sampling. Runtime 17+ recomputes derived
-# expressions that reference @ keys after PublishMapState, so the cloud uses the drawn view.
-# Keep the cloud anchored to its place. Hide it instead of clamping it to a screen edge.
-MAP_CLOUD_DERIVED = [
-    {"name": "lp.map.sel.x", "expr": "@map_view_x:townmap + @map_view_w:townmap / 2 + (lp.map.sel.wx - @map_view_cx:townmap) * @map_view_ppw:townmap"},
-    {"name": "lp.map.sel.y", "expr": "@map_view_y:townmap + @map_view_h:townmap / 2 - (lp.map.sel.wy - @map_view_cy:townmap) * @map_view_ppw:townmap"},
-    {"name": "lp.map.cloud.on", "expr": "lp.map.sel.vis == 1 && @map_view_ppw:townmap > 0 && lp.map.sel.x - lp.map.sel.half >= @map_view_x:townmap && lp.map.sel.x + lp.map.sel.half <= @map_view_x:townmap + @map_view_w:townmap && lp.map.sel.y - 100 >= @map_view_y:townmap + lp.map.sel.top && lp.map.sel.y <= @map_view_y:townmap + @map_view_h:townmap"},
+MAP_SHEET_OUT = 16  # the panel mask's corner radius at scale 2: how far the map's sheet reaches off the canvas
+MAP_SHEET = [-MAP_SHEET_OUT, -MAP_SHEET_OUT, W + 2*MAP_SHEET_OUT, NAV_Y - 14 + MAP_SHEET_OUT]  # down to the nav bar
+MAP_BAND_H = 78     # the header band's visible height
+MAP_TITLE_Y = 21    # the header's caps centred on the band, as on the other pages' 56 px bands
+# The Town Map fills the page under the band, edge to edge, down to the nav bar. The module's base
+# view (lp.map.v.*, MapBaseW / MapBasePpw) is the picture's full height at this aspect.
+MAP_RECT = [0, MAP_BAND_H, W, NAV_Y - 14 - MAP_BAND_H]
+MAP_GOAL_BG = "#B8182030"  # the see-through boxes over the map: dark navy, ~72 % opaque
+MAP_EDGE = 12              # the boxes' and buttons' gap to the map's edges
+MAP_BTN_Y = NAV_Y - 14 - MAP_EDGE - 88  # the buttons on the map's bottom edge (88 px tall)
+MAP_INFO_Y = MAP_BAND_H + MAP_EDGE      # the place info box's top
+MAP_GOAL_TEXT_X = 24 + 32 + 16          # the band's guidance text, after the goal flag (24..56)
+MAP_BTN_BG = "#A0182030"   # the map's corner buttons: the boxes' navy, more see-through (~63 %)
+MAP_BTN_LEAD = 51          # a corner button's room for its icon beside the text: the module pads the
+                           # text with spaces at least this wide (lp.map.btn.*, MapBtnLead)
+MAP_BTN_TEXT_PAD = 31      # a corner button's padding: (88 - 26) / 2, so the auto box is 88 tall
+MAP_INFO_W = 480          # the place info box at most (its text wraps at this less the padding)
+MAP_INFO_PAD = 16
+MAP_FLY_GAP = 2            # between the place info box and the Fly box at its right (MapFlyGap)
+MAP_FLY_LEAD = 36          # the Fly box's room for its icon: the 26 px wing and 10 px (MapFlyLead)
+LEGEND_FLAG = "lp_map_legend"  # the legend popup is open (manifest-only flag, like lp_pane_hidden)
+INFO_FLAG = "lp_map_info_min"  # the place info box is folded to its name line, as it starts (manifest-only flag)
+# the legend's gates: the popup (and its button's close tap) while it is open, the open tap otherwise
+MAP_LEGEND_DERIVED = [
+    {"name": "lp.map.legend.open", "expr": f"lp.map.acquired == 1 && @flag:{LEGEND_FLAG} != 0"},
+    {"name": "lp.map.legend.closed", "expr": f"lp.map.acquired == 1 && @flag:{LEGEND_FLAG} == 0"},
+    # the place info box steps aside while the legend is open (the two would overlap); a tap folds
+    # it to its name line (mini) and unfolds it again (full)
+    {"name": "lp.map.info.full", "expr": f"lp.map.info.on == 1 && @flag:{LEGEND_FLAG} == 0 && @flag:{INFO_FLAG} == 0"},
+    {"name": "lp.map.info.mini", "expr": f"lp.map.info.on == 1 && @flag:{LEGEND_FLAG} == 0 && @flag:{INFO_FLAG} != 0"},
+    # the Fly box goes with it, at its right: past the box as wide as it is now, folded or not
+    {"name": "lp.map.fly.on", "expr": f"lp.map.sel.fly == 1 && @flag:{LEGEND_FLAG} == 0"},
+    {"name": "lp.map.fly.x", "expr": f"@flag:{INFO_FLAG} == 0 ? lp.map.info.text.w : lp.map.info.name.w"},
 ]
 
 
+def legend_swatch(key, x, y, **kw):
+    """A legend piece's 28 px swatch at (x, y): a road, a gray (not visited) place, or a map symbol."""
+    if key == "road":
+        return [rect([x, y+9, 28, 10], "#FFF2992E", **kw)]
+    if key == "gray":
+        return panel([x, y, 28, 28], color="#FF8E9298", shadow=False, **kw)
+    return [img([x, y, 28, 28], ui("map", key), **kw)]
+
+
+LEGEND_ITEMS = [("road", "map_route"), ("map_ico_symbol_01_01_01", "map_city"), ("map_ico_symbol_02_01_01", "map_town"),
+                ("map_ico_symbol_03_01_01", "map_special"), ("gray", "map_not_visited")]
+
+
+def map_corner_button(right, icon, key, bind, taps):
+    """A see-through capsule on a bottom corner of the map, as wide as its icon and text: one auto_w
+    pill label whose box fits the text in the game's language. The icon sits in the box on the outer
+    side, over the spaces the module puts before (left) or after (right) the string `key` (bind:
+    lp.map.btn.*, at least MAP_BTN_LEAD px of them). taps: (action, need_bind) pairs, one copy of the
+    label each (its tap covers its box as drawn)."""
+    t(key)  # the module pads this row
+    by, tp = MAP_BTN_Y, MAP_BTN_TEXT_PAD
+    if right:
+        ix, tx, align = W - MAP_EDGE - 14 - 56, W - MAP_EDGE - tp, "right"
+    else:
+        ix, tx, align = MAP_EDGE + 14, MAP_EDGE + tp, "left"  # (clear of the capsule's round end)
+    out = [label([tx, by + tp, 0, 26], bind_text=bind, scale=5, color=WHITE, align=align,
+                 bg=MAP_BTN_BG, pill=True, pad=tp, auto_w=True,
+                 on_tap=action, need_bind=need) for action, need in taps]
+    return out + [img([ix, by + 16, 56, 56], icon, need_bind="lp.map.acquired")]
+
+
 def page_map():
-    """The Town Map in the runtime's map widget: pinch to zoom, drag to pan, tap a place to select it
-    (name cloud; Route Pokémon and Fly then act on it). A legend explains the map's pieces."""
+    """The Town Map in the runtime's map widget, the whole width of the page: pinch to zoom, drag to
+    pan, tap a place to select it (the selection box; Route Pokémon and Fly then act on it). Over
+    the map, see-through boxes: the story guidance, and under it the selected place's info (where
+    you are without one); a button opens the legend."""
     w = background()
-    w += panel([24, 22, W-48, 928], band="#FFF3C716") + on_band(
-        label([48, 32, 420, 0], bind_text=t("map_sinnoh"), scale=6, fit_text=True, text_min_scale=5, wrap_width=420,
-              max_lines=1),
-        label([W-48, 32, 690, 0], bind_text="lp.map.header.name", scale=6, align="right",
-              fit_text=True, text_min_scale=4, wrap_width=690, max_lines=1)) + [
+    # The sheet behind the band and the map reaches past the canvas edges (its rounded corners off
+    # the canvas): no background margin shows anywhere.
+    gate = {"need_bind": "lp.map.acquired"}
+    # The band holds the story guidance: the game's goal flag and what to do now, at 6 when it fits
+    # on one line, else down to 4 and on two, centred in the band. Without guidance it names the
+    # region and the place (the selected one, else where you are).
+    goal = {"need_bind": "lp.map.goal.message.on"}
+    no_goal = {"need_bind": "!lp.map.goal.message.on"}
+    # the band reaches 4 px under the map: its mask's soft bottom edge would show the sheet's cream
+    # as a thin light line between the band and the map
+    w += panel(MAP_SHEET, band="#FFF3C716", band_h=MAP_SHEET_OUT + MAP_BAND_H + 4, shadow=False, **gate) + on_band(
+        label([48, MAP_TITLE_Y, 420, 0], bind_text=t("map_sinnoh"), scale=6, fit_text=True, text_min_scale=5,
+              wrap_width=420, max_lines=1, **no_goal),
+        label([W-48, MAP_TITLE_Y, 690, 0], bind_text="lp.map.header.name", scale=6, align="right",
+              fit_text=True, text_min_scale=4, wrap_width=690, max_lines=1, **no_goal),
+        label([MAP_GOAL_TEXT_X, 0, W - MAP_GOAL_TEXT_X - 24, 0], bind_text="lp.map.goal.message", scale=6,
+              fit_text=True, text_min_scale=4, wrap_width=W - MAP_GOAL_TEXT_X - 24, max_lines=2,
+              text_center_h=MAP_BAND_H, **goal)) + [
+        img([24, (MAP_BAND_H - 40) // 2, 32, 40], ui("map", "map_ico_goal_01"), **goal)] + [
         # the picture's places span x 226..1066 of 1266: the base view (lp.map.v.*) is the full height
-        # at the widget's aspect, centred, so only sea and cloud margins left and right are cropped
-        {"type": "map", "id": "townmap", "rect": [36, 92, 1168, 756], "area": "townmap",
+        # at the widget's aspect, so only sea and cloud margins left and right are cropped
+        {"type": "map", "id": "townmap", "rect": list(MAP_RECT), "area": "townmap",
          "image_bind": "lp.map.image", "pan_zoom": True, "min_zoom": 1.0, "max_zoom": 4.0,
          "view_rect_x0_bind": "lp.map.v.x0", "view_rect_y0_bind": "lp.map.v.y0",
          "view_rect_x1_bind": "lp.map.v.x1", "view_rect_y1_bind": "lp.map.v.y1",
-         "area_label": False, "on_map_tap": "map_tap"}]
+         "area_label": False, "on_map_tap": "map_tap",
+         # opaque: the picture covers the whole widget at every zoom (clamp_view), and an opaque
+         # map lets the runtime skip the sheet under it on every pan / zoom frame
+         # (sea colour, shown only before the module's picture lands)
+         "bg": "#FF29C2D6"}]
     # the panel and the map need the Town Map; the background's faint balls keep their theme gate
     for widget in w:
         if widget.get("rect", [0, 0])[1] >= 22 and widget.get("type") != "rect":
             widget.setdefault("need_bind", "lp.map.acquired")
     acq = {"need_bind": "lp.map.acquired"}
-    # Buttons (bottom right) act on the selected place: Route Pokémon (where you are without one) and
-    # Fly when the game would let you fly there. Taps ignore x_bind, so they stay put here.
-    # its width fits the English label at 5 (3 px outline room); other languages fit it down to 4, and
-    # the legend keeps room for its longest row at 4 (the fit report checks both)
-    rw = 12 + 56 + 10 + text_width(STRINGS["map_route_pokemon"].english, 5) + 36
-    rx, by = W-36-rw, 856
-    w += panel([rx, by, rw, 88], color="#FF538ABE", shadow=False, on_tap="maproute", **acq) + [
-        img([rx+12, by+16, 56, 56], ui("sharedui", "btl_ico_ball_01_01"), on_tap="maproute", **acq),
-        label([rx+78, by, rw-78-8, 0], bind_text=t("map_route_pokemon"), scale=5, color=WHITE, outline="#FF283048",
-              outline_px=3, fit_text=True, text_min_scale=4, wrap_width=rw-78-8, max_lines=1, text_center_h=88,
-              on_tap="maproute", **acq)]
-    # Fly sits above Route Pokémon, clear of the legend
-    w += fly_button(W-36-FLY_W, by-12-88, "mapfly", "lp.map.sel.fly")
-    # Legend (bottom left, one line, centred on the Route Pokémon button): your head is "You", then
-    # what the map's pieces mean, with 28 px swatches. Each piece follows the names before it (the
-    # module adds up their widths in the game's language: lp.t.sum.legend<s>_<k>); at 5 when the
-    # whole row fits before Route Pokémon, else at 4 (lp.map.legend5 / lp.map.legend4).
-    lx = 44
-    w += [img([lx, by+24, 40, 40], src_bind="lp.map.head", **acq)]
-    items = [("road", "map_route"), ("map_ico_symbol_01_01_01", "map_city"), ("map_ico_symbol_02_01_01", "map_town"),
-             ("map_ico_symbol_03_01_01", "map_special"), ("gray", "map_not_visited")]
-    names = ["map_you"] + [k for _, k in items]
-    fixed = 46 + 24 + len(items) * (28 + 8 + 22) - 22  # everything but the names
-    room = rx - 16 - lx - fixed  # px left for the names
-    for s in (5, 4):
-        gate = {"need_bind": f"lp.map.legend{s}"}
-        ty = by + 44 - (5 * s) // 2  # the caps centred on the button's middle
-        w.append(label([lx+46, ty, 0, 0], bind_text=t("map_you"), scale=s, color="#FF4A4E58", **gate))
-        tsum(f"legend{s}", names, s, limit=room)
-        ix0, sy = lx + 46 + 24, by + 30  # sy: the 28 px swatches' top
-        for k, (key, name) in enumerate(items):
-            ix = ix0 + k * (28 + 8 + 22)
-            at = {"x_bind": tsum(f"legend{s}_{k}", names[:k+1], s), **gate}
-            if key == "road":
-                w.append(rect([ix, sy+9, 28, 10], "#FFF2992E", **at))
-            elif key == "gray":
-                w += panel([ix, sy, 28, 28], color="#FF8E9298", shadow=False, **at)
-            else:
-                w.append(img([ix, sy, 28, 28], ui("map", key), **at))
-            w.append(label([ix+28+8, ty, 0, 0], bind_text=t(name), scale=s, color="#FF4A4E58", **at))
-    # Native story guidance stays at the top while the map itself pans/zooms.
-    goal = {"need_bind": "lp.map.goal.message.on"}
-    # Runtime18 has no height bind. Exact bounded panels follow the module's native-font
-    # wrapped height; short guidance is64px, with balanced vertical padding around text/flag.
-    for height in (64, 76, 89, 108, 129):
-        variant = panel([48, 100, 1144, height], color="#FFF9F6E8", shadow=False,
-                        need_bind=f"lp.map.goal.height{height}")
-        gated_group(variant, "lp.map.goal.message.on")
-        w += variant
-    w += [img([68, 100, 32, 40], ui("map", "map_ico_goal_01"), y_bind="lp.map.goal.flag.y", **goal)]
-    for scale in (5, 4):
-        text = [label([124, 100, 1048, 0], bind_text="lp.map.goal.message", scale=scale, color=DARK,
-                      wrap_width=1048, max_lines=3, y_bind="lp.map.goal.text.y",
-                      need_bind=f"lp.map.goal.text{scale}")]
-        gated_group(text, "lp.map.goal.message.on")
-        w += text
-    # The selected place's name cloud: a capsule sized to its text (auto_w), the name centred in it,
-    # over the place wherever the map is panned or zoomed (derived values project it through the
-    # runtime's @map_view_* in the late derived pass). The capsule ends CLOUD_BOTTOM above the place; its tail (24x14)
-    # hangs from it, its white part opening into the capsule.
-    cl = {"x_bind": "lp.map.sel.x", "y_bind": "lp.map.sel.y", "need_bind": "lp.map.cloud.on"}
-    cy = -CLOUD_BOTTOM - 14 - 25  # the label's top: the inner capsule is 14 px around the 25 px caps
-    w += [label([0, cy, 0, 0], bind_text="lp.map.sel.name", scale=5, align="center", color=DARK, bg=DARK,
-                pill=True, pad=17, auto_w=True, **cl),
-          rect([-12, -CLOUD_BOTTOM, 24, 14], DARK, **cl),
-          label([0, cy, 0, 0], bind_text="lp.map.sel.name", scale=5, align="center", color=DARK, bg=WHITE,
-                pill=True, pad=14, auto_w=True, **cl),
-          rect([-9, -CLOUD_BOTTOM-3, 18, 14], WHITE, **cl)]
+
+    # The place's info (the top screen's panel): top left over the map, a see-through square box. One
+    # text from the module (name, guide, facilities; colour spans), so the runtime sizes the box to
+    # it: as wide as its longest line up to MAP_INFO_W, as tall as its lines; no more lines than fit
+    # above the buttons.
+    ip, gy = MAP_INFO_PAD, MAP_INFO_Y
+    lines = (MAP_BTN_Y - MAP_EDGE - gy - 2 * ip - 25) // 40 + 1
+    # A tap folds it to its name line (the module ends that line with ∧ / ∨) and unfolds it again.
+    for bind, need, action in (("lp.map.info.text", "lp.map.info.full", "map_info_min"),
+                               ("lp.map.info.name", "lp.map.info.mini", "map_info_max")):
+        w.append(label([MAP_EDGE + ip, gy + ip, 0, 0], bind_text=bind, scale=5, color=WHITE,
+                       bg=MAP_GOAL_BG, pad=ip, auto_w=True, wrap_width=MAP_INFO_W - 2 * ip, max_lines=lines,
+                       color_markup=True, on_tap=action, need_bind=need))
+    # Fly, when the game would let you fly to the selected place: a box like it at its right, as tall
+    # as its name line (a wing, then "Fly"; the module pads the text for the wing). lp.map.fly.x moves
+    # it past the info box.
+    t("fly")  # the module pads this row
+    fly = {"x_bind": "lp.map.fly.x", "need_bind": "lp.map.fly.on"}
+    w.append(label([MAP_EDGE + ip, gy + ip, 0, 0], bind_text="lp.map.btn.fly", scale=5, color=WHITE,
+                   bg=MAP_GOAL_BG, pad=ip, auto_w=True, on_tap="mapfly", **fly))
+    w.append(img([MAP_EDGE + ip, gy + (25 + 2 * ip - 28) // 2, 26, 28], src_bind="lp.map.fly.icon", **fly))
+
+    # Buttons on the map's bottom corners: the legend (left) and Route Pokémon (right), which acts on
+    # the selected place (where you are without one).
+    # Both are see-through capsules as wide as their text, and their icon (map_corner_button).
+    by = MAP_BTN_Y
+    w += map_corner_button(True, ui("sharedui", "btl_ico_ball_01_01"), "map_route_pokemon", "lp.map.btn.route",
+                           [("maproute", "lp.map.acquired")])
+    # the legend: the Map tab's icon and "Legend"; a tap opens (or closes) the popup
+    lx = MAP_EDGE
+    w += map_corner_button(False, ui("menutop", "menu_ico_01_06_on"), "map_legend", "lp.map.btn.legend",
+                           [("map_legend_open", "lp.map.legend.closed"), ("map_legend_close", "lp.map.legend.open")])
+    # The legend popup, above its button: your head is "You", then what the map's pieces mean, one per
+    # row; a tap on it closes it
+    rows = [("head", "map_you")] + LEGEND_ITEMS
+    lw, pitch = 380, 48
+    ip = MAP_INFO_PAD
+    lh = ip + len(rows) * pitch - 8 + ip
+    ly = by - MAP_EDGE - lh
+    popup = panel([lx, ly, lw, lh], color=MAP_GOAL_BG, shadow=False, on_tap="map_legend_close")
+    for k, (key, name) in enumerate(rows):
+        ry = ly + ip + k * pitch
+        if key == "head":
+            popup.append(img([lx + ip, ry, 40, 40], src_bind="lp.map.head"))
+        else:
+            popup += legend_swatch(key, lx + ip + 6, ry + 6)
+        popup.append(label([lx + ip + 40 + 14, ry + 8, 0, 0], bind_text=t(name), scale=5, color=WHITE, fit_text=True,
+                           text_min_scale=4, wrap_width=lw - (ip + 40 + 14) - ip, max_lines=1))
+    for widget in popup:
+        widget["need_bind"] = "lp.map.legend.open"
+    w += popup
     w += toast(36, 760, 720)
-    w += panel([24, 22, W-48, 928], need_bind="lp.map.unavailable")
+    w += panel(MAP_SHEET, shadow=False, need_bind="lp.map.unavailable")
     w.append(label([620, 440, 1100, 0], bind_text=t("map_not_available"), scale=7, align="center",
                    wrap_width=1100, max_lines=2, need_bind="lp.map.unavailable"))
     w += field_navigation()
@@ -1572,16 +1631,40 @@ def page_inventory(view):
     return {"id":"pokedex","widgets":w,"scrolls":scrolls}
 
 
+def close_button(cx, cy, action):
+    """A round close button centred on (cx, cy): a white "×" at 7 on the Route Pokémon button's blue.
+    An auto_w label is its own box: the caps (35 px) and pad 7 around them make it 49 px round."""
+    pad, caps, d = 7, 35, 49
+    return [label([cx, cy - d // 2 + pad, d, 0], text="×", scale=7, align="center", color=WHITE,
+                  bg="#FF538ABE", pill=True, auto_w=True, pad=pad, outline="#FF283048", outline_px=2,
+                  on_tap=action)]
+
+
+# The place's name in the Route Pokémon band: its room without and with the Fly button (module: RouteNameW,
+# RouteNameFlyW), and the gap before the subtitle.
+ROUTE_NAME_W, ROUTE_NAME_FLY_W, ROUTE_SUB_GAP = 530, 350, 24
+
+
 def page_route():
-    # the title in the band (as on the Map); a toolbar row under it (the subtitle, Fly here on the
-    # right); then the encounter cards. The Map nav tab goes back to the map.
-    ty = 86        # the toolbar row (88 tall)
-    top = ty + 104  # the cards
+    # all in the band: the place's name, the subtitle right after it (the module measures the name),
+    # Fly here when there is one, and the close button; then the encounter cards. The Map nav tab goes
+    # back to the map.
+    band_y, band_h = 22, 56
+    top = band_y + band_h + 16  # the cards
+    right = W-24-12-49-13       # the band's texts end here, clear of the close button
+    sub_w, fly_w = 540, 168     # the subtitle's widest language is ~526 px at 4 as drawn
     w = background()
-    w += panel([24, 22, W-48, 928], band="#FFF3C716") + on_band(
-        label([48, 32, 0, 0], bind_text="lp.route.name", scale=6)) + [
-        label([48, ty, W-48-200-16-48, 0], bind_text=t("route_subtitle"), scale=4, fit_text=True, text_min_scale=3,
-              wrap_width=W-48-200-16-48, max_lines=1, text_center_h=88)]
+    w += panel([24, band_y, W-48, 928], band="#FFF3C716", band_h=band_h)
+    for gate, name_w, end in (("!lp.route.fly", ROUTE_NAME_W, right),
+                              ("lp.route.fly", ROUTE_NAME_FLY_W, right - fly_w - 12)):
+        assert 48 + name_w + ROUTE_SUB_GAP + sub_w <= end
+        w += on_band(
+            label([48, band_y, name_w, 0], bind_text="lp.route.name", scale=6, fit_text=True, text_min_scale=4,
+                  wrap_width=name_w, max_lines=1, text_center_h=band_h, need_bind=gate))
+    w += on_band(
+        label([48 + ROUTE_SUB_GAP, band_y, sub_w, 0], bind_text=t("route_subtitle"), scale=4, fit_text=True,
+              text_min_scale=3, wrap_width=sub_w, max_lines=1, text_center_h=band_h, x_bind="lp.route.name.w"))
+    w += close_button(W-24-12-25, band_y + band_h//2, "fview1")
     # empty states (one pattern on every page): centred in the cards' area, 6 in grey, a hint at 5
     ey = (top + 936) // 2 - 40
     w += [label([W//2, ey, 1100, 0], bind_text=t("route_reading"), scale=6, color=EMPTY, align="center",
@@ -1592,7 +1675,10 @@ def page_route():
           label([W//2, ey+54, 1100, 0], bind_text=t("route_none_hint"), scale=5, color=EMPTY_HINT,
                 align="center", wrap_width=1100, max_lines=1, **none)]
     # a reached town Fly can take you to (the module checks badge, HM and arrival)
-    w += fly_button(W-48-200, ty, "fly", "lp.route.fly", key="fly_here", width=200)
+    # as tall as the band allows; its tap area reaches a little past the band
+    w += fly_button(right - fly_w, band_y + 4, "fly", "lp.route.fly", key="fly_here", width=fly_w, height=band_h - 8,
+                    scale=5)
+    w.append(rect([right - fly_w, band_y - 16, fly_w, band_h + 32], "#00000000", on_tap="fly", need_bind="lp.route.fly"))
     rep = {"repeat": 128, "repeat_bind": "lp.route.count", "repeat_cols": 4,
            "repeat_dx": 291, "repeat_row_dy": 270, "scroll": "route"}
     p = "lp.route{i}."
@@ -2841,6 +2927,11 @@ def actions():
         # flag write, no module involvement (same pattern as the LinksAwakening pin_panel action)
         "pane_hide": {"kind": "flag", "flag": "lp_pane_hidden", "value": 1, "haptic": "click"},
         "pane_show": {"kind": "flag", "flag": "lp_pane_hidden", "value": 0, "haptic": "click"},
+        # the Town Map's legend popup (manifest-only flag)
+        "map_legend_open": {"kind": "flag", "flag": LEGEND_FLAG, "value": 1, "haptic": "click"},
+        "map_legend_close": {"kind": "flag", "flag": LEGEND_FLAG, "value": 0, "haptic": "click"},
+        "map_info_min": {"kind": "flag", "flag": INFO_FLAG, "value": 1, "haptic": "click"},
+        "map_info_max": {"kind": "flag", "flag": INFO_FLAG, "value": 0, "haptic": "click"},
         # the type chart overlay (module state, closed again when the battle ends)
         "typechart_open": {"kind": "module", "action": "typechart", "argument": 1, "haptic": "click"},
         "typechart_close": {"kind": "module", "action": "typechart", "argument": 0},
@@ -2972,10 +3063,13 @@ def manifest():
         # publishes flags and derived values, so a settings toggle could never reach it.
         # lp_pane_hidden: the battle info card's fold state (manifest-only gate, same pattern as
         # platinum_theme; the module never reads it). 0 = shown.
-        "flags": {"platinum_theme": 0, ANIM_FLAG: 1, "lp_pane_hidden": 0},
+        "flags": {"platinum_theme": 0, ANIM_FLAG: 1, "lp_pane_hidden": 0, LEGEND_FLAG: 0, INFO_FLAG: 1},
         # the Town Map picture (1266x732 px) as a map area: world = picture px, y up
         "map": {"areas": {"townmap": {"min": [0, 0], "max": [1266, 732], "clamp_view": True, "no_pin": True,
             "dynamic_markers": [
+                # the selection box (the place picked, else where you are), under the flag and your head
+                {"count": 1, "x": "lp.map.cur.x", "y": "lp.map.cur.y", "show_bind": "lp.map.cur.on",
+                 "icon_src_bind": "lp.map.cursor", "size": 60, "anchor": [0.5, 0.5]},
                 {"count": 1, "x": "lp.map.goal.x", "y": "lp.map.goal.y", "show_bind": "lp.map.goal.on",
                  "icon_src_bind": "lp.map.goal.icon", "size": 48, "anchor": [0.5, 1]},
                 {"count": 1, "x": "lp.map.me.x", "y": "lp.map.me.y", "show_bind": "lp.map.me.on",
@@ -3028,9 +3122,6 @@ def manifest():
             {"name": "lp.weak.scroll", "expr": "lp.party.selected == 1 && lp.fld.tab == 2 && lp.bag.popup.any == 0"},
             {"name": "lp.ftab1.on", "expr": "lp.fld.tab == 1"},
             {"name": "lp.ftab2.on", "expr": "lp.fld.tab == 2"},
-            # the Map legend at 5 when its names fit in the game's language, else at 4
-            {"name": "lp.map.legend5", "expr": "lp.map.acquired == 1 && lp.t.sum.legend5.fits == 1"},
-            {"name": "lp.map.legend4", "expr": "lp.map.acquired == 1 && lp.t.sum.legend5.fits == 0"},
         ] + [{"name": f"lp.nav{k}.on", "expr": selected} for k, selected in enumerate(NAV_SELECTED)]
         + [{"name": f"lp.bt.cmd{k}.picked", "expr": f"lp.bt.cmd.focus == 1 && lp.bt.cmd.index == {k} && lp.bt.cmd{k}.available == 1"} for k in range(4)]
         # the unselected plate body only for a slot that holds a Pokémon (lp.sel is clamped to one)
@@ -3044,7 +3135,7 @@ def manifest():
         + [{"name": "lp.party.move.wz", "expr": "lp.party.move.type + 100 * @flag:platinum_theme"},
            {"name": "lp.party.move.cicon", "expr": "lp.party.move.id != 0 && @flag:platinum_theme != 0"}]
         + BATTLE_DIM_DERIVED
-        + MAP_CLOUD_DERIVED
+        + MAP_LEGEND_DERIVED
         + list(ANIM_DERIVED.values())
         + START_DERIVED
         + list(GROUP_DERIVED.values()),
@@ -3160,7 +3251,7 @@ def main():
                     help="game title/profile to generate; vanilla and Luminescent share each edition's package")
     ap.add_argument("--package-dir", type=Path,
                     help="override the generated package directory (defaults to packages/<edition package>)")
-    ap.add_argument("--version", default="1.0.4", help="package release version")
+    ap.add_argument("--version", default="1.0.5", help="package release version")
     ap.add_argument("--lib", action="append", default=[], metavar="PLATFORM=PATH",
                     help="pin a built module (copied to dualscreen/modules/<platform>/), e.g. linux-x86_64=build/0100000011D90000.so")
     args = ap.parse_args()

@@ -92,6 +92,17 @@ struct Catalog {
     struct MapGuide { int id = 0, x = -1, y = -1; std::string table, label; };
     std::vector<MapGuide> map_guides;
     std::map<int, std::pair<int, int>> marking_pos; // TownMapTable MarkingMapPosXZ (last row wins)
+    // A Town Map place's info panel (TownMapTable, the first row of a cell that has a guide): its
+    // name (dp_fld_areaname_townmap), the guide text (dp_townmap) with a second paragraph once
+    // system flag add_flag is set, and its facilities (dp_fld_areaname_townmap); facility slot
+    // change_no shows facility_sp instead once system flag change_flag is set. Flags >= 1000: none.
+    struct MapInfo {
+        std::string name, guide1, guide2;
+        int add_flag = 1000, change_flag = 1000, change_no = 0;
+        std::array<std::string, 7> facilities;
+        std::string facility_sp;
+    };
+    std::map<std::pair<int, int>, MapInfo> map_info;
     std::vector<int> roamer_zones;                  // FieldEncountTable mvpoke[].zoneID
     struct MapGate { int view=500,color=1000; bool town=false; };
     std::map<std::string, MapGate, std::less<>> map_gates;
@@ -204,6 +215,8 @@ public:
     std::optional<std::pair<int, int>> RoamerCell(int index) const;
     // Zones whose town-map cell (NowPosXZ) is (x, y), in table order.
     std::vector<int> ZonesAtCell(int x, int y) const;
+    // The info panel of Town Map cell (x, y), if a place there has one.
+    std::optional<Catalog::MapInfo> MapInfoAt(int x, int y) const;
     std::string AbilityName(int ability) const;
     std::string AbilityDescription(int ability) const;
     // The Fly destination at a Town Map cell, if any.

@@ -351,7 +351,7 @@ The launcher must be updated to 1.7.9b in either edition; unpatched base v0 is n
 
 🗳️ <a href="https://ko-fi.com/polls/Next-Switch-Game-on-Eden-Duo-M0V127VUYA"><img src="https://img.shields.io/badge/Poll_Winner-1ABC9C?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Poll Winner"></a>
 
-`0100000011D90000` (Brilliant Diamond) · game version 1.3.0 (vanilla or Luminescent Platinum 2.2F) · companion 1.0.4
+`0100000011D90000` (Brilliant Diamond) · game version 1.3.0 (vanilla or Luminescent Platinum 2.2F) · companion 1.0.5
 
 | Map | Party | Battle |
 |:---:|:---:|:---:|
@@ -363,7 +363,7 @@ Requires Eden Duo 1.2.1 or newer.
 
 Keep the map, party and battle controls on the second screen.
 
-- **Map.** Follow the field map, pan and zoom, and keep the saved outdoor position visible while indoors.
+- **Map.** Follow the Town Map edge to edge under the story guidance, pan and zoom, tap a place for its Town Map info and Route Pokémon, open the legend, and keep the saved outdoor position visible while indoors.
 - **Party.** Inspect Pokémon and moves, drag to reorder party members and move slots, and use supported medicine actions.
 - **Bag and Pokédex.** Browse native items and recorded Pokémon, with pocket and sort controls.
 - **Pokétch.** Use supported apps with their game artwork and LCD controls.
@@ -384,13 +384,13 @@ Limitations:
 
 🗳️ <a href="https://ko-fi.com/polls/Next-Switch-Game-on-Eden-Duo-M0V127VUYA"><img src="https://img.shields.io/badge/Poll_Winner-1ABC9C?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Poll Winner"></a>
 
-`010018E011D92000` · game version 1.3.0 (vanilla or Luminescent Platinum 2.2F) · companion 1.0.4
+`010018E011D92000` · game version 1.3.0 (vanilla or Luminescent Platinum 2.2F) · companion 1.0.5
 
 | Map | Party | Pokétch |
 |:---:|:---:|:---:|
 | <img src="screenshots/pokemon-shining-pearl/map.png" width="300" alt="Pokémon Shining Pearl / Luminescent Platinum: Map"> | <img src="screenshots/pokemon-shining-pearl/party.png" width="300" alt="Pokémon Shining Pearl / Luminescent Platinum: Party"> | <img src="screenshots/pokemon-shining-pearl/poketch.png" width="300" alt="Pokémon Shining Pearl / Luminescent Platinum: Pokétch"> |
 
-The Shining Pearl companion shows the Sinnoh map, party details and its own Pokétch, here with Luminescent Platinum.
+The Shining Pearl companion shows the Sinnoh map, party details and its own Pokétch. The Map shot is the vanilla game; Party and Pokétch are with Luminescent Platinum.
 
 Requires Eden Duo 1.2.1 or newer.
 
