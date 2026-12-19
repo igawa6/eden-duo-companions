@@ -390,7 +390,7 @@ Limitations:
 |:---:|:---:|:---:|
 | <img src="screenshots/pokemon-shining-pearl/map.png" width="300" alt="Pokémon Shining Pearl / Luminescent Platinum: Map"> | <img src="screenshots/pokemon-shining-pearl/party.png" width="300" alt="Pokémon Shining Pearl / Luminescent Platinum: Party"> | <img src="screenshots/pokemon-shining-pearl/poketch.png" width="300" alt="Pokémon Shining Pearl / Luminescent Platinum: Pokétch"> |
 
-The Shining Pearl companion shows the Sinnoh map, party details and its own Pokétch, here with Luminescent Platinum.
+The Shining Pearl companion shows the Sinnoh map, party details and its own Pokétch. The Map shot is the vanilla game; Party and Pokétch are with Luminescent Platinum.
 
 Requires Eden Duo 1.2.1 or newer.
 
