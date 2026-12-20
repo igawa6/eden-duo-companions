@@ -60,61 +60,107 @@ void Abi() {
     api->destroy(instance);
 }
 
-void MinimapModes() {
+// The game's minimap as the switch sees it, sampled every 200 ms: RS toggles it, the game shows it again by itself
+struct MinimapGame {
     ffr::MinimapSwitch hud;
-    CHECK(!hud.Tap(2000));
-    CHECK(!hud.Observe(10, 100, false, true, true, 2200));
-    CHECK(hud.Tap(2300) && !hud.Tap(2301));
-    CHECK(hud.Observe(10, 100, false, true, true, 2400));
-    CHECK(!hud.Observe(10, 100, true, true, true, 2600));
-    CHECK(std::string(hud.Icon()) == "btn:hud_off");
-    // A replacement field widget on the same map (menu, battle, reopening Map) is not a transition.
-    CHECK(!hud.Observe(-1, 0, false, false, true, 2800));
-    CHECK(!hud.Observe(10, 101, true, true, true, 3800));
-    CHECK(hud.mode == ffr::MinimapSwitch::Zone);
-    CHECK(!hud.Observe(11, 102, false, true, true, 4200));
-    CHECK(hud.mode == ffr::MinimapSwitch::Shown);
+    int map = 10, area = 1, presses = 0;
+    uint64_t widget = 100, now = 5000;
+    bool hidden = false, free = true, button = true, deaf = false;
+    void Run(uint64_t ms) {
+        for (const uint64_t end = now + ms; now < end; now += 200)
+            if (hud.Observe(free ? map : -1, area, widget, hidden, free, button, now)) {
+                ++presses;
+                if (!deaf) hidden = !hidden;
+            }
+    }
+    void Rs() { hidden = !hidden; }  // the player's own press
+};
 
-    CHECK(hud.Tap(5000) && hud.Observe(11, 102, false, true, true, 5100));
-    CHECK(!hud.Observe(11, 102, true, true, true, 5300));
-    CHECK(hud.Tap(5400) && hud.mode == ffr::MinimapSwitch::Auto);
-    CHECK(std::string(hud.Icon()) == "btn:hud_auto_off");
-    // Manual RS shows it here. Auto is armed for the next map.
-    CHECK(!hud.Observe(11, 102, false, true, true, 7000));
-    CHECK(std::string(hud.Icon()) == "btn:hud_auto");
-    CHECK(!hud.Observe(12, 103, false, false, true, 8000));
-    CHECK(!hud.Tap(8100));
-    CHECK(!hud.Observe(12, 103, false, true, false, 24000));
-    CHECK(hud.Observe(12, 103, false, true, true, 24200));
-    CHECK(!hud.Observe(12, 103, false, true, true, 24400));
-    CHECK(!hud.Observe(12, 103, true, true, true, 24600));
-    CHECK(hud.Tap(25000));
-    CHECK(hud.Observe(12, 103, true, true, true, 25200));
-    CHECK(!hud.Observe(12, 103, false, true, true, 25400));
-    CHECK(std::string(hud.Icon()) == "btn:hud");
-
-    // A replacement field HUD can reset its visibility after combat on the same map.
-    ffr::MinimapSwitch resumed;
-    CHECK(!resumed.Observe(30, 200, true, true, true, 5000));
-    CHECK(resumed.mode == ffr::MinimapSwitch::Zone);
-    CHECK(!resumed.Observe(-1, 0, false, false, true, 5500));
-    CHECK(resumed.Observe(30, 201, false, true, true, 6000));
-    CHECK(!resumed.Observe(30, 201, true, true, true, 6200));
-    CHECK(resumed.Tap(6500) && resumed.mode == ffr::MinimapSwitch::Auto);
-    CHECK(!resumed.Observe(30, 201, false, true, true, 6800));  // manual RS
-    CHECK(!resumed.Observe(-1, 0, false, false, true, 7100));
-    CHECK(resumed.Observe(30, 202, true, true, true, 8000));
-    CHECK(!resumed.Observe(30, 202, false, true, true, 8200));
-    CHECK(std::string(resumed.Icon()) == "btn:hud_auto");
-    CHECK(resumed.Observe(31, 203, false, true, true, 10000));
-    CHECK(!resumed.Observe(31, 203, true, true, true, 10200));
-
-    // A late new HUD must not consume the old widget's visibility.
-    hud.mode = ffr::MinimapSwitch::Auto;
-    CHECK(!hud.Observe(13, 103, true, true, true, 29000));
-    CHECK(hud.Observe(13, 104, false, true, true, 29200));
-    CHECK(!hud.Observe(13, 104, false, true, true, 45000));
-    CHECK(!hud.Observe(13, 104, false, true, true, 47000));
+void MinimapModes() {
+    using S = ffr::MinimapSwitch;
+    {  // closed before the field is ready; a tap sends one press
+        MinimapGame g;
+        CHECK(!g.hud.Tap(g.now) && std::string(g.hud.Icon()) == "btn:hud_na");
+        g.Run(5000);
+        CHECK(g.presses == 0 && std::string(g.hud.Icon()) == "btn:hud");
+        CHECK(g.hud.Tap(g.now) && !g.hud.Tap(g.now));
+        g.Run(1000);
+        CHECK(g.presses == 1 && g.hidden && g.hud.want_hidden && std::string(g.hud.Icon()) == "btn:hud_off");
+        // hidden in every new zone, again and again, until the player shows it
+        for (int zone = 11; zone < 16; ++zone) {
+            g.map = zone, ++g.widget, g.hidden = false;
+            g.Run(5000);
+            CHECK(g.hidden && g.hud.want_hidden && g.presses == zone - 9);
+        }
+        CHECK(g.hud.Tap(g.now));
+        g.Run(5000);
+        CHECK(!g.hidden && !g.hud.want_hidden && g.presses == 7);
+        g.map = 20, ++g.widget;
+        g.Run(5000);
+        CHECK(!g.hidden && g.presses == 7);  // shown stays shown
+    }
+    {  // RS hides and shows it as the switch does
+        MinimapGame g;
+        g.Run(5000);
+        g.Rs(), g.Run(600);
+        CHECK(g.hud.want_hidden);
+        g.map = 11, g.hidden = false;  // the same widget, another map
+        g.Run(5000);
+        CHECK(g.hidden && g.presses == 1);
+        g.Rs(), g.Run(5000);
+        CHECK(!g.hidden && !g.hud.want_hidden && g.presses == 1);
+    }
+    {  // the game shows it again in the same map: after a battle or a scene (with a new widget or not), in another area
+        MinimapGame g;
+        g.hidden = true;  // (hidden before the companion started: kept)
+        g.Run(5000);
+        CHECK(g.hud.want_hidden && g.presses == 0);
+        g.free = false, g.Run(3000);
+        g.free = true, ++g.widget, g.hidden = false;
+        g.Run(5000);
+        CHECK(g.hidden && g.presses == 1);
+        g.free = false, g.Run(1000);
+        g.free = true, g.Run(1000);  // the field is back, and only then the game shows it
+        g.hidden = false, g.Run(5000);
+        CHECK(g.hidden && g.presses == 2);
+        g.area = 2, g.hidden = false, g.Run(5000);
+        CHECK(g.hidden && g.presses == 3);
+        // shown a moment before the area, the map or the scene it belongs to
+        g.hidden = false, g.Run(600), g.area = 3, g.Run(5000);
+        CHECK(g.hidden && g.presses == 4);
+        g.hidden = false, g.Run(600), g.map = 11, g.Run(5000);
+        CHECK(g.hidden && g.presses == 5);
+        g.hidden = false, g.Run(600), g.free = false, g.Run(2000), g.free = true, g.Run(5000);
+        CHECK(g.hidden && g.presses == 6 && g.hud.want_hidden);
+    }
+    {  // hidden, then a menu or a door right after it: kept
+        MinimapGame g;
+        g.Run(5000);
+        g.Rs(), g.Run(200), g.free = false, g.Run(2000), g.free = true, g.Run(1000);
+        CHECK(g.hud.want_hidden && g.hidden && g.presses == 0);
+        MinimapGame d;
+        d.Run(5000);
+        d.Rs(), d.Run(400), d.map = 11, ++d.widget, d.hidden = false, d.Run(5000);
+        CHECK(d.hidden && d.presses == 1);
+    }
+    {  // presses the game does not take: a few, and the choice is not lost
+        MinimapGame g;
+        g.hud.want_hidden = true;  // (the last session's)
+        g.deaf = true, g.Run(60000);
+        CHECK(g.presses == S::kMaxTries && g.hud.want_hidden && !g.hidden);
+        g.deaf = false, g.map = 11, g.Run(5000);
+        CHECK(g.hidden && g.presses == S::kMaxTries + 1);
+    }
+    {  // no press while another is being sent, or out of the field
+        MinimapGame g;
+        g.hud.want_hidden = true;
+        g.button = false, g.Run(30000);
+        CHECK(g.presses == 0);
+        g.button = true, g.free = false, g.Run(5000);
+        CHECK(g.presses == 0);
+        g.free = true, g.Run(3000);
+        CHECK(g.presses == 1 && g.hidden);
+    }
 }
 
 void Strings() {
@@ -786,6 +832,46 @@ void Pages() {
     }
 }
 
+// The Enemies view with every affinity and condition at once: the icons stay in their cells. Each icon is a flat colour no page uses,
+// so the pixels that carry it say where the icons went.
+void EnemyIcons() {
+    ffr::Font none;
+    ffr::Image affinity, condition;
+    for (ffr::Image* i : {&affinity, &condition}) i->w = i->h = 8, i->rgba.assign(8 * 8 * 4, 255);
+    for (size_t i = 0; i < affinity.rgba.size(); i += 4) affinity.rgba[i + 1] = 0, condition.rgba[i] = 0, condition.rgba[i + 2] = 0;  // magenta, green
+    ffr::Art art;
+    art.image = [&](const std::string& p) -> const ffr::Image* {
+        return p.find("SkillResistIcon") != std::string::npos || p.find("ICON_Menu_") != std::string::npos ? &affinity
+             : p.find("ICON_BST_") != std::string::npos ? &condition : nullptr;
+    };
+    art.text = [](const std::string&, const std::string&) { return std::string(); };
+    art.regular = art.bold = art.title = &none;
+    for (int kinds = 1; kinds <= 8; ++kinds) {
+        ffr::GameState s = Battle();
+        s.enemies.clear();
+        ffr::EnemyInfo e;
+        e.id = 1, e.count = e.alive = 1, e.hp = e.max_hp = 100, e.analyzed = true, e.units = {{100, 100, false}};
+        for (uint8_t el = 1; el <= 8; ++el) e.affinities.push_back({el, uint8_t(el == 1 ? 1 : 2), true});
+        for (int st : {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15, 16, 17, 18}) e.immune.push_back(st);
+        s.enemies.assign(size_t(kinds), e);
+        ffr::View v;
+        v.tab = ffr::kTabBattle, v.battle_view = 2;
+        ffr::Canvas c(ffr::kW, ffr::kH);
+        ffr::ComposePage(c, s, v, art);
+        // a wide card's left side, the single kind's table, or a narrow card (its left column is checked)
+        const int x0 = kinds == 1 ? 50 : 30, x1 = kinds == 1 ? 770 : kinds <= 3 ? 30 + 1180 * 46 / 100 : 30 + 575;
+        int magenta = 0, green = 0;
+        for (int y = ffr::kHeaderH; y < ffr::kH; ++y)
+            for (int x = 0; x < (kinds > 3 ? 625 : ffr::kW); ++x) {
+                const uint8_t* p = &c.pixels()[(size_t(y) * ffr::kW + size_t(x)) * 4];
+                const bool m = p[0] > 240 && p[1] < 10 && p[2] > 240, g = p[0] < 10 && p[1] > 240 && p[2] < 10;
+                if (m || g) CHECK(x >= x0 && x < x1);
+                magenta += m, green += g;
+            }
+        CHECK(magenta > 0 && green > 0);
+    }
+}
+
 // The descriptions' {{EffectNParamM}} tokens take the skill's effect parameters; nothing between braces ever shows raw.
 void Descriptions() {
     using ffr::ResolveTokens;
@@ -883,8 +969,10 @@ void DescriptionForms() {
     const auto none = turns(0), pair = turns(2);
     CHECK(ResolveTokens(forms, &none) == "none" && ResolveTokens(forms, &pair) == "a pair");
     CHECK(ResolveTokens("{Effect1Turn}|plural(one=turn)", &three).empty());  // no form for it: nothing
-    // the Rate family: no known rule, the mark (never the raw parameter)
-    CHECK(ResolveTokens("Up to {Effect1Param1Rate}%", &three) == "Up to " + mark + "%");
+    // {EffectNParamMRate}: a factor in percent, shown as what it adds ("Healing Magic +30%" holds 130); below 100 no known rule, the mark
+    const ffr::EffectParams factor = {{{130, 40}, -1}};
+    CHECK(ResolveTokens("by {Effect1Param1Rate}%", &factor) == "by 30%" && ResolveTokens("by {Effect1Param2Rate}%", &factor) == "by " + mark + "%");
+    CHECK(ResolveTokens("by {Effect1Param9Rate}%", &factor) == "by " + mark + "%" && ResolveTokens("by {Effect1Param1Rate}%", nullptr) == "by " + mark + "%");
     // named tokens of the interface and events, with or without a modifier
     CHECK(ResolveTokens("{name} joins the party.", &three) == mark + " joins the party.");
     CHECK(ResolveTokens("{Num} {Num}|plural(one=item,other=items)", nullptr) == mark + " items");
@@ -2310,10 +2398,10 @@ void MapDrawers() {
     CHECK(ffr::MonsterDrawerRow(*here[0], s, art).w() == ffr::kDrawerRowW && ffr::LootDrawerRow(loot[0], s, art).h() == ffr::kDrawerRowH);
     CHECK(std::string(ffr::kDrawerMonstersTitle) == "Monsters seen here" && ffr::kDrawerListH == ffr::kDrawerH - ffr::kDrawerHeadH - 2);
     CHECK(ffr::DrawerHandle(nullptr, true, false).w() == ffr::kHandleW);
-    // each handle shows the game's icon of its tab (the Bestiary's beast, the Items' bag), the drawn one when it cannot be read;
+    // each handle shows the game's icon of its tab (the Bestiary's beast), or the bag, the drawn one when it cannot be read;
     // its arrow still turns as it opens
     static const ffr::Image icon{1, 1, {200, 60, 40, 255}};
-    CHECK(ffr::TabIcon(ffr::kTabBestiary).find("ICON_MAP_L_Beast") != std::string::npos && ffr::TabIcon(ffr::kTabItems).find("ICON_Battle_Item") != std::string::npos);
+    CHECK(ffr::TabIcon(ffr::kTabBestiary).find("ICON_MAP_L_Beast") != std::string::npos && ffr::TabIcon(ffr::kTabItems).find("ICON_Battle_Guard") != std::string::npos && std::string(ffr::kLootIcon).find("ICON_Battle_Item") != std::string::npos);
     CHECK(ffr::DrawerHandle(&icon, true, false).pixels() != ffr::DrawerHandle(nullptr, true, false).pixels());
     CHECK(ffr::DrawerHandle(&icon, true, false).pixels() != ffr::DrawerHandle(&icon, true, true).pixels());
     CHECK(ffr::DrawerHandle(&icon, false, false).h() == ffr::kHandleH);
@@ -3069,42 +3157,156 @@ void ExpCurves() {
     CHECK(page(s) != drawn);  // the member's own curve draws its bar
 }
 
-// Party: a Vision's synchro rank and the points to its next milestone, as the game words it ("RM1, 19 PRM to the next level").
-// The rank is 1 + the distinct milestones (masteryPoint > 0) reached: the recette's 16 points before a first milestone at 35 is RM1.
+// Party: a Vision's Mastery Rank and the points to the next one, in the game's words ("MR 1", "Next Rank: 19 MRP", "Master" at the top).
+// The rank is the mastery table's own level (0 to 9): 16 points, between the rows at 10 and 35, are MR 1.
 void Synchro() {
-    const std::vector<int> table = {35, 80, 150};  // synthetic milestones
-    auto at = [](int pts, const std::vector<int>& t) {
+    const std::vector<int> table = {0, 10, 35, 95, 195, 395, 695, 1195, 2195, 4195};  // the game's
+    auto at = [&](int pts, const std::vector<int>& t) {
         ffr::UnitState u;
         u.vision = 13001, u.sync_points = pts;
         ffr::SynchroMilestones(t, u);
         return u;
     };
-    ffr::UnitState u = at(16, table);  // the recette's case
-    CHECK(u.sync_rank == 1 && u.sync_floor == 0 && u.sync_next == 35);
+    ffr::UnitState u = at(16, table);
+    CHECK(u.sync_rank == 1 && u.sync_floor == 10 && u.sync_next == 35);
     auto e = ffr::SynchroProgress(u);
-    CHECK(e.text == "RM1 · 19 PRM remaining" && e.fill == 16 && e.span == 35);
-    CHECK(ffr::SynchroProgress(at(16, {0, 35, 80, 150})).text == "RM1 · 19 PRM remaining");  // a 0-point row is no milestone
-    e = ffr::SynchroProgress(at(34, table));  // just under
-    CHECK(e.text == "RM1 · 1 PRM remaining" && e.fill == 34 && e.span == 35);
-    u = at(35, table);  // exactly on a milestone: the next rank, its bar empty
+    CHECK(e.text == "MR 1 · Next Rank: 19 MRP" && e.fill == 6 && e.span == 25);
+    e = ffr::SynchroProgress(at(0, table));
+    CHECK(e.text == "MR 0 · Next Rank: 10 MRP" && e.fill == 0 && e.span == 10);
+    CHECK(ffr::SynchroProgress(at(34, table)).text == "MR 1 · Next Rank: 1 MRP");  // just under
+    u = at(35, table);  // exactly on it
+    CHECK(u.sync_rank == 2 && ffr::SynchroProgress(u).fill == 0);
+    CHECK(at(95, {0, 10, 10, 35, 95, 195}).sync_rank == 3);  // repeated rows count once
+    u = at(4195, table);  // the top
     e = ffr::SynchroProgress(u);
-    CHECK(u.sync_rank == 2 && e.text == "RM2 · 45 PRM remaining" && e.fill == 0 && e.span == 45);
-    CHECK(at(80, {35, 35, 80, 150}).sync_rank == 3);  // repeated rows count once
-    u = at(150, table);  // the last milestone
-    e = ffr::SynchroProgress(u);
-    CHECK(u.sync_rank == 4 && e.text == "RM4 · MAX" && e.span > 0 && e.fill == e.span);
-    CHECK(ffr::SynchroProgress(at(9999, table)).text == "RM4 · MAX");
-    CHECK(ffr::SynchroProgress(at(1234567, {35, 2000000})).text == "RM2 · 765,433 PRM remaining");  // long numbers
+    CHECK(u.sync_rank == 9 && e.text == "Master" && e.span > 0 && e.fill == e.span);
+    CHECK(ffr::SynchroProgress(at(9999, table)).text == "Master");
+    CHECK(ffr::SynchroProgress(at(1234567, {35, 2000000})).text == "MR 1 · Next Rank: 765,433 MRP");  // long numbers
 
-    // points known, the Vision's table not read: no rank and no MAX made up
-    ffr::UnitState k;
+    ffr::UnitState k;  // the mastery table not read: no rank, the points alone
     k.vision = 13001, k.sync_points = 16;
     e = ffr::SynchroProgress(k);
-    CHECK(e.text == "Synchro  16 pts  /  rank unknown" && e.span == 0);
+    CHECK(e.text == "16 MRP" && e.span == 0);
     k.sync_points = -1;  // points unknown
     e = ffr::SynchroProgress(k);
-    CHECK(e.text == "Synchro points unknown" && e.span == 0);
-    CHECK(ffr::SynchroProgress(ffr::UnitState{}).text == "No Vision equipped");
+    CHECK(e.text == "Mastery unknown" && e.span == 0);
+    CHECK(ffr::SynchroProgress(ffr::UnitState{}).text == "No vision equipped");
+}
+
+// The Visions of the Items tab: ranks, stats with another vision on, the rows, the taps and the abilities' picture
+void VisionsTab() {
+    using T = ffr::ItemsTap;
+    ffr::GameState s;
+    s.in_game = s.save_ok = true, s.party = {1001, 1002};
+    auto table = std::make_shared<ffr::VisionTable>();
+    auto& am = (*table)[13017];
+    am.awakening = {{0, 0, {220010}, {1377}, {}, {}, {}}, {1, 1, {}, {1317}, {}, {}, {}}};
+    am.mastery = {{0, 0, {}, {}, {}, {}, {}}, {1, 10, {}, {1380}, {}, {}, {}}, {2, 35, {}, {}, {}, {}, {{2, 10}}}, {3, 95, {}, {}, {}, {1301700}, {{11, 8}}}};
+    auto& tr = (*table)[13024];
+    tr.awakening = {{0, 0, {}, {1380}, {}, {}, {}}};
+    tr.mastery = {{0, 0, {}, {}, {}, {}, {}}, {1, 10, {}, {}, {}, {}, {{7, 15}}}};
+    auto ab = std::make_shared<ffr::AbilityInfo>();
+    ab->passive_pct = {{1377, {{1, 10}}}, {1317, {{9, 20}}}, {1380, {{2, 10}}}};
+    ab->master_vision = {{1301700, 13017}}, ab->cost = {{1380, 20}, {1301700, 100}};
+    s.vision_table = table, s.abilities = ab;
+    s.visions = {{13017, 0, {{1001, 40}, {1002, 95}}}, {13024, 0, {{1001, 10}}}, {13027, 2, {}}};
+    for (int id : {1001, 1002}) {
+        ffr::UnitState u;
+        u.id = id, u.level = 5, u.base[1] = 268, u.base[2] = 68, u.base[5] = 20, u.base[7] = 30, u.base[9] = 51, u.skills = {-1};
+        s.units.push_back(u);
+    }
+    ffr::UnitState &rain = s.units[0], &other = s.units[1];
+    rain.vision = 13024, other.vision = 13017;
+
+    // the ranks, and the table's ladder
+    auto m = ffr::MasteryOf(s, 13017, 1001);
+    CHECK(m.rank == 2 && m.points == 40 && m.floor == 35 && m.next == 95 && ffr::MasteryLabel(m) == "MR 2");
+    CHECK(ffr::MasteryLabel(ffr::MasteryOf(s, 13017, 1002)) == "Master");
+    CHECK(ffr::MasteryLabel(ffr::MasteryOf(s, 13017, 1099)) == "MR 0");   // never worn
+    CHECK(ffr::MasteryLabel(ffr::MasteryOf(s, 13027, 1001)).empty());     // no table for it
+    CHECK(ffr::MasteryOf(s, 13099, 1001).rank == -1);                     // not owned
+
+    // the stats: every vision's mastery adds to the character (Magic +15, MP +10), whichever is on; its passives only while it is on
+    auto now = ffr::StatsWith(s, rain, 13024);
+    CHECK(now.ok && now.max_hp == 268 && now.max_mp == 78 + 7 && now.stats[2] == 45 && now.stats[5] == 51);
+    auto with = ffr::StatsWith(s, rain, 13017);  // HP +10% (awakening), MP +10% (its MR 1); Speed +20% still locked
+    CHECK(with.max_hp == 268 + 26 && with.max_mp == 78 + 7 && with.stats[2] == 45 && with.stats[5] == 51);
+    s.visions[0].awakening = 1;
+    CHECK(ffr::StatsWith(s, rain, 13017).stats[5] == 51 + 10);
+    s.visions[0].awakening = 0;
+    CHECK(ffr::StatsWith(s, rain, -1).max_mp == 78);
+    rain.skills = {1380};  // MP +10% as an equipped ability: the game takes it off when its own vision goes on, and it stacks with another's
+    CHECK(ffr::StatsWith(s, rain, 13017).max_mp == 78 + 7 && ffr::StatsWith(s, rain, 13024).max_mp == 78 + 14);
+    rain.skills = {1301700};  // the Mastery Ability stands for its vision's mastery passives
+    CHECK(ffr::StatsWith(s, rain, -1).max_mp == 78 + 7);
+    rain.skills.clear(), rain.seeds[1] = 5, rain.innate = {1377};
+    CHECK(ffr::StatsWith(s, rain, -1).max_hp == 273 + 27);
+    rain.seeds[1] = 0, rain.innate.clear();
+    CHECK(!ffr::StatsWith(s, ffr::UnitState{}, 13017).ok);
+
+    // the page's state changes with a vision's points
+    const uint64_t h = s.Hash();
+    s.visions[1].points[1002] = 3;
+    CHECK(s.Hash() != h);
+    s.visions[1].points.erase(1002);
+
+    // the rows and their taps; the member's own vision first
+    ffr::View v;
+    v.tab = ffr::kTabItems, v.item_cat = ffr::kVisionsCat;
+    CHECK(ffr::VisionShown(s, v) == 13024);
+    const auto mine = ffr::ItemRowKeys(s, v);
+    CHECK(mine.size() == 3 && ffr::ItemRowTap(s, v, 0).kind == T::kVision && ffr::ItemRowTap(s, v, 0).id == 13017 && ffr::ItemRowTap(s, v, 3).kind == T::kNone);
+    v.vis_sel = 13017;
+    CHECK(ffr::VisionShown(s, v) == 13017);
+    const auto chosen = ffr::ItemRowKeys(s, v);
+    CHECK(chosen[0] != mine[0] && chosen[1] != mine[1] && chosen[2] == mine[2]);  // (only the two rows of the choice)
+    const auto wear = ffr::ItemsHit(s, v, ffr::kVisButtonX + 5, ffr::kVisButtonY + 5);
+    CHECK(wear.kind == T::kWearVision && wear.id == 13017);
+    CHECK(ffr::ItemsHit(s, v, 40, ffr::kEqChipY + 5).kind == T::kAllVisions);
+    const int chip = 30 + ffr::kVisAllW + ffr::kVisChipGap;
+    CHECK(ffr::ItemsHit(s, v, chip + 5, ffr::kEqChipY + 5).index == 0 && ffr::ItemsHit(s, v, chip + 214 + ffr::kVisChipGap + 5, ffr::kEqChipY + 5).index == 1);
+
+    ffr::Font none;
+    ffr::Art a;
+    a.image = [](const std::string&) -> const ffr::Image* { return nullptr; };
+    a.text = [](const std::string&, const std::string&) { return std::string(); };
+    a.regular = a.bold = a.title = &none;
+    for (bool all : {false, true}) {
+        v.vis_all = all;
+        for (auto& key : ffr::ItemRowKeys(s, v)) {
+            const ffr::Canvas row = ffr::ItemRowPicture(key, s, a);
+            CHECK(row.w() == (all ? ffr::kItemListW : ffr::kVisRowW) && row.h() == (all ? ffr::kVisAllRowH : ffr::kVisRowH));
+        }
+        if (all) CHECK(ffr::ItemsHit(s, v, ffr::kVisButtonX + 5, ffr::kVisButtonY + 5).kind == T::kNone);
+        ffr::Canvas c(ffr::kW, ffr::kH);
+        ffr::ComposePage(c, s, v, a);
+    }
+
+    // the abilities: a whole number of strips; what a higher Awakening Level brings shows only once the game's own list does
+    int low = 0, high = 0;
+    const ffr::Canvas doc = ffr::VisionDoc(s, 1001, 13017, 0, a, &low);
+    CHECK(doc.w() == ffr::kVisDocW && doc.h() % ffr::kQuestStripH == 0 && low > 100 && low <= doc.h());
+    s.awakening_preview = true;
+    ffr::VisionDoc(s, 1001, 13017, 0, a, &high);
+    CHECK(high > low);
+    // the mastery's bonuses under their own tab: the awakening changes nothing there
+    int bonuses = 0, again = 0;
+    ffr::VisionDoc(s, 1001, 13017, 1, a, &bonuses);
+    s.awakening_preview = false;
+    ffr::VisionDoc(s, 1001, 13017, 1, a, &again);
+    CHECK(bonuses > 100 && bonuses == again);
+    v.vis_all = false;
+    for (int i : {0, 1}) {
+        const auto tab = ffr::ItemsHit(s, v, ffr::kVisTabX + i * ffr::kVisTabW + 5, ffr::kVisTabY + 5);
+        CHECK(tab.kind == T::kVisionTab && tab.index == i);
+    }
+
+    // nothing to show: no visions, no tables, no party
+    s.visions.clear(), s.vision_table = nullptr, s.abilities = nullptr, v.vis_all = false;
+    CHECK(ffr::VisionShown(s, v) == -1 && ffr::ItemRowKeys(s, v).empty() && ffr::ItemsHit(s, v, ffr::kVisButtonX + 5, ffr::kVisButtonY + 5).kind == T::kNone);
+    ffr::Canvas c(ffr::kW, ffr::kH);
+    ffr::ComposePage(c, s, v, a);
+    ffr::ComposePage(c, ffr::GameState{}, v, a);
 }
 
 // Party: a member's EXP to the next level from the game's table (cumulative EXP per level), its bar between this level's threshold
@@ -3480,6 +3682,7 @@ int main(int argc, char** argv) {
     Rich();
     Conditions();
     Pages();
+    EnemyIcons();
     Descriptions();
     DescriptionForms();
     EffectDuration();
@@ -3490,6 +3693,7 @@ int main(int argc, char** argv) {
     LogsHeading();
     HeaderBlocks();
     Synchro();
+    VisionsTab();
     SaveAffinities();
     BestiaryRaces();
     BestiarySorts();

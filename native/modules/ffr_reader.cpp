@@ -35,6 +35,7 @@ constexpr uint64_t kSaveMgrGameSave = 0x60;
 constexpr uint64_t kSaveMap = 0x1a8, kSavePerMap = 0x1c8;  // CPP_MuchaGameSaveData.Map, SaveData_Map.perMapSaveDataMap
 // CPP_MuchaGameSaveData.Progress (SaveData_Progress): Progress TArray<int32> +0, eventFlag TArray<bool> +0x10 (200 and 2048 long)
 constexpr uint64_t kSaveProgress = 0x178;
+constexpr int kFlagAwakeningPreview = 29;
 constexpr uint64_t kSavePlayer = 0x28, kSaveUnitParams = 0x60, kSaveParty = 0x90, kSaveInventory = 0xa8, kSaveVisions = 0x118;
 constexpr size_t kUnitParamSize = 0xa0;
 constexpr uint64_t kMiniAreaMgr = 0x80, kMiniPropKey = 0x88, kMiniPlayerLoc = 0x170;
@@ -49,7 +50,7 @@ constexpr uint64_t kPcPawn = 0x350, kActorRoot = 0x1b8, kSceneLoc = 0x140, kScen
 // so an actor attached to another, like a check point's icon riding on its NPC, is only right in world space from here)
 constexpr uint64_t kSceneWorldLoc = 0x200;
 constexpr uint64_t kAssetDataTables = 0xd0, kDataTableRows = 0x30;
-constexpr uint8_t kDtItemConsumables = 39, kDtSkillData = 25, kDtItemEquipment = 44, kDtSkillEffect = 29, kDtPassiveSkill = 26, kDtVisionAwakening = 46, kDtVisionSynchro = 47;
+constexpr uint8_t kDtItemConsumables = 39, kDtSkillData = 25, kDtItemEquipment = 44, kDtSkillEffect = 29, kDtPassiveSkill = 26, kDtCommandSkill = 27, kDtMasterSkill = 28, kDtItemVision = 45, kDtVisionAwakening = 46, kDtVisionSynchro = 47;
 
 uint64_t NowMs() {
     return uint64_t(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());
@@ -91,6 +92,12 @@ uint64_t GameState::Hash() const {
     for (auto& [id, curve] : exp_curves) mix(&id, 4), mix(curve.data(), curve.size() * sizeof(int));  // (the victory's bars)
     for (auto& [id, g] : level_gains) mix(&id, 4), mix(g.stats.data(), g.stats.size() * sizeof g.stats[0]), mix(&g.skills_ok, 1);
     for (auto& i : inventory) mix(&i, sizeof i);
+    const bool tables[2] = {bool(vision_table), bool(abilities)};
+    mix(tables, sizeof tables), mix(&awakening_preview, 1);
+    for (auto& w : visions) {
+        mix(&w.id, 4), mix(&w.awakening, 4);
+        for (auto& [unit, pts] : w.points) mix(&unit, 4), mix(&pts, 4);
+    }
     mix(&map.valid, 1);
     mix(&map.map_id, 4);
     mix(&map.area_id, 4);
@@ -477,29 +484,38 @@ void Reader::ReadSave(GameState& s) {
                     u.skills.resize(size_t(sk.num));
                     g_.Read(sk.data, u.skills.data(), u.skills.size() * 4);
                 }
+                TArr seeds, innate;
+                std::memcpy(&seeds, e + 0x10, sizeof seeds), std::memcpy(&innate, e + 0x60, sizeof innate);
+                if (seeds.num > 0 && seeds.num <= 64) g_.Read(seeds.data, u.seeds, 4 * size_t(std::min(seeds.num, kParamTypes)));
+                if (innate.num > 0 && innate.num <= 64) {
+                    u.innate.resize(size_t(innate.num));
+                    if (!g_.Read(innate.data, u.innate.data(), u.innate.size() * 4)) u.innate.clear();
+                }
                 u.join = e[0x80];
                 u.usable = e[0x81] & 1;
                 s.units.push_back(std::move(u));
             }
     }
-    vision_points_.clear();
     TArr vis = g_.Get<TArr>(save + kSaveVisions);  // SaveData_Vision (0x58): ID, awakeningPoint, synchroPoints Map<int, int>
     if (vis.num > 0 && vis.num <= 512) {
         std::vector<uint8_t> b(size_t(vis.num) * 0x58);
         if (g_.Read(vis.data, b.data(), b.size()))
             for (int i = 0; i < vis.num; ++i) {
                 const uint8_t* e = &b[size_t(i) * 0x58];
-                int32_t id, awk;
-                std::memcpy(&id, e, 4), std::memcpy(&awk, e + 4, 4);
-                VisionPoints& vp = vision_points_[id];
-                vp.awakening = awk;
+                OwnedVision w;
+                std::memcpy(&w.id, e, 4), std::memcpy(&w.awakening, e + 4, 4);
+                if (w.id <= 0) continue;  // (an empty entry)
                 ForEachMap(g_, vis.data + 0x58ull * size_t(i) + 8, 0x10, [&](uint64_t p) {
                     int32_t pair[2]{};
-                    if (g_.Read(p, pair, sizeof pair)) vp.synchro[pair[0]] = pair[1];
+                    if (g_.Read(p, pair, sizeof pair)) w.points[pair[0]] = pair[1];
                     return true;
                 });
+                s.visions.push_back(std::move(w));
             }
+        std::sort(s.visions.begin(), s.visions.end(), [](const OwnedVision& x, const OwnedVision& y) { return x.id < y.id; });
     }
+    const TArr flags = g_.Get<TArr>(save + kSaveProgress + 0x10);
+    s.awakening_preview = flags.num > kFlagAwakeningPreview && flags.num <= 65536 && g_.Get<uint8_t>(flags.data + kFlagAwakeningPreview) == 1;
     TArr inv = g_.Get<TArr>(save + kSaveInventory);
     if (inv.num > 0 && inv.num <= 4096) {
         s.inventory.resize(size_t(inv.num));
@@ -2820,12 +2836,99 @@ void SynchroMilestones(const std::vector<int>& milestones, UnitState& u) {
         else if (u.sync_next < 0 || pts < u.sync_next) u.sync_next = pts;
     }
 
-    // the rank: 1 + the distinct milestones above 0 points reached (TODO: confirm on Switch 1.0.1, HUMAN-TODO: 16 pts -> RM1)
+    // the Mastery Rank, as the game shows it (the mastery table's own level, 0 to 9): the distinct milestones above 0 points reached
     std::vector<int> reached;
     for (int pts : milestones)
         if (pts > 0 && pts <= u.sync_points) reached.push_back(pts);
     std::sort(reached.begin(), reached.end());
-    u.sync_rank = 1 + int(std::unique(reached.begin(), reached.end()) - reached.begin());
+    u.sync_rank = int(std::unique(reached.begin(), reached.end()) - reached.begin());
+}
+
+LadderSpot LadderAt(const std::vector<VisionLevel>& ladder, int pts) {
+    LadderSpot at;
+    for (const VisionLevel& l : ladder) {
+        if (l.pts <= pts) at.level = std::max(at.level, l.level), at.floor = std::max(at.floor, l.pts);
+        else if (at.next < 0 || l.pts < at.next) at.next = l.pts;
+    }
+
+    return at;
+}
+
+const OwnedVision* VisionOwned(const GameState& s, int vision) {
+    for (const OwnedVision& w : s.visions)
+        if (w.id == vision) return &w;
+
+    return nullptr;
+}
+
+// As the game adds a parameter up (its CPP_UnitParameter getter, NOTES.md): the base, the save's additions, the gear, and what every
+// vision's Mastery Ranks have added to this character (kept whichever vision is on), then each lasting percentage of that sum. The
+// percentages come from the gear's passives, the character's own, its equipped abilities, and the vision's unlocked passives.
+StatLine StatsWith(const GameState& s, const UnitState& u, int vision) {
+    StatLine out;
+    if (u.level <= 0 || u.base[1] <= 0) return out;
+    static const VisionTable no_visions;  // (not read yet: the stats without what the visions add)
+    static const AbilityInfo no_abilities;
+    const VisionTable& table = s.vision_table ? *s.vision_table : no_visions;
+    const AbilityInfo& abilities = s.abilities ? *s.abilities : no_abilities;
+    int sum[kParamTypes] = {}, parts[kParamTypes] = {};
+    for (int k = 0; k < kParamTypes; ++k) sum[k] = u.base[k] + u.seeds[k];
+    std::vector<int> passives = u.innate;
+
+    // the gear
+    auto wear = [&](int id) {
+        const auto e = s.equipment.find(id);
+        if (e == s.equipment.end()) return;
+        for (int k = 0; k < kParamTypes; ++k) sum[k] += e->second.params[k];
+        passives.insert(passives.end(), e->second.passives.begin(), e->second.passives.end());
+    };
+    wear(u.weapon), wear(u.armor);
+    for (int id : u.accessories) wear(id);
+
+    // the visions: every one's mastery parameters, then the worn one's abilities
+    auto points = [&](const OwnedVision& w) {
+        const auto p = w.points.find(u.id);
+        return p == w.points.end() ? 0 : p->second;
+    };
+    std::vector<int> own;  // the worn vision's mastery passives: the game takes them off the equipped abilities when it goes on
+    for (const OwnedVision& w : s.visions) {
+        const auto info = table.find(w.id);
+        if (info == table.end()) continue;
+        for (const VisionLevel& l : info->second.mastery) {
+            if (l.pts > points(w)) continue;
+            for (auto [type, v] : l.flats) sum[type] += v;
+            if (w.id == vision) own.insert(own.end(), l.passives.begin(), l.passives.end());
+        }
+        if (w.id != vision) continue;
+        for (const VisionLevel& l : info->second.awakening) {
+            if (l.pts > w.awakening) continue;
+            for (auto [type, v] : l.flats) sum[type] += v;
+            passives.insert(passives.end(), l.passives.begin(), l.passives.end());
+        }
+    }
+    passives.insert(passives.end(), own.begin(), own.end());
+
+    // the equipped abilities (a Mastery Ability stands for all its vision's mastery passives)
+    for (int id : u.skills) {
+        if (id <= 0 || std::find(own.begin(), own.end(), id) != own.end()) continue;
+        passives.push_back(id);
+        const auto master = abilities.master_vision.find(id);
+        const auto info = master == abilities.master_vision.end() ? table.end() : table.find(master->second);
+        if (info != table.end())
+            for (const VisionLevel& l : info->second.mastery) passives.insert(passives.end(), l.passives.begin(), l.passives.end());
+    }
+
+    // HP, MP, then Attack, Defense, Magic, Spirit (their own type and their physical or magical one), Divine, Agility
+    const int at[8] = {1, 2, 5, 6, 7, 8, 16, 9}, also[8] = {0, 0, 12, 13, 14, 15, 0, 0};
+    int* const to[8] = {&out.max_hp, &out.max_mp, &out.stats[0], &out.stats[1], &out.stats[2], &out.stats[3], &out.stats[4], &out.stats[5]};
+    for (int k = 0; k < 8; ++k) sum[at[k]] += also[k] ? sum[also[k]] : 0;
+    for (int id : passives)
+        if (const auto p = abilities.passive_pct.find(id); p != abilities.passive_pct.end())
+            for (auto [type, v] : p->second) parts[type] += int(int64_t(sum[type]) * v / 100);
+    for (int k = 0; k < 8; ++k) *to[k] = std::max(0, std::min(sum[at[k]] + parts[at[k]], 9999));
+    out.ok = true;
+
+    return out;
 }
 
 void Reader::LoadSkillTables() {
@@ -2840,7 +2943,8 @@ void Reader::LoadSkillTables() {
         return dt;
     };
     const uint64_t effects = table(kDtSkillEffect), passives = table(kDtPassiveSkill), awaken = table(kDtVisionAwakening),
-                   synchro = table(kDtVisionSynchro), skills = table(kDtSkillData);
+                   synchro = table(kDtVisionSynchro), skills = table(kDtSkillData), commands = table(kDtCommandSkill),
+                   masters = table(kDtMasterSkill), items = table(kDtItemVision);
     if (skills && !skill_details_) {
         const MemRead read = [&](uint64_t at, void* out, size_t n) { return g_.Read(at, out, n); };
         const NameOf name = [&](uint32_t id) { return Name(id); };
@@ -2848,12 +2952,14 @@ void Reader::LoadSkillTables() {
     }
     if (!effects || !passives || !awaken || !synchro) return;
     LoadEffects(effects, passives, skills);
-    // SKILL_EFFECT_DATA: ID +8, EffectType +0xc, ParamList +0x38. A lasting parameter change (ParameterContinuousVariation, 3)
+    // SKILL_EFFECT_DATA: ID +8, EffectType +0xc, turns +0x10 (-1 lasting), its condition +0x20 (0 none), ParamList +0x38. A lasting parameter change (ParameterContinuousVariation, 3)
     // holds {value, eUnitParameterType, 2 = percent}: Tronn's "+10% MP" turns a base max MP of 68 into the 74 the game shows.
     std::unordered_map<int, std::pair<int, int>> pct_effects;
     ForEachMap(g_, effects + kDataTableRows, 0x18, [&](uint64_t e) {
         const uint64_t row = g_.Get<uint64_t>(e + 8);
         if (!row || g_.Get<uint8_t>(row + 0xc) != 3) return true;
+        // (not for a few turns, as a Haste Opener; not on a condition, as "when poisoned")
+        if (g_.Get<int32_t>(row + 0x10, -1) > 0 || g_.Get<uint8_t>(row + 0x20) != 0) return true;
         TArr pl = g_.Get<TArr>(row + 0x38);
         int32_t p[3];
         if (pl.num >= 3 && g_.Read(pl.data, p, sizeof p) && p[2] == 2 && p[1] > 0 && p[1] < 21 && p[0] > -100 && p[0] <= 1000)
@@ -2872,14 +2978,16 @@ void Reader::LoadSkillTables() {
         }
         return true;
     });
-    // VISION_MASTERY_DATA: vision ID +8, masteryPoint +0x10 (points needed), detailData +0x18 (0x18 each: parameterType +0,
-    // params +8). Types: 2 a passive skill {id}, 5 a base parameter {eUnitParameterType, value}.
-    auto mastery = [&](uint64_t dt, std::unordered_map<int, std::vector<MasteryRow>>& out) {
+    // VISION_MASTERY_DATA: vision ID +8, level +0xc, masteryPoint +0x10 (points needed), detailData +0x18 (0x18 each: parameterType +0,
+    // params +8). Types (eVisionMasteryParameterType): 1 a skill {id}, 2 a passive, 3 a command, 4 a Mastery Ability, 5 a base
+    // parameter {eUnitParameterType, value}; 0 an unused place.
+    auto visions = std::make_shared<VisionTable>();
+    auto ladder = [&](uint64_t dt, std::vector<VisionLevel> VisionInfo::* into) {
         ForEachMap(g_, dt + kDataTableRows, 0x18, [&](uint64_t e) {
             const uint64_t row = g_.Get<uint64_t>(e + 8);
             if (!row) return true;
-            MasteryRow m;
-            m.pts = g_.Get<int32_t>(row + 0x10);
+            VisionLevel m;
+            m.level = g_.Get<int32_t>(row + 0xc), m.pts = g_.Get<int32_t>(row + 0x10);
             TArr dl = g_.Get<TArr>(row + 0x18);
             for (int k = 0; k < dl.num && k < 16; ++k) {
                 const uint64_t d = dl.data + 0x18ull * size_t(k);
@@ -2887,17 +2995,51 @@ void Reader::LoadSkillTables() {
                 int32_t p[2] = {-1, -1};
                 if (pl.num >= 1) g_.Read(pl.data, p, 4 * size_t(std::min(pl.num, 2)));
                 const uint8_t type = g_.Get<uint8_t>(d);
-                if (type == 2 && p[0] > 0) m.passives.push_back(p[0]);
-                if (type == 5 && pl.num >= 2 && p[0] > 0 && p[0] < 21) m.flats.push_back({p[0], p[1]});
+                if (p[0] <= 0) continue;
+                if (type == 1) m.skills.push_back(p[0]);
+                if (type == 2) m.passives.push_back(p[0]);
+                if (type == 3) m.commands.push_back(p[0]);
+                if (type == 4) m.masters.push_back(p[0]);
+                if (type == 5 && pl.num >= 2 && p[0] < kParamTypes) m.flats.push_back({p[0], p[1]});
             }
-            out[g_.Get<int32_t>(row + 8)].push_back(std::move(m));
+            ((*visions)[g_.Get<int32_t>(row + 8)].*into).push_back(std::move(m));
             return true;
         });
     };
-    mastery(awaken, awakening_);
-    mastery(synchro, synchro_);
-    passive_pct_ = std::move(pct);
-    skills_loaded_ = !passive_pct_.empty() && !awakening_.empty();
+    ladder(awaken, &VisionInfo::awakening), ladder(synchro, &VisionInfo::mastery);
+    for (auto& [id, info] : *visions)
+        for (auto* l : {&info.awakening, &info.mastery})
+            std::stable_sort(l->begin(), l->end(), [](const VisionLevel& x, const VisionLevel& y) { return x.pts < y.pts; });
+
+    // VISION_ITEM_DATA: ID +8, finishBlowSkill +0x80, roles +0x90 (eUnitRole: 1 Attacker .. 6 Jammer)
+    if (items)
+        ForEachMap(g_, items + kDataTableRows, 0x18, [&](uint64_t e) {
+            const uint64_t row = g_.Get<uint64_t>(e + 8);
+            const auto it = row ? visions->find(g_.Get<int32_t>(row + 8)) : visions->end();
+            if (it == visions->end()) return true;
+            it->second.resonance = g_.Get<int32_t>(row + 0x80, -1);
+            const TArr roles = g_.Get<TArr>(row + 0x90);
+            for (int k = 0; k < roles.num && k < 6; ++k)
+                if (const uint8_t r = g_.Get<uint8_t>(roles.data + size_t(k)); r >= 1 && r <= 6) it->second.roles.push_back(r);
+            return true;
+        });
+
+    // the abilities' AP (SKILL_BASE_DATA: ID +8, equipCost +0x3c), and the Mastery Abilities' visions (MASTER_SKILL_DATA +0x50)
+    auto abilities = std::make_shared<AbilityInfo>();
+    for (uint64_t dt : {skills, passives, commands, masters}) {
+        if (!dt) continue;
+        ForEachMap(g_, dt + kDataTableRows, 0x18, [&](uint64_t e) {
+            const uint64_t row = g_.Get<uint64_t>(e + 8);
+            if (!row) return true;
+            const int id = g_.Get<int32_t>(row + 8), cost = g_.Get<int32_t>(row + 0x3c, -1);
+            if (cost >= 0 && cost < 1000) abilities->cost[id] = cost;
+            if (dt == masters) abilities->master_vision[id] = g_.Get<int32_t>(row + 0x50);
+            return true;
+        });
+    }
+    abilities->passive_pct = std::move(pct);
+    skills_loaded_ = !abilities->passive_pct.empty() && !visions->empty();
+    abilities_ = std::move(abilities), vision_table_ = std::move(visions);
 }
 
 // The effects the descriptions' tokens name: every SKILL_EFFECT_DATA's ParamList (+0x38) and turns, and each passive's and skill's
@@ -3241,17 +3383,16 @@ void Reader::ReadUnitParams(GameState& s) {
     for (const Obj& o : unit_params_)
         if (Alive(o)) by_id[g_.Get<int32_t>(o.addr + kUpId)] = o.addr;
     for (UnitState& u : s.units) {
-        // The save's points belong to this specific wearer and equipped Vision.
-        const auto vp = vision_points_.find(u.vision);
-        if (vp != vision_points_.end()) {
-            const auto sp = vp->second.synchro.find(u.id);
-            if (sp != vp->second.synchro.end()) u.sync_points = sp->second;
+        // The save's points belong to this specific wearer and equipped Vision (none yet: 0, when the player has it).
+        const OwnedVision* w = VisionOwned(s, u.vision);
+        if (w) {
+            const auto p = w->points.find(u.id);
+            u.sync_points = p == w->points.end() ? 0 : p->second;
         }
-        const auto mastery = synchro_.find(u.vision);
-        if (u.sync_points >= 0 && mastery != synchro_.end()) {
+        if (const auto t = s.vision_table ? s.vision_table->find(u.vision) : VisionTable::const_iterator{}; w && s.vision_table && t != s.vision_table->end()) {
             std::vector<int> milestones;
-            for (const auto& row : mastery->second) milestones.push_back(row.pts);
-            SynchroMilestones(milestones, u);
+            for (const VisionLevel& row : t->second.mastery) milestones.push_back(row.pts);
+            if (!milestones.empty()) SynchroMilestones(milestones, u);
         }
         auto it = by_id.find(u.id);
         if (it == by_id.end()) continue;
@@ -3260,50 +3401,13 @@ void Reader::ReadUnitParams(GameState& s) {
         g_.Read(a + kUpMaxHp, base, sizeof base);
         g_.Read(a + kUpStats, st, sizeof st);
         if (lv <= 0 || lv > 999 || base[0] <= 0) continue;
-        int bonus[21] = {};
-        auto add = [&](int id) {
-            auto e = s.equipment.find(id);
-            if (e != s.equipment.end())
-                for (int k = 0; k < 21; ++k) bonus[k] += e->second.params[k];
-        };
-        add(u.weapon), add(u.armor), add(u.vision);
-        for (int x : u.accessories) add(x);
-        // Passive skills from the gear, the equipped skills and the vision's mastery raise a parameter by a percentage; the
-        // vision's synchro mastery also adds flat parameters.
-        int pct[21] = {};
-        auto passive = [&](int id) {
-            auto p = passive_pct_.find(id);
-            if (p != passive_pct_.end())
-                for (auto [type, v] : p->second) pct[type] += v;
-        };
-        for (int id : {u.weapon, u.armor}) if (auto e = s.equipment.find(id); e != s.equipment.end()) for (int p : e->second.passives) passive(p);
-        for (int x : u.accessories) if (auto e = s.equipment.find(x); e != s.equipment.end()) for (int p : e->second.passives) passive(p);
-        for (int sk : u.skills) if (sk > 0) passive(sk);
-        if (auto vp = vision_points_.find(u.vision); vp != vision_points_.end()) {
-            if (auto rows = awakening_.find(u.vision); rows != awakening_.end())
-                for (const MasteryRow& m : rows->second)
-                    if (m.pts <= vp->second.awakening) for (int p : m.passives) passive(p);
-            const auto sp = vp->second.synchro.find(u.id);
-            const int points = sp == vp->second.synchro.end() ? 0 : sp->second;
-            if (auto rows = synchro_.find(u.vision); rows != synchro_.end())
-                for (const MasteryRow& m : rows->second)
-                    if (m.pts <= points) {
-                        for (int p : m.passives) passive(p);
-                        for (auto [type, v] : m.flats) bonus[type] += v;
-                    }
-        }
-        auto scale = [&](int v, int type) { return int(int64_t(v) * (100 + pct[type]) / 100); };
         u.level = lv;
-        u.max_hp = scale(base[0] + bonus[1], 1);
-        u.max_mp = scale(base[1] + bonus[2], 2);
-        // Attack, Defense, Magic, Spirit, Divine, Agility: base + equipment (PhysicalAttack 12, PhysicalDefense 13,
-        // MagicalAttack 14, MagicalDefense 15, Divine 16, Agility 9)
-        u.stats[0] = scale(st[0] + bonus[5] + bonus[12], 5);
-        u.stats[1] = scale(st[1] + bonus[6] + bonus[13], 6);
-        u.stats[2] = scale(st[2] + bonus[7] + bonus[14], 7);
-        u.stats[3] = scale(st[3] + bonus[8] + bonus[15], 8);
-        u.stats[4] = st[4] + bonus[16];
-        u.stats[5] = scale(st[5] + bonus[9], 9);
+        u.base[1] = base[0], u.base[2] = base[1];
+        u.base[5] = st[0], u.base[6] = st[1], u.base[7] = st[2], u.base[8] = st[3], u.base[16] = st[4], u.base[9] = st[5];
+        const StatLine now = StatsWith(s, u, u.vision);
+        if (!now.ok) continue;
+        u.max_hp = now.max_hp, u.max_mp = now.max_mp;
+        std::copy(now.stats, now.stats + 6, u.stats);
     }
 }
 
@@ -3337,6 +3441,7 @@ void Reader::Update(const EdenDsmodHostApi* host, GameState& out) {
     out.consumables = consumables_;
     out.skill_details = skill_details_;
     out.effects = effects_;
+    out.vision_table = vision_table_, out.abilities = abilities_;
     ReadQuestList(out);
     if (out.save_ok) ReadUnitParams(out);
     if (out.save_ok) LoadExpCurves(out);

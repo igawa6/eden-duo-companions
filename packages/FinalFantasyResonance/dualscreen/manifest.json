@@ -141,6 +141,18 @@
    "action": "hud",
    "argument": 0
   },
+  "hud_keep_shown": {
+   "kind": "flag",
+   "flag": "ffr.hide_minimap",
+   "value": 0,
+   "enabled_bind": "ffr.map.hud_keep_shown"
+  },
+  "hud_keep_hidden": {
+   "kind": "flag",
+   "flag": "ffr.hide_minimap",
+   "value": 1,
+   "enabled_bind": "ffr.map.hud_keep_hidden"
+  },
   "mark": {
    "kind": "module",
    "action": "mark",
@@ -247,9 +259,14 @@
   "cat2": {
    "kind": "module",
    "action": "cat",
-   "argument": 2
+   "argument": 4
   },
   "cat3": {
+   "kind": "module",
+   "action": "cat",
+   "argument": 2
+  },
+  "cat4": {
    "kind": "module",
    "action": "cat",
    "argument": 3
@@ -471,17 +488,27 @@
   {
    "action": "ffr_world_map_home_reset",
    "every_ms": 1
+  },
+  {
+   "action": "hud_keep_shown",
+   "every_ms": 1
+  },
+  {
+   "action": "hud_keep_hidden",
+   "every_ms": 1
   }
  ],
  "flags": {
   "ffr.turn_view": 0,
   "ffr.hide_quests": 0,
-  "ffr.hide_interactive": 0
+  "ffr.hide_interactive": 0,
+  "ffr.hide_minimap": 0
  },
  "persist_flags": [
   "ffr.turn_view",
   "ffr.hide_quests",
-  "ffr.hide_interactive"
+  "ffr.hide_interactive",
+  "ffr.hide_minimap"
  ],
  "enforce_gate": {
   "point": "ffr.drv.pending",
@@ -1853,7 +1880,7 @@
      "rect": [
       30,
       128,
-      295,
+      236,
       76
      ],
      "color": "#00000000",
@@ -1863,9 +1890,9 @@
     {
      "type": "rect",
      "rect": [
-      325,
+      266,
       128,
-      295,
+      236,
       76
      ],
      "color": "#00000000",
@@ -1875,9 +1902,9 @@
     {
      "type": "rect",
      "rect": [
-      620,
+      502,
       128,
-      295,
+      236,
       76
      ],
      "color": "#00000000",
@@ -1887,13 +1914,25 @@
     {
      "type": "rect",
      "rect": [
-      915,
+      738,
       128,
-      295,
+      236,
       76
      ],
      "color": "#00000000",
      "on_tap": "cat3",
+     "need_bind": "ffr.items"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      974,
+      128,
+      236,
+      76
+     ],
+     "color": "#00000000",
+     "on_tap": "cat4",
      "need_bind": "ffr.items"
     },
     {
@@ -2008,6 +2047,107 @@
       "count_bind": "ffr.items.n",
       "reset_bind": "ffr.items.reset",
       "show_bind": "ffr.items.list",
+      "fling": true,
+      "bar": "#FFE0B860",
+      "bar_track": "#40FFFFFF",
+      "bar_w": 6
+     }
+    },
+    {
+     "type": "image",
+     "rect": [
+      30,
+      322,
+      470,
+      90
+     ],
+     "src_bind": "ffr.items.row{i}",
+     "src_hold": false,
+     "need_bind": "ffr.items.vis",
+     "repeat": 1024,
+     "repeat_bind": "ffr.items.n",
+     "repeat_dy": 90,
+     "on_tap": "irow",
+     "payload": "{i}",
+     "id": "ffr_vis_{i}",
+     "scroll": {
+      "id": "ffr.items.vis",
+      "rect": [
+       30,
+       322,
+       470,
+       630
+      ],
+      "row_h": 90,
+      "count_bind": "ffr.items.n",
+      "reset_bind": "ffr.items.reset",
+      "show_bind": "ffr.items.vis",
+      "fling": true,
+      "bar": "#FFE0B860",
+      "bar_track": "#40FFFFFF",
+      "bar_w": 6
+     }
+    },
+    {
+     "type": "image",
+     "rect": [
+      30,
+      322,
+      1180,
+      78
+     ],
+     "src_bind": "ffr.items.row{i}",
+     "src_hold": false,
+     "need_bind": "ffr.items.visall",
+     "repeat": 1024,
+     "repeat_bind": "ffr.items.n",
+     "repeat_dy": 78,
+     "on_tap": "irow",
+     "payload": "{i}",
+     "id": "ffr_visall_{i}",
+     "scroll": {
+      "id": "ffr.items.visall",
+      "rect": [
+       30,
+       322,
+       1180,
+       624
+      ],
+      "row_h": 78,
+      "count_bind": "ffr.items.n",
+      "reset_bind": "ffr.items.reset",
+      "show_bind": "ffr.items.visall",
+      "fling": true,
+      "bar": "#FFE0B860",
+      "bar_track": "#40FFFFFF",
+      "bar_w": 6
+     }
+    },
+    {
+     "type": "image",
+     "rect": [
+      516,
+      642,
+      690,
+      128
+     ],
+     "src_bind": "ffr.vtext.{i}",
+     "need_bind": "ffr.items.vis",
+     "repeat": 64,
+     "repeat_bind": "ffr.vtext_n",
+     "repeat_dy": 128,
+     "id": "ffr_vtext_{i}",
+     "scroll": {
+      "id": "vtext",
+      "rect": [
+       516,
+       642,
+       690,
+       308
+      ],
+      "content_h_bind": "ffr.vtext_h",
+      "show_bind": "ffr.items.vis",
+      "reset_bind": "ffr.vtext_id",
       "fling": true,
       "bar": "#FFE0B860",
       "bar_track": "#40FFFFFF",

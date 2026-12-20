@@ -135,6 +135,19 @@ Found live, in addition to the reflection dump:
   in synchro, flat parameters (type 5: {eUnitParameterType, value}). A passive (table 26, bBattleOnly +0x60) changes a parameter
   through an effect (table 29) of type 3 with ParamList {value, eUnitParameterType, 2 = percent}. Checked: Lasswell with Tronn,
   base max MP 68 → 74 at level 6 and 74 → 81 at level 7 (+10%, rounded down), as the game shows.
+- Visions (1.0.1, read from the code and the tables, 2026-12-19):
+  - VISION_MASTERY_DATA level is +0xc; detail types 1 skill, 2 passive, 3 command, 4 Mastery Ability, 5 parameter. Awakening: levels
+    0-3 (the three stars), points = level. Synchro: levels 0-9 at 0, 10, 35, 95, 195, 395, 695, 1195, 2195 and 4195 and up. The game's
+    "MR {Level}" is that level as it is (16 points: MR 1, 19 MRP to the next); the last is worded "Master".
+  - A parameter (0x43bf770): the live base, `baseParameterList` (save unit +0x10, by eUnitParameterType), the gear, and the synchro
+    parameters of **every** vision for that character (0x4195270), worn or not; then each lasting percentage, of that sum, truncated
+    one by one. Passives come from the gear, `passiveSkillIdList` (+0x60), `equipSkillList` (+0x40; a Mastery Ability expands to its
+    vision's synchro passives) and the worn vision. An effect's turns are +0x10 (-1 lasting), its condition +0x20 (0 none).
+  - `SetEquipmentId` (0x43ced00) takes a vision id too: it leaves its wearer, and the new one's synchro passives leave `equipSkillList`.
+    `IsEquipableEquipment` is true for any vision. The helper's Equip and Unequip need nothing more.
+  - The game's Vision Details lists locked awakening abilities only with event flag 29 (save +0x188, TArray<bool>).
+  - VISION_ITEM_DATA (table 45): finishBlowSkill +0x80 (the resonance), roles +0x90. SKILL_BASE_DATA: equipCost +0x3c (AP).
+    MASTER_SKILL_DATA: visionId +0x50. `{EffectNParamMRate}` is the parameter minus 100 (130: "+30%").
 - Guests: `SaveData_Party.guestUnitId` (+0x10; also `SaveData_UnitGuest` +0x80) is a temporary ally (Charlotte, 1016). She is not in
   the save's unit list, so the battle reader takes her side from this id.
 
