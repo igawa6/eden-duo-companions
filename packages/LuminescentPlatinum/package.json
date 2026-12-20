@@ -13,11 +13,11 @@
   "libraries": {
    "linux-x86_64": {
     "path": "modules/linux-x86_64/0100000011D90000.so",
-    "sha256": "c076975d66edc6f30a5b405221ef18d0a91ca17e83a36e161d60cec9724450b5"
+    "sha256": "467dfc106f56823ea296523b07f008214608a00f893355ec9f51c3e8980f9cc4"
    },
    "android-arm64-v8a": {
     "path": "modules/android-arm64-v8a/0100000011D90000.so",
-    "sha256": "2d05d78b676b74cf0d36eaae2834ed14622fc4b0194ca1299e5dd9bda3c7c4b3"
+    "sha256": "059d4673fe61ccb84617d1b19892930953b1404c33d871b5ae8168b33d9fd40c"
    }
   }
  },
