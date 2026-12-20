@@ -2,6 +2,7 @@
 // The Witcher 3 companion: pin lists, map settings, hubs and the icon atlas on made-up files.
 // No game data.
 #include "w3_map.h"
+#include "w3_test_files.h"
 #include "za_sha256.h"
 #include <cassert>
 #include <cstdio>
@@ -10,112 +11,12 @@
 #include <vector>
 
 namespace {
-using Bytes = std::vector<std::uint8_t>;
-void Put16(Bytes& b, std::uint16_t v) {
-    b.push_back(static_cast<std::uint8_t>(v));
-    b.push_back(static_cast<std::uint8_t>(v >> 8));
-}
-void Put32(Bytes& b, std::uint32_t v) {
-    for (int i = 0; i < 4; ++i)
-        b.push_back(static_cast<std::uint8_t>(v >> (8 * i)));
-}
-void Set32(Bytes& b, std::size_t at, std::uint32_t v) {
-    for (int i = 0; i < 4; ++i)
-        b[at + i] = static_cast<std::uint8_t>(v >> (8 * i));
-}
-void PutF(Bytes& b, float f) {
-    std::uint32_t v;
-    std::memcpy(&v, &f, 4);
-    Put32(b, v);
-}
-
-// A minimal CR2W: names, one export, and the export's property stream.
-struct Cr2wBuilder {
-    std::vector<std::string> names{""};
-    std::uint16_t N(const std::string& s) {
-        for (std::size_t i = 0; i < names.size(); ++i)
-            if (names[i] == s)
-                return static_cast<std::uint16_t>(i);
-        names.push_back(s);
-        return static_cast<std::uint16_t>(names.size() - 1);
-    }
-    // a property: u16 name, u16 type, u32 size (counting itself), value
-    void Prop(Bytes& b, const std::string& name, const std::string& type, const Bytes& value) {
-        Put16(b, N(name));
-        Put16(b, N(type));
-        Put32(b, static_cast<std::uint32_t>(value.size() + 4));
-        b.insert(b.end(), value.begin(), value.end());
-    }
-    Bytes Build(const std::string& cls, const Bytes& props) {
-        const std::uint16_t cls_name = N(cls);
-        Bytes strings;
-        std::vector<std::uint32_t> at;
-        for (const auto& n : names) {
-            at.push_back(static_cast<std::uint32_t>(strings.size()));
-            strings.insert(strings.end(), n.begin(), n.end());
-            strings.push_back(0);
-        }
-        Bytes f(0x28 + 30 * 4, 0);
-        std::memcpy(f.data(), "CR2W", 4);
-        Set32(f, 4, 163);
-        const std::size_t s_off = f.size();
-        f.insert(f.end(), strings.begin(), strings.end());
-        const std::size_t n_off = f.size();
-        for (auto a : at) {
-            Put32(f, a);
-            Put32(f, 0);
-        }
-        const std::size_t e_off = f.size();
-        const std::size_t data_off = e_off + 24;
-        Put16(f, cls_name);
-        Put16(f, 0);
-        Put32(f, 0);
-        Put32(f, static_cast<std::uint32_t>(props.size() + 1));
-        Put32(f, static_cast<std::uint32_t>(data_off));
-        Put32(f, 0);
-        Put32(f, 0);
-        f.push_back(0);
-        f.insert(f.end(), props.begin(), props.end());
-        Set32(f, 0x28 + 0, static_cast<std::uint32_t>(s_off));
-        Set32(f, 0x28 + 4, static_cast<std::uint32_t>(strings.size()));
-        Set32(f, 0x28 + 12, static_cast<std::uint32_t>(n_off));
-        Set32(f, 0x28 + 16, static_cast<std::uint32_t>(names.size()));
-        Set32(f, 0x28 + 48, static_cast<std::uint32_t>(e_off));
-        Set32(f, 0x28 + 52, 1);
-        return f;
-    }
-};
-
-Bytes Pin(Cr2wBuilder& c, const std::string& type, float x, float y) {
-    Bytes e{0};
-    Bytes name;
-    Put16(name, c.N("wo_sign"));
-    c.Prop(e, "entityName", "CName", name);
-    c.Prop(e, "entityTags", "TagList", Bytes{1, 2, 3, 4, 5});
-    Bytes vec{0};
-    Bytes fx, fy, fz;
-    PutF(fx, x);
-    PutF(fy, y);
-    PutF(fz, 7.5f);
-    c.Prop(vec, "X", "Float", fx);
-    c.Prop(vec, "Y", "Float", fy);
-    c.Prop(vec, "Z", "Float", fz);
-    Put16(vec, 0);
-    c.Prop(e, "entityPosition", "Vector", vec);
-    Bytes radius;
-    PutF(radius, 3.0f);
-    c.Prop(e, "entityRadius", "Float", radius);
-    Bytes t;
-    Put16(t, c.N(type));
-    c.Prop(e, "entityType", "CName", t);
-    Put16(e, 0);
-    return e;
-}
+using namespace w3test;
 
 void PinsReadTypeAndPosition() {
     Cr2wBuilder c;
     Bytes arr;
-    Put32(arr, 2);
+    Add32(arr, 2);
     const Bytes a = Pin(c, "RoadSign", 46.25f, -1.5f);
     const Bytes b = Pin(c, "NoticeBoard", -300.0f, 812.75f);
     arr.insert(arr.end(), a.begin(), a.end());

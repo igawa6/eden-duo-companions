@@ -2,6 +2,7 @@
 // The Witcher 3 companion: the romfs readers (bundles, texture caches, map tiles) on made-up
 // files built here. No game data.
 #include "w3_files.h"
+#include "w3_test_files.h"
 #include <cassert>
 #include <cstdio>
 #include <cstring>
@@ -10,65 +11,7 @@
 #include <vector>
 
 namespace {
-using Bytes = std::vector<std::uint8_t>;
-
-void Put32(Bytes& b, std::size_t at, std::uint32_t v) {
-    if (b.size() < at + 4)
-        b.resize(at + 4);
-    for (int i = 0; i < 4; ++i)
-        b[at + i] = static_cast<std::uint8_t>(v >> (8 * i));
-}
-void Add32(Bytes& b, std::uint32_t v) {
-    Put32(b, b.size(), v);
-}
-void AddBytes(Bytes& b, const void* p, std::size_t n) {
-    const auto* c = static_cast<const std::uint8_t*>(p);
-    b.insert(b.end(), c, c + n);
-}
-
-struct Files {
-    std::map<std::string, Bytes> files;
-    w3::Romfs Romfs() {
-        w3::Romfs r;
-        r.size = [this](std::string_view p) -> std::optional<std::uint64_t> {
-            const auto it = files.find(std::string{p});
-            if (it == files.end())
-                return std::nullopt;
-            return it->second.size();
-        };
-        r.read = [this](std::string_view p, std::uint64_t off, std::uint8_t* out, std::size_t n) {
-            const auto it = files.find(std::string{p});
-            if (it == files.end() || off + n > it->second.size())
-                return false;
-            std::memcpy(out, it->second.data() + off, n);
-            return true;
-        };
-        return r;
-    }
-};
-
-// A POTATO70 bundle: 0x20-byte header, then 0x140-byte entries, then the data.
-Bytes MakeBundle(const std::vector<std::pair<std::string, std::pair<Bytes, std::uint32_t>>>& items,
-                 const std::vector<std::uint32_t>& sizes) {
-    Bytes b(0x20, 0);
-    std::memcpy(b.data(), "POTATO70", 8);
-    const std::uint32_t table = static_cast<std::uint32_t>(items.size() * 0x140);
-    Put32(b, 16, table);
-    b.resize(0x20 + table, 0);
-    std::uint32_t at = 0x20 + table;
-    for (std::size_t i = 0; i < items.size(); ++i) {
-        const std::size_t e = 0x20 + i * 0x140;
-        std::memcpy(b.data() + e, items[i].first.data(), items[i].first.size());
-        Put32(b, e + 0x114, sizes[i]);
-        Put32(b, e + 0x118, static_cast<std::uint32_t>(items[i].second.first.size()));
-        Put32(b, e + 0x11c, at);
-        Put32(b, e + 0x13c, items[i].second.second);
-        at += static_cast<std::uint32_t>(items[i].second.first.size());
-    }
-    for (const auto& it : items)
-        AddBytes(b, it.second.first.data(), it.second.first.size());
-    return b;
-}
+using namespace w3test;
 
 void BundleReadsRawZstdAndOodle() {
     const Bytes raw{'a', ';', 'b'};
@@ -93,46 +36,6 @@ void BundleReadsRawZstdAndOodle() {
     assert(!w3::ReadBundleFile(romfs, "content/content0/bundles/x.bundle", "missing"));
     assert(!w3::ReadBundleFile(romfs, "content/nope.bundle", "game\\z.w2em"));
     assert(w3::ListBundle(romfs, "content/nope.bundle").empty());
-}
-
-// A texture.cache: data pages, then the name table, the 52-byte entries and a 32-byte footer.
-Bytes MakeCache(const std::vector<std::pair<std::string, Bytes>>& items, std::uint32_t w,
-                std::uint32_t h, std::uint32_t unpacked) {
-    Bytes b;
-    std::vector<std::uint32_t> pages;
-    for (const auto& it : items) {
-        b.resize((b.size() + 4095) / 4096 * 4096, 0);
-        pages.push_back(static_cast<std::uint32_t>(b.size() / 4096));
-        AddBytes(b, it.second.data(), it.second.size());
-    }
-    Bytes names;
-    std::vector<std::uint32_t> name_at;
-    for (const auto& it : items) {
-        name_at.push_back(static_cast<std::uint32_t>(names.size()));
-        AddBytes(names, it.first.c_str(), it.first.size() + 1);
-    }
-    AddBytes(b, names.data(), names.size());
-    for (std::size_t i = 0; i < items.size(); ++i) {
-        Add32(b, 0x1234 + static_cast<std::uint32_t>(i)); // hash
-        Add32(b, name_at[i]);
-        Add32(b, pages[i]);
-        Add32(b, static_cast<std::uint32_t>(items[i].second.size()));
-        Add32(b, unpacked);
-        Add32(b, 512);
-        Add32(b, w | (h << 16));
-        Add32(b, 0x00010001);
-        for (int k = 0; k < 5; ++k)
-            Add32(b, 0);
-    }
-    Add32(b, 0); // crc
-    Add32(b, 0);
-    Add32(b, static_cast<std::uint32_t>(b.size() / 4096));
-    Add32(b, static_cast<std::uint32_t>(items.size()));
-    Add32(b, static_cast<std::uint32_t>(names.size()));
-    Add32(b, 0);
-    AddBytes(b, "HCXT", 4);
-    Add32(b, 6);
-    return b;
 }
 
 void CacheIndexKeepsMapTilesAndLaterCachesWin() {
