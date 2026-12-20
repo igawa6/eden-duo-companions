@@ -76,6 +76,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 56 | [Sonic Racing CrossWorlds](#sonic-racing-crossworlds) | `01006E001823C000` | 2.00 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/sonic-racing-crossworlds-1.0.0) | ⭐<br><a href="https://github.com/aaron4567891-prog"><img src="https://img.shields.io/badge/aaron4567891--prog-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="aaron4567891-prog"></a> |
 | 57 | [Dragon Quest Builders](#dragon-quest-builders) | `010008900705C000` | 1.0.0, 1.0.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-builders-1.1.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
 | 58 | [Dragon Quest Builders 2](#dragon-quest-builders-2) | `010042000A986000` | 1.7.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-builders-2-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
+| 59 | [Disney Dreamlight Valley](#disney-dreamlight-valley) | `0100D39012C1A000` | 1.25.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/disney-dreamlight-valley-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1823,6 +1824,28 @@ Four tabs for Dragon Quest Builders 2: **You** shows your builder's name, level,
 
 The companion ships no game art or text: item names come from your own running game, and every picture is its own. Font: Exo 2 (SIL OFL 1.1).
 Contributed by [mrsnicoleahall](https://github.com/mrsnicoleahall). Code: GPL-3.0-or-later. [Build and test](packages/DragonQuestBuilders2/README.md)
+
+</details>
+
+---
+
+<a id="disney-dreamlight-valley"></a>
+
+## Disney Dreamlight Valley
+
+<details>
+<summary>Details</summary>
+
+`0100D39012C1A000` · game version 1.25.3 (update v4259840, build `9A239D3DB569756D`) · companion 1.0.0 · runtime 22
+
+The valley map on the bottom screen, with your place on it as you walk around, an arrow showing which way you are going, and the name of the area you are in.
+
+- **Move around the map.** Pinch to zoom, drag to move, and **Whole map** shows the whole valley again. Inside a house the marker steps aside until you are back out in the valley.
+- **How it works.** The module reads where your villager stands from the game's memory. The map is the game's own map-menu art, read from your installed game when the companion starts (the map bundle in its romfs, decoded with the host's ASTC decoder), and the area names come from the game's own English text. It writes nothing to the game or your save.
+- **Compatibility.** Game 1.25.3 only (build `9A239D3DB569756D`). Tested by the author on an AYN Thor Max. English area names only.
+
+The companion ships no game art or text: the map pictures and area names are read from your own copy of the game, and the marker and name pill are its own. For that reason there are no screenshots here. Font: Exo 2 (SIL OFL 1.1).
+Contributed by [mrsnicoleahall](https://github.com/mrsnicoleahall). Code: GPL-3.0-or-later. [Build and test](packages/DisneyDreamlightValley/README.md)
 
 </details>
 
