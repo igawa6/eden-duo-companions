@@ -15,8 +15,8 @@ A bottom-screen map for The Witcher 3: Wild Hunt, made by mrsnicoleahall.
 - The map of the hub Geralt is in (White Orchard, Velen & Novigrad, Skellige, Kaer Morhen, Toussaint, the
   Isle of Mists, the Spiral and the Royal Palace in Vizima), drawn from the game's own world map tiles,
   with Geralt's arrow, the game's own arrow picture, pointing the way he faces.
-- The pins of the game's world map (signposts, notice boards, merchants, monster nests, places of power and
-  the rest) with the game's own pictures.
+- The pins of the game's world map (signposts, notice boards, monster nests, places of power, bandit camps,
+  hidden treasure, cave entrances, harbors and the rest) with the game's own pictures.
 - The hub's name at the top. **Whole map** shows the whole hub; **Find Geralt** goes back to the view
   around him. Pinch to zoom, drag to move; closer in, the map's finer tiles load.
 - Before a save is loaded, on loading screens and in places with no world map, the page waits and says
@@ -33,8 +33,8 @@ It only reads the game. Nothing is written to it or to your save.
 - **The map pictures.** Each hub's tiles (`gameplay\gui_new\maps\<hub>\level<L>\tile<X>x<Y>.jpg`) are read
   from the player's own `texture.cache` files (ASTC 6x6, Oodle Kraken, deswizzled) with the host's ASTC
   decoder. Blood and Wine's come from its add-on. The hub's whole map is made from its base level at 2048 px;
-  closer in, the module names the finer tiles in view (512 px each), one level at a time, so only what is
-  seen is read.
+  closer in, the module names the finer tiles in view (512 px each) at the level that suits the zoom,
+  with the level before it underneath while they load, so only what is seen is read.
 - **The pins** come from each hub's `hub_pins\<hub>.w2em` in the game's bundles (zstd and Kraken), the
   hubs' sizes and levels from `minimap_settings.csv`, and the pin pictures from the world map screen's own
   icon atlas in `r4gui.bundle` (checked against a SHA-256, so a different file gives no pictures, never
@@ -68,6 +68,7 @@ where the game's minimap puts Geralt, **Whole map** and **Find Geralt**. The fra
 
 ## Not checked yet
 
+- Riding Roach or a boat (not tried on the device).
 - Other game versions (refused by the build check) and languages other than English.
 - The other hubs on the device. Their maps, sizes and pins were read from the game's files on a computer and
   looked right. Toussaint has no row in the map settings: its size is taken as 8000 and its levels from its
