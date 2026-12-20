@@ -35,6 +35,7 @@
 #   010008900705C000-DragonQuestBuilders-<ver>.dsmod.zip (opt-in GAMES=dqb1)
 #   010042000A986000-DragonQuestBuilders2-<ver>.dsmod.zip (opt-in GAMES=dqb2)
 #   0100D39012C1A000-DisneyDreamlightValley-<ver>.dsmod.zip (opt-in GAMES=ddv)
+#   0100E67012924000-TheWitcher3-<ver>.dsmod.zip (opt-in GAMES=w3)
 #
 # usage: tools/build_release.sh [out dir]            (default: dist)
 #
@@ -81,10 +82,11 @@
 #   DQB1_LINUX_SO / DQB1_ANDROID_SO     Dragon Quest Builders (dsmod-dqb1, opt-in GAMES=dqb1)
 #   DQB2_LINUX_SO / DQB2_ANDROID_SO     Dragon Quest Builders 2 (dsmod-dqb2, opt-in GAMES=dqb2)
 #   DDV_LINUX_SO / DDV_ANDROID_SO       Disney Dreamlight Valley (dsmod-ddv, opt-in GAMES=ddv)
+#   W3_LINUX_SO / W3_ANDROID_SO         The Witcher 3: Wild Hunt (dsmod-w3, opt-in GAMES=w3)
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
 # LA_VERSION, MK8D_VERSION, WONDER_VERSION, LP_VERSION, LP_PEARL_VERSION, CTR_VERSION, DQ3_VERSION,
 # CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.1
-# FFR_VERSION to 1.0.10, TOTK_VERSION to 1.0.1, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.2, MLB_VERSION to 1.0.1, MPR_VERSION to 1.0.1, XC3_VERSION to 1.0.1, FF6_VERSION to 1.0.2, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0, KFL_VERSION to 1.0.0, SZ_VERSION to 1.0.0, FF1_VERSION to FF5_VERSION to 1.0.0, CROSSWORLDS_VERSION to 1.0.0, DQB1_VERSION to 1.1.0, DQB2_VERSION to 1.0.0 and DDV_VERSION to 1.0.0.
+# FFR_VERSION to 1.0.10, TOTK_VERSION to 1.0.1, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.2, MLB_VERSION to 1.0.1, MPR_VERSION to 1.0.1, XC3_VERSION to 1.0.1, FF6_VERSION to 1.0.2, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0, KFL_VERSION to 1.0.0, SZ_VERSION to 1.0.0, FF1_VERSION to FF5_VERSION to 1.0.0, CROSSWORLDS_VERSION to 1.0.0, DQB1_VERSION to 1.1.0, DQB2_VERSION to 1.0.0, DDV_VERSION to 1.0.0 and W3_VERSION to 1.0.0.
 # GAMES selects which archives to build (default: "p5r dread la mk8d wonder acnh fe3h isaac
 # lp lp-pearl ctr dq3 ce p3p"); only the selected
 # games' modules are required.
@@ -208,6 +210,9 @@ if want dqb2; then
 fi
 if want ddv; then
   : "${DDV_LINUX_SO:?set DDV_LINUX_SO}" "${DDV_ANDROID_SO:?set DDV_ANDROID_SO}"
+fi
+if want w3; then
+  : "${W3_LINUX_SO:?set W3_LINUX_SO}" "${W3_ANDROID_SO:?set W3_ANDROID_SO}"
 fi
 PY=${PYTHON:-python3}
 export PYTHONDONTWRITEBYTECODE=1
@@ -510,5 +515,13 @@ if want ddv; then
   pkg DisneyDreamlightValley DisneyDreamlightValley "${DDV_VERSION:-1.0.0}" --min-runtime 22 \
     --module "linux-x86_64=$DDV_LINUX_SO" --module "android-arm64-v8a=$DDV_ANDROID_SO" \
     $(build_ids DisneyDreamlightValley)
+fi
+if want w3; then
+  # Game 4.04b (main build B151A224A429F9A7). Reads only; the map pictures, pins and their pictures are read from the
+  # player's own game files, so nothing of the game ships. min_runtime 25: Whole map uses the view_zoom_step action.
+  # shellcheck disable=SC2046
+  pkg TheWitcher3 TheWitcher3 "${W3_VERSION:-1.0.0}" --min-runtime 25 \
+    --module "linux-x86_64=$W3_LINUX_SO" --module "android-arm64-v8a=$W3_ANDROID_SO" \
+    $(build_ids TheWitcher3)
 fi
 (cd "$OUT" && sha256sum ./*.dsmod.zip)

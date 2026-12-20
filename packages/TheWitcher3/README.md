@@ -7,7 +7,7 @@ A bottom-screen map for The Witcher 3: Wild Hunt, made by mrsnicoleahall.
 | Title ID | `0100E67012924000` |
 | Game version | 4.04b (update v262144), main build `B151A224A429F9A7` (the only build the module reads) |
 | Package | `min_runtime` 25, native module required |
-| Tested with | Peanuts Native on an AYN Thor Max (Android arm64), December 2026 |
+| Tested with | Eden Duo 1.4.2 and Peanuts Native on an AYN Thor Max (Android arm64), December 2026 |
 | Languages | English hub names |
 
 ## What the bottom screen shows
@@ -48,7 +48,7 @@ It only reads the game. Nothing is written to it or to your save.
 
 ## Checked
 
-On the device above, 20 December 2026:
+On the device above, 20 December 2026, in Peanuts Native:
 
 - White Orchard: the map, the pins, the hub name, the arrow against the game's own minimap, **Whole map**,
   **Find Geralt** and the finer tiles closer in.
@@ -63,9 +63,12 @@ On the device above, 20 December 2026:
 
   Before the area named its picture: 58.56 against 59.38.
 
+In Eden Duo 1.4.2, with the update and both expansions installed: White Orchard's map, pins, hub name, the arrow
+where the game's minimap puts Geralt, **Whole map** and **Find Geralt**. The frame rate was not measured there.
+
 ## Not checked yet
 
-- Eden Duo, other game versions (refused by the build check) and languages other than English.
+- Other game versions (refused by the build check) and languages other than English.
 - The other hubs on the device. Their maps, sizes and pins were read from the game's files on a computer and
   looked right. Toussaint has no row in the map settings: its size is taken as 8000 and its levels from its
   tiles.

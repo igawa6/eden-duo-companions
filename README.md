@@ -77,6 +77,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 57 | [Dragon Quest Builders](#dragon-quest-builders) | `010008900705C000` | 1.0.0, 1.0.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-builders-1.1.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
 | 58 | [Dragon Quest Builders 2](#dragon-quest-builders-2) | `010042000A986000` | 1.7.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-builders-2-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
 | 59 | [Disney Dreamlight Valley](#disney-dreamlight-valley) | `0100D39012C1A000` | 1.25.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/disney-dreamlight-valley-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
+| 60 | [The Witcher 3: Wild Hunt](#the-witcher-3-wild-hunt) | `0100E67012924000` | 4.04b | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/the-witcher-3-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1851,6 +1852,28 @@ The valley map on the bottom screen, with your place on it as you walk around, a
 
 The companion ships no game art or text: the map pictures and area names are read from your own copy of the game, and the marker and name pill are its own. For that reason there are no screenshots here. Font: Exo 2 (SIL OFL 1.1).
 Contributed by [mrsnicoleahall](https://github.com/mrsnicoleahall). Code: GPL-3.0-or-later. [Build and test](packages/DisneyDreamlightValley/README.md)
+
+</details>
+
+---
+
+<a id="the-witcher-3-wild-hunt"></a>
+
+## The Witcher 3: Wild Hunt
+
+<details>
+<summary>Details</summary>
+
+`0100E67012924000` · game version 4.04b (update v262144, build `B151A224A429F9A7`) · companion 1.0.0 · runtime 25
+
+The world map of the hub Geralt is in on the bottom screen, with the game's own map pins, an arrow where he stands pointing the way he faces, and the hub's name.
+
+- **Move around the map.** Pinch to zoom, drag to move; closer in, the map's finer tiles load. **Whole map** shows the whole hub and **Find Geralt** goes back to the view around him.
+- **How it works.** The module reads which hub is loaded and where Geralt stands from the game's memory. The map is the game's own world map, read from your installed game's texture caches as it comes into view (decoded with the host's ASTC decoder), and the pins and their pictures come from the game's own pin lists and world map icons. It writes nothing to the game or your save.
+- **Compatibility.** Game 4.04b only (build `B151A224A429F9A7`). Tested by the author on an AYN Thor Max, with both expansions. English hub names only.
+
+The companion ships no game art: the map, the pins and Geralt's arrow are read from your own copy of the game, and the name pill is its own. For that reason there are no screenshots here. Font: Exo 2 (SIL OFL 1.1).
+Contributed by [mrsnicoleahall](https://github.com/mrsnicoleahall). Code: GPL-3.0-or-later. [Build and test](packages/TheWitcher3/README.md)
 
 </details>
 
