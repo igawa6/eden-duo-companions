@@ -53,6 +53,23 @@ def add_wide_layout(manifest):
                         widget["rect_alt"] = [x + shift, y, width + growth, height]
                 nav = end + 1
 
+        if name == "map":
+            # From the sheet on, what spans the page widens and what is docked to its right edge
+            # (the sheet's right slices, the place name, Route Pokémon) keeps its gap to it;
+            # the info box, Fly, the legend and the toast stay at the left.
+            start = require_widget(widgets, name, "Map sheet", lambda w: w["rect"][0] < 0, stop=nav_start)
+            for widget in widgets[start:nav_start]:
+                x, y, width, height = widget["rect"]
+                if x >= 1240 - extra:
+                    widget["rect_alt"] = [x + extra, y, width, height]
+                elif x == 0 and width == 1240:
+                    widget["rect_alt"] = [x, y, width + extra, height]
+                elif widget.get("bind_text") == "lp.map.goal.message":
+                    widget["rect_alt"] = [x, y, width + extra, height]
+                    widget["wrap_width_alt"] = widget["wrap_width"] + extra
+                elif widget.get("bind_text") == "lp.t.map_not_available":
+                    widget["rect_alt"] = [x + extra // 2, y, width, height]
+            continue
         if name == "poketch":
             # The frame, LCD, all 40×30 taps and the fullscreen key are one unit.
             start = require_widget(widgets, name, "Pokétch frame",

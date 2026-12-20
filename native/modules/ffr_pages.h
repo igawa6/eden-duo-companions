@@ -21,11 +21,15 @@ struct View {
     int tab = kTabMap;
     int party_page = 0;
     int member = -1;    // party detail (index into the shown roster), -1 = list
-    int item_cat = 0;   // 0 consumables, 1 equipment, 2 valuables, 3 artifacts
+    int item_cat = 0;   // 0 consumables, 1 equipment, 2 valuables, 3 artifacts, 4 visions (kItemTabs: their order on the bar)
     int item_sel = -1;
     bool map_ok = true;  // the area has a map picture: otherwise the Map tab is dimmed and cannot be opened
     // Equipment: the member (index into Roster) and the slot (0 weapon, 1 armor, 2 and 3 the accessories)
     int eq_member = 0, eq_slot = 0;
+    // Visions: the vision shown (its id; -1: the member's own, else the first), and everyone's at once instead (the overview)
+    int vis_sel = -1;
+    bool vis_all = false;
+    int vis_tab = 0;  // its details: 0 Awakening Level, 1 Mastery Bonuses (kept as the vision or the member changes)
     // Quests: 0 main story, 1 side quests; the list's scroll and the quest shown (index in the list, -1 none)
     int quest_cat = 0, quest_scroll = 0, quest_sel = -1;
     // Bestiary: the enemy shown (its unit id, -1 none: the choice stays with the enemy as the list grows; the host scrolls the list)
@@ -64,6 +68,9 @@ struct Art {
     const Font* title = nullptr;
     std::function<std::string(const std::string& ns, const std::string& source)> source_text;
 };
+
+// An item's, a piece of equipment's or a Vision's name in the game's text: "" while the text is not read, or lacks it
+std::string GameItemName(const Art& a, int id);
 
 // Layout shared with the manifest's tap areas (tools/ffr/gen_manifest.py).
 constexpr int kW = 1240, kH = 1080, kHeaderH = 112, kTabBarY = 968, kItemRowH = 84, kItemRows = 7, kItemListY = 222;
@@ -196,13 +203,15 @@ BattleTap BattleHit(const GameState& s, int x, int y);
 
 // The Items tab: Items is where recovery items are used (an item, then the member), Equipment where a member's gear is changed (a
 // member, a slot, then a piece), Key Items and Artifacts are lists. Taps land on one area (the module hit-tests them: ItemsHit).
+constexpr int kItemTabCount = 5, kItemTabs[kItemTabCount] = {0, 1, 4, 2, 3};  // Items, Equipment, Visions, Key Items, Artifacts
+constexpr int kVisionsCat = 4, kVisionSlot = 9;  // (the slot its changes go by: View::fx, busy_slot)
 constexpr int kUseRows = 5, kUseCardY = 748, kUseCardH = 206;
 constexpr int kEqChipY = 222, kEqChipH = 84, kEqSlotY = 320, kEqSlotH = 86, kEqSlotW = 500;
 constexpr int kEqListX = 548, kEqListY = 388, kEqRowH = 112, kEqRows = 5;  // a piece: its name, its stat changes, what it does
 struct ItemsTap {
-    enum Kind { kNone, kRow, kTarget, kMember, kSlot, kChoice, kRemove } kind = kNone;
-    int index = -1;  // kRow: index in the list; kMember: index in Roster; kSlot: slot
-    int id = -1;     // kTarget: unit id; kChoice: item id
+    enum Kind { kNone, kRow, kTarget, kMember, kSlot, kChoice, kRemove, kVision, kAllVisions, kWearVision, kVisionTab } kind = kNone;
+    int index = -1;  // kRow: index in the list; kMember: index in Roster; kSlot: slot; kVisionTab: the tab
+    int id = -1;     // kTarget: unit id; kChoice: item id; kVision, kWearVision: vision id
 };
 ItemsTap ItemsHit(const GameState& s, const View& v, int x, int y);  // the cards, members and slots (the rows: ItemRowTap)
 // The open list of the Items tab (Items, the Equipment's choices, Key Items, Artifacts) is the host's own scroll region (the manifest's
@@ -214,6 +223,26 @@ constexpr int kItemListW = kW - 60, kEqRowW = kW - 30 - kEqListX - 20;
 std::vector<std::string> ItemRowKeys(const GameState& s, const View& v);
 Canvas ItemRowPicture(const std::string& key, const GameState& s, const Art& a);
 ItemsTap ItemRowTap(const GameState& s, const View& v, int row);  // what a tap on the open list's row does (kNone: no such row)
+
+// Visions (the game's Equipment & Abilities): All Visions and a chip per member on top; below, the visions the player has (each with
+// the member's Mastery Rank) and the chosen one's details: its Awakening Level, the member's Mastery Rank, their stats with it on, Equip
+// or Remove, and its abilities. All Visions: a row per vision, the Mastery Rank of every member under their chip. Both lists are the
+// Items tab's scroll region (irow); the abilities are a picture in strips, as the quest's (VisionDoc), in their own region (kVisDoc*).
+constexpr int kVisAllW = 290, kVisChipGap = 8, kVisY = 322;
+constexpr int kVisRowW = 470, kVisRowH = 90, kVisRows = 7, kVisAllRowH = 78, kVisAllRows = 8;
+constexpr int kVisPanelX = 512, kVisPanelW = kW - 30 - kVisPanelX, kVisPanelH = kTabBarY - 14 - kVisY;
+constexpr int kVisButtonX = kW - 30 - 14 - 196, kVisButtonY = kVisY + 14, kVisButtonW = 196, kVisButtonH = 68;
+// the details' two tabs, over the abilities: Awakening Level (with the resonance), Mastery Bonuses
+constexpr int kVisTabX = kVisPanelX + 12, kVisTabY = kVisY + 250, kVisTabH = 64, kVisTabW = (kVisPanelW - 24) / 2;
+constexpr int kVisDocX = kVisPanelX + 4, kVisDocY = kVisY + 320, kVisDocW = kVisPanelW - 8, kVisDocH = kVisY + kVisPanelH - 4 - kVisDocY;
+const UnitState* EquipMember(const GameState& s, const View& v);  // the member Equipment and Visions show, nullptr without one
+int VisionShown(const GameState& s, const View& v);               // the vision the details show, -1 without any
+// A member's place on a vision's mastery: its rank and the points around it (rank -1: the tables are not read)
+struct MasterySpot { int rank = -1, points = 0, floor = 0, next = -1; };
+MasterySpot MasteryOf(const GameState& s, int vision, int unit);
+std::string MasteryLabel(const MasterySpot& m);  // "MR 3", "Master" at the top, "" unknown: the game's words
+// The abilities of one of the details' tabs (View::vis_tab) as one picture: kVisDocW wide, a whole number of quest strips high. *text_h: how far it goes
+Canvas VisionDoc(const GameState& s, int unit, int vision, int tab, const Art& a, int* text_h);
 
 // The Quests tab: the game's journal (Main, Side), the list on the left, the chosen quest on the right with Track
 constexpr int kQuestCatY = 128, kQuestListY = 222, kQuestRowH = 88, kQuestRows = 8, kQuestListW = 540;
@@ -241,7 +270,7 @@ bool UseTargetOk(const UnitState& u, const ConsumableInfo& c, const char** why =
 // A member's EXP line on the Party page and its bar: fill of span between this level's threshold and the next (span 0: no bar)
 struct ExpLine { std::string text; int fill = 0, span = 0; };
 ExpLine ExpProgress(const UnitState& u, const std::vector<int>& table);
-// A member's Vision line on the Party page: its synchro rank and the points to the next milestone, with the bar between them
+// A member's Vision line on the Party page: its Mastery Rank (MR) and the points to the next milestone, with the bar between them
 ExpLine SynchroProgress(const UnitState& u);
 // The victory's Rewards: a member's EXP bar on its own curve, the final level's (several levels at once: that one): the part held
 // before the battle, the part it brought (the rest in its text, "N EXP remaining" or "MAX"); span 0, no bar, when the curve does
@@ -306,7 +335,7 @@ struct LootRow {
 std::vector<LootRow> DrawerLoot(const GameState& s, int map_id);
 std::string LootLine(const LootDrop& d, const Art& a);  // "Goblin · Rare · rate 5" ("rate ?" not read; no unit before the recette)
 // The panels (kDrawerW x kDrawerH: the frame, the title and the count), a row of each (kDrawerRowW x kDrawerRowH), and a handle
-// (kHandleW x kHandleH: its tab's game icon, TabIcon, or the drawn one when it could not be read; an arrow out, or in once open).
+// (kHandleW x kHandleH: the Bestiary's TabIcon or kLootIcon, or the drawn one when it could not be read; an arrow out, or in once open).
 // The monsters' list holds those seen on the map in this launch, not yet every monster that lives there: its title says so
 constexpr const char* kDrawerMonstersTitle = "Monsters seen here";
 Canvas MonsterDrawer(const GameState& s, int map_id, const Art& a);
@@ -320,6 +349,7 @@ std::string MapHint(const MapState& m);
 std::vector<std::string> DialogHeading(const GameState& s);
 // A tab's game icon (a texture path; its own pictogram is drawn while the picture is missing), empty out of range
 std::string TabIcon(int tab);
+inline constexpr const char* kLootIcon = "FFRS/Content/UI/Textures/Icon/Menu/ICON_Battle_Item.uasset";  // the bag, for the map's loot drawer
 // The side of a tab's picture: 52 px, the Logs talk bubble twice that (recette 30:11); a pictogram always takes 52
 int TabIconSize(int tab);
 void Background(Canvas& c);

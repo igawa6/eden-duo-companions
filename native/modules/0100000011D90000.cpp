@@ -104,6 +104,7 @@ public:
         // (destroy runs on the tick thread while the host is still alive).
         try {
             RestoreShortcut();
+            FollowTimeScale(false); // never leave the game's clock fast
             if (menus_parked)
                 live.HideBattleMenus(false);
         } catch (...) {
@@ -555,6 +556,20 @@ public:
         }
         if (!snap.in_battle)
             return EDEN_DSMOD_FALSE;
+        if (action == "runearly") {
+            // Run before the game's first command menu (StepEarlyRun); a second tap cancels it
+            if (fleeing)
+                return EDEN_DSMOD_FALSE;
+            if (early_run) {
+                early_run = false;
+                return EDEN_DSMOD_TRUE;
+            }
+            if (cmd_seen)
+                return EDEN_DSMOD_FALSE;
+            early_run = true;
+            early_run_at = std::chrono::steady_clock::now();
+            return EDEN_DSMOD_TRUE;
+        }
         if (drive.kind != Drive::Kind::None)
             return EDEN_DSMOD_FALSE; // one operation at a time
         Drive d;
@@ -1499,6 +1514,58 @@ private:
             const auto [x, y] = CellCentre(guide->x, guide->y);
             I64("lp.map.goal.x", x); I64("lp.map.goal.y", MapPicH - y);
         }
+        PublishMapInfo();
+    }
+
+    // The selection box and the place's info panel, as on the top screen's Town Map: the place
+    // picked on the map, else where you are. The panel is one text (the runtime sizes its box to
+    // it): the name in the band's yellow, the guide (its second paragraph once the game's flag
+    // is set) and the facilities in green, one per line.
+    void PublishMapInfo() {
+        const auto cell = map_sel ? map_sel : map_cell;
+        const bool on = snap.map_acquired && cell.has_value();
+        I64("lp.map.cur.on", on);
+        Text("lp.map.cursor", "module:lp:mapcursor");
+        if (on) {
+            const auto [x, y] = CellCentre(cell->first, cell->second);
+            I64("lp.map.cur.x", x); I64("lp.map.cur.y", MapPicH - y);
+        }
+        const auto info = on ? assets.MapInfoAt(cell->first, cell->second) : std::nullopt;
+        auto flag = [&](int f) { return f >= 0 && f < static_cast<int>(snap.map_sys.size()) && snap.map_sys[static_cast<std::size_t>(f)] != 0; };
+        // the full box (its name line ends in a fold chevron, ∧) and the folded one (the name line, ∨)
+        std::string text, folded;
+        if (info) {
+            auto name = assets.Label("dp_fld_areaname_townmap", info->name);
+            if (name.empty()) name = map_sel ? map_sel_name : assets.AreaName(snap.zone);
+            text = "{c:#FFF3C716}" + name + "{/c}";
+            folded = text + "  \xE2\x88\xA8";
+            text += "  \xE2\x88\xA7";
+            std::string guide = lp_lang::Reflow(assets.Label("dp_townmap", info->guide1));
+            if (!info->guide2.empty() && flag(info->add_flag))
+                if (const auto more = lp_lang::Reflow(assets.Label("dp_townmap", info->guide2)); !more.empty())
+                    guide += (guide.empty() ? "" : "\n\n") + more;
+            if (!guide.empty()) text += "\n" + guide;
+            std::string facilities;
+            for (int i = 0; i < 7; ++i) {
+                const bool changed = i == info->change_no && !info->facility_sp.empty() && flag(info->change_flag);
+                const auto& label = changed ? info->facility_sp : info->facilities[static_cast<std::size_t>(i)];
+                if (label.empty()) continue;
+                if (const auto f = assets.Label("dp_fld_areaname_townmap", label); !f.empty())
+                    facilities += "\n{c:#FFA8E6A0}" + f + "{/c}";
+            }
+            if (!facilities.empty()) text += "\n" + facilities; // a blank line, then one per line
+        }
+        I64("lp.map.info.on", !text.empty());
+        Text("lp.map.info.text", text);
+        Text("lp.map.info.name", folded);
+        // How far right of the box's place the Fly box goes: past the box as the runtime draws it
+        // (its widest line and the padding) and the gap; 0 without a box.
+        auto past = [&](const std::string& s) {
+            return s.empty() ? 0 : BlockWidth(s, MapInfoScale, MapInfoWrap) + 2 * MapInfoPad + MapFlyGap;
+        };
+        I64("lp.map.info.text.w", past(text));
+        I64("lp.map.info.name.w", past(folded));
+        Text("lp.map.fly.icon", "module:lp:mapfly");
     }
 
     std::optional<lp_assets::Catalog::FlySpot> RouteFlySpot() const {
@@ -1805,6 +1872,12 @@ private:
             current ? std::optional<Location>{{snap.zone, *current}} : std::nullopt,
             outdoor ? std::optional<Location>{{snap.map_zone, *outdoor}} : std::nullopt);
         map_cell = location ? std::optional{location->cell} : std::nullopt;
+        // Moving to another place drops the Map's selection: the selection box (and its info) go
+        // back to where you are, as the "You" marker does.
+        if (map_cell && map_cell != last_me_cell) {
+            if (last_me_cell && map_sel) { map_sel.reset(); ++scene_revision; }
+            last_me_cell = map_cell;
+        }
         const int map_zone = location ? location->zone : snap.zone;
         I64("lp.map.acquired",snap.map_acquired);
         I64("lp.map.unavailable",!snap.map_acquired);
@@ -1814,9 +1887,9 @@ private:
             std::to_string(map_masks.first) + "/" + std::to_string(map_masks.second) + "/" +
             std::to_string(snap.fashion) + "/" + std::to_string(snap.body_type);
         Text("lp.map.image", map_key);
-        // the map's base view: full picture height at the widget's 1168:756 aspect, centred (the
+        // the map's base view: full picture height at the widget's 1240:874 aspect (the
         // places span x 226..1066 of 1266, so only the sea/cloud margins are cropped)
-        I64("lp.map.v.x0", 67); I64("lp.map.v.y0", 0); I64("lp.map.v.x1", 1199); I64("lp.map.v.y1", 732);
+        I64("lp.map.v.x0", MapBaseX0); I64("lp.map.v.y0", 0); I64("lp.map.v.x1", MapBaseX0 + MapBaseW); I64("lp.map.v.y1", 732);
         if (map_key != last_map_key) { last_map_key = map_key; ++scene_revision; }
         PublishPoketch();
         if (field_view == 2) PublishRoute();
@@ -1862,8 +1935,12 @@ private:
     void PublishRoute() {
         I64("lp.route.ready", assets.EncounterDataReady());
         const int rzone = route_zone >= 0 ? route_zone : snap.zone;
-        Text("lp.route.name", assets.AreaName(rzone));
-        I64("lp.route.fly", RouteFlySpot().has_value());
+        const auto name = assets.AreaName(rzone);
+        const bool fly = RouteFlySpot().has_value();
+        Text("lp.route.name", name);
+        I64("lp.route.fly", fly);
+        // the name's width as drawn in the band (6 fit down to 4; less room beside Fly): the subtitle follows it
+        I64("lp.route.name.w", FitWidth(name, 6, 4, fly ? RouteNameFlyW : RouteNameW));
         const auto encounters = assets.Encounters(rzone);
         const int encounter_count = static_cast<int>(std::min<size_t>(encounters.size(), 128));
         I64("lp.route.count", encounter_count);
@@ -1920,6 +1997,46 @@ private:
         I64("lp.bt.mt.foe", on ? foe_left : 0);
     }
 
+    // Run from the battle's intro on (before the game's first command menu): a tap arms it, and the
+    // game's own clock (Unity Time.timeScale, not the frame rate) runs IntroTimeScale times faster
+    // until the menu opens, with the battle sequences' 1/30 s-per-frame clamp lifted so the intro
+    // follows it; Run is then driven at once and the escape plays fast too. The game has the last
+    // word: a trainer battle or a failed escape brings the menu back, and normal time with it. The
+    // scale is only ever moved 1 -> fast -> 1 by this module (FollowTimeScale).
+    void StepEarlyRun(bool cmd_focus) {
+        if (!snap.in_battle)
+            early_run = fleeing = cmd_seen = false;
+        if (cmd_focus)
+            cmd_seen = true;
+        if ((early_run || fleeing) && std::chrono::steady_clock::now() - early_run_at > EarlyRunMax)
+            early_run = fleeing = false; // never leave the game fast
+        if (early_run && cmd_focus && drive.kind == Drive::Kind::None && pending_press == Btn::None) {
+            early_run = false;
+            fleeing = OnAction("command", snap.action_min + 3) == EDEN_DSMOD_TRUE; // Run (Safari too)
+        } else if (fleeing && cmd_focus && drive.kind == Drive::Kind::None) {
+            fleeing = false; // the menu is back: no escape this time
+        }
+        FollowTimeScale(early_run || fleeing);
+        if (time_fast)
+            live.UnclampBattleSequence(); // each new sequence starts clamped again
+        I64("lp.bt.run.early", snap.in_battle && !cmd_seen && !early_run && !fleeing ? 1 : 0);
+        I64("lp.bt.run.armed", early_run || fleeing ? 1 : 0);
+    }
+
+    // Moves Time.timeScale between 1 and IntroTimeScale, and only from a value this module expects:
+    // a scale the game set itself (a pause, a cutscene) is never overwritten. With nothing armed the
+    // scale is checked on every sample, not only after this module raised it: a save state taken
+    // while the clock was fast brings IntroTimeScale back without the module knowing.
+    void FollowTimeScale(bool fast) {
+        if (!fast) {
+            live.RestoreTimeScale(IntroTimeScale);
+            time_fast = false;
+        } else if (!time_fast) {
+            // refused (another scale): Run stays queued at the game's own pace
+            time_fast = live.TimeScale() == 1.0f && live.SetTimeScale(IntroTimeScale);
+        }
+    }
+
     void PublishBattle() {
         // Keep page changes and the scene refresh in the same sample so shared cards repaint.
         if (!snap.in_battle) {
@@ -1940,6 +2057,7 @@ private:
             dbl_turn = -2;
             type_chart_open = false;
             trainer_battle = false;
+            early_run = fleeing = cmd_seen = false;
         }
         pane_in_battle = snap.in_battle;
         PublishPartyMeters();
@@ -2012,6 +2130,7 @@ private:
         if constexpr (DebugKeys) I64("lp.field", snap.field ? 1 : 0);
         if (!battle) {
             continue_hold.Reset(); // battle end: a later battle starts the hold fresh
+            StepEarlyRun(false);
             return;
         }
         // runtime 18 runs modules before PublishFlags: no flag is visible here, so the menus are always parked
@@ -2059,6 +2178,7 @@ private:
         if (cmd_focus && !last_cmd_focus && drive.kind == Drive::Kind::None)
             pick = -1;
         last_cmd_focus = cmd_focus;
+        StepEarlyRun(cmd_focus);
         // the pane's battlers: you / the foe (a double: the focused battler and its counterpart) and
         // the Pokémon whose moves are listed (the move page: the one choosing its command)
         const DoubleView dv = PublishDouble();
@@ -2496,7 +2616,18 @@ private:
                          BodyScale = 5,
                          PartyDescW = 536; // the party card's ability description (manifest PARTY_DESC_W)
     // Field-page geometry shared with the manifest (Map, Route, Party and Bag).
-    static constexpr double MapBasePpw = 1168.0 / 1132.0; // the Town Map's screen px per picture px at zoom 1
+    // The Town Map widget fills the page under its header (manifest: 1240x874); its base view is
+    // the picture's full height at that aspect (1038 px wide), from x 69 of the 1266 px picture:
+    // a little west of centred, so the western places sit clear of the boxes on the left.
+    static constexpr int MapBaseW = 1038, MapBaseX0 = 69;
+    // The Route Pokémon band's room for the place's name, without and with the Fly button (ROUTE_NAME_W, _FLY_W).
+    static constexpr int RouteNameW = 530, RouteNameFlyW = 350;
+    // The Map's corner buttons: their text scale and the room for their icon (MAP_BTN_LEAD).
+    static constexpr int MapBtnScale = 5, MapBtnLead = 51;
+    // The place info box (its text scale, wrap and padding: MAP_INFO_W, MAP_INFO_PAD) and the Fly box
+    // beside it: the gap between the two and the room for its icon (MAP_FLY_GAP, MAP_FLY_LEAD).
+    static constexpr int MapInfoScale = 5, MapInfoWrap = 448, MapInfoPad = 16, MapFlyGap = 2, MapFlyLead = 36;
+    static constexpr double MapBasePpw = 1240.0 / MapBaseW; // the Town Map's screen px per picture px at zoom 1
     // The Town Map picture (1266x732 px, y down): the place grid's cells are MapCellPx square from
     // (MapX0, MapY0); the map widget's world is the picture with y up (world y = MapPicH - y).
     static constexpr int MapX0 = 226, MapY0 = 30, MapCellPx = 24, MapPicH = 732;
@@ -2638,9 +2769,25 @@ private:
                 if (s.limit > 0)
                     width_values.emplace_back("lp.t.sum." + std::string{s.name} + ".fits", sum <= s.limit ? 1 : 0);
             }
+            // The Map's corner buttons: the text with room for the icon on the button's outer side,
+            // as spaces at least MapBtnLead px wide at their scale (before "Legend" on the left,
+            // after "Route Pokémon" on the right). The Fly box's wing (before "Fly") is smaller.
+            const std::string lead = MapButtonLead(MapBtnLead);
+            map_btn_legend = lead + S(K::map_legend);
+            map_btn_route = S(K::map_route_pokemon) + lead;
+            map_btn_fly = MapButtonLead(MapFlyLead) + S(K::fly);
         }
         for (const auto& [name, v] : width_values)
             I64(name, v);
+        Text("lp.map.btn.legend", map_btn_legend);
+        Text("lp.map.btn.route", map_btn_route);
+        Text("lp.map.btn.fly", map_btn_fly);
+    }
+    std::string MapButtonLead(int room) const {
+        std::string lead = " ";
+        while (TextWidth(lead, MapBtnScale) < room && lead.size() < 32)
+            lead += ' ';
+        return lead;
     }
     const std::string& AppName(int app) const {
         static_assert(static_cast<int>(K::poketch_app_19) - static_cast<int>(K::poketch_app_0) == 19);
@@ -2728,7 +2875,7 @@ private:
         });
     }
 
-    // An exact measure with the decoded font ('w' width, 'h' height wrapped to `width`), memoised
+    // An exact measure with the decoded font ('w' width, 'h' height / 'b' widest line wrapped to `width`), memoised
     // until the font changes; nullopt before the runtime has asked for the font.
     std::optional<int> FontMeasure(char kind, const std::string& text, int scale, int width) const {
         std::lock_guard lock{text_font_mutex};
@@ -2743,7 +2890,9 @@ private:
         if (const auto it = text_measures.find(key); it != text_measures.end())
             return it->second;
         const lp_text::Measure m{*text_font};
-        const int v = kind == 'w' ? m.Width(text, scale) : m.Height(text, scale, width);
+        const int v = kind == 'w'   ? m.Width(text, scale)
+                      : kind == 'b' ? m.BlockWidth(text, scale, width)
+                                    : m.Height(text, scale, width);
         if (text_measures.size() >= 4096)
             text_measures.clear();
         text_measures.emplace(std::move(key), v);
@@ -2764,6 +2913,18 @@ private:
             else if ((c & 0xC0) != 0x80) n += 300;
         }
         return static_cast<int>(n * scale * 1.03 / 100.0 + 0.999);
+    }
+    // The widest line of `text` wrapped to `wrap`: the text width an auto_w box is sized to.
+    int BlockWidth(const std::string& text, int scale, int wrap) const {
+        if (const auto w = FontMeasure('b', text, scale, wrap))
+            return *w;
+        int widest = 0;
+        for (size_t start = 0; start <= text.size();) {
+            const size_t nl = std::min(text.find('\n', start), text.size());
+            widest = std::max(widest, TextWidth(text.substr(start, nl - start), scale));
+            start = nl + 1;
+        }
+        return std::min(widest, wrap);
     }
     // The width a fit_text label (scale `scale` down to `min_scale`, wrap `wrap`) draws `text` at.
     int FitWidth(const std::string& text, int scale, int min_scale, int wrap) const {
@@ -4017,6 +4178,7 @@ private:
     std::atomic<int> text_font_rev{0};      // counts DecodeFont calls (the published widths follow)
     int widths_rev = -1;
     std::vector<std::pair<std::string, int64_t>> width_values;
+    std::string map_btn_legend, map_btn_route, map_btn_fly; // lp.map.btn.*: the Map's corner button texts
     std::vector<int> name_pos;              // the Pokédex A–Z place by species (SortByName)
     bool supported = false;
     int last_party_state = -1;
@@ -4068,6 +4230,14 @@ private:
     int party_move = -1;        // inspection only; never submits/uses a move
     int pick = -1;               // highlighted native move or most recently submitted tap (-1 none)
     bool last_cmd_focus = false;
+    // early Run (StepEarlyRun): armed during the intro; Run driven, the escape still playing; this
+    // battle's command menu has opened; when it was armed (full speed never outlasts EarlyRunMax)
+    bool early_run = false, fleeing = false, cmd_seen = false;
+    std::chrono::steady_clock::time_point early_run_at{};
+    static constexpr auto EarlyRunMax = std::chrono::seconds(25);
+    // Time.timeScale is at IntroTimeScale by FollowTimeScale's hand (restored in ~Module)
+    bool time_fast = false;
+    static constexpr float IntroTimeScale = 16.0f;
     int battle_view = 0;
     // the move page saw the game's move list focused (a commit can return it to the command page),
     // and the samples since the list and the target select lost their focus
@@ -4143,6 +4313,7 @@ private:
     std::optional<std::pair<int, int>> route_cell;   // Town Map cell of a tapped place (Fly here)
     std::optional<std::pair<int, int>> map_sel;      // the place selected on the Map tab
     int map_sel_zone = -1;
+    std::optional<std::pair<int, int>> last_me_cell; // where you were on the Town Map last sample
     std::string map_sel_name;
     EdenDsmodHostExtensions host_ext{};
     lp_guest::Mailbox guest;

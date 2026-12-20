@@ -8,6 +8,7 @@ map_route	Percorso	道路
 map_town	Paese	町	it: the legend's City is the game label Città (dp_options), so Town is Paese.
 map_special	Speciale	特別
 map_not_visited	Non visitato	未訪問
+map_legend	Legenda	凡例
 map_not_available	La Mappa città non è ancora disponibile.	タウンマップはまだ使えません。
 poketch_apps	App	アプリ
 poketch_theme	Tema	テーマ

@@ -20,16 +20,22 @@
 
 namespace ffr {
 
+constexpr int kParamTypes = 21;  // eUnitParameterType's entries
+
 struct UnitState {
     int id = 0, xp = 0, hp = 0, mp = 0, vision = -1, weapon = -1, armor = -1, join = 0;
     int sync_points = -1, sync_floor = 0, sync_next = -1;  // equipped duo, bounding mastery milestones
-    int sync_rank = -1;  // its synchro rank (RM), -1 while the Vision's mastery table is unknown
+    int sync_rank = -1;  // its Mastery Rank (MR, 0 to 9 as the game counts it), -1 while the Vision's mastery table is unknown
     bool usable = false;
     std::vector<int> accessories;
     std::vector<int> skills;  // equipped skills (SaveData_UnitParameter.equipSkillList), -1 = empty slot
     // From the live unit parameter object when one is found (-1 = unknown).
     int level = -1, max_hp = -1, max_mp = -1;
     int stats[8] = {-1, -1, -1, -1, -1, -1, -1, -1};  // atk def int mnd div agi (+2 spare)
+    // What the stats are made of, for the what-ifs (StatsWith): the live object's base parameters and the save's permanent additions
+    // (SaveData_UnitParameter.baseParameterList), both by eUnitParameterType, and the passives it always has (passiveSkillIdList)
+    int base[kParamTypes] = {}, seeds[kParamTypes] = {};
+    std::vector<int> innate;
     std::vector<int> exp_curve;  // its own EXP curve (ExpCurve), kept only when it brackets its level and EXP; empty: unknown
 };
 
@@ -37,6 +43,33 @@ struct EquipInfo {
     int type = 0, detail = 0;  // eEquipmentType, eEquipmentDetailType
     int params[21] = {};       // eUnitParameterType -> bonus
     std::vector<int> passives; // passive skills the piece grants (EQUIPMENT_ITEM_DATA.passiveList)
+};
+
+// A level of a vision (VISION_MASTERY_DATA): the points it takes and what it unlocks, by id. A vision has two ladders: its Awakening
+// Level (0 to 3, the same for everyone) and its Mastery Rank (MR 0 to 9, each character's own)
+struct VisionLevel {
+    int level = 0, pts = 0;
+    std::vector<int> skills, passives, commands, masters;
+    std::vector<std::pair<int, int>> flats;  // eUnitParameterType, value
+};
+// A vision as the game's tables have it: its ladders (lowest level first), its resonance and its roles (eUnitRole)
+struct VisionInfo {
+    std::vector<VisionLevel> awakening, mastery;
+    int resonance = -1;
+    std::vector<int> roles;
+};
+// What the passives are to the stats: the lasting percentages they add (eUnitParameterType, percent), what each ability costs in AP
+// (SKILL_BASE_DATA.equipCost), and the vision whose mastery passives a Mastery Ability stands for
+struct AbilityInfo {
+    std::unordered_map<int, std::vector<std::pair<int, int>>> passive_pct;
+    std::unordered_map<int, int> cost, master_vision;
+};
+using VisionTable = std::unordered_map<int, VisionInfo>;
+// A vision the player has (SaveData_Vision): its awakening points, and each character's mastery points (MRP) by unit id
+struct OwnedVision {
+    int id = 0, awakening = 0;
+    std::map<int, int> points;
+    bool operator==(const OwnedVision& o) const { return id == o.id && awakening == o.awakening && points == o.points; }
 };
 
 struct ItemStack {
@@ -671,12 +704,30 @@ struct GameState {
     std::string status;  // diagnostic
     std::unordered_map<int, EquipInfo> equipment;  // from the game's equipment table (static)
     std::unordered_map<int, ConsumableInfo> consumables;  // from the game's consumables and skill tables (static)
+    // Visions: those the player has (by id), the tables behind them (static, null until read), and whether the game's own Vision
+    // Details lists what a higher Awakening Level will unlock (the story's event flag 29: until then only what is unlocked)
+    std::vector<OwnedVision> visions;
+    std::shared_ptr<const VisionTable> vision_table;
+    std::shared_ptr<const AbilityInfo> abilities;
+    bool awakening_preview = false;
     std::shared_ptr<const SkillDetails> skill_details;
     std::shared_ptr<const SkillEffects> effects;  // from the game's skill and effect tables (static), null until read
     std::vector<Quest> quests;  // the journal: the game's quests (read about once a second)
     int tracked_quest = -1;     // CPP_QuestSubsystem.PreferredQuestId
     uint64_t Hash() const;
 };
+// A ladder's level at these points: its last row reached (0 at least), the next row's points (-1: the top) and this one's
+struct LadderSpot { int level = 0, floor = 0, next = -1; };
+LadderSpot LadderAt(const std::vector<VisionLevel>& ladder, int pts);
+const OwnedVision* VisionOwned(const GameState& s, int vision);  // nullptr: the player does not have it
+// A character's stats with this vision on (-1 none) and everything else as it is, the way the game adds them up: ok false while
+// something it needs is not read
+struct StatLine {
+    bool ok = false;
+    int max_hp = -1, max_mp = -1;
+    int stats[6] = {-1, -1, -1, -1, -1, -1};  // (UnitState::stats' order)
+};
+StatLine StatsWith(const GameState& s, const UnitState& u, int vision);
 void NoteBattleChanges(BattleChanges& log, GameState& s);
 // One read of the battle (start_seen: the read before it was out of a battle); out of a battle it clears the record
 void NoteBattleStats(BattleStats& st, const GameState& s, uint64_t now_ms, bool start_seen);
@@ -870,17 +921,6 @@ private:
     std::unordered_map<uint64_t, std::string> class_names_;
     void ReadUnitParams(GameState& s);
     void LoadEquipment();
-    // Visions add to the stats through their mastery tables: passive skills and flat parameters unlocked by the vision's
-    // awakening points, and by the synchro points of the character wearing it. Passives raise a parameter by a percentage.
-    struct MasteryRow {
-        int pts = 0;
-        std::vector<int> passives;
-        std::vector<std::pair<int, int>> flats;  // eUnitParameterType, value
-    };
-    struct VisionPoints {
-        int awakening = 0;
-        std::unordered_map<int, int> synchro;  // unit id -> points
-    };
     void LoadSkillTables();
     void LoadEffects(uint64_t effects, uint64_t passives, uint64_t skills);
     // the save's records (RecordLayoutOf) and the unit table's affinities (AffinityLayoutOf), found by name in the reflection
@@ -914,9 +954,8 @@ private:
     std::shared_ptr<const SkillDetails> skill_details_;
     std::shared_ptr<const SkillEffects> effects_;
     bool skills_loaded_ = false;
-    std::unordered_map<int, std::vector<MasteryRow>> awakening_, synchro_;    // vision id -> rows
-    std::unordered_map<int, std::vector<std::pair<int, int>>> passive_pct_;  // passive id -> (eUnitParameterType, percent)
-    std::unordered_map<int, VisionPoints> vision_points_;                     // from the save, every update
+    std::shared_ptr<const VisionTable> vision_table_;
+    std::shared_ptr<const AbilityInfo> abilities_;
     bool IsGameplayMode(uint64_t cls);
     bool IsA(uint64_t cls, const char* base);  // the class or one of its ancestors is named base
     std::map<std::pair<uint64_t, std::string>, bool> isa_;

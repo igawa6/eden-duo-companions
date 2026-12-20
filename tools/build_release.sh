@@ -34,6 +34,7 @@
 #   01006E001823C000-SonicRacingCrossWorlds-<ver>.dsmod.zip (opt-in GAMES=crossworlds)
 #   010008900705C000-DragonQuestBuilders-<ver>.dsmod.zip (opt-in GAMES=dqb1)
 #   010042000A986000-DragonQuestBuilders2-<ver>.dsmod.zip (opt-in GAMES=dqb2)
+#   0100D39012C1A000-DisneyDreamlightValley-<ver>.dsmod.zip (opt-in GAMES=ddv)
 #
 # usage: tools/build_release.sh [out dir]            (default: dist)
 #
@@ -79,10 +80,11 @@
 #   CROSSWORLDS_LINUX_SO / CROSSWORLDS_ANDROID_SO Sonic Racing CrossWorlds (dsmod-crossworlds, opt-in GAMES=crossworlds)
 #   DQB1_LINUX_SO / DQB1_ANDROID_SO     Dragon Quest Builders (dsmod-dqb1, opt-in GAMES=dqb1)
 #   DQB2_LINUX_SO / DQB2_ANDROID_SO     Dragon Quest Builders 2 (dsmod-dqb2, opt-in GAMES=dqb2)
+#   DDV_LINUX_SO / DDV_ANDROID_SO       Disney Dreamlight Valley (dsmod-ddv, opt-in GAMES=ddv)
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
 # LA_VERSION, MK8D_VERSION, WONDER_VERSION, LP_VERSION, LP_PEARL_VERSION, CTR_VERSION, DQ3_VERSION,
 # CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.1
-# FFR_VERSION to 1.0.10, TOTK_VERSION to 1.0.1, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.2, MLB_VERSION to 1.0.1, MPR_VERSION to 1.0.1, XC3_VERSION to 1.0.1, FF6_VERSION to 1.0.2, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0, KFL_VERSION to 1.0.0, SZ_VERSION to 1.0.0, FF1_VERSION to FF5_VERSION to 1.0.0, CROSSWORLDS_VERSION to 1.0.0, DQB1_VERSION to 1.1.0 and DQB2_VERSION to 1.0.0.
+# FFR_VERSION to 1.0.11, TOTK_VERSION to 1.0.1, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.2, MLB_VERSION to 1.0.1, MPR_VERSION to 1.0.1, XC3_VERSION to 1.0.1, FF6_VERSION to 1.0.2, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0, KFL_VERSION to 1.0.0, SZ_VERSION to 1.0.0, FF1_VERSION to FF5_VERSION to 1.0.0, CROSSWORLDS_VERSION to 1.0.0, DQB1_VERSION to 1.1.0, DQB2_VERSION to 1.0.0 and DDV_VERSION to 1.0.0.
 # GAMES selects which archives to build (default: "p5r dread la mk8d wonder acnh fe3h isaac
 # lp lp-pearl ctr dq3 ce p3p"); only the selected
 # games' modules are required.
@@ -204,6 +206,9 @@ fi
 if want dqb2; then
   : "${DQB2_LINUX_SO:?set DQB2_LINUX_SO}" "${DQB2_ANDROID_SO:?set DQB2_ANDROID_SO}"
 fi
+if want ddv; then
+  : "${DDV_LINUX_SO:?set DDV_LINUX_SO}" "${DDV_ANDROID_SO:?set DDV_ANDROID_SO}"
+fi
 PY=${PYTHON:-python3}
 export PYTHONDONTWRITEBYTECODE=1
 TMP=$(mktemp -d)
@@ -285,13 +290,13 @@ fi
 if want lp; then
   # The manifest pins the library hashes; min_runtime 19 because its helper manifest is over 1 MiB.
   # shellcheck disable=SC2046
-  pkg LuminescentPlatinum BrilliantDiamondLuminescentPlatinumDS "${LP_VERSION:-1.0.4}" --min-runtime 19 \
+  pkg LuminescentPlatinum BrilliantDiamondLuminescentPlatinumDS "${LP_VERSION:-1.0.5}" --min-runtime 19 \
     --module "linux-x86_64=$LP_LINUX_SO" --module "android-arm64-v8a=$LP_ANDROID_SO" \
     $(build_ids LuminescentPlatinum)
 fi
 if want lp-pearl; then
   # shellcheck disable=SC2046
-  pkg LuminescentPlatinumPearl ShiningPearlLuminescentPlatinumDS "${LP_PEARL_VERSION:-1.0.4}" --min-runtime 19 \
+  pkg LuminescentPlatinumPearl ShiningPearlLuminescentPlatinumDS "${LP_PEARL_VERSION:-1.0.5}" --min-runtime 19 \
     --module "linux-x86_64=$LP_PEARL_LINUX_SO" --module "android-arm64-v8a=$LP_PEARL_ANDROID_SO" \
     $(build_ids LuminescentPlatinumPearl)
 fi
@@ -340,7 +345,7 @@ if want echoes; then
 fi
 if want ffr; then
   # Update 1.0.1; other builds are refused.
-  pkg FinalFantasyResonance FinalFantasyResonance "${FFR_VERSION:-1.0.10}" --min-runtime 25 \
+  pkg FinalFantasyResonance FinalFantasyResonance "${FFR_VERSION:-1.0.11}" --min-runtime 25 \
     --module "linux-x86_64=$FFR_LINUX_SO" --module "android-arm64-v8a=$FFR_ANDROID_SO" \
     --build-id 84E182F72EE1DA4F477804BD05B54C1500000000000000000000000000000000
 fi
@@ -497,5 +502,13 @@ if want dqb2; then
   pkg DragonQuestBuilders2 DragonQuestBuilders2 "${DQB2_VERSION:-1.0.0}" --min-runtime 22 \
     --module "linux-x86_64=$DQB2_LINUX_SO" --module "android-arm64-v8a=$DQB2_ANDROID_SO" \
     $(build_ids DragonQuestBuilders2)
+fi
+if want ddv; then
+  # Game 1.25.3 (main build 9A239D3DB569756D). Reads only; the map pictures and area names are read from the player's own
+  # game files, so nothing of the game ships. min_runtime 22: the manifest uses the top-level "preload" key.
+  # shellcheck disable=SC2046
+  pkg DisneyDreamlightValley DisneyDreamlightValley "${DDV_VERSION:-1.0.0}" --min-runtime 22 \
+    --module "linux-x86_64=$DDV_LINUX_SO" --module "android-arm64-v8a=$DDV_ANDROID_SO" \
+    $(build_ids DisneyDreamlightValley)
 fi
 (cd "$OUT" && sha256sum ./*.dsmod.zip)

@@ -298,7 +298,7 @@ void SessionChecks() {
     assert(MapPicture(&pictures, "goal:avail", nullptr, drop) && !MapPicture(&pictures, "goal:available", nullptr, drop));
     // the map's pickups and places' contents: each picture made (the pins, the cards, the Inside row, list panel and rows)
     for (const char* key : {"pickup:I0:1", "pickup:S3:19", "loot:IC:1:0:1:Potion", "loot:R?:0:2:1:Elixir", "lm:t0t:3", "lm:u1s:c",
-                            "inside:0:S1/3,C?/4,V0/1=Terra", "inside:1:P?/1", "inp:1:3:7:-:Kolobos Ruins", "inp:0:0:2:h1|r0.-1|r1.1:Grandport", "inh:Section 2", "inr:0:-1", "inr:0:1"})
+                            "inside:0:S1/3,C?/4,V0/1=Name T", "inside:1:P?/1", "inp:1:3:7:-:Kolobos Ruins", "inp:0:0:2:h1|r0.-1|r1.1:Grandport", "inh:Section 2", "inr:0:-1", "inr:0:1"})
         assert(MapPicture(&pictures, key, nullptr, drop));
     assert(!MapPicture(&pictures, "pickup:Z0:1", nullptr, drop) && !MapPicture(&pictures, "inr:99999:0", nullptr, drop));
 
@@ -549,7 +549,24 @@ void SessionChecks() {
     assert(std::is_sorted(std::begin(ffr::kFloorCollectibles), std::end(ffr::kFloorCollectibles),
                           [](const ffr::FloorCollectible& a, const ffr::FloorCollectible& b) { return a.map_id < b.map_id; }));
     for (const ffr::WorldShardPin& p : ffr::kWorldShardPins) assert(p.floor && p.floor->item.kind == ffr::kTabletShards);
+    // (the game's text for these tests: the pickups are named from it, by id)
+    auto lt_names = [](Instance& in) {
+        auto& t = in.assets.loc;
+        t["ST_ConsumablesName\x1f" "ConsumablesName1"] = "Name A", t["ST_ConsumablesName\x1f" "ConsumablesName3"] = "Name B";
+        t["ST_ValuableName\x1f" "ValuableName25004"] = "Name S", t["ST_VisionName\x1f" "VisionName13128"] = "Name V", t["ST_VisionName\x1f" "VisionName13108"] = "Name T";
+        t["ST_UnitName\x1f" "UnitName299"] = "Name P";
+        in.assets.ready = true;
+    };
     Instance loot;
+    {  // a pickup's name: nothing while the text is not read, then the item's, the unit's, the gil's, or an item's or gil's
+        const ffr::Collectible item{0, 0, ffr::kTreasureChests, 1, ffr::LootIcon::Potion}, pot{0, 0, ffr::kMagicPots, -299, ffr::LootIcon::Pot};
+        const ffr::Collectible gil{0, 0, ffr::kTreasureChests, 0, ffr::LootIcon::Gil, 1, 0, false, 0, 400}, either{0, 0, ffr::kTreasureChests, 1, ffr::LootIcon::Potion, 1, 0, false, 0, 500};
+        assert(LootName(&loot, item).empty() && LootName(&loot, either).empty() && LootName(&loot, gil) == "400 gil");
+        lt_names(loot);
+        assert(LootName(&loot, item) == "Name A" && LootName(&loot, pot) == "Name P" && LootName(&loot, gil) == "400 gil" && LootName(&loot, either) == "Name A or 500 gil");
+        for (const auto& c : ffr::kWorldCollectibles) assert(c.item || c.gil);
+        for (const auto& f : ffr::kFloorCollectibles) assert(f.item.item || f.item.gil);
+    }
     MapState(loot, true, false, -1);
     auto lt_with = [&](Instance& in, int64_t treasure, int64_t shards) {
         GateHost h;
@@ -579,7 +596,7 @@ void SessionChecks() {
     assert(OnAction(&loot, "mark", kMaxMarks) == EDEN_DSMOD_TRUE && loot.loot == &ffr::kWorldCollectibles[0] && loot.card == -1);
     auto lt_card = lt_with(loot, 0, 0);
     assert(lt_card.ints["ffr.map.card"] == 1 && lt_card.ints["ffr.map.card_go"] == 0);
-    assert(lt_card.texts["ffr.map.card_src"] == "module:ffr:loot:IC:1:0:1:Potion");
+    assert(lt_card.texts["ffr.map.card_src"] == "module:ffr:loot:IC:1:0:1:Name A");
     assert(lt_pins(lt_card)[kMaxMarks] == "module:ffr:pickup:I3:1");
     assert(OnAction(&loot, "mark", 0) == EDEN_DSMOD_TRUE && loot.loot == nullptr && loot.card == 3000);  // (a place: its card instead)
     assert(OnAction(&loot, "mark", kMaxMarks) == EDEN_DSMOD_TRUE && loot.loot && loot.card == -1);
@@ -622,6 +639,7 @@ void SessionChecks() {
         if (fc.map_id == 3030 && fc.shard_index >= 0) first3030 = first3030 < 0 ? fc.shard_index : first3030, ++shards3030;
     assert(shards3030 == 3);
     Instance pl_held;
+    lt_names(pl_held);
     MapState(pl_held, true, false, -1);
     ffr::Landmark dng;
     dng.map_id = 3030, dng.ids = {3030}, dng.visited = true, dng.x = 120, dng.y = 120, dng.name = "Lanzelt Caves";
@@ -640,7 +658,7 @@ void SessionChecks() {
     assert(ends(pl_quiet.texts["ffr.map.lm2.src"], ":c"));
     pl_held.card = 10221;
     pl_quiet = in_with(pl_held, 0);
-    assert(pl_quiet.ints["ffr.map.card_inside"] == 1 && pl_quiet.texts["ffr.map.inside_src"] == "module:ffr:inside:0:V1/1=Terra");
+    assert(pl_quiet.ints["ffr.map.card_inside"] == 1 && pl_quiet.texts["ffr.map.inside_src"] == "module:ffr:inside:0:V1/1=Name T");
     // the shards on: the dungeon's three (none collected), and the place not found that holds two, nameless
     auto pl_lit = in_with(pl_held, kRevealShards);
     assert(pl_held.frame.mark_ids == std::vector<int>({3000, 3030, 3040, 10221}));
@@ -710,15 +728,14 @@ void SessionChecks() {
     // the crystals on: the Sanctum not found holds Noctis's, its state unknown
     pl_held.card = 10202;
     pl_lit = in_with(pl_held, kRevealCrystals);
-    assert(pl_lit.texts["ffr.map.inside_src"] == "module:ffr:inside:0:V?/1=Noctis" && ends(pl_lit.texts["ffr.map.lm3.src"], ":1"));
+    assert(pl_lit.texts["ffr.map.inside_src"] == "module:ffr:inside:0:V?/1=Name V" && ends(pl_lit.texts["ffr.map.lm3.src"], ":1"));
     pl_held.card = 3000;
     assert(in_with(pl_held, kRevealCrystals | kRevealShards).ints["ffr.map.card_inside"] == 0);  // (a place holding nothing shown)
-    // the Visions the player has, by name: a crystal of one collected, wherever its Sanctum (the game's apostrophe or a plain one)
-    assert(HasVision({"Vision of Terra"}, "Terra") && !HasVision({"Vision of Terra"}, "Tidus") && !HasVision({}, "Terra"));
-    assert(HasVision({"Y'shtola"}, "Y\u2019shtola") && HasVision({"WARRIOR OF LIGHT"}, "Warrior of Light"));
+    // the Visions the player has, by id: a crystal of one collected, wherever its Sanctum
     {
-        const std::vector<std::string> owned = {"Noctis"};
-        const MapFrame vf = Frame(pl_held.state.map, kRevealCrystals, &pl_held.state.collected, &owned);
+        ffr::WorldCollection owned = pl_held.state.collected;
+        owned.visions = {13128};
+        const MapFrame vf = Frame(pl_held.state.map, kRevealCrystals, &owned);
         const size_t sanct = size_t(std::find(vf.mark_ids.begin(), vf.mark_ids.end(), 10221) - vf.mark_ids.begin());
         const size_t lost_s = size_t(std::find(vf.mark_ids.begin(), vf.mark_ids.end(), 10202) - vf.mark_ids.begin());
         assert(sanct < vf.mark_inside.size() && lost_s < vf.mark_inside.size());
@@ -750,8 +767,8 @@ void SessionChecks() {
         assert(std::none_of(rows.begin(), rows.end() - 3, [](const ffr::FloorCollectible* f) { return f && !*f->capture; }));
         const std::string head = g.ints["ffr.map.in.n"] > 0 ? g.texts["ffr.map.in.row" + std::to_string(rows.size() - 3)] : g.texts["ffr.map.in_src"];
         assert(head.find(g.ints["ffr.map.in.n"] > 0 ? "inh:Unmapped" : "|hUnmapped|") != std::string::npos);
-        const ffr::FloorCollectible* eibon = rows.back()->item.name == std::string("Dragon Whisker") ? rows[rows.size() - 2] : rows.back();
-        assert(std::string(eibon->item.name) == "Book of Eibon" && FloorGot(rw.state.collected, *eibon) == 0);
+        const ffr::FloorCollectible* eibon = rows.back()->item.item == 10609 ? rows[rows.size() - 2] : rows.back();
+        assert(eibon->item.item == 10510 && FloorGot(rw.state.collected, *eibon) == 0);
         rw.state.collected.chests = {ffr::WorldCollection::ChestKey(eibon->chest.map, eibon->chest.id)};
         assert(FloorGot(rw.state.collected, *eibon) == 1);
         rw.preview = eibon;
@@ -780,6 +797,7 @@ void SessionChecks() {
     }
     // a town: its chests on its capture, collected or not unknown
     Instance lt_town;
+    lt_names(lt_town);
     MapState(lt_town, false, false, -1);
     lt_town.state.map.map_id = ffr::kFloorCollectibles[0].map_id;
     lt_town.state.map.texture = std::string("FFRS/Content/UI/Textures/MapCapture/") + ffr::kFloorCollectibles[0].capture + ".uasset";
@@ -789,7 +807,7 @@ void SessionChecks() {
     assert(on_capture > 0 && lt_town.frame.loot.size() == on_capture);
     assert(lt_pins(lt_with(lt_town, 0, 0)).empty() && lt_pins(lt_with(lt_town, 1, 0)).size() == on_capture);
     assert(OnAction(&lt_town, "mark", kMaxMarks) == EDEN_DSMOD_TRUE);
-    assert(lt_with(lt_town, 1, 0).texts["ffr.map.card_src"] == "module:ffr:loot:CN:1:0:1:Ether");
+    assert(lt_with(lt_town, 1, 0).texts["ffr.map.card_src"] == "module:ffr:loot:CN:1:0:1:Name B");
     assert(lt_with(lt_town, 0, 0).ints["ffr.map.card"] == 0 && !lt_town.loot);  // (hidden again: its card closes)
     // its chests opened, as the save keeps their boxes (their save map, their table ID): two Ethers alike count once both are open;
     // shown greyed with the spoiler off; a chest the treasure table does not hold stays unknown
@@ -797,7 +815,7 @@ void SessionChecks() {
         const ffr::FloorCollectible& ether = ffr::kFloorCollectibles[0];
         std::vector<const ffr::FloorCollectible*> alike;
         for (const auto& f : ffr::kFloorCollectibles)
-            if (f.chest.id >= 0 && f.chest.map == ether.chest.map && std::strcmp(f.item.name, ether.item.name) == 0 && f.item.amount == ether.item.amount) alike.push_back(&f);
+            if (f.chest.id >= 0 && f.chest.map == ether.chest.map && f.item.item == ether.item.item && f.item.gil == ether.item.gil && f.item.amount == ether.item.amount) alike.push_back(&f);
         assert(ether.chest.id >= 0 && alike.size() == 2 && std::strcmp(alike[1]->capture, ether.capture) == 0);
         assert(FloorGot(lt_town.state.collected, ether) == 0);
         lt_town.state.collected.chests = {ffr::WorldCollection::ChestKey(ether.chest.map, ether.chest.id)};
@@ -808,7 +826,7 @@ void SessionChecks() {
         assert(FloorGot(lt_town.state.collected, ether) == 1 && FloorGot(lt_town.state.collected, *alike[1]) == 1);
         assert(lt_pins(lt_with(lt_town, 0, 0)).size() == 2);
         assert(OnAction(&lt_town, "mark", kMaxMarks) == EDEN_DSMOD_TRUE);
-        assert(lt_with(lt_town, 0, 0).texts["ffr.map.card_src"] == "module:ffr:loot:CC:1:0:1:Ether");
+        assert(lt_with(lt_town, 0, 0).texts["ffr.map.card_src"] == "module:ffr:loot:CC:1:0:1:Name B");
         assert(OnAction(&lt_town, "mark", kMaxMarks) == EDEN_DSMOD_TRUE && !lt_town.loot);
         lt_town.state.collected.chests.clear();
         size_t mapped = 0, none = 0, spotless = 0;  // (pinned with their box, pinned without, the table's others with no spot)
@@ -874,7 +892,7 @@ void SessionChecks() {
         int lanzelt = 0, unknown = 0, got = 0;
         for (size_t i : pl_held.search_hits) {
             const SearchHit& h = pl_held.search_all[i];
-            assert(h.what == SearchHit::kInside && h.name == "Tablet Shard");
+            assert(h.what == SearchHit::kInside && h.name == "Name S");
             lanzelt += h.where.rfind("Lanzelt Caves  \xC2\xB7  Area ", 0) == 0, unknown += h.where == "Unknown place", got += h.got == 1;
         }
         assert(lanzelt == 3 && unknown == 2 && got == 1);
@@ -939,13 +957,13 @@ void SessionChecks() {
         size_t here = 0;
         const SearchHit* ether = nullptr;
         for (const SearchHit& h : lt_town.search_all)
-            if (h.what == SearchHit::kHere) ++here, ether = h.name == "Ether" && !ether ? &h : ether;
+            if (h.what == SearchHit::kHere) ++here, ether = h.name == "Name B" && !ether ? &h : ether;
         assert(here == on_capture && ether && ether->where == "Here  \xC2\xB7  this map");
         lt_town.world_view = true;
         const SearchHit pick = *ether;
         assert(SearchFocus(&lt_town, pick) && !lt_town.world_view && lt_town.loot == pick.item && lt_town.focus_kind == 0 && lt_town.reset == 0);
         auto ts = lt_with(lt_town, 1, 0);
-        assert(ts.ints["ffr.map.town_reset"] == 1 && ts.ints["ffr.map.card"] == 1 && ts.texts["ffr.map.card_src"] == "module:ffr:loot:CN:1:0:1:Ether");
+        assert(ts.ints["ffr.map.town_reset"] == 1 && ts.ints["ffr.map.card"] == 1 && ts.texts["ffr.map.card_src"] == "module:ffr:loot:CN:1:0:1:Name B");
         assert(OnAction(&lt_town, "scope", 1) == EDEN_DSMOD_TRUE && lt_town.focus_kind == -1);
     }
 
@@ -970,6 +988,36 @@ void SessionChecks() {
     assert(OnAction(&bag, "cat", 2) == EDEN_DSMOD_TRUE);
     shelf = Published(bag);
     assert(shelf.ints["ffr.items.reset"] != top && shelf.ints["ffr.items.list"] == 1 && shelf.ints["ffr.items.use"] == 0 && shelf.ints["ffr.items.n"] == 0);
+    // Visions: the member's, everyone's, a choice, then Equip and Remove as requests to the game
+    Instance cast;
+    cast.state = Loaded();
+    cast.state.units.clear(), cast.state.party = {1001, 1002};
+    for (int id : {1001, 1002}) cast.state.units.emplace_back().id = id;
+    cast.state.units[0].vision = 13017;
+    cast.state.visions = {{13017, 0, {}}, {13024, 0, {}}};
+    cast.view.tab = ffr::kTabItems;
+    assert(OnAction(&cast, "cat", 5) == EDEN_DSMOD_FALSE && OnAction(&cast, "cat", ffr::kVisionsCat) == EDEN_DSMOD_TRUE);
+    shelf = Published(cast);
+    assert(shelf.ints["ffr.items.vis"] == 1 && shelf.ints["ffr.items.visall"] == 0 && shelf.ints["ffr.items.list"] == 0 && shelf.ints["ffr.items.n"] == 2);
+    const int64_t button = int64_t(uint64_t(ffr::kVisButtonX + 9) << 32 | uint32_t(ffr::kVisButtonY + 9 - ffr::kItemListY));
+    const int64_t everyone = int64_t(uint64_t(40) << 32 | uint32_t(ffr::kEqChipY + 9 - ffr::kItemListY));
+    const int64_t second = int64_t(uint64_t(30 + ffr::kVisAllW + 2 * ffr::kVisChipGap + 214 + 9) << 32 | uint32_t(ffr::kEqChipY + 9 - ffr::kItemListY));
+    cast.view.act = ffr::View::kActBusy;
+    assert(OnAction(&cast, "itap", button) == EDEN_DSMOD_FALSE && cast.job.kind == Instance::Job::kNone);  // (not now)
+    cast.view.act = ffr::View::kActNow;
+    assert(OnAction(&cast, "itap", button) == EDEN_DSMOD_TRUE && cast.job.kind == Instance::Job::kUnequip && cast.job.item == 13017 && cast.job.unit == 1001);
+    assert(OnAction(&cast, "itap", button) == EDEN_DSMOD_FALSE);  // (one request at a time)
+    cast.job = Instance::Job{};
+    assert(OnAction(&cast, "irow", 1) == EDEN_DSMOD_TRUE && cast.view.vis_sel == 13024 && OnAction(&cast, "irow", 2) == EDEN_DSMOD_FALSE);
+    assert(OnAction(&cast, "itap", button) == EDEN_DSMOD_TRUE && cast.job.kind == Instance::Job::kEquip && cast.job.item == 13024 && cast.job.index == 0);
+    cast.job = Instance::Job{};
+    const int64_t bonuses = int64_t(uint64_t(ffr::kVisTabX + ffr::kVisTabW + 9) << 32 | uint32_t(ffr::kVisTabY + 9 - ffr::kItemListY));
+    assert(OnAction(&cast, "itap", bonuses) == EDEN_DSMOD_TRUE && cast.view.vis_tab == 1 && OnAction(&cast, "itap", bonuses) == EDEN_DSMOD_FALSE);
+    assert(OnAction(&cast, "itap", everyone) == EDEN_DSMOD_TRUE && cast.view.vis_all && OnAction(&cast, "itap", button) == EDEN_DSMOD_FALSE);
+    shelf = Published(cast);
+    assert(shelf.ints["ffr.items.vis"] == 0 && shelf.ints["ffr.items.visall"] == 1 && shelf.texts["ffr.items.row0"].rfind("module:ffr:ir:a:", 0) == 0);
+    assert(OnAction(&cast, "irow", 0) == EDEN_DSMOD_TRUE && !cast.view.vis_all && cast.view.vis_sel == 13017);  // (a row opens that vision)
+    assert(OnAction(&cast, "itap", second) == EDEN_DSMOD_TRUE && cast.view.eq_member == 1 && OnAction(&cast, "itap", second) == EDEN_DSMOD_FALSE);
     Instance elsewhere;  // (another tab: no row keys, every list gate shut)
     elsewhere.state = bag.state;
     elsewhere.view.tab = ffr::kTabParty;
@@ -1157,13 +1205,10 @@ void SessionChecks() {
     field.pulse_hold_until = NowMs() + 5000;
     assert(!Published(field).ints["ffr.map.pulse_y"]);
 
-    for (const std::string name : {"hud", "hud_off", "hud_auto_off", "hud_auto"}) {
+    for (const std::string name : {"hud", "hud_off"}) {
         Pic icon;
         assert(MapPicture(&field, "btn:" + name, &icon, keep));
         assert(icon.w == 96 && icon.h == 96);
-        const auto* rim = &icon.px[(6 * 96 + 48) * 4];
-        const bool gray = rim[0] == rim[1] && rim[1] == rim[2];
-        assert(gray == (name.find("auto") != std::string::npos));
         bool red = false;
         for (size_t i = 0; i < icon.px.size(); i += 4)
             red |= icon.px[i] > 225 && icon.px[i+1] < 130 && icon.px[i+2] < 120;
@@ -1181,6 +1226,12 @@ void PrintGates() {
         states.push_back({name, Gates(in)});
     };
     tab("party", ffr::kTabParty), tab("party_detail", ffr::kTabParty, 0), tab("items", ffr::kTabItems), tab("quests", ffr::kTabQuests);
+    for (bool all : {false, true}) {  // its Visions: a member's, everyone's
+        Instance in;
+        in.state = Loaded();
+        in.view.tab = ffr::kTabItems, in.view.item_cat = ffr::kVisionsCat, in.view.vis_all = all;
+        states.push_back({all ? "items_visions_all" : "items_visions", Gates(in)});
+    }
     for (int cat : {1, 2}) {  // the Items tab's two other layouts: the equipment, a list
         Instance in;
         in.state = Loaded();

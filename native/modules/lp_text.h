@@ -48,14 +48,15 @@ public:
         return static_cast<int>(pen);
     }
 
-    // LayoutLines: the number of lines `text` takes at `scale` wrapped to `wrap`.
-    int Lines(std::string_view text, int scale, int wrap) const {
+    // LayoutLines: the number of lines `text` takes at `scale` wrapped to `wrap`; `widest` (when
+    // given) grows to the widest line's width, which is what an auto_w box is sized to.
+    int Lines(std::string_view text, int scale, int wrap, int* widest = nullptr) const {
         int lines = 0;
         size_t start = 0;
         while (true) {
             const size_t nl = text.find('\n', start);
             const std::string_view para = text.substr(start, nl == std::string_view::npos ? std::string_view::npos : nl - start);
-            lines += ParaLines(para, scale, wrap);
+            lines += ParaLines(para, scale, wrap, widest);
             if (nl == std::string_view::npos) break;
             start = nl + 1;
         }
@@ -69,9 +70,19 @@ public:
         return (n - 1) * (scale * 8) + scale * 5;
     }
 
+    // The painted width: the widest line.
+    int BlockWidth(std::string_view text, int scale, int wrap) const {
+        int widest = 0;
+        Lines(text, scale, wrap, &widest);
+        return widest;
+    }
+
 private:
-    int ParaLines(std::string_view para, int scale, int wrap) const {
-        if (wrap <= 0) return 1;
+    int ParaLines(std::string_view para, int scale, int wrap, int* widest) const {
+        const auto end_line = [&](std::string_view line) {
+            if (widest != nullptr) *widest = std::max(*widest, Width(line, scale));
+        };
+        if (wrap <= 0) { end_line(para); return 1; }
         int lines = 0;
         std::string cur;
         bool has_cur = false;
@@ -81,7 +92,7 @@ private:
             const std::string_view word = para.substr(p, sp == std::string_view::npos ? std::string_view::npos : sp - p);
             if (has_cur) {
                 std::string cand = cur + ' ' + std::string{word};
-                if (Width(cand, scale) > wrap) { ++lines; cur.clear(); has_cur = false; continue; }
+                if (Width(cand, scale) > wrap) { ++lines; end_line(cur); cur.clear(); has_cur = false; continue; }
                 cur = std::move(cand);
             } else if (Width(word, scale) <= wrap) {
                 cur = std::string{word};
@@ -92,7 +103,7 @@ private:
                     size_t j = i;
                     if (const size_t tag = TagLen(word, i)) j = i + tag; else Next(word, j);
                     std::string next = piece + std::string{word.substr(i, j - i)};
-                    if (Width(piece, scale) > 0 && Width(next, scale) > wrap) { ++lines; piece = std::string{word.substr(i, j - i)}; }
+                    if (Width(piece, scale) > 0 && Width(next, scale) > wrap) { ++lines; end_line(piece); piece = std::string{word.substr(i, j - i)}; }
                     else piece = std::move(next);
                     i = j;
                 }
@@ -102,6 +113,7 @@ private:
             if (sp == std::string_view::npos) break;
             p = sp + 1;
         }
+        end_line(cur);
         return lines + 1;
     }
 

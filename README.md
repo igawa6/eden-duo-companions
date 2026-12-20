@@ -26,8 +26,8 @@ This repository holds the companion source code, packages, documentation and scr
 | 6 | [Animal Crossing: New Horizons](#animal-crossing-new-horizons) | `01006F8002326000` | 3.0.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/animal-crossing-new-horizons-1.0.1) | 🥇<br><a href="https://ko-fi.com/W5J3253HW9"><img src="https://img.shields.io/badge/MsMeriBerry-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="MsMeriBerry"></a> |
 | 7 | [Fire Emblem: Three Houses](#fire-emblem-three-houses) | `010055D009F78000` | 1.2.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/fire-emblem-three-houses-1.0.4) | |
 | 8 | [The Binding of Isaac: Afterbirth+ and Repentance DLC](#the-binding-of-isaac-afterbirth-and-repentance-dlc) | `010021C000B6A000` | 1.7.9b | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/the-binding-of-isaac-1.0.3) | 🥇<br><a href="https://ko-fi.com/U3I527XBIL"><img src="https://img.shields.io/badge/Armando_Chacon-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Armando Chacon"></a> |
-| 9 | [Pokémon Brilliant Diamond / Luminescent Platinum](#pokemon-brilliant-diamond-luminescent-platinum) | `0100000011D90000` | 1.3.0 (vanilla or Luminescent Platinum 2.2F) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/pokemon-luminescent-platinum-1.0.4) | 🗳️<br><a href="https://ko-fi.com/polls/Next-Switch-Game-on-Eden-Duo-M0V127VUYA"><img src="https://img.shields.io/badge/Poll_Winner-1ABC9C?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Poll Winner"></a> |
-| 10 | [Pokémon Shining Pearl / Luminescent Platinum](#pokemon-shining-pearl-luminescent-platinum) | `010018E011D92000` | 1.3.0 (vanilla or Luminescent Platinum 2.2F) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/pokemon-shining-pearl-1.0.4) | 🗳️<br><a href="https://ko-fi.com/polls/Next-Switch-Game-on-Eden-Duo-M0V127VUYA"><img src="https://img.shields.io/badge/Poll_Winner-1ABC9C?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Poll Winner"></a> |
+| 9 | [Pokémon Brilliant Diamond / Luminescent Platinum](#pokemon-brilliant-diamond-luminescent-platinum) | `0100000011D90000` | 1.3.0 (vanilla or Luminescent Platinum 2.2F) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/pokemon-luminescent-platinum-1.0.5) | 🗳️<br><a href="https://ko-fi.com/polls/Next-Switch-Game-on-Eden-Duo-M0V127VUYA"><img src="https://img.shields.io/badge/Poll_Winner-1ABC9C?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Poll Winner"></a> |
+| 10 | [Pokémon Shining Pearl / Luminescent Platinum](#pokemon-shining-pearl-luminescent-platinum) | `010018E011D92000` | 1.3.0 (vanilla or Luminescent Platinum 2.2F) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/pokemon-shining-pearl-1.0.5) | 🗳️<br><a href="https://ko-fi.com/polls/Next-Switch-Game-on-Eden-Duo-M0V127VUYA"><img src="https://img.shields.io/badge/Poll_Winner-1ABC9C?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Poll Winner"></a> |
 | 11 | [Crash Team Racing Nitro-Fueled](#crash-team-racing-nitro-fueled) | `0100F9F00C696000` | 1.0.15 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/crash-team-racing-nitro-fueled-1.0.0) | |
 | 12 | [Dragon Quest III HD-2D Remake](#dragon-quest-iii-hd-2d-remake) | `01003E601E324000` | 1.1.0, 1.1.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-iii-hd-2d-remake-1.1.1) | 🥇<br><a href="https://ko-fi.com/G0I027XSOG"><img src="https://img.shields.io/badge/jzc-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="jzc"></a> |
 | 13 | [Chained Echoes](#chained-echoes) | `0100C510166F0000` | 1.41 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/chained-echoes-1.0.0) | 🥇<br><a href="https://ko-fi.com/U7U31RLL6S"><img src="https://img.shields.io/badge/Jadesigns-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Jadesigns"></a> |
@@ -53,7 +53,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 33 | [The Legend of Zelda: Skyward Sword HD](#the-legend-of-zelda-skyward-sword-hd) | `01002DA013484000` | 1.0.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/skyward-sword-hd-1.0.2) | 🥇<br><a href="https://discord.gg/r6vBWKAqCK"><img src="https://img.shields.io/badge/eminham-5865F2?style=flat-square&logo=discord&logoColor=white" style="vertical-align: middle;" alt="eminham"></a> |
 | 34 | [Star Ocean: The Second Story R](#star-ocean-the-second-story-r) | `010065301A2E0000` | 1.1.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/star-ocean-the-second-story-r-1.0.2) | ⭐<br><a href="https://discord.gg/r6vBWKAqCK"><img src="https://img.shields.io/badge/jadesigns.-5865F2?style=flat-square&logo=discord&logoColor=white" style="vertical-align: middle;" alt="jadesigns."></a> |
 | 35 | [Pokémon Legends: Z-A](#pokemon-legends-za) | `0100F43008C44000` | 2.0.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/pokemon-legends-z-a-1.1.0) | ⭐<br><a href="https://ko-fi.com/sickops"><img src="https://img.shields.io/badge/Sickops-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Support Sickops on Ko-fi"></a><br><a href="https://github.com/ddagent"><img src="https://img.shields.io/badge/ddagent-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="ddagent"></a> |
-| 36 | [FINAL FANTASY RESONANCE](#final-fantasy-resonance) | `0100606026F12000` | 1.0.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-resonance-1.0.10) | ⭐<br><a href="https://github.com/danielcamilo1"><img src="https://img.shields.io/badge/danielcamilo1-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="danielcamilo1"></a><br><a href="https://github.com/victorcarre6"><img src="https://img.shields.io/badge/victorcarre6-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="victorcarre6"></a><br><a href="https://github.com/GeigeeTech"><img src="https://img.shields.io/badge/GeigeeTech-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="GeigeeTech"></a> |
+| 36 | [FINAL FANTASY RESONANCE](#final-fantasy-resonance) | `0100606026F12000` | 1.0.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-resonance-1.0.11) | ⭐<br><a href="https://github.com/danielcamilo1"><img src="https://img.shields.io/badge/danielcamilo1-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="danielcamilo1"></a><br><a href="https://github.com/victorcarre6"><img src="https://img.shields.io/badge/victorcarre6-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="victorcarre6"></a><br><a href="https://github.com/GeigeeTech"><img src="https://img.shields.io/badge/GeigeeTech-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="GeigeeTech"></a> |
 | 37 | [The Legend of Zelda: Tears of the Kingdom](#the-legend-of-zelda-tears-of-the-kingdom) | `0100F2C0115B6000` | 1.4.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/tears-of-the-kingdom-1.0.1) | ⭐<br><a href="https://github.com/aldotms89"><img src="https://img.shields.io/badge/aldotms89-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="aldotms89"></a> |
 | 38 | [Digimon Story Time Stranger](#digimon-story-time-stranger) | `010062E01FE0C000` | 1.2.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/digimon-story-time-stranger-1.0.0) | ⭐<br><a href="https://github.com/TorchicIsla"><img src="https://img.shields.io/badge/TorchicIsla-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="TorchicIsla"></a> |
 | 39 | [Pokémon Legends: Arceus](#pokemon-legends-arceus) | `01001F5010DFA000` | 1.1.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/pokemon-legends-arceus-1.0.2) | 🗳️<br><a href="https://ko-fi.com/polls/5th-Poll-Next-Switch-Game-on-Eden-Duo-Y2S729BJ48"><img src="https://img.shields.io/badge/Poll_Winner-1ABC9C?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Poll Winner"></a> |
@@ -76,6 +76,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 56 | [Sonic Racing CrossWorlds](#sonic-racing-crossworlds) | `01006E001823C000` | 2.00 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/sonic-racing-crossworlds-1.0.0) | ⭐<br><a href="https://github.com/aaron4567891-prog"><img src="https://img.shields.io/badge/aaron4567891--prog-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="aaron4567891-prog"></a> |
 | 57 | [Dragon Quest Builders](#dragon-quest-builders) | `010008900705C000` | 1.0.0, 1.0.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-builders-1.1.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
 | 58 | [Dragon Quest Builders 2](#dragon-quest-builders-2) | `010042000A986000` | 1.7.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-builders-2-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
+| 59 | [Disney Dreamlight Valley](#disney-dreamlight-valley) | `0100D39012C1A000` | 1.25.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/disney-dreamlight-valley-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -351,7 +352,7 @@ The launcher must be updated to 1.7.9b in either edition; unpatched base v0 is n
 
 🗳️ <a href="https://ko-fi.com/polls/Next-Switch-Game-on-Eden-Duo-M0V127VUYA"><img src="https://img.shields.io/badge/Poll_Winner-1ABC9C?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Poll Winner"></a>
 
-`0100000011D90000` (Brilliant Diamond) · game version 1.3.0 (vanilla or Luminescent Platinum 2.2F) · companion 1.0.4
+`0100000011D90000` (Brilliant Diamond) · game version 1.3.0 (vanilla or Luminescent Platinum 2.2F) · companion 1.0.5
 
 | Map | Party | Battle |
 |:---:|:---:|:---:|
@@ -361,13 +362,16 @@ The Sinnoh map keeps your position and destination visible; Party exposes move o
 
 Requires Eden Duo 1.2.1 or newer.
 
+**This companion changes your game.** Reordering party members and move slots, using medicine, and the battle, ball and move buttons, which press the game's buttons for you, all act on the running game; what they change is written to your save the next time the game saves. The **Run during the battle intro** setting is off by default. With it on, the companion also changes the game speed: from your Run tap during a battle's intro it runs the game's own clock 16× faster until the command menu opens, then restores normal speed. The speed change is never stored in your save. Use these at your own risk and keep a backup of your save. Only game version 1.3.0 (Brilliant Diamond, vanilla or Luminescent Platinum 2.2F) is supported.
+
 Keep the map, party and battle controls on the second screen.
 
-- **Map.** Follow the field map, pan and zoom, and keep the saved outdoor position visible while indoors.
+- **Map.** Follow the Town Map edge to edge under the story guidance, pan and zoom, tap a place for its Town Map info and Route Pokémon, open the legend, and keep the saved outdoor position visible while indoors.
 - **Party.** Inspect Pokémon and moves, drag to reorder party members and move slots, and use supported medicine actions.
 - **Bag and Pokédex.** Browse native items and recorded Pokémon, with pocket and sort controls.
 - **Pokétch.** Use supported apps with their game artwork and LCD controls.
 - **Battle.** Native command and move controls, party status and supported target selection, trainer party balls, a type chart and the next foe the trainer sends out.
+- **Run during the battle intro** (setting, off by default). With it on, Run can be tapped while a battle's intro plays: the companion runs the game's own clock 16× faster until the command menu opens, picks Run, then returns to normal speed. In a trainer battle, or after a failed escape, the menu comes back at normal speed.
 
 The companion ships no game art: pictures, fonts and text are read from your own game files.
 
@@ -384,17 +388,19 @@ Limitations:
 
 🗳️ <a href="https://ko-fi.com/polls/Next-Switch-Game-on-Eden-Duo-M0V127VUYA"><img src="https://img.shields.io/badge/Poll_Winner-1ABC9C?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Poll Winner"></a>
 
-`010018E011D92000` · game version 1.3.0 (vanilla or Luminescent Platinum 2.2F) · companion 1.0.4
+`010018E011D92000` · game version 1.3.0 (vanilla or Luminescent Platinum 2.2F) · companion 1.0.5
 
 | Map | Party | Pokétch |
 |:---:|:---:|:---:|
 | <img src="screenshots/pokemon-shining-pearl/map.png" width="300" alt="Pokémon Shining Pearl / Luminescent Platinum: Map"> | <img src="screenshots/pokemon-shining-pearl/party.png" width="300" alt="Pokémon Shining Pearl / Luminescent Platinum: Party"> | <img src="screenshots/pokemon-shining-pearl/poketch.png" width="300" alt="Pokémon Shining Pearl / Luminescent Platinum: Pokétch"> |
 
-The Shining Pearl companion shows the Sinnoh map, party details and its own Pokétch, here with Luminescent Platinum.
+The Shining Pearl companion shows the Sinnoh map, party details and its own Pokétch. The Map shot is the vanilla game; Party and Pokétch are with Luminescent Platinum.
 
 Requires Eden Duo 1.2.1 or newer.
 
-It has the same Map, Party, Bag, Pokédex, Pokétch and Battle pages as the Brilliant Diamond companion. Install this package for Shining Pearl, vanilla or with Luminescent Platinum 2.2F.
+**This companion changes your game.** Reordering party members and move slots, using medicine, and the battle, ball and move buttons, which press the game's buttons for you, all act on the running game; what they change is written to your save the next time the game saves. The **Run during the battle intro** setting is off by default. With it on, the companion also changes the game speed: from your Run tap during a battle's intro it runs the game's own clock 16× faster until the command menu opens, then restores normal speed. The speed change is never stored in your save. Use these at your own risk and keep a backup of your save. Only game version 1.3.0 (Shining Pearl, vanilla or Luminescent Platinum 2.2F) is supported.
+
+It has the same Map, Party, Bag, Pokédex, Pokétch and Battle pages as the Brilliant Diamond companion, and the same **Run during the battle intro** setting (off by default). Install this package for Shining Pearl, vanilla or with Luminescent Platinum 2.2F.
 
 The companion ships no game art: pictures, fonts and text are read from your own game files.
 
@@ -1169,7 +1175,7 @@ The companion reads Pokémon artwork, UI icons, map art, font, and game text fro
 <details>
 <summary>Screenshots and details</summary>
 
-`0100606026F12000` · game version 1.0.1 · companion 1.0.10 · runtime 25
+`0100606026F12000` · game version 1.0.1 · companion 1.0.11 · runtime 25
 
 | Map | Equipment | Battle |
 |:---:|:---:|:---:|
@@ -1179,9 +1185,13 @@ The companion reads Pokémon artwork, UI icons, map art, font, and game text fro
 |:---:|:---:|:---:|
 | <img src="screenshots/final-fantasy-resonance/dialog-log.png" width="300" alt="FINAL FANTASY RESONANCE: Dialog log"> | <img src="screenshots/final-fantasy-resonance/turn-order.png" width="300" alt="FINAL FANTASY RESONANCE: Turn order"> | <img src="screenshots/final-fantasy-resonance/victory.png" width="300" alt="FINAL FANTASY RESONANCE: Victory"> |
 
-| Dungeon Map | Enemies |
-|:---:|:---:|
-| <img src="screenshots/final-fantasy-resonance/dungeon-map.png" width="300" alt="FINAL FANTASY RESONANCE: Dungeon Map"> | <img src="screenshots/final-fantasy-resonance/enemies.png" width="300" alt="FINAL FANTASY RESONANCE: Enemies"> |
+| Dungeon Map | Enemies | Visions |
+|:---:|:---:|:---:|
+| <img src="screenshots/final-fantasy-resonance/dungeon-map.png" width="300" alt="FINAL FANTASY RESONANCE: Dungeon Map"> | <img src="screenshots/final-fantasy-resonance/enemies.png" width="300" alt="FINAL FANTASY RESONANCE: Enemies"> | <img src="screenshots/final-fantasy-resonance/visions.png" width="300" alt="FINAL FANTASY RESONANCE: Visions"> |
+
+| All Visions | Map Spoilers | Map Search |
+|:---:|:---:|:---:|
+| <img src="screenshots/final-fantasy-resonance/all-visions.png" width="300" alt="FINAL FANTASY RESONANCE: All Visions"> | <img src="screenshots/final-fantasy-resonance/map-spoilers.png" width="300" alt="FINAL FANTASY RESONANCE: Map with Spoilers on"> | <img src="screenshots/final-fantasy-resonance/map-search.png" width="300" alt="FINAL FANTASY RESONANCE: Map Search"> |
 
 The map, your party, your items, your quests and the battle on the second screen, drawn in the game's own look. Requires runtime 25 (Eden Duo 1.4.0 or later).
 
@@ -1189,27 +1199,28 @@ The map, your party, your items, your quests and the battle on the second screen
 - **Spoilers and Search.** Four switches, each off until you turn it on: Places, Treasure (chests, items, equipment, Magic Pots and rewards won at events or from bosses), Tablet Shards and Vision Crystals. What you have collected shows greyed out, read from your save. A place's card lists what it holds, area by area, and a tap shows where on that floor it lies. Search finds what the map shows by name, kind or place, and takes you to it.
 - **Fast travel.** On the world map, the places you know are marked with their names; tap one for its card, then Fast Travel. The game's own travel runs, with its own rules: no travel out of a dungeon, during a story event or to a place you have not visited, and the card says why when the game refuses. In a town or dungeon, a World switch shows the world map, and Back returns to where you are.
 - **Party.** Your party and the members who have joined, with the game's character art, HP and MP, and the equipped weapon, armor and vision. The detail page includes EXP to the next level and Vision progression. Stats and max HP/MP include the vision's mastery bonuses. Tap a member for the full portrait, stats and every equipment slot.
-- **Items.** Outside battle, use recovery items with one finger: tap a Potion, then tap the member to heal. The members it can help light up, the others say why not ("HP is full", "KO"), and the card shows "+120 HP". Party items heal everyone in one tap. Scroll the inventory, then tap a row to select it. Changing category returns to the top. Key Items and Artifacts are listed with the game's descriptions.
+- **Items.** The Loadout tab holds the items, the equipment and the visions. Outside battle, use recovery items with one finger: tap a Potion, then tap the member to heal. The members it can help light up, the others say why not ("HP is full", "KO"), and the card shows "+120 HP". Party items heal everyone in one tap. Scroll the inventory, then tap a row to select it. Changing category returns to the top. Key Items and Artifacts are listed with the game's descriptions.
 - **Equipment.** Pick a member, a slot, then a piece: only the pieces the game lets that member wear are listed, each with its stat changes in the game's stat icons and its description in the game's words (such as more EXP or gil). One tap equips it, and accessories can be removed. Both work with the game's own menu open.
+- **Visions.** Pick a member, then a vision: its Awakening Level, the member's Mastery Rank and the MRP to the next one, and the member's stats with it equipped, what rises in green and what falls in red. Two tabs list its abilities: Awakening Level (its resonance, skills and passives) and Mastery Bonuses, rank by rank. Equip or Remove with one tap. All Visions shows every member's rank on every vision, and who wears it.
 - **Quests.** The game's journal with its Main and Side tabs: each quest's place and story so far, which scrolls under your finger when it is long. Track or stop tracking a side quest, as the journal's Track does; the map's objective follows it.
 - **Logs.** The full-width journal opens during dialogue, keeps lines observed on the current save across scenes, battles and map changes, and returns to the previous tab. Browse with Earlier or inertial scrolling; Latest appears over the log while you read earlier lines. Bold and italic text keep their formatting.
 - **Bestiary.** Lists the monsters you have met, scanned or beaten. Sort by Recent, Name, Level or Wins in either direction. Browse race groups or a flat list, filter by Boss or Here and inspect revealed affinities, stats and loot.
-- **No spoilers.** Only what the game has shown you: a monster's HP, MP, type and items wait for Libra, and each weakness stays a "?" until Libra or a hit with that element reveals it.
+- **No spoilers.** Only what the game has shown you: a monster's HP, MP, type and items wait for Libra, and each weakness stays a "?" until Libra or a hit with that element reveals it. The map can reveal undiscovered places, chests, shards and crystals only when you turn its Spoilers switches on; all of them start off.
 - **Enemies.** A third battle view shows what the game's Libra window shows for every kind of enemy at once, with an HP bar for each enemy (A, B, C...), and follows Libra as soon as you use it.
 - **Battle.** Opens by itself and takes the whole screen; the tabs come back when the battle ends. Enemies on the left, the party and any guest ally on the right, with HP and MP, a tag on staggered enemies, and each vision beside the character it is equipped to.
   The cards show statuses, Limit Burst, revealed affinities and predicted target HP. The skill banner resolves tokens and Turn Order includes an HP/MP log.
 - **Turn order.** A switch in the battle header shows the game's timeline on a solid background: who acts now (the character you are choosing a command for, or the enemy attacking), then who comes next this turn and in the next turn, with the game's own timeline faces and HP. Extra actions (the bonus phase after a stagger) and the visions' resonance finish are followed as they happen and marked. The view you pick is kept for the next battles.
-- **Victory.** While the game shows a battle's results, the battle page shows what it brought: EXP, gil with your new total, and AP, with any bonus; each member's EXP, AP and level, with level ups marked; each vision's AP and rank; and the items found.
+- **Victory.** While the game shows a battle's results, the battle page shows what it brought: EXP, gil with your new total, and MRP, with any bonus; each member's EXP, MRP and level, with level ups marked; each vision's MRP and rank; and the items found.
   The Report view shows observed damage, healing, KOs and elapsed time.
 - **Battle commands by touch.** The command window is mirrored: tap a command, skill or item, then a target. The game's target pointer is shown, and the resonance wheel's choices can be tapped too. Limit Bursts appear only when the game lists them.
 - **Sounds.** Taps play the game's own menu sounds: the cursor, equip and unequip, heal, error, and tracking on or off.
 - **How commands work.** Battle commands are ordinary button presses, one at a time, sent only while the game shows the matching menu. The Map tab's minimap switch presses the right stick (RS), the game's own minimap switch, for you, only while the field is free. Fast travel, items, equipment, quest tracking and the sounds call the game's own code through a small guest helper, on the game's thread, with the game's own checks. Without the helper, fast travel falls back to button presses through the game's map. The companion never writes the game's memory or saves itself; what the game's code changes is saved by the game as usual.
 - **Limits.** English text only. Game version 1.0.1 only; other builds are refused, and the page says so. Tested on Android (AYN Thor). Linux testing is pending. On Peanuts Native, start the game with frame generation off (it keeps the helper from installing at launch) and turn it on once the game is running. An item count already on screen in the game's open menu updates when you reopen it.
 
-**Warning: this companion changes your game.** Fast travel, using items, equipping and unequipping, tracking a quest and the menu sounds run the game's own code, so items are used up, gear changes and your party travels, as if you had done it in the game's menus. The minimap switch presses the right stick for you to hide or show the game's minimap, and repeats the hide action in new zones when automatic mode is armed. The game saves those changes at its next save, as usual. The helper's hook stays installed until the game closes.
+**Warning: this companion changes your game.** Fast travel, using items, equipping and unequipping, tracking a quest and the menu sounds run the game's own code, so items are used up, gear changes and your party travels, as if you had done it in the game's menus. The minimap switch presses the right stick for you to hide or show the game's minimap, and to hide it again when the game shows it by itself after you hid it. The game saves those changes at its next save, as usual. The helper's hook stays installed until the game closes.
 
 The companion ships no game art: fonts, icons, portraits, map captures, menu art and text are read from your own game files.
-Daniel Vergara built the companion and its official 1.0.6 update. Victor ported the journal, Bestiary, battle report and map changes onto that base (1.0.7); 1.0.8 adds the snapping world map cursor, the Enemies view and hides what the game has not shown yet; 1.0.9 fixes the town map icons, keeps summoned espers off the Enemies view and gives the log more room; 1.0.10 adds the map's Spoilers switches, Search and each place's list of what it holds. Contributors: [danielcamilo1](https://github.com/danielcamilo1), [victorcarre6](https://github.com/victorcarre6) and [GeigeeTech](https://github.com/GeigeeTech). [Controls and known limits](packages/FinalFantasyResonance/README.md). Code: GPL-3.0-or-later.
+Daniel Vergara built the companion and its official 1.0.6 update. Victor ported the journal, Bestiary, battle report and map changes onto that base (1.0.7); 1.0.8 adds the snapping world map cursor, the Enemies view and hides what the game has not shown yet; 1.0.9 fixes the town map icons, keeps summoned espers off the Enemies view and gives the log more room; 1.0.10 keeps a hidden minimap hidden, fits every affinity and resistance on the Enemies view and adds the Visions screen; 1.0.11 adds the map's Spoilers switches, Search and each place's list of what it holds. Contributors: [danielcamilo1](https://github.com/danielcamilo1), [victorcarre6](https://github.com/victorcarre6) and [GeigeeTech](https://github.com/GeigeeTech). [Controls and known limits](packages/FinalFantasyResonance/README.md). Code: GPL-3.0-or-later.
 
 </details>
 
@@ -1819,6 +1830,28 @@ Four tabs for Dragon Quest Builders 2: **You** shows your builder's name, level,
 
 The companion ships no game art or text: item names come from your own running game, and every picture is its own. Font: Exo 2 (SIL OFL 1.1).
 Contributed by [mrsnicoleahall](https://github.com/mrsnicoleahall). Code: GPL-3.0-or-later. [Build and test](packages/DragonQuestBuilders2/README.md)
+
+</details>
+
+---
+
+<a id="disney-dreamlight-valley"></a>
+
+## Disney Dreamlight Valley
+
+<details>
+<summary>Details</summary>
+
+`0100D39012C1A000` · game version 1.25.3 (update v4259840, build `9A239D3DB569756D`) · companion 1.0.0 · runtime 22
+
+The valley map on the bottom screen, with your place on it as you walk around, an arrow showing which way you are going, and the name of the area you are in.
+
+- **Move around the map.** Pinch to zoom, drag to move, and **Whole map** shows the whole valley again. Inside a house the marker steps aside until you are back out in the valley.
+- **How it works.** The module reads where your villager stands from the game's memory. The map is the game's own map-menu art, read from your installed game when the companion starts (the map bundle in its romfs, decoded with the host's ASTC decoder), and the area names come from the game's own English text. It writes nothing to the game or your save.
+- **Compatibility.** Game 1.25.3 only (build `9A239D3DB569756D`). Tested by the author on an AYN Thor Max. English area names only.
+
+The companion ships no game art or text: the map pictures and area names are read from your own copy of the game, and the marker and name pill are its own. For that reason there are no screenshots here. Font: Exo 2 (SIL OFL 1.1).
+Contributed by [mrsnicoleahall](https://github.com/mrsnicoleahall). Code: GPL-3.0-or-later. [Build and test](packages/DisneyDreamlightValley/README.md)
 
 </details>
 

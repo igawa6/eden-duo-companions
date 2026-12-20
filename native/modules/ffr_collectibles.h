@@ -33,12 +33,13 @@ enum LootKind : unsigned {
 struct Collectible {
     float x, y;
     LootKind kind;
-    const char* name;
+    int item;                 // its name in the game's text (LootName): an item, equipment or Vision id, -(a unit's id), 0 gil alone
     LootIcon icon;
     uint16_t amount = 1;
     uint8_t radar_level = 0;  // the Mysidia Radar's upgrade it needs (radar treasures)
     bool katana = false;      // (the greatsword's icon, a katana for whom can equip it)
     uint16_t save_id = 0;     // the world pickup's actor id, or the radar treasure's completion flag: its collected state
+    uint16_t gil = 0;         // a chest of gil: how much (with an item: one or the other)
 };
 
 // A chest of the game's treasure table (MAP_GIMMICK_TREASURE_BOX_DATA): the save map that keeps its box (not always the map it lies

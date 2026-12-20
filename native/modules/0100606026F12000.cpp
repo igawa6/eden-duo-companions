@@ -185,17 +185,6 @@ unsigned LootSpoiler(const ffr::Collectible& c);
 // What a place holds inside: the pickups of every map that is this place (each once: a story variant of a map holds the same),
 // each collected or not as the save says. A Tablet Shard: its own floor's save. A Vision Crystal: its Sanctum leads to its named map
 // (10200 + 20) once its Vision is taken, so a Sanctum the game shows says. A chest or an item: unknown.
-// visions: the names of the Visions the player has (VisionNames), empty while unknown: a crystal of one is collected
-bool HasVision(const std::vector<std::string>& visions, const char* who) {
-    auto fold = [](std::string t) {  // (lower case, the typographic apostrophe as a plain one)
-        for (size_t p; (p = t.find("\xE2\x80\x99")) != std::string::npos;) t.replace(p, 3, "'");
-        for (char& ch : t) ch = char(std::tolower(static_cast<unsigned char>(ch)));
-        return t;
-    };
-    const std::string w = fold(who ? who : "");
-    return !w.empty() && std::any_of(visions.begin(), visions.end(), [&](const std::string& v) { return fold(v).find(w) != std::string::npos; });
-}
-
 // A town's or dungeon's own pickup, collected or not as the save says: a Tablet Shard (its own floor's save), a chest of the game's
 // treasure table (its box). Identical chests kept on the same save map (the same item and amount: which is which the data cannot
 // tell) count as collected once all of them are open. -1: unknown (an item on a floor, a chest the table does not hold).
@@ -203,13 +192,14 @@ int FloorGot(const ffr::WorldCollection& c, const ffr::FloorCollectible& f) {
     if (f.shard_index >= 0) return size_t(f.shard_index) < c.tablet_shards.size() && c.tablet_shards[size_t(f.shard_index)];
     if (f.chest.id < 0) return -1;
     for (const ffr::FloorCollectible& o : ffr::kFloorCollectibles)
-        if (o.chest.id >= 0 && o.chest.map == f.chest.map && o.item.amount == f.item.amount && std::strcmp(o.item.name, f.item.name) == 0 &&
+        if (o.chest.id >= 0 && o.chest.map == f.chest.map && o.item.amount == f.item.amount && o.item.item == f.item.item && o.item.gil == f.item.gil &&
             !c.ChestOpen(o.chest.map, o.chest.id))
             return 0;
     return 1;
 }
 
-std::vector<MapFrame::Inside> InsideOf(const ffr::Landmark& l, const ffr::WorldCollection* got, const std::vector<std::string>* visions) {
+// The Visions the player has come from the save (none read: the crystals' state is the Sanctum's)
+std::vector<MapFrame::Inside> InsideOf(const ffr::Landmark& l, const ffr::WorldCollection* got) {
     std::vector<MapFrame::Inside> out;
     std::vector<int> ids = l.ids;
     if (std::find(ids.begin(), ids.end(), l.map_id) == ids.end()) ids.push_back(l.map_id);
@@ -222,13 +212,13 @@ std::vector<MapFrame::Inside> InsideOf(const ffr::Landmark& l, const ffr::WorldC
                 const ffr::Collectible& d = o.fc->item;
                 if (it->shard_index >= 0) return o.fc->shard_index == it->shard_index;
                 if (it->chest.id >= 0 && o.fc->chest.id >= 0) return o.fc->chest.map == it->chest.map && o.fc->chest.id == it->chest.id;
-                return d.kind == c.kind && d.x == c.x && d.y == c.y && d.amount == c.amount && std::strcmp(d.name, c.name) == 0;
+                return d.kind == c.kind && d.x == c.x && d.y == c.y && d.amount == c.amount && d.item == c.item && d.gil == c.gil;
             });
             if (twin) continue;
             int g = -1;
             if (it->shard_index >= 0 || it->chest.id >= 0) g = got ? FloorGot(*got, *it) : it->shard_index >= 0 ? 0 : -1;
-            else if (c.kind == ffr::kVisionCrystals && visions && !visions->empty()) g = HasVision(*visions, c.name);
-            else if (c.kind == ffr::kVisionCrystals && l.known) g = l.map_id >= 10220 && l.map_id <= 10236;  // (the names not read yet)
+            else if (c.kind == ffr::kVisionCrystals && got && !got->visions.empty()) g = std::find(got->visions.begin(), got->visions.end(), c.item) != got->visions.end();
+            else if (c.kind == ffr::kVisionCrystals && l.known) g = l.map_id >= 10220 && l.map_id <= 10236;  // (the save's not read yet)
             out.push_back({&*it, g});
         }
     }
@@ -237,9 +227,9 @@ std::vector<MapFrame::Inside> InsideOf(const ffr::Landmark& l, const ffr::WorldC
 
 // The world map's places: those the game shows (the others, too, with Places on), and the others that hold what the map shows
 // (a spoiler on for it, or collected), nameless
-void MarksInto(MapFrame& f, const ffr::MapState& m, unsigned reveal, const ffr::WorldCollection* got, const std::vector<std::string>* visions) {
+void MarksInto(MapFrame& f, const ffr::MapState& m, unsigned reveal, const ffr::WorldCollection* got) {
     for (auto& l : m.landmarks) {
-        std::vector<MapFrame::Inside> inside = InsideOf(l, got, visions);
+        std::vector<MapFrame::Inside> inside = InsideOf(l, got);
         inside.erase(std::remove_if(inside.begin(), inside.end(), [&](const MapFrame::Inside& in) {
             return !(reveal & LootSpoiler(in.fc->item)) && in.got != 1;
         }), inside.end());
@@ -351,12 +341,12 @@ void AreasInto(MapFrame& f, const ffr::MapState& m) {
     }
 }
 
-MapFrame Frame(const ffr::MapState& m, unsigned reveal = 0, const ffr::WorldCollection* got = nullptr, const std::vector<std::string>* visions = nullptr) {
+MapFrame Frame(const ffr::MapState& m, unsigned reveal = 0, const ffr::WorldCollection* got = nullptr) {
     MapFrame f;
     if (!m.valid) return f;
     if (m.world) {
         if (!WorldInto(f, m.islands)) return f;
-        MarksInto(f, m, reveal, got, visions);
+        MarksInto(f, m, reveal, got);
         DwellingsInto(f, m);
         AreasInto(f, m);
         LootInto(f, m);
@@ -431,11 +421,11 @@ MapFrame Frame(const ffr::MapState& m, unsigned reveal = 0, const ffr::WorldColl
 
 // The world map seen from a town or dungeon (the scope switch): its islands and places, read in any map. On the world map, the
 // frame itself.
-MapFrame WorldFrame(const ffr::MapState& m, unsigned reveal = 0, const ffr::WorldCollection* got = nullptr, const std::vector<std::string>* visions = nullptr) {
-    if (m.world) return Frame(m, reveal, got, visions);
+MapFrame WorldFrame(const ffr::MapState& m, unsigned reveal = 0, const ffr::WorldCollection* got = nullptr) {
+    if (m.world) return Frame(m, reveal, got);
     MapFrame f;
     if (!m.valid || !WorldInto(f, m.world_islands)) return MapFrame{};
-    MarksInto(f, m, reveal, got, visions);
+    MarksInto(f, m, reveal, got);
     DwellingsInto(f, m);
     LootInto(f, m);
     GoalsInto(f, m.world_goals);  // the quests' places out in the world, the tracked one's among them
@@ -613,7 +603,6 @@ struct Instance {
     bool spoil_open = false;    // the Spoilers panel is open
     const ffr::Collectible* loot = nullptr;  // the pickup tapped on the map: its card (in place of a place's), nullptr none
     bool inside_open = false;   // the Inside list of the place whose card shows (inside_for), open
-    std::vector<std::string> visions;  // the names of the Visions the player has (VisionNames), for the crystals' state
     // The search panel over the map: its query, what it can find (made when it opens and as it is typed), the matches, the page
     bool search_open = false;
     std::string search_query;
@@ -690,7 +679,7 @@ struct Instance {
         int serial = 0;       // in the strips' keys: a new picture is new keys
         int text_h = 0, w = 0, h = 0;
         std::vector<uint8_t> px;
-    } qdoc;
+    } qdoc, vdoc;  // (vdoc: the chosen vision's abilities, ffr::VisionDoc; quest: the vision and who it is shown for, see VisionDocId)
     // The Logs window's picture, laid out with the page (ffr::DialogDoc) and drawn a strip at a time for the manifest's region; Latest
     // and the opening of the tab start it again at its foot (dialog_reset, then the follow of its last pixel). Its own mutex likewise.
     struct DialogDocPic {
@@ -709,6 +698,7 @@ struct Instance {
     bool helper_logged = false;
     bool HelperAlive(uint64_t now) const { return helper.Bound() && helper_beat_ms && now - helper_beat_ms < 1000; }
     ffr::MinimapSwitch hud;
+    bool hud_loaded = false;  // the saved choice (the flag ffr.hide_minimap) was read
     // The minimap's encounter sensor, read 10 times a second while the map is up: the pulse around the player on our map
     ffr::EncounterSensor sensor;
     // The game starts the count over the moment a random battle triggers, a second or so before the battle shows: a fall from
@@ -869,6 +859,18 @@ std::string PlaceName(const Instance* in, const ffr::Landmark& l) {
     return !l.name.empty() ? l.name : in->assets.English(l.name_ns, l.name_src);
 }
 
+ffr::Art Words(Instance* in);
+
+// A pickup's name, in the game's text ("" while it is not read): its item's, its unit's (a Magic Pot, an esper), or its gil
+std::string LootName(Instance* in, const ffr::Collectible& c) {
+    const std::string gil = c.gil ? std::to_string(c.gil) + " gil" : std::string();
+    if (c.item == 0) return gil;
+    const ffr::Art a = Words(in);
+    std::string name = c.item > 0 ? ffr::GameItemName(a, c.item) : ffr::PlainText(a.text("ST_UnitName", "UnitName" + std::to_string(-c.item)));
+    if (!name.empty() && c.gil) name += " or " + gil;
+    return name;
+}
+
 // What a place is, for its card: by the game's map type, where the monsters' caves and the Sanctums share the shrines' type (4),
 // told apart by their names
 const char* PlaceKind(const ffr::Landmark& l, const std::string& name) {
@@ -897,7 +899,7 @@ void BuildSearch(Instance* in) {
             if (!LootShown(in->reveal, in->state.collected, l)) continue;
             if (l.floor) own.push_back(l.floor);
             SearchHit h;
-            h.what = SearchHit::kHere, h.item = l.item, h.fc = l.floor, h.name = l.item->name ? l.item->name : "";
+            h.what = SearchHit::kHere, h.item = l.item, h.fc = l.floor, h.name = LootName(in, *l.item);
             h.where = here_name + "  \xC2\xB7  this map";
             h.got = l.floor ? FloorGot(in->state.collected, *l.floor) : int(LootCollected(in->state.collected, l));
             out.push_back(std::move(h));
@@ -928,7 +930,7 @@ void BuildSearch(Instance* in) {
             if (std::find(own.begin(), own.end(), x.fc) != own.end()) continue;
             SearchHit h;
             h.what = SearchHit::kInside, h.place = l->map_id, h.item = &x.fc->item, h.fc = x.fc, h.got = x.got;
-            h.name = x.fc->item.name ? x.fc->item.name : "";
+            h.name = LootName(in, x.fc->item);
             h.where = name.empty() ? std::string("Unknown place") : name;
             if (caps.size() > 1 && *x.fc->capture) {
                 const auto at = std::find_if(caps.begin(), caps.end(), [&](const char* c) { return std::strcmp(c, x.fc->capture) == 0; });
@@ -941,7 +943,7 @@ void BuildSearch(Instance* in) {
         const MapFrame::Loot& l = wf->loot[i];
         if (!LootShown(in->reveal, in->state.collected, l)) continue;
         SearchHit h;
-        h.what = SearchHit::kWorld, h.item = l.item, h.name = l.item->name ? l.item->name : "", h.where = "World map";
+        h.what = SearchHit::kWorld, h.item = l.item, h.name = LootName(in, *l.item), h.where = "World map";
         h.got = LootCollected(in->state.collected, l);
         out.push_back(std::move(h));
     }
@@ -1308,7 +1310,7 @@ void StepJobs(Instance* in, const EdenDsmodHostApi* host) {
 // The game's minimap on the top screen (state_mu held, every tick): whether the game's own switch (RS, the right stick's click, in the field) has it hidden,
 // read 5 times a second (WBP_MiniMap's Visibility: Collapsed while hidden). The Map tab's switch shows that and, tapped, presses RS
 // for the player, only in the field with nothing else on (no menu, talk, battle, fast travel or battle drive), so the two never
-// disagree.
+// disagree. A minimap the player hid stays hidden: when the game shows it again by itself, RS is pressed for them (ffr_minimap.h).
 constexpr uint8_t kCollapsed = 1;
 void StepMinimap(Instance* in, const EdenDsmodHostApi* host) {
     auto& h = in->hud;
@@ -1322,12 +1324,15 @@ void StepMinimap(Instance* in, const EdenDsmodHostApi* host) {
     const auto& map = in->state.map;
     const int zone = !in->state.in_battle && map.valid ? map.map_id : -1;
     const bool old_known = h.known, old_hidden = h.hidden, old_field = h.field;
-    const auto old_mode = h.mode;
-    if (h.Observe(zone, ok ? mm.inner : 0, ok && mm.inner_vis == kCollapsed, field, in->press == kBtnNone, now)) {
+    if (!in->hud_loaded && field && host->get_i64) {  // the choice of the last session
+        in->hud_loaded = true;
+        h.want_hidden = host->get_i64(host->userdata, "@flag:ffr.hide_minimap", 0) != 0;
+    }
+    if (h.Observe(zone, map.valid ? map.area_id : -1, ok ? mm.inner : 0, ok && mm.inner_vis == kCollapsed, field, in->press == kBtnNone, now)) {
         in->press = kBtnRS;
         if (h.tapped) Play(in, kSndCursor);
     }
-    if (old_known != h.known || old_hidden != h.hidden || old_field != h.field || old_mode != h.mode)
+    if (old_known != h.known || old_hidden != h.hidden || old_field != h.field)
         ++in->map_serial;
 }
 
@@ -1408,18 +1413,6 @@ ffr::Art Words(Instance* in) {
 }
 
 // What the module's pictures draw with: the game's texts, pictures and fonts (assets.mu held, the game files read)
-// The names of the Visions the player has (the game's text): empty while the text is not read yet, or any one of them is unnamed
-std::vector<std::string> VisionNames(Instance* in, const ffr::WorldCollection& c) {
-    std::vector<std::string> out;
-    const ffr::Art a = Words(in);
-    for (int id : c.visions) {
-        std::string n = a.text("ST_VisionName", "VisionName" + std::to_string(id));
-        if (n.empty()) return {};
-        out.push_back(std::move(n));
-    }
-    return out;
-}
-
 ffr::Art PageArt(Instance* in) {
     ffr::Art a = Words(in);
     a.image = [in](const std::string& path) { return in->assets.Image(path); };
@@ -1431,10 +1424,18 @@ ffr::Art PageArt(Instance* in) {
     return a;
 }
 
+// Which vision's abilities the Visions show, whose mastery and under which tab (-1 none): the region goes back to its top with another
+int VisionDocId(const ffr::GameState& s, const ffr::View& v) {
+    const ffr::UnitState* u = v.tab == ffr::kTabItems && v.item_cat == ffr::kVisionsCat && !v.vis_all ? ffr::EquipMember(s, v) : nullptr;
+    const int id = u && s.vision_table ? ffr::VisionShown(s, v) : -1;
+
+    return id > 0 ? ((id % 10000) * 10000 + u->id % 10000) * 2 + v.vis_tab : -1;
+}
+
 uint64_t ViewKey(const ffr::View& v) {
     uint64_t k = uint64_t(v.map_ok) << 60 | uint64_t(v.tab) | uint64_t(v.member + 1) << 4 | uint64_t(v.item_cat) << 12 | uint64_t(v.item_sel + 1) << 32;
     auto mix = [&](uint64_t x) { k = (k ^ x) * 1099511628211ull; };
-    mix(uint64_t(v.eq_member)), mix(uint64_t(v.eq_slot)), mix(uint64_t(v.act)), mix(uint64_t(v.quest_act)), mix(uint64_t(v.wearable_known));
+    mix(uint64_t(v.eq_member)), mix(uint64_t(v.eq_slot)), mix(uint64_t(v.vis_sel + 1)), mix(uint64_t(v.vis_all) + 24), mix(uint64_t(v.vis_tab) + 28), mix(uint64_t(v.act)), mix(uint64_t(v.quest_act)), mix(uint64_t(v.wearable_known));
     mix(uint64_t(v.busy_unit + 1)), mix(uint64_t(v.busy_slot + 1)), mix(uint64_t(v.quest_cat)), mix(uint64_t(v.quest_scroll)), mix(uint64_t(v.quest_sel + 1));
     mix(uint64_t(v.party_page)), mix(uint64_t(v.battle_view)), mix(uint64_t(v.victory_view)), mix(uint64_t(v.drawer_monsters)), mix(uint64_t(v.drawer_loot) + 2), mix(uint64_t(v.hide_quests) + 4), mix(uint64_t(v.hide_interactive) + 6), mix(uint64_t(v.dialog_first + 1)), mix(uint64_t(v.dex_sel + 1)), mix(uint64_t(v.dex_sort)), mix(uint64_t(v.dex_reverse) + 20), mix(uint64_t(v.dex_filters) + 8), mix(uint64_t(v.dex_races) + 12), mix(uint64_t(v.dex_rail + 1) + 16);
     for (int race : v.dex_folded) mix(uint64_t(race) + 32);
@@ -1581,15 +1582,14 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         if (s.save_ok && v.member >= int(roster.size())) v.member = -1;
         if (s.save_ok && !roster.empty())
             v.party_page = std::min(v.party_page, (int(roster.size()) - 1) / ffr::kPartyCards);
-        const int n = int(ffr::ItemsOf(s, v.item_cat).size());
+        const int n = int(ffr::ItemsOf(s, v.item_cat).size());  // (none on the Visions: their own choice, vis_sel)
         if (v.item_sel >= n) v.item_sel = -1;
         // No map picture for this place: the Map tab is dimmed and closed, and an open Map tab moves to Party until there is one
         v.map_ok = MapAvailable(in, s);
         if (!v.map_ok && v.tab == ffr::kTabMap) v.tab = ffr::kTabParty, v.member = -1, in->map_fallback = true;
         if (v.map_ok && in->map_fallback && v.tab == ffr::kTabParty && v.member < 0) v.tab = ffr::kTabMap, in->map_fallback = false;
-        in->visions = VisionNames(in, s.collected);
-        in->frame = Frame(s.map, in->reveal, &s.collected, &in->visions);
-        in->wframe = WorldFrame(s.map, in->reveal, &s.collected, &in->visions);
+        in->frame = Frame(s.map, in->reveal, &s.collected);
+        in->wframe = WorldFrame(s.map, in->reveal, &s.collected);
         if (in->frame.mode == 1) {
             std::lock_guard<std::mutex> lk(in->caps_mu);
             const std::string k = in->frame.base.substr(std::strlen(kKeys));
@@ -1643,8 +1643,8 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
             if (host->get_i64 && host->get_i64(host->userdata, (std::string("@flag:") + r.flag).c_str(), 0) != 0) reveal |= r.bit;
         if (reveal != in->reveal) {
             in->reveal = reveal;
-            in->frame = Frame(in->state.map, reveal, &in->state.collected, &in->visions);
-            in->wframe = WorldFrame(in->state.map, reveal, &in->state.collected, &in->visions);
+            in->frame = Frame(in->state.map, reveal, &in->state.collected);
+            in->wframe = WorldFrame(in->state.map, reveal, &in->state.collected);
             ++in->map_serial;
         }
     }
@@ -1674,7 +1674,11 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
     // Home: the host sends that map view home on this sample (its enforce rule, gated like the presses)
     host->publish_i64(host->userdata, "ffr.map.town_reset", in->reset == 0);
     host->publish_i64(host->userdata, "ffr.map.world_reset", in->reset == 1);
-    host->publish_i64(host->userdata, "ffr.drv.pending", in->press != kBtnNone || in->reset >= 0);
+    // The minimap choice, saved when it changed (the host sets its persisted flag, through the same gate)
+    const bool keep = in->hud_loaded && (host->get_i64(host->userdata, "@flag:ffr.hide_minimap", 0) != 0) != in->hud.want_hidden;
+    host->publish_i64(host->userdata, "ffr.map.hud_keep_hidden", keep && in->hud.want_hidden);
+    host->publish_i64(host->userdata, "ffr.map.hud_keep_shown", keep && !in->hud.want_hidden);
+    host->publish_i64(host->userdata, "ffr.drv.pending", in->press != kBtnNone || in->reset >= 0 || keep);
     in->reset = -1;
     host->publish_i64(host->userdata, "ffr.battle_menu", in->view.tab == ffr::kTabBattle && in->state.in_battle && !in->state.result.showing && in->view.battle_view == 0);
     // The live map: the frame's statics and the player, every tick (the host keeps nothing between samples)
@@ -1689,7 +1693,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
     {  // the minimap switch under the zoom buttons: the game's own minimap switch, as it stands (dimmed while it can't be pressed)
         const auto& h = in->hud;
         host->publish_i64(host->userdata, "ffr.map.hud", on_map);
-        host->publish_i64(host->userdata, "ffr.map.hud_tap", on_map && h.known && h.field && !h.pending);
+        host->publish_i64(host->userdata, "ffr.map.hud_tap", on_map && h.known && h.field && !h.pending && !h.Restoring());
         if (on_map) host->publish_text(host->userdata, "ffr.map.hud_src", (std::string(kKeys) + h.Icon() + (h.known && !h.field ? ":dim" : "")).c_str());
     }
     if (on_map) {
@@ -2087,7 +2091,8 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
                 if (!n) continue;
                 if (!inside.empty()) inside += ",";
                 inside += std::string(1, sty.key) + (unsure ? std::string("?") : std::to_string(got)) + "/" + std::to_string(n);
-                if (sty.key == 'V' && n == 1 && one && one->name) inside += std::string("=") + one->name;
+                const std::string who = sty.key == 'V' && n == 1 && one ? LootName(in, *one) : std::string();
+                if (!who.empty()) inside += "=" + who;
             }
         // the Inside list: its rows, each section's heading first where the place has more than one; open until its card goes
         std::vector<std::string> rows;
@@ -2210,7 +2215,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
             const char got = !known ? '?' : LootCollected(in->state.collected, *sel) ? 'C' : 'N';
             char head[64];
             std::snprintf(head, sizeof head, "loot:%c%c:%d:%d:%d:", LootStyleOf(it.kind).key, got, int(it.icon), int(it.radar_level), int(it.amount));
-            host->publish_text(host->userdata, "ffr.map.card_src", (std::string(kKeys) + head + (it.name ? it.name : "")).c_str());
+            host->publish_text(host->userdata, "ffr.map.card_src", (std::string(kKeys) + head + LootName(in, it)).c_str());
         }
     }
     host->publish_i64(host->userdata, "ffr.map.toggles", on_map);
@@ -2309,7 +2314,10 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         while (int(in->item_names.size()) < n) in->item_names.push_back("ffr.items.row" + std::to_string(in->item_names.size()));
         host->publish_i64(host->userdata, "ffr.items.use", items && cat == 0);
         host->publish_i64(host->userdata, "ffr.items.eq", items && cat == 1);
-        host->publish_i64(host->userdata, "ffr.items.list", items && cat >= 2);
+        host->publish_i64(host->userdata, "ffr.items.list", items && (cat == 2 || cat == 3));
+        const bool visions = items && cat == ffr::kVisionsCat && in->state.save_ok;
+        host->publish_i64(host->userdata, "ffr.items.vis", visions && !in->view.vis_all);
+        host->publish_i64(host->userdata, "ffr.items.visall", visions && in->view.vis_all);
         host->publish_i64(host->userdata, "ffr.items.n", n);
         host->publish_i64(host->userdata, "ffr.items.reset", in->item_reset);
         for (int i = 0; i < n; ++i) host->publish_text(host->userdata, in->item_names[size_t(i)].c_str(), (std::string(kKeys) + in->item_keys[size_t(i)]).c_str());
@@ -2330,6 +2338,18 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         for (int i = 0; i < n; ++i)
             host->publish_text(host->userdata, ("ffr.qtext." + std::to_string(i)).c_str(),
                                (std::string(kKeys) + "qtext:" + std::to_string(d.serial) + ":" + std::to_string(i)).c_str());
+    }
+    {  // the chosen vision's abilities, likewise
+        const int which = VisionDocId(in->state, in->view);
+        std::lock_guard<std::mutex> lk(in->vdoc.mu);
+        const auto& d = in->vdoc;
+        const int n = which >= 0 && d.quest == which ? d.h / ffr::kQuestStripH : 0;
+        host->publish_i64(host->userdata, "ffr.vtext_n", n);
+        host->publish_i64(host->userdata, "ffr.vtext_h", n ? d.text_h : 0);
+        host->publish_i64(host->userdata, "ffr.vtext_id", which);
+        for (int i = 0; i < n; ++i)
+            host->publish_text(host->userdata, ("ffr.vtext." + std::to_string(i)).c_str(),
+                               (std::string(kKeys) + "vtext:" + std::to_string(d.serial) + ":" + std::to_string(i)).c_str());
     }
     {  // the Logs window's picture: its strips while it shows, its height, and its foot followed while the window follows the log
         std::shared_ptr<const ffr::DialogLayout> d;
@@ -2642,7 +2662,7 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         v.member = -1;
         Play(in, kSndCancel);
     } else if (a == "cat") {
-        if (arg < 0 || arg > 3) return EDEN_DSMOD_FALSE;
+        if (arg < 0 || arg >= ffr::kItemTabCount) return EDEN_DSMOD_FALSE;
         if (int(arg) != v.item_cat) Play(in, kSndCursor);
         v.item_cat = int(arg);
         v.item_sel = -1;
@@ -2675,8 +2695,10 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
             break;
         }
         case T::kMember:
-            if (t.index == v.eq_member) return EDEN_DSMOD_FALSE;
-            v.eq_member = t.index, ++in->item_reset;
+            if (t.index == v.eq_member && !(v.item_cat == ffr::kVisionsCat && v.vis_all)) return EDEN_DSMOD_FALSE;
+            if (v.item_cat != ffr::kVisionsCat || v.vis_all) ++in->item_reset;  // (the visions are the same for every member: kept in place)
+            if (v.item_cat == ffr::kVisionsCat) v.vis_sel = -1;                // (their own vision first)
+            v.eq_member = t.index, v.vis_all = false;
             Play(in, kSndCursor);
             break;
         case T::kSlot:
@@ -2684,6 +2706,32 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
             v.eq_slot = t.index, ++in->item_reset;
             Play(in, kSndCursor);
             break;
+        case T::kAllVisions:
+            if (v.vis_all) return EDEN_DSMOD_FALSE;
+            v.vis_all = true, ++in->item_reset;
+            Play(in, kSndCursor);
+            break;
+        case T::kVisionTab:
+            if (t.index == v.vis_tab) return EDEN_DSMOD_FALSE;
+            v.vis_tab = t.index;
+            Play(in, kSndCursor);
+            break;
+        case T::kVision:
+            if (t.id == ffr::VisionShown(in->state, v) && !v.vis_all) return EDEN_DSMOD_FALSE;
+            if (v.vis_all) v.vis_all = false, ++in->item_reset;
+            v.vis_sel = t.id;
+            Play(in, kSndCursor);
+            break;
+        case T::kWearVision: {  // Equip, or Remove the one that is on (the game takes it from whoever wears it: one of each)
+            if (v.act != ffr::View::kActNow || (in->job.kind != Instance::Job::kNone && (in->job.kind != Instance::Job::kWearable || in->job.start))) return EDEN_DSMOD_FALSE;
+            const ffr::UnitState* u = ffr::EquipMember(in->state, v);
+            if (!u || !ffr::VisionOwned(in->state, t.id)) return EDEN_DSMOD_FALSE;
+            v.vis_sel = t.id;  // (it stays shown once removed)
+            in->job = Instance::Job{};
+            in->job.kind = u->vision == t.id ? Instance::Job::kUnequip : Instance::Job::kEquip;
+            in->job.unit = u->id, in->job.slot = ffr::kVisionSlot, in->job.item = t.id;
+            break;
+        }
         case T::kChoice:
         case T::kRemove: {
             if (v.act != ffr::View::kActNow || roster.empty() || (in->job.kind != Instance::Job::kNone && in->job.kind != Instance::Job::kWearable)) return EDEN_DSMOD_FALSE;
@@ -2889,6 +2937,29 @@ void DrawLootSymbol(ffr::Canvas& c, Assets& assets, ffr::LootIcon icon, int x, i
 
 // The map's pictures: the area's capture in the game's map tone, an island padded into its marker square, a UI texture as is,
 // the objectives and their arrows, and the zoom buttons.
+// The chosen vision's abilities, remade when what it shows changes (assets.mu held: the page is being composed)
+void MakeVisionDoc(Instance* in, const ffr::GameState& s, const ffr::View& v, const ffr::Art& a) {
+    const int which = VisionDocId(s, v);
+    const int vision = which >= 0 ? ffr::VisionShown(s, v) : -1, unit = which >= 0 ? ffr::EquipMember(s, v)->id : -1;
+    uint64_t sig = 0;
+    if (which >= 0) {
+        sig = 1469598103934665603ull;
+        const ffr::OwnedVision* w = ffr::VisionOwned(s, vision);
+        for (int x : {vision, unit, v.vis_tab, w->awakening, ffr::MasteryOf(s, vision, unit).points, int(s.awakening_preview), int(bool(s.effects)), int(bool(s.skill_details))})
+            sig = (sig ^ uint32_t(x)) * 1099511628211ull;
+    }
+    {
+        std::lock_guard<std::mutex> lk(in->vdoc.mu);
+        if (sig == in->vdoc.sig) return;
+    }
+    int text_h = 0;
+    ffr::Canvas c = sig ? ffr::VisionDoc(s, unit, vision, v.vis_tab, a, &text_h) : ffr::Canvas(1, 1);
+    std::lock_guard<std::mutex> lk(in->vdoc.mu);
+    in->vdoc.sig = sig, in->vdoc.quest = which, ++in->vdoc.serial;
+    in->vdoc.text_h = text_h, in->vdoc.w = c.w(), in->vdoc.h = sig ? c.h() : 0;
+    in->vdoc.px = sig ? c.pixels() : std::vector<uint8_t>();
+}
+
 // The chosen quest's detail picture, remade when what it shows changes (assets.mu held: the page is being composed)
 void MakeQuestDoc(Instance* in, const ffr::GameState& s, const ffr::View& v, const ffr::Art& a, bool art) {
     const ffr::Quest* q = nullptr;
@@ -2947,11 +3018,11 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         if (!d || int(strip) * ffr::kDialogStripH >= d->h) return false;
         return send(ffr::DialogStrip(*d, int(strip), PageArt(in)));
     }
-    if (k.rfind("qtext:", 0) == 0) {  // qtext:<serial>:<strip>: a strip of the quest's detail picture
+    if (k.rfind("qtext:", 0) == 0 || k.rfind("vtext:", 0) == 0) {  // qtext:<serial>:<strip>: a strip of the quest's detail picture (vtext: the vision's)
         unsigned serial = 0, strip = 0;
         if (std::sscanf(k.c_str() + 6, "%u:%u", &serial, &strip) != 2) return false;
-        std::lock_guard<std::mutex> lk(in->qdoc.mu);
-        const auto& d = in->qdoc;
+        auto& d = k[0] == 'v' ? in->vdoc : in->qdoc;
+        std::lock_guard<std::mutex> lk(d.mu);
         if (int(serial) != d.serial || int(strip + 1) * ffr::kQuestStripH > d.h) return false;
         const size_t row = size_t(d.w) * 4, at = size_t(strip) * ffr::kQuestStripH * row;
         sink(receiver, uint32_t(d.w), uint32_t(ffr::kQuestStripH), d.px.data() + at, row * ffr::kQuestStripH);
@@ -3157,13 +3228,12 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         if (b.rfind("hud", 0) == 0) {  // the game's minimap: hud (shown), hud_off (hidden: struck through), hud_na (no field HUD);
             // ":dim": the switch can't be pressed now (a menu, a talk, a battle): dimmed, as it stands
             const bool dim = b.size() > 4 && b.compare(b.size() - 4, 4, ":dim") == 0;
-            const bool automatic = b.rfind("hud_auto", 0) == 0;
-            const bool off = b.rfind("hud_off", 0) == 0 || b.rfind("hud_auto_off", 0) == 0, na = b.rfind("hud_na", 0) == 0 || dim;
-            const ffr::Rgba fg = automatic ? ffr::C(0xFFA0A0A0) : na ? ffr::C(0xFF6A7884) : ink, bgc = ffr::C(0xF0101E28);
-            const ffr::Rgba face = automatic ? ffr::C(0xFF383838) : ffr::C(0xFF1E3A4C);
+            const bool off = b.rfind("hud_off", 0) == 0, na = b.rfind("hud_na", 0) == 0 || dim;
+            const ffr::Rgba fg = na ? ffr::C(0xFF6A7884) : ink, bgc = ffr::C(0xF0101E28);
+            const ffr::Rgba face = ffr::C(0xFF1E3A4C);
             c.Disc(48, 48, 24, fg);  // a round minimap with the player's arrow in it
             c.Disc(48, 48, 20, face);
-            c.Triangle(48, 34, 39, 58, 57, 58, automatic ? ffr::C(0xFFDDDDDD) : na ? fg : ffr::C(0xFFE6C36B));
+            c.Triangle(48, 34, 39, 58, 57, 58, na ? fg : ffr::C(0xFFE6C36B));
             c.Triangle(48, 52, 41, 58, 55, 58, face);
             if (off)  // a stroke from the upper left to the lower right, on a dark edge so it reads over the icon
                 for (int i = -3; i <= 3; ++i) {
@@ -3369,14 +3439,18 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         std::string sub = style->label;
         if (spec[1] == 'C') sub += "  \xC2\xB7  Collected";
         else if (spec[1] == 'N') sub += "  \xC2\xB7  Not collected yet";
-        const char* need = radar == 1 ? "Needs the radar's first upgrade (Magi-tenna)" : radar == 2 ? "Needs the radar's second upgrade (Resonance Stone)"
-                         : radar == 3 ? "Needs the radar's third upgrade (High-Power Generator)" : nullptr;
-        const int ty = need ? 46 : 58;
+        std::string need;  // (the radar's upgrades: Valuables 27006 to 27008)
+        if (radar >= 1 && radar <= 3) {
+            need = std::string("Needs the radar's ") + (radar == 1 ? "first" : radar == 2 ? "second" : "third") + " upgrade";
+            const std::string part = ffr::GameItemName(Words(in), 27005 + radar);
+            if (!part.empty()) need += " (" + part + ")";
+        }
+        const int ty = !need.empty() ? 46 : 58;
         const float count_w = count.empty() ? 0 : digits.Measure(count, 34);
         const float name_w = c.Text(title, name, 118, ty, 34, collected ? kDim : kInk, ffr::Align::Left, float(w - 118 - 24) - count_w);
         if (!count.empty()) c.Text(digits, count, 118 + name_w, ty, 34, collected ? kDim : kInk, ffr::Align::Left);
         c.Text(in->assets.regular, sub, 118, ty + 34, 24, kDim, ffr::Align::Left, float(w - 118 - 24));
-        if (need) c.Text(in->assets.regular, need, 118, ty + 64, 22, kGold, ffr::Align::Left, float(w - 118 - 24));
+        if (!need.empty()) c.Text(in->assets.regular, need, 118, ty + 64, 22, kGold, ffr::Align::Left, float(w - 118 - 24));
         return send(c);
     }
     if (k.rfind("inside:", 0) == 0 && k.size() > 9) {  // inside:<list open 0 | 1>:<key><collected | ?>/<count>[=<name>],...: the row
@@ -3458,11 +3532,11 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         c.Disc(ox + 46, cy, 26, done ? ffr::C(0xFF8C8C8C) : ffr::C(sty.argb));
         c.Disc(ox + 46, cy, 23, done ? ffr::C(0xFF2E3338) : kNavy);
         DrawLootSymbol(c, in->assets, it.icon, ox + 46, cy, 38);
-        std::string name = it.name ? it.name : "";
+        std::string name = LootName(in, it);
         if (it.amount > 1) name += "  \xC3\x97" + std::to_string(it.amount);
         const char* status = got == 1 ? "Collected" : got == 0 ? "Not collected" : "";
         const float sw = *status ? in->assets.regular.Measure(status, 21) : 0;
-        const bool kind = std::strcmp(it.name ? it.name : "", sty.label) != 0;  // (a Tablet Shard is named as its kind: one line)
+        const bool kind = it.kind != ffr::kTabletShards;  // (a Tablet Shard is named as its kind: one line)
         c.Text(in->assets.bold, name, ox + 88, oy + (kind ? 34 : 46), 26, done ? kDim : kInk, ffr::Align::Left, kInsideW - 120 - sw);
         if (kind) c.Text(in->assets.regular, fc.how ? fc.how : sty.label, ox + 88, oy + 60, 19, kDim, ffr::Align::Left, kInsideW - 120 - sw);
         if (*status) c.Text(in->assets.regular, status, ox + kInsideW - 28 - sw, oy + 46, 21, done ? kDim : kGold, ffr::Align::Left);
@@ -3857,9 +3931,9 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         const ffr::Image* icon = img(q ? "FFRS/Content/UI/Textures/Icon/Menu/ICON_Item_Book.uasset" : "FFRS/Content/UI/Textures/Icon/MAP/ICON_MAP_L_Shop.uasset");
         return send(ffr::MapToggle(icon, q ? "Quests" : "Interactive", k[6] == '1', in->assets.bold));
     }
-    if (k.rfind("dh:", 0) == 0 && k.size() >= 6) {  // dh:<m | l>:<open>: the game's icon of the Bestiary's tab, or the Items'
+    if (k.rfind("dh:", 0) == 0 && k.size() >= 6) {  // dh:<m | l>:<open>: the game's icon of the Bestiary's tab, or its bag
         const bool monsters = k[3] == 'm';
-        return send(ffr::DrawerHandle(img(ffr::TabIcon(monsters ? ffr::kTabBestiary : ffr::kTabItems)), monsters, k[5] == '1'));
+        return send(ffr::DrawerHandle(img(monsters ? ffr::TabIcon(ffr::kTabBestiary) : ffr::kLootIcon), monsters, k[5] == '1'));
     }
     if (k.rfind("latest:", 0) == 0) return send(ffr::LatestButton(std::atoi(k.c_str() + 7), in->assets.bold));  // the Logs' Latest
     if (k == "blank") return send(ffr::Canvas(4, 4));  // transparent
@@ -3912,6 +3986,7 @@ EdenDsmodBool LoadImage(void* p, const EdenDsmodHostApi* host, const char* key, 
         const ffr::Art a = PageArt(in);
         ffr::ComposePage(c, s, v, a);
         MakeQuestDoc(in, s, v, a, art);
+        MakeVisionDoc(in, s, v, a);
         MakeDialogDoc(in, s, v, a);
         sink(receiver, uint32_t(c.w()), uint32_t(c.h()), c.pixels().data(), c.pixels().size());
         return EDEN_DSMOD_TRUE;
