@@ -13,12 +13,19 @@ std::uint32_t U32(const std::uint8_t* p) {
 }
 constexpr std::size_t BundleHeader = 0x20, BundleEntrySize = 0x140;
 constexpr std::size_t CacheFooter = 32, CacheEntrySize = 52;
-constexpr std::uint32_t MaxBundleTable = 64u << 20, MaxUnpacked = 256u << 20;
+// Caps on sizes read from the files, so a damaged file can't make the module reserve gigabytes.
+// The real files are far below them: the largest file read is the world map screen (3.4 MiB
+// unpacked), the largest texture cache holds 9,303 entries and 0.65 MiB of names.
+constexpr std::uint32_t MaxBundleTable = 64u << 20, MaxUnpacked = 32u << 20;
+constexpr std::uint64_t MaxCacheEntries = 1u << 17, MaxCacheNames = 16u << 20;
 } // namespace
 
 std::optional<Bytes> ReadRange(const Romfs& romfs, std::string_view path, std::uint64_t offset,
                                std::size_t n) {
-    if (!romfs.read)
+    if (!romfs.read || !romfs.size)
+        return std::nullopt;
+    const auto size = romfs.size(path);
+    if (!size || offset > *size || n > *size - offset)
         return std::nullopt;
     Bytes out(n);
     if (n && !romfs.read(path, offset, out.data(), n))
@@ -79,6 +86,8 @@ std::optional<Bytes> ReadBundleFile(const Romfs& romfs, std::string_view bundle,
     for (const auto& e : ListBundle(romfs, bundle)) {
         if (e.name != name)
             continue;
+        if (e.packed > MaxUnpacked || e.size > MaxUnpacked)
+            return std::nullopt;
         const auto packed = ReadRange(romfs, bundle, e.offset, e.packed);
         if (!packed)
             return std::nullopt;
@@ -98,7 +107,8 @@ std::unordered_map<std::string, TileEntry> MapTiles(const Romfs& romfs,
         if (!foot || std::memcmp(foot->data() + 24, "HCXT", 4) != 0 || U32(foot->data() + 28) != 6)
             continue;
         const std::uint64_t count = U32(foot->data() + 12), names = U32(foot->data() + 16);
-        if (count * CacheEntrySize + names + CacheFooter > *size)
+        if (count > MaxCacheEntries || names > MaxCacheNames ||
+            count * CacheEntrySize + names + CacheFooter > *size)
             continue;
         const std::uint64_t entries_at = *size - CacheFooter - count * CacheEntrySize;
         const auto e = ReadRange(romfs, cache, entries_at, count * CacheEntrySize);

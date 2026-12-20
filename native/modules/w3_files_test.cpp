@@ -3,6 +3,7 @@
 // files built here. No game data.
 #include "w3_files.h"
 #include "w3_test_files.h"
+#include <algorithm>
 #include <cassert>
 #include <cstdio>
 #include <cstring>
@@ -87,12 +88,107 @@ void TileBlocksUnpackAndDeswizzle() {
     const auto blocks = w3::ReadTileBlocks(f.Romfs(), tiles.begin()->second);
     assert(blocks && blocks->size() == 16 && (*blocks)[0] == 0xC0 && (*blocks)[15] == 0xC0);
 }
+
+// A file that says it is `size` bytes: `head` at its start, `tail` at its end, zeros between.
+struct BigFile {
+    std::uint64_t size;
+    Bytes head, tail;
+};
+// A romfs over such files that remembers the largest read it was asked for.
+struct Recording {
+    std::map<std::string, BigFile> files;
+    std::size_t largest = 0;
+    w3::Romfs Romfs() {
+        w3::Romfs r;
+        r.size = [this](std::string_view p) -> std::optional<std::uint64_t> {
+            const auto it = files.find(std::string{p});
+            if (it == files.end())
+                return std::nullopt;
+            return it->second.size;
+        };
+        r.read = [this](std::string_view p, std::uint64_t off, std::uint8_t* out, std::size_t n) {
+            largest = std::max(largest, n);
+            const auto it = files.find(std::string{p});
+            if (it == files.end() || off + n > it->second.size)
+                return false;
+            const BigFile& f = it->second;
+            std::memset(out, 0, n);
+            for (std::uint64_t i = off; i < off + n && i < f.head.size(); ++i)
+                out[i - off] = f.head[i];
+            const std::uint64_t tail_at = f.size - f.tail.size();
+            for (std::uint64_t i = std::max(off, tail_at); i < off + n; ++i)
+                out[i - off] = f.tail[i - tail_at];
+            return true;
+        };
+        return r;
+    }
+};
+
+// A cache footer that claims `count` entries and a `names`-byte name table.
+Bytes CacheFooter(std::uint32_t count, std::uint32_t names) {
+    Bytes b;
+    Add32(b, 0);
+    Add32(b, 0);
+    Add32(b, 1);
+    Add32(b, count);
+    Add32(b, names);
+    Add32(b, 0);
+    AddBytes(b, "HCXT", 4);
+    Add32(b, 6);
+    return b;
+}
+
+void SizesFromTheFilesNeverMakeBigReads() {
+    constexpr std::uint64_t GiB = 1ull << 30;
+    constexpr std::uint32_t MiB = 1u << 20;
+    Recording r;
+    const auto romfs = r.Romfs();
+
+    // A range past the end of the file is refused before anything is read.
+    r.files["small.bundle"] = {100, {}, {}};
+    assert(!w3::ReadRange(romfs, "small.bundle", 0, 64 * MiB));
+    assert(!w3::ReadRange(romfs, "small.bundle", 90, 20));
+    assert(r.largest == 0);
+    assert(w3::ReadRange(romfs, "small.bundle", 90, 10));
+
+    // A bundle entry whose packed size runs past the bundle's end.
+    Bytes past = MakeBundle({{"game\\a.w2em", {Bytes{'x'}, 0}}}, {1});
+    Put32(past, 0x20 + 0x118, 64 * MiB);
+    r.files["past.bundle"] = {past.size(), past, {}};
+    r.largest = 0;
+    assert(!w3::ReadBundleFile(romfs, "past.bundle", "game\\a.w2em"));
+    assert(r.largest <= past.size());
+
+    // Inside a big bundle, an entry far bigger than any file the companion reads (the largest
+    // real one is the 3.4 MiB world map screen): refused before it is read.
+    for (const auto [packed, size] : {std::pair{40 * MiB, 1u}, std::pair{1u, 40 * MiB}}) {
+        Bytes big = MakeBundle({{"game\\a.w2em", {Bytes{'x'}, 7}}}, {1});
+        Put32(big, 0x20 + 0x118, packed);
+        Put32(big, 0x20 + 0x114, size);
+        r.files["big.bundle"] = {GiB, big, {}};
+        r.largest = 0;
+        assert(!w3::ReadBundleFile(romfs, "big.bundle", "game\\a.w2em"));
+        assert(r.largest <= big.size());
+    }
+
+    // Texture caches: the real ones hold at most 9,303 entries and 0.65 MiB of names.
+    const std::vector<std::string> caches{"content/content0/texture.cache"};
+    r.files[caches[0]] = {GiB, {}, CacheFooter(2'000'000, 16)};
+    r.largest = 0;
+    assert(w3::MapTiles(romfs, caches).empty());
+    assert(r.largest <= 32);
+    r.files[caches[0]] = {GiB, {}, CacheFooter(1, 100 * MiB)};
+    r.largest = 0;
+    assert(w3::MapTiles(romfs, caches).empty());
+    assert(r.largest <= 32);
+}
 } // namespace
 
 int main() {
     BundleReadsRawZstdAndOodle();
     CacheIndexKeepsMapTilesAndLaterCachesWin();
     TileBlocksUnpackAndDeswizzle();
+    SizesFromTheFilesNeverMakeBigReads();
     std::puts("w3_files: all passed");
     return 0;
 }
