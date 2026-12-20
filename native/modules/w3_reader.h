@@ -55,6 +55,9 @@ public:
     std::uint64_t Searches() const {
         return searches_;
     }
+    std::uint64_t Now() const { // the clock given, else a steady one; ms
+        return clock_();
+    }
 
 private:
     std::uint64_t FindPlayer(const EdenDsmodHostApi& h, std::uint64_t world, std::uint64_t layer);

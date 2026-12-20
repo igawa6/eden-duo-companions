@@ -89,22 +89,28 @@ void TheHomeViewHoldsStillWhileGeraltIsInItsMiddle() {
 
 void TheArrowMovesInSteps() {
     // each change of the bottom screen is a whole-screen copy and upload: the arrow keeps its last
-    // place until Geralt has moved MarkerStepPx on the map or turned MarkerStepDeg
-    const w3::Marker last{0.1, 0.2, 90};
+    // place until Geralt has moved MarkerStepPx on the map or turned MarkerStepDeg, and changes at
+    // most once every MarkerMinMs however fast he goes or however close the map is
+    const w3::Marker last{0.1, 0.2, 90, 1000};
     const double ppw = 3000; // map px per hub width: 2 px = 0.000667
-    auto m = w3::SteadyMarker(last, {0.1005, 0.2003, 92}, ppw);
-    assert(m.x == 0.1 && m.y == 0.2 && m.yaw == 90);
-    m = w3::SteadyMarker(last, {0.1007, 0.2, 91}, ppw); // moved 2.1 px: the new place and facing
-    assert(m.x == 0.1007 && m.yaw == 91);
-    m = w3::SteadyMarker(last, {0.1, 0.2, 95}, ppw); // turned 5 degrees
+    auto m = w3::SteadyMarker(last, {0.1005, 0.2003, 92, 2000}, ppw);
+    assert(m.x == 0.1 && m.y == 0.2 && m.yaw == 90 && m.at_ms == 1000);
+    m = w3::SteadyMarker(last, {0.1007, 0.2, 91, 2000}, ppw); // moved 2.1 px: the new place and facing
+    assert(m.x == 0.1007 && m.yaw == 91 && m.at_ms == 2000);
+    m = w3::SteadyMarker(last, {0.1, 0.2, 95, 2000}, ppw); // turned 5 degrees
     assert(m.x == 0.1 && m.yaw == 95);
-    m = w3::SteadyMarker(w3::Marker{0, 0, 358}, {0, 0, 1}, ppw); // 3 degrees across north
+    m = w3::SteadyMarker(w3::Marker{0, 0, 358, 1000}, {0, 0, 1, 2000}, ppw); // 3 degrees across north
     assert(m.yaw == 358);
+    // a big step 100 ms after the last change waits; at MarkerMinMs it shows
+    m = w3::SteadyMarker(last, {0.11, 0.2, 180, 1100}, ppw);
+    assert(m.x == 0.1 && m.yaw == 90 && m.at_ms == 1000);
+    m = w3::SteadyMarker(last, {0.11, 0.2, 180, 1000 + w3::MarkerMinMs}, ppw);
+    assert(m.x == 0.11 && m.yaw == 180 && m.at_ms == 1000 + w3::MarkerMinMs);
     // no view drawn yet, or no last arrow: as he is
-    m = w3::SteadyMarker(last, {0.1001, 0.2, 90}, std::nullopt);
+    m = w3::SteadyMarker(last, {0.1001, 0.2, 90, 1001}, std::nullopt);
     assert(m.x == 0.1001);
-    m = w3::SteadyMarker(std::nullopt, {0.3, 0.2, 10}, ppw);
-    assert(m.x == 0.3 && m.yaw == 10);
+    m = w3::SteadyMarker(std::nullopt, {0.3, 0.2, 10, 5}, ppw);
+    assert(m.x == 0.3 && m.yaw == 10 && m.at_ms == 5);
 }
 
 void BadViewsAndTooManyPins() {

@@ -40,8 +40,11 @@ It only reads the game. Nothing is written to it or to your save.
   icon atlas in `r4gui.bundle` (checked against a SHA-256, so a different file gives no pictures, never
   wrong ones). Hearts of Stone's own pins are not read: the add-on reader opens only one add-on.
 - **Frame rate.** Every change of the bottom screen is a whole-page copy and upload in the host, so the
-  module keeps the page still unless it needs to change: the view around Geralt moves only when he walks out
-  of its middle, and his arrow moves once he has moved 2 px on the map or turned 4°.
+  page changes only when it has to. The map's area names a picture of its own (one dark pixel; the hub's
+  picture comes from `w3.base`): without one the runtime takes the map for an animated one and redraws the
+  whole page about 15 times a second, even with the game paused. The view around Geralt moves only when he
+  walks out of its middle, and his arrow moves once he has moved 2 px on the map or turned 4°, at most 4
+  times a second (on horseback or zoomed in, 2 px come many times a second).
 
 ## Checked
 
@@ -49,8 +52,16 @@ On the device above, 20 December 2026:
 
 - White Orchard: the map, the pins, the hub name, the arrow against the game's own minimap, **Whole map**,
   **Find Geralt** and the finer tiles closer in.
-- The frame rate while walking for 40 s, from the game's own frame log: 59.43 fps with the map against
-  59.44 with the bottom screen off (60 fps cap).
+- The frame rate while Geralt walks for 45 s, from the game's own frame log (60 fps cap), with the map
+  against the bottom screen switched off (switching it pauses the game, so the pause menu is closed again
+  before each half):
+
+  | | map | screen off |
+  |---|---|---|
+  | the view around Geralt, as the map opens | 59.56 fps | 59.58 fps |
+  | zoomed in x2.5 with the finer tiles (the zoom a pinch gives) | 59.52 fps | 59.16 fps |
+
+  Before the area named its picture: 58.56 against 59.38.
 
 ## Not checked yet
 

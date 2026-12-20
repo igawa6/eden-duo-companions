@@ -64,7 +64,7 @@ void Companion::Sample(const EdenDsmodHostApi& h) {
     if (home_hub_ != hub)
         home_.reset(), arrow_.reset();
     const Planned plan = Plan(*art, pose, view, home_);
-    const Marker arrow = SteadyMarker(arrow_, {plan.me_x, plan.me_y, plan.yaw},
+    const Marker arrow = SteadyMarker(arrow_, {plan.me_x, plan.me_y, plan.yaw, reader_.Now()},
                                       view ? std::optional<double>{view->ppw} : std::nullopt);
     home_ = plan.home;
     arrow_ = arrow;

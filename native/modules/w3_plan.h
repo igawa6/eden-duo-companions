@@ -12,6 +12,7 @@
 #include "w3_art.h"
 #include "w3_reader.h"
 #include <array>
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
@@ -46,13 +47,16 @@ using Home = std::array<double, 4>; // x0, y0, x1, y1
 
 inline constexpr double MarkerStepPx = 2.0;  // map px Geralt moves before his arrow does
 inline constexpr double MarkerStepDeg = 4.0; // degrees he turns before his arrow does
+inline constexpr std::uint64_t MarkerMinMs = 250; // the arrow changes at most 4 times a second
 struct Marker {
     double x{}, y{}, yaw{};
+    std::uint64_t at_ms{}; // when this place and facing were taken, in ms
 };
 /// Geralt's arrow as published. Each change of the bottom screen is a whole-screen copy and
 /// upload in the host, so the arrow keeps its last place and facing until he has moved
-/// MarkerStepPx on the map (ppw: the view's px per hub width) or turned MarkerStepDeg; with no
-/// last arrow or no view drawn yet, it is where he is.
+/// MarkerStepPx on the map (ppw: the view's px per hub width) or turned MarkerStepDeg, and changes
+/// at most once every MarkerMinMs (on horseback or zoomed in, 2 px come many times a second); with
+/// no last arrow or no view drawn yet, it is where he is.
 Marker SteadyMarker(const std::optional<Marker>& last, const Marker& now, std::optional<double> ppw);
 
 std::string OverlayName(int level, int x, int y); // "w3.ov.<L>.<x>.<y>"

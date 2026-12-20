@@ -67,7 +67,8 @@ void WaitsForTheMapThenPublishesIt() {
     MakeGame("prolog_village.w2w"); // Geralt at (100.5, -42.25), facing east
     host_values.clear();
     Files f = WhiteOrchard();
-    w3::Companion c(f.Romfs(), [] { return std::uint64_t{0}; });
+    std::uint64_t ms = 0;
+    w3::Companion c(f.Romfs(), [&ms] { return ms; });
     Tick(c);
     assert(ints["w3.ready"] == 0 && texts["w3.diag"] == "map"); // the index is not built yet
     assert(c.LoadImage("module:w3:ready"));
@@ -95,9 +96,18 @@ void WaitsForTheMapThenPublishesIt() {
     PutMem(Player + w3::off::Matrix + 0x30, 111.0f);
     Tick(c);
     assert(nums["w3.x"] == shown_x);
-    PutMem(Player + w3::off::Matrix + 0x30, 116.0f); // 5.5 m = 2.2 px
+    PutMem(Player + w3::off::Matrix + 0x30, 116.0f); // 5.5 m = 2.2 px, a second later
+    ms += 1000;
     Tick(c);
     assert(Near(nums["w3.x"], 116.0 / 2000));
+    // the arrow changes at most once every MarkerMinMs: the next step waits for the clock
+    PutMem(Player + w3::off::Matrix + 0x30, 126.0f);
+    ms += 100;
+    Tick(c);
+    assert(Near(nums["w3.x"], 116.0 / 2000));
+    ms += w3::MarkerMinMs;
+    Tick(c);
+    assert(Near(nums["w3.x"], 126.0 / 2000));
     // closer: the level 3 tile in view
     host_values["@map_view_cx:hub"] = 0.05;
     host_values["@map_view_cy:hub"] = -0.05;

@@ -15,6 +15,8 @@ std::string OverlayName(int level, int x, int y) {
 Marker SteadyMarker(const std::optional<Marker>& last, const Marker& now, std::optional<double> ppw) {
     if (!last || !ppw || !(*ppw > 0))
         return now;
+    if (now.at_ms - last->at_ms < MarkerMinMs)
+        return *last;
     const double moved = std::hypot(now.x - last->x, now.y - last->y) * *ppw;
     const double turned = std::fabs(std::remainder(now.yaw - last->yaw, 360.0));
     return moved >= MarkerStepPx || turned >= MarkerStepDeg ? now : *last;

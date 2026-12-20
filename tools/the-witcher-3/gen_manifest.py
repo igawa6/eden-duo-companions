@@ -70,12 +70,18 @@ manifest = dict(format=1, title_id=TITLE, name="The Witcher 3: Wild Hunt", min_r
                       "from the player's own game files; none are shipped. GPL-3.0-or-later; font Exo 2, SIL OFL 1.1.",
                 canvas_w=1240, canvas_h=1080, background=INK, font="file:font.mfnt", font_atlas="file:font.png", nav=False,
                 map=dict(style=dict(background=INK),
-                         areas=dict(hub=dict(min=[-0.5, -0.5], max=[0.5, 0.5], clamp_view=True, no_pin=False, dynamic_markers=[pins]))),
+                         areas=dict(hub=dict(min=[-0.5, -0.5], max=[0.5, 0.5], image="file:img/blank.png", clamp_view=True, no_pin=False, dynamic_markers=[pins]))),
                 haptics=dict(enabled=True, respect_system=True, tap="light"),
                 preload=["module:w3:ready", "file:img/pill.png", "module:w3:icon/Player"],
                 actions=dict(whole_map=dict(kind="view_zoom_step", view="w3_map", factor=0.01),
                              find_geralt=dict(kind="view_reset", view="w3_map")),
                 page_binds=binds, pages=pages)
+# The runtime takes a map for a still picture only when its area names an "image" (IsPictureMapWidget
+# reads the area, not the widget's image_bind). Without one it redraws the whole bottom screen about
+# 15 times a second, even with the game paused, and each redraw is a full page upload.
+for name, area in manifest["map"]["areas"].items():
+    if not area.get("image"):
+        sys.exit(f"map area {name} names no image: the runtime would redraw the map 15 times a second")
 files = {PACKAGE / "package.json": json.dumps(common, indent=1) + "\n",
          PACKAGE / "dualscreen/manifest.json": json.dumps(manifest, indent=1) + "\n"}
 if "--check" in sys.argv[1:]:
