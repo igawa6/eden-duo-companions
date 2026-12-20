@@ -21,6 +21,7 @@ enum class Key : std::uint16_t {
     map_special,
     map_not_visited,
     map_not_available,
+    map_legend,
     poketch_apps,
     poketch_theme,
     poketch_not_available,
@@ -287,7 +288,7 @@ enum class Key : std::uint16_t {
 
 // key, game table, label, flags, variants reading the label (bit = lp_lang::Variant), text per
 // variant (en, pt-BR, fr, de, es-ES, es-419, ko, zh-Hans, zh-Hant, ja, it; "" = English)
-inline constexpr std::array<Row, 271> Rows{{
+inline constexpr std::array<Row, 272> Rows{{
     {"start_starting", "", "", 0, 0x000,
      {"Starting Luminescent Platinum…", "Iniciando Luminescent Platinum…", "Lancement de Luminescent Platinum…", "Luminescent Platinum wird gestartet…", "Iniciando Luminescent Platinum…", "Iniciando Luminescent Platinum…", "Luminescent Platinum을 시작하는 중…", "正在启动 Luminescent Platinum……", "正在啟動 Luminescent Platinum……", "Luminescent Platinumを起動中…", "Avvio di Luminescent Platinum…"}},
     {"start_starting_bd", "", "", 0, 0x000,
@@ -308,6 +309,8 @@ inline constexpr std::array<Row, 271> Rows{{
      {"Not visited", "Não visitado", "Non visité", "Nicht besucht", "No visitado", "No visitado", "미방문", "未到访", "未到訪", "未訪問", "Non visitato"}},
     {"map_not_available", "", "", 0, 0x000,
      {"The Town Map is not available yet.", "O Mapa ainda não está disponível.", "La Carte n’est pas encore disponible.", "Die Karte ist noch nicht verfügbar.", "El Mapa aún no está disponible.", "El Mapa aún no está disponible.", "타운맵은 아직 사용할 수 없습니다", "还不能使用城镇地图。", "還不能使用城鎮地圖。", "タウンマップはまだ使えません。", "La Mappa città non è ancora disponibile."}},
+    {"map_legend", "", "", 0, 0x000,
+     {"Legend", "Legenda", "Légende", "Legende", "Leyenda", "Leyenda", "범례", "图例", "圖例", "凡例", "Legenda"}},
     {"poketch_apps", "", "", 0, 0x000,
      {"Apps", "Aplicativos", "Applications", "", "Aplicaciones", "Aplicaciones", "앱", "应用", "應用程式", "アプリ", "App"}},
     {"poketch_theme", "", "", 0, 0x000,
@@ -861,24 +864,13 @@ inline constexpr std::array<WidthSpec, 23> Widths{{
 }};
 
 // Rows of labels the module adds up (lp.t.sum.<name>; with a limit also lp.t.sum.<name>.fits).
-inline constexpr std::array<SumSpec, 12> Sums{{
-    {"legend5", 5, 502, {static_cast<std::uint16_t>(Key::map_you), static_cast<std::uint16_t>(Key::map_route), static_cast<std::uint16_t>(Key::map_city), static_cast<std::uint16_t>(Key::map_town), static_cast<std::uint16_t>(Key::map_special), static_cast<std::uint16_t>(Key::map_not_visited)}},
-    {"legend5_0", 5, 0, {static_cast<std::uint16_t>(Key::map_you), static_cast<std::uint16_t>(Key::Count), static_cast<std::uint16_t>(Key::Count), static_cast<std::uint16_t>(Key::Count), static_cast<std::uint16_t>(Key::Count), static_cast<std::uint16_t>(Key::Count)}},
-    {"legend5_1", 5, 0, {static_cast<std::uint16_t>(Key::map_you), static_cast<std::uint16_t>(Key::map_route), static_cast<std::uint16_t>(Key::Count), static_cast<std::uint16_t>(Key::Count), static_cast<std::uint16_t>(Key::Count), static_cast<std::uint16_t>(Key::Count)}},
-    {"legend5_2", 5, 0, {static_cast<std::uint16_t>(Key::map_you), static_cast<std::uint16_t>(Key::map_route), static_cast<std::uint16_t>(Key::map_city), static_cast<std::uint16_t>(Key::Count), static_cast<std::uint16_t>(Key::Count), static_cast<std::uint16_t>(Key::Count)}},
-    {"legend5_3", 5, 0, {static_cast<std::uint16_t>(Key::map_you), static_cast<std::uint16_t>(Key::map_route), static_cast<std::uint16_t>(Key::map_city), static_cast<std::uint16_t>(Key::map_town), static_cast<std::uint16_t>(Key::Count), static_cast<std::uint16_t>(Key::Count)}},
-    {"legend5_4", 5, 0, {static_cast<std::uint16_t>(Key::map_you), static_cast<std::uint16_t>(Key::map_route), static_cast<std::uint16_t>(Key::map_city), static_cast<std::uint16_t>(Key::map_town), static_cast<std::uint16_t>(Key::map_special), static_cast<std::uint16_t>(Key::Count)}},
-    {"legend4", 4, 502, {static_cast<std::uint16_t>(Key::map_you), static_cast<std::uint16_t>(Key::map_route), static_cast<std::uint16_t>(Key::map_city), static_cast<std::uint16_t>(Key::map_town), static_cast<std::uint16_t>(Key::map_special), static_cast<std::uint16_t>(Key::map_not_visited)}},
-    {"legend4_0", 4, 0, {static_cast<std::uint16_t>(Key::map_you), static_cast<std::uint16_t>(Key::Count), static_cast<std::uint16_t>(Key::Count), static_cast<std::uint16_t>(Key::Count), static_cast<std::uint16_t>(Key::Count), static_cast<std::uint16_t>(Key::Count)}},
-    {"legend4_1", 4, 0, {static_cast<std::uint16_t>(Key::map_you), static_cast<std::uint16_t>(Key::map_route), static_cast<std::uint16_t>(Key::Count), static_cast<std::uint16_t>(Key::Count), static_cast<std::uint16_t>(Key::Count), static_cast<std::uint16_t>(Key::Count)}},
-    {"legend4_2", 4, 0, {static_cast<std::uint16_t>(Key::map_you), static_cast<std::uint16_t>(Key::map_route), static_cast<std::uint16_t>(Key::map_city), static_cast<std::uint16_t>(Key::Count), static_cast<std::uint16_t>(Key::Count), static_cast<std::uint16_t>(Key::Count)}},
-    {"legend4_3", 4, 0, {static_cast<std::uint16_t>(Key::map_you), static_cast<std::uint16_t>(Key::map_route), static_cast<std::uint16_t>(Key::map_city), static_cast<std::uint16_t>(Key::map_town), static_cast<std::uint16_t>(Key::Count), static_cast<std::uint16_t>(Key::Count)}},
-    {"legend4_4", 4, 0, {static_cast<std::uint16_t>(Key::map_you), static_cast<std::uint16_t>(Key::map_route), static_cast<std::uint16_t>(Key::map_city), static_cast<std::uint16_t>(Key::map_town), static_cast<std::uint16_t>(Key::map_special), static_cast<std::uint16_t>(Key::Count)}},
+inline constexpr std::array<SumSpec, 1> Sums{{
+    {"", 0, 0, {static_cast<std::uint16_t>(Key::Count), static_cast<std::uint16_t>(Key::Count), static_cast<std::uint16_t>(Key::Count), static_cast<std::uint16_t>(Key::Count), static_cast<std::uint16_t>(Key::Count), static_cast<std::uint16_t>(Key::Count)}},
 }};
 
 // Where the manifest draws each string (the dev fit report, lp-unity-tool fit): scale, smallest
 // scale (fit_text), width available (0 = unbounded), lines allowed (0 = any), and the page.
-inline constexpr std::array<FitSpec, 485> Fits{{
+inline constexpr std::array<FitSpec, 477> Fits{{
     {static_cast<std::uint16_t>(Key::start_starting), 7, 4, 580, 1, "wait"},
     {static_cast<std::uint16_t>(Key::start_starting_bd), 7, 4, 580, 1, "wait"},
     {static_cast<std::uint16_t>(Key::start_starting_sp), 7, 4, 580, 1, "wait"},
@@ -943,20 +935,12 @@ inline constexpr std::array<FitSpec, 485> Fits{{
     {static_cast<std::uint16_t>(Key::accuracy), 5, 5, 0, 1, "field"},
     {static_cast<std::uint16_t>(Key::party_popup_close), 6, 6, 0, 1, "field"},
     {static_cast<std::uint16_t>(Key::map_sinnoh), 6, 5, 420, 1, "map"},
-    {static_cast<std::uint16_t>(Key::map_route_pokemon), 5, 4, 218, 1, "map"},
-    {static_cast<std::uint16_t>(Key::fly), 6, 4, 140, 1, "map"},
-    {static_cast<std::uint16_t>(Key::map_you), 5, 5, 0, 1, "map"},
-    {static_cast<std::uint16_t>(Key::map_route), 5, 5, 0, 1, "map"},
-    {static_cast<std::uint16_t>(Key::map_city), 5, 5, 0, 1, "map"},
-    {static_cast<std::uint16_t>(Key::map_town), 5, 5, 0, 1, "map"},
-    {static_cast<std::uint16_t>(Key::map_special), 5, 5, 0, 1, "map"},
-    {static_cast<std::uint16_t>(Key::map_not_visited), 5, 5, 0, 1, "map"},
-    {static_cast<std::uint16_t>(Key::map_you), 4, 4, 0, 1, "map"},
-    {static_cast<std::uint16_t>(Key::map_route), 4, 4, 0, 1, "map"},
-    {static_cast<std::uint16_t>(Key::map_city), 4, 4, 0, 1, "map"},
-    {static_cast<std::uint16_t>(Key::map_town), 4, 4, 0, 1, "map"},
-    {static_cast<std::uint16_t>(Key::map_special), 4, 4, 0, 1, "map"},
-    {static_cast<std::uint16_t>(Key::map_not_visited), 4, 4, 0, 1, "map"},
+    {static_cast<std::uint16_t>(Key::map_you), 5, 4, 294, 1, "map"},
+    {static_cast<std::uint16_t>(Key::map_route), 5, 4, 294, 1, "map"},
+    {static_cast<std::uint16_t>(Key::map_city), 5, 4, 294, 1, "map"},
+    {static_cast<std::uint16_t>(Key::map_town), 5, 4, 294, 1, "map"},
+    {static_cast<std::uint16_t>(Key::map_special), 5, 4, 294, 1, "map"},
+    {static_cast<std::uint16_t>(Key::map_not_visited), 5, 4, 294, 1, "map"},
     {static_cast<std::uint16_t>(Key::toast_fly_hint), 5, 4, 680, 2, "map"},
     {static_cast<std::uint16_t>(Key::toast_cant_open), 5, 4, 680, 2, "map"},
     {static_cast<std::uint16_t>(Key::toast_opening_bag), 5, 4, 680, 2, "map"},
@@ -979,11 +963,11 @@ inline constexpr std::array<FitSpec, 485> Fits{{
     {static_cast<std::uint16_t>(Key::bag), 6, 4, 150, 1, "map"},
     {static_cast<std::uint16_t>(Key::nav_map), 6, 4, 150, 1, "map"},
     {static_cast<std::uint16_t>(Key::nav_poketch), 6, 4, 150, 1, "map"},
-    {static_cast<std::uint16_t>(Key::route_subtitle), 4, 3, 928, 1, "route"},
+    {static_cast<std::uint16_t>(Key::route_subtitle), 4, 3, 540, 1, "route"},
     {static_cast<std::uint16_t>(Key::route_reading), 6, 6, 1100, 1, "route"},
     {static_cast<std::uint16_t>(Key::route_none), 6, 6, 1100, 1, "route"},
     {static_cast<std::uint16_t>(Key::route_none_hint), 5, 5, 1100, 1, "route"},
-    {static_cast<std::uint16_t>(Key::fly_here), 6, 4, 180, 1, "route"},
+    {static_cast<std::uint16_t>(Key::fly_here), 5, 4, 148, 1, "route"},
     {static_cast<std::uint16_t>(Key::route_level_range), 5, 5, 255, 1, "route"},
     {static_cast<std::uint16_t>(Key::route_grass), 5, 4, 255, 1, "route"},
     {static_cast<std::uint16_t>(Key::route_grass_day), 5, 4, 255, 1, "route"},

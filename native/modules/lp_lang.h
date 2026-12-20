@@ -248,7 +248,7 @@ struct LabelTableDef {
     std::string_view table;
     bool common = false;
 };
-inline constexpr std::array<LabelTableDef, 25> LabelTableList{{
+inline constexpr std::array<LabelTableDef, 26> LabelTableList{{
     {"ss_language_select"}, {"ss_btl_app"},    {"ss_status"},     {"ss_box"},        {"ss_pokedex", true},
     {"ss_xmenu"},           {"dlp_adventure_note"}, {"dp_options"}, {"dp_poketch"},  {"ss_bag"},
     {"ss_btl_state"},       {"ss_bag_pocket"}, {"ss_btl_pokelist"}, {"ss_typename"}, {"ss_wazaname"},
@@ -257,6 +257,7 @@ inline constexpr std::array<LabelTableDef, 25> LabelTableList{{
     {"ss_zkn_type", true},  {"ss_zkn_height", true}, {"ss_zkn_weight", true}, {"ss_zkn_form", true},
     {"dp_characters"}, // localized native supporter names used by Town Map guidance
     {"ss_xmenu_timeline"}, // the native Town Map next-destination guidance
+    {"dp_fld_areaname_townmap"}, // the Town Map's place names and facility names (TownMapTable)
 }};
 
 } // namespace lp_lang
