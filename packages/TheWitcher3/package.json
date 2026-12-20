@@ -1,0 +1,9 @@
+{
+ "format": 1,
+ "type": "dual-screen-mod",
+ "title_id": "0100E67012924000",
+ "name": "The Witcher 3 map",
+ "version": "1.0.0",
+ "requires_module": true,
+ "min_runtime": 25
+}

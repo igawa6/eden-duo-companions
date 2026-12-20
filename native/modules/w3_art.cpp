@@ -226,11 +226,14 @@ std::optional<Rgba> Art::LoadImage(std::string_view key) {
             static_cast<std::uint32_t>(rect->x1) > atlas->width ||
             static_cast<std::uint32_t>(rect->y1) > atlas->height)
             return std::nullopt;
-        Rgba out{static_cast<std::uint32_t>(rect->x1 - rect->x0), static_cast<std::uint32_t>(rect->y1 - rect->y0), {}};
-        out.rgba.resize(std::size_t{out.width} * out.height * 4);
-        for (std::uint32_t y = 0; y < out.height; ++y)
+        // centred in a square: map markers are drawn square
+        const std::uint32_t w = static_cast<std::uint32_t>(rect->x1 - rect->x0);
+        const std::uint32_t h = static_cast<std::uint32_t>(rect->y1 - rect->y0);
+        const std::uint32_t side = std::max(w, h), ox = (side - w) / 2, oy = (side - h) / 2;
+        Rgba out{side, side, std::vector<std::uint8_t>(std::size_t{side} * side * 4, 0)};
+        for (std::uint32_t y = 0; y < h; ++y)
             std::copy_n(atlas->rgba.data() + ((static_cast<std::size_t>(rect->y0) + y) * atlas->width + static_cast<std::size_t>(rect->x0)) * 4,
-                        std::size_t{out.width} * 4, out.rgba.data() + std::size_t{y} * out.width * 4);
+                        std::size_t{w} * 4, out.rgba.data() + (std::size_t{oy + y} * side + ox) * 4);
         return out;
     }
     const Hub* hub = parts.size() >= 2 ? HubById(parts[1]) : nullptr;

@@ -169,13 +169,16 @@ void IconsCutFromTheAtlas() {
         MakeBundle({{std::string(w3::WorldmapFile), {file, 0}}}, {static_cast<std::uint32_t>(file.size())});
     w3::Art art(f.Romfs(), pin);
     art.SetAstcDecoder(FakeDecode);
-    // RoadSign: atlas 1, (64, 528) - (116, 592)
+    // RoadSign: atlas 1, (64, 528) - (116, 592), 52 x 64, centred in a 64 x 64 square (map
+    // markers are drawn square)
     const auto road = art.LoadImage("module:w3:icon/RoadSign");
-    assert(road && road->width == 52 && road->height == 64);
-    assert(Px(*road, 0, 0)[0] == 64 / 6 && Px(*road, 0, 0)[1] == 528 / 6 && Px(*road, 0, 0)[2] == 1);
-    assert(Px(*road, 51, 63)[0] == 115 / 6 && Px(*road, 51, 63)[1] == 591 / 6);
+    assert(road && road->width == 64 && road->height == 64);
+    assert(Px(*road, 0, 0)[3] == 0 && Px(*road, 63, 63)[3] == 0);
+    assert(Px(*road, 6, 0)[0] == 64 / 6 && Px(*road, 6, 0)[1] == 528 / 6 && Px(*road, 6, 0)[2] == 1);
+    assert(Px(*road, 57, 63)[0] == 115 / 6 && Px(*road, 57, 63)[1] == 591 / 6);
+    // BossAndTreasure: atlas 0, (816, 827) - (862, 893), 46 x 66
     const auto boss = art.LoadImage("module:w3:icon/BossAndTreasure");
-    assert(boss && Px(*boss, 0, 0)[2] == 0 && Px(*boss, 0, 0)[0] == 816 / 6);
+    assert(boss && boss->width == 66 && Px(*boss, 10, 0)[2] == 0 && Px(*boss, 10, 0)[0] == 816 / 6);
     // Entrance reaches the atlas's last row (y1 = 1024)
     assert(art.LoadImage("module:w3:icon/Entrance"));
     assert(!art.LoadImage("module:w3:icon/NoSuchPin"));

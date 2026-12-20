@@ -2318,3 +2318,50 @@ if(BUILD_TESTING AND NOT ANDROID AND Python3_Interpreter_FOUND)
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/disney-dreamlight-valley/gen_manifest.py" --check)
 endif()
 # --- end dsmod-ddv ---
+
+# --- The Witcher 3: Wild Hunt (dsmod-w3) ---
+# A bottom-screen map that follows Geralt: each hub's own map, its pins and the game's own pin pictures.
+# Where Geralt is and which world is loaded are read from memory (build B151A224A429F9A7, update 4.04b).
+# The map tiles, the pin lists, the map settings and the world map screen's icon atlas are read from
+# the player's own romfs (bundles: zstd and Oodle Kraken through the vendored ooz; texture.cache: ASTC
+# through the host's decode_astc) and Blood and Wine's from its add-on. No game data is shipped. Reads only.
+set(W3_MODULE_SOURCES
+    0100E67012924000.cpp
+    w3_art.cpp
+    w3_art.h
+    w3_files.cpp
+    w3_files.h
+    w3_map.cpp
+    w3_map.h
+    w3_module.cpp
+    w3_module.h
+    w3_plan.cpp
+    w3_plan.h
+    w3_reader.cpp
+    w3_reader.h)
+set_source_files_properties(0100E67012924000.cpp w3_art.cpp w3_files.cpp w3_map.cpp w3_module.cpp w3_plan.cpp
+    w3_reader.cpp w3_files_test.cpp w3_map_test.cpp w3_reader_test.cpp w3_art_test.cpp w3_plan_test.cpp
+    w3_module_test.cpp
+    PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Werror")
+dsmod_add_module(dsmod-w3 EXCLUDE_FROM_ALL
+    TITLE 0100E67012924000
+    SOURCES ${W3_MODULE_SOURCES} ${DQ3_OOZ_SOURCES} ${WONDER_ZSTD_SOURCES}
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions
+    INCLUDE_DIRECTORIES "${WONDER_ZSTD_LIB}")
+target_compile_options(dsmod-w3 PRIVATE "-fdebug-prefix-map=$ENV{HOME}=~")
+if(BUILD_TESTING AND NOT ANDROID)
+    # each part on made-up files and a made-up game in memory; no game data
+    set(W3_TEST_SOURCES w3_files.cpp w3_map.cpp w3_art.cpp w3_plan.cpp w3_reader.cpp w3_module.cpp
+        ${DQ3_OOZ_SOURCES} ${WONDER_ZSTD_SOURCES})
+    foreach(part files map reader art plan module)
+        dsmod_add_test(dsmod-w3-${part} KEEP_ASSERTS
+            SOURCES w3_${part}_test.cpp ${W3_TEST_SOURCES}
+            INCLUDE_DIRECTORIES "${WONDER_ZSTD_LIB}")
+    endforeach()
+endif()
+if(BUILD_TESTING AND NOT ANDROID AND Python3_Interpreter_FOUND)
+    # the committed manifest is what tools/the-witcher-3/gen_manifest.py makes
+    add_test(NAME dsmod-w3-manifest
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/the-witcher-3/gen_manifest.py" --check)
+endif()
+# --- end dsmod-w3 ---

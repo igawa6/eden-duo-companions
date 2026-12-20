@@ -6,7 +6,8 @@
 //   ready                      1 x 1; reading it builds the index (the package preloads it)
 //   base/<hub>                 the hub's whole map, BaseSide square: its base level's tiles
 //   tile/<hub>/<L>/<x>/<y>     one tile at half size (512 x 512 from the game's 1024 x 1024)
-//   icon/<PinType>             a pin's picture, cut from the world map screen's own atlas
+//   icon/<PinType>             a pin's picture, cut from the world map screen's own atlas and
+//                              centred in a square (map markers are drawn square)
 // The base picture covers the hub's square [-S/2, S/2]^2, north up. Tile row 0 is the south edge.
 #pragma once
 #include "w3_files.h"
