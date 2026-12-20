@@ -53,8 +53,9 @@ It only reads the game. Nothing is written to it or to your save.
 - This package in the Peanuts companion runtime's own test program on a computer (`rt_test --module`, the
   game's romfs served through the same provider callbacks Peanuts uses for a `.nup`, with an invented
   player): the composite was built from the game's files in about a quarter of a second and the map page
-  showed the map, the marker and the area name. The nine pictures match the private build's pixel for pixel
-  (at most a step of 2 on a colour channel, at nearly clear edges), and the area grid and names are the same.
+  showed the map, the marker and the area name. The nine pictures match the private build's: every pixel
+  within 1 on each channel except 26 of 11.3 million, all on partly see-through edges. The area grid and the names
+  are the same.
 
 ## Not checked yet
 
