@@ -83,7 +83,7 @@
 #   DDV_LINUX_SO / DDV_ANDROID_SO       Disney Dreamlight Valley (dsmod-ddv, opt-in GAMES=ddv)
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
 # LA_VERSION, MK8D_VERSION, WONDER_VERSION, LP_VERSION, LP_PEARL_VERSION, CTR_VERSION, DQ3_VERSION,
-# CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.1
+# CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.2
 # FFR_VERSION to 1.0.10, TOTK_VERSION to 1.0.1, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.2, MLB_VERSION to 1.0.1, MPR_VERSION to 1.0.1, XC3_VERSION to 1.0.1, FF6_VERSION to 1.0.2, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0, KFL_VERSION to 1.0.0, SZ_VERSION to 1.0.0, FF1_VERSION to FF5_VERSION to 1.0.0, CROSSWORLDS_VERSION to 1.0.0, DQB1_VERSION to 1.1.0, DQB2_VERSION to 1.0.0 and DDV_VERSION to 1.0.0.
 # GAMES selects which archives to build (default: "p5r dread la mk8d wonder acnh fe3h isaac
 # lp lp-pearl ctr dq3 ce p3p"); only the selected
@@ -333,7 +333,7 @@ if want ot0; then
 fi
 if want cotl; then
   # Game versions 1.5.27 and 1.5.28 share this build.
-  pkg CultOfTheLamb CultOfTheLambDS "${COTL_VERSION:-1.1.1}" --min-runtime 25 \
+  pkg CultOfTheLamb CultOfTheLambDS "${COTL_VERSION:-1.1.2}" --min-runtime 25 \
     --module "linux-x86_64=$COTL_LINUX_SO" --module "android-arm64-v8a=$COTL_ANDROID_SO" \
     --build-id 316A4D4881A9F1E077A07262E917917C00000000000000000000000000000000
 fi

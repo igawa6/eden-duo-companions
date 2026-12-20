@@ -252,7 +252,7 @@ struct SupportEntry {
 };
 constexpr SupportEntry kSupport[] = {
     {kBless, "Bless", ActionSupport::Supported, ActionReason::AlreadyBlessed},
-    {kDance, "Dance", ActionSupport::Supported, ActionReason::AlreadyInspired},
+    {kDance, "Inspire", ActionSupport::Supported, ActionReason::AlreadyInspired},
     {kIntimidate, "Intimidate", ActionSupport::Supported, ActionReason::AlreadyIntimidated},
     {kExtort, "Extort", ActionSupport::Supported, ActionReason::AlreadyExtorted},
     {kBribe, "Bribe", ActionSupport::Supported, ActionReason::AlreadyBribed},
@@ -713,8 +713,11 @@ std::vector<ActionRow> VisibleActions(const std::vector<OfferedCommand>& offered
         rows.push_back({e.name, e.command, c.available ? ActionReason::None : locked, 0,
                         c.available && !c.sub.empty()});
     }
-    // Bless in the first slot: its button keeps its position, whatever else is offered
-    std::stable_partition(rows.begin(), rows.end(), [](const ActionRow& r) { return r.command == kBless; });
+    // Bless in the first slot: its button keeps its position, whatever else is offered. The doctrines
+    // replace it with Inspire or Intimidate, which then take its place.
+    std::stable_partition(rows.begin(), rows.end(), [](const ActionRow& r) {
+        return r.command == kBless || r.command == kDance || r.command == kIntimidate;
+    });
     return rows;
 }
 
@@ -725,7 +728,7 @@ std::vector<ActionRow> MenuActions(const std::vector<OfferedCommand>& offered, c
     const size_t slots = static_cast<size_t>(kActionSlots);
     if (parent == offered.end()) {
         // Top level: if it does not fit, slots - 1 entries per page and More last, without Back. Page 0
-        // starts with Bless, as without paging (Ruling Paging at the top).
+        // starts with Bless or its replacement, as without paging (Ruling Paging at the top).
         std::vector<ActionRow> top = VisibleActions(offered);
         if (top.size() <= slots) return top;
         const size_t per = slots - 1;

@@ -928,7 +928,7 @@ Live status of your cult and your current run on the bottom screen, and follower
 - **Cult.** Faith, hunger, health, the day and its phases, follower counts, dirt, bodies and silo levels.
 - **Problems.** Followers who need attention, with their pictures and filters; tap a follower to see all their problems, open their commands or walk over to them.
 - **Quests.** Offered and accepted quests with the game's text, steps, givers and deadlines. Walk over to a follower who offers a quest.
-- **Followers.** Every follower with picture, role, age, traits and current thoughts. Tap one for the commands the game's command wheel offers them: Bless, Dance, Intimidate, Extort, Romance, Sleep, Work, Eat, Drink, Gift, Give Pet and more, each greyed out with the game's reason when it isn't possible. Walk over sends the Lamb to that follower.
+- **Followers.** Every follower with picture, role, age, traits and current thoughts. Tap one for the commands the game's command wheel offers them: Bless, Inspire, Intimidate, Extort, Romance, Sleep, Work, Eat, Drink, Gift, Give Pet and more, each greyed out with the game's reason when it isn't possible. Walk over sends the Lamb to that follower.
 - **Items.** Your inventory with the game's icons and descriptions; marks items an open quest needs.
 - **Dungeon.** HUD-style hearts, a map of what you have discovered, and your tarot cards. Tap a card, your weapon, curse or relic for its effect, stats and description.
 - **Commands.** A small in-game helper runs each command through the game's own command code, at the base only, and not while a menu or dialogue is open.

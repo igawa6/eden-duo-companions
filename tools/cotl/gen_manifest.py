@@ -604,8 +604,8 @@ def followers_page():
                "fit_text": True, "text_min_scale": 3, "text_scale": BTN_SMALL, "color": GOLD,
                **dvis}]
     # Buttons in fixed slots (act.enabled{n}/act.locked{n}, the module sets free slots to 0):
-    # slot n in column n % 2, row n // 2; slot 0 (Bless or Back, native/modules/cotl_actions.cpp) stays at
-    # top left. Free ones are tappable; locked ones are grey and not tappable, the reason is in
+    # slot n in column n % 2, row n // 2; slot 0 (Bless, its replacement
+    # or Back, native/modules/cotl_actions.cpp) stays at top left. Free ones are tappable; locked ones are grey and not tappable, the reason is in
     # the status line. Tap positions in tools/cotl/README.md.
     ax, ay = 496, cy
     btn_w, btn_h, btn_dx, btn_dy = 334, 112, 352, 124
