@@ -76,7 +76,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 56 | [Sonic Racing CrossWorlds](#sonic-racing-crossworlds) | `01006E001823C000` | 2.00 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/sonic-racing-crossworlds-1.0.0) | ⭐<br><a href="https://github.com/aaron4567891-prog"><img src="https://img.shields.io/badge/aaron4567891--prog-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="aaron4567891-prog"></a> |
 | 57 | [Dragon Quest Builders](#dragon-quest-builders) | `010008900705C000` | 1.0.0, 1.0.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-builders-1.1.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
 | 58 | [Dragon Quest Builders 2](#dragon-quest-builders-2) | `010042000A986000` | 1.7.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-builders-2-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
-| 59 | [Disney Dreamlight Valley](#disney-dreamlight-valley) | `0100D39012C1A000` | 1.25.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/disney-dreamlight-valley-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
+| 59 | [Disney Dreamlight Valley](#disney-dreamlight-valley) | `0100D39012C1A000` | 1.25.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/disney-dreamlight-valley-1.1.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1841,15 +1841,17 @@ Contributed by [mrsnicoleahall](https://github.com/mrsnicoleahall). Code: GPL-3.
 <details>
 <summary>Details</summary>
 
-`0100D39012C1A000` · game version 1.25.3 (update v4259840, build `9A239D3DB569756D`) · companion 1.0.0 · runtime 22
+`0100D39012C1A000` · game version 1.25.3 (update v4259840, build `9A239D3DB569756D`) · companion 1.1.0 · runtime 22
 
-The valley map on the bottom screen, with your place on it as you walk around, an arrow showing which way you are going, and the name of the area you are in.
+The valley map on the bottom screen, with your place on it as you walk around, an arrow showing which way you are going, and the name of the area you are in. Under the map, the quest you are tracking; a second page lists every quest in progress; the villagers out in the valley are on the map by name.
 
 - **Move around the map.** Pinch to zoom, drag to move, and **Whole map** shows the whole valley again. Inside a house the marker steps aside until you are back out in the valley.
-- **How it works.** The module reads where your villager stands from the game's memory. The map is the game's own map-menu art, read from your installed game when the companion starts (the map bundle in its romfs, decoded with the host's ASTC decoder), and the area names come from the game's own English text. It writes nothing to the game or your save.
-- **Compatibility.** Game 1.25.3 only (build `9A239D3DB569756D`). Tested by the author on an AYN Thor Max. English area names only.
+- **Your quests.** The quest card shows the tracked quest's name and its objectives as the game's own tracker shows them, counts and ticks included. **Quests** lists every quest in progress, the tracked one first, with what to do next.
+- **Villagers.** Each villager out in the valley is a dot with their name, and the one your tracked quest sends you to has a pulsing gold ring. **Villagers** turns them off and on.
+- **How it works.** The module reads where your villager stands, your quests and the villagers from the game's memory. The map is the game's own map-menu art, read from your installed game when the companion starts (the map bundle in its romfs, decoded with the host's ASTC decoder); area names, quest names, quest steps and villager names come from the game's own English text and item lists, read on a background thread. It writes nothing to the game or your save.
+- **Compatibility.** Game 1.25.3 only (build `9A239D3DB569756D`). Tested by the author on an AYN Thor Max. English names and quest steps only.
 
-The companion ships no game art or text: the map pictures and area names are read from your own copy of the game, and the marker and name pill are its own. For that reason there are no screenshots here. Font: Exo 2 (SIL OFL 1.1).
+The companion ships no game art or text: the map pictures and every name and quest step are read from your own copy of the game, and the marker, pills, ring and villagers' pins are its own. For that reason there are no screenshots here. Font: Exo 2 (SIL OFL 1.1).
 Contributed by [mrsnicoleahall](https://github.com/mrsnicoleahall). Code: GPL-3.0-or-later. [Build and test](packages/DisneyDreamlightValley/README.md)
 
 </details>
