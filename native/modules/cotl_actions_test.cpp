@@ -498,6 +498,33 @@ TEST(test_query_lists_commands) {
     CHECK(!bless_available(blessed));
 }
 
+TEST(Inspire_and_intimidate_take_the_place_of_bless) {
+    // The doctrines replace Bless in the wheel: the replacement takes its button at the top left
+    auto s = PlainFollower();
+    s.extort_unlocked = true;
+    s.inspire_unlocked = true;
+    auto rows = cotl::VisibleActions(cotl::OfferedCommands(s));
+    REQUIRE(rows.size() == 5); // Inspire, Work, Sleep, Extort, Eat
+    CHECK_EQ(rows[0].command, uint32_t{9});
+    CHECK_EQ(std::string(rows[0].name), std::string("Inspire"));
+    CHECK(rows[0].enabled());
+    CHECK_EQ(rows[1].command, uint32_t{1});
+
+    s.inspired = true; // done today: grey, in the same place
+    rows = cotl::VisibleActions(cotl::OfferedCommands(s));
+    CHECK_EQ(rows[0].command, uint32_t{9});
+    CHECK(rows[0].locked == ActionReason::AlreadyInspired);
+
+    s.intimidate_unlocked = true; // both doctrines: next to each other, as in the wheel
+    rows = cotl::VisibleActions(cotl::OfferedCommands(s));
+    CHECK_EQ(rows[0].command, uint32_t{9});
+    CHECK_EQ(rows[1].command, uint32_t{43});
+
+    s.inspire_unlocked = false;
+    rows = cotl::VisibleActions(cotl::OfferedCommands(s));
+    CHECK_EQ(rows[0].command, uint32_t{43});
+}
+
 TEST(Only_supported_commands_are_shown) {
     // The list contains more than is shown: task 7 unlocks commands one by one
     CHECK(cotl::OfferedCommands(PlainFollower()).size() > 1);
@@ -630,7 +657,7 @@ namespace {
 constexpr uint32_t kExtort = 8, kDance = 9, kRomance = 22, kWakeUp = 23, kSleep = 26, kWorship = 27, kIntimidate = 43,
                    kBribe = 44, kPetDog = 75, kBully = 85, kReassure = 86;
 
-// What is shown, as a set in wheel order, Bless first. The simple commands date from before the
+// What is shown, as a set in wheel order, Bless or its replacement first. The simple commands date from before the
 // submenus: Work appears here as Worship if its submenu contains it, otherwise it is missing, likewise Eat and
 // Drink. The full rows are checked by the "food and work" tests (Rows, SubRows).
 std::vector<uint32_t> Shown(const cotl::FollowerCommandState& s) {
@@ -694,7 +721,7 @@ TEST(Simple_commands_are_supported_and_BeNice_is_not) {
 
 TEST(Names_fit_the_panel) {
     const std::map<uint32_t, std::string> names = {
-        {kDance, "Dance"},     {kIntimidate, "Intimidate"}, {kBribe, "Bribe"},     {kReassure, "Reassure"},
+        {kDance, "Inspire"},   {kIntimidate, "Intimidate"}, {kBribe, "Bribe"},     {kReassure, "Reassure"},
         {kBully, "Bully"},     {kRomance, "Romance"},       {kPetDog, "Pet Dog"},      {kWakeUp, "Wake Up"},
         {kSleep, "Sleep"},     {kWorship, "Worship"},       {kBless, "Bless"},         {kExtort, "Extort"}};
     for (const auto& [command, name] : names) {
@@ -715,12 +742,12 @@ TEST(Normal_group_lists_the_wheel_flat_with_bless_in_the_first_slot) {
 
     s = Everything();
     // With doctrines no Bless; Bully/Reassure only with traits 0x24 or 0x3F
-    CHECK(Shown(s) == (std::vector<uint32_t>{kWorship, kSleep, kBribe, kDance, kIntimidate, kRomance, kPetDog}));
+    CHECK(Shown(s) == (std::vector<uint32_t>{kDance, kIntimidate, kWorship, kSleep, kBribe, kRomance, kPetDog}));
     for (const int32_t trait : {0x24, 0x3F}) {
         auto t = Everything();
         t.own_traits = {trait};
-        CHECK(Shown(t) == (std::vector<uint32_t>{kWorship, kSleep, kBribe, kDance, kIntimidate, kRomance, kPetDog,
-                                                 kBully, kReassure}));
+        CHECK(Shown(t) == (std::vector<uint32_t>{kDance, kIntimidate, kWorship, kSleep, kBribe, kRomance,
+                                                 kPetDog, kBully, kReassure}));
         t.own_traits = {};
         t.cult_traits = {trait};
         CHECK(Shows(t, kBully));
@@ -744,11 +771,11 @@ TEST(Sleep_is_not_offered_to_a_follower_already_in_a_sleep_task) {
 TEST(Make_demand_group_has_no_sleep_and_poet_no_worship) {
     auto s = Everything();
     s.cursed_state = 0x44; // bed rest instead of Sleep (command 6, unsupported)
-    CHECK(Shown(s) == (std::vector<uint32_t>{kBribe, kDance, kIntimidate, kRomance, kPetDog}));
+    CHECK(Shown(s) == (std::vector<uint32_t>{kDance, kIntimidate, kBribe, kRomance, kPetDog}));
 
     s = Everything();
     s.own_traits = {0x3C}; // Poet: submenu, no Worship, no Bully
-    CHECK(Shown(s) == (std::vector<uint32_t>{kSleep, kBribe, kDance, kIntimidate, kRomance, kPetDog}));
+    CHECK(Shown(s) == (std::vector<uint32_t>{kDance, kIntimidate, kSleep, kBribe, kRomance, kPetDog}));
     s.in_tutorial = false;
     CHECK(Shown(s).empty());
 }
@@ -773,11 +800,11 @@ TEST(Timed_action_locks_what_is_still_free) {
 TEST(Other_groups_list_what_the_wheel_has) {
     auto s = Everything();
     s.cursed_state = 0x92; // OldAge 0x2042580: doctrine 6 -> Dance, else 7 -> Intimidate, else Bless
-    CHECK(Shown(s) == (std::vector<uint32_t>{kSleep, kDance, kRomance, kPetDog}));
+    CHECK(Shown(s) == (std::vector<uint32_t>{kDance, kSleep, kRomance, kPetDog}));
     {
         auto t = s;
         t.inspire_unlocked = false;
-        CHECK(Shown(t) == (std::vector<uint32_t>{kSleep, kIntimidate, kRomance, kPetDog}));
+        CHECK(Shown(t) == (std::vector<uint32_t>{kIntimidate, kSleep, kRomance, kPetDog}));
         t.intimidate_unlocked = false;
         t.show_loyalty_bars = false;
         CHECK(Shown(t) == (std::vector<uint32_t>{kSleep, kRomance, kPetDog}));
@@ -796,9 +823,9 @@ TEST(Other_groups_list_what_the_wheel_has) {
     // (0x2041D70 after 0x20422A4), before Surveillance (0x2042334 after 0x2041EB0)
     s = Everything();
     s.drunk = true;
-    CHECK(Shown(s) == (std::vector<uint32_t>{kSleep, kDance, kRomance, kPetDog}));
+    CHECK(Shown(s) == (std::vector<uint32_t>{kDance, kSleep, kRomance, kPetDog}));
     s.inspire_unlocked = false;
-    CHECK(Shown(s) == (std::vector<uint32_t>{kSleep, kIntimidate, kRomance, kPetDog}));
+    CHECK(Shown(s) == (std::vector<uint32_t>{kIntimidate, kSleep, kRomance, kPetDog}));
     s.intimidate_unlocked = false;
     CHECK(Shown(s) == (std::vector<uint32_t>{kBless, kSleep, kRomance, kPetDog}));
     s.own_traits = {0x24};
@@ -918,11 +945,11 @@ TEST(Extort_needs_the_doctrine_and_sits_between_sleep_and_bribe) {
     auto s = Everything();
     CHECK(!Shows(s, kExtort));
     s.extort_unlocked = true;
-    CHECK(Shown(s) == (std::vector<uint32_t>{kWorship, kSleep, kExtort, kBribe, kDance, kIntimidate, kRomance,
+    CHECK(Shown(s) == (std::vector<uint32_t>{kDance, kIntimidate, kWorship, kSleep, kExtort, kBribe, kRomance,
                                              kPetDog}));
 
     s.in_sleep_task = true; // without Sleep it moves to the front
-    CHECK(Shown(s) == (std::vector<uint32_t>{kWorship, kExtort, kBribe, kDance, kIntimidate, kRomance, kPetDog}));
+    CHECK(Shown(s) == (std::vector<uint32_t>{kDance, kIntimidate, kWorship, kExtort, kBribe, kRomance, kPetDog}));
 }
 
 TEST(Extort_is_offered_only_where_make_demand_is) {
@@ -1148,20 +1175,20 @@ TEST(Eat_and_drink_stand_where_the_wheel_has_them) {
     // Drink only with a pub and without Structures_Pub.IsDrinking (0x203C3B4)
     s = Everything();
     s.drunk = true; // Drunk 0x2041F70: after Surveillance, before Romance
-    CHECK(Rows(s) == (std::vector<uint32_t>{kSleep, kDance, kEat, kRomance, kPetDog}));
+    CHECK(Rows(s) == (std::vector<uint32_t>{kDance, kSleep, kEat, kRomance, kPetDog}));
     s.structures = {343};
-    CHECK(Rows(s) == (std::vector<uint32_t>{kSleep, kDance, kEat, kDrink, kRomance, kPetDog}));
+    CHECK(Rows(s) == (std::vector<uint32_t>{kDance, kSleep, kEat, kDrink, kRomance, kPetDog}));
     s.pub_drinking = true;
-    CHECK(Rows(s) == (std::vector<uint32_t>{kSleep, kDance, kEat, kRomance, kPetDog}));
+    CHECK(Rows(s) == (std::vector<uint32_t>{kDance, kSleep, kEat, kRomance, kPetDog}));
     s.pub_drinking = false;
     s.structures = {350};
-    CHECK(Rows(s) == (std::vector<uint32_t>{kSleep, kDance, kEat, kDrink, kRomance, kPetDog}));
+    CHECK(Rows(s) == (std::vector<uint32_t>{kDance, kSleep, kEat, kDrink, kRomance, kPetDog}));
 
     s = Everything();
     s.cursed_state = 0x92; // OldAge 0x2042C1C: after Bully/Reassure
     s.structures = {343};
     s.own_traits = {0x24};
-    CHECK(Rows(s) == (std::vector<uint32_t>{kSleep, kDance, kBully, kReassure, kEat, kDrink, kRomance, kPetDog}));
+    CHECK(Rows(s) == (std::vector<uint32_t>{kDance, kSleep, kBully, kReassure, kEat, kDrink, kRomance, kPetDog}));
 
     s = Everything();
     s.cursed_state = 0x44; // MakeDemand 0x203C2CC: after Bless, before Romance
@@ -1171,7 +1198,7 @@ TEST(Eat_and_drink_stand_where_the_wheel_has_them) {
     // Normal: the Make Demand submenu sits flat after Work, with Eat and Drink inside
     s = Everything();
     s.structures = {343};
-    CHECK(Rows(s) == (std::vector<uint32_t>{kWork, kSleep, kBribe, kDance, kIntimidate, kEat, kDrink, kRomance,
+    CHECK(Rows(s) == (std::vector<uint32_t>{kDance, kIntimidate, kWork, kSleep, kBribe, kEat, kDrink, kRomance,
                                             kPetDog}));
 }
 
@@ -1460,7 +1487,7 @@ TEST(Gift_stands_after_drink_and_before_romance) {
     // Normal with DM.InTutorial: Make Demand flat, Gift inside
     s = Everything();
     s.items = {0x2D};
-    CHECK(Rows(s) == (std::vector<uint32_t>{kWork, kSleep, kBribe, kDance, kIntimidate, kEat, kGift, kRomance,
+    CHECK(Rows(s) == (std::vector<uint32_t>{kDance, kIntimidate, kWork, kSleep, kBribe, kEat, kGift, kRomance,
                                             kPetDog}));
     // Without Make Demand no Gift
     s.in_tutorial = false;
@@ -1563,9 +1590,9 @@ TEST(Necklace_commands_follow_the_worn_necklace) {
     s = Everything();
     s.cursed_state = 0x92;
     s.necklace = 0x2D;
-    CHECK(Rows(s) == (std::vector<uint32_t>{kSleep, kDance, kEat, kRomance, kPetDog}));
+    CHECK(Rows(s) == (std::vector<uint32_t>{kDance, kSleep, kEat, kRomance, kPetDog}));
     s.showing_necklace = true;
-    CHECK(Rows(s) == (std::vector<uint32_t>{kSleep, kDance, kEat, kRomance, kPetDog}));
+    CHECK(Rows(s) == (std::vector<uint32_t>{kDance, kSleep, kEat, kRomance, kPetDog}));
     CHECK(cotl::SupportOf(kRemoveNecklace) == cotl::ActionSupport::Supported);
     CHECK(cotl::SupportOf(kHideNecklace) == cotl::ActionSupport::Hidden);
     CHECK(cotl::SupportOf(kShowNecklace) == cotl::ActionSupport::Hidden);
