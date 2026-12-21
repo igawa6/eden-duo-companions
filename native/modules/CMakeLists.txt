@@ -2434,3 +2434,38 @@ if(BUILD_TESTING AND NOT ANDROID)
     endforeach()
 endif()
 # --- end dsmod-dq11 ---
+
+# --- Donkey Kong Country: Tropical Freeze (dsmod-dkctf) ---
+# Supports Base v0 (0E7A480A50A0D3DD...) and Update v131072 (F48BD40D89B529C1...).
+# Art and fonts are decoded at runtime from the player's own UI/UIPak.pak RomFS.
+set(DKCTF_MODULE_SOURCES
+    0100C1F0051B6000.cpp
+    dkctf_indices.h
+    dkctf_memory_reader.cpp
+    dkctf_memory_reader.h
+    dkctf_romfs_assets.cpp
+    dkctf_romfs_assets.h
+    dkctf_save_format.h
+    dkctf_stage_coords.h
+    dkctf_stage_guids.h
+    dkctf_theme.h
+    dkctf_ui_renderer.cpp
+    dkctf_ui_renderer.h)
+dsmod_add_module(dsmod-dkctf EXCLUDE_FROM_ALL
+    TITLE 0100C1F0051B6000
+    SOURCES ${DKCTF_MODULE_SOURCES}
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions)
+target_compile_options(dsmod-dkctf PRIVATE -Wall -Wextra -Werror)
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-dkctf-save KEEP_ASSERTS SOURCES dkctf_save_test.cpp)
+    dsmod_add_test(dsmod-dkctf-indices KEEP_ASSERTS SOURCES dkctf_indices_test.cpp)
+    dsmod_add_test(dsmod-dkctf-ui KEEP_ASSERTS
+        SOURCES dkctf_ui_test.cpp dkctf_ui_renderer.cpp dkctf_romfs_assets.cpp)
+endif()
+if(BUILD_TESTING AND NOT ANDROID AND Python3_Interpreter_FOUND)
+    add_test(NAME dsmod-dkctf-manifest
+        COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_LIST_DIR}/../../tools/donkey-kong-country-tropical-freeze/gen_manifest.py"
+            --check)
+endif()
+# --- end dsmod-dkctf ---
