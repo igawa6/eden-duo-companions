@@ -1,14 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Disney Dreamlight Valley (0100D39012C1A000) companion module: the C ABI around ddv::Reader (the
-// player's place, read from memory) and ddv::Art (the valley map and area names, read from the
-// player's own game files).
+// player's place, the quests and the villagers, read from memory), ddv::Art (the valley map and
+// area names) and ddv::Text (quest and villager names and step text), both read from the player's
+// own game files, and ddv_pin (villagers' name pins, drawn here).
+#include "ddv_pin.h"
 #include "ddv_reader.h"
+#include "ddv_text.h"
 #include "core/mods/dsmod_module_extensions.h"
 #include "core/mods/modules/dsmod_module_sdk.h"
 #include <atomic>
 #include <cctype>
+#include <charconv>
 #include <cstring>
 #include <memory>
+#include <string>
 
 namespace {
 constexpr std::uint64_t TitleId = UINT64_C(0x0100D39012C1A000);
@@ -18,6 +23,7 @@ constexpr const char* Build = "9A239D3DB569756D";
 struct Module {
     EdenDsmodHostApi host{}; // a copy: the romfs reader keeps using it from the asset worker
     std::unique_ptr<ddv::Art> art;
+    std::unique_ptr<ddv::Text> text; // its own thread, stopped and joined before `host` goes
     std::unique_ptr<ddv::Reader> reader;
 };
 
@@ -37,7 +43,9 @@ void* Create(const EdenDsmodHostApi* h, const char*) {
         auto m = std::make_unique<Module>();
         m->host = *h;
         m->art = std::make_unique<ddv::Art>(ce_unity::MakeHostRangeReader(&m->host));
-        m->reader = std::make_unique<ddv::Reader>(m->art.get());
+        m->text = std::make_unique<ddv::Text>(ce_unity::MakeHostRangeReader(&m->host));
+        m->text->Start(); // reads the text tables below the game's threads; Sample never waits on it
+        m->reader = std::make_unique<ddv::Reader>(m->art.get(), m->text.get());
         return m.release();
     } catch (...) {
         return nullptr;
@@ -72,6 +80,20 @@ EdenDsmodBool LoadImage(void* p, const EdenDsmodHostApi* h, const char* key, voi
         if (!p || !key || !sink)
             return EDEN_DSMOD_FALSE;
         auto& m = *static_cast<Module*>(p);
+        const std::string_view k{key};
+        if (k.starts_with(ddv::PinPrefix)) {
+            // a villager's pin: the Reader only shows one once the villager's name has been read
+            int id = 0;
+            const auto digits = k.substr(ddv::PinPrefix.size());
+            const auto [end, ec] = std::from_chars(digits.data(), digits.data() + digits.size(), id);
+            ce_unity::Image pin;
+            const bool whole = ec == std::errc{} && end == digits.data() + digits.size();
+            const auto name = whole ? m.text->Villager(id) : std::nullopt;
+            if (!name || !ddv::DrawPin(*name, pin))
+                return EDEN_DSMOD_FALSE;
+            sink(receiver, pin.width, pin.height, pin.rgba.data(), pin.rgba.size());
+            return EDEN_DSMOD_TRUE;
+        }
         const auto img = m.art->LoadImage(key);
         if (!img) {
             if (h && h->log) {

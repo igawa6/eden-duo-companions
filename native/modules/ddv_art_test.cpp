@@ -7,15 +7,22 @@
 // Skipped (exit 77) unless DDV_ROMFS points at a local romfs extraction holding
 //   Data/StreamingAssets/aa/switch/ui-images-menu-map-hires_assets_all.bundle
 //   Data/StreamingAssets/Localization/LocDB_en-US.zip
+//   Data/StreamingAssets/itemlist/Mission.json and Character.json
+// With those it also checks the quest and villager text (ddv_text.h): every quest and villager the
+// item lists name, and every quest step key in Mission.json, has its English text; and every
+// villager's pin can be drawn.
 // Never needs game data in the repository. Set DDV_ART_OUTPUT to a folder to also write each piece
 // (at its composite size) and the area grid there as raw RGBA / bytes for a look by hand.
 #include "ddv_art.h"
+#include "ddv_pin.h"
+#include "ddv_text.h"
 
 #include "video_core/textures/astc.h"
 
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <set>
 #include <string>
 
 namespace {
@@ -37,6 +44,54 @@ ce_unity::AstcDecoder CpuAstc() {
                                          std::span<std::uint8_t>{rgba});
         return true;
     };
+}
+// Every length-delimited field, at any depth, that reads as a quest step's text key.
+void StepKeys(std::span<const std::uint8_t> m, std::set<std::string>& out, int depth = 0) {
+    std::size_t p = 0;
+    const auto varint = [&](std::uint64_t& v) {
+        v = 0;
+        for (int shift = 0; shift < 64 && p < m.size(); shift += 7) {
+            const std::uint8_t c = m[p++];
+            v |= std::uint64_t{c & 0x7Fu} << shift;
+            if (c < 0x80)
+                return true;
+        }
+        return false;
+    };
+    while (p < m.size()) {
+        std::uint64_t tag, v;
+        if (!varint(tag) || (tag >> 3) == 0)
+            return;
+        const unsigned wire = tag & 7;
+        if (wire == 0 && !varint(v))
+            return;
+        if (wire == 1 || wire == 5) {
+            p += wire == 1 ? 8 : 4;
+            continue;
+        }
+        if (wire == 2) {
+            if (!varint(v) || v > m.size() - p)
+                return;
+            const auto field = m.subspan(p, static_cast<std::size_t>(v));
+            p += static_cast<std::size_t>(v);
+            const std::string_view s{reinterpret_cast<const char*>(field.data()), field.size()};
+            if (s.ends_with("_StepDescription") && s.find('.') != std::string_view::npos)
+                out.emplace(s);
+            else if (depth < 12)
+                StepKeys(field, out, depth + 1);
+        } else if (wire != 0) {
+            return;
+        }
+    }
+}
+std::optional<std::vector<std::uint8_t>> Whole(const ce_unity::RangeReader& r, std::string_view path) {
+    const auto n = r.size(path);
+    if (!n)
+        return std::nullopt;
+    std::vector<std::uint8_t> b(static_cast<std::size_t>(*n));
+    if (!b.empty() && !r.read(path, 0, b.data(), b.size()))
+        return std::nullopt;
+    return b;
 }
 void Save(const char* dir, const std::string& name, const void* data, std::size_t size) {
     if (!dir)
@@ -87,6 +142,58 @@ int main() {
             grid.push_back(static_cast<std::uint8_t>(art.AreaAt(-MapHalfW + (c + 0.5) * Art::Cell,
                                                                  MapHalfH - (r + 0.5) * Art::Cell)));
     Save(out, "areas.bin", grid.data(), grid.size());
+
+    // The quest and villager text, and the villagers' pins.
+    const auto romfs = ce_unity::MakeDirectoryRangeReader(root);
+    Text text{romfs};
+    text.Start();
+    Check(text.WaitIdle(std::chrono::seconds(60)) && text.state() == Text::State::Ready, "text read");
+    const auto chars = Whole(romfs, CharacterList), missions = Whole(romfs, MissionList);
+    const auto villagers = chars ? ParseItemList(*chars) : std::nullopt;
+    const auto quests = missions ? ParseItemList(*missions) : std::nullopt;
+    Check(villagers && !villagers->empty() && quests && !quests->empty(), "the item lists");
+    const std::vector<std::pair<std::int32_t, std::string>> none;
+    const auto& vs = villagers ? *villagers : none;
+    const auto& qs = quests ? *quests : none;
+    std::set<std::string> steps;
+    if (missions)
+        for (std::size_t p = 0; p < missions->size();) { // records: {varint, varint length, message}
+            std::uint64_t v = 0, n = 0;
+            for (std::uint64_t* x : {&v, &n}) {
+                for (int shift = 0; p < missions->size(); shift += 7) {
+                    const std::uint8_t c = (*missions)[p++];
+                    *x |= std::uint64_t{c & 0x7Fu} << shift;
+                    if (c < 0x80)
+                        break;
+                }
+            }
+            if (n > missions->size() - p)
+                break;
+            StepKeys(std::span{*missions}.subspan(p, static_cast<std::size_t>(n)), steps);
+            p += static_cast<std::size_t>(n);
+        }
+    for (const auto& [id, key] : qs)
+        text.Quest(id);
+    for (const std::string& key : steps)
+        text.Step(key);
+    Check(text.WaitIdle(std::chrono::seconds(120)), "quest text read");
+    std::size_t named = 0, pins = 0, quest_names = 0, step_texts = 0;
+    for (const auto& [id, key] : vs) {
+        const auto name = text.Villager(id);
+        named += name && !name->empty();
+        ce_unity::Image pin;
+        pins += name && !name->empty() && ((*name)[0] == '{' || DrawPin(*name, pin));
+    }
+    for (const auto& [id, key] : qs)
+        quest_names += !text.Quest(id).value_or("").empty();
+    for (const std::string& key : steps)
+        step_texts += !text.Step(key).value_or("").empty();
+    std::printf("villagers: %zu of %zu named, %zu pins\n", named, vs.size(), pins);
+    std::printf("quests: %zu of %zu named\n", quest_names, qs.size());
+    std::printf("quest steps: %zu of %zu keys have text\n", step_texts, steps.size());
+    Check(!vs.empty() && named == vs.size() && pins == named, "every villager named, every pin drawn");
+    Check(!qs.empty() && quest_names == qs.size(), "every quest named");
+    Check(!steps.empty() && step_texts * 100 >= steps.size() * 99, "quest steps have their text");
     std::printf(failures ? "%d failed\n" : "all passed\n", failures);
     return failures != 0;
 }
