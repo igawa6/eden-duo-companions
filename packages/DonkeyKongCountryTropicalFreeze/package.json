@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "type": "dual-screen-mod",
+  "title_id": "0100C1F0051B6000",
+  "name": "Donkey Kong Country: Tropical Freeze dual screen",
+  "version": "1.0.0",
+  "requires_module": true,
+  "min_runtime": 18
+}
