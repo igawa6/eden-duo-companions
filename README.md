@@ -79,6 +79,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 59 | [Disney Dreamlight Valley](#disney-dreamlight-valley) | `0100D39012C1A000` | 1.25.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/disney-dreamlight-valley-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
 | 60 | [Sea of Stars](#sea-of-stars) | `01008C0016544000` | 3.0.60151a | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/sea-of-stars-1.0.0) | ⭐<br><a href="https://github.com/SeverusQT"><img src="https://img.shields.io/badge/SeverusQT-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="SeverusQT"></a> |
 | 61 | [The Witcher 3: Wild Hunt](#the-witcher-3-wild-hunt) | `0100E67012924000` | 4.04b | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/the-witcher-3-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
+| 62 | [DRAGON QUEST XI S: Echoes of an Elusive Age - Definitive Edition](#dragon-quest-xi-s-echoes-of-an-elusive-age-definitive-edition) | `01006C300E9F0000` | 1.0.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-xi-s-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1900,6 +1901,28 @@ The world map of the hub Geralt is in on the bottom screen, with the game's own 
 
 The companion ships no game art: the map, the pins and Geralt's arrow are read from your own copy of the game, and the name pill is its own. For that reason there are no screenshots here. Font: Exo 2 (SIL OFL 1.1). Kraken data in the game's files is read with [ooz](https://github.com/powzix/ooz) (GPL-3.0-or-later).
 Contributed by [mrsnicoleahall](https://github.com/mrsnicoleahall). Code: GPL-3.0-or-later. [Build and test](packages/TheWitcher3/README.md)
+
+</details>
+
+---
+
+<a id="dragon-quest-xi-s-echoes-of-an-elusive-age-definitive-edition"></a>
+
+## DRAGON QUEST XI S: Echoes of an Elusive Age - Definitive Edition
+
+<details>
+<summary>Details</summary>
+
+`01006C300E9F0000` · game version 1.0.3 (update v196608, build `1719AABFA5EAE42B`) · companion 1.0.0 · runtime 22
+
+The map of the area the hero is in on the bottom screen, the same picture the game's own minimap uses, with an arrow where he stands and the way he faces. It changes to the next area's map as he walks on.
+
+- **Move around the map.** Pinch to zoom and drag to move.
+- **How it works.** The module reads which area the game's minimap is showing and where the hero stands from the game's memory. The area's map picture is read from your installed game's own pak files, checked against a checksum before it is used, and decoded by the module (LZ5 and DXT1). It writes nothing to the game or your save.
+- **Compatibility.** Game 1.0.3 only (build `1719AABFA5EAE42B`). Tested by the author on an AYN Thor Max at Cobblestone Tor; other areas were checked against the game's files on a computer. Points of interest are not drawn yet.
+
+The companion ships no game art or text: the map pictures are read from your own copy of the game, and the arrow is its own. For that reason there are no screenshots here. Font: Exo 2 (SIL OFL 1.1).
+Contributed by [mrsnicoleahall](https://github.com/mrsnicoleahall). Code: GPL-3.0-or-later. [Build and test](packages/DragonQuestXIS/README.md)
 
 </details>
 

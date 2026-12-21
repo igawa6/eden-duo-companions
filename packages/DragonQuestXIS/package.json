@@ -1,0 +1,9 @@
+{
+ "format": 1,
+ "type": "dual-screen-mod",
+ "title_id": "01006C300E9F0000",
+ "name": "DRAGON QUEST XI S map",
+ "version": "1.0.0",
+ "requires_module": true,
+ "min_runtime": 22
+}

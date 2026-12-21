@@ -37,6 +37,7 @@
 #   0100D39012C1A000-DisneyDreamlightValley-<ver>.dsmod.zip (opt-in GAMES=ddv)
 #   01008C0016544000-SeaOfStars-<ver>.dsmod.zip (opt-in GAMES=sos)
 #   0100E67012924000-TheWitcher3-<ver>.dsmod.zip (opt-in GAMES=w3)
+#   01006C300E9F0000-DragonQuestXIS-<ver>.dsmod.zip (opt-in GAMES=dq11)
 #
 # usage: tools/build_release.sh [out dir]            (default: dist)
 #
@@ -85,10 +86,11 @@
 #   DDV_LINUX_SO / DDV_ANDROID_SO       Disney Dreamlight Valley (dsmod-ddv, opt-in GAMES=ddv)
 #   SOS_ANDROID_SO                      Sea of Stars (01008C0016544000.so from tools/sea-of-stars/package.py module, Android only, opt-in GAMES=sos)
 #   W3_LINUX_SO / W3_ANDROID_SO         The Witcher 3: Wild Hunt (dsmod-w3, opt-in GAMES=w3)
+#   DQ11_LINUX_SO / DQ11_ANDROID_SO     DRAGON QUEST XI S (dsmod-dq11, opt-in GAMES=dq11)
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
 # LA_VERSION, MK8D_VERSION, WONDER_VERSION, LP_VERSION, LP_PEARL_VERSION, CTR_VERSION, DQ3_VERSION,
 # CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.1
-# FFR_VERSION to 1.0.10, TOTK_VERSION to 1.0.1, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.2, MLB_VERSION to 1.0.1, MPR_VERSION to 1.0.1, XC3_VERSION to 1.0.1, FF6_VERSION to 1.0.2, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0, KFL_VERSION to 1.0.0, SZ_VERSION to 1.0.0, FF1_VERSION to FF5_VERSION to 1.0.0, CROSSWORLDS_VERSION to 1.0.0, DQB1_VERSION to 1.1.0, DQB2_VERSION to 1.0.0, DDV_VERSION to 1.0.0, SOS_VERSION to 1.0.0 and W3_VERSION to 1.0.0.
+# FFR_VERSION to 1.0.10, TOTK_VERSION to 1.0.1, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.2, MLB_VERSION to 1.0.1, MPR_VERSION to 1.0.1, XC3_VERSION to 1.0.1, FF6_VERSION to 1.0.2, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0, KFL_VERSION to 1.0.0, SZ_VERSION to 1.0.0, FF1_VERSION to FF5_VERSION to 1.0.0, CROSSWORLDS_VERSION to 1.0.0, DQB1_VERSION to 1.1.0, DQB2_VERSION to 1.0.0, DDV_VERSION to 1.0.0, SOS_VERSION to 1.0.0, W3_VERSION to 1.0.0 and DQ11_VERSION to 1.0.0.
 # GAMES selects which archives to build (default: "p5r dread la mk8d wonder acnh fe3h isaac
 # lp lp-pearl ctr dq3 ce p3p"); only the selected
 # games' modules are required.
@@ -218,6 +220,9 @@ if want sos; then
 fi
 if want w3; then
   : "${W3_LINUX_SO:?set W3_LINUX_SO}" "${W3_ANDROID_SO:?set W3_ANDROID_SO}"
+fi
+if want dq11; then
+  : "${DQ11_LINUX_SO:?set DQ11_LINUX_SO}" "${DQ11_ANDROID_SO:?set DQ11_ANDROID_SO}"
 fi
 PY=${PYTHON:-python3}
 export PYTHONDONTWRITEBYTECODE=1
@@ -539,5 +544,13 @@ if want w3; then
   pkg TheWitcher3 TheWitcher3 "${W3_VERSION:-1.0.0}" --min-runtime 25 \
     --module "linux-x86_64=$W3_LINUX_SO" --module "android-arm64-v8a=$W3_ANDROID_SO" \
     $(build_ids TheWitcher3)
+fi
+if want dq11; then
+  # Game 1.0.3 (main build 1719AABFA5EAE42B). Reads only; the area map pictures are decoded at run time from the player's
+  # own pak files (pinned by offset and CRC-32), so nothing of the game ships. min_runtime 22: read_romfs.
+  # shellcheck disable=SC2046
+  pkg DragonQuestXIS DragonQuestXIS "${DQ11_VERSION:-1.0.0}" --min-runtime 22 \
+    --module "linux-x86_64=$DQ11_LINUX_SO" --module "android-arm64-v8a=$DQ11_ANDROID_SO" \
+    $(build_ids DragonQuestXIS)
 fi
 (cd "$OUT" && sha256sum ./*.dsmod.zip)

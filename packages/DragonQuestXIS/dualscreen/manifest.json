@@ -1,0 +1,87 @@
+{
+ "format": 1,
+ "title_id": "01006C300E9F0000",
+ "name": "DRAGON QUEST XI S map",
+ "min_runtime": 22,
+ "requires_module": true,
+ "module": {
+  "abi": 1,
+  "build_ids": [
+   "1719AABFA5EAE42B"
+  ]
+ },
+ "_note": "Read-only. The area map pictures are decoded at run time from the player's own game files; none are shipped. GPL-3.0-or-later; font Exo 2, SIL OFL 1.1.",
+ "canvas_w": 1240,
+ "canvas_h": 1080,
+ "background": "#FF0B0C28",
+ "font": "file:font.mfnt",
+ "font_atlas": "file:font.png",
+ "nav": false,
+ "map": {
+  "style": {
+   "background": "#FF0B0C28"
+  },
+  "areas": {
+   "dq": {
+    "min": [
+     0,
+     0
+    ],
+    "max": [
+     1000,
+     1000
+    ],
+    "image": "file:img/blank.png"
+   }
+  }
+ },
+ "pages": [
+  {
+   "id": "map",
+   "title": "map",
+   "widgets": [
+    {
+     "type": "map",
+     "id": "dq_map",
+     "rect": [
+      70,
+      0,
+      1080,
+      1080
+     ],
+     "area": "dq",
+     "area_label": false,
+     "bg": "#FF0B0C28",
+     "pan_zoom": true,
+     "min_zoom": 1,
+     "max_zoom": 6,
+     "image_bind": "map.src",
+     "marker_x_bind": "map.me_x",
+     "marker_y_bind": "map.me_y",
+     "marker_src": "file:img/arrow.png",
+     "marker_size": [
+      64,
+      64
+     ],
+     "marker_rotate_bind": "map.me_dir"
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      980,
+      0,
+      0
+     ],
+     "text_scale": 3,
+     "color": "#FFFF8080",
+     "align": "center",
+     "wrap_width": 1000,
+     "max_lines": 3,
+     "need_bind": "module_error",
+     "bind_text": "module_error_message"
+    }
+   ]
+  }
+ ]
+}
