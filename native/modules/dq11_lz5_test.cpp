@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Host tests for dq11_lz5: the LZ5 2.0 block decoder, on blocks built by hand from the format (no game data).
+#include <cstdint>
 #include <cstdio>
 #include <cstring>
 #include <string>

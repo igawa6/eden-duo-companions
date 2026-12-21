@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Host tests for dq11_tex: the area map pictures (cooked PF_DXT1 Texture2D), on made-up textures (no game data).
+#include <algorithm>
 #include <cstdio>
 #include <string>
 
@@ -66,6 +67,22 @@ void half_size_averages_two_by_two() {
     CHECK(quarter && quarter->width == 2 && quarter->height == 1 && PixelIs(*quarter, 1, 0, 0, 0, 255));
 }
 
+void half_size_mixes_the_four_pixels() {
+    // one block: red and blue in a checkerboard, so every 2x2 square holds two of each
+    TexPin pin;
+    auto uexp = MapTexture(4, 4, {kRed}, &pin);
+    const u8 block[8] = {0x00, 0xF8, 0x1F, 0x00, 0x44, 0x11, 0x44, 0x11};
+    std::copy(block, block + 8, uexp.begin() + pin.data_at);
+    const auto full = DecodeMapTexture(uexp, pin, 1);
+    CHECK(full && PixelIs(*full, 0, 0, 255, 0, 0) && PixelIs(*full, 1, 0, 0, 0, 255) && PixelIs(*full, 0, 1, 0, 0, 255));
+    const auto half = DecodeMapTexture(uexp, pin, 2);
+    CHECK(half && half->width == 2 && half->height == 2);
+    if (half)
+        for (u32 y = 0; y < 2; ++y)
+            for (u32 x = 0; x < 2; ++x)
+                CHECK(PixelIs(*half, x, y, 128, 0, 128));
+}
+
 void wrong_layouts_are_refused() {
     TexPin pin;
     const auto good = MapTexture(8, 8, {kRed}, &pin);
@@ -104,6 +121,7 @@ int main() {
     bc1_block_colours_and_transparency();
     full_size_picture_keeps_every_block_in_place();
     half_size_averages_two_by_two();
+    half_size_mixes_the_four_pixels();
     wrong_layouts_are_refused();
     std::printf(failures ? "dq11_tex_test: %d failure(s)\n" : "dq11_tex_test: all passed\n", failures);
     return failures ? 1 : 0;

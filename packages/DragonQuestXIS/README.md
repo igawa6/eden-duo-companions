@@ -60,6 +60,8 @@ On the device above, 21 December 2026, starting from the game's Cobblestone Tor 
   from the game's files on a computer; one area row (`D01_2F_02`) has no camera and shows its picture with
   no arrow.
 - Points of interest (inns, shops, churches) are not drawn.
+- On horseback, on a boat or on any other mount (the hero's position is read relative to what he is attached
+  to, so the arrow may be off there).
 - Other game versions (refused by the build check).
 
 ## Build and test
