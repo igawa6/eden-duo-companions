@@ -38,6 +38,7 @@
 #   01008C0016544000-SeaOfStars-<ver>.dsmod.zip (opt-in GAMES=sos)
 #   0100E67012924000-TheWitcher3-<ver>.dsmod.zip (opt-in GAMES=w3)
 #   01006C300E9F0000-DragonQuestXIS-<ver>.dsmod.zip (opt-in GAMES=dq11)
+#   0100C1F0051B6000-DonkeyKongCountryTropicalFreeze-<ver>.dsmod.zip (opt-in GAMES=dkctf)
 #
 # usage: tools/build_release.sh [out dir]            (default: dist)
 #
@@ -223,6 +224,9 @@ if want w3; then
 fi
 if want dq11; then
   : "${DQ11_LINUX_SO:?set DQ11_LINUX_SO}" "${DQ11_ANDROID_SO:?set DQ11_ANDROID_SO}"
+fi
+if want dkctf; then
+  : "${DKCTF_ANDROID_SO:?set DKCTF_ANDROID_SO}"
 fi
 PY=${PYTHON:-python3}
 export PYTHONDONTWRITEBYTECODE=1
@@ -552,5 +556,14 @@ if want dq11; then
   pkg DragonQuestXIS DragonQuestXIS "${DQ11_VERSION:-1.0.0}" --min-runtime 22 \
     --module "linux-x86_64=$DQ11_LINUX_SO" --module "android-arm64-v8a=$DQ11_ANDROID_SO" \
     $(build_ids DragonQuestXIS)
+fi
+if want dkctf; then
+  # Base v0 (0E7A480A50A0D3DD...) and Update v131072 (F48BD40D89B529C1...).
+  # Art and fonts are decoded at runtime from the player's own UI/UIPak.pak; nothing of the game ships.
+  # Read-only by default; includes opt-in cheats (all default Off). Android arm64-v8a only.
+  # shellcheck disable=SC2046
+  pkg DonkeyKongCountryTropicalFreeze DonkeyKongCountryTropicalFreeze "${DKCTF_VERSION:-1.0.0}" --min-runtime 18 \
+    --module "android-arm64-v8a=$DKCTF_ANDROID_SO" \
+    $(build_ids DonkeyKongCountryTropicalFreeze)
 fi
 (cd "$OUT" && sha256sum ./*.dsmod.zip)
