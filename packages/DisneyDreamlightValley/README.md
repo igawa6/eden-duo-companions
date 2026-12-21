@@ -95,9 +95,6 @@ It only reads the game. Nothing is written to it or to your save.
   different short name.
 - The readers and the published values on an invented game in memory with invented files (below).
 
-1.1.0 itself has not been run on the device yet: the text thread, the pins drawn by the module and the new
-pages are only checked by the tests and the computer runs above.
-
 1.0.0:
 
 - The private build this one grew from (the same reader and page, with the pictures packed in instead of

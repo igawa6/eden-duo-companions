@@ -1852,7 +1852,7 @@ The valley map on the bottom screen, with your place on it as you walk around, a
 - **Your quests.** The quest card shows the tracked quest's name and its objectives as the game's own tracker shows them, counts and ticks included. **Quests** lists every quest in progress, the tracked one first, with what to do next.
 - **Villagers.** Each villager out in the valley is a dot with their name, and the one your tracked quest sends you to has a pulsing gold ring. **Villagers** turns them off and on.
 - **How it works.** The module reads where your villager stands, your quests and the villagers from the game's memory. The map is the game's own map-menu art, read from your installed game when the companion starts (the map bundle in its romfs, decoded with the host's ASTC decoder); area names, quest names, quest steps and villager names come from the game's own English text and item lists, read on a background thread. It writes nothing to the game or your save.
-- **Compatibility.** Game 1.25.3 only (build `9A239D3DB569756D`). Tested by the author on an AYN Thor Max; the quest card, the Quests page and the villagers' pins in the private build 1.1.0 grew from. English names and quest steps only.
+- **Compatibility.** Game 1.25.3 only (build `9A239D3DB569756D`). Tested by the author on an AYN Thor Max. English names and quest steps only.
 
 The companion ships no game art or text: the map pictures and every name and quest step are read from your own copy of the game, and the marker, pills, ring and villagers' pins are its own. For that reason there are no screenshots here. Font: Exo 2 (SIL OFL 1.1).
 Contributed by [mrsnicoleahall](https://github.com/mrsnicoleahall). Code: GPL-3.0-or-later. [Build and test](packages/DisneyDreamlightValley/README.md)
