@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // FINAL FANTASY RESONANCE: the map's search. It finds only what the map can show now (the places the game shows, the others
-// with Places on; the pickups a spoiler shows or the save says are collected), so it never tells more than the spoilers do.
+// with Places on, and pickups that match the current map filters).
 // The panel is one module picture over the map, its keyboard drawn by the module and hit-tested here (the host has no text input).
 #pragma once
 

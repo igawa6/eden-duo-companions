@@ -14,6 +14,7 @@ hidden until you show it, fits every affinity and resistance on the Enemies tab,
 visions, with their abilities, Mastery Ranks and what they change in the stats. Mastery Ranks (MR) and points (MRP) now read as the game numbers and names them.
 1.0.11 adds the map's Spoilers switches and Search: where every place, chest, item, Tablet Shard and Vision Crystal is, shown only when
 you ask, with what you have collected read from your save. Tested on Android (AYN Thor). Linux testing is pending.
+The separate Collected items switch is off by default.
 
 **No spoilers.** The companion shows only what the game has shown you. A monster's HP, MP, type and items wait until you scan it
 with Libra (in a battle, at once), and each weakness stays a "?" until Libra or a hit with that element reveals it. The Bestiary
@@ -36,13 +37,12 @@ when you turn its Spoilers switches on; all of them start off.
   scanned). Tap a monster for its card.
   On the world map, a cursor in the middle snaps to the nearest place you can travel to as you drag, and shows its card with Fast
   Travel. The world map is drawn sharper, from tiles at the zoom on screen.
-- **Spoilers.** The Spoilers button beside the zoom opens four switches, each off until you turn it on and kept for the next
-  session: Places (towns, dungeons and Sanctums you have not found yet), Treasure (chests, items on the ground, equipment, radar
-  treasure, Magic Pots, and rewards won at events or from bosses), Tablet Shards and Vision Crystals. What you have already
-  collected shows greyed out even with its switch off. On the world map, a place's card shows what it holds and how much of it
-  you have; Show all lists it area by area, and a tap on a row shows where on that floor it lies. Chests, Tablet Shards, Vision
-  Crystals and the world map's pickups say whether you have them, read from your save. Rewards and the few chests that have no
-  spot on a map come last, under Not on the map, each reward with how it is won.
+- **Spoilers.** The button beside zoom opens five switches. All start off and remember your choices between sessions.
+  Places reveals undiscovered towns, dungeons and Sanctums. Treasure covers chests, ground items, equipment, radar treasure,
+  Magic Pots and rewards. Tablet Shards and Vision Crystals each have their own switch. Turn on **Collected items** to see
+  grey pins for pickups marked as collected in your save. Leave it off to hide them even when their category is on. The same filters
+  apply to Search and place details. On a place's card, Show all lists visible pickups by area. Tap a row to see its location.
+  Rewards and the few chests with no map position come last under Not on the map, each reward with how it is won.
 - **Search.** The Search button finds places and items by name, by kind or by where they are, with its own keyboard. Only what
   the map shows can be found: a spoiler switch turned on widens the search. Tap a result to centre the map on it and open its
   card, or its place's list.

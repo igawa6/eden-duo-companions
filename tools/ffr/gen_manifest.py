@@ -23,7 +23,7 @@ BUTTONS = {"a": "A", "b": "B", "up": "DUp", "down": "DDown", "left": "DLeft", "r
 # the game's minimap switch in the field)
 MAX_MARKS = 128  # the world map's places (kMaxMarks): the game's own, then the catalog's when Places spoilers are on
 # The map's spoilers (ffr_pages.h kSpoilerRows, in order): a persisted flag each, off unless the player turns it on
-SPOILERS = ["ffr.reveal_places", "ffr.reveal_treasure", "ffr.reveal_shards", "ffr.reveal_crystals"]
+SPOILERS = ["ffr.reveal_places", "ffr.reveal_treasure", "ffr.reveal_shards", "ffr.reveal_crystals", "ffr.reveal_collected"]
 # The pickups' pins (kMaxLoot), in each map's "lm" group after the places' slots (a tap's slot tells the module which was tapped)
 MAX_LOOT = 128
 MAX_DOTS = 256  # a town's people to talk to (kMaxDots; the host draws up to 4096 slots of a group)

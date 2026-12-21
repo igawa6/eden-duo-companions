@@ -61,6 +61,7 @@ constexpr unsigned kRevealPlaces = 1u << 0;  // the places the game does not sho
 constexpr unsigned kRevealTreasure = 1u << 1;  // the pickups: chests, items on the ground, equipment, radar treasures, Magic Pots
 constexpr unsigned kRevealShards = 1u << 2;    // the Tablet Shards
 constexpr unsigned kRevealCrystals = 1u << 3;  // the Vision Crystals
+constexpr unsigned kRevealCollected = 1u << 4;  // the pickups collected already (greyed), whatever the other switches say
 // The pickups' pins (the manifest's MAX_LOOT), in the "lm" group's slots after the places' (kMaxMarks and up), so a tap on the map
 // tells the two apart. The world map holds 107 of them; a town or dungeon at most 25.
 constexpr int kMaxLoot = 128;
@@ -116,16 +117,11 @@ struct MapFrame {
     uint64_t isl_sig = 0;
     std::vector<Pin> marks;     // the world map's places (the reader's landmarks), their picture chosen when published
     std::vector<int> mark_ids;  // each one's map id
-    // What each place holds inside (its maps' pickups, ffr_collectibles.h) that the map shows: a spoiler on for its kind, or
-    // collected (got: 1 collected, 0 not, -1 the save does not say). ghost: a place the game does not show yet, there only for
-    // what it holds (Places off): no name.
+    // A place's visible pickups (got: 1 collected, 0 not, -1 unknown). A ghost has no name and appears only for its pickups.
     struct Inside { const ffr::FloorCollectible* fc; int got; };
     std::vector<std::vector<Inside>> mark_inside;
     std::vector<char> mark_ghost;
-    // The pickups that lie in this frame (ffr_collectibles.h), all of them: which show is chosen when published (a spoiler turned
-    // on, or collected already). floor: a town's or dungeon's own entry. (On the world map, what lies inside a place is its
-    // place's: mark_inside.)
-    // sure, got: a Vision Crystal on the world map, collected or not as its Sanctum says (see LootInto)
+    // All pickup slots stay stable across filter changes. LootShown filters pins and search when published.
     struct Loot { double x, y; const ffr::Collectible* item; const ffr::FloorCollectible* floor = nullptr; };
     std::vector<Loot> loot;
     double X(double lx) const { return (lx - ox) * k; }
@@ -180,7 +176,13 @@ void GoalsInto(MapFrame& f, const std::vector<ffr::MapState::Goal>& goals) {  //
     }
 }
 
-unsigned LootSpoiler(const ffr::Collectible& c);
+// Collected controls confirmed pickups independently. Unknown status follows the item's category.
+unsigned LootFilter(const ffr::Collectible& c, bool collected) {
+    if (collected) return kRevealCollected;
+    if (c.kind == ffr::kTabletShards) return kRevealShards;
+    if (c.kind == ffr::kVisionCrystals) return kRevealCrystals;
+    return kRevealTreasure;
+}
 
 // What a place holds inside: the pickups of every map that is this place (each once: a story variant of a map holds the same),
 // each collected or not as the save says. A Tablet Shard: its own floor's save. A Vision Crystal: its Sanctum leads to its named map
@@ -225,14 +227,16 @@ std::vector<MapFrame::Inside> InsideOf(const ffr::Landmark& l, const ffr::WorldC
     return out;
 }
 
-// The world map's places: those the game shows (the others, too, with Places on), and the others that hold what the map shows
-// (a spoiler on for it, or collected), nameless
+// Undiscovered places with visible pickups appear without names until Places is on.
 void MarksInto(MapFrame& f, const ffr::MapState& m, unsigned reveal, const ffr::WorldCollection* got) {
     for (auto& l : m.landmarks) {
-        std::vector<MapFrame::Inside> inside = InsideOf(l, got);
-        inside.erase(std::remove_if(inside.begin(), inside.end(), [&](const MapFrame::Inside& in) {
-            return !(reveal & LootSpoiler(in.fc->item)) && in.got != 1;
-        }), inside.end());
+        std::vector<MapFrame::Inside> inside;
+        if (reveal & (kRevealTreasure | kRevealShards | kRevealCrystals | kRevealCollected)) {
+            inside = InsideOf(l, got);
+            std::erase_if(inside, [&](const MapFrame::Inside& in) {
+                return !(reveal & LootFilter(in.fc->item, in.got == 1));
+            });
+        }
         const bool ghost = !l.known && !(reveal & kRevealPlaces);
         if (ghost && inside.empty()) continue;
         const double x = f.X(l.x), y = f.Y(l.y);
@@ -271,11 +275,6 @@ void LootInto(MapFrame& f, const ffr::MapState& m) {
     }
 }
 
-// Which spoiler shows a pickup (kReveal*)
-unsigned LootSpoiler(const ffr::Collectible& c) {
-    return c.kind == ffr::kTabletShards ? kRevealShards : c.kind == ffr::kVisionCrystals ? kRevealCrystals : kRevealTreasure;
-}
-
 // Each kind of pickup's pin: its key in the picture's name, its name on the card, its ring's colour
 struct LootStyle { unsigned kinds; char key; const char* label; uint32_t argb; };
 constexpr LootStyle kLootStyles[] = {
@@ -311,9 +310,9 @@ bool LootCollected(const ffr::WorldCollection& c, const MapFrame::Loot& l) {
     return it.save_id > 0 && it.save_id < c.pickups.size() && c.pickups[it.save_id];
 }
 
-// Its pin shows: its spoiler is on, or the save says it is collected
 bool LootShown(unsigned reveal, const ffr::WorldCollection& c, const MapFrame::Loot& l) {
-    return (reveal & LootSpoiler(*l.item)) || LootCollected(c, l);
+    if (!(reveal & (kRevealCollected | LootFilter(*l.item, false)))) return false;
+    return (reveal & LootFilter(*l.item, LootCollected(c, l))) != 0;
 }
 
 void DwellingsInto(MapFrame& f, const ffr::MapState& m) {  // the world map's spots, each in the game's own icon
@@ -882,7 +881,7 @@ const char* PlaceKind(const ffr::Landmark& l, const std::string& name) {
 // What the search can find now: what the map shows, no more (state_mu held). On the world map (seen from a town or dungeon too,
 // through the scope switch): the places it shows by name (a place there only for what it holds is never found by its name), the
 // pickups out in the world, and what each place holds; in a town or dungeon, its own pickups, in place of its place's list. A
-// pickup shows while a spoiler shows it or the save says it is collected (LootShown). Interactive off hides them all: nothing.
+// pickup follows the same filter as its pin. Interactive off hides them all.
 void BuildSearch(Instance* in) {
     std::vector<SearchHit>& out = in->search_all;
     out.clear();
@@ -1645,6 +1644,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
             in->reveal = reveal;
             in->frame = Frame(in->state.map, reveal, &in->state.collected);
             in->wframe = WorldFrame(in->state.map, reveal, &in->state.collected);
+            if (in->search_open) RunSearch(in, true);
             ++in->map_serial;
         }
     }
@@ -1871,8 +1871,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
             pins(names, in->name_keys, "lmn", kMaxMarks);
             pins(marks, in->mark_keys, "lm", kMaxMarks);
         }
-        // The pickups (Interactive): those a spoiler shows, and those collected already, greyed (the save says so whatever the
-        // spoilers), in the places' group after them; a pin's picture: its kind, selected and collected, its icon
+        // Visible pickups follow the places in the same group. Collected pins use the grey icon.
         if (markers && !f.loot.empty()) {
             pins({}, in->loot_keys, "lm", kMaxLoot, kMaxMarks);  // (the slots' keys; each pickup keeps its own slot, a tap names it)
             for (size_t i = 0; i < f.loot.size() && i < in->loot_keys.size(); ++i) {

@@ -247,6 +247,10 @@
    "kind": "flag",
    "flag": "ffr.reveal_crystals"
   },
+  "reveal_collected": {
+   "kind": "flag",
+   "flag": "ffr.reveal_collected"
+  },
   "search": {
    "kind": "module",
    "action": "search",
@@ -557,7 +561,8 @@
   "ffr.reveal_places": 0,
   "ffr.reveal_treasure": 0,
   "ffr.reveal_shards": 0,
-  "ffr.reveal_crystals": 0
+  "ffr.reveal_crystals": 0,
+  "ffr.reveal_collected": 0
  },
  "persist_flags": [
   "ffr.turn_view",
@@ -567,7 +572,8 @@
   "ffr.reveal_places",
   "ffr.reveal_treasure",
   "ffr.reveal_shards",
-  "ffr.reveal_crystals"
+  "ffr.reveal_crystals",
+  "ffr.reveal_collected"
  ],
  "enforce_gate": {
   "point": "ffr.drv.pending",
@@ -2092,7 +2098,7 @@
       596,
       242,
       500,
-      484
+      580
      ],
      "src_bind": "ffr.map.spoil_panel_src",
      "need_bind": "ffr.map.spoil_open"
@@ -2103,7 +2109,7 @@
       596,
       242,
       500,
-      484
+      580
      ],
      "color": "#00000000",
      "need_bind": "ffr.map.spoil_open",
@@ -2158,6 +2164,19 @@
      ],
      "color": "#00000000",
      "on_tap": "reveal_crystals",
+     "need_bind": "ffr.map.spoil_open",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      596,
+      714,
+      500,
+      96
+     ],
+     "color": "#00000000",
+     "on_tap": "reveal_collected",
      "need_bind": "ffr.map.spoil_open",
      "haptic": "light"
     },
