@@ -77,6 +77,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 57 | [Dragon Quest Builders](#dragon-quest-builders) | `010008900705C000` | 1.0.0, 1.0.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-builders-1.1.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
 | 58 | [Dragon Quest Builders 2](#dragon-quest-builders-2) | `010042000A986000` | 1.7.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-builders-2-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
 | 59 | [Disney Dreamlight Valley](#disney-dreamlight-valley) | `0100D39012C1A000` | 1.25.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/disney-dreamlight-valley-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
+| 60 | [DRAGON QUEST XI S: Echoes of an Elusive Age - Definitive Edition](#dragon-quest-xi-s-echoes-of-an-elusive-age-definitive-edition) | `01006C300E9F0000` | 1.0.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-xi-s-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1851,6 +1852,28 @@ The valley map on the bottom screen, with your place on it as you walk around, a
 
 The companion ships no game art or text: the map pictures and area names are read from your own copy of the game, and the marker and name pill are its own. For that reason there are no screenshots here. Font: Exo 2 (SIL OFL 1.1).
 Contributed by [mrsnicoleahall](https://github.com/mrsnicoleahall). Code: GPL-3.0-or-later. [Build and test](packages/DisneyDreamlightValley/README.md)
+
+</details>
+
+---
+
+<a id="dragon-quest-xi-s-echoes-of-an-elusive-age-definitive-edition"></a>
+
+## DRAGON QUEST XI S: Echoes of an Elusive Age - Definitive Edition
+
+<details>
+<summary>Details</summary>
+
+`01006C300E9F0000` · game version 1.0.3 (update v196608, build `1719AABFA5EAE42B`) · companion 1.0.0 · runtime 22
+
+The map of the area the hero is in on the bottom screen, the same picture the game's own minimap uses, with an arrow where he stands and the way he faces. It changes to the next area's map as he walks on.
+
+- **Move around the map.** Pinch to zoom and drag to move.
+- **How it works.** The module reads which area the game's minimap is showing and where the hero stands from the game's memory. The area's map picture is read from your installed game's own pak files, checked against a checksum before it is used, and decoded by the module (LZ5 and DXT1). It writes nothing to the game or your save.
+- **Compatibility.** Game 1.0.3 only (build `1719AABFA5EAE42B`). Tested by the author on an AYN Thor Max at Cobblestone Tor; other areas were checked against the game's files on a computer. Points of interest are not drawn yet.
+
+The companion ships no game art or text: the map pictures are read from your own copy of the game, and the arrow is its own. For that reason there are no screenshots here. Font: Exo 2 (SIL OFL 1.1).
+Contributed by [mrsnicoleahall](https://github.com/mrsnicoleahall). Code: GPL-3.0-or-later. [Build and test](packages/DragonQuestXIS/README.md)
 
 </details>
 

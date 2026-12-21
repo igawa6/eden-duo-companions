@@ -35,6 +35,7 @@
 #   010008900705C000-DragonQuestBuilders-<ver>.dsmod.zip (opt-in GAMES=dqb1)
 #   010042000A986000-DragonQuestBuilders2-<ver>.dsmod.zip (opt-in GAMES=dqb2)
 #   0100D39012C1A000-DisneyDreamlightValley-<ver>.dsmod.zip (opt-in GAMES=ddv)
+#   01006C300E9F0000-DragonQuestXIS-<ver>.dsmod.zip (opt-in GAMES=dq11)
 #
 # usage: tools/build_release.sh [out dir]            (default: dist)
 #
@@ -81,10 +82,11 @@
 #   DQB1_LINUX_SO / DQB1_ANDROID_SO     Dragon Quest Builders (dsmod-dqb1, opt-in GAMES=dqb1)
 #   DQB2_LINUX_SO / DQB2_ANDROID_SO     Dragon Quest Builders 2 (dsmod-dqb2, opt-in GAMES=dqb2)
 #   DDV_LINUX_SO / DDV_ANDROID_SO       Disney Dreamlight Valley (dsmod-ddv, opt-in GAMES=ddv)
+#   DQ11_LINUX_SO / DQ11_ANDROID_SO     DRAGON QUEST XI S (dsmod-dq11, opt-in GAMES=dq11)
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
 # LA_VERSION, MK8D_VERSION, WONDER_VERSION, LP_VERSION, LP_PEARL_VERSION, CTR_VERSION, DQ3_VERSION,
 # CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.1
-# FFR_VERSION to 1.0.10, TOTK_VERSION to 1.0.1, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.2, MLB_VERSION to 1.0.1, MPR_VERSION to 1.0.1, XC3_VERSION to 1.0.1, FF6_VERSION to 1.0.2, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0, KFL_VERSION to 1.0.0, SZ_VERSION to 1.0.0, FF1_VERSION to FF5_VERSION to 1.0.0, CROSSWORLDS_VERSION to 1.0.0, DQB1_VERSION to 1.1.0, DQB2_VERSION to 1.0.0 and DDV_VERSION to 1.0.0.
+# FFR_VERSION to 1.0.10, TOTK_VERSION to 1.0.1, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.2, MLB_VERSION to 1.0.1, MPR_VERSION to 1.0.1, XC3_VERSION to 1.0.1, FF6_VERSION to 1.0.2, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0, KFL_VERSION to 1.0.0, SZ_VERSION to 1.0.0, FF1_VERSION to FF5_VERSION to 1.0.0, CROSSWORLDS_VERSION to 1.0.0, DQB1_VERSION to 1.1.0, DQB2_VERSION to 1.0.0, DDV_VERSION to 1.0.0 and DQ11_VERSION to 1.0.0.
 # GAMES selects which archives to build (default: "p5r dread la mk8d wonder acnh fe3h isaac
 # lp lp-pearl ctr dq3 ce p3p"); only the selected
 # games' modules are required.
@@ -208,6 +210,9 @@ if want dqb2; then
 fi
 if want ddv; then
   : "${DDV_LINUX_SO:?set DDV_LINUX_SO}" "${DDV_ANDROID_SO:?set DDV_ANDROID_SO}"
+fi
+if want dq11; then
+  : "${DQ11_LINUX_SO:?set DQ11_LINUX_SO}" "${DQ11_ANDROID_SO:?set DQ11_ANDROID_SO}"
 fi
 PY=${PYTHON:-python3}
 export PYTHONDONTWRITEBYTECODE=1
@@ -510,5 +515,13 @@ if want ddv; then
   pkg DisneyDreamlightValley DisneyDreamlightValley "${DDV_VERSION:-1.0.0}" --min-runtime 22 \
     --module "linux-x86_64=$DDV_LINUX_SO" --module "android-arm64-v8a=$DDV_ANDROID_SO" \
     $(build_ids DisneyDreamlightValley)
+fi
+if want dq11; then
+  # Game 1.0.3 (main build 1719AABFA5EAE42B). Reads only; the area map pictures are decoded at run time from the player's
+  # own pak files (pinned by offset and CRC-32), so nothing of the game ships. min_runtime 22: read_romfs.
+  # shellcheck disable=SC2046
+  pkg DragonQuestXIS DragonQuestXIS "${DQ11_VERSION:-1.0.0}" --min-runtime 22 \
+    --module "linux-x86_64=$DQ11_LINUX_SO" --module "android-arm64-v8a=$DQ11_ANDROID_SO" \
+    $(build_ids DragonQuestXIS)
 fi
 (cd "$OUT" && sha256sum ./*.dsmod.zip)
