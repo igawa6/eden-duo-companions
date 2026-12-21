@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ddv_reader.h"
 #include "core/mods/modules/dsmod_module_sdk.h"
+#include "ddv_text.h"
+#include "ddv_world.h"
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -32,7 +35,51 @@ void Rotate(const Quat& q, double& x, double& y, double& z) {
                  nz = z + q.w * tz + (q.x * ty - q.y * tx);
     x = nx, y = ny, z = nz;
 }
+// World position and rotation of a managed UnityEngine.Transform: its own local values, then each
+// parent's in turn (usually none: characters hang off the scene root, which is the identity).
+bool WalkTransform(const EdenDsmodHostApi& h, u64 managed, double& x, double& y, double& z, Quat& rot,
+                   const char** step) {
+    const u64 native = managed ? Ptr(h, managed + off::ObjectNative) : 0;
+    const u64 hierarchy = native ? Ptr(h, native + off::TransformHierarchy) : 0;
+    std::int32_t index = -1;
+    if (!hierarchy || !Read(h, native + off::TransformIndex, &index, sizeof index) || index < 0)
+        return false;
+    const u64 local = Ptr(h, hierarchy + off::HierarchyLocal), parents = Ptr(h, hierarchy + off::HierarchyParents);
+    if (!local || !parents)
+        return false;
+    if (step)
+        *step = "position";
+    bool first = true;
+    for (int depth = 0; index >= 0 && depth < 32; ++depth) {
+        float t[12];
+        if (!Read(h, local + static_cast<u64>(index) * off::LocalStride, t, sizeof t))
+            return false;
+        const Quat q{t[4], t[5], t[6], t[7]};
+        if (!(std::isfinite(t[0]) && std::isfinite(t[1]) && std::isfinite(t[2]) && std::isfinite(q.w)))
+            return false;
+        if (first) {
+            x = t[0], y = t[1], z = t[2], rot = q, first = false;
+        } else {
+            x *= t[8], y *= t[9], z *= t[10];
+            Rotate(q, x, y, z);
+            x += t[0], y += t[1], z += t[2];
+            rot = Mul(q, rot);
+        }
+        std::int32_t parent = -1;
+        if (!Read(h, parents + static_cast<u64>(index) * 4, &parent, sizeof parent))
+            return false;
+        if (parent == index)
+            break;
+        index = parent;
+    }
+    return true;
+}
 } // namespace
+
+bool TransformPosition(const EdenDsmodHostApi& h, u64 managed, double& x, double& y, double& z) {
+    Quat rot{0, 0, 0, 1};
+    return WalkTransform(h, managed, x, y, z, rot, nullptr);
+}
 
 bool ReadPose(const EdenDsmodHostApi& h, Pose& out, const char** why) {
     out = {};
@@ -60,43 +107,10 @@ bool ReadPose(const EdenDsmodHostApi& h, Pose& out, const char** why) {
         return false;
     out.scenes = scenes;
     step = "transform";
-    const u64 managed = Ptr(h, avatar + off::AvatarTransform);
-    const u64 native = managed ? Ptr(h, managed + off::ObjectNative) : 0;
-    const u64 hierarchy = native ? Ptr(h, native + off::TransformHierarchy) : 0;
-    std::int32_t index = -1;
-    if (!hierarchy || !Read(h, native + off::TransformIndex, &index, sizeof index) || index < 0)
-        return false;
-    const u64 local = Ptr(h, hierarchy + off::HierarchyLocal), parents = Ptr(h, hierarchy + off::HierarchyParents);
-    if (!local || !parents)
-        return false;
-    step = "position";
-    // World position and rotation: the player's own, then each parent's in turn (usually none:
-    // the player hangs off the scene root, which is the identity).
     double x = 0, y = 0, z = 0;
     Quat rot{0, 0, 0, 1};
-    bool first = true;
-    for (int depth = 0; index >= 0 && depth < 32; ++depth) {
-        float t[12];
-        if (!Read(h, local + static_cast<u64>(index) * off::LocalStride, t, sizeof t))
-            return false;
-        const Quat q{t[4], t[5], t[6], t[7]};
-        if (!(std::isfinite(t[0]) && std::isfinite(t[1]) && std::isfinite(t[2]) && std::isfinite(q.w)))
-            return false;
-        if (first) {
-            x = t[0], y = t[1], z = t[2], rot = q, first = false;
-        } else {
-            x *= t[8], y *= t[9], z *= t[10];
-            Rotate(q, x, y, z);
-            x += t[0], y += t[1], z += t[2];
-            rot = Mul(q, rot);
-        }
-        std::int32_t parent = -1;
-        if (!Read(h, parents + static_cast<u64>(index) * 4, &parent, sizeof parent))
-            return false;
-        if (parent == index)
-            break;
-        index = parent;
-    }
+    if (!WalkTransform(h, Ptr(h, avatar + off::AvatarTransform), x, y, z, rot, &step))
+        return false;
     std::uint8_t area[8]{};
     if (Read(h, avatar + off::AvatarArea, area, sizeof area)) {
         std::int32_t value;
@@ -151,6 +165,7 @@ void Reader::Sample(const EdenDsmodHostApi& h) {
         }
         last_why_ = why_;
     }
+    ReadWorld(h, now);
     const double nan = std::numeric_limits<double>::quiet_NaN();
     h.publish_i64(h.userdata, "ddv.ready", ready_);
     h.publish_text(h.userdata, "ddv.diag", *why_ ? why_ : "ok");
@@ -161,5 +176,125 @@ void Reader::Sample(const EdenDsmodHostApi& h) {
     h.publish_f64(h.userdata, "map.heading", on_ ? heading_ : 0.0);
     h.publish_text(h.userdata, "map.area", area_);
     h.publish_i64(h.userdata, "map.noart", art_ && art_->MissingArt());
+    PublishWorld(h);
+}
+
+void Reader::ReadWorld(const EdenDsmodHostApi& h, std::chrono::steady_clock::time_point now) {
+    using std::chrono::milliseconds;
+    // Names and step text come from the player's own files, read on Text's thread: an answer not
+    // read yet is asked for now and shows on a later reading.
+    const auto villager_name = [&](int id) {
+        return text_ && id ? text_->Villager(id).value_or("") : std::string{};
+    };
+    if (now >= next_tracked_) {
+        next_tracked_ = now + milliseconds(500);
+        Tracked t;
+        quest_on_ = ReadTracked(h, t);
+        tracked_mission_ = quest_on_ ? t.mission : 0;
+        quest_name_ = text_ && tracked_mission_ ? text_->Quest(tracked_mission_).value_or("") : "";
+        lines_.clear();
+        target_villager_ = 0;
+        for (const Objective& o : t.objectives) {
+            if (lines_.size() >= MaxLines)
+                break;
+            Line line{o.text, {}, o.done};
+            if (o.has_amount) {
+                char amount[32];
+                std::snprintf(amount, sizeof amount, "%.0f/%.0f", o.cur, o.target);
+                line.amount = amount;
+            }
+            if (!o.done && !target_villager_)
+                target_villager_ = o.villager;
+            lines_.push_back(std::move(line));
+        }
+    }
+    if (now >= next_quests_) {
+        next_quests_ = now + milliseconds(1000);
+        rows_.clear();
+        std::vector<Quest> quests;
+        if (const u64 root = text_ ? SystemRootInstance(h) : 0; root && ReadQuests(h, root, quests)) {
+            for (const Quest& q : quests) {
+                // both asked at once, so a new quest's name and step arrive together
+                const auto name = text_->Quest(q.mission);
+                const auto step = q.step_key.empty() ? std::nullopt : text_->Step(q.step_key);
+                if (!name || name->empty())
+                    continue; // the game's own bookkeeping slots have no name
+                Row row{*name, {}, q.mission == tracked_mission_ && tracked_mission_ != 0};
+                if (step && !step->empty())
+                    row.next = FillIn(*step, villager_name(q.villager));
+                if (row.tracked)
+                    rows_.insert(rows_.begin(), std::move(row));
+                else if (rows_.size() < MaxRows)
+                    rows_.push_back(std::move(row));
+            }
+            if (rows_.size() > MaxRows)
+                rows_.resize(MaxRows);
+        }
+    }
+    if (now >= next_villagers_) {
+        next_villagers_ = now + milliseconds(500);
+        pins_.clear();
+        std::vector<Villager> vs;
+        if (const u64 root = on_ && text_ ? SystemRootInstance(h) : 0; root && ReadVillagers(h, root, vs)) {
+            for (const Villager& v : vs) {
+                const std::string name = villager_name(v.id);
+                if (name.empty() || name[0] == '{' || pins_.size() >= MaxPins)
+                    continue; // a pin shows the villager's name: none until the game's files give one
+                const double mx = MapScale * v.x + MapOffX, my = MapScale * v.z + MapOffY;
+                if (std::abs(mx) > MapHalfW || std::abs(my) > MapHalfH)
+                    continue;
+                pins_.push_back({mx, my, std::string{PinPrefix} + std::to_string(v.id), v.id});
+            }
+        }
+        // The villager the quest sends you to is drawn last, so another villager's name never hides it.
+        std::stable_partition(pins_.begin(), pins_.end(), [&](const Pin& p) { return p.id != target_villager_; });
+    }
+}
+
+void Reader::PublishWorld(const EdenDsmodHostApi& h) const {
+    char key[32];
+    h.publish_i64(h.userdata, "q.on", quest_on_);
+    h.publish_i64(h.userdata, "q.none", quest_on_ && lines_.empty() && quest_name_.empty());
+    h.publish_i64(h.userdata, "q.some", quest_on_ && !(lines_.empty() && quest_name_.empty()));
+    h.publish_text(h.userdata, "q.name", quest_name_.c_str());
+    h.publish_i64(h.userdata, "q.n", static_cast<std::int64_t>(lines_.size()));
+    for (std::size_t i = 0; i < lines_.size(); ++i) {
+        std::snprintf(key, sizeof key, "q.t%zu", i);
+        h.publish_text(h.userdata, key, lines_[i].text.c_str());
+        std::snprintf(key, sizeof key, "q.a%zu", i);
+        h.publish_text(h.userdata, key, lines_[i].amount.c_str());
+        std::snprintf(key, sizeof key, "q.done%zu", i);
+        h.publish_i64(h.userdata, key, lines_[i].done);
+        std::snprintf(key, sizeof key, "q.open%zu", i);
+        h.publish_i64(h.userdata, key, !lines_[i].done);
+    }
+    h.publish_i64(h.userdata, "ql.n", static_cast<std::int64_t>(rows_.size()));
+    for (std::size_t i = 0; i < rows_.size(); ++i) {
+        std::snprintf(key, sizeof key, "ql.name%zu", i);
+        h.publish_text(h.userdata, key, rows_[i].name.c_str());
+        std::snprintf(key, sizeof key, "ql.next%zu", i);
+        h.publish_text(h.userdata, key, rows_[i].next.c_str());
+        std::snprintf(key, sizeof key, "ql.tracked%zu", i);
+        h.publish_i64(h.userdata, key, rows_[i].tracked);
+    }
+    const bool pins = on_;
+    bool ring = false;
+    h.publish_i64(h.userdata, "v.n", pins ? static_cast<std::int64_t>(pins_.size()) : 0);
+    for (std::size_t i = 0; pins && i < pins_.size(); ++i) {
+        std::snprintf(key, sizeof key, "v%zu.x", i);
+        h.publish_f64(h.userdata, key, pins_[i].x);
+        std::snprintf(key, sizeof key, "v%zu.y", i);
+        h.publish_f64(h.userdata, key, pins_[i].y);
+        std::snprintf(key, sizeof key, "v%zu.pic", i);
+        h.publish_text(h.userdata, key, pins_[i].pic.c_str());
+        if (!ring && target_villager_ && pins_[i].id == target_villager_) {
+            ring = true;
+            h.publish_f64(h.userdata, "t.x", pins_[i].x);
+            h.publish_f64(h.userdata, "t.y", pins_[i].y);
+            h.publish_text(h.userdata, "t.pic", "file:img/ring.png");
+        }
+    }
+    // the ring's marker animates, so the map redraws every frame only while this is 1
+    h.publish_i64(h.userdata, "t.on", ring);
 }
 } // namespace ddv

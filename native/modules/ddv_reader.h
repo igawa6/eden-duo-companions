@@ -6,6 +6,9 @@
 #include "ddv_art.h"
 #include <chrono>
 #include <cstdint>
+#include <string>
+#include <string_view>
+#include <vector>
 
 namespace ddv {
 using u64 = std::uint64_t;
@@ -42,16 +45,22 @@ struct Pose {
 
 // Reads the player through the host. False when any link is missing (title screen, loading).
 bool ReadPose(const EdenDsmodHostApi& h, Pose& out, const char** why = nullptr);
+// World position of a managed UnityEngine.Transform (the same walk as the player's).
+bool TransformPosition(const EdenDsmodHostApi& h, u64 managed_transform, double& x, double& y, double& z);
+
+class Text;
 
 class Reader {
 public:
     // `art` (may be null) gives the area names and the area under a map position; it must
     // outlive the reader.
-    explicit Reader(const Art* art = nullptr) : art_{art} {}
+    // `text` (may be null) gives quest and villager names and step text; it must outlive the reader.
+    explicit Reader(const Art* art = nullptr, Text* text = nullptr) : art_{art}, text_{text} {}
     void Sample(const EdenDsmodHostApi& h);
 
 private:
     const Art* art_;
+    Text* text_;
     // The host clears what was published every tick: the last reading is sent again each time,
     // while the game's memory is read at most ten times a second.
     std::chrono::steady_clock::time_point next_{};
@@ -64,5 +73,34 @@ private:
     double ax_ = 0, az_ = 0;
     const char* area_ = "Dreamlight Valley";
     const char* why_ = "class";
+
+    // 1.1.0, read on slower clocks: the tracked quest (from the HUD) twice a second, the quests in
+    // progress once a second, the villagers twice a second while the map is on.
+    static constexpr std::size_t MaxLines = 4, MaxRows = 30, MaxPins = 40;
+    void ReadWorld(const EdenDsmodHostApi& h, std::chrono::steady_clock::time_point now);
+    void PublishWorld(const EdenDsmodHostApi& h) const;
+    std::chrono::steady_clock::time_point next_tracked_{}, next_quests_{}, next_villagers_{};
+    struct Line {
+        std::string text, amount;
+        bool done = false;
+    };
+    struct Row {
+        std::string name, next;
+        bool tracked = false;
+    };
+    struct Pin {
+        double x = 0, y = 0;
+        std::string pic;
+        int id = 0;
+    };
+    bool quest_on_ = false;
+    int tracked_mission_ = 0, target_villager_ = 0;
+    std::string quest_name_;
+    std::vector<Line> lines_;
+    std::vector<Row> rows_;
+    std::vector<Pin> pins_;
 };
+
+// The image key of a villager's pin (a dot with the villager's name, drawn by ddv_pin.h).
+inline constexpr std::string_view PinPrefix = "module:ddv:pin/";
 } // namespace ddv
