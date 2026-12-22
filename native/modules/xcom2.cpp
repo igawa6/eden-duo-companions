@@ -208,6 +208,10 @@ struct Objective {
     std::string text;
     int state = 0;   // 0 open, 1 done, 2 failed
     bool header = false;   // the Avenger's list: a heading line (ShowHeader), the others under it with a checkbox
+    // a counter row (the game's "CounterLabel" entry, drawn as icons and numbers: a rescue's civilians rescued of the
+    // minimum, still waiting, killed; read live 2026-12-21): have of min, available, lost; civ when its pictures are civilians'
+    bool counter = false, civ = false;
+    int have = 0, min = -1, avail = 0, lost = 0;
 };
 
 // The HUD elements the player can hide, by group. Group g is hidden when (base ^ @flag:sw_<g> ^ ref bit g) is 1, where
@@ -401,6 +405,11 @@ struct Reader {
         std::vector<Objective> objectives;
         std::vector<Objective> hq_objectives;   // the Avenger's objective list (the entries kept out of missions: HideInTactical)
         std::vector<Ability> abilities;
+        // the units the selected soldier's abilities can take now (every bar entry's AvailableTargets: a shot, a pistol, a sword,
+        // squadsight); an enemy in none of them is dimmed on the page (montotech, 1.0.0: which ones can I shoot?). Grenades and
+        // Overwatch list no enemy (read live: a grenade none, Overwatch the soldier itself). reach_known: the bar was read
+        std::vector<s32> reach;
+        bool reach_known = false;
         int bar_len = 0;   // the game's own bar: how many slots m_iCurrentIndex steps over (wraps at), shown on the bar or not
         s32 active = 0;   // the unit the game has selected
         std::vector<std::pair<double, double>> marks;   // the objective markers (the game's blue arrows), in tiles
@@ -1855,7 +1864,9 @@ struct Reader {
         const u64 st = InnerStruct(arr, elem);
         if (!st || elem < 0x20 || elem > 0x400) return;
         const Prop label = SP(st, "DisplayLabel"), done = SP(st, "ShowCompleted"), failed = SP(st, "ShowFailed"),
-                   hide = SP(st, "HideInTactical"), header = SP(st, "ShowHeader");
+                   hide = SP(st, "HideInTactical"), header = SP(st, "ShowHeader"), c_have = SP(st, "CounterHaveAmount"),
+                   c_min = SP(st, "CounterHaveMin"), c_avail = SP(st, "CounterAvailableAmount"), c_lost = SP(st, "CounterLostAmount"),
+                   c_img = SP(st, "CounterHaveImage");
         const u64 data = Q(list + arr.offset);
         const s32 num = I(list + arr.offset + 8);
         for (s32 k = 0; Addr(data) && k < num && k < 32; ++k) {
@@ -1870,6 +1881,16 @@ struct Reader {
             }
             if (int(s.objectives.size()) >= MaxObjectives) continue;
             Objective o;
+            if (c_have.ok && I(e + c_have.offset) >= 0) {   // the counters (montotech, 1.0.0: shown as "COUNTERLABEL")
+                o.counter = true;
+                o.have = I(e + c_have.offset);
+                o.min = c_min.ok ? I(e + c_min.offset) : -1;
+                o.avail = c_avail.ok ? std::max(0, I(e + c_avail.offset)) : 0;
+                o.lost = c_lost.ok ? std::max(0, I(e + c_lost.offset)) : 0;
+                o.civ = c_img.ok && Lower(FString(e + c_img.offset)).find("civilian") != std::string::npos;
+                s.objectives.push_back(std::move(o));
+                continue;
+            }
             o.text = Upper(label.ok ? FString(e + label.offset) : "");
             if (o.text.empty()) continue;
             o.state = FlagAt(e, failed) ? 2 : FlagAt(e, done) ? 1 : 0;
@@ -1947,6 +1968,17 @@ struct Reader {
         for (const char* nm : {"m_nActiveAbilities", "ActiveAbilities", "m_iActiveAbilities"})
             if (const Prop shownp = P(bar, nm); shownp.ok) { active = I(bar + shownp.offset); break; }
         s.bar_len = active > 0 ? int(active) : int(num);
+        u32 telem = 0;
+        const Prop avt = SP(st, "AvailableTargets");
+        const u64 tst = avt.ok ? InnerStruct(avt, telem) : 0;
+        const Prop pt = tst ? SP(tst, "PrimaryTarget") : Prop{};
+        s.reach_known = pt.ok && telem >= 4 && telem <= 0x100;
+        for (s32 k = 0; s.reach_known && Addr(data) && k < num && k < 32; ++k) {
+            const u64 at = data + u64(k) * elem + avt.offset;
+            const u64 td = Q(at);
+            const s32 tc = I(at + 8);
+            for (s32 j = 0; Addr(td) && j < tc && j < 40; ++j) s.reach.push_back(I(td + u64(j) * telem + pt.offset));
+        }
         for (s32 k = 0; Addr(data) && k < num && k < 32 && int(s.abilities.size()) < MaxAbilities; ++k) {
             const u64 e = data + u64(k) * elem;
             const u64 a = Current(I(e + ref.offset));
@@ -3136,7 +3168,7 @@ struct Reader {
         // every objective keeps to one line (montotech, 2026-12-16: the rows are close together now)
         int obj_lines[MaxObjectives]{}, total_lines = 0;
         for (int k = 0; k < MaxObjectives && k < int(s.objectives.size()); ++k)
-            total_lines += obj_lines[k] = std::min(2, TextLines(s.objectives[size_t(k)].text, ObjScale, ObjWrap));
+            total_lines += obj_lines[k] = s.objectives[size_t(k)].counter ? 1 : std::min(2, TextLines(s.objectives[size_t(k)].text, ObjScale, ObjWrap));
         const bool obj_wrap = total_lines <= ObjLinesRoom;
         for (int k = 0, dy = 0; k < MaxObjectives; ++k) {
             i64("o" + std::to_string(k) + "_wrap", obj_wrap);
@@ -3148,11 +3180,27 @@ struct Reader {
             const bool on = k < int(s.objectives.size());
             i64(p + "show", on);
             if (!on) { i64(p + "state", -1); continue; }
+            const Objective& ob = s.objectives[size_t(k)];
+            if (ob.counter) {   // state 3: the page draws icons and numbers in the row instead of a checkbox and words
+                i64(p + "state", 3);
+                i64(p + "civ", ob.civ);
+                text(p + "c1", ob.min > 0 ? std::to_string(ob.have) + " / " + std::to_string(ob.min) : std::to_string(ob.have));
+                text(p + "c2", std::to_string(ob.avail));
+                text(p + "c3", std::to_string(ob.lost));
+                text(p + "c1cap", ob.civ ? "RESCUED" : "DONE");
+                text(p + "c2cap", ob.civ ? "WAITING" : "LEFT");
+                text(p + "c3cap", ob.civ ? "KILLED" : "LOST");
+            }
+            if (ob.counter) { text(p + "text", ""); text(p + "state_text", ""); continue; }
             text(p + "text", s.objectives[size_t(k)].text);
             i64(p + "state", s.objectives[size_t(k)].state);
             text(p + "state_text", s.objectives[size_t(k)].state == 1 ? "COMPLETE" : s.objectives[size_t(k)].state == 2 ? "FAILED" : "IN PROGRESS");
         }
-        text("o0_line", s.objectives.empty() ? "" : s.objectives.front().text);
+        {   // under the operation's name: the first objective with words (the counter row has none)
+            std::string first;
+            for (const Objective& ob : s.objectives) if (!ob.counter) { first = ob.text; break; }
+            text("o0_line", first);
+        }
 
         const Unit* d = Detail();
         i64("squad_count", s64(s.squad.size()));
@@ -3305,7 +3353,7 @@ struct Reader {
             for (const Ability& a : s.abilities) if (a.bar == vs.bar) ab = &a;
             const Unit* me = nullptr;
             for (const Unit& u : s.squad) if (u.id == s.active) me = &u;
-            const bool on = vs.mode == 2 && ab && me && ab->ammo_cost > 0 && ab->ammo_item && ab->ammo_item == me->weapon_id
+            const bool on = vs.mode == 2 && ab && ab->ready && me && ab->ammo_cost > 0 && ab->ammo_item && ab->ammo_item == me->weapon_id
                             && me->clip > 0 && me->ammo >= 0;
             i64("shot_ammo_show", on);
             i64("shot_ammo", on ? std::min(me->ammo, me->clip) : 0);
@@ -3319,7 +3367,13 @@ struct Reader {
         text("shot_damage", vs.damage);
         i64("shot_crit_show", vs.mode == 2 && vs.crit_show);
         text("shot_crit", vs.crit);
-        text("shot_warn", vs.mode != 2 ? "" : vs.ends_turn && vs.reveals ? "ENDS TURN  -  REVEALS SQUAD" : vs.ends_turn ? "ENDS TURN"
+        // an ability that cannot be used (Fire Weapon with no one to shoot: AA_NoTargets) says nothing about its cost: picked first,
+        // the game shows no aim for it, but picked after another ability its targeting stays up (montotech, 1.0.0: ENDS TURN and the
+        // rounds showed only that second way)
+        const Ability* vab = nullptr;
+        for (const Ability& a : s.abilities) if (a.bar == vs.bar) vab = &a;
+        const bool vdead = vab && !vab->ready;
+        text("shot_warn", vs.mode != 2 || vdead ? "" : vs.ends_turn && vs.reveals ? "ENDS TURN  -  REVEALS SQUAD" : vs.ends_turn ? "ENDS TURN"
                                                 : vs.reveals ? "REVEALS SQUAD" : "");
         text("shot_hint", vs.mode == 2 ? "TAP THE ABILITY AGAIN TO USE IT" : vs.mode == 1 ? "TAP AN ABILITY TO AIM IT" : "");
         const auto rows = [&](const char* pfx, const std::vector<ShotRow>& r, int max) {
@@ -3433,9 +3487,13 @@ struct Reader {
             const bool on = k < int(s.enemies.size());
             i64(p + "show", on && !shot_covered);   // the tactical page: the shot panel takes the enemies' place while aiming
             i64(p + "seen", on);                 // the objective page's contact list: always
-            if (!on) continue;
+            if (!on) { i64(p + "out", 0); i64(p + "tag", 0); continue; }
             const Unit& u = s.enemies[size_t(k)];
             text(p + "name", u.name);
+            // out of reach: none of the selected soldier's abilities can take it (only once the bar was read, with abilities on it)
+            const bool out = s.reach_known && !s.abilities.empty() && std::find(s.reach.begin(), s.reach.end(), u.id) == s.reach.end();
+            i64(p + "out", out);
+            i64(p + "tag", out && !shot_covered ? (u.chosen ? 2 : 1) : 0);   // its NO TARGET word: where, if shown
             // the row's pips (make_package.py enemies()): up to 10 one row; more in two rows, 10 a row up to 20, 15 a row up to 30
             const int emx = std::min(u.hp_max, 30), ehp = std::min(std::max(u.hp, 0), emx);
             const int per = emx <= 20 ? 10 : 15, amx = std::min(emx, per);

@@ -343,9 +343,17 @@ def enemies():
     ws.append(label(lambda L: (L.rx + L.rw // 2, py(L) + ph(L) - 26, L.rw, 15), None, 'enemy_summary', 3, DIM, 'center'))
     ws = gates(ws, 'right_view', 1, 1)
     hb = lambda L: (L.rx + 14, py(L) + L.erow0 - 7, 34, 34)
-    row = [img('sq_fill', hb, RED, **SQ),
+    # an enemy the selected soldier cannot target (e{i}_out: no ability of theirs lists it): its head on grey, as the game greys
+    # the heads it cannot take (montotech, 1.0.0: a dimmed row read as hurt, not as out of reach)
+    row = [dict(img('sq_fill', hb, RED, **SQ), need_bind='!e{i}_out'), dict(img('sq_fill', hb, OUT_GREY, **SQ), need_bind='e{i}_out'),
            W('image', lambda L: (L.rx + 16, py(L) + L.erow0 - 5, 30, 30), src_bind='e{i}_head', tint=TEXT),
-           label(lambda L: (L.rx + 60, py(L) + L.erow0, L.rw - 18 - 10 * 20 - 60 - 60, 20), None, 'e{i}_name', 4, TEXT, max_lines=1),
+           dict(label(lambda L: (L.rx + 60, py(L) + L.erow0, L.rw - 18 - 10 * 20 - 60 - 60, 20), None, 'e{i}_name', 4, TEXT, max_lines=1),
+                need_bind='!e{i}_tag'),
+           # with NO TARGET beside it the name stops short of the word (a Chosen's sits further left, before the arrows)
+           dict(gate(label(lambda L: (L.rx + 60, py(L) + L.erow0, L.rw - 18 - 10 * 20 - 14 - 104 - 60, 20), None, 'e{i}_name', 4, TEXT,
+                           max_lines=1), 'e{i}_tag', 1, 1), need_bind='e{i}_show'),
+           dict(gate(label(lambda L: (L.rx + 60, py(L) + L.erow0, L.rw - 18 - 10 * 20 - 60 - 104 - 60, 20), None, 'e{i}_name', 4, TEXT,
+                           max_lines=1), 'e{i}_tag', 2, 2), need_bind='e{i}_show'),
            ]   # the name stops short of the pips (and a Chosen's PROFILE arrows)
     # health as pips in a 200 px slot ending 18 px short of the panel's edge (montotech, 0.4.45: a Chosen's 20+ pips ran off the
     # Thor's screen): up to 10 one row as before; more in two half-height rows, 10 a row up to 20 health, 15 a row up to 30. The
@@ -365,7 +373,18 @@ def enemies():
                 # the whole row and half of each row beside it (montotech, 1.0.0: one row, 44 px on the Thor, was hard to hit; the
                 # other rows take no taps)
                 gate(tap(lambda L: (L.rx, py(L) + L.erow0 - 10 - L.erow // 2, L.rw, L.erow - 2 + L.erow), 'go_chosen'), 'e{i}_chosen', 1, 1)]
+    # and a word for it, before the health (montotech, 1.0.0: grey and NO TARGET, picked over grey alone)
+    tx = lambda L: x0(L) - 14
+    # e{i}_tag: 1 here, 2 short of a Chosen's PROFILE arrows, 0 none (also while the shot panel covers the list)
+    row.append(gate(label(lambda L: (tx(L), py(L) + L.erow0 + 3, 200, 15), 'NO TARGET', None, 3, OUT_TEXT, 'right'), 'e{i}_tag', 1, 1))
+    if WOTC:
+        row.append(gate(label(lambda L: (x0(L) - 60, py(L) + L.erow0 + 3, 200, 15), 'NO TARGET', None, 3, OUT_TEXT, 'right'),
+                        'e{i}_tag', 2, 2))
     return ws + rep(row, 8, dy=(D.erow, T.erow), show='e{i}_show')
+
+
+OUT_GREY = '#FF5C686D'   # an enemy the selected soldier cannot target: its head's square (enemies(), the objective page's contacts)
+OUT_TEXT = '#FF9AA7AC'
 
 
 # the game's ability icon colours (UIUtilities_Colors, as its bar uses them: xcom_module.cpp Tint): normal, perk, objective /
@@ -1312,7 +1331,7 @@ def objective_page():
     for k in range(3):
         ry = lambda L, k=k: oy(L) + 16 + k * rh(L)
         cbx = lambda L, ry=ry: (32, ry(L) - 2, 30, 30)
-        row = gates([img('chk_fill', cbx, '#C00B1F26'), img('chk_line', cbx, PALE)], f'o{k}_show', 1)
+        row = gates([img('chk_fill', cbx, '#C00B1F26'), img('chk_line', cbx, PALE)], f'o{k}_state', 0, 2)
         row += gates([img('chk_mark', cbx, HP)], f'o{k}_state', 1, 1)
         row += gates([img('chk_x', cbx, RED)], f'o{k}_state', 2, 2)
         for st, color in ((0, TEXT), (1, DIM), (2, RED)):
@@ -1320,6 +1339,17 @@ def objective_page():
                 row.append(dict(gate(label(lambda L, ry=ry: (78, ry(L) + 3, lw(L) - 86, 20), None, f'o{k}_text', 4, color, wrap_width=wrap,
                                            max_lines=2 if two else 1, line_gap=8), f'o{k}_state', st, st),
                                 need_bind=f'o{k}_wrap' if two else f'!o{k}_wrap'))
+        # a counter row (o<k>_state 3), the game's top-left counters: a rescue's civilians rescued of the minimum, still waiting,
+        # killed (montotech, 1.0.0: they showed as COUNTERLABEL); civilian heads on a civilian count, the objective mark otherwise
+        sw = lambda L: (lw(L) - 32) // 3
+        for j, (tint, num, cap) in enumerate(((HP, 'c1', 'c1cap'), (PALE, 'c2', 'c2cap'), (RED, 'c3', 'c3cap'))):
+            sx = lambda L, j=j: 32 + j * sw(L)
+            ib = lambda L, ry=ry, sx=sx: (sx(L), ry(L) - 1, 32, 32)
+            cw = [dict(gate(img('head_civilian', ib, tint), f'o{k}_state', 3, 3), need_bind=f'o{k}_civ'),
+                  dict(gate(img('objective', ib, tint), f'o{k}_state', 3, 3), need_bind=f'!o{k}_civ'),
+                  gate(label(lambda L, ry=ry, sx=sx: (sx(L) + 40, ry(L) - 6, 140, 20), None, f'o{k}_{num}', 4, tint), f'o{k}_state', 3, 3),
+                  gate(label(lambda L, ry=ry, sx=sx: (sx(L) + 40, ry(L) + 18, 140, 15), None, f'o{k}_{cap}', 3, DIM), f'o{k}_state', 3, 3)]
+            row += cw
         body += [dict(w, y_bind=f'o{k}_dy', y_scale=LINE_PITCH) for w in row]
     body.append(gate(label(lambda L: (16 + lw(L) // 2, oy(L) + oh(L) // 2 - 10, lw(L), 20), 'NO OBJECTIVES SHOWN', None, 4, DIM,
                            'center'), 'obj_count', None, 0))
@@ -1334,7 +1364,9 @@ def objective_page():
                        label(lambda L: (16 + lw(L) - 20, py(L) + 34, 200, 40), None, 'timer_text', 8, tone, 'right')], 'timer_tone', k, k)
     er = pick(44, 48)
     hb = lambda L: (32, py(L) + 14, 34, 34)
-    row = [img('sq_fill', hb, RED, **SQ), W('image', lambda L: (34, py(L) + 16, 30, 30), src_bind='e{i}_head', tint=TEXT),
+    # not targetable by the selected soldier: the head on grey, as on the tactical page
+    row = [dict(img('sq_fill', hb, RED, **SQ), need_bind='!e{i}_out'), dict(img('sq_fill', hb, OUT_GREY, **SQ), need_bind='e{i}_out'),
+           W('image', lambda L: (34, py(L) + 16, 30, 30), src_bind='e{i}_head', tint=TEXT),
            label(lambda L: (80, py(L) + 21, 300, 20), None, 'e{i}_name', 4, TEXT)]
     body += rep(row, 5, dy=(44, 48), show='e{i}_seen')   # not e{i}_show: that one is off while aiming (montotech, 0.4.6)
     body.append(label(lambda L: (32, py(L) + ph(L) - 34, lw(L) - 40, 20), None, 'enemy_summary', 4, PALE))
@@ -1365,7 +1397,7 @@ def objective_page():
              label(lambda L: (mx(L) + 192, lg(L) + 2, 200, 20), 'ENEMY IN SIGHT', None, 4, PALE),
              img('objective', lambda L: (mx(L) + 370, lg(L) - 3, 28, 28), GOLD),
              label(lambda L: (mx(L) + 406, lg(L) + 2, 160, 20), 'OBJECTIVE', None, 4, PALE)]
-    body.append(gate(label(lambda L: (mx(L) + 20, lg(L) + 46, 400, 15), 'NO OBJECTIVE MARKER ON THE MAP', None, 3, GOLD), 'map_marks', None,
+    body.append(gate(label(lambda L: (mx(L) + 20, ty(L) + th(L) + 16, 400, 15), 'NO OBJECTIVE MARKER ON THE MAP', None, 3, GOLD), 'map_marks', None,
                      0))
     ws += gates(body, 'in_mission', 1)
     ws.append(gate(label(lambda L: (L.W // 2, L.H // 2, 800, 25), 'NOT IN A MISSION', None, 5, DIM, 'center'), 'in_mission', None, 0))

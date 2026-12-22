@@ -11,8 +11,9 @@ The XCOM 2 companion is its sibling, [`XCOM2Tactical`](../XCOM2Tactical/README.m
 
 - **Mission (`tactical`)**: the operation's name and objective, the turn, and the squad as cards (class, rank, health, cover,
   actions left, grenades and items; a fallen soldier greys out, a soldier with no actions left dims). The selected soldier's aim,
-  mobility, will, defense, weapon and ammo. The enemies in sight with their health as pips. The soldier's abilities as a row of
-  tiles with charges and cooldowns, END TURN (tap twice) and CALL SKYRANGER (`R3`) when it is offered. The mission's timer
+  mobility, will, defense, weapon and ammo. The enemies in sight with their health as pips; one the selected soldier cannot
+  target with any ability has a grey head and NO TARGET. The soldier's abilities as a row of tiles with charges and cooldowns,
+  END TURN (tap twice) and CALL SKYRANGER (`R3`) when it is offered. The mission's timer
   shows turns left, soldiers left (an evacuation with no turn limit) or the security level in the game's own colour, and a
   MISSION COMPLETE or MISSION FAILED card stays up until the Avenger is back.
 - **Aiming**: while the game aims a shot, the enemies panel becomes the shot panel: hit and crit chance with the game's own
@@ -21,8 +22,8 @@ The XCOM 2 companion is its sibling, [`XCOM2Tactical`](../XCOM2Tactical/README.m
 - **Touch control**: tap a soldier card to select that soldier, an ability tile to choose it, a target head to aim at it. The
   module does this by pressing the game's own buttons (`L`, `R`, `ZR`, the D-pad, `A`, `B`, `Minus`, `R3`), one press at a time.
 - **Soldier (`soldier`)**: full stats and gear for the selected soldier.
-- **Objective (`objective`)**: the mission objectives and a map of the squad, the enemies in sight and the objective markers,
-  turned with the game's camera.
+- **Objective (`objective`)**: the mission objectives (on a rescue, the game's counts: rescued of the number needed, still
+  waiting, killed) and a map of the squad, the enemies in sight and the objective markers, turned with the game's camera.
 - **The Avenger**: a standby page outside missions, then **Research**, **Engineering**, **Armory**, **Geoscape** and **Command**
   pages with the resource bar, projects under way, the roster, the Geoscape's missions, covert actions (with the faction
   offering each) and dark events, and the Avatar Project once the game has revealed it. War of the Chosen's **Command** page
