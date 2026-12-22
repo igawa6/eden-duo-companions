@@ -7,7 +7,7 @@ A dual-screen companion for Donkey Kong Country: Tropical Freeze, made by Sauce4
 | Title ID | `0100C1F0051B6000` (Base `v0`) / `0100C1F0051B6800` (Update `v131072`) |
 | Game builds | Update `v131072` (`F48BD40D89B529C1...`) and Base `v0` (`0E7A480A50A0D3DD...`) |
 | Package | `min_runtime` 18, native module required (Android `arm64-v8a`) |
-| Tested with | Eden Duo and Peanuts Native on Android `arm64-v8a`; headless `eden-cli` on Windows |
+| Tested with | Peanuts Native and Eden Duo on an AYN Thor Max 16 (Qualcomm 8 Gen 2, Android `arm64-v8a`); headless `eden-cli` on Windows |
 
 ## What the bottom screen shows
 
@@ -32,7 +32,7 @@ All UI textures and fonts are read at runtime from the player's own Switch RomFS
 
 ## What it writes
 
-**Read-only by default.** No memory writes occur unless the user explicitly enables a toggle in the **Cheats** tab (all default Off):
+**Read-only by default.** No memory writes occur unless the user explicitly enables a toggle in the **Cheats** tab (all default Off). Because cheats write into the running game, modified Banana Coin or Red Balloon counts can persist into your save file — please keep a backup of your save before enabling any cheats:
 
 - *Infinite Hearts*: Refills and locks DK & Buddy hearts at max.
 - *Infinite Red Balloons*: Locks Red Balloon count at `99`.
