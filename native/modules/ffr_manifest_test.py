@@ -249,6 +249,22 @@ class Manifest(unittest.TestCase):
             picture = next(w for w in manifest["pages"][0]["widgets"] if w.get("src_bind") == f"ffr.map.{name}_src")
             self.assertEqual(picture["need_bind"], "ffr.map.toggles")
 
+    def test_map_pickup_filters(self):
+        manifest = json.loads(MANIFEST.read_text())
+        widgets = manifest["pages"][0]["widgets"]
+        panel = next(w for w in widgets if w.get("src_bind") == "ffr.map.spoil_panel_src")
+        x, y, width, height = panel["rect"]
+        for i, kind in enumerate(("places", "treasure", "shards", "crystals", "collected")):
+            action = "reveal_" + kind
+            flag = "ffr." + action
+            self.assertEqual(manifest["flags"][flag], 0)
+            self.assertIn(flag, manifest["persist_flags"])
+            self.assertEqual(manifest["actions"][action], {"kind": "flag", "flag": flag})
+            row = next(w for w in widgets if w.get("on_tap") == action)
+            self.assertEqual(row["need_bind"], "ffr.map.spoil_open")
+            self.assertEqual(row["rect"], [x, y + 88 + i * 96, width, 96])
+            self.assertLessEqual(row["rect"][1] + 96, y + height)
+
     def test_minimap_choice_is_kept(self):
         manifest = json.loads(MANIFEST.read_text())
         self.assertEqual(manifest["flags"]["ffr.hide_minimap"], 0)

@@ -22,11 +22,14 @@
 #include <mutex>
 #include <set>
 #include <string>
+#include <string_view>
 #include <unordered_set>
 
 #include "ffr_assets.h"
+#include "ffr_collectibles.h"
 #include "ffr_draw.h"
 #include "ffr_helper_mailbox.h"
+#include "ffr_map_search.h"
 #include "ffr_minimap.h"
 #include "ffr_pages.h"
 #include "ffr_reader.h"
@@ -52,7 +55,32 @@ constexpr double kIslandSizes[] = {1024, 724, 512, 362, 256, 181};
 // there, so a view as wide as the widget stays on the picture.
 constexpr int kTownPad = 904;
 constexpr int kIslandClasses = 6, kIslandsPerClass = 12, kMaxIcons = 64, kMaxGoals = 16;  // (the manifest's MAX_GOALS)
-constexpr int kMaxMarks = 64;  // the world map's places (the manifest's MAX_MARKS)
+constexpr int kMaxMarks = 128;  // the world map's places (the manifest's MAX_MARKS): the game's own, then the catalog's (spoilers)
+// What the player asked the map to show beyond what the game has shown them (ffr_pages.h kSpoilerRows: a persisted flag each)
+constexpr unsigned kRevealPlaces = 1u << 0;  // the places the game does not show yet (Landmark::known false)
+constexpr unsigned kRevealTreasure = 1u << 1;  // the pickups: chests, items on the ground, equipment, radar treasures, Magic Pots
+constexpr unsigned kRevealShards = 1u << 2;    // the Tablet Shards
+constexpr unsigned kRevealCrystals = 1u << 3;  // the Vision Crystals
+constexpr unsigned kRevealCollected = 1u << 4;  // the pickups collected already (greyed), whatever the other switches say
+// The pickups' pins (the manifest's MAX_LOOT), in the "lm" group's slots after the places' (kMaxMarks and up), so a tap on the map
+// tells the two apart. The world map holds 107 of them; a town or dungeon at most 25.
+constexpr int kMaxLoot = 128;
+// The Inside list: a place's contents over the map, above its card and its Inside row (the manifest's INSIDE_*), its rows in the
+// host's scroll region under its header, a picture each (a section's heading, or a pickup)
+constexpr int kInsideX = ffr::kMapX + 440, kInsideY = ffr::kMapY + 114, kInsideW = 620;
+constexpr int kInsideH = ffr::kMapY + ffr::kMapH - 16 - 124 - 48 - 8 - kInsideY;
+constexpr int kInsideHeadH = 64, kInsideRowH = 72, kInsideMaxRows = 48, kInsideListH = kInsideH - kInsideHeadH - 2;
+constexpr int kInsideFitRows = kInsideListH / kInsideRowH;
+// A floor's preview in the Inside list's panel (a row tapped): Back to the list and the previous and next of its pickups in the
+// header, the pickup's row, then its floor's picture with it (and the others the map shows there) in its box. Relative to the panel.
+struct PanelRect {
+    int x, y, w, h;
+    constexpr bool Hit(int px, int py) const { return x <= px && px < x + w && y <= py && py < y + h; }
+};
+constexpr PanelRect kPreviewBack{8, 8, 132, 48}, kPreviewPrev{474, 8, 64, 48}, kPreviewNext{546, 8, 64, 48};
+constexpr PanelRect kPreviewBox{12, kInsideHeadH + kInsideRowH + 6, kInsideW - 24, kInsideH - kInsideHeadH - kInsideRowH - 18};  // (the most a list that fits holds: the manifest's in_fit<rows> blocks)
+constexpr int kLootSnap = 1000000;  // the cursor on a pickup (Instance::snap, pin): this plus its index (a place's: its map id)
+constexpr int kMaxSpoilNames = 24;  // their name tags at once (those in view nearest its centre: see the marks' publishing)
 constexpr int kMaxDots = 256;  // a town's people to talk to (the manifest's MAX_DOTS; the host draws up to 4096 of a group)
 constexpr int kMaxDwellings = 24;  // the world map's spots: dwellings, marked points, doors, the airship (the manifest's MAX_DWELLINGS)
 constexpr double kAreaSizes[] = {1024, 512, 256};  // the area circles' world sizes (the manifest's AREA_SIZES)
@@ -89,6 +117,13 @@ struct MapFrame {
     uint64_t isl_sig = 0;
     std::vector<Pin> marks;     // the world map's places (the reader's landmarks), their picture chosen when published
     std::vector<int> mark_ids;  // each one's map id
+    // A place's visible pickups (got: 1 collected, 0 not, -1 unknown). A ghost has no name and appears only for its pickups.
+    struct Inside { const ffr::FloorCollectible* fc; int got; };
+    std::vector<std::vector<Inside>> mark_inside;
+    std::vector<char> mark_ghost;
+    // All pickup slots stay stable across filter changes. LootShown filters pins and search when published.
+    struct Loot { double x, y; const ffr::Collectible* item; const ffr::FloorCollectible* floor = nullptr; };
+    std::vector<Loot> loot;
     double X(double lx) const { return (lx - ox) * k; }
     double Y(double ly) const { return n - (ly - oy) * k; }
 };
@@ -141,13 +176,143 @@ void GoalsInto(MapFrame& f, const std::vector<ffr::MapState::Goal>& goals) {  //
     }
 }
 
-void MarksInto(MapFrame& f, const ffr::MapState& m) {  // the world map's places
+// Collected controls confirmed pickups independently. Unknown status follows the item's category.
+unsigned LootFilter(const ffr::Collectible& c, bool collected) {
+    if (collected) return kRevealCollected;
+    if (c.kind == ffr::kTabletShards) return kRevealShards;
+    if (c.kind == ffr::kVisionCrystals) return kRevealCrystals;
+    return kRevealTreasure;
+}
+
+// What a place holds inside: the pickups of every map that is this place (each once: a story variant of a map holds the same),
+// each collected or not as the save says. A Tablet Shard: its own floor's save. A Vision Crystal: its Sanctum leads to its named map
+// (10200 + 20) once its Vision is taken, so a Sanctum the game shows says. A chest or an item: unknown.
+// A town's or dungeon's own pickup, collected or not as the save says: a Tablet Shard (its own floor's save), a chest of the game's
+// treasure table (its box). Identical chests kept on the same save map (the same item and amount: which is which the data cannot
+// tell) count as collected once all of them are open. -1: unknown (an item on a floor, a chest the table does not hold).
+int FloorGot(const ffr::WorldCollection& c, const ffr::FloorCollectible& f) {
+    if (f.shard_index >= 0) return size_t(f.shard_index) < c.tablet_shards.size() && c.tablet_shards[size_t(f.shard_index)];
+    if (f.chest.id < 0) return -1;
+    for (const ffr::FloorCollectible& o : ffr::kFloorCollectibles)
+        if (o.chest.id >= 0 && o.chest.map == f.chest.map && o.item.amount == f.item.amount && o.item.item == f.item.item && o.item.gil == f.item.gil &&
+            !c.ChestOpen(o.chest.map, o.chest.id))
+            return 0;
+    return 1;
+}
+
+// The Visions the player has come from the save (none read: the crystals' state is the Sanctum's)
+std::vector<MapFrame::Inside> InsideOf(const ffr::Landmark& l, const ffr::WorldCollection* got) {
+    std::vector<MapFrame::Inside> out;
+    std::vector<int> ids = l.ids;
+    if (std::find(ids.begin(), ids.end(), l.map_id) == ids.end()) ids.push_back(l.map_id);
+    for (int id : ids) {
+        const auto lo = std::lower_bound(std::begin(ffr::kFloorCollectibles), std::end(ffr::kFloorCollectibles), id,
+                                         [](const ffr::FloorCollectible& r, int v) { return r.map_id < v; });
+        for (auto it = lo; it != std::end(ffr::kFloorCollectibles) && it->map_id == id; ++it) {
+            const ffr::Collectible& c = it->item;
+            const bool twin = std::any_of(out.begin(), out.end(), [&](const MapFrame::Inside& o) {
+                const ffr::Collectible& d = o.fc->item;
+                if (it->shard_index >= 0) return o.fc->shard_index == it->shard_index;
+                if (it->chest.id >= 0 && o.fc->chest.id >= 0) return o.fc->chest.map == it->chest.map && o.fc->chest.id == it->chest.id;
+                return d.kind == c.kind && d.x == c.x && d.y == c.y && d.amount == c.amount && d.item == c.item && d.gil == c.gil;
+            });
+            if (twin) continue;
+            int g = -1;
+            if (it->shard_index >= 0 || it->chest.id >= 0) g = got ? FloorGot(*got, *it) : it->shard_index >= 0 ? 0 : -1;
+            else if (c.kind == ffr::kVisionCrystals && got && !got->visions.empty()) g = std::find(got->visions.begin(), got->visions.end(), c.item) != got->visions.end();
+            else if (c.kind == ffr::kVisionCrystals && l.known) g = l.map_id >= 10220 && l.map_id <= 10236;  // (the save's not read yet)
+            out.push_back({&*it, g});
+        }
+    }
+    return out;
+}
+
+// Undiscovered places with visible pickups appear without names until Places is on.
+void MarksInto(MapFrame& f, const ffr::MapState& m, unsigned reveal, const ffr::WorldCollection* got) {
     for (auto& l : m.landmarks) {
+        std::vector<MapFrame::Inside> inside;
+        if (reveal & (kRevealTreasure | kRevealShards | kRevealCrystals | kRevealCollected)) {
+            inside = InsideOf(l, got);
+            std::erase_if(inside, [&](const MapFrame::Inside& in) {
+                return !(reveal & LootFilter(in.fc->item, in.got == 1));
+            });
+        }
+        const bool ghost = !l.known && !(reveal & kRevealPlaces);
+        if (ghost && inside.empty()) continue;
         const double x = f.X(l.x), y = f.Y(l.y);
         if (x < 0 || y < 0 || x > f.n || y > f.n || int(f.marks.size()) >= kMaxMarks) continue;
         f.marks.push_back({x, y, ""});
         f.mark_ids.push_back(l.map_id);
+        f.mark_inside.push_back(std::move(inside));
+        f.mark_ghost.push_back(ghost);
     }
+}
+
+// The pickups in this frame: on the world map its own (what lies inside a place is its place's: MarksInto); in a town or
+// dungeon those on each of its captures (a capture's square: side max(bw, bh) around its location, the item at its fraction)
+void LootInto(MapFrame& f, const ffr::MapState& m) {
+    if (f.mode == 2) {
+        static_assert(std::size(ffr::kWorldCollectibles) <= size_t(kMaxLoot));
+        for (const auto& item : ffr::kWorldCollectibles) f.loot.push_back({f.X(item.x), f.Y(item.y), &item});
+        return;
+    }
+    if (f.mode != 1) return;
+    std::vector<ffr::MapState::Layer> layers = m.layers;
+    if (layers.empty()) layers.push_back({m.texture, m.wx, m.wy, m.bw, m.bh, 1.f, 1.f, true});
+    const auto end = std::end(ffr::kFloorCollectibles);
+    const auto first = std::lower_bound(std::begin(ffr::kFloorCollectibles), end, m.map_id,
+                                        [](const ffr::FloorCollectible& row, int id) { return row.map_id < id; });
+    for (const auto& layer : layers) {
+        std::string_view capture = layer.texture;  // (its file's stem: a path, maybe with the .uasset)
+        capture.remove_prefix(capture.rfind('/') == std::string_view::npos ? 0 : capture.rfind('/') + 1);
+        if (capture.size() > 7 && capture.substr(capture.size() - 7) == ".uasset") capture.remove_suffix(7);
+        if (const size_t dot = capture.find('.'); dot != std::string_view::npos) capture = capture.substr(0, dot);
+        const double side = std::max(layer.bw, layer.bh);
+        if (!(side > 0 && side < 1e8)) continue;
+        const double x0 = layer.wx - side / 2, y0 = layer.wy - side / 2;  // (the picture runs down land y)
+        for (auto it = first; it != end && it->map_id == m.map_id && int(f.loot.size()) < kMaxLoot; ++it)
+            if (capture == it->capture) f.loot.push_back({f.X(x0 + it->item.x * side), f.Y(y0 + it->item.y * side), &it->item, &*it});
+    }
+}
+
+// Each kind of pickup's pin: its key in the picture's name, its name on the card, its ring's colour
+struct LootStyle { unsigned kinds; char key; const char* label; uint32_t argb; };
+constexpr LootStyle kLootStyles[] = {
+    {ffr::kGroundItems | ffr::kWorldGroundItems, 'I', "Item", 0xFF76DF9F},
+    {ffr::kEquipmentPickups, 'E', "Equipment", 0xFF43D7DB},
+    {ffr::kTreasureChests, 'C', "Treasure chest", 0xFFF1B56C},
+    {ffr::kTabletShards, 'S', "Tablet Shard", 0xFFFFDD78},
+    {ffr::kRadarTreasure, 'R', "Radar treasure", 0xFFE5AFF3},
+    {ffr::kVisionCrystals, 'V', "Vision Crystal", 0xFF91BAFF},
+    {ffr::kMagicPots, 'P', "Magic Pot", 0xFFF2A6B6},
+    {ffr::kRewards, 'W', "Reward", 0xFFC9D6E3},
+};
+const LootStyle& LootStyleOf(unsigned kind) {
+    for (const LootStyle& st : kLootStyles)
+        if (st.kinds & kind) return st;
+    return kLootStyles[0];
+}
+const LootStyle* LootStyleOf(char key) {
+    for (const LootStyle& st : kLootStyles)
+        if (st.key == key) return &st;
+    return nullptr;
+}
+
+// Collected already, as the save says: a world pickup (its actor's id), a radar treasure (its flag), a town's or dungeon's pickup
+// as FloorGot says (unknown: false).
+bool LootCollected(const ffr::WorldCollection& c, const MapFrame::Loot& l) {
+    const ffr::Collectible& it = *l.item;
+    if (l.floor) return FloorGot(c, *l.floor) == 1;
+    if (it.kind == ffr::kRadarTreasure) {
+        const unsigned i = unsigned(it.save_id) - ffr::kFirstRadarTreasureFlag;
+        return it.save_id >= ffr::kFirstRadarTreasureFlag && i < c.radar_treasures.size() && c.radar_treasures[i];
+    }
+    return it.save_id > 0 && it.save_id < c.pickups.size() && c.pickups[it.save_id];
+}
+
+bool LootShown(unsigned reveal, const ffr::WorldCollection& c, const MapFrame::Loot& l) {
+    if (!(reveal & (kRevealCollected | LootFilter(*l.item, false)))) return false;
+    return (reveal & LootFilter(*l.item, LootCollected(c, l))) != 0;
 }
 
 void DwellingsInto(MapFrame& f, const ffr::MapState& m) {  // the world map's spots, each in the game's own icon
@@ -175,14 +340,15 @@ void AreasInto(MapFrame& f, const ffr::MapState& m) {
     }
 }
 
-MapFrame Frame(const ffr::MapState& m) {
+MapFrame Frame(const ffr::MapState& m, unsigned reveal = 0, const ffr::WorldCollection* got = nullptr) {
     MapFrame f;
     if (!m.valid) return f;
     if (m.world) {
         if (!WorldInto(f, m.islands)) return f;
-        MarksInto(f, m);
+        MarksInto(f, m, reveal, got);
         DwellingsInto(f, m);
         AreasInto(f, m);
+        LootInto(f, m);
         // The default view follows the player (Sample), about as close as the game's own map opens
     } else if (!m.texture.empty() && m.bw > 0 && m.bh > 0) {
         // The square holds every area the game's minimap draws here (a dungeon's other floors and rooms, faint), each capture
@@ -220,6 +386,7 @@ MapFrame Frame(const ffr::MapState& m) {
         std::snprintf(key, sizeof key, "caps:%016llx", static_cast<unsigned long long>(h));
         f.base = std::string(kKeys) + key;
         f.v[0] = f.X(m.wx - m.bw / 2), f.v[2] = f.X(m.wx + m.bw / 2), f.v[1] = f.Y(m.wy + m.bh / 2), f.v[3] = f.Y(m.wy - m.bh / 2);
+        LootInto(f, m);
     } else {
         return f;
     }
@@ -253,12 +420,13 @@ MapFrame Frame(const ffr::MapState& m) {
 
 // The world map seen from a town or dungeon (the scope switch): its islands and places, read in any map. On the world map, the
 // frame itself.
-MapFrame WorldFrame(const ffr::MapState& m) {
-    if (m.world) return Frame(m);
+MapFrame WorldFrame(const ffr::MapState& m, unsigned reveal = 0, const ffr::WorldCollection* got = nullptr) {
+    if (m.world) return Frame(m, reveal, got);
     MapFrame f;
     if (!m.valid || !WorldInto(f, m.world_islands)) return MapFrame{};
-    MarksInto(f, m);
+    MarksInto(f, m, reveal, got);
     DwellingsInto(f, m);
+    LootInto(f, m);
     GoalsInto(f, m.world_goals);  // the quests' places out in the world, the tracked one's among them
     return f;
 }
@@ -371,6 +539,21 @@ struct Assets {
         }
         return (images[path] = std::move(im)).get();
     }
+    // A town's or dungeon's capture (one floor's picture) by its name, as ffr_collectibles.h names it (the texture's file name):
+    // its path in the container, from the MapCapture folder listed once; empty if there is none
+    std::unordered_map<std::string, std::string> capture_paths;
+    bool captures_listed = false;
+    std::string CapturePath(const std::string& capture) {
+        if (!captures_listed) {
+            captures_listed = true;
+            for (const std::string& p : io.List("FFRS/Content/UI/Textures/MapCapture/")) {
+                std::string stem = p.substr(p.rfind('/') + 1);
+                if (stem.size() > 7 && stem.compare(stem.size() - 7, 7, ".uasset") == 0) capture_paths.emplace(stem.substr(0, stem.size() - 7), p);
+            }
+        }
+        const auto it = capture_paths.find(capture);
+        return it == capture_paths.end() ? std::string() : it->second;
+    }
     // Pictures that could not be read or decoded, for the tick thread (MapAvailable) without taking mu
     std::mutex failed_mu;
     std::unordered_set<std::string> failed;
@@ -378,6 +561,19 @@ struct Assets {
         std::lock_guard<std::mutex> lk(failed_mu);
         return failed.count(path) != 0;
     }
+};
+
+// What the map's search can find (BuildSearch): a place, a pickup out in the world, one inside a place, or one on the town or
+// dungeon map the player is in; its name and where it is, as its row says
+struct SearchHit {
+    enum What { kPlace, kWorld, kInside, kHere } what = kPlace;
+    int place = -1;                              // kPlace, kInside: its place's map id
+    const ffr::Collectible* item = nullptr;       // the pickup
+    const ffr::FloorCollectible* fc = nullptr;    // kInside: its entry
+    int got = -1;                                // 1 collected, 0 not, -1 the save does not say
+    std::string name, where;
+    char icon = 't';                             // kPlace: its map icon (lm:)
+    bool known = true;                           // kPlace: the game shows it (else a spoiler's)
 };
 
 struct Instance {
@@ -402,18 +598,41 @@ struct Instance {
     MapFrame wframe;            // the world map for the scope switch (in a town or dungeon), the frame itself on the world map
     bool world_view = false;    // World chosen on the scope switch in a town or dungeon
     int card = -1;              // the place whose card shows at the foot of the world map (map id), -1 none
+    unsigned reveal = 0;        // the spoilers the player turned on (kReveal*: the persisted flags of ffr_pages.h kSpoilerRows)
+    bool spoil_open = false;    // the Spoilers panel is open
+    const ffr::Collectible* loot = nullptr;  // the pickup tapped on the map: its card (in place of a place's), nullptr none
+    bool inside_open = false;   // the Inside list of the place whose card shows (inside_for), open
+    // The search panel over the map: its query, what it can find (made when it opens and as it is typed), the matches, the page
+    bool search_open = false;
+    std::string search_query;
+    std::vector<SearchHit> search_all;
+    std::vector<size_t> search_hits;
+    int search_page = 0, search_serial = 0;
+    std::string search_sig;  // what its picture shows (RunSearch): a new picture only when that changes
+    // A search result chosen: the map's view centred there (focus_kind: 0 the town or dungeon, 1 the world; -1 none) until Home
+    int focus_kind = -1;
+    double focus_x = 0, focus_y = 0;
+    int inside_for = -1, inside_reset = 0;
+    const ffr::FloorCollectible* inside_pick = nullptr;  // a search result in the Inside list: first, and lit in its place
+    // The Inside list's rows as published (nullptr: a heading), for a row's tap; its pickups once each in its order (the
+    // preview's previous and next); the pickup whose floor the panel shows in place of the list, nullptr none
+    std::vector<const ffr::FloorCollectible*> inside_rows, inside_order;
+    const ffr::FloorCollectible* preview = nullptr;
+    bool focus_side = false;    // the search result's list is open over the map's middle: it shows left of it
     // The world map's cursor: in the middle of the map while the player looks around (drags or pinches), it snaps onto the
     // nearest place within kSnapPx, as the game's own world-map cursor does, and opens that place's card (snap_card: the card is
     // the cursor's, so it closes again when the cursor moves off). snap_t / snap_dx, snap_dy: when it snapped and from where (px
     // from the place), so it glides onto the place instead of jumping.
     int snap = -1;
     bool snap_card = false;
+    const ffr::Collectible* snap_loot = nullptr;  // the pickup the cursor snapped onto (its card the cursor's, as snap_card)
     uint64_t snap_t = 0;
     double snap_dx = 0, snap_dy = 0;
     // A place tapped on the world map takes the cursor (pin) until the view moves again (pin_cx, pin_cy: the view's centre then);
     // cur_x, cur_y: where the cursor was last drawn (map units), so a new place is glided to from there
     int pin = -1;
     double pin_cx = NAN, pin_cy = NAN, cur_x = NAN, cur_y = NAN;
+    uint64_t pin_settle = 0;    // a search result's pin: held while the view eases there (until it arrives, or this time)
     std::vector<std::array<std::string, 3>> cur_keys;
     // The detail tiles (kTilePx): the islands they are drawn from, for LoadImage (its own mutex; gen in every key, so a new
     // island set is new keys), which tiles have been made, and on the sampling side the wanted set and the last complete one
@@ -494,7 +713,7 @@ struct Instance {
     ffr::WorldMenu wm;
     ffr::UiState ui;              // who has the game's controls (read while a card shows or a travel runs)
     uint64_t ui_ms = 0;
-    std::vector<std::array<std::string, 3>> icon_keys, dot_keys, goal_keys, arrow_keys, mark_keys, name_keys, dwelling_keys, island_keys[kIslandClasses], area_keys[kAreaClasses];
+    std::vector<std::array<std::string, 3>> icon_keys, dot_keys, goal_keys, arrow_keys, mark_keys, name_keys, loot_keys, dwelling_keys, island_keys[kIslandClasses], area_keys[kAreaClasses];
     double zoom[2] = {1.0, 1.0};  // the following zoom: town, world
     int reset = -1;               // Home: the map view the host is to send home on this sample (enforce), -1 none
     uint64_t serial = 0, last_key = 0, map_serial = 0;
@@ -637,6 +856,179 @@ void StepDrive(Instance* in) {
 // English from the game's localization files
 std::string PlaceName(const Instance* in, const ffr::Landmark& l) {
     return !l.name.empty() ? l.name : in->assets.English(l.name_ns, l.name_src);
+}
+
+ffr::Art Words(Instance* in);
+
+// A pickup's name, in the game's text ("" while it is not read): its item's, its unit's (a Magic Pot, an esper), or its gil
+std::string LootName(Instance* in, const ffr::Collectible& c) {
+    const std::string gil = c.gil ? std::to_string(c.gil) + " gil" : std::string();
+    if (c.item == 0) return gil;
+    const ffr::Art a = Words(in);
+    std::string name = c.item > 0 ? ffr::GameItemName(a, c.item) : ffr::PlainText(a.text("ST_UnitName", "UnitName" + std::to_string(-c.item)));
+    if (!name.empty() && c.gil) name += " or " + gil;
+    return name;
+}
+
+// What a place is, for its card: by the game's map type, where the monsters' caves and the Sanctums share the shrines' type (4),
+// told apart by their names
+const char* PlaceKind(const ffr::Landmark& l, const std::string& name) {
+    if (l.type == 4 && name.find("Cave") != std::string::npos) return "Cave";
+    if (l.type == 4 && name.rfind("Sanctum", 0) == 0) return "Sanctum";
+    return l.type == 0 ? "Town" : l.type == 1 ? "Dungeon" : l.type == 4 ? "Shrine" : l.type == 2 ? "Field" : "Place";
+}
+
+// What the search can find now: what the map shows, no more (state_mu held). On the world map (seen from a town or dungeon too,
+// through the scope switch): the places it shows by name (a place there only for what it holds is never found by its name), the
+// pickups out in the world, and what each place holds; in a town or dungeon, its own pickups, in place of its place's list. A
+// pickup follows the same filter as its pin. Interactive off hides them all.
+void BuildSearch(Instance* in) {
+    std::vector<SearchHit>& out = in->search_all;
+    out.clear();
+    if (in->view.hide_interactive) return;
+    const ffr::MapState& ms = in->state.map;
+    const MapFrame* wf = in->frame.mode == 2 ? &in->frame : in->wframe.mode == 2 ? &in->wframe : nullptr;
+    const bool town = in->frame.mode == 1;
+    const std::string here_name = ms.name.empty() ? std::string("Here") : ms.name;
+    // the town's or dungeon's own pickups, found there (where the player is), not in its place's list too
+    std::vector<const ffr::FloorCollectible*> own;
+    if (town)
+        for (size_t i = 0; i < in->frame.loot.size() && int(i) < kMaxLoot; ++i) {
+            const MapFrame::Loot& l = in->frame.loot[i];
+            if (!LootShown(in->reveal, in->state.collected, l)) continue;
+            if (l.floor) own.push_back(l.floor);
+            SearchHit h;
+            h.what = SearchHit::kHere, h.item = l.item, h.fc = l.floor, h.name = LootName(in, *l.item);
+            h.where = here_name + "  \xC2\xB7  this map";
+            h.got = l.floor ? FloorGot(in->state.collected, *l.floor) : int(LootCollected(in->state.collected, l));
+            out.push_back(std::move(h));
+        }
+    if (!wf) return;
+    for (size_t i = 0; i < wf->mark_ids.size() && int(i) < kMaxMarks; ++i) {
+        const ffr::Landmark* l = nullptr;
+        for (auto& x : ms.landmarks) if (x.map_id == wf->mark_ids[i]) l = &x;
+        if (!l) continue;
+        const bool ghost = i < wf->mark_ghost.size() && wf->mark_ghost[i];
+        const std::string name = ghost ? std::string() : PlaceName(in, *l);
+        if (!name.empty()) {
+            SearchHit h;
+            h.what = SearchHit::kPlace, h.place = l->map_id, h.name = name, h.known = l->known;
+            h.where = PlaceKind(*l, name);
+            const bool colosseum = std::find(l->ids.begin(), l->ids.end(), 2016) != l->ids.end();
+            const bool cave = l->type == 1 || h.where == "Cave";
+            h.icon = colosseum ? 'o' : cave ? 'c' : l->type == 4 ? 's' : 't';
+            out.push_back(std::move(h));
+        }
+        if (i >= wf->mark_inside.size()) continue;
+        // its areas numbered as its Inside list numbers them (its captures in their sorted order), when there is more than one
+        std::vector<const char*> caps;
+        for (const MapFrame::Inside& x : wf->mark_inside[i])
+            if (*x.fc->capture && std::none_of(caps.begin(), caps.end(), [&](const char* c) { return std::strcmp(c, x.fc->capture) == 0; })) caps.push_back(x.fc->capture);
+        std::sort(caps.begin(), caps.end(), [](const char* p, const char* q) { return std::strcmp(p, q) < 0; });
+        for (const MapFrame::Inside& x : wf->mark_inside[i]) {
+            if (std::find(own.begin(), own.end(), x.fc) != own.end()) continue;
+            SearchHit h;
+            h.what = SearchHit::kInside, h.place = l->map_id, h.item = &x.fc->item, h.fc = x.fc, h.got = x.got;
+            h.name = LootName(in, x.fc->item);
+            h.where = name.empty() ? std::string("Unknown place") : name;
+            if (caps.size() > 1 && *x.fc->capture) {
+                const auto at = std::find_if(caps.begin(), caps.end(), [&](const char* c) { return std::strcmp(c, x.fc->capture) == 0; });
+                h.where += "  \xC2\xB7  Area " + std::to_string(at - caps.begin() + 1);
+            }
+            out.push_back(std::move(h));
+        }
+    }
+    for (size_t i = 0; i < wf->loot.size() && int(i) < kMaxLoot; ++i) {
+        const MapFrame::Loot& l = wf->loot[i];
+        if (!LootShown(in->reveal, in->state.collected, l)) continue;
+        SearchHit h;
+        h.what = SearchHit::kWorld, h.item = l.item, h.name = LootName(in, *l.item), h.where = "World map";
+        h.got = LootCollected(in->state.collected, l);
+        out.push_back(std::move(h));
+    }
+}
+
+// The words a hit answers to besides its name: where it is, and what kind it is
+std::string SearchWords(const SearchHit& h) {
+    if (h.what == SearchHit::kPlace) return h.where + " place";
+    const char* kind = "item";
+    switch (LootStyleOf(h.item->kind).key) {
+    case 'C': kind = "chest treasure"; break;
+    case 'S': kind = "tablet shard"; break;
+    case 'V': kind = "vision crystal sanctum"; break;
+    case 'P': kind = "magic pot"; break;
+    case 'E': kind = "equipment gear"; break;
+    case 'R': kind = "radar buried treasure"; break;
+    case 'W': return h.where + " reward " + (h.fc && h.fc->how ? h.fc->how : "");  // (how it is won: a boss, a trial, ..)
+    default: break;
+    }
+    return h.where + " " + kind;
+}
+
+// The search again from what the map shows now (state_mu held): on its query's every change (page 0), and as the map changes
+// under an open panel (a new place, the save's collected state) on the page it was at, as far as there still is one
+void RunSearch(Instance* in, bool keep_page = false) {
+    BuildSearch(in);
+    std::vector<ffr::SearchEntry> e;
+    e.reserve(in->search_all.size());
+    for (const SearchHit& h : in->search_all) e.push_back({h.name, SearchWords(h)});
+    in->search_hits = ffr::SearchMatches(e, in->search_query);
+    const int pages = std::max(1, int((in->search_hits.size() + ffr::kSearchRows - 1) / ffr::kSearchRows));
+    const int page = keep_page ? std::min(in->search_page, pages - 1) : 0;
+    // what the panel draws: its query, how many, and its page's rows
+    std::string sig = (in->view.hide_interactive ? "h" : "") + in->search_query + "\n" + std::to_string(in->search_all.size()) + ":" + std::to_string(in->search_hits.size()) + ":" + std::to_string(page);
+    for (size_t r = size_t(page) * ffr::kSearchRows; r < in->search_hits.size() && r < size_t(page + 1) * ffr::kSearchRows; ++r) {
+        const SearchHit& h = in->search_all[in->search_hits[r]];
+        sig += "\n" + h.name + "|" + h.where + "|" + std::to_string(h.got) + std::string(1, h.icon) + (h.known ? "k" : "u");
+    }
+    if (!keep_page || page != in->search_page || sig != in->search_sig) ++in->search_serial;
+    in->search_page = page, in->search_sig = std::move(sig);
+}
+
+// A search result chosen (state_mu held): the panel closes, and the map shows it, centred there until Home: a place or what it
+// holds on the world map (from a town or dungeon too) with its card (and its Inside list open), a pickup with its card. The
+// cursor sits on it once the view gets there (pin_settle).
+bool SearchFocus(Instance* in, const SearchHit& h) {
+    const MapFrame* wf = in->frame.mode == 2 ? &in->frame : in->wframe.mode == 2 ? &in->wframe : nullptr;
+    double x = NAN, y = NAN;
+    int pin = -1;
+    if (h.what == SearchHit::kHere) {
+        if (in->frame.mode != 1) return false;
+        for (const MapFrame::Loot& l : in->frame.loot)
+            if (l.item == h.item) x = l.x, y = l.y;
+        if (!std::isfinite(x)) return false;
+        in->world_view = false;
+        in->card = -1, in->loot = h.item;
+        in->focus_kind = 0;
+    } else {
+        if (!wf) return false;
+        if (h.what == SearchHit::kWorld) {
+            for (size_t i = 0; i < wf->loot.size(); ++i)
+                if (wf->loot[i].item == h.item) x = wf->loot[i].x, y = wf->loot[i].y, pin = kLootSnap + int(i);
+        } else {
+            for (size_t i = 0; i < wf->mark_ids.size() && i < wf->marks.size(); ++i)
+                if (wf->mark_ids[i] == h.place) x = wf->marks[i].x, y = wf->marks[i].y, pin = h.place;
+        }
+        if (!std::isfinite(x)) return false;
+        if (in->frame.mode == 1) in->world_view = true;
+        if (h.what == SearchHit::kWorld) {
+            in->card = -1, in->loot = h.item;
+        } else {
+            in->card = h.place, in->loot = nullptr;
+            in->preview = nullptr;
+            if (h.what == SearchHit::kInside) in->inside_for = h.place, in->inside_open = true, in->inside_pick = h.fc, ++in->inside_reset;
+            else in->inside_open = false, in->inside_pick = nullptr;
+        }
+        in->focus_kind = 1;
+    }
+    in->focus_x = x, in->focus_y = y, in->focus_side = h.what == SearchHit::kInside;
+    in->snap_card = false, in->travel_refused = 0;
+    in->pin = pin, in->pin_cx = in->focus_x, in->pin_cy = in->focus_y, in->pin_settle = NowMs() + 1500;
+    in->reset = in->focus_kind;
+    in->search_open = false;
+    in->spoil_open = false, in->view.drawer_monsters = in->view.drawer_loot = false;
+    ++in->map_serial;
+    return true;
 }
 
 // One step of a fast travel (state_mu held); every tick while one runs, after the battle drive (never both: no travel in a battle).
@@ -1195,8 +1587,8 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         v.map_ok = MapAvailable(in, s);
         if (!v.map_ok && v.tab == ffr::kTabMap) v.tab = ffr::kTabParty, v.member = -1, in->map_fallback = true;
         if (v.map_ok && in->map_fallback && v.tab == ffr::kTabParty && v.member < 0) v.tab = ffr::kTabMap, in->map_fallback = false;
-        in->frame = Frame(s.map);
-        in->wframe = WorldFrame(s.map);
+        in->frame = Frame(s.map, in->reveal, &s.collected);
+        in->wframe = WorldFrame(s.map, in->reveal, &s.collected);
         if (in->frame.mode == 1) {
             std::lock_guard<std::mutex> lk(in->caps_mu);
             const std::string k = in->frame.base.substr(std::strlen(kKeys));
@@ -1205,7 +1597,9 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
                 in->caps[k] = {in->frame.cap_px, in->frame.caps};
             }
         }
-        if (s.map.map_id != in->state.map.map_id) in->world_view = false, in->card = -1;  // a new place: its own map first
+        if (s.map.map_id != in->state.map.map_id) {  // a new place: its own map first
+            in->world_view = false, in->card = -1, in->loot = nullptr, in->focus_kind = -1;
+        }
         if (in->wframe.mode != 2 || in->frame.mode == 2) in->world_view = false;
         StepTalk(in, talk, s);
         ffr::NoteEnemies(in->dex, s.battle, s.in_battle, s.map);
@@ -1216,6 +1610,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         s.stats = in->stats;
         StepResults(in, s);
         in->state = std::move(s);
+        if (in->search_open) RunSearch(in, true);  // (what the map shows may have changed under it: a new picture only if so)
     } else if (in->ticks % 2 == 1 && in->reader_ok) {  // in a battle, HP, MP and the command cursor in between: ~30 times a second
         std::lock_guard<std::mutex> lk(in->state_mu);
         if (in->state.in_battle) {
@@ -1241,6 +1636,17 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         // the map's two switches (persisted flags too, off unless turned on)
         in->view.hide_quests = host->get_i64 && host->get_i64(host->userdata, "@flag:ffr.hide_quests", 0) != 0;
         in->view.hide_interactive = host->get_i64 && host->get_i64(host->userdata, "@flag:ffr.hide_interactive", 0) != 0;
+        // the spoilers the player turned on (persisted flags too, all off unless turned on); a change rebuilds the map at once
+        unsigned reveal = 0;
+        for (const ffr::SpoilerRow& r : ffr::kSpoilerRows)
+            if (host->get_i64 && host->get_i64(host->userdata, (std::string("@flag:") + r.flag).c_str(), 0) != 0) reveal |= r.bit;
+        if (reveal != in->reveal) {
+            in->reveal = reveal;
+            in->frame = Frame(in->state.map, reveal, &in->state.collected);
+            in->wframe = WorldFrame(in->state.map, reveal, &in->state.collected);
+            if (in->search_open) RunSearch(in, true);
+            ++in->map_serial;
+        }
     }
     StepDrive(in);
     if (in->helper.Bound()) {  // the guest helper ticks with the game: its heartbeat says it runs
@@ -1351,6 +1757,11 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         } else if (in->have_live) {
             cx = f.X(in->live.px), cy = f.Y(in->live.py);
         }
+        if (in->focus_kind == kind) {  // a search result, until Home: in the middle of the map, or of its strip left of the open list
+            cx = in->focus_x, cy = in->focus_y;
+            if (in->focus_side && in->inside_open) cx += (ffr::kMapW / 2.0 - (kInsideX - ffr::kMapX) / 2.0) * (2 * hw / ffr::kMapW);
+            if (in->pin_settle) in->pin_cx = cx, in->pin_cy = cy;  // (the cursor's: where the view goes)
+        }
         const double v[4] = {cx - hw, cy - hh, cx + hw, cy + hh};
         static const char* kView[4] = {"ffr.map.vx0", "ffr.map.vy0", "ffr.map.vx1", "ffr.map.vy1"};
         if (f.mode == 1 || in->have_live || show_world)
@@ -1390,9 +1801,9 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
             // the gold ones drawn last, over the others
             std::stable_sort(arrows.begin(), arrows.end(), [](const MapFrame::Pin& p, const MapFrame::Pin& q) { return p.main < q.main; });
         }
-        auto pins = [&](const std::vector<MapFrame::Pin>& v, std::vector<std::array<std::string, 3>>& keys, const char* stem, int max) {
+        auto pins = [&](const std::vector<MapFrame::Pin>& v, std::vector<std::array<std::string, 3>>& keys, const char* stem, int max, int first = 0) {
             if (keys.empty())
-                for (int i = 0; i < max; ++i) {
+                for (int i = first; i < first + max; ++i) {
                     const std::string b = std::string("ffr.map.") + stem + std::to_string(i);
                     keys.push_back({b + ".x", b + ".y", b + ".src"});
                 }
@@ -1417,24 +1828,62 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
                 const int id = f.mark_ids[i];
                 const ffr::Landmark* l = nullptr;
                 for (auto& x : ms.landmarks) if (x.map_id == id) l = &x;
-                const char st = l && here && l->map_id == here->map_id ? 'h' : l && l->CanTravel() ? 't' : 'd';
+                // (u: a place the game does not show yet, shown as a spoiler)
+                const char st = l && here && l->map_id == here->map_id ? 'h' : l && l->CanTravel() ? 't' : l && !l->known ? 'u' : 'd';
                 // the game's icon (DA_MapIconBinding): by map id first (the colosseum, 2016; the castles and the five towns
                 // with their own tags all use the town's picture), then by map type (1 cave, 4 shrine, else town)
                 const bool colosseum = l && std::find(l->ids.begin(), l->ids.end(), 2016) != l->ids.end();
-                const char ic = colosseum ? 'o' : l && l->type == 1 ? 'c' : l && l->type == 4 ? 's' : 't';
+                const bool cave = l && (l->type == 1 || std::strcmp(PlaceKind(*l, PlaceName(in, *l)), "Cave") == 0);
+                const char ic = colosseum ? 'o' : cave ? 'c' : l && l->type == 4 ? 's' : 't';
                 marks[i].src = std::string(kKeys) + "lm:" + st + (id == in->card ? "1" : "0") + ic;
+                // what it holds that the map shows: a bubble, how many are left (collected or not unknown), a check once all are
+                if (i < f.mark_inside.size() && !f.mark_inside[i].empty()) {
+                    const auto& inside = f.mark_inside[i];
+                    const auto left = std::count_if(inside.begin(), inside.end(), [](const MapFrame::Inside& x) { return x.got != 1; });
+                    marks[i].src += ":" + (left ? std::to_string(left) : std::string("c"));
+                }
             }
-            // each place's name in a tag under its pin, coloured like the pin (an unnamed place gets none)
+            // each place's name in a tag under its pin, coloured like the pin (an unnamed place gets none). A spoiler's tag only in
+            // view, and only the kMaxSpoilNames nearest the view's centre: each tag is a large picture, and the host holds 64 MiB of
+            // them (past that it drops pictures in use, the islands' too, and the map flickers)
             std::vector<MapFrame::Pin> names = f.marks;
+            std::vector<std::pair<double, size_t>> spoil_names;  // (distance from the view's centre, mark)
+            const bool view_known = std::isfinite(mcx) && std::isfinite(mcy) && std::isfinite(ppw) && ppw > 0;
             for (size_t i = 0; i < names.size(); ++i) {
                 const ffr::Landmark* l = nullptr;
                 for (auto& x : ms.landmarks) if (x.map_id == f.mark_ids[i]) l = &x;
                 const char st = marks[i].src.size() > std::strlen(kKeys) + 3 ? marks[i].src[std::strlen(kKeys) + 3] : 'd';
-                const std::string nm = l ? PlaceName(in, *l) : std::string();
+                const bool ghost = i < f.mark_ghost.size() && f.mark_ghost[i];  // (a place not found, shown for what it holds: no name)
+                const std::string nm = l && !ghost ? PlaceName(in, *l) : std::string();
                 names[i].src = nm.empty() ? std::string() : std::string(kKeys) + "lmn:" + st + ":" + nm;
+                if (st != 'u' || names[i].src.empty()) continue;
+                const double dx = (names[i].x - mcx) * ppw, dy = (names[i].y - mcy) * ppw;
+                if (view_known && std::fabs(dx) < ffr::kMapW / 2.0 + 120 && std::fabs(dy) < ffr::kMapH / 2.0 + 60) spoil_names.push_back({dx * dx + dy * dy, i});
+                names[i].src.clear();
+            }
+            std::sort(spoil_names.begin(), spoil_names.end());
+            for (size_t j = 0; j < spoil_names.size() && j < size_t(kMaxSpoilNames); ++j) {
+                const size_t i = spoil_names[j].second;
+                const ffr::Landmark* l = nullptr;
+                for (auto& x : ms.landmarks) if (x.map_id == f.mark_ids[i]) l = &x;
+                if (l) names[i].src = std::string(kKeys) + "lmn:u:" + PlaceName(in, *l);
             }
             pins(names, in->name_keys, "lmn", kMaxMarks);
             pins(marks, in->mark_keys, "lm", kMaxMarks);
+        }
+        // Visible pickups follow the places in the same group. Collected pins use the grey icon.
+        if (markers && !f.loot.empty()) {
+            pins({}, in->loot_keys, "lm", kMaxLoot, kMaxMarks);  // (the slots' keys; each pickup keeps its own slot, a tap names it)
+            for (size_t i = 0; i < f.loot.size() && i < in->loot_keys.size(); ++i) {
+                const MapFrame::Loot& l = f.loot[i];
+                if (!LootShown(in->reveal, in->state.collected, l)) continue;  // (nothing published: no pin)
+                const bool got = LootCollected(in->state.collected, l);
+                char key[48];
+                std::snprintf(key, sizeof key, "pickup:%c%d:%d", LootStyleOf(l.item->kind).key, int(l.item == in->loot) + 2 * int(got), int(l.item->icon));
+                host->publish_f64(host->userdata, in->loot_keys[i][0].c_str(), l.x);
+                host->publish_f64(host->userdata, in->loot_keys[i][1].c_str(), l.y);
+                host->publish_text(host->userdata, in->loot_keys[i][2].c_str(), (std::string(kKeys) + key).c_str());
+            }
         }
         // The detail tiles once the view magnifies the islands' captures (see kTilePx); the islands' own pictures go once a set
         // of tiles is complete
@@ -1506,11 +1955,32 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         // place's card open (its Fast Travel). The view is the host's last drawn one.
         {
             const bool view_ok = f.mode == 2 && std::isfinite(mcx) && std::isfinite(mcy) && std::isfinite(ppw) && ppw > 0;
-            if (in->pin >= 0 && view_ok) {  // a tapped place holds the cursor until the player moves the view again
-                if (!std::isfinite(in->pin_cx)) in->pin_cx = mcx, in->pin_cy = mcy;
-                else if (std::hypot((mcx - in->pin_cx) * ppw, (mcy - in->pin_cy) * ppw) > 12) in->pin = -1;
+            // what the cursor snaps onto: the places (their map ids), and the pickups shown (kLootSnap + their index)
+            struct Target { int id; double x, y; };
+            std::vector<Target> targets;
+            for (size_t i = 0; i < f.marks.size() && i < f.mark_ids.size(); ++i) targets.push_back({f.mark_ids[i], f.marks[i].x, f.marks[i].y});
+            if (markers)
+                for (size_t i = 0; i < f.loot.size() && int(i) < kMaxLoot; ++i)
+                    if (LootShown(in->reveal, in->state.collected, f.loot[i]))
+                        targets.push_back({kLootSnap + int(i), f.loot[i].x, f.loot[i].y});
+            auto target = [&](int id) -> const Target* {
+                for (auto& t : targets) if (t.id == id) return &t;
+                return nullptr;
+            };
+            auto loot_of = [&](int id) { return id >= kLootSnap && size_t(id - kLootSnap) < f.loot.size() ? f.loot[size_t(id - kLootSnap)].item : nullptr; };
+            // (a search result's: from where the view eases to, once it gets there; it waits for that a moment, the world's view
+            // perhaps not drawn yet)
+            const bool settling = in->pin_settle && NowMs() < in->pin_settle;
+            if (in->pin >= 0 && view_ok) {  // a tapped place (or pickup) holds the cursor until the player moves the view again
+                if (!std::isfinite(in->pin_cx)) {
+                    in->pin_cx = mcx, in->pin_cy = mcy;
+                } else if (std::hypot((mcx - in->pin_cx) * ppw, (mcy - in->pin_cy) * ppw) > 12) {
+                    if (!settling) in->pin = -1, in->pin_settle = 0;
+                } else {
+                    in->pin_settle = 0;  // (there)
+                }
             }
-            if (in->pin >= 0 && (!view_ok || std::find(f.mark_ids.begin(), f.mark_ids.end(), in->pin) == f.mark_ids.end())) in->pin = -1;
+            if (in->pin >= 0 && (view_ok ? !target(in->pin) : !settling)) in->pin = -1;
             const bool cur = view_ok && (look || in->pin >= 0);
             const uint64_t now = NowMs();
             int snap = -1;
@@ -1518,35 +1988,38 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
                 snap = in->pin;
             } else if (cur) {
                 double best = kSnapPx, keep = 1e18;
-                for (size_t i = 0; i < f.marks.size() && i < f.mark_ids.size(); ++i) {
-                    const double d = std::hypot((f.marks[i].x - mcx) * ppw, (f.marks[i].y - mcy) * ppw);
-                    if (d < best) best = d, snap = f.mark_ids[i];
-                    if (f.mark_ids[i] == in->snap) keep = d;
+                for (auto& t : targets) {
+                    const double d = std::hypot((t.x - mcx) * ppw, (t.y - mcy) * ppw);
+                    if (d < best) best = d, snap = t.id;
+                    if (t.id == in->snap) keep = d;
                 }
                 if (snap < 0 && in->snap >= 0 && keep < kSnapPx * 1.5) snap = in->snap;  // (it lets go a little further out)
             }
             if (in->travel.Busy()) snap = cur ? in->snap : -1;  // (a travel under way keeps its card)
             if (snap != in->snap) {
                 if (in->snap >= 0 && in->snap_card && in->card == in->snap && !in->travel.Busy()) in->card = -1, in->travel_refused = 0;
-                in->snap_card = false;
-                if (snap >= 0) {
+                if (in->snap >= kLootSnap && in->snap_card && in->loot && in->loot == in->snap_loot) in->loot = nullptr;
+                in->snap_card = false, in->snap_loot = nullptr;
+                if (const Target* t = snap >= 0 ? target(snap) : nullptr) {
                     // glide from where the cursor is (the place it was on, else the middle of the map)
                     const double fx = in->snap >= 0 && std::isfinite(in->cur_x) ? in->cur_x : mcx, fy = in->snap >= 0 && std::isfinite(in->cur_y) ? in->cur_y : mcy;
-                    for (size_t i = 0; i < f.marks.size() && i < f.mark_ids.size(); ++i)
-                        if (f.mark_ids[i] == snap) in->snap_dx = (fx - f.marks[i].x) * ppw, in->snap_dy = (fy - f.marks[i].y) * ppw;
+                    in->snap_dx = (fx - t->x) * ppw, in->snap_dy = (fy - t->y) * ppw;
                     in->snap_t = now;
-                    if (in->card != snap) Play(in, kSndTrackOn);  // the game's world-map sound for a place under its cursor
-                    in->card = snap, in->snap_card = snap != in->pin, in->travel_refused = 0;  // (a tapped place's card is the player's)
+                    if (const ffr::Collectible* item = loot_of(snap)) {  // a pickup: its card
+                        if (in->loot != item) Play(in, kSndTrackOn);
+                        in->loot = in->snap_loot = item, in->card = -1, in->snap_card = snap != in->pin;
+                    } else {
+                        if (in->card != snap) Play(in, kSndTrackOn);  // the game's world-map sound for a place under its cursor
+                        in->card = snap, in->snap_card = snap != in->pin, in->travel_refused = 0;  // (a tapped place's card is the player's)
+                        in->loot = nullptr;  // (a place's card in place of a pickup's)
+                    }
                 }
                 in->snap = snap;
                 ++in->map_serial;
             }
             host->publish_i64(host->userdata, "ffr.map.cur_free", cur && snap < 0);
             if (cur && snap >= 0) {
-                const MapFrame::Pin* p = nullptr;
-                for (size_t i = 0; i < f.marks.size() && i < f.mark_ids.size(); ++i)
-                    if (f.mark_ids[i] == snap) p = &f.marks[i];
-                if (p) {
+                if (const Target* p = target(snap)) {
                     const double t = std::min(1.0, double(now - in->snap_t) / 140.0), left = (1 - t) * (1 - t) * (1 - t);
                     std::vector<MapFrame::Pin> v{{p->x + in->snap_dx * left / ppw, p->y + in->snap_dy * left / ppw, std::string(kKeys) + "cur:1"}};
                     in->cur_x = v[0].x, in->cur_y = v[0].y;
@@ -1566,8 +2039,19 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
             host->publish_text(host->userdata, "ffr.map.scope_src", (std::string(kKeys) + "scope:" + (show_world ? "1:" : "0:") + place).c_str());
             host->publish_text(host->userdata, "ffr.map.back_src", (std::string(kKeys) + "back:" + place).c_str());
         }
+        // a pickup tapped on the map (either map): its card in place of a place's, while its pin shows
+        const MapFrame::Loot* sel = nullptr;
+        if (in->loot && on_map && !in->view.hide_interactive)
+            for (auto& l : f.loot)
+                if (l.item == in->loot && LootShown(in->reveal, in->state.collected, l)) sel = &l;
+        if (in->loot && !sel) in->loot = nullptr, ++in->map_serial;
         const ffr::Landmark* cl = nullptr;
-        for (auto& x : ms.landmarks) if (x.map_id == in->card) cl = &x;
+        // (a place while its pin shows: a spoiler's, or one not found that holds what the map shows)
+        const auto shown_at = std::find(f.mark_ids.begin(), f.mark_ids.end(), in->card);
+        const size_t ci = size_t(shown_at - f.mark_ids.begin());
+        if (!sel && shown_at != f.mark_ids.end())
+            for (auto& x : ms.landmarks) if (x.map_id == in->card) cl = &x;
+        const bool ghost = cl && ci < f.mark_ghost.size() && f.mark_ghost[ci];
         const bool card = on_map && f.mode == 2 && cl;
         const uint64_t now = NowMs();
         if (card && !in->travel.Busy() && now - in->ui_ms > 150) {  // is the player free in the field? (the button follows it)
@@ -1584,21 +2068,168 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
             else if (in->travel_failed > now && in->ui.Free()) st = 'F';
             else if (in->travel_refused) st = 'R';
             else if (here && here->map_id == cl->map_id) st = 'H';
+            else if (!cl->known) st = 'U';
             else if (!cl->visited) st = 'V';
             else if (ms.map_type == 1) st = 'D';
             else if (!in->ui.Free()) st = 'B';
             else st = 'T';
         }
-        host->publish_i64(host->userdata, "ffr.map.card", card);
+        host->publish_i64(host->userdata, "ffr.map.card", card || sel);
         host->publish_i64(host->userdata, "ffr.map.card_go", card && (st == 'T' || st == 'F') && !in->travel.Busy());
         host->publish_i64(host->userdata, "ffr.map.card_cancel", card && st == 'O');
+        // what it holds that the map shows, in a row over the card: each kind's icon and how many (collected of how many, where the
+        // save says; a Vision Crystal by its name)
+        std::string inside;
+        if (card && ci < f.mark_inside.size())
+            for (const LootStyle& sty : kLootStyles) {
+                int n = 0, got = 0;
+                bool unsure = false;
+                const ffr::Collectible* one = nullptr;
+                for (const MapFrame::Inside& x : f.mark_inside[ci])
+                    if (&LootStyleOf(x.fc->item.kind) == &sty) ++n, got += x.got == 1, unsure |= x.got < 0, one = &x.fc->item;
+                if (!n) continue;
+                if (!inside.empty()) inside += ",";
+                inside += std::string(1, sty.key) + (unsure ? std::string("?") : std::to_string(got)) + "/" + std::to_string(n);
+                const std::string who = sty.key == 'V' && n == 1 && one ? LootName(in, *one) : std::string();
+                if (!who.empty()) inside += "=" + who;
+            }
+        // the Inside list: its rows, each section's heading first where the place has more than one; open until its card goes
+        std::vector<std::string> rows;
+        std::vector<const ffr::FloorCollectible*> row_fc;  // (each row's pickup, nullptr a heading)
+        std::vector<const MapFrame::Inside*> order;
+        std::vector<const char*> areas;                    // (the place's captures, in order: Area 1, 2, ..)
+        std::vector<MapFrame::Inside> items;
+        int have = 0, sure = 0;
+        if (!inside.empty()) {
+            items = f.mark_inside[ci];
+            auto kind_order = [](const MapFrame::Inside& x) { return int(&LootStyleOf(x.fc->item.kind) - kLootStyles); };
+            std::stable_sort(items.begin(), items.end(), [&](const MapFrame::Inside& a, const MapFrame::Inside& b) {
+                const bool ua = !*a.fc->capture, ub = !*b.fc->capture;  // (no spot on the maps: last)
+                const int c = ua != ub ? (ua ? 1 : -1) : std::strcmp(a.fc->capture, b.fc->capture);
+                return c != 0 ? c < 0 : kind_order(a) < kind_order(b);
+            });
+            // (headings: each area where there are more than one, and what has no spot where there is anything else)
+            const auto spotless = std::count_if(items.begin(), items.end(), [](const MapFrame::Inside& x) { return !*x.fc->capture; });
+            const bool sections = std::any_of(items.begin(), items.end(), [&](const MapFrame::Inside& x) {
+                return *x.fc->capture && std::strcmp(x.fc->capture, items[0].fc->capture) != 0;
+            });
+            const bool unmapped_head = spotless > 0 && size_t(spotless) < items.size();
+            const char* last = nullptr;
+            int area = 0;  // (each of the place's captures in turn: Area 1, 2, ..)
+            auto row = [&](const MapFrame::Inside& x) {
+                return std::string(kKeys) + "inr:" + std::to_string(x.fc - ffr::kFloorCollectibles) + ":" + std::to_string(x.got) + (x.fc == in->inside_pick ? ":s" : "");
+            };
+            // (a search result: on top, under its own heading, as the list opens at its top; lit in its place too)
+            for (const MapFrame::Inside& x : items)
+                if (x.fc == in->inside_pick) rows.push_back(std::string(kKeys) + "inf:"), row_fc.push_back(nullptr), rows.push_back(row(x)), row_fc.push_back(x.fc);
+            for (const MapFrame::Inside& x : items) {
+                const bool first = !last || std::strcmp(last, x.fc->capture) != 0, spot = *x.fc->capture;
+                if (first && spot) areas.push_back(x.fc->capture);
+                if (int(rows.size()) < kInsideMaxRows - 1) {
+                    if (first && spot && sections)
+                        rows.push_back(std::string(kKeys) + "inh:Area " + std::to_string(++area)), row_fc.push_back(nullptr);
+                    if (first && !spot && unmapped_head) rows.push_back(std::string(kKeys) + "inh:Unmapped"), row_fc.push_back(nullptr);
+                    rows.push_back(row(x)), row_fc.push_back(x.fc);
+                }
+                last = x.fc->capture;
+                order.push_back(&x);
+                have += x.got == 1, sure += x.got >= 0;
+            }
+        }
+        if (in->card != in->inside_for) in->inside_for = in->card, in->inside_open = false, in->inside_pick = nullptr;
+        if (rows.empty()) in->inside_open = false;
+        const bool list = in->inside_open;
+        in->inside_rows = list ? row_fc : std::vector<const ffr::FloorCollectible*>();
+        in->inside_order.clear();
+        for (const MapFrame::Inside* x : order) in->inside_order.push_back(x->fc);
+        if (!list || std::find(in->inside_order.begin(), in->inside_order.end(), in->preview) == in->inside_order.end()) in->preview = nullptr;
+        const bool view = in->preview != nullptr;  // (a floor's preview in the list's place)
+        const bool fits = !view && int(rows.size()) * kInsideRowH <= kInsideListH;
+        host->publish_i64(host->userdata, "ffr.map.card_inside", !inside.empty());
+        if (!inside.empty()) host->publish_text(host->userdata, "ffr.map.inside_src", (std::string(kKeys) + "inside:" + (list ? "1:" : "0:") + inside).c_str());
+        // a list that fits: drawn in the panel, as tall as it needs (ffr.map.in_fit<rows> holds the map's drags over it alone); one that
+        // scrolls: the host's rows in the full panel
+        host->publish_i64(host->userdata, "ffr.map.in_open", list);
+        for (int r = 1; r <= kInsideFitRows; ++r)
+            host->publish_i64(host->userdata, ("ffr.map.in_fit" + std::to_string(r)).c_str(), list && fits && int(rows.size()) == r);
+        host->publish_i64(host->userdata, "ffr.map.in_more", list && !fits && !view);
+        host->publish_i64(host->userdata, "ffr.map.in.n", list && !fits && !view ? int(rows.size()) : 0);
+        host->publish_i64(host->userdata, "ffr.map.in_view", list && view);
+        host->publish_i64(host->userdata, "ffr.map.in_reset", in->inside_reset);
+        if (list) {
+            const std::string name = ghost ? std::string("Unknown place") : PlaceName(in, *cl);
+            std::string drawn = "-";
+            if (fits) {
+                drawn.clear();
+                for (const std::string& r : rows) {  // (module:ffr:inh:Area N, inf:, inr:<index>:<state>[:s]: as the panel's tokens)
+                    const std::string t = r.substr(std::strlen(kKeys));
+                    if (!drawn.empty()) drawn += "|";
+                    if (t.rfind("inh:", 0) == 0) {
+                        const std::string label = t.substr(4);
+                        drawn += "h" + (label.rfind("Area ", 0) == 0 ? label.substr(5) : label);
+                    } else if (t.rfind("inf:", 0) == 0) {
+                        drawn += "f";
+                    } else {
+                        const size_t a = t.find(':', 4), b = t.find(':', a + 1);
+                        drawn += "r" + t.substr(4, a - 4) + "." + t.substr(a + 1, b == std::string::npos ? b : b - a - 1) + (b == std::string::npos ? "" : "*");
+                    }
+                }
+            }
+            if (view) {
+                // inv:<pickup>:<state>:<area>:<areas>:<its place in the list>:<of>:<the floor's pickups the map shows: index.state | ..>:<place>
+                const ffr::FloorCollectible* pv = in->preview;
+                const MapFrame::Inside* sel = nullptr;
+                std::string there;
+                for (const MapFrame::Inside& x : items)
+                    if (std::strcmp(x.fc->capture, pv->capture) == 0) {
+                        if (x.fc == pv) sel = &x;
+                        there += (there.empty() ? "" : "|") + std::to_string(x.fc - ffr::kFloorCollectibles) + "." + std::to_string(x.got);
+                    }
+                const auto at = std::find(in->inside_order.begin(), in->inside_order.end(), pv) - in->inside_order.begin();
+                const auto area_at = !*pv->capture ? -1  // (no spot: no area)
+                                   : std::find_if(areas.begin(), areas.end(), [&](const char* c) { return std::strcmp(c, pv->capture) == 0; }) - areas.begin();
+                char head[96];
+                std::snprintf(head, sizeof head, "inv:%d:%d:%d:%d:%d:%d:", int(pv - ffr::kFloorCollectibles), sel ? sel->got : -1, int(area_at) + 1,
+                              int(areas.size()), int(at) + 1, int(in->inside_order.size()));
+                drawn = head + there + ":" + name;
+                host->publish_text(host->userdata, "ffr.map.in_src", (std::string(kKeys) + drawn).c_str());
+            } else {
+                host->publish_text(host->userdata, "ffr.map.in_src", (std::string(kKeys) + "inp:" + std::to_string(have) + ":" + std::to_string(sure) + ":" +
+                                                                      std::to_string(f.mark_inside[ci].size()) + ":" + drawn + ":" + name).c_str());
+            }
+            if (!fits && !view)
+                for (size_t i = 0; i < rows.size(); ++i) host->publish_text(host->userdata, ("ffr.map.in.row" + std::to_string(i)).c_str(), rows[i].c_str());
+        }
         if (card) {
-            const char* kind = cl->type == 0 ? "Town" : cl->type == 1 ? "Dungeon" : cl->type == 4 ? "Shrine" : cl->type == 2 ? "Field" : "Place";
+            const char* kind = ghost ? "Place" : PlaceKind(*cl, PlaceName(in, *cl));
             const char why = in->travel.Busy() ? in->travel.refused : in->travel_refused;
-            host->publish_text(host->userdata, "ffr.map.card_src", (std::string(kKeys) + "card:" + st + (st == 'R' ? std::string(1, why ? why : '?') : "") + ":" + kind + ":" + PlaceName(in, *cl)).c_str());
+            // the game's danger level for it: once visited, or as a spoiler
+            const int danger = !ghost && cl->danger > 0 && (cl->visited || (in->reveal & kRevealPlaces)) ? cl->danger : -1;  // (a town's is 0: none)
+            const std::string name = ghost ? std::string("Unknown place") : PlaceName(in, *cl);
+            host->publish_text(host->userdata, "ffr.map.card_src", (std::string(kKeys) + "card:" + st + (st == 'R' ? std::string(1, why ? why : '?') : "") + ":" + kind + ":" + std::to_string(danger) + ":" + name).c_str());
+        } else if (sel) {
+            // collected or not: known for the world's pickups, and for a town's or dungeon's as FloorGot says
+            const ffr::Collectible& it = *sel->item;
+            const bool known = !sel->floor || FloorGot(in->state.collected, *sel->floor) >= 0;
+            const char got = !known ? '?' : LootCollected(in->state.collected, *sel) ? 'C' : 'N';
+            char head[64];
+            std::snprintf(head, sizeof head, "loot:%c%c:%d:%d:%d:", LootStyleOf(it.kind).key, got, int(it.icon), int(it.radar_level), int(it.amount));
+            host->publish_text(host->userdata, "ffr.map.card_src", (std::string(kKeys) + head + LootName(in, it)).c_str());
         }
     }
     host->publish_i64(host->userdata, "ffr.map.toggles", on_map);
+    {  // the Spoilers switch (lit while any is on) and its panel
+        host->publish_i64(host->userdata, "ffr.map.spoil", on_map);
+        host->publish_i64(host->userdata, "ffr.map.spoil_open", on_map && in->spoil_open);
+        if (on_map) host->publish_text(host->userdata, "ffr.map.spoil_src", (std::string(kKeys) + "tog:s:" + (in->reveal ? "1" : "0")).c_str());
+        if (on_map && in->spoil_open) host->publish_text(host->userdata, "ffr.map.spoil_panel_src", (std::string(kKeys) + "spoil:" + std::to_string(in->reveal)).c_str());
+    }
+    {  // the Search button left of Spoilers (lit while a result holds the view), and its panel in its place while open
+        host->publish_i64(host->userdata, "ffr.map.search", on_map && !in->search_open);
+        host->publish_i64(host->userdata, "ffr.map.search_open", on_map && in->search_open);
+        if (on_map) host->publish_text(host->userdata, "ffr.map.search_btn_src", (std::string(kKeys) + "tog:f:" + (in->focus_kind >= 0 ? "1" : "0")).c_str());
+        if (on_map && in->search_open) host->publish_text(host->userdata, "ffr.map.search_src", (std::string(kKeys) + "search:" + std::to_string(in->search_serial)).c_str());
+    }
     if (on_map) host->publish_text(host->userdata, "ffr.map.hide_quests_src", (std::string(kKeys) + "tog:q:" + (in->view.hide_quests ? "0" : "1")).c_str());
     if (on_map) host->publish_text(host->userdata, "ffr.map.hide_interactive_src", (std::string(kKeys) + "tog:i:" + (in->view.hide_interactive ? "0" : "1")).c_str());
     {  // the drawers: the monsters met on the map shown and their loot, each handle only with something in it; their rows a
@@ -1821,8 +2452,109 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         if (!on_map || (arg != 0 && arg != 1) || !full) return EDEN_DSMOD_FALSE;
         bool& open = arg == 0 ? v.drawer_monsters : v.drawer_loot;
         open = !open;
-        if (open) ++in->drawer_reset;  // (its list from the top)
+        if (open) ++in->drawer_reset, in->spoil_open = false, in->inside_open = false, in->search_open = false;  // (its list from the top; the panels make way)
         Play(in, open ? kSndCursor : kSndCancel);
+    } else if (a == "inside") {  // the Inside row over a place's card: its list open or closed (the drawers and Spoilers make way)
+        const bool on_map = v.tab == ffr::kTabMap && v.map_ok && in->frame.mode;
+        if (!on_map || in->card < 0 || in->card != in->inside_for) return EDEN_DSMOD_FALSE;
+        in->inside_open = !in->inside_open;
+        in->preview = nullptr;
+        if (!in->inside_open) in->inside_pick = nullptr, in->focus_side = false;
+        if (in->inside_open) v.drawer_monsters = v.drawer_loot = false, in->spoil_open = false, in->search_open = false, ++in->inside_reset;
+        in->snap_card = false;  // (the player's own: the cursor moving off keeps it)
+        Play(in, in->inside_open ? kSndCursor : kSndCancel);
+        ++in->map_serial;
+    } else if (a == "inrow" || a == "intap") {  // a row of the Inside list: its floor's preview. inrow: the host's row (a list that
+        // scrolls); intap: the point packed as x << 32 | y on the rows of a list that fits (the panel draws them from its top)
+        if (!in->inside_open || in->card != in->inside_for || in->preview) return EDEN_DSMOD_FALSE;
+        const int64_t row = a == "inrow" ? arg : int64_t(int32_t(uint64_t(arg) & 0xffffffffu)) / kInsideRowH;
+        if (row < 0 || row >= int64_t(in->inside_rows.size()) || !in->inside_rows[size_t(row)]) return EDEN_DSMOD_FALSE;
+        in->preview = in->inside_rows[size_t(row)];
+        in->snap_card = false;
+        Play(in, kSndCursor);
+        ++in->map_serial;
+    } else if (a == "inview") {  // a tap on a floor's preview (the point as intap's, on the panel): Back, or the previous or next pickup
+        if (!in->inside_open || !in->preview) return EDEN_DSMOD_FALSE;
+        const int x = int(int32_t(uint64_t(arg) >> 32)), y = int(int32_t(uint64_t(arg) & 0xffffffffu));
+        const auto& o = in->inside_order;
+        const auto at = std::find(o.begin(), o.end(), in->preview);
+        if (kPreviewBack.Hit(x, y)) {
+            in->preview = nullptr;
+            Play(in, kSndCancel);
+        } else if (kPreviewPrev.Hit(x, y) && at != o.end() && at != o.begin()) {
+            in->preview = *(at - 1);
+            Play(in, kSndCursor);
+        } else if (kPreviewNext.Hit(x, y) && at != o.end() && at + 1 != o.end()) {
+            in->preview = *(at + 1);
+            Play(in, kSndCursor);
+        } else {
+            return EDEN_DSMOD_FALSE;
+        }
+        ++in->map_serial;
+    } else if (a == "spoil") {  // the Spoilers switch: its panel open or closed (the drawers make way)
+        const bool on_map = v.tab == ffr::kTabMap && v.map_ok && in->frame.mode;
+        if (!on_map) return EDEN_DSMOD_FALSE;
+        in->spoil_open = !in->spoil_open;
+        if (in->spoil_open) v.drawer_monsters = v.drawer_loot = false, in->inside_open = false, in->search_open = false;
+        Play(in, in->spoil_open ? kSndCursor : kSndCancel);
+        ++in->map_serial;
+    } else if (a == "search") {  // the Search button: its panel open (the other panels make way; the query kept from last time)
+        const bool on_map = v.tab == ffr::kTabMap && v.map_ok && in->frame.mode;
+        if (!on_map) return EDEN_DSMOD_FALSE;
+        in->search_open = !in->search_open;
+        if (in->search_open) v.drawer_monsters = v.drawer_loot = false, in->spoil_open = false, in->inside_open = false, RunSearch(in);
+        Play(in, in->search_open ? kSndCursor : kSndCancel);
+        ++in->map_serial;
+    } else if (a == "stap") {  // a tap on the search panel: the point packed as x << 32 | y, relative to it (ffr_map_search.h)
+        if (!in->search_open || v.tab != ffr::kTabMap) return EDEN_DSMOD_FALSE;
+        const int x = int(int32_t(uint64_t(arg) >> 32)), y = int(int32_t(uint64_t(arg) & 0xffffffffu));
+        std::string& q = in->search_query;
+        const int pages = std::max(1, int((in->search_hits.size() + ffr::kSearchRows - 1) / ffr::kSearchRows));
+        auto typed = [&](const std::string& next) {
+            if (next == q) return EDEN_DSMOD_FALSE;
+            q = next;
+            RunSearch(in);
+            Play(in, kSndCursor);
+            ++in->map_serial;
+            return EDEN_DSMOD_TRUE;
+        };
+        if (ffr::kSearchClose.Hit(x, y)) {
+            in->search_open = false;
+            Play(in, kSndCancel);
+            ++in->map_serial;
+            return EDEN_DSMOD_TRUE;
+        }
+        if (ffr::kSearchPrev.Hit(x, y) || ffr::kSearchNext.Hit(x, y)) {
+            const int page = in->search_page + (ffr::kSearchNext.Hit(x, y) ? 1 : -1);
+            if (page < 0 || page >= pages) return EDEN_DSMOD_FALSE;
+            in->search_page = page;
+            RunSearch(in, true);
+            Play(in, kSndCursor);
+            ++in->map_serial;
+            return EDEN_DSMOD_TRUE;
+        }
+        for (int r = 0; r < ffr::kSearchRows; ++r)
+            if (ffr::SearchRow(r).Hit(x, y)) {
+                const size_t at = size_t(in->search_page * ffr::kSearchRows + r);
+                if (at >= in->search_hits.size()) return EDEN_DSMOD_FALSE;
+                const SearchHit h = in->search_all[in->search_hits[at]];
+                if (!SearchFocus(in, h)) return EDEN_DSMOD_FALSE;
+                Play(in, kSndCursor);
+                return EDEN_DSMOD_TRUE;
+            }
+        if (ffr::kSearchClear.Hit(x, y)) return typed("");
+        if (ffr::kSearchErase.Hit(x, y)) return q.empty() ? EDEN_DSMOD_FALSE : typed(q.substr(0, q.size() - 1));
+        if (ffr::kSearchSpace.Hit(x, y)) return q.empty() || q.back() == ' ' || q.size() >= ffr::kSearchQueryMax ? EDEN_DSMOD_FALSE : typed(q + ' ');
+        for (int r = 0; r < int(std::size(ffr::kSearchKeys)); ++r)
+            for (int c = 0; c < int(ffr::kSearchKeys[r].size()); ++c)
+                if (ffr::SearchKey(r, c).Hit(x, y)) {
+                    if (q.size() >= ffr::kSearchQueryMax) return EDEN_DSMOD_FALSE;
+                    const char ch = ffr::kSearchKeys[r][size_t(c)];
+                    // (as typed: a capital at the start and after a space, else small)
+                    const bool cap = q.empty() || q.back() == ' ';
+                    return typed(q + char(ch >= 'A' && ch <= 'Z' && !cap ? ch + ('a' - 'A') : ch));
+                }
+        return EDEN_DSMOD_FALSE;  // (the field, the panel's frame: nothing)
     } else if (a == "mrow") {  // a monster's row in the drawer (the host names the row): the Bestiary card of the monster it showed
         if (v.tab != ffr::kTabMap || !v.drawer_monsters || arg < 0 || arg >= int64_t(in->drawer_ids.size())) return EDEN_DSMOD_FALSE;
         OpenBestiary(in, in->drawer_ids[size_t(arg)]);
@@ -1840,20 +2572,39 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         const bool world = arg == 1;
         if (in->frame.mode != 1 || in->wframe.mode != 2 || world == in->world_view) return EDEN_DSMOD_FALSE;
         in->world_view = world;
-        in->card = -1;
+        in->card = -1, in->loot = nullptr, in->focus_kind = -1;
         in->reset = world ? 1 : 0;  // the shown map's view home: on the player's place
         ++in->map_serial;
-    } else if (a == "mark") {  // a place tapped on the world map: its card (again: closed); -1 closes it
+    } else if (a == "mark") {  // a place tapped on the world map: its card (again: closed); -1 closes it. A pickup tapped (the slots
+        // from kMaxMarks, either map): its card the same way
         const MapFrame& f = in->world_view && in->frame.mode == 1 ? in->wframe : in->frame;
-        const int id = arg >= 0 && arg < int(f.mark_ids.size()) ? f.mark_ids[size_t(arg)] : -1;
         if (in->travel.Busy()) return EDEN_DSMOD_FALSE;  // the card shows the travel until it is over
-        if (id < 0 && in->card < 0) return EDEN_DSMOD_FALSE;
-        Play(in, id >= 0 && id != in->card ? kSndCursor : kSndCancel);  // the game's menu sounds: a place chosen, its card closed
-        in->card = id == in->card ? -1 : id;
-        in->pin = in->card, in->pin_cx = in->pin_cy = NAN;  // the cursor goes to the tapped place (closed: lets go of it)
-        in->snap_card = false;  // (the player's own choice: the cursor moving off does not close it)
-        in->travel_refused = 0;
-        ++in->map_serial;
+        if (arg >= kMaxMarks) {
+            const size_t i = size_t(arg - kMaxMarks);
+            if (i >= f.loot.size() || in->view.hide_interactive) return EDEN_DSMOD_FALSE;
+            const MapFrame::Loot& l = f.loot[i];
+            if (!LootShown(in->reveal, in->state.collected, l)) return EDEN_DSMOD_FALSE;  // (no pin there)
+            Play(in, l.item != in->loot ? kSndCursor : kSndCancel);
+            in->loot = l.item == in->loot ? nullptr : l.item;
+            in->card = -1, in->snap_card = false, in->travel_refused = 0;
+            in->pin = in->loot && f.mode == 2 ? kLootSnap + int(i) : -1, in->pin_cx = in->pin_cy = NAN;  // (the cursor goes to it)
+            ++in->map_serial;
+        } else if (arg < 0 && in->loot) {  // (its card tapped: closed, the cursor let go)
+            Play(in, kSndCancel);
+            in->loot = nullptr;
+            if (in->pin >= kLootSnap) in->pin = -1;
+            ++in->map_serial;
+        } else {
+            const int id = arg >= 0 && arg < int(f.mark_ids.size()) ? f.mark_ids[size_t(arg)] : -1;
+            if (id < 0 && in->card < 0) return EDEN_DSMOD_FALSE;
+            in->loot = nullptr;
+            Play(in, id >= 0 && id != in->card ? kSndCursor : kSndCancel);  // the game's menu sounds: a place chosen, its card closed
+            in->card = id == in->card ? -1 : id;
+            in->pin = in->card, in->pin_cx = in->pin_cy = NAN;  // the cursor goes to the tapped place (closed: lets go of it)
+            in->snap_card = false;  // (the player's own choice: the cursor moving off does not close it)
+            in->travel_refused = 0;
+            ++in->map_serial;
+        }
     } else if (a == "travel") {  // Fast Travel on the card
         const ffr::MapState& m = in->state.map;
         const ffr::Landmark* l = nullptr;
@@ -1891,6 +2642,7 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         const bool wv = in->world_view && in->frame.mode == 1;  // the world from a town: centred on the town again
         const int kind = in->frame.mode == 2 || wv ? 1 : 0;
         in->reset = kind;
+        in->focus_kind = -1;  // (a search result's view: back to the player)
         ++in->map_serial;
     } else if (a == "party_page") {
         if (v.tab != ffr::kTabParty || v.member >= 0 || (arg != -1 && arg != 1)) return EDEN_DSMOD_FALSE;
@@ -2110,6 +2862,77 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
 }
 
 constexpr ffr::Rgba kGold = ffr::C(0xFFE6C36B), kBlue = ffr::C(0xFF5AA8F0);  // the objectives: main story, side quests (the game's own blue)
+
+// A treasure chest, size px square around x, y (the game has no menu icon for one)
+void DrawChest(ffr::Canvas& c, int x, int y, int size, bool dim) {
+    const float s = size / 48.0f, l = x - size / 2.0f, t = y - size / 2.0f;
+    const ffr::Rgba wood = dim ? ffr::C(0xFF8C8C8C) : ffr::C(0xFFC98A4B), band = dim ? ffr::C(0xFFB0B0B0) : kGold, dark = ffr::C(0xFF101E28);
+    auto fill = [&](int x0, int y0, int w, int h, ffr::Rgba col) { c.Fill(int(l + x0 * s), int(t + y0 * s), std::max(1, int(w * s)), std::max(1, int(h * s)), col); };
+    fill(8, 12, 32, 10, wood);   // the lid
+    fill(8, 23, 32, 15, wood);   // the box
+    fill(8, 21, 32, 3, dark);    // the seam
+    fill(12, 12, 4, 26, band), fill(32, 12, 4, 26, band);  // the bands
+    fill(21, 20, 6, 8, band);    // the lock
+    fill(23, 23, 2, 3, dark);
+}
+
+// A pickup's symbol, size px square around x, y: the game's menu icon for it where there is one, else a small drawing
+void DrawLootSymbol(ffr::Canvas& c, Assets& assets, ffr::LootIcon icon, int x, int y, int size) {
+    using ffr::LootIcon;
+    static constexpr const char* textures[] = {
+        "ICON_Item_Bug", nullptr, "ICON_Item_Brade", "ICON_Item_Bow", "ICON_Item_Hummer", "ICON_Item_Book",
+        "ICON_Item_Whip", "ICON_Item_Gun", "ICON_Item_Rod", "ICON_Item_LightArmor", "ICON_Item_HeavyArmor",
+        "ICON_Item_Dress", "ICON_Item_Ling", nullptr, nullptr, nullptr, nullptr, "ICON_Item_Key",
+        "ICON_Item_Material02", nullptr, "ICON_Item_Crystal", "ICON_Menu_GILL", nullptr,
+    };
+    static_assert(std::size(textures) == unsigned(LootIcon::Count));
+    if (const char* texture = textures[unsigned(icon)]) {
+        if (const ffr::Image* art = assets.Image(std::string("FFRS/Content/UI/Textures/Icon/Menu/") + texture + ".uasset")) {
+            const int width = icon == LootIcon::Gil ? size * 5 / 4 : size;
+            c.BlitFit(*art, x - width / 2, y - width / 2, width, width);
+            return;
+        }
+    }
+    constexpr auto ink = ffr::C(0xFFF2F6FC), dark = ffr::C(0xFF101E28), aqua = ffr::C(0xFF55CCC7);
+    const float scale = size / 48.0f, left = x - size / 2.0f, top = y - size / 2.0f;
+    const auto fill = [&](int x0, int y0, int w, int h, ffr::Rgba color) {
+        c.Fill(int(left + x0 * scale), int(top + y0 * scale), int(w * scale), int(h * scale), color);
+    };
+    const auto disc = [&](int cx, int cy, int radius, ffr::Rgba color) { c.Disc(left + cx * scale, top + cy * scale, radius * scale, color); };
+    const auto tri = [&](int x0, int y0, int x1, int y1, int x2, int y2, ffr::Rgba color) {
+        c.Triangle(left + x0 * scale, top + y0 * scale, left + x1 * scale, top + y1 * scale, left + x2 * scale, top + y2 * scale, color);
+    };
+    switch (icon) {
+    case LootIcon::Potion:
+        disc(24, 30, 14, ink), fill(18, 9, 12, 16, ink), fill(16, 4, 16, 6, kGold);
+        disc(24, 31, 10, aqua), fill(20, 13, 8, 3, dark), disc(20, 29, 2, ink);
+        break;
+    case LootIcon::Scroll:
+        fill(14, 12, 22, 24, ink), disc(31, 11, 7, kGold), disc(17, 37, 7, kGold);
+        fill(18, 19, 13, 3, dark), fill(18, 26, 10, 3, dark);
+        break;
+    case LootIcon::Throwing:
+        tri(24, 5, 31, 23, 16, 18, ink), tri(43, 24, 25, 31, 30, 16, ink), tri(24, 43, 17, 25, 32, 30, ink), tri(5, 24, 23, 17, 18, 32, ink);
+        disc(24, 24, 4, dark);
+        break;
+    case LootIcon::Bomb:
+        disc(22, 30, 13, ink), fill(21, 13, 9, 7, ink), tri(28, 15, 34, 6, 32, 17, kGold), disc(37, 8, 4, kGold), disc(18, 26, 3, kBlue);
+        break;
+    case LootIcon::Feather:
+        tri(12, 40, 37, 8, 26, 33, kGold), tri(15, 31, 34, 9, 37, 8, ink), tri(15, 31, 24, 34, 37, 8, ink), tri(13, 25, 15, 31, 29, 12, ink);
+        break;
+    case LootIcon::Tablet:
+        fill(11, 15, 26, 25, ink), tri(11, 15, 20, 8, 37, 15, ink);
+        fill(17, 19, 13, 3, dark), fill(17, 26, 13, 3, dark), fill(17, 33, 8, 3, dark);
+        break;
+    case LootIcon::Pot:
+        disc(24, 29, 14, ink), fill(16, 10, 16, 8, ink), fill(13, 8, 22, 4, kGold), fill(13, 27, 22, 4, kBlue), disc(20, 23, 2, kBlue);
+        break;
+    default:
+        disc(24, 27, 11, ink), fill(19, 13, 10, 5, ink);
+        break;
+    }
+}
 
 // The map's pictures: the area's capture in the game's map tone, an island padded into its marker square, a UI texture as is,
 // the objectives and their arrows, and the zoom buttons.
@@ -2496,6 +3319,7 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
     // The world map's places, the scope switch, Back and the place card: the game's map palette (deep navy, its light blue
     // frame, gold for the player and what can be done)
     const ffr::Rgba kInk = ffr::C(0xFFF2F5F7), kNavy = ffr::C(0xFF101E28), kFrameBlue = ffr::C(0xFF5EC4E6), kDim = ffr::C(0xFF8A99A6);
+    const ffr::Rgba kSpoil = ffr::C(0xFFB2A5D4);  // a spoiler: a place the game does not show yet (lavender)
     auto pill = [](ffr::Canvas& c, float x, float y, float w, float h, ffr::Rgba col) {
         const float r = h / 2;
         c.Disc(x + r, y + r, r, col);
@@ -2519,13 +3343,25 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         const bool sel = k[4] == '1';
         const char icon = k.size() > 5 ? k[5] : 't';
         ffr::Canvas c(112, 112);
-        const ffr::Rgba ring = st == 'h' ? kGold : st == 't' ? kFrameBlue : kDim;
+        const ffr::Rgba ring = st == 'h' ? kGold : st == 't' ? kFrameBlue : st == 'u' ? kSpoil : kDim;
         if (sel) c.Disc(56, 56, 54, ffr::C(0xC0F2F5F7));
         c.Disc(56, 56, 46, ffr::C(0x90000000));
         c.Disc(56, 56, 42, ring);
-        c.Disc(56, 56, 36, st == 'd' ? ffr::C(0xFF1A2630) : kNavy);
-        if (const ffr::Image* ic = place_icon(icon)) c.Blit(*ic, 22, 22, 68, 68, st == 'd' ? 0.45f : 1.f);
+        c.Disc(56, 56, 36, st == 'd' || st == 'u' ? ffr::C(0xFF1A2630) : kNavy);
+        if (const ffr::Image* ic = place_icon(icon)) c.Blit(*ic, 22, 22, 68, 68, st == 'd' ? 0.45f : st == 'u' ? 0.7f : 1.f);
         else c.Disc(56, 56, 14, ring);
+        if (k.size() > 7 && k[6] == ':') {  // :<left> or :c: what it holds that the map shows, in a bubble at its top right
+            const std::string b = k.substr(7);
+            const bool done = b == "c";
+            c.Disc(88, 24, 22, kNavy);
+            c.Disc(88, 24, 19, done ? ffr::C(0xFF8C8C8C) : kGold);
+            if (done) {  // a check
+                c.Triangle(76, 24, 81, 19, 88, 31, kNavy), c.Triangle(81, 34, 76, 24, 88, 31, kNavy);
+                c.Triangle(84, 30, 97, 15, 101, 19, kNavy), c.Triangle(84, 30, 101, 19, 88, 34, kNavy);
+            } else {
+                c.Text(in->assets.bold, b, 88, 33, b.size() > 1 ? 22.f : 26.f, kNavy, ffr::Align::Center);
+            }
+        }
         return send(c);
     }
     if (k.rfind("lmn:", 0) == 0 && k.size() > 6) {  // lmn:<h | t | d>:<name>: a place's name tag, under its pin (centred)
@@ -2536,7 +3372,7 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         const ffr::Font& f = in->assets.bold;
         const float px = 22, tw = std::min(float(n - 28), f.Measure(name, px));
         const float w = tw + 24, h = 32, x = (n - w) / 2, y = n / 2 + 34;
-        const ffr::Rgba ink = st == 'h' ? kGold : st == 't' ? kInk : kDim;
+        const ffr::Rgba ink = st == 'h' ? kGold : st == 't' ? kInk : st == 'u' ? kSpoil : kDim;
         pill(c, x - 2, y - 2, w + 4, h + 4, ffr::C(0x90000000));
         pill(c, x, y, w, h, ffr::C(0xE0101E28));
         c.Text(f, name, n / 2.f, y + 23, px, ink, ffr::Align::Center, float(n - 28));
@@ -2567,9 +3403,423 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         c.Text(in->assets.bold, "Back to " + field(k, 1), 80, 49, 30, kNavy, ffr::Align::Left, float(w - 104));
         return send(c);
     }
-    if (k.rfind("card:", 0) == 0) {  // card:<state>:<kind>:<name>: a place tapped on the world map, and its fast travel
+    // pickup:<style><state: 1 selected, 2 collected>:<icon>: a pickup's pin. loot:<style><C collected, N not, ? unknown>:<icon>:
+    // <radar upgrade, 0 none>:<amount>:<name>: its card at the foot of the map
+    if (k.rfind("pickup:", 0) == 0 || k.rfind("loot:", 0) == 0) {
+        const bool pin = k[0] == 'p';
+        const std::string spec = upto(field(k, 1));
+        const LootStyle* style = spec.size() == 2 ? LootStyleOf(spec[0]) : nullptr;
+        const unsigned icon = unsigned(std::atoi(upto(field(k, 2)).c_str()));
+        if (!style || icon >= unsigned(ffr::LootIcon::Count)) return false;
+        const bool collected = pin ? ((spec[1] - '0') & 2) != 0 : spec[1] == 'C';
+        const ffr::Rgba edge = collected ? ffr::C(0xFF8C8C8C) : ffr::C(style->argb);
+        auto badge = [&](ffr::Canvas& c, int x, int y, int r, bool selected) {
+            c.Disc(x, y, r + 5, selected ? kGold : kNavy);
+            c.Disc(x, y, r, edge);
+            c.Disc(x, y, r - 3, collected ? ffr::C(0xFF2E3338) : kNavy);
+            DrawLootSymbol(c, in->assets, ffr::LootIcon(icon), x, y, r * 52 / 31);
+            if (collected) c.Disc(x, y, r - 3, ffr::C(0x8C1A1E22));  // (greyed: a veil over the symbol)
+        };
+        if (pin) {
+            ffr::Canvas c(96, 96);
+            badge(c, 48, 48, 31, ((spec[1] - '0') & 1) != 0);
+            return send(c);
+        }
+        const int w = 620, h = 124;
+        ffr::Canvas c(w, h);
+        c.Fill(0, 0, w, h, edge);
+        c.Fill(2, 2, w - 4, h - 4, ffr::C(0xFF0E1A23));
+        c.GradientV(2, 2, w - 4, h / 2, ffr::C(0xFF1B2C38), ffr::C(0xFF0E1A23));
+        badge(c, 62, 62, 34, false);
+        const int radar = std::atoi(upto(field(k, 3)).c_str()), amount = std::atoi(upto(field(k, 4)).c_str());
+        const std::string name = field(k, 5), count = amount > 1 ? "  \xC3\x97" + std::to_string(amount) : std::string();
+        const ffr::Font& title = in->assets.title.ok() ? in->assets.title : in->assets.bold;
+        const ffr::Font& digits = title.Has(0xD7) ? title : in->assets.bold;  // (the game's title face has no multiplication sign)
+        std::string sub = style->label;
+        if (spec[1] == 'C') sub += "  \xC2\xB7  Collected";
+        else if (spec[1] == 'N') sub += "  \xC2\xB7  Not collected yet";
+        std::string need;  // (the radar's upgrades: Valuables 27006 to 27008)
+        if (radar >= 1 && radar <= 3) {
+            need = std::string("Needs the radar's ") + (radar == 1 ? "first" : radar == 2 ? "second" : "third") + " upgrade";
+            const std::string part = ffr::GameItemName(Words(in), 27005 + radar);
+            if (!part.empty()) need += " (" + part + ")";
+        }
+        const int ty = !need.empty() ? 46 : 58;
+        const float count_w = count.empty() ? 0 : digits.Measure(count, 34);
+        const float name_w = c.Text(title, name, 118, ty, 34, collected ? kDim : kInk, ffr::Align::Left, float(w - 118 - 24) - count_w);
+        if (!count.empty()) c.Text(digits, count, 118 + name_w, ty, 34, collected ? kDim : kInk, ffr::Align::Left);
+        c.Text(in->assets.regular, sub, 118, ty + 34, 24, kDim, ffr::Align::Left, float(w - 118 - 24));
+        if (!need.empty()) c.Text(in->assets.regular, need, 118, ty + 64, 22, kGold, ffr::Align::Left, float(w - 118 - 24));
+        return send(c);
+    }
+    if (k.rfind("inside:", 0) == 0 && k.size() > 9) {  // inside:<list open 0 | 1>:<key><collected | ?>/<count>[=<name>],...: the row
+        // over a place's card, what it holds; on its right, its list's button
+        const int w = 620, h = 48;
+        ffr::Canvas c(w, h);
+        c.Fill(0, 0, w, h, kFrameBlue);
+        c.Fill(2, 2, w - 4, h - 2, ffr::C(0xFF0E1A23));
+        c.Text(in->assets.regular, "Inside", 18, 32, 22, kDim, ffr::Align::Left);
+        const bool open = k[7] == '1';
+        {  // the list's button: Show all (opens it, above), Hide
+            const char* label = open ? "Hide" : "Show all";
+            const float lw = in->assets.bold.Measure(label, 22);
+            c.Text(in->assets.bold, label, w - 46 - lw, 32, 22, kFrameBlue, ffr::Align::Left);
+            if (open) c.Triangle(w - 36, 18, w - 16, 18, w - 26, 30, kFrameBlue);
+            else c.Triangle(w - 36, 30, w - 16, 30, w - 26, 18, kFrameBlue);
+        }
+        float x = 96;
+        size_t at = 9;
+        while (at < k.size() && x < w - 200) {
+            size_t end = k.find(',', at);
+            if (end == std::string::npos) end = k.size();
+            const std::string t = k.substr(at, end - at);
+            at = end + 1;
+            const LootStyle* sty = t.empty() ? nullptr : LootStyleOf(t[0]);
+            const size_t slash = t.find('/'), eq = t.find('=');
+            if (!sty || slash == std::string::npos) continue;
+            const std::string got = t.substr(1, slash - 1), n = t.substr(slash + 1, eq == std::string::npos ? std::string::npos : eq - slash - 1);
+            const bool all = got != "?" && got == n;
+            static constexpr std::pair<char, ffr::LootIcon> kIcon[] = {
+                {'I', ffr::LootIcon::Potion}, {'E', ffr::LootIcon::Accessory}, {'C', ffr::LootIcon::Key}, {'S', ffr::LootIcon::Tablet},
+                {'R', ffr::LootIcon::Item}, {'V', ffr::LootIcon::Vision}, {'P', ffr::LootIcon::Pot}};
+            ffr::LootIcon icon = ffr::LootIcon::Item;
+            for (auto& [kk, ic] : kIcon) if (kk == sty->key) icon = ic;
+            c.Disc(x + 16, 24, 17, all ? ffr::C(0xFF8C8C8C) : ffr::C(sty->argb));
+            c.Disc(x + 16, 24, 14, all ? ffr::C(0xFF2E3338) : kNavy);
+            if (sty->key == 'C') DrawChest(c, int(x + 16), 24, 24, all);
+            else DrawLootSymbol(c, in->assets, icon, int(x + 16), 24, 24);
+            x += 40;
+            // a Vision Crystal: its name; else how many (collected of how many, where the save says)
+            const std::string label = eq != std::string::npos ? t.substr(eq + 1) : got == "?" ? "\xC3\x97" + n : got + "/" + n;
+            const float tw = in->assets.bold.Measure(label, 24);
+            c.Text(in->assets.bold, label, x, 33, 24, all ? kDim : kInk, ffr::Align::Left);
+            x += tw + 22;
+        }
+        return send(c);
+    }
+    // The Inside list. inp:<collected>:<known of them>:<count>:<rows | ->:<place>: its panel; rows (a list that fits: drawn in it,
+    // the panel as tall as they need, at the foot of its square over the Inside row): r<index in kFloorCollectibles>.<1 collected |
+    // 0 not | -1 unknown> or h<area> (hUnmapped: what has no spot), '|' between; - (a list that scrolls): the full panel, its rows the host's (inh:Area <n>,
+    // inr:<index>:<state>: a section's heading, a pickup's row).
+    auto inside_row = [&](ffr::Canvas& c, int ox, int oy, const std::string& tok) {
+        if (tok.empty()) return false;
+        if (tok[0] == 'f') {
+            c.Text(in->assets.bold, "Search result", ox + 18, oy + kInsideRowH - 20, 22, kGold, ffr::Align::Left);
+            c.Fill(ox + 18, oy + kInsideRowH - 8, kInsideW - 40, 1, ffr::C(0x80E6C36B));
+            return true;
+        }
+        if (tok[0] == 'h') {
+            const std::string label = tok == "hUnmapped" ? std::string("Not on the map") : "Area " + tok.substr(1);
+            c.Text(in->assets.bold, label, ox + 18, oy + kInsideRowH - 20, 22, kGold, ffr::Align::Left);
+            c.Fill(ox + 18, oy + kInsideRowH - 8, kInsideW - 40, 1, ffr::C(0x80E6C36B));
+            return true;
+        }
+        const size_t dot = tok.find('.');
+        if (tok[0] != 'r' || dot == std::string::npos) return false;
+        const int idx = std::atoi(tok.c_str() + 1), got = std::atoi(tok.c_str() + dot + 1);
+        if (idx < 0 || size_t(idx) >= std::size(ffr::kFloorCollectibles)) return false;
+        const ffr::FloorCollectible& fc = ffr::kFloorCollectibles[idx];
+        const ffr::Collectible& it = fc.item;
+        const LootStyle& sty = LootStyleOf(it.kind);
+        const bool done = got == 1;
+        const int cy = oy + kInsideRowH / 2;
+        if (tok.back() == '*') {  // (the search result: lit)
+            c.Fill(ox + 10, oy + 2, kInsideW - 26, kInsideRowH - 4, ffr::C(0xFF2A3326));
+            c.Fill(ox + 10, oy + 2, 4, kInsideRowH - 4, kGold);
+        }
+        c.Fill(ox + 14, oy + kInsideRowH - 1, kInsideW - 32, 1, ffr::C(0xFF22323E));
+        c.Disc(ox + 46, cy, 26, done ? ffr::C(0xFF8C8C8C) : ffr::C(sty.argb));
+        c.Disc(ox + 46, cy, 23, done ? ffr::C(0xFF2E3338) : kNavy);
+        DrawLootSymbol(c, in->assets, it.icon, ox + 46, cy, 38);
+        std::string name = LootName(in, it);
+        if (it.amount > 1) name += "  \xC3\x97" + std::to_string(it.amount);
+        const char* status = got == 1 ? "Collected" : got == 0 ? "Not collected" : "";
+        const float sw = *status ? in->assets.regular.Measure(status, 21) : 0;
+        const bool kind = it.kind != ffr::kTabletShards;  // (a Tablet Shard is named as its kind: one line)
+        c.Text(in->assets.bold, name, ox + 88, oy + (kind ? 34 : 46), 26, done ? kDim : kInk, ffr::Align::Left, kInsideW - 120 - sw);
+        if (kind) c.Text(in->assets.regular, fc.how ? fc.how : sty.label, ox + 88, oy + 60, 19, kDim, ffr::Align::Left, kInsideW - 120 - sw);
+        if (*status) c.Text(in->assets.regular, status, ox + kInsideW - 28 - sw, oy + 46, 21, done ? kDim : kGold, ffr::Align::Left);
+        return true;
+    };
+    if (k.rfind("inp:", 0) == 0) {
+        const int have = std::atoi(upto(field(k, 1)).c_str()), sure = std::atoi(upto(field(k, 2)).c_str()), n = std::atoi(upto(field(k, 3)).c_str());
+        const std::string rows = upto(field(k, 4));
+        std::vector<std::string> toks;
+        if (rows != "-")
+            for (size_t at = 0; at <= rows.size();) {
+                size_t end = rows.find('|', at);
+                if (end == std::string::npos) end = rows.size();
+                toks.push_back(rows.substr(at, end - at));
+                at = end + 1;
+            }
+        const int ph = toks.empty() ? kInsideH : std::min(kInsideH, kInsideHeadH + int(toks.size()) * kInsideRowH + 8);
+        const int y0 = kInsideH - ph;  // (a short list: the panel at the foot, over the Inside row)
+        ffr::Canvas c(kInsideW, kInsideH);
+        c.Fill(0, y0, kInsideW, ph, ffr::C(0xFF0E1A23));
+        c.Frame(0, y0, kInsideW, ph, 2, kFrameBlue);
+        const ffr::Font& title = in->assets.title.ok() ? in->assets.title : in->assets.bold;
+        const std::string count = sure > 0 ? std::to_string(have) + " of " + std::to_string(sure) + " collected" : std::to_string(n) + (n == 1 ? " item" : " items");
+        const float cw = in->assets.regular.Measure(count, 22);
+        c.Text(title, field(k, 5), 20, y0 + 42, 30, kGold, ffr::Align::Left, kInsideW - 60 - cw);
+        c.Text(in->assets.regular, count, kInsideW - 20 - cw, y0 + 40, 22, kDim, ffr::Align::Left);
+        c.Fill(14, y0 + kInsideHeadH - 2, kInsideW - 28, 1, ffr::C(0xFF2A3A46));
+        for (size_t i = 0; i < toks.size(); ++i) inside_row(c, 2, y0 + kInsideHeadH + int(i) * kInsideRowH, toks[i]);
+        return send(c);
+    }
+    // A floor's preview in the Inside list's panel: inv:<pickup>:<state>:<area>:<areas>:<n>:<of>:<the floor's pickups the map shows,
+    // index.state | ..>:<place>. Its row as the list draws it, then its floor's picture (the capture, in the game's land colour as on
+    // the town map), framed on the land and the pickups, each a pin in its kind's colour, the chosen one large.
+    if (k.rfind("inv:", 0) == 0) {
+        const int sel = std::atoi(upto(field(k, 1)).c_str()), got = std::atoi(upto(field(k, 2)).c_str());
+        const int area = std::atoi(upto(field(k, 3)).c_str()), areas = std::atoi(upto(field(k, 4)).c_str());
+        const int pos = std::atoi(upto(field(k, 5)).c_str()), of = std::atoi(upto(field(k, 6)).c_str());
+        const std::string there = upto(field(k, 7)), place = field(k, 8);
+        if (sel < 0 || size_t(sel) >= std::size(ffr::kFloorCollectibles)) return false;
+        const ffr::FloorCollectible& pv = ffr::kFloorCollectibles[sel];
+        const ffr::Rgba line = ffr::C(0xFF2A3A46), key_bg = ffr::C(0xFF1B2C38);
+        ffr::Canvas c(kInsideW, kInsideH);
+        c.Fill(0, 0, kInsideW, kInsideH, ffr::C(0xFF0E1A23));
+        c.Frame(0, 0, kInsideW, kInsideH, 2, kFrameBlue);
+        // the header: Back, the place, the previous and next pickup
+        auto button = [&](const PanelRect& r, bool on) {
+            c.Fill(r.x, r.y, r.w, r.h, on ? key_bg : ffr::C(0x80142836));
+            c.Frame(r.x, r.y, r.w, r.h, 2, on ? line : ffr::C(0x602A3A46));
+        };
+        button(kPreviewBack, true);
+        c.Triangle(kPreviewBack.x + 18.f, kPreviewBack.y + 24.f, kPreviewBack.x + 30.f, kPreviewBack.y + 13.f, kPreviewBack.x + 30.f, kPreviewBack.y + 35.f, kInk);
+        c.Text(in->assets.bold, "List", kPreviewBack.x + 42.f, kPreviewBack.y + 33.f, 24, kInk, ffr::Align::Left);
+        const bool prev = pos > 1, next = pos < of;
+        button(kPreviewPrev, prev), button(kPreviewNext, next);
+        {
+            const float py = kPreviewPrev.y + kPreviewPrev.h / 2.f, lx = kPreviewPrev.x + kPreviewPrev.w / 2.f, rx = kPreviewNext.x + kPreviewNext.w / 2.f;
+            c.Triangle(lx - 8, py, lx + 6, py - 12, lx + 6, py + 12, prev ? kInk : ffr::C(0xFF4A5A66));
+            c.Triangle(rx + 8, py, rx - 6, py - 12, rx - 6, py + 12, next ? kInk : ffr::C(0xFF4A5A66));
+        }
+        const ffr::Font& title = in->assets.title.ok() ? in->assets.title : in->assets.bold;
+        const float tx = kPreviewBack.x + kPreviewBack.w + 16.f, troom = float(kPreviewPrev.x - 12) - tx;
+        c.Text(title, place, tx, 32, 26, kGold, ffr::Align::Left, troom);
+        std::string sub = std::to_string(pos) + " of " + std::to_string(of);
+        if (areas > 1 && area > 0) sub = "Area " + std::to_string(area) + "  \xC2\xB7  " + sub;
+        c.Text(in->assets.regular, sub, tx, 54, 18, kDim, ffr::Align::Left, troom);
+        c.Fill(14, kInsideHeadH - 2, kInsideW - 28, 1, line);
+        inside_row(c, 2, kInsideHeadH, "r" + std::to_string(sel) + "." + std::to_string(got));
+        // the floor
+        const PanelRect& b = kPreviewBox;
+        c.Fill(b.x, b.y, b.w, b.h, ffr::C(0xFF07121A));
+        c.Frame(b.x, b.y, b.w, b.h, 1, line);
+        if (!*pv.capture) {  // (no spot on the maps: somewhere in the place, or won as it says)
+            const float mx = b.x + b.w / 2.f, my = b.y + b.h / 2.f;
+            c.Text(in->assets.bold, "Not on the map", mx, my - 8, 26, kInk, ffr::Align::Center);
+            c.Text(in->assets.regular, pv.how ? pv.how : "Somewhere in this place; its spot isn't on our maps", mx, my + 26, 21, kDim, ffr::Align::Center, float(b.w - 40));
+            return send(c);
+        }
+        const std::string path = in->assets.CapturePath(pv.capture);
+        const ffr::Image* im = path.empty() ? nullptr : img(path);
+        if (!im || !im->ok()) {
+            c.Text(in->assets.regular, "No map of this area", b.x + b.w / 2.f, b.y + b.h / 2.f + 8, 22, kDim, ffr::Align::Center);
+            return send(c);
+        }
+        struct Pin { const ffr::Collectible* it; int got; bool chosen; };
+        std::vector<Pin> pins;
+        for (size_t at = 0; at <= there.size();) {
+            size_t end = there.find('|', at);
+            if (end == std::string::npos) end = there.size();
+            const std::string t = there.substr(at, end - at);
+            at = end + 1;
+            const size_t dot = t.find('.');
+            const int idx = dot == std::string::npos ? -1 : std::atoi(t.c_str());
+            if (idx < 0 || size_t(idx) >= std::size(ffr::kFloorCollectibles)) continue;
+            pins.push_back({&ffr::kFloorCollectibles[idx].item, std::atoi(t.c_str() + dot + 1), idx == sel});
+        }
+        // the land's bounds in the picture (its opaque pixels), and the pickups', with a margin
+        double u0 = 1, v0 = 1, u1 = 0, v1 = 0;
+        const int step = std::max(1, std::max(im->w, im->h) / 512);
+        for (int y = 0; y < im->h; y += step)
+            for (int x = 0; x < im->w; x += step)
+                if (im->rgba[(size_t(y) * im->w + x) * 4 + 3] > 24) {
+                    const double u = (x + .5) / im->w, v = (y + .5) / im->h;
+                    u0 = std::min(u0, u), u1 = std::max(u1, u), v0 = std::min(v0, v), v1 = std::max(v1, v);
+                }
+        for (const Pin& p : pins) u0 = std::min(u0, double(p.it->x)), u1 = std::max(u1, double(p.it->x)), v0 = std::min(v0, double(p.it->y)), v1 = std::max(v1, double(p.it->y));
+        if (u1 <= u0 || v1 <= v0) u0 = v0 = 0, u1 = v1 = 1;
+        // (fitted inside the box less a pin's reach, so one at the land's edge shows whole; no closer than 2.5 of the picture's
+        // pixels to one, so a small room stays sharp)
+        const double reach = 34;
+        const double side = std::min({(b.w - 2 * reach) / (u1 - u0), (b.h - 2 * reach) / (v1 - v0), 2.5 * std::max(im->w, im->h)});  // (the whole picture's side, px)
+        const double ox = b.x + b.w / 2.0 - (u0 + u1) / 2 * side, oy = b.y + b.h / 2.0 - (v0 + v1) / 2 * side;
+        auto srgb = [](double lin) {
+            lin = std::clamp(lin, 0.0, 1.0);
+            return uint8_t(std::lround((lin <= 0.0031308 ? 12.92 * lin : 1.055 * std::pow(lin, 1 / 2.4) - 0.055) * 255));
+        };
+        const double shade = 1.6;  // (brighter than the town map's: no art behind it here)
+        c.SetClip(b.x + 1, b.y + 1, b.w - 2, b.h - 2);
+        c.Blit(*im, int(std::lround(ox)), int(std::lround(oy)), int(std::lround(side)), int(std::lround(side)), 1.f,
+               ffr::Rgba{srgb(0.13 * shade), srgb(0.099 * shade), srgb(0.041 * shade), 255});
+        // the others first, small; the chosen one last, large, ringed in gold
+        std::stable_sort(pins.begin(), pins.end(), [](const Pin& a, const Pin& p) { return !a.chosen && p.chosen; });
+        for (const Pin& p : pins) {
+            const float px = float(ox + p.it->x * side), py = float(oy + p.it->y * side);
+            const LootStyle& sty = LootStyleOf(p.it->kind);
+            const bool done = p.got == 1;
+            const ffr::Rgba col = done ? ffr::C(0xFF8C8C8C) : ffr::C(sty.argb);
+            if (!p.chosen) {
+                c.Disc(px, py, 9, kNavy), c.Disc(px, py, 7, col);
+                continue;
+            }
+            c.Disc(px, py, 27, ffr::C(0x90000000));
+            c.Disc(px, py, 25, kGold);
+            c.Disc(px, py, 21, col);
+            c.Disc(px, py, 18, done ? ffr::C(0xFF2E3338) : kNavy);
+            if (sty.key == 'C') DrawChest(c, int(px), int(py), 28, done);
+            else DrawLootSymbol(c, in->assets, p.it->icon, int(px), int(py), 26);
+        }
+        c.ResetClip();
+        return send(c);
+    }
+    if (k.rfind("inh:", 0) == 0 || k.rfind("inr:", 0) == 0 || k.rfind("inf:", 0) == 0) {
+        const std::string tok = k[2] == 'f' ? std::string("f")
+                              : k[2] == 'h' ? "h" + k.substr(4).substr(k.substr(4).rfind(' ') == std::string::npos ? 0 : k.substr(4).rfind(' ') + 1)
+                                            : "r" + upto(field(k, 1)) + "." + upto(field(k, 2)) + (field(k, 3) == "s" ? "*" : "");
+        ffr::Canvas c(kInsideW - 4, kInsideRowH);
+        if (!inside_row(c, 0, 0, tok)) return false;
+        return send(c);
+    }
+    // The search panel (search:<serial>): its query, the page of what matches, the keyboard; drawn from the panel's state (as its
+    // serial was made: a newer one draws the newest), every part where ffr_map_search.h says its taps go
+    if (k.rfind("search:", 0) == 0) {
+        std::string q;
+        std::vector<SearchHit> rows;
+        size_t found = 0, all = 0;
+        int page = 0;
+        bool hidden = false;
+        {
+            std::lock_guard<std::mutex> lk(in->state_mu);
+            q = in->search_query, found = in->search_hits.size(), all = in->search_all.size(), page = in->search_page;
+            hidden = in->view.hide_interactive;
+            for (size_t r = size_t(page) * ffr::kSearchRows; r < found && r < size_t(page + 1) * ffr::kSearchRows; ++r)
+                rows.push_back(in->search_all[in->search_hits[r]]);
+        }
+        const int pages = std::max(1, int((found + ffr::kSearchRows - 1) / ffr::kSearchRows));
+        const ffr::Rgba line = ffr::C(0xFF2A3A46), key_bg = ffr::C(0xFF1B2C38);
+        const ffr::Font& bold = in->assets.bold;
+        const ffr::Font& reg = in->assets.regular;
+        ffr::Canvas c(ffr::kSearchW, ffr::kSearchH);
+        c.Fill(0, 0, c.w(), c.h(), ffr::C(0xFF0E1A23));
+        c.Frame(0, 0, c.w(), c.h(), 2, kFrameBlue);
+        auto box = [&](const ffr::SearchRect& r, ffr::Rgba bg, ffr::Rgba edge) { c.Fill(r.x, r.y, r.w, r.h, bg), c.Frame(r.x, r.y, r.w, r.h, 2, edge); };
+        auto label = [&](const ffr::SearchRect& r, const std::string& t, float px, ffr::Rgba col) {
+            c.Text(bold, t, r.x + r.w / 2.f, r.y + r.h / 2.f + px * 0.36f, px, col, ffr::Align::Center, float(r.w - 8));
+        };
+        // the field: a magnifier, the query and its caret (or what to type)
+        {
+            const ffr::SearchRect& f = ffr::kSearchField;
+            box(f, ffr::C(0xFF07121A), q.empty() ? line : kGold);
+            const float mx = f.x + 32.f, my = f.y + f.h / 2.f - 3;
+            c.Ring(mx, my, 9, 13, kDim);
+            c.Triangle(mx + 8, my + 6, mx + 11, my + 3, mx + 21, my + 15, kDim), c.Triangle(mx + 8, my + 6, mx + 21, my + 15, mx + 18, my + 18, kDim);
+            const float tx = f.x + 62.f, base = f.y + f.h / 2.f + 10, room = float(f.w - 80);
+            if (q.empty()) {
+                c.Text(reg, "Search places and items", tx, base, 26, kDim, ffr::Align::Left, room);
+                c.Fill(int(tx) - 2, f.y + 12, 3, f.h - 24, kGold);
+            } else {
+                // (the end of a long query in view, its caret after it)
+                const float w = bold.Measure(q, 28);
+                const float x0 = w > room - 8 ? tx + room - 8 - w : tx;
+                c.SetClip(int(tx), f.y, int(room), f.h);
+                c.Text(bold, q, x0, base, 28, kInk, ffr::Align::Left);
+                c.ResetClip();
+                c.Fill(int(std::min(x0 + w, tx + room - 6)) + 3, f.y + 12, 3, f.h - 24, kGold);
+            }
+        }
+        box(ffr::kSearchClose, key_bg, line);
+        label(ffr::kSearchClose, "Close", 24, kInk);
+        // the rows: what matches, or why there is nothing
+        const ffr::SearchRect top = ffr::SearchRow(0), bottom = ffr::SearchRow(ffr::kSearchRows - 1);
+        c.Fill(top.x, top.y - 8, top.w, 1, line);
+        auto note = [&](const std::string& head, const std::string& more) {
+            const float cy = (top.y + bottom.y + bottom.h) / 2.f;
+            c.Text(bold, head, ffr::kSearchW / 2.f, cy - 6, 28, kInk, ffr::Align::Center, ffr::kSearchW - 80.f);
+            if (!more.empty()) c.Text(reg, more, ffr::kSearchW / 2.f, cy + 30, 21, kDim, ffr::Align::Center, ffr::kSearchW - 80.f);
+        };
+        if (hidden) {
+            note("Interactive is off", "The map shows no places or items: turn Interactive on to search them");
+        } else if (ffr::SearchText(q).empty()) {
+            note("Find it on the map", std::to_string(all) + (all == 1 ? " place or item" : " places and items") +
+                                           " the map shows now. Spoilers show more.");
+        } else if (!found) {
+            note("Nothing on the map matches \"" + q + "\"", "Only what the map shows can be found: Spoilers show more");
+        }
+        for (size_t i = 0; i < rows.size(); ++i) {
+            const SearchHit& h = rows[i];
+            const ffr::SearchRect r = ffr::SearchRow(int(i));
+            const int cy = r.y + r.h / 2;
+            c.Fill(r.x, r.y + r.h + 1, r.w, 1, line);
+            const bool done = h.got == 1;
+            std::string name = h.name, sub = h.where;
+            ffr::Rgba ring = kFrameBlue;
+            if (h.what == SearchHit::kPlace) {
+                ring = h.known ? kFrameBlue : kSpoil;
+                c.Disc(r.x + 34.f, float(cy), 28, ring);
+                c.Disc(r.x + 34.f, float(cy), 24, kNavy);
+                if (const ffr::Image* ic = place_icon(h.icon)) c.Blit(*ic, r.x + 34 - 22, cy - 22, 44, 44);
+                if (!h.known) sub += "  \xC2\xB7  not found yet";
+            } else {
+                const LootStyle& sty = LootStyleOf(h.item->kind);
+                c.Disc(r.x + 34.f, float(cy), 28, done ? ffr::C(0xFF8C8C8C) : ffr::C(sty.argb));
+                c.Disc(r.x + 34.f, float(cy), 24, done ? ffr::C(0xFF2E3338) : kNavy);
+                if (sty.key == 'C') DrawChest(c, r.x + 34, cy, 40, done);
+                else DrawLootSymbol(c, in->assets, h.item->icon, r.x + 34, cy, 38);
+                if (h.item->amount > 1) name += "  \xC3\x97" + std::to_string(h.item->amount);
+                if (h.name != sty.label) sub = std::string(sty.label) + "  \xC2\xB7  " + sub;
+            }
+            const char* status = h.what == SearchHit::kPlace ? "" : h.got == 1 ? "Collected" : h.got == 0 ? "Not collected" : "";
+            const float sw = *status ? reg.Measure(status, 21) : 0;
+            const float room = r.w - 84 - 48 - (sw ? sw + 16 : 0);
+            c.Text(bold, name, r.x + 78.f, r.y + 28.f, 26, done ? kDim : kInk, ffr::Align::Left, room);
+            c.Text(reg, sub, r.x + 78.f, r.y + 54.f, 19, kDim, ffr::Align::Left, room);
+            if (*status) c.Text(reg, status, r.x + r.w - 40 - sw, cy + 8.f, 21, done ? kDim : kGold, ffr::Align::Left);
+            // (a chevron: it opens on the map)
+            const float ax = r.x + r.w - 20.f;
+            c.Triangle(ax - 8, cy - 10.f, ax - 8, cy + 10.f, ax + 2, float(cy), kDim);
+        }
+        // the pages
+        {
+            const bool prev = page > 0, next = page + 1 < pages;
+            box(ffr::kSearchPrev, prev ? key_bg : ffr::C(0x80142836), prev ? line : ffr::C(0x602A3A46));
+            box(ffr::kSearchNext, next ? key_bg : ffr::C(0x80142836), next ? line : ffr::C(0x602A3A46));
+            label(ffr::kSearchPrev, "Prev", 22, prev ? kInk : ffr::C(0xFF4A5A66));
+            label(ffr::kSearchNext, "Next", 22, next ? kInk : ffr::C(0xFF4A5A66));
+            if (found) {
+                std::string t = std::to_string(found) + (found == 1 ? " result" : " results");
+                if (pages > 1) t += "  \xC2\xB7  Page " + std::to_string(page + 1) + " of " + std::to_string(pages);
+                c.Text(reg, t, ffr::kSearchW / 2.f, ffr::kSearchPrev.y + 31.f, 22, kDim, ffr::Align::Center);
+            }
+        }
+        // the keyboard
+        c.Fill(20, ffr::SearchKey(0, 0).y - 8, ffr::kSearchW - 40, 1, line);
+        for (int r = 0; r < int(std::size(ffr::kSearchKeys)); ++r)
+            for (int col = 0; col < int(ffr::kSearchKeys[r].size()); ++col) {
+                const ffr::SearchRect kr = ffr::SearchKey(r, col);
+                box(kr, key_bg, line);
+                label(kr, std::string(1, ffr::kSearchKeys[r][size_t(col)]), 26, kInk);
+            }
+        box(ffr::kSearchClear, key_bg, line), label(ffr::kSearchClear, "Clear", 22, q.empty() ? kDim : kInk);
+        box(ffr::kSearchSpace, key_bg, line), label(ffr::kSearchSpace, "Space", 22, kDim);
+        box(ffr::kSearchErase, key_bg, line);
+        {  // backspace: a key-shaped arrow pointing left
+            const ffr::SearchRect& e = ffr::kSearchErase;
+            const float ex = e.x + e.w / 2.f, ey = e.y + e.h / 2.f;
+            const ffr::Rgba col = q.empty() ? kDim : kInk;
+            c.Triangle(ex - 30, ey, ex - 14, ey - 14, ex - 14, ey + 14, col);
+            c.Fill(int(ex - 14), int(ey - 14), 44, 28, col);
+            c.Text(bold, "\xC3\x97", ex + 8, ey + 9, 26, key_bg, ffr::Align::Center);
+        }
+        return send(c);
+    }
+    if (k.rfind("card:", 0) == 0) {  // card:<state>:<kind>:<danger, -1 none>:<name>: a place tapped on the world map, and its fast travel
         const char st = k.size() > 5 ? k[5] : 'T';
-        const std::string kind = upto(field(k, 2)), name = field(k, 3).empty() ? kind : field(k, 3);
+        const std::string kind = upto(field(k, 2)), name = field(k, 4).empty() ? kind : field(k, 4);
+        const int danger = std::atoi(upto(field(k, 3)).c_str());
         const int w = 620, h = 124;
         ffr::Canvas c(w, h);
         c.Fill(0, 0, w, h, kFrameBlue);
@@ -2577,10 +3827,10 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         c.GradientV(2, 2, w - 4, h / 2, ffr::C(0xFF1B2C38), ffr::C(0xFF0E1A23));
         const bool here = st == 'H', can = st == 'T' || st == 'O' || st == 'R' || st == 'C' || st == 'F' || st == 'B' || st == 'D';
         const char why = st == 'R' && k.size() > 6 ? k[6] : '?';
-        const ffr::Rgba ring = here ? kGold : can ? kFrameBlue : kDim;
+        const ffr::Rgba ring = here ? kGold : can ? kFrameBlue : st == 'U' ? kSpoil : kDim;
         c.Disc(62, 62, 40, ring);
         c.Disc(62, 62, 34, kNavy);
-        if (const ffr::Image* ic = place_icon(kind == "Dungeon" ? 'c' : kind == "Shrine" ? 's' : 't')) c.Blit(*ic, 30, 30, 64, 64, can || here ? 1.f : 0.5f);
+        if (const ffr::Image* ic = place_icon(kind == "Dungeon" || kind == "Cave" ? 'c' : kind == "Shrine" || kind == "Sanctum" ? 's' : 't')) c.Blit(*ic, 30, 30, 64, 64, can || here ? 1.f : 0.5f);
         const ffr::Font& title = in->assets.title.ok() ? in->assets.title : in->assets.bold;
         const int bx = w - 216, bw = 200;  // the button (or the status) on the right
         const bool button = st == 'T' || st == 'F' || st == 'O';
@@ -2590,6 +3840,7 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         switch (st) {
         case 'H': sub += "  \xC2\xB7  You are here"; break;
         case 'V': sub += "  \xC2\xB7  Not visited yet"; break;
+        case 'U': sub += "  \xC2\xB7  Not found yet"; break;
         case 'O': sub = "Travelling\xE2\x80\xA6"; break;
         case 'R':
             sub = why == 'E' ? "Not now: a story event is under way" : why == 'L' ? "That place is closed for now"
@@ -2601,6 +3852,7 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         case 'D': sub = "Leave the dungeon to fast travel"; break;
         default: sub += "  \xC2\xB7  Fast travel"; break;
         }
+        if (danger >= 0 && (st == 'H' || st == 'V' || st == 'U' || st == 'T')) sub += "  \xC2\xB7  Danger " + std::to_string(danger);
         c.Text(in->assets.regular, sub, 118, 96, 25, st == 'R' || st == 'F' || st == 'B' || st == 'D' ? kGold : kDim, ffr::Align::Left, text_w);
         if (st == 'T' || st == 'F') {  // Fast Travel (again after a failure)
             pill(c, bx, 26, bw, 72, ffr::C(0xFF8A6A1E));
@@ -2662,6 +3914,17 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         return s && send(ffr::ItemRowPicture(k, *s, PageArt(in)));
     }
     if (k.rfind("rl:", 0) == 0) return send(ffr::RailPicture(k, PageArt(in)));    // a cell of its rail
+    if (k.rfind("tog:f:", 0) == 0 && k.size() == 7) {  // tog:f:<a result shown>: the Search button (a magnifier: the game has no icon)
+        const bool on = k[6] == '1';
+        ffr::Canvas c = ffr::MapToggle(nullptr, "Search", on, in->assets.bold);
+        const ffr::Rgba ink = on ? ffr::C(0xFFF2F5F7) : ffr::C(0xFFB4C0CA);
+        c.Ring(39, 25, 11, 16, ink);
+        c.Triangle(49, 33, 53, 29, 66, 46, ink), c.Triangle(49, 33, 66, 46, 62, 50, ink);
+        return send(c);
+    }
+    if (k.rfind("tog:s:", 0) == 0 && k.size() == 7)  // tog:s:<any on>: the Spoilers switch (the game's map check icon)
+        return send(ffr::MapToggle(img("FFRS/Content/UI/Textures/Icon/MAP/ICON_MAP_L_Check.uasset"), "Spoilers", k[6] == '1', in->assets.bold));
+    if (k.rfind("spoil:", 0) == 0) return send(ffr::SpoilerPanel(unsigned(std::strtoul(k.c_str() + 6, nullptr, 10)), PageArt(in)));
     if (k.rfind("tog:", 0) == 0 && k.size() == 7) {  // tog:<q|i>:<shown>: a map switch, Quests (the game's book) or Interactive (its shop), lit while its group shows
         const bool q = k[4] == 'q';
         const ffr::Image* icon = img(q ? "FFRS/Content/UI/Textures/Icon/Menu/ICON_Item_Book.uasset" : "FFRS/Content/UI/Textures/Icon/MAP/ICON_MAP_L_Shop.uasset");

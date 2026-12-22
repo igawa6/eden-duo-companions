@@ -175,6 +175,13 @@ bool IoStore::Open(const RomRead& read, const std::string& utoc, const std::stri
     return true;
 }
 
+std::vector<std::string> IoStore::List(const std::string& prefix) const {
+    std::vector<std::string> out;
+    for (const auto& [path, index] : files_)
+        if (path.compare(0, prefix.size(), prefix) == 0) out.push_back(path);
+    return out;
+}
+
 bool IoStore::Read(const std::string& path, std::vector<uint8_t>& out) const {
     auto it = files_.find(path);
     if (it == files_.end()) return false;
