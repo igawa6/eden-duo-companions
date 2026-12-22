@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "type": "dual-screen-mod",
+  "title_id": "0100D0B00FB74001",
+  "name": "XCOM 2 Tactical",
+  "version": "1.0.0",
+  "requires_module": true,
+  "module": {
+    "abi": 1,
+    "build_ids": [
+      "D76A84B068F61C70"
+    ]
+  },
+  "min_runtime": 25
+}

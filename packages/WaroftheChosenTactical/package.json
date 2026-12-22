@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "type": "dual-screen-mod",
+  "title_id": "0100D0B00FB74002",
+  "name": "War of the Chosen Tactical",
+  "version": "1.0.0",
+  "requires_module": true,
+  "module": {
+    "abi": 1,
+    "build_ids": [
+      "2AA620F5ACDA9754"
+    ]
+  },
+  "min_runtime": 25
+}
