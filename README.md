@@ -1948,7 +1948,7 @@ Companion rendered in the game's own style using textures and fonts decoded at r
 
 - **Level & Live Progress Tracker.** Large Normal and Hard Mode (Blue) K-O-N-G letter tiles, Puzzle Pieces, compact Secret Exits & Bonus Rooms cards, optional Time Attack medal targets, and an interactive `FIT` / `FOLLOW` (2.5x zoom) timeline with a live DK barrel cursor, collectible pins, optional position percentages, and selectable `DIRECT` / `DOGLEG` connector lines.
 - **World Tab.** Campaign summary strip (Completion %, K-O-N-G, Puzzle Pieces out of 343, optional Time Attack) plus vertical tabs for W1 Lost Mangroves through W7 Secret Seclusion and a scrollable stage list.
-- **Settings & Cheats.** Configurable visibility for locked levels, Time Attack targets, tracker percentages, and connector lines. Includes an opt-in Cheats tab (all toggles default Off: Infinite Hearts, Red Balloons, Banana Coins, Underwater Air, Vehicle Shield, Banana Juice).
+- **Settings & Cheats.** Configurable visibility for locked levels, Time Attack targets, tracker percentages, and connector lines. Includes an opt-in Cheats tab (all toggles default Off: Infinite Hearts, Red Balloons, Banana Coins, Underwater Air, Vehicle Shield, Banana Juice). Note: All cheats are off by default; enabling cheats writes into the running game, and modified Banana Coin or Red Balloon counts can persist into your save file, so please keep a backup of your save before enabling them.
 - **Compatibility.** Supports Base `v0` and Update `v131072`. Read-only by default; tested on Eden Duo and Peanuts Native (Android `arm64-v8a`); ships Android `arm64-v8a` only.
 
 The companion ships no game art or text: icons, parchment, title logo, and fonts come from your own game at runtime.
