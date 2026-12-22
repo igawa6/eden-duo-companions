@@ -52,6 +52,10 @@ The bottom screen on an AYN Thor (`canvas_alt` layout).
   and opacity; while aiming, one element's height on screen so it stays put; and the Avatar Project's meter, which the game
   shows again every second, is moved above the screen while it is switched off. A part switched back on is handed back to the
   game. It never writes game state or saves.
+- **Nothing of the hiding is saved.** The hidden parts exist only in the running game's memory: if Eden Duo is closed while a part
+  is hidden, the game draws its HUD normally again on the next load. The companion keeps only its own switch positions (the
+  runtime's persisted flags) and hides those parts again once it is running. While the second screen is gone (the companion
+  switched off, ejected or closed), it hides nothing and steers nothing: the game has its own HUD until the screen is back.
 - Touch control goes through the runtime's `button` actions (the game's own buttons), not memory writes.
 
 ## What ships

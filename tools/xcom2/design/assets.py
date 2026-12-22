@@ -120,6 +120,9 @@ A['alien_head'] = svg(32, 32, '<path fill-rule="evenodd" fill="#fff" d="M16 2 C7
 # Banner chevrons (the shot panel's name plate), pointing right; the left ones are drawn mirrored.
 A['chev_r'] = svg(48, 24, ''.join(f'<polyline points="{x},3 {x+9},12 {x},21" {S} stroke-width="4"/>' for x in (4, 18, 32)))
 A['chev_l'] = svg(48, 24, ''.join(f'<polyline points="{x+9},3 {x},12 {x+9},21" {S} stroke-width="4"/>' for x in (6, 20, 34)))
+# one chevron, for the ability row's left edge: the gap between the panel's border and the first tile is about 17 px (montotech, 1.0.0)
+A['chev_l1'] = svg(16, 24, f'<polyline points="12,3 3,12 12,21" {S} stroke-width="4"/>')
+A['chev_r1'] = svg(16, 24, f'<polyline points="4,3 13,12 4,21" {S} stroke-width="4"/>')   # its mirror, the right edge (montotech, 1.0.0)
 # Button prompt badge (a controller button's letter sits on it).
 A['btn'] = svg(40, 40, f'<circle cx="20" cy="20" r="18" {W}/>')
 # the Avenger's departments (own drawings): research a conical flask, engineering a wrench, the Geoscape a globe, the armory a rifle
@@ -455,11 +458,17 @@ for k, body in G3.items(): A[f'ab_{k}'] = svg(64, 64, body)
 # (ab_gl_<kind>); frag is the plain grenade (ab_grenade / ab_gl_frag)
 GREN = G2['grenade']
 def _gmark(k):   # the marks, drawn in a 64 box around (50, 50), about 24 across
-    if k == 'flash':   # a burst: eight rays round a dot
+    if k == 'flash':   # a solid starburst: eight spikes, long and short in turn, round a small core (montotech, 1.0.0: the eight thin rays round a
+        # dot read as the frost snowflake at tile size; a twelve-spike burst with a big core then read as a round blob)
         import math
-        rays = ''.join(_ln(50 + 5.5 * math.cos(a), 50 + 5.5 * math.sin(a), 50 + 12 * math.cos(a), 50 + 12 * math.sin(a), 3.6)
-                       for a in [i * math.pi / 4 for i in range(8)])
-        return rays + _c(50, 50, 3.5)
+        pts = []
+        k = 1.1   # 10 % larger than first drawn (montotech, 1.0.0); grown up and left, its right and bottom tips kept inside the 64 box
+        c = 63.5 - 14 * k
+        for i in range(16):
+            ang = -math.pi / 2 + i * math.pi / 8
+            rr = k * ((14 if i % 4 == 0 else 10.5) if i % 2 == 0 else 4.4)
+            pts.append(f'{c + rr * math.cos(ang):.2f},{c + rr * math.sin(ang):.2f}')
+        return f'<polygon points="{" ".join(pts)}" {W} stroke-linejoin="round"/>'   # round joins: the cut round it follows the spikes
     if k == 'frost':   # a snowflake: three bars, a fork at each end
         import math
         out = ''
@@ -501,8 +510,9 @@ GL_BODY = (_g('translate(-2 -2) rotate(45 42 22)', f'<rect x="33" y="2" width="1
 for k in GKINDS:
     mk = _gmark(k)
     tb = _g('translate(1 4) scale(0.82)', GREN)   # thrown: the grenade a little smaller, up and left, room for the mark
-    A[f'ab_gr_{k}'] = svg(64, 64, _gcut(tb, mk) if mk else GREN)
-    A[f'ab_gl_{k}'] = svg(64, 64, _gcut(GL_BODY, mk) if mk else GL_BODY)
+    gap = 4.5 if k == 'flash' else 7   # the burst's spikes leave its cut showing between them: a narrower cut (montotech, 1.0.0)
+    A[f'ab_gr_{k}'] = svg(64, 64, _gcut(tb, mk, gap) if mk else GREN)
+    A[f'ab_gl_{k}'] = svg(64, 64, _gcut(GL_BODY, mk, gap) if mk else GL_BODY)
 # Grenadier: the frag grenade on its own, scaled up (0.4.7: diamond removed)
 # 0.4.7: the grenade drawn as an outline (body stroked to match the hexagon line, fuse cap solid, lever and ring as on the ability icon)
 GREN_LINE = ('<g transform="rotate(-28 32 36)">'

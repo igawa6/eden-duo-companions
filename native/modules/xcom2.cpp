@@ -429,6 +429,9 @@ struct Reader {
     std::vector<u64> evac_zones;   // XComGameState_EvacZone in play (Build_), for FreeActions
     std::unordered_map<u64, Held> held;   // display object -> what was taken
     bool can_write = false;
+    // The second screen is there (the host's __aux_present; an older host that cannot say counts as there). Without it nothing
+    // hides the HUD: the SDK rule, so a companion closed, ejected or switched off leaves the game its own HUD
+    bool aux = true;
     double world_x = 0, world_y = 0;   // world position of tile 0, 0 (kept between readings)
     bool world_ok = false;
 
@@ -1946,6 +1949,19 @@ struct Reader {
         }
     }
 
+    // Whether entry k of m_arrAbilities is on the page. active: the game's m_nActiveAbilities (0 or less when not read); usable:
+    // its AvailableCode is AA_Success; behavior: its eAbilityIconBehaviorHUD; evac_call: it is PlaceEvacZone (Call Skyranger)
+    static bool OnBar(int k, int active, bool usable, int behavior, bool evac_call) {
+        // past the bar's first m_nActiveAbilities: only Call Skyranger, which the game shows apart, and only while the zone can be
+        // called (read live: AA_AbilityUnavailable once the zone is down, and the top screen had no button while the page still
+        // offered it: montotech, 1.0.0)
+        if (active > 0 && k >= active) return evac_call && usable;
+        // the bar's first m_nActiveAbilities are exactly what the game draws, greyed ones included (read live: Overwatch, behavior 3,
+        // and a flashbang's Throw Grenade, behavior 5, out of action points during an evac: montotech, 1.0.0). Without the count:
+        // eAbilityIconBehavior_HideIfOtherAvailable / NeverShow etc. are left out when not available
+        if (active <= 0 && !usable && (behavior == 2 || behavior == 3 || behavior == 5)) return false;
+        return true;
+    }
     // What the ability bar shows: UITacticalHUD_AbilityContainer.m_arrAbilities (AvailableAction), in the bar's own order
     void Abilities(u64 pc, State& s) {
         const u64 pres = Obj(pc, "Pres");
@@ -1983,17 +1999,10 @@ struct Reader {
             const u64 e = data + u64(k) * elem;
             const u64 a = Current(I(e + ref.offset));
             if (!a) continue;
-            if (active > 0 && k >= active && Lower(NameOf(a, "m_TemplateName")) != "placeevaczone") continue;
-            // eAbilityIconBehavior_HideIfOtherAvailable / NeverShow etc.: the bar leaves these out when not available
             const std::string avail = code.ok ? Name(I(e + code.offset)) : "";
             const int behavior = beh.ok ? B(e + beh.offset) : 0;
             const bool ok = avail == "AA_Success";
-            // the bar's first m_nActiveAbilities are exactly what the game draws, greyed ones included (read live: Overwatch, behavior 3,
-            // and a flashbang's Throw Grenade, behavior 5, out of action points during an evac: montotech, 1.0.0); the filter only without the count
-            if (active <= 0 && !ok && (behavior == 2 || behavior == 3 || behavior == 5)) continue;
-            // Call Skyranger: the game's own button shows only while the zone can be called (read live: AA_AbilityUnavailable once
-            // the zone is down, and the top screen had no button while the page still offered it: montotech, 1.0.0)
-            if (!ok && active > 0 && k >= active) continue;
+            if (!OnBar(k, active, ok, behavior, Lower(NameOf(a, "m_TemplateName")) == "placeevaczone")) continue;
             const u64 t = Obj(a, "m_Template");
             Ability ab;
             ab.name = Upper(t ? Str(t, "LocFriendlyName") : "");
@@ -2548,7 +2557,7 @@ struct Reader {
         if (!can_write) return;
         bool want[NumGroups]{};
         const bool on_avenger = !shown.in_mission && shown.hq.ok;   // the Avenger page's own test ("avenger")
-        for (int g = 0; g < NumGroups; ++g) want[g] = (g < TacGroups ? shown.in_mission : on_avenger) && hide[g];
+        for (int g = 0; g < NumGroups; ++g) want[g] = aux && (g < TacGroups ? shown.in_mission : on_avenger) && hide[g];
         if (full || !Ptr(gfx_root) || DoName(gfx_root) != "_level0") FindRoot();
         for (auto& [o, h] : held) h.seen = false;
         int found = 0, hidden = 0;
@@ -3911,6 +3920,17 @@ void Step(void* p, const EdenDsmodHostApi* host, bool tick) {
     r->host = host;
     r->base = host->main_base;
     r->NewTick();
+    r->aux = !host->get_i64 || host->get_i64(host->userdata, "__aux_present", 1) != 0;
+    if (tick && !r->aux) {
+        // The second screen is gone (the module still ticks, for its actions): give back every HUD part held hidden, stop a steer
+        // in progress so no button is pressed for a page nobody sees, and skip the state reads until the screen is back
+        r->steer_request = 0;
+        r->et_armed = 0;
+        if (r->st.active) r->Finish("the second screen is gone");
+        if (!r->held.empty() || !r->pins.empty()) r->Immersive(false);
+        r->Publish();
+        return;
+    }
     if (tick) {
         const bool full = r->calls++ % RefreshEvery == 0;
         if (full) {

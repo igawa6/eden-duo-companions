@@ -2450,4 +2450,12 @@ dsmod_add_module(dsmod-xcom2-wotc EXCLUDE_FROM_ALL
 foreach(xcom_target IN ITEMS dsmod-xcom2 dsmod-xcom2-wotc)
     target_compile_options(${xcom_target} PRIVATE -Wall -Wextra -Werror)
 endforeach()
+if(BUILD_TESTING AND NOT ANDROID)
+    # the parts that need no running game: the font advance table against the package font, unit names, the ability bar filter
+    dsmod_add_test(dsmod-xcom2 KEEP_ASSERTS
+        SOURCES xcom2_test.cpp
+        COMPILE_OPTIONS -Wall -Wextra -Werror
+        COMPILE_DEFINITIONS XCOM_TITLE_ID=0x0100D0B00FB74001
+            XCOM2_FONT_BIN="${CMAKE_CURRENT_LIST_DIR}/../../packages/XCOM2Tactical/dualscreen/font/xcom_font.bin")
+endif()
 # --- end dsmod-xcom2 ---

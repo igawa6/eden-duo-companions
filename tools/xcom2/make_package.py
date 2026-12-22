@@ -453,8 +453,11 @@ def abilities():
         ABIL_SCROLLS.append({'id': sid, 'rect': r if lay is D else away(r), 'rect_alt': away(r) if lay is D else r,
                              'show_bind': 'in_mission', 'content_h': 1})   # never scrolls: it only clips the row
         x, y, w, h = r
-        for side, rect, flip, chev, cr in (('abil_lmore', [x - 8, y + 18, 72, h - 26], False, 'chev_l', [x - 14, y + h // 2 - 16, 36, 18]),
-                                           ('abil_rmore', [x + w - 64, y + 18, 72, h - 26], True, 'chev_r', [x + w - 22, y + h // 2 - 16, 36, 18])):
+        # the left fade starts inside the panel's border (the panel is at x 16, its line 2 px: 1.0.0's fade from x - 8 covered it, montotech)
+        # and below its cut top-left corner (about 16 px; a fade from the row's top covered the corner's diagonal, montotech); the left
+        # chevron is a single one inside the border, clear of the first tile (the three at x - 14 sat across the line, montotech)
+        for side, rect, flip, chev, cr in (('abil_lmore', [x - 5, y + 32, 69, h - 40], False, 'chev_l1', [x - 4, y + h // 2 - 16, 12, 18]),
+                                           ('abil_rmore', [x + w - 64, y + 18, 72, h - 26], True, 'chev_r1', [x + w - 10, y + h // 2 - 16, 12, 18])):
             for rr, src, tint, extra in ((rect, 'grad_h', '#F0081A20', {'flip_x': flip}), (cr, chev, CYAN, {})):
                 ws.append(dict({'type': 'image', 'rect': rr if lay is D else away(rr), 'rect_alt': away(rr) if lay is D else rr,
                                 'src': 'file:img/' + src + '.png', 'tint': tint, 'hide_bind': side, 'keep_min': 1,
@@ -1493,6 +1496,9 @@ def manifest_for(title, build, art):
         'soldier': {'kind': 'module', 'action': 'soldier', 'argument': '$payload'},
         'ability': {'kind': 'module', 'action': 'ability', 'argument': '$payload'},
         'target': {'kind': 'module', 'action': 'target', 'argument': '$payload'},   # a head in the target row (0.4.13: 0.4.12 forgot it)
+        # a swipe on the ability row pages it (the module's OnAction; 1.0.0 named these on the row and not here: the runtime dropped every swipe)
+        'abil_next': {'kind': 'module', 'action': 'abil_next', 'argument': 0},
+        'abil_prev': {'kind': 'module', 'action': 'abil_prev', 'argument': 0},
         # END TURN: the module arms it on the first tap and presses Minus (press_Minus) on the second
         'end_turn': {'kind': 'module', 'action': 'end_turn', 'argument': 0},
         # the module publishes what the presets store (xcom_module.cpp, Settings): the switches as they are, plus the preset's mask
@@ -1575,10 +1581,12 @@ def artwork(art_dir):
 
 
 def check(manifest, art):
-    """Every picture resolves; no rect is empty; nothing small; what is on a canvas stays on it; every tap has its action"""
+    """Every picture resolves; no rect is empty; nothing small; what is on a canvas stays on it; every tap and swipe has its action"""
     for page in manifest['pages']:
         for w in page['widgets']:   # 0.4.12's head taps named an action the manifest lacked: the runtime dropped every one
-            assert not w.get('on_tap') or w['on_tap'] in manifest['actions'], f"{page['id']}: no action '{w['on_tap']}'"
+            for k, v in w.items():   # every gesture, not taps only (1.0.0's ability row swipes named actions the manifest lacked)
+                if k.startswith('on_') and isinstance(v, str):
+                    assert v in manifest['actions'], f"{page['id']}: {k} names no action '{v}'"
     for page in manifest['pages']:
         for w in page['widgets']:
             if 'src' in w and w['src'][5:] not in art: raise SystemExit(f'{page["id"]}: {w["src"]} missing')

@@ -172,7 +172,9 @@
   "file:img/btn.png": "file:img/btn.png",
   "file:img/btn_line.png": "file:img/btn_line.png",
   "file:img/chev_l.png": "file:img/chev_l.png",
+  "file:img/chev_l1.png": "file:img/chev_l1.png",
   "file:img/chev_r.png": "file:img/chev_r.png",
+  "file:img/chev_r1.png": "file:img/chev_r1.png",
   "file:img/chk_fill.png": "file:img/chk_fill.png",
   "file:img/chk_line.png": "file:img/chk_line.png",
   "file:img/chk_mark.png": "file:img/chk_mark.png",
@@ -324,6 +326,16 @@
    "kind": "module",
    "action": "target",
    "argument": "$payload"
+  },
+  "abil_next": {
+   "kind": "module",
+   "action": "abil_next",
+   "argument": 0
+  },
+  "abil_prev": {
+   "kind": "module",
+   "action": "abil_prev",
+   "argument": 0
   },
   "end_turn": {
    "kind": "module",
@@ -9138,16 +9150,16 @@
     {
      "type": "image",
      "rect": [
-      16,
-      772,
-      72,
-      172
+      19,
+      786,
+      69,
+      158
      ],
      "rect_alt": [
       -8000,
       -8000,
-      72,
-      172
+      69,
+      158
      ],
      "src": "file:img/grad_h.png",
      "tint": "#F0081A20",
@@ -9159,18 +9171,18 @@
     {
      "type": "image",
      "rect": [
-      10,
+      20,
       837,
-      36,
+      12,
       18
      ],
      "rect_alt": [
       -8000,
       -8000,
-      36,
+      12,
       18
      ],
-     "src": "file:img/chev_l.png",
+     "src": "file:img/chev_l1.png",
      "tint": "#FF5ED3E6",
      "hide_bind": "abil_lmore",
      "keep_min": 1,
@@ -9200,18 +9212,18 @@
     {
      "type": "image",
      "rect": [
-      1058,
+      1070,
       837,
-      36,
+      12,
       18
      ],
      "rect_alt": [
       -8000,
       -8000,
-      36,
+      12,
       18
      ],
-     "src": "file:img/chev_r.png",
+     "src": "file:img/chev_r1.png",
      "tint": "#FF5ED3E6",
      "hide_bind": "abil_rmore",
      "keep_min": 1,
@@ -9222,14 +9234,14 @@
      "rect": [
       -8000,
       -8000,
-      72,
-      184
+      69,
+      170
      ],
      "rect_alt": [
-      16,
-      876,
-      72,
-      184
+      19,
+      890,
+      69,
+      170
      ],
      "src": "file:img/grad_h.png",
      "tint": "#F0081A20",
@@ -9243,16 +9255,16 @@
      "rect": [
       -8000,
       -8000,
-      36,
+      12,
       18
      ],
      "rect_alt": [
-      10,
+      20,
       947,
-      36,
+      12,
       18
      ],
-     "src": "file:img/chev_l.png",
+     "src": "file:img/chev_l1.png",
      "tint": "#FF5ED3E6",
      "hide_bind": "abil_lmore",
      "keep_min": 1,
@@ -9284,16 +9296,16 @@
      "rect": [
       -8000,
       -8000,
-      36,
+      12,
       18
      ],
      "rect_alt": [
-      1026,
+      1038,
       947,
-      36,
+      12,
       18
      ],
-     "src": "file:img/chev_r.png",
+     "src": "file:img/chev_r1.png",
      "tint": "#FF5ED3E6",
      "hide_bind": "abil_rmore",
      "keep_min": 1,
