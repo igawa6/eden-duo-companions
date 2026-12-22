@@ -122,12 +122,20 @@ template<class Host>
 bool ReadOwner(const Host& h, Owner& out) {
     if (!h.get_heap_begin) return false;
     const u64 heap = h.get_heap_begin(h.userdata);
-    std::array<u8, 42> b{};
-    if (!heap || !Stable(h, heap + kOwnerOffset, b.data(), b.size())) return false;
-    out.ids = U32(b.data());
-    out.game = b[4];
-    std::copy_n(b.data() + 16, 26, out.name.begin());
-    return out.game == sw_variant::kActive.save_game_version && NormalizeName(out.name);
+    const auto at = [&](u64 base) {
+        std::array<u8, 42> b{};
+        if (!base || !Stable(h, base + kOwnerOffset, b.data(), b.size())) return false;
+        out = {};
+        out.ids = U32(b.data());
+        out.game = b[4];
+        std::copy_n(b.data() + 16, 26, out.name.begin());
+        return out.game == sw_variant::kActive.save_game_version && NormalizeName(out.name);
+    };
+    // The save objects' real base on this host first (sw_reader.h ResolveSaveBase).
+    u64 slot{}, gd{};
+    if (MainSlot(h, h.main_base + sw_variant::kMain.game_data_slot, slot) && Pointer(h, slot, gd) &&
+        gd - 0x45021770 != heap && at(gd - 0x45021770)) return true;
+    return at(heap);
 }
 
 template<class Host>
