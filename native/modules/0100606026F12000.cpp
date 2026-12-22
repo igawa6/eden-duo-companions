@@ -580,7 +580,10 @@ struct Instance {
     EdenDsmodHostApi host{};
     ffr::Reader reader;
     bool reader_ok = false;
+    bool build_ok = false;          // the game version is the supported one: a reader that is not ready yet is tried again
     std::string reader_why;
+    uint64_t reader_since_ms = 0;   // the first try
+    bool reader_warned = false;
     Assets assets;
     std::mutex state_mu;
     ffr::GameState state;  // latest, read on the tick thread
@@ -778,17 +781,35 @@ EdenDsmodBool SupportsBuild(const char* b) {
     return BuildIdMatches(b) ? EDEN_DSMOD_TRUE : EDEN_DSMOD_FALSE;
 }
 
+// Eden Duo creates the module before the game's first instruction, when the engine's name pool and object array are still empty
+// (Peanuts Native, at the first presented frame). So the start-up check is made again with each full read until the engine is up.
+constexpr uint64_t kReaderWarnMs = 60000;
+void StartReader(Instance* in, const EdenDsmodHostApi* host) {
+    if (in->reader_ok || !in->build_ok) return;
+    const uint64_t now = NowMs();
+    if (!in->reader_since_ms) in->reader_since_ms = now;
+    in->reader_ok = in->reader.Init(host, kBuildHex, in->reader_why);  // (the reader's table is keyed by the first 16 digits)
+    if (in->reader_ok) {
+        Log(host, EDEN_DSMOD_LOG_INFO, "reader ready");
+    } else if (!in->reader_warned && now - in->reader_since_ms >= kReaderWarnMs) {
+        in->reader_warned = true;
+        Log(host, EDEN_DSMOD_LOG_WARNING, "reader: " + in->reader_why + " (still trying)");
+    }
+}
+
 void* Create(const EdenDsmodHostApi* host, const char*) {
     auto* in = new Instance();
     in->host = *host;
     char full[65] = {};
     for (int i = 0; i < 32; ++i) std::snprintf(full + 2 * i, 3, "%02X", host->build_id[i]);
-    if (BuildIdMatches(full)) {
-        in->reader_ok = in->reader.Init(host, full, in->reader_why);  // (the reader's table is keyed by the first 16 digits)
+    in->build_ok = BuildIdMatches(full);
+    if (in->build_ok) {
+        StartReader(in, host);
+        if (!in->reader_ok) Log(host, EDEN_DSMOD_LOG_INFO, "reader: waiting for the game to start");
     } else {
         in->reader_why = "unsupported build";
+        Log(host, EDEN_DSMOD_LOG_WARNING, "reader: " + in->reader_why);
     }
-    Log(host, in->reader_ok ? EDEN_DSMOD_LOG_INFO : EDEN_DSMOD_LOG_WARNING, in->reader_ok ? "reader ready" : "reader: " + in->reader_why);
     return in;
 }
 
@@ -1559,8 +1580,9 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
     ++in->ticks;
     if (in->ticks % 6 == 1) {  // a full read ~10 times a second
         ffr::GameState s;
+        StartReader(in, host);
         if (in->reader_ok) in->reader.Update(host, s);
-        else s.status = "Unsupported game version";
+        else s.status = in->build_ok ? "waiting for the game" : "Unsupported game version";
         if (s.save_ok) UpdateHeader(in, host, std::time(nullptr), s);  // (the header's device block, in a battle too)
         ffr::TalkState talk;
         if (in->reader_ok && s.in_game) in->reader.ReadTalk(host, talk, !s.in_battle);  // (also in a battle, without the object rescan: the log keeps its lines)

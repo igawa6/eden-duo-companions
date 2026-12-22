@@ -760,7 +760,8 @@ private:
 
 class Reader {
 public:
-    // Per-build roots; false when this build is unknown or the roots do not validate.
+    // Per-build roots; false when this build is unknown or the roots do not validate. They are empty until the game has started
+    // its engine, and a host may create the module before that (Eden Duo does): call it again until it is true.
     bool Init(const EdenDsmodHostApi* host, const char* build_hex, std::string& why);
     void Update(const EdenDsmodHostApi* host, GameState& out);
     // Between full updates in a battle: re-read only HP/MP of the units Update found (a few small reads).

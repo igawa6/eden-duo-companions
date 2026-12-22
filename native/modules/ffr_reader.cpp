@@ -189,7 +189,11 @@ bool Reader::Init(const EdenDsmodHostApi* host, const char* build_hex, std::stri
     if (!r) { why = "unsupported build"; return false; }
     blocks_ = main_ + r->name_blocks;
     objarr_ = main_ + r->object_array;
-    if (Name(0) != "None") { why = "name pool did not validate"; return false; }
+    if (Name(0) != "None") {
+        names_.clear();  // (Name keeps what it read, a miss too: a later try must read the pool again)
+        why = "name pool did not validate";
+        return false;
+    }
     const int32_t mx = g_.Get<int32_t>(objarr_ + 16), num = g_.Get<int32_t>(objarr_ + 20);
     if (mx < 0x10000 || num <= 1000 || num > mx) { why = "object array did not validate"; return false; }
     return true;
