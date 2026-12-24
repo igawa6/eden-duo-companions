@@ -24,6 +24,10 @@ if not (gen / 'map_recipes.json').exists():
     subprocess.run([sys.executable, str(HERE / 'map_gen_af.py'), str(gen), 'module'], check=True)
 s = json.loads((gen / 'snippet.json').read_text())
 recipes = json.loads((gen / 'map_recipes.json').read_text())
+# Cached fog recipes from an older generator must match the current map background too.
+for name in recipes:
+    if name.startswith('P5RFOG'):
+        recipes[name] = recipes[name].replace('FF100C0E', 'FF000000')
 
 tf = dst / RECIPE_FILE
 table = Table.load(tf.read_text()) if tf.exists() else Table()

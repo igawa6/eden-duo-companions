@@ -12,23 +12,24 @@
 namespace p5r_module {
 
 // Field only: map variant, the native map + marker, overlay (fog/parts/POIs/radar), player icon.
-void Reader::SampleMap(Snapshot& out, u64 field_context) const {
+void Reader::SampleMap(Snapshot& out, u64 field_context, bool details) const {
     out.field_variant_ready = ReadAt(field_context, 0x1fa, out.field_variant);
     out.map_ready =
         out.battle.state_known && !out.battle.active &&
         p5r_map::Sample([&](u64 at, void* dst, size_t size) { return ReadBytes(at, dst, size); },
-                        host.main_base, field_context, out.map);
+                        host.main_base, field_context, task_walk, out.map);
     if (out.map_ready) {
         const u64 asset = (u64{out.map.asset_major} << 32) | (u64{out.map.asset_minor} << 16) |
                           static_cast<u64>(out.map.layer);
         out.map_ready = std::binary_search(p5r_map::SupportedAssets.begin(),
                                            p5r_map::SupportedAssets.end(), asset);
     }
-    if (out.map_ready)
-        out.overlay_ready = p5r_map_overlay::Sample(
-            [&](u64 at, void* dst, size_t size) { return ReadBytes(at, dst, size); },
-            host.main_base, host.main_size, field_context, out.map.context, out.map.field_major,
-            out.overlay);
+    if (!out.map_ready || !details)
+        return;
+    out.overlay_ready = p5r_map_overlay::Sample(
+        [&](u64 at, void* dst, size_t size) { return ReadBytes(at, dst, size); },
+        host.main_base, host.main_size, field_context, out.map.context, out.map.field_major,
+        out.overlay);
 #ifdef P5R_MAP_TRACE
     if (host.log && out.map.context) {
         int trace_poi28 = -1;
@@ -59,7 +60,7 @@ void Reader::SampleMap(Snapshot& out, u64 field_context) const {
     }
 #endif
     // The rotated player triangle follows the same native draw gate as the marker (C36F4C).
-    if (out.map_ready && out.map.marker_valid)
+    if (out.map.marker_valid)
         out.player_rotation_ready = p5r_map_overlay::PlayerRotation(
             [&](u64 at, void* dst, size_t size) { return ReadBytes(at, dst, size); }, field_context,
             out.player_rotation);

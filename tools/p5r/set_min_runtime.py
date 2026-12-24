@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""set_min_runtime.py <pkg dir> -- write "min_runtime" (p5style.MIN_RUNTIME) into package.json and
-dualscreen/manifest.json. Runtimes >= 11 show a built-in "update Eden" page instead of loading a
-package whose min_runtime is newer than they are; older runtimes ignore the key."""
+"""set_min_runtime.py <pkg dir> -- sync the manifest's min_runtime to package.json, with
+p5style.MIN_RUNTIME as the base minimum. Runtimes >= 11 show a built-in "update Eden" page
+for packages that require a newer runtime."""
 import json
 import os
 import sys
@@ -12,11 +12,13 @@ os.environ.setdefault('ASSET_MODE', 'png')
 from p5style import MIN_RUNTIME  # noqa: E402
 
 pkg = Path(sys.argv[1])
-value = int(sys.argv[2]) if len(sys.argv) > 2 else MIN_RUNTIME  # override: gating tests only
 mp = pkg / 'dualscreen/manifest.json'
-m = json.loads(mp.read_text())
+m = json.loads(mp.read_text(encoding='utf-8'))
+value = max(MIN_RUNTIME, m.get('min_runtime', 0))
+if len(sys.argv) > 2:  # override: gating tests only
+    value = int(sys.argv[2])
 m['min_runtime'] = value
-mp.write_text(json.dumps(m, ensure_ascii=False, separators=(',', ':')) + '\n')
+mp.write_text(json.dumps(m, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
 pp = pkg / 'package.json'
 meta = json.loads(pp.read_text())
 meta['min_runtime'] = value

@@ -18,7 +18,7 @@ This repository holds the companion source code, packages, documentation and scr
 
 | No | Game | Title ID | Patch Version | Download | Contributor/<br>Supporter |
 |---:|------|----------|---------------|----------|:---------:|
-| 1 | [Persona 5 Royal](#persona-5-royal) | `01005CA01580E000` | 1.0.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/persona5royal-1.1.1) | 🥇<br><a href="https://www.reddit.com/user/gymgooner123"><img src="https://img.shields.io/badge/gymgooner123-FF4500?style=flat-square&logo=reddit&logoColor=white" style="vertical-align: middle;" alt="gymgooner123"></a> |
+| 1 | [Persona 5 Royal](#persona-5-royal) | `01005CA01580E000` | 1.0.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/persona5royal-1.1.2) | 🥇<br><a href="https://www.reddit.com/user/gymgooner123"><img src="https://img.shields.io/badge/gymgooner123-FF4500?style=flat-square&logo=reddit&logoColor=white" style="vertical-align: middle;" alt="gymgooner123"></a> |
 | 2 | [Metroid Dread](#metroid-dread) | `010093801237C000` | 2.1.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/metroid-dread-1.0.1) | |
 | 3 | [The Legend of Zelda: Link's Awakening](#the-legend-of-zelda-links-awakening) | `01006BB00C6F0000` | 1.0.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/links-awakening-1.0.1) | |
 | 4 | [Mario Kart 8 Deluxe](#mario-kart-8-deluxe) (also with CTGP-DX v1.1.1) | `0100152000022000` | 4.0.1, 4.0.0, 3.0.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/mario-kart-8-deluxe-1.0.3) | |
@@ -113,13 +113,14 @@ Installing a newer version of a companion replaces the older one.
 <details>
 <summary>Screenshots and details</summary>
 
-`01005CA01580E000` · game version 1.0.2 · companion 1.1.1
+`01005CA01580E000` · game version 1.0.2 · companion 1.1.2
 
 | Field | Menu | Battle |
 |:---:|:---:|:---:|
 | <img src="screenshots/persona5royal/field.png" width="300" alt="Persona 5 Royal: Field"> | <img src="screenshots/persona5royal/menu.png" width="300" alt="Persona 5 Royal: Menu"> | <img src="screenshots/persona5royal/battle.png" width="300" alt="Persona 5 Royal: Battle"> |
 
-Follow your position on the area map, browse the native-style camp menu, and keep enemy and party information visible during battle.
+Follow your position on the area map, browse the native-style camp menu, see the best action for
+the current in-game date, and keep enemy and party information visible during battle.
 
 A full bottom-screen version of the game's own start menu, with live data:
 
@@ -128,6 +129,9 @@ A full bottom-screen version of the game's own start menu, with live data:
   - Stats include baton pass and down shot.
 - **Use items, change equipment and change Persona from the touch screen.** Changes apply instantly by writing the same values the game's own menu writes. Items and skills the game would refuse are greyed out. Anything that is not reproduced exactly, or any request made while the camp menu is already open, is carried out by driving the native menu with button presses.
 - **Calendar.** Browse months with L/R and tap any day for its plans. Past days show the game's Daily Log.
+- **Guide.** Opens by default during exploration and story scenes. Tap GUIDE from any live page
+  to see day and night recommendations for the in-game date. Thanks to Alyookid for writing the
+  original [Persona 5 Royal perfect-schedule guide on Steam Community](https://steamcommunity.com/sharedfiles/filedetails/?id=2877808380).
 - **Battle.** Choose TACTICAL (enemy grid, selected enemy's details and affinities as in Analyze, party status) or FOLLOW, a lighter view that follows the action.
 - **Field.** Area map with your position, date, time of day and money.
 - **Dialogue.** Only choices are shown, as large buttons; tapping one selects it.

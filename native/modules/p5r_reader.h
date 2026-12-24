@@ -154,8 +154,13 @@ inline const p5r_persona::Snapshot& NoPersona() {
     static const p5r_persona::Snapshot empty{};
     return empty;
 }
+struct GameDate {
+    bool ready{};
+    u8 month{}, day{}, weekday{}, phase{};
+    bool operator==(const GameDate&) const = default;
+};
 struct Snapshot {
-    bool ready{}, date_ready{};
+    bool ready{}, save_observed{};
     bool dialogue{}, menu{}, map_ready{}, field_variant_ready{};
     u8 field_variant{};
     p5r_map::Map map;
@@ -175,7 +180,7 @@ struct Snapshot {
     s32 scene{-1};
     u16 field_major{}, field_minor{}, at_dungeon{};
     u32 money{};
-    std::string date;
+    GameDate date;
     std::array<Member, PartySize> party{};
     Roster roster;  // 7E3970 list (SKILL / ITEM)
     Roster eroster; // 7E3BB0 list (STATS / EQUIP)
@@ -270,6 +275,7 @@ public:
         PageField = 20,
         PageBattle = 21,
         PageSocial = 22,
+        PageGuide = 23,
         PageAll = 99 // diagnostics/tests: every list published (the pre-0.8 behaviour)
     };
 
@@ -603,8 +609,9 @@ private:
     bool ReadSnapshot(Snapshot& out) const;
     bool Field(u64& context, u16& field_major, u16& field_minor, u16& at_dungeon) const;
     u64 FindTask(std::string_view wanted, u64 target = 0) const;
-    void ReadDate(Snapshot& out) const;
-    void Publish(const Snapshot& out) const;
+    GameDate ReadDate() const;
+    bool UpdateGuideSession(const Snapshot& out, std::string_view page);
+    void Publish(const Snapshot& out, bool recover_guide, bool guide_visible) const;
     // ---- party members and the camp rosters (p5r_reader_party.cpp) ----
     bool ReadMember(u16 id, Member& member) const;
     std::optional<bool> GameFlag(u32 flag) const;
@@ -658,7 +665,7 @@ private:
     const p5r_inventory::Member* BattleStats(u16 id) const;
     void PublishBattle2(const Snapshot& out, bool battle_ready, const std::string& hero) const;
     // ---- field map and overlay (p5r_reader_map.cpp) ----
-    void SampleMap(Snapshot& out, u64 field_context) const;
+    void SampleMap(Snapshot& out, u64 field_context, bool details) const;
     void PublishOverlay(bool ready, const p5r_map_overlay::Frame& o) const;
     void PublishMap(const Snapshot& out, bool map_ready) const;
     // ---- dialogue and choices (p5r_reader_dialogue.cpp) ----
@@ -849,6 +856,10 @@ private:
     bool direct_enabled{true}; // p5r_direct_writes (default ON)
     bool last_direct{};        // the last finished action was a direct write
     int ui_page{PageNone}, last_mode{-1};
+    bool save_loaded{}, guide_entry_pending{};
+    GameDate guide_date;
+    std::string live_date_label, guide_date_label;
+    bool opening_map{};
     bool ui_reopen{};
     unsigned drive_quiet{DriveResultShown};
     bool last_choice{};
