@@ -80,6 +80,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 60 | [Sea of Stars](#sea-of-stars) | `01008C0016544000` | 3.0.60151a | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/sea-of-stars-1.0.0) | ⭐<br><a href="https://github.com/SeverusQT"><img src="https://img.shields.io/badge/SeverusQT-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="SeverusQT"></a> |
 | 61 | [The Witcher 3: Wild Hunt](#the-witcher-3-wild-hunt) | `0100E67012924000` | 4.04b | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/the-witcher-3-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
 | 62 | [DRAGON QUEST XI S: Echoes of an Elusive Age - Definitive Edition](#dragon-quest-xi-s-echoes-of-an-elusive-age-definitive-edition) | `01006C300E9F0000` | 1.0.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-xi-s-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
+| 63 | [Donkey Kong Country: Tropical Freeze](#donkey-kong-country-tropical-freeze) | `0100C1F0051B6000` | 1.0.2 (v131072) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/donkey-kong-country-tropical-freeze-1.0.0) | ⭐<br><a href="https://github.com/Sauce4117"><img src="https://img.shields.io/badge/Sauce4117-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Sauce4117"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1926,6 +1927,33 @@ The map of the area the hero is in on the bottom screen, the same picture the ga
 
 The companion ships no game art or text: the map pictures are read from your own copy of the game, and the arrow is its own. For that reason there are no screenshots here. Font: Exo 2 (SIL OFL 1.1).
 Contributed by [mrsnicoleahall](https://github.com/mrsnicoleahall). Code: GPL-3.0-or-later. [Build and test](packages/DragonQuestXIS/README.md)
+
+</details>
+
+---
+
+<a id="donkey-kong-country-tropical-freeze"></a>
+
+## Donkey Kong Country: Tropical Freeze
+
+<details>
+<summary>Details</summary>
+
+`0100C1F0051B6000` · Base `v0` (`0E7A480A50A0D3DD`) and Update `v131072` (`F48BD40D89B529C1`) · companion 1.0.0 · runtime 18 · Android `arm64-v8a`
+
+| Level | Live Tracker | World |
+|:---:|:---:|:---:|
+| <img src="screenshots/donkey-kong-country-tropical-freeze/level.png" width="300" alt="Donkey Kong Country: Tropical Freeze: Level"> | <img src="screenshots/donkey-kong-country-tropical-freeze/tracker.png" width="300" alt="Donkey Kong Country: Tropical Freeze: Live Tracker"> | <img src="screenshots/donkey-kong-country-tropical-freeze/world.png" width="300" alt="Donkey Kong Country: Tropical Freeze: World"> |
+
+Companion rendered in the game's own style using textures and fonts decoded at runtime from the player's own `UI/UIPak.pak` RomFS.
+
+- **Level & Live Progress Tracker.** Large Normal and Hard Mode (Blue) K-O-N-G letter tiles, Puzzle Pieces, compact Secret Exits & Bonus Rooms cards, optional Time Attack medal targets, and an interactive `FIT` / `FOLLOW` (2.5x zoom) timeline with a live DK barrel cursor, collectible pins, optional position percentages, and selectable `DIRECT` / `DOGLEG` connector lines.
+- **World Tab.** Campaign summary strip (Completion %, K-O-N-G, Puzzle Pieces out of 343, optional Time Attack) plus vertical tabs for W1 Lost Mangroves through W7 Secret Seclusion and a scrollable stage list.
+- **Settings & Cheats.** Configurable visibility for locked levels, Time Attack targets, tracker percentages, and connector lines. Includes an opt-in Cheats tab (all toggles default Off: Infinite Hearts, Red Balloons, Banana Coins, Underwater Air, Vehicle Shield, Banana Juice). Note: All cheats are off by default; enabling cheats writes into the running game, and modified Banana Coin or Red Balloon counts can persist into your save file, so please keep a backup of your save before enabling them.
+- **Compatibility.** Supports Base `v0` and Update `v131072`. Read-only by default; tested on Eden Duo and Peanuts Native (Android `arm64-v8a`); ships Android `arm64-v8a` only.
+
+The companion ships no game art or text: icons, parchment, title logo, and fonts come from your own game at runtime.
+Contributed by [Sauce4117](https://github.com/Sauce4117). Code: GPL-3.0-or-later. [Build and test](packages/DonkeyKongCountryTropicalFreeze/README.md)
 
 </details>
 
