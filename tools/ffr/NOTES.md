@@ -335,6 +335,9 @@ name pool from startup: `Sound.UI.Cursor`, `Sound.UI.Cancel`, `Sound.UI.Error`, 
   when it lies on any capture the minimap draws (OnDrawnMap; each covers a square of side max(bw, bh)). The interiors' entries
   sit far away (x about 57000 and 107000) and stay out. In battle, an esper the party summons comes in as an enemy unit with a
   vision's id (10000 to 13999) and no owner among the units; it is the party's and stays off the Enemies view.
+- Companion 1.0.12 (the start): Eden Duo creates the module in `System::Load`, before the game's first instruction, so the name pool
+  (main+0x7c54978) and the object array still read 0; Peanuts Native creates it at the first presented frame. The reader's start-up check
+  is made again with each full read (StartReader). `Name` keeps a miss, so a failed check drops the names it read.
 - Companion 1.0.11 (the map's spoilers): the treasure boxes' table is DataTable type 104, `MAP_GIMMICK_TREASURE_BOX_DATA`
   (238 rows on 1.0.1; RowStruct fields ID +8, mapId +0xc, ItemId +0x10, ItemNum +0x14, Money +0x18, IsTrap +0x1c, battleGroupId
   +0x20, battleFinishEventId +0x24), its row names the level that places the box. The save keeps a map's boxes once the player

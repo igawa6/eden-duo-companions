@@ -92,7 +92,7 @@
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
 # LA_VERSION, MK8D_VERSION, WONDER_VERSION, LP_VERSION, LP_PEARL_VERSION, CTR_VERSION, DQ3_VERSION,
 # CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.2
-# FFR_VERSION to 1.0.11, TOTK_VERSION to 1.0.1, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.2, MLB_VERSION to 1.0.1, MPR_VERSION to 1.0.1, XC3_VERSION to 1.0.1, FF6_VERSION to 1.0.2, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0, KFL_VERSION to 1.0.0, SZ_VERSION to 1.0.0, FF1_VERSION to FF5_VERSION to 1.0.0, CROSSWORLDS_VERSION to 1.0.0, DQB1_VERSION to 1.1.0, DQB2_VERSION to 1.0.0, DDV_VERSION to 1.1.0, SOS_VERSION to 1.0.0, W3_VERSION to 1.0.0, DQ11_VERSION to 1.0.0 and DKCTF_VERSION to 1.0.0.
+# FFR_VERSION to 1.0.12, TOTK_VERSION to 1.0.1, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.2, MLB_VERSION to 1.0.1, MPR_VERSION to 1.0.1, XC3_VERSION to 1.0.1, FF6_VERSION to 1.0.2, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0, KFL_VERSION to 1.0.0, SZ_VERSION to 1.0.0, FF1_VERSION to FF5_VERSION to 1.0.0, CROSSWORLDS_VERSION to 1.0.0, DQB1_VERSION to 1.1.0, DQB2_VERSION to 1.0.0, DDV_VERSION to 1.1.0, SOS_VERSION to 1.0.0, W3_VERSION to 1.0.0, DQ11_VERSION to 1.0.0 and DKCTF_VERSION to 1.0.0.
 # GAMES selects which archives to build (default: "p5r dread la mk8d wonder acnh fe3h isaac
 # lp lp-pearl ctr dq3 ce p3p"); only the selected
 # games' modules are required.
@@ -365,7 +365,7 @@ if want echoes; then
 fi
 if want ffr; then
   # Update 1.0.1; other builds are refused.
-  pkg FinalFantasyResonance FinalFantasyResonance "${FFR_VERSION:-1.0.11}" --min-runtime 25 \
+  pkg FinalFantasyResonance FinalFantasyResonance "${FFR_VERSION:-1.0.12}" --min-runtime 25 \
     --module "linux-x86_64=$FFR_LINUX_SO" --module "android-arm64-v8a=$FFR_ANDROID_SO" \
     --build-id 84E182F72EE1DA4F477804BD05B54C1500000000000000000000000000000000
 fi

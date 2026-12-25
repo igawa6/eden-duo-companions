@@ -94,7 +94,100 @@ void Battle(Instance& in, bool won) {
 }  // namespace
 
 
+// ---- The start-up ----
+// A host may create the module before the game's first instruction (Eden Duo): the engine's name pool and object array are empty
+// then, and the reader has to come up by itself once they are filled.
+namespace {
+struct BootHost {
+    EdenDsmodHostApi api{};
+    std::map<uint64_t, uint8_t> mem;  // main's data as it stands: bytes never written read as 0
+    std::vector<std::string> logs;
+
+    BootHost() {
+        api.userdata = this;
+        api.main_base = 0x80000000;
+        for (int i = 0; i < 16; ++i) api.build_id[i] = uint8_t(std::stoul(std::string(kBuildHex + 2 * i, 2), nullptr, 16));
+        api.publish_i64 = [](void*, const char*, int64_t) {};
+        api.publish_f64 = [](void*, const char*, double) {};
+        api.publish_text = [](void*, const char*, const char*) {};
+        api.get_f64 = [](void*, const char*, double fallback) { return fallback; };
+        api.get_i64 = [](void*, const char*, int64_t fallback) { return fallback; };
+        api.log = [](void* p, uint32_t, const char* m) { static_cast<BootHost*>(p)->logs.push_back(m); };
+        api.read_memory = [](void* p, uint64_t at, void* out, size_t n) -> EdenDsmodBool {
+            const auto& m = static_cast<BootHost*>(p)->mem;
+            for (size_t i = 0; i < n; ++i) {
+                const auto it = m.find(at + i);
+                static_cast<uint8_t*>(out)[i] = it == m.end() ? 0 : it->second;
+            }
+            return EDEN_DSMOD_TRUE;
+        };
+    }
+    void Put(uint64_t at, uint64_t v, int n) {
+        for (int i = 0; i < n; ++i) mem[at + uint64_t(i)] = uint8_t(v >> (8 * i));
+    }
+    void FillNames() {
+        constexpr uint64_t kPool = 0x90000000;
+        Put(api.main_base + 0x7c54978, kPool, 8);
+        Put(kPool, 4 << 6, 2);
+        for (int i = 0; i < 4; ++i) Put(kPool + 2 + uint64_t(i), uint8_t("None"[i]), 1);
+    }
+    void FillObjects() {
+        Put(api.main_base + 0x7c8e6a0 + 16, 0x10000, 4);
+        Put(api.main_base + 0x7c8e6a0 + 20, 1001, 4);
+    }
+    void FullRead(Instance* in) {  // up to and with the next full read
+        do Sample(in, &api);
+        while (in->ticks % 6 != 1);
+    }
+    long Logged(const char* m) const { return std::count(logs.begin(), logs.end(), std::string("ffr: ") + m); }
+};
+
+void StartChecks() {
+    {  // created before the game runs: not ready, not "unsupported", and ready once the engine is up
+        BootHost h;
+        auto* in = static_cast<Instance*>(Create(&h.api, "{}"));
+        assert(!in->reader_ok && in->build_ok);
+        h.FullRead(in);
+        assert(!in->reader_ok && in->state.status == "waiting for the game");
+        h.FillNames();  // the names come first, the objects later
+        h.FullRead(in);
+        assert(!in->reader_ok && in->reader_why == "object array did not validate");
+        h.FillObjects();
+        h.FullRead(in);
+        assert(in->reader_ok && in->reader.Name(0) == "None");
+        h.FullRead(in);
+        assert(h.Logged("reader ready") == 1 && h.Logged("reader: waiting for the game to start") == 1);
+        Destroy(in);
+    }
+    {  // created once the game runs (Peanuts Native): ready at once
+        BootHost h;
+        h.FillNames(), h.FillObjects();
+        auto* in = static_cast<Instance*>(Create(&h.api, "{}"));
+        assert(in->reader_ok && h.Logged("reader ready") == 1 && h.logs.size() == 1);
+        Destroy(in);
+    }
+    {  // the check never passes: said once in the log after a while, and still tried
+        BootHost h;
+        auto* in = static_cast<Instance*>(Create(&h.api, "{}"));
+        in->reader_since_ms = NowMs() - kReaderWarnMs;
+        h.FullRead(in), h.FullRead(in);
+        assert(h.Logged("reader: name pool did not validate (still trying)") == 1);
+        Destroy(in);
+    }
+    {  // another game version stays refused, whatever its memory holds
+        BootHost h;
+        h.api.build_id[0] ^= 1;
+        h.FillNames(), h.FillObjects();
+        auto* in = static_cast<Instance*>(Create(&h.api, "{}"));
+        h.FullRead(in);
+        assert(!in->reader_ok && in->state.status == "Unsupported game version");
+        Destroy(in);
+    }
+}
+} // namespace
+
 void SessionChecks() {
+    StartChecks();
     ffr::UiState field_ui;
     field_ui.valid = true;
     assert(field_ui.Quiet() && field_ui.Free());
