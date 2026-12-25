@@ -1,0 +1,78 @@
+// DRAGON QUEST XI S: what can be picked up on each area picture, pinned from the game's levels and item tables
+// (dq11_pickups.inc: numbers only). The items' names are read at run time from the player's own game files.
+#pragma once
+
+#include <cstdint>
+#include <span>
+#include <string>
+#include <vector>
+
+#include "dq11_pak.h"
+
+namespace dq11 {
+
+enum Kind : u8 { kChest, kSparkle, kGather, kPot, kBook, kService, kTravel, kKinds };
+
+struct ItemPin {
+    int item; ///< index into kItemNameAt, -1: none
+    int count;
+};
+struct PickupPin {
+    u8 kind;
+    int x, y, z; ///< world units
+    int gold;
+    ItemPin items[3]; ///< a gathering spot has up to three
+    bool monster;     ///< a chest that is a monster in disguise
+    int place = -1;   ///< kService and kTravel: index into kPlaces
+    int level[2] = {-1, -1}; ///< pickups: the level(s) that hold it, into kLevels
+    const char* flag = nullptr; ///< pickups: the game's save flag for having it; copies for other parts of the story share one
+};
+/// What the game's own map marks: the name and its icon in kUi (dq11_ui.h).
+struct PlaceInfo {
+    const char *name, *picture;
+};
+inline constexpr PlaceInfo kPlaces[] = {
+    {"Weapon shop", "weapon"}, {"Armour shop", "armour"}, {"Item shop", "items"}, {"Inn", "inn"}, {"A bed to rest in", "inn"},
+    {"Church", "church"}, {"Goddess statue", "church"}, {"Bank", "bank"}, {"Casino tokens", "tokens"}, {"Casino prizes", "chest"},
+    {"Mini medals", "medal"}, {"Camp", "camp"}, {"Horse bell", "bell"}, {"Landing point", "landing"}, {"Landing point", "whale"},
+    {"Pier", "pier"}, {"Gondola", "gondola"}, {"Well", "well"}};
+/// A level of the game that holds pickups, and the worlds that load it.
+struct LevelPin {
+    const char* name;
+    const char* worlds[3];
+};
+struct PagePin {
+    u32 picture;
+    u32 first; ///< into kPagePickups
+    u32 count;
+};
+#include "dq11_pickups.inc"
+
+inline constexpr int kMaxPins = 96; ///< the manifest's marker slots
+
+struct Pin {
+    int pickup; ///< index into kPickups
+    double x, y; ///< in the map widget's area (0..1000, y up)
+};
+/// The pickups on a picture as seen by one of its cameras, in table order; none for camera -1.
+std::vector<Pin> PagePins(int picture, int camera);
+
+/// The name at `at` in a decoded text table (an FString), as UTF-8 with its first letter a capital; empty if malformed.
+std::string ItemName(std::span<const u8> text, u32 at);
+
+struct CardRow {
+    std::string name;    ///< "Iron ore", "80 gold"
+    std::string amount;  ///< "x3", empty for one
+    const char* picture; ///< name in kUi (dq11_ui.h)
+};
+inline constexpr int kCardRows = 3;
+struct Card {
+    std::string title;         ///< what it is: "Treasure chest"
+    std::vector<CardRow> rows; ///< what is in it: 1 to kCardRows
+};
+/// The icon a pickup or place is marked with: a name in kUi.
+const char* PinPicture(const PickupPin& p);
+/// `text`: the decoded item text, or empty while it is not read (the amounts show without names).
+Card CardFor(const PickupPin& p, std::span<const u8> text, bool taken = false);
+
+} // namespace dq11

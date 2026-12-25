@@ -554,7 +554,7 @@ if want dq11; then
   # Game 1.0.3 (main build 1719AABFA5EAE42B). Reads only; the area map pictures are decoded at run time from the player's
   # own pak files (pinned by offset and CRC-32), so nothing of the game ships. min_runtime 22: read_romfs.
   # shellcheck disable=SC2046
-  pkg DragonQuestXIS DragonQuestXIS "${DQ11_VERSION:-1.0.0}" --min-runtime 22 \
+  pkg DragonQuestXIS DragonQuestXIS "${DQ11_VERSION:-1.1.0}" --min-runtime 22 \
     --module "linux-x86_64=$DQ11_LINUX_SO" --module "android-arm64-v8a=$DQ11_ANDROID_SO" \
     $(build_ids DragonQuestXIS)
 fi

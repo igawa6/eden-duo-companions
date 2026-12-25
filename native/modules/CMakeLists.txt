@@ -2402,32 +2402,44 @@ endif()
 # Which area and where the hero is are read from memory (build 1719AABFA5EAE42B, update 1.0.3). The map pictures
 # are read from the player's own pakchunk0/1-Switch.pak through read_romfs: each member is pinned by offset, size
 # and CRC-32 (dq11_maps.inc, numbers only), its LZ5 2.0 blocks decoded by dq11_lz5.c (Huffman streams through
-# zstd's HUF decoder) and its DXT1 pixels by dq11_tex.cpp. No game data is shipped. Reads only.
+# zstd's HUF decoder) and its DXT1 pixels by dq11_tex.cpp. The windows, icons (BC7 via bcdec) and font (stb_truetype)
+# are the game's own too, read the same way (dq11_ui.inc). No game data is shipped. Reads only.
 set(DQ11_MODULE_SOURCES
     01006C300E9F0000.cpp
+    dq11_font.cpp
+    dq11_ink.cpp
+    dq11_ink.h
+    dq11_live.cpp
+    dq11_live.h
     dq11_lz5.c
     dq11_lz5.h
     dq11_maps.h
     dq11_maps.inc
     dq11_pak.cpp
     dq11_pak.h
+    dq11_pickups.cpp
+    dq11_pickups.h
+    dq11_pickups.inc
     dq11_tex.cpp
     dq11_tex.h
+    dq11_ui.cpp
+    dq11_ui.h
+    dq11_ui.inc
     dq11_world.cpp
     dq11_world.h)
-set_source_files_properties(01006C300E9F0000.cpp dq11_lz5.c dq11_pak.cpp dq11_tex.cpp dq11_world.cpp
-    dq11_lz5_test.cpp dq11_tex_test.cpp dq11_pak_test.cpp dq11_world_test.cpp
+set_source_files_properties(01006C300E9F0000.cpp dq11_font.cpp dq11_ink.cpp dq11_live.cpp dq11_lz5.c dq11_pak.cpp dq11_pickups.cpp dq11_tex.cpp dq11_ui.cpp dq11_world.cpp
+    dq11_live_test.cpp dq11_lz5_test.cpp dq11_tex_test.cpp dq11_pak_test.cpp dq11_pickups_test.cpp dq11_ui_test.cpp dq11_world_test.cpp
     PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Werror")
 dsmod_add_module(dsmod-dq11 EXCLUDE_FROM_ALL
     TITLE 01006C300E9F0000
     SOURCES ${DQ11_MODULE_SOURCES} ${WONDER_ZSTD_SOURCES}
-    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions
     INCLUDE_DIRECTORIES "${WONDER_ZSTD_LIB}" "${WONDER_ZSTD_LIB}/common")
 target_compile_options(dsmod-dq11 PRIVATE "-fdebug-prefix-map=$ENV{HOME}=~")
 if(BUILD_TESTING AND NOT ANDROID)
     # each part on made-up files and a made-up game in memory; no game data
-    set(DQ11_TEST_SOURCES dq11_lz5.c dq11_pak.cpp dq11_tex.cpp dq11_world.cpp ${WONDER_ZSTD_SOURCES})
-    foreach(part lz5 tex pak world)
+    set(DQ11_TEST_SOURCES dq11_font.cpp dq11_ink.cpp dq11_live.cpp dq11_lz5.c dq11_pak.cpp dq11_pickups.cpp dq11_tex.cpp dq11_ui.cpp dq11_world.cpp ${WONDER_ZSTD_SOURCES})
+    foreach(part live lz5 tex pak pickups ui world)
         dsmod_add_test(dsmod-dq11-${part} KEEP_ASSERTS
             SOURCES dq11_${part}_test.cpp ${DQ11_TEST_SOURCES}
             INCLUDE_DIRECTORIES "${WONDER_ZSTD_LIB}" "${WONDER_ZSTD_LIB}/common")
