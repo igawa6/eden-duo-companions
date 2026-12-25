@@ -145,37 +145,36 @@ std::vector<bool> Present(const LiveItems& live) {
     return there;
 }
 
-std::optional<std::vector<bool>> Flagged(const MemRead& read, u64 main_base, std::map<std::uint32_t, std::string>& names, FlagIndex& index) {
-    struct Flag {
-        std::uint32_t name, number;
-        u64 text;
-        std::int32_t length, room, next, slot;
-    };
-    static_assert(sizeof(Flag) == 32);
+std::optional<FlagList> ReadFlags(const MemRead& read, u64 main_base, int kind) {
     u64 eng, gi, manager;
     std::vector<u64> groups;
     if (!Ptr(read, main_base + kGEngine, &eng) || !Ptr(read, eng + 0xC90, &gi) || !Ptr(read, gi + 0x108, &manager) ||
         !Pointers(read, manager + 0x60, 64, &groups))
         return std::nullopt;
-    std::vector<Flag> flags;
-    u64 data = 0;
     for (const u64 group : groups) {
         struct { std::int32_t kind; u64 data; std::int32_t count, room; } g;
-        if (!group || !read(group + 0x34, &g.kind, 4) || g.kind != 8) continue;
+        if (!group || !read(group + 0x34, &g.kind, 4) || g.kind != kind) continue;
         if (!read(group + 0x38, &g.data, 16) || g.count <= 0 || g.count > g.room || g.count > 20000 || (g.data & 7) != 0) return std::nullopt;
-        flags.resize(static_cast<std::size_t>(g.count));
-        if (!read(g.data, flags.data(), flags.size() * sizeof(Flag))) return std::nullopt;
-        data = g.data;
-        break;
+        FlagList out{g.data, std::vector<SaveFlag>(static_cast<std::size_t>(g.count))};
+        if (!read(g.data, out.flags.data(), out.flags.size() * sizeof(SaveFlag))) return std::nullopt;
+        return out;
     }
-    if (flags.empty()) return std::nullopt;
+    return std::nullopt;
+}
+
+std::string FlagName(const MemRead& read, u64 main_base, std::map<std::uint32_t, std::string>& names, const SaveFlag& flag) {
+    auto known = names.find(flag.name);
+    if (known == names.end()) known = names.emplace(flag.name, NameOf(read, main_base, flag.name).value_or("")).first;
+    return known->second + (flag.number ? "_" + std::to_string(flag.number - 1) : "");
+}
+
+std::optional<std::vector<bool>> Flagged(const MemRead& read, u64 main_base, std::map<std::uint32_t, std::string>& names, FlagIndex& index) {
+    const auto list = ReadFlags(read, main_base, 8);
+    if (!list) return std::nullopt;
+    const auto& [data, flags] = *list;
     if (index.data != data || index.count != int(flags.size()) || index.at.size() != std::size(kPickups)) {
         std::map<std::string, int> by;
-        for (std::size_t i = 0; i < flags.size(); ++i) {
-            auto known = names.find(flags[i].name);
-            if (known == names.end()) known = names.emplace(flags[i].name, NameOf(read, main_base, flags[i].name).value_or("")).first;
-            by[known->second + (flags[i].number ? "_" + std::to_string(flags[i].number - 1) : "")] = int(i);
-        }
+        for (std::size_t i = 0; i < flags.size(); ++i) by[FlagName(read, main_base, names, flags[i])] = int(i);
         index.data = data, index.count = int(flags.size());
         index.at.assign(std::size(kPickups), -1);
         for (std::size_t i = 0; i < std::size(kPickups); ++i)
@@ -185,11 +184,56 @@ std::optional<std::vector<bool>> Flagged(const MemRead& read, u64 main_base, std
     for (std::size_t i = 0; i < std::size(kPickups); ++i) {
         std::uint32_t first = 0;
         if (index.at[i] < 0) continue;
-        const Flag& f = flags[static_cast<std::size_t>(index.at[i])];
+        const SaveFlag& f = flags[static_cast<std::size_t>(index.at[i])];
         if (f.length < 2 || !f.text || !read(f.text, &first, 4)) continue;
         out[i] = first == '-' || (kPickups[i].kind != kSparkle && first >= '1' && first <= '9');
     }
     return out;
+}
+
+std::optional<std::vector<int>> ReadQuests(const MemRead& read, u64 main_base, std::map<std::uint32_t, std::string>& names, QuestIndex& index) {
+    const auto list = ReadFlags(read, main_base, 6);
+    if (!list) return std::nullopt;
+    const auto& flags = list->flags;
+    if (index.data != list->data || index.count != int(flags.size()) || index.progress.size() != std::size(kQuests)) {
+        std::map<std::string, int> by;
+        for (std::size_t i = 0; i < flags.size(); ++i) by.emplace(FlagName(read, main_base, names, flags[i]), int(i));
+        const auto find = [&](const char* what, const char* id) {
+            const auto it = by.find(std::string(what) + id);
+            return it == by.end() ? -1 : it->second;
+        };
+        index.progress.clear(), index.valid.clear();
+        for (const auto& q : kQuests) index.progress.push_back(find("/Quest/Progress_", q.id)), index.valid.push_back(find("/Quest/IsValid_", q.id));
+        index.data = list->data, index.count = int(flags.size());
+    }
+    const auto text = [&](int at, std::uint32_t (&t)[3]) { // up to two characters
+        t[0] = t[1] = t[2] = 0;
+        if (at < 0) return false;
+        const SaveFlag& f = flags[static_cast<std::size_t>(at)];
+        return f.length >= 2 && f.text && read(f.text, t, std::size_t(std::min(f.length, 3)) * 4);
+    };
+    std::vector<int> out(std::size(kQuests), kQuestUnknown);
+    for (std::size_t i = 0; i < std::size(kQuests); ++i) {
+        std::uint32_t t[3];
+        if (!text(index.progress[i], t)) continue;
+        int state = 0;
+        for (int k = 0; k < 2 && t[k]; ++k) {
+            if (t[k] < '0' || t[k] > '9') { state = 0; break; }
+            state = state * 10 + int(t[k] - '0');
+        }
+        const bool valid = text(index.valid[i], t) && t[0] == 't';
+        if (state > kQuestOpen || (state == kQuestOpen && valid)) out[i] = state;
+    }
+    return out;
+}
+
+void MarkQuests(std::vector<Mark>& marks, const std::vector<int>& states) {
+    for (std::size_t i = 0; i < marks.size() && i < std::size(kPickups); ++i) {
+        if (kPickups[i].kind != kQuest || marks[i] == Mark::kNone) continue;
+        const auto quest = static_cast<std::size_t>(kPickups[i].place);
+        const int state = quest < states.size() ? states[quest] : kQuestUnknown;
+        marks[i] = state >= kQuestDone ? Mark::kTaken : state >= kQuestOpen ? Mark::kHere : Mark::kNone;
+    }
 }
 
 std::vector<Mark> Marks(const LiveItems& live, const std::vector<bool>& flagged) {

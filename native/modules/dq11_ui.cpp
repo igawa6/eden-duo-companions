@@ -1,6 +1,8 @@
 // See dq11_ui.h.
 #include "dq11_ui.h"
 
+#include <algorithm>
+
 #include <cstring>
 
 #if defined(__GNUC__) // the vendored decoder as it is: only BC7 is used here
@@ -52,6 +54,15 @@ std::optional<Image> DecodeUiTexture(std::span<const u8> uexp, const TexPin& pin
         for (u32 x = 0; x < pin.width; x += 4, block += 16)
             bcdec_bc7(block, img.rgba.data() + (std::size_t{y} * pin.width + x) * 4, static_cast<int>(pin.width * 4));
     return img;
+}
+
+Image OnSquare(const Image& picture) {
+    const u32 side = std::max(picture.width, picture.height), left = (side - picture.width) / 2, top = (side - picture.height) / 2;
+    Image out{side, side, std::vector<u8>(std::size_t{side} * side * 4, 0)};
+    for (std::size_t i = 3; i < out.rgba.size(); i += 4) out.rgba[i] = 255;
+    for (u32 y = 0; y < picture.height; ++y)
+        std::copy_n(&picture.rgba[std::size_t{y} * picture.width * 4], std::size_t{picture.width} * 4, &out.rgba[(std::size_t{y + top} * side + left) * 4]);
+    return out;
 }
 
 void Grey(Image& m) {

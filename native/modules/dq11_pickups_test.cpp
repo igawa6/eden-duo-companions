@@ -48,6 +48,12 @@ void Cards() {
     assert(CardFor(p, {}).title == "Treasure chest" && CardFor(p, {}).rows.at(0).name == "A monster in disguise!");
     p = PickupPin{kService, 0, 0, 0, 0, {{-1, 0}, {-1, 0}, {-1, 0}}, false, 0};
     assert(CardFor(p, {}).title == "Shops and services" && CardFor(p, {}).rows.at(0).name == "Weapon shop");
+    p.kind = kQuest;
+    assert(CardFor(p, {}).title == "Quest" && QuestCard(p, {}, kQuestAccepted).title == "Quest - accepted" && QuestCard(p, {}, 5).title == "Quest - accepted");
+    assert(QuestCard(p, {}, kQuestAchieved).title == "Quest - ready to hand in" && QuestCard(p, {}, kQuestDone).rows.at(0).name == "Quest");
+    assert(std::string(PinPicture(p, kQuestOpen)) == "quest" && std::string(PinPicture(p, kQuestAccepted)) == "scroll" && std::string(PinPicture(p, kQuestAchieved)) == "quest");
+    p.place = int(std::size(kQuests));
+    assert(QuestCard(p, {}, kQuestOpen).rows.empty() && FindUi("scroll") >= 0);
     p.kind = kKinds;
     assert(CardFor(p, {}).rows.empty());
     for (const auto& pickup : kPickups) { // every card fits its window, and all its pictures are pinned
@@ -55,7 +61,7 @@ void Cards() {
         assert(!c.rows.empty() && c.rows.size() <= std::size_t{kCardRows});
         for (const auto& row : c.rows) assert(FindUi(row.picture) >= 0);
         assert(FindUi(PinPicture(pickup)) >= 0);
-        assert((pickup.place >= 0) == (pickup.kind >= kService) && pickup.place < int(std::size(kPlaces)));
+        assert((pickup.place >= 0) == (pickup.kind >= kService) && pickup.place < int(pickup.kind == kQuest ? std::size(kQuests) : std::size(kPlaces)));
     }
 }
 
@@ -78,6 +84,12 @@ void Tables() {
         assert(p.kind < kKinds && p.gold >= 0);
         for (const auto& i : p.items) assert(i.item >= -1 && i.item < int(std::size(kItemNameAt)) && (i.item < 0 || i.count > 0));
     }
+    std::set<int> asked; // every quest's giver is on a map
+    for (const auto& page : kPages)
+        for (u32 i = 0; i < page.count; ++i)
+            if (const auto& p = kPickups[kPagePickups[page.first + i]]; p.kind == kQuest) asked.insert(p.place);
+    assert(asked.size() == std::size(kQuests));
+    for (const auto& q : kQuests) assert(q.name_at + 4 < kQuestText.raw);
     for (const auto& r : kRows)
         assert(r.camera < int(std::size(kCameras)) && (r.camera < 0 || kCameras[r.camera].picture == r.picture));
     for (const u32 at : kItemNameAt) assert(at + 4 < kItemText.raw);

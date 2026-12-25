@@ -21,6 +21,8 @@
 #include <vector>
 
 #include "core/mods/modules/dsmod_module_sdk.h"
+#include "dq11_browse.h"
+#include "dq11_goal.h"
 #include "dq11_ink.h"
 #include "dq11_live.h"
 #include "dq11_maps.h"
@@ -35,7 +37,7 @@ constexpr const char* MapKey = "module:map/";
 constexpr const char* UiKey = "module:ui/";
 constexpr const char* GreyKey = "grey-"; // before a picture's name: the same in grey, for what the hero already has
 constexpr const char* FontKey = "module:font/0";
-constexpr const char* KindName[dq11::kKinds]{"chest", "sparkle", "gather", "pot", "book", "service", "travel"};
+constexpr const char* KindName[dq11::kKinds]{"chest", "sparkle", "gather", "pot", "book", "service", "travel", "quest"};
 
 EdenDsmodBool SupportsBuild(const char* id) {
     if (!id || std::strlen(id) < 16)
@@ -62,12 +64,33 @@ struct Companion {
     std::map<std::uint32_t, std::string> names; ///< the game's names already looked up (dq11::ReadItems)
     std::vector<dq11::Mark> marks;           ///< per dq11::kPickups: there, collected, or not to be shown; empty: not known yet
     dq11::FlagIndex flags;
+    std::vector<int> quests;                 ///< per dq11::kQuests: how far it is
+    dq11::QuestIndex quest_index;
+    int goal = -1;                           ///< the story's hint that stands now: index into dq11::kGoals
+    dq11::GoalIndex goal_index;
+    std::vector<int> open_quests;            ///< per dq11::kAreas, while the list of maps is open
     std::uint64_t there_at = 0;              ///< when that was last read (ms)
     std::string there_said;                  ///< the last count logged
+    std::string world;                       ///< the world the hero is in: "PL_M01"
+    std::vector<bool> flagged;               ///< per dq11::kPickups: collected
+    // Looking at other maps:
+    bool maps_open = false;                  ///< the list of maps
+    std::optional<dq11::Progress> progress;  ///< read while the list is open or another map is shown
+    dq11::ProgressIndex progress_index;
+    std::uint64_t progress_at = 0;
+    std::vector<dq11::AreaEntry> areas;      ///< the list as last published
+    int areas_here = -2;                     ///< the hero's area in it
+    int browse = -1;                         ///< the area looked at, -1: the hero's own map
+    std::vector<int> browse_maps;            ///< its maps: rows of dq11::kRows
+    int browse_at = 0;                       ///< which of them
+    std::string browse_from;                 ///< the world the hero was in then
+    std::vector<dq11::Mark> away;            ///< what to mark there
     // Shared with LoadImage, which runs on the host's own threads:
     std::mutex mu;
     std::shared_ptr<const std::vector<dq11::u8>> text;   ///< the item names, once read
     std::shared_ptr<const std::vector<dq11::u8>> titles; ///< the map titles, once read
+    std::shared_ptr<const std::vector<dq11::u8>> quest_names; ///< the quests' names, once read
+    std::shared_ptr<const std::vector<std::string>> goal_texts; ///< the story's hints, once read
     bool text_tried = false;
     std::unique_ptr<const dq11::Paper> paper; ///< LoadImage only (its calls are serialized)
     int row = -1; ///< the map row last seen, for its title
@@ -116,8 +139,91 @@ std::shared_ptr<const dq11::FontAtlas> Font(Companion& c) {
     return c.font;
 }
 
+constexpr int ZoomSlot = -2; ///< Companion::slots: ZoomSlot - i stands for dq11::kZooms[i]
+static_assert(std::size(dq11::kZooms) <= dq11::kMaxPins);
+
+std::uint64_t NowMs() {
+    return static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());
+}
+bool FlagUp(const EdenDsmodHostApi* h, const char* flag) {
+    return h->get_i64 && h->get_i64(h->userdata, flag, 0) != 0;
+}
+bool InHisWorld(const Companion& c, int area) {
+    return c.world == std::string("PL_") + dq11::kAreas[area].id;
+}
+
+/// Shows an area's maps instead of the hero's; from the one he is on, if it is among them.
+bool Browse(Companion& c, const EdenDsmodHostApi* h, int area) {
+    if (!c.progress || area < 0) return false;
+    auto maps = dq11::AreaMaps(area, *c.progress, FlagUp(h, "@flag:dq.show_unvisited"));
+    if (maps.empty()) return false;
+    c.browse = area, c.browse_maps = std::move(maps), c.browse_at = 0, c.browse_from = c.world, c.maps_open = false, c.card = -1;
+    for (std::size_t i = 0; i < c.browse_maps.size(); ++i)
+        if (c.picture >= 0 && int(dq11::kRows[c.browse_maps[i]].picture) == c.picture) c.browse_at = int(i);
+    c.away = dq11::MarksElsewhere(area, c.progress->story, c.flagged);
+    dq11::MarkQuests(c.away, c.quests);
+    return true;
+}
+
+/// The list of maps, and how far the player is, once a second while either is needed.
+void PublishMaps(Companion& c, const EdenDsmodHostApi* h, const dq11::MemRead& read) {
+    if (!h->publish_i64) return;
+    if (c.browse >= 0 && c.world != c.browse_from) c.browse = -1; // he went somewhere else: back to his map
+    const auto now = NowMs();
+    if ((c.maps_open || c.browse >= 0) && (c.progress_at == 0 || now - c.progress_at >= 1000)) {
+        c.progress_at = now;
+        if (auto p = dq11::ReadProgress(read, h->main_base, c.names, c.progress_index)) c.progress = std::move(p);
+        if (c.browse >= 0 && c.progress) {
+            c.away = dq11::MarksElsewhere(c.browse, c.progress->story, c.flagged);
+            dq11::MarkQuests(c.away, c.quests);
+        }
+        c.open_quests.clear();
+        if (c.maps_open && c.progress && FlagUp(h, "@flag:dq.show_quest"))
+            for (int a = 0; a < static_cast<int>(std::size(dq11::kAreas)); ++a) {
+                auto marks = dq11::MarksElsewhere(a, c.progress->story, {});
+                dq11::MarkQuests(marks, c.quests);
+                c.open_quests.push_back(dq11::OpenQuests(marks));
+            }
+    }
+    h->publish_i64(h->userdata, "dq.maps_open", c.maps_open);
+    h->publish_i64(h->userdata, "dq.maps_lit", c.maps_open || c.browse >= 0);
+    h->publish_i64(h->userdata, "dq.browse", c.browse >= 0);
+    h->publish_i64(h->userdata, "dq.browse_more", c.browse >= 0 && c.browse_maps.size() > 1);
+    if (c.browse >= 0)
+        h->publish_text(h->userdata, "dq.browse_page", (std::to_string(c.browse_at + 1) + " / " + std::to_string(c.browse_maps.size())).c_str());
+    const bool all = FlagUp(h, "@flag:dq.show_unvisited");
+    h->publish_i64(h->userdata, "dq.on_unvisited", c.maps_open && all);
+    h->publish_i64(h->userdata, "dq.off_unvisited", c.maps_open && !all);
+    if (!c.maps_open || !c.progress) return;
+    std::shared_ptr<const std::vector<dq11::u8>> titles;
+    {
+        const std::lock_guard lock(c.mu);
+        titles = c.titles;
+    }
+    if (!titles) return;
+    // the quest sign on the areas that have one to take up or go on with
+    const auto quest = [&](int area) { return area >= 0 && static_cast<std::size_t>(area) < c.open_quests.size() && c.open_quests[static_cast<std::size_t>(area)] > 0; };
+    auto list = dq11::AreaList(*titles, *c.progress, all);
+    const int here = c.row >= 0 ? dq11::AreaOfRow(c.row) : -1;
+    const bool same = here == c.areas_here && std::equal(list.begin(), list.end(), c.areas.begin(), c.areas.end(),
+                                                         [](const auto& a, const auto& b) { return a.area == b.area && a.text == b.text; });
+    for (std::size_t i = 0; i < list.size(); ++i)
+        h->publish_text(h->userdata, ("dq.m" + std::to_string(i) + ".quest").c_str(), quest(list[i].area) ? "module:ui/quest" : "");
+    if (same) return;
+    c.areas = std::move(list), c.areas_here = here;
+    for (std::size_t i = 0; i < c.areas.size(); ++i) {
+        const auto& e = c.areas[i];
+        const std::string at = "dq.m" + std::to_string(i);
+        h->publish_text(h->userdata, (at + ".head").c_str(), e.area < 0 ? e.text.c_str() : "");
+        h->publish_text(h->userdata, (at + ".name").c_str(), e.area < 0 ? "" : e.text.c_str());
+        h->publish_text(h->userdata, (at + ".src").c_str(), e.area < 0 ? "" : (std::string(UiKey) + dq11::kAreas[e.area].icon).c_str());
+        h->publish_text(h->userdata, (at + ".me").c_str(), e.area >= 0 && e.area == here ? "module:ui/hero" : "");
+    }
+    h->publish_i64(h->userdata, "dq.m_count", static_cast<std::int64_t>(c.areas.size()));
+}
+
 /// The page's pickups: a marker for each of the kinds switched on, the count of every kind, and the tapped one's card.
-void PublishPins(Companion& c, const EdenDsmodHostApi* h, int picture, int camera) {
+void PublishPins(Companion& c, const EdenDsmodHostApi* h, int picture, int camera, const std::vector<dq11::Mark>& marks) {
     if (!h->publish_f64 || !h->publish_i64) return;
     if (picture != c.pins_picture || camera != c.pins_camera) {
         c.pins = dq11::PagePins(picture, camera);
@@ -129,7 +235,7 @@ void PublishPins(Companion& c, const EdenDsmodHostApi* h, int picture, int camer
     for (int k = 0; k < dq11::kKinds; ++k)
         on[k] = h->get_i64 && h->get_i64(h->userdata, (std::string("@flag:dq.show_") + KindName[k]).c_str(), 0) != 0;
     const bool open = h->get_i64 && h->get_i64(h->userdata, "@flag:dq.panel", 0) != 0;
-    bool lit = open; // the list's button: bright while in use
+    bool lit = open || FlagUp(h, "@flag:dq.show_goal"); // the list's button: bright while in use
     for (int k = 0; k < dq11::kKinds; ++k) {
         lit |= on[k];
         h->publish_i64(h->userdata, (std::string("dq.on_") + KindName[k]).c_str(), open && on[k]);
@@ -143,23 +249,35 @@ void PublishPins(Companion& c, const EdenDsmodHostApi* h, int picture, int camer
     h->publish_i64(h->userdata, "dq.on_collected", open && !hide);
     h->publish_i64(h->userdata, "dq.off_collected", open && hide);
     int have[dq11::kKinds]{};
-    const auto taken = [&](int pickup) { return !c.marks.empty() && c.marks[pickup] == dq11::Mark::kTaken; };
+    const auto taken = [&](int pickup) { return !marks.empty() && marks[pickup] == dq11::Mark::kTaken; };
+    const auto state = [&](const dq11::PickupPin& p) {
+        return p.kind == dq11::kQuest && static_cast<std::size_t>(p.place) < c.quests.size() ? c.quests[static_cast<std::size_t>(p.place)] : 0;
+    };
     const auto put = [&](const dq11::Pin& pin, bool grey) {
         const int kind = dq11::kPickups[pin.pickup].kind;
         if (!on[kind] || (grey && hide)) return;
         const std::string at = "dq.pin" + std::to_string(c.slots.size());
         h->publish_f64(h->userdata, (at + ".x").c_str(), pin.x);
         h->publish_f64(h->userdata, (at + ".y").c_str(), pin.y);
-        h->publish_text(h->userdata, (at + ".src").c_str(), (std::string(UiKey) + (grey ? GreyKey : "") + dq11::PinPicture(dq11::kPickups[pin.pickup])).c_str());
+        h->publish_text(h->userdata, (at + ".src").c_str(), (std::string(UiKey) + (grey ? GreyKey : "") + dq11::PinPicture(dq11::kPickups[pin.pickup], state(dq11::kPickups[pin.pickup]))).c_str());
         if (pin.pickup == c.card) sx = pin.x, sy = pin.y;
         c.slots.push_back(pin.pickup);
     };
     for (const auto& pin : c.pins) // what the hero already has, in grey under the rest
         if (taken(pin.pickup)) put(pin, true), ++count[dq11::kPickups[pin.pickup].kind], ++have[dq11::kPickups[pin.pickup].kind];
     for (const auto& pin : c.pins) {
-        if (taken(pin.pickup) || (!c.marks.empty() && c.marks[pin.pickup] == dq11::Mark::kNone)) continue; // (another part of the story)
+        if (taken(pin.pickup) || (!marks.empty() && marks[pin.pickup] == dq11::Mark::kNone)) continue; // (another part of the story)
         put(pin, false), ++count[dq11::kPickups[pin.pickup].kind];
     }
+    if (c.browse >= 0 && dq11::kAreas[c.browse].group == 0 && c.progress) // the world map: the Zoom points he can use
+        for (int z = 0; z < static_cast<int>(std::size(dq11::kZooms)); ++z) {
+            if (!c.progress->zooms[z]) continue;
+            const std::string at = "dq.pin" + std::to_string(c.slots.size());
+            h->publish_f64(h->userdata, (at + ".x").c_str(), dq11::kZooms[z].x);
+            h->publish_f64(h->userdata, (at + ".y").c_str(), dq11::kZooms[z].y);
+            h->publish_text(h->userdata, (at + ".src").c_str(), dq11::kZooms[z].sea ? "module:ui/anchor" : "module:ui/zoom");
+            c.slots.push_back(ZoomSlot - z);
+        }
     for (int i = static_cast<int>(c.slots.size()); i < dq11::kMaxPins; ++i) {
         const std::string at = "dq.pin" + std::to_string(i);
         h->publish_f64(h->userdata, (at + ".x").c_str(), None);
@@ -170,17 +288,19 @@ void PublishPins(Companion& c, const EdenDsmodHostApi* h, int picture, int camer
     h->publish_f64(h->userdata, "dq.sel0.y", sy);
     h->publish_text(h->userdata, "dq.sel0.src", "module:ui/pointer");
     for (int k = 0; k < dq11::kKinds; ++k)
-        h->publish_text(h->userdata, (std::string("dq.n_") + KindName[k]).c_str(), ((k < dq11::kBook && count[k] ? std::to_string(have[k]) + "/" : "") + std::to_string(count[k])).c_str());
+        h->publish_text(h->userdata, (std::string("dq.n_") + KindName[k]).c_str(), (((k < dq11::kBook || k == dq11::kQuest) && count[k] ? std::to_string(have[k]) + "/" : "") + std::to_string(count[k])).c_str());
     const bool low = c.card >= 0 && sy < 220; // a pickup at the map's foot: its card at the top, not over it
     int rows = 0;
     if (c.card >= 0) {
+        const auto& pickup = dq11::kPickups[c.card];
+        const bool quest = pickup.kind == dq11::kQuest;
         std::shared_ptr<const std::vector<dq11::u8>> text;
         {
             const std::lock_guard lock(c.mu);
-            text = c.text;
+            text = quest ? c.quest_names : c.text;
         }
-        const auto& pickup = dq11::kPickups[c.card];
-        const auto card = dq11::CardFor(pickup, text ? std::span<const dq11::u8>(*text) : std::span<const dq11::u8>(), taken(c.card));
+        const auto words = text ? std::span<const dq11::u8>(*text) : std::span<const dq11::u8>();
+        const auto card = quest ? dq11::QuestCard(pickup, words, state(pickup)) : dq11::CardFor(pickup, words, taken(c.card));
         h->publish_text(h->userdata, "dq.card_title", card.title.c_str());
         for (const auto& row : card.rows) {
             if (rows == dq11::kCardRows) break;
@@ -198,22 +318,50 @@ void PublishPins(Companion& c, const EdenDsmodHostApi* h, int picture, int camer
     h->publish_i64(h->userdata, "dq.card_top", rows > 0 && low);
 }
 
+/// Where the story sends him: the hint at the foot of the page (not under a card), and the game's sign on the way out to take.
+void PublishGoal(Companion& c, const EdenDsmodHostApi* h, int area, int picture, int camera, const std::optional<dq11::MapView>& view) {
+    if (!h->publish_f64 || !h->publish_i64) return;
+    const bool on = FlagUp(h, "@flag:dq.show_goal"), open = FlagUp(h, "@flag:dq.panel");
+    h->publish_i64(h->userdata, "dq.on_goal", open && on);
+    h->publish_i64(h->userdata, "dq.off_goal", open && !on);
+    std::shared_ptr<const std::vector<std::string>> texts;
+    {
+        const std::lock_guard lock(c.mu);
+        texts = c.goal_texts;
+    }
+    const std::string text = on && texts && c.goal >= 0 ? (*texts)[static_cast<std::size_t>(c.goal)] : "";
+    h->publish_text(h->userdata, "dq.goal", text.c_str());
+    h->publish_i64(h->userdata, "dq.goal_on", !text.empty() && c.card < 0);
+    const double hero[2]{view ? view->x : 0, view ? view->y : 0};
+    const auto spot = on ? dq11::SpotFor(c.goal, area, picture, camera, view && view->marker && c.browse < 0 ? hero : nullptr) : std::nullopt;
+    constexpr double None = std::numeric_limits<double>::quiet_NaN();
+    h->publish_f64(h->userdata, "dq.goal0.x", spot ? spot->x : None);
+    h->publish_f64(h->userdata, "dq.goal0.y", spot ? spot->y : None);
+    h->publish_text(h->userdata, "dq.goal0.src", "module:ui/goal");
+}
+
 /// Which pickups the running game has, once a second and at once on a new map.
 void ReadThere(Companion& c, const EdenDsmodHostApi* h, const dq11::MemRead& read, const std::string& row, bool now) {
-    const auto ms = static_cast<std::uint64_t>(
-        std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());
+    const auto ms = NowMs();
     if (!now && c.there_at != 0 && ms - c.there_at < 1000) return;
     c.there_at = ms;
     const auto live = dq11::ReadItems(read, h->main_base, c.names);
     if (!live) return; // loading: keep the last list
     const auto flagged = dq11::Flagged(read, h->main_base, c.names, c.flags);
+    c.world = live->world;
+    if (flagged) c.flagged = *flagged;
     c.marks = dq11::Marks(*live, flagged.value_or(std::vector<bool>{}));
+    if (auto quests = dq11::ReadQuests(read, h->main_base, c.names, c.quest_index)) c.quests = std::move(*quests);
+    dq11::MarkQuests(c.marks, c.quests);
+    if (const auto goal = dq11::ReadGoal(read, h->main_base, c.names, c.goal_index)) c.goal = *goal;
     int per[dq11::kKinds]{};
     for (const auto& i : live->items) per[i.kind] += !i.spot;
     std::string said = live->world + ": " + std::to_string(per[dq11::kChest]) + " chests, " + std::to_string(per[dq11::kSparkle]) + " sparkles, " +
                        std::to_string(per[dq11::kGather]) + " gathering spots, " + std::to_string(per[dq11::kPot]) + " pots, " +
                        std::to_string(per[dq11::kBook]) + " bookshelves, " +
-                       (flagged ? std::to_string(std::count(flagged->begin(), flagged->end(), true)) + " collected in the whole game" : "no save flags");
+                       (flagged ? std::to_string(std::count(flagged->begin(), flagged->end(), true)) + " collected in the whole game" : "no save flags") + ", " +
+                       std::to_string(std::count_if(c.quests.begin(), c.quests.end(), [](int s) { return s >= dq11::kQuestOpen && s < dq11::kQuestDone; })) + " quests open, " +
+                       std::to_string(std::count(c.quests.begin(), c.quests.end(), int(dq11::kQuestDone))) + " finished, story " + (c.goal >= 0 ? dq11::kGoals[c.goal].id : "none");
     if (said == c.there_said) return;
     c.there_said = said;
     if (h->log) h->log(h->userdata, EDEN_DSMOD_LOG_INFO, ("DQ XI companion: " + said + " (map " + row + ")").c_str());
@@ -241,13 +389,17 @@ void Sample(void* p, const EdenDsmodHostApi* h) {
                 h->log(h->userdata, EDEN_DSMOD_LOG_INFO, ("DQ XI companion: " + why).c_str());
             c.why = why;
         }
-        if (c.picture >= 0)
-            h->publish_text(h->userdata, "map.src", (std::string(MapKey) + std::to_string(c.picture)).c_str());
+        if (view) c.row = view->row;
+        if (hero) ReadThere(c, h, read, hero->row, changed);
+        PublishMaps(c, h, read);
+        // what is shown: the hero's map, kept through loading screens, or the one looked at
+        const int other = c.browse >= 0 ? c.browse_maps[static_cast<std::size_t>(c.browse_at)] : -1;
+        const int picture = other >= 0 ? static_cast<int>(dq11::kRows[other].picture) : c.picture;
+        const bool his = picture == c.picture;
+        if (picture >= 0) h->publish_text(h->userdata, "map.src", (std::string(MapKey) + std::to_string(picture)).c_str());
         if (h->publish_f64) {
-            const bool show = view && view->marker;
-            const auto now = static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(
-                                                            std::chrono::steady_clock::now().time_since_epoch())
-                                                            .count());
+            const bool show = view && view->marker && his;
+            const auto now = NowMs();
             const double heading = show ? view->heading : 0.0;
             if (show) {
                 // a new picture or a hidden arrow coming back: place it at once, otherwise steady it
@@ -265,28 +417,33 @@ void Sample(void* p, const EdenDsmodHostApi* h) {
             }
             c.shown = show;
         }
-        if (view) c.row = view->row;
-        if (c.row >= 0) {
+        if (const int row = his && c.row >= 0 ? c.row : other; row >= 0) {
             std::shared_ptr<const std::vector<dq11::u8>> titles;
             {
                 const std::lock_guard lock(c.mu);
                 titles = c.titles;
             }
-            if (titles) h->publish_text(h->userdata, "dq.title", dq11::ItemName(*titles, dq11::kRowTitleAt[c.row]).c_str());
+            if (titles) h->publish_text(h->userdata, "dq.title", dq11::TitleOf(*titles, row).c_str());
         }
-        if (hero) ReadThere(c, h, read, hero->row, changed);
-        if (view)
-            PublishPins(c, h, view->picture, view->camera);
+        if (other >= 0)
+            PublishPins(c, h, picture, dq11::kRows[other].camera, InHisWorld(c, c.browse) ? c.marks : c.away);
+        else if (view)
+            PublishPins(c, h, view->picture, view->camera, c.marks);
         else // a loading screen keeps the last page; before the first area: no markers, no card
-            PublishPins(c, h, c.pins_picture, c.pins_camera);
+            PublishPins(c, h, c.pins_picture, c.pins_camera, c.marks);
+        if (other >= 0)
+            PublishGoal(c, h, c.browse, picture, dq11::kRows[other].camera, view);
+        else
+            PublishGoal(c, h, c.row >= 0 ? dq11::AreaOfRow(c.row) : -1, picture, c.pins_camera, view);
         if (h->publish_i64)
-            h->publish_i64(h->userdata, "dq.nomap", c.picture >= 0 && std::strstr(dq11::kPictures[c.picture].name, "NoMap") != nullptr);
+            h->publish_i64(h->userdata, "dq.nomap", picture >= 0 && std::strstr(dq11::kPictures[picture].name, "NoMap") != nullptr);
     } catch (...) {
     }
 }
 void Tick(void*, const EdenDsmodHostApi*) {}
 void Configure(void*, const EdenDsmodHostExtensions*) {}
-/// "pin" <marker slot>: that pickup's card, or closed again. "close": the card closed.
+/// "pin" <marker slot>: that pickup's card, or closed again; a Zoom point: its area's map. "close": the card closed. "maps": the
+/// list of maps opened or closed; "area" <line of it>: that area's map; "step" <1 or -1>: its next or last map; "back": the hero's.
 EdenDsmodBool OnAction(void* p, const char* action, std::int64_t arg) {
     if (!p || !action) return EDEN_DSMOD_FALSE;
     auto& c = *static_cast<Companion*>(p);
@@ -294,8 +451,33 @@ EdenDsmodBool OnAction(void* p, const char* action, std::int64_t arg) {
         c.card = -1;
         return EDEN_DSMOD_TRUE;
     }
+    if (std::strcmp(action, "maps") == 0) {
+        c.maps_open = !c.maps_open;
+        c.progress_at = 0;
+        return EDEN_DSMOD_TRUE;
+    }
+    if (std::strcmp(action, "back") == 0) {
+        c.browse = -1;
+        return EDEN_DSMOD_TRUE;
+    }
+    if (std::strcmp(action, "step") == 0) {
+        const int n = static_cast<int>(c.browse_maps.size());
+        if (c.browse < 0 || n < 2 || (arg != 1 && arg != -1)) return EDEN_DSMOD_FALSE;
+        c.browse_at = (c.browse_at + n + static_cast<int>(arg)) % n;
+        c.card = -1;
+        return EDEN_DSMOD_TRUE;
+    }
+    if (std::strcmp(action, "area") == 0)
+        return arg >= 0 && arg < static_cast<std::int64_t>(c.areas.size()) && Browse(c, &c.host, c.areas[static_cast<std::size_t>(arg)].area)
+                   ? EDEN_DSMOD_TRUE
+                   : EDEN_DSMOD_FALSE;
     if (std::strcmp(action, "pin") != 0 || arg < 0 || arg >= static_cast<std::int64_t>(c.slots.size())) return EDEN_DSMOD_FALSE;
     const int pickup = c.slots[static_cast<std::size_t>(arg)];
+    if (pickup <= ZoomSlot) {
+        if (!c.progress) return EDEN_DSMOD_FALSE;
+        const int area = dq11::PresentCopy(dq11::kZooms[ZoomSlot - pickup].area, *c.progress, FlagUp(&c.host, "@flag:dq.show_unvisited"));
+        return Browse(c, &c.host, area) ? EDEN_DSMOD_TRUE : EDEN_DSMOD_FALSE;
+    }
     c.card = c.card == pickup ? -1 : pickup;
     return EDEN_DSMOD_TRUE;
 }
@@ -319,6 +501,20 @@ void ReadOnce(Companion& c, const EdenDsmodHostApi* host) {
             c.titles = std::move(shared);
         } else {
             Warn(host, "map titles: " + why);
+        }
+        if (auto text = dq11::ReadMember(dq11::kQuestText, dq11::kUiBlocks, read, &why)) {
+            auto shared = std::make_shared<const std::vector<dq11::u8>>(std::move(*text));
+            const std::lock_guard lock(c.mu);
+            c.quest_names = std::move(shared);
+        } else {
+            Warn(host, "quest names: " + why);
+        }
+        if (const auto text = dq11::ReadMember(dq11::kGuideText, dq11::kUiBlocks, read, &why)) {
+            auto shared = std::make_shared<const std::vector<std::string>>(dq11::GoalTexts(*text));
+            const std::lock_guard lock(c.mu);
+            c.goal_texts = std::move(shared);
+        } else {
+            Warn(host, "story hints: " + why);
         }
     }
     if (!c.paper) {
@@ -397,6 +593,7 @@ EdenDsmodBool LoadImage(void* p, const EdenDsmodHostApi* host, const char* key, 
             for (std::size_t k = 0; k < img->rgba.size(); ++k) img->rgba[k] = k % 4 == 3 ? 255 : 0;
         else if (!std::strstr(pin.name, "WorldMap")) // (the world maps are painted edge to edge)
             dq11::CutPaper(*img, *c.paper);
+        if (img->width != img->height) *img = dq11::OnSquare(*img);
         sink(receiver, img->width, img->height, img->rgba.data(), img->rgba.size());
         return EDEN_DSMOD_TRUE;
     } catch (...) {

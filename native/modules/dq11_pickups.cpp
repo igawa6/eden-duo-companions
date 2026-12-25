@@ -65,13 +65,14 @@ struct KindInfo {
 };
 constexpr KindInfo kKindInfo[kKinds]{{"Treasure chest", "chest"}, {"Sparkly spot", "sparkle"}, {"Gathering spot", "gather"},
                                      {"Pot, barrel or wardrobe", "pot"}, {"Bookshelf", "book"},
-                                     {"Shops and services", "weapon"}, {"Camps and travel", "camp"}};
+                                     {"Shops and services", "weapon"}, {"Camps and travel", "camp"}, {"Quest", "quest"}};
 bool IsPlace(const PickupPin& p) {
-    return p.place >= 0 && p.place < static_cast<int>(std::size(kPlaces));
+    return (p.kind == kService || p.kind == kTravel) && p.place >= 0 && p.place < static_cast<int>(std::size(kPlaces));
 }
 } // namespace
 
-const char* PinPicture(const PickupPin& p) {
+const char* PinPicture(const PickupPin& p, int state) {
+    if (p.kind == kQuest) return state > kQuestOpen && state < kQuestAchieved ? "scroll" : "quest";
     return IsPlace(p) ? kPlaces[p.place].picture : p.kind < kKinds ? kKindInfo[p.kind].picture : "";
 }
 
@@ -83,6 +84,8 @@ Card CardFor(const PickupPin& p, std::span<const u8> text, bool taken) {
         c.rows.push_back({kPlaces[p.place].name, "", kPlaces[p.place].picture});
     } else if (p.monster) {
         c.rows.push_back({"A monster in disguise!", "", kind.picture});
+    } else if (p.kind == kQuest) {
+        return QuestCard(p, {}, kQuestUnknown);
     } else if (p.kind == kBook) {
         c.rows.push_back({"Something to read", "", kind.picture});
     } else {
@@ -96,6 +99,13 @@ Card CardFor(const PickupPin& p, std::span<const u8> text, bool taken) {
         if (c.rows.empty()) c.rows.push_back({"Contents unknown", "", kind.picture});
     }
     return c;
+}
+
+Card QuestCard(const PickupPin& p, std::span<const u8> text, int state) {
+    if (p.kind != kQuest || p.place < 0 || p.place >= static_cast<int>(std::size(kQuests))) return {};
+    const char* how = state >= kQuestDone ? " - finished" : state >= kQuestAchieved ? " - ready to hand in" : state > kQuestOpen ? " - accepted" : state == kQuestOpen ? " - available" : "";
+    std::string name = ItemName(text, kQuests[p.place].name_at);
+    return {std::string("Quest") + how, {{name.empty() ? "Quest" : std::move(name), "", "scroll"}}};
 }
 
 } // namespace dq11

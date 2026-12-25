@@ -27,6 +27,9 @@ inline constexpr u32 kPointerSide = 160;
 /// (a marker is centred on its spot). Empty if `arrow` is too large.
 Image PointerPicture(const Image& arrow);
 
+/// A picture in the middle of a black square as wide as its longer side: the map widget shows squares, the world map is wider than tall.
+Image OnSquare(const Image& picture);
+
 /// A picture in grey, darker and a little see-through: what the hero already has.
 void Grey(Image& picture);
 

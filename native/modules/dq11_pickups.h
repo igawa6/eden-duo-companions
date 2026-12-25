@@ -11,7 +11,7 @@
 
 namespace dq11 {
 
-enum Kind : u8 { kChest, kSparkle, kGather, kPot, kBook, kService, kTravel, kKinds };
+enum Kind : u8 { kChest, kSparkle, kGather, kPot, kBook, kService, kTravel, kQuest, kKinds };
 
 struct ItemPin {
     int item; ///< index into kItemNameAt, -1: none
@@ -23,7 +23,7 @@ struct PickupPin {
     int gold;
     ItemPin items[3]; ///< a gathering spot has up to three
     bool monster;     ///< a chest that is a monster in disguise
-    int place = -1;   ///< kService and kTravel: index into kPlaces
+    int place = -1;   ///< kService and kTravel: index into kPlaces; kQuest (who gives it): into kQuests
     int level[5] = {-1, -1, -1, -1, -1}; ///< the levels that hold it or its copies for other parts of the story, into kLevels
     const char* flag = nullptr; ///< pickups: the game's save flag for having it; copies for other parts of the story share one
     bool goes = false; ///< a bed the story takes away from its level
@@ -37,6 +37,12 @@ inline constexpr PlaceInfo kPlaces[] = {
     {"Church", "church"}, {"Goddess statue", "church"}, {"Bank", "bank"}, {"Casino tokens", "tokens"}, {"Casino prizes", "chest"},
     {"Mini medals", "medal"}, {"Camp", "camp"}, {"Horse bell", "bell"}, {"Landing point", "landing"}, {"Landing point", "whale"},
     {"Pier", "pier"}, {"Gondola", "gondola"}, {"Well", "well"}};
+struct QuestPin {
+    const char* id; ///< "Q_010"
+    u32 name_at;
+};
+/// How far a side quest is, as the game counts it; what lies between is on the way.
+enum QuestState : int { kQuestUnknown = 0, kQuestOpen = 2, kQuestAccepted = 3, kQuestAchieved = 9, kQuestDone = 10 };
 /// A level of the game that holds pickups or places, and the worlds that load it.
 struct LevelPin {
     const char* name;
@@ -72,9 +78,12 @@ struct Card {
     std::string title;         ///< what it is: "Treasure chest"
     std::vector<CardRow> rows; ///< what is in it: 1 to kCardRows
 };
-/// The icon a pickup or place is marked with: a name in kUi.
-const char* PinPicture(const PickupPin& p);
+/// The icon a pickup or place is marked with: a name in kUi. `state` (QuestState): of a kQuest's quest. The game's sign for someone
+/// to talk to while it is open or achieved, its scroll in between.
+const char* PinPicture(const PickupPin& p, int state = kQuestUnknown);
 /// `text`: the decoded item text, or empty while it is not read (the amounts show without names).
 Card CardFor(const PickupPin& p, std::span<const u8> text, bool taken = false);
+/// A quest giver's card. `text`: the decoded kQuestText, or empty.
+Card QuestCard(const PickupPin& p, std::span<const u8> text, int state);
 
 } // namespace dq11

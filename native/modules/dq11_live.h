@@ -50,6 +50,22 @@ std::optional<Kind> KindOfClass(const std::string& name);
 /// A place is there while one of its levels is loaded.
 std::vector<bool> Present(const LiveItems& live);
 
+/// One of the game's save flags: its name (an FName) and its value as text of 4-byte characters.
+struct SaveFlag {
+    std::uint32_t name, number;
+    u64 text;
+    std::int32_t length, room, next, slot;
+};
+static_assert(sizeof(SaveFlag) == 32);
+struct FlagList {
+    u64 data; ///< where the list is in the game
+    std::vector<SaveFlag> flags;
+};
+/// All flags of a kind, or nothing if they cannot be read.
+std::optional<FlagList> ReadFlags(const MemRead& read, u64 main_base, int kind);
+/// A flag's name; "" for one that is not plain ASCII.
+std::string FlagName(const MemRead& read, u64 main_base, std::map<std::uint32_t, std::string>& names, const SaveFlag& flag);
+
 /// Where each pickup's flag is in the game's list, worked out once (it looks up some 1300 names).
 struct FlagIndex {
     u64 data = 0;
@@ -59,8 +75,21 @@ struct FlagIndex {
 /// For each of kPickups, whether its flag says the hero has it; nothing if the flags cannot be read.
 std::optional<std::vector<bool>> Flagged(const MemRead& read, u64 main_base, std::map<std::uint32_t, std::string>& names, FlagIndex& index);
 
+/// Where each quest's flags are in the game's list (kind 6), worked out once.
+struct QuestIndex {
+    u64 data = 0;
+    int count = 0;
+    std::vector<int> progress, valid; ///< per kQuests, -1: none
+};
+/// For each of kQuests how far it is (QuestState); kQuestUnknown for one that is not to be had yet, or no longer. Nothing if the
+/// flags cannot be read. "/Quest/Progress_Q_010": the state as a number, 1 while the quest is only planned; "/Quest/IsValid_Q_010":
+/// 't' from when it can be had.
+std::optional<std::vector<int>> ReadQuests(const MemRead& read, u64 main_base, std::map<std::uint32_t, std::string>& names, QuestIndex& index);
+
 /// How to mark each of kPickups.
 enum class Mark : u8 { kNone, kHere, kTaken };
 std::vector<Mark> Marks(const LiveItems& live, const std::vector<bool>& flagged);
+/// Who gives a quest is marked only once it can be had, and as taken when it is finished. `states`: per kQuests, or empty: none known.
+void MarkQuests(std::vector<Mark>& marks, const std::vector<int>& states);
 
 } // namespace dq11
