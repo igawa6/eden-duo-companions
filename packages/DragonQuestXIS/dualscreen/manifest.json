@@ -73,6 +73,12 @@
    "transition": "fade",
    "duration_ms": 120
   },
+  "page_recipes": {
+   "kind": "page",
+   "page": "recipes",
+   "transition": "fade",
+   "duration_ms": 120
+  },
   "filter": {
    "kind": "module",
    "action": "filter",
@@ -132,6 +138,31 @@
    "kind": "module",
    "action": "kind",
    "argument": 4
+  },
+  "craft": {
+   "kind": "module",
+   "action": "craft",
+   "argument": "$payload"
+  },
+  "craft_kind0": {
+   "kind": "module",
+   "action": "craft_kind",
+   "argument": 0
+  },
+  "craft_kind1": {
+   "kind": "module",
+   "action": "craft_kind",
+   "argument": 1
+  },
+  "craft_kind2": {
+   "kind": "module",
+   "action": "craft_kind",
+   "argument": 2
+  },
+  "craft_kind3": {
+   "kind": "module",
+   "action": "craft_kind",
+   "argument": 3
   },
   "back": {
    "kind": "module",
@@ -3086,7 +3117,7 @@
     {
      "type": "image",
      "rect": [
-      274,
+      154,
       1009,
       52,
       52
@@ -3102,7 +3133,7 @@
     {
      "type": "label",
      "rect": [
-      392,
+      272,
       1023,
       0,
       0
@@ -3115,7 +3146,7 @@
     {
      "type": "label",
      "rect": [
-      632,
+      512,
       1023,
       0,
       0
@@ -3128,7 +3159,7 @@
     {
      "type": "rect",
      "rect": [
-      500,
+      380,
       992,
       240,
       88
@@ -3142,7 +3173,7 @@
     {
      "type": "label",
      "rect": [
-      872,
+      752,
       1023,
       0,
       0
@@ -3155,7 +3186,7 @@
     {
      "type": "rect",
      "rect": [
-      740,
+      620,
       992,
       240,
       88
@@ -3164,6 +3195,33 @@
      "color": 0,
      "frame": 0,
      "on_tap": "page_items",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      992,
+      1023,
+      0,
+      0
+     ],
+     "text_scale": 5,
+     "color": "#FFD9B98C",
+     "text": "Recipes",
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      860,
+      992,
+      240,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "on_tap": "page_recipes",
      "haptic": "light"
     }
    ]
@@ -4275,7 +4333,7 @@
     {
      "type": "label",
      "rect": [
-      392,
+      272,
       1023,
       0,
       0
@@ -4288,7 +4346,7 @@
     {
      "type": "rect",
      "rect": [
-      260,
+      140,
       992,
       240,
       88
@@ -4302,7 +4360,7 @@
     {
      "type": "image",
      "rect": [
-      514,
+      394,
       1009,
       52,
       52
@@ -4318,7 +4376,7 @@
     {
      "type": "label",
      "rect": [
-      632,
+      512,
       1023,
       0,
       0
@@ -4331,7 +4389,7 @@
     {
      "type": "label",
      "rect": [
-      872,
+      752,
       1023,
       0,
       0
@@ -4344,7 +4402,7 @@
     {
      "type": "rect",
      "rect": [
-      740,
+      620,
       992,
       240,
       88
@@ -4353,6 +4411,33 @@
      "color": 0,
      "frame": 0,
      "on_tap": "page_items",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      992,
+      1023,
+      0,
+      0
+     ],
+     "text_scale": 5,
+     "color": "#FFD9B98C",
+     "text": "Recipes",
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      860,
+      992,
+      240,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "on_tap": "page_recipes",
      "haptic": "light"
     }
    ]
@@ -4975,7 +5060,7 @@
     {
      "type": "label",
      "rect": [
-      392,
+      272,
       1023,
       0,
       0
@@ -4988,7 +5073,7 @@
     {
      "type": "rect",
      "rect": [
-      260,
+      140,
       992,
       240,
       88
@@ -5002,7 +5087,7 @@
     {
      "type": "label",
      "rect": [
-      632,
+      512,
       1023,
       0,
       0
@@ -5015,7 +5100,7 @@
     {
      "type": "rect",
      "rect": [
-      500,
+      380,
       992,
       240,
       88
@@ -5029,7 +5114,7 @@
     {
      "type": "image",
      "rect": [
-      754,
+      634,
       1009,
       52,
       52
@@ -5045,7 +5130,7 @@
     {
      "type": "label",
      "rect": [
-      872,
+      752,
       1023,
       0,
       0
@@ -5053,6 +5138,767 @@
      "text_scale": 5,
      "color": "#FFFFFFFF",
      "text": "Items",
+     "align": "center"
+    },
+    {
+     "type": "label",
+     "rect": [
+      992,
+      1023,
+      0,
+      0
+     ],
+     "text_scale": 5,
+     "color": "#FFD9B98C",
+     "text": "Recipes",
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      860,
+      992,
+      240,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "on_tap": "page_recipes",
+     "haptic": "light"
+    }
+   ]
+  },
+  {
+   "id": "recipes",
+   "title": "recipes",
+   "scrolls": [
+    {
+     "id": "dq.recipes",
+     "rect": [
+      44,
+      102,
+      640,
+      862
+     ],
+     "count_bind": "dq.r_count",
+     "row_h": 66,
+     "show_bind": "dq.recipes_shown",
+     "reset_bind": "dq.r_kind",
+     "bar": "#FFD9B98C",
+     "bar_track": "#30FFFFFF",
+     "bar_w": 6
+    }
+   ],
+   "widgets": [
+    {
+     "type": "rect",
+     "rect": [
+      27,
+      19,
+      1186,
+      962
+     ],
+     "bg": "#FF1A0F10",
+     "color": 0,
+     "frame": 0
+    },
+    {
+     "type": "image",
+     "rect": [
+      20,
+      12,
+      1200,
+      976
+     ],
+     "src": "module:ui/window",
+     "fill": "slice",
+     "slice": [
+      40,
+      40,
+      40,
+      40
+     ]
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      496,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "text": "Load a save to see the recipes",
+     "align": "center",
+     "need_bind": "!dq.recipes_shown"
+    },
+    {
+     "type": "image",
+     "rect": [
+      103,
+      34,
+      36,
+      36
+     ],
+     "src": "module:ui/cursor",
+     "src_rect": [
+      0,
+      0,
+      0.25,
+      0.25
+     ],
+     "need_bind": "dq.r_on0"
+    },
+    {
+     "type": "label",
+     "rect": [
+      147,
+      42,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "Weapons",
+     "need_bind": "dq.r_on0"
+    },
+    {
+     "type": "label",
+     "rect": [
+      147,
+      42,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Weapons",
+     "need_bind": "dq.r_off0"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      44,
+      12,
+      271,
+      74
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.recipes_shown",
+     "on_tap": "craft_kind0",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      374,
+      34,
+      36,
+      36
+     ],
+     "src": "module:ui/cursor",
+     "src_rect": [
+      0,
+      0,
+      0.25,
+      0.25
+     ],
+     "need_bind": "dq.r_on1"
+    },
+    {
+     "type": "label",
+     "rect": [
+      418,
+      42,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "Armour",
+     "need_bind": "dq.r_on1"
+    },
+    {
+     "type": "label",
+     "rect": [
+      418,
+      42,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Armour",
+     "need_bind": "dq.r_off1"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      315,
+      12,
+      259,
+      74
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.recipes_shown",
+     "on_tap": "craft_kind1",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      633,
+      34,
+      36,
+      36
+     ],
+     "src": "module:ui/cursor",
+     "src_rect": [
+      0,
+      0,
+      0.25,
+      0.25
+     ],
+     "need_bind": "dq.r_on2"
+    },
+    {
+     "type": "label",
+     "rect": [
+      677,
+      42,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "Accessories",
+     "need_bind": "dq.r_on2"
+    },
+    {
+     "type": "label",
+     "rect": [
+      677,
+      42,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Accessories",
+     "need_bind": "dq.r_off2"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      574,
+      12,
+      307,
+      74
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.recipes_shown",
+     "on_tap": "craft_kind2",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      940,
+      34,
+      36,
+      36
+     ],
+     "src": "module:ui/cursor",
+     "src_rect": [
+      0,
+      0,
+      0.25,
+      0.25
+     ],
+     "need_bind": "dq.r_on3"
+    },
+    {
+     "type": "label",
+     "rect": [
+      984,
+      42,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "Mini Medals",
+     "need_bind": "dq.r_on3"
+    },
+    {
+     "type": "label",
+     "rect": [
+      984,
+      42,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Mini Medals",
+     "need_bind": "dq.r_off3"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      881,
+      12,
+      313,
+      74
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.recipes_shown",
+     "on_tap": "craft_kind3",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      48,
+      78,
+      1144,
+      20
+     ],
+     "src": "module:ui/line"
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      472,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "bind_text": "dq.r_nothing",
+     "align": "center",
+     "need_bind": "dq.r_empty"
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      512,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.r_how",
+     "align": "center",
+     "need_bind": "dq.r_empty"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      44,
+      104,
+      626,
+      62
+     ],
+     "bg": "#38D9B98C",
+     "color": 0,
+     "frame": 0,
+     "repeat": 260,
+     "repeat_bind": "dq.r_count",
+     "repeat_dy": 66,
+     "scroll": "dq.recipes",
+     "need_bind": "dq.r{i}.on"
+    },
+    {
+     "type": "image",
+     "rect": [
+      54,
+      109,
+      52,
+      52
+     ],
+     "src_bind": "dq.r{i}.src",
+     "repeat": 260,
+     "repeat_bind": "dq.r_count",
+     "repeat_dy": 66,
+     "scroll": "dq.recipes",
+     "need_bind": "dq.recipes_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      122,
+      125,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.r{i}.name",
+     "wrap_width": 418,
+     "max_lines": 1,
+     "repeat": 260,
+     "repeat_bind": "dq.r_count",
+     "repeat_dy": 66,
+     "scroll": "dq.recipes",
+     "need_bind": "dq.recipes_shown"
+    },
+    {
+     "type": "image",
+     "rect": [
+      612,
+      112,
+      46,
+      46
+     ],
+     "src_bind": "dq.r{i}.tick",
+     "repeat": 260,
+     "repeat_bind": "dq.r_count",
+     "repeat_dy": 66,
+     "scroll": "dq.recipes",
+     "need_bind": "dq.recipes_shown"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      44,
+      102,
+      626,
+      66
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "on_tap": "craft",
+     "payload": "{i}",
+     "haptic": "light",
+     "repeat": 260,
+     "repeat_bind": "dq.r_count",
+     "repeat_dy": 66,
+     "scroll": "dq.recipes",
+     "need_bind": "dq.recipes_shown"
+    },
+    {
+     "type": "image",
+     "rect": [
+      872,
+      108,
+      160,
+      160
+     ],
+     "src_bind": "dq.r.src",
+     "need_bind": "dq.r_any"
+    },
+    {
+     "type": "label",
+     "rect": [
+      952,
+      294,
+      0,
+      0
+     ],
+     "text_scale": 5,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.r.name",
+     "align": "center",
+     "wrap_width": 472,
+     "max_lines": 2,
+     "need_bind": "dq.r_any"
+    },
+    {
+     "type": "label",
+     "rect": [
+      952,
+      370,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "bind_text": "dq.r.where",
+     "align": "center",
+     "wrap_width": 472,
+     "max_lines": 1,
+     "need_bind": "dq.r_any"
+    },
+    {
+     "type": "image",
+     "rect": [
+      716,
+      400,
+      472,
+      20
+     ],
+     "src": "module:ui/line",
+     "need_bind": "dq.r_any"
+    },
+    {
+     "type": "image",
+     "rect": [
+      716,
+      432,
+      44,
+      44
+     ],
+     "src_bind": "dq.r.n{i}.src",
+     "repeat": 5,
+     "repeat_bind": "dq.r.needs",
+     "repeat_dy": 50,
+     "need_bind": "dq.r_any"
+    },
+    {
+     "type": "label",
+     "rect": [
+      774,
+      444,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.r.n{i}.name",
+     "wrap_width": 304,
+     "max_lines": 1,
+     "repeat": 5,
+     "repeat_bind": "dq.r.needs",
+     "repeat_dy": 50,
+     "need_bind": "dq.r.n{i}.ok"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1188,
+      444,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.r.n{i}.have",
+     "align": "right",
+     "repeat": 5,
+     "repeat_bind": "dq.r.needs",
+     "repeat_dy": 50,
+     "need_bind": "dq.r.n{i}.ok"
+    },
+    {
+     "type": "label",
+     "rect": [
+      774,
+      444,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.r.n{i}.name",
+     "wrap_width": 304,
+     "max_lines": 1,
+     "repeat": 5,
+     "repeat_bind": "dq.r.needs",
+     "repeat_dy": 50,
+     "need_bind": "dq.r.n{i}.short"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1188,
+      444,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFE07A6A",
+     "bind_text": "dq.r.n{i}.have",
+     "align": "right",
+     "repeat": 5,
+     "repeat_bind": "dq.r.needs",
+     "repeat_dy": 50,
+     "need_bind": "dq.r.n{i}.short"
+    },
+    {
+     "type": "label",
+     "rect": [
+      716,
+      714,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "bind_text": "dq.r.v{i}.name",
+     "repeat": 8,
+     "repeat_bind": "dq.r.values",
+     "repeat_dy": 36,
+     "need_bind": "dq.r_any"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1188,
+      714,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.r.v{i}.value",
+     "align": "right",
+     "repeat": 8,
+     "repeat_bind": "dq.r.values",
+     "repeat_dy": 36,
+     "need_bind": "dq.r_any"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      992,
+      1240,
+      88
+     ],
+     "bg": "#FF000000",
+     "color": 0,
+     "frame": 0,
+     "input_block": true
+    },
+    {
+     "type": "image",
+     "rect": [
+      20,
+      998,
+      1200,
+      74
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ]
+    },
+    {
+     "type": "label",
+     "rect": [
+      272,
+      1023,
+      0,
+      0
+     ],
+     "text_scale": 5,
+     "color": "#FFD9B98C",
+     "text": "Map",
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      140,
+      992,
+      240,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "on_tap": "page_map",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      512,
+      1023,
+      0,
+      0
+     ],
+     "text_scale": 5,
+     "color": "#FFD9B98C",
+     "text": "Party",
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      380,
+      992,
+      240,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "on_tap": "page_party",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      752,
+      1023,
+      0,
+      0
+     ],
+     "text_scale": 5,
+     "color": "#FFD9B98C",
+     "text": "Items",
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      620,
+      992,
+      240,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "on_tap": "page_items",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      874,
+      1009,
+      52,
+      52
+     ],
+     "src": "module:ui/cursor",
+     "src_rect": [
+      0,
+      0,
+      0.25,
+      0.25
+     ]
+    },
+    {
+     "type": "label",
+     "rect": [
+      992,
+      1023,
+      0,
+      0
+     ],
+     "text_scale": 5,
+     "color": "#FFFFFFFF",
+     "text": "Recipes",
      "align": "center"
     }
    ]

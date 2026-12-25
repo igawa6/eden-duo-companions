@@ -12,7 +12,7 @@ A bottom-screen map for DRAGON QUEST XI S, made by mrsnicoleahall. The black map
 
 ## What the bottom screen shows
 
-Three pages, Map, Party and Items, with their names at the foot of the screen; the game's own pointer marks the open one.
+Four pages, Map, Party, Items and Recipes, with their names at the foot of the screen; the game's own pointer marks the open one.
 
 - The game's own map picture of the area the hero is in (the same picture its minimap and area map use), with the game's own
   arrow where he stands, pointing the way he faces, and the name the game writes on
@@ -39,6 +39,9 @@ Three pages, Map, Party and Items, with their names at the foot of the screen; t
 - The Items page: what the party has, under five headings (items, equipment, materials, key items, recipe books), in the
   order of the game's own bags. The face of the one who carries a thing stands beside it. A tap on a line shows it at the right: its picture, what the
   game says of it, who wears or carries it, and for gear what it adds.
+- The Recipes page: the forging recipes learned so far, as weapons, armour and accessories; a red tick marks those there are materials
+  for. A tap shows what a recipe takes, against what the party has, and what the piece adds. Recipes not learned yet are not shown. Its last heading, Mini
+  Medals, has the rewards received and the next one, once the party has the book the medals are stamped in.
 - The lists, the pages and the card are drawn with the game's own menu window, icons and font.
 - When he walks into another area, that area's picture. Pinch to zoom, drag to move.
 - Before a save is loaded the page is empty; on loading screens the last picture stays up.
@@ -92,6 +95,9 @@ It only reads the game. Nothing is written to it or to your save.
   member, the common one, and those of equipment, key items and recipe books. What a piece of gear adds comes from the game's own
   item table in memory. The names, descriptions and pictures of the 2730 items are read from the player's own files; `dq11_items.inc` has
   numbers and ids only.
+- **The recipes and the medals** (`dq11_recipes.cpp`) are read once a second while their page is open: the recipes known from the game
+  instance's recipe book manager, the medals handed in from its medal manager, and what each recipe takes and each reward needs from the game's
+  own tables in memory. The game keeps the rows of those tables packed until it needs one, so both forms are read. No recipe is in this package.
 - **The look of the game's menus** (`dq11_ui.inc`: numbers and ids). The window, the icons, the item pictures (BC7), the English
   font (drawn into an atlas by `dq11_font.cpp`) and the names of the parts are pinned and checked the same way. Nothing of them
   is in this package. If the font cannot be read, the runtime's built-in one is used.
@@ -130,6 +136,8 @@ On the same device, 25 December 2026, in Cobblestone and Cobblestone Tor:
 - The Party page with more than the hero, who is alone at this point of act 1: a party of several,
   accessories and a second weapon or shield were not seen. Serena is always shown with long hair.
 - On the Items page: recipe books, and what members other than the hero carry.
+- The Recipes page on the device with recipes in it: none is learned at this point of act 1. The game's table was read from a copy of the running game's
+  memory, with a made-up list of what is learned. The mini medals were not seen in the game yet either.
 - The world map and its Zoom points, on the device. Quests ready to hand in (state 9) were not seen yet.
 - The marks on a map the hero is not on are worked out, not seen: a few may belong to another step of the story.
 - The story goal past Heliodor. A way the story has closed for a while may be suggested; only Heliodor's front gate is known to be shut in act 1.

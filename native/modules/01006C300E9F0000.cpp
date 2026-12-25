@@ -30,6 +30,7 @@
 #include "dq11_maps.h"
 #include "dq11_party.h"
 #include "dq11_pickups.h"
+#include "dq11_recipes.h"
 #include "dq11_ui.h"
 #include "dq11_world.h"
 
@@ -115,6 +116,14 @@ struct Companion {
     int kind = 0;                            ///< the kind shown
     std::array<int, dq11::kItemKinds> line{}; ///< the chosen line of each
     Kept items_kept;
+    // The recipes and the medals:
+    bool recipes_page = false;
+    std::uint64_t recipes_at = 0, recipes_until = 0; ///< as for the items
+    std::optional<dq11::Crafts> crafts;
+    dq11::CraftTables craft_tables;
+    int craft_kind = 0;                      ///< CraftKind
+    std::array<int, 4> craft_line{};
+    Kept recipes_kept;
     // Shared with LoadImage, which runs on the host's own threads:
     std::mutex mu;
     std::shared_ptr<const std::vector<dq11::u8>> text;   ///< the item names, once read
@@ -171,6 +180,8 @@ std::shared_ptr<const dq11::FontAtlas> Font(Companion& c) {
     return c.font;
 }
 
+enum CraftKind { kWeapons, kArmour, kAccessories, kMedals, kCraftKinds }; ///< the recipes page's headings
+constexpr int kRecipeLines = 260; ///< that page's most lines (gen_manifest.py MAX_RECIPES)
 constexpr int kItemLines = 400; ///< the page's most lines (gen_manifest.py MAX_ITEMS)
 constexpr int ZoomSlot = -2; ///< Companion::slots: ZoomSlot - i stands for dq11::kZooms[i]
 static_assert(std::size(dq11::kZooms) <= dq11::kMaxPins);
@@ -328,6 +339,42 @@ void PublishParty(Companion& c, const EdenDsmodHostApi* h, const dq11::MemRead& 
 }
 
 /// What the party has, read once a second while its page is open: the lines of the chosen kind, and the chosen one at length.
+/// What the game calls an item, "?" while that is not known.
+std::string ItemWord(const std::vector<dq11::u8>* words, int item) {
+    const std::string s = words && item >= 0 ? dq11::ItemName(*words, dq11::kItems[item].name_at) : std::string();
+    return s.empty() ? std::string("?") : s;
+}
+std::string ItemPicture(int item) {
+    return UiKey + std::string(item >= 0 ? dq11::kUi[dq11::kItems[item].ui].name : "bag");
+}
+/// What a piece of gear adds, as the lines "<at>.v0.name", ... and their number "<at>.values".
+void PutValues(Kept& out, const std::string& at, const std::optional<std::array<int, dq11::kValues>>& adds) {
+    constexpr std::pair<int, const char*> Shown[]{{dq11::kAttack, "Attack"}, {dq11::kDefence, "Defence"}, {dq11::kMaxHp, "Max HP"}, {dq11::kMaxMp, "Max MP"},
+        {dq11::kStrength, "Strength"}, {dq11::kResilience, "Resilience"}, {dq11::kAgility, "Agility"}, {dq11::kDeftness, "Deftness"}, {dq11::kCharm, "Charm"},
+        {dq11::kMight, "Magical Might"}, {dq11::kMending, "Magical Mending"}};
+    int lines = 0;
+    for (const auto& [value, label] : Shown) {
+        const int v = adds ? (*adds)[static_cast<std::size_t>(value)] : 0;
+        if (v == 0) continue;
+        const std::string line = at + ".v" + std::to_string(lines++);
+        out.texts[line + ".name"] = label;
+        out.texts[line + ".value"] = (v > 0 ? "+" : "") + std::to_string(v);
+    }
+    out.numbers[at + ".values"] = lines;
+}
+/// The bags, read again; nothing before a save is loaded.
+void ReadAllBags(Companion& c, const EdenDsmodHostApi* h, const dq11::MemRead& read) {
+    std::vector<int> members;
+    if (c.party)
+        for (const auto& m : c.party->members) members.push_back(m.who);
+    if (!c.party) c.bags.reset();
+    else if (auto bags = dq11::ReadBags(read, h->main_base, c.names, members)) c.bags = std::move(bags);
+}
+std::shared_ptr<const std::vector<dq11::u8>> Words(Companion& c) {
+    const std::lock_guard lock(c.mu);
+    return c.text;
+}
+
 void PublishItems(Companion& c, const EdenDsmodHostApi* h, const dq11::MemRead& read) {
     if (!h->publish_i64) return;
     const auto now = NowMs();
@@ -338,23 +385,9 @@ void PublishItems(Companion& c, const EdenDsmodHostApi* h, const dq11::MemRead& 
         return;
     }
     c.items_at = now;
-    std::vector<int> members;
-    if (c.party)
-        for (const auto& m : c.party->members) members.push_back(m.who);
-    if (!c.party) c.bags.reset();
-    else if (auto bags = dq11::ReadBags(read, h->main_base, c.names, members)) c.bags = std::move(bags);
-    std::shared_ptr<const std::vector<dq11::u8>> words;
-    {
-        const std::lock_guard lock(c.mu);
-        words = c.text;
-    }
+    ReadAllBags(c, h, read);
+    const auto words = Words(c);
     auto& out = c.items_kept = {};
-    const auto wording = [&](dq11::u32 at) { return words ? dq11::ItemName(*words, at) : std::string(); };
-    const auto name = [&](const dq11::Held& i) {
-        const std::string s = i.item >= 0 ? wording(dq11::kItems[i.item].name_at) : std::string();
-        return s.empty() ? std::string("?") : s;
-    };
-    const auto picture = [](const dq11::Held& i) { return UiKey + std::string(i.item >= 0 ? dq11::kUi[dq11::kItems[i.item].ui].name : "bag"); };
     out.numbers["dq.items_shown"] = c.bags.has_value();
     out.numbers["dq.i_kind"] = c.kind;
     for (int k = 0; k < dq11::kItemKinds; ++k) {
@@ -372,34 +405,120 @@ void PublishItems(Companion& c, const EdenDsmodHostApi* h, const dq11::MemRead& 
         for (int i = 0; i < count; ++i) {
             const auto& held = list[static_cast<std::size_t>(i)];
             const std::string at = "dq.i" + std::to_string(i);
-            out.texts[at + ".src"] = picture(held);
-            out.texts[at + ".name"] = name(held);
+            out.texts[at + ".src"] = ItemPicture(held.item);
+            out.texts[at + ".name"] = ItemWord(words.get(), held.item);
             out.texts[at + ".count"] = std::to_string(held.count);
             if (held.owner >= 0) out.texts[at + ".face"] = UiKey + ("face" + std::to_string(held.owner + 1));
         }
         if (count > 0) {
             const auto& held = list[static_cast<std::size_t>(line)];
             out.numbers["dq.i" + std::to_string(line) + ".on"] = 1;
-            out.texts["dq.i.src"] = picture(held);
-            out.texts["dq.i.name"] = name(held);
-            out.texts["dq.i.about"] = held.item >= 0 && dq11::kItems[held.item].text_at ? wording(dq11::kItems[held.item].text_at) : "";
+            out.texts["dq.i.src"] = ItemPicture(held.item);
+            out.texts["dq.i.name"] = ItemWord(words.get(), held.item);
+            out.texts["dq.i.about"] = words && held.item >= 0 && dq11::kItems[held.item].text_at ? dq11::ItemName(*words, dq11::kItems[held.item].text_at) : "";
             std::string where = "In the bag: " + std::to_string(held.count);
             for (const auto& m : c.party->members)
                 if (m.who == held.owner) where = (held.worn ? "Worn by " : "Carried by ") + m.name + (held.count > 1 ? ": " + std::to_string(held.count) : "");
             out.texts["dq.i.where"] = where;
-            int lines = 0;
-            const auto adds = c.kind == dq11::kEquipment ? dq11::ReadItemValues(read, h->main_base, c.item_rows, held.name) : std::nullopt;
-            constexpr std::pair<int, const char*> Shown[]{{dq11::kAttack, "Attack"}, {dq11::kDefence, "Defence"}, {dq11::kMaxHp, "Max HP"}, {dq11::kMaxMp, "Max MP"},
-                {dq11::kStrength, "Strength"}, {dq11::kResilience, "Resilience"}, {dq11::kAgility, "Agility"}, {dq11::kDeftness, "Deftness"}, {dq11::kCharm, "Charm"},
-                {dq11::kMight, "Magical Might"}, {dq11::kMending, "Magical Mending"}};
-            for (const auto& [value, label] : Shown) {
-                const int v = adds ? (*adds)[static_cast<std::size_t>(value)] : 0;
-                if (v == 0) continue;
-                const std::string at = "dq.i.v" + std::to_string(lines++);
-                out.texts[at + ".name"] = label;
-                out.texts[at + ".value"] = (v > 0 ? "+" : "") + std::to_string(v);
+            PutValues(out, "dq.i", c.kind == dq11::kEquipment ? dq11::ReadItemValues(read, h->main_base, c.item_rows, held.name) : std::nullopt);
+        }
+    }
+    out.Publish(h);
+}
+
+/// The recipes known, what each takes against what there is, and the mini medals' rewards: those had and the next one.
+void PublishRecipes(Companion& c, const EdenDsmodHostApi* h, const dq11::MemRead& read) {
+    if (!h->publish_i64) return;
+    const auto now = NowMs();
+    if (c.recipes_page) c.recipes_until = now + 400;
+    if (now > c.recipes_until) return;
+    if (!c.recipes_page || (c.recipes_at != 0 && now - c.recipes_at < 1000)) {
+        c.recipes_kept.Publish(h);
+        return;
+    }
+    c.recipes_at = now;
+    ReadAllBags(c, h, read);
+    if (!c.party) c.crafts.reset();
+    else if (auto crafts = dq11::ReadCrafts(read, h->main_base, c.names, c.craft_tables)) c.crafts = std::move(crafts);
+    const auto words = Words(c);
+    auto& out = c.recipes_kept = {};
+    const bool shown = c.crafts && c.bags;
+    out.numbers["dq.recipes_shown"] = shown;
+    for (int k = 0; k < kCraftKinds; ++k) {
+        out.numbers["dq.r_on" + std::to_string(k)] = k == c.craft_kind;
+        out.numbers["dq.r_off" + std::to_string(k)] = k != c.craft_kind;
+    }
+    out.numbers["dq.r_kind"] = c.craft_kind;
+    if (shown) {
+        std::map<int, int> have;
+        bool album = false; // the medals' stamp book: before it is had, the game does not show the rewards
+        for (const auto& bag : *c.bags)
+            for (const auto& held : bag) have[held.item] += held.count;
+        if (const int book = dq11::FindItem("I_S_027"); book >= 0) album = have.contains(book);
+        struct Line {
+            int item;
+            dq11::GameName name;
+            std::vector<dq11::Need> needs;
+            bool ready;
+            std::string where;
+        };
+        std::vector<Line> list;
+        const int medals = c.crafts->medals + c.crafts->handed_in;
+        if (c.craft_kind == kMedals) {
+            for (const auto& r : c.crafts->rewards) {
+                if (!album && c.crafts->handed_in == 0) break;
+                const bool had = r.medals <= c.crafts->handed_in;
+                std::vector<dq11::Need> needs;
+                if (!had) needs.push_back({dq11::FindItem("I_USE_045"), r.medals});
+                list.push_back({r.item, r.name, std::move(needs), had,
+                                (had ? "Received for " : medals >= r.medals ? "Ready to be handed out: " : "The next reward: ") + std::to_string(r.medals) + " medals"});
+                if (!had) break;
             }
-            out.numbers["dq.i.values"] = lines;
+        } else {
+            constexpr char First[]{'W', 'E', 'A'};
+            for (const auto& r : c.crafts->recipes) {
+                if (dq11::kItems[r.item].id[0] != First[c.craft_kind] || static_cast<int>(list.size()) == kRecipeLines) continue;
+                bool ready = true;
+                for (const auto& n : r.needs) ready = ready && have.contains(n.item) && have[n.item] >= n.count;
+                const int own = have.contains(r.item) ? have[r.item] : 0;
+                list.push_back({r.item, r.name, r.needs, ready, (ready ? "Ready to forge" : "Materials missing") + (own ? ", you have " + std::to_string(own) : std::string())});
+            }
+        }
+        const int count = static_cast<int>(list.size());
+        int& line = c.craft_line[static_cast<std::size_t>(c.craft_kind)];
+        line = std::clamp(line, 0, std::max(0, count - 1));
+        out.numbers["dq.r_count"] = count;
+        out.numbers["dq.r_empty"] = count == 0;
+        out.numbers["dq.r_any"] = count > 0;
+        if (count == 0) {
+            out.texts["dq.r_nothing"] = c.craft_kind != kMedals ? "No recipes here yet" : medals == 1 ? "You have 1 mini medal" : "You have " + std::to_string(medals) + " mini medals";
+            out.texts["dq.r_how"] = c.craft_kind != kMedals ? "Reading recipe books adds them" : "Someone in the story collects them";
+        }
+        for (int i = 0; i < count; ++i) {
+            const auto& r = list[static_cast<std::size_t>(i)];
+            const std::string at = "dq.r" + std::to_string(i);
+            out.texts[at + ".src"] = ItemPicture(r.item);
+            out.texts[at + ".name"] = ItemWord(words.get(), r.item);
+            if (r.ready) out.texts[at + ".tick"] = std::string(UiKey) + "check";
+        }
+        if (count > 0) {
+            const auto& r = list[static_cast<std::size_t>(line)];
+            out.numbers["dq.r" + std::to_string(line) + ".on"] = 1;
+            out.texts["dq.r.src"] = ItemPicture(r.item);
+            out.texts["dq.r.name"] = ItemWord(words.get(), r.item);
+            out.texts["dq.r.where"] = r.where;
+            out.numbers["dq.r.needs"] = static_cast<int>(r.needs.size());
+            for (std::size_t i = 0; i < r.needs.size(); ++i) {
+                const auto& n = r.needs[i];
+                const std::string at = "dq.r.n" + std::to_string(i);
+                const int got = c.craft_kind == kMedals ? medals : have.contains(n.item) ? have[n.item] : 0;
+                out.texts[at + ".src"] = ItemPicture(n.item);
+                out.texts[at + ".name"] = ItemWord(words.get(), n.item);
+                out.texts[at + ".have"] = std::to_string(got) + " / " + std::to_string(n.count);
+                out.numbers[at + ".ok"] = got >= n.count;
+                out.numbers[at + ".short"] = got < n.count;
+            }
+            PutValues(out, "dq.r", dq11::ReadItemValues(read, h->main_base, c.item_rows, r.name));
         }
     }
     out.Publish(h);
@@ -564,7 +683,9 @@ void Sample(void* p, const EdenDsmodHostApi* h) {
         if (party != c.party_page) c.party_page = party, c.party_at = 0;
         const bool items = page && std::strcmp(page, "items") == 0;
         if (items != c.items_page) c.items_page = items, c.items_at = 0;
-        if (party || items) c.filter_open = c.maps_open = false;
+        const bool recipes = page && std::strcmp(page, "recipes") == 0;
+        if (recipes != c.recipes_page) c.recipes_page = recipes, c.recipes_at = 0;
+        if (party || items || recipes) c.filter_open = c.maps_open = false;
         std::string why;
         const auto hero = dq11::ReadHero(read, h->main_base, &why);
         const auto view = hero ? dq11::PlaceHero(*hero) : std::nullopt;
@@ -584,6 +705,7 @@ void Sample(void* p, const EdenDsmodHostApi* h) {
         PublishMaps(c, h, read);
         PublishParty(c, h, read);
         PublishItems(c, h, read);
+        PublishRecipes(c, h, read);
         // what is shown: the hero's map, kept through loading screens, or the one looked at
         const int other = c.browse >= 0 ? c.browse_maps[static_cast<std::size_t>(c.browse_at)] : -1;
         const int picture = other >= 0 ? static_cast<int>(dq11::kRows[other].picture) : c.picture;
@@ -640,7 +762,8 @@ void Configure(void*, const EdenDsmodHostExtensions*) {}
 /// "pin" <marker slot>: that pickup's card, or closed again; a Zoom point: its area's map. "close": the card closed. "maps": the
 /// list of maps opened or closed; "area" <line of it>: that area's map; "step" <1 or -1>: its next or last map; "back": the hero's.
 /// "filter": the list of the icons' switches opened or closed; "member" <line of the party>, "item" <line of the
-/// items>: that one at length; "kind" <0..4>: that kind of items.
+/// items>: that one at length; "kind" <0..4>: that kind of items; "craft" <line of the recipes>,
+/// "craft_kind" <0..3>: the same on the recipes' page.
 EdenDsmodBool OnAction(void* p, const char* action, std::int64_t arg) {
     if (!p || !action) return EDEN_DSMOD_FALSE;
     auto& c = *static_cast<Companion*>(p);
@@ -675,6 +798,18 @@ EdenDsmodBool OnAction(void* p, const char* action, std::int64_t arg) {
         if (!c.bags || arg < 0 || arg >= static_cast<std::int64_t>((*c.bags)[static_cast<std::size_t>(c.kind)].size())) return EDEN_DSMOD_FALSE;
         c.line[static_cast<std::size_t>(c.kind)] = static_cast<int>(arg);
         c.items_at = 0;
+        return EDEN_DSMOD_TRUE;
+    }
+    if (std::strcmp(action, "craft_kind") == 0) {
+        if (arg < 0 || arg >= kCraftKinds) return EDEN_DSMOD_FALSE;
+        c.craft_kind = static_cast<int>(arg);
+        c.recipes_at = 0;
+        return EDEN_DSMOD_TRUE;
+    }
+    if (std::strcmp(action, "craft") == 0) {
+        if (!c.crafts || arg < 0 || arg >= kRecipeLines) return EDEN_DSMOD_FALSE;
+        c.craft_line[static_cast<std::size_t>(c.craft_kind)] = static_cast<int>(arg);
+        c.recipes_at = 0;
         return EDEN_DSMOD_TRUE;
     }
     if (std::strcmp(action, "back") == 0) {
