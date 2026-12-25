@@ -56,7 +56,9 @@ It only reads the game. Nothing is written to it or to your save.
 - **The parchment** (`dq11_ink.cpp`). Every page is painted on the same sheet. The module works the bare sheet out
   from nine small pages, once, then blackens what matches it by colour and by difference. World maps are left alone.
 - **The pickups** (`dq11_pickups.inc`: kind, place, amounts and item numbers) were read from the levels and the item
-  tables: 1197 on 176 pictures. Chests and pots name their page; for the others the level's floor volumes do. Some levels are
+  tables: 1211 on 183 pictures. Chests and pots name their page; for the others the level's floor volumes do, or, outside those, the
+  picture that draws the spot as lit ground (each darkens the other floors), then the nearest volume or named pickup. Of 235 pickups with a named page and
+  more than one floor to choose from, this gives the right one for 232. Wells are maps of their own, listed as one more floor of their area. Some levels are
   loaded moved (Cobblestone Tor) or turned half round (Gondolia, its map camera too); the numbers here are the places after that.
   Item names come from the player's own `DT_TextPackItem`, pinned and checked like the pictures.
 - **Which of them are there now** (`dq11_live.cpp`). The files hold copies for every part of the story. The running game removes
@@ -64,7 +66,7 @@ It only reads the game. Nothing is written to it or to your save.
   and marks only the pickups found there. Where a level is not loaded yet, its pickups stay marked.
 - **What the hero already has** is read from the game's own save flags (the game instance's flag manager), one for each chest, pot,
   gathering spot and sparkle. A sparkle that has come back is marked again.
-- **The places** (in the same table) are the marks of the game's own map, read from its levels: 237 shops, inns, churches,
+- **The places** (in the same table) are the marks of the game's own map, read from its levels: 246 shops, inns, churches,
   goddess statues, banks, casinos, camps, horse bells, piers, landing points and wells. The game's own icons mark them. Each part of the
   story has its own levels of people, and a place is marked while one of the levels that hold it is loaded, so shops of another part
   stay off the map. Shopkeepers whose mark the game itself keeps switched off are left out.
@@ -117,13 +119,14 @@ On the same device, 25 December 2026, in Cobblestone and Cobblestone Tor:
 - The quests of the 2D mode are not marked.
 - Pickups and places in other areas, on the device.
 - Gathering spots that were emptied and have grown back may stay grey. Which books were read is not shown. Quest-only sparkles, plain pots without a table
-  entry and what lies inside wells are not marked. The 2D mode is not covered.
+  entry are not marked. The 2D mode is not covered.
+- The insides of wells, on the device. A few pickups, and one weapon shop, may still be marked on the wrong floor.
 - Other areas, towns, dungeons and the world map on the device. Their pictures, cameras and rows were read
   from the game's files on a computer; the world maps have no
   camera and show no arrow.
 - Bars, magic doors and roots of Yggdrasil are not marked either.
-- On horseback, on a boat or on any other mount (the hero's position is read relative to what he is attached
-  to, so the arrow may be off there).
+- On horseback, on a boat or on any other mount. The hero's place is read from his place in the world, not from the one relative to
+  what he sits on; on foot the two were the same in the running game.
 - Other game versions (refused by the build check).
 
 ## Build and test

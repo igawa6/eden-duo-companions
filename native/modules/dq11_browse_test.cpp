@@ -77,6 +77,8 @@ void Lists() {
            (text == std::vector<std::string>{"World Map", "# Towns and Castles", "A Town", "The City", "Village", "# Caves and Dungeons", "The Rock"}));
     assert(AreaMaps(tor, p, false) == (std::vector<int>{Row("D01_1F_01"), Row("D01_3F_02")})); // one for each picture, only those seen
     assert(AreaMaps(tor, p, true).size() == 3);
+    assert(AreaOfRow(Row("IDO_F01")) == Area("F01") && AreaOfRow(Row("IDO_F01_H")) == Area("F01_H")); // a well: the last floor of its area
+    assert(AreaMaps(Area("F01"), p, true).back() == Row("IDO_F01"));
     const auto all = AreaList(titles, p, true);
     assert(all.size() > list.size() && all.size() <= 128); // gen_manifest.py MAX_AREAS
 

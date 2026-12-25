@@ -3,7 +3,7 @@
 //
 // UE 4.18, offsets found live (December 2026):
 //   GEngine (main+0x8501D88) → GameInstance +0xC90 → LocalPlayers +0x48 → [0] → PlayerController +0x40
-//     → Pawn +0x3A0 → RootComponent +0x170 → RelativeLocation +0x198 (x, y, z), RelativeRotation +0x1A4 (pitch, yaw, roll)
+//     → Pawn +0x3A0 → RootComponent +0x170 → ComponentToWorld +0x1C0 (rotation x, y, z, w; place x, y, z)
 //     → MyHUD +0x420 → UMGManager +0x610 → MapController +0x218 → current DT_UIMapInfo row (FName) +0x1D0
 //   GNames (main+0x781A810) → TNameEntryArray (16384 names per chunk); FNameEntry {i32 Index, HashNext*, char name[]}.
 #pragma once

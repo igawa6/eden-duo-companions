@@ -110,6 +110,9 @@ void MovedLevels() {
     assert(near("D01_3F_03", kSparkle, 3230, 36163)); // the summit's sparkle, met there on the device
     assert(near("D01_2F_01", kChest, -29100, 16930)); // the cavern's chest
     assert(near("M04_1F_01", kChest, -2847, -461));   // Gondolia is loaded turned half round
+    // wells are pages of their own, far from the field they are dug in; two of them can share one picture
+    assert(near("IDO_F02", kChest, 49980, -4078) && near("IDO_F02_Z", kChest, 49980, -4078) && !near("IDO_F15", kChest, 49980, -4078));
+    assert(near("IDO_S11", kChest, 29975, -4103) && near("IDO_F01", kSparkle, -4, -4717) && !near("F01_1F_01", kSparkle, -4, -4717));
 }
 
 void Ink() {
