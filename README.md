@@ -81,6 +81,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 61 | [The Witcher 3: Wild Hunt](#the-witcher-3-wild-hunt) | `0100E67012924000` | 4.04b | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/the-witcher-3-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
 | 62 | [DRAGON QUEST XI S: Echoes of an Elusive Age - Definitive Edition](#dragon-quest-xi-s-echoes-of-an-elusive-age-definitive-edition) | `01006C300E9F0000` | 1.0.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-xi-s-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
 | 63 | [Donkey Kong Country: Tropical Freeze](#donkey-kong-country-tropical-freeze) | `0100C1F0051B6000` | 1.0.2 (v131072) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/donkey-kong-country-tropical-freeze-1.0.0) | ⭐<br><a href="https://github.com/Sauce4117"><img src="https://img.shields.io/badge/Sauce4117-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Sauce4117"></a> |
+| 64 | [Persona 4 Golden](#persona-4-golden) | `010062B01525C000` | 1.0.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/persona-4-golden-1.0.1) | ⭐<br><a href="https://github.com/revvv991"><img src="https://img.shields.io/badge/revvv991-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="revvv991"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1954,6 +1955,35 @@ Companion rendered in the game's own style using textures and fonts decoded at r
 
 The companion ships no game art or text: icons, parchment, title logo, and fonts come from your own game at runtime.
 Contributed by [Sauce4117](https://github.com/Sauce4117). Code: GPL-3.0-or-later. [Build and test](packages/DonkeyKongCountryTropicalFreeze/README.md)
+
+</details>
+
+---
+
+<a id="persona-4-golden"></a>
+
+## Persona 4 Golden
+
+<details>
+<summary>Details</summary>
+
+`010062B01525C000` · game version 1.0.2 (build `66B2B6D53549A636`) · companion 1.0.1 · runtime 18 · Android `arm64-v8a`
+
+| Main | Battle | Map |
+|:---:|:---:|:---:|
+| <img src="screenshots/persona-4-golden/home.png" width="300" alt="Persona 4 Golden: Main"> | <img src="screenshots/persona-4-golden/battle.png" width="300" alt="Persona 4 Golden: Battle"> | <img src="screenshots/persona-4-golden/map.png" width="300" alt="Persona 4 Golden: Map"> |
+
+The camp menu's pages, the dungeon map and the battle readout on the bottom screen.
+
+- **Main, Personas, Skills, Items, Equipment, Status, Social Links, Quests, Calendar.** With the game's own descriptions, portraits and icons.
+- **Map.** The dungeon floor as the game's own map has it, with closed doors, stairs, chests and the Shadows the minimap shows.
+- **Battle.** Opens by itself; enemies with level, HP and the affinities Analyze knows. What the game hides stays hidden.
+- **Use healing items, change equipment and change Persona from the touch screen.** Only while you walk freely. These three write the values the game's own menu writes, so they end up in your next save; keep a backup.
+- **4:3 and 31:27.** Two layouts, picked by the shape of the screen (runtime 25; older runtimes show 4:3).
+- **Compatibility.** Game 1.0.2 only. English, and the Russian translation that replaces it. Tested by the author on a Retroid Pocket Duo with Peanuts Native, in English and Russian; see the package README for what was not checked on a device.
+
+The companion ships no game art or text: everything is read from your own copy of the game.
+Contributed by [revvv991](https://github.com/revvv991). Code: GPL-3.0-or-later. [Build and test](packages/Persona4Golden/README.md)
 
 </details>
 

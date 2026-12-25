@@ -39,6 +39,7 @@
 #   0100E67012924000-TheWitcher3-<ver>.dsmod.zip (opt-in GAMES=w3)
 #   01006C300E9F0000-DragonQuestXIS-<ver>.dsmod.zip (opt-in GAMES=dq11)
 #   0100C1F0051B6000-DonkeyKongCountryTropicalFreeze-<ver>.dsmod.zip (opt-in GAMES=dkctf)
+#   010062B01525C000-Persona4Golden-<ver>.dsmod.zip (opt-in GAMES=p4g)
 #
 # usage: tools/build_release.sh [out dir]            (default: dist)
 #
@@ -89,6 +90,7 @@
 #   W3_LINUX_SO / W3_ANDROID_SO         The Witcher 3: Wild Hunt (dsmod-w3, opt-in GAMES=w3)
 #   DQ11_LINUX_SO / DQ11_ANDROID_SO     DRAGON QUEST XI S (dsmod-dq11, opt-in GAMES=dq11)
 #   DKCTF_ANDROID_SO                    Donkey Kong Country: Tropical Freeze (dsmod-dkctf, Android only, opt-in GAMES=dkctf)
+#   P4G_ANDROID_SO                      Persona 4 Golden (dsmod-p4g, Android only, opt-in GAMES=p4g)
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
 # LA_VERSION, MK8D_VERSION, WONDER_VERSION, LP_VERSION, LP_PEARL_VERSION, CTR_VERSION, DQ3_VERSION,
 # CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.2
@@ -228,6 +230,9 @@ if want dq11; then
 fi
 if want dkctf; then
   : "${DKCTF_ANDROID_SO:?set DKCTF_ANDROID_SO}"
+fi
+if want p4g; then
+  : "${P4G_ANDROID_SO:?set P4G_ANDROID_SO}"
 fi
 PY=${PYTHON:-python3}
 export PYTHONDONTWRITEBYTECODE=1
@@ -566,5 +571,12 @@ if want dkctf; then
   pkg DonkeyKongCountryTropicalFreeze DonkeyKongCountryTropicalFreeze "${DKCTF_VERSION:-1.0.0}" --min-runtime 18 \
     --module "android-arm64-v8a=$DKCTF_ANDROID_SO" \
     $(build_ids DonkeyKongCountryTropicalFreeze)
+fi
+if want p4g; then
+  # Game 1.0.2; the all-zero build ID is the Russian translation's main, the module's code fingerprints decide.
+  # shellcheck disable=SC2046
+  pkg Persona4Golden Persona4Golden "${P4G_VERSION:-1.0.1}" --min-runtime 18 \
+    --module "android-arm64-v8a=$P4G_ANDROID_SO" \
+    $(build_ids Persona4Golden)
 fi
 (cd "$OUT" && sha256sum ./*.dsmod.zip)

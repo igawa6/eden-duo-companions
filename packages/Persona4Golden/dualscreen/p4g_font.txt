@@ -1,0 +1,2 @@
+P4GFONT
+The companion draws text with the font of your own copy of the game (data_e.cpk, init.bin, system/font/font0.fnt). This file holds no game data.
