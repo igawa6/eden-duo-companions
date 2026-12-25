@@ -64,7 +64,7 @@ constexpr u64 DO_ALPHA = 0x50;
 constexpr float ParkY = -30000.0f;   // twips: 1500 px above the top, where a parked HUD element sits
 constexpr u64 DO_TY = 0x58 + 5 * 4;   // the display object's 2x3 matrix (sx, shx, tx; shy, sy, ty) at +0x58: ty, in twips
 constexpr size_t MaxHqObjectives = 3;   // make_package.py HQ_OB_ROWS
-constexpr int MaxSquad = 12, MaxEnemies = 8, MaxAbilities = 16, MaxObjectives = 3, MaxRoster = 48, MaxProjects = 5;
+constexpr int MaxSquad = 12, MaxEnemies = 24, MaxAbilities = 16, MaxObjectives = 3, MaxRoster = 48, MaxProjects = 16, MaxDark = 12;   // events and dark events scroll on the Avenger page (montotech, 1.0.1)
 
 // Text measured as the bottom screen's runtime does it (Canvas::MeasureText, LayoutLines: greedy by words, a word wider than a
 // line broken by characters), with the companion font's advances: the objective rows move down when one above wraps
@@ -175,7 +175,9 @@ struct Unit {
     int hp = 0, hp_max = 0, ammo = -1, clip = 0, actions = 0, rank = 0;
     s32 weapon_id = 0;   // the primary weapon's item (its ammo is the one the game's ammo bar shows)
     int aim = 0, mobility = 0, will = 0, will_max = 0, defense = 0, hack = 0, dodge = 0, armor = 0, psi = 0, crit = 0, shield = 0;
+    int will_state = -1;   // the Will bar's colour: 0 ready, 1 tired, 2 shaken; -1 no bar (XCOM 2, a unit without Will)
     bool chosen = false;   // a Chosen (War of the Chosen): its row in ENEMIES opens its profile
+    bool lost = false;     // one of the Lost (TheLost*): its head in the game's Lost green
     int cover = -1;   // 0 none, 1 low, 2 high (XGUnit.m_eCoverState); -1 not known
     std::vector<GearRow> gear;
     int tx = 0, ty = 0, tz = 0;
@@ -186,6 +188,9 @@ struct Unit {
 };
 struct Ability {
     std::string name, icon, help, damage, hotkey;
+    u64 tmpl = 0, weapon = 0;   // its X2AbilityTemplate and its source weapon's item template: the damage again for an aimed target
+    int heal = 0;   // the health it gives a squadmate (AbilityHeal: a medikit, the GREMLIN's Medical Protocol); 0 none
+    int ammo_pierce = 0;        // the armor its weapon's loaded ammo ignores (AP Rounds 5, Stiletto Rounds 4: AmmoPierce)
     int cooldown = 0, charges = -1;
     int ammo_cost = 0;   // rounds it takes from ammo_item (X2AbilityCost_Ammo that is not free; 999: all of them)
     s32 ammo_item = 0;
@@ -246,6 +251,13 @@ constexpr HudGroup Groups[] = {
     {"buttons", {{"UITacticalHUD", "theTacticalHUD", "CharInfo"}, {"UITacticalHUD", "theTacticalHUD", "EndTurn"},
                       {"UITacticalHUD", "theTacticalHUD", "SkyrangerButton"}}},
     {"shot", {{"UITacticalHUD", "theTacticalHUD", "shotHUD"}, {"UITacticalHUD", "theTacticalHUD", "shotWingsMC"}}},
+    // the talking head on the right while someone speaks (Bradford, a Chosen's taunt): UINarrativeCommLink_<n>.theCommLink, the
+    // same screen in a mission and on the Avenger (read live on the Avenger, 1.0.2). Last of its set: the presets' bits keep their places
+    {"comms", {{"UINarrativeCommLink", "theCommLink", nullptr}}},
+#if XCOM_TITLE_ID == 0x0100D0B00FB74002
+    // the SITREP box on the left (read live, 1.0.3): War of the Chosen only. After "comms", the presets' bits keep their places
+    {"sitrep", {{"UITacticalHUD", "theTacticalHUD", "SitRepInfoPanel"}}},
+#endif
     // the Avenger's HUD (0.4.9; read live on the Avenger): UIAvengerHUD_<n>.theScreen, each child exact or <name>_<digits>
     {"av_resources", {{"UIAvengerHUD", "theScreen", "ResourceContainer"}}},
     // the clock and the events below it are one UIEventQueue, split by its children (montotech, 1.0.0: a switch each; read live):
@@ -262,11 +274,16 @@ constexpr HudGroup Groups[] = {
     {"av_avatar", {{"UIStrategyMap", "theScreen", "UIStrategyMap_HUD", "doomMeter"}, {"UIStrategyMap", "theScreen", "UIStrategyMap_HUD", "doomCounter"},
                    {"UIStrategyMap", "theScreen", "@DarkEventsContainer"}}},   // the DARK EVENTS button under the meter (montotech, 1.0.0)
     {"av_events", {{"UIAvengerHUD", "theScreen", "UIEventQueue", "UIList"}, {"UIAvengerHUD", "theScreen", "UIEventQueue", "ExpandButtonMC"}}},
+    {"av_comms", {{"UINarrativeCommLink", "theCommLink", nullptr}}},   // the talking head, as "comms" in a mission (montotech, 1.0.2)
 };
 constexpr int NumGroups = int(sizeof(Groups) / sizeof(Groups[0]));
 // Two sets with their own presets and switches: the mission's HUD (groups 0..TacGroups-1, @flag:hud_preset) and the Avenger's
 // (the rest, @flag:hqhud_preset). A set's preset bits count from its first group
-constexpr int TacGroups = 10;
+#if XCOM_TITLE_ID == 0x0100D0B00FB74002
+constexpr int TacGroups = 12;   // with the SITREP
+#else
+constexpr int TacGroups = 11;
+#endif
 constexpr int SetFirst[3] = {0, TacGroups, NumGroups};
 constexpr const char* SetFlag[2] = {"hud_preset", "hqhud_preset"};
 constexpr const char* SetPub[2] = {"hud_", "hqhud_"};        // hud_hidden, hud_short, ... / hqhud_hidden, ...
@@ -288,6 +305,7 @@ struct Held {   // a HUD element whose visible bit the module took
     bool parked = false;    // moved off the screen as well (park): its y when taken, given back on release
     float ty = 0;
     bool told_again = false;   // "shown again by the game" logged once
+    int missing = 0;           // passes in a row it was not in the live tree
 };
 
 struct Reader {
@@ -357,7 +375,7 @@ struct Reader {
 
     // ---- the Avenger (strategy): read from the same game-state history as a mission (XComGameState_HeadquartersXCom and friends)
     struct Proj { std::string kind, name; s32 focus = 0; int hours = -1; };   // hours -1: paused or not known
-    struct Crew { std::string name, cls, emblem, status; int rank = 0, tone = 0; };   // tone 0 ready, 1 busy, 2 hurt, 3 away
+    struct Crew { std::string name, cls, emblem, status; int rank = 0, tone = 0, hours = -1; };   // hours: till healed / done, -1 none   // tone 0 ready, 1 busy, 2 hurt, 3 away
     struct Fac { std::string name, tmpl, staff_text, built, status; int staff = 0, slots = 0, power = 0; };   // staff_text, built, status: the Avenger Report's columns
     struct Goal { std::string title, desc; std::vector<std::pair<std::string, std::string>> subs; };   // the command room's Objectives: a main objective, its sub objectives (title, text)
     struct Site { std::string kind, name, region, icon; int hours = -1; };
@@ -394,7 +412,7 @@ struct Reader {
         bool aar = false;   // the After Action Report is open (UIAfterAction on the strategy screen stack)
         int result = 0;   // the mission's end (its summary, the After Action Report): 1 won, 2 failed or aborted
         std::vector<Unit> squad, enemies;
-        int enemies_dead = 0, enemies_unseen = 0;
+        int enemies_dead = 0, enemies_unseen = 0, enemies_seen = 0;   // seen: all in sight, rows or not
         std::string op_name, op_place;
         std::vector<std::string> hl_abilities;   // XComGameState_BattleData.HighlightedObjectiveAbilities, lower case: drawn green
         int turn = 0, timer = -1;
@@ -733,6 +751,177 @@ struct Reader {
         if (d <= 0) return {};
         const int lo = std::max(0, d - spread), hi = d + spread + plus;
         return lo == hi ? std::to_string(lo) : std::to_string(lo) + "-" + std::to_string(hi);
+    }
+    // An ability's damage as the game's effects add it up (X2Effect_ApplyWeaponDamage): each damage effect that lands on a hit
+    // and whose X2Condition_UnitProperty lets the target in (ExcludeOrganic: robots only; ExcludeRobotic: organics only) adds
+    // the weapon's BaseDamage (unless bIgnoreBaseDamage), its own EffectDamageValue and the weapon's ExtraDamage entries tagged
+    // with its DamageTag. Combat Protocol is the gremlin's 2 plus CombatProtocol_Robotic's 2-3 on a robot: the bar showed 2 on
+    // a MEC where the game showed 5 (montotech, 1.0.4). Capacitor Discharge and Bombard use only their tagged entries.
+    // Empty when the template has no damage effect (grenades take theirs from the grenade): the caller keeps the weapon's.
+    // Not added: upgrades, ammo, and the target's or shooter's effects (Holo Targeting, Rupture...), which the game adds itself.
+    // shred (montotech, 1.1.0): the armor the hit takes away, from the same entries' Shred, and for a shooter with the Shredder
+    // perk the standard shot's X2Effect_Shredder adds its ConventionalShred / MagneticShred / BeamShred by the weapon's tech.
+    std::string AbilityDamage(u64 t, u64 wt, bool robotic, int* shred = nullptr, bool shredder = false, int* pierce = nullptr,
+                              bool* past_shield = nullptr) {
+        if (!t || Flag(t, "bUseThrownGrenadeEffects") || Flag(t, "bUseLaunchedGrenadeEffects")) return {};
+        const Prop bd = wt ? P(wt, "BaseDamage") : Prop{};
+        const u64 st = StructOf(bd);
+        if (!st) return {};
+        const Prop dm = SP(st, "Damage"), sp = SP(st, "Spread"), po = SP(st, "PlusOne"), tg = SP(st, "Tag"), sr = SP(st, "Shred"), pc = SP(st, "Pierce");
+        const u32 esize = bd.size;   // the struct's size (UProperty ElementSize): the ExtraDamage stride
+        if (!dm.ok || !tg.ok || esize < 0x20 || esize > 0x100) return {};
+        int lo = 0, hi = 0, shr = 0, prc = 0;
+        const auto add = [&](u64 at) {
+            const int d = I(at + dm.offset), spread = sp.ok ? I(at + sp.offset) : 0, plus = po.ok && I(at + po.offset) > 0;
+            if (sr.ok) shr += std::clamp(I(at + sr.offset), 0, 20);
+            if (pc.ok) prc += std::clamp(I(at + pc.offset), 0, 20);
+            if (d <= 0) return;
+            lo += std::max(0, d - spread);
+            hi += d + spread + plus;
+        };
+        bool any = false, no_armor = false, no_shield = false;
+        for (const char* list : {"AbilityTargetEffects", "AbilityMultiTargetEffects"}) {
+            const Prop lp = P(t, list);
+            if (!lp.ok) continue;
+            const u64 d = Q(t + lp.offset);
+            const s32 n = I(t + lp.offset + 8);
+            for (s32 k = 0; Addr(d) && k < n && k < 32; ++k) {
+                const u64 e = Q(d + 8 * u64(k));
+                const Prop tp = Ptr(e) ? P(e, "DamageTag") : Prop{};
+                if (!tp.ok) continue;   // not a weapon damage effect
+                if (P(e, "bApplyOnHit").ok && !Flag(e, "bApplyOnHit")) continue;   // a miss's damage (the standard shot's "Miss")
+                bool lets = true;
+                const Prop cp = P(e, "TargetConditions");
+                const u64 cd = cp.ok ? Q(e + cp.offset) : 0;
+                const s32 cn = cp.ok ? I(e + cp.offset + 8) : 0;
+                for (s32 j = 0; Addr(cd) && j < cn && j < 16; ++j) {
+                    const u64 c = Q(cd + 8 * u64(j));
+                    if (!Ptr(c) || ClassName(c) != "X2Condition_UnitProperty") continue;
+                    if (Flag(c, "ExcludeOrganic") && !robotic) lets = false;
+                    if (Flag(c, "ExcludeRobotic") && robotic) lets = false;
+                }
+                any = true;
+                if (!lets) continue;
+                no_armor |= Flag(e, "bIgnoreArmor");       // psi abilities (Soulfire, Null Lance...: read live 2026-12-25)
+                no_shield |= Flag(e, "bBypassShields");    // Soulfire
+                if (!Flag(e, "bIgnoreBaseDamage")) add(wt + bd.offset);
+                if (const Prop ev = P(e, "EffectDamageValue"); ev.ok) add(e + ev.offset);
+                if (shredder && ClassName(e) == "X2Effect_Shredder") {
+                    const std::string tech = Lower(NameOf(wt, "WeaponTech"));
+                    const char* f = tech == "beam" ? "BeamShred" : tech == "magnetic" ? "MagneticShred" : "ConventionalShred";
+                    if (const Prop fp = P(e, f); fp.ok) shr += std::clamp(I(e + fp.offset), 0, 20);
+                }
+                const s32 tag = I(e + tp.offset);
+                if (tag != 0 && Name(tag) != "None") {
+                    const Prop ed = P(wt, "ExtraDamage");
+                    const u64 xd = ed.ok ? Q(wt + ed.offset) : 0;
+                    const s32 xn = ed.ok ? I(wt + ed.offset + 8) : 0;
+                    for (s32 j = 0; Addr(xd) && j < xn && j < 32; ++j)
+                        if (I(xd + u64(j) * esize + tg.offset) == tag) add(xd + u64(j) * esize);
+                }
+            }
+            if (any) break;   // the target's effects; the multi-target list only for an ability with none (Bombard, Capacitor Discharge)
+        }
+        if (!any || hi <= 0) return {};
+        if (shred) *shred = shr;
+        if (pierce) *pierce = no_armor ? 99 : prc;
+        if (past_shield) *past_shield = no_shield;
+        return lo == hi ? std::to_string(lo) : std::to_string(lo) + "-" + std::to_string(hi);
+    }
+    // What a hit takes, as the game does it: the shield first, up to its points; the health what is left past the armor (armor: less
+    // the hit's pierce). Checked on real hits (War of the Chosen 2026-12-25: 4 on shield 3, armor 2 took the shield and no health).
+    struct Lost { int shield, health; };
+    static Lost Loss(int damage, int shield, int armor) {
+        const int s = std::min(std::max(0, shield), damage);
+        return {s, std::max(0, damage - s - std::max(0, armor))};
+    }
+    // An ENEMIES row's health and armor: size 0 one row while they fit 10 slots; else two rows of up to 10 (1) or 15 (2), as even as
+    // they go, the slots the armor's hexagons (13 px each) take coming off the first
+    struct PipRows { int size, first, second; };
+    static PipRows RowPips(int health, int armor) {
+        if (health + armor <= 10) return {0, health, 0};
+        PipRows r{};
+        for (int size = 1; size <= 2; ++size) {
+            const int per = size == 1 ? 10 : 15, pitch = size == 1 ? 20 : 13;
+            r = {size, std::min((health + 1) / 2, per - (armor * 13 + pitch - 1) / pitch), 0};
+            r.second = std::min(health - r.first, per);
+            if (health - r.first <= per) break;
+        }
+        return r;
+    }
+    // The gear list's icon for a secondary weapon, by its template's name and weapon category (lower case)
+    static const char* SecondaryIcon(const std::string& kind) {
+        static constexpr std::pair<const char*, const char*> Kinds[] = {
+            {"launcher", "launcher"}, {"gremlin", "gremlin"}, {"sparkbit", "gremlin"}, {"psiamp", "psiamp"},
+            {"claymore", "claymore"}, {"wristblade", "ripjack"}, {"axe", "axe"}, {"sword", "sword"}};
+        for (const auto& [word, icon] : Kinds)
+            if (kind.find(word) != std::string::npos) return icon;
+        return "secondary";
+    }
+    // The health an ability gives back (montotech, 1.3.0): its X2Effect_ApplyMedikitHeal's PerUseHP, or IncreasedPerUseHP once the
+    // project it names is researched (read live: a medikit 4, a nano one 6, the GREMLIN 4, 6 with BattlefieldMedicine)
+    int AbilityHeal(u64 t) {
+        const Prop lp = P(t, "AbilityTargetEffects");
+        if (!lp.ok) return 0;
+        const u64 d = Q(t + lp.offset);
+        const s32 n = I(t + lp.offset + 8);
+        for (s32 k = 0; Addr(d) && k < n && k < 32; ++k) {
+            const u64 e = Q(d + 8 * u64(k));
+            if (!Ptr(e) || ClassName(e) != "X2Effect_ApplyMedikitHeal") continue;
+            const int more = Int(e, "IncreasedPerUseHP");
+            const std::string project = more > 0 ? NameOf(e, "IncreasedHealProject") : std::string{};
+            return std::clamp(!project.empty() && project != "None" && Researched(project) ? more : Int(e, "PerUseHP"), 0, 30);
+        }
+        return 0;
+    }
+    bool Researched(const std::string& tech) {   // XComGameState_HeadquartersXCom.TechsResearched, by the tech's template name
+        for (const auto& [oid, k] : kept) {
+            if (k.second != KHQ) continue;
+            const Prop tr = P(k.first, "TechsResearched");
+            if (!tr.ok) return false;
+            for (const s32 id : Refs(k.first + tr.offset))
+                if (const u64 t = Current(id); t && NameOf(t, "m_TemplateName") == tech) return true;
+            return false;
+        }
+        return false;
+    }
+    // The armor a weapon's loaded ammo lets its shots ignore (montotech, 1.1.4): AP Rounds keep no pierce of their own (their
+    // DamageModifiers are empty, read live); the ammo grants an ability (X2EquipmentTemplate.Abilities: APRounds) whose shooter
+    // effect, X2Effect_APRounds, adds its Pierce to the shots of the weapon it is loaded in (read live in War of the Chosen:
+    // APRounds 5, StilettoRounds 4).
+    int AmmoPierce(u64 weapon_item) {
+        const Prop la = Ptr(weapon_item) ? P(weapon_item, "LoadedAmmo") : Prop{};
+        const u64 ammo = la.ok ? Current(I(weapon_item + la.offset)) : 0;   // StateObjectReference: its ObjectID first
+        const u64 at = ammo ? Obj(ammo, "m_ItemTemplate") : 0;
+        const Prop abp = Ptr(at) ? P(at, "Abilities") : Prop{};
+        if (!abp.ok) return 0;
+        int pierce = 0;
+        const u64 d = Q(at + abp.offset);
+        const s32 n = I(at + abp.offset + 8);
+        for (s32 k = 0; Addr(d) && k < n && k < 8; ++k) {
+            const u64 t = TemplateNamed(I(d + 8 * u64(k)));
+            const Prop se = Ptr(t) ? P(t, "AbilityShooterEffects") : Prop{};
+            if (!se.ok) continue;
+            const u64 ed = Q(t + se.offset);
+            const s32 en = I(t + se.offset + 8);
+            for (s32 j = 0; Addr(ed) && j < en && j < 16; ++j) {
+                const u64 e = Q(ed + 8 * u64(j));
+                if (!Ptr(e) || ClassName(e) != "X2Effect_APRounds") continue;
+                if (const Prop pp = P(e, "Pierce"); pp.ok) pierce += std::clamp(I(e + pp.offset), 0, 20);
+            }
+        }
+        return pierce;
+    }
+    bool HasAbility(u64 unit, const char* name) {   // XComGameState_Unit: one of its abilities' template names (any case)
+        const Prop ab = Ptr(unit) ? P(unit, "Abilities") : Prop{};
+        if (!ab.ok) return false;
+        for (const s32 aid : Refs(unit + ab.offset))
+            if (const u64 a = Current(aid); a && Lower(NameOf(a, "m_TemplateName")) == name) return true;
+        return false;
+    }
+    bool Robotic(u64 unit) {   // XComGameState_Unit: its character template's bIsRobotic (bWeakAgainstTechLikeRobot counts as one too)
+        const u64 ct = Obj(unit, "m_CharTemplate");
+        return Ptr(ct) && (Flag(ct, "bIsRobotic") || Flag(ct, "bWeakAgainstTechLikeRobot"));
     }
     // UI panels (UIPanel.ChildPanels, by MCName)
     std::vector<u64> Kids(u64 panel) {
@@ -1112,7 +1301,8 @@ struct Reader {
             if (m.ok) for (s32 u : Refs(g + m.offset)) sighted[u] = sighted[u] || seen;
         }
         std::unordered_map<s32, std::pair<float, float>> where;   // unit ObjectID -> its pawn's world x, y
-        const std::unordered_map<s32, int> cover = Cover(where);
+        std::unordered_map<s32, bool> visible;
+        const std::unordered_map<s32, int> cover = Cover(where, &visible);
         std::vector<std::pair<double, double>> origins;   // world x, y of tile 0, 0 by each squad pawn: the most agree
         for (const auto& [oid, so] : units) {
             const Prop cp = P(so, "ControllingPlayer"), tile = P(so, "TileLocation"), stats = P(so, "CharacterStats");
@@ -1134,6 +1324,12 @@ struct Reader {
             // ROOKIE at 1/1: montotech, 0.4.18)
             // (while a save loads m_CharTemplate is not set yet: the template by its name then, or the card flashed: montotech, 0.4.20)
             if (const u64 tc = CharTemplate(so); tc && Flag(tc, "bIsCosmetic")) continue;
+#if XCOM_TITLE_ID == 0x0100D0B00FB74002
+            // the Will bar the game draws under a soldier's health (montotech, 1.1.6): its template's bUsesWillSystem (read live: the
+            // soldiers, no enemy), and MentalState (EMentalState: Shaken, Tired, Ready) for its colour
+            if (const u64 tc = ours ? CharTemplate(so) : 0; tc && Flag(tc, "bUsesWillSystem") && !Flag(so, "bIgnoreWillSystem"))
+                if (const Prop ms = P(so, "MentalState"); ms.ok) u.will_state = 2 - std::clamp<int>(B(so + ms.offset), 0, 2);
+#endif
             // CharacterStat: CurrentValue +0, MaxValue +4, Type +0xc (checked live)
             for (u32 k = 0; k < stats.dim && k < 64; ++k) {
                 const u64 e = so + stats.offset + u64(k) * stats.size;
@@ -1189,8 +1385,12 @@ struct Reader {
                     origins.emplace_back(w->second.first - u.tx * TileUnits, w->second.second - u.ty * TileUnits);
                 if (int(s.squad.size()) < MaxSquad) s.squad.push_back(std::move(u));
             } else {
+                // listed once its pod was sighted, or while the game shows it: the Lost come as one group (THE_LOST_GROUP, 33 of them on
+                // a mission read live) that the game never marks EverSightedByEnemy, so no Lost was listed, a Dasher beside the squad
+                // neither (montotech, 1.0.1)
                 const auto f = sighted.find(oid);
-                const bool seen = f != sighted.end() && f->second;
+                const auto vis = visible.find(oid);
+                const bool seen = (f != sighted.end() && f->second) || (vis != visible.end() && vis->second);
                 if (const std::string ltn = Lower(NameOf(so, "m_TemplateName")); ltn.rfind("chosen", 0) == 0 && !s.chosen.on) {
                     u.chosen = true;
                     ChosenProfile(s.chosen, u, ltn, seen, chosen);
@@ -1201,9 +1401,25 @@ struct Reader {
                 const std::string tn = NameOf(so, "m_TemplateName");
                 if (u.name.empty()) u.name = Upper(Pretty(tn));
                 u.head = EnemyHead(Lower(tn));
+                u.lost = Lower(tn).rfind("thelost", 0) == 0;
                 if (const auto cv = cover.find(oid); cv != cover.end()) u.cover = cv->second;
-                if (int(s.enemies.size()) < MaxEnemies) s.enemies.push_back(std::move(u));
+                s.enemies.push_back(std::move(u));   // all of them: the nearest are kept below
             }
+        }
+        // more than the rows hold (a horde of Lost): a Chosen first, then the nearest to a living soldier, so the ones that matter now
+        // have rows; the title still counts every one in sight (montotech, 1.0.1: Dashers and Brutes went missing behind farther Lost)
+        s.enemies_seen = int(s.enemies.size());
+        if (int(s.enemies.size()) > MaxEnemies) {
+            const auto near = [&](const Unit& e) {
+                int best = 1 << 30;
+                for (const Unit& q : s.squad)
+                    if (!q.dead) best = std::min(best, (e.tx - q.tx) * (e.tx - q.tx) + (e.ty - q.ty) * (e.ty - q.ty));
+                return best;
+            };
+            std::stable_sort(s.enemies.begin(), s.enemies.end(), [&](const Unit& a, const Unit& b) {
+                return a.chosen != b.chosen ? a.chosen : near(a) < near(b);
+            });
+            s.enemies.resize(MaxEnemies);
         }
         // the game's own order: its squad-select slots (XComGameState_HeadquartersXCom.Squad), which L / R cycle through and its
         // squad bar shows; anyone not in it (a VIP, a unit taken over) after them. By ObjectID the taps went back and forth between
@@ -1295,7 +1511,7 @@ struct Reader {
     // Each unit's cover, from its visualizer (XGUnit.m_eCoverState: ECoverState None, Low*, High*). The visualizers are in
     // XComGameStateHistory.VisualizerMap, a TMap<int, Actor>: elements of 24 bytes (key, pad, value, hash links), each checked
     // to be an XGUnit whose ObjectID is its key (read live on War of the Chosen 2026-12-16)
-    std::unordered_map<s32, int> Cover(std::unordered_map<s32, std::pair<float, float>>& where) {
+    std::unordered_map<s32, int> Cover(std::unordered_map<s32, std::pair<float, float>>& where, std::unordered_map<s32, bool>* visible = nullptr) {
         std::unordered_map<s32, int> out;
         const Prop vm = P(history, "VisualizerMap");
         if (!vm.ok) return out;
@@ -1306,6 +1522,9 @@ struct Reader {
             const s32 key = I(e);
             const u64 v = Q(e + 8);
             if (!Ptr(v) || ClassName(v) != "XGUnit" || Int(v, "ObjectID") != key) continue;
+            // on screen now (XGUnit.m_bVisible: on for the Lost beside the squad, off for those out of its sight and for a Chosen that
+            // slipped away; read live on War of the Chosen, montotech 1.0.1)
+            if (visible) (*visible)[key] = Flag(v, "m_bVisible");
             if (const u64 pawn = Obj(v, "m_kPawn"); Ptr(pawn))
                 if (const Prop lp = P(pawn, "Location"); lp.ok) where[key] = {F(pawn + lp.offset), F(pawn + lp.offset + 4)};
             const Prop cs = P(v, "m_eCoverState");
@@ -1547,7 +1766,7 @@ struct Reader {
                 }
                 j.kind = c == "XComGameState_HeadquartersProjectResearch" ? (Flag(so, "bShadowProject") ? "SHADOW CHAMBER" : "PROVING GROUND")
                                                                          : ProjectKind(c);
-                if (out.projects.size() < 8) out.projects.push_back(std::move(j));
+                if (out.projects.size() < size_t(MaxProjects)) out.projects.push_back(std::move(j));
             }
         // the crew: soldiers for the roster, engineers and scientists counted
         const Prop crew = P(hq, "Crew");
@@ -1589,8 +1808,10 @@ struct Reader {
                     else if (mental == 1) { m.status = "TIRED"; m.tone = 1; }
                     else { m.status = "READY"; m.tone = 0; }
                 }
-                if (const auto h = unit_hours.find(id); h != unit_hours.end() && h->second > 0 && status != 0)
+                if (const auto h = unit_hours.find(id); h != unit_hours.end() && h->second > 0 && status != 0) {
                     m.status += " \xC2\xB7 " + std::to_string((h->second + 23) / 24) + "D";   // WOUNDED · 12D (a middle dot: montotech, 0.4.7)
+                    m.hours = h->second;
+                }
                 if (out.roster.size() < size_t(MaxRoster)) out.roster.push_back(std::move(m));
             }
         // the Avenger Report's STATUS column (read live in XCOM 2: the Armory "Available: 9, Wounded: 1, Unavailable: 0", Research
@@ -1656,7 +1877,7 @@ struct Reader {
             if (de.ok)
                 for (s32 id : Refs(alien + de.offset)) {
                     const u64 e = Current(id);
-                    if (!e || out.dark.size() >= 4) continue;
+                    if (!e || out.dark.size() >= size_t(MaxDark)) continue;
                     Proj j;
                     j.kind = "DARK EVENT";
                     j.name = FocusName(e);
@@ -2051,12 +2272,19 @@ struct Reader {
                 ab.icon = std::string("file:img/ab_g") + (launched ? "l_" : "r_") + GrenadeKind(it ? Lower(NameOf(it, "DataName")) : "") + ".png";
             }
             ab.help = t ? Plain(Str(t, "LocHelpText", 300)) : "";
+            ab.heal = t ? AbilityHeal(t) : 0;
             // the game's own shortcut prompts on the bar: X on Overwatch, Y on Reload (montotech, 1.0.0)
             ab.hotkey = tname.find("overwatch") != std::string::npos ? "X" : tname == "reload" ? "Y" : "";
             if (t && B(t + P(t, "Hostility").offset) == 0 && P(t, "Hostility").ok) {   // eHostility_Offensive: the source weapon's damage
                 const Prop sw = P(a, "SourceWeapon");
                 const u64 item = sw.ok ? Current(I(a + sw.offset)) : 0;
-                if (item) ab.damage = DamageText(Obj(item, "m_ItemTemplate"));
+                if (item) {
+                    ab.tmpl = t;
+                    ab.weapon = Obj(item, "m_ItemTemplate");
+                    ab.ammo_pierce = AmmoPierce(item);
+                    const std::string d = AbilityDamage(t, ab.weapon, false);   // with no target: what an organic one takes
+                    ab.damage = d.empty() ? DamageText(ab.weapon) : d;
+                }
             }
             s.abilities.push_back(std::move(ab));
         }
@@ -2351,8 +2579,11 @@ struct Reader {
                 if (weapon && Int(t, "iClipSize") > 0) note = std::to_string(std::max(0, a)) + "/" + std::to_string(Int(t, "iClipSize"));
                 else if (!weapon && a > 0) note = "x" + std::to_string(a);
                 if (!dmg.empty()) note = "DMG " + dmg + (note.empty() ? "" : "   " + note);
+                // each kind of secondary has its own icon (montotech, 1.1.9: a sword showed the pistol), by the template's name (Sword_CV,
+                // Gremlin_CV, GrenadeLauncher_CV: read live) or the game's weapon category; the pistol for pistols and the rest
+                const char* second = sl == 3 ? SecondaryIcon(Lower(ObjName(t)) + " " + Lower(NameOf(t, "WeaponCat"))) : "secondary";
                 const char* ic = tc == "X2GrenadeTemplate" ? "grenade" : sl == 1 ? "armor" : sl == 2 || sl >= 12 ? "primary"
-                                 : sl == 3 ? "secondary" : sl == 4 ? "heavy" : sl == 9 ? "grenade" : sl == 10 ? "pcs" : sl == 11 ? "ammo"
+                                 : sl == 3 ? second : sl == 4 ? "heavy" : sl == 9 ? "grenade" : sl == 10 ? "pcs" : sl == 11 ? "ammo"
                                  : sl == 6 ? "mission" : "utility";
                 u.gear.push_back({slots[sl], nm, note, std::string("file:img/gear_") + ic + ".png"});
             }
@@ -2459,7 +2690,8 @@ struct Reader {
     // the map (the health bars over the units and the enemy heads used to pick a target) and the turn timer (it matters every
     // turn of a timed mission); on the Avenger hide the resource bar, the clock with its events and the button hints (montotech,
     // 0.4.9) the events (split from the clock), the Avatar Project's meter (montotech, 1.0.0: hidden in Minimal and Immersive), keep the rest. The game's ability bar stays too (montotech, 0.4.30: the controller's cursor on it)
-    static constexpr s64 Minimal[2] = {SetAll(0) & ~(s64(1) << 0) & ~(s64(1) << 4) & ~(s64(1) << 5) & ~(s64(1) << 6), 0b11100011};
+    // The talking head (comms, av_comms) shows in Minimal too (montotech, 1.0.2): only its own switch or Immersive hides it
+    static constexpr s64 Minimal[2] = {SetAll(0) & ~(s64(1) << 0) & ~(s64(1) << 4) & ~(s64(1) << 5) & ~(s64(1) << 6) & ~(s64(1) << 10), 0b11100011};
     u64 gfx_root = 0, gfx_pres = 0;   // _level0 of the 2D movie and the presentation layer, found on state reads
 
     void Settings() {
@@ -2494,6 +2726,14 @@ struct Reader {
         const u64 native = pm.ok ? Q(movie + pm.offset) : 0;
         const u64 root = Ptr(native) ? Q(Q(native + GFX_ROOT_A) + GFX_ROOT_B) : 0;
         if (Ptr(root) && DoName(root) == "_level0") { gfx_root = root; gfx_pres = pres; }
+    }
+
+    bool IsKid(u64 o, u64 c) {   // c is in o's child list now
+        const u64 d = Q(o + DO_KIDS);
+        const s32 n = I(o + DO_NKIDS);
+        if (!Ptr(d) || n <= 0 || n > 128) return false;
+        for (s32 k = 0; k < n; ++k) if (Q(d + 8 * u64(k)) == c) return true;
+        return false;
     }
 
     void HideKids(u64 o, Held& h) {
@@ -2551,15 +2791,18 @@ struct Reader {
     }
 
     // Every tick: find each element (the game makes some anew, e.g. the shot HUD on a new target), hide the ones wanted
-    // hidden, give back the rest. The root is looked up again on state reads (full) and whenever it stops being _level0.
+    // hidden, give back the rest. The root is looked up again on every pass.
     void Immersive(bool full) {
         Settings();
         if (!can_write) return;
         bool want[NumGroups]{};
         const bool on_avenger = !shown.in_mission && shown.hq.ok;   // the Avenger page's own test ("avenger")
         for (int g = 0; g < NumGroups; ++g) want[g] = aux && (g < TacGroups ? shown.in_mission : on_avenger) && hide[g];
-        if (full || !Ptr(gfx_root) || DoName(gfx_root) != "_level0") FindRoot();
+        // the root from the engine every pass (a few reads): a kept root can be the freed movie of the last mission
+        (void)full;
+        FindRoot();
         for (auto& [o, h] : held) h.seen = false;
+        std::unordered_set<u64> live;   // every element reached from the root on this pass
         int found = 0, hidden = 0;
         if (Ptr(gfx_root)) {
             const u64 mgr = Kid(gfx_root, "theInterfaceMgr", false);
@@ -2582,6 +2825,7 @@ struct Reader {
                     if (o && p.c) o = Child(o, p.c);
                     if (!o) continue;
                     ++found;
+                    live.insert(o);
                     if (!want[g]) continue;
                     auto it = held.find(o);
                     if (it == held.end() && host->log) {
@@ -2627,7 +2871,10 @@ struct Reader {
                     it->second.seen_once = true;
                     // The game shows the shot HUD again on every new target, and that frame is drawn before this tick can
                     // hide it. Its children are hidden as well, so a re-shown shot HUD has nothing in it to draw.
-                    if (std::strcmp(Groups[g].flag, "shot") == 0) HideKids(o, it->second);
+                    // The talking head likewise comes back for each line of speech (montotech, 1.0.2)
+                    if (std::strcmp(Groups[g].flag, "shot") == 0 || std::strcmp(Groups[g].flag, "comms") == 0 ||
+                        std::strcmp(Groups[g].flag, "av_comms") == 0)
+                        HideKids(o, it->second);
                     ++hidden;
                 }
             }
@@ -2636,14 +2883,24 @@ struct Reader {
         } else {
             hud_diag = "the HUD is not up";
         }
-        // Give back what is no longer wanted hidden, if it is still that element
+        // Give back what is no longer wanted hidden, but only an element reached from the root on this pass. A held address
+        // that is not in the live tree may have been freed: the game tears its HUD down when a mission ends, and the memory is
+        // soon another object's. Written to there (its visible bit, an alpha of 1 where it read 0), the game crashed right
+        // after the squad's evac (montotech, 1.0.1: an empty array's count at that address became 1.0f). Nothing is written through
+        // a stale address: a held element not found is kept a while in case it comes back, then forgotten.
+        static constexpr int MissingPasses = 600;
         for (auto it = held.begin(); it != held.end();) {
             const u64 o = it->first;
-            const Held& h = it->second;
-            if (h.seen) { ++it; continue; }
+            Held& h = it->second;
+            if (h.seen) { h.missing = 0; ++it; continue; }
+            if (!live.count(o)) {
+                if (++h.missing > MissingPasses) it = held.erase(it);
+                else ++it;
+                continue;
+            }
             if (Q(o + DO_PARENT) == h.parent && DoName(o) == h.name) {
                 for (const Held::Kid& k : h.kids)
-                    if (Q(k.o + DO_PARENT) == o) { SetVisible(k.o, k.vis); if (Alpha(k.o) == 0.0f) SetAlpha(k.o, k.alpha); }
+                    if (IsKid(o, k.o)) { SetVisible(k.o, k.vis); if (Alpha(k.o) == 0.0f) SetAlpha(k.o, k.alpha); }
                 // The shot HUD's panel keeps bIsVisible between shots (its Flash hides it), so the panel cannot say: it comes back
                 // only while the game is aiming. Released by bIsVisible, it stayed on screen with the last shot's numbers
                 const bool back = h.shot ? Ptr(live_pc) && LiveBar().aiming
@@ -3015,6 +3272,10 @@ struct Reader {
         std::vector<s32> targets;   // the heads the game's target row shows (UITacticalHUD_Enemies.m_arrTargets), in its order
         std::vector<s32> cycle;     // the ones this ability can take (its AvailableTargets): the others the game greys out
         int current = -1;           // the one aimed at
+        int shred = 0;              // the armor the shot takes off the aimed unit (AbilityDamage)
+        int pierce = 0;             // the armor it ignores (AbilityDamage)
+        bool past_shield = false;   // it goes past a shield (AbilityDamage)
+        int heal = 0;               // the health it gives a squadmate (AbilityHeal)
     } shot;
     // Flanked or not, per target: the game's shot breakdown lists a flanking bonus only for the target aimed at, so what it said
     // is kept for each target while the shooter and the target stay on their tiles
@@ -3054,6 +3315,7 @@ struct Reader {
                 n.name = ab->name;
                 n.help = ab->help;
                 n.damage = ab->damage;
+                n.heal = ab->heal;
             }
             if (n.mode == 2) {
                 const u64 hud = Obj(Obj(live_pc, "Pres"), "m_kTacticalHUD");
@@ -3081,6 +3343,14 @@ struct Reader {
                         n.cycle = std::move(tg.cycle);
                         n.current = tg.current;
                     }
+                    // the aimed unit's own damage (a robot takes Combat Protocol's bonus), unless the game prints it below
+                    if (ab && ab->tmpl && n.current >= 0 && n.current < int(n.targets.size()))
+                        if (const u64 unit = Current(n.targets[size_t(n.current)]))
+                            if (const std::string d = AbilityDamage(ab->tmpl, ab->weapon, Robotic(unit), &n.shred,
+                                                                    HasAbility(Current(shown.active), "shredder"), &n.pierce,
+                                                                    &n.past_shield);
+                                !d.empty()) n.damage = d;
+                    if (ab) n.pierce += ab->ammo_pierce;
                     if (Shown(right) && rc) {
                         if (const std::string d = UiText(Kid(rc, "DamagePercent")); !d.empty()) n.damage = d;
                         if (Shown(Kid(rc, "CritLabel"))) {
@@ -3225,6 +3495,7 @@ struct Reader {
                 i64(p + "tag_show", 1);
                 i64(p + "tag_color", -1);
                 i64(p + "hp_state", -1);
+                i64(p + "will_state", -1);
                 i64(p + "sel", 0);
                 i64(p + "dead", 0);
                 i64(p + "done", 0);
@@ -3241,6 +3512,9 @@ struct Reader {
             i64(p + "hp", std::max(0, u.hp));
             i64(p + "hp_max", u.hp_max);
             i64(p + "hp_state", u.dead ? 2 : u.hp * 3 <= u.hp_max ? 1 : 0);
+            i64(p + "will", std::clamp(u.will, 0, std::max(0, u.will_max)));
+            i64(p + "will_max", u.will_max);
+            i64(p + "will_state", u.dead || u.will_max <= 0 ? -1 : u.will_state);   // the bar's gate: -1 none
             text(p + "hp_text", std::to_string(std::max(0, u.hp)) + "/" + std::to_string(u.hp_max));
             i64(p + "ap", u.dead ? 0 : u.actions);
             i64(p + "ap_max", 2);
@@ -3268,6 +3542,19 @@ struct Reader {
             text("d_hack", std::to_string(d->hack));
             text("d_dodge", std::to_string(d->dodge));
             text("d_armor", std::to_string(d->armor));
+            // STATS & GEAR's own health, shield, armor and Will, drawn (montotech, 1.1.8): past 11 health the pips are the small ones, 20
+            // at most (the number beside them is the whole of it)
+            text("d_shield", std::to_string(std::max(0, d->shield)));
+            const int hcap = std::clamp(d->hp_max, 0, 20);
+            i64("d_big", d->hp_max > 11);
+            i64("d_hp_cap", hcap);
+            i64("d_hp_n", std::clamp(d->hp, 0, hcap));
+            i64("d_hp_state", d->hp * 3 <= d->hp_max ? 1 : 0);
+            i64("d_sh_n", std::clamp(d->shield, 0, d->hp_max > 11 ? 20 : 15));
+            i64("d_ar_n", std::clamp(d->armor, 0, 5));
+            i64("d_will_n", std::clamp(d->will, 0, std::max(0, d->will_max)));
+            i64("d_will_max", d->will_max);
+            i64("d_will_state", d->dead || d->will_max <= 0 ? -1 : d->will_state);
             text("d_psi", std::to_string(d->psi));
             text("d_crit", std::to_string(d->crit));
             text("d_rank", d->cls == "VIP" ? "VIP" : RankName(d->rank));
@@ -3350,7 +3637,7 @@ struct Reader {
         i64("shot_open", s.in_mission && shot.mode ? 1 : 0);   // the shot panel's slide-in group (make_package.py shot_panel)
         const Shot& vs = shot.mode ? shot : shot_last;   // what the panel shows, also while it slides out
         i64("shot_layout", vs.mode == 2 && (vs.hit_show || vs.crit_show) ? 2 : vs.mode ? 1 : 0);
-        i64("shot_center_dmg", !vs.damage.empty() && !(vs.mode == 2 && (vs.hit_show || vs.crit_show)));
+        i64("shot_center_dmg", !vs.damage.empty() && vs.heal <= 0 && !(vs.mode == 2 && (vs.hit_show || vs.crit_show)));
         i64("et_show", s.in_mission && !shot.mode);
         i64("cancel_show", s.in_mission && shot.mode);
         text("shot_name", vs.name);
@@ -3419,16 +3706,28 @@ struct Reader {
                 // brackets when aimed (montotech, 0.4.25: was their class emblem)
                 bool ally = false;
                 for (const Unit& u : s.squad) if (u.id == tid) { ally = true; text(p + "head", "file:img/head_ally.png"); }
-                i64(p + "flank", !takes ? 2 : ally ? 3 : Flanked(tid) == 1 ? 1 : 0);
+                // 4: one of the Lost, neither greyed nor flanked: green, as the game's row draws them
+                i64(p + "flank", !takes ? 2 : ally ? 3 : Flanked(tid) == 1 ? 1 : head == "file:img/head_lost.png" ? 4 : 0);
                 if (ally && k == vs.current) i64(p + "sel", 2);
             }
         }
-        // the aimed enemy: its name and health, the health it would lose to the shot's damage marked (red what the least damage
-        // takes, gold what the most could take on top; armor is not taken off: shown beside it) (montotech, 0.4.19)
+        // the aimed enemy: its name and health, the health it would lose to the shot's damage marked (grey what the least damage
+        // takes, gold what the most could take on top) (montotech, 0.4.19). As the game's own unit flag counts it (montotech, 1.1.4: KILL showed
+        // on a shielded Shieldbearer the top screen had losing 1 at most) (UIUnitFlagManager.SetAbilityDamagePreview, its max damage):
+        // the shield takes the damage first, up to its points (the flag's m_ShieldPointsPreview, read live: 3 of 3 for 4-6); the
+        // health what is left, less armor - pierce (the armor as it is: a shred lands after the hit). The same for the least damage.
         {
+            // Any ability with a target, not only a shot (montotech, 1.3.0): Combat Protocol's enemy, the squadmate a GREMLIN heals. With
+            // no hit chance the target is one the ability steps through (its cycle: a grenade has none), and the soldier's own unit
+            // (Overwatch and the like list it) only when the ability heals
             const Unit* foe = nullptr;
-            if (vs.mode == 2 && vs.hit_show && vs.current >= 0 && vs.current < int(vs.targets.size()))
-                for (const Unit& u : s.enemies) if (u.id == vs.targets[size_t(vs.current)]) foe = &u;
+            bool ally = false;
+            if (vs.mode == 2 && (vs.hit_show || !vs.cycle.empty()) && vs.current >= 0 && vs.current < int(vs.targets.size())) {
+                const s32 tid = vs.targets[size_t(vs.current)];
+                for (const Unit& u : s.enemies) if (u.id == tid) foe = &u;
+                for (const Unit& u : s.squad)
+                    if (!foe && u.id == tid && (tid != s.active || vs.heal > 0)) { foe = &u; ally = true; }
+            }
             int dlo = 0, dhi = 0;
             {
                 std::vector<int> nums;
@@ -3438,20 +3737,58 @@ struct Reader {
                     else if (cur >= 0) { nums.push_back(cur); cur = -1; }
                 }
                 if (!nums.empty()) { dlo = nums[0]; dhi = nums.size() > 1 ? nums[1] : nums[0]; }
+                if (ally) dlo = dhi = 0;
             }
             const bool on = foe && foe->hp_max > 0;
             const int hp = on ? std::max(0, foe->hp) : 0, mx = on ? std::min(foe->hp_max, 30) : 0;
             i64("tgt_show", on);
             i64("tgt_big", on && foe->hp_max > 12);
             text("tgt_name", on ? foe->name : "");
+            // its shield over the health and its armor after it, as its ENEMIES row; the armor the shot would shred in grey at the
+            // armor's end, as the health it would take (montotech, 1.1.0; the shield's count is its bar's segments: SHIELD n ran into a long name)
+            const int arm = on ? std::clamp(foe->armor, 0, 6) : 0, shr = std::clamp(vs.shred, 0, arm);
             text("tgt_hp_text", !on ? "" : (foe->armor > 0 ? "ARMOR " + std::to_string(foe->armor) + "   " : std::string()) + "HP " +
                                                 std::to_string(hp) + "/" + std::to_string(foe->hp_max));
+            i64("tgt_ar", arm);
+            i64("tgt_ar_left", arm - shr);
+            // armor the ability ignores (its pierce): a dark line through the gold hexagons, as the game's (montotech, 1.3.0; read live:
+            // Combat Protocol's GREMLIN damage has Pierce 1000)
+            i64("tgt_ar_pierced", on && !ally && dhi > 0 ? std::min(arm - shr, vs.pierce) : 0);
+            const int mit = on ? std::max(0, foe->armor - vs.pierce) : 0, shown_sh = on ? std::max(0, foe->shield) : 0;
+            const int shd = vs.past_shield ? 0 : shown_sh;   // the shield in the way
+            const auto [slo, hlo] = Loss(dlo, shd, mit);   // the shield and the health the least damage takes
+            const auto [shi, hhi] = Loss(dhi, shd, mit);   // and the most
+            const int shcap = mx > 12 ? 20 : 12, shn = std::min(shown_sh, shcap);
+            // the shield the same way as the health: grey under all of it, gold what the least damage leaves, orange what the most does
+            i64("tgt_sh", shn);
+            i64("tgt_sh_lo", std::min(shown_sh - slo, shcap));
+            i64("tgt_sh_hi", std::min(shown_sh - shi, shcap));
             i64("tgt_hp", std::min(hp, mx));
             i64("tgt_hp_max", mx);
-            i64("tgt_hp_lo", std::min(std::max(0, hp - dlo), mx));   // left after the least damage
-            i64("tgt_hp_hi", std::min(std::max(0, hp - dhi), mx));   // left after the most
-            text("tgt_note", !on || dhi <= 0 ? "" : dlo >= hp ? "KILL" : dhi >= hp ? "POSSIBLE KILL" : "");
-            i64("tgt_note_lethal", on && dlo > 0 && dlo >= hp);
+            i64("tgt_hp_lo", std::min(std::max(0, hp - hlo), mx));   // left after the least damage
+            i64("tgt_hp_hi", std::min(std::max(0, hp - hhi), mx));   // left after the most
+            const std::string kill = !on || hhi <= 0 ? "" : hlo >= hp ? "KILL" : hhi >= hp ? "POSSIBLE KILL" : "";
+            const std::string sh = on && shr > 0 ? "SHRED " + std::to_string(shr) : "";
+            text("tgt_note", sh + (!sh.empty() && !kill.empty() ? "  -  " : "") + kill);
+            i64("tgt_note_lethal", on && hlo > 0 && hlo >= hp);
+            // a squadmate: its health in green, what the ability gives back in cyan after it; and for any target without a hit chance
+            // three facts under the help text: what it is, its cover, its defense (an enemy), or how it is doing (a squadmate)
+            const int gain = on && ally ? std::clamp(vs.heal, 0, std::max(0, foe->hp_max - hp)) : 0;
+            i64("tgt_foe", on && !ally);
+            i64("tgt_ally", on && ally);
+            i64("tgt_hp_heal", std::min(hp + gain, mx));
+            text("tgt_gain", !on || !ally || vs.heal <= 0 ? "" : gain > 0 ? "+" + std::to_string(gain) + " HP" : "FULL HEALTH");
+            i64("shot_heal_show", on && ally && vs.heal > 0);
+            text("shot_heal", std::to_string(vs.heal));
+            const bool plain = on && !vs.hit_show;
+            i64("tgt_plain", plain);
+            if (plain) {
+                const char* cover = foe->cover == 2 ? "FULL" : foe->cover == 1 ? "HALF" : foe->cover == 0 ? "NONE" : "-";
+                text("tgt_f0_cap", ally ? "STATUS" : "TYPE");
+                text("tgt_f0", ally ? (foe->tag.empty() ? "READY" : foe->tag) : Robotic(Current(foe->id)) ? "ROBOTIC" : "ORGANIC");
+                text("tgt_f1", cover);
+                text("tgt_f2", std::to_string(foe->defense));
+            }
         }
         rows("h", vs.hit_rows, 6);
         rows("c", vs.crit_rows, 3);
@@ -3485,16 +3822,22 @@ struct Reader {
             text(p + "note", a.cooldown > 0 ? "" : a.charges > 0 ? "x" + std::to_string(a.charges) : "");
         }
         i64("enemy_count", s64(s.enemies.size()));
+        // the tactical page's enemies list is up (its scroll region takes drags only then; montotech, 1.0.5: every enemy, scrolled)
+        i64("enemy_list", s.in_mission && !s.enemies.empty() && !shot_covered);
         i64("enemies_dead", s.enemies_dead);
         i64("enemies_unseen", s.enemies_unseen);
-        text("enemy_title_count", std::to_string(s.enemies.size()) + " IN SIGHT");
+        text("enemy_title_count", std::to_string(std::max(s.enemies_seen, int(s.enemies.size()))) + " IN SIGHT");
         text("enemy_summary", s.enemies.empty() ? (s.enemies_unseen ? "NO CONTACT  -  ENEMIES REMAIN" : "NO CONTACT")
                               : std::string(s.enemies_unseen ? "+ MORE NOT YET SIGHTED" : "") +
                                     (s.enemies_dead ? std::string(s.enemies_unseen ? "  -  " : "") + std::to_string(s.enemies_dead) + " KILLED" : ""));
         for (int k = 0; k < MaxEnemies; ++k) {
             const std::string p = "e" + std::to_string(k) + "_";
-            const bool on = k < int(s.enemies.size());
+            // only in a mission: while a save loads the enemies are read before the page is up, and the rows' names and squares, whose
+            // one need_bind is taken (e{k}_tag, e{k}_out), drew behind AWAITING DEPLOYMENT (montotech, 1.2.0)
+            const bool on = s.in_mission && k < int(s.enemies.size());
             i64(p + "show", on && !shot_covered);   // the tactical page: the shot panel takes the enemies' place while aiming
+            i64(p + "lost", on && s.enemies[size_t(k)].lost);                    // the objective page's contacts: a green square
+            i64(p + "lostsq", on && !shot_covered && s.enemies[size_t(k)].lost);   // the tactical page's: off with the row
             i64(p + "seen", on);                 // the objective page's contact list: always
             if (!on) { i64(p + "out", 0); i64(p + "tag", 0); continue; }
             const Unit& u = s.enemies[size_t(k)];
@@ -3503,16 +3846,24 @@ struct Reader {
             const bool out = s.reach_known && !s.abilities.empty() && std::find(s.reach.begin(), s.reach.end(), u.id) == s.reach.end();
             i64(p + "out", out);
             i64(p + "tag", out && !shot_covered ? (u.chosen ? 2 : 1) : 0);   // its NO TARGET word: where, if shown
-            // the row's pips (make_package.py enemies()): up to 10 one row; more in two rows, 10 a row up to 20, 15 a row up to 30
+            // the row's pips (make_package.py enemies()), as the game's own bar (montotech, 1.0.7-1.0.8, read live 2026-12-25): health,
+            // its armor after it in gold hexagons (ArmorMitigation: a derelict MEC's 2, no ShieldHP), and its shield (ShieldHP, an
+            // Energy Shield) as a thin orange bar over the health. Health and armor in one row while they fit 10 slots; else health in
+            // two half-height rows (10 slots a row, or 15 past that) with the armor as tall hexagons packed right after the first row
+            // (13 px each: the slots they take come off that row; the health split evenly). Health is capped at 30, armor at 6, shield at a row's slots.
             const int emx = std::min(u.hp_max, 30), ehp = std::min(std::max(u.hp, 0), emx);
-            const int per = emx <= 20 ? 10 : 15, amx = std::min(emx, per);
+            const int arm = std::clamp(u.armor, 0, 6);
+            const auto [size, amx, bmx] = RowPips(emx, arm);
             i64(p + "hp", ehp);
             i64(p + "hp_max", emx);
-            i64(p + "hp_size", emx <= 10 ? 0 : emx <= 20 ? 1 : 2);
+            i64(p + "hp_size", size);
             i64(p + "hp_a", std::min(ehp, amx));
             i64(p + "hp_a_max", amx);
-            i64(p + "hp_b", std::max(0, ehp - amx));
-            i64(p + "hp_b_max", emx - amx);
+            i64(p + "hp_b", std::clamp(ehp - amx, 0, bmx));
+            i64(p + "hp_b_max", bmx);
+            i64(p + "ar", arm);
+            i64(p + "ar_x", amx);
+            i64(p + "sh", std::clamp(u.shield, 0, size == 2 ? 15 : 10));
             text(p + "head", u.head);
             i64(p + "chosen", u.chosen);
         }
@@ -3640,12 +3991,37 @@ struct Reader {
         i64("hq_doom_seen", q.doom_seen);
         i64("hq_doom_max", q.doom_max);
         text("hq_doom_text", std::to_string(q.doom) + " / " + std::to_string(q.doom_max));
+        // the armory's order (montotech, 1.0.5): @flag:roster_sort = 2 x chip + 1 when turned (a second tap on the lit chip). Every chip
+        // starts down (its triangle pointing down), a second tap turns it up:
+        //   default  down: the game's crew order; up: that backwards
+        //   rank     down: highest first; up: lowest first
+        //   class    down: A-Z, read down the list (montotech, 1.0.6); up: Z-A (the highest rank first within a class either way)
+        //   status   down: the longest away first (no end given, then the most days left, ready last); up: ready first
+        const s64 flagv = host->get_i64 ? std::clamp<s64>(host->get_i64(host->userdata, "@flag:roster_sort", 0), 0, 7) : 0;
+        const s64 sort = flagv / 2;
+        const bool down = flagv % 2 == 0;
+        for (int k = 0; k < 4; ++k) {
+            i64("r_sort_" + std::to_string(k), sort == k ? (down ? 1 : 2) : 0);
+            i64("r_sort_arrow_" + std::to_string(k), sort == k ? (down ? 2 : 1) : 0);
+        }
+        std::vector<const Crew*> order;
+        for (const Crew& m : q.roster) order.push_back(&m);
+        const auto back = [](const Crew* m) { return m->tone == 0 ? 0 : m->hours > 0 ? m->hours : 1 << 30; };
+        if (sort == 0 && !down) std::reverse(order.begin(), order.end());
+        if (sort == 1)
+            std::stable_sort(order.begin(), order.end(), [&](const Crew* a, const Crew* b) { return down ? a->rank > b->rank : a->rank < b->rank; });
+        if (sort == 2)
+            std::stable_sort(order.begin(), order.end(), [&](const Crew* a, const Crew* b) {
+                return a->cls != b->cls ? (down ? a->cls < b->cls : a->cls > b->cls) : a->rank > b->rank;
+            });
+        if (sort == 3)
+            std::stable_sort(order.begin(), order.end(), [&](const Crew* a, const Crew* b) { return down ? back(a) > back(b) : back(a) < back(b); });
         for (int k = 0; k < MaxRoster; ++k) {
             const std::string p = "r" + std::to_string(k) + "_";
-            const bool here = k < int(q.roster.size());
+            const bool here = k < int(order.size());
             i64(p + "show", here);
             if (!here) { i64(p + "tone", -1); continue; }
-            const Crew& m = q.roster[size_t(k)];
+            const Crew& m = *order[size_t(k)];
             text(p + "name", m.name);
             text(p + "cls", m.cls);
             text(p + "status", m.status);
@@ -3660,7 +4036,7 @@ struct Reader {
         int ready = 0;
         for (const Crew& m : q.roster) ready += m.tone == 0;
         text("hq_roster_count", std::to_string(ready) + " READY  -  " + std::to_string(q.roster.size()) + " SOLDIERS");
-        for (int k = 0; k < 4; ++k) {
+        for (int k = 0; k < MaxDark; ++k) {
             const std::string p = "hd" + std::to_string(k) + "_";
             const bool here = k < int(q.dark.size());
             i64(p + "show", here);
@@ -3857,6 +4233,7 @@ struct Reader {
             const bool on = k < int(s.enemies.size());
             put("m_e" + std::to_string(k) + "_", on, on ? s.enemies[size_t(k)].tx : 0, on ? s.enemies[size_t(k)].ty : 0);
             if (on) host->publish_text(host->userdata, ("m_e" + std::to_string(k) + "_head").c_str(), s.enemies[size_t(k)].head.c_str());
+            i64("m_e" + std::to_string(k) + "_lost", on && s.enemies[size_t(k)].lost);   // the Lost: a green square on the map
         }
         for (int k = 0; k < MaxMarks; ++k) {
             const bool on = k < int(s.marks.size());

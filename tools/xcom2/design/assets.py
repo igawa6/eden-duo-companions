@@ -38,6 +38,12 @@ A['brackets'] = svg(64, 64, ''.join(
     ('2,22 2,2 22,2', '42,2 62,2 62,22', '2,42 2,62 22,62', '42,62 62,62 62,42')))
 # Small parts.
 A['pip_hp'] = svg(28, 14, f'<polygon points="5,0 28,0 23,14 0,14" {W}/>')
+# a shield point: an upright hexagon, pointed top and bottom with its corners rounded, the shape of the game's shield pips
+# beside an enemy's health (montotech, 1.0.7: not an egg, not an oval; drawn here to that shape)
+A['pip_sh'] = svg(20, 30, '<polygon points="10,3 17,10 17,20 10,27 3,20 3,10" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="4" '
+                          'stroke-linejoin="round"/>')
+# the slash over a shredded armor hexagon (on pip_sh's frame, inside the hexagon), as the game marks the armor a shot shreds (1.1.2; level, 1.1.3: montotech)
+A['pip_sh_slash'] = svg(20, 30, '<line x1="5" y1="15" x2="15" y2="15" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>')
 A['pip_ammo'] = svg(14, 12, f'<polygon points="4,0 14,0 10,12 0,12" {W}/>')
 # the shot panel's clip (0.4.12): flat rectangles in one strip, as the game's ammo bar under the gun; a thin edge drawn over them
 A['pip_clip'] = svg(34, 14, f'<rect x="0" y="0" width="34" height="14" {W}/>')
@@ -47,6 +53,7 @@ A['pip_ap_line'] = svg(22, 22, f'<polygon points="11,2 20,11 11,20 2,11" {S} str
 A['hex_fill'] = svg(96, 96, f'<polygon points="{hexagon(48, 48, 46)}" {W}/>')
 A['hex_line'] = svg(96, 96, f'<polygon points="{hexagon(48, 48, 44.5)}" {S} stroke-width="3"/>')
 A['tri'] = svg(32, 32, f'<polygon points="16,2 30,28 2,28" {W}/>')
+A['tri_dn'] = svg(32, 32, f'<polygon points="2,4 30,4 16,30" {W}/>')   # pointing down: the armory's sort order (montotech, 1.0.5)
 A['tri_line'] = svg(32, 32, f'<polygon points="16,4 28.5,27 3.5,27" {S} stroke-width="3"/>')
 A['dia'] = svg(28, 28, f'<polygon points="14,1 27,14 14,27 1,14" {W}/>')
 A['ring'] = svg(64, 64, f'<circle cx="32" cy="32" r="29" {S} stroke-width="2.5" stroke-dasharray="6 5"/>')
@@ -592,6 +599,19 @@ GEAR = {
                    'M32 32 H40 L43 47 H35.5 Z M18 32 H25.5 L22.5 45 H15 Z'),
     # secondary: the pistol from the ability bar
     'secondary': G2['pistol'],
+    # sword: a Ranger's secondary (montotech, 1.1.9), the sword from the ability bar
+    'sword': G2['slash'],
+    # the other secondaries (montotech, 1.1.9), each the companion's own drawing from the ability bar or the class emblems
+    # grenade launcher: a stubby launcher facing right: stock, a revolving drum with its chambers' seams, a wide barrel, two grips
+    'launcher': cut('M2 22 H15 V33 L9 41 H2 Z') + cut('M17 15 H37 V41 H17 Z M17 22 H37 V24.5 H17 Z M17 31.5 H37 V34 H17 Z')
+                + cut('M39 19 H57 V35 H39 Z') + cut('M59 16 H63 V38 H59 Z') + cut('M20 43 H30 L27 57 H17 Z') + cut('M43 37 H51 V49 H43 Z'),
+    'gremlin': f'<g transform="translate(-4.6 -6) scale(.765)">{E["specialist"]}</g>',
+    'psiamp': G2['psi'],
+    'claymore': G2['claymore'],
+    'axe': G3['axe'],
+    # ripjack: a forearm cuff with two long blades, turned 45 degrees like the sword
+    'ripjack': '<g transform="rotate(45 32 32)">' + cut('M20 36 L20 10 L28 -4 L28 36 Z M44 36 L44 10 L36 -4 L36 36 Z')
+               + cut('M17 39 H47 V62 H17 Z M22 46 H42 V50 H22 Z') + '</g>',
     # heavy: a shoulder-fired launcher: a long tube with a wider muzzle and rear cap, a sight on top, the grip below
     'heavy': cut('M6 22 H50 V36 H6 Z M50 18 H62 V40 H50 Z M1 20 H6 V38 H1 Z M27 13 H38 V20 H27 Z M20 36 H28 L25.5 49 H17.5 Z'),
     # utility: a belt pouch with a loop on top, a curved flap seam and a buckle slot

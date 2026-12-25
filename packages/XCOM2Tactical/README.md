@@ -2,7 +2,7 @@
 
 XCOM 2 in the **XCOM 2 Collection**: program `0100D0B00FB74001` (the collection's game list entry is `0100D0B00FB74000`),
 update **v131072**, main build `D76A84B068F61C70`.
-Companion `1.0.0` for **Peanuts Native** and **Eden Duo** (`min_runtime: 25`), Android arm64 only.
+Companion `1.3.0` for **Peanuts Native** and **Eden Duo** (`min_runtime: 25`), Android arm64 only.
 
 The War of the Chosen companion is its sibling, [`WaroftheChosenTactical`](../WaroftheChosenTactical/README.md): the same module
 source, built for program `0100D0B00FB74002`.
@@ -11,26 +11,29 @@ source, built for program `0100D0B00FB74002`.
 
 - **Mission (`tactical`)**: the operation's name and objective, the turn, and the squad as cards (class, rank, health, cover,
   actions left, grenades and items; a fallen soldier greys out, a soldier with no actions left dims). The selected soldier's aim,
-  mobility, will, defense, weapon and ammo. The enemies in sight with their health as pips; one the selected soldier cannot
-  target with any ability has a grey head and NO TARGET. The soldier's abilities as a row of tiles with charges and cooldowns,
+  mobility, will, defense, weapon and ammo. Every enemy in sight in a list that scrolls,
+  with health as pips, armor as gold hexagons and a shield as an orange bar; one the selected soldier cannot target with any
+  ability has a grey head and NO TARGET. The soldier's abilities as a row of tiles with charges and cooldowns,
   END TURN (tap twice) and CALL SKYRANGER (`R3`) when it is offered. The mission's timer
   shows turns left, soldiers left (an evacuation with no turn limit) or the security level in the game's own colour, and a
   MISSION COMPLETE or MISSION FAILED card stays up until the Avenger is back.
 - **Aiming**: while the game aims a shot, the enemies panel becomes the shot panel: hit and crit chance with the game's own
-  breakdown, damage, the rounds the shot takes, the target's health with what the shot would take marked, and a row of target
-  heads (tap one to aim at it).
+  breakdown, damage, the rounds the shot takes, and a row of target heads (tap one to aim at it). The target's shield, health and
+  armor show what the shot would take: grey for certain, gold only on the higher rolls, with KILL, POSSIBLE KILL and SHRED notes.
+  The shield goes first, then the armor, less the shot's pierce, holds back its part. An ability with a target but no hit chance
+  (Combat Protocol, a heal) shows the target the same way; for a squadmate, their health and what a heal gives back.
 - **Touch control**: tap a soldier card to select that soldier, an ability tile to choose it, a target head to aim at it. The
   module does this by pressing the game's own buttons (`L`, `R`, `ZR`, the D-pad, `A`, `B`, `Minus`, `R3`), one press at a time.
-- **Soldier (`soldier`)**: full stats and gear for the selected soldier.
+- **Soldier (`soldier`)**: full stats and gear for the selected soldier, with health, armor and shield drawn as bars.
 - **Objective (`objective`)**: the mission objectives (on a rescue, the game's counts: rescued of the number needed, still
   waiting, killed) and a map of the squad, the enemies in sight and the objective markers, turned with the game's camera.
 - **The Avenger**: a standby page outside missions, then **Research**, **Engineering**, **Armory**, **Geoscape** and **Command**
-  pages with the resource bar, projects under way, the roster, the Geoscape's missions, dark events, the Avatar Project and
+  pages with the resource bar, projects under way, the roster (sorted by rank, class or status), the Geoscape's missions, dark events, the Avatar Project and
   the campaign's objectives.
 - **Top-screen HUD (`hud`, `hqhud`)**: hide or show parts of the game's own HUD, one switch each (ability bar, soldier info,
-  weapon, objectives, turn timer, concealment, button hints, health bars, enemy heads, shot details; on the Avenger: resource bar,
-  clock, events, objectives, warnings, department tabs, button hints, and the Avatar Project's meter with its Dark Events
-  button), with Immersive, Minimal and Vanilla presets. The choices are kept between sessions.
+  weapon, objectives, turn timer, concealment, button hints, health bars, enemy heads, shot details, the talking head; on the Avenger: resource bar,
+  clock, events, objectives, warnings, department tabs, button hints, the Avatar Project's meter with its Dark Events
+  button, and the talking head), with Immersive, Minimal and Vanilla presets. The choices are kept between sessions.
 
 Two layouts: `1280x960` (4:3, such as the Retroid Pocket Duo) and `canvas_alt` `1240x1080` for panes narrower than 4:3, such as
 the AYN Thor.

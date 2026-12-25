@@ -5,6 +5,7 @@
 //   the font advance table (xcom2_font_adv.h) against the package's font, and the text measuring built on it;
 //   the unit names (template name to the page's name and head) and the game's text markup;
 //   which ability bar entries the page shows (Reader::OnBar);
+//   what a hit takes off a target (Reader::Loss) and an enemy row's pips (Reader::RowPips), the secondary weapons' icons;
 //   the second screen gone (__aux_present 0): a tick stops steering and reads nothing; an older host counts as present.
 #include "xcom2.cpp"
 
@@ -98,6 +99,45 @@ void Bar() {
     Check(Reader::OnBar(1, 0, false, 1, false), "no count: an always-shown behavior stays");
 }
 
+void Targets() {
+    const auto takes = [](int damage, int shield, int armor, int s, int h) {
+        const Reader::Lost l = Reader::Loss(damage, shield, armor);
+        return l.shield == s && l.health == h;
+    };
+    Check(takes(4, 3, 2, 3, 0), "the shield first, then the armor stops the rest");
+    Check(takes(5, 3, 2, 3, 0), "damage equal to shield and armor: no health");
+    Check(takes(6, 3, 2, 3, 1), "one past shield and armor: one health");
+    Check(takes(2, 3, 0, 2, 0), "a shield bigger than the hit");
+    Check(takes(5, 0, 2, 0, 3), "armor alone");
+    Check(takes(4, 0, -996, 0, 4), "armor pierced: all of it is health");
+    Check(takes(0, 3, 2, 0, 0), "no damage");
+
+    const auto rows = [](int health, int armor, int size, int first, int second) {
+        const Reader::PipRows r = Reader::RowPips(health, armor);
+        return r.size == size && r.first == first && r.second == second;
+    };
+    Check(rows(6, 2, 0, 6, 0), "health and armor in one row");
+    Check(rows(10, 0, 0, 10, 0), "ten in one row");
+    Check(rows(13, 0, 1, 7, 6), "thirteen in two even rows");
+    Check(rows(20, 3, 2, 10, 10), "twenty and armor: the small pips");
+    bool fits = true;
+    for (int health = 0; health <= 30; ++health)
+        for (int armor = 0; armor <= 6; ++armor) {
+            const Reader::PipRows r = Reader::RowPips(health, armor);
+            const int per = r.size == 2 ? 15 : 10, pitch = r.size == 2 ? 13 : 20;
+            const int width = r.size == 0 ? (health + armor) * pitch : r.first * pitch + armor * 13;
+            fits = fits && width <= 200 && r.second <= per && r.first >= 0 && r.first + r.second <= health;
+        }
+    Check(fits, "every row stays inside its 200 px");
+
+    const auto icon = [](const char* kind, const char* want) { return std::strcmp(Reader::SecondaryIcon(kind), want) == 0; };
+    Check(icon("sword_cv sword", "sword"), "a sword");
+    Check(icon("alienhunteraxe_cv sword", "axe"), "an axe before a sword");
+    Check(icon("grenadelauncher_cv grenade_launcher", "launcher"), "a grenade launcher");
+    Check(icon("sparkbit_cv sparkbit", "gremlin") && icon("gremlin_mg gremlin", "gremlin"), "a GREMLIN and a BIT");
+    Check(icon("wristblade_cv wristblade", "ripjack") && icon("reaper_claymore claymore", "claymore"), "ripjack and claymore");
+    Check(icon("pistol_cv pistol", "secondary") && icon("sidearm_cv sidearm", "secondary"), "pistols and anything else");
+}
 
 // A host with no game memory: every read fails, so a tick that tried to read the game would find nothing
 s64 aux_answer = 0;
@@ -141,6 +181,7 @@ int main() {
     FontTable();
     Names();
     Bar();
+    Targets();
     Hidden();
     if (failures) { std::cerr << failures << " failed\n"; return 1; }
     std::cout << "dsmod-xcom2: all checks pass\n";

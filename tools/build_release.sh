@@ -92,7 +92,7 @@
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
 # LA_VERSION, MK8D_VERSION, WONDER_VERSION, LP_VERSION, LP_PEARL_VERSION, CTR_VERSION, DQ3_VERSION,
 # CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.2
-# FFR_VERSION to 1.0.10, TOTK_VERSION to 1.0.1, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.2, MLB_VERSION to 1.0.1, MPR_VERSION to 1.0.1, XC3_VERSION to 1.0.1, FF6_VERSION to 1.0.2, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0, KFL_VERSION to 1.0.0, SZ_VERSION to 1.0.0, FF1_VERSION to FF5_VERSION to 1.0.0, CROSSWORLDS_VERSION to 1.0.0, DQB1_VERSION to 1.1.0, DQB2_VERSION to 1.0.0, DDV_VERSION to 1.1.0, SOS_VERSION to 1.0.0, W3_VERSION to 1.0.0 and DQ11_VERSION to 1.0.0, XCOM2_VERSION and XCOM2_WOTC_VERSION to 1.0.0.
+# FFR_VERSION to 1.0.10, TOTK_VERSION to 1.0.1, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.2, MLB_VERSION to 1.0.1, MPR_VERSION to 1.0.1, XC3_VERSION to 1.0.1, FF6_VERSION to 1.0.2, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0, KFL_VERSION to 1.0.0, SZ_VERSION to 1.0.0, FF1_VERSION to FF5_VERSION to 1.0.0, CROSSWORLDS_VERSION to 1.0.0, DQB1_VERSION to 1.1.0, DQB2_VERSION to 1.0.0, DDV_VERSION to 1.1.0, SOS_VERSION to 1.0.0, W3_VERSION to 1.0.0 and DQ11_VERSION to 1.0.0, XCOM2_VERSION and XCOM2_WOTC_VERSION to 1.3.0.
 # GAMES selects which archives to build (default: "p5r dread la mk8d wonder acnh fe3h isaac
 # lp lp-pearl ctr dq3 ce p3p"); only the selected
 # games' modules are required.
@@ -568,7 +568,7 @@ if want xcom2; then
   # height) and the soldier and ability taps, which press the game's own buttons. min_runtime 25: canvas_alt (the AYN Thor's
   # layout) and the R3 button. Android only.
   # shellcheck disable=SC2046
-  pkg XCOM2Tactical XCOM2Tactical "${XCOM2_VERSION:-1.0.0}" --min-runtime 25 \
+  pkg XCOM2Tactical XCOM2Tactical "${XCOM2_VERSION:-1.3.0}" --min-runtime 25 \
     --module "android-arm64-v8a=$XCOM2_ANDROID_SO" \
     $(build_ids XCOM2Tactical)
 fi
@@ -576,7 +576,7 @@ if want xcom2-wotc; then
   # XCOM 2: War of the Chosen in the XCOM 2 Collection, update v131072 (program 0100D0B00FB74002, main build 2AA620F5ACDA9754...).
   # The same module source as xcom2 (XCOM_TITLE_ID selects the game); the same notes.
   # shellcheck disable=SC2046
-  pkg WaroftheChosenTactical WaroftheChosenTactical "${XCOM2_WOTC_VERSION:-1.0.0}" --min-runtime 25 \
+  pkg WaroftheChosenTactical WaroftheChosenTactical "${XCOM2_WOTC_VERSION:-1.3.0}" --min-runtime 25 \
     --module "android-arm64-v8a=$XCOM2_WOTC_ANDROID_SO" \
     $(build_ids WaroftheChosenTactical)
 fi

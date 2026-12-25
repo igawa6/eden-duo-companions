@@ -29,7 +29,7 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-VERSION = '1.0.0'   # the release's version (the local test builds were 0.4.x)
+VERSION = '1.3.0'   # the release's version (the local test builds were 0.4.x)
 TITLES = {
     '0100D0B00FB74001': ('XCOM 2 Tactical', 'D76A84B068F61C70', 'XCOM 2'),
     '0100D0B00FB74002': ('War of the Chosen Tactical', '2AA620F5ACDA9754', 'War of the Chosen'),
@@ -62,7 +62,7 @@ D = Lay(name='4:3', W=1280, H=960, hy=10, hh=76, top=96, th=36,
         dy=140, dh=196, ey=346, eh=410, ay=768, ah=184,
         name_y=10, cls_y=46, hp_y=72, badge=64,
         cap_y=12, val_y=30, rule_y=84, wcap_y=94, wpn_y=112, hint_y=164,
-        erow0=12, erow=40, ahex=72, atile=104,
+        erow0=14, erow=44, esh=6, ahex=72, atile=104,
         pre_y=98, pre_h=96, hlist_y=206, row_y=250)
 # AYN Thor, 1240x1080
 T = Lay(name='thor', W=1240, H=1080, hy=12, hh=84, top=108, th=40,
@@ -71,8 +71,15 @@ T = Lay(name='thor', W=1240, H=1080, hy=12, hh=84, top=108, th=40,
         dy=156, dh=232, ey=400, eh=460, ay=872, ah=196,
         name_y=12, cls_y=52, hp_y=82, badge=76,
         cap_y=16, val_y=36, rule_y=98, wcap_y=110, wpn_y=132, hint_y=196,
-        erow0=16, erow=46, ahex=80, atile=106,
+        erow0=20, erow=52, esh=7, ahex=80, atile=106,
         pre_y=112, pre_h=110, hlist_y=236, row_y=286)
+
+
+# The squad's cards (4:3, Thor): six fit. War of the Chosen's have the Will bar under the health (montotech, 1.1.6): the gap between the
+# cards and the space over the name give it its room. squad_h: six cards and the region's pad, or six showed the more-below fade
+SQUAD_PLAIN = (dict(cs=102, ch=96, name_y=10, cls_y=46, hp_y=72, squad_h=618), dict(cs=117, ch=110, name_y=12, cls_y=52, hp_y=82, squad_h=708))
+SQUAD_WILL = (dict(cs=102, ch=98, name_y=8, cls_y=42, hp_y=67, will_y=87, will_h=4, squad_h=618),
+              dict(cs=117, ch=113, name_y=10, cls_y=48, hp_y=77, will_y=98, will_h=5, squad_h=708))
 
 
 def pick(d, t):
@@ -245,6 +252,8 @@ def hud_button(pre, action):
 
 
 MaxSquad = 12      # the module's MaxSquad
+MaxEnemies = 24    # the module's MaxEnemies: the enemies list scrolls (montotech, 1.0.5)
+ENEMY_SCROLLS = []   # enemies() fills it
 SQUAD_SCROLLS = []   # squad() fills it: the tactical page's squad list region
 ABIL_SCROLLS = []    # abilities() fills it: the ability row's sideways drag (one region per layout)
 MaxAbilities = 16    # xcom_module.cpp
@@ -294,6 +303,11 @@ def squad():
         c.append(gate(W('pips', at(tx, lambda L: L.hp_y, 22, 16), src='file:img/pip_hp.png', bind='s{i}_hp', max_bind='s{i}_hp_max',
                         gap=4, tint=color, bg=EMPTY), 's{i}_hp_state', state, state))
     c.append(label(at(lambda L: L.cw - 16, lambda L: L.hp_y - 2, 100, 20), None, 's{i}_hp_text', 4, TEXT, 'right'))
+    if WOTC:   # Will under the health, as the game's own thin bar (montotech, 1.1.6): green ready, gold tired, red shaken (s{i}_will_state)
+        # (frame 0: the runtime's default 2 px outline in the fill's colour made a 5 px bar look full: montotech, 1.1.7)
+        for state, color in ((0, HP), (1, GOLD), (2, RED)):
+            c.append(gate(W('bar', at(tx, lambda L: L.will_y, 256, lambda L: L.will_h), bind='s{i}_will', max_bind='s{i}_will_max',
+                            color=color, bg=EMPTY, frame=0), 's{i}_will_state', state, state))
     # a fallen soldier greys out; tapping a card selects that soldier in the game
     c.append(gate(img('panel_fill', full, '#B0060A0C', **SLICE), 's{i}_dead', 1))
     c.append(gate(img('panel_fill', full, '#90060A0C', **SLICE), 's{i}_done', 1))   # no actions left this turn
@@ -304,7 +318,7 @@ def squad():
                     bind='s{i}_free', max_bind='s{i}_free', gap=6, tint=CYAN, bg='#00000000'), 's{i}_free', 1, 2))
     c.append(tap(full, 'soldier', payload='{i}'))
     # the cards scroll by drag once there are more than six (a VIP, a mind-controlled enemy: montotech, 0.4.18); the module's MaxSquad
-    area = lambda L: (L.cx, L.cy, L.cw, 6 * L.cs - (L.cs - L.ch))
+    area = lambda L: (L.cx, L.cy, L.cw, L.squad_h)
     SQUAD_SCROLLS[:] = scroll_regions('squad', area, (D.cs, T.cs), 'squad_count', cols=1, show='in_mission')
     return ws + scrolled(rep(c, MaxSquad, dy=(D.cs, T.cs), show='s{i}_show'), 'squad') + more_fade('squad', area)
 
@@ -346,6 +360,7 @@ def enemies():
     # an enemy the selected soldier cannot target (e{i}_out: no ability of theirs lists it): its head on grey, as the game greys
     # the heads it cannot take (montotech, 1.0.0: a dimmed row read as hurt, not as out of reach)
     row = [dict(img('sq_fill', hb, RED, **SQ), need_bind='!e{i}_out'), dict(img('sq_fill', hb, OUT_GREY, **SQ), need_bind='e{i}_out'),
+           dict(gate(img('sq_fill', hb, LOST, **SQ), 'e{i}_lostsq', 1, 1), need_bind='!e{i}_out'),   # the Lost: green, as the game shows them
            W('image', lambda L: (L.rx + 16, py(L) + L.erow0 - 5, 30, 30), src_bind='e{i}_head', tint=TEXT),
            dict(label(lambda L: (L.rx + 60, py(L) + L.erow0, L.rw - 18 - 10 * 20 - 60 - 60, 20), None, 'e{i}_name', 4, TEXT, max_lines=1),
                 need_bind='!e{i}_tag'),
@@ -361,11 +376,23 @@ def enemies():
     x0 = lambda L: L.rx + L.rw - 18 - 10 * 20
     row.append(gate(W('pips', lambda L: (x0(L), py(L) + L.erow0 + 3, 16, 14), src='file:img/pip_hp.png', bind='e{i}_hp',
                       max_bind='e{i}_hp_max', gap=4, tint=RED, bg=EMPTY), 'e{i}_hp_size', 0, 0))
+    # its armor after the health in gold hexagons, as the game's own bar (montotech, 1.0.7; armor, not shield, 1.0.8), packed together
+    # right after the health (one row) or its first row (two rows) (x_bind: the health slots before them) (montotech, 1.0.8: the
+    # per-slot ones in two rows were small and spread out). Its shield: an orange bar over the health (the game's own; esh px tall: rows a little taller for it, montotech 1.0.8)
+    row.append(gate(W('pips', lambda L: (x0(L), py(L) + L.erow0 + 2, 11, 16), src='file:img/pip_sh.png', bind='e{i}_ar',
+                      max_bind='e{i}_ar', gap=2, tint=GOLD, bg=EMPTY, x_bind='e{i}_ar_x', x_scale=20), 'e{i}_hp_size', 0, 0))
+    row.append(gate(W('pips', lambda L: (x0(L), py(L) + L.erow0 - 1 - L.esh, 16, L.esh), src='file:img/pip_hp.png', bind='e{i}_sh',
+                      max_bind='e{i}_sh', gap=4, tint=ORANGE, bg=EMPTY), 'e{i}_hp_size', 0, 1))
     for size, (pw, gap) in ((1, (16, 4)), (2, (10, 3))):
         for part, dy in (('a', 2), ('b', 11)):
             row.append(gate(W('pips', lambda L, pw=pw, dy=dy: (x0(L), py(L) + L.erow0 + dy, pw, 7), src='file:img/pip_hp.png',
                               bind=f'e{{i}}_hp_{part}', max_bind=f'e{{i}}_hp_{part}_max', gap=gap, tint=RED, bg=EMPTY),
                             'e{i}_hp_size', size, size))
+        row.append(gate(W('pips', lambda L, pw=pw, gap=gap: (x0(L) + gap, py(L) + L.erow0 + 2, 11, 16), src='file:img/pip_sh.png',
+                          bind='e{i}_ar', max_bind='e{i}_ar', gap=2, tint=GOLD, bg=EMPTY, x_bind='e{i}_ar_x', x_scale=pw + gap),
+                        'e{i}_hp_size', size, size))
+    row.append(gate(W('pips', lambda L: (x0(L), py(L) + L.erow0 - 1 - L.esh, 10, L.esh), src='file:img/pip_hp.png', bind='e{i}_sh',
+                      max_bind='e{i}_sh', gap=3, tint=ORANGE, bg=EMPTY), 'e{i}_hp_size', 2, 2))
     if WOTC:   # a Chosen's row opens its profile (montotech, 1.0.0): its weaknesses, strengths and health on a page of its own
         hit = lambda L: (L.rx + 6, py(L) + L.erow0 - 10, L.rw - 12, L.erow - 6)
         row[2:2] = [gate(r, 'e{i}_chosen', 1, 1) for r in square_panel(hit, '#30E0393F', '#90E0393F')]   # under the head and name
@@ -380,9 +407,16 @@ def enemies():
     if WOTC:
         row.append(gate(label(lambda L: (x0(L) - 60, py(L) + L.erow0 + 3, 200, 15), 'NO TARGET', None, 3, OUT_TEXT, 'right'),
                         'e{i}_tag', 2, 2))
-    return ws + rep(row, 8, dy=(D.erow, T.erow), show='e{i}_show')
+    # every enemy in sight, in a list that scrolls by drag past the eight rows that show (montotech, 1.0.5); the summary line stays below
+    area = lambda L: (L.rx, py(L), L.rw, ph(L) - 34)
+    ENEMY_SCROLLS[:] = scroll_regions('enemies', area, (D.erow, T.erow), 'enemy_count', cols=1, show='enemy_list')
+    return ws + scrolled(rep(row, MaxEnemies, dy=(D.erow, T.erow), show='e{i}_show'), 'enemies') + \
+        [dict(w, need_bind='enemy_list') for w in more_fade('enemies', area)]
 
 
+LOST = '#FF7F9A57'   # the Lost: the green the game draws their heads in (its target row, sampled from the Thor's screen, montotech 1.0.1)
+SHRED_GREY = '#FF7C8488'
+SHRED_LINE = '#C0283236'   # its slash (montotech, 1.1.2: a subtle line through it, as the game's)   # armor the aimed shot would shred (the game greys those hexagons; montotech, 1.1.0: grey, not red)
 OUT_GREY = '#FF5C686D'   # an enemy the selected soldier cannot target: its head's square (enemies(), the objective page's contacts)
 OUT_TEXT = '#FF9AA7AC'
 
@@ -512,8 +546,8 @@ def shot_panel():
                       max_lines=3, line_gap=6), need_bind='!tgt_show'),   # the aimed enemy takes its place (below)
            W('rect', lambda L: (x(L) + 24, y0(L) + 182, w(L) - 48, 2), color=CLEAR, bg='#605ED3E6')]
     ws = gates(ws, 'shot_open', 1)
-    # the enemy aimed at, in the help text's place (montotech, 0.4.19): its name, armor and health, and its health as pips with what the
-    # shot's damage would take marked: red the least damage, gold the most; green what is left either way
+    # the enemy aimed at, in the help text's place (montotech, 0.4.19): its name, shield, armor and health, and its health as pips with what the
+    # shot's damage would take marked, in the top screen's colours (montotech, 1.1.5): grey the least damage, gold the most; red what is left
     ws += gates([label(lambda L: (x(L) + 30, y0(L) + 96, w(L) - 300, 30), None, 'tgt_name', 5, TEXT, max_lines=1),
                  label(lambda L: (x(L) + w(L) - 30, y0(L) + 100, 260, 20), None, 'tgt_hp_text', 4, PALE, 'right')], 'tgt_show', 1)
     ws.append(gate(label(lambda L: (x(L) + w(L) - 30, y0(L) + 140, 200, 20), None, 'tgt_note', 4, GOLD, 'right'), 'tgt_note_lethal', 0, 0))
@@ -522,7 +556,32 @@ def shot_panel():
         r = lambda L, pw=pw, ph=ph: (x(L) + 30, y0(L) + 140, pw, ph)
         hp = lambda bind, tint, bg: gate(dict(W('pips', r, src='file:img/pip_hp.png', bind=bind, max_bind='tgt_hp_max', gap=gap, tint=tint,
                                                 bg=bg), need_bind='tgt_show'), 'tgt_big', big, big)
-        ws += [hp('tgt_hp', RED, EMPTY), hp('tgt_hp_lo', GOLD, CLEAR), hp('tgt_hp_hi', HP, CLEAR)]
+        ws += [dict(p, need_bind='tgt_foe') for p in (hp('tgt_hp', SHRED_GREY, EMPTY), hp('tgt_hp_lo', GOLD, CLEAR), hp('tgt_hp_hi', RED, CLEAR))]
+        # a squadmate (montotech, 1.3.0): green as in the squad list, what a heal gives back in cyan after it
+        ws += [dict(p, need_bind='tgt_ally') for p in (hp('tgt_hp_heal', CYAN, EMPTY), hp('tgt_hp', HP, CLEAR))]
+        # its shield (an orange bar over the health) and armor (gold hexagons after it), as its ENEMIES row; the armor the shot
+        # would shred in grey at the armor's end, as the game greys it (tgt_ar grey under tgt_ar_left gold) (montotech, 1.1.0)
+        # (the shield marked as the health is (montotech, 1.1.4): grey all of it, gold what the least damage leaves, orange the most)
+        for bind, tint in (('tgt_sh', SHRED_GREY), ('tgt_sh_lo', GOLD), ('tgt_sh_hi', ORANGE)):
+            ws.append(gate(dict(W('pips', lambda L, pw=pw: (x(L) + 30, y0(L) + 140 - 9, pw, 6), src='file:img/pip_hp.png', bind=bind,
+                                  max_bind=bind, gap=gap, tint=tint, bg=CLEAR), need_bind='tgt_show'), 'tgt_big', big, big))
+        aw, ah = (19, 27) if big == 0 else (16, 23)   # the hexagon fills about 70% of its image
+        # (a subtle slash over the grey ones, as the game's: drawn on every hexagon, the gold covering it on the armor that stays)
+        for bind, tint, src in (('tgt_ar', SHRED_GREY, 'pip_sh'), ('tgt_ar', SHRED_LINE, 'pip_sh_slash'), ('tgt_ar_left', GOLD, 'pip_sh'),
+                                ('tgt_ar_pierced', DARK, 'pip_sh_slash')):   # gold with a line: armor it ignores (1.3.0)
+            ws.append(gate(dict(W('pips', lambda L, pw=pw, gap=gap, ph=ph, aw=aw, ah=ah: (x(L) + 30, y0(L) + 140 + (ph - ah) // 2, aw, ah),
+                                  src=f'file:img/{src}.png', bind=bind, max_bind=bind, gap=-2, tint=tint, bg=CLEAR,
+                                  x_bind='tgt_hp_max', x_scale=pw + gap), need_bind='tgt_show'), 'tgt_big', big, big))
+    # a target with no hit chance (Combat Protocol, a heal: montotech, 1.3.0): the wings' room holds the amount (below), the help text the
+    # target took the place of, and three facts about it (the module picks them)
+    ws.append(gate(label(lambda L: (x(L) + w(L) - 30, y0(L) + 140, 200, 20), None, 'tgt_gain', 4, CYAN, 'right'), 'tgt_ally', 1, 1))
+    ws.append(gate(label(lambda L: (cx(L), y0(L) + 270, w(L) - 60, 20), None, 'shot_help', 4, PALE, 'center', wrap_width=min(D.rw, T.rw) - 70,
+                         max_lines=3, line_gap=6), 'tgt_plain', 1, 1))
+    fw = lambda L: (w(L) - 48) // 3
+    for k, cap in enumerate((None, 'COVER', 'DEFENSE')):
+        fx = lambda L, k=k: x(L) + 24 + k * fw(L) + fw(L) // 2
+        ws += gates([label(lambda L, fx=fx: (fx(L), y0(L) + 372, fw(L) - 10, 15), cap, None if cap else 'tgt_f0_cap', 3, DIM, 'center'),
+                     label(lambda L, fx=fx: (fx(L), y0(L) + 394, fw(L) - 10, 25), None, f'tgt_f{k}', 5, TEXT, 'center', max_lines=1)], 'tgt_plain', 1, 1)
     # the two wings, while aiming at a target
     col = lambda L: (w(L) - 72) // 2
     lx = lambda L: x(L) + 24
@@ -568,6 +627,7 @@ def shot_panel():
            gate(W('image', head, src_bind='t{i}_head', tint=GOLD), 't{i}_flank', 1, 1),
            gate(W('image', head, src_bind='t{i}_head', tint='#FF4E5C63'), 't{i}_flank', 2, 2),   # greyed: not one this ability takes
            gate(W('image', head, src_bind='t{i}_head', tint=CYAN), 't{i}_flank', 3, 3),   # a squadmate (Aid Protocol...): the shield with an X
+           gate(W('image', head, src_bind='t{i}_head', tint=LOST), 't{i}_flank', 4, 4),   # the Lost: green, as the game's row draws them
            gate(img('brackets', lambda L: (sx(L) + (slot - 64) // 2, hy(L), 64, 64), RED, **BR), 't{i}_sel', 1, 1),
            gate(img('brackets', lambda L: (sx(L) + (slot - 64) // 2, hy(L), 64, 64), TEXT, **BR), 't{i}_sel', 2, 2),   # a squadmate: white (montotech, 0.4.25)
            # a tap on a head aims at it: the module steps the game's targets there with L / R (montotech, 0.4.12)
@@ -576,6 +636,8 @@ def shot_panel():
     # no target to hit (grenades, the menu): the damage in the middle, as the game prints it
     ws += gates([label(lambda L: (cx(L) - 10, y0(L) + 214, 200, 25), 'DAMAGE:', None, 5, PALE, 'right'),
                  label(lambda L: (cx(L) + 10, y0(L) + 206, 200, 40), None, 'shot_damage', 8, HP)], 'shot_center_dmg', 1)
+    ws += gates([label(lambda L: (cx(L) - 10, y0(L) + 214, 200, 25), 'HEALS:', None, 5, PALE, 'right'),
+                 label(lambda L: (cx(L) + 10, y0(L) + 206, 200, 40), None, 'shot_heal', 8, CYAN)], 'shot_heal_show', 1)
     ws += gates([label(lambda L: (cx(L), y0(L) + h(L) - 106, w(L) - 40, 25), None, 'shot_warn', 5, GOLD, 'center'),
                  label(lambda L: (cx(L), y0(L) + h(L) - 60, w(L) - 40, 20), None, 'shot_hint', 4, DIM, 'center')], 'shot_open', 1)
     # the whole panel slides in from the right as one when aiming starts, frame and all (montotech, 0.4.15: the instant appear was
@@ -630,6 +692,8 @@ DEPTS = [('research', 'RESEARCH'), ('engineering', 'ENGINEERING'), ('armory', 'A
 
 TAB_H = (66, 76)   # the department tabs' height (4:3, Thor); 62 / 70 in 0.4.9, 56 / 64 before
 MaxRoster = 48     # the module's MaxRoster: the roster lists scroll (montotech, 0.4.9)
+ROSTER_SORTS = ('DEFAULT', 'RANK', 'CLASS', 'STATUS')   # the armory's sort chips: @flag:roster_sort = 2 x chip + 1 when reversed
+MaxProjects, MaxDark = 16, 12   # the module's: the Avenger's EVENTS and DARK EVENTS scroll like the roster (montotech, 1.0.1)
 
 
 def tab_y(L):
@@ -893,13 +957,16 @@ def avenger():
     pr = (44, 48)
     row0 = lambda L: py(L) + th(L) + 6
     ws += none_note('NOTHING UNDER WAY', 'hq_proj_count', lambda L: L.cx, row0, lambda L: L.cw)
-    ws += list_rows('hp', 4, lambda L: L.cx, row0, lambda L: L.cw, pr)
+    # 4 rows in view, the rest by dragging a finger, as the roster (montotech, 1.0.1)
+    ws += scrolled(list_rows('hp', MaxProjects, lambda L: L.cx, row0, lambda L: L.cw, pr), 'events')
+    ev_reg = lambda L: (L.cx, row0(L), L.cw + 12, 4 * pick(*pr)(L))
 
     dy_ = lambda L: row0(L) + 4 * pick(*pr)(L) + 6
     ws += heading(lambda L: (L.cx, dy_(L), L.cw, th(L)), 'DARK EVENTS', color=RED)
     drow = lambda L: dy_(L) + th(L) + 6
     ws += none_note('NONE ACTIVE', 'hq_dark_count', lambda L: L.cx, drow, lambda L: L.cw)
-    ws += list_rows('hd', 3, lambda L: L.cx, drow, lambda L: L.cw, pr, '#E0260B10', RED, RED, kind=False)
+    ws += scrolled(list_rows('hd', MaxDark, lambda L: L.cx, drow, lambda L: L.cw, pr, '#E0260B10', RED, RED, kind=False), 'dark')   # 3 in view
+    dk_reg = lambda L: (L.cx, drow(L), L.cw + 12, 3 * pick(*pr)(L))
     if WOTC:   # the Avatar Project under them, once the game has shown its meter (XCOM 2 has it in the strip; montotech, 1.0.0)
         ap = lambda L: (L.cx, drow(L) + 3 * pick(*pr)(L) + 8, L.cw, pick(*pr)(L) - 4)
         pip, gap = 20, 4
@@ -922,7 +989,8 @@ def avenger():
     r0 = lambda L: rhy(L) + th(L) + 6
     ws += scrolled(roster_cards(lambda L: L.rx, r0, lambda L: L.rw, MaxRoster, ROSTER_PITCH), 'roster')
     rr = lambda L: (L.rx, r0(L), L.rw + 12, bp(L)[1] - 8 - r0(L))
-    AVENGER_SCROLLS[:] = scroll_regions('roster', rr, ROSTER_PITCH, 'r_count')
+    AVENGER_SCROLLS[:] = (scroll_regions('roster', rr, ROSTER_PITCH, 'r_count') + scroll_regions('events', ev_reg, pr, 'hq_proj_count', cols=1)
+                          + scroll_regions('dark', dk_reg, pr, 'hq_dark_count', cols=1))
     ws += clock_bar()
     # a widget with its own gate (a count, a row's show) still needs the page's: an unpublished value reads 0, and the labels shown
     # at 0 ("NOTHING UNDER WAY") stood over the standby plate and the squad (montotech, 0.4.6)
@@ -1029,6 +1097,21 @@ def armory_page():
     rank and the status on the right (montotech, 0.4.7: the class read as an afterthought next to the rank)"""
     full = lambda L: L.W - 32
     ws = heading(lambda L: (16, L.top, full(L), L.th), 'SOLDIERS', right_bind='hq_roster_count')
+    # the order (montotech, 1.0.5): default (the game's), rank, class, status; a second tap on the lit chip reverses it. The module sorts
+    # by @flag:roster_sort (2 x chip, + 1 turned) and publishes r_sort_<k> (0 off, 1 lit, 2 lit and turned) and r_sort_arrow_<k>
+    # (2 down, where every chip starts; 1 up), the triangle at the chip's right
+    for k, name in enumerate(ROSTER_SORTS):
+        r = lambda L, k=k: (16 + 190 + k * 144, L.top + 3, 136, L.th - 6)
+        mid = lambda L, r=r: (r(L)[0] + (r(L)[2] - 18) // 2, r(L)[1] + (r(L)[3] - 15) // 2, r(L)[2] - 30, 15)
+        tri = lambda L, r=r: (r(L)[0] + r(L)[2] - 24, r(L)[1] + (r(L)[3] - 12) // 2, 12, 12)
+        on, arrow = 'r_sort_' + str(k), 'r_sort_arrow_' + str(k)
+        ws += [img('panel_fill', r, EMPTY, **SLICE), img('panel_line', r, LINE_DIM, **SLICE),
+               gate(img('panel_fill', r, CYAN, **SLICE), on, 1), gate(label(mid, name, None, 3, DARK, 'center'), on, 1),
+               gate(label(mid, name, None, 3, DIM, 'center'), on, None, 0),
+               gate(img('tri', tri, DARK), arrow, 1, 1), gate(img('tri_dn', tri, DARK), arrow, 2, 2),
+               gate(tap(r, 'rsort_' + str(2 * k)), on, None, 0),       # off: this order
+               gate(tap(r, 'rsort_' + str(2 * k + 1)), on, 1, 1),      # lit: reversed
+               gate(tap(r, 'rsort_' + str(2 * k)), on, 2, 2)]          # lit and reversed: back
     y = lambda L: L.top + L.th + 6
     pitch = (101, 114)
     cw = lambda L: (full(L) - 10) // 2
@@ -1163,7 +1246,7 @@ def tactical_page():
     mission = [w if 'need_bind' in w or w.get('hide_bind') in (None, 'in_mission') else dict(w, need_bind='in_mission')
                for w in header() + squad() + under + shot_panel() + abilities()]   # the same rule as the Avenger's
     widgets = backgrounds() + mission + standby() + avenger()
-    return {'id': 'tactical', 'title': 'Tactical', 'widgets': widgets, 'scrolls': list(AVENGER_SCROLLS) + list(SQUAD_SCROLLS) + list(ABIL_SCROLLS)}
+    return {'id': 'tactical', 'title': 'Tactical', 'widgets': widgets, 'scrolls': list(AVENGER_SCROLLS) + list(SQUAD_SCROLLS) + list(ABIL_SCROLLS) + list(ENEMY_SCROLLS)}
 
 
 # ---- the soldier page: everything about the soldier the game has selected -------------------------------------------------
@@ -1202,6 +1285,29 @@ def soldier_page():
     body += gates([img('shield_line', sh, CYAN), img('shield_half', sh, CYAN)], 'd_cover', 1, 1)
     body += gates([img('shield_fill', sh, '#50F3C24F'), img('shield_line', sh, GOLD)], 'd_cover', 0, 0)
     body.append(label(lambda L: (80, cy(L) + 24, 340, 25), None, 'd_cover_text', 5, TEXT))
+    # what keeps the soldier up, in one place (montotech, 1.1.8): health, armor and shield as numbers, then drawn as the ENEMIES rows
+    # draw them (the shield over the health, the armor after it); in War of the Chosen the Will and its bar under them
+    vy = lambda L: cy(L) + 84
+    body.append(W('rect', lambda L: (40, cy(L) + 66, lw - 48, 2), color=CLEAR, bg='#605ED3E6'))
+    for k, (cap, bind) in enumerate((('HEALTH', 'd_hp'), ('ARMOR', 'd_armor'), ('SHIELD', 'd_shield'))):
+        body.append(label(lambda L, k=k: (40 + k * 150, vy(L), 140, 15), cap, None, 3, DIM))
+        body.append(label(lambda L, k=k: (40 + k * 150, vy(L) + 20, 140, 25), None, bind, 5, TEXT))
+    for big, (pw, ph, gap, aw, ah) in ((0, (22, 16, 4, 19, 27)), (1, (14, 14, 3, 16, 23))):
+        at = lambda L, pw=pw, ph=ph: (40, vy(L) + 66, pw, ph)
+        for state, color in ((0, HP), (1, GOLD)):
+            body.append(gate(dict(W('pips', at, src='file:img/pip_hp.png', bind='d_hp_n', max_bind='d_hp_cap', gap=gap, tint=color,
+                                    bg=EMPTY), need_bind='d_big' if big else '!d_big'), 'd_hp_state', state, state))
+        body.append(gate(W('pips', lambda L, pw=pw: (40, vy(L) + 57, pw, 6), src='file:img/pip_hp.png', bind='d_sh_n', max_bind='d_sh_n',
+                           gap=gap, tint=ORANGE, bg=CLEAR), 'd_big', big, big))
+        body.append(gate(W('pips', lambda L, ph=ph, aw=aw, ah=ah: (40, vy(L) + 66 + (ph - ah) // 2, aw, ah), src='file:img/pip_sh.png',
+                           bind='d_ar_n', max_bind='d_ar_n', gap=-2, tint=GOLD, bg=CLEAR, x_bind='d_hp_cap', x_scale=pw + gap),
+                         'd_big', big, big))
+    if WOTC:
+        body.append(label(lambda L: (40, vy(L) + 100, 140, 15), 'WILL', None, 3, DIM))
+        body.append(label(lambda L: (40, vy(L) + 120, 200, 25), None, 'd_will_full', 5, TEXT))
+        for state, color in ((0, HP), (1, GOLD), (2, RED)):
+            body.append(gate(W('bar', lambda L: (190, vy(L) + 128, 256, 8), bind='d_will_n', max_bind='d_will_max', color=color, bg=EMPTY,
+                               frame=0), 'd_will_state', state, state))
     # right: stats, then gear
     rx = lambda L: 16 + lw + 16
     rw = lambda L: L.W - 16 - rx(L)
@@ -1209,9 +1315,10 @@ def soldier_page():
     gy = lambda L: top(L) + L.th + 8
     gh = pick(96, 104)
     body += panel(lambda L: (rx(L), gy(L), rw(L), 2 * gh(L) + 16), PANEL, LINE)
-    for k, (cap, bind) in enumerate(STATS):
-        r, c = k // 5, k % 5
-        cxl = lambda L, c=c: rx(L) + 22 + c * (rw(L) - 44) // 5
+    shown = [s for s in STATS if s[0] not in ('HEALTH', 'ARMOR') and not (WOTC and s[0] == 'WILL')]   # the left panel has those
+    for k, (cap, bind) in enumerate(shown):
+        r, c = k // 4, k % 4
+        cxl = lambda L, c=c: rx(L) + 22 + c * (rw(L) - 44) // 4
         ryl = lambda L, r=r: gy(L) + 12 + r * gh(L)
         body.append(label(lambda L, cxl=cxl, ryl=ryl: (cxl(L), ryl(L), 140, 15), cap, None, 3, DIM))
         body.append(label(lambda L, cxl=cxl, ryl=ryl: (cxl(L), ryl(L) + 24, 140, 35), None, bind, 7, TEXT))
@@ -1369,6 +1476,7 @@ def objective_page():
     hb = lambda L: (32, py(L) + 14, 34, 34)
     # not targetable by the selected soldier: the head on grey, as on the tactical page
     row = [dict(img('sq_fill', hb, RED, **SQ), need_bind='!e{i}_out'), dict(img('sq_fill', hb, OUT_GREY, **SQ), need_bind='e{i}_out'),
+           dict(gate(img('sq_fill', hb, LOST, **SQ), 'e{i}_lost', 1, 1), need_bind='!e{i}_out'),   # the Lost: green
            W('image', lambda L: (34, py(L) + 16, 30, 30), src_bind='e{i}_head', tint=TEXT),
            label(lambda L: (80, py(L) + 21, 300, 20), None, 'e{i}_name', 4, TEXT)]
     body += rep(row, 5, dy=(44, 48), show='e{i}_seen')   # not e{i}_show: that one is off while aiming (montotech, 0.4.6)
@@ -1385,10 +1493,11 @@ def objective_page():
         return dict(gate(w, show, 1), repeat=n)
     body.append(dot(64, 'ring', CYAN, 'm_s{i}_', 'm_s{i}_sel', n=MaxSquad))
     body.append(dot(30, 'tri', CYAN, 'm_s{i}_', 'm_s{i}_show', n=MaxSquad))
-    body.append(dot(36, 'sq_fill', RED, 'm_e{i}_', 'm_e{i}_show', n=8, **SQ))
+    body.append(dot(36, 'sq_fill', RED, 'm_e{i}_', 'm_e{i}_show', n=MaxEnemies, **SQ))
+    body.append(dot(36, 'sq_fill', LOST, 'm_e{i}_', 'm_e{i}_lost', n=MaxEnemies, **SQ))   # the Lost: green over the red
     w = W('image', lambda L: (mx(L) - 16, top(L) - 16, 32, 32), src_bind='m_e{i}_head', tint=TEXT, x_bind='m_e{i}_x', y_bind='m_e{i}_y',
           x_scale=sc, y_scale=sc)
-    body.append(dict(gate(w, 'm_e{i}_show', 1), repeat=8))
+    body.append(dict(gate(w, 'm_e{i}_show', 1), repeat=MaxEnemies))
     body.append(dot(60, 'objective', GOLD, 'm_o{i}_', 'm_o{i}_show', n=3))
     # under the board: which way is up, the legend, the scale
     ty = lambda L: top(L) + MAP_S + 16
@@ -1420,7 +1529,13 @@ GROUPS = [   # key (module Groups[].flag), title, where it is
     ('flags', 'HEALTH BARS', 'BARS OVER EVERY UNIT'),
     ('enemies', 'ENEMY HEADS', 'TARGET ICONS, RIGHT SIDE'),
     ('shot', 'SHOT DETAILS', 'HIT CHANCE WHILE AIMING'),
+    ('comms', 'TALKING HEAD', 'WHO IS SPEAKING, RIGHT SIDE'),   # UINarrativeCommLink; shown in Minimal (montotech, 1.0.2)
 ]
+SITREP = ('sitrep', 'SITREP', 'MISSION CONDITIONS, LEFT SIDE')   # War of the Chosen only, after comms (montotech, 1.0.3)
+
+
+def tac_groups(wotc):
+    return GROUPS + [SITREP] if wotc else GROUPS
 
 
 AV_GROUPS = [   # key (module Groups[].flag, the Avenger's set), title, where it is
@@ -1432,6 +1547,7 @@ AV_GROUPS = [   # key (module Groups[].flag, the Avenger's set), title, where it
     ('av_tabs', 'DEPARTMENT TABS', 'RESEARCH TO COMMAND, BOTTOM'),
     ('av_buttons', 'BUTTON HINTS', 'CONTROLS, BOTTOM LEFT'),
     ('av_avatar', 'AVATAR PROJECT', 'METER AND DARK EVENTS, TOP'),   # hidden in Minimal and Immersive (montotech, 1.0.0)
+    ('av_comms', 'TALKING HEAD', 'WHO IS SPEAKING, RIGHT SIDE'),   # the module's last group; shown in Minimal (montotech, 1.0.2)
 ]
 
 
@@ -1467,7 +1583,9 @@ def hud_page(pid='hud', groups=GROUPS, pre='hud', act='hud', sub='CHOOSE WHAT TH
     # each element
     ws += heading(lambda L: (16, L.hlist_y, L.W - 32, L.th), 'TOP-SCREEN HUD', right_bind=pre + '_hidden_text')
     rows = (len(groups) + 1) // 2
-    rh = lambda L: (L.H - 12 - L.row_y - 4 * 10) // 5   # the mission page's 5 rows fill it; the Avenger's 3 keep the same height
+    # the mission page's rows fill it (6 since the talking head, 1.0.2); a page with fewer keeps the height of 5
+    fill = max(rows, 5)
+    rh = lambda L: (L.H - 12 - L.row_y - (fill - 1) * 10) // fill
     for k, (key, title, where) in enumerate(groups):
         col, row = k // rows, k % rows
         r = lambda L, col=col, row=row: (16 + col * (pw(L) + 16), L.row_y + row * (rh(L) + 10), pw(L), rh(L))
@@ -1511,8 +1629,10 @@ def manifest_for(title, build, art):
         'hqhud_recommended': {'kind': 'set_value', 'flag': 'hqhud_preset', 'value': '$hqpreset_recommended'},
         'hqhud_vanilla': {'kind': 'set_value', 'flag': 'hqhud_preset', 'value': '$hqpreset_vanilla'},
     }
-    flags = {'hud_preset': 0, 'hqhud_preset': 0}
-    for key, _, _ in GROUPS + AV_GROUPS:
+    flags = {'hud_preset': 0, 'hqhud_preset': 0, 'roster_sort': 0}
+    for v in range(2 * len(ROSTER_SORTS)):
+        actions['rsort_' + str(v)] = {'kind': 'set_value', 'flag': 'roster_sort', 'value': v}
+    for key, _, _ in tac_groups(title == '0100D0B00FB74002') + AV_GROUPS:
         actions['sw_' + key] = {'kind': 'flag', 'flag': 'sw_' + key}
         flags['sw_' + key] = 0
     for b in STEER_BUTTONS:
@@ -1523,7 +1643,8 @@ def manifest_for(title, build, art):
     SCROLL_DERIVED.clear()
     global WOTC
     WOTC = title == '0100D0B00FB74002'
-    pages = [tactical_page(), hud_page(), hud_page('hqhud', AV_GROUPS, 'hqhud', 'hqhud', 'CHOOSE WHAT THE TOP SCREEN SHOWS ON THE AVENGER'),
+    for L, sizes in zip((D, T), SQUAD_WILL if WOTC else SQUAD_PLAIN): L.__dict__.update(sizes)
+    pages = [tactical_page(), hud_page(groups=tac_groups(WOTC)), hud_page('hqhud', AV_GROUPS, 'hqhud', 'hqhud', 'CHOOSE WHAT THE TOP SCREEN SHOWS ON THE AVENGER'),
              soldier_page(), objective_page(), research_page(), engineering_page(), geoscape_page(),
              armory_page(), command_page() if title == '0100D0B00FB74002' else xcom2_command_page()]
     if WOTC: pages.append(chosen_page())
