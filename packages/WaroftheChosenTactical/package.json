@@ -3,7 +3,7 @@
   "type": "dual-screen-mod",
   "title_id": "0100D0B00FB74002",
   "name": "War of the Chosen Tactical",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "requires_module": true,
   "module": {
     "abi": 1,

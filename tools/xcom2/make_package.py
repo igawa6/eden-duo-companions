@@ -29,7 +29,7 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-VERSION = '1.3.0'   # the release's version (the local test builds were 0.4.x)
+VERSION = '1.3.1'   # the release's version (the local test builds were 0.4.x)
 TITLES = {
     '0100D0B00FB74001': ('XCOM 2 Tactical', 'D76A84B068F61C70', 'XCOM 2'),
     '0100D0B00FB74002': ('War of the Chosen Tactical', '2AA620F5ACDA9754', 'War of the Chosen'),

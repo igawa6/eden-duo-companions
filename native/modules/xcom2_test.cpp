@@ -73,6 +73,7 @@ void Names() {
 
     const auto head = [](const char* t) { return Reader::EnemyHead(t); };
     Check(head("advtrooperm1") == "file:img/head_advent.png", "ADVENT head");
+    Check(head("feralmec_m1") == "file:img/head_advent.png", "a derelict MEC is ADVENT's");
     Check(head("sectoidm1") == "file:img/head_alien.png", "alien head");
     Check(head("chosenassassin") == "file:img/head_chosen.png", "Chosen head");
     Check(head("thelost") == "file:img/head_lost.png", "Lost head");

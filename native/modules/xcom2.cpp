@@ -2443,7 +2443,7 @@ struct Reader {
                         : has("turret")                                                  ? "turret"
                         : has("vip") || has("stasissuit")                               ? "vip"
                         : has("civilian") || has("scientist") || has("engineer")          ? "civilian"
-                        : has("adv") || has("psiwitch") || has("spectral")        ? "advent"
+                        : has("adv") || has("psiwitch") || has("spectral") || has("feralmec") ? "advent"   // feralmec: a derelict MEC
                         : has("sectopod") || has("sectoid") || has("viper") || has("berserker") || has("muton") || has("archon")
                           || has("andromedon") || has("gatekeeper") || has("chryssalid") || has("cocoon") || has("faceless")
                           || has("cyberus") || has("codex") || has("spectre") || has("psizombie")  ? "alien"

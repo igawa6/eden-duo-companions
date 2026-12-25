@@ -81,8 +81,8 @@ This repository holds the companion source code, packages, documentation and scr
 | 61 | [The Witcher 3: Wild Hunt](#the-witcher-3-wild-hunt) | `0100E67012924000` | 4.04b | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/the-witcher-3-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
 | 62 | [DRAGON QUEST XI S: Echoes of an Elusive Age - Definitive Edition](#dragon-quest-xi-s-echoes-of-an-elusive-age-definitive-edition) | `01006C300E9F0000` | 1.0.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-xi-s-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
 | 63 | [Donkey Kong Country: Tropical Freeze](#donkey-kong-country-tropical-freeze) | `0100C1F0051B6000` | 1.0.2 (v131072) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/donkey-kong-country-tropical-freeze-1.0.0) | ⭐<br><a href="https://github.com/Sauce4117"><img src="https://img.shields.io/badge/Sauce4117-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Sauce4117"></a> |
-| 64 | [XCOM 2](#xcom-2) (XCOM 2 Collection) | `0100D0B00FB74001` | v131072 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/xcom-2-1.3.0) | ⭐<br><a href="https://github.com/montotech"><img src="https://img.shields.io/badge/montotech-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="montotech"></a> |
-| 65 | [XCOM 2: War of the Chosen](#xcom-2-war-of-the-chosen) (XCOM 2 Collection) | `0100D0B00FB74002` | v131072 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/xcom-2-war-of-the-chosen-1.3.0) | ⭐<br><a href="https://github.com/montotech"><img src="https://img.shields.io/badge/montotech-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="montotech"></a> |
+| 64 | [XCOM 2](#xcom-2) (XCOM 2 Collection) | `0100D0B00FB74001` | v131072 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/xcom-2-1.3.1) | ⭐<br><a href="https://github.com/montotech"><img src="https://img.shields.io/badge/montotech-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="montotech"></a> |
+| 65 | [XCOM 2: War of the Chosen](#xcom-2-war-of-the-chosen) (XCOM 2 Collection) | `0100D0B00FB74002` | v131072 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/xcom-2-war-of-the-chosen-1.3.1) | ⭐<br><a href="https://github.com/montotech"><img src="https://img.shields.io/badge/montotech-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="montotech"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1968,7 +1968,7 @@ Contributed by [Sauce4117](https://github.com/Sauce4117). Code: GPL-3.0-or-later
 <details>
 <summary>Details</summary>
 
-`0100D0B00FB74001` · XCOM 2 Collection, update v131072 (build `D76A84B068F61C70`) · companion 1.3.0 · runtime 25 · Android only
+`0100D0B00FB74001` · XCOM 2 Collection, update v131072 (build `D76A84B068F61C70`) · companion 1.3.1 · runtime 25 · Android only
 
 | Mission | Aiming | HUD | Avenger |
 |:---:|:---:|:---:|:---:|
@@ -1996,7 +1996,7 @@ Contributed by [montotech](https://github.com/montotech). Code: GPL-3.0-or-later
 <details>
 <summary>Details</summary>
 
-`0100D0B00FB74002` · XCOM 2 Collection, update v131072 (build `2AA620F5ACDA9754`) · companion 1.3.0 · runtime 25 · Android only
+`0100D0B00FB74002` · XCOM 2 Collection, update v131072 (build `2AA620F5ACDA9754`) · companion 1.3.1 · runtime 25 · Android only
 
 | Mission | Aiming | Avenger |
 |:---:|:---:|:---:|

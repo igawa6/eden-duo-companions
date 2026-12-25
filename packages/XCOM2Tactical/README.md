@@ -2,7 +2,7 @@
 
 XCOM 2 in the **XCOM 2 Collection**: program `0100D0B00FB74001` (the collection's game list entry is `0100D0B00FB74000`),
 update **v131072**, main build `D76A84B068F61C70`.
-Companion `1.3.0` for **Peanuts Native** and **Eden Duo** (`min_runtime: 25`), Android arm64 only.
+Companion `1.3.1` for **Peanuts Native** and **Eden Duo** (`min_runtime: 25`), Android arm64 only.
 
 The War of the Chosen companion is its sibling, [`WaroftheChosenTactical`](../WaroftheChosenTactical/README.md): the same module
 source, built for program `0100D0B00FB74002`.
