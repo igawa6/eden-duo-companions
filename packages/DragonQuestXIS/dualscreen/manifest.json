@@ -19,7 +19,6 @@
  "font_page_h": 1024,
  "nav": false,
  "flags": {
-  "dq.panel": 0,
   "dq.show_goal": 0,
   "dq.show_quest": 0,
   "dq.show_service": 0,
@@ -56,9 +55,22 @@
    "action": "close",
    "argument": 0
   },
-  "panel": {
-   "kind": "flag",
-   "flag": "dq.panel"
+  "page_map": {
+   "kind": "page",
+   "page": "map",
+   "transition": "fade",
+   "duration_ms": 120
+  },
+  "page_party": {
+   "kind": "page",
+   "page": "party",
+   "transition": "fade",
+   "duration_ms": 120
+  },
+  "filter": {
+   "kind": "module",
+   "action": "filter",
+   "argument": 0
   },
   "maps": {
    "kind": "module",
@@ -79,6 +91,11 @@
    "kind": "module",
    "action": "step",
    "argument": -1
+  },
+  "member": {
+   "kind": "module",
+   "action": "member",
+   "argument": "$payload"
   },
   "back": {
    "kind": "module",
@@ -183,9 +200,9 @@
      "id": "dq.maps",
      "rect": [
       608,
-      170,
+      166,
       584,
-      772
+      696
      ],
      "count_bind": "dq.m_count",
      "row_h": 60,
@@ -203,7 +220,7 @@
       0,
       0,
       1240,
-      1080
+      992
      ],
      "area": "dq",
      "area_label": false,
@@ -247,7 +264,7 @@
      "type": "label",
      "rect": [
       28,
-      996,
+      920,
       0,
       0
      ],
@@ -359,7 +376,7 @@
      "type": "rect",
      "rect": [
       347,
-      899,
+      815,
       546,
       158
      ],
@@ -372,7 +389,7 @@
      "type": "image",
      "rect": [
       340,
-      892,
+      808,
       560,
       172
      ],
@@ -390,7 +407,7 @@
      "type": "label",
      "rect": [
       372,
-      920,
+      836,
       0,
       0
      ],
@@ -403,7 +420,7 @@
      "type": "image",
      "rect": [
       368,
-      940,
+      856,
       504,
       20
      ],
@@ -414,7 +431,7 @@
      "type": "image",
      "rect": [
       372,
-      964,
+      880,
       60,
       60
      ],
@@ -425,7 +442,7 @@
      "type": "label",
      "rect": [
       450,
-      984,
+      900,
       0,
       0
      ],
@@ -440,7 +457,7 @@
      "type": "label",
      "rect": [
       864,
-      984,
+      900,
       0,
       0
      ],
@@ -454,7 +471,7 @@
      "type": "rect",
      "rect": [
       340,
-      892,
+      808,
       560,
       172
      ],
@@ -581,7 +598,7 @@
      "type": "rect",
      "rect": [
       347,
-      845,
+      761,
       546,
       212
      ],
@@ -594,7 +611,7 @@
      "type": "image",
      "rect": [
       340,
-      838,
+      754,
       560,
       226
      ],
@@ -612,7 +629,7 @@
      "type": "label",
      "rect": [
       372,
-      866,
+      782,
       0,
       0
      ],
@@ -625,7 +642,7 @@
      "type": "image",
      "rect": [
       368,
-      886,
+      802,
       504,
       20
      ],
@@ -636,7 +653,7 @@
      "type": "image",
      "rect": [
       372,
-      910,
+      826,
       60,
       60
      ],
@@ -647,7 +664,7 @@
      "type": "label",
      "rect": [
       450,
-      930,
+      846,
       0,
       0
      ],
@@ -662,7 +679,7 @@
      "type": "label",
      "rect": [
       864,
-      930,
+      846,
       0,
       0
      ],
@@ -676,7 +693,7 @@
      "type": "image",
      "rect": [
       372,
-      978,
+      894,
       60,
       60
      ],
@@ -687,7 +704,7 @@
      "type": "label",
      "rect": [
       450,
-      998,
+      914,
       0,
       0
      ],
@@ -702,7 +719,7 @@
      "type": "label",
      "rect": [
       864,
-      998,
+      914,
       0,
       0
      ],
@@ -716,7 +733,7 @@
      "type": "rect",
      "rect": [
       340,
-      838,
+      754,
       560,
       226
      ],
@@ -883,7 +900,7 @@
      "type": "rect",
      "rect": [
       347,
-      777,
+      693,
       546,
       280
      ],
@@ -896,7 +913,7 @@
      "type": "image",
      "rect": [
       340,
-      770,
+      686,
       560,
       294
      ],
@@ -914,7 +931,7 @@
      "type": "label",
      "rect": [
       372,
-      798,
+      714,
       0,
       0
      ],
@@ -927,7 +944,7 @@
      "type": "image",
      "rect": [
       368,
-      818,
+      734,
       504,
       20
      ],
@@ -938,7 +955,7 @@
      "type": "image",
      "rect": [
       372,
-      842,
+      758,
       60,
       60
      ],
@@ -949,7 +966,7 @@
      "type": "label",
      "rect": [
       450,
-      862,
+      778,
       0,
       0
      ],
@@ -964,7 +981,7 @@
      "type": "label",
      "rect": [
       864,
-      862,
+      778,
       0,
       0
      ],
@@ -978,7 +995,7 @@
      "type": "image",
      "rect": [
       372,
-      910,
+      826,
       60,
       60
      ],
@@ -989,7 +1006,7 @@
      "type": "label",
      "rect": [
       450,
-      930,
+      846,
       0,
       0
      ],
@@ -1004,7 +1021,7 @@
      "type": "label",
      "rect": [
       864,
-      930,
+      846,
       0,
       0
      ],
@@ -1018,7 +1035,7 @@
      "type": "image",
      "rect": [
       372,
-      978,
+      894,
       60,
       60
      ],
@@ -1029,7 +1046,7 @@
      "type": "label",
      "rect": [
       450,
-      998,
+      914,
       0,
       0
      ],
@@ -1044,7 +1061,7 @@
      "type": "label",
      "rect": [
       864,
-      998,
+      914,
       0,
       0
      ],
@@ -1058,7 +1075,7 @@
      "type": "rect",
      "rect": [
       340,
-      770,
+      686,
       560,
       294
      ],
@@ -1265,7 +1282,7 @@
      "type": "label",
      "rect": [
       620,
-      520,
+      484,
       0,
       0
      ],
@@ -1274,6 +1291,20 @@
      "text": "No map for this place",
      "align": "center",
      "need_bind": "dq.nomap"
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      484,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "text": "Load a save to see the map",
+     "align": "center",
+     "need_bind": "dq.wait"
     },
     {
      "type": "label",
@@ -1292,38 +1323,198 @@
      "bind_text": "module_error_message"
     },
     {
+     "type": "image",
+     "rect": [
+      880,
+      16,
+      172,
+      60
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ]
+    },
+    {
+     "type": "image",
+     "rect": [
+      894,
+      27,
+      38,
+      38
+     ],
+     "src": "module:ui/village",
+     "need_bind": "dq.maps_lit"
+    },
+    {
+     "type": "image",
+     "rect": [
+      894,
+      27,
+      38,
+      38
+     ],
+     "src": "module:ui/village",
+     "need_bind": "!dq.maps_lit",
+     "tint": "#90FFFFFF"
+    },
+    {
+     "type": "label",
+     "rect": [
+      942,
+      36,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "Places",
+     "need_bind": "dq.maps_open"
+    },
+    {
+     "type": "label",
+     "rect": [
+      942,
+      36,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Places",
+     "need_bind": "!dq.maps_open"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      874,
+      0,
+      184,
+      84
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "on_tap": "maps",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1062,
+      16,
+      158,
+      60
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ]
+    },
+    {
+     "type": "image",
+     "rect": [
+      1076,
+      27,
+      38,
+      38
+     ],
+     "src": "module:ui/chest",
+     "need_bind": "dq.lit"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1076,
+      27,
+      38,
+      38
+     ],
+     "src": "module:ui/chest",
+     "need_bind": "!dq.lit",
+     "tint": "#90FFFFFF"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1124,
+      36,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "Filter",
+     "need_bind": "dq.filter_open"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1124,
+      36,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Filter",
+     "need_bind": "!dq.filter_open"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1056,
+      0,
+      170,
+      84
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "on_tap": "filter",
+     "haptic": "light"
+    },
+    {
      "type": "rect",
      "rect": [
       0,
       0,
       1240,
-      1080
+      992
      ],
      "bg": 0,
      "color": 0,
      "frame": 0,
-     "need_bind": "@flag:dq.panel",
-     "on_tap": "panel",
+     "need_bind": "dq.filter_open",
+     "on_tap": "filter",
      "input_block": true
     },
     {
      "type": "rect",
      "rect": [
       707,
-      99,
+      95,
       506,
       826
      ],
      "bg": "#FF1A0F10",
      "color": 0,
      "frame": 0,
-     "need_bind": "@flag:dq.panel"
+     "need_bind": "dq.filter_open"
     },
     {
      "type": "image",
      "rect": [
       700,
-      92,
+      88,
       520,
       840
      ],
@@ -1335,52 +1526,52 @@
       40,
       40
      ],
-     "need_bind": "@flag:dq.panel"
+     "need_bind": "dq.filter_open"
     },
     {
      "type": "rect",
      "rect": [
       700,
-      92,
+      88,
       520,
       840
      ],
      "bg": 0,
      "color": 0,
      "frame": 0,
-     "need_bind": "@flag:dq.panel",
+     "need_bind": "dq.filter_open",
      "input_block": true
     },
     {
      "type": "label",
      "rect": [
       960,
-      120,
+      116,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFD9B98C",
-     "text": "Show on the Map",
+     "text": "Filter",
      "align": "center",
-     "need_bind": "@flag:dq.panel"
+     "need_bind": "dq.filter_open"
     },
     {
      "type": "image",
      "rect": [
       728,
-      146,
+      142,
       464,
       20
      ],
      "src": "module:ui/line",
-     "need_bind": "@flag:dq.panel"
+     "need_bind": "dq.filter_open"
     },
     {
      "type": "image",
      "rect": [
       732,
-      178,
+      174,
       48,
       48
      ],
@@ -1391,7 +1582,7 @@
      "type": "label",
      "rect": [
       798,
-      192,
+      188,
       0,
       0
      ],
@@ -1404,7 +1595,7 @@
      "type": "label",
      "rect": [
       1124,
-      192,
+      188,
       0,
       0
      ],
@@ -1418,7 +1609,7 @@
      "type": "image",
      "rect": [
       1140,
-      178,
+      174,
       48,
       48
      ],
@@ -1429,7 +1620,7 @@
      "type": "image",
      "rect": [
       732,
-      178,
+      174,
       48,
       48
      ],
@@ -1441,7 +1632,7 @@
      "type": "label",
      "rect": [
       798,
-      192,
+      188,
       0,
       0
      ],
@@ -1454,7 +1645,7 @@
      "type": "label",
      "rect": [
       1124,
-      192,
+      188,
       0,
       0
      ],
@@ -1468,7 +1659,7 @@
      "type": "image",
      "rect": [
       1140,
-      178,
+      174,
       48,
       48
      ],
@@ -1480,14 +1671,14 @@
      "type": "rect",
      "rect": [
       700,
-      166,
+      162,
       520,
       72
      ],
      "bg": 0,
      "color": 0,
      "frame": 0,
-     "need_bind": "@flag:dq.panel",
+     "need_bind": "dq.filter_open",
      "on_tap": "show_goal",
      "haptic": "light"
     },
@@ -1495,7 +1686,7 @@
      "type": "image",
      "rect": [
       732,
-      250,
+      246,
       48,
       48
      ],
@@ -1506,7 +1697,7 @@
      "type": "label",
      "rect": [
       798,
-      264,
+      260,
       0,
       0
      ],
@@ -1519,7 +1710,7 @@
      "type": "label",
      "rect": [
       1124,
-      264,
+      260,
       0,
       0
      ],
@@ -1533,7 +1724,7 @@
      "type": "image",
      "rect": [
       1140,
-      250,
+      246,
       48,
       48
      ],
@@ -1544,7 +1735,7 @@
      "type": "image",
      "rect": [
       732,
-      250,
+      246,
       48,
       48
      ],
@@ -1556,7 +1747,7 @@
      "type": "label",
      "rect": [
       798,
-      264,
+      260,
       0,
       0
      ],
@@ -1569,7 +1760,7 @@
      "type": "label",
      "rect": [
       1124,
-      264,
+      260,
       0,
       0
      ],
@@ -1583,7 +1774,7 @@
      "type": "image",
      "rect": [
       1140,
-      250,
+      246,
       48,
       48
      ],
@@ -1595,14 +1786,14 @@
      "type": "rect",
      "rect": [
       700,
-      238,
+      234,
       520,
       72
      ],
      "bg": 0,
      "color": 0,
      "frame": 0,
-     "need_bind": "@flag:dq.panel",
+     "need_bind": "dq.filter_open",
      "on_tap": "show_quest",
      "haptic": "light"
     },
@@ -1610,7 +1801,7 @@
      "type": "image",
      "rect": [
       732,
-      322,
+      318,
       48,
       48
      ],
@@ -1621,7 +1812,7 @@
      "type": "label",
      "rect": [
       798,
-      336,
+      332,
       0,
       0
      ],
@@ -1634,7 +1825,7 @@
      "type": "label",
      "rect": [
       1124,
-      336,
+      332,
       0,
       0
      ],
@@ -1648,7 +1839,7 @@
      "type": "image",
      "rect": [
       1140,
-      322,
+      318,
       48,
       48
      ],
@@ -1659,7 +1850,7 @@
      "type": "image",
      "rect": [
       732,
-      322,
+      318,
       48,
       48
      ],
@@ -1671,7 +1862,7 @@
      "type": "label",
      "rect": [
       798,
-      336,
+      332,
       0,
       0
      ],
@@ -1684,7 +1875,7 @@
      "type": "label",
      "rect": [
       1124,
-      336,
+      332,
       0,
       0
      ],
@@ -1698,7 +1889,7 @@
      "type": "image",
      "rect": [
       1140,
-      322,
+      318,
       48,
       48
      ],
@@ -1710,14 +1901,14 @@
      "type": "rect",
      "rect": [
       700,
-      310,
+      306,
       520,
       72
      ],
      "bg": 0,
      "color": 0,
      "frame": 0,
-     "need_bind": "@flag:dq.panel",
+     "need_bind": "dq.filter_open",
      "on_tap": "show_service",
      "haptic": "light"
     },
@@ -1725,7 +1916,7 @@
      "type": "image",
      "rect": [
       732,
-      394,
+      390,
       48,
       48
      ],
@@ -1736,7 +1927,7 @@
      "type": "label",
      "rect": [
       798,
-      408,
+      404,
       0,
       0
      ],
@@ -1749,7 +1940,7 @@
      "type": "label",
      "rect": [
       1124,
-      408,
+      404,
       0,
       0
      ],
@@ -1763,7 +1954,7 @@
      "type": "image",
      "rect": [
       1140,
-      394,
+      390,
       48,
       48
      ],
@@ -1774,7 +1965,7 @@
      "type": "image",
      "rect": [
       732,
-      394,
+      390,
       48,
       48
      ],
@@ -1786,7 +1977,7 @@
      "type": "label",
      "rect": [
       798,
-      408,
+      404,
       0,
       0
      ],
@@ -1799,7 +1990,7 @@
      "type": "label",
      "rect": [
       1124,
-      408,
+      404,
       0,
       0
      ],
@@ -1813,7 +2004,7 @@
      "type": "image",
      "rect": [
       1140,
-      394,
+      390,
       48,
       48
      ],
@@ -1825,14 +2016,14 @@
      "type": "rect",
      "rect": [
       700,
-      382,
+      378,
       520,
       72
      ],
      "bg": 0,
      "color": 0,
      "frame": 0,
-     "need_bind": "@flag:dq.panel",
+     "need_bind": "dq.filter_open",
      "on_tap": "show_travel",
      "haptic": "light"
     },
@@ -1840,7 +2031,7 @@
      "type": "image",
      "rect": [
       732,
-      466,
+      462,
       48,
       48
      ],
@@ -1851,7 +2042,7 @@
      "type": "label",
      "rect": [
       798,
-      480,
+      476,
       0,
       0
      ],
@@ -1864,7 +2055,7 @@
      "type": "label",
      "rect": [
       1124,
-      480,
+      476,
       0,
       0
      ],
@@ -1878,7 +2069,7 @@
      "type": "image",
      "rect": [
       1140,
-      466,
+      462,
       48,
       48
      ],
@@ -1889,7 +2080,7 @@
      "type": "image",
      "rect": [
       732,
-      466,
+      462,
       48,
       48
      ],
@@ -1901,7 +2092,7 @@
      "type": "label",
      "rect": [
       798,
-      480,
+      476,
       0,
       0
      ],
@@ -1914,7 +2105,7 @@
      "type": "label",
      "rect": [
       1124,
-      480,
+      476,
       0,
       0
      ],
@@ -1928,7 +2119,7 @@
      "type": "image",
      "rect": [
       1140,
-      466,
+      462,
       48,
       48
      ],
@@ -1940,14 +2131,14 @@
      "type": "rect",
      "rect": [
       700,
-      454,
+      450,
       520,
       72
      ],
      "bg": 0,
      "color": 0,
      "frame": 0,
-     "need_bind": "@flag:dq.panel",
+     "need_bind": "dq.filter_open",
      "on_tap": "show_chest",
      "haptic": "light"
     },
@@ -1955,7 +2146,7 @@
      "type": "image",
      "rect": [
       732,
-      538,
+      534,
       48,
       48
      ],
@@ -1966,7 +2157,7 @@
      "type": "label",
      "rect": [
       798,
-      552,
+      548,
       0,
       0
      ],
@@ -1979,7 +2170,7 @@
      "type": "label",
      "rect": [
       1124,
-      552,
+      548,
       0,
       0
      ],
@@ -1993,7 +2184,7 @@
      "type": "image",
      "rect": [
       1140,
-      538,
+      534,
       48,
       48
      ],
@@ -2004,7 +2195,7 @@
      "type": "image",
      "rect": [
       732,
-      538,
+      534,
       48,
       48
      ],
@@ -2016,7 +2207,7 @@
      "type": "label",
      "rect": [
       798,
-      552,
+      548,
       0,
       0
      ],
@@ -2029,7 +2220,7 @@
      "type": "label",
      "rect": [
       1124,
-      552,
+      548,
       0,
       0
      ],
@@ -2043,7 +2234,7 @@
      "type": "image",
      "rect": [
       1140,
-      538,
+      534,
       48,
       48
      ],
@@ -2055,14 +2246,14 @@
      "type": "rect",
      "rect": [
       700,
-      526,
+      522,
       520,
       72
      ],
      "bg": 0,
      "color": 0,
      "frame": 0,
-     "need_bind": "@flag:dq.panel",
+     "need_bind": "dq.filter_open",
      "on_tap": "show_sparkle",
      "haptic": "light"
     },
@@ -2070,7 +2261,7 @@
      "type": "image",
      "rect": [
       732,
-      610,
+      606,
       48,
       48
      ],
@@ -2081,7 +2272,7 @@
      "type": "label",
      "rect": [
       798,
-      624,
+      620,
       0,
       0
      ],
@@ -2094,7 +2285,7 @@
      "type": "label",
      "rect": [
       1124,
-      624,
+      620,
       0,
       0
      ],
@@ -2108,7 +2299,7 @@
      "type": "image",
      "rect": [
       1140,
-      610,
+      606,
       48,
       48
      ],
@@ -2119,7 +2310,7 @@
      "type": "image",
      "rect": [
       732,
-      610,
+      606,
       48,
       48
      ],
@@ -2131,7 +2322,7 @@
      "type": "label",
      "rect": [
       798,
-      624,
+      620,
       0,
       0
      ],
@@ -2144,7 +2335,7 @@
      "type": "label",
      "rect": [
       1124,
-      624,
+      620,
       0,
       0
      ],
@@ -2158,7 +2349,7 @@
      "type": "image",
      "rect": [
       1140,
-      610,
+      606,
       48,
       48
      ],
@@ -2170,14 +2361,14 @@
      "type": "rect",
      "rect": [
       700,
-      598,
+      594,
       520,
       72
      ],
      "bg": 0,
      "color": 0,
      "frame": 0,
-     "need_bind": "@flag:dq.panel",
+     "need_bind": "dq.filter_open",
      "on_tap": "show_gather",
      "haptic": "light"
     },
@@ -2185,7 +2376,7 @@
      "type": "image",
      "rect": [
       732,
-      682,
+      678,
       48,
       48
      ],
@@ -2196,7 +2387,7 @@
      "type": "label",
      "rect": [
       798,
-      696,
+      692,
       0,
       0
      ],
@@ -2209,7 +2400,7 @@
      "type": "label",
      "rect": [
       1124,
-      696,
+      692,
       0,
       0
      ],
@@ -2223,7 +2414,7 @@
      "type": "image",
      "rect": [
       1140,
-      682,
+      678,
       48,
       48
      ],
@@ -2234,7 +2425,7 @@
      "type": "image",
      "rect": [
       732,
-      682,
+      678,
       48,
       48
      ],
@@ -2246,7 +2437,7 @@
      "type": "label",
      "rect": [
       798,
-      696,
+      692,
       0,
       0
      ],
@@ -2259,7 +2450,7 @@
      "type": "label",
      "rect": [
       1124,
-      696,
+      692,
       0,
       0
      ],
@@ -2273,7 +2464,7 @@
      "type": "image",
      "rect": [
       1140,
-      682,
+      678,
       48,
       48
      ],
@@ -2285,14 +2476,14 @@
      "type": "rect",
      "rect": [
       700,
-      670,
+      666,
       520,
       72
      ],
      "bg": 0,
      "color": 0,
      "frame": 0,
-     "need_bind": "@flag:dq.panel",
+     "need_bind": "dq.filter_open",
      "on_tap": "show_pot",
      "haptic": "light"
     },
@@ -2300,7 +2491,7 @@
      "type": "image",
      "rect": [
       732,
-      754,
+      750,
       48,
       48
      ],
@@ -2311,7 +2502,7 @@
      "type": "label",
      "rect": [
       798,
-      768,
+      764,
       0,
       0
      ],
@@ -2324,7 +2515,7 @@
      "type": "label",
      "rect": [
       1124,
-      768,
+      764,
       0,
       0
      ],
@@ -2338,7 +2529,7 @@
      "type": "image",
      "rect": [
       1140,
-      754,
+      750,
       48,
       48
      ],
@@ -2349,7 +2540,7 @@
      "type": "image",
      "rect": [
       732,
-      754,
+      750,
       48,
       48
      ],
@@ -2361,7 +2552,7 @@
      "type": "label",
      "rect": [
       798,
-      768,
+      764,
       0,
       0
      ],
@@ -2374,7 +2565,7 @@
      "type": "label",
      "rect": [
       1124,
-      768,
+      764,
       0,
       0
      ],
@@ -2388,7 +2579,7 @@
      "type": "image",
      "rect": [
       1140,
-      754,
+      750,
       48,
       48
      ],
@@ -2400,14 +2591,14 @@
      "type": "rect",
      "rect": [
       700,
-      742,
+      738,
       520,
       72
      ],
      "bg": 0,
      "color": 0,
      "frame": 0,
-     "need_bind": "@flag:dq.panel",
+     "need_bind": "dq.filter_open",
      "on_tap": "show_book",
      "haptic": "light"
     },
@@ -2415,18 +2606,18 @@
      "type": "image",
      "rect": [
       728,
-      814,
+      810,
       464,
       20
      ],
      "src": "module:ui/line",
-     "need_bind": "@flag:dq.panel"
+     "need_bind": "dq.filter_open"
     },
     {
      "type": "image",
      "rect": [
       732,
-      846,
+      842,
       48,
       48
      ],
@@ -2437,7 +2628,7 @@
      "type": "label",
      "rect": [
       798,
-      860,
+      856,
       0,
       0
      ],
@@ -2450,7 +2641,7 @@
      "type": "label",
      "rect": [
       1124,
-      860,
+      856,
       0,
       0
      ],
@@ -2464,7 +2655,7 @@
      "type": "image",
      "rect": [
       1140,
-      846,
+      842,
       48,
       48
      ],
@@ -2475,7 +2666,7 @@
      "type": "image",
      "rect": [
       732,
-      846,
+      842,
       48,
       48
      ],
@@ -2487,7 +2678,7 @@
      "type": "label",
      "rect": [
       798,
-      860,
+      856,
       0,
       0
      ],
@@ -2500,7 +2691,7 @@
      "type": "label",
      "rect": [
       1124,
-      860,
+      856,
       0,
       0
      ],
@@ -2514,7 +2705,7 @@
      "type": "image",
      "rect": [
       1140,
-      846,
+      842,
       48,
       48
      ],
@@ -2526,89 +2717,15 @@
      "type": "rect",
      "rect": [
       700,
-      834,
+      830,
       520,
       72
      ],
      "bg": 0,
      "color": 0,
      "frame": 0,
-     "need_bind": "@flag:dq.panel",
+     "need_bind": "dq.filter_open",
      "on_tap": "collected",
-     "haptic": "light"
-    },
-    {
-     "type": "image",
-     "rect": [
-      1164,
-      16,
-      60,
-      60
-     ],
-     "src": "module:ui/chest",
-     "need_bind": "!dq.lit",
-     "tint": "#5AFFFFFF"
-    },
-    {
-     "type": "image",
-     "rect": [
-      1164,
-      16,
-      60,
-      60
-     ],
-     "src": "module:ui/chest",
-     "need_bind": "dq.lit"
-    },
-    {
-     "type": "rect",
-     "rect": [
-      1140,
-      0,
-      100,
-      92
-     ],
-     "bg": 0,
-     "color": 0,
-     "frame": 0,
-     "on_tap": "panel",
-     "haptic": "light"
-    },
-    {
-     "type": "image",
-     "rect": [
-      1084,
-      16,
-      60,
-      60
-     ],
-     "src": "module:ui/village",
-     "need_bind": "!dq.maps_lit",
-     "tint": "#5AFFFFFF"
-    },
-    {
-     "type": "image",
-     "rect": [
-      1084,
-      16,
-      60,
-      60
-     ],
-     "src": "module:ui/village",
-     "need_bind": "dq.maps_lit"
-    },
-    {
-     "type": "rect",
-     "rect": [
-      1060,
-      0,
-      80,
-      92
-     ],
-     "bg": 0,
-     "color": 0,
-     "frame": 0,
-     "on_tap": "maps",
      "haptic": "light"
     },
     {
@@ -2617,7 +2734,7 @@
       0,
       0,
       1240,
-      1080
+      992
      ],
      "bg": 0,
      "color": 0,
@@ -2630,9 +2747,9 @@
      "type": "rect",
      "rect": [
       587,
-      99,
+      95,
       626,
-      954
+      878
      ],
      "bg": "#FF1A0F10",
      "color": 0,
@@ -2643,9 +2760,9 @@
      "type": "image",
      "rect": [
       580,
-      92,
+      88,
       640,
-      968
+      892
      ],
      "src": "module:ui/window",
      "fill": "slice",
@@ -2661,9 +2778,9 @@
      "type": "rect",
      "rect": [
       580,
-      92,
+      88,
       640,
-      968
+      892
      ],
      "bg": 0,
      "color": 0,
@@ -2675,13 +2792,13 @@
      "type": "label",
      "rect": [
       900,
-      120,
+      116,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFD9B98C",
-     "text": "Maps",
+     "text": "Places",
      "align": "center",
      "need_bind": "dq.maps_open"
     },
@@ -2689,7 +2806,7 @@
      "type": "image",
      "rect": [
       608,
-      146,
+      142,
       584,
       20
      ],
@@ -2700,7 +2817,7 @@
      "type": "image",
      "rect": [
       616,
-      176,
+      172,
       48,
       48
      ],
@@ -2715,7 +2832,7 @@
      "type": "label",
      "rect": [
       616,
-      192,
+      188,
       0,
       0
      ],
@@ -2732,7 +2849,7 @@
      "type": "label",
      "rect": [
       682,
-      188,
+      184,
       0,
       0
      ],
@@ -2751,7 +2868,7 @@
      "type": "image",
      "rect": [
       1082,
-      178,
+      174,
       44,
       44
      ],
@@ -2766,7 +2883,7 @@
      "type": "image",
      "rect": [
       1130,
-      178,
+      174,
       44,
       44
      ],
@@ -2781,7 +2898,7 @@
      "type": "rect",
      "rect": [
       608,
-      170,
+      166,
       572,
       60
      ],
@@ -2801,7 +2918,7 @@
      "type": "image",
      "rect": [
       608,
-      940,
+      860,
       584,
       20
      ],
@@ -2812,7 +2929,7 @@
      "type": "label",
      "rect": [
       616,
-      986,
+      906,
       0,
       0
      ],
@@ -2825,7 +2942,7 @@
      "type": "label",
      "rect": [
       1124,
-      986,
+      906,
       0,
       0
      ],
@@ -2839,7 +2956,7 @@
      "type": "image",
      "rect": [
       1140,
-      972,
+      892,
       48,
       48
      ],
@@ -2850,7 +2967,7 @@
      "type": "label",
      "rect": [
       616,
-      986,
+      906,
       0,
       0
      ],
@@ -2863,7 +2980,7 @@
      "type": "label",
      "rect": [
       1124,
-      986,
+      906,
       0,
       0
      ],
@@ -2877,7 +2994,7 @@
      "type": "image",
      "rect": [
       1140,
-      972,
+      892,
       48,
       48
      ],
@@ -2889,7 +3006,7 @@
      "type": "rect",
      "rect": [
       580,
-      960,
+      880,
       640,
       72
      ],
@@ -2899,6 +3016,1254 @@
      "need_bind": "dq.maps_open",
      "on_tap": "unvisited",
      "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      992,
+      1240,
+      88
+     ],
+     "bg": "#FF000000",
+     "color": 0,
+     "frame": 0,
+     "input_block": true
+    },
+    {
+     "type": "image",
+     "rect": [
+      20,
+      998,
+      1200,
+      74
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ]
+    },
+    {
+     "type": "image",
+     "rect": [
+      394,
+      1009,
+      52,
+      52
+     ],
+     "src": "module:ui/cursor",
+     "src_rect": [
+      0,
+      0,
+      0.25,
+      0.25
+     ]
+    },
+    {
+     "type": "label",
+     "rect": [
+      512,
+      1023,
+      0,
+      0
+     ],
+     "text_scale": 5,
+     "color": "#FFFFFFFF",
+     "text": "Map",
+     "align": "center"
+    },
+    {
+     "type": "label",
+     "rect": [
+      752,
+      1023,
+      0,
+      0
+     ],
+     "text_scale": 5,
+     "color": "#FFD9B98C",
+     "text": "Party",
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      620,
+      992,
+      240,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "on_tap": "page_party",
+     "haptic": "light"
+    }
+   ]
+  },
+  {
+   "id": "party",
+   "title": "party",
+   "widgets": [
+    {
+     "type": "rect",
+     "rect": [
+      27,
+      19,
+      1186,
+      962
+     ],
+     "bg": "#FF1A0F10",
+     "color": 0,
+     "frame": 0
+    },
+    {
+     "type": "image",
+     "rect": [
+      20,
+      12,
+      1200,
+      976
+     ],
+     "src": "module:ui/window",
+     "fill": "slice",
+     "slice": [
+      40,
+      40,
+      40,
+      40
+     ]
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      496,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "text": "Load a save to see the party",
+     "align": "center",
+     "need_bind": "!dq.party_shown"
+    },
+    {
+     "type": "image",
+     "rect": [
+      44,
+      902,
+      440,
+      20
+     ],
+     "src": "module:ui/line",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      58,
+      938,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Gold",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      426,
+      938,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.gold",
+     "align": "right",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "image",
+     "rect": [
+      434,
+      928,
+      40,
+      40
+     ],
+     "src": "module:ui/gold",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      44,
+      40,
+      440,
+      102
+     ],
+     "bg": "#38D9B98C",
+     "color": 0,
+     "frame": 0,
+     "repeat": 8,
+     "repeat_bind": "dq.p_count",
+     "repeat_dy": 106,
+     "need_bind": "dq.p{i}.on"
+    },
+    {
+     "type": "image",
+     "rect": [
+      52,
+      46,
+      90,
+      90
+     ],
+     "src_bind": "dq.p{i}.face",
+     "repeat": 8,
+     "repeat_bind": "dq.p_count",
+     "repeat_dy": 106,
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      158,
+      54,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.p{i}.name",
+     "wrap_width": 210,
+     "max_lines": 1,
+     "repeat": 8,
+     "repeat_bind": "dq.p_count",
+     "repeat_dy": 106,
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      470,
+      56,
+      0,
+      0
+     ],
+     "text_scale": 3,
+     "color": "#FFD9B98C",
+     "bind_text": "dq.p{i}.level",
+     "align": "right",
+     "repeat": 8,
+     "repeat_bind": "dq.p_count",
+     "repeat_dy": 106,
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      158,
+      87,
+      0,
+      0
+     ],
+     "text_scale": 3,
+     "color": "#FFD9B98C",
+     "text": "HP",
+     "repeat": 8,
+     "repeat_bind": "dq.p_count",
+     "repeat_dy": 106,
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      196,
+      88,
+      148,
+      14
+     ],
+     "bind": "dq.p{i}.hp",
+     "max_bind": "dq.p{i}.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "repeat": 8,
+     "repeat_bind": "dq.p_count",
+     "repeat_dy": 106,
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      470,
+      87,
+      0,
+      0
+     ],
+     "text_scale": 3,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.p{i}.hp_text",
+     "align": "right",
+     "repeat": 8,
+     "repeat_bind": "dq.p_count",
+     "repeat_dy": 106,
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      158,
+      115,
+      0,
+      0
+     ],
+     "text_scale": 3,
+     "color": "#FFD9B98C",
+     "text": "MP",
+     "repeat": 8,
+     "repeat_bind": "dq.p_count",
+     "repeat_dy": 106,
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      196,
+      116,
+      148,
+      14
+     ],
+     "bind": "dq.p{i}.mp",
+     "max_bind": "dq.p{i}.mp_max",
+     "image": "module:ui/mp",
+     "color": "#FF4888E0",
+     "bg": "#90000000",
+     "frame": 0,
+     "repeat": 8,
+     "repeat_bind": "dq.p_count",
+     "repeat_dy": 106,
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      470,
+      115,
+      0,
+      0
+     ],
+     "text_scale": 3,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.p{i}.mp_text",
+     "align": "right",
+     "repeat": 8,
+     "repeat_bind": "dq.p_count",
+     "repeat_dy": 106,
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      44,
+      38,
+      440,
+      106
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "on_tap": "member",
+     "payload": "{i}",
+     "haptic": "light",
+     "repeat": 8,
+     "repeat_bind": "dq.p_count",
+     "repeat_dy": 106,
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "image",
+     "rect": [
+      518,
+      38,
+      232,
+      232
+     ],
+     "src_bind": "dq.c.bust",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      774,
+      50,
+      0,
+      0
+     ],
+     "text_scale": 5,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.c.name",
+     "wrap_width": 304,
+     "max_lines": 1,
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1188,
+      54,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "bind_text": "dq.c.level",
+     "align": "right",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      774,
+      104,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "HP",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      826,
+      105,
+      222,
+      18
+     ],
+     "bind": "dq.c.hp",
+     "max_bind": "dq.c.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1188,
+      104,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.c.hp_text",
+     "align": "right",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      774,
+      142,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "MP",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      826,
+      143,
+      222,
+      18
+     ],
+     "bind": "dq.c.mp",
+     "max_bind": "dq.c.mp_max",
+     "image": "module:ui/mp",
+     "color": "#FF4888E0",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1188,
+      142,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.c.mp_text",
+     "align": "right",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      774,
+      188,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Experience",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1188,
+      188,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.c.exp",
+     "align": "right",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      774,
+      226,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "To the next level",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1188,
+      226,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.c.next",
+     "align": "right",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "image",
+     "rect": [
+      518,
+      274,
+      670,
+      20
+     ],
+     "src": "module:ui/line",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      518,
+      308,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Attack",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      829,
+      308,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.c.v9",
+     "align": "right",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      518,
+      348,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Defence",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      829,
+      348,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.c.v10",
+     "align": "right",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      518,
+      388,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Strength",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      829,
+      388,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.c.v0",
+     "align": "right",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      518,
+      428,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Resilience",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      829,
+      428,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.c.v1",
+     "align": "right",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      518,
+      468,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Agility",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      829,
+      468,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.c.v2",
+     "align": "right",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      877,
+      308,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Deftness",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1188,
+      308,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.c.v3",
+     "align": "right",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      877,
+      348,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Charm",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1188,
+      348,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.c.v4",
+     "align": "right",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      877,
+      388,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Magical Might",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1188,
+      388,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.c.v5",
+     "align": "right",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      877,
+      428,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Magical Mending",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1188,
+      428,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.c.v6",
+     "align": "right",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      877,
+      468,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Skill Points",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1188,
+      468,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.c.points",
+     "align": "right",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "image",
+     "rect": [
+      518,
+      508,
+      670,
+      20
+     ],
+     "src": "module:ui/line",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "image",
+     "rect": [
+      518,
+      534,
+      52,
+      52
+     ],
+     "src_bind": "dq.c.g0.src",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      586,
+      552,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.c.g0.name",
+     "wrap_width": 472,
+     "max_lines": 1,
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      586,
+      552,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.c.g0.none",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1188,
+      554,
+      0,
+      0
+     ],
+     "text_scale": 3,
+     "color": "#FFA08F86",
+     "text": "Right hand",
+     "align": "right",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "image",
+     "rect": [
+      518,
+      594,
+      52,
+      52
+     ],
+     "src_bind": "dq.c.g1.src",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      586,
+      612,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.c.g1.name",
+     "wrap_width": 472,
+     "max_lines": 1,
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      586,
+      612,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.c.g1.none",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1188,
+      614,
+      0,
+      0
+     ],
+     "text_scale": 3,
+     "color": "#FFA08F86",
+     "text": "Left hand",
+     "align": "right",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "image",
+     "rect": [
+      518,
+      654,
+      52,
+      52
+     ],
+     "src_bind": "dq.c.g2.src",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      586,
+      672,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.c.g2.name",
+     "wrap_width": 472,
+     "max_lines": 1,
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      586,
+      672,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.c.g2.none",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1188,
+      674,
+      0,
+      0
+     ],
+     "text_scale": 3,
+     "color": "#FFA08F86",
+     "text": "Head",
+     "align": "right",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "image",
+     "rect": [
+      518,
+      714,
+      52,
+      52
+     ],
+     "src_bind": "dq.c.g3.src",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      586,
+      732,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.c.g3.name",
+     "wrap_width": 472,
+     "max_lines": 1,
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      586,
+      732,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.c.g3.none",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1188,
+      734,
+      0,
+      0
+     ],
+     "text_scale": 3,
+     "color": "#FFA08F86",
+     "text": "Body",
+     "align": "right",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "image",
+     "rect": [
+      518,
+      774,
+      52,
+      52
+     ],
+     "src_bind": "dq.c.g4.src",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      586,
+      792,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.c.g4.name",
+     "wrap_width": 472,
+     "max_lines": 1,
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      586,
+      792,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.c.g4.none",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1188,
+      794,
+      0,
+      0
+     ],
+     "text_scale": 3,
+     "color": "#FFA08F86",
+     "text": "Accessory",
+     "align": "right",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "image",
+     "rect": [
+      518,
+      834,
+      52,
+      52
+     ],
+     "src_bind": "dq.c.g5.src",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      586,
+      852,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.c.g5.name",
+     "wrap_width": 472,
+     "max_lines": 1,
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      586,
+      852,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.c.g5.none",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1188,
+      854,
+      0,
+      0
+     ],
+     "text_scale": 3,
+     "color": "#FFA08F86",
+     "text": "Accessory",
+     "align": "right",
+     "need_bind": "dq.party_shown"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      992,
+      1240,
+      88
+     ],
+     "bg": "#FF000000",
+     "color": 0,
+     "frame": 0,
+     "input_block": true
+    },
+    {
+     "type": "image",
+     "rect": [
+      20,
+      998,
+      1200,
+      74
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ]
+    },
+    {
+     "type": "label",
+     "rect": [
+      512,
+      1023,
+      0,
+      0
+     ],
+     "text_scale": 5,
+     "color": "#FFD9B98C",
+     "text": "Map",
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      380,
+      992,
+      240,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "on_tap": "page_map",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      634,
+      1009,
+      52,
+      52
+     ],
+     "src": "module:ui/cursor",
+     "src_rect": [
+      0,
+      0,
+      0.25,
+      0.25
+     ]
+    },
+    {
+     "type": "label",
+     "rect": [
+      752,
+      1023,
+      0,
+      0
+     ],
+     "text_scale": 5,
+     "color": "#FFFFFFFF",
+     "text": "Party",
+     "align": "center"
     }
    ]
   }

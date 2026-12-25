@@ -10,9 +10,15 @@ W, H = 1240, 1080
 BLACK = "#FF000000"
 WHITE, TAN, DIM = "#FFFFFFFF", "#FFD9B98C", "#FFA08F86"  # the game's menu text, its headings, and what is off
 FAINT = "#5AFFFFFF"  # tint of a picture that is off
-MAP = [0, 0, W, H]
+FOOT = 992  # the tabs are under this
+MAP = [0, 0, W, FOOT]
+PAGES = [("map", "Map"), ("party", "Party")]
 MAX_PINS = 96  # dq11_pickups.h kMaxPins
 CARD_ROWS = 3  # dq11_pickups.h kCardRows
+MEMBERS = 8  # dq11_party.h kMembers
+STATS = [[("Attack", 9), ("Defence", 10), ("Strength", 0), ("Resilience", 1), ("Agility", 2)],  # dq11_party.h Value
+         [("Deftness", 3), ("Charm", 4), ("Magical Might", 5), ("Magical Mending", 6), ("Skill Points", None)]]
+SLOTS = ["Right hand", "Left hand", "Head", "Body", "Accessory", "Accessory"]
 MAX_AREAS = 128  # at least the areas and headings of dq11_browse.inc
 # switch, name, the game's icon
 KINDS = [("goal", "Story goal", "goal"), ("quest", "Quests", "quest"), ("service", "Shops and services", "weapon"), ("travel", "Camps and travel", "camp"), ("chest", "Chests", "chest"),
@@ -29,25 +35,53 @@ def ui(name, rect, **kw):
     return {"type": "image", "rect": rect, "src": f"module:ui/{name}", **kw}
 
 
-def window(rect, gate):
+def window(rect, gate=None):
     """The game's menu window, on a dark backing: it is a little see-through, and the map would show behind the text."""
     x, y, w, h = rect
-    return [{"type": "rect", "rect": [x + 7, y + 7, w - 14, h - 14], "bg": "#FF1A0F10", "color": 0, "frame": 0, "need_bind": gate},
-            ui("window", rect, fill="slice", slice=[40, 40, 40, 40], need_bind=gate)]
+    gate = {"need_bind": gate} if gate else {}
+    return [{"type": "rect", "rect": [x + 7, y + 7, w - 14, h - 14], "bg": "#FF1A0F10", "color": 0, "frame": 0, **gate},
+            ui("window", rect, fill="slice", slice=[40, 40, 40, 40], **gate)]
 
 
 def tap(rect, action, gate=None, **kw):
     return {"type": "rect", "rect": rect, "bg": 0, "color": 0, "frame": 0, **({"need_bind": gate} if gate else {}), "on_tap": action, **kw}
 
 
+def button(rect, name, icon, action, lit, opened):
+    """One of the map page's own buttons: an icon, bright while `lit`, and a word, white while its list is open."""
+    x, y, w, h = rect
+    return [ui("frame", rect, fill="slice", slice=[28, 28, 28, 28]),
+            ui(icon, [x + 14, y + 11, h - 22, h - 22], need_bind=lit), ui(icon, [x + 14, y + 11, h - 22, h - 22], need_bind="!" + lit, tint="#90FFFFFF"),
+            label(x + h + 2, y + h // 2 - 10, 4, WHITE, text=name, need_bind=opened), label(x + h + 2, y + h // 2 - 10, 4, TAN, text=name, need_bind="!" + opened),
+            tap([x - 6, 0, w + 12, y + h + 8], action, haptic="light")]
+
+
+def tabs(page):
+    """The pages' names in one long window at the foot; the game's pointer stands before the open one, as in its menus."""
+    out = [{"type": "rect", "rect": [0, FOOT, W, H - FOOT], "bg": BLACK, "color": 0, "frame": 0, "input_block": True},
+           ui("frame", [20, FOOT + 6, W - 40, H - FOOT - 14], fill="slice", slice=[28, 28, 28, 28])]
+    step = (W - 40) // max(len(PAGES), 5)
+    left = W // 2 - step * len(PAGES) // 2
+    for i, (key, name) in enumerate(PAGES):
+        x, y, on = left + i * step, FOOT + 6 + (H - FOOT - 14) // 2, key == page
+        if on:
+            out.append(ui("cursor", [x + 14, y - 26, 52, 52], src_rect=[0, 0, 0.25, 0.25]))
+        out.append(label(x + step // 2 + 12, y - 12, 5, WHITE if on else TAN, text=name, align="center"))
+        if not on:
+            out.append(tap([x, FOOT, step, H - FOOT], f"page_{key}", haptic="light"))
+    return out
+
+
 def main():
     actions = {"pin": {"kind": "module", "action": "pin", "argument": "$payload"},
                "close": {"kind": "module", "action": "close", "argument": 0},
-               "panel": {"kind": "flag", "flag": "dq.panel"},
+               **{f"page_{key}": {"kind": "page", "page": key, "transition": "fade", "duration_ms": 120} for key, _ in PAGES},
+               "filter": {"kind": "module", "action": "filter", "argument": 0},
                "maps": {"kind": "module", "action": "maps", "argument": 0},
                "area": {"kind": "module", "action": "area", "argument": "$payload"},
                "next": {"kind": "module", "action": "step", "argument": 1},
                "last": {"kind": "module", "action": "step", "argument": -1},
+               "member": {"kind": "module", "action": "member", "argument": "$payload"},
                "back": {"kind": "module", "action": "back", "argument": 0},
                "unvisited": {"kind": "flag", "flag": "dq.show_unvisited"}}
     widgets = [{"type": "map", "id": "dq_map", "rect": MAP, "area": "dq", "area_label": False, "bg": BLACK,
@@ -59,16 +93,16 @@ def main():
                label(28, 28, 4, WHITE, bind_text="dq.title", outline=BLACK, outline_px=2, wrap_width=560, max_lines=2,
                      need_bind="!dq.card_top"),
                # the story's hint, in the game's words, at the foot of the map (dq.goal_on: switched on, and no card open)
-               label(28, H - 84, 4, TAN, bind_text="dq.goal", outline=BLACK, outline_px=2, wrap_width=900, max_lines=2,
+               label(28, FOOT - 72, 4, TAN, bind_text="dq.goal", outline=BLACK, outline_px=2, wrap_width=900, max_lines=2,
                      need_bind="dq.goal_on")]
-    # The map's own icons are off until asked for: one faint chest at the top right opens a short list with a switch per kind, a
-    # red tick (the game's) on those that are on. A tap anywhere else closes the list.
+    # The map's own icons are off until asked for: "Filter" opens a short list with a switch per kind, a red tick (the game's) on
+    # those that are on. A tap anywhere else closes the list.
     PW, ROW, HEAD = 520, 72, 74
-    PX, PY, PH = W - 20 - PW, 92, HEAD + (len(KINDS) + 1) * ROW + 46
-    OPEN = "@flag:dq.panel"
-    panel = [tap([0, 0, W, H], "panel", OPEN, input_block=True), *window([PX, PY, PW, PH], OPEN),
+    PX, PY, PH = W - 20 - PW, 88, HEAD + (len(KINDS) + 1) * ROW + 46
+    OPEN = "dq.filter_open"
+    panel = [tap(MAP, "filter", OPEN, input_block=True), *window([PX, PY, PW, PH], OPEN),
              {"type": "rect", "rect": [PX, PY, PW, PH], "bg": 0, "color": 0, "frame": 0, "need_bind": OPEN, "input_block": True},
-             label(PX + PW // 2, PY + 28, 4, TAN, text="Show on the Map", align="center", need_bind=OPEN),
+             label(PX + PW // 2, PY + 28, 4, TAN, text="Filter", align="center", need_bind=OPEN),
              ui("line", [PX + 28, PY + 54, PW - 56, 20], need_bind=OPEN)]
     for i, (key, name, icon) in enumerate(KINDS):
         y, flag = PY + HEAD + i * ROW, f"dq.show_{key}"
@@ -91,22 +125,18 @@ def main():
                   label(PX + PW - 96, y + 26, 4, colour, text="grey" if on else "hidden", align="right", need_bind=gate),
                   ui("check", [PX + PW - 80, y + 12, 48, 48], need_bind=gate, **({} if on else {"tint": "#28FFFFFF"}))]
     panel.append(tap([PX, y, PW, ROW], "collected", OPEN, haptic="light"))
-    panel += [ui("chest", [W - 76, 16, 60, 60], need_bind="!dq.lit", tint=FAINT), ui("chest", [W - 76, 16, 60, 60], need_bind="dq.lit"),
-              tap([W - 100, 0, 100, 92], "panel", haptic="light")]
-    # Any area's map: a second faint button opens the list of the places he has been to, in the game's order of kinds. While another
+    # Any area's map: "Places" opens the list of the places he has been to, in the game's order of kinds. While another
     # map is shown, its title has the way back (the hero's arrow) and the area's other floors under it.
-    MW, MH, MR = 640, H - 92 - 20, 60
-    MX, MY, SHOW = W - 20 - MW, 92, "dq.maps_open"
+    MW, MH, MR = 640, FOOT - 88 - 12, 60
+    MX, MY, SHOW = W - 20 - MW, 88, "dq.maps_open"
     view = [MX + 28, MY + 78, MW - 56, MH - 78 - 118]
     scrolls = [{"id": "dq.maps", "rect": view, "count_bind": "dq.m_count", "row_h": MR, "show_bind": SHOW, "bar": "#FFD9B98C",
                 "bar_track": "#30FFFFFF", "bar_w": 6}]
     each = {"repeat": MAX_AREAS, "repeat_bind": "dq.m_count", "repeat_dy": MR, "scroll": "dq.maps", "need_bind": SHOW}
     x, y = view[0], view[1]
-    panel += [ui("village", [W - 156, 16, 60, 60], need_bind="!dq.maps_lit", tint=FAINT), ui("village", [W - 156, 16, 60, 60], need_bind="dq.maps_lit"),
-              tap([W - 180, 0, 80, 92], "maps", haptic="light"),
-              tap([0, 0, W, H], "maps", SHOW, input_block=True), *window([MX, MY, MW, MH], SHOW),
+    panel += [tap(MAP, "maps", SHOW, input_block=True), *window([MX, MY, MW, MH], SHOW),
               {"type": "rect", "rect": [MX, MY, MW, MH], "bg": 0, "color": 0, "frame": 0, "need_bind": SHOW, "input_block": True},
-              label(MX + MW // 2, MY + 28, 4, TAN, text="Maps", align="center", need_bind=SHOW),
+              label(MX + MW // 2, MY + 28, 4, TAN, text="Places", align="center", need_bind=SHOW),
               ui("line", [MX + 28, MY + 54, MW - 56, 20], need_bind=SHOW),
               {"type": "image", "rect": [x + 8, y + 6, 48, 48], "src_bind": "dq.m{i}.src", **each},
               label(x + 8, y + 22, 3, TAN, bind_text="dq.m{i}.head", **each),
@@ -132,7 +162,7 @@ def main():
     cx = (W - CW) // 2
     for n in range(1, CARD_ROWS + 1):
         ch = 68 + n * CROW + (36 if n == 1 else 22)  # (one row may be a long quest name, on two lines)
-        for gate, cy in ((f"dq.card_foot{n}", H - ch - 16), (f"dq.card_top{n}", 16)):
+        for gate, cy in ((f"dq.card_foot{n}", FOOT - ch - 12), (f"dq.card_top{n}", 16)):
             widgets += [*window([cx, cy, CW, ch], gate), label(cx + 32, cy + 28, 3, TAN, bind_text="dq.card_title", need_bind=gate),
                         ui("line", [cx + 28, cy + 48, CW - 56, 20], need_bind=gate)]
             for r in range(n):
@@ -142,25 +172,81 @@ def main():
                             label(cx + CW - 36, y + 24, 4, WHITE, bind_text=f"dq.card{r}.amount", align="right", need_bind=gate)]
             widgets.append(tap([cx, cy, CW, ch], "close", gate, input_block=True, haptic="light"))
     widgets += [
-        label(MAP[0] + MAP[2] // 2, H // 2 - 20, 5, DIM, text="No map for this place", align="center", need_bind="dq.nomap"),
+        label(MAP[0] + MAP[2] // 2, FOOT // 2 - 12, 5, DIM, text="No map for this place", align="center", need_bind="dq.nomap"),
+        label(W // 2, FOOT // 2 - 12, 4, DIM, text="Load a save to see the map", align="center", need_bind="dq.wait"),
         label(MAP[0] + MAP[2] // 2, 900, 3, "#FFFF8080", align="center", wrap_width=1000, max_lines=3, need_bind="module_error",
               bind_text="module_error_message")]
-    widgets += panel  # over everything
+    widgets += [*button([W - 20 - 158 - 10 - 172, 16, 172, 60], "Places", "village", "maps", "dq.maps_lit", SHOW),
+                *button([W - 20 - 158, 16, 158, 60], "Filter", "chest", "filter", "dq.lit", OPEN)]
+    widgets += panel + tabs("map")  # over everything
+    # The party's page: its members at the left with their gold under them, the chosen one at length at the right.
+    P1 = "dq.party_shown"
+    PX, PY, PW, PH = 20, 12, W - 40, FOOT - 12 - 4
+    LX, LY, LW, LH = PX + 24, PY + 26, 440, 106
+    line = {"repeat": MEMBERS, "repeat_bind": "dq.p_count", "repeat_dy": LH, "need_bind": P1}
+
+    def bar(rect, name, value, **kw):
+        return {"type": "bar", "rect": rect, "bind": value, "max_bind": value + "_max", "image": f"module:ui/{name}", "color": "#FF58B848" if name == "hp" else "#FF4888E0",
+                "bg": "#90000000", "frame": 0, **kw}
+
+    party = [*window([PX, PY, PW, PH], None),
+             label(W // 2, FOOT // 2, 4, DIM, text="Load a save to see the party", align="center", need_bind="!" + P1),
+             ui("line", [LX, PY + PH - 86, LW, 20], need_bind=P1),
+             label(LX + 14, PY + PH - 50, 4, TAN, text="Gold", need_bind=P1),
+             label(LX + LW - 58, PY + PH - 50, 4, WHITE, bind_text="dq.gold", align="right", need_bind=P1),
+             ui("gold", [LX + LW - 50, PY + PH - 60, 40, 40], need_bind=P1),
+              {"type": "rect", "rect": [LX, LY + 2, LW, LH - 4], "bg": "#38D9B98C", "color": 0, "frame": 0, **line, "need_bind": "dq.p{i}.on"},
+              {"type": "image", "rect": [LX + 8, LY + 8, 90, 90], "src_bind": "dq.p{i}.face", **line},
+              label(LX + 114, LY + 16, 4, WHITE, bind_text="dq.p{i}.name", wrap_width=210, max_lines=1, **line),
+              label(LX + LW - 14, LY + 18, 3, TAN, bind_text="dq.p{i}.level", align="right", **line)]
+    for name, y in (("hp", 49), ("mp", 77)):
+        party += [label(LX + 114, LY + y, 3, TAN, text=name.upper(), **line), bar([LX + 152, LY + y + 1, 148, 14], name, "dq.p{i}." + name, **line),
+                  label(LX + LW - 14, LY + y, 3, WHITE, bind_text="dq.p{i}." + name + "_text", align="right", **line)]
+    party.append(tap([LX, LY, LW, LH], "member", None, payload="{i}", haptic="light", **line))
+    # the chosen one
+    x, w = LX + LW + 34, PX + PW - 32 - (LX + LW + 34)
+    party += [{"type": "image", "rect": [x, LY, 232, 232], "src_bind": "dq.c.bust", "need_bind": P1},
+              label(x + 256, LY + 12, 5, WHITE, bind_text="dq.c.name", wrap_width=w - 256 - 110, max_lines=1, need_bind=P1),
+              label(x + w, LY + 16, 4, TAN, bind_text="dq.c.level", align="right", need_bind=P1)]
+    for name, y in (("hp", 66), ("mp", 104)):
+        party += [label(x + 256, LY + y, 4, TAN, text=name.upper(), need_bind=P1), bar([x + 308, LY + y + 1, w - 308 - 140, 18], name, "dq.c." + name, need_bind=P1),
+                  label(x + w, LY + y, 4, WHITE, bind_text=f"dq.c.{name}_text", align="right", need_bind=P1)]
+    for name, key, y in (("Experience", "exp", 150), ("To the next level", "next", 188)):
+        party += [label(x + 256, LY + y, 4, TAN, text=name, need_bind=P1), label(x + w, LY + y, 4, WHITE, bind_text=f"dq.c.{key}", align="right", need_bind=P1)]
+    y = LY + 236
+    party.append(ui("line", [x, y, w, 20], need_bind=P1))
+    half = (w - 48) // 2
+    for col, stats in enumerate(STATS):
+        for r, (name, value) in enumerate(stats):
+            cx, ry = x + col * (half + 48), y + 34 + r * 40
+            party += [label(cx, ry, 4, TAN, text=name, need_bind=P1),
+                      label(cx + half, ry, 4, WHITE, bind_text="dq.c.points" if value is None else f"dq.c.v{value}", align="right", need_bind=P1)]
+    y += 34 + 5 * 40
+    party.append(ui("line", [x, y, w, 20], need_bind=P1))
+    for s, name in enumerate(SLOTS):
+        ry = y + 26 + s * 60
+        party += [{"type": "image", "rect": [x, ry, 52, 52], "src_bind": f"dq.c.g{s}.src", "need_bind": P1},
+                  label(x + 68, ry + 18, 4, WHITE, bind_text=f"dq.c.g{s}.name", wrap_width=w - 68 - 130, max_lines=1, need_bind=P1),
+                  label(x + 68, ry + 18, 4, DIM, bind_text=f"dq.c.g{s}.none", need_bind=P1),
+                  label(x + w, ry + 20, 3, DIM, text=name, align="right", need_bind=P1)]
+    party += tabs("party")
     markers = [{"group": "pin", "count": MAX_PINS, "x": "dq.pin{i}.x", "y": "dq.pin{i}.y", "icon_src_bind": "dq.pin{i}.src", "size": 44},
                {"group": "goal", "count": 1, "x": "dq.goal{i}.x", "y": "dq.goal{i}.y", "icon_src_bind": "dq.goal{i}.src", "size": 64},
                {"group": "sel", "count": 1, "x": "dq.sel{i}.x", "y": "dq.sel{i}.y", "icon_src_bind": "dq.sel{i}.src", "size": 160}]
     flags = [f"dq.show_{k}" for k, _, _ in KINDS] + ["dq.hide_collected", "dq.show_unvisited"]
     manifest = {
-        "format": 1, "title_id": "01006C300E9F0000", "name": "DRAGON QUEST XI S map", "min_runtime": 22,
+        "format": 1, "title_id": "01006C300E9F0000", "name": "DRAGON QUEST XI S map",  # (the runtime keeps the switches under this name)
+        "min_runtime": 22,
         "requires_module": True, "module": {"abi": 1, "build_ids": ["1719AABFA5EAE42B"]},
         "_note": "Read-only. The maps, windows, icons, font and item names are read at run time from the player's own game files; none "
                  "are shipped. GPL-3.0-or-later.",
         "canvas_w": W, "canvas_h": H, "background": BLACK, "font": "file:font.txt", "font_atlas": "module:font/{p}",
         "font_page_h": 1024, "nav": False,
-        "flags": {"dq.panel": 0, **{f: 0 for f in flags}}, "persist_flags": flags, "actions": actions,
+        "flags": {f: 0 for f in flags}, "persist_flags": flags, "actions": actions,
         "map": {"style": {"background": BLACK},
                 "areas": {"dq": {"min": [0, 0], "max": [1000, 1000], "image": "file:img/blank.png", "dynamic_markers": markers}}},
-        "pages": [{"id": "map", "title": "map", "scrolls": scrolls, "widgets": widgets}]}
+        "pages": [{"id": "map", "title": "map", "scrolls": scrolls, "widgets": widgets},
+                  {"id": "party", "title": "party", "widgets": party}]}
     text = json.dumps(manifest, indent=1, ensure_ascii=False) + "\n"
     if "--check" in sys.argv:
         sys.exit(0 if OUT.read_text(encoding="utf-8") == text else "manifest.json differs from gen_manifest.py")

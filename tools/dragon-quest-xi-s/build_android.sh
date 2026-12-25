@@ -13,7 +13,7 @@ for f in common/entropy_common common/error_private common/fse_decompress common
   o="$out/obj/$(basename $f).o"; "$bin/clang" $triple "${common[@]}" -w -c "$zstd/$f.c" -o "$o"; objs+=("$o")
 done
 "$bin/clang" $triple "${common[@]}" -Wall -Wextra -Werror -c "$mods/dq11_lz5.c" -o "$out/obj/dq11_lz5.o"; objs+=("$out/obj/dq11_lz5.o")
-for f in 01006C300E9F0000 dq11_browse dq11_font dq11_goal dq11_ink dq11_live dq11_pak dq11_pickups dq11_tex dq11_ui dq11_world; do
+for f in 01006C300E9F0000 dq11_browse dq11_font dq11_goal dq11_ink dq11_live dq11_pak dq11_party dq11_pickups dq11_tex dq11_ui dq11_world; do
   "$bin/clang++" $triple -std=c++20 "${common[@]}" -Wall -Wextra -Werror -c "$mods/$f.cpp" -o "$out/obj/$f.o"; objs+=("$out/obj/$f.o")
 done
 "$bin/clang++" $triple -shared -static-libstdc++ -Wl,--gc-sections -Wl,--no-undefined -o "$out/01006C300E9F0000.so" "${objs[@]}" -llog
