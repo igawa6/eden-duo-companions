@@ -2073,14 +2073,22 @@ private:
     // layout. Another host (Peanuts Native) can place the same objects elsewhere. The game's own
     // main data slot names the game-data object, whose +0x208 names the KMisc/Repel object: their
     // distance from the measured offsets is this host's shift (0 where the constants hold).
+    // The measured base stays wherever this game's version byte (mystatus.game) reads there; the
+    // shifted base replaces it only when the byte reads at the shifted place instead.
     void ResolveSaveBase(const EdenDsmodHostApi& host, u64 heap_begin) {
         constexpr u64 kGameData = 0x45021770, kRepelObject = 0x45072D90, kRepelField = 0x208;
         save_base_ = misc_base_ = heap_begin;
+        const auto valid = [&](u64 base) {
+            std::uint8_t game = 0;
+            return ReadStable(host, base + sw_addresses::OffsetOf("mystatus.game"), &game, sizeof game) &&
+                   game == sw_variant::kActive.save_game_version;
+        };
         u64 slot = 0, gd = 0, repel = 0;
-        if (!heap_begin || !host.main_base ||
+        if (!heap_begin || valid(heap_begin) || !host.main_base ||
             !ReadStable(host, host.main_base + sw_variant::kMain.game_data_slot, &slot, sizeof slot) || !slot ||
             !ReadStable(host, slot, &gd, sizeof gd) || !gd || (gd & 7) ||
-            !ReadStable(host, gd + kRepelField, &repel, sizeof repel) || !repel || (repel & 7)) return;
+            !ReadStable(host, gd + kRepelField, &repel, sizeof repel) || !repel || (repel & 7) ||
+            !valid(gd - kGameData)) return;
         save_base_ = gd - kGameData;
         misc_base_ = repel - kRepelObject;
     }

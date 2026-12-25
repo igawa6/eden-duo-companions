@@ -4316,6 +4316,7 @@ void TestShiftedHeapReachesFieldAndReadsSave() {
     std::vector<unsigned char> misc(a_misc->size, 0);
     PutU32(misc, 4, 12345);
     fake.regions.push_back({heap + a_misc->sysbot_offset + kShift, std::move(misc)});
+    fake.regions.push_back({heap + sw_addresses::OffsetOf("mystatus.game") + kShift, {sw_variant::kActive.save_game_version}});
 
     EdenDsmodHostApi host = MakeHostApi(fake);
     sw_reader::Reader reader;
@@ -4350,6 +4351,54 @@ void TestShiftedHeapReachesFieldAndReadsSave() {
     for (const auto& [k, v] : fake.ints) money = money || v == 12345;
     assert(money);
     std::puts("PASS shifted heap: field page, party and save values");
+}
+
+// ResolveSaveBase: which of the two places the save values come from, by where this game's version
+// byte reads. Both places hold a whole trainer record and money, told apart by their values.
+void TestSaveBase(bool old_valid, bool new_valid, bool expect_new) {
+    constexpr std::uint64_t kShift = 0x123450;
+    FakeHost fake;
+    fake.heap_begin = 0x2105400000ull;
+    fake.main_base = 0x1000000000ull;
+    const auto put = [&](std::uint64_t base, bool valid, std::uint32_t value) {
+        const std::uint64_t lo = sw_addresses::OffsetOf("mystatus.tid_sid");
+        std::vector<unsigned char> trainer(0x40, 0), misc(sw_addresses::Find("misc8.money_badges")->size, 0);
+        trainer[sw_addresses::OffsetOf("mystatus.game") - lo] = valid ? sw_variant::kActive.save_game_version : 0;
+        PutU16(trainer, sw_addresses::OffsetOf("mystatus.ot_name") - lo, 'A');
+        PutU32(trainer, sw_addresses::OffsetOf("mystatus.watt") - lo, value);
+        PutU32(misc, 4, value);
+        fake.regions.push_back({base + lo, std::move(trainer)});
+        fake.regions.push_back({base + sw_addresses::OffsetOf("misc8.money_badges"), std::move(misc)});
+    };
+    const auto ptr = [&](std::uint64_t at, std::uint64_t v) {
+        std::vector<unsigned char> b(8, 0);
+        PutU64(b, 0, v);
+        fake.regions.push_back({at, std::move(b)});
+    };
+    put(fake.heap_begin, old_valid, 111);
+    put(fake.heap_begin + kShift, new_valid, 222);
+    const std::uint64_t slot = fake.main_base + 0x2700100, gd = fake.heap_begin + 0x45021770 + kShift;
+    ptr(fake.main_base + sw_variant::kMain.game_data_slot, slot);
+    ptr(slot, gd);
+    ptr(gd + 0x208, fake.heap_begin + 0x45072D90 + kShift);
+    const EdenDsmodHostApi host = MakeHostApi(fake);
+    sw_reader::Reader reader;
+    reader.Sample(host);
+    const std::int64_t want = expect_new ? 222 : 111;
+    assert(fake.ints.at("sw.trainer.watt") == want && fake.ints.at("sw.misc8.money") == want);
+}
+void TestSaveBaseOldValid() {
+    TestSaveBase(true, true, false);
+    TestSaveBase(true, false, false);
+    std::puts("PASS save base: the measured place stays while it reads");
+}
+void TestSaveBaseOnlyNewValid() {
+    TestSaveBase(false, true, true);
+    std::puts("PASS save base: moves when only the shifted place reads");
+}
+void TestSaveBaseNeitherValid() {
+    TestSaveBase(false, false, false);
+    std::puts("PASS save base: the measured place stays when neither reads");
 }
 
 // The same host as its owner sees it (AYN Thor): the zone popup reads, so the loading page opens at
@@ -4435,6 +4484,9 @@ int main(int argc, char** argv) {
     FillSyntheticFixtures();
     if (argc > 1 && std::strcmp(argv[1], "--shift") == 0) { TestBootLoading(); TestShiftedHeapReachesFieldAndReadsSave(); return 0; }
     RunAll();
+    TestSaveBaseOldValid();
+    TestSaveBaseOnlyNewValid();
+    TestSaveBaseNeitherValid();
     TestShiftedHeapReachesFieldAndReadsSave();
     TestBootLoading();
     return 0;
