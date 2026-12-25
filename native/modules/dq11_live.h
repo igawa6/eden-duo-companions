@@ -3,6 +3,8 @@
 // The game's files hold a pickup's copies for every part of the story. Once a level is loaded, the game removes those that
 // do not belong to the present part, so what is left in the level's list of actors is what the hero can really find.
 // A sparkle's spot is an actor that stays, the sparkle on it another that goes away once picked up.
+// Shopkeepers, inns and the like need no such look: each part of the story has its own levels of people, and only the
+// present part's are loaded.
 // What the hero already has is in the game's save flags, which also cover levels that are not loaded.
 //
 // UE 4.18, offsets found live (December 2026):
@@ -44,7 +46,8 @@ std::optional<LiveItems> ReadItems(const MemRead& read, u64 main_base, std::map<
 std::optional<Kind> KindOfClass(const std::string& name);
 
 /// For each of kPickups, whether to mark it: false once its level is loaded without it, or when the present world never loads its level.
-/// What cannot be told (its level is not loaded yet) and places stay true. A sparkle counts as there while its spot is.
+/// A pickup that cannot be told (its level is not loaded yet) stays true; a sparkle counts as there while its spot is.
+/// A place is there while one of its levels is loaded.
 std::vector<bool> Present(const LiveItems& live);
 
 /// Where each pickup's flag is in the game's list, worked out once (it looks up some 1300 names).

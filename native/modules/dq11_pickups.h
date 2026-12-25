@@ -24,8 +24,9 @@ struct PickupPin {
     ItemPin items[3]; ///< a gathering spot has up to three
     bool monster;     ///< a chest that is a monster in disguise
     int place = -1;   ///< kService and kTravel: index into kPlaces
-    int level[2] = {-1, -1}; ///< pickups: the level(s) that hold it, into kLevels
+    int level[5] = {-1, -1, -1, -1, -1}; ///< the levels that hold it or its copies for other parts of the story, into kLevels
     const char* flag = nullptr; ///< pickups: the game's save flag for having it; copies for other parts of the story share one
+    bool goes = false; ///< a bed the story takes away from its level
 };
 /// What the game's own map marks: the name and its icon in kUi (dq11_ui.h).
 struct PlaceInfo {
@@ -36,10 +37,11 @@ inline constexpr PlaceInfo kPlaces[] = {
     {"Church", "church"}, {"Goddess statue", "church"}, {"Bank", "bank"}, {"Casino tokens", "tokens"}, {"Casino prizes", "chest"},
     {"Mini medals", "medal"}, {"Camp", "camp"}, {"Horse bell", "bell"}, {"Landing point", "landing"}, {"Landing point", "whale"},
     {"Pier", "pier"}, {"Gondola", "gondola"}, {"Well", "well"}};
-/// A level of the game that holds pickups, and the worlds that load it.
+/// A level of the game that holds pickups or places, and the worlds that load it.
 struct LevelPin {
     const char* name;
     const char* worlds[3];
+    bool read; ///< its actors say what is there; for shopkeepers it is enough that the level is loaded
 };
 struct PagePin {
     u32 picture;

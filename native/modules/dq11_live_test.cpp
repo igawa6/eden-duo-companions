@@ -1,6 +1,7 @@
 // Host test for dq11_live: a made-up world of two levels, and which marks it leaves on Cobblestone's map.
 #include "dq11_live.h"
 
+#include <algorithm>
 #include <cassert>
 #include <cstdio>
 #include <cstring>
@@ -71,7 +72,7 @@ void Kinds() {
     assert(KindOfClass("BP_TreasureBox_S166_E001_C") == kChest && KindOfClass("BP_TreasureBox_Kira_C") == kSparkle);
     assert(!KindOfClass("BP_TreasureBox_Kira_Quest_C") && KindOfClass("BP_ScheduledKira_C") == kSparkle && !KindOfClass("StaticMeshActor") && !KindOfClass(""));
     assert(KindOfClass("BP_Taru_C") == kPot && KindOfClass("BP_Closet_E003_C") == kPot && KindOfClass("BP_S102_E001_C") == kGather);
-    assert(KindOfClass("BP_Bookshelf_M14_C") == kBook);
+    assert(KindOfClass("BP_Bookshelf_M14_C") == kBook && KindOfClass("BP_HealSpotBed_C") == kService && !KindOfClass("BP_UN01012_C"));
 }
 
 void Cobblestone() {
@@ -109,7 +110,7 @@ void Cobblestone() {
     assert(!shown(kSparkle, -3843, 12225));                              // its level is loaded, without it
     assert(shown(kPot, 1633, -7272) && !shown(kPot, 1814, -7207));
     for (std::size_t i = 0; i < std::size(kPickups); ++i)
-        if (kPickups[i].kind >= kService) assert(there[i]); // places are not judged
+        if (kPickups[i].kind >= kService) assert(!there[i]); // no level with shopkeepers is loaded
 
     // a level the world still has to load: what it holds cannot be told, so it stays marked; another world's does not
     g.Array(world + 0x128, {home, other});
@@ -177,9 +178,49 @@ void Collected() {
     assert(!Flagged(g.Reader(), kMain, names, index));
 }
 
+int Level(const char* name) {
+    for (std::size_t i = 0; i < std::size(kLevels); ++i)
+        if (std::strcmp(kLevels[i].name, name) == 0) return int(i);
+    assert(false);
+    return -1;
+}
+
+/// Shops and services follow the part of the story whose levels are loaded.
+void Shops() {
+    LiveItems live{"PL_M01", std::vector<bool>(std::size(kLevels), false), {}};
+    const auto shown = [&](const char* name, const char* world) {
+        const auto there = Present(live);
+        int n = 0;
+        for (std::size_t i = 0; i < std::size(kPickups); ++i) {
+            const auto& p = kPickups[i];
+            bool here = false;
+            for (const int l : p.level)
+                if (l >= 0)
+                    for (const char* w : kLevels[l].worlds) here |= w && std::strcmp(w, world) == 0;
+            n += here && p.place >= 0 && there[i] && std::strcmp(kPlaces[p.place].name, name) == 0;
+        }
+        return n;
+    };
+    assert(shown("Item shop", "PL_M01") == 0);
+    live.loaded[Level("M01_Npc_A010_041t070")] = true; // before Cobblestone burns: seen in the running game
+    assert(shown("Item shop", "PL_M01") == 1 && shown("Goddess statue", "PL_M01") + shown("Church", "PL_M01") == 1);
+    assert(shown("Weapon shop", "PL_M01_H") == 0);
+
+    // the one bed the story takes away: its level is loaded, and the bed is there or not
+    const int bed = int(std::find_if(std::begin(kPickups), std::end(kPickups), [](const PickupPin& p) { return p.goes; }) - std::begin(kPickups));
+    assert(bed < int(std::size(kPickups)) && kPickups[bed].kind == kService);
+    const int level = kPickups[bed].level[0];
+    live.loaded[level] = true;
+    assert(kLevels[level].read && !Present(live)[bed]);
+    live.items.push_back({level, kService, 24096, 14177, 7490});
+    assert(Present(live)[bed] && Marks(live, {})[bed] == Mark::kHere);
+}
+
 void Table() {
     for (const auto& p : kPickups) {
-        assert((p.kind < kService) == (p.level[0] >= 0));
+        assert(p.level[0] >= 0);
+        if (p.kind < kService || p.goes)
+            for (const int l : p.level) assert(l < 0 || kLevels[l].read);
         for (const int l : p.level) assert(l >= -1 && l < int(std::size(kLevels)));
     }
     for (const auto& p : kPickups) assert((p.flag != nullptr) == (p.kind < kBook));
@@ -191,6 +232,7 @@ int main() {
     Kinds();
     Cobblestone();
     Collected();
+    Shops();
     Table();
     std::puts("dq11 live: ok");
 }

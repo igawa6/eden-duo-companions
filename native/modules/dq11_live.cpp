@@ -1,6 +1,7 @@
 // See dq11_live.h.
 #include "dq11_live.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 
@@ -47,6 +48,7 @@ std::optional<Kind> KindOfClass(const std::string& n) {
     if (Starts(n, "BP_S101") || Starts(n, "BP_S102") || Starts(n, "BP_S103")) return kGather;
     if (Starts(n, "BP_Tubo") || Starts(n, "BP_Taru") || Starts(n, "BP_Closet")) return kPot;
     if (Starts(n, "BP_Bookshelf")) return kBook;
+    if (n == "BP_HealSpotBed_C") return kService;
     return std::nullopt;
 }
 
@@ -78,6 +80,8 @@ std::optional<LiveItems> ReadItems(const MemRead& read, u64 main_base, std::map<
         int index = 0;
         while (index < int(std::size(kLevels)) && level_name != kLevels[index].name) ++index;
         if (index == int(std::size(kLevels))) continue;
+        out.loaded[index] = true;
+        if (!kLevels[index].read) continue;
         if (!Pointers(read, at + 0xB0, MaxActors, &actors)) return std::nullopt;
         for (const u64 actor : actors) {
             Object o, cls;
@@ -99,19 +103,23 @@ std::optional<LiveItems> ReadItems(const MemRead& read, u64 main_base, std::map<
             if (!Ptr(read, actor + 0x170, &root) || !read(root + 0x198, at3, sizeof at3)) continue;
             out.items.push_back({index, *known->second, at3[0], at3[1], at3[2], is_spot[o.cls]});
         }
-        out.loaded[index] = true;
     }
     return out;
 }
 
 namespace {
-/// The pickup a live item stands for: the nearest of its kind in its level; -1: none in reach.
+bool Holds(const PickupPin& p, int level) {
+    return std::find(std::begin(p.level), std::end(p.level), level) != std::end(p.level);
+}
+
+/// The pickup a live item stands for: the nearest of its kind in its level; -1: none in reach, or a bed.
 int PickupOf(const LiveItem& item) {
+    if (item.kind >= kService) return -1;
     double best = Reach;
     int found = -1;
     for (std::size_t i = 0; i < std::size(kPickups); ++i) {
         const auto& p = kPickups[i];
-        if (p.kind != item.kind || (p.level[0] != item.level && p.level[1] != item.level)) continue;
+        if (p.kind != item.kind || !Holds(p, item.level)) continue;
         const double d = std::hypot(p.x - item.x, p.y - item.y, p.z - item.z);
         if (d < best) best = d, found = static_cast<int>(i);
     }
@@ -123,13 +131,14 @@ std::vector<bool> Present(const LiveItems& live) {
     std::vector<bool> there(std::size(kPickups), true);
     for (std::size_t i = 0; i < std::size(kPickups); ++i) {
         bool holds = false, may = false;
-        if (kPickups[i].level[0] < 0) continue; // a place
         for (const int l : kPickups[i].level) {
             if (l < 0) continue;
             holds |= live.loaded[l];
             for (const char* w : kLevels[l].worlds) may |= w && live.world == w;
         }
-        there[i] = !holds && may;
+        there[i] = kPickups[i].kind < kService ? !holds && may : holds;
+        if (holds && kPickups[i].goes) // (its icon stands a little beside the bed; its level has no other)
+            there[i] = std::any_of(live.items.begin(), live.items.end(), [&](const LiveItem& b) { return b.kind == kService && Holds(kPickups[i], b.level); });
     }
     for (const auto& item : live.items)
         if (const int i = PickupOf(item); i >= 0) there[i] = true;

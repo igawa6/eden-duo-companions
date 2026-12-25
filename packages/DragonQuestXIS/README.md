@@ -55,9 +55,10 @@ It only reads the game. Nothing is written to it or to your save.
   and marks only the pickups found there. Where a level is not loaded yet, its pickups stay marked.
 - **What the hero already has** is read from the game's own save flags (the game instance's flag manager), one for each chest, pot,
   gathering spot and sparkle. A sparkle that has come back is marked again.
-- **The places** (in the same table) are the marks of the game's own map, read from its levels: 246 shops, inns, churches,
-  goddess statues, banks, casinos, camps, horse bells, piers, landing points and wells. The game's own icons mark them. Copies for different
-  story acts are merged, so one that only stands there in some acts shows in all of them.
+- **The places** (in the same table) are the marks of the game's own map, read from its levels: 237 shops, inns, churches,
+  goddess statues, banks, casinos, camps, horse bells, piers, landing points and wells. The game's own icons mark them. Each part of the
+  story has its own levels of people, and a place is marked while one of the levels that hold it is loaded, so shops of another part
+  stay off the map. Shopkeepers whose mark the game itself keeps switched off are left out.
 - **The look of the game's menus** (`dq11_ui.inc`: numbers and ids). The window, the icons, the item pictures (BC7), the English
   font (drawn into an atlas by `dq11_font.cpp`) and the names of the parts are pinned and checked the same way. Nothing of them
   is in this package. If the font cannot be read, the runtime's built-in one is used.
@@ -81,9 +82,16 @@ On the device above, 21 December 2026, starting from the game's Cobblestone Tor 
   beyond the game's own variation (21 to 40 such frames in 20 s from one launch to the next with the
   companion off).
 
+On the same device, 25 December 2026, in Cobblestone and Cobblestone Tor:
+
+- The black map, the game-style list, icons and font, and the name of the part he is in.
+- The pickups against the running game: only those of the present part of the story, chests, pots and sparkles turning
+  grey within about a second of being taken. About 60 fps while playing.
+- The places against the levels the game had loaded in Cobblestone: its church and its item shop, and no others.
+
 ## Not checked yet
 
-- The black map, the pickups and the game-style windows, icons and font on the device.
+- Pickups and places in other areas, on the device.
 - Gathering spots that were emptied and have grown back may stay grey. Which books were read is not shown. Quest-only sparkles, plain pots without a table
   entry and what lies inside wells are not marked. The 2D mode is not covered.
 - Other areas, towns, dungeons and the world map on the device. Their pictures, cameras and rows were read
