@@ -38,6 +38,7 @@
 #   01008C0016544000-SeaOfStars-<ver>.dsmod.zip (opt-in GAMES=sos)
 #   0100E67012924000-TheWitcher3-<ver>.dsmod.zip (opt-in GAMES=w3)
 #   01006C300E9F0000-DragonQuestXIS-<ver>.dsmod.zip (opt-in GAMES=dq11)
+#   0100C1F0051B6000-DonkeyKongCountryTropicalFreeze-<ver>.dsmod.zip (opt-in GAMES=dkctf)
 #   0100D0B00FB74001-XCOM2Tactical-<ver>.dsmod.zip (opt-in GAMES=xcom2)
 #   0100D0B00FB74002-WaroftheChosenTactical-<ver>.dsmod.zip (opt-in GAMES=xcom2-wotc)
 #
@@ -89,10 +90,11 @@
 #   SOS_ANDROID_SO                      Sea of Stars (01008C0016544000.so from tools/sea-of-stars/package.py module, Android only, opt-in GAMES=sos)
 #   W3_LINUX_SO / W3_ANDROID_SO         The Witcher 3: Wild Hunt (dsmod-w3, opt-in GAMES=w3)
 #   DQ11_LINUX_SO / DQ11_ANDROID_SO     DRAGON QUEST XI S (dsmod-dq11, opt-in GAMES=dq11)
+#   DKCTF_ANDROID_SO                    Donkey Kong Country: Tropical Freeze (dsmod-dkctf, Android only, opt-in GAMES=dkctf)
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
 # LA_VERSION, MK8D_VERSION, WONDER_VERSION, LP_VERSION, LP_PEARL_VERSION, CTR_VERSION, DQ3_VERSION,
 # CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.2
-# FFR_VERSION to 1.0.10, TOTK_VERSION to 1.0.1, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.2, MLB_VERSION to 1.0.1, MPR_VERSION to 1.0.1, XC3_VERSION to 1.0.1, FF6_VERSION to 1.0.2, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0, KFL_VERSION to 1.0.0, SZ_VERSION to 1.0.0, FF1_VERSION to FF5_VERSION to 1.0.0, CROSSWORLDS_VERSION to 1.0.0, DQB1_VERSION to 1.1.0, DQB2_VERSION to 1.0.0, DDV_VERSION to 1.1.0, SOS_VERSION to 1.0.0, W3_VERSION to 1.0.0 and DQ11_VERSION to 1.0.0, XCOM2_VERSION and XCOM2_WOTC_VERSION to 1.3.0.
+# FFR_VERSION to 1.0.12, TOTK_VERSION to 1.0.1, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.2, MLB_VERSION to 1.0.1, MPR_VERSION to 1.0.1, XC3_VERSION to 1.0.1, FF6_VERSION to 1.0.2, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0, KFL_VERSION to 1.0.0, SZ_VERSION to 1.0.0, FF1_VERSION to FF5_VERSION to 1.0.0, CROSSWORLDS_VERSION to 1.0.0, DQB1_VERSION to 1.1.0, DQB2_VERSION to 1.0.0, DDV_VERSION to 1.1.0, SOS_VERSION to 1.0.0, W3_VERSION to 1.0.0, DQ11_VERSION to 1.0.0 and DKCTF_VERSION to 1.0.0, XCOM2_VERSION and XCOM2_WOTC_VERSION to 1.3.0.
 # GAMES selects which archives to build (default: "p5r dread la mk8d wonder acnh fe3h isaac
 # lp lp-pearl ctr dq3 ce p3p"); only the selected
 # games' modules are required.
@@ -225,6 +227,9 @@ if want w3; then
 fi
 if want dq11; then
   : "${DQ11_LINUX_SO:?set DQ11_LINUX_SO}" "${DQ11_ANDROID_SO:?set DQ11_ANDROID_SO}"
+fi
+if want dkctf; then
+  : "${DKCTF_ANDROID_SO:?set DKCTF_ANDROID_SO}"
 fi
 if want xcom2; then
   : "${XCOM2_ANDROID_SO:?set XCOM2_ANDROID_SO}"
@@ -368,7 +373,7 @@ if want echoes; then
 fi
 if want ffr; then
   # Update 1.0.1; other builds are refused.
-  pkg FinalFantasyResonance FinalFantasyResonance "${FFR_VERSION:-1.0.10}" --min-runtime 25 \
+  pkg FinalFantasyResonance FinalFantasyResonance "${FFR_VERSION:-1.0.12}" --min-runtime 25 \
     --module "linux-x86_64=$FFR_LINUX_SO" --module "android-arm64-v8a=$FFR_ANDROID_SO" \
     --build-id 84E182F72EE1DA4F477804BD05B54C1500000000000000000000000000000000
 fi
@@ -560,6 +565,15 @@ if want dq11; then
   pkg DragonQuestXIS DragonQuestXIS "${DQ11_VERSION:-1.0.0}" --min-runtime 22 \
     --module "linux-x86_64=$DQ11_LINUX_SO" --module "android-arm64-v8a=$DQ11_ANDROID_SO" \
     $(build_ids DragonQuestXIS)
+fi
+if want dkctf; then
+  # Base v0 (0E7A480A50A0D3DD...) and Update v131072 (F48BD40D89B529C1...).
+  # Art and fonts are decoded at runtime from the player's own UI/UIPak.pak; nothing of the game ships.
+  # Read-only by default; includes opt-in cheats (all default Off). Android arm64-v8a only.
+  # shellcheck disable=SC2046
+  pkg DonkeyKongCountryTropicalFreeze DonkeyKongCountryTropicalFreeze "${DKCTF_VERSION:-1.0.0}" --min-runtime 18 \
+    --module "android-arm64-v8a=$DKCTF_ANDROID_SO" \
+    $(build_ids DonkeyKongCountryTropicalFreeze)
 fi
 if want xcom2; then
   # XCOM 2 in the XCOM 2 Collection, update v131072 (program 0100D0B00FB74001, main build D76A84B068F61C70...). Art is the

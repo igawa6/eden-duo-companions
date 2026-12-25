@@ -31,15 +31,20 @@ std::string Num(long long v) {
 }
 
 std::string ItemName(const Art& a, int id) {
+    const std::string s = GameItemName(a, id);
+    return s.empty() ? "#" + std::to_string(id) : s;
+}
+}  // namespace
+
+std::string GameItemName(const Art& a, int id) {
     std::string s;
     if (id < 10000) s = a.text("ST_ConsumablesName", "ConsumablesName" + std::to_string(id));
     else if (id < 13000) s = a.text("ST_EquipmentName", "EquipmentName" + std::to_string(id));
     else if (id < 14000) s = a.text("ST_VisionName", "VisionName" + std::to_string(id));
     else if (id < 30000) s = a.text("ST_ValuableName", "ValuableName" + std::to_string(id));
     else s = a.text("ST_ArtifactName", "ArtifactName" + std::to_string(id));
-    return s.empty() ? "#" + std::to_string(id) : PlainText(s);
+    return PlainText(s);
 }
-}  // namespace
 
 namespace {
 // A token's value: EffectNParamM the effect's parameter, EffectNTurn its turns, anything else (or what the data lacks) the mark
@@ -1633,6 +1638,30 @@ Canvas MapToggle(const Image* icon, const char* name, bool on, const Font& f) {
     if (icon) c.Blit(*icon, 20, 6, 48, 48, on ? 1.f : .55f);
     c.Text(f, name, kToggleSide / 2, 76, 17, on ? kInk : kInkDim, Align::Center, kToggleSide - 8);
 
+    return c;
+}
+
+Canvas SpoilerPanel(unsigned on, const Art& a) {
+    Canvas c(kSpoilW, kSpoilH);
+    c.Fill(0, 0, kSpoilW, kSpoilH, C(0xF40E1A23));
+    c.Frame(0, 0, kSpoilW, kSpoilH, 2, kLine);
+    if (!a.bold || !a.regular) return c;
+    c.Text(*a.bold, "Spoilers", 24, 44, 30, kGold, Align::Left, kSpoilW - 48);
+    c.Text(*a.regular, "Off: only what the game has shown you", 24, 74, 19, kInkDim, Align::Left, kSpoilW - 48);
+    for (int i = 0; i < kSpoilRows; ++i) {
+        const SpoilerRow& r = kSpoilerRows[i];
+        const int y = kSpoilHeadH + i * kSpoilRowH;
+        const bool lit = (on & r.bit) != 0;
+        c.Fill(16, y, kSpoilW - 32, 1, kLineDim);
+        c.Text(*a.bold, r.name, 24, y + 42, 26, lit ? kInk : kInkDim, Align::Left, kSpoilW - 160);
+        c.Text(*a.regular, r.what, 24, y + 74, 19, kInkDim, Align::Left, kSpoilW - 160);
+        // its switch: a track with a knob, gold and to the right when on
+        const float sw = 88, sh = 44, sx = kSpoilW - 24 - sw, sy = y + (kSpoilRowH - sh) / 2, rr = sh / 2;
+        const Rgba track = lit ? kGold : C(0xFF2A3A46);
+        c.Disc(sx + rr, sy + rr, rr, track), c.Disc(sx + sw - rr, sy + rr, rr, track);
+        c.Fill(int(sx + rr), int(sy), int(sw - 2 * rr), int(sh), track);
+        c.Disc(lit ? sx + sw - rr : sx + rr, sy + rr, rr - 5, lit ? kNavy : kInkDim);
+    }
     return c;
 }
 

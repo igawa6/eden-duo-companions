@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <array>
+#include <bitset>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -300,11 +301,14 @@ struct Island {
     double wx = 0, wy = 0, bw = 0, bh = 0;
 };
 
-// A place the world map shows (CPP_UI_WldMapSubsystem.FldObjDataMap: the known ones), in land coordinates.
+// A place the world map shows (CPP_UI_WldMapSubsystem.FldObjDataMap: the known ones), in land coordinates. Besides those, every
+// other entrance of the game's own landmark catalog (known false): the module shows them only when the player asks for spoilers.
 struct Landmark {
     int key = 0, map_id = 0;  // the field object's id, the map it leads to (RelatedMapId)
     double x = 0, y = 0;
+    bool known = true;        // the game itself shows this place now (its world map's table, or a known map of its catalog row)
     bool visited = false;     // SaveData_PerMap.bIsVisited
+    int danger = -1;          // MAP_DATA's danger level (the level the game suggests for it), -1 not known
     int type = -1;            // MAP_DATA.MapType (eMapType: 0 town, 1 dungeon, 2 field, 3 underworld, 4 shrine)
     int landing = -1;         // StaticFieldObjectData.LandingPointId (known once the world map's own table is filled)
     std::string name;
@@ -645,6 +649,19 @@ struct EnemyInfo {
     std::vector<Unit> units;
 };
 
+// The pickups the loaded save has collected (only those whose state it records: the world map's pickups by their actors' unique
+// ids, the radar treasures by their completion flags, the Tablet Shards by their floors' pickups)
+struct WorldCollection {
+    std::bitset<256> pickups;         // the world map's opened pickups, by actor id
+    std::bitset<16> radar_treasures;  // in the order of their flags (ffr_collectibles.h kFirstRadarTreasureFlag)
+    std::bitset<128> tablet_shards;   // by shard index
+    std::vector<int> visions;         // the Visions the player has (their item ids: ST_VisionName), in the save's order
+    std::vector<int> chests;          // the town's and dungeon's chests opened: ChestKey(save map, box id), sorted
+    static int ChestKey(int map, int id) { return map * 256 + id; }
+    bool ChestOpen(int map, int id) const { return id >= 0 && id < 256 && std::binary_search(chests.begin(), chests.end(), ChestKey(map, id)); }
+    bool operator==(const WorldCollection&) const = default;
+};
+
 struct GameState {
     bool in_game = false;  // a field (or card game) game mode is running: not the title or boot screens
     bool save_ok = false;
@@ -658,6 +675,7 @@ struct GameState {
     std::vector<UnitState> units;
     std::vector<ItemStack> inventory;
     MapState map;
+    WorldCollection collected;  // (ReadSave)
     bool in_battle = false;
     std::vector<BattleUnit> battle;
     std::vector<EnemyInfo> enemies;  // one per kind of enemy in the battle, in the order they stand
@@ -742,7 +760,8 @@ private:
 
 class Reader {
 public:
-    // Per-build roots; false when this build is unknown or the roots do not validate.
+    // Per-build roots; false when this build is unknown or the roots do not validate. They are empty until the game has started
+    // its engine, and a host may create the module before that (Eden Duo does): call it again until it is true.
     bool Init(const EdenDsmodHostApi* host, const char* build_hex, std::string& why);
     void Update(const EdenDsmodHostApi* host, GameState& out);
     // Between full updates in a battle: re-read only HP/MP of the units Update found (a few small reads).
@@ -849,6 +868,17 @@ private:
     std::vector<int> Mates(int id);  // the maps that are the same place: its group or same-map id
     int last_here_ = -1;  // the last place found for the player (map id): kept inside a building or a dungeon floor without one
     Obj lm_list_;          // DA_LandmarkList (always loaded): the places when the world map's own table is empty
+    // Every entrance in the game's landmark data (static, read once per list or asset): DA_LandmarkList's rows and each loaded
+    // DA_MapLandmark (one row each). The places the game does not show yet come from these.
+    struct CatalogRow {
+        int key = 0;
+        std::vector<int> ids;  // its map ids (story variants)
+        double x = 0, y = 0;   // world axes
+    };
+    bool ReadCatalogRow(uint64_t entry, CatalogRow& row);
+    void CacheLandmarkAsset(uint64_t asset);
+    uint64_t catalog_src_ = 0;
+    std::vector<CatalogRow> catalog_, landmark_assets_;
     const MapRow& MapInfo(int id);  // the game's map table row (MAP_DATA), cached once found
     std::unordered_map<int, MapRow> map_rows_;
     Obj wld_sub_, wld_vm_, wld_list_, dialogs_, main_vm_;  // (main_vm_: CPP_VM_MainMenu)
@@ -896,6 +926,7 @@ private:
     void LoadEffects(uint64_t effects, uint64_t passives, uint64_t skills);
     // the save's records (RecordLayoutOf) and the unit table's affinities (AffinityLayoutOf), found by name in the reflection
     void ReadEnemyRecords(GameState& s, uint64_t save);
+    void ReadCollected(GameState& s, uint64_t save);
     void LoadUnitTable();
     uint64_t TableNamed(const std::string& row_struct);
     void LoadStatusInfo();

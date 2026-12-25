@@ -69,6 +69,9 @@ struct Art {
     std::function<std::string(const std::string& ns, const std::string& source)> source_text;
 };
 
+// An item's, a piece of equipment's or a Vision's name in the game's text: "" while the text is not read, or lacks it
+std::string GameItemName(const Art& a, int id);
+
 // Layout shared with the manifest's tap areas (tools/ffr/gen_manifest.py).
 constexpr int kW = 1240, kH = 1080, kHeaderH = 112, kTabBarY = 968, kItemRowH = 84, kItemRows = 7, kItemListY = 222;
 constexpr int kPartyCardY = 132, kPartyCardH = 192, kPartyCardGap = 14, kPartyCards = 4;
@@ -86,6 +89,28 @@ constexpr int kDrawerRowW = kDrawerW - 4, kDrawerListY = kDrawerY + kDrawerHeadH
 // name, lit with a gold frame when on (that group shown), dim when off (hidden)
 constexpr int kToggleSide = 88, kToggleX = kMapX + kMapW - 16 - kToggleSide, kToggleY = kMapY + kMapH - 104 - 98 - 98;
 Canvas MapToggle(const Image* icon, const char* name, bool on, const Font& f);
+// The Spoilers switch, left of the zoom-in button, and its panel under it: what the map shows beyond what the game has shown the
+// player, a row per kind, each a persisted flag (the manifest's reveal actions), all off unless the player turns one on. The panel
+// and the drawers take turns (one closes the other).
+constexpr int kSpoilBtnX = kToggleX - 98, kSpoilBtnY = kMapY + 16;
+constexpr int kSpoilW = 500, kSpoilHeadH = 88, kSpoilRowH = 96;
+constexpr int kSpoilX = kToggleX - 10 - kSpoilW, kSpoilY = kSpoilBtnY + kToggleSide + 10;
+struct SpoilerRow {
+    unsigned bit;
+    const char* flag;  // the persisted flag (its tap toggles it)
+    const char* name;
+    const char* what;
+};
+inline constexpr SpoilerRow kSpoilerRows[] = {
+    {1u << 0, "ffr.reveal_places", "Places", "Towns, dungeons and shrines not found yet"},
+    {1u << 1, "ffr.reveal_treasure", "Treasure", "Chests, items, gear, Magic Pots and rewards"},
+    {1u << 2, "ffr.reveal_shards", "Tablet Shards", "Shards in dungeons and at their doors"},
+    {1u << 3, "ffr.reveal_crystals", "Vision Crystals", "Where each crystal lies"},
+    {1u << 4, "ffr.reveal_collected", "Collected items", "Show collected pickups in grey"},
+};
+constexpr int kSpoilRows = int(sizeof kSpoilerRows / sizeof kSpoilerRows[0]);
+constexpr int kSpoilH = kSpoilHeadH + kSpoilRows * kSpoilRowH + 12;
+Canvas SpoilerPanel(unsigned on, const Art& a);  // kSpoilW x kSpoilH, each row's switch as the bits in on say
 Canvas LatestButton(int newer, const Font& f);  // the Logs' Latest, kDialogLatestW x (kDialogLatestH - 12)
 // The battle page's content, down to the foot of the screen (one tap area, the module hit-tests the tap point: BattleHit)
 constexpr int kBattleY = kHeaderH, kBattleH = kH - kHeaderH;

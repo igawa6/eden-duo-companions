@@ -335,6 +335,19 @@ name pool from startup: `Sound.UI.Cursor`, `Sound.UI.Cancel`, `Sound.UI.Error`, 
   when it lies on any capture the minimap draws (OnDrawnMap; each covers a square of side max(bw, bh)). The interiors' entries
   sit far away (x about 57000 and 107000) and stay out. In battle, an esper the party summons comes in as an enemy unit with a
   vision's id (10000 to 13999) and no owner among the units; it is the party's and stays off the Enemies view.
+- Companion 1.0.12 (the start): Eden Duo creates the module in `System::Load`, before the game's first instruction, so the name pool
+  (main+0x7c54978) and the object array still read 0; Peanuts Native creates it at the first presented frame. The reader's start-up check
+  is made again with each full read (StartReader). `Name` keeps a miss, so a failed check drops the names it read.
+- Companion 1.0.11 (the map's spoilers): the treasure boxes' table is DataTable type 104, `MAP_GIMMICK_TREASURE_BOX_DATA`
+  (238 rows on 1.0.1; RowStruct fields ID +8, mapId +0xc, ItemId +0x10, ItemNum +0x14, Money +0x18, IsTrap +0x1c, battleGroupId
+  +0x20, battleFinishEventId +0x24), its row names the level that places the box. The save keeps a map's boxes once the player
+  has been there: `SaveData_Map.mapGimmick` (+0x70) by map id, each value's boxes at +8 (`{id, uniqueId, bOpen, ..}` 0xc). A
+  chest is the box whose id is its row's ID on the row's mapId (not always the map it lies on: Grandshelt's are on 2001); the
+  other gimmicks there have id -1 and are found by uniqueId (the world map's pickups, the Tablet Shards). The data's chests were
+  matched to the rows by level, item and amount (221 of 229; ItemId names from ST_ConsumablesName and the other item tables),
+  and 12 rows with no pin are listed with no spot. Items 5 and 6 have no name in the game's text, and map 10050 (Dng_02Lan_41)
+  lies under no world map place, so its rows are left out. ffr_collectible_data.inc holds no names: each pickup has its item,
+  equipment or Vision id, or minus its unit's id (the Magic Pots, UnitName299 to 304, and Carbuncle), named by LootName.
 - Logs: the scroll region runs to the tab bar and Latest is drawn over its foot only while the window is scrolled up (derived
   values from `@scroll` / `@scroll_max`). Those derived values read 0 at touch-down (the host evaluates them after its gestures),
   so an `input_block` gated on them never blocks; the block under Latest is gated on `ffr.dialog` instead, and a drag that starts

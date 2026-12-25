@@ -1,0 +1,660 @@
+{
+  "format": 1,
+  "title_id": "0100C1F0051B6000",
+  "name": "TropicalFreeze",
+  "min_runtime": 18,
+  "canvas_w": 1240,
+  "canvas_h": 1080,
+  "background": "#FF12171A",
+  "anim_hz": 60,
+  "requires_module": true,
+  "actions": {
+    "noop": {
+      "kind": "module",
+      "action": "noop",
+      "argument": 0
+    },
+    "tab_stage": {
+      "kind": "module",
+      "action": "tab_stage",
+      "argument": 0
+    },
+    "tab_world_map": {
+      "kind": "module",
+      "action": "tab_world_map",
+      "argument": 0
+    },
+    "open_modal": {
+      "kind": "module",
+      "action": "open_modal",
+      "argument": 0
+    },
+    "close_modal": {
+      "kind": "module",
+      "action": "close_modal",
+      "argument": 0
+    },
+    "open_live_tracker": {
+      "kind": "module",
+      "action": "open_live_tracker",
+      "argument": 0
+    },
+    "close_live_tracker": {
+      "kind": "module",
+      "action": "close_live_tracker",
+      "argument": 0
+    },
+    "tracker_mode_fit": {
+      "kind": "module",
+      "action": "tracker_mode_fit",
+      "argument": 0
+    },
+    "tracker_mode_follow": {
+      "kind": "module",
+      "action": "tracker_mode_follow",
+      "argument": 0
+    },
+    "world_map_scroll_up": {
+      "kind": "module",
+      "action": "world_map_scroll_up",
+      "argument": 0
+    },
+    "world_map_scroll_down": {
+      "kind": "module",
+      "action": "world_map_scroll_down",
+      "argument": 0
+    },
+    "modal_tab_settings": {
+      "kind": "module",
+      "action": "modal_tab_settings",
+      "argument": 0
+    },
+    "modal_tab_cheats": {
+      "kind": "module",
+      "action": "modal_tab_cheats",
+      "argument": 0
+    },
+    "modal_row_0": {
+      "kind": "module",
+      "action": "modal_row_0",
+      "argument": 0
+    },
+    "modal_row_1": {
+      "kind": "module",
+      "action": "modal_row_1",
+      "argument": 0
+    },
+    "modal_row_2": {
+      "kind": "module",
+      "action": "modal_row_2",
+      "argument": 0
+    },
+    "modal_row_3": {
+      "kind": "module",
+      "action": "modal_row_3",
+      "argument": 0
+    },
+    "modal_row_4": {
+      "kind": "module",
+      "action": "modal_row_4",
+      "argument": 0
+    },
+    "modal_row_5": {
+      "kind": "module",
+      "action": "modal_row_5",
+      "argument": 0
+    },
+    "toggle_ta_targets": {
+      "kind": "module",
+      "action": "toggle_ta_targets",
+      "argument": 0
+    },
+    "toggle_tracker_percentages": {
+      "kind": "module",
+      "action": "toggle_tracker_percentages",
+      "argument": 0
+    },
+    "toggle_show_all_levels": {
+      "kind": "module",
+      "action": "toggle_show_all_levels",
+      "argument": 0
+    },
+    "cheat_inf_hearts": {
+      "kind": "module",
+      "action": "cheat_inf_hearts",
+      "argument": 0
+    },
+    "cheat_inf_balloons": {
+      "kind": "module",
+      "action": "cheat_inf_balloons",
+      "argument": 0
+    },
+    "cheat_inf_coins": {
+      "kind": "module",
+      "action": "cheat_inf_coins",
+      "argument": 0
+    },
+    "cheat_inf_juice": {
+      "kind": "module",
+      "action": "cheat_inf_juice",
+      "argument": 0
+    },
+    "cheat_inf_air": {
+      "kind": "module",
+      "action": "cheat_inf_air",
+      "argument": 0
+    },
+    "cheat_inf_shield": {
+      "kind": "module",
+      "action": "cheat_inf_shield",
+      "argument": 0
+    },
+    "select_world_1": {
+      "kind": "module",
+      "action": "select_world",
+      "argument": 1
+    },
+    "select_world_2": {
+      "kind": "module",
+      "action": "select_world",
+      "argument": 2
+    },
+    "select_world_3": {
+      "kind": "module",
+      "action": "select_world",
+      "argument": 3
+    },
+    "select_world_4": {
+      "kind": "module",
+      "action": "select_world",
+      "argument": 4
+    },
+    "select_world_5": {
+      "kind": "module",
+      "action": "select_world",
+      "argument": 5
+    },
+    "select_world_6": {
+      "kind": "module",
+      "action": "select_world",
+      "argument": 6
+    },
+    "select_world_7": {
+      "kind": "module",
+      "action": "select_world",
+      "argument": 7
+    }
+  },
+  "pages": [
+    {
+      "id": "main",
+      "widgets": [
+        {
+          "type": "image",
+          "id": "canvas",
+          "rect": [
+            0,
+            0,
+            1240,
+            1080
+          ],
+          "src": "module:dktf:ui/canvas",
+          "src_bind": "mod.canvas_src",
+          "src_hold": true
+        },
+        {
+          "type": "button",
+          "id": "btn_open_modal",
+          "rect": [
+            1108,
+            1002,
+            104,
+            64
+          ],
+          "on_tap": "open_modal",
+          "hide_bind": "mod.modal_open",
+          "hide_eq": 1,
+          "text": "",
+          "frame": 0,
+          "bg": "#00000000",
+          "color": "#00000000"
+        },
+        {
+          "type": "button",
+          "id": "btn_open_live_tracker",
+          "rect": [
+            28,
+            874,
+            1184,
+            102
+          ],
+          "on_tap": "open_live_tracker",
+          "hide_bind": "mod.active_tab",
+          "hide_eq": 1,
+          "text": "",
+          "frame": 0,
+          "bg": "#00000000",
+          "color": "#00000000"
+        },
+        {
+          "type": "button",
+          "id": "btn_close_live_tracker_x",
+          "rect": [
+            1138,
+            98,
+            62,
+            62
+          ],
+          "on_tap": "close_live_tracker",
+          "hide_bind": "mod.show_live_tracker",
+          "hide_eq": 0,
+          "text": "",
+          "frame": 0,
+          "bg": "#00000000",
+          "color": "#00000000"
+        },
+        {
+          "type": "button",
+          "id": "btn_tracker_mode_fit",
+          "rect": [
+            824,
+            98,
+            140,
+            62
+          ],
+          "on_tap": "tracker_mode_fit",
+          "hide_bind": "mod.show_live_tracker",
+          "hide_eq": 0,
+          "text": "",
+          "frame": 0,
+          "bg": "#00000000",
+          "color": "#00000000"
+        },
+        {
+          "type": "button",
+          "id": "btn_tracker_mode_follow",
+          "rect": [
+            964,
+            98,
+            140,
+            62
+          ],
+          "on_tap": "tracker_mode_follow",
+          "hide_bind": "mod.show_live_tracker",
+          "hide_eq": 0,
+          "text": "",
+          "frame": 0,
+          "bg": "#00000000",
+          "color": "#00000000"
+        },
+        {
+          "type": "button",
+          "id": "btn_world_stage_swipe",
+          "rect": [
+            332,
+            306,
+            796,
+            654
+          ],
+          "on_tap": "noop",
+          "on_swipe_up": "world_map_scroll_down",
+          "on_swipe_down": "world_map_scroll_up",
+          "swipe_px": 36,
+          "hide_bind": "mod.active_tab",
+          "hide_eq": 0,
+          "text": "",
+          "frame": 0,
+          "bg": "#00000000",
+          "color": "#00000000"
+        },
+        {
+          "type": "button",
+          "id": "btn_select_world_1",
+          "rect": [
+            28,
+            212,
+            276,
+            102
+          ],
+          "on_tap": "select_world_1",
+          "hide_bind": "mod.active_tab",
+          "hide_eq": 0,
+          "text": "",
+          "frame": 0,
+          "bg": "#00000000",
+          "color": "#00000000"
+        },
+        {
+          "type": "button",
+          "id": "btn_select_world_2",
+          "rect": [
+            28,
+            322,
+            276,
+            102
+          ],
+          "on_tap": "select_world_2",
+          "hide_bind": "mod.active_tab",
+          "hide_eq": 0,
+          "text": "",
+          "frame": 0,
+          "bg": "#00000000",
+          "color": "#00000000"
+        },
+        {
+          "type": "button",
+          "id": "btn_select_world_3",
+          "rect": [
+            28,
+            432,
+            276,
+            102
+          ],
+          "on_tap": "select_world_3",
+          "hide_bind": "mod.active_tab",
+          "hide_eq": 0,
+          "text": "",
+          "frame": 0,
+          "bg": "#00000000",
+          "color": "#00000000"
+        },
+        {
+          "type": "button",
+          "id": "btn_select_world_4",
+          "rect": [
+            28,
+            542,
+            276,
+            102
+          ],
+          "on_tap": "select_world_4",
+          "hide_bind": "mod.active_tab",
+          "hide_eq": 0,
+          "text": "",
+          "frame": 0,
+          "bg": "#00000000",
+          "color": "#00000000"
+        },
+        {
+          "type": "button",
+          "id": "btn_select_world_5",
+          "rect": [
+            28,
+            652,
+            276,
+            102
+          ],
+          "on_tap": "select_world_5",
+          "hide_bind": "mod.active_tab",
+          "hide_eq": 0,
+          "text": "",
+          "frame": 0,
+          "bg": "#00000000",
+          "color": "#00000000"
+        },
+        {
+          "type": "button",
+          "id": "btn_select_world_6",
+          "rect": [
+            28,
+            762,
+            276,
+            102
+          ],
+          "on_tap": "select_world_6",
+          "hide_bind": "mod.active_tab",
+          "hide_eq": 0,
+          "text": "",
+          "frame": 0,
+          "bg": "#00000000",
+          "color": "#00000000"
+        },
+        {
+          "type": "button",
+          "id": "btn_select_world_7",
+          "rect": [
+            28,
+            872,
+            276,
+            102
+          ],
+          "on_tap": "select_world_7",
+          "hide_bind": "mod.active_tab",
+          "hide_eq": 0,
+          "text": "",
+          "frame": 0,
+          "bg": "#00000000",
+          "color": "#00000000"
+        },
+        {
+          "type": "button",
+          "id": "btn_world_map_scroll_up",
+          "rect": [
+            1136,
+            308,
+            68,
+            136
+          ],
+          "on_tap": "world_map_scroll_up",
+          "hide_bind": "mod.active_tab",
+          "hide_eq": 0,
+          "text": "",
+          "frame": 0,
+          "bg": "#00000000",
+          "color": "#00000000"
+        },
+        {
+          "type": "button",
+          "id": "btn_world_map_scroll_down",
+          "rect": [
+            1136,
+            822,
+            68,
+            136
+          ],
+          "on_tap": "world_map_scroll_down",
+          "hide_bind": "mod.active_tab",
+          "hide_eq": 0,
+          "text": "",
+          "frame": 0,
+          "bg": "#00000000",
+          "color": "#00000000"
+        },
+        {
+          "type": "button",
+          "id": "btn_tab_stage",
+          "rect": [
+            28,
+            1002,
+            524,
+            64
+          ],
+          "on_tap": "tab_stage",
+          "hide_bind": "mod.modal_open",
+          "hide_eq": 1,
+          "text": "",
+          "frame": 0,
+          "bg": "#00000000",
+          "color": "#00000000"
+        },
+        {
+          "type": "button",
+          "id": "btn_tab_world_map",
+          "rect": [
+            568,
+            1002,
+            524,
+            64
+          ],
+          "on_tap": "tab_world_map",
+          "hide_bind": "mod.modal_open",
+          "hide_eq": 1,
+          "text": "",
+          "frame": 0,
+          "bg": "#00000000",
+          "color": "#00000000"
+        },
+        {
+          "type": "button",
+          "id": "btn_modal_tab_settings",
+          "rect": [
+            48,
+            40,
+            320,
+            72
+          ],
+          "on_tap": "modal_tab_settings",
+          "hide_bind": "mod.modal_open",
+          "hide_eq": 0,
+          "text": "",
+          "frame": 0,
+          "bg": "#00000000",
+          "color": "#00000000"
+        },
+        {
+          "type": "button",
+          "id": "btn_modal_tab_cheats",
+          "rect": [
+            388,
+            40,
+            320,
+            72
+          ],
+          "on_tap": "modal_tab_cheats",
+          "hide_bind": "mod.modal_open",
+          "hide_eq": 0,
+          "text": "",
+          "frame": 0,
+          "bg": "#00000000",
+          "color": "#00000000"
+        },
+        {
+          "type": "button",
+          "id": "btn_close_modal",
+          "rect": [
+            1120,
+            40,
+            72,
+            72
+          ],
+          "on_tap": "close_modal",
+          "hide_bind": "mod.modal_open",
+          "hide_eq": 0,
+          "text": "",
+          "frame": 0,
+          "bg": "#00000000",
+          "color": "#00000000"
+        },
+        {
+          "type": "button",
+          "id": "btn_modal_row_0",
+          "rect": [
+            48,
+            148,
+            1144,
+            132
+          ],
+          "on_tap": "modal_row_0",
+          "hide_bind": "mod.modal_open",
+          "hide_eq": 0,
+          "text": "",
+          "frame": 0,
+          "bg": "#00000000",
+          "color": "#00000000"
+        },
+        {
+          "type": "button",
+          "id": "btn_modal_row_1",
+          "rect": [
+            48,
+            296,
+            1144,
+            132
+          ],
+          "on_tap": "modal_row_1",
+          "hide_bind": "mod.modal_open",
+          "hide_eq": 0,
+          "text": "",
+          "frame": 0,
+          "bg": "#00000000",
+          "color": "#00000000"
+        },
+        {
+          "type": "button",
+          "id": "btn_modal_row_2",
+          "rect": [
+            48,
+            444,
+            1144,
+            132
+          ],
+          "on_tap": "modal_row_2",
+          "hide_bind": "mod.modal_open",
+          "hide_eq": 0,
+          "text": "",
+          "frame": 0,
+          "bg": "#00000000",
+          "color": "#00000000"
+        },
+        {
+          "type": "button",
+          "id": "btn_modal_row_3",
+          "rect": [
+            48,
+            592,
+            1144,
+            132
+          ],
+          "on_tap": "modal_row_3",
+          "hide_bind": "mod.modal_open",
+          "hide_eq": 0,
+          "text": "",
+          "frame": 0,
+          "bg": "#00000000",
+          "color": "#00000000"
+        },
+        {
+          "type": "button",
+          "id": "btn_modal_row_4",
+          "rect": [
+            48,
+            740,
+            1144,
+            132
+          ],
+          "on_tap": "modal_row_4",
+          "hide_bind": "mod.modal_open",
+          "hide_eq": 0,
+          "text": "",
+          "frame": 0,
+          "bg": "#00000000",
+          "color": "#00000000"
+        },
+        {
+          "type": "button",
+          "id": "btn_modal_row_5",
+          "rect": [
+            48,
+            888,
+            1144,
+            132
+          ],
+          "on_tap": "modal_row_5",
+          "hide_bind": "mod.modal_open",
+          "hide_eq": 0,
+          "text": "",
+          "frame": 0,
+          "bg": "#00000000",
+          "color": "#00000000"
+        }
+      ]
+    }
+  ],
+  "module": {
+    "abi": 1,
+    "build_ids": [
+      "F48BD40D89B529C114F17C7909FE6AA400000000000000000000000000000000",
+      "0E7A480A50A0D3DDD935510E153D4D0C00000000000000000000000000000000"
+    ]
+  }
+}

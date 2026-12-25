@@ -4,17 +4,23 @@ English companion for Switch update **1.0.1**, title `0100606026F12000`,
 build `84E182F72EE1DA4F477804BD05B54C1500000000000000000000000000000000`.
 Requires runtime 25 (Eden Duo 1.4.0 or later). Includes Android arm64-v8a and Linux x86-64 modules.
 
-Version 1.0.10 builds on Daniel Vergara’s (@danielcamilo1) reader, map, battle controls, guest helper and official 1.0.6 update.
+Version 1.0.12 builds on Daniel Vergara’s (@danielcamilo1) reader, map, battle controls, guest helper and official 1.0.6 update.
 @victorcarre6 added the journal, Bestiary, battle report and map drawers. Logs and Turn Order now use a solid backdrop.
+@GeigeeTech added the map's Spoilers switches, Search and each place's list of what it holds.
 1.0.8 adds the world map cursor that snaps to places, a sharper world map, the battle's Enemies tab, and keeps everything the game
 has not shown you yet hidden. 1.0.9 shows the shop, inn and save point icons across a town drawn in several parts (such as
 Olderion), keeps a summoned esper off the Enemies view, and gives the Logs window the row its Latest button used. 1.0.10 keeps a minimap you hid
 hidden until you show it, fits every affinity and resistance on the Enemies tab, and adds the Visions screen: set up the party's
-visions, with their abilities, Mastery Ranks and what they change in the stats. Mastery Ranks (MR) and points (MRP) now read as the game numbers and names them. Tested on Android (AYN Thor). Linux testing is pending.
+visions, with their abilities, Mastery Ranks and what they change in the stats. Mastery Ranks (MR) and points (MRP) now read as the game numbers and names them.
+1.0.11 adds the map's Spoilers switches and Search: where every place, chest, item, Tablet Shard and Vision Crystal is, shown only when
+you ask, with what you have collected read from your save. Tested on Android (AYN Thor). Linux testing is pending.
+The separate Collected items switch is off by default.
+1.0.12 fixes the "Unsupported game version" page on Eden Duo with the right game version installed.
 
 **No spoilers.** The companion shows only what the game has shown you. A monster's HP, MP, type and items wait until you scan it
 with Libra (in a battle, at once), and each weakness stays a "?" until Libra or a hit with that element reveals it. The Bestiary
-lists only the monsters you have met, scanned or beaten.
+lists only the monsters you have met, scanned or beaten. The map can reveal undiscovered places, chests, shards and crystals only
+when you turn its Spoilers switches on; all of them start off.
 
 - **Map.** The default tab. The current town's or dungeon's floor plan, or the world map with its islands over the game's sea chart,
   which stays still while the map moves and zooms. Your position and heading move live: you stay in the centre and the map moves around you, at the zoom you set with +/-, kept for the next visit.
@@ -32,6 +38,15 @@ lists only the monsters you have met, scanned or beaten.
   scanned). Tap a monster for its card.
   On the world map, a cursor in the middle snaps to the nearest place you can travel to as you drag, and shows its card with Fast
   Travel. The world map is drawn sharper, from tiles at the zoom on screen.
+- **Spoilers.** The button beside zoom opens five switches. All start off and remember your choices between sessions.
+  Places reveals undiscovered towns, dungeons and Sanctums. Treasure covers chests, ground items, equipment, radar treasure,
+  Magic Pots and rewards. Tablet Shards and Vision Crystals each have their own switch. Turn on **Collected items** to see
+  grey pins for pickups marked as collected in your save. Leave it off to hide them even when their category is on. The same filters
+  apply to Search and place details. On a place's card, Show all lists visible pickups by area. Tap a row to see its location.
+  Rewards and the few chests with no map position come last under Not on the map, each reward with how it is won.
+- **Search.** The Search button finds places and items by name, by kind or by where they are, with its own keyboard. Only what
+  the map shows can be found: a spoiler switch turned on widens the search. Tap a result to centre the map on it and open its
+  card, or its place's list.
 - **Fast travel.** On the world map, the places you know are marked with their names; tap one for its card, then Fast Travel. The game's own
   travel runs, with its own rules: no travel out of a dungeon, during a story event or to a place you have not visited yet, and
   the card says why when the game refuses. In a town or dungeon, a World switch shows the world map, and Back returns to where you are.
