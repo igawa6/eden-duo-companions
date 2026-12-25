@@ -1,5 +1,5 @@
 // DRAGON QUEST XI S: the party as the game's own menu shows it, from the running game (read-only). dq11_party.inc holds numbers and
-// ids only: the names of the gear and what each level takes are read at run time from the player's own game files.
+// ids only: what each level takes is read at run time from the player's own game files.
 //
 // UE 4.18, offsets found live (December 2026):
 //   GameInstance → GamePlayer +0x128: gold +0xC0 (what its GetGold returns), all eight companions +0xF0 {pointer, count}, the present
@@ -18,30 +18,22 @@
 #include <string>
 #include <vector>
 
-#include "dq11_world.h"
+#include "dq11_items.h"
 
 namespace dq11 {
 
-struct GearPin {
-    const char* id;
-    u32 name_at;       ///< in the decoded kItemText
-    std::uint16_t ui;  ///< its picture: index into kUi
-};
 #include "dq11_party.inc"
 
 inline constexpr int kMembers = 8;
-/// The nine values in the game's order, then the two it makes of them.
-enum Value { kStrength, kResilience, kAgility, kDeftness, kCharm, kMight, kMending, kMaxHp, kMaxMp, kAttack, kDefence, kValues };
 /// Hand, other hand (a shield, or a second weapon), head, body, two accessories: the game's slots 1 to 6.
 inline constexpr int kSlots = 6;
-inline constexpr int kSlotEmpty = -1, kSlotUnknown = -2; ///< Member::worn: nothing there; something that is not in kGear
 
 struct Member {
     int who = 0; ///< 0..7
     std::string name;
     int level = 0, hp = 0, mp = 0, exp = 0, skill_points = 0;
     std::array<int, kValues> values{};
-    std::array<int, kSlots> worn{}; ///< indexes into kGear
+    std::array<int, kSlots> worn{}; ///< indexes into kItems, kNoItem or kUnknownItem
 };
 struct Party {
     std::vector<Member> members; ///< the present party in its order, then who else has joined
@@ -50,9 +42,6 @@ struct Party {
 /// The party, or nothing while there is none (title screen, loading) or it does not make sense. Someone who has not joined yet is
 /// never in it. `names`: kept by the caller from one read to the next.
 std::optional<Party> ReadParty(const MemRead& read, u64 main_base, std::map<std::uint32_t, std::string>& names);
-
-/// Index into kGear, or kSlotUnknown.
-int FindGear(std::string_view id);
 
 /// The EXP each level from 1 on takes in all, from a decoded kLevelTables file; empty if it is not as expected.
 std::vector<int> ParseLevels(std::span<const u8> file);

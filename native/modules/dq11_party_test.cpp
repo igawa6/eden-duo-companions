@@ -90,8 +90,8 @@ void Reads() {
     const auto& hero = p->members[0];
     assert(hero.name == "H\xC3\xA9\xE4\xB8\x80o" && hero.level == 10 && hero.hp == 50 && hero.mp == 20 && hero.exp == 300);
     assert(hero.values[kStrength] == 200 && hero.values[kMaxHp] == 207 && hero.values[kAttack] == 209 && hero.values[kDefence] == 210);
-    assert(std::strcmp(kGear[hero.worn[0]].id, "W_TSW_0023") == 0 && std::strcmp(kGear[hero.worn[2]].id, "E_HAT_1001") == 0);
-    assert(hero.worn[1] == kSlotEmpty && std::strcmp(kGear[hero.worn[3]].id, "E_CLO_0072") == 0 && hero.worn[4] == kSlotUnknown && hero.worn[5] == kSlotEmpty);
+    assert(std::strcmp(kItems[hero.worn[0]].id, "W_TSW_0023") == 0 && std::strcmp(kItems[hero.worn[2]].id, "E_HAT_1001") == 0);
+    assert(hero.worn[1] == kNoItem && std::strcmp(kItems[hero.worn[3]].id, "E_CLO_0072") == 0 && hero.worn[4] == kUnknownItem && hero.worn[5] == kNoItem);
     const auto& other = p->members[1];
     assert(other.skill_points == 3 && other.name.empty() && other.values[kStrength] == 105 && other.values[kMaxMp] == 113 && other.values[kAttack] == 105 && other.values[kDefence] == 106);
 
@@ -109,11 +109,7 @@ void Reads() {
 }
 
 void Tables() {
-    for (std::size_t i = 0; i < std::size(kGear); ++i) {
-        assert(i == 0 || std::strcmp(kGear[i - 1].id, kGear[i].id) < 0);
-        assert(kGear[i].ui < std::size(kUi) && FindGear(kGear[i].id) == int(i));
-    }
-    assert(FindGear("") == kSlotUnknown && FindGear("Z") == kSlotUnknown && std::size(kLevelTables) == kMembers);
+    assert(std::size(kLevelTables) == kMembers);
     for (int i = 1; i <= kMembers; ++i) assert(FindUi("face" + std::to_string(i)) >= 0 && FindUi("bust" + std::to_string(i)) >= 0);
     for (const char* n : {"hp", "mp", "no-hand", "no-off", "no-head", "no-body", "no-extra"}) assert(FindUi(n) >= 0);
 }

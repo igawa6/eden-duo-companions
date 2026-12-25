@@ -12,9 +12,11 @@ WHITE, TAN, DIM = "#FFFFFFFF", "#FFD9B98C", "#FFA08F86"  # the game's menu text,
 FAINT = "#5AFFFFFF"  # tint of a picture that is off
 FOOT = 992  # the tabs are under this
 MAP = [0, 0, W, FOOT]
-PAGES = [("map", "Map"), ("party", "Party")]
+PAGES = [("map", "Map"), ("party", "Party"), ("items", "Items")]
 MAX_PINS = 96  # dq11_pickups.h kMaxPins
 CARD_ROWS = 3  # dq11_pickups.h kCardRows
+ITEM_KINDS = [("Items", 65), ("Equipment", 132), ("Materials", 113), ("Key Items", 120), ("Recipe Books", 165)]  # dq11_items.h ItemKind; the words' widths
+MAX_ITEMS = 400  # the module's kItemLines
 MEMBERS = 8  # dq11_party.h kMembers
 STATS = [[("Attack", 9), ("Defence", 10), ("Strength", 0), ("Resilience", 1), ("Agility", 2)],  # dq11_party.h Value
          [("Deftness", 3), ("Charm", 4), ("Magical Might", 5), ("Magical Mending", 6), ("Skill Points", None)]]
@@ -82,6 +84,8 @@ def main():
                "next": {"kind": "module", "action": "step", "argument": 1},
                "last": {"kind": "module", "action": "step", "argument": -1},
                "member": {"kind": "module", "action": "member", "argument": "$payload"},
+               "item": {"kind": "module", "action": "item", "argument": "$payload"},
+               **{f"kind{k}": {"kind": "module", "action": "kind", "argument": k} for k in range(len(ITEM_KINDS))},
                "back": {"kind": "module", "action": "back", "argument": 0},
                "unvisited": {"kind": "flag", "flag": "dq.show_unvisited"}}
     widgets = [{"type": "map", "id": "dq_map", "rect": MAP, "area": "dq", "area_label": False, "bg": BLACK,
@@ -230,6 +234,42 @@ def main():
                   label(x + 68, ry + 18, 4, DIM, bind_text=f"dq.c.g{s}.none", need_bind=P1),
                   label(x + w, ry + 20, 3, DIM, text=name, align="right", need_bind=P1)]
     party += tabs("party")
+
+    # The items' page: the kinds along the top, the chosen kind's list at the left, the chosen item at length at the right.
+    I1, ANY = "dq.items_shown", "dq.i_any"
+    items = [*window([PX, PY, PW, PH]), label(W // 2, FOOT // 2, 4, DIM, text="Load a save to see the items", align="center", need_bind="!" + I1)]
+    gap = (PW - 48 - sum(w + 44 for _, w in ITEM_KINDS)) // len(ITEM_KINDS)
+    x = PX + 24
+    for k, (name, w) in enumerate(ITEM_KINDS):  # (the pointer's place, then the word)
+        left = x + gap // 2
+        items += [ui("cursor", [left, PY + 22, 36, 36], src_rect=[0, 0, 0.25, 0.25], need_bind=f"dq.i_on{k}"),
+                  label(left + 44, PY + 30, 4, WHITE, text=name, need_bind=f"dq.i_on{k}"),
+                  label(left + 44, PY + 30, 4, TAN, text=name, need_bind=f"dq.i_off{k}"),
+                  tap([x, PY, w + 44 + gap, 74], f"kind{k}", I1, haptic="light")]
+        x += w + 44 + gap
+    IR, IW = 66, 640
+    view = [PX + 24, PY + 90, IW, PH - 90 - 24]
+    x, y = view[0], view[1]
+    each = {"repeat": MAX_ITEMS, "repeat_bind": "dq.i_count", "repeat_dy": IR, "scroll": "dq.items", "need_bind": I1}
+    items += [ui("line", [PX + 28, PY + 66, PW - 56, 20]),
+              label(W // 2, FOOT // 2, 4, DIM, text="Nothing here yet", align="center", need_bind="dq.i_empty"),
+              {"type": "rect", "rect": [x, y + 2, IW - 14, IR - 4], "bg": "#38D9B98C", "color": 0, "frame": 0, **each, "need_bind": "dq.i{i}.on"},
+              {"type": "image", "rect": [x + 10, y + 7, 52, 52], "src_bind": "dq.i{i}.src", **each},
+              label(x + 78, y + 23, 4, WHITE, bind_text="dq.i{i}.name", wrap_width=IW - 78 - 14 - 130, max_lines=1, **each),
+              {"type": "image", "rect": [x + IW - 14 - 120, y + 10, 46, 46], "src_bind": "dq.i{i}.face", **each},
+              label(x + IW - 28, y + 23, 4, WHITE, bind_text="dq.i{i}.count", align="right", **each),
+              tap([x, y, IW - 14, IR], "item", None, payload="{i}", haptic="light", **each)]
+    x, w = PX + 24 + IW + 32, PW - 24 - IW - 32 - 32
+    items += [{"type": "image", "rect": [x + w // 2 - 80, y + 6, 160, 160], "src_bind": "dq.i.src", "need_bind": ANY},
+              label(x + w // 2, y + 192, 5, WHITE, bind_text="dq.i.name", align="center", wrap_width=w, max_lines=2, need_bind=ANY),
+              label(x + w // 2, y + 268, 4, TAN, bind_text="dq.i.where", align="center", wrap_width=w, max_lines=1, need_bind=ANY),
+              ui("line", [x, y + 298, w, 20], need_bind=ANY),
+              label(x, y + 336, 4, WHITE, bind_text="dq.i.about", wrap_width=w, max_lines=7, need_bind=ANY)]
+    value = {"repeat": 8, "repeat_bind": "dq.i.values", "repeat_dy": 36, "need_bind": ANY}
+    items += [label(x, y + 564, 4, TAN, bind_text="dq.i.v{i}.name", **value), label(x + w, y + 564, 4, WHITE, bind_text="dq.i.v{i}.value", align="right", **value)]
+    items += tabs("items")
+    item_scrolls = [{"id": "dq.items", "rect": view, "count_bind": "dq.i_count", "row_h": IR, "show_bind": I1, "reset_bind": "dq.i_kind",
+                     "bar": "#FFD9B98C", "bar_track": "#30FFFFFF", "bar_w": 6}]
     markers = [{"group": "pin", "count": MAX_PINS, "x": "dq.pin{i}.x", "y": "dq.pin{i}.y", "icon_src_bind": "dq.pin{i}.src", "size": 44},
                {"group": "goal", "count": 1, "x": "dq.goal{i}.x", "y": "dq.goal{i}.y", "icon_src_bind": "dq.goal{i}.src", "size": 64},
                {"group": "sel", "count": 1, "x": "dq.sel{i}.x", "y": "dq.sel{i}.y", "icon_src_bind": "dq.sel{i}.src", "size": 160}]
@@ -246,7 +286,8 @@ def main():
         "map": {"style": {"background": BLACK},
                 "areas": {"dq": {"min": [0, 0], "max": [1000, 1000], "image": "file:img/blank.png", "dynamic_markers": markers}}},
         "pages": [{"id": "map", "title": "map", "scrolls": scrolls, "widgets": widgets},
-                  {"id": "party", "title": "party", "widgets": party}]}
+                  {"id": "party", "title": "party", "widgets": party},
+                  {"id": "items", "title": "items", "scrolls": item_scrolls, "widgets": items}]}
     text = json.dumps(manifest, indent=1, ensure_ascii=False) + "\n"
     if "--check" in sys.argv:
         sys.exit(0 if OUT.read_text(encoding="utf-8") == text else "manifest.json differs from gen_manifest.py")

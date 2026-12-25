@@ -12,7 +12,7 @@ A bottom-screen map for DRAGON QUEST XI S, made by mrsnicoleahall. The black map
 
 ## What the bottom screen shows
 
-Two pages, Map and Party, with their names at the foot of the screen; the game's own pointer marks the open one.
+Three pages, Map, Party and Items, with their names at the foot of the screen; the game's own pointer marks the open one.
 
 - The game's own map picture of the area the hero is in (the same picture its minimap and area map use), with the game's own
   arrow where he stands, pointing the way he faces, and the name the game writes on
@@ -36,7 +36,10 @@ Two pages, Map and Party, with their names at the foot of the screen; the game's
 - The Party page: who is in the party, their HP and MP, and the party's gold. A tap
   on one of them shows him at length: experience and what the next level still takes, skill points, attack, defence and the other
   attributes as the game's own menu gives them, and what he wears. Who has not joined yet is not shown.
-- The lists, the party's page and the card are drawn with the game's own menu window, icons and font.
+- The Items page: what the party has, under five headings (items, equipment, materials, key items, recipe books), in the
+  order of the game's own bags. The face of the one who carries a thing stands beside it. A tap on a line shows it at the right: its picture, what the
+  game says of it, who wears or carries it, and for gear what it adds.
+- The lists, the pages and the card are drawn with the game's own menu window, icons and font.
 - When he walks into another area, that area's picture. Pinch to zoom, drag to move.
 - Before a save is loaded the page is empty; on loading screens the last picture stays up.
 
@@ -84,8 +87,11 @@ It only reads the game. Nothing is written to it or to your save.
   used and how far the story is are save flags too. The game has not loaded those areas, so what is marked there goes by the
   part of the story each level's name gives, and by what was collected.
 - **The party** (`dq11_party.cpp`) is read once a second while its page is open (every five seconds otherwise), from the game instance's player object. The
-  attributes are the totals the game keeps for its own menu, gear and seeds included. The names of the 2356 weapons, pieces of armour and accessories,
-  their pictures and the eight tables of what each level takes are read from the player's own files; `dq11_party.inc` has numbers and ids only.
+  attributes are the totals the game keeps for its own menu, gear and seeds included. The eight tables of what each level takes are read from the player's own files; `dq11_party.inc` has numbers and ids only.
+- **The items** (`dq11_items.cpp`) are read once a second while their page is open, from the game instance's item manager: a bag for each
+  member, the common one, and those of equipment, key items and recipe books. What a piece of gear adds comes from the game's own
+  item table in memory. The names, descriptions and pictures of the 2730 items are read from the player's own files; `dq11_items.inc` has
+  numbers and ids only.
 - **The look of the game's menus** (`dq11_ui.inc`: numbers and ids). The window, the icons, the item pictures (BC7), the English
   font (drawn into an atlas by `dq11_font.cpp`) and the names of the parts are pinned and checked the same way. Nothing of them
   is in this package. If the font cannot be read, the runtime's built-in one is used.
@@ -117,12 +123,13 @@ On the same device, 25 December 2026, in Cobblestone and Cobblestone Tor:
 - The places against the levels the game had loaded in Cobblestone: its church and its item shop, and no others.
 - Two open quests in Heliodor against the dots on the game's own minimap, one of them turning into the scroll once accepted, and the story goal: its hint and its sign on the way out to
   the castle, which moved on with the story.
-- The list of places, and the Party page for the hero alone.
+- The list of places, the Party page for the hero alone, and the Items page's list, names and descriptions.
 
 ## Not checked yet
 
 - The Party page with more than the hero, who is alone at this point of act 1: a party of several,
   accessories and a second weapon or shield were not seen. Serena is always shown with long hair.
+- On the Items page: recipe books, and what members other than the hero carry.
 - The world map and its Zoom points, on the device. Quests ready to hand in (state 9) were not seen yet.
 - The marks on a map the hero is not on are worked out, not seen: a few may belong to another step of the story.
 - The story goal past Heliodor. A way the story has closed for a while may be suggested; only Heliodor's front gate is known to be shut in act 1.

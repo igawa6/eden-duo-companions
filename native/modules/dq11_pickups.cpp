@@ -51,6 +51,7 @@ std::string ItemName(std::span<const u8> text, u32 at) {
     bool first = true;
     for (std::size_t i = 0; i + step < size; i += step) { // (the last character is the terminator)
         u32 c = step == 1 ? p[i] : p[i] | p[i + 1] << 8;
+        if (c == '\n') c = ' '; // (in one description)
         if (c < 0x20 || (c >= 0xD800 && c < 0xE000)) return {};
         if (first && ((c >= 'a' && c <= 'z') || (c >= 0xE0 && c <= 0xFE && c != 0xF7))) c -= 0x20;
         first = false;

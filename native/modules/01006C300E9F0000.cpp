@@ -4,7 +4,7 @@
 // pak through read_romfs (dq11_pak.h) and decoded at up to 1100 px a side (dq11_tex.h). Which picture, and the hero's arrow on it,
 // come from live memory (dq11_world.h, read-only): the area row the game's own map shows, and the hero's place and facing.
 // The parchment the pictures are painted on is taken out (dq11_ink.h), and the area's pickups are marked, a switch per kind,
-// with a card for a tapped one (dq11_pickups.h). A second page shows the party (dq11_party.h). Windows, icons ("module:ui/<name>") and the font are the game's own (dq11_ui.h).
+// with a card for a tapped one (dq11_pickups.h). Two more pages show the party (dq11_party.h) and what it has (dq11_items.h). Windows, icons ("module:ui/<name>") and the font are the game's own (dq11_ui.h).
 #include <algorithm>
 #include <array>
 #include <atomic>
@@ -25,6 +25,7 @@
 #include "dq11_browse.h"
 #include "dq11_goal.h"
 #include "dq11_ink.h"
+#include "dq11_items.h"
 #include "dq11_live.h"
 #include "dq11_maps.h"
 #include "dq11_party.h"
@@ -105,6 +106,15 @@ struct Companion {
     std::uint64_t party_at = 0;
     Kept party_kept;                         ///< what its page shows
     int member = 0;                          ///< which of the eight is shown at length
+    // The items:
+    bool items_page = false;
+    std::uint64_t items_at = 0;              ///< when they were last read; 0: at once
+    std::uint64_t items_until = 0;           ///< still shown for a moment after the page is left, while it fades
+    std::optional<dq11::Bags> bags;
+    dq11::ItemRows item_rows;
+    int kind = 0;                            ///< the kind shown
+    std::array<int, dq11::kItemKinds> line{}; ///< the chosen line of each
+    Kept items_kept;
     // Shared with LoadImage, which runs on the host's own threads:
     std::mutex mu;
     std::shared_ptr<const std::vector<dq11::u8>> text;   ///< the item names, once read
@@ -112,7 +122,8 @@ struct Companion {
     std::shared_ptr<const std::vector<dq11::u8>> quest_names; ///< the quests' names, once read
     std::shared_ptr<const std::vector<std::string>> goal_texts; ///< the story's hints, once read
     std::shared_ptr<const std::array<std::vector<int>, dq11::kMembers>> levels; ///< the EXP each level takes, once read
-    bool text_tried = false;
+    bool texts_done = false; ///< LoadImage only, like the paper
+    int texts_tries = 0;
     std::unique_ptr<const dq11::Paper> paper; ///< LoadImage only (its calls are serialized)
     int row = -1; ///< the map row last seen, for its title
     // The font is asked for through a call that brings no host, so a copy of it is kept (valid for the module's life).
@@ -160,6 +171,7 @@ std::shared_ptr<const dq11::FontAtlas> Font(Companion& c) {
     return c.font;
 }
 
+constexpr int kItemLines = 400; ///< the page's most lines (gen_manifest.py MAX_ITEMS)
 constexpr int ZoomSlot = -2; ///< Companion::slots: ZoomSlot - i stands for dq11::kZooms[i]
 static_assert(std::size(dq11::kZooms) <= dq11::kMaxPins);
 
@@ -307,12 +319,90 @@ void PublishParty(Companion& c, const EdenDsmodHostApi* h, const dq11::MemRead& 
     for (std::size_t s = 0; s < m.worn.size(); ++s) {
         const std::string at = "dq.c.g" + std::to_string(s);
         const int gear = m.worn[s];
-        const std::string name = gear >= 0 && names ? dq11::ItemName(*names, dq11::kGear[gear].name_at) : std::string();
-        text(at + ".src", UiKey + std::string(gear >= 0 ? dq11::kUi[dq11::kGear[gear].ui].name : Bare[s]));
+        const std::string name = gear >= 0 && names ? dq11::ItemName(*names, dq11::kItems[gear].name_at) : std::string();
+        text(at + ".src", UiKey + std::string(gear >= 0 ? dq11::kUi[dq11::kItems[gear].ui].name : Bare[s]));
         text(at + ".name", name);
-        text(at + ".none", !name.empty() ? "" : gear == dq11::kSlotEmpty ? "Nothing" : "?");
+        text(at + ".none", !name.empty() ? "" : gear == dq11::kNoItem ? "Nothing" : "?");
     }
     c.party_kept.Publish(h);
+}
+
+/// What the party has, read once a second while its page is open: the lines of the chosen kind, and the chosen one at length.
+void PublishItems(Companion& c, const EdenDsmodHostApi* h, const dq11::MemRead& read) {
+    if (!h->publish_i64) return;
+    const auto now = NowMs();
+    if (c.items_page) c.items_until = now + 400;
+    if (now > c.items_until) return;
+    if (!c.items_page || (c.items_at != 0 && now - c.items_at < 1000)) {
+        c.items_kept.Publish(h);
+        return;
+    }
+    c.items_at = now;
+    std::vector<int> members;
+    if (c.party)
+        for (const auto& m : c.party->members) members.push_back(m.who);
+    if (!c.party) c.bags.reset();
+    else if (auto bags = dq11::ReadBags(read, h->main_base, c.names, members)) c.bags = std::move(bags);
+    std::shared_ptr<const std::vector<dq11::u8>> words;
+    {
+        const std::lock_guard lock(c.mu);
+        words = c.text;
+    }
+    auto& out = c.items_kept = {};
+    const auto wording = [&](dq11::u32 at) { return words ? dq11::ItemName(*words, at) : std::string(); };
+    const auto name = [&](const dq11::Held& i) {
+        const std::string s = i.item >= 0 ? wording(dq11::kItems[i.item].name_at) : std::string();
+        return s.empty() ? std::string("?") : s;
+    };
+    const auto picture = [](const dq11::Held& i) { return UiKey + std::string(i.item >= 0 ? dq11::kUi[dq11::kItems[i.item].ui].name : "bag"); };
+    out.numbers["dq.items_shown"] = c.bags.has_value();
+    out.numbers["dq.i_kind"] = c.kind;
+    for (int k = 0; k < dq11::kItemKinds; ++k) {
+        out.numbers["dq.i_on" + std::to_string(k)] = k == c.kind;
+        out.numbers["dq.i_off" + std::to_string(k)] = k != c.kind;
+    }
+    if (c.bags) {
+        const auto& list = (*c.bags)[static_cast<std::size_t>(c.kind)];
+        const int count = std::min(static_cast<int>(list.size()), kItemLines);
+        int& line = c.line[static_cast<std::size_t>(c.kind)];
+        line = std::clamp(line, 0, std::max(0, count - 1));
+        out.numbers["dq.i_count"] = count;
+        out.numbers["dq.i_empty"] = count == 0;
+        out.numbers["dq.i_any"] = count > 0;
+        for (int i = 0; i < count; ++i) {
+            const auto& held = list[static_cast<std::size_t>(i)];
+            const std::string at = "dq.i" + std::to_string(i);
+            out.texts[at + ".src"] = picture(held);
+            out.texts[at + ".name"] = name(held);
+            out.texts[at + ".count"] = std::to_string(held.count);
+            if (held.owner >= 0) out.texts[at + ".face"] = UiKey + ("face" + std::to_string(held.owner + 1));
+        }
+        if (count > 0) {
+            const auto& held = list[static_cast<std::size_t>(line)];
+            out.numbers["dq.i" + std::to_string(line) + ".on"] = 1;
+            out.texts["dq.i.src"] = picture(held);
+            out.texts["dq.i.name"] = name(held);
+            out.texts["dq.i.about"] = held.item >= 0 && dq11::kItems[held.item].text_at ? wording(dq11::kItems[held.item].text_at) : "";
+            std::string where = "In the bag: " + std::to_string(held.count);
+            for (const auto& m : c.party->members)
+                if (m.who == held.owner) where = (held.worn ? "Worn by " : "Carried by ") + m.name + (held.count > 1 ? ": " + std::to_string(held.count) : "");
+            out.texts["dq.i.where"] = where;
+            int lines = 0;
+            const auto adds = c.kind == dq11::kEquipment ? dq11::ReadItemValues(read, h->main_base, c.item_rows, held.name) : std::nullopt;
+            constexpr std::pair<int, const char*> Shown[]{{dq11::kAttack, "Attack"}, {dq11::kDefence, "Defence"}, {dq11::kMaxHp, "Max HP"}, {dq11::kMaxMp, "Max MP"},
+                {dq11::kStrength, "Strength"}, {dq11::kResilience, "Resilience"}, {dq11::kAgility, "Agility"}, {dq11::kDeftness, "Deftness"}, {dq11::kCharm, "Charm"},
+                {dq11::kMight, "Magical Might"}, {dq11::kMending, "Magical Mending"}};
+            for (const auto& [value, label] : Shown) {
+                const int v = adds ? (*adds)[static_cast<std::size_t>(value)] : 0;
+                if (v == 0) continue;
+                const std::string at = "dq.i.v" + std::to_string(lines++);
+                out.texts[at + ".name"] = label;
+                out.texts[at + ".value"] = (v > 0 ? "+" : "") + std::to_string(v);
+            }
+            out.numbers["dq.i.values"] = lines;
+        }
+    }
+    out.Publish(h);
 }
 
 /// The page's pickups: a marker for each of the kinds switched on, the count of every kind, and the tapped one's card.
@@ -472,7 +562,9 @@ void Sample(void* p, const EdenDsmodHostApi* h) {
         const char* page = h->get_text ? h->get_text(h->userdata, "__page") : nullptr;
         const bool party = page && std::strcmp(page, "party") == 0;
         if (party != c.party_page) c.party_page = party, c.party_at = 0;
-        if (party) c.filter_open = c.maps_open = false;
+        const bool items = page && std::strcmp(page, "items") == 0;
+        if (items != c.items_page) c.items_page = items, c.items_at = 0;
+        if (party || items) c.filter_open = c.maps_open = false;
         std::string why;
         const auto hero = dq11::ReadHero(read, h->main_base, &why);
         const auto view = hero ? dq11::PlaceHero(*hero) : std::nullopt;
@@ -491,6 +583,7 @@ void Sample(void* p, const EdenDsmodHostApi* h) {
         if (hero) ReadThere(c, h, read, hero->row, changed);
         PublishMaps(c, h, read);
         PublishParty(c, h, read);
+        PublishItems(c, h, read);
         // what is shown: the hero's map, kept through loading screens, or the one looked at
         const int other = c.browse >= 0 ? c.browse_maps[static_cast<std::size_t>(c.browse_at)] : -1;
         const int picture = other >= 0 ? static_cast<int>(dq11::kRows[other].picture) : c.picture;
@@ -546,7 +639,8 @@ void Tick(void*, const EdenDsmodHostApi*) {}
 void Configure(void*, const EdenDsmodHostExtensions*) {}
 /// "pin" <marker slot>: that pickup's card, or closed again; a Zoom point: its area's map. "close": the card closed. "maps": the
 /// list of maps opened or closed; "area" <line of it>: that area's map; "step" <1 or -1>: its next or last map; "back": the hero's.
-/// "filter": the list of the icons' switches opened or closed; "member" <line of the party>: that one at length.
+/// "filter": the list of the icons' switches opened or closed; "member" <line of the party>, "item" <line of the
+/// items>: that one at length; "kind" <0..4>: that kind of items.
 EdenDsmodBool OnAction(void* p, const char* action, std::int64_t arg) {
     if (!p || !action) return EDEN_DSMOD_FALSE;
     auto& c = *static_cast<Companion*>(p);
@@ -569,6 +663,18 @@ EdenDsmodBool OnAction(void* p, const char* action, std::int64_t arg) {
         if (!c.party || arg < 0 || arg >= static_cast<std::int64_t>(c.party->members.size())) return EDEN_DSMOD_FALSE;
         c.member = c.party->members[static_cast<std::size_t>(arg)].who;
         c.party_at = 0;
+        return EDEN_DSMOD_TRUE;
+    }
+    if (std::strcmp(action, "kind") == 0) {
+        if (arg < 0 || arg >= dq11::kItemKinds) return EDEN_DSMOD_FALSE;
+        c.kind = static_cast<int>(arg);
+        c.items_at = 0;
+        return EDEN_DSMOD_TRUE;
+    }
+    if (std::strcmp(action, "item") == 0) {
+        if (!c.bags || arg < 0 || arg >= static_cast<std::int64_t>((*c.bags)[static_cast<std::size_t>(c.kind)].size())) return EDEN_DSMOD_FALSE;
+        c.line[static_cast<std::size_t>(c.kind)] = static_cast<int>(arg);
+        c.items_at = 0;
         return EDEN_DSMOD_TRUE;
     }
     if (std::strcmp(action, "back") == 0) {
@@ -597,11 +703,13 @@ EdenDsmodBool OnAction(void* p, const char* action, std::int64_t arg) {
     return EDEN_DSMOD_TRUE;
 }
 
-/// Read once, with the first map: the item names, the map titles, and the bare parchment.
-void ReadOnce(Companion& c, const EdenDsmodHostApi* host) {
+/// Read once, with the first picture of any page (the map may not be the first one opened): the item names, the map titles, the
+/// quests' names, the story's hints and what the levels take.
+void ReadTexts(Companion& c, const EdenDsmodHostApi* host) {
+    if (c.texts_done || c.texts_tries >= 3) return;
+    ++c.texts_tries;
     const auto read = Reader(host);
-    if (!c.text_tried) {
-        c.text_tried = true;
+    {
         std::string why;
         if (auto text = dq11::ReadMember(dq11::kItemText, dq11::kItemTextBlocks, read, &why)) {
             auto shared = std::make_shared<const std::vector<dq11::u8>>(std::move(*text));
@@ -639,7 +747,13 @@ void ReadOnce(Companion& c, const EdenDsmodHostApi* host) {
         }
         const std::lock_guard lock(c.mu);
         c.levels = std::move(levels);
+        c.texts_done = c.text && c.titles;
     }
+}
+
+/// The bare parchment, once, with the first map.
+void ReadPaper(Companion& c, const EdenDsmodHostApi* host) {
+    const auto read = Reader(host);
     if (!c.paper) {
         std::vector<std::vector<dq11::u8>> tiles;
         for (const int page : dq11::kPaperPages) {
@@ -682,6 +796,7 @@ EdenDsmodBool LoadImage(void* p, const EdenDsmodHostApi* host, const char* key, 
                         EdenDsmodImageSink sink) {
     try {
         if (!p || !host || !host->read_romfs || !key || !sink) return EDEN_DSMOD_FALSE;
+        if (std::strcmp(key, FontKey) != 0) ReadTexts(*static_cast<Companion*>(p), host);
         if (std::strncmp(key, UiKey, std::strlen(UiKey)) == 0) return LoadUi(host, key + std::strlen(UiKey), receiver, sink);
         if (std::strcmp(key, FontKey) == 0) {
             const auto font = Font(*static_cast<Companion*>(p));
@@ -697,7 +812,7 @@ EdenDsmodBool LoadImage(void* p, const EdenDsmodHostApi* host, const char* key, 
             return EDEN_DSMOD_FALSE;
         const auto& pin = dq11::kPictures[i];
         auto& c = *static_cast<Companion*>(p);
-        ReadOnce(c, host);
+        ReadPaper(c, host);
         const dq11::RomfsRead read = Reader(host);
         std::string why;
         auto file = dq11::ReadMember(pin, dq11::kBlocks, read, &why);

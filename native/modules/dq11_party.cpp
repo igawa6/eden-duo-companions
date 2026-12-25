@@ -41,22 +41,10 @@ std::string Text(const MemRead& read, const Array& s) {
 }
 
 struct Worn {
-    std::uint32_t name, number;
+    GameName name;
     u8 slot, junk[7]; // (the game leaves whatever was there behind the slot)
 };
 static_assert(sizeof(Worn) == 16);
-
-int Gear(const MemRead& read, u64 main_base, std::map<std::uint32_t, std::string>& names, const Worn& w) {
-    auto it = names.find(w.name);
-    if (it == names.end()) {
-        const auto name = NameOf(read, main_base, w.name);
-        if (!name) return kSlotUnknown;
-        it = names.emplace(w.name, *name).first;
-    }
-    if (it->second == "None" && w.number == 0) return kSlotEmpty;
-    // "W_SWD_1045" is kept as the name W_SWD and the number 1045 + 1; "W_SWD_0045" is a name of its own
-    return FindGear(w.number ? it->second + "_" + std::to_string(w.number - 1) : it->second);
-}
 
 /// A companion, or nothing if the numbers do not make sense. `joined`: with the party, though perhaps not in it now.
 std::optional<Member> ReadCompanion(const MemRead& read, u64 main_base, std::map<std::uint32_t, std::string>& names, u64 at, bool* joined) {
@@ -74,13 +62,13 @@ std::optional<Member> ReadCompanion(const MemRead& read, u64 main_base, std::map
         if (m.values[static_cast<std::size_t>(v)] < 0 || m.values[static_cast<std::size_t>(v)] > 9999) return std::nullopt;
     }
     m.name = Text(read, At<Array>(b, 0x40));
-    m.worn.fill(kSlotEmpty);
+    m.worn.fill(kNoItem);
     const auto worn = At<Array>(b, 0x5D8);
     if (worn.count > 0 && worn.count <= 16 && worn.data) {
         std::vector<Worn> list(static_cast<std::size_t>(worn.count));
         if (read(worn.data, list.data(), list.size() * sizeof(Worn)))
             for (const auto& w : list)
-                if (w.slot >= 1 && w.slot <= kSlots) m.worn[static_cast<std::size_t>(w.slot - 1)] = Gear(read, main_base, names, w);
+                if (w.slot >= 1 && w.slot <= kSlots) m.worn[static_cast<std::size_t>(w.slot - 1)] = ItemOf(read, main_base, names, w.name);
     }
     *joined = b[0x651] == 1 && b[0x653] == 0;
     return m;
@@ -116,12 +104,6 @@ std::optional<Party> ReadParty(const MemRead& read, u64 main_base, std::map<std:
         if (joined[i]) take(i);
     if (party.members.empty()) return std::nullopt;
     return party;
-}
-
-int FindGear(std::string_view id) {
-    const auto* end = std::end(kGear);
-    const auto* it = std::lower_bound(std::begin(kGear), end, id, [](const GearPin& g, std::string_view v) { return std::string_view(g.id) < v; });
-    return it != end && it->id == id ? static_cast<int>(it - std::begin(kGear)) : kSlotUnknown;
 }
 
 std::vector<int> ParseLevels(std::span<const u8> file) {
