@@ -2,7 +2,7 @@
 
 XCOM 2: War of the Chosen in the **XCOM 2 Collection**: program `0100D0B00FB74002` (the collection's game list entry is
 `0100D0B00FB74000`), update **v131072**, main build `2AA620F5ACDA9754`.
-Companion `1.3.1` for **Peanuts Native** and **Eden Duo** (`min_runtime: 25`), Android arm64 only.
+Companion `1.3.2` for **Peanuts Native** and **Eden Duo** (`min_runtime: 25`), Android arm64 only.
 
 The XCOM 2 companion is its sibling, [`XCOM2Tactical`](../XCOM2Tactical/README.md): the same module source (`dsmod-xcom2-wotc` is
 `dsmod-xcom2` built with `XCOM_TITLE_ID=0x0100D0B00FB74002`), with this package's own Command page.

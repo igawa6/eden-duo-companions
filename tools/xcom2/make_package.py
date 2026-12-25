@@ -29,7 +29,7 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-VERSION = '1.3.1'   # the release's version (the local test builds were 0.4.x)
+VERSION = '1.3.2'   # the release's version (the local test builds were 0.4.x)
 TITLES = {
     '0100D0B00FB74001': ('XCOM 2 Tactical', 'D76A84B068F61C70', 'XCOM 2'),
     '0100D0B00FB74002': ('War of the Chosen Tactical', '2AA620F5ACDA9754', 'War of the Chosen'),
@@ -254,6 +254,7 @@ def hud_button(pre, action):
 MaxSquad = 12      # the module's MaxSquad
 MaxEnemies = 24    # the module's MaxEnemies: the enemies list scrolls (montotech, 1.0.5)
 ENEMY_SCROLLS = []   # enemies() fills it
+CONTACT_SCROLLS = []   # objective_page() fills it
 SQUAD_SCROLLS = []   # squad() fills it: the tactical page's squad list region
 ABIL_SCROLLS = []    # abilities() fills it: the ability row's sideways drag (one region per layout)
 MaxAbilities = 16    # xcom_module.cpp
@@ -465,7 +466,8 @@ def abilities():
         for ready, color in ((0, DIM), (1, PALE)):
             w = label(lambda L: (sx(L) + slot(L) // 2, ny(L), slot(L), sc * 5), None, 'a{i}_name', sc, color, 'center',
                       wrap_width=min(SLOTS) - 2, max_lines=2, line_gap=4 if sc == 4 else 5)
-            one.append(dict(gate(w, 'a{i}_ready', ready, ready), need_bind='a{i}_small' if small else '!a{i}_small'))
+            one.append(dict(gate(w, 'a{i}_ready', ready, ready), need_bind='a{i}_small' if small else 'a{i}_big'))   # a{i}_big, not !a{i}_small: before the
+            # module's first values every bind is 0, and eight names flashed as dashes when a game started (montotech, 1.3.2)
     # the badge is centred on (+ts-7, +7); the number 1 px right of that, where its ink looks centred (montotech chose it, 2026-12-16)
     one += gates([img('hex_fill', lambda L: (tx(L) + ts(L) - 26, ty(L) - 12, 38, 38), GOLD),
                   label(lambda L: (tx(L) + ts(L) - 6, ty(L) - 4, 34, 20), None, 'a{i}_cd_text', 4, DARK, 'center')], 'a{i}_cd_show', 1)
@@ -1479,7 +1481,11 @@ def objective_page():
            dict(gate(img('sq_fill', hb, LOST, **SQ), 'e{i}_lost', 1, 1), need_bind='!e{i}_out'),   # the Lost: green
            W('image', lambda L: (34, py(L) + 16, 30, 30), src_bind='e{i}_head', tint=TEXT),
            label(lambda L: (80, py(L) + 21, 300, 20), None, 'e{i}_name', 4, TEXT)]
-    body += rep(row, 5, dy=(44, 48), show='e{i}_seen')   # not e{i}_show: that one is off while aiming (montotech, 0.4.6)
+    # every enemy in sight, scrolling (montotech, 1.3.2: only the first five showed, so the Lost, who come last, never did)
+    area = lambda L: (16, py(L) + 8, lw(L), ph(L) - 8 - 44)
+    CONTACT_SCROLLS[:] = scroll_regions('contacts', area, (44, 48), 'enemy_count', cols=1, show='in_mission')
+    body += scrolled(rep(row, MaxEnemies, dy=(44, 48), show='e{i}_seen'), 'contacts')   # not e{i}_show: off while aiming (montotech, 0.4.6)
+    body += [dict(w, need_bind='in_mission') for w in more_fade('contacts', area)]
     body.append(label(lambda L: (32, py(L) + ph(L) - 34, lw(L) - 40, 20), None, 'enemy_summary', 4, PALE))
     # right: the map board
     bd = lambda L: (mx(L), top(L), MAP_S, MAP_S)
@@ -1513,7 +1519,7 @@ def objective_page():
                      0))
     ws += gates(body, 'in_mission', 1)
     ws.append(gate(label(lambda L: (L.W // 2, L.H // 2, 800, 25), 'NOT IN A MISSION', None, 5, DIM, 'center'), 'in_mission', None, 0))
-    return {'id': 'objective', 'title': 'Objective', 'widgets': ws}
+    return {'id': 'objective', 'title': 'Objective', 'widgets': ws, 'scrolls': list(CONTACT_SCROLLS)}
 
 
 # ---- the HUD page: show or hide each part of the game's HUD -------------------------------------------------------------
@@ -1703,6 +1709,10 @@ def artwork(art_dir):
 
 def check(manifest, art):
     """Every picture resolves; no rect is empty; nothing small; what is on a canvas stays on it; every tap and swipe has its action"""
+    for w in manifest['pages'][0]['widgets']:   # the first page before the module's first values (all 0): a bound label would draw a dash
+        need = w.get('need_bind', '!')
+        if 'bind_text' in w and need[0] == '!' and ('hide_bind' not in w or w.get('keep_min', -1) <= 0 <= w.get('keep_max', 0)):
+            raise SystemExit(f"{w['bind_text']} would show before the module's first values")
     for page in manifest['pages']:
         for w in page['widgets']:   # 0.4.12's head taps named an action the manifest lacked: the runtime dropped every one
             for k, v in w.items():   # every gesture, not taps only (1.0.0's ability row swipes named actions the manifest lacked)

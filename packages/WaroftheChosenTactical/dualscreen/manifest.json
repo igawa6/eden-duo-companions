@@ -756,6 +756,44 @@
    "b": 8
   },
   {
+   "name": "contacts_d_left",
+   "terms": [
+    [
+     "@scroll_max:contacts_d",
+     1
+    ],
+    [
+     "@scroll:contacts_d",
+     -1
+    ]
+   ]
+  },
+  {
+   "name": "contacts_d_more",
+   "cmp": "gt",
+   "a": "contacts_d_left",
+   "b": 8
+  },
+  {
+   "name": "contacts_t_left",
+   "terms": [
+    [
+     "@scroll_max:contacts_t",
+     1
+    ],
+    [
+     "@scroll:contacts_t",
+     -1
+    ]
+   ]
+  },
+  {
+   "name": "contacts_t_more",
+   "cmp": "gt",
+   "a": "contacts_t_left",
+   "b": 8
+  },
+  {
    "name": "armory_d_left",
    "terms": [
     [
@@ -11306,7 +11344,7 @@
      "hide_bind": "a{i}_ready",
      "keep_min": 0,
      "keep_max": 0,
-     "need_bind": "!a{i}_small",
+     "need_bind": "a{i}_big",
      "repeat": 16,
      "repeat_dx": 132,
      "x_bind": "abil_x_d",
@@ -11337,7 +11375,7 @@
      "hide_bind": "a{i}_ready",
      "keep_min": 0,
      "keep_max": 0,
-     "need_bind": "!a{i}_small",
+     "need_bind": "a{i}_big",
      "repeat": 16,
      "repeat_dx": 128,
      "x_bind": "abil_x_t",
@@ -11368,7 +11406,7 @@
      "hide_bind": "a{i}_ready",
      "keep_min": 1,
      "keep_max": 1,
-     "need_bind": "!a{i}_small",
+     "need_bind": "a{i}_big",
      "repeat": 16,
      "repeat_dx": 132,
      "x_bind": "abil_x_d",
@@ -11399,7 +11437,7 @@
      "hide_bind": "a{i}_ready",
      "keep_min": 1,
      "keep_max": 1,
-     "need_bind": "!a{i}_small",
+     "need_bind": "a{i}_big",
      "repeat": 16,
      "repeat_dx": 128,
      "x_bind": "abil_x_t",
@@ -27907,10 +27945,11 @@
      ],
      "tint": "#FFE0393F",
      "need_bind": "!e{i}_out",
-     "repeat": 5,
+     "repeat": 24,
      "hide_bind": "e{i}_seen",
      "keep_min": 1,
-     "repeat_dy": 44
+     "repeat_dy": 44,
+     "scroll": "contacts_d"
     },
     {
      "type": "image",
@@ -27936,10 +27975,11 @@
      ],
      "tint": "#FFE0393F",
      "need_bind": "!e{i}_out",
-     "repeat": 5,
+     "repeat": 24,
      "hide_bind": "e{i}_seen",
      "keep_min": 1,
-     "repeat_dy": 48
+     "repeat_dy": 48,
+     "scroll": "contacts_t"
     },
     {
      "type": "image",
@@ -27965,10 +28005,11 @@
      ],
      "tint": "#FF5C686D",
      "need_bind": "e{i}_out",
-     "repeat": 5,
+     "repeat": 24,
      "hide_bind": "e{i}_seen",
      "keep_min": 1,
-     "repeat_dy": 44
+     "repeat_dy": 44,
+     "scroll": "contacts_d"
     },
     {
      "type": "image",
@@ -27994,10 +28035,11 @@
      ],
      "tint": "#FF5C686D",
      "need_bind": "e{i}_out",
-     "repeat": 5,
+     "repeat": 24,
      "hide_bind": "e{i}_seen",
      "keep_min": 1,
-     "repeat_dy": 48
+     "repeat_dy": 48,
+     "scroll": "contacts_t"
     },
     {
      "type": "image",
@@ -28026,8 +28068,9 @@
      "keep_min": 1,
      "keep_max": 1,
      "need_bind": "!e{i}_out",
-     "repeat": 5,
-     "repeat_dy": 44
+     "repeat": 24,
+     "repeat_dy": 44,
+     "scroll": "contacts_d"
     },
     {
      "type": "image",
@@ -28056,8 +28099,9 @@
      "keep_min": 1,
      "keep_max": 1,
      "need_bind": "!e{i}_out",
-     "repeat": 5,
-     "repeat_dy": 48
+     "repeat": 24,
+     "repeat_dy": 48,
+     "scroll": "contacts_t"
     },
     {
      "type": "image",
@@ -28075,10 +28119,11 @@
      ],
      "src_bind": "e{i}_head",
      "tint": "#FFE8F6F8",
-     "repeat": 5,
+     "repeat": 24,
      "hide_bind": "e{i}_seen",
      "keep_min": 1,
-     "repeat_dy": 44
+     "repeat_dy": 44,
+     "scroll": "contacts_d"
     },
     {
      "type": "image",
@@ -28096,10 +28141,11 @@
      ],
      "src_bind": "e{i}_head",
      "tint": "#FFE8F6F8",
-     "repeat": 5,
+     "repeat": 24,
      "hide_bind": "e{i}_seen",
      "keep_min": 1,
-     "repeat_dy": 48
+     "repeat_dy": 48,
+     "scroll": "contacts_t"
     },
     {
      "type": "label",
@@ -28119,10 +28165,11 @@
      "color": "#FFE8F6F8",
      "align": "left",
      "bind_text": "e{i}_name",
-     "repeat": 5,
+     "repeat": 24,
      "hide_bind": "e{i}_seen",
      "keep_min": 1,
-     "repeat_dy": 44
+     "repeat_dy": 44,
+     "scroll": "contacts_d"
     },
     {
      "type": "label",
@@ -28142,10 +28189,91 @@
      "color": "#FFE8F6F8",
      "align": "left",
      "bind_text": "e{i}_name",
-     "repeat": 5,
+     "repeat": 24,
      "hide_bind": "e{i}_seen",
      "keep_min": 1,
-     "repeat_dy": 48
+     "repeat_dy": 48,
+     "scroll": "contacts_t"
+    },
+    {
+     "type": "image",
+     "rect": [
+      16,
+      840,
+      548,
+      64
+     ],
+     "rect_alt": [
+      -8000,
+      -8000,
+      548,
+      64
+     ],
+     "src": "file:img/grad_v.png",
+     "tint": "#F0061116",
+     "hide_bind": "contacts_d_more",
+     "keep_min": 1,
+     "need_bind": "in_mission"
+    },
+    {
+     "type": "image",
+     "rect": [
+      16,
+      901,
+      548,
+      3
+     ],
+     "rect_alt": [
+      -8000,
+      -8000,
+      548,
+      3
+     ],
+     "src": "file:img/grad_h_mid.png",
+     "tint": "#905ED3E6",
+     "hide_bind": "contacts_d_more",
+     "keep_min": 1,
+     "need_bind": "in_mission"
+    },
+    {
+     "type": "image",
+     "rect": [
+      -8000,
+      -8000,
+      508,
+      64
+     ],
+     "rect_alt": [
+      16,
+      960,
+      508,
+      64
+     ],
+     "src": "file:img/grad_v.png",
+     "tint": "#F0061116",
+     "hide_bind": "contacts_t_more",
+     "keep_min": 1,
+     "need_bind": "in_mission"
+    },
+    {
+     "type": "image",
+     "rect": [
+      -8000,
+      -8000,
+      508,
+      3
+     ],
+     "rect_alt": [
+      16,
+      1021,
+      508,
+      3
+     ],
+     "src": "file:img/grad_h_mid.png",
+     "tint": "#905ED3E6",
+     "hide_bind": "contacts_t_more",
+     "keep_min": 1,
+     "need_bind": "in_mission"
     },
     {
      "type": "label",
@@ -28618,6 +28746,54 @@
      "text": "NOT IN A MISSION",
      "hide_bind": "in_mission",
      "keep_max": 0
+    }
+   ],
+   "scrolls": [
+    {
+     "cols": 1,
+     "count_bind": "enemy_count",
+     "show_bind": "in_mission",
+     "bar": "#A05ED3E6",
+     "bar_track": "#30102A33",
+     "bar_w": 4,
+     "pad": 6,
+     "id": "contacts_d",
+     "rect": [
+      16,
+      388,
+      560,
+      516
+     ],
+     "rect_alt": [
+      -8000,
+      -8000,
+      520,
+      604
+     ],
+     "row_h": 44
+    },
+    {
+     "cols": 1,
+     "count_bind": "enemy_count",
+     "show_bind": "in_mission",
+     "bar": "#A05ED3E6",
+     "bar_track": "#30102A33",
+     "bar_w": 4,
+     "pad": 6,
+     "id": "contacts_t",
+     "rect": [
+      -8000,
+      -8000,
+      560,
+      516
+     ],
+     "rect_alt": [
+      16,
+      420,
+      520,
+      604
+     ],
+     "row_h": 48
     }
    ]
   },

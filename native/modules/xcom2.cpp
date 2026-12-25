@@ -3809,7 +3809,9 @@ struct Reader {
             }
             const Ability& a = s.abilities[size_t(k)];
             text(p + "name", a.name);
-            i64(p + "small", !g_font.Fits(a.name, 4, AbilityNameWidth, 2));   // the name at the smaller size: no word breaks
+            const bool fits = g_font.Fits(a.name, 4, AbilityNameWidth, 2);
+            i64(p + "small", !fits);   // the name at the smaller size: no word breaks
+            i64(p + "big", fits);      // its own bind: 0 until published, so no name shows before the first values (montotech, 1.3.2)
             text(p + "icon", a.icon);
             i64(p + "ready", a.ready);
             i64(p + "tint", a.ready ? a.tint : 0);   // greyed out when it cannot be used, else the game's colour for it
