@@ -7,9 +7,8 @@
 #include "dq11_ui.h"
 
 namespace dq11 {
-namespace {
 
-void Utf8(std::string& s, u32 c) {
+void AddUtf8(std::string& s, u32 c) {
     if (c < 0x80) {
         s += static_cast<char>(c);
     } else if (c < 0x800) {
@@ -21,8 +20,6 @@ void Utf8(std::string& s, u32 c) {
         s += static_cast<char>(0x80 | (c & 63));
     }
 }
-
-} // namespace
 
 std::vector<Pin> PagePins(int picture, int camera) {
     std::vector<Pin> out;
@@ -55,7 +52,7 @@ std::string ItemName(std::span<const u8> text, u32 at) {
         if (c < 0x20 || (c >= 0xD800 && c < 0xE000)) return {};
         if (first && ((c >= 'a' && c <= 'z') || (c >= 0xE0 && c <= 0xFE && c != 0xF7))) c -= 0x20;
         first = false;
-        Utf8(s, c);
+        AddUtf8(s, c);
     }
     return s;
 }

@@ -12,7 +12,7 @@ A bottom-screen map for DRAGON QUEST XI S, made by mrsnicoleahall. The black map
 
 ## What the bottom screen shows
 
-Four pages, Map, Party, Items and Recipes, with their names at the foot of the screen; the game's own pointer marks the open one.
+Five pages, Map, Party, Items, Recipes and Quests, with their names at the foot of the screen; the game's own pointer marks the open one.
 
 - The game's own map picture of the area the hero is in (the same picture its minimap and area map use), with the game's own
   arrow where he stands, pointing the way he faces, and the name the game writes on
@@ -42,6 +42,10 @@ Four pages, Map, Party, Items and Recipes, with their names at the foot of the s
 - The Recipes page: the forging recipes learned so far, as weapons, armour and accessories; a red tick marks those there are materials
   for. A tap shows what a recipe takes, against what the party has, and what the piece adds. Recipes not learned yet are not shown. Its last heading, Mini
   Medals, has the rewards received and the next one, once the party has the book the medals are stamped in.
+- The Quests page: the side quests under way (those ready to hand in first), those that can be had in places the hero has been to, and
+  those finished; the story's present hint stands first among those under way. A tap shows what the game says of a quest at that point, its
+  reward and where it was given. "Show on the map" opens that place's map with the one who gave it pointed out, whether or not the
+  Quests switch is on. Quests that cannot be had yet are not shown.
 - The lists, the pages and the card are drawn with the game's own menu window, icons and font.
 - When he walks into another area, that area's picture. Pinch to zoom, drag to move.
 - Before a save is loaded the page is empty; on loading screens the last picture stays up.
@@ -86,6 +90,9 @@ It only reads the game. Nothing is written to it or to your save.
 - **The quests** (in the same table): the 60 side quests' givers, from the levels. How far each quest is comes from the save flags
   (`/Quest/Progress_Q_010`: 2 open, 3 accepted, 9 achieved, 10 finished; `/Quest/IsValid_Q_010`: whether it can be had), their
   names from the player's own `DT_TextPackUI`.
+- **The Quests page** (`dq11_quests.cpp`; `dq11_quests.inc`: numbers only) goes by the same flags, once a second while it is open. What the
+  game says of a quest is read from the same file of the player's, where the table has the offset of each of its four texts; eight quests have none of
+  their own for "ready to hand in" and keep the one before. The rewards' item numbers come from the game's item tables.
 - **Other areas' maps** (`dq11_browse.cpp`; `dq11_browse.inc`: numbers and ids). Which places were visited, which Zoom points can be
   used and how far the story is are save flags too. The game has not loaded those areas, so what is marked there goes by the
   part of the story each level's name gives, and by what was collected.
@@ -129,7 +136,7 @@ On the same device, 25 December 2026, in Cobblestone and Cobblestone Tor:
 - The places against the levels the game had loaded in Cobblestone: its church and its item shop, and no others.
 - Two open quests in Heliodor against the dots on the game's own minimap, one of them turning into the scroll once accepted, and the story goal: its hint and its sign on the way out to
   the castle, which moved on with the story.
-- The list of places, the Party page for the hero alone, and the Items page's list, names and descriptions.
+- The list of places, the Party page for the hero alone, the Items page's list, names and descriptions, and the Quests page.
 
 ## Not checked yet
 
@@ -138,6 +145,7 @@ On the same device, 25 December 2026, in Cobblestone and Cobblestone Tor:
 - On the Items page: recipe books, and what members other than the hero carry.
 - The Recipes page on the device with recipes in it: none is learned at this point of act 1. The game's table was read from a copy of the running game's
   memory, with a made-up list of what is learned. The mini medals were not seen in the game yet either.
+- Most quests: act 1 has few yet. The module was run on a computer with made-up progress, all 60 at each of their four stages.
 - The world map and its Zoom points, on the device. Quests ready to hand in (state 9) were not seen yet.
 - The marks on a map the hero is not on are worked out, not seen: a few may belong to another step of the story.
 - The story goal past Heliodor. A way the story has closed for a while may be suggested; only Heliodor's front gate is known to be shut in act 1.

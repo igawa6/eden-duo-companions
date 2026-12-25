@@ -65,6 +65,7 @@ struct Pin {
 /// The pickups on a picture as seen by one of its cameras, in table order; none for camera -1.
 std::vector<Pin> PagePins(int picture, int camera);
 
+void AddUtf8(std::string& s, u32 character);
 /// The name at `at` in a decoded text table (an FString), as UTF-8 with its first letter a capital; empty if malformed.
 std::string ItemName(std::span<const u8> text, u32 at);
 

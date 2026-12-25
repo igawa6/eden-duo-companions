@@ -30,6 +30,7 @@
 #include "dq11_maps.h"
 #include "dq11_party.h"
 #include "dq11_pickups.h"
+#include "dq11_quests.h"
 #include "dq11_recipes.h"
 #include "dq11_ui.h"
 #include "dq11_world.h"
@@ -65,6 +66,8 @@ struct Kept {
         for (const auto& [name, v] : numbers) h->publish_i64(h->userdata, name.c_str(), v);
     }
 };
+
+constexpr int StoryLine = -2; ///< a line of the quests' page: the story itself
 
 struct Companion {
     int picture = -1;  ///< the picture last published as map.src (kept through loading screens)
@@ -124,6 +127,16 @@ struct Companion {
     int craft_kind = 0;                      ///< CraftKind
     std::array<int, 4> craft_line{};
     Kept recipes_kept;
+    // The quests:
+    bool quests_page = false;
+    std::uint64_t quests_at = 0, quests_until = 0; ///< as for the items
+    int quest_kind = 0;                      ///< dq11::QuestList
+    std::array<int, dq11::kQuestLists> quest_chosen{StoryLine, -1, -1}; ///< the chosen one of each: into dq11::kQuests
+    std::vector<int> quest_lines;            ///< the list as last published: into dq11::kQuests, or StoryLine
+    dq11::QuestGiver giver;                  ///< where to find who gave the chosen one
+    Kept quests_kept;
+    int asked = -1;                          ///< the pickup shown because its quest's page asked for it, its switch on or not
+    std::uint64_t to_map_until = 0;          ///< the map's page is asked for until then
     // Shared with LoadImage, which runs on the host's own threads:
     std::mutex mu;
     std::shared_ptr<const std::vector<dq11::u8>> text;   ///< the item names, once read
@@ -524,13 +537,125 @@ void PublishRecipes(Companion& c, const EdenDsmodHostApi* h, const dq11::MemRead
     out.Publish(h);
 }
 
+/// The quests under way, to be had and finished, by the save's own record, and the chosen one at length. The story's present hint
+/// stands first among those under way.
+void PublishQuests(Companion& c, const EdenDsmodHostApi* h, const dq11::MemRead& read) {
+    if (!h->publish_i64) return;
+    const auto now = NowMs();
+    h->publish_i64(h->userdata, "dq.to_map", now < c.to_map_until);
+    if (c.quests_page) c.quests_until = now + 400;
+    if (now > c.quests_until) return;
+    if (!c.quests_page || (c.quests_at != 0 && now - c.quests_at < 1000)) {
+        c.quests_kept.Publish(h);
+        return;
+    }
+    c.quests_at = now;
+    if (auto p = dq11::ReadProgress(read, h->main_base, c.names, c.progress_index)) c.progress = std::move(p);
+    std::shared_ptr<const std::vector<dq11::u8>> quest_words, titles;
+    std::shared_ptr<const std::vector<std::string>> hints;
+    {
+        const std::lock_guard lock(c.mu);
+        quest_words = c.quest_names, titles = c.titles, hints = c.goal_texts;
+    }
+    const auto items = Words(c);
+    const auto words = quest_words ? std::span<const dq11::u8>(*quest_words) : std::span<const dq11::u8>();
+    auto& out = c.quests_kept = {};
+    out.numbers["dq.quests_shown"] = !c.quests.empty();
+    out.numbers["dq.q_kind"] = c.quest_kind;
+    for (int k = 0; k < dq11::kQuestLists; ++k) {
+        out.numbers["dq.q_on" + std::to_string(k)] = k == c.quest_kind;
+        out.numbers["dq.q_off" + std::to_string(k)] = k != c.quest_kind;
+    }
+    c.giver = {};
+    c.quest_lines.clear();
+    if (!c.quests.empty()) {
+        // the copy of the giver's area for the present part of the story, or the area itself; only where he has been
+        const auto areas = [&](int quest) {
+            std::vector<int> all;
+            if (!c.progress) return all;
+            const int own = dq11::kQuestInfo[quest].area;
+            for (const int a : {dq11::PresentCopy(dq11::kAreas[own].base >= 0 ? dq11::kAreas[own].base : own, *c.progress, false), own})
+                if (a >= 0 && std::find(all.begin(), all.end(), a) == all.end() && !dq11::AreaMaps(a, *c.progress, false).empty()) all.push_back(a);
+            return all;
+        };
+        std::vector<bool> known;
+        for (int i = 0; i < static_cast<int>(std::size(dq11::kQuests)); ++i) known.push_back(!areas(i).empty());
+        const std::string hint = hints && c.goal >= 0 ? (*hints)[static_cast<std::size_t>(c.goal)] : "";
+        if (c.quest_kind == dq11::kUnderWay && !hint.empty()) c.quest_lines.push_back(StoryLine);
+        for (const int q : dq11::ListQuests(c.quests, static_cast<dq11::QuestList>(c.quest_kind), known)) c.quest_lines.push_back(q);
+        const auto state = [&](int q) { return c.quests[static_cast<std::size_t>(q)]; };
+        const auto name = [&](int q) {
+            const auto s = q == StoryLine ? std::string("Main story") : dq11::ItemName(words, dq11::kQuests[q].name_at);
+            return s.empty() ? std::string("?") : s;
+        };
+        const auto picture = [&](int q) {
+            return UiKey + std::string(q == StoryLine ? "goal" : state(q) >= dq11::kQuestDone ? "grey-scroll" : state(q) > dq11::kQuestOpen && state(q) < dq11::kQuestAchieved ? "scroll" : "quest");
+        };
+        const int count = static_cast<int>(c.quest_lines.size());
+        out.numbers["dq.q_count"] = count;
+        out.numbers["dq.q_empty"] = count == 0;
+        out.numbers["dq.q_any"] = count > 0;
+        if (count == 0) {
+            constexpr std::pair<const char*, const char*> Nothing[]{{"No quests under way", "Accept one and it is listed here"},
+                {"No quests to take up in the places you have been", "People with a purple sign above them have one"}, {"No quests finished yet", "Those you hand in are kept here"}};
+            out.texts["dq.q_nothing"] = Nothing[c.quest_kind].first, out.texts["dq.q_how"] = Nothing[c.quest_kind].second;
+        }
+        int& chosen = c.quest_chosen[static_cast<std::size_t>(c.quest_kind)];
+        if (count > 0 && std::find(c.quest_lines.begin(), c.quest_lines.end(), chosen) == c.quest_lines.end()) chosen = c.quest_lines[0];
+        for (int i = 0; i < count; ++i) {
+            const int q = c.quest_lines[static_cast<std::size_t>(i)];
+            const std::string at = "dq.q" + std::to_string(i);
+            out.texts[at + ".src"] = picture(q);
+            out.texts[at + ".name"] = name(q);
+            if (q == chosen) out.numbers[at + ".on"] = 1;
+        }
+        if (count > 0) {
+            out.texts["dq.q.src"] = picture(chosen);
+            out.texts["dq.q.name"] = name(chosen);
+            out.texts["dq.q.where"] = chosen == StoryLine ? "Where to go next" : dq11::QuestStateName(state(chosen));
+            out.texts["dq.q.about"] = hint;
+        }
+        if (count > 0 && chosen != StoryLine) {
+            const auto& info = dq11::kQuestInfo[chosen];
+            std::string hero = "the hero";
+            if (c.party)
+                for (const auto& m : c.party->members)
+                    if (m.who == 0) hero = m.name;
+            out.texts["dq.q.about"] = dq11::QuestAbout(words, chosen, state(chosen), hero);
+            out.numbers["dq.q.quest"] = 1;
+            int pays = 0;
+            for (const auto& p : info.pays) {
+                if (p.item < 0) continue;
+                const std::string at = "dq.q.n" + std::to_string(pays++);
+                out.texts[at + ".src"] = ItemPicture(p.item);
+                out.texts[at + ".name"] = ItemWord(items.get(), p.item);
+                out.texts[at + ".count"] = p.count > 1 ? "x" + std::to_string(p.count) : "";
+            }
+            out.numbers["dq.q.pays"] = pays;
+            if (info.words_at) out.texts["dq.q.words"] = dq11::QuestText(words, info.words_at, hero);
+            const auto where = areas(chosen);
+            if (titles) out.texts["dq.q.area"] = dq11::AreaName(*titles, where.empty() ? info.area : where[0]);
+            if (state(chosen) < dq11::kQuestDone)
+                for (const int a : where) {
+                    auto marks = InHisWorld(c, a) ? c.marks : dq11::MarksElsewhere(a, c.progress->story, c.flagged);
+                    dq11::MarkQuests(marks, c.quests);
+                    c.giver = dq11::FindGiver(chosen, a, marks, dq11::AreaMaps(a, *c.progress, false));
+                    if (c.giver.pickup >= 0) break;
+                }
+            out.numbers["dq.q.map"] = c.giver.pickup >= 0;
+        }
+    }
+    out.Publish(h);
+}
+
 /// The page's pickups: a marker for each of the kinds switched on, the count of every kind, and the tapped one's card.
 void PublishPins(Companion& c, const EdenDsmodHostApi* h, int picture, int camera, const std::vector<dq11::Mark>& marks) {
     if (!h->publish_f64 || !h->publish_i64) return;
+    if (c.card != c.asked) c.asked = -1;
     if (picture != c.pins_picture || camera != c.pins_camera) {
         c.pins = dq11::PagePins(picture, camera);
         c.pins_picture = picture, c.pins_camera = camera;
-        c.card = -1;
+        c.card = c.asked;
     }
     bool on[dq11::kKinds]{};
     int count[dq11::kKinds]{};
@@ -558,7 +683,7 @@ void PublishPins(Companion& c, const EdenDsmodHostApi* h, int picture, int camer
     };
     const auto put = [&](const dq11::Pin& pin, bool grey) {
         const int kind = dq11::kPickups[pin.pickup].kind;
-        if (!on[kind] || (grey && hide)) return;
+        if (pin.pickup != c.asked && (!on[kind] || (grey && hide))) return;
         const std::string at = "dq.pin" + std::to_string(c.slots.size());
         h->publish_f64(h->userdata, (at + ".x").c_str(), pin.x);
         h->publish_f64(h->userdata, (at + ".y").c_str(), pin.y);
@@ -685,7 +810,10 @@ void Sample(void* p, const EdenDsmodHostApi* h) {
         if (items != c.items_page) c.items_page = items, c.items_at = 0;
         const bool recipes = page && std::strcmp(page, "recipes") == 0;
         if (recipes != c.recipes_page) c.recipes_page = recipes, c.recipes_at = 0;
-        if (party || items || recipes) c.filter_open = c.maps_open = false;
+        const bool quests = page && std::strcmp(page, "quests") == 0;
+        if (quests != c.quests_page) c.quests_page = quests, c.quests_at = 0;
+        if (page && std::strcmp(page, "map") == 0) c.to_map_until = 0;
+        if (party || items || recipes || quests) c.filter_open = c.maps_open = false;
         std::string why;
         const auto hero = dq11::ReadHero(read, h->main_base, &why);
         const auto view = hero ? dq11::PlaceHero(*hero) : std::nullopt;
@@ -706,6 +834,7 @@ void Sample(void* p, const EdenDsmodHostApi* h) {
         PublishParty(c, h, read);
         PublishItems(c, h, read);
         PublishRecipes(c, h, read);
+        PublishQuests(c, h, read);
         // what is shown: the hero's map, kept through loading screens, or the one looked at
         const int other = c.browse >= 0 ? c.browse_maps[static_cast<std::size_t>(c.browse_at)] : -1;
         const int picture = other >= 0 ? static_cast<int>(dq11::kRows[other].picture) : c.picture;
@@ -763,7 +892,8 @@ void Configure(void*, const EdenDsmodHostExtensions*) {}
 /// list of maps opened or closed; "area" <line of it>: that area's map; "step" <1 or -1>: its next or last map; "back": the hero's.
 /// "filter": the list of the icons' switches opened or closed; "member" <line of the party>, "item" <line of the
 /// items>: that one at length; "kind" <0..4>: that kind of items; "craft" <line of the recipes>,
-/// "craft_kind" <0..3>: the same on the recipes' page.
+/// "craft_kind" <0..3>: the same on the recipes' page, "quest" and "quest_kind" <0..2> on the quests'; "giver": who gave the chosen
+/// quest, on the map's page.
 EdenDsmodBool OnAction(void* p, const char* action, std::int64_t arg) {
     if (!p || !action) return EDEN_DSMOD_FALSE;
     auto& c = *static_cast<Companion*>(p);
@@ -810,6 +940,32 @@ EdenDsmodBool OnAction(void* p, const char* action, std::int64_t arg) {
         if (!c.crafts || arg < 0 || arg >= kRecipeLines) return EDEN_DSMOD_FALSE;
         c.craft_line[static_cast<std::size_t>(c.craft_kind)] = static_cast<int>(arg);
         c.recipes_at = 0;
+        return EDEN_DSMOD_TRUE;
+    }
+    if (std::strcmp(action, "quest_kind") == 0) {
+        if (arg < 0 || arg >= dq11::kQuestLists) return EDEN_DSMOD_FALSE;
+        c.quest_kind = static_cast<int>(arg);
+        c.quests_at = 0;
+        return EDEN_DSMOD_TRUE;
+    }
+    if (std::strcmp(action, "quest") == 0) {
+        if (arg < 0 || arg >= static_cast<std::int64_t>(c.quest_lines.size())) return EDEN_DSMOD_FALSE;
+        c.quest_chosen[static_cast<std::size_t>(c.quest_kind)] = c.quest_lines[static_cast<std::size_t>(arg)];
+        c.quests_at = 0;
+        return EDEN_DSMOD_TRUE;
+    }
+    if (std::strcmp(action, "giver") == 0) {
+        const auto giver = c.giver;
+        if (giver.pickup < 0) return EDEN_DSMOD_FALSE;
+        if (InHisWorld(c, giver.area) && giver.picture == c.picture) {
+            c.browse = -1;
+        } else {
+            if (!Browse(c, &c.host, giver.area)) return EDEN_DSMOD_FALSE;
+            for (std::size_t i = 0; i < c.browse_maps.size(); ++i)
+                if (static_cast<int>(dq11::kRows[c.browse_maps[i]].picture) == giver.picture) c.browse_at = static_cast<int>(i);
+        }
+        c.card = c.asked = giver.pickup;
+        c.to_map_until = NowMs() + 1000;
         return EDEN_DSMOD_TRUE;
     }
     if (std::strcmp(action, "back") == 0) {

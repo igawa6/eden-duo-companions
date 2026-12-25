@@ -13,13 +13,15 @@ RED = "#FFE07A6A"  # too few
 FAINT = "#5AFFFFFF"  # tint of a picture that is off
 FOOT = 992  # the tabs are under this
 MAP = [0, 0, W, FOOT]
-PAGES = [("map", "Map"), ("party", "Party"), ("items", "Items"), ("recipes", "Recipes")]
+PAGES = [("map", "Map"), ("party", "Party"), ("items", "Items"), ("recipes", "Recipes"), ("quests", "Quests")]
 MAX_PINS = 96  # dq11_pickups.h kMaxPins
 CARD_ROWS = 3  # dq11_pickups.h kCardRows
 ITEM_KINDS = [("Items", 65), ("Equipment", 132), ("Materials", 113), ("Key Items", 120), ("Recipe Books", 165)]  # dq11_items.h ItemKind; the words' widths
 MAX_ITEMS = 400  # the module's kItemLines
 RECIPE_KINDS = [("Weapons", 108), ("Armour", 96), ("Accessories", 144), ("Mini Medals", 150)]  # the module's CraftKind; the words' widths
 MAX_RECIPES = 260  # the module's kRecipeLines
+QUEST_KINDS = [("Under way", 131), ("Available", 111), ("Finished", 103)]  # dq11_quests.h QuestList; the words' widths
+MAX_QUESTS = 61  # dq11_pickups.inc kQuests and the story
 MEMBERS = 8  # dq11_party.h kMembers
 STATS = [[("Attack", 9), ("Defence", 10), ("Strength", 0), ("Resilience", 1), ("Agility", 2)],  # dq11_party.h Value
          [("Deftness", 3), ("Charm", 4), ("Magical Might", 5), ("Magical Mending", 6), ("Skill Points", None)]]
@@ -91,6 +93,9 @@ def main():
                **{f"kind{k}": {"kind": "module", "action": "kind", "argument": k} for k in range(len(ITEM_KINDS))},
                "craft": {"kind": "module", "action": "craft", "argument": "$payload"},
                **{f"craft_kind{k}": {"kind": "module", "action": "craft_kind", "argument": k} for k in range(len(RECIPE_KINDS))},
+               "quest": {"kind": "module", "action": "quest", "argument": "$payload"},
+               **{f"quest_kind{k}": {"kind": "module", "action": "quest_kind", "argument": k} for k in range(len(QUEST_KINDS))},
+               "giver": {"kind": "module", "action": "giver", "argument": 0},  # (then the module's dq.to_map opens the map's page)
                "back": {"kind": "module", "action": "back", "argument": 0},
                "unvisited": {"kind": "flag", "flag": "dq.show_unvisited"}}
     widgets = [{"type": "map", "id": "dq_map", "rect": MAP, "area": "dq", "area_label": False, "bg": BLACK,
@@ -241,8 +246,9 @@ def main():
     party += tabs("party")
 
     # The items' page: the kinds along the top, the chosen kind's list at the left, the chosen item at length at the right.
-    def things(page, key, wait, kinds, most, tapped, empty, end, detail):
-        """A page of things: headings, a list, and the chosen one: `end` is what closes a line of the list, `detail` what stands under its name."""
+    def things(page, key, wait, kinds, most, tapped, empty, end, detail, sign=False):
+        """A page of things: headings, a list, and the chosen one: `end` is what closes a line of the list, `detail` what stands under its name;
+        `sign`: its picture is only a small sign."""
         shown, any_ = f"dq.{page}_shown", f"dq.{key}_any"
         out = [*window([PX, PY, PW, PH]), label(W // 2, FOOT // 2, 4, DIM, text=wait, align="center", need_bind="!" + shown)]
         gap = (PW - 48 - sum(w + 44 for _, w in kinds)) // len(kinds)
@@ -261,14 +267,15 @@ def main():
         out += [ui("line", [PX + 28, PY + 66, PW - 56, 20]), *empty,
                 {"type": "rect", "rect": [x, y + 2, IW - 14, IR - 4], "bg": "#38D9B98C", "color": 0, "frame": 0, **each, "need_bind": f"dq.{key}{{i}}.on"},
                 {"type": "image", "rect": [x + 10, y + 7, 52, 52], "src_bind": f"dq.{key}{{i}}.src", **each},
-                label(x + 78, y + 23, 4, WHITE, bind_text=f"dq.{key}{{i}}.name", wrap_width=IW - 78 - 14 - 130, max_lines=1, **each),
+                label(x + 78, y + 23, 4, WHITE, bind_text=f"dq.{key}{{i}}.name", wrap_width=IW - 78 - 14 - (10 if sign else 130), max_lines=1, **each),
                 *end(x, y, IW, each),
                 tap([x, y, IW - 14, IR], tapped[1], None, payload="{i}", haptic="light", **each)]
         x, w = PX + 24 + IW + 32, PW - 24 - IW - 32 - 32
-        out += [{"type": "image", "rect": [x + w // 2 - 80, y + 6, 160, 160], "src_bind": f"dq.{key}.src", "need_bind": any_},
-                label(x + w // 2, y + 192, 5, WHITE, bind_text=f"dq.{key}.name", align="center", wrap_width=w, max_lines=2, need_bind=any_),
-                label(x + w // 2, y + 268, 4, TAN, bind_text=f"dq.{key}.where", align="center", wrap_width=w, max_lines=1, need_bind=any_),
-                ui("line", [x, y + 298, w, 20], need_bind=any_), *detail(x, y, w, any_), *tabs(page)]
+        size, up = (72, 100) if sign else (160, 0)
+        out += [{"type": "image", "rect": [x + (w - size) // 2, y + 6, size, size], "src_bind": f"dq.{key}.src", "need_bind": any_},
+                label(x + w // 2, y + 192 - up, 5, WHITE, bind_text=f"dq.{key}.name", align="center", wrap_width=w, max_lines=2, need_bind=any_),
+                label(x + w // 2, y + 268 - up, 4, TAN, bind_text=f"dq.{key}.where", align="center", wrap_width=w, max_lines=1, need_bind=any_),
+                ui("line", [x, y + 298 - up, w, 20], need_bind=any_), *detail(x, y, w, any_), *tabs(page)]
         return out, [{"id": f"dq.{page}", "rect": view, "count_bind": f"dq.{key}_count", "row_h": IR, "show_bind": shown, "reset_bind": f"dq.{key}_kind",
                       "bar": "#FFD9B98C", "bar_track": "#30FFFFFF", "bar_w": 6}]
 
@@ -297,6 +304,28 @@ def main():
         [label(W // 2, FOOT // 2 - 24, 4, TAN, bind_text="dq.r_nothing", align="center", need_bind="dq.r_empty"),
          label(W // 2, FOOT // 2 + 16, 4, DIM, bind_text="dq.r_how", align="center", need_bind="dq.r_empty")],
         lambda x, y, w, each: [{"type": "image", "rect": [x + w - 14 - 58, y + 10, 46, 46], "src_bind": "dq.r{i}.tick", **each}], needs)
+
+    def quest(x, y, w, gate):
+        """The game's words for how far it is, what it pays, and who gave it."""
+        its, pays = "dq.q.quest", {"repeat": 2, "repeat_bind": "dq.q.pays", "repeat_dy": 54, "need_bind": gate}
+        bx, by, bw = x + (w - 296) // 2, y + 794, 296
+        return [label(x, y + 232, 4, WHITE, bind_text="dq.q.about", wrap_width=w, max_lines=10, need_bind=gate),
+                ui("line", [x, y + 562, w, 20], need_bind=its), label(x, y + 594, 4, TAN, text="Reward", need_bind=its),
+                {"type": "image", "rect": [x, y + 624, 48, 48], "src_bind": "dq.q.n{i}.src", **pays},
+                label(x + 62, y + 638, 4, WHITE, bind_text="dq.q.n{i}.name", wrap_width=w - 62 - 70, max_lines=1, **pays),
+                label(x + w, y + 638, 4, WHITE, bind_text="dq.q.n{i}.count", align="right", **pays),
+                label(x, y + 632, 4, WHITE, bind_text="dq.q.words", wrap_width=w, max_lines=2, need_bind=its),
+                label(x, y + 750, 4, TAN, text="Given in", need_bind=its),
+                label(x + w, y + 750, 4, WHITE, bind_text="dq.q.area", align="right", wrap_width=w - 120, max_lines=1, need_bind=its),
+                ui("frame", [bx, by, bw, 60], fill="slice", slice=[28, 28, 28, 28], need_bind="dq.q.map"),
+                ui("village", [bx + 14, by + 11, 38, 38], need_bind="dq.q.map"), label(bx + 64, by + 20, 4, WHITE, text="Show on the map", need_bind="dq.q.map"),
+                tap([bx - 20, by - 10, bw + 40, 80], "giver", "dq.q.map", haptic="light")]
+
+    quests, quest_scrolls = things(
+        "quests", "q", "Load a save to see the quests", QUEST_KINDS, MAX_QUESTS, ("quest_kind", "quest"),
+        [label(W // 2, FOOT // 2 - 24, 4, TAN, bind_text="dq.q_nothing", align="center", need_bind="dq.q_empty"),
+         label(W // 2, FOOT // 2 + 16, 4, DIM, bind_text="dq.q_how", align="center", need_bind="dq.q_empty")],
+        lambda x, y, w, each: [], quest, sign=True)
     markers = [{"group": "pin", "count": MAX_PINS, "x": "dq.pin{i}.x", "y": "dq.pin{i}.y", "icon_src_bind": "dq.pin{i}.src", "size": 44},
                {"group": "goal", "count": 1, "x": "dq.goal{i}.x", "y": "dq.goal{i}.y", "icon_src_bind": "dq.goal{i}.src", "size": 64},
                {"group": "sel", "count": 1, "x": "dq.sel{i}.x", "y": "dq.sel{i}.y", "icon_src_bind": "dq.sel{i}.src", "size": 160}]
@@ -315,7 +344,9 @@ def main():
         "pages": [{"id": "map", "title": "map", "scrolls": scrolls, "widgets": widgets},
                   {"id": "party", "title": "party", "widgets": party},
                   {"id": "items", "title": "items", "scrolls": item_scrolls, "widgets": items},
-                  {"id": "recipes", "title": "recipes", "scrolls": recipe_scrolls, "widgets": recipes}]}
+                  {"id": "recipes", "title": "recipes", "scrolls": recipe_scrolls, "widgets": recipes},
+                  {"id": "quests", "title": "quests", "scrolls": quest_scrolls, "widgets": quests}],
+        "page_binds": [{"point": "dq.to_map", "equals": 1, "when_equal": {"page": "map", "transition": "fade", "duration_ms": 120}}]}
     text = json.dumps(manifest, indent=1, ensure_ascii=False) + "\n"
     if "--check" in sys.argv:
         sys.exit(0 if OUT.read_text(encoding="utf-8") == text else "manifest.json differs from gen_manifest.py")

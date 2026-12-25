@@ -79,6 +79,12 @@
    "transition": "fade",
    "duration_ms": 120
   },
+  "page_quests": {
+   "kind": "page",
+   "page": "quests",
+   "transition": "fade",
+   "duration_ms": 120
+  },
   "filter": {
    "kind": "module",
    "action": "filter",
@@ -163,6 +169,31 @@
    "kind": "module",
    "action": "craft_kind",
    "argument": 3
+  },
+  "quest": {
+   "kind": "module",
+   "action": "quest",
+   "argument": "$payload"
+  },
+  "quest_kind0": {
+   "kind": "module",
+   "action": "quest_kind",
+   "argument": 0
+  },
+  "quest_kind1": {
+   "kind": "module",
+   "action": "quest_kind",
+   "argument": 1
+  },
+  "quest_kind2": {
+   "kind": "module",
+   "action": "quest_kind",
+   "argument": 2
+  },
+  "giver": {
+   "kind": "module",
+   "action": "giver",
+   "argument": 0
   },
   "back": {
    "kind": "module",
@@ -3117,7 +3148,7 @@
     {
      "type": "image",
      "rect": [
-      154,
+      34,
       1009,
       52,
       52
@@ -3133,7 +3164,7 @@
     {
      "type": "label",
      "rect": [
-      272,
+      152,
       1023,
       0,
       0
@@ -3146,7 +3177,7 @@
     {
      "type": "label",
      "rect": [
-      512,
+      392,
       1023,
       0,
       0
@@ -3159,7 +3190,7 @@
     {
      "type": "rect",
      "rect": [
-      380,
+      260,
       992,
       240,
       88
@@ -3173,7 +3204,7 @@
     {
      "type": "label",
      "rect": [
-      752,
+      632,
       1023,
       0,
       0
@@ -3186,7 +3217,7 @@
     {
      "type": "rect",
      "rect": [
-      620,
+      500,
       992,
       240,
       88
@@ -3200,7 +3231,7 @@
     {
      "type": "label",
      "rect": [
-      992,
+      872,
       1023,
       0,
       0
@@ -3213,7 +3244,7 @@
     {
      "type": "rect",
      "rect": [
-      860,
+      740,
       992,
       240,
       88
@@ -3222,6 +3253,33 @@
      "color": 0,
      "frame": 0,
      "on_tap": "page_recipes",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1112,
+      1023,
+      0,
+      0
+     ],
+     "text_scale": 5,
+     "color": "#FFD9B98C",
+     "text": "Quests",
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      980,
+      992,
+      240,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "on_tap": "page_quests",
      "haptic": "light"
     }
    ]
@@ -4333,7 +4391,7 @@
     {
      "type": "label",
      "rect": [
-      272,
+      152,
       1023,
       0,
       0
@@ -4346,7 +4404,7 @@
     {
      "type": "rect",
      "rect": [
-      140,
+      20,
       992,
       240,
       88
@@ -4360,7 +4418,7 @@
     {
      "type": "image",
      "rect": [
-      394,
+      274,
       1009,
       52,
       52
@@ -4376,7 +4434,7 @@
     {
      "type": "label",
      "rect": [
-      512,
+      392,
       1023,
       0,
       0
@@ -4389,7 +4447,7 @@
     {
      "type": "label",
      "rect": [
-      752,
+      632,
       1023,
       0,
       0
@@ -4402,7 +4460,7 @@
     {
      "type": "rect",
      "rect": [
-      620,
+      500,
       992,
       240,
       88
@@ -4416,7 +4474,7 @@
     {
      "type": "label",
      "rect": [
-      992,
+      872,
       1023,
       0,
       0
@@ -4429,7 +4487,7 @@
     {
      "type": "rect",
      "rect": [
-      860,
+      740,
       992,
       240,
       88
@@ -4438,6 +4496,33 @@
      "color": 0,
      "frame": 0,
      "on_tap": "page_recipes",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1112,
+      1023,
+      0,
+      0
+     ],
+     "text_scale": 5,
+     "color": "#FFD9B98C",
+     "text": "Quests",
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      980,
+      992,
+      240,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "on_tap": "page_quests",
      "haptic": "light"
     }
    ]
@@ -5060,7 +5145,7 @@
     {
      "type": "label",
      "rect": [
-      272,
+      152,
       1023,
       0,
       0
@@ -5073,7 +5158,7 @@
     {
      "type": "rect",
      "rect": [
-      140,
+      20,
       992,
       240,
       88
@@ -5087,7 +5172,7 @@
     {
      "type": "label",
      "rect": [
-      512,
+      392,
       1023,
       0,
       0
@@ -5100,7 +5185,7 @@
     {
      "type": "rect",
      "rect": [
-      380,
+      260,
       992,
       240,
       88
@@ -5114,7 +5199,7 @@
     {
      "type": "image",
      "rect": [
-      634,
+      514,
       1009,
       52,
       52
@@ -5130,7 +5215,7 @@
     {
      "type": "label",
      "rect": [
-      752,
+      632,
       1023,
       0,
       0
@@ -5143,7 +5228,7 @@
     {
      "type": "label",
      "rect": [
-      992,
+      872,
       1023,
       0,
       0
@@ -5156,7 +5241,7 @@
     {
      "type": "rect",
      "rect": [
-      860,
+      740,
       992,
       240,
       88
@@ -5165,6 +5250,33 @@
      "color": 0,
      "frame": 0,
      "on_tap": "page_recipes",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1112,
+      1023,
+      0,
+      0
+     ],
+     "text_scale": 5,
+     "color": "#FFD9B98C",
+     "text": "Quests",
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      980,
+      992,
+      240,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "on_tap": "page_quests",
      "haptic": "light"
     }
    ]
@@ -5794,7 +5906,7 @@
     {
      "type": "label",
      "rect": [
-      272,
+      152,
       1023,
       0,
       0
@@ -5807,7 +5919,7 @@
     {
      "type": "rect",
      "rect": [
-      140,
+      20,
       992,
       240,
       88
@@ -5821,7 +5933,7 @@
     {
      "type": "label",
      "rect": [
-      512,
+      392,
       1023,
       0,
       0
@@ -5834,7 +5946,7 @@
     {
      "type": "rect",
      "rect": [
-      380,
+      260,
       992,
       240,
       88
@@ -5848,7 +5960,7 @@
     {
      "type": "label",
      "rect": [
-      752,
+      632,
       1023,
       0,
       0
@@ -5861,7 +5973,7 @@
     {
      "type": "rect",
      "rect": [
-      620,
+      500,
       992,
       240,
       88
@@ -5875,7 +5987,7 @@
     {
      "type": "image",
      "rect": [
-      874,
+      754,
       1009,
       52,
       52
@@ -5891,7 +6003,7 @@
     {
      "type": "label",
      "rect": [
-      992,
+      872,
       1023,
       0,
       0
@@ -5900,8 +6012,806 @@
      "color": "#FFFFFFFF",
      "text": "Recipes",
      "align": "center"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1112,
+      1023,
+      0,
+      0
+     ],
+     "text_scale": 5,
+     "color": "#FFD9B98C",
+     "text": "Quests",
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      980,
+      992,
+      240,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "on_tap": "page_quests",
+     "haptic": "light"
     }
    ]
+  },
+  {
+   "id": "quests",
+   "title": "quests",
+   "scrolls": [
+    {
+     "id": "dq.quests",
+     "rect": [
+      44,
+      102,
+      640,
+      862
+     ],
+     "count_bind": "dq.q_count",
+     "row_h": 66,
+     "show_bind": "dq.quests_shown",
+     "reset_bind": "dq.q_kind",
+     "bar": "#FFD9B98C",
+     "bar_track": "#30FFFFFF",
+     "bar_w": 6
+    }
+   ],
+   "widgets": [
+    {
+     "type": "rect",
+     "rect": [
+      27,
+      19,
+      1186,
+      962
+     ],
+     "bg": "#FF1A0F10",
+     "color": 0,
+     "frame": 0
+    },
+    {
+     "type": "image",
+     "rect": [
+      20,
+      12,
+      1200,
+      976
+     ],
+     "src": "module:ui/window",
+     "fill": "slice",
+     "slice": [
+      40,
+      40,
+      40,
+      40
+     ]
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      496,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "text": "Load a save to see the quests",
+     "align": "center",
+     "need_bind": "!dq.quests_shown"
+    },
+    {
+     "type": "image",
+     "rect": [
+      156,
+      34,
+      36,
+      36
+     ],
+     "src": "module:ui/cursor",
+     "src_rect": [
+      0,
+      0,
+      0.25,
+      0.25
+     ],
+     "need_bind": "dq.q_on0"
+    },
+    {
+     "type": "label",
+     "rect": [
+      200,
+      42,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "Under way",
+     "need_bind": "dq.q_on0"
+    },
+    {
+     "type": "label",
+     "rect": [
+      200,
+      42,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Under way",
+     "need_bind": "dq.q_off0"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      44,
+      12,
+      400,
+      74
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.quests_shown",
+     "on_tap": "quest_kind0",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      556,
+      34,
+      36,
+      36
+     ],
+     "src": "module:ui/cursor",
+     "src_rect": [
+      0,
+      0,
+      0.25,
+      0.25
+     ],
+     "need_bind": "dq.q_on1"
+    },
+    {
+     "type": "label",
+     "rect": [
+      600,
+      42,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "Available",
+     "need_bind": "dq.q_on1"
+    },
+    {
+     "type": "label",
+     "rect": [
+      600,
+      42,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Available",
+     "need_bind": "dq.q_off1"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      444,
+      12,
+      380,
+      74
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.quests_shown",
+     "on_tap": "quest_kind1",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      936,
+      34,
+      36,
+      36
+     ],
+     "src": "module:ui/cursor",
+     "src_rect": [
+      0,
+      0,
+      0.25,
+      0.25
+     ],
+     "need_bind": "dq.q_on2"
+    },
+    {
+     "type": "label",
+     "rect": [
+      980,
+      42,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "Finished",
+     "need_bind": "dq.q_on2"
+    },
+    {
+     "type": "label",
+     "rect": [
+      980,
+      42,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Finished",
+     "need_bind": "dq.q_off2"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      824,
+      12,
+      372,
+      74
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.quests_shown",
+     "on_tap": "quest_kind2",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      48,
+      78,
+      1144,
+      20
+     ],
+     "src": "module:ui/line"
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      472,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "bind_text": "dq.q_nothing",
+     "align": "center",
+     "need_bind": "dq.q_empty"
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      512,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.q_how",
+     "align": "center",
+     "need_bind": "dq.q_empty"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      44,
+      104,
+      626,
+      62
+     ],
+     "bg": "#38D9B98C",
+     "color": 0,
+     "frame": 0,
+     "repeat": 61,
+     "repeat_bind": "dq.q_count",
+     "repeat_dy": 66,
+     "scroll": "dq.quests",
+     "need_bind": "dq.q{i}.on"
+    },
+    {
+     "type": "image",
+     "rect": [
+      54,
+      109,
+      52,
+      52
+     ],
+     "src_bind": "dq.q{i}.src",
+     "repeat": 61,
+     "repeat_bind": "dq.q_count",
+     "repeat_dy": 66,
+     "scroll": "dq.quests",
+     "need_bind": "dq.quests_shown"
+    },
+    {
+     "type": "label",
+     "rect": [
+      122,
+      125,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.q{i}.name",
+     "wrap_width": 538,
+     "max_lines": 1,
+     "repeat": 61,
+     "repeat_bind": "dq.q_count",
+     "repeat_dy": 66,
+     "scroll": "dq.quests",
+     "need_bind": "dq.quests_shown"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      44,
+      102,
+      626,
+      66
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "on_tap": "quest",
+     "payload": "{i}",
+     "haptic": "light",
+     "repeat": 61,
+     "repeat_bind": "dq.q_count",
+     "repeat_dy": 66,
+     "scroll": "dq.quests",
+     "need_bind": "dq.quests_shown"
+    },
+    {
+     "type": "image",
+     "rect": [
+      916,
+      108,
+      72,
+      72
+     ],
+     "src_bind": "dq.q.src",
+     "need_bind": "dq.q_any"
+    },
+    {
+     "type": "label",
+     "rect": [
+      952,
+      194,
+      0,
+      0
+     ],
+     "text_scale": 5,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.q.name",
+     "align": "center",
+     "wrap_width": 472,
+     "max_lines": 2,
+     "need_bind": "dq.q_any"
+    },
+    {
+     "type": "label",
+     "rect": [
+      952,
+      270,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "bind_text": "dq.q.where",
+     "align": "center",
+     "wrap_width": 472,
+     "max_lines": 1,
+     "need_bind": "dq.q_any"
+    },
+    {
+     "type": "image",
+     "rect": [
+      716,
+      300,
+      472,
+      20
+     ],
+     "src": "module:ui/line",
+     "need_bind": "dq.q_any"
+    },
+    {
+     "type": "label",
+     "rect": [
+      716,
+      334,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.q.about",
+     "wrap_width": 472,
+     "max_lines": 10,
+     "need_bind": "dq.q_any"
+    },
+    {
+     "type": "image",
+     "rect": [
+      716,
+      664,
+      472,
+      20
+     ],
+     "src": "module:ui/line",
+     "need_bind": "dq.q.quest"
+    },
+    {
+     "type": "label",
+     "rect": [
+      716,
+      696,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Reward",
+     "need_bind": "dq.q.quest"
+    },
+    {
+     "type": "image",
+     "rect": [
+      716,
+      726,
+      48,
+      48
+     ],
+     "src_bind": "dq.q.n{i}.src",
+     "repeat": 2,
+     "repeat_bind": "dq.q.pays",
+     "repeat_dy": 54,
+     "need_bind": "dq.q_any"
+    },
+    {
+     "type": "label",
+     "rect": [
+      778,
+      740,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.q.n{i}.name",
+     "wrap_width": 340,
+     "max_lines": 1,
+     "repeat": 2,
+     "repeat_bind": "dq.q.pays",
+     "repeat_dy": 54,
+     "need_bind": "dq.q_any"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1188,
+      740,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.q.n{i}.count",
+     "align": "right",
+     "repeat": 2,
+     "repeat_bind": "dq.q.pays",
+     "repeat_dy": 54,
+     "need_bind": "dq.q_any"
+    },
+    {
+     "type": "label",
+     "rect": [
+      716,
+      734,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.q.words",
+     "wrap_width": 472,
+     "max_lines": 2,
+     "need_bind": "dq.q.quest"
+    },
+    {
+     "type": "label",
+     "rect": [
+      716,
+      852,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Given in",
+     "need_bind": "dq.q.quest"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1188,
+      852,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.q.area",
+     "align": "right",
+     "wrap_width": 352,
+     "max_lines": 1,
+     "need_bind": "dq.q.quest"
+    },
+    {
+     "type": "image",
+     "rect": [
+      804,
+      896,
+      296,
+      60
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "need_bind": "dq.q.map"
+    },
+    {
+     "type": "image",
+     "rect": [
+      818,
+      907,
+      38,
+      38
+     ],
+     "src": "module:ui/village",
+     "need_bind": "dq.q.map"
+    },
+    {
+     "type": "label",
+     "rect": [
+      868,
+      916,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "Show on the map",
+     "need_bind": "dq.q.map"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      784,
+      886,
+      336,
+      80
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.q.map",
+     "on_tap": "giver",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      992,
+      1240,
+      88
+     ],
+     "bg": "#FF000000",
+     "color": 0,
+     "frame": 0,
+     "input_block": true
+    },
+    {
+     "type": "image",
+     "rect": [
+      20,
+      998,
+      1200,
+      74
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ]
+    },
+    {
+     "type": "label",
+     "rect": [
+      152,
+      1023,
+      0,
+      0
+     ],
+     "text_scale": 5,
+     "color": "#FFD9B98C",
+     "text": "Map",
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      20,
+      992,
+      240,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "on_tap": "page_map",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      392,
+      1023,
+      0,
+      0
+     ],
+     "text_scale": 5,
+     "color": "#FFD9B98C",
+     "text": "Party",
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      260,
+      992,
+      240,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "on_tap": "page_party",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      632,
+      1023,
+      0,
+      0
+     ],
+     "text_scale": 5,
+     "color": "#FFD9B98C",
+     "text": "Items",
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      500,
+      992,
+      240,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "on_tap": "page_items",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      872,
+      1023,
+      0,
+      0
+     ],
+     "text_scale": 5,
+     "color": "#FFD9B98C",
+     "text": "Recipes",
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      740,
+      992,
+      240,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "on_tap": "page_recipes",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      994,
+      1009,
+      52,
+      52
+     ],
+     "src": "module:ui/cursor",
+     "src_rect": [
+      0,
+      0,
+      0.25,
+      0.25
+     ]
+    },
+    {
+     "type": "label",
+     "rect": [
+      1112,
+      1023,
+      0,
+      0
+     ],
+     "text_scale": 5,
+     "color": "#FFFFFFFF",
+     "text": "Quests",
+     "align": "center"
+    }
+   ]
+  }
+ ],
+ "page_binds": [
+  {
+   "point": "dq.to_map",
+   "equals": 1,
+   "when_equal": {
+    "page": "map",
+    "transition": "fade",
+    "duration_ms": 120
+   }
   }
  ]
 }
