@@ -3,7 +3,7 @@
 //
 // UE 4.18, offsets found live (December 2026):
 //   GEngine (main+0x8501D88) → GameInstance +0xC90 → LocalPlayers +0x48 → [0] → PlayerController +0x40
-//     → Pawn +0x3A0 → RootComponent +0x170 → RelativeLocation +0x198 (x, y, z), RelativeRotation +0x1A4 (pitch, yaw, roll)
+//     → Pawn +0x3A0 → RootComponent +0x170 → ComponentToWorld +0x1C0 (rotation x, y, z, w; place x, y, z)
 //     → MyHUD +0x420 → UMGManager +0x610 → MapController +0x218 → current DT_UIMapInfo row (FName) +0x1D0
 //   GNames (main+0x781A810) → TNameEntryArray (16384 names per chunk); FNameEntry {i32 Index, HashNext*, char name[]}.
 #pragma once
@@ -31,14 +31,19 @@ struct HeroState {
     std::string row; ///< DT_UIMapInfo row the game's map shows, e.g. "D01_3F_01"
 };
 
+/// The narrow name of FName index i (row, level and class names are plain ASCII, under 64 characters).
+std::optional<std::string> NameOf(const MemRead& read, u64 main_base, std::uint32_t i);
+
 /// The hero and the current map row, or nothing while there is no hero (title screen, loading); why says which link failed.
 std::optional<HeroState> ReadHero(const MemRead& read, u64 main_base, std::string* why = nullptr);
 
 struct MapView {
     int picture;    ///< index into kPictures
+    int camera;     ///< index into kCameras, -1: none
     bool marker;    ///< false: the row has no camera, show the picture without the hero
     double x, y;    ///< the hero in the map widget's area: 0..1000 across the picture, y up
     double heading; ///< degrees clockwise from up
+    int row = -1;   ///< index into kRows
 };
 
 /// The picture for the hero's row and the hero's place on it; nothing for a row without a picture.

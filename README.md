@@ -79,7 +79,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 59 | [Disney Dreamlight Valley](#disney-dreamlight-valley) | `0100D39012C1A000` | 1.25.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/disney-dreamlight-valley-1.1.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
 | 60 | [Sea of Stars](#sea-of-stars) | `01008C0016544000` | 3.0.60151a | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/sea-of-stars-1.0.0) | ⭐<br><a href="https://github.com/SeverusQT"><img src="https://img.shields.io/badge/SeverusQT-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="SeverusQT"></a> |
 | 61 | [The Witcher 3: Wild Hunt](#the-witcher-3-wild-hunt) | `0100E67012924000` | 4.04b | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/the-witcher-3-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
-| 62 | [DRAGON QUEST XI S: Echoes of an Elusive Age - Definitive Edition](#dragon-quest-xi-s-echoes-of-an-elusive-age-definitive-edition) | `01006C300E9F0000` | 1.0.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-xi-s-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
+| 62 | [DRAGON QUEST XI S: Echoes of an Elusive Age - Definitive Edition](#dragon-quest-xi-s-echoes-of-an-elusive-age-definitive-edition) | `01006C300E9F0000` | 1.0.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-xi-s-1.0.1) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a><br><a href="https://github.com/GeigeeTech"><img src="https://img.shields.io/badge/GeigeeTech-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="GeigeeTech"></a> |
 | 63 | [Donkey Kong Country: Tropical Freeze](#donkey-kong-country-tropical-freeze) | `0100C1F0051B6000` | 1.0.2 (v131072) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/donkey-kong-country-tropical-freeze-1.0.0) | ⭐<br><a href="https://github.com/Sauce4117"><img src="https://img.shields.io/badge/Sauce4117-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Sauce4117"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
@@ -1917,16 +1917,21 @@ Contributed by [mrsnicoleahall](https://github.com/mrsnicoleahall). Code: GPL-3.
 <details>
 <summary>Details</summary>
 
-`01006C300E9F0000` · game version 1.0.3 (update v196608, build `1719AABFA5EAE42B`) · companion 1.0.0 · runtime 22
+`01006C300E9F0000` · game version 1.0.3 (update v196608, build `1719AABFA5EAE42B`) · companion 1.0.1 · runtime 22
 
-The map of the area the hero is in on the bottom screen, the same picture the game's own minimap uses, with an arrow where he stands and the way he faces. It changes to the next area's map as he walks on.
+The map, your party, items, recipes, quests, bestiary and the battle on the second screen, drawn with the game's own windows, icons and font.
 
-- **Move around the map.** Pinch to zoom and drag to move.
-- **How it works.** The module reads which area the game's minimap is showing and where the hero stands from the game's memory. The area's map picture is read from your installed game's own pak files, checked against a checksum before it is used, and decoded by the module (LZ5 and DXT1). It writes nothing to the game or your save.
-- **Compatibility.** Game 1.0.3 only (build `1719AABFA5EAE42B`). Tested by the author on an AYN Thor Max at Cobblestone Tor; other areas were checked against the game's files on a computer. Points of interest are not drawn yet.
+- **Map.** The area you are in on true black, with your arrow. The story goal, quests, shops and camps are marked; Filter adds chests, sparkly spots, gathering spots, pots and bookshelves, off at first. What you already have turns grey, or is hidden.
+- **Places.** The map of any place you have been to, floor by floor, and the world map with your Zoom points.
+- **Party, Items, Recipes.** HP, MP, attributes and gear; the whole bag with the game's descriptions; the recipes you know with the materials you have or miss, and the next mini medal reward.
+- **Quests and Bestiary.** Quests under way, available and finished, each shown on the map with a tap; the monsters you have beaten, with their weak points, drops and where they live.
+- **Battle.** Opens by itself: turn order, monsters, and the party's HP, MP and statuses, then the rewards. Monsters' HP, their details and the pep gauge are options, off at first.
+- **By touch, off at first.** Fast travel, use an item, change gear with the difference shown first, and open the game's skill screen. The game's own code does it, by its own rules. Needs frame generation off when the game starts.
+- **No spoilers.** Places not visited, recipes not learned, quests not open yet and monsters not beaten stay hidden.
+- **Compatibility.** Game 1.0.3 only (build `1719AABFA5EAE42B`), in English. Tested on an AYN Thor in the first part of act 1; the rest was checked against the game's files on a computer. The 2D mode is not covered.
 
-The companion ships no game art or text: the map pictures are read from your own copy of the game, and the arrow is its own. For that reason there are no screenshots here. Font: Exo 2 (SIL OFL 1.1).
-Contributed by [mrsnicoleahall](https://github.com/mrsnicoleahall). Code: GPL-3.0-or-later. [Build and test](packages/DragonQuestXIS/README.md)
+The companion ships no game art or text: pictures, font and texts are read from your own copy of the game. For that reason there are no screenshots here.
+Contributed by [mrsnicoleahall](https://github.com/mrsnicoleahall) (1.0.0) and [GeigeeTech](https://github.com/GeigeeTech) (1.0.1). Code: GPL-3.0-or-later. [Build and test](packages/DragonQuestXIS/README.md)
 
 </details>
 

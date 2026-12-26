@@ -17,7 +17,8 @@ bool Ptr(const MemRead& read, u64 at, u64* out) {
     return true;
 }
 
-/// The narrow name of FName index i (row names are plain ASCII).
+} // namespace
+
 std::optional<std::string> NameOf(const MemRead& read, u64 main_base, std::uint32_t i) {
     u64 names = 0, chunk = 0, entry = 0;
     if (!Ptr(read, main_base + kGNames, &names) || !Ptr(read, names + 8 * (i / 16384), &chunk) ||
@@ -39,8 +40,6 @@ std::optional<std::string> NameOf(const MemRead& read, u64 main_base, std::uint3
     return std::nullopt;
 }
 
-} // namespace
-
 std::optional<HeroState> ReadHero(const MemRead& read, u64 main_base, std::string* why) {
     const auto fail = [&](const char* w) -> std::optional<HeroState> {
         if (why) *why = w;
@@ -53,10 +52,14 @@ std::optional<HeroState> ReadHero(const MemRead& read, u64 main_base, std::strin
     if (!Ptr(read, lp + 0x40, &pc)) return fail("no player controller");
     if (!Ptr(read, pc + 0x3A0, &pawn)) return fail("no hero");
     if (!Ptr(read, pawn + 0x170, &root)) return fail("no hero root component");
-    float loc[6];
-    if (!read(root + 0x198, loc, sizeof loc)) return fail("hero location unreadable");
-    for (float f : loc)
+    // ComponentToWorld, not RelativeLocation: on a mount he hangs on it, and his relative place is near 0, 0, 0
+    float at[7]; // rotation (quaternion x, y, z, w), then x, y, z
+    if (!read(root + 0x1C0, at, sizeof at)) return fail("hero location unreadable");
+    for (float f : at)
         if (!std::isfinite(f)) return fail("hero location not finite");
+    const double qx = at[0], qy = at[1], qz = at[2], qw = at[3];
+    if (std::fabs(qx * qx + qy * qy + qz * qz + qw * qw - 1) > 0.05) return fail("hero rotation unreadable");
+    const double yaw = std::atan2(2 * (qw * qz + qx * qy), 1 - 2 * (qy * qy + qz * qz)) * 180 / 3.14159265358979323846;
     if (!Ptr(read, pc + 0x420, &hud) || !Ptr(read, hud + 0x610, &umg) || !Ptr(read, umg + 0x218, &mc))
         return fail("no map controller");
     std::uint32_t row[2];
@@ -64,7 +67,7 @@ std::optional<HeroState> ReadHero(const MemRead& read, u64 main_base, std::strin
     auto name = NameOf(read, main_base, row[0]);
     if (!name) return fail("map row name unreadable");
     if (row[1]) *name += "_" + std::to_string(row[1] - 1);
-    return HeroState{loc[0], loc[1], loc[2], loc[4], std::move(*name)};
+    return HeroState{at[4], at[5], at[6], static_cast<float>(yaw), std::move(*name)};
 }
 
 double HeadingFromYaw(double yaw) {
@@ -85,7 +88,7 @@ Arrow SteadyArrow(const std::optional<Arrow>& last, const Arrow& now) {
 std::optional<MapView> PlaceHero(const HeroState& hero) {
     for (const auto& r : kRows) {
         if (hero.row != r.row) continue;
-        MapView v{static_cast<int>(r.picture), false, 500, 500, HeadingFromYaw(hero.yaw)};
+        MapView v{static_cast<int>(r.picture), r.camera, false, 500, 500, HeadingFromYaw(hero.yaw)};
         if (r.camera >= 0) {
             const auto& c = kCameras[r.camera];
             const double u = (hero.x - c.cx) / c.width + 0.5, w = (hero.y - c.cy) / c.width + 0.5;
@@ -93,6 +96,7 @@ std::optional<MapView> PlaceHero(const HeroState& hero) {
             v.y = (1.0 - w) * 1000.0;
             v.marker = u >= 0 && u <= 1 && w >= 0 && w <= 1;
         }
+        v.row = static_cast<int>(&r - kRows);
         return v;
     }
     return std::nullopt;

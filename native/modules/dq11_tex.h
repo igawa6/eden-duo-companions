@@ -39,4 +39,9 @@ void DecodeBc1Block(const u8* block, u8 out[64]);
 std::optional<Image> DecodeMapTexture(std::span<const u8> uexp, const TexPin& pin, u32 step = 1,
                                       std::string* why = nullptr);
 
+/// The step a map picture is shown at: whole up to 1100 px a side (the widget is 1080), else half (the largest is 2100).
+constexpr u32 MapStep(const TexPin& pin) {
+    return pin.width > 1100 || pin.height > 1100 ? 2 : 1;
+}
+
 } // namespace dq11
