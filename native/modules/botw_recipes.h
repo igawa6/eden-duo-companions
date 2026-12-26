@@ -153,7 +153,7 @@ struct RecipesView {
   }
   pt("botw.recipes.recovery.summary",recovery_summary);
   pi("botw.recipes.recovery.shown",r!=nullptr);
-  pi("botw.recipes.recovery.heart_x",632+MeasureTextPx(recovery_summary,5)+12);
+  pi("botw.recipes.recovery.heart_x",632+MeasureTextPx(localize(recovery_summary),5)+12);
   // description_clean is published further down (after desc_max_lines is known), truncated to
   // what the now-content-aware layout actually has room for (layout batch 2 fix round 1) --
   // the raw-text publish that used to happen here (via a second, redundant DescriptionCache
@@ -170,7 +170,7 @@ struct RecipesView {
   // Alternatives pop-up (finishing round): the open slot's list, bounded to AltCap.
   if(alt_open>=0&&(!r||size_t(alt_open)>=r->groups.size()||r->groups[size_t(alt_open)].size()<2))alt_open=-1;
   const auto order=alt_open>=0?alternative_order(size_t(alt_open),stock):std::vector<size_t>{};
-  pi("botw.recipes.alts.open",alt_open>=0);pi("botw.recipes.alts.slot",alt_open);pi("botw.recipes.alts.count",int64_t(order.size()));
+  pi("botw.recipes.alts.open",alt_open>=0);pi("botw.recipes.alts.slot",alt_open);pi("botw.recipes.alts.count",int64_t(order.size()));pt("botw.recipes.alts.count_text",std::to_string(order.size())+" options");
   for(size_t i=0;i<order.size();++i){const auto& actor=r->groups[size_t(alt_open)][order[i]];const auto key="botw.recipes.alts."+std::to_string(i);
    const auto found=stock.find(actor);const int count=found==stock.end()?0:std::min(found->second,999999);
    pt(key+".actor",actor);pi(key+".name",actor_key(actor));pi(key+".count",count);pi(key+".owned",count>0);

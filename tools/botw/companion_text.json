@@ -1,0 +1,398 @@
+{
+ "all_chests_found": {
+  "en": "All chests found",
+  "es": "Todos los cofres"
+ },
+ "chests_remain": {
+  "en": "Chests remain",
+  "es": "Quedan cofres"
+ },
+ "chests_unknown": {
+  "en": "Chests unknown",
+  "es": "Cofres: sin datos"
+ },
+ "minimap_unavailable": {
+  "en": "Minimap unavailable",
+  "es": "Minimapa no disponible"
+ },
+ "area_unavailable": {
+  "en": "Area unavailable",
+  "es": "Zona no disponible"
+ },
+ "shield": {
+  "en": "Shield",
+  "es": "Escudo"
+ },
+ "bow": {
+  "en": "Bow",
+  "es": "Arco"
+ },
+ "rune": {
+  "en": "Rune",
+  "es": "Módulo"
+ },
+ "weapon": {
+  "en": "Weapon",
+  "es": "Arma"
+ },
+ "breaking": {
+  "en": "Breaking!",
+  "es": "¡Se rompe!"
+ },
+ "main_quest": {
+  "en": "Main\nquest",
+  "es": "Misión\nprincipal"
+ },
+ "side_quest": {
+  "en": "Side\nquest",
+  "es": "Misión\nsecundaria"
+ },
+ "no_active_quest": {
+  "en": "No active quest",
+  "es": "Sin misión activa"
+ },
+ "champions": {
+  "en": "Champions",
+  "es": "Elegidos"
+ },
+ "buffs": {
+  "en": "Buffs",
+  "es": "Efectos"
+ },
+ "no_buffs": {
+  "en": "No buffs",
+  "es": "Ninguno"
+ },
+ "inventory": {
+  "en": "Inventory",
+  "es": "Inventario"
+ },
+ "map": {
+  "en": "Map",
+  "es": "Mapa"
+ },
+ "quest": {
+  "en": "Quest",
+  "es": "Misiones"
+ },
+ "food": {
+  "en": "Food",
+  "es": "Comida"
+ },
+ "need": {
+  "en": "Need",
+  "es": "Faltan"
+ },
+ "close": {
+  "en": "Close",
+  "es": "Cerrar"
+ },
+ "no_food_that_restores_hearts": {
+  "en": "No food that restores hearts",
+  "es": "No tienes comida que recupere corazones"
+ },
+ "no_owned_gear_helps": {
+  "en": "No owned gear helps",
+  "es": "Nada de tu equipo ayuda"
+ },
+ "choose_your_adventure_on_the_main_screen": {
+  "en": "Choose your adventure on the main screen",
+  "es": "Elige tu aventura en la pantalla principal"
+ },
+ "now_loading": {
+  "en": "Now loading...",
+  "es": "Cargando..."
+ },
+ "the_sheikah_slate_is_waking": {
+  "en": "The Sheikah Slate is waking...",
+  "es": "La tableta sheikah despierta..."
+ },
+ "tap_an_item_to_inspect": {
+  "en": "Tap an item to inspect",
+  "es": "Toca un objeto para verlo"
+ },
+ "pouch": {
+  "en": "Pouch",
+  "es": "Bolsa"
+ },
+ "no_items_available": {
+  "en": "No items available",
+  "es": "No hay objetos"
+ },
+ "sheikah_runes": {
+  "en": "Sheikah Runes",
+  "es": "Módulos sheikah"
+ },
+ "runes": {
+  "en": "Runes",
+  "es": "Módulos"
+ },
+ "release_to_equip": {
+  "en": "Release to equip",
+  "es": "Suelta para equipar"
+ },
+ "the_sheikah_slate_cannot_connect": {
+  "en": "The Sheikah Slate cannot connect",
+  "es": "La tableta sheikah no conecta"
+ },
+ "requires_breath_of_the_wild_version_1_6_0_or_1_9": {
+  "en": "Requires Breath of the Wild version 1.6.0 or 1.9.0",
+  "es": "Requiere Breath of the Wild 1.6.0 o 1.9.0"
+ },
+ "your_adventure_continues_on_the_main_screen": {
+  "en": "Your adventure continues on the main screen.",
+  "es": "Tu aventura sigue en la pantalla principal."
+ },
+ "nearest_shrine": {
+  "en": "Nearest shrine",
+  "es": "Santuario más cercano"
+ },
+ "sheikah_slate_open_on_the_main_screen": {
+  "en": "Sheikah Slate open on the main screen",
+  "es": "Tableta sheikah abierta arriba"
+ },
+ "equip": {
+  "en": "Equip",
+  "es": "Equipar"
+ },
+ "unequip": {
+  "en": "Unequip",
+  "es": "Quitar"
+ },
+ "set_secondary": {
+  "en": "Set secondary",
+  "es": "Secundaria"
+ },
+ "back": {
+  "en": "Back",
+  "es": "Volver"
+ },
+ "equip_rune": {
+  "en": "Equip Rune",
+  "es": "Usar módulo"
+ },
+ "recipes": {
+  "en": "Recipes",
+  "es": "Recetas"
+ },
+ "eat": {
+  "en": "Eat",
+  "es": "Comer"
+ },
+ "remove": {
+  "en": "Remove",
+  "es": "Quitar"
+ },
+ "put_away": {
+  "en": "Put away",
+  "es": "Guardar"
+ },
+ "no_items_in_this_category": {
+  "en": "No items in this category",
+  "es": "No hay objetos en esta categoría"
+ },
+ "long_press_to_hold_item": {
+  "en": "Long press to hold item",
+  "es": "Mantén pulsado para sostener"
+ },
+ "hyrule": {
+  "en": "Hyrule",
+  "es": "Hyrule"
+ },
+ "map_unavailable_in_this_area": {
+  "en": "Map unavailable in this area",
+  "es": "Mapa no disponible en esta zona"
+ },
+ "pins": {
+  "en": "Pins",
+  "es": "Marcas"
+ },
+ "layers": {
+  "en": "Layers",
+  "es": "Capas"
+ },
+ "map_pins": {
+  "en": "Map pins",
+  "es": "Marcadores del mapa"
+ },
+ "stamps": {
+  "en": "Stamps",
+  "es": "Sellos"
+ },
+ "choose_a_symbol_then_tap_the_map": {
+  "en": "Choose a symbol, then tap the map",
+  "es": "Elige un símbolo y toca el mapa"
+ },
+ "tap_it_again_to_stop_placing": {
+  "en": "Tap it again to stop placing",
+  "es": "Tócalo otra vez para terminar"
+ },
+ "shrines": {
+  "en": "Shrines",
+  "es": "Santuarios"
+ },
+ "towers": {
+  "en": "Towers",
+  "es": "Torres"
+ },
+ "settlements": {
+  "en": "Settlements",
+  "es": "Poblados"
+ },
+ "pins_stamps": {
+  "en": "Pins / stamps",
+  "es": "Marcas / sellos"
+ },
+ "koroks_found": {
+  "en": "Koroks found",
+  "es": "Kologs hallados"
+ },
+ "koroks_not_found": {
+  "en": "Koroks not found",
+  "es": "Kologs sin hallar"
+ },
+ "horse": {
+  "en": "Horse",
+  "es": "Caballo"
+ },
+ "last_death": {
+  "en": "Last death",
+  "es": "Última muerte"
+ },
+ "on": {
+  "en": "ON",
+  "es": "SÍ"
+ },
+ "off": {
+  "en": "OFF",
+  "es": "NO"
+ },
+ "delete_pin": {
+  "en": "Delete pin",
+  "es": "Borrar"
+ },
+ "main": {
+  "en": "Main",
+  "es": "Principal"
+ },
+ "shrine": {
+  "en": "Shrine",
+  "es": "Santuario"
+ },
+ "side": {
+  "en": "Side",
+  "es": "Secundaria"
+ },
+ "trackers": {
+  "en": "Trackers",
+  "es": "Progreso"
+ },
+ "complete": {
+  "en": "Complete",
+  "es": "Completa"
+ },
+ "no_quests_in_this_view": {
+  "en": "No quests in this view",
+  "es": "No hay misiones aquí"
+ },
+ "quest_data_unavailable": {
+  "en": "Quest data unavailable",
+  "es": "Misiones no disponibles"
+ },
+ "set_destination": {
+  "en": "Set destination",
+  "es": "Fijar destino"
+ },
+ "active_quest": {
+  "en": "Active quest",
+  "es": "Misión activa"
+ },
+ "quest_tab": {
+  "en": "Quest",
+  "es": "Misión"
+ },
+ "all": {
+  "en": "All",
+  "es": "Todo"
+ },
+ "missing": {
+  "en": "Missing",
+  "es": "Falta"
+ },
+ "done": {
+  "en": "Done",
+  "es": "Hecho"
+ },
+ "show_on_map": {
+  "en": "Show on map",
+  "es": "Ver mapa"
+ },
+ "clear": {
+  "en": "Clear",
+  "es": "Vaciar"
+ },
+ "shopping": {
+  "en": "Shopping",
+  "es": "Lista"
+ },
+ "targets": {
+  "en": "Targets",
+  "es": "Metas"
+ },
+ "fixed_tier": {
+  "en": "Fixed tier",
+  "es": "Nivel fijo"
+ },
+ "remaining": {
+  "en": "Remaining",
+  "es": "Pendientes"
+ },
+ "completed": {
+  "en": "Completed",
+  "es": "Completos"
+ },
+ "focus": {
+  "en": "Focus",
+  "es": "Centrar"
+ },
+ "meals": {
+  "en": "Meals",
+  "es": "Platos"
+ },
+ "elixirs": {
+  "en": "Elixirs",
+  "es": "Elixires"
+ },
+ "ingredients_owned_needed": {
+  "en": "Ingredients · owned / needed",
+  "es": "Ingredientes · tienes / necesitas"
+ },
+ "hands_full_put_away_first": {
+  "en": "Hands full · Put away first",
+  "es": "Manos llenas · Guarda algo"
+ },
+ "hold_ingredients": {
+  "en": "Hold ingredients",
+  "es": "Tomar ingredientes"
+ },
+ "no_matching_recipes": {
+  "en": "No matching recipes",
+  "es": "No hay recetas"
+ },
+ "ingredient_options": {
+  "en": "Ingredient options",
+  "es": "Opciones de ingrediente"
+ },
+ "available": {
+  "en": "Available",
+  "es": "Posibles"
+ },
+ "the_sheikah_slate_awaits": {
+  "en": "The Sheikah Slate awaits.",
+  "es": "La tableta sheikah te espera."
+ },
+ "loading": {
+  "en": "Loading",
+  "es": "Cargando"
+ }
+}

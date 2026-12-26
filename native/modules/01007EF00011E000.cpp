@@ -180,6 +180,7 @@ bool needs_full_map_markers(const char* page) {
   return true; // ready, map, or any other/future page: stay correct by default
 }
 struct State {
+  bool language_known{}; // botw_language.h: settled once per session
   botw::PublishReplay replay;bool event_holding{}; // iteration 12 item 5: event hold (botw_event_hold.h)
   botw::PressFlash press; // iteration 13: pressed-state flash for command-bar buttons (botw_press.h)
   botw::GameStates states;botw::StateLatch state_latch;bool held_picker_open{};bool held_focus_none{};botw::TrackerFlagReader state_flags; // game-state readers (RE-FINDINGS 2026-10-18)
@@ -321,6 +322,7 @@ EdenDsmodBool supports(const char *b) {
   return b && std::strcmp(b, botw::Build) == 0;
 }
 void *create(const EdenDsmodHostApi *, const char *) {
+  botw::language_state().store(botw::LanguageUSen,std::memory_order_relaxed);
   return new (std::nothrow) State;
 }
 void destroy(void *p) {
@@ -339,8 +341,11 @@ void publish_event_hold(const State& s,const EdenDsmodHostApi& h) {
   h.publish_i64(h.userdata,"botw.state.unknown",0);
 }
 void sample(void *p, const EdenDsmodHostApi *h) {
+  EdenDsmodHostApi localized;
   try {
     auto &s = *static_cast<State *>(p);
+    if(!s.language_known)s.language_known=botw::resolve_language(*h);
+    h=botw::localized_host(h,localized);
     // Iteration 8 item 11 / F6: one process-wide cache (game text is static; see NOTES.md
     // "cache lifetime"). publish_description_clean() fails soft to "" (unknown hash, msbt
     // path shape outside the two the table ever uses, or the file/label could not be read) --
@@ -1167,7 +1172,9 @@ void sample(void *p, const EdenDsmodHostApi *h) {
     h->publish_text(h->userdata,"botw.quick.selected.modifier_icon",modifier_icon);
     botw::publish_detail_line(*h,"botw.quick.selected",detail.stat,detail_item&&detail_item->type==2?botw::item_quantity(*detail_item):-1,modifier_message,detail.modifier_value,false);
     botw::publish_pause_gear(*h,"botw.quick.selected",detail.stat,detail.shots,modifier_message,detail.modifier_value,botw::modifier_icon_for(detail.modifier,detail.shots),false);
-    h->publish_i64(h->userdata,"botw.quick.available_count",quick_count-(valid_gear&&s.gear.has_none?1:0));
+    const int available=int(quick_count)-(valid_gear&&s.gear.has_none?1:0);
+    h->publish_i64(h->userdata,"botw.quick.available_count",available);
+    h->publish_text(h->userdata,"botw.quick.available_text",(std::to_string(available)+" available").c_str());
     h->publish_i64(h->userdata,"botw.quick.selected.shots",detail.shots);
     }
     h->publish_text(h->userdata, "botw.context", botw::context_text(s.context));
@@ -1404,6 +1411,10 @@ void sample(void *p, const EdenDsmodHostApi *h) {
     h->publish_i64(h->userdata,"botw.map.koroks.menu",0);
     h->publish_text(h->userdata,"botw.map.koroks.filter_name",!korok_layer?"Off":korok_filter==botw::KorokFilter::Found?"Found":korok_filter==botw::KorokFilter::Unfound?"Not yet found":"All");
     publish_quest(botw::Key("botw.ready.quest"),ready_quest);
+    // The narrow Ready column has hand-broken English titles (".name"); other languages use the
+    // game's own title in a label that shrinks to fit (".name_fit").
+    h->publish_i64(h->userdata,"botw.ready.quest.name_fit",ready_quest&&!botw::english()?botw::actor_key(ready_quest->name):-1);
+    if(!botw::english())h->publish_i64(h->userdata,"botw.ready.quest.name",-1);
     {
       // Distance to the nearest native destination marker when this pane shows the active quest.
       char distance[24]{};
@@ -1436,7 +1447,9 @@ void sample(void *p, const EdenDsmodHostApi *h) {
     // game options, both with the dial in view on the top
     // screen). The native float read is Celsius; convert to match what the player's own HUD
     // actually shows instead of a silent, unlabeled unit mismatch.
-    if(s.environment.valid)std::snprintf(temperature,sizeof(temperature),"%.0f°F",double(s.environment.temperature)*9.0/5.0+32.0);
+    // Only the American English dial is Fahrenheit.
+    if(s.environment.valid&&botw::language()==botw::LanguageUSen)std::snprintf(temperature,sizeof(temperature),"%.0f°F",double(s.environment.temperature)*9.0/5.0+32.0);
+    else if(s.environment.valid)std::snprintf(temperature,sizeof(temperature),"%.0f°C",double(s.environment.temperature));
     h->publish_text(h->userdata,"botw.ready.temperature.text",temperature);
     for(unsigned i=0;i<5;++i)h->publish_i64(h->userdata,botw::Key("botw.ready.weather.",i).c_str(),s.environment.valid ? s.environment.forecast[i] : -1);
     const auto arrows=botw::equipped_arrows(s.data);
@@ -1816,7 +1829,7 @@ void sample(void *p, const EdenDsmodHostApi *h) {
                          "botw.map.view.cone.valid","botw.map.view.cone"})h->publish_i64(h->userdata,key,0);
     s.quest_selected=0;
     for(const auto* key:{"botw.quest.action.available","botw.quest.valid","botw.quest.count","botw.quest.selected.valid","botw.ready.quest.valid"})h->publish_i64(h->userdata,key,0);
-    for(const auto* key:{"botw.quest.selected.name","botw.quest.selected.description","botw.ready.quest.name","botw.ready.quest.description"})h->publish_i64(h->userdata,key,-1);
+    for(const auto* key:{"botw.quest.selected.name","botw.quest.selected.description","botw.ready.quest.name","botw.ready.quest.name_fit","botw.ready.quest.description"})h->publish_i64(h->userdata,key,-1);
     h->publish_i64(h->userdata,"botw.ready.environment.valid",0);
     h->publish_text(h->userdata,"botw.ready.temperature.text","");
     for(unsigned i=0;i<5;++i)h->publish_i64(h->userdata,botw::Key("botw.ready.weather.",i).c_str(),-1);

@@ -19,6 +19,18 @@ pause menu.
 - **Quests, Trackers and Recipes**, plus title, loading and pause views.
 - Any other game version shows a notice and reads nothing.
 
+## Languages
+
+The companion follows the language the game runs in. Item, quest and place names come from the
+game's own files in English, Spanish, French, German, Italian and Dutch. The companion's own
+captions exist in English and Spanish; the other languages show them in English. Languages that
+`Font_US` cannot draw stay in English. On 1.6.0 the language is not located in memory, so the
+texts the module writes (item descriptions, status lines) stay in English there.
+
+To translate the captions: add a language to `tools/botw/companion_text.json`, run
+`tools/botw/build_text.py`, and point its `msbt_lang` entries in the manifest at the new file.
+The module's status lines live in `native/modules/botw_text_es.h` (applied by `botw_language.h`).
+
 The package ships no game art. Icons, the map, the font and all text are read from the player's
 own game files at runtime. The PNGs in `dualscreen/assets/` are drawn by code (frames, buttons,
 rings and markers); `dualscreen/ASSETS.provenance.json` declares them.
