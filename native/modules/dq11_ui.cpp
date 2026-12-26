@@ -65,6 +65,28 @@ Image OnSquare(const Image& picture) {
     return out;
 }
 
+const GuestHead* FindGuest(std::string_view id) {
+    for (const auto& g : kGuests)
+        if (id == g.id) return &g;
+    return nullptr;
+}
+
+Image HeadOf(const Image& picture, const GuestHead& head) {
+    const u32 side = head.side, fade = side / 8;
+    if (!fade || head.left + side > picture.width || head.top + side > picture.height || picture.rgba.size() != std::size_t{picture.width} * picture.height * 4) return {};
+    Image out{side, side, std::vector<u8>(std::size_t{side} * side * 4)};
+    for (u32 y = 0; y < side; ++y) {
+        const u8* from = &picture.rgba[(std::size_t{y + head.top} * picture.width + head.left) * 4];
+        for (u32 x = 0; x < side; ++x) {
+            u8* to = &out.rgba[(std::size_t{y} * side + x) * 4];
+            std::copy_n(from + std::size_t{x} * 4, 4, to);
+            const u32 edge = std::min({x, side - 1 - x, side - 1 - y});
+            if (edge < fade) to[3] = static_cast<u8>(to[3] * edge / fade);
+        }
+    }
+    return out;
+}
+
 void Grey(Image& m) {
     for (std::size_t i = 0; i + 3 < m.rgba.size(); i += 4) {
         const int light = (m.rgba[i] * 54 + m.rgba[i + 1] * 183 + m.rgba[i + 2] * 19) >> 8;

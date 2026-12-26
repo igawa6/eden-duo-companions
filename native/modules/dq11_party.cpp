@@ -75,6 +75,11 @@ std::optional<Member> ReadCompanion(const MemRead& read, u64 main_base, std::map
 }
 } // namespace
 
+std::string ReadGameText(const MemRead& read, u64 at) {
+    Array s{};
+    return read(at, &s, sizeof s) ? Text(read, s) : std::string();
+}
+
 std::optional<Party> ReadParty(const MemRead& read, u64 main_base, std::map<std::uint32_t, std::string>& names) {
     u64 engine = 0, instance = 0, player = 0;
     Array all{}, now{};

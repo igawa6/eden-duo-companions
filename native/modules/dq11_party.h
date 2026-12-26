@@ -43,6 +43,9 @@ struct Party {
 /// never in it. `names`: kept by the caller from one read to the next.
 std::optional<Party> ReadParty(const MemRead& read, u64 main_base, std::map<std::uint32_t, std::string>& names);
 
+/// A text of the game's (an FString of 4-byte characters, up to 39 of them) as UTF-8; "" if there is none.
+std::string ReadGameText(const MemRead& read, u64 at);
+
 /// The EXP each level from 1 on takes in all, from a decoded kLevelTables file; empty if it is not as expected.
 std::vector<int> ParseLevels(std::span<const u8> file);
 /// The EXP still missing for the next level; -1: there is none, or it is not known.

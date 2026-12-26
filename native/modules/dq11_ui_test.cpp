@@ -97,6 +97,28 @@ void Tables() {
     assert(title("D01_3F_01") != title("D01_3F_02") && title("D01_3F_02") != title("D01_3F_03") && title("D01_3F_01") != title("D01_3F_03"));
 }
 
+void Guests() {
+    for (const auto& g : kGuests) { // each has its picture, with the head inside
+        const int i = FindUi(std::string("guest-") + g.id);
+        assert(i >= 0 && g.left + g.side <= kUi[i].tex.width && g.top + g.side <= kUi[i].tex.height && FindGuest(g.id) == &g);
+    }
+    assert(!FindGuest("GN99999") && !FindGuest(""));
+    Image wide{64, 32, std::vector<u8>(64 * 32 * 4, 200)};
+    wide.rgba[(4 * 64 + 40) * 4] = 7;
+    const auto head = HeadOf(wide, {"x", 24, 0, 32});
+    const auto alpha = [&](int x, int y) { return head.rgba[static_cast<std::size_t>(y * 32 + x) * 4 + 3]; };
+    assert(head.width == 32 && head.height == 32 && head.rgba[(4 * 32 + 16) * 4] == 7);
+    assert(alpha(16, 0) == 200 && alpha(16, 31) == 0 && alpha(0, 5) == 0 && alpha(31, 5) == 0 && alpha(2, 5) == 100 && alpha(16, 16) == 200);
+    assert(HeadOf(wide, {"x", 40, 0, 32}).rgba.empty() && HeadOf(wide, {"x", 0, 8, 32}).rgba.empty() && HeadOf(wide, {"x", 0, 0, 4}).rgba.empty());
+}
+void Widths() {
+    FontAtlas font;
+    font.glyphs.resize(0x2027 - kFontFirst); // every letter 10 wide in every size
+    for (auto& g : font.glyphs) g.advance = 10;
+    assert(TextWidth(font, "Imp A", 4) == 50 && TextWidth(font, "", 4) == 0 && TextWidth(font, "Imp", 7) == 30 && TextWidth(font, "\xC3\xA9t\xC3\xA9", 4) == 30);
+    assert(FitName(font, "Slime A", 4, 70) == "Slime A" && FitName(font, "Slime A", 4, 60) == "Sli\xE2\x80\xA6 A" && FitName(font, "Slimes", 4, 50) == "Slim\xE2\x80\xA6");
+    assert(FitName(font, "Big slime B", 4, 70) == "Big\xE2\x80\xA6 B" && FitName(font, "a\xC3\xA9\xC3\xA9", 4, 20) == "a\xE2\x80\xA6" && FitName(font, "Slime A", 4, 5) == "\xE2\x80\xA6 A");
+}
 void Greys() {
     Image m{2, 1, {200, 40, 40, 255, 255, 255, 255, 0}};
     Grey(m);
@@ -107,10 +129,18 @@ void Greys() {
 void Fonts() {
     assert(!RasteriseFont({}) && !RasteriseFont(Bytes(4096, 0)));
     FontAtlas f;
-    f.coverage.assign(std::size_t{kFontSide} * kFontSide, 0);
-    f.coverage[5] = 77;
-    const Image page = FontPage(f);
+    f.coverage.assign(std::size_t{kFontSide} * kFontSide * 2, 0);
+    f.coverage[5] = 77, f.coverage[std::size_t{kFontSide} * kFontSide + 6] = 78;
+    const Image page = FontPage(f, 0), next = FontPage(f, 1);
     assert(page.rgba[5 * 4] == 255 && page.rgba[5 * 4 + 3] == 77 && page.rgba[3] == 0);
+    assert(next.rgba[6 * 4 + 3] == 78 && next.rgba[5 * 4 + 3] == 0 && FontPage(f, 2).rgba.empty() && FontPage(f, kFontPages).rgba.empty());
+    // the letters of other sizes: 'A' at 5 is place 33 of the second block
+    assert(Sized("A b", 4) == "A b" && Sized("A", 10) == "A" && Sized("", 7).empty());
+    assert(Sized("A", 5) == "\xC9\xA9" && Sized("A", 3) == "\xC6\xA1"); // U+0269, U+01A1
+    assert(Sized("A A", 5) == "\xC9\xA9\xCA\xA7 \xC9\xA9");             // U+02A7 before the plain space
+    assert(Sized("\xC3\xA9", 5) == "\xCB\xB1");                         // e acute: U+02F1
+    assert(Sized("\xE2\x80\x99", 3) == "\xC9\x83");                     // a right quote: U+0243
+    assert(Sized("\xC5\x8D", 5) == "\xC5\x8D" && Sized("\xE2\x99\xA5", 9) == "\xE2\x99\xA5"); // none of their own
 }
 
 } // namespace
@@ -120,6 +150,8 @@ int main() {
     Pointer();
     Tables();
     Greys();
+    Guests();
+    Widths();
     Fonts();
     std::puts("dq11 ui: ok");
 }

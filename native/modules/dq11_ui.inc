@@ -1,5 +1,5 @@
 // Numbers read from the player's own game files (build 1719AABF, update v196608): no pictures, no text. See packages/DragonQuestXIS/README.md.
-// 946 pictures of the game's interface, its English font and the 562 map titles.
+// 1017 pictures of the game's interface, its English font and the 562 map titles.
 
 inline constexpr u32 kUiBlocks[] = {
     6573, 550, 717, 3511, 3287, 3646, 5823, 1711, 10054, 1575, 1630, 5717,
@@ -81,12 +81,19 @@ inline constexpr u32 kUiBlocks[] = {
     5356, 5359, 6391, 7616, 4778, 5428, 7469, 4050, 6581, 8638, 9439, 7570,
     5915, 4990, 5940, 7203, 5213, 6918, 7119, 4854, 7094, 7087, 7162, 7362,
     6154, 7553, 5171, 4589, 6209, 3163, 5204, 5559, 6261, 6572, 4462, 7157,
-    7034, 7084, 7109, 4758, 4101, 4765, 6284, 3553, 6769, 7383, 7618, 3565,
-    3560, 3518, 3697, 3566, 3354, 3585, 3587, 39504, 31661, 32307, 17453, 19328,
-    17703, 20069, 17805, 3735, 3607, 3600, 2794, 20937, 21833, 21004, 17443, 19402,
-    19992, 19582, 20506, 20147, 19677, 20774, 15378, 19491, 21060, 20451, 20442, 18256,
-    16367, 17546, 21197, 20573, 20754, 21357, 22198, 10923, 11936, 17394, 16204, 18642,
-    17964, 16357, 8474,
+    7034, 7084, 7109, 4758, 4101, 4765, 6284, 3553, 6769, 7383, 7618, 1513,
+    913, 897, 1325, 1354, 1609, 1457, 1388, 1038, 1458, 1541, 1287, 1282,
+    1631, 1280, 1079, 1210, 1188, 1184, 1161, 1127, 1215, 1308, 1048, 1082,
+    1409, 1163, 1138, 1201, 1183, 1083, 1181, 1155, 1503, 1385, 984, 1464,
+    1229, 1489, 1220, 1263, 1492, 1628, 1177, 1057, 1280, 1381, 1065, 1292,
+    1129, 950, 1072, 1893, 1203, 1181, 1210, 1190, 1259, 1210, 1204, 1285,
+    1648, 3641, 12969, 14219, 643, 17808, 22738, 1112, 30563, 25961, 735, 15280,
+    27310, 1295, 12661, 22760, 1077, 56678, 45210, 2394, 15022, 29999, 2394, 11832,
+    9219, 250, 3565, 3560, 3518, 3697, 3566, 3354, 3585, 3587, 39504, 31661,
+    32307, 17453, 19328, 17703, 20069, 17805, 3735, 3607, 3600, 2794, 20937, 21833,
+    21004, 17443, 19402, 19992, 19582, 20506, 20147, 19677, 20774, 15378, 19491, 21060,
+    20451, 20442, 18256, 16367, 17546, 21197, 20573, 20754, 21357, 22198, 10923, 11936,
+    17394, 16204, 18642, 17964, 16357, 8474,
 };
 
 inline constexpr PicturePin kUi[] = {
@@ -1036,6 +1043,77 @@ inline constexpr PicturePin kUi[] = {
     {"I_R_001", 0, 6360780854ULL, 6842u, 16699u, 956u, 1u, 0x9342fb71u, 0xf7f37f66u, {128, 128, 252, 295, 16384}},
     {"E_HAT_0057", 0, 6363845386ULL, 7456u, 16699u, 957u, 1u, 0xa3607fb7u, 0x00aa946cu, {128, 128, 252, 295, 16384}},
     {"E_CLO_0072", 0, 6363378538ULL, 7691u, 16699u, 958u, 1u, 0xa2c0c1dfu, 0x374d0667u, {128, 128, 252, 295, 16384}},
+    {"oes-Asutoron", 0, 6364310576ULL, 1586u, 2645u, 959u, 1u, 0xe959e218u, 0xc07d36ebu, {48, 48, 278, 321, 2304}},
+    {"oes-AutoKaifuku_HP", 0, 6364313888ULL, 986u, 2645u, 960u, 1u, 0x96af2d11u, 0xe80c9bccu, {48, 48, 278, 321, 2304}},
+    {"oes-AutoKaifuku_MP", 0, 6364314880ULL, 970u, 2645u, 961u, 1u, 0x9ec467d4u, 0x0807cfe4u, {48, 48, 278, 321, 2304}},
+    {"oes-AutoZaoriku_Tensi", 0, 6364317504ULL, 1398u, 2645u, 962u, 1u, 0xe9532de9u, 0x3e99a552u, {48, 48, 278, 321, 2304}},
+    {"oes-BousouRitu_Up", 0, 6364318912ULL, 1427u, 2645u, 963u, 1u, 0x100a71ffu, 0xc9795e42u, {48, 48, 278, 321, 2304}},
+    {"oes-BukiGuard_Up", 0, 6364320352ULL, 1682u, 2645u, 964u, 1u, 0xdb6d3eafu, 0xcb06f639u, {48, 48, 278, 321, 2304}},
+    {"oes-Bunsin", 0, 6364322048ULL, 1530u, 2645u, 965u, 1u, 0x4ee4ae43u, 0xb28c2f1au, {48, 48, 278, 321, 2304}},
+    {"oes-Counter", 0, 6364323584ULL, 1461u, 2645u, 966u, 1u, 0x1fa28db8u, 0xb418fbadu, {48, 48, 278, 321, 2304}},
+    {"oes-Doku", 0, 6364326896ULL, 1111u, 2645u, 967u, 1u, 0xaada9c61u, 0xb799fd95u, {48, 48, 278, 321, 2304}},
+    {"oes-Fuuin_Jumon", 0, 6364328016ULL, 1531u, 2645u, 968u, 1u, 0x268435dfu, 0xeaf83eb1u, {48, 48, 278, 321, 2304}},
+    {"oes-Fuuin_Tokugi", 0, 6364329552ULL, 1614u, 2645u, 969u, 1u, 0x78edfb33u, 0x27e7c5bcu, {48, 48, 278, 321, 2304}},
+    {"oes-Fuzai_Tozikomeru", 0, 6364331168ULL, 1360u, 2645u, 970u, 1u, 0xf5d18343u, 0x66ca4d23u, {48, 48, 278, 321, 2304}},
+    {"oes-Genwaku", 0, 6364332528ULL, 1355u, 2671u, 971u, 1u, 0xd2d61af0u, 0xbd6de51au, {48, 48, 304, 347, 2304}},
+    {"oes-Guard_Kaisin", 0, 6364333888ULL, 1704u, 2645u, 972u, 1u, 0x85823eb0u, 0x97c97161u, {48, 48, 278, 321, 2304}},
+    {"oes-HP1Nokori_Megami", 0, 6364342384ULL, 1353u, 2645u, 973u, 1u, 0xa30cc6d6u, 0xd9a18700u, {48, 48, 278, 321, 2304}},
+    {"oes-HP1Nokori_Seijo", 0, 6364343744ULL, 1152u, 2645u, 974u, 1u, 0xe89e86a5u, 0xed114b43u, {48, 48, 278, 321, 2304}},
+    {"oes-HikariTaisei_Down", 0, 6364337312ULL, 1283u, 2645u, 975u, 1u, 0xa315a4a6u, 0xd85f4a49u, {48, 48, 278, 321, 2304}},
+    {"oes-HikariTaisei_Up", 0, 6364338608ULL, 1261u, 2645u, 976u, 1u, 0xd899050cu, 0xe0330998u, {48, 48, 278, 321, 2304}},
+    {"oes-HonooTaisei_Down", 0, 6364339872ULL, 1257u, 2645u, 977u, 1u, 0x413f4becu, 0x8f490adcu, {48, 48, 278, 321, 2304}},
+    {"oes-HonooTaisei_Up", 0, 6364341136ULL, 1234u, 2645u, 978u, 1u, 0x571f789fu, 0x7946172eu, {48, 48, 278, 321, 2304}},
+    {"oes-JoutaiHenkaMukou", 0, 6364344896ULL, 1200u, 2645u, 979u, 1u, 0x0394fe48u, 0x72e5b98bu, {48, 48, 278, 321, 2304}},
+    {"oes-JoutaihenkaTaisei_Down", 0, 6364346096ULL, 1288u, 2645u, 980u, 1u, 0x384bd222u, 0xd88d8d8eu, {48, 48, 278, 321, 2304}},
+    {"oes-JoutaihenkaTaisei_Up", 0, 6364347392ULL, 1381u, 2645u, 981u, 1u, 0x543fb480u, 0xada6c6a0u, {48, 48, 278, 321, 2304}},
+    {"oes-JumonHansya", 0, 6364348784ULL, 1121u, 2645u, 982u, 1u, 0xc8b45eeau, 0x6e97fb24u, {48, 48, 278, 321, 2304}},
+    {"oes-JumonMukou", 0, 6364349920ULL, 1155u, 2645u, 983u, 1u, 0x79abf21fu, 0xb5b59dbdu, {48, 48, 278, 321, 2304}},
+    {"oes-Kabau", 0, 6364351088ULL, 1482u, 2645u, 984u, 1u, 0x28470cb4u, 0x1feb7359u, {48, 48, 278, 321, 2304}},
+    {"oes-KaminariTaisei_Down", 0, 6364352576ULL, 1236u, 2645u, 985u, 1u, 0x955f7536u, 0xb45fc41du, {48, 48, 278, 321, 2304}},
+    {"oes-KaminariTaisei_Up", 0, 6364353824ULL, 1211u, 2645u, 986u, 1u, 0x60ee8e2fu, 0xffb5aec9u, {48, 48, 278, 321, 2304}},
+    {"oes-KazeTaisei_Down", 0, 6364356752ULL, 1274u, 2645u, 987u, 1u, 0xe69847d7u, 0x3d0d617eu, {48, 48, 278, 321, 2304}},
+    {"oes-KazeTaisei_Up", 0, 6364358032ULL, 1256u, 2645u, 988u, 1u, 0x9eec07dcu, 0x47b5e382u, {48, 48, 278, 321, 2304}},
+    {"oes-Konran", 0, 6364359296ULL, 1156u, 2645u, 989u, 1u, 0x95c53243u, 0x2eb449d1u, {48, 48, 278, 321, 2304}},
+    {"oes-KooriTaisei_Down", 0, 6364360464ULL, 1254u, 2645u, 990u, 1u, 0xbdb2fb33u, 0xcc08c4b3u, {48, 48, 278, 321, 2304}},
+    {"oes-KooriTaisei_Up", 0, 6364361728ULL, 1228u, 2645u, 991u, 1u, 0x06f27b18u, 0x89d18e4du, {48, 48, 278, 321, 2304}},
+    {"oes-KougekiHPKaifuku", 0, 6364362960ULL, 1576u, 2645u, 992u, 1u, 0x30d0bbd7u, 0x1468f870u, {48, 48, 278, 321, 2304}},
+    {"oes-MPSyouhi0", 0, 6364370048ULL, 1458u, 2645u, 993u, 1u, 0xf83cff87u, 0x55c2a64eu, {48, 48, 278, 321, 2304}},
+    {"oes-Mahi", 0, 6364364544ULL, 1057u, 2645u, 994u, 1u, 0x229efaceu, 0xfedad9c5u, {48, 48, 278, 321, 2304}},
+    {"oes-MikawasiRitu_Up", 0, 6364365616ULL, 1537u, 2645u, 995u, 1u, 0x60088a0eu, 0x1aee7c3eu, {48, 48, 278, 321, 2304}},
+    {"oes-Miryou", 0, 6364367168ULL, 1302u, 2645u, 996u, 1u, 0x2af1c907u, 0x8627a453u, {48, 48, 278, 321, 2304}},
+    {"oes-MouDoku", 0, 6364368480ULL, 1562u, 2645u, 997u, 1u, 0x624186c1u, 0x2f448b52u, {48, 48, 278, 321, 2304}},
+    {"oes-Nemuri", 0, 6364371520ULL, 1293u, 2645u, 998u, 1u, 0xadedb83du, 0xa1ae8350u, {48, 48, 278, 321, 2304}},
+    {"oes-Noroi", 0, 6364372816ULL, 1336u, 2645u, 999u, 1u, 0xf1acf233u, 0xb166ce41u, {48, 48, 278, 321, 2304}},
+    {"oes-OpenTokugi", 0, 6364374160ULL, 1565u, 2645u, 1000u, 1u, 0xf45bdf88u, 0x79d5ee1eu, {48, 48, 278, 321, 2304}},
+    {"oes-PowerUp", 0, 6364375728ULL, 1701u, 2645u, 1001u, 1u, 0xcc08fc39u, 0x01b0ba6bu, {48, 48, 278, 321, 2304}},
+    {"oes-Sibou", 0, 6364389168ULL, 1250u, 2645u, 1002u, 1u, 0xaa0ea1b5u, 0x4d64ea89u, {48, 48, 278, 321, 2304}},
+    {"oes-Slide_BreathTaisei", 0, 6364390432ULL, 1130u, 2645u, 1003u, 1u, 0x45670b98u, 0x8ece95c1u, {48, 48, 278, 321, 2304}},
+    {"oes-Slide_JumonTaisei", 0, 6364391568ULL, 1353u, 2645u, 1004u, 1u, 0xdac2109cu, 0x62f2bdd2u, {48, 48, 278, 321, 2304}},
+    {"oes-Slide_KaifukuJumon", 0, 6364392928ULL, 1454u, 2645u, 1005u, 1u, 0xdd0783a9u, 0xfa070405u, {48, 48, 278, 321, 2304}},
+    {"oes-Slide_Kiyousa", 0, 6364394384ULL, 1138u, 2645u, 1006u, 1u, 0x260277e1u, 0xceef51abu, {48, 48, 278, 321, 2304}},
+    {"oes-Slide_KougekiJumon", 0, 6364395536ULL, 1365u, 2645u, 1007u, 1u, 0x1859e586u, 0x8dc28b19u, {48, 48, 278, 321, 2304}},
+    {"oes-Slide_Kougekiryoku", 0, 6364396912ULL, 1202u, 2645u, 1008u, 1u, 0x31f48edcu, 0xc68f919eu, {48, 48, 278, 321, 2304}},
+    {"oes-Slide_Subayasa", 0, 6364398128ULL, 1023u, 2645u, 1009u, 1u, 0xc5561752u, 0xb8b338b7u, {48, 48, 278, 321, 2304}},
+    {"oes-Slide_Syubiryoku", 0, 6364399152ULL, 1145u, 2645u, 1010u, 1u, 0x4d4358c2u, 0x5a91fe84u, {48, 48, 278, 321, 2304}},
+    {"oes-TateGuard_Up", 0, 6364400304ULL, 1966u, 2645u, 1011u, 1u, 0xdb48e18au, 0x7b065554u, {48, 48, 278, 321, 2304}},
+    {"oes-TutiTaisei_Down", 0, 6364402272ULL, 1276u, 2645u, 1012u, 1u, 0xc17f7bcbu, 0x9f4e9782u, {48, 48, 278, 321, 2304}},
+    {"oes-TutiTaisei_Up", 0, 6364403552ULL, 1254u, 2645u, 1013u, 1u, 0x09dbee70u, 0x5888acd9u, {48, 48, 278, 321, 2304}},
+    {"oes-YamiTaisei_Down", 0, 6364404816ULL, 1283u, 2645u, 1014u, 1u, 0x3232b7dfu, 0xddbf5131u, {48, 48, 278, 321, 2304}},
+    {"oes-YamiTaisei_Up", 0, 6364406112ULL, 1263u, 2645u, 1015u, 1u, 0x1f683b7au, 0x86de3b07u, {48, 48, 278, 321, 2304}},
+    {"oes-Yasumi", 0, 6364407376ULL, 1332u, 2645u, 1016u, 1u, 0x774ac047u, 0xab4dc277u, {48, 48, 278, 321, 2304}},
+    {"oes-Yasumi_Hazukasii", 0, 6364408720ULL, 1283u, 2645u, 1017u, 1u, 0x8b10865bu, 0xabb13609u, {48, 48, 278, 321, 2304}},
+    {"oes-ZenZokuseiTaisei_Down", 0, 6364410016ULL, 1277u, 2645u, 1018u, 1u, 0x98bd6b25u, 0xebca426cu, {48, 48, 278, 321, 2304}},
+    {"oes-Zibaria", 0, 6364411296ULL, 1358u, 2645u, 1019u, 1u, 0x1d7ca244u, 0x80d07c84u, {48, 48, 278, 321, 2304}},
+    {"pep", 0, 6437644592ULL, 1721u, 2901u, 1020u, 1u, 0xc909b6a5u, 0xda5d2858u, {160, 16, 278, 321, 2560}},
+    {"pepped", 0, 6366991744ULL, 3714u, 4411u, 1021u, 1u, 0x5a8529d6u, 0xda606781u, {64, 64, 252, 295, 4096}},
+    {"guest-GN00002", 0, 6357027979ULL, 27936u, 133461u, 1022u, 3u, 0x2ff4dc79u, 0x893b69dau, {512, 260, 278, 321, 133120}},
+    {"guest-GN00003", 0, 6357086235ULL, 41763u, 133461u, 1025u, 3u, 0x9bdbd977u, 0x38340566u, {512, 260, 278, 321, 133120}},
+    {"guest-GN00009", 0, 6357129019ULL, 57364u, 133461u, 1028u, 3u, 0x7fdbe33eu, 0x089e7128u, {512, 260, 278, 321, 133120}},
+    {"guest-GN00010", 0, 6357187403ULL, 43990u, 133461u, 1031u, 3u, 0x047e94eeu, 0xcfa99e5cu, {512, 260, 278, 321, 133120}},
+    {"guest-GN00016", 0, 6357232427ULL, 36603u, 133461u, 1034u, 3u, 0x8ac39411u, 0x58bda11bu, {512, 260, 278, 321, 133120}},
+    {"guest-GN00018", 0, 6357307675ULL, 104387u, 133461u, 1037u, 3u, 0x3ca60d1fu, 0x8722fe83u, {512, 260, 278, 321, 133120}},
+    {"guest-GN00021", 0, 6357413083ULL, 47520u, 133461u, 1040u, 3u, 0x94b8f1d7u, 0x2f3322f4u, {512, 260, 278, 321, 133120}},
+    {"guest-GN00038", 0, 6357558715ULL, 21406u, 133461u, 1043u, 3u, 0x0849a7ffu, 0xc8d68439u, {512, 260, 278, 321, 133120}},
 };
 
 /// Each item's picture: item (as in kItemNameAt) -> index into kUi.
@@ -1061,10 +1139,10 @@ inline constexpr std::uint16_t kItemIcon[] = {
     305, 306, 307, 9, 9, 308, 9, 9, 309, 310, 311, 312, 313, 314, 315, 316,
 };
 
-inline constexpr PicturePin kFont = {"Garrick", 0, 2537441680ULL, 121046u, 225916u, 967u, 4u, 0x3af58114u, 0x640db737u, {}};
-inline constexpr PicturePin kTitleText = {"DT_TextDataGame", 0, 2580691168ULL, 107140u, 435296u, 1004u, 7u, 0x96e14685u, 0x9791eac1u, {}};
-inline constexpr PicturePin kQuestText = {"DT_TextPackUI", 0, 2581343984ULL, 88826u, 517120u, 971u, 8u, 0x077d6d9eu, 0x858638a1u, {}};
-inline constexpr PicturePin kGuideText = {"DT_TextPackScenario", 0, 2581529376ULL, 487747u, 1601332u, 979u, 25u, 0xe3692907u, 0x0287392bu, {}};
+inline constexpr PicturePin kFont = {"Garrick", 0, 2537441680ULL, 121046u, 225916u, 1054u, 4u, 0x3af58114u, 0x640db737u, {}};
+inline constexpr PicturePin kTitleText = {"DT_TextDataGame", 0, 2580691168ULL, 107140u, 435296u, 1091u, 7u, 0x96e14685u, 0x9791eac1u, {}};
+inline constexpr PicturePin kQuestText = {"DT_TextPackUI", 0, 2581343984ULL, 88826u, 517120u, 1058u, 8u, 0x077d6d9eu, 0x858638a1u, {}};
+inline constexpr PicturePin kGuideText = {"DT_TextPackScenario", 0, 2581529376ULL, 487747u, 1601332u, 1066u, 25u, 0xe3692907u, 0x0287392bu, {}};
 
 /// Where each map row's title (an FString) starts in the decoded kTitleText: same order as kRows.
 inline constexpr u32 kRowTitleAt[] = {

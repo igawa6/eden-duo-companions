@@ -1,7 +1,7 @@
 // DRAGON QUEST XI S: takes the parchment out of an area map picture, leaving the drawn map on true black.
 // Every area picture is painted on the same sheet of parchment. MakePaper works the bare sheet out from a few pages (per
-// point, the median of the pages that show parchment there); CutPaper blackens what matches it, by colour and by
-// difference, and small leftover specks. Nothing of the sheet is shipped.
+// point, the median of the pages that show parchment there); CutPaper keeps what is bluer, greener or clearly lighter than
+// the sheet at that point, the shade around it, and what it encloses, and blackens the rest. Nothing of the sheet is shipped.
 #pragma once
 
 #include <array>

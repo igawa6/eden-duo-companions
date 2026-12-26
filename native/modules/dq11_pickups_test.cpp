@@ -128,7 +128,13 @@ void Ink() {
     for (u32 y = 200; y < 400; ++y)
         for (u32 x = 200; x < 400; ++x) put(page, x, y, 190, 160, 110); // land
     for (u32 y = 450; y < 500; ++y)
-        for (u32 x = 100; x < 500; ++x) put(page, x, y, 70, 35, 5); // a brown road: only the sheet itself tells it apart
+        for (u32 x = 100; x < 500; ++x) put(page, x, y, 70, 35, 5); // the shade below it: only the sheet itself tells it apart
+    for (u32 y = 400; y < 450; ++y)
+        for (u32 x = 280; x < 320; ++x) put(page, x, y, 120, 75, 40); // a brown road down to it
+    for (u32 y = 270; y < 330; ++y)
+        for (u32 x = 270; x < 330; ++x) put(page, x, y, 122, 79, 7); // a floor of the sheet's own colour, closed in by the land
+    for (u32 y = 200; y < 300; ++y)
+        for (u32 x = 440; x < 540; ++x) put(page, x, y, 168, 126, 38); // a floor of gold
     for (u32 y = 100; y < 108; ++y)
         for (u32 x = 100; x < 108; ++x) put(page, x, y, 120, 80, 32); // a faint speck
     const std::vector<std::vector<u8>> tiles{PaperTile(sheet), PaperTile(page), PaperTile(sheet)};
@@ -138,12 +144,19 @@ void Ink() {
     Image cut = page;
     CutPaper(cut, paper);
     assert(at(cut, 50, 50) == 0 && at(cut, 599, 599) == 0 && at(cut, 104, 104) == 0); // black, to the edge, no speck
-    assert(at(cut, 300, 300) == 190);
+    assert(at(cut, 230, 230) == 190 && at(cut, 300, 300) == 122 && at(cut, 490, 250) == 168 && at(cut, 300, 425) == 120);
     assert(at(cut, 300, 475) > 0);
     Image plain = page;
     CutPaper(plain, {}); // without the sheet: by colour alone
-    assert(at(plain, 50, 50) == 0 && at(plain, 300, 300) == 190);
+    assert(at(plain, 50, 50) == 0 && at(plain, 230, 230) == 190);
     assert(PaperTile(Image{4, 4, std::vector<u8>(64)}).empty() && MakePaper({}).rgb.empty());
+    // The sheet's compass is not on every page: a page without it stays black there, also next to land.
+    Image marked = sheet;
+    for (u32 y = 400; y < 460; ++y)
+        for (u32 x = 200; x < 260; ++x) put(marked, x, y, 70, 45, 0);
+    Image bare = page;
+    CutPaper(bare, MakePaper(std::vector<std::vector<u8>>{PaperTile(marked), PaperTile(marked), PaperTile(marked)}));
+    assert(at(bare, 230, 430) == 0 && at(bare, 230, 230) == 190);
     Image none{};
     CutPaper(none, paper);
 }

@@ -29,7 +29,11 @@
   "dq.show_pot": 0,
   "dq.show_book": 0,
   "dq.hide_collected": 0,
-  "dq.show_unvisited": 0
+  "dq.show_unvisited": 0,
+  "dq.show_enemy_hp": 0,
+  "dq.show_details": 0,
+  "dq.show_unbeaten": 0,
+  "dq.show_pep": 0
  },
  "persist_flags": [
   "dq.show_goal",
@@ -42,7 +46,11 @@
   "dq.show_pot",
   "dq.show_book",
   "dq.hide_collected",
-  "dq.show_unvisited"
+  "dq.show_unvisited",
+  "dq.show_enemy_hp",
+  "dq.show_details",
+  "dq.show_unbeaten",
+  "dq.show_pep"
  ],
  "actions": {
   "pin": {
@@ -82,6 +90,12 @@
   "page_quests": {
    "kind": "page",
    "page": "quests",
+   "transition": "fade",
+   "duration_ms": 120
+  },
+  "page_battle": {
+   "kind": "page",
+   "page": "battle",
    "transition": "fade",
    "duration_ms": 120
   },
@@ -189,6 +203,32 @@
    "kind": "module",
    "action": "quest_kind",
    "argument": 2
+  },
+  "foe": {
+   "kind": "module",
+   "action": "foe",
+   "argument": "$payload"
+  },
+  "enemy_hp": {
+   "kind": "flag",
+   "flag": "dq.show_enemy_hp"
+  },
+  "unbeaten": {
+   "kind": "flag",
+   "flag": "dq.show_unbeaten"
+  },
+  "details": {
+   "kind": "flag",
+   "flag": "dq.show_details"
+  },
+  "pep": {
+   "kind": "flag",
+   "flag": "dq.show_pep"
+  },
+  "options": {
+   "kind": "module",
+   "action": "options",
+   "argument": 0
   },
   "giver": {
    "kind": "module",
@@ -505,14 +545,15 @@
      "type": "label",
      "rect": [
       372,
-      836,
+      831,
       0,
       0
      ],
-     "text_scale": 3,
+     "text_scale": 4,
      "color": "#FFD9B98C",
-     "bind_text": "dq.card_title",
-     "need_bind": "dq.card_foot1"
+     "bind_text": "dq.card_title_t3",
+     "need_bind": "dq.card_foot1",
+     "line_gap": 4
     },
     {
      "type": "image",
@@ -616,14 +657,15 @@
      "type": "label",
      "rect": [
       372,
-      44,
+      39,
       0,
       0
      ],
-     "text_scale": 3,
+     "text_scale": 4,
      "color": "#FFD9B98C",
-     "bind_text": "dq.card_title",
-     "need_bind": "dq.card_top1"
+     "bind_text": "dq.card_title_t3",
+     "need_bind": "dq.card_top1",
+     "line_gap": 4
     },
     {
      "type": "image",
@@ -727,14 +769,15 @@
      "type": "label",
      "rect": [
       372,
-      782,
+      777,
       0,
       0
      ],
-     "text_scale": 3,
+     "text_scale": 4,
      "color": "#FFD9B98C",
-     "bind_text": "dq.card_title",
-     "need_bind": "dq.card_foot2"
+     "bind_text": "dq.card_title_t3",
+     "need_bind": "dq.card_foot2",
+     "line_gap": 4
     },
     {
      "type": "image",
@@ -878,14 +921,15 @@
      "type": "label",
      "rect": [
       372,
-      44,
+      39,
       0,
       0
      ],
-     "text_scale": 3,
+     "text_scale": 4,
      "color": "#FFD9B98C",
-     "bind_text": "dq.card_title",
-     "need_bind": "dq.card_top2"
+     "bind_text": "dq.card_title_t3",
+     "need_bind": "dq.card_top2",
+     "line_gap": 4
     },
     {
      "type": "image",
@@ -1029,14 +1073,15 @@
      "type": "label",
      "rect": [
       372,
-      714,
+      709,
       0,
       0
      ],
-     "text_scale": 3,
+     "text_scale": 4,
      "color": "#FFD9B98C",
-     "bind_text": "dq.card_title",
-     "need_bind": "dq.card_foot3"
+     "bind_text": "dq.card_title_t3",
+     "need_bind": "dq.card_foot3",
+     "line_gap": 4
     },
     {
      "type": "image",
@@ -1220,14 +1265,15 @@
      "type": "label",
      "rect": [
       372,
-      44,
+      39,
       0,
       0
      ],
-     "text_scale": 3,
+     "text_scale": 4,
      "color": "#FFD9B98C",
-     "bind_text": "dq.card_title",
-     "need_bind": "dq.card_top3"
+     "bind_text": "dq.card_title_t3",
+     "need_bind": "dq.card_top3",
+     "line_gap": 4
     },
     {
      "type": "image",
@@ -1380,15 +1426,17 @@
      "type": "label",
      "rect": [
       620,
-      484,
+      489,
       0,
       0
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FFA08F86",
-     "text": "No map for this place",
+     "text": "ɶʗʧ ʕʉʘʧ ʎʗʚʧ ʜʐʑʛʧ ʘʔʉʋʍ",
      "align": "center",
-     "need_bind": "dq.nomap"
+     "need_bind": "dq.nomap",
+     "line_gap": 20,
+     "_text": "No map for this place"
     },
     {
      "type": "label",
@@ -1412,7 +1460,7 @@
       0,
       0
      ],
-     "text_scale": 3,
+     "text_scale": 4,
      "color": "#FFFF8080",
      "align": "center",
      "wrap_width": 1000,
@@ -2930,18 +2978,19 @@
      "type": "label",
      "rect": [
       616,
-      188,
+      183,
       0,
       0
      ],
-     "text_scale": 3,
+     "text_scale": 4,
      "color": "#FFD9B98C",
-     "bind_text": "dq.m{i}.head",
+     "bind_text": "dq.m{i}.head_t3",
      "repeat": 128,
      "repeat_bind": "dq.m_count",
      "repeat_dy": 60,
      "scroll": "dq.maps",
-     "need_bind": "dq.maps_open"
+     "need_bind": "dq.maps_open",
+     "line_gap": 4
     },
     {
      "type": "label",
@@ -3159,33 +3208,40 @@
       0,
       0.25,
       0.25
-     ]
+     ],
+     "need_bind": "!dq.fight"
     },
     {
      "type": "label",
      "rect": [
       152,
-      1023,
+      1028,
       0,
       0
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FFFFFFFF",
-     "text": "Map",
-     "align": "center"
+     "text": "ɵʉʘ",
+     "align": "center",
+     "need_bind": "!dq.fight",
+     "line_gap": 20,
+     "_text": "Map"
     },
     {
      "type": "label",
      "rect": [
       392,
-      1023,
+      1028,
       0,
       0
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FFD9B98C",
-     "text": "Party",
-     "align": "center"
+     "text": "ɸʉʚʜʡ",
+     "align": "center",
+     "need_bind": "!dq.fight",
+     "line_gap": 20,
+     "_text": "Party"
     },
     {
      "type": "rect",
@@ -3198,6 +3254,7 @@
      "bg": 0,
      "color": 0,
      "frame": 0,
+     "need_bind": "!dq.fight",
      "on_tap": "page_party",
      "haptic": "light"
     },
@@ -3205,14 +3262,17 @@
      "type": "label",
      "rect": [
       632,
-      1023,
+      1028,
       0,
       0
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FFD9B98C",
-     "text": "Items",
-     "align": "center"
+     "text": "ɱʜʍʕʛ",
+     "align": "center",
+     "need_bind": "!dq.fight",
+     "line_gap": 20,
+     "_text": "Items"
     },
     {
      "type": "rect",
@@ -3225,6 +3285,7 @@
      "bg": 0,
      "color": 0,
      "frame": 0,
+     "need_bind": "!dq.fight",
      "on_tap": "page_items",
      "haptic": "light"
     },
@@ -3232,14 +3293,17 @@
      "type": "label",
      "rect": [
       872,
-      1023,
+      1028,
       0,
       0
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FFD9B98C",
-     "text": "Recipes",
-     "align": "center"
+     "text": "ɺʍʋʑʘʍʛ",
+     "align": "center",
+     "need_bind": "!dq.fight",
+     "line_gap": 20,
+     "_text": "Recipes"
     },
     {
      "type": "rect",
@@ -3252,6 +3316,7 @@
      "bg": 0,
      "color": 0,
      "frame": 0,
+     "need_bind": "!dq.fight",
      "on_tap": "page_recipes",
      "haptic": "light"
     },
@@ -3259,14 +3324,17 @@
      "type": "label",
      "rect": [
       1112,
-      1023,
+      1028,
       0,
       0
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FFD9B98C",
-     "text": "Quests",
-     "align": "center"
+     "text": "ɹʝʍʛʜʛ",
+     "align": "center",
+     "need_bind": "!dq.fight",
+     "line_gap": 20,
+     "_text": "Quests"
     },
     {
      "type": "rect",
@@ -3279,7 +3347,196 @@
      "bg": 0,
      "color": 0,
      "frame": 0,
+     "need_bind": "!dq.fight",
      "on_tap": "page_quests",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      34,
+      1009,
+      52,
+      52
+     ],
+     "src": "module:ui/cursor",
+     "src_rect": [
+      0,
+      0,
+      0.25,
+      0.25
+     ],
+     "need_bind": "dq.fight"
+    },
+    {
+     "type": "label",
+     "rect": [
+      132,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "ɵʉʘ",
+     "align": "center",
+     "need_bind": "dq.fight",
+     "line_gap": 20,
+     "_text": "Map"
+    },
+    {
+     "type": "label",
+     "rect": [
+      332,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɸʉʚʜʡ",
+     "align": "center",
+     "need_bind": "dq.fight",
+     "line_gap": 20,
+     "_text": "Party"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      220,
+      992,
+      200,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.fight",
+     "on_tap": "page_party",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      532,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɱʜʍʕʛ",
+     "align": "center",
+     "need_bind": "dq.fight",
+     "line_gap": 20,
+     "_text": "Items"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      420,
+      992,
+      200,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.fight",
+     "on_tap": "page_items",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      732,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɺʍʋʑʘʍʛ",
+     "align": "center",
+     "need_bind": "dq.fight",
+     "line_gap": 20,
+     "_text": "Recipes"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      620,
+      992,
+      200,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.fight",
+     "on_tap": "page_recipes",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      932,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɹʝʍʛʜʛ",
+     "align": "center",
+     "need_bind": "dq.fight",
+     "line_gap": 20,
+     "_text": "Quests"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      820,
+      992,
+      200,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.fight",
+     "on_tap": "page_quests",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1132,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɪʉʜʜʔʍ",
+     "align": "center",
+     "need_bind": "dq.fight",
+     "line_gap": 20,
+     "_text": "Battle"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1020,
+      992,
+      200,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.fight",
+     "on_tap": "page_battle",
      "haptic": "light"
     }
    ]
@@ -3432,34 +3689,37 @@
      "type": "label",
      "rect": [
       470,
-      56,
+      51,
       0,
       0
      ],
-     "text_scale": 3,
+     "text_scale": 4,
      "color": "#FFD9B98C",
-     "bind_text": "dq.p{i}.level",
+     "bind_text": "dq.p{i}.level_t3",
      "align": "right",
      "repeat": 8,
      "repeat_bind": "dq.p_count",
      "repeat_dy": 106,
-     "need_bind": "dq.party_shown"
+     "need_bind": "dq.party_shown",
+     "line_gap": 4
     },
     {
      "type": "label",
      "rect": [
       158,
-      87,
+      82,
       0,
       0
      ],
-     "text_scale": 3,
+     "text_scale": 4,
      "color": "#FFD9B98C",
-     "text": "HP",
+     "text": "ƨư",
      "repeat": 8,
      "repeat_bind": "dq.p_count",
      "repeat_dy": 106,
-     "need_bind": "dq.party_shown"
+     "need_bind": "dq.party_shown",
+     "line_gap": 4,
+     "_text": "HP"
     },
     {
      "type": "bar",
@@ -3484,34 +3744,37 @@
      "type": "label",
      "rect": [
       470,
-      87,
+      82,
       0,
       0
      ],
-     "text_scale": 3,
+     "text_scale": 4,
      "color": "#FFFFFFFF",
-     "bind_text": "dq.p{i}.hp_text",
+     "bind_text": "dq.p{i}.hp_text_t3",
      "align": "right",
      "repeat": 8,
      "repeat_bind": "dq.p_count",
      "repeat_dy": 106,
-     "need_bind": "dq.party_shown"
+     "need_bind": "dq.party_shown",
+     "line_gap": 4
     },
     {
      "type": "label",
      "rect": [
       158,
-      115,
+      110,
       0,
       0
      ],
-     "text_scale": 3,
+     "text_scale": 4,
      "color": "#FFD9B98C",
-     "text": "MP",
+     "text": "ƭư",
      "repeat": 8,
      "repeat_bind": "dq.p_count",
      "repeat_dy": 106,
-     "need_bind": "dq.party_shown"
+     "need_bind": "dq.party_shown",
+     "line_gap": 4,
+     "_text": "MP"
     },
     {
      "type": "bar",
@@ -3536,18 +3799,19 @@
      "type": "label",
      "rect": [
       470,
-      115,
+      110,
       0,
       0
      ],
-     "text_scale": 3,
+     "text_scale": 4,
      "color": "#FFFFFFFF",
-     "bind_text": "dq.p{i}.mp_text",
+     "bind_text": "dq.p{i}.mp_text_t3",
      "align": "right",
      "repeat": 8,
      "repeat_bind": "dq.p_count",
      "repeat_dy": 106,
-     "need_bind": "dq.party_shown"
+     "need_bind": "dq.party_shown",
+     "line_gap": 4
     },
     {
      "type": "rect",
@@ -3583,16 +3847,17 @@
      "type": "label",
      "rect": [
       774,
-      50,
+      55,
       0,
       0
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FFFFFFFF",
-     "bind_text": "dq.c.name",
+     "bind_text": "dq.c.name_t5",
      "wrap_width": 304,
      "max_lines": 1,
-     "need_bind": "dq.party_shown"
+     "need_bind": "dq.party_shown",
+     "line_gap": 20
     },
     {
      "type": "label",
@@ -4083,15 +4348,17 @@
      "type": "label",
      "rect": [
       1188,
-      554,
+      549,
       0,
       0
      ],
-     "text_scale": 3,
+     "text_scale": 4,
      "color": "#FFA08F86",
-     "text": "Right hand",
+     "text": "ƲǉǇǈǔƀǈǁǎǄ",
      "align": "right",
-     "need_bind": "dq.party_shown"
+     "need_bind": "dq.party_shown",
+     "line_gap": 4,
+     "_text": "Right hand"
     },
     {
      "type": "image",
@@ -4136,15 +4403,17 @@
      "type": "label",
      "rect": [
       1188,
-      614,
+      609,
       0,
       0
      ],
-     "text_scale": 3,
+     "text_scale": 4,
      "color": "#FFA08F86",
-     "text": "Left hand",
+     "text": "ƬǅǆǔƀǈǁǎǄ",
      "align": "right",
-     "need_bind": "dq.party_shown"
+     "need_bind": "dq.party_shown",
+     "line_gap": 4,
+     "_text": "Left hand"
     },
     {
      "type": "image",
@@ -4189,15 +4458,17 @@
      "type": "label",
      "rect": [
       1188,
-      674,
+      669,
       0,
       0
      ],
-     "text_scale": 3,
+     "text_scale": 4,
      "color": "#FFA08F86",
-     "text": "Head",
+     "text": "ƨǅǁǄ",
      "align": "right",
-     "need_bind": "dq.party_shown"
+     "need_bind": "dq.party_shown",
+     "line_gap": 4,
+     "_text": "Head"
     },
     {
      "type": "image",
@@ -4242,15 +4513,17 @@
      "type": "label",
      "rect": [
       1188,
-      734,
+      729,
       0,
       0
      ],
-     "text_scale": 3,
+     "text_scale": 4,
      "color": "#FFA08F86",
-     "text": "Body",
+     "text": "ƢǏǄǙ",
      "align": "right",
-     "need_bind": "dq.party_shown"
+     "need_bind": "dq.party_shown",
+     "line_gap": 4,
+     "_text": "Body"
     },
     {
      "type": "image",
@@ -4295,15 +4568,17 @@
      "type": "label",
      "rect": [
       1188,
-      794,
+      789,
       0,
       0
      ],
-     "text_scale": 3,
+     "text_scale": 4,
      "color": "#FFA08F86",
-     "text": "Accessory",
+     "text": "ơǃǃǅǓǓǏǒǙ",
      "align": "right",
-     "need_bind": "dq.party_shown"
+     "need_bind": "dq.party_shown",
+     "line_gap": 4,
+     "_text": "Accessory"
     },
     {
      "type": "image",
@@ -4348,15 +4623,17 @@
      "type": "label",
      "rect": [
       1188,
-      854,
+      849,
       0,
       0
      ],
-     "text_scale": 3,
+     "text_scale": 4,
      "color": "#FFA08F86",
-     "text": "Accessory",
+     "text": "ơǃǃǅǓǓǏǒǙ",
      "align": "right",
-     "need_bind": "dq.party_shown"
+     "need_bind": "dq.party_shown",
+     "line_gap": 4,
+     "_text": "Accessory"
     },
     {
      "type": "rect",
@@ -4392,14 +4669,17 @@
      "type": "label",
      "rect": [
       152,
-      1023,
+      1028,
       0,
       0
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FFD9B98C",
-     "text": "Map",
-     "align": "center"
+     "text": "ɵʉʘ",
+     "align": "center",
+     "need_bind": "!dq.fight",
+     "line_gap": 20,
+     "_text": "Map"
     },
     {
      "type": "rect",
@@ -4412,6 +4692,7 @@
      "bg": 0,
      "color": 0,
      "frame": 0,
+     "need_bind": "!dq.fight",
      "on_tap": "page_map",
      "haptic": "light"
     },
@@ -4429,33 +4710,40 @@
       0,
       0.25,
       0.25
-     ]
+     ],
+     "need_bind": "!dq.fight"
     },
     {
      "type": "label",
      "rect": [
       392,
-      1023,
+      1028,
       0,
       0
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FFFFFFFF",
-     "text": "Party",
-     "align": "center"
+     "text": "ɸʉʚʜʡ",
+     "align": "center",
+     "need_bind": "!dq.fight",
+     "line_gap": 20,
+     "_text": "Party"
     },
     {
      "type": "label",
      "rect": [
       632,
-      1023,
+      1028,
       0,
       0
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FFD9B98C",
-     "text": "Items",
-     "align": "center"
+     "text": "ɱʜʍʕʛ",
+     "align": "center",
+     "need_bind": "!dq.fight",
+     "line_gap": 20,
+     "_text": "Items"
     },
     {
      "type": "rect",
@@ -4468,6 +4756,7 @@
      "bg": 0,
      "color": 0,
      "frame": 0,
+     "need_bind": "!dq.fight",
      "on_tap": "page_items",
      "haptic": "light"
     },
@@ -4475,14 +4764,17 @@
      "type": "label",
      "rect": [
       872,
-      1023,
+      1028,
       0,
       0
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FFD9B98C",
-     "text": "Recipes",
-     "align": "center"
+     "text": "ɺʍʋʑʘʍʛ",
+     "align": "center",
+     "need_bind": "!dq.fight",
+     "line_gap": 20,
+     "_text": "Recipes"
     },
     {
      "type": "rect",
@@ -4495,6 +4787,7 @@
      "bg": 0,
      "color": 0,
      "frame": 0,
+     "need_bind": "!dq.fight",
      "on_tap": "page_recipes",
      "haptic": "light"
     },
@@ -4502,14 +4795,17 @@
      "type": "label",
      "rect": [
       1112,
-      1023,
+      1028,
       0,
       0
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FFD9B98C",
-     "text": "Quests",
-     "align": "center"
+     "text": "ɹʝʍʛʜʛ",
+     "align": "center",
+     "need_bind": "!dq.fight",
+     "line_gap": 20,
+     "_text": "Quests"
     },
     {
      "type": "rect",
@@ -4522,7 +4818,196 @@
      "bg": 0,
      "color": 0,
      "frame": 0,
+     "need_bind": "!dq.fight",
      "on_tap": "page_quests",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      132,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɵʉʘ",
+     "align": "center",
+     "need_bind": "dq.fight",
+     "line_gap": 20,
+     "_text": "Map"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      20,
+      992,
+      200,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.fight",
+     "on_tap": "page_map",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      234,
+      1009,
+      52,
+      52
+     ],
+     "src": "module:ui/cursor",
+     "src_rect": [
+      0,
+      0,
+      0.25,
+      0.25
+     ],
+     "need_bind": "dq.fight"
+    },
+    {
+     "type": "label",
+     "rect": [
+      332,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "ɸʉʚʜʡ",
+     "align": "center",
+     "need_bind": "dq.fight",
+     "line_gap": 20,
+     "_text": "Party"
+    },
+    {
+     "type": "label",
+     "rect": [
+      532,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɱʜʍʕʛ",
+     "align": "center",
+     "need_bind": "dq.fight",
+     "line_gap": 20,
+     "_text": "Items"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      420,
+      992,
+      200,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.fight",
+     "on_tap": "page_items",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      732,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɺʍʋʑʘʍʛ",
+     "align": "center",
+     "need_bind": "dq.fight",
+     "line_gap": 20,
+     "_text": "Recipes"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      620,
+      992,
+      200,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.fight",
+     "on_tap": "page_recipes",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      932,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɹʝʍʛʜʛ",
+     "align": "center",
+     "need_bind": "dq.fight",
+     "line_gap": 20,
+     "_text": "Quests"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      820,
+      992,
+      200,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.fight",
+     "on_tap": "page_quests",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1132,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɪʉʜʜʔʍ",
+     "align": "center",
+     "need_bind": "dq.fight",
+     "line_gap": 20,
+     "_text": "Battle"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1020,
+      992,
+      200,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.fight",
+     "on_tap": "page_battle",
      "haptic": "light"
     }
    ]
@@ -5025,17 +5510,18 @@
      "type": "label",
      "rect": [
       952,
-      294,
+      299,
       0,
       0
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FFFFFFFF",
-     "bind_text": "dq.i.name",
+     "bind_text": "dq.i.name_t5",
      "align": "center",
      "wrap_width": 472,
      "max_lines": 2,
-     "need_bind": "dq.i_any"
+     "need_bind": "dq.i_any",
+     "line_gap": 20
     },
     {
      "type": "label",
@@ -5146,14 +5632,17 @@
      "type": "label",
      "rect": [
       152,
-      1023,
+      1028,
       0,
       0
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FFD9B98C",
-     "text": "Map",
-     "align": "center"
+     "text": "ɵʉʘ",
+     "align": "center",
+     "need_bind": "!dq.fight",
+     "line_gap": 20,
+     "_text": "Map"
     },
     {
      "type": "rect",
@@ -5166,6 +5655,7 @@
      "bg": 0,
      "color": 0,
      "frame": 0,
+     "need_bind": "!dq.fight",
      "on_tap": "page_map",
      "haptic": "light"
     },
@@ -5173,14 +5663,17 @@
      "type": "label",
      "rect": [
       392,
-      1023,
+      1028,
       0,
       0
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FFD9B98C",
-     "text": "Party",
-     "align": "center"
+     "text": "ɸʉʚʜʡ",
+     "align": "center",
+     "need_bind": "!dq.fight",
+     "line_gap": 20,
+     "_text": "Party"
     },
     {
      "type": "rect",
@@ -5193,6 +5686,7 @@
      "bg": 0,
      "color": 0,
      "frame": 0,
+     "need_bind": "!dq.fight",
      "on_tap": "page_party",
      "haptic": "light"
     },
@@ -5210,33 +5704,40 @@
       0,
       0.25,
       0.25
-     ]
+     ],
+     "need_bind": "!dq.fight"
     },
     {
      "type": "label",
      "rect": [
       632,
-      1023,
+      1028,
       0,
       0
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FFFFFFFF",
-     "text": "Items",
-     "align": "center"
+     "text": "ɱʜʍʕʛ",
+     "align": "center",
+     "need_bind": "!dq.fight",
+     "line_gap": 20,
+     "_text": "Items"
     },
     {
      "type": "label",
      "rect": [
       872,
-      1023,
+      1028,
       0,
       0
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FFD9B98C",
-     "text": "Recipes",
-     "align": "center"
+     "text": "ɺʍʋʑʘʍʛ",
+     "align": "center",
+     "need_bind": "!dq.fight",
+     "line_gap": 20,
+     "_text": "Recipes"
     },
     {
      "type": "rect",
@@ -5249,6 +5750,7 @@
      "bg": 0,
      "color": 0,
      "frame": 0,
+     "need_bind": "!dq.fight",
      "on_tap": "page_recipes",
      "haptic": "light"
     },
@@ -5256,14 +5758,17 @@
      "type": "label",
      "rect": [
       1112,
-      1023,
+      1028,
       0,
       0
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FFD9B98C",
-     "text": "Quests",
-     "align": "center"
+     "text": "ɹʝʍʛʜʛ",
+     "align": "center",
+     "need_bind": "!dq.fight",
+     "line_gap": 20,
+     "_text": "Quests"
     },
     {
      "type": "rect",
@@ -5276,7 +5781,196 @@
      "bg": 0,
      "color": 0,
      "frame": 0,
+     "need_bind": "!dq.fight",
      "on_tap": "page_quests",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      132,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɵʉʘ",
+     "align": "center",
+     "need_bind": "dq.fight",
+     "line_gap": 20,
+     "_text": "Map"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      20,
+      992,
+      200,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.fight",
+     "on_tap": "page_map",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      332,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɸʉʚʜʡ",
+     "align": "center",
+     "need_bind": "dq.fight",
+     "line_gap": 20,
+     "_text": "Party"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      220,
+      992,
+      200,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.fight",
+     "on_tap": "page_party",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      434,
+      1009,
+      52,
+      52
+     ],
+     "src": "module:ui/cursor",
+     "src_rect": [
+      0,
+      0,
+      0.25,
+      0.25
+     ],
+     "need_bind": "dq.fight"
+    },
+    {
+     "type": "label",
+     "rect": [
+      532,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "ɱʜʍʕʛ",
+     "align": "center",
+     "need_bind": "dq.fight",
+     "line_gap": 20,
+     "_text": "Items"
+    },
+    {
+     "type": "label",
+     "rect": [
+      732,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɺʍʋʑʘʍʛ",
+     "align": "center",
+     "need_bind": "dq.fight",
+     "line_gap": 20,
+     "_text": "Recipes"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      620,
+      992,
+      200,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.fight",
+     "on_tap": "page_recipes",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      932,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɹʝʍʛʜʛ",
+     "align": "center",
+     "need_bind": "dq.fight",
+     "line_gap": 20,
+     "_text": "Quests"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      820,
+      992,
+      200,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.fight",
+     "on_tap": "page_quests",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1132,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɪʉʜʜʔʍ",
+     "align": "center",
+     "need_bind": "dq.fight",
+     "line_gap": 20,
+     "_text": "Battle"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1020,
+      992,
+      200,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.fight",
+     "on_tap": "page_battle",
      "haptic": "light"
     }
    ]
@@ -5717,17 +6411,18 @@
      "type": "label",
      "rect": [
       952,
-      294,
+      299,
       0,
       0
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FFFFFFFF",
-     "bind_text": "dq.r.name",
+     "bind_text": "dq.r.name_t5",
      "align": "center",
      "wrap_width": 472,
      "max_lines": 2,
-     "need_bind": "dq.r_any"
+     "need_bind": "dq.r_any",
+     "line_gap": 20
     },
     {
      "type": "label",
@@ -5907,14 +6602,17 @@
      "type": "label",
      "rect": [
       152,
-      1023,
+      1028,
       0,
       0
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FFD9B98C",
-     "text": "Map",
-     "align": "center"
+     "text": "ɵʉʘ",
+     "align": "center",
+     "need_bind": "!dq.fight",
+     "line_gap": 20,
+     "_text": "Map"
     },
     {
      "type": "rect",
@@ -5927,6 +6625,7 @@
      "bg": 0,
      "color": 0,
      "frame": 0,
+     "need_bind": "!dq.fight",
      "on_tap": "page_map",
      "haptic": "light"
     },
@@ -5934,14 +6633,17 @@
      "type": "label",
      "rect": [
       392,
-      1023,
+      1028,
       0,
       0
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FFD9B98C",
-     "text": "Party",
-     "align": "center"
+     "text": "ɸʉʚʜʡ",
+     "align": "center",
+     "need_bind": "!dq.fight",
+     "line_gap": 20,
+     "_text": "Party"
     },
     {
      "type": "rect",
@@ -5954,6 +6656,7 @@
      "bg": 0,
      "color": 0,
      "frame": 0,
+     "need_bind": "!dq.fight",
      "on_tap": "page_party",
      "haptic": "light"
     },
@@ -5961,14 +6664,17 @@
      "type": "label",
      "rect": [
       632,
-      1023,
+      1028,
       0,
       0
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FFD9B98C",
-     "text": "Items",
-     "align": "center"
+     "text": "ɱʜʍʕʛ",
+     "align": "center",
+     "need_bind": "!dq.fight",
+     "line_gap": 20,
+     "_text": "Items"
     },
     {
      "type": "rect",
@@ -5981,6 +6687,7 @@
      "bg": 0,
      "color": 0,
      "frame": 0,
+     "need_bind": "!dq.fight",
      "on_tap": "page_items",
      "haptic": "light"
     },
@@ -5998,33 +6705,40 @@
       0,
       0.25,
       0.25
-     ]
+     ],
+     "need_bind": "!dq.fight"
     },
     {
      "type": "label",
      "rect": [
       872,
-      1023,
+      1028,
       0,
       0
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FFFFFFFF",
-     "text": "Recipes",
-     "align": "center"
+     "text": "ɺʍʋʑʘʍʛ",
+     "align": "center",
+     "need_bind": "!dq.fight",
+     "line_gap": 20,
+     "_text": "Recipes"
     },
     {
      "type": "label",
      "rect": [
       1112,
-      1023,
+      1028,
       0,
       0
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FFD9B98C",
-     "text": "Quests",
-     "align": "center"
+     "text": "ɹʝʍʛʜʛ",
+     "align": "center",
+     "need_bind": "!dq.fight",
+     "line_gap": 20,
+     "_text": "Quests"
     },
     {
      "type": "rect",
@@ -6037,7 +6751,196 @@
      "bg": 0,
      "color": 0,
      "frame": 0,
+     "need_bind": "!dq.fight",
      "on_tap": "page_quests",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      132,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɵʉʘ",
+     "align": "center",
+     "need_bind": "dq.fight",
+     "line_gap": 20,
+     "_text": "Map"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      20,
+      992,
+      200,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.fight",
+     "on_tap": "page_map",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      332,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɸʉʚʜʡ",
+     "align": "center",
+     "need_bind": "dq.fight",
+     "line_gap": 20,
+     "_text": "Party"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      220,
+      992,
+      200,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.fight",
+     "on_tap": "page_party",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      532,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɱʜʍʕʛ",
+     "align": "center",
+     "need_bind": "dq.fight",
+     "line_gap": 20,
+     "_text": "Items"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      420,
+      992,
+      200,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.fight",
+     "on_tap": "page_items",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      634,
+      1009,
+      52,
+      52
+     ],
+     "src": "module:ui/cursor",
+     "src_rect": [
+      0,
+      0,
+      0.25,
+      0.25
+     ],
+     "need_bind": "dq.fight"
+    },
+    {
+     "type": "label",
+     "rect": [
+      732,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "ɺʍʋʑʘʍʛ",
+     "align": "center",
+     "need_bind": "dq.fight",
+     "line_gap": 20,
+     "_text": "Recipes"
+    },
+    {
+     "type": "label",
+     "rect": [
+      932,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɹʝʍʛʜʛ",
+     "align": "center",
+     "need_bind": "dq.fight",
+     "line_gap": 20,
+     "_text": "Quests"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      820,
+      992,
+      200,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.fight",
+     "on_tap": "page_quests",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1132,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɪʉʜʜʔʍ",
+     "align": "center",
+     "need_bind": "dq.fight",
+     "line_gap": 20,
+     "_text": "Battle"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1020,
+      992,
+      200,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.fight",
+     "on_tap": "page_battle",
      "haptic": "light"
     }
    ]
@@ -6405,17 +7308,18 @@
      "type": "label",
      "rect": [
       952,
-      194,
+      199,
       0,
       0
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FFFFFFFF",
-     "bind_text": "dq.q.name",
+     "bind_text": "dq.q.name_t5",
      "align": "center",
      "wrap_width": 472,
      "max_lines": 2,
-     "need_bind": "dq.q_any"
+     "need_bind": "dq.q_any",
+     "line_gap": 20
     },
     {
      "type": "label",
@@ -6667,14 +7571,17 @@
      "type": "label",
      "rect": [
       152,
-      1023,
+      1028,
       0,
       0
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FFD9B98C",
-     "text": "Map",
-     "align": "center"
+     "text": "ɵʉʘ",
+     "align": "center",
+     "need_bind": "!dq.fight",
+     "line_gap": 20,
+     "_text": "Map"
     },
     {
      "type": "rect",
@@ -6687,6 +7594,7 @@
      "bg": 0,
      "color": 0,
      "frame": 0,
+     "need_bind": "!dq.fight",
      "on_tap": "page_map",
      "haptic": "light"
     },
@@ -6694,14 +7602,17 @@
      "type": "label",
      "rect": [
       392,
-      1023,
+      1028,
       0,
       0
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FFD9B98C",
-     "text": "Party",
-     "align": "center"
+     "text": "ɸʉʚʜʡ",
+     "align": "center",
+     "need_bind": "!dq.fight",
+     "line_gap": 20,
+     "_text": "Party"
     },
     {
      "type": "rect",
@@ -6714,6 +7625,7 @@
      "bg": 0,
      "color": 0,
      "frame": 0,
+     "need_bind": "!dq.fight",
      "on_tap": "page_party",
      "haptic": "light"
     },
@@ -6721,14 +7633,17 @@
      "type": "label",
      "rect": [
       632,
-      1023,
+      1028,
       0,
       0
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FFD9B98C",
-     "text": "Items",
-     "align": "center"
+     "text": "ɱʜʍʕʛ",
+     "align": "center",
+     "need_bind": "!dq.fight",
+     "line_gap": 20,
+     "_text": "Items"
     },
     {
      "type": "rect",
@@ -6741,6 +7656,7 @@
      "bg": 0,
      "color": 0,
      "frame": 0,
+     "need_bind": "!dq.fight",
      "on_tap": "page_items",
      "haptic": "light"
     },
@@ -6748,14 +7664,17 @@
      "type": "label",
      "rect": [
       872,
-      1023,
+      1028,
       0,
       0
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FFD9B98C",
-     "text": "Recipes",
-     "align": "center"
+     "text": "ɺʍʋʑʘʍʛ",
+     "align": "center",
+     "need_bind": "!dq.fight",
+     "line_gap": 20,
+     "_text": "Recipes"
     },
     {
      "type": "rect",
@@ -6768,6 +7687,7 @@
      "bg": 0,
      "color": 0,
      "frame": 0,
+     "need_bind": "!dq.fight",
      "on_tap": "page_recipes",
      "haptic": "light"
     },
@@ -6785,20 +7705,4708 @@
       0,
       0.25,
       0.25
-     ]
+     ],
+     "need_bind": "!dq.fight"
     },
     {
      "type": "label",
      "rect": [
       1112,
-      1023,
+      1028,
       0,
       0
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FFFFFFFF",
-     "text": "Quests",
-     "align": "center"
+     "text": "ɹʝʍʛʜʛ",
+     "align": "center",
+     "need_bind": "!dq.fight",
+     "line_gap": 20,
+     "_text": "Quests"
+    },
+    {
+     "type": "label",
+     "rect": [
+      132,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɵʉʘ",
+     "align": "center",
+     "need_bind": "dq.fight",
+     "line_gap": 20,
+     "_text": "Map"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      20,
+      992,
+      200,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.fight",
+     "on_tap": "page_map",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      332,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɸʉʚʜʡ",
+     "align": "center",
+     "need_bind": "dq.fight",
+     "line_gap": 20,
+     "_text": "Party"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      220,
+      992,
+      200,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.fight",
+     "on_tap": "page_party",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      532,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɱʜʍʕʛ",
+     "align": "center",
+     "need_bind": "dq.fight",
+     "line_gap": 20,
+     "_text": "Items"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      420,
+      992,
+      200,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.fight",
+     "on_tap": "page_items",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      732,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɺʍʋʑʘʍʛ",
+     "align": "center",
+     "need_bind": "dq.fight",
+     "line_gap": 20,
+     "_text": "Recipes"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      620,
+      992,
+      200,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.fight",
+     "on_tap": "page_recipes",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      834,
+      1009,
+      52,
+      52
+     ],
+     "src": "module:ui/cursor",
+     "src_rect": [
+      0,
+      0,
+      0.25,
+      0.25
+     ],
+     "need_bind": "dq.fight"
+    },
+    {
+     "type": "label",
+     "rect": [
+      932,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "ɹʝʍʛʜʛ",
+     "align": "center",
+     "need_bind": "dq.fight",
+     "line_gap": 20,
+     "_text": "Quests"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1132,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɪʉʜʜʔʍ",
+     "align": "center",
+     "need_bind": "dq.fight",
+     "line_gap": 20,
+     "_text": "Battle"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1020,
+      992,
+      200,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.fight",
+     "on_tap": "page_battle",
+     "haptic": "light"
+    }
+   ]
+  },
+  {
+   "id": "battle",
+   "title": "battle",
+   "widgets": [
+    {
+     "type": "rect",
+     "rect": [
+      27,
+      19,
+      998,
+      70
+     ],
+     "bg": "#FF1A0F10",
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.b.fighting"
+    },
+    {
+     "type": "image",
+     "rect": [
+      20,
+      12,
+      1012,
+      84
+     ],
+     "src": "module:ui/window",
+     "fill": "slice",
+     "slice": [
+      40,
+      40,
+      40,
+      40
+     ],
+     "need_bind": "dq.b.fighting"
+    },
+    {
+     "type": "label",
+     "rect": [
+      52,
+      44,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "bind_text": "dq.b.round",
+     "need_bind": "dq.b.fighting"
+    },
+    {
+     "type": "image",
+     "rect": [
+      172,
+      30,
+      48,
+      48
+     ],
+     "src": "module:ui/cursor",
+     "src_rect": [
+      0,
+      0,
+      0.25,
+      0.25
+     ],
+     "need_bind": "dq.b.acting"
+    },
+    {
+     "type": "label",
+     "rect": [
+      228,
+      47,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.b.now.name_t5",
+     "wrap_width": 280,
+     "max_lines": 1,
+     "need_bind": "dq.b.acting",
+     "line_gap": 20
+    },
+    {
+     "type": "label",
+     "rect": [
+      228,
+      45,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.b.now.long",
+     "wrap_width": 288,
+     "max_lines": 1,
+     "need_bind": "dq.b.acting"
+    },
+    {
+     "type": "label",
+     "rect": [
+      520,
+      44,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Next",
+     "need_bind": "dq.b.more"
+    },
+    {
+     "type": "label",
+     "rect": [
+      598,
+      47,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.b.next_t5",
+     "wrap_width": 410,
+     "max_lines": 1,
+     "need_bind": "dq.b.more",
+     "line_gap": 20
+    },
+    {
+     "type": "image",
+     "rect": [
+      1040,
+      12,
+      180,
+      84
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "need_bind": "dq.b.fighting"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1130,
+      47,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɷʘʜʑʗʖʛ",
+     "align": "center",
+     "need_bind": "dq.b.fighting",
+     "line_gap": 20,
+     "_text": "Options"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1040,
+      0,
+      200,
+      98
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.b.fighting",
+     "on_tap": "options",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      27,
+      107,
+      1186,
+      602
+     ],
+     "bg": "#FF1A0F10",
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.b.low_fight"
+    },
+    {
+     "type": "image",
+     "rect": [
+      20,
+      100,
+      1200,
+      616
+     ],
+     "src": "module:ui/window",
+     "fill": "slice",
+     "slice": [
+      40,
+      40,
+      40,
+      40
+     ],
+     "need_bind": "dq.b.low_fight"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      628,
+      124,
+      2,
+      568
+     ],
+     "bg": "#60D9B98C",
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.b.low_open"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      27,
+      107,
+      1186,
+      482
+     ],
+     "bg": "#FF1A0F10",
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.b.full_fight"
+    },
+    {
+     "type": "image",
+     "rect": [
+      20,
+      100,
+      1200,
+      496
+     ],
+     "src": "module:ui/window",
+     "fill": "slice",
+     "slice": [
+      40,
+      40,
+      40,
+      40
+     ],
+     "need_bind": "dq.b.full_fight"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      628,
+      124,
+      2,
+      448
+     ],
+     "bg": "#60D9B98C",
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.b.full_open"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      36,
+      118,
+      1168,
+      112
+     ],
+     "bg": "#38D9B98C",
+     "color": 0,
+     "frame": 0,
+     "repeat": 4,
+     "repeat_bind": "dq.f_wide_few",
+     "repeat_dy": 116,
+     "need_bind": "dq.f{i}.on"
+    },
+    {
+     "type": "label",
+     "rect": [
+      56,
+      151,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.f{i}.name_t7",
+     "wrap_width": 480,
+     "max_lines": 1,
+     "repeat": 4,
+     "repeat_bind": "dq.f_wide_few",
+     "repeat_dy": 116,
+     "need_bind": "dq.f{i}.up",
+     "line_gap": 36
+    },
+    {
+     "type": "label",
+     "rect": [
+      56,
+      148,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.f{i}.long_t5",
+     "wrap_width": 488,
+     "max_lines": 1,
+     "repeat": 4,
+     "repeat_bind": "dq.f_wide_few",
+     "repeat_dy": 116,
+     "need_bind": "dq.f{i}.up",
+     "line_gap": 20
+    },
+    {
+     "type": "label",
+     "rect": [
+      56,
+      151,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.f{i}.name_t7",
+     "wrap_width": 480,
+     "max_lines": 1,
+     "repeat": 4,
+     "repeat_bind": "dq.f_wide_few",
+     "repeat_dy": 116,
+     "need_bind": "dq.f{i}.down",
+     "line_gap": 36
+    },
+    {
+     "type": "label",
+     "rect": [
+      56,
+      148,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.f{i}.long_t5",
+     "wrap_width": 488,
+     "max_lines": 1,
+     "repeat": 4,
+     "repeat_bind": "dq.f_wide_few",
+     "repeat_dy": 116,
+     "need_bind": "dq.f{i}.down",
+     "line_gap": 20
+    },
+    {
+     "type": "label",
+     "rect": [
+      56,
+      197,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "bind_text": "dq.f{i}.state_t5",
+     "repeat": 4,
+     "repeat_bind": "dq.f_wide_few",
+     "repeat_dy": 116,
+     "line_gap": 20
+    },
+    {
+     "type": "image",
+     "rect": [
+      576,
+      142,
+      64,
+      64
+     ],
+     "src_bind": "dq.f{i}.s0",
+     "repeat": 4,
+     "repeat_bind": "dq.f_wide_few",
+     "repeat_dy": 116
+    },
+    {
+     "type": "image",
+     "rect": [
+      644,
+      142,
+      64,
+      64
+     ],
+     "src_bind": "dq.f{i}.s1",
+     "repeat": 4,
+     "repeat_bind": "dq.f_wide_few",
+     "repeat_dy": 116
+    },
+    {
+     "type": "image",
+     "rect": [
+      712,
+      142,
+      64,
+      64
+     ],
+     "src_bind": "dq.f{i}.s2",
+     "repeat": 4,
+     "repeat_bind": "dq.f_wide_few",
+     "repeat_dy": 116
+    },
+    {
+     "type": "image",
+     "rect": [
+      780,
+      142,
+      64,
+      64
+     ],
+     "src_bind": "dq.f{i}.s3",
+     "repeat": 4,
+     "repeat_bind": "dq.f_wide_few",
+     "repeat_dy": 116
+    },
+    {
+     "type": "label",
+     "rect": [
+      1188,
+      147,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.f{i}.hp_text_t7",
+     "align": "right",
+     "repeat": 4,
+     "repeat_bind": "dq.f_wide_few",
+     "repeat_dy": 116,
+     "need_bind": "dq.f{i}.bar",
+     "line_gap": 36
+    },
+    {
+     "type": "bar",
+     "rect": [
+      804,
+      186,
+      380,
+      26
+     ],
+     "bind": "dq.f{i}.hp",
+     "max_bind": "dq.f{i}.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "repeat": 4,
+     "repeat_bind": "dq.f_wide_few",
+     "repeat_dy": 116,
+     "need_bind": "dq.f{i}.bar"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      36,
+      116,
+      1168,
+      116
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "on_tap": "foe",
+     "payload": "{i}",
+     "haptic": "light",
+     "repeat": 4,
+     "repeat_bind": "dq.f_wide_few",
+     "repeat_dy": 116
+    },
+    {
+     "type": "rect",
+     "rect": [
+      36,
+      118,
+      1168,
+      54
+     ],
+     "bg": "#38D9B98C",
+     "color": 0,
+     "frame": 0,
+     "repeat": 8,
+     "repeat_bind": "dq.f_wide_many",
+     "repeat_dy": 58,
+     "need_bind": "dq.f{i}.on"
+    },
+    {
+     "type": "label",
+     "rect": [
+      56,
+      142,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.f{i}.name_t6",
+     "wrap_width": 400,
+     "max_lines": 1,
+     "repeat": 8,
+     "repeat_bind": "dq.f_wide_many",
+     "repeat_dy": 58,
+     "need_bind": "dq.f{i}.up",
+     "line_gap": 28
+    },
+    {
+     "type": "label",
+     "rect": [
+      56,
+      140,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.f{i}.long_t5",
+     "wrap_width": 408,
+     "max_lines": 1,
+     "repeat": 8,
+     "repeat_bind": "dq.f_wide_many",
+     "repeat_dy": 58,
+     "need_bind": "dq.f{i}.up",
+     "line_gap": 20
+    },
+    {
+     "type": "label",
+     "rect": [
+      56,
+      142,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.f{i}.name_t6",
+     "wrap_width": 400,
+     "max_lines": 1,
+     "repeat": 8,
+     "repeat_bind": "dq.f_wide_many",
+     "repeat_dy": 58,
+     "need_bind": "dq.f{i}.down",
+     "line_gap": 28
+    },
+    {
+     "type": "label",
+     "rect": [
+      56,
+      140,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.f{i}.long_t5",
+     "wrap_width": 408,
+     "max_lines": 1,
+     "repeat": 8,
+     "repeat_bind": "dq.f_wide_many",
+     "repeat_dy": 58,
+     "need_bind": "dq.f{i}.down",
+     "line_gap": 20
+    },
+    {
+     "type": "label",
+     "rect": [
+      486,
+      139,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "bind_text": "dq.f{i}.state_t5",
+     "repeat": 8,
+     "repeat_bind": "dq.f_wide_many",
+     "repeat_dy": 58,
+     "line_gap": 20
+    },
+    {
+     "type": "image",
+     "rect": [
+      596,
+      122,
+      46,
+      46
+     ],
+     "src_bind": "dq.f{i}.s0",
+     "repeat": 8,
+     "repeat_bind": "dq.f_wide_many",
+     "repeat_dy": 58
+    },
+    {
+     "type": "image",
+     "rect": [
+      646,
+      122,
+      46,
+      46
+     ],
+     "src_bind": "dq.f{i}.s1",
+     "repeat": 8,
+     "repeat_bind": "dq.f_wide_many",
+     "repeat_dy": 58
+    },
+    {
+     "type": "image",
+     "rect": [
+      696,
+      122,
+      46,
+      46
+     ],
+     "src_bind": "dq.f{i}.s2",
+     "repeat": 8,
+     "repeat_bind": "dq.f_wide_many",
+     "repeat_dy": 58
+    },
+    {
+     "type": "image",
+     "rect": [
+      746,
+      122,
+      46,
+      46
+     ],
+     "src_bind": "dq.f{i}.s3",
+     "repeat": 8,
+     "repeat_bind": "dq.f_wide_many",
+     "repeat_dy": 58
+    },
+    {
+     "type": "label",
+     "rect": [
+      1188,
+      142,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.f{i}.hp_text_t6",
+     "align": "right",
+     "repeat": 8,
+     "repeat_bind": "dq.f_wide_many",
+     "repeat_dy": 58,
+     "need_bind": "dq.f{i}.bar",
+     "line_gap": 28
+    },
+    {
+     "type": "bar",
+     "rect": [
+      784,
+      134,
+      220,
+      24
+     ],
+     "bind": "dq.f{i}.hp",
+     "max_bind": "dq.f{i}.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "repeat": 8,
+     "repeat_bind": "dq.f_wide_many",
+     "repeat_dy": 58,
+     "need_bind": "dq.f{i}.bar"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      36,
+      116,
+      1168,
+      58
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "on_tap": "foe",
+     "payload": "{i}",
+     "haptic": "light",
+     "repeat": 8,
+     "repeat_bind": "dq.f_wide_many",
+     "repeat_dy": 58
+    },
+    {
+     "type": "rect",
+     "rect": [
+      36,
+      118,
+      580,
+      112
+     ],
+     "bg": "#38D9B98C",
+     "color": 0,
+     "frame": 0,
+     "repeat": 4,
+     "repeat_bind": "dq.f_half_few",
+     "repeat_dy": 116,
+     "need_bind": "dq.f{i}.on"
+    },
+    {
+     "type": "label",
+     "rect": [
+      56,
+      144,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.f{i}.name_t6",
+     "wrap_width": 370,
+     "max_lines": 1,
+     "repeat": 4,
+     "repeat_bind": "dq.f_half_few",
+     "repeat_dy": 116,
+     "need_bind": "dq.f{i}.up",
+     "line_gap": 28
+    },
+    {
+     "type": "label",
+     "rect": [
+      56,
+      142,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.f{i}.long_t5",
+     "wrap_width": 378,
+     "max_lines": 1,
+     "repeat": 4,
+     "repeat_bind": "dq.f_half_few",
+     "repeat_dy": 116,
+     "need_bind": "dq.f{i}.up",
+     "line_gap": 20
+    },
+    {
+     "type": "label",
+     "rect": [
+      56,
+      144,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.f{i}.name_t6",
+     "wrap_width": 370,
+     "max_lines": 1,
+     "repeat": 4,
+     "repeat_bind": "dq.f_half_few",
+     "repeat_dy": 116,
+     "need_bind": "dq.f{i}.down",
+     "line_gap": 28
+    },
+    {
+     "type": "label",
+     "rect": [
+      56,
+      142,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.f{i}.long_t5",
+     "wrap_width": 378,
+     "max_lines": 1,
+     "repeat": 4,
+     "repeat_bind": "dq.f_half_few",
+     "repeat_dy": 116,
+     "need_bind": "dq.f{i}.down",
+     "line_gap": 20
+    },
+    {
+     "type": "label",
+     "rect": [
+      56,
+      191,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "bind_text": "dq.f{i}.state_t5",
+     "repeat": 4,
+     "repeat_bind": "dq.f_half_few",
+     "repeat_dy": 116,
+     "line_gap": 20
+    },
+    {
+     "type": "image",
+     "rect": [
+      166,
+      178,
+      44,
+      44
+     ],
+     "src_bind": "dq.f{i}.s0",
+     "repeat": 4,
+     "repeat_bind": "dq.f_half_few",
+     "repeat_dy": 116
+    },
+    {
+     "type": "image",
+     "rect": [
+      214,
+      178,
+      44,
+      44
+     ],
+     "src_bind": "dq.f{i}.s1",
+     "repeat": 4,
+     "repeat_bind": "dq.f_half_few",
+     "repeat_dy": 116
+    },
+    {
+     "type": "image",
+     "rect": [
+      262,
+      178,
+      44,
+      44
+     ],
+     "src_bind": "dq.f{i}.s2",
+     "repeat": 4,
+     "repeat_bind": "dq.f_half_few",
+     "repeat_dy": 116
+    },
+    {
+     "type": "image",
+     "rect": [
+      310,
+      178,
+      44,
+      44
+     ],
+     "src_bind": "dq.f{i}.s3",
+     "repeat": 4,
+     "repeat_bind": "dq.f_half_few",
+     "repeat_dy": 116
+    },
+    {
+     "type": "label",
+     "rect": [
+      600,
+      141,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.f{i}.hp_text_t5",
+     "align": "right",
+     "repeat": 4,
+     "repeat_bind": "dq.f_half_few",
+     "repeat_dy": 116,
+     "need_bind": "dq.f{i}.bar",
+     "line_gap": 20
+    },
+    {
+     "type": "bar",
+     "rect": [
+      416,
+      188,
+      184,
+      22
+     ],
+     "bind": "dq.f{i}.hp",
+     "max_bind": "dq.f{i}.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "repeat": 4,
+     "repeat_bind": "dq.f_half_few",
+     "repeat_dy": 116,
+     "need_bind": "dq.f{i}.bar"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      36,
+      116,
+      580,
+      116
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "on_tap": "foe",
+     "payload": "{i}",
+     "haptic": "light",
+     "repeat": 4,
+     "repeat_bind": "dq.f_half_few",
+     "repeat_dy": 116
+    },
+    {
+     "type": "rect",
+     "rect": [
+      36,
+      118,
+      580,
+      54
+     ],
+     "bg": "#38D9B98C",
+     "color": 0,
+     "frame": 0,
+     "repeat": 8,
+     "repeat_bind": "dq.f_half_many",
+     "repeat_dy": 58,
+     "need_bind": "dq.f{i}.on"
+    },
+    {
+     "type": "label",
+     "rect": [
+      56,
+      137,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.f{i}.name_t5",
+     "wrap_width": 290,
+     "max_lines": 1,
+     "repeat": 8,
+     "repeat_bind": "dq.f_half_many",
+     "repeat_dy": 58,
+     "need_bind": "dq.f{i}.up",
+     "line_gap": 20
+    },
+    {
+     "type": "label",
+     "rect": [
+      56,
+      135,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.f{i}.long",
+     "wrap_width": 298,
+     "max_lines": 1,
+     "repeat": 8,
+     "repeat_bind": "dq.f_half_many",
+     "repeat_dy": 58,
+     "need_bind": "dq.f{i}.up"
+    },
+    {
+     "type": "label",
+     "rect": [
+      56,
+      137,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.f{i}.name_t5",
+     "wrap_width": 290,
+     "max_lines": 1,
+     "repeat": 8,
+     "repeat_bind": "dq.f_half_many",
+     "repeat_dy": 58,
+     "need_bind": "dq.f{i}.down",
+     "line_gap": 20
+    },
+    {
+     "type": "label",
+     "rect": [
+      56,
+      135,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.f{i}.long",
+     "wrap_width": 298,
+     "max_lines": 1,
+     "repeat": 8,
+     "repeat_bind": "dq.f_half_many",
+     "repeat_dy": 58,
+     "need_bind": "dq.f{i}.down"
+    },
+    {
+     "type": "image",
+     "rect": [
+      362,
+      126,
+      38,
+      38
+     ],
+     "src_bind": "dq.f{i}.s0",
+     "repeat": 8,
+     "repeat_bind": "dq.f_half_many",
+     "repeat_dy": 58
+    },
+    {
+     "type": "image",
+     "rect": [
+      404,
+      126,
+      38,
+      38
+     ],
+     "src_bind": "dq.f{i}.s1",
+     "repeat": 8,
+     "repeat_bind": "dq.f_half_many",
+     "repeat_dy": 58
+    },
+    {
+     "type": "image",
+     "rect": [
+      446,
+      126,
+      38,
+      38
+     ],
+     "src_bind": "dq.f{i}.s2",
+     "repeat": 8,
+     "repeat_bind": "dq.f_half_many",
+     "repeat_dy": 58
+    },
+    {
+     "type": "label",
+     "rect": [
+      600,
+      124,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.f{i}.hp_text",
+     "align": "right",
+     "repeat": 8,
+     "repeat_bind": "dq.f_half_many",
+     "repeat_dy": 58,
+     "need_bind": "dq.f{i}.bar"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      476,
+      152,
+      124,
+      14
+     ],
+     "bind": "dq.f{i}.hp",
+     "max_bind": "dq.f{i}.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "repeat": 8,
+     "repeat_bind": "dq.f_half_many",
+     "repeat_dy": 58,
+     "need_bind": "dq.f{i}.bar"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      36,
+      116,
+      580,
+      58
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "on_tap": "foe",
+     "payload": "{i}",
+     "haptic": "light",
+     "repeat": 8,
+     "repeat_bind": "dq.f_half_many",
+     "repeat_dy": 58
+    },
+    {
+     "type": "label",
+     "rect": [
+      654,
+      130,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.f.name_t6",
+     "wrap_width": 426,
+     "max_lines": 1,
+     "need_bind": "dq.b.open",
+     "line_gap": 28
+    },
+    {
+     "type": "label",
+     "rect": [
+      1190,
+      131,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "bind_text": "dq.f.level_t5",
+     "align": "right",
+     "need_bind": "dq.b.open",
+     "line_gap": 20
+    },
+    {
+     "type": "label",
+     "rect": [
+      654,
+      166,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "bind_text": "dq.f.beaten",
+     "need_bind": "dq.b.open"
+    },
+    {
+     "type": "image",
+     "rect": [
+      654,
+      186,
+      536,
+      20
+     ],
+     "src": "module:ui/line",
+     "need_bind": "dq.b.open"
+    },
+    {
+     "type": "label",
+     "rect": [
+      922,
+      315,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "text": "ɪʍʉʜʧ ʗʖʍʧ ʜʗʧ ʛʍʍʧ ʑʜʛʧ ʟʍʉʓʧ ʘʗʑʖʜʛʧ ʉʖʌʧ ʟʐʉʜʧ ʑʜʧ ʌʚʗʘʛ",
+     "align": "center",
+     "wrap_width": 476,
+     "max_lines": 3,
+     "need_bind": "dq.f.hidden",
+     "line_gap": 20,
+     "_text": "Beat one to see its weak points and what it drops"
+    },
+    {
+     "type": "label",
+     "rect": [
+      654,
+      212,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Weak to",
+     "need_bind": "dq.f.known"
+    },
+    {
+     "type": "label",
+     "rect": [
+      654,
+      243,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.f.weak_t5",
+     "wrap_width": 536,
+     "max_lines": 2,
+     "need_bind": "dq.f.known",
+     "line_gap": 20
+    },
+    {
+     "type": "label",
+     "rect": [
+      654,
+      314,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Resists",
+     "need_bind": "dq.f.known"
+    },
+    {
+     "type": "label",
+     "rect": [
+      654,
+      345,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.f.resists_t5",
+     "wrap_width": 536,
+     "max_lines": 2,
+     "need_bind": "dq.f.known",
+     "line_gap": 20
+    },
+    {
+     "type": "label",
+     "rect": [
+      654,
+      416,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "May drop",
+     "need_bind": "dq.f.known"
+    },
+    {
+     "type": "label",
+     "rect": [
+      654,
+      453,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "text": "ɶʗʜʐʑʖʏ",
+     "need_bind": "dq.d_none",
+     "line_gap": 20,
+     "_text": "Nothing"
+    },
+    {
+     "type": "image",
+     "rect": [
+      654,
+      438,
+      44,
+      44
+     ],
+     "src_bind": "dq.d{i}.src",
+     "repeat": 2,
+     "repeat_bind": "dq.d_count",
+     "repeat_dy": 46,
+     "need_bind": "dq.f.known"
+    },
+    {
+     "type": "label",
+     "rect": [
+      712,
+      453,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.d{i}.name_t5",
+     "wrap_width": 408,
+     "max_lines": 1,
+     "repeat": 2,
+     "repeat_bind": "dq.d_count",
+     "repeat_dy": 46,
+     "need_bind": "dq.f.known",
+     "line_gap": 20
+    },
+    {
+     "type": "label",
+     "rect": [
+      1190,
+      450,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "bind_text": "dq.d{i}.how",
+     "align": "right",
+     "repeat": 2,
+     "repeat_bind": "dq.d_count",
+     "repeat_dy": 46,
+     "need_bind": "dq.f.known"
+    },
+    {
+     "type": "label",
+     "rect": [
+      654,
+      546,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Experience",
+     "need_bind": "dq.f.known"
+    },
+    {
+     "type": "label",
+     "rect": [
+      806,
+      547,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.f.exp_t5",
+     "need_bind": "dq.f.known",
+     "line_gap": 20
+    },
+    {
+     "type": "label",
+     "rect": [
+      984,
+      546,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Gold",
+     "need_bind": "dq.f.known"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1142,
+      547,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.f.gold_t5",
+     "align": "right",
+     "need_bind": "dq.f.known",
+     "line_gap": 20
+    },
+    {
+     "type": "image",
+     "rect": [
+      1150,
+      534,
+      38,
+      38
+     ],
+     "src": "module:ui/gold",
+     "need_bind": "dq.f.known"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      27,
+      19,
+      1186,
+      690
+     ],
+     "bg": "#FF1A0F10",
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.b.low_over"
+    },
+    {
+     "type": "image",
+     "rect": [
+      20,
+      12,
+      1200,
+      704
+     ],
+     "src": "module:ui/window",
+     "fill": "slice",
+     "slice": [
+      40,
+      40,
+      40,
+      40
+     ],
+     "need_bind": "dq.b.low_over"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      27,
+      19,
+      1186,
+      570
+     ],
+     "bg": "#FF1A0F10",
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.b.full_over"
+    },
+    {
+     "type": "image",
+     "rect": [
+      20,
+      12,
+      1200,
+      584
+     ],
+     "src": "module:ui/window",
+     "fill": "slice",
+     "slice": [
+      40,
+      40,
+      40,
+      40
+     ],
+     "need_bind": "dq.b.full_over"
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      73,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.b.end_t9",
+     "align": "center",
+     "need_bind": "dq.b.over",
+     "line_gap": 52
+    },
+    {
+     "type": "image",
+     "rect": [
+      280,
+      116,
+      680,
+      24
+     ],
+     "src": "module:ui/line",
+     "need_bind": "dq.b.over"
+    },
+    {
+     "type": "label",
+     "rect": [
+      280,
+      175,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ϽаШНЪСНЦЛН",
+     "need_bind": "dq.b.won",
+     "line_gap": 36,
+     "_text": "Experience"
+    },
+    {
+     "type": "label",
+     "rect": [
+      960,
+      175,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.b.exp_t7",
+     "align": "right",
+     "need_bind": "dq.b.won",
+     "line_gap": 36
+    },
+    {
+     "type": "label",
+     "rect": [
+      280,
+      237,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ϿЧФМ",
+     "need_bind": "dq.b.won",
+     "line_gap": 36,
+     "_text": "Gold"
+    },
+    {
+     "type": "label",
+     "rect": [
+      892,
+      237,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.b.gold_t7",
+     "align": "right",
+     "need_bind": "dq.b.won",
+     "line_gap": 36
+    },
+    {
+     "type": "image",
+     "rect": [
+      902,
+      214,
+      58,
+      58
+     ],
+     "src": "module:ui/gold",
+     "need_bind": "dq.b.won"
+    },
+    {
+     "type": "image",
+     "rect": [
+      280,
+      292,
+      64,
+      64
+     ],
+     "src_bind": "dq.w{i}.src",
+     "repeat": 4,
+     "repeat_bind": "dq.w_count",
+     "repeat_dy": 74
+    },
+    {
+     "type": "label",
+     "rect": [
+      364,
+      318,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.w{i}.name_t6",
+     "wrap_width": 596,
+     "max_lines": 1,
+     "repeat": 4,
+     "repeat_bind": "dq.w_count",
+     "repeat_dy": 74,
+     "line_gap": 28
+    },
+    {
+     "type": "image",
+     "rect": [
+      52,
+      292,
+      60,
+      60
+     ],
+     "src_bind": "dq.w0.src",
+     "need_bind": "dq.w0.two"
+    },
+    {
+     "type": "label",
+     "rect": [
+      128,
+      313,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.w0.name_t5",
+     "wrap_width": 480,
+     "max_lines": 1,
+     "need_bind": "dq.w0.two",
+     "line_gap": 20
+    },
+    {
+     "type": "image",
+     "rect": [
+      52,
+      366,
+      60,
+      60
+     ],
+     "src_bind": "dq.w1.src",
+     "need_bind": "dq.w1.two"
+    },
+    {
+     "type": "label",
+     "rect": [
+      128,
+      387,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.w1.name_t5",
+     "wrap_width": 480,
+     "max_lines": 1,
+     "need_bind": "dq.w1.two",
+     "line_gap": 20
+    },
+    {
+     "type": "image",
+     "rect": [
+      52,
+      440,
+      60,
+      60
+     ],
+     "src_bind": "dq.w2.src",
+     "need_bind": "dq.w2.two"
+    },
+    {
+     "type": "label",
+     "rect": [
+      128,
+      461,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.w2.name_t5",
+     "wrap_width": 480,
+     "max_lines": 1,
+     "need_bind": "dq.w2.two",
+     "line_gap": 20
+    },
+    {
+     "type": "image",
+     "rect": [
+      52,
+      514,
+      60,
+      60
+     ],
+     "src_bind": "dq.w3.src",
+     "need_bind": "dq.w3.two"
+    },
+    {
+     "type": "label",
+     "rect": [
+      128,
+      535,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.w3.name_t5",
+     "wrap_width": 480,
+     "max_lines": 1,
+     "need_bind": "dq.w3.two",
+     "line_gap": 20
+    },
+    {
+     "type": "image",
+     "rect": [
+      632,
+      292,
+      60,
+      60
+     ],
+     "src_bind": "dq.w4.src",
+     "need_bind": "dq.w4.two"
+    },
+    {
+     "type": "label",
+     "rect": [
+      708,
+      313,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.w4.name_t5",
+     "wrap_width": 480,
+     "max_lines": 1,
+     "need_bind": "dq.w4.two",
+     "line_gap": 20
+    },
+    {
+     "type": "image",
+     "rect": [
+      632,
+      366,
+      60,
+      60
+     ],
+     "src_bind": "dq.w5.src",
+     "need_bind": "dq.w5.two"
+    },
+    {
+     "type": "label",
+     "rect": [
+      708,
+      387,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.w5.name_t5",
+     "wrap_width": 480,
+     "max_lines": 1,
+     "need_bind": "dq.w5.two",
+     "line_gap": 20
+    },
+    {
+     "type": "image",
+     "rect": [
+      632,
+      440,
+      60,
+      60
+     ],
+     "src_bind": "dq.w6.src",
+     "need_bind": "dq.w6.two"
+    },
+    {
+     "type": "label",
+     "rect": [
+      708,
+      461,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.w6.name_t5",
+     "wrap_width": 480,
+     "max_lines": 1,
+     "need_bind": "dq.w6.two",
+     "line_gap": 20
+    },
+    {
+     "type": "image",
+     "rect": [
+      632,
+      514,
+      60,
+      60
+     ],
+     "src_bind": "dq.w7.src",
+     "need_bind": "dq.w7.two"
+    },
+    {
+     "type": "label",
+     "rect": [
+      708,
+      535,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.w7.name_t5",
+     "wrap_width": 480,
+     "max_lines": 1,
+     "need_bind": "dq.w7.two",
+     "line_gap": 20
+    },
+    {
+     "type": "rect",
+     "rect": [
+      27,
+      727,
+      1186,
+      254
+     ],
+     "bg": "#FF1A0F10",
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.b.low"
+    },
+    {
+     "type": "image",
+     "rect": [
+      20,
+      720,
+      1200,
+      268
+     ],
+     "src": "module:ui/window",
+     "fill": "slice",
+     "slice": [
+      40,
+      40,
+      40,
+      40
+     ],
+     "need_bind": "dq.b.low"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      27,
+      607,
+      1186,
+      374
+     ],
+     "bg": "#FF1A0F10",
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.b.full"
+    },
+    {
+     "type": "image",
+     "rect": [
+      20,
+      600,
+      1200,
+      388
+     ],
+     "src": "module:ui/window",
+     "fill": "slice",
+     "slice": [
+      40,
+      40,
+      40,
+      40
+     ],
+     "need_bind": "dq.b.full"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      36,
+      738,
+      1168,
+      232
+     ],
+     "bg": "#38D9B98C",
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.a0.one_on"
+    },
+    {
+     "type": "image",
+     "rect": [
+      44,
+      746,
+      184,
+      184
+     ],
+     "src_bind": "dq.a0.face",
+     "need_bind": "dq.a0.one"
+    },
+    {
+     "type": "label",
+     "rect": [
+      256,
+      769,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a0.name_t7",
+     "wrap_width": 420,
+     "max_lines": 1,
+     "need_bind": "dq.a0.one",
+     "line_gap": 36
+    },
+    {
+     "type": "label",
+     "rect": [
+      256,
+      766,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a0.long_t5",
+     "wrap_width": 428,
+     "max_lines": 1,
+     "need_bind": "dq.a0.one",
+     "line_gap": 20
+    },
+    {
+     "type": "label",
+     "rect": [
+      1190,
+      766,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "bind_text": "dq.a0.level_t6",
+     "align": "right",
+     "need_bind": "dq.a0.one",
+     "line_gap": 28
+    },
+    {
+     "type": "image",
+     "rect": [
+      846,
+      752,
+      48,
+      48
+     ],
+     "src_bind": "dq.a0.s0",
+     "need_bind": "dq.a0.one"
+    },
+    {
+     "type": "image",
+     "rect": [
+      898,
+      752,
+      48,
+      48
+     ],
+     "src_bind": "dq.a0.s1",
+     "need_bind": "dq.a0.one"
+    },
+    {
+     "type": "image",
+     "rect": [
+      950,
+      752,
+      48,
+      48
+     ],
+     "src_bind": "dq.a0.s2",
+     "need_bind": "dq.a0.one"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1002,
+      752,
+      48,
+      48
+     ],
+     "src_bind": "dq.a0.s3",
+     "need_bind": "dq.a0.one"
+    },
+    {
+     "type": "label",
+     "rect": [
+      256,
+      825,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɰɸ",
+     "need_bind": "dq.a0.one",
+     "line_gap": 20,
+     "_text": "HP"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      346,
+      824,
+      560,
+      26
+     ],
+     "bind": "dq.a0.hp",
+     "max_bind": "dq.a0.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.a0.one"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1190,
+      826,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a0.hp_text_t6",
+     "align": "right",
+     "need_bind": "dq.a0.one",
+     "line_gap": 28
+    },
+    {
+     "type": "label",
+     "rect": [
+      256,
+      875,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɵɸ",
+     "need_bind": "dq.a0.one",
+     "line_gap": 20,
+     "_text": "MP"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      346,
+      874,
+      560,
+      26
+     ],
+     "bind": "dq.a0.mp",
+     "max_bind": "dq.a0.mp_max",
+     "image": "module:ui/mp",
+     "color": "#FF4888E0",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.a0.one"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1190,
+      876,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a0.mp_text_t6",
+     "align": "right",
+     "need_bind": "dq.a0.one",
+     "line_gap": 28
+    },
+    {
+     "type": "label",
+     "rect": [
+      256,
+      925,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɸʍʘ",
+     "need_bind": "dq.a0.one_pep",
+     "line_gap": 20,
+     "_text": "Pep"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      346,
+      924,
+      560,
+      26
+     ],
+     "bind": "dq.a0.pep",
+     "max_bind": "dq.a0.pep_max",
+     "image": "module:ui/pep",
+     "color": "#FFF0DC70",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.a0.one_pep"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1190,
+      926,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a0.pep_text_t6",
+     "align": "right",
+     "need_bind": "dq.a0.one_points",
+     "line_gap": 28
+    },
+    {
+     "type": "image",
+     "rect": [
+      912,
+      913,
+      48,
+      48
+     ],
+     "src": "module:ui/pepped",
+     "need_bind": "dq.a0.one_soon"
+    },
+    {
+     "type": "image",
+     "rect": [
+      912,
+      913,
+      48,
+      48
+     ],
+     "src": "module:ui/pepped",
+     "need_bind": "dq.a0.one_later",
+     "tint": "#30FFFFFF"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1190,
+      924,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "ɸʍʘʘʍʌʧ ʝʘɉ",
+     "align": "right",
+     "need_bind": "dq.a0.one_pepped",
+     "line_gap": 20,
+     "_text": "Pepped up!"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      36,
+      738,
+      580,
+      232
+     ],
+     "bg": "#38D9B98C",
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.a0.two_on"
+    },
+    {
+     "type": "image",
+     "rect": [
+      44,
+      746,
+      112,
+      112
+     ],
+     "src_bind": "dq.a0.face",
+     "need_bind": "dq.a0.two"
+    },
+    {
+     "type": "label",
+     "rect": [
+      168,
+      760,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a0.name_t6",
+     "wrap_width": 340,
+     "max_lines": 1,
+     "need_bind": "dq.a0.two",
+     "line_gap": 28
+    },
+    {
+     "type": "label",
+     "rect": [
+      168,
+      758,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a0.long_t5",
+     "wrap_width": 348,
+     "max_lines": 1,
+     "need_bind": "dq.a0.two",
+     "line_gap": 20
+    },
+    {
+     "type": "label",
+     "rect": [
+      602,
+      757,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "bind_text": "dq.a0.level_t5",
+     "align": "right",
+     "need_bind": "dq.a0.two",
+     "line_gap": 20
+    },
+    {
+     "type": "image",
+     "rect": [
+      168,
+      790,
+      36,
+      36
+     ],
+     "src_bind": "dq.a0.s0",
+     "need_bind": "dq.a0.two"
+    },
+    {
+     "type": "image",
+     "rect": [
+      208,
+      790,
+      36,
+      36
+     ],
+     "src_bind": "dq.a0.s1",
+     "need_bind": "dq.a0.two"
+    },
+    {
+     "type": "image",
+     "rect": [
+      248,
+      790,
+      36,
+      36
+     ],
+     "src_bind": "dq.a0.s2",
+     "need_bind": "dq.a0.two"
+    },
+    {
+     "type": "image",
+     "rect": [
+      288,
+      790,
+      36,
+      36
+     ],
+     "src_bind": "dq.a0.s3",
+     "need_bind": "dq.a0.two"
+    },
+    {
+     "type": "label",
+     "rect": [
+      168,
+      845,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "HP",
+     "need_bind": "dq.a0.two"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      224,
+      848,
+      180,
+      22
+     ],
+     "bind": "dq.a0.hp",
+     "max_bind": "dq.a0.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.a0.two"
+    },
+    {
+     "type": "label",
+     "rect": [
+      602,
+      848,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a0.hp_text_t6",
+     "align": "right",
+     "need_bind": "dq.a0.two",
+     "line_gap": 28
+    },
+    {
+     "type": "label",
+     "rect": [
+      168,
+      889,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "MP",
+     "need_bind": "dq.a0.two"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      224,
+      892,
+      180,
+      22
+     ],
+     "bind": "dq.a0.mp",
+     "max_bind": "dq.a0.mp_max",
+     "image": "module:ui/mp",
+     "color": "#FF4888E0",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.a0.two"
+    },
+    {
+     "type": "label",
+     "rect": [
+      602,
+      892,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a0.mp_text_t6",
+     "align": "right",
+     "need_bind": "dq.a0.two",
+     "line_gap": 28
+    },
+    {
+     "type": "label",
+     "rect": [
+      168,
+      933,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Pep",
+     "need_bind": "dq.a0.two_pep"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      224,
+      936,
+      180,
+      22
+     ],
+     "bind": "dq.a0.pep",
+     "max_bind": "dq.a0.pep_max",
+     "image": "module:ui/pep",
+     "color": "#FFF0DC70",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.a0.two_pep"
+    },
+    {
+     "type": "label",
+     "rect": [
+      602,
+      936,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a0.pep_text_t6",
+     "align": "right",
+     "need_bind": "dq.a0.two_points",
+     "line_gap": 28
+    },
+    {
+     "type": "image",
+     "rect": [
+      410,
+      925,
+      44,
+      44
+     ],
+     "src": "module:ui/pepped",
+     "need_bind": "dq.a0.two_soon"
+    },
+    {
+     "type": "image",
+     "rect": [
+      410,
+      925,
+      44,
+      44
+     ],
+     "src": "module:ui/pepped",
+     "need_bind": "dq.a0.two_later",
+     "tint": "#30FFFFFF"
+    },
+    {
+     "type": "label",
+     "rect": [
+      602,
+      932,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "Pepped up!",
+     "align": "right",
+     "need_bind": "dq.a0.two_pepped"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      624,
+      738,
+      580,
+      232
+     ],
+     "bg": "#38D9B98C",
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.a1.two_on"
+    },
+    {
+     "type": "image",
+     "rect": [
+      632,
+      746,
+      112,
+      112
+     ],
+     "src_bind": "dq.a1.face",
+     "need_bind": "dq.a1.two"
+    },
+    {
+     "type": "label",
+     "rect": [
+      756,
+      760,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a1.name_t6",
+     "wrap_width": 340,
+     "max_lines": 1,
+     "need_bind": "dq.a1.two",
+     "line_gap": 28
+    },
+    {
+     "type": "label",
+     "rect": [
+      756,
+      758,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a1.long_t5",
+     "wrap_width": 348,
+     "max_lines": 1,
+     "need_bind": "dq.a1.two",
+     "line_gap": 20
+    },
+    {
+     "type": "label",
+     "rect": [
+      1190,
+      757,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "bind_text": "dq.a1.level_t5",
+     "align": "right",
+     "need_bind": "dq.a1.two",
+     "line_gap": 20
+    },
+    {
+     "type": "image",
+     "rect": [
+      756,
+      790,
+      36,
+      36
+     ],
+     "src_bind": "dq.a1.s0",
+     "need_bind": "dq.a1.two"
+    },
+    {
+     "type": "image",
+     "rect": [
+      796,
+      790,
+      36,
+      36
+     ],
+     "src_bind": "dq.a1.s1",
+     "need_bind": "dq.a1.two"
+    },
+    {
+     "type": "image",
+     "rect": [
+      836,
+      790,
+      36,
+      36
+     ],
+     "src_bind": "dq.a1.s2",
+     "need_bind": "dq.a1.two"
+    },
+    {
+     "type": "image",
+     "rect": [
+      876,
+      790,
+      36,
+      36
+     ],
+     "src_bind": "dq.a1.s3",
+     "need_bind": "dq.a1.two"
+    },
+    {
+     "type": "label",
+     "rect": [
+      756,
+      845,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "HP",
+     "need_bind": "dq.a1.two"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      812,
+      848,
+      180,
+      22
+     ],
+     "bind": "dq.a1.hp",
+     "max_bind": "dq.a1.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.a1.two"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1190,
+      848,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a1.hp_text_t6",
+     "align": "right",
+     "need_bind": "dq.a1.two",
+     "line_gap": 28
+    },
+    {
+     "type": "label",
+     "rect": [
+      756,
+      889,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "MP",
+     "need_bind": "dq.a1.two"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      812,
+      892,
+      180,
+      22
+     ],
+     "bind": "dq.a1.mp",
+     "max_bind": "dq.a1.mp_max",
+     "image": "module:ui/mp",
+     "color": "#FF4888E0",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.a1.two"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1190,
+      892,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a1.mp_text_t6",
+     "align": "right",
+     "need_bind": "dq.a1.two",
+     "line_gap": 28
+    },
+    {
+     "type": "label",
+     "rect": [
+      756,
+      933,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Pep",
+     "need_bind": "dq.a1.two_pep"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      812,
+      936,
+      180,
+      22
+     ],
+     "bind": "dq.a1.pep",
+     "max_bind": "dq.a1.pep_max",
+     "image": "module:ui/pep",
+     "color": "#FFF0DC70",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.a1.two_pep"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1190,
+      936,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a1.pep_text_t6",
+     "align": "right",
+     "need_bind": "dq.a1.two_points",
+     "line_gap": 28
+    },
+    {
+     "type": "image",
+     "rect": [
+      998,
+      925,
+      44,
+      44
+     ],
+     "src": "module:ui/pepped",
+     "need_bind": "dq.a1.two_soon"
+    },
+    {
+     "type": "image",
+     "rect": [
+      998,
+      925,
+      44,
+      44
+     ],
+     "src": "module:ui/pepped",
+     "need_bind": "dq.a1.two_later",
+     "tint": "#30FFFFFF"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1190,
+      932,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "Pepped up!",
+     "align": "right",
+     "need_bind": "dq.a1.two_pepped"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      36,
+      618,
+      580,
+      174
+     ],
+     "bg": "#38D9B98C",
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.a0.many_on"
+    },
+    {
+     "type": "image",
+     "rect": [
+      44,
+      626,
+      112,
+      112
+     ],
+     "src_bind": "dq.a0.face",
+     "need_bind": "dq.a0.many"
+    },
+    {
+     "type": "label",
+     "rect": [
+      160,
+      631,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a0.name_t5",
+     "wrap_width": 190,
+     "max_lines": 1,
+     "need_bind": "dq.a0.many",
+     "line_gap": 20
+    },
+    {
+     "type": "label",
+     "rect": [
+      160,
+      629,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a0.long",
+     "wrap_width": 198,
+     "max_lines": 1,
+     "need_bind": "dq.a0.many"
+    },
+    {
+     "type": "label",
+     "rect": [
+      602,
+      633,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "bind_text": "dq.a0.level_t5",
+     "align": "right",
+     "need_bind": "dq.a0.many",
+     "line_gap": 20
+    },
+    {
+     "type": "image",
+     "rect": [
+      356,
+      622,
+      36,
+      36
+     ],
+     "src_bind": "dq.a0.s0",
+     "need_bind": "dq.a0.many"
+    },
+    {
+     "type": "image",
+     "rect": [
+      396,
+      622,
+      36,
+      36
+     ],
+     "src_bind": "dq.a0.s1",
+     "need_bind": "dq.a0.many"
+    },
+    {
+     "type": "image",
+     "rect": [
+      436,
+      622,
+      36,
+      36
+     ],
+     "src_bind": "dq.a0.s2",
+     "need_bind": "dq.a0.many"
+    },
+    {
+     "type": "image",
+     "rect": [
+      476,
+      622,
+      36,
+      36
+     ],
+     "src_bind": "dq.a0.s3",
+     "need_bind": "dq.a0.many"
+    },
+    {
+     "type": "label",
+     "rect": [
+      160,
+      671,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "HP",
+     "need_bind": "dq.a0.many"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      216,
+      674,
+      190,
+      22
+     ],
+     "bind": "dq.a0.hp",
+     "max_bind": "dq.a0.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.a0.many"
+    },
+    {
+     "type": "label",
+     "rect": [
+      602,
+      673,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a0.hp_text_t5",
+     "align": "right",
+     "need_bind": "dq.a0.many",
+     "line_gap": 20
+    },
+    {
+     "type": "label",
+     "rect": [
+      160,
+      711,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "MP",
+     "need_bind": "dq.a0.many"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      216,
+      714,
+      190,
+      22
+     ],
+     "bind": "dq.a0.mp",
+     "max_bind": "dq.a0.mp_max",
+     "image": "module:ui/mp",
+     "color": "#FF4888E0",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.a0.many"
+    },
+    {
+     "type": "label",
+     "rect": [
+      602,
+      713,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a0.mp_text_t5",
+     "align": "right",
+     "need_bind": "dq.a0.many",
+     "line_gap": 20
+    },
+    {
+     "type": "label",
+     "rect": [
+      160,
+      751,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Pep",
+     "need_bind": "dq.a0.many_pep"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      216,
+      754,
+      190,
+      22
+     ],
+     "bind": "dq.a0.pep",
+     "max_bind": "dq.a0.pep_max",
+     "image": "module:ui/pep",
+     "color": "#FFF0DC70",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.a0.many_pep"
+    },
+    {
+     "type": "label",
+     "rect": [
+      602,
+      753,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a0.pep_text_t5",
+     "align": "right",
+     "need_bind": "dq.a0.many_points",
+     "line_gap": 20
+    },
+    {
+     "type": "image",
+     "rect": [
+      412,
+      743,
+      44,
+      44
+     ],
+     "src": "module:ui/pepped",
+     "need_bind": "dq.a0.many_soon"
+    },
+    {
+     "type": "image",
+     "rect": [
+      412,
+      743,
+      44,
+      44
+     ],
+     "src": "module:ui/pepped",
+     "need_bind": "dq.a0.many_later",
+     "tint": "#30FFFFFF"
+    },
+    {
+     "type": "label",
+     "rect": [
+      602,
+      751,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "Pepped up!",
+     "align": "right",
+     "need_bind": "dq.a0.many_pepped"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      624,
+      618,
+      580,
+      174
+     ],
+     "bg": "#38D9B98C",
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.a1.many_on"
+    },
+    {
+     "type": "image",
+     "rect": [
+      632,
+      626,
+      112,
+      112
+     ],
+     "src_bind": "dq.a1.face",
+     "need_bind": "dq.a1.many"
+    },
+    {
+     "type": "label",
+     "rect": [
+      748,
+      631,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a1.name_t5",
+     "wrap_width": 190,
+     "max_lines": 1,
+     "need_bind": "dq.a1.many",
+     "line_gap": 20
+    },
+    {
+     "type": "label",
+     "rect": [
+      748,
+      629,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a1.long",
+     "wrap_width": 198,
+     "max_lines": 1,
+     "need_bind": "dq.a1.many"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1190,
+      633,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "bind_text": "dq.a1.level_t5",
+     "align": "right",
+     "need_bind": "dq.a1.many",
+     "line_gap": 20
+    },
+    {
+     "type": "image",
+     "rect": [
+      944,
+      622,
+      36,
+      36
+     ],
+     "src_bind": "dq.a1.s0",
+     "need_bind": "dq.a1.many"
+    },
+    {
+     "type": "image",
+     "rect": [
+      984,
+      622,
+      36,
+      36
+     ],
+     "src_bind": "dq.a1.s1",
+     "need_bind": "dq.a1.many"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1024,
+      622,
+      36,
+      36
+     ],
+     "src_bind": "dq.a1.s2",
+     "need_bind": "dq.a1.many"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1064,
+      622,
+      36,
+      36
+     ],
+     "src_bind": "dq.a1.s3",
+     "need_bind": "dq.a1.many"
+    },
+    {
+     "type": "label",
+     "rect": [
+      748,
+      671,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "HP",
+     "need_bind": "dq.a1.many"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      804,
+      674,
+      190,
+      22
+     ],
+     "bind": "dq.a1.hp",
+     "max_bind": "dq.a1.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.a1.many"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1190,
+      673,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a1.hp_text_t5",
+     "align": "right",
+     "need_bind": "dq.a1.many",
+     "line_gap": 20
+    },
+    {
+     "type": "label",
+     "rect": [
+      748,
+      711,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "MP",
+     "need_bind": "dq.a1.many"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      804,
+      714,
+      190,
+      22
+     ],
+     "bind": "dq.a1.mp",
+     "max_bind": "dq.a1.mp_max",
+     "image": "module:ui/mp",
+     "color": "#FF4888E0",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.a1.many"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1190,
+      713,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a1.mp_text_t5",
+     "align": "right",
+     "need_bind": "dq.a1.many",
+     "line_gap": 20
+    },
+    {
+     "type": "label",
+     "rect": [
+      748,
+      751,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Pep",
+     "need_bind": "dq.a1.many_pep"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      804,
+      754,
+      190,
+      22
+     ],
+     "bind": "dq.a1.pep",
+     "max_bind": "dq.a1.pep_max",
+     "image": "module:ui/pep",
+     "color": "#FFF0DC70",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.a1.many_pep"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1190,
+      753,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a1.pep_text_t5",
+     "align": "right",
+     "need_bind": "dq.a1.many_points",
+     "line_gap": 20
+    },
+    {
+     "type": "image",
+     "rect": [
+      1000,
+      743,
+      44,
+      44
+     ],
+     "src": "module:ui/pepped",
+     "need_bind": "dq.a1.many_soon"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1000,
+      743,
+      44,
+      44
+     ],
+     "src": "module:ui/pepped",
+     "need_bind": "dq.a1.many_later",
+     "tint": "#30FFFFFF"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1190,
+      751,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "Pepped up!",
+     "align": "right",
+     "need_bind": "dq.a1.many_pepped"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      36,
+      794,
+      580,
+      174
+     ],
+     "bg": "#38D9B98C",
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.a2.many_on"
+    },
+    {
+     "type": "image",
+     "rect": [
+      44,
+      802,
+      112,
+      112
+     ],
+     "src_bind": "dq.a2.face",
+     "need_bind": "dq.a2.many"
+    },
+    {
+     "type": "label",
+     "rect": [
+      160,
+      807,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a2.name_t5",
+     "wrap_width": 190,
+     "max_lines": 1,
+     "need_bind": "dq.a2.many",
+     "line_gap": 20
+    },
+    {
+     "type": "label",
+     "rect": [
+      160,
+      805,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a2.long",
+     "wrap_width": 198,
+     "max_lines": 1,
+     "need_bind": "dq.a2.many"
+    },
+    {
+     "type": "label",
+     "rect": [
+      602,
+      809,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "bind_text": "dq.a2.level_t5",
+     "align": "right",
+     "need_bind": "dq.a2.many",
+     "line_gap": 20
+    },
+    {
+     "type": "image",
+     "rect": [
+      356,
+      798,
+      36,
+      36
+     ],
+     "src_bind": "dq.a2.s0",
+     "need_bind": "dq.a2.many"
+    },
+    {
+     "type": "image",
+     "rect": [
+      396,
+      798,
+      36,
+      36
+     ],
+     "src_bind": "dq.a2.s1",
+     "need_bind": "dq.a2.many"
+    },
+    {
+     "type": "image",
+     "rect": [
+      436,
+      798,
+      36,
+      36
+     ],
+     "src_bind": "dq.a2.s2",
+     "need_bind": "dq.a2.many"
+    },
+    {
+     "type": "image",
+     "rect": [
+      476,
+      798,
+      36,
+      36
+     ],
+     "src_bind": "dq.a2.s3",
+     "need_bind": "dq.a2.many"
+    },
+    {
+     "type": "label",
+     "rect": [
+      160,
+      847,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "HP",
+     "need_bind": "dq.a2.many"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      216,
+      850,
+      190,
+      22
+     ],
+     "bind": "dq.a2.hp",
+     "max_bind": "dq.a2.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.a2.many"
+    },
+    {
+     "type": "label",
+     "rect": [
+      602,
+      849,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a2.hp_text_t5",
+     "align": "right",
+     "need_bind": "dq.a2.many",
+     "line_gap": 20
+    },
+    {
+     "type": "label",
+     "rect": [
+      160,
+      887,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "MP",
+     "need_bind": "dq.a2.many"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      216,
+      890,
+      190,
+      22
+     ],
+     "bind": "dq.a2.mp",
+     "max_bind": "dq.a2.mp_max",
+     "image": "module:ui/mp",
+     "color": "#FF4888E0",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.a2.many"
+    },
+    {
+     "type": "label",
+     "rect": [
+      602,
+      889,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a2.mp_text_t5",
+     "align": "right",
+     "need_bind": "dq.a2.many",
+     "line_gap": 20
+    },
+    {
+     "type": "label",
+     "rect": [
+      160,
+      927,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Pep",
+     "need_bind": "dq.a2.many_pep"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      216,
+      930,
+      190,
+      22
+     ],
+     "bind": "dq.a2.pep",
+     "max_bind": "dq.a2.pep_max",
+     "image": "module:ui/pep",
+     "color": "#FFF0DC70",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.a2.many_pep"
+    },
+    {
+     "type": "label",
+     "rect": [
+      602,
+      929,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a2.pep_text_t5",
+     "align": "right",
+     "need_bind": "dq.a2.many_points",
+     "line_gap": 20
+    },
+    {
+     "type": "image",
+     "rect": [
+      412,
+      919,
+      44,
+      44
+     ],
+     "src": "module:ui/pepped",
+     "need_bind": "dq.a2.many_soon"
+    },
+    {
+     "type": "image",
+     "rect": [
+      412,
+      919,
+      44,
+      44
+     ],
+     "src": "module:ui/pepped",
+     "need_bind": "dq.a2.many_later",
+     "tint": "#30FFFFFF"
+    },
+    {
+     "type": "label",
+     "rect": [
+      602,
+      927,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "Pepped up!",
+     "align": "right",
+     "need_bind": "dq.a2.many_pepped"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      624,
+      794,
+      580,
+      174
+     ],
+     "bg": "#38D9B98C",
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.a3.many_on"
+    },
+    {
+     "type": "image",
+     "rect": [
+      632,
+      802,
+      112,
+      112
+     ],
+     "src_bind": "dq.a3.face",
+     "need_bind": "dq.a3.many"
+    },
+    {
+     "type": "label",
+     "rect": [
+      748,
+      807,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a3.name_t5",
+     "wrap_width": 190,
+     "max_lines": 1,
+     "need_bind": "dq.a3.many",
+     "line_gap": 20
+    },
+    {
+     "type": "label",
+     "rect": [
+      748,
+      805,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a3.long",
+     "wrap_width": 198,
+     "max_lines": 1,
+     "need_bind": "dq.a3.many"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1190,
+      809,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "bind_text": "dq.a3.level_t5",
+     "align": "right",
+     "need_bind": "dq.a3.many",
+     "line_gap": 20
+    },
+    {
+     "type": "image",
+     "rect": [
+      944,
+      798,
+      36,
+      36
+     ],
+     "src_bind": "dq.a3.s0",
+     "need_bind": "dq.a3.many"
+    },
+    {
+     "type": "image",
+     "rect": [
+      984,
+      798,
+      36,
+      36
+     ],
+     "src_bind": "dq.a3.s1",
+     "need_bind": "dq.a3.many"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1024,
+      798,
+      36,
+      36
+     ],
+     "src_bind": "dq.a3.s2",
+     "need_bind": "dq.a3.many"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1064,
+      798,
+      36,
+      36
+     ],
+     "src_bind": "dq.a3.s3",
+     "need_bind": "dq.a3.many"
+    },
+    {
+     "type": "label",
+     "rect": [
+      748,
+      847,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "HP",
+     "need_bind": "dq.a3.many"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      804,
+      850,
+      190,
+      22
+     ],
+     "bind": "dq.a3.hp",
+     "max_bind": "dq.a3.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.a3.many"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1190,
+      849,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a3.hp_text_t5",
+     "align": "right",
+     "need_bind": "dq.a3.many",
+     "line_gap": 20
+    },
+    {
+     "type": "label",
+     "rect": [
+      748,
+      887,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "MP",
+     "need_bind": "dq.a3.many"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      804,
+      890,
+      190,
+      22
+     ],
+     "bind": "dq.a3.mp",
+     "max_bind": "dq.a3.mp_max",
+     "image": "module:ui/mp",
+     "color": "#FF4888E0",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.a3.many"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1190,
+      889,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a3.mp_text_t5",
+     "align": "right",
+     "need_bind": "dq.a3.many",
+     "line_gap": 20
+    },
+    {
+     "type": "label",
+     "rect": [
+      748,
+      927,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Pep",
+     "need_bind": "dq.a3.many_pep"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      804,
+      930,
+      190,
+      22
+     ],
+     "bind": "dq.a3.pep",
+     "max_bind": "dq.a3.pep_max",
+     "image": "module:ui/pep",
+     "color": "#FFF0DC70",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.a3.many_pep"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1190,
+      929,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.a3.pep_text_t5",
+     "align": "right",
+     "need_bind": "dq.a3.many_points",
+     "line_gap": 20
+    },
+    {
+     "type": "image",
+     "rect": [
+      1000,
+      919,
+      44,
+      44
+     ],
+     "src": "module:ui/pepped",
+     "need_bind": "dq.a3.many_soon"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1000,
+      919,
+      44,
+      44
+     ],
+     "src": "module:ui/pepped",
+     "need_bind": "dq.a3.many_later",
+     "tint": "#30FFFFFF"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1190,
+      927,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "Pepped up!",
+     "align": "right",
+     "need_bind": "dq.a3.many_pepped"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      0,
+      1240,
+      992
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.b.options",
+     "on_tap": "options",
+     "input_block": true
+    },
+    {
+     "type": "rect",
+     "rect": [
+      567,
+      107,
+      646,
+      470
+     ],
+     "bg": "#FF1A0F10",
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.b.options"
+    },
+    {
+     "type": "image",
+     "rect": [
+      560,
+      100,
+      660,
+      484
+     ],
+     "src": "module:ui/window",
+     "fill": "slice",
+     "slice": [
+      40,
+      40,
+      40,
+      40
+     ],
+     "need_bind": "dq.b.options"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      560,
+      100,
+      660,
+      484
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.b.options",
+     "input_block": true
+    },
+    {
+     "type": "label",
+     "rect": [
+      890,
+      131,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɷʘʜʑʗʖʛ",
+     "align": "center",
+     "need_bind": "dq.b.options",
+     "line_gap": 20,
+     "_text": "Options"
+    },
+    {
+     "type": "image",
+     "rect": [
+      588,
+      158,
+      604,
+      20
+     ],
+     "src": "module:ui/line",
+     "need_bind": "dq.b.options"
+    },
+    {
+     "type": "label",
+     "rect": [
+      596,
+      197,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "ɵʗʖʛʜʍʚʛɏʧ ɰɸ",
+     "need_bind": "dq.on_enemy_hp",
+     "line_gap": 20,
+     "_text": "Monsters' HP"
+    },
+    {
+     "type": "label",
+     "rect": [
+      596,
+      232,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "A bar with what each one has left",
+     "need_bind": "dq.on_enemy_hp"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1130,
+      194,
+      56,
+      56
+     ],
+     "src": "module:ui/check",
+     "need_bind": "dq.on_enemy_hp"
+    },
+    {
+     "type": "label",
+     "rect": [
+      596,
+      197,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "text": "ɵʗʖʛʜʍʚʛɏʧ ɰɸ",
+     "need_bind": "dq.off_enemy_hp",
+     "line_gap": 20,
+     "_text": "Monsters' HP"
+    },
+    {
+     "type": "label",
+     "rect": [
+      596,
+      232,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "text": "A bar with what each one has left",
+     "need_bind": "dq.off_enemy_hp"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1130,
+      194,
+      56,
+      56
+     ],
+     "src": "module:ui/check",
+     "need_bind": "dq.off_enemy_hp",
+     "tint": "#28FFFFFF"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      560,
+      174,
+      660,
+      96
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.b.options",
+     "on_tap": "enemy_hp",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      596,
+      293,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "ɵʗʖʛʜʍʚʧ ʌʍʜʉʑʔʛ",
+     "need_bind": "dq.on_details",
+     "line_gap": 20,
+     "_text": "Monster details"
+    },
+    {
+     "type": "label",
+     "rect": [
+      596,
+      328,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Weak points, drops, experience and gold",
+     "need_bind": "dq.on_details"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1130,
+      290,
+      56,
+      56
+     ],
+     "src": "module:ui/check",
+     "need_bind": "dq.on_details"
+    },
+    {
+     "type": "label",
+     "rect": [
+      596,
+      293,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "text": "ɵʗʖʛʜʍʚʧ ʌʍʜʉʑʔʛ",
+     "need_bind": "dq.off_details",
+     "line_gap": 20,
+     "_text": "Monster details"
+    },
+    {
+     "type": "label",
+     "rect": [
+      596,
+      328,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "text": "Weak points, drops, experience and gold",
+     "need_bind": "dq.off_details"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1130,
+      290,
+      56,
+      56
+     ],
+     "src": "module:ui/check",
+     "need_bind": "dq.off_details",
+     "tint": "#28FFFFFF"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      560,
+      270,
+      660,
+      96
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.b.options",
+     "on_tap": "details",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      596,
+      389,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "ɬʍʜʉʑʔʛʧ ʗʎʧ ʖʍʟʧ ʕʗʖʛʜʍʚʛ",
+     "need_bind": "dq.on_unbeaten",
+     "line_gap": 20,
+     "_text": "Details of new monsters"
+    },
+    {
+     "type": "label",
+     "rect": [
+      596,
+      424,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Also for kinds you have not beaten yet",
+     "need_bind": "dq.on_unbeaten"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1130,
+      386,
+      56,
+      56
+     ],
+     "src": "module:ui/check",
+     "need_bind": "dq.on_unbeaten"
+    },
+    {
+     "type": "label",
+     "rect": [
+      596,
+      389,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "text": "ɬʍʜʉʑʔʛʧ ʗʎʧ ʖʍʟʧ ʕʗʖʛʜʍʚʛ",
+     "need_bind": "dq.off_unbeaten",
+     "line_gap": 20,
+     "_text": "Details of new monsters"
+    },
+    {
+     "type": "label",
+     "rect": [
+      596,
+      424,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "text": "Also for kinds you have not beaten yet",
+     "need_bind": "dq.off_unbeaten"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1130,
+      386,
+      56,
+      56
+     ],
+     "src": "module:ui/check",
+     "need_bind": "dq.off_unbeaten",
+     "tint": "#28FFFFFF"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      560,
+      366,
+      660,
+      96
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.b.options",
+     "on_tap": "unbeaten",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      596,
+      485,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "ɸʍʘʧ ʏʉʝʏʍ",
+     "need_bind": "dq.on_pep",
+     "line_gap": 20,
+     "_text": "Pep gauge"
+    },
+    {
+     "type": "label",
+     "rect": [
+      596,
+      520,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "How close each one is to pepping up",
+     "need_bind": "dq.on_pep"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1130,
+      482,
+      56,
+      56
+     ],
+     "src": "module:ui/check",
+     "need_bind": "dq.on_pep"
+    },
+    {
+     "type": "label",
+     "rect": [
+      596,
+      485,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "text": "ɸʍʘʧ ʏʉʝʏʍ",
+     "need_bind": "dq.off_pep",
+     "line_gap": 20,
+     "_text": "Pep gauge"
+    },
+    {
+     "type": "label",
+     "rect": [
+      596,
+      520,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "text": "How close each one is to pepping up",
+     "need_bind": "dq.off_pep"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1130,
+      482,
+      56,
+      56
+     ],
+     "src": "module:ui/check",
+     "need_bind": "dq.off_pep",
+     "tint": "#28FFFFFF"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      560,
+      462,
+      660,
+      96
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.b.options",
+     "on_tap": "pep",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      992,
+      1240,
+      88
+     ],
+     "bg": "#FF000000",
+     "color": 0,
+     "frame": 0,
+     "input_block": true
+    },
+    {
+     "type": "image",
+     "rect": [
+      20,
+      998,
+      1200,
+      74
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ]
+    },
+    {
+     "type": "label",
+     "rect": [
+      132,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɵʉʘ",
+     "align": "center",
+     "line_gap": 20,
+     "_text": "Map"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      20,
+      992,
+      200,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "on_tap": "page_map",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      332,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɸʉʚʜʡ",
+     "align": "center",
+     "line_gap": 20,
+     "_text": "Party"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      220,
+      992,
+      200,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "on_tap": "page_party",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      532,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɱʜʍʕʛ",
+     "align": "center",
+     "line_gap": 20,
+     "_text": "Items"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      420,
+      992,
+      200,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "on_tap": "page_items",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      732,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɺʍʋʑʘʍʛ",
+     "align": "center",
+     "line_gap": 20,
+     "_text": "Recipes"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      620,
+      992,
+      200,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "on_tap": "page_recipes",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      932,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ɹʝʍʛʜʛ",
+     "align": "center",
+     "line_gap": 20,
+     "_text": "Quests"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      820,
+      992,
+      200,
+      88
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "on_tap": "page_quests",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1034,
+      1009,
+      52,
+      52
+     ],
+     "src": "module:ui/cursor",
+     "src_rect": [
+      0,
+      0,
+      0.25,
+      0.25
+     ]
+    },
+    {
+     "type": "label",
+     "rect": [
+      1132,
+      1028,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "ɪʉʜʜʔʍ",
+     "align": "center",
+     "line_gap": 20,
+     "_text": "Battle"
     }
    ]
   }
@@ -6809,6 +12417,51 @@
    "equals": 1,
    "when_equal": {
     "page": "map",
+    "transition": "fade",
+    "duration_ms": 120
+   }
+  },
+  {
+   "point": "dq.to_party",
+   "equals": 1,
+   "when_equal": {
+    "page": "party",
+    "transition": "fade",
+    "duration_ms": 120
+   }
+  },
+  {
+   "point": "dq.to_items",
+   "equals": 1,
+   "when_equal": {
+    "page": "items",
+    "transition": "fade",
+    "duration_ms": 120
+   }
+  },
+  {
+   "point": "dq.to_recipes",
+   "equals": 1,
+   "when_equal": {
+    "page": "recipes",
+    "transition": "fade",
+    "duration_ms": 120
+   }
+  },
+  {
+   "point": "dq.to_quests",
+   "equals": 1,
+   "when_equal": {
+    "page": "quests",
+    "transition": "fade",
+    "duration_ms": 120
+   }
+  },
+  {
+   "point": "dq.to_battle",
+   "equals": 1,
+   "when_equal": {
+    "page": "battle",
     "transition": "fade",
     "duration_ms": 120
    }

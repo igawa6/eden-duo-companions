@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Writes packages/DragonQuestXIS/dualscreen/manifest.json (--check: only compares)."""
+"""Writes packages/DragonQuestXIS/dualscreen/manifest.json and native/modules/dq11_sizes.inc (--check: only compares)."""
 import json
+import re
 import sys
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parents[2] / "packages/DragonQuestXIS/dualscreen/manifest.json"
+SIZES = Path(__file__).resolve().parents[2] / "native/modules/dq11_sizes.inc"
 W, H = 1240, 1080
 BLACK = "#FF000000"
 WHITE, TAN, DIM = "#FFFFFFFF", "#FFD9B98C", "#FFA08F86"  # the game's menu text, its headings, and what is off
@@ -14,6 +16,8 @@ FAINT = "#5AFFFFFF"  # tint of a picture that is off
 FOOT = 992  # the tabs are under this
 MAP = [0, 0, W, FOOT]
 PAGES = [("map", "Map"), ("party", "Party"), ("items", "Items"), ("recipes", "Recipes"), ("quests", "Quests")]
+FIGHT = ("battle", "Battle")  # its page opens by itself, and has a tab only while there is a fight (dq.fight)
+FOES, FRIENDS = 8, 4  # dq11_battle.h kMaxFoes, kMaxFriends
 MAX_PINS = 96  # dq11_pickups.h kMaxPins
 CARD_ROWS = 3  # dq11_pickups.h kCardRows
 ITEM_KINDS = [("Items", 65), ("Equipment", 132), ("Materials", 113), ("Key Items", 120), ("Recipe Books", 165)]  # dq11_items.h ItemKind; the words' widths
@@ -35,6 +39,42 @@ KINDS = [("goal", "Story goal", "goal"), ("quest", "Quests", "quest"), ("service
 
 def label(x, y, scale, colour, **kw):
     return {"type": "label", "rect": [x, y, 0, 0], "text_scale": scale, "color": colour, **kw}
+
+
+def sized(text, scale):
+    """dq11_font.cpp Sized(): `text` in the letters that the module draws for `scale`."""
+    block = 0x180 + 200 * [3, 5, 6, 7, 8, 9].index(scale)
+    marks = "\u2013\u2014\u2018\u2019\u201C\u201D\u2026"
+    out = ""
+    for ch in text:
+        c = ord(ch)
+        if ch == " " and scale > 4:
+            out += chr(block + 95) + " "
+        elif 0x20 <= c <= 0x7E:
+            out += chr(block + c - 0x20)
+        elif 0xA0 <= c <= 0xFF:
+            out += chr(block + c - 0xA0 + 96)
+        else:
+            out += chr(block + 192 + marks.index(ch)) if ch in marks else ch
+    return out
+
+
+def sharpen(widgets, names):
+    """The runtime enlarges letters by repeating their pixels, so every text is shown at scale 4, where they are smooth: one of another
+    size gets the letters drawn for that size (its words stay readable in _text), at the place and with the lines it would have had.
+    `names` collects the module's texts, and the sizes each is shown at."""
+    for w in widgets:
+        scale = w.get("text_scale", 4)
+        if w["type"] != "label" or scale == 4:
+            continue
+        w["rect"] = [w["rect"][0], w["rect"][1] + 5 * (scale - 4), *w["rect"][2:]]
+        w["text_scale"], w["line_gap"] = 4, 8 * scale - 20
+        if "text" in w:
+            w["_text"], w["text"] = w["text"], sized(w["text"], scale)
+        else:
+            key = re.sub(r"\{i\}|\d+", "#", w["bind_text"])
+            names[key] = names.get(key, 0) | 1 << scale
+            w["bind_text"] += f"_t{scale}"
 
 
 def ui(name, rect, **kw):
@@ -67,22 +107,149 @@ def tabs(page):
     """The pages' names in one long window at the foot; the game's pointer stands before the open one, as in its menus."""
     out = [{"type": "rect", "rect": [0, FOOT, W, H - FOOT], "bg": BLACK, "color": 0, "frame": 0, "input_block": True},
            ui("frame", [20, FOOT + 6, W - 40, H - FOOT - 14], fill="slice", slice=[28, 28, 28, 28])]
-    step = (W - 40) // max(len(PAGES), 5)
-    left = W // 2 - step * len(PAGES) // 2
-    for i, (key, name) in enumerate(PAGES):
-        x, y, on = left + i * step, FOOT + 6 + (H - FOOT - 14) // 2, key == page
-        if on:
-            out.append(ui("cursor", [x + 14, y - 26, 52, 52], src_rect=[0, 0, 0.25, 0.25]))
-        out.append(label(x + step // 2 + 12, y - 12, 5, WHITE if on else TAN, text=name, align="center"))
-        if not on:
-            out.append(tap([x, FOOT, step, H - FOOT], f"page_{key}", haptic="light"))
+    for gate, pages in (("!dq.fight", PAGES), ("dq.fight", [*PAGES, FIGHT])):
+        if page == FIGHT[0]:
+            if gate[0] == "!":
+                continue
+            gate = None  # (it is only open during one)
+        need = {"need_bind": gate} if gate else {}
+        step = (W - 40) // max(len(pages), 5)
+        left = W // 2 - step * len(pages) // 2
+        for i, (key, name) in enumerate(pages):
+            x, y, on = left + i * step, FOOT + 6 + (H - FOOT - 14) // 2, key == page
+            if on:
+                out.append(ui("cursor", [x + 14, y - 26, 52, 52], src_rect=[0, 0, 0.25, 0.25], **need))
+            out.append(label(x + step // 2 + 12, y - 12, 5, WHITE if on else TAN, text=name, align="center", **need))
+            if not on:
+                out.append(tap([x, FOOT, step, H - FOOT], f"page_{key}", gate, haptic="light"))
     return out
+
+
+def bar(rect, name, value, **kw):
+    return {"type": "bar", "rect": rect, "bind": value, "max_bind": value + "_max", "image": f"module:ui/{name}", "color": {"hp": "#FF58B848", "mp": "#FF4888E0", "pep": "#FFF0DC70"}[name],
+            "bg": "#90000000", "frame": 0, **kw}
+
+
+def named(x, y, large, small, colour, bind, width, **more):
+    """A fighter's name: the module fills ".name", or ".long" if it only fits in the smaller letters (LayOutBattle has the same numbers)."""
+    return [label(x, y, large, colour, bind_text=bind + ".name", wrap_width=width, max_lines=1, **more),
+            label(x, y + (large - small) * 7 // 2, small, colour, bind_text=bind + ".long", wrap_width=width + 8, max_lines=1, **more)]
+
+
+def fight():
+    """The fight's page: whose turn it is, the monsters (one at length if asked for), the party; and then what the fight brought."""
+    ON, OVER, OPTIONS = "dq.b.fighting", "dq.b.over", "dq.b.options"
+    LIT = {"bg": "#38D9B98C", "color": 0, "frame": 0}
+    TOP = 100  # the monsters
+    # the party: one or two in a low box, more in two rows; the windows above it reach down to it
+    ROOMS = (("dq.b.low", 720), ("dq.b.full", 600))
+    # whose turn it is
+    BW = 180
+    out = [*window([20, 12, W - 40 - BW - 8, 84], ON), label(52, 44, 4, TAN, bind_text="dq.b.round", need_bind=ON),
+           ui("cursor", [172, 30, 48, 48], src_rect=[0, 0, 0.25, 0.25], need_bind="dq.b.acting"), *named(228, 42, 5, 4, WHITE, "dq.b.now", 280, need_bind="dq.b.acting"),
+           label(520, 44, 4, TAN, text="Next", need_bind="dq.b.more"), label(598, 42, 5, WHITE, bind_text="dq.b.next", wrap_width=W - 20 - BW - 8 - 598 - 24, max_lines=1, need_bind="dq.b.more"),
+           ui("frame", [W - 20 - BW, 12, BW, 84], fill="slice", slice=[28, 28, 28, 28], need_bind=ON), label(W - 20 - BW // 2, 42, 5, TAN, text="Options", align="center", need_bind=ON),
+           tap([W - 20 - BW, 0, BW + 20, 98], "options", ON, haptic="light")]
+    # the monsters, in lines as tall and as wide as there is room for
+    for room, mid in ROOMS:
+        out += [*window([20, TOP, W - 40, mid - TOP - 4], room + "_fight"),
+                {"type": "rect", "rect": [628, TOP + 24, 2, mid - TOP - 52], "bg": "#60D9B98C", "color": 0, "frame": 0, "need_bind": room + "_open"}]
+    #          the line: w, h; name: y, scale, width, scale of a long one; "Lv.": x, y, scale; statuses: x, y, side; HP: number's y and scale, bar's rect
+    for key, w, h, name, state, signs, points, line in (
+            ("wide_few", 1168, 116, (20, 7, 480, 5), (0, 76, 5), (520, 26, 64), (16, 7), [768, 70, 380, 26]),
+            ("wide_many", 1168, 58, (16, 6, 400, 5), (430, 18, 5), (540, 6, 46), (16, 6), [748, 18, 220, 24]),
+            ("half_few", 580, 116, (18, 6, 370, 5), (0, 70, 5), (110, 62, 44), (20, 5), [380, 72, 184, 22]),
+            ("half_many", 580, 58, (16, 5, 290, 4), None, (306, 10, 38), (8, 4), [440, 36, 124, 14])):
+        x, y = 36, TOP + 16
+        each = {"repeat": FOES if key.endswith("many") else 4, "repeat_bind": f"dq.f_{key}", "repeat_dy": h}
+        out += [{"type": "rect", "rect": [x, y + 2, w, h - 4], **LIT, **each, "need_bind": "dq.f{i}.on"},
+                *[part for colour, gate in ((WHITE, "up"), (DIM, "down")) for part in named(x + 20, y + name[0], name[1], name[3], colour, "dq.f{i}", name[2], **each, need_bind="dq.f{i}." + gate)],
+                *([label(x + 20 + state[0], y + state[1], state[2], TAN, bind_text="dq.f{i}.state", **each)] if state else []),
+                *[{"type": "image", "rect": [x + 20 + signs[0] + n * (signs[2] + 4), y + signs[1], signs[2], signs[2]], "src_bind": f"dq.f{{i}}.s{n}", **each} for n in range(3 if key == "half_many" else 4)],
+                label(x + w - 16, y + points[0], points[1], WHITE, bind_text="dq.f{i}.hp_text", align="right", **each, need_bind="dq.f{i}.bar"),
+                bar([x + line[0], y + line[1], *line[2:]], "hp", "dq.f{i}.hp", **each, need_bind="dq.f{i}.bar"),
+                tap([x, y, w, h], "foe", None, payload="{i}", haptic="light", **each)]
+    # the one at length
+    OPEN, known = "dq.b.open", "dq.f.known"
+    x, w, y = 654, 536, TOP + 20
+    drops = {"repeat": 2, "repeat_bind": "dq.d_count", "repeat_dy": 46, "need_bind": known}
+    out += [label(x, y, 6, WHITE, bind_text="dq.f.name", wrap_width=w - 110, max_lines=1, need_bind=OPEN), label(x + w, y + 6, 5, TAN, bind_text="dq.f.level", align="right", need_bind=OPEN),
+            label(x, y + 46, 4, TAN, bind_text="dq.f.beaten", need_bind=OPEN), ui("line", [x, y + 66, w, 20], need_bind=OPEN),
+            label(x + w // 2, y + 190, 5, DIM, text="Beat one to see its weak points and what it drops", align="center", wrap_width=w - 60, max_lines=3, need_bind="dq.f.hidden"),
+            label(x, y + 92, 4, TAN, text="Weak to", need_bind=known), label(x, y + 118, 5, WHITE, bind_text="dq.f.weak", wrap_width=w, max_lines=2, need_bind=known),
+            label(x, y + 194, 4, TAN, text="Resists", need_bind=known), label(x, y + 220, 5, WHITE, bind_text="dq.f.resists", wrap_width=w, max_lines=2, need_bind=known),
+            label(x, y + 296, 4, TAN, text="May drop", need_bind=known), label(x, y + 328, 5, DIM, text="Nothing", need_bind="dq.d_none"),
+            {"type": "image", "rect": [x, y + 318, 44, 44], "src_bind": "dq.d{i}.src", **drops},
+            label(x + 58, y + 328, 5, WHITE, bind_text="dq.d{i}.name", wrap_width=w - 58 - 70, max_lines=1, **drops), label(x + w, y + 330, 4, TAN, bind_text="dq.d{i}.how", align="right", **drops),
+            label(x, y + 426, 4, TAN, text="Experience", need_bind=known), label(x + 152, y + 422, 5, WHITE, bind_text="dq.f.exp", need_bind=known),
+            label(x + 330, y + 426, 4, TAN, text="Gold", need_bind=known), label(x + w - 48, y + 422, 5, WHITE, bind_text="dq.f.gold", align="right", need_bind=known),
+            ui("gold", [x + w - 40, y + 414, 38, 38], need_bind=known)]
+    # what it brought
+    won = "dq.b.won"
+    x, w = W // 2 - 340, 680
+    for room, mid in ROOMS:
+        out += window([20, 12, W - 40, mid - 16], room + "_over")
+    out += [label(W // 2, 48, 9, WHITE, bind_text="dq.b.end", align="center", need_bind=OVER), ui("line", [x, 116, w, 24], need_bind=OVER),
+            label(x, 160, 7, TAN, text="Experience", need_bind=won), label(x + w, 160, 7, WHITE, bind_text="dq.b.exp", align="right", need_bind=won),
+            label(x, 222, 7, TAN, text="Gold", need_bind=won), label(x + w - 68, 222, 7, WHITE, bind_text="dq.b.gold", align="right", need_bind=won),
+            ui("gold", [x + w - 58, 214, 58, 58], need_bind=won)]
+    line = {"repeat": 4, "repeat_bind": "dq.w_count", "repeat_dy": 74}
+    out += [{"type": "image", "rect": [x, 292, 64, 64], "src_bind": "dq.w{i}.src", **line}, label(x + 84, 308, 6, WHITE, bind_text="dq.w{i}.name", wrap_width=w - 84, max_lines=1, **line)]
+    for i in range(8):
+        x, y, two = 52 + i // 4 * 580, 292 + i % 4 * 74, {"need_bind": f"dq.w{i}.two"}
+        out += [{"type": "image", "rect": [x, y, 60, 60], "src_bind": f"dq.w{i}.src", **two}, label(x + 76, y + 16, 5, WHITE, bind_text=f"dq.w{i}.name", wrap_width=480, max_lines=1, **two)]
+    # the party: alone, two side by side, or more in two rows
+    for room, mid in ROOMS:
+        out += window([20, mid, W - 40, FOOT - mid - 4], room)
+    #  the cell: w, h; face; name: x, y, scale, width, scale of a long one; statuses: y, side; lines: x, y, step, words' scale; bar: x, w, h; numbers' scale
+    for size, most, w, h, face, name, signs, rows, line, points in (
+            ("one", 1, 1168, 232, 184, (220, 16, 7, 420, 5), (14, 48), (220, 78, 50, 5), (90, 560, 26), 6),
+            ("two", 2, 580, 232, 112, (132, 12, 6, 340, 5), (52, 36), (132, 100, 44, 4), (56, 180, 22), 6),
+            ("many", 4, 580, 174, 112, (124, 8, 5, 190, 4), (4, 36), (124, 50, 40, 4), (56, 190, 22), 5)):
+        for i in range(most):
+            x, y, a = 36 + i % 2 * 588, ROOMS[size == "many"][1] + 18 + i // 2 * 176, f"dq.a{i}"
+            at = f"{a}.{size}"
+            here = {"need_bind": at}
+            sx = x + (name[0] if size == "two" else w - (150 if size == "one" else 100) - 4 * (signs[1] + 4))
+            out += [{"type": "rect", "rect": [x, y, w, h], **LIT, "need_bind": at + "_on"}, {"type": "image", "rect": [x + 8, y + 8, face, face], "src_bind": a + ".face", **here},
+                    *named(x + name[0], y + name[1], name[2], name[4], WHITE, a, name[3], **here),
+                    label(x + w - 14, y + name[1] + 2, name[2] - (0 if size == "many" else 1), TAN, bind_text=a + ".level", align="right", **here),
+                    *[{"type": "image", "rect": [sx + n * (signs[1] + 4), y + signs[0], signs[1], signs[1]], "src_bind": f"{a}.s{n}", **here} for n in range(4)]]
+            for n, (key, word) in enumerate((("hp", "HP"), ("mp", "MP"), ("pep", "Pep"))):
+                ly = y + rows[1] + n * rows[2]
+                gate = at if key != "pep" else at + "_pep"
+                number = gate if key != "pep" else at + "_points"
+                mid = ly + points * 7 // 2  # (the middle of the numbers)
+                out += [label(x + rows[0], mid - rows[3] * 7 // 2, rows[3], TAN, text=word, need_bind=gate), bar([x + rows[0] + line[0], mid - line[2] // 2, line[1], line[2]], key, f"{a}.{key}", need_bind=gate),
+                        label(x + w - 14, ly, points, WHITE, bind_text=f"{a}.{key}_text", align="right", need_bind=number)]
+                if key == "pep":  # the game's sign of it: bright once it may happen at any turn
+                    tell = 5 if size == "one" else 4
+                    side, px = line[2] + 22, x + rows[0] + line[0] + line[1] + 6
+                    out += [ui("pepped", [px, mid - side // 2, side, side], need_bind=at + "_soon"), ui("pepped", [px, mid - side // 2, side, side], need_bind=at + "_later", tint="#30FFFFFF"),
+                            label(x + w - 14, ly + (points - tell) * 3, tell, WHITE, text="Pepped up!", align="right", need_bind=at + "_pepped")]
+    # the options, over it all: a red tick on those that are on, and a tap anywhere else closes them
+    PW, ROW, HEAD = 660, 96, 74
+    PX, PY = W - 20 - PW, 100
+    PH = HEAD + 4 * ROW + 26
+    out += [tap([0, 0, W, FOOT], "options", OPTIONS, input_block=True), *window([PX, PY, PW, PH], OPTIONS),
+            {"type": "rect", "rect": [PX, PY, PW, PH], "bg": 0, "color": 0, "frame": 0, "need_bind": OPTIONS, "input_block": True},
+            label(PX + PW // 2, PY + 26, 5, TAN, text="Options", align="center", need_bind=OPTIONS), ui("line", [PX + 28, PY + 58, PW - 56, 20], need_bind=OPTIONS)]
+    for i, (key, word, about) in enumerate((("enemy_hp", "Monsters' HP", "A bar with what each one has left"),
+                                            ("details", "Monster details", "Weak points, drops, experience and gold"),
+                                            ("unbeaten", "Details of new monsters", "Also for kinds you have not beaten yet"),
+                                            ("pep", "Pep gauge", "How close each one is to pepping up"))):
+        y = PY + HEAD + i * ROW
+        for on, gate in ((True, f"dq.on_{key}"), (False, f"dq.off_{key}")):
+            out += [label(PX + 36, y + 18, 5, WHITE if on else DIM, text=word, need_bind=gate), label(PX + 36, y + 58, 4, TAN if on else DIM, text=about, need_bind=gate),
+                    ui("check", [PX + PW - 90, y + 20, 56, 56], need_bind=gate, **({} if on else {"tint": "#28FFFFFF"}))]
+        out.append(tap([PX, y, PW, ROW], key, OPTIONS, haptic="light"))
+    return out + tabs(FIGHT[0])
 
 
 def main():
     actions = {"pin": {"kind": "module", "action": "pin", "argument": "$payload"},
                "close": {"kind": "module", "action": "close", "argument": 0},
-               **{f"page_{key}": {"kind": "page", "page": key, "transition": "fade", "duration_ms": 120} for key, _ in PAGES},
+               **{f"page_{key}": {"kind": "page", "page": key, "transition": "fade", "duration_ms": 120} for key, _ in [*PAGES, FIGHT]},
                "filter": {"kind": "module", "action": "filter", "argument": 0},
                "maps": {"kind": "module", "action": "maps", "argument": 0},
                "area": {"kind": "module", "action": "area", "argument": "$payload"},
@@ -95,6 +262,9 @@ def main():
                **{f"craft_kind{k}": {"kind": "module", "action": "craft_kind", "argument": k} for k in range(len(RECIPE_KINDS))},
                "quest": {"kind": "module", "action": "quest", "argument": "$payload"},
                **{f"quest_kind{k}": {"kind": "module", "action": "quest_kind", "argument": k} for k in range(len(QUEST_KINDS))},
+               "foe": {"kind": "module", "action": "foe", "argument": "$payload"},
+               "enemy_hp": {"kind": "flag", "flag": "dq.show_enemy_hp"}, "unbeaten": {"kind": "flag", "flag": "dq.show_unbeaten"},
+               "details": {"kind": "flag", "flag": "dq.show_details"}, "pep": {"kind": "flag", "flag": "dq.show_pep"}, "options": {"kind": "module", "action": "options", "argument": 0},
                "giver": {"kind": "module", "action": "giver", "argument": 0},  # (then the module's dq.to_map opens the map's page)
                "back": {"kind": "module", "action": "back", "argument": 0},
                "unvisited": {"kind": "flag", "flag": "dq.show_unvisited"}}
@@ -188,7 +358,7 @@ def main():
     widgets += [
         label(MAP[0] + MAP[2] // 2, FOOT // 2 - 12, 5, DIM, text="No map for this place", align="center", need_bind="dq.nomap"),
         label(W // 2, FOOT // 2 - 12, 4, DIM, text="Load a save to see the map", align="center", need_bind="dq.wait"),
-        label(MAP[0] + MAP[2] // 2, 900, 3, "#FFFF8080", align="center", wrap_width=1000, max_lines=3, need_bind="module_error",
+        label(MAP[0] + MAP[2] // 2, 900, 4, "#FFFF8080", align="center", wrap_width=1000, max_lines=3, need_bind="module_error",
               bind_text="module_error_message")]
     widgets += [*button([W - 20 - 158 - 10 - 172, 16, 172, 60], "Places", "village", "maps", "dq.maps_lit", SHOW),
                 *button([W - 20 - 158, 16, 158, 60], "Filter", "chest", "filter", "dq.lit", OPEN)]
@@ -198,10 +368,6 @@ def main():
     PX, PY, PW, PH = 20, 12, W - 40, FOOT - 12 - 4
     LX, LY, LW, LH = PX + 24, PY + 26, 440, 106
     line = {"repeat": MEMBERS, "repeat_bind": "dq.p_count", "repeat_dy": LH, "need_bind": P1}
-
-    def bar(rect, name, value, **kw):
-        return {"type": "bar", "rect": rect, "bind": value, "max_bind": value + "_max", "image": f"module:ui/{name}", "color": "#FF58B848" if name == "hp" else "#FF4888E0",
-                "bg": "#90000000", "frame": 0, **kw}
 
     party = [*window([PX, PY, PW, PH], None),
              label(W // 2, FOOT // 2, 4, DIM, text="Load a save to see the party", align="center", need_bind="!" + P1),
@@ -326,10 +492,11 @@ def main():
         [label(W // 2, FOOT // 2 - 24, 4, TAN, bind_text="dq.q_nothing", align="center", need_bind="dq.q_empty"),
          label(W // 2, FOOT // 2 + 16, 4, DIM, bind_text="dq.q_how", align="center", need_bind="dq.q_empty")],
         lambda x, y, w, each: [], quest, sign=True)
+    battle = fight()
     markers = [{"group": "pin", "count": MAX_PINS, "x": "dq.pin{i}.x", "y": "dq.pin{i}.y", "icon_src_bind": "dq.pin{i}.src", "size": 44},
                {"group": "goal", "count": 1, "x": "dq.goal{i}.x", "y": "dq.goal{i}.y", "icon_src_bind": "dq.goal{i}.src", "size": 64},
                {"group": "sel", "count": 1, "x": "dq.sel{i}.x", "y": "dq.sel{i}.y", "icon_src_bind": "dq.sel{i}.src", "size": 160}]
-    flags = [f"dq.show_{k}" for k, _, _ in KINDS] + ["dq.hide_collected", "dq.show_unvisited"]
+    flags = [f"dq.show_{k}" for k, _, _ in KINDS] + ["dq.hide_collected", "dq.show_unvisited", "dq.show_enemy_hp", "dq.show_details", "dq.show_unbeaten", "dq.show_pep"]
     manifest = {
         "format": 1, "title_id": "01006C300E9F0000", "name": "DRAGON QUEST XI S map",  # (the runtime keeps the switches under this name)
         "min_runtime": 22,
@@ -345,12 +512,22 @@ def main():
                   {"id": "party", "title": "party", "widgets": party},
                   {"id": "items", "title": "items", "scrolls": item_scrolls, "widgets": items},
                   {"id": "recipes", "title": "recipes", "scrolls": recipe_scrolls, "widgets": recipes},
-                  {"id": "quests", "title": "quests", "scrolls": quest_scrolls, "widgets": quests}],
-        "page_binds": [{"point": "dq.to_map", "equals": 1, "when_equal": {"page": "map", "transition": "fade", "duration_ms": 120}}]}
-    text = json.dumps(manifest, indent=1, ensure_ascii=False) + "\n"
+                  {"id": "quests", "title": "quests", "scrolls": quest_scrolls, "widgets": quests},
+                  {"id": "battle", "title": "battle", "widgets": battle}],
+        "page_binds": [{"point": f"dq.to_{key}", "equals": 1, "when_equal": {"page": key, "transition": "fade", "duration_ms": 120}}
+                       for key, _ in [*PAGES, FIGHT]]}
+    names = {}
+    for page in manifest["pages"]:
+        sharpen(page["widgets"], names)
+    files = {OUT: json.dumps(manifest, indent=1, ensure_ascii=False) + "\n",
+             SIZES: "// Generated by tools/dragon-quest-xi-s/gen_manifest.py. The module's texts that a page shows at another size than 4 (numbers\n"
+                    "// as '#'), and those sizes as bits.\n#pragma once\n#include <string_view>\nnamespace dq11 {\n"
+                    "struct SizedName {\n    std::string_view name;\n    unsigned sizes;\n};\ninline constexpr SizedName kSizedNames[] = {\n"
+                    + "".join(f'    {{"{name}", 0x{mask:X}}},\n' for name, mask in sorted(names.items())) + "};\n} // namespace dq11\n"}
     if "--check" in sys.argv:
-        sys.exit(0 if OUT.read_text(encoding="utf-8") == text else "manifest.json differs from gen_manifest.py")
-    OUT.write_text(text, encoding="utf-8", newline="\n")
+        sys.exit(", ".join(path.name for path, text in files.items() if not path.exists() or path.read_text(encoding="utf-8") != text) or 0)
+    for path, text in files.items():
+        path.write_text(text, encoding="utf-8", newline="\n")
 
 
 main()

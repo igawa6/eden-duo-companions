@@ -12,7 +12,7 @@ A bottom-screen map for DRAGON QUEST XI S, made by mrsnicoleahall. The black map
 
 ## What the bottom screen shows
 
-Five pages, Map, Party, Items, Recipes and Quests, with their names at the foot of the screen; the game's own pointer marks the open one.
+Five pages, Map, Party, Items, Recipes and Quests, with their names at the foot of the screen; the game's own pointer marks the open one. A sixth, Battle, is only there during a fight.
 
 - The game's own map picture of the area the hero is in (the same picture its minimap and area map use), with the game's own
   arrow where he stands, pointing the way he faces, and the name the game writes on
@@ -46,6 +46,12 @@ Five pages, Map, Party, Items, Recipes and Quests, with their names at the foot 
   those finished; the story's present hint stands first among those under way. A tap shows what the game says of a quest at that point, its
   reward and where it was given. "Show on the map" opens that place's map with the one who gave it pointed out, whether or not the
   Quests switch is on. Quests that cannot be had yet are not shown.
+- The Battle page opens by itself when a fight begins, and gives way to the page before it when the fight is over. It shows whose turn it
+  is and who comes next, the monsters with their statuses, and the party's HP, MP and statuses, larger the fewer they are. A tap on a monster shows
+  what it is weak to and resists, what it may drop, and the experience and gold it is worth; another tap puts that away. The Options button has four switches, all
+  off at first: Monsters' HP; Monster details, which keeps those of one monster open; Details of new monsters (else those of a kind the party has not beaten
+  yet stay hidden); and Pep gauge, a bar for each of the party with the points the game counts towards pepping up. The game's sign beside it lights up once it can
+  happen at any turn. After the fight: experience, gold, items and new levels.
 - The lists, the pages and the card are drawn with the game's own menu window, icons and font.
 - When he walks into another area, that area's picture. Pinch to zoom, drag to move.
 - Before a save is loaded the page is empty; on loading screens the last picture stays up.
@@ -69,7 +75,8 @@ It only reads the game. Nothing is written to it or to your save.
   width, and which picture and camera each area row uses, are pinned too (280 cameras, 562 rows). 104 rows the first version
   had no camera for (the whole of one city among them) now have theirs, so the arrow shows there as well.
 - **The parchment** (`dq11_ink.cpp`). Every page is painted on the same sheet. The module works the bare sheet out
-  from nine small pages, once, then blackens what matches it by colour and by difference. World maps are left alone.
+  from nine small pages, once, then keeps what is bluer, greener or clearly lighter than the sheet, the shade around it
+  and what it encloses, and blackens the rest. World maps are left alone.
 - **The pickups** (`dq11_pickups.inc`: kind, place, amounts and item numbers) were read from the levels and the item
   tables: 1211 on 183 pictures. Chests and pots name their page; for the others the level's floor volumes do, or, outside those, the
   picture that draws the spot as lit ground (each darkens the other floors), then the nearest volume or named pickup. Of 235 pickups with a named page and
@@ -105,9 +112,16 @@ It only reads the game. Nothing is written to it or to your save.
 - **The recipes and the medals** (`dq11_recipes.cpp`) are read once a second while their page is open: the recipes known from the game
   instance's recipe book manager, the medals handed in from its medal manager, and what each recipe takes and each reward needs from the game's
   own tables in memory. The game keeps the rows of those tables packed until it needs one, so both forms are read. No recipe is in this package.
+- **The fight** (`dq11_battle.cpp`) is read seven times a second while there is one, from the battle manager among the actors of the hero's own
+  level: who takes part, the order of the turns, HP, statuses, how much of each element a monster takes, and what the fight brought. How many of a
+  kind were beaten is the save's own count. The pep points are the game's own hidden ones, 0 to 100, kept from fight to fight; by its settings there is no chance below 50, 30% a turn
+  from 50, 50% from 80, and at 100 it is certain. What each kind may drop (`dq11_battle.inc`: item and monster ids) comes from the game's monster tables.
 - **The look of the game's menus** (`dq11_ui.inc`: numbers and ids). The window, the icons, the item pictures (BC7), the English
   font (drawn into an atlas by `dq11_font.cpp`) and the names of the parts are pinned and checked the same way. Nothing of them
-  is in this package. If the font cannot be read, the runtime's built-in one is used.
+  is in this package. The runtime enlarges letters by repeating their pixels, so the atlas has a set of letters for each size the
+  pages use, and every text is shown at the one scale that is not enlarged (`Sized()`; `gen_manifest.py` does it to the pages' own
+  words and writes `dq11_sizes.inc`, the module's texts and their sizes).
+  If the font cannot be read, the runtime's built-in one is used, and it has only the letters of that one scale.
 - **Frame rate.** The map area names a picture of its own (one dark pixel) so the page is not taken for an
   animated one, and the arrow changes at most 4 times a second, once the hero has moved 2 units on the map
   or turned 4°.
@@ -136,6 +150,8 @@ On the same device, 25 December 2026, in Cobblestone and Cobblestone Tor:
 - The places against the levels the game had loaded in Cobblestone: its church and its item shop, and no others.
 - Two open quests in Heliodor against the dots on the game's own minimap, one of them turning into the scroll once accepted, and the story goal: its hint and its sign on the way out to
   the castle, which moved on with the story.
+- The Battle page opening and closing by itself, also in a fight after moving to another area, and with a guest beside the hero.
+- The map with whole floors and corridors after the parchment is taken out.
 - The list of places, the Party page for the hero alone, the Items page's list, names and descriptions, and the Quests page.
 
 ## Not checked yet
@@ -145,6 +161,8 @@ On the same device, 25 December 2026, in Cobblestone and Cobblestone Tor:
 - On the Items page: recipe books, and what members other than the hero carry.
 - The Recipes page on the device with recipes in it: none is learned at this point of act 1. The game's table was read from a copy of the running game's
   memory, with a made-up list of what is learned. The mini medals were not seen in the game yet either.
+- On the Battle page: the pep points were read
+  from the running game once, not yet followed up to pepping up, nor was anyone seen pepped up. More than one companion, bosses, monsters called in during a fight, and fleeing were not seen.
 - Most quests: act 1 has few yet. The module was run on a computer with made-up progress, all 60 at each of their four stages.
 - The world map and its Zoom points, on the device. Quests ready to hand in (state 9) were not seen yet.
 - The marks on a map the hero is not on are worked out, not seen: a few may belong to another step of the story.
