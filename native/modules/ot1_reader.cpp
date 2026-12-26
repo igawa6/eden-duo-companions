@@ -61,6 +61,7 @@ bool NoCase::operator()(const std::string& a, const std::string& b) const {
     return std::lexicographical_compare(a.begin(), a.end(), b.begin(), b.end(), [](unsigned char x, unsigned char y) { return std::tolower(x) < std::tolower(y); });
 }
 
+const char* const kBattleMenus[3] = {"CommandMainMenu", "CommandSecondMenu", "CommandThirdMenu"};
 const char* const kSlotNames[kSlots] = {"Sword", "Lance", "Dagger", "Axe", "Bow", "Rod", "Shield", "Head", "Body", "Accessory_00", "Accessory_01"};
 const char* const kStatNames[kStats] = {"HP", "MP", "BP", "SP", "ATK", "DEF", "MATK", "MDEF", "ACC", "EVA", "CON", "AGI"};
 
@@ -177,6 +178,13 @@ bool Engine::Alive(const Object& o) const {
     ObjectHeader h{};
     return o.addr && g.Read(o.addr, &h, sizeof h) && h.cls == o.cls && h.index == o.index &&
            g.Get<uint64_t>(g.Get<uint64_t>(objects_ + kArrayItems) + kItemSize * o.index) == o.addr;
+}
+
+Object Engine::At(uint64_t addr) const {
+    ObjectHeader h{};
+    if (!addr || !g.Read(addr, &h, sizeof h)) return {};
+    const Object o{addr, h.cls, uint32_t(h.index)};
+    return Alive(o) ? o : Object{};
 }
 
 Object Engine::Function(uint64_t cls, const std::string& name) {
@@ -304,14 +312,18 @@ std::vector<uint8_t> View::Bytes(const char* name, int max) const {
     return bytes;
 }
 
-std::vector<View> View::Objects(const char* name, int max) const {
+std::vector<uint64_t> View::Pointers(const char* name, int max) const {
     const Field* f = Find(name);
     const int n = std::min(Count(name), max);
     if (n <= 0 || f->item != 8 || f->inner) return {};
     std::vector<uint64_t> pointers(size_t(n), 0);
     if (!e_->g.Read(e_->g.Get<uint64_t>(addr_ + f->offset), pointers.data(), pointers.size() * 8)) return {};
+    return pointers;
+}
+
+std::vector<View> View::Objects(const char* name, int max) const {
     std::vector<View> views;
-    for (uint64_t p : pointers) {
+    for (uint64_t p : Pointers(name, max)) {
         ObjectHeader h{};
         if (p && e_->g.Read(p, &h, sizeof h) && h.cls && e_->Alive({p, h.cls, h.index}))
             views.emplace_back(*e_, p, h.cls);
@@ -435,13 +447,17 @@ uint64_t GameState::Hash() const {
     if (battle.Active()) {
         mix(battle.manager), mix(battle.flow), mix(battle.turn), mix(battle.active_actor);
         mix(battle.menu_step), mix(battle.boost), mix(battle.target);
-        mix(battle.menu_count), mix(battle.cursor);
-        for (const auto& command : battle.choices) {
-            mix(command.enabled), mix(command.label.size());
-            for (char ch : command.label) mix(ch);
-            for (char ch : command.ability) mix(ch);
-            for (char ch : command.detail) mix(ch);
-        }
+        mix(battle.menu_list), mix(battle.menu_count), mix(battle.cursor), mix(battle.first), mix(battle.most_boost), mix(battle.weapon), mix(battle.single), mix(battle.aim), mix(battle.answer);
+        const auto command = [&](const Command& entry) {
+            mix(entry.enabled), mix(entry.type), mix(entry.label.size()), mix(entry.option.size());
+            for (const auto* text : {&entry.label, &entry.ability, &entry.detail, &entry.option})
+                for (char ch : *text) mix(ch);
+        };
+        for (const auto& entry : battle.choices) command(entry);
+        command(battle.chosen);
+        for (char ch : battle.menu_name) mix(ch);
+        for (int weapon : battle.weapons) mix(weapon);
+        for (uint64_t actor : battle.targets) mix(actor);
         for (const auto* group : {&battle.enemies, &battle.players}) {
             mix(group->size());
             for (const auto& u : *group) {
@@ -515,54 +531,74 @@ BattleUnit ReadUnit(const View& actor, const View& save, bool enemy) {
     }
     for (const View& effect : actor.MapValues("CharacterDisease")) {
         if (effect.Has("Enable") && !effect.Bool("Enable")) continue;
-        const auto label = effect.Name("DiseaseLabel");
-        if (label.empty() || label == "None" || label == "ANALYZE" || label == "BREAK_DOWN") continue;
+        auto label = effect.Name("DiseaseLabel");
+        for (char& c : label) c = char(std::toupper(static_cast<unsigned char>(c)));  // (NoCase)
+        if (label.empty() || label == "NONE" || label == "ANALYZE" || label == "BREAK_DOWN") continue;
         const int turns = effect.Struct("DiseaseData").Bool("EnableTurnCount") ? effect.Int("Counter") : 0;
         u.ailments.push_back({label, turns});
     }
     return u;
 }
 
-void ReadCommand(const View& manager, BattleState& battle) {
-    // BattleManagerBP.PlayerTurn opens the command actor only while awaiting input.
-    if (battle.flow != 5) return;
+void ReadCommand(const View& manager, BattleState& battle, const MenuPage& turned) {
+    // BattleManagerBP.PlayerTurn opens the command actor only while awaiting input; a tutorial takes the buttons from it.
+    if (battle.flow != 5 || manager.Bool("IsTutorial")) return;
     const View menu = manager.Object("CommandMenuActor");
     if (!menu.Bool("OpenFlag")) return;
     const int step = menu.Int("Step", -1);
     if (step < 0 || step > 4) return;
     battle.menu_step = step;
     battle.boost = std::clamp(menu.Int("BoostLevel"), 0, 3);
+    const View player = menu.Object("PlayerHandle");
+    battle.most_boost = std::clamp(player.Int("BoostPoint"), 0, 3);
     if (step == 3) {
-        const View target = menu.Object("TargetSelect");
-        if (target.Bool("TargetSingle"))
-            battle.target = target.ObjectAt("TargetCharacter", target.Int("TargetIndex", -1));
+        const View target = menu.Object("TargetSelect"), ability = menu.Struct("SelectCommand");
+        battle.single = target.Bool("TargetSingle");
+        battle.targets = target.Pointers("TargetCharacter", 16);
+        const int aim = target.Int("TargetIndex", -1);
+        if (battle.single && aim >= 0 && aim < int(battle.targets.size())) battle.aim = aim, battle.target = battle.targets[size_t(aim)];
+        battle.chosen.label = ability.Name("DisplayName"), battle.chosen.detail = ability.Name("Detail");
+        battle.chosen.ability = battle.chosen.option = menu.Name("SelectActionLabel");
+        battle.chosen.type = menu.Int("SelectCommandType");
         return;
     }
-    if (step == 4) return;  // confirmation dialog
+    if (step == 4) {
+        battle.answer = menu.Object("CommonDialog").Int("FocusIndex", -1);
+        return;
+    }
     // GetSelectCommandMenuItem indexes through the visible list, skipping hidden rows.
-    static constexpr const char* menus[] = {"CommandMainMenu", "CommandSecondMenu", "CommandThirdMenu"};
-    const View list = menu.Object(menus[step]);
+    const View list = menu.Object(kBattleMenus[step]);
     const int index = list.Int("MenuIndex", -1);
     const int count = list.Count("ActiveIndexList");
     if (index < 0 || index >= count || count > 1024) return;
-    const int first = index / kCommandRows * kCommandRows;
+    int page = index / kCommandRows;
+    if (turned.list == list.addr() && turned.cursor == index && turned.boost == battle.boost && turned.page * kCommandRows < count) page = std::max(0, turned.page);
+    const int first = page * kCommandRows;
     const auto visible = list.Ints("ActiveIndexList", std::min(count, first + kCommandRows));
-    if (index >= int(visible.size())) return;
+    if (first >= int(visible.size())) return;
     battle.menu_list = list.addr();
+    battle.menu_name = step ? list.Name("SubMenuName") : "";
     battle.menu_count = count;
     battle.cursor = index;
+    battle.first = first;
     static constexpr const char* levels[] = {"NoBoost", "BoostLv1", "BoostLv2", "BoostLv3"};
     for (int i = first; i < int(visible.size()); ++i) {
         const View entry = list.Item("CommandMenuItem", visible[i]);
         const View set = entry.Struct("CommandSet");
         auto ability = set.Name(levels[battle.boost]);
         if (ability.empty() || ability == "None") ability = set.Name("NoBoost");
-        battle.choices.push_back({entry.Name("DisplayName"), std::move(ability), entry.Name("DetailText"),
+        battle.choices.push_back({entry.Name("DisplayName"), std::move(ability), entry.Name("DetailText"), entry.Name("Option"), entry.Int("Type"), entry.Bool("NormalAttack"),
                                   entry.Bool("Enable") && !entry.Bool("CommandDisable")});
+        if (step == 0 && battle.choices.back().attack && battle.choices.back().enabled) battle.attack = i;
+    }
+    if (step == 0) {
+        for (uint8_t kind : player.Bytes("EquipmentWeapon", kWeapons)) battle.weapons.push_back(kind);
+        battle.weapon = player.Int("MainWeaponIndex", -1);
+        if (battle.weapon >= int(battle.weapons.size())) battle.weapon = -1;
     }
 }
 
-BattleState ReadBattle(const View& manager, const View& save) {
+BattleState ReadBattle(const View& manager, const View& save, const MenuPage& turned) {
     BattleState battle;
     if (!InBattle(manager)) return {};
     for (const View& actor : manager.Objects("BattlePlayer", 4)) {
@@ -579,7 +615,7 @@ BattleState ReadBattle(const View& manager, const View& save) {
     battle.active_actor = manager.Pointer("ActiveCharacter");
     battle.flow = manager.Int("CurrentFlow");
     battle.turn = manager.Int("BattleTurnCounter");
-    ReadCommand(manager, battle);
+    ReadCommand(manager, battle, turned);
     const View order = manager.Object("BattleActionOrder");
     for (const View& actor : order.Objects("ActionOrder", 32))
         if (battle.Find(actor.addr())) battle.order.push_back(actor.addr());
@@ -661,7 +697,7 @@ void Reader::Update(const EdenDsmodHostApi* host, GameState& out) {
             s.members.push_back(std::move(p));
         }
         if (battle && s.on_map)
-            s.battle = ReadBattle(View(e_, battle.addr, battle.cls), save);
+            s.battle = ReadBattle(View(e_, battle.addr, battle.cls), save, menu_page);
     }
     out = std::move(s);
 }

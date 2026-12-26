@@ -24,20 +24,6 @@
   "ot1.reveal",
   "ot1.meet"
  ],
- "enforce_gate": {
-  "point": "ot1.move",
-  "max": 1
- },
- "enforce": [
-  {
-   "action": "move_up",
-   "every_ms": 0
-  },
-  {
-   "action": "move_down",
-   "every_ms": 0
-  }
- ],
  "actions": {
   "tab0": {
    "kind": "module",
@@ -983,67 +969,120 @@
    "action": "choose",
    "argument": 7
   },
-  "command_DUp": {
-   "kind": "button",
-   "button": "DUp",
-   "frames": 4,
-   "enabled_bind": "ot1.commands"
+  "choice8": {
+   "kind": "module",
+   "action": "choose",
+   "argument": 8
   },
-  "command_DDown": {
-   "kind": "button",
-   "button": "DDown",
-   "frames": 4,
-   "enabled_bind": "ot1.commands"
+  "boost_less": {
+   "kind": "module",
+   "action": "boost",
+   "argument": -1
   },
-  "command_DLeft": {
-   "kind": "button",
-   "button": "DLeft",
-   "frames": 4,
-   "enabled_bind": "ot1.commands"
+  "boost_more": {
+   "kind": "module",
+   "action": "boost",
+   "argument": 1
   },
-  "command_DRight": {
-   "kind": "button",
-   "button": "DRight",
-   "frames": 4,
-   "enabled_bind": "ot1.commands"
+  "weapon0": {
+   "kind": "module",
+   "action": "weapon",
+   "argument": 0
   },
-  "command_L": {
-   "kind": "button",
-   "button": "L",
-   "frames": 4,
-   "enabled_bind": "ot1.commands"
+  "weapon1": {
+   "kind": "module",
+   "action": "weapon",
+   "argument": 1
   },
-  "command_R": {
-   "kind": "button",
-   "button": "R",
-   "frames": 4,
-   "enabled_bind": "ot1.commands"
+  "weapon2": {
+   "kind": "module",
+   "action": "weapon",
+   "argument": 2
   },
-  "command_B": {
-   "kind": "button",
-   "button": "B",
-   "frames": 4,
-   "enabled_bind": "ot1.commands"
+  "weapon3": {
+   "kind": "module",
+   "action": "weapon",
+   "argument": 3
   },
-  "command_A": {
-   "kind": "button",
-   "button": "A",
-   "frames": 4,
-   "enabled_bind": "ot1.commands"
+  "weapon4": {
+   "kind": "module",
+   "action": "weapon",
+   "argument": 4
   },
-  "move_up": {
-   "kind": "button",
-   "button": "DUp",
-   "frames": 4,
-   "enabled_bind": "ot1.up",
-   "haptic": "off"
+  "weapon5": {
+   "kind": "module",
+   "action": "weapon",
+   "argument": 5
   },
-  "move_down": {
-   "kind": "button",
-   "button": "DDown",
-   "frames": 4,
-   "enabled_bind": "ot1.down",
-   "haptic": "off"
+  "menu_previous": {
+   "kind": "module",
+   "action": "menu_page",
+   "argument": -1
+  },
+  "menu_next": {
+   "kind": "module",
+   "action": "menu_page",
+   "argument": 1
+  },
+  "back": {
+   "kind": "module",
+   "action": "back",
+   "argument": 0
+  },
+  "foe0": {
+   "kind": "module",
+   "action": "foe",
+   "argument": 0
+  },
+  "ally0": {
+   "kind": "module",
+   "action": "ally",
+   "argument": 0
+  },
+  "foe1": {
+   "kind": "module",
+   "action": "foe",
+   "argument": 1
+  },
+  "ally1": {
+   "kind": "module",
+   "action": "ally",
+   "argument": 1
+  },
+  "foe2": {
+   "kind": "module",
+   "action": "foe",
+   "argument": 2
+  },
+  "ally2": {
+   "kind": "module",
+   "action": "ally",
+   "argument": 2
+  },
+  "foe3": {
+   "kind": "module",
+   "action": "foe",
+   "argument": 3
+  },
+  "ally3": {
+   "kind": "module",
+   "action": "ally",
+   "argument": 3
+  },
+  "confirm": {
+   "kind": "module",
+   "action": "confirm",
+   "argument": 0
+  },
+  "answer_yes": {
+   "kind": "module",
+   "action": "answer",
+   "argument": 0
+  },
+  "answer_no": {
+   "kind": "module",
+   "action": "answer",
+   "argument": 1
   }
  },
  "map": {
@@ -4690,12 +4729,12 @@
      "type": "rect",
      "rect": [
       32,
-      510,
-      372,
-      72
+      512,
+      384,
+      76
      ],
      "color": "#00000000",
-     "need_bind": "ot1.commands",
+     "need_bind": "ot1.many",
      "on_tap": "choice0",
      "input_block": true,
      "haptic": "light"
@@ -4703,13 +4742,13 @@
     {
      "type": "rect",
      "rect": [
-      32,
-      590,
-      372,
-      72
+      428,
+      512,
+      384,
+      76
      ],
      "color": "#00000000",
-     "need_bind": "ot1.commands",
+     "need_bind": "ot1.many",
      "on_tap": "choice1",
      "input_block": true,
      "haptic": "light"
@@ -4717,13 +4756,13 @@
     {
      "type": "rect",
      "rect": [
-      32,
-      670,
-      372,
-      72
+      824,
+      512,
+      384,
+      76
      ],
      "color": "#00000000",
-     "need_bind": "ot1.commands",
+     "need_bind": "ot1.many",
      "on_tap": "choice2",
      "input_block": true,
      "haptic": "light"
@@ -4732,12 +4771,12 @@
      "type": "rect",
      "rect": [
       32,
-      750,
-      372,
-      72
+      596,
+      384,
+      76
      ],
      "color": "#00000000",
-     "need_bind": "ot1.commands",
+     "need_bind": "ot1.many",
      "on_tap": "choice3",
      "input_block": true,
      "haptic": "light"
@@ -4745,13 +4784,13 @@
     {
      "type": "rect",
      "rect": [
-      416,
-      510,
-      372,
-      72
+      428,
+      596,
+      384,
+      76
      ],
      "color": "#00000000",
-     "need_bind": "ot1.commands",
+     "need_bind": "ot1.many",
      "on_tap": "choice4",
      "input_block": true,
      "haptic": "light"
@@ -4759,13 +4798,13 @@
     {
      "type": "rect",
      "rect": [
-      416,
-      590,
-      372,
-      72
+      824,
+      596,
+      384,
+      76
      ],
      "color": "#00000000",
-     "need_bind": "ot1.commands",
+     "need_bind": "ot1.many",
      "on_tap": "choice5",
      "input_block": true,
      "haptic": "light"
@@ -4773,13 +4812,13 @@
     {
      "type": "rect",
      "rect": [
-      416,
-      670,
-      372,
-      72
+      32,
+      680,
+      384,
+      76
      ],
      "color": "#00000000",
-     "need_bind": "ot1.commands",
+     "need_bind": "ot1.many",
      "on_tap": "choice6",
      "input_block": true,
      "haptic": "light"
@@ -4787,13 +4826,13 @@
     {
      "type": "rect",
      "rect": [
-      416,
-      750,
-      372,
-      72
+      428,
+      680,
+      384,
+      76
      ],
      "color": "#00000000",
-     "need_bind": "ot1.commands",
+     "need_bind": "ot1.many",
      "on_tap": "choice7",
      "input_block": true,
      "haptic": "light"
@@ -4801,112 +4840,574 @@
     {
      "type": "rect",
      "rect": [
-      832,
-      590,
-      88,
-      72
+      824,
+      680,
+      384,
+      76
      ],
      "color": "#00000000",
-     "need_bind": "ot1.commands",
-     "on_tap": "command_DUp",
+     "need_bind": "ot1.many",
+     "on_tap": "choice8",
      "input_block": true,
      "haptic": "light"
     },
     {
      "type": "rect",
      "rect": [
-      928,
-      590,
-      88,
-      72
+      32,
+      512,
+      384,
+      118
      ],
      "color": "#00000000",
-     "need_bind": "ot1.commands",
-     "on_tap": "command_DDown",
+     "need_bind": "ot1.few",
+     "on_tap": "choice0",
      "input_block": true,
      "haptic": "light"
     },
     {
      "type": "rect",
      "rect": [
-      1024,
-      590,
-      88,
-      72
+      428,
+      512,
+      384,
+      118
      ],
      "color": "#00000000",
-     "need_bind": "ot1.commands",
-     "on_tap": "command_DLeft",
+     "need_bind": "ot1.few",
+     "on_tap": "choice1",
      "input_block": true,
      "haptic": "light"
     },
     {
      "type": "rect",
      "rect": [
-      1120,
-      590,
-      88,
-      72
+      824,
+      512,
+      384,
+      118
      ],
      "color": "#00000000",
-     "need_bind": "ot1.commands",
-     "on_tap": "command_DRight",
+     "need_bind": "ot1.few",
+     "on_tap": "choice2",
      "input_block": true,
      "haptic": "light"
     },
     {
      "type": "rect",
      "rect": [
-      832,
-      510,
-      184,
-      72
+      32,
+      638,
+      384,
+      118
      ],
      "color": "#00000000",
-     "need_bind": "ot1.commands",
-     "on_tap": "command_L",
+     "need_bind": "ot1.few",
+     "on_tap": "choice3",
      "input_block": true,
      "haptic": "light"
     },
     {
      "type": "rect",
      "rect": [
-      1024,
-      510,
-      184,
-      72
+      428,
+      638,
+      384,
+      118
      ],
      "color": "#00000000",
-     "need_bind": "ot1.commands",
-     "on_tap": "command_R",
+     "need_bind": "ot1.few",
+     "on_tap": "choice4",
      "input_block": true,
      "haptic": "light"
     },
     {
      "type": "rect",
      "rect": [
-      832,
-      670,
+      824,
+      638,
+      384,
+      118
+     ],
+     "color": "#00000000",
+     "need_bind": "ot1.few",
+     "on_tap": "choice5",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      122,
+      762,
+      112,
+      80
+     ],
+     "color": "#00000000",
+     "need_bind": "ot1.commands",
+     "on_tap": "boost_less",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      384,
+      762,
+      112,
+      80
+     ],
+     "color": "#00000000",
+     "need_bind": "ot1.commands",
+     "on_tap": "boost_more",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      664,
+      762,
+      84,
+      80
+     ],
+     "color": "#00000000",
+     "need_bind": "ot1.weapons",
+     "on_tap": "weapon0",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      756,
+      762,
+      84,
+      80
+     ],
+     "color": "#00000000",
+     "need_bind": "ot1.weapons",
+     "on_tap": "weapon1",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      848,
+      762,
+      84,
+      80
+     ],
+     "color": "#00000000",
+     "need_bind": "ot1.weapons",
+     "on_tap": "weapon2",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      940,
+      762,
+      84,
+      80
+     ],
+     "color": "#00000000",
+     "need_bind": "ot1.weapons",
+     "on_tap": "weapon3",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1032,
+      762,
+      84,
+      80
+     ],
+     "color": "#00000000",
+     "need_bind": "ot1.weapons",
+     "on_tap": "weapon4",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1124,
+      762,
+      84,
+      80
+     ],
+     "color": "#00000000",
+     "need_bind": "ot1.weapons",
+     "on_tap": "weapon5",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      752,
+      762,
+      168,
+      80
+     ],
+     "color": "#00000000",
+     "need_bind": "ot1.menu_pages",
+     "on_tap": "menu_previous",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1040,
+      762,
+      168,
+      80
+     ],
+     "color": "#00000000",
+     "need_bind": "ot1.menu_pages",
+     "on_tap": "menu_next",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1016,
+      438,
+      204,
+      72
+     ],
+     "color": "#00000000",
+     "need_bind": "ot1.back",
+     "on_tap": "back",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      16,
+      66,
+      1208,
+      286
+     ],
+     "color": "#00000000",
+     "need_bind": "ot1.foes1",
+     "on_tap": "foe0",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      16,
+      858,
+      1208,
+      208
+     ],
+     "color": "#00000000",
+     "need_bind": "ot1.allies1",
+     "on_tap": "ally0",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      16,
+      66,
+      598,
+      286
+     ],
+     "color": "#00000000",
+     "need_bind": "ot1.foes2",
+     "on_tap": "foe0",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      16,
+      858,
+      598,
+      208
+     ],
+     "color": "#00000000",
+     "need_bind": "ot1.allies2",
+     "on_tap": "ally0",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      626,
+      66,
+      598,
+      286
+     ],
+     "color": "#00000000",
+     "need_bind": "ot1.foes2",
+     "on_tap": "foe1",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      626,
+      858,
+      598,
+      208
+     ],
+     "color": "#00000000",
+     "need_bind": "ot1.allies2",
+     "on_tap": "ally1",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      16,
+      66,
+      394,
+      286
+     ],
+     "color": "#00000000",
+     "need_bind": "ot1.foes3",
+     "on_tap": "foe0",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      16,
+      858,
+      394,
+      208
+     ],
+     "color": "#00000000",
+     "need_bind": "ot1.allies3",
+     "on_tap": "ally0",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      422,
+      66,
+      394,
+      286
+     ],
+     "color": "#00000000",
+     "need_bind": "ot1.foes3",
+     "on_tap": "foe1",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      422,
+      858,
+      394,
+      208
+     ],
+     "color": "#00000000",
+     "need_bind": "ot1.allies3",
+     "on_tap": "ally1",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      828,
+      66,
+      394,
+      286
+     ],
+     "color": "#00000000",
+     "need_bind": "ot1.foes3",
+     "on_tap": "foe2",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      828,
+      858,
+      394,
+      208
+     ],
+     "color": "#00000000",
+     "need_bind": "ot1.allies3",
+     "on_tap": "ally2",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      16,
+      66,
+      293,
+      286
+     ],
+     "color": "#00000000",
+     "need_bind": "ot1.foes4",
+     "on_tap": "foe0",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      16,
+      858,
+      293,
+      208
+     ],
+     "color": "#00000000",
+     "need_bind": "ot1.allies4",
+     "on_tap": "ally0",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      321,
+      66,
+      293,
+      286
+     ],
+     "color": "#00000000",
+     "need_bind": "ot1.foes4",
+     "on_tap": "foe1",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      321,
+      858,
+      293,
+      208
+     ],
+     "color": "#00000000",
+     "need_bind": "ot1.allies4",
+     "on_tap": "ally1",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      626,
+      66,
+      293,
+      286
+     ],
+     "color": "#00000000",
+     "need_bind": "ot1.foes4",
+     "on_tap": "foe2",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      626,
+      858,
+      293,
+      208
+     ],
+     "color": "#00000000",
+     "need_bind": "ot1.allies4",
+     "on_tap": "ally2",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      931,
+      66,
+      293,
+      286
+     ],
+     "color": "#00000000",
+     "need_bind": "ot1.foes4",
+     "on_tap": "foe3",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      931,
+      858,
+      293,
+      208
+     ],
+     "color": "#00000000",
+     "need_bind": "ot1.allies4",
+     "on_tap": "ally3",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      800,
+      736,
+      408,
+      102
+     ],
+     "color": "#00000000",
+     "need_bind": "ot1.aiming",
+     "on_tap": "confirm",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      232,
+      656,
       376,
-      72
+      104
      ],
      "color": "#00000000",
-     "need_bind": "ot1.commands",
-     "on_tap": "command_B",
+     "need_bind": "ot1.asking",
+     "on_tap": "answer_yes",
      "input_block": true,
      "haptic": "light"
     },
     {
      "type": "rect",
      "rect": [
-      832,
-      750,
+      632,
+      656,
       376,
-      72
+      104
      ],
      "color": "#00000000",
-     "need_bind": "ot1.commands",
-     "on_tap": "command_A",
+     "need_bind": "ot1.asking",
+     "on_tap": "answer_no",
      "input_block": true,
      "haptic": "light"
     }

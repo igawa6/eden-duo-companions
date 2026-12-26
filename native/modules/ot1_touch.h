@@ -86,4 +86,20 @@ struct GearChange {
 };
 bool BuildGearChange(Reader& reader, const GearChange& change, Steps& out);
 
+// One thing done in the game's own battle menu. The cursor goes there in one go; what it then does is the menu's.
+struct BattleAct {
+    enum Kind {
+        kChoose,   // the entry `to` of the menu that is open
+        kBoost,    // to the level `to`
+        kWeapon,   // attack with the weapon `to`, by BattleState::weapons
+        kAim,      // at the target `to`, by BattleState::targets
+        kConfirm,  // the target, `to` as it is aimed: -1 for all
+        kBack,
+        kAnswer    // 0 yes, 1 no
+    } kind = kChoose;
+    int to = 0;
+};
+// `now` is the battle as it was just read.
+bool BuildBattleAct(Reader& reader, const BattleState& now, const BattleAct& act, Steps& out);
+
 } // namespace ot1

@@ -16,6 +16,11 @@
 
 namespace ot1 {
 
+// Rows and texts by name, whatever the case: the names come from the files and from the running game, which may spell one differently.
+struct NameHash { size_t operator()(const std::string& s) const; };
+struct NameSame { bool operator()(const std::string& a, const std::string& b) const; };
+template <class T> using ByName = std::unordered_map<std::string, T, NameHash, NameSame>;
+
 using ffr::Image;
 // read(path, offset, out, size) -> bytes read; out == nullptr -> file size (EdenDsmodHostApi::read_romfs)
 using RomRead = std::function<size_t(const char*, uint64_t, void*, size_t)>;
@@ -61,7 +66,7 @@ public:
     // The objects of these classes in a package.
     bool ReadObjects(const std::string& path, const std::vector<std::string>& classes, std::vector<PackageObject>& out) const;
     // GameText<LANG>: label -> text
-    bool ReadTexts(const std::string& path, std::unordered_map<std::string, std::string>& out) const;
+    bool ReadTexts(const std::string& path, ByName<std::string>& out) const;
 
 private:
     struct Entry {

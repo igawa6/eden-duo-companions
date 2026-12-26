@@ -3,7 +3,7 @@
 
 #include <algorithm>
 #include <atomic>
-
+#include <cstdlib>
 #include <cstring>
 
 namespace ot1 {
@@ -19,17 +19,20 @@ constexpr uint64_t kPatience = 1500;  // ms
 // What a step is made from: finds the function by name and puts the parameters where its own description says they are.
 class Call {
 public:
-    Call(Reader& r, Known who, const char* function) {
-        s_.object = r.Of(who);
-        s_.function = r.engine().Function(s_.object.cls, function);
-        layout_ = s_.function ? &r.engine().Of(s_.function.addr) : nullptr;
-        const uint32_t size = s_.function ? r.engine().ParamsSize(s_.function) : 0;
-        ok_ = s_.object && layout_ && size > 0 && size <= 0x100;
-        if (ok_) s_.params.assign((size + 3) & ~3u, 0);
+    Call(Reader& r, Known who, const char* function) : Call(r, r.Of(who), function) {
+        ok_ = ok_ && !s_.params.empty();
         const Object level = r.Of(kLevelManager);  // any object of the world will do: the functions only ask it for the world
         if (Has("WorldContextObject")) Put("WorldContextObject", level.addr);
         else if (Has("__WorldContext")) Put("__WorldContext", level.addr);
         ok_ &= bool(level);
+    }
+    Call(Reader& r, const Object& who, const char* function) {
+        s_.object = who;
+        s_.function = r.engine().Function(s_.object.cls, function);
+        layout_ = s_.function ? &r.engine().Of(s_.function.addr) : nullptr;
+        const uint32_t size = s_.function ? r.engine().ParamsSize(s_.function) : 0;
+        ok_ = s_.object && layout_ && size <= 0x100;
+        if (ok_) s_.params.assign((size + 3) & ~3u, 0);
     }
     bool Has(const char* name) const { return Find(name) != nullptr; }
     template <class T> Call& Put(const char* name, T v, uint32_t inside = 0) {
@@ -134,6 +137,76 @@ bool BuildGearChange(Reader& r, const GearChange& change, Steps& out) {
     if (!view || view.Int("ItemID") != change.item) return false;
     return Call(r, kBag, "GetBackpackItemNum").Put("ItemLabel", item.name).Want("ItemNum", 0, "There are none left", true).Add(out) &&
            Call(r, kGearing, "EquipItem").Put("CharacterID", who).Put("EquipPart", part).Put("ItemLabel", item.name).Add(out);
+}
+
+// BattleCommandMenuActor's own scripts, as its buttons run them. Every list first asks whether the menu is still open and as it was
+// read; the deciding call is the button's event, which does nothing when a real button was pressed in the same frame.
+bool BuildBattleAct(Reader& r, const BattleState& b, const BattleAct& act, Steps& out) {
+    static constexpr const char *kTurn = "It is not your turn", *kNow = "Not possible right now";
+    out.clear();
+    Engine& e = r.engine();
+    const Object fight = r.Of(kBattleManager);
+    if (!b.CanCommand() || !fight || fight.addr != b.manager) return false;
+    const View menu = View(e, fight.addr, fight.cls).Object("CommandMenuActor");
+    const Object actor = e.At(menu.addr());
+    const auto on = [&](const View& who, const char* function) { return Call(r, e.At(who.addr()), function); };
+    const auto own = [&](const char* function) { return Call(r, actor, function); };
+    if (!own("IsClose").Want("Close", 0, kTurn).Add(out)) return false;
+    // The open menu's cursor to one of its entries.
+    const auto walk = [&](int to) {
+        const View list = menu.Object(kBattleMenus[b.menu_step]);
+        if (!b.Choosing() || list.addr() != b.menu_list || to < 0 || to >= b.menu_count || !on(list, "GetMenuIndex").Want("Index", uint32_t(b.cursor), kNow).Add(out)) return false;
+        if (to == b.cursor) return true;
+        return Call(r, e.At(list.ObjectAt("MenuItemList", list.Int("CursorIndex"))), "CommandOutFocus").Add(out) && on(list, "MoveMenuCursor").Put("Value", int32_t(to - b.cursor)).Add(out) &&
+               on(list, "UpdateMenuCursor").Add(out) && own("UpdateHelpWindow").Add(out) && own("UpdateActionOrderAnnounce").Add(out) &&
+               on(list, "GetMenuIndex").Want("Index", uint32_t(to), kNow).Add(out);
+    };
+    // The short way round a list that begins again after its end.
+    const auto turns = [](int from, int to, int size) { const int up = (to - from + size) % size; return up * 2 <= size ? up : up - size; };
+    switch (act.kind) {
+    case BattleAct::kChoose:
+        return walk(act.to) && own("OnMenuDecide").Add(out);
+    case BattleAct::kBoost: {
+        if (!b.Choosing() || act.to < 0 || act.to > 3 || act.to == b.boost || !own("GetBoostLevel").Want("BoostLevel", uint32_t(b.boost), kNow).Add(out)) return false;
+        for (int i = b.boost; i != act.to; i += act.to > b.boost ? 1 : -1)
+            if (!own("OnBoostChange").Put("add", uint8_t(act.to > b.boost)).Add(out)) return false;
+        return own("GetBoostLevel").Want("BoostLevel", uint32_t(act.to), "They cannot boost now").Add(out);
+    }
+    case BattleAct::kWeapon: {
+        const int size = int(b.weapons.size());
+        if (b.menu_step != 0 || b.weapon < 0 || act.to < 0 || act.to >= size || act.to == b.weapon || !walk(b.attack)) return false;
+        const int turn = turns(b.weapon, act.to, size);
+        const View player = menu.Object("PlayerHandle");
+        for (int i = 1; i <= std::abs(turn); ++i) {
+            Call change = on(player, "ChangeMainWeapon");
+            change.Put("Add", uint8_t(turn > 0));
+            if (i == std::abs(turn)) change.Want("WeaponIndex", uint32_t(act.to), kNow);
+            if (!change.Add(out)) return false;
+        }
+        for (const char* name : kBattleMenus)
+            if (!on(menu.Object(name), "ChangeAttributeIcon").Put("Index", int32_t(act.to)).Put("Instant", uint8_t(0)).Put("DirNext", uint8_t(turn > 0)).Add(out)) return false;
+        return true;
+    }
+    case BattleAct::kAim: case BattleAct::kConfirm: {
+        const View select = menu.Object("TargetSelect");
+        if (!b.Aiming() || !on(select, "GetSelectedIndex").Want("Index", uint32_t(b.single ? b.aim : -1), kNow).Add(out)) return false;
+        if (act.kind == BattleAct::kConfirm) return act.to == (b.single ? b.aim : -1) && own("OnMenuDecide").Add(out);
+        if (!b.single || b.aim < 0 || act.to < 0 || act.to >= int(b.targets.size()) || act.to == b.aim) return false;
+        const int turn = turns(b.aim, act.to, int(b.targets.size()));
+        for (int i = 0; i < std::abs(turn); ++i)
+            if (!on(select, turn > 0 ? "SelectNext" : "SelectPrev").Add(out)) return false;
+        return own("UpdateActionOrderAnnounce").Add(out) && on(select, "GetSelectedIndex").Want("Index", uint32_t(act.to), kNow).Add(out);
+    }
+    case BattleAct::kBack:
+        return b.menu_step >= 1 && b.menu_step <= 3 && own("OnMenuCancel").Add(out);
+    case BattleAct::kAnswer: {
+        const View dialog = menu.Object("CommonDialog");
+        if (b.menu_step != 4 || (act.to != 0 && act.to != 1) || !on(dialog, "GetSelectData").Want("IsSelected", 0, kNow).Add(out)) return false;
+        if (act.to != b.answer && !on(dialog, "CursorUp").Add(out)) return false;
+        return on(dialog, "GetSelectData").Want("FocusIndex", uint32_t(act.to), kNow).Add(out) && on(dialog, "DialogDecide").Add(out);
+    }
+    }
+    return false;
 }
 
 // ---- Helper ---------------------------------------------------------------------------------

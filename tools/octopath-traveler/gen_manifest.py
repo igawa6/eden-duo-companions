@@ -132,28 +132,31 @@ def main():
     # Enemy HP and weaknesses: hidden until the player asks, then kept between launches
     actions["reveal"] = {"kind": "flag", "flag": "ot1.reveal"}
     hit_area("reveal", [896, 0, 328, 64], "ot1.battle_controls")
-    for i in range(8):
-        tap(f"choice{i}", [32 + 384 * (i // 4), 510 + 80 * (i % 4), 372, 72],
-            "choose", i, "ot1.commands")
-    for button, x, y, width in (("DUp", 832, 590, 88), ("DDown", 928, 590, 88),
-                                ("DLeft", 1024, 590, 88), ("DRight", 1120, 590, 88),
-                                ("L", 832, 510, 184), ("R", 1024, 510, 184),
-                                ("B", 832, 670, 376), ("A", 832, 750, 376)):
-        key = f"command_{button}"
-        actions[key] = {"kind": "button", "button": button, "frames": 4, "enabled_bind": "ot1.commands"}
-        hit_area(key, [x, y, width, 72], "ot1.commands")
-    enforce = []
-    for direction in ("up", "down"):
-        key = f"move_{direction}"
-        actions[key] = {"kind": "button", "button": "D" + direction.title(), "frames": 4,
-                        "enabled_bind": f"ot1.{direction}", "haptic": "off"}
-        enforce.append({"action": key, "every_ms": 0})
+    # The battle menu (ot1_pages.h: kAct.., kStrip..): its entries, the boost, the weapons, and the pages of a long list
+    for i in range(9):
+        tap(f"choice{i}", [32 + 396 * (i % 3), 512 + 84 * (i // 3), 384, 76], "choose", i, "ot1.many")
+    for i in range(6):
+        tap(f"choice{i}", [32 + 396 * (i % 3), 512 + 126 * (i // 3), 384, 118], "choose", i, "ot1.few")
+    tap("boost_less", [122, 762, 112, 80], "boost", -1, "ot1.commands")
+    tap("boost_more", [384, 762, 112, 80], "boost", 1, "ot1.commands")
+    for i in range(6):
+        tap(f"weapon{i}", [664 + 92 * i, 762, 84, 80], "weapon", i, "ot1.weapons")
+    tap("menu_previous", [752, 762, 168, 80], "menu_page", -1, "ot1.menu_pages")
+    tap("menu_next", [1040, 762, 168, 80], "menu_page", 1, "ot1.menu_pages")
+    tap("back", [1016, 438, 204, 72], "back", 0, "ot1.back")
+    # While an action is aimed the cards themselves are tapped; their width goes by how many there are.
+    for n in range(1, 5):
+        for i in range(n):
+            tap(f"foe{i}", [16 + 1220 // n * i, 66, 1220 // n - 12, 286], "foe", i, f"ot1.foes{n}")
+            tap(f"ally{i}", [16 + 1220 // n * i, 858, 1220 // n - 12, 208], "ally", i, f"ot1.allies{n}")
+    tap("confirm", [800, 736, 408, 102], "confirm", 0, "ot1.aiming")
+    tap("answer_yes", [232, 656, 376, 104], "answer", 0, "ot1.asking")
+    tap("answer_no", [632, 656, 376, 104], "answer", 1, "ot1.asking")
     manifest = {
         "format": 1, "title_id": "010057D006492000", "name": "OCTOPATH TRAVELER", "min_runtime": 25, "requires_module": True,
         "canvas_w": W, "canvas_h": H, "background": "#FF000000", "nav": False,
         "flags": {"ot1.textured": 0, "ot1.contents": 0, "ot1.touch": 0, "ot1.gear_touch": 0, "ot1.reveal": 0, "ot1.meet": 0},
         "persist_flags": ["ot1.textured", "ot1.contents", "ot1.touch", "ot1.gear_touch", "ot1.reveal", "ot1.meet"],
-        "enforce_gate": {"point": "ot1.move", "max": 1}, "enforce": enforce,
         "actions": actions,
         "map": {"style": {"background": "#FF000000"},
                 "areas": {"land": {"min": [0, 0], "max": land, "clamp_view": True, "image": "module:ot1:land",

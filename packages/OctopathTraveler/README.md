@@ -75,9 +75,10 @@ Places you have not visited stay hidden, as on the game's own map, unless the st
 
 - The top row shows up to four enemies with HP, shields, break status and weaknesses. Tap **Next** or **Previous**
   for larger groups. The strip below shows this turn and the next.
-- In the middle, tap an action to move the game's cursor. Once it highlights, tap **Confirm** to select it.
-  Use the arrows to browse longer lists, change weapons or choose a target. Tap **Boost +** or **Boost −** to
-  adjust boost and **Back** to cancel.
+- In the middle are the actions. Tap one to choose it, as if you had picked it in the game's own menu. Actions that happen
+  at once, such as defending or fleeing, ask for a second tap.
+- Under them, tap **−** or **+** to **Boost** less or more, and pick which **Weapon** to attack with. Longer lists have **Previous** and **Next**.
+- To aim, tap the card of an enemy or a traveler. Tap it again, or tap **Confirm**, to go ahead. **Back** returns to the last menu.
 - The bottom row shows each traveler's HP, SP, BP and status effects.
 
 Enemy HP stays hidden until Analyze. Weaknesses appear as you discover them. Tap **Reveal HP & weaknesses**
@@ -88,15 +89,16 @@ The companion reads memory and loads art, fonts and names from your copy of the 
 ## Checked on the device
 
 AYN Thor, Peanuts Native 0.2.3, 26 December 2026, early in the first chapter with one traveler: Journey with its area view and the treasure finder,
-Party, Tales, Map, the battle screen opening by itself, the background and spoiler choices after a relaunch, healing with items by touch and
-changing gear by touch.
+Party, Tales, Map, the battle screen opening by itself, the background and spoiler choices after a relaunch, healing with items by touch,
+changing gear by touch, and in battle: attacking, boosting, changing the weapon, aiming at an
+enemy and fleeing by touch.
 
 ## Not checked yet
 
 - On the device: more than one traveler, a second job and its weapons, support skills, the tavern.
 - Side stories, finished chapters, traveling peddlers, a lost reputation, and the path actions of the other travelers.
 - Items that revive or that heal everyone.
-- The battle commands by touch (**Confirm**, **Back**, **Boost** and choosing a target).
+- In battle by touch: skills, items, aiming at a traveler, defending and **Back**.
 - The chance of success of a path action and the percentages on **Tales**, compared with the game's own.
 - Eden Duo itself, the Linux module and the CMake targets. Frame generation was off in every test of the touch actions.
 - Other languages: names and texts are always the English ones. Other game versions are refused by the build check.

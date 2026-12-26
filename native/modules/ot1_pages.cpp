@@ -1270,6 +1270,16 @@ Image EnemyFrame(const Image& sheet) {
         std::memcpy(&frame.rgba[size_t(y) * frame.w * 4], &sheet.rgba[(size_t(y + top) * sheet.w + left) * 4], frame.w * 4);
     return frame;
 }
+constexpr const char* kKindIcons[] = {"WeaponIcon_sword", "WeaponIcon_spear", "WeaponIcon_dagger", "WeaponIcon_ax", "WeaponIcon_arrow", "WeaponIcon_cane", "", "",
+    "AttributeIcon_FIre", "AttributeIcon_Ice", "AttributeIcon_Thunder", "AttributeIcon_Wind", "AttributeIcon_Light", "AttributeIcon_Dark"};
+std::string KindIcon(int kind) { return std::string("Battle/Texture/UiTX_Battle_") + kKindIcons[kind]; }
+// What a card is while an action is aimed; kNoAim at any other time.
+enum Aim { kNoAim, kCanAim, kAimedAt, kNotFor };
+int AimOf(const BattleState& b, uint64_t actor) {
+    if (!b.Aiming()) return kNoAim;
+    if (std::find(b.targets.begin(), b.targets.end(), actor) == b.targets.end()) return kNotFor;
+    return !b.single || actor == b.target ? kAimedAt : kCanAim;
+}
 } // namespace
 
 const Image& Painter::Portrait(const BattleUnit& unit) {
@@ -1323,7 +1333,7 @@ void Painter::TurnOrder(Canvas& c, const BattleState& battle, bool next) {
     if (order.size() > size_t(count)) Write(c, x + 575, 383, "+" + std::to_string(order.size() - count), 17, kGold, Align::Right);
 }
 
-void Painter::EnemyCard(Canvas& c, const BattleUnit& u, int x, int width, bool active, bool reveal) {
+void Painter::EnemyCard(Canvas& c, const BattleUnit& u, int x, int width, bool active, bool reveal, int aimed) {
     Window(c, x, 66, width, 286, .94f);
     if (active) Rule(c, x + 10, 70, width - 20, kBright);
     const bool wide = width > 500;
@@ -1356,27 +1366,31 @@ void Painter::EnemyCard(Canvas& c, const BattleUnit& u, int x, int width, bool a
     if (visible && u.max_hp > 0) Bar(c, start, 245, span, float(u.hp) / u.max_hp, kHpBar);
     else c.Fill(start, 245, span, 6, {77, 74, 68, 255});
 
-    static constexpr const char* icons[] = {"WeaponIcon_sword", "WeaponIcon_spear", "WeaponIcon_dagger",
-        "WeaponIcon_ax", "WeaponIcon_arrow", "WeaponIcon_cane", "", "", "AttributeIcon_FIre",
-        "AttributeIcon_Ice", "AttributeIcon_Thunder", "AttributeIcon_Wind", "AttributeIcon_Light", "AttributeIcon_Dark"};
     const int count = std::popcount(u.weaknesses);
     const int step = std::min(58, span / std::max(1, count)), size = step - 6;
     int slot = 0;
-    for (int i = 0; i < int(std::size(icons)); ++i) {
+    for (int i = 0; i < int(std::size(kKindIcons)); ++i) {
         const int bit = 1 << i;
         if (!(u.weaknesses & bit)) continue;
         const int pos = start + slot++ * step;
         const bool known = reveal || (u.discovered & bit);
         const bool locked = known && (u.locked & bit);
         c.Fill(pos, 265, size, size, {0, 0, 0, 200});
-        if (known) Icon(c, Art(std::string("Battle/Texture/UiTX_Battle_") + icons[i]), pos, 265, size, size, true, locked ? .45f : 1.f);
+        if (known) Icon(c, Art(KindIcon(i)), pos, 265, size, size, true, locked ? .45f : 1.f);
         else Write(c, pos + size / 2, 265 + size / 7, "?", size * .65f, kDim, Align::Center);
         c.Frame(pos, 265, size, size, 2, locked ? kRed : Rgba{75, 70, 62, 255});
         if (locked) Write(c, pos + size / 2, 318, "Locked", 15, kRed, Align::Center, size);
     }
+    Aimed(c, x, 66, width, 286, aimed);
 }
 
-void Painter::PlayerCard(Canvas& c, const BattleUnit& u, int x, int width, bool active) {
+void Painter::Aimed(Canvas& c, int x, int y, int w, int h, int aimed) {
+    if (aimed == kNotFor) c.Fill(x, y, w, h, {0, 0, 0, 150});
+    if (aimed == kCanAim) c.Frame(x, y, w, h, 2, kGold);
+    if (aimed == kAimedAt) c.Frame(x, y, w, h, 5, kBright);
+}
+
+void Painter::PlayerCard(Canvas& c, const BattleUnit& u, int x, int width, bool active, int aimed) {
     Window(c, x, 858, width, 208, .94f);
     if (active) {
         c.GradientH(x + 8, 866, width - 16, 192, {125, 87, 35, 67}, {125, 87, 35, 4});
@@ -1404,94 +1418,132 @@ void Painter::PlayerCard(Canvas& c, const BattleUnit& u, int x, int width, bool 
     }
     Write(c, wide ? name : x + 20, wide ? 982 : 1030, u.dead ? "Incapacitated" : Effects(u), 18,
           u.dead ? kRed : kCream, Align::Left, wide ? left - name - 12 : width - 40);
+    Aimed(c, x, 858, width, 208, aimed);
 }
 
-void Painter::Commands(Canvas& c, const BattleState& battle) {
-    const auto* actor = battle.Find(battle.active_actor);
-    const auto* target = battle.Find(battle.target);
-    if (!battle.CanCommand()) {
+std::string Painter::CommandName(const Command& choice) const {
+    if (const auto& name = data_.Text(choice.label); !name.empty()) return name;
+    if (const auto it = data_.ability_names.find(choice.ability); it != data_.ability_names.end()) return it->second;
+    const auto row = data_.item_rows.find(choice.option);
+    const Item* item = row == data_.item_rows.end() ? nullptr : data_.ItemOf(row->second);
+    return item && !item->name.empty() ? item->name : "Action";
+}
+std::string Painter::CommandDetail(const Command& choice) const {
+    std::string text;
+    if (const auto it = data_.ability_details.find(choice.ability); it != data_.ability_details.end()) text = it->second;
+    if (const auto row = data_.item_rows.find(choice.option); text.empty() && row != data_.item_rows.end())
+        if (const Item* item = data_.ItemOf(row->second)) text = item->detail;
+    if (text.empty()) text = data_.Text(choice.detail);
+    return text.find_first_of("<{[") == std::string::npos ? text : "";  // (made up by the game as it shows it)
+}
+
+void Painter::Choices(Canvas& c, const GameState& s, const BattleView& v) {
+    const auto& b = s.battle;
+    const bool large = b.Large();
+    const int h = large ? kActLargeH : kActH, middle = h / 2, size = large ? 33 : 28, picture = large ? 60 : 44;
+    for (int i = 0; i < std::min(kCommandRows, int(b.choices.size())); ++i) {
+        const Command& choice = b.choices[size_t(i)];
+        const int x = kActX + kActStepX * (i % 3), y = kActY + (large ? kActLargeStepY : kActStepY) * (i / 3), entry = b.first + i;
+        const bool armed = entry == v.armed, here = entry == b.cursor;
+        c.GradientH(x, y, kActW, h, armed ? Rgba{150, 106, 40, 245} : choice.enabled ? Rgba{56, 50, 41, 235} : Rgba{24, 23, 22, 225},
+                    armed ? Rgba{98, 70, 31, 245} : choice.enabled ? Rgba{31, 29, 26, 235} : Rgba{17, 17, 17, 225});
+        c.Frame(x, y, kActW, h, armed ? 3 : here ? 2 : 1, armed ? kBright : here ? kGold : Rgba{98, 87, 67, 255});
+        const Rgba color = !choice.enabled ? kDim : armed ? kBright : kCream;
+        const auto row = data_.item_rows.find(choice.option);
+        const Item* item = row == data_.item_rows.end() ? nullptr : data_.ItemOf(row->second);
+        // An item's own picture, or the weapon an attack is made with.
+        std::string icon = item ? data_.Icon(item->icon) : "";
+        if (choice.attack && b.weapon >= 0 && b.weapons[size_t(b.weapon)] < kWeapons) icon = KindIcon(b.weapons[size_t(b.weapon)]);
+        int left = x + (large ? 26 : 20);
+        if (!icon.empty()) Icon(c, Art(icon), x + 12, y + middle - picture / 2, picture, picture, true, choice.enabled ? 1.f : .4f), left = x + picture + 26;
+        std::string note;
+        if (item) {
+            const auto held = std::find_if(s.bag.begin(), s.bag.end(), [&](const auto& one) { return one.first == row->second; });
+            if (held != s.bag.end()) note = "x " + std::to_string(held->second);
+        } else if (const auto cost = data_.ability_costs.find(choice.ability); cost != data_.ability_costs.end() && cost->second > 0) {
+            note = "SP " + std::to_string(cost->second);
+        }
+        int right = x + kActW - 16;
+        if (!note.empty()) Write(c, right, y + middle - 13, note, 22, choice.enabled ? kTeal : kDim, Align::Right), right -= int(Width(note, 22)) + 14;
+        Fit(c, float(left), float(y + middle - (armed ? size + 2 : size * 6 / 10)), CommandName(choice), float(size), color, float(right - left));
+        if (armed) Write(c, left, y + middle + 6, "Tap again to confirm", large ? 23 : 19, kCream);
+    }
+    Write(c, 38, kStripY + 17, "Boost", 26, kGold);
+    for (const bool up : {false, true}) {
+        const int x = up ? kBoostUpX : kBoostX, cx = x + kBoostW / 2, cy = kStripY + kStripH / 2;
+        const Rgba color = (up ? b.boost < b.most_boost : b.boost > 0) ? kCream : Rgba{84, 80, 74, 255};
+        Key(c, x, kStripY, kBoostW, kStripH, "", false);
+        c.Fill(cx - 14, cy - 2, 28, 5, color);
+        if (up) c.Fill(cx - 2, cy - 14, 5, 28, color);
+    }
+    for (int i = 0; i < 3; ++i) {  // what is on, what there are points for, and the rest
+        const bool on = i < b.boost, can = i < b.most_boost;
+        Icon(c, Art(on || can ? "Battle/Texture/UiTX_Battle_Dot_Boost003" : "Battle/Texture/UiTX_Battle_Dot_Base002"), (kBoostX + kBoostW + kBoostUpX) / 2 - 18 + 46 * (i - 1), kStripY + 14, 36, 36,
+             false, on ? 1.f : can ? .28f : .5f);
+    }
+    if (b.Pages() > 1) {
+        const int page = b.first / kCommandRows;
+        Key(c, 752, kStripY, 168, kStripH, "Previous", false, 25, page == 0);
+        Write(c, 980, kStripY + 18, std::to_string(page + 1) + " / " + std::to_string(b.Pages()), 24, kCream, Align::Center);
+        Key(c, 1040, kStripY, 168, kStripH, "Next", false, 25, page + 1 >= b.Pages());
+    } else if (b.menu_step == 0 && b.weapons.size() > 1 && b.weapon >= 0 && b.attack >= 0) {
+        Write(c, kWeaponX - 16, kStripY + 17, "Weapon", 26, kGold, Align::Right);
+        for (int i = 0; i < int(b.weapons.size()); ++i) {
+            Key(c, kWeaponX + kChipStep * i, kStripY, kChipW, kStripH, "", i == b.weapon, 23);
+            if (b.weapons[size_t(i)] < kWeapons) Icon(c, Art(KindIcon(b.weapons[size_t(i)])), kWeaponX + kChipStep * i + 18, kStripY + 8, 48, 48, true);
+        }
+    }
+}
+
+void Painter::Aiming(Canvas& c, const BattleState& b) {
+    const bool enemies = !b.targets.empty() && b.Find(b.targets.front()) && b.Find(b.targets.front())->enemy;
+    Fit(c, 44, 522, CommandName(b.chosen), 36, kCream, 700);
+    Paragraph(c, 44, 578, 700, 170, CommandDetail(b.chosen), 25, kCream);
+    const std::string hint = !b.single ? "It reaches everyone who is lit." : b.targets.size() < 2 ? "Tap the lit card, or Confirm." : "Tap a card to aim. Tap it again, or Confirm.";
+    Rule(c, 36, 768, 736, kLine);
+    Fit(c, 44, 788, hint, 24, kGold, 720);
+    c.Fill(780, 516, 1, 314, {98, 87, 67, 255});
+    const BattleUnit* unit = b.Find(b.targets.size() == 1 ? b.targets.front() : b.target);
+    if (unit) {
+        const auto& portrait = Portrait(*unit);
+        if (portrait.ok()) c.BlitFit(portrait, 904, 512, 200, 150);
+        Fit(c, 1004, 676, UnitName(*unit), 32, kBright, 400, Align::Center);
+    } else {
+        Write(c, 1004, 600, enemies ? "All enemies" : "The whole party", 34, kBright, Align::Center);
+    }
+    Key(c, 800, 740, 408, 94, "Confirm", true, 34);
+}
+
+void Painter::Commands(Canvas& c, const GameState& s, const BattleView& v) {
+    const auto& b = s.battle;
+    const auto* actor = b.Find(b.active_actor);
+    if (!b.CanCommand()) {
         Window(c, 16, 438, 1208, 408, .90f);
         if (actor) {
             const auto& portrait = Portrait(*actor);
             if (portrait.ok()) c.BlitFit(portrait, 530, 489, 180, 162);
             Write(c, 620, 676, UnitName(*actor), 36, kCream, Align::Center);
         }
-        Write(c, 620, actor ? 738 : 618, battle.flow == 6 ? "Enemy turn" : "Waiting for your turn", 26, kGold, Align::Center);
+        Write(c, 620, actor ? 738 : 618, b.flow == 6 ? "Enemy turn" : "Waiting for your turn", 26, kGold, Align::Center);
         return;
     }
-    Window(c, 16, 438, 788, 408, .96f);
-    Window(c, 816, 438, 408, 408, .96f);
-    const auto key = [&](int x, int y, int w, bool selected = false) {
-        c.GradientH(x, y, w, 72, selected ? Rgba{114, 81, 34, 222} : Rgba{49, 46, 40, 220},
-                    selected ? Rgba{67, 49, 25, 236} : Rgba{25, 24, 23, 225});
-        c.Frame(x, y, w, 72, selected ? 2 : 1, selected ? kBright : Rgba{111, 98, 75, 255});
-    };
-    const std::string title = battle.menu_step == 3 ? "Choose a target" : battle.menu_step == 4 ? "Confirm choice" :
-                              battle.menu_step == 0 ? "Actions" : "Choose a command";
-    Write(c, 38, 452, actor ? Sentence({UnitName(*actor), title}) : title, 29, kGold, Align::Left, 610);
-    if (!battle.choices.empty()) {
-        Write(c, 780, 458, std::to_string(battle.cursor + 1) + " / " + std::to_string(battle.menu_count),
-              22, kDim, Align::Right);
-        for (int slot = 0; slot < kCommandRows; ++slot) {
-            const int i = battle.ChoiceAt(slot);
-            if (i < 0) continue;
-            const auto& choice = battle.choices[i];
-            const int x = 32 + 384 * (slot / 4), y = 510 + 80 * (slot % 4);
-            const bool selected = battle.cursor % kCommandRows == i;
-            key(x, y, 372, selected);
-            if (selected) c.Triangle(x + 17, y + 25, x + 17, y + 47, x + 31, y + 36, kBright);
-            std::string name = data_.Text(choice.label);
-            if (name.empty()) {
-                const auto it = data_.ability_names.find(choice.ability);
-                if (it != data_.ability_names.end()) name = it->second;
-            }
-            if (name.empty()) name = "Command " + std::to_string(battle.cursor / kCommandRows * kCommandRows + i + 1);
-            Write(c, x + 44, y + 19, name, 27, !choice.enabled ? kDim : selected ? kBright : kCream, Align::Left, 310);
-        }
-        if (battle.Rows() == 3) {
-            const auto& focus = battle.choices[battle.cursor % kCommandRows];
-            std::string hint = data_.Text(focus.detail);
-            if (hint.empty()) {
-                const auto it = data_.ability_details.find(focus.ability);
-                if (it != data_.ability_details.end()) hint = it->second;
-            }
-            if (hint.empty() || hint.find_first_of("<{[") != std::string::npos)
-                hint = "Tap an action, then choose Confirm.";
-            if (!focus.enabled) hint = "This command is unavailable.";
-            Rule(c, 36, 757, 744, kLine);
-            Write(c, 44, 779, hint, 22, kCream, Align::Left, 728);
-        }
-    } else {
-        if (target) {
-            const auto& portrait = Portrait(*target);
-            if (portrait.ok()) c.BlitFit(portrait, 320, 512, 180, 154);
-            Write(c, 410, 681, UnitName(*target), 32, kBright, Align::Center);
-        }
-        const auto prompt = target ? "Use the arrows to change targets" : "Use the arrows to select on the game screen";
-        Write(c, 410, target ? 756 : 639, prompt, 23, kCream, Align::Center);
-    }
-
-    Write(c, 840, 454, "Boost", 26, kGold);
-    for (int i = 0; i < 3; ++i)
-        Icon(c, Art(i < battle.boost ? "Battle/Texture/UiTX_Battle_Dot_Boost003" : "Battle/Texture/UiTX_Battle_Dot_Base002"),
-             1080 + i * 42, 452, 36, 36);
-    key(832, 510, 184);
-    key(1024, 510, 184);
-    Write(c, 924, 530, "Boost -", 25, kCream, Align::Center);
-    Write(c, 1116, 530, "Boost +", 25, kCream, Align::Center);
-    for (int i = 0; i < 4; ++i) key(832 + i * 96, 590, 88);
-    c.Triangle(876, 612, 858, 638, 894, 638, kCream);
-    c.Triangle(972, 640, 954, 614, 990, 614, kCream);
-    c.Triangle(1054, 626, 1080, 608, 1080, 644, kCream);
-    c.Triangle(1178, 626, 1152, 608, 1152, 644, kCream);
-    key(832, 670, 376);
-    key(832, 750, 376, true);
-    Write(c, 1020, 689, "B   Back", 27, kCream, Align::Center);
-    Write(c, 1020, 769, "A   Confirm", 27, kBright, Align::Center);
+    Window(c, 16, 438, 1208, 408, .96f);
+    std::string title = b.menu_step == 0 ? "Choose an action" : b.menu_step == 4 ? "Confirm choice" : b.menu_step == 3 ? (b.single ? "Choose a target" : "Ready") : data_.Text(b.menu_name);
+    if (title.empty()) title = "Choose an action";
+    if (actor) title = Sentence({UnitName(*actor), title});
+    const float end = Fit(c, 38, 456, title, 31, kGold, 560);
+    if (b.menu_step >= 1 && b.menu_step <= 3) Key(c, 1024, 446, 184, 58, "Back", false, 27, false);
+    if (!v.said.empty()) Fit(c, b.menu_step == 0 ? 1200 : 1004, 461, v.said, 25, kBright, (b.menu_step == 0 ? 1200.f : 1004.f) - 38 - std::max(end, 200.f) - 24, Align::Right);
+    if (b.Choosing()) return Choices(c, s, v);
+    if (b.Aiming()) return Aiming(c, b);
+    Write(c, 620, 560, "Are you sure?", 34, kCream, Align::Center);
+    Key(c, 232, 660, 376, 96, "Yes", b.answer == 0, 34, false);
+    Key(c, 632, 660, 376, 96, "No", b.answer == 1, 34, false);
 }
 
-Canvas Painter::Battle(const GameState& s, int page, bool reveal) {
+Canvas Painter::Battle(const GameState& s, const BattleView& v) {
     const auto& battle = s.battle;
+    const int page = v.page;
     if (!battle.Active()) return Journey(s);
     Canvas c(kW, kH);
     Background(c);
@@ -1504,23 +1556,23 @@ Canvas Painter::Battle(const GameState& s, int page, bool reveal) {
         Write(c, 710, 18, "Next", 23, page + 1 < pages ? kGold : kDim, Align::Center);
     }
     c.Frame(896, 6, 328, 52, 1, kLine);
-    Write(c, 1060, 18, reveal ? "Hide spoilers" : "Reveal HP & weaknesses", 22, kGold, Align::Center);
-    const auto highlight = battle.target ? battle.target : battle.active_actor;
+    Write(c, 1060, 18, v.reveal ? "Hide spoilers" : "Reveal HP & weaknesses", 22, kGold, Align::Center);
+    const uint64_t acting = battle.Aiming() ? 0 : battle.active_actor;
     const int count = std::min(kEnemyCols, enemies - page * kEnemyCols);
     for (int i = 0; i < count; ++i) {
         const auto& unit = battle.enemies[page * kEnemyCols + i];
         const int step = 1220 / count;
-        EnemyCard(c, unit, 16 + i * step, step - 12, unit.actor == highlight, reveal);
+        EnemyCard(c, unit, 16 + i * step, step - 12, unit.actor == acting, v.reveal, AimOf(battle, unit.actor));
     }
     c.Fill(0, 360, kW, 68, {0, 0, 0, 180});
     TurnOrder(c, battle, false);
     TurnOrder(c, battle, true);
-    Commands(c, battle);
+    Commands(c, s, v);
     const int players = int(battle.players.size());
     for (int i = 0; i < players; ++i) {
         const auto& unit = battle.players[i];
         const int step = 1220 / players;
-        PlayerCard(c, unit, 16 + i * step, step - 12, unit.actor == highlight);
+        PlayerCard(c, unit, 16 + i * step, step - 12, unit.actor == acting, AimOf(battle, unit.actor));
     }
     return c;
 }

@@ -99,6 +99,20 @@ struct SidePick {
 };
 SidePick PickSide(const Story& story, const TalesView& v);
 
+// The Battle page (see gen_manifest.py). Whatever is lit is there to be tapped: the entries of the game's menu, the boost, the weapons,
+// and while an action is aimed the enemies' or the travelers' own cards.
+constexpr int kActX = 32, kActY = 512, kActW = 384, kActH = 76, kActStepX = 396, kActStepY = 84;  // three columns, in reading order
+constexpr int kActLargeH = 118, kActLargeStepY = 126;                                           // two rows, for six entries at most
+constexpr int kStripY = 770, kStripH = 64;                                                       // the row under them:
+constexpr int kBoostX = 130, kBoostW = 96, kBoostUpX = 392,  // less and more, the level between them
+              kWeaponX = 664, kChipW = 84, kChipStep = 92;
+struct BattleView {
+    int page = 0;         // of the enemies
+    bool reveal = false;  // their HP and weaknesses before the game has shown them
+    int armed = -1;       // the menu's entry that was tapped once and happens with the next tap
+    std::string said;     // what came of the last tap
+};
+
 // The Map page: the runtime pans and zooms the land's picture inside a frame, with a pin on it for every place. A tap on a pin opens
 // a card over the map, on the side where the place is not.
 constexpr int kMapX = 24, kMapY = 174, kMapW = 1192, kMapH = 792;
@@ -138,7 +152,7 @@ public:
     void SetBlack(bool black) { black_ = black; }  // true black behind every page, or the game's soft texture
     ffr::Canvas Journey(const GameState& s);
     ffr::Canvas AreaPage(const GameState& s, const Area& a, const AreaView& v);
-    ffr::Canvas Battle(const GameState& s, int page, bool reveal);
+    ffr::Canvas Battle(const GameState& s, const BattleView& v);
     ffr::Canvas Party(const GameState& s, const PartyView& v);
     ffr::Canvas TalesPage(const GameState& s, const Story& story, const TalesView& v);
     ffr::Canvas MapPage(const GameState& s, bool ready);
@@ -174,7 +188,11 @@ private:
     void Background(Canvas& c);
     void Header(Canvas& c, const Place* p, int money);
     void TabBar(Canvas& c, int selected);
-    void Commands(Canvas& c, const BattleState& battle);
+    void Commands(Canvas& c, const GameState& s, const BattleView& v);
+    void Choices(Canvas& c, const GameState& s, const BattleView& v);
+    void Aiming(Canvas& c, const BattleState& battle);
+    std::string CommandName(const Command& choice) const;
+    std::string CommandDetail(const Command& choice) const;
     void JourneyKeys(Canvas& c, const GameState& s, bool area);
     void Fact(Canvas& c, int x, int w, const std::string& label, const std::string& value, Rgba color);
     void Portrait32(Canvas& c, int character, int x, int y, int size, float alpha = 1);
@@ -201,8 +219,9 @@ private:
     const Image& Portrait(const BattleUnit& unit);
     void TurnOrder(Canvas& c, const BattleState& battle, bool next);
     std::string UnitName(const BattleUnit& unit) const;
-    void EnemyCard(Canvas& c, const BattleUnit& unit, int x, int width, bool active, bool reveal);
-    void PlayerCard(Canvas& c, const BattleUnit& unit, int x, int width, bool active);
+    void EnemyCard(Canvas& c, const BattleUnit& unit, int x, int width, bool active, bool reveal, int aimed);
+    void PlayerCard(Canvas& c, const BattleUnit& unit, int x, int width, bool active, int aimed);
+    void Aimed(Canvas& c, int x, int y, int w, int h, int aimed);
 
     const GameFiles& files_;
     const Data& data_;

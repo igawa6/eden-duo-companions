@@ -206,7 +206,8 @@ bool Data::Load(const GameFiles& files, const std::string& language, std::string
         const auto& label = Text(row["DisplayName"].s);
         if (!label.empty()) ability_names.emplace(name, label);
         const auto& detail = Text(row["Detail"].s);
-        if (!detail.empty()) ability_details.emplace(name, detail);
+        if (!detail.empty()) ability_details.emplace(name, Lines(detail));
+        if (Constant(row["CostType"]) == 1) ability_costs.emplace(name, row["CostValue"].Int());
         if (const auto it = skill_rows.find(name); it != skill_rows.end()) {
             Skill& skill = jobs[it->second.first].skills[it->second.second];
             skill.name = label, skill.detail = Lines(detail);

@@ -306,6 +306,7 @@ struct Kit {
     std::function<void(const std::string&, const std::vector<uint8_t>&)> does;
     std::vector<uint32_t> box = std::vector<uint32_t>(ot1::kMailboxSize / 4);
     std::vector<std::string> calls;
+    uint64_t object = 0;  // whose function is called now
     std::map<std::string, std::vector<uint8_t>> with;  // the parameters of a function's last call
     bool there = true;
     explicit Kit(FakeGame& game_) : g(game_) {
@@ -384,12 +385,13 @@ struct Kit {
             const std::string name = NameAt(function);
             const auto* params = reinterpret_cast<const uint8_t*>(&box[s[6] / 4]);
             calls.push_back(name), with[name].assign(params, params + 0x60);
+            this->object = object;
             if (does) does(name, with[name]);
             if (name == "Menu_GetEffectiveAilmentList") for (uint32_t i = 4; i < 12; ++i) box[s[6] / 4 + i] = 0xE0 + i;  // (the game's arrays)
             if (!s[8]) continue;
             const auto it = answers.find(name);
             box[s[7] / 4] = 0xAB000000 | (it == answers.end() ? 0 : it->second);
-            if (s[8] == ~0u) box[s[7] / 4] &= 0xffffff;
+            if (s[8] == ~0u) box[s[7] / 4] = it == answers.end() ? 0 : it->second;
             if (((box[s[7] / 4] & s[8]) == s[9]) == bool(s[10])) { code = 5; break; }
         }
         box[9] = code, box[10] = step, box[8] = box[2];
@@ -401,7 +403,7 @@ void SetMember(FakeGame& g, const Scene& s, int i, int level, int exp, int hp, i
 }
 
 struct Encounter {
-    uint64_t manager, first, third, player, menu, list;
+    uint64_t manager, first, third, player, menu, list, second, select, dialog, weapons;
 };
 
 Encounter BuildEncounter(FakeGame& g, const Scene& scene) {
@@ -410,6 +412,7 @@ Encounter BuildEncounter(FakeGame& g, const Scene& scene) {
     const auto manager = g.Class("BattleManagerBP_C"), order = g.Class("BattleActionOrderBP_C");
     const auto data = g.Class("EnemyData"), known = g.Class("SaveEnemyData");
     const auto pointer = g.Prop(0, "ObjectProperty", "actor", 0, 8, base);
+    using P = FakeGame::Param;
     const auto byte = g.Prop(0, "ByteProperty", "byte", 0, 1);
     constexpr uint64_t boolean = 0x10001;
     g.Put(enemy + 0x30, base), g.Put(player + 0x30, base);
@@ -474,34 +477,66 @@ Encounter BuildEncounter(FakeGame& g, const Scene& scene) {
     g.Prop(menu, "IntProperty", "BoostLevel", 0x44, 4);
     g.Prop(menu, "ObjectProperty", "CommandMainMenu", 0x48, 8, list);
     g.Prop(menu, "ObjectProperty", "TargetSelect", 0x50, 8, target);
+    const auto dialog = g.Class("UICommonDialogBP_C"), widget = g.Class("BattleCommandMenuItem_C"), chosen = g.Class("Ability");
+    g.Prop(manager, "BoolProperty", "IsTutorial", 0x80, 1, boolean);
+    g.Prop(menu, "ByteProperty", "SelectCommandType", 0x42, 1);
+    g.Prop(menu, "ObjectProperty", "PlayerHandle", 0x58, 8, player);
+    g.Prop(menu, "StructProperty", "SelectCommand", 0x60, 16, chosen);
+    g.Prop(menu, "NameProperty", "SelectActionLabel", 0x70, 8);
+    g.Prop(menu, "ObjectProperty", "CommonDialog", 0x78, 8, dialog);
+    g.Prop(menu, "ObjectProperty", "CommandSecondMenu", 0x80, 8, list);
+    g.Prop(menu, "ObjectProperty", "CommandThirdMenu", 0x88, 8, list);
+    g.Prop(chosen, "NameProperty", "DisplayName", 0, 8), g.Prop(chosen, "NameProperty", "Detail", 8, 8);
+    g.Prop(dialog, "IntProperty", "FocusIndex", 0x40, 4);
+    g.Prop(player, "ArrayProperty", "EquipmentWeapon", 0x120, 16, byte), g.Prop(player, "IntProperty", "MainWeaponIndex", 0x130, 4);
+    g.Prop(list, "IntProperty", "CursorIndex", 0x44, 4), g.Prop(list, "NameProperty", "SubMenuName", 0x78, 8);
+    g.Prop(list, "ArrayProperty", "MenuItemList", 0x68, 16, g.Prop(0, "ObjectProperty", "widget", 0, 8, widget));
+    g.Func(widget, "CommandOutFocus", {});
+    g.Func(menu, "IsClose", {{"BoolProperty", "Close", 0, 1}}), g.Func(menu, "GetBoostLevel", {{"IntProperty", "BoostLevel", 0, 4}}), g.Func(menu, "OnBoostChange", {{"BoolProperty", "add", 0, 1}});
+    for (const char* n : {"UpdateHelpWindow", "UpdateActionOrderAnnounce", "OnMenuDecide", "OnMenuCancel"}) g.Func(menu, n, {});
+    g.Func(list, "GetMenuIndex", {{"IntProperty", "Index", 0, 4}}), g.Func(list, "MoveMenuCursor", {{"IntProperty", "Value", 0, 4}}), g.Func(list, "UpdateMenuCursor", {});
+    g.Func(list, "ChangeAttributeIcon", {{"IntProperty", "Index", 0, 4}, {"BoolProperty", "Instant", 4, 1}, {"BoolProperty", "DirNext", 5, 1}});
+    g.Func(target, "GetSelectedIndex", {{"IntProperty", "Index", 0, 4}}), g.Func(target, "SelectNext", {}), g.Func(target, "SelectPrev", {});
+    g.Func(player, "ChangeMainWeapon", {P{"BoolProperty", "Add", 0, 1}, P{"IntProperty", "WeaponIndex", 4, 4}});
+    g.Func(dialog, "GetSelectData", {{"BoolProperty", "IsSelected", 0, 1}, {"IntProperty", "FocusIndex", 4, 4}}), g.Func(dialog, "CursorUp", {{"BoolProperty", "MoveCursor", 0, 1}});
+    g.Func(dialog, "DialogDecide", {{"BoolProperty", "IsDecide", 0, 1}});
     g.Prop(list, "IntProperty", "MenuIndex", 0x40, 4);
     g.Prop(list, "ArrayProperty", "ActiveIndexList", 0x48, 16, g.Prop(0, "IntProperty", "index", 0, 4));
-    g.Prop(list, "ArrayProperty", "CommandMenuItem", 0x58, 16, g.Prop(0, "StructProperty", "entry", 0, 32, entry));
+    g.Prop(list, "ArrayProperty", "CommandMenuItem", 0x58, 16, g.Prop(0, "StructProperty", "entry", 0, 48, entry));
     g.Prop(entry, "StructProperty", "CommandSet", 0, 16, ability);
     g.Prop(entry, "NameProperty", "DisplayName", 16, 8);
     g.Prop(entry, "BoolProperty", "Enable", 24, 1, boolean);
     g.Prop(entry, "BoolProperty", "CommandDisable", 25, 1, boolean);
+    g.Prop(entry, "ByteProperty", "Type", 26, 1), g.Prop(entry, "BoolProperty", "NormalAttack", 27, 1, boolean);
+    g.Prop(entry, "NameProperty", "Option", 32, 8), g.Prop(entry, "NameProperty", "DetailText", 40, 8);
     g.Prop(ability, "NameProperty", "NoBoost", 0, 8);
     g.Prop(ability, "NameProperty", "BoostLv1", 8, 8);
     g.Prop(target, "ArrayProperty", "TargetCharacter", 0x40, 16, pointer);
     g.Prop(target, "BoolProperty", "TargetSingle", 0x50, 1, boolean);
     g.Prop(target, "IntProperty", "TargetIndex", 0x54, 4);
-    const auto actor = g.Make(menu, "CommandMenu", 0x80), main = g.Make(list, "Main", 0x80);
+    const auto actor = g.Make(menu, "CommandMenu", 0x100), main = g.Make(list, "Main", 0x80);
     const auto select = g.Make(target, "Target", 0x60);
     g.Put(mgr + 0x78, actor), g.Put(actor + 0x48, main), g.Put(actor + 0x50, select);
-    const auto indices = g.Array(main + 0x48, 9, 4);
-    g.Put(main + 0x50, 6);
-    const auto command = g.Array(main + 0x58, 10, 32) + 32;
-    for (int i = 0; i < 9; ++i) {
-        g.Put(indices + 4 * i, i + 1);
-        g.Put(command + 32 * i + 24, uint8_t(1));
+    const auto second = g.Make(list, "Second", 0x80), third = g.Make(list, "Third", 0x80), question = g.Make(dialog, "Dialog", 0x60);
+    g.Put(actor + 0x80, second), g.Put(actor + 0x88, third), g.Put(actor + 0x78, question), g.Put(question + 0x40, 1);
+    for (const uint64_t l : {main, second, third}) {  // eight places on the screen, each a widget
+        const auto places = g.Array(l + 0x68, 8, 8);
+        for (int i = 0; i < 8; ++i) g.Put(places + 8 * i, g.Make(widget, "Item", 0x40, i + 1));
     }
-    g.Put(command, g.Id("NORMAL_ATTACK_1")), g.Put(command + 8, g.Id("NORMAL_ATTACK_2"));
-    g.Put(command + 32 + 16, g.Id("BASIC_COMMAND_011")), g.Put(command + 64 + 16, g.Id("BASIC_COMMAND_013"));
-    g.Put(command + 96, g.Id("USE_ITEM")), g.Put(command + 128, g.Id("GUARD_1"));
-    g.Put(command + 160, g.Id("ESCAPE")), g.Put(command + 185, uint8_t(1));
-    g.Put(command + 256, g.Id("BT_ABI_073"));
-    Encounter result{mgr, 0, 0, 0, actor, main};
+    // (the menu's first entry is one the game does not show)
+    const auto fill = [&](uint64_t l, int count) {
+        const auto indices = g.Array(l + 0x48, count, 4), entries = g.Array(l + 0x58, count + 1, 48) + 48;
+        for (int i = 0; i < count; ++i) g.Put(indices + 4 * i, i + 1), g.Put(entries + 48 * i + 24, uint8_t(1));
+        return entries;
+    };
+    const auto command = fill(main, 6), more = fill(second, 20);
+    g.Put(command, g.Id("NORMAL_ATTACK_1")), g.Put(command + 8, g.Id("NORMAL_ATTACK_2")), g.Put(command + 27, uint8_t(1));
+    g.Put(command + 48 + 16, g.Id("BASIC_COMMAND_011")), g.Put(command + 96 + 16, g.Id("BASIC_COMMAND_013"));
+    g.Put(command + 144, g.Id("USE_ITEM")), g.Put(command + 192, g.Id("GUARD_1")), g.Put(command + 192 + 26, uint8_t(4));
+    g.Put(command + 240, g.Id("Escape")), g.Put(command + 240 + 25, uint8_t(1)), g.Put(command + 240 + 26, uint8_t(3));
+    for (int i : {1, 2, 3}) g.Put(command + 48 * i + 26, uint8_t(1));
+    g.Put(more + 48 * 19, g.Id("BT_ABI_073")), g.Put(second + 0x78, g.Id("BASIC_COMMAND_011"));
+    Encounter result{mgr, 0, 0, 0, actor, main, second, select, question, 0};
     for (int i = 0; i < 4; ++i) {
         const auto p = g.Make(player, "Player", 0x180, i + 1);
         g.Put(party + 8 * i, p), g.Put(current + 16 * i, p), g.Put(next + 8 * (3 - i), p);
@@ -510,6 +545,9 @@ Encounter BuildEncounter(FakeGame& g, const Scene& scene) {
         g.Put(p + 0x60, 2200), g.Put(p + 0x64, 140);
         if (!i) {
             result.player = p;
+            g.Put(actor + 0x58, p);
+            const auto carried = result.weapons = g.Array(p + 0x120, 3, 1);
+            g.Put(carried, uint8_t(1)), g.Put(carried + 1, uint8_t(2)), g.Put(carried + 2, uint8_t(4)), g.Put(p + 0x130, 1);
             g.Put(p + 0x68, 100), g.Put(p + 0x6c, 10), g.Put(p + 0x70, uint8_t(1));
             const auto weapons = g.Array(p + 0x100, 2, 8);
             g.Put(weapons, 999), g.Put(weapons + 8, 50), g.Put(weapons + 12, 5);
@@ -519,7 +557,7 @@ Encounter BuildEncounter(FakeGame& g, const Scene& scene) {
     const auto effects = g.Array(result.player + 0x80, 3, 40);
     g.Put(result.player + 0x90, 6);  // first slot is free, third is disabled
     g.Put(effects + 8, g.Id("SLEEP")), g.Put(effects + 24, uint8_t(1));
-    g.Put(effects + 48, g.Id("POISON")), g.Put(effects + 56, 2);
+    g.Put(effects + 48, g.Id("Poison")), g.Put(effects + 56, 2);
     g.Put(effects + 60, uint8_t(1)), g.Put(effects + 64, uint8_t(1));
     g.Put(effects + 88, g.Id("BLIND"));
     for (int i = 0; i < 5; ++i) {
@@ -818,7 +856,7 @@ int main() {
         CHECK(data.characters.size() == 8 && data.jobs.size() == 12 && data.grow.size() == 99 && data.support_bonus.size() == 7);
         const auto* enemy = data.EnemyOf(56);
         CHECK(enemy && !enemy->name.empty() && !enemy->texture.empty());
-        CHECK(data.ability_names.contains("NORMAL_ATTACK_1"));
+        CHECK(data.ability_names.contains("NORMAL_ATTACK_1") && data.ability_names.contains("Escape") && data.ability_names.find("Escape") == data.ability_names.find("ESCAPE"));  // (as a running game spells it)
         ot1::Member t;
         t.character = 6, t.level = 1, t.gear.fill(-1);
         CHECK(data.Maximum(t, 0) == 250 && data.Maximum(t, 1) == 40);  // (a real save's numbers)
@@ -1536,31 +1574,130 @@ int main() {
         CHECK(!changed(36, 245, 354, 6) && changed(442, 245, 354, 6));
         CHECK(!changed(36, 265, 52, 52) && changed(94, 265, 52, 52));
     }
-    CHECK(!ext->on_action(m, "choose", 3) && !ext->on_action(m, "choose", 6));
-    CHECK(s.battle.ChoiceAt(4) == 3 && s.battle.ChoiceAt(7) == -1);
-    CHECK(ext->on_action(m, "choose", 2));
-    api->sample(m, &host);
-    CHECK(ints["ot1.move"] && ints["ot1.down"] && !ints["ot1.commands"]);
-    CHECK(!ext->on_action(m, "choose", 4));
-    g.Put(fight.list + 0x40, 1);
-    for (int i = 0; i < 7; ++i) {
-        api->sample(m, &host);
-        CHECK(!ints["ot1.move"]);
+    // The battle's menu by touch. What the game's scripts do with it, as far as the page goes by it:
+    if (!mailbox) mailbox = &kit.box, hook_word = ot1::kHookWord;
+    kit.answers.clear();
+    int asked = 0, decided = 0, cancelled = 0;
+    const auto num = [&](uint64_t at) { return e.g.Get<int32_t>(at); };
+    kit.does = [&](const std::string& name, const std::vector<uint8_t>& with) {
+        int32_t v = 0;
+        std::memcpy(&v, with.data(), 4);
+        const uint64_t on = kit.object;
+        const auto step = [&](int by, int size) { return (num(on + 0x54) + by + size) % size; };
+        if (name == "MoveMenuCursor") g.Put(on + 0x40, num(on + 0x40) + v);
+        else if (name == "UpdateMenuCursor") g.Put(on + 0x44, std::min(num(on + 0x40), 7));
+        else if (name == "OnBoostChange") CHECK(on == fight.menu), g.Put(on + 0x44, std::clamp(num(on + 0x44) + (with[0] ? 1 : -1), 0, std::min(3, num(fight.player + 0x4c))));
+        else if (name == "SelectNext" || name == "SelectPrev") g.Put(on + 0x54, step(name == "SelectNext" ? 1 : -1, num(on + 0x48)));
+        else if (name == "ChangeMainWeapon") g.Put(on + 0x130, (num(on + 0x130) + (with[0] ? 1 : 2)) % 3), kit.answers[name] = uint32_t(num(on + 0x130));
+        else if (name == "OnMenuDecide") CHECK(on == fight.menu), ++decided;
+        else if (name == "OnMenuCancel") CHECK(on == fight.menu), ++cancelled;
+        else if (name == "CursorUp") g.Put(on + 0x40, 1 - num(on + 0x40));
+        else if (name == "GetMenuIndex") kit.answers[name] = uint32_t(num(on + 0x40));
+        else if (name == "GetBoostLevel") kit.answers[name] = uint32_t(num(on + 0x44));
+        else if (name == "GetSelectedIndex") kit.answers[name] = e.g.Get<uint8_t>(on + 0x50) ? uint32_t(num(on + 0x54)) : 0xffffffffu;
+        else if (name == "GetSelectData") kit.answers[name] = asked++ ? uint32_t(num(on + 0x40)) : 0;
+    };
+    const auto look = [&](int n = 1) { while (n--) api->sample(m, &host); };
+    look(), kit.Tick(), look();
+    if (!rom) CHECK(ext->on_action(m, "boost", 1)), look(), kit.Tick(), look(2), CHECK(num(fight.menu + 0x44) == 1 || kit.box[1] > 0), g.Put(fight.menu + 0x44, 0), look();
+    using Calls = std::vector<std::string>;
+    const Calls walk{"IsClose", "GetMenuIndex", "CommandOutFocus", "MoveMenuCursor", "UpdateMenuCursor", "UpdateHelpWindow", "UpdateActionOrderAnnounce", "GetMenuIndex"};
+    const auto with = [](Calls first, const Calls& then) { first.insert(first.end(), then.begin(), then.end()); return first; };
+    // a tap, the game's next frame and the answer
+    const auto act = [&](const char* what, int64_t to) {
+        kit.calls.clear(), asked = 0;
+        if (!ext->on_action(m, what, to)) return false;
+        look();
+        CHECK(!ext->on_action(m, "choose", 0) && !ext->on_action(m, "weapon", 0));  // one at a time
+        kit.Tick(), look(2);
+        return !kit.calls.empty();
+    };
+    const auto says = [&](const char* what, int64_t to) { return ext->on_action(m, what, to) && (look(), kit.calls.clear(), kit.Tick(), kit.calls.empty()); };
+    CHECK(ints["ot1.commands"] && ints["ot1.few"] && !ints["ot1.many"] && ints["ot1.weapons"] && !ints["ot1.menu_pages"] && !ints["ot1.back"] && !ints["ot1.aiming"] && !ints["ot1.asking"] && !ints["ot1.foes3"] && !ints["ot1.allies4"]);
+    CHECK(!ext->on_action(m, "choose", 6) && !ext->on_action(m, "choose", -1) && !ext->on_action(m, "confirm", 0) && !ext->on_action(m, "back", 0) && !ext->on_action(m, "answer", 0) &&
+          !ext->on_action(m, "foe", 0) && !ext->on_action(m, "ally", 0) && !ext->on_action(m, "menu_page", 1));
+    // an entry: the cursor goes there in one go, then the menu's own button; no walk when it is there already
+    CHECK(act("choose", 2) && kit.calls == with(walk, {"OnMenuDecide"}) && num(fight.list + 0x40) == 2 && decided == 1);
+    CHECK(act("choose", 2) && kit.calls == Calls({"IsClose", "GetMenuIndex", "OnMenuDecide"}) && decided == 2);
+    // one that cannot be used says so; one that happens at once waits for a second tap on the same one
+    CHECK(says("choose", 5) && decided == 2);
+    if (rom) CHECK(draw("battle-cannot"));
+    CHECK(says("choose", 4) && decided == 2);
+    if (rom) CHECK(draw("battle-armed"));
+    CHECK(act("choose", 4) && decided == 3 && num(fight.list + 0x40) == 4);
+    CHECK(says("choose", 4) && says("choose", 5) && says("choose", 4) && decided == 3);  // (a tap elsewhere in between)
+    // a real button in between ends the waiting
+    g.Put(fight.list + 0x40, 3), look();
+    CHECK(says("choose", 4) && decided == 3);
+    g.Put(fight.list + 0x40, 0), look();
+    // the menu changed between the page and the tap, or the turn is over when the game reads the list: nothing is chosen
+    CHECK(ext->on_action(m, "choose", 1));
+    g.Put(fight.menu + 0x41, uint8_t(1)), look();
+    kit.calls.clear(), kit.Tick(), look();
+    CHECK(kit.calls.empty() && decided == 3);
+    g.Put(fight.menu + 0x41, uint8_t(0)), look();
+    kit.answers["IsClose"] = 1;
+    CHECK(act("choose", 1) && kit.calls == Calls({"IsClose"}) && decided == 3);
+    kit.answers["IsClose"] = 0;
+    CHECK(ext->on_action(m, "choose", 1)), look(), g.Put(fight.list + 0x40, 5), kit.Tick(), look(2);
+    CHECK(kit.calls == Calls({"IsClose", "GetMenuIndex"}) && decided == 3);
+    g.Put(fight.list + 0x40, 0), look();
+    // boost: up and down in one go, not past what there are points for
+    CHECK(!ext->on_action(m, "boost", -1) && !ext->on_action(m, "boost", 0) && !ext->on_action(m, "boost", 2) && act("boost", 1) && num(fight.menu + 0x44) == 1);
+    CHECK(act("boost", 1) && num(fight.menu + 0x44) == 2 && std::count(kit.calls.begin(), kit.calls.end(), "OnBoostChange") == 1);
+    CHECK(says("boost", 1) && num(fight.menu + 0x44) == 2);
+    if (rom) CHECK(draw("battle-boost"));
+    CHECK(act("boost", -1) && num(fight.menu + 0x44) == 1 && act("boost", -1) && num(fight.menu + 0x44) == 0);
+    // quick taps all count: before it is sent, and while the game has not answered
+    CHECK(ext->on_action(m, "boost", 1) && ext->on_action(m, "boost", 1)), look(), kit.Tick(), look(2), kit.Tick(), look(2);
+    CHECK(num(fight.menu + 0x44) == 2 && ext->on_action(m, "boost", -1)), look();
+    CHECK(ext->on_action(m, "boost", -1) && !ext->on_action(m, "boost", -1)), kit.Tick(), look(2), kit.Tick(), look(2);
+    CHECK(num(fight.menu + 0x44) == 0 && ext->on_action(m, "boost", 1) && ext->on_action(m, "boost", -1)), look(), kit.Tick(), look(2), kit.Tick(), look(2);
+    CHECK(num(fight.menu + 0x44) == 0);
+    // ... but not once the menu is another one
+    CHECK(ext->on_action(m, "boost", 1) && ext->on_action(m, "boost", 1)), look(), kit.Tick(), g.Put(fight.manager + 0x80, uint8_t(1)), look(2), g.Put(fight.manager + 0x80, uint8_t(0)), look(2);
+    kit.calls.clear(), kit.Tick(), look();
+    CHECK(kit.calls.empty() && num(fight.menu + 0x44) == 1 && act("boost", -1));
+    // the weapon of a normal attack, the short way round; the cursor is on Attack first
+    g.Put(fight.list + 0x40, 3), look();
+    CHECK(act("weapon", 0) && num(fight.player + 0x130) == 0 && num(fight.list + 0x40) == 0 && std::count(kit.calls.begin(), kit.calls.end(), "ChangeMainWeapon") == 1);
+    CHECK(kit.with["ChangeAttributeIcon"][0] == 0 && kit.with["ChangeAttributeIcon"][5] == 0 && std::count(kit.calls.begin(), kit.calls.end(), "ChangeAttributeIcon") == 3);
+    CHECK(act("weapon", 2) && num(fight.player + 0x130) == 2 && std::count(kit.calls.begin(), kit.calls.end(), "ChangeMainWeapon") == 1 && !ext->on_action(m, "weapon", 2) && !ext->on_action(m, "weapon", 3));
+    // a long list: pages that do not move the game's cursor, until the player does
+    g.Put(fight.menu + 0x41, uint8_t(1)), look();
+    if (rom) {
+        // the longest names there are: abilities, then items
+        ot1::Data all;
+        ot1::GameFiles game;
+        std::string why;
+        CHECK(game.Open([](const char* p, uint64_t o, void* d, size_t n) { return ReadRomfs(nullptr, p, o, d, n); }, why) && all.Load(game, "EN", why));
+        const auto entries = e.g.Get<uint64_t>(fight.second + 0x58) + 48;
+        std::vector<std::pair<std::string, std::string>> named(all.ability_names.begin(), all.ability_names.end()), things;
+        for (const auto& [row, id] : all.item_rows) if (const auto* item = all.ItemOf(id); item && item->heals) things.emplace_back(row, item->name);
+        const auto longest = [](const auto& a, const auto& b) { return std::pair(b.second.size(), a.first) < std::pair(a.second.size(), b.first); };
+        std::sort(named.begin(), named.end(), longest), std::sort(things.begin(), things.end(), longest);
+        named.erase(std::remove_if(named.begin(), named.end(), [&](const auto& n) { return !all.ability_costs.count(n.first) || all.ability_costs[n.first] <= 0; }), named.end());
+        for (int i = 0; i < 19; ++i) g.Put(entries + 48 * i, g.Id(named.at(size_t(i) % named.size()).first));
+        look(), CHECK(draw("battle-abilities"));
+        for (int i = 0; i < 19; ++i) g.Put(entries + 48 * i, uint64_t(0)), g.Put(entries + 48 * i + 32, g.Id(things.at(size_t(i) % things.size()).first));
+        look(), CHECK(draw("battle-items"));
+        for (int i = 0; i < 19; ++i) g.Put(entries + 48 * i + 32, uint64_t(0));
+        look();
     }
-    api->sample(m, &host);
-    CHECK(ints["ot1.down"]);
-    g.Put(fight.list + 0x40, 2);
-    api->sample(m, &host);
-    CHECK(!ints["ot1.move"] && ints["ot1.commands"]);
-    CHECK(ext->on_action(m, "choose", 0));
-    api->sample(m, &host);
-    CHECK(ints["ot1.up"]);
-    for (int i = 0; i < 32; ++i) api->sample(m, &host);
-    CHECK(!ints["ot1.move"] && ints["ot1.commands"]);
-    g.Put(fight.list + 0x50, 9), g.Put(fight.list + 0x40, 8);
+    CHECK(ints["ot1.commands"] && !ints["ot1.few"] && ints["ot1.many"] && ints["ot1.menu_pages"] && ints["ot1.back"] && !ints["ot1.weapons"] && !ext->on_action(m, "weapon", 0) && !ext->on_action(m, "menu_page", -1));
+    CHECK(ext->on_action(m, "menu_page", 1)), look();
+    CHECK(ext->on_action(m, "menu_page", 1)), look();
+    CHECK(!ext->on_action(m, "menu_page", 1) && !ext->on_action(m, "choose", 2) && num(fight.second + 0x40) == 0);
+    CHECK(act("choose", 1) && num(fight.second + 0x40) == 19 && decided == 4 && num(fight.second + 0x44) == 7);
     reader.Update(&host, s);
-    CHECK(s.battle.choices.size() == 1 && s.battle.choices[0].ability == "BT_ABI_073");
-    g.Put(fight.list + 0x50, 6), g.Put(fight.list + 0x40, 0);
+    CHECK(s.battle.choices.size() == 2 && s.battle.first == 18 && s.battle.choices[1].ability == "BT_ABI_073" && s.battle.Pages() == 3 && s.battle.cursor == 19);
+    CHECK(ext->on_action(m, "menu_page", -1)), look(), g.Put(fight.second + 0x40, 2), look();
+    CHECK(!ext->on_action(m, "menu_page", -1) && act("back", 0) && cancelled == 1);
+    g.Put(fight.second + 0x40, 0), g.Put(fight.menu + 0x41, uint8_t(0)), look();
+    // a tutorial has the buttons
+    g.Put(fight.manager + 0x80, uint8_t(1)), look();
+    CHECK(!ints["ot1.commands"] && !ext->on_action(m, "choose", 0));
+    g.Put(fight.manager + 0x80, uint8_t(0)), look();
     CHECK(!ints["ot1.paging"] && !ext->on_action(m, "enemies", 1));
     g.Put(fight.manager + 0x58, 5);
     api->sample(m, &host);
@@ -1576,23 +1713,60 @@ int main() {
     CHECK(s.battle.boost == 1 && s.battle.choices[0].ability == "NORMAL_ATTACK_2");
     const auto boosted = s.Hash();
     api->sample(m, &host);
-    CHECK(ext->on_action(m, "choose", 4));
-    api->sample(m, &host);
-    CHECK(ints["ot1.down"]);
+    g.Put(fight.menu + 0x60, g.Id("BASIC_COMMAND_011"));
     g.Put(fight.menu + 0x41, uint8_t(3));
     reader.Update(&host, s);
     CHECK(s.Hash() != boosted && s.battle.target == fight.first && s.battle.choices.empty());
     api->sample(m, &host);
-    CHECK(!ints["ot1.move"] && !ext->on_action(m, "choose", 0));
+    CHECK(!ints["ot1.commands"] && ints["ot1.aiming"] && ints["ot1.back"] && ints["ot1.allies4"] && !ext->on_action(m, "choose", 0) && !ext->on_action(m, "boost", 0));
     if (rom) CHECK(draw("battle-target"));
+    // aimed by the cards: a tap aims, a tap on the one that is aimed at is the go, as Confirm is
+    decided = cancelled = 0;
+    const auto targets = e.g.Get<uint64_t>(fight.select + 0x40);
+    {
+        const auto foes = e.g.Get<uint64_t>(fight.manager + 0x50);
+        std::vector<uint64_t> live;
+        for (int i = 0; i < 5; ++i) if (const auto one = e.g.Get<uint64_t>(foes + 8 * i); one != fight.third) live.push_back(one);
+        g.Array(fight.select + 0x40, 4, 8);
+        const auto list = e.g.Get<uint64_t>(fight.select + 0x40);
+        for (int i = 0; i < 4; ++i) g.Put(list + 8 * i, live[size_t(i)]);
+        g.Put(fight.select + 0x54, 0), look();
+        CHECK(ints["ot1.foes4"] && !ext->on_action(m, "foe", 4) && !ext->on_action(m, "ally", 0) && !ext->on_action(m, "ally", 4));
+        CHECK(act("foe", 1) && num(fight.select + 0x54) == 1 && !decided && kit.calls == Calls({"IsClose", "GetSelectedIndex", "SelectNext", "UpdateActionOrderAnnounce", "GetSelectedIndex"}));
+        CHECK(act("foe", 3) && num(fight.select + 0x54) == 3 && act("foe", 0) && num(fight.select + 0x54) == 0 && std::count(kit.calls.begin(), kit.calls.end(), "SelectNext") == 1 && !decided);
+        if (rom) CHECK(draw("battle-aim"));
+        CHECK(act("foe", 0) && decided == 1 && kit.calls == Calls({"IsClose", "GetSelectedIndex", "OnMenuDecide"}) && act("confirm", 0) && decided == 2 && act("back", 0) && cancelled == 1);
+        // aimed elsewhere on the game's screen meanwhile
+        CHECK(ext->on_action(m, "confirm", 0)), look(), g.Put(fight.select + 0x54, 2), kit.Tick(), look(2);
+        CHECK(kit.calls == Calls({"IsClose", "GetSelectedIndex"}) && decided == 2);
+        // everyone at once
+        g.Put(fight.select + 0x50, uint8_t(0)), look();
+        if (rom) CHECK(draw("battle-all"));
+        CHECK(act("foe", 2) && decided == 3 && act("confirm", 0) && decided == 4);
+        // someone of the party
+        const auto party = e.g.Get<uint64_t>(fight.manager + 0x60);
+        for (int i = 0; i < 4; ++i) g.Put(list + 8 * i, e.g.Get<uint64_t>(party + 8 * i));
+        g.Put(fight.select + 0x50, uint8_t(1)), g.Put(fight.select + 0x54, 0), look();
+        CHECK(!ext->on_action(m, "foe", 0) && act("ally", 1) && num(fight.select + 0x54) == 1 && decided == 4);
+        if (rom) CHECK(draw("battle-ally"));
+        CHECK(act("ally", 1) && decided == 5);
+        // a question
+        g.Put(fight.menu + 0x41, uint8_t(4)), look();
+        CHECK(ints["ot1.asking"] && !ints["ot1.back"] && !ints["ot1.aiming"] && !ext->on_action(m, "back", 0) && !ext->on_action(m, "answer", 2));
+        if (rom) CHECK(draw("battle-question"));
+        CHECK(act("answer", 1) && kit.calls == Calls({"IsClose", "GetSelectData", "GetSelectData", "DialogDecide"}));
+        CHECK(act("answer", 0) && kit.calls == Calls({"IsClose", "GetSelectData", "CursorUp", "GetSelectData", "DialogDecide"}) && num(fight.dialog + 0x40) == 0);
+        g.Put(fight.menu + 0x41, uint8_t(3));
+    }
+    (void)targets;
     g.Put(fight.manager + 0x58, 1), g.Put(fight.manager + 0x68, 1);
     g.Put(fight.menu + 0x41, uint8_t(0));
     if (rom) CHECK(draw("battle-solo"));
     api->sample(m, &host);
-    CHECK(ext->on_action(m, "choose", 1));
+    CHECK(ints["ot1.commands"]);
     g.Put(fight.manager + 0x40, uint8_t(6));
     api->sample(m, &host);
-    CHECK(!ints["ot1.commands"] && !ints["ot1.move"] && ints["ot1.battle_controls"] && !ints["ot1.field"]);
+    CHECK(!ints["ot1.commands"] && ints["ot1.battle_controls"] && !ints["ot1.field"]);
     if (rom) CHECK(draw("battle-enemy"));
     for (int flow : {9, 10, 11, 12, 19, 20, 21, 13, 14, 15, 16, 17, 18, 0}) {
         g.Put(fight.manager + 0x40, uint8_t(flow));

@@ -43,27 +43,27 @@ struct MapView {
     bool left = false;
 };
 
-// A row tap moves the real game cursor, one acknowledged D-pad press at a time.
-// Never queue a confirm. A physical input, menu change or missed press stops the walk.
-struct CursorMove {
-    int destination = -1, expected = -1, ticks = 0;
-    bool Busy() const { return destination >= 0; }
-    int Advance(const ot1::BattleState& before, const ot1::BattleState& now) {
-        if (!Busy()) return 0;
-        if (before.manager != now.manager || before.turn != now.turn || before.active_actor != now.active_actor ||
-            before.menu_list != now.menu_list || before.menu_step != now.menu_step || before.boost != now.boost ||
-            before.choices != now.choices || now.cursor < 0 || now.cursor == destination ||
-            (now.cursor != before.cursor && now.cursor != expected) || ++ticks > 30) {
-            *this = {};
-            return 0;
-        }
-        if (expected >= 0 && (now.cursor != expected || ticks < 8)) return 0;
-        const int direction = now.cursor < destination ? 1 : -1;
-        expected = now.cursor + direction;
-        ticks = 0;
-        return direction;
+// What the player is doing on the Battle page. All of it is about the menu as it was on the page: anything that changes there ends it.
+struct Fight {
+    ot1::BattleAct act;      // tapped, or sent
+    ot1::BattleState from;   // the battle it was tapped in
+    bool asked = false, acting = false;  // not sent yet; not answered yet, or not seen in the battle yet (a boost)
+    uint64_t asked_at = 0;
+    int boost = -1;          // the level to go on to, when more was tapped meanwhile
+    void Ask(ot1::BattleAct::Kind kind, int to, const ot1::BattleState& battle, uint64_t now) {
+        act = {kind, to}, from = battle, asked = acting = true, asked_at = now, boost = armed = -1, said.clear();
     }
+    int armed = -1;          // an entry that happens at once waits for a second tap
+    uint64_t armed_at = 0;
+    ot1::MenuPage page;      // the page of the menu that was turned to
+    std::string said;
+    uint64_t said_at = 0;
 };
+bool SameMenu(const ot1::BattleState& a, const ot1::BattleState& b) {
+    return a.manager == b.manager && a.turn == b.turn && a.active_actor == b.active_actor && a.menu_step == b.menu_step && a.menu_list == b.menu_list && a.menu_count == b.menu_count &&
+           a.boost == b.boost && a.targets == b.targets;
+}
+constexpr uint64_t kArmedFor = 4000, kBoostSettles = 1000;  // ms
 
 struct Instance {
     ot1::Reader reader;  // the timing thread's
@@ -83,7 +83,7 @@ struct Instance {
     ot1::Steps steps;           // what it was sent
     ot1::ItemUse doing_for;
     ot1::GearChange change;     // or the change of gear it was sent for,
-    bool changing = false;
+    bool changing = false, fighting = false;  // it was that; or it was something in the battle's menu
     ot1::Member was;            // and the traveler before it
     ot1::Notice doing;          // the item it was sent for, and how everyone was before
     uint64_t done_at = 0;       // when it answered that it was used; 0 once that was told
@@ -112,7 +112,7 @@ struct Instance {
     uint64_t said_at = 0;  // when PartyView::said was
     ot1::Notice notice;    // what the last item did, while the pages show it
     uint64_t notice_at = 0;
-    CursorMove move;
+    Fight fight;
     std::string page_key;
     int retry = 0;
     bool files_ok = false;
@@ -313,12 +313,16 @@ void Destroy(void* p) { delete static_cast<Instance*>(p); }
 std::string Touch(Instance& in, const EdenDsmodHostApi* h, const ot1::GameState& s, bool field, uint64_t now) {
     ot1::ItemUse ask;
     ot1::GearChange wear;
-    bool asked = false, wearing = false;
+    ot1::BattleAct act;
+    ot1::BattleState from;
+    bool asked = false, wearing = false, fighting = false;
     {
         std::lock_guard<std::mutex> lk(in.mu);
         if (in.asked) ask = in.ask, wear = in.wear, wearing = in.wearing, asked = true, in.asked = false;
+        else if (in.fight.asked) act = in.fight.act, from = in.fight.from, asked = fighting = true, in.fight.asked = false;
     }
-    const char* const what = (asked ? wearing : in.changing) ? "gear by touch: " : "item by touch: ";
+    if (asked && !in.helper.Busy()) in.fighting = fighting;
+    const char* const what = (asked ? fighting : in.fighting) ? "battle by touch: " : (asked ? wearing : in.changing) ? "gear by touch: " : "item by touch: ";
     if (!in.helper.Bound()) in.helper.Bind(ot1::MailboxOf(h));
     if (!in.alive && in.helper.Alive()) in.alive = true, Log(h, EDEN_DSMOD_LOG_INFO, "the helper runs in the game");
     static constexpr const char* kNotNow = "Not possible right now";
@@ -326,6 +330,14 @@ std::string Touch(Instance& in, const EdenDsmodHostApi* h, const ot1::GameState&
         if (!in.alive) {
             Log(h, EDEN_DSMOD_LOG_WARNING, what + std::string(in.helper.Bound() ? "the helper is hooked in and does not run" : "the helper is not in the game"));
             return "Touch is not ready. Restart the game";
+        }
+        if (fighting) {
+            if (in.helper.Busy() || !SameMenu(from, s.battle)) return kNotNow;
+            if (!ot1::BuildBattleAct(in.reader, s.battle, act, in.steps)) {
+                Log(h, EDEN_DSMOD_LOG_WARNING, what + std::string("the menu does not have what it takes"));
+                return kNotNow;
+            }
+            return in.helper.Send(in.steps, now) ? "" : kNotNow;
         }
         if (!field || in.helper.Busy() || in.done_at) return kNotNow;
         if (wearing ? !ot1::BuildGearChange(in.reader, wear, in.steps) : !ot1::BuildItemUse(in.reader, ask, in.steps)) {
@@ -348,6 +360,7 @@ std::string Touch(Instance& in, const EdenDsmodHostApi* h, const ot1::GameState&
     }
     const std::string where = " at step " + std::to_string(a.step + 1) + " of " + std::to_string(in.steps.size());
     Log(h, EDEN_DSMOD_LOG_INFO, what + (a.done ? std::string("done") : (a.said_no ? "refused" : "failed") + where));
+    if (a.done && in.fighting) return "";
     if (a.done) {  // what it did is told from the next look at the game: this one may be from before it
         in.done_at = now;
         return "";
@@ -360,6 +373,10 @@ void Sample(void* p, const EdenDsmodHostApi* h) {
     if (!in || !h) return;
     try {
         ot1::GameState s;
+        {
+            std::lock_guard<std::mutex> lk(in->mu);
+            in->reader.menu_page = in->fight.page;
+        }
         if (in->reader_ok) {
             in->reader.Update(h, s);
             if (std::string now = in->reader.Status(); in->samples % 60 == 0 && now != in->status) Log(h, EDEN_DSMOD_LOG_INFO, now), in->status = now;
@@ -392,8 +409,9 @@ void Sample(void* p, const EdenDsmodHostApi* h) {
         PartyRows rows;
         const bool battle = playing && s.battle.Active();
         const bool commands = battle && s.battle.CanCommand();
-        int direction = 0;
-        bool moving = false;
+        const int menu_step = commands ? s.battle.menu_step : -1;
+        bool pages = false, weapons = false, large = false;
+        int foes = 0, allies = 0;  // cards that can be tapped to aim
         const bool paging = battle && int(s.battle.enemies.size()) > ot1::kEnemyCols;
         // The area is only looked at while its page is open, a few times a second.
         // The same for the stories.
@@ -455,15 +473,29 @@ void Sample(void* p, const EdenDsmodHostApi* h) {
                 in->map = {}, in->spots.clear(), in->card = {};
                 in->using_item = false;
             }
-            if (!commands) in->move = {};
-            direction = in->move.Advance(in->state.battle, s.battle);
-            moving = in->move.Busy();
+            auto& f = in->fight;
+            if (!SameMenu(in->state.battle, s.battle) || in->state.battle.cursor != s.battle.cursor || now - f.armed_at > kArmedFor) f.armed = -1;
+            if (!in->fighting || !in->helper.Busy()) {
+                const bool boost = f.acting && !f.asked && f.act.kind == ot1::BattleAct::kBoost && said.empty() && s.battle.Choosing();
+                f.acting = f.asked || (boost && s.battle.boost != f.act.to && now - f.asked_at < kBoostSettles);
+                if (!f.acting && boost && f.boost >= 0 && f.boost != s.battle.boost && s.battle.boost == f.act.to) f.Ask(ot1::BattleAct::kBoost, f.boost, s.battle, now);
+                else if (!f.acting) f.boost = -1;
+            }
+            if (in->fighting && !said.empty()) f.said = said, f.said_at = now;
+            else if (!commands || now - f.said_at > kSaidFor) f.said.clear();
             if (in->state.battle.manager != s.battle.manager) in->enemy_page = 0;
             if (s.battle.target && s.battle.target != in->state.battle.target) {
                 for (int i = 0; i < int(s.battle.enemies.size()); ++i)
                     if (s.battle.enemies[i].actor == s.battle.target) in->enemy_page = i / ot1::kEnemyCols;
             }
             in->enemy_page = std::min(in->enemy_page, std::max(0, (int(s.battle.enemies.size()) - 1) / ot1::kEnemyCols));
+            if (commands) {
+                pages = s.battle.Choosing() && s.battle.Pages() > 1;
+                large = s.battle.Large();
+                weapons = !pages && menu_step == 0 && s.battle.weapons.size() > 1 && s.battle.weapon >= 0 && s.battle.attack >= 0;
+                if (s.battle.Aiming()) foes = std::min(ot1::kEnemyCols, int(s.battle.enemies.size()) - in->enemy_page * ot1::kEnemyCols), allies = int(s.battle.players.size());
+                std::snprintf(party, sizeof party, ":%d:%llx", f.armed, static_cast<unsigned long long>(std::hash<std::string>{}(f.said)));
+            }
             party_page = playing && !battle && in->tab == ot1::kParty;
             area_page = playing && !battle && in->tab == ot1::kJourney && in->view.open;
             if (fresh) in->whole = std::move(area);
@@ -516,7 +548,7 @@ void Sample(void* p, const EdenDsmodHostApi* h) {
                 }
             }
             in->party.touch = touch, in->party.gear_touch = gear_touch;
-            if (!said.empty()) in->party.said = said, in->said_at = now, in->using_item = false;
+            if (!said.empty() && !in->fighting) in->party.said = said, in->said_at = now, in->using_item = false;
             else if (!in->using_item && now - in->said_at > kSaidFor) in->party.said.clear();
             if (tell) {
                 in->notice = in->doing, in->notice_at = now, in->using_item = false;
@@ -592,10 +624,18 @@ void Sample(void* p, const EdenDsmodHostApi* h) {
         for (int i = 0; i < 4; ++i) h->publish_i64(h->userdata, ("ot1.use" + std::to_string(i)).c_str(), i < rows.users);
         h->publish_i64(h->userdata, "ot1.battle_controls", battle);
         h->publish_i64(h->userdata, "ot1.paging", paging);
-        h->publish_i64(h->userdata, "ot1.commands", commands && !moving);
-        h->publish_i64(h->userdata, "ot1.move", direction != 0);
-        h->publish_i64(h->userdata, "ot1.up", direction < 0);
-        h->publish_i64(h->userdata, "ot1.down", direction > 0);
+        h->publish_i64(h->userdata, "ot1.commands", menu_step >= 0 && menu_step <= 2);
+        h->publish_i64(h->userdata, "ot1.few", menu_step >= 0 && menu_step <= 2 && large);
+        h->publish_i64(h->userdata, "ot1.many", menu_step >= 0 && menu_step <= 2 && !large);
+        h->publish_i64(h->userdata, "ot1.menu_pages", pages);
+        h->publish_i64(h->userdata, "ot1.weapons", weapons);
+        h->publish_i64(h->userdata, "ot1.back", menu_step >= 1 && menu_step <= 3);
+        h->publish_i64(h->userdata, "ot1.aiming", menu_step == 3);
+        h->publish_i64(h->userdata, "ot1.asking", menu_step == 4);
+        for (int i = 1; i <= 4; ++i) {
+            h->publish_i64(h->userdata, ("ot1.foes" + std::to_string(i)).c_str(), foes == i);
+            h->publish_i64(h->userdata, ("ot1.allies" + std::to_string(i)).c_str(), allies == i);
+        }
     } catch (...) {
     }
 }
@@ -729,13 +769,56 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         const int page = in->enemy_page + int(arg);
         if (page < 0 || ot1::kEnemyCols * page >= int(in->state.battle.enemies.size())) return EDEN_DSMOD_FALSE;
         in->enemy_page = page;
-    } else if (std::strcmp(action, "choose") == 0) {
+    } else if (in->state.battle.CanCommand()) {
         const auto& battle = in->state.battle;
-        if (in->move.Busy() || battle.cursor < 0 || arg < 0 || arg >= ot1::kCommandRows) return EDEN_DSMOD_FALSE;
-        const int index = battle.ChoiceAt(int(arg));
-        if (index < 0 || !battle.choices[index].enabled) return EDEN_DSMOD_FALSE;
-        in->move.destination = battle.cursor / ot1::kCommandRows * ot1::kCommandRows + index;
-        return EDEN_DSMOD_TRUE;
+        auto& f = in->fight;
+        using Act = ot1::BattleAct;
+        const auto is = [&](const char* name, int64_t count) { return std::strcmp(action, name) == 0 && arg >= 0 && arg < count; };
+        const auto ask = [&](Act::Kind kind, int to) { f.Ask(kind, to, battle, NowMs()); };
+        const auto aim = [&](uint64_t actor) {  // a card: aims at it, and carries the action out when it was aimed at
+            const auto at = std::find(battle.targets.begin(), battle.targets.end(), actor);
+            if (at == battle.targets.end()) return false;
+            const int to = int(at - battle.targets.begin());
+            if (!battle.single) ask(Act::kConfirm, -1);
+            else if (to == battle.aim) ask(Act::kConfirm, to);
+            else ask(Act::kAim, to);
+            return true;
+        };
+        const size_t first = size_t(in->enemy_page * ot1::kEnemyCols);
+        if (battle.Choosing() && std::strcmp(action, "boost") == 0 && (arg == 1 || arg == -1) && (!f.acting || f.act.kind == Act::kBoost)) {
+            const int to = (!f.acting ? battle.boost : f.boost >= 0 ? f.boost : f.act.to) + int(arg);
+            if (to < 0) return EDEN_DSMOD_FALSE;
+            if (to > battle.most_boost) f.said = to > 3 ? "That is the highest boost" : "Not enough boost points", f.said_at = NowMs();
+            else if (f.acting) f.boost = to;  // quick taps: goes on from there
+            else ask(Act::kBoost, to);
+            return EDEN_DSMOD_TRUE;
+        }
+        if (f.acting) return EDEN_DSMOD_FALSE;  // one thing at a time
+        if (battle.Choosing() && is("choose", int64_t(battle.choices.size()))) {
+            const int entry = battle.first + int(arg);
+            const ot1::Command& choice = battle.choices[size_t(arg)];
+            if (!choice.enabled) f.armed = -1, f.said = "That cannot be used now", f.said_at = NowMs();
+            else if (choice.AtOnce() && f.armed != entry) f.armed = entry, f.armed_at = NowMs(), f.said.clear();
+            else ask(Act::kChoose, entry);
+        } else if (battle.menu_step == 0 && battle.weapon >= 0 && battle.attack >= 0 && is("weapon", int64_t(battle.weapons.size())) && arg != battle.weapon) {
+            ask(Act::kWeapon, int(arg));
+        } else if (battle.Choosing() && std::strcmp(action, "menu_page") == 0 && (arg == 1 || arg == -1)) {
+            const int page = battle.first / ot1::kCommandRows + int(arg);
+            if (page < 0 || page >= battle.Pages()) return EDEN_DSMOD_FALSE;
+            f.page = {battle.menu_list, battle.cursor, battle.boost, page}, f.armed = -1;
+        } else if (is("foe", ot1::kEnemyCols) && battle.Aiming() && first + size_t(arg) < battle.enemies.size()) {
+            if (!aim(battle.enemies[first + size_t(arg)].actor)) return EDEN_DSMOD_FALSE;
+        } else if (is("ally", int64_t(battle.players.size())) && battle.Aiming()) {
+            if (!aim(battle.players[size_t(arg)].actor)) return EDEN_DSMOD_FALSE;
+        } else if (is("confirm", 1) && battle.Aiming()) {
+            ask(Act::kConfirm, battle.single ? battle.aim : -1);
+        } else if (is("back", 1) && battle.menu_step >= 1 && battle.menu_step <= 3) {
+            ask(Act::kBack, 0);
+        } else if (is("answer", 2) && battle.menu_step == 4) {
+            ask(Act::kAnswer, int(arg));
+        } else {
+            return EDEN_DSMOD_FALSE;
+        }
     } else {
         return EDEN_DSMOD_FALSE;
     }
@@ -809,8 +892,8 @@ EdenDsmodBool LoadImage(void* p, const EdenDsmodHostApi* h, const char* key, voi
         ot1::TalesView told;
         ot1::Story story;
         ot1::Notice notice;
-        int page;
-        bool reveal, textured, ready;
+        ot1::BattleView fight;
+        bool textured, ready;
         {
             std::lock_guard<std::mutex> lk(in->mu);
             if (in->page_key != key) return EDEN_DSMOD_FALSE;
@@ -822,15 +905,14 @@ EdenDsmodBool LoadImage(void* p, const EdenDsmodHostApi* h, const char* key, voi
             told = in->told;
             if (tab == ot1::kTales) story = in->story;
             notice = in->notice;
-            page = in->enemy_page;
-            reveal = in->reveal;
+            fight = {in->enemy_page, in->reveal, in->fight.armed, in->fight.said};
             ready = !in->spots.empty();
             textured = in->textured;
         }
         in->painter->SetBlack(!textured);
         const auto draw = [&] {
             if (!InGame(s)) return in->painter->Waiting(in->reader_ok ? "Load a save to begin" : "This version of the game is not supported");
-            if (s.battle.Active()) return in->painter->Battle(s, page, reveal);
+            if (s.battle.Active()) return in->painter->Battle(s, fight);
             if (tab == ot1::kJourney) return view.open ? in->painter->AreaPage(s, area, view) : in->painter->Journey(s);
             if (tab == ot1::kParty) return in->painter->Party(s, party);
             if (tab == ot1::kTales) return in->painter->TalesPage(s, story, told);

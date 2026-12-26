@@ -4,6 +4,7 @@
 // game's classes, so the layouts of its blueprints are never assumed. It only reads.
 #pragma once
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <map>
@@ -56,6 +57,7 @@ public:
     const std::string& ClassName(uint64_t cls);
     const Layout& Of(uint64_t strct);
     bool Alive(const Object& o) const;
+    Object At(uint64_t addr) const;  // the object that is there, empty when there is none
     // A function of a class or of its parents, and what calling it takes.
     Object Function(uint64_t cls, const std::string& name);
     uint32_t ParamsSize(const Object& function) const;
@@ -97,6 +99,7 @@ public:
     std::vector<int> Ints(const char* name, int max) const;
     std::vector<uint8_t> Bytes(const char* name, int max) const;
     std::vector<View> Objects(const char* name, int max) const;
+    std::vector<uint64_t> Pointers(const char* name, int max) const;  // as they stand, empty places too
     // One whole number of every item of an array of structs, read in one go.
     std::vector<int> Column(const char* name, const char* member, int max) const;
     // Two whole numbers of every item of an array of structs, read in one go.
@@ -144,10 +147,14 @@ struct BattleUnit {
     std::vector<Ailment> ailments;
 };
 
-constexpr int kCommandRows = 8;
+constexpr int kCommandRows = 9;  // entries of the game's menu on a page
+constexpr int kWeapons = 6;
 struct Command {
-    std::string label, ability, detail;
-    bool enabled = false;
+    std::string label, ability, detail, option;  // option: an item's row in ItemDB
+    int type = 0;                                // ECOMMAND_MENU_TYPE
+    bool attack = false, enabled = false;
+    // Flee, Defend and calling someone in happen as they are chosen: there is no target to pick and no way back.
+    bool AtOnce() const { return type >= 3 && type <= 6; }
     bool operator==(const Command&) const = default;
 };
 
@@ -156,22 +163,33 @@ struct BattleState {
     int flow = -1, turn = 0;
     int menu_step = -1, boost = 0;
     uint64_t menu_list = 0;
+    std::string menu_name;
     int menu_count = 0, cursor = -1;
+    int first = 0;                 // the menu's entry that is the first of `choices`, one page of it
     std::vector<Command> choices;
-    // The touch grid has two columns of four slots. Short menus leave the bottom row for help.
-    int Rows() const { return choices.size() <= 6 ? 3 : 4; }
-    int ChoiceAt(int slot) const {
-        if (slot < 0 || slot >= kCommandRows || slot % 4 >= Rows()) return -1;
-        const int i = slot / 4 * Rows() + slot % 4;
-        return i < int(choices.size()) ? i : -1;
-    }
+    int attack = -1;               // the main menu's entry for a normal attack
+    int most_boost = 0;            // what the traveler has points for
+    std::vector<int> weapons;      // that the traveler carries, in the game's order: 0 sword to 5 staff
+    int weapon = -1;               // the one in hand, in that list
+    // Step 3: who the chosen action can be aimed at. Not `single`: it is for all of them.
+    bool single = false;
+    std::vector<uint64_t> targets;
+    int aim = -1;
     uint64_t target = 0;
+    Command chosen;
+    int answer = -1;               // step 4, a question: the answer under the cursor, 0 yes and 1 no
     bool CanCommand() const { return menu_step >= 0; }
+    bool Choosing() const { return menu_step >= 0 && menu_step <= 2; }
+    bool Aiming() const { return menu_step == 3; }
+    bool Large() const { return Pages() == 1 && choices.size() <= 6; }  // few entries: large buttons
+    int Pages() const { return std::max(1, (menu_count + kCommandRows - 1) / kCommandRows); }
     std::vector<BattleUnit> enemies, players;
     std::vector<uint64_t> order, next_order;
     bool Active() const { return manager != 0; }
     const BattleUnit* Find(uint64_t actor) const;
 };
+
+extern const char* const kBattleMenus[3];  // the command actor's menus, by its step
 
 struct GameState {
     bool loaded = false;  // the game's save data object is there; the title screen has one too, an empty new game
@@ -247,8 +265,15 @@ struct Row {
     View view(Engine& e) const { return *this ? View(e, addr, type) : View(); }
 };
 
+// Another page of the battle menu than the cursor's, for as long as the menu stays as it is.
+struct MenuPage {
+    uint64_t list = 0;
+    int cursor = -1, boost = 0, page = 0;
+};
+
 class Reader {
 public:
+    MenuPage menu_page;  // set before Update
     bool Init(const EdenDsmodHostApi* host, const char* build_hex, std::string& why) { return e_.Init(host, build_hex, why); }
     void Update(const EdenDsmodHostApi* host, GameState& out);
     // After Update: the part of the save that only the area's page needs.

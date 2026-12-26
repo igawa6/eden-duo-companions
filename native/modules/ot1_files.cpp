@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ot1_files.h"
 
+#include <cctype>
 #include <algorithm>
 #include <climits>
 #include <cstring>
@@ -23,6 +24,15 @@
 #endif
 
 namespace ot1 {
+
+size_t NameHash::operator()(const std::string& s) const {
+    uint64_t h = 0xcbf29ce484222325;
+    for (unsigned char c : s) h = (h ^ uint64_t(std::tolower(c))) * 0x100000001b3;
+    return size_t(h);
+}
+bool NameSame::operator()(const std::string& a, const std::string& b) const {
+    return a.size() == b.size() && std::equal(a.begin(), a.end(), b.begin(), [](unsigned char x, unsigned char y) { return std::tolower(x) == std::tolower(y); });
+}
 namespace {
 
 const char* const kContent = "Kingship/Content/";
@@ -458,7 +468,7 @@ bool GameFiles::ReadTexture(const std::string& path, Image& out) const {
     return ParseTexture(x, bulk, out);
 }
 
-bool GameFiles::ReadTexts(const std::string& path, std::unordered_map<std::string, std::string>& out) const {
+bool GameFiles::ReadTexts(const std::string& path, ByName<std::string>& out) const {
     Table t;
     if (!ReadTable(path, t)) return false;
     out.clear();

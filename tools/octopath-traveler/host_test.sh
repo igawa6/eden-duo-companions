@@ -15,5 +15,9 @@ done
 [ -f "$out/bc.o" ] || { g++ "${flags[@]}" -w -c "$sdk/externals/bc_decoder/bc_decoder.cpp" -o "$out/bc.o" & pids+=($!); }
 for p in "${pids[@]}"; do wait "$p"; done
 g++ -static -o "$out/ot1_test" "$out"/*.o
-"$out/ot1_test"
-if [ -n "$romfs" ]; then OT1_ROMFS="$romfs" OT1_OUT="$out" "$out/ot1_test"; fi  # pictures: $out/*.pam
+# Without the game's files and with them (which also draws $out/*.pam), at the same time.
+"$out/ot1_test" > "$out/plain.log" 2>&1 & plain=$!
+bad=0
+if [ -n "$romfs" ]; then OT1_ROMFS="$romfs" OT1_OUT="$out" "$out/ot1_test" || bad=1; fi
+wait "$plain" || bad=1
+cat "$out/plain.log"; exit "$bad"

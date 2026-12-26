@@ -106,9 +106,10 @@ public:
     std::map<int, Character> characters;
     std::map<int, Job> jobs;
     std::unordered_map<int, Item> items;
-    std::unordered_map<std::string, int> item_rows;  // ItemDB's row -> item id
+    ByName<int> item_rows;  // ItemDB's row -> item id
     std::unordered_map<int, Enemy> enemies;
-    std::unordered_map<std::string, std::string> ability_names, ability_details;
+    ByName<std::string> ability_names, ability_details;
+    ByName<int> ability_costs;  // SP, before anything the traveler wears or knows makes it less
     std::map<int, Grow> grow;
     std::unordered_map<int, std::pair<int, int>> support_bonus;  // ability id -> stat, amount
     std::unordered_map<int, std::string> ability_rows;           // ability id -> its row
@@ -116,7 +117,7 @@ public:
     std::unordered_map<std::string, std::string> icons;
 
 private:
-    std::unordered_map<std::string, std::string> texts_;
+    ByName<std::string> texts_;
 };
 
 extern const char* const kRegionFiles[8];  // the area emblems' names
