@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "type": "dual-screen-mod",
+  "title_id": "010062B01525C000",
+  "name": "Persona 4 Golden live companion",
+  "version": "1.0.1",
+  "min_runtime": 18,
+  "requires_module": true,
+  "module": {
+    "abi": 1,
+    "build_ids": [
+      "66B2B6D53549A6364A43F69E282E3882F4D7028E000000000000000000000000",
+      "0000000000000000000000000000000000000000000000000000000000000000"
+    ],
+    "libraries": {}
+  }
+}

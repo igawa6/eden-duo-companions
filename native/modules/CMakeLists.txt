@@ -2469,3 +2469,35 @@ if(BUILD_TESTING AND NOT ANDROID AND Python3_Interpreter_FOUND)
             --check)
 endif()
 # --- end dsmod-dkctf ---
+
+# --- Persona 4 Golden (dsmod-p4g) ---
+# Game 1.0.2. Font, portraits, icons and texts are read at run time from the player's own
+# data_e.cpk / data.cpk with Persona 5 Royal's archive reader.
+set(P4G_MODULE_SOURCES
+    010062B01525C000.cpp
+    p4g_art.h
+    p4g_font.h
+    p4g_help.h
+    p4g_labels.h
+    p4g_map.h
+    p4g_pins.inc
+    p4g_reader.h
+    p4g_text.h
+    p5r_dialogue_reader.h
+    p5r_font.h
+    p5r_romfs_assets.cpp
+    p5r_romfs_assets.h)
+dsmod_add_module(dsmod-p4g EXCLUDE_FROM_ALL
+    TITLE 010062B01525C000
+    SOURCES ${P4G_MODULE_SOURCES}
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions)
+target_compile_options(dsmod-p4g PRIVATE -Wall -Wextra -Werror)
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-p4g-module SOURCES p4g_module_test.cpp ${P4G_MODULE_SOURCES})
+endif()
+if(BUILD_TESTING AND NOT ANDROID AND Python3_Interpreter_FOUND)
+    add_test(NAME dsmod-p4g-manifest
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/p4g/gen_manifest.py" --check)
+    set_tests_properties(dsmod-p4g-manifest PROPERTIES SKIP_RETURN_CODE 77)
+endif()
+# --- end dsmod-p4g ---
