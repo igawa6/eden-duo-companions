@@ -2469,3 +2469,29 @@ if(BUILD_TESTING AND NOT ANDROID AND Python3_Interpreter_FOUND)
             --check)
 endif()
 # --- end dsmod-dkctf ---
+
+# XCOM 2 and XCOM 2: War of the Chosen (XCOM 2 Collection, update v131072): one source, one library per title.
+# The game state comes from UE3 reflection by name; only the engine layout is per build (checked against the build ID).
+dsmod_add_module(dsmod-xcom2 EXCLUDE_FROM_ALL
+    TITLE 0100D0B00FB74001
+    SOURCES xcom2.cpp xcom2_font_adv.h
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions
+    COMPILE_DEFINITIONS XCOM_TITLE_ID=0x0100D0B00FB74001)
+dsmod_add_module(dsmod-xcom2-wotc EXCLUDE_FROM_ALL
+    TITLE 0100D0B00FB74002
+    SOURCES xcom2.cpp xcom2_font_adv.h
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions
+    COMPILE_DEFINITIONS XCOM_TITLE_ID=0x0100D0B00FB74002)
+foreach(xcom_target IN ITEMS dsmod-xcom2 dsmod-xcom2-wotc)
+    target_compile_options(${xcom_target} PRIVATE -Wall -Wextra -Werror)
+endforeach()
+if(BUILD_TESTING AND NOT ANDROID)
+    # the parts that need no running game: the font advance table against the package font, unit names, the ability bar filter,
+    # what a hit takes off a target, the enemy rows
+    dsmod_add_test(dsmod-xcom2 KEEP_ASSERTS
+        SOURCES xcom2_test.cpp
+        COMPILE_OPTIONS -Wall -Wextra -Werror
+        COMPILE_DEFINITIONS XCOM_TITLE_ID=0x0100D0B00FB74001
+            XCOM2_FONT_BIN="${CMAKE_CURRENT_LIST_DIR}/../../packages/XCOM2Tactical/dualscreen/font/xcom_font.bin")
+endif()
+# --- end dsmod-xcom2 ---
