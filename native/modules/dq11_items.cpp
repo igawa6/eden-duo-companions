@@ -64,7 +64,7 @@ std::optional<Bags> ReadBags(const MemRead& read, u64 main_base, std::map<std::u
             Stack s{};
             if (shared[i] < 0x1000000 || shared[i] % 8 || !read(shared[i] + 0x10, &s, sizeof s) || s.count < 1 || s.count > 9999) continue;
             const int item = ItemOf(read, main_base, names, s.name);
-            if (item != kNoItem) out[KindOf(bag, s.category)].push_back({item, s.count, owner, owner >= 0 && s.slot > 0, s.name});
+            if (item != kNoItem) out[KindOf(bag, s.category)].push_back({item, s.count, owner, owner >= 0 && s.slot > 0, s.name, bag, static_cast<int>(i / 2)});
         }
         return true;
     };

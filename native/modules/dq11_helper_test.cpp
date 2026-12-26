@@ -6,19 +6,20 @@
 #include <cstring>
 #include <map>
 #include <string>
+#include <vector>
 
 using namespace dq11;
 
 namespace {
 struct Game {
     std::map<u32, u32> words;
-    u64 flag = 0;
     bool broken = false;
-    int checks = 0, travels = 0, stale = 0;
-    u32 code = 0, why = 0;
+    int checks = 0, travels = 0, item_checks = 0, stale = 0;
+    std::vector<u32> uses; ///< whom an item was used on
+    u32 code = 0, why = 0, who = 0b1001, reach = 1;
+    u64 flag() { return static_cast<u64>(words[0x1C]) << 32 | words[0x18]; }
     Mailbox Box() {
-        return {[this](u32 at, u32* v) { *v = words[at]; return !broken; }, [this](u32 at, u32 v) { words[at] = v; return !broken; },
-                [this](u32 at, u64 v) { assert(at == 0x18); flag = v; return !broken; }};
+        return {[this](u32 at, u32* v) { *v = words[at]; return !broken; }, [this](u32 at, u32 v) { words[at] = v; return !broken; }};
     }
     /// One tick of the game, as the helper sees it.
     void Tick() {
@@ -26,8 +27,9 @@ struct Game {
         if (words[0x10] != words[0xFFC]) {
             ++stale, words[0x64] = 3, words[0x68] = 0;
         } else {
-            words[0x64] = code, words[0x68] = why;
-            ++(words[0xC] == 2 ? travels : checks);
+            words[0x64] = code, words[0x68] = why, words[0x6C] = code ? 0 : who, words[0x70] = reach;
+            if (words[0xC] == 4) uses.push_back(words[0x34]);
+            else ++(words[0xC] == 2 ? travels : words[0xC] == 3 ? item_checks : checks);
         }
         words[0x60] = words[8];
     }
@@ -35,16 +37,18 @@ struct Game {
 
 void Talk() {
     Game g;
-    FastTravel t;
+    Helper h;
+    FastTravel t{h};
     t.Open(5), t.Step(1);
-    assert(!t.Bound() && t.Why() == TravelWhy::kNoHelper && !t.Go());
-    assert(!FastTravel{}.Bind({}));
+    assert(!h.Bound() && t.Why() == TravelWhy::kNoHelper && !t.Go());
+    t.Close();
+    assert(!Helper{}.Bind({}));
     g.words[0x60] = 41; // answers of an earlier session
-    assert(t.Bind(g.Box()) && t.Bound() && g.words[0xFFC] == 1);
+    assert(h.Bind(g.Box()) && h.Bound() && g.words[0xFFC] == 1);
     t.Step(1), g.Tick();
     assert(g.checks == 0); // nothing chosen: nothing asked
     t.Open(0x700000005), t.Step(1000);
-    assert(t.Why() == TravelWhy::kAsking && !t.Go() && g.words[8] == 42 && g.flag == 0x700000005);
+    assert(t.Why() == TravelWhy::kAsking && !t.Go() && g.words[8] == 42 && g.flag() == 0x700000005);
     g.Tick(), t.Step(1010);
     assert(g.checks == 1 && g.travels == 0 && t.Why() == TravelWhy::kReady);
     t.Step(1200), g.Tick();
@@ -61,8 +65,9 @@ void Talk() {
 void Refusals() {
     for (u32 why = 1; why <= u32(TravelWhy::kClosed); ++why) {
         Game g;
-        FastTravel t;
-        assert(t.Bind(g.Box()));
+        Helper h;
+        FastTravel t{h};
+        assert(h.Bind(g.Box()));
         t.Open(5), t.Step(1000), g.Tick(), t.Step(1010);
         assert(t.Go()); // yes when asked, no by the time of the tap
         g.code = 5, g.why = why;
@@ -73,8 +78,9 @@ void Refusals() {
         assert(t.Why() == TravelWhy::kReady && g.travels == 1); // (the refused one: a tap counts once)
     }
     Game g;
-    FastTravel t;
-    assert(t.Bind(g.Box()));
+    Helper h;
+    FastTravel t{h};
+    assert(h.Bind(g.Box()));
     g.code = 5, g.why = 77;
     t.Open(5), t.Step(1000), g.Tick(), t.Step(1010);
     assert(t.Why() == TravelWhy::kNoAnswer);
@@ -82,8 +88,9 @@ void Refusals() {
 
 void Silence() {
     Game g;
-    FastTravel t;
-    assert(t.Bind(g.Box()));
+    Helper talk;
+    FastTravel t{talk};
+    assert(talk.Bind(g.Box()));
     t.Open(5), t.Step(1000), g.Tick(), t.Step(1010);
     assert(t.Go());
     for (u64 at = 1020; at < 2700; at += 20) t.Step(at); // the game is paused
@@ -93,8 +100,9 @@ void Silence() {
     // a place closed or changed while its travel is in flight
     for (const bool other : {false, true}) {
         Game h;
-        FastTravel s;
-        assert(s.Bind(h.Box()));
+        Helper other_talk;
+        FastTravel s{other_talk};
+        assert(other_talk.Bind(h.Box()));
         s.Open(5), s.Step(1000), h.Tick(), s.Step(1010);
         assert(s.Go());
         s.Step(1020);
@@ -109,15 +117,112 @@ void Silence() {
     assert(t.Why() == TravelWhy::kNoAnswer && !t.Go());
     Game none;
     none.broken = true;
-    assert(!t.Bind(none.Box()) && !t.Bound());
+    assert(!talk.Bind(none.Box()) && !talk.Bound());
     Game fresh;
-    assert(t.Bind(fresh.Box()));
+    assert(talk.Bind(fresh.Box()));
     t.Open(0), t.Step(1000), fresh.Tick();
     assert(t.Why() == TravelWhy::kNotFound && fresh.checks == 0);
+}
+
+constexpr ItemPlace Herbs{0x300000007, 8, 2, 33};
+
+void Items() {
+    Game g;
+    Helper h;
+    ItemUse u{h};
+    u.Open(Herbs), u.Step(1);
+    assert(u.Why() == ItemWhy::kNoHelper && !u.Use(0));
+    u.Close();
+    assert(h.Bind(g.Box()));
+    u.Step(5), g.Tick();
+    assert(g.item_checks == 0);
+    u.Open(Herbs), u.Step(1000);
+    assert(u.Why() == ItemWhy::kAsking && !u.Use(0) && g.words[0x20] == 7 && g.words[0x24] == 3 && g.words[0x28] == 8 && g.words[0x2C] == 2 && g.words[0x30] == 33);
+    g.Tick(), u.Step(1010);
+    assert(u.Why() == ItemWhy::kReady && u.Who() == 0b1001 && !u.Everyone());
+    for (const int nobody : {-1, 1, 7, 8}) assert(!u.Use(nobody));
+    for (u64 at = 1020; at < 1990; at += 10) u.Step(at), g.Tick();
+    assert(g.item_checks == 1); // once a second
+    assert(!u.Using() && u.Use(3) && u.Using() && !u.Use(0) && !u.Use(3));
+    u.Step(1995), g.Tick();
+    u.Open({Herbs.name, 8, 2, 32}); // the bag is read before the answer: the use still counts
+    u.Step(2000);
+    assert(!u.Using() && g.uses == std::vector<u32>{3} && u.Used() == 1 && u.Why() == ItemWhy::kUsed && u.Who() == 0b1001 && !u.Use(3)); // (one at a time)
+    u.Open({Herbs.name, 8, 2, 32});
+    for (u64 at = 2010; at < 3190; at += 10) u.Step(at), g.Tick();
+    assert(g.item_checks == 1 && u.Why() == ItemWhy::kUsed);
+    u.Step(3210), g.Tick(), u.Step(3220);
+    assert(g.item_checks == 2 && g.words[0x30] == 32 && u.Why() == ItemWhy::kReady && g.uses.size() == 1);
+    // the count changes otherwise: asked again at once, and what is shown stays
+    u.Open({Herbs.name, 8, 1, 30});
+    assert(u.Who() == 0b1001);
+    u.Step(3230), g.Tick(), u.Step(3240);
+    assert(g.item_checks == 3 && g.words[0x2C] == 1 && u.Why() == ItemWhy::kReady);
+    // another one is chosen after the tap: nothing is used
+    assert(u.Use(0));
+    u.Open({9, 8, 5, 1});
+    assert(u.Who() == 0 && !u.Use(0));
+    u.Step(3250), g.Tick(), u.Step(3260);
+    assert(g.uses.size() == 1 && g.item_checks == 4);
+    assert(u.Use(0));
+    u.Step(3270), u.Open(Herbs), g.Tick(); // and while the use is on its way
+    assert(g.uses.size() == 1 && g.stale == 1);
+    u.Step(3280), g.Tick(), u.Step(3290);
+    // no by the time of the tap: said, once
+    assert(u.Use(0));
+    g.code = 5, g.why = u32(ItemWhy::kNoEffect);
+    u.Step(3300), g.Tick(), u.Step(3310);
+    assert(u.Why() == ItemWhy::kNoEffect && u.Used() == 1 && u.Who() == 0 && g.uses.size() == 2);
+    for (u64 at = 3320; at < 6000; at += 20) u.Step(at), g.Tick();
+    assert(g.uses.size() == 2);
+    // each reason, and one that is none
+    for (u32 why = 1; why < 20; ++why) {
+        g.why = why;
+        for (u64 at = 0; at <= 1100; at += 100) u.Step(6000 + why * 2000 + at), g.Tick();
+        const bool known = why <= 4 || (why >= 9 && why <= 13);
+        assert(u.Why() == (known ? ItemWhy(why) : ItemWhy::kNoAnswer) && ItemSays(u.Why()));
+    }
+    // paused: given up, and the old tap does nothing later
+    g.code = g.why = 0;
+    u.Close(), u.Open(Herbs), u.Step(90000), g.Tick(), u.Step(90010);
+    assert(u.Use(0));
+    for (u64 at = 90020; at < 91600; at += 20) u.Step(at);
+    assert(u.Why() == ItemWhy::kNoAnswer && !u.Use(0));
+    g.Tick();
+    assert(g.uses.size() == 2);
+}
+
+/// Both at once: each waits its turn, and neither gives up or takes the other's.
+void Together() {
+    Game g;
+    Helper h;
+    FastTravel t{h};
+    ItemUse u{h};
+    assert(h.Bind(g.Box()));
+    g.reach = 0;
+    t.Open(5), u.Open(Herbs);
+    t.Step(1000), u.Step(1000);
+    assert(u.Why() == ItemWhy::kAsking);
+    u.Close(); // not its request
+    g.Tick(), t.Step(1010);
+    assert(t.Why() == TravelWhy::kReady && g.stale == 0);
+    u.Open(Herbs), u.Step(1010), g.Tick(), t.Step(1015), u.Step(1020);
+    assert(u.Why() == ItemWhy::kReady && u.Everyone() && g.checks == 1 && g.item_checks == 1);
+    // bound anew with a request in flight: it is lost, and the old mailbox is left alone
+    u.Step(2100);
+    Game later;
+    assert(h.Bind(later.Box()));
+    g.broken = true;
+    u.Step(2110);
+    assert(u.Why() == ItemWhy::kNoAnswer);
+    u.Step(3110), later.Tick(), u.Step(3120);
+    assert(later.item_checks == 1 && u.Why() == ItemWhy::kReady);
 }
 } // namespace
 
 int main() {
+    Items();
+    Together();
     Talk();
     Refusals();
     Silence();

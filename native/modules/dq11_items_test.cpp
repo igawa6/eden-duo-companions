@@ -87,6 +87,7 @@ void Reads() {
     assert(bags);
     const auto& usable = (*bags)[kUsable];
     assert(usable.size() == 3 && Is(usable[0], "I_USE_001", 21, -1, false) && usable[1].item == kUnknownItem && usable[1].count == 2 && Is(usable[2], "I_USE_001", 3, 0, false));
+    assert(usable[1].bag == 8 && usable[1].index == 3 && usable[2].bag == 0 && usable[2].index == 1); // (as the game counts, gaps too)
     const auto& gear = (*bags)[kEquipment];
     assert(gear.size() == 3 && Is(gear[0], "E_CLO_1002", 2, -1, false) && Is(gear[1], "W_TSW_0023", 1, 0, true) && Is(gear[2], "W_STK_0001", 1, 3, false));
     assert((*bags)[kMaterial].size() == 1 && Is((*bags)[kKeyItem].at(0), "I_S_017", 1, -1, false) && Is((*bags)[kRecipeBook].at(0), "I_R_019", 1, -1, false));

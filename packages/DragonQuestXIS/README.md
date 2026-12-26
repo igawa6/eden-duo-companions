@@ -61,11 +61,19 @@ Six pages, Map, Party, Items, Recipes, Quests and Bestiary, with their names at 
 
 With its switches as they come, it only reads the game. Nothing is written to it or to your save.
 
-**Fast travel by touch** is the one thing that acts in the game, and it is off until switched on (the last line of the Filter list). A tap on a
+Two things act in the game, and each is off until switched on.
+
+**Fast travel by touch** is the last line of the Filter list. A tap on a
 Zoom point of the world map then opens a card that says whether the hero can go there now, and why not if he cannot, with two
 buttons: "Open its map" and "Travel here". The game's own Zoom does the travelling, and its own rules are asked first: not in a battle, with a menu open, during a scene, where Zoom is
 forbidden, before he has learned it, or to a place he has not been to or that the story has closed.
-It needs frame generation to be off when the game starts; the card says so if its helper is not there.
+
+**Use items by touch** is a switch under a usable item on the Items page. With it on, the companions stand below it with their HP and MP, and a tap on
+one uses the item on them. The game's own code for its item menu does it: it takes one from the bag only if it had an effect, so a
+medicinal herb is not wasted on someone at full HP. The same rules come first: not in a battle, with a menu open or during a scene. Items with an event of their
+own (seeds, a chimaera wing) are left to the game's menu. Once the last one is used, no other item is chosen until you tap one.
+
+Both need frame generation to be off when the game starts; the page says so if their helper is not there.
 
 ## How it reads the game
 
@@ -112,10 +120,10 @@ It needs frame generation to be off when the game starts; the card says so if it
 - **Other areas' maps** (`dq11_browse.cpp`; `dq11_browse.inc`: numbers and ids). Which places were visited, which Zoom points can be
   used and how far the story is are save flags too. The game has not loaded those areas, so what is marked there goes by the
   part of the story each level's name gives, and by what was collected.
-- **Fast travel** (`native/helper/dq11_guest_helper.S`, `dualscreen/guest/`, `dq11_helper.cpp`) is a small helper inside the game, installed by the
+- **Fast travel and items by touch** (`native/helper/dq11_guest_helper.S`, `dualscreen/guest/`, `dq11_helper.cpp`) go through a small helper inside the game, installed by the
   runtime's load plan. It replaces the first instruction of the field controller's tick, runs that instruction itself, and does nothing else until the companion asks.
   Asked, it makes the checks above with the game's own functions, on the game's own thread, and calls the function the game travels
-  with. A request the game did not take up within 1.5 seconds is given up, so nothing happens long after a tap. The load plan has the helper's own code, addresses in this
+  with, or the one its item menu uses an item with. An item is named with its bag, its place there and how many there are: if any of it has changed, nothing is used. A request the game did not take up within 1.5 seconds is given up, so nothing happens long after a tap. The load plan has the helper's own code, addresses in this
   build and the one instruction it replaces. `build_helper_plan.py` makes it and checks each address against the player's own copy of the program; `helper_test.py` runs it in an emulator.
 - **The party** (`dq11_party.cpp`) is read once a second while its page is open (every five seconds otherwise), from the game instance's player object. The
   attributes are the totals the game keeps for its own menu, gear and seeds included. The eight tables of what each level takes are read from the player's own files; `dq11_party.inc` has numbers and ids only.
@@ -171,6 +179,7 @@ On the same device, 25 December 2026, in Cobblestone and Cobblestone Tor:
   the castle, which moved on with the story.
 - The Battle page opening and closing by itself, also in a fight after moving to another area, and with a guest beside the hero.
 - The map with whole floors and corridors after the parchment is taken out.
+- Using a healing item by touch.
 - The list of places, the Party page for the hero alone, the Items page's list, names and descriptions, the Quests page, and the Bestiary with 12 kinds in it.
 
 ## Not checked yet
@@ -178,6 +187,7 @@ On the same device, 25 December 2026, in Cobblestone and Cobblestone Tor:
 - The Party page with more than the hero, who is alone at this point of act 1: a party of several,
   accessories and a second weapon or shield were not seen. Serena is always shown with long hair.
 - On the Items page: recipe books, and what members other than the hero carry.
+- Items by touch other than healing ones, and with more companions than there are early in act 1.
 - The Recipes page on the device with recipes in it: none is learned at this point of act 1. The game's table was read from a copy of the running game's
   memory, with a made-up list of what is learned. The mini medals were not seen in the game yet either.
 - The monsters' pictures and the elements' table on the device; they were run on a computer with every monster beaten. No monster was compared with the game's own book yet.

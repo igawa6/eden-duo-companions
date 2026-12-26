@@ -54,6 +54,8 @@ inline constexpr SizedName kSizedNames[] = {
     {"dq.q.name", 0x20},
     {"dq.r.name", 0x20},
     {"dq.t#.word", 0x20},
+    {"dq.u#.hp_text", 0x8},
+    {"dq.u#.mp_text", 0x8},
     {"dq.w#.name", 0x60},
 };
 } // namespace dq11

@@ -11,7 +11,7 @@
   ]
  },
  "load_plan": "guest/<build>/load-plan.json",
- "_note": "Reads the game; only fast travel, off until switched on, acts in it. The maps, windows, icons, font and item names are read at run time from the player's own game files; none are shipped. GPL-3.0-or-later.",
+ "_note": "Reads the game; only fast travel and items by touch, both off until switched on, act in it. The maps, windows, icons, font and item names are read at run time from the player's own game files; none are shipped. GPL-3.0-or-later.",
  "canvas_w": 1240,
  "canvas_h": 1080,
  "background": "#FF000000",
@@ -27,7 +27,8 @@
   "dq.show_details": 0,
   "dq.show_unbeaten": 0,
   "dq.show_pep": 0,
-  "dq.touch_travel": 0
+  "dq.touch_travel": 0,
+  "dq.touch_items": 0
  },
  "persist_flags": [
   "dq.icons",
@@ -37,7 +38,8 @@
   "dq.show_details",
   "dq.show_unbeaten",
   "dq.show_pep",
-  "dq.touch_travel"
+  "dq.touch_travel",
+  "dq.touch_items"
  ],
  "actions": {
   "pin": {
@@ -161,6 +163,15 @@
    "kind": "module",
    "action": "kind",
    "argument": 4
+  },
+  "use": {
+   "kind": "module",
+   "action": "use",
+   "argument": "$payload"
+  },
+  "touch_items": {
+   "kind": "flag",
+   "flag": "dq.touch_items"
   },
   "craft": {
    "kind": "module",
@@ -6756,6 +6767,2847 @@
      "repeat_bind": "dq.i.values",
      "repeat_dy": 36,
      "need_bind": "dq.i_any"
+    },
+    {
+     "type": "image",
+     "rect": [
+      716,
+      544,
+      472,
+      20
+     ],
+     "src": "module:ui/line",
+     "need_bind": "dq.u_on"
+    },
+    {
+     "type": "label",
+     "rect": [
+      722,
+      584,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "Use items by touch",
+     "need_bind": "dq.u_on"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1122,
+      584,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "on",
+     "align": "right",
+     "need_bind": "dq.u_on"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1136,
+      570,
+      48,
+      48
+     ],
+     "src": "module:ui/check",
+     "need_bind": "dq.u_on"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      716,
+      560,
+      472,
+      70
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.u_on",
+     "on_tap": "touch_items",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      716,
+      544,
+      472,
+      20
+     ],
+     "src": "module:ui/line",
+     "need_bind": "dq.u_off"
+    },
+    {
+     "type": "label",
+     "rect": [
+      722,
+      584,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "text": "Use items by touch",
+     "need_bind": "dq.u_off"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1122,
+      584,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "text": "off",
+     "align": "right",
+     "need_bind": "dq.u_off"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1136,
+      570,
+      48,
+      48
+     ],
+     "src": "module:ui/check",
+     "need_bind": "dq.u_off",
+     "tint": "#28FFFFFF"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      716,
+      560,
+      472,
+      70
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.u_off",
+     "on_tap": "touch_items",
+     "haptic": "light"
+    },
+    {
+     "type": "label",
+     "rect": [
+      952,
+      640,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FF9BD67A",
+     "bind_text": "dq.u_say",
+     "align": "center",
+     "need_bind": "dq.u_good"
+    },
+    {
+     "type": "label",
+     "rect": [
+      952,
+      640,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "bind_text": "dq.u_say",
+     "align": "center",
+     "need_bind": "dq.u_calm"
+    },
+    {
+     "type": "image",
+     "rect": [
+      716,
+      674,
+      472,
+      68
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "need_bind": "dq.u0.w_yes"
+    },
+    {
+     "type": "image",
+     "rect": [
+      728,
+      683,
+      50,
+      50
+     ],
+     "src_bind": "dq.u0.face",
+     "need_bind": "dq.u0.w_yes"
+    },
+    {
+     "type": "label",
+     "rect": [
+      790,
+      698,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.u0.name",
+     "wrap_width": 152,
+     "max_lines": 1,
+     "need_bind": "dq.u0.w_yes"
+    },
+    {
+     "type": "label",
+     "rect": [
+      950,
+      683,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ƨư",
+     "need_bind": "dq.u0.w_yes",
+     "line_gap": 4,
+     "_text": "HP"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      986,
+      689,
+      84,
+      13
+     ],
+     "bind": "dq.u0.hp",
+     "max_bind": "dq.u0.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.u0.w_yes"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1172,
+      683,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.u0.hp_text_t3",
+     "align": "right",
+     "need_bind": "dq.u0.w_yes",
+     "line_gap": 4
+    },
+    {
+     "type": "label",
+     "rect": [
+      950,
+      707,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ƭư",
+     "need_bind": "dq.u0.w_yes",
+     "line_gap": 4,
+     "_text": "MP"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      986,
+      713,
+      84,
+      13
+     ],
+     "bind": "dq.u0.mp",
+     "max_bind": "dq.u0.mp_max",
+     "image": "module:ui/mp",
+     "color": "#FF4888E0",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.u0.w_yes"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1172,
+      707,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.u0.mp_text_t3",
+     "align": "right",
+     "need_bind": "dq.u0.w_yes",
+     "line_gap": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      716,
+      674,
+      472,
+      68
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.u0.w_yes",
+     "on_tap": "use",
+     "payload": "0",
+     "haptic": "medium"
+    },
+    {
+     "type": "image",
+     "rect": [
+      716,
+      674,
+      232,
+      68
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "need_bind": "dq.u0.p_yes"
+    },
+    {
+     "type": "image",
+     "rect": [
+      726,
+      685,
+      46,
+      46
+     ],
+     "src_bind": "dq.u0.face",
+     "need_bind": "dq.u0.p_yes"
+    },
+    {
+     "type": "label",
+     "rect": [
+      782,
+      686,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.u0.name",
+     "wrap_width": 156,
+     "max_lines": 1,
+     "need_bind": "dq.u0.p_yes"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      782,
+      717,
+      60,
+      13
+     ],
+     "bind": "dq.u0.hp",
+     "max_bind": "dq.u0.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.u0.p_yes"
+    },
+    {
+     "type": "label",
+     "rect": [
+      936,
+      711,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.u0.hp_text_t3",
+     "align": "right",
+     "need_bind": "dq.u0.p_yes",
+     "line_gap": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      716,
+      674,
+      232,
+      68
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.u0.p_yes",
+     "on_tap": "use",
+     "payload": "0",
+     "haptic": "medium"
+    },
+    {
+     "type": "image",
+     "rect": [
+      716,
+      674,
+      472,
+      68
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "need_bind": "dq.u0.w_no",
+     "tint": "#70FFFFFF"
+    },
+    {
+     "type": "image",
+     "rect": [
+      728,
+      683,
+      50,
+      50
+     ],
+     "src_bind": "dq.u0.face",
+     "need_bind": "dq.u0.w_no",
+     "tint": "#70FFFFFF"
+    },
+    {
+     "type": "label",
+     "rect": [
+      790,
+      698,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.u0.name",
+     "wrap_width": 152,
+     "max_lines": 1,
+     "need_bind": "dq.u0.w_no"
+    },
+    {
+     "type": "label",
+     "rect": [
+      950,
+      683,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "text": "ƨư",
+     "need_bind": "dq.u0.w_no",
+     "line_gap": 4,
+     "_text": "HP"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      986,
+      689,
+      84,
+      13
+     ],
+     "bind": "dq.u0.hp",
+     "max_bind": "dq.u0.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.u0.w_no"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1172,
+      683,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.u0.hp_text_t3",
+     "align": "right",
+     "need_bind": "dq.u0.w_no",
+     "line_gap": 4
+    },
+    {
+     "type": "label",
+     "rect": [
+      950,
+      707,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "text": "ƭư",
+     "need_bind": "dq.u0.w_no",
+     "line_gap": 4,
+     "_text": "MP"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      986,
+      713,
+      84,
+      13
+     ],
+     "bind": "dq.u0.mp",
+     "max_bind": "dq.u0.mp_max",
+     "image": "module:ui/mp",
+     "color": "#FF4888E0",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.u0.w_no"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1172,
+      707,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.u0.mp_text_t3",
+     "align": "right",
+     "need_bind": "dq.u0.w_no",
+     "line_gap": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      716,
+      674,
+      472,
+      68
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.u0.w_no",
+     "on_tap": "use",
+     "payload": "0"
+    },
+    {
+     "type": "image",
+     "rect": [
+      716,
+      674,
+      232,
+      68
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "need_bind": "dq.u0.p_no",
+     "tint": "#70FFFFFF"
+    },
+    {
+     "type": "image",
+     "rect": [
+      726,
+      685,
+      46,
+      46
+     ],
+     "src_bind": "dq.u0.face",
+     "need_bind": "dq.u0.p_no",
+     "tint": "#70FFFFFF"
+    },
+    {
+     "type": "label",
+     "rect": [
+      782,
+      686,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.u0.name",
+     "wrap_width": 156,
+     "max_lines": 1,
+     "need_bind": "dq.u0.p_no"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      782,
+      717,
+      60,
+      13
+     ],
+     "bind": "dq.u0.hp",
+     "max_bind": "dq.u0.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.u0.p_no"
+    },
+    {
+     "type": "label",
+     "rect": [
+      936,
+      711,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.u0.hp_text_t3",
+     "align": "right",
+     "need_bind": "dq.u0.p_no",
+     "line_gap": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      716,
+      674,
+      232,
+      68
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.u0.p_no",
+     "on_tap": "use",
+     "payload": "0"
+    },
+    {
+     "type": "image",
+     "rect": [
+      716,
+      746,
+      472,
+      68
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "need_bind": "dq.u1.w_yes"
+    },
+    {
+     "type": "image",
+     "rect": [
+      728,
+      755,
+      50,
+      50
+     ],
+     "src_bind": "dq.u1.face",
+     "need_bind": "dq.u1.w_yes"
+    },
+    {
+     "type": "label",
+     "rect": [
+      790,
+      770,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.u1.name",
+     "wrap_width": 152,
+     "max_lines": 1,
+     "need_bind": "dq.u1.w_yes"
+    },
+    {
+     "type": "label",
+     "rect": [
+      950,
+      755,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ƨư",
+     "need_bind": "dq.u1.w_yes",
+     "line_gap": 4,
+     "_text": "HP"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      986,
+      761,
+      84,
+      13
+     ],
+     "bind": "dq.u1.hp",
+     "max_bind": "dq.u1.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.u1.w_yes"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1172,
+      755,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.u1.hp_text_t3",
+     "align": "right",
+     "need_bind": "dq.u1.w_yes",
+     "line_gap": 4
+    },
+    {
+     "type": "label",
+     "rect": [
+      950,
+      779,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ƭư",
+     "need_bind": "dq.u1.w_yes",
+     "line_gap": 4,
+     "_text": "MP"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      986,
+      785,
+      84,
+      13
+     ],
+     "bind": "dq.u1.mp",
+     "max_bind": "dq.u1.mp_max",
+     "image": "module:ui/mp",
+     "color": "#FF4888E0",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.u1.w_yes"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1172,
+      779,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.u1.mp_text_t3",
+     "align": "right",
+     "need_bind": "dq.u1.w_yes",
+     "line_gap": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      716,
+      746,
+      472,
+      68
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.u1.w_yes",
+     "on_tap": "use",
+     "payload": "1",
+     "haptic": "medium"
+    },
+    {
+     "type": "image",
+     "rect": [
+      956,
+      674,
+      232,
+      68
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "need_bind": "dq.u1.p_yes"
+    },
+    {
+     "type": "image",
+     "rect": [
+      966,
+      685,
+      46,
+      46
+     ],
+     "src_bind": "dq.u1.face",
+     "need_bind": "dq.u1.p_yes"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1022,
+      686,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.u1.name",
+     "wrap_width": 156,
+     "max_lines": 1,
+     "need_bind": "dq.u1.p_yes"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      1022,
+      717,
+      60,
+      13
+     ],
+     "bind": "dq.u1.hp",
+     "max_bind": "dq.u1.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.u1.p_yes"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1176,
+      711,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.u1.hp_text_t3",
+     "align": "right",
+     "need_bind": "dq.u1.p_yes",
+     "line_gap": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      956,
+      674,
+      232,
+      68
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.u1.p_yes",
+     "on_tap": "use",
+     "payload": "1",
+     "haptic": "medium"
+    },
+    {
+     "type": "image",
+     "rect": [
+      716,
+      746,
+      472,
+      68
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "need_bind": "dq.u1.w_no",
+     "tint": "#70FFFFFF"
+    },
+    {
+     "type": "image",
+     "rect": [
+      728,
+      755,
+      50,
+      50
+     ],
+     "src_bind": "dq.u1.face",
+     "need_bind": "dq.u1.w_no",
+     "tint": "#70FFFFFF"
+    },
+    {
+     "type": "label",
+     "rect": [
+      790,
+      770,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.u1.name",
+     "wrap_width": 152,
+     "max_lines": 1,
+     "need_bind": "dq.u1.w_no"
+    },
+    {
+     "type": "label",
+     "rect": [
+      950,
+      755,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "text": "ƨư",
+     "need_bind": "dq.u1.w_no",
+     "line_gap": 4,
+     "_text": "HP"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      986,
+      761,
+      84,
+      13
+     ],
+     "bind": "dq.u1.hp",
+     "max_bind": "dq.u1.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.u1.w_no"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1172,
+      755,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.u1.hp_text_t3",
+     "align": "right",
+     "need_bind": "dq.u1.w_no",
+     "line_gap": 4
+    },
+    {
+     "type": "label",
+     "rect": [
+      950,
+      779,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "text": "ƭư",
+     "need_bind": "dq.u1.w_no",
+     "line_gap": 4,
+     "_text": "MP"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      986,
+      785,
+      84,
+      13
+     ],
+     "bind": "dq.u1.mp",
+     "max_bind": "dq.u1.mp_max",
+     "image": "module:ui/mp",
+     "color": "#FF4888E0",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.u1.w_no"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1172,
+      779,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.u1.mp_text_t3",
+     "align": "right",
+     "need_bind": "dq.u1.w_no",
+     "line_gap": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      716,
+      746,
+      472,
+      68
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.u1.w_no",
+     "on_tap": "use",
+     "payload": "1"
+    },
+    {
+     "type": "image",
+     "rect": [
+      956,
+      674,
+      232,
+      68
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "need_bind": "dq.u1.p_no",
+     "tint": "#70FFFFFF"
+    },
+    {
+     "type": "image",
+     "rect": [
+      966,
+      685,
+      46,
+      46
+     ],
+     "src_bind": "dq.u1.face",
+     "need_bind": "dq.u1.p_no",
+     "tint": "#70FFFFFF"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1022,
+      686,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.u1.name",
+     "wrap_width": 156,
+     "max_lines": 1,
+     "need_bind": "dq.u1.p_no"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      1022,
+      717,
+      60,
+      13
+     ],
+     "bind": "dq.u1.hp",
+     "max_bind": "dq.u1.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.u1.p_no"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1176,
+      711,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.u1.hp_text_t3",
+     "align": "right",
+     "need_bind": "dq.u1.p_no",
+     "line_gap": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      956,
+      674,
+      232,
+      68
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.u1.p_no",
+     "on_tap": "use",
+     "payload": "1"
+    },
+    {
+     "type": "image",
+     "rect": [
+      716,
+      818,
+      472,
+      68
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "need_bind": "dq.u2.w_yes"
+    },
+    {
+     "type": "image",
+     "rect": [
+      728,
+      827,
+      50,
+      50
+     ],
+     "src_bind": "dq.u2.face",
+     "need_bind": "dq.u2.w_yes"
+    },
+    {
+     "type": "label",
+     "rect": [
+      790,
+      842,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.u2.name",
+     "wrap_width": 152,
+     "max_lines": 1,
+     "need_bind": "dq.u2.w_yes"
+    },
+    {
+     "type": "label",
+     "rect": [
+      950,
+      827,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ƨư",
+     "need_bind": "dq.u2.w_yes",
+     "line_gap": 4,
+     "_text": "HP"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      986,
+      833,
+      84,
+      13
+     ],
+     "bind": "dq.u2.hp",
+     "max_bind": "dq.u2.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.u2.w_yes"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1172,
+      827,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.u2.hp_text_t3",
+     "align": "right",
+     "need_bind": "dq.u2.w_yes",
+     "line_gap": 4
+    },
+    {
+     "type": "label",
+     "rect": [
+      950,
+      851,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ƭư",
+     "need_bind": "dq.u2.w_yes",
+     "line_gap": 4,
+     "_text": "MP"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      986,
+      857,
+      84,
+      13
+     ],
+     "bind": "dq.u2.mp",
+     "max_bind": "dq.u2.mp_max",
+     "image": "module:ui/mp",
+     "color": "#FF4888E0",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.u2.w_yes"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1172,
+      851,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.u2.mp_text_t3",
+     "align": "right",
+     "need_bind": "dq.u2.w_yes",
+     "line_gap": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      716,
+      818,
+      472,
+      68
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.u2.w_yes",
+     "on_tap": "use",
+     "payload": "2",
+     "haptic": "medium"
+    },
+    {
+     "type": "image",
+     "rect": [
+      716,
+      746,
+      232,
+      68
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "need_bind": "dq.u2.p_yes"
+    },
+    {
+     "type": "image",
+     "rect": [
+      726,
+      757,
+      46,
+      46
+     ],
+     "src_bind": "dq.u2.face",
+     "need_bind": "dq.u2.p_yes"
+    },
+    {
+     "type": "label",
+     "rect": [
+      782,
+      758,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.u2.name",
+     "wrap_width": 156,
+     "max_lines": 1,
+     "need_bind": "dq.u2.p_yes"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      782,
+      789,
+      60,
+      13
+     ],
+     "bind": "dq.u2.hp",
+     "max_bind": "dq.u2.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.u2.p_yes"
+    },
+    {
+     "type": "label",
+     "rect": [
+      936,
+      783,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.u2.hp_text_t3",
+     "align": "right",
+     "need_bind": "dq.u2.p_yes",
+     "line_gap": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      716,
+      746,
+      232,
+      68
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.u2.p_yes",
+     "on_tap": "use",
+     "payload": "2",
+     "haptic": "medium"
+    },
+    {
+     "type": "image",
+     "rect": [
+      716,
+      818,
+      472,
+      68
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "need_bind": "dq.u2.w_no",
+     "tint": "#70FFFFFF"
+    },
+    {
+     "type": "image",
+     "rect": [
+      728,
+      827,
+      50,
+      50
+     ],
+     "src_bind": "dq.u2.face",
+     "need_bind": "dq.u2.w_no",
+     "tint": "#70FFFFFF"
+    },
+    {
+     "type": "label",
+     "rect": [
+      790,
+      842,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.u2.name",
+     "wrap_width": 152,
+     "max_lines": 1,
+     "need_bind": "dq.u2.w_no"
+    },
+    {
+     "type": "label",
+     "rect": [
+      950,
+      827,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "text": "ƨư",
+     "need_bind": "dq.u2.w_no",
+     "line_gap": 4,
+     "_text": "HP"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      986,
+      833,
+      84,
+      13
+     ],
+     "bind": "dq.u2.hp",
+     "max_bind": "dq.u2.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.u2.w_no"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1172,
+      827,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.u2.hp_text_t3",
+     "align": "right",
+     "need_bind": "dq.u2.w_no",
+     "line_gap": 4
+    },
+    {
+     "type": "label",
+     "rect": [
+      950,
+      851,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "text": "ƭư",
+     "need_bind": "dq.u2.w_no",
+     "line_gap": 4,
+     "_text": "MP"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      986,
+      857,
+      84,
+      13
+     ],
+     "bind": "dq.u2.mp",
+     "max_bind": "dq.u2.mp_max",
+     "image": "module:ui/mp",
+     "color": "#FF4888E0",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.u2.w_no"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1172,
+      851,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.u2.mp_text_t3",
+     "align": "right",
+     "need_bind": "dq.u2.w_no",
+     "line_gap": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      716,
+      818,
+      472,
+      68
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.u2.w_no",
+     "on_tap": "use",
+     "payload": "2"
+    },
+    {
+     "type": "image",
+     "rect": [
+      716,
+      746,
+      232,
+      68
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "need_bind": "dq.u2.p_no",
+     "tint": "#70FFFFFF"
+    },
+    {
+     "type": "image",
+     "rect": [
+      726,
+      757,
+      46,
+      46
+     ],
+     "src_bind": "dq.u2.face",
+     "need_bind": "dq.u2.p_no",
+     "tint": "#70FFFFFF"
+    },
+    {
+     "type": "label",
+     "rect": [
+      782,
+      758,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.u2.name",
+     "wrap_width": 156,
+     "max_lines": 1,
+     "need_bind": "dq.u2.p_no"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      782,
+      789,
+      60,
+      13
+     ],
+     "bind": "dq.u2.hp",
+     "max_bind": "dq.u2.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.u2.p_no"
+    },
+    {
+     "type": "label",
+     "rect": [
+      936,
+      783,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.u2.hp_text_t3",
+     "align": "right",
+     "need_bind": "dq.u2.p_no",
+     "line_gap": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      716,
+      746,
+      232,
+      68
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.u2.p_no",
+     "on_tap": "use",
+     "payload": "2"
+    },
+    {
+     "type": "image",
+     "rect": [
+      716,
+      890,
+      472,
+      68
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "need_bind": "dq.u3.w_yes"
+    },
+    {
+     "type": "image",
+     "rect": [
+      728,
+      899,
+      50,
+      50
+     ],
+     "src_bind": "dq.u3.face",
+     "need_bind": "dq.u3.w_yes"
+    },
+    {
+     "type": "label",
+     "rect": [
+      790,
+      914,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.u3.name",
+     "wrap_width": 152,
+     "max_lines": 1,
+     "need_bind": "dq.u3.w_yes"
+    },
+    {
+     "type": "label",
+     "rect": [
+      950,
+      899,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ƨư",
+     "need_bind": "dq.u3.w_yes",
+     "line_gap": 4,
+     "_text": "HP"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      986,
+      905,
+      84,
+      13
+     ],
+     "bind": "dq.u3.hp",
+     "max_bind": "dq.u3.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.u3.w_yes"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1172,
+      899,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.u3.hp_text_t3",
+     "align": "right",
+     "need_bind": "dq.u3.w_yes",
+     "line_gap": 4
+    },
+    {
+     "type": "label",
+     "rect": [
+      950,
+      923,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "ƭư",
+     "need_bind": "dq.u3.w_yes",
+     "line_gap": 4,
+     "_text": "MP"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      986,
+      929,
+      84,
+      13
+     ],
+     "bind": "dq.u3.mp",
+     "max_bind": "dq.u3.mp_max",
+     "image": "module:ui/mp",
+     "color": "#FF4888E0",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.u3.w_yes"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1172,
+      923,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.u3.mp_text_t3",
+     "align": "right",
+     "need_bind": "dq.u3.w_yes",
+     "line_gap": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      716,
+      890,
+      472,
+      68
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.u3.w_yes",
+     "on_tap": "use",
+     "payload": "3",
+     "haptic": "medium"
+    },
+    {
+     "type": "image",
+     "rect": [
+      956,
+      746,
+      232,
+      68
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "need_bind": "dq.u3.p_yes"
+    },
+    {
+     "type": "image",
+     "rect": [
+      966,
+      757,
+      46,
+      46
+     ],
+     "src_bind": "dq.u3.face",
+     "need_bind": "dq.u3.p_yes"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1022,
+      758,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.u3.name",
+     "wrap_width": 156,
+     "max_lines": 1,
+     "need_bind": "dq.u3.p_yes"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      1022,
+      789,
+      60,
+      13
+     ],
+     "bind": "dq.u3.hp",
+     "max_bind": "dq.u3.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.u3.p_yes"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1176,
+      783,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.u3.hp_text_t3",
+     "align": "right",
+     "need_bind": "dq.u3.p_yes",
+     "line_gap": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      956,
+      746,
+      232,
+      68
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.u3.p_yes",
+     "on_tap": "use",
+     "payload": "3",
+     "haptic": "medium"
+    },
+    {
+     "type": "image",
+     "rect": [
+      716,
+      890,
+      472,
+      68
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "need_bind": "dq.u3.w_no",
+     "tint": "#70FFFFFF"
+    },
+    {
+     "type": "image",
+     "rect": [
+      728,
+      899,
+      50,
+      50
+     ],
+     "src_bind": "dq.u3.face",
+     "need_bind": "dq.u3.w_no",
+     "tint": "#70FFFFFF"
+    },
+    {
+     "type": "label",
+     "rect": [
+      790,
+      914,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.u3.name",
+     "wrap_width": 152,
+     "max_lines": 1,
+     "need_bind": "dq.u3.w_no"
+    },
+    {
+     "type": "label",
+     "rect": [
+      950,
+      899,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "text": "ƨư",
+     "need_bind": "dq.u3.w_no",
+     "line_gap": 4,
+     "_text": "HP"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      986,
+      905,
+      84,
+      13
+     ],
+     "bind": "dq.u3.hp",
+     "max_bind": "dq.u3.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.u3.w_no"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1172,
+      899,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.u3.hp_text_t3",
+     "align": "right",
+     "need_bind": "dq.u3.w_no",
+     "line_gap": 4
+    },
+    {
+     "type": "label",
+     "rect": [
+      950,
+      923,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "text": "ƭư",
+     "need_bind": "dq.u3.w_no",
+     "line_gap": 4,
+     "_text": "MP"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      986,
+      929,
+      84,
+      13
+     ],
+     "bind": "dq.u3.mp",
+     "max_bind": "dq.u3.mp_max",
+     "image": "module:ui/mp",
+     "color": "#FF4888E0",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.u3.w_no"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1172,
+      923,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.u3.mp_text_t3",
+     "align": "right",
+     "need_bind": "dq.u3.w_no",
+     "line_gap": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      716,
+      890,
+      472,
+      68
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.u3.w_no",
+     "on_tap": "use",
+     "payload": "3"
+    },
+    {
+     "type": "image",
+     "rect": [
+      956,
+      746,
+      232,
+      68
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "need_bind": "dq.u3.p_no",
+     "tint": "#70FFFFFF"
+    },
+    {
+     "type": "image",
+     "rect": [
+      966,
+      757,
+      46,
+      46
+     ],
+     "src_bind": "dq.u3.face",
+     "need_bind": "dq.u3.p_no",
+     "tint": "#70FFFFFF"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1022,
+      758,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.u3.name",
+     "wrap_width": 156,
+     "max_lines": 1,
+     "need_bind": "dq.u3.p_no"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      1022,
+      789,
+      60,
+      13
+     ],
+     "bind": "dq.u3.hp",
+     "max_bind": "dq.u3.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.u3.p_no"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1176,
+      783,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.u3.hp_text_t3",
+     "align": "right",
+     "need_bind": "dq.u3.p_no",
+     "line_gap": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      956,
+      746,
+      232,
+      68
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.u3.p_no",
+     "on_tap": "use",
+     "payload": "3"
+    },
+    {
+     "type": "image",
+     "rect": [
+      716,
+      818,
+      232,
+      68
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "need_bind": "dq.u4.p_yes"
+    },
+    {
+     "type": "image",
+     "rect": [
+      726,
+      829,
+      46,
+      46
+     ],
+     "src_bind": "dq.u4.face",
+     "need_bind": "dq.u4.p_yes"
+    },
+    {
+     "type": "label",
+     "rect": [
+      782,
+      830,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.u4.name",
+     "wrap_width": 156,
+     "max_lines": 1,
+     "need_bind": "dq.u4.p_yes"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      782,
+      861,
+      60,
+      13
+     ],
+     "bind": "dq.u4.hp",
+     "max_bind": "dq.u4.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.u4.p_yes"
+    },
+    {
+     "type": "label",
+     "rect": [
+      936,
+      855,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.u4.hp_text_t3",
+     "align": "right",
+     "need_bind": "dq.u4.p_yes",
+     "line_gap": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      716,
+      818,
+      232,
+      68
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.u4.p_yes",
+     "on_tap": "use",
+     "payload": "4",
+     "haptic": "medium"
+    },
+    {
+     "type": "image",
+     "rect": [
+      716,
+      818,
+      232,
+      68
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "need_bind": "dq.u4.p_no",
+     "tint": "#70FFFFFF"
+    },
+    {
+     "type": "image",
+     "rect": [
+      726,
+      829,
+      46,
+      46
+     ],
+     "src_bind": "dq.u4.face",
+     "need_bind": "dq.u4.p_no",
+     "tint": "#70FFFFFF"
+    },
+    {
+     "type": "label",
+     "rect": [
+      782,
+      830,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.u4.name",
+     "wrap_width": 156,
+     "max_lines": 1,
+     "need_bind": "dq.u4.p_no"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      782,
+      861,
+      60,
+      13
+     ],
+     "bind": "dq.u4.hp",
+     "max_bind": "dq.u4.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.u4.p_no"
+    },
+    {
+     "type": "label",
+     "rect": [
+      936,
+      855,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.u4.hp_text_t3",
+     "align": "right",
+     "need_bind": "dq.u4.p_no",
+     "line_gap": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      716,
+      818,
+      232,
+      68
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.u4.p_no",
+     "on_tap": "use",
+     "payload": "4"
+    },
+    {
+     "type": "image",
+     "rect": [
+      956,
+      818,
+      232,
+      68
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "need_bind": "dq.u5.p_yes"
+    },
+    {
+     "type": "image",
+     "rect": [
+      966,
+      829,
+      46,
+      46
+     ],
+     "src_bind": "dq.u5.face",
+     "need_bind": "dq.u5.p_yes"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1022,
+      830,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.u5.name",
+     "wrap_width": 156,
+     "max_lines": 1,
+     "need_bind": "dq.u5.p_yes"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      1022,
+      861,
+      60,
+      13
+     ],
+     "bind": "dq.u5.hp",
+     "max_bind": "dq.u5.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.u5.p_yes"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1176,
+      855,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.u5.hp_text_t3",
+     "align": "right",
+     "need_bind": "dq.u5.p_yes",
+     "line_gap": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      956,
+      818,
+      232,
+      68
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.u5.p_yes",
+     "on_tap": "use",
+     "payload": "5",
+     "haptic": "medium"
+    },
+    {
+     "type": "image",
+     "rect": [
+      956,
+      818,
+      232,
+      68
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "need_bind": "dq.u5.p_no",
+     "tint": "#70FFFFFF"
+    },
+    {
+     "type": "image",
+     "rect": [
+      966,
+      829,
+      46,
+      46
+     ],
+     "src_bind": "dq.u5.face",
+     "need_bind": "dq.u5.p_no",
+     "tint": "#70FFFFFF"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1022,
+      830,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.u5.name",
+     "wrap_width": 156,
+     "max_lines": 1,
+     "need_bind": "dq.u5.p_no"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      1022,
+      861,
+      60,
+      13
+     ],
+     "bind": "dq.u5.hp",
+     "max_bind": "dq.u5.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.u5.p_no"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1176,
+      855,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.u5.hp_text_t3",
+     "align": "right",
+     "need_bind": "dq.u5.p_no",
+     "line_gap": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      956,
+      818,
+      232,
+      68
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.u5.p_no",
+     "on_tap": "use",
+     "payload": "5"
+    },
+    {
+     "type": "image",
+     "rect": [
+      716,
+      890,
+      232,
+      68
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "need_bind": "dq.u6.p_yes"
+    },
+    {
+     "type": "image",
+     "rect": [
+      726,
+      901,
+      46,
+      46
+     ],
+     "src_bind": "dq.u6.face",
+     "need_bind": "dq.u6.p_yes"
+    },
+    {
+     "type": "label",
+     "rect": [
+      782,
+      902,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.u6.name",
+     "wrap_width": 156,
+     "max_lines": 1,
+     "need_bind": "dq.u6.p_yes"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      782,
+      933,
+      60,
+      13
+     ],
+     "bind": "dq.u6.hp",
+     "max_bind": "dq.u6.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.u6.p_yes"
+    },
+    {
+     "type": "label",
+     "rect": [
+      936,
+      927,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.u6.hp_text_t3",
+     "align": "right",
+     "need_bind": "dq.u6.p_yes",
+     "line_gap": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      716,
+      890,
+      232,
+      68
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.u6.p_yes",
+     "on_tap": "use",
+     "payload": "6",
+     "haptic": "medium"
+    },
+    {
+     "type": "image",
+     "rect": [
+      716,
+      890,
+      232,
+      68
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "need_bind": "dq.u6.p_no",
+     "tint": "#70FFFFFF"
+    },
+    {
+     "type": "image",
+     "rect": [
+      726,
+      901,
+      46,
+      46
+     ],
+     "src_bind": "dq.u6.face",
+     "need_bind": "dq.u6.p_no",
+     "tint": "#70FFFFFF"
+    },
+    {
+     "type": "label",
+     "rect": [
+      782,
+      902,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.u6.name",
+     "wrap_width": 156,
+     "max_lines": 1,
+     "need_bind": "dq.u6.p_no"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      782,
+      933,
+      60,
+      13
+     ],
+     "bind": "dq.u6.hp",
+     "max_bind": "dq.u6.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.u6.p_no"
+    },
+    {
+     "type": "label",
+     "rect": [
+      936,
+      927,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.u6.hp_text_t3",
+     "align": "right",
+     "need_bind": "dq.u6.p_no",
+     "line_gap": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      716,
+      890,
+      232,
+      68
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.u6.p_no",
+     "on_tap": "use",
+     "payload": "6"
+    },
+    {
+     "type": "image",
+     "rect": [
+      956,
+      890,
+      232,
+      68
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "need_bind": "dq.u7.p_yes"
+    },
+    {
+     "type": "image",
+     "rect": [
+      966,
+      901,
+      46,
+      46
+     ],
+     "src_bind": "dq.u7.face",
+     "need_bind": "dq.u7.p_yes"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1022,
+      902,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.u7.name",
+     "wrap_width": 156,
+     "max_lines": 1,
+     "need_bind": "dq.u7.p_yes"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      1022,
+      933,
+      60,
+      13
+     ],
+     "bind": "dq.u7.hp",
+     "max_bind": "dq.u7.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.u7.p_yes"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1176,
+      927,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.u7.hp_text_t3",
+     "align": "right",
+     "need_bind": "dq.u7.p_yes",
+     "line_gap": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      956,
+      890,
+      232,
+      68
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.u7.p_yes",
+     "on_tap": "use",
+     "payload": "7",
+     "haptic": "medium"
+    },
+    {
+     "type": "image",
+     "rect": [
+      956,
+      890,
+      232,
+      68
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "need_bind": "dq.u7.p_no",
+     "tint": "#70FFFFFF"
+    },
+    {
+     "type": "image",
+     "rect": [
+      966,
+      901,
+      46,
+      46
+     ],
+     "src_bind": "dq.u7.face",
+     "need_bind": "dq.u7.p_no",
+     "tint": "#70FFFFFF"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1022,
+      902,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.u7.name",
+     "wrap_width": 156,
+     "max_lines": 1,
+     "need_bind": "dq.u7.p_no"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      1022,
+      933,
+      60,
+      13
+     ],
+     "bind": "dq.u7.hp",
+     "max_bind": "dq.u7.hp_max",
+     "image": "module:ui/hp",
+     "color": "#FF58B848",
+     "bg": "#90000000",
+     "frame": 0,
+     "need_bind": "dq.u7.p_no"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1176,
+      927,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "bind_text": "dq.u7.hp_text_t3",
+     "align": "right",
+     "need_bind": "dq.u7.p_no",
+     "line_gap": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      956,
+      890,
+      232,
+      68
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.u7.p_no",
+     "on_tap": "use",
+     "payload": "7"
     },
     {
      "type": "rect",

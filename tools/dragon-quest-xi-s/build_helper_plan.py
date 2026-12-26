@@ -46,6 +46,9 @@ SYMBOLS = {
     "dq_table": ("main", 0xAC6700, 0xD100C3FF),               # a data table by its number
     "dq_table_want": ("main", 0x2CA2820, 0xA9BC5FF8),         # reads one row in (table, &name)
     "dq_travel": ("main", 0xB770E0, 0xF81C0FF7),              # DoRuraAction
+    "dq_item_info": ("main", 0xDE55E0, 0xD10703FF),           # what the item menu knows of an item (its accessor, &name)
+    "dq_item_fits": ("main", 0xDE9DB0, 0xD10143FF),           # IsExecutableAction (accessor, that, companion, 0)
+    "dq_item_use": ("main", 0xA3A9F0, 0xFC180FEA),            # UseItem (item manager, bag, place, companion)
     "dq_resume": ("main", HOOK + 4, 0x6D012BEB),
 }
 RELOC_KINDS = {
@@ -54,7 +57,7 @@ RELOC_KINDS = {
     "R_AARCH64_ADR_PREL_PG_HI21": "aarch64_adrp",
     "R_AARCH64_ADD_ABS_LO12_NC": "aarch64_add_lo12",
 }
-EXPECTED_RELOCATIONS = 13  # adrp + add of the mailbox, the game instance and the battle tick, 6 bl, the resume b
+EXPECTED_RELOCATIONS = 16  # adrp + add of the mailbox, the game instance and the battle tick, 9 bl, the resume b
 
 
 def ndk_bin() -> Path:

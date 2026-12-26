@@ -301,6 +301,7 @@ def main():
                "member": {"kind": "module", "action": "member", "argument": "$payload"},
                "item": {"kind": "module", "action": "item", "argument": "$payload"},
                **{f"kind{k}": {"kind": "module", "action": "kind", "argument": k} for k in range(len(ITEM_KINDS))},
+               "use": {"kind": "module", "action": "use", "argument": "$payload"}, "touch_items": {"kind": "flag", "flag": "dq.touch_items"},
                "craft": {"kind": "module", "action": "craft", "argument": "$payload"},
                **{f"craft_kind{k}": {"kind": "module", "action": "craft_kind", "argument": k} for k in range(len(RECIPE_KINDS))},
                "quest": {"kind": "module", "action": "quest", "argument": "$payload"},
@@ -544,12 +545,47 @@ def main():
                     label(x + w, y + 342, 4, count, bind_text="dq.r.n{i}.have", align="right", **each, need_bind="dq.r.n{i}." + state)]
         return out + values("r", x, y + 612, w, gate)
 
+    def by_touch(x, y, w):
+        """Under a usable item's description (never over four lines): the switch for using items by touch and, with it on, a line for
+        what the game says and a button for each companion: large ones for up to four, two to a row for more."""
+        out = []
+        for on in (True, False):
+            gate, colour = "dq.u_on" if on else "dq.u_off", WHITE if on else DIM
+            out += [ui("line", [x, y + 442, w, 20], need_bind=gate),
+                    label(x + 6, y + 482, 4, colour, text="Use items by touch", need_bind=gate), label(x + w - 66, y + 482, 4, colour, text="on" if on else "off", align="right", need_bind=gate),
+                    ui("check", [x + w - 52, y + 468, 48, 48], need_bind=gate, **({} if on else {"tint": "#28FFFFFF"})),
+                    tap([x, y + 458, w, 70], "touch_items", gate, haptic="light")]
+        out += [label(x + w // 2, y + 538, 4, GREEN, bind_text="dq.u_say", align="center", need_bind="dq.u_good"),
+                label(x + w // 2, y + 538, 4, TAN, bind_text="dq.u_say", align="center", need_bind="dq.u_calm")]
+        for i in range(MEMBERS):
+            at = f"dq.u{i}"
+            for may, look in ((True, {}), (False, {"tint": "#70FFFFFF"})):
+                ink = WHITE if may else DIM
+                if i < 4:
+                    r, gate = [x, y + 572 + i * 72, w, 68], at + (".w_yes" if may else ".w_no")
+                    out += [ui("frame", r, fill="slice", slice=[28, 28, 28, 28], need_bind=gate, **look),
+                            {"type": "image", "rect": [r[0] + 12, r[1] + 9, 50, 50], "src_bind": at + ".face", "need_bind": gate, **look},
+                            label(r[0] + 74, r[1] + 24, 4, ink, bind_text=at + ".name", wrap_width=w - 238 - 74 - 8, max_lines=1, need_bind=gate)]
+                    for name, up in (("hp", 14), ("mp", 38)):
+                        out += [label(r[0] + w - 238, r[1] + up, 3, TAN if may else DIM, text=name.upper(), need_bind=gate), bar([r[0] + w - 202, r[1] + up + 1, 84, 13], name, f"{at}.{name}", need_bind=gate),
+                                label(r[0] + w - 16, r[1] + up, 3, ink, bind_text=f"{at}.{name}_text", align="right", need_bind=gate)]
+                    out.append(tap(r, "use", gate, payload=str(i), **({"haptic": "medium"} if may else {})))
+                half = (w - 8) // 2
+                r, gate = [x + i % 2 * (half + 8), y + 572 + i // 2 * 72, half, 68], at + (".p_yes" if may else ".p_no")
+                out += [ui("frame", r, fill="slice", slice=[28, 28, 28, 28], need_bind=gate, **look),
+                        {"type": "image", "rect": [r[0] + 10, r[1] + 11, 46, 46], "src_bind": at + ".face", "need_bind": gate, **look},
+                        label(r[0] + 66, r[1] + 12, 4, ink, bind_text=at + ".name", wrap_width=half - 76, max_lines=1, need_bind=gate),
+                        bar([r[0] + 66, r[1] + 43, half - 66 - 106, 13], "hp", at + ".hp", need_bind=gate),
+                        label(r[0] + half - 12, r[1] + 42, 3, ink, bind_text=at + ".hp_text", align="right", need_bind=gate),
+                        tap(r, "use", gate, payload=str(i), **({"haptic": "medium"} if may else {}))]
+        return out
+
     items, item_scrolls = things(
         "items", "i", "Load a save to see the items", ITEM_KINDS, MAX_ITEMS, ("kind", "item"),
         [label(W // 2, FOOT // 2, 4, DIM, text="Nothing here yet", align="center", need_bind="dq.i_empty")],
         lambda x, y, w, each: [{"type": "image", "rect": [x + w - 14 - 120, y + 10, 46, 46], "src_bind": "dq.i{i}.face", **each},
                                label(x + w - 28, y + 23, 4, WHITE, bind_text="dq.i{i}.count", align="right", **each)],
-        lambda x, y, w, gate: [label(x, y + 336, 4, WHITE, bind_text="dq.i.about", wrap_width=w, max_lines=7, need_bind=gate), *values("i", x, y + 564, w, gate)])
+        lambda x, y, w, gate: [label(x, y + 336, 4, WHITE, bind_text="dq.i.about", wrap_width=w, max_lines=7, need_bind=gate), *values("i", x, y + 564, w, gate), *by_touch(x, y, w)])
     recipes, recipe_scrolls = things(
         "recipes", "r", "Load a save to see the recipes", RECIPE_KINDS, MAX_RECIPES, ("craft_kind", "craft"),
         [label(W // 2, FOOT // 2 - 24, 4, TAN, bind_text="dq.r_nothing", align="center", need_bind="dq.r_empty"),
@@ -608,13 +644,13 @@ def main():
                {"group": "sel", "count": 1, "x": "dq.sel{i}.x", "y": "dq.sel{i}.y", "icon_src_bind": "dq.sel{i}.src", "size": 160}]
     # (dq.icons: the module's Icons(); below zero, the default)
     flags = ["dq.icons", "dq.hide_collected", "dq.show_unvisited", "dq.show_enemy_hp", "dq.show_details", "dq.show_unbeaten", "dq.show_pep",
-             "dq.touch_travel"]
+             "dq.touch_travel", "dq.touch_items"]
     manifest = {
         "format": 1, "title_id": "01006C300E9F0000", "name": "DRAGON QUEST XI S map",  # (the runtime keeps the switches under this name)
         "min_runtime": 22,
         "requires_module": True, "module": {"abi": 1, "build_ids": ["1719AABFA5EAE42B"]},
         "load_plan": "guest/<build>/load-plan.json",
-        "_note": "Reads the game; only fast travel, off until switched on, acts in it. The maps, windows, icons, font and item names are read at run time from the player's own game files; none "
+        "_note": "Reads the game; only fast travel and items by touch, both off until switched on, act in it. The maps, windows, icons, font and item names are read at run time from the player's own game files; none "
                  "are shipped. GPL-3.0-or-later.",
         "canvas_w": W, "canvas_h": H, "background": BLACK, "font": "file:font.txt", "font_atlas": "module:font/{p}",
         "font_page_h": 1024, "nav": False,

@@ -48,6 +48,7 @@ struct Held {
     int owner = -1;          ///< which companion carries it, -1: the bag
     bool worn = false;
     GameName name;
+    int bag = -1, index = 0; ///< the game's own bag, and the place there
 };
 using Bags = std::array<std::vector<Held>, kItemKinds>;
 /// Everything there is, by kind: what is in the bags in the game's order, then what each of `members` (0..7) carries. Nothing while

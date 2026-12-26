@@ -120,7 +120,8 @@ struct Companion {
     std::string browse_from;                 ///< the world the hero was in then
     std::vector<dq11::Mark> away;            ///< what to mark there
     // Fast travel:
-    dq11::FastTravel travel;
+    dq11::Helper helper;
+    dq11::FastTravel travel{helper};
     int zoom = -1;                           ///< the Zoom point whose card is open: into dq11::kZooms
     std::string travel_said;                 ///< the last answer logged
     // The party:
@@ -138,6 +139,15 @@ struct Companion {
     int kind = 0;                            ///< the kind shown
     std::array<int, dq11::kItemKinds> line{}; ///< the chosen line of each
     Kept items_kept;
+    // Items by touch:
+    dq11::ItemUse use{helper};
+    dq11::GameName use_name;                 ///< the usable item being looked at, and
+    int use_bag = -1;                        ///< its bag; -1: whichever stands on the chosen line
+    int use_seen = 0;                        ///< dq11::ItemUse::Used() when it was chosen
+    bool use_spent = false;                  ///< the last one of it was used: no other takes its place under the finger
+    std::vector<int> use_rows;               ///< the companions as last published
+    std::string used_on, use_said;           ///< whom the last one went to; the last answer logged
+    std::uint64_t used_until = 0;            ///< until when that is shown
     // The recipes and the medals:
     bool recipes_page = false;
     std::uint64_t recipes_at = 0, recipes_until = 0; ///< as for the items
@@ -349,7 +359,7 @@ void PublishParty(Companion& c, const EdenDsmodHostApi* h, const dq11::MemRead& 
     if (!h->publish_i64) return;
     const auto number = [&](const std::string& name, std::int64_t v) { c.party_kept.numbers[name] = v; };
     const auto text = [&](const std::string& name, const std::string& v) { c.party_kept.texts[name] = v; };
-    const bool due = c.party_at == 0 || NowMs() - c.party_at >= (c.party_page ? 1000u : 5000u);
+    const bool due = c.party_at == 0 || NowMs() - c.party_at >= (c.party_page ? 1000u : c.items_page ? 500u : 5000u);
     if (!due) {
         c.party_kept.Publish(h);
         return;
@@ -447,6 +457,87 @@ std::shared_ptr<const std::vector<dq11::u8>> Words(Companion& c) {
     return c.text;
 }
 
+/// The chosen usable item, kept while the bags change under it: its line follows it, and once the last one was used by touch none is
+/// chosen until the player taps one.
+void FollowItem(Companion& c, const std::vector<dq11::Held>& list, int& line) {
+    if (list.empty()) return;
+    if (c.use_bag >= 0) {
+        const auto same = [&](const dq11::Held& held) { return held.name == c.use_name && held.bag == c.use_bag; };
+        const auto at = std::find_if(list.begin(), list.end(), same);
+        if (static_cast<std::size_t>(line) < list.size() && same(list[static_cast<std::size_t>(line)])) return;
+        if (at != list.end()) {
+            line = static_cast<int>(at - list.begin());
+            return;
+        }
+        c.use_spent = c.use.Used() != c.use_seen || c.use.Using();
+        if (c.use_spent) return;
+    }
+    const auto& held = list[static_cast<std::size_t>(std::clamp(line, 0, static_cast<int>(list.size()) - 1))];
+    c.use_name = held.name, c.use_bag = held.bag, c.use_seen = c.use.Used(), c.use_spent = false;
+}
+
+/// Under the chosen usable item: the switch for items by touch, and with it on, whom it may be used on, asked of the game.
+void PublishItemUse(Companion& c, const EdenDsmodHostApi* h) {
+    const auto now = NowMs();
+    const auto* list = c.bags && c.party && !c.party->members.empty() && c.kind == dq11::kUsable ? &(*c.bags)[dq11::kUsable] : nullptr;
+    const bool shown = c.items_page && list && !list->empty(), on = FlagUp(h, "@flag:dq.touch_items");
+    h->publish_i64(h->userdata, "dq.u_on", shown && on);
+    h->publish_i64(h->userdata, "dq.u_off", shown && !on);
+    c.use_rows.clear();
+    if (!shown || !on) {
+        c.use.Close();
+        return;
+    }
+    if (!c.use_spent) FollowItem(c, *list, c.line[dq11::kUsable]);
+    if (!c.use_spent) {
+        const auto& held = (*list)[static_cast<std::size_t>(std::clamp(c.line[dq11::kUsable], 0, static_cast<int>(list->size()) - 1))];
+        c.use.Open({static_cast<std::uint64_t>(held.name.number) << 32 | held.name.name, static_cast<std::uint32_t>(held.bag), static_cast<std::uint32_t>(held.index),
+                    static_cast<std::uint32_t>(held.count)});
+    }
+    const int used = c.use.Used();
+    c.use.Step(now); // (the last one's answer too, before that is closed)
+    if (c.use.Used() != used) { // the page follows at once
+        c.used_until = now + 2500;
+        c.items_at = c.party_at = 0;
+    }
+    if (c.use_spent) c.use.Close();
+    auto why = c.use_spent ? dq11::ItemWhy::kGone : c.use.Why();
+    std::uint32_t may = c.use_spent ? 0 : c.use.Who(), here = 0;
+    for (const auto& m : c.party->members) here |= 1u << m.who;
+    if (why == dq11::ItemWhy::kReady && !(may & here)) why = dq11::ItemWhy::kNoNeed;
+    const bool good = now < c.used_until;
+    const std::string said = good                                                       ? c.used_on
+                             : c.use_spent                                              ? "That was the last one"
+                             : why == dq11::ItemWhy::kReady && c.use.Everyone()         ? "Tap anyone: it works on everyone"
+                                                                                        : dq11::ItemSays(why);
+    Kept out;
+    out.texts["dq.u_say"] = said;
+    out.numbers["dq.u_good"] = good;
+    out.numbers["dq.u_calm"] = !good;
+    const auto& members = c.party->members;
+    const bool rows = why != dq11::ItemWhy::kNotByTouch && why != dq11::ItemWhy::kNotHere && why != dq11::ItemWhy::kNoHelper, wide = members.size() <= 4;
+    for (std::size_t i = 0; rows && i < members.size(); ++i) {
+        const auto& m = members[i];
+        c.use_rows.push_back(m.who);
+        const std::string at = "dq.u" + std::to_string(i);
+        const bool yes = may >> m.who & 1;
+        for (const auto& [name, set] : {std::pair{".w_yes", wide && yes}, std::pair{".w_no", wide && !yes}, std::pair{".p_yes", !wide && yes}, std::pair{".p_no", !wide && !yes}})
+            out.numbers[at + name] = set;
+        out.texts[at + ".face"] = UiKey + ("face" + std::to_string(m.who + 1));
+        out.texts[at + ".name"] = m.name;
+        out.numbers[at + ".hp"] = m.hp, out.numbers[at + ".hp_max"] = m.values[dq11::kMaxHp];
+        out.numbers[at + ".mp"] = m.mp, out.numbers[at + ".mp_max"] = m.values[dq11::kMaxMp];
+        out.texts[at + ".hp_text"] = std::to_string(m.hp) + " / " + std::to_string(m.values[dq11::kMaxHp]);
+        out.texts[at + ".mp_text"] = std::to_string(m.mp) + " / " + std::to_string(m.values[dq11::kMaxMp]);
+    }
+    out.Publish(h);
+    const std::string log = c.use_spent ? "the last one is used" : dq11::ItemSays(why);
+    if (!log.empty() && log != c.use_said && h->log) {
+        c.use_said = log;
+        h->log(h->userdata, EDEN_DSMOD_LOG_INFO, ("DQ XI companion: items by touch: " + log).c_str());
+    }
+}
+
 void PublishItems(Companion& c, const EdenDsmodHostApi* h, const dq11::MemRead& read) {
     if (!h->publish_i64) return;
     const auto now = NowMs();
@@ -470,10 +561,12 @@ void PublishItems(Companion& c, const EdenDsmodHostApi* h, const dq11::MemRead& 
         const auto& list = (*c.bags)[static_cast<std::size_t>(c.kind)];
         const int count = std::min(static_cast<int>(list.size()), kItemLines);
         int& line = c.line[static_cast<std::size_t>(c.kind)];
+        if (c.kind == dq11::kUsable) FollowItem(c, list, line);
         line = std::clamp(line, 0, std::max(0, count - 1));
         out.numbers["dq.i_count"] = count;
         out.numbers["dq.i_empty"] = count == 0;
-        out.numbers["dq.i_any"] = count > 0;
+        const bool chosen = count > 0 && !(c.kind == dq11::kUsable && c.use_spent);
+        out.numbers["dq.i_any"] = chosen;
         for (int i = 0; i < count; ++i) {
             const auto& held = list[static_cast<std::size_t>(i)];
             const std::string at = "dq.i" + std::to_string(i);
@@ -482,7 +575,7 @@ void PublishItems(Companion& c, const EdenDsmodHostApi* h, const dq11::MemRead& 
             out.texts[at + ".count"] = std::to_string(held.count);
             if (held.owner >= 0) out.texts[at + ".face"] = UiKey + ("face" + std::to_string(held.owner + 1));
         }
-        if (count > 0) {
+        if (chosen) {
             const auto& held = list[static_cast<std::size_t>(line)];
             out.numbers["dq.i" + std::to_string(line) + ".on"] = 1;
             out.texts["dq.i.src"] = ItemPicture(held.item);
@@ -1293,6 +1386,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         PublishBattle(c, h, read); // (before the quests' page, which publishes dq.to_map)
         PublishParty(c, h, read);
         PublishItems(c, h, read);
+        PublishItemUse(c, h);
         PublishRecipes(c, h, read);
         PublishQuests(c, h, read);
         PublishBestiary(c, h, read);
@@ -1354,22 +1448,21 @@ void Configure(void* p, const EdenDsmodHostExtensions* ext) {
     auto& c = *static_cast<Companion*>(p);
     dq11::Mailbox box;
     if (ext && ext->version == EDEN_DSMOD_EXT_VERSION && ext->struct_size == sizeof(*ext) && ext->abi_hash == EDEN_DSMOD_EXT_HASH && ext->mailbox_address &&
-        ext->mailbox_size >= dq11::kMailboxSize && ext->load_u32 && ext->store_u32 && ext->store_u64) {
+        ext->mailbox_size >= dq11::kMailboxSize && ext->load_u32 && ext->store_u32) {
         const auto io = *ext;
         box.load = [io](dq11::u32 at, dq11::u32* v) { return io.load_u32(io.userdata, at, v) == EDEN_DSMOD_TRUE; };
         box.store = [io](dq11::u32 at, dq11::u32 v) { return io.store_u32(io.userdata, at, v) == EDEN_DSMOD_TRUE; };
-        box.store_wide = [io](dq11::u32 at, dq11::u64 v) { return io.store_u64(io.userdata, at, v) == EDEN_DSMOD_TRUE; };
     }
-    const bool bound = c.travel.Bind(std::move(box));
+    const bool bound = c.helper.Bind(std::move(box));
     if (c.host.log)
-        c.host.log(c.host.userdata, EDEN_DSMOD_LOG_INFO, bound ? "DQ XI companion: the helper is in the game" : "DQ XI companion: no helper in the game: fast travel is off");
+        c.host.log(c.host.userdata, EDEN_DSMOD_LOG_INFO, bound ? "DQ XI companion: the helper is in the game" : "DQ XI companion: no helper in the game: nothing by touch");
 }
 /// "pin" <marker slot>: that pickup's card, or closed again; a Zoom point: its area's map, or with fast travel switched on its
 /// own card: "travel" there, "zoom_map": its area's map. "close": the card closed. "maps": the
 /// list of maps opened or closed; "area" <line of it>: that area's map; "step" <1 or -1>: its next or last map; "back": the hero's.
 /// "filter": the list of the icons' switches opened or closed; "member" <line of the party>, "item" <line of the
 /// items>: that one at length; "kind" <0..4>: that kind of items; "craft" <line of the recipes>,
-/// "craft_kind" <0..3>: the same on the recipes' page, "quest" and "quest_kind" <0..2> on the quests', "monster" and
+/// "use" <line of the companions under it>: the chosen item on that one; "craft_kind" <0..3>: the same on the recipes' page, "quest" and "quest_kind" <0..2> on the quests', "monster" and
 /// "book_order" <0..3> on the bestiary's; "giver": who gave the chosen quest, on the map's page; "foe" <line of the monsters>: that one at length, or no longer; "options": the fight's
 /// switches shown or not.
 EdenDsmodBool OnAction(void* p, const char* action, std::int64_t arg) {
@@ -1405,13 +1498,22 @@ EdenDsmodBool OnAction(void* p, const char* action, std::int64_t arg) {
     if (std::strcmp(action, "kind") == 0) {
         if (arg < 0 || arg >= dq11::kItemKinds) return EDEN_DSMOD_FALSE;
         c.kind = static_cast<int>(arg);
-        c.items_at = 0;
+        c.items_at = 0, c.use_bag = -1, c.use_spent = false, c.used_until = 0;
         return EDEN_DSMOD_TRUE;
     }
     if (std::strcmp(action, "item") == 0) {
         if (!c.bags || arg < 0 || arg >= static_cast<std::int64_t>((*c.bags)[static_cast<std::size_t>(c.kind)].size())) return EDEN_DSMOD_FALSE;
         c.line[static_cast<std::size_t>(c.kind)] = static_cast<int>(arg);
-        c.items_at = 0;
+        c.items_at = 0, c.use_bag = -1, c.use_spent = false, c.used_until = 0;
+        return EDEN_DSMOD_TRUE;
+    }
+    if (std::strcmp(action, "use") == 0) {
+        if (!c.party || arg < 0 || arg >= static_cast<std::int64_t>(c.use_rows.size())) return EDEN_DSMOD_FALSE;
+        const int who = c.use_rows[static_cast<std::size_t>(arg)];
+        if (!c.use.Use(who)) return EDEN_DSMOD_FALSE;
+        c.used_on = "Used";
+        for (const auto& m : c.party->members)
+            if (m.who == who && !c.use.Everyone()) c.used_on = "Used on " + m.name;
         return EDEN_DSMOD_TRUE;
     }
     if (std::strcmp(action, "craft_kind") == 0) {
