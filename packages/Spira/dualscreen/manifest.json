@@ -1,0 +1,5536 @@
+{
+  "format": 1,
+  "title_id": "0100BC300CB48000",
+  "name": "Spira",
+  "min_runtime": 25,
+  "requires_module": true,
+  "module": {
+    "abi": 1,
+    "build_ids": [
+      "1CE9F39DDB8A1A93D95309C346E66D9D00000000000000000000000000000000"
+    ]
+  },
+  "canvas_w": 1240,
+  "canvas_h": 1080,
+  "background": "#FF17143C",
+  "nav": false,
+  "module_tick_hidden": false,
+  "flags": {
+    "spira.1.0.00": false,
+    "spira.1.0.01": false,
+    "spira.1.0.02": false,
+    "spira.1.0.03": false,
+    "spira.1.0.04": false,
+    "spira.1.0.05": false,
+    "spira.1.0.06": false,
+    "spira.1.0.07": false,
+    "spira.1.0.08": false,
+    "spira.1.0.09": false,
+    "spira.1.0.10": false,
+    "spira.1.0.11": false,
+    "spira.1.0.12": false,
+    "spira.1.0.13": false,
+    "spira.1.0.14": false,
+    "spira.1.0.15": false,
+    "spira.1.0.16": false,
+    "spira.1.0.17": false,
+    "spira.1.0.18": false,
+    "spira.1.0.19": false,
+    "spira.1.0.20": false,
+    "spira.1.0.21": false,
+    "spira.1.0.22": false,
+    "spira.1.0.23": false,
+    "spira.1.0.24": false,
+    "spira.1.0.25": false,
+    "spira.1.0.26": false,
+    "spira.1.0.27": false,
+    "spira.1.1.00": false,
+    "spira.1.1.01": false,
+    "spira.1.1.02": false,
+    "spira.1.1.03": false,
+    "spira.1.1.04": false,
+    "spira.1.1.05": false,
+    "spira.1.1.06": false,
+    "spira.1.1.07": false,
+    "spira.1.1.08": false,
+    "spira.1.1.09": false,
+    "spira.1.1.10": false,
+    "spira.1.1.11": false,
+    "spira.1.1.12": false,
+    "spira.1.1.13": false,
+    "spira.1.1.14": false,
+    "spira.1.1.15": false,
+    "spira.1.1.16": false,
+    "spira.1.1.17": false,
+    "spira.1.1.18": false,
+    "spira.1.1.19": false,
+    "spira.1.1.20": false,
+    "spira.1.1.21": false,
+    "spira.1.1.22": false,
+    "spira.1.1.23": false,
+    "spira.1.1.24": false,
+    "spira.1.1.25": false,
+    "spira.1.2.00": false,
+    "spira.1.2.01": false,
+    "spira.1.2.02": false,
+    "spira.1.2.03": false,
+    "spira.1.2.04": false,
+    "spira.1.2.05": false,
+    "spira.1.2.06": false,
+    "spira.1.2.07": false,
+    "spira.1.2.08": false,
+    "spira.1.2.09": false,
+    "spira.1.2.10": false,
+    "spira.1.2.11": false,
+    "spira.1.2.12": false,
+    "spira.1.2.13": false,
+    "spira.1.2.14": false,
+    "spira.1.2.15": false,
+    "spira.1.2.16": false,
+    "spira.1.2.17": false,
+    "spira.1.2.18": false,
+    "spira.1.2.19": false,
+    "spira.1.2.20": false,
+    "spira.1.2.21": false,
+    "spira.1.2.22": false,
+    "spira.1.2.23": false,
+    "spira.1.3.00": false,
+    "spira.1.3.01": false,
+    "spira.1.3.02": false,
+    "spira.1.3.03": false,
+    "spira.1.3.04": false,
+    "spira.1.3.05": false,
+    "spira.1.3.06": false,
+    "spira.1.3.07": false,
+    "spira.1.3.08": false,
+    "spira.1.3.09": false,
+    "spira.1.3.10": false,
+    "spira.1.3.11": false,
+    "spira.1.3.12": false,
+    "spira.1.3.13": false,
+    "spira.1.3.14": false,
+    "spira.1.3.15": false,
+    "spira.1.4.00": false,
+    "spira.1.4.01": false,
+    "spira.1.4.02": false,
+    "spira.1.4.03": false,
+    "spira.1.4.04": false,
+    "spira.1.4.05": false,
+    "spira.1.4.06": false,
+    "spira.1.4.07": false,
+    "spira.1.4.08": false,
+    "spira.1.4.09": false,
+    "spira.1.5.00": false,
+    "spira.1.5.01": false,
+    "spira.1.5.02": false,
+    "spira.1.5.03": false,
+    "spira.1.5.04": false,
+    "spira.1.5.05": false,
+    "spira.1.5.06": false,
+    "spira.1.5.07": false,
+    "spira.1.5.08": false,
+    "spira.1.5.09": false,
+    "spira.1.5.10": false,
+    "spira.1.5.11": false,
+    "spira.1.5.12": false,
+    "spira.1.6.00": false,
+    "spira.1.6.01": false,
+    "spira.1.6.02": false,
+    "spira.1.6.03": false,
+    "spira.1.6.04": false,
+    "spira.1.6.05": false,
+    "spira.1.6.06": false,
+    "spira.1.6.07": false,
+    "spira.1.6.08": false,
+    "spira.1.6.09": false,
+    "spira.1.7.00": false,
+    "spira.1.7.01": false,
+    "spira.1.7.02": false,
+    "spira.1.7.03": false,
+    "spira.1.7.04": false,
+    "spira.1.7.05": false,
+    "spira.1.7.06": false,
+    "spira.1.7.07": false,
+    "spira.1.7.08": false,
+    "spira.1.7.09": false,
+    "spira.1.7.10": false,
+    "spira.1.7.11": false,
+    "spira.2.0.00": false,
+    "spira.2.0.01": false,
+    "spira.2.0.02": false,
+    "spira.2.0.03": false,
+    "spira.2.0.04": false,
+    "spira.2.0.05": false,
+    "spira.2.0.06": false,
+    "spira.2.0.07": false,
+    "spira.2.0.08": false,
+    "spira.2.0.09": false,
+    "spira.2.0.10": false,
+    "spira.2.0.11": false,
+    "spira.2.0.12": false,
+    "spira.2.0.13": false,
+    "spira.2.0.14": false,
+    "spira.2.0.15": false,
+    "spira.2.0.16": false,
+    "spira.2.0.17": false,
+    "spira.2.0.18": false,
+    "spira.2.0.19": false,
+    "spira.2.0.20": false,
+    "spira.2.0.21": false,
+    "spira.2.0.22": false,
+    "spira.2.0.23": false,
+    "spira.2.0.24": false,
+    "spira.2.1.00": false,
+    "spira.2.1.01": false,
+    "spira.2.1.02": false,
+    "spira.2.1.03": false,
+    "spira.2.1.04": false,
+    "spira.2.1.05": false,
+    "spira.2.1.06": false,
+    "spira.2.1.07": false,
+    "spira.2.1.08": false,
+    "spira.2.1.09": false,
+    "spira.2.1.10": false,
+    "spira.2.1.11": false,
+    "spira.2.1.12": false,
+    "spira.2.1.13": false,
+    "spira.2.1.14": false,
+    "spira.2.1.15": false,
+    "spira.2.1.16": false,
+    "spira.2.1.17": false,
+    "spira.2.1.18": false,
+    "spira.2.2.00": false,
+    "spira.2.2.01": false,
+    "spira.2.2.02": false,
+    "spira.2.2.03": false,
+    "spira.2.2.04": false,
+    "spira.2.2.05": false,
+    "spira.2.2.06": false,
+    "spira.2.2.07": false,
+    "spira.2.2.08": false,
+    "spira.2.2.09": false,
+    "spira.2.2.10": false,
+    "spira.2.3.00": false,
+    "spira.2.3.01": false,
+    "spira.2.3.02": false,
+    "spira.2.3.03": false,
+    "spira.2.3.04": false,
+    "spira.2.3.05": false,
+    "spira.2.3.06": false,
+    "spira.2.3.07": false,
+    "spira.2.3.08": false,
+    "spira.2.3.09": false,
+    "spira.2.4.00": false,
+    "spira.2.4.01": false,
+    "spira.2.4.02": false,
+    "spira.2.4.03": false,
+    "spira.2.4.04": false,
+    "spira.2.4.05": false,
+    "spira.2.4.06": false,
+    "spira.2.4.07": false,
+    "spira.2.4.08": false,
+    "spira.2.4.09": false,
+    "spira.2.4.10": false,
+    "spira.2.4.11": false,
+    "spira.2.4.12": false,
+    "spira.2.4.13": false,
+    "spira.2.4.14": false,
+    "spira.2.5.00": false,
+    "spira.2.5.01": false,
+    "spira.2.5.02": false,
+    "spira.2.5.03": false,
+    "spira.2.5.04": false,
+    "spira.2.5.05": false,
+    "spira.2.5.06": false,
+    "spira.2.5.07": false,
+    "spira.2.6.00": false,
+    "spira.2.6.01": false,
+    "spira.2.6.02": false,
+    "spira.2.6.03": false,
+    "spira.2.6.04": false,
+    "spira.2.6.05": false,
+    "spira.2.6.06": false,
+    "spira.2.6.07": false,
+    "spira.2.6.08": false,
+    "spira.2.6.09": false,
+    "spira.2.6.10": false,
+    "spira.2.6.11": false,
+    "spira.2.6.12": false,
+    "spira.2.6.13": false,
+    "spira.2.6.14": false,
+    "spira.2.6.15": false,
+    "spira.2.7.00": false,
+    "spira.2.7.01": false,
+    "spira.2.7.02": false,
+    "spira.2.7.03": false,
+    "spira.2.7.04": false,
+    "spira.2.7.05": false,
+    "spira.2.7.06": false
+  },
+  "persist_flags": [
+    "spira.1.0.00",
+    "spira.1.0.01",
+    "spira.1.0.02",
+    "spira.1.0.03",
+    "spira.1.0.04",
+    "spira.1.0.05",
+    "spira.1.0.06",
+    "spira.1.0.07",
+    "spira.1.0.08",
+    "spira.1.0.09",
+    "spira.1.0.10",
+    "spira.1.0.11",
+    "spira.1.0.12",
+    "spira.1.0.13",
+    "spira.1.0.14",
+    "spira.1.0.15",
+    "spira.1.0.16",
+    "spira.1.0.17",
+    "spira.1.0.18",
+    "spira.1.0.19",
+    "spira.1.0.20",
+    "spira.1.0.21",
+    "spira.1.0.22",
+    "spira.1.0.23",
+    "spira.1.0.24",
+    "spira.1.0.25",
+    "spira.1.0.26",
+    "spira.1.0.27",
+    "spira.1.1.00",
+    "spira.1.1.01",
+    "spira.1.1.02",
+    "spira.1.1.03",
+    "spira.1.1.04",
+    "spira.1.1.05",
+    "spira.1.1.06",
+    "spira.1.1.07",
+    "spira.1.1.08",
+    "spira.1.1.09",
+    "spira.1.1.10",
+    "spira.1.1.11",
+    "spira.1.1.12",
+    "spira.1.1.13",
+    "spira.1.1.14",
+    "spira.1.1.15",
+    "spira.1.1.16",
+    "spira.1.1.17",
+    "spira.1.1.18",
+    "spira.1.1.19",
+    "spira.1.1.20",
+    "spira.1.1.21",
+    "spira.1.1.22",
+    "spira.1.1.23",
+    "spira.1.1.24",
+    "spira.1.1.25",
+    "spira.1.2.00",
+    "spira.1.2.01",
+    "spira.1.2.02",
+    "spira.1.2.03",
+    "spira.1.2.04",
+    "spira.1.2.05",
+    "spira.1.2.06",
+    "spira.1.2.07",
+    "spira.1.2.08",
+    "spira.1.2.09",
+    "spira.1.2.10",
+    "spira.1.2.11",
+    "spira.1.2.12",
+    "spira.1.2.13",
+    "spira.1.2.14",
+    "spira.1.2.15",
+    "spira.1.2.16",
+    "spira.1.2.17",
+    "spira.1.2.18",
+    "spira.1.2.19",
+    "spira.1.2.20",
+    "spira.1.2.21",
+    "spira.1.2.22",
+    "spira.1.2.23",
+    "spira.1.3.00",
+    "spira.1.3.01",
+    "spira.1.3.02",
+    "spira.1.3.03",
+    "spira.1.3.04",
+    "spira.1.3.05",
+    "spira.1.3.06",
+    "spira.1.3.07",
+    "spira.1.3.08",
+    "spira.1.3.09",
+    "spira.1.3.10",
+    "spira.1.3.11",
+    "spira.1.3.12",
+    "spira.1.3.13",
+    "spira.1.3.14",
+    "spira.1.3.15",
+    "spira.1.4.00",
+    "spira.1.4.01",
+    "spira.1.4.02",
+    "spira.1.4.03",
+    "spira.1.4.04",
+    "spira.1.4.05",
+    "spira.1.4.06",
+    "spira.1.4.07",
+    "spira.1.4.08",
+    "spira.1.4.09",
+    "spira.1.5.00",
+    "spira.1.5.01",
+    "spira.1.5.02",
+    "spira.1.5.03",
+    "spira.1.5.04",
+    "spira.1.5.05",
+    "spira.1.5.06",
+    "spira.1.5.07",
+    "spira.1.5.08",
+    "spira.1.5.09",
+    "spira.1.5.10",
+    "spira.1.5.11",
+    "spira.1.5.12",
+    "spira.1.6.00",
+    "spira.1.6.01",
+    "spira.1.6.02",
+    "spira.1.6.03",
+    "spira.1.6.04",
+    "spira.1.6.05",
+    "spira.1.6.06",
+    "spira.1.6.07",
+    "spira.1.6.08",
+    "spira.1.6.09",
+    "spira.1.7.00",
+    "spira.1.7.01",
+    "spira.1.7.02",
+    "spira.1.7.03",
+    "spira.1.7.04",
+    "spira.1.7.05",
+    "spira.1.7.06",
+    "spira.1.7.07",
+    "spira.1.7.08",
+    "spira.1.7.09",
+    "spira.1.7.10",
+    "spira.1.7.11",
+    "spira.2.0.00",
+    "spira.2.0.01",
+    "spira.2.0.02",
+    "spira.2.0.03",
+    "spira.2.0.04",
+    "spira.2.0.05",
+    "spira.2.0.06",
+    "spira.2.0.07",
+    "spira.2.0.08",
+    "spira.2.0.09",
+    "spira.2.0.10",
+    "spira.2.0.11",
+    "spira.2.0.12",
+    "spira.2.0.13",
+    "spira.2.0.14",
+    "spira.2.0.15",
+    "spira.2.0.16",
+    "spira.2.0.17",
+    "spira.2.0.18",
+    "spira.2.0.19",
+    "spira.2.0.20",
+    "spira.2.0.21",
+    "spira.2.0.22",
+    "spira.2.0.23",
+    "spira.2.0.24",
+    "spira.2.1.00",
+    "spira.2.1.01",
+    "spira.2.1.02",
+    "spira.2.1.03",
+    "spira.2.1.04",
+    "spira.2.1.05",
+    "spira.2.1.06",
+    "spira.2.1.07",
+    "spira.2.1.08",
+    "spira.2.1.09",
+    "spira.2.1.10",
+    "spira.2.1.11",
+    "spira.2.1.12",
+    "spira.2.1.13",
+    "spira.2.1.14",
+    "spira.2.1.15",
+    "spira.2.1.16",
+    "spira.2.1.17",
+    "spira.2.1.18",
+    "spira.2.2.00",
+    "spira.2.2.01",
+    "spira.2.2.02",
+    "spira.2.2.03",
+    "spira.2.2.04",
+    "spira.2.2.05",
+    "spira.2.2.06",
+    "spira.2.2.07",
+    "spira.2.2.08",
+    "spira.2.2.09",
+    "spira.2.2.10",
+    "spira.2.3.00",
+    "spira.2.3.01",
+    "spira.2.3.02",
+    "spira.2.3.03",
+    "spira.2.3.04",
+    "spira.2.3.05",
+    "spira.2.3.06",
+    "spira.2.3.07",
+    "spira.2.3.08",
+    "spira.2.3.09",
+    "spira.2.4.00",
+    "spira.2.4.01",
+    "spira.2.4.02",
+    "spira.2.4.03",
+    "spira.2.4.04",
+    "spira.2.4.05",
+    "spira.2.4.06",
+    "spira.2.4.07",
+    "spira.2.4.08",
+    "spira.2.4.09",
+    "spira.2.4.10",
+    "spira.2.4.11",
+    "spira.2.4.12",
+    "spira.2.4.13",
+    "spira.2.4.14",
+    "spira.2.5.00",
+    "spira.2.5.01",
+    "spira.2.5.02",
+    "spira.2.5.03",
+    "spira.2.5.04",
+    "spira.2.5.05",
+    "spira.2.5.06",
+    "spira.2.5.07",
+    "spira.2.6.00",
+    "spira.2.6.01",
+    "spira.2.6.02",
+    "spira.2.6.03",
+    "spira.2.6.04",
+    "spira.2.6.05",
+    "spira.2.6.06",
+    "spira.2.6.07",
+    "spira.2.6.08",
+    "spira.2.6.09",
+    "spira.2.6.10",
+    "spira.2.6.11",
+    "spira.2.6.12",
+    "spira.2.6.13",
+    "spira.2.6.14",
+    "spira.2.6.15",
+    "spira.2.7.00",
+    "spira.2.7.01",
+    "spira.2.7.02",
+    "spira.2.7.03",
+    "spira.2.7.04",
+    "spira.2.7.05",
+    "spira.2.7.06"
+  ],
+  "actions": {
+    "tab.0": {
+      "kind": "module",
+      "action": "tab",
+      "argument": 0
+    },
+    "tab.1": {
+      "kind": "module",
+      "action": "tab",
+      "argument": 1
+    },
+    "tab.2": {
+      "kind": "module",
+      "action": "tab",
+      "argument": 2
+    },
+    "tab.3": {
+      "kind": "module",
+      "action": "tab",
+      "argument": 3
+    },
+    "history.2": {
+      "kind": "module",
+      "action": "history",
+      "argument": 2
+    },
+    "history.minus1": {
+      "kind": "module",
+      "action": "history",
+      "argument": -1
+    },
+    "history.1": {
+      "kind": "module",
+      "action": "history",
+      "argument": 1
+    },
+    "history.0": {
+      "kind": "module",
+      "action": "history",
+      "argument": 0
+    },
+    "game.0": {
+      "kind": "module",
+      "action": "game",
+      "argument": 0
+    },
+    "turn.minus1": {
+      "kind": "module",
+      "action": "turn",
+      "argument": -1
+    },
+    "game.1": {
+      "kind": "module",
+      "action": "game",
+      "argument": 1
+    },
+    "turn.1": {
+      "kind": "module",
+      "action": "turn",
+      "argument": 1
+    },
+    "group.1": {
+      "kind": "module",
+      "action": "group",
+      "argument": 1
+    },
+    "group.2": {
+      "kind": "module",
+      "action": "group",
+      "argument": 2
+    },
+    "group.3": {
+      "kind": "module",
+      "action": "group",
+      "argument": 3
+    },
+    "group.4": {
+      "kind": "module",
+      "action": "group",
+      "argument": 4
+    },
+    "group.5": {
+      "kind": "module",
+      "action": "group",
+      "argument": 5
+    },
+    "group.6": {
+      "kind": "module",
+      "action": "group",
+      "argument": 6
+    },
+    "group.7": {
+      "kind": "module",
+      "action": "group",
+      "argument": 7
+    },
+    "group.minus1": {
+      "kind": "module",
+      "action": "group",
+      "argument": -1
+    },
+    "reveal.0": {
+      "kind": "module",
+      "action": "reveal",
+      "argument": 0
+    },
+    "reveal.1": {
+      "kind": "module",
+      "action": "reveal",
+      "argument": 1
+    },
+    "note.0": {
+      "kind": "module",
+      "action": "note",
+      "argument": 0
+    },
+    "note.1": {
+      "kind": "module",
+      "action": "note",
+      "argument": 1
+    },
+    "note.2": {
+      "kind": "module",
+      "action": "note",
+      "argument": 2
+    },
+    "note.3": {
+      "kind": "module",
+      "action": "note",
+      "argument": 3
+    },
+    "note.4": {
+      "kind": "module",
+      "action": "note",
+      "argument": 4
+    },
+    "note.5": {
+      "kind": "module",
+      "action": "note",
+      "argument": 5
+    },
+    "mark.spira.1.0.00": {
+      "kind": "flag",
+      "flag": "spira.1.0.00"
+    },
+    "mark.spira.1.0.01": {
+      "kind": "flag",
+      "flag": "spira.1.0.01"
+    },
+    "mark.spira.1.0.02": {
+      "kind": "flag",
+      "flag": "spira.1.0.02"
+    },
+    "mark.spira.1.0.03": {
+      "kind": "flag",
+      "flag": "spira.1.0.03"
+    },
+    "mark.spira.1.0.04": {
+      "kind": "flag",
+      "flag": "spira.1.0.04"
+    },
+    "mark.spira.1.0.05": {
+      "kind": "flag",
+      "flag": "spira.1.0.05"
+    },
+    "mark.spira.1.0.06": {
+      "kind": "flag",
+      "flag": "spira.1.0.06"
+    },
+    "mark.spira.1.0.07": {
+      "kind": "flag",
+      "flag": "spira.1.0.07"
+    },
+    "mark.spira.1.0.08": {
+      "kind": "flag",
+      "flag": "spira.1.0.08"
+    },
+    "mark.spira.1.0.09": {
+      "kind": "flag",
+      "flag": "spira.1.0.09"
+    },
+    "mark.spira.1.0.10": {
+      "kind": "flag",
+      "flag": "spira.1.0.10"
+    },
+    "mark.spira.1.0.11": {
+      "kind": "flag",
+      "flag": "spira.1.0.11"
+    },
+    "mark.spira.1.0.12": {
+      "kind": "flag",
+      "flag": "spira.1.0.12"
+    },
+    "mark.spira.1.0.13": {
+      "kind": "flag",
+      "flag": "spira.1.0.13"
+    },
+    "mark.spira.1.0.14": {
+      "kind": "flag",
+      "flag": "spira.1.0.14"
+    },
+    "mark.spira.1.0.15": {
+      "kind": "flag",
+      "flag": "spira.1.0.15"
+    },
+    "mark.spira.1.0.16": {
+      "kind": "flag",
+      "flag": "spira.1.0.16"
+    },
+    "mark.spira.1.0.17": {
+      "kind": "flag",
+      "flag": "spira.1.0.17"
+    },
+    "mark.spira.1.0.18": {
+      "kind": "flag",
+      "flag": "spira.1.0.18"
+    },
+    "mark.spira.1.0.19": {
+      "kind": "flag",
+      "flag": "spira.1.0.19"
+    },
+    "mark.spira.1.0.20": {
+      "kind": "flag",
+      "flag": "spira.1.0.20"
+    },
+    "mark.spira.1.0.21": {
+      "kind": "flag",
+      "flag": "spira.1.0.21"
+    },
+    "mark.spira.1.0.22": {
+      "kind": "flag",
+      "flag": "spira.1.0.22"
+    },
+    "mark.spira.1.0.23": {
+      "kind": "flag",
+      "flag": "spira.1.0.23"
+    },
+    "mark.spira.1.0.24": {
+      "kind": "flag",
+      "flag": "spira.1.0.24"
+    },
+    "mark.spira.1.0.25": {
+      "kind": "flag",
+      "flag": "spira.1.0.25"
+    },
+    "mark.spira.1.0.26": {
+      "kind": "flag",
+      "flag": "spira.1.0.26"
+    },
+    "mark.spira.1.0.27": {
+      "kind": "flag",
+      "flag": "spira.1.0.27"
+    },
+    "mark.spira.1.1.00": {
+      "kind": "flag",
+      "flag": "spira.1.1.00"
+    },
+    "mark.spira.1.1.01": {
+      "kind": "flag",
+      "flag": "spira.1.1.01"
+    },
+    "mark.spira.1.1.02": {
+      "kind": "flag",
+      "flag": "spira.1.1.02"
+    },
+    "mark.spira.1.1.03": {
+      "kind": "flag",
+      "flag": "spira.1.1.03"
+    },
+    "mark.spira.1.1.04": {
+      "kind": "flag",
+      "flag": "spira.1.1.04"
+    },
+    "mark.spira.1.1.05": {
+      "kind": "flag",
+      "flag": "spira.1.1.05"
+    },
+    "mark.spira.1.1.06": {
+      "kind": "flag",
+      "flag": "spira.1.1.06"
+    },
+    "mark.spira.1.1.07": {
+      "kind": "flag",
+      "flag": "spira.1.1.07"
+    },
+    "mark.spira.1.1.08": {
+      "kind": "flag",
+      "flag": "spira.1.1.08"
+    },
+    "mark.spira.1.1.09": {
+      "kind": "flag",
+      "flag": "spira.1.1.09"
+    },
+    "mark.spira.1.1.10": {
+      "kind": "flag",
+      "flag": "spira.1.1.10"
+    },
+    "mark.spira.1.1.11": {
+      "kind": "flag",
+      "flag": "spira.1.1.11"
+    },
+    "mark.spira.1.1.12": {
+      "kind": "flag",
+      "flag": "spira.1.1.12"
+    },
+    "mark.spira.1.1.13": {
+      "kind": "flag",
+      "flag": "spira.1.1.13"
+    },
+    "mark.spira.1.1.14": {
+      "kind": "flag",
+      "flag": "spira.1.1.14"
+    },
+    "mark.spira.1.1.15": {
+      "kind": "flag",
+      "flag": "spira.1.1.15"
+    },
+    "mark.spira.1.1.16": {
+      "kind": "flag",
+      "flag": "spira.1.1.16"
+    },
+    "mark.spira.1.1.17": {
+      "kind": "flag",
+      "flag": "spira.1.1.17"
+    },
+    "mark.spira.1.1.18": {
+      "kind": "flag",
+      "flag": "spira.1.1.18"
+    },
+    "mark.spira.1.1.19": {
+      "kind": "flag",
+      "flag": "spira.1.1.19"
+    },
+    "mark.spira.1.1.20": {
+      "kind": "flag",
+      "flag": "spira.1.1.20"
+    },
+    "mark.spira.1.1.21": {
+      "kind": "flag",
+      "flag": "spira.1.1.21"
+    },
+    "mark.spira.1.1.22": {
+      "kind": "flag",
+      "flag": "spira.1.1.22"
+    },
+    "mark.spira.1.1.23": {
+      "kind": "flag",
+      "flag": "spira.1.1.23"
+    },
+    "mark.spira.1.1.24": {
+      "kind": "flag",
+      "flag": "spira.1.1.24"
+    },
+    "mark.spira.1.1.25": {
+      "kind": "flag",
+      "flag": "spira.1.1.25"
+    },
+    "mark.spira.1.2.00": {
+      "kind": "flag",
+      "flag": "spira.1.2.00"
+    },
+    "mark.spira.1.2.01": {
+      "kind": "flag",
+      "flag": "spira.1.2.01"
+    },
+    "mark.spira.1.2.02": {
+      "kind": "flag",
+      "flag": "spira.1.2.02"
+    },
+    "mark.spira.1.2.03": {
+      "kind": "flag",
+      "flag": "spira.1.2.03"
+    },
+    "mark.spira.1.2.04": {
+      "kind": "flag",
+      "flag": "spira.1.2.04"
+    },
+    "mark.spira.1.2.05": {
+      "kind": "flag",
+      "flag": "spira.1.2.05"
+    },
+    "mark.spira.1.2.06": {
+      "kind": "flag",
+      "flag": "spira.1.2.06"
+    },
+    "mark.spira.1.2.07": {
+      "kind": "flag",
+      "flag": "spira.1.2.07"
+    },
+    "mark.spira.1.2.08": {
+      "kind": "flag",
+      "flag": "spira.1.2.08"
+    },
+    "mark.spira.1.2.09": {
+      "kind": "flag",
+      "flag": "spira.1.2.09"
+    },
+    "mark.spira.1.2.10": {
+      "kind": "flag",
+      "flag": "spira.1.2.10"
+    },
+    "mark.spira.1.2.11": {
+      "kind": "flag",
+      "flag": "spira.1.2.11"
+    },
+    "mark.spira.1.2.12": {
+      "kind": "flag",
+      "flag": "spira.1.2.12"
+    },
+    "mark.spira.1.2.13": {
+      "kind": "flag",
+      "flag": "spira.1.2.13"
+    },
+    "mark.spira.1.2.14": {
+      "kind": "flag",
+      "flag": "spira.1.2.14"
+    },
+    "mark.spira.1.2.15": {
+      "kind": "flag",
+      "flag": "spira.1.2.15"
+    },
+    "mark.spira.1.2.16": {
+      "kind": "flag",
+      "flag": "spira.1.2.16"
+    },
+    "mark.spira.1.2.17": {
+      "kind": "flag",
+      "flag": "spira.1.2.17"
+    },
+    "mark.spira.1.2.18": {
+      "kind": "flag",
+      "flag": "spira.1.2.18"
+    },
+    "mark.spira.1.2.19": {
+      "kind": "flag",
+      "flag": "spira.1.2.19"
+    },
+    "mark.spira.1.2.20": {
+      "kind": "flag",
+      "flag": "spira.1.2.20"
+    },
+    "mark.spira.1.2.21": {
+      "kind": "flag",
+      "flag": "spira.1.2.21"
+    },
+    "mark.spira.1.2.22": {
+      "kind": "flag",
+      "flag": "spira.1.2.22"
+    },
+    "mark.spira.1.2.23": {
+      "kind": "flag",
+      "flag": "spira.1.2.23"
+    },
+    "mark.spira.1.3.00": {
+      "kind": "flag",
+      "flag": "spira.1.3.00"
+    },
+    "mark.spira.1.3.01": {
+      "kind": "flag",
+      "flag": "spira.1.3.01"
+    },
+    "mark.spira.1.3.02": {
+      "kind": "flag",
+      "flag": "spira.1.3.02"
+    },
+    "mark.spira.1.3.03": {
+      "kind": "flag",
+      "flag": "spira.1.3.03"
+    },
+    "mark.spira.1.3.04": {
+      "kind": "flag",
+      "flag": "spira.1.3.04"
+    },
+    "mark.spira.1.3.05": {
+      "kind": "flag",
+      "flag": "spira.1.3.05"
+    },
+    "mark.spira.1.3.06": {
+      "kind": "flag",
+      "flag": "spira.1.3.06"
+    },
+    "mark.spira.1.3.07": {
+      "kind": "flag",
+      "flag": "spira.1.3.07"
+    },
+    "mark.spira.1.3.08": {
+      "kind": "flag",
+      "flag": "spira.1.3.08"
+    },
+    "mark.spira.1.3.09": {
+      "kind": "flag",
+      "flag": "spira.1.3.09"
+    },
+    "mark.spira.1.3.10": {
+      "kind": "flag",
+      "flag": "spira.1.3.10"
+    },
+    "mark.spira.1.3.11": {
+      "kind": "flag",
+      "flag": "spira.1.3.11"
+    },
+    "mark.spira.1.3.12": {
+      "kind": "flag",
+      "flag": "spira.1.3.12"
+    },
+    "mark.spira.1.3.13": {
+      "kind": "flag",
+      "flag": "spira.1.3.13"
+    },
+    "mark.spira.1.3.14": {
+      "kind": "flag",
+      "flag": "spira.1.3.14"
+    },
+    "mark.spira.1.3.15": {
+      "kind": "flag",
+      "flag": "spira.1.3.15"
+    },
+    "mark.spira.1.4.00": {
+      "kind": "flag",
+      "flag": "spira.1.4.00"
+    },
+    "mark.spira.1.4.01": {
+      "kind": "flag",
+      "flag": "spira.1.4.01"
+    },
+    "mark.spira.1.4.02": {
+      "kind": "flag",
+      "flag": "spira.1.4.02"
+    },
+    "mark.spira.1.4.03": {
+      "kind": "flag",
+      "flag": "spira.1.4.03"
+    },
+    "mark.spira.1.4.04": {
+      "kind": "flag",
+      "flag": "spira.1.4.04"
+    },
+    "mark.spira.1.4.05": {
+      "kind": "flag",
+      "flag": "spira.1.4.05"
+    },
+    "mark.spira.1.4.06": {
+      "kind": "flag",
+      "flag": "spira.1.4.06"
+    },
+    "mark.spira.1.4.07": {
+      "kind": "flag",
+      "flag": "spira.1.4.07"
+    },
+    "mark.spira.1.4.08": {
+      "kind": "flag",
+      "flag": "spira.1.4.08"
+    },
+    "mark.spira.1.4.09": {
+      "kind": "flag",
+      "flag": "spira.1.4.09"
+    },
+    "mark.spira.1.5.00": {
+      "kind": "flag",
+      "flag": "spira.1.5.00"
+    },
+    "mark.spira.1.5.01": {
+      "kind": "flag",
+      "flag": "spira.1.5.01"
+    },
+    "mark.spira.1.5.02": {
+      "kind": "flag",
+      "flag": "spira.1.5.02"
+    },
+    "mark.spira.1.5.03": {
+      "kind": "flag",
+      "flag": "spira.1.5.03"
+    },
+    "mark.spira.1.5.04": {
+      "kind": "flag",
+      "flag": "spira.1.5.04"
+    },
+    "mark.spira.1.5.05": {
+      "kind": "flag",
+      "flag": "spira.1.5.05"
+    },
+    "mark.spira.1.5.06": {
+      "kind": "flag",
+      "flag": "spira.1.5.06"
+    },
+    "mark.spira.1.5.07": {
+      "kind": "flag",
+      "flag": "spira.1.5.07"
+    },
+    "mark.spira.1.5.08": {
+      "kind": "flag",
+      "flag": "spira.1.5.08"
+    },
+    "mark.spira.1.5.09": {
+      "kind": "flag",
+      "flag": "spira.1.5.09"
+    },
+    "mark.spira.1.5.10": {
+      "kind": "flag",
+      "flag": "spira.1.5.10"
+    },
+    "mark.spira.1.5.11": {
+      "kind": "flag",
+      "flag": "spira.1.5.11"
+    },
+    "mark.spira.1.5.12": {
+      "kind": "flag",
+      "flag": "spira.1.5.12"
+    },
+    "mark.spira.1.6.00": {
+      "kind": "flag",
+      "flag": "spira.1.6.00"
+    },
+    "mark.spira.1.6.01": {
+      "kind": "flag",
+      "flag": "spira.1.6.01"
+    },
+    "mark.spira.1.6.02": {
+      "kind": "flag",
+      "flag": "spira.1.6.02"
+    },
+    "mark.spira.1.6.03": {
+      "kind": "flag",
+      "flag": "spira.1.6.03"
+    },
+    "mark.spira.1.6.04": {
+      "kind": "flag",
+      "flag": "spira.1.6.04"
+    },
+    "mark.spira.1.6.05": {
+      "kind": "flag",
+      "flag": "spira.1.6.05"
+    },
+    "mark.spira.1.6.06": {
+      "kind": "flag",
+      "flag": "spira.1.6.06"
+    },
+    "mark.spira.1.6.07": {
+      "kind": "flag",
+      "flag": "spira.1.6.07"
+    },
+    "mark.spira.1.6.08": {
+      "kind": "flag",
+      "flag": "spira.1.6.08"
+    },
+    "mark.spira.1.6.09": {
+      "kind": "flag",
+      "flag": "spira.1.6.09"
+    },
+    "mark.spira.1.7.00": {
+      "kind": "flag",
+      "flag": "spira.1.7.00"
+    },
+    "mark.spira.1.7.01": {
+      "kind": "flag",
+      "flag": "spira.1.7.01"
+    },
+    "mark.spira.1.7.02": {
+      "kind": "flag",
+      "flag": "spira.1.7.02"
+    },
+    "mark.spira.1.7.03": {
+      "kind": "flag",
+      "flag": "spira.1.7.03"
+    },
+    "mark.spira.1.7.04": {
+      "kind": "flag",
+      "flag": "spira.1.7.04"
+    },
+    "mark.spira.1.7.05": {
+      "kind": "flag",
+      "flag": "spira.1.7.05"
+    },
+    "mark.spira.1.7.06": {
+      "kind": "flag",
+      "flag": "spira.1.7.06"
+    },
+    "mark.spira.1.7.07": {
+      "kind": "flag",
+      "flag": "spira.1.7.07"
+    },
+    "mark.spira.1.7.08": {
+      "kind": "flag",
+      "flag": "spira.1.7.08"
+    },
+    "mark.spira.1.7.09": {
+      "kind": "flag",
+      "flag": "spira.1.7.09"
+    },
+    "mark.spira.1.7.10": {
+      "kind": "flag",
+      "flag": "spira.1.7.10"
+    },
+    "mark.spira.1.7.11": {
+      "kind": "flag",
+      "flag": "spira.1.7.11"
+    },
+    "mark.spira.2.0.00": {
+      "kind": "flag",
+      "flag": "spira.2.0.00"
+    },
+    "mark.spira.2.0.01": {
+      "kind": "flag",
+      "flag": "spira.2.0.01"
+    },
+    "mark.spira.2.0.02": {
+      "kind": "flag",
+      "flag": "spira.2.0.02"
+    },
+    "mark.spira.2.0.03": {
+      "kind": "flag",
+      "flag": "spira.2.0.03"
+    },
+    "mark.spira.2.0.04": {
+      "kind": "flag",
+      "flag": "spira.2.0.04"
+    },
+    "mark.spira.2.0.05": {
+      "kind": "flag",
+      "flag": "spira.2.0.05"
+    },
+    "mark.spira.2.0.06": {
+      "kind": "flag",
+      "flag": "spira.2.0.06"
+    },
+    "mark.spira.2.0.07": {
+      "kind": "flag",
+      "flag": "spira.2.0.07"
+    },
+    "mark.spira.2.0.08": {
+      "kind": "flag",
+      "flag": "spira.2.0.08"
+    },
+    "mark.spira.2.0.09": {
+      "kind": "flag",
+      "flag": "spira.2.0.09"
+    },
+    "mark.spira.2.0.10": {
+      "kind": "flag",
+      "flag": "spira.2.0.10"
+    },
+    "mark.spira.2.0.11": {
+      "kind": "flag",
+      "flag": "spira.2.0.11"
+    },
+    "mark.spira.2.0.12": {
+      "kind": "flag",
+      "flag": "spira.2.0.12"
+    },
+    "mark.spira.2.0.13": {
+      "kind": "flag",
+      "flag": "spira.2.0.13"
+    },
+    "mark.spira.2.0.14": {
+      "kind": "flag",
+      "flag": "spira.2.0.14"
+    },
+    "mark.spira.2.0.15": {
+      "kind": "flag",
+      "flag": "spira.2.0.15"
+    },
+    "mark.spira.2.0.16": {
+      "kind": "flag",
+      "flag": "spira.2.0.16"
+    },
+    "mark.spira.2.0.17": {
+      "kind": "flag",
+      "flag": "spira.2.0.17"
+    },
+    "mark.spira.2.0.18": {
+      "kind": "flag",
+      "flag": "spira.2.0.18"
+    },
+    "mark.spira.2.0.19": {
+      "kind": "flag",
+      "flag": "spira.2.0.19"
+    },
+    "mark.spira.2.0.20": {
+      "kind": "flag",
+      "flag": "spira.2.0.20"
+    },
+    "mark.spira.2.0.21": {
+      "kind": "flag",
+      "flag": "spira.2.0.21"
+    },
+    "mark.spira.2.0.22": {
+      "kind": "flag",
+      "flag": "spira.2.0.22"
+    },
+    "mark.spira.2.0.23": {
+      "kind": "flag",
+      "flag": "spira.2.0.23"
+    },
+    "mark.spira.2.0.24": {
+      "kind": "flag",
+      "flag": "spira.2.0.24"
+    },
+    "mark.spira.2.1.00": {
+      "kind": "flag",
+      "flag": "spira.2.1.00"
+    },
+    "mark.spira.2.1.01": {
+      "kind": "flag",
+      "flag": "spira.2.1.01"
+    },
+    "mark.spira.2.1.02": {
+      "kind": "flag",
+      "flag": "spira.2.1.02"
+    },
+    "mark.spira.2.1.03": {
+      "kind": "flag",
+      "flag": "spira.2.1.03"
+    },
+    "mark.spira.2.1.04": {
+      "kind": "flag",
+      "flag": "spira.2.1.04"
+    },
+    "mark.spira.2.1.05": {
+      "kind": "flag",
+      "flag": "spira.2.1.05"
+    },
+    "mark.spira.2.1.06": {
+      "kind": "flag",
+      "flag": "spira.2.1.06"
+    },
+    "mark.spira.2.1.07": {
+      "kind": "flag",
+      "flag": "spira.2.1.07"
+    },
+    "mark.spira.2.1.08": {
+      "kind": "flag",
+      "flag": "spira.2.1.08"
+    },
+    "mark.spira.2.1.09": {
+      "kind": "flag",
+      "flag": "spira.2.1.09"
+    },
+    "mark.spira.2.1.10": {
+      "kind": "flag",
+      "flag": "spira.2.1.10"
+    },
+    "mark.spira.2.1.11": {
+      "kind": "flag",
+      "flag": "spira.2.1.11"
+    },
+    "mark.spira.2.1.12": {
+      "kind": "flag",
+      "flag": "spira.2.1.12"
+    },
+    "mark.spira.2.1.13": {
+      "kind": "flag",
+      "flag": "spira.2.1.13"
+    },
+    "mark.spira.2.1.14": {
+      "kind": "flag",
+      "flag": "spira.2.1.14"
+    },
+    "mark.spira.2.1.15": {
+      "kind": "flag",
+      "flag": "spira.2.1.15"
+    },
+    "mark.spira.2.1.16": {
+      "kind": "flag",
+      "flag": "spira.2.1.16"
+    },
+    "mark.spira.2.1.17": {
+      "kind": "flag",
+      "flag": "spira.2.1.17"
+    },
+    "mark.spira.2.1.18": {
+      "kind": "flag",
+      "flag": "spira.2.1.18"
+    },
+    "mark.spira.2.2.00": {
+      "kind": "flag",
+      "flag": "spira.2.2.00"
+    },
+    "mark.spira.2.2.01": {
+      "kind": "flag",
+      "flag": "spira.2.2.01"
+    },
+    "mark.spira.2.2.02": {
+      "kind": "flag",
+      "flag": "spira.2.2.02"
+    },
+    "mark.spira.2.2.03": {
+      "kind": "flag",
+      "flag": "spira.2.2.03"
+    },
+    "mark.spira.2.2.04": {
+      "kind": "flag",
+      "flag": "spira.2.2.04"
+    },
+    "mark.spira.2.2.05": {
+      "kind": "flag",
+      "flag": "spira.2.2.05"
+    },
+    "mark.spira.2.2.06": {
+      "kind": "flag",
+      "flag": "spira.2.2.06"
+    },
+    "mark.spira.2.2.07": {
+      "kind": "flag",
+      "flag": "spira.2.2.07"
+    },
+    "mark.spira.2.2.08": {
+      "kind": "flag",
+      "flag": "spira.2.2.08"
+    },
+    "mark.spira.2.2.09": {
+      "kind": "flag",
+      "flag": "spira.2.2.09"
+    },
+    "mark.spira.2.2.10": {
+      "kind": "flag",
+      "flag": "spira.2.2.10"
+    },
+    "mark.spira.2.3.00": {
+      "kind": "flag",
+      "flag": "spira.2.3.00"
+    },
+    "mark.spira.2.3.01": {
+      "kind": "flag",
+      "flag": "spira.2.3.01"
+    },
+    "mark.spira.2.3.02": {
+      "kind": "flag",
+      "flag": "spira.2.3.02"
+    },
+    "mark.spira.2.3.03": {
+      "kind": "flag",
+      "flag": "spira.2.3.03"
+    },
+    "mark.spira.2.3.04": {
+      "kind": "flag",
+      "flag": "spira.2.3.04"
+    },
+    "mark.spira.2.3.05": {
+      "kind": "flag",
+      "flag": "spira.2.3.05"
+    },
+    "mark.spira.2.3.06": {
+      "kind": "flag",
+      "flag": "spira.2.3.06"
+    },
+    "mark.spira.2.3.07": {
+      "kind": "flag",
+      "flag": "spira.2.3.07"
+    },
+    "mark.spira.2.3.08": {
+      "kind": "flag",
+      "flag": "spira.2.3.08"
+    },
+    "mark.spira.2.3.09": {
+      "kind": "flag",
+      "flag": "spira.2.3.09"
+    },
+    "mark.spira.2.4.00": {
+      "kind": "flag",
+      "flag": "spira.2.4.00"
+    },
+    "mark.spira.2.4.01": {
+      "kind": "flag",
+      "flag": "spira.2.4.01"
+    },
+    "mark.spira.2.4.02": {
+      "kind": "flag",
+      "flag": "spira.2.4.02"
+    },
+    "mark.spira.2.4.03": {
+      "kind": "flag",
+      "flag": "spira.2.4.03"
+    },
+    "mark.spira.2.4.04": {
+      "kind": "flag",
+      "flag": "spira.2.4.04"
+    },
+    "mark.spira.2.4.05": {
+      "kind": "flag",
+      "flag": "spira.2.4.05"
+    },
+    "mark.spira.2.4.06": {
+      "kind": "flag",
+      "flag": "spira.2.4.06"
+    },
+    "mark.spira.2.4.07": {
+      "kind": "flag",
+      "flag": "spira.2.4.07"
+    },
+    "mark.spira.2.4.08": {
+      "kind": "flag",
+      "flag": "spira.2.4.08"
+    },
+    "mark.spira.2.4.09": {
+      "kind": "flag",
+      "flag": "spira.2.4.09"
+    },
+    "mark.spira.2.4.10": {
+      "kind": "flag",
+      "flag": "spira.2.4.10"
+    },
+    "mark.spira.2.4.11": {
+      "kind": "flag",
+      "flag": "spira.2.4.11"
+    },
+    "mark.spira.2.4.12": {
+      "kind": "flag",
+      "flag": "spira.2.4.12"
+    },
+    "mark.spira.2.4.13": {
+      "kind": "flag",
+      "flag": "spira.2.4.13"
+    },
+    "mark.spira.2.4.14": {
+      "kind": "flag",
+      "flag": "spira.2.4.14"
+    },
+    "mark.spira.2.5.00": {
+      "kind": "flag",
+      "flag": "spira.2.5.00"
+    },
+    "mark.spira.2.5.01": {
+      "kind": "flag",
+      "flag": "spira.2.5.01"
+    },
+    "mark.spira.2.5.02": {
+      "kind": "flag",
+      "flag": "spira.2.5.02"
+    },
+    "mark.spira.2.5.03": {
+      "kind": "flag",
+      "flag": "spira.2.5.03"
+    },
+    "mark.spira.2.5.04": {
+      "kind": "flag",
+      "flag": "spira.2.5.04"
+    },
+    "mark.spira.2.5.05": {
+      "kind": "flag",
+      "flag": "spira.2.5.05"
+    },
+    "mark.spira.2.5.06": {
+      "kind": "flag",
+      "flag": "spira.2.5.06"
+    },
+    "mark.spira.2.5.07": {
+      "kind": "flag",
+      "flag": "spira.2.5.07"
+    },
+    "mark.spira.2.6.00": {
+      "kind": "flag",
+      "flag": "spira.2.6.00"
+    },
+    "mark.spira.2.6.01": {
+      "kind": "flag",
+      "flag": "spira.2.6.01"
+    },
+    "mark.spira.2.6.02": {
+      "kind": "flag",
+      "flag": "spira.2.6.02"
+    },
+    "mark.spira.2.6.03": {
+      "kind": "flag",
+      "flag": "spira.2.6.03"
+    },
+    "mark.spira.2.6.04": {
+      "kind": "flag",
+      "flag": "spira.2.6.04"
+    },
+    "mark.spira.2.6.05": {
+      "kind": "flag",
+      "flag": "spira.2.6.05"
+    },
+    "mark.spira.2.6.06": {
+      "kind": "flag",
+      "flag": "spira.2.6.06"
+    },
+    "mark.spira.2.6.07": {
+      "kind": "flag",
+      "flag": "spira.2.6.07"
+    },
+    "mark.spira.2.6.08": {
+      "kind": "flag",
+      "flag": "spira.2.6.08"
+    },
+    "mark.spira.2.6.09": {
+      "kind": "flag",
+      "flag": "spira.2.6.09"
+    },
+    "mark.spira.2.6.10": {
+      "kind": "flag",
+      "flag": "spira.2.6.10"
+    },
+    "mark.spira.2.6.11": {
+      "kind": "flag",
+      "flag": "spira.2.6.11"
+    },
+    "mark.spira.2.6.12": {
+      "kind": "flag",
+      "flag": "spira.2.6.12"
+    },
+    "mark.spira.2.6.13": {
+      "kind": "flag",
+      "flag": "spira.2.6.13"
+    },
+    "mark.spira.2.6.14": {
+      "kind": "flag",
+      "flag": "spira.2.6.14"
+    },
+    "mark.spira.2.6.15": {
+      "kind": "flag",
+      "flag": "spira.2.6.15"
+    },
+    "mark.spira.2.7.00": {
+      "kind": "flag",
+      "flag": "spira.2.7.00"
+    },
+    "mark.spira.2.7.01": {
+      "kind": "flag",
+      "flag": "spira.2.7.01"
+    },
+    "mark.spira.2.7.02": {
+      "kind": "flag",
+      "flag": "spira.2.7.02"
+    },
+    "mark.spira.2.7.03": {
+      "kind": "flag",
+      "flag": "spira.2.7.03"
+    },
+    "mark.spira.2.7.04": {
+      "kind": "flag",
+      "flag": "spira.2.7.04"
+    },
+    "mark.spira.2.7.05": {
+      "kind": "flag",
+      "flag": "spira.2.7.05"
+    },
+    "mark.spira.2.7.06": {
+      "kind": "flag",
+      "flag": "spira.2.7.06"
+    }
+  },
+  "pages": [
+    {
+      "id": "spira",
+      "widgets": [
+        {
+          "type": "image",
+          "rect": [
+            0,
+            0,
+            1240,
+            1080
+          ],
+          "src_bind": "spira.frame",
+          "src_hold": true
+        },
+        {
+          "type": "rect",
+          "rect": [
+            0,
+            957,
+            310,
+            123
+          ],
+          "color": "#00000000",
+          "on_tap": "tab.0"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            310,
+            957,
+            310,
+            123
+          ],
+          "color": "#00000000",
+          "on_tap": "tab.1"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            620,
+            957,
+            310,
+            123
+          ],
+          "color": "#00000000",
+          "on_tap": "tab.2"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            930,
+            957,
+            310,
+            123
+          ],
+          "color": "#00000000",
+          "on_tap": "tab.3"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            871,
+            155,
+            330,
+            90
+          ],
+          "color": "#00000000",
+          "on_tap": "history.2",
+          "need_bind": "spira.history"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            42,
+            844,
+            350,
+            100
+          ],
+          "color": "#00000000",
+          "on_tap": "history.minus1",
+          "need_bind": "spira.earlier"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            443,
+            844,
+            350,
+            100
+          ],
+          "color": "#00000000",
+          "on_tap": "history.1",
+          "need_bind": "spira.later"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            845,
+            844,
+            350,
+            100
+          ],
+          "color": "#00000000",
+          "on_tap": "history.0",
+          "need_bind": "spira.later"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            879,
+            22,
+            164,
+            112
+          ],
+          "color": "#00000000",
+          "on_tap": "game.0"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            43,
+            695,
+            569,
+            233
+          ],
+          "color": "#00000000",
+          "on_tap": "tab.1",
+          "need_bind": "spira.waiting"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            866,
+            157,
+            117,
+            98
+          ],
+          "color": "#00000000",
+          "on_tap": "turn.minus1",
+          "need_bind": "spira.paged"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            1043,
+            22,
+            164,
+            112
+          ],
+          "color": "#00000000",
+          "on_tap": "game.1"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            629,
+            695,
+            569,
+            233
+          ],
+          "color": "#00000000",
+          "on_tap": "tab.2",
+          "need_bind": "spira.waiting"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            1092,
+            157,
+            117,
+            98
+          ],
+          "color": "#00000000",
+          "on_tap": "turn.1",
+          "need_bind": "spira.paged"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            40,
+            257,
+            1160,
+            95
+          ],
+          "color": "#00000000",
+          "on_tap": "group.1",
+          "need_bind": "spira.overview"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            40,
+            353,
+            1160,
+            95
+          ],
+          "color": "#00000000",
+          "on_tap": "group.2",
+          "need_bind": "spira.overview"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            40,
+            449,
+            1160,
+            95
+          ],
+          "color": "#00000000",
+          "on_tap": "group.3",
+          "need_bind": "spira.overview"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            40,
+            545,
+            1160,
+            95
+          ],
+          "color": "#00000000",
+          "on_tap": "group.4",
+          "need_bind": "spira.overview"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            40,
+            641,
+            1160,
+            95
+          ],
+          "color": "#00000000",
+          "on_tap": "group.5",
+          "need_bind": "spira.overview"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            40,
+            737,
+            1160,
+            95
+          ],
+          "color": "#00000000",
+          "on_tap": "group.6",
+          "need_bind": "spira.overview"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            40,
+            833,
+            1160,
+            95
+          ],
+          "color": "#00000000",
+          "on_tap": "group.7",
+          "need_bind": "spira.overview"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            17,
+            154,
+            120,
+            100
+          ],
+          "color": "#00000000",
+          "on_tap": "group.minus1",
+          "need_bind": "spira.back"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            466,
+            157,
+            196,
+            93
+          ],
+          "color": "#00000000",
+          "on_tap": "reveal.0",
+          "need_bind": "spira.guide"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            43,
+            803,
+            1157,
+            145
+          ],
+          "color": "#00000000",
+          "on_tap": "reveal.1",
+          "need_bind": "spira.guide"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            162,
+            261,
+            1035,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "note.0",
+          "need_bind": "spira.note.0"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            162,
+            350,
+            1035,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "note.1",
+          "need_bind": "spira.note.1"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            162,
+            439,
+            1035,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "note.2",
+          "need_bind": "spira.note.2"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            162,
+            528,
+            1035,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "note.3",
+          "need_bind": "spira.note.3"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            162,
+            617,
+            1035,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "note.4",
+          "need_bind": "spira.note.4"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            162,
+            706,
+            1035,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "note.5",
+          "need_bind": "spira.note.5"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.0.00",
+          "hide_bind": "spira.row.0",
+          "keep_min": 10000,
+          "keep_max": 10000
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.0.01",
+          "hide_bind": "spira.row.1",
+          "keep_min": 10001,
+          "keep_max": 10001
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.0.02",
+          "hide_bind": "spira.row.2",
+          "keep_min": 10002,
+          "keep_max": 10002
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.0.03",
+          "hide_bind": "spira.row.3",
+          "keep_min": 10003,
+          "keep_max": 10003
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.0.04",
+          "hide_bind": "spira.row.4",
+          "keep_min": 10004,
+          "keep_max": 10004
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.0.05",
+          "hide_bind": "spira.row.5",
+          "keep_min": 10005,
+          "keep_max": 10005
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.0.06",
+          "hide_bind": "spira.row.0",
+          "keep_min": 10006,
+          "keep_max": 10006
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.0.07",
+          "hide_bind": "spira.row.1",
+          "keep_min": 10007,
+          "keep_max": 10007
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.0.08",
+          "hide_bind": "spira.row.2",
+          "keep_min": 10008,
+          "keep_max": 10008
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.0.09",
+          "hide_bind": "spira.row.3",
+          "keep_min": 10009,
+          "keep_max": 10009
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.0.10",
+          "hide_bind": "spira.row.4",
+          "keep_min": 10010,
+          "keep_max": 10010
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.0.11",
+          "hide_bind": "spira.row.5",
+          "keep_min": 10011,
+          "keep_max": 10011
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.0.12",
+          "hide_bind": "spira.row.0",
+          "keep_min": 10012,
+          "keep_max": 10012
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.0.13",
+          "hide_bind": "spira.row.1",
+          "keep_min": 10013,
+          "keep_max": 10013
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.0.14",
+          "hide_bind": "spira.row.2",
+          "keep_min": 10014,
+          "keep_max": 10014
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.0.15",
+          "hide_bind": "spira.row.3",
+          "keep_min": 10015,
+          "keep_max": 10015
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.0.16",
+          "hide_bind": "spira.row.4",
+          "keep_min": 10016,
+          "keep_max": 10016
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.0.17",
+          "hide_bind": "spira.row.5",
+          "keep_min": 10017,
+          "keep_max": 10017
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.0.18",
+          "hide_bind": "spira.row.0",
+          "keep_min": 10018,
+          "keep_max": 10018
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.0.19",
+          "hide_bind": "spira.row.1",
+          "keep_min": 10019,
+          "keep_max": 10019
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.0.20",
+          "hide_bind": "spira.row.2",
+          "keep_min": 10020,
+          "keep_max": 10020
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.0.21",
+          "hide_bind": "spira.row.3",
+          "keep_min": 10021,
+          "keep_max": 10021
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.0.22",
+          "hide_bind": "spira.row.4",
+          "keep_min": 10022,
+          "keep_max": 10022
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.0.23",
+          "hide_bind": "spira.row.5",
+          "keep_min": 10023,
+          "keep_max": 10023
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.0.24",
+          "hide_bind": "spira.row.0",
+          "keep_min": 10024,
+          "keep_max": 10024
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.0.25",
+          "hide_bind": "spira.row.1",
+          "keep_min": 10025,
+          "keep_max": 10025
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.0.26",
+          "hide_bind": "spira.row.2",
+          "keep_min": 10026,
+          "keep_max": 10026
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.0.27",
+          "hide_bind": "spira.row.3",
+          "keep_min": 10027,
+          "keep_max": 10027
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.1.00",
+          "hide_bind": "spira.row.0",
+          "keep_min": 10100,
+          "keep_max": 10100
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.1.01",
+          "hide_bind": "spira.row.1",
+          "keep_min": 10101,
+          "keep_max": 10101
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.1.02",
+          "hide_bind": "spira.row.2",
+          "keep_min": 10102,
+          "keep_max": 10102
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.1.03",
+          "hide_bind": "spira.row.3",
+          "keep_min": 10103,
+          "keep_max": 10103
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.1.04",
+          "hide_bind": "spira.row.4",
+          "keep_min": 10104,
+          "keep_max": 10104
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.1.05",
+          "hide_bind": "spira.row.5",
+          "keep_min": 10105,
+          "keep_max": 10105
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.1.06",
+          "hide_bind": "spira.row.0",
+          "keep_min": 10106,
+          "keep_max": 10106
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.1.07",
+          "hide_bind": "spira.row.1",
+          "keep_min": 10107,
+          "keep_max": 10107
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.1.08",
+          "hide_bind": "spira.row.2",
+          "keep_min": 10108,
+          "keep_max": 10108
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.1.09",
+          "hide_bind": "spira.row.3",
+          "keep_min": 10109,
+          "keep_max": 10109
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.1.10",
+          "hide_bind": "spira.row.4",
+          "keep_min": 10110,
+          "keep_max": 10110
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.1.11",
+          "hide_bind": "spira.row.5",
+          "keep_min": 10111,
+          "keep_max": 10111
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.1.12",
+          "hide_bind": "spira.row.0",
+          "keep_min": 10112,
+          "keep_max": 10112
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.1.13",
+          "hide_bind": "spira.row.1",
+          "keep_min": 10113,
+          "keep_max": 10113
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.1.14",
+          "hide_bind": "spira.row.2",
+          "keep_min": 10114,
+          "keep_max": 10114
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.1.15",
+          "hide_bind": "spira.row.3",
+          "keep_min": 10115,
+          "keep_max": 10115
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.1.16",
+          "hide_bind": "spira.row.4",
+          "keep_min": 10116,
+          "keep_max": 10116
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.1.17",
+          "hide_bind": "spira.row.5",
+          "keep_min": 10117,
+          "keep_max": 10117
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.1.18",
+          "hide_bind": "spira.row.0",
+          "keep_min": 10118,
+          "keep_max": 10118
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.1.19",
+          "hide_bind": "spira.row.1",
+          "keep_min": 10119,
+          "keep_max": 10119
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.1.20",
+          "hide_bind": "spira.row.2",
+          "keep_min": 10120,
+          "keep_max": 10120
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.1.21",
+          "hide_bind": "spira.row.3",
+          "keep_min": 10121,
+          "keep_max": 10121
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.1.22",
+          "hide_bind": "spira.row.4",
+          "keep_min": 10122,
+          "keep_max": 10122
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.1.23",
+          "hide_bind": "spira.row.5",
+          "keep_min": 10123,
+          "keep_max": 10123
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.1.24",
+          "hide_bind": "spira.row.0",
+          "keep_min": 10124,
+          "keep_max": 10124
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.1.25",
+          "hide_bind": "spira.row.1",
+          "keep_min": 10125,
+          "keep_max": 10125
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.2.00",
+          "hide_bind": "spira.row.0",
+          "keep_min": 10200,
+          "keep_max": 10200
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.2.01",
+          "hide_bind": "spira.row.1",
+          "keep_min": 10201,
+          "keep_max": 10201
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.2.02",
+          "hide_bind": "spira.row.2",
+          "keep_min": 10202,
+          "keep_max": 10202
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.2.03",
+          "hide_bind": "spira.row.3",
+          "keep_min": 10203,
+          "keep_max": 10203
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.2.04",
+          "hide_bind": "spira.row.4",
+          "keep_min": 10204,
+          "keep_max": 10204
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.2.05",
+          "hide_bind": "spira.row.5",
+          "keep_min": 10205,
+          "keep_max": 10205
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.2.06",
+          "hide_bind": "spira.row.0",
+          "keep_min": 10206,
+          "keep_max": 10206
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.2.07",
+          "hide_bind": "spira.row.1",
+          "keep_min": 10207,
+          "keep_max": 10207
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.2.08",
+          "hide_bind": "spira.row.2",
+          "keep_min": 10208,
+          "keep_max": 10208
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.2.09",
+          "hide_bind": "spira.row.3",
+          "keep_min": 10209,
+          "keep_max": 10209
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.2.10",
+          "hide_bind": "spira.row.4",
+          "keep_min": 10210,
+          "keep_max": 10210
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.2.11",
+          "hide_bind": "spira.row.5",
+          "keep_min": 10211,
+          "keep_max": 10211
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.2.12",
+          "hide_bind": "spira.row.0",
+          "keep_min": 10212,
+          "keep_max": 10212
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.2.13",
+          "hide_bind": "spira.row.1",
+          "keep_min": 10213,
+          "keep_max": 10213
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.2.14",
+          "hide_bind": "spira.row.2",
+          "keep_min": 10214,
+          "keep_max": 10214
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.2.15",
+          "hide_bind": "spira.row.3",
+          "keep_min": 10215,
+          "keep_max": 10215
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.2.16",
+          "hide_bind": "spira.row.4",
+          "keep_min": 10216,
+          "keep_max": 10216
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.2.17",
+          "hide_bind": "spira.row.5",
+          "keep_min": 10217,
+          "keep_max": 10217
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.2.18",
+          "hide_bind": "spira.row.0",
+          "keep_min": 10218,
+          "keep_max": 10218
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.2.19",
+          "hide_bind": "spira.row.1",
+          "keep_min": 10219,
+          "keep_max": 10219
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.2.20",
+          "hide_bind": "spira.row.2",
+          "keep_min": 10220,
+          "keep_max": 10220
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.2.21",
+          "hide_bind": "spira.row.3",
+          "keep_min": 10221,
+          "keep_max": 10221
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.2.22",
+          "hide_bind": "spira.row.4",
+          "keep_min": 10222,
+          "keep_max": 10222
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.2.23",
+          "hide_bind": "spira.row.5",
+          "keep_min": 10223,
+          "keep_max": 10223
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.3.00",
+          "hide_bind": "spira.row.0",
+          "keep_min": 10300,
+          "keep_max": 10300
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.3.01",
+          "hide_bind": "spira.row.1",
+          "keep_min": 10301,
+          "keep_max": 10301
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.3.02",
+          "hide_bind": "spira.row.2",
+          "keep_min": 10302,
+          "keep_max": 10302
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.3.03",
+          "hide_bind": "spira.row.3",
+          "keep_min": 10303,
+          "keep_max": 10303
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.3.04",
+          "hide_bind": "spira.row.4",
+          "keep_min": 10304,
+          "keep_max": 10304
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.3.05",
+          "hide_bind": "spira.row.5",
+          "keep_min": 10305,
+          "keep_max": 10305
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.3.06",
+          "hide_bind": "spira.row.0",
+          "keep_min": 10306,
+          "keep_max": 10306
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.3.07",
+          "hide_bind": "spira.row.1",
+          "keep_min": 10307,
+          "keep_max": 10307
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.3.08",
+          "hide_bind": "spira.row.2",
+          "keep_min": 10308,
+          "keep_max": 10308
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.3.09",
+          "hide_bind": "spira.row.3",
+          "keep_min": 10309,
+          "keep_max": 10309
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.3.10",
+          "hide_bind": "spira.row.4",
+          "keep_min": 10310,
+          "keep_max": 10310
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.3.11",
+          "hide_bind": "spira.row.5",
+          "keep_min": 10311,
+          "keep_max": 10311
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.3.12",
+          "hide_bind": "spira.row.0",
+          "keep_min": 10312,
+          "keep_max": 10312
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.3.13",
+          "hide_bind": "spira.row.1",
+          "keep_min": 10313,
+          "keep_max": 10313
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.3.14",
+          "hide_bind": "spira.row.2",
+          "keep_min": 10314,
+          "keep_max": 10314
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.3.15",
+          "hide_bind": "spira.row.3",
+          "keep_min": 10315,
+          "keep_max": 10315
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.4.00",
+          "hide_bind": "spira.row.0",
+          "keep_min": 10400,
+          "keep_max": 10400
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.4.01",
+          "hide_bind": "spira.row.1",
+          "keep_min": 10401,
+          "keep_max": 10401
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.4.02",
+          "hide_bind": "spira.row.2",
+          "keep_min": 10402,
+          "keep_max": 10402
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.4.03",
+          "hide_bind": "spira.row.3",
+          "keep_min": 10403,
+          "keep_max": 10403
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.4.04",
+          "hide_bind": "spira.row.4",
+          "keep_min": 10404,
+          "keep_max": 10404
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.4.05",
+          "hide_bind": "spira.row.5",
+          "keep_min": 10405,
+          "keep_max": 10405
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.4.06",
+          "hide_bind": "spira.row.0",
+          "keep_min": 10406,
+          "keep_max": 10406
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.4.07",
+          "hide_bind": "spira.row.1",
+          "keep_min": 10407,
+          "keep_max": 10407
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.4.08",
+          "hide_bind": "spira.row.2",
+          "keep_min": 10408,
+          "keep_max": 10408
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.4.09",
+          "hide_bind": "spira.row.3",
+          "keep_min": 10409,
+          "keep_max": 10409
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.5.00",
+          "hide_bind": "spira.row.0",
+          "keep_min": 10500,
+          "keep_max": 10500
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.5.01",
+          "hide_bind": "spira.row.1",
+          "keep_min": 10501,
+          "keep_max": 10501
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.5.02",
+          "hide_bind": "spira.row.2",
+          "keep_min": 10502,
+          "keep_max": 10502
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.5.03",
+          "hide_bind": "spira.row.3",
+          "keep_min": 10503,
+          "keep_max": 10503
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.5.04",
+          "hide_bind": "spira.row.4",
+          "keep_min": 10504,
+          "keep_max": 10504
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.5.05",
+          "hide_bind": "spira.row.5",
+          "keep_min": 10505,
+          "keep_max": 10505
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.5.06",
+          "hide_bind": "spira.row.0",
+          "keep_min": 10506,
+          "keep_max": 10506
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.5.07",
+          "hide_bind": "spira.row.1",
+          "keep_min": 10507,
+          "keep_max": 10507
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.5.08",
+          "hide_bind": "spira.row.2",
+          "keep_min": 10508,
+          "keep_max": 10508
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.5.09",
+          "hide_bind": "spira.row.3",
+          "keep_min": 10509,
+          "keep_max": 10509
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.5.10",
+          "hide_bind": "spira.row.4",
+          "keep_min": 10510,
+          "keep_max": 10510
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.5.11",
+          "hide_bind": "spira.row.5",
+          "keep_min": 10511,
+          "keep_max": 10511
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.5.12",
+          "hide_bind": "spira.row.0",
+          "keep_min": 10512,
+          "keep_max": 10512
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.6.00",
+          "hide_bind": "spira.row.0",
+          "keep_min": 10600,
+          "keep_max": 10600
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.6.01",
+          "hide_bind": "spira.row.1",
+          "keep_min": 10601,
+          "keep_max": 10601
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.6.02",
+          "hide_bind": "spira.row.2",
+          "keep_min": 10602,
+          "keep_max": 10602
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.6.03",
+          "hide_bind": "spira.row.3",
+          "keep_min": 10603,
+          "keep_max": 10603
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.6.04",
+          "hide_bind": "spira.row.4",
+          "keep_min": 10604,
+          "keep_max": 10604
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.6.05",
+          "hide_bind": "spira.row.5",
+          "keep_min": 10605,
+          "keep_max": 10605
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.6.06",
+          "hide_bind": "spira.row.0",
+          "keep_min": 10606,
+          "keep_max": 10606
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.6.07",
+          "hide_bind": "spira.row.1",
+          "keep_min": 10607,
+          "keep_max": 10607
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.6.08",
+          "hide_bind": "spira.row.2",
+          "keep_min": 10608,
+          "keep_max": 10608
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.6.09",
+          "hide_bind": "spira.row.3",
+          "keep_min": 10609,
+          "keep_max": 10609
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.7.00",
+          "hide_bind": "spira.row.0",
+          "keep_min": 10700,
+          "keep_max": 10700
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.7.01",
+          "hide_bind": "spira.row.1",
+          "keep_min": 10701,
+          "keep_max": 10701
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.7.02",
+          "hide_bind": "spira.row.2",
+          "keep_min": 10702,
+          "keep_max": 10702
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.7.03",
+          "hide_bind": "spira.row.3",
+          "keep_min": 10703,
+          "keep_max": 10703
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.7.04",
+          "hide_bind": "spira.row.4",
+          "keep_min": 10704,
+          "keep_max": 10704
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.7.05",
+          "hide_bind": "spira.row.5",
+          "keep_min": 10705,
+          "keep_max": 10705
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.7.06",
+          "hide_bind": "spira.row.0",
+          "keep_min": 10706,
+          "keep_max": 10706
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.7.07",
+          "hide_bind": "spira.row.1",
+          "keep_min": 10707,
+          "keep_max": 10707
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.7.08",
+          "hide_bind": "spira.row.2",
+          "keep_min": 10708,
+          "keep_max": 10708
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.7.09",
+          "hide_bind": "spira.row.3",
+          "keep_min": 10709,
+          "keep_max": 10709
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.7.10",
+          "hide_bind": "spira.row.4",
+          "keep_min": 10710,
+          "keep_max": 10710
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.1.7.11",
+          "hide_bind": "spira.row.5",
+          "keep_min": 10711,
+          "keep_max": 10711
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.0.00",
+          "hide_bind": "spira.row.0",
+          "keep_min": 20000,
+          "keep_max": 20000
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.0.01",
+          "hide_bind": "spira.row.1",
+          "keep_min": 20001,
+          "keep_max": 20001
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.0.02",
+          "hide_bind": "spira.row.2",
+          "keep_min": 20002,
+          "keep_max": 20002
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.0.03",
+          "hide_bind": "spira.row.3",
+          "keep_min": 20003,
+          "keep_max": 20003
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.0.04",
+          "hide_bind": "spira.row.4",
+          "keep_min": 20004,
+          "keep_max": 20004
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.0.05",
+          "hide_bind": "spira.row.5",
+          "keep_min": 20005,
+          "keep_max": 20005
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.0.06",
+          "hide_bind": "spira.row.0",
+          "keep_min": 20006,
+          "keep_max": 20006
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.0.07",
+          "hide_bind": "spira.row.1",
+          "keep_min": 20007,
+          "keep_max": 20007
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.0.08",
+          "hide_bind": "spira.row.2",
+          "keep_min": 20008,
+          "keep_max": 20008
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.0.09",
+          "hide_bind": "spira.row.3",
+          "keep_min": 20009,
+          "keep_max": 20009
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.0.10",
+          "hide_bind": "spira.row.4",
+          "keep_min": 20010,
+          "keep_max": 20010
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.0.11",
+          "hide_bind": "spira.row.5",
+          "keep_min": 20011,
+          "keep_max": 20011
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.0.12",
+          "hide_bind": "spira.row.0",
+          "keep_min": 20012,
+          "keep_max": 20012
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.0.13",
+          "hide_bind": "spira.row.1",
+          "keep_min": 20013,
+          "keep_max": 20013
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.0.14",
+          "hide_bind": "spira.row.2",
+          "keep_min": 20014,
+          "keep_max": 20014
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.0.15",
+          "hide_bind": "spira.row.3",
+          "keep_min": 20015,
+          "keep_max": 20015
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.0.16",
+          "hide_bind": "spira.row.4",
+          "keep_min": 20016,
+          "keep_max": 20016
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.0.17",
+          "hide_bind": "spira.row.5",
+          "keep_min": 20017,
+          "keep_max": 20017
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.0.18",
+          "hide_bind": "spira.row.0",
+          "keep_min": 20018,
+          "keep_max": 20018
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.0.19",
+          "hide_bind": "spira.row.1",
+          "keep_min": 20019,
+          "keep_max": 20019
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.0.20",
+          "hide_bind": "spira.row.2",
+          "keep_min": 20020,
+          "keep_max": 20020
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.0.21",
+          "hide_bind": "spira.row.3",
+          "keep_min": 20021,
+          "keep_max": 20021
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.0.22",
+          "hide_bind": "spira.row.4",
+          "keep_min": 20022,
+          "keep_max": 20022
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.0.23",
+          "hide_bind": "spira.row.5",
+          "keep_min": 20023,
+          "keep_max": 20023
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.0.24",
+          "hide_bind": "spira.row.0",
+          "keep_min": 20024,
+          "keep_max": 20024
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.1.00",
+          "hide_bind": "spira.row.0",
+          "keep_min": 20100,
+          "keep_max": 20100
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.1.01",
+          "hide_bind": "spira.row.1",
+          "keep_min": 20101,
+          "keep_max": 20101
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.1.02",
+          "hide_bind": "spira.row.2",
+          "keep_min": 20102,
+          "keep_max": 20102
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.1.03",
+          "hide_bind": "spira.row.3",
+          "keep_min": 20103,
+          "keep_max": 20103
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.1.04",
+          "hide_bind": "spira.row.4",
+          "keep_min": 20104,
+          "keep_max": 20104
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.1.05",
+          "hide_bind": "spira.row.5",
+          "keep_min": 20105,
+          "keep_max": 20105
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.1.06",
+          "hide_bind": "spira.row.0",
+          "keep_min": 20106,
+          "keep_max": 20106
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.1.07",
+          "hide_bind": "spira.row.1",
+          "keep_min": 20107,
+          "keep_max": 20107
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.1.08",
+          "hide_bind": "spira.row.2",
+          "keep_min": 20108,
+          "keep_max": 20108
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.1.09",
+          "hide_bind": "spira.row.3",
+          "keep_min": 20109,
+          "keep_max": 20109
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.1.10",
+          "hide_bind": "spira.row.4",
+          "keep_min": 20110,
+          "keep_max": 20110
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.1.11",
+          "hide_bind": "spira.row.5",
+          "keep_min": 20111,
+          "keep_max": 20111
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.1.12",
+          "hide_bind": "spira.row.0",
+          "keep_min": 20112,
+          "keep_max": 20112
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.1.13",
+          "hide_bind": "spira.row.1",
+          "keep_min": 20113,
+          "keep_max": 20113
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.1.14",
+          "hide_bind": "spira.row.2",
+          "keep_min": 20114,
+          "keep_max": 20114
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.1.15",
+          "hide_bind": "spira.row.3",
+          "keep_min": 20115,
+          "keep_max": 20115
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.1.16",
+          "hide_bind": "spira.row.4",
+          "keep_min": 20116,
+          "keep_max": 20116
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.1.17",
+          "hide_bind": "spira.row.5",
+          "keep_min": 20117,
+          "keep_max": 20117
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.1.18",
+          "hide_bind": "spira.row.0",
+          "keep_min": 20118,
+          "keep_max": 20118
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.2.00",
+          "hide_bind": "spira.row.0",
+          "keep_min": 20200,
+          "keep_max": 20200
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.2.01",
+          "hide_bind": "spira.row.1",
+          "keep_min": 20201,
+          "keep_max": 20201
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.2.02",
+          "hide_bind": "spira.row.2",
+          "keep_min": 20202,
+          "keep_max": 20202
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.2.03",
+          "hide_bind": "spira.row.3",
+          "keep_min": 20203,
+          "keep_max": 20203
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.2.04",
+          "hide_bind": "spira.row.4",
+          "keep_min": 20204,
+          "keep_max": 20204
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.2.05",
+          "hide_bind": "spira.row.5",
+          "keep_min": 20205,
+          "keep_max": 20205
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.2.06",
+          "hide_bind": "spira.row.0",
+          "keep_min": 20206,
+          "keep_max": 20206
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.2.07",
+          "hide_bind": "spira.row.1",
+          "keep_min": 20207,
+          "keep_max": 20207
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.2.08",
+          "hide_bind": "spira.row.2",
+          "keep_min": 20208,
+          "keep_max": 20208
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.2.09",
+          "hide_bind": "spira.row.3",
+          "keep_min": 20209,
+          "keep_max": 20209
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.2.10",
+          "hide_bind": "spira.row.4",
+          "keep_min": 20210,
+          "keep_max": 20210
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.3.00",
+          "hide_bind": "spira.row.0",
+          "keep_min": 20300,
+          "keep_max": 20300
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.3.01",
+          "hide_bind": "spira.row.1",
+          "keep_min": 20301,
+          "keep_max": 20301
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.3.02",
+          "hide_bind": "spira.row.2",
+          "keep_min": 20302,
+          "keep_max": 20302
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.3.03",
+          "hide_bind": "spira.row.3",
+          "keep_min": 20303,
+          "keep_max": 20303
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.3.04",
+          "hide_bind": "spira.row.4",
+          "keep_min": 20304,
+          "keep_max": 20304
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.3.05",
+          "hide_bind": "spira.row.5",
+          "keep_min": 20305,
+          "keep_max": 20305
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.3.06",
+          "hide_bind": "spira.row.0",
+          "keep_min": 20306,
+          "keep_max": 20306
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.3.07",
+          "hide_bind": "spira.row.1",
+          "keep_min": 20307,
+          "keep_max": 20307
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.3.08",
+          "hide_bind": "spira.row.2",
+          "keep_min": 20308,
+          "keep_max": 20308
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.3.09",
+          "hide_bind": "spira.row.3",
+          "keep_min": 20309,
+          "keep_max": 20309
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.4.00",
+          "hide_bind": "spira.row.0",
+          "keep_min": 20400,
+          "keep_max": 20400
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.4.01",
+          "hide_bind": "spira.row.1",
+          "keep_min": 20401,
+          "keep_max": 20401
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.4.02",
+          "hide_bind": "spira.row.2",
+          "keep_min": 20402,
+          "keep_max": 20402
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.4.03",
+          "hide_bind": "spira.row.3",
+          "keep_min": 20403,
+          "keep_max": 20403
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.4.04",
+          "hide_bind": "spira.row.4",
+          "keep_min": 20404,
+          "keep_max": 20404
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.4.05",
+          "hide_bind": "spira.row.5",
+          "keep_min": 20405,
+          "keep_max": 20405
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.4.06",
+          "hide_bind": "spira.row.0",
+          "keep_min": 20406,
+          "keep_max": 20406
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.4.07",
+          "hide_bind": "spira.row.1",
+          "keep_min": 20407,
+          "keep_max": 20407
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.4.08",
+          "hide_bind": "spira.row.2",
+          "keep_min": 20408,
+          "keep_max": 20408
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.4.09",
+          "hide_bind": "spira.row.3",
+          "keep_min": 20409,
+          "keep_max": 20409
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.4.10",
+          "hide_bind": "spira.row.4",
+          "keep_min": 20410,
+          "keep_max": 20410
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.4.11",
+          "hide_bind": "spira.row.5",
+          "keep_min": 20411,
+          "keep_max": 20411
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.4.12",
+          "hide_bind": "spira.row.0",
+          "keep_min": 20412,
+          "keep_max": 20412
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.4.13",
+          "hide_bind": "spira.row.1",
+          "keep_min": 20413,
+          "keep_max": 20413
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.4.14",
+          "hide_bind": "spira.row.2",
+          "keep_min": 20414,
+          "keep_max": 20414
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.5.00",
+          "hide_bind": "spira.row.0",
+          "keep_min": 20500,
+          "keep_max": 20500
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.5.01",
+          "hide_bind": "spira.row.1",
+          "keep_min": 20501,
+          "keep_max": 20501
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.5.02",
+          "hide_bind": "spira.row.2",
+          "keep_min": 20502,
+          "keep_max": 20502
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.5.03",
+          "hide_bind": "spira.row.3",
+          "keep_min": 20503,
+          "keep_max": 20503
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.5.04",
+          "hide_bind": "spira.row.4",
+          "keep_min": 20504,
+          "keep_max": 20504
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.5.05",
+          "hide_bind": "spira.row.5",
+          "keep_min": 20505,
+          "keep_max": 20505
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.5.06",
+          "hide_bind": "spira.row.0",
+          "keep_min": 20506,
+          "keep_max": 20506
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.5.07",
+          "hide_bind": "spira.row.1",
+          "keep_min": 20507,
+          "keep_max": 20507
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.6.00",
+          "hide_bind": "spira.row.0",
+          "keep_min": 20600,
+          "keep_max": 20600
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.6.01",
+          "hide_bind": "spira.row.1",
+          "keep_min": 20601,
+          "keep_max": 20601
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.6.02",
+          "hide_bind": "spira.row.2",
+          "keep_min": 20602,
+          "keep_max": 20602
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.6.03",
+          "hide_bind": "spira.row.3",
+          "keep_min": 20603,
+          "keep_max": 20603
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.6.04",
+          "hide_bind": "spira.row.4",
+          "keep_min": 20604,
+          "keep_max": 20604
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.6.05",
+          "hide_bind": "spira.row.5",
+          "keep_min": 20605,
+          "keep_max": 20605
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.6.06",
+          "hide_bind": "spira.row.0",
+          "keep_min": 20606,
+          "keep_max": 20606
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.6.07",
+          "hide_bind": "spira.row.1",
+          "keep_min": 20607,
+          "keep_max": 20607
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.6.08",
+          "hide_bind": "spira.row.2",
+          "keep_min": 20608,
+          "keep_max": 20608
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.6.09",
+          "hide_bind": "spira.row.3",
+          "keep_min": 20609,
+          "keep_max": 20609
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.6.10",
+          "hide_bind": "spira.row.4",
+          "keep_min": 20610,
+          "keep_max": 20610
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.6.11",
+          "hide_bind": "spira.row.5",
+          "keep_min": 20611,
+          "keep_max": 20611
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.6.12",
+          "hide_bind": "spira.row.0",
+          "keep_min": 20612,
+          "keep_max": 20612
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.6.13",
+          "hide_bind": "spira.row.1",
+          "keep_min": 20613,
+          "keep_max": 20613
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.6.14",
+          "hide_bind": "spira.row.2",
+          "keep_min": 20614,
+          "keep_max": 20614
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.6.15",
+          "hide_bind": "spira.row.3",
+          "keep_min": 20615,
+          "keep_max": 20615
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.7.00",
+          "hide_bind": "spira.row.0",
+          "keep_min": 20700,
+          "keep_max": 20700
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            350,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.7.01",
+          "hide_bind": "spira.row.1",
+          "keep_min": 20701,
+          "keep_max": 20701
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            439,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.7.02",
+          "hide_bind": "spira.row.2",
+          "keep_min": 20702,
+          "keep_max": 20702
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            528,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.7.03",
+          "hide_bind": "spira.row.3",
+          "keep_min": 20703,
+          "keep_max": 20703
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            617,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.7.04",
+          "hide_bind": "spira.row.4",
+          "keep_min": 20704,
+          "keep_max": 20704
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            706,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.7.05",
+          "hide_bind": "spira.row.5",
+          "keep_min": 20705,
+          "keep_max": 20705
+        },
+        {
+          "type": "rect",
+          "rect": [
+            38,
+            261,
+            124,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.2.7.06",
+          "hide_bind": "spira.row.0",
+          "keep_min": 20706,
+          "keep_max": 20706
+        }
+      ]
+    }
+  ]
+}

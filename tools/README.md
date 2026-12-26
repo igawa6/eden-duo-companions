@@ -18,6 +18,7 @@
 | `za/` | Pokémon Legends: Z-A manifest, Android package, and guest load-plan generators. See [the build guide](za/README.md). |
 | `chained-echoes/` | Chained Echoes page generator. |
 | `xenoblade-chronicles-3/` | Xenoblade Chronicles 3 manifest generator and format-2 guest load-plan builder. See [`packages/XenobladeChronicles3/README.md`](../packages/XenobladeChronicles3/README.md). |
+| [`spira/`](spira/) | FINAL FANTASY X/X-2 HD Remaster · Build the Android module, run synthetic tests and generate the touch layout. [Instructions](../packages/Spira/README.md) |
 | `ffpr/` | FINAL FANTASY I-V (Pixel Remaster): build, test and packaging script, page generator and offset generators. See [`ffpr/README.md`](ffpr/README.md). |
 | `sea-of-stars/` | Sea of Stars: page generator, module build and test, guest load-plan builder, and the tools that make the player's user folder from their own game files. See [`sea-of-stars/README.md`](sea-of-stars/README.md). |
 | `fantasy-life-i/` | FANTASY LIFE i: The Girl Who Steals Time page generator (`gen_manifest.py`, standard library only). See [`packages/FantasyLifeI/README.md`](../packages/FantasyLifeI/README.md). |

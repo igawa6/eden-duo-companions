@@ -81,6 +81,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 61 | [The Witcher 3: Wild Hunt](#the-witcher-3-wild-hunt) | `0100E67012924000` | 4.04b | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/the-witcher-3-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
 | 62 | [DRAGON QUEST XI S: Echoes of an Elusive Age - Definitive Edition](#dragon-quest-xi-s-echoes-of-an-elusive-age-definitive-edition) | `01006C300E9F0000` | 1.0.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-xi-s-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
 | 63 | [Donkey Kong Country: Tropical Freeze](#donkey-kong-country-tropical-freeze) | `0100C1F0051B6000` | 1.0.2 (v131072) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/donkey-kong-country-tropical-freeze-1.0.0) | ⭐<br><a href="https://github.com/Sauce4117"><img src="https://img.shields.io/badge/Sauce4117-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Sauce4117"></a> |
+| 64 | [FINAL FANTASY X/X-2 HD Remaster](#spira) | `0100BC300CB48000` | 1.0.0 (English) | [Build](packages/Spira/README.md) | ⭐<br><a href="https://github.com/Borealising"><img src="https://img.shields.io/badge/Borealising-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Borealising"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1957,6 +1958,29 @@ Companion rendered in the game's own style using textures and fonts decoded at r
 
 The companion ships no game art or text: icons, parchment, title logo, and fonts come from your own game at runtime.
 Contributed by [Sauce4117](https://github.com/Sauce4117). Code: GPL-3.0-or-later. [Build and test](packages/DonkeyKongCountryTropicalFreeze/README.md)
+
+</details>
+
+---
+
+<a id="spira"></a>
+
+## FINAL FANTASY X/X-2 HD Remaster
+
+<details>
+<summary>Details</summary>
+
+`0100BC300CB48000` · English collection 1.0.0 (`1CE9F39DDB8A1A93`) · Spira 0.1.0 · runtime 25 · Android `arm64-v8a`
+
+**Spira** follows the game you choose in the collection. X uses a blue party panel and X-2 uses a rose one.
+
+- **Party** shows live HP, MP, recent changes and battle status with portraits from the player's own game.
+- **Journey and Collections** have 250 entries across the two games. Check off an entry by hand or let the game confirm supported goals. Reveal names and hints separately.
+- **Dialogue** lets you page back through recent English subtitles. The history stays in memory until you quit.
+
+Read-only. Tested in early play on an AYN Thor with Peanuts Native. Standalone Eden Duo gameplay is unverified.
+
+Contributed by [Borealising](https://github.com/Borealising). GPLv3. [Build, previews and test coverage](packages/Spira/README.md)
 
 </details>
 
