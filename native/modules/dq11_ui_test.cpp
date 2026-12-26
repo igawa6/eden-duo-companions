@@ -116,8 +116,10 @@ void Widths() {
     font.glyphs.resize(0x2027 - kFontFirst); // every letter 10 wide in every size
     for (auto& g : font.glyphs) g.advance = 10;
     assert(TextWidth(font, "Imp A", 4) == 50 && TextWidth(font, "", 4) == 0 && TextWidth(font, "Imp", 7) == 30 && TextWidth(font, "\xC3\xA9t\xC3\xA9", 4) == 30);
-    assert(FitName(font, "Slime A", 4, 70) == "Slime A" && FitName(font, "Slime A", 4, 60) == "Sli\xE2\x80\xA6 A" && FitName(font, "Slimes", 4, 50) == "Slim\xE2\x80\xA6");
-    assert(FitName(font, "Big slime B", 4, 70) == "Big\xE2\x80\xA6 B" && FitName(font, "a\xC3\xA9\xC3\xA9", 4, 20) == "a\xE2\x80\xA6" && FitName(font, "Slime A", 4, 5) == "\xE2\x80\xA6 A");
+    assert(LineCount(font, "Slime", 4, 50) == 1 && LineCount(font, "one two three", 4, 70) == 2 && LineCount(font, "one two three", 4, 40) == 3 && LineCount(font, "", 4, 10) == 1);
+    using Two = std::pair<std::string, std::string>;
+    assert(InTwo(font, "vicious hard-boiled egg A", 3) == Two("vicious", "hard-boiled egg A") || InTwo(font, "vicious hard-boiled egg A", 3) == Two("vicious hard-boiled", "egg A"));
+    assert(InTwo(font, "a big slime B", 3) == Two("a big", "slime B") && InTwo(font, "Slime", 3) == Two("Slime", ""));
 }
 void Greys() {
     Image m{2, 1, {200, 40, 40, 255, 255, 255, 255, 0}};

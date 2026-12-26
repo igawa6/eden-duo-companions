@@ -9,6 +9,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "dq11_pak.h"
@@ -71,8 +72,10 @@ struct FontAtlas {
 std::optional<FontAtlas> RasteriseFont(std::span<const u8> ttf);
 /// How wide `text` is in the letters of `scale`, in canvas pixels.
 int TextWidth(const FontAtlas& font, std::string_view text, int scale);
-/// `name` cut to `width` with "…", but with its letter ("Slime A") left at the end.
-std::string FitName(const FontAtlas& font, const std::string& name, int scale, int width);
+/// How many lines `text` takes where it is broken at `width`.
+int LineCount(const FontAtlas& font, const std::string& text, int scale, int width);
+/// `text` as two lines, broken where the longer one is shortest; the second is empty if there is no space in it.
+std::pair<std::string, std::string> InTwo(const FontAtlas& font, const std::string& text, int scale);
 /// One page: white, with the coverage as alpha. Empty if there is no such page.
 Image FontPage(const FontAtlas& font, u32 page);
 

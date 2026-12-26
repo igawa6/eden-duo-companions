@@ -20,10 +20,13 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include <tuple>
 #include <vector>
 
 #include "core/mods/modules/dsmod_module_sdk.h"
 #include "dq11_battle.h"
+#include "dq11_bestiary.h"
+#include "dq11_sprite.h"
 #include "dq11_browse.h"
 #include "dq11_goal.h"
 #include "dq11_ink.h"
@@ -44,6 +47,7 @@ constexpr const char* Builds[]{"1719AABFA5EAE42B"}; // update v196608 (1.0.3)
 constexpr const char* MapKey = "module:map/";
 constexpr const char* UiKey = "module:ui/";
 constexpr const char* GuestKey = "guest-"; ///< dq11::kGuests
+constexpr const char* MonsterKey = "module:mon/"; ///< LoadMonster
 constexpr const char* GreyKey = "grey-"; // before a picture's name: the same in grey, for what the hero already has
 constexpr const char* FontKey = "module:font/"; // and the page
 constexpr const char* KindName[dq11::kKinds]{"chest", "sparkle", "gather", "pot", "book", "service", "travel", "quest"};
@@ -69,6 +73,12 @@ struct Kept {
         for (const auto& [name, v] : texts) h->publish_text(h->userdata, name.c_str(), v.c_str());
         for (const auto& [name, v] : numbers) h->publish_i64(h->userdata, name.c_str(), v);
     }
+};
+
+/// The game's own files behind the bestiary, decoded.
+struct Book {
+    std::vector<dq11::u8> words, table, drops;
+    std::vector<dq11::u8> families; ///< per dq11::kMonsters
 };
 
 constexpr int StoryLine = -2; ///< a line of the quests' page: the story itself
@@ -141,6 +151,15 @@ struct Companion {
     Kept quests_kept;
     int asked = -1;                          ///< the pickup shown because its quest's page asked for it, its switch on or not
     std::uint64_t to_map_until = 0;          ///< the map's page is asked for until then
+    // The bestiary:
+    bool bestiary_page = false;
+    std::uint64_t bestiary_at = 0, bestiary_until = 0; ///< as for the items
+    std::optional<std::vector<int>> beaten;  ///< per dq11::kMonsters: how many
+    int book_order = 0;                      ///< dq11::BookOrder
+    int monster = -1;                        ///< the chosen one: into dq11::kMonsters
+    std::vector<int> monster_lines;          ///< the list as last published
+    std::string beaten_said;                 ///< the last count logged
+    Kept bestiary_kept;
     // The fight:
     dq11::BattlePlace battle_place;
     std::string battle_state;                ///< as last logged
@@ -160,6 +179,7 @@ struct Companion {
     std::shared_ptr<const std::vector<dq11::u8>> text;   ///< the item names, once read
     std::shared_ptr<const std::vector<dq11::u8>> titles; ///< the map titles, once read
     std::shared_ptr<const std::vector<dq11::u8>> quest_names; ///< the quests' names, once read
+    std::shared_ptr<const Book> book;                    ///< what the game's book says of each monster, once read
     std::shared_ptr<const std::vector<std::string>> goal_texts; ///< the story's hints, once read
     std::shared_ptr<const std::array<std::vector<int>, dq11::kMembers>> levels; ///< the EXP each level takes, once read
     bool texts_done = false; ///< LoadImage only, like the paper
@@ -666,23 +686,133 @@ void PublishQuests(Companion& c, const EdenDsmodHostApi* h, const dq11::MemRead&
     out.Publish(h);
 }
 
-/// "Fire +25%, Ice +10%": what a monster takes more of (or, with `less`, less of) than usual.
-std::string Elements(const dq11::Fighter& foe, bool less) {
-    std::string out;
-    int immune = 0;
-    for (std::size_t e = 0; e < foe.takes.size(); ++e) {
-        const int v = foe.takes[e] - 100;
-        immune += v <= -100;
-        if (v == 0 || (v < 0) != less) continue;
-        out += (out.empty() ? "" : ", ") + std::string(dq11::kElementName[e]) + (v <= -100 ? " immune" : (v > 0 ? " +" : " ") + std::to_string(v) + "%");
+/// A monster's picture, `side` pixels square; "" if there is none.
+std::string MonsterPicture(int sprite, int side) {
+    return sprite < 0 ? std::string() : MonsterKey + std::to_string(sprite) + "_" + std::to_string(side);
+}
+
+/// The seven elements' cells: each has its own, so nothing is ever cut off.
+void ElementCells(Kept& out, const std::string& at, const std::array<int, dq11::kElements>& takes) {
+    for (int e = 0; e < dq11::kElements; ++e) {
+        const int v = takes[static_cast<std::size_t>(e)];
+        const std::string cell = at + std::to_string(e);
+        out.texts[cell + ".value"] = dq11::ElementValue(v);
+        out.numbers[cell + (v > 100 ? ".up" : v < 100 ? ".less" : ".same")] = 1;
     }
-    if (less && immune == static_cast<int>(foe.takes.size())) return "Every element: immune";
-    return out.empty() ? "Nothing" : out;
+}
+
+/// The monsters beaten so far, and the chosen one at length.
+void PublishBestiary(Companion& c, const EdenDsmodHostApi* h, const dq11::MemRead& read) {
+    if (!h->publish_i64) return;
+    const auto now = NowMs();
+    if (c.bestiary_page) c.bestiary_until = now + 400;
+    if (now > c.bestiary_until) return;
+    if (!c.bestiary_page || (c.bestiary_at != 0 && now - c.bestiary_at < 1000)) {
+        c.bestiary_kept.Publish(h);
+        return;
+    }
+    c.bestiary_at = now;
+    if (auto beaten = dq11::ReadBeaten(read, h->main_base, c.names)) c.beaten = std::move(beaten);
+    if (auto p = dq11::ReadProgress(read, h->main_base, c.names, c.progress_index)) c.progress = std::move(p);
+    std::shared_ptr<const Book> book;
+    std::shared_ptr<const std::vector<dq11::u8>> titles;
+    {
+        const std::lock_guard lock(c.mu);
+        book = c.book, titles = c.titles;
+    }
+    const auto items = Words(c);
+    auto& out = c.bestiary_kept = {};
+    const bool loaded = c.beaten && !c.quests.empty();
+    out.numbers["dq.bestiary_shown"] = loaded;
+    out.numbers["dq.b_kind"] = c.book_order;
+    for (int k = 0; k < dq11::kBookOrders; ++k) {
+        out.numbers["dq.b_on" + std::to_string(k)] = k == c.book_order;
+        out.numbers["dq.b_off" + std::to_string(k)] = k != c.book_order;
+    }
+    c.monster_lines.clear();
+    if (loaded) {
+        c.monster_lines = dq11::ListBook(*c.beaten, static_cast<dq11::BookOrder>(c.book_order), book ? std::span<const dq11::u8>(book->families) : std::span<const dq11::u8>());
+        const auto& lines = c.monster_lines;
+        const int count = static_cast<int>(lines.size());
+        const auto beaten = [&](int m) { return (*c.beaten)[static_cast<std::size_t>(m)]; };
+        const auto name = [&](int m) {
+            const auto s = book ? dq11::ItemName(book->words, dq11::kMonsters[m].name_at) : std::string();
+            return s.empty() ? std::string("?") : s;
+        };
+        if (const auto said = std::to_string(count) + " kinds of monsters beaten"; said != c.beaten_said) {
+            c.beaten_said = said;
+            if (h->log) h->log(h->userdata, EDEN_DSMOD_LOG_INFO, ("DQ XI companion: " + said).c_str());
+        }
+        out.numbers["dq.b_count"] = count;
+        out.numbers["dq.b_empty"] = count == 0;
+        out.numbers["dq.b_any"] = count > 0;
+        if (count > 0 && std::find(lines.begin(), lines.end(), c.monster) == lines.end()) c.monster = lines[0];
+        for (int i = 0; i < count; ++i) {
+            const int m = lines[static_cast<std::size_t>(i)];
+            const std::string at = "dq.b" + std::to_string(i);
+            out.texts[at + ".name"] = name(m);
+            out.texts[at + ".count"] = "x" + std::to_string(beaten(m));
+            out.texts[at + ".src"] = MonsterPicture(dq11::SpriteOfEntry(m), 56);
+            if (m == c.monster) out.numbers[at + ".on"] = 1;
+        }
+        if (count > 0) {
+            const int m = c.monster;
+            const auto s = book ? dq11::StatsOf(book->table, book->drops, m) : std::nullopt;
+            std::shared_ptr<const dq11::FontAtlas> font;
+            {
+                const std::lock_guard fonts(c.font_mu);
+                font = c.font;
+            }
+            constexpr int NameRoom = 352; // (as in gen_manifest.py; a longer name takes two lines)
+            const auto called = name(m);
+            const bool fits = !font || dq11::TextWidth(*font, called, 5) <= NameRoom;
+            out.texts["dq.b.name"] = fits ? called : "", out.texts["dq.b.long"] = fits ? "" : called;
+            out.texts["dq.b.src"] = MonsterPicture(dq11::SpriteOfEntry(m), 144);
+            out.texts["dq.b.family"] = s ? std::string(dq11::kFamilies[s->family]) + " family" : "";
+            out.texts["dq.b.times"] = beaten(m) == 1 ? "Beaten once" : "Beaten " + std::to_string(beaten(m)) + " times";
+            if (book) out.texts["dq.b.about"] = dq11::QuestText(book->words, dq11::kMonsters[m].about_at, "the hero");
+            if (s) {
+                out.numbers["dq.b.stats"] = 1;
+                const std::pair<const char*, int> Shown[]{{"HP", s->hp}, {"MP", s->mp}, {"Level", s->level}, {"Attack", s->attack}, {"Defence", s->defence}, {"Agility", s->agility}, {"EXP", s->exp}, {"Gold", s->gold}};
+                for (std::size_t i = 0; i < std::size(Shown); ++i) {
+                    const std::string at = "dq.b.v" + std::to_string(i);
+                    out.texts[at + ".name"] = Shown[i].first, out.texts[at + ".value"] = std::to_string(Shown[i].second);
+                }
+                ElementCells(out, "dq.b.e", s->takes);
+                int drops = 0;
+                for (const auto& [item, odds] : {std::pair<int, int>{dq11::kMonsters[m].common, s->common_odds}, {dq11::kMonsters[m].rare, s->rare_odds}}) {
+                    if (item < 0) continue;
+                    const std::string at = "dq.b.n" + std::to_string(drops++);
+                    out.texts[at + ".src"] = ItemPicture(item);
+                    out.texts[at + ".name"] = ItemWord(items.get(), item);
+                    out.texts[at + ".odds"] = odds == 1 ? "always" : odds > 1 ? "1 in " + std::to_string(odds) : "";
+                }
+                out.numbers["dq.b.drops"] = drops;
+                out.numbers["dq.b.none"] = drops == 0;
+            }
+            if (titles) {
+                std::vector<std::string> where; // (a region's copy in another act has the same name)
+                const int act = c.progress && c.progress->story ? c.progress->story->act : 0;
+                for (const int p : dq11::PlacesOf(m, act == 0 ? 1 : act == 3 ? 3 : 2))
+                    if (auto s_ = dq11::TitleAt(*titles, dq11::kPlaceTitleAt[p]); !s_.empty() && std::find(where.begin(), where.end(), s_) == where.end()) where.push_back(std::move(s_));
+                // as many as the page has room for, then how many more there are
+                std::string all = "Not known";
+                for (std::size_t n = where.size(); n > 0; --n) {
+                    all.clear();
+                    for (std::size_t i = 0; i < n; ++i) all += (i ? ", " : "") + where[i];
+                    if (n < where.size()) all += " and " + std::to_string(where.size() - n) + " more";
+                    if (!font || dq11::LineCount(*font, all, 4, 396) <= 3) break; // (as in gen_manifest.py)
+                }
+                out.texts["dq.b.lives"] = all;
+            }
+        }
+    }
+    out.Publish(h);
 }
 
 /// The page of the fight's lines, from `c.battle`.
 void LayOutBattle(Companion& c, const EdenDsmodHostApi* h) {
-    constexpr int Signs = 4, Lines = 8, Few = 4;
+    constexpr int Signs = 4, Lines = 8, Few = 4, Coming = 6;
     constexpr int PepSoon = 50; // the game's own rule: no chance of it below, 30% a turn from here, 50% from 80, certain at 100
     const auto& b = *c.battle;
     const bool bars = FlagUp(h, "@flag:dq.show_enemy_hp"), all = FlagUp(h, "@flag:dq.show_unbeaten");
@@ -697,7 +827,7 @@ void LayOutBattle(Companion& c, const EdenDsmodHostApi* h) {
         out.texts[at + "_text"] = std::to_string(have) + " / " + std::to_string(most);
     };
     const auto called = [](const dq11::Fighter& f) { return f.name.empty() ? std::string("?") : f.name; };
-    // a name as large as the page would have it, or in the smaller letters if it is a long one (gen_manifest.py has both, with these numbers)
+    // a name as large as the page would have it, or in smaller letters if it is a long one (gen_manifest.py has them all, with these numbers)
     struct NameRoom {
         int large, small, width;
     };
@@ -707,9 +837,11 @@ void LayOutBattle(Companion& c, const EdenDsmodHostApi* h) {
         font = c.font;
     }
     const auto name = [&](const std::string& at, const std::string& text, NameRoom room) {
-        const bool fits = !font || dq11::TextWidth(*font, text, room.large) <= room.width;
-        out.texts[at + ".name"] = fits ? text : "";
-        out.texts[at + ".long"] = fits ? "" : dq11::FitName(*font, text, room.small, room.width);
+        const auto fits = [&](int scale) { return !font || dq11::TextWidth(*font, text, scale) <= room.width; };
+        const char* as = fits(room.large) ? ".name" : fits(room.small) ? ".long" : fits(3) ? ".small" : ".top";
+        for (const char* one : {".name", ".long", ".small", ".top", ".foot"}) out.texts[at + one] = one == std::string_view(as) ? text : "";
+        if (as != std::string_view(".top")) return;
+        std::tie(out.texts[at + ".top"], out.texts[at + ".foot"]) = dq11::InTwo(*font, text, 3);
     };
     out.numbers["dq.b.fighting"] = !b.over;
     out.numbers["dq.b.over"] = b.over;
@@ -727,12 +859,22 @@ void LayOutBattle(Companion& c, const EdenDsmodHostApi* h) {
     // whose turn it is
     out.texts["dq.b.round"] = "Round " + std::to_string(std::max(1, b.round));
     const auto who = [&](const dq11::Turn& t) { return called((t.foe ? b.foes : b.friends)[static_cast<std::size_t>(t.index)]); };
-    std::string next;
-    for (std::size_t i = b.acting ? 1 : 0; i < b.turns.size(); ++i) next += (next.empty() ? "" : ",  ") + who(b.turns[i]);
     out.numbers["dq.b.acting"] = b.acting;
     name("dq.b.now", b.acting ? who(b.turns[0]) : "", {5, 4, 280});
-    out.numbers["dq.b.more"] = !next.empty();
-    out.texts["dq.b.next"] = next;
+    // who comes next, as faces: a word would be cut off. One of several of a kind has its letter in the corner, one without a picture its first
+    const auto face = [&](const dq11::Fighter& f) { return f.who >= 0 ? UiKey + ("face" + std::to_string(f.who + 1)) : dq11::FindGuest(f.id) ? std::string(UiKey) + GuestKey + f.id : std::string(); };
+    int coming = 0;
+    for (std::size_t i = b.acting ? 1 : 0; i < b.turns.size() && coming < Coming; ++i) {
+        const auto& t = b.turns[i];
+        const auto& f = (t.foe ? b.foes : b.friends)[static_cast<std::size_t>(t.index)];
+        const std::string at = "dq.t" + std::to_string(coming++), text = called(f);
+        out.texts[at + ".src"] = t.foe ? MonsterPicture(dq11::SpriteOf(f.id), 60) : face(f);
+        const bool lettered = t.foe && text.size() > 2 && text[text.size() - 2] == ' ' && text.back() >= 'A' && text.back() <= 'Z';
+        out.texts[at + ".letter"] = lettered ? text.substr(text.size() - 1) : "";
+        out.texts[at + ".word"] = out.texts[at + ".src"].empty() ? text.substr(0, 1) : "";
+    }
+    out.numbers["dq.t_count"] = coming;
+    out.numbers["dq.b.more"] = coming > 0;
     const auto acts = [&](bool foe, std::size_t i) { return b.acting && b.turns[0].foe == foe && b.turns[0].index == static_cast<int>(i); };
     // the party
     for (std::size_t i = 0; i < b.friends.size(); ++i) {
@@ -747,7 +889,7 @@ void LayOutBattle(Companion& c, const EdenDsmodHostApi* h) {
         out.numbers[size + "_soon"] = shown && (f.pepped || f.pep >= PepSoon), out.numbers[size + "_later"] = shown && !f.pepped && f.pep < PepSoon;
         out.numbers[at + ".pep"] = f.pepped ? 100 : std::max(0, f.pep), out.numbers[at + ".pep_max"] = 100;
         out.texts[at + ".pep_text"] = std::to_string(std::max(0, f.pep)) + "%";
-        out.texts[at + ".face"] = f.who >= 0 ? UiKey + ("face" + std::to_string(f.who + 1)) : dq11::FindGuest(f.id) ? std::string(UiKey) + GuestKey + f.id : "";
+        out.texts[at + ".face"] = face(f);
         name(at, called(f), b.friends.size() == 1 ? NameRoom{7, 5, 420} : b.friends.size() == 2 ? NameRoom{6, 5, 340} : NameRoom{5, 4, 190});
         out.texts[at + ".level"] = "Lv. " + std::to_string(f.level);
         bar(at + ".hp", f.hp, f.max_hp), bar(at + ".mp", f.mp, f.max_mp);
@@ -794,7 +936,9 @@ void LayOutBattle(Companion& c, const EdenDsmodHostApi* h) {
         out.numbers[at + ".up"] = !down(f), out.numbers[at + ".down"] = down(f);
         out.numbers[at + ".bar"] = bars && !down(f);
         out.numbers[at + ".acts"] = acts(true, static_cast<std::size_t>(i));
-        name(at, called(f), open ? (count <= Few ? NameRoom{6, 5, 370} : NameRoom{5, 4, 290}) : count <= Few ? NameRoom{7, 5, 480} : NameRoom{6, 5, 400});
+        name(at, called(f), open ? (count <= Few ? NameRoom{6, 4, 280} : NameRoom{5, 4, 244}) : count <= Few ? NameRoom{7, 5, 420} : NameRoom{6, 5, 366});
+        out.texts[at + ".src"] = MonsterPicture(dq11::SpriteOf(f.id), count <= Few ? 88 : 50);
+        out.numbers[at + ".faint"] = down(f);
         out.texts[at + ".state"] = f.fled ? "Fled" : f.hp == 0 ? "Beaten" : "Lv. " + std::to_string(f.level);
         bar(at + ".hp", f.hp, f.max_hp);
         if (!down(f)) signs(at, f);
@@ -802,20 +946,22 @@ void LayOutBattle(Companion& c, const EdenDsmodHostApi* h) {
     if (!open) return;
     const auto& f = b.foes[static_cast<std::size_t>(c.foe)];
     const bool known = all || f.beaten > 0;
-    out.texts["dq.f.name"] = called(f);
+    name("dq.f", called(f), {6, 4, 436});
+    out.texts["dq.f.src"] = MonsterPicture(dq11::SpriteOf(f.id), 88);
     out.texts["dq.f.level"] = "Lv. " + std::to_string(f.level);
     out.texts["dq.f.beaten"] = f.beaten > 0 ? "Beaten before: " + std::to_string(f.beaten) : "Not beaten before";
     out.numbers["dq.f.known"] = known, out.numbers["dq.f.hidden"] = !known;
     if (!known) return;
     const auto words = Words(c);
-    out.texts["dq.f.weak"] = Elements(f, false), out.texts["dq.f.resists"] = Elements(f, true);
+    ElementCells(out, "dq.f.e", f.takes);
     out.texts["dq.f.exp"] = std::to_string(f.exp), out.texts["dq.f.gold"] = std::to_string(f.gold);
     const auto* drops = dq11::DropsOf(f.id);
     int lines = 0;
     for (const auto& [item, how] : {std::pair<int, const char*>{drops ? drops->common : dq11::kNoItem, ""}, {drops ? drops->rare : dq11::kNoItem, "rare"}}) {
         if (item < 0) continue;
         const std::string at = "dq.d" + std::to_string(lines++);
-        out.texts[at + ".src"] = ItemPicture(item), out.texts[at + ".name"] = ItemWord(words.get(), item), out.texts[at + ".how"] = how;
+        out.texts[at + ".src"] = ItemPicture(item), out.texts[at + ".how"] = how;
+        name(at, ItemWord(words.get(), item), {5, 4, 410});
     }
     out.numbers["dq.d_count"] = lines;
     out.numbers["dq.d_none"] = lines == 0;
@@ -1056,8 +1202,10 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         if (recipes != c.recipes_page) c.recipes_page = recipes, c.recipes_at = 0;
         const bool quests = page && std::strcmp(page, "quests") == 0;
         if (quests != c.quests_page) c.quests_page = quests, c.quests_at = 0;
+        const bool bestiary = page && std::strcmp(page, "bestiary") == 0;
+        if (bestiary != c.bestiary_page) c.bestiary_page = bestiary, c.bestiary_at = 0;
         if (page && std::strcmp(page, "map") == 0) c.to_map_until = 0;
-        if (party || items || recipes || quests || c.page == "battle") c.filter_open = c.maps_open = false;
+        if (party || items || recipes || quests || bestiary || c.page == "battle") c.filter_open = c.maps_open = false;
         std::string why;
         const auto hero = dq11::ReadHero(read, h->main_base, &why);
         const auto view = hero ? dq11::PlaceHero(*hero) : std::nullopt;
@@ -1080,6 +1228,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         PublishItems(c, h, read);
         PublishRecipes(c, h, read);
         PublishQuests(c, h, read);
+        PublishBestiary(c, h, read);
         // what is shown: the hero's map, kept through loading screens, or the one looked at
         const int other = c.browse >= 0 ? c.browse_maps[static_cast<std::size_t>(c.browse_at)] : -1;
         const int picture = other >= 0 ? static_cast<int>(dq11::kRows[other].picture) : c.picture;
@@ -1137,8 +1286,8 @@ void Configure(void*, const EdenDsmodHostExtensions*) {}
 /// list of maps opened or closed; "area" <line of it>: that area's map; "step" <1 or -1>: its next or last map; "back": the hero's.
 /// "filter": the list of the icons' switches opened or closed; "member" <line of the party>, "item" <line of the
 /// items>: that one at length; "kind" <0..4>: that kind of items; "craft" <line of the recipes>,
-/// "craft_kind" <0..3>: the same on the recipes' page, "quest" and "quest_kind" <0..2> on the quests'; "giver": who gave the chosen
-/// quest, on the map's page; "foe" <line of the monsters>: that one at length, or no longer; "options": the fight's
+/// "craft_kind" <0..3>: the same on the recipes' page, "quest" and "quest_kind" <0..2> on the quests', "monster" and
+/// "book_order" <0..3> on the bestiary's; "giver": who gave the chosen quest, on the map's page; "foe" <line of the monsters>: that one at length, or no longer; "options": the fight's
 /// switches shown or not.
 EdenDsmodBool OnAction(void* p, const char* action, std::int64_t arg) {
     if (!p || !action) return EDEN_DSMOD_FALSE;
@@ -1198,6 +1347,18 @@ EdenDsmodBool OnAction(void* p, const char* action, std::int64_t arg) {
         if (arg < 0 || arg >= static_cast<std::int64_t>(c.quest_lines.size())) return EDEN_DSMOD_FALSE;
         c.quest_chosen[static_cast<std::size_t>(c.quest_kind)] = c.quest_lines[static_cast<std::size_t>(arg)];
         c.quests_at = 0;
+        return EDEN_DSMOD_TRUE;
+    }
+    if (std::strcmp(action, "book_order") == 0) {
+        if (arg < 0 || arg >= dq11::kBookOrders) return EDEN_DSMOD_FALSE;
+        c.book_order = static_cast<int>(arg);
+        c.bestiary_at = 0;
+        return EDEN_DSMOD_TRUE;
+    }
+    if (std::strcmp(action, "monster") == 0) {
+        if (arg < 0 || arg >= static_cast<std::int64_t>(c.monster_lines.size())) return EDEN_DSMOD_FALSE;
+        c.monster = c.monster_lines[static_cast<std::size_t>(arg)];
+        c.bestiary_at = 0;
         return EDEN_DSMOD_TRUE;
     }
     if (std::strcmp(action, "options") == 0) {
@@ -1280,6 +1441,23 @@ void ReadTexts(Companion& c, const EdenDsmodHostApi* host) {
         } else {
             Warn(host, "quest names: " + why);
         }
+        {
+            auto book = std::make_shared<Book>();
+            bool all = true;
+            for (const auto& [pin, to] : {std::pair<const dq11::PicturePin*, std::vector<dq11::u8>*>{&dq11::kBookText, &book->words}, {&dq11::kMonsterTable, &book->table}, {&dq11::kDropTable, &book->drops}}) {
+                auto file = dq11::ReadMember(*pin, dq11::kBookBlocks, read, &why);
+                if (file)
+                    *to = std::move(*file);
+                else
+                    all = false, Warn(host, std::string("bestiary, ") + pin->name + ": " + why);
+            }
+            for (int m = 0; all && m < static_cast<int>(std::size(dq11::kMonsters)); ++m) {
+                const auto s = dq11::StatsOf(book->table, book->drops, m);
+                book->families.push_back(static_cast<dq11::u8>(s ? s->family : 0xFF));
+            }
+            const std::lock_guard lock(c.mu);
+            if (all) c.book = std::move(book);
+        }
         if (const auto text = dq11::ReadMember(dq11::kGuideText, dq11::kUiBlocks, read, &why)) {
             auto shared = std::make_shared<const std::vector<std::string>>(dq11::GoalTexts(*text));
             const std::lock_guard lock(c.mu);
@@ -1344,6 +1522,26 @@ EdenDsmodBool LoadUi(const EdenDsmodHostApi* host, const char* name, void* recei
 }
 
 /// The interface pictures, the font's page, and "module:map/<index>" → the decoded picture, on black (dq11::MapStep: never over 1100 px a side).
+/// "<sprite>_<side>": a monster's picture as large as it is shown, so that its pixels stay sharp.
+EdenDsmodBool LoadMonster(const EdenDsmodHostApi* host, const char* name, void* receiver, EdenDsmodImageSink sink) {
+    char* end = nullptr;
+    const long sprite = std::strtol(name, &end, 10);
+    if (end == name || *end != '_') return EDEN_DSMOD_FALSE;
+    const char* number = end + 1;
+    const long side = std::strtol(number, &end, 10);
+    if (end == number || *end || sprite < 0 || sprite >= dq11::SpriteCount() || side < 16 || side > 256) return EDEN_DSMOD_FALSE;
+    std::string why = "not a picture";
+    const auto file = dq11::ReadSprite(static_cast<int>(sprite), Reader(host), &why);
+    const auto picture = file ? dq11::DecodeSprite(*file) : std::nullopt;
+    if (!picture) {
+        Warn(host, "monster picture " + std::to_string(sprite) + ": " + why);
+        return EDEN_DSMOD_FALSE;
+    }
+    const auto on = dq11::SpriteOn(*picture, static_cast<dq11::u32>(side));
+    sink(receiver, on.width, on.height, on.rgba.data(), on.rgba.size());
+    return EDEN_DSMOD_TRUE;
+}
+
 EdenDsmodBool LoadImage(void* p, const EdenDsmodHostApi* host, const char* key, void* receiver,
                         EdenDsmodImageSink sink) {
     try {
@@ -1351,6 +1549,7 @@ EdenDsmodBool LoadImage(void* p, const EdenDsmodHostApi* host, const char* key, 
         const bool letters = std::strncmp(key, FontKey, std::strlen(FontKey)) == 0;
         if (!letters) ReadTexts(*static_cast<Companion*>(p), host);
         if (std::strncmp(key, UiKey, std::strlen(UiKey)) == 0) return LoadUi(host, key + std::strlen(UiKey), receiver, sink);
+        if (std::strncmp(key, MonsterKey, std::strlen(MonsterKey)) == 0) return LoadMonster(host, key + std::strlen(MonsterKey), receiver, sink);
         if (letters) {
             const char* number = key + std::strlen(FontKey);
             const auto font = *number >= '0' && *number <= '9' && !number[1] ? Font(*static_cast<Companion*>(p)) : nullptr;

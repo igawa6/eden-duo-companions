@@ -115,7 +115,11 @@ int AreaOfRow(int row) {
 }
 
 std::string TitleOf(std::span<const u8> titles, int row) {
-    std::string s = row >= 0 ? ItemName(titles, kRowTitleAt[row]) : std::string();
+    return row >= 0 ? TitleAt(titles, kRowTitleAt[row]) : std::string();
+}
+
+std::string TitleAt(std::span<const u8> titles, int at) {
+    std::string s = ItemName(titles, at);
     if (const auto open = s.find('('); !s.empty() && s[0] == '<' && open != std::string::npos) // <Macro(a,b)>
         s = s.substr(open + 1, s.find_first_of(",)", open) - open - 1);
     return s;

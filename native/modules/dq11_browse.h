@@ -89,7 +89,9 @@ struct AreaEntry {
 /// The list: the world map, then each group's areas by name under its heading. `titles`: the decoded title text.
 std::vector<AreaEntry> AreaList(std::span<const u8> titles, const Progress& progress, bool all);
 std::string AreaName(std::span<const u8> titles, int area);
-/// A map's title: ItemName without the game's text macros.
+/// The title at an offset of the text: ItemName without the game's text macros.
+std::string TitleAt(std::span<const u8> titles, int at);
+/// A map's title.
 std::string TitleOf(std::span<const u8> titles, int row);
 
 /// What to mark on an area's maps while the hero is in another world: by the part of the story, as the game would load it.

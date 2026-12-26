@@ -12,7 +12,7 @@ A bottom-screen map for DRAGON QUEST XI S, made by mrsnicoleahall. The black map
 
 ## What the bottom screen shows
 
-Five pages, Map, Party, Items, Recipes and Quests, with their names at the foot of the screen; the game's own pointer marks the open one. A sixth, Battle, is only there during a fight.
+Six pages, Map, Party, Items, Recipes, Quests and Bestiary, with their names at the foot of the screen; the game's own pointer marks the open one. A seventh, Battle, is only there during a fight.
 
 - The game's own map picture of the area the hero is in (the same picture its minimap and area map use), with the game's own
   arrow where he stands, pointing the way he faces, and the name the game writes on
@@ -46,9 +46,12 @@ Five pages, Map, Party, Items, Recipes and Quests, with their names at the foot 
   those finished; the story's present hint stands first among those under way. A tap shows what the game says of a quest at that point, its
   reward and where it was given. "Show on the map" opens that place's map with the one who gave it pointed out, whether or not the
   Quests switch is on. Quests that cannot be had yet are not shown.
+- The Bestiary page: every kind of monster beaten so far and how often, in the order of the game's own book, by family, from A to Z or the most
+  beaten first, each with its picture. A tap shows one at length: its HP, MP and other values, the experience and gold it is worth, how much more or less
+  damage it takes from each of the seven elements, what it may drop and how often, where it lives as far as the present act, and what the game's book says of it. Kinds not beaten yet are not shown.
 - The Battle page opens by itself when a fight begins, and gives way to the page before it when the fight is over. It shows whose turn it
-  is and who comes next, the monsters with their statuses, and the party's HP, MP and statuses, larger the fewer they are. A tap on a monster shows
-  what it is weak to and resists, what it may drop, and the experience and gold it is worth; another tap puts that away. The Options button has four switches, all
+  is and, as faces, who comes next, the monsters with their pictures and statuses, and the party's HP, MP and statuses, larger the fewer they are. A tap on a monster shows
+  how much more or less damage it takes from each element, what it may drop, and the experience and gold it is worth; another tap puts that away. The Options button has four switches, all
   off at first: Monsters' HP; Monster details, which keeps those of one monster open; Details of new monsters (else those of a kind the party has not beaten
   yet stay hidden); and Pep gauge, a bar for each of the party with the points the game counts towards pepping up. The game's sign beside it lights up once it can
   happen at any turn. After the fight: experience, gold, items and new levels.
@@ -112,6 +115,11 @@ It only reads the game. Nothing is written to it or to your save.
 - **The recipes and the medals** (`dq11_recipes.cpp`) are read once a second while their page is open: the recipes known from the game
   instance's recipe book manager, the medals handed in from its medal manager, and what each recipe takes and each reward needs from the game's
   own tables in memory. The game keeps the rows of those tables packed until it needs one, so both forms are read. No recipe is in this package.
+- **The bestiary** (`dq11_bestiary.cpp`) counts come from the save: per kind of monster at +0x390, per variant at +0x340. The names and the book's
+  words are read from the game's English text file, the values from its monster and drop tables, each checked by its checksums as the pictures are;
+  `dq11_bestiary.inc` only has ids, the places in those files, which items a monster may drop, and where it lives (739 of the book's 740 entries: one has no drops listed).
+- **The monsters' pictures** (`dq11_sprite.cpp`) are those of the game's own 2D mode, as it has none ready of its 3D monsters. They are read from the player's own files, checked
+  by their checksums, unpacked and made as large as they are shown. `dq11_sprites.inc` only has the places in the archive and which picture belongs to which monster (443 for the 739).
 - **The fight** (`dq11_battle.cpp`) is read seven times a second while there is one, from the battle manager among the actors of the hero's own
   level: who takes part, the order of the turns, HP, statuses, how much of each element a monster takes, and what the fight brought. How many of a
   kind were beaten is the save's own count. The pep points are the game's own hidden ones, 0 to 100, kept from fight to fight; by its settings there is no chance below 50, 30% a turn
@@ -152,7 +160,7 @@ On the same device, 25 December 2026, in Cobblestone and Cobblestone Tor:
   the castle, which moved on with the story.
 - The Battle page opening and closing by itself, also in a fight after moving to another area, and with a guest beside the hero.
 - The map with whole floors and corridors after the parchment is taken out.
-- The list of places, the Party page for the hero alone, the Items page's list, names and descriptions, and the Quests page.
+- The list of places, the Party page for the hero alone, the Items page's list, names and descriptions, the Quests page, and the Bestiary with 12 kinds in it.
 
 ## Not checked yet
 
@@ -161,6 +169,7 @@ On the same device, 25 December 2026, in Cobblestone and Cobblestone Tor:
 - On the Items page: recipe books, and what members other than the hero carry.
 - The Recipes page on the device with recipes in it: none is learned at this point of act 1. The game's table was read from a copy of the running game's
   memory, with a made-up list of what is learned. The mini medals were not seen in the game yet either.
+- The monsters' pictures and the elements' table on the device; they were run on a computer with every monster beaten. No monster was compared with the game's own book yet.
 - On the Battle page: the pep points were read
   from the running game once, not yet followed up to pepping up, nor was anyone seen pepped up. More than one companion, bosses, monsters called in during a fight, and fleeing were not seen.
 - Most quests: act 1 has few yet. The module was run on a computer with made-up progress, all 60 at each of their four stages.

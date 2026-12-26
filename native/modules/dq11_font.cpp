@@ -74,18 +74,29 @@ int TextWidth(const FontAtlas& font, std::string_view text, int scale) {
     return width;
 }
 
-std::string FitName(const FontAtlas& font, const std::string& name, int scale, int width) {
-    if (TextWidth(font, name, scale) <= width) return name;
-    const std::size_t n = name.size();
-    const std::string letter = n > 2 && name[n - 2] == ' ' && name[n - 1] >= 'A' && name[n - 1] <= 'Z' ? name.substr(n - 2) : "";
-    std::string head = name.substr(0, n - letter.size());
-    while (!head.empty()) {
-        while (!head.empty() && (static_cast<u8>(head.back()) & 0xC0) == 0x80) head.pop_back(); // (a letter of several bytes)
-        if (!head.empty()) head.pop_back();
-        while (!head.empty() && head.back() == ' ') head.pop_back();
-        if (TextWidth(font, head + "\xE2\x80\xA6" + letter, scale) <= width) break;
+int LineCount(const FontAtlas& font, const std::string& text, int scale, int width) {
+    int lines = 1;
+    std::string line;
+    for (std::size_t at = 0; at < text.size();) {
+        const auto end = std::min(text.find(' ', at), text.size());
+        const auto word = text.substr(at, end - at);
+        const auto longer = line.empty() ? word : line + " " + word;
+        if (!line.empty() && TextWidth(font, longer, scale) > width) ++lines, line = word;
+        else line = longer;
+        at = end + 1;
     }
-    return head + "\xE2\x80\xA6" + letter;
+    return lines;
+}
+
+std::pair<std::string, std::string> InTwo(const FontAtlas& font, const std::string& text, int scale) {
+    std::pair<std::string, std::string> out{text, ""};
+    int best = 1 << 30;
+    for (auto gap = text.find(' '); gap != std::string::npos; gap = text.find(' ', gap + 1)) {
+        auto top = text.substr(0, gap), foot = text.substr(gap + 1);
+        const int wide = std::max(TextWidth(font, top, scale), TextWidth(font, foot, scale));
+        if (wide < best) best = wide, out = {std::move(top), std::move(foot)};
+    }
+    return out;
 }
 
 std::optional<FontAtlas> RasteriseFont(std::span<const u8> ttf) {
