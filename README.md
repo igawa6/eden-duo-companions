@@ -81,6 +81,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 61 | [The Witcher 3: Wild Hunt](#the-witcher-3-wild-hunt) | `0100E67012924000` | 4.04b | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/the-witcher-3-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
 | 62 | [DRAGON QUEST XI S: Echoes of an Elusive Age - Definitive Edition](#dragon-quest-xi-s-echoes-of-an-elusive-age-definitive-edition) | `01006C300E9F0000` | 1.0.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-xi-s-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
 | 63 | [Donkey Kong Country: Tropical Freeze](#donkey-kong-country-tropical-freeze) | `0100C1F0051B6000` | 1.0.2 (v131072) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/donkey-kong-country-tropical-freeze-1.0.0) | ⭐<br><a href="https://github.com/Sauce4117"><img src="https://img.shields.io/badge/Sauce4117-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Sauce4117"></a> |
+| 64 | [OCTOPATH TRAVELER](#octopath-traveler) | `010057D006492000` | 1.0.5 (v327680) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/octopath-traveler-1.0.0) | ⭐<br><a href="https://github.com/GeigeeTech"><img src="https://img.shields.io/badge/GeigeeTech-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="GeigeeTech"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1957,6 +1958,34 @@ Companion rendered in the game's own style using textures and fonts decoded at r
 
 The companion ships no game art or text: icons, parchment, title logo, and fonts come from your own game at runtime.
 Contributed by [Sauce4117](https://github.com/Sauce4117). Code: GPL-3.0-or-later. [Build and test](packages/DonkeyKongCountryTropicalFreeze/README.md)
+
+</details>
+
+---
+
+<a id="octopath-traveler"></a>
+
+## OCTOPATH TRAVELER
+
+<details>
+<summary>Details</summary>
+
+`010057D006492000` · Update 1.0.5 `v327680` (`67DACC049CEEE858`) · companion 1.0.0 · runtime 25 · English
+
+Four pages in the game's own style, and a battle screen that opens by itself.
+
+- **Journey.** Where you are, your party, and what this area has: the current objective, danger level, chests, shops with their prices, and what your travelers can do with each person.
+- **Treasure finder.** An arrow and a distance to every unopened chest here, and a radar. Off until you turn it on.
+- **Party.** Gear and attributes, the skills of both jobs and the bag, with the game's own descriptions.
+- **Tales.** Each traveler's chapters and your side stories, as far as you have come.
+- **Map.** The world map with where you are, where the story leads and what each visited place has.
+- **Battle.** HP, shields, known weaknesses and turn order, with the commands by touch.
+- **Items and gear by touch.** Heal with an item or change gear from the companion. Both are off by default. **They change your game**, so keep a separate save.
+- **Spoilers.** Unopened chests, what people hold, enemy HP, undiscovered weaknesses and where to meet travelers stay hidden until you ask for them.
+- **Compatibility.** Update 1.0.5 only. Tested on Peanuts Native early in the first chapter; see the [package README](packages/OctopathTraveler/README.md) for what has not been checked yet.
+
+The companion ships no game art or text: pictures, fonts and names come from your own game at runtime.
+Contributed by [GeigeeTech](https://github.com/GeigeeTech). Code: GPL-3.0-or-later. [Build and test](packages/OctopathTraveler/README.md)
 
 </details>
 
