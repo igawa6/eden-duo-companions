@@ -18,7 +18,7 @@ Six pages, Map, Party, Items, Recipes, Quests and Bestiary, with their names at 
   arrow where he stands, pointing the way he faces, and the name the game writes on
   screen for the part he is in ("Cobblestone Tor - Summit", not the title its map shares with the parts beside it).
 - The map is drawn on true black: the parchment the game paints it on is taken out.
-- Icons for places and for what can be picked up, all off at first. The Filter button at the top right opens a short list with a switch for
+- Icons for places and for what can be picked up. The story goal, quests, shops and services, and camps and travel are on at first; what can be picked up is off. The Filter button at the top right opens a short list with a switch for
   each kind (the story goal, quests, shops and services, camps and travel, chests, sparkly spots, gathering spots, pots with barrels and wardrobes, bookshelves) and how many the map has;
   a red tick marks the ones that are on, and the choice is remembered. What the hero already has is counted ("1/3") and shown in
   grey; the list's last switch, Collected items, hides it instead. A tap beside the list closes it. A tap on an icon

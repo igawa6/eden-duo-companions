@@ -38,6 +38,7 @@ MAX_AREAS = 128  # at least the areas and headings of dq11_browse.inc
 KINDS = [("goal", "Story goal", "goal"), ("quest", "Quests", "quest"), ("service", "Shops and services", "weapon"), ("travel", "Camps and travel", "camp"), ("chest", "Chests", "chest"),
          ("sparkle", "Sparkly spots", "sparkle"), ("gather", "Gathering spots", "gather"), ("pot", "Pots and wardrobes", "pot"),
          ("book", "Bookshelves", "book")]
+ON_AT_FIRST = ("goal", "quest", "service", "travel")  # what the game's own map shows; what can be picked up is for the player to ask for
 
 
 def label(x, y, scale, colour, **kw):
@@ -557,7 +558,7 @@ def main():
                  "are shipped. GPL-3.0-or-later.",
         "canvas_w": W, "canvas_h": H, "background": BLACK, "font": "file:font.txt", "font_atlas": "module:font/{p}",
         "font_page_h": 1024, "nav": False,
-        "flags": {f: 0 for f in flags}, "persist_flags": flags, "actions": actions,
+        "flags": {f: int(f in [f"dq.show_{k}" for k in ON_AT_FIRST]) for f in flags}, "persist_flags": flags, "actions": actions,
         "map": {"style": {"background": BLACK},
                 "areas": {"dq": {"min": [0, 0], "max": [1000, 1000], "image": "file:img/blank.png", "dynamic_markers": markers}}},
         "pages": [{"id": "map", "title": "map", "scrolls": scrolls, "widgets": widgets},
