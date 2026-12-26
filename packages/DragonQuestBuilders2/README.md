@@ -44,6 +44,9 @@ they happen; an item picked up showing on the Items page; the map and the marker
 mini-map. The game held about 50 frames a second with each page open (not compared with the companion off).
 The save files were byte for byte the same afterwards.
 
+1.0.1 on the same device, with a save whose HP is above its base maximum (31 of 28): found as soon as the
+save has loaded, where 1.0.0 stayed on "Looking for your builder".
+
 ## Not checked yet
 
 - A full bag and moving things in and out of it, travelling between islands, a second save slot, where
@@ -56,7 +59,7 @@ The save files were byte for byte the same afterwards.
     cmake --build <dir> --target dsmod-dqb2 dsmod-dqb2-reader-test && ctest --test-dir <dir> -R dsmod-dqb2
 
     python3 tools/build_dualscreen_package.py --package packages/DragonQuestBuilders2 --output out/ \
-      --version 1.0.0 --min-runtime 22 --abi 1 --build-id 4F3D7E03666AF9B8 \
+      --version 1.0.1 --min-runtime 22 --abi 1 --build-id 4F3D7E03666AF9B8 \
       --module android-arm64-v8a=<path to the module>
 
 The tests run the whole module on an invented game in memory. The pictures in `screenshots/` are the pages
