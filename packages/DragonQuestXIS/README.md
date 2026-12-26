@@ -1,6 +1,6 @@
 # DRAGON QUEST XI S: Echoes of an Elusive Age - Definitive Edition
 
-A bottom-screen map for DRAGON QUEST XI S, made by mrsnicoleahall. The black map and the pickups by GregVasquezTech.
+A bottom-screen companion for DRAGON QUEST XI S. The map (1.0.0) was made by mrsnicoleahall; the black map, the markers, the other pages and what is done by touch (1.0.1) by GregVasquezTech.
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@ A bottom-screen map for DRAGON QUEST XI S, made by mrsnicoleahall. The black map
 | Game version | 1.0.3 (update v196608), main build `1719AABFA5EAE42B` (the only build the module reads) |
 | Package | `min_runtime` 22, native module required |
 | Tested with | Eden Duo 1.4.2 on an AYN Thor Max (Android arm64), December 2026 |
-| Languages | The companion's own text and the item names are English |
+| Languages | English: the companion's own text and the game's texts it shows |
 
 ## What the bottom screen shows
 
@@ -187,22 +187,21 @@ On the same device, 25 December 2026, in Cobblestone and Cobblestone Tor:
   the castle, which moved on with the story.
 - The Battle page opening and closing by itself, also in a fight after moving to another area, and with a guest beside the hero.
 - The map with whole floors and corridors after the parchment is taken out.
-- Using a healing item by touch.
-- The list of places, the Party page for the hero alone, the Items page's list, names and descriptions, the Quests page, and the Bestiary with 12 kinds in it.
+- Using a healing item by touch, changing gear by touch, and opening the skill screen from the Party page (26 December 2026).
+- The list of places, the Party page, the Items page's list, names and descriptions, the Quests page, and the Bestiary with 12 kinds in it.
 
 ## Not checked yet
 
-- The Party page with more than the hero, who is alone at this point of act 1: a party of several,
-  accessories and a second weapon or shield were not seen. Serena is always shown with long hair.
+- The Party page with more than the two companions of early act 1, and a second weapon or shield. Serena is always shown with long hair.
 - On the Items page: recipe books, and what members other than the hero carry.
 - Items by touch other than healing ones, and with more companions than there are early in act 1.
 - The Recipes page on the device with recipes in it: none is learned at this point of act 1. The game's table was read from a copy of the running game's
   memory, with a made-up list of what is learned. The mini medals were not seen in the game yet either.
-- The monsters' pictures and the elements' table on the device; they were run on a computer with every monster beaten. No monster was compared with the game's own book yet.
+- The Bestiary with every monster beaten was only run on a computer. No monster was compared with the game's own book yet.
 - On the Battle page: the pep points were read
   from the running game once, not yet followed up to pepping up, nor was anyone seen pepped up. More than one companion, bosses, monsters called in during a fight, and fleeing were not seen.
 - Most quests: act 1 has few yet. The module was run on a computer with made-up progress, all 60 at each of their four stages.
-- Changing gear and opening the skill screen by touch, on the device: the helper was run in an emulator, with the game's functions made up.
+- Changing gear by touch for a second weapon, for a shield beside a one-handed one, and with a full bag.
 - Fast travel itself, on the device: the helper loads there and runs at every tick of the game, but no Zoom point was unlocked yet, so its checks and the
   travelling were only run in an emulator, with the game's functions made up.
 - The world map and its Zoom points, on the device. Quests ready to hand in (state 9) were not seen yet.

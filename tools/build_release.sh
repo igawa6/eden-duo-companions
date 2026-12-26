@@ -92,7 +92,7 @@
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
 # LA_VERSION, MK8D_VERSION, WONDER_VERSION, LP_VERSION, LP_PEARL_VERSION, CTR_VERSION, DQ3_VERSION,
 # CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.2
-# FFR_VERSION to 1.0.12, TOTK_VERSION to 1.0.1, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.2, MLB_VERSION to 1.0.1, MPR_VERSION to 1.0.1, XC3_VERSION to 1.0.1, FF6_VERSION to 1.0.2, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0, KFL_VERSION to 1.0.0, SZ_VERSION to 1.0.0, FF1_VERSION to FF5_VERSION to 1.0.0, CROSSWORLDS_VERSION to 1.0.0, DQB1_VERSION to 1.1.0, DQB2_VERSION to 1.0.1, DDV_VERSION to 1.1.0, SOS_VERSION to 1.0.0, W3_VERSION to 1.0.0, DQ11_VERSION to 1.0.0 and DKCTF_VERSION to 1.0.0.
+# FFR_VERSION to 1.0.12, TOTK_VERSION to 1.0.1, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.2, MLB_VERSION to 1.0.1, MPR_VERSION to 1.0.1, XC3_VERSION to 1.0.1, FF6_VERSION to 1.0.2, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0, KFL_VERSION to 1.0.0, SZ_VERSION to 1.0.0, FF1_VERSION to FF5_VERSION to 1.0.0, CROSSWORLDS_VERSION to 1.0.0, DQB1_VERSION to 1.1.0, DQB2_VERSION to 1.0.1, DDV_VERSION to 1.1.0, SOS_VERSION to 1.0.0, W3_VERSION to 1.0.0, DQ11_VERSION to 1.0.1 and DKCTF_VERSION to 1.0.0.
 # GAMES selects which archives to build (default: "p5r dread la mk8d wonder acnh fe3h isaac
 # lp lp-pearl ctr dq3 ce p3p"); only the selected
 # games' modules are required.
@@ -551,10 +551,11 @@ if want w3; then
     $(build_ids TheWitcher3)
 fi
 if want dq11; then
-  # Game 1.0.3 (main build 1719AABFA5EAE42B). Reads only; the area map pictures are decoded at run time from the player's
-  # own pak files (pinned by offset and CRC-32), so nothing of the game ships. min_runtime 22: read_romfs.
+  # Game 1.0.3 (main build 1719AABFA5EAE42B). Pictures, font and texts are read at run time from the player's own pak files
+  # (pinned by offset and CRC-32), so nothing of the game ships. min_runtime 22: read_romfs. The load plan for what is done by
+  # touch (dualscreen/guest/<build>/load-plan.json) comes from tools/dragon-quest-xi-s/build_helper_plan.py.
   # shellcheck disable=SC2046
-  pkg DragonQuestXIS DragonQuestXIS "${DQ11_VERSION:-1.1.0}" --min-runtime 22 \
+  pkg DragonQuestXIS DragonQuestXIS "${DQ11_VERSION:-1.0.1}" --min-runtime 22 \
     --module "linux-x86_64=$DQ11_LINUX_SO" --module "android-arm64-v8a=$DQ11_ANDROID_SO" \
     $(build_ids DragonQuestXIS)
 fi

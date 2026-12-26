@@ -3,7 +3,7 @@
 # Builds the DRAGON QUEST XI S module for Android arm64 and its .dsmod.zip.
 # usage: build_android.sh <eden-duo checkout> <zstd lib folder> <out dir> [version]     (ANDROID_NDK: the NDK)
 set -euo pipefail
-sdk="${1:?eden-duo checkout}"; zstd="${2:?zstd lib folder}"; out="${3:?out dir}"; version="${4:-1.1.0}"
+sdk="${1:?eden-duo checkout}"; zstd="${2:?zstd lib folder}"; out="${3:?out dir}"; version="${4:-1.0.1}"
 here="$(cd -- "$(dirname -- "$0")" && pwd)"; repo="$(cd "$here/../.." && pwd)"; mods="$repo/native/modules"
 bin="$(ls -d "${ANDROID_NDK:?}"/toolchains/llvm/prebuilt/*/bin | head -1)"; triple=--target=aarch64-linux-android24
 mkdir -p "$out/obj"; objs=()
