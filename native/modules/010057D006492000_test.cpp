@@ -856,6 +856,8 @@ int main() {
         CHECK(data.characters.size() == 8 && data.jobs.size() == 12 && data.grow.size() == 99 && data.support_bonus.size() == 7);
         const auto* enemy = data.EnemyOf(56);
         CHECK(enemy && !enemy->name.empty() && !enemy->texture.empty());
+        for (const auto& [row, text] : data.ability_details) CHECK(text.find("\xE2\x91\xB3") == std::string::npos && text.find("()") == std::string::npos);
+        CHECK(data.Text("BT_ABI_DETAIL_001").find(" (") == std::string::npos && data.Text("BT_ABI_DETAIL_033").find(" leaves ") != std::string::npos);
         CHECK(data.ability_names.contains("NORMAL_ATTACK_1") && data.ability_names.contains("Escape") && data.ability_names.find("Escape") == data.ability_names.find("ESCAPE"));  // (as a running game spells it)
         ot1::Member t;
         t.character = 6, t.level = 1, t.gear.fill(-1);

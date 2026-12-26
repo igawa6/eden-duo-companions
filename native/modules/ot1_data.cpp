@@ -24,6 +24,12 @@ std::string Lines(std::string s) {  // the tables hold a line break as two chara
     return s;
 }
 bool SameName(const std::string& a, const std::string& b) { return !NoCase()(a, b) && !NoCase()(b, a); }
+// The game draws its money as a picture, which stands in the texts as a character the font does not have.
+void SpellMoney(std::string& s) {
+    static const std::string sign = "\xE2\x91\xB3", aside = " (" + sign + ")";
+    for (size_t at; (at = s.find(aside)) != std::string::npos;) s.erase(at, aside.size());
+    for (size_t at; (at = s.find(sign)) != std::string::npos;) s.replace(at, sign.size(), "leaves");
+}
 int Trailing(const std::string& s) {
     size_t i = s.size();
     while (i > 0 && s[i - 1] >= '0' && s[i - 1] <= '9') --i;
@@ -102,6 +108,7 @@ bool Data::Load(const GameFiles& files, const std::string& language, std::string
         return false;
     };
     if (!files.ReadTexts("GameText/Database/GameText" + language, texts_)) { err = "texts not readable"; return false; }
+    for (auto& [label, text] : texts_) SpellMoney(text);
 
     if (!read("Level/Database/AreaInfoTable")) return false;
     std::map<std::string, std::string> regions;
