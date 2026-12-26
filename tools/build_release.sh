@@ -39,6 +39,7 @@
 #   0100E67012924000-TheWitcher3-<ver>.dsmod.zip (opt-in GAMES=w3)
 #   01006C300E9F0000-DragonQuestXIS-<ver>.dsmod.zip (opt-in GAMES=dq11)
 #   0100C1F0051B6000-DonkeyKongCountryTropicalFreeze-<ver>.dsmod.zip (opt-in GAMES=dkctf)
+#   010057D006492000-OctopathTraveler-<ver>.dsmod.zip (opt-in GAMES=ot1)
 #
 # usage: tools/build_release.sh [out dir]            (default: dist)
 #
@@ -89,10 +90,11 @@
 #   W3_LINUX_SO / W3_ANDROID_SO         The Witcher 3: Wild Hunt (dsmod-w3, opt-in GAMES=w3)
 #   DQ11_LINUX_SO / DQ11_ANDROID_SO     DRAGON QUEST XI S (dsmod-dq11, opt-in GAMES=dq11)
 #   DKCTF_ANDROID_SO                    Donkey Kong Country: Tropical Freeze (dsmod-dkctf, Android only, opt-in GAMES=dkctf)
+#   OT1_LINUX_SO / OT1_ANDROID_SO       OCTOPATH TRAVELER (dsmod-octopath-traveler, opt-in GAMES=ot1)
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
 # LA_VERSION, MK8D_VERSION, WONDER_VERSION, LP_VERSION, LP_PEARL_VERSION, CTR_VERSION, DQ3_VERSION,
 # CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.2
-# FFR_VERSION to 1.0.12, TOTK_VERSION to 1.0.1, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.2, MLB_VERSION to 1.0.1, MPR_VERSION to 1.0.1, XC3_VERSION to 1.0.1, FF6_VERSION to 1.0.2, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0, KFL_VERSION to 1.0.0, SZ_VERSION to 1.0.0, FF1_VERSION to FF5_VERSION to 1.0.0, CROSSWORLDS_VERSION to 1.0.0, DQB1_VERSION to 1.1.0, DQB2_VERSION to 1.0.1, DDV_VERSION to 1.1.0, SOS_VERSION to 1.0.0, W3_VERSION to 1.0.0, DQ11_VERSION to 1.0.0 and DKCTF_VERSION to 1.0.0.
+# FFR_VERSION to 1.0.12, TOTK_VERSION to 1.0.1, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.2, MLB_VERSION to 1.0.1, MPR_VERSION to 1.0.1, XC3_VERSION to 1.0.1, FF6_VERSION to 1.0.2, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0, KFL_VERSION to 1.0.0, SZ_VERSION to 1.0.0, FF1_VERSION to FF5_VERSION to 1.0.0, CROSSWORLDS_VERSION to 1.0.0, DQB1_VERSION to 1.1.0, DQB2_VERSION to 1.0.1, DDV_VERSION to 1.1.0, SOS_VERSION to 1.0.0, W3_VERSION to 1.0.0, DQ11_VERSION to 1.0.0, DKCTF_VERSION to 1.0.0 and OT1_VERSION to 1.0.0.
 # GAMES selects which archives to build (default: "p5r dread la mk8d wonder acnh fe3h isaac
 # lp lp-pearl ctr dq3 ce p3p"); only the selected
 # games' modules are required.
@@ -228,6 +230,9 @@ if want dq11; then
 fi
 if want dkctf; then
   : "${DKCTF_ANDROID_SO:?set DKCTF_ANDROID_SO}"
+fi
+if want ot1; then
+  : "${OT1_LINUX_SO:?set OT1_LINUX_SO}" "${OT1_ANDROID_SO:?set OT1_ANDROID_SO}"
 fi
 PY=${PYTHON:-python3}
 export PYTHONDONTWRITEBYTECODE=1
@@ -566,5 +571,12 @@ if want dkctf; then
   pkg DonkeyKongCountryTropicalFreeze DonkeyKongCountryTropicalFreeze "${DKCTF_VERSION:-1.0.0}" --min-runtime 18 \
     --module "android-arm64-v8a=$DKCTF_ANDROID_SO" \
     $(build_ids DonkeyKongCountryTropicalFreeze)
+fi
+if want ot1; then
+  # Game 1.0.5 (main build 67DACC049CEEE858). Art, fonts, tables and texts are read at run time from the player's own game, so
+  # nothing of it ships. Items and gear by touch (off by default) go through a helper in the package's patches. min_runtime 25.
+  pkg OctopathTraveler OctopathTraveler "${OT1_VERSION:-1.0.0}" --min-runtime 25 \
+    --module "linux-x86_64=$OT1_LINUX_SO" --module "android-arm64-v8a=$OT1_ANDROID_SO" \
+    --build-id 67DACC049CEEE8585B1583336C565B4300000000000000000000000000000000
 fi
 (cd "$OUT" && sha256sum ./*.dsmod.zip)

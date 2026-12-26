@@ -1653,6 +1653,41 @@ if(BUILD_TESTING AND NOT ANDROID)
         "${CMAKE_CURRENT_SOURCE_DIR}/ffr_manifest_test.py" $<TARGET_FILE:dsmod-ffr-test>)
 endif()
 
+# OCTOPATH TRAVELER 1.0.5 (v327680): journey, party, tales, world map, battle and a treasure finder, read through the game's own Unreal
+# reflection data. Items and gear by touch go through a helper in the package's patches (native/helper/ot1_guest_helper.S).
+# Art, fonts, tables and English text are decoded at runtime from the player's own Kingship-Switch paks. Test: no game files needed.
+set(OT1_CORE_SOURCES
+    ot1_area.cpp
+    ot1_area.h
+    ot1_map.cpp
+    ot1_map.h
+    ot1_tales.cpp
+    ot1_tales.h
+    ot1_touch.cpp
+    ot1_touch.h
+    ot1_data.cpp
+    ot1_data.h
+    ot1_files.cpp
+    ot1_files.h
+    ot1_pages.cpp
+    ot1_pages.h
+    ot1_reader.cpp
+    ot1_reader.h
+    ffr_draw.cpp
+    ffr_draw.h
+    third_party/stb_truetype.h
+    "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp")
+dsmod_add_module(dsmod-octopath-traveler EXCLUDE_FROM_ALL
+    TITLE 010057D006492000
+    SOURCES 010057D006492000.cpp ${OT1_CORE_SOURCES}
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions
+    INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-octopath-traveler KEEP_ASSERTS
+        SOURCES 010057D006492000_test.cpp 010057D006492000.cpp ${OT1_CORE_SOURCES}
+        INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
+endif()
+
 # The Legend of Zelda: Tears of the Kingdom 1.4.3 (v720896): read-only status, map, items. Reads the GameData
 # manager and the player actor; art, font and text come from an art pack the player builds from their own game
 # (tools/totk/make_art.py), nothing is decoded in the module. Test: no game files needed.
