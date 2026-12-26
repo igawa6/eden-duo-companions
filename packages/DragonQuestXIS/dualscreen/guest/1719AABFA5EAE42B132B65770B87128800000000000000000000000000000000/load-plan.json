@@ -1,0 +1,123 @@
+{
+ "title_id": "01006C300E9F0000",
+ "build_id": "1719AABFA5EAE42B132B65770B87128800000000000000000000000000000000",
+ "module": "main",
+ "format": 2,
+ "layout": {
+  "segments": [
+   {
+    "location": 0,
+    "size": 78383952
+   },
+   {
+    "location": 78385152,
+    "size": 35606656
+   },
+   {
+    "location": 113995776,
+    "size": 11834312
+   }
+  ],
+  "bss_size": 23399480
+ },
+ "mailbox_size": 8192,
+ "mailbox_epoch_offset": 4092,
+ "patches": [
+  {
+   "offset": 8195904,
+   "expected": "ec0f17fc",
+   "replacement": "00000014",
+   "relocations": [
+    {
+     "offset": 0,
+     "kind": "aarch64_branch26",
+     "target": "code",
+     "addend": 0
+    }
+   ]
+  }
+ ],
+ "guest_code": {
+  "bytes": "fd7bb9a9fd030091f35301a9f55b02a9f76303a9f96b04a9e02b00f9e02f00fd1300009073020091690240b98a288a522a26a6723f010a6be1140054690640b929050011690600b96922009134fddf886a6240b99f020a6be01300547f6a00b9780080526c1240b969f23f912dfddf88cd1200349f010d6b8112005458008052750e40b9bf0600710b120054bf0a0071cc110054b8008052f62b40f959008052c80240f9081d42f909000090290100911f0109eb80100054390080520900009029010091370140f9f70f00b4e95240b93f0500718b0f0054e92640f9290140f9290f00b4292140f93f0116ebc10e0054fa9640f99a0e00b4495340f9490e00b42ad141b95f690071eb0d0054e00316aa00000094800d00b4090843f9490d00b4298943b979008052e90c0035495340f929e540f9990080522a6d40394a0c00352a2d42390a0c00352aed5139ca0b0035e00316aa00000094600b0036b9008052495340f929e540f92aad5a39ca0a0035d9008052497b40f94afb40b94a0500712b0a00542b8540f8abffffb46bd541396bffff35000000946009003639008052e073805200000094e00800b4f60300aafa031f2ac99a40b95f03096b2a010054c94a40f929d97af8e93300f9e00316aae1830191000000945a070011f6ffff17f90080526d0e40f9ed0600b4c92240f9ca4a40b9cb3240f9cc4201917f0100f18b018b9aec031f2a9f010a6bca0500548e7d05536e596eb8ce25cc1ace0000363a0540f99a0000b44e1b40f9df010deb80000054296100918c050011f3ffff1739008052e98640f9e90300b42a6940b9293140f94a0500716b030054208540f8a0ffffb40b3440b97f11007141ffff5441c30091080040f9083941f900013fd6f900805200020034190180521f040071a1010054420b40f9620100b418008052bf0a007121010054e02b40f9210080520301805204008012e5031f2a0000009402000014796a00b9786600b96982019134fd9f88e02f40fde02b40f9f96b44a9f76343a9f55b42a9f35341a9fd7bc7a8ec0f17fc00000014",
+  "relocations": [
+   {
+    "offset": 32,
+    "kind": "aarch64_adrp",
+    "target": "mailbox",
+    "addend": 0
+   },
+   {
+    "offset": 36,
+    "kind": "aarch64_add_lo12",
+    "target": "mailbox",
+    "addend": 0
+   },
+   {
+    "offset": 168,
+    "kind": "aarch64_adrp",
+    "target": "main",
+    "addend": 8151520
+   },
+   {
+    "offset": 172,
+    "kind": "aarch64_add_lo12",
+    "target": "main",
+    "addend": 8151520
+   },
+   {
+    "offset": 188,
+    "kind": "aarch64_adrp",
+    "target": "main",
+    "addend": 125926448
+   },
+   {
+    "offset": 192,
+    "kind": "aarch64_add_lo12",
+    "target": "main",
+    "addend": 125926448
+   },
+   {
+    "offset": 272,
+    "kind": "aarch64_branch26",
+    "target": "main",
+    "addend": 11387952
+   },
+   {
+    "offset": 340,
+    "kind": "aarch64_branch26",
+    "target": "main",
+    "addend": 8185552
+   },
+   {
+    "offset": 404,
+    "kind": "aarch64_branch26",
+    "target": "main",
+    "addend": 14841088
+   },
+   {
+    "offset": 420,
+    "kind": "aarch64_branch26",
+    "target": "main",
+    "addend": 11298560
+   },
+   {
+    "offset": 468,
+    "kind": "aarch64_branch26",
+    "target": "main",
+    "addend": 46802976
+   },
+   {
+    "offset": 700,
+    "kind": "aarch64_branch26",
+    "target": "main",
+    "addend": 12021984
+   },
+   {
+    "offset": 756,
+    "kind": "aarch64_branch26",
+    "target": "main",
+    "addend": 8195908
+   }
+  ]
+ }
+}

@@ -21,7 +21,7 @@ Six pages, Map, Party, Items, Recipes, Quests and Bestiary, with their names at 
 - Icons for places and for what can be picked up. The story goal, quests, shops and services, and camps and travel are on at first; what can be picked up is off. The Filter button at the top right opens a short list with a switch for
   each kind (the story goal, quests, shops and services, camps and travel, chests, sparkly spots, gathering spots, pots with barrels and wardrobes, bookshelves) and how many the map has;
   a red tick marks the ones that are on, and the choice is remembered. What the hero already has is counted ("1/3") and shown in
-  grey; the list's last switch, Collected items, hides it instead. A tap beside the list closes it. A tap on an icon
+  grey; the switch under the kinds, Collected items, hides it instead. The list's two buttons, Default and All, set every kind at once; each can still be switched by itself. The list scrolls. A tap beside the list closes it. A tap on an icon
   points it out and opens a card with what is in it, each item with its own picture; a tap on the card, or on the icon
   again, closes it.
 - Story goal: the hint the game's own map screen gives ("Head for ..."), at the foot of the map, and the game's pink sign on the way out
@@ -59,7 +59,13 @@ Six pages, Map, Party, Items, Recipes, Quests and Bestiary, with their names at 
 - When he walks into another area, that area's picture. Pinch to zoom, drag to move.
 - Before a save is loaded the page is empty; on loading screens the last picture stays up.
 
-It only reads the game. Nothing is written to it or to your save.
+With its switches as they come, it only reads the game. Nothing is written to it or to your save.
+
+**Fast travel by touch** is the one thing that acts in the game, and it is off until switched on (the last line of the Filter list). A tap on a
+Zoom point of the world map then opens a card that says whether the hero can go there now, and why not if he cannot, with two
+buttons: "Open its map" and "Travel here". The game's own Zoom does the travelling, and its own rules are asked first: not in a battle, with a menu open, during a scene, where Zoom is
+forbidden, before he has learned it, or to a place he has not been to or that the story has closed.
+It needs frame generation to be off when the game starts; the card says so if its helper is not there.
 
 ## How it reads the game
 
@@ -106,6 +112,11 @@ It only reads the game. Nothing is written to it or to your save.
 - **Other areas' maps** (`dq11_browse.cpp`; `dq11_browse.inc`: numbers and ids). Which places were visited, which Zoom points can be
   used and how far the story is are save flags too. The game has not loaded those areas, so what is marked there goes by the
   part of the story each level's name gives, and by what was collected.
+- **Fast travel** (`native/helper/dq11_guest_helper.S`, `dualscreen/guest/`, `dq11_helper.cpp`) is a small helper inside the game, installed by the
+  runtime's load plan. It replaces the first instruction of the field controller's tick, runs that instruction itself, and does nothing else until the companion asks.
+  Asked, it makes the checks above with the game's own functions, on the game's own thread, and calls the function the game travels
+  with. A request the game did not take up within 1.5 seconds is given up, so nothing happens long after a tap. The load plan has the helper's own code, addresses in this
+  build and the one instruction it replaces. `build_helper_plan.py` makes it and checks each address against the player's own copy of the program; `helper_test.py` runs it in an emulator.
 - **The party** (`dq11_party.cpp`) is read once a second while its page is open (every five seconds otherwise), from the game instance's player object. The
   attributes are the totals the game keeps for its own menu, gear and seeds included. The eight tables of what each level takes are read from the player's own files; `dq11_party.inc` has numbers and ids only.
 - **The items** (`dq11_items.cpp`) are read once a second while their page is open, from the game instance's item manager: a bag for each
@@ -173,6 +184,8 @@ On the same device, 25 December 2026, in Cobblestone and Cobblestone Tor:
 - On the Battle page: the pep points were read
   from the running game once, not yet followed up to pepping up, nor was anyone seen pepped up. More than one companion, bosses, monsters called in during a fight, and fleeing were not seen.
 - Most quests: act 1 has few yet. The module was run on a computer with made-up progress, all 60 at each of their four stages.
+- Fast travel itself, on the device: the helper loads there and runs at every tick of the game, but no Zoom point was unlocked yet, so its checks and the
+  travelling were only run in an emulator, with the game's functions made up.
 - The world map and its Zoom points, on the device. Quests ready to hand in (state 9) were not seen yet.
 - The marks on a map the hero is not on are worked out, not seen: a few may belong to another step of the story.
 - The story goal past Heliodor. A way the story has closed for a while may be suggested; only Heliodor's front gate is known to be shut in act 1.

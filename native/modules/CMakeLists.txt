@@ -2419,6 +2419,8 @@ set(DQ11_MODULE_SOURCES
     dq11_goal.cpp
     dq11_goal.h
     dq11_goal.inc
+    dq11_helper.cpp
+    dq11_helper.h
     dq11_ink.cpp
     dq11_ink.h
     dq11_items.cpp
@@ -2454,8 +2456,8 @@ set(DQ11_MODULE_SOURCES
     dq11_ui.inc
     dq11_world.cpp
     dq11_world.h)
-set_source_files_properties(01006C300E9F0000.cpp dq11_battle.cpp dq11_bestiary.cpp dq11_browse.cpp dq11_font.cpp dq11_goal.cpp dq11_ink.cpp dq11_items.cpp dq11_live.cpp dq11_lz5.c dq11_pak.cpp dq11_party.cpp dq11_pickups.cpp dq11_quests.cpp dq11_recipes.cpp dq11_sprite.cpp dq11_tex.cpp dq11_ui.cpp dq11_world.cpp
-    dq11_battle_test.cpp dq11_bestiary_test.cpp dq11_browse_test.cpp dq11_goal_test.cpp dq11_items_test.cpp dq11_live_test.cpp dq11_lz5_test.cpp dq11_tex_test.cpp dq11_pak_test.cpp dq11_party_test.cpp dq11_pickups_test.cpp dq11_quests_test.cpp dq11_recipes_test.cpp dq11_sprite_test.cpp dq11_ui_test.cpp dq11_world_test.cpp
+set_source_files_properties(01006C300E9F0000.cpp dq11_battle.cpp dq11_bestiary.cpp dq11_browse.cpp dq11_font.cpp dq11_goal.cpp dq11_helper.cpp dq11_ink.cpp dq11_items.cpp dq11_live.cpp dq11_lz5.c dq11_pak.cpp dq11_party.cpp dq11_pickups.cpp dq11_quests.cpp dq11_recipes.cpp dq11_sprite.cpp dq11_tex.cpp dq11_ui.cpp dq11_world.cpp
+    dq11_battle_test.cpp dq11_bestiary_test.cpp dq11_browse_test.cpp dq11_goal_test.cpp dq11_helper_test.cpp dq11_items_test.cpp dq11_live_test.cpp dq11_lz5_test.cpp dq11_tex_test.cpp dq11_pak_test.cpp dq11_party_test.cpp dq11_pickups_test.cpp dq11_quests_test.cpp dq11_recipes_test.cpp dq11_sprite_test.cpp dq11_ui_test.cpp dq11_world_test.cpp
     PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Werror")
 dsmod_add_module(dsmod-dq11 EXCLUDE_FROM_ALL
     TITLE 01006C300E9F0000
@@ -2465,8 +2467,8 @@ dsmod_add_module(dsmod-dq11 EXCLUDE_FROM_ALL
 target_compile_options(dsmod-dq11 PRIVATE "-fdebug-prefix-map=$ENV{HOME}=~")
 if(BUILD_TESTING AND NOT ANDROID)
     # each part on made-up files and a made-up game in memory; no game data
-    set(DQ11_TEST_SOURCES dq11_battle.cpp dq11_bestiary.cpp dq11_browse.cpp dq11_font.cpp dq11_goal.cpp dq11_ink.cpp dq11_items.cpp dq11_live.cpp dq11_lz5.c dq11_pak.cpp dq11_party.cpp dq11_pickups.cpp dq11_quests.cpp dq11_recipes.cpp dq11_sprite.cpp dq11_tex.cpp dq11_ui.cpp dq11_world.cpp ${WONDER_ZSTD_SOURCES})
-    foreach(part battle bestiary browse goal items live lz5 tex pak party pickups quests recipes sprite ui world)
+    set(DQ11_TEST_SOURCES dq11_battle.cpp dq11_bestiary.cpp dq11_browse.cpp dq11_font.cpp dq11_goal.cpp dq11_helper.cpp dq11_ink.cpp dq11_items.cpp dq11_live.cpp dq11_lz5.c dq11_pak.cpp dq11_party.cpp dq11_pickups.cpp dq11_quests.cpp dq11_recipes.cpp dq11_sprite.cpp dq11_tex.cpp dq11_ui.cpp dq11_world.cpp ${WONDER_ZSTD_SOURCES})
+    foreach(part battle bestiary browse goal helper items live lz5 tex pak party pickups quests recipes sprite ui world)
         dsmod_add_test(dsmod-dq11-${part} KEEP_ASSERTS
             SOURCES dq11_${part}_test.cpp ${DQ11_TEST_SOURCES}
             INCLUDE_DIRECTORIES "${WONDER_ZSTD_LIB}" "${WONDER_ZSTD_LIB}/common")

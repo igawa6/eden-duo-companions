@@ -67,10 +67,15 @@ std::optional<Progress> ReadProgress(const MemRead& read, u64 main_base, std::ma
         index.zooms_data = zooms->data, index.zooms_count = int(zooms->flags.size());
     }
     Progress p;
-    p.rows.assign(std::size(kRows), false), p.zooms.assign(std::size(kZooms), false);
+    p.rows.assign(std::size(kRows), false), p.zooms.assign(std::size(kZooms), false), p.zoom_flags.assign(std::size(kZooms), 0);
     for (std::size_t i = 0; i < std::size(kRows); ++i) p.rows[i] = index.rows[i] >= 0 && Up(read, rows->flags[index.rows[i]]);
     for (std::size_t i = 0; i < std::size(kZooms); ++i)
-        for (const int at : index.zooms[i]) p.zooms[i] = p.zooms[i] || Up(read, zooms->flags[at]);
+        for (const int at : index.zooms[i]) {
+            const auto& f = zooms->flags[static_cast<std::size_t>(at)];
+            const auto value = TextOf(read, f, 2);
+            if (!Up(read, f) || (p.zooms[i] && value != U"1")) continue; // ("1": open now; another copy of the place may be up but closed)
+            p.zooms[i] = true, p.zoom_flags[i] = f.name | u64{static_cast<u32>(f.number)} << 32;
+        }
     for (const auto& f : story->flags)
         if ((p.story = ParseStory(TextOf(read, f, 16)))) break;
     return p;

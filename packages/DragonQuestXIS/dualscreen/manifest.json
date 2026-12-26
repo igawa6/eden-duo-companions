@@ -10,7 +10,8 @@
    "1719AABFA5EAE42B"
   ]
  },
- "_note": "Read-only. The maps, windows, icons, font and item names are read at run time from the player's own game files; none are shipped. GPL-3.0-or-later.",
+ "load_plan": "guest/<build>/load-plan.json",
+ "_note": "Reads the game; only fast travel, off until switched on, acts in it. The maps, windows, icons, font and item names are read at run time from the player's own game files; none are shipped. GPL-3.0-or-later.",
  "canvas_w": 1240,
  "canvas_h": 1080,
  "background": "#FF000000",
@@ -19,38 +20,24 @@
  "font_page_h": 1024,
  "nav": false,
  "flags": {
-  "dq.show_goal": 1,
-  "dq.show_quest": 1,
-  "dq.show_service": 1,
-  "dq.show_travel": 1,
-  "dq.show_chest": 0,
-  "dq.show_sparkle": 0,
-  "dq.show_gather": 0,
-  "dq.show_pot": 0,
-  "dq.show_book": 0,
+  "dq.icons": -1,
   "dq.hide_collected": 0,
   "dq.show_unvisited": 0,
   "dq.show_enemy_hp": 0,
   "dq.show_details": 0,
   "dq.show_unbeaten": 0,
-  "dq.show_pep": 0
+  "dq.show_pep": 0,
+  "dq.touch_travel": 0
  },
  "persist_flags": [
-  "dq.show_goal",
-  "dq.show_quest",
-  "dq.show_service",
-  "dq.show_travel",
-  "dq.show_chest",
-  "dq.show_sparkle",
-  "dq.show_gather",
-  "dq.show_pot",
-  "dq.show_book",
+  "dq.icons",
   "dq.hide_collected",
   "dq.show_unvisited",
   "dq.show_enemy_hp",
   "dq.show_details",
   "dq.show_unbeaten",
-  "dq.show_pep"
+  "dq.show_pep",
+  "dq.touch_travel"
  ],
  "actions": {
   "pin": {
@@ -119,6 +106,16 @@
    "kind": "module",
    "action": "area",
    "argument": "$payload"
+  },
+  "travel": {
+   "kind": "module",
+   "action": "travel",
+   "argument": 0
+  },
+  "zoom_map": {
+   "kind": "module",
+   "action": "zoom_map",
+   "argument": 0
   },
   "next": {
    "kind": "module",
@@ -275,45 +272,72 @@
    "kind": "flag",
    "flag": "dq.show_unvisited"
   },
-  "show_goal": {
+  "touch_travel": {
    "kind": "flag",
-   "flag": "dq.show_goal"
+   "flag": "dq.touch_travel"
   },
-  "show_quest": {
+  "icons_default": {
    "kind": "flag",
-   "flag": "dq.show_quest"
+   "flag": "dq.icons",
+   "value": -1
   },
-  "show_service": {
+  "icons_all": {
    "kind": "flag",
-   "flag": "dq.show_service"
+   "flag": "dq.icons",
+   "value": "$dq.icons_all"
   },
-  "show_travel": {
+  "switch_goal": {
    "kind": "flag",
-   "flag": "dq.show_travel"
+   "flag": "dq.icons",
+   "value": "$dq.icons_goal"
   },
-  "show_chest": {
+  "switch_quest": {
    "kind": "flag",
-   "flag": "dq.show_chest"
+   "flag": "dq.icons",
+   "value": "$dq.icons_quest"
   },
-  "show_sparkle": {
+  "switch_service": {
    "kind": "flag",
-   "flag": "dq.show_sparkle"
+   "flag": "dq.icons",
+   "value": "$dq.icons_service"
   },
-  "show_gather": {
+  "switch_travel": {
    "kind": "flag",
-   "flag": "dq.show_gather"
+   "flag": "dq.icons",
+   "value": "$dq.icons_travel"
   },
-  "show_pot": {
+  "switch_chest": {
    "kind": "flag",
-   "flag": "dq.show_pot"
+   "flag": "dq.icons",
+   "value": "$dq.icons_chest"
   },
-  "show_book": {
+  "switch_sparkle": {
    "kind": "flag",
-   "flag": "dq.show_book"
+   "flag": "dq.icons",
+   "value": "$dq.icons_sparkle"
   },
-  "collected": {
+  "switch_gather": {
+   "kind": "flag",
+   "flag": "dq.icons",
+   "value": "$dq.icons_gather"
+  },
+  "switch_pot": {
+   "kind": "flag",
+   "flag": "dq.icons",
+   "value": "$dq.icons_pot"
+  },
+  "switch_book": {
+   "kind": "flag",
+   "flag": "dq.icons",
+   "value": "$dq.icons_book"
+  },
+  "switch_collected": {
    "kind": "flag",
    "flag": "dq.hide_collected"
+  },
+  "switch_touch_travel": {
+   "kind": "flag",
+   "flag": "dq.touch_travel"
   }
  },
  "map": {
@@ -365,6 +389,20 @@
    "id": "map",
    "title": "map",
    "scrolls": [
+    {
+     "id": "dq.filter",
+     "rect": [
+      716,
+      248,
+      488,
+      706
+     ],
+     "content_h": 812,
+     "show_bind": "dq.filter_open",
+     "bar": "#FFD9B98C",
+     "bar_track": "#30FFFFFF",
+     "bar_w": 6
+    },
     {
      "id": "dq.maps",
      "rect": [
@@ -445,6 +483,23 @@
      "wrap_width": 900,
      "max_lines": 2,
      "need_bind": "dq.goal_on"
+    },
+    {
+     "type": "label",
+     "rect": [
+      28,
+      856,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "bind_text": "dq.goal",
+     "outline": "#FF000000",
+     "outline_px": 2,
+     "wrap_width": 530,
+     "max_lines": 4,
+     "need_bind": "dq.goal_beside"
     },
     {
      "type": "image",
@@ -1454,6 +1509,512 @@
      "haptic": "light"
     },
     {
+     "type": "rect",
+     "rect": [
+      307,
+      719,
+      626,
+      254
+     ],
+     "bg": "#FF1A0F10",
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.z_foot"
+    },
+    {
+     "type": "image",
+     "rect": [
+      300,
+      712,
+      640,
+      268
+     ],
+     "src": "module:ui/window",
+     "fill": "slice",
+     "slice": [
+      40,
+      40,
+      40,
+      40
+     ],
+     "need_bind": "dq.z_foot"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      300,
+      712,
+      640,
+      268
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.z_foot",
+     "on_tap": "close",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      330,
+      736,
+      48,
+      48
+     ],
+     "src_bind": "dq.z_src",
+     "need_bind": "dq.z_foot"
+    },
+    {
+     "type": "label",
+     "rect": [
+      392,
+      750,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.z_name",
+     "need_bind": "dq.z_foot",
+     "wrap_width": 510,
+     "max_lines": 1
+    },
+    {
+     "type": "image",
+     "rect": [
+      328,
+      788,
+      584,
+      20
+     ],
+     "src": "module:ui/line",
+     "need_bind": "dq.z_foot"
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      826,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.z_say",
+     "align": "center",
+     "need_bind": "dq.z_go_foot"
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      826,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "bind_text": "dq.z_say",
+     "align": "center",
+     "need_bind": "dq.z_no_foot"
+    },
+    {
+     "type": "image",
+     "rect": [
+      328,
+      876,
+      284,
+      76
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "need_bind": "dq.z_foot"
+    },
+    {
+     "type": "label",
+     "rect": [
+      470,
+      904,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "Open its map",
+     "align": "center",
+     "need_bind": "dq.z_foot"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      328,
+      876,
+      284,
+      76
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.z_foot",
+     "on_tap": "zoom_map",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      628,
+      876,
+      284,
+      76
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "need_bind": "dq.z_go_foot"
+    },
+    {
+     "type": "image",
+     "rect": [
+      628,
+      876,
+      284,
+      76
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "need_bind": "dq.z_no_foot",
+     "tint": "#60FFFFFF"
+    },
+    {
+     "type": "label",
+     "rect": [
+      770,
+      904,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "Travel here",
+     "align": "center",
+     "need_bind": "dq.z_go_foot"
+    },
+    {
+     "type": "label",
+     "rect": [
+      770,
+      904,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "text": "Travel here",
+     "align": "center",
+     "need_bind": "dq.z_no_foot"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      628,
+      876,
+      284,
+      76
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.z_go_foot",
+     "on_tap": "travel",
+     "haptic": "medium"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      628,
+      876,
+      284,
+      76
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.z_no_foot",
+     "on_tap": "travel"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      307,
+      95,
+      626,
+      254
+     ],
+     "bg": "#FF1A0F10",
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.z_top"
+    },
+    {
+     "type": "image",
+     "rect": [
+      300,
+      88,
+      640,
+      268
+     ],
+     "src": "module:ui/window",
+     "fill": "slice",
+     "slice": [
+      40,
+      40,
+      40,
+      40
+     ],
+     "need_bind": "dq.z_top"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      300,
+      88,
+      640,
+      268
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.z_top",
+     "on_tap": "close",
+     "input_block": true,
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      330,
+      112,
+      48,
+      48
+     ],
+     "src_bind": "dq.z_src",
+     "need_bind": "dq.z_top"
+    },
+    {
+     "type": "label",
+     "rect": [
+      392,
+      126,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.z_name",
+     "need_bind": "dq.z_top",
+     "wrap_width": 510,
+     "max_lines": 1
+    },
+    {
+     "type": "image",
+     "rect": [
+      328,
+      164,
+      584,
+      20
+     ],
+     "src": "module:ui/line",
+     "need_bind": "dq.z_top"
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      202,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "bind_text": "dq.z_say",
+     "align": "center",
+     "need_bind": "dq.z_go_top"
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      202,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "bind_text": "dq.z_say",
+     "align": "center",
+     "need_bind": "dq.z_no_top"
+    },
+    {
+     "type": "image",
+     "rect": [
+      328,
+      252,
+      284,
+      76
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "need_bind": "dq.z_top"
+    },
+    {
+     "type": "label",
+     "rect": [
+      470,
+      280,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "Open its map",
+     "align": "center",
+     "need_bind": "dq.z_top"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      328,
+      252,
+      284,
+      76
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.z_top",
+     "on_tap": "zoom_map",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      628,
+      252,
+      284,
+      76
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "need_bind": "dq.z_go_top"
+    },
+    {
+     "type": "image",
+     "rect": [
+      628,
+      252,
+      284,
+      76
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "need_bind": "dq.z_no_top",
+     "tint": "#60FFFFFF"
+    },
+    {
+     "type": "label",
+     "rect": [
+      770,
+      280,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "Travel here",
+     "align": "center",
+     "need_bind": "dq.z_go_top"
+    },
+    {
+     "type": "label",
+     "rect": [
+      770,
+      280,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "text": "Travel here",
+     "align": "center",
+     "need_bind": "dq.z_no_top"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      628,
+      252,
+      284,
+      76
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.z_go_top",
+     "on_tap": "travel",
+     "haptic": "medium"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      628,
+      252,
+      284,
+      76
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.z_no_top",
+     "on_tap": "travel"
+    },
+    {
      "type": "label",
      "rect": [
       620,
@@ -1468,6 +2029,22 @@
      "need_bind": "dq.nomap",
      "line_gap": 20,
      "_text": "No map for this place"
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      842,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "No fast travel points unlocked yet",
+     "align": "center",
+     "outline": "#FF000000",
+     "outline_px": 2,
+     "need_bind": "dq.no_zooms"
     },
     {
      "type": "label",
@@ -1680,7 +2257,7 @@
       707,
       95,
       506,
-      826
+      878
      ],
      "bg": "#FF1A0F10",
      "color": 0,
@@ -1693,7 +2270,7 @@
       700,
       88,
       520,
-      840
+      892
      ],
      "src": "module:ui/window",
      "fill": "slice",
@@ -1711,7 +2288,7 @@
       700,
       88,
       520,
-      840
+      892
      ],
      "bg": 0,
      "color": 0,
@@ -1747,1163 +2324,1604 @@
     {
      "type": "image",
      "rect": [
+      728,
+      168,
+      224,
+      64
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "need_bind": "dq.filter_open"
+    },
+    {
+     "type": "label",
+     "rect": [
+      820,
+      190,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "Default",
+     "align": "center",
+     "need_bind": "dq.on_default"
+    },
+    {
+     "type": "image",
+     "rect": [
+      892,
+      178,
+      44,
+      44
+     ],
+     "src": "module:ui/check",
+     "need_bind": "dq.on_default"
+    },
+    {
+     "type": "label",
+     "rect": [
+      840,
+      190,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "Default",
+     "align": "center",
+     "need_bind": "dq.off_default"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      728,
+      168,
+      224,
+      64
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.filter_open",
+     "on_tap": "icons_default",
+     "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      968,
+      168,
+      224,
+      64
+     ],
+     "src": "module:ui/frame",
+     "fill": "slice",
+     "slice": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "need_bind": "dq.filter_open"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1060,
+      190,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "All",
+     "align": "center",
+     "need_bind": "dq.on_all"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1132,
+      178,
+      44,
+      44
+     ],
+     "src": "module:ui/check",
+     "need_bind": "dq.on_all"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1080,
+      190,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFD9B98C",
+     "text": "All",
+     "align": "center",
+     "need_bind": "dq.off_all"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      968,
+      168,
+      224,
+      64
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.filter_open",
+     "on_tap": "icons_all",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      716,
+      248,
+      488,
+      706
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.filter_open",
+     "draggable": true
+    },
+    {
+     "type": "image",
+     "rect": [
       732,
-      174,
+      260,
       48,
       48
      ],
      "src": "module:ui/goal",
-     "need_bind": "dq.on_goal"
+     "need_bind": "dq.on_goal",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "label",
      "rect": [
       798,
-      188,
+      274,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFFFFFFF",
      "text": "Story goal",
-     "need_bind": "dq.on_goal"
-    },
-    {
-     "type": "label",
-     "rect": [
-      1124,
-      188,
-      0,
-      0
-     ],
-     "text_scale": 4,
-     "color": "#FFFFFFFF",
-     "bind_text": "dq.n_goal",
-     "align": "right",
-     "need_bind": "dq.on_goal"
+     "need_bind": "dq.on_goal",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
-      1140,
-      174,
+      1136,
+      260,
       48,
       48
      ],
      "src": "module:ui/check",
-     "need_bind": "dq.on_goal"
+     "need_bind": "dq.on_goal",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
       732,
-      174,
+      260,
       48,
       48
      ],
      "src": "module:ui/goal",
      "need_bind": "dq.off_goal",
+     "scroll": "dq.filter",
+     "repeat": 1,
      "tint": "#5AFFFFFF"
     },
     {
      "type": "label",
      "rect": [
       798,
-      188,
+      274,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFA08F86",
      "text": "Story goal",
-     "need_bind": "dq.off_goal"
-    },
-    {
-     "type": "label",
-     "rect": [
-      1124,
-      188,
-      0,
-      0
-     ],
-     "text_scale": 4,
-     "color": "#FFA08F86",
-     "bind_text": "dq.n_goal",
-     "align": "right",
-     "need_bind": "dq.off_goal"
+     "need_bind": "dq.off_goal",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
-      1140,
-      174,
+      1136,
+      260,
       48,
       48
      ],
      "src": "module:ui/check",
      "need_bind": "dq.off_goal",
+     "scroll": "dq.filter",
+     "repeat": 1,
      "tint": "#28FFFFFF"
     },
     {
      "type": "rect",
      "rect": [
-      700,
-      162,
-      520,
+      716,
+      248,
+      476,
       72
      ],
      "bg": 0,
      "color": 0,
      "frame": 0,
      "need_bind": "dq.filter_open",
-     "on_tap": "show_goal",
-     "haptic": "light"
+     "on_tap": "switch_goal",
+     "haptic": "light",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
       732,
-      246,
+      332,
       48,
       48
      ],
      "src": "module:ui/quest",
-     "need_bind": "dq.on_quest"
+     "need_bind": "dq.on_quest",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "label",
      "rect": [
       798,
-      260,
+      346,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFFFFFFF",
      "text": "Quests",
-     "need_bind": "dq.on_quest"
+     "need_bind": "dq.on_quest",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "label",
      "rect": [
       1124,
-      260,
+      346,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFFFFFFF",
-     "bind_text": "dq.n_quest",
      "align": "right",
-     "need_bind": "dq.on_quest"
+     "bind_text": "dq.n_quest",
+     "need_bind": "dq.on_quest",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
-      1140,
-      246,
+      1136,
+      332,
       48,
       48
      ],
      "src": "module:ui/check",
-     "need_bind": "dq.on_quest"
+     "need_bind": "dq.on_quest",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
       732,
-      246,
+      332,
       48,
       48
      ],
      "src": "module:ui/quest",
      "need_bind": "dq.off_quest",
+     "scroll": "dq.filter",
+     "repeat": 1,
      "tint": "#5AFFFFFF"
     },
     {
      "type": "label",
      "rect": [
       798,
-      260,
+      346,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFA08F86",
      "text": "Quests",
-     "need_bind": "dq.off_quest"
+     "need_bind": "dq.off_quest",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "label",
      "rect": [
       1124,
-      260,
+      346,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFA08F86",
-     "bind_text": "dq.n_quest",
      "align": "right",
-     "need_bind": "dq.off_quest"
+     "bind_text": "dq.n_quest",
+     "need_bind": "dq.off_quest",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
-      1140,
-      246,
+      1136,
+      332,
       48,
       48
      ],
      "src": "module:ui/check",
      "need_bind": "dq.off_quest",
+     "scroll": "dq.filter",
+     "repeat": 1,
      "tint": "#28FFFFFF"
     },
     {
      "type": "rect",
      "rect": [
-      700,
-      234,
-      520,
+      716,
+      320,
+      476,
       72
      ],
      "bg": 0,
      "color": 0,
      "frame": 0,
      "need_bind": "dq.filter_open",
-     "on_tap": "show_quest",
-     "haptic": "light"
+     "on_tap": "switch_quest",
+     "haptic": "light",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
       732,
-      318,
+      404,
       48,
       48
      ],
      "src": "module:ui/weapon",
-     "need_bind": "dq.on_service"
+     "need_bind": "dq.on_service",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "label",
      "rect": [
       798,
-      332,
+      418,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFFFFFFF",
      "text": "Shops and services",
-     "need_bind": "dq.on_service"
+     "need_bind": "dq.on_service",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "label",
      "rect": [
       1124,
-      332,
+      418,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFFFFFFF",
-     "bind_text": "dq.n_service",
      "align": "right",
-     "need_bind": "dq.on_service"
+     "bind_text": "dq.n_service",
+     "need_bind": "dq.on_service",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
-      1140,
-      318,
+      1136,
+      404,
       48,
       48
      ],
      "src": "module:ui/check",
-     "need_bind": "dq.on_service"
+     "need_bind": "dq.on_service",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
       732,
-      318,
+      404,
       48,
       48
      ],
      "src": "module:ui/weapon",
      "need_bind": "dq.off_service",
+     "scroll": "dq.filter",
+     "repeat": 1,
      "tint": "#5AFFFFFF"
     },
     {
      "type": "label",
      "rect": [
       798,
-      332,
+      418,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFA08F86",
      "text": "Shops and services",
-     "need_bind": "dq.off_service"
+     "need_bind": "dq.off_service",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "label",
      "rect": [
       1124,
-      332,
+      418,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFA08F86",
-     "bind_text": "dq.n_service",
      "align": "right",
-     "need_bind": "dq.off_service"
+     "bind_text": "dq.n_service",
+     "need_bind": "dq.off_service",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
-      1140,
-      318,
+      1136,
+      404,
       48,
       48
      ],
      "src": "module:ui/check",
      "need_bind": "dq.off_service",
+     "scroll": "dq.filter",
+     "repeat": 1,
      "tint": "#28FFFFFF"
     },
     {
      "type": "rect",
      "rect": [
-      700,
-      306,
-      520,
+      716,
+      392,
+      476,
       72
      ],
      "bg": 0,
      "color": 0,
      "frame": 0,
      "need_bind": "dq.filter_open",
-     "on_tap": "show_service",
-     "haptic": "light"
+     "on_tap": "switch_service",
+     "haptic": "light",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
       732,
-      390,
+      476,
       48,
       48
      ],
      "src": "module:ui/camp",
-     "need_bind": "dq.on_travel"
+     "need_bind": "dq.on_travel",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "label",
      "rect": [
       798,
-      404,
+      490,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFFFFFFF",
      "text": "Camps and travel",
-     "need_bind": "dq.on_travel"
+     "need_bind": "dq.on_travel",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "label",
      "rect": [
       1124,
-      404,
+      490,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFFFFFFF",
-     "bind_text": "dq.n_travel",
      "align": "right",
-     "need_bind": "dq.on_travel"
+     "bind_text": "dq.n_travel",
+     "need_bind": "dq.on_travel",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
-      1140,
-      390,
+      1136,
+      476,
       48,
       48
      ],
      "src": "module:ui/check",
-     "need_bind": "dq.on_travel"
+     "need_bind": "dq.on_travel",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
       732,
-      390,
+      476,
       48,
       48
      ],
      "src": "module:ui/camp",
      "need_bind": "dq.off_travel",
+     "scroll": "dq.filter",
+     "repeat": 1,
      "tint": "#5AFFFFFF"
     },
     {
      "type": "label",
      "rect": [
       798,
-      404,
+      490,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFA08F86",
      "text": "Camps and travel",
-     "need_bind": "dq.off_travel"
+     "need_bind": "dq.off_travel",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "label",
      "rect": [
       1124,
-      404,
+      490,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFA08F86",
-     "bind_text": "dq.n_travel",
      "align": "right",
-     "need_bind": "dq.off_travel"
+     "bind_text": "dq.n_travel",
+     "need_bind": "dq.off_travel",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
-      1140,
-      390,
+      1136,
+      476,
       48,
       48
      ],
      "src": "module:ui/check",
      "need_bind": "dq.off_travel",
+     "scroll": "dq.filter",
+     "repeat": 1,
      "tint": "#28FFFFFF"
     },
     {
      "type": "rect",
      "rect": [
-      700,
-      378,
-      520,
+      716,
+      464,
+      476,
       72
      ],
      "bg": 0,
      "color": 0,
      "frame": 0,
      "need_bind": "dq.filter_open",
-     "on_tap": "show_travel",
-     "haptic": "light"
+     "on_tap": "switch_travel",
+     "haptic": "light",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
       732,
-      462,
+      548,
       48,
       48
      ],
      "src": "module:ui/chest",
-     "need_bind": "dq.on_chest"
+     "need_bind": "dq.on_chest",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "label",
      "rect": [
       798,
-      476,
+      562,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFFFFFFF",
      "text": "Chests",
-     "need_bind": "dq.on_chest"
+     "need_bind": "dq.on_chest",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "label",
      "rect": [
       1124,
-      476,
+      562,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFFFFFFF",
-     "bind_text": "dq.n_chest",
      "align": "right",
-     "need_bind": "dq.on_chest"
+     "bind_text": "dq.n_chest",
+     "need_bind": "dq.on_chest",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
-      1140,
-      462,
+      1136,
+      548,
       48,
       48
      ],
      "src": "module:ui/check",
-     "need_bind": "dq.on_chest"
+     "need_bind": "dq.on_chest",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
       732,
-      462,
+      548,
       48,
       48
      ],
      "src": "module:ui/chest",
      "need_bind": "dq.off_chest",
+     "scroll": "dq.filter",
+     "repeat": 1,
      "tint": "#5AFFFFFF"
     },
     {
      "type": "label",
      "rect": [
       798,
-      476,
+      562,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFA08F86",
      "text": "Chests",
-     "need_bind": "dq.off_chest"
+     "need_bind": "dq.off_chest",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "label",
      "rect": [
       1124,
-      476,
+      562,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFA08F86",
-     "bind_text": "dq.n_chest",
      "align": "right",
-     "need_bind": "dq.off_chest"
+     "bind_text": "dq.n_chest",
+     "need_bind": "dq.off_chest",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
-      1140,
-      462,
+      1136,
+      548,
       48,
       48
      ],
      "src": "module:ui/check",
      "need_bind": "dq.off_chest",
+     "scroll": "dq.filter",
+     "repeat": 1,
      "tint": "#28FFFFFF"
     },
     {
      "type": "rect",
      "rect": [
-      700,
-      450,
-      520,
+      716,
+      536,
+      476,
       72
      ],
      "bg": 0,
      "color": 0,
      "frame": 0,
      "need_bind": "dq.filter_open",
-     "on_tap": "show_chest",
-     "haptic": "light"
+     "on_tap": "switch_chest",
+     "haptic": "light",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
       732,
-      534,
+      620,
       48,
       48
      ],
      "src": "module:ui/sparkle",
-     "need_bind": "dq.on_sparkle"
+     "need_bind": "dq.on_sparkle",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "label",
      "rect": [
       798,
-      548,
+      634,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFFFFFFF",
      "text": "Sparkly spots",
-     "need_bind": "dq.on_sparkle"
+     "need_bind": "dq.on_sparkle",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "label",
      "rect": [
       1124,
-      548,
+      634,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFFFFFFF",
-     "bind_text": "dq.n_sparkle",
      "align": "right",
-     "need_bind": "dq.on_sparkle"
+     "bind_text": "dq.n_sparkle",
+     "need_bind": "dq.on_sparkle",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
-      1140,
-      534,
+      1136,
+      620,
       48,
       48
      ],
      "src": "module:ui/check",
-     "need_bind": "dq.on_sparkle"
+     "need_bind": "dq.on_sparkle",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
       732,
-      534,
+      620,
       48,
       48
      ],
      "src": "module:ui/sparkle",
      "need_bind": "dq.off_sparkle",
+     "scroll": "dq.filter",
+     "repeat": 1,
      "tint": "#5AFFFFFF"
     },
     {
      "type": "label",
      "rect": [
       798,
-      548,
+      634,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFA08F86",
      "text": "Sparkly spots",
-     "need_bind": "dq.off_sparkle"
+     "need_bind": "dq.off_sparkle",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "label",
      "rect": [
       1124,
-      548,
+      634,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFA08F86",
-     "bind_text": "dq.n_sparkle",
      "align": "right",
-     "need_bind": "dq.off_sparkle"
+     "bind_text": "dq.n_sparkle",
+     "need_bind": "dq.off_sparkle",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
-      1140,
-      534,
+      1136,
+      620,
       48,
       48
      ],
      "src": "module:ui/check",
      "need_bind": "dq.off_sparkle",
+     "scroll": "dq.filter",
+     "repeat": 1,
      "tint": "#28FFFFFF"
     },
     {
      "type": "rect",
      "rect": [
-      700,
-      522,
-      520,
+      716,
+      608,
+      476,
       72
      ],
      "bg": 0,
      "color": 0,
      "frame": 0,
      "need_bind": "dq.filter_open",
-     "on_tap": "show_sparkle",
-     "haptic": "light"
+     "on_tap": "switch_sparkle",
+     "haptic": "light",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
       732,
-      606,
+      692,
       48,
       48
      ],
      "src": "module:ui/gather",
-     "need_bind": "dq.on_gather"
+     "need_bind": "dq.on_gather",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "label",
      "rect": [
       798,
-      620,
+      706,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFFFFFFF",
      "text": "Gathering spots",
-     "need_bind": "dq.on_gather"
+     "need_bind": "dq.on_gather",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "label",
      "rect": [
       1124,
-      620,
+      706,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFFFFFFF",
-     "bind_text": "dq.n_gather",
      "align": "right",
-     "need_bind": "dq.on_gather"
+     "bind_text": "dq.n_gather",
+     "need_bind": "dq.on_gather",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
-      1140,
-      606,
+      1136,
+      692,
       48,
       48
      ],
      "src": "module:ui/check",
-     "need_bind": "dq.on_gather"
+     "need_bind": "dq.on_gather",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
       732,
-      606,
+      692,
       48,
       48
      ],
      "src": "module:ui/gather",
      "need_bind": "dq.off_gather",
+     "scroll": "dq.filter",
+     "repeat": 1,
      "tint": "#5AFFFFFF"
     },
     {
      "type": "label",
      "rect": [
       798,
-      620,
+      706,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFA08F86",
      "text": "Gathering spots",
-     "need_bind": "dq.off_gather"
+     "need_bind": "dq.off_gather",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "label",
      "rect": [
       1124,
-      620,
+      706,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFA08F86",
-     "bind_text": "dq.n_gather",
      "align": "right",
-     "need_bind": "dq.off_gather"
+     "bind_text": "dq.n_gather",
+     "need_bind": "dq.off_gather",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
-      1140,
-      606,
+      1136,
+      692,
       48,
       48
      ],
      "src": "module:ui/check",
      "need_bind": "dq.off_gather",
+     "scroll": "dq.filter",
+     "repeat": 1,
      "tint": "#28FFFFFF"
     },
     {
      "type": "rect",
      "rect": [
-      700,
-      594,
-      520,
+      716,
+      680,
+      476,
       72
      ],
      "bg": 0,
      "color": 0,
      "frame": 0,
      "need_bind": "dq.filter_open",
-     "on_tap": "show_gather",
-     "haptic": "light"
+     "on_tap": "switch_gather",
+     "haptic": "light",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
       732,
-      678,
+      764,
       48,
       48
      ],
      "src": "module:ui/pot",
-     "need_bind": "dq.on_pot"
+     "need_bind": "dq.on_pot",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "label",
      "rect": [
       798,
-      692,
+      778,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFFFFFFF",
      "text": "Pots and wardrobes",
-     "need_bind": "dq.on_pot"
+     "need_bind": "dq.on_pot",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "label",
      "rect": [
       1124,
-      692,
+      778,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFFFFFFF",
-     "bind_text": "dq.n_pot",
      "align": "right",
-     "need_bind": "dq.on_pot"
+     "bind_text": "dq.n_pot",
+     "need_bind": "dq.on_pot",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
-      1140,
-      678,
+      1136,
+      764,
       48,
       48
      ],
      "src": "module:ui/check",
-     "need_bind": "dq.on_pot"
+     "need_bind": "dq.on_pot",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
       732,
-      678,
+      764,
       48,
       48
      ],
      "src": "module:ui/pot",
      "need_bind": "dq.off_pot",
+     "scroll": "dq.filter",
+     "repeat": 1,
      "tint": "#5AFFFFFF"
     },
     {
      "type": "label",
      "rect": [
       798,
-      692,
+      778,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFA08F86",
      "text": "Pots and wardrobes",
-     "need_bind": "dq.off_pot"
+     "need_bind": "dq.off_pot",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "label",
      "rect": [
       1124,
-      692,
+      778,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFA08F86",
-     "bind_text": "dq.n_pot",
      "align": "right",
-     "need_bind": "dq.off_pot"
+     "bind_text": "dq.n_pot",
+     "need_bind": "dq.off_pot",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
-      1140,
-      678,
+      1136,
+      764,
       48,
       48
      ],
      "src": "module:ui/check",
      "need_bind": "dq.off_pot",
+     "scroll": "dq.filter",
+     "repeat": 1,
      "tint": "#28FFFFFF"
     },
     {
      "type": "rect",
      "rect": [
-      700,
-      666,
-      520,
+      716,
+      752,
+      476,
       72
      ],
      "bg": 0,
      "color": 0,
      "frame": 0,
      "need_bind": "dq.filter_open",
-     "on_tap": "show_pot",
-     "haptic": "light"
+     "on_tap": "switch_pot",
+     "haptic": "light",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
       732,
-      750,
+      836,
       48,
       48
      ],
      "src": "module:ui/book",
-     "need_bind": "dq.on_book"
+     "need_bind": "dq.on_book",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "label",
      "rect": [
       798,
-      764,
+      850,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFFFFFFF",
      "text": "Bookshelves",
-     "need_bind": "dq.on_book"
+     "need_bind": "dq.on_book",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "label",
      "rect": [
       1124,
-      764,
+      850,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFFFFFFF",
-     "bind_text": "dq.n_book",
      "align": "right",
-     "need_bind": "dq.on_book"
+     "bind_text": "dq.n_book",
+     "need_bind": "dq.on_book",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
-      1140,
-      750,
+      1136,
+      836,
       48,
       48
      ],
      "src": "module:ui/check",
-     "need_bind": "dq.on_book"
+     "need_bind": "dq.on_book",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
       732,
-      750,
+      836,
       48,
       48
      ],
      "src": "module:ui/book",
      "need_bind": "dq.off_book",
+     "scroll": "dq.filter",
+     "repeat": 1,
      "tint": "#5AFFFFFF"
     },
     {
      "type": "label",
      "rect": [
       798,
-      764,
+      850,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFA08F86",
      "text": "Bookshelves",
-     "need_bind": "dq.off_book"
+     "need_bind": "dq.off_book",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "label",
      "rect": [
       1124,
-      764,
+      850,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFA08F86",
-     "bind_text": "dq.n_book",
      "align": "right",
-     "need_bind": "dq.off_book"
+     "bind_text": "dq.n_book",
+     "need_bind": "dq.off_book",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
-      1140,
-      750,
+      1136,
+      836,
       48,
       48
      ],
      "src": "module:ui/check",
      "need_bind": "dq.off_book",
+     "scroll": "dq.filter",
+     "repeat": 1,
      "tint": "#28FFFFFF"
     },
     {
      "type": "rect",
      "rect": [
-      700,
-      738,
-      520,
+      716,
+      824,
+      476,
       72
      ],
      "bg": 0,
      "color": 0,
      "frame": 0,
      "need_bind": "dq.filter_open",
-     "on_tap": "show_book",
-     "haptic": "light"
+     "on_tap": "switch_book",
+     "haptic": "light",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
       728,
-      810,
+      896,
       464,
       20
      ],
      "src": "module:ui/line",
-     "need_bind": "dq.filter_open"
+     "need_bind": "dq.filter_open",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
       732,
-      842,
+      928,
       48,
       48
      ],
      "src": "module:ui/grey-chest",
-     "need_bind": "dq.on_collected"
+     "need_bind": "dq.on_collected",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "label",
      "rect": [
       798,
-      856,
+      942,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFFFFFFF",
      "text": "Collected items",
-     "need_bind": "dq.on_collected"
+     "need_bind": "dq.on_collected",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "label",
      "rect": [
       1124,
-      856,
+      942,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFFFFFFF",
-     "text": "grey",
      "align": "right",
-     "need_bind": "dq.on_collected"
+     "text": "grey",
+     "need_bind": "dq.on_collected",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
-      1140,
-      842,
+      1136,
+      928,
       48,
       48
      ],
      "src": "module:ui/check",
-     "need_bind": "dq.on_collected"
+     "need_bind": "dq.on_collected",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
       732,
-      842,
+      928,
       48,
       48
      ],
      "src": "module:ui/grey-chest",
      "need_bind": "dq.off_collected",
+     "scroll": "dq.filter",
+     "repeat": 1,
      "tint": "#5AFFFFFF"
     },
     {
      "type": "label",
      "rect": [
       798,
-      856,
+      942,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFA08F86",
      "text": "Collected items",
-     "need_bind": "dq.off_collected"
+     "need_bind": "dq.off_collected",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "label",
      "rect": [
       1124,
-      856,
+      942,
       0,
       0
      ],
      "text_scale": 4,
      "color": "#FFA08F86",
-     "text": "hidden",
      "align": "right",
-     "need_bind": "dq.off_collected"
+     "text": "hidden",
+     "need_bind": "dq.off_collected",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "image",
      "rect": [
-      1140,
-      842,
+      1136,
+      928,
       48,
       48
      ],
      "src": "module:ui/check",
      "need_bind": "dq.off_collected",
+     "scroll": "dq.filter",
+     "repeat": 1,
      "tint": "#28FFFFFF"
     },
     {
      "type": "rect",
      "rect": [
-      700,
-      830,
-      520,
+      716,
+      916,
+      476,
       72
      ],
      "bg": 0,
      "color": 0,
      "frame": 0,
      "need_bind": "dq.filter_open",
-     "on_tap": "collected",
-     "haptic": "light"
+     "on_tap": "switch_collected",
+     "haptic": "light",
+     "scroll": "dq.filter",
+     "repeat": 1
+    },
+    {
+     "type": "image",
+     "rect": [
+      732,
+      1000,
+      48,
+      48
+     ],
+     "src": "module:ui/zoom",
+     "need_bind": "dq.on_touch_travel",
+     "scroll": "dq.filter",
+     "repeat": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      798,
+      1014,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "text": "Fast travel by touch",
+     "need_bind": "dq.on_touch_travel",
+     "scroll": "dq.filter",
+     "repeat": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      1124,
+      1014,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFFFFF",
+     "align": "right",
+     "text": "on",
+     "need_bind": "dq.on_touch_travel",
+     "scroll": "dq.filter",
+     "repeat": 1
+    },
+    {
+     "type": "image",
+     "rect": [
+      1136,
+      1000,
+      48,
+      48
+     ],
+     "src": "module:ui/check",
+     "need_bind": "dq.on_touch_travel",
+     "scroll": "dq.filter",
+     "repeat": 1
+    },
+    {
+     "type": "image",
+     "rect": [
+      732,
+      1000,
+      48,
+      48
+     ],
+     "src": "module:ui/zoom",
+     "need_bind": "dq.off_touch_travel",
+     "scroll": "dq.filter",
+     "repeat": 1,
+     "tint": "#5AFFFFFF"
+    },
+    {
+     "type": "label",
+     "rect": [
+      798,
+      1014,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "text": "Fast travel by touch",
+     "need_bind": "dq.off_touch_travel",
+     "scroll": "dq.filter",
+     "repeat": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      1124,
+      1014,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFA08F86",
+     "align": "right",
+     "text": "off",
+     "need_bind": "dq.off_touch_travel",
+     "scroll": "dq.filter",
+     "repeat": 1
+    },
+    {
+     "type": "image",
+     "rect": [
+      1136,
+      1000,
+      48,
+      48
+     ],
+     "src": "module:ui/check",
+     "need_bind": "dq.off_touch_travel",
+     "scroll": "dq.filter",
+     "repeat": 1,
+     "tint": "#28FFFFFF"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      716,
+      988,
+      476,
+      72
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.filter_open",
+     "on_tap": "switch_touch_travel",
+     "haptic": "light",
+     "scroll": "dq.filter",
+     "repeat": 1
     },
     {
      "type": "rect",
@@ -2989,6 +4007,20 @@
      ],
      "src": "module:ui/line",
      "need_bind": "dq.maps_open"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      608,
+      166,
+      584,
+      696
+     ],
+     "bg": 0,
+     "color": 0,
+     "frame": 0,
+     "need_bind": "dq.maps_long",
+     "draggable": true
     },
     {
      "type": "image",

@@ -65,6 +65,7 @@ struct Progress {
     std::optional<Story> story;
     std::vector<bool> rows;  ///< per kRows: visited
     std::vector<bool> zooms; ///< per kZooms: can be used
+    std::vector<u64> zoom_flags; ///< per kZooms: the name (FName) of the flag that says so, 0: none
 };
 /// Where the flags are in the game's lists, worked out once per list.
 struct ProgressIndex {

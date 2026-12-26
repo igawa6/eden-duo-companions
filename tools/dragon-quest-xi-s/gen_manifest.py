@@ -38,7 +38,6 @@ MAX_AREAS = 128  # at least the areas and headings of dq11_browse.inc
 KINDS = [("goal", "Story goal", "goal"), ("quest", "Quests", "quest"), ("service", "Shops and services", "weapon"), ("travel", "Camps and travel", "camp"), ("chest", "Chests", "chest"),
          ("sparkle", "Sparkly spots", "sparkle"), ("gather", "Gathering spots", "gather"), ("pot", "Pots and wardrobes", "pot"),
          ("book", "Bookshelves", "book")]
-ON_AT_FIRST = ("goal", "quest", "service", "travel")  # what the game's own map shows; what can be picked up is for the player to ask for
 
 
 def label(x, y, scale, colour, **kw):
@@ -96,6 +95,24 @@ def window(rect, gate=None):
 
 def tap(rect, action, gate=None, **kw):
     return {"type": "rect", "rect": rect, "bg": 0, "color": 0, "frame": 0, **({"need_bind": gate} if gate else {}), "on_tap": action, **kw}
+
+
+def swipe(view, gate):
+    """Lets a drag reach the list at `view` over a window's input_block, which would keep it: the runtime asks the topmost of the two.
+    It has nothing to carry (no payload), so nothing is dragged, and a tap goes past it. Gated: only while the list has more than fits."""
+    return {"type": "rect", "rect": view, "bg": 0, "color": 0, "frame": 0, "need_bind": gate, "draggable": True}
+
+
+def check_scrolls(page):
+    """What the runtime leaves out without a word: a widget only moves with its list as a repeated one, and a drag only gets to a list
+    if no input_block lies over it."""
+    for i, w in enumerate(page["widgets"]):
+        assert "scroll" not in w or "repeat" in w, w
+    for region in page.get("scrolls", []):
+        x, y, w, h = region["rect"]
+        over = [i for i, b in enumerate(page["widgets"]) if b.get("input_block") and b.get("need_bind") == region.get("show_bind")
+                and b["rect"][0] < x + w and x < b["rect"][0] + b["rect"][2] and b["rect"][1] < y + h and y < b["rect"][1] + b["rect"][3]]
+        assert not over or any(b.get("draggable") and b["rect"] == region["rect"] for b in page["widgets"][max(over) + 1:]), region
 
 
 def button(rect, name, icon, action, lit, opened):
@@ -277,6 +294,8 @@ def main():
                "filter": {"kind": "module", "action": "filter", "argument": 0},
                "maps": {"kind": "module", "action": "maps", "argument": 0},
                "area": {"kind": "module", "action": "area", "argument": "$payload"},
+               "travel": {"kind": "module", "action": "travel", "argument": 0},
+               "zoom_map": {"kind": "module", "action": "zoom_map", "argument": 0},
                "next": {"kind": "module", "action": "step", "argument": 1},
                "last": {"kind": "module", "action": "step", "argument": -1},
                "member": {"kind": "module", "action": "member", "argument": "$payload"},
@@ -293,7 +312,9 @@ def main():
                "details": {"kind": "flag", "flag": "dq.show_details"}, "pep": {"kind": "flag", "flag": "dq.show_pep"}, "options": {"kind": "module", "action": "options", "argument": 0},
                "giver": {"kind": "module", "action": "giver", "argument": 0},  # (then the module's dq.to_map opens the map's page)
                "back": {"kind": "module", "action": "back", "argument": 0},
-               "unvisited": {"kind": "flag", "flag": "dq.show_unvisited"}}
+               "unvisited": {"kind": "flag", "flag": "dq.show_unvisited"},
+               "touch_travel": {"kind": "flag", "flag": "dq.touch_travel"},
+               "icons_default": {"kind": "flag", "flag": "dq.icons", "value": -1}, "icons_all": {"kind": "flag", "flag": "dq.icons", "value": "$dq.icons_all"}}
     widgets = [{"type": "map", "id": "dq_map", "rect": MAP, "area": "dq", "area_label": False, "bg": BLACK,
                 "pan_zoom": True, "min_zoom": 1, "max_zoom": 6, "image_bind": "map.src",
                 "marker_x_bind": "map.me_x", "marker_y_bind": "map.me_y", "marker_src": "module:ui/hero",
@@ -304,50 +325,64 @@ def main():
                      need_bind="!dq.card_top"),
                # the story's hint, in the game's words, at the foot of the map (dq.goal_on: switched on, and no card open)
                label(28, FOOT - 72, 4, TAN, bind_text="dq.goal", outline=BLACK, outline_px=2, wrap_width=900, max_lines=2,
-                     need_bind="dq.goal_on")]
-    # The map's own icons are off until asked for: "Filter" opens a short list with a switch per kind, a red tick (the game's) on
-    # those that are on. A tap anywhere else closes the list.
+                     need_bind="dq.goal_on"),
+               label(28, FOOT - 136, 4, TAN, bind_text="dq.goal", outline=BLACK, outline_px=2, wrap_width=530, max_lines=4,
+                     need_bind="dq.goal_beside")]
+    # "Filter" opens a list with a switch per kind of icon, a red tick (the game's) on those that are on. "Default" and "All" set every
+    # icon at once; the ticked one is what is on now, neither while the choice is the player's own. A tap anywhere else closes the list.
     PW, ROW, HEAD = 520, 72, 74
-    PX, PY, PH = W - 20 - PW, 88, HEAD + (len(KINDS) + 1) * ROW + 46
+    PX, PY, PH = W - 20 - PW, 88, FOOT - 88 - 12
     OPEN = "dq.filter_open"
     panel = [tap(MAP, "filter", OPEN, input_block=True), *window([PX, PY, PW, PH], OPEN),
              {"type": "rect", "rect": [PX, PY, PW, PH], "bg": 0, "color": 0, "frame": 0, "need_bind": OPEN, "input_block": True},
              label(PX + PW // 2, PY + 28, 4, TAN, text="Filter", align="center", need_bind=OPEN),
              ui("line", [PX + 28, PY + 54, PW - 56, 20], need_bind=OPEN)]
-    for i, (key, name, icon) in enumerate(KINDS):
-        y, flag = PY + HEAD + i * ROW, f"dq.show_{key}"
-        actions[f"show_{key}"] = {"kind": "flag", "flag": flag}
+    BW, BH = (PW - 56 - 16) // 2, 64
+    for i, (key, name) in enumerate((("default", "Default"), ("all", "All"))):
+        x, y = PX + 28 + i * (BW + 16), PY + HEAD + 6
+        panel += [ui("frame", [x, y, BW, BH], fill="slice", slice=[28, 28, 28, 28], need_bind=OPEN),
+                  label(x + BW // 2 - 20, y + 22, 4, WHITE, text=name, align="center", need_bind=f"dq.on_{key}"),
+                  ui("check", [x + BW - 60, y + 10, 44, 44], need_bind=f"dq.on_{key}"),
+                  label(x + BW // 2, y + 22, 4, TAN, text=name, align="center", need_bind=f"dq.off_{key}"),
+                  tap([x, y, BW, BH], f"icons_{key}", OPEN, haptic="light")]
+    top = PY + HEAD + BH + 22
+    view = [PX + 16, top, PW - 32, PY + PH - 26 - top]
+    # one line each: the icon, the switch, the word at its end (or the module's count), and what a tap does
+    lines = [(icon, name, key, (None, None), {"kind": "flag", "flag": "dq.icons", "value": f"$dq.icons_{key}"}) for key, name, icon in KINDS]
+    lines += [None, ("grey-chest", "Collected items", "collected", ("grey", "hidden"), {"kind": "flag", "flag": "dq.hide_collected"}),
+              ("zoom", "Fast travel by touch", "touch_travel", ("on", "off"), actions["touch_travel"])]
+    panel.append(swipe(view, OPEN))
+    y, row = top, {"scroll": "dq.filter", "repeat": 1}
+    for line in lines:
+        if line is None:
+            panel.append(ui("line", [PX + 28, y, PW - 56, 20], need_bind=OPEN, **row))
+            y += 20
+            continue
+        icon, name, key, ends, action = line
+        actions[f"switch_{key}"] = action
         for on, gate in ((True, f"dq.on_{key}"), (False, f"dq.off_{key}")):  # (the module's: the list open, and the switch)
-            colour, faint = (WHITE, {}) if on else (DIM, {"tint": FAINT})
-            panel += [ui(icon, [PX + 32, y + 12, 48, 48], need_bind=gate, **faint),
-                      label(PX + 98, y + 26, 4, colour, text=name, need_bind=gate),
-                      label(PX + PW - 96, y + 26, 4, colour, bind_text=f"dq.n_{key}", align="right", need_bind=gate),
-                      ui("check", [PX + PW - 80, y + 12, 48, 48], need_bind=gate, **({} if on else {"tint": "#28FFFFFF"}))]
-        panel.append(tap([PX, y, PW, ROW], f"show_{key}", OPEN, haptic="light"))
-    # what the hero already has: in grey, or not at all
-    y = PY + HEAD + len(KINDS) * ROW + 20
-    actions["collected"] = {"kind": "flag", "flag": "dq.hide_collected"}
-    panel.append(ui("line", [PX + 28, y - 20, PW - 56, 20], need_bind=OPEN))
-    for on, gate in ((True, "dq.on_collected"), (False, "dq.off_collected")):
-        colour = WHITE if on else DIM
-        panel += [ui("grey-chest", [PX + 32, y + 12, 48, 48], need_bind=gate, **({} if on else {"tint": FAINT})),
-                  label(PX + 98, y + 26, 4, colour, text="Collected items", need_bind=gate),
-                  label(PX + PW - 96, y + 26, 4, colour, text="grey" if on else "hidden", align="right", need_bind=gate),
-                  ui("check", [PX + PW - 80, y + 12, 48, 48], need_bind=gate, **({} if on else {"tint": "#28FFFFFF"}))]
-    panel.append(tap([PX, y, PW, ROW], "collected", OPEN, haptic="light"))
+            colour, more = WHITE if on else DIM, {"need_bind": gate, **row}
+            panel += [ui(icon, [PX + 32, y + 12, 48, 48], **more, **({} if on else {"tint": FAINT})),
+                      label(PX + 98, y + 26, 4, colour, text=name, **more),
+                      *([] if key == "goal" else [label(PX + PW - 96, y + 26, 4, colour, align="right", **({"text": ends[not on]} if ends[0] else {"bind_text": f"dq.n_{key}"}), **more)]),
+                      ui("check", [PX + PW - 84, y + 12, 48, 48], **more, **({} if on else {"tint": "#28FFFFFF"}))]
+        panel.append(tap([PX + 16, y, PW - 44, ROW], f"switch_{key}", OPEN, haptic="light", **row))
+        y += ROW
+    filter_scroll = {"id": "dq.filter", "rect": view, "content_h": y - top, "show_bind": OPEN, "bar": "#FFD9B98C", "bar_track": "#30FFFFFF", "bar_w": 6}
     # Any area's map: "Places" opens the list of the places he has been to, in the game's order of kinds. While another
     # map is shown, its title has the way back (the hero's arrow) and the area's other floors under it.
     MW, MH, MR = 640, FOOT - 88 - 12, 60
     MX, MY, SHOW = W - 20 - MW, 88, "dq.maps_open"
     view = [MX + 28, MY + 78, MW - 56, MH - 78 - 118]
-    scrolls = [{"id": "dq.maps", "rect": view, "count_bind": "dq.m_count", "row_h": MR, "show_bind": SHOW, "bar": "#FFD9B98C",
+    scrolls = [filter_scroll, {"id": "dq.maps", "rect": view, "count_bind": "dq.m_count", "row_h": MR, "show_bind": SHOW, "bar": "#FFD9B98C",
                 "bar_track": "#30FFFFFF", "bar_w": 6}]
+    assert view[3] // MR == 11  # the module's dq.maps_long
     each = {"repeat": MAX_AREAS, "repeat_bind": "dq.m_count", "repeat_dy": MR, "scroll": "dq.maps", "need_bind": SHOW}
     x, y = view[0], view[1]
     panel += [tap(MAP, "maps", SHOW, input_block=True), *window([MX, MY, MW, MH], SHOW),
               {"type": "rect", "rect": [MX, MY, MW, MH], "bg": 0, "color": 0, "frame": 0, "need_bind": SHOW, "input_block": True},
               label(MX + MW // 2, MY + 28, 4, TAN, text="Places", align="center", need_bind=SHOW),
-              ui("line", [MX + 28, MY + 54, MW - 56, 20], need_bind=SHOW),
+              ui("line", [MX + 28, MY + 54, MW - 56, 20], need_bind=SHOW), swipe(view, "dq.maps_long"),
               {"type": "image", "rect": [x + 8, y + 6, 48, 48], "src_bind": "dq.m{i}.src", **each},
               label(x + 8, y + 22, 3, TAN, bind_text="dq.m{i}.head", **each),
               label(x + 74, y + 18, 4, WHITE, bind_text="dq.m{i}.name", wrap_width=view[2] - 74 - 114, max_lines=1, **each),
@@ -381,8 +416,30 @@ def main():
                             label(cx + 110, y + 24, 4, WHITE, bind_text=f"dq.card{r}.name", need_bind=gate, wrap_width=CW - 150 if n == 1 else CW - 210, max_lines=2 if n == 1 else 1),
                             label(cx + CW - 36, y + 24, 4, WHITE, bind_text=f"dq.card{r}.amount", align="right", need_bind=gate)]
             widgets.append(tap([cx, cy, CW, ch], "close", gate, input_block=True, haptic="light"))
+    # A Zoom point's card, with fast travel switched on: whether the hero can go there now, and two buttons. The one that travels is
+    # only there to press while the game says yes.
+    ZW, ZH, HALF = 640, 268, 640 // 2 - 28 - 8
+    zx = (W - ZW) // 2
+    for at, zy in (("foot", FOOT - ZH - 12), ("top", 88)):
+        gate, go, no, by = f"dq.z_{at}", f"dq.z_go_{at}", f"dq.z_no_{at}", zy + ZH - 28 - 76
+        left, right = [zx + 28, by, HALF, 76], [zx + 28 + HALF + 16, by, HALF, 76]
+        widgets += [*window([zx, zy, ZW, ZH], gate), tap([zx, zy, ZW, ZH], "close", gate, input_block=True, haptic="light"),
+                    {"type": "image", "rect": [zx + 30, zy + 24, 48, 48], "src_bind": "dq.z_src", "need_bind": gate},
+                    label(zx + 92, zy + 38, 4, WHITE, bind_text="dq.z_name", need_bind=gate, wrap_width=ZW - 130, max_lines=1),
+                    ui("line", [zx + 28, zy + 76, ZW - 56, 20], need_bind=gate),
+                    label(zx + ZW // 2, zy + 114, 4, WHITE, bind_text="dq.z_say", align="center", need_bind=go),
+                    label(zx + ZW // 2, zy + 114, 4, TAN, bind_text="dq.z_say", align="center", need_bind=no),
+                    ui("frame", left, fill="slice", slice=[28, 28, 28, 28], need_bind=gate),
+                    label(left[0] + HALF // 2, by + 28, 4, WHITE, text="Open its map", align="center", need_bind=gate),
+                    tap(left, "zoom_map", gate, haptic="light"),
+                    ui("frame", right, fill="slice", slice=[28, 28, 28, 28], need_bind=go),
+                    ui("frame", right, fill="slice", slice=[28, 28, 28, 28], need_bind=no, tint="#60FFFFFF"),
+                    label(right[0] + HALF // 2, by + 28, 4, WHITE, text="Travel here", align="center", need_bind=go),
+                    label(right[0] + HALF // 2, by + 28, 4, DIM, text="Travel here", align="center", need_bind=no),
+                    tap(right, "travel", go, haptic="medium"), tap(right, "travel", no)]
     widgets += [
         label(MAP[0] + MAP[2] // 2, FOOT // 2 - 12, 5, DIM, text="No map for this place", align="center", need_bind="dq.nomap"),
+        label(MAP[0] + MAP[2] // 2, FOOT - 150, 4, WHITE, text="No fast travel points unlocked yet", align="center", outline=BLACK, outline_px=2, need_bind="dq.no_zooms"),
         label(W // 2, FOOT // 2 - 12, 4, DIM, text="Load a save to see the map", align="center", need_bind="dq.wait"),
         label(MAP[0] + MAP[2] // 2, 900, 4, "#FFFF8080", align="center", wrap_width=1000, max_lines=3, need_bind="module_error",
               bind_text="module_error_message")]
@@ -549,16 +606,19 @@ def main():
     markers = [{"group": "pin", "count": MAX_PINS, "x": "dq.pin{i}.x", "y": "dq.pin{i}.y", "icon_src_bind": "dq.pin{i}.src", "size": 44},
                {"group": "goal", "count": 1, "x": "dq.goal{i}.x", "y": "dq.goal{i}.y", "icon_src_bind": "dq.goal{i}.src", "size": 64},
                {"group": "sel", "count": 1, "x": "dq.sel{i}.x", "y": "dq.sel{i}.y", "icon_src_bind": "dq.sel{i}.src", "size": 160}]
-    flags = [f"dq.show_{k}" for k, _, _ in KINDS] + ["dq.hide_collected", "dq.show_unvisited", "dq.show_enemy_hp", "dq.show_details", "dq.show_unbeaten", "dq.show_pep"]
+    # (dq.icons: the module's Icons(); below zero, the default)
+    flags = ["dq.icons", "dq.hide_collected", "dq.show_unvisited", "dq.show_enemy_hp", "dq.show_details", "dq.show_unbeaten", "dq.show_pep",
+             "dq.touch_travel"]
     manifest = {
         "format": 1, "title_id": "01006C300E9F0000", "name": "DRAGON QUEST XI S map",  # (the runtime keeps the switches under this name)
         "min_runtime": 22,
         "requires_module": True, "module": {"abi": 1, "build_ids": ["1719AABFA5EAE42B"]},
-        "_note": "Read-only. The maps, windows, icons, font and item names are read at run time from the player's own game files; none "
+        "load_plan": "guest/<build>/load-plan.json",
+        "_note": "Reads the game; only fast travel, off until switched on, acts in it. The maps, windows, icons, font and item names are read at run time from the player's own game files; none "
                  "are shipped. GPL-3.0-or-later.",
         "canvas_w": W, "canvas_h": H, "background": BLACK, "font": "file:font.txt", "font_atlas": "module:font/{p}",
         "font_page_h": 1024, "nav": False,
-        "flags": {f: int(f in [f"dq.show_{k}" for k in ON_AT_FIRST]) for f in flags}, "persist_flags": flags, "actions": actions,
+        "flags": {f: -1 if f == "dq.icons" else 0 for f in flags}, "persist_flags": flags, "actions": actions,
         "map": {"style": {"background": BLACK},
                 "areas": {"dq": {"min": [0, 0], "max": [1000, 1000], "image": "file:img/blank.png", "dynamic_markers": markers}}},
         "pages": [{"id": "map", "title": "map", "scrolls": scrolls, "widgets": widgets},
@@ -572,6 +632,7 @@ def main():
                        for key, _ in [*PAGES, FIGHT]]}
     names = {}
     for page in manifest["pages"]:
+        check_scrolls(page)
         sharpen(page["widgets"], names)
     files = {OUT: json.dumps(manifest, indent=1, ensure_ascii=False) + "\n",
              SIZES: "// Generated by tools/dragon-quest-xi-s/gen_manifest.py. The module's texts that a page shows at another size than 4 (numbers\n"

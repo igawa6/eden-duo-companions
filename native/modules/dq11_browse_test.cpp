@@ -60,7 +60,7 @@ void Tables() {
     for (const char* name : {"zoom", "anchor", "arrow", "village", "hero"}) assert(FindUi(name) >= 0);
 }
 
-Progress Start() { return {ParseStory(U"/A010/\u226A050"), std::vector<bool>(std::size(kRows), false), std::vector<bool>(std::size(kZooms), false)}; }
+Progress Start() { return {ParseStory(U"/A010/\u226A050"), std::vector<bool>(std::size(kRows), false), std::vector<bool>(std::size(kZooms), false), std::vector<u64>(std::size(kZooms), 0)}; }
 
 void Lists() {
     auto p = Start();
@@ -191,6 +191,9 @@ void Read() {
         assert(p && p->story && p->story->Key() == 10050 && p->rows[Row("M01_1F_01")] && !p->rows[Row("M01_1F_02")]);
         assert(std::count(p->rows.begin(), p->rows.end(), true) == 1 && std::count(p->zooms.begin(), p->zooms.end(), true) == 1);
         assert(kAreas[kZooms[std::find(p->zooms.begin(), p->zooms.end(), true) - p->zooms.begin()].area].id == std::string("M01"));
+        // the flag that is up gives the name to ask the helper about ("Rura0008_H", the second of its group), none for the others
+        assert(p->zoom_flags.size() == p->zooms.size());
+        for (std::size_t i = 0; i < p->zooms.size(); ++i) assert((p->zoom_flags[i] != 0) == p->zooms[i] && (!p->zooms[i] || p->zoom_flags[i] == 4));
     }
     const auto put = [&](const char* open, const char32_t* state, const char32_t* valid) {
         const u64 quests = group(6, {{std::string("/Quest/Progress_") + open, state}, {std::string("/Quest/IsValid_") + open, valid}, {"/Quest/Progress_Q_030", U"x"}});
