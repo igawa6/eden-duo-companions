@@ -1151,6 +1151,7 @@ void SampleCallback(void* p, const EdenDsmodHostApi* host) {
             if (m->direct.field) {
                 m->direct.field->Update(NowMs());
                 m->reader.SetFieldFrames(m->direct.field->status().frames);
+                m->reader.SetFieldControl(m->direct.field->status().player_free);
             }
             if (m->direct.bridge) {
                 m->direct.bridge->Update(NowMs());
