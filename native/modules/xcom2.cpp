@@ -150,6 +150,7 @@ struct FontWidths {
     }
 };
 FontWidths g_font;
+constexpr double ShotHelpWidth = 632 - 70;   // make_package.py shot_panel: the help text's wrap width on the narrower right panel
 constexpr double ShotNameWidth = 632 - 120 - 140;   // make_package.py shot_panel: the name plate label on the narrower right panel
 constexpr double AbilityNameWidth = 126;   // make_package.py: the ability name's wrap width (min(SLOTS) - 2)
 
@@ -420,6 +421,7 @@ struct Reader {
         int timer_tone = 0;   // the page's colour for it: 0 gold, 1 green, 2 red, 3 orange (make_package.py TIMER_TONES)   // what the game's counter counts (DisplayMsgSubtitle): SOLDIERS LEFT on an extraction
         int outcome = 0;      // the battle data's result, whenever there is one (1 won, 2 failed): see Settle
         bool hq_side = false;   // the Avenger's controller (XComHeadquartersController)
+        bool hq_control = false;   // ... and the player is on the base or the Geoscape (that screen has the focus)
         std::vector<Objective> objectives;
         std::vector<Objective> hq_objectives;   // the Avenger's objective list (the entries kept out of missions: HideInTactical)
         std::vector<Ability> abilities;
@@ -457,6 +459,8 @@ struct Reader {
     int last_result = 0;
     bool aar_seen = false;   // the After Action Report of last_result has been open
     int result_hq_reads = 0;
+    int control_reads = 0;      // reads in a row with the player in control of the base while the card is up
+    static constexpr int ControlReads = 24;   // ~3 s
     std::string last_op;
     bool mission_on = false;    // a mission's page has been on screen since its end was last seen (Settle)
     int mission_wait = 0;       // reads on the Avenger's side since, looking for its battle data
@@ -563,7 +567,11 @@ struct Reader {
         } else if (now.in_mission) {
             last_result = 0;
             aar_seen = false;
-        } else if (now.hq.ok && last_result > 0 && (aar_seen || ++result_hq_reads > 900)) {
+        } else if (now.hq.ok && last_result > 0 && (aar_seen || (control_reads = now.hq_control ? control_reads + 1 : 0) > ControlReads ||
+                                                    ++result_hq_reads > 900)) {
+            // (a save made on the Avenger, loaded after its mission: no report opens, and the card stayed ~2 minutes over the base the
+            // player was already walking: montotech, 1.3.3)
+            control_reads = 0;
             last_result = 0;
             aar_seen = false;
         }
@@ -1047,14 +1055,15 @@ struct Reader {
     }
 
     // whether a screen whose class starts with `prefix` is on the player's UI screen stack (Pres.ScreenStack.Screens)
-    bool ScreenOpen(u64 pc, const char* prefix) {
+    // (focused: and it is the one the player is on)
+    bool ScreenOpen(u64 pc, const char* prefix, bool focused = false) {
         const u64 ss = Obj(Obj(pc, "Pres"), "ScreenStack");
         const Prop sp = P(ss, "Screens");
         if (!sp.ok) return false;
         const u64 d = Q(ss + sp.offset);
         const s32 n = I(ss + sp.offset + 8);
         for (s32 k = 0; Ptr(d) && k < n && k < 64; ++k)
-            if (ClassName(Q(d + 8 * u64(k))).rfind(prefix, 0) == 0) return true;
+            if (const u64 sc = Q(d + 8 * u64(k)); ClassName(sc).rfind(prefix, 0) == 0 && (!focused || Flag(sc, "bIsFocused"))) return true;
         return false;
     }
 
@@ -1471,6 +1480,7 @@ struct Reader {
         s.outcome = outcome;
         s.hq_side = pcc == "XComHeadquartersController";
         s.aar = aar;
+        s.hq_control = s.hq_side && (ScreenOpen(pc, "UIFacilityGrid", true) || ScreenOpen(pc, "UIStrategyMap", true));
         s.rules = rs;
         s.hud_up = hud_up;
         s.load_movie = Flag(eng, "bStartedLoadMapMovie");
@@ -1688,10 +1698,12 @@ struct Reader {
         // power: what the facilities make and use (XComGameState_FacilityXCom.PowerOutput, read live: the Power Core +15, the rest -1
         // each = 6 / 15 on the game's bar); with their names and staff for the engineering page
         const Prop fp = P(hq, "Facilities");
+        int upkeep = 0;   // a month, off the income below
         if (fp.ok)
             for (s32 id : Refs(hq + fp.offset)) {
                 const u64 f = Current(id);
                 if (!f) continue;
+                upkeep += Int(f, "UpkeepCost");
                 Fac fc;
                 fc.power = Int(f, "PowerOutput");
                 (fc.power >= 0 ? out.power_made : out.power_used) += std::abs(fc.power);
@@ -1865,7 +1877,9 @@ struct Reader {
         if (alien) {
             out.doom = Int(alien, "Doom");
             out.doom_seen = Flag(alien, "bHasSeenDoomMeter");
-            for (u64 m : missions) if (Flag(m, "Available")) out.doom += Int(m, "Doom");
+            // (a site that is done keeps its Available and its doom with bRemoved set: a destroyed facility's 2 still counted, 9 / 12
+            // for the game's 7: montotech, 1.3.3)
+            for (u64 m : missions) if (Flag(m, "Available") && !Flag(m, "bRemoved")) out.doom += Int(m, "Doom");
             const Prop mx = P(alien, "AlienHeadquarters_DoomMaxValue");
             const int diff = campaign ? Int(campaign, "DifficultySetting") : 1;
             if (mx.ok) {
@@ -1891,11 +1905,14 @@ struct Reader {
             const Prop lv = P(r, "ResistanceLevel");
             if (!lv.ok || B(r + lv.offset) < 2) continue;
             ++out.contacts;
-            out.income += Int(r, "BaseSupplyDrop") + Int(r, "POISupplyBonusDelta") + Int(r, "RetaliationSupplyDelta");
+            out.income += Int(r, "BaseSupplyDrop") + Int(r, "POISupplyBonusDelta") + Int(r, "RetaliationSupplyDelta") + Int(r, "ChosenSupplyDropDelta");
         }
+        // less what the facilities cost a month, as the game's top bar has it (read live on War of the Chosen, 1.3.3: 328 from the
+        // regions, -37 the Chosen's, -100 upkeep = the game's +$191)
+        out.income -= upkeep;
         // the Geoscape: missions on offer, with the region and the time they stay
         for (u64 m : missions) {
-            if (!Flag(m, "Available") || out.missions.size() >= 6 || NameOf(m, "Source") == "MissionSource_Start") continue;   // Gatecrasher stays "available" once done
+            if (!Flag(m, "Available") || Flag(m, "bRemoved") || out.missions.size() >= 6 || NameOf(m, "Source") == "MissionSource_Start") continue;   // Gatecrasher stays "available" once done
             Site st;
             std::string src = NameOf(m, "Source");
             if (src.rfind("MissionSource_", 0) == 0) src = src.substr(14);
@@ -2271,7 +2288,7 @@ struct Reader {
                 const u64 it = item ? Obj(item, "m_ItemTemplate") : 0;
                 ab.icon = std::string("file:img/ab_g") + (launched ? "l_" : "r_") + GrenadeKind(it ? Lower(NameOf(it, "DataName")) : "") + ".png";
             }
-            ab.help = t ? Plain(Str(t, "LocHelpText", 300)) : "";
+            ab.help = t ? Plain(WeaponNamed(Str(t, "LocHelpText", 300), a)) : "";
             ab.heal = t ? AbilityHeal(t) : 0;
             // the game's own shortcut prompts on the bar: X on Overwatch, Y on Reload (montotech, 1.0.0)
             ab.hotkey = tname.find("overwatch") != std::string::npos ? "X" : tname == "reload" ? "Y" : "";
@@ -2288,6 +2305,22 @@ struct Reader {
             }
             s.abilities.push_back(std::move(ab));
         }
+    }
+
+    // The help text's <Ability:WeaponName/> and <Ability:SecondaryWeaponName/> filled with the ability's own weapon, as the game does
+    // (Justice: "... deliver a Ripjack strike": the tag only dropped left "a strike", 1.3.3)
+    std::string WeaponNamed(std::string h, u64 ability) {
+        for (size_t at = h.find("<Ability:"); at != std::string::npos; at = h.find("<Ability:", at + 1)) {
+            const size_t end = h.find('>', at);
+            if (end == std::string::npos) break;
+            if (Lower(h.substr(at, end - at)).find("weaponname") == std::string::npos) continue;
+            const Prop sw = P(ability, "SourceWeapon");
+            const u64 item = sw.ok ? Current(I(ability + sw.offset)) : 0;
+            const u64 it = item ? Obj(item, "m_ItemTemplate") : 0;
+            const std::string n = it ? Str(it, "FriendlyName") : "";
+            h.replace(at, end - at + 1, n.empty() ? "weapon" : n);
+        }
+        return h;
     }
 
     // The kind of grenade by its item template's DataName (X2GrenadeTemplate: FragGrenade, AlienGrenade, FlashbangGrenade, Frostbomb,
@@ -3657,6 +3690,8 @@ struct Reader {
             i64("shot_clip", on ? me->clip : 0);
         }
         text("shot_help", vs.help);
+        // over the hit and crit wings it has two lines at the usual size, else three a size down (montotech, 1.3.3: Justice, Whiplash)
+        i64("shot_help_small", !g_font.Fits(vs.help, 4, ShotHelpWidth, 2));
         i64("shot_hit_show", vs.mode == 2 && vs.hit_show);
         text("shot_hit", vs.hit);
         i64("shot_dmg_show", !vs.damage.empty());
@@ -3782,6 +3817,7 @@ struct Reader {
             text("shot_heal", std::to_string(vs.heal));
             const bool plain = on && !vs.hit_show;
             i64("tgt_plain", plain);
+            i64("tgt_wings", on && !plain);
             if (plain) {
                 const char* cover = foe->cover == 2 ? "FULL" : foe->cover == 1 ? "HALF" : foe->cover == 0 ? "NONE" : "-";
                 text("tgt_f0_cap", ally ? "STATUS" : "TYPE");

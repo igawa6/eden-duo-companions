@@ -29,7 +29,7 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-VERSION = '1.3.2'   # the release's version (the local test builds were 0.4.x)
+VERSION = '1.3.3'   # the release's version (the local test builds were 0.4.x)
 TITLES = {
     '0100D0B00FB74001': ('XCOM 2 Tactical', 'D76A84B068F61C70', 'XCOM 2'),
     '0100D0B00FB74002': ('War of the Chosen Tactical', '2AA620F5ACDA9754', 'War of the Chosen'),
@@ -584,35 +584,45 @@ def shot_panel():
         fx = lambda L, k=k: x(L) + 24 + k * fw(L) + fw(L) // 2
         ws += gates([label(lambda L, fx=fx: (fx(L), y0(L) + 372, fw(L) - 10, 15), cap, None if cap else 'tgt_f0_cap', 3, DIM, 'center'),
                      label(lambda L, fx=fx: (fx(L), y0(L) + 394, fw(L) - 10, 25), None, f'tgt_f{k}', 5, TEXT, 'center', max_lines=1)], 'tgt_plain', 1, 1)
+    # what the ability does, under the target it is aimed at (montotech, 1.3.3: an attack goes straight to its target, whose name and health
+    # take the help text's place above, so Justice, Wrath and Whiplash never showed theirs)
+    for small, (scale, lines, gap) in enumerate(((4, 2, 6), (3, 3, 3))):
+        ws.append(gate(dict(label(lambda L: (cx(L), y0(L) + 194, w(L) - 60, 20), None, 'shot_help', scale, PALE, 'center',
+                                  wrap_width=min(D.rw, T.rw) - 70, max_lines=lines, line_gap=gap), need_bind='tgt_wings'),
+                       'shot_help_small', small, small))
     # the two wings, while aiming at a target
     col = lambda L: (w(L) - 72) // 2
     lx = lambda L: x(L) + 24
     rx = lambda L: x(L) + 48 + col(L)
-    wing = [W('rect', lambda L: (cx(L) - 1, y0(L) + 200, 2, pick(262, 330)(L)), color=CLEAR, bg='#405ED3E6'),   # ends above the heads
-            label(lambda L: (lx(L), y0(L) + 200, 200, 20), 'HIT', None, 4, DIM),
-            label(lambda L: (lx(L) + col(L), y0(L) + 200, 260, 50), None, 'shot_hit', 10, TEXT, 'right'),
-            W('rect', lambda L: (lx(L), y0(L) + 262, col(L), 2), color=CLEAR, bg='#405ED3E6'),
-            label(lambda L: (rx(L), y0(L) + 200, 200, 20), 'DAMAGE', None, 4, DIM),
-            label(lambda L: (rx(L) + col(L), y0(L) + 200, 260, 50), None, 'shot_damage', 10, HP, 'right')]   # the game's green (montotech, 0.4.12)
+    wy = pick(260, 264)   # their top
+    ly = lambda L: wy(L) + 54   # the line under HIT and DAMAGE
+    row = pick(28, 36)
+    wing = [W('rect', lambda L: (x(L) + 24, y0(L) + wy(L) - 8, w(L) - 48, 2), color=CLEAR, bg='#405ED3E6'),
+            W('rect', lambda L: (cx(L) - 1, y0(L) + wy(L), 2, pick(202, 266)(L)), color=CLEAR, bg='#405ED3E6'),   # ends above the heads
+            label(lambda L: (lx(L), y0(L) + wy(L), 200, 20), 'HIT', None, 4, DIM),
+            label(lambda L: (lx(L) + col(L), y0(L) + wy(L), 260, 50), None, 'shot_hit', 10, TEXT, 'right'),
+            W('rect', lambda L: (lx(L), y0(L) + ly(L), col(L), 2), color=CLEAR, bg='#405ED3E6'),
+            label(lambda L: (rx(L), y0(L) + wy(L), 200, 20), 'DAMAGE', None, 4, DIM),
+            label(lambda L: (rx(L) + col(L), y0(L) + wy(L), 260, 50), None, 'shot_damage', 10, HP, 'right')]   # the game's green (montotech, 0.4.12)
     ws += gates(wing, 'shot_layout', 2, 2)
-    ws += gates([W('rect', lambda L: (rx(L), y0(L) + 262, col(L), 2), color=CLEAR, bg='#405ED3E6'),
-                 label(lambda L: (rx(L), y0(L) + 280, 200, 20), 'CRIT', None, 4, DIM),
-                 label(lambda L: (rx(L) + col(L), y0(L) + 276, 200, 30), None, 'shot_crit', 6, TEXT, 'right')], 'shot_crit_show', 1)
+    ws += gates([W('rect', lambda L: (rx(L), y0(L) + ly(L), col(L), 2), color=CLEAR, bg='#405ED3E6'),
+                 label(lambda L: (rx(L), y0(L) + ly(L) + 12, 200, 20), 'CRIT', None, 4, DIM),
+                 label(lambda L: (rx(L) + col(L), y0(L) + ly(L) + 8, 200, 30), None, 'shot_crit', 6, TEXT, 'right')], 'shot_crit_show', 1)
     for k in range(6):
-        ry = lambda L, k=k: y0(L) + 280 + 40 * k
+        ry = lambda L, k=k: y0(L) + ly(L) + 12 + row(L) * k
         for tone, lc, vc in ((0, PALE, TEXT), (1, NEG, NEG)):
             ws.append(gate(label(lambda L, ry=ry: (lx(L), ry(L), col(L) - 90, 20), None, f'h{k}_label', 4, lc), f'h{k}_tone', tone, tone))
             ws.append(gate(label(lambda L, ry=ry: (lx(L) + col(L), ry(L), 100, 20), None, f'h{k}_value', 4, vc, 'right'), f'h{k}_tone', tone,
                            tone))
     for k in range(3):
-        ry = lambda L, k=k: y0(L) + 330 + 40 * k
+        ry = lambda L, k=k: y0(L) + ly(L) + pick(43, 52)(L) + row(L) * k
         for tone, lc, vc in ((0, PALE, TEXT), (1, NEG, NEG)):
             ws.append(gate(label(lambda L, ry=ry: (rx(L), ry(L), col(L) - 90, 20), None, f'c{k}_label', 4, lc), f'c{k}_tone', tone, tone))
             ws.append(gate(label(lambda L, ry=ry: (rx(L) + col(L), ry(L), 100, 20), None, f'c{k}_value', 4, vc, 'right'), f'c{k}_tone', tone,
                            tone))
     # the rounds the shot takes, as the game's ammo bar while aiming (montotech, 0.4.12), at the foot of the right wing: the clip's pips,
     # what is left after the shot in cyan, what it takes in gold (two layers: all the rounds in gold, the ones left over them)
-    ay = lambda L: y0(L) + pick(436, 500)(L)
+    ay = lambda L: y0(L) + pick(442, 508)(L)
     # flat rectangles in one strip like the game's ammo bar under the gun (montotech, 0.4.12), pale aqua as its are, a thin dark edge on each
     clip = lambda bind, tint, bg, src='pip_clip': W('pips', lambda L: (rx(L) + 76, ay(L) + 3, 34, 14), src=f'file:img/{src}.png', bind=bind,
                                                      max_bind='shot_clip', gap=2, tint=tint, bg=bg)
