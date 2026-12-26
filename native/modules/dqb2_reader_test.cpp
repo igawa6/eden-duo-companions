@@ -25,6 +25,15 @@ int main() {
             CHECK(game.writes == 0);
         }
     }
+    { // HP can stand above the base maximum (31 of 28 on a Thor, from a bonus): still the player.
+        Game t(0x13E1F88); t.Set<u16>(Game::Base + 0x954C4, 31); t.Set<u16>(Game::Base + 0x954C6, 28);
+        Run q(t); CHECK(q.Until(600) > 0); q.Step();
+        CHECK(t.ints["dq.ready"] == 1 && t.ints["you.hp"] == 31 && t.ints["you.maxhp"] == 31);
+    }
+    { // No health at all is still not taken for the player.
+        Game t(0x13E1F88); t.Set<u16>(Game::Base + 0x954C4, 0);
+        Run q(t); CHECK(q.Until(600) <= 0);
+    }
     Game g(0x13E5550);
     Run r(g);
     CHECK(r.Until(600) > 0);
