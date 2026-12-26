@@ -1,4 +1,4 @@
-// DRAGON QUEST XI S: fast travel and items by touch, asked of the helper inside the game (native/helper/dq11_guest_helper.S)
+// DRAGON QUEST XI S: what is done by touch (fast travel, items, gear, the skill screen), asked of the helper inside the game (native/helper/dq11_guest_helper.S)
 // through its mailbox.
 //
 // The mailbox is there only when the package's load plan matched the game and its helper was installed. A request's fields are
@@ -7,9 +7,12 @@
 // good (a new epoch: the helper refuses it should it read it later), so nothing happens long after a tap.
 #pragma once
 
+#include <array>
 #include <functional>
+#include <optional>
 #include <span>
 #include <utility>
+#include <vector>
 
 #include "dq11_world.h"
 
@@ -26,6 +29,7 @@ class Helper {
 public:
     struct Answer {
         u32 code = 0, why = 0, who = 0, reach = 0;
+        std::array<std::int32_t, 11> values{}; ///< with a yes
     };
     enum class State { kWaiting, kAnswered, kLost };
     static constexpr u32 kFailed = 0; ///< no number: nothing was sent
@@ -108,6 +112,46 @@ private:
     ItemPlace item_;
     u64 at_ = 0;
     ItemWhy why_ = ItemWhy::kAsking;
+};
+
+/// The helper's ops for a Chore: what asks, and what does it. The fields of a request for gear are those of GearFields.
+inline constexpr u32 kGearCheck = 5, kGearOn = 6, kGearOff = 7, kSkillsCheck = 8, kSkillsOpen = 9;
+using Fields = std::vector<std::pair<u32, u32>>;
+/// A piece at its place in a bag for `slot` (1 to 6) of the companion `who`; bag -1: none there, `name` is the piece worn now (0: none).
+Fields GearFields(int who, int slot, u64 name, int bag, int index);
+
+/// Why it cannot be done; up to kNoPoints the helper's own numbers.
+enum class ChoreWhy : u32 {
+    kReady, kNotLoaded, kBattle, kMenu, kBusy, kGone = 9, kNoEffect = 12, kAway = 14, kCannotWear, kBagFull, kNoArmour, kNoPoints, kAsking, kDone, kNoAnswer, kNoHelper
+};
+const char* ChoreSays(ChoreWhy why);
+
+/// Something the player may have done with one tap: whether the game allows it is asked about once a second while it is open.
+class Chore {
+public:
+    Chore(Helper& helper, u32 check) : helper_(helper), check_(check) {}
+    /// `act`: the op that does it. The same again goes on as it was; while it is being done, so does anything else.
+    void Open(const Fields& fields, u32 act);
+    void Close();
+    /// Do it; only while the last answer was yes. The game decides once more.
+    bool Go();
+    void Step(u64 now_ms);
+    /// It was tapped, and its answer is not read yet.
+    bool Going() const { return go_ || doing_; }
+    ChoreWhy Why() const { return why_; }
+    /// The last yes, of the check; nothing after a no.
+    const std::optional<Helper::Answer>& Yes() const { return yes_; }
+    int Done() const { return done_; }
+
+private:
+    Helper& helper_;
+    u32 check_, act_ = 0, asked_ = 0;
+    bool open_ = false, go_ = false, doing_ = false; ///< doing_: the request in flight is the thing itself
+    int done_ = 0;
+    Fields fields_;
+    std::optional<Helper::Answer> yes_;
+    u64 at_ = 0;
+    ChoreWhy why_ = ChoreWhy::kAsking;
 };
 
 } // namespace dq11

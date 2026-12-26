@@ -6,10 +6,13 @@
 //   carries, 8 the common bag, 9 the equipment bag, 10 key items, 11 recipe books: {pointer, count} to 16-byte shared pointers
 //   A shared pointer's object: the item +0x10 (FName), how many +0x18, worn in slot +0x20 (0: not), its category +0x24
 //   DataTable: rows +0x40 {pointer, count}: 24 bytes each, {FName, pointer to the row, ...}
-//   A row: attack +0x98, defence +0x9C, then what it adds +0xB8: strength, resilience, deftness, agility, might, mending, max HP, max MP, charm
+//   A row: attack +0x98, defence +0x9C, then what it adds +0xB8: strength, resilience, deftness, agility, might, mending, max HP, max MP, charm;
+//   its class +0x28 (FName, a row of the table at ItemManager +0x40), who may wear it +0x100 (a byte for each of the eight)
+//   A class's row: type +9 (3: a weapon the other hand can hold too), where it is worn +0xA, or else +0xB (0: nowhere else)
 #pragma once
 
 #include <array>
+#include <functional>
 #include <map>
 #include <optional>
 #include <span>
@@ -49,6 +52,7 @@ struct Held {
     bool worn = false;
     GameName name;
     int bag = -1, index = 0; ///< the game's own bag, and the place there
+    int slot = 0;            ///< where it is worn, 1 to 6; 0: it is not
 };
 using Bags = std::array<std::vector<Held>, kItemKinds>;
 /// Everything there is, by kind: what is in the bags in the game's order, then what each of `members` (0..7) carries. Nothing while
@@ -63,5 +67,28 @@ struct ItemRows {
 };
 /// What an item adds to each value when worn; nothing if it cannot be read.
 std::optional<std::array<int, kValues>> ReadItemValues(const MemRead& read, u64 main_base, ItemRows& rows, GameName name);
+
+/// Where a piece of gear goes, and on whom.
+struct GearInfo {
+    int place = 0, other = 0; ///< 1 to 6; 0: nowhere, nowhere else
+    bool second_weapon = false; ///< its other place is the other hand, for those who may hold two weapons
+    std::array<bool, 8> may{};
+    int attack = 0, defence = 0;
+};
+struct GearBook {
+    ItemRows items, classes;
+    std::map<std::pair<std::uint32_t, std::uint32_t>, GearInfo> known;
+};
+/// Nothing if it cannot be read, or is no gear. Read once, then kept in the book.
+std::optional<GearInfo> ReadGear(const MemRead& read, u64 main_base, GearBook& book, GameName name);
+
+struct GearLine {
+    Held held;
+    int value = 0;       ///< its attack or defence, whichever counts there
+    bool attack = false; ///< it is a weapon
+};
+/// What the companion `who` may wear at `slot` (1 to 6): first what is worn there, then what nobody wears, the best first.
+/// `two`: they may hold a second weapon.
+std::vector<GearLine> GearFor(const Bags& bags, int who, int slot, bool two, const std::function<std::optional<GearInfo>(GameName)>& info);
 
 } // namespace dq11

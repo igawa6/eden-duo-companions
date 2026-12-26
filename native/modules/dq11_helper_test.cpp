@@ -16,6 +16,7 @@ struct Game {
     bool broken = false;
     int checks = 0, travels = 0, item_checks = 0, stale = 0;
     std::vector<u32> uses; ///< whom an item was used on
+    std::vector<u32> chores; ///< the ops asked for a Chore
     u32 code = 0, why = 0, who = 0b1001, reach = 1;
     u64 flag() { return static_cast<u64>(words[0x1C]) << 32 | words[0x18]; }
     Mailbox Box() {
@@ -28,7 +29,10 @@ struct Game {
             ++stale, words[0x64] = 3, words[0x68] = 0;
         } else {
             words[0x64] = code, words[0x68] = why, words[0x6C] = code ? 0 : who, words[0x70] = reach;
-            if (words[0xC] == 4) uses.push_back(words[0x34]);
+            for (u32 i = 0; i < 11; ++i) words[0x80 + 4 * i] = 100 + i;
+            words[0x84] = u32(-3);
+            if (words[0xC] >= 5) chores.push_back(words[0xC]);
+            else if (words[0xC] == 4) uses.push_back(words[0x34]);
             else ++(words[0xC] == 2 ? travels : words[0xC] == 3 ? item_checks : checks);
         }
         words[0x60] = words[8];
@@ -192,6 +196,66 @@ void Items() {
     assert(g.uses.size() == 2);
 }
 
+void Chores() {
+    Game g;
+    Helper h;
+    Chore c{h, kGearCheck};
+    const auto sword = GearFields(3, 2, 0x700000005, 9, 4), none = GearFields(3, 2, 0x5, -1, 0);
+    c.Open(sword, kGearOn), c.Step(1);
+    assert(c.Why() == ChoreWhy::kNoHelper && !c.Go() && !c.Yes());
+    c.Close();
+    assert(h.Bind(g.Box()));
+    c.Step(1), g.Tick();
+    assert(g.chores.empty());
+    c.Open(sword, kGearOn), c.Step(1000);
+    assert(c.Why() == ChoreWhy::kAsking && !c.Go());
+    assert(g.words[0x20] == 5 && g.words[0x24] == 7 && g.words[0x28] == 9 && g.words[0x2C] == 4 && g.words[0x34] == 3 && g.words[0x38] == 2);
+    g.Tick(), c.Step(1010);
+    assert(c.Why() == ChoreWhy::kReady && c.Yes() && c.Yes()->who == 0b1001 && c.Yes()->values[0] == 100 && c.Yes()->values[1] == -3 && c.Yes()->values[10] == 110);
+    c.Open(sword, kGearOn), c.Step(1500), g.Tick();
+    assert(g.chores == std::vector<u32>{5});
+    c.Step(2000), g.Tick(), c.Step(2010);
+    assert(g.chores.size() == 2 && c.Why() == ChoreWhy::kReady);
+    // done once, whatever is tapped or chosen meanwhile
+    assert(c.Go() && !c.Go() && c.Going());
+    c.Open(none, kGearOff), c.Step(2020);
+    c.Open(none, kGearOff);
+    assert(!c.Go());
+    g.Tick();
+    c.Open(none, kGearOff), c.Step(2030);
+    assert((g.chores == std::vector<u32>{5, 5, 6}) && c.Why() == ChoreWhy::kDone && c.Done() == 1 && !c.Go() && !c.Going());
+    c.Open(none, kGearOff);
+    assert(c.Why() == ChoreWhy::kAsking && !c.Yes());
+    c.Step(2040), g.Tick(), c.Step(2050);
+    assert(g.chores.size() == 4 && g.words[0x28] == 0xFFFFFFFF && c.Go());
+    c.Step(2060), g.Tick(), c.Step(2070);
+    assert(g.chores.back() == 7 && c.Done() == 2);
+    for (u64 at = 2080; at < 3200; at += 20) c.Step(at), g.Tick();
+    assert(g.chores.size() == 5); // left alone for a moment
+    c.Step(3300), g.Tick(), c.Step(3310);
+    assert(c.Why() == ChoreWhy::kReady && g.chores.size() == 6);
+    // no by the time of the tap
+    assert(c.Go());
+    g.code = 5, g.why = u32(ChoreWhy::kBagFull);
+    c.Step(3320), g.Tick(), c.Step(3330);
+    assert(c.Why() == ChoreWhy::kBagFull && !c.Yes() && c.Done() == 2 && !c.Go());
+    for (u32 why = 1; why < 25; ++why) {
+        g.why = why;
+        for (u64 at = 0; at <= 1100; at += 100) c.Step(6000 + why * 2000 + at), g.Tick();
+        const bool known = why <= 4 || why == 9 || why == 12 || (why >= 14 && why <= 18);
+        assert(c.Why() == (known ? ChoreWhy(why) : ChoreWhy::kNoAnswer) && ChoreSays(c.Why()));
+    }
+    // the game stands still: given up, and nothing happens later
+    g.code = g.why = 0;
+    c.Close(), c.Open(sword, kGearOn), c.Step(90000), g.Tick(), c.Step(90010);
+    const auto asked = g.chores.size();
+    assert(c.Go());
+    for (u64 at = 90020; at < 91600; at += 20) c.Step(at);
+    assert(c.Why() == ChoreWhy::kNoAnswer && !c.Go());
+    g.Tick();
+    assert(g.chores.size() == asked);
+}
+
 /// Both at once: each waits its turn, and neither gives up or takes the other's.
 void Together() {
     Game g;
@@ -222,6 +286,7 @@ void Together() {
 
 int main() {
     Items();
+    Chores();
     Together();
     Talk();
     Refusals();

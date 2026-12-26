@@ -89,7 +89,7 @@ void Reads() {
     assert(usable.size() == 3 && Is(usable[0], "I_USE_001", 21, -1, false) && usable[1].item == kUnknownItem && usable[1].count == 2 && Is(usable[2], "I_USE_001", 3, 0, false));
     assert(usable[1].bag == 8 && usable[1].index == 3 && usable[2].bag == 0 && usable[2].index == 1); // (as the game counts, gaps too)
     const auto& gear = (*bags)[kEquipment];
-    assert(gear.size() == 3 && Is(gear[0], "E_CLO_1002", 2, -1, false) && Is(gear[1], "W_TSW_0023", 1, 0, true) && Is(gear[2], "W_STK_0001", 1, 3, false));
+    assert(gear.size() == 3 && Is(gear[0], "E_CLO_1002", 2, -1, false) && Is(gear[1], "W_TSW_0023", 1, 0, true) && gear[1].slot == 1 && gear[2].slot == 0 && Is(gear[2], "W_STK_0001", 1, 3, false));
     assert((*bags)[kMaterial].size() == 1 && Is((*bags)[kKeyItem].at(0), "I_S_017", 1, -1, false) && Is((*bags)[kRecipeBook].at(0), "I_R_019", 1, -1, false));
     g.List(g.manager + 0x128 + 0x30 * 9, 0x4000000008, 3000);
     assert(!ReadBags(g.Reader(), kMain, names, both));
@@ -113,6 +113,46 @@ void Values() {
     assert(!ReadItemValues(g.Reader(), kMain, rows, name));
 }
 
+void Gear() {
+    Game g;
+    GearBook book;
+    const u64 table = g.Room(0x80), list = g.Room(24 * 2), sword = g.Room(0x1E8), classes = g.Room(0x80), kinds = g.Room(24), kind = g.Room(0x10);
+    const GameName name{g.Name("W_SWD"), 1046}, herb{g.Name("I_USE_001"), 0}, of{g.Name("Sword"), 0};
+    g.Set(g.manager + 0x38, table), g.List(table + 0x40, list, 2), g.Set(g.manager + 0x40, classes), g.List(classes + 0x40, kinds, 1);
+    g.Set(list, name), g.Set(list + 8, sword), g.Set(list + 24, herb), g.Set(list + 32, sword + 8);
+    g.Set(kinds, of), g.Set(kinds + 8, kind), g.Set(sword + 0x28, of), g.Set(sword + 0x98, 24), g.Set(sword + 0x9C, 1);
+    const u8 may[8]{1, 1, 0, 0, 0, 1, 0, 0}, row[4]{1, 3, 1, 2};
+    g.Write(sword + 0x100, may, 8), g.Write(kind + 8, row, 4);
+    auto v = ReadGear(g.Reader(), kMain, book, name);
+    assert(v && v->place == 1 && v->other == 2 && v->second_weapon && v->attack == 24 && v->defence == 1 && v->may[0] && v->may[5] && !v->may[2]);
+    assert(!ReadGear(g.Reader(), kMain, book, herb) && !ReadGear(g.Reader(), kMain, book, {77, 0}));
+    assert(ReadGear([](u64, void*, std::size_t) { return false; }, kMain, book, name)); // known by now
+    g.Set(kind + 8, 0), book.known.clear();
+    assert(!ReadGear(g.Reader(), kMain, book, name)); // worn nowhere
+
+    // what to choose from
+    const auto made = [](int place, int other, bool two, std::initializer_list<int> who, int attack, int defence) {
+        GearInfo i{place, other, two, {}, attack, defence};
+        for (const int w : who) i.may[static_cast<std::size_t>(w)] = true;
+        return i;
+    };
+    const std::map<std::uint32_t, GearInfo> all{{1, made(1, 2, true, {0, 1}, 10, 0)}, {2, made(1, 2, true, {0}, 30, 0)}, {3, made(2, 0, false, {0, 1}, 0, 5)}, {4, made(5, 6, false, {0, 1}, 0, 0)}, {5, made(1, 0, false, {1}, 99, 0)}};
+    const auto info = [&](GameName n) { return all.contains(n.name) ? std::optional(all.at(n.name)) : std::nullopt; };
+    Bags bags;
+    const auto put = [&](std::uint32_t n, int owner, int slot) { bags[kEquipment].push_back({int(n), 1, owner, slot > 0, {n, 0}, owner < 0 ? 9 : owner, 0, slot}); };
+    put(1, -1, 0), put(2, -1, 0), put(3, -1, 0), put(1, 0, 1), put(4, 0, 5), put(4, 1, 0), put(5, -1, 0), put(9, -1, 0), put(2, 1, 1);
+    const auto is = [&](int who, int slot, bool two, std::vector<std::pair<std::uint32_t, int>> want) { // {what, whose}
+        const auto lines = GearFor(bags, who, slot, two, info);
+        std::vector<std::pair<std::uint32_t, int>> got;
+        for (const auto& l : lines) got.push_back({l.held.name.name, l.held.owner});
+        return got == want && (lines.empty() || lines[0].held.worn == (lines[0].held.owner == who && lines[0].held.slot == slot));
+    };
+    assert(is(0, 1, false, {{1, 0}, {2, -1}, {1, -1}})); // the worn one first, then the best; the other companion's sword is worn
+    assert(is(0, 2, false, {{3, -1}}) && is(0, 2, true, {{2, -1}, {1, -1}, {3, -1}}));
+    assert(is(0, 5, false, {{4, 0}, {4, 1}}) && is(0, 6, false, {{4, 1}}) && is(0, 3, true, {}) && is(8, 1, true, {}) && is(-1, 1, true, {}));
+    assert(is(1, 1, false, {{2, 1}, {5, -1}, {1, -1}}) && GearFor(bags, 0, 2, true, info)[2].value == 5);
+}
+
 void Tables() {
     for (std::size_t i = 0; i < std::size(kItems); ++i) {
         assert(i == 0 || std::strcmp(kItems[i - 1].id, kItems[i].id) < 0);
@@ -123,6 +163,6 @@ void Tables() {
 } // namespace
 
 int main() {
-    Reads(), Values(), Tables();
+    Reads(), Values(), Gear(), Tables();
     std::puts("dq11_items ok");
 }

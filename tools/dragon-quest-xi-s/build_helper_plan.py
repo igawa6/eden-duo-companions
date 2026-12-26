@@ -49,6 +49,24 @@ SYMBOLS = {
     "dq_item_info": ("main", 0xDE55E0, 0xD10703FF),           # what the item menu knows of an item (its accessor, &name)
     "dq_item_fits": ("main", 0xDE9DB0, 0xD10143FF),           # IsExecutableAction (accessor, that, companion, 0)
     "dq_item_use": ("main", 0xA3A9F0, 0xFC180FEA),            # UseItem (item manager, bag, place, companion)
+    "dq_gear_dual": ("main", 0x982680, 0xD101C3FF),           # what lets a companion hold two weapons (&array, companion, worn, 0x1f)
+    "dq_gear_worn": ("main", 0xA38F60, 0xF81B0FF9),           # what a companion wears (&array, item manager, companion)
+    "dq_gear_may": ("main", 0xA3BAA0, 0xF81D0FF5),            # may a companion wear it (item manager, companion, &name)
+    "dq_gear_class": ("main", 0xA2CF80, 0xF81D0FF5),          # the item's class (item manager, &name)
+    "dq_gear_fits": ("main", 0xA3BBB0, 0xD10203FF),           # may it go there, and what comes off for it
+    "dq_gear_values": ("main", 0x981750, 0xD105C3FF),         # a companion's values with a list of gear
+    "dq_gear_on": ("main", 0xA3C180, 0xD10183FF),             # (item manager, companion, place, index in the companion's own bag)
+    "dq_gear_off": ("main", 0xA38DA0, 0xD10183FF),            # (item manager, companion, place)
+    "dq_gear_show": ("main", 0xDE1EB0, 0xA9BE4FF4),           # dresses the companion's figure (the menus' accessor, companion)
+    "dq_bag_room": ("main", 0xA39930, 0xD101C3FF),            # how many more of an item a bag takes
+    "dq_bag_move": ("main", 0xA39830, 0xA9BB67FA),            # (item manager, to, from, index, how many)
+    "dq_allocator": ("main", 0x78C0CC0, None),                # the pointer to GMalloc
+    "dq_menu_may": ("main", 0xDAE4E0, 0xA9BD57F6),            # may a menu open (HUD)
+    "dq_menu_buttons": ("main", 0xDAE7A0, 0xD10483FF),        # the buttons are the menus' from now on (HUD, controller, 0)
+    "dq_menu_open": ("main", 0xE87860, 0xD10743FF),           # OpenMenu (menus, id, name, value, instead of the one open)
+    "dq_menu_opened": ("main", 0x7CEAA0, 0xAA1303E0),         # inside main+0x7ce9c0: the menu button, once its menu is open
+    "dq_name": ("main", 0x177DFC0, 0xF81A0FFC),               # an FName from a text (&name, text, 0, 1, 1, -1)
+    "dq_hide_status": ("main", 0x154A230, 0xD100C3FF),        # CloseHudStatus, as a script calls it (menus, frame, result)
     "dq_resume": ("main", HOOK + 4, 0x6D012BEB),
 }
 RELOC_KINDS = {
@@ -57,7 +75,7 @@ RELOC_KINDS = {
     "R_AARCH64_ADR_PREL_PG_HI21": "aarch64_adrp",
     "R_AARCH64_ADD_ABS_LO12_NC": "aarch64_add_lo12",
 }
-EXPECTED_RELOCATIONS = 16  # adrp + add of the mailbox, the game instance and the battle tick, 9 bl, the resume b
+EXPECTED_RELOCATIONS = 37  # adrp + add of the mailbox, the game instance, the battle tick and the allocator, 27 bl, 2 b
 
 
 def ndk_bin() -> Path:

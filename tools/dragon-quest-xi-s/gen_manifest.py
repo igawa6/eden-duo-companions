@@ -33,6 +33,7 @@ MEMBERS = 8  # dq11_party.h kMembers
 STATS = [[("Attack", 9), ("Defence", 10), ("Strength", 0), ("Resilience", 1), ("Agility", 2)],  # dq11_party.h Value
          [("Deftness", 3), ("Charm", 4), ("Magical Might", 5), ("Magical Mending", 6), ("Skill Points", None)]]
 SLOTS = ["Right hand", "Left hand", "Head", "Body", "Accessory", "Accessory"]
+MAX_GEAR = 200  # the module's kGearLines
 MAX_AREAS = 128  # at least the areas and headings of dq11_browse.inc
 # switch, name, the game's icon
 KINDS = [("goal", "Story goal", "goal"), ("quest", "Quests", "quest"), ("service", "Shops and services", "weapon"), ("travel", "Camps and travel", "camp"), ("chest", "Chests", "chest"),
@@ -302,6 +303,9 @@ def main():
                "item": {"kind": "module", "action": "item", "argument": "$payload"},
                **{f"kind{k}": {"kind": "module", "action": "kind", "argument": k} for k in range(len(ITEM_KINDS))},
                "use": {"kind": "module", "action": "use", "argument": "$payload"}, "touch_items": {"kind": "flag", "flag": "dq.touch_items"},
+               "touch_party": {"kind": "flag", "flag": "dq.touch_party"}, "skills": {"kind": "module", "action": "skills"},
+               "gear_slot": {"kind": "module", "action": "gear_slot", "argument": "$payload"}, "gear": {"kind": "module", "action": "gear", "argument": "$payload"},
+               "gear_back": {"kind": "module", "action": "gear_back"}, "gear_do": {"kind": "module", "action": "gear_do"},
                "craft": {"kind": "module", "action": "craft", "argument": "$payload"},
                **{f"craft_kind{k}": {"kind": "module", "action": "craft_kind", "argument": k} for k in range(len(RECIPE_KINDS))},
                "quest": {"kind": "module", "action": "quest", "argument": "$payload"},
@@ -469,6 +473,7 @@ def main():
     party.append(tap([LX, LY, LW, LH], "member", None, payload="{i}", haptic="light", **line))
     # the chosen one
     x, w = LX + LW + 34, PX + PW - 32 - (LX + LW + 34)
+    P1 = "dq.c_shown"  # (not while a place's pieces are listed)
     party += [{"type": "image", "rect": [x, LY, 232, 232], "src_bind": "dq.c.bust", "need_bind": P1},
               label(x + 256, LY + 12, 5, WHITE, bind_text="dq.c.name", wrap_width=w - 256 - 110, max_lines=1, need_bind=P1),
               label(x + w, LY + 16, 4, TAN, bind_text="dq.c.level", align="right", need_bind=P1)]
@@ -487,12 +492,53 @@ def main():
                       label(cx + half, ry, 4, WHITE, bind_text="dq.c.points" if value is None else f"dq.c.v{value}", align="right", need_bind=P1)]
     y += 34 + 5 * 40
     party.append(ui("line", [x, y, w, 20], need_bind=P1))
+    ON, OFF = "dq.t_on", "dq.t_off"
     for s, name in enumerate(SLOTS):
         ry = y + 26 + s * 60
-        party += [{"type": "image", "rect": [x, ry, 52, 52], "src_bind": f"dq.c.g{s}.src", "need_bind": P1},
+        party += [ui("frame", [x - 10, ry - 3, w + 20, 58], fill="slice", slice=[28, 28, 28, 28], need_bind=ON), tap([x - 10, ry - 4, w + 20, 60], "gear_slot", ON, payload=str(s + 1), haptic="light"),
+                  {"type": "image", "rect": [x, ry, 52, 52], "src_bind": f"dq.c.g{s}.src", "need_bind": P1},
                   label(x + 68, ry + 18, 4, WHITE, bind_text=f"dq.c.g{s}.name", wrap_width=w - 68 - 130, max_lines=1, need_bind=P1),
                   label(x + 68, ry + 18, 4, DIM, bind_text=f"dq.c.g{s}.none", need_bind=P1),
-                  label(x + w, ry + 20, 3, DIM, text=name, align="right", need_bind=P1)]
+                  label(x + w - 6, ry + 20, 3, DIM, text=name, align="right", need_bind=P1)]
+    # Under it the switch for doing things by touch and, with that on, the button for the game's own skill screen.
+    by = y + 26 + 6 * 60 + 6
+    party += [label(x + 6, by + 24, 4, DIM, text="Change gear and use skill points by touch", need_bind=OFF), ui("check", [x + w - 52, by + 8, 48, 48], need_bind=OFF, tint="#28FFFFFF"),
+              tap([x - 10, by, w + 20, 64], "touch_party", OFF, haptic="light"),
+              label(x + 6, by + 24, 4, WHITE, text="By touch", need_bind=ON), label(x + 176, by + 24, 4, WHITE, text="on", align="right", need_bind=ON), ui("check", [x + 186, by + 8, 48, 48], need_bind=ON),
+              tap([x - 10, by, 260, 64], "touch_party", ON, haptic="light")]
+    bx, bw = x + 262, w - 262 + 10
+    for gate, ink, look in (("dq.k_yes", WHITE, {}), ("dq.k_no", DIM, {"tint": "#70FFFFFF"})):
+        party += [ui("frame", [bx, by + 2, bw, 60], fill="slice", slice=[28, 28, 28, 28], need_bind=gate, **look), label(bx + bw // 2, by + 24, 4, ink, bind_text="dq.k_say", align="center", need_bind=gate),
+                  tap([bx, by, bw, 64], "skills", gate, **({"haptic": "medium"} if ink == WHITE else {}))]
+
+    # A place on the body, tapped: what can be worn there, what the chosen piece would change, and the button that has it done.
+    E1, IR, ROWS = "dq.e_shown", 62, 7  # (the module has the number of rows too, for dq.e_long)
+    view = [x - 10, LY + 92, w + 20, IR * ROWS]
+    each = {"repeat": MAX_GEAR, "repeat_bind": "dq.e_count", "repeat_dy": IR, "scroll": "dq.gear", "need_bind": E1}
+    lx, lw, ly = view[0], view[2] - 14, view[1]
+    party += [{"type": "image", "rect": [x, LY - 4, 72, 72], "src_bind": "dq.e.face", "need_bind": E1},
+              label(x + 88, LY + 2, 5, WHITE, bind_text="dq.e.name", wrap_width=w - 88 - 160, max_lines=1, need_bind=E1), label(x + 88, LY + 42, 4, TAN, bind_text="dq.e.place", need_bind=E1),
+              ui("frame", [x + w - 140, LY + 2, 150, 60], fill="slice", slice=[28, 28, 28, 28], need_bind=E1), label(x + w - 65, LY + 24, 4, WHITE, text="Back", align="center", need_bind=E1),
+              tap([x + w - 160, LY - 20, 180, 92], "gear_back", E1, haptic="light"),
+              ui("line", [x, LY + 70, w, 20], need_bind=E1), label(x + w // 2, ly + 190, 4, DIM, text="Nothing to wear here", align="center", need_bind="dq.e_empty"),
+              {"type": "rect", "rect": [lx, ly + 2, lw, IR - 4], "bg": "#38D9B98C", "color": 0, "frame": 0, **each, "need_bind": "dq.e{i}.on"},
+              {"type": "image", "rect": [lx + 10, ly + 6, 50, 50], "src_bind": "dq.e{i}.src", **each},
+              label(lx + 74, ly + 21, 4, WHITE, bind_text="dq.e{i}.name", wrap_width=lw - 74 - 204, max_lines=1, **each),
+              {"type": "image", "rect": [lx + lw - 202, ly + 8, 46, 46], "src_bind": "dq.e{i}.face", **each},
+              label(lx + lw - 14, ly + 21, 4, TAN, bind_text="dq.e{i}.value", align="right", **each),
+              tap([lx, ly, lw, IR], "gear", None, payload="{i}", haptic="light", **each)]
+    y = ly + IR * ROWS + 4
+    party += [ui("line", [x, y, w, 20], need_bind=E1), label(x + w // 2, y + 118, 4, DIM, text="The attributes stay the same", align="center", need_bind="dq.e_same")]
+    for i in range(11):  # (every value, should all of them change)
+        cx, ry, at = x + i % 2 * (half + 48), y + 34 + i // 2 * 36, f"dq.e.v{i}"
+        party += [label(cx, ry, 4, TAN, bind_text=at + ".name", need_bind=E1), label(cx + half - 52, ry, 4, WHITE, bind_text=at + ".was", align="right", need_bind=E1),
+                  label(cx + half, ry, 4, GREEN, bind_text=at + ".up", align="right", need_bind=E1), label(cx + half, ry, 4, RED, bind_text=at + ".down", align="right", need_bind=E1)]
+    party += [label(x + w // 2, y + 262, 4, colour, bind_text="dq.e_say", align="center", wrap_width=w, max_lines=2, need_bind=gate) for gate, colour in (("dq.e_good", GREEN), ("dq.e_calm", TAN))]
+    bx, by, bw = x + (w - 360) // 2, y + 318, 360
+    for gate, ink, look in (("dq.e_yes", WHITE, {}), ("dq.e_no", DIM, {"tint": "#70FFFFFF"})):
+        party += [ui("frame", [bx, by, bw, 68], fill="slice", slice=[28, 28, 28, 28], need_bind=gate, **look), label(bx + bw // 2, by + 27, 4, ink, bind_text="dq.e_do", align="center", need_bind=gate),
+                  tap([bx, by, bw, 68], "gear_do", gate, **({"haptic": "medium"} if ink == WHITE else {}))]
+    party_scrolls = [{"id": "dq.gear", "rect": view, "count_bind": "dq.e_count", "row_h": IR, "show_bind": E1, "reset_bind": "dq.e_key", "bar": "#FFD9B98C", "bar_track": "#30FFFFFF", "bar_w": 6}]
     party += tabs("party")
 
     # The items' page: the kinds along the top, the chosen kind's list at the left, the chosen item at length at the right.
@@ -644,13 +690,13 @@ def main():
                {"group": "sel", "count": 1, "x": "dq.sel{i}.x", "y": "dq.sel{i}.y", "icon_src_bind": "dq.sel{i}.src", "size": 160}]
     # (dq.icons: the module's Icons(); below zero, the default)
     flags = ["dq.icons", "dq.hide_collected", "dq.show_unvisited", "dq.show_enemy_hp", "dq.show_details", "dq.show_unbeaten", "dq.show_pep",
-             "dq.touch_travel", "dq.touch_items"]
+             "dq.touch_travel", "dq.touch_items", "dq.touch_party"]
     manifest = {
         "format": 1, "title_id": "01006C300E9F0000", "name": "DRAGON QUEST XI S map",  # (the runtime keeps the switches under this name)
         "min_runtime": 22,
         "requires_module": True, "module": {"abi": 1, "build_ids": ["1719AABFA5EAE42B"]},
         "load_plan": "guest/<build>/load-plan.json",
-        "_note": "Reads the game; only fast travel and items by touch, both off until switched on, act in it. The maps, windows, icons, font and item names are read at run time from the player's own game files; none "
+        "_note": "Reads the game; only what is done by touch (fast travel, items, gear, the skill screen), all off until switched on, acts in it. The maps, windows, icons, font and item names are read at run time from the player's own game files; none "
                  "are shipped. GPL-3.0-or-later.",
         "canvas_w": W, "canvas_h": H, "background": BLACK, "font": "file:font.txt", "font_atlas": "module:font/{p}",
         "font_page_h": 1024, "nav": False,
@@ -658,7 +704,7 @@ def main():
         "map": {"style": {"background": BLACK},
                 "areas": {"dq": {"min": [0, 0], "max": [1000, 1000], "image": "file:img/blank.png", "dynamic_markers": markers}}},
         "pages": [{"id": "map", "title": "map", "scrolls": scrolls, "widgets": widgets},
-                  {"id": "party", "title": "party", "widgets": party},
+                  {"id": "party", "title": "party", "scrolls": party_scrolls, "widgets": party},
                   {"id": "items", "title": "items", "scrolls": item_scrolls, "widgets": items},
                   {"id": "recipes", "title": "recipes", "scrolls": recipe_scrolls, "widgets": recipes},
                   {"id": "quests", "title": "quests", "scrolls": quest_scrolls, "widgets": quests},

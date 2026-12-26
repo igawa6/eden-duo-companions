@@ -61,7 +61,7 @@ Six pages, Map, Party, Items, Recipes, Quests and Bestiary, with their names at 
 
 With its switches as they come, it only reads the game. Nothing is written to it or to your save.
 
-Two things act in the game, and each is off until switched on.
+Four things act in the game, and each is off until switched on.
 
 **Fast travel by touch** is the last line of the Filter list. A tap on a
 Zoom point of the world map then opens a card that says whether the hero can go there now, and why not if he cannot, with two
@@ -73,7 +73,15 @@ one uses the item on them. The game's own code for its item menu does it: it tak
 medicinal herb is not wasted on someone at full HP. The same rules come first: not in a battle, with a menu open or during a scene. Items with an event of their
 own (seeds, a chimaera wing) are left to the game's menu. Once the last one is used, no other item is chosen until you tap one.
 
-Both need frame generation to be off when the game starts; the page says so if their helper is not there.
+**Change gear and use skill points by touch** is a switch at the foot of the Party page. With it on, a tap on one of the six places on the body lists what
+that companion can wear there: what is worn now, then the best first, from the bags and from what the others carry and do not wear.
+A tap on a piece shows each attribute as it is and as it would be, by the game's own sum, and what else would come off, such as a shield for a two-handed sword;
+"Put it on" or "Take it off" then does it, with the game's own code and rules. As in the game's menu, a piece from the bag goes to the companion's own bag and what it replaces
+goes back to the bag; with no room there nothing is changed. A second weapon is only listed for those who may hold one.
+
+**Use skill points**, beside that switch, opens the game's own screen for them on the main screen, where the points are spent as always. B closes it.
+
+All of these need frame generation to be off when the game starts; the page says so if their helper is not there. None works in a battle, with a menu open or during a scene.
 
 ## How it reads the game
 
@@ -120,10 +128,10 @@ Both need frame generation to be off when the game starts; the page says so if t
 - **Other areas' maps** (`dq11_browse.cpp`; `dq11_browse.inc`: numbers and ids). Which places were visited, which Zoom points can be
   used and how far the story is are save flags too. The game has not loaded those areas, so what is marked there goes by the
   part of the story each level's name gives, and by what was collected.
-- **Fast travel and items by touch** (`native/helper/dq11_guest_helper.S`, `dualscreen/guest/`, `dq11_helper.cpp`) go through a small helper inside the game, installed by the
+- **What is done by touch** (`native/helper/dq11_guest_helper.S`, `dualscreen/guest/`, `dq11_helper.cpp`) go through a small helper inside the game, installed by the
   runtime's load plan. It replaces the first instruction of the field controller's tick, runs that instruction itself, and does nothing else until the companion asks.
   Asked, it makes the checks above with the game's own functions, on the game's own thread, and calls the function the game travels
-  with, or the one its item menu uses an item with. An item is named with its bag, its place there and how many there are: if any of it has changed, nothing is used. A request the game did not take up within 1.5 seconds is given up, so nothing happens long after a tap. The load plan has the helper's own code, addresses in this
+  with, or those its menus use an item, put on gear and open a screen with. An item is named with its bag, its place there and how many there are: if any of it has changed, nothing is used. A request the game did not take up within 1.5 seconds is given up, so nothing happens long after a tap. The load plan has the helper's own code, addresses in this
   build and the one instruction it replaces. `build_helper_plan.py` makes it and checks each address against the player's own copy of the program; `helper_test.py` runs it in an emulator.
 - **The party** (`dq11_party.cpp`) is read once a second while its page is open (every five seconds otherwise), from the game instance's player object. The
   attributes are the totals the game keeps for its own menu, gear and seeds included. The eight tables of what each level takes are read from the player's own files; `dq11_party.inc` has numbers and ids only.
@@ -194,6 +202,7 @@ On the same device, 25 December 2026, in Cobblestone and Cobblestone Tor:
 - On the Battle page: the pep points were read
   from the running game once, not yet followed up to pepping up, nor was anyone seen pepped up. More than one companion, bosses, monsters called in during a fight, and fleeing were not seen.
 - Most quests: act 1 has few yet. The module was run on a computer with made-up progress, all 60 at each of their four stages.
+- Changing gear and opening the skill screen by touch, on the device: the helper was run in an emulator, with the game's functions made up.
 - Fast travel itself, on the device: the helper loads there and runs at every tick of the game, but no Zoom point was unlocked yet, so its checks and the
   travelling were only run in an emulator, with the game's functions made up.
 - The world map and its Zoom points, on the device. Quests ready to hand in (state 9) were not seen yet.

@@ -32,6 +32,7 @@ inline constexpr SizedName kSizedNames[] = {
     {"dq.d#.name", 0x20},
     {"dq.d#.small", 0x8},
     {"dq.d#.top", 0x8},
+    {"dq.e.name", 0x20},
     {"dq.f#.foot", 0x8},
     {"dq.f#.hp_text", 0xE0},
     {"dq.f#.long", 0x20},

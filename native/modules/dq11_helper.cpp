@@ -5,7 +5,7 @@ namespace dq11 {
 namespace {
 // Offsets in the mailbox: the .equ table of dq11_guest_helper.S
 constexpr u32 kMagicAt = 0x000, kNumberAt = 0x008, kOpAt = 0x00C, kRequestEpochAt = 0x010, kFlagAt = 0x018, kItemAt = 0x020, kBagAt = 0x028, kIndexAt = 0x02C,
-              kCountAt = 0x030, kTargetAt = 0x034, kAnsweredAt = 0x060, kCodeAt = 0x064, kWhyAt = 0x068, kWhoAt = 0x06C, kReachAt = 0x070, kEpochAt = 0xFFC;
+              kCountAt = 0x030, kTargetAt = 0x034, kSlotAt = 0x038, kAnsweredAt = 0x060, kCodeAt = 0x064, kWhyAt = 0x068, kWhoAt = 0x06C, kReachAt = 0x070, kValuesAt = 0x080, kEpochAt = 0xFFC;
 constexpr u32 kCheck = 1, kTravel = 2, kItemCheck = 3, kItemUse = 4; // the helper's ops
 constexpr u32 kOk = 0, kRefused = 5;
 constexpr u64 kPatience = 1500, kEvery = 500, kLeavingFor = 15000, kItemEvery = 1000, kSettle = 1200; // ms
@@ -40,6 +40,11 @@ Helper::State Helper::Poll(u32 number, u64 now, Answer* out) {
     Answer a;
     if (box_.load(kAnsweredAt, &answered) && answered == number && box_.load(kCodeAt, &a.code) && box_.load(kWhyAt, &a.why) && box_.load(kWhoAt, &a.who) &&
         box_.load(kReachAt, &a.reach)) {
+        for (std::size_t i = 0; a.code == kOk && i < a.values.size(); ++i) {
+            u32 v = 0;
+            box_.load(kValuesAt + 4 * static_cast<u32>(i), &v);
+            a.values[i] = static_cast<std::int32_t>(v);
+        }
         waiting_ = 0;
         *out = a;
         return State::kAnswered;
@@ -179,6 +184,75 @@ void ItemUse::Step(u64 now) {
     at_ = now, using_ = target_ >= 0;
     asked_ = helper_.Ask(using_ ? kItemUse : kItemCheck, fields, now);
     if (!asked_) why_ = ItemWhy::kNoAnswer, target_ = -1, using_ = false;
+}
+
+Fields GearFields(int who, int slot, u64 name, int bag, int index) {
+    return {{kItemAt, Low(name)}, {kItemAt + 4, High(name)}, {kBagAt, static_cast<u32>(bag)}, {kIndexAt, static_cast<u32>(index)},
+            {kTargetAt, static_cast<u32>(who)}, {kSlotAt, static_cast<u32>(slot)}};
+}
+
+const char* ChoreSays(ChoreWhy why) {
+    switch (why) {
+    case ChoreWhy::kReady:
+    case ChoreWhy::kGone:
+    case ChoreWhy::kAsking:
+    case ChoreWhy::kDone: return "";
+    case ChoreWhy::kBattle: return "Not during a battle";
+    case ChoreWhy::kMenu: return "Close the game's menu first";
+    case ChoreWhy::kNoEffect: return "The game did not allow it";
+    case ChoreWhy::kAway: return "Not with you right now";
+    case ChoreWhy::kCannotWear: return "This cannot be worn here";
+    case ChoreWhy::kBagFull: return "Their own bag is full";
+    case ChoreWhy::kNoArmour: return "Not in a game without armour";
+    case ChoreWhy::kNoPoints: return "No skill points to use";
+    case ChoreWhy::kNoHelper: return "Needs frame generation off";
+    default: return "Not possible right now";
+    }
+}
+
+void Chore::Open(const Fields& fields, u32 act) {
+    if (open_ && ((act == act_ && fields == fields_) || go_ || (doing_ && asked_))) return;
+    Close();
+    open_ = true, fields_ = fields, act_ = act, at_ = 0;
+    why_ = helper_.Bound() ? ChoreWhy::kAsking : ChoreWhy::kNoHelper;
+}
+
+void Chore::Close() {
+    helper_.Abandon(asked_);
+    asked_ = 0;
+    open_ = go_ = doing_ = false;
+    yes_.reset();
+}
+
+bool Chore::Go() {
+    if (!open_ || go_ || doing_ || why_ != ChoreWhy::kReady) return false;
+    return go_ = true;
+}
+
+void Chore::Step(u64 now) {
+    if (!helper_.Bound() || !open_) return;
+    if (asked_) {
+        Helper::Answer a;
+        const auto state = helper_.Poll(asked_, now, &a);
+        if (state == Helper::State::kWaiting) return;
+        asked_ = 0;
+        const bool yes = state == Helper::State::kAnswered && a.code == kOk;
+        const auto known = [](u32 w) { return (w >= 1 && w <= 4) || w == u32(ChoreWhy::kGone) || w == u32(ChoreWhy::kNoEffect) || (w >= u32(ChoreWhy::kAway) && w <= u32(ChoreWhy::kNoPoints)); };
+        why_ = yes ? (doing_ ? ChoreWhy::kDone : ChoreWhy::kReady)
+               : state == Helper::State::kAnswered && a.code == kRefused && known(a.why) ? ChoreWhy(a.why)
+                                                                                        : ChoreWhy::kNoAnswer;
+        if (yes && !doing_) yes_ = a;
+        if (!yes) yes_.reset();
+        if (yes && doing_) ++done_;
+        if (doing_ || !yes) go_ = false;
+        if (doing_) at_ = now; // it takes a moment to show
+        doing_ = false;
+    }
+    if (why_ == ChoreWhy::kDone && now - at_ < kSettle) return;
+    if (helper_.Busy() || !(go_ || at_ == 0 || now - at_ >= kItemEvery)) return;
+    at_ = now, doing_ = go_;
+    asked_ = helper_.Ask(go_ ? act_ : check_, fields_, now);
+    if (!asked_) why_ = ChoreWhy::kNoAnswer, go_ = doing_ = false, yes_.reset();
 }
 
 } // namespace dq11

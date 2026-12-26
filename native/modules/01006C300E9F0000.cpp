@@ -130,6 +130,18 @@ struct Companion {
     std::uint64_t party_at = 0;
     Kept party_kept;                         ///< what its page shows
     int member = 0;                          ///< which of the eight is shown at length
+    // Gear and skill points by touch:
+    dq11::Chore gear{helper, dq11::kGearCheck}, skills{helper, dq11::kSkillsCheck};
+    dq11::GearBook gear_book;
+    int gear_slot = 0;                       ///< 1 to 6: that place's pieces are listed; 0: none are
+    int gear_who = 0;                        ///< whose
+    bool gear_ready = false;                 ///< the button is lit: a piece is chosen, and the game says yes
+    bool gear_two = false;                   ///< they may hold a second weapon, by the helper's last answer
+    std::optional<std::pair<dq11::GameName, int>> gear_pick; ///< the chosen piece and its bag; none: the one worn
+    std::vector<dq11::GearLine> gear_lines;
+    std::uint64_t gear_at = 0, gear_until = 0; ///< when the bags were last read; until when `gear_did` is shown
+    std::string gear_did, gear_does, gear_said, skills_said; ///< (what a yes will do; the last answers logged)
+    Kept gear_kept;
     // The items:
     bool items_page = false;
     std::uint64_t items_at = 0;              ///< when they were last read; 0: at once
@@ -249,6 +261,7 @@ std::shared_ptr<const dq11::FontAtlas> Font(Companion& c) {
 enum CraftKind { kWeapons, kArmour, kAccessories, kMedals, kCraftKinds }; ///< the recipes page's headings
 constexpr int kRecipeLines = 260; ///< that page's most lines (gen_manifest.py MAX_RECIPES)
 constexpr int kItemLines = 400; ///< the page's most lines (gen_manifest.py MAX_ITEMS)
+constexpr int kGearLines = 200; ///< gen_manifest.py MAX_GEAR
 constexpr int ZoomSlot = -2; ///< Companion::slots: ZoomSlot - i stands for dq11::kZooms[i]
 static_assert(std::size(dq11::kZooms) <= dq11::kMaxPins);
 
@@ -589,6 +602,134 @@ void PublishItems(Companion& c, const EdenDsmodHostApi* h, const dq11::MemRead& 
         }
     }
     out.Publish(h);
+}
+
+/// On the party's page with its switch on: the button for the game's own skill screen and, once a place on the body is tapped, what
+/// can be worn there, the values it would make by the game's own sum, and the button that has it done.
+void PublishGear(Companion& c, const EdenDsmodHostApi* h, const dq11::MemRead& read) {
+    if (!h->publish_i64) return;
+    const auto now = NowMs();
+    const bool page = c.party_page && c.party && !c.party->members.empty(), on = page && FlagUp(h, "@flag:dq.touch_party");
+    if (!on) c.gear_slot = 0;
+    const auto number = [&](const char* name, std::int64_t v) { h->publish_i64(h->userdata, name, v); };
+    const auto text = [&](const char* name, const std::string& v) { h->publish_text(h->userdata, name, v.c_str()); };
+    const auto log = [&](std::string& last, const char* what, const std::string& said) {
+        if (said.empty() || said == last || !h->log) return;
+        last = said;
+        h->log(h->userdata, EDEN_DSMOD_LOG_INFO, (std::string("DQ XI companion: ") + what + ": " + said).c_str());
+    };
+    const bool open = c.gear_slot > 0;
+    number("dq.c_shown", c.party.has_value() && !open);
+    number("dq.t_on", on && !open);
+    number("dq.t_off", page && !on);
+    number("dq.e_shown", open);
+    if (on && !open) {
+        c.skills.Open({}, dq11::kSkillsOpen);
+        c.skills.Step(now);
+        const auto why = c.skills.Why();
+        const std::string said = why == dq11::ChoreWhy::kDone ? "Opened in the game" : dq11::ChoreSays(why);
+        const bool yes = why == dq11::ChoreWhy::kReady;
+        number("dq.k_yes", yes), number("dq.k_no", !yes);
+        text("dq.k_say", yes || said.empty() ? "Use skill points" : said);
+        log(c.skills_said, "skill screen by touch", yes ? "ready" : said);
+    } else {
+        c.skills.Close();
+        number("dq.k_yes", 0), number("dq.k_no", 0);
+    }
+    c.gear_ready = false;
+    if (!open) {
+        c.gear.Close();
+        return;
+    }
+    const auto member = [&]() -> const dq11::Member& {
+        const auto& all = c.party->members;
+        const auto at = std::find_if(all.begin(), all.end(), [&](const auto& m) { return m.who == c.member; });
+        return at == all.end() ? all.front() : *at;
+    };
+    if (member().who != c.gear_who) c.gear_who = member().who, c.gear_pick.reset(), c.gear_two = false, c.gear_at = 0, c.gear_until = 0;
+    if (c.gear_at == 0 || now - c.gear_at >= 1000) {
+        c.gear_at = now;
+        ReadAllBags(c, h, read);
+        c.gear_lines.clear();
+        if (c.bags)
+            c.gear_lines = dq11::GearFor(*c.bags, c.gear_who, c.gear_slot, c.gear_two, [&](dq11::GameName name) { return dq11::ReadGear(read, h->main_base, c.gear_book, name); });
+        if (c.gear_lines.size() > static_cast<std::size_t>(kGearLines)) c.gear_lines.resize(static_cast<std::size_t>(kGearLines));
+    }
+    if (!c.party) return; // (it went while the bags were read)
+    // the chosen piece: the one tapped while it is there, else what is worn
+    const auto& lines = c.gear_lines;
+    int chosen = !lines.empty() && lines.front().held.worn ? 0 : -1;
+    if (c.gear_pick)
+        for (std::size_t i = 0; i < lines.size(); ++i)
+            if (!lines[i].held.worn && std::pair{lines[i].held.name, lines[i].held.bag} == *c.gear_pick) chosen = static_cast<int>(i);
+    const auto* piece = chosen >= 0 ? &lines[static_cast<std::size_t>(chosen)].held : nullptr;
+    const bool take_off = piece && piece->worn;
+    const auto id = piece ? static_cast<std::uint64_t>(piece->name.number) << 32 | piece->name.name : 0;
+    const auto words = Words(c);
+    const auto word = [&](const dq11::Held& held) { return ItemWord(words.get(), held.item); };
+    c.gear.Open(dq11::GearFields(c.gear_who, c.gear_slot, id, !piece || take_off ? -1 : piece->bag, !piece || take_off ? 0 : piece->index), take_off ? dq11::kGearOff : dq11::kGearOn);
+    const int done = c.gear.Done();
+    c.gear.Step(now);
+    if (c.gear.Done() != done) { // the page follows at once
+        c.gear_until = now + 2500, c.gear_did = c.gear_does;
+        c.gear_at = c.party_at = 0, c.gear_pick.reset();
+        log(c.gear_said, "gear by touch", "done");
+    }
+    const auto why = c.gear.Why();
+    const auto& answer = c.gear.Yes();
+    if (answer && (answer->reach == 1) != c.gear_two) c.gear_two = answer->reach == 1, c.gear_at = c.gear_slot == 2 ? 0 : c.gear_at;
+    const bool said = now < c.gear_until, yes = piece && why == dq11::ChoreWhy::kReady && !said;
+    c.gear_ready = yes;
+    const auto& m = member();
+    auto& out = c.gear_kept = {};
+    constexpr const char* Places[dq11::kSlots]{"Right hand", "Left hand", "Head", "Body", "Accessory", "Accessory"};
+    out.texts["dq.e.face"] = UiKey + ("face" + std::to_string(m.who + 1));
+    out.texts["dq.e.name"] = m.name;
+    out.texts["dq.e.place"] = Places[c.gear_slot - 1];
+    out.numbers["dq.e_count"] = static_cast<std::int64_t>(lines.size());
+    out.numbers["dq.e_long"] = lines.size() > 7; // more than the list shows at once (gen_manifest.py has the number too)
+    out.numbers["dq.e_empty"] = lines.empty();
+    out.numbers["dq.e_key"] = c.gear_who * 8 + c.gear_slot;
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+        const auto& held = lines[i].held;
+        const std::string at = "dq.e" + std::to_string(i);
+        out.numbers[at + ".on"] = static_cast<int>(i) == chosen;
+        out.texts[at + ".src"] = ItemPicture(held.item);
+        out.texts[at + ".name"] = word(held);
+        out.texts[at + ".value"] = held.worn ? "Worn" : lines[i].value <= 0 || c.gear_slot > 4 ? "" : (lines[i].attack ? "Attack " : "Defence ") + std::to_string(lines[i].value);
+        if (held.owner >= 0 && held.owner != c.gear_who) out.texts[at + ".face"] = UiKey + ("face" + std::to_string(held.owner + 1));
+    }
+    std::string say = said ? c.gear_did : !piece ? (lines.empty() ? "" : "Choose a piece")
+                      // (the list holds only what they may wear: here it is the other hand that is not free)
+                      : c.gear_slot == 2 && why == dq11::ChoreWhy::kCannotWear ? "Their other weapon needs both hands" : dq11::ChoreSays(why);
+    if (yes && answer) {
+        constexpr std::pair<int, const char*> Shown[]{{dq11::kAttack, "Attack"}, {dq11::kDefence, "Defence"}, {dq11::kMaxHp, "Max HP"}, {dq11::kMaxMp, "Max MP"},
+            {dq11::kStrength, "Strength"}, {dq11::kResilience, "Resilience"}, {dq11::kAgility, "Agility"}, {dq11::kDeftness, "Deftness"}, {dq11::kCharm, "Charm"},
+            {dq11::kMight, "Magical Might"}, {dq11::kMending, "Magical Mending"}};
+        int cell = 0;
+        for (const auto& [value, label] : Shown) {
+            const int was = m.values[static_cast<std::size_t>(value)], will = answer->values[static_cast<std::size_t>(value)];
+            if (was == will) continue;
+            const std::string at = "dq.e.v" + std::to_string(cell++);
+            out.texts[at + ".name"] = label;
+            out.texts[at + ".was"] = std::to_string(was) + "  >";
+            out.texts[at + (will > was ? ".up" : ".down")] = std::to_string(will);
+        }
+        out.numbers["dq.e_same"] = cell == 0;
+        std::string off;
+        for (int s = 1; s <= dq11::kSlots; ++s) {
+            const int item = m.worn[static_cast<std::size_t>(s - 1)];
+            if (s != c.gear_slot && answer->who >> s & 1 && item >= 0) off += (off.empty() ? "" : ", ") + ItemWord(words.get(), item);
+        }
+        if (!off.empty()) say = "Also comes off: " + off;
+        c.gear_does = (take_off ? "Taken off: " : "Now worn: ") + word(*piece);
+    }
+    out.numbers["dq.e_good"] = said, out.numbers["dq.e_calm"] = !said;
+    out.texts["dq.e_say"] = say;
+    out.numbers["dq.e_yes"] = yes, out.numbers["dq.e_no"] = piece && !yes;
+    out.texts["dq.e_do"] = take_off ? "Take it off" : "Put it on";
+    out.Publish(h);
+    if (!said) log(c.gear_said, "gear by touch", yes ? "ready" : dq11::ChoreSays(why));
 }
 
 /// The recipes known, what each takes against what there is, and the mini medals' rewards: those had and the next one.
@@ -1385,6 +1526,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         PublishMaps(c, h, read);
         PublishBattle(c, h, read); // (before the quests' page, which publishes dq.to_map)
         PublishParty(c, h, read);
+        PublishGear(c, h, read);
         PublishItems(c, h, read);
         PublishItemUse(c, h);
         PublishRecipes(c, h, read);
@@ -1495,6 +1637,24 @@ EdenDsmodBool OnAction(void* p, const char* action, std::int64_t arg) {
         c.party_at = 0;
         return EDEN_DSMOD_TRUE;
     }
+    if (std::strcmp(action, "gear_slot") == 0) {
+        if (!c.party || arg < 1 || arg > dq11::kSlots) return EDEN_DSMOD_FALSE;
+        c.gear_slot = static_cast<int>(arg), c.gear_who = -1; // (whose: the companion shown)
+        return EDEN_DSMOD_TRUE;
+    }
+    if (std::strcmp(action, "gear_back") == 0) {
+        c.gear_slot = 0;
+        return EDEN_DSMOD_TRUE;
+    }
+    if (std::strcmp(action, "gear") == 0) {
+        if (c.gear_slot == 0 || c.gear.Going() || arg < 0 || arg >= static_cast<std::int64_t>(c.gear_lines.size())) return EDEN_DSMOD_FALSE;
+        const auto& held = c.gear_lines[static_cast<std::size_t>(arg)].held;
+        c.gear_pick.reset(), c.gear_until = 0;
+        if (!held.worn) c.gear_pick = std::pair{held.name, held.bag};
+        return EDEN_DSMOD_TRUE;
+    }
+    if (std::strcmp(action, "gear_do") == 0) return c.gear_slot > 0 && c.gear_ready && c.gear.Go() ? EDEN_DSMOD_TRUE : EDEN_DSMOD_FALSE;
+    if (std::strcmp(action, "skills") == 0) return c.gear_slot == 0 && c.skills.Go() ? EDEN_DSMOD_TRUE : EDEN_DSMOD_FALSE;
     if (std::strcmp(action, "kind") == 0) {
         if (arg < 0 || arg >= dq11::kItemKinds) return EDEN_DSMOD_FALSE;
         c.kind = static_cast<int>(arg);
