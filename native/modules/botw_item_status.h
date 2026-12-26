@@ -3,6 +3,7 @@
 #include "botw_consumables.h"
 #include "botw_status_metadata.h"
 #include "botw_key.h"
+#include "botw_language.h"
 #include "botw_text_measure.h"
 #include "botw_layout_fx.h"
 #include <algorithm>
@@ -82,12 +83,12 @@ inline void publish_recovery(const EdenDsmodHostApi& h,const std::string& prefix
   h.publish_text(h.userdata,(prefix+".extra_text").c_str(),extra.c_str());
   h.publish_i64(h.userdata,(prefix+".extra_valid").c_str(),!extra.empty());
   // Iteration 13: text at the well's 8 px inset (816 + 8), heart 8 px after it, 8 px right pad.
-  h.publish_i64(h.userdata,(prefix+".full_icon_x").c_str(),824+MeasureTextPx("Full recovery",5)+8);
+  h.publish_i64(h.userdata,(prefix+".full_icon_x").c_str(),824+MeasureTextPx(localize("Full recovery"),5)+8);
   h.publish_i64(h.userdata,(prefix+".extra_icon_x").c_str(),824+MeasureTextPx(extra,5)+8);
   for(int row=0;row<3;++row) {
     const int count=r.valid&&!r.full?std::clamp((r.quarters+3)/4-row*10,0,10):0;
     int width=count?count*34+12:0;
-    if(r.valid&&r.full&&row==0)width=MeasureTextPx("Full recovery",5)+54;
+    if(r.valid&&r.full&&row==0)width=MeasureTextPx(localize("Full recovery"),5)+54;
     if(r.valid&&r.full&&row==1&&!extra.empty())width=MeasureTextPx(extra,5)+54;
     h.publish_i64(h.userdata,(prefix+".row_width"+std::to_string(row)).c_str(),width);
   }

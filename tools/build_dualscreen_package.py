@@ -262,6 +262,11 @@ def validate_staged_package(staged: Path, package_manifest: dict, expected_title
     # A package is only installable when all local assets named by its manifest are present.  Paths
     # are relative to dualscreen/, matching the runtime VFS; reject traversal rather than allowing
     # a malformed manifest to point outside the archive.
+    # A message file may name its language as {REGION} / {LANG}; the runtime fills them from msbt_lang.
+    languages = list((ds_manifest.get("msbt_lang") or {}).values())
+    if ds_manifest.get("msbt_lang_fallback"):
+        languages.append(ds_manifest["msbt_lang_fallback"])
+
     def check_file_references(value: object) -> None:
         if isinstance(value, dict):
             for child in value.values():
@@ -270,6 +275,10 @@ def validate_staged_package(staged: Path, package_manifest: dict, expected_title
             for child in value:
                 check_file_references(child)
         elif isinstance(value, str) and value.startswith("file:"):
+            if languages and ("{REGION}" in value or "{LANG}" in value):
+                for region, lang in languages:
+                    check_file_references(value.replace("{REGION}", region).replace("{LANG}", lang))
+                return
             reference = value[5:]
             parsed = PurePosixPath(reference)
             if not reference or parsed.is_absolute() or ".." in parsed.parts:

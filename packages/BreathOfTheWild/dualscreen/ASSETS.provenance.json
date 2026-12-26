@@ -92,6 +92,10 @@
   "assets/i13-tw-clockplate.png": {
    "origin": "generated",
    "source": "tools/i13-timeweather.py -- ImageDraw rounded rectangle, blurred"
+  },
+  "assets/text/*.msbt": {
+   "origin": "generated",
+   "source": "tools/botw/build_text.py -- the companion's own captions from tools/botw/companion_text.json, no game text"
   }
  }
 }

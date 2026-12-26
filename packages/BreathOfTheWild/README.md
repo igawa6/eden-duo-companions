@@ -2,7 +2,7 @@
 
 Title `01007EF00011E000`, game versions 1.6.0 (`8E9978D50BDD20B4…`) and 1.9.0
 (`CD57B23FA4BBAD65…`), with or without the DLC.
-Companion 1.1.1 for Eden Duo 1.3.2 (runtime 22) or newer.
+Companion 1.2.0 for Eden Duo 1.3.2 (runtime 22) or newer.
 
 The Sheikah Slate moves to the second screen: equip, eat, plan and travel without opening the
 pause menu.
@@ -18,6 +18,18 @@ pause menu.
   the DLC).
 - **Quests, Trackers and Recipes**, plus title, loading and pause views.
 - Any other game version shows a notice and reads nothing.
+
+## Languages
+
+The companion follows the language the game runs in. Item, quest and place names come from the
+game's own files in English, Spanish, French, German, Italian and Dutch. The companion's own
+captions exist in English and Spanish; the other languages show them in English. Languages that
+`Font_US` cannot draw stay in English. On 1.6.0 the language is not located in memory, so the
+texts the module writes (item descriptions, status lines) stay in English there.
+
+To translate the captions: add a language to `tools/botw/companion_text.json`, run
+`tools/botw/build_text.py`, and point its `msbt_lang` entries in the manifest at the new file.
+The module's status lines live in `native/modules/botw_text_es.h` (applied by `botw_language.h`).
 
 The package ships no game art. Icons, the map, the font and all text are read from the player's
 own game files at runtime. The PNGs in `dualscreen/assets/` are drawn by code (frames, buttons,
@@ -64,7 +76,7 @@ Package:
 
 ```sh
 tools/build_dualscreen_package.py --package packages/BreathOfTheWild --output dist \
-    --version 1.1.1 --min-runtime 22 \
+    --version 1.2.0 --min-runtime 22 \
     --module linux-x86_64=build-botw/linux-x86_64/01007EF00011E000.so \
     --module android-arm64-v8a=build-botw/android-arm64-v8a/01007EF00011E000.so \
     --build-id 8E9978D50BDD20B4C8395A106C27FFDE00000000000000000000000000000000 \
@@ -73,8 +85,8 @@ tools/compact_zip.py dist/01007EF00011E000.dsmod.zip
 ```
 
 With the byte-identical modules this reproduces the published
-`01007EF00011E000-BreathOfTheWild-1.1.1.dsmod.zip`
-(sha256 `7cacdc918c6642750814359b299121c1f11503a3692b8e02768804f850fe35a7`).
+`01007EF00011E000-BreathOfTheWild-1.2.0.dsmod.zip`
+(sha256 `4d453fd5829db2af5f0cba996b690f479573a797f715d46e4bd972e3341c6961`).
 
 The manifest and the code-drawn assets are committed as package source. The scripts that first
 generated them worked on local research data and game files, so they are not part of this

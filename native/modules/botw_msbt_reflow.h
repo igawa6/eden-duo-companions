@@ -38,6 +38,7 @@
 #include <vector>
 
 #include "botw_description_table.h"
+#include "botw_language.h"
 
 namespace botw {
 
@@ -484,14 +485,11 @@ inline std::string StripUpgradeSuffix(std::string_view item) {
 
 /// Every alias used by the description table is either "botw_<X>" (ActorType/<X>.msbt) or
 /// "quest_<Name>" (QuestMsg/QL_<Name>.msbt) -- verified against the full, current description
-/// table (see NOTES.md "path derivation"); both resolve under the one USen message archive this
-/// package already hard-codes for every alias (prototype/dualscreen/manifest.json's "msbt" dict
-/// has no language table at all -- this companion has always shown USen text regardless of the
-/// player's own language setting). Returns "" for an alias outside those two shapes so callers
+/// table (see NOTES.md "path derivation"); both resolve under the message archive of
+/// the language the game runs in (botw_language.h), the same one the manifest's "msbt_lang" picks. Returns "" for an alias outside those two shapes so callers
 /// fail soft onto the existing text_map rendering instead of guessing a wrong path.
 inline std::string BuildMsbtPath(std::string_view alias) {
-    constexpr std::string_view Archive =
-        "romfs:/Pack/Bootup_USen.pack#Message/Msg_USen.product.ssarc#";
+    const std::string Archive = message_archive();
     if (alias.starts_with("botw_")) {
         return std::string(Archive) + "ActorType/" + std::string(alias.substr(5)) + ".msbt";
     }
@@ -541,6 +539,11 @@ public:
     /// in that case (see NOTES.md "fallback").
     const std::string& Lookup(ReadRomfs read_romfs, void* userdata, uint64_t hash) {
         static const std::string empty;
+        if (language_ != language()) { // text fetched before the game settled its language
+            language_ = language();
+            by_path_.clear();
+            by_hash_.clear();
+        }
         const auto it = by_hash_.find(hash);
         if (it != by_hash_.end()) {
             return it->second;
@@ -622,6 +625,7 @@ private:
 
     std::unordered_map<std::string, std::unordered_map<std::string, std::u16string>> by_path_;
     std::unordered_map<uint64_t, std::string> by_hash_;
+    int language_{-1};
 };
 
 } // namespace botw
