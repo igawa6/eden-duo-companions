@@ -81,6 +81,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 61 | [The Witcher 3: Wild Hunt](#the-witcher-3-wild-hunt) | `0100E67012924000` | 4.04b | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/the-witcher-3-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
 | 62 | [DRAGON QUEST XI S: Echoes of an Elusive Age - Definitive Edition](#dragon-quest-xi-s-echoes-of-an-elusive-age-definitive-edition) | `01006C300E9F0000` | 1.0.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-xi-s-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
 | 63 | [Donkey Kong Country: Tropical Freeze](#donkey-kong-country-tropical-freeze) | `0100C1F0051B6000` | 1.0.2 (v131072) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/donkey-kong-country-tropical-freeze-1.0.0) | ⭐<br><a href="https://github.com/Sauce4117"><img src="https://img.shields.io/badge/Sauce4117-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Sauce4117"></a> |
+| 64 | [Grand Theft Auto: San Andreas - The Definitive Edition](#gta-san-andreas) | `010065A014024000` | 1.0.8 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/gta-san-andreas-1.0.0) | ⭐<br><a href="https://github.com/kevindesousa"><img src="https://img.shields.io/badge/kevindesousa-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="kevindesousa"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1954,6 +1955,31 @@ Companion rendered in the game's own style using textures and fonts decoded at r
 
 The companion ships no game art or text: icons, parchment, title logo, and fonts come from your own game at runtime.
 Contributed by [Sauce4117](https://github.com/Sauce4117). Code: GPL-3.0-or-later. [Build and test](packages/DonkeyKongCountryTropicalFreeze/README.md)
+
+</details>
+
+---
+
+<a id="gta-san-andreas"></a>
+
+## Grand Theft Auto: San Andreas - The Definitive Edition
+
+<details>
+<summary>Details</summary>
+
+`010065A014024000` · Update 1.0.8 (`B898981D361D0201`) · companion 1.0.0 · runtime 25 · Android `arm64-v8a`
+
+| Map | GPS route | Whole map |
+|:---:|:---:|:---:|
+| <img src="screenshots/gta-san-andreas/map.png" width="300" alt="Grand Theft Auto: San Andreas: Map"> | <img src="screenshots/gta-san-andreas/route.png" width="300" alt="Grand Theft Auto: San Andreas: GPS route"> | <img src="screenshots/gta-san-andreas/whole.png" width="300" alt="Grand Theft Auto: San Andreas: Whole map"> |
+
+- **Map.** The game's radar map around CJ, with its blips and the route the game computes. Districts not discovered yet are dimmed. Drag and pinch for a free view, or show the whole map.
+- **Waypoint.** A long press on the map sets or removes the game's own waypoint. This is the only thing the companion writes.
+- **Status strip.** Weapon and ammunition, district, health, armour, wanted level, vehicle condition, clock and money.
+- **Tested** in Peanuts Native on an AYN Thor. Not tested in Eden Duo.
+
+The companion ships no game art, text or map data: they come from your own game at runtime.
+Contributed by [kevindesousa](https://github.com/kevindesousa). Code: GPL-3.0-or-later. [Details](packages/GTASanAndreas/README.md) · [Tools](tools/gta-sa/README.md)
 
 </details>
 

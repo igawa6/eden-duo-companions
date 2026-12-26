@@ -1,0 +1,9 @@
+{
+ "format": 1,
+ "type": "dual-screen-mod",
+ "title_id": "010065A014024000",
+ "name": "GTA San Andreas",
+ "version": "1.0.0",
+ "requires_module": true,
+ "min_runtime": 25
+}
