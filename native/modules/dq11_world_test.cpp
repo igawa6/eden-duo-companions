@@ -45,8 +45,9 @@ FakeMemory LiveCobblestoneTor() {
     m.q(lp + 0x40, pc);
     m.q(pc + 0x3A0, pawn);
     m.q(pawn + 0x170, root);
-    const float loc[6] = {-1131.94f, 30258.9f, 4326.88f, 0.f, 175.f, 0.f};
-    m.put(root + 0x198, loc, sizeof loc);
+    // yaw 175 as a quaternion, no scale read
+    const float at[7] = {0.f, 0.f, 0.9990482f, 0.0436194f, -1131.94f, 30258.9f, 4326.88f};
+    m.put(root + 0x1C0, at, sizeof at);
     m.q(pc + 0x420, hud);
     m.q(hud + 0x610, umg);
     m.q(umg + 0x218, mc);
@@ -75,7 +76,10 @@ static void reads_hero_through_the_engine_chain() {
     if (!h) { std::printf("  why: %s\n", why.c_str()); return; }
     CHECK(Near(h->x, -1131.94) && Near(h->y, 30258.9) && Near(h->z, 4326.88));
     CHECK(Near(h->yaw, 175));
-    CHECK(h->row == "D01_3F_01");
+    CHECK(h->row == "D01_3F_01" && h->area.empty()); // no area there: the hero all the same
+    FakeMemory with = m;
+    with.q(0x29fba2c800 + 0x1C8, 229012);
+    CHECK(ReadHero(with.reader(), kMain)->area == "D01_3F_01");
 }
 
 static void broken_chain_reads_nothing() {
@@ -88,6 +92,18 @@ static void broken_chain_reads_nothing() {
     const char wide[] = "\x29\xfd\x06\x00\0\0\0\0\0\0\0\0\0\0\0\0D\0" "0\0"; // a wide FName entry is not a row name
     w.put(0x29f0000100, wide, sizeof wide);
     CHECK(!ReadHero(w.reader(), kMain).has_value());
+}
+
+static void odd_rotation_reads_nothing() {
+    FakeMemory m = LiveCobblestoneTor();
+    const float none[7] = {0, 0, 0, 0, -1131.94f, 30258.9f, 4326.88f}; // still being set up
+    m.put(0x29f4b2d580 + 0x1C0, none, sizeof none);
+    CHECK(!ReadHero(m.reader(), kMain).has_value());
+    const float back[7] = {0, 0, -0.8459f, 0.5333f, 1, 2, 3}; // a negative yaw
+    m.put(0x29f4b2d580 + 0x1C0, back, sizeof back);
+    const auto h = ReadHero(m.reader(), kMain);
+    CHECK(h.has_value());
+    if (h) CHECK(Near(h->yaw, -115.55, 0.1) && Near(h->x, 1) && Near(h->z, 3));
 }
 
 static void places_hero_on_cobblestone_tor_top() {
@@ -130,6 +146,7 @@ int main() {
     arrow_moves_at_most_four_times_a_second();
     reads_hero_through_the_engine_chain();
     broken_chain_reads_nothing();
+    odd_rotation_reads_nothing();
     places_hero_on_cobblestone_tor_top();
     row_without_camera_shows_picture_only();
     heading_wraps();
