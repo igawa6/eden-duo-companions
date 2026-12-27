@@ -72,7 +72,7 @@ struct LoadedProgram {
     bool active = true;
     unsigned mapped = 0, reads = 0;
     size_t amount = 0;
-    uint64_t interrupt = 0, blocked = 0;
+    uint64_t interrupt = 0, blocked = 0, change_after_read = 0;
     EdenDsmodHostApi host{};
     void select_x() {
         std::memcpy(metadata.bytes.data() + 0x40, spira::x::program_id, 32);
@@ -117,6 +117,10 @@ struct LoadedProgram {
             if (first < last)
                 std::memcpy(static_cast<uint8_t*>(out) + (first - at),
                             p.sample.bytes.data() + (first - p.body), last - first);
+            if (p.change_after_read && p.change_after_read >= at && p.change_after_read < at + n) {
+                p.sample.bytes.at(p.change_after_read - p.body) ^= 1;
+                p.change_after_read = 0;
+            }
             if (p.interrupt && n == 0x84 && at >= data && at < p.body - 0x10000) {
                 p.put(p.interrupt, 0, p.interrupt == p.body - 0x30 ? 4 : 8);
                 p.interrupt = 0;
@@ -173,6 +177,110 @@ void reads_party_and_refreshes() {
     assert(reader.sample(p.host, f) && f.count == 2 && f.party[0].active);
     g.bytes[at + roster + 1] = 255;
     assert(!reader.sample(p.host, f)); // A bench without a front line is incomplete.
+}
+
+void current_bag_and_equipment() {
+    LoadedProgram p;
+    p.select_x();
+    auto& b = p.sample.bytes;
+    constexpr size_t ids = 0x3ecc, counts = 0x40cc, gear = 0x449c;
+    auto half = [&](size_t pos, unsigned v) {
+        b[pos] = uint8_t(v);
+        b[pos + 1] = uint8_t(v >> 8);
+    };
+    half(ids, 0x2000);
+    b[counts] = 9;
+    half(ids + 6, 0x2001); // Zero count after the last copy was used.
+    half(ids + 510, 0x206f);
+    b[counts + 255] = 99;
+    for (int who = 0; who < 7; ++who) {
+        b[actor + who * stride + 0x2d] = 0xff;
+        b[actor + who * stride + 0x2e] = 0xff;
+    }
+    auto piece = [&](unsigned slot, unsigned who, bool armor, bool worn) {
+        const size_t at = gear + 22 * slot;
+        half(at, armor ? 0x509d : 0x5046);
+        b[at + 2] = 1;
+        b[at + 4] = uint8_t(who);
+        b[at + 5] = uint8_t(armor);
+        b[at + 6] = worn ? uint8_t(who) : 0xff;
+        b[at + 11] = 4;
+        half(at + 14, 0x8000);
+        half(at + 16, 0xff);
+        half(at + 18, 0x8080);
+        half(at + 20, 0xff);
+        if (worn) b[actor + who * stride + 0x2d + unsigned(armor)] = uint8_t(slot);
+    };
+    piece(0, 0, false, false);
+    piece(4, 0, true, true);
+    piece(5, 2, true, false); // Still absent from the roster.
+    piece(6, 1, true, false);
+    b[gear + 6 * 22 + 3] = 2; // Hidden.
+    piece(199, 4, false, true);
+    Reader reader;
+    Frame f;
+    for (int i = 0; i < 12 && !f.count; ++i) reader.sample(p.host, f);
+    assert(f.count == 3 && !f.loadout.items_known && !f.loadout.gear_known);
+    p.reads = p.amount = 0;
+    assert(reader.sample(p.host, f, true));
+    assert(p.reads <= 22 && p.amount < 12000);
+    const auto& pack = f.loadout;
+    assert(pack.items_known && pack.item_count == 2);
+    assert(pack.items[0].id == 0x2000 && pack.items[0].quantity == 9);
+    assert(pack.items[1].id == 0x206f && pack.items[1].quantity == 99);
+    assert(pack.gear_known && pack.gear_count == 3 && pack.wearers == 7);
+    assert(pack.gear[0].slot == 199 && pack.gear[0].wearer == 0 && pack.gear[0].character == 4);
+    assert(pack.gear[1].wearer == 1 && pack.gear[1].kind == spira::loadout::Kind::Armor);
+    assert(pack.gear[2].wearer == -1 && pack.gear[2].owner == 1 && pack.gear[2].slots == 4);
+    assert(pack.gear[2].abilities[0] == 0x8000 && !pack.gear[2].abilities[1]);
+    assert(pack.gear[2].abilities[2] == 0x8080 && !pack.gear[2].abilities[3]);
+
+    // A bad section does not suppress the independent channel or party.
+    for (unsigned at : {0u, 2047u, 2048u, 4095u, 4096u, 4399u}) {
+        p.blocked = p.body + gear + at;
+        assert(reader.sample(p.host, f, true) && pack.items_known && !pack.gear_known && !pack.gear_count);
+        assert(!pack.wearers);
+    }
+    p.blocked = p.body + counts;
+    assert(reader.sample(p.host, f, true) && !pack.items_known && !pack.item_count && pack.gear_known);
+    p.blocked = 0;
+    p.change_after_read = p.body + counts;
+    assert(reader.sample(p.host, f, true) && !pack.items_known && pack.gear_known);
+    assert(reader.sample(p.host, f, true) && pack.items_known && pack.items[0].quantity == 8);
+    p.change_after_read = p.body + gear + 14;
+    assert(reader.sample(p.host, f, true) && !pack.gear_known);
+    assert(reader.sample(p.host, f, true) && pack.gear_known && pack.gear[2].abilities[0] == 0x8001);
+    b[actor + 0x2e] = 2;
+    assert(reader.sample(p.host, f, true) && !pack.gear_known); // Cross-check wearer and slot.
+    b[actor + 0x2e] = 4;
+    b[gear + 11] = 5;
+    assert(reader.sample(p.host, f, true) && !pack.gear_known);
+    b[gear + 11] = 4;
+    half(gear + 14, 0x8081);
+    assert(reader.sample(p.host, f, true) && !pack.gear_known);
+    half(gear + 14, 0xff);
+    b[counts + 3] = 100;
+    assert(reader.sample(p.host, f, true) && !pack.items_known && pack.gear_known);
+    b[counts + 3] = 1;
+    half(ids + 6, 0x2000);
+    assert(reader.sample(p.host, f, true) && !pack.items_known); // Duplicate item.
+    half(ids + 6, 0x2070);
+    assert(reader.sample(p.host, f, true) && !pack.items_known);
+    b[counts + 3] = b[counts + 255] = b[counts] = 0;
+    assert(reader.sample(p.host, f, true) && pack.items_known && !pack.item_count);
+
+    // Fill every slot and cross the two internal read boundaries.
+    for (unsigned i = 0; i < 200; ++i) {
+        piece(i, 4, false, i == 199);
+        b[gear + 22 * i + 3] = 0;
+    }
+    for (unsigned i = 0; i < 112; ++i) {
+        half(ids + i * 2, 0x2000 + i);
+        b[counts + i] = 99;
+    }
+    assert(reader.sample(p.host, f, true) && pack.item_count == 112 && pack.gear_count == 200);
+    assert(pack.gear[0].slot == 199 && pack.gear[199].slot == 198);
+    assert(reader.sample(p.host, f) && !pack.items_known && !pack.gear_known);
 }
 
 void only_current_members() {
@@ -405,6 +513,23 @@ void resolves_separate_program() {
         assert(f.count == 3 && f.party[0].hp == 504);
     }
 
+    // Detect the selected title even before the guest has populated a party.
+    LoadedProgram menu;
+    menu.select_x();
+    menu.sample.put(0, 23);
+    Reader selected;
+    assert(!selected.program_loaded());
+    for (int tries = 0; tries < 59 && !selected.program_loaded(); ++tries)
+        assert(!selected.sample(menu.host, ignored));
+    assert(selected.program_loaded() && !ignored.count);
+    menu.active = false;
+    assert(!selected.sample(menu.host, ignored) && !selected.program_loaded());
+    menu.active = true;
+    menu.sample.put(0, 106);
+    assert(selected.sample(menu.host, ignored) && selected.program_loaded());
+    menu.metadata.bytes[0x5f] ^= 1;
+    assert(!selected.sample(menu.host, ignored) && !selected.program_loaded());
+
     // Exercise both directions, an unload and the same program mapped on
     // either side of main. No direct memory pointer is available.
     for (int i = 0; i < 2; ++i) {
@@ -448,6 +573,7 @@ void resolves_separate_program() {
 
 int main() {
     reads_party_and_refreshes();
+    current_bag_and_equipment();
     only_current_members();
     invalid_samples();
     resolves_separate_program();

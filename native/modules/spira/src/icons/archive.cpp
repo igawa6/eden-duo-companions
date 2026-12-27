@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstring>
 #include <new>
+#include <string_view>
 #include <zlib.h>
 
 namespace spira::icons {
@@ -55,6 +56,108 @@ Archive::Archive(const EdenDsmodHostApi& h, const char* path) : host(h), file(pa
     names = start + 4;
     blocks = start + span;
     count = static_cast<std::uint32_t>(n);
+}
+
+namespace {
+bool same_path(std::string_view a, std::string_view b) {
+    if (a.size() != b.size()) return false;
+    const auto fold = [](char c) {
+        return c == '\\' ? '/' : c >= 'A' && c <= 'Z' ? char(c + ('a' - 'A')) : c;
+    };
+    for (std::size_t i = 0; i < a.size(); ++i)
+        if (fold(a[i]) != fold(b[i])) return false;
+    return true;
+}
+bool matches(std::string_view name, std::string_view suffix, const char* component) {
+    if (name.size() < suffix.size()) return false;
+    const auto index = name.size() - suffix.size();
+    if (index && name[index - 1] != '/' && name[index - 1] != '\\') return false;
+    if (!same_path(name.substr(index), suffix)) return false;
+    if (!component || !*component) return true;
+    while (!name.empty()) {
+        const auto slash = name.find_first_of("/\\");
+        if (slash == name.npos) break;
+        if (same_path(name.substr(0, slash), component)) return true;
+        name.remove_prefix(slash + 1);
+    }
+    return false;
+}
+}  // namespace
+
+Blob Archive::find(const char* suffix, const char* component) const {
+    // Stream the directory only. Keep the record check and all block checks
+    // in member(), including the exact spelling of the selected entry.
+    if (!count || count > (1u << 20) || blocks - names > (32u << 20) ||
+        !suffix || !*suffix || std::strlen(suffix) >= 256) return {};
+    while (*suffix == '/' || *suffix == '\\') ++suffix;
+    if (!*suffix) return {};
+    std::unique_ptr<Byte[]> buffer(new(std::nothrow) Byte[block_size]);
+    if (!buffer) return {};
+    char path[256]{}, selected[256]{};
+    std::uint32_t chosen = UINT32_MAX, start = 0;
+    for (std::uint32_t at = 0; at < blocks - names;) {
+        const auto take = std::min(block_size, blocks - names - at);
+        if (!read(names + at, buffer.get(), take)) return {};
+        for (std::uint32_t i = 0; i < take; ++i, ++at) {
+            const auto len = at - start;
+            if (len < sizeof(path)) path[len] = static_cast<char>(buffer[i]);
+            if (buffer[i]) continue;
+            if (len && len < sizeof(path) && matches({path, len}, suffix, component)) {
+                if (chosen != UINT32_MAX) return {};
+                chosen = start;
+                std::memcpy(selected, path, len + 1);
+            }
+            start = at + 1;
+        }
+    }
+    if (chosen == UINT32_MAX) return {};
+    std::uint32_t slot = count;
+    for (std::uint32_t i = 0; i < count;) {
+        const auto take = std::min(block_size / 32, count - i);
+        if (!read(16 + 32 * (count + i), buffer.get(), take * 32)) return {};
+        for (std::uint32_t j = 0; j < take; ++j) {
+            const auto* r = buffer.get() + j * 32;
+            if (le64(r + 24) != chosen || !le64(r + 8) || le64(r + 16) == UINT64_MAX) continue;
+            if (slot != count) return {};
+            slot = i + j;
+        }
+        i += take;
+    }
+    return member(slot, selected);
+}
+
+bool Archive::visit(void* context, bool (*entry)(void*, std::uint32_t, const char*)) const {
+    if (!entry || !count || count > (1u << 20) || blocks - names > (32u << 20)) return false;
+    std::unique_ptr<Byte[]> buffer(new(std::nothrow) Byte[block_size * 2]);
+    if (!buffer) return false;
+    auto* strings = buffer.get() + block_size;
+    const auto length = blocks - names;
+    // Name offsets in the supported directories increase monotonically.
+    // Limit refills even if a later archive interleaves distant entries.
+    unsigned remaining = 2 + length / (block_size - 256);
+    unsigned begin = 0, end = 0;
+    for (std::uint32_t i = 0; i < count;) {
+        const auto take = std::min(block_size / 32, count - i);
+        if (!read(16 + 32 * (count + i), buffer.get(), take * 32)) return false;
+        for (std::uint32_t j = 0; j < take; ++j) {
+            const auto* r = buffer.get() + j * 32;
+            const auto offset = le64(r + 24);
+            if (!le64(r + 8) || le64(r + 16) == UINT64_MAX || offset >= length) continue;
+            const auto at = static_cast<unsigned>(offset);
+            const unsigned size = std::min(256u, length - at);
+            if (at < begin || at + size > end) {
+                if (!remaining) return false;
+                --remaining;
+                begin = at;
+                end = at + std::min(block_size, length - at);
+                if (!read(names + begin, strings, end - begin)) return false;
+            }
+            const auto* name = reinterpret_cast<const char*>(strings + (at - begin));
+            if (*name && std::memchr(name, 0, size) && !entry(context, i + j, name)) return false;
+        }
+        i += take;
+    }
+    return true;
 }
 
 Blob Archive::member(std::uint32_t slot, const char* path) const {

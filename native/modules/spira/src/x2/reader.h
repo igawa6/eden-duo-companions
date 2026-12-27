@@ -1,6 +1,7 @@
 #pragma once
 
 #include "live.h"
+#include "loadout/read.h"
 #include "dialogue/codec.h"
 #include "x/nro.h"
 #include <algorithm>
@@ -89,6 +90,7 @@ inline bool member(const uint8_t* p, unsigned who, Member& m) {
     if (!m.max_hp || m.max_hp > 99999 || m.max_mp > 9999 ||
         m.hp > m.max_hp || m.mp > m.max_mp) return false;
     m.name = kNames[who];
+    if (who < 3) m.level = p[kLevel];
     if (!m.hp) m.status = "KO";
     else if (who < 3) m.status = kJobs[job];
     return true;
@@ -111,8 +113,68 @@ struct Lineup {
     uint8_t levels[3]{};
 };
 
+// The equipped pair is part of each regular player's record. Keep each
+// equipped slot separate from the accessory bag. A count in the bag alone
+// can never establish that someone is wearing the accessory.
+template<class Read>
+inline bool accessories(const Read& read, const uint8_t* actors, Frame& frame) {
+    constexpr std::size_t pair = 30;
+    uint8_t bag[128 * 3], current[2 * kStride + pair + 4];
+    if (!loadout::read_detail::stable(read, 0x7c80, bag) ||
+        !loadout::read_detail::stable(read, kHealth, current)) return false;
+    int count = 0;
+    auto& out = frame.loadout;
+    uint16_t wearers = 0;
+    for (int i = 0; i < frame.count; ++i) {
+        unsigned id = 0;
+        while (id < 3 && frame.party[i].name != kNames[id]) ++id;
+        if (id == 3) continue; // Special forms and creatures have other rules.
+        const auto* p = current + id * kStride;
+        const auto* before = actors + id * kStride;
+        if (before[kFlags] != p[kFlags] || before[kLevel] != p[kLevel] ||
+            half(before + kJob) != half(p + kJob)) return false;
+        wearers |= uint16_t(1u << i);
+        for (unsigned slot = 0; slot < 2; ++slot) {
+            const auto type = half(p + pair + slot * 2);
+            if (loadout::read_detail::vacant(type)) continue;
+            if (type < 0x9000 || type > 0x907f) return false;
+            auto& g = out.gear[count++];
+            g.id = type;
+            g.kind = loadout::Kind::Accessory;
+            g.quantity = 1;
+            g.wearer = int8_t(i);
+            g.slot = uint8_t(slot);
+        }
+    }
+    if (!loadout::read_detail::stacks<128, 0x9000, 128>(
+        bag, [&](unsigned slot, uint16_t id, uint8_t quantity) {
+            auto& g = out.gear[count++];
+            g.id = id;
+            g.kind = loadout::Kind::Accessory;
+            g.quantity = quantity;
+            g.slot = uint8_t(slot);
+        })) return false;
+    out.wearers = wearers;
+    out.gear_count = count;
+    return true;
+}
+
+inline void inventory(const EdenDsmodHostApi& host, const Range& range, Address origin,
+                      const uint8_t* actors, const uint8_t* slots, Frame& frame) {
+    const auto read = [&](std::size_t offset, void* dst, std::size_t size) {
+        return offset < range.end - origin && range.read(host, origin + offset, dst, size);
+    };
+    loadout::read_detail::items<68>(read, 0x7940, frame.loadout);
+    frame.loadout.gear_known = accessories(read, actors, frame);
+    uint8_t check[3], room[2], story[2];
+    if (!read(kSlots, check, sizeof check) || std::memcmp(check, slots, sizeof check) ||
+        !read(0, room, sizeof room) || half(room) != frame.location ||
+        !read(kStory, story, sizeof story) || half(story) != frame.story)
+        frame.loadout = {};
+}
+
 inline bool party(const EdenDsmodHostApi& host, const Range& range, Address hp, Frame& out,
-                  Lineup* lineup = nullptr) {
+                  Lineup* lineup = nullptr, bool with_loadout = false) {
     if (!range.contains(hp)) return false;
     const Address origin = hp - kHealth;
     uint8_t actors[kSize], common[kInventory + 30 - kConfig], head[0xc0], story[2], chapter;
@@ -172,6 +234,7 @@ inline bool party(const EdenDsmodHostApi& host, const Range& range, Address hp, 
         if (!member(p, i, f.party[f.count])) return false;
         f.party[f.count++].active = false;
     }
+    if (with_loadout) inventory(host, range, origin, actors, slots, f);
     out = f;
     return true;
 }
@@ -329,9 +392,13 @@ inline int completion(const EdenDsmodHostApi& host, const Range& range, Address 
 
 class Reader {
 public:
-    bool sample(const EdenDsmodHostApi& host, Frame& out) {
-        if (!nro_.sample(host, detail::kModuleBuild) || nro_.image_bytes() != detail::kImageSize ||
-            nro_.end() - nro_.begin() != detail::kWritableSize) {
+    const NroData& program() const {return nro_;}
+    bool program_loaded() const {
+        return nro_.image_bytes() == detail::kImageSize &&
+               nro_.end() - nro_.begin() == detail::kWritableSize;
+    }
+    bool sample(const EdenDsmodHostApi& host, Frame& out, bool with_loadout = false) {
+        if (!nro_.sample(host, detail::kModuleBuild) || !program_loaded()) {
             progress_at_ = 0;
             captions_.reset();
             return false;
@@ -340,7 +407,7 @@ public:
         const auto hp = module.first + detail::kLiveHealth;
         const auto base = detail::owner(host, module, hp);
         detail::Lineup lineup;
-        if (!detail::party(host, module, hp, out, &lineup)) {
+        if (!detail::party(host, module, hp, out, &lineup, with_loadout)) {
             progress_at_ = 0;
             captions_.reset();
             return false;

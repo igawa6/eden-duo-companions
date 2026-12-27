@@ -46,20 +46,39 @@ def check_layout(host, tmp, update):
 def host_tests(host, tmp, readers, ui, preview):
     run(*host, 'tests/tracker/test_tracker.cpp', 'src/tracker/tracker.cpp', '-o', tmp / 'lists')
     run(tmp / 'lists')
-    for name in ('x', 'x2', 'icons'):
+    for name in ('x', 'x2', 'icons', 'atlas', 'loadout'):
+        units = sources('src/' + name)
+        if name == 'atlas':
+            units.append('src/icons/archive.cpp')
+        elif name == 'loadout':
+            units.extend(sources('src/icons'))
         tests = sources('tests/' + name)
         assert tests, name
         for test in tests:
             output = tmp / (name + '-' + test.stem)
-            run(*host, test, *sources('src/' + name), '-lz', '-o', output)
+            run(*host, test, *units, '-lz', '-o', output)
             run(output)
-    run(*host, 'tests/ui/runtime.cpp', *readers, *ui, '-lz', '-o', tmp / 'runtime')
+    # Link the same UI into each synthetic test without recompiling every page.
+    objects = []
+    for i, source in enumerate(ui):
+        obj = tmp / f'ui-{i}.o'
+        run(*host, '-c', source, '-o', obj)
+        objects.append(obj)
+    for test in sources('tests/ui'):
+        if not test.stem.endswith('_test'):
+            continue
+        output = tmp / test.stem
+        # The digit tests provide a recording stub in place of the archive reader.
+        units = ['src/ui/digits.cpp'] if test.stem == 'digits_test' else objects
+        run(*host, test, *units, '-lz', '-o', output)
+        run(output)
+    run(*host, 'tests/ui/runtime.cpp', *readers, *objects, '-lz', '-o', tmp / 'runtime')
     run(tmp / 'runtime')
     print('Host checks passed for X, X-2, portraits, dialogue, journal and DSMod')
     if preview:
         from PIL import Image
         preview.mkdir(parents=True, exist_ok=True)
-        run(*host, 'tests/ui/gallery.cpp', *ui, '-lz', '-o', tmp / 'gallery')
+        run(*host, 'tests/ui/gallery.cpp', *objects, '-lz', '-o', tmp / 'gallery')
         run(tmp / 'gallery', tmp)
         for raw in tmp.glob('*.rgba'):
             image = Image.frombytes('RGBA', (1240, 1080), raw.read_bytes())
@@ -109,8 +128,10 @@ def main():
         host = [os.environ.get('CXX', 'c++'), *flags]
         check_layout(host, tmp, opts.write_manifest)
         lettering.bake(tmp)
-        ui = [tmp / 'glyphs.cpp', *sources('src/icons'), 'src/ui/art.cpp', 'src/ui/dialogue.cpp',
-              'src/ui/view.cpp', 'src/tracker/tracker.cpp']
+        # Stable object order also makes the Android module match the standalone package.
+        pages = sorted(path for name in ('atlas', 'icons', 'loadout', 'tracker', 'ui')
+                       for path in sources('src/' + name))
+        ui = [tmp / 'glyphs.cpp', *pages]
         readers = ['src/module.cpp', *sources('src/x'), *sources('src/x2')]
         host_tests(host, tmp, readers, ui, opts.preview)
         if not opts.host_only:

@@ -4,6 +4,7 @@
 #include "circle.h"
 #include "surface.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <iterator>
@@ -32,6 +33,7 @@ int variant(unsigned member, const char* status, int previous) {
         if (!std::strcmp(status, "Psychic")) return 28;
         if (!std::strcmp(status, "Festivalist")) return 29;
         if (!std::strcmp(status, "KO") && previous > 0) return previous;
+        return -1; // Never substitute the starting outfit for an unknown role.
     }
     return defaults[member - 8];
 }
@@ -69,6 +71,25 @@ std::unique_ptr<Pixel[]> decode(const Blob& texture) {
     return result;
 }
 
+// The save menu leaves room for tall headpieces, even on costumes
+// without one. Remove only empty headroom, keeping the shoulders anchored
+// at the bottom. Compact once per outfit so redraws use the usual sampler.
+int frame_costume(Pixel* pixels) {
+    unsigned top = 0;
+    while (top < side / 3) {
+        const auto* row = pixels + top * side;
+        if (std::any_of(row, row + side, [](Pixel p) { return (p >> 24) > 32; })) break;
+        ++top;
+    }
+    if (top <= 12) return side;
+    const auto trim = (top - 12) & ~1u;
+    const auto width = side - trim;
+    for (unsigned y = 0; y < width; ++y)
+        std::memmove(pixels + y * width, pixels + (y + trim) * side + trim / 2,
+                     width * sizeof(Pixel));
+    return width;
+}
+
 std::unique_ptr<Pixel[]> load(const EdenDsmodHostApi& h, unsigned member, int job) {
     Archive file(h, member >= 8 ? "aoc:data/FFX2_Data.vbf" : "data/FFX_Data.vbf");
     char path[128];
@@ -94,7 +115,7 @@ std::unique_ptr<Pixel[]> load(const EdenDsmodHostApi& h, unsigned member, int jo
         // Some default dresspheres have no separate face in this set.
         const unsigned actor = member - 8;
         constexpr const char* faces[] = {"yuna", "rikku", "paine"};
-        if (job > 14 || (!actor && job == 1) || (actor == 1 && job == 11)) job = 2;
+        if (job > 14 || (!actor && job == 1) || (actor == 1 && job == 11)) return {};
         const unsigned bases[] = {4223, 4207, 4189};
         slot = bases[actor] + unsigned(job) - unsigned(actor == 1 && job > 11);
         std::snprintf(path, sizeof(path),
@@ -115,11 +136,13 @@ bool Portraits::draw(const EdenDsmodHostApi* host, bool x2, const char* name,
         if (std::strcmp(name, actors[i])) continue;
         auto& image = entries[i];
         const int requested = variant(i, status, image.variant);
+        if (requested < 0) return false;
         if (image.variant != requested) {
             image.pixels = load(*host, i, requested);
+            image.extent = x2 && image.pixels ? frame_costume(image.pixels.get()) : side;
             image.variant = requested;
         }
-        return circle(image.pixels.get(), side, rgba, width, height, cx, cy, radius);
+        return circle(image.pixels.get(), image.extent, rgba, width, height, cx, cy, radius);
     }
     return false;
 }

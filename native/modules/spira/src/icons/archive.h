@@ -27,6 +27,13 @@ class Archive {
 
 public:
     Archive(const EdenDsmodHostApi& h, const char* path);
+    // For language tables whose slot can vary, the caller caches the result.
+    // Only a unique path suffix at a directory boundary is accepted.
+    Blob find(const char* suffix, const char* component = nullptr) const;
+    // Visit live directory entries without reading any payload. The path
+    // passed to the callback is valid only for the duration of that call.
+    // A false result from the visitor stops the scan and rejects the index.
+    bool visit(void* context, bool (*entry)(void*, std::uint32_t, const char*)) const;
     Blob member(std::uint32_t slot, const char* path) const;
 };
 

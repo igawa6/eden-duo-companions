@@ -1,6 +1,7 @@
 #pragma once
 #include <cstdint>
 #include "dsmod_module_abi.h"
+#include "loadout/snapshot.h"
 
 namespace spira {
 enum class Game : uint8_t { Unknown, X, X2 };
@@ -11,6 +12,7 @@ struct Member {
     uint32_t hp = 0, max_hp = 0, mp = 0, max_mp = 0;
     int gauge = -1; // 0..100 when known, e.g. overdrive or ATB
     bool active = true;
+    int level = -1; // 1..99 for validated X-2 party members
 };
 // A snapshot of the current visible subtitle. Kept in memory for the current session only.
 struct Utterance {
@@ -32,5 +34,6 @@ struct Frame {
     int play_seconds = -1;
     const char* label = nullptr; // optional short location or mode label
     Utterance line{};
+    loadout::Snapshot loadout{};
 };
 }  // namespace spira

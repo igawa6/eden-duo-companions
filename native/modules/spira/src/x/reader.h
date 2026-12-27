@@ -21,7 +21,11 @@ inline constexpr uint64_t live_offset = 0x389dc2f0;
 // One reader per guest. No host pointer or borrowed byte survives sample().
 class Reader {
 public:
-    bool sample(const EdenDsmodHostApi& host, Frame& out);
+    const NroData& program() const {return module_;}
+    bool program_loaded() const {
+        return module_.image_bytes() == image_size && module_.end() - module_.begin() == data_size;
+    }
+    bool sample(const EdenDsmodHostApi& host, Frame& out, bool with_loadout = false);
 
 private:
     NroData module_;

@@ -83,6 +83,11 @@ int main() {
     for (unsigned i = 0; i < full; ++i) assert(data.bytes[i] == (i & 0xff));
     for (unsigned i = 0; i < tail; ++i) assert(data.bytes[i + full] == 29);
     spira::icons::Archive archive(src.host, "synthetic.vbf");
+    assert(archive.find("Texture.BIN", "SYNTHETIC").size == full + tail);
+    assert(archive.find("/SYNTHETIC/texture.bin").size == full + tail);
+    assert(!archive.find("exture.bin").bytes);
+    assert(!archive.find("texture.bin", "other").bytes);
+    assert(!archive.find(nullptr).bytes && !archive.find("/").bytes);
     assert(!archive.member(0, name).bytes);
     assert(!archive.member(UINT32_MAX, name).bytes);
     assert(!archive.member(slot, "synthetic/texture").bytes);

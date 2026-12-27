@@ -18,6 +18,14 @@ public:
     uint32_t image_bytes() const { return image_; }
     uint32_t bss_bytes() const { return bss_; }
 
+    // Atlas revalidates the program before sampling room-specific data.
+    bool matches(const EdenDsmodHostApi& h, const uint8_t (&id)[32]) const {
+        uint8_t actual[32];
+        return first_ && main_ == h.main_base && h.read_memory &&
+               h.read_memory(h.userdata, module_ + 0x40, actual, sizeof actual) &&
+               std::memcmp(actual, id, sizeof actual) == 0;
+    }
+
     // Finds the program with this full ID, independent of the collection
     // launcher's main build. Any other loaded program is passed over.
     bool sample(const EdenDsmodHostApi& host, const uint8_t (&id)[32]) {

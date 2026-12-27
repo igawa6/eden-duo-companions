@@ -1,6 +1,10 @@
 #pragma once
 #include "live.h"
 #include "history.h"
+#include "status.h"
+#include "atlas/chart.h"
+#include "atlas/scene.h"
+#include "loadout.h"
 #include "tracker/tracker.h"
 #include <algorithm>
 #include <array>
@@ -9,7 +13,8 @@
 #include <string>
 
 namespace spira::ui {
-enum class Tab:uint8_t { Party, Journey, Collection, Dialogue };
+enum class Tab:uint8_t { Party, Map, Journal, Loadout, Dialogue, Home, Collection };
+constexpr int tab_index(Tab tab){return tab==Tab::Home?0:int(tab)+1;}
 constexpr int rows=6;
 constexpr int page_key(bool x2,int g,int page){return 1000+int(x2)*100+10*g+page;}
 inline std::string flag_key(bool x2,int group,int index) {
@@ -50,11 +55,20 @@ struct Journal {
     // Flags are local checkmarks. Automatic evidence is kept separate and expires with the data.
     tracker::Flags flags[2][tracker::max_groups]{};
     bool x2=false;
-    Tab tab=Tab::Party;
+    Tab tab=Tab::Collection;
     int list=-1;
+    atlas::Chart charts[2]{atlas::Chart(false),atlas::Chart(true)};
+    atlas::Scene scene;
+    int marker=-1;
+    Loadout loadout;
+    BattleReports reports[2];
+    const atlas::Chart& chart()const{return charts[x2];}
+    atlas::Chart& chart(){return charts[x2];}
     int page[2][tracker::max_groups]{};
     int focus[2][tracker::max_groups]{};
     int party_page=0;
+    PartyFocus profile;
+    bool reduced_motion=false;
     // Reveals last only while viewing this list. Save flags never opt into spoilers.
     bool list_open=false;
     bool name_open=false;
@@ -81,28 +95,58 @@ struct Journal {
     std::array<Recent,10> recent{};
     History books[2];
     bool conversation=false, follow=true;
+    Tab before_dialogue=Tab::Party;
     const History& book()const {return books[x2];}
-    Game last_seen=Game::Unknown;
+    // The collection, a game's title menu and a loaded save have different
+    // lifetimes. Browsing a journal never changes the detected program.
+    Game program=Game::Unknown;
+    bool launcher()const{return tab==Tab::Collection;}
+    void set_program(Game next){
+        if(program==next)return;
+        if(frame.game!=Game::Unknown&&frame.game!=next)observe({});
+        program=next;profile={};
+        leave_list();chart().confirm=false;marker=-1;
+        conversation=false;tab=next==Game::Unknown?Tab::Collection:Tab::Home;list=-1;party_page=0;
+        x2=next==Game::X2;
+        loadout={};
+    }
 
-    int group() const {return tab==Tab::Journey?0:tab==Tab::Collection?list:-1;}
+    int group() const {return tab==Tab::Journal?list:-1;}
     bool active() const {
         return frame.game==(x2?Game::X2:Game::X) && frame.count>0 && frame.count<=10;
     }
     int slot()const{
         int g=group();
-        if(tab==Tab::Party)return active()?1:2;
+        if(launcher())return 0;
+        if(tab==Tab::Home)return active()?701:700;
+        if(tab==Tab::Party)return active()?(profile.open()?600+profile.index:1):2;
         if(tab==Tab::Dialogue)return 4;
+        if(tab==Tab::Map)return 5+4*(chart().area()+1)+2*int(chart().inside())+int(chart().confirm);
+        if(tab==Tab::Loadout)return 200+100*loadout.section+loadout.page(*this);
         if(g<0)return 3;
         return page_key(x2,g,page[x2][g]);
     }
     int pages() const {
-        if(tab==Tab::Party)return active()?(frame.count+2)/3:1;
+        if(tab==Tab::Party)return active()?(profile.open()?frame.count:(frame.count+2)/3):1;
+        if(tab==Tab::Loadout)return loadout.pages(*this);
         return group()<0?1:(tracker::group(x2,group()).size+rows-1)/rows;
     }
     int offset() const {
-        return tab==Tab::Party?party_page:group()<0?0:page[x2][group()];
+        if(tab==Tab::Loadout)return loadout.page(*this);
+        return tab==Tab::Party?(profile.open()?profile.index:party_page):group()<0?0:page[x2][group()];
     }
     void observe(const Frame& f,bool gap=false){
+        if(f.game!=Game::Unknown)set_program(f.game);
+        observe_loadout(*this,f,gap);
+        if(f.location!=frame.location||f.game!=frame.game||f.mode==Mode::Battle||
+           (frame.play_seconds>=0&&f.play_seconds<frame.play_seconds)){
+            scene={};
+            marker=-1;
+        }
+        if(frame.game!=Game::Unknown&&frame.game!=f.game)
+            charts[frame.game==Game::X2].detach();
+        if(f.game!=Game::Unknown&&f.count>0&&f.count<=10)
+            charts[f.game==Game::X2].observe(f,gap);
         const bool same_fight=!gap && frame.game==f.game && frame.mode==Mode::Battle &&
                               f.mode==Mode::Battle && frame.location==f.location &&
                               f.play_seconds>=frame.play_seconds && f.play_seconds-frame.play_seconds<=1;
@@ -111,24 +155,23 @@ struct Journal {
                 recent[i].feed(frame.party[i],f.party[i]);
             else recent[i]={};
         }
+        profile.sync(frame,f,party_page);
+        if(tab==Tab::Home&&f.game==(x2?Game::X2:Game::X)&&
+           f.mode==Mode::Battle&&frame.mode!=Mode::Battle)tab=Tab::Party;
         frame=f;
         if(hint_open&&!known(group(),selected()))hint_open=false;
-        if(f.game!=Game::Unknown && last_seen!=f.game){
-            if(tab==Tab::Party){x2=f.game==Game::X2;party_page=0;}
-            last_seen=f.game;
-        }
         if(!active() || party_page*3>=f.count)party_page=0;
         if(f.game==Game::Unknown){
-            if(conversation){conversation=false;tab=Tab::Party;}
+            if(conversation){conversation=false;tab=before_dialogue;}
             return;
         }
         const bool sequel=f.game==Game::X2;
-        bool added=books[sequel].record(f.line,f.play_seconds);
+        bool added=books[sequel].record(f);
         if(conversation && (f.mode==Mode::Battle || books[sequel].quiet_ticks>=15 || x2!=sequel)){
-            conversation=false;tab=Tab::Party;
+            conversation=false;tab=f.mode==Mode::Battle?Tab::Party:before_dialogue;
         }
-        if(added && follow && tab==Tab::Party && x2==sequel && f.mode!=Mode::Battle){
-            tab=Tab::Dialogue;conversation=true;books[sequel].older=0;
+        if(added && !profile.open() && follow && (tab==Tab::Party||tab==Tab::Home) && x2==sequel && f.mode!=Mode::Battle){
+            before_dialogue=tab;tab=Tab::Dialogue;conversation=true;books[sequel].navigate(0);
         }
     }
     tracker::Flags automatic(int g)const{
@@ -148,31 +191,70 @@ struct Journal {
     }
     bool act(const char* what,int v) {
         if(!what)return false;
-        if(!std::strcmp(what,"tab") && v>=0 && v<4){
+        if(!std::strcmp(what,"browse")&&launcher()&&(v==0||v==1)){
+            x2=bool(v);
+            return act("tab",int(Tab::Home));
+        }
+        if(tab==Tab::Home&&!std::strcmp(what,"hub")){
+            if(v==0)return act("tab",int(Tab::Map));
+            if(v>=1&&v<=3){
+                if(!active()||v>frame.count)return act("tab",int(Tab::Journal));
+                return act("tab",int(Tab::Party))&&act("member",v-1);
+            }
+            if(v==4||v==5)return act("tab",int(Tab::Journal))&&act("group",v-4);
+            if(v==6){
+                if(!active())return act("tab",int(Tab::Map));
+                return act("tab",int(Tab::Loadout))&&act("loadout",2);
+            }
+            if(v==8&&!active()){follow=!follow;return true;}
+            if(v==7){
+                act("tab",int(Tab::Dialogue));
+                if(!book().saved_only)books[x2].navigate(3);
+                return true;
+            }
+            return false;
+        }
+        if(!std::strcmp(what,"tab") && v>=0 && v<=int(Tab::Home)){
             conversation=false;
             leave_list();
-            tab=Tab(v);
+            chart().confirm=false;
+            marker=-1;
+            tab=Tab(v);profile={};
+            if(tab==Tab::Map)chart().open();
+            if(tab==Tab::Loadout)loadout={};
             list=-1;
             if(tab==Tab::Party){
                 party_page=0;
-                if(frame.game!=Game::Unknown)x2=frame.game==Game::X2;
+                if(program!=Game::Unknown)x2=program==Game::X2;
             }
             return true;
         }
         if(!std::strcmp(what,"game")&&(v==0||v==1)){
             conversation=false;
             if(x2!=bool(v)){
-                leave_list();x2=bool(v);list=-1;party_page=0;
+                profile={};
+                leave_list();chart().confirm=false;marker=-1;
+                x2=bool(v);list=-1;party_page=0;loadout={};
+                if(tab==Tab::Map)chart().open();
             }
             return true;
         }
+        if(tab==Tab::Map){
+            if(std::strcmp(what,"chart")||!chart().act(v))return false;
+            marker=-1;
+            return true;
+        }
+        if(tab==Tab::Loadout)return loadout.act(*this,what,v);
         if(tab==Tab::Dialogue && !std::strcmp(what,"history")){
             if(v==2){follow=!follow;conversation=false;return true;}
             if(!books[x2].navigate(v))return false;
             conversation=false;
             return true;
         }
-        if(!std::strcmp(what,"group")&&tab==Tab::Collection&&v>=-1&&v<tracker::groups(x2)&&v!=0){
+        if(!std::strcmp(what,"shortcut")&&tab==Tab::Party&&!launcher()&&!active()&&(v==0||v==1)){
+            leave_list();tab=Tab::Journal;list=v?-1:0;return true;
+        }
+        if(!std::strcmp(what,"group")&&tab==Tab::Journal&&v>=-1&&v<tracker::groups(x2)){
             leave_list();list=v;return true;
         }
         if(!std::strcmp(what,"reveal") && group()>=0){
@@ -185,6 +267,9 @@ struct Journal {
             if(v==2){leave_list();return true;}
             return false;
         }
+        if(tab==Tab::Party&&active()&&(!std::strcmp(what,"member")||
+           (profile.open()&&!std::strcmp(what,"turn"))))
+            return profile.act(frame,party_page,what,v);
         if(!std::strcmp(what,"turn")&&(v==-1||v==1)&&pages()>1){
             int n=(offset()+v+pages())%pages();
             if(tab==Tab::Party)party_page=n;

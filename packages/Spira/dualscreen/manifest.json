@@ -15,7 +15,94 @@
   "background": "#FF17143C",
   "nav": false,
   "module_tick_hidden": false,
+  "enforce_gate": {
+    "point": "spira.atlas.sync",
+    "max": 1
+  },
+  "enforce": [
+    {
+      "action": "save.spira.atlas.1.0",
+      "every_ms": 1
+    },
+    {
+      "action": "save.spira.atlas.1.1",
+      "every_ms": 1
+    },
+    {
+      "action": "save.spira.atlas.1.2",
+      "every_ms": 1
+    },
+    {
+      "action": "save.spira.atlas.1.3",
+      "every_ms": 1
+    },
+    {
+      "action": "save.spira.atlas.1.4",
+      "every_ms": 1
+    },
+    {
+      "action": "save.spira.atlas.1.5",
+      "every_ms": 1
+    },
+    {
+      "action": "save.spira.atlas.1.6",
+      "every_ms": 1
+    },
+    {
+      "action": "save.spira.atlas.1.7",
+      "every_ms": 1
+    },
+    {
+      "action": "save.spira.atlas.1.8",
+      "every_ms": 1
+    },
+    {
+      "action": "save.spira.atlas.1.9",
+      "every_ms": 1
+    },
+    {
+      "action": "save.spira.atlas.2.0",
+      "every_ms": 1
+    },
+    {
+      "action": "save.spira.atlas.2.1",
+      "every_ms": 1
+    },
+    {
+      "action": "save.spira.atlas.2.2",
+      "every_ms": 1
+    },
+    {
+      "action": "save.spira.atlas.2.3",
+      "every_ms": 1
+    },
+    {
+      "action": "save.spira.atlas.2.4",
+      "every_ms": 1
+    },
+    {
+      "action": "save.spira.atlas.2.5",
+      "every_ms": 1
+    },
+    {
+      "action": "save.spira.atlas.2.6",
+      "every_ms": 1
+    },
+    {
+      "action": "save.spira.atlas.2.7",
+      "every_ms": 1
+    },
+    {
+      "action": "save.spira.atlas.2.8",
+      "every_ms": 1
+    },
+    {
+      "action": "save.spira.atlas.2.9",
+      "every_ms": 1
+    }
+  ],
   "flags": {
+    "spira.reduce_motion": false,
     "spira.1.0.00": false,
     "spira.1.0.01": false,
     "spira.1.0.02": false,
@@ -265,9 +352,30 @@
     "spira.2.7.03": false,
     "spira.2.7.04": false,
     "spira.2.7.05": false,
-    "spira.2.7.06": false
+    "spira.2.7.06": false,
+    "spira.atlas.1.0": 0,
+    "spira.atlas.1.1": 0,
+    "spira.atlas.1.2": 0,
+    "spira.atlas.1.3": 0,
+    "spira.atlas.1.4": 0,
+    "spira.atlas.1.5": 0,
+    "spira.atlas.1.6": 0,
+    "spira.atlas.1.7": 0,
+    "spira.atlas.1.8": 0,
+    "spira.atlas.1.9": 0,
+    "spira.atlas.2.0": 0,
+    "spira.atlas.2.1": 0,
+    "spira.atlas.2.2": 0,
+    "spira.atlas.2.3": 0,
+    "spira.atlas.2.4": 0,
+    "spira.atlas.2.5": 0,
+    "spira.atlas.2.6": 0,
+    "spira.atlas.2.7": 0,
+    "spira.atlas.2.8": 0,
+    "spira.atlas.2.9": 0
   },
   "persist_flags": [
+    "spira.reduce_motion",
     "spira.1.0.00",
     "spira.1.0.01",
     "spira.1.0.02",
@@ -517,9 +625,78 @@
     "spira.2.7.03",
     "spira.2.7.04",
     "spira.2.7.05",
-    "spira.2.7.06"
+    "spira.2.7.06",
+    "spira.atlas.1.0",
+    "spira.atlas.1.1",
+    "spira.atlas.1.2",
+    "spira.atlas.1.3",
+    "spira.atlas.1.4",
+    "spira.atlas.1.5",
+    "spira.atlas.1.6",
+    "spira.atlas.1.7",
+    "spira.atlas.1.8",
+    "spira.atlas.1.9",
+    "spira.atlas.2.0",
+    "spira.atlas.2.1",
+    "spira.atlas.2.2",
+    "spira.atlas.2.3",
+    "spira.atlas.2.4",
+    "spira.atlas.2.5",
+    "spira.atlas.2.6",
+    "spira.atlas.2.7",
+    "spira.atlas.2.8",
+    "spira.atlas.2.9"
   ],
   "actions": {
+    "member.0": {
+      "kind": "module",
+      "action": "member",
+      "argument": 0
+    },
+    "member.1": {
+      "kind": "module",
+      "action": "member",
+      "argument": 1
+    },
+    "member.2": {
+      "kind": "module",
+      "action": "member",
+      "argument": 2
+    },
+    "member.minus1": {
+      "kind": "module",
+      "action": "member",
+      "argument": -1
+    },
+    "mark.spira.reduce_motion": {
+      "kind": "flag",
+      "flag": "spira.reduce_motion"
+    },
+    "history.3": {
+      "kind": "module",
+      "action": "history",
+      "argument": 3
+    },
+    "history.4": {
+      "kind": "module",
+      "action": "history",
+      "argument": 4
+    },
+    "history.5": {
+      "kind": "module",
+      "action": "history",
+      "argument": 5
+    },
+    "history.6": {
+      "kind": "module",
+      "action": "history",
+      "argument": 6
+    },
+    "tab.5": {
+      "kind": "module",
+      "action": "tab",
+      "argument": 5
+    },
     "tab.0": {
       "kind": "module",
       "action": "tab",
@@ -539,6 +716,56 @@
       "kind": "module",
       "action": "tab",
       "argument": 3
+    },
+    "tab.4": {
+      "kind": "module",
+      "action": "tab",
+      "argument": 4
+    },
+    "hub.0": {
+      "kind": "module",
+      "action": "hub",
+      "argument": 0
+    },
+    "hub.1": {
+      "kind": "module",
+      "action": "hub",
+      "argument": 1
+    },
+    "hub.2": {
+      "kind": "module",
+      "action": "hub",
+      "argument": 2
+    },
+    "hub.3": {
+      "kind": "module",
+      "action": "hub",
+      "argument": 3
+    },
+    "hub.4": {
+      "kind": "module",
+      "action": "hub",
+      "argument": 4
+    },
+    "hub.5": {
+      "kind": "module",
+      "action": "hub",
+      "argument": 5
+    },
+    "hub.6": {
+      "kind": "module",
+      "action": "hub",
+      "argument": 6
+    },
+    "hub.7": {
+      "kind": "module",
+      "action": "hub",
+      "argument": 7
+    },
+    "hub.8": {
+      "kind": "module",
+      "action": "hub",
+      "argument": 8
     },
     "history.2": {
       "kind": "module",
@@ -565,6 +792,16 @@
       "action": "game",
       "argument": 0
     },
+    "browse.0": {
+      "kind": "module",
+      "action": "browse",
+      "argument": 0
+    },
+    "shortcut.0": {
+      "kind": "module",
+      "action": "shortcut",
+      "argument": 0
+    },
     "turn.minus1": {
       "kind": "module",
       "action": "turn",
@@ -575,10 +812,25 @@
       "action": "game",
       "argument": 1
     },
+    "browse.1": {
+      "kind": "module",
+      "action": "browse",
+      "argument": 1
+    },
+    "shortcut.1": {
+      "kind": "module",
+      "action": "shortcut",
+      "argument": 1
+    },
     "turn.1": {
       "kind": "module",
       "action": "turn",
       "argument": 1
+    },
+    "group.0": {
+      "kind": "module",
+      "action": "group",
+      "argument": 0
     },
     "group.1": {
       "kind": "module",
@@ -1659,6 +1911,230 @@
     "mark.spira.2.7.06": {
       "kind": "flag",
       "flag": "spira.2.7.06"
+    },
+    "loadout.0": {
+      "kind": "module",
+      "action": "loadout",
+      "argument": 0
+    },
+    "loadout.1": {
+      "kind": "module",
+      "action": "loadout",
+      "argument": 1
+    },
+    "loadout.2": {
+      "kind": "module",
+      "action": "loadout",
+      "argument": 2
+    },
+    "gear_row.0": {
+      "kind": "module",
+      "action": "gear_row",
+      "argument": 0
+    },
+    "gear_row.1": {
+      "kind": "module",
+      "action": "gear_row",
+      "argument": 1
+    },
+    "gear_row.2": {
+      "kind": "module",
+      "action": "gear_row",
+      "argument": 2
+    },
+    "gear_row.3": {
+      "kind": "module",
+      "action": "gear_row",
+      "argument": 3
+    },
+    "gear_row.4": {
+      "kind": "module",
+      "action": "gear_row",
+      "argument": 4
+    },
+    "gear_row.5": {
+      "kind": "module",
+      "action": "gear_row",
+      "argument": 5
+    },
+    "fight.0": {
+      "kind": "module",
+      "action": "fight",
+      "argument": 0
+    },
+    "fight.1": {
+      "kind": "module",
+      "action": "fight",
+      "argument": 1
+    },
+    "outfit": {
+      "kind": "module",
+      "action": "outfit",
+      "argument": "$payload"
+    },
+    "pin": {
+      "kind": "module",
+      "action": "pin",
+      "argument": "$payload"
+    },
+    "chart.0": {
+      "kind": "module",
+      "action": "chart",
+      "argument": 0
+    },
+    "chart.1": {
+      "kind": "module",
+      "action": "chart",
+      "argument": 1
+    },
+    "chart.8": {
+      "kind": "module",
+      "action": "chart",
+      "argument": 8
+    },
+    "chart.2": {
+      "kind": "module",
+      "action": "chart",
+      "argument": 2
+    },
+    "chart.3": {
+      "kind": "module",
+      "action": "chart",
+      "argument": 3
+    },
+    "chart.4": {
+      "kind": "module",
+      "action": "chart",
+      "argument": 4
+    },
+    "chart.5": {
+      "kind": "module",
+      "action": "chart",
+      "argument": 5
+    },
+    "chart.6": {
+      "kind": "module",
+      "action": "chart",
+      "argument": 6
+    },
+    "chart.7": {
+      "kind": "module",
+      "action": "chart",
+      "argument": 7
+    },
+    "zoom.minus": {
+      "kind": "view_zoom_step",
+      "view": "spira-chart",
+      "factor": 0.6666666666666666
+    },
+    "zoom.fit": {
+      "kind": "view_reset",
+      "view": "spira-chart"
+    },
+    "zoom.plus": {
+      "kind": "view_zoom_step",
+      "view": "spira-chart",
+      "factor": 1.5
+    },
+    "save.spira.atlas.1.0": {
+      "kind": "set_value",
+      "flag": "spira.atlas.1.0",
+      "value": "$spira.atlas.1.0"
+    },
+    "save.spira.atlas.1.1": {
+      "kind": "set_value",
+      "flag": "spira.atlas.1.1",
+      "value": "$spira.atlas.1.1"
+    },
+    "save.spira.atlas.1.2": {
+      "kind": "set_value",
+      "flag": "spira.atlas.1.2",
+      "value": "$spira.atlas.1.2"
+    },
+    "save.spira.atlas.1.3": {
+      "kind": "set_value",
+      "flag": "spira.atlas.1.3",
+      "value": "$spira.atlas.1.3"
+    },
+    "save.spira.atlas.1.4": {
+      "kind": "set_value",
+      "flag": "spira.atlas.1.4",
+      "value": "$spira.atlas.1.4"
+    },
+    "save.spira.atlas.1.5": {
+      "kind": "set_value",
+      "flag": "spira.atlas.1.5",
+      "value": "$spira.atlas.1.5"
+    },
+    "save.spira.atlas.1.6": {
+      "kind": "set_value",
+      "flag": "spira.atlas.1.6",
+      "value": "$spira.atlas.1.6"
+    },
+    "save.spira.atlas.1.7": {
+      "kind": "set_value",
+      "flag": "spira.atlas.1.7",
+      "value": "$spira.atlas.1.7"
+    },
+    "save.spira.atlas.1.8": {
+      "kind": "set_value",
+      "flag": "spira.atlas.1.8",
+      "value": "$spira.atlas.1.8"
+    },
+    "save.spira.atlas.1.9": {
+      "kind": "set_value",
+      "flag": "spira.atlas.1.9",
+      "value": "$spira.atlas.1.9"
+    },
+    "save.spira.atlas.2.0": {
+      "kind": "set_value",
+      "flag": "spira.atlas.2.0",
+      "value": "$spira.atlas.2.0"
+    },
+    "save.spira.atlas.2.1": {
+      "kind": "set_value",
+      "flag": "spira.atlas.2.1",
+      "value": "$spira.atlas.2.1"
+    },
+    "save.spira.atlas.2.2": {
+      "kind": "set_value",
+      "flag": "spira.atlas.2.2",
+      "value": "$spira.atlas.2.2"
+    },
+    "save.spira.atlas.2.3": {
+      "kind": "set_value",
+      "flag": "spira.atlas.2.3",
+      "value": "$spira.atlas.2.3"
+    },
+    "save.spira.atlas.2.4": {
+      "kind": "set_value",
+      "flag": "spira.atlas.2.4",
+      "value": "$spira.atlas.2.4"
+    },
+    "save.spira.atlas.2.5": {
+      "kind": "set_value",
+      "flag": "spira.atlas.2.5",
+      "value": "$spira.atlas.2.5"
+    },
+    "save.spira.atlas.2.6": {
+      "kind": "set_value",
+      "flag": "spira.atlas.2.6",
+      "value": "$spira.atlas.2.6"
+    },
+    "save.spira.atlas.2.7": {
+      "kind": "set_value",
+      "flag": "spira.atlas.2.7",
+      "value": "$spira.atlas.2.7"
+    },
+    "save.spira.atlas.2.8": {
+      "kind": "set_value",
+      "flag": "spira.atlas.2.8",
+      "value": "$spira.atlas.2.8"
+    },
+    "save.spira.atlas.2.9": {
+      "kind": "set_value",
+      "flag": "spira.atlas.2.9",
+      "value": "$spira.atlas.2.9"
     }
   },
   "pages": [
@@ -1679,46 +2155,352 @@
         {
           "type": "rect",
           "rect": [
-            0,
-            957,
-            310,
-            123
+            43,
+            253,
+            1154,
+            325
           ],
           "color": "#00000000",
-          "on_tap": "tab.0"
+          "on_tap": "member.0",
+          "hide_bind": "spira.members",
+          "keep_min": 1,
+          "keep_max": 1
         },
         {
           "type": "rect",
           "rect": [
-            310,
+            43,
+            253,
+            1154,
+            289
+          ],
+          "color": "#00000000",
+          "on_tap": "member.0",
+          "hide_bind": "spira.members",
+          "keep_min": 2,
+          "keep_max": 2
+        },
+        {
+          "type": "rect",
+          "rect": [
+            43,
+            542,
+            1154,
+            290
+          ],
+          "color": "#00000000",
+          "on_tap": "member.1",
+          "hide_bind": "spira.members",
+          "keep_min": 2,
+          "keep_max": 2
+        },
+        {
+          "type": "rect",
+          "rect": [
+            43,
+            253,
+            1154,
+            193
+          ],
+          "color": "#00000000",
+          "on_tap": "member.0",
+          "hide_bind": "spira.members",
+          "keep_min": 3,
+          "keep_max": 3
+        },
+        {
+          "type": "rect",
+          "rect": [
+            43,
+            446,
+            1154,
+            193
+          ],
+          "color": "#00000000",
+          "on_tap": "member.1",
+          "hide_bind": "spira.members",
+          "keep_min": 3,
+          "keep_max": 3
+        },
+        {
+          "type": "rect",
+          "rect": [
+            43,
+            639,
+            1154,
+            193
+          ],
+          "color": "#00000000",
+          "on_tap": "member.2",
+          "hide_bind": "spira.members",
+          "keep_min": 3,
+          "keep_max": 3
+        },
+        {
+          "type": "rect",
+          "rect": [
+            43,
+            157,
+            256,
+            96
+          ],
+          "color": "#00000000",
+          "on_tap": "member.minus1",
+          "hide_bind": "spira.members",
+          "keep_min": 4,
+          "keep_max": 4
+        },
+        {
+          "type": "rect",
+          "rect": [
+            430,
+            860,
+            380,
+            92
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.reduce_motion",
+          "need_bind": "spira.launcher"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            575,
+            155,
+            285,
+            90
+          ],
+          "color": "#00000000",
+          "on_tap": "history.3",
+          "need_bind": "spira.history"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            1096,
+            253,
+            101,
+            152
+          ],
+          "color": "#00000000",
+          "on_tap": "history.4",
+          "need_bind": "spira.history"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            1096,
+            405,
+            101,
+            152
+          ],
+          "color": "#00000000",
+          "on_tap": "history.5",
+          "need_bind": "spira.history"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            1096,
+            557,
+            101,
+            152
+          ],
+          "color": "#00000000",
+          "on_tap": "history.6",
+          "need_bind": "spira.history"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            0,
             957,
-            310,
+            206,
             123
           ],
           "color": "#00000000",
-          "on_tap": "tab.1"
+          "on_tap": "tab.5",
+          "need_bind": "spira.navigation"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            206,
+            957,
+            207,
+            123
+          ],
+          "color": "#00000000",
+          "on_tap": "tab.0",
+          "need_bind": "spira.navigation"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            413,
+            957,
+            207,
+            123
+          ],
+          "color": "#00000000",
+          "on_tap": "tab.1",
+          "need_bind": "spira.navigation"
         },
         {
           "type": "rect",
           "rect": [
             620,
             957,
-            310,
+            206,
             123
           ],
           "color": "#00000000",
-          "on_tap": "tab.2"
+          "on_tap": "tab.2",
+          "need_bind": "spira.navigation"
         },
         {
           "type": "rect",
           "rect": [
-            930,
+            826,
             957,
-            310,
+            207,
             123
           ],
           "color": "#00000000",
-          "on_tap": "tab.3"
+          "on_tap": "tab.3",
+          "need_bind": "spira.navigation"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            1033,
+            957,
+            207,
+            123
+          ],
+          "color": "#00000000",
+          "on_tap": "tab.4",
+          "need_bind": "spira.navigation"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            43,
+            157,
+            1154,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "hub.0",
+          "need_bind": "spira.hub"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            43,
+            255,
+            384,
+            277
+          ],
+          "color": "#00000000",
+          "on_tap": "hub.1",
+          "need_bind": "spira.hub"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            428,
+            255,
+            384,
+            277
+          ],
+          "color": "#00000000",
+          "on_tap": "hub.2",
+          "need_bind": "spira.hub"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            813,
+            255,
+            384,
+            277
+          ],
+          "color": "#00000000",
+          "on_tap": "hub.3",
+          "need_bind": "spira.hub"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            43,
+            548,
+            570,
+            124
+          ],
+          "color": "#00000000",
+          "on_tap": "hub.4",
+          "need_bind": "spira.hub"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            627,
+            548,
+            570,
+            124
+          ],
+          "color": "#00000000",
+          "on_tap": "hub.5",
+          "need_bind": "spira.hub"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            43,
+            682,
+            570,
+            124
+          ],
+          "color": "#00000000",
+          "on_tap": "hub.6",
+          "need_bind": "spira.hub"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            627,
+            682,
+            570,
+            124
+          ],
+          "color": "#00000000",
+          "on_tap": "hub.7",
+          "need_bind": "spira.hub"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            43,
+            824,
+            792,
+            110
+          ],
+          "color": "#00000000",
+          "on_tap": "hub.8",
+          "need_bind": "spira.guidehome"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            838,
+            824,
+            359,
+            110
+          ],
+          "color": "#00000000",
+          "on_tap": "mark.spira.reduce_motion",
+          "need_bind": "spira.hub"
         },
         {
           "type": "rect",
@@ -1777,7 +2559,20 @@
             112
           ],
           "color": "#00000000",
-          "on_tap": "game.0"
+          "on_tap": "game.0",
+          "need_bind": "spira.navigation"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            128,
+            480,
+            984,
+            148
+          ],
+          "color": "#00000000",
+          "on_tap": "browse.0",
+          "need_bind": "spira.launcher"
         },
         {
           "type": "rect",
@@ -1788,7 +2583,7 @@
             233
           ],
           "color": "#00000000",
-          "on_tap": "tab.1",
+          "on_tap": "shortcut.0",
           "need_bind": "spira.waiting"
         },
         {
@@ -1797,7 +2592,7 @@
             866,
             157,
             117,
-            98
+            96
           ],
           "color": "#00000000",
           "on_tap": "turn.minus1",
@@ -1812,7 +2607,20 @@
             112
           ],
           "color": "#00000000",
-          "on_tap": "game.1"
+          "on_tap": "game.1",
+          "need_bind": "spira.navigation"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            128,
+            658,
+            984,
+            148
+          ],
+          "color": "#00000000",
+          "on_tap": "browse.1",
+          "need_bind": "spira.launcher"
         },
         {
           "type": "rect",
@@ -1823,7 +2631,7 @@
             233
           ],
           "color": "#00000000",
-          "on_tap": "tab.2",
+          "on_tap": "shortcut.1",
           "need_bind": "spira.waiting"
         },
         {
@@ -1832,7 +2640,7 @@
             1092,
             157,
             117,
-            98
+            96
           ],
           "color": "#00000000",
           "on_tap": "turn.1",
@@ -1844,7 +2652,19 @@
             40,
             257,
             1160,
-            95
+            85
+          ],
+          "color": "#00000000",
+          "on_tap": "group.0",
+          "need_bind": "spira.overview"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            40,
+            343,
+            1160,
+            85
           ],
           "color": "#00000000",
           "on_tap": "group.1",
@@ -1854,9 +2674,9 @@
           "type": "rect",
           "rect": [
             40,
-            353,
+            429,
             1160,
-            95
+            85
           ],
           "color": "#00000000",
           "on_tap": "group.2",
@@ -1866,9 +2686,9 @@
           "type": "rect",
           "rect": [
             40,
-            449,
+            515,
             1160,
-            95
+            85
           ],
           "color": "#00000000",
           "on_tap": "group.3",
@@ -1878,9 +2698,9 @@
           "type": "rect",
           "rect": [
             40,
-            545,
+            601,
             1160,
-            95
+            85
           ],
           "color": "#00000000",
           "on_tap": "group.4",
@@ -1890,9 +2710,9 @@
           "type": "rect",
           "rect": [
             40,
-            641,
+            687,
             1160,
-            95
+            85
           ],
           "color": "#00000000",
           "on_tap": "group.5",
@@ -1902,9 +2722,9 @@
           "type": "rect",
           "rect": [
             40,
-            737,
+            773,
             1160,
-            95
+            85
           ],
           "color": "#00000000",
           "on_tap": "group.6",
@@ -1914,9 +2734,9 @@
           "type": "rect",
           "rect": [
             40,
-            833,
+            859,
             1160,
-            95
+            85
           ],
           "color": "#00000000",
           "on_tap": "group.7",
@@ -5529,6 +6349,353 @@
           "hide_bind": "spira.row.0",
           "keep_min": 20706,
           "keep_max": 20706
+        },
+        {
+          "type": "rect",
+          "rect": [
+            43,
+            157,
+            256,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "loadout.0",
+          "need_bind": "spira.loadout"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            305,
+            157,
+            256,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "loadout.1",
+          "need_bind": "spira.loadout"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            567,
+            157,
+            256,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "loadout.2",
+          "need_bind": "spira.loadout"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            40,
+            261,
+            1160,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "gear_row.0",
+          "hide_bind": "spira.gearrows",
+          "keep_min": 1,
+          "keep_max": 6
+        },
+        {
+          "type": "rect",
+          "rect": [
+            40,
+            350,
+            1160,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "gear_row.1",
+          "hide_bind": "spira.gearrows",
+          "keep_min": 2,
+          "keep_max": 6
+        },
+        {
+          "type": "rect",
+          "rect": [
+            40,
+            439,
+            1160,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "gear_row.2",
+          "hide_bind": "spira.gearrows",
+          "keep_min": 3,
+          "keep_max": 6
+        },
+        {
+          "type": "rect",
+          "rect": [
+            40,
+            528,
+            1160,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "gear_row.3",
+          "hide_bind": "spira.gearrows",
+          "keep_min": 4,
+          "keep_max": 6
+        },
+        {
+          "type": "rect",
+          "rect": [
+            40,
+            617,
+            1160,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "gear_row.4",
+          "hide_bind": "spira.gearrows",
+          "keep_min": 5,
+          "keep_max": 6
+        },
+        {
+          "type": "rect",
+          "rect": [
+            40,
+            706,
+            1160,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "gear_row.5",
+          "hide_bind": "spira.gearrows",
+          "keep_min": 6,
+          "keep_max": 6
+        },
+        {
+          "type": "rect",
+          "rect": [
+            43,
+            253,
+            236,
+            85
+          ],
+          "color": "#00000000",
+          "on_tap": "fight.0",
+          "need_bind": "spira.fight"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            283,
+            253,
+            236,
+            85
+          ],
+          "color": "#00000000",
+          "on_tap": "fight.1",
+          "need_bind": "spira.fight"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            43,
+            253,
+            1154,
+            546
+          ],
+          "color": "#00000000",
+          "on_tap": "outfit",
+          "need_bind": "spira.outfit",
+          "payload": "$tap"
+        },
+        {
+          "type": "image",
+          "id": "spira-chart",
+          "rect": [
+            44,
+            258,
+            1152,
+            564
+          ],
+          "src_rect": [
+            0.035483870967741936,
+            0.2388888888888889,
+            0.964516935483871,
+            0.7611111111111111
+          ],
+          "src_bind": "spira.frame",
+          "src_hold": true,
+          "need_bind": "spira.picture",
+          "on_tap": "pin",
+          "payload": "$tap",
+          "pan_zoom": true,
+          "min_zoom": 1,
+          "max_zoom": 4,
+          "pan_bounds": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "view_zoom_bind": "spira.home",
+          "view_cx_bind": "spira.cx",
+          "view_cy_bind": "spira.cy",
+          "view_reset_bind": "spira.reset"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            43,
+            157,
+            145,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "chart.0",
+          "need_bind": "spira.map"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            191,
+            157,
+            148,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "chart.1",
+          "need_bind": "spira.local"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            342,
+            157,
+            140,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "chart.8",
+          "need_bind": "spira.floor"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            485,
+            157,
+            127,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "chart.2",
+          "need_bind": "spira.here"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            615,
+            157,
+            199,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "chart.3",
+          "need_bind": "spira.memory"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            578,
+            830,
+            517,
+            117
+          ],
+          "color": "#00000000",
+          "on_tap": "chart.1",
+          "need_bind": "spira.open"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            43,
+            830,
+            100,
+            117
+          ],
+          "color": "#00000000",
+          "on_tap": "chart.4",
+          "need_bind": "spira.step"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            1097,
+            830,
+            100,
+            117
+          ],
+          "color": "#00000000",
+          "on_tap": "chart.5",
+          "need_bind": "spira.step"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            230,
+            612,
+            375,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "chart.6",
+          "need_bind": "spira.confirm"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            635,
+            612,
+            375,
+            88
+          ],
+          "color": "#00000000",
+          "on_tap": "chart.7",
+          "need_bind": "spira.confirm"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            825,
+            157,
+            111,
+            88
+          ],
+          "color": "#00000000",
+          "need_bind": "spira.local",
+          "on_tap": "zoom.minus"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            938,
+            157,
+            143,
+            88
+          ],
+          "color": "#00000000",
+          "need_bind": "spira.local",
+          "on_tap": "zoom.fit"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            1083,
+            157,
+            113,
+            88
+          ],
+          "color": "#00000000",
+          "need_bind": "spira.local",
+          "on_tap": "zoom.plus"
         }
       ]
     }

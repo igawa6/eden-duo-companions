@@ -18,6 +18,7 @@ private:
     struct Image {
         std::unique_ptr<std::uint32_t[]> pixels;
         int variant = -1;
+        int extent = 0;
     };
     Image entries[11];
 };

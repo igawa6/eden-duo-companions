@@ -26,8 +26,7 @@ describes the GPU byte layout.
 
 ## Verification
 
-Run the [host tests](../../../../../packages/Spira/README.md) with a C++17 compiler and zlib.
-The icon
+From the repository root follow the [host build instructions](../../../../../packages/Spira/README.md#build-and-test). The icon
 tests cover directory and range checks, incomplete compressed streams,
 synthetic color and transparency endpoints, tiled offsets, all four corner
 colors across both games and the alternate menu faces, edge clipping,

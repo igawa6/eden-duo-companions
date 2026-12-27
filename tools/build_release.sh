@@ -91,7 +91,7 @@
 #   DQ11_LINUX_SO / DQ11_ANDROID_SO     DRAGON QUEST XI S (dsmod-dq11, opt-in GAMES=dq11)
 #   DKCTF_ANDROID_SO                    Donkey Kong Country: Tropical Freeze (dsmod-dkctf, Android only, opt-in GAMES=dkctf)
 #   SPIRA_ANDROID_SO                    FINAL FANTASY X/X-2 HD Remaster (tools/spira/build.py, Android only, opt-in GAMES=spira)
-#   SPIRA_VERSION defaults to 0.1.0.
+#   SPIRA_VERSION defaults to 1.1.0.
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
 # LA_VERSION, MK8D_VERSION, WONDER_VERSION, LP_VERSION, LP_PEARL_VERSION, CTR_VERSION, DQ3_VERSION,
 # CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.2
@@ -576,7 +576,7 @@ fi
 if want spira; then
   # Collection 1.0.0. X and X-2 share the launcher ID and the module also checks the active program.
   # shellcheck disable=SC2046
-  pkg Spira Spira "${SPIRA_VERSION:-0.1.0}" --min-runtime 25 \
+  pkg Spira Spira "${SPIRA_VERSION:-1.1.0}" --min-runtime 25 \
     --module "android-arm64-v8a=$SPIRA_ANDROID_SO" \
     $(build_ids Spira)
 fi

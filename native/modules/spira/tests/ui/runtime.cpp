@@ -16,8 +16,8 @@ static void story_safety() {
         assert(!j.act("group",1));
         assert(j.act("game",game));
         for(int g=0;g<tracker::groups(game);g++) {
-            assert(j.act("tab",g?2:1));
-            if(g)assert(j.act("group",g));
+            assert(j.act("tab",int(Tab::Journal)));
+            assert(j.act("group",g));
             const auto& section=tracker::group(game,g);
             assert(!j.show_hint()&&!j.list_open);
             for(int i=0;i<section.size;i++) {
@@ -50,7 +50,7 @@ static void story_safety() {
         f.count=3;
         f.dresspheres=5;f.primers=5;j.observe(f);
         f.story=1321;f.chapter=3;j.observe(f);
-        assert(j.act("tab",1)&&j.automatic(0));
+        assert(j.act("tab",2)&&j.act("group",0)&&j.automatic(0));
         assert(!j.known(0,0)&&!j.show_hint());
         assert(j.act("tab",2)&&j.act("group",1));
         while(j.offset())assert(j.act("turn",-1));
@@ -69,6 +69,45 @@ static void story_safety() {
         assert(j.offset()==0);
     }
     assert(checked==250);
+}
+
+static void collection(){
+    Journal j;
+    assert(j.launcher()&&!j.active());
+    for(auto game:{Game::X,Game::X2}){
+        const bool sequel=game==Game::X2;
+        // Browsing notes must never launch a game or mark any room visited.
+        assert(j.act("browse",!sequel)&&j.tab==Tab::Home&&j.x2!=sequel);
+        assert(j.act("hub",4)&&j.group()==0);
+        assert(j.act("tab",5)&&!j.launcher()&&j.x2!=sequel);
+        assert(j.act("tab",2));
+        j.set_program(game);
+        assert(!j.launcher()&&!j.active()&&j.x2==sequel&&!j.chart().live());
+        assert(j.tab==Tab::Home&&!j.act("browse",0));
+        assert(j.act("hub",5)&&j.group()==1);
+        j.set_program(game);
+        assert(j.group()==1);
+        assert(j.act("tab",0));
+        assert(j.act("shortcut",0)&&j.group()==0);
+        assert(j.act("tab",int(Tab::Party)));
+        assert(j.act("shortcut",1)&&j.tab==Tab::Journal&&j.group()<0);
+        assert(j.act("tab",int(Tab::Party)));
+        Frame f;
+        f.game=game;f.mode=Mode::Field;f.count=1;f.location=sequel?311:368;
+        j.observe(f);
+        assert(j.active()&&!j.chart().live());
+        j.observe(f);
+        assert(j.act("tab",5)&&j.act("hub",1)&&j.profile.open());
+        assert(j.act("tab",5)&&j.act("hub",6)&&j.loadout.section==2);
+        assert(j.act("tab",5)&&j.act("hub",7)&&j.book().saved_only);
+        assert(j.act("tab",5)&&j.act("hub",0)&&j.chart().raw_room()==f.location);
+        assert(j.act("tab",int(Tab::Party)));
+        j.observe({});
+        assert(!j.launcher()&&!j.active()); // The program still owns the title screen.
+        j.set_program(Game::Unknown);
+        assert(j.launcher()&&!j.active()&&!j.chart().live());
+        assert(j.charts[sequel].saved.count()==1&&!j.charts[sequel].live());
+    }
 }
 
 static void battle_changes(){
@@ -117,10 +156,10 @@ static void book() {
     assert(j.tab==Tab::Dialogue&&j.conversation);
     assert(j.book().entries.front().lines[0]=="One more");
     for(int n=1;n<=15;n++)speak("");
-    assert(j.tab==Tab::Party);
-    j.act("tab",1);speak("Two");
-    assert(j.tab==Tab::Journey);
-    j.act("tab",3);assert(j.act("history",2)&&!j.follow);
+    assert(j.tab==Tab::Home);
+    j.act("tab",2);j.act("group",0);speak("Two");
+    assert(j.tab==Tab::Journal&&j.group()==0);
+    j.act("tab",4);assert(j.act("history",2)&&!j.follow);
     speak("Three");speak("Four");
     assert(j.act("history",-1));
     const auto first=j.book().first();
@@ -173,6 +212,7 @@ struct Mock {
         };
         host.get_i64=[](void* p,const char* k,int64_t)->int64_t {
             assert(std::strstr(k,"@flag:spira.")==k);++get(p).read_flags;
+            if(!std::strcmp(k,"@flag:spira.atlas.2.6"))return INT64_C(1)<<(311%48);
             return !std::strcmp(k,"@flag:spira.1.1.01");
         };
     }
@@ -198,18 +238,25 @@ static void abi(){
         api->tick(state,&m.host);
         api->tick(state,&m.host);
     };
-    api->sample(state,&m.host);assert(m.read_flags==250);
+    api->sample(state,&m.host);assert(m.read_flags==251+2*atlas::Visits::words);
     render();
     auto old=m.token;
     api->tick(state,&m.host);assert(old==m.token);
     assert(!ext->load_image(state,&m.host,"module:spira:0",&m,Mock::sink));
     assert(!ext->load_image(state,&m.host,"module:spira:1b",&m,Mock::sink));
-    assert(!ext->on_action(state,"tab",4)&&!ext->on_action(state,"group",3));
+    assert(!ext->on_action(state,"tab",5)&&!ext->on_action(state,"group",3));
     auto action=[&](const char* a,int v){
         assert(ext->on_action(state,a,v));render();
     };
-    action("tab",2);assert(m.values["spira.overview"]);
-    action("group",1);assert(m.values["spira.row.0"]==10100);
+    assert(m.values["spira.launcher"]&&!m.values["spira.navigation"]&&!m.values["spira.waiting"]);
+    assert(!ext->on_action(state,"tab",1)&&!ext->on_action(state,"game",0));
+    assert(!ext->on_action(state,"shortcut",0)&&!ext->on_action(state,"browse",2));
+    action("browse",0);
+    assert(m.values["spira.hub"]&&!m.values["spira.animating"]);
+    action("tab",2);
+    assert(m.values["spira.animating"]);
+    assert(!m.values["spira.launcher"]&&m.values["spira.navigation"]&&m.values["spira.overview"]);
+    action("group",1);assert(!m.values["spira.animating"]);assert(m.values["spira.row.0"]==10100);
     assert(ext->on_action(state,"turn",-1));
     assert(!ext->on_action(state,"reveal",1));
     api->tick(state,&m.host);
@@ -223,15 +270,50 @@ static void abi(){
     assert(ext->on_action(state,"reveal",1));
     assert(!ext->on_action(state,"reveal",1));
     render();
-    action("reveal",1);action("tab",3);
+    action("reveal",1);action("tab",4);
     assert(m.values["spira.history"]&&!m.values["spira.row.0"]&&!m.values["spira.paged"]);
     assert(!ext->load_image(state,&m.host,old.c_str(),&m,Mock::sink));
-    action("history",2);action("game",1);action("tab",1);
+    action("history",2);action("game",1);action("tab",2);action("group",0);
     assert(m.values["spira.row.0"]==20000&&!m.values["spira.history"]);
-    assert(m.images==10);
+    assert(m.images==12);
+    assert(m.values["spira.back"]);
+    action("group",-1);
+    action("tab",1);
+    assert(m.values["spira.map"]&&!m.values["spira.picture"]);
+    assert(!m.values["spira.step"]&&!m.values["spira.guide"]&&!m.values["spira.history"]);
+    assert(!ext->on_action(state,"pin",INT64_MAX)&&!ext->on_action(state,"chart",7));
+    assert(m.values["spira.memory"]);
+    action("chart",3);
+    assert(m.values["spira.confirm"]&&!m.values["spira.picture"]);
+    assert(ext->on_action(state,"chart",7));
+    api->tick(state,&m.host);
+    // Gestures are owned by the host. Rejecting the module tap alone
+    // would still allow pinch or drag to move the incoming picture.
+    assert(!m.values["spira.picture"]&&!m.values["spira.local"]);
+    assert(ext->load_image(state,&m.host,m.token.c_str(),&m,Mock::sink));
+    api->tick(state,&m.host);assert(!m.values["spira.picture"]);
+    api->tick(state,&m.host);
+    assert(m.values["spira.picture"]&&m.values["spira.open"]);
+    assert(ext->on_action(state,"chart",1));
+    api->tick(state,&m.host);assert(!m.values["spira.picture"]);
+    render();
+    assert(m.values["spira.picture"]&&!m.values["spira.open"]);
+    action("tab",3);
+    assert(m.values["spira.loadout"]&&!m.values["spira.map"]);
+    assert(!m.values["spira.gearrows"]&&!m.values["spira.fight"]);
+    assert(!ext->on_action(state,"gear_row",0)&&!ext->on_action(state,"reveal",1));
+    action("loadout",1);
+    assert(!m.values["spira.outfit"]&&!ext->on_action(state,"outfit",0));
+    action("loadout",2);
+    action("tab",5);
+    assert(m.values["spira.hub"]&&!m.values["spira.launcher"]&&!m.values["spira.loadout"]);
+    action("game",0);
+    assert(m.values["spira.hub"]&&!m.values["spira.animating"]);
+    action("hub",4);
+    assert(m.values["spira.back"]&&!m.values["spira.animating"]);
     api->destroy(state);
 }
 int main(){
-    story_safety();battle_changes();book();abi();
+    story_safety();collection();battle_changes();book();abi();
     std::cout<<"250 spoiler-safe entries, session dialogue and companion ABI passed\n";
 }

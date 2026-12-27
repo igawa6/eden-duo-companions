@@ -1,4 +1,5 @@
 #include "reader.h"
+#include "loadout/read.h"
 #include "dialogue/window.h"
 #include <cstddef>
 #include <cstring>
@@ -37,7 +38,92 @@ struct FieldInfo {
     unsigned known = 0;
 };
 
-bool field(const EdenDsmodHostApi& h, uint64_t address, Frame& value, FieldInfo& info) {
+// Equipment is stored separately from the consumables. Require the owner
+// and the player's slot index to agree for every equipped piece. Supply only
+// the current roster, never hidden equipment or future members' starting gear.
+template<class Read>
+bool equipment(const Read& read, const uint8_t* players, Frame& frame) {
+    using loadout::Kind;
+    constexpr size_t start = 0x449c, width = 22, capacity = 200;
+    static_assert(start + width * capacity == actors);
+    uint8_t bag[width * capacity];
+    if (!loadout::read_detail::stable(read, start, bag)) return false;
+    auto& out = frame.loadout;
+    uint16_t wearers = 0;
+    int8_t party_index[normal];
+    for (size_t id = 0; id < normal; ++id) {
+        party_index[id] = -1;
+        for (int i = 0; i < frame.count; ++i) {
+            if (names[id] != frame.party[i].name) continue;
+            uint8_t check[3];
+            const auto at = id * stride + 0x2c;
+            if (!read(actors + at, check, sizeof check) ||
+                std::memcmp(players + at, check, sizeof check)) return false;
+            party_index[id] = int8_t(i);
+            wearers |= uint16_t(1u << i);
+        }
+    }
+
+    int count = 0;
+    for (unsigned slot = 0; slot < capacity; ++slot) {
+        const auto* row = bag + slot * width;
+        const unsigned owner = row[4];
+        if (!(row[2] & 1) || (row[3] & 2) || owner >= normal || party_index[owner] < 0)
+            continue;
+        const auto id = word(row);
+        if (id < 0x5000 || id > 0x50a9 || row[5] > 1 || row[11] > 4) return false;
+        const bool worn = row[6] != 0xff;
+        if ((worn && row[6] != owner) ||
+            worn != (players[owner * stride + 0x2d + row[5]] == slot)) return false;
+        auto& g = out.gear[count++];
+        g.id = id;
+        g.kind = row[5] ? Kind::Armor : Kind::Weapon;
+        g.quantity = 1;
+        g.owner = party_index[owner];
+        g.wearer = worn ? g.owner : -1;
+        g.character = uint8_t(owner);
+        g.slot = uint8_t(slot);
+        g.slots = row[11];
+        for (unsigned i = 0; i < g.slots; ++i) {
+            const auto ability = word(row + 14 + i * 2);
+            if (loadout::read_detail::vacant(ability)) continue;
+            if (ability < 0x8000 || ability > 0x8080) return false;
+            g.abilities[i] = ability;
+        }
+    }
+    std::sort(out.gear, out.gear + count, [](const auto& a, const auto& b) {
+        if (a.wearer < 0 || b.wearer < 0) {
+            if (a.wearer == b.wearer) return a.slot < b.slot;
+            return a.wearer >= 0;
+        }
+        if (a.wearer != b.wearer) return a.wearer < b.wearer;
+        return a.kind < b.kind;
+    });
+    out.wearers = wearers;
+    out.gear_count = count;
+    return true;
+}
+
+void inventory(const EdenDsmodHostApi& h, uint64_t address, Frame& frame,
+               const uint8_t* players, const uint8_t* lineup, uint32_t phase) {
+    const auto read = [&](size_t offset, void* data, size_t size) {
+        constexpr auto span = actors + records * stride;
+        return offset < span && size <= span - offset &&
+               h.read_memory(h.userdata, address + offset, data, size);
+    };
+    loadout::read_detail::items<112>(read, 0x3ecc, frame.loadout);
+    frame.loadout.gear_known = equipment(read, players, frame);
+    // A load or combat transition can replace otherwise valid tables.
+    uint8_t ids[20], room[2], event[2], current[4];
+    if (!read(party, ids, sizeof ids) || std::memcmp(ids, lineup, sizeof ids) ||
+        !read(0, room, sizeof room) || word(room) != frame.location ||
+        !read(story, event, sizeof event) || word(event) != frame.story ||
+        !h.read_memory(h.userdata, address - 0x30, current, sizeof current) ||
+        dword(current) != phase) frame.loadout = {};
+}
+
+bool field(const EdenDsmodHostApi& h, uint64_t address, Frame& value, FieldInfo& info,
+           bool with_loadout) {
     // The caller bounds the span against its guest mapping. The SDK can fail a
     // read when the guest unmaps memory between consecutive samples.
     uint8_t players[records * stride], common[party + 20 - config];
@@ -103,6 +189,7 @@ bool field(const EdenDsmodHostApi& h, uint64_t address, Frame& value, FieldInfo&
     }
     if (!value.count || !value.party[0].active) return false;
     info.settings = dword(common);
+    if (with_loadout) inventory(h, address, value, players, lineup, info.phase);
     // A past member can speak on screen after leaving the formation.
     // Never add them to the roster on this evidence alone.
     for (size_t id = 0; id < records; ++id)
@@ -164,14 +251,13 @@ void battle(const EdenDsmodHostApi& h, const NroData& module, Frame& frame) {
 }
 } // namespace
 
-bool Reader::sample(const EdenDsmodHostApi& h, Frame& out) {
-    if (!module_.sample(h, program_id) || module_.image_bytes() != image_size ||
-        module_.end() - module_.begin() != data_size)
+bool Reader::sample(const EdenDsmodHostApi& h, Frame& out, bool with_loadout) {
+    if (!module_.sample(h, program_id) || !program_loaded())
         return false;
 
     Frame next;
     FieldInfo info;
-    if (!field(h, module_.begin() + live_offset, next, info)) return false;
+    if (!field(h, module_.begin() + live_offset, next, info, with_loadout)) return false;
     if (info.phase == 8) battle(h, module_, next);
     // The event caption window is separate from the script data. Only
     // the selected page of an open window can enter dialogue history.

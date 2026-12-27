@@ -128,6 +128,10 @@ int main() {
     assert(art.draw(&y.host, true, "Yuna", pixels.data(), 32, 32, 16, 16, 14, "Gunner"));
     assert(art.draw(&m.host, true, "Yuna", pixels.data(), 32, 32, 16, 16, 14, "Gun Mage"));
     const auto n = m.requests;
+    assert(!art.draw(&m.host, true, "Yuna", pixels.data(), 32, 32, 16, 16, 14, "Unknown"));
+    Portraits fresh;
+    assert(!fresh.draw(&m.host, true, "Yuna", pixels.data(), 32, 32, 16, 16, 14, "KO"));
+    assert(m.requests == n);
     assert(n > 0);
     assert(art.draw(&m.host, true, "Yuna", pixels.data(), 32, 32, 16, 16, 14, "KO"));
     assert(m.requests == n);
@@ -136,4 +140,14 @@ int main() {
     Fixture alt(true, "ffx-2_data/gamedata/ps3data/menu/face_data/nvn/paineface_004.dds.phyre",
                 4193, 256, 256);
     check(alt, "Paine");
+
+    // A costume with a transparent upper half should sit higher in the
+    // medallion. The lower corners retain their original left/right order.
+    for(unsigned i=0;i<65536;i+=16)
+        if(i%4096>=2048)alt.archive[alt.body+Fixture::header+i]=0;
+    Portraits padded;
+    Frame framed{};
+    assert(padded.draw(&alt.host,true,"Paine",framed.data(),32,32,16,16,14,"Warrior"));
+    assert(framed[13*32+10]==0xff00ff00u && framed[13*32+22]==0xff0000ffu);
+    assert(framed[6*32+16]==0);
 }

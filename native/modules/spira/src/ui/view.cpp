@@ -1,4 +1,7 @@
 #include "view.h"
+#include "icons/backdrop.h"
+#include "overlay.h"
+#include "journal_icons.h"
 #include <algorithm>
 #include <cstdio>
 #include <string>
@@ -10,15 +13,6 @@ using std::string;
 using std::to_string;
 string pair_text(int n,int total){return to_string(n)+" / "+to_string(total);}
 string pad(int n){return (n<10?"0":"")+to_string(n);}
-string number(int64_t n) {
-    string s=to_string(n);
-    for(int i=int(s.size())-3;i>0;i-=3)s.insert(i,",");
-    return s;
-}
-string clock_text(int t){
-    if(t<0)return "--:--";
-    return pad(t/3600)+":"+pad(t/60%60);
-}
 std::pair<string,string> wrap(const string& s,const Face& font,int maxw){
     if(Canvas::width(font,s)<=maxw)return {s,{}};
     size_t at=s.find_last_of(' ');
@@ -28,285 +22,447 @@ std::pair<string,string> wrap(const string& s,const Face& font,int maxw){
     }
     return at==string::npos?std::make_pair(s,string{}):std::make_pair(s.substr(0,at),s.substr(at+1));
 }
-int class_icon(const char* n) {
-    if(!n)return 11;
-    for(auto a: {std::pair<const char*,int>{"Yuna",4},{"Tidus",3},{"Wakka",5},{"Auron",3},
-            {"Kimahri",6},{"Rikku",7},{"Lulu",11},{"Paine",3}})
-        if(!std::strcmp(n,a.first))return a.second;
-    return 2;
+
+// The collection has no selected game or mounted lettering yet. Keep this
+// screen independent of both games' asset caches and use their journal colors.
+void collection(Canvas& c,bool reduced){
+    c.grad(0,0,W,H,0x0c142b,0x14172f);
+    c.disc(140,210,960,0x226ba0,174,true);
+    c.disc(1096,740,900,0x85386d,154,true);
+    for(int i=0;i<8;i++){
+        float s=i*12.f;
+        c.curve({0,416+s},{310,536+s},{778,34+s},{1240,140+s},
+                i==0?3:1,pale,48-i*5);
+        c.curve({0,905+s},{526,1110-s},{752,617+s},{1240,927-s},
+                1,pale,32-i*3);
+    }
+    // Fine concentric tracks meet at the title like reflections on a sphere.
+    for(int i=0;i<6;++i){
+        float r=196+i*14;
+        c.arc(620,290,r,r*.58f,194,345,1.4f,0xa1e4ff,112-13*i);
+        c.arc(620,290,r,r*.58f,14,165,1.4f,0xffc2df,105-14*i);
+    }
+    for(int i=0;i<128;++i){
+        int x=(i*769+117)%W,y=(i*i*13+43*i+25)%H;
+        if(x>360&&x<880&&y>130&&y<460)continue;
+        const auto tint=x<620?0x9cefff:0xffbada;
+        c.disc(x,y,8+i%17,tint,48,true);
+        c.disc(x,y,1+i%3,tint,150);
+        if(i%9==0)c.sparkle(x,y,6+i%8,white,192);
+    }
+    c.disc(615,280,204,0x82eaff,42,true);
+    c.type(strong26,W/2,218,"FINAL FANTASY X / X-2 HD REMASTER",pale,Center,4);
+    c.type(display80,W/2,330,"Spira",white,Center,3);
+    c.hgrad(120,373,500,2,pale,gold,0,202);
+    c.hgrad(620,373,500,2,gold,pale,202,0);
+    c.sparkle(391,373,10,white);
+    c.sparkle(849,373,10,white);
+    c.type(strong26,W/2,442,"OPEN COMPANION",gold,Center,4);
+    for(int i=0;i<2;i++){
+        const int y=480+i*178;
+        const Color hue=i?0xb1447b:0x2978ad, light=i?0xffb8d4:0xa5eaff;
+        c.grad(128,y,984,148,0x1a1c34,0x0c1021,224,244);
+        c.hgrad(128,y,984,148,hue,hue,162,20);
+        c.hgrad(128,y,984,2,light,pale,240,66);
+        c.hgrad(128,y+146,984,2,light,pale,155,32);
+        c.fill(128,y,4,148,light);
+        journal_icon(c,215,y+74,37,i,-1,light);
+        c.type(strong46,296,y+90,i?"FINAL FANTASY X-2":"FINAL FANTASY X",white,Left,2);
+        for(int k=0;k<4;k++){
+            float v=k*9.f;
+            c.curve({792,y+143.f},{929,y+118.f-v},{922,y+18.f+v},{1106,y+8.f},1.5f,light,90-k*15);
+        }
+        c.disc(1046,y+74,62,hue,95,true);
+        arrow(c,1046,y+74,1,15,gold);
+    }
+    c.type(strong29,594,918,"Transitions",pale,Center,1);
+    c.type(strong29,755,918,reduced?"Off":"On",reduced?pale:gold,Center,1);
+    c.gem(467,907,8,8,reduced?pale:gold);
+    c.hgrad(430,940,190,1,pale,pale,0,144);
+    c.hgrad(620,940,190,1,pale,pale,144,0);
 }
 
+}
+
+// The caller supplies the available width so a fallback word and a word in
+// the mounted face stay in the same touch region.
+void View::label(const Host* host,const Face& fallback,int x,int baseline,
+                 const string& text,int width,Color color,Align align,int opacity,bool shadow,int cap) {
+    const int height=cap?cap:(fallback.size*71+50)/100;
+    if(!font.draw(host,painted==1,c.pixels.data(),W,H,x,baseline,text,height,width,
+                  color,align,opacity,shadow))
+        c.type(fallback,x,baseline,text,color,align,0,opacity,shadow);
 }
 
 const Canvas& View::paint(const Journal& j,const Host* host) {
-    if(painted!=int(j.x2)){
-        p=Palette::for_game(j.x2);
-        backdrop(scene,j.x2);
-        painted=int(j.x2);
+    pins={};
+    if(j.launcher()){
+        collection(c,j.reduced_motion);
+        return c;
     }
+    // A presentation can be created before the host mounts RomFS. Refresh
+    // once it appears, without decoding the backdrop again on every HP change.
+    const bool ready=host && host->read_romfs && (!host->get_i64 ||
+        host->get_i64(host->userdata,j.x2?"__source:aoc":"__source:romfs",-1)!=0);
+    if(painted!=int(j.x2)||mounted!=ready){
+        gear_names.clear();
+        p=Palette::for_game(j.x2);
+        const bool textured=ready&&icons::backdrop(host,j.x2,scene.pixels.data(),W,H);
+        backdrop(scene,j.x2,textured);
+        painted=int(j.x2);
+        mounted=ready;
+    }
+    // An early portrait lookup would cache an empty face for that actor.
+    // Draw the entire fallback theme until the selected source is mounted.
+    if(!ready)host=nullptr;
     c.pixels=scene.pixels;
     const bool party_mode=j.tab==Tab::Party;
-    const char* name=party_mode?(j.active()&&j.frame.mode==Mode::Battle?"Battle":"Party"):
-                              j.tab==Tab::Journey?"Journey":j.tab==Tab::Dialogue?"Dialogue":"Collections";
-    c.grad(0,149,W,63,ink,ink,10,100);
-    c.grad(0,212,W,102,ink,ink,100,0);
-    heading(j,name);
-    if(party_mode){
-        if(j.active())party(j,host);else waiting(j);
+    const char* name=j.tab==Tab::Home?"Home":party_mode?(j.profile.open()?"Status":j.active()&&j.frame.mode==Mode::Battle?"Battle":"Party"):
+                              j.tab==Tab::Map?"Map":j.tab==Tab::Loadout?"Loadout":
+                              j.tab==Tab::Dialogue?"Dialogue":j.group()<0?"Journal":
+                              j.group()==0?"Journey":"Collections";
+    if(j.x2){
+        c.grad(0,149,W,73,ink,ink,125,159);
+        c.grad(0,222,W,91,ink,ink,159,0);
+    }else if(!party_mode||j.active()){
+        c.hgrad(43,157,1154,89,0x0a0c20,0x1b1e35,222,98);
+        c.hgrad(44,157,1153,2,p.edge,p.mist,166,5);
+        c.fill(44,244,1152,1,0x16162e,178);
+    }
+    heading(j,name,host);
+    if(j.tab==Tab::Home)home(j,host);
+    else if(party_mode){
+        if(j.active())party(j,host);else waiting(j,host);
     }else if(j.tab==Tab::Dialogue)dialogue(j,host);
-    else if(j.group()==-1)groups(j);else list(j);
-    tabs(j);
+    else if(j.tab==Tab::Map)map(j,host);
+    else if(j.tab==Tab::Loadout)loadout(j,host);
+    else if(j.group()==-1)groups(j,host);else list(j,host);
+    tabs(j,host);
     return c;
 }
-void View::heading(const Journal& j,const char* title){
-    c.type(strong23,54,47,j.x2?"FINAL FANTASY X-2":"FINAL FANTASY X",p.mist,Left,5);
-    c.type(display80,48,124,title);
-    c.fill(22,150,W-44,2,ink,108);
-    c.hgrad(33,148,562,2,p.mist,p.spark,100,255);
-    c.hgrad(595,148,608,2,p.spark,p.edge,255,106);
-    c.sparkle(670,148,12,white);
-    // The choosing tabs stay visible while browsing the other game's notes.
-    int x=887,y=35;
-    c.fill(x-1,y-1,316,88,p.abyss,209);
+namespace {
+// X's help strip describes the current action. In particular a mark is never
+// an instruction to uncover the story or anything that hasn't been collected.
+const char* help(const Journal& j) {
+    if(j.tab==Tab::Home)return j.active()?"Select an ally or open a field record.":"Select a record to browse your journey.";
+    if(j.tab==Tab::Party){
+        if(!j.active())return "Open the journal or load a saved game.";
+        if(j.profile.open())return j.pages()>1?"Use the arrows to switch allies.":"Return to the party to see the formation.";
+        if(j.pages()>1&&j.party_page)return "Use the arrows to return to the front line.";
+        return "Select an ally to check status and equipment.";
+    }
+    if(j.tab==Tab::Dialogue){
+        if(j.book().saved_only)return "Tap a ribbon to remove a saved line.";
+        if(!j.book().entries.empty())return "Tap a ribbon to save a line for this session.";
+        if(!j.book().following())return "Select Latest to return to the conversation.";
+        return j.follow?"New conversations open automatically.":"Select Auto Open to follow new conversations.";
+    }
+    if(j.tab==Tab::Map){
+        if(j.chart().confirm)return "Earlier journeys may include other saves.";
+        if(j.chart().empty())return "Enter a place to uncover it on your map.";
+        if(j.chart().inside())return "Tap a marker for details. Pinch to zoom.";
+        return j.chart().area()<0?"Select a place to view its routes.":"Pinch to zoom. Select a place for details.";
+    }
+    if(j.tab==Tab::Loadout){
+        if(j.loadout.section==2)return "Review HP and MP changes seen in battle.";
+        if(!j.active())return "Load a game to see the party's belongings.";
+        return j.loadout.section?"Select an ally, then a slot to inspect gear.":"Select an item to see its details.";
+    }
+    if(j.group()<0)return "Choose your journey or a collection.";
+    if(j.show_hint())return "Touch the hint to hide it.";
+    if(j.known(j.group(),j.selected()))return j.list_open?"Select Hide list to cover the names.":"Select Reveal hint for more information.";
+
+    return j.group()==0?"Select a milestone. Its name stays hidden.":"Select an entry, then tap the panel below.";
+}
+} // namespace
+
+// A continuous strip ties the commands together. Its brightest point
+// follows the selection, including when the menu sheet is unavailable.
+static void command(Canvas& c,int x,int y,int w,bool selected){
+    c.grad(x,y,w,76,0x232644,0x0f1029,197,226);
+    c.hgrad(x,y,w,76,0x24244a,0x6b7198,148,57);
+    c.fill(x,y,w,1,0xcbd4ee,114);
+    c.fill(x,y+75,w,1,0x090920,222);
+    if(!selected)return;
+    for(int row=0;row<76;row++){
+        const int a=211-std::abs(38-row)*3;
+        c.hgrad(x,y+row,w/2,1,0x264984,0x5699c7,40,a);
+        c.hgrad(x+w/2,y+row,w-w/2,1,0x5699c7,0x454586,a,56);
+    }
+    for(int edge:{y,y+74}){
+        c.hgrad(x,edge,w/2,2,pale,white,40,223);
+        c.hgrad(x+w/2,edge,w-w/2,2,white,pale,223,40);
+    }
+}
+
+void View::heading(const Journal& j,const char* title,const Host* host){
+    if(!j.x2){
+        if(!overlay(menu,host,c.pixels.data(),W,H,{43,48,827,76},Overlay::Strip)){
+            c.hgrad(43,48,827,76,0x151428,0x333653,221,98);
+            c.hgrad(43,48,827,1,p.edge,p.mist,160,61);
+            c.hgrad(43,123,827,1,ink,pale,207,62);
+        }
+        if(!overlay(menu,host,c.pixels.data(),W,H,{57,24,77,25},Overlay::Help))
+            label(host,strong29,57,46,"HELP",115,white);
+        label(host,body34,78,98,help(j),764,white,Left,255,true,24);
+        for(int i=0;i<2;i++){
+            int x=888+i*156;
+            command(c,x,48,151,!i);
+            if(!i)pointer(false,host,x+36,86,1);
+            label(host,strong40,x+(i?75:95),100,i?"X-2":"X",122,i?white:gold,Center);
+        }
+        return;
+    }
+    label(host,strong23,55,42,"FINAL FANTASY X-2",431,p.mist);
+    int end=52+Canvas::width(display80,title);
+    label(host,display80,50,121,title,end-35);
+    c.hgrad(42,145,702,3,p.mist,p.edge,220,95);
+    c.hgrad(744,145,470,3,p.edge,p.mist,95,191);
+    c.fill(44,148,1160,1,p.abyss,142);
+    c.hgrad(44,143,end-30,2,gold,p.mist,86,210);
+    c.gem(end+25,146,8,4,gold);
+    c.sparkle(end+25,146,12,white);
+    c.grad(886,34,312,85,p.abyss,ink,225);
     for(int i=0;i<2;i++){
-        int u=x+i*158;
-        bool on=bool(i)==j.x2;
-        if(on){
-            c.grad(u,y,156,83,p.dusk,p.bloom,223);
-            c.grad(u,y,156,40,p.mist,p.mist,64,0);
-            c.fill(u,y+79,156,4,gold);
-            c.sparkle(u+78,y+81,8,white);
+        int x=886+i*156;
+        if(i){
+            c.grad(x,34,156,85,p.dusk,p.field,227,174);
+            c.grad(x,34,156,70,p.hot,p.hot,95,0);
+            c.fill(x,116,156,3,gold);
+            c.gem(x+78,118,8,6,gold);
+            c.sparkle(x+78,118,11,white);
         }
-        c.fill(u,y,156,1,p.edge,190);
-        c.type(strong40,u+78,y+55,i?"X-2":"X",on?gold:p.mist,Center,2,on?255:208);
+        c.fill(x,34,156,1,p.mist,149);
+        label(host,display47,x+78,93,i?"X-2":"X",128,i?gold:p.mist,Center,i?255:208);
     }
+    c.fill(1041,47,1,57,p.edge,122);
 }
-void View::tabs(const Journal& j) {
+
+void View::tabs(const Journal& j,const Host* host) {
     constexpr int top=959;
-    c.grad(0,top,W,H-top,0x201e50,0x0b0d30,216,250);
-    c.fill(0,top,W,2,p.edge,165);
-    const char* names[]={"Party","Journey","Collections","Dialogue"};
-    for(int i=0;i<4;i++){
-        int left=W*i/4,w=W*(i+1)/4-left,mid=left+w/2;
-        bool on=int(j.tab)==i;
-        if(on){
-            c.grad(left,top,w,H-top,p.dusk,p.field,232,134);
-            c.grad(left,top,w,60,p.hot,p.spark,59,8);
-            c.fill(left,top,w,3,gold);
-            c.gem(mid,top+3,10,9,gold);
-            c.sparkle(mid,top,13,white);
+    const char* names[]={"Home","Party","Map","Journal","Loadout","Dialogue"};
+    constexpr int count=6;
+    constexpr int icons[]={15,0,13,1,3,12};
+    if(!j.x2){
+        for(int i=0;i<count;i++){
+            const bool on=tab_index(j.tab)==i;
+            const int x=4+W*i/count,w=W/count-8;
+            command(c,x,976,w,on);
+            if(on)pointer(false,host,x+29,1014,1);
+            label(host,strong32,x+w/2+(on?21:0),1026,names[i],on?146:185,on?gold:white,Center);
         }
-        if(i)c.fill(left,top+24,1,71,p.edge,124);
-        const auto& face=strong36;
-        int group_width=Canvas::width(face,names[i])+76;
+        return;
+    }
+    c.grad(0,top,W,H-top,p.field,ink,244,254);
+    c.fill(0,top,W,2,p.edge,174);
+    for(int i=0;i<count;i++){
+        int left=W*i/count,w=W/count,mid=left+w/2;
+        bool on=tab_index(j.tab)==i;
+        if(on){
+            c.grad(left,top,w,H-top,p.dusk,p.field,234,125);
+            c.grad(left,top,w,76,p.hot,p.spark,77,0);
+            c.disc(mid,top+9,111,p.hot,54,true);
+            c.fill(left,top,w,3,gold);
+            c.gem(mid,top+3,10,8,gold);
+            c.sparkle(mid,top,15,white);
+        }
+        if(i)c.fill(left,top+24,1,71,p.edge,111);
+        const int text_width=std::max(Canvas::width(strong29,names[i]),font.measure(host,true,names[i],21));
+        int group_width=std::min(w-14,text_width+46);
         int start=mid-group_width/2;
-        emblem(c,start+26,1021,28,i==3?12:i,on?gold:p.mist);
-        c.type(face,start+71,1034,names[i],on?white:p.mist,Left,0,on?255:215);
+        if(i==3)journal_icon(c,start+19,1021,19,true,-1,on?gold:p.mist);
+        else emblem(c,start+19,1021,19,icons[i],on?gold:p.mist,on?255:222);
+        label(host,strong29,start+46,1031,names[i],left+w-start-51,on?gold:p.mist,Left,on?255:227);
     }
 }
-void View::page_number(const Journal& j){
+void View::page_number(const Journal& j,const Host* host){
     if(j.pages()<=1)return;
-    arrow(c,928,205,-1,15);arrow(c,1154,205,1,15);
-    c.type(strong32,1041,216,pair_text(j.offset()+1,j.pages()),white,Center);
-    c.hgrad(865,246,153,1,p.edge,pale,0,185);
-    c.hgrad(1018,246,178,1,pale,p.edge,185,0);
+    for(int i:{-1,1}){
+        int x=1041+i*113;
+        c.disc(x,205,37,p.abyss,136,true);
+        c.arc(x,205,27,27,i<0?98:-82,i<0?262:82,1.6f,p.edge,144);
+        pointer(j.x2,host,x,205,i);
+    }
+    label(host,strong32,1041,215,pair_text(j.offset()+1,j.pages()),135,white,Center);
+    rail(c,p,886,242,303);
 }
-void View::groups(const Journal& j){
-    int done=j.count(true),n=j.count(false);
-    c.type(display47,53,221,"Field guide");
-    c.type(strong32,1181,218,pair_text(done,n),gold,Right);
+static void slate(Canvas& c,int y,int height){
+    c.grad(43,y,1154,height-2,0x383c63,0x242642,199,216);
+    c.hgrad(43,y,411,height-2,0x191b3c,0x252747,169,0);
+    c.hgrad(43,y,1154,1,0xdfe5fa,0xafb8e1,176,83);
+    c.fill(43,y+height-3,1154,1,0x0c102a,166);
+}
+
+void View::groups(const Journal& j,const Host* host){
+    int done=j.count(true)+j.done(0),n=j.count(false)+tracker::group(j.x2,0).size;
+    label(host,j.x2?display47:strong40,71,218,j.x2?"Field guide":"Journal",303,j.x2?white:gold);
+    label(host,strong32,1181,218,pair_text(done,n),179,gold,Right);
     bar(c,397,200,582,11,float(done)/n,p.hot);
-    static constexpr int icons[2][7]={{1,3,11,5,7,9,6},{11,5,9,10,7,4,6}};
-    for(int i=1;i<tracker::groups(j.x2);i++){
+
+    if(j.x2)window(c,p,43,257,1154,688);
+    for(int i=0;i<tracker::groups(j.x2);i++){
         auto& g=tracker::group(j.x2,i);
-        int y=261+(i-1)*96,z=y+44;
-        panel(c,p,43,y,1154,88,false,true);
-        auto accent=blend(p.hot,p.mist,i*24);
-        c.hgrad(44,y+1,127,86,p.dusk,p.bloom,189,1);
-        emblem(c,109,z,30,icons[j.x2][i-1],accent);
-        c.type(strong36,179,z+13,j.section(i));
+        int y=257+i*86,cy=y+43;
+        if(!j.x2)slate(c,y,86);
+        else if(i>0)rail(c,p,68,y,1104);
         const int d=j.done(i);
-        bar(c,627,z-5,286,10,d/float(g.size),d==g.size?gold:accent);
-        c.type(strong32,1075,z+11,pair_text(d,g.size),d==g.size?gold:p.mist,Right);
-        arrow(c,1148,z,1,11,p.mist);
+        const auto accent=!i||d==g.size?gold:blend(p.hot,p.spark,(i-1)*39);
+        if(!i){
+            if(j.x2||!overlay(menu,host,c.pixels.data(),W,H,{44,y+1,1152,83},Overlay::Stat))
+                c.hgrad(46,y+2,1150,82,p.bloom,p.dusk,210,38);
+            c.hgrad(46,y+83,1150,2,gold,p.edge,187,45);
+        }else if(i%2==0)c.hgrad(46,y+2,1011,81,p.dusk,p.dusk,48,0);
+        c.disc(113,cy,44,accent,68,true);
+        c.arc(113,cy,36,36,-90,270,1.5f,p.edge,113);
+        if(d)c.arc(113,cy,36,36,-90,-90+360.f*d/g.size,3,accent);
+        journal_icon(c,113,cy,26,j.x2,i,i?p.mist:gold);
+        label(host,strong40,185,cy+14,i?j.section(i):"Journey",341,i?white:gold);
+        // One notch per entry, including gaps in an otherwise complete set.
+        // A manual check and an observed event keep different colors.
+        auto observed=j.automatic(i),marked=j.marks(i);
+        for(int k=0;k<g.size;k++){
+            int l=548+366*k/g.size,w=548+366*(k+1)/g.size-l-3;
+            bool complete=(marked>>k)&1;
+            auto hue=((observed>>k)&1)?p.hot:gold;
+            c.fill(l-1,cy-9,w+2,18,ink,235);
+            c.grad(l,cy-8,w,15,complete?hue:blend(p.dusk,p.mist,39),
+                   complete?blend(hue,p.dusk,127):blend(p.dusk,ink,159));
+            c.fill(l,cy-8,w,1,p.mist,complete?225:78);
+        }
+        label(host,strong32,1079,cy+11,pair_text(d,g.size),138,d==g.size?gold:p.mist,Right);
+        arrow(c,1148,cy,1,12,p.mist);
     }
 }
-void View::list(const Journal& j){
-    int idx=j.group();
+void View::pointer(bool x2,const Host* host,int x,int y,int dir){
+    // The right and left cursors share the same origin in each 70 x 48 tile.
+    if(!x2&&menu.draw(host,icons::MenuSheet::XWindow,{dir>0?0:88,778,70,48},
+                     c.pixels.data(),W,H,{x-35,y-24,70,48}))return;
+    if(!x2){
+        // Gold teardrop with a dark core, mirrored for previous-page controls.
+        const int cx=x-dir*11;
+        c.disc(cx,y+2,18,ink,199);
+        c.disc(cx,y,16,0xffb52b);
+        for(int k=0;k<40;k++){
+            const int half=14-13*k/39;
+            c.grad(cx+dir*k,y-half,1,2*half+1,0xfffcca,0xdc7411);
+        }
+        c.disc(cx,y,10,0x573716);
+        c.disc(cx,y,8,0x4d4761);
+        c.line(cx-dir*9,y-10,x+dir*24,y,2.4f,0xfff7be);
+        c.disc(cx-dir*9,y-10,3,white);
+        return;
+    }
+    c.disc(x,y,30,p.hot,152,true);
+    c.gem(x-10*dir,y,8,12,p.hot);
+    arrow(c,x+4*dir,y,dir,15,gold);
+}
+void View::list(const Journal& j,const Host* host){
+    const int idx=j.group();
     const auto& group=tracker::group(j.x2,idx);
     int done=j.done(idx);
-    int x=idx?137:54;
-    if(idx)arrow(c,81,205,-1,16);
+    int x=137;
+    pointer(j.x2,host,81,205,-1);
     std::string title=j.section(idx);
-    if(Canvas::width(display39,title)<449-x)c.type(display39,x,215,title,white);
-    else if(Canvas::width(strong32,title)<449-x)c.type(strong32,x,214,title,white);
-    else c.type(strong26,x,211,title,white);
-    panel(c,p,474,167,183,60,false,true);
-    c.type(strong26,565,206,j.list_open?"Hide list":"Reveal list",gold,Center);
-    c.type(strong29,795,214,pair_text(done,group.size),gold,Right);
+    const auto& heading=j.x2&&Canvas::width(display39,title)<449-x?display39:
+                        Canvas::width(strong32,title)<449-x?strong32:strong26;
+    label(host,heading,x,215,title,454-x,j.x2?white:gold);
+    panel(c,p,474,167,183,60,j.list_open,true);
+    label(host,strong26,565,206,j.list_open?"Hide list":"Reveal list",166,gold,Center);
+    label(host,strong29,795,214,pair_text(done,group.size),126,gold,Right);
     bar(c,x,234,795-x,7,done/float(group.size),p.hot);
-    page_number(j);
-    int selection=std::clamp(j.focus[j.x2][idx],0,group.size-1);
-    for(int r=0;r<rows;r++){
-        int i=j.offset()*rows+r;
-        int y=264+r*89,cy=y+41;
-        if(i>=group.size)break;
+    page_number(j,host);
+    const int selection=std::clamp(j.focus[j.x2][idx],0,group.size-1);
+    const int count=std::min(rows,group.size-j.offset()*rows);
+    if(j.x2)window(c,p,43,261,1154,rows*89-2);
+    else for(int r=0;r<count;++r)slate(c,261+r*89,89);
+    if(!idx&&count>1){
+        c.fill(103,306,2,89*(count-1),p.edge,157);
+        for(int k=0;k<count-1;k++)c.gem(104,350+89*k,4,7,p.edge);
+    }
+    for(int r=0;r<count;r++){
+        int i=j.offset()*rows+r, y=261+r*89,cy=y+44;
         bool known=j.known(idx,i);
         bool automatic=(j.automatic(idx)>>i)&1u;
         bool marked=(j.marks(idx)>>i)&1u;
         bool selected=selection==i;
-        panel(c,p,43,y,1154,82,selected,true);
+        if(r&&j.x2)rail(c,p,idx?53:145,y,idx?1129:1037);
         if(selected){
-            c.hgrad(161,y+1,692,79,j.x2?0xa32783:0x6841b8,p.dusk,160,0);
-            c.gem(41,cy,10,16,gold);c.sparkle(41,cy,10,white);
+            if(j.x2||!overlay(menu,host,c.pixels.data(),W,H,{44,y+2,1152,83},Overlay::Stat)){
+                c.hgrad(44,y+2,1152,83,j.x2?0xc12977:0x453985,p.dusk,177,71);
+                c.grad(44,y+2,1152,39,p.edge,p.edge,69,0);
+                for(int v:{y+1,y+85})c.hgrad(44,v,1152,1,gold,p.mist,231,53);
+            }
+            pointer(j.x2,host,42,cy,1);
         }
-        c.fill(162,y+13,1,55,p.edge,99);
-        c.disc(104,cy,22,ink,182);
-        c.ring(104,cy,22,2,marked?gold:p.edge,223);
+        c.fill(162,y+17,1,55,p.edge,99);
+        c.disc(104,cy,23,ink,250);
+        c.ring(104,cy,23,2,marked?gold:p.edge,224);
         if(marked){
-            c.disc(104,cy,19,automatic?0x197378:p.bloom,245);
-            Color ok=automatic?p.hot:gold;
+            c.disc(104,cy,20,automatic?0x15585d:p.bloom,245);
+            Color ok=automatic?0x95f8ec:gold;
             c.line(93,cy,102,cy+9,4.5f,ok);c.line(102,cy+9,116,cy-10,4.5f,ok);
-        }
-        c.type(strong26,195,cy+9,pad(i+1),selected?gold:p.edge,Left,1);
+        }else if(selected)c.disc(104,cy,9,p.mist,94,true);
+        label(host,strong26,195,cy+9,pad(i+1),51,selected?gold:p.edge);
         const auto* item=j.item_name(i);
-        auto& font=Canvas::width(strong36,item)>680?strong29:strong36;
-        c.type(font,265,cy+12,item,known?(marked?p.mist:white):(selected?p.mist:p.edge),Left,0,marked&&!selected?213:255);
-        if(!known && selected)emblem(c,879,cy,19,8,gold);
-        if(automatic)c.type(strong23,1099,cy+8,idx?"OWNED":"CLEARED",p.hot,Right,2);
-        else if(marked)c.type(strong23,1099,cy+8,"MARKED",gold,Right,2);
-        if(selected)c.gem(1149,cy,7,11,gold);else c.gem(1149,cy,5,7,p.edge,135);
+        auto& face=Canvas::width(strong36,item)>636?strong29:strong36;
+        Color text=selected?gold:known?white:p.edge;
+        label(host,face,265,cy+12,item,j.x2&&idx==tracker::dressphere_group?485:664,
+              text,Left,marked&&!selected?238:255);
+        if(automatic){
+            label(host,strong23,1105,cy+8,idx?"Owned":"Cleared",139,0x9cf4e7,Right);
+            // Only show a wearer for an acquired outfit currently in use.
+            if(j.x2 && idx==tracker::dressphere_group && known && j.active()){
+                int centre=946;
+                for(int k=0;k<j.frame.count&&centre>=800;k++){
+                    const auto& m=j.frame.party[k];
+                    if(!m.name || !m.status || std::strcmp(m.status,item))continue;
+                    if(portraits.draw(host,true,m.name,c.pixels.data(),W,H,centre,cy,31,m.status)){
+                        c.ring(centre,cy,32,1.6f,p.edge);
+                        centre-=73;
+                    }
+                }
+            }
+        }else if(marked)label(host,strong23,1105,cy+8,"Marked",139,gold,Right);
+        if(!known)emblem(c,1148,cy,19,8,selected?gold:p.edge,selected?255:166);
+        else c.gem(1148,cy,selected?7:5,selected?11:7,selected?gold:p.edge,selected?255:144);
     }
     const auto& chosen=group.items[selection];
-    c.grad(43,805,1154,136,ink,p.abyss,206,168);
-    c.fill(43,805,1154,2,p.edge,179);
+    c.grad(43,805,1154,136,ink,p.abyss,211,187);
+    if(j.x2||!overlay(menu,host,c.pixels.data(),W,H,{43,805,1154,136},Overlay::Strip))
+        c.fill(43,805,1154,2,p.edge,179);
     bool seen=j.known(idx,selection);
     bool shown=j.show_hint();
-    c.type(strong23,76,842,(shown?"HINT  ":seen?"ENTRY  ":"HIDDEN  ")+pad(selection+1),gold,Left,3);
-    c.type(body24,1164,842,shown?"Tap to hide hint":"Tap a circle to mark  /  Tap a row to select",p.mist,Right);
+    label(host,strong26,76,842,(shown?"Hint  ":seen?"Entry  ":"Hidden  ")+pad(selection+1),239,gold);
+    label(host,body24,1164,842,shown?"Tap to hide hint":"Tap a circle to mark  /  Tap a row to select",780,p.mist,Right);
     if(!shown){
-        c.type(strong32,76,902,seen?"Reveal hint":idx?"Reveal item name":"Reveal milestone");
+        label(host,strong32,76,902,seen?"Reveal hint":idx?"Reveal item name":"Reveal milestone",436);
         arrow(c,1142,891,1,12,gold);
-        c.type(body28,1094,901,seen?"May include story details":"Only this entry will open.",p.mist,Right);
+        label(host,body28,1094,901,seen?"May include story details":"Only this entry will open.",554,p.mist,Right);
         return;
     }
     auto note=wrap(chosen.hint,body31,1084);
-    c.type(body31,76,note.second.empty()?899:882,note.first);
-    if(!note.second.empty())c.type(body31,76,919,note.second);
+    label(host,body31,76,note.second.empty()?899:882,note.first,1084);
+    if(!note.second.empty())label(host,body31,76,919,note.second,1084);
 }
-
-void View::waiting(const Journal& j){
+void View::waiting(const Journal& j,const Host* host){
     const bool other=j.frame.game!=Game::Unknown && j.frame.count>0;
-    int y=183;
-    panel(c,p,43,y,1154,477,false,true);
-    c.disc(620,353,235,p.hot,50,true);
-    c.arc(620,350,245,91,24,157,1.5f,p.mist,127);
-    c.arc(620,349,279,103,189,350,1.5f,p.mist,87);
-    c.arc(620,349,281,109,197,349,1,p.mist,100);
-    for(int dir:{-1,1}){
-        c.gem(620+dir*282,350,7,10,gold);
-        c.gem(620+dir*308,350,4,6,p.edge);
-        c.hgrad(620+(dir==1?327:-510),350,183,1,p.mist,p.mist,dir==1?180:0,dir==1?0:180);
-        c.sparkle(620+dir*151,350-dir*82,9,p.mist);
-    }
-    c.disc(620,350,124,ink,90,true);crest(c,620,350,94,p.mist);
-    c.type(display55,620,526,other?"Party on the other tab":"Waiting for the party",white,Center);
-    c.type(body34,620,593,other?(j.x2?"Select X to see the current party.":"Select X-2 to see the current party.") :
-           "Start a game or load a save. Your journal is available now.",p.mist,Center);
+    panel(c,p,43,183,1154,477,false,true);
+    label(host,display55,620,407,other?"Party on the other tab":"Waiting for the party",1064,white,Center);
+    label(host,body34,620,476,other?(j.x2?"Select X to see the current party.":"Select X-2 to see the current party.") :
+           "Open the Journal for your journey and collections.",1068,p.mist,Center);
     for(int i=0;i<2;i++){
         int x=43+i*586;
         panel(c,p,x,698,568,228,false,true);
         c.hgrad(x+1,699,195,226,p.bloom,p.bloom,108,0);
         orb(c,x+95,812,52,i?p.spark:p.hot);
-        emblem(c,x+95,812,32,i+1,white);
-        c.type(strong40,x+178,785,i?"Collections":"Journey");
+        journal_icon(c,x+95,812,32,j.x2,i?-1:0,white);
+        label(host,strong40,x+178,785,i?"Collections":"Journey",305);
         int num=i?j.count(true):j.done(0);
         int den=i?j.count(false):tracker::group(j.x2,0).size;
-        c.type(body31,x+178,841,pair_text(num,den),p.mist);
+        label(host,body31,x+178,841,pair_text(num,den),300,p.mist);
         bar(c,x+178,871,304,9,num/float(den),i?p.spark:p.hot);
         arrow(c,x+518,809,1,12,p.mist);
     }
 }
 
-void View::member(const Member& m,const Recent& recent,int y,int h,int idx,bool x2,const Host* host){
-    int cx=144,cy=y+h/2;
-    Color s=idx==1?p.spark:idx==2?0xffce9e:p.hot;
-    bool ko=m.hp==0&&m.max_hp!=0;
-    if(ko)s=0xff999f;
-    panel(c,p,43,y,1154,h,false,true);
-    c.hgrad(44,y+2,439,h-4,p.dusk,p.bloom,147,15);
-    c.fill(44,y+1,4,h-3,s,225);
-    c.arc(cx,cy,78,78,21,336,1.3f,p.edge,111);
-    c.arc(cx,cy,72,72,191,376,1.5f,s,149);
-    c.gem(cx+69,cy+29,5,7,gold);
-    orb(c,cx,cy,61,s);
-    if(!portraits.draw(host,x2,m.name,c.pixels.data(),W,H,cx,cy,58,m.status))
-        emblem(c,cx,cy,41,class_icon(m.name),white);
-    c.sparkle(cx+39,cy-45,9,p.mist);
-    const int left=245;
-    c.type(strong46,left,cy-15,m.name?m.name:"Party member",ko?0xffc0c3:white);
-    const char* sub=ko?"KO":m.status?m.status:m.active?"Front line":"Reserve";
-    c.type(body28,left,cy+24,sub,ko?0xffbeb6:p.mist);
-    if(m.gauge>=0){
-        c.type(strong23,left,cy+62,x2?"ATB":"OD",gold,Left,1);
-        bar(c,left+58,cy+48,153,9,m.gauge*.01f,m.gauge==100?0xffdc67:0xf5915c);
-    }
-    c.fill(526,y+22,1,h-44,p.edge,98);
-    for(int i=0;i<2;i++){
-        int base=cy-35+i*78;
-        uint32_t cur=i?m.mp:m.hp, total=i?m.max_mp:m.max_hp;
-        float ratio=total?float(cur)/total:0;
-        Color color=i?0x80d5ff:ratio<.25f?0xff9093:0x91f1b9;
-        c.type(strong29,571,base,i?"MP":"HP",color,Left,1);
-        const int change=i?recent.mp.amount:recent.hp.amount;
-        if(change){
-            const string label=(change>0?"+":"-")+number(std::abs(change));
-            c.type(strong26,647,base,label,change>0?0x8df8ce:0xffb09b);
-        }
-        c.type(strong40,952,base,total||cur?number(cur):"--",!i&&ratio<.25f?0xffb0a1:white,Right);
-        c.type(body34,988,base,"/",p.edge,Center);
-        c.type(body34,1143,base,total?number(total):"--",p.mist,Right);
-        bar(c,571,base+15,572,12,ratio,color);
-    }
-}
-void View::party(const Journal& j,const Host* host){
-    const auto& f=j.frame;
-    int from=j.party_page*3,n=std::min(3,f.count-from);
-    int n_active=0;
-    for(int idx=0;idx<f.count;++idx)n_active+=f.party[idx].active;
-    const char* tag=f.mode==Mode::Battle?"BATTLE":f.mode==Mode::Field?"FIELD":f.mode==Mode::Menu?"MENU":"LIVE";
-    Color status=f.mode==Mode::Battle?0xffc787:p.hot;
-    badge(c,69,204,status);
-    c.type(strong26,98,213,tag,status,Left,3);
-    c.fill(255,185,1,37,p.edge,190);
-    c.type(body31,282,215,to_string(n_active)+" active"+(f.count>n_active?"    /    "+to_string(f.count-n_active)+" in reserve":""));
-    if(j.pages()==1 && j.x2 && f.chapter>0)c.type(strong29,1175,215,"Chapter "+to_string(f.chapter),gold,Right);
-    page_number(j);
-    const int top=256;
-    int h=n==3?181:n==2?221:238;
-    int start=n==3?top:n==2?top+37:top+87;
-    for(int i=0;i<n;i++)member(f.party[from+i],j.recent[from+i],start+i*(h+13),h,i,j.x2,host);
-    if(f.count==1){
-        c.type(display39,620,683,"One member in the party",p.mist,Center);
-        c.gem(620,723,5,8,gold);
-    }
-    c.grad(43,852,1154,82,p.abyss,ink,145,213);
-    c.fill(43,852,1154,1,p.edge,166);
-    c.type(strong26,78,902,"GIL",gold,Left,3);
-    c.type(strong32,410,903,f.gil>=0?number(f.gil):"--",white,Right);
-    c.fill(443,869,1,48,p.edge,124);
-    if(j.x2&&f.progress_percent>=0){
-        c.type(strong26,473,902,"STORY",gold,Left,2);
-        c.type(strong32,771,903,to_string(f.progress_percent)+"%",white,Right);
-    }else{
-        int g=j.x2?tracker::dressphere_group:tracker::primer_group;
-        c.type(strong26,473,902,j.x2?"SPHERES":"PRIMERS",gold,Left,2);
-        const auto& items=tracker::group(j.x2,g);
-        const auto owned=j.x2?f.dresspheres:f.primers;
-        c.type(strong32,771,903,owned<0?"--":pair_text(tracker::count(items,j.automatic(g)),items.size),white,Right);
-    }
-    c.fill(803,869,1,48,p.edge,124);
-    c.type(strong26,836,902,"TIME",gold,Left,3);
-    c.type(strong32,1159,903,clock_text(f.play_seconds),white,Right);
-}
 } // namespace spira::ui

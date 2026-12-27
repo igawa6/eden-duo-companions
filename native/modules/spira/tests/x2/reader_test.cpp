@@ -18,7 +18,7 @@ struct Guest {
     EdenDsmodHostApi api{};
     unsigned reads = 0, writes = 0, outside = 0;
     size_t transferred = 0;
-    uint64_t unavailable = 0;
+    uint64_t unavailable = 0, change_after_read = 0;
 
     static void put(uint8_t* p, uint32_t n) {
         for (unsigned i = 0; i < 4; ++i) p[i] = static_cast<uint8_t>(n >> (i * 8));
@@ -41,6 +41,10 @@ struct Guest {
             if (g.unavailable >= a && g.unavailable-a < n) return 0;
             g.transferred += n;
             std::memcpy(dst, g.data+(a-base), n);
+            if (g.change_after_read && g.change_after_read >= a && g.change_after_read < a + n) {
+                g.data[g.change_after_read-base] ^= 1;
+                g.change_after_read = 0;
+            }
             return 1;
         };
         api.write_memory = [](void* u, uint64_t, const void*, size_t) -> EdenDsmodBool {
@@ -95,6 +99,7 @@ void labels_and_vitals() {
         assert(m.hp == 400+i && m.mp == 60+i);
         assert(m.max_hp == 1000+i && m.max_mp == 120+i);
         assert(m.gauge == -1 && m.active);
+        assert(m.level == 13+int(i));
     }
     assert(f.dresspheres == ((1LL<<6) | (1LL<<17) | 1));
     const auto* old = f.party[0].status;
@@ -102,6 +107,7 @@ void labels_and_vitals() {
     Guest::put(g.actor(1)+4, 0);
     assert(g.decode(f));
     assert(f.party[0].hp == 0 && std::strcmp(f.party[0].status, "KO") == 0);
+    assert(f.party[0].level == 13);
     assert(f.party[1].mp == 0 && std::strcmp(old, "Berserker") == 0);
     Guest::put(g.data + Guest::purse-4, UINT32_MAX);
     assert(g.decode(f) && f.primers == -1);
@@ -119,9 +125,11 @@ void party_membership() {
     assert(std::strcmp(f.party[0].name, "Paine") == 0);
     assert(std::strcmp(f.party[1].name, "Rikku") == 0);
     assert(f.party[0].active && f.party[1].active);
+    assert(f.party[0].level == 15 && f.party[1].level == 14 && f.party[2].level == -1);
     g.actor(0)[16] = 0x11;
     assert(g.decode(f) && f.count == 3);
     assert(!f.party[2].active && std::strcmp(f.party[2].name, "Yuna") == 0);
+    assert(f.party[2].level == 13);
     g.actor(0)[16] |= 2;
     assert(g.decode(f) && f.count == 2);
     slots[2] = 2;
@@ -133,13 +141,114 @@ void party_membership() {
     Guest::put(g.actor(15)+8, 812);
     assert(!g.decode(f)); // Stale slot for a creature that has not joined.
     g.actor(15)[16] = 1;
+    g.actor(15)[25] = 42;
     assert(g.decode(f) && f.count == 3 && f.party[2].active);
     assert(f.party[2].hp == 345 && std::strcmp(f.party[2].name, "Creature 1") == 0);
+    assert(f.party[2].level == -1);
+    // A partner form can have plausible data in the same byte. Only the
+    // three normal actor records supply validated character levels.
+    slots[2] = 3;
+    std::memcpy(g.actor(3), g.actor(0), 28);
+    g.actor(3)[16] = 1;
+    assert(g.decode(f) && f.party[2].level == -1);
     g.actor(1)[16] = 3;
     assert(!g.decode(f));
     g.actor(1)[16] = 1;
     slots[0] = slots[1] = slots[2] = 0xff;
     assert(!g.decode(f));
+}
+
+void bag_and_accessories() {
+    Guest g;
+    Frame f;
+    constexpr auto origin = Guest::first_hp - 0x81cc;
+    auto* data = g.data + origin;
+    auto half = [](uint8_t* p, unsigned v) {
+        p[0] = uint8_t(v);
+        p[1] = uint8_t(v >> 8);
+    };
+    const auto sample = [&]() {
+        return x2::detail::party(g.api, {Guest::base, Guest::base + sizeof g.data},
+                                 Guest::base + Guest::first_hp, f, nullptr, true);
+    };
+    const auto& pack = f.loadout;
+    half(data + 0x7940 + 510, 0x2043);
+    data[0x7b40 + 255] = 2;
+    // Empty positions may retain counts but have no item/accessory tag.
+    half(data + 0x7940 + 4, 0x00ff);
+    data[0x7b40 + 2] = 3;
+    half(data + 0x7c80, 0xffff);
+    data[0x7d80] = 0xff;
+    half(data + 0x7c80 + 254, 0x9000);
+    data[0x7d80 + 127] = 7;
+    half(g.actor(0) + 30, 0x9000);
+    half(g.actor(0) + 32, 0x907f);
+    half(g.actor(1) + 30, 0xff);
+    half(g.actor(1) + 32, 0xffff);
+    half(g.actor(2) + 30, 0x9000);
+    data[0x77e8] = 2;
+    data[0x77e9] = 0;
+    data[0x77ea] = 0xff;
+    assert(g.decode(f) && !pack.items_known && !pack.gear_known);
+    g.transferred = 0;
+    assert(sample() && g.transferred < 3600);
+    assert(pack.items_known && pack.item_count == 1 && pack.items[0].id == 0x2043);
+    assert(pack.items[0].quantity == 2 && pack.gear_known && pack.gear_count == 4);
+    assert(pack.wearers == 7); // Includes a visible but unequipped reserve.
+    assert(pack.gear[0].wearer == 0 && pack.gear[0].id == 0x9000);
+    assert(pack.gear[1].wearer == 1 && pack.gear[1].id == 0x9000);
+    assert(pack.gear[2].wearer == 1 && pack.gear[2].id == 0x907f && pack.gear[2].slot == 1);
+    assert(pack.gear[3].wearer == -1 && pack.gear[3].quantity == 7 && pack.gear[3].slot == 127);
+    assert(pack.gear[3].kind == loadout::Kind::Accessory && !pack.gear[3].slots);
+
+    // The base party ends before the last pair of accessories. A mapping
+    // that includes only that party must not trigger a longer guest read.
+    for (unsigned tail = 28; tail <= 34; ++tail) {
+        const auto hp = Guest::base + Guest::first_hp;
+        assert(x2::detail::party(g.api, {Guest::base, hp + 2 * 0x80 + tail}, hp, f, nullptr, true));
+        assert(pack.items_known && pack.gear_known == (tail == 34));
+        assert(pack.gear_count == (tail == 34 ? 4 : 0));
+    }
+    assert(!g.outside && !g.writes);
+    g.unavailable = Guest::base + Guest::first_hp + 2 * 0x80 + 33;
+    assert(sample() && !pack.gear_known && pack.items_known);
+    g.unavailable = 0;
+
+    // An unjoined record has no visible equipment even with plausible IDs.
+    half(g.actor(1) + 30, 0x9056);
+    assert(sample() && pack.gear_count == 5 && pack.gear[3].wearer == 2);
+    g.actor(1)[16] = 0;
+    assert(sample() && pack.gear_count == 4 && pack.wearers == 3);
+    half(g.actor(0) + 30, 0x9080);
+    assert(sample() && !pack.gear_known && !pack.gear_count && pack.items_known && !pack.wearers);
+    half(g.actor(0) + 30, 0x9000);
+    g.unavailable = Guest::base + origin + 0x7d80;
+    assert(sample() && !pack.gear_known && pack.items_known);
+    g.unavailable = Guest::base + origin + 0x7b40;
+    assert(sample() && !pack.items_known && pack.gear_known);
+    g.unavailable = 0;
+    half(data + 0x7940, 0x2044);
+    data[0x7b40] = 1;
+    assert(sample() && !pack.items_known && !pack.item_count);
+    data[0x7b40] = 0;
+    g.change_after_read = Guest::base + origin + 0x7d80 + 127;
+    assert(sample() && pack.items_known && !pack.gear_known);
+    assert(sample() && pack.gear_known && pack.gear[3].quantity == 6);
+    g.change_after_read = Guest::base + origin + 0x77e8;
+    assert(sample() && !pack.items_known && !pack.gear_known);
+    data[0x77e8] = 2;
+    g.actor(1)[16] = 1;
+    for (unsigned i = 0; i < 3; ++i) {
+        half(g.actor(i) + 30, 0x9000);
+        half(g.actor(i) + 32, 0x907f);
+    }
+    for (unsigned i = 0; i < 128; ++i) {
+        half(data + 0x7c80 + 2 * i, 0x9000 + i);
+        data[0x7d80 + i] = 99;
+    }
+    assert(sample() && pack.gear_known && pack.gear_count == 134);
+    assert(pack.gear[5].wearer == 2 && pack.gear[6].wearer == -1 && pack.gear[133].slot == 127);
+    assert(g.decode(f) && !pack.gear_known && !pack.items_known);
 }
 
 void dressphere_order() {
@@ -183,6 +292,9 @@ void bad_health_invalidates_the_whole_sample() {
     p[25] = 100;
     assert(!g.decode(f));
     p[25] = 1;
+    assert(g.decode(f) && f.party[2].level == 1);
+    p[25] = 99;
+    assert(g.decode(f) && f.party[2].level == 99);
     p[26] = 255;
     assert(!g.decode(f));
 }
@@ -336,6 +448,12 @@ void read_only_live_sample() {
     assert(reader.sample(m.api, f));
     assert(f.party[1].hp == 47);
     assert(m.data_reads == 8 && m.transferred < 1024);
+    // A level-up with unchanged vitals is visible in the same field read.
+    m.g.actor(1)[25] = 15;
+    m.data_reads = 0;
+    m.transferred = 0;
+    assert(reader.sample(m.api, f) && f.party[1].hp == 47 && f.party[1].level == 15);
+    assert(m.data_reads == 8 && m.transferred < 1024);
     m.g.unavailable = Guest::base + Guest::first_hp + 6;
     assert(!reader.sample(m.api, f));
     assert(f.party[1].hp == 47);
@@ -365,6 +483,7 @@ void live_battle() {
     assert(f.count == 2 && f.party[0].hp == 345 && f.party[0].mp == 25);
     assert(!std::strcmp(f.party[0].name, "Rikku") && f.party[0].max_hp == 1001);
     assert(!std::strcmp(f.party[1].name, "Paine") && f.party[1].mp == 11);
+    assert(f.party[0].level == 14 && f.party[1].level == 15);
     m.player(2, 0, 9);
     assert(reader.sample(m.api, f) && f.party[1].hp == 0 && !std::strcmp(f.party[1].status, "KO"));
     m.g.actor(0)[16] = 1;
@@ -373,6 +492,7 @@ void live_battle() {
     slots[2] = 1;
     assert(reader.sample(m.api, f) && f.count == 3 && f.party[1].hp == 123);
     assert(f.party[0].hp == 0 && f.party[1].mp == 0 && f.party[2].mp == 25);
+    assert(f.party[0].level == 15 && f.party[1].level == 13 && f.party[2].level == 14);
     Guest::put(m.row(1), 800);
     Guest::put(m.row(1)+4, 200);
     assert(reader.sample(m.api, f) && f.party[2].hp == 345);
@@ -392,6 +512,7 @@ void live_battle() {
     m.player(1, 340, 8);
     m.g.actor(1)[25] = 15;
     assert(reader.sample(m.api, f) && f.mode != Mode::Battle && f.party[2].hp == 401);
+    assert(f.party[2].level == 15);
     m.g.actor(1)[25] = 14;
     m.release_during_read = true;
     assert(reader.sample(m.api, f) && f.mode != Mode::Battle);
@@ -652,6 +773,7 @@ void unavailable_memory() {
 
 int main() {
     labels_and_vitals();
+    bag_and_accessories();
     party_membership();
     dressphere_order();
     bad_health_invalidates_the_whole_sample();

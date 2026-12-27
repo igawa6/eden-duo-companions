@@ -1,7 +1,8 @@
 # FFX reader
 
-The host maps the collection's active program separately from main: Peanuts near
-it, Eden Duo anywhere in a region of about 512 GiB. The shared resolver in
+The host maps the active program separately from the collection launcher.
+Peanuts places it near main. Eden Duo can place it anywhere in a region of
+about 512 GiB. The shared resolver in
 `src/x/nro.h` asks DSMod which guest pages are mapped. Each sample checks up
 to twelve points spaced 768 MiB apart, from 16 GiB below the guest main module
 to 512 GiB above it. Both programs are larger than that spacing.
@@ -9,7 +10,10 @@ On a hit it checks at most one mapping boundary, the public NRO header and the
 program's full build ID, so another loaded program is passed over.
 The resolver verifies segment sizes and endpoints before offering the writable
 data and BSS to the readers. It rechecks the active header as the collection
-loads and unloads programs.
+loads and unloads programs. After a brief interruption it first tries the last
+known address. A full pass takes about 12 seconds at five samples per second.
+Once the full ID and layout match, the reader can identify the selected game
+even while the title screen has no live party.
 
 On DSMod v25 the X reader verifies the active program's full build ID, image
 size and writable span on each sample. It reads the live field state directly
@@ -65,7 +69,7 @@ Other condition labels remain disabled pending confirmation in gameplay.
 ## Host tests
 
 Set `DSMOD_INCLUDE` to the folder containing `dsmod_module_abi.h`. Run from
-the `native/modules/spira` directory with a C++17 compiler. The tests generate synthetic records in
+the project root with a C++17 compiler. The tests generate synthetic records in
 memory and never access a game or a save. They cover module discovery above
 and below the main image, the read budget, mismatched build IDs and section
 sizes, program unloads, sparse formations, reserve slots, all 26 primer bits,

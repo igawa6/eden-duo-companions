@@ -99,7 +99,7 @@ periodic story check adds up to 16 KiB and a four-byte count.
 ## Host tests
 
 Set `DSMOD_INCLUDE` to the folder containing `dsmod_module_abi.h`. Run from the
-`native/modules/spira` directory with a C++17 compiler. The fixture creates synthetic records in
+project root with a C++17 compiler. The fixture creates synthetic records in
 memory. The test checks the roster and tracker order, failed reads, overflow,
 duplicate slots, build mismatches, module unload, title-screen
 data, combat damage, knockouts, moved battle allocations, a changed owner
@@ -110,9 +110,7 @@ pointers, speaker visibility and changes during the copy.
 An invalid window or event state must suppress the page read itself.
 
 ```sh
-out=$(mktemp)
-trap 'rm -f "$out"' EXIT
 c++ -std=c++17 -fno-exceptions -fno-rtti -O2 -Wall -Wextra -Werror \
-  -Isrc -I"$DSMOD_INCLUDE" tests/x2/reader_test.cpp -o "$out"
-"$out"
+  -Isrc -I"$DSMOD_INCLUDE" tests/x2/reader_test.cpp -o "$TMPDIR/ffx2-reader-test"
+"$TMPDIR/ffx2-reader-test"
 ```
