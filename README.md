@@ -79,9 +79,11 @@ This repository holds the companion source code, packages, documentation and scr
 | 59 | [Disney Dreamlight Valley](#disney-dreamlight-valley) | `0100D39012C1A000` | 1.25.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/disney-dreamlight-valley-1.1.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
 | 60 | [Sea of Stars](#sea-of-stars) | `01008C0016544000` | 3.0.60151a | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/sea-of-stars-1.0.0) | ⭐<br><a href="https://github.com/SeverusQT"><img src="https://img.shields.io/badge/SeverusQT-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="SeverusQT"></a> |
 | 61 | [The Witcher 3: Wild Hunt](#the-witcher-3-wild-hunt) | `0100E67012924000` | 4.04b | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/the-witcher-3-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
-| 62 | [DRAGON QUEST XI S: Echoes of an Elusive Age - Definitive Edition](#dragon-quest-xi-s-echoes-of-an-elusive-age-definitive-edition) | `01006C300E9F0000` | 1.0.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-xi-s-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
+| 62 | [DRAGON QUEST XI S: Echoes of an Elusive Age - Definitive Edition](#dragon-quest-xi-s-echoes-of-an-elusive-age-definitive-edition) | `01006C300E9F0000` | 1.0.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-xi-s-1.1.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a><br><a href="https://github.com/GeigeeTech"><img src="https://img.shields.io/badge/GeigeeTech-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="GeigeeTech"></a> |
 | 63 | [Donkey Kong Country: Tropical Freeze](#donkey-kong-country-tropical-freeze) | `0100C1F0051B6000` | 1.0.2 (v131072) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/donkey-kong-country-tropical-freeze-1.0.0) | ⭐<br><a href="https://github.com/Sauce4117"><img src="https://img.shields.io/badge/Sauce4117-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Sauce4117"></a> |
-| 64 | [OCTOPATH TRAVELER](#octopath-traveler) | `010057D006492000` | 1.0.5 (v327680) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/octopath-traveler-1.0.0) | ⭐<br><a href="https://github.com/GeigeeTech"><img src="https://img.shields.io/badge/GeigeeTech-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="GeigeeTech"></a> |
+| 64 | [Persona 4 Golden](#persona-4-golden) | `010062B01525C000` | 1.0.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/persona-4-golden-1.0.0) | ⭐<br><a href="https://github.com/revvv991"><img src="https://img.shields.io/badge/revvv991-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="revvv991"></a> |
+| 65 | [FINAL FANTASY X/X-2 HD Remaster](#final-fantasy-x-x-2-hd-remaster) | `0100BC300CB48000` | 1.0.0 (English) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-x-x-2-hd-remaster-1.1.0) | ⭐<br><a href="https://github.com/Borealising"><img src="https://img.shields.io/badge/Borealising-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Borealising"></a> |
+| 66 | [OCTOPATH TRAVELER](#octopath-traveler) | `010057D006492000` | 1.0.5 (v327680) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/octopath-traveler-1.0.0) | ⭐<br><a href="https://github.com/GeigeeTech"><img src="https://img.shields.io/badge/GeigeeTech-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="GeigeeTech"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1921,16 +1923,24 @@ Contributed by [mrsnicoleahall](https://github.com/mrsnicoleahall). Code: GPL-3.
 <details>
 <summary>Details</summary>
 
-`01006C300E9F0000` · game version 1.0.3 (update v196608, build `1719AABFA5EAE42B`) · companion 1.0.0 · runtime 22
+`01006C300E9F0000` · game version 1.0.3 (update v196608, build `1719AABFA5EAE42B`) · companion 1.1.0 · runtime 22
 
-The map of the area the hero is in on the bottom screen, the same picture the game's own minimap uses, with an arrow where he stands and the way he faces. It changes to the next area's map as he walks on.
+The map, your party, items, recipes, quests, bestiary and the battle on the second screen, drawn with the game's own windows, icons and font.
 
-- **Move around the map.** Pinch to zoom and drag to move.
-- **How it works.** The module reads which area the game's minimap is showing and where the hero stands from the game's memory. The area's map picture is read from your installed game's own pak files, checked against a checksum before it is used, and decoded by the module (LZ5 and DXT1). It writes nothing to the game or your save.
-- **Compatibility.** Game 1.0.3 only (build `1719AABFA5EAE42B`). Tested by the author on an AYN Thor Max at Cobblestone Tor; other areas were checked against the game's files on a computer. Points of interest are not drawn yet.
+**This companion changes your game.** Using items, changing gear and opening the game's skill screen by touch are off until you switch them on. They run the game's own code, so what you do with them is written to your save the next time the game saves. Even with them off, the companion adds a small helper to the running game when it starts. Keep a backup of your save.
 
-The companion ships no game art or text: the map pictures are read from your own copy of the game, and the arrow is its own. For that reason there are no screenshots here. Font: Exo 2 (SIL OFL 1.1).
-Contributed by [mrsnicoleahall](https://github.com/mrsnicoleahall). Code: GPL-3.0-or-later. [Build and test](packages/DragonQuestXIS/README.md)
+- **Map.** The area you are in, on the game's own parchment, with your arrow. The story goal, quests, shops and camps are marked; Filter adds chests, sparkly spots, gathering spots, pots and bookshelves, off at first. What you already have turns grey, or is hidden.
+- **Black background.** A switch in Filter makes every page true black, for OLED screens; off at first.
+- **Places.** The map of any place you have been to, floor by floor, and the world map with your Zoom points.
+- **Party, Items, Recipes.** HP, MP, attributes and gear; the whole bag with the game's descriptions; the recipes you know with the materials you have or miss, and the next mini medal reward.
+- **Quests and Bestiary.** Quests under way, available and finished, each shown on the map with a tap; the monsters you have beaten, with their weak points, drops and where they live.
+- **Battle.** Opens by itself: turn order, monsters, and the party's HP, MP and statuses, then the rewards. Monsters' HP, their details and the pep gauge are options, off at first.
+- **By touch, off at first.** Use an item, change gear with the difference shown first, and open the game's skill screen. The game's own code does it, by its own rules. Needs frame generation off when the game starts.
+- **No spoilers.** Places not visited, recipes not learned, quests not open yet and monsters not beaten stay hidden.
+- **Compatibility.** Game 1.0.3 only (build `1719AABFA5EAE42B`), in English. Tested on an AYN Thor in the first part of act 1; the rest was checked against the game's files on a computer. The 2D mode is not covered.
+
+The companion ships no game art or text: pictures, font and texts are read from your own copy of the game. For that reason there are no screenshots here.
+Contributed by [mrsnicoleahall](https://github.com/mrsnicoleahall) (1.0.0) and [GeigeeTech](https://github.com/GeigeeTech) (1.1.0). Code: GPL-3.0-or-later. [Build and test](packages/DragonQuestXIS/README.md)
 
 </details>
 
@@ -1958,6 +1968,65 @@ Companion rendered in the game's own style using textures and fonts decoded at r
 
 The companion ships no game art or text: icons, parchment, title logo, and fonts come from your own game at runtime.
 Contributed by [Sauce4117](https://github.com/Sauce4117). Code: GPL-3.0-or-later. [Build and test](packages/DonkeyKongCountryTropicalFreeze/README.md)
+
+</details>
+
+---
+
+<a id="persona-4-golden"></a>
+
+## Persona 4 Golden
+
+<details>
+<summary>Details</summary>
+
+`010062B01525C000` · game version 1.0.2 (build `66B2B6D53549A636`) · companion 1.0.0 · runtime 18 · Android `arm64-v8a`
+
+| Main | Battle | Map |
+|:---:|:---:|:---:|
+| <img src="screenshots/persona-4-golden/home.png" width="300" alt="Persona 4 Golden: Main"> | <img src="screenshots/persona-4-golden/battle.png" width="300" alt="Persona 4 Golden: Battle"> | <img src="screenshots/persona-4-golden/map.png" width="300" alt="Persona 4 Golden: Map"> |
+
+The camp menu's pages, the dungeon map and the battle readout on the bottom screen.
+
+**This companion changes your game.** Using healing items, changing equipment and changing Persona from the touch screen act on the running game, and the result is written to your save the next time you save. Keep a backup of your save.
+
+- **Main, Personas, Skills, Items, Equipment, Status, Social Links, Quests, Calendar.** With the game's own descriptions, portraits and icons.
+- **Map.** The dungeon floor as the game's own map has it, with closed doors, stairs, chests and the Shadows the minimap shows.
+- **Battle.** Opens by itself; enemies with level, HP and the affinities Analyze knows. What the game hides stays hidden.
+- **Use healing items, change equipment and change Persona from the touch screen.** Only while you walk freely, with nothing else open.
+- **4:3 and 31:27.** Two layouts, picked by the shape of the screen (runtime 25; older runtimes show 4:3).
+- **Compatibility.** Game 1.0.2 only. English, and the Russian translation that replaces it. Tested by the author on a Retroid Pocket Duo with Peanuts Native, in English and Russian; see the package README for what was not checked on a device.
+
+The companion ships no game art or text: everything is read from your own copy of the game.
+Contributed by [revvv991](https://github.com/revvv991). Code: GPL-3.0-or-later. [Build and test](packages/Persona4Golden/README.md)
+
+</details>
+
+---
+
+<a id="final-fantasy-x-x-2-hd-remaster"></a>
+
+## FINAL FANTASY X/X-2 HD Remaster
+
+<details>
+<summary>Details</summary>
+
+`0100BC300CB48000` · English collection 1.0.0 (`1CE9F39DDB8A1A93`) · Spira 1.1.0 · runtime 25 · Android `arm64-v8a`
+
+**Spira** opens the selected game's Home screen when the collection loads X or X-2. It reads portraits, menu textures and lettering from your game.
+
+- **Home and Party** show area, HP, MP and recent battle changes. Tap an ally to inspect their status and gear.
+- **Map** shows visited regions, connected stops and supported local rooms. Zoom in or tap a marker.
+- **Journal** tracks 250 goals across the two games. Reveal names and hints separately.
+- **Loadout** lists inventory and equipment. Battle reports summarize observed HP and MP changes.
+- **Dialogue** lets you review and bookmark recent English subtitles for the session.
+
+The companion only reads the game; your save is not changed. Journal checks and visited rooms are kept on your device.
+
+- **Compatibility.** English collection 1.0.0 only. Tested by the author on an AYN Thor in early play: both games on Eden Duo 1.4.2, and X on Peanuts Native. The first search for the running game can take about 12 seconds.
+
+The companion ships no game art: portraits, menu textures, lettering and room floors are read from your own copy of the game.
+Contributed by [Borealising](https://github.com/Borealising). GPLv3. [Build, previews and test coverage](packages/Spira/README.md)
 
 </details>
 
