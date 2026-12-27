@@ -27,12 +27,13 @@ bool Reader::DispatchAction(const char* action, s64 argument) {
            UiAction(action, argument);
 }
 bool Reader::ValidPage(s64 p) {
-    return (p >= PageHub && p <= PageEquipCand) || (p >= PageField && p <= PageSocial) ||
+    return (p >= PageHub && p <= PageEquipCand) || (p >= PageField && p <= PageGuide) ||
            p == PageAll;
 }
 void Reader::OpenPage(int page) {
     ui_reopen = page == ui_page; // republish the edge: the page may have been left by hand
     ui_page = page;
+    opening_map = page == PageField;
     persona_age = PersonaPeriod;
     inv_slow_age = InvSlowPeriod;
     social_age = SocialPeriod;

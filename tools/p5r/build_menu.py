@@ -183,7 +183,7 @@ def chrome(word, hero_art=None, status=True):
     w = [rule()]
     if hero_art:
         src, hw, hh, x, y = hero_art
-        w.append(IMG(src, x, y, hw, hh))
+        w.append(IMG(src, x, y, hw, hh, id='menu.backdrop.hero'))
     w.append(IMG(kit.shape('banner', 600, 100), 0, 22, 600, 100, color=RED))
     src, ww, wh = word
     w.append(IMG(src, 34, 22 + (100 - wh) // 2, ww, wh, color=INK))
@@ -293,9 +293,10 @@ HELP = {'m_skill': 28, 'm_item': 29, 'm_equip': 30, 'm_persona': 31, 'm_stats': 
 hub = [rule()]
 # ui_a (#9): the eight commands are a 2 x 4 GRID of big tappable tiles (native command word art on
 # tilted P5 plates: black face, white rim, red drop shadow), in the native order row by row.
-hub.append(IMG(slab(W, H - 10, [(0, 0), (W, 0), (W, 380), (0, 700)], 'hub_slab2'), 0, 10, W, H - 10))
+hub.append(IMG(slab(W, H - 10, [(0, 0), (W, 0), (W, 380), (0, 700)], 'hub_slab2'),
+               0, 10, W, H - 10, id='menu.backdrop.slab'))
 TOP, TW, TH = hero('P5_CAMPTOP_2D', 900, 'hub_hero_d', (70, 14, 18))
-hub.append(IMG(TOP, W - TW + 60, 110, TW, TH))
+hub.append(IMG(TOP, W - TW + 60, 110, TW, TH, id='menu.backdrop.hero'))
 hub.append(T(36, 30, bind_text='live.date', scale=5, color=INK, need_bind='date.ready'))
 hub.append(T(1208, 30, bind_text='status', scale=3, color=RED, align='right'))
 MN, MNW, MNH = spr(55, 'menu_word_s', h=44)

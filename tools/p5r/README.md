@@ -20,18 +20,33 @@ game files the module will read. That is why a rebuild needs your own unpacked c
 3. `map_merge_af.py`: merges the area-map snippet made by `map_gen_af.py`.
 4. `build_menu.py`: the START MENU replica (SKILL, ITEM, EQUIP, PERSONA, STATS, CONFIDANT, REQUEST,
    CALENDAR) and the MUSIC page. It uses `menu_art.py` and `music_art.py`.
-5. `prune_derived.py`: drops derived values that nothing reads.
+5. `guide_page.py`: adds the asset-free, date-aware perfect-schedule page and its persistent
+   GUIDE navigation button from `guide_schedule.json`.
+6. `prune_derived.py`: drops derived values that nothing reads.
    `preload_art.py`: the pages that open the START MENU carry its art as invisible 1x1 widgets,
-   and the hub carries the art of the eight menu pages, so the host has built those images before
-   the page opens. Without them the first open after loading a save faded in with missing tiles
-   and money digits. It replays recipes to keep one page's art under the host's image budget.
-6. Strips the modules and copies them in. `sync_v08.py` pins their sha256 and the version.
+   and the hub carries the art for SKILL, ITEM and EQUIP. The other five submenu pages load
+   their art on demand. The generator replays recipes to check each preload page's image budget.
+7. Strips the modules and copies them in. `sync_v08.py` pins their sha256 and the version.
    `set_min_runtime.py` sets `min_runtime`.
-7. `check_menu.py`: static checks. Every `module:p5r:<id>` has a recipe and every tap names an
+8. `check_menu.py`: static checks. Every `module:p5r:<id>` has a recipe and every tap names an
    action.
 
 Environment for `build_pkg_af.sh`: `LINUX_SO`, `ANDROID_SO` (P5R module builds; required),
 `PKG_VERSION` (default 1.0.0), `STRIP` (default `llvm-strip`).
+
+## Guide credit
+
+Thanks to Alyookid for writing the Persona 5 Royal perfect-schedule guide on Steam Community.
+The companion's `guide_schedule.json` stores the route as ordered `day` and `night` string arrays.
+An empty array means no activity is listed for that time. A row can cover one date (`04/18`),
+an inclusive range (`07/13-07/15`), or explicitly listed dates (`05/11 & 05/12`). Each date in a
+shared row displays the same list.
+<https://steamcommunity.com/sharedfiles/filedetails/?id=2877808380>
+
+The animated scroll arrow uses the white accent from Cecilia Márquez's
+[Futaba Saying TOP KEK](https://www.behance.net/gallery/156892139/Futaba-Saying-TOP-KEK-Persona-5-Royal-Fanart).
+The Guide plays the 62 × 88 px cells in `guide_scroll_arrow.png` at 31 × 44 px, in the order
+recorded in `guide_arrow_frames.json` and at 40 ms per frame.
 
 ## Inputs
 

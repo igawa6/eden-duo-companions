@@ -35,7 +35,7 @@ def rmap(a, b, layer):
     return Art.dds(f'BASE/FIELD/PANEL/ROADMAP/RMAP_{a:03}_{b}_{layer}.DDS')
 from p5r_paths import MAIN_IMG as IMG, MAP_AREAS as MANIFEST, MINIMAP_SPRITES as SPRITES, ROADMAP_EXPORT as EXPORT  # noqa: E402
 # MANIFEST: the pre-crop area bounds of the v0.6 package (map.areas of its manifest)
-BG = (0x10, 0x0C, 0x0E)          # map widget "bg" #FF100C0E (what the companion shows behind art)
+BG = (0, 0, 0)                  # match the black background behind the map art
 RED_ALPHA = 75 / 255             # C32D90: 75 + 20*cos(t); the companion uses the mean
 CELL = 64; MARGIN = 12; ICON_PAD = 24; BUCKETS = 64
 

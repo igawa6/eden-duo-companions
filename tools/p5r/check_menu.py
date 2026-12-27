@@ -5,9 +5,9 @@
 - canonical actions, page_binds, module_outputs and non-menu pages survive (ids + actions)"""
 import json, re, sys
 from pathlib import Path
-root = Path(sys.argv[1]); m = json.loads((root / 'manifest.json').read_text())
+root = Path(sys.argv[1]); m = json.loads((root / 'manifest.json').read_text(encoding='utf-8'))
 canon = json.loads(Path(sys.argv[2] if len(sys.argv) > 2 else
-        Path(__file__).resolve().parents[2] / 'packages/Persona5Royal/dualscreen/manifest.json').read_text())
+        Path(__file__).resolve().parents[2] / 'packages/Persona5Royal/dualscreen/manifest.json').read_text(encoding='utf-8'))
 bad = []
 rec_ids = set()
 if (root / 'p5r_art.rec').exists():  # asset-free (module mode): recipe ids
@@ -30,6 +30,8 @@ for p in m['pages']:
                 chk(v, p['id'])
         for s in w.get('src_names', []):
             chk(s, p['id'])
+        for threshold in w.get('src_thresholds', []):
+            chk(threshold.get('src', ''), p['id'])
         if w.get('on_tap') and w['on_tap'] not in m['actions']:
             bad.append(f"{p['id']}: on_tap {w['on_tap']} has no action")
 # v0.8: every ui.open tap names a page id with a ui.page page_bind; every module action is one the
