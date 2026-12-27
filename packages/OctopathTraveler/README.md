@@ -94,14 +94,14 @@ changing gear by touch, and in battle: attacking, boosting, changing the weapon,
 enemy and fleeing by touch.
 
 27 December 2026, with the helper in its final place and a second traveler who had just joined: half an hour of play with many battles, using skills
-and items and defending by touch, an item outside battle, and changing the second traveler's gear by touch.
+and items and defending by touch, an item outside battle, and changing the second traveler's gear by touch. In battle with both travelers: items used on each
+of them, and **Back**.
 
 ## Not checked yet
 
-- On the device: a battle with more than one traveler, a second job and its weapons, support skills, the tavern.
+- On the device: more than two travelers, a second job and its weapons, support skills, the tavern.
 - Side stories, finished chapters, traveling peddlers, a lost reputation, and the path actions of the other travelers.
 - Items that revive or that heal everyone.
-- In battle by touch: aiming at a traveler and **Back**.
 - The chance of success of a path action and the percentages on **Tales**, compared with the game's own.
 - Eden Duo itself, the Linux module and the CMake targets. Frame generation was off in every test of the touch actions.
 - Other languages: names and texts are always the English ones. Other game versions are refused by the build check.
