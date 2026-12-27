@@ -67,7 +67,7 @@ def host_tests(host, tmp, readers, ui, preview):
 
 
 def android(ndk, flags, tmp, readers, ui, output):
-    clang = next((ndk / 'toolchains/llvm/prebuilt').glob('*/bin/aarch64-linux-android28-clang++'), None)
+    clang = next((ndk / 'toolchains/llvm/prebuilt').glob('*/bin/aarch64-linux-android24-clang++'), None)
     if not clang:
         raise SystemExit('No Android arm64 compiler found under the requested NDK.')
     binary = tmp / (TITLE + '.so')

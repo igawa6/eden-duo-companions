@@ -13,7 +13,7 @@ enum class Tab:uint8_t { Party, Journey, Collection, Dialogue };
 constexpr int rows=6;
 constexpr int page_key(bool x2,int g,int page){return 1000+int(x2)*100+10*g+page;}
 inline std::string flag_key(bool x2,int group,int index) {
-    char buf[28];
+    char buf[40];
     std::snprintf(buf,sizeof buf,"spira.%d.%d.%02d",x2?2:1,group,index);
     return buf;
 }

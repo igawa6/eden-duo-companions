@@ -165,8 +165,8 @@ void battle(const EdenDsmodHostApi& h, const NroData& module, Frame& frame) {
 } // namespace
 
 bool Reader::sample(const EdenDsmodHostApi& h, Frame& out) {
-    if (!module_.sample(h) || module_.image_bytes() != image_size ||
-        module_.end() - module_.begin() != data_size || !module_.matches(h, program_id))
+    if (!module_.sample(h, program_id) || module_.image_bytes() != image_size ||
+        module_.end() - module_.begin() != data_size)
         return false;
 
     Frame next;

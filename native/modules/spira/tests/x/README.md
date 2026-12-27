@@ -1,9 +1,12 @@
 # FFX reader
 
-Peanuts maps the collection's active program separately. The shared resolver in
+The host maps the collection's active program separately from main: Peanuts near
+it, Eden Duo anywhere in a region of about 512 GiB. The shared resolver in
 `src/x/nro.h` asks DSMod which guest pages are mapped. Each sample checks up
-to twelve points spaced 64 MiB apart within 16 GiB of the guest main module.
-On a hit it checks at most one mapping boundary and the public NRO header.
+to twelve points spaced 768 MiB apart, from 16 GiB below the guest main module
+to 512 GiB above it. Both programs are larger than that spacing.
+On a hit it checks at most one mapping boundary, the public NRO header and the
+program's full build ID, so another loaded program is passed over.
 The resolver verifies segment sizes and endpoints before offering the writable
 data and BSS to the readers. It rechecks the active header as the collection
 loads and unloads programs.

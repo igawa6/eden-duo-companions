@@ -364,32 +364,46 @@ void battle_rows() {
 void resolves_separate_program() {
     LoadedProgram p;
     spira::NroData module;
+    uint8_t id[32];
+    for (size_t i = 0; i < 32; ++i) id[i] = uint8_t(i + 17);
     for (int i = 0; !module.begin() && i < 12; ++i) {
         p.mapped = 0;
-        module.sample(p.host);
+        module.sample(p.host, id);
         assert(p.mapped < 64);
     }
     assert(module.begin() == p.data && module.end() == p.end);
     assert(module.image_bytes() == p.image && module.bss_bytes() == p.bss);
-    uint8_t id[32];
-    for (size_t i = 0; i < 32; ++i) id[i] = uint8_t(i + 17);
-    assert(module.matches(p.host, id));
     id[31] ^= 1;
-    assert(!module.matches(p.host, id)); // a matching prefix is insufficient
+    for (int i = 0; i < 80; ++i) assert(!module.sample(p.host, id)); // a matching prefix is insufficient
     id[31] ^= 1;
     p.active = false;
-    assert(!module.matches(p.host, id));
-    assert(!module.sample(p.host) && !module.begin() && !module.end());
+    assert(!module.sample(p.host, id) && !module.begin() && !module.end());
     p.active = true;
     p.metadata.put(0x30, 0xfffff000u);
-    for (int i = 0; i < 20; ++i) assert(!module.sample(p.host));
+    for (int i = 0; i < 80; ++i) assert(!module.sample(p.host, id));
     p.metadata.put(0x30, 0x1107000);
 
     // A different program with an identical section layout must be ignored.
     Reader wrong;
     Frame ignored;
-    for (int i = 0; i < 12; ++i) assert(!wrong.sample(p.host, ignored));
+    for (int i = 0; i < 80; ++i) assert(!wrong.sample(p.host, ignored));
     p.select_x();
+
+    // Eden Duo can map the program anywhere in the 512 GiB above main. One
+    // pass over that region is 59 samples, about 12 seconds in play.
+    for (uint64_t gib : {1, 17, 33, 158, 239, 400, 440}) {
+        LoadedProgram far;
+        far.select_x();
+        far.host.main_base = far.start - (gib << 30) - 0x1000;
+        Reader reader;
+        Frame f;
+        for (int tries = 0; tries < 59 && !f.count; ++tries) {
+            far.mapped = 0;
+            reader.sample(far.host, f);
+            assert(far.mapped < 64);
+        }
+        assert(f.count == 3 && f.party[0].hp == 504);
+    }
 
     // Exercise both directions, an unload and the same program mapped on
     // either side of main. No direct memory pointer is available.

@@ -330,9 +330,8 @@ inline int completion(const EdenDsmodHostApi& host, const Range& range, Address 
 class Reader {
 public:
     bool sample(const EdenDsmodHostApi& host, Frame& out) {
-        if (!nro_.sample(host) || nro_.image_bytes() != detail::kImageSize ||
-            nro_.end() - nro_.begin() != detail::kWritableSize ||
-            !nro_.matches(host, detail::kModuleBuild)) {
+        if (!nro_.sample(host, detail::kModuleBuild) || nro_.image_bytes() != detail::kImageSize ||
+            nro_.end() - nro_.begin() != detail::kWritableSize) {
             progress_at_ = 0;
             captions_.reset();
             return false;

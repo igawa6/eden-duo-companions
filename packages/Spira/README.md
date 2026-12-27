@@ -23,7 +23,7 @@ python tools/spira/fetch_fonts.py
 python tools/spira/build.py --sdk "$EDEN_SOURCE_ROOT/src"
 GAMES=spira SPIRA_ANDROID_SO="$PWD/build/spira/0100BC300CB48000.so" \
   bash tools/build_release.sh dist
-python tools/spira/checks.py dist/0100BC300CB48000-Spira-0.1.0.dsmod.zip
+python tools/spira/checks.py dist/0100BC300CB48000-Spira-1.0.0.dsmod.zip
 ```
 
 The explicit font setup downloads three pinned, hash-checked [Google Fonts](https://github.com/google/fonts) files to `build/spira/fonts`. Barlow Semi Condensed and Spectral use the SIL Open Font License. The build works offline after setup and needs no game files. It compiles the journal, checks every touch target and runs synthetic reader, rendering and module tests before building and stripping the library. The shared packager adds the library digest. Set `SPIRA_VERSION` to override the release version.

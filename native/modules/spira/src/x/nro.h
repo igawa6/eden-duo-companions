@@ -18,16 +18,9 @@ public:
     uint32_t image_bytes() const { return image_; }
     uint32_t bss_bytes() const { return bss_; }
 
-    // A build-specific data hint must match the full program identity,
-    // independent of the collection launcher's main build.
-    bool matches(const EdenDsmodHostApi& h, const uint8_t (&id)[32]) const {
-        uint8_t actual[32];
-        return module_ && image_ >= 0x60 && main_ == h.main_base && h.read_memory &&
-               h.read_memory(h.userdata, module_ + 0x40, actual, sizeof actual) &&
-               std::memcmp(actual, id, sizeof actual) == 0;
-    }
-
-    bool sample(const EdenDsmodHostApi& host) {
+    // Finds the program with this full ID, independent of the collection
+    // launcher's main build. Any other loaded program is passed over.
+    bool sample(const EdenDsmodHostApi& host, const uint8_t (&id)[32]) {
         if (!host.main_base || !host.is_mapped || !host.read_memory ||
             host.main_size > UINT64_MAX - host.main_base) {
             clear();
@@ -40,9 +33,11 @@ public:
         }
         if (module_) {
             // An unload can leave an old address reserved. Ask the host again.
-            if (header(host, module_)) return true;
-            clear();
-            step_ = 0;
+            // The address stays as the first one to try: a new search is slow.
+            if (header(host, module_, id)) return true;
+            if (first_) step_ = 0;
+            first_ = last_ = 0;
+            image_ = bss_ = 0;
         }
         const uint64_t main_end = main_ + host.main_size;
         const uint64_t heap_lo = host.get_heap_begin ? host.get_heap_begin(host.userdata) : 0;
@@ -54,17 +49,20 @@ public:
         };
         // Each of these programs has a large static allocation. No full
         // address-space walk, OS mapping queries or retained guest pointers.
-        constexpr uint64_t spacing = 64ull << 20;
+        // Eden Duo places a program anywhere in a region of about 512 GiB that
+        // starts just below main, other hosts within 16 GiB of either side.
+        // Both programs are over 900 MiB, so this spacing cannot step over one.
+        constexpr uint64_t spacing = 768ull << 20;
         constexpr uint64_t page = 4096;
-        constexpr unsigned steps = 2 * 256; // 16 GiB to either side at most
+        constexpr uint64_t below = 16ull << 30, above = 512ull << 30;
+        constexpr unsigned steps = unsigned((below + above) / spacing) + 1;
         const uint64_t origin = main_ & ~(page - 1);
         for (unsigned i = 0; i < 12; ++i) {
             const unsigned n = step_;
             step_ = (n + 1) % steps;
-            const uint64_t distance = (n / 2 + 1) * spacing;
-            const bool above = (n & 1) != 0;
-            if (above ? distance > UINT64_MAX - origin : distance >= origin) continue;
-            const uint64_t point = above ? origin + distance : origin - distance;
+            const uint64_t ahead = n * spacing;
+            if (ahead > UINT64_MAX - origin || origin + ahead <= below) continue;
+            const uint64_t point = origin + ahead - below;
             if (!guest_page(point)) continue;
 
             uint64_t high = point, low = 0;
@@ -81,7 +79,7 @@ public:
                 else low = mid;
             }
             // Stop after one boundary probe in a sample, including misses.
-            if (header(host, high)) return true;
+            if (header(host, high, id)) return true;
             return false;
         }
         return false;
@@ -96,8 +94,8 @@ private:
         module_ = first_ = last_ = 0;
         image_ = bss_ = 0;
     }
-    bool header(const EdenDsmodHostApi& h, uint64_t base) {
-        uint8_t data[0x2c];
+    bool header(const EdenDsmodHostApi& h, uint64_t base, const uint8_t (&id)[32]) {
+        uint8_t data[0x2c], actual[32];
         if (!base || base > UINT64_MAX - 0x3c ||
             !h.read_memory(h.userdata, base + 0x10, data, sizeof data)) return false;
         if (data[0] != 'N' || data[1] != 'R' || data[2] != 'O' || data[3] != '0') return false;
@@ -110,6 +108,8 @@ private:
             ro + ro_len > rw || rw + rw_len > image || image >= (1ull << 30) ||
             bss < (64ull << 20) || image + bss >= (2ull << 30) ||
             image + bss > UINT64_MAX - base) return false;
+        if (!h.read_memory(h.userdata, base + 0x40, actual, sizeof actual) ||
+            std::memcmp(actual, id, sizeof actual) != 0) return false;
         const uint64_t first = base + rw, last = base + image + bss;
         if (!h.is_mapped(h.userdata, first, 1) || !h.is_mapped(h.userdata, last - 1, 1)) return false;
         module_ = base;
