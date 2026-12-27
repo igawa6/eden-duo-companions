@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "type": "dual-screen-mod",
+  "title_id": "0100535012974000",
+  "name": "Hades Companion",
+  "version": "0.5.4",
+  "requires_module": true,
+  "module": {
+    "abi": 1,
+    "build_ids": [
+      "D41357A3DA356B09",
+      "C7C02B758C0E1840"
+    ]
+  },
+  "min_runtime": 25
+}

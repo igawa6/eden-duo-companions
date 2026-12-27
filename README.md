@@ -83,6 +83,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 63 | [Donkey Kong Country: Tropical Freeze](#donkey-kong-country-tropical-freeze) | `0100C1F0051B6000` | 1.0.2 (v131072) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/donkey-kong-country-tropical-freeze-1.0.0) | ⭐<br><a href="https://github.com/Sauce4117"><img src="https://img.shields.io/badge/Sauce4117-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Sauce4117"></a> |
 | 64 | [Persona 4 Golden](#persona-4-golden) | `010062B01525C000` | 1.0.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/persona-4-golden-1.0.0) | ⭐<br><a href="https://github.com/revvv991"><img src="https://img.shields.io/badge/revvv991-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="revvv991"></a> |
 | 65 | [FINAL FANTASY X/X-2 HD Remaster](#final-fantasy-x-x-2-hd-remaster) | `0100BC300CB48000` | 1.0.0 (English) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-x-x-2-hd-remaster-1.1.0) | ⭐<br><a href="https://github.com/Borealising"><img src="https://img.shields.io/badge/Borealising-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Borealising"></a> |
+| 66 | [Hades](#hades) | `0100535012974000` | Base, v589824 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/hades-0.5.4) | ⭐<br><a href="https://github.com/nathacks"><img src="https://img.shields.io/badge/nathacks-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="nathacks"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -2026,6 +2027,39 @@ The companion only reads the game; your save is not changed. Journal checks and 
 
 The companion ships no game art: portraits, menu textures, lettering and room floors are read from your own copy of the game.
 Contributed by [Borealising](https://github.com/Borealising). GPLv3. [Build, previews and test coverage](packages/Spira/README.md)
+
+</details>
+
+---
+
+<a id="hades"></a>
+
+## Hades
+
+<details>
+<summary>Details</summary>
+
+`0100535012974000` · Base (`C7C02B758C0E1840`), Update v589824 / 1.0.38233 (`D41357A3DA356B09`) · companion 0.5.4 · runtime 25 · Android `arm64-v8a`
+
+| Escape | Boon Choice | Active Boons | House of Hades |
+|:---:|:---:|:---:|:---:|
+| <img src="screenshots/hades/01-run.png" width="220" alt="Hades: Escape"> | <img src="screenshots/hades/02-choice.png" width="220" alt="Hades: Boon Choice"> | <img src="screenshots/hades/03-boons.png" width="220" alt="Hades: Active Boons"> | <img src="screenshots/hades/04-house.png" width="220" alt="Hades: House of Hades"> |
+
+A second screen for the House of Hades and every escape. It reads Hades' Lua 5.2 game state live and decodes the game's own GUI art and texts from your RomFS.
+
+- **Follows the game.** A start page before a save is loaded (a rotating Codex character and your records), the House between escapes, the Escape page in a run, and the boon choice page that opens on a god's offer.
+- **Escape.** Biome and chamber, Health, Death Defiances, Obols, Heat, weapon and aspect, keepsake, companion, Exit Doors with the reward behind each, and your boons.
+- **Boon choice helper.** Each offer is tagged `DUO!`, `LEGENDARY!`, `Unlocks: <Duo>`, Upgrade, Exchange or New, with the god's Duos and Legendaries listed underneath.
+- **Boons, Duos & Legendaries, House.** Every boon with rarity and level; every Duo and Legendary in reach with what is missing; the House room and the realm's resources.
+- **Tap for details.** Boons and offers show their description with the game's own numbers, Duos their prerequisites, the weapon, keepsake and companion their effect, doors and resources their Codex text, Heat the Pact of Punishment.
+- **Your language.** Follows the game's language setting; labels in English, French, German, Spanish, Italian and Brazilian Portuguese.
+
+The companion only reads the game; your save is not changed.
+
+- **Compatibility.** Tested on an AYN Thor with Peanuts Native (update v589824). The base build and Eden Duo are not tested yet.
+
+The companion ships no game art: textures, portraits and texts are read from your own copy of the game.
+Contributed by [nathacks](https://github.com/nathacks). Code: GPL-3.0-or-later. [Pages, tap details and limits](packages/Hades/README.md) · [Build, tests and reader notes](tools/hades/README.md)
 
 </details>
 
