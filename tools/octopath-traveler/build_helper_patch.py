@@ -30,12 +30,13 @@ BUILD_ID = "67DACC049CEEE8585B1583336C565B4300000000000000000000000000000000"
 OUT = REPO / f"packages/OctopathTraveler/dualscreen/{BUILD_ID[:16]}.json"
 
 HOOK = 0x16B650C                    # UGameEngine::Tick
-CODE, CODE_END = 0x1437C84, 0x143A230  # the `ret` before a function nothing calls or names, and that function's end
+UNUSED, UNUSED_END = 0x1437C88, 0x143A230  # a function nothing calls or names; the helper stands over its end
+ENTRY = UNUSED_END - 4              # its `ret`, and the way into the helper: a hook without the helper only skips a tick
 BOX, BOX_SIZE = 0x48227C0, 0x800    # between the end of main's data and its bss
 OBJECTS = 0x49A5880                 # the engine's object array
 RET = 0xD65F03C0
 # The words main holds: what the hook replaces and the one behind it, the helper's first place, UObject::ProcessEvent
-KNOWN = {HOOK: 0xD102C3FF, HOOK + 4: 0xFD0023E8, CODE: RET, 0x44E280: 0xA9BB67FA}
+KNOWN = {HOOK: 0xD102C3FF, HOOK + 4: 0xFD0023E8, UNUSED - 4: RET, UNUSED: 0x6DB63BEF, ENTRY: RET, 0x44E280: 0xA9BB67FA}
 
 
 def ndk_bin() -> Path:
@@ -57,17 +58,22 @@ def word(img: bytes, off: int) -> int:
     return struct.unpack_from("<I", img, off)[0]
 
 
-def assemble(work: Path) -> list[int]:
+def assemble(work: Path) -> tuple[int, list[int]]:
+    """Where the helper starts, so that its last word is at ENTRY, and its words."""
     b, obj, elf, raw = ndk_bin(), work / "helper.o", work / "helper.elf", work / "helper.bin"
     subprocess.run([str(b / "clang"), "--target=aarch64-none-elf", "-c", str(SRC), "-o", str(obj)], check=True)
-    subprocess.run([str(b / "ld.lld"), "-e", "ot1_guest_helper_entry", f"-Ttext={CODE:#x}", f"--defsym=ot1_mailbox_base={BOX:#x}",
+    subprocess.run([str(b / "llvm-objcopy"), "-O", "binary", "--only-section=.text", str(obj), str(raw)], check=True)
+    at = UNUSED_END - raw.stat().st_size
+    subprocess.run([str(b / "ld.lld"), "-e", "ot1_guest_helper_entry", f"-Ttext={at:#x}", f"--defsym=ot1_mailbox_base={BOX:#x}",
                     f"--defsym=ot1_objects={OBJECTS:#x}", f"--defsym=ot1_resume={HOOK + 4:#x}", str(obj), "-o", str(elf)], check=True)
+    if struct.unpack_from("<Q", elf.read_bytes(), 0x18)[0] != ENTRY:
+        sys.exit("the helper's entry is not its last word")
     subprocess.run([str(b / "llvm-objcopy"), "-O", "binary", "--only-section=.text", str(elf), str(raw)], check=True)
     listing = subprocess.run([str(b / "llvm-objdump"), "-d", str(obj)], check=True, capture_output=True, text=True).stdout
     if re.search(r"\b[xw]18\b", listing):
         sys.exit("the helper names x18 (Android's shadow call stack)")
     code = raw.read_bytes()
-    return list(struct.unpack(f"<{len(code) // 4}I", code))
+    return at, list(struct.unpack(f"<{len(code) // 4}I", code))
 
 
 def named(img: bytes, layout: dict, lo: int, hi: int) -> list[str]:
@@ -121,20 +127,20 @@ def main() -> int:
     bss = mod + word(img, mod + 8)  # (MOD0: where the bss starts)
     if not data["location"] + data["size"] <= BOX <= BOX + BOX_SIZE <= bss:
         sys.exit("the mailbox is not between main's data and its bss")
-    for lo, hi in ((CODE + 4, CODE_END), (BOX, BOX + BOX_SIZE)):
+    for lo, hi in ((UNUSED, UNUSED_END), (BOX, BOX + BOX_SIZE)):
         if found := named(img, layout, lo, hi):
             sys.exit(f"main+{lo:#x}..{hi:#x} is used: {', '.join(found[:4])}")
     with tempfile.TemporaryDirectory() as work:
-        code = assemble(Path(work))
-    if CODE + 4 * len(code) > CODE_END:
+        at, code = assemble(Path(work))
+    if at < UNUSED or at + 4 * len(code) != UNUSED_END:
         sys.exit("the helper is too long for its place")
-    hook = 0x14000000 | (CODE - HOOK) // 4 & 0x3FFFFFF
+    hook = 0x14000000 | (ENTRY - HOOK) // 4 & 0x3FFFFFF
 
     def patch(at: int, words: list[int], why: str) -> str:
         rows = [", ".join(f'"{w:08X}"' for w in words[i:i + 12]) for i in range(0, len(words), 12)]
         return f'  {{"at": "main+0x{at:X}", "why": "{why}", "write": [\n    ' + ",\n    ".join(rows) + "]}"
     text = ('{\n "_source": "tools/octopath-traveler/build_helper_patch.py from native/helper/ot1_guest_helper.S",\n "patches": [\n'
-            + patch(CODE, code, "the companion's helper, over a function the game does not use") + ",\n"
+            + patch(at, code, "the companion's helper, over the end of a function the game does not use") + ",\n"
             + patch(HOOK, [hook], "the engine's tick goes by the helper") + "\n ]\n}\n")
     json.loads(text)
     if a.check:

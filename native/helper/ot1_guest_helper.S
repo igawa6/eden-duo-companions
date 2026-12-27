@@ -17,9 +17,10 @@
 // them: a script that was unloaded meanwhile ends the list. A function is run by the object's own ProcessEvent (vtable +0x200).
 //
 // Where it lives: not in a load plan's own memory. With this game Peanuts Native 0.2.3 has none to give within reach of main (its
-// modules take 123 MB, the search ends at 120). The code stands over a function of main that nothing calls or names; its first word
-// replaces the `ret` of the function before it, so a hook that is there before the code only skips a tick. The mailbox is 2 KiB between
-// the end of main's data and its bss, which starts on a page of its own. tools/octopath-traveler/build_helper_patch.py checks both.
+// modules take 123 MB, the search ends at 120). The code stands over the end of a function of main that nothing calls or names, and is
+// entered at its last word, that function's own `ret`: a host may write the hook although it could not write the code yet, and then a
+// tick is only skipped. The functions before and after stay whole. The mailbox is 2 KiB between the end of main's data and its bss,
+// which starts on a page of its own. tools/octopath-traveler/build_helper_patch.py checks all of it.
 //
 // Mailbox (keep in sync with native/modules/ot1_touch.cpp):
 .text
@@ -60,7 +61,7 @@
 .equ OA_COUNT, 0x1C
 .equ VT_PROCESS_EVENT, 0x200
 .equ FRAME, 0x70
-ot1_guest_helper_entry:
+start:
     stp  x29, x30, [sp, #-FRAME]!
     mov  x29, sp
     stp  x19, x20, [sp, #0x10]
@@ -182,3 +183,5 @@ done:
     ldp  x29, x30, [sp], #FRAME
     sub  sp, sp, #0xb0              // the instruction the hook replaced
     b    ot1_resume
+ot1_guest_helper_entry:             // the last word
+    b    start

@@ -13,6 +13,7 @@ from unicorn import arm64_const as A
 PATCHES = Path(__file__).resolve().parents[2] / "packages/OctopathTraveler/dualscreen/67DACC049CEEE858.json"
 MAIN, HEAP, STACK = 0x10000000, 0x30000000, 0x40000000
 BOX = MAIN + 0x48227C0
+UNUSED, UNUSED_END = 0x1437C88, 0x143A230
 HOOK, OBJECTS, EVENT, OTHER_EVENT, END = 0x16B650C, 0x49A5880, 0x1000, 0x1100, 0x2000  # (the last three are made up)
 MAGIC, BEAT, SEQ, STEPS, REQ_EPOCH, DONE, CODE_AT, STEP_AT, VALUE, LIST, EPOCH = 0, 4, 8, 0xC, 0x10, 0x20, 0x24, 0x28, 0x2C, 0x40, 0x14
 OK, BAD_LIST, STALE, UNLOADED, REFUSED = 0, 2, 3, 4, 5
@@ -27,7 +28,10 @@ class Game:
         for base, size in ((MAIN, 0x8000000), (HEAP, 0x100000), (STACK, 0x10000)):
             u.mem_map(base, size)
         assert len(patches) == 2 and int(patches[1]["at"][5:], 16) == HOOK and len(patches[1]["write"]) == 1, "the code first, then the hook"
-        self.entry = MAIN + int(patches[0]["at"][5:], 16)
+        at, hook = int(patches[0]["at"][5:], 16), int(patches[1]["write"][0], 16)
+        self.entry = MAIN + HOOK + 4 * ((hook & 0x3FFFFFF) - ((hook & 0x2000000) << 1))
+        assert hook >> 26 == 5 and self.entry == MAIN + UNUSED_END - 4, "in by the unused function's last word"
+        assert UNUSED <= at and at + 4 * len(patches[0]["write"]) == UNUSED_END, "the functions before and after stay whole"
         for p in patches:
             u.mem_write(MAIN + int(p["at"][5:], 16), b"".join(struct.pack("<I", int(w, 16)) for w in p["write"]))
         for f in (EVENT, OTHER_EVENT):
@@ -139,7 +143,7 @@ def main():
     g.ask(dict())
     assert g.calls == [] and g.get(BEAT) == beat and g.get(DONE) != g.seq, "nothing without the companion"
 
-    # the hook is written before the code: what stood there returns, and the engine's tick is skipped once
+    # the hook is there and the code is not: what stood at the way in returns, and the engine's tick is skipped
     g = Game()
     g.u.mem_write(g.entry, struct.pack("<I", 0xD65F03C0))
     g.u.reg_write(X[30], MAIN + END)

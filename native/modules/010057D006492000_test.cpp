@@ -751,6 +751,18 @@ int main() {
             CHECK(!kit.with.contains("Menu_ExecAilment") && !kit.with.contains("SubBackpackItem"));
             kit.answers = was;
         }
+        // what the game fills has to fit its place whole, though only its start is written
+        {
+            ot1::Steps large = steps;
+            const auto kept = std::find_if(large.begin(), large.end(), [](const ot1::Step& s) { return s.keeps; });
+            CHECK(kept != large.end() && kept->params.size() == 16 && kept->whole == 48);
+            kept->whole = 0x44;
+            CHECK(!helper.Send(large, 2500) && !helper.Busy());
+            kept->whole = 0x40;
+            CHECK(helper.Send(large, 2500));
+            kit.Tick();
+            CHECK(helper.Poll(2501, a) == State::kAnswered && a.done);
+        }
         // for everyone: asked about one, done to all
         CHECK(ot1::BuildItemUse(reader, {"GRAPE", 7, 6, true}, steps) && helper.Send(steps, 3000));
         kit.Tick();

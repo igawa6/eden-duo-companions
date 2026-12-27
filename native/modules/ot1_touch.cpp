@@ -59,7 +59,7 @@ public:
     Call& Keeps(const char* name) {
         const Field* f = Find(name);
         ok_ = ok_ && f && f->offset > 0 && f->offset % 4 == 0 && f->offset < s_.params.size();
-        if (ok_) kept_ = f->offset, kept_size_ = f->size, s_.params.resize(f->offset), s_.keeps = true;
+        if (ok_) kept_ = f->offset, kept_size_ = f->size, s_.whole = uint32_t(s_.params.size()), s_.params.resize(f->offset), s_.keeps = true;
         return *this;
     }
     Call& Hand(const Call& earlier, const char* to) {
@@ -259,7 +259,7 @@ bool Helper::Send(const Steps& steps, uint64_t now) {
     bool kept = false;
     for (const Step& s : steps) {
         const uint32_t size = uint32_t(s.params.size() + 15) & ~15u, at = s.keeps ? kKeptAt : params;
-        if ((s.keeps && kept) || (s.keeps && at + 0x40 > kMailboxSize) || (s.keeps && size > 0x40) || (!s.keeps && params + size > kKeptAt) || !write(at, s.params)) return false;
+        if ((s.keeps && kept) || (s.keeps && (s.whole < s.params.size() || s.whole > kMailboxSize - kKeptAt)) || (!s.keeps && params + size > kKeptAt) || !write(at, s.params)) return false;
         if (s.keeps) kept = true;
         else params += size;
         const uint32_t words[kStepSize / 4] = {uint32_t(s.object.addr), uint32_t(s.object.addr >> 32), uint32_t(s.function.addr), uint32_t(s.function.addr >> 32),

@@ -20,7 +20,7 @@
 namespace ot1 {
 
 // The helper's code and mailbox are in the game's own main (tools/octopath-traveler/build_helper_patch.py says where and why).
-constexpr uint64_t kHookAt = 0x16B650C, kHelperAt = 0x1437C84, kMailboxAt = 0x48227C0;
+constexpr uint64_t kHookAt = 0x16B650C, kHelperAt = 0x143A22C, kMailboxAt = 0x48227C0;
 constexpr uint32_t kHookWord = 0x14000000u | (uint32_t(int64_t(kHelperAt - kHookAt) / 4) & 0x3FFFFFFu);
 constexpr uint32_t kMailboxSize = 0x800, kMailboxMagic = 0x3131544F;  // 'OT11'
 struct Mailbox {
@@ -33,6 +33,7 @@ struct Step {
     Object object, function;
     std::vector<uint8_t> params;  // whole; with `keeps` only their start, what follows stays as the last list left it
     bool keeps = false;           // the function fills arrays: its parameters have a place of their own, so the game can use them again
+    uint32_t whole = 0;           // with `keeps`: the size of all of them, which the game writes
     uint32_t look = 0, mask = 0, want = 0;  // where the answer is in the parameters; mask 0: there is none to look at
     bool unless = false;                    // the answer must not be `want`
     uint32_t from = 0, to = 0, words = 0;   // before the call: copy this much of the step's that keeps into these parameters
