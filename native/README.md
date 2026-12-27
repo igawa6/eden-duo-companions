@@ -93,6 +93,7 @@ not require a separately distributed `libc++_shared.so`. ACNH diagnostics defaul
 | `dsmod-kirby` (runtime 17; research tools with `-DEDEN_KIRBY_BUILD_DEV=ON`, off by default) | `01006B601380E000.so` |
 | `dsmod-mlb` (runtime 22; research tools with `-DEDEN_MLB_BUILD_DEV=ON`, off by default) | `01006D0017F7A000.so` |
 | `dsmod-xc3` (runtime 25; the memory probe with `-DEDEN_XC3_BUILD_PROBE=ON`, off by default) | `010074F013262000.so` |
+| `dsmod-gta-sa` (runtime 25, opt-in) | `010065A014024000.so` |
 
 Strip each platform's library with the matching toolchain's `llvm-strip --strip-all` and pass
 only those libraries to [`tools/build_release.sh`](../tools/build_release.sh), as documented in

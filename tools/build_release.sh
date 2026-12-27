@@ -39,6 +39,7 @@
 #   0100E67012924000-TheWitcher3-<ver>.dsmod.zip (opt-in GAMES=w3)
 #   01006C300E9F0000-DragonQuestXIS-<ver>.dsmod.zip (opt-in GAMES=dq11)
 #   0100C1F0051B6000-DonkeyKongCountryTropicalFreeze-<ver>.dsmod.zip (opt-in GAMES=dkctf)
+#   010065A014024000-GTASanAndreas-<ver>.dsmod.zip (opt-in GAMES=gtasa)
 #
 # usage: tools/build_release.sh [out dir]            (default: dist)
 #
@@ -228,6 +229,9 @@ if want dq11; then
 fi
 if want dkctf; then
   : "${DKCTF_ANDROID_SO:?set DKCTF_ANDROID_SO}"
+fi
+if want gtasa; then
+  : "${GTASA_ANDROID_SO:?set GTASA_ANDROID_SO}"
 fi
 PY=${PYTHON:-python3}
 export PYTHONDONTWRITEBYTECODE=1
@@ -566,5 +570,13 @@ if want dkctf; then
   pkg DonkeyKongCountryTropicalFreeze DonkeyKongCountryTropicalFreeze "${DKCTF_VERSION:-1.0.0}" --min-runtime 18 \
     --module "android-arm64-v8a=$DKCTF_ANDROID_SO" \
     $(build_ids DonkeyKongCountryTropicalFreeze)
+fi
+if want gtasa; then
+  # Game 1.0.8 (main build B898981D361D0201). Map, icons, lettering and district names are decoded at run time from the player's
+  # own pakchunk0-Switch.pak (pinned by offset and CRC-32), so nothing of the game ships. Writes the map waypoint only.
+  # shellcheck disable=SC2046
+  pkg GTASanAndreas GTASanAndreas "${GTASA_VERSION:-1.0.0}" --min-runtime 25 \
+    --module "android-arm64-v8a=$GTASA_ANDROID_SO" \
+    $(build_ids GTASanAndreas)
 fi
 (cd "$OUT" && sha256sum ./*.dsmod.zip)

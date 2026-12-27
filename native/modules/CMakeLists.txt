@@ -2469,3 +2469,16 @@ if(BUILD_TESTING AND NOT ANDROID AND Python3_Interpreter_FOUND)
             --check)
 endif()
 # --- end dsmod-dkctf ---
+
+# --- Grand Theft Auto: San Andreas - The Definitive Edition 1.0.8 (dsmod-gta-sa) ---
+# Live radar map with the game's GPS route, and a status strip. The map, the icons, the lettering and the district names are decoded
+# at run time from the player's own pakchunk0-Switch.pak at pinned, CRC-checked places (gta_sa_pins.inc, tools/gta-sa/make_pins.py).
+dsmod_add_module(dsmod-gta-sa EXCLUDE_FROM_ALL
+    TITLE 010065A014024000
+    SOURCES 010065A014024000.cpp gta_sa_assets.cpp gta_sa_assets.h gta_sa_pins.inc ${DQ3_OOZ_SOURCES}
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions)
+# Needs no game files; with GTA_SA_PAK set to your own pakchunk0-Switch.pak it also decodes every asset.
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-gta-sa KEEP_ASSERTS
+        SOURCES 010065A014024000_test.cpp 010065A014024000.cpp gta_sa_assets.cpp ${DQ3_OOZ_SOURCES})
+endif()
