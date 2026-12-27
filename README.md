@@ -82,6 +82,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 62 | [DRAGON QUEST XI S: Echoes of an Elusive Age - Definitive Edition](#dragon-quest-xi-s-echoes-of-an-elusive-age-definitive-edition) | `01006C300E9F0000` | 1.0.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-xi-s-1.1.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a><br><a href="https://github.com/GeigeeTech"><img src="https://img.shields.io/badge/GeigeeTech-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="GeigeeTech"></a> |
 | 63 | [Donkey Kong Country: Tropical Freeze](#donkey-kong-country-tropical-freeze) | `0100C1F0051B6000` | 1.0.2 (v131072) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/donkey-kong-country-tropical-freeze-1.0.0) | ⭐<br><a href="https://github.com/Sauce4117"><img src="https://img.shields.io/badge/Sauce4117-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Sauce4117"></a> |
 | 64 | [Persona 4 Golden](#persona-4-golden) | `010062B01525C000` | 1.0.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/persona-4-golden-1.0.0) | ⭐<br><a href="https://github.com/revvv991"><img src="https://img.shields.io/badge/revvv991-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="revvv991"></a> |
+| 65 | [FINAL FANTASY X/X-2 HD Remaster](#final-fantasy-x-x-2-hd-remaster) | `0100BC300CB48000` | 1.0.0 (English) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-x-x-2-hd-remaster-1.1.0) | ⭐<br><a href="https://github.com/Borealising"><img src="https://img.shields.io/badge/Borealising-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Borealising"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1997,6 +1998,34 @@ The camp menu's pages, the dungeon map and the battle readout on the bottom scre
 
 The companion ships no game art or text: everything is read from your own copy of the game.
 Contributed by [revvv991](https://github.com/revvv991). Code: GPL-3.0-or-later. [Build and test](packages/Persona4Golden/README.md)
+
+</details>
+
+---
+
+<a id="final-fantasy-x-x-2-hd-remaster"></a>
+
+## FINAL FANTASY X/X-2 HD Remaster
+
+<details>
+<summary>Details</summary>
+
+`0100BC300CB48000` · English collection 1.0.0 (`1CE9F39DDB8A1A93`) · Spira 1.1.0 · runtime 25 · Android `arm64-v8a`
+
+**Spira** opens the selected game's Home screen when the collection loads X or X-2. It reads portraits, menu textures and lettering from your game.
+
+- **Home and Party** show area, HP, MP and recent battle changes. Tap an ally to inspect their status and gear.
+- **Map** shows visited regions, connected stops and supported local rooms. Zoom in or tap a marker.
+- **Journal** tracks 250 goals across the two games. Reveal names and hints separately.
+- **Loadout** lists inventory and equipment. Battle reports summarize observed HP and MP changes.
+- **Dialogue** lets you review and bookmark recent English subtitles for the session.
+
+The companion only reads the game; your save is not changed. Journal checks and visited rooms are kept on your device.
+
+- **Compatibility.** English collection 1.0.0 only. Tested by the author on an AYN Thor in early play: both games on Eden Duo 1.4.2, and X on Peanuts Native. The first search for the running game can take about 12 seconds.
+
+The companion ships no game art: portraits, menu textures, lettering and room floors are read from your own copy of the game.
+Contributed by [Borealising](https://github.com/Borealising). GPLv3. [Build, previews and test coverage](packages/Spira/README.md)
 
 </details>
 

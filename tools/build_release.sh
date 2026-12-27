@@ -40,6 +40,7 @@
 #   01006C300E9F0000-DragonQuestXIS-<ver>.dsmod.zip (opt-in GAMES=dq11)
 #   0100C1F0051B6000-DonkeyKongCountryTropicalFreeze-<ver>.dsmod.zip (opt-in GAMES=dkctf)
 #   010062B01525C000-Persona4Golden-<ver>.dsmod.zip (opt-in GAMES=p4g)
+#   0100BC300CB48000-Spira-<ver>.dsmod.zip (opt-in GAMES=spira)
 #
 # usage: tools/build_release.sh [out dir]            (default: dist)
 #
@@ -91,6 +92,8 @@
 #   DQ11_LINUX_SO / DQ11_ANDROID_SO     DRAGON QUEST XI S (dsmod-dq11, opt-in GAMES=dq11)
 #   DKCTF_ANDROID_SO                    Donkey Kong Country: Tropical Freeze (dsmod-dkctf, Android only, opt-in GAMES=dkctf)
 #   P4G_ANDROID_SO                      Persona 4 Golden (dsmod-p4g, Android only, opt-in GAMES=p4g)
+#   SPIRA_ANDROID_SO                    FINAL FANTASY X/X-2 HD Remaster (tools/spira/build.py, Android only, opt-in GAMES=spira)
+#   SPIRA_VERSION defaults to 1.1.0.
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
 # LA_VERSION, MK8D_VERSION, WONDER_VERSION, LP_VERSION, LP_PEARL_VERSION, CTR_VERSION, DQ3_VERSION,
 # CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.2
@@ -233,6 +236,9 @@ if want dkctf; then
 fi
 if want p4g; then
   : "${P4G_ANDROID_SO:?set P4G_ANDROID_SO}"
+fi
+if want spira; then
+  : "${SPIRA_ANDROID_SO:?set SPIRA_ANDROID_SO}"
 fi
 PY=${PYTHON:-python3}
 export PYTHONDONTWRITEBYTECODE=1
@@ -579,5 +585,12 @@ if want p4g; then
   pkg Persona4Golden Persona4Golden "${P4G_VERSION:-1.0.0}" --min-runtime 18 \
     --module "android-arm64-v8a=$P4G_ANDROID_SO" \
     $(build_ids Persona4Golden)
+fi
+if want spira; then
+  # Collection 1.0.0. X and X-2 share the launcher ID and the module also checks the active program.
+  # shellcheck disable=SC2046
+  pkg Spira Spira "${SPIRA_VERSION:-1.1.0}" --min-runtime 25 \
+    --module "android-arm64-v8a=$SPIRA_ANDROID_SO" \
+    $(build_ids Spira)
 fi
 (cd "$OUT" && sha256sum ./*.dsmod.zip)
